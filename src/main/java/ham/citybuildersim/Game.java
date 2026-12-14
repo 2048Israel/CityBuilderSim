@@ -4403,8 +4403,8 @@ public class Game {
      * on here with the public pay and the pensions it struck, so the households
      * pay what the treasury banked and not a second strike of it at bands the
      * restrike has moved. It is spread over the tiers as this month's live
-     * wages would bear it (shiftedBy()), so the total is the struck one to the
-     * cent and the split a month's fill off. Live before any strike has kept it.
+     * wages would bear it (shiftedBy()). If the live levy is zero, the last
+     * strike's tier amounts carry the levy. Live before any strike has kept it.
      */
     private void updateHouseholdAccounts(){
         wireTypedStatements();
@@ -4721,7 +4721,9 @@ public class Game {
 
         /* ---- and the same month, split seven ways ---- */
         double[] wagePerTier = shiftedBy(populationManager.getStaffedWagePerTier(), wages - liveWages);
-        double[] taxPerTier = shiftedBy(tax.wageTaxPerTier(staffedPerType, null), wageTax - liveWageTax);
+        double[] taxPerTier = accrue && wageTax > 0 && liveWageTax == 0
+                ? handOnWageTaxPerTier
+                : shiftedBy(tax.wageTaxPerTier(staffedPerType, null), wageTax - liveWageTax);
 
         double[] interestPerRow = new double[rowCount];
         for (int r = 0; r < rowCount; r++) {
@@ -19574,7 +19576,7 @@ public class Game {
         dataSave.setTransitBill(economyManager.getTransitBill());
         dataSave.setTransitFares(economyManager.getTransitFares(), getInfrastructureManager().getFareDial());
         // ...and what the next sync hands on as the payers paid it (HL2, item 4). See handOnPublicPay.
-        dataSave.setHandOn(handOnPublicPay, handOnPensions, handOnWageTax);
+        dataSave.setHandOn(handOnPublicPay, handOnPensions, handOnWageTax, handOnWageTaxPerTier);
         // ...and the commute as 6d struck it, not re-read from the cells (0.7.49). See carriedCaptiveShare.
         dataSave.setCaptiveShare(getInfrastructureManager().getCaptiveShare());
         dataSave.setFuelPerJourney(getInfrastructureManager().getFuelPerJourney());
@@ -22029,6 +22031,9 @@ public class Game {
      */
     private double handOnPublicPay = Double.NaN, handOnPensions = Double.NaN, handOnWageTax = Double.NaN;
 
+    /** The levy by pay tier, kept in case there is no live levy to apportion it by. */
+    private double[] handOnWageTaxPerTier;
+
     /** The public payrolls the last strike debited, which the next sync hands the households (HL2); NaN before any strike. */
     double getHandOnPublicPay() { return handOnPublicPay; }
     /** ...the pensions the treasury paid. */
@@ -22036,12 +22041,16 @@ public class Game {
     /** ...and the wage tax it struck, which the next sync charges. */
     double getHandOnWageTax()   { return handOnWageTax; }
 
-    /** Keeps the three figures the households are handed on at the next sync from the strike that read them (HL2, item 4). */
+    /** Keeps what the households are handed on at the next sync from the strike that read it (HL2, item 4). */
     private void keepHandOn(MoneyAudit.Result struck) {
         if (struck == null || struck == MoneyAudit.Result.NONE) return;
         handOnPublicPay = MoneyAudit.publicPayrollsStruck(struck);
         handOnPensions = struck.figure(MoneyAudit.PENSIONS_PAID);
         handOnWageTax = struck.figure(MoneyAudit.WAGE_TAX);
+        // The economy still holds the staffed payroll and rates used to strike this levy.
+        handOnWageTaxPerTier = handOnWageTax > 0
+                ? economyManager.getTaxPolicy().wageTaxPerTier(economyManager.getStaffedWagePerType(), null)
+                : null;
     }
 
     /**
@@ -23912,6 +23921,7 @@ public class Game {
             handOnPublicPay = loaded.getHandOnPublicPay();
             handOnPensions = loaded.getHandOnPensions();
             handOnWageTax = loaded.getHandOnWageTax();
+            handOnWageTaxPerTier = loaded.getHandOnWageTaxPerTier();
             carriedCaptiveShare = loaded.getCaptiveShare();
             carriedFuel = loaded.getFuelPerJourney();
             carriedFuelMonth = loaded.getHouseholdFuel();
@@ -25399,6 +25409,9 @@ public class Game {
         autoBuilder.redenominate(scale);
         // ...and what the next sync hands on as the payers paid it (HL2; NaN stays NaN).
         handOnPublicPay *= scale;  handOnPensions *= scale;  handOnWageTax *= scale;
+        if (handOnWageTaxPerTier != null) {
+            for (int i = 0; i < handOnWageTaxPerTier.length; i++) handOnWageTaxPerTier[i] *= scale;
+        }
         buildingManager.redenominate(scale);
         healthcare.redenominate(scale);
         education.redenominate(scale);

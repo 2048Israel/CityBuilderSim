@@ -2651,14 +2651,21 @@ public class DataSave implements Cloneable {
      */
     private Double handOnPublicPay, handOnPensions, handOnWageTax;
 
-    public void setHandOn(double publicPay, double pensions, double wageTax) {
+    /** The struck pay-tier amounts for a positive wage levy. */
+    private double[] handOnWageTaxPerTier;
+
+    public void setHandOn(double publicPay, double pensions, double wageTax, double[] wageTaxPerTier) {
         this.handOnPublicPay = Double.isFinite(publicPay) ? publicPay : null;
         this.handOnPensions = Double.isFinite(pensions) ? pensions : null;
         this.handOnWageTax = Double.isFinite(wageTax) ? wageTax : null;
+        this.handOnWageTaxPerTier = wageTaxPerTier == null ? null : wageTaxPerTier.clone();
     }
     public double getHandOnPublicPay() { return handOnPublicPay == null ? Double.NaN : handOnPublicPay; }
     public double getHandOnPensions()  { return handOnPensions == null ? Double.NaN : handOnPensions; }
     public double getHandOnWageTax()   { return handOnWageTax == null ? Double.NaN : handOnWageTax; }
+    public double[] getHandOnWageTaxPerTier() {
+        return handOnWageTaxPerTier == null ? null : handOnWageTaxPerTier.clone();
+    }
 
     /**
      * ...and the commute as 6d struck it (0.7.49): the share of the working

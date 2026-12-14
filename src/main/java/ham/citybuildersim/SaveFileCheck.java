@@ -4097,7 +4097,7 @@ public class SaveFileCheck {
         String version = "0.9.336";
         json.addProperty("gameVersion", version);
         for (String field : List.of("interestBooked", "studentLoansLent", "studentLoansRepaid", "studentLoansWrittenOff",
-                "fedByAssistance")) json.remove(field);
+                "fedByAssistance", "handOnWageTaxPerTier")) json.remove(field);
         assertTrue("the pre-MKT1 save still carries the priced market and a debt book",
                 gson.toJsonTree(pricedMarket).equals(json.get("debtMarket"))
                         && !json.getAsJsonArray("debts").isEmpty());
@@ -4137,10 +4137,17 @@ public class SaveFileCheck {
         double levy = economy.getWageTax();
         assertTrue("zero wage tax fixture has a paid levy and no band offsets",
                 rate > 0 && levy > 0 && Arrays.stream(WageBand.values()).allMatch(band -> policy.getWageOffset(band) == 0));
+        EconomyManager struck = source.getEconomyManager();
+        double[] levyPerTier = struck.getTaxPolicy().wageTaxPerTier(struck.getStaffedWagePerType(), null);
         Game back = sweep.taxDialCrossesASave(PolicyDial.WAGE_TAX_ZERO, city, TaxPolicy::getWageTaxRate,
                 p -> p.setWageTaxRate(0));
         settledWageTax("zero wage tax uninterrupted", city, levy);
-        if (back != null) settledWageTax("zero wage tax reloaded", back, levy);
+        if (back != null) {
+            settledWageTax("zero wage tax reloaded", back, levy);
+            var json = com.google.gson.JsonParser.parseString(Files.readString(city.getGameFiles().saveFile(10))).getAsJsonObject();
+            assertTrue("zero wage tax save kept the exact struck pay-tier levy",
+                    new com.google.gson.Gson().toJsonTree(levyPerTier).equals(json.get("handOnWageTaxPerTier")));
+        }
         policy.setWageTaxRate(rate);
         same("zero wage tax fixture restored the positive rate", policy.getWageTaxRate(), rate);
     }

@@ -8400,7 +8400,11 @@ public final class GameVersion {
      * ALL_USD. Refuse format 67 and older rather than reinterpret a city's
      * reserve policy. No conversion.
      */
-    public static final int SAVE_FORMAT = 68;
+    /* MKT1: the fare applied, the rider split and the fares banked cannot be
+     * recovered from format 68 after the fare policy has moved. The wage-tax
+     * handoff also carries the struck levy by pay tier. The floor rises to 69.
+     */
+    public static final int SAVE_FORMAT = 69;
 
     /**
      * The oldest save format this build loads: a batch that bumps SAVE_FORMAT
@@ -8410,7 +8414,9 @@ public final class GameVersion {
      * (Jerus, 2026-10-10: "old saves do not matter, only once we publish to
      * old saves matter"), when old saves must load again.
      *
-     * 67 since batch RES3 (RES3 above SAVE_FORMAT: an older city holds no
+     * 69 since MKT1 (the settled fare and the wage-tax handoff above).
+     * 68 from batch CRL2 (the reserve policy ordinals above).
+     * 67 from batch RES3 (RES3 above SAVE_FORMAT: an older city holds no
      * typed leases, class rents or CPI observations, nor its held tariff,
      * payroll, labour anchors and bank books, and its next month reads them).
      * 66 from batch R6e-rest (THE DESALINATION PLANT BEFORE THE PRESSURE
@@ -8471,7 +8477,7 @@ public final class GameVersion {
      * land, the old world's ground, the derived paid-in) is past the floor
      * now, and stays for the day old saves must load again.
      */
-    public static final int OLDEST_LOADABLE_FORMAT = 68;
+    public static final int OLDEST_LOADABLE_FORMAT = 69;
 
     /**
      * The game's name, on the title screen and in the window's title (BR1, 2026-10-27: Jerus chose
