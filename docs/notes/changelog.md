@@ -18,6 +18,23 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.333 — TXS1-T, the staged tray fits the panel — 2026-12-13, ready, see docs/queue/TXS1-T-notes.md
+One change waiting on Policy > Taxes in the narrow panel widened the page past the
+panel's side: the tray of staged changes needed 592 px of the panel's 560, so the
+tabs and Apply were cut at the edge, STAGED shrank to "..." and the budget's words
+lay over the change. Promises > Schools, Research and a zone's page under Zoning
+broke the same way. The tray now takes its form from the width it is given: where
+the changes, the budget and the buttons fit in one row it keeps the wide sheet's
+row, and where they do not it stacks - the changes, then the budget before and
+after, then Apply and Discard side by side. Past six changes the newest six show
+and the rest are one chip, "+N earlier", whose tip lists them, so a page with every
+sector's rate staged keeps Apply and Discard in the window. Pressed, it opens the
+earlier changes under the newest, each with its own × to take just that one back,
+in a short scroller inside the tray, and pressed again it folds them away.
+Departures from Jerus's picture: the caption still reads STAGED, not "1 CHANGE
+WAITING", since every word that stands stays, and it heads the changes in the wide
+row too. Display only: no rule, figure, saved field or save format moves.
+
 ### 0.9.332 — MSC1, faster saves and loads for large maps — 2026-12-13, ready, see docs/queue/MSC1-notes.md
 The game reuses the mine locations it finds while saving or loading a map
 and copies building counts a district at a time. On the quiet gate box the
