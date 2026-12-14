@@ -789,3 +789,24 @@ The tables give closing cash and total city debt in thousands of D$, cash per pe
 | 120 | 2,155 | 3,081.116548 | 1.429752 | 830.919370 | 1/1129 (0.09%) | 2,133 | 2,929.330135 | 1.373338 | 830.509801 | 1/1118 (0.09%) |
 
 The fitted cities reached 1,408 people on both arms at month 60. Both founding modes remained solvent through month 120 on both arms. Each monthly Treasury close on SCH1 reconciles independently within D$0.000001 using the coupon actually posted to each holder. Main's annual closes agree within one cent and its joint economic rows match the replay before GM1 and HA1-CLOCK byte for byte. The full receipts, expenses, debt issues, kiln and bank books are in target/SCH1-R7-final-village/comparison.md and findings.md. The 80 has yet to supply its population of starts.
+
+### The cost of a month under real order pressure
+
+The final four-arm Pirgos comparison used the same frozen inputs as the delta 5 trial. Each fresh JVM warmed up on the original city. Each measured month ran the native planner and staffing decision, through funding and placement. Main 133b0425a has the same sources and build as ece4ac632. The candidate was aad30e27e. The twelve input hashes matched. Grouping each starting city separately before combining the three gave these results.
+
+| Per month | Main | SCH1 | Change |
+| --- | ---: | ---: | ---: |
+| Simulation thread CPU, ms | 12,713.542 | 13,161.458 | +3.52% |
+| Whole process CPU, ms | 19,770.833 | 20,533.854 | +3.86% |
+| Wall time, ms | 15,104.600 | 15,032.215 | −0.48% |
+| Cost in yardsticks, main matched to load | 699.945 | 688.205 | −1.68% |
+
+The forward and reverse pairs differed, at −8.42% and +5.54%. The combined result met the 5% gate margin. The city bought 26,902 stores in the first start, 20,903 stores and 8,475 diners in the mixed start, and 149 stores in the following month in both arms. In each start SCH1 also placed an Assembly Plant and chose a Fabrication Shop where main placed a Fabrication Works. It placed one additional house in the follow-up. Accepted orders changed from 9, 10 and 8 to 10, 11 and 9. The timing includes these extra real purchases. See target/SCH1-R7-profile/2026-12-14T0942-AST-final-Pirgos-ABBA.md for the per-arm results.
+
+### Checks before the fresh review
+
+The final box pick of seventeen named harnesses ran in 143 s. Fifteen passed, including the three new checks and all three recalibrated recipe and patent checks. The three new checks took 6.9 summed seconds on the box (4.3 for the fleet, 1.2 for the opening order and 1.4 for throughput). The retained furnace-card and cement-site fixtures replace the old JavaFX draw and three warm-up months. The capped searches above also removed 4.06 s and 27.53 s of two measured five-billion ScaleCheck orders on the laptop. There is no isolated like-for-like box measurement of those removed operations. The runs are in target/SCH1-R7-mends-v2-suite.txt and target/SCH1-R7-mends-named-v2.log. The following --fast compiled, regenerated the maps and reported zero firm Stale findings.
+
+Village1900Check kept the scheduled played-city findings. The unaided 1900 treasury's cash per head now exceeds the fitted twin's at month 60. Its 114.322k road debt, proposed shop crews (43 vs 62 diploma posts) and 63 diploma posts offered to 46.4 workers still violate the old pins. The fitted twin introduced four setup failures from one missing parcel. At 709.949k cash it could afford the 382.406k road but lacked the 250,000 square feet of free building ground. Outstanding work consequently stayed at 8,479 and the existing builder posts stayed at 57. The historical twin's paid road passed. The land gate and all four assertions remain in force for the single fixture round after the 80.
+
+The other failed harness was SaveFileCheck. The LE1 fixture reached month 120 with three maturities and a 0.75k desk purchase, but the two paper weights both displayed 499.482609. Its inequality premise failed before saving. Its live, restored, following-month and legacy book assertions passed. The fixture still needs to cause a material proportional purchase in the one played-city fixture round. The HO1 comparison also caught a real downstream discrepancy in a common account on the second month after loading. Its exact equality identified a difference in the Real Estate deposit base in the first following month.
