@@ -2311,9 +2311,14 @@ public final class SaveCompatibilityCheck {
     }
 
     private static boolean rawHistoryKept(GameFiles files, int slot, byte[] history) throws Exception {
+        String expected = hash(history);
         Path path = files.historyFile(slot).resolveSibling(files.historyFile(slot).getFileName()
-                + ".unreadable-history." + hash(history) + ".original");
-        return Files.isRegularFile(path) && Arrays.equals(history, Files.readAllBytes(path));
+                + ".unreadable-history." + expected + ".original");
+        Path converted = GameFiles.conversionOriginal(files.historyFile(slot), SaveConversions.currentFormat(), expected);
+        for (Path original : List.of(path, converted))
+            if (Files.isRegularFile(original, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                    && expected.equals(fileHash(original)) && Arrays.equals(history, Files.readAllBytes(original))) return true;
+        return false;
     }
 
     private static boolean freshOwnPoint(Game city) {

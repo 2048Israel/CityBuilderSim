@@ -517,11 +517,12 @@ final class SavedHistory {
                         || name.startsWith(sourcePath.getFileName() + "."));
                 boolean retained = name.endsWith(".original") || name.endsWith(".bak");
                 boolean sameFounding = city.getCityId() != null && city.getCityId().equals(axis.cityId);
+                boolean excludedTail = own && axis.aheadOf(acceptedThrough);
                 boolean rollingOwn = name.endsWith(".bak") && own && !axis.aheadOf(throughMonth)
                         && city.getTimelineId() != null && axis.timelineId != null
                         && SavedTimeline.same(city.getCityId(), city.getTimelineId(), city.getSavePairToken(),
                                 axis.cityId, axis.timelineId, axis.pairToken);
-                if (!rollingOwn && (requested || sameFounding) && (!own || axis.aheadOf(throughMonth) || retained))
+                if (!rollingOwn && (requested || sameFounding) && (!own || excludedTail || retained))
                     alternatives.putIfAbsent(reference.hash, reference);
             } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
         }

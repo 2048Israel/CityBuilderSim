@@ -34,10 +34,10 @@ final class SavedTimeline {
 
     /** One live game's private branch. Only owned snapshots enter its writer monitor. */
     static final class Session {
+        private record Source(Origin origin, boolean frozen) { }
         final Loaded loaded;
         private final Context initial;
-        private final Origin sourceOrigin;
-        private final String sourceHash;
+        private final java.util.concurrent.atomic.AtomicReference<Source> source;
         private final java.util.concurrent.atomic.AtomicLong ordinals = new java.util.concurrent.atomic.AtomicLong();
         private final Object writer = new Object();
         private volatile Projection projection;
@@ -45,18 +45,26 @@ final class SavedTimeline {
         Session(DataSave city, String cityHash, boolean fromLoad) {
             initial = context(city);
             loaded = fromLoad ? new Loaded(initial, cityHash) : null;
-            sourceOrigin = city.getHistoryOrigin();
-            sourceHash = sourceOrigin == null ? null : sourceOrigin.sourceHash;
+            Origin accepted = city.getHistoryOrigin();
+            source = new java.util.concurrent.atomic.AtomicReference<>(new Source(
+                    accepted != null && accepted.materialized() ? accepted : null, false));
         }
 
-        Ticket reserve(DataSave city) { return new Ticket(this, ordinals.incrementAndGet(), context(city)); }
+        Ticket reserve(DataSave city) {
+            Origin accepted = city.getHistoryOrigin();
+            if (!source.get().frozen() && accepted != null && accepted.materialized())
+                source.updateAndGet(prior -> prior.frozen() ? prior : new Source(accepted, false));
+            return new Ticket(this, ordinals.incrementAndGet(), context(city));
+        }
         Object writer() { return writer; }
-        Origin sourceOrigin() { return sourceOrigin; }
+        Origin sourceOrigin() { return source.get().origin(); }
+        private String sourceHash() { Origin accepted = sourceOrigin(); return accepted == null ? null : accepted.sourceHash; }
         boolean needsOrigin() { Projection active = projection; return active == null || active.origin() == null; }
 
         private Projection activate() {
             Projection active = projection;
             if (active == null) {
+                source.updateAndGet(prior -> prior.frozen() ? prior : new Source(prior.origin(), true));
                 Context branch = loaded == null ? initial : child(initial, initial.month());
                 active = new Projection(branch, null, 0);
                 projection = active;
@@ -72,7 +80,7 @@ final class SavedTimeline {
             city.setCityId(identity.cityId());
             city.setTimeline(identity.timelineId(), identity.ancestors());
             stamp(history, city);
-            Origin origin = stale || active.origin() == null ? Origin.capture(sourceHash, city, history) : active.origin();
+            Origin origin = stale || active.origin() == null ? Origin.capture(sourceHash(), city, history) : active.origin();
             city.setHistoryOrigin(origin);
             if (!stale && active.origin() == null)
                 projection = new Projection(active.city(), origin, active.publishedOrdinal());
@@ -102,7 +110,7 @@ final class SavedTimeline {
                     descriptor.setTimeline(active.city().timelineId(), active.city().ancestors());
                     descriptor.setMonth(ticket.city().month());
                 }
-                origin = Origin.capture(sourceHash, descriptor, history);
+                origin = Origin.capture(sourceHash(), descriptor, history);
                 projection = new Projection(active.city(), origin, active.publishedOrdinal());
             }
             if (city != null) city.setHistoryOrigin(origin);
@@ -200,6 +208,8 @@ final class SavedTimeline {
             timelineId = origin.timelineId; throughMonth = origin.throughMonth;
             snapshot = null; this.reference = reference;
         }
+
+        boolean materialized() { return snapshot != null || reference != null; }
 
         HistorySave load() throws IOException {
             HistorySave loaded = snapshot != null ? snapshot : reference != null ? reference.load() : null;
