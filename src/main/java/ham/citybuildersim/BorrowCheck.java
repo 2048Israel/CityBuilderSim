@@ -745,16 +745,59 @@ public final class BorrowCheck {
 
         DebtQuote shown = Borrowing.quote(g, ask);
         check("fixture: the published market offers a bill on different terms", Borrowing.raises(shown) && !Borrowing.same(live, shown));
+        Borrowing.Effect projected = Borrowing.effect(g, ask, shown);
         double cash = g.getCash();
         double principal = ledger.getAllPrincipal();
         Borrowing.Booked postedSale = booked(g, ask, shown);
         check("a bill quoted on the posted market books at that quote",
                 postedSale.issued() && !postedSale.stale() && Borrowing.same(postedSale.quote(), shown));
+        check("the posted quote projects the published rate after booking",
+                Math.abs(g.getInterestRate() - projected.rateAfter()) <= 1e-12);
+        check("the posted quote projects the credit rating after booking",
+                g.getCreditRating().equals(projected.ratingAfter()));
         cent("the posted quote's cash reached the treasury", g.getCash() - cash, shown.cashReceived());
         cent("the posted quote's face reached the debt book", ledger.getAllPrincipal() - principal, shown.faceValue());
         double[] remarks = liveMarket(g);
         check("the sale then publishes the market on the new books",
                 Arrays.equals(Arrays.copyOf(ledger.marketToSave(), remarks.length), remarks));
+
+        savedPayrollMarket(g, ask);
+    }
+
+    /** Reuse the staffed town from the closing-market checks, founded on GameFiles.scratch. */
+    static void savedPayrollMarket(Game g, Borrowing.Ask ask) {
+        out.println("--- a save made after a payroll dial move before it published the market ---");
+        EconomyManager economy = g.getEconomyManager();
+        DebtManager ledger = g.getDebtManager();
+        double[] prior = ledger.marketToSave();
+        bit("fixture: the market priced the tax take before the dial move", prior[1], economy.getTaxIncomeNow());
+        economy.getTaxPolicy().setHealthPremiumRate(TaxPolicy.MAX_HEALTH_PREMIUM);
+        check("fixture: the premium raises the take on a staffed payroll",
+                economy.getWageBill() > 0 && economy.getTaxIncomeNow() > prior[1]);
+        ledger.restoreMarket(prior);
+        GameFiles.Result saved = g.saveGame(10, "Payroll dial after the market was priced");
+        check("the city saves with the previous market installed", saved.ok);
+        if (!saved.ok) return;
+
+        Game back = new Game(g.getGameFiles());
+        quietly(() -> back.loadGameSave(10));
+        boolean loaded = back.getLoadFailure() == null && back.getMonth() == g.getMonth();
+        check("the city reloads in the month the dial moved", loaded);
+        if (!loaded) return;
+        EconomyManager backEconomy = back.getEconomyManager();
+        double[] reloaded = back.getDebtManager().marketToSave();
+        bit("the changed payroll dial crosses the save",
+                backEconomy.getTaxPolicy().getHealthPremiumRate(), TaxPolicy.MAX_HEALTH_PREMIUM);
+        check("fixture: today's take after load exceeds the saved market's",
+                backEconomy.getTaxIncomeNow() > prior[1]);
+        bit("the loaded market prices today's tax take before a quote is read",
+                reloaded[1], backEconomy.getTaxIncomeNow());
+        check("the loaded market retains the opening inflation figures",
+                prior.length == 7 && reloaded.length == 7 && reloaded[5] == prior[5] && reloaded[6] == prior[6]);
+        rich(back);
+        String wrong = sale(back, ask);
+        check("the reloaded city's quote books at its terms and projects the resulting books, rate and rating"
+                + (wrong == null ? "" : " - " + wrong), wrong == null);
     }
 
     static void payrollChange(Game g, String dial, Runnable move) {
