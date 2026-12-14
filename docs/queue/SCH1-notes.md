@@ -414,3 +414,48 @@ The matched 1900 village already had fewer people by month 36. At month 60 main 
 | 120 | 505 | 1.105 | 312.500 | 11.03% | 905 | 1.752 | 0.000 | 4.44% |
 
 Cash/head and total debt are in thousands of D$. Unemployment is a percentage of the workforce. The ledger records and cents check are under target/SCH1-D5-village/ in candidate-120.tsv, main-120.tsv, summary.txt and attribution.md. The run used VillageLedger.java and replay.ps1. The 80's normal monthly CSV contains people, cash, debt and unemployment. Compare each policy and seed with its equivalent on main at every month from 12 to 120.
+
+### Final Pirgos cost and named checks
+
+The first ABBA compared 0761ab144 with 657ebdf45. A second ABBA compared the final model b2d797d88 with paid main 534be608f. All 12 inputs to each trial matched their hashes, as did the three original scratch files. Each arm reloaded the same three Pirgos cases, warmed up outside the measurements and ran plain monthly simulation without a diagnostic observer. Separate traces observed the actual staffing predicate, chosen equipment, financing and resulting purchases. All 178 main and 201 candidate observations agreed across the two revisions within each arm. The subsequent TXS1-T merge changed UI, tests and version only.
+
+| Native planner activity, main → SCH1 | After 30,000-store buyout | Mixed buyout | Following month |
+| --- | ---: | ---: | ---: |
+| Proposals | 12 → 12 | 13 → 13 | 10 → 10 |
+| Exact financing candidates | 18 → 18 | 20 → 20 | 15 → 16 |
+| Decision staffing tests | 2 → 2 | 2 → 4 | 2 → 2 |
+| Sector staffing tests | 49 → 43 | 50 → 48 | 47 → 46 |
+| Full financing quotes | 2 → 1 | 2 → 1 | 1 → 1 |
+| Hydro quantities tested | 1 → 1 | 1 → 1 | 1 → 1 |
+| Commissioning-date checks | 7 → 7 | 7 → 7 | 8 → 8 |
+
+The three cases bought 26,902 Convenience Stores, then 20,903 stores and 8,475 diners, then 149 stores. In the follow-up SCH1 also financed one Assembly Plant without the welding robot; main chose the robot and declined the plant on interest. Neither arm encountered a funding refusal or retry or used a range exclusion in these three months. The lender, grid and ScaleCheck fixtures above measure those paths separately.
+
+| Exact financing tests by order type, main → SCH1 | 30,000 stores | Mixed | Following month |
+| --- | ---: | ---: | ---: |
+| Automotive / Assembly Plant | — → 1 | — → 1 | 1 → 2 |
+| Automotive / Vehicle Works | 1 → — | 1 → — | — → — |
+| Business Services / Engineering Services Office | 2 → 2 | 2 → 2 | 2 → 2 |
+| Forestry / Harvesting Operation | 2 → 2 | 2 → 2 | 2 → 2 |
+| Freight / Rail Terminal | 1 → 1 | 1 → 1 | — → — |
+| Gold Mining / Gold Mine & Mill | 2 → 2 | 2 → 2 | 2 → 2 |
+| Manufacturing / Fabrication Shop | — → 2 | — → 2 | — → 2 |
+| Manufacturing / Fabrication Works | 2 → — | 2 → — | 2 → — |
+| Mining / Iron Mine | 2 → 2 | 2 → 2 | 2 → 2 |
+| Quarrying / Large Quarry | 2 → 2 | 2 → 2 | 2 → 2 |
+| Real Estate / House | 0 → 0 | 0 → 0 | 0 → 0 |
+| Restaurants / Diner | — → — | 2 → 2 | — → — |
+| Retail / Commercial Bank | 2 → 2 | 2 → 2 | — → — |
+| Retail / Convenience Store | 2 → 2 | 2 → 2 | 2 → 2 |
+| Wood Products / Pulp Mill | 0 → 0 | 0 → 0 | 0 → 0 |
+
+A dash means the planner did not propose that building. Zero means it did propose it and made no private interest test.
+
+| ABBA, matched starting cities | Mean model CPU, main → SCH1 | Wall, main → SCH1 | Main / SCH1 CPU yardstick (ms) | Matched yardstick result |
+| --- | ---: | ---: | ---: | ---: |
+| 657ebdf45 / 0761ab144 | 12.971 → 12.297 s | 16.100 → 13.753 s | 17.008 / 18.473 | −14.99% |
+| 534be608f / b2d797d88 | 12.802 → 12.401 s | 21.034 → 23.516 s | 18.799 / 17.253 | +8.49% |
+
+The fixed head used 3.13% less model CPU. Its CPU yardstick was 8.22% shorter, enough on its own to raise the matched score by 12.00%. Results on that head's two pairs were +0.47% and +17.82%. Across the two comparisons raw CPU fell in eight of 12 case pairs, and every case had both signs. Pooling all case medians across both source pairs gives −0.15% matched cost. The fixed-head result exceeds the gate's 5% margin. The distinct source hashes and opposite matched results leave Pirgos inconclusive on that threshold. The full gate's cost verdict is outstanding. Raw runs and per-case data are target/SCH1-D5-cost/final-*.out, fixed-*.out and abba-two-sets-pairs.csv.
+
+The final fast run compiled after TXS1-T, regenerated maps and reported zero firm stale findings. Thirty-six of the 38 named harnesses passed outright, including RecipeCheck, HistoricalLicenceCheck, FitoutCheck, AgricultureCheck, EquipmentCheck, OrderSearchCheck, ScaleCheck, PowerWiresCheck, BuildCardCheck and the founding and save checks. OrderDoorCheck retained CKP1. Village1900Check retained FS11 and the four findings assigned above. ScaleCheck passed the existing 1,500 ms median budgets. See target/SCH1-D5-verified-named.log, target/SCH1-D5-verified-named-suite.txt and target/SCH1-D5-TXS1-final-fast.log.
