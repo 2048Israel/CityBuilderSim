@@ -43,9 +43,11 @@ panel: "past the side by 34: VBox/Column", "past the side by 16: Row/Flow
   chips, each with its ×, in the order moved, in a scroller under the newest
   held to `Pieces.TRAY_FOLD_MAX` (100 px, about three rows), inside the tray in
   both forms; the chip says "Hide 19 earlier" (`Pieces.earlierWords`), and
-  pressed again the fold shuts. The press lays the tray again without a draw;
-  whether the fold is open is the `TrayPane`'s own (`foldOpen`), so it stays
-  open through the draws a × in it makes, and shuts when nothing is folded.
+  pressed again the fold shuts. Every draw with earlier changes makes the fold,
+  open or shut, so the same scroller and its place last from draw to draw
+  (delta 3); the press shows it or puts it away without a draw. Whether it is
+  open is the `TrayPane`'s own (`foldOpen`), so it stays open through the
+  draws a × in it makes, and shuts when nothing is folded.
 - The tray's parts carry `Pieces.TRAY_PART` (changes, budget, earlier, fold,
   folded) so the bench finds them without guessing at the layout.
 - `ui/PolicyScreen.tray()` and `ui/ZoningScreen.tray()` call the one form; the
@@ -133,6 +135,29 @@ then; Pieces restored and recompiled after):
 - the fold shut at every draw: 2 red, the × leaving the fold open, the shut;
 - no chip cap: 9 red, among them the pile at 800 px.
 
+## The review's delta 3 (on ca6b8f5cf: FIX, 1 P1 + 1)
+
+Confirmed there: each × in the fold, the tooltip through the redraw, and the
+layouts.
+
+1. P1, the fold's place: opened, scrolled down, and the clock's first redraw or
+   a × taken put it back at its top. The press built the fold's scroller
+   outside a Kept draw (`Kept.of` hands out a fresh node there), so the next
+   draw, whose scope had none to hand back, made another. Mended: every draw
+   with earlier changes makes the fold, open or shut, in its own scope; the
+   press only shows the last draw's or puts it away (`TrayPane.showFold`). The
+   same scroller is handed back draw after draw, filed for Kept's hold of the
+   words in view (`Kept.Places`, the page's `keepMenu` takes every kept
+   scroller under the menu). Checked: scrolled to its foot, the fold's last
+   change stays in view through a redraw and through a change above it taken
+   out by its ×, its first out of view throughout.
+2. The pile at 800 px had 24, the fold's × having taken one: that one is
+   staged again before Wide is pressed, and the fixture asserts all 25.
+
+Red by mutation, `Pieces` alone (the fold made only while open, the press
+building it, as on ca6b8f5cf): 2 red, the fold's place through the redraw and
+after the × (section 10 alone, 44 assertions; restored and recompiled after).
+
 ## Calls
 
 - ★ The form is the width's (REV finding 2), decided in `TrayPane`'s layout.
@@ -147,6 +172,10 @@ then; Pieces restored and recompiled after):
 - ★ The fold opens in place under the newest, not in a popup: it stays inside
   the tray's bounds, the budget and the buttons move down with it and stay in
   the window.
+- The fold is made at every draw that has earlier changes, shut or open (delta
+  3), rather than the press asking the page for a redraw: the tray has no hold
+  on the page's draw, and a shut fold costs one flow and one scroller off the
+  scene.
 - ★ The caption stays STAGED, not the mockup's "1 CHANGE WAITING": the brief
   asks for the layout, and every word that stands stays unless a row replaces it.
 - The caption and the changes share one flow, as in the mockup, in both forms,
@@ -160,8 +189,8 @@ then; Pieces restored and recompiled after):
 
 ## Checks
 
-- PolicyPagesCheck 10 alone: all OK (41 assertions, 39 of them section 10's;
-  twice). Before delta 2: 29, and sections 7, 8 and 10 all OK.
+- PolicyPagesCheck 10 alone: all OK (44 assertions, 42 of them section 10's;
+  twice). Delta 2's: 41; before delta 2: 29, and sections 7, 8 and 10 all OK.
 - Delta 2's pick, the same 11 harnesses, on the laptop (the box held by AP14):
   ten all OK (PolicyPagesCheck 1311 assertions, PanelPagesCheck, the rest);
   KeptCheck red there under six lanes' load only: the two known SHADE_LEVELS
@@ -169,6 +198,12 @@ then; Pieces restored and recompiled after):
   a played-city fixture ("cannot pay for the best plot", the land office) and
   AllChecks' 7200 s limit. Rerun on the box once free (`tools/check-box.sh
   KeptCheck`, 710 s): suite OK, no line red, the known two included.
+- Delta 3's pick, the ten on the laptop (`batch-check.sh --here`, the box on
+  MSC1's dry run and CUR1's ensemble; the name TimingCheck pulls
+  KeptTimingCheck too): suite OK, 11 harnesses, PolicyPagesCheck 1314
+  assertions, section 10 at 42 in 4.8 s (delta 2's pick: 39 in 4.7 s). KeptCheck:
+  on the laptop, running at the mends-at mail (the box's run was stopped by
+  GM1's gate before it began).
 - Red on main, before the first mend: 6 FAILED of 21 (above).
 - `--pick` (11 harnesses: BondPremiumCheck GatewayCheck HouseholdFlowCheck
   HungerCheck IslandNetCheck IslandRailCheck KeptCheck PanelPagesCheck
@@ -183,7 +218,10 @@ then; Pieces restored and recompiled after):
 Added: section 10, 27 assertions in 5.4 s on the laptop (the first mend's was
 2.6 s; the narrow wide sheet and the 25 rates are the rest; after delta 2, 39
 assertions in 5.2-5.4 s, the fold's checks and the pile at 800 px in place of
-the one change at 800 px), and Research's
+the one change at 800 px; after delta 3, 42 assertions in 6.6 s where delta
+2's section took 6.9 s on the same laptop at the same hour, its control: the
+fold's place shares the tooltip's redraw, its scroll lays out the fold alone,
+and the restaged change draws with Wide's press), and Research's
 case at section 8's end on the town that section already grew (one page, one
 change: about 1 s).
 

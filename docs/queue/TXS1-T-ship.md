@@ -18,9 +18,10 @@ WAITING", since every word that stands stays, and it heads the changes in the wi
 row too. Display only: no rule, figure, saved field or save format moves.
 
 ## cost
-No played months. PolicyPagesCheck's new section 10 (39 assertions, 5.2-5.4 s on
-the laptop, the fold's checks and the pile at 800 px wide in place of one change
-there) and the Research case at section 8's end (about 1 s) replaced section 7's
+No played months. PolicyPagesCheck's new section 10 (42 assertions, 5.2-5.4 s on
+the quiet laptop at 39, the fold's checks and the pile at 800 px wide in place of
+one change there; the fold's place through a redraw and a × added no seconds, 6.6 s
+against the same section's 6.9 s before them at the same hour) and the Research case at section 8's end (about 1 s) replaced section 7's
 sweep of Promises' six sub-pages in the young town (6.5 s), which section 9 sweeps
 docked in that same town at both windows. Section 7 still sweeps them in the city of
 millions, past food help at 100% and a month of raised premiums, which no other
