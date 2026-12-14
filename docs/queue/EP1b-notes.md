@@ -462,3 +462,8 @@ the mended tree, on the century file (--here): compile, maps, Stale 0 firm;
 the eight PolicyRates readers (Ashbourne, DebtMoneys, Globe, InterestAbroad,
 Partners, ReadPath, SaveFile, WorldMoneys) green but WorldMoneysCheck's one
 line awaiting CUR1, as in deltas 1-3.
+
+REV-EP1b delta 5 on 61901a12c (2026-12-14 12:31): SHIP. The review is done.
+EP1b's ship waits on WD1 (held for Codex pace): the re-bake, the format bump,
+the --branch-gate dry run and the ensemble (section 6). Idle until the
+orchestrator mails that WD1 has moved; no merge or rebase before then.
