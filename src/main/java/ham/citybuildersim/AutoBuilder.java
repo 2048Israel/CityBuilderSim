@@ -3607,8 +3607,19 @@ public final class AutoBuilder {
         return c;
     }
 
-    /** Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM): the open asks', and (PT1-M3) the payback holds'. */
+    /** The orders, payback history and running costs in the new unit (Game, THE CURRENCY REFORM). */
     public void redenominate(double scale) {
+        spent *= scale;
+        borrowed *= scale;
+        landSpent *= scale;
+        for (Entry e : log) {
+            e.cost *= scale;
+            e.borrowed *= scale;
+            e.landCost *= scale;
+        }
+        paidMonths.replaceAll(paid -> paid * scale);
+        runningNow.replaceAll((template, cost) -> cost * scale);
+        standingNow.replaceAll((template, cost) -> cost * scale);
         for (OpenAsk a : asks) {
             a.cost *= scale;
             a.raised *= scale;

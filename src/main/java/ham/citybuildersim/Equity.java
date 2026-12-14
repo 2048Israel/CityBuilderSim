@@ -1355,6 +1355,7 @@ public class Equity {
      */
     public void redenominate(double scale) {
         foundingPrice *= scale;
+        ordinaryPaidAtClose *= scale;
         for (int c = 0; c < foreignTaxClaim.length; c++) foreignTaxClaim[c] *= scale;
         for (Listing l : listings) {
             for (int k = 0; k < RECORD_MONTHS; k++) { l.income[k] *= scale; l.spent[k] *= scale; l.paid[k] *= scale; }

@@ -1758,9 +1758,10 @@ public class UtilitiesHandler {
         // ...and the month last dispatched, which strikePower() would read in the old unit.
         latest.energyPrice *= scale;
         for (int s = 0; s < latest.price.length; s++) latest.price[s] *= scale;
-        for (PowerDispatch.Row r : latestRows) r.earned *= scale;
+        latestRows.replaceAll(row -> row.scaled(scale));
         fuelLocal    *= scale;
         fuelImported *= scale;
+        fuelImportedByGood.replaceAll((good, cost) -> cost * scale);
         upkeepPaid   *= scale;
         fuelRow.scale(scale);
         waterPowerPaid *= scale;

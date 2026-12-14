@@ -10482,6 +10482,7 @@ public class BuildingManager {
         for (BuildingsStacks s : stacks) s.redenominate(scale);
         control.redenominate(scale);
         materialsCost *= scale;
+        abroadBill *= scale;
         // ...and the rate kept for the world's price of a point (REV-FC2, the second review): the D$ per US$ is in today's
         // unit, EconomyManager.redenominate() scales its own and hands it on at the next strike only, so until then the
         // builders read the old unit's rate - the materials' price, struck from it, is scaled on the line above.

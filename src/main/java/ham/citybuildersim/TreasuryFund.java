@@ -1428,6 +1428,7 @@ public final class TreasuryFund {
         transferDue *= scale; transferPaid *= scale; toRaise *= scale; transferPaidLate *= scale; transferFromIdle *= scale;
         monthDividends *= scale; monthCoupons *= scale; monthPrincipal *= scale; monthBought *= scale; monthSold *= scale; monthLendingFees *= scale;
         lendingFees *= scale;
+        earnedDue *= scale;
         // LP1: the packages' sums and the order, each scaled once (the review's P1-6: they were scaled here and again at the top, a reform by the square).
         packagesBought *= scale; packageInterest *= scale; packagePrincipal *= scale; packageLosses *= scale; packageOrder *= scale;
         for (int k = 0; k < packageOrderBy.length; k++) packageOrderBy[k] *= scale;   // LP4: the orders by kind, once

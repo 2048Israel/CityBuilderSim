@@ -6744,6 +6744,13 @@ public class Bank {
         sectorAllowance.replaceAll((k, v) -> v * scale);
         openingSectorAllowance.replaceAll((k, v) -> v * scale);
         writtenOffBySector.replaceAll((k, v) -> v * scale);
+        // The recorded principal, assets and book values sit beside the loss-given-default ratios.
+        for (double[] reading : allowanceReadings.values()) {
+            reading[0] *= scale;
+            reading[1] *= scale;
+            if (reading.length >= 3) reading[2] *= scale;
+            if (reading.length >= 6) reading[4] *= scale;
+        }
         householdAllowance        *= scale;
         openingHouseholdAllowance *= scale;
         householdWrittenOff       *= scale;

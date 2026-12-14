@@ -3138,7 +3138,7 @@ public final class HomeMarket {
         i = 0;
         for (Exit e : exits.values()) { e.ask = exitOn[i] ? askAt(exitSteps[i]) : e.ask * scale; i++; }
         for (Account a : accounts.values()) { a.cash *= scale; a.callDue *= scale; a.callService *= scale; a.due *= scale; a.received *= scale; a.paid *= scale; a.facility *= scale; a.drawn *= scale; }
-        for (Map.Entry<String, Double> e : flows.entrySet()) if (!e.getKey().startsWith("homes") && !e.getKey().equals(BOUGHT_HOMES)) e.setValue(e.getValue() * scale);
+        flows.replaceAll((key, value) -> key.startsWith("homes") || key.equals(TRADERS_KEPT) ? value : value * scale);
         rekey();                                                          // ...the rows keyed by their asks as they now stand: no two meet
     }
 }

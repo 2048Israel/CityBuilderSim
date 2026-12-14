@@ -7442,6 +7442,8 @@ public class HouseholdBalance {
             taxFlows[k] *= scale; pendingTaxFlows[k] *= scale;
         }
         for (int c = 0; c < governmentClaim.length; c++) { governmentClaim[c] *= scale; departingTaxClaim[c] *= scale; }
+        for (int r = 0; r < tableBenefits.length; r++) tableBenefits[r] *= scale;
+        accountFee *= scale;
         minMove *= scale;
         lastWrittenOff *= scale;
         lastSeized *= scale;
@@ -7478,6 +7480,15 @@ public class HouseholdBalance {
         // baskets they bought are not.
         satiationPrice *= scale;
         lastFoodAssistancePaid *= scale;
+        lastMealSpend *= scale;
+        lastLuxurySpend *= scale;
+        lastCarsFinanced *= scale;
+        lastCarLoanFees *= scale;
+        lastUsedSpend *= scale;
+        lastUsedFinanced *= scale;
+        lastUsedLoanFees *= scale;
+        lastUsedPrice *= scale;
+        lastUsedNewPrice *= scale;
         // The homes' totals still waiting for the market are money too (HO1): cost, mortgage and arrears; the homes and the homes behind are counts.
         for (java.util.TreeMap<Household.HomeKey, Household.HomePosition> m : homesToEstate.values()) for (Household.HomePosition p : m.values()) p.money(scale);
         for (Household.HomePosition p : homesOutbound.values()) p.money(scale);

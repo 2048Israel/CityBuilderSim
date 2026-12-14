@@ -99,7 +99,7 @@ final class ReformFields {
     }
 
     private void civicBooks(Game city) throws ReflectiveOperationException {
-        autoBuilder(city.getAutoBuilder(), city.getMonth());
+        autoBuilder(city);
         inspect(city.getCentralBank());
         Rollover rollover = city.getRollover();
         if (rollover.ledgerToSave().length == 0) rollover.restoreLedger(new double[] { city.getMonth(), 83 });
@@ -122,17 +122,21 @@ final class ReformFields {
         inspect(power.rateCase());
     }
 
-    private void autoBuilder(AutoBuilder builder, int month) throws ReflectiveOperationException {
+    private void autoBuilder(Game city) throws ReflectiveOperationException {
+        AutoBuilder builder = city.getAutoBuilder();
         // Restore an order that used a bond and bought land if the city has no past orders.
         if (builder.log().isEmpty()) {
             AutoBuilder.State state = builder.toState();
-            AutoBuilder.Entry entry = new AutoBuilder.Entry(month, "Power", "Reform fixture",
+            AutoBuilder.Entry entry = new AutoBuilder.Entry(city.getMonth(), "Power", "Reform fixture",
                     1, 2, 81, 53, false, "");
             entry.landSqFt = 73;
             entry.landCost = 29;
             state.log.add(entry);
             builder.restore(state);
         }
+        BuildingsTemplate template = city.getBuildingManager().getTemplateByName("Water Treatment Plant");
+        seedMoneyEntry(builder, "runningNow", template);
+        seedMoneyEntry(builder, "standingNow", template);
         inspect(builder);
         for (int n = 0; n < builder.log().size(); n++) {
             int index = n;

@@ -319,6 +319,16 @@ public final class PowerDispatch {
         public Row offering(double kw, double waterKwh) {
             return new Row(name, kind, kw, waterKwh, marginal, fuel, fuelPerKwh, upkeepPerKwh);
         }
+
+        /** The same completed run in the new local unit. Variable upkeep is paid in world money. */
+        Row scaled(double scale) {
+            Row row = new Row(name, kind, kw, waterKwh, marginal * scale, fuel, fuelPerKwh, upkeepPerKwh);
+            System.arraycopy(gen, 0, row.gen, 0, gen.length);
+            row.kwh = kwh;
+            row.fuelUnits = fuelUnits;
+            row.earned = earned * scale;
+            return row;
+        }
     }
 
     /** What a month's dispatch came to. */
