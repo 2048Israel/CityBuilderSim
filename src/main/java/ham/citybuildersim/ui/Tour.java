@@ -183,6 +183,13 @@ final class Tour {
 
     /** The card on show (0 for the first), and how many there are. */
     int index() { return index; }
+
+    /** What a key or a click means on the tutorial (UserInterface.inputMeaning()): the offer or the card up, its words, its buttons and the control its ring is on. */
+    String inputMeaning() {
+        if (layer == null) return "no tour";
+        return mode + " " + index + " " + (words == null ? "" : words.getText()) + " " + (primary == null ? "" : primary.getText())
+                + " " + (quiet == null ? "" : quiet.getText()) + " " + System.identityHashCode(control);
+    }
     int count() { return cards.size(); }
 
     /** The card on show, null for the offer and while the tour is down. */
@@ -197,7 +204,6 @@ final class Tour {
     void offer() {
         if (up()) return;
         begin();
-        ui.fence.raise();       // the offer: the press that opened the city answers nothing on it
         mode = Mode.OFFER;
         buildOffer();
         place();
@@ -296,7 +302,6 @@ final class Tour {
         ab.setOn(!ab.isOn(), ui.game.getDecisions());
         ui.redraw();
         cards = FirstHour.cards(ui.game);
-        ui.fence.raise();       // the card drawn again: a double-click's second click turns nothing back (delta 2, 2)
         layer.toFront();
         settle();
         control = null;
@@ -370,7 +375,6 @@ final class Tour {
 
     /** One card: its page opened as the rail opens it (once per page), laid out, the control brought whole into view, the card beside it. */
     private void show(int at) {
-        ui.fence.raise();       // a card: no press begun on the last acts on this one
         index = at;
         FirstHour.Card c = cards.get(at);
         if (c.page() != null && !c.page().equals(opened)) {
@@ -417,7 +421,6 @@ final class Tour {
         keyGate = null;
         pulse = null;
         ui.windowStack.getChildren().remove(layer);
-        ui.fence.raise();       // the tour gone: no press begun on a card acts on the city under it
         layer = null;
         mode = Mode.DOWN;
         control = null;

@@ -1210,14 +1210,14 @@ public class UserInterface extends Application {
             if (frame != null && e.getCode() == javafx.scene.input.KeyCode.ESCAPE) frame.file();
         });
         holdPresses();
-        /* ===== THE INPUT FENCE (TOUR2, 2026-12-13) ==============================
-         * On the window, before the scene's filters above: a press begun before what
-         * the window shows changed acts on nothing after (InputFence; raised here in
-         * clearMenu() on a new screen, by the tour's cards, offer and end, and by the
-         * quit dialog). The tour's held keys, the opening policies' held Enter and the
-         * card switch's click count were each a guard of one control; this is all of them.
+        /* ===== THE INPUT FENCE (TOUR2, 2026-12-13; REV-TOUR2 delta 4, 12-14) =====
+         * On the window, before the scene's filters above: a press begun before what a
+         * key or a click means changed acts on nothing after (InputFence). The fence
+         * reads that meaning itself, inputMeaning() below, at every key and pointer
+         * event; no screen tells it. The tour's held keys, the opening policies' held
+         * Enter and the card switch's click count were each a guard of one control.
          */
-        fence.install(stage);
+        fence.install(stage, this::inputMeaning);
 
         // button actions
         opening(LaunchNote.SHOWN);
@@ -1365,7 +1365,6 @@ public class UserInterface extends Application {
         if (!sameScreen) innerScrollAt.clear();
         // An (i)'s popover belongs to the page it was opened on (0.7.21).
         if (!sameScreen) Pieces.closePopover();
-        if (!sameScreen) fence.raise();     // (TOUR2) a new screen: no press begun on the last acts on this one
         currentScreen = screen;
         noteSeen(screen);
         if (!sameScreen) landScreen.officeLeft();
@@ -4449,7 +4448,6 @@ public class UserInterface extends Application {
         dialogButtons = buttons;
         quitDialog = layer;
         windowStack.getChildren().add(layer);
-        fence.raise();      // (TOUR2) a popup: no press begun before it answers it
         dialogButtons.getFirst().requestFocus();
     }
 
@@ -4457,7 +4455,6 @@ public class UserInterface extends Application {
     private void closeQuitDialog() {
         if (quitDialog == null) return;
         windowStack.getChildren().remove(quitDialog);
-        fence.raise();
         quitDialog = null;
         dialogButtons = List.of();
         if (focusBeforeDialog != null && focusBeforeDialog.getScene() == windowStack.getScene()) focusBeforeDialog.requestFocus();
@@ -5470,6 +5467,19 @@ public class UserInterface extends Application {
 
     /** Whether the page on show is drawn in its narrow form, in the panel beside the map (UX10; Frame.inPanel()); a window with no frame, a bench's, draws the form its bench asks for. */
     boolean narrowNow() { return frame == null ? benchNarrow : frame.inPanel(); }
+
+    /**
+     * What a key or a click means in the window now, as one reading the input fence compares at every event (InputFence, TOUR2):
+     * where it reads differently, a key or a click begun before acts on nothing after. Its parts are what the key filter routes a
+     * key by, in its order - a dialog, the tutorial's card, the screen (the opening policies, the founding page and the menu are
+     * screens), the map's cards, the chart's full screen, the frame's sheet and its popups (Frame.inputMeaning()) - and the founding
+     * search's picks, after which its Enter is Found.
+     */
+    Object inputMeaning() {
+        return String.join("|", String.valueOf(quitDialog != null), tour.inputMeaning(), String.valueOf(currentScreen), String.valueOf(cityOpen),
+                panKeys == null ? "-" : panKeys.cardsMeaning(), String.valueOf(chartFull != null), frame == null ? "-" : frame.inputMeaning(),
+                String.valueOf(foundingScreen.picked()));
+    }
 
     /** The form a window with no frame draws its pages in (KeptBench). */
     boolean benchNarrow;
