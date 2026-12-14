@@ -135,3 +135,81 @@ pointed to both of those recurring costs, but the two changes together
 saved only another half millisecond on this sample. The larger spike
 that remained was still in January. The city's part of the market
 still needed its prices, levels and curves all at once.
+
+## The year's prices
+
+★ We keep the January strike in Game.strikeTheWorldMarket. No new
+thread or save field. February through September each solve up to
+one eighth of the goods for next year in WorldChain order, using
+private prices, scales, pass counts, parent prices and solver scratch.
+October derives demand and supply and applies the hold at the city.
+November and December each build part of its offers and curves. A
+different site or a new berth can still change what January publishes.
+The screen retains the current year's immutable curves until publication
+of the whole new array. The reported solve time includes preparation used.
+
+The same solver serves the original call, a partial result and a complete
+one. These are its boundaries.
+
+- A market has one Base and Nations for life. The national work needs
+  the path, seed, target year, current year and exact warm prices and
+  scales. The two writers of that start are solveYear and a successful
+  restore. Both discard pending work before changing the start. A
+  refused restore or a solve of this same year changes nothing.
+- Nations appends years. Its synchronized hasYear lets preparation read
+  only years already worked out. If a year is missing, preparation
+  waits. The fixture's path already extends through 2100. The private
+  solver leaves the shared cache and its eviction order alone. If it
+  encounters a diagnostic it gives up so the original call can report
+  it and count the guard at the original time.
+- At the strike, the existing cache still has first call. Otherwise
+  the solve key and growth must match. We finish any remaining goods
+  there. The city's view is usable only if complete, on the very same
+  freight legs and with the same chain setting. setSite, setStandIn
+  and a change of berth replace the legs. A local change leaves the
+  national answer usable. The city then prices the goods afresh.
+- Loading a city without the preparation takes the ordinary synchronous
+  path for any missing work. A save still contains only the live year
+  and its figures. No save format, interval, writer, timing test,
+  accounting rule or clock limit changed.
+
+## What the check caused
+
+WorldMarketCheck compares separate fresh and prepared solves, clearing
+the shared cache for a fresh result. It checks the live year, prices,
+scales, sweeps, bands, each nation's mill and buyer prices, and both
+sides of allocations. It observes actual array identity at adoption.
+A no-op preparation could agree on all the figures and still fail this
+proof. A skipped November, an absent future year, a partial solve,
+a cache hit, a different year, a refused restore and replacement of
+the same year's start are all covered.
+
+★ Each site, stand-in, berth and hold change starts from Rotterdam
+without a berth, holding the chain. Reusing the previous case's site
+left two cases unable to prove the band moved. Each now changes one
+input between the two halves of the fill and again separately after
+completion. All eight matched the fresh solve on each file. In scratch,
+discarding the national prices failed both partial and full adoption.
+Discarding the city curves failed full adoption. Removing the legs guard
+failed six of the eight cases. Removing the hold guard failed two.
+The mutations were removed. See adoption in the evidence directory.
+
+## Quiet box result
+
+The second reservation ran hard SaveSlotCheck twice, again alone.
+Both diffs match 534be608f to 4c11ea35b under src. The history was
+65.7 MB, and each run again wrote all seven saves at their proper dates.
+
+| Trial | Due steps in ms | Median | Other months, median |
+|---|---|---:|---:|
+| Complete preparation | 20.3, 20.9, 21.3, 20.5, 21.3 | 20.9 | 20.5 |
+| Repeat | 20.3, 21.3, 20.7, 20.0, 21.7 | 20.7 | 20.5 |
+
+The due median fell about 40% from 34.7 ms. The other months rose
+from 19.4 to 20.5 ms on these runs. This measures the spike. The
+gate measures the whole playthrough's monthly cost. Both timing.tsv
+rows say OK against 25 ms, at 20.9132 and 20.7295. The ship file
+retires FS3's exemption for this line. See quiet-332/city332 and
+quiet-332/repeat332. All 21 hashes of the laptop run (city332.log)
+matched main332, including the map, full state and history across
+each of these January strikes with only savedAt normalized.
