@@ -1828,11 +1828,9 @@ public class DebtManager {
 
        Struck in processAllDebts() from each piece's amortise(), in local
        money at the rate each paper is valued at, and read until the next
-       month's strike. The totals are not saved: the month's government block
-       carries the amortisation (NationalAccounts.getInterestNotCash()) and
-       each piece carries its own last expense, so a loaded city has both;
-       these totals read nothing until the first month ticks. THE INTEREST BY
-       KIND (CD6) IS SAVED, though: the Government tab's grid reads it after
+       month's strike. Save the aggregate interest and the breakdown by kind
+       (CD6). The month's government block carries amortisation and uplift.
+       The Government tab's grid reads the breakdown after
        the month, and it is a flow the state the month ended in cannot give
        back - a bill that matured in the month is gone from the list, and a
        dollar piece's expense, struck at the rate of that month, is not what
@@ -1857,6 +1855,18 @@ public class DebtManager {
 
     public double getInterestBooked()  { return interestBooked; }
     public double getAmortisedBooked() { return amortisedBooked; }
+
+    /** Restore accrued interest; an older save can supply the sum of its booked interest by kind. */
+    void restoreInterestBooked(Double booked) {
+        interestBooked = booked != null ? booked : java.util.Arrays.stream(interestByKind).sum();
+    }
+
+    /** Restore amortisation and uplift from the completed government's books. */
+    void restoreDebtExpenses(NationalAccounts accounts) {
+        amortisedBooked = accounts.getInterestNotCash();
+        upliftBooked = accounts.getInflationUplift();
+        upliftPaidBooked = accounts.getUpliftPaidInCash();
+    }
 
     /**
      * THE INTEREST BOOKED, BY KIND (CD6): the month's interest expense on each kind of paper, in
@@ -3871,6 +3881,11 @@ public class DebtManager {
         monthlyTaxRevenue *= scale;
         monthlyExports *= scale;
         exchangeRate *= scale;
+        interestBooked *= scale;
+        amortisedBooked *= scale;
+        upliftBooked *= scale;
+        upliftPaidBooked *= scale;
+        for (int i = 0; i < interestByKind.length; i++) interestByKind[i] *= scale;
         for (Debt paper : getDebt()) {
             if (paper != null) paper.redenominate(scale);
         }

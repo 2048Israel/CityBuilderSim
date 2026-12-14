@@ -909,6 +909,27 @@ public class DataSave implements Cloneable {
      */
     private double[] interestBookedByKind;
 
+    /** Total interest expense the ledger booked. Older saves carry the breakdown by kind. */
+    private Double interestBooked;
+
+    public void setInterestBooked(double booked) { interestBooked = booked; }
+    public Double getInterestBooked()            { return interestBooked; }
+
+    /** Student-loan principal flows at settlement, and baskets bought with food vouchers at the last sale. */
+    private double studentLoansLent, studentLoansRepaid, studentLoansWrittenOff, fedByAssistance;
+
+    public void setStudentLoanFlows(double lent, double repaid, double writtenOff) {
+        studentLoansLent = lent;
+        studentLoansRepaid = repaid;
+        studentLoansWrittenOff = writtenOff;
+    }
+    public double getStudentLoansLent()       { return studentLoansLent; }
+    public double getStudentLoansRepaid()     { return studentLoansRepaid; }
+    public double getStudentLoansWrittenOff() { return studentLoansWrittenOff; }
+
+    public void setFedByAssistance(double baskets) { fedByAssistance = baskets; }
+    public double getFedByAssistance()             { return fedByAssistance; }
+
     /**
      * The curve as the months behind it stood (CD6): one row a month, the newest DebtManager.CURVE_KEPT -
      * [month, the dial, the city's zero rates at DebtManager.CURVE_TENORS, the world's at the same tenors] -
@@ -2612,6 +2633,16 @@ public class DataSave implements Cloneable {
 
     public void setTransitBill(double v) { this.transitBill = v; }
     public double getTransitBill()       { return transitBill; }
+
+    /** The fares collected and the fare dial applied at 6d. An absent field is derived on load. */
+    private double transitFares = -1, transitFareDial = -1;
+
+    public void setTransitFares(double fares, double dial) {
+        transitFares = fares;
+        transitFareDial = dial;
+    }
+    public double getTransitFares()    { return transitFares; }
+    public double getTransitFareDial() { return transitFareDial; }
 
     /**
      * What the next sync hands the households on as the payers paid it (HL2, item 4; Game.handOnPublicPay): the public

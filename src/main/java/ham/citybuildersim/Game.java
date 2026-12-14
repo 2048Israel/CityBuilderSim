@@ -5051,6 +5051,7 @@ public class Game {
      * did. See DataSave.transitBill.
      */
     private double carriedTransitBill = -1;
+    private double carriedTransitFares = -1, carriedTransitFareDial = -1;
 
     /**
      * ...and the commute as 6d struck it (0.7.49): the share of the working
@@ -19570,6 +19571,7 @@ public class Game {
         dataSave.setCarsPerHousehold(householdBalance.carsPerHousehold());
         // ...and the month's transit bill as 6d struck it (0.7.49). See carriedTransitBill.
         dataSave.setTransitBill(economyManager.getTransitBill());
+        dataSave.setTransitFares(economyManager.getTransitFares(), getInfrastructureManager().getFareDial());
         // ...and what the next sync hands on as the payers paid it (HL2, item 4). See handOnPublicPay.
         dataSave.setHandOn(handOnPublicPay, handOnPensions, handOnWageTax);
         // ...and the commute as 6d struck it, not re-read from the cells (0.7.49). See carriedCaptiveShare.
@@ -19733,9 +19735,12 @@ public class Game {
         dataSave.setTreasuryRaisedPending(treasuryRaisedSoFar);
         dataSave.setRetiredGainPending(retiredGainSoFar);
         dataSave.setInterestBookedByKind(debtManager.interestByKindToSave());
+        dataSave.setInterestBooked(debtManager.getInterestBooked());
         dataSave.setCurveBook(debtManager.curveBookToSave());
         dataSave.setCityPaperUnsettled(getCityPaperUnsettled(), cityDiscountThisMonth + cityDiscountForBank);
         dataSave.setGovernmentMonth(economyManager.governmentMonthToSave());
+        dataSave.setStudentLoanFlows(studentLoansLent, studentLoansRepaid, studentLoansWrittenOff);
+        dataSave.setFedByAssistance(householdBalance.getFedByAssistance());
         dataSave.setReports(reports);
         dataSave.setGraphs(graphs);
         // ...and the recording's switch and id (TR1; THE RECORDING).
@@ -22960,6 +22965,7 @@ public class Game {
        // ...the save's month of fuel, which at a founding is none.
        double[] fuel = carriedFuelMonth != null && carriedFuelMonth.length >= 3 ? carriedFuelMonth : new double[3];
        motoring.restoreFuel(fuel[0], fuel[1], fuel[2]);
+       if (carriedTransitFareDial >= 0) servicesManager.updateTransitFare(carriedTransitFareDial);
        homeFuel.restoreSale(carriedHomeFuelSale);
        getSectors().freight().forgetRailService();
        foreign.forgetMonth();
@@ -23139,13 +23145,9 @@ public class Game {
     getInfrastructureManager().setCarOwnership(carriedCarOwnership >= 0
             ? carriedCarOwnership : householdBalance.carsPerHousehold());
     /*
-     * ...AND THE FARE, which is the third thing the road ratio reads and is
-     * not saved: ridershipAt() is struck from the dial every month, so a
-     * reloaded city put every rider back on a free tram - more riders, less
-     * road load, a different ratio - until the next tick corrected it. The
-     * dial itself is saved; what is derived from it has to be re-derived
-     * HERE, above the line that reads it. See setTransit() below for the
-     * money half and for how long this whole family of gap has existed.
+     * ...AND THE FARE, which the road ratio reads. Use the dial applied to the
+     * saved commute because the policy can already hold next month's fare.
+     * Saves without the applied dial derive it from the policy as before.
      *
      * ...AND THE COMMUTE BEFORE IT (0.7.49): who has a car of their own and
      * a journey's fuel, as the month struck them (carriedCaptiveShare,
@@ -23154,7 +23156,9 @@ public class Game {
      */
     getInfrastructureManager().setCommute(carriedCaptiveShare >= 0 ? carriedCaptiveShare : householdBalance.captiveShare(),
             carriedFuel >= 0 ? carriedFuel : Motoring.CAR_FUEL_PER_JOURNEY * foreign.getRate());
-    servicesManager.updateTransitFare(economyManager.getTaxPolicy().getTransitFare());
+    InfrastructureManager roads = getInfrastructureManager();
+    servicesManager.updateTransitFare(carriedTransitFareDial >= 0
+            ? carriedTransitFareDial : economyManager.getTaxPolicy().getTransitFare());
     /*
      * ...and the drivers' fuel as 6d drew it (0.7.62): the bill, its imported
      * part and the litres, carried (carriedFuelMonth) - a draw is a month
@@ -23165,8 +23169,7 @@ public class Game {
     if (carriedFuelMonth != null && carriedFuelMonth.length >= 3) {
         motoring.restoreFuel(carriedFuelMonth[0], carriedFuelMonth[1], carriedFuelMonth[2]);
     } else {
-        motoring.setFuelBill(getInfrastructureManager().getDrivers() * TaxPolicy.JOURNEYS_A_MONTH
-                * getInfrastructureManager().getFuelPerJourney());
+        motoring.setFuelBill(roads.getDrivers() * TaxPolicy.JOURNEYS_A_MONTH * roads.getFuelPerJourney());
     }
     // ...and the homes' lamp oil and coal as 6d struck them (R0e), charged to the households next month; a null restores nothing.
     homeFuel.restoreSale(carriedHomeFuelSale);
@@ -23228,17 +23231,16 @@ public class Game {
      * The fare SHARE goes with it and had to go FURTHER UP, above the line
      * that strikes the road ratio - see the note there.
      *
-     * THE BILL ITSELF IS CARRIED SINCE 0.7.49 (carriedTransitBill): struck
-     * here, it read the fill the month ended on, not the one 6d paid at.
-     * A save from before then derives it as before.
+     * The bill and collection come from the saved month. Older saves keep
+     * the fallback derived from the load's staffing and commute.
      */
     economyManager.setTransit(carriedTransitBill >= 0 ? carriedTransitBill :
             buildingManager.getCategoryPayroll(BuildingType.INFRASTRUCTURE,
                     populationManager.getWagesPerType(), populationManager.getJobFillRate())
                     + buildingManager.getUpkeepByCategory(BuildingType.INFRASTRUCTURE)
                     + portsBill(),
-            getInfrastructureManager().getTransitRiders()
-                    * economyManager.getTaxPolicy().monthlyFare());
+            carriedTransitFares >= 0 ? carriedTransitFares
+                    : roads.getTransitRiders() * TaxPolicy.monthlyFareAt(roads.getFareDial() * roads.getFareLevel()));
     economyManager.setTransitUpkeep(buildingManager.getUpkeepByCategory(BuildingType.INFRASTRUCTURE) + portsBill());
 
     /*
@@ -23905,6 +23907,8 @@ public class Game {
             labourMarket.setCostOfLiving(loaded.getCostOfLiving());
             carriedCarOwnership = loaded.getCarsPerHousehold();
             carriedTransitBill = loaded.getTransitBill();
+            carriedTransitFares = loaded.getTransitFares();
+            carriedTransitFareDial = loaded.getTransitFareDial();
             handOnPublicPay = loaded.getHandOnPublicPay();
             handOnPensions = loaded.getHandOnPensions();
             handOnWageTax = loaded.getHandOnWageTax();
@@ -24010,6 +24014,7 @@ public class Game {
             retiredGainSoFar = loaded.getRetiredGainPending();
             // ...and the interest the month booked on each kind of paper (CD6), which the paper left on the list cannot give back.
             debtManager.restoreInterestByKind(loaded.getInterestBookedByKind());
+            debtManager.restoreInterestBooked(loaded.getInterestBooked());
             // ...and the curve of the months behind (CD6), which today's curve cannot give back.
             debtManager.restoreCurveBook(loaded.getCurveBook());
             // ...and the paper its bank has not yet paid for, which the next
@@ -24805,6 +24810,7 @@ public class Game {
             // carries: the Schools page reads it as "received last month".
             economyManager.setStudentLoanInterest(
                     economyManager.getNationalAccounts().getStudentLoanInterest());
+            debtManager.restoreDebtExpenses(economyManager.getNationalAccounts());
             // ...and the food vouchers the month paid (0.7.43), which only the
             // block carries: paid after the sale, struck into it at the bottom.
             economyManager.setFoodAssistance(economyManager.getNationalAccounts().getFoodAssistance());
@@ -24984,6 +24990,10 @@ public class Game {
             householdBalance.restoreFlows(restoredFlows.getHouseholdFlows());
             // ...and the month's parking bill (RES4, REV-RES4; a save without it: none).
             householdBalance.restoreParkingBilled(restoredFlows.getHouseholdParkingBilled());
+            householdBalance.restoreFoodAssistance(economyManager.getFoodAssistance(), restoredFlows.getFedByAssistance());
+            studentLoansLent = restoredFlows.getStudentLoansLent();
+            studentLoansRepaid = restoredFlows.getStudentLoansRepaid();
+            studentLoansWrittenOff = restoredFlows.getStudentLoansWrittenOff();
             householdBalance.setExchangeRate(foreign.getRate());
 
             /*
@@ -25011,6 +25021,10 @@ public class Game {
             families.restoreOwnerAdults(restoredFlows.getOwnerAdults());
         }
 
+        // The last household refresh clears the unsettled fees counter.
+        feesUnpaidToCity = economyManager.getNationalAccounts().getFeesUnpaid();
+        studentLoanInterest = economyManager.getNationalAccounts().getStudentLoanInterest();
+
         /*
          * AND THE BANK, LAST OF ALL, FOR THE SAME REASON THE STATEMENTS ARE.
          *
@@ -25037,6 +25051,8 @@ public class Game {
         getInfrastructureManager().setCarOwnership(householdBalance.carsPerHousehold());
         carriedCarOwnership = -1;
         carriedTransitBill = -1;
+        carriedTransitFares = -1;
+        carriedTransitFareDial = -1;
         carriedCaptiveShare = -1;
         carriedFuel = -1;
         carriedFuelMonth = null;
@@ -25091,6 +25107,10 @@ public class Game {
             bankAllowanceToOpen = false;
         }
         pushCostOfFundsToTheDebtMarket();
+        // A saved market restores its GDP, priced debt and expectations over the bootstrap.
+        // Its tax base uses the restored month's receipts and the live payroll dials.
+        if (restoredFlows != null) debtManager.restoreMarket(restoredFlows.getDebtMarket());
+        debtManager.setTaxRevenue(economyManager.getTaxIncomeNow());
         debtManager.updateInterest();
         /*
          * ...AND EVERY SECTOR'S RATE WITH ITS RECORD AND THE BOOK'S
@@ -25108,21 +25128,6 @@ public class Game {
         if (!inFoundingMonth()) {
             economyManager.getBusinessDebtManager().setConcentrationCharges(concentrationCharges());
             economyManager.getBusinessDebtManager().updateRates();
-        }
-        /*
-         * ...AND THE LAST PUBLISHED MARKET. Restore the inputs, rate and opening
-         * inflation figures over the bootstrap (DebtManager.marketToSave()).
-         * An older save without a market keeps the bootstrap price.
-         * Before payroll dials published their new tax take, a save after a dial
-         * move could carry the previous revenue. Price that market on today's inputs.
-         */
-        if (restoredFlows != null) {
-            double[] savedMarket = restoredFlows.getDebtMarket();
-            debtManager.restoreMarket(savedMarket);
-            if (savedMarket != null && savedMarket.length >= 5
-                    && Double.compare(debtManager.getMonthlyTaxRevenue(), economyManager.getTaxIncomeNow()) != 0) {
-                publishDebtMarket();
-            }
         }
         // ...and the auctions counted so far (CD2, D33); a save from before the tally loads an empty one.
         debtManager.getAuctionTally().restore(restoredFlows != null ? restoredFlows.getAuctionTally() : null);
@@ -25382,6 +25387,7 @@ public class Game {
         unemployment.redenominate(scale);
         studentLoansLent *= scale;  studentLoansRepaid *= scale;  studentLoansWrittenOff *= scale;
         studentLoanInterest *= scale;
+        feesUnpaidToCity *= scale;
         labourMarket.redenominate(scale);
         populationManager.redenominate(scale);
         migration.redenominate(scale);
@@ -25483,6 +25489,7 @@ public class Game {
          */
         economyManager.getTaxPolicy().setMoneyUnit(denomination.getUnit());
         getInfrastructureManager().setFareUnit(denomination.getUnit());
+        getInfrastructureManager().redenominateFare(scale);
         /*
          * ...AND THE FUEL (0.7.49), which IS a figure: the journey's price the
          * month struck and the month's bill are money, divided where they sit,

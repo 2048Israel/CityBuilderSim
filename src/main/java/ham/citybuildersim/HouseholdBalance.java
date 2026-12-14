@@ -4464,6 +4464,12 @@ public class HouseholdBalance {
     /** ...and the baskets that bought, at the price charged. */
     public double getFedByAssistance() { return lastFedByAssistance; }
 
+    /** Restore the voucher payment and the baskets it bought at the last sale. */
+    void restoreFoodAssistance(double paid, double baskets) {
+        lastFoodAssistancePaid = paid;
+        lastFedByAssistance = baskets;
+    }
+
     /**
      * What one of these households would buy at this price, in baskets: the
      * curve in the banner. Nothing for an empty cell, a household that needs

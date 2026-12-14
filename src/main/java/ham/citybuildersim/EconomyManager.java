@@ -2856,6 +2856,7 @@ public class EconomyManager {
         totalContributions = nationalAccounts.getContributions();
         totalEiPremiums = nationalAccounts.getEiPremiums();
         totalHealthPremiums = nationalAccounts.getHealthPremiums();
+        subsidiesPaid = nationalAccounts.getSubsidies();
     }
 
     public double getMonthGdp() { return nationalAccounts.getGdp(); }

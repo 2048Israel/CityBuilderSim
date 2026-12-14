@@ -533,7 +533,7 @@ public class InfrastructureManager {
 
     private double fareShare = 1;
 
-    /** The dial as the month was told it (0.7.49): what the owners weigh, at fareLevel. Derived each month, never saved. */
+    /** The dial as the month was told it (0.7.49): what the owners weigh, at fareLevel. */
     private double fareDial = TaxPolicy.DEFAULT_TRANSIT_FARE;
 
     /** Told to the network each month, because the dial is the player's: in today's unit, read in founding money (fareUnit). */
@@ -543,6 +543,9 @@ public class InfrastructureManager {
     }
 
     public double getFareShare() { return fareShare; }
+
+    /** The most recent fare dial applied to the commute. */
+    public double getFareDial() { return fareDial; }
 
     /* =======================================================================
        WHO RIDES, BY WHAT THEY PAY (0.7.49)
@@ -620,6 +623,9 @@ public class InfrastructureManager {
 
     /** A currency reform: the fuel struck is money, divided where it sits. */
     public void redenominateFuel(double scale) { fuelPerJourney *= scale; }
+
+    /** A currency reform scales the applied fare in the same units as the live fare dial. */
+    void redenominateFare(double scale) { fareDial *= scale; }
 
     /**
      * The share of a cell that chooses transit, driving at one cost and
