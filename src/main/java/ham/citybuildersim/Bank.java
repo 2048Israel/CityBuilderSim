@@ -6309,27 +6309,34 @@ public class Bank {
      */
     public String branchHoldReason() { return branchHoldReason(branches); }
     public String branchHoldReason(double standing) {
-        if (inResolution) return "the bank has failed - it needs capital, not counters";
-        if (lendsOnlyToKeepBorrowersGoing()) return "the bank is under its minimum - it needs capital, not counters";
-        if (standing <= 0) return getWeightedBook() > 0 ? null : "nobody is borrowing yet";
+        MoneyText reason = branchHoldText(standing);
+        return reason == null ? null : reason.render();
+    }
+
+    MoneyText branchHoldText(double standing) {
+        if (inResolution) return MoneyText.text("the bank has failed - it needs capital, not counters");
+        if (lendsOnlyToKeepBorrowersGoing()) return MoneyText.text("the bank is under its minimum - it needs capital, not counters");
+        if (standing <= 0) return getWeightedBook() > 0 ? null : MoneyText.text("nobody is borrowing yet");
         if (!customersForAnother(standing)) {
-            return String.format("%,.0f customers at %,.0f branch%s - a branch serves %,.0f, so there are none for another",
-                    customers, standing, standing == 1 ? "" : "es", CUSTOMERS_PER_BRANCH);
+            return MoneyText.text(String.format("%,.0f customers at %,.0f branch%s - a branch serves %,.0f, so there are none for another",
+                    customers, standing, standing == 1 ? "" : "es", CUSTOMERS_PER_BRANCH));
         }
         if (!feesWouldCoverAnother(standing)) {
-            return String.format("another branch's customers would pay %s a month in fees against the %s a branch costs",
-                    Currency.writing().write(String.format("%,.1fk", feesPerBranchWithAnother(standing))),
-                    Currency.writing().write(String.format("%,.1fk", newBranchCost())));
+            MoneyText.Writer w = new MoneyText.Writer();
+            return w.keep(String.format("another branch's customers would pay %s a month in fees against the %s a branch costs",
+                    w.tenthThousands(feesPerBranchWithAnother(standing)), w.tenthThousands(newBranchCost())));
         }
         return null;
     }
 
     /** ...and the case for one that would: its customers and its fees against its cost. */
-    public String branchOpenReason(double standing) {
-        if (standing <= 0) return "nowhere in the city to bank - its credit comes from outside, at the window's price";
-        return String.format("%,.0f customers - another branch's fees of %s a month would cover the %s it costs",
-                customers, Currency.writing().write(String.format("%,.1fk", feesPerBranchWithAnother(standing))),
-                Currency.writing().write(String.format("%,.1fk", newBranchCost())));
+    public String branchOpenReason(double standing) { return branchOpenText(standing).render(); }
+
+    MoneyText branchOpenText(double standing) {
+        if (standing <= 0) return MoneyText.text("nowhere in the city to bank - its credit comes from outside, at the window's price");
+        MoneyText.Writer w = new MoneyText.Writer();
+        return w.keep(String.format("%,.0f customers - another branch's fees of %s a month would cover the %s it costs",
+                customers, w.tenthThousands(feesPerBranchWithAnother(standing)), w.tenthThousands(newBranchCost())));
     }
 
     /* ----------------- a branch whose fees do not cover it is closed (0.7.19) -----------------

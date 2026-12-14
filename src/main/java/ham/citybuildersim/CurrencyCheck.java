@@ -1308,17 +1308,43 @@ public class CurrencyCheck {
     static void reformedDecisions(Game north, Game south) {
         Currency own = north.getCurrency(), shown = south.getCurrency();
         Currency.use(shown);
-        double factor = 10;
+        double factor = 100;
         double centre = 1.2345, crawl = .02, width = .125;
         double foreignFace = 20_000 * PriceLevel.FACTOR;
         double lot = 100 * PriceLevel.FACTOR;
         double written;
         String issued;
+        BuildingsTemplate store = ForeignCheck.template(north, "Convenience Store");
+        BuildingsTemplate depot = ForeignCheck.template(north, "Construction Depot");
+        Game.BuildResult storePlaced, depotsPlaced;
+        Game.BuyOutQuote buyOut;
+        long shopsStanding;
+        int siteOutput;
+        double treasury;
+        boolean bought;
         System.setOut(quiet);
         try {
             north.setBand(centre, crawl, width);
             issued = north.handleForeignLogic("Term", foreignFace, 20, lot, true);
             written = north.defaultOnForeignDebt("currency check");
+
+            // The two-city fixture's ordinary shop orders can still be on site. Give this purchase
+            // a standing shop, and staffed depots with enough output to quote its replacement.
+            north.setCashForTest(Founding.WEALTHY_CASH);
+            north.getLandManager().setOwnedSqFt(north.getLandManager().getOwnedSqFt()
+                    + store.getLandSqFt() + 4 * depot.getLandSqFt());
+            storePlaced = north.buildStack(store, 1, true);
+            depotsPlaced = north.buildStack(depot, 4, true);
+            Sector crews = north.getSectors().construction();
+            double[] everyPost = new double[JobType.values().length];
+            java.util.Arrays.fill(everyPost, 1);
+            crews.updateJobFillRate(everyPost);
+            crews.updateWages(north.getEconomyManager().getWageRates(), crews.postsPerTier());
+            shopsStanding = north.demolishable(store);
+            siteOutput = north.getBuildingOutputAtEveryPost();
+            treasury = north.getCash();
+            buyOut = north.quoteBuyOut(store, 1);
+            bought = north.buyOutAndDemolish(store, 1);
         } finally {
             System.setOut(out);
         }
@@ -1334,9 +1360,28 @@ public class CurrencyCheck {
                 && foreign.equals(lastOf(north, DecisionLog.BORROWING, " abroad: "))
                 && beforeDefault.equals(lastOf(north, DecisionLog.BORROWING, "Defaulted on ")));
 
+        String investmentPrefix = "Sold 1 Convenience Store to the city by compulsory purchase, for ";
+        java.text.NumberFormat investmentFormat = java.text.NumberFormat.getNumberInstance(java.util.Locale.CANADA);
+        double compensation = buyOut == null ? 0 : buyOut.compensation();
+        String beforeInvestment = investmentPrefix + own.write(investmentFormat.format(compensation));
+        String afterInvestment = investmentPrefix + own.write(investmentFormat.format(compensation / factor));
+        String retailer = Sectors.RETAIL;
+        String originalWord = north.getLastInvestment(retailer);
+        assertTrue("fixture: bought a standing Retail shop (shop " + storePlaced + ", depots " + depotsPlaced
+                        + ", shops available " + shopsStanding + ", site output " + siteOutput + ", treasury " + treasury
+                        + ", quote " + (buyOut == null ? "none" : buyOut.total()) + ", refusal " + north.getLastHandRefusal() + ")",
+                storePlaced == Game.BuildResult.SUCCESS && depotsPlaced == Game.BuildResult.SUCCESS
+                && shopsStanding > 0 && siteOutput > 0 && buyOut != null && retailer.equals(buyOut.sector())
+                && treasury >= buyOut.total() && bought && compensation > 0);
+        assertTrue("the investors' line shows the original compensation: " + originalWord,
+                beforeInvestment.equals(originalWord) && !beforeInvestment.equals(afterInvestment));
+
         java.util.List<DecisionLog.Entry> snapshot = north.getDecisions().toState();
         java.util.List<String> otherCity = south.getDecisions().entries().stream().map(DecisionLog.Entry::label).toList();
         assertTrue("the Krona is reformed", north.reformCurrencyForTest(factor));
+        String reformedWord = north.getLastInvestment(retailer);
+        assertTrue("the investors' line keeps the building count and divides the compensation by 100: " + reformedWord
+                        + " (expected " + afterInvestment + ")", afterInvestment.equals(reformedWord));
         double expectedCentre = centre / factor;
         double scaledCentre = north.getForeignAccounts().getBandCentre();
         close("the live band centre is divided once by the reform factor", scaledCentre, expectedCentre, Math.ulp(expectedCentre));
@@ -1372,5 +1417,8 @@ public class CurrencyCheck {
         assertTrue("the save restores every decision in the reformed Krona even with florins on screen",
                 saved && back.getCurrency().equals(own)
                 && labels.equals(back.getDecisions().entries().stream().map(DecisionLog.Entry::label).toList()));
+        String loadedWord = back.getLastInvestment(retailer);
+        assertTrue("slot 10 restores the investors' reformed compensation in Krona with florins on screen: " + loadedWord,
+                saved && afterInvestment.equals(loadedWord) && back.getLastInvestments().equals(north.getLastInvestments()));
     }
 }

@@ -3197,10 +3197,19 @@ public class DataSave implements Cloneable {
      * the field null, which loads as no word for any sector - exactly what
      * the city read after a load before this was kept.
      */
-    private java.util.Map<String, String> lastInvestment;
+    private java.util.Map<String, MoneyText> lastInvestment;
 
-    public void setLastInvestment(java.util.Map<String, String> m){ this.lastInvestment = m; }
-    public java.util.Map<String, String> getLastInvestment(){ return lastInvestment; }
+    public void setLastInvestment(java.util.Map<String, MoneyText> lines) {
+        if (lines == null) {
+            lastInvestment = null;
+            return;
+        }
+        lastInvestment = new java.util.LinkedHashMap<>();
+        lines.forEach((slot, line) -> {
+            if (slot != null && line != null) lastInvestment.put(slot, line.copy());
+        });
+    }
+    public java.util.Map<String, MoneyText> getLastInvestment(){ return lastInvestment; }
     public void setMonthlyMaterialImports(double v){ this.monthlyMaterialImports = v; }
     public double getMonthlyMaterialImports(){ return monthlyMaterialImports; }
     public void setMonthlyMaterialImportBill(double v){ this.monthlyMaterialImportBill = v; }

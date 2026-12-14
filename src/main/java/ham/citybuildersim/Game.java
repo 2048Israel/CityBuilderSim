@@ -1662,26 +1662,38 @@ public class Game {
      * fleet would otherwise buy them a second time. The count of unfitted does not move until the work is done.
      */
     public String fit(Investor payer, BuildingsStacks stack, Equipment piece) {
-        if (payer == null || stack == null || piece == null) return "nothing to fit";
+        MoneyText refused = fitWithReason(payer, stack, piece);
+        return refused == null ? null : refused.render(getCurrency());
+    }
+
+    private MoneyText fitWithReason(Investor payer, BuildingsStacks stack, Equipment piece) {
+        if (payer == null || stack == null || piece == null) return MoneyText.text("nothing to fit");
         BuildingsTemplate t = stack.getBuilding();
         String id = piece.getId();
-        if (t.getEquipment(id) == null) return "a " + t.getName() + " carries no " + piece.getName().toLowerCase(Locale.ROOT);
-        if (!piece.knownAt(month, research)) return "the " + piece.getName().toLowerCase(Locale.ROOT) + " is not known yet";
+        if (t.getEquipment(id) == null) {
+            return MoneyText.text("a " + t.getName() + " carries no " + piece.getName().toLowerCase(Locale.ROOT));
+        }
+        if (!piece.knownAt(month, research)) {
+            return MoneyText.text("the " + piece.getName().toLowerCase(Locale.ROOT) + " is not known yet");
+        }
         if (stack.getUnfitted(id) - fittings.onSite(t.getId(), id) <= 0) {
-            return stack.getUnfitted(id) > 0
+            return MoneyText.text(stack.getUnfitted(id) > 0
                     ? "every " + t.getName() + " that lacks the " + piece.getName().toLowerCase(Locale.ROOT) + " is already being fitted"
-                    : "no " + t.getName() + " lacks the " + piece.getName().toLowerCase(Locale.ROOT);
+                    : "no " + t.getName() + " lacks the " + piece.getName().toLowerCase(Locale.ROOT));
         }
 
         ham.citybuildersim.sectors.Construction builders = getSectors().construction();
         double work = piece.getWork() * buildingManager.nonMaterialPricePerPoint();
         double quoted = quoteFitting(piece);
-        if (!(quoted >= 0) || !Double.isFinite(quoted)) return "the " + piece.getName().toLowerCase(Locale.ROOT) + " cannot be priced";
+        if (!(quoted >= 0) || !Double.isFinite(quoted)) {
+            return MoneyText.text("the " + piece.getName().toLowerCase(Locale.ROOT) + " cannot be priced");
+        }
         double short_ = quoted - payer.getCash();
         if (short_ > SHORTFALL_DUST * Math.max(1, quoted) && !payer.canBorrow(short_)) {
-            return payer == government
-                    ? "the treasury holds " + decisions.amount(payer.getCash()) + " and the fitting costs " + decisions.price(quoted)
-                    : payer.getName() + " could not borrow the " + decisions.amount(short_) + " it is short";
+            MoneyText.Writer w = new MoneyText.Writer();
+            return w.keep(payer == government
+                    ? "the treasury holds " + w.amount(payer.getCash()) + " and the fitting costs " + w.price(quoted)
+                    : payer.getName() + " could not borrow the " + w.amount(short_) + " it is short");
         }
 
         double goods = 0;
@@ -1773,11 +1785,14 @@ public class Game {
      */
     private void considerFitting(BusinessInvestment.Decision decision, Investor payer, String slot) {
         BuildingsStacks stack = decision.template == null ? null : buildingManager.getStack(decision.template);
-        String refused = stack == null ? "no " + (decision.template == null ? "building" : decision.template.getName()) + " stands to be fitted"
-                : fit(payer, stack, decision.piece);
-        lastInvestment.put(slot, refused == null
-                ? "Fitted the " + decision.piece.getName().toLowerCase(Locale.ROOT) + " to a " + decision.template.getName() + " - " + decision.reason
-                : "Holding: " + refused);
+        MoneyText refused = stack == null
+                ? MoneyText.text("no " + (decision.template == null ? "building" : decision.template.getName()) + " stands to be fitted")
+                : fitWithReason(payer, stack, decision.piece);
+        MoneyText.Writer w = new MoneyText.Writer();
+        lastInvestment.put(slot, w.keep(refused == null
+                ? "Fitted the " + decision.piece.getName().toLowerCase(Locale.ROOT) + " to a " + decision.template.getName()
+                        + " - " + w.embed(decision.reasonText())
+                : "Holding: " + w.embed(refused)));
     }
 
     /**
@@ -4001,7 +4016,8 @@ public class Game {
     }
 
     public String getLastInvestment(String sector){
-        return lastInvestment.getOrDefault(sector, "");
+        MoneyText line = lastInvestment.get(sector);
+        return line == null ? "" : line.render(getCurrency());
     }
 
     /**
@@ -4050,7 +4066,14 @@ public class Game {
 
     /** Every word the investors left last month, by the slot it was filed under (a sector's key, or the bank branch's label) - saved since 0.7.102 (A22); read-only. */
     public java.util.Map<String, String> getLastInvestments(){
-        return java.util.Collections.unmodifiableMap(lastInvestment);
+        java.util.Map<String, String> rendered = new java.util.LinkedHashMap<>();
+        Currency own = getCurrency();
+        lastInvestment.forEach((slot, line) -> rendered.put(slot, line.render(own)));
+        return java.util.Collections.unmodifiableMap(rendered);
+    }
+
+    private void keepInvestment(String slot, String words) {
+        lastInvestment.put(slot, MoneyText.text(words));
     }
 
     /* =======================================================================
@@ -4285,6 +4308,7 @@ public class Game {
     private void considerLabs() {
         if (!foundedUnfitted()) return;
         double[] wages = populationManager.getWagesPerType();
+        MoneyText.Writer w = new MoneyText.Writer();
         java.util.List<String> said = new java.util.ArrayList<>();
         for (ResearchCatalog.Field f : ResearchCatalog.Field.values()) {
             if (!(research.prize(f) > 0)) continue;
@@ -4292,10 +4316,10 @@ public class Game {
             BuildingsTemplate lab = labTemplate(f);
             ResearchCatalog.Entry target = research.labTarget(f, month, wages);
             if (lab == null || target == null) continue;
-            said.add(orderLab(f, lab, target, research.labStake(f, month, wages)));
+            said.add(orderLab(f, lab, target, research.labStake(f, month, wages), w));
         }
         if (said.isEmpty()) lastInvestment.remove(LABS_SLOT);
-        else lastInvestment.put(LABS_SLOT, String.join("; ", said));
+        else lastInvestment.put(LABS_SLOT, w.keep(String.join("; ", said)));
     }
 
     /**
@@ -4321,7 +4345,7 @@ public class Game {
      * when the till covers the cost. The same staffing test the sector's planner asks (staffing(t).passes()) holds it first, without a staffing hold noted:
      * a lab the city cannot staff is not a want the labour market should price.
      */
-    private String orderLab(ResearchCatalog.Field f, BuildingsTemplate lab, ResearchCatalog.Entry target, double stake) {
+    private String orderLab(ResearchCatalog.Field f, BuildingsTemplate lab, ResearchCatalog.Entry target, double stake, MoneyText.Writer w) {
         ham.citybuildersim.sectors.BusinessServices sector = getSectors().businessServices();
         String key = sector.key();
         Sector.Staffing staffing = sector.staffing(lab);
@@ -4352,7 +4376,7 @@ public class Game {
         }
         if (till.getCash() < cost) {
             return String.format("Holding: the owners put up %s of the %s %s needs",
-                    decisions.amount(Math.max(0, raised)), decisions.amount(need), lab.getName());
+                    w.amount(Math.max(0, raised)), w.amount(need), lab.getName());
         }
         if (buildFor(owners, lab, 1)) {
             return String.format("Built %s - the purse pays for %s", lab.getName(), target.name());
@@ -4360,7 +4384,7 @@ public class Game {
         // The order was refused with the till covering its cost (getCostOf()): the price moved between the reckoning and the quote, or the ground went, as consider() says it.
         if (landManager.canAllocate(lab.getLandSqFt(), lab.getSector(), groundUse(lab))) {
             return String.format("Holding: the owners put up %s of the %s %s needs",
-                    decisions.amount(Math.max(0, raised)), decisions.amount(need), lab.getName());
+                    w.amount(Math.max(0, raised)), w.amount(need), lab.getName());
         }
         double others = landManager.heldByZones() - landManager.heldBy(lab.getSector());
         String needs = String.format("needs %s, %s free%s%s",
@@ -7319,13 +7343,14 @@ public class Game {
         long n = Math.min(wanted, standing - 1);
         if (branch == null || n <= 0) return;
         String owner = getSectors().retail().key();
-        String why = String.format("its customers' fees of %s a branch do not cover the %s a branch past the first costs",
-                cityK("%,.1fk", bank.feesPerBranch()), cityK("%,.1fk", bank.laterBranchCost()));
+        MoneyText.Writer w = new MoneyText.Writer();
+        MoneyText why = w.keep(String.format("its customers' fees of %s a branch do not cover the %s a branch past the first costs",
+                w.tenthThousands(bank.feesPerBranch()), w.tenthThousands(bank.laterBranchCost())));
         long closed = retire(new BusinessInvestment.Decision(owner, branch, n, why, true),
                 sectorInvestor(owner), false);
         if (closed > 0) {
             branchesClosed += closed;
-            GameLog.note(String.format("The bank closed %d branch%s: %s.", closed, closed == 1 ? "" : "es", why));
+            GameLog.note(String.format("The bank closed %d branch%s: %s.", closed, closed == 1 ? "" : "es", why.render(getCurrency())));
         }
     }
 
@@ -7357,12 +7382,13 @@ public class Game {
         // ...a home its owner sheds is put up for sale standing (RES5): its titles listed, its structure, ground and material where they
         // are, no money moving until a buyer pays (HomeMarket.exit()); the decision's quantity counts as shed, so distress waits a month.
         Sector owner = getSectors().byKey(decision.sector);
+        MoneyText.Writer w = new MoneyText.Writer();
         if (owner != null && owner.sellsStanding(decision.template)) {
             double homes = getSectors().realEstate().homeMarket().exit(this, decision.template, decision.quantity,
                     distress ? HomeMarket.Intent.DISTRESSED : HomeMarket.Intent.ORDINARY);
             if (!(homes > 0)) return 0;
-            lastInvestment.put(decision.sector, String.format("Put %,.0f homes of %s up for sale - %s",
-                    homes, decision.template.getName(), decision.reason));
+            lastInvestment.put(decision.sector, w.keep(String.format("Put %,.0f homes of %s up for sale - %s",
+                    homes, decision.template.getName(), w.embed(decision.reasonText()))));
             return decision.quantity;
         }
         // ...a home is held, not sold for money, whichever rule decided (HO1; RealEstate.mayRetire() says so for the landlords - this is the funnel every rule goes through).
@@ -7407,17 +7433,11 @@ public class Game {
         if (retirementWatch != null) retirementWatch.accept(new Retirement(decision.sector, scrapped,
                 distress, proceeds, material, runningIncome));
 
-        lastInvestment.put(decision.sector,
-                String.format("Scrapped %,d %s - %s%s%s",
-                        scrapped, decision.template.getName(), decision.reason,
-                        proceeds > 0
-                                ? String.format(" (plot back to the city for %s)",
-                                        getCurrency().write(formatter.format(proceeds)))
-                                : " (plot abandoned - the city could not pay)",
-                        material > 0
-                                ? String.format(" (its material to the builders for %s)",
-                                        getCurrency().write(formatter.format(material)))
-                                : ""));
+        lastInvestment.put(decision.sector, w.keep(String.format("Scrapped %,d %s - %s%s%s",
+                scrapped, decision.template.getName(), w.embed(decision.reasonText()),
+                proceeds > 0 ? " (plot back to the city for " + w.groupedThousands(proceeds) + ")"
+                        : " (plot abandoned - the city could not pay)",
+                material > 0 ? " (its material to the builders for " + w.groupedThousands(material) + ")" : "")));
 
         // The sector screen carries the reasoning; this is so the loss shows up
         // where the player is actually looking, and keeps showing up for a
@@ -7678,7 +7698,8 @@ public class Game {
             if (decision != null && decision.landBlocked) {
                 blockOnLand(decision.sector, decision.reason);
             }
-            lastInvestment.put(slot, decision == null ? "" : "Holding: " + decision.reason);
+            MoneyText.Writer w = new MoneyText.Writer();
+            lastInvestment.put(slot, w.keep(decision == null ? "" : "Holding: " + w.embed(decision.reasonText())));
             return;
         }
 
@@ -7789,7 +7810,7 @@ public class Game {
         // refusal that would have read as "land went" below.
         if (credit.isBorrowingBlocked(decision.sector)
                 && orderCostOf(decision, 1) > cash) {
-            lastInvestment.put(slot,
+            keepInvestment(slot,
                     String.format("Holding: borrowing ban, %d more months - %s would need credit",
                             credit.getBlockedMonths(decision.sector),
                             decision.template.getName()));
@@ -7815,7 +7836,7 @@ public class Game {
         if (affordable <= 0 && afford.unstaffed()) {
             // ...where counts carried their interest and the planner's staffing gate refused each (REV-ASH3's third look):
             // under a shop's closing count, none where one store fails.
-            lastInvestment.put(slot, decision.closes > 1
+            keepInvestment(slot, decision.closes > 1
                     ? String.format("Declined %s - the counts that would cover the interest on their whole cost are fewer"
                             + " than the %,d that close the town's gap, and could not be staffed",
                             decision.template.getName(), decision.closes)
@@ -7829,7 +7850,7 @@ public class Game {
             // - and under a ban, where it may not borrow, the till's (SCW1, FC2-N; Slices.passes()).
             boolean borrows = businessInvestment.getCostOf(decision.template, decision.quantity) > cash
                     && !economyManager.getBusinessDebtManager().isBorrowingBlocked(decision.sector);
-            lastInvestment.put(slot, atPrime
+            keepInvestment(slot, atPrime
                     ? String.format("Declined %s - not even one would cover its interest on its whole cost at %.2f%%,"
                             + " the rate its own risk costs%s",
                             decision.template.getName(), firstRate * 100,
@@ -7903,16 +7924,16 @@ public class Game {
             trimmed = projectDoorTrimmed(doorNo, decision.quantity, door[1]);
         }
         if (built) {
-            lastInvestment.put(slot,
-                    String.format("Built %,d %s%s%s - %s",
-                            quantity, decision.template.getName(), trimmed,
-                            financingWords(projectFinancing.get(decision.sector)), decision.reason));
+            MoneyText.Writer w = new MoneyText.Writer();
+            lastInvestment.put(slot, w.keep(String.format("Built %,d %s%s%s - %s",
+                    quantity, decision.template.getName(), trimmed,
+                    financingWords(projectFinancing.get(decision.sector), w), w.embed(decision.reasonText()))));
         } else if (unchecked) {
-            lastInvestment.put(slot, String.format("Declined %s - %,d no longer pass the tests they were ordered under,"
+            keepInvestment(slot, String.format("Declined %s - %,d no longer pass the tests they were ordered under,"
                     + " asked again before building", decision.template.getName(), quantity));
         } else if (halves != null) {
             // ...held where no smaller count passed every gate (REV-ASH3's third look), in the gate's own words.
-            lastInvestment.put(slot, String.format("Holding: the lender would not finance %,d %s (%s), and %s",
+            keepInvestment(slot, String.format("Holding: the lender would not finance %,d %s (%s), and %s",
                     quantity, decision.template.getName(), no == null ? "it said no" : no,
                     halves.unstaffed && decision.closes > 1
                             ? String.format("fewer than the %,d that close the town's gap could not be staffed", decision.closes)
@@ -7928,7 +7949,7 @@ public class Game {
              * round 3, as the gate reads it.
              */
             double lev = credit.defaultPointLeverage(decision.sector);
-            lastInvestment.put(slot, String.format("Holding: it owes %s, past the default point of %.2f"
+            keepInvestment(slot, String.format("Holding: it owes %s, past the default point of %.2f"
                             + " times - the bank lends it nothing, %s included, until it is under",
                     Double.isFinite(lev) ? String.format("%.2f times what it owns, over its last quarter", lev)
                             : "more than everything it owns",
@@ -7945,7 +7966,7 @@ public class Game {
              * borrower's debt grow Infinity%" (HG2's trace, a founding city's
              * first shop held two months by its young bank).
              */
-            lastInvestment.put(slot, credit.isKeepGoingOnly()
+            keepInvestment(slot, credit.isKeepGoingOnly()
                     ? String.format("Holding: the bank is under its capital minimum and lends only"
                             + " to keep its borrowers going - %s would need credit",
                             decision.template.getName())
@@ -7958,7 +7979,7 @@ public class Game {
         } else if (BusinessDebtManager.MORTGAGE_LARGE_EXPOSURE.equals(no)) {
             // THE LARGE-EXPOSURE LIMIT SAID NO (REV-LE1): even one building's loan is more than the industry's firms
             // have room for under it. Not the land's, so not filed as land (it fell to the land's line before).
-            lastInvestment.put(slot, String.format("Holding: the bank is at its large-exposure limit for the industry's"
+            keepInvestment(slot, String.format("Holding: the bank is at its large-exposure limit for the industry's"
                     + " largest firms - %s would need more credit than they have room for", decision.template.getName()));
         } else {
             // The plan cleared every test and the build still did not happen,
@@ -7972,7 +7993,7 @@ public class Game {
                     LandManager.areaWords(landManager.freeFor(sector, groundUse(decision.template))),
                     others > 0 ? "; " + BusinessInvestment.zonedForOthersWords(others) : "", unlinkedClause());
             blockOnLand(decision.sector, needs);
-            lastInvestment.put(slot, "Could not build " + decision.template.getName() + " - " + needs);
+            keepInvestment(slot, "Could not build " + decision.template.getName() + " - " + needs);
         }
     }
 
@@ -8668,7 +8689,7 @@ public class Game {
 
         if (d.quantity() <= 0) {
             (d.shortOfDown() ? heldForDownPayment : refusedByLender).add(decision.sector);
-            lastInvestment.put(slot, d.refusal(t.getName(), tested, insured, bank.mortgageLoanToCost()));
+            lastInvestment.put(slot, d.refusalText(t.getName(), tested, insured, bank.mortgageLoanToCost()));
             return;
         }
 
@@ -8723,10 +8744,11 @@ public class Game {
                 credit.takeBackCapitalRefusal(decision.sector, capitalBefore, mortgageCapitalBefore);
                 trimmed = doorTrimmed(doorRefusal, decision.quantity, quantity, mortgaged);
             }
-            lastInvestment.put(slot, String.format("Built %,d %s%s%s - %s", quantity, t.getName(),
-                    mortgaged ? " on an insured mortgage" : "", trimmed, decision.reason));
+            MoneyText.Writer w = new MoneyText.Writer();
+            lastInvestment.put(slot, w.keep(String.format("Built %,d %s%s%s - %s", quantity, t.getName(),
+                    mortgaged ? " on an insured mortgage" : "", trimmed, w.embed(decision.reasonText()))));
         } else if (unchecked) {
-            lastInvestment.put(slot, String.format("Declined %s - %,d no longer pass the lender's test they were ordered under,"
+            keepInvestment(slot, String.format("Declined %s - %,d no longer pass the lender's test they were ordered under,"
                     + " asked again before building", t.getName(), quantity));
         } else if (refusal[0] != null) {
             /*
@@ -8738,7 +8760,7 @@ public class Game {
              */
             if (BusinessDebtManager.MORTGAGE_DOWN_PAYMENT.equals(refusal[0])) heldForDownPayment.add(decision.sector);
             else refusedByLender.add(decision.sector);
-            lastInvestment.put(slot, switch (refusal[0]) {
+            keepInvestment(slot, switch (refusal[0]) {
                 case BusinessDebtManager.MORTGAGE_BANK_SHUT -> String.format(
                         "Holding: the bank has failed and writes no mortgage - %s would need one", t.getName());
                 case BusinessDebtManager.MORTGAGE_DOWN_PAYMENT -> String.format(
@@ -8761,7 +8783,7 @@ public class Game {
                     LandManager.areaWords(landManager.freeFor(t.getSector(), groundUse(t))),
                     others > 0 ? "; " + BusinessInvestment.zonedForOthersWords(others) : "", unlinkedClause());
             blockOnLand(decision.sector, needs);
-            lastInvestment.put(slot, "Could not build " + t.getName() + " - " + needs);
+            keepInvestment(slot, "Could not build " + t.getName() + " - " + needs);
         }
     }
 
@@ -9012,13 +9034,18 @@ public class Game {
      * Nothing for a building paid from the till.
      */
     public static String financingWords(BusinessDebtManager.Plan plan) {
+        MoneyText.Writer w = new MoneyText.Writer();
+        return w.keep(financingWords(plan, w)).render();
+    }
+
+    private static String financingWords(BusinessDebtManager.Plan plan, MoneyText.Writer w) {
         if (plan == null) return "";
         if (plan.hasBond()) {
-            String bond = String.format(" - issued %s of %d-year bonds at %.2f%%", Currency.writing().write(String.format("%,.0fk", plan.bondFace())),
+            String bond = String.format(" - issued %s of %d-year bonds at %.2f%%", w.wholeThousands(plan.bondFace()),
                     CorporateBond.TERM_MONTHS / 12, plan.coupon() * 100);
             if (plan.loan() > 0) {
                 return bond + String.format(" and borrowed %s from the bank at %.2f%%",
-                        Currency.writing().write(String.format("%,.0fk", plan.loan())), plan.loanRate() * 100);
+                        w.wholeThousands(plan.loan()), plan.loanRate() * 100);
             }
             return plan.allIn() < plan.loanAllIn() - 1e-9
                     ? bond + String.format(" - cheaper than the bank's %.2f%%", plan.loanRate() * 100)
@@ -11211,8 +11238,9 @@ public class Game {
         e.businessLoss = q.businessLoss();
         e.months = q.replacementMonths();
         buildingManager.getControl().recordExpropriation(e);
-        lastInvestment.put(q.sector(), String.format("Sold %,d %s to the city by compulsory purchase, for %s",
-                n, t.getName(), getCurrency().write(formatter.format(q.compensation()))));
+        MoneyText.Writer words = new MoneyText.Writer();
+        lastInvestment.put(q.sector(), words.keep(String.format("Sold %,d %s to the city by compulsory purchase, for %s",
+                n, t.getName(), words.groupedThousands(q.compensation()))));
         placeDemolition(q.demolition(), q.sector(), q.ground());
         decisions.recordWords(DecisionLog.CONSTRUCTION, w -> "Bought out " + n + " " + t.getName() + " from " + q.sector()
                 + " for " + w.paid(q.compensation(), n) + ", to demolish");
@@ -18885,7 +18913,7 @@ public class Game {
 
     /** Interest the city paid this month, accumulated by InterestExpense(). */
     private double cityInterestPaid;
-    private java.util.Map<String, String> lastInvestment = new java.util.LinkedHashMap<>();
+    private java.util.Map<String, MoneyText> lastInvestment = new java.util.LinkedHashMap<>();
 
     /** What each sector spent on buildings this month, less what it sold back. */
     private java.util.Map<String, Double> sectorInvested =
@@ -19682,7 +19710,7 @@ public class Game {
         dataSave.setCityCapitalSpending(cityCapitalSpending);
         dataSave.setCityMaintenancePaid(cityMaintenancePaid);
         // ...and the investors' last word on each sector (0.7.102, A22): words written inside the tick.
-        dataSave.setLastInvestment(new java.util.LinkedHashMap<>(lastInvestment));
+        dataSave.setLastInvestment(lastInvestment);
         dataSave.setSubsidyPaid(new java.util.LinkedHashMap<>(subsidyPaid));
         dataSave.setHouseholdStatement(households.getStatementState());
         dataSave.setMonthlyMaterialImports(monthlyMaterialImports);
@@ -24716,9 +24744,9 @@ public class Game {
             lastInvestment = new java.util.LinkedHashMap<>();
             labQuotes.clear();   // ...and no lab order quoted: only the month that made one reads it (RT2-P)
             if (restoredFlows.getLastInvestment() != null) {
-                for (java.util.Map.Entry<String, String> e : restoredFlows.getLastInvestment().entrySet()) {
-                    if (e.getKey() != null && e.getValue() != null) lastInvestment.put(e.getKey(), e.getValue());
-                }
+                restoredFlows.getLastInvestment().forEach((sector, line) -> {
+                    if (sector != null && line != null) lastInvestment.put(sector, line.copy());
+                });
             }
             /*
              * What the dial paid out last month. A flow, and one the load path
@@ -25438,6 +25466,7 @@ public class Game {
         rollover.redenominate(scale);
         rolloverShortNotes.replaceAll(line -> line.scaled(scale));
         rolloverTailNotes.replaceAll(line -> line.scaled(scale));
+        lastInvestment.replaceAll((slot, line) -> line.scaled(scale));
         inbox.redenominate(scale);
         // ...and what automatic building's open asks have raised and still have to (CD2, D30).
         autoBuilder.redenominate(scale);

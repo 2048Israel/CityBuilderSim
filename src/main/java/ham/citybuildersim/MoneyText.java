@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -14,7 +15,7 @@ import java.util.UUID;
  */
 public final class MoneyText {
     private enum Style {
-        SUM, AMOUNT, PRICE, RATE, CENTS, FOUR_PLACES, EXCHANGE_RATE, WHOLE_THOUSANDS;
+        SUM, AMOUNT, PRICE, RATE, CENTS, FOUR_PLACES, EXCHANGE_RATE, WHOLE_THOUSANDS, TENTH_THOUSANDS, GROUPED_THOUSANDS, CASH;
 
         String render(double value, Currency own) {
             Formats formats = Formats.INSTANCE;
@@ -27,6 +28,9 @@ public final class MoneyText {
                 case FOUR_PLACES -> own.write(String.format(Locale.ROOT, "%.4f", value));
                 case EXCHANGE_RATE -> String.format(Locale.ROOT, "%.4f %s", value, own.symbol());
                 case WHOLE_THOUSANDS -> own.write(String.format("%,.0fk", value));
+                case TENTH_THOUSANDS -> own.write(String.format("%,.1fk", value));
+                case GROUPED_THOUSANDS -> own.write(NumberFormat.getNumberInstance(Locale.CANADA).format(value));
+                case CASH -> formats.cash(value, own);
             };
         }
     }
@@ -124,8 +128,14 @@ public final class MoneyText {
         public String fourPlaces(double value) { return number(value, Style.FOUR_PLACES); }
         public String exchangeRate(double value) { return number(value, Style.EXCHANGE_RATE); }
         public String wholeThousands(double value) { return number(value, Style.WHOLE_THOUSANDS); }
+        public String tenthThousands(double value) { return number(value, Style.TENTH_THOUSANDS); }
+        public String groupedThousands(double value) { return number(value, Style.GROUPED_THOUSANDS); }
+        public String cash(double value) { return number(value, Style.CASH); }
 
-        public String embed(MoneyText line) { return line == null || line.isEmpty() ? "" : token(line); }
+        public String embed(MoneyText line) {
+            if (line == null) return "";
+            return line.parts == null || line.parts.length == 0 ? literal(line.tail) : token(line);
+        }
 
         private String number(double value, Style style) {
             return token(new MoneyText(new Part[] { new Part("", finite(value), style) }, ""));

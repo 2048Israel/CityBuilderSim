@@ -3,8 +3,8 @@ package ham.citybuildersim.sectors;
 import ham.citybuildersim.BuildingsTemplate;
 import ham.citybuildersim.BusinessDebtManager;
 import ham.citybuildersim.BusinessInvestment;
-import ham.citybuildersim.Currency;
 import ham.citybuildersim.Game;
+import ham.citybuildersim.MoneyText;
 import ham.citybuildersim.Good;
 import ham.citybuildersim.GoodsMarket;
 import ham.citybuildersim.Markets;
@@ -375,9 +375,16 @@ public final class SpreadPlanner {
      * @param why      that gate's refusal in words; null when it passes
      * @param refusals every gate it fails, with its refusal in words, in Gate's order
      * @param with     the buildings it was weighed with (a crude unit's package, spec-oil 2.4), not ordered with it
+     * @param moneyText the money gate's refusal with its numeric amounts, null when it passes
      */
     public record Candidate(BuildingsTemplate template, double earns, double cost, Gate failed, String why,
-                            Map<Gate, String> refusals, List<BuildingsTemplate> with) {
+                            Map<Gate, String> refusals, List<BuildingsTemplate> with, MoneyText moneyText) {
+
+        public Candidate(BuildingsTemplate template, double earns, double cost, Gate failed, String why,
+                         Map<Gate, String> refusals, List<BuildingsTemplate> with) {
+            this(template, earns, cost, failed, why, refusals, with,
+                    refusals.containsKey(Gate.MONEY) ? MoneyText.text(refusals.get(Gate.MONEY)) : null);
+        }
 
         /** What it earns a month on its cost; 0 with no cost. */
         public double score() { return cost > 0 ? earns / cost : 0; }
@@ -421,6 +428,12 @@ public final class SpreadPlanner {
          * A frame that knows no wait (a check's own) answers money(earns, cost), as it did.
          */
         default String money(BuildingsTemplate t, double earns, double cost) { return money(earns, cost); }
+
+        /** A refusal the investor can keep and read back in the city's current unit. */
+        default MoneyText moneyText(BuildingsTemplate t, double earns, double cost) {
+            String refusal = money(t, earns, cost);
+            return refusal == null ? null : MoneyText.text(refusal);
+        }
     }
 
     /** What one building's spread on its feed earns a month once running: `gross` (at nameplate) at the rate, less its running and standing costs. */
@@ -444,13 +457,14 @@ public final class SpreadPlanner {
                                   List<BuildingsTemplate> with) {
         Map<Gate, String> refusals = new EnumMap<>(Gate.class);
         if (feed != null) refusals.put(Gate.FEED, feed);
-        String land = city.land(t), staff = city.staff(t), money = city.money(t, earns, cost);
+        String land = city.land(t), staff = city.staff(t);
+        MoneyText money = city.moneyText(t, earns, cost);
         if (land != null) refusals.put(Gate.LAND, land);
         if (staff != null) refusals.put(Gate.STAFF, staff);
-        if (money != null) refusals.put(Gate.MONEY, money);
+        if (money != null) refusals.put(Gate.MONEY, money.render());
         Gate failed = refusals.isEmpty() ? null : refusals.keySet().iterator().next();
         return new Candidate(t, earns, cost, failed, failed == null ? null : refusals.get(failed),
-                Collections.unmodifiableMap(refusals), with == null ? List.of() : Collections.unmodifiableList(with));
+                Collections.unmodifiableMap(refusals), with == null ? List.of() : Collections.unmodifiableList(with), money);
     }
 
     /* ----- 5. the order ----- */
@@ -618,13 +632,18 @@ public final class SpreadPlanner {
             @Override public String money(double earns, double cost) {
                 return money(null, earns, cost);
             }
-            // ...with the wait for the building in the interest (BA1, 2026-11-02; passesMoney()).
             @Override public String money(BuildingsTemplate t, double earns, double cost) {
+                MoneyText refusal = moneyText(t, earns, cost);
+                return refusal == null ? null : refusal.render();
+            }
+            // ...with the wait for the building in the interest (BA1, 2026-11-02; passesMoney()).
+            @Override public MoneyText moneyText(BuildingsTemplate t, double earns, double cost) {
                 if (passesMoney(sector, plans, game, t, 1, earns, cost)) return null;
-                if (!(earns > 0)) return String.format("would lose %s a month on it", Currency.writing().write(String.format("%,.1fk", -earns)));
-                return String.format("would earn %s a month on %s, which would not clear %s (%s)",
-                        Currency.writing().write(String.format("%,.1fk", earns)), Currency.writing().write(String.format("%,.0fk", cost)), moneyGate.words(),
-                        Currency.writing().write(String.format("%,.1fk", hurdle(sector, plans, game, t, 1, cost))));
+                MoneyText.Writer w = new MoneyText.Writer();
+                if (!(earns > 0)) return w.keep(String.format("would lose %s a month on it", w.tenthThousands(-earns)));
+                return w.keep(String.format("would earn %s a month on %s, which would not clear %s (%s)",
+                        w.tenthThousands(earns), w.wholeThousands(cost), moneyGate.words(),
+                        w.tenthThousands(hurdle(sector, plans, game, t, 1, cost))));
             }
         };
     }

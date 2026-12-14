@@ -331,12 +331,14 @@ public final class Formats {
      * $1,922,909 of its own for the down payment"), and a page reads them
      * through read(). A page's own figure is sum() or amount().
      */
-    public String cash(double thousands) {
+    public String cash(double thousands) { return cash(thousands, Currency.writing()); }
+
+    public String cash(double thousands, Currency own) {
         if (!Double.isFinite(thousands)) return "—";
         double dollars = thousands * 1000;
-        if (Math.abs(dollars) >= WHOLE_DOLLARS_MOST) return amount(thousands);
-        if (Math.abs(dollars) >= 1_000_000) return Currency.writing().write(whole.format(Math.round(dollars)));
-        return Currency.writing().write(money.format(dollars));
+        if (Math.abs(dollars) >= WHOLE_DOLLARS_MOST) return amount(thousands, own);
+        if (Math.abs(dollars) >= 1_000_000) return own.write(whole.format(Math.round(dollars)));
+        return own.write(money.format(dollars));
     }
 
     /**
