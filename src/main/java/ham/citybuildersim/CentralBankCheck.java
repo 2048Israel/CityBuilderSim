@@ -315,8 +315,9 @@ public class CentralBankCheck {
         return kinds;
     }
 
-    /** Every played month's next press, as quoted between months, against the month's (pressAudit()): REV-GM1 deltas 2 and 3. */
-    static int monthsAudited, monthsRoomQuoted, monthsRoomOver, monthsSaleQuoted, monthsSaleCut, monthsWordsBound, monthsFaceMoved;
+    /** Every played month's next press, as quoted between months, against the month's (pressAudit()): REV-GM1 deltas 2 to 4. */
+    static int monthsAudited, monthsRoomQuoted, monthsRoomOver, monthsSaleQuoted, monthsSaleCut, monthsSaleFits, monthsCutAtPress,
+            monthsBuyQuoted, monthsWordsBound, monthsFaceMoved;
 
     /** The words that would make the screen's line a bound on what the press books (claimsNoBound()). */
     static final String[] BOUND_WORDS = { "at least", "at most", "no less than", "no more than", "or more", "or less", "up to",
@@ -330,10 +331,11 @@ public class CentralBankCheck {
     }
 
     /**
-     * One played month's press against its quote (REV-GM1 deltas 2 and 3: a promise the month breaks is the fault). The room the quote
+     * One played month's press against its quote (REV-GM1 deltas 2 to 4: a promise the month breaks is the fault). The room the quote
      * read (Game.pressRoom() between months) is no more than the press met (Game.getPressRoomMet()): the room is the model's floor. The
-     * face the room buys is not: the month restrikes the curve before the press prices the paper. So the screen's words for a sale the room
-     * cuts (HoldingsPlan.saleWords()) claim no bound the booking could break. Not the proceeds: a rate rise lowers them under any quote.
+     * face is not: the month restrikes the curve before the press prices the paper, so a sale's face moves with the rate, whether the room
+     * cut it today or the press meets the room first. So the screen's words for every move (HoldingsPlan.saleWords(), buyWords()) claim
+     * no bound and give the face as "about". Not the proceeds: a rate rise lowers them under any quote.
      */
     static void pressAudit(Game g, double roomQuoted, Game.HoldingsPlan quoted) {
         double met = g.getPressRoomMet();
@@ -343,13 +345,22 @@ public class CentralBankCheck {
             monthsRoomOver++;
             out.printf("   m%d: the quote read a room of %.6f, the press met %.6f%n", g.getMonth(), roomQuoted, met);
         }
-        if (quoted == null || !quoted.movesTheBank() || quoted.centralBankBuys()) return;
-        monthsSaleQuoted++;
+        if (quoted == null || !quoted.movesTheBank()) return;
         Game.HoldingsPlan pressed = g.getPressPlanMet();
-        if (Math.abs(pressed.face() - quoted.face()) > 1e-9 * quoted.face()) monthsFaceMoved++;
-        if (!quoted.roomCut()) return;
-        monthsSaleCut++;
-        String words = quoted.saleWords("F");
+        String words;
+        if (quoted.centralBankBuys()) {
+            monthsBuyQuoted++;
+            words = quoted.buyWords("F");
+        } else {
+            monthsSaleQuoted++;
+            if (Math.abs(pressed.face() - quoted.face()) > 1e-9 * quoted.face()) monthsFaceMoved++;
+            if (quoted.roomCut()) monthsSaleCut++;
+            else {
+                monthsSaleFits++;
+                if (pressed.roomCut()) monthsCutAtPress++;
+            }
+            words = quoted.saleWords("F");
+        }
         if (!claimsNoBound(words) || !words.startsWith("about F ")) {
             monthsWordsBound++;
             out.printf("   m%d: the screen said \"%s\" (F = %.6f of face); the press booked %.6f of face for %.6f%n", g.getMonth(), words,
@@ -1148,12 +1159,13 @@ public class CentralBankCheck {
         theParRolledIntoAHeldLine();
         howStrict();
 
-        out.println("\n--- the next press as quoted, over every played month: never more than the press met (GM1, REV-GM1 delta 2) ---");
+        out.println("\n--- the next press as quoted, over every played month: never more than the press met (GM1, REV-GM1 deltas 2 to 4) ---");
         assertTrue(String.format("the room the quote read was never more than the press met (%d months played, %d with room quoted)",
                 monthsAudited, monthsRoomQuoted), monthsRoomOver == 0 && monthsRoomQuoted > 0);
-        assertTrue(String.format("...and the screen's words for a sale the room cut claimed no bound the booking could break (%d months quoted"
-                + " a sale, %d cut to the room; the face booked moved from the quote's in %d)", monthsSaleQuoted, monthsSaleCut, monthsFaceMoved),
-                monthsWordsBound == 0 && monthsSaleCut > 0);
+        assertTrue(String.format("...and the screen's words for every sale and purchase claimed no bound the booking could break, both kinds of"
+                + " sale among them (%d months quoted a sale: %d cut to the room, %d within it, %d of those cut at the press; %d a purchase;"
+                + " the face booked moved from the quote's in %d)", monthsSaleQuoted, monthsSaleCut, monthsSaleFits, monthsCutAtPress,
+                monthsBuyQuoted, monthsFaceMoved), monthsWordsBound == 0 && monthsSaleCut > 0 && monthsSaleFits > 0);
 
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails);
@@ -1379,11 +1391,12 @@ public class CentralBankCheck {
         // REV-GM1 delta 3: a sale the room cuts, played across a rate cut. The quote prices the paper on today's curve; the month
         // restrikes the curve (strikeTheCurve()) before the press prices it, so the face the room buys moves with the rate, and the
         // screen's words are an estimate with no bound (HoldingsPlan.saleWords()).
+        // The cut is taken in two steps, half here and half in the month after (REV-GM1 delta 4).
         ledger.setAutopilot(false);
         double rateBefore = ledger.getPolicyRate();
         Game.HoldingsPlan capped = city.holdingsPlan();
         assertTrue("fixture: the next press's sale is cut to the room", capped.roomCut() && capped.movesTheBank());
-        ledger.setPolicyRate(DebtManager.MIN_POLICY_RATE);
+        ledger.setPolicyRate((rateBefore + DebtManager.MIN_POLICY_RATE) / 2);
         assertTrue(String.format("fixture: the dial is cut before the month (%.4f to %.4f)", rateBefore, ledger.getPolicyRate()),
                 ledger.getPolicyRate() < rateBefore - .01);
         String cappedWords = capped.saleWords("F");
@@ -1398,7 +1411,34 @@ public class CentralBankCheck {
                 claimsNoBound(cappedWords));
         assertTrue("...they give the face as an estimate at today's prices, the price set at the press",
                 cappedWords.startsWith("about F ") && cappedWords.contains("today's prices") && cappedWords.contains(Game.HoldingsPlan.ESTIMATE_WORDS));
-        // REV-GM1 delta 2, the reviewer's second case, played (15b's city plays two months: the suite's budget, 2026-12-11): the treasury
+        // REV-GM1 delta 4: a sale that fits the room today and meets it at the press. The dial's second cut goes in first, as a player's
+        // would, so the quote is the one the screen shows. The mint's payment (mintGold(), GD4) gives the bank room for the whole sale; the
+        // gold it pays out (goldPaidOut(), FB14) takes the room down to a hair over that sale. The month restrikes the curve before the
+        // press, the paper costs more there, and the press cuts the sale to the room (cutSaleToRoom()). An exact face would have broken.
+        double fitsBy = .002;
+        ledger.setPolicyRate(DebtManager.MIN_POLICY_RATE);
+        cb.mintGold(2 * ask.price());
+        Game.HoldingsPlan whole = city.holdingsPlan();
+        assertTrue("fixture: the mint's payment leaves room for the whole sale", !whole.roomCut() && whole.movesTheBank() && !whole.centralBankBuys());
+        cb.goldPaidOut(city.pressRoom() - whole.price() * (1 + fitsBy));
+        cb.settleGoldRedeemed();
+        Game.HoldingsPlan fits = city.holdingsPlan();
+        double roomToday = city.pressRoom();
+        assertTrue(String.format("fixture: the next press's sale fits the room today (%.6f of %.6f)", fits.price(), roomToday),
+                !fits.roomCut() && fits.movesTheBank() && !fits.centralBankBuys() && fits.price() < roomToday
+                        && fits.price() > roomToday * (1 - 2 * fitsBy));
+        String fitsWords = fits.saleWords("F");
+        play(city);
+        Game.HoldingsPlan atPress = city.getPressPlanMet();
+        out.printf("   quoted %.6f of face for %.6f in a room of %.6f; the press booked %.6f of face for %.6f in a room of %.6f%n", fits.face(),
+                fits.price(), roomToday, atPress.face(), atPress.price(), city.getPressRoomMet());
+        assertTrue("fixture: the press met the room first, on the month's curve, and booked less face than quoted",
+                atPress.roomCut() && atPress.face() < fits.face());
+        assertTrue("the screen's words for a sale that fits the room today claim no bound either (REV-GM1 delta 4): \"" + fitsWords + "\"",
+                claimsNoBound(fitsWords));
+        assertTrue("...and give its face as an estimate at today's prices, the price set at the press",
+                fitsWords.startsWith("about F ") && fitsWords.contains("today's prices") && fitsWords.contains(Game.HoldingsPlan.PRICE_WORDS));
+        // REV-GM1 delta 2, the reviewer's second case, played (15b's city plays three months: the suite's budget, 2026-12-11): the treasury
         // owes the bank all its reserves and more, and holds the cash to repay it. settleTreasury() takes every reserve back before the
         // holdings step, so the quote is no sale, and the month books no less (the purchases at issue after the repayment may leave it
         // some to sell: the quote is a floor). Every played month holds its quote the same way (pressAudit()).

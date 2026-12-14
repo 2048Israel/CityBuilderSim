@@ -20892,19 +20892,32 @@ public class Game {
 
         /**
          * The central bank's sale in the Policy screen's words, after "the commercial bank takes" (PolicyScreen.holdingsBankWords()), with
-         * `face` the face as the screen writes money. Where the reserves cut it (roomCut), an estimate at today's prices and no bound: the
-         * month's settlements with the central bank come before the press, and the month restrikes the curve (strikeTheCurve()) before the
-         * press prices the paper, so the face the room buys moves with the rate either way.
+         * `face` the face as the screen writes money: an estimate at today's prices and no bound, whether the reserves cut it (roomCut) or
+         * not. The month's settlements with the central bank come before the press, and the month restrikes the curve (strikeTheCurve())
+         * before the press prices the paper, so the face moves with the rate either way, and a sale that fits the room today can meet it
+         * at the press (cutSaleToRoom()).
          * WHY no bound (REV-GM1, delta 3): "at least that" was broken by a rate cut. With a room of 10 and 11 of face offered at par, the
          * quote is about 10 of face; at 1.10 a unit the same room buys 9.09, and at 0.90 the whole sale fetches 9.90.
+         * WHY every sale (REV-GM1, delta 4): the exact face of a sale that fitted today was broken the same way. 9,000 of face costing
+         * 9,863 today cost 10,090 at the press, and about 8,920 sold.
          */
         public String saleWords(String face) {
-            return roomCut ? "about " + face + " of paper from it at today's prices (" + ESTIMATE_WORDS + ")"
-                    : face + " of paper from it at the market";
+            return "about " + face + " of paper from it at today's prices (" + ESTIMATE_WORDS + ")";
         }
 
-        /** Why a sale the reserves cut is quoted as an estimate (saleWords()). */
-        public static final String ESTIMATE_WORDS = "the month's repayments to the central bank come first, and the price is set at the press";
+        /**
+         * The central bank's purchase in the same words, after "the commercial bank gives up" (PolicyScreen.holdingsBankWords()): an
+         * estimate, as the sale's is (REV-GM1, delta 4: no exact face on the screen), since the press books it on the month's curve.
+         */
+        public String buyWords(String face) {
+            return "about " + face + " of its paper to it at today's prices (" + PRICE_WORDS + ")";
+        }
+
+        /** Why every move of the press is quoted as an estimate (saleWords(), buyWords()). */
+        public static final String PRICE_WORDS = "the price is set at the press";
+
+        /** ...and a sale's, which the reserves may cut (saleWords()). */
+        public static final String ESTIMATE_WORDS = "the month's repayments to the central bank come first, and " + PRICE_WORDS;
     }
 
     /**
@@ -21012,7 +21025,7 @@ public class Game {
      * reads it: the autopilot, the regimes, the dial followed) and every unit the treasury owes. What the month adds before the press (the
      * remittance, the vault's dollars at the edge or the floor, an advance, the purchases at issue) is left out, since its size is the
      * month's to find; so the room quoted is never more than the press meets. The face it buys is another matter (the press prices the
-     * paper on the month's curve), and the screen gives a sale the room cuts as an estimate (HoldingsPlan.saleWords()). At the press it is
+     * paper on the month's curve), and the screen gives every move as an estimate (HoldingsPlan.saleWords(), buyWords()). At the press it is
      * the reserves, to the bit, as it always was.
      * WHY (REV-GM1, delta 2): quoted on the reserves less the gold and the buyback due, the screen promised a sale of reserves the treasury's
      * repayment takes first: with 10 in reserves, 10 owed and 10 in cash, it quoted a sale and nothing sold.

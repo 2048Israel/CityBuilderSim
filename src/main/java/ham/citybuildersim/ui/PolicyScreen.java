@@ -4309,7 +4309,7 @@ final class PolicyScreen {
                 : (gain < 0 ? "a loss of " : "a gain of ") + money(Math.abs(gain));
         String tail = ", " + capitalFromTo(g.getBank().bindingRatio(), g.bankRatioAfterHoldingsMove(plan));
         return plan.centralBankBuys()
-                ? "At the next press the commercial bank gives up " + money(plan.face()) + " of its paper to it: " + shown + " on what it carries" + tail
+                ? "At the next press the commercial bank gives up " + plan.buyWords(money(plan.face())) + ": " + shown + " on what it carries" + tail
                 : "At the next press the commercial bank takes " + plan.saleWords(money(plan.face())) + ": " + shown
                         + " against what that paper is carried at" + tail;
     }
