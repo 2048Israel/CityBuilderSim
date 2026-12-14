@@ -259,3 +259,20 @@ All five are OK on this tree. Item 1's getters do not exist on 901984607, so the
 
 Suite cost of delta 3: 12d is new, 1.8 s on the laptop. The review asked for exactly that family, and no other
 section draws it. 12c is 4.1 s on the laptop, as in delta 2.
+
+Checks, delta 3. These ran after merging main 534be608f (MSC1).
+- The pick is ALL: `HouseholdBalance.java` has 66 harness readers, past pick.sh's 50, and the gate runs the whole
+  suite anyway, since HouseholdAccounts was already changed. Without HouseholdBalance, whose change is new getters
+  alone, the pick is 43 harnesses. 41 of them ran on the laptop; the box was held by CUR1's reservation.
+  LongPlaytest and BankCheck were left to the gate: neither reads the screen, the model's behaviour is unchanged,
+  and the name BankCheck also runs CentralBankCheck (about 70 min here).
+- That run found one red of this batch's. KeptCheck 114's docked statement differed from a fresh draw: the label
+  beside the switch kept the gap note's wrap into a month without the note. `dockSwitch` now sets the wrap and the
+  sizes both ways.
+- MoneyPagesCheck's renderer fault was a D3D texture NullPointerException inside Prism, under the laptop's load.
+- The rerun of KeptCheck, MoneyPagesCheck and PanelPagesCheck went to the box, which a gate (TXS1-T) took; it ran
+  on the laptop. Exit 3, known reds only.
+  - KeptCheck: the picture class (UIW1: Household money, and Sectors' chain, which this diff does not touch) and
+    General care's node (CKP1). The docked books and statement equal fresh draws for the cell and the tier.
+  - MoneyPagesCheck: all OK.
+  - PanelPagesCheck: all OK. 12c took 4.1 s and 12d 2.1 s, on the loaded laptop.
