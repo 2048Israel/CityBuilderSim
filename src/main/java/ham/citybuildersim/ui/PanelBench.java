@@ -873,6 +873,7 @@ public final class PanelBench {
     public static String planShare() { return PeopleScreen.PLAN_SHARE; }
     public static String shoppingShare() { return PeopleScreen.SHOPPING_SHARE; }
     public static String cappedPlan() { return PeopleScreen.CAPPED_PLAN; }
+    public static String studentHead() { return PeopleScreen.STUDENT_HEAD; }
 
     /** The key the cards docked beside the panel stand under (PageDock.page()), or null with none on show. */
     public String dockPage() throws Exception { return frame.read(() -> frame.ui.frame.dock.showing() ? frame.ui.frame.dock.page() : null); }
@@ -989,6 +990,32 @@ public final class PanelBench {
         List<List<String>> out = List.of(dockSpills(), dockFaults(), widest.subList(0, Math.min(3, widest.size())));
         frame.act(() -> Kept.set(frame.ui.frame.dock.box.getChildren(), kept));
         return out;
+    }
+
+    /**
+     * The docked books' blocks as laid, the card's own children's heights in order, then the three columns' own heights (each its rows', not
+     * the row's stretch): a measure for the record (sections 12c and 12d print it), not a law. "nothing docked" with none.
+     */
+    public String dockBlocks() throws Exception {
+        return frame.read(() -> {
+            if (!booksDocked()) return "nothing docked";
+            StringBuilder s = new StringBuilder("blocks");
+            for (Node card : frame.ui.frame.dock.box.getChildren()) {
+                if (!(card instanceof Parent p)) continue;
+                for (Node block : p.getChildrenUnmodifiable()) s.append(' ').append(Math.round(block.getLayoutBounds().getHeight()));
+            }
+            FrameBench.walk(frame.ui.frame.dock.box, n -> {
+                if (!(n instanceof HBox h) || h.getChildren().size() != 3) return;
+                if (!(h.getChildren().get(0) instanceof javafx.scene.layout.VBox v && v.getMinWidth() > 0 && v.getMinWidth() == v.getMaxWidth())) return;
+                if (!h.getChildren().stream().allMatch(c -> c instanceof javafx.scene.layout.Region)) return;
+                s.append("; columns");
+                for (Node c : h.getChildren()) {
+                    javafx.scene.layout.Region r = (javafx.scene.layout.Region) c;
+                    s.append(' ').append(Math.round(r.prefHeight(r.getWidth())));
+                }
+            });
+            return s.toString();
+        });
     }
 
     /**
