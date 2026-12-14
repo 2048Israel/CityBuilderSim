@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 <!-- Keep the SPD1 row at merge. Mark HA1-CLOCK shipped, leaving MKT1. -->
 <!-- scope     simulation - Game.java, Nations.java, WorldMarket.java: the whole suite at the gate -->
 ## changelog
