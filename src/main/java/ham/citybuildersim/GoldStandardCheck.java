@@ -112,6 +112,7 @@ public class GoldStandardCheck {
         theGoldsSalesRetireMZero();
         theStartOnGoldBox();
         theDatesPassItBy();
+        noMoreThanItMade();
 
         out.printf("%nGoldStandardCheck took %.1f s%n", (System.nanoTime() - start) / 1e9);
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
@@ -1307,5 +1308,144 @@ public class GoldStandardCheck {
                         + bank.getForeignWholesaleIn() - bank.getForeignWholesaleOut() - bank.getForeignFundingCost())) <= MoneyAudit.CENT);
         assertTrue("M0 closes to the cent on native issued less retired, without a negative reserve",
                 Math.abs(cb.m0() - base - (cb.getIssued() - cb.getRetired())) <= MoneyAudit.CENT);
+    }
+
+    /* =====================================================================
+       16. GM1: NO MORE THAN IT MADE - the treasury's payments to a central
+       bank whose money the gold has taken home
+       ===================================================================== */
+
+    /** The overdraft the fixtures' bank made for the treasury, and the paper it bought in new money, D$k each: M0 twice this before the gold. */
+    static final double MADE = 100;
+
+    /** What the gold's sales took home of it before the payment, D$k (settleGoldRedeemed(), FB14): nine tenths, the reserves left a tenth. */
+    static final double GOLD_TOOK = 1.8 * MADE;
+
+    /**
+     * A bank that made MADE for the treasury's overdraft and MADE more for the city's paper, through its own calls as the month makes them,
+     * and, unless deep, whose gold's sales then retired GOLD_TOOK of it (goldPaidOut() at the reprice, settleGoldRedeemed() at the next top):
+     * its reserves a tenth of what it made, under every payment below. Deep, they are all of it, over every payment.
+     */
+    static CentralBank madeAndRetired(boolean deep) {
+        CentralBank cb = new CentralBank();
+        cb.advanceToTreasury(MADE);
+        cb.buyPaper(MADE, MADE);
+        if (!deep) {
+            cb.goldPaidOut(GOLD_TOOK);
+            cb.settleGoldRedeemed();
+        }
+        cb.startMonth();
+        return cb;
+    }
+
+    /** One of the treasury's payments to the bank, as the month books it, returning what the bank took in money. */
+    interface TreasuryPayment { double pay(CentralBank cb, double x); }
+
+    static void noMoreThanItMade() {
+        out.println("\n--- 16. GM1: a central bank takes back no more than it made: a treasury payment past the reserves the gold left is lent back on the overdraft, and its repayment stops at them ---");
+        same("fixture: the gold's sales left the bank a tenth of what it made", madeAndRetired(false).getReserves(), 2 * MADE - GOLD_TOOK);
+        // Each payment is larger than the reserves the gold left (2 * MADE - GOLD_TOOK) and no larger than what the deep bank holds.
+        pastTheReserves("its overdraft repaid (repayFromTreasury)", MADE, false, (cb, x) -> cb.repayFromTreasury(x));
+        pastTheReserves("the interest on its overdraft (chargeAdvances)", .3 * MADE, true, (cb, x) -> cb.chargeAdvances(x));
+        pastTheReserves("a coupon on the paper the bank holds (takeCoupon)", .3 * MADE, true, (cb, x) -> cb.takeCoupon(x));
+        pastTheReserves("the paper's principal at maturity (takePrincipal)", MADE, true, (cb, x) -> cb.takePrincipal(x));
+        pastTheReserves("a buyback of the paper it holds, settled at the top (settleRedemptions)", MADE, true, (cb, x) -> {
+            cb.paperBoughtBack(x, x);
+            return cb.settleRedemptions();
+        });
+        toTheBit();
+        theCutSumsItsPieces();
+        theRoomInTheMonthsOrder();
+        CentralBank none = madeAndRetired(false);
+        same("an open-market sale may fetch the reserves and no more (saleRoom(); Game.holdingsPlan() sizes it, CentralBankCheck 15b)", none.saleRoom(), none.getReserves());
+        none.repayFromTreasury(MADE);
+        same("...and nothing once the reserves are gone", none.saleRoom(), 0);
+    }
+
+    /** REV-GM1's case: reserves of 0.09 under a payment of 0.45, which issuing the lent 0.36 and retiring the 0.45 took to -2^-54. */
+    static final double FEW = 0.09, ASKED = 0.45;
+
+    /** Each payment past the reserves leaves M0 at nothing to the bit, not a rounding under it, which the cover would read as covered. */
+    static void toTheBit() {
+        String[] names = { "the overdraft's interest", "a coupon", "principal", "a buyback" };
+        TreasuryPayment[] payments = { (cb, x) -> cb.chargeAdvances(x), (cb, x) -> cb.takeCoupon(x), (cb, x) -> cb.takePrincipal(x),
+                (cb, x) -> {
+                    cb.paperBoughtBack(x, x);
+                    return cb.settleRedemptions();
+                } };
+        for (int i = 0; i < payments.length; i++) {
+            CentralBank cb = new CentralBank();
+            cb.advanceToTreasury(FEW);
+            cb.startMonth();
+            double paid = payments[i].pay(cb, ASKED);
+            same("   " + names[i] + " of 0.45 on reserves of 0.09 (REV-GM1): the bank took the 0.09", paid, FEW);
+            same("   ...and M0 is nothing to the bit", cb.m0(), 0);
+        }
+    }
+
+    /**
+     * REV-GM1 delta 2's first case: reserves of 1, gold of 0.7 and a buyback of 0.3 due at the top of the month. The month settles the
+     * buyback first (Game, settleRedemptions() before settleGoldRedeemed()), which leaves exactly nothing; the gold taken off first quoted
+     * 2^-54. The quote is the room the settlement leaves, to the bit.
+     */
+    static void theRoomInTheMonthsOrder() {
+        CentralBank cb = new CentralBank();
+        cb.advanceToTreasury(1);
+        cb.startMonth();
+        cb.paperBoughtBack(.3, .3);
+        cb.goldPaidOut(.7);
+        double quoted = cb.saleRoom();
+        cb.settleRedemptions();
+        cb.settleGoldRedeemed();
+        same("reserves of 1 with 0.3 of buyback and 0.7 of gold due: the room quoted is what the top of the month leaves, to the bit (REV-GM1 delta 2)",
+                quoted, cb.getReserves());
+        same("...which is nothing", quoted, 0);
+    }
+
+    /** REV-GM1's case for the sale's cut: par faces 0.75 and 1.25 cut to a room of 1, whose total scaled apart came out a ULP over its pieces. */
+    static void theCutSumsItsPieces() {
+        double[] faces = { .75, 1.25 }, prices = { .75, 1.25 };
+        double[] cut = Game.cutSaleToRoom(1, faces[0] + faces[1], faces, prices, new int[] { 120, 120 });
+        same("a sale cut to the reserves books the face its pieces move, to the bit (par 0.75 and 1.25 to a room of 1, REV-GM1)",
+                cut[0], faces[0] + faces[1]);
+        same("...and the price they fetch", cut[1], prices[0] + prices[1]);
+        assertTrue("...which is within the room", cut[1] <= 1);
+    }
+
+    /**
+     * One treasury payment of x, on a bank whose reserves the gold took down under it and on a deep one: the treasury pays x on its line and
+     * is handed back what the bank lent it (Game.centralBankLentBack()), or, repaying, pays what the bank took. lends: whether the part past
+     * the reserves is lent back on the overdraft (a payment) or stays owed on it (the overdraft's own repayment).
+     */
+    static void pastTheReserves(String what, double x, boolean lends, TreasuryPayment payment) {
+        for (boolean deep : new boolean[] { false, true }) {
+            CentralBank cb = madeAndRetired(deep);
+            double m0 = cb.m0(), reserves = cb.getReserves(), overdraft = cb.getAdvancesToTreasury();
+            double paid = payment.pay(cb, x);
+            double treasury = lends ? -x + (x - paid) : -paid;
+            double declared = cb.getAdvancedToTreasury() - cb.getRepaidByTreasury() - cb.getAdvancesInterest() - cb.getPaperCoupons()
+                    - cb.getPaperRedeemed() - cb.getBoughtBack();
+            String side = deep ? "   ...with reserves over it: " : "   " + what + ": ";
+            if (!deep) {
+                assertTrue(side + "M0 is not under nothing (" + String.format("%.2f", cb.m0()) + ")", cb.m0() >= 0);
+                same(side + "the bank took back in money what it had made, the reserves, and no more", paid, reserves);
+                same(side + "...so M0 falls by them, to nothing", cb.m0(), 0);
+                close(side + (lends ? "the rest is lent back on the treasury's overdraft" : "the rest is still owed on the overdraft"),
+                        cb.getAdvancesToTreasury(), lends ? overdraft + x - reserves : overdraft - reserves, 1e-12);
+            } else {
+                same(side + "the payment is taken whole in money", paid, x);
+                close(side + (lends ? "nothing is lent back" : "the overdraft is down by all of it"),
+                        cb.getAdvancesToTreasury(), lends ? overdraft : overdraft - x, 1e-12);
+            }
+            assertTrue(side + "M0 moved by exactly the money made less the money retired",
+                    Math.abs((cb.m0() - m0) - (cb.getIssued() - cb.getRetired())) <= MoneyAudit.CENT / 2);
+            // The bank's own word, what it says it took and lent, against its lines; the treasury's cash and journal themselves are
+            // CentralBankCheck 15b's, on a city (REV-GM1).
+            assertTrue(side + "what the bank took in money and lent back sums to its lines to the treasury",
+                    Math.abs(treasury - declared) <= MoneyAudit.CENT / 2);
+            cb.closeMonth();
+            assertTrue(side + "the bank kept nothing: equity less the vault, plus its new money in the vault, is the remittance due",
+                    Math.abs(CurrencyRegimeCheck.kept(cb)) <= MoneyAudit.CENT);
+        }
     }
 }

@@ -80,7 +80,8 @@ import java.util.function.Supplier;
  *      output, the same each time.
  *   9. THE PIECES: the fill against a plain water-filling, the allocation
  *      against its volumes, a berth never dearer, a nation's buyer price never
- *      above its own mill price.
+ *      above its own mill price. The no-trade band and the nations' buyer
+ *      prices agree bit for bit with an exhaustive scan, with and without a berth.
  *  10. THE WOOD CASE (full file; printed, not asserted): a Halifax city's
  *      lumber buyers and where the others join.
  *  11. THE TIMINGS: the Base, the founding solve, a January, a month's bands.
@@ -118,6 +119,13 @@ import java.util.function.Supplier;
  *      steel stood there at up to 2.41 of its chain), and from the month a
  *      berth stands; the nations' January and every other good's band are
  *      as before MA2 to the bit.
+ *  17. JANUARY PREPARATION: part or all of the national chain is calculated
+ *      in earlier months and used in January, with the same result as a fresh
+ *      solve. A changed site or berth still prices the live year until then.
+ *      Absent data, another year, a replaced warm start and the cache are
+ *      each caused, as is a refused restore that leaves preparation intact.
+ *      A complete city view also publishes its own curves to the bit, and
+ *      changing its inputs or missing a fill month leaves the national work usable.
  *
  * Every fixture causes its condition: the city's volumes are shares of the
  * good's own world use, a seed is drawn so that two worlds differ, a save is
@@ -339,6 +347,7 @@ public class WorldMarketCheck {
         theGuard(sc);
         theCopperCharge(sc);
         theManufacturesHeld(sc);
+        thePreparation(sc);
     }
 
     /** Three exporters with at least two positive BACI pairs: the last one's partial weight must not price its full exports. */
@@ -2075,6 +2084,68 @@ public class WorldMarketCheck {
         tally("a berth never makes a nation's buyer price dearer than the same city's without one", berth);
         tally("setBerth gives the legs setSite with the berth gives, to the bit", setters);
         tally("a market that is not told where the city stands stands at the reference site", start);
+        theExactPrices(sc, m, wet);
+    }
+
+    /** Exhaustive no-trade band and nations' buyer prices on the two Halifax markets already solved above. */
+    static void theExactPrices(Scope sc, WorldMarket dry, WorldMarket wet) {
+        WorldMarket.Base base = sc.base;
+        Tally bands = new Tally(), buyers = new Tally();
+        int firstBoundMisses = 0, laterFloors = 0;
+        boolean movedHold = false;
+        for (WorldMarket m : new WorldMarket[] {dry, wet}) {
+            WorldMarket.Legs legs = m == dry ? base.reference
+                    : base.legs(WorldMarket.REFERENCE_LAT, WorldMarket.REFERENCE_LON, true, m.host());
+            int n = m.nationCount();
+            for (int gi = 0; gi < base.traded.length; gi++) {
+                WorldMarket.Traded t = base.traded[gi];
+                double rho = Double.isNaN(t.phi) ? WorldMarket.PHI_FALLBACK : t.phi;
+                double[] p = m.phat(gi), cheapest = new double[n];
+                for (int k : t.makers) p[k] = t.v[k] * p[k];
+                Arrays.fill(cheapest, Double.POSITIVE_INFINITY);
+                double floor = Double.NEGATIVE_INFINITY, ceiling = Double.POSITIVE_INFINITY;
+                int ceilingMaker = -1;
+                for (int k : t.makers) {
+                    for (int j : t.users) {
+                        double landed = p[k] + rho * legs.fp()[k * n + j];
+                        if (landed < cheapest[j]) cheapest[j] = landed;
+                    }
+                    double landed = p[k] + rho * legs.fc()[k];
+                    if (landed < ceiling) {
+                        ceiling = landed;
+                        ceilingMaker = k;
+                    }
+                }
+                for (int j : t.users) {
+                    if (cheapest[j] == Double.POSITIVE_INFINITY) continue;
+                    double freight = rho * legs.fc()[j], net = cheapest[j] - freight;
+                    if (ceilingMaker >= 0 && Double.isFinite(floor) && net <= floor
+                            && p[ceilingMaker] + rho * legs.fp()[ceilingMaker * n + j] - freight > floor) firstBoundMisses++;
+                    if (net > floor) {
+                        if (Double.isFinite(floor)) laterFloors++;
+                        floor = net;
+                    }
+                }
+                String where = t.good + (legs.berth() ? " with a berth" : " without a berth");
+                double[] actual = base.bandAt(t, p, rho, legs);
+                double expectedFloor = floor, expectedCeiling = ceiling;
+                bands.see(same(actual[0], floor) && same(actual[1], ceiling), () -> where + ": " + Arrays.toString(actual)
+                        + ", exhaustive [" + expectedFloor + ", " + expectedCeiling + "]");
+                double move = m.heldMove(gi);
+                for (int j = 0; j < n; j++) {
+                    double expected = cheapest[j] == Double.POSITIVE_INFINITY ? Double.NaN : t.sigma * cheapest[j];
+                    int nation = j + 1;
+                    double actualPrice = m.buyerPrice(t.good, nation);
+                    buyers.see(same(actualPrice, expected), () -> where + " in " + m.iso3(nation) + ": " + actualPrice + ", exhaustive " + expected);
+                    movedHold |= Double.isFinite(expected) && Double.isFinite(move) && move != 0;
+                }
+            }
+        }
+        tally("the no-trade floor and ceiling match the exhaustive maker-to-buyer scan, bit for bit", bands);
+        tally("every nation's buyer price matches the exhaustive scan at the nations' prices, bit for bit", buyers);
+        assertTrue("the cheapest maker at the city can miss a buyer another maker rules out (" + firstBoundMisses + ")", firstBoundMisses > 0);
+        assertTrue("a later buyer can raise a floor already set by an earlier buyer (" + laterFloors + ")", laterFloors > 0);
+        if (sc.name.equals("full")) assertTrue("the exhaustive buyer prices cover a good whose city price moved under the hold", movedHold);
     }
 
     /** The great circle distance between two points, km, by the haversine. */
@@ -2929,6 +3000,189 @@ public class WorldMarketCheck {
             if (!same(a.millPrice(g, nation), b.millPrice(g, nation)) || !same(a.buyerPrice(g, nation), b.buyerPrice(g, nation))) return false;
         }
         return true;
+    }
+
+    /* =====================================================================
+       17. JANUARY PREPARATION
+       ===================================================================== */
+
+    /** The live national result and the city's bands, all compared to the bit. */
+    private static boolean sameMarket(WorldMarket a, WorldMarket b) {
+        if (a.solvedYear() != b.solvedYear() || !same(a.savedPrices(), b.savedPrices())
+                || !same(a.savedScales(), b.savedScales()) || !same(bands(a), bands(b))) return false;
+        for (Good g : a.base().goods()) if (a.passes(g) != b.passes(g)) return false;
+        return true;
+    }
+
+    static void thePreparation(Scope sc) {
+        out.println("--- January preparation stays private and matches a fresh solve (" + sc.name + ") ---");
+        Nations path = new Nations(sc.data, Nations.Path.RANDOM, BASE_SEED);
+        WorldMarket prepared = new WorldMarket(sc.base, path);
+        WorldMarket peer = new WorldMarket(sc.base, path);
+        WorldMarket bare = sc.market(Nations.Path.RANDOM, BASE_SEED);
+        // A new Nations has worked out the path through the last year of its people series.
+        int warm = Nations.PEOPLE_LAST_YEAR;
+        int february = PolicyDates.monthOf(warm, 2);
+        int march = PolicyDates.monthOf(warm, 3);
+        int goods = sc.base.goods().size(), portion = Math.ceilDiv(goods, 8);
+
+        WorldMarket.forgetSolves();
+        prepared.solveYear(warm);
+        bare.solveYear(warm);
+        boolean absent = !path.hasYear(warm + 1);
+        prepared.advanceNextYear(february);
+        assertTrue("preparation with the target year's path absent leaves that year unread",
+                absent && !path.hasYear(warm + 1) && prepared.preparation().goods() == 0 && sameMarket(prepared, bare));
+        path.year(1, warm + 1);
+        peer.advanceNextYear(february);
+        assertTrue("an unsolved market leaves preparation empty even with the path year ready",
+                path.hasYear(warm + 1) && peer.solvedYear() == -1 && peer.preparation().goods() == 0);
+
+        peer.solveYear(warm);
+        prepared.advanceNextYear(march);
+        WorldMarket.Preparation partial = prepared.preparation();
+        assertTrue("one ordinary month prepares one portion, hidden from the warm market's year, prices, scales, passes and bands",
+                partial.goods() == portion && portion > 0 && portion < goods && !partial.published().getAsBoolean() && sameMarket(prepared, bare));
+        prepared.advanceNextYear(march);
+        prepared.solveYear(warm);
+        boolean refused = !prepared.restore(warm, new double[0], prepared.savedScales());
+        assertTrue("a second advance in March, a same-year solve and a refused restore leave that portion and the live market alone",
+                refused && prepared.preparation().goods() == portion && sameMarket(prepared, bare));
+
+        double[] oldBands = bands(prepared);
+        for (WorldMarket m : new WorldMarket[] {prepared, bare, peer}) m.setSite(51.9, 4.5, false);
+        double[] dryBands = bands(prepared);
+        boolean moved = !same(oldBands, dryBands) && sameMarket(prepared, bare);
+        for (WorldMarket m : new WorldMarket[] {prepared, bare, peer}) m.setBerth(true);
+        assertTrue("while preparation is private, moving the site and opening a berth change the bands of the warm year",
+                moved && !same(dryBands, bands(prepared)) && sameMarket(prepared, bare) && !partial.published().getAsBoolean());
+        peer.advanceNextYear(february);
+        assertTrue("a second market can still prepare the same target from the same warm prices before January", peer.preparation().goods() == portion);
+        for (int month = 3; month <= 12; month++) peer.advanceNextYear(PolicyDates.monthOf(warm, month));
+        WorldMarket.Preparation peerWork = peer.preparation();
+
+        warm++;
+        bare.solveYear(warm);
+        WorldMarket cached = new WorldMarket(sc.base, path);
+        cached.setSite(51.9, 4.5, true);
+        boolean cachedWarm = cached.restore(warm - 1, prepared.savedPrices(), prepared.savedScales());
+        cached.advanceNextYear(march);
+        boolean skipped = cached.preparation().goods() == 0;
+        cached.solveYear(warm);
+        peer.solveYear(warm);
+        assertTrue("January's cached answer skips new preparation and takes precedence over a portion already prepared",
+                cachedWarm && skipped && peerWork.cityMonth() == 12 && !peerWork.published().getAsBoolean()
+                        && !peerWork.cityPublished().getAsBoolean() && sameMarket(cached, bare) && sameCity(peer, bare));
+        WorldMarket.forgetSolves();
+        prepared.solveYear(warm);
+        assertTrue("January uses the actual partial prices and finishes the chain to the bit at the changed site and berth",
+                partial.published().getAsBoolean() && sameMarket(prepared, bare));
+
+        WorldMarket.Curve oldCurve = prepared.curve(Good.LUMBER);
+        prepareThrough(prepared, path, warm, 12);
+        WorldMarket.Preparation full = prepared.preparation();
+        boolean refusedFull = !prepared.restore(warm, prepared.savedPrices(), new double[0]);
+        assertTrue("December's completed national prices and city curves stay private even after a refused restore",
+                refusedFull && full.goods() == goods && full.cityMonth() == 12 && !full.published().getAsBoolean()
+                        && !full.cityPublished().getAsBoolean() && oldCurve != null && oldCurve == prepared.curve(Good.LUMBER)
+                        && sameCity(prepared, bare));
+        warm++;
+        bare.solveYear(warm);
+        WorldMarket.forgetSolves();
+        prepared.solveYear(warm);
+        assertTrue("January publishes the fully prepared prices and curves, and the prices, passes, bands and allocations match a fresh solve",
+                full.published().getAsBoolean() && full.cityPublished().getAsBoolean() && sameCity(prepared, bare));
+
+        prepareThrough(prepared, path, warm, 12);
+        WorldMarket.Preparation replaced = prepared.preparation();
+        double[] prices = prepared.savedPrices(), scales = prepared.savedScales();
+        int first = sc.base.chain.order[0];
+        prices[first * path.count() + sc.base.traded[first].makers[0]] *= 1.01;
+        scales[first] *= 1.01;
+        boolean restored = prepared.restore(warm, prices, scales) && bare.restore(warm, prices, scales);
+        assertTrue("restoring different warm prices and scales in the same year discards the portion prepared from the old ones",
+                replaced.goods() == goods && replaced.cityMonth() == 12 && restored && prepared.preparation().goods() == 0 && sameCity(prepared, bare));
+        warm++;
+        bare.solveYear(warm);
+        WorldMarket.forgetSolves();
+        prepared.solveYear(warm);
+        assertTrue("the next solve uses the restored start and agrees to the bit with a fresh solve from it",
+                !replaced.published().getAsBoolean() && !replaced.cityPublished().getAsBoolean() && sameCity(prepared, bare));
+
+        path.year(1, warm + 2);
+        prepared.advanceNextYear(PolicyDates.monthOf(warm + 1, 2));
+        boolean wrongMonth = prepared.preparation().goods() == 0;
+        prepareThrough(prepared, path, warm, 12);
+        WorldMarket.Preparation wrongYear = prepared.preparation();
+        bare.solveYear(warm + 2);
+        WorldMarket.forgetSolves();
+        prepared.solveYear(warm + 2);
+        assertTrue("a month outside the live year prepares nothing, and a solve skipping a year discards the actual portion for the intervening year",
+                wrongMonth && wrongYear.cityMonth() == 12 && !wrongYear.published().getAsBoolean()
+                        && !wrongYear.cityPublished().getAsBoolean() && prepared.preparation().goods() == 0 && sameCity(prepared, bare));
+        theStaleCity(prepared, bare, path, warm + 2);
+    }
+
+    private static void prepareThrough(WorldMarket m, Nations path, int year, int throughMonth) {
+        path.year(1, year + 1);
+        for (int month = 2; month <= throughMonth; month++) m.advanceNextYear(PolicyDates.monthOf(year, month));
+    }
+
+    private static boolean sameCity(WorldMarket a, WorldMarket b) {
+        if (!sameMarket(a, b)) return false;
+        for (Good g : a.base().goods()) {
+            if (!sameNations(a, b, g)) return false;
+            int gi = a.indexOf(g);
+            double use = a.worldUse(gi);
+            double sold = units(a, gi, .01 * use), bought = units(a, gi, .02 * use);
+            WorldMarket.Allocation p = a.allocate(g, sold, bought), q = b.allocate(g, sold, bought);
+            if (!same(p.exportUnitsTo(), q.exportUnitsTo()) || !same(p.importUnitsFrom(), q.importUnitsFrom())) return false;
+        }
+        return true;
+    }
+
+    private static void theStaleCity(WorldMarket prepared, WorldMarket bare, Nations path, int warm) {
+        String[] inputs = {"the site", "the stand-in", "the berth", "the held chain"};
+        Tally stale = new Tally();
+        for (int through = 11; through <= 12; through++) {
+            for (int input = 0; input < inputs.length; input++) {
+                for (WorldMarket m : new WorldMarket[] {prepared, bare}) {
+                    m.setSite(51.9, 4.5, false);
+                    m.holdChain(true);
+                }
+                prepareThrough(prepared, path, warm, through);
+                WorldMarket.Preparation view = prepared.preparation();
+                double[] oldBands = bands(prepared);
+                for (WorldMarket m : new WorldMarket[] {prepared, bare}) {
+                    switch (input) {
+                        case 0 -> m.setSite(WorldMarket.REFERENCE_LAT, WorldMarket.REFERENCE_LON, false);
+                        case 1 -> m.setStandIn(7, m.berth());
+                        case 2 -> m.setBerth(true);
+                        case 3 -> m.holdChain(false);
+                    }
+                }
+                if (through == 11) prepared.advanceNextYear(PolicyDates.monthOf(warm, 12));
+                boolean current = view.cityMonth() == through && prepared.preparation().cityMonth() == through
+                        && !same(oldBands, bands(prepared)) && sameCity(prepared, bare);
+                warm++;
+                bare.solveYear(warm);
+                WorldMarket.forgetSolves();
+                prepared.solveYear(warm);
+                String where = inputs[input] + " after month " + through;
+                stale.see(current && view.published().getAsBoolean() && !view.cityPublished().getAsBoolean()
+                        && sameCity(prepared, bare), () -> where);
+            }
+        }
+        tally("each city input change, between fill tranches or after a completed view, keeps the national work and rebuilds the city", stale);
+
+        prepareThrough(prepared, path, warm, 10);
+        prepared.advanceNextYear(PolicyDates.monthOf(warm, 12));
+        WorldMarket.Preparation skipped = prepared.preparation();
+        bare.solveYear(warm + 1);
+        WorldMarket.forgetSolves();
+        prepared.solveYear(warm + 1);
+        assertTrue("a skipped November leaves the city view unfinished, with its prepared national prices still used in January",
+                skipped.cityMonth() == 10 && skipped.published().getAsBoolean() && !skipped.cityPublished().getAsBoolean() && sameCity(prepared, bare));
     }
 
 }
