@@ -112,7 +112,10 @@ public class Notice implements Cloneable {
         useCurrency(currency);
     }
 
-    void useCurrency(Currency currency) { this.currency = currency; }
+    void useCurrency(Currency currency) {
+        this.currency = currency != null && body != null && body.stream().anyMatch(line -> line != null && line.hasAmounts())
+                ? currency : null;
+    }
 
     void redenominate(double scale) {
         if (body != null) body.replaceAll(line -> line.scaled(scale));

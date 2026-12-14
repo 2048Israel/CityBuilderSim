@@ -4232,6 +4232,10 @@ public class SaveFileCheck {
         json.addProperty("saveFormat", 68);
         String version = "0.9.336";
         json.addProperty("gameVersion", version);
+        // Format 68 stored notice lines as strings, which today's MoneyText cannot bind.
+        json.add("notices", com.google.gson.JsonParser.parseString("""
+                [{"key":"transit","title":"Bus fares","body":["Bus fares paid this month."],"raised":1}]
+                """));
         for (String field : List.of("interestBooked", "studentLoansLent", "studentLoansRepaid", "studentLoansWrittenOff",
                 "fedByAssistance", "handOnWageTaxPerTier")) json.remove(field);
         assertTrue("the pre-MKT1 save still carries the priced market and a debt book",

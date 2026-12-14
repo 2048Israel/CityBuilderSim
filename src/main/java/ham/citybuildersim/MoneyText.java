@@ -69,6 +69,8 @@ public final class MoneyText {
 
     public static MoneyText text(String line) { return new MoneyText(null, literal(line)); }
 
+    boolean hasAmounts() { return parts != null && parts.length > 0; }
+
     public boolean isEmpty() { return (parts == null || parts.length == 0) && literal(tail).isEmpty(); }
 
     public String render() { return render(Currency.writing()); }

@@ -112,7 +112,7 @@ public final class DecisionLog {
         private Entry copy(Currency owner) {
             Entry copy = new Entry(month, kind, label);
             copy.words = words == null ? null : words.copy();
-            copy.owner = owner;
+            copy.owner = words != null && words.hasAmounts() ? owner : null;
             return copy;
         }
     }
@@ -169,7 +169,7 @@ public final class DecisionLog {
         if (words.isEmpty()) return;
         Entry entry = new Entry(clock.getAsInt(), kind, null);
         entry.words = words;
-        entry.owner = ours.get();
+        if (words.hasAmounts()) entry.owner = ours.get();
         entries.add(entry);
     }
 

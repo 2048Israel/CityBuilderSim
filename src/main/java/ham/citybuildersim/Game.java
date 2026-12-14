@@ -1025,13 +1025,9 @@ public class Game {
         // The writer first (UP1): a load straight after an autosave reads that autosave.
         awaitSaves();
 
-        // A save that will be refused is refused here, before the rebuild, so
-        // the city in play is left exactly as it was (FW1; refusalBeforeRebuild()).
-        String refused = refusalBeforeRebuild(slot);
-        if (refused != null) {
-            loadFailure = refused;
-            return;
-        }
+        // Validate before rebuilding so a refusal leaves the city in play intact (FW1).
+        DataSave loaded = readSaveData(slot);
+        if (loaded == null) return;
 
         /*
          * REBUILD THE WORLD FIRST, exactly as newGame() does.
@@ -1077,17 +1073,17 @@ public class Game {
         }
 
         /*
-         * loadGame() is the whole load, rebuild included. There used to be a
+         * The load applies the validated save, rebuild included. There used to be a
          * second pass here - originally simulateMonth(), which also advanced
          * construction and so handed every building site a month of free work
          * every time a save was opened; then a construction-free version of the
-         * same thing, which still re-derived everything loadGame() had just
+         * same thing, which still re-derived everything the load had just
          * finished restoring and quietly overwrote the month's flows with
          * figures recomputed from the closing balances.
          *
          * Two rebuild passes were always one too many. There is one now.
          */
-        loadGame(slot);
+        loadValidatedSave(slot, loaded);
         // A hand save can carry the broken-skip warning; loading restores the completion guard (UP6b).
         inbox.autosavesPaused(month, false, autosaveStatus());
         // NOTE: previously also called handleStartGame() here, which caused
@@ -23412,46 +23408,39 @@ public class Game {
     
     
     
+    /** The two native DataSave keys needed before the rest of the save can be bound. */
+    private static final class SaveStamp {
+        private String gameVersion;
+        private int saveFormat;
+    }
+
     /**
-     * Why a save would not load, or null when it would: the three refusals
-     * below, each logged, its file untouched. loadGame() asks it after
-     * parsing, and loadGameSave() asks it (through refusalBeforeRebuild())
-     * before buildWorld(), so a refused save leaves the city in play alone.
-     *
-     * Stop here rather than half-reading it. An older build silently ignores
-     * fields it does not recognise, so a save from a newer one loads looking
-     * fine and is missing whatever that build added - and the player finds
-     * out later, having played on top of it.
-     *
-     * ...AND FROM A FORMAT OLDER THAN THIS BUILD LOADS (0.7.108, batch P7),
-     * the same way. Until the game is published a change that would make an
-     * older save load wrongly bumps SAVE_FORMAT and raises
-     * GameVersion.OLDEST_LOADABLE_FORMAT to it, so that save stops here:
-     * nothing of it applied, its file untouched, and the player told which
-     * build saved it and still opens it.
-     *
-     * ...AND A CITY ON THE REAL EARTH WHOSE EARTH IS NOT HERE (0.7.121, batch
-     * E4; spec-earth 6: the data is frozen per version, and a save names its
-     * own). Drawn on other data, its coasts and rivers would move under it;
-     * with the file missing, there is no ground to draw (EarthSite.loadProblem()).
+     * Refuse formats outside the readable range before binding their fields.
+     * Gson ignores unknown fields and can reject a field whose type changed.
+     * The version refusal tells the player which build opens the save (P7).
      */
-    private static String refusal(int slot, DataSave loaded) {
-        if (GameVersion.isNoLongerReadable(loaded.getSaveFormat())) {
-            String why = GameVersion.noLongerReadable(loaded.getGameVersion());
+    private static String formatRefusal(int slot, SaveStamp stamp) {
+        if (GameVersion.isNoLongerReadable(stamp.saveFormat)) {
+            String why = GameVersion.noLongerReadable(stamp.gameVersion);
             System.out.println(GameFiles.slotLabel(slot) + " not loaded (save format "
-                    + loaded.getSaveFormat() + "; this build reads formats " + GameVersion.OLDEST_LOADABLE_FORMAT
+                    + stamp.saveFormat + "; this build reads formats " + GameVersion.OLDEST_LOADABLE_FORMAT
                     + " to " + GameVersion.SAVE_FORMAT + "), its file left as it was. " + why);
             return why;
         }
-        if (GameVersion.isFromNewerBuild(loaded.getSaveFormat())) {
-            String why = GameVersion.fromNewerBuild(loaded.getGameVersion());
+        if (GameVersion.isFromNewerBuild(stamp.saveFormat)) {
+            String why = GameVersion.fromNewerBuild(stamp.gameVersion);
             System.out.println(GameFiles.slotLabel(slot)
                     + " was written by a newer version of the game ("
-                    + loaded.getGameVersion() + ", save format "
-                    + loaded.getSaveFormat() + "; this build reads up to "
+                    + stamp.gameVersion + ", save format "
+                    + stamp.saveFormat + "; this build reads up to "
                     + GameVersion.SAVE_FORMAT + "). Not loaded. " + why);
             return why;
         }
+        return null;
+    }
+
+    /** Refuse a city whose ground cannot be drawn from the saved land centre and Earth data (E4). */
+    private static String refusal(int slot, DataSave loaded) {
         String earth = loaded.earthProblem();
         if (earth != null) {
             System.out.println(GameFiles.slotLabel(slot) + " not loaded (" + loaded.getWorldKind() + ", data "
@@ -23467,35 +23456,36 @@ public class Game {
         return null;
     }
 
-    /**
-     * Why loadGameSave() must not rebuild the world for this slot, or null
-     * when it may (FW1, 0.8.37). loadGameSave() rebuilt first and read second,
-     * so a save refused on reading - an empty slot, a damaged file, a format
-     * below the floor or from a newer build, a missing Earth - replaced the
-     * city in play with a blank one though nothing loaded. This reads the
-     * file once before the rebuild and asks the same questions loadGame()
-     * does, so a refusal leaves the city exactly as it was.
-     */
-    private String refusalBeforeRebuild(int slot) {
+    /** Read and validate the save before applying it or rebuilding the city (FW1). */
+    private DataSave readSaveData(int slot) {
         Path path = gameFiles.saveFile(slot);
         if (!Files.exists(path)) {
             System.out.println(GameFiles.slotLabel(slot) + " is empty.");
-            return "This save slot is empty.";
+            loadFailure = "This save slot is empty.";
+            return null;
         }
         try {
-            DataSave loaded = new Gson().fromJson(Files.readString(path), DataSave.class);
-            if (loaded == null) {
+            String json = Files.readString(path);
+            Gson gson = new Gson();
+            SaveStamp stamp = gson.fromJson(json, SaveStamp.class);
+            if (stamp == null) {
                 GameLog.note(GameFiles.slotLabel(slot) + " is empty or unreadable: " + path);
-                return "This save file is empty.";
+                loadFailure = "This save file is empty.";
+                return null;
             }
-            return refusal(slot, loaded);
+            loadFailure = formatRefusal(slot, stamp);
+            if (loadFailure != null) return null;
+            DataSave loaded = gson.fromJson(json, DataSave.class);
+            loadFailure = refusal(slot, loaded);
+            return loadFailure == null ? loaded : null;
         } catch (IOException e) {
             GameLog.failure("Could not read " + GameFiles.slotLabel(slot), e);
-            return "The save file could not be read: " + e.getMessage();
+            loadFailure = "The save file could not be read: " + e.getMessage();
         } catch (RuntimeException e) {
             GameLog.failure("Corrupt save in " + GameFiles.slotLabel(slot), e);
-            return "This save file is damaged and could not be read.";
+            loadFailure = "This save file is damaged and could not be read.";
         }
+        return null;
     }
 
     // Load game
@@ -23506,11 +23496,16 @@ public class Game {
             loadGameSave(slot);
             return;
         }
+        DataSave loaded = readSaveData(slot);
+        if (loaded != null) loadValidatedSave(slot, loaded);
+    }
+
+    private void loadValidatedSave(int slot, DataSave loaded) {
         // Every dial the load puts back goes through its setter, and none of
         // it is a decision (0.7.23): the log is held for the whole load.
         decisions.hold();
         try {
-            readTheSave(slot);
+            readTheSave(slot, loaded);
         } finally {
             decisions.release();
         }
@@ -23603,8 +23598,8 @@ public class Game {
         }
     }
 
-    /** The load itself; see loadGame(). */
-    private void readTheSave(int slot) {
+    /** Apply the validated save and rebuild the derived state. */
+    private void readTheSave(int slot, DataSave loaded) {
         startBetweenMonths();
 
         /*
@@ -23619,36 +23614,7 @@ public class Game {
         DataSave restoredFlows = null;
 
         try {
-            Path path = gameFiles.saveFile(slot);
-
-            if (!Files.exists(path)) {
-                System.out.println(GameFiles.slotLabel(slot) + " is empty.");
-                return;
-            }
-
-            String json = Files.readString(path);
             Gson gson = new Gson();
-
-            // Deserialize normally
-            DataSave loaded = gson.fromJson(json, DataSave.class);
-
-            // An empty file parses to null rather than throwing. Caught by the
-            // RuntimeException handler below either way, but a NullPointerException
-            // in the log is a worse explanation than this sentence.
-            if (loaded == null) {
-                GameLog.note(GameFiles.slotLabel(slot) + " is empty or unreadable: " + path);
-                loadFailure = "This save file is empty.";
-                return;
-            }
-
-            // Stop here rather than half-reading it: see refusal(). A save of a
-            // format below the floor, from a newer build or on a missing Earth.
-            String refused = refusal(slot, loaded);
-            if (refused != null) {
-                loadFailure = refused;
-                return;
-            }
-            loadFailure = null;
 
             /*
              * FUEL INTO PETROL AND DIESEL (0.7.76, batch O1; spec-oil 3): a
@@ -24574,11 +24540,6 @@ public class Game {
             loadHistory(slot);
 
             System.out.println("Game loaded successfully.");
-
-        } catch (IOException e) {
-            GameLog.failure("Could not read " + GameFiles.slotLabel(slot), e);
-            loadFailure = "The save file could not be read: " + e.getMessage();
-            return;
 
         } catch (RuntimeException e) {
             /*
