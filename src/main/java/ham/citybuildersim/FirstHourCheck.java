@@ -1326,17 +1326,51 @@ public class FirstHourCheck {
      * says so; a city that already has it on is told so, with Next alone; and nothing else of the city changes.
      */
     static void theSwitch() throws Exception {
-        // Turn it on.
-        Game g = game("switch-on");
+        // One window, the tour replayed from the menu for each way of meeting the card (TOUR2 review 3: four windows were one).
+        Game g = game("switch");
         FirstHourBench b = bench(g, false, WINDOWS[0]);
         foundAndStart(b, Founding.defaults());
-        Books before = books(g);
-        List<String> decided = decisions(g);
+
+        // I'll build it myself (Right, and Enter as Turn it on, held down, are section 8's).
+        List<String> mine = decisions(g);
         toTheSwitch(b);
         FirstHourBench.Stand st = b.stand();
         check("the automatic building card, the switch off: it says so, recommends it, and offers " + FirstHour.TURN_ON + " and " + FirstHour.MYSELF,
                 FirstHour.AUTO_OFF.equals(st.words()) && st.body().contains(FirstHour.RECOMMENDED) && (FirstHour.AUTO_SWITCH + ": off").equals(b.tourSwitchWords())
                         && st.buttons().equals(List.of(FirstHour.SKIP_TOUR, FirstHour.MYSELF, FirstHour.TURN_ON)), st.words() + " / " + b.tourSwitchWords() + " / " + st.buttons());
+        quietly(() -> { b.tourPress(FirstHour.MYSELF); return null; });
+        check(FirstHour.MYSELF + " at the automatic building card moves on to the borrow card and leaves the switch off, no decision made",
+                b.tourIndex() == 3 && !g.getAutoBuilder().isOn() && decisions(g).equals(mine), "card " + b.tourIndex() + ", on " + g.getAutoBuilder().isOn());
+        quietly(() -> { b.tourPress(FirstHour.SKIP_TOUR); return null; });
+
+        // The switch itself, both ways.
+        List<String> was = decisions(g);
+        toTheSwitch(b);
+        // A right-click is no press: in the ring and on the switch, automatic building stays off and the card where it is (REV-TOUR2 3).
+        FirstHourBench.Stand atSwitch = b.stand();
+        double[] mid = atSwitch.ring() == null ? new double[] {0, 0} : new double[] {atSwitch.ring()[0] + atSwitch.ring()[2] / 2, atSwitch.ring()[1] + atSwitch.ring()[3] / 2};
+        quietly(() -> { b.pressAt(mid[0], mid[1], javafx.scene.input.MouseButton.SECONDARY); return null; });
+        boolean rightOnSwitch = b.tourSwitch(javafx.scene.input.MouseButton.SECONDARY);
+        check("a right-click in the ring and on the card's switch is no press: automatic building stays off, no decision made, the same card up",
+                atSwitch.ring() != null && rightOnSwitch && !g.getAutoBuilder().isOn() && decisions(g).equals(was) && b.tourIndex() == 2,
+                "on " + g.getAutoBuilder().isOn() + ", card " + b.tourIndex() + ", decisions " + decisions(g).size() + " (were " + was.size() + ")");
+        boolean hit = b.tourSwitch();
+        FirstHourBench.Stand on = b.stand();
+        check("the card's switch pressed turns automatic building on, a decision in the log, and the card says it is on, with Next alone",
+                hit && g.getAutoBuilder().isOn() && decisions(g).size() == was.size() + 1 && FirstHour.AUTO_ON.equals(on.words()) && (FirstHour.AUTO_SWITCH + ": on").equals(b.tourSwitchWords())
+                        && on.buttons().equals(List.of(FirstHour.SKIP_TOUR, FirstHour.NEXT)) && b.tourIndex() == 2 && on.faults().isEmpty() && on.same(),
+                "on " + g.getAutoBuilder().isOn() + ", " + on.words() + ", " + on.buttons() + ", " + on.faults());
+        b.tourSwitch();
+        FirstHourBench.Stand off = b.stand();
+        check("...and pressed again turns it off, a second decision, the card as it was",
+                !g.getAutoBuilder().isOn() && decisions(g).size() == was.size() + 2 && FirstHour.AUTO_OFF.equals(off.words())
+                        && off.buttons().equals(List.of(FirstHour.SKIP_TOUR, FirstHour.MYSELF, FirstHour.TURN_ON)) && b.tourIndex() == 2 && off.same(),
+                "on " + g.getAutoBuilder().isOn() + ", " + off.words() + ", " + off.buttons());
+        // A double-click on it is section 8's (the input fence holds its second click).
+
+        // Turn it on, the switch off again on the same card.
+        Books before = books(g);
+        List<String> decided = decisions(g);
         quietly(() -> { b.tourPress(FirstHour.TURN_ON); return null; });
         List<String> now = decisions(g);
         check(FirstHour.TURN_ON + " turns automatic building on, through AutoBuilder.setOn: one decision in the log, automatic building's, and the borrow card is up",
@@ -1345,61 +1379,16 @@ public class FirstHourCheck {
         check("...and nothing else of the city changes: the same month, money and buildings", books(g).equals(before), books(g) + " against " + before);
         quietly(() -> { b.tourPress(FirstHour.SKIP_TOUR); return null; });
         check("...and it stays on once the tour is skipped", !b.tourUp() && g.getAutoBuilder().isOn());
-        b.close();
-
-        // I'll build it myself (Right, and Enter as Turn it on, held down, are section 8's).
-        Game h = game("switch-myself");
-        FirstHourBench c = bench(h, false, WINDOWS[0]);
-        foundAndStart(c, Founding.defaults());
-        List<String> mine = decisions(h);
-        toTheSwitch(c);
-        quietly(() -> { c.tourPress(FirstHour.MYSELF); return null; });
-        check(FirstHour.MYSELF + " at the automatic building card moves on to the borrow card and leaves the switch off, no decision made",
-                c.tourIndex() == 3 && !h.getAutoBuilder().isOn() && decisions(h).equals(mine), "card " + c.tourIndex() + ", on " + h.getAutoBuilder().isOn());
-        c.close();
-
-        // The switch itself, both ways.
-        Game f = game("switch-flip");
-        FirstHourBench s = bench(f, false, WINDOWS[0]);
-        foundAndStart(s, Founding.defaults());
-        List<String> was = decisions(f);
-        toTheSwitch(s);
-        // A right-click is no press: in the ring and on the switch, automatic building stays off and the card where it is (REV-TOUR2 3).
-        FirstHourBench.Stand atSwitch = s.stand();
-        double[] mid = atSwitch.ring() == null ? new double[] {0, 0} : new double[] {atSwitch.ring()[0] + atSwitch.ring()[2] / 2, atSwitch.ring()[1] + atSwitch.ring()[3] / 2};
-        quietly(() -> { s.pressAt(mid[0], mid[1], javafx.scene.input.MouseButton.SECONDARY); return null; });
-        boolean rightOnSwitch = s.tourSwitch(javafx.scene.input.MouseButton.SECONDARY);
-        check("a right-click in the ring and on the card's switch is no press: automatic building stays off, no decision made, the same card up",
-                atSwitch.ring() != null && rightOnSwitch && !f.getAutoBuilder().isOn() && decisions(f).equals(was) && s.tourIndex() == 2,
-                "on " + f.getAutoBuilder().isOn() + ", card " + s.tourIndex() + ", decisions " + decisions(f).size() + " (were " + was.size() + ")");
-        boolean hit = s.tourSwitch();
-        FirstHourBench.Stand on = s.stand();
-        check("the card's switch pressed turns automatic building on, a decision in the log, and the card says it is on, with Next alone",
-                hit && f.getAutoBuilder().isOn() && decisions(f).size() == was.size() + 1 && FirstHour.AUTO_ON.equals(on.words()) && (FirstHour.AUTO_SWITCH + ": on").equals(s.tourSwitchWords())
-                        && on.buttons().equals(List.of(FirstHour.SKIP_TOUR, FirstHour.NEXT)) && s.tourIndex() == 2 && on.faults().isEmpty() && on.same(),
-                "on " + f.getAutoBuilder().isOn() + ", " + on.words() + ", " + on.buttons() + ", " + on.faults());
-        s.tourSwitch();
-        FirstHourBench.Stand off = s.stand();
-        check("...and pressed again turns it off, a second decision, the card as it was",
-                !f.getAutoBuilder().isOn() && decisions(f).size() == was.size() + 2 && FirstHour.AUTO_OFF.equals(off.words())
-                        && off.buttons().equals(List.of(FirstHour.SKIP_TOUR, FirstHour.MYSELF, FirstHour.TURN_ON)) && s.tourIndex() == 2 && off.same(),
-                "on " + f.getAutoBuilder().isOn() + ", " + off.words() + ", " + off.buttons());
-        // A double-click on it is section 8's (the input fence holds its second click).
-        s.close();
 
         // Already on.
-        Game a = game("switch-already");
-        FirstHourBench k = bench(a, false, WINDOWS[0]);
-        foundAndStart(k, Founding.defaults());
-        quietly(() -> { a.getAutoBuilder().setOn(true, a.getDecisions()); return null; });
-        List<String> had = decisions(a);
-        toTheSwitch(k);
-        FirstHourBench.Stand al = k.stand();
+        List<String> had = decisions(g);
+        toTheSwitch(b);
+        FirstHourBench.Stand al = b.stand();
         check("a city with automatic building on already is told so: " + FirstHour.AUTO_ON + ", with Next alone",
                 FirstHour.AUTO_ON.equals(al.words()) && al.buttons().equals(List.of(FirstHour.SKIP_TOUR, FirstHour.NEXT)), al.words() + " / " + al.buttons());
-        quietly(() -> { k.key(KeyCode.ENTER); return null; });
-        check("...and its Enter moves on and leaves it on, no decision made", a.getAutoBuilder().isOn() && k.tourIndex() == 3 && decisions(a).equals(had));
-        k.close();
+        quietly(() -> { b.key(KeyCode.ENTER); return null; });
+        check("...and its Enter moves on and leaves it on, no decision made", g.getAutoBuilder().isOn() && b.tourIndex() == 3 && decisions(g).equals(had));
+        b.close();
     }
 
     /** The tour from the menu, on to automatic building's card. */
