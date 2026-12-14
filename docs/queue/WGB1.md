@@ -61,3 +61,46 @@ byte-identical. Claude builds; a Claude reviewer (PolicyPreview is a money
 preview). The pick: the harnesses that read PolicyScreen and PolicyPreview,
 Credit's page among them. A before/after picture of Policy > Wages at
 1536 x 864 to desk-chat.
+
+## 3. Added 2026-12-14 by the orchestrator: "+2.43 pts for asking this much"
+
+From Jerus's borrowing screenshots (desk chat, 2026-12-14: "also it conflicts
+so much, the difference doesnt it"; files in `C:\Users\Jerus\Documents\Civic
+Ledger\borrow-one-screen-2026-12-14`). The rest of that ask is BRW1's.
+
+Build > Funding's 20-year bond says "Market rate: 6.11% -> 8.54% (+2.43 pts
+for asking this much)". Finances > Borrow, in the same month with nothing
+asked, gives 20 years a fair yield of 8.51%. So asking this much costs about
+0.03 points; the other 2.40 is what 20 years costs anybody.
+
+desk-chat's reading, not run: every quote's rateBefore is
+debtManager.getRate() (Game's quote methods, about lines 13531 to 14025),
+which its own comment calls the short end, "the T-bill rate", with no term
+premium. DebtQuote.creditImpact() subtracts it from the auction's stop at the
+bond's own term. The bill has the same fault, smaller (6 months, +0.45).
+
+Wanted: the same paper at the same term with nothing asked, set against the
+stop. The line also tells the player to ask for less when the term is the
+cost, and its colour follows it. creditImpact() is drawn in one place, Pieces
+(about line 1979), for the offer cards: check who else reads rateBefore.
+Display only: the quote itself and the issue do not change.
+
+## 4. Added 2026-12-14 by the orchestrator: + on all three taxes cuts one
+
+Jerus (desk chat, 2026-12-14): "see the bug where if you modify one then move
+all three?" Files: `C:\Users\Jerus\Documents\Civic Ledger\taxes-and-wealth-2026-12-14`
+(taxes-1-start.png, taxes-2-sales-raised.png, taxes-3-after-plus-on-all.png).
+The rest of that ask (the page) is TXS2's, waiting for his word.
+
+All three at 15.00%. He raised sales to 15.75%, then pressed + on "Profit,
+sales and wage together". All three went to 15.25%, so + cut the sales tax,
+and the tray said only "Income taxes, together 15.00% -> 15.25%".
+desk-chat's reading: the row steps from TaxPolicy.getIncomeTaxRate(), which
+is the profit rate once they part, and stage(EVERY_TAX) drops the three own
+keys.
+
+Wanted: - and + on all three move each by one step and keep the gaps (15.25 /
+16.00 / 15.25). If one is at its end, stop there, so no gap is lost. The tray
+names what moved, for each. "One rate for all three" can stay as its own clear
+choice in the opened card. The check presses + and - on the together row with
+the three apart and at their ends, and reads the staged rates and the tray.

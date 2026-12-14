@@ -1,9 +1,10 @@
 # CON1 - the construction page: one bar a site, the side panel gone, the abroad offer's months
 
 Jerus's own row, small, before the launch, no place taken (desk-chat's mail
-20261214-185012-822). He is being shown desk-chat's mock-up and has NOT
-approved it yet: start only on the orchestrator's word, after his answer.
-Anything he changes comes in a mail and goes in here.
+20261214-185012-822). Shown the mock-up and asked whether to remove the side
+panel completely or keep it and only make Esc close it, he answered: "Yes,
+remove it" (2026-12-14, desk chat). He asked for no change to the mock-up, and
+was told what goes with the panel (the sites beside another open page).
 
 ## His words (2026-12-14, desk chat, with two screenshots)
 
