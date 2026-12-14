@@ -415,7 +415,7 @@ public final class GameFiles {
         return conversionOriginal(file, format, byteHash(bytes));
     }
 
-    private static String byteHash(byte[] bytes) {
+    static String byteHash(byte[] bytes) {
         try {
             return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
         } catch (java.security.NoSuchAlgorithmException impossible) {
@@ -645,6 +645,11 @@ public final class GameFiles {
 
     /** The first city replacement carries its native accepted prefix and preserves both displaced branches. */
     Result writeCity(int slot, DataSave city, java.util.function.Consumer<String> stage, Body body) {
+        return writeCity(slot, city, stage, body, null);
+    }
+
+    Result writeCity(int slot, DataSave city, java.util.function.Consumer<String> stage, Body body,
+                     SavedGenerations.Publication publication) {
         Path file = saveFile(slot);
         return withWriteLock(file, () -> {
             try {
@@ -659,7 +664,7 @@ public final class GameFiles {
                 preserveBeforeWrite(file);
                 preserveDisplacedHistory(historyFile(slot), false, city.getCityId(), city.getTimelineId(), city.getSavePairToken());
                 if (stage != null) stage.accept("afterPreserve");
-                return write(file, body);
+                return write(file, body, publication);
             } catch (IOException | RuntimeException failure) { return Result.failed(file, failure); }
         });
     }
@@ -926,6 +931,8 @@ public final class GameFiles {
             return new Result(false, file, reason, null);
         }
 
+        static Result refused(Path file, String reason) { return new Result(false, file, reason, null, true); }
+
         static Result failed(Path file, Throwable cause) {
             String detail = (cause.getMessage() == null)
                     ? cause.getClass().getSimpleName()
@@ -1065,13 +1072,17 @@ public final class GameFiles {
     }
 
     private Result writeTemporaryLocked(Path file, TemporaryBody body) {
+        return writeTemporaryLocked(file, body, null, null);
+    }
+
+    private Result writeTemporaryLocked(Path file, TemporaryBody body, SavedGenerations.Publication publication, String cityHash) {
         return withWriteLock(file, () -> {
             try { preserveBeforeWrite(file); }
             catch (IOException | RuntimeException e) { return Result.failed(file, e); }
             Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
             try {
                 body.writeTo(tmp);
-                return swapIn(file, tmp);
+                return swapIn(file, tmp, publication, cityHash);
             } catch (IOException | RuntimeException e) {
                 deleteQuietly(tmp);
                 return Result.failed(file, e);
@@ -1086,6 +1097,10 @@ public final class GameFiles {
     /** The same, for bytes (0.7.60: the city map's sidecar): the .tmp, the .bak, then the swap. */
     public Result write(Path file, byte[] contents) {
         return writeTemporary(file, tmp -> Files.write(tmp, contents));
+    }
+
+    Result write(Path file, byte[] contents, SavedGenerations.Publication publication, String cityHash) {
+        return writeTemporaryLocked(file, tmp -> Files.write(tmp, contents), publication, cityHash);
     }
 
     /** Copies an optional binary sidecar through the same temporary file and backup boundary, without a byte-array snapshot. */
@@ -1109,12 +1124,17 @@ public final class GameFiles {
      * .tmp and the old file untouched (an Error is not caught).
      */
     public Result write(Path file, Body body) {
-        return writeTemporary(file, tmp -> {
+        return write(file, body, null);
+    }
+
+    private Result write(Path file, Body body, SavedGenerations.Publication publication) {
+        TemporaryBody temporary = tmp -> {
             try (java.io.Writer out = new java.io.BufferedWriter(new java.io.OutputStreamWriter(
                     Files.newOutputStream(tmp), java.nio.charset.StandardCharsets.UTF_8))) {
                 body.writeTo(out);
             }
-        });
+        };
+        return publication == null ? writeTemporary(file, temporary) : writeTemporaryLocked(file, temporary, publication, null);
     }
 
     /** Times a swap is tried again when Windows refuses it because another handle has the file open: a reader, an antivirus scan, the indexer (LB3's gate review). */
@@ -1152,7 +1172,7 @@ public final class GameFiles {
      * the old history. So the move is tried again SWAP_RETRIES times,
      * SWAP_RETRY_MS apart, and only then reported (SaveSlotCheck 7d).
      */
-    private Result swapIn(Path file, Path tmp) throws IOException {
+    private Result swapIn(Path file, Path tmp, SavedGenerations.Publication publication, String cityHash) throws IOException {
         String name = file.getFileName().toString();
         String base = name.endsWith(".bak") ? name.substring(0, name.length() - 4) : name;
         Path target = file.toAbsolutePath().normalize().resolveSibling(base);
@@ -1173,15 +1193,11 @@ public final class GameFiles {
                     StandardCopyOption.REPLACE_EXISTING);
         }
 
+        if (publication != null) publication.prepare(file, tmp, cityHash);
+
         for (int tried = 0; ; tried++) {
             try {
                 moveOver(tmp, file);
-                if (tried > 0) {
-                    WAITED.incrementAndGet();
-                    System.out.println("Wrote " + file.getFileName() + " on its try " + (tried + 1)
-                            + ": another program had it open, and let go.");
-                }
-                return Result.succeeded(file);
             } catch (FileSystemException e) {
                 // A missing .tmp, or any other failure that waiting cannot mend, is reported at once.
                 boolean held = e instanceof AccessDeniedException || e.getClass() == FileSystemException.class;
@@ -1194,7 +1210,15 @@ public final class GameFiles {
                     Thread.currentThread().interrupt();
                     throw e;
                 }
+                continue;
             }
+            if (publication != null) { publication.swapped(); publication.committed(); }
+            if (tried > 0) {
+                WAITED.incrementAndGet();
+                System.out.println("Wrote " + file.getFileName() + " on its try " + (tried + 1)
+                        + ": another program had it open, and let go.");
+            }
+            return Result.succeeded(file);
         }
     }
 

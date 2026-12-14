@@ -1010,6 +1010,13 @@ public class DataSave implements Cloneable {
         return writeSession;
     }
     void beginLoadedSession(String cityHash) { writeSession = new SavedTimeline.Session(this, cityHash, true); }
+    void beginLoadedSession(String cityHash, java.nio.file.Path authority) {
+        beginLoadedSession(cityHash);
+        writeSession.authority(authority, null);
+    }
+    void loadedRecordingAuthority(java.nio.file.Path folder) {
+        writeSession().authority(folder.toAbsolutePath().normalize().getParent().getParent(), folder);
+    }
     void projectWriteSession(HistorySave history) { if (writeSession != null) writeSession.project(this, history); }
 
     /** Full interpreted old-schema sources travel with a deferred first write, including a Save As destination. */
@@ -1223,10 +1230,16 @@ public class DataSave implements Cloneable {
     }
 
     GameFiles.Result saveGame(GameFiles files, int slot, java.util.function.Consumer<String> stage) {
-        return files.withWriteLock(files.saveFile(slot), () -> saveGameLocked(files, slot, stage));
+        return saveGame(files, slot, stage, null);
     }
 
-    private GameFiles.Result saveGameLocked(GameFiles files, int slot, java.util.function.Consumer<String> stage) {
+    GameFiles.Result saveGame(GameFiles files, int slot, java.util.function.Consumer<String> stage,
+                             SavedGenerations.Publication publication) {
+        return files.withWriteLock(files.saveFile(slot), () -> saveGameLocked(files, slot, stage, publication));
+    }
+
+    private GameFiles.Result saveGameLocked(GameFiles files, int slot, java.util.function.Consumer<String> stage,
+                                            SavedGenerations.Publication publication) {
 
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
         RuntimeException[] unwritable = new RuntimeException[1];
@@ -1243,7 +1256,7 @@ public class DataSave implements Cloneable {
                 unwritable[0] = e;
                 throw e;
             }
-        });
+        }, publication);
 
         if (unwritable[0] != null) {
             return GameFiles.Result.failed(files.saveFile(slot),

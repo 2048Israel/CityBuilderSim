@@ -1,4 +1,4 @@
-# ReplayCity.java - 220 lines · 21 methods · 1 constants · model
+# ReplayCity.java - 221 lines · 21 methods · 1 constants · model
 
 `ham/citybuildersim/ReplayCity.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -51,7 +51,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 24 | 197 | **type** `public final class ReplayCity` | The throwaway copy of a recorded city that replay shows (TR1, 2026-10-31): a Game of its own, in a scratch folder, that loads any recorded month and is marked a replay copy (Game.markReplayCopy) so that it never recor... |
+| 24 | 198 | **type** `public final class ReplayCity` | The throwaway copy of a recorded city that replay shows (TR1, 2026-10-31): a Game of its own, in a scratch folder, that loads any recorded month and is marked a replay copy (Game.markReplayCopy) so that it never recor... |
 | 45 | 1 | **type** `private record Prepared(Game game, Game.ReplayMap map)` | A loaded move's maps, and the whole copy each land epoch needs. |
 | 49 | 4 | `public void beginMove()` | Begins retaining months for a camera move; ordinary replay steps keep their existing load path (CM2). |
 | 55 | 1 | `public void endMove()` | Releases the move's maps and other land epochs on finish, refusal, replacement or cancellation. |
@@ -67,11 +67,11 @@
 | 90 | 1 | `public boolean wholeMonth()` | Whether the month on screen was loaded in full (false after a quick step, which swapped only the map). |
 | 93 | 1 | `public double lastLoadMs()` | How long the last loadWhole took, in milliseconds. |
 | 96 | 1 | `public double lastStepMs()` | How long the last stepQuick took, in milliseconds. |
-| 105 | 32 | `public String loadWhole(int month)` | Loads a recorded month in full: its save and map written to the copy's folder as slot {@link #SLOT} (the history file deleted), loaded as the Load menu loads a save, then the recording's history cut at the month. |
-| 142 | 27 | `public boolean stepQuick(int month)` | Swaps only the map to a recorded month's: false, and nothing changed, when the month has no map, there is no copy yet, or the land is not the one the map was drawn on (a purchase between) - the caller then loads the m... |
-| 171 | 7 | `public HistorySave master()` | The recording's history, parsed once; null when the recording has none. |
-| 180 | 18 | `public HistorySave graphHistory()` | Full-range scaling uses only this loaded city's proven master; otherwise draw its accepted model history. |
-| 200 | 6 | `public HistorySave historyAt(int month)` | The history as it stood at {@code month} (HistorySave.cutAt); an empty history when the recording has none. |
-| 208 | 3 | `public void showHistoryAt(int month)` | Puts the history at {@code month} in the copy's charts: what a quick step leaves to its caller, because the cut is a copy of the whole history. |
-| 213 | 7 | `public int nearest(int month)` | The recorded month nearest {@code month} (the earlier of two equally near), or -1 for a recording with none: a month the recorder could not keep is a gap. |
+| 105 | 33 | `public String loadWhole(int month)` | Loads a recorded month in full: its save and map written to the copy's folder as slot {@link #SLOT} (the history file deleted), loaded as the Load menu loads a save, then the recording's history cut at the month. |
+| 143 | 27 | `public boolean stepQuick(int month)` | Swaps only the map to a recorded month's: false, and nothing changed, when the month has no map, there is no copy yet, or the land is not the one the map was drawn on (a purchase between) - the caller then loads the m... |
+| 172 | 7 | `public HistorySave master()` | The recording's history, parsed once; null when the recording has none. |
+| 181 | 18 | `public HistorySave graphHistory()` | Full-range scaling uses only this loaded city's proven master; otherwise draw its accepted model history. |
+| 201 | 6 | `public HistorySave historyAt(int month)` | The history as it stood at {@code month} (HistorySave.cutAt); an empty history when the recording has none. |
+| 209 | 3 | `public void showHistoryAt(int month)` | Puts the history at {@code month} in the copy's charts: what a quick step leaves to its caller, because the cut is a copy of the whole history. |
+| 214 | 7 | `public int nearest(int month)` | The recorded month nearest {@code month} (the earlier of two equally near), or -1 for a recording with none: a month the recorder could not keep is a gap. |
 

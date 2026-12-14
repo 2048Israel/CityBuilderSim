@@ -275,6 +275,42 @@ public final class Recording {
 
     record ProvenHistory(HistorySave history, String sourceHash) { }
 
+    /** The exact decompressed city JSON is what a replay scratch load actually accepts. */
+    static SavedGenerations.Witness generation(Path file, int month) throws IOException {
+        String before = GameFiles.fileHash(file);
+        try {
+            var digest = java.security.MessageDigest.getInstance("SHA-256");
+            SavedHistory.Metadata city;
+            try (var in = new DataInputStream(new java.io.BufferedInputStream(Files.newInputStream(file)))) {
+                int length = readHead(in, month);
+                if (length == -2) return null;
+                if (length > 0) in.skipNBytes(length);
+                try (var raw = new java.security.DigestInputStream(new GZIPInputStream(in), digest);
+                     var reader = new java.io.BufferedReader(new java.io.InputStreamReader(raw, StandardCharsets.UTF_8))) {
+                    city = SavedHistory.read(reader, false);
+                    char[] tail = new char[8192];
+                    while (reader.read(tail) != -1) { }
+                }
+            }
+            if (!before.equals(GameFiles.fileHash(file))) throw new IOException("The recording checkpoint changed while reading.");
+            String owner = city.cityId != null ? city.cityId : city.legacyCityId;
+            if (owner == null || city.cityMonth == null || city.cityMonth != month) return null;
+            return new SavedGenerations.Witness(new SavedTimeline.Context(owner, city.timelineId, city.pairToken,
+                    city.timelineAncestors, month), java.util.HexFormat.of().formatHex(digest.digest()));
+        } catch (java.security.NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
+    }
+
+    /** An existing recording master can already protect the accepted native prefix without another full origin. */
+    static boolean hasPrefix(Path folder, HistorySave accepted, SavedTimeline.Context through) {
+        if (accepted == null) return false;
+        try {
+            SavedHistory.Metadata prior = SavedHistory.optional(folder.resolve(HISTORY_FILE), true);
+            return prior != null && prior.axis && prior.ordered
+                    && SavedTimeline.through(through, prior, through.month()) == through.month()
+                    && prior.contains(SavedHistory.of(accepted).through(through.month()));
+        } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); return false; }
+    }
+
     /** Stream only the latest checkpoint's immutable owner and branch proof, verifying its exact recorded bytes. */
     private SavedTimeline.Context latestCheckpoint(int month) {
         Path file = monthFile(month);
@@ -435,24 +471,32 @@ public final class Recording {
             }
 
             @Override public GameFiles.Result write() {
-                if (ticket == null) return writeResolved();
-                synchronized (ticket.session().writer()) {
-                    try {
-                        HistorySave firstHistory = ticket.session().needsOrigin() && originHistory != null
-                                ? originHistory.get().snapshot() : null;
-                        SavedTimeline.Origin origin = ticket.session().archive(ticket, owned, firstHistory);
-                        files.preserveOrigin(folder.resolve(HISTORY_FILE), origin);
-                        return writeResolved();
-                    } catch (IOException | RuntimeException failure) { return GameFiles.Result.failed(target(), failure); }
-                }
+                return SavedGenerations.withLock(files.getDirectory(), target(), () -> {
+                    SavedGenerations heads = new SavedGenerations(files.getDirectory());
+                    try { if (dropLater) heads.rememberLatest(folder); }
+                    catch (IOException | RuntimeException failure) { return GameFiles.Result.failed(target(), failure); }
+                    if (ticket == null) return writeResolved(null);
+                    synchronized (ticket.session().writer()) {
+                        try {
+                            HistorySave firstHistory = ticket.session().needsOrigin() && originHistory != null
+                                    ? originHistory.get().snapshot() : null;
+                            SavedTimeline.Origin origin = ticket.session().archive(ticket, owned, firstHistory, heads, folder);
+                            files.preserveOrigin(folder.resolve(HISTORY_FILE), origin);
+                            SavedGenerations.Publication publication = ticket.session().publication(ticket, owned, heads, true);
+                            GameFiles.Result result = writeResolved(publication);
+                            if (result.ok) ticket.session().cityPublished(ticket, owned, publication);
+                            return result;
+                        } catch (IOException | RuntimeException failure) { return GameFiles.Result.failed(target(), failure); }
+                    }
+                });
             }
 
-            private GameFiles.Result writeResolved() {
-                if (dropLater) return files.withRecordingRewind(folder, month, owned, this::writeMonth, onTimelineBroken);
-                return writeMonth();
+            private GameFiles.Result writeResolved(SavedGenerations.Publication publication) {
+                if (dropLater) return files.withRecordingRewind(folder, month, owned, () -> writeMonth(publication), onTimelineBroken);
+                return writeMonth(publication);
             }
 
-            private GameFiles.Result writeMonth() {
+            private GameFiles.Result writeMonth(SavedGenerations.Publication publication) {
                 Path path = target();
                 try {
                     Files.createDirectories(folder);
@@ -468,22 +512,28 @@ public final class Recording {
                     GameFiles.Result metaResult = files.write(metaFile, GSON.toJson(meta));
                     if (!metaResult.ok) return metaResult;
                 }
-                byte[] bytes;
+                MonthBytes bytes;
                 try {
-                    bytes = monthBytes(owned, map, month, DEFLATE_LEVEL);
+                    bytes = encodedMonth(owned, map, month, DEFLATE_LEVEL);
                 } catch (IOException e) {
                     return GameFiles.Result.failed(path, e);
                 } catch (RuntimeException e) {
                     return GameFiles.Result.failed(path, "the city's numbers cannot be written down"
                             + owned.describeUnwritable() + " (" + e.getClass().getSimpleName() + ")");
                 }
-                return files.write(path, bytes);
+                return files.write(path, bytes.bytes(), publication, bytes.cityHash());
             }
         };
     }
 
     /** A month file's bytes: the head, the map, then the save's compact JSON gzipped at {@code level}. A number JSON cannot hold throws the RuntimeException Gson does. */
     static byte[] monthBytes(DataSave snapshot, byte[] map, int month, int level) throws IOException {
+        return encodedMonth(snapshot, map, month, level).bytes();
+    }
+
+    private record MonthBytes(byte[] bytes, String cityHash) { }
+
+    private static MonthBytes encodedMonth(DataSave snapshot, byte[] map, int month, int level) throws IOException {
         ByteArrayOutputStream raw = new ByteArrayOutputStream(map == null ? 1 << 18 : map.length + (1 << 18));
         DataOutputStream out = new DataOutputStream(raw);
         out.writeInt(MAGIC);
@@ -492,10 +542,15 @@ public final class Recording {
         out.writeInt(map == null ? -1 : map.length);
         if (map != null) out.write(map);
         out.flush();
-        try (Writer json = new OutputStreamWriter(new Gz(raw, level), StandardCharsets.UTF_8)) {
-            GSON.toJson(snapshot, json);
+        try {
+            var digest = java.security.MessageDigest.getInstance("SHA-256");
+            try (Writer json = new OutputStreamWriter(new java.security.DigestOutputStream(new Gz(raw, level), digest), StandardCharsets.UTF_8)) {
+                GSON.toJson(snapshot, json);
+            }
+            return new MonthBytes(raw.toByteArray(), java.util.HexFormat.of().formatHex(digest.digest()));
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
         }
-        return raw.toByteArray();
     }
 
     /** The history to write: built on the FX thread from a snapshot; written whole (the .tmp and the swap), a newer one replacing one still waiting. */
@@ -513,13 +568,16 @@ public final class Recording {
 
             @Override public GameFiles.Result write() {
                 if (ticket == null) return writeResolved();
-                synchronized (ticket.session().writer()) {
-                    try {
-                        SavedTimeline.Origin origin = ticket.session().archive(ticket, null, owned);
-                        files.preserveOrigin(target(), origin);
-                        return writeResolved();
-                    } catch (IOException | RuntimeException failure) { return GameFiles.Result.failed(target(), failure); }
-                }
+                return SavedGenerations.withLock(files.getDirectory(), target(), () -> {
+                    synchronized (ticket.session().writer()) {
+                        try {
+                            SavedTimeline.Origin origin = ticket.session().archive(ticket, null, owned,
+                                    new SavedGenerations(files.getDirectory()), folder);
+                            files.preserveOrigin(target(), origin);
+                            return writeResolved();
+                        } catch (IOException | RuntimeException failure) { return GameFiles.Result.failed(target(), failure); }
+                    }
+                });
             }
 
             private GameFiles.Result writeResolved() {

@@ -132,16 +132,18 @@ public final class SaveWriter {
 
             // The history's copy first (GT1): the clock waits for it, if at all, only until the next month is recorded.
             HistorySave toWrite = history();
-            return files.withWriteLock(target(), () -> {
+            return SavedGenerations.withLock(files.getDirectory(), target(), () -> files.withWriteLock(target(), () -> {
                 synchronized (ticket.session().writer()) {
+                    SavedGenerations.Publication publication;
                     try {
-                        ticket.session().nativeSnapshot(ticket, data, toWrite);
+                        publication = ticket.session().nativeSnapshot(ticket, data, toWrite, new SavedGenerations(files.getDirectory()));
+                        publication.stageForChecks = stageForChecks;
                         if (toWrite.writeProblem(data.getMonth()) == null) files.preflightHistory(slot, toWrite);
                     } catch (java.io.IOException | RuntimeException failure) {
                         return GameFiles.Result.failed(target(), failure);
                     }
-                    GameFiles.Result result = data.saveGame(files, slot, stageForChecks);
-                    if (result.ok) ticket.session().cityPublished(ticket, data);
+                    GameFiles.Result result = data.saveGame(files, slot, stageForChecks, publication);
+                    if (result.ok) ticket.session().cityPublished(ticket, data, publication);
                     stage("afterCity");
 
                     if (map != null && result.ok) {
@@ -159,7 +161,7 @@ public final class SaveWriter {
 
                     return result.withHistory(historyResult);
                 }
-            });
+            }));
         }
 
         private void stage(String name) { if (stageForChecks != null) stageForChecks.accept(name); }

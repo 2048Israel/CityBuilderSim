@@ -124,6 +124,7 @@ public final class ReplayCity {
         game.loadGameSave(SLOT);
         String failure = game.getLoadFailure();
         if (failure != null) return failure;
+        game.replayWriteAuthority(recording.folder());
         HistorySave accepted = historyAt(month);
         game.replayHistory(accepted, month, graphSourceHash);
         shown = month;

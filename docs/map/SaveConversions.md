@@ -8,7 +8,7 @@
 
 **Uses:** [SavedHistory](SavedHistory.md) (31), [DataSave](DataSave.md) (20), [HistorySave](HistorySave.md) (16), [GameFiles](GameFiles.md) (15), [GameVersion](GameVersion.md) (7), [SaveHeader](SaveHeader.md) (5), [SavedTimeline](SavedTimeline.md) (5)
 
-**Used by (6):** [Game](Game.md), [GameFiles](GameFiles.md), [Recording](Recording.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveHeader](SaveHeader.md), [SavedHistory](SavedHistory.md)
+**Used by (7):** [Game](Game.md), [GameFiles](GameFiles.md), [Recording](Recording.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveHeader](SaveHeader.md), [SavedGenerations](SavedGenerations.md), [SavedHistory](SavedHistory.md)
 
 ## Constants
 

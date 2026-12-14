@@ -1,0 +1,247 @@
+package ham.citybuildersim;
+
+import com.google.gson.Gson;
+import java.io.IOException;
+import java.nio.channels.FileChannel;
+import java.nio.channels.OverlappingFileLockException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
+
+/** The last exact published city of each timeline, independently of its optional graphs.
+ * WHY: the newest city continues without a fork, while another window's publication makes an older load fork. */
+final class SavedGenerations {
+    private static final Gson GSON = new Gson();
+    private static final ConcurrentHashMap<Path, ReentrantLock> LOCKS = new ConcurrentHashMap<>();
+    private final Path authority;
+    private final boolean readOnly;
+
+    record Witness(SavedTimeline.Context city, String cityHash) { }
+    record StagedHistory(String path, String hash, String pairToken) { }
+    record AcceptedHistory(Path path, String hash) { }
+    record Generation(String writer, long ordinal, List<Witness> witnesses, StagedHistory history) {
+        Generation { witnesses = List.copyOf(witnesses); }
+        Generation(String writer, long ordinal, List<Witness> witnesses) { this(writer, ordinal, witnesses, null); }
+        SavedTimeline.Context city() { return witnesses.get(0).city(); }
+        boolean accepts(SavedTimeline.Loaded loaded) {
+            return loaded != null && !"unresolved-legacy-generation".equals(writer)
+                    && witnesses.contains(new Witness(loaded.city(), loaded.cityHash()));
+        }
+        boolean same(Generation other) {
+            if (other == null) return false;
+            if (writer != null && other.writer != null) return writer.equals(other.writer) && ordinal == other.ordinal;
+            return witnesses.stream().anyMatch(other.witnesses::contains);
+        }
+    }
+    private record Pending(Generation before, Generation after, String target, String oldHash, String newHash) { }
+    private record Head(Generation current, Pending pending) { }
+
+    SavedGenerations(Path authority) { this(authority, false); }
+    SavedGenerations(Path authority, boolean readOnly) {
+        this.authority = authority.toAbsolutePath().normalize(); this.readOnly = readOnly;
+    }
+    Path authority() { return authority; }
+
+    /** Only the destination is locked: a read-only Save As source never acquires a write obligation. */
+    static GameFiles.Result withLock(Path authority, Path target, java.util.function.Supplier<GameFiles.Result> action) {
+        Path lockFile = authority.toAbsolutePath().normalize().resolve(".timeline-write.lock");
+        ReentrantLock mutex = LOCKS.computeIfAbsent(lockFile, ignored -> new ReentrantLock());
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(GameFiles.WRITE_LOCK_WAIT_MILLIS);
+        boolean acquired = false, started = false;
+        try {
+            acquired = mutex.tryLock();
+            if (!acquired) {
+                long left = deadline - System.nanoTime();
+                acquired = left > 0 && mutex.tryLock(left, TimeUnit.NANOSECONDS);
+            }
+            if (!acquired) throw new IOException("The save folder is busy; try again");
+            if (mutex.getHoldCount() > 1) { started = true; return action.get(); }
+            Files.createDirectories(lockFile.getParent());
+            try (FileChannel channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
+                while (true) {
+                    java.nio.channels.FileLock held;
+                    try { held = channel.tryLock(); }
+                    catch (OverlappingFileLockException overlap) { throw new IOException("The save folder is busy; try again", overlap); }
+                    if (held != null) {
+                        try (held) { started = true; return action.get(); }
+                    }
+                    long left = deadline - System.nanoTime();
+                    if (left <= 0) throw new IOException("The save folder is busy; try again");
+                    TimeUnit.NANOSECONDS.sleep(Math.min(left, TimeUnit.MILLISECONDS.toNanos(10)));
+                }
+            }
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return started ? GameFiles.Result.failed(target, "The save folder write was interrupted.")
+                    : GameFiles.Result.refused(target, "The save folder write was interrupted.");
+        } catch (IOException | RuntimeException failure) {
+            GameFiles.Result failed = GameFiles.Result.failed(target, failure);
+            return started ? failed : GameFiles.Result.refused(target, failed.error);
+        } finally { if (acquired) mutex.unlock(); }
+    }
+
+    private Path file(SavedTimeline.Context city) {
+        String key = city.cityId() + "\u0000" + SavedTimeline.effective(city.cityId(), city.timelineId());
+        return authority.resolve(".timeline-heads").resolve(GameFiles.byteHash(key.getBytes(StandardCharsets.UTF_8)) + ".json");
+    }
+
+    /** An interrupted publication resolves only from verified old or new target bytes. Sources are inspected read only. */
+    private Generation recover(SavedTimeline.Context city) throws IOException {
+        Path file = file(city);
+        if (Files.notExists(file, LinkOption.NOFOLLOW_LINKS)) return null;
+        Head head;
+        try (var in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) { head = GSON.fromJson(in, Head.class); }
+        if (head == null || head.current() == null && head.pending() == null)
+            throw new IOException("The saved timeline head is damaged: " + file);
+        if (head.pending() == null) return head.current();
+        Pending pending = head.pending();
+        Path relative = Path.of(pending.target());
+        Path target = authority.resolve(relative).normalize();
+        if (relative.isAbsolute() || !target.startsWith(authority)) throw new IOException("The saved timeline target is invalid.");
+        String actual = Files.notExists(target, LinkOption.NOFOLLOW_LINKS) ? null : GameFiles.fileHash(target);
+        Generation selected;
+        if (Objects.equals(actual, pending.newHash())) selected = pending.after();
+        else if (Objects.equals(actual, pending.oldHash())) selected = pending.before();
+        else throw new IOException("The interrupted city publication cannot yet be verified: " + target);
+        if (!readOnly) {
+            if (selected == null) Files.delete(file);
+            else store(file, new Head(selected, null));
+        }
+        return selected;
+    }
+
+    /** Bootstrap streams at most the 22 native city files and the recording's latest checkpoint. */
+    Generation current(SavedTimeline.Context city, SavedTimeline.Loaded loaded, Path recording) throws IOException {
+        Generation known = recover(city);
+        if (known != null) return known;
+        List<Witness> candidates = new ArrayList<>();
+        GameFiles files = new GameFiles(authority, authority.resolve("no-legacy"));
+        for (int slot = GameFiles.AUTOSAVE_SLOT; slot <= GameFiles.SLOT_COUNT; slot++) {
+            Path nativeFile = files.saveFile(slot);
+            addNative(candidates, city, nativeFile);
+            addNative(candidates, city, nativeFile.resolveSibling(nativeFile.getFileName() + ".bak"));
+        }
+        Witness latest = latest(recording);
+        if (latest != null && sameTimeline(city, latest.city())) candidates.add(latest);
+        if (loaded != null && sameTimeline(city, loaded.city())) candidates.add(new Witness(loaded.city(), loaded.cityHash()));
+        if (candidates.isEmpty()) return null;
+        int month = candidates.stream().mapToInt(next -> next.city().month()).max().orElseThrow();
+        List<Witness> tips = candidates.stream().filter(next -> next.city().month() == month).distinct().toList();
+        // Different legacy same-month writes have no ordering proof. Certifying either would join independent edits.
+        String token = tips.get(0).city().pairToken();
+        boolean ambiguous = tips.stream().anyMatch(next -> !Objects.equals(token, next.city().pairToken()));
+        return new Generation(ambiguous ? "unresolved-legacy-generation" : null, 0, tips);
+    }
+
+    private static boolean sameTimeline(SavedTimeline.Context first, SavedTimeline.Context second) {
+        return SavedTimeline.same(first.cityId(), first.timelineId(), first.pairToken(),
+                second.cityId(), second.timelineId(), second.pairToken());
+    }
+
+    private static void addNative(List<Witness> candidates, SavedTimeline.Context wanted, Path path) {
+        if (!Files.isRegularFile(path)) return;
+        try {
+            SavedHistory.Metadata metadata = SavedHistory.read(path, false);
+            String owner = metadata.cityId != null ? metadata.cityId : metadata.legacyCityId;
+            if (owner == null || metadata.cityMonth == null) return;
+            SavedTimeline.Context city = new SavedTimeline.Context(owner, metadata.timelineId, metadata.pairToken,
+                    metadata.timelineAncestors, metadata.cityMonth);
+            if (sameTimeline(wanted, city)) candidates.add(new Witness(city, metadata.sourceHash));
+        } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
+    }
+
+    private static Witness latest(Path folder) throws IOException {
+        if (folder == null || !Files.isDirectory(folder)) return null;
+        try {
+            Recording recording = Recording.at(folder);
+            int last = recording.lastMonth();
+            return last < 0 ? null : Recording.generation(recording.monthFile(last), last);
+        } catch (IOException | RuntimeException damaged) {
+            SaveConversions.rethrowResourceFailure(damaged);
+            return null;
+        }
+    }
+
+    /** A rewind cannot erase the only witness that the old timeline reached a later generation. */
+    void rememberLatest(Path folder) throws IOException {
+        Witness latest = latest(folder);
+        if (latest == null) return;
+        Generation prior = recover(latest.city());
+        if (prior == null || prior.city().month() < latest.city().month())
+            store(file(latest.city()), new Head(new Generation(null, 0, List.of(latest)), null));
+    }
+
+    Publication publication(SavedTimeline.Context city, String writer, long ordinal, Generation before) {
+        return new Publication(city, writer, ordinal, before);
+    }
+
+    /** A load may use only the private history bound to its exact accepted city, and never changes its source folder. */
+    AcceptedHistory acceptedHistory(SavedTimeline.Context city, String cityHash) throws IOException {
+        Generation current = new SavedGenerations(authority, true).recover(city);
+        if (current == null || !current.accepts(new SavedTimeline.Loaded(city, cityHash)) || current.history() == null) return null;
+        StagedHistory history = current.history();
+        if (!Objects.equals(city.pairToken(), history.pairToken())) return null;
+        Path relative = Path.of(history.path());
+        Path path = authority.resolve(relative).normalize();
+        if (relative.isAbsolute() || !path.startsWith(authority)) throw new IOException("The staged native history path is invalid.");
+        if (!history.hash().equals(GameFiles.fileHash(path))) throw new IOException("The staged native history changed.");
+        return new AcceptedHistory(path, history.hash());
+    }
+
+    /** Explicitly passed only to a native city or recording checkpoint's final swap. */
+    final class Publication {
+        private final SavedTimeline.Context city;
+        private final String writer;
+        private final long ordinal;
+        private final Generation before;
+        private Generation published;
+        private StagedHistory stagedHistory;
+        java.util.function.Consumer<String> stageForChecks;
+        Publication(SavedTimeline.Context city, String writer, long ordinal, Generation before) {
+            this.city = city; this.writer = writer; this.ordinal = ordinal; this.before = before;
+        }
+        void stagedHistory(StagedHistory history) { stagedHistory = history; }
+        void prepare(Path target, Path tmp, String cityHash) throws IOException {
+            Generation prior = recover(city);
+            if (prior == null) prior = before;
+            if (prior != null && writer.equals(prior.writer()) && ordinal < prior.ordinal()) return;
+            String newHash = GameFiles.fileHash(tmp);
+            Witness witness = new Witness(city, cityHash == null ? newHash : cityHash);
+            List<Witness> witnesses = new ArrayList<>();
+            if (prior != null && writer.equals(prior.writer()) && ordinal == prior.ordinal()) witnesses.addAll(prior.witnesses());
+            if (!witnesses.contains(witness)) witnesses.add(witness);
+            StagedHistory history = stagedHistory;
+            if (history == null && prior != null && writer.equals(prior.writer()) && ordinal == prior.ordinal()) history = prior.history();
+            published = new Generation(writer, ordinal, witnesses, history);
+            String oldHash = Files.notExists(target, LinkOption.NOFOLLOW_LINKS) ? null : GameFiles.fileHash(target);
+            try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+            Path destination = target.toAbsolutePath().normalize();
+            if (!destination.startsWith(authority)) throw new IOException("The city publication is outside its destination folder.");
+            String relative = authority.relativize(destination).toString().replace('\\', '/');
+            store(file(city), new Head(prior, new Pending(prior, published, relative, oldHash, newHash)));
+        }
+        void committed() throws IOException { if (published != null) store(file(city), new Head(published, null)); }
+        void swapped() { if (stageForChecks != null) stageForChecks.accept("afterCitySwap"); }
+        Generation generation() { return published; }
+        Path authority() { return authority; }
+    }
+
+    private static void store(Path file, Head head) throws IOException {
+        Files.createDirectories(file.getParent());
+        Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+        try {
+            Files.writeString(tmp, GSON.toJson(head), StandardCharsets.UTF_8);
+            try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } finally { Files.deleteIfExists(tmp); }
+    }
+}

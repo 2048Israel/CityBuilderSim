@@ -20146,6 +20146,9 @@ public class Game {
         restoreOwnedHistory(h, shownMonth);
     }
 
+    /** The scratch city's exact source remains the original recording when Resume later writes a native save. */
+    void replayWriteAuthority(Path folder) { dataSave.loadedRecordingAuthority(folder); }
+
     void replayHistory(HistorySave h, int shownMonth, String sourceHash) {
         replayHistory(h, shownMonth);
         if (shownMonth == month && SavedHistory.owned(dataSave, h) && h.orderedAxis() && !h.isUntrusted()) {
@@ -25304,7 +25307,7 @@ public class Game {
             contractsToInfer = false;
             buildingManager.inferContracts(this::ownerOfOrder, this::recoveredOnOldContract);
         }
-        if (!validatingSave) dataSave.beginLoadedSession(prepared.sourceHash());
+        if (!validatingSave) dataSave.beginLoadedSession(prepared.sourceHash(), gameFiles.getDirectory());
     }
 
     /**

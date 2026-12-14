@@ -8,7 +8,7 @@
 
 **Uses:** [GameFiles](GameFiles.md) (21), [HistorySave](HistorySave.md) (16), [DataSave](DataSave.md) (8), [SavedTimeline](SavedTimeline.md) (7), [SaveConversions](SaveConversions.md) (7), [Recording](Recording.md) (5), [CityCalendar](CityCalendar.md) (3), [Game](Game.md) (1)
 
-**Used by (9):** [DataSave](DataSave.md), [Game](Game.md), [GameFiles](GameFiles.md), [Inbox](Inbox.md), [Recording](Recording.md), [ReplayCheck](ReplayCheck.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveConversions](SaveConversions.md), [SavedTimeline](SavedTimeline.md)
+**Used by (10):** [DataSave](DataSave.md), [Game](Game.md), [GameFiles](GameFiles.md), [Inbox](Inbox.md), [Recording](Recording.md), [ReplayCheck](ReplayCheck.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveConversions](SaveConversions.md), [SavedGenerations](SavedGenerations.md), [SavedTimeline](SavedTimeline.md)
 
 ## Fields (state)
 
