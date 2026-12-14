@@ -62,6 +62,7 @@ import ham.citybuildersim.ui.ReplayMoveProbe;
  *      filled once, and the recording's month is the autosave's save but for its name; a recording's tasks queued behind a first write
  *      that fails (the writer held: the months after it, the history an autosave hands over, the history switching off writes) write
  *      nothing beside the old months, and a new timeline (switched off and on) is not ended by the failure of the one before;
+ *      R16-Q2 replaces both first tasks across windows: the following archived month retains its full own origin and graphs;
  *   8. the timeline (InputTimeline, FollowPlayer): two sittings with a rewind give a segment each (and a third where the recording
  *      holds the older one's later months), startOf finds a month's segment and marker, a skipped month the marker past it, and
  *      none a month no log reaches; a sitting that loads an earlier save is cut into runs; stateAt gives the screen, the mouse, the
@@ -289,6 +290,82 @@ public class ReplayCheck {
                 exactCheckpoints && exactA && exactB && firstDifference(originalBytes, hashes(original.folder())) == null);
     }
 
+    /** Two windows replace the first queued month and history; A's following month must still carry its full own origin. */
+    private static void r16ReplacedFirstRecording(GameFiles source, Recording original, int m0) throws Exception {
+        GameFiles files = GameFiles.scratch("replay-R16-replaced-first");
+        Files.createDirectories(files.savesDirectory());
+        for (Path input : List.of(source.saveFile(ReplayCity.SLOT), source.historyFile(ReplayCity.SLOT), source.mapFile(ReplayCity.SLOT)))
+            Files.copy(input, files.savesDirectory().resolve(input.getFileName()));
+        Path folder = files.recordingsDirectory().resolve(original.id());
+        Files.createDirectories(folder);
+        Files.copy(original.folder().resolve(Recording.META_FILE), folder.resolve(Recording.META_FILE));
+        Game a = new Game(files), b = new Game(files);
+        printed(() -> { a.loadGameSave(ReplayCity.SLOT); b.loadGameSave(ReplayCity.SLOT); a.resumeGame(); b.resumeGame(); });
+        a.useSaveClockForChecks(() -> 0L);
+        b.useSaveClockForChecks(() -> 0L);
+        a.getEconomyManager().getTaxPolicy().setPropertyTaxRate(0);
+        b.getEconomyManager().getTaxPolicy().setPropertyTaxRate(TaxPolicy.MAX_PROPERTY_TAX);
+        helper("R16-Q2 fixture: two independent A19 windows record to one empty namespace, with no autosave due in two turns",
+                a.getLoadFailure() == null && b.getLoadFailure() == null && a.getMonth() == m0 + 19
+                        && b.getMonth() == a.getMonth() && a.isRecording() && b.isRecording()
+                        && original.id().equals(a.getRecordingId()) && original.id().equals(b.getRecordingId())
+                        && a.getMonthsUntilAutosave() > 2 && b.getMonthsUntilAutosave() > 2);
+        SaveWriter writer = SaveWriter.shared();
+        int before = writer.writes();
+        Figures figuresA20, figuresB20, figuresA21;
+        HistorySave historyB20, historyA21;
+        boolean audited;
+        try {
+            writer.hold();
+            printed(() -> clockMonth(a));
+            audited = r16Audited(a);
+            figuresA20 = figuresOf(a);
+            printed(() -> clockMonth(b));
+            audited &= r16Audited(b);
+            figuresB20 = figuresOf(b);
+            historyB20 = b.getHistorySave().snapshot();
+            printed(() -> clockMonth(a));
+            audited &= r16Audited(a);
+            figuresA21 = figuresOf(a);
+            historyA21 = a.getHistorySave().snapshot();
+            helper("R16-Q2 fixture: A20, B20 and A21 are three real audited turns with divergent A20/B20 figures and no writes",
+                    audited && a.getMonth() == m0 + 21 && b.getMonth() == m0 + 20
+                            && !figuresA20.equals(figuresB20) && writer.writes() == before);
+        } finally {
+            writer.release();
+            a.awaitSaves();
+            b.awaitSaves();
+        }
+        Recording recording = Recording.at(folder);
+        helper("R16-Q2 coalescing replaced A's first month and history: only B20, its history and A21 were written",
+                writer.writes() - before == 3 && Arrays.equals(recording.months(), new int[] {m0 + 20, m0 + 21})
+                        && !Files.exists(files.saveFile(GameFiles.AUTOSAVE_SLOT)));
+        ReplayCity replay = new ReplayCity(recording);
+        boolean loadedB = replay.loadWhole(m0 + 20) == null;
+        helper("R16-Q2 B20 remains selectable with its exact independent figures and complete own graphs",
+                loadedB && figuresB20.equals(figuresOf(replay.game()))
+                        && sameHistoryFigures(historyB20, replay.game().getHistorySave())
+                        && sameHistoryFigures(historyB20, replay.graphHistory()));
+        boolean loadedA = replay.loadWhole(m0 + 21) == null;
+        helper("R16-Q2 A21 is A's first actual write and replays its exact figures and complete own graphs",
+                loadedA && figuresA21.equals(figuresOf(replay.game()))
+                        && sameHistoryFigures(historyA21, replay.game().getHistorySave())
+                        && sameHistoryFigures(historyA21, replay.graphHistory()));
+        String jsonA = recording.saveJsonOf(m0 + 21), jsonB = recording.saveJsonOf(m0 + 20);
+        DataSave checkpointA = jsonA == null ? null : new Gson().fromJson(jsonA, DataSave.class);
+        DataSave checkpointB = jsonB == null ? null : new Gson().fromJson(jsonB, DataSave.class);
+        SavedTimeline.Origin origin = checkpointA == null ? null : checkpointA.getHistoryOrigin();
+        Path nativeOrigin = origin == null ? folder.resolve("missing-origin")
+                : folder.resolve(Recording.HISTORY_FILE + ".history-origin." + origin.snapshotHash + ".original");
+        boolean completeOrigin = origin != null && origin.throughMonth == m0 + 21 && Files.isRegularFile(nativeOrigin)
+                && origin.snapshotHash.equals(GameFiles.fileHash(nativeOrigin))
+                && java.util.Objects.equals(checkpointA.getTimelineId(), origin.timelineId)
+                && sameHistoryFigures(historyA21, new Gson().fromJson(Files.readString(nativeOrigin), HistorySave.class));
+        helper("R16-Q2 A21 durably preserves its full own origin, independently of B's replacement branch",
+                completeOrigin && checkpointB != null
+                        && !java.util.Objects.equals(checkpointA.getTimelineId(), checkpointB.getTimelineId()));
+    }
+
     /** Every file under a folder: its path from the folder, its size and its SHA-256 (public since TR2: FollowBench asks it in the window). */
     public static Map<String, String> hashes(Path dir) throws Exception {
         Map<String, String> out = new TreeMap<>();
@@ -462,6 +539,7 @@ public class ReplayCheck {
                 abandonedMasterKept);
         helper("R16-3 the three real B13-15 rewind months all conserve money", rewindAudited);
         r16ThirdBranchChecks(r16Files, rec, stopped, abandonedMaster, after, kept.get(m0 + 15), m0);
+        r16ReplacedFirstRecording(r16Files, rec, m0);
         int filesBefore = rec.months().length;
         clockMonth(g);
         g.awaitSaves();

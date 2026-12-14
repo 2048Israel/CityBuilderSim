@@ -51,7 +51,9 @@ import java.util.concurrent.atomic.AtomicLong;
  * Timing; 7c.3 that the files a snapshot writes behind three months are the
  * files the old way writes on this thread, field for field, and load at the
  * month asked; 7c.4 that two autosaves asked for back to back write once or
- * twice, never at once, and the file is whole after each; 7c.5 that a load, a
+ * twice, never at once, and the file is whole after each; R16-Q1 that a newer
+ * coalesced autosave ahead of an older Save As preserves both policy snapshots
+ * on distinct branches; 7c.5 that a load, a
  * numbered save, a skip and Quit each wait for an autosave still held in the
  * writer; 7c.6 that a write which fails is reported on the calling thread,
  * leaves the earlier autosave whole, and is followed by one that writes; and
@@ -1056,6 +1058,7 @@ public class SaveSlotCheck {
             clockCost(city, files, now);
             writtenBehind(city, files);
             oneAtATimeAlwaysWhole(city, files);
+            coalescedSaveAs(city, files);
             theWaits(city, files);
             aWriteThatFails(city, files);
             theFloor(city, files, now);
@@ -1593,6 +1596,89 @@ public class SaveSlotCheck {
         assertEquals("...and the file holds the second", autosaveName(files), "Autosave - d");
         assertEquals("...and the writer never wrote two at once, in the whole run", writer.mostAtOnce(), 1);
         wholeOnDisk("not held", city, files);
+    }
+
+    /** A newer autosave keeps its old queue position ahead of an earlier Save As at another target. */
+    static void coalescedSaveAs(Game city, GameFiles files) throws Exception {
+        System.out.println("\n--- R16-Q1 a coalesced autosave overtakes the player's older Save As ---");
+        SaveWriter writer = SaveWriter.shared();
+        city.awaitSaves();
+        int before = writer.writes(), month = city.getMonth();
+        double oldRate = city.getEconomyManager().getTaxPolicy().getPropertyTaxRate();
+        JsonObject oldState = queueState(city);
+        java.util.concurrent.atomic.AtomicReference<GameFiles.Result> savedAs = new java.util.concurrent.atomic.AtomicReference<>();
+        List<String> completed = java.util.Collections.synchronizedList(new ArrayList<>());
+        SaveWriter.Job older, current;
+        try {
+            writer.hold();
+            SaveWriter.Job replaced = city.prepareSaveForChecks(GameFiles.AUTOSAVE_SLOT, "R16 queue A");
+            writer.submit(replaced, result -> completed.add("A"));
+            older = city.prepareSaveForChecks(10, "R16 queue B Save As");
+            writer.submit(older, result -> { savedAs.set(result); completed.add("B"); });
+            city.getEconomyManager().getTaxPolicy().setPropertyTaxRate(oldRate == 0 ? TaxPolicy.MAX_PROPERTY_TAX : 0);
+            current = city.prepareSaveForChecks(GameFiles.AUTOSAVE_SLOT, "R16 queue C");
+            JsonObject currentState = queueState(city);
+            assertTrue("R16-Q1 fixture: distinct policy snapshots of the same real month", month == city.getMonth()
+                    && older.data().getMonth() == current.data().getMonth() && !oldState.equals(currentState));
+            writer.submit(current, result -> completed.add(result.whole() ? "C" : "C failed"));
+            assertEquals("R16-Q1 fixture: no queued snapshot wrote while held", writer.writes(), before);
+            writer.release();
+            city.awaitSaves();
+            assertTrue("R16-Q1 coalescing writes C before B and drops A", completed.equals(List.of("C", "B"))
+                    && writer.writes() - before == 2 && savedAs.get() != null && savedAs.get().whole());
+            assertTrue("R16-Q1 current autosave reopens with its exact figures, policy, history and map",
+                    queueReopens(files, GameFiles.AUTOSAVE_SLOT, current, currentState));
+            assertTrue("R16-Q1 the overtaken Save As reopens with its own exact figures, policy, history and map",
+                    queueReopens(files, 10, older, oldState));
+            SavedTimeline.Origin origin = older.data().getHistoryOrigin();
+            Path nativeOrigin = origin == null ? files.historyFile(10).resolveSibling("missing-origin")
+                    : files.historyFile(10).resolveSibling(files.historyFile(10).getFileName()
+                            + ".history-origin." + origin.snapshotHash + ".original");
+            boolean ownOrigin = origin != null && origin.throughMonth == month && Files.isRegularFile(nativeOrigin)
+                    && origin.snapshotHash.equals(GameFiles.fileHash(nativeOrigin))
+                    && java.util.Objects.equals(origin.timelineId, older.data().getTimelineId())
+                    && queueHistory(older.history()).equals(queueHistory(new com.google.gson.Gson().fromJson(
+                            Files.readString(nativeOrigin), HistorySave.class)));
+            assertTrue("R16-Q1 the older Save As owns a separate bounded branch and durable complete native origin",
+                    !java.util.Objects.equals(older.data().getTimelineId(), current.data().getTimelineId())
+                            && Integer.valueOf(month).equals(older.data().getTimelineAncestors().get(current.data().getTimelineId()))
+                            && ownOrigin);
+            SaveWriter.Job next = city.prepareSaveForChecks(GameFiles.AUTOSAVE_SLOT, "R16 queue D current");
+            assertTrue("R16-Q1 the next current save continues C's branch after B's output fork",
+                    next.write().whole() && java.util.Objects.equals(next.data().getTimelineId(), current.data().getTimelineId())
+                            && queueReopens(files, GameFiles.AUTOSAVE_SLOT, next, currentState));
+        } finally {
+            writer.release();
+            city.awaitSaves();
+            city.getEconomyManager().getTaxPolicy().setPropertyTaxRate(oldRate);
+        }
+    }
+
+    /** Model readers capture the stock figures, debts and changed policy independently of writer metadata. */
+    static JsonObject queueState(Game city) {
+        JsonObject state = new com.google.gson.Gson().toJsonTree(ReplayCheck.figuresOf(city)).getAsJsonObject();
+        state.addProperty("month", city.getMonth());
+        state.addProperty("cityDebt", city.getDebtManager().getDebt().stream().mapToDouble(Debt::getOustandingPrincipal).sum());
+        state.addProperty("businessDebt", city.getEconomyManager().getBusinessDebtManager().getLoans().stream()
+                .mapToDouble(BusinessDebt::getOutstandingPrincipal).sum());
+        state.addProperty("propertyTax", city.getEconomyManager().getTaxPolicy().getPropertyTaxRate());
+        return state;
+    }
+
+    static JsonObject queueHistory(HistorySave history) {
+        JsonObject state = new com.google.gson.Gson().toJsonTree(history).getAsJsonObject();
+        for (String metadata : List.of("cityId", "savePairToken", "timelineId", "timelineAncestors")) state.remove(metadata);
+        return state;
+    }
+
+    static boolean queueReopens(GameFiles files, int slot, SaveWriter.Job snapshot, JsonObject state) throws Exception {
+        JsonObject written = parsed(files.saveFile(slot));
+        boolean exactFiles = new com.google.gson.Gson().toJsonTree(snapshot.data()).equals(written)
+                && Files.isRegularFile(files.mapFile(slot)) && Arrays.equals(snapshot.map(), Files.readAllBytes(files.mapFile(slot)));
+        Game reopened = new Game(files);
+        quietly(() -> reopened.loadGameSave(slot));
+        return exactFiles && reopened.getLoadFailure() == null && state.equals(queueState(reopened))
+                && queueHistory(snapshot.history()).equals(queueHistory(reopened.getHistorySave()));
     }
 
     /**
