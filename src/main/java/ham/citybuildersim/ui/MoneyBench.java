@@ -509,6 +509,11 @@ public final class MoneyBench {
     public static String pageOf(String name) { return BankScreen.pageOf(name); }
     public static String partOf(String name) { return BankScreen.partOf(name); }
 
+    /** The land office's world price in its parts, from them (LandScreen.partsWords()): MoneyReformCheck's, after the dollar drops zeros (REV-CUR1 delta 2, 6). */
+    public static String landParts(ham.citybuildersim.MoneyReform mr, double openingUsd, double usLevel, double premium, double crowding) {
+        return LandScreen.partsWords(mr, openingUsd, usLevel, premium, crowding);
+    }
+
     /** Its books' three parts as the jump chips land on them, and the page's own name. */
     public static final String BOOKS = BankScreen.BOOKS, PROFIT_PART = BankScreen.PROFIT_PART, SHEET_PART = BankScreen.SHEET_PART, CAPITAL_PART = BankScreen.CAPITAL_PART;
 

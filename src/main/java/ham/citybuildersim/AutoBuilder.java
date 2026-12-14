@@ -3632,6 +3632,12 @@ public final class AutoBuilder {
         paidMonths.replaceAll(r -> r * scale);
         // ...and its totals, read in one unit.
         spent *= scale;  borrowed *= scale;  landSpent *= scale;
+        // ...and its log, which the Build screen writes in today's money (REV-CUR1 delta 2, 7).
+        for (Entry e : log) {
+            e.cost *= scale;
+            e.borrowed *= scale;
+            e.landCost *= scale;
+        }
     }
 
     /** Puts a saved state back; null - a save from before 0.7.73 - is off, at the defaults, with nothing done; one from 0.7.73 to 0.7.80 keeps its switch and margin and reads the default limit, "Build from cash anyway" off; one from 0.7.81 to 0.7.100 at the old default, 60%, reads the new one (0.7.101), and any other limit stands on the new steps. */

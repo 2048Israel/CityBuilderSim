@@ -33,6 +33,11 @@ import java.util.TreeMap;
  *   8. after the review (REV-CUR1 15, 4 and 11, 3): the year book's foreign
  *      series in today's units, the playtest's floors in founding money, and
  *      a rate in the history kept to its figures at any size, never nought.
+ *   9. the reform's own sites after the second review (REV-CUR1 delta 2), each on a line of its
+ *      own: the treasury's advances, the smallest issue's floor, a burial's saving, the shed's points
+ *      and a loan abroad written in today's dollars.
+ *  10. the playtest's own founding-money sites, each through its function on a city reformed by a
+ *      thousand: the rate's floor both ways, the borrowing floor, the defaults' floor, the audit cent.
  */
 public class MoneyReformCheck {
 
@@ -161,6 +166,8 @@ public class MoneyReformCheck {
         yearBookUnits();
         playtestInFoundingMoney();
         ratesNeverNought();
+        reformSites();
+        playtestSites();
 
         out.println();
         if (fails == 0) {
@@ -204,6 +211,9 @@ public class MoneyReformCheck {
             rows = Math.abs(a.worthUsd() - b.worthUsd() / 100) <= 1e-12 * Math.max(1, Math.abs(b.worthUsd())) && a.worthD() == b.worthD();
         }
         assertTrue("...and every row's US$ is the model's over a hundred, its city money as it was", rows);
+        String parts = ham.citybuildersim.ui.MoneyBench.landParts(g.getMoneyReform(), 7.53, 1.14, 104, 5684);
+        assertTrue("the land office's price in its parts: the founding's dollars in today's, the US index a ratio as it was (REV-CUR1 delta 2, 6)",
+                parts.equals(ham.citybuildersim.ui.MoneyBench.landParts(new MoneyReform(), 7.53 / 100, 1.14, 104, 5684)) && parts.contains(" 1.14 US prices"));
     }
 
     /**
@@ -269,6 +279,78 @@ public class MoneyReformCheck {
         g.getDenomination().restore(new double[] { 1000, 1 });
         close("the playtest's minimum borrowing is the founding's sum in today's unit", LongPlaytest.founding(g, 5000 * PriceLevel.FACTOR) * 1000,
                 5000 * PriceLevel.FACTOR, 1e-12);
+    }
+
+    /**
+     * The reform's own sites, each on a line of its own (REV-CUR1 delta 2: 1, 3, 6, 7 and 12), each red with its site alone taken out: a
+     * founded city reformed by a hundred, its treasury's advances, the smallest issue's floor, a burial's saving and the shed's points; then
+     * the dollar's two zeros and a loan abroad written in today's dollars.
+     */
+    static void reformSites() {
+        out.println("\n--- the reform's own sites, each on a line of its own ---");
+        Game g = new Game(GameFiles.scratch("money-reform-sites"));
+        PrintStream was = System.out;
+        System.setOut(new PrintStream(java.io.OutputStream.nullOutputStream()));
+        try {
+            g.run();
+        } finally {
+            System.setOut(was);
+        }
+        g.getDebtManager().setAdvances(1000);
+        g.restoreConstructionShedding(g.getMonth(), 500);
+        double minimum = g.minimumIssueSize(), burial = g.burialThreshold();
+        assertTrue("fixture: the floor under the smallest issue binds in the founded city", minimum == Game.MINIMUM_ISSUE_FLOOR);
+        assertTrue("fixture: the reform by a hundred goes through", g.reformCurrencyForTest(100));
+        close("the treasury's advances are a hundredth, which the port's freight reads", g.getDebtManager().getAdvances(), 10, 1e-12);
+        close("the smallest issue is the founding's floor in today's unit", g.minimumIssueSize(), minimum / 100, 1e-12);
+        close("...and a burial's month of saving, so the same households afford it", g.burialThreshold(), burial / 100, 1e-12);
+        close("the shed's points of capacity are points, and stay", g.getConstructionShedPoints(), 500, 0);
+
+        MoneyReform.Reform done = g.getMoneyReform().step(g.getMonth() + 1, true, 0, Map.of(Nations.DOLLAR, 100.0));
+        assertTrue("fixture: the dollar dropped two zeros", done != null && g.getMoneyReform().zerosOf(Nations.DOLLAR) == 2);
+        BorrowCheck.open(g);
+        BorrowCheck.rich(g);
+        double ask = 5_000 * PriceLevel.FACTOR, lot = BondMarket.fundingLot(g, "Term", "USD");
+        DebtQuote q = g.quoteForeign("Term", ask, 20, lot);
+        assertTrue("fixture: the loan abroad is quoted", !q.isEmpty() && q.faceValue() > 0);
+        System.setOut(new PrintStream(java.io.OutputStream.nullOutputStream()));
+        try {
+            g.handleForeignLogic("Term", ask, 20, lot, false);
+        } finally {
+            System.setOut(was);
+        }
+        DecisionLog.Entry said = g.getDecisions().last();
+        String today = g.getCurrency().markedIn(ForeignAccounts.markOf(0, g.getCurrency()), g.getDecisions().amount(q.faceValue() / 100));
+        assertTrue("a loan abroad is written in today's dollars, as its receipt is: " + today,
+                said != null && said.label().startsWith("Borrowed " + today + " abroad"));
+    }
+
+    /**
+     * The playtest's own founding-money sites, each through its function (REV-CUR1 delta 2, 12): a founded city reformed by a thousand,
+     * where its rate to the dollar stands under the old flat cent, so a cent left in today's unit would floor it, and each floor and audit
+     * cent is the founding's over the unit.
+     */
+    static void playtestSites() {
+        out.println("\n--- the playtest's own sites, each on a line of its own ---");
+        Game g = new Game(GameFiles.scratch("money-reform-playtest"));
+        PrintStream was = System.out;
+        System.setOut(new PrintStream(java.io.OutputStream.nullOutputStream()));
+        try {
+            g.run();
+        } finally {
+            System.setOut(was);
+        }
+        assertTrue("fixture: the reform by a thousand goes through", g.reformCurrencyForTest(1000));
+        double rate = LongPlaytest.fxRate(g);
+        assertTrue("fixture: the rate to the dollar is under a flat cent and over the founding's cent in today's unit",
+                rate < .01 && rate > .01 / 1000);
+        close("a local sum in dollars is at the rate, never at a cent (the build's loan abroad, its quote, the cheap money's ask)",
+                LongPlaytest.usdFor(g, 100), 100 / rate, 1e-12);
+        close("...and dollars in local money at the rate (the cheap money at home)", LongPlaytest.localFor(g, 100), 100 * rate, 1e-12);
+        close("the least borrowed for a build or the paving is the founding's in today's unit", LongPlaytest.borrowingFloor(g) * 1000,
+                5000 * PriceLevel.FACTOR, 1e-12);
+        close("...the forgiven debt the defaults' run notes", LongPlaytest.forgivenFloor(g) * 1000, 5000 * PriceLevel.FACTOR, 1e-12);
+        close("...and the central bank's audit cent", LongPlaytest.auditCent(g) * 1000, .01, 1e-12);
     }
 
     /** Historical and three Random seeds over 300 years, the rule as Game.reformTheMoneys() runs it, counted. */

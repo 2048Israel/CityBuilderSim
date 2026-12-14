@@ -14417,7 +14417,8 @@ public class Game {
 
         debtManager.updateInterest();
         // The US$'s words as they were; another money's named with its mark ("€1.2M"), in place of the city's sign DecisionLog.amount() writes (Currency.markedIn()).
-        String face = decisions.amount(quote.faceValue());
+        // ...in today's units of that money, as the receipt beside it is (REV-CUR1 delta 2, 6).
+        String face = decisions.amount(moneyReform.shownIn(ForeignAccounts.codeOf(k), quote.faceValue()));
         String written = getCurrency().markedIn(ForeignAccounts.markOf(k, getCurrency()), face);
         decisions.record(DecisionLog.BORROWING, "Borrowed " + written + " abroad: "
                 + ("Note".equals(type) ? duration + "-month note" : duration + "-year term bond")
@@ -16581,10 +16582,10 @@ public class Game {
      */
     public double minimumIssueSize() {
         double annualRevenue = economyManager.getTaxIncome() * 12;
-        return Math.max(MINIMUM_ISSUE_FLOOR, annualRevenue * .05);
+        return Math.max(MINIMUM_ISSUE_FLOOR / denomination.getUnit(), annualRevenue * .05);
     }
 
-    /** The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. Today's figure, priced at the founding's level (times PriceLevel.FACTOR, EP1): a flat $50k at 1900's prices would be most of a young city's year. */
+    /** The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. Today's figure, priced at the founding's level (times PriceLevel.FACTOR, EP1): a flat $50k at 1900's prices would be most of a young city's year. In founding money: minimumIssueSize() reads it in today's unit (REV-CUR1 delta 2, 3). */
     public static final double MINIMUM_ISSUE_FLOOR = 50 * PriceLevel.FACTOR;
 
     /** ...in US dollars at today's rate (0.7.40): Finances' "the minimum" on the ask abroad, which is asked in dollars. */
@@ -17866,7 +17867,7 @@ public class Game {
      */
     private double burialShare() {
 
-        double threshold = Healthcare.BURIAL_FEE / Healthcare.BURIAL_SAVING_MONTHS;
+        double threshold = burialThreshold();
         double afford = 0, all = 0;
 
         for (int row = 0; row < households.getRowCount(); row++) {
@@ -17879,6 +17880,9 @@ public class Game {
 
         return all > 0 ? afford / all : 0;
     }
+
+    /** What a household's month of saving must reach for burialShare(): the founding's fee over BURIAL_SAVING_MONTHS in today's unit, so the same households afford it after a reform (REV-CUR1 delta 2, 3). */
+    double burialThreshold() { return Healthcare.BURIAL_FEE / denomination.getUnit() / Healthcare.BURIAL_SAVING_MONTHS; }
 
     /**
      * Files the month's finished buildings.
@@ -25151,7 +25155,7 @@ public class Game {
         denomination.lop(factor);
 
         cash *= scale;
-        constructionShedPoints *= scale;
+        // Not the shed's points (constructionShedPoints): capacity sold, a real quantity, as the capacity beside it in the inbox (REV-CUR1 delta 2, 7).
         lastWriteOff *= scale;
         // ...and the month's sales of scrapped plant's material (0.7.8).
         salvageBySector.replaceAll((k, v) -> v * scale);

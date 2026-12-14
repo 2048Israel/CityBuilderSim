@@ -1259,9 +1259,13 @@ final class LandScreen {
      */
     String partsWords() {
         LandManager land = ui.game.getLandManager();
-        double crowding = land.getCrowding();
-        return dollars(LandMarket.openingUsdPerSqFt()) + " × " + String.format("%.2f", mr().shownUsd(land.getUsPriceLevel()))
-                + " US prices × " + times(land.getCrowdingPremium()).substring(1) + " crowding"
+        return partsWords(mr(), LandMarket.openingUsdPerSqFt(), land.getUsPriceLevel(), land.getCrowdingPremium(), land.getCrowding());
+    }
+
+    /** ...from its parts: the founding's dollars in today's US$, the index a ratio no reform moves (REV-CUR1 delta 2, 6). */
+    static String partsWords(MoneyReform mr, double openingUsd, double usLevel, double premium, double crowding) {
+        return dollars(mr.shownUsd(openingUsd)) + " × " + String.format("%.2f", usLevel)
+                + " US prices × " + times(premium).substring(1) + " crowding"
                 + (crowding > 0 ? String.format(": %,.0f people a km\u00b2 of the city's land", crowding) : "");
     }
 

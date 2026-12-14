@@ -144,11 +144,17 @@ public class AutoBuildCheck {
         out.println("\n--- 12. a reform divides the payback's year and the builder's totals (CUR1) ---");
         AutoBuilder ab = g.getAutoBuilder();
         double year = ab.paidYear(), month = AutoBuilder.monthPaid(g), spent = ab.getSpent(), borrowed = ab.getBorrowed(), land = ab.getLandSpent();
+        double logged = 0, loggedBorrowed = 0, loggedLand = 0;
+        for (AutoBuilder.Entry e : ab.log()) { logged += e.cost(); loggedBorrowed += e.borrowed(); loggedLand += e.landCost(); }
         assertTrue("fixture: the builder has a year of what a resident pays, and has spent", year > 0 && month > 0 && spent > 0);
         assertTrue("fixture: the reform by sixteen goes through", g.reformCurrencyForTest(16));
         assertTrue("the payback's year is a sixteenth, as the month it is weighed against", ab.paidYear() * 16 == year
                 && Math.abs(AutoBuilder.monthPaid(g) * 16 - month) <= 1e-12 * month);
         assertTrue("...and the builder's totals", ab.getSpent() * 16 == spent && ab.getBorrowed() * 16 == borrowed && ab.getLandSpent() * 16 == land);
+        double loggedAfter = 0, loggedBorrowedAfter = 0, loggedLandAfter = 0;
+        for (AutoBuilder.Entry e : ab.log()) { loggedAfter += e.cost(); loggedBorrowedAfter += e.borrowed(); loggedLandAfter += e.landCost(); }
+        assertTrue("...and its log, the costs, borrowing and land the Build screen writes (REV-CUR1 delta 2, 7)", logged > 0 && loggedAfter * 16 == logged
+                && loggedBorrowedAfter * 16 == loggedBorrowed && loggedLandAfter * 16 == loggedLand);
     }
 
     /** Two money figures, in thousands, equal to the cent. */
