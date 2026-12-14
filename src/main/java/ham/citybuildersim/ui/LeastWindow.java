@@ -26,8 +26,13 @@ public final class LeastWindow {
     /** The least the scene is let be, in logical px: a 1080p screen at 200% scaling (REV-TOUR2 delta 10, as revised). */
     public static final double WIDE = 960, HIGH = 540;
 
-    /** What the window's screen and frame give it: the screen's visual bounds (logical px), the window's output scale, and the frame round the scene (logical px). */
-    public record Room(Rectangle2D visual, double scaleX, double scaleY, double frameW, double frameH) {}
+    /** What the window's screen and frame give it: the screen's visual bounds (logical px) and its own scale, the window's output scale, and the frame round the scene (logical px). */
+    public record Room(Rectangle2D visual, double screenX, double screenY, double scaleX, double scaleY, double frameW, double frameH) {
+        /** A room whose screen is at the window's own scale. */
+        public Room(Rectangle2D visual, double scaleX, double scaleY, double frameW, double frameH) {
+            this(visual, scaleX, scaleY, scaleX, scaleY, frameW, frameH);
+        }
+    }
 
     /**
      * The stage's least in a room: the scene WIDE x HIGH with the frame round it, or what the screen's visual bounds hold (cap)
@@ -35,17 +40,19 @@ public final class LeastWindow {
      * window: Stage rounds the logical px up, WindowStage the scaled ones.
      */
     public static double[] least(Room r) {
-        double w = Math.min(WIDE + r.frameW(), cap(r.visual().getWidth(), r.scaleX())), h = Math.min(HIGH + r.frameH(), cap(r.visual().getHeight(), r.scaleY()));
+        double w = Math.min(WIDE + r.frameW(), cap(r.visual().getWidth(), r.screenX(), r.scaleX())), h = Math.min(HIGH + r.frameH(), cap(r.visual().getHeight(), r.screenY(), r.scaleY()));
         return new double[] {w, h, Math.ceil(Math.ceil(w) * r.scaleX()), Math.ceil(Math.ceil(h) * r.scaleY())};
     }
 
     /**
-     * The most of a screen's visual length a least may take: whole logical px whose physical px stay inside the work area. JavaFX
-     * gives the length in whole logical px, rounded up or to the nearest (an 820 px work height at 150% is 547, which is 821 px
-     * again), so the work area is taken as the fewest physical px that length can stand for.
+     * The most of a screen's visual length a least may take: whole logical px at the window's scale whose physical px stay inside
+     * the work area. JavaFX gives the length in whole logical px at the screen's own scale, rounded up or to the nearest (an 820 px
+     * work height at 150% is 547, which is 821 px again), so the work area is taken as the fewest physical px that length can
+     * stand for. The two scales differ while a window is dragged onto another screen: Windows JavaFX rescales it only once more
+     * than 60% of it is there (REV-TOUR2 delta 13).
      */
-    public static double cap(double visual, double scale) {
-        double physical = Math.floor((visual - 1) * scale) + 1;
+    public static double cap(double visual, double screen, double scale) {
+        double physical = Math.floor((visual - 1) * screen) + 1;
         return Math.floor(physical / scale + 1e-9);
     }
 
@@ -64,13 +71,13 @@ public final class LeastWindow {
         return at;
     }
 
-    /** The room of the screen the stage is on (the one holding the most of it, else the primary), at the stage's own output scale, with its frame. */
+    /** The room of the screen the stage is on (the one holding the most of it, else the primary), at that screen's scale and the stage's own, with its frame. */
     public static Room roomOf(Stage s) {
         List<Screen> screens = Screen.getScreens();
         int at = holding(screens.stream().map(Screen::getBounds).toList(), s.getX(), s.getY(), s.getWidth(), s.getHeight());
         Screen on = at < 0 ? Screen.getPrimary() : screens.get(at);
         double[] frame = frameOf(s);
-        return new Room(on.getVisualBounds(), s.getOutputScaleX(), s.getOutputScaleY(), frame[0], frame[1]);
+        return new Room(on.getVisualBounds(), on.getOutputScaleX(), on.getOutputScaleY(), s.getOutputScaleX(), s.getOutputScaleY(), frame[0], frame[1]);
     }
 
     /**

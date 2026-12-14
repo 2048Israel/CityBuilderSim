@@ -145,8 +145,11 @@ public class FirstHourCheck {
     /** A window's frame round its scene, {wide, high} in logical px: Windows' edges and title bar, about. */
     static final double[] FRAME = {16, 39};
 
-    /** A work area of 1366 x 820 px at 150%, {wide, high (physical px), scale, visual wide, high (logical px)}: as Windows JavaFX gives it, in whole logical px (547 high, which is 821 px again), and as its fractions, which Stage rounds up before scaling (REV-TOUR2 delta 12). */
-    static final double[][] ROUNDED = {{1366, 820, 1.5, 911, 547}, {1366, 820, 1.5, 1366 / 1.5, 820 / 1.5}};
+    /** A work area of 1366 x 820 px at 150%, {wide, high (physical px), scale, visual wide, high (logical px), the window's scale}: as Windows JavaFX gives it, in whole logical px (547 high, which is 821 px again), and as its fractions, which Stage rounds up before scaling (REV-TOUR2 delta 12). */
+    static final double[][] ROUNDED = {{1366, 820, 1.5, 911, 547, 1.5}, {1366, 820, 1.5, 1366 / 1.5, 820 / 1.5, 1.5}};
+
+    /** A 1366 x 768 screen at 100% under a window still at 200%, as ROUNDED's and the window's scale last: Windows JavaFX rescales a window dragged onto another screen only once more than 60% of it is there (REV-TOUR2 delta 13). */
+    static final double[] MIXED = {1366, 768 - TASKBAR, 1, 1366, 768 - TASKBAR, 2};
 
     /** Windows a player may shrink the game to above the least, the last an odd one: the tour walked in each and in LEAST by presses alone (REV-TOUR2 delta 10). */
     static final double[][] SMALL = {{1024, 640}, {1280, 720}, {1100, 620}};
@@ -1429,24 +1432,28 @@ public class FirstHourCheck {
      */
     static void leastWindow(FirstHourBench b) throws Exception {
         List<double[]> rooms = new ArrayList<>();
-        for (double[] sc : SCREENS) rooms.add(new double[] {sc[0], sc[1] - TASKBAR * sc[2], sc[2], sc[0] / sc[2], sc[1] / sc[2] - TASKBAR});
+        for (double[] sc : SCREENS) rooms.add(new double[] {sc[0], sc[1] - TASKBAR * sc[2], sc[2], sc[0] / sc[2], sc[1] / sc[2] - TASKBAR, sc[2]});
         rooms.addAll(List.of(ROUNDED));
+        rooms.add(MIXED);
         List<String> table = new ArrayList<>(), wrong = new ArrayList<>();
         boolean clamped = false;
         for (double[] rm : rooms) {
-            double[] l = LeastWindow.least(new LeastWindow.Room(new javafx.geometry.Rectangle2D(0, 0, rm[3], rm[4]), rm[2], rm[2], FRAME[0], FRAME[1]));
-            double pw = Math.ceil(Math.ceil(l[0]) * rm[2]), ph = Math.ceil(Math.ceil(l[1]) * rm[2]);
+            double[] l = LeastWindow.least(new LeastWindow.Room(new javafx.geometry.Rectangle2D(0, 0, rm[3], rm[4]), rm[2], rm[2], rm[5], rm[5], FRAME[0], FRAME[1]));
+            double pw = Math.ceil(Math.ceil(l[0]) * rm[5]), ph = Math.ceil(Math.ceil(l[1]) * rm[5]);
             clamped |= rm[3] < LEAST[0] + FRAME[0] || rm[4] < LEAST[1] + FRAME[1];
-            String at = (int) rm[0] + " x " + (int) rm[1] + " px at " + Math.round(rm[2] * 100) + "% as " + fmt(rm[3]) + " x " + fmt(rm[4]);
+            String at = (int) rm[0] + " x " + (int) rm[1] + " px at " + Math.round(rm[2] * 100) + "% as " + fmt(rm[3]) + " x " + fmt(rm[4]) + (rm[5] == rm[2] ? "" : ", the window at " + Math.round(rm[5] * 100) + "%");
             table.add(at + ": " + fmt(l[0]) + " x " + fmt(l[1]) + " (" + (int) pw + " x " + (int) ph + " px)");
             boolean fits = l[0] <= rm[3] + 1e-9 && l[1] <= rm[4] + 1e-9 && pw <= rm[0] && ph <= rm[1];
-            boolean right = l[0] >= Math.min(LEAST[0] + FRAME[0], rm[0] / rm[2] - 2) - 1e-9 && l[0] <= LEAST[0] + FRAME[0] + 1e-9
-                    && l[1] >= Math.min(LEAST[1] + FRAME[1], rm[1] / rm[2] - 2) - 1e-9 && l[1] <= LEAST[1] + FRAME[1] + 1e-9;
+            boolean right = l[0] >= Math.min(LEAST[0] + FRAME[0], rm[0] / rm[5] - 2) - 1e-9 && l[0] <= LEAST[0] + FRAME[0] + 1e-9
+                    && l[1] >= Math.min(LEAST[1] + FRAME[1], rm[1] / rm[5] - 2) - 1e-9 && l[1] <= LEAST[1] + FRAME[1] + 1e-9;
             if (!fits || !right) wrong.add(at + (fits ? "" : ", past the work area") + (right ? "" : ", not the least the work area holds"));
         }
         check("fixture: one of the screens leaves less than the least and its frame (1920 x 1080 at 200%, under its taskbar)", clamped);
         check("fixture: the work area of 820 px at 150%, given as 547, or as its fraction rounded up, is " + (int) Math.ceil(547 * 1.5) + " px again, a px past it",
                 Math.ceil(ROUNDED[0][4] * ROUNDED[0][2]) > ROUNDED[0][1] && Math.ceil(Math.ceil(ROUNDED[1][4]) * ROUNDED[1][2]) > ROUNDED[1][1]);
+        check("fixture: on " + (int) MIXED[0] + " x " + (int) (MIXED[1] + TASKBAR) + " at 100%, a window still at 200% asking the scene and its frame asks for "
+                + (int) ((LEAST[0] + FRAME[0]) * MIXED[5]) + " x " + (int) ((LEAST[1] + FRAME[1]) * MIXED[5]) + " px, past the work area",
+                (LEAST[0] + FRAME[0]) * MIXED[5] > MIXED[0] && (LEAST[1] + FRAME[1]) * MIXED[5] > MIXED[1]);
         check("the window's least on each screen, its taskbar left out and a window's frame round the scene: the scene " + (int) LEAST[0] + " x " + (int) LEAST[1]
                 + " and the frame where the work area holds them, else within 2 px of that area, never past it in logical px or in the physical px Stage sends: " + table, wrong.isEmpty(), wrong.toString());
 
@@ -1455,9 +1462,9 @@ public class FirstHourCheck {
         check("the screen a 1000 px window is on, of a 1920 x 1080 screen and a 1366 x 768 one at its right, is the one holding the most of it: wholly on the second, the second;"
                 + " across both, more on the first, the first, and more on the second, the second; on neither, none (the primary's room)", java.util.Arrays.equals(on, new int[] {1, 0, 1, -1}), java.util.Arrays.toString(on));
 
-        double[][] visuals = {{1366, 768 - TASKBAR}, {960, 540 - TASKBAR}, {1920, 1080 - TASKBAR}};
+        double[][] visuals = {{1366, 768 - TASKBAR, 1}, {960, 540 - TASKBAR, 1}, {1920, 1080 - TASKBAR, 2}};
         double[][] r = FirstHourBench.leastFollows(visuals, FRAME);
-        int[] in = {0, 1, 0, 1, 2, 2, 1, 0};
+        int[] in = {0, 1, 0, 1, 2, 2, 1, 0, 2};
         java.util.function.IntFunction<Boolean> least = i -> Math.abs(r[i][0] - Math.min(LEAST[0] + FRAME[0], visuals[in[i]][0])) < 1e-9 && Math.abs(r[i][1] - Math.min(LEAST[1] + FRAME[1], visuals[in[i]][1])) < 1e-9;
         java.util.function.IntFunction<Boolean> agreed = i -> r[i][5] == r[i][0] && r[i][6] == r[i][1];
         String readings = java.util.Arrays.deepToString(r);
@@ -1472,6 +1479,11 @@ public class FirstHourCheck {
                 least.apply(5) && r[5][3] == 1 && r[5][2] > r[4][2], readings);
         check("...shrunk again and moved back with its room read mid-change, the frame the stage less its scene: the room is read twice at most and the least stops short of"
                 + " the screen's edge, not raised a frame at a time up to it", r[7][4] <= 2 && r[7][0] < visuals[0][0], readings);
+        double pw = visuals[0][0] * visuals[0][2], ph = visuals[0][1] * visuals[0][2];
+        check("...back at 200% on 3840 x 2160 and moved onto 1366 x 768, its scale left at 200% as Windows leaves it until most of the window is there: its least is what"
+                + " that screen's " + (int) pw + " x " + (int) ph + " px hold at 200%, never past them (REV-TOUR2 delta 13)",
+                least.apply(8) && r[8][3] == 2 && r[9][3] == 2 && Math.ceil(Math.ceil(r[9][0]) * 2) <= pw && Math.ceil(Math.ceil(r[9][1]) * 2) <= ph
+                        && r[9][0] > pw / 2 - 2 && r[9][1] > ph / 2 - 2, readings);
 
         double[] room = b.leastRoom();
         check("fixture: the screen the game's window is on holds the least and the window's frame (" + java.util.Arrays.toString(room) + ")", room[0] >= LEAST[0] + room[2] && room[1] >= LEAST[1] + room[3]);

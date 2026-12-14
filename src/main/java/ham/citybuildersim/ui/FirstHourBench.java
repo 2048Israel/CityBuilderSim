@@ -1641,14 +1641,16 @@ public final class FirstHourBench {
      * a window moved between screens is (REV-TOUR2 delta 11, 12). The steps, the scale first set to 1: shown in visuals[0];
      * moved onto visuals[1] and shrunk to its least there; moved back onto visuals[0]; shrunk on visuals[1] again; rescaled to
      * 2, onto visuals[2]; rescaled to 1 there; shrunk on visuals[1] again; moved back onto visuals[0] with the room read
-     * mid-change (its frame the stage less its scene, as delta 12 found it). One row a step: the stage's least {wide, high} as the step leaves it, how many times its least width
+     * mid-change (its frame the stage less its scene, as delta 12 found it); rescaled to 2 onto visuals[2]; moved onto
+     * visuals[0], its scale left at 2, as Windows leaves it until most of the window is there (delta 13). A visual is {wide,
+     * high, the screen's scale}. One row a step: the stage's least {wide, high} as the step leaves it, how many times its least width
      * has been set, its output scale, how many times the room was read in the step, then its scene {wide, high} once a pulse has
      * resized it. The scale is changed as a move between screens changes it, through JavaFX's own WindowHelper.notifyScaleChanged
      * (FrameBench's way to WindowHelper).
      */
     public static double[][] leastFollows(double[][] visuals, double[] frame) throws Exception {
         java.lang.reflect.Method rescale = Class.forName("com.sun.javafx.stage.WindowHelper").getMethod("notifyScaleChanged", javafx.stage.Window.class, double.class, double.class);
-        javafx.geometry.Rectangle2D[] room = {new javafx.geometry.Rectangle2D(0, 0, visuals[0][0], visuals[0][1])};
+        double[][] room = {visuals[0]};
         int[] sets = {0}, reads = {0};
         boolean[] midway = {false};
         Stage s = FollowBench.fx(() -> {
@@ -1662,18 +1664,18 @@ public final class FirstHourBench {
             new LeastWindow(st, w -> {
                 reads[0]++;
                 double[] f = midway[0] ? new double[] {Math.max(0, w.getWidth() - w.getScene().getWidth()), Math.max(0, w.getHeight() - w.getScene().getHeight())} : LeastWindow.frameOf(w);
-                return new LeastWindow.Room(room[0], w.getOutputScaleX(), w.getOutputScaleY(), f[0] + frame[0], f[1] + frame[1]);
+                return new LeastWindow.Room(new javafx.geometry.Rectangle2D(0, 0, room[0][0], room[0][1]), room[0][2], room[0][2], w.getOutputScaleX(), w.getOutputScaleY(), f[0] + frame[0], f[1] + frame[1]);
             });
             return st;
         });
         Callable<Void> shrink = () -> {
-            room[0] = new javafx.geometry.Rectangle2D(0, 0, visuals[1][0], visuals[1][1]);
+            room[0] = visuals[1];
             s.setX(s.getX() + 1);
             s.setWidth(s.getMinWidth());
             s.setHeight(s.getMinHeight());
             return null;
         }, grow = () -> {
-            room[0] = new javafx.geometry.Rectangle2D(0, 0, visuals[0][0], visuals[0][1]);
+            room[0] = visuals[0];
             s.setX(s.getX() + 1);
             return null;
         };
@@ -1687,11 +1689,12 @@ public final class FirstHourBench {
             leastStep(s, rows, sets, reads, shrink);
             leastStep(s, rows, sets, reads, grow);
             leastStep(s, rows, sets, reads, shrink);
-            leastStep(s, rows, sets, reads, () -> {
-                room[0] = new javafx.geometry.Rectangle2D(0, 0, visuals[2][0], visuals[2][1]);
+            Callable<Void> toBig = () -> {
+                room[0] = visuals[2];
                 rescale.invoke(null, s, 2.0, 2.0);
                 return null;
-            });
+            };
+            leastStep(s, rows, sets, reads, toBig);
             leastStep(s, rows, sets, reads, () -> {
                 rescale.invoke(null, s, 1.0, 1.0);
                 return null;
@@ -1705,6 +1708,8 @@ public final class FirstHourBench {
                     midway[0] = false;
                 }
             });
+            leastStep(s, rows, sets, reads, toBig);
+            leastStep(s, rows, sets, reads, grow);
         } finally {
             FollowBench.fx(() -> {
                 s.hide();
