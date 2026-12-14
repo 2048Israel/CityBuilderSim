@@ -206,6 +206,12 @@ last month's surplus keeps the same purchasing power. Format 69
 is the first readable save. Use the earlier build named on a
 refused save to open it there.
 
+After a currency reform, compare the land price on an automatic
+order in Build with the price shown when you hover over the order.
+Both use the new unit. The city's decision history, saved messages
+and the reasons businesses gave for investing also use the new
+unit. Foreign amounts stay in the currency that was paid.
+
 ## REV-MKT1 review 1 on dbe43ba96
 
 **The next payroll settlement.** The same scratch probe on unmodified
@@ -533,3 +539,140 @@ review 2 by MD5 and byte comparison, including month.csv. See
 the debt rate still calls for the 80 after review. The fast build
 on 5406868cf regenerated a clean tree with zero firm and 262 soft
 Stale findings. The pick is ALL, 324 harnesses.
+
+## REV-MKT1 review 4 on b2fddad74
+
+MoneyWordsCheck put two Small Steam Stations on a real automatic
+order. It read the label on Build and the tooltip installed on
+that very label. Both priced East 8 at $2,919. After a 100-to-1
+reform, the label said $29 and the tooltip still said $2,919.
+Saving and reopening the city reproduced the same failure. Both
+cases went red before the repair. The final test matches the
+whole land clause, including the closing parenthesis, so $29.19
+would also fail beside $29.
+
+### Where a price can outlive its unit
+
+★ Keep the unrounded local figure, its display format and the
+surrounding words together in MoneyText. A writer uses temporary
+markers while composing a line. It replaces its markers with
+numbers before returning the line, including numbers inside
+another explanation. Neither the markers nor the rendered local
+amount go into the file. A reform scales each numeric part once.
+Saving copies the parts and the arrays. Drawing uses the new unit
+and the original precision rule. A unit price can still show cents
+when the total on the same page is rounded to a dollar.
+
+I followed the stored explanations, reasons, notes and labels
+from the model's money formatters to their readers.
+
+| Where the line is held | What changes unit |
+| --- | --- |
+| Automatic orders, holds, land purchases and financing requests | Both the service order and the island link use the row's whole-dollar sum for the plot. Overdraft, borrowing room, payback, cash, commitments and proceeds keep their own amounts. |
+| Decisions shown on Policy, History, charts, Bank and Fund | Bank rescue and preferred shares, cash transfers and orders, share limits, trades in reserves, local gold price and exchange rates, construction, borrowing, buybacks and calls. Also the wage floor, fixed grant, fare, fuel duty, research grant and prize. The loss on default abroad was already measured in local money. I removed the misleading US prefix. |
+| Inbox, including resolved notices | Bank recapitalisation, resolution and preferred offers, write-offs and forgiven bills, theft, salvage, research prizes and their split, local gold terms, and all three automatic building reports. Wrap paragraphs after rendering. The month's two rollover reports keep proceeds, funding, needs and faces in the same form. |
+| The investors' last decision for each industry | Equipment gain, cost and financing, lab funding, branch fees and costs, overdrafts, sale proceeds and salvage, new bonds and bank loans, mortgage down payments and compulsory purchase. Processing and refining keep the month's and year's earnings, price and hurdle. The farm's ground and cash, the meat price and the steel price also occur in refusals. |
+| Land and Build receipts | The current month's land receipt keeps the cash converted and the exchange rate even in the last part of a multiple purchase. The Build drawer keeps the paid total, tax and unit at purchase. It draws both numbers at the ratio of that unit to the present one. |
+
+★ A foreign face, the US gold schedule and a foreign seller's
+receipts keep their own units. Shares, prices per 100 of face,
+yields, percentages, dates, counts and physical quantities do
+not change. The game log records events as printed at the time.
+BuildLog counts, TreasuryJournal labels, alert titles, land and
+bridge refusals, offshore drilling explanations and forestry labels contained no local price to
+convert. The island-link steps read only by checks during the
+same pass do not supply the order's tooltip.
+
+Two nearby figures also had to move. Reform replaces the retained
+demolition payments in the new unit. The island-link quote on
+Build checks the unit as part of its cache key. Pending land
+payments and the uncollected building receipt already scaled.
+A land receipt still expires at the end of the purchase month
+and is absent on reload.
+
+### Reading the file
+
+The first old-file run exposed a second way to lose the refusal.
+Gson tried to bind an old string as a new record before it read
+the version rule. That made a genuine old file look damaged.
+★ Read the two stamp fields first. Both entry points now reject
+an incompatible stamp before binding the rest of the file. The
+menu validates the whole current record and its Earth and land
+centre before rebuilding, then applies that same object. It used
+to read and parse the save again. The format-68 test includes a
+literal old notice body. The native older files, empty, damaged
+and newer files retain their checks. Format and floor stay at
+69 in this unshipped batch.
+
+The field comparison also caught a currency attached to ordinary
+decisions only on reload. Only lines with local amounts now take
+a currency owner, on both paths. No field was excused.
+
+### Maintaining the two inventories
+
+PolicySaveInventory checks every declared DataSave key and the
+slots it opens. Mapping the right press to a slot is still a
+review task. Inspect the exclusions whenever a saved record gains
+a control. Move that record to the open carriers, map its new
+leaves and require the changed setting on replay. ReformFields
+discovers numeric fields on its listed owners. Nested records need
+explicit samples. Add each new owner and a sample of each nested amount to
+the relevant book, with its units and any invariants. Its order
+check covers numeric fields. MoneyWordsCheck now covers the
+drawn row and the tooltip together.
+
+I did not add a class-wide guard. The model uses
+double for local money, foreign money, ratios and physical
+quantities, often in the same array. A scan of all classes
+would need its own hand-maintained owner and exclusion list
+and still could not identify a control inside an excluded record.
+
+### What the checks showed
+
+★ I kept the automatic order's exact tooltip check separate from
+the order's numeric audit. The writer for recorded lines takes
+plain text directly when it has no amounts. Markers survive
+trimming. They never consume the simulation’s random numbers. In reviewing
+the rollover change I kept both lists per city under the normal
+restart rule. The gold quote goes into the writer in its own
+units without an extra divide and multiply.
+
+The Krona check keeps a second currency on screen. An early trial
+at 10 to 1 put 1.2345 exactly on a four-place rounding boundary.
+Multiplication by the reciprocal and division differed by one
+unit in the last binary place. The check compares the actual dial
+with division within one such place, then matches the entire
+formatted line against the dial. For the full 100-to-1 trial I
+also required an actual compulsory purchase. A shop on order was
+no guarantee of a standing shop. The fixture supplies a shop, land,
+treasury cash and staffed construction depots, then requires a
+successful quote and purchase. The first draft still printed the
+investor's compensation in bare thousands. The decision gave the
+full amount. I corrected that older unit error for compensation,
+returned plots and recovered material as well. Both sides of the
+purchase now read 19,722 kr, then 197.22 kr and still 197.22 kr
+on reopening. The foreign bond face, US currency label, share
+count and percentages stay fixed.
+AuctionCheck exercises actual cash and advances shortfalls, a
+filled sale with a tail, open and resolved notices and the latter
+on reopening. MoneyWordsCheck passed all 77 assertions. The Build
+label and tooltip both show $29 through reform and reload.
+It also verifies a two-plot receipt and the demolition payment.
+
+Across the named runs, AskProceedsCheck, AuctionCheck,
+AutoBuildCheck, BorrowCheck, BuildCardCheck, BuildingStackCheck,
+ChartCheck, ConstructionControlCheck, CurrencyCheck, FittingCheck,
+GoldStandardCheck, InboxCheck, IslandLinkCheck, LandCheck,
+LandNationsCheck, LandmassCheck, MoneyWordsCheck, NewGameCheck,
+OilViewCheck, PrizeCheck, ReadPathCheck, ReloadCheck, SaveFileCheck
+and SaveSlotCheck passed. The sea terminal path in AutoBuildCheck
+was not reached. SaveSlotCheck reported a soft timing assertion.
+DenominationCheck had only the seven known decade differences.
+No threshold, exclusion or known-red row changed.
+
+Windows LongPlaytest on 9d3861a24 passed. All eight trace files
+matched review 4 by MD5 and byte comparison. The evidence is at
+%TEMP%/cbs-MKT1-evidence/trace/delta5-final. The fast build on beb9f0783
+gave zero firm and 262 soft Stale findings and a clean tree.
+The merge through 622b6b4ee brought queue documents only.
+The pick remains ALL. The 80 and the whole-suite dry follow review.
