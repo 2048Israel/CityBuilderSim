@@ -21,7 +21,7 @@ final class ReformFields {
     static final double FACTOR = 100;
     private static final double FIELD_TOLERANCE = 1e-5;
 
-    enum Unit { MONEY, UNCHANGED, LOG_RATE, INACTIVE }
+    enum Unit { MONEY, UNCHANGED, LOG_RATE, UNIT_FACTOR, INACTIVE }
 
     record Units(Unit common, int size, Map<Integer, Unit> slots) {
         Units(Unit common) { this(common, -1, Map.of()); }
@@ -60,6 +60,7 @@ final class ReformFields {
         fields.salvage(city);
         // This city has finished its comparisons and is never advanced or saved again.
         fields.ledgers(city);
+        fields.civicBooks(city);
         // The market republishes the same inputs after the reform. Strike
         // them once from the populated city before taking the measurements.
         city.publishDebtMarket();
@@ -72,8 +73,12 @@ final class ReformFields {
 
     private void ledgers(Game city) throws ReflectiveOperationException {
         HouseholdBalance homes = city.getHouseholdBalance();
-        seedMoneyEntry(homes, "ownerBill", homes.cells().getFirst().key());
+        Household household = homes.cells().stream().filter(c -> c.households > 0).findFirst().orElseThrow();
+        seedMoneyEntry(homes, "ownerBill", household.key());
         inspect(homes);
+        List<CorporateBond> bonds = city.getBondMarket().getBonds();
+        household(household, bonds.isEmpty() ? 1 : bonds.getFirst().id());
+        inspect(city.getSectors().realEstate().homeMarket());
         inspect(city.getBank());
         inspect(city.getFund());
         auction(city.getDebtManager().getAuctionTally());
@@ -91,6 +96,63 @@ final class ReformFields {
                 sectors.restaurants(), sectors.luxuryRetail(), sectors.oil(), sectors.freight().haulage())) {
             inspect(ledger);
         }
+    }
+
+    private void civicBooks(Game city) throws ReflectiveOperationException {
+        autoBuilder(city.getAutoBuilder(), city.getMonth());
+        inspect(city.getCentralBank());
+        Rollover rollover = city.getRollover();
+        if (rollover.ledgerToSave().length == 0) rollover.restoreLedger(new double[] { city.getMonth(), 83 });
+        inspect(rollover);
+        inspect(city.getReserve());
+        TaxPolicy policy = city.getEconomyManager().getTaxPolicy();
+        policy.setGrant(TaxPolicy.GrantBasis.FIXED, TaxPolicy.DEFAULT_FIXED_GRANT);
+        inspect(policy);
+        Equity equity = city.getEquity();
+        inspect(equity);
+        Equity.Listing[] listings = (Equity.Listing[]) read(declaredField(Equity.class, "listings"), equity);
+        inspect(listings[Equity.indexOf(Sectors.RETAIL)]);
+        inspect(city.getUnemployment());
+        inspect(city.getHomeFuel());
+        HomePower power = city.getHomePower();
+        String cell = city.getHouseholdBalance().cells().getFirst().key();
+        seedMoneyEntry(power, "pending", cell);
+        seedMoneyEntry(power, "settled", cell);
+        inspect(power);
+        inspect(power.rateCase());
+    }
+
+    private void autoBuilder(AutoBuilder builder, int month) throws ReflectiveOperationException {
+        // Restore an order that used a bond and bought land if the city has no past orders.
+        if (builder.log().isEmpty()) {
+            AutoBuilder.State state = builder.toState();
+            AutoBuilder.Entry entry = new AutoBuilder.Entry(month, "Power", "Reform fixture",
+                    1, 2, 81, 53, false, "");
+            entry.landSqFt = 73;
+            entry.landCost = 29;
+            state.log.add(entry);
+            builder.restore(state);
+        }
+        inspect(builder);
+        for (int n = 0; n < builder.log().size(); n++) {
+            int index = n;
+            Supplier<AutoBuilder.Entry> entry = () -> builder.log().get(index);
+            String name = "AutoBuilder.log[" + n + "].";
+            sample(name + "cost", () -> entry.get().cost, v -> entry.get().cost = v, Unit.MONEY);
+            sample(name + "borrowed", () -> entry.get().borrowed, v -> entry.get().borrowed = v, Unit.MONEY);
+            sample(name + "landCost", () -> entry.get().landCost, v -> entry.get().landCost = v, Unit.MONEY);
+            sample(name + "landSqFt", () -> entry.get().landSqFt, v -> entry.get().landSqFt = v, Unit.UNCHANGED);
+            observe(name + "count", () -> entry.get().count, Unit.UNCHANGED);
+            observe(name + "wanted", () -> entry.get().wanted, Unit.UNCHANGED);
+        }
+    }
+
+    private void household(Household household, int bond) throws ReflectiveOperationException {
+        // Keep the total and its source in step. Reform recounts the total from the bond lots.
+        household.setBondFace(bond, nonzero(household.bondFace(bond), Unit.MONEY));
+        inspect(household, Household.class, "Household", units(Household.class));
+        observe("Household.bondFace[" + bond + "]", () -> household.bondFace(bond), Unit.MONEY);
+        for (Household.HomePosition position : household.homePositions().values()) inspect(position);
     }
 
     private void auction(AuctionTally tally) throws ReflectiveOperationException {
@@ -229,7 +291,13 @@ final class ReformFields {
     @SuppressWarnings("unchecked")
     private void inspectMap(Object owner, Field field, String path, Units units, Class<?> item) {
         Supplier<Map<Object, Object>> get = () -> (Map<Object, Object>) read(field, owner);
-        if (field.getName().equals("licenceFees") && owner instanceof Game city) {
+        boolean homeFlows = owner instanceof HomeMarket && field.getName().equals("flows");
+        if (homeFlows) {
+            // Sample both units even if no trader bought or kept a home at the last close.
+            get.get().putIfAbsent(HomeMarket.TRADERS_KEPT, 0.0);
+            get.get().putIfAbsent(HomeMarket.TRADERS_BOUGHT, 0.0);
+            get.get().putIfAbsent(HomeMarket.NET_TRADE, 0.0);
+        } else if (field.getName().equals("licenceFees") && owner instanceof Game city) {
             // The live licence table is immutable and its keys are building ids.
             var id = city.getBuildingManager().getTemplateByName("House").getId();
             var fees = new LinkedHashMap<>(get.get());
@@ -247,11 +315,17 @@ final class ReformFields {
         for (Object key : new ArrayList<>(get.get().keySet())) {
             String entry = path + "[" + key + "]";
             if (item == Double.class) {
-                sample(entry, () -> number(get.get().get(key)), v -> get.get().put(key, v), units.common());
+                Unit unit = homeFlows ? homeFlowUnit((String) key) : units.common();
+                sample(entry, () -> number(get.get().get(key)), v -> get.get().put(key, v), unit);
             } else {
                 inspectArray(entry, () -> get.get().get(key), units);
             }
         }
+    }
+
+    private static Unit homeFlowUnit(String key) {
+        // These are counts of doors, including the cohorts' homes times months and the traders' kept homes.
+        return key.startsWith("homes ") || key.equals(HomeMarket.TRADERS_KEPT) ? Unit.UNCHANGED : Unit.MONEY;
     }
 
     @SuppressWarnings("unchecked")
@@ -313,6 +387,7 @@ final class ReformFields {
             double expected = switch (sample.unit()) {
                 case MONEY -> sample.before() / FACTOR;
                 case LOG_RATE -> sample.before() - Math.log(FACTOR);
+                case UNIT_FACTOR -> sample.before() * FACTOR;
                 case UNCHANGED, INACTIVE -> sample.before();
             };
             double actual = sample.after().getAsDouble();
@@ -425,6 +500,48 @@ final class ReformFields {
                         Map.of(3, Unit.UNCHANGED, 5, Unit.UNCHANGED)));
             }
             case "TreasuryFund" -> names(result, Unit.UNCHANGED, "dial warrantSharesTaken");
+            case "AutoBuilder" -> {
+                // Budget ratios, dry square feet, promised completion months and carrying kW.
+                names(result, Unit.UNCHANGED, "slack debtLimit landSqFt pendingUntil wiresDue");
+            }
+            case "CentralBank" -> names(result, Unit.UNCHANGED, "targetShare previousTarget advancesCeilingMonths");
+            case "Rollover" -> result.put("ledger", new Units(Unit.MONEY, 2, Map.of(0, Unit.UNCHANGED)));
+            case "StrategicReserve" -> names(result, Unit.UNCHANGED,
+                    "tonnes release fill boughtHomeTonnes boughtAbroadTonnes soldHomeTonnes soldAbroadTonnes roomNow");
+            case "TaxPolicy" -> {
+                // The fixture chooses a fixed money grant; the other grant bases are shares.
+                names(result, Unit.UNCHANGED, "profitTaxRate salesTaxRate wageTaxRate propertyTaxRate farmlandRelief "
+                        + "contributionRate pensionReplacement eiPremiumRate eiBenefitRate foodAssistance studentLoanRate "
+                        + "tuitionScales healthFeeScale healthPremiumRate expectedLevel capitalGainsInclusion portDues "
+                        + "wageOffset profitOffset salesOffset propertyOffset wageAnchor");
+                names(result, Unit.UNIT_FACTOR, "moneyUnit");
+            }
+            case "Equity" -> names(result, Unit.UNCHANGED, "foreignTaxShares");
+            case "Listing" -> names(result, Unit.UNCHANGED, "shares foreignShares dealerShares cityShares cityRescue "
+                    + "custodyShares boughtBackThisMonth lifetimeBoughtBack targetShare");
+            case "HomeMarket" -> {
+                names(result, Unit.UNCHANGED, "markdown");
+                // The packages consume the tallies before the close; the next HomeMarket.month clears them.
+                names(result, Unit.INACTIVE, "pkgIntake pkgDefaults pkgInterest pkgWrittenOff");
+            }
+            case "Household" -> {
+                // Shares, rates, people, baskets, dinners and cars, plus dollar assets held abroad.
+                names(result, Unit.UNCHANGED, "revolving lateShare shutOut bankruptcyLeaving cardRateCap cardMinimum "
+                        + "cardSoldShare cardLaxity shares taxShares abroad cars mealsEaten carePaid need groceriesGot "
+                        + "groceriesAsked groceriesNeed wentShort shortAtFullShelves fedPeople carsSold households rate "
+                        + "bankrupt studentLoanRate evicted rentShare dependants");
+            }
+            case "HomePosition" -> {
+                names(result, Unit.UNCHANGED, "homes behind lost unit");
+                // Reusable buffer filled by reach() before it becomes part of the contracts.
+                names(result, Unit.INACTIVE, "spare");
+            }
+            case "Unemployment" -> names(result, Unit.UNCHANGED, "cohortPeople offEi unhoused lastPool lastFilled lastPosts "
+                    + "arrivalsLooking pendingEvicted jobsLost openings localHires arrivalHires arrivalsUnhired entrants "
+                    + "otherExits dropped leftWhenBroke evictedMoved deaths agedOut retiringShare lastImprisoned");
+            case "HomeFuel" -> names(result, Unit.UNCHANGED, "lampShare coalShare homes litres tonnes");
+            case "HomePower" -> names(result, Unit.UNCHANGED, "measured measuredKw electrified");
+            case "RateCase" -> names(result, Unit.UNCHANGED, "kwh");
             case "AuctionTally" -> names(result, Unit.UNCHANGED, "largestTail");
             case "BuildingManager" -> {
                 names(result, Unit.UNCHANGED, "expectedLevel pointsBuilt abroadPointsBuilt");
@@ -455,7 +572,7 @@ final class ReformFields {
             case "Forestry" -> names(result, Unit.UNCHANGED, "due asked cutThisMonth salvageThisMonth");
             case "GoldMining" -> names(result, Unit.UNCHANGED, "mintOunces");
             case "Restaurants" -> names(result, Unit.UNCHANGED,
-                    "rMargin rTargetMargin rWanted rServed rSeats chargedMargin");
+                    "basket rMargin rTargetMargin rWanted rServed rSeats chargedMargin");
             case "LuxuryRetail" -> names(result, Unit.UNCHANGED,
                     "rMargin rTargetMargin rWanted rServed rCoverage chargedMargin");
             case "Oil" -> names(result, Unit.UNCHANGED,
