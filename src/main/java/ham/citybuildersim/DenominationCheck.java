@@ -718,10 +718,19 @@ public class DenominationCheck {
                 reformed.getInfrastructureManager().getCarOwnership(),reformed.getInfrastructureManager().getDrivers(),fuelStruck,fuelBill,fuelPaid);
         assertTrue("fixture: the bus town's drivers burn fuel, struck, billed and paid",
                 fuelStruck > 0 && fuelBill > 0 && fuelPaid > 0);
+        NationalAccounts accounts = reformed.getEconomyManager().getNationalAccounts();
+        double accountsFares = accounts.getTransitFares(), accountsBill = accounts.getTransitSpending();
+        double revenueBefore = accounts.getTotalRevenue(), spendingBefore = accounts.getTotalExpenses();
+        assertTrue("fixture: the month's accounts carry the buses' fares and bill", accountsFares > 0 && accountsBill > 0);
         assertTrue("fixture: the reform by a thousand goes through", force(reformed, thousand));
         assertTrue("a reform scales the month's transit bill and fares",
                 reformed.getEconomyManager().getTransitBill() == billBefore * (1.0 / thousand)
                         && reformed.getEconomyManager().getTransitFares() == faresBefore * (1.0 / thousand));
+        // CUR1's trace: the accounts' own copy stayed in the old money, and the month's revenue the builder's payback reads with it.
+        assertTrue("...and the accounts' fares and bill", accounts.getTransitFares() == accountsFares * (1.0 / thousand)
+                && accounts.getTransitSpending() == accountsBill * (1.0 / thousand));
+        relative("...so the month's revenue is a thousandth", accounts.getTotalRevenue() * thousand, revenueBefore, 1e-12);
+        relative("...and its spending", accounts.getTotalExpenses() * thousand, spendingBefore, 1e-12);
         assertTrue("a reform divides the fuel struck and the fuel paid",
                 reformed.getInfrastructureManager().getFuelPerJourney() == fuelStruck * (1.0 / thousand)
                         && reformed.getMotoring().getFuelBill() == fuelBill * (1.0 / thousand)

@@ -1734,6 +1734,10 @@ public class NationalAccounts {
         researchSpending *= scale;
         publicIpCharges *= scale;
         subsidies *= scale;
+        // ...and the buses' lines, in the totals since B9, and the write-offs added back (CUR1's trace): left in the old money,
+        // a reform by a hundred read the month's revenue 2.3 times over, and the builder's payback with it.
+        transitFares *= scale;  transitSpending *= scale;
+        for (int k = 0; k < writtenOffAddedBack.length; k++) writtenOffAddedBack[k] *= scale;
     }
 
 }
