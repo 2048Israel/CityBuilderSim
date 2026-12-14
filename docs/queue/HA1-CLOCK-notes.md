@@ -18,3 +18,54 @@ measurements held the save code fixed between the two trees. They do
 not establish which part of a due month grew. We started from 657ebdf45
 on 2026-12-13. The unchanged fast build passed with zero firm Stale
 findings and 262 soft ones.
+
+## Where the time went
+
+★ We compared the same clock workload on the last green revision cited
+by HA1 (3bf83d20e, 0.9.212) and on 657ebdf45 (0.9.331). The fixture
+itself still grows the city for 180 months. On each revision a separate
+driver used that revision's SaveSlotCheck helpers, extended 184 history
+points to 6,000, made the synchronous comparison save, took 73 plain
+steps and verified seven due writes in scratch. An instrumented copy
+measured caller CPU and allocations. Both cities started the timed part
+at month 185. They reached different populations, 6,205 and 3,037.
+This locates the work that grew across those revisions. It cannot
+attribute every difference to one merge.
+
+| Median phase | 0.9.212 MiB | 0.9.331 MiB |
+|---|---:|---:|
+| Complete due step | 20.73 | 45.06 |
+| Plain step | 12.54 | 34.84 |
+| Plain demographics | 0.12 | 9.97 |
+| Plain private investment | 3.49 | 8.76 |
+| Plain home market | absent | 4.73 |
+| January national solve | 0.48 | 0.48 |
+| January city prices, fills and curves | 5.75 | 6.35 |
+| Autosave preparation and handoff | 1.89 | 4.26 |
+
+The shared laptop's median caller CPU grew from 94 to 156 ms for the
+due step, from 47 to 94 for a plain one. Windows measured in 15.625 ms
+ticks. Allocation helped distinguish smaller costs. Home positions
+accounted for 1.46 MiB in the newer save, household bonds for 1.07 MiB
+up from 0.25. The history file grew from 63.10 to 65.66 MB. The writer
+copies that history after submission. Neither creating its token nor
+taking the DataSave snapshot explained the growth. The six history
+folds all fell on plain months.
+
+All five measured saves fell in January, months 217, 229, 241, 253
+and 265. Striking the world market took about 62.5 ms of caller CPU
+in a January on the newer revision. About half was the national solve.
+Rebuilding the city's prices and offers had acquired MA2's adjustment
+of six manufactured goods to their input prices at the city's site.
+It also built both sorted sides of a second market for each held good
+just to read the nations' buyer prices. The ordinary months continued
+to use the same year's answers.
+
+The original logs and the scripts are in %TEMP%/cbs-HA1-CLOCK-evidence,
+including historical-212, profile-3.log and base-2.log. The instrumented
+and original 0.9.331 runs matched on all 21 SHA-256 comparisons. For
+each of the seven writes the driver compared the raw map and history
+and the save JSON with only the wall time savedAt normalized. We took
+a fresh baseline on 534be608f after MSC1 shipped 0.9.332 (main332.log).
+The version is itself a field in the save. The map and history digests
+also matched across the two releases.
