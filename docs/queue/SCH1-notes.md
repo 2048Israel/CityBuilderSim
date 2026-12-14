@@ -372,3 +372,45 @@ On b2d797d88 the wider 38-name run left four new Village1900Check findings. On D
 | Month 60, the 1900 city has more cash per head than its fitted twin | The 1900 city held 0.038 per person and the fitted twin held 0.504. This compares founding modes within SCH1. A comparison with main must use the same founding mode. |
 
 The existing FS11 housing-burden assertion and CKP1 OrderDoorCheck landlord fixture also fired. The new findings have no known-reds waiver. The full named-run record is target/SCH1-D5-verified-named-suite.txt.
+
+### Where the village cash went
+
+Four scratch replays followed the original village's orders and advisor decisions on b2d797d88 and main 534be608f, once under each founding rule. All four start with the same cash. Both 1900 runs paid 593.195706 for their founding orders. The two fitted runs match each other through month 120. The 1900 candidate reproduces the named check's month-60 cash and paper face.
+
+| Treasury cash through month 60, thousands of D$ | SCH1 1900 | Main 1900 | All fitted, both versions |
+| --- | ---: | ---: | ---: |
+| Opening treasury | 2,588.346384 | 2,588.346384 | 2,588.346384 |
+| Booked receipts | 1,063.048192 | 1,565.923263 | 2,089.304060 |
+| Outlays excluding amortisation | −3,732.570171 | −3,417.946988 | −4,739.682010 |
+| Bank's accrued coupon payable the following month | 1.271072 | 0 | 1.993541 |
+| Proceeds from issuing bonds | 308.106141 | 0 | 818.054899 |
+| Shares purchased at bank resolution | −975.051917 | 0 | 0 |
+| Central-bank advances received | 938.083850 | 0 | 0 |
+| Advances repaid | −173.316078 | 0 | 0 |
+| Net student loan principal | 0 | 0 | −48.905010 |
+| **Closing treasury** | **17.917474** | **736.322659** | **709.111865** |
+
+The reconciliation closes within one cent of D$ in each run. The first budget books the founding invoices after live cash has already paid them. Beginning with founding cash counts them once. At the final close the 1900 city's commercial bank held 290.530721 of the 312.499556 outstanding paper. Its share of the 1.367186 coupon supplies the 1.271072 timing entry. TreasuryCheck covers the following month's payment.
+
+Three roads and a bank rescue account for the two new debts. At month 46 the treasury issued 312.499556 face for proceeds of 308.106141. The three Gravel Roads cost 574.447166, plus 27.048220 for ground, and closed at month 47. At month 51 the city spent 975.051917 resolving the commercial bank for shares. Cash closed at −938.083850. The central bank advanced that sum the following month. After repayments, 764.767773 of advances remained at month 60. **Total city debt was 1,077.267328.** Village1900Check reads the 312.499556 of paper alone. Main's 1900 city made no rescue and owed nothing. SCH1's historical city had no funded public order refusal before its month-60 close.
+
+Against main's 1900 city, SCH1 took in 502.875072 less and spent 314.623182 more before the closing coupon adjustment. Business profit, dividend and capital-gains taxes fell by a combined 305.671176. Capital spending rose by 423.019900, ground purchases by 60.763118 and repairs by 32.519424. Automatic works accounted for 397.514891 of the capital increase and manual orders for 26.461728, offset by 0.956719 in other postings. The candidate spent 1,663.054150 on nine automatic Gravel Roads. Main spent 448.409332 on roads and also bought bus networks and childcare. Interest on advances was 29.973273. Bonds accrued 19.140598 of coupons, including the bank's 1.271072 payable at the next close. Transit expense fell by 236.013666.
+
+The 200 seats at each basic stage were founding endowments. Neither historical city paid for school construction, school payroll, upkeep or grants in this interval. Tuition receipts were 1.635357 on SCH1 and 2.123251 on main. Their education systems awarded 2.008020 and 2.590236 diplomas respectively. Private payroll was 431.840296 against 569.375574. Wage-tax receipts fell by 20.630292. The candidate's Cement & Concrete sector paid for a long kiln. The builders recognised 666.808237 in fitting revenue. Public equipment included in a works order stays in that order's capital invoice. Four native trajectories identify the purchases, transfers and recipients. Isolating the contribution of qualifications, equipment and attendance to the bank failure requires further evidence.
+
+The matched 1900 village already had fewer people by month 36. At month 60 main held 25.71 times as much cash per person as SCH1. The fitted comparison in the check gives 13.15 times as much. At month 120 the candidate still had 400 fewer residents and higher unemployment. This single played path is an early-game fault signal for the 80.
+
+| Month | SCH1 people | Cash/head | Total debt | Unemployed | Main people | Cash/head | Total debt | Unemployed |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 12 | 140 | 8.373 | 0.000 | 1.32% | 142 | 4.605 | 0.000 | 10.39% |
+| 24 | 253 | 4.295 | 0.000 | 0.00% | 273 | 2.043 | 0.000 | 0.00% |
+| 36 | 323 | 2.019 | 0.000 | 0.00% | 405 | 0.440 | 0.000 | 0.00% |
+| 48 | 399 | 0.057 | 312.500 | 0.00% | 583 | 0.816 | 0.000 | 0.00% |
+| 60 | 468 | 0.038 | 1077.267 | 15.16% | 748 | 0.984 | 0.000 | 0.00% |
+| 72 | 472 | 0.042 | 753.926 | 12.36% | 778 | 1.217 | 0.000 | 0.00% |
+| 84 | 471 | 0.045 | 423.464 | 12.13% | 836 | 1.325 | 0.000 | 0.00% |
+| 96 | 475 | 0.037 | 312.500 | 12.18% | 888 | 1.371 | 0.000 | 3.03% |
+| 108 | 489 | 0.464 | 312.500 | 11.23% | 893 | 1.603 | 0.000 | 3.84% |
+| 120 | 505 | 1.105 | 312.500 | 11.03% | 905 | 1.752 | 0.000 | 4.44% |
+
+Cash/head and total debt are in thousands of D$. Unemployment is a percentage of the workforce. The ledger records and cents check are under target/SCH1-D5-village/ in candidate-120.tsv, main-120.tsv, summary.txt and attribution.md. The run used VillageLedger.java and replay.ps1. The 80's normal monthly CSV contains people, cash, debt and unemployment. Compare each policy and seed with its equivalent on main at every month from 12 to 120.
