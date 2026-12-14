@@ -31,6 +31,9 @@ public final class ReplayCity {
     private Game game;
     private HistorySave master;
     private boolean masterRead;
+    private HistorySave graphMaster;
+    private boolean graphRead;
+    private String graphCityId, graphPairToken;
     private int shown = -1;
     private boolean whole;
     private double lastLoadMs;
@@ -168,6 +171,24 @@ public final class ReplayCity {
             masterRead = true;
         }
         return master;
+    }
+
+    /** Full-range scaling uses only this loaded city's proven master; otherwise draw its accepted model history. */
+    public HistorySave graphHistory() {
+        if (game == null) return null;
+        String cityId = game.savedCityId(), pairToken = game.savedPairToken();
+        if (!graphRead || !java.util.Objects.equals(cityId, graphCityId)
+                || cityId == null && !java.util.Objects.equals(pairToken, graphPairToken)) {
+            HistorySave raw = master();
+            graphMaster = raw != null && !raw.isUntrusted() && raw.orderedAxis() && game.ownsSavedHistory(raw)
+                    ? raw : recording.history(cityId, pairToken);
+            if (graphMaster != null && (graphMaster.isUntrusted() || !graphMaster.orderedAxis()
+                    || !game.ownsSavedHistory(graphMaster))) graphMaster = null;
+            graphCityId = cityId;
+            graphPairToken = pairToken;
+            graphRead = true;
+        }
+        return graphMaster == null ? game.getHistorySave() : graphMaster;
     }
 
     /** The history as it stood at {@code month} (HistorySave.cutAt); an empty history when the recording has none. */

@@ -991,6 +991,44 @@ public class DataSave implements Cloneable {
     public String getCityId() { return cityId; }
     void setCityId(String id) { cityId = id; }
 
+    /**
+     * Raw immutable founding fields, before getFounding's mutable legacy defaults are applied.
+     * Two legacy cities with identical tuples cannot be distinguished: those saves recorded no separate identity.
+     */
+    String legacyCityId() {
+        if (cityId != null) return cityId;
+        try {
+            var bytes = new java.io.ByteArrayOutputStream();
+            try (var tuple = new java.io.DataOutputStream(bytes)) {
+                tuple.writeUTF("Civic Ledger legacy founding identity v1");
+                for (Object value : new Object[]{cityName, currencyName, currencyPlural, currencyCode,
+                        currencySymbol, currencyQualified, currencySignAfter, foundingCash, foundingReserveUsd,
+                        worldSeed, worldKind, earthLat, earthLon, earthData, worldPath, pathSeed, foundedUnfitted}) {
+                    if (value == null) tuple.writeByte(0);
+                    else if (value instanceof String text) {
+                        tuple.writeByte(1);
+                        byte[] utf8 = text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                        tuple.writeInt(utf8.length); tuple.write(utf8);
+                    } else if (value instanceof Boolean flag) { tuple.writeByte(2); tuple.writeBoolean(flag); }
+                    else if (value instanceof Long integer) { tuple.writeByte(3); tuple.writeLong(integer); }
+                    else if (value instanceof Double number) { tuple.writeByte(4); tuple.writeLong(Double.doubleToRawLongBits(number)); }
+                    else throw new IllegalStateException("Unknown legacy founding field");
+                }
+            }
+            return "legacy-v1-" + java.util.HexFormat.of().formatHex(
+                    java.security.MessageDigest.getInstance("SHA-256").digest(bytes.toByteArray()));
+        } catch (java.io.IOException | java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
+    boolean hasRecordedSaveFailure() {
+        if (notices == null) return false;
+        for (Notice notice : notices) if (notice != null && !notice.isResolved()
+                && java.util.Set.of("autosave", "autosave-attempt", "saved-history").contains(notice.getKey())) return true;
+        return false;
+    }
+
     public void setHouseholdSavings(double value)  { this.householdSavings = value; }
     public double getHouseholdSavings()            { return householdSavings; }
 

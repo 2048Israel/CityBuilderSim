@@ -208,11 +208,30 @@ public final class SaveConversions {
             Converted converted = convert(files, slot, source, r);
             DataSave data = gson.fromJson(converted.save(), DataSave.class);
             DataSave validation = gson.fromJson(converted.save(), DataSave.class);
-            HistorySave history = converted.history() == null ? null : gson.fromJson(converted.history(), HistorySave.class);
+            HistorySave history = null;
+            Exception historyProblem = null;
+            SavedHistory.Metadata convertedMetadata = null;
+            if (converted.history() != null) {
+                try { convertedMetadata = SavedHistory.of(converted.history()); }
+                catch (RuntimeException damaged) {
+                    rethrowResourceFailure(damaged); historyProblem = damaged;
+                    convertedMetadata = new SavedHistory.Metadata(); convertedMetadata.ordered = false;
+                }
+                try { history = gson.fromJson(converted.history(), HistorySave.class); }
+                catch (RuntimeException damaged) { rethrowResourceFailure(damaged); historyProblem = damaged; }
+            }
             // The trees die with this call; Prepared retains neither trees nor raw bytes.
             Source map = Files.exists(files.mapFile(slot)) ? Source.capture(files.mapFile(slot)) : null;
-            return new Prepared(data, validation, history, converted.historySource() != null, null,
-                    from, r.current(), converted.steps(), source, converted.historySource(), map);
+            SavedHistory.Reference reference = null;
+            if (convertedMetadata != null && converted.historySource() != null) {
+                String hash = converted.historySource().hash();
+                reference = SavedHistory.Reference.converted(files.historyFile(slot), hash, convertedMetadata,
+                        actual -> convertedHistory(
+                                source.preserved(from), new Source(actual, hash), r));
+                converted.historySource().verify();
+            }
+            return finishPrepared(files, slot, source, data, validation, history, converted.historySource(), reference,
+                    converted.historySource() != null, historyProblem, from, r, converted.steps(), map);
         }
         DataSave data = source.read(reader -> gson.fromJson(reader, DataSave.class));
         DataSave validation = source.read(reader -> gson.fromJson(reader, DataSave.class));
@@ -220,19 +239,82 @@ public final class SaveConversions {
         HistorySave history = null;
         Source historySource = null;
         Exception historyProblem = null;
+        SavedHistory.Reference sourceReference = null;
         try {
             if (historyPresent) {
                 historyReadSeam();
                 historySource = Source.capture(files.historyFile(slot));
-                history = historySource.read(reader -> gson.fromJson(reader, HistorySave.class));
-                if (history == null) throw new IllegalArgumentException("This history file is empty or damaged.");
+                sourceReference = SavedHistory.Reference.capture(files.historyFile(slot), false);
+                historySource.verify();
             }
         } catch (IOException | RuntimeException e) {
             rethrowResourceFailure(e);
             historyProblem = e;
         }
-        return new Prepared(data, validation, history, historyPresent, historyProblem,
-                from, r.current(), List.of(), source, historySource, null);
+        return finishPrepared(files, slot, source, data, validation, history, historySource, sourceReference,
+                historyPresent, historyProblem, from, r, List.of(), null);
+    }
+
+    /** Reapply an old source's declared history conversion only when its separate retained graphs are opened. */
+    private static HistorySave convertedHistory(Source source, Source graphs, Registry r) throws IOException {
+        JsonObject save = source.read(reader -> object(reader, "save"));
+        JsonObject history = graphs.read(reader -> object(reader, "history"));
+        int from = route(save, r);
+        for (int n = from; n < r.current(); n++) {
+            r.steps().get(n).full().convert(save, history);
+            save.addProperty("saveFormat", n + 1);
+        }
+        HistorySave loaded = new Gson().fromJson(history, HistorySave.class);
+        if (loaded == null) throw new IOException("This retained history is empty or damaged.");
+        return loaded;
+    }
+
+    /** Native and converted sources share ownership selection, adoption and alternate-generation recovery. */
+    private static Prepared finishPrepared(GameFiles files, int slot, Source source, DataSave data, DataSave validation,
+            HistorySave parsedSource, Source historySource, SavedHistory.Reference sourceReference,
+            boolean historyPresent, Exception historyProblem, int from, Registry r, List<String> steps, Source strictMap) throws IOException {
+        SavedHistory.Metadata sourceMetadata = sourceReference == null ? null : sourceReference.metadata;
+        boolean legacy = sourceMetadata != null && data.getCityId() == null && data.getSavePairToken() == null
+                && sourceMetadata.cityId == null && sourceMetadata.pairToken == null
+                && sourceMetadata.endsAt(data.getMonth()) && !sourceMetadata.aheadOf(data.getMonth())
+                && !data.hasRecordedSaveFailure();
+        if (legacy) {
+            // A complete clean pair is the only legacy adoption boundary. Standalone files never inherit this identity.
+            try {
+                if (parsedSource == null) parsedSource = sourceReference.load();
+                if (!parsedSource.endsAt(data.getMonth()) || SavedHistory.aheadOf(data.getMonth(), parsedSource))
+                    throw new IOException("The source history does not end at the saved city month.");
+                String id = data.legacyCityId();
+                data.setCityId(id); validation.setCityId(id); parsedSource.setCityId(id);
+                sourceMetadata.cityId = id;
+            } catch (IOException | RuntimeException damaged) {
+                rethrowResourceFailure(damaged); historyProblem = damaged; legacy = false;
+            }
+        }
+        SavedHistory.Recovery selected = SavedHistory.recover(files, slot, data, sourceReference, parsedSource, data.getMonth(), historyProblem);
+        SavedHistory.Reference winner = selected.winner(), earlier = selected.earlier();
+        HistorySave history = selected.history();
+        if (selected.sourceProblem() != null) historyProblem = selected.sourceProblem();
+        // One identity is chosen before BOTH staged and active restores, even when no graphs could be accepted.
+        if (data.getCityId() == null) {
+            String id = history != null && history.getCityId() != null ? history.getCityId() : java.util.UUID.randomUUID().toString();
+            data.setCityId(id); validation.setCityId(id);
+        }
+        Source map = strictMap;
+        boolean unavailableMap = false;
+        if (from == r.current() && legacy && !Files.notExists(files.mapFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            try { map = Source.capture(files.mapFile(slot)); }
+            catch (IOException | RuntimeException unavailable) { rethrowResourceFailure(unavailable); unavailableMap = true; }
+        }
+        Prepared prepared = new Prepared(data, validation, history, historyPresent, historyProblem,
+                from, r.current(), steps, source, historySource, map);
+        prepared.sourceMetadata = sourceMetadata;
+        prepared.acceptedReference = winner;
+        prepared.earlierReference = earlier;
+        prepared.legacyAdopted = legacy;
+        prepared.unavailableMap = unavailableMap;
+        prepared.sourceHistory = winner == sourceReference ? history : null;
+        return prepared;
     }
 
     /** Gson can wrap heap exhaustion in JsonParseException: it is never optional graph damage. */
@@ -278,6 +360,14 @@ public final class SaveConversions {
         void verify() throws IOException {
             if (!hash.equals(GameFiles.fileHash(path))) throw new IOException("The save input changed while reading " + path);
         }
+
+        Source preserved(int format) throws IOException {
+            if (Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS) && hash.equals(GameFiles.fileHash(path))) return this;
+            Path original = GameFiles.conversionOriginal(path, format, hash);
+            if (Files.isRegularFile(original, java.nio.file.LinkOption.NOFOLLOW_LINKS) && hash.equals(GameFiles.fileHash(original)))
+                return new Source(original, hash);
+            throw new IOException("The source original is unavailable: " + path);
+        }
     }
 
     /** Prepared typed records own the active and validation DTOs; the source history is read only. */
@@ -290,23 +380,38 @@ public final class SaveConversions {
         private final int from, to;
         private final List<String> steps;
         private final Source source, historySource, map;
+        private SavedHistory.Metadata sourceMetadata;
+        private SavedHistory.Reference acceptedReference, earlierReference;
+        private HistorySave sourceHistory;
+        private boolean legacyAdopted;
+        private boolean unavailableMap;
 
         private Prepared(DataSave data, DataSave validation, HistorySave history, boolean historyPresent, Exception historyProblem,
                          int from, int to, List<String> steps, Source source, Source historySource, Source map) {
             this.data = data; this.validation = validation; this.history = history; this.historyPresent = historyPresent;
             this.historyProblem = historyProblem; this.from = from; this.to = to; this.steps = steps;
             this.source = source; this.historySource = historySource; this.map = map;
+            this.sourceHistory = history;
+            this.sourceMetadata = history == null ? null : SavedHistory.of(history);
         }
         DataSave data() { return data; }
         HistorySave history() { return history; }
         boolean historyPresent() { return historyPresent; }
         Exception historyProblem() { return historyProblem; }
+        HistorySave sourceHistory() { return sourceHistory; }
+        SavedHistory.Metadata sourceMetadata() { return sourceMetadata; }
+        boolean sourceHistoryAvailable() { return sourceMetadata != null && historyProblem == null; }
+        boolean legacyAdopted() { return legacyAdopted; }
+        SavedHistory.Reference earlierReference() { return earlierReference; }
 
         /** Consume the independent DTO once; both restores copy the same immutable source history. */
         Prepared validationCopy() {
             if (validation == null) throw new IllegalStateException("The prepared validation data was already consumed.");
             Prepared copy = new Prepared(validation, null, history, historyPresent, historyProblem,
                     from, to, steps, source, historySource, map);
+            copy.sourceHistory = sourceHistory; copy.sourceMetadata = sourceMetadata;
+            copy.acceptedReference = acceptedReference; copy.earlierReference = earlierReference; copy.legacyAdopted = legacyAdopted;
+            copy.unavailableMap = unavailableMap;
             validation = null;
             return copy;
         }
@@ -315,20 +420,35 @@ public final class SaveConversions {
         void acceptProtection(GameFiles files, int slot) throws IOException {
             source.verify();
             if (historySource != null) historySource.verify();
-            if (map != null) map.verify();
+            Source protectedMap = map;
+            boolean optionalMapUnavailable = unavailableMap;
+            if (map != null) {
+                if (from != to) map.verify();
+                else try { map.verify(); }
+                catch (IOException | RuntimeException unavailable) {
+                    rethrowResourceFailure(unavailable); protectedMap = null; optionalMapUnavailable = true;
+                }
+            }
+            if (acceptedReference != null) acceptedReference.verify();
+            if (earlierReference != null) earlierReference.verify();
             List<GameFiles.ConversionOriginal> originals = new ArrayList<>();
-            if (from != to) {
-                if (historySource == null && !Files.notExists(files.historyFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))
+            if (from != to || legacyAdopted) {
+                if (from != to && historySource == null && !Files.notExists(files.historyFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))
                     throw new IOException("The save input changed while reading " + files.historyFile(slot));
-                if (map == null && !Files.notExists(files.mapFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                if (from != to && map == null && !Files.notExists(files.mapFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))
                     throw new IOException("The save input changed while reading " + files.mapFile(slot));
                 originals.add(new GameFiles.ConversionOriginal(source.path(), from, source.hash()));
                 if (historySource != null)
                     originals.add(new GameFiles.ConversionOriginal(historySource.path(), from, historySource.hash()));
-                if (map != null) originals.add(new GameFiles.ConversionOriginal(map.path(), from, map.hash()));
+                if (protectedMap != null) originals.add(new GameFiles.ConversionOriginal(protectedMap.path(), from, protectedMap.hash()));
             }
-            files.acceptLoadProtection(slot, originals, historyProblem != null || SavedHistory.needsPreservation(data, history),
-                    historySource == null ? null : historySource.hash());
+            boolean unsafeSource = sourceMetadata == null && historyPresent || sourceMetadata != null
+                    && (!sourceMetadata.ordered || sourceMetadata.aheadOf(data.getMonth())
+                    || !SavedHistory.owned(data.getCityId(), data.getSavePairToken(), sourceMetadata.cityId, sourceMetadata.pairToken));
+            files.acceptLoadProtection(slot, originals, historyProblem != null || unsafeSource,
+                    historySource == null ? null : historySource.hash(), optionalMapUnavailable
+                            ? List.of(files.mapFile(slot).toAbsolutePath().normalize()) : List.of());
+            files.acceptHistoryTrim(slot, data);
             if (from == to) return;
             System.out.println("Converted " + GameFiles.slotLabel(slot) + " from save format " + from
                     + " to " + to + "; steps: " + String.join(", ", steps) + ". Originals protected before overwrite.");

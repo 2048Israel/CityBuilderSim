@@ -265,11 +265,36 @@ public final class Recording {
 
     /** The history, parsed, or null when there is none yet or it will not read. */
     public HistorySave history() {
+        return history(null, null, false);
+    }
+
+    /** The full recording axis, selected only from generations proven to belong to the expected city. */
+    public HistorySave history(String cityId, String cityToken) {
+        return history(cityId, cityToken, true);
+    }
+
+    private HistorySave history(String cityId, String cityToken, boolean requireOwner) {
         Path file = folder.resolve(HISTORY_FILE);
-        if (!Files.isRegularFile(file)) return null;
-        try (InputStream in = new GZIPInputStream(new java.io.BufferedInputStream(Files.newInputStream(file)))) {
-            return GSON.fromJson(new String(in.readAllBytes(), StandardCharsets.UTF_8), HistorySave.class);
+        if (!Files.isRegularFile(file) && !Files.isRegularFile(file.resolveSibling(HISTORY_FILE + ".bak"))) return null;
+        try {
+            List<SavedHistory.Reference> readable = new ArrayList<>();
+            for (Path candidate : List.of(file, file.resolveSibling(HISTORY_FILE + ".bak"))) {
+                if (!Files.isRegularFile(candidate)) continue;
+                try {
+                    var next = SavedHistory.Reference.capture(candidate, true);
+                    if (next.metadata.ordered && (!requireOwner || SavedHistory.owned(cityId, cityToken,
+                            next.metadata.cityId, next.metadata.pairToken))) readable.add(next);
+                } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
+            }
+            while (!readable.isEmpty()) {
+                SavedHistory.Reference best = readable.get(0);
+                for (var next : readable) if (SavedHistory.better(next.metadata, best.metadata)) best = next;
+                try { return best.load(); }
+                catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); readable.remove(best); }
+            }
+            return null;
         } catch (IOException | RuntimeException e) {
+            SaveConversions.rethrowResourceFailure(e);
             return null;
         }
     }
@@ -293,6 +318,11 @@ public final class Recording {
             }
 
             @Override public GameFiles.Result write() {
+                if (dropLater) return files.withRecordingRewind(folder, month, snapshot, this::writeMonth, onTimelineBroken);
+                return writeMonth();
+            }
+
+            private GameFiles.Result writeMonth() {
                 Path path = target();
                 try {
                     Files.createDirectories(folder);

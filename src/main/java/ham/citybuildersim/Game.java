@@ -37,6 +37,7 @@ public class Game {
     private ServicesManager servicesManager;
     private DataSave dataSave;
     private HistorySave historySave;
+    private SavedHistory.Reference earlierHistory;
 
     /**
      * What the city has had to say for itself. See Inbox.
@@ -346,6 +347,7 @@ public class Game {
     private void buildWorld(Founding founding) {
 
         forgetTheCity();
+        earlierHistory = null;
 
         // A new city's decisions start empty, and nothing is one until the
         // door into the city is through (0.7.23; see the field).
@@ -18849,6 +18851,24 @@ public class Game {
         return historySave;
     }
 
+    /** Replay validates its full graph master against the identity of the month actually loaded. */
+    boolean ownsSavedHistory(HistorySave history) { return SavedHistory.owned(dataSave, history); }
+
+    String savedCityId() { return dataSave.getCityId(); }
+    String savedPairToken() { return dataSave.getSavePairToken(); }
+
+    /** A separate, lazy graph source; model readers continue to see only getHistorySave(). */
+    public boolean hasEarlierHistory() { return earlierHistory != null; }
+
+    public HistorySave loadEarlierHistory() {
+        if (earlierHistory == null) return null;
+        try { return earlierHistory.load(); }
+        catch (IOException | RuntimeException | OutOfMemoryError failure) {
+            GameLog.failure("Could not read the earlier graphs", failure);
+            return null;
+        }
+    }
+
     public DemolitionLog getDemolitionLog(){
         return demolitionLog;
     }
@@ -19158,7 +19178,8 @@ public class Game {
         SaveWriter.shared().submit(job,
                 result -> {
                     System.out.println(GameFiles.slotLabel(GameFiles.AUTOSAVE_SLOT) + ": " + result.message());
-                    written.add(new Written(GameFiles.AUTOSAVE_SLOT, job.data().getMonth(), result));
+                    written.add(new Written(GameFiles.AUTOSAVE_SLOT, job.data().getMonth(),
+                            job.data().getCityId(), job.data().getSavePairToken(), result));
                 });
         // A recorded city's history goes at the autosave's pace, from the snapshot the save already made (TR1; THE RECORDING).
         recordHistoryFrom(job);
@@ -19203,7 +19224,7 @@ public class Game {
      * ====================================================================== */
 
     /** A result the writer finished, with its slot and snapshot's month (UP6b): the report may arrive in a later month. */
-    private record Written(int slot, int month, GameFiles.Result result) { }
+    private record Written(int slot, int month, String cityId, String pairToken, GameFiles.Result result) { }
 
     /** Results the writer's thread has finished, waiting for the FX thread to take them: see reportSaves(). */
     private java.util.concurrent.ConcurrentLinkedQueue<Written> savesWritten =
@@ -19237,8 +19258,12 @@ public class Game {
                 if (!w.result().ok) {
                     System.out.println("Autosave failed: " + w.result().error);
                 }
-                // The inbox keeps the autosave's trouble standing until one lands whole (UP6, LB3-S).
-                inbox.autosaveWritten(w.month(), w.result());
+                // A successful job may have been replaced before its report reaches this city's thread.
+                boolean needsProof = inbox.live("autosave") != null || inbox.live("autosave-attempt") != null
+                        || inbox.live("saved-history") != null;
+                boolean verified = w.result().whole() && needsProof && SavedHistory.verifiesWrittenPair(
+                        gameFiles, w.slot(), w.month(), w.cityId(), w.pairToken());
+                inbox.autosaveWritten(w.month(), w.result(), verified);
             }
         }
     }
@@ -19311,7 +19336,7 @@ public class Game {
         playerSavesInWriter.incrementAndGet();
         SaveWriter.shared().submit(job, result -> {
             System.out.println(GameFiles.slotLabel(slot) + ": " + result.message());
-            written.add(new Written(slot, job.data().getMonth(), result));
+            written.add(new Written(slot, job.data().getMonth(), job.data().getCityId(), job.data().getSavePairToken(), result));
             playerSavesInWriter.decrementAndGet();
             done.accept(result);
         });
@@ -24452,8 +24477,8 @@ public class Game {
             economyManager.getBusinessDebtManager().restoreBondWrittenOff(loaded.getBondWrittenOff());
 
             // Notices judge the untouched source pair, before quarantine or a new current-month point.
-            inbox.savedPairLoaded(slot, month, loaded.getCityId(), loaded.getSavePairToken(), prepared.history(),
-                    prepared.historyPresent() && prepared.historyProblem() == null, true);
+            inbox.savedPairLoaded(slot, month, loaded.getCityId(), loaded.getSavePairToken(), prepared.sourceMetadata(),
+                    prepared.sourceHistoryAvailable(), true, prepared.legacyAdopted());
             freshHistory = loadHistory(slot, prepared);
 
             if (!validatingSave) System.out.println("Game loaded successfully.");
@@ -25104,6 +25129,12 @@ public class Game {
 
     /** The history already parsed and converted before the world was rebuilt. */
     private boolean loadHistory(int slot, SaveConversions.Prepared prepared) {
+        earlierHistory = prepared.earlierReference();
+        if (prepared.history() != null) {
+            boolean fresh = restoreOwnedHistory(prepared.history());
+            if (!validatingSave) System.out.println("History loaded successfully.");
+            return fresh;
+        }
         if (!prepared.historyPresent()) {
             clearLoadedHistory();
             if (!validatingSave) System.out.println("No history for " + GameFiles.slotLabel(slot) + ".");
@@ -25115,9 +25146,8 @@ public class Game {
                     + " - graphs will start empty", prepared.historyProblem());
             return true;
         }
-        boolean fresh = restoreOwnedHistory(prepared.history());
-        if (!validatingSave) System.out.println("History loaded successfully.");
-        return fresh;
+        clearLoadedHistory();
+        return true;
     }
 
     /** An optional history that cannot be read starts empty, including the partner years already in memory. */
@@ -25154,33 +25184,26 @@ public class Game {
         Path path = gameFiles.historyFile(slot);
         String sourceHash = null;
         try {
-            if (!Files.exists(path)) {
-                clearLoadedHistory();
-                inbox.savedPairLoaded(slot, month, dataSave.getCityId(), dataSave.getSavePairToken(), null, false, false);
-                historySave.recordMonth(this);
-                System.out.println("No history for " + GameFiles.slotLabel(slot) + ".");
-                return;
+            boolean present = Files.exists(path);
+            SavedHistory.Reference source = null;
+            if (present) {
+                sourceHash = GameFiles.fileHash(path);
+                try { source = SavedHistory.Reference.capture(path, false); }
+                catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
             }
-
-            sourceHash = GameFiles.fileHash(path);
-            Gson gson = new Gson();
-
-            // Deserialize normally
-            HistorySave loaded;
-            try (var reader = Files.newBufferedReader(path)) { loaded = gson.fromJson(reader, HistorySave.class); }
-            if (loaded == null) throw new IllegalArgumentException("This history file is empty or damaged.");
-
-            // ONE CALL, not eight assignments. Copying the lists out here meant
-            // every series added had to be remembered in two files, and one
-            // forgotten would vanish on reload while looking perfectly fine in a
-            // live game. HistoryCheck saves a played city and compares every
-            // series after a reload, so a line missing from restoreFrom() fails
-            // out loud rather than quietly losing a decade of a graph.
-            if (!sourceHash.equals(GameFiles.fileHash(path)))
+            SavedHistory.Recovery selected = SavedHistory.recover(gameFiles, slot, dataSave, source, null, month);
+            HistorySave loaded = selected.history();
+            if (sourceHash != null && !sourceHash.equals(GameFiles.fileHash(path)))
                 throw new IOException("The history input changed while reading " + path);
-            inbox.savedPairLoaded(slot, month, dataSave.getCityId(), dataSave.getSavePairToken(), loaded, true, false);
-            if (SavedHistory.needsPreservation(dataSave, loaded)) gameFiles.protectUnreadableHistory(slot, sourceHash);
+            // Warning evidence belongs to the requested source pair, independently of a recovered model history.
+            inbox.savedPairLoaded(slot, month, dataSave.getCityId(), dataSave.getSavePairToken(),
+                    source == null ? null : source.metadata, source != null && selected.sourceProblem() == null, false, false);
+            boolean safeSource = source != null && selected.sourceProblem() == null
+                    && source.metadata.ordered && !source.metadata.aheadOf(month)
+                    && SavedHistory.owned(dataSave.getCityId(), dataSave.getSavePairToken(), source.metadata.cityId, source.metadata.pairToken);
+            if (present && !safeSource) gameFiles.protectUnreadableHistory(slot, sourceHash);
             else gameFiles.clearUnreadableHistory(slot);
+            earlierHistory = selected.earlier();
             if (restoreOwnedHistory(loaded)) historySave.recordMonth(this);
             System.out.println("History loaded successfully.");
 
@@ -25194,7 +25217,8 @@ public class Game {
             // loadHistory() runs INSIDE loadGame(), so throwing here would take
             // a whole city down over a graph.
             clearLoadedHistory();
-            gameFiles.protectUnreadableHistory(slot, sourceHash);
+            earlierHistory = null;
+            if (Files.exists(path)) gameFiles.protectUnreadableHistory(slot, sourceHash);
             inbox.savedPairLoaded(slot, month, dataSave.getCityId(), dataSave.getSavePairToken(), null, false, false);
             historySave.recordMonth(this);
             GameLog.failure("Could not read the history for "

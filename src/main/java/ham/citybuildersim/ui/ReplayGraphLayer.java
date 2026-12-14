@@ -2,6 +2,7 @@ package ham.citybuildersim.ui;
 
 import ham.citybuildersim.ReplayGraphs;
 import ham.citybuildersim.ReplayCity;
+import ham.citybuildersim.HistorySave;
 import java.util.List;
 import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
@@ -53,6 +54,11 @@ final class ReplayGraphLayer {
     private Canvas canvas;
     private boolean on;
     private ReplayGraphs.Line people, output;
+    private ReplayCity city;
+    private HistorySave source;
+    private Object sourceGame;
+    private int sourceMonth;
+    private boolean sourceWhole;
     private double bottomInset;
     private int drawnMonth = Integer.MIN_VALUE;
     private double drawnW = -1, drawnH = -1, drawnInset = -1;
@@ -64,17 +70,34 @@ final class ReplayGraphLayer {
 
     boolean isOn() { return on; }
 
-    /** The lines read from the recording's history (ReplayCity.master()), once: the recording's first and last month bound them. */
+    /** The recording's bounds stay fixed; its full graph source must belong to the loaded city. */
     void load(ReplayCity city) {
+        this.city = city;
+        source = null;
+        people = output = null;
         int[] months = city.months();
-        int first = months[0], last = months[months.length - 1];
-        people = ReplayGraphs.of(city.master(), "population", first, last, false);
-        output = ReplayGraphs.of(city.master(), "gdp", first, last, true);
-        firstMonth = first;
-        lastMonth = last;
+        firstMonth = months[0];
+        lastMonth = months[months.length - 1];
+        refreshLines();
     }
 
     private int firstMonth, lastMonth;
+
+    /** A seek can change the city context; the ordinary owned master keeps its already-built line arrays. */
+    private void refreshLines() {
+        if (city == null) return;
+        HistorySave next = city.graphHistory();
+        boolean model = city.game() != null && next == city.game().getHistorySave();
+        if (people != null && next == source && (!model || sourceMonth == city.shown()
+                && sourceGame == city.game() && sourceWhole == city.wholeMonth())) return;
+        source = next;
+        sourceGame = city.game();
+        sourceMonth = city.shown();
+        sourceWhole = city.wholeMonth();
+        people = ReplayGraphs.of(next, "population", firstMonth, lastMonth, false);
+        output = ReplayGraphs.of(next, "gdp", firstMonth, lastMonth, true);
+        drawnMonth = Integer.MIN_VALUE;
+    }
 
     /** G: the lines on or off. */
     boolean toggle() {
@@ -100,6 +123,9 @@ final class ReplayGraphLayer {
         if (canvas != null) ui.windowStack.getChildren().remove(canvas);
         on = false;
         people = output = null;
+        city = null;
+        source = null;
+        sourceGame = null;
     }
 
     /** The canvas, or null before the graphs were first switched on (ReplayMode tells the Reenactor never to pick it). */
@@ -120,7 +146,9 @@ final class ReplayGraphLayer {
 
     /** A frame: the lines drawn again if the month on screen, the window or the bar's room moved. */
     void frame(int month, double barRoom) {
-        if (!on || canvas == null || people == null) return;
+        if (!on || canvas == null) return;
+        refreshLines();
+        if (people == null) return;
         double w = canvas.getWidth(), h = canvas.getHeight();
         if (month == drawnMonth && w == drawnW && h == drawnH && barRoom == drawnInset) return;
         drawnMonth = month;

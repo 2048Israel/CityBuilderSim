@@ -1727,10 +1727,13 @@ public class HistorySave {
 
     /** Folded years still occupy strictly increasing positions on the same axis. */
     boolean orderedAxis() {
-        if (month == null) return false;
-        Integer previous = null;
-        for (Integer entry : month) {
-            if (entry == null || (previous != null && entry <= previous)) return false;
+        if (month == null || yearlyPoints() > month.size()) return false;
+        long previous = Long.MIN_VALUE;
+        for (int i = 0; i < month.size(); i++) {
+            Integer entry = month.get(i);
+            Integer width = i < yearlyPoints() ? foldedMonths.get(i) : 1;
+            if (entry == null || width == null || width < 1 || width > 12
+                    || (long) entry - width + 1 <= previous) return false;
             previous = entry;
         }
         return true;

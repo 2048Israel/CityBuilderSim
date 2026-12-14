@@ -91,9 +91,25 @@ public final class GameFiles {
     private final Path directory;
     private final Path legacyDirectory;
     private final java.util.concurrent.ConcurrentMap<Path, LoadProtection> loadProtections = new java.util.concurrent.ConcurrentHashMap<>();
+    private final ConcurrentMap<Path, TrimAuthority> slotTrims = new ConcurrentHashMap<>();
+    /** At most this many explicitly rewound recording namespaces retain in-memory tail-trim permission. */
+    private static final int RECORDING_TRIMS_KEPT = 32;
+    private final java.util.LinkedHashMap<Path, TrimAuthority> recordingTrims = new java.util.LinkedHashMap<>(16, .75f, true) {
+        @Override protected boolean removeEldestEntry(java.util.Map.Entry<Path, TrimAuthority> entry) {
+            return size() > RECORDING_TRIMS_KEPT;
+        }
+    };
+
+    private record TrimSource(Path source, Path original, String hash) { }
+    private record CapturedHistory(TrimSource source, SavedHistory.Metadata metadata) { }
+    private record TrimAuthority(String cityId, String token, int cutoff, int firstWriteMonth, List<TrimSource> originals,
+                                 java.util.concurrent.atomic.AtomicBoolean kept) { }
 
     /** Acquire this before opening a lock channel: closing another channel can release a process's OS lock. */
     private static final ConcurrentMap<Path, ReentrantLock> WRITE_LOCKS = new ConcurrentHashMap<>();
+
+    /** Graph checkpoints alone share this bounded mutex; monthly recording files add no locks or cached entries. */
+    private static final ReentrantLock RECORDING_HISTORY_LOCK = new ReentrantLock();
 
     /** Maximum shared wait for contended JVM and OS locks, in milliseconds; free locks are always tried. */
     static final long WRITE_LOCK_WAIT_MILLIS = 1_000;
@@ -110,12 +126,17 @@ public final class GameFiles {
         final List<Path> targets;
         final List<ConversionOriginal> originals;
         final List<Path> missing;
+        final List<Path> unavailable;
         boolean kept;
         ConversionProtection(List<Path> targets, List<ConversionOriginal> originals) {
+            this(targets, originals, List.of());
+        }
+        ConversionProtection(List<Path> targets, List<ConversionOriginal> originals, List<Path> unavailable) {
             this.targets = List.copyOf(targets);
             this.originals = List.copyOf(originals);
+            this.unavailable = List.copyOf(unavailable);
             this.missing = targets.stream().filter(target -> originals.stream()
-                    .noneMatch(original -> original.file().equals(target))).toList();
+                    .noneMatch(original -> original.file().equals(target)) && !unavailable.contains(target)).toList();
         }
     }
 
@@ -400,7 +421,7 @@ public final class GameFiles {
         }
     }
 
-    private static Path conversionOriginal(Path file, int format, String hash) {
+    static Path conversionOriginal(Path file, int format, String hash) {
         return file.resolveSibling(file.getFileName() + ".format-" + format + "." + hash + ".original");
     }
 
@@ -446,10 +467,15 @@ public final class GameFiles {
 
     /** Replace a slot's protection only after full validation and read-only source verification. */
     void acceptLoadProtection(int slot, List<ConversionOriginal> originals, boolean unreadableHistory, String historyHash) {
+        acceptLoadProtection(slot, originals, unreadableHistory, historyHash, List.of());
+    }
+
+    void acceptLoadProtection(int slot, List<ConversionOriginal> originals, boolean unreadableHistory,
+                              String historyHash, List<Path> unavailableOriginals) {
         Path city = saveFile(slot).toAbsolutePath().normalize();
         Path history = historyFile(slot).toAbsolutePath().normalize();
         ConversionProtection conversion = originals.isEmpty() ? null : new ConversionProtection(
-                List.of(city, history, mapFile(slot).toAbsolutePath().normalize()), originals);
+                List.of(city, history, mapFile(slot).toAbsolutePath().normalize()), originals, unavailableOriginals);
         HistoryProtection damaged = unreadableHistory ? new HistoryProtection(historyHash, history) : null;
         LoadProtection accepted = new LoadProtection(conversion, damaged);
         // One map replacement commits both protections together; failed preparation leaves the old one intact.
@@ -472,6 +498,119 @@ public final class GameFiles {
                 damaged = new HistoryProtection(hash, history);
             return new LoadProtection(previous == null ? null : previous.conversion(), damaged);
         });
+    }
+
+    /** Only a fully accepted load grants this; rediscovery or an arbitrary short writer never does. */
+    void acceptHistoryTrim(int slot, DataSave city) {
+        if (!isValidSlot(slot)) throw new IllegalArgumentException("Invalid save slot");
+        Path history = historyFile(slot).toAbsolutePath().normalize();
+        try {
+            TrimAuthority trim = trimAuthority(city, city.getMonth(), city.getMonth(), captureHistories(history, false));
+            if (trim == null) slotTrims.remove(history);
+            else slotTrims.put(history, trim);
+        } catch (IOException | RuntimeException unavailable) {
+            SaveConversions.rethrowResourceFailure(unavailable);
+            slotTrims.remove(history);
+        }
+    }
+
+    private List<CapturedHistory> captureHistories(Path history, boolean gzip) throws IOException {
+        List<CapturedHistory> captured = new ArrayList<>();
+        for (Path source : List.of(history, history.resolveSibling(history.getFileName() + ".bak"))) {
+            if (Files.notExists(source, LinkOption.NOFOLLOW_LINKS)) continue;
+            if (!Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) throw new IOException("Not a history file: " + source);
+            String hash = fileHash(source);
+            SavedHistory.Metadata metadata = null;
+            try { metadata = SavedHistory.read(source, true, gzip); }
+            catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
+            if (metadata != null && !hash.equals(metadata.sourceHash)) throw new IOException("The history input changed while reading " + source);
+            Path original = history.resolveSibling(history.getFileName() + ".unreadable-history." + hash + ".original");
+            captured.add(new CapturedHistory(new TrimSource(source, original, hash), metadata));
+        }
+        return List.copyOf(captured);
+    }
+
+    private static TrimAuthority trimAuthority(DataSave city, int cutoff, int firstWriteMonth, List<CapturedHistory> captured) {
+        List<TrimSource> originals = new ArrayList<>();
+        for (CapturedHistory generation : captured) {
+            SavedHistory.Metadata history = generation.metadata();
+            if (history != null && history.axis && history.ordered && history.aheadOf(cutoff)
+                    && SavedHistory.owned(city.getCityId(), city.getSavePairToken(), history.cityId, history.pairToken))
+                originals.add(generation.source());
+        }
+        return originals.isEmpty() ? null : new TrimAuthority(city.getCityId(), city.getSavePairToken(), cutoff,
+                firstWriteMonth, List.copyOf(originals), new java.util.concurrent.atomic.AtomicBoolean());
+    }
+
+    private void preserveTrimSources(List<TrimSource> originals) throws IOException {
+        for (TrimSource original : originals)
+            preserveFileOriginal(original.source(), original.original(), original.hash());
+    }
+
+    private static void verifyTrimInputs(List<TrimSource> originals) throws IOException {
+        for (TrimSource original : originals) if (!original.hash().equals(fileHash(original.source())))
+            throw new IOException("The history input changed before preserving " + original.source());
+    }
+
+    private void preserveTrimAuthority(TrimAuthority trim) throws IOException {
+        if (!trim.kept().get()) verifyTrimInputs(trim.originals());
+        preserveTrimSources(trim.originals());
+        if (!trim.kept().get()) {
+            verifyTrimInputs(trim.originals());
+            trim.kept().set(true);
+        }
+    }
+
+    /** Explicit rewind keeps both complete graph generations durably before any future month is removed. */
+    Result withRecordingRewind(Path folder, int month, DataSave city, java.util.function.Supplier<Result> action,
+                               Runnable onTimelineBroken) {
+        Path history = folder.resolve(Recording.HISTORY_FILE).toAbsolutePath().normalize();
+        Result result = withRecordingHistoryLock(history, () -> {
+            try {
+                if (city.getMonth() != month) throw new IOException("The recording rewind month does not match its city snapshot.");
+                List<CapturedHistory> captured = captureHistories(history, true);
+                List<TrimSource> originals = captured.stream().map(CapturedHistory::source).toList();
+                verifyTrimInputs(originals);
+                preserveTrimSources(originals);
+                verifyTrimInputs(originals);
+                TrimAuthority trim = trimAuthority(city, month - 1, month, captured);
+                Result written = action.get();
+                if (written.ok) {
+                    if (trim == null) recordingTrims.remove(history);
+                    else { trim.kept().set(true); recordingTrims.put(history, trim); }
+                }
+                return written;
+            } catch (IOException | RuntimeException failure) {
+                if (onTimelineBroken != null) onTimelineBroken.run();
+                return Result.failed(history, failure);
+            }
+        });
+        if (!result.ok && result.unchanged && onTimelineBroken != null) onTimelineBroken.run();
+        return result;
+    }
+
+    private boolean permitsFutureTrim(Path target, Path priorFile, SavedHistory.Metadata next,
+                                      SavedHistory.Metadata prior) throws IOException {
+        Path history = target.toAbsolutePath().normalize();
+        boolean recording = history.getFileName().toString().equals(Recording.HISTORY_FILE);
+        TrimAuthority trim = recording ? recordingTrims.get(history) : slotTrims.get(history);
+        if (trim == null || next.lastMonth == null || next.lastMonth < trim.firstWriteMonth()
+                || !SavedHistory.owned(trim.cityId(), trim.token(), next.cityId, next.pairToken)
+                || !prior.aheadOf(trim.cutoff()) || !next.contains(prior.through(trim.cutoff()))) return false;
+        TrimSource original = null;
+        for (TrimSource bound : trim.originals()) if (bound.hash().equals(prior.sourceHash)) { original = bound; break; }
+        if (original == null || !original.hash().equals(fileHash(priorFile))
+                || !Files.isRegularFile(original.original(), LinkOption.NOFOLLOW_LINKS)
+                || !original.hash().equals(fileHash(original.original()))) return false;
+        if (recording) return true;
+        for (int slot = AUTOSAVE_SLOT; slot <= SLOT_COUNT; slot++) {
+            if (!history.equals(historyFile(slot).toAbsolutePath().normalize())) continue;
+            SavedHistory.Metadata city = SavedHistory.read(saveFile(slot), false);
+            return city.cityMonth != null && city.cityMonth >= trim.cutoff() && next.endsAt(city.cityMonth)
+                    && !next.aheadOf(city.cityMonth) && next.pairToken != null && next.pairToken.equals(city.pairToken)
+                    && SavedHistory.owned(city.cityId, city.pairToken, next.cityId, next.pairToken);
+        }
+        return false;
     }
 
     /** Every writer discovers old on-disk targets and completes source obligations before touching a target or invoking its body. */
@@ -499,6 +638,8 @@ public final class GameFiles {
                 preserveUnreadableHistory(history);
             }
         }
+        if (targetLock != null) for (var entry : slotTrims.entrySet())
+            if (targetLock.equals(writeLockFile(entry.getKey()))) preserveTrimAuthority(entry.getValue());
     }
 
     /** Rediscover quarantined native history after a restart or a write through another GameFiles instance. */
@@ -571,6 +712,8 @@ public final class GameFiles {
     private void preserveConversionOriginals(ConversionProtection protection) throws IOException {
         synchronized (protection) {
             if (!protection.kept) {
+                if (!protection.unavailable.isEmpty())
+                    throw new IOException("The source original could not be read when this city was loaded: " + protection.unavailable.get(0));
                 for (Path missing : protection.missing)
                     if (!Files.notExists(missing, LinkOption.NOFOLLOW_LINKS))
                         throw new IOException("The save input changed before preserving " + missing);
@@ -712,10 +855,12 @@ public final class GameFiles {
         }
     }
 
-    /** Only a numbered slot's three files share a persistent lock. */
+    /** A numbered slot's three files and direct history backup writes share its one persistent lock. */
     private Path writeLockFile(Path file) {
         Path target = file.toAbsolutePath().normalize();
         if (!savesDirectory().toAbsolutePath().normalize().equals(target.getParent())) return null;
+        String name = target.getFileName().toString();
+        if (name.endsWith("-history.json.bak")) target = target.resolveSibling(name.substring(0, name.length() - 4));
         for (int slot = AUTOSAVE_SLOT; slot <= SLOT_COUNT; slot++) {
             if (target.equals(saveFile(slot).toAbsolutePath().normalize())
                     || target.equals(historyFile(slot).toAbsolutePath().normalize())
@@ -794,6 +939,28 @@ public final class GameFiles {
 
     /** Discovery, preservation, the temporary body and the final backup/swap all share the same lock. */
     private Result writeTemporary(Path file, TemporaryBody body) {
+        String name = file.getFileName().toString();
+        if (name.equals(Recording.HISTORY_FILE) || name.equals(Recording.HISTORY_FILE + ".bak")) {
+            return withRecordingHistoryLock(file, () -> writeTemporaryLocked(file, body));
+        }
+        return writeTemporaryLocked(file, body);
+    }
+
+    private Result withRecordingHistoryLock(Path file, java.util.function.Supplier<Result> action) {
+        boolean acquired = RECORDING_HISTORY_LOCK.tryLock();
+        try {
+            if (!acquired) acquired = RECORDING_HISTORY_LOCK.tryLock(WRITE_LOCK_WAIT_MILLIS, TimeUnit.MILLISECONDS);
+            if (!acquired) return new Result(false, file, "Another recording history write is still in progress.", null, true);
+            return action.get();
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return new Result(false, file, "The recording history write was interrupted before it started.", null, true);
+        } finally {
+            if (acquired) RECORDING_HISTORY_LOCK.unlock();
+        }
+    }
+
+    private Result writeTemporaryLocked(Path file, TemporaryBody body) {
         return withWriteLock(file, () -> {
             try { preserveBeforeWrite(file); }
             catch (IOException | RuntimeException e) { return Result.failed(file, e); }
@@ -881,9 +1048,13 @@ public final class GameFiles {
      * the old history. So the move is tried again SWAP_RETRIES times,
      * SWAP_RETRY_MS apart, and only then reported (SaveSlotCheck 7d).
      */
-    private static Result swapIn(Path file, Path tmp) throws IOException {
-
-        if (Files.exists(file)) {
+    private Result swapIn(Path file, Path tmp) throws IOException {
+        String name = file.getFileName().toString();
+        String base = name.endsWith(".bak") ? name.substring(0, name.length() - 4) : name;
+        boolean history = base.equals(Recording.HISTORY_FILE) || base.matches("slot-[0-9]{2}-history\\.json");
+        boolean rotate = !history || SavedHistory.checkReplacement(file, tmp, base.equals(Recording.HISTORY_FILE),
+                (prior, next, old) -> permitsFutureTrim(file, prior, next, old));
+        if (rotate && Files.exists(file)) {
             Files.copy(file, file.resolveSibling(file.getFileName() + ".bak"),
                     StandardCopyOption.REPLACE_EXISTING);
         }

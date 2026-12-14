@@ -408,11 +408,23 @@ public class Inbox {
 
     /**
      * An autosave that could not be written whole (UP6, LB3-S), a condition notice keyed "autosave": the save failed, or it landed
-     * beside a history that could not be written (an older history may remain, or there may be none). A whole result settles
-     * the one standing. A refused attempt which changed no files is a separate condition, so it cannot erase an older partial
-     * warning. Told on the writer's report, not in takeMonth(): Game.reportSaves() hands it each autosave's result.
+     * beside a history that could not be written (an older history may remain, or there may be none). A refused attempt which
+     * changed no files is a separate condition, so it cannot erase an older partial
+     * warning. Only a verified full disk pair settles a warning. Told on the writer's report, not in takeMonth().
      */
     public void autosaveWritten(int month, GameFiles.Result result) {
+        autosaveWritten(month, result, false);
+    }
+
+    public void autosaveWritten(int month, GameFiles.Result result, boolean verifiedPair) {
+        if (result.whole()) {
+            if (verifiedPair) {
+                take(null, month, "autosave-attempt", false, "", List.of());
+                take(null, month, "autosave", false, "", List.of());
+                take(null, month, "saved-history", false, "", List.of());
+            }
+            return;
+        }
         String title;
         List<String> body;
         if (!result.ok && result.unchanged) {
@@ -422,58 +434,60 @@ public class Inbox {
             take(null, month, "autosave-attempt", true, title, body);
             return;
         }
-        take(null, month, "autosave-attempt", false, "", List.of());
         if (!result.ok) {
             title = "The autosave could not be written";
             body = wrapped("Month " + month + "'s autosave could not be written: " + result.error
                     + ". The save and its history may be from different months: the history is written even if the save fails. "
                     + "Check there is free disk space; the next autosave tries again.",
                     BODY_COLUMNS);
-        } else if (result.historyError != null) {
+        } else {
             title = "The autosave's history could not be written";
             body = wrapped("Month " + month + "'s autosave was written, but its history could not be: " + result.historyError
                     + ". The saved city and history may be from different months. The next autosave tries again.",
                     BODY_COLUMNS);
-        } else {
-            title = "";
-            body = new ArrayList<>();
         }
-        take(null, month, "autosave", !result.whole(), title, body);
+        take(null, month, "autosave", true, title, body);
     }
 
     /** Only a full source-pair read can clear a failed save; a graph reload can only raise a warning. */
     boolean savedPairLoaded(int slot, int cityMonth, String cityId, String cityToken, HistorySave history,
                             boolean historyAvailable, boolean fullPair) {
+        return savedPairLoaded(slot, cityMonth, cityId, cityToken, history == null ? null : SavedHistory.of(history),
+                historyAvailable && history != null && !history.isUntrusted(), fullPair, false);
+    }
+
+    boolean savedPairLoaded(int slot, int cityMonth, String cityId, String cityToken, SavedHistory.Metadata history,
+                            boolean historyAvailable, boolean fullPair, boolean legacyAdopted) {
         Integer historyMonth = null;
         if (historyAvailable && history != null) {
-            List<Integer> months = history.getMonth();
             // A readable founding history has no recorded months yet; missing or damaged history proves nothing.
-            if (months != null && !months.isEmpty()) historyMonth = months.get(months.size() - 1);
-            else if (months != null && cityMonth == Game.FOUNDING_MONTH) historyMonth = Game.FOUNDING_MONTH;
+            historyMonth = history.lastMonth;
+            if (history.axis && historyMonth == null && cityMonth == Game.FOUNDING_MONTH) historyMonth = Game.FOUNDING_MONTH;
         }
-        boolean validAxis = historyAvailable && history != null && history.endsAt(cityMonth) && !history.isUntrusted()
-                && !SavedHistory.aheadOf(cityMonth, history);
-        boolean proven = validAxis && cityToken != null && cityToken.equals(history.getSavePairToken())
-                && SavedHistory.owned(cityId, cityToken, history.getCityId(), history.getSavePairToken());
+        boolean validAxis = historyAvailable && history != null && history.endsAt(cityMonth) && !history.aheadOf(cityMonth);
+        boolean owned = history != null && SavedHistory.owned(cityId, cityToken, history.cityId, history.pairToken);
+        boolean proven = validAxis && cityToken != null && cityToken.equals(history.pairToken) && owned;
+        if (fullPair && legacyAdopted && validAxis && owned && cityToken == null && history.pairToken == null
+                && live("autosave") == null && live("autosave-attempt") == null && live("saved-history") == null) return true;
         if (!fullPair && proven) return true;
         boolean trusted = fullPair && proven;
         String label = GameFiles.slotLabel(slot);
         String title = historyMonth == null ? label + " has no history available" : label + "'s city and history differ";
         String detail;
-        if (historyAvailable && history != null && !history.orderedAxis())
+        if (historyAvailable && history != null && !history.ordered)
             detail = ". The history's recorded months are not in increasing order; graphs start at the city's month."
                     + " The original is kept before any overwrite.";
         else if (historyMonth == null)
             detail = "; no history available. The saved history is missing, unreadable, or has no recorded months.";
-        else if (!SavedHistory.owned(cityId, cityToken, history.getCityId(), history.getSavePairToken()))
+        else if (!owned)
             detail = ". This history could not be confirmed as this city's; graphs start at the city's month."
                     + " The original is kept before any overwrite.";
-        else if (SavedHistory.aheadOf(cityMonth, history))
+        else if (history.aheadOf(cityMonth))
             detail = ". The history extends past the saved city; only observations through the city's month are used."
                     + " The original is kept before any overwrite.";
         else if (historyMonth != cityMonth)
             detail = ". The saved city and history are from different months.";
-        else if (cityToken != null || history.getSavePairToken() != null)
+        else if (cityToken != null || history.pairToken != null)
             detail = ". The saved city and history could not be confirmed as the same written pair.";
         else
             detail = ". A recorded save failure cannot be cleared from matching month numbers alone.";
@@ -483,7 +497,7 @@ public class Inbox {
             // A known failure needs a matching write identity; equal month numbers alone prove no repair.
             if (trusted) take(null, cityMonth, "autosave-attempt", false, "", List.of());
             take(null, cityMonth, "autosave", !trusted, title, body);
-            if (fullPair) take(null, cityMonth, "saved-history", false, "", List.of());
+            if (trusted) take(null, cityMonth, "saved-history", false, "", List.of());
         } else {
             // Autosave notices refer to slot 0, even when carried by a numbered Save As.
             take(null, cityMonth, "saved-history", !trusted, title, body);
