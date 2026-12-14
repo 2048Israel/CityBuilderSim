@@ -587,6 +587,11 @@ public final class Nations {
         return year - FIRST_YEAR;
     }
 
+    /** Whether a reader can take this year's figures without extending the path. */
+    synchronized boolean hasYear(int year) {
+        return year >= FIRST_YEAR && year - FIRST_YEAR < years.size();
+    }
+
     private void ensure(int year) {
         while (years.size() <= year - FIRST_YEAR) step(years.size());
     }

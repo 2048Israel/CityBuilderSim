@@ -165,6 +165,10 @@ public final class GoldMiningCheck {
         double ounces = offer.extras.get("mintOunces"), payment = offer.extras.get("mintPayment");
         assertTrue("fixture: the native Gold month accepted positive fine ounces and a positive unpaid price", ounces > 0 && payment > 0);
         close("the accepted offer is valued at M", payment, ounces * fa.getMintPrice() / 1000);
+        // GM1: the bank kept nothing before the mint paid (the identity CentralBankCheck asserts), with no mint money yet in it.
+        double keptBefore = CurrencyRegimeCheck.kept(g.getCentralBank());
+        assertTrue("fixture: before the mint pays, the bank keeps nothing and nothing has been minted (kept "
+                + String.format("%.6f", keptBefore) + ")", Math.abs(keptBefore) <= MoneyAudit.CENT && g.getCentralBank().getGoldMintedLifetime() == 0);
         quietly(() -> g.simulateMonths(1));
         mintState(g, "offer paid");
         GoldMining mine = g.getSectors().goldMining();
@@ -172,6 +176,10 @@ public final class GoldMiningCheck {
         assertTrue("Gold stayed in force and the mint took fine ounces", fa.getRegime() == ForeignAccounts.Regime.GOLD
                 && g.getCentralBank().getGoldMinted() > 0 && ounces > 0 && o.soldLocal > 0);
         close("the mint paid M for all the ounces offered", g.getCentralBank().getGoldMinted(), payment);
+        double keptAfter = CurrencyRegimeCheck.kept(g.getCentralBank());
+        assertTrue("the bank keeps nothing after the mint paid: its new money for the gold is a term of the vault's (vaultInNewMoney(), GM1; kept "
+                + String.format("%.6f", keptAfter) + ")", Math.abs(keptAfter) <= MoneyAudit.CENT);
+        close("...the term is the mint's lifetime payments", g.getCentralBank().getGoldMintedLifetime(), payment);
         ForeignAccounts isolated = new ForeignAccounts();
         isolated.restore(fa.toSaveArray());
         double vaultBefore = isolated.toSaveArray()[149];
@@ -242,7 +250,7 @@ public final class GoldMiningCheck {
 
     static void played(Game g) {
         out.println("--- 7. the mint operates through real months ---");
-        int minted = 0, audits = 0;
+        int minted = 0, audits = 0, keptNothing = 0;
         double worstResidual = 0;
         for (int i = 0; i < 24; i++) {
             quietly(() -> g.simulateMonths(1));
@@ -251,9 +259,11 @@ public final class GoldMiningCheck {
             MoneyAudit.Result a = g.getLastMoneyAudit();
             if (a != null) worstResidual = Math.max(worstResidual, Math.abs(a.residual));
             if (a != null && a.relative() < 1e-4 && Math.abs(a.residual) <= MoneyAudit.CENT) audits++;
+            if (Math.abs(CurrencyRegimeCheck.kept(g.getCentralBank())) <= MoneyAudit.CENT) keptNothing++;
         }
         assertTrue("the mechanic fired in the played run (" + minted + " mint months)", minted > 0);
         assertTrue("all twenty-four money audits close", audits == 24);
+        assertTrue("the bank kept nothing in all twenty-four, the mint's new money a term of the vault's (GM1; " + keptNothing + ")", keptNothing == 24);
         out.printf("   twenty-four mint months: positive payments %d, cent audits %d, worst residual %.12g%n", minted, audits, worstResidual);
         double owed = g.getSectors().goldMining().toState().extras.get("mintPayment");
         assertTrue("fixture: leaving Gold has a genuinely positive already accepted offer to settle",

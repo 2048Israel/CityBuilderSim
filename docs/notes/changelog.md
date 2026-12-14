@@ -18,6 +18,30 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.335 — HA1-CLOCK, a shorter pause on the autosave month — 2026-12-14, ready, see docs/queue/HA1-CLOCK-notes.md
+The world market prepares next year's prices over the preceding months.
+Prices still change in January. A new site or berth gets a fresh local
+calculation. With a 6,000-month history on the quiet gate box the median
+autosaving month fell from 34.7 ms to 20.9 and 20.7 ms in two runs,
+under the same 25 ms limit. The other months took 20.5 ms, up from
+19.4 ms. All eight playtest traces matched byte for byte. The save
+format and autosave interval are unchanged.
+Cost at the gate: on box: month 12.73 yardsticks (main 13.51, -5.8%), -4.4% at matched load (main scaled to 13.31, the yardstick 5.79 ms against 6.06), 73.7 ms (main 81.9, -10.0%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.7 s a harness (main 27.0, +2.9%), 8571 s summed, 2213 s wall. WorldMarketCheck adds exhaustive price comparisons and exercises both adoption and rejection of prepared work. Shorter searches and removing the second sorted market for held goods pay for these cases across the existing years. The box's recorded time for the harness went from 44.0 to 29.5 seconds under different loads. No new harness, content allowance or timing margin. SaveSlotCheck kept every step and write.
+
+### 0.9.334 — GM1, gold's money: M0 never under nothing, and the mint in the equity identity — 2026-12-13, ready, see docs/queue/GM1-notes.md
+A central bank takes back no more money than it made (REV-FB14's first finding). A treasury payment to it
+past the reserves the gold's sales left (a coupon, the overdraft's interest, paper falling due, a buyback)
+is lent back on the treasury's overdraft, printed, on its own journal line. The overdraft's repayment stops
+at the reserves, the rest still owed, and an open-market sale fetches no more than the reserves it is paid
+in (Game.pressRoom, which the Policy screen's quote reads too, in the month's order; the screen gives the
+face of every move as an estimate). So M0 never goes under nothing, and the cover never reads a negative M0 as covered.
+The audit stays unbroken and the bank keeps nothing. GD4's mint is a term of vaultInNewMoney() (the second
+finding): a month under Gold with a gold mine keeps nothing (GoldMiningCheck 5, 7). New: GoldStandardCheck
+16, CentralBankCheck 15b and a quote audit on every month it plays; CentralBankCheck 6 restated (its set
+cash took M0 to D$-65k), and AuctionCheck 9's advance to the cent (a town with no reserves has its
+rounding lent back). No saved field. Suite: unit fixtures, and three months played in 15b (REV-GM1).
+Cost at the gate: on box: month 13.51 yardsticks (main 13.03, +3.7%), +4.1% at matched load (main scaled to 12.97, the yardstick 6.06 ms against 6.15), 81.9 ms (main 80.1, +2.2%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.0 s a harness (main 27.9, -3.4%), 8328 s summed, 1950 s wall. The month runs main's arithmetic unless a payment or a sale asks the central bank for more than its reserves; the default city's trace is byte-identical, both ways (notes, section 5).
+
 ### 0.9.333 — TXS1-T, the staged tray fits the panel — 2026-12-13, ready, see docs/queue/TXS1-T-notes.md
 One change waiting on Policy > Taxes in the narrow panel widened the page past the
 panel's side: the tray of staged changes needed 592 px of the panel's 560, so the
