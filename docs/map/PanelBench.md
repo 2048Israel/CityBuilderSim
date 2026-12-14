@@ -1,4 +1,4 @@
-# PanelBench.java - 1,970 lines · 240 methods · 7 constants · interface
+# PanelBench.java - 2,140 lines · 254 methods · 7 constants · interface
 
 `ham/citybuildersim/ui/PanelBench.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > so. The readings are the layout's own (each node's box in the scene after its pulses), so a page added to a tab is
 > read the day it is added, with no list to keep.
 
-**Uses:** [FrameBench](FrameBench.md) (69), [PeopleScreen](PeopleScreen.md) (62), [PagePictures](PagePictures.md) (55), [Money](Money.md) (23), [ServicesScreen](ServicesScreen.md) (22), [CityNeeds](CityNeeds.md) (12), [LandScreen](LandScreen.md) (11), [InfrastructureScreen](InfrastructureScreen.md) (9), [DebtStatistics](DebtStatistics.md) (9), [Palette](Palette.md) (8), [FamilyStructure](FamilyStructure.md) (8), [PanelPieces](PanelPieces.md) (6), [Kept](Kept.md) (5), [CareType](CareType.md) (5), [AdultStage](AdultStage.md) (5), [HouseholdAccounts](HouseholdAccounts.md) (5), [PayTier](PayTier.md) (5), [LandMap](LandMap.md) (4), [Pieces](Pieces.md) (3), [PageDock](PageDock.md) (3), [HouseholdDebtPanel](HouseholdDebtPanel.md) (3), [LandParcel](LandParcel.md) (3), [Game](Game.md) (2), [TimeChart](TimeChart.md) (2), [BuildScreen](BuildScreen.md) (2), [PolicyScreen](PolicyScreen.md) (2), [AgeBand](AgeBand.md) (2), [NeedsBar](NeedsBar.md) (2), [Household](Household.md) (2), [SankeyPane](SankeyPane.md) (2)... and 8 more
+**Uses:** [FrameBench](FrameBench.md) (76), [PeopleScreen](PeopleScreen.md) (66), [PagePictures](PagePictures.md) (61), [Money](Money.md) (23), [ServicesScreen](ServicesScreen.md) (22), [CityNeeds](CityNeeds.md) (12), [LandScreen](LandScreen.md) (11), [Kept](Kept.md) (10), [InfrastructureScreen](InfrastructureScreen.md) (9), [DebtStatistics](DebtStatistics.md) (9), [Palette](Palette.md) (8), [FamilyStructure](FamilyStructure.md) (8), [SankeyPane](SankeyPane.md) (7), [PanelPieces](PanelPieces.md) (6), [PageDock](PageDock.md) (6), [CareType](CareType.md) (5), [AdultStage](AdultStage.md) (5), [HouseholdAccounts](HouseholdAccounts.md) (5), [PayTier](PayTier.md) (5), [LandMap](LandMap.md) (4), [Pieces](Pieces.md) (3), [HouseholdDebtPanel](HouseholdDebtPanel.md) (3), [LandParcel](LandParcel.md) (3), [Game](Game.md) (2), [TimeChart](TimeChart.md) (2), [BuildScreen](BuildScreen.md) (2), [PolicyScreen](PolicyScreen.md) (2), [AgeBand](AgeBand.md) (2), [KeptBench](KeptBench.md) (2), [NeedsBar](NeedsBar.md) (2)... and 9 more
 
 **Used by (3):** [DrawnEdgeCheck](DrawnEdgeCheck.md), [KeptCheck](KeptCheck.md), [PanelPagesCheck](PanelPagesCheck.md)
 
@@ -26,10 +26,11 @@
 | 655 | PEOPLE'S SECOND HALF (slice C1b): the households, the outside, the pool, the work |
 | 804 | HOUSEHOLD MONEY (slice C2a): the five figures, the verdict, the grid and the open household's books |
 | 848 | · the household's books docked beside the panel (HHS1, docs/queue/HHS1.md) |
-| 1212 | HOUSEHOLD MONEY, THE LOWER HALF (batch UX9, slice C2b) |
-| 1437 | THE LAND OFFICE (slice D1) |
-| 1626 | UX20, SLICE H-A1: People's head, alarms and groups; Household money's matrix, its books and its flow (new readers; no... |
-| 1922 | UX20, slice H-B: Services > Health and Education's new pages |
+| 1021 | · UX20's comparisons on the docked books (REV-HHS1 8: KeptCheck holds the card, the switch, the camera and a fresh draw... |
+| 1382 | HOUSEHOLD MONEY, THE LOWER HALF (batch UX9, slice C2b) |
+| 1607 | THE LAND OFFICE (slice D1) |
+| 1796 | UX20, SLICE H-A1: People's head, alarms and groups; Household money's matrix, its books and its flow (new readers; no... |
+| 2092 | UX20, slice H-B: Services > Health and Education's new pages |
 
 ## Constants
 
@@ -55,7 +56,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 27 | 1944 | **type** `public final class PanelBench` | The pages of a tab in the real window, in the panel and wide, read from outside for PanelPagesCheck (UX9): every page the walk draws (PagePictures), opened as the player opens it, and what a page must not do read off ... |
+| 27 | 2114 | **type** `public final class PanelBench` | The pages of a tab in the real window, in the panel and wide, read from outside for PanelPagesCheck (UX9): every page the walk draws (PagePictures), opened as the player opens it, and what a page must not do read off ... |
 | 52 | 5 | `public PanelBench(Game g) throws Exception` |  |
 | 59 | 1 | `public static java.util.Set<String> panelScreens()` | The screens drawn in the panel (Frame.NARROW). |
 | 62 | 1 | `public static String buildFor()` | The build button's words, and "Open wide"'s. |
@@ -207,7 +208,7 @@
 | 837 | 7 | `public void openCell(String key) throws Exception` | A cell of the grid opened, as a click on it opens it ("" for none); the page is drawn again. |
 | 846 | 1 | `public String openKey() throws Exception` | The cell the page has open now (empty for none: the wide page then shows the common household's books without writing it). |
 
-### the household's books docked beside the panel (HHS1, docs/queue/HHS1.md) (lines 848-1211)
+### the household's books docked beside the panel (HHS1, docs/queue/HHS1.md) (lines 848-1020)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -222,150 +223,169 @@
 | 868 | 1 | `public static String atTheShops()` |  |
 | 869 | 1 | `public static String planAndShops()` |  |
 | 870 | 1 | `public static String tile(int i)` |  |
-| 873 | 1 | `public String dockPage() throws Exception` | The key the cards docked beside the panel stand under (PageDock.page()), or null with none on show. |
-| 876 | 12 | `public List<String> dockWords() throws Exception` | The words of the household's books docked beside the panel, in drawing order; empty with none docked. |
-| 890 | 3 | `public String docked() throws Exception` | The page docked beside the panel and on show, or null (KeptCheck 114 reads the household's books by it, as it reads Who pays by PolicyBench's). |
-| 895 | 8 | `public double[] dockScroll() throws Exception` | The dock's scroll: {px from its top, its run, its window's height}; null with nothing docked. |
-| 905 | 7 | `public void dockScrollTo(double px) throws Exception` | The dock scrolled to a pixel, as the wheel does (its value is a fraction of the run). |
-| 914 | 20 | `public int[] monthKeeps() throws Exception` | How many nodes are the ones they had across a month played and drawn: {the panel's, those kept, the dock's, those kept}. |
-| 940 | 12 | `public double[] dockFit() throws Exception` | The dock as laid out, in the stage's frame: {its cards' height at their width, the room it has (PageDock.room()), the scroller's height, 1 where its cards are taller than its view (it scrolls) else 0, the scroller's l... |
-| 954 | 11 | `public double dockType() throws Exception` | The least type (px) of the docked books' words, leaving out what a Sankey drawer draws (UX24's own); -1 with none docked. |
-| 967 | 21 | `public boolean pressInDock(String words) throws Exception` | The node in the docked books that says `words` or carries them as its accessible text, clicked as the mouse clicks it; false with none. |
-| 990 | 8 | `public double[] panelScroll() throws Exception` | How far down the panel's own scroller stands (px from its top: vvalue of the run it can travel), and the run; null where the page is not in the panel. |
-| 1003 | 21 | `public String wordInView() throws Exception` | The topmost words wholly in the panel scroller's window that its page says once (HHS1): what the eye holds while the list stays where it was (KAN1's law, Kept); null where the page is not in the panel or no such words... |
-| 1026 | 11 | `public double wordY(String text) throws Exception` | Where the panel's words `text` stand on screen now (their top, scene px), or NaN where the panel shows no such words. |
-| 1039 | 8 | `public void scrollPanel(double pixel) throws Exception` | The panel's scroller set to `pixel` from its top, and laid out. |
-| 1049 | 3 | `public String commonCell() throws Exception` | The key of the most common household, as the default books are drawn for. |
-| 1054 | 14 | `public List<String> familyCells() throws Exception` | The first working household's cell with households in it at a given stage-less key, in the grid's order: its key. |
-| 1070 | 17 | `public List<String> emptyCells() throws Exception` | Keys of cells with no household in them: a family's cell nobody is in, a row below the rule nobody is in (or that is none), and no cell at all. |
-| 1089 | 1 | `public void redraw() throws Exception` | The page on show drawn again, as a month's redraw does. |
-| 1092 | 1 | `public static String quietBooks()` | What the wide page says where no cell is open and no books are shown. |
-| 1095 | 11 | `public List<String[]> others() throws Exception` | The rows below the rule as the model has them, retired first: {label, "N of them", the month as a row says it, key, section}. |
-| 1108 | 7 | `public List<String> tierHeads() throws Exception` | The tiers the grid heads with a column, by name, and the one line that names those it leaves out (null when none). |
-| 1116 | 3 | `public String noEarners() throws Exception` |  |
-| 1121 | 7 | `public List<String> everyTier() throws Exception` | Every tier's name, those with a column or not. |
-| 1130 | 23 | `public List<String> statementWords(String key) throws Exception` | What the books of a cell must say, as the model has it: the lines' names and figures. |
-| 1155 | 17 | `public double leastTypeBetween(String from, String to) throws Exception` | The smallest type (px) of the shown labels standing between the first words that hold `from` and the first that hold `to` (down the sheet), or -1. |
-| 1174 | 1 | `public static String commonHousehold()` | What stands over the default books. |
-| 1177 | 10 | `public boolean clickable(String exact) throws Exception` | Whether a label that reads exactly this is on the page on show and clickable (it has a mouse handler or a parent that has). |
-| 1189 | 9 | `public List<Double> chipsAcross(String exact) throws Exception` | The "Household money" page's two tabs / chips in the order they stand: the shown labels reading exactly "People" and "Household money" and their y. |
-| 1200 | 1 | `public boolean perFamily() throws Exception` | Whether the page counts one household of a kind (true) or all of them. |
-| 1203 | 8 | `public void foldWho(boolean open) throws Exception` | The fold "who they are" opened or shut, as a click on its toggle would. |
+| 871 | 1 | `public static String basketsGot()` |  |
+| 872 | 1 | `public static String ofTakeHome()` |  |
+| 875 | 1 | `public String dockPage() throws Exception` | The key the cards docked beside the panel stand under (PageDock.page()), or null with none on show. |
+| 878 | 12 | `public List<String> dockWords() throws Exception` | The words of the household's books docked beside the panel, in drawing order; empty with none docked. |
+| 892 | 3 | `public String docked() throws Exception` | The page docked beside the panel and on show, or null (KeptCheck 114 reads the household's books by it, as it reads Who pays by PolicyBench's). |
+| 897 | 8 | `public double[] dockScroll() throws Exception` | The dock's scroll: {px from its top, its run, its window's height}; null with nothing docked. |
+| 907 | 7 | `public void dockScrollTo(double px) throws Exception` | The dock scrolled to a pixel, as the wheel does (its value is a fraction of the run). |
+| 916 | 20 | `public int[] monthKeeps() throws Exception` | How many nodes are the ones they had across a month played and drawn: {the panel's, those kept, the dock's, those kept}. |
+| 942 | 23 | `public List<String> dockSpills() throws Exception` | Words under the docked books that run past a box of fixed width they stand in (REV-HHS1 7): a column of the three, a half of the statement, a tile, the card - a box whose least, most and own width are one. |
+| 967 | 1 | `public static double dockLeastWidth()` | The dock's least width, the borrow quote's (PageDock.WIDTH): what the household's books get where the window leaves less across. |
+| 974 | 16 | `public List<List<String>> dockAtLeast() throws Exception` | The open cell's books drawn new at the dock's least width (PageDock.WIDTH, the borrow quote's: what the books get where the window leaves less across), laid in the dock in place of the kept card: {its dockSpills(), it... |
+| 995 | 25 | `public List<String> dockWidest() throws Exception` | The docked books' boxes of fixed width (dockSpills()'s), each as "W px: \"words\" N px in": its width and the words that reach furthest across it from its left edge, the widest first; a measure for the record (section... |
 
-### HOUSEHOLD MONEY, THE LOWER HALF (batch UX9, slice C2b) (lines 1212-1436)
+### UX20's comparisons on the docked books (REV-HHS1 8: KeptCheck holds the card, the switch, the camera and a fresh draw... (lines 1021-1381)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1217 | 10 | `public void chip(String says) throws Exception` | The chip (a button of a chip strip) that says this, pressed: a chip is a Button with an action, not a node with a click. |
-| 1229 | 13 | `public void pressRow(String says) throws Exception` | The page's row that says this, clicked: the first words that say it with a click of their own on them or above (the open household's books say its name too, with none). |
-| 1244 | 7 | `public List<String> gridWords() throws Exception` | The wide grid's own words (the households' kinds down the side, the tiers across): the labels under the pane the books stand beside, left out of the books and the rest of the page. |
-| 1253 | 7 | `public double gridType() throws Exception` | The smallest type (px) of the wide grid's own labels, or -1 when it is not on the page. |
-| 1261 | 9 | `private void gridLabels(java.util.function.Consumer<Labeled> each)` |  |
-| 1272 | 8 | `public void fold(String name, boolean open) throws Exception` | A fold of Household money opened or shut by its name ("statement", "debt", "who"), as a click on its toggle would; the page is drawn again. |
-| 1282 | 1 | **type** `public record ShortFact(String name, String gotWords, String chip, double got)` | One kind of household in WHO GOES SHORT: its name, the words for what it got, its voucher words and its share. |
-| 1285 | 7 | `public List<ShortFact> shortRows() throws Exception` | WHO GOES SHORT's rows as the screen works them out (PeopleScreen.shortRows()). |
-| 1294 | 1 | `public static String sameShare()` | The words that say every kind got the same share (the rows are a line each). |
-| 1297 | 1 | **type** `public record MonthFact(String label, String shortName, double dollars, boolean total, boolean nothing)` | One line of the city's month as the statement has it: its words, its short name, its dollars, whether it is a total or nothing. |
-| 1300 | 7 | `public List<MonthFact> monthLines() throws Exception` | The city's month's lines as the screen works them out (PeopleScreen.monthLines()). |
-| 1309 | 7 | `public List<Object[]> lifeMoney() throws Exception` | The estates and investment taxes lines as the screen has them: {the line's words, its name in the line of nothing, dollars}. |
-| 1318 | 11 | `public List<String[]> chartSteps() throws Exception` | The steps of the waterfall drawn on the page on show ({name, dollars, "total" or ""}), empty when none is drawn. |
-| 1331 | 1 | `public int monthSteps() throws Exception` | How many steps the model's month has, whole (PeopleScreen.cityMonth()). |
-| 1334 | 3 | `public List<String> nothingSteps() throws Exception` | The names of the model's month's steps with nothing in them, as the chart's line names them. |
-| 1339 | 1 | `public static String nothingWords()` | The line that names what is $0 this month, its first words. |
-| 1342 | 1 | `public static String monthWide()` | The words of the lower half's two lines that stand for a chart and a table. |
-| 1343 | 1 | `public static String debtWide()` |  |
-| 1346 | 15 | `public List<String> wordsBetween(String from, String to) throws Exception` | The shown words standing between the first words that hold `from` and the first that hold `to` (down the sheet); empty when `from` is not on the page. |
-| 1363 | 11 | `public String[] cellOf(String label) throws Exception` | The figure and the line under a figure that says this label, in the panel's strip or in Wide's card: {value, note} (note empty for none); null when no such figure is shown. |
-| 1375 | 5 | `private static String firstWords(Node n)` |  |
-| 1382 | 7 | `public List<String[]> putBy() throws Exception` | WHAT THEY HAVE PUT BY's four figures as the screen works them out: {label, figure, line}. |
-| 1391 | 9 | `public List<String> putByChips() throws Exception` | The words of the chips under the put-by figures as the screen makes them (new nodes outside a draw), in order. |
-| 1402 | 6 | `public List<String> debtState() throws Exception` | The debt survey's filters as they stand: tier, stage, "adult" or "household", "annual" or "month". |
-| 1414 | 17 | `public String[] debtFigures() throws Exception` | The three debt figures of the survey as the model has them under the filters now: holding a card balance, the debt service ratio and late card balances, as the page writes a share. |
-| 1432 | 1 | `private static String share(double v)` |  |
-| 1435 | 1 | `public boolean hasSurvey() throws Exception` | Whether a yearly survey stands on file (the "Latest yearly survey" chip then shows it, and otherwise the month). |
+| 1024 | 3 | `public Node dockCard() throws Exception` | The docked books' card, the dock's first, or null with no books docked. |
+| 1029 | 7 | `public SankeyPane dockPane() throws Exception` | The docked books' flow, or null where none is drawn (the statement half, a kind with no flow). |
+| 1038 | 10 | `public List<javafx.scene.control.Button> dockSwitch() throws Exception` | The docked books' switch of the halves: its two buttons, The flow's and The statement's, in order (none with no books docked). |
+| 1050 | 3 | `public boolean dockStatementOn() throws Exception` | Whether the screen holds the books on their statement half (PeopleScreen.statementView). |
+| 1055 | 7 | `public List<Node> dockNodes() throws Exception` | Every node under the docked books' card, the card first; none with no books docked. |
+| 1067 | 12 | `public Object[] putDockCamera() throws Exception` | The docked flow's camera put by hand as UX20 puts Wide's - zoomed 2.5 times at a third across and half down, then panned 37 and 21 - and the page drawn again: {whether that redraw held the zoom, the camera as put}; nu... |
+| 1081 | 4 | `public String dockCamera() throws Exception` | The docked flow's camera as it stands, or null with no flow docked. |
+| 1091 | 13 | `public String dockAgainstNew() throws Exception` | The docked books against a draw of them built new (REV-HHS1 8, KeptCheck's againstNew on the dock): the kept cards' signature, then the cards drawn from a pool of nothing at the same width and laid out, their signatur... |
+| 1110 | 12 | `public double[] dockFit() throws Exception` | The dock as laid out, in the stage's frame: {its cards' height at their width, the room it has (PageDock.room()), the scroller's height, 1 where its cards are taller than its view (it scrolls) else 0, the scroller's l... |
+| 1124 | 11 | `public double dockType() throws Exception` | The least type (px) of the docked books' words, leaving out what a Sankey drawer draws (UX24's own); -1 with none docked. |
+| 1137 | 21 | `public boolean pressInDock(String words) throws Exception` | The node in the docked books that says `words` or carries them as its accessible text, clicked as the mouse clicks it; false with none. |
+| 1160 | 8 | `public double[] panelScroll() throws Exception` | How far down the panel's own scroller stands (px from its top: vvalue of the run it can travel), and the run; null where the page is not in the panel. |
+| 1173 | 21 | `public String wordInView() throws Exception` | The topmost words wholly in the panel scroller's window that its page says once (HHS1): what the eye holds while the list stays where it was (KAN1's law, Kept); null where the page is not in the panel or no such words... |
+| 1196 | 11 | `public double wordY(String text) throws Exception` | Where the panel's words `text` stand on screen now (their top, scene px), or NaN where the panel shows no such words. |
+| 1209 | 8 | `public void scrollPanel(double pixel) throws Exception` | The panel's scroller set to `pixel` from its top, and laid out. |
+| 1219 | 3 | `public String commonCell() throws Exception` | The key of the most common household, as the default books are drawn for. |
+| 1224 | 14 | `public List<String> familyCells() throws Exception` | The first working household's cell with households in it at a given stage-less key, in the grid's order: its key. |
+| 1240 | 17 | `public List<String> emptyCells() throws Exception` | Keys of cells with no household in them: a family's cell nobody is in, a row below the rule nobody is in (or that is none), and no cell at all. |
+| 1259 | 1 | `public void redraw() throws Exception` | The page on show drawn again, as a month's redraw does. |
+| 1262 | 1 | `public static String quietBooks()` | What the wide page says where no cell is open and no books are shown. |
+| 1265 | 11 | `public List<String[]> others() throws Exception` | The rows below the rule as the model has them, retired first: {label, "N of them", the month as a row says it, key, section}. |
+| 1278 | 7 | `public List<String> tierHeads() throws Exception` | The tiers the grid heads with a column, by name, and the one line that names those it leaves out (null when none). |
+| 1286 | 3 | `public String noEarners() throws Exception` |  |
+| 1291 | 7 | `public List<String> everyTier() throws Exception` | Every tier's name, those with a column or not. |
+| 1300 | 23 | `public List<String> statementWords(String key) throws Exception` | What the books of a cell must say, as the model has it: the lines' names and figures. |
+| 1325 | 17 | `public double leastTypeBetween(String from, String to) throws Exception` | The smallest type (px) of the shown labels standing between the first words that hold `from` and the first that hold `to` (down the sheet), or -1. |
+| 1344 | 1 | `public static String commonHousehold()` | What stands over the default books. |
+| 1347 | 10 | `public boolean clickable(String exact) throws Exception` | Whether a label that reads exactly this is on the page on show and clickable (it has a mouse handler or a parent that has). |
+| 1359 | 9 | `public List<Double> chipsAcross(String exact) throws Exception` | The "Household money" page's two tabs / chips in the order they stand: the shown labels reading exactly "People" and "Household money" and their y. |
+| 1370 | 1 | `public boolean perFamily() throws Exception` | Whether the page counts one household of a kind (true) or all of them. |
+| 1373 | 8 | `public void foldWho(boolean open) throws Exception` | The fold "who they are" opened or shut, as a click on its toggle would. |
 
-### THE LAND OFFICE (slice D1) (lines 1437-1625)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1442 | 1 | `public static String km2(double km2)` | A size in km² as the office writes the city's: "107.8 km²" (LandScreen.km2Figure()). |
-| 1445 | 3 | `public String priceWords(ham.citybuildersim.LandParcel p)` | An offer's price as the office writes it in the money the toggle pays in: today's local price converting, its dollar price from the vault. |
-| 1450 | 4 | `public String gapWords(ham.citybuildersim.LandParcel p)` | The money a short offer is short of, in the money the toggle pays in, as the funding page words it: the model's gap. |
-| 1456 | 6 | `public String[] best() throws Exception` | The best N as the model says it (D2): its count, how many are listed, the total in the toggle's money, the other money and the button's words. |
-| 1464 | 14 | `public List<String> worthWords() throws Exception` | The figures the worth cards say, from the model (D2): the margin's chip and its two bars, the ground's share of a House and a Bakery, and the ore card's lines while the city owns any ore or oil. |
-| 1480 | 8 | `public List<String> stripWords() throws Exception` | The strip's figures the figures row does not hold, label and value each (LandScreen.strip(): who waits, what the world asks, what investors pay). |
-| 1490 | 1 | `public String[] groundWords() throws Exception` | The ground's words for the best N now, as groundFigures() has them: the free now and its room, and what the best N leaves and its room (the last two empty with none listed). |
-| 1493 | 11 | `public double[] buttonSize(String says) throws Exception` | The size of the first visible button of the sheet that says this, width and height, or null. |
-| 1506 | 1 | `public boolean oreEmpty() throws Exception` | Whether the Ore card has nothing to say (no ore, no oil owned): the panel gives it one line. |
-| 1509 | 3 | `public void landZoning(String page) throws Exception` | The Land office's Zoning tab opened by the screen's own door (openZoning(page): null the ground, "zone:Agriculture" a zone's page), as the build screen's zoned line opens it. |
-| 1514 | 5 | `public List<Integer> funding(int n) throws Exception` | The funding page for the best `n` opened (the office itself where the city can pay them); the plots' ids. |
-| 1521 | 8 | `public List<String> fundingFacts(List<Integer> ids) throws Exception` | What the funding page says for these plots, from the model: the gap in money and the loans' names. |
-| 1531 | 7 | `public List<String> sideLabels() throws Exception` | The side chips' words, by side, and the sectors that wait for ground by name: what the office says of them. |
-| 1539 | 1 | `public List<String> waiting() throws Exception` |  |
-| 1542 | 1 | `public int[] picked() throws Exception` | The side and the place the office has picked (-1 for none). |
-| 1545 | 1 | `public static String mapDoor()` | The words the Pick on the map button, the map door, says. |
-| 1548 | 13 | `public void enterRow(String says) throws Exception` | The pointer put on the row that says this: its own hand on entering (an offer's lights it on the map). |
-| 1563 | 1 | `public int[] litOffer() throws Exception` | The offer the map draws lit for a row, {side, place}; -1 and -1 with none. |
-| 1566 | 1 | `public static String fundIt()` | The words of the one pill when the money is short. |
-| 1569 | 3 | `public void landShort(String paper, int bought, int asked) throws Exception` | A buy that fell short, said by the door the "Not bought" page had (UX21 S7b: it shows the office, with the red line, on the ground). |
-| 1574 | 3 | `public boolean[] landSays() throws Exception` | What the office still says of a short buy, and whether it says a funding is unfolded: {a short buy, a funding}. |
-| 1579 | 7 | `public void landSettled() throws Exception` | The office let go of the short buy and the funding it was saying (the next buy or the month's turn does it), and drawn again. |
-| 1591 | 18 | `public boolean clickOffer(int side, int place) throws Exception` | A click on the free ground of an offer, on the map beside the panel (MapView.clickOnPlot()): of the plots in its box the first whose owner is that offer (LandMap.pick()). |
-| 1611 | 14 | `public boolean clickCity() throws Exception` | A click on a plot of the city's own ground, on the map beside the panel: true when the map took it as an offer's (it must not). |
-
-### UX20, SLICE H-A1: People's head, alarms and groups; Household money's matrix, its books and its flow (new readers; no... (lines 1626-1921)
+### HOUSEHOLD MONEY, THE LOWER HALF (batch UX9, slice C2b) (lines 1382-1606)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1631 | 5 | `private static List<String> iconsIn(Node n)` | The SVG paths of the icons drawn in a subtree. |
-| 1638 | 7 | `private Labeled firstLabel(String text, boolean start)` | The first shown label that reads exactly this (or, `start`, starts with it), or null. |
-| 1647 | 10 | `public List<String> iconsBeside(String text, boolean start) throws Exception` | The icons of the nearest row or column that holds the first shown label reading exactly this (or starting with it): within three levels above it, empty when it has none. |
-| 1659 | 9 | `public String tipNear(String exact) throws Exception` | The tooltip of the nearest node at or above the first shown label that reads exactly this, or null. |
-| 1670 | 1 | **type** `public record AlarmFacts(String kind, int level, String icon, String tone, String figure, String line, Stri...` | One of the town's alarms as People finds them (PeopleScreen.alarms()): the page draws the first three. |
-| 1672 | 7 | `public List<AlarmFacts> alarms() throws Exception` |  |
-| 1681 | 12 | `public void pressStarting(String start) throws Exception` | The first shown label that starts with these words, clicked through the nearest node above it with a click of its own (a door, "light the homes on the map"). |
-| 1695 | 3 | `public String[] servicesAt() throws Exception` | Where Services stands, {the screen, the system, the page}, and where Policy does. |
-| 1699 | 3 | `public String[] policyAt() throws Exception` |  |
-| 1704 | 1 | `public static String overviewPage()` | Services' overview page, as a door names it. |
-| 1707 | 1 | `public ham.citybuildersim.MapBuildings.Lit litNow() throws Exception` | What the map has lit (null for none), and the words of its legend. |
-| 1709 | 8 | `public List<String> legendWords() throws Exception` |  |
-| 1719 | 1 | **type** `public record MatrixRow(int line, boolean band, String name, List<String> icons, List<String> cells, List<S...` | One row of the matrix grid as drawn: its line, whether it is a band's head, its name and icons, then each tier column's words, tooltip and style. |
-| 1722 | 1 | **type** `public record MatrixHead(int column, String name, String wage, List<String> icons)` | A tier's head over its column: its words, its wage line and its icons. |
-| 1724 | 8 | `private GridPane matrixGrid()` |  |
-| 1733 | 1 | `private static int at(Integer i)` |  |
-| 1735 | 27 | `public List<MatrixRow> matrixRows() throws Exception` |  |
-| 1763 | 13 | `public List<MatrixHead> matrixHeads() throws Exception` |  |
-| 1778 | 8 | `public void pressMatrix(int line, int column) throws Exception` | A cell of the matrix clicked as the mouse clicks it (its line, its column in the grid), or a tier's head (line 0). |
-| 1788 | 1 | `public boolean coverView() throws Exception` | Whether the matrix shows its months of cover, and the words a cell says of a number of months (null for none: blank). |
-| 1790 | 1 | `public static String coverWords(double months)` |  |
-| 1793 | 1 | `public static String matrixShapeName(ham.citybuildersim.FamilyStructure shape, boolean wide)` | A shape's name as the matrix's rows say it: whole in Wide, short in the panel. |
-| 1796 | 4 | `public static String washOf(boolean red)` | The start of the wash's rgba for the verdict's red, or its green: a cell's style holds it when the cell is on that side of the scale. |
-| 1802 | 1 | `public String costWords(double dollars) throws Exception` | The cost words as a statement line says a figure of dollars. |
-| 1805 | 16 | `public double leastTypeOutsideFlow(String from, String to) throws Exception` | The smallest type (px) of the shown labels from the first that starts with `from` down to the first that starts with `to` (-1: none), leaving out what a Sankey drawer draws. |
-| 1823 | 13 | `public double booksTypeWide() throws Exception` | The smallest type (px) of the books beside Wide's matrix (the second half of the page's Books pane), leaving out what a Sankey drawer draws; -1 where there are none. |
-| 1838 | 4 | `private static boolean inFlow(Node n)` | Whether a node is drawn by a Sankey drawer (UX24's own labels, SankeyCheck's to guard). |
-| 1844 | 1 | `public static String coverViewName()` | The matrix's two views and the books' two halves, as the switches name them. |
-| 1845 | 1 | `public static String leftViewName()` |  |
-| 1846 | 1 | `public static String flowHalf()` |  |
-| 1847 | 1 | `public static String statementHalf()` |  |
-| 1850 | 1 | `public boolean peopleFoldOpen(String key) throws Exception` | Whether a fold of People's Wide page ("today-homes") is open. |
-| 1853 | 8 | `public void foldPeople(String key, boolean open) throws Exception` | A fold of People's Wide page ("today-work") opened or shut, as a click on its toggle would; the page is drawn again. |
-| 1866 | 12 | `public boolean pressFlowNode(String key) throws Exception` | The box of the shown flow's node with this key (HouseholdFlow's keys) clicked once, as the player's click opens its door (REV-UX20, P2). |
-| 1880 | 1 | `public String governmentPage() throws Exception` | The Government page open (GovernmentScreen's govPage), whatever screen is on show. |
-| 1886 | 13 | `public double[] homesInView() throws Exception` | Where People's homes group stands in its scroller (REV-UX20, P2): {its top's distance below the viewport's top, the viewport's height, the scroller's vvalue}; null when the group is not on show. |
-| 1901 | 11 | `public String homesTitle() throws Exception` | The first words the group homesInView() measures says, its head's title (REV-UX20's delta look: the field is the homes group, not another); null when it is not on show. |
-| 1914 | 7 | `public boolean hasFlow() throws Exception` | Whether the page on show carries a Sankey drawing. |
+| 1387 | 10 | `public void chip(String says) throws Exception` | The chip (a button of a chip strip) that says this, pressed: a chip is a Button with an action, not a node with a click. |
+| 1399 | 13 | `public void pressRow(String says) throws Exception` | The page's row that says this, clicked: the first words that say it with a click of their own on them or above (the open household's books say its name too, with none). |
+| 1414 | 7 | `public List<String> gridWords() throws Exception` | The wide grid's own words (the households' kinds down the side, the tiers across): the labels under the pane the books stand beside, left out of the books and the rest of the page. |
+| 1423 | 7 | `public double gridType() throws Exception` | The smallest type (px) of the wide grid's own labels, or -1 when it is not on the page. |
+| 1431 | 9 | `private void gridLabels(java.util.function.Consumer<Labeled> each)` |  |
+| 1442 | 8 | `public void fold(String name, boolean open) throws Exception` | A fold of Household money opened or shut by its name ("statement", "debt", "who"), as a click on its toggle would; the page is drawn again. |
+| 1452 | 1 | **type** `public record ShortFact(String name, String gotWords, String chip, double got)` | One kind of household in WHO GOES SHORT: its name, the words for what it got, its voucher words and its share. |
+| 1455 | 7 | `public List<ShortFact> shortRows() throws Exception` | WHO GOES SHORT's rows as the screen works them out (PeopleScreen.shortRows()). |
+| 1464 | 1 | `public static String sameShare()` | The words that say every kind got the same share (the rows are a line each). |
+| 1467 | 1 | **type** `public record MonthFact(String label, String shortName, double dollars, boolean total, boolean nothing)` | One line of the city's month as the statement has it: its words, its short name, its dollars, whether it is a total or nothing. |
+| 1470 | 7 | `public List<MonthFact> monthLines() throws Exception` | The city's month's lines as the screen works them out (PeopleScreen.monthLines()). |
+| 1479 | 7 | `public List<Object[]> lifeMoney() throws Exception` | The estates and investment taxes lines as the screen has them: {the line's words, its name in the line of nothing, dollars}. |
+| 1488 | 11 | `public List<String[]> chartSteps() throws Exception` | The steps of the waterfall drawn on the page on show ({name, dollars, "total" or ""}), empty when none is drawn. |
+| 1501 | 1 | `public int monthSteps() throws Exception` | How many steps the model's month has, whole (PeopleScreen.cityMonth()). |
+| 1504 | 3 | `public List<String> nothingSteps() throws Exception` | The names of the model's month's steps with nothing in them, as the chart's line names them. |
+| 1509 | 1 | `public static String nothingWords()` | The line that names what is $0 this month, its first words. |
+| 1512 | 1 | `public static String monthWide()` | The words of the lower half's two lines that stand for a chart and a table. |
+| 1513 | 1 | `public static String debtWide()` |  |
+| 1516 | 15 | `public List<String> wordsBetween(String from, String to) throws Exception` | The shown words standing between the first words that hold `from` and the first that hold `to` (down the sheet); empty when `from` is not on the page. |
+| 1533 | 11 | `public String[] cellOf(String label) throws Exception` | The figure and the line under a figure that says this label, in the panel's strip or in Wide's card: {value, note} (note empty for none); null when no such figure is shown. |
+| 1545 | 5 | `private static String firstWords(Node n)` |  |
+| 1552 | 7 | `public List<String[]> putBy() throws Exception` | WHAT THEY HAVE PUT BY's four figures as the screen works them out: {label, figure, line}. |
+| 1561 | 9 | `public List<String> putByChips() throws Exception` | The words of the chips under the put-by figures as the screen makes them (new nodes outside a draw), in order. |
+| 1572 | 6 | `public List<String> debtState() throws Exception` | The debt survey's filters as they stand: tier, stage, "adult" or "household", "annual" or "month". |
+| 1584 | 17 | `public String[] debtFigures() throws Exception` | The three debt figures of the survey as the model has them under the filters now: holding a card balance, the debt service ratio and late card balances, as the page writes a share. |
+| 1602 | 1 | `private static String share(double v)` |  |
+| 1605 | 1 | `public boolean hasSurvey() throws Exception` | Whether a yearly survey stands on file (the "Latest yearly survey" chip then shows it, and otherwise the month). |
 
-### UX20, slice H-B: Services > Health and Education's new pages (lines 1922-1970)
+### THE LAND OFFICE (slice D1) (lines 1607-1795)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1927 | 1 | `public boolean inPanel() throws Exception` | Whether the page on show is drawn in the panel (and not laid wide). |
-| 1930 | 1 | `public static String pct(double share)` | A share as Services writes it ("86%"), and a factor ("x0.0262"). |
-| 1932 | 1 | `public static String times(double factor)` |  |
-| 1935 | 3 | `public void openServices(String area, String page) throws Exception` | A system's page opened by the door a link's code uses (ServicesScreen.open): a page name of today, or an old one that has gone to a new home. |
-| 1940 | 1 | `public static int wouldComeRows()` | The most unbuilt schools the Education overview's group draws as rows (the rest are one line). |
-| 1943 | 1 | `public static List<String> policyWagePages()` | The pages of Policy > Wages. |
-| 1946 | 16 | `public int picturesBelow(String label) throws Exception` | How many charts, rings and bars the page on show draws below the first label that reads exactly this (the sheet's figures row, above its tabs, draws its own); -1 with no such label. |
-| 1964 | 6 | `public double peopleWorkOpen(ham.citybuildersim.WageBand band) throws Exception` | The posts open to a band as People > Work's ladder has them (PeopleScreen.ladder(): the rung's open), or -1. |
+| 1612 | 1 | `public static String km2(double km2)` | A size in km² as the office writes the city's: "107.8 km²" (LandScreen.km2Figure()). |
+| 1615 | 3 | `public String priceWords(ham.citybuildersim.LandParcel p)` | An offer's price as the office writes it in the money the toggle pays in: today's local price converting, its dollar price from the vault. |
+| 1620 | 4 | `public String gapWords(ham.citybuildersim.LandParcel p)` | The money a short offer is short of, in the money the toggle pays in, as the funding page words it: the model's gap. |
+| 1626 | 6 | `public String[] best() throws Exception` | The best N as the model says it (D2): its count, how many are listed, the total in the toggle's money, the other money and the button's words. |
+| 1634 | 14 | `public List<String> worthWords() throws Exception` | The figures the worth cards say, from the model (D2): the margin's chip and its two bars, the ground's share of a House and a Bakery, and the ore card's lines while the city owns any ore or oil. |
+| 1650 | 8 | `public List<String> stripWords() throws Exception` | The strip's figures the figures row does not hold, label and value each (LandScreen.strip(): who waits, what the world asks, what investors pay). |
+| 1660 | 1 | `public String[] groundWords() throws Exception` | The ground's words for the best N now, as groundFigures() has them: the free now and its room, and what the best N leaves and its room (the last two empty with none listed). |
+| 1663 | 11 | `public double[] buttonSize(String says) throws Exception` | The size of the first visible button of the sheet that says this, width and height, or null. |
+| 1676 | 1 | `public boolean oreEmpty() throws Exception` | Whether the Ore card has nothing to say (no ore, no oil owned): the panel gives it one line. |
+| 1679 | 3 | `public void landZoning(String page) throws Exception` | The Land office's Zoning tab opened by the screen's own door (openZoning(page): null the ground, "zone:Agriculture" a zone's page), as the build screen's zoned line opens it. |
+| 1684 | 5 | `public List<Integer> funding(int n) throws Exception` | The funding page for the best `n` opened (the office itself where the city can pay them); the plots' ids. |
+| 1691 | 8 | `public List<String> fundingFacts(List<Integer> ids) throws Exception` | What the funding page says for these plots, from the model: the gap in money and the loans' names. |
+| 1701 | 7 | `public List<String> sideLabels() throws Exception` | The side chips' words, by side, and the sectors that wait for ground by name: what the office says of them. |
+| 1709 | 1 | `public List<String> waiting() throws Exception` |  |
+| 1712 | 1 | `public int[] picked() throws Exception` | The side and the place the office has picked (-1 for none). |
+| 1715 | 1 | `public static String mapDoor()` | The words the Pick on the map button, the map door, says. |
+| 1718 | 13 | `public void enterRow(String says) throws Exception` | The pointer put on the row that says this: its own hand on entering (an offer's lights it on the map). |
+| 1733 | 1 | `public int[] litOffer() throws Exception` | The offer the map draws lit for a row, {side, place}; -1 and -1 with none. |
+| 1736 | 1 | `public static String fundIt()` | The words of the one pill when the money is short. |
+| 1739 | 3 | `public void landShort(String paper, int bought, int asked) throws Exception` | A buy that fell short, said by the door the "Not bought" page had (UX21 S7b: it shows the office, with the red line, on the ground). |
+| 1744 | 3 | `public boolean[] landSays() throws Exception` | What the office still says of a short buy, and whether it says a funding is unfolded: {a short buy, a funding}. |
+| 1749 | 7 | `public void landSettled() throws Exception` | The office let go of the short buy and the funding it was saying (the next buy or the month's turn does it), and drawn again. |
+| 1761 | 18 | `public boolean clickOffer(int side, int place) throws Exception` | A click on the free ground of an offer, on the map beside the panel (MapView.clickOnPlot()): of the plots in its box the first whose owner is that offer (LandMap.pick()). |
+| 1781 | 14 | `public boolean clickCity() throws Exception` | A click on a plot of the city's own ground, on the map beside the panel: true when the map took it as an offer's (it must not). |
+
+### UX20, SLICE H-A1: People's head, alarms and groups; Household money's matrix, its books and its flow (new readers; no... (lines 1796-2091)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1801 | 5 | `private static List<String> iconsIn(Node n)` | The SVG paths of the icons drawn in a subtree. |
+| 1808 | 7 | `private Labeled firstLabel(String text, boolean start)` | The first shown label that reads exactly this (or, `start`, starts with it), or null. |
+| 1817 | 10 | `public List<String> iconsBeside(String text, boolean start) throws Exception` | The icons of the nearest row or column that holds the first shown label reading exactly this (or starting with it): within three levels above it, empty when it has none. |
+| 1829 | 9 | `public String tipNear(String exact) throws Exception` | The tooltip of the nearest node at or above the first shown label that reads exactly this, or null. |
+| 1840 | 1 | **type** `public record AlarmFacts(String kind, int level, String icon, String tone, String figure, String line, Stri...` | One of the town's alarms as People finds them (PeopleScreen.alarms()): the page draws the first three. |
+| 1842 | 7 | `public List<AlarmFacts> alarms() throws Exception` |  |
+| 1851 | 12 | `public void pressStarting(String start) throws Exception` | The first shown label that starts with these words, clicked through the nearest node above it with a click of its own (a door, "light the homes on the map"). |
+| 1865 | 3 | `public String[] servicesAt() throws Exception` | Where Services stands, {the screen, the system, the page}, and where Policy does. |
+| 1869 | 3 | `public String[] policyAt() throws Exception` |  |
+| 1874 | 1 | `public static String overviewPage()` | Services' overview page, as a door names it. |
+| 1877 | 1 | `public ham.citybuildersim.MapBuildings.Lit litNow() throws Exception` | What the map has lit (null for none), and the words of its legend. |
+| 1879 | 8 | `public List<String> legendWords() throws Exception` |  |
+| 1889 | 1 | **type** `public record MatrixRow(int line, boolean band, String name, List<String> icons, List<String> cells, List<S...` | One row of the matrix grid as drawn: its line, whether it is a band's head, its name and icons, then each tier column's words, tooltip and style. |
+| 1892 | 1 | **type** `public record MatrixHead(int column, String name, String wage, List<String> icons)` | A tier's head over its column: its words, its wage line and its icons. |
+| 1894 | 8 | `private GridPane matrixGrid()` |  |
+| 1903 | 1 | `private static int at(Integer i)` |  |
+| 1905 | 27 | `public List<MatrixRow> matrixRows() throws Exception` |  |
+| 1933 | 13 | `public List<MatrixHead> matrixHeads() throws Exception` |  |
+| 1948 | 8 | `public void pressMatrix(int line, int column) throws Exception` | A cell of the matrix clicked as the mouse clicks it (its line, its column in the grid), or a tier's head (line 0). |
+| 1958 | 1 | `public boolean coverView() throws Exception` | Whether the matrix shows its months of cover, and the words a cell says of a number of months (null for none: blank). |
+| 1960 | 1 | `public static String coverWords(double months)` |  |
+| 1963 | 1 | `public static String matrixShapeName(ham.citybuildersim.FamilyStructure shape, boolean wide)` | A shape's name as the matrix's rows say it: whole in Wide, short in the panel. |
+| 1966 | 4 | `public static String washOf(boolean red)` | The start of the wash's rgba for the verdict's red, or its green: a cell's style holds it when the cell is on that side of the scale. |
+| 1972 | 1 | `public String costWords(double dollars) throws Exception` | The cost words as a statement line says a figure of dollars. |
+| 1975 | 16 | `public double leastTypeOutsideFlow(String from, String to) throws Exception` | The smallest type (px) of the shown labels from the first that starts with `from` down to the first that starts with `to` (-1: none), leaving out what a Sankey drawer draws. |
+| 1993 | 13 | `public double booksTypeWide() throws Exception` | The smallest type (px) of the books beside Wide's matrix (the second half of the page's Books pane), leaving out what a Sankey drawer draws; -1 where there are none. |
+| 2008 | 4 | `private static boolean inFlow(Node n)` | Whether a node is drawn by a Sankey drawer (UX24's own labels, SankeyCheck's to guard). |
+| 2014 | 1 | `public static String coverViewName()` | The matrix's two views and the books' two halves, as the switches name them. |
+| 2015 | 1 | `public static String leftViewName()` |  |
+| 2016 | 1 | `public static String flowHalf()` |  |
+| 2017 | 1 | `public static String statementHalf()` |  |
+| 2020 | 1 | `public boolean peopleFoldOpen(String key) throws Exception` | Whether a fold of People's Wide page ("today-homes") is open. |
+| 2023 | 8 | `public void foldPeople(String key, boolean open) throws Exception` | A fold of People's Wide page ("today-work") opened or shut, as a click on its toggle would; the page is drawn again. |
+| 2036 | 12 | `public boolean pressFlowNode(String key) throws Exception` | The box of the shown flow's node with this key (HouseholdFlow's keys) clicked once, as the player's click opens its door (REV-UX20, P2). |
+| 2050 | 1 | `public String governmentPage() throws Exception` | The Government page open (GovernmentScreen's govPage), whatever screen is on show. |
+| 2056 | 13 | `public double[] homesInView() throws Exception` | Where People's homes group stands in its scroller (REV-UX20, P2): {its top's distance below the viewport's top, the viewport's height, the scroller's vvalue}; null when the group is not on show. |
+| 2071 | 11 | `public String homesTitle() throws Exception` | The first words the group homesInView() measures says, its head's title (REV-UX20's delta look: the field is the homes group, not another); null when it is not on show. |
+| 2084 | 7 | `public boolean hasFlow() throws Exception` | Whether the page on show carries a Sankey drawing. |
+
+### UX20, slice H-B: Services > Health and Education's new pages (lines 2092-2140)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2097 | 1 | `public boolean inPanel() throws Exception` | Whether the page on show is drawn in the panel (and not laid wide). |
+| 2100 | 1 | `public static String pct(double share)` | A share as Services writes it ("86%"), and a factor ("x0.0262"). |
+| 2102 | 1 | `public static String times(double factor)` |  |
+| 2105 | 3 | `public void openServices(String area, String page) throws Exception` | A system's page opened by the door a link's code uses (ServicesScreen.open): a page name of today, or an old one that has gone to a new home. |
+| 2110 | 1 | `public static int wouldComeRows()` | The most unbuilt schools the Education overview's group draws as rows (the rest are one line). |
+| 2113 | 1 | `public static List<String> policyWagePages()` | The pages of Policy > Wages. |
+| 2116 | 16 | `public int picturesBelow(String label) throws Exception` | How many charts, rings and bars the page on show draws below the first label that reads exactly this (the sheet's figures row, above its tabs, draws its own); -1 with no such label. |
+| 2134 | 6 | `public double peopleWorkOpen(ham.citybuildersim.WageBand band) throws Exception` | The posts open to a band as People > Work's ladder has them (PeopleScreen.ladder(): the rung's open), or -1. |
 
