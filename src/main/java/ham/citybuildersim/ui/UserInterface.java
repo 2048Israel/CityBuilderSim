@@ -7058,9 +7058,9 @@ public class UserInterface extends Application {
      * anywhere in the window holds the clock's redraw, and the release lets
      * it go once the release - and the click the scene makes of it - has
      * been delivered (a runLater, after both). Filters, so a node that
-     * consumes the event still counts. A move with no button down, or the
-     * window losing the focus, lets go as well, so a release the window
-     * never saw cannot hold the screen still for ever.
+     * consumes the event still counts. A move with no button down, the
+     * window losing the focus, or the window hidden, lets go as well, so a
+     * release the window never saw cannot hold the screen still for ever.
      *
      * A press that takes its own node out of the window (the tour's last ring: its layer goes in the press) has its release sent
      * to that node apart from the window (Scene.MouseHandler, JavaFX 21: the gesture keeps the press's node, and retargets only a
@@ -7079,6 +7079,7 @@ public class UserInterface extends Application {
         scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, this::released);
         scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_MOVED, e -> letAllGo());
         stage.focusedProperty().addListener((o, was, now) -> { if (!now) letAllGo(); });
+        stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, e -> letAllGo());     // closed with a button down and the focus already gone (REV-TOUR2 delta 8)
     }
 
     /**

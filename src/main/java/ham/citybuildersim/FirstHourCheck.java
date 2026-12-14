@@ -88,9 +88,10 @@ import java.util.Set;
  *      decisions, the preset, the orders on Build, what is built). Each pair is named; a pair no hands carry across says why.
  *   9. The fence reads the window (REV-TOUR2 delta 4): Enter held on the founding search's hit founds nothing once Enter is
  *      Found's; Esc held closes the borrow ticket, the console's card or the wide sheet and nothing more; a release the window
- *      is never sent (the last ring's layer gone in its own press, clicked in its middle and on a corner of its box, on the
- *      shade) leaves nothing that holds a fresh key, nor the clock's redraw (deltas 6 and 7); every point of the ring's box
- *      lands in the tour's layer; a press of another button while one from before is down is held back.
+ *      is never sent (the last ring's layer gone in its own press) leaves nothing that holds a fresh key, nor the clock's
+ *      redraw (deltas 6 and 7); every point of the ring's box lands in the tour's layer, and a click on its line or in its
+ *      corners leaves the card and the clock as they were (delta 8); a press of another button while one from before is
+ *      down is held back.
  *  10. The fence's two rules, where no list of what a key means would look (REV-TOUR2 delta 5): Esc held on Build's category
  *      steps up once and on a popover closes it alone; Enter held while the land office prices a pick, or while Random spot
  *      measures, buys and founds nothing when the answer lands; a double-click on "+ 13 more", a letter's head, the console's
@@ -98,7 +99,8 @@ import java.util.Set;
  *      shade leave no filter on it; and the bench routes the pointer and the keyboard as JavaFX does: a click to what the
  *      pointer was on before its release and the press's node (what it hung from, where the release took it out: delta 6),
  *      a second button's press to the first's node, the search typed a key at a time, and a node taken out and put back after
- *      its press never given the gesture back (delta 7); a release and a second press in one turn leave the second held.
+ *      its press never given the gesture back (delta 7); a release and a second press in one turn leave the second held; a
+ *      press whose consuming layer goes in it is let go at its release, and the window hidden lets a press go (delta 8).
  *   Where cbs.tour.pictures names a folder, section 5 writes a PNG of every card, section 4 one of the offer, and sections 1 to 3
  *   the first five minutes: the founding page as it opens, the opening policies with the defaults button, the advice box at
  *   the founding month and on the played city.
@@ -1976,7 +1978,7 @@ public class FirstHourCheck {
     static final String FOUND_IT = "Found the city", AS_IT_STANDS = "Start as it stands";
     static final Target RING = b -> { double[] r = b.stand().ring(); return r == null ? null : new double[] {r[0] + r[2] / 2, r[1] + r[3] / 2}; };
 
-    /** A ring's box (x, y, width, height, as stand().ring() gives it) at nine points: its middle, its four sides 1 px in, on the stroke, and its four corners 2 px in. */
+    /** A ring's box (x, y, width, height, as stand().ring() gives it) at nine points: its middle, its four sides 1 px in, on the line, and its four corners 2 px in. */
     static double[][] ringPoints(double[] r) {
         double x = r[0], y = r[1], w = r[2], h = r[3];
         return new double[][] {{x + w / 2, y + h / 2}, {x + w / 2, y + 1}, {x + w / 2, y + h - 1}, {x + 1, y + h / 2}, {x + w - 1, y + h / 2},
@@ -2231,12 +2233,23 @@ public class FirstHourCheck {
             b.until(GOAL_BACK_MS, () -> FirstHour.PLAY_CONTROL.equals(b.stand().control()));
             double[] last = RING.at(b);
             if (last == null) last = new double[] {0, 0};
-            // Every point of the ring's box lands in the tour's layer: its middle and its stroke on the layer, its corners on the shade's rounded edge (delta 7).
+            // Every point of the ring's box lands in the tour's layer: its middle and its line on the layer, its corners on the shade's rounded edge (delta 7).
             double[] box = b.stand().ring();
             List<String> lands = new ArrayList<>();
             if (box != null) for (double[] p : ringPoints(box)) lands.add(b.landsOn(p[0], p[1]));
-            check("every point of the last ring's box, its middle, its stroke and its corners, lands in the tour's layer: on the layer, or on its shade at the corners",
+            check("every point of the last ring's box, its middle, its line and its corners, lands in the tour's layer: on the layer, or on its shade at the corners",
                     lands.size() == 9 && lands.stream().allMatch(l -> l != null && l.startsWith(FirstHourBench.tourLayerId())), lands.toString());
+            // Only the ring's opening is the card's button: a click on its line or in its corners does nothing (delta 8).
+            int lastCard = b.tourIndex();
+            List<String> moved = new ArrayList<>();
+            double[][] points = box == null ? new double[0][] : ringPoints(box);
+            for (int i = 1; i < points.length; i++) {
+                double[] p = points[i];
+                b.clickAt(p[0], p[1], 1);
+                if (!b.tourUp() || b.tourIndex() != lastCard || b.running() || b.pressHeld()) moved.add((int) (p[0] - box[0]) + "," + (int) (p[1] - box[1]));
+            }
+            check("a click on the last ring's line or in its corners, at the eight points off its middle, leaves the card and the clock as they were",
+                    box != null && moved.isEmpty() && b.tourUp() && b.tourIndex() == lastCard, "moved at " + moved + ", card " + b.tourIndex() + " of " + lastCard);
             b.clickAt(last[0], last[1], 1);
             boolean held = b.pressHeld();
             quietly(() -> { b.clock(false, 0); return null; });
@@ -2262,18 +2275,6 @@ public class FirstHourCheck {
 
             // Esc held on a popup or a sheet the screen's name does not change for (finding 4), the hand let go first, so nothing is down.
             b.releaseAt(ring[0], ring[1], javafx.scene.input.MouseButton.PRIMARY);
-            // The last ring again, clicked at a corner of its box: the press lands on the shade, whose layer goes in it and consumes the release (delta 7).
-            toFirstCard(b);
-            toLastCard(b, g);
-            quietly(() -> { b.clock(false, 0); b.mapKey(); return null; });
-            b.until(GOAL_BACK_MS, () -> FirstHour.PLAY_CONTROL.equals(b.stand().control()));
-            double[] edge = b.stand().ring();
-            String corner = edge == null ? null : b.landsOn(edge[0] + 2, edge[1] + 2);
-            if (edge != null) b.clickAt(edge[0] + 2, edge[1] + 2, 1);
-            boolean cornerHeld = b.pressHeld();
-            check("a click on a corner of the last ring's box, on the tour's shade, ends the tour, and its release lets the window's press go before the pointer moves",
-                    edge != null && corner != null && !corner.equals(FirstHourBench.tourLayerId()) && !b.tourUp() && !cornerHeld,
-                    corner + ", tour " + b.tourUp() + ", press held " + cornerHeld);
             b.toGround();
             String ground = b.screen();
             String[] popups = {"the borrow ticket", "the console's card"};
@@ -2459,6 +2460,13 @@ public class FirstHourCheck {
         List<String> went = b.pressPutBackRelease();
         check("the bench sends a release as the scene does: a node taken out and put back after its press does not get the gesture back, the release goes to what it hung from",
                 went.equals(List.of("MOUSE_PRESSED bench-spot", "MOUSE_RELEASED bench-scratch")), went.toString());
+
+        // Delta 8: a layer that consumes every pointer event, as the tour's does, taken out in a press on it; the window hidden with a button down.
+        boolean takenHeld = b.heldAfterPressTakesItsLayer();
+        check("a press whose consuming layer goes in it is let go at its release, sent out of the window: no button counts as down after", !takenHeld);
+        int[] hidden = b.pressThenHidden();
+        check("the window hidden with a button down, as closing it does, lets the press go and takes its release filters off the pressed node",
+                hidden[0] > 0 && hidden[1] == 0 && hidden[2] == 0, hidden[0] + " filters while down, held " + hidden[1] + ", " + hidden[2] + " filters after");
     }
 
     /** The tour left (skipped, where it is up), the menu opened and New city pressed: the founding page, lit. */

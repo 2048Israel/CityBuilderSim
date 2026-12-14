@@ -350,11 +350,12 @@ final class Tour {
         layer.getChildren().addAll(shade, ring, card);
 
         // Everything lands on the layer: the card's own buttons and switch are the only nodes that are let have a press, a scroll goes nowhere.
+        // A press in the ring's opening is the card's button; one on its line or in the box's corners is the shade's, and does nothing (REV-TOUR2 delta 8).
         layer.addEventFilter(MouseEvent.ANY, e -> {
             if (inCard(e.getTarget())) return;
             e.consume();
             if (e.getEventType() == MouseEvent.MOUSE_PRESSED && e.getButton() == MouseButton.PRIMARY && mode == Mode.STOP && ringBox != null
-                    && ringBox.contains(e.getSceneX(), e.getSceneY())) press();
+                    && inOpening(ringBox, e.getSceneX(), e.getSceneY())) press();
         });
         layer.addEventFilter(ScrollEvent.ANY, e -> e.consume());
         layer.addEventFilter(ContextMenuEvent.ANY, e -> e.consume());
@@ -388,6 +389,15 @@ final class Tour {
         buildCard(c);
         placedFor = null;
         place();
+    }
+
+    /** Whether a point is in a ring's opening: inside its line, the line's inner edge rounded as the line is (RING_RADIUS less half of RING_WIDTH). */
+    static boolean inOpening(javafx.geometry.Bounds box, double x, double y) {
+        double in = RING_WIDTH / 2, r = RING_RADIUS - in;
+        double x0 = box.getMinX() + in, y0 = box.getMinY() + in, x1 = box.getMaxX() - in, y1 = box.getMaxY() - in;
+        if (!(x > x0 && x < x1 && y > y0 && y < y1)) return false;
+        double dx = x - Math.max(x0 + r, Math.min(x, x1 - r)), dy = y - Math.max(y0 + r, Math.min(y, y1 - r));
+        return dx * dx + dy * dy < r * r;
     }
 
     /** The last card's button: the tour over, and the clock started at the speed it had. */

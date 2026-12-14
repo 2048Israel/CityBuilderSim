@@ -1024,24 +1024,28 @@ public final class FirstHourBench {
     public int shadeReleaseFilters() throws Exception {
         return read(() -> {
             Node shade = shade();
-            if (shade == null) return -1;
-            Object dispatcher = shade.getEventDispatcher();
-            Object manager = dispatcher.getClass().getMethod("getEventHandlerManager").invoke(dispatcher);
-            Field map = manager.getClass().getDeclaredField("eventHandlerMap");
-            map.setAccessible(true);
-            Object handlers = ((java.util.Map<?, ?>) map.get(manager)).get(MouseEvent.MOUSE_RELEASED);
-            if (handlers == null) return 0;
-            Field first = handlers.getClass().getDeclaredField("firstRecord");
-            first.setAccessible(true);
-            int n = 0;
-            for (Object r = first.get(handlers); r != null; ) {
-                if (r.getClass().getSimpleName().contains("Filter")) n++;
-                Field next = r.getClass().getSuperclass().getDeclaredField("nextRecord");
-                next.setAccessible(true);
-                r = next.get(r);
-            }
-            return n;
+            return shade == null ? -1 : releaseFilters(shade);
         });
+    }
+
+    /** How many filters for the pointer's release a node carries, as JavaFX keeps them (the node's EventHandlerManager). */
+    private static int releaseFilters(Node node) throws ReflectiveOperationException {
+        Object dispatcher = node.getEventDispatcher();
+        Object manager = dispatcher.getClass().getMethod("getEventHandlerManager").invoke(dispatcher);
+        Field map = manager.getClass().getDeclaredField("eventHandlerMap");
+        map.setAccessible(true);
+        Object handlers = ((java.util.Map<?, ?>) map.get(manager)).get(MouseEvent.MOUSE_RELEASED);
+        if (handlers == null) return 0;
+        Field first = handlers.getClass().getDeclaredField("firstRecord");
+        first.setAccessible(true);
+        int n = 0;
+        for (Object r = first.get(handlers); r != null; ) {
+            if (r.getClass().getSimpleName().contains("Filter")) n++;
+            Field next = r.getClass().getSuperclass().getDeclaredField("nextRecord");
+            next.setAccessible(true);
+            r = next.get(r);
+        }
+        return n;
     }
 
     /** From here, each press, click and typed character the window's own filters hear, by its type and what it went to (describe()); heard() ends it and says them. */
@@ -1288,6 +1292,49 @@ public final class FirstHourBench {
         });
         settle();
         return held;
+    }
+
+    /**
+     * A press on a scratch spot whose layer consumes every pointer event and takes itself out of the window in the press, as the
+     * tour's does: whether the window still counts the press down once the release, sent to the spot out of the window,
+     * has gone and its runLater has run.
+     */
+    public boolean heldAfterPressTakesItsLayer() throws Exception {
+        FollowBench.fx(() -> {
+            javafx.scene.layout.Region spot = scratchSpot();
+            javafx.scene.layout.Pane layer = (javafx.scene.layout.Pane) spot.getParent();
+            layer.addEventFilter(MouseEvent.ANY, e -> {
+                if (e.getEventType() == MouseEvent.MOUSE_PRESSED) ui.windowStack.getChildren().remove(layer);
+                e.consume();
+            });
+            press(SPOT, SPOT, javafx.scene.input.MouseButton.PRIMARY, 1);
+            release(SPOT, SPOT, javafx.scene.input.MouseButton.PRIMARY, 1, false);
+            return null;
+        });
+        boolean held = read(() -> ui.replayPressHeld());
+        settle();
+        return held;
+    }
+
+    /**
+     * A press on a scratch spot left down, then the window hidden, as Stage.close() hides it (its WINDOW_HIDDEN): the release
+     * filters on the spot while it is down; whether the window still counts it down after; and the filters left on the spot.
+     */
+    public int[] pressThenHidden() throws Exception {
+        int[] seen = new int[3];
+        FollowBench.fx(() -> {
+            javafx.scene.layout.Region spot = scratchSpot();
+            press(SPOT, SPOT, javafx.scene.input.MouseButton.PRIMARY, 1);
+            seen[0] = releaseFilters(spot);
+            Event.fireEvent(stage, new javafx.stage.WindowEvent(stage, javafx.stage.WindowEvent.WINDOW_HIDDEN));
+            seen[1] = ui.replayPressHeld() ? 1 : 0;
+            seen[2] = releaseFilters(spot);
+            letGo();
+            ui.windowStack.getChildren().remove(spot.getParent());
+            return null;
+        });
+        settle();
+        return seen;
     }
 
     /** The middle of the scratch spot, in the scene. */
