@@ -997,8 +997,12 @@ public class ReplayCheck {
         double cashBefore = city.getCash(), unitBefore = city.getDenomination().getUnit();
         helper("fixture: the city reforms by ten between two recorded months", city.reformCurrencyForTest(10));
         clockMonth(city);
+        // Stopped, the recording writes the history as it now stands (setRecording()), rebased by the reform.
+        city.setRecording(false);
         city.awaitSaves();
         Recording rec = Recording.at(city.recordingFolder());
+        helper("fixture: the recording's history is in the reformed unit", rec.history() != null
+                && rec.history().getUnit() == city.getDenomination().getUnit() && city.getDenomination().getUnit() == unitBefore * 10);
         ReplayCity replay = new ReplayCity(rec);
         String failure = replay.loadWhole(before);
         helper("fixture: the month before the reform loads whole, in the old unit", failure == null

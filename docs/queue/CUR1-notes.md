@@ -76,6 +76,22 @@ Jerus, 2026-12-13 (desk chat): "Basically say every 150 years or something, if o
     - The decision lines and receipts in Game were the builder's.
 - `MoneyReform.zerosOf(null)` is safe (a code that is no money, an ounce): a TreeMap throws on a null key.
 
+## The review's mends (REV-CUR1, fifteen P1s; the orchestrator's ruling, 18:40)
+
+The bar: a finding is mended if a player would notice it. Each mend has a fixture that is red with the mend taken out (the mutation worktree, every mend out at once, `target/mutate.pl`).
+
+1. **Mended.** The treasury's last close, its raised and repaid and its surplus are divided in a reform (`reformCurrency()`). Left in the old money, a reform by a hundred opened the next month's bridge on the old balance and paid a hundred times the surplus-share grant (TaxPolicy:745). DenominationCheck #1: the close, the flows and the grant over the factor.
+2. **Mended.** DenominationCheck's button twin is a control again: no automatic reform forced on it, the decade back to main's 88 months at the button's factor (its seven decade rows read main's known HCT2 values to the digit). The moneys' own reform is checked on its real date instead: LongPlaytest saves the played city at m1799 and plays two copies 14 months across m1801, on and off, every month compared (people, index, GDP, rent, rate, cash, debt, deposits), held to 1e-9 the month before, the date's month and the month after; the switch off holds the unit and tells nothing; the reform is told once, in its month. DenominationCheck's plain bus town holds the switch and the notice inside a skip.
+3. **Mended.** HistorySave rounds a fresh money figure on the founding money's grid (`money2` = round2(v x unit) / unit; FX four places, shelf prices six), the grid a rebase keeps, so old and new entries follow one rule and an FX rate never rounds to zero sooner than at the founding. The history saves its unit. DenominationCheck #3: the month after a reform within a founding cent, the rollover's month of spending and the fund's year at 1e-9.
+4. **Mended** with 11. LongPlaytest's minimum borrowing (5000 x FACTOR) and its .01 FX floor are founding money in today's unit (`LongPlaytest.founding()`); the US-dollar ask stays in US dollars, which the model keeps in founding units.
+5. **The evidence** (below): the trace and the 16 pairs.
+6.-10. **Ruled: the guards stand** (HomeMarket, RealEstate, PriceIndex, HouseholdBalance, Education, Exchange, LoanPackage, Bank, CentralBank, BondMarket, FundLedger, AutoBuilder, Game), as they stood at the founding, no blanket scaling; the pairs judge whether they bias a reformed city (below).
+11. **Mended.** The households' chain reads the cent and the floor under the move in founding money (`chainOpen(..., unit)`), M0's move the same. MoneyReformCheck: ten founding cents flagged at unit 1 and after a reform by a thousand.
+12. **Mended.** The fare dial the network applied is saved (`DataSave.appliedFare`) and reloaded before the riders use it, not the edit waiting for the month. DenominationCheck's bus town: edited, saved, reloaded; the dial, the fare share and the riders the live city's.
+13. **Mended** (Sonnet slice). Money typed and not yet sent (the Borrow ask, its typing and refusal, the Trade amount, the staged lever) is cleared when the units move (`UserInterface.dropDraftsIfUnitsMoved()`, in `redraw()`, the clock's draw and the month's landing, which draws at once). BorrowScreenCheck 11.
+14. **Mended.** A skip's report goes into the new unit with the city (`TimeSkipReport.redenominate()`), so its change and sums read one unit. A replayed month reads the recording's history put back in its own unit (`HistorySave.inUnit()`, ReplayCity). DenominationCheck (the skip) and ReplayCheck (a month before a reform).
+15. **Mended.** The year book divides a nation's rate when the dollar alone drops zeros (a money is three capitals), and the US price index, a ratio, is never divided (YearBook, HistoryScreen, TradeScreen). MoneyReformCheck.
+
 ## Checks
 
 - **Final** (`batch-check.sh DenominationCheck MoneyReformCheck SaveFileCheck LongPlaytest GroundSkipCheck`, on the laptop: AP14's dry run held the box): exit 3. The only reds are main's known ones: HCT2's seven decade rows in DenominationCheck and LP-G2's landlords in GroundSkipCheck. Compile, maps and Stale (0 firm) are clean.
