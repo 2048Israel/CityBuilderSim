@@ -80,7 +80,7 @@ public final class FleetPlan {
         return opening;
     }
 
-    private static Delivery openingDelivery(Game game, Fitout fit, long count, Map<Good, Double> carriedAhead) {
+    static Delivery openingDelivery(Game game, Fitout fit, long count, Map<Good, Double> carriedAhead) {
         if (!fit.isChosen() || count <= 0) return Delivery.NONE;
         List<Equipment> carried = fit.template().getEquipment().stream()
                 .filter(piece -> fit.comesWith(piece.getId()) && !Fitout.inThePrice(piece)).toList();

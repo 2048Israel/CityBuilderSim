@@ -618,6 +618,19 @@ public final class FitoutCheck {
 
     /* ---------------- 6 ---------------- */
 
+    /** A carried tractor has no site work. Price its goods and local VAT independently of the order quote. */
+    private record TractorPrice(double localCost, double imports, double inputTax, double gross) {
+        static TractorPrice forOrder(Farms f, long quantity, double localUnits) {
+            Game g = f.game;
+            double units = quantity * f.farm.getEquipment("tractor").getBuys().get(Good.MACHINERY);
+            GoodsMarket market = g.getMarkets().get(Good.MACHINERY);
+            double local = localUnits * market.getLocalPrice();
+            double imports = (units - localUnits) * market.importPrice();
+            double inputTax = local * g.getEconomyManager().getTaxPolicy().effectiveSalesRate(g.getSectors().manufacturing());
+            return new TractorPrice(local, imports, inputTax, (local + imports - inputTax) / (1 - g.buildersSalesRate()));
+        }
+    }
+
     static void receipts() throws Exception {
         section("6. the builders' receipts, investment and VAT entries are each order's own set's price");
         Farms f = farmTown("R1e-receipts");
@@ -626,25 +639,48 @@ public final class FitoutCheck {
         ham.citybuildersim.sectors.Construction builders = g.getSectors().construction();
         Sector farmers = g.getSectors().agriculture();
         dear(f);
+        Sector maker = g.getSectors().manufacturing();
+        double localUnits = 2;
+        maker.setStock(Good.MACHINERY, localUnits);
         Set<String> off = rejected(g, f.farm, 3);
         Game.BuildQuote q = g.quoteBuild(f.farm, 3);
         double[] sh = shell(f.farm, off);
+        TractorPrice tractor = TractorPrice.forOrder(f, 3, localUnits);
         double rate = g.getEconomyManager().buildersSalesRate();
         // The yard covers the material, so the quote is its work and the tax: what that work should cost, taxed.
         double expected = (expectedPart(g, f.farm, off, 3) + q.sticker - buildingsPart(q)) / (1 - rate);
         double unearned0 = builders.getUnearnedRevenue(), billed0 = builders.getBilledPoints(), cash0 = farmers.getCash();
+        double cityCash0 = g.getCash(), fitting0 = builders.getFittingThisMonth();
+        double sold0 = maker.pending().localSales, imports0 = builders.pending().imports;
+        double purchases0 = builders.pending().purchasesBySupplier.getOrDefault(maker.key(), 0.0);
         double capital0 = farmers.pending().capitalBySupplier.getOrDefault(builders.key(), 0.0);
         boolean placed = farmersOrder(g, f.farm, 3);
         BuildingsStacks.Contract contract = null;
         for (BuildingsStacks.Contract c : f.stack.getContracts()) if (c.payer.equals(Sectors.AGRICULTURE)) contract = c;
-        check("fixture: the farmers order three without the combine; the yard covers the material, so nothing is bought", placed && off.contains(COMBINE)
-                && contract != null && q.plantCost == 0 && q.importCost == 0 && q.bitumen == 0 && expectedPart(g, f.farm, Set.of(), 3) > buildingsPart(q), off + "");
+        check("fixture: the farmers omit the combine but keep the tractor; no site material is bought",
+                placed && off.contains(COMBINE) && !off.contains("tractor") && tractor.localCost() > 0 && tractor.imports() > 0
+                && tractor.inputTax() > 0 && contract != null && q.plantCost == 0 && q.importCost == 0 && q.bitumen == 0
+                && expectedPart(g, f.farm, Set.of(), 3) > buildingsPart(q), off + "");
+        double expectedTotal = expected + tractor.gross();
+        check("the local machinery sale and the builders' local purchase agree, with only the balance imported",
+                maker.getStock(Good.MACHINERY) == 0 && near(maker.pending().localSales - sold0, tractor.localCost())
+                && near(builders.pending().purchasesBySupplier.getOrDefault(maker.key(), 0.0) - purchases0, tractor.localCost())
+                && near(builders.pending().imports - imports0, tractor.imports()), tractor.toString());
+        double fitting = builders.getFittingThisMonth() - fitting0;
+        check("the builders earn the tractor's delivered price at the order",
+                near(fitting, tractor.gross()), fitting + " vs " + tractor.gross());
         check("the builders' order book took the set's price, taxed", near(builders.getUnearnedRevenue() - unearned0, expected), (builders.getUnearnedRevenue() - unearned0) + " vs " + expected);
         check("...for the points the set takes, three times the shell's", near(builders.getBilledPoints() - billed0, 3 * sh[1] + q.prepPoints + q.worksPoints + q.deepWaterPoints),
                 (builders.getBilledPoints() - billed0) + " vs " + 3 * sh[1]);
-        check("the farmers paid it and their ground", cash0 - farmers.getCash() >= expected * (1 - 1e-9), (cash0 - farmers.getCash()) + " vs " + expected);
+        double ground = q.plan().landCost();
+        double paid = cash0 - farmers.getCash();
+        check("the farmers paid the whole quote and their ground; the city receives the ground money",
+                near(q.total, expectedTotal) && near(paid, expectedTotal + ground) && near(g.getCash() - cityCash0, ground),
+                paid + " vs " + expectedTotal + " + " + ground);
         check("their contract on the site is the set's price", near(contract.getValue(), expected), contract.getValue() + "");
-        check("the sales tax in the quote, the builders' VAT, is their rate on the set's price", near(q.salesTax, expected * rate), q.salesTax + " vs " + expected * rate);
+        double tax = expectedTotal * rate - tractor.inputTax();
+        check("the sales tax in the quote includes the tractor and credits its local supplier's tax",
+                near(q.salesTax, tax), q.salesTax + " vs " + tax);
         double recovered = contract.getRecovered();
         double recognised = 0;
         for (int m = 0; m < 40 && f.stack.getUnderConstruction() > 0; m++) {
@@ -654,8 +690,12 @@ public final class FitoutCheck {
         double capital = farmers.pending().capitalBySupplier.getOrDefault(builders.key(), 0.0) - capital0;
         check("the work recognised as the builders' revenue, the accounts' investment, is the set's price, earned to the last as the farms open",
                 f.stack.getUnderConstruction() == 0 && near(recognised, expected) && near(builders.getUnearnedRevenue(), unearned0), recognised + " vs " + expected);
-        check("the farmers' capital purchases from the builders, the base of their VAT credit, are the set's price at their share (no escalation: no material bought)",
-                recovered > 0 && near(capital, expected * recovered), capital + " vs " + expected * recovered);
+        check("the farmers recover VAT on the site contract and the immediate tractor purchase",
+                recovered == 1 && near(capital, expectedTotal), capital + " vs " + expectedTotal);
+        g.getEconomyManager().strikeSectors();
+        double vatCredit = farmers.statement().capitalTaxCredit - capital0 * rate;
+        check("the VAT strike returns the farmers' credit on the whole taxed invoice",
+                near(vatCredit, expectedTotal * rate), vatCredit + " vs " + expectedTotal * rate);
     }
 
     /* ---------------- 7 ---------------- */
@@ -708,12 +748,18 @@ public final class FitoutCheck {
         Game g = f.game;
         ham.citybuildersim.sectors.Construction builders = g.getSectors().construction();
         dear(f);
-        double cash0 = g.getCash(), unearned0 = builders.getUnearnedRevenue();
+        g.getSectors().manufacturing().setStock(Good.MACHINERY, 0);
+        TractorPrice tractor = TractorPrice.forOrder(f, 3, 0);
+        double cash0 = g.getCash(), unearned0 = builders.getUnearnedRevenue(), fitting0 = builders.getFittingThisMonth();
         Game.BuildQuote q = g.quoteBuild(f.farm, 3);
         boolean placed = cityOrder(g, f.farm, 3);
         double paid = cash0 - g.getCash(), booked = builders.getUnearnedRevenue() - unearned0;
-        check("the city's order without the combine: the builders' book took what the treasury paid (to the rounding of the city's cash), the set's price",
-                placed && q.fitout().without().contains(COMBINE) && Math.abs(booked - paid) <= 1e-12 * Math.max(1, cash0) && near(booked, q.total), paid + " paid, " + booked + " booked, quote " + q.total);
+        double fitting = builders.getFittingThisMonth() - fitting0;
+        check("the city's order without the combine: site and fitting receipts sum to the treasury payment and the quote",
+                placed && q.fitout().without().contains(COMBINE) && !q.fitout().without().contains("tractor")
+                && Math.abs(booked + fitting - paid) <= 1e-12 * Math.max(1, cash0)
+                && near(booked + fitting, q.total) && near(fitting, tractor.gross()),
+                paid + " paid, " + booked + " on the site and " + fitting + " in fittings, quote " + q.total);
         BuildingsStacks s = f.stack;
         for (int m = 0; m < 40 && s.getUnderConstruction() > 0; m++) work(g, 2000);
         long without = s.getUnfitted(COMBINE);

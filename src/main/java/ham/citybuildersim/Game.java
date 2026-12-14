@@ -4318,7 +4318,8 @@ public class Game {
             @Override public boolean canBorrow(double amount) { return false; }
             @Override public void borrow(double amount, int month) { }
         };
-        double cost = businessInvestment.getCostOf(lab, 1);
+        BusinessInvestment.OpeningOrder order = businessInvestment.order(sector, lab, 1);
+        double cost = order.cashCost();
         double kept = stake > 0 ? stake : 0, need = cost + kept;
         labQuotes.put(f, new LabQuote(month, cost, kept));
         double lacking = need - till.getCash();
@@ -4337,10 +4338,10 @@ public class Game {
             return String.format("Holding: the owners put up %s of the %s %s needs",
                     decisions.amount(Math.max(0, raised)), decisions.amount(need), lab.getName());
         }
-        if (buildFor(owners, lab, 1)) {
+        if (buildFor(owners, lab, 1, order)) {
             return String.format("Built %s - the purse pays for %s", lab.getName(), target.name());
         }
-        // The order was refused with the till covering its cost (getCostOf()): the price moved between the reckoning and the quote, or the ground went, as consider() says it.
+        // The till covers the invoice. The other conditions of the build door still apply.
         if (landManager.canAllocate(lab.getLandSqFt(), lab.getSector(), groundUse(lab))) {
             return String.format("Holding: the owners put up %s of the %s %s needs",
                     decisions.amount(Math.max(0, raised)), decisions.amount(need), lab.getName());

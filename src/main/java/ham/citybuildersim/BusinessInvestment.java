@@ -2401,10 +2401,14 @@ public class BusinessInvestment {
         Fitout fit = fitoutOf(t, quantity);
         // ...its work past the threshold at the share the order itself makes the foreign crews ask (REV-FC2), as the quote has it.
         double scarcity = buildingManager.orderPriceMultiplier(0, fit.points(), quantity, t);
-        return totalCostOf(t, quantity, deepFactor, buildingManager.nonMaterialCost(fit), scarcity);
+        return totalCostOf(fit, quantity, deepFactor, scarcity);
     }
 
-    private double totalCostOf(BuildingsTemplate t, long quantity, double deepFactor, double cashEach, double scarcity) {
+    private double totalCostOf(Fitout fit, long quantity, double deepFactor, double scarcity) {
+        BuildingsTemplate t = fit.template();
+        double cashEach = buildingManager.nonMaterialCost(fit);
+        // A chosen carry-in is paid at the order, at its own delivered price and tax.
+        double delivery = newUnitGame == null ? 0 : FleetPlan.openingDelivery(newUnitGame, fit, quantity, Map.of()).total();
         double stock = buildingManager.getConstructionMaterials();
         double required = t.getConstructionMaterials() * (double) quantity;
         double shortfall = Math.max(required - stock, 0);
@@ -2413,7 +2417,7 @@ public class BusinessInvestment {
         // (Summed in the order it always was, so a multiple of one is the old price to the last bit.)
         return economyManager.withBuildersTax(cashEach * quantity * scarcity
                         + shortfall * buildingManager.getConstructionMaterialPrice() + works * scarcity)
-                + groundCostOf(t, quantity);
+                + groundCostOf(t, quantity) + delivery;
     }
 
     record OrderTerms(double scarcity, Fitout fit) { }
@@ -2442,8 +2446,7 @@ public class BusinessInvestment {
         double estimatedCost(long quantity) { return estimatedCost(quantity, terms(quantity)); }
 
         double estimatedCost(long quantity, OrderTerms terms) {
-            return totalCostOf(template, quantity, deepFactor,
-                    buildingManager.nonMaterialCost(terms.fit()), terms.scarcity());
+            return totalCostOf(terms.fit(), quantity, deepFactor, terms.scarcity());
         }
 
         OrderTerms terms(long quantity) {
