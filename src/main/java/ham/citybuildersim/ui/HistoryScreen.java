@@ -1134,7 +1134,7 @@ final class HistoryScreen implements TimeChart.Source {
                     new Press(Look.GO, showingEarlier ? "This city's graphs" : EARLIER_GRAPHS, null), this::changeGraphSource)));
         }
         if (earlierReadFailed) right.getChildren().add(Kept.scope("unavailable", () -> Kept.label("Earlier graphs could not be read.")));
-        if (!showingEarlier) {
+        if (!showingEarlier && displayedHistory().months() >= 2) {
             right.getChildren().add(Kept.scope("write", () -> {
                 Pieces.ActionButton write = actionButton(Icons.REPORTS, Palette.MONEY, ACTION_INLINE,
                         new Press(Look.GO, "Write the year book", null), this::writeTheBooks);
