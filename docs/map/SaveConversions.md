@@ -1,4 +1,4 @@
-# SaveConversions.java - 503 lines · 42 methods · 1 constants · model
+# SaveConversions.java - 526 lines · 42 methods · 1 constants · model
 
 `ham/citybuildersim/SaveConversions.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -6,7 +6,7 @@
 > WHY: deserializing an old record into today's classes first discards the old keys a
 > converter needs, and discovering a broken history after rebuilding loses the city in play.
 
-**Uses:** [SavedHistory](SavedHistory.md) (25), [DataSave](DataSave.md) (20), [HistorySave](HistorySave.md) (16), [GameFiles](GameFiles.md) (15), [GameVersion](GameVersion.md) (7), [SavedTimeline](SavedTimeline.md) (7), [SaveHeader](SaveHeader.md) (5)
+**Uses:** [SavedHistory](SavedHistory.md) (31), [DataSave](DataSave.md) (20), [HistorySave](HistorySave.md) (16), [GameFiles](GameFiles.md) (15), [GameVersion](GameVersion.md) (7), [SavedTimeline](SavedTimeline.md) (7), [SaveHeader](SaveHeader.md) (5)
 
 **Used by (6):** [Game](Game.md), [GameFiles](GameFiles.md), [Recording](Recording.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveHeader](SaveHeader.md), [SavedHistory](SavedHistory.md)
 
@@ -23,27 +23,28 @@
 | 54 | `private static volatile Registry testing` |  |
 | 55 | `private static volatile Runnable testingHistoryRead` |  |
 | 112 | `final int format` |  |
-| 417 | `private final DataSave data` |  |
-| 418 | `private DataSave sourceCity` |  |
-| 419 | `private DataSave validation` |  |
-| 420 | `private final HistorySave history` |  |
-| 421 | `private final boolean historyPresent` |  |
-| 422 | `private final Exception historyProblem` |  |
-| 423 | `private final int from, to` |  |
-| 424 | `private final List<String> steps` |  |
-| 425 | `private final Source source, historySource, map` |  |
-| 426 | `private SavedHistory.Metadata sourceMetadata` |  |
-| 427 | `private SavedHistory.Reference acceptedReference, earlierReference` |  |
-| 428 | `private HistorySave sourceHistory` |  |
-| 429 | `private boolean legacyAdopted` |  |
-| 430 | `private boolean forked` |  |
-| 431 | `private boolean unavailableMap` |  |
+| 439 | `private final DataSave data` |  |
+| 440 | `private DataSave sourceCity` |  |
+| 441 | `private DataSave validation` |  |
+| 442 | `private final HistorySave history` |  |
+| 443 | `private final boolean historyPresent` |  |
+| 444 | `private final Exception historyProblem` |  |
+| 445 | `private final int from, to` |  |
+| 446 | `private final List<String> steps` |  |
+| 447 | `private final Source source, historySource, map` |  |
+| 448 | `private SavedHistory.Metadata sourceMetadata` |  |
+| 449 | `private SavedHistory.Reference acceptedReference` |  |
+| 450 | `private List<SavedHistory.Reference> earlierReferences` |  |
+| 451 | `private HistorySave sourceHistory` |  |
+| 452 | `private boolean legacyAdopted` |  |
+| 453 | `private boolean forked` |  |
+| 454 | `private boolean unavailableMap` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 24 | 480 | **type** `public final class SaveConversions` | The ordered, one-format steps that bring a saved city and its history to this build. |
+| 24 | 503 | **type** `public final class SaveConversions` | The ordered, one-format steps that bring a saved city and its history to this build. |
 | 25 | 1 | `private SaveConversions()` |  |
 | 29 | 3 | **type** `interface Step` | One explicit n to n+1 step; a missing history is null, and must stay optional. |
 | 30 | 1 | `void convert(JsonObject save, JsonObject history)` _(in SaveConversions.Step)_ |  |
@@ -70,31 +71,31 @@
 | 162 | 11 | `private static int route(JsonObject save, Registry r)` | Establish every step before running any conversion code. |
 | 174 | 18 | `private static Converted convert(GameFiles files, int slot, Source source, Registry r) throws IOException` |  |
 | 193 | 4 | `private static void historyReadSeam()` |  |
-| 199 | 60 | `static Prepared prepare(GameFiles files, int slot) throws IOException` | Parse both saved DTOs and one shared history before validation or any change to the active city. |
-| 261 | 12 | `private static HistorySave convertedHistory(Source source, Source graphs, Registry r) throws IOException` | Reapply an old source's declared history conversion only when its separate retained graphs are opened. |
-| 275 | 86 | `private static Prepared finishPrepared(GameFiles files, int slot, Source source, DataSave data, DataSave validation, HistorySav...` | Native and converted sources share ownership selection, adoption and alternate-generation recovery. |
-| 363 | 5 | `static OutOfMemoryError resourceFailure(Throwable failure)` | Gson can wrap heap exhaustion in JsonParseException: it is never optional graph damage. |
-| 369 | 4 | `static void rethrowResourceFailure(Throwable failure)` |  |
-| 374 | 5 | `private static JsonObject object(java.io.Reader reader, String kind)` |  |
-| 380 | 1 | **type** `private interface Read<T>` |  |
-| 380 | 1 | `T read(java.io.Reader reader) throws IOException` _(in SaveConversions.Read)_ |  |
-| 383 | 31 | **type** `private record Source(Path path, String hash)` | Hashes bind each read and each enduring original to the same input without retaining its bytes. |
-| 384 | 1 | `static Source capture(Path path) throws IOException` _(in SaveConversions.Source)_ |  |
-| 386 | 15 | `<T> T read(Read<T> action) throws IOException` _(in SaveConversions.Source)_ |  |
-| 402 | 3 | `void verify() throws IOException` _(in SaveConversions.Source)_ |  |
-| 406 | 7 | `Source preserved(int format) throws IOException` _(in SaveConversions.Source)_ |  |
-| 416 | 87 | **type** `static final class Prepared` | Prepared typed records own the active and validation DTOs; the source history is read only. |
-| 433 | 8 | `private Prepared(DataSave data, DataSave validation, HistorySave history, boolean historyPresent, Exception historyProblem, int...` _(in SaveConversions.Prepared)_ |  |
-| 441 | 1 | `DataSave data()` _(in SaveConversions.Prepared)_ |  |
-| 442 | 1 | `DataSave sourceCity()` _(in SaveConversions.Prepared)_ |  |
-| 443 | 1 | `HistorySave history()` _(in SaveConversions.Prepared)_ |  |
-| 444 | 1 | `boolean historyPresent()` _(in SaveConversions.Prepared)_ |  |
-| 445 | 1 | `Exception historyProblem()` _(in SaveConversions.Prepared)_ |  |
-| 446 | 1 | `HistorySave sourceHistory()` _(in SaveConversions.Prepared)_ |  |
-| 447 | 1 | `SavedHistory.Metadata sourceMetadata()` _(in SaveConversions.Prepared)_ |  |
-| 448 | 1 | `boolean sourceHistoryAvailable()` _(in SaveConversions.Prepared)_ |  |
-| 449 | 1 | `boolean legacyAdopted()` _(in SaveConversions.Prepared)_ |  |
-| 450 | 1 | `SavedHistory.Reference earlierReference()` _(in SaveConversions.Prepared)_ |  |
-| 453 | 11 | `Prepared validationCopy()` _(in SaveConversions.Prepared)_ | Consume the independent DTO once; both restores copy the same immutable source history. |
-| 466 | 36 | `void acceptProtection(GameFiles files, int slot) throws IOException` _(in SaveConversions.Prepared)_ | Accept only verified inputs; saving back later must protect the whole original bundle first. |
+| 199 | 62 | `static Prepared prepare(GameFiles files, int slot) throws IOException` | Parse both saved DTOs and one shared history before validation or any change to the active city. |
+| 263 | 12 | `private static HistorySave convertedHistory(Source source, Source graphs, Registry r) throws IOException` | Reapply an old source's declared history conversion only when its separate retained graphs are opened. |
+| 277 | 106 | `private static Prepared finishPrepared(GameFiles files, int slot, Source source, DataSave data, DataSave validation, HistorySav...` | Native and converted sources share ownership selection, adoption and alternate-generation recovery. |
+| 385 | 5 | `static OutOfMemoryError resourceFailure(Throwable failure)` | Gson can wrap heap exhaustion in JsonParseException: it is never optional graph damage. |
+| 391 | 4 | `static void rethrowResourceFailure(Throwable failure)` |  |
+| 396 | 5 | `private static JsonObject object(java.io.Reader reader, String kind)` |  |
+| 402 | 1 | **type** `private interface Read<T>` |  |
+| 402 | 1 | `T read(java.io.Reader reader) throws IOException` _(in SaveConversions.Read)_ |  |
+| 405 | 31 | **type** `private record Source(Path path, String hash)` | Hashes bind each read and each enduring original to the same input without retaining its bytes. |
+| 406 | 1 | `static Source capture(Path path) throws IOException` _(in SaveConversions.Source)_ |  |
+| 408 | 15 | `<T> T read(Read<T> action) throws IOException` _(in SaveConversions.Source)_ |  |
+| 424 | 3 | `void verify() throws IOException` _(in SaveConversions.Source)_ |  |
+| 428 | 7 | `Source preserved(int format) throws IOException` _(in SaveConversions.Source)_ |  |
+| 438 | 88 | **type** `static final class Prepared` | Prepared typed records own the active and validation DTOs; the source history is read only. |
+| 456 | 8 | `private Prepared(DataSave data, DataSave validation, HistorySave history, boolean historyPresent, Exception historyProblem, int...` _(in SaveConversions.Prepared)_ |  |
+| 464 | 1 | `DataSave data()` _(in SaveConversions.Prepared)_ |  |
+| 465 | 1 | `DataSave sourceCity()` _(in SaveConversions.Prepared)_ |  |
+| 466 | 1 | `HistorySave history()` _(in SaveConversions.Prepared)_ |  |
+| 467 | 1 | `boolean historyPresent()` _(in SaveConversions.Prepared)_ |  |
+| 468 | 1 | `Exception historyProblem()` _(in SaveConversions.Prepared)_ |  |
+| 469 | 1 | `HistorySave sourceHistory()` _(in SaveConversions.Prepared)_ |  |
+| 470 | 1 | `SavedHistory.Metadata sourceMetadata()` _(in SaveConversions.Prepared)_ |  |
+| 471 | 1 | `boolean sourceHistoryAvailable()` _(in SaveConversions.Prepared)_ |  |
+| 472 | 1 | `boolean legacyAdopted()` _(in SaveConversions.Prepared)_ |  |
+| 473 | 1 | `List<SavedHistory.Reference> earlierReferences()` _(in SaveConversions.Prepared)_ |  |
+| 476 | 11 | `Prepared validationCopy()` _(in SaveConversions.Prepared)_ | Consume the independent DTO once; both restores copy the same immutable source history. |
+| 489 | 36 | `void acceptProtection(GameFiles files, int slot) throws IOException` _(in SaveConversions.Prepared)_ | Accept only verified inputs; saving back later must protect the whole original bundle first. |
 

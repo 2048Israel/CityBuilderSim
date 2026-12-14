@@ -17,7 +17,7 @@
 > The copy's save slot is {@link #SLOT}, in its own folder (GameFiles.scratch), never the player's: loadWhole writes the month's
 > JSON and map there and loads them as a Load does, so the same code that reads a player's save reads the recording's.
 
-**Uses:** [HistorySave](HistorySave.md) (9), [Game](Game.md) (5), [Recording](Recording.md) (4), [GameFiles](GameFiles.md) (4), [DataSave](DataSave.md) (1), [SavedTimeline](SavedTimeline.md) (1)
+**Uses:** [HistorySave](HistorySave.md) (9), [Game](Game.md) (5), [Recording](Recording.md) (4), [GameFiles](GameFiles.md) (4), [SavedTimeline](SavedTimeline.md) (2)
 
 **Used by (7):** [MapView](MapView.md), [ReplayCamera](ReplayCamera.md), [ReplayCheck](ReplayCheck.md), [ReplayGraphLayer](ReplayGraphLayer.md), [ReplayMode](ReplayMode.md), [ReplayMoveProbe](ReplayMoveProbe.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md)
 

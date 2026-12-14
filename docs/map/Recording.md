@@ -1,4 +1,4 @@
-# Recording.java - 473 lines · 26 methods · 12 constants · model
+# Recording.java - 472 lines · 26 methods · 12 constants · model
 
 `ham/citybuildersim/Recording.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -19,7 +19,7 @@
 > written every month (his is 6 to 27 MB): it goes at the autosave's pace and when recording stops, and the replay cuts it at
 > the month on screen (HistorySave.cutAt).
 
-**Uses:** [GameFiles](GameFiles.md) (13), [SavedHistory](SavedHistory.md) (11), [HistorySave](HistorySave.md) (6), [SaveConversions](SaveConversions.md) (6), [SavedTimeline](SavedTimeline.md) (5), [SaveWriter](SaveWriter.md) (4), [DataSave](DataSave.md) (3)
+**Uses:** [GameFiles](GameFiles.md) (13), [SavedHistory](SavedHistory.md) (11), [HistorySave](HistorySave.md) (6), [SaveConversions](SaveConversions.md) (6), [SavedTimeline](SavedTimeline.md) (5), [SaveWriter](SaveWriter.md) (4), [DataSave](DataSave.md) (2)
 
 **Used by (16):** [FollowBench](FollowBench.md), [Game](Game.md), [GameFiles](GameFiles.md), [InputLog](InputLog.md), [InputTimeline](InputTimeline.md), [MapHooksCheck](MapHooksCheck.md), [MapWaitBench](MapWaitBench.md), [MapWaitCheck](MapWaitCheck.md), [ReplayCheck](ReplayCheck.md), [ReplayCity](ReplayCity.md), [ReplayMode](ReplayMode.md), [ReplayMoveProbe](ReplayMoveProbe.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveFileCheck](SaveFileCheck.md), [SavedHistory](SavedHistory.md), [UiProbe](UiProbe.md)
 
@@ -29,7 +29,7 @@
 |---:|---|
 | 91 | · ids and listing |
 | 160 | · reading |
-| 341 | · writing |
+| 340 | · writing |
 
 ## Constants
 
@@ -59,7 +59,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 46 | 428 | **type** `public final class Recording` | One recorded city on disk (TR1, 2026-10-31): the folder {@code recordings/<id>/} that "Record this city" keeps, and the one place that knows its files. |
+| 46 | 427 | **type** `public final class Recording` | One recorded city on disk (TR1, 2026-10-31): the folder {@code recordings/<id>/} that "Record this city" keeps, and the one place that knows its files. |
 | 79 | 1 | **type** `public record Meta(String id, String cityName, String version, int saveFormat, long startedAt, boolean earth)` | Who a recording is of: kept in recording.json when the first month is written. |
 | 86 | 4 | `private Recording(Path folder, Meta meta)` |  |
 
@@ -72,7 +72,7 @@
 | 132 | 10 | `public static Recording at(Path folder)` | The recording in a folder; its meta() is null when the folder holds none that can be read. |
 | 144 | 15 | `public static List<Recording> all(Path recordingsDirectory)` | Every folder in {@code recordingsDirectory} that holds a meta, newest started first; empty when the folder is missing. |
 
-### reading (lines 160-340)
+### reading (lines 160-339)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -91,17 +91,17 @@
 | 267 | 3 | `public HistorySave history()` | The history, parsed, or null when there is none yet or it will not read. |
 | 272 | 3 | `public HistorySave history(String cityId, String cityToken)` | The full recording axis, selected only from generations proven to belong to the expected city. |
 | 276 | 1 | **type** `record ProvenHistory(HistorySave history, String sourceHash)` |  |
-| 279 | 30 | `ProvenHistory history(DataSave checkpoint, int shownMonth)` | A checkpoint may use a descendant recording only inside the explicitly retained ancestor prefix. |
-| 310 | 30 | `private HistorySave history(String cityId, String cityToken, boolean requireOwner)` |  |
+| 279 | 29 | `ProvenHistory history(SavedTimeline.Context checkpoint, int shownMonth)` | A checkpoint may use a descendant recording only inside the explicitly retained ancestor prefix. |
+| 309 | 30 | `private HistorySave history(String cityId, String cityToken, boolean requireOwner)` |  |
 
-### writing (lines 341-473)
+### writing (lines 340-472)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 352 | 41 | `public static SaveWriter.Task monthTask(GameFiles files, Path folder, Meta meta, int month, DataSave snapshot, byte[] map, bool...` | A month to write: built on the FX thread from a snapshot, run on the save writer's thread. |
-| 395 | 14 | `static byte[] monthBytes(DataSave snapshot, byte[] map, int month, int level) throws IOException` | A month file's bytes: the head, the map, then the save's compact JSON gzipped at {@code level}. |
-| 411 | 26 | `public static SaveWriter.Task historyTask(GameFiles files, Path folder, HistorySave snapshot)` | The history to write: built on the FX thread from a snapshot; written whole (the .tmp and the swap), a newer one replacing one still waiting. |
-| 443 | 22 | `private static boolean dropMonthsFrom(Path folder, int month)` | Deletes the month files numbered {@code month} or above (and a .bak or .tmp of one): the timeline last played is the one kept, and the month about to be written is the new timeline's, so the old one's goes too. |
-| 467 | 6 | **type** `private static final class Gz extends GZIPOutputStream` | A gzip stream at a chosen deflate level (GZIPOutputStream has no constructor for one). |
-| 468 | 4 | `Gz(OutputStream out, int level) throws IOException` _(in Recording.Gz)_ |  |
+| 351 | 41 | `public static SaveWriter.Task monthTask(GameFiles files, Path folder, Meta meta, int month, DataSave snapshot, byte[] map, bool...` | A month to write: built on the FX thread from a snapshot, run on the save writer's thread. |
+| 394 | 14 | `static byte[] monthBytes(DataSave snapshot, byte[] map, int month, int level) throws IOException` | A month file's bytes: the head, the map, then the save's compact JSON gzipped at {@code level}. |
+| 410 | 26 | `public static SaveWriter.Task historyTask(GameFiles files, Path folder, HistorySave snapshot)` | The history to write: built on the FX thread from a snapshot; written whole (the .tmp and the swap), a newer one replacing one still waiting. |
+| 442 | 22 | `private static boolean dropMonthsFrom(Path folder, int month)` | Deletes the month files numbered {@code month} or above (and a .bak or .tmp of one): the timeline last played is the one kept, and the month about to be written is the new timeline's, so the old one's goes too. |
+| 466 | 6 | **type** `private static final class Gz extends GZIPOutputStream` | A gzip stream at a chosen deflate level (GZIPOutputStream has no constructor for one). |
+| 467 | 4 | `Gz(OutputStream out, int level) throws IOException` _(in Recording.Gz)_ |  |
 

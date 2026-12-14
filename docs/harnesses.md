@@ -2,7 +2,7 @@
 
 Generated 2026-12-14 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**325 harness files, 41,097 labelled assertions.** AllChecks runs 325 of them.
+**325 harness files, 41,122 labelled assertions.** AllChecks runs 325 of them.
 
 ## Which harnesses read which class
 
@@ -364,7 +364,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [PeopleScreen](map/PeopleScreen.md) | **none** |
 | [Pieces](map/Pieces.md) | BondPremiumCheck, GatewayCheck, HouseholdFlowCheck, HungerCheck, IslandNetCheck, IslandRailCheck, KeptCheck, PanelPagesCheck, PolicyPagesCheck, ResearchViewCheck |
 | [PolicyBench](map/PolicyBench.md) | KeptCheck, PolicyPagesCheck |
-| [PolicyDates](map/PolicyDates.md) | DialysisCheck, DiscoveryCheck, ElectrolyserCheck, EquipmentCheck, ExchangeRateCheck, FB13Check, GoldStandardCheck, GovernmentPlayerCheck, HistoricalRecipeCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyDatesCheck, NewUnitCheck, PolicyOpenCheck, PostwarRecipeCheck, PowerPlantsCheck, RecipeCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck, SaveFileCheck |
+| [PolicyDates](map/PolicyDates.md) | DialysisCheck, DiscoveryCheck, ElectrolyserCheck, EquipmentCheck, ExchangeRateCheck, FB13Check, GoldStandardCheck, GovernmentPlayerCheck, HistoricalRecipeCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyDatesCheck, NewUnitCheck, PolicyOpenCheck, PostwarRecipeCheck, PowerPlantsCheck, RecipeCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck, SaveFileCheck, WorldMarketCheck |
 | [PolicyPreview](map/PolicyPreview.md) | BankStanceCheck, CentralBankCheck, DiscoveryCheck, FundCheck, GovernmentViewCheck, GroceryCheck, HomeMarketCheck, KeptCheck, OpeningPoliciesCheck, PolicyPagesCheck, PolicyPreviewCheck, PromisesFlowCheck, ReadPathCheck, ZoningViewCheck |
 | [PolicyRates](map/PolicyRates.md) | AshbourneCheck, DebtMoneysCheck, GlobeCheck, InterestAbroadCheck, PartnersCheck, ReadPathCheck, SaveFileCheck |
 | [PolicyScreen](map/PolicyScreen.md) | **none** |
@@ -431,7 +431,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SaveWriter](map/SaveWriter.md) | LicenceFeesCheck, ModernEngineeringCheck, PublicLicenceCheck, ReloadCheck, ReplayCheck, SaveCompatibilityCheck, SaveSlotCheck |
 | [SavedCities](map/SavedCities.md) | HistoryCheck, KeptCheck, RankingsCheck |
 | [SavedHistory](map/SavedHistory.md) | SaveCompatibilityCheck |
-| [SavedTimeline](map/SavedTimeline.md) | **none** |
+| [SavedTimeline](map/SavedTimeline.md) | SaveCompatibilityCheck |
 | [SchoolAttendance](map/SchoolAttendance.md) | SchoolAttendanceCheck |
 | [SchoolingLadder](map/SchoolingLadder.md) | BuildAdviceCheck, EducationCheck, PanelPagesCheck, SchoolingLadderCheck, SchoolingPageCheck |
 | [SchoolingProbe](map/SchoolingProbe.md) | SchoolingPageCheck |
@@ -43651,7 +43651,7 @@ _(no printed sections or labelled assertions found)_
   - L970 over the run, both sides of the profit's closing occur: a month with a profit (
   - L972 ...and of what it kept: a month that kept some of its profit (
 
-## SaveCompatibilityCheck.java - 288 labelled assertions
+## SaveCompatibilityCheck.java - 293 labelled assertions
 
 > Native cities carried across save formats, and failures that must leave a running city alone.
 > WHY: a Gson round trip in today's classes cannot prove that yesterday's keys survive conversion.
@@ -43679,273 +43679,278 @@ _(no printed sections or labelled assertions found)_
   - L225 successful conversion loads leave all three source files untouched without creating originals
   - L237 queued converted overwrite
   - L240 permanent save, history and map originals survive queued and direct repeated writes
-  - L246 the temporary test registry is restored
-  - L261 a supported old menu header projects legacy cash without running the full city converter
-  - L269 a supported old menu header keeps exact figures when optional history reading would throw
-  - L296 a readable converted city in an OS read-only source directory loads its exact city and history
-  - L308 the read-only converted city can Save As into another scratch directory and reload exactly
-  - L311 conversion load and Save As perform no source writes or original creation
-  - L386 copy map first overwrite loads before originals are writable then refuses without target, temporary or backup changes
-  - L391 copy map first overwrite preserves all three exact originals before replacing the map
-  - L412 converted autosave accepts its exact old source before any original is written
-  - L422 city-first converted autosave lands whole and keeps every accepted original exactly
-  - L429 converted autosave rolling backups keep the exact overwritten old source files
-  - L437 converted autosave original inventory contains exactly its accepted byte images (
-  - L446 second old city starts from a genuine native save
-  - L451 second old city writes a distinct real month and history
-  - L459 second old bundle differs in city and actual recorded history
-  - L465 the distinct incoming bundle is a loadable old city with its own figures and history
-  - L520 accepted but unkept conversion refuses a changed source rather than rediscovering it
-  - L567 missing-at-preparation
-  - L590 preservation uses a private temporary file and leaves an existing shared-name partial untouched
-  - L624 first writer reaches its held Body only after keeping every original
-  - L629 the held Body owns the stable slot OS file lock through its future replacement
-  - L631 a fresh GameFiles cannot enter another target's Body while the first slot writer is held
-  - L641 the second writer enters only after the first city replacement completes and both writes land
-  - L658 an independently held OS slot lock stops a writer before its Body
-  - L666 releasing the independent OS slot lock lets the waiting writer or its refused attempt's retry complete
-  - L708 stalled JVM owner fixture reaches the map Body
-  - L711 stalled same-JVM slot owner returns a clear busy refusal in under two seconds before Body or city changes
-  - L720 a slot becomes writable again after the stalled JVM owner releases it
-  - L739 slow setup fixture starts with a free JVM mutex and a free OS slot lock
-  - L742 setup pause really consumes the shared budget after the free JVM mutex is acquired
-  - L744 slow setup still tries the free OS slot lock once and writes instead of reporting busy
-  - L780 slow lookup fixture stalls inside mutex lookup before attempting either free lock
-  - L785 expired setup budget still attempts the free JVM mutex once and writes
-  - L833 first refused autosave fixture has no predecessor
-  - L841 first refused autosave changes no files and claims no intact predecessor
-  - L852 busy autosave fixture begins with a whole city, history and real map
-  - L870 busy outer autosave Job leaves all previous bundle bytes and backup artifacts intact
-  - L871 busy autosave refusal names Autosave instead of Slot 0
-  - L874 busy autosave notice says this attempt changed no files without claiming history was written or mismatched
-  - L887 real history-only autosave failure reports the failed history write beside the newly written city
-  - L903 history failure again after partial and busy really writes only the newer city
-  - L907 another partial autosave keeps the exact prior city in its backup
-  - L912 two failed histories leave three actually different city, history and backup months
-  - L914 another failed history makes no claim that its surviving history belongs to the rolling city backup
-  - L916 two failed histories
-  - L928 real city-only autosave failure still warns that its successfully written history may be from another month
-  - L933 city-only failure
-  - L942 numbered Save As and reopen retain the unresolved autosave mismatch and busy attempt
-  - L961 future continuation fixture uses actual city month
-  - L968 future continuation load keeps every source byte and restores the saved city's real figures
-  - L972 owned future history is trimmed before model readers and read-only load creates no archive
-  - L976 owned future before overwrite
-  - L978 a real resumed month behind future history conserves money and advances exactly once
-  - L981 a real resumed month appends only its actual new figures after the trimmed prefix
-  - L983 playing a month cannot resolve the source pair warning
-  - L987 Quit repairs the trimmed history only through its new complete matched pair
-  - L990 owned future after first overwrite
-  - L996 Quit retains strictly ordered history and the exact prior city, history and map backups
-  - L1002 future continuation Quit and reopen keep every city figure and their actual history without rewriting inputs
-  - L1007 future continuation reopens its repaired complete pair with no hidden future or warning
-  - L1009 owned future after restart
-  - L1017 calendar catch-up records every real own month without resurrecting the abandoned future
-  - L1021 caught-up city writes a whole matching pair and retains the exact raw ahead archive
-  - L1025 ahead
-  - L1033 same-month city A seed writes its real played snapshot
-  - L1039 same-month city B seed writes its actual earlier played fork
-  - L1041 alternate played snapshots of one founding retain its stable city identity
-  - L1047 the earlier fork loads its genuine native month cash and complete history from a fresh slot
-  - L1059 alternate same-founding timelines reach the same month with different cash and recorded cash
-  - L1063 the completed city A pair occupies the autosave before the same-month city B failure
-  - L1077 actual same-month autosave writes city B alone and backs up city A exactly
-  - L1084 Quit really fails history again at the same month and preserves every live city figure
-  - L1091 quiet
-  - L1092 known failure
-  - L1095 same-month reopen restores city B's figures beside city A's demonstrably different graphs without changing bytes
-  - L1102 same-month reopen retains the actual failed pair's warning and AUTOSAVE standing
-  - L1106 a complete same-owner fork write repairs the pair while retaining its exact previous graphs in backup
-  - L1114 the repaired same-owner fork reopens with its own history and resolved pair warning
-  - L1119 a genuinely matching same-month retry writes city B's own graphs and settles the live warning
-  - L1128 matching same-month retry reopens city B's exact figures and graphs with its warning resolved
-  - L1150 independently founded A writes its genuine month 22 pair
-  - L1157 matching read-only A pair has a real positive operating year before any foreign load
-  - L1177 independent B sells a real long bond whose recurring interest causes its deficit year
-  - L1180 independently founded B reaches actual month 22 audited before A occupies its autosave
-  - L1185 recorded independent B keeps its complete native month 22 history before the actual failure
-  - L1189 actual A pair is written into B's autosave before the failed B history write
-  - L1200 independent B history really fails over A at the same month and keeps exact A backup bytes
-  - L1214 foreign economy loads actual independently founded B month 22 figures without changing source hashes
-  - L1230 foreign economy causes
-  - L1232 every newly played B month has its own actual cash, surplus and GDP in live history
-  - L1237 foreign economy fixture sells actual paper due after B's full deficit year
-  - L1241 actual debt rollover uses B's deficit year and nets none of A's foreign surplus
-  - L1247 foreign economy leaves all original numbered source hashes exact
-  - L1248 foreign
-  - L1259 recorded B Resume recovers every owned row and exact model figure beside foreign A autosave history
-  - L1264 foreign A before overwrite
-  - L1268 recorded B month 23 appends its own native point after every recovered row
-  - L1272 recorded B Quit retains every recovered graph after Resume and one played month
-  - L1276 recorded B month 23 and Quit preserve every original month 22 observation in a complete native checkpoint
-  - L1278 foreign A after first overwrite
-  - L1281 foreign A after restart
-  - L1297 shorter proven recording write preserves exact longer owned
-  - L1341 slot
-  - L1352 direct slot
-  - L1374 G overlay
-  - L1379 G overlay foreign recorded B loads while keeping A's raw graphs outside its accepted model
-  - L1394 G overlay
-  - L1395 G overlay rejects foreign graphs without changing exact recorded city or history bytes
-  - L1445 R15-1 fixture really diverges at native months
-  - L1450 R15-1 numbered
-  - L1457 R15-1 Quit keeps exact numbered inputs and the abandoned autosave observations durably
-  - L1477 R15-2 first adoption fixture accepts every exact unmarked graph before writing
-  - L1482 R15-2 first adopted city replacement before history retains all accepted unmarked observations
-  - L1496 R15-3 fixture causes a real unrelated slot zero refusal
-  - L1502 R15-3 unrelated autosave refusal permits numbered legacy adoption without losing any graph
-  - L1516 R15-4 fixture writes the genuine earlier unmarked checkpoint and newly stamped master
-  - L1522 R15-4 earlier legacy checkpoint loads with its own exact accepted prefix
-  - L1524 R15-4 actual G overlay uses the complete newly stamped master of the earlier legacy founding
-  - L1538 R15-5 fixture exposes the actual broken numbered pair
-  - L1541 R15-5 slot zero really verifies its current complete native pair
-  - L1544 R15-5 verified autosave zero keeps the unresolved numbered ten warning and standing alert
-  - L1566 R15-6 all distinct earlier generations remain reachable including the shorter graph
-  - L1620 R15 native pair writes actual scratch slot
-  - L1645 R15 real writer cut
-  - L1675 R15 baseline writer cut
-  - L1761 R15 path matrix exercises six source namespaces across thirteen actual events
-  - L1876 same owner December snapshot writes its actual month 24
-  - L1878 R15 reuses the same founding's genuine native months
-  - L1886 same owner January snapshot writes its actual month 25 and finished partner year
-  - L1891 actual December and January native snapshots keep one stable owner beside their separate pair tokens
-  - L1899 same-owner future fixture reads exact native city 24/history 25 under OS read-only protection
-  - L1910 same-owner January continuation has one finished partner row per year and no future year
-  - L1913 same-owner January continuation records only its own newly played monthly figures
-  - L1916 same-owner continuation leaves original source hashes exact
-  - L1923 direct history fixture writes actual matching pair T
-  - L1929 direct history pair T reads under OS protection without touching exact source hashes
-  - L1941 direct history fixture really writes same-month city U while history T fails
-  - L1949 direct loadHistory retains the exact warning and AUTOSAVE alert while actual disk pair remains U/T
-  - L1959 an actual whole retry replaces the U/T disk pair and resolves its warning
-  - L1963 public loadHistory of the actual healthy retry keeps exact own graphs and does not invent an autosave warning
-  - L2033 native founding, eager snapshots, lazy snapshots and slim reads retain one nonempty stable city identity
-  - L2043 each eager Job owns a fresh nonempty token shared by only its own city and history
-  - L2047 separate eager and deferred Jobs preserve the founding identity independently of their pair UUIDs
-  - L2050 a second eager Job never mutates its input DTOs or the first submitted payload
-  - L2055 later source stamping cannot alter either eager Job's city or history
-  - L2065 two Jobs sharing one Later own independent paired histories without changing that Later's metadata
-  - L2076 history and city source stamping settles older lazy inputs and leaves every owned Job unchanged
-  - L2080 a paired write persists its exact owned token into both real files
-  - L2085 a complete native pair round-trips every city figure and owned history under read-only protection
-  - L2090 a second real write uses a different matched token and retains both exact prior file backups
-  - L2128 owned history with trailing garbage is rejected intact under read-only load and seeds one actual own point
-  - L2131 trailing-garbage
-  - L2135 recording trust fixture begins with actual healthy written history
-  - L2140 recording history refuses an untrusted snapshot and retains exact existing bytes without a backup
-  - L2206 legacy tokenless
-  - L2232 numbered mixed-pair fixture copies an actual city month
-  - L2237 initialized numbered mixed-pair load restores its exact date and cash without changing either input
-  - L2242 numbered mismatch preserves the loaded city's autosave and refused-attempt bodies
-  - L2247 numbered mixed pair has one factual saved-history notice routed to Autosaves
-  - L2255 numbered mixed-pair AUTOSAVE detail includes the actual loaded city and history months
-  - L2260 initialized matched numbered reload clears saved-history while preserving its slot-zero warnings
-  - L2268 numbered mixed and matched initialized loads leave every source autosave byte unchanged
-  - L2286 queued whole retry leaves its live mismatch and refused-attempt notices unresolved until the writer finishes
-  - L2301 writer completion leaves its submitted snapshot and live inbox unchanged before the report is drained
-  - L2304 the next whole autosave settles its real writer failure notice
-  - L2307 whole retry writes its exact submitted Job city, history and map without projecting a future outcome
-  - L2316 whole retry keeps the exact prior city, history and map in their backups
-  - L2320 whole retry reopens its actual city and history without another simulated month
-  - L2323 reopened whole retry has no unresolved autosave failure or refused-attempt notice
-  - L2325 reopened whole retry does not raise AUTOSAVE
-  - L2329 quit after whole retry
-  - L2334 quit and reopen after whole retry
-  - L2337 quit and reopen after whole retry
-  - L2339 quit and reopen after whole retry
-  - L2357 pre-drain replacement fixture causes a real history failure with a standing exact mismatch warning
-  - L2375 queued U/U job really completes on disk while its successful report remains undrained
-  - L2384 external real V job leaves a demonstrably mismatched V/U pair before U's result drains
-  - L2389 draining successful queued U/U result preserves the exact warning for actual external V/U disk bytes
-  - L2398 native
-  - L2410 converted
-  - L2411 an interrupted autosave never sends a future history through the old city's converter
-  - L2477 interrupted converted autosave keeps only its three exact accepted originals
-  - L2491 first absent-history fixture copies a real city without an autosave predecessor
-  - L2504 first failed history writes the city but creates neither a history nor an invented city backup
-  - L2508 first failed history notice makes no promise of older graphs or their supposed backup owner
-  - L2511 first absent history
-  - L2656 non-JVM process holds the OS slot lock before the bounded-wait fixture
-  - L2660 stalled external OS slot owner returns a clear busy refusal in under two seconds before Body or any bundle changes
-  - L2676 the slot is writable after its non-JVM OS lock holder exits
-  - L2685 recording lock-scope fixture loads a native city with a real map
-  - L2692 recording lock-scope checkpoint writes through the real save writer
-  - L2698 beginning a recording and three real ticks writes all three replayable month files
-  - L2702 recording ticks create no permanent per-file lock metadata or cached mutex entries
-  - L2705 the recording checkpoint restores its original month and active recording id
-  - L2713 recording rewind removes the abandoned future and keeps the unchanged prefix beside the rewritten month
-  - L2718 recording rewind and stop create no permanent per-file locks or cached recording mutex entries
-  - L2724 the existing recording prefix and rewritten month both replay their original city state
-  - L2726 generic yearbook files write without permanent lock metadata or additional cached mutex entries
-  - L2760 generation fixture has a valid dated journal that a canonical redraw cannot reconstruct
-  - L2763 generation fixture saves slot A with its exact dated sidecar
-  - L2783 manual parcel purchase before first map request retains the saved dated journal alongside the new holding
-  - L2787 manual parcel purchase saves immediately without a month or a manual reconcile
-  - L2792 immediate purchase save has the current purchase count and a sidecar accepted by the real reader
-  - L2794 immediate purchase save reopens with the exact dated journal and all current holdings
-  - L2836 held writer coalesces newer A in front of the already captured Save As B
-  - L2840 Save As B writes its captured map bytes and stamp after newer A replaces their source slot
-  - L2847 Save As B reopens with its captured old dated journal and history after coalesced A writes first
-  - L2948 native released-format fixtures are present
-  - L2954 fixture directory matches its native format
-  - L2959 native
-  - L2962 native
-  - L2970 native map bytes match their manifest
-  - L2974 prelaunch format below the current floor is refused intact
-  - L2983 native
-  - L2985 native
-  - L3008 newest
-  - L3052 direct replacement fixture has extra saved quantities, an old site and a distinct unsaved stack
-  - L3060 initialized direct native load
-  - L3067 unit reset fixture starts in native unit one and really reforms the city's money
-  - L3074 real reform moves the capital-flow floor below the native half-floor probe
-  - L3078 direct native unit-one load restores the capital-flow floor in the existing managers
-  - L3115 catalogue refusal fixture changes a saved occupied dwelling id while retaining physical doors and capacity
-  - L3141 direct load refuses the active catalogue mismatch before changing managers, world, stacks, inventory, cash, month or currency
-  - L3147 active catalogue refusal preserves every source byte and creates neither originals nor a success log
-  - L3153 active catalogue refusal reports one clear preparation failure
-  - L3209 direct native load with
-  - L3223 public loadHistory with
-  - L3310 native no-temp fixture really refuses creation of a new TempDirs directory
-  - L3314 healthy native load needs no writable validation temp, new files or conversion originals
-  - L3331 damaged-history recovery opens the native city with its own first point
-  - L3341 fresh-point recovery immediately saves a whole owned pair while preserving exact unreadable history and its permanent original
-  - L3347 the recovered source city conserves money through one real month and records its own first fresh history point
-  - L3360 two saves after damaged-history recovery retain the exact unreadable original permanently
-  - L3374 post-fold native save and history archives match their frozen provenance
-  - L3379 post-fold native source bytes match the uncompressed hashes and sizes
-  - L3387 post-fold historical format outside the readable floor is refused with every source byte intact
-  - L3404 post-fold frozen payload still parses its exact 6003 rows, two folded years and debt surveys
-  - L3412 post-fold honest native month 6025 retains all 6003 graph rows two folded years debt surveys and exact figures
-  - L3415 post-fold repeated unmarked load retains its stable adopted identity without writing frozen source bytes
-  - L3417 post-fold load preserves the frozen native source bytes
-  - L3421 post-fold native continuation reaches month 6026 with its money audit
-  - L3428 post-fold continuation saves its model and history twice through the real writer
-  - L3430 post-fold save and reload preserve every graph, debt survey and exact city figure
-  - L3435 post-fold native save persists its stable adopted identity in both disk members and reload
-  - L3438 post-fold continuation never changes the frozen source archives
-  - L3449 native fold's
-  - L3453 a gap inside the native folded interval cannot replace its complete coverage despite the same final month
-  - L3472 post-fold native header displays the exact streamed month, population, cash and source format
-  - L3484 post-fold supported old header has a metadata-only route before reading the large native payload
-  - L3490 post-fold header pair has an exact current-thread allocation counter
-  - L3512 post-fold supported old header projects exact native figures without its full converter or history
-  - L3515 post-fold supported old header allocation stays within twice native streaming plus 64 KiB
-  - L3565 native optional map is still a regular file but the OS refuses its bytes
-  - L3569 current native young save loads exact figures while its optional map remains unreadable
-  - L3579 conversion refuses an unreadable native map original before changing the active city
-  - L3587 unreadable optional map loads and refused conversion keep every native source byte and create no originals
-  - L3605 native young history is still a regular file but the OS refuses its bytes
-  - L3611 OS-unreadable native history recovers the exact city with its own point and its source intact
-  - L3618 byte writer refuses
-  - L3626 streamed writer refuses
-  - L3637 unlocking native history proves all four refused writes left every source byte unchanged and only the empty slot lock was added
-  - L3714 optional-map fixture really compresses a bounded large tail behind an unsupported native map header
-  - L3721 native-map resource fixture has an exact current-thread allocation counter
-  - L3761 a compressed sidecar beyond the resource limit leaves the city exact and cannot carry a stale stamp into Save As
-  - L3771 healthy native map remains deferred until requested without losing the saved city's figures
-  - L3775 saving a deferred native map into autosave preserves its original stamp and exact sidecar without drawing it
-  - L3782 first map request after saving and reopening a deferred native map restores the exact native sidecar
+  - L247 the temporary test registry is restored
+  - L262 a supported old menu header projects legacy cash without running the full city converter
+  - L270 a supported old menu header keeps exact figures when optional history reading would throw
+  - L297 a readable converted city in an OS read-only source directory loads its exact city and history
+  - L309 the read-only converted city can Save As into another scratch directory and reload exactly
+  - L312 conversion load and Save As perform no source writes or original creation
+  - L388 copy map first overwrite loads before originals are writable then refuses without target, temporary or backup changes
+  - L393 copy map first overwrite preserves all three exact originals before replacing the map
+  - L414 converted autosave accepts its exact old source before any original is written
+  - L424 city-first converted autosave lands whole and keeps every accepted original exactly
+  - L431 converted autosave rolling backups keep the exact overwritten old source files
+  - L440 converted autosave original inventory contains exactly its accepted raw byte images and required native interpretations (
+  - L449 second old city starts from a genuine native save
+  - L454 second old city writes a distinct real month and history
+  - L462 second old bundle differs in city and actual recorded history
+  - L468 the distinct incoming bundle is a loadable old city with its own figures and history
+  - L523 accepted but unkept conversion refuses a changed source rather than rediscovering it
+  - L570 missing-at-preparation
+  - L593 preservation uses a private temporary file and leaves an existing shared-name partial untouched
+  - L627 first writer reaches its held Body only after keeping every original
+  - L632 the held Body owns the stable slot OS file lock through its future replacement
+  - L634 a fresh GameFiles cannot enter another target's Body while the first slot writer is held
+  - L644 the second writer enters only after the first city replacement completes and both writes land
+  - L661 an independently held OS slot lock stops a writer before its Body
+  - L669 releasing the independent OS slot lock lets the waiting writer or its refused attempt's retry complete
+  - L711 stalled JVM owner fixture reaches the map Body
+  - L714 stalled same-JVM slot owner returns a clear busy refusal in under two seconds before Body or city changes
+  - L723 a slot becomes writable again after the stalled JVM owner releases it
+  - L742 slow setup fixture starts with a free JVM mutex and a free OS slot lock
+  - L745 setup pause really consumes the shared budget after the free JVM mutex is acquired
+  - L747 slow setup still tries the free OS slot lock once and writes instead of reporting busy
+  - L783 slow lookup fixture stalls inside mutex lookup before attempting either free lock
+  - L788 expired setup budget still attempts the free JVM mutex once and writes
+  - L836 first refused autosave fixture has no predecessor
+  - L844 first refused autosave changes no files and claims no intact predecessor
+  - L855 busy autosave fixture begins with a whole city, history and real map
+  - L873 busy outer autosave Job leaves all previous bundle bytes and backup artifacts intact
+  - L874 busy autosave refusal names Autosave instead of Slot 0
+  - L877 busy autosave notice says this attempt changed no files without claiming history was written or mismatched
+  - L890 real history-only autosave failure reports the failed history write beside the newly written city
+  - L906 history failure again after partial and busy really writes only the newer city
+  - L910 another partial autosave keeps the exact prior city in its backup
+  - L915 two failed histories leave three actually different city, history and backup months
+  - L917 another failed history makes no claim that its surviving history belongs to the rolling city backup
+  - L919 two failed histories
+  - L931 real city-only autosave failure still warns that its successfully written history may be from another month
+  - L936 city-only failure
+  - L945 numbered Save As and reopen retain the unresolved autosave mismatch and busy attempt
+  - L964 future continuation fixture uses actual city month
+  - L971 future continuation load keeps every source byte and restores the saved city's real figures
+  - L975 owned future history is trimmed before model readers and read-only load creates no archive
+  - L979 owned future before overwrite
+  - L981 a real resumed month behind future history conserves money and advances exactly once
+  - L984 a real resumed month appends only its actual new figures after the trimmed prefix
+  - L986 playing a month cannot resolve the source pair warning
+  - L990 Quit repairs the trimmed history only through its new complete matched pair
+  - L993 owned future after first overwrite
+  - L999 Quit retains strictly ordered history and the exact prior city, history and map backups
+  - L1005 future continuation Quit and reopen keep every city figure and their actual history without rewriting inputs
+  - L1010 future continuation reopens its repaired complete pair with no hidden future or warning
+  - L1012 owned future after restart
+  - L1020 calendar catch-up records every real own month without resurrecting the abandoned future
+  - L1024 caught-up city writes a whole matching pair and retains the exact raw ahead archive
+  - L1028 ahead
+  - L1036 same-month city A seed writes its real played snapshot
+  - L1042 same-month city B seed writes its actual earlier played fork
+  - L1044 alternate played snapshots of one founding retain its stable city identity
+  - L1050 the earlier fork loads its genuine native month cash and complete history from a fresh slot
+  - L1062 alternate same-founding timelines reach the same month with different cash and recorded cash
+  - L1066 the completed city A pair occupies the autosave before the same-month city B failure
+  - L1080 actual same-month autosave writes city B alone and backs up city A exactly
+  - L1087 Quit really fails history again at the same month and preserves every live city figure
+  - L1094 quiet
+  - L1095 known failure
+  - L1098 same-month reopen restores city B's figures beside city A's demonstrably different graphs without changing bytes
+  - L1105 same-month reopen retains the actual failed pair's warning and AUTOSAVE standing
+  - L1109 a complete same-owner fork write repairs the pair while retaining its exact previous graphs in backup
+  - L1117 the repaired same-owner fork reopens with its own history and resolved pair warning
+  - L1122 a genuinely matching same-month retry writes city B's own graphs and settles the live warning
+  - L1131 matching same-month retry reopens city B's exact figures and graphs with its warning resolved
+  - L1153 independently founded A writes its genuine month 22 pair
+  - L1160 matching read-only A pair has a real positive operating year before any foreign load
+  - L1180 independent B sells a real long bond whose recurring interest causes its deficit year
+  - L1183 independently founded B reaches actual month 22 audited before A occupies its autosave
+  - L1188 recorded independent B keeps its complete native month 22 history before the actual failure
+  - L1192 actual A pair is written into B's autosave before the failed B history write
+  - L1203 independent B history really fails over A at the same month and keeps exact A backup bytes
+  - L1217 foreign economy loads actual independently founded B month 22 figures without changing source hashes
+  - L1233 foreign economy causes
+  - L1235 every newly played B month has its own actual cash, surplus and GDP in live history
+  - L1240 foreign economy fixture sells actual paper due after B's full deficit year
+  - L1244 actual debt rollover uses B's deficit year and nets none of A's foreign surplus
+  - L1250 foreign economy leaves all original numbered source hashes exact
+  - L1251 foreign
+  - L1262 recorded B Resume recovers every owned row and exact model figure beside foreign A autosave history
+  - L1267 foreign A before overwrite
+  - L1271 recorded B month 23 appends its own native point after every recovered row
+  - L1275 recorded B Quit retains every recovered graph after Resume and one played month
+  - L1279 recorded B month 23 and Quit preserve every original month 22 observation in a complete native checkpoint
+  - L1281 foreign A after first overwrite
+  - L1284 foreign A after restart
+  - L1300 shorter proven recording write preserves exact longer owned
+  - L1344 slot
+  - L1355 direct slot
+  - L1377 G overlay
+  - L1382 G overlay foreign recorded B loads while keeping A's raw graphs outside its accepted model
+  - L1397 G overlay
+  - L1398 G overlay rejects foreign graphs without changing exact recorded city or history bytes
+  - L1448 R15-1 fixture really diverges at native months
+  - L1453 R15-1 numbered
+  - L1460 R15-1 Quit keeps exact numbered inputs and the abandoned autosave observations durably
+  - L1481 R15-2 first adoption fixture accepts every exact unmarked graph before writing
+  - L1486 R15-2 first adopted city replacement before history retains all accepted unmarked observations
+  - L1511 converted first-write fixture accepts the renamed native observations
+  - L1517 conversion cut lands the native city before changing its raw old-schema history
+  - L1540 R15-3 fixture causes a real unrelated slot zero refusal
+  - L1546 R15-3 unrelated autosave refusal permits numbered legacy adoption without losing any graph
+  - L1558 R15-3 old unscoped autosave refusal also permits honest numbered legacy adoption and remains visible
+  - L1573 R15-4 fixture writes the genuine earlier unmarked checkpoint and newly stamped master
+  - L1579 R15-4 earlier legacy checkpoint loads with its own exact accepted prefix
+  - L1581 R15-4 actual G overlay uses the complete newly stamped master of the earlier legacy founding
+  - L1595 R15-5 fixture exposes the actual broken numbered pair
+  - L1598 R15-5 slot zero really verifies its current complete native pair
+  - L1601 R15-5 verified autosave zero keeps the unresolved numbered ten warning and standing alert
+  - L1616 R15-5 distinct founding warnings at one actual target remain separate with their exact unresolved words
+  - L1620 R15-5 a full matching repair settles only its own founding at the same actual target
+  - L1649 R15-6 all distinct earlier generations remain reachable including the shorter graph
+  - L1696 R15 native pair writes actual scratch slot
+  - L1721 R15 real writer cut
+  - L1751 R15 baseline writer cut
+  - L1861 R15 path matrix exercises six source namespaces across thirteen actual events
+  - L1976 same owner December snapshot writes its actual month 24
+  - L1978 R15 reuses the same founding's genuine native months
+  - L1986 same owner January snapshot writes its actual month 25 and finished partner year
+  - L1991 actual December and January native snapshots keep one stable owner beside their separate pair tokens
+  - L1999 same-owner future fixture reads exact native city 24/history 25 under OS read-only protection
+  - L2010 same-owner January continuation has one finished partner row per year and no future year
+  - L2013 same-owner January continuation records only its own newly played monthly figures
+  - L2016 same-owner continuation leaves original source hashes exact
+  - L2023 direct history fixture writes actual matching pair T
+  - L2029 direct history pair T reads under OS protection without touching exact source hashes
+  - L2041 direct history fixture really writes same-month city U while history T fails
+  - L2049 direct loadHistory retains the exact warning and AUTOSAVE alert while actual disk pair remains U/T
+  - L2059 an actual whole retry replaces the U/T disk pair and resolves its warning
+  - L2063 public loadHistory of the actual healthy retry keeps exact own graphs and does not invent an autosave warning
+  - L2133 native founding, eager snapshots, lazy snapshots and slim reads retain one nonempty stable city identity
+  - L2143 each eager Job owns a fresh nonempty token shared by only its own city and history
+  - L2147 separate eager and deferred Jobs preserve the founding identity independently of their pair UUIDs
+  - L2150 a second eager Job never mutates its input DTOs or the first submitted payload
+  - L2155 later source stamping cannot alter either eager Job's city or history
+  - L2165 two Jobs sharing one Later own independent paired histories without changing that Later's metadata
+  - L2176 history and city source stamping settles older lazy inputs and leaves every owned Job unchanged
+  - L2180 a paired write persists its exact owned token into both real files
+  - L2185 a complete native pair round-trips every city figure and owned history under read-only protection
+  - L2190 a second real write uses a different matched token and retains both exact prior file backups
+  - L2228 owned history with trailing garbage is rejected intact under read-only load and seeds one actual own point
+  - L2231 trailing-garbage
+  - L2235 recording trust fixture begins with actual healthy written history
+  - L2240 recording history refuses an untrusted snapshot and retains exact existing bytes without a backup
+  - L2312 legacy tokenless
+  - L2338 numbered mixed-pair fixture copies an actual city month
+  - L2343 initialized numbered mixed-pair load restores its exact date and cash without changing either input
+  - L2348 numbered mismatch preserves the loaded city's autosave and refused-attempt bodies
+  - L2353 numbered mixed pair has one factual saved-history notice routed to Autosaves
+  - L2361 numbered mixed-pair AUTOSAVE detail includes the actual loaded city and history months
+  - L2366 initialized matched numbered reload clears saved-history while preserving its slot-zero warnings
+  - L2374 numbered mixed and matched initialized loads leave every source autosave byte unchanged
+  - L2392 queued whole retry leaves its live mismatch and refused-attempt notices unresolved until the writer finishes
+  - L2407 writer completion leaves its submitted snapshot and live inbox unchanged before the report is drained
+  - L2410 the next whole autosave settles its real writer failure notice
+  - L2413 whole retry writes its exact submitted Job city, history and map without projecting a future outcome
+  - L2422 whole retry keeps the exact prior city, history and map in their backups
+  - L2426 whole retry reopens its actual city and history without another simulated month
+  - L2429 reopened whole retry has no unresolved autosave failure or refused-attempt notice
+  - L2431 reopened whole retry does not raise AUTOSAVE
+  - L2435 quit after whole retry
+  - L2440 quit and reopen after whole retry
+  - L2443 quit and reopen after whole retry
+  - L2445 quit and reopen after whole retry
+  - L2463 pre-drain replacement fixture causes a real history failure with a standing exact mismatch warning
+  - L2481 queued U/U job really completes on disk while its successful report remains undrained
+  - L2490 external real V job leaves a demonstrably mismatched V/U pair before U's result drains
+  - L2495 draining successful queued U/U result preserves the exact warning for actual external V/U disk bytes
+  - L2504 native
+  - L2516 converted
+  - L2517 an interrupted autosave never sends a future history through the old city's converter
+  - L2583 interrupted converted autosave keeps only its three exact accepted originals
+  - L2597 first absent-history fixture copies a real city without an autosave predecessor
+  - L2610 first failed history writes the city but creates neither a history nor an invented city backup
+  - L2614 first failed history notice makes no promise of older graphs or their supposed backup owner
+  - L2617 first absent history
+  - L2762 non-JVM process holds the OS slot lock before the bounded-wait fixture
+  - L2766 stalled external OS slot owner returns a clear busy refusal in under two seconds before Body or any bundle changes
+  - L2782 the slot is writable after its non-JVM OS lock holder exits
+  - L2791 recording lock-scope fixture loads a native city with a real map
+  - L2798 recording lock-scope checkpoint writes through the real save writer
+  - L2804 beginning a recording and three real ticks writes all three replayable month files
+  - L2808 recording ticks create no permanent per-file lock metadata or cached mutex entries
+  - L2811 the recording checkpoint restores its original month and active recording id
+  - L2819 recording rewind removes the abandoned future and keeps the unchanged prefix beside the rewritten month
+  - L2824 recording rewind and stop create no permanent per-file locks or cached recording mutex entries
+  - L2830 the existing recording prefix and rewritten month both replay their original city state
+  - L2832 generic yearbook files write without permanent lock metadata or additional cached mutex entries
+  - L2866 generation fixture has a valid dated journal that a canonical redraw cannot reconstruct
+  - L2869 generation fixture saves slot A with its exact dated sidecar
+  - L2889 manual parcel purchase before first map request retains the saved dated journal alongside the new holding
+  - L2893 manual parcel purchase saves immediately without a month or a manual reconcile
+  - L2898 immediate purchase save has the current purchase count and a sidecar accepted by the real reader
+  - L2900 immediate purchase save reopens with the exact dated journal and all current holdings
+  - L2942 held writer coalesces newer A in front of the already captured Save As B
+  - L2946 Save As B writes its captured map bytes and stamp after newer A replaces their source slot
+  - L2953 Save As B reopens with its captured old dated journal and history after coalesced A writes first
+  - L3097 native released-format fixtures are present
+  - L3103 fixture directory matches its native format
+  - L3108 native
+  - L3111 native
+  - L3119 native map bytes match their manifest
+  - L3123 prelaunch format below the current floor is refused intact
+  - L3132 native
+  - L3134 native
+  - L3157 newest
+  - L3201 direct replacement fixture has extra saved quantities, an old site and a distinct unsaved stack
+  - L3209 initialized direct native load
+  - L3216 unit reset fixture starts in native unit one and really reforms the city's money
+  - L3223 real reform moves the capital-flow floor below the native half-floor probe
+  - L3227 direct native unit-one load restores the capital-flow floor in the existing managers
+  - L3264 catalogue refusal fixture changes a saved occupied dwelling id while retaining physical doors and capacity
+  - L3290 direct load refuses the active catalogue mismatch before changing managers, world, stacks, inventory, cash, month or currency
+  - L3296 active catalogue refusal preserves every source byte and creates neither originals nor a success log
+  - L3302 active catalogue refusal reports one clear preparation failure
+  - L3358 direct native load with
+  - L3372 public loadHistory with
+  - L3459 native no-temp fixture really refuses creation of a new TempDirs directory
+  - L3463 healthy native load needs no writable validation temp, new files or conversion originals
+  - L3480 damaged-history recovery opens the native city with its own first point
+  - L3490 fresh-point recovery immediately saves a whole owned pair while preserving exact unreadable history and its permanent original
+  - L3496 the recovered source city conserves money through one real month and records its own first fresh history point
+  - L3509 two saves after damaged-history recovery retain the exact unreadable original permanently
+  - L3523 post-fold native save and history archives match their frozen provenance
+  - L3528 post-fold native source bytes match the uncompressed hashes and sizes
+  - L3536 post-fold historical format outside the readable floor is refused with every source byte intact
+  - L3553 post-fold frozen payload still parses its exact 6003 rows, two folded years and debt surveys
+  - L3561 post-fold honest native month 6025 retains all 6003 graph rows two folded years debt surveys and exact figures
+  - L3564 post-fold repeated unmarked load retains its stable adopted identity without writing frozen source bytes
+  - L3566 post-fold load preserves the frozen native source bytes
+  - L3570 post-fold native continuation reaches month 6026 with its money audit
+  - L3577 post-fold continuation saves its model and history twice through the real writer
+  - L3579 post-fold save and reload preserve every graph, debt survey and exact city figure
+  - L3584 post-fold native save persists its stable adopted identity in both disk members and reload
+  - L3587 post-fold continuation never changes the frozen source archives
+  - L3598 native fold's
+  - L3602 a gap inside the native folded interval cannot replace its complete coverage despite the same final month
+  - L3621 post-fold native header displays the exact streamed month, population, cash and source format
+  - L3633 post-fold supported old header has a metadata-only route before reading the large native payload
+  - L3639 post-fold header pair has an exact current-thread allocation counter
+  - L3661 post-fold supported old header projects exact native figures without its full converter or history
+  - L3664 post-fold supported old header allocation stays within twice native streaming plus 64 KiB
+  - L3714 native optional map is still a regular file but the OS refuses its bytes
+  - L3718 current native young save loads exact figures while its optional map remains unreadable
+  - L3728 conversion refuses an unreadable native map original before changing the active city
+  - L3736 unreadable optional map loads and refused conversion keep every native source byte and create no originals
+  - L3754 native young history is still a regular file but the OS refuses its bytes
+  - L3760 OS-unreadable native history recovers the exact city with its own point and its source intact
+  - L3767 byte writer refuses
+  - L3775 streamed writer refuses
+  - L3786 unlocking native history proves all four refused writes left every source byte unchanged and only the empty slot lock was added
+  - L3863 optional-map fixture really compresses a bounded large tail behind an unsupported native map header
+  - L3870 native-map resource fixture has an exact current-thread allocation counter
+  - L3910 a compressed sidecar beyond the resource limit leaves the city exact and cannot carry a stale stamp into Save As
+  - L3920 healthy native map remains deferred until requested without losing the saved city's figures
+  - L3924 saving a deferred native map into autosave preserves its original stamp and exact sidecar without drawing it
+  - L3931 first map request after saving and reopening a deferred native map restores the exact native sidecar
 
 ## SaveFileCheck.java - 1080 labelled assertions
 
@@ -49916,7 +49921,7 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L933 7. a nation for every land cell inside every border tile**
 - **L988 8. the moneys and paths are whole**
 
-## WorldMarketCheck.java - 80 labelled assertions
+## WorldMarketCheck.java - 100 labelled assertions
 
 > The world market (batch WN3; the project's spec-nations.md 4): the nations'
 > January solve held to the equations it solves, the calibration held to the
@@ -49932,88 +49937,108 @@ _(this harness does not label its checks through a helper - it prints its findin
 > and selling the same tonne to itself), a band that does not move with the
 > ...
 
-  - L239 no fixture:
-- **L260 the full file, when it is named**
-  - L262 the file -D
-  - L287 fixture: the data has a stand-in century to move the base year by (
-  - L307 the market reads the table's base year on Historical and the base year less the data's standInYears() on Random
-  - L308 ...the growth it solves against is each nation's output in the year over its output in that year
-  - L309 ...and each good's price target is its real price in the year over its price in that year
-  - L310 ...and on Random the founding's growth is not the table's year's (the cause is there to read)
-  - L536 the solved year is the year asked for
-  - L537 a root's reference band stands on its path: over the band the calibration left it, within ANCHOR_CHECK_TOL (
-  - L539 no year the anchor left (the reference band not above 0 at the solve's prices) on these years:
-  - L540 a made good is its inputs' landed cost (less the copper charge) plus its own part: the part clears and meets the manufactures index's level to SOLVE_TOL, a g...
-  - L542 every maker clears within SOLVE_TOL: a root's sales over supply, a made good's supply over its sales at its price, recomputed from the file's pairs
-  - L548 no good stopped at SOLVE_MAX_PASSES (
-  - L610 the reference city (Halifax, no berth, 2025, Historical) sees the literal on every side the city has, to 1e-9: calibrated goods both, one-sided goods theirs ...
-  - L611 every good the market scales has a price scale and a freight scale above 0
-  - L612 a good that does not calibrate keeps the freight scale the plain pass gave it, and that is its class's median of the plain pass's calibrated goods where the ...
-  - L614 no two-sided good goes uncalibrated:
-  - L615 the reference city stands in Canada (
-  - L644 concentrate and anode in
-  - L656 a city at Rotterdam with a berth does not see the literals: its floor differs from the literal by more than 1% for
-  - L721 the floor is never above the ceiling: every good, 2000-2040, both paths, exports and imports each 0, 0.1%, 1%, 10% and 50% of the world's use, three sites
-  - L722 the same in the game's money, for every good with both sides
-  - L723 the floor falls as the city's exports grow and the ceiling rises as its imports do
-  - L737 past every seller's capacity the ceiling stays finite and over the floor (WorldMarket.SCARCITY_MULTIPLE), every good with sellers
-  - L776 a city selling 0.01% of a good's world use moves its netback by under
-  - L777 a city selling 10% of a good's world use moves its netback by at least
-  - L827 a city selling
-  - L829 a city selling
-  - L899 Random on seeds 1 and 2: some good's band in 2010 differs
-  - L922 two markets on one seed, each solving 2000-2030 afresh, have bit-identical bands every year (the solve repeats itself)
-  - L923 a third, answered from the solved years the first two left, has them too
-  - L930 Historical on seeds 1 and 2, each solving 2025 afresh: the same bands to the bit
-  - L945 a market that has solved nothing saves nothing
-  - L951 a wrong length of prices or scales, or a price that is no number, is refused and nothing changes
-  - L952 the right prices and scales are taken
-  - L968 the restored market's bands and prices are the saved market's to the bit: every good, every volume, every nation
-  - L969 and its allocations, who took the exports and who sold the imports
-  - L974 the next January from the restored market is the saved market's, to the bit (it was restored to the state it would have started from)
-  - L994 the same seed gives the same nation, and it is never landlocked, over
-  - L1009 each coastal nation is drawn as often as its share of the coastal nations' base-year output says (within
-  - L1014 setStandIn puts the city in the nation the seed draws (
-  - L1134 the sale fill equals a bisection on the capped total of the same sinks, and the sinks take what the city sells, or what they can
-  - L1135 the purchase fill equals a bisection on the capped total of the same makers, and is +infinity past what the world makes
-  - L1136 no sink takes more than its best buyer uses, no maker sells more than it makes, in the fills and in the allocations
-  - L1137 the exports' allocation adds up to the exports, and is nothing where the city sells nothing
-  - L1138 the imports' allocation adds up to the imports, and is nothing where the city buys nothing
-  - L1139 what the cheapest landed seller asks a nation's buyers is never more than its own mills ask
-  - L1165 a city in mid-Atlantic (0, -30) is hosted by the nation whose node is nearest,
-  - L1166 a berth never makes a nation's buyer price dearer than the same city's without one
-  - L1167 setBerth gives the legs setSite with the berth gives, to the bit
-  - L1168 a market that is not told where the city stands stands at the reference site
-  - L1231 the Base on the
-  - L1255 the founding solve (
-  - L1257 a January (every good, from last year's answer) takes under SOLVE_WARM_MS, the median of
-  - L1274 a month's bands for every good take under BAND_MONTH_US, the median of
-  - L1376 buildings.json is read
-  - L1385 the works
-  - L1440 rod stands on cathode: rod's floor over its literal export price over cathode's, within ROD_ON_CATHODE (
-  - L1465 every priced works' median feed over its sales (uses at the ceiling, makes at the floor), over all the Januaries read, is within WORKS_MEDIAN (
-- **L1482 the recipe table is buildings.json's: each row's shares are its works' uses over its sales at the literals' mid-band prices**
-  - L1485 buildings.json is read
-  - L1543 every row's shares are its works' uses over its sales (all it makes) at the literals' mid-band prices, within RECIPE_TOL (
-  - L1583 ...and the solve ended in
-  - L1584 ...and its answer clears (sales over supply off by
-  - L1609 no good's solve reached SOLVE_MAX_PASSES (
-  - L1638 the Historical swing has a local maximum above CHARGE_MID on CHARGE_PEAK_YEAR (
-  - L1659 the swing stays within CHARGE_MID +- CHARGE_HALF x the two weights' sum (
-  - L1661 the swing is the same twice, and on a second Nations of the path and seed (a pure function)
-  - L1662 no year has a yearly record (copperChargeRecorded is false on every year of every path read)
-  - L1665 two Random seeds (1 and 5) swing differently
-  - L1691 a solved January's concentrate carries the part-1 charge: the swing times the manufactures index's level over the reference year's, times the copper's, Histo...
-  - L1692 ...and anode REFINING_PART of it, to 1e-12
-  - L1693 ...and no other good a charge
-  - L1744 the full file models and prices all
-  - L1813 every held good's band at the city's site with nothing traded is its chain's (its inputs' there by their shares, plus its own part on the level), within ANCH...
-  - L1815 ...and the band the city meets (band(g, 0, 0)) is the one the hold reads, to
-  - L1816 ...and a city whose berth stands in
-  - L1817 the hold is the city's view: the nations' January (every good's prices and scale) and their mill and buyer prices are as before MA2 (holdChain(false)), bit f...
-  - L1818 ...and every good not held has its band there of before MA2, bit for bit
-  - L1819 ...and the held goods' band is not that one (
-  - L1820 the cause is there to read: before MA2, fabricated steel at the stand-in with a berth stood off its chain by more than HOLD_CAUSE (
+  - L247 no fixture:
+- **L268 the full file, when it is named**
+  - L270 the file -D
+  - L295 fixture: the data has a stand-in century to move the base year by (
+  - L315 the market reads the table's base year on Historical and the base year less the data's standInYears() on Random
+  - L316 ...the growth it solves against is each nation's output in the year over its output in that year
+  - L317 ...and each good's price target is its real price in the year over its price in that year
+  - L318 ...and on Random the founding's growth is not the table's year's (the cause is there to read)
+  - L545 the solved year is the year asked for
+  - L546 a root's reference band stands on its path: over the band the calibration left it, within ANCHOR_CHECK_TOL (
+  - L548 no year the anchor left (the reference band not above 0 at the solve's prices) on these years:
+  - L549 a made good is its inputs' landed cost (less the copper charge) plus its own part: the part clears and meets the manufactures index's level to SOLVE_TOL, a g...
+  - L551 every maker clears within SOLVE_TOL: a root's sales over supply, a made good's supply over its sales at its price, recomputed from the file's pairs
+  - L557 no good stopped at SOLVE_MAX_PASSES (
+  - L619 the reference city (Halifax, no berth, 2025, Historical) sees the literal on every side the city has, to 1e-9: calibrated goods both, one-sided goods theirs ...
+  - L620 every good the market scales has a price scale and a freight scale above 0
+  - L621 a good that does not calibrate keeps the freight scale the plain pass gave it, and that is its class's median of the plain pass's calibrated goods where the ...
+  - L623 no two-sided good goes uncalibrated:
+  - L624 the reference city stands in Canada (
+  - L653 concentrate and anode in
+  - L665 a city at Rotterdam with a berth does not see the literals: its floor differs from the literal by more than 1% for
+  - L730 the floor is never above the ceiling: every good, 2000-2040, both paths, exports and imports each 0, 0.1%, 1%, 10% and 50% of the world's use, three sites
+  - L731 the same in the game's money, for every good with both sides
+  - L732 the floor falls as the city's exports grow and the ceiling rises as its imports do
+  - L746 past every seller's capacity the ceiling stays finite and over the floor (WorldMarket.SCARCITY_MULTIPLE), every good with sellers
+  - L785 a city selling 0.01% of a good's world use moves its netback by under
+  - L786 a city selling 10% of a good's world use moves its netback by at least
+  - L836 a city selling
+  - L838 a city selling
+  - L908 Random on seeds 1 and 2: some good's band in 2010 differs
+  - L931 two markets on one seed, each solving 2000-2030 afresh, have bit-identical bands every year (the solve repeats itself)
+  - L932 a third, answered from the solved years the first two left, has them too
+  - L939 Historical on seeds 1 and 2, each solving 2025 afresh: the same bands to the bit
+  - L954 a market that has solved nothing saves nothing
+  - L960 a wrong length of prices or scales, or a price that is no number, is refused and nothing changes
+  - L961 the right prices and scales are taken
+  - L977 the restored market's bands and prices are the saved market's to the bit: every good, every volume, every nation
+  - L978 and its allocations, who took the exports and who sold the imports
+  - L983 the next January from the restored market is the saved market's, to the bit (it was restored to the state it would have started from)
+  - L1003 the same seed gives the same nation, and it is never landlocked, over
+  - L1018 each coastal nation is drawn as often as its share of the coastal nations' base-year output says (within
+  - L1023 setStandIn puts the city in the nation the seed draws (
+  - L1143 the sale fill equals a bisection on the capped total of the same sinks, and the sinks take what the city sells, or what they can
+  - L1144 the purchase fill equals a bisection on the capped total of the same makers, and is +infinity past what the world makes
+  - L1145 no sink takes more than its best buyer uses, no maker sells more than it makes, in the fills and in the allocations
+  - L1146 the exports' allocation adds up to the exports, and is nothing where the city sells nothing
+  - L1147 the imports' allocation adds up to the imports, and is nothing where the city buys nothing
+  - L1148 what the cheapest landed seller asks a nation's buyers is never more than its own mills ask
+  - L1174 a city in mid-Atlantic (0, -30) is hosted by the nation whose node is nearest,
+  - L1175 a berth never makes a nation's buyer price dearer than the same city's without one
+  - L1176 setBerth gives the legs setSite with the berth gives, to the bit
+  - L1177 a market that is not told where the city stands stands at the reference site
+  - L1235 the no-trade floor and ceiling match the exhaustive maker-to-buyer scan, bit for bit
+  - L1236 every nation's buyer price matches the exhaustive scan at the nations' prices, bit for bit
+  - L1237 the cheapest maker at the city can miss a buyer another maker rules out (
+  - L1238 a later buyer can raise a floor already set by an earlier buyer (
+  - L1239 the exhaustive buyer prices cover a good whose city price moved under the hold
+  - L1302 the Base on the
+  - L1326 the founding solve (
+  - L1328 a January (every good, from last year's answer) takes under SOLVE_WARM_MS, the median of
+  - L1345 a month's bands for every good take under BAND_MONTH_US, the median of
+  - L1447 buildings.json is read
+  - L1456 the works
+  - L1511 rod stands on cathode: rod's floor over its literal export price over cathode's, within ROD_ON_CATHODE (
+  - L1536 every priced works' median feed over its sales (uses at the ceiling, makes at the floor), over all the Januaries read, is within WORKS_MEDIAN (
+- **L1553 the recipe table is buildings.json's: each row's shares are its works' uses over its sales at the literals' mid-band prices**
+  - L1556 buildings.json is read
+  - L1614 every row's shares are its works' uses over its sales (all it makes) at the literals' mid-band prices, within RECIPE_TOL (
+  - L1654 ...and the solve ended in
+  - L1655 ...and its answer clears (sales over supply off by
+  - L1680 no good's solve reached SOLVE_MAX_PASSES (
+  - L1709 the Historical swing has a local maximum above CHARGE_MID on CHARGE_PEAK_YEAR (
+  - L1730 the swing stays within CHARGE_MID +- CHARGE_HALF x the two weights' sum (
+  - L1732 the swing is the same twice, and on a second Nations of the path and seed (a pure function)
+  - L1733 no year has a yearly record (copperChargeRecorded is false on every year of every path read)
+  - L1736 two Random seeds (1 and 5) swing differently
+  - L1762 a solved January's concentrate carries the part-1 charge: the swing times the manufactures index's level over the reference year's, times the copper's, Histo...
+  - L1763 ...and anode REFINING_PART of it, to 1e-12
+  - L1764 ...and no other good a charge
+  - L1815 the full file models and prices all
+  - L1884 every held good's band at the city's site with nothing traded is its chain's (its inputs' there by their shares, plus its own part on the level), within ANCH...
+  - L1886 ...and the band the city meets (band(g, 0, 0)) is the one the hold reads, to
+  - L1887 ...and a city whose berth stands in
+  - L1888 the hold is the city's view: the nations' January (every good's prices and scale) and their mill and buyer prices are as before MA2 (holdChain(false)), bit f...
+  - L1889 ...and every good not held has its band there of before MA2, bit for bit
+  - L1890 ...and the held goods' band is not that one (
+  - L1891 the cause is there to read: before MA2, fabricated steel at the stand-in with a berth stood off its chain by more than HOLD_CAUSE (
+  - L1932 preparation with the target year's path absent leaves that year unread
+  - L1936 an unsolved market leaves preparation empty even with the path year ready
+  - L1942 one ordinary month prepares one portion, hidden from the warm market's year, prices, scales, passes and bands
+  - L1947 a second advance in March, a same-year solve and a refused restore leave that portion and the live market alone
+  - L1955 while preparation is private, moving the site and opening a berth change the bands of the warm year
+  - L1958 a second market can still prepare the same target from the same warm prices before January
+  - L1971 January's cached answer skips new preparation and takes precedence over a portion already prepared
+  - L1976 January uses the actual partial prices and finishes the chain to the bit at the changed site and berth
+  - L1983 December's completed national prices and city curves stay private even after a refused restore
+  - L1991 January publishes the fully prepared prices and curves, and the prices, passes, bands and allocations match a fresh solve
+  - L2001 restoring different warm prices and scales in the same year discards the portion prepared from the old ones
+  - L2007 the next solve uses the restored start and agrees to the bit with a fresh solve from it
+  - L2018 a month outside the live year prepares nothing, and a solve skipping a year discards the actual portion for the intervening year
+  - L2074 each city input change, between fill tranches or after a completed view, keeps the national work and rebuilds the city
+  - L2082 a skipped November leaves the city view unfinished, with its prepared national prices still used in January
 
 ## WorldMeasuresCheck.java - 91 labelled assertions
 
