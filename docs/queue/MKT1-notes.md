@@ -109,3 +109,34 @@ On 8f7f8f9e6 the laptop passed FinancesPanelCheck, HeldQuotesCheck,
 ReadPathCheck, BorrowCheck and CalendarCheck. Stale had zero firm
 findings. Review also found the panel's separate ordering workaround
 and included it with the hub change.
+
+## A quote through to the sale
+
+Review of d05991ae8 found two ways a fresh preview and its booking
+could disagree. Changing a payroll dial immediately changes what the
+staffed payroll would yield. And a supported save from before MKT1
+can have a price based on an earlier overdraft.
+
+★ Publish at founding and on the live wage tax, wage offset, combined
+income tax, contributions, EI and health premium writers. A policy
+copy has no callback, and restoring the saved dials leaves publication
+to the loader. BorrowCheck exercises each writer, including a change
+of 5e-13, without changing the month's four collections. A copied
+policy leaves even a deliberately different market intact.
+
+★ A press on Issue takes a fresh quote at the published market.
+Rebuilding its inputs from scratch just before booking could change
+terms for a player who did nothing between reading and accepting.
+Keep the comparison and refusal on a moved quote. Publish again with
+the resulting cash and book. BorrowCheck makes the offered bill
+differ from a recalculated one, books it and follows the proceeds and
+face to the cent. SaveFileCheck proves the cash setter now changes
+the overdraft, then recreates the older save by reinstating its
+pre-move market. It still requires a different price without that
+block, the exact standing and ten-year rates and overdraft with it,
+and now the full saved array as well.
+
+The laptop passed BorrowCheck, SaveFileCheck, ReadPathCheck and
+CalendarCheck on 011ecdf4f. Merge 5f524d8df took HA1-CLOCK from
+133b0425a. Its two lines in Game advance the world market's next
+January between annual solves.
