@@ -1412,8 +1412,11 @@ public class AuctionCheck {
         close("...and raised the cash that quote gave", roll1.getLastRaised(), capped.cashReceived(), 1e-9);
         assertTrue("the maturity is paid in full all the same: the note is off the books and the treasury repaid all that fell due",
                 maturing != null && !s1.getDebtManager().getDebt().contains(maturing) && Math.abs(s1.getTreasuryRepaid() - due) < 1e-6);
-        assertTrue("...from the cash: the treasury is not overdrawn, and the central bank advanced nothing",
-                s1.getCash() > 0 && s1.getCentralBank().getAdvancesToTreasury() == 0);
+        // GM1 (2026-12-13): nothing to the cent. This town's central bank holds no reserves, and the rounding the months' payments to it
+        // leave, which main kept as an M0 under nothing (-5.8e-13), it lends back on the overdraft (CentralBank's NO MORE THAN IT MADE):
+        // 1.2e-12 after this month, the treasury's cash the same to the last digit. A maturity paid by an advance would be hundreds.
+        assertTrue("...from the cash: the treasury is not overdrawn, and the central bank advanced nothing worth a cent",
+                s1.getCash() > 0 && s1.getCentralBank().getAdvancesToTreasury() < MoneyAudit.CENT);
         String note1 = s1.getRolloverShortNotes().size() == 1 ? s1.getRolloverShortNotes().get(0) : "";
         String capText = String.format("at its cap of %.2f%%", capped.auction().ceiling() * 100);
         assertTrue("the log names it: the sale, what it covered of what it needed, its cap, and that the cash paid the maturity's rest",
