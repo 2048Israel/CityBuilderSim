@@ -20,3 +20,9 @@ REAL MONEY (read, please check first):
 
 WANTED: warrants that cannot be worth more than a fair part of the bank. Yours to choose how: value them diluted, cap their count against the shares out, a strike that is not a floor price, or some of these. Cities that already hold such blocks have to come right too, his included. Then the test player's way round can read the same figure as the screens. Also the sentence for a government in debt: with the figure right, his is about 12 or 13 years of revenue in the red, and "holds -12.6 years" is not plain. "Owes 12.6 years of its revenue" is.
 Suggest before the launch and near the front, since it moves money. If it fits BNK1, your call.
+
+## His question is the test (2026-12-14, desk chat)
+
+Added by the orchestrator from desk-chat's mail 20261214-194116-770. Jerus: "is the bank even worth 300T?" desk-chat:
+
+2. THE BANK: his question is the test. No: the city makes $4.64M a year and the bank asks for about $90k at a time, so nothing the city holds in the bank can be worth trillions. Please make it an assertion: everything the fund holds in the bank (rescue shares, preferred and warrants) is never worth more than the bank is, at any price, through any split, and after a recovery from the floor.
