@@ -1623,18 +1623,20 @@ public final class SaveCompatibilityCheck {
         Map<String, String> origins = r15OriginHashes(files);
         Map<Path, String> originals = originalHashes(files);
         int initialFiles = ReplayCheck.hashes(files.savesDirectory()).size();
-        boolean continued = true, exact = true, bounded = true, noArchives = true;
+        boolean completed = true, continued = true, exact = true, bounded = true, noArchives = true;
         for (int sitting = 0; sitting < 8; sitting++) {
             Game city = new Game(files);
             quiet(() -> { city.loadGameSave(0); city.resumeGame(); city.saveForQuit(); return null; });
             JsonObject saved = object(Files.readAllBytes(files.saveFile(0)));
-            continued &= city.getLastSaveResult() != null && city.getLastSaveResult().whole()
-                    && timeline.equals(saved.get("timelineId").getAsString()) && savedPairTokenMatches(files, 0);
+            completed &= city.getLoadFailure() == null && city.getLastSaveResult() != null
+                    && city.getLastSaveResult().whole() && savedPairTokenMatches(files, 0);
+            continued &= timeline.equals(saved.get("timelineId").getAsString());
             exact &= city.getMonth() == early.data().getMonth() && !hasFutureHistory(city)
                     && expected.equals(historyDigest(city.getHistorySave()));
             noArchives &= origins.equals(r15OriginHashes(files)) && originals.equals(originalHashes(files));
             bounded &= ReplayCheck.hashes(files.savesDirectory()).size() <= initialFiles + 3;
         }
+        check("R17-8 fixture completes eight newest same-month Resume and real Quit writes as matching native pairs", completed);
         check("R17-8 eight newest same-month Resume and real Quit sittings retain one timeline and every graph observation", continued && exact);
         check("R17-8 pure Resume/Quit creates no full native origins or archives and keeps the save folder bounded", noArchives && bounded);
     }
@@ -1773,17 +1775,35 @@ public final class SaveCompatibilityCheck {
 
     private static void r16SelectedBackupRotation(SaveWriter.Job early) throws Exception {
         GameFiles files = GameFiles.scratch("SAVE1-R17-selected-future-backup");
-        r15Write(files, 0, early); r15Write(files, 10, early);
+        r15Write(files, 10, early);
         Game city = new Game(files);
-        quiet(() -> { city.loadGameSave(0); city.resumeGame(); return null; });
+        quiet(() -> { city.loadGameSave(10); city.resumeGame(); return null; });
         city.useSaveClockForChecks(() -> 0L);
-        boolean conserved = r16Months(city, 21);
+        check("R17-5 fixture resumes numbered A19 with no pre-existing autosave city, history or backup",
+                city.getLoadFailure() == null && city.getMonth() == 19
+                        && Files.notExists(files.saveFile(0)) && Files.notExists(files.historyFile(0))
+                        && Files.notExists(backupOf(files.historyFile(0))));
+        boolean conserved = r16Months(city, 20);
+        quiet(() -> { city.autosave("R17 real A20 into empty autosave"); city.awaitSaves(); return null; });
+        byte[] history20 = Files.readAllBytes(files.historyFile(0));
+        check("R17-5 real audited A20 creates the first complete autosave without a historical backup",
+                conserved && city.getLastSaveResult() != null && city.getLastSaveResult().whole()
+                        && savedPairTokenMatches(files, 0) && Files.notExists(backupOf(files.historyFile(0))));
+        conserved &= r16Months(city, 21);
         quiet(() -> { city.autosave("R17 real A21"); city.awaitSaves(); return null; });
         byte[] history21 = Files.readAllBytes(files.historyFile(0));
         String digest21 = historyDigest(city.getHistorySave());
+        check("R17-5 real audited A21 completes its native pair and rotates exact A20 history to backup",
+                conserved && city.getLastSaveResult() != null && city.getLastSaveResult().whole()
+                        && savedPairTokenMatches(files, 0) && Files.isRegularFile(backupOf(files.historyFile(0)))
+                        && Arrays.equals(history20, Files.readAllBytes(backupOf(files.historyFile(0)))));
         conserved &= r16Months(city, 22);
         quiet(() -> { city.autosave("R17 real A22"); city.awaitSaves(); return null; });
         byte[] history22 = Files.readAllBytes(files.historyFile(0));
+        check("R17-5 real audited A22 completes its native pair and rotates exact A21 history to backup",
+                conserved && city.getLastSaveResult() != null && city.getLastSaveResult().whole()
+                        && savedPairTokenMatches(files, 0) && Files.isRegularFile(backupOf(files.historyFile(0)))
+                        && Arrays.equals(history21, Files.readAllBytes(backupOf(files.historyFile(0)))));
         Game selected = new Game(files);
         quiet(() -> { selected.loadGameSave(10); selected.resumeGame(); return null; });
         List<String> labels = new ArrayList<>(), digests = new ArrayList<>();
