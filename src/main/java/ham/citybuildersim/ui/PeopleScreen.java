@@ -4122,14 +4122,36 @@ final class PeopleScreen {
     /** What the books say under the shops' figure (HHS1): that it is a head's share of everyone's spending there. One that fits its column (REV-HHS1 delta 3's 2). */
     static final String PLAN_AND_SHOPS = "The shops' line is the city's spending shared by head, not theirs alone.";
 
-    /** The four figures over the docked books of a household (HHS1), the captions: take-home, what is left of it, savings, and what is owed to lenders. */
-    static final String[] DOCK_TILES = {"They take home", "Left over this month", "Savings", "Owed to lenders"};
+    /** Household.debt()'s one name, on the tile and in the column (REV-HHS1-c 3); Wide's long label is "Owed on their cards". */
+    static final String OWED_ON_CARDS = "Owed on cards";
+
+    /**
+     * The four figures over the docked books of a household (HHS1), the captions: take-home, what is left of it, savings, and what is owed
+     * on the cards (Household.debt(), the revolving credit alone: REV-HHS1-c 3, "Owed to lenders" claimed the student loan the treasury lent
+     * as well, and the column called the same figure "Cards and loans").
+     */
+    static final String[] DOCK_TILES = {"They take home", "Left over this month", "Savings", OWED_ON_CARDS};
+
+    /** The share of a cell's households carrying a card balance, as its line is named (REV-HHS1-c 3: "Card balance 51.16%" read as a balance). */
+    static final String HOLD_A_CARD = "Hold a card balance";
+
+    /** What one of them is worth with every debt off, the student loan's too (HouseholdBooks.worth(), REV-HHS1-c 1a), as its line is named. */
+    static final String WORTH = "Worth, all debts off";
+
+    /** The head of the docked books' block of money abroad, the city's paper and the businesses' bonds, under the shortest column (REV-HHS1-c 2). */
+    static final String PAPER_HEAD = "BONDS AND MONEY ABROAD";
 
     /** The widest the docked books are drawn (HHS1): the picture's width at 1536, since wider would only spread the same lines. */
     static final double BOOKS_MOST = 760;
 
     /** The height of the flow's drawing in the docked books (HHS1): chosen so a family's card, with its three columns under it, is in one frame at 1536 x 958. */
     static final double DOCK_FLOW_TALL = 170;
+
+    /**
+     * The least the flow's drawing gives way to keep the card in one frame (REV-HHS1-c 4: at 1536 x 864 the card stood 28 px over its room
+     * on the flow alone). Where even this would not do, the flow keeps DOCK_FLOW_TALL and the card scrolls.
+     */
+    static final double DOCK_FLOW_LEAST = 110;
 
     /** The docked card's padding and the gap between its blocks and between its three columns (HHS1). */
     private static final double DOCK_PAD = 14, DOCK_GAP = 4, DOCK_COLUMN_GAP = 12;
@@ -4374,14 +4396,45 @@ final class PeopleScreen {
         revealOpened = false;
         if (ui.frame != null) {
             if (!openCell.isEmpty()) {
-                final String key = openCell;
-                double width = Math.max(PageDock.WIDTH, Math.min(BOOKS_MOST, ui.frame.dock.across()));
-                ui.frame.dock.show(BOOKS_DOCK, List.of(() -> Kept.scope("books:" + key, () -> dockBooks(key, hh, bal, families, width))), width);
+                dockOpen(hh, bal, families);
             } else {
                 ui.frame.dock.hide();
             }
         }
         ui.setPage(PanelPieces.page(PanelPieces.head(tabs), scroller));
+    }
+
+    /** The flow's drawing height in the docked books now: DOCK_FLOW_TALL, or less where the room is short of the card (dockOpen()). */
+    private double booksFlowTall = DOCK_FLOW_TALL;
+
+    /**
+     * Docks the open household's books at the width the stage gives them, and asks the dock to call again when the stage changes size
+     * (REV-HHS1-c 4: the width was the stage's at a draw alone, so a window resized while paused kept the old one until the month drew).
+     * Then, on the flow, the flow's drawing as tall as keeps the card in the dock's room, between DOCK_FLOW_LEAST and DOCK_FLOW_TALL (the
+     * card measured as the dock lays it, its CSS applied): where it is not that height, drawn once more at it. A card no flow height brings
+     * into the room keeps DOCK_FLOW_TALL and scrolls.
+     */
+    private void dockOpen(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families) {
+        final String key = openCell;
+        final double width = Math.max(PageDock.WIDTH, Math.min(BOOKS_MOST, ui.frame.dock.across()));
+        PageDock dock = ui.frame.dock;
+        Runnable show = () -> dock.show(BOOKS_DOCK, List.of(() -> Kept.scope("books:" + key, () -> dockBooks(key, hh, bal, families, width))),
+                width, this::redock);
+        show.run();
+        if (statementView || key.startsWith("OUT:") || dock.room() <= 0 || dock.box.getScene() == null) return;
+        dock.box.applyCss();
+        double tall = booksFlowTall + dock.room() - dock.box.prefHeight(width);
+        tall = tall >= DOCK_FLOW_TALL ? DOCK_FLOW_TALL : tall < DOCK_FLOW_LEAST ? DOCK_FLOW_TALL : Math.floor(tall);
+        if (tall != booksFlowTall) {
+            booksFlowTall = tall;
+            show.run();
+        }
+    }
+
+    /** The open books docked again at the stage's new size (PageDock's resized): their width and their flow's height follow it, the month unchanged. */
+    private void redock() {
+        if (openCell.isEmpty() || ui.frame == null || ui.game == null) return;
+        dockOpen(ui.game.getHouseholds(), ui.game.getHouseholdBalance(), ui.game.getFamilies());
     }
 
     /** What stands for the two things of the lower half that keep their wide form in the panel: each one line and Open wide. */
@@ -4530,9 +4583,18 @@ final class PeopleScreen {
         card.setPrefWidth(width);
         card.setMaxWidth(width);
         card.setStyle("-fx-padding: 8 " + (int) DOCK_PAD + " 8 " + (int) DOCK_PAD + ";" + Palette.block(Palette.PANEL, Palette.ACCENT));
+        // The month's figures are the books' (HouseholdBooks, REV-HHS1 delta 3's 1): the screen formats them. A family's months of cover are
+        // the matrix's (monthsOfCover()); a kind outside the families has its own (HouseholdBooks.outside(), REV-HHS1-c 1b).
+        final HouseholdBooks books = ledger == null ? null : cell != null
+                ? HouseholdBooks.of(bal, st, ledger, payTier != null && !cell.shape().isRetired()
+                        ? bal.monthsOfCover(families, hh, cell.shape(), payTier, cell.stage()) : Double.NaN)
+                : HouseholdBooks.outside(bal, hh, families, ledger);
+        // Where the ledger and the month derived from the tier's totals disagree, said so in the head under the who-line (REV-HHS1 delta 2's 3).
+        final String gap = cell != null && ledger.households() >= .5 ? gapWords(books) : null;
+        // The switch of the month's two halves stands in the head, on the title's line (REV-HHS1-c 2: a row of its own took 30 px of the frame).
         card.getChildren().add(Kept.scope("head", () -> dockHead(name, line,
                 cell != null ? new String[] {Icons.ofShape(cell.shape()), Icons.ofTier(payTier)}
-                        : payTier != null ? new String[] {Icons.ofTier(payTier)} : new String[0], inner)));
+                        : payTier != null ? new String[] {Icons.ofTier(payTier)} : new String[0], !outside, gap, inner)));
 
         // The four figures, the model's: take-home, what is left of it, what they have put by and what they owe.
         if (ledger != null) {
@@ -4547,17 +4609,7 @@ final class PeopleScreen {
         }
 
         // The month: its flow, or its statement, one click away (a kind outside the families has the tiles and the columns alone).
-        // Its figures are the books' (HouseholdBooks, REV-HHS1 delta 3's 1): the screen formats them.
-        final HouseholdBooks books = ledger == null ? null : cell != null ? HouseholdBooks.of(st, ledger) : HouseholdBooks.outside(ledger);
-        // Where the ledger and the month derived from the tier's totals disagree, said so beside the switch (REV-HHS1 delta 2's 3: across
-        // the card under the month it was a block of its own, two lines an ordinary family's books had no room for).
-        final String gap = cell != null && ledger.households() >= .5 ? gapWords(books) : null;
         if (!outside) {
-            card.getChildren().add(Kept.scope("half", () -> {
-                HBox half = dockSwitch(gap, inner);
-                half.setStyle("-fx-padding: 0;");
-                return half;
-            }));
             if (statementView) {
                 card.getChildren().add(Kept.scope("statement", () -> dockStatement(key, hh, families, cell, payTier, st, row, inner)));
             } else {
@@ -4586,16 +4638,19 @@ final class PeopleScreen {
             // fit the column, and the take-home they are of is the statement's, which may not be the ledger's on the tile above.
             if (!ratio.isEmpty()) ratio.add(1, lineRow("Shares of take-home", OF_TAKE_HOME, tightMoney(toDollars(books.takeHome())), null));
             month.addAll(basketRows(ledger, shopping));
-            double cover = cell != null && payTier != null && !cell.shape().isRetired()
-                    ? bal.monthsOfCover(families, hh, cell.shape(), payTier, cell.stage()) : Double.NaN;
-            List<BookRow> position = positionRows(bal, ledger, cover, true), student = studentRows(ledger);
-            card.getChildren().add(Kept.scope("columns", () -> dockColumns(month, position, ratio, student, inner)));
+            List<BookRow> position = positionRows(bal, ledger, books, true), student = studentRows(ledger), paper = paperRows(bal, ledger);
+            card.getChildren().add(Kept.scope("columns", () -> dockColumns(month, position, ratio, List.of(
+                    new DockBlock("loan", STUDENT_HEAD, Icons.EDUCATION, student), new DockBlock("paper", PAPER_HEAD, Icons.BOND, paper)), inner)));
         }
         return card;
     }
 
-    /** The docked books' head: the pictograms, the title over the who-line, and the × that closes them. */
-    private HBox dockHead(String title, String who, String[] icons, double inner) {
+    /**
+     * The docked books' head: the pictograms, the title over the who-line, and the × that closes them; with `halves`, the switch of the
+     * month's flow and statement on the title's line before the × (REV-HHS1-c 2); and `gap`, where there is one, the note that the ledger
+     * and the month disagree, under the who-line.
+     */
+    private HBox dockHead(String title, String who, String[] icons, boolean halves, String gap, double inner) {
         HBox marks = Kept.row(DOCK_GAP);
         for (String icon : icons) marks.getChildren().add(Pieces.icon(icon, Palette.ACCENT, 20));
         marks.setAlignment(Pos.CENTER_LEFT);
@@ -4607,9 +4662,6 @@ final class PeopleScreen {
         sub.setMinWidth(0);
         sub.setMaxWidth(inner - icons.length * 26 - 40);
         sub.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        VBox words = Kept.column(1, name, sub);
-        words.setMinWidth(0);
-        HBox.setHgrow(words, Priority.ALWAYS);
         Label close = Kept.label("×");
         close.setAccessibleText(CLOSE_BOOKS);
         close.setStyle(Palette.words(Palette.SIZE_SECTION, Palette.TEXT_LABEL) + " -fx-cursor: hand; -fx-padding: 0 4 0 8;");
@@ -4617,7 +4669,25 @@ final class PeopleScreen {
             openCell = "";
             showHouseholdMenu();
         });
-        HBox head = icons.length == 0 ? Kept.row(DOCK_GAP, words, close) : Kept.row(DOCK_GAP, marks, words, close);
+        Region room = Kept.region();
+        HBox.setHgrow(room, Priority.ALWAYS);
+        HBox top = halves ? Kept.row(DOCK_GAP, name, room, booksToggle(), close) : Kept.row(DOCK_GAP, name, room, close);
+        top.setAlignment(Pos.CENTER_LEFT);
+        VBox words;
+        if (gap != null) {
+            Label says = Kept.label(gap);
+            says.setWrapText(true);
+            says.setMinHeight(Region.USE_PREF_SIZE);
+            says.setMinWidth(0);
+            says.setMaxWidth(inner - icons.length * 26 - 40);
+            says.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.WARN));
+            words = Kept.column(1, top, sub, says);
+        } else {
+            words = Kept.column(1, top, sub);
+        }
+        words.setMinWidth(0);
+        HBox.setHgrow(words, Priority.ALWAYS);
+        HBox head = icons.length == 0 ? Kept.row(DOCK_GAP, words) : Kept.row(DOCK_GAP, marks, words);
         head.setAlignment(Pos.TOP_LEFT);
         return head;
     }
@@ -4651,7 +4721,7 @@ final class PeopleScreen {
     /** The month's flow at the docked books' width and DOCK_FLOW_TALL; a household with nothing in or out says so, no drawing. */
     private javafx.scene.Node dockFlow(Sankey flow, String key, PayTier tier, double inner) {
         if (flow.empty()) return PanelPieces.note("Nothing came in or went out of it this month", Palette.TEXT_MUTED);
-        return SankeyPane.of(flow, inner, DOCK_FLOW_TALL, this::flowDoor, booksCamera.on(key), n -> flowIcon(n.key(), tier));
+        return SankeyPane.of(flow, inner, booksFlowTall, this::flowDoor, booksCamera.on(key), n -> flowIcon(n.key(), tier));
     }
 
     /**
@@ -4695,33 +4765,63 @@ final class PeopleScreen {
     private static final String LINE_ROOM = "-fx-padding: 3 0 3 0;", TIGHT_LINE_ROOM = "-fx-padding: 1 0 1 0;",
             HEAD_ROOM = "-fx-padding: 12 0 2 0;", TIGHT_HEAD_ROOM = "-fx-padding: 4 0 1 0;", FIRST_HEAD_ROOM = "-fx-padding: 0 0 1 0;";
 
-    /** The docked books' head over a student loan's lines, in the third column under where the money goes (REV-HHS1 delta 2's 3). */
+    /** The docked books' head over a student loan's lines, under whichever column stands shortest (REV-HHS1 delta 2's 3, REV-HHS1-c 2). */
     static final String STUDENT_HEAD = "STUDENT LOAN";
 
     /**
-     * The three columns of the ledger's books: this month's basket, what they have and owe, where the money goes with a student loan under it
-     * under its own head (REV-HHS1 delta 2's 3: the loan's lines in the middle column made an ordinary family's books taller than the frame,
-     * and the third was the shortest), a note that fits its column in two lines under its own lines - then the lines of nothing, named once,
-     * and the longer notes, across (a note of more than three lines must be at the body's size, PanelBench's type floor).
+     * The three columns of the ledger's books: this month's basket, what they have and owe, where the money goes; then the blocks of `more`
+     * (a student loan, the holdings in paper and abroad), the tallest first, each under whichever column stands shortest when it comes
+     * (REV-HHS1 delta 2's 3: the loan's lines in the middle column made an ordinary family's books taller than the frame; REV-HHS1-c 2: so
+     * did a well-off cell's holdings, where the middle column was already the tallest). A note that fits its column in two lines stands
+     * under its own lines; the lines of nothing, named once, and the longer notes go across (a note of more than three lines must be at the
+     * body's size, PanelBench's type floor).
      */
-    private VBox dockColumns(List<BookRow> month, List<BookRow> position, List<BookRow> ratio, List<BookRow> student, double inner) {
+    private VBox dockColumns(List<BookRow> month, List<BookRow> position, List<BookRow> ratio, List<DockBlock> more, double inner) {
         double wide = (inner - 2 * DOCK_COLUMN_GAP) / 3;
-        boolean loan = student.stream().anyMatch(r -> r.kind() == BookRow.Kind.LINE && !isNothing(r));
-        HBox three = Kept.row(DOCK_COLUMN_GAP,
-                Kept.scope("month", () -> dockColumn("THIS MONTH", Icons.BASKET, month, wide)),
-                Kept.scope("position", () -> dockColumn("WHAT THEY HAVE AND OWE", Icons.SAFE, position, wide)),
-                loan ? Kept.scope("ratio and loan", () -> Kept.column(DOCK_GAP * 2,
-                                Kept.scope("ratio", () -> dockColumn("WHERE IT GOES", Icons.PIE, ratio, wide)),
-                                Kept.scope("loan", () -> dockColumn(STUDENT_HEAD, Icons.EDUCATION, student, wide))))
-                        : Kept.scope("ratio", () -> dockColumn("WHERE IT GOES", Icons.PIE, ratio, wide)));
+        List<List<DockBlock>> columns = List.of(
+                new ArrayList<>(List.of(new DockBlock("month", "THIS MONTH", Icons.BASKET, month))),
+                new ArrayList<>(List.of(new DockBlock("position", "WHAT THEY HAVE AND OWE", Icons.SAFE, position))),
+                new ArrayList<>(List.of(new DockBlock("ratio", "WHERE IT GOES", Icons.PIE, ratio))));
+        double[] tall = {tallOf(month, wide), tallOf(position, wide), tallOf(ratio, wide)};
+        List<DockBlock> under = new ArrayList<>();
+        for (DockBlock block : more) if (shows(block.rows())) under.add(block);
+        under.sort((a, b) -> Double.compare(tallOf(b.rows(), wide), tallOf(a.rows(), wide)));
+        for (DockBlock block : under) {
+            int at = 0;
+            for (int i = 1; i < 3; i++) if (tall[i] < tall[at]) at = i;
+            columns.get(at).add(block);
+            tall[at] += DOCK_GAP * 2 + tallOf(block.rows(), wide);
+        }
+        javafx.scene.Node[] parts = new javafx.scene.Node[3];
+        for (int i = 0; i < 3; i++) {
+            final List<DockBlock> blocks = columns.get(i);
+            StringBuilder name = new StringBuilder();
+            for (DockBlock block : blocks) name.append(name.length() == 0 ? "" : " and ").append(block.key());
+            parts[i] = Kept.scope(name.toString(), () -> {
+                if (blocks.size() == 1) return dockColumn(blocks.get(0).head(), blocks.get(0).icon(), blocks.get(0).rows(), wide);
+                javafx.scene.Node[] stack = new javafx.scene.Node[blocks.size()];
+                for (int j = 0; j < blocks.size(); j++) {
+                    final DockBlock block = blocks.get(j);
+                    stack[j] = Kept.scope(block.key(), () -> dockColumn(block.head(), block.icon(), block.rows(), wide));
+                }
+                VBox column = Kept.column(DOCK_GAP * 2, stack);
+                column.setMinWidth(wide);
+                column.setPrefWidth(wide);
+                column.setMaxWidth(wide);
+                return column;
+            });
+        }
+        HBox three = Kept.row(DOCK_COLUMN_GAP, parts);
         three.setAlignment(Pos.TOP_LEFT);
         VBox lower = Kept.column(DOCK_GAP / 2, three);
         // The lines of nothing, named once across the card: a column's own foot is a third of its width, and four lines of words.
         List<String> none = new ArrayList<>();
-        for (List<BookRow> rows : List.of(month, position, ratio, student)) for (BookRow r : rows) if (isNothing(r)) none.add(r.brief());
+        List<List<BookRow>> all = new ArrayList<>(List.of(month, position, ratio));
+        for (DockBlock block : more) all.add(block.rows());
+        for (List<BookRow> rows : all) for (BookRow r : rows) if (isNothing(r)) none.add(r.brief());
         if (!none.isEmpty()) lower.getChildren().add(Kept.scope("nothing", () -> dockNote(nothingWords(none), inner)));
         int n = 0;
-        for (List<BookRow> rows : List.of(month, position, ratio, student)) {
+        for (List<BookRow> rows : all) {
             for (BookRow r : rows) {
                 if (r.kind() != BookRow.Kind.NOTE || inColumn(r.label(), wide)) continue;
                 final String text = r.label();
@@ -4729,6 +4829,60 @@ final class PeopleScreen {
             }
         }
         return lower;
+    }
+
+    /** A block of the docked books' columns: its scope's key, its head, the head's pictogram, its rows. */
+    private record DockBlock(String key, String head, String icon, List<BookRow> rows) { }
+
+    /** Whether rows have a line with something in it (a block of only lines of nothing is not drawn). */
+    private static boolean shows(List<BookRow> rows) {
+        return rows.stream().anyMatch(r -> (r.kind() == BookRow.Kind.LINE || r.kind() == BookRow.Kind.TOTAL) && !isNothing(r));
+    }
+
+    /**
+     * How tall a docked column of these rows stands, in px, before it is drawn (dockColumn()'s parts, measured as dockRow() and dockNote()
+     * measure their words): the head, a line for each row with something in it (two where its figure goes under its name), and the lines
+     * of each note that stands in the column. What dockColumns() places the student loan and the holdings by; never what a figure says.
+     */
+    static double tallOf(List<BookRow> rows, double wide) {
+        double line = lineTall();
+        double tall = line + 2;
+        for (BookRow r : rows) {
+            if (r.kind() == BookRow.Kind.HEAD || isNothing(r)) continue;
+            if (r.kind() == BookRow.Kind.NOTE) {
+                if (inColumn(r.label(), wide)) {
+                    double across = TimeChart.textWidth(r.label(), Palette.Fonts.sansFont(Palette.SIZE_LABEL));
+                    tall += 3 + line * Math.max(1, Math.ceil(across / (wide * .9)));
+                }
+                continue;
+            }
+            tall += line * (stacks(r, wide) ? 2 : 1) + (r.kind() == BookRow.Kind.TOTAL ? 3 : 0);
+        }
+        return tall;
+    }
+
+    /** The height of a line of the docked books' words at their size. */
+    private static double lineTall() {
+        javafx.scene.text.Text t = new javafx.scene.text.Text("Ag");
+        t.setFont(Palette.Fonts.sansFont(DOCK_ROW));
+        return Math.ceil(t.getLayoutBounds().getHeight());
+    }
+
+    /** A docked row's figure as it is drawn: a share's basis cut, the column names it once at its head (REV-HHS1 5). */
+    private static String dockFigure(BookRow r) {
+        String figure = r.figure();
+        for (String basis : new String[] {" of take-home", " of what they earn"}) {
+            if (figure.endsWith(basis)) figure = figure.substring(0, figure.length() - basis.length());
+        }
+        return figure;
+    }
+
+    /** Whether a docked row's figure goes under its name: where the two side by side would not keep DOCK_ROW_SLACK of the column free. */
+    private static boolean stacks(BookRow r, double wide) {
+        boolean total = r.kind() == BookRow.Kind.TOTAL;
+        double need = TimeChart.textWidth(r.brief(), total ? Palette.Fonts.sansStrongFont(DOCK_ROW) : Palette.Fonts.sansFont(DOCK_ROW))
+                + DOCK_COLUMN_GAP / 2 + TimeChart.textWidth(dockFigure(r), Palette.Fonts.monoStrongFont(DOCK_ROW));
+        return need > wide - DOCK_ROW_SLACK;
     }
 
     /**
@@ -4785,13 +4939,8 @@ final class PeopleScreen {
      */
     private VBox dockRow(BookRow r, double wide) {
         boolean total = r.kind() == BookRow.Kind.TOTAL;
-        String figure = r.figure();
-        for (String basis : new String[] {" of take-home", " of what they earn"}) {
-            if (figure.endsWith(basis)) figure = figure.substring(0, figure.length() - basis.length());
-        }
-        double need = TimeChart.textWidth(r.brief(), total ? Palette.Fonts.sansStrongFont(DOCK_ROW) : Palette.Fonts.sansFont(DOCK_ROW))
-                + DOCK_COLUMN_GAP / 2 + TimeChart.textWidth(figure, Palette.Fonts.monoStrongFont(DOCK_ROW));
-        boolean stack = need > wide - DOCK_ROW_SLACK;
+        String figure = dockFigure(r);
+        boolean stack = stacks(r, wide);
         Label what = Kept.label(r.brief());
         what.setStyle(total ? Palette.strong(DOCK_ROW, Palette.TEXT_BODY) : Palette.words(DOCK_ROW, Palette.TEXT_LABEL));
         what.setWrapText(stack);
@@ -6356,8 +6505,8 @@ final class PeopleScreen {
      * $400 with six months of credit left and one at the ceiling are the same
      * red figure and completely different situations.
      */
-    void positionBlock(VBox panel, HouseholdBalance bal, Household own, double cover) {
-        drawRows(panel, positionRows(bal, own, cover), false);
+    void positionBlock(VBox panel, HouseholdBalance bal, Household own, HouseholdBooks books) {
+        drawRows(panel, positionRows(bal, own, books), false);
     }
 
     /**
@@ -6397,16 +6546,17 @@ final class PeopleScreen {
 
     /**
      * What one of these households has, owes and owns, as rows (HHS1: written once, drawn twice - by positionBlock() in Wide and by the docked
-     * books, with their brief names), each from its getter; and how long it lasts, `cover`, the model's months of cover for the cell
-     * (HouseholdBalance.monthsOfCover(), NaN where it keeps none). REV-HHS1 2: no line is a sum or a difference the screen made.
+     * books, with their brief names), each from its getter; what one of them is worth and how long the month's shortfall lasts, the books'
+     * (HouseholdBooks.worth(), shortfall(), cover()). REV-HHS1 2: no line is a sum or a difference the screen made.
      */
-    List<BookRow> positionRows(HouseholdBalance bal, Household own, double cover) { return positionRows(bal, own, cover, false); }
+    List<BookRow> positionRows(HouseholdBalance bal, Household own, HouseholdBooks books) { return positionRows(bal, own, books, false); }
 
     /**
-     * ...and `docked`, the docked books' (REV-HHS1 delta 2's 3): no "Borrowed", which their first column's basket already says, and no student
-     * loan, which stands in their third (studentRows()).
+     * ...and `docked`, the docked books' (REV-HHS1 delta 2's 3): no "Borrowed", which their first column's basket already says, no student
+     * loan, which stands in a block of its own (studentRows()), and no holdings in paper or abroad, which stand in theirs (paperRows(),
+     * REV-HHS1-c 2).
      */
-    List<BookRow> positionRows(HouseholdBalance bal, Household own, double cover, boolean docked) {
+    List<BookRow> positionRows(HouseholdBalance bal, Household own, HouseholdBooks books, boolean docked) {
         List<BookRow> rows = new ArrayList<>();
         rows.add(headRow("What one of them has"));
 
@@ -6418,10 +6568,10 @@ final class PeopleScreen {
         rows.add(lineRow("Put by", "Savings", tightMoney(put),
                 own.savings() > 0 ? Palette.GOOD : null, put));
 
-        rows.add(lineRow("Owed to lenders", "Cards and loans", costMoney(owe),
+        rows.add(lineRow("Owed on their cards", OWED_ON_CARDS, costMoney(owe),
                 own.debt() > 0 ? Palette.BAD : null, owe));
         // Two shares, two lines (REV-HHS1 7: one line of both did not fit a docked column at 1280).
-        rows.add(lineRow("Holding a card balance", "Card balance",
+        rows.add(lineRow("Households holding a card balance", HOLD_A_CARD,
                 String.format("%.2f%%", 100 * own.revolving()), null));
         rows.add(lineRow("Behind on payments", "Behind on payments",
                 String.format("%.2f%%", 100 * own.lateShare()), null));
@@ -6522,6 +6672,62 @@ final class PeopleScreen {
                                     : "Owns " + holdings + "."));
         }
 
+        if (!docked) rows.addAll(paperRows(bal, own));
+
+        /*
+         * WHAT ONE OF THEM IS WORTH (REV-HHS1-c 1a: the line went with REV-HHS1 2, which took it for a sum the model does not keep; it keeps
+         * financialAssets(), the savings and holdings at their marks): HouseholdBooks.worth(), every debt off, the cards and the student loan.
+         * Main's took the cards alone off, and said nothing of the loan.
+         */
+        double worth = toDollars(books.worth());
+        rows.add(totalRow("What one of them is worth, every debt off (the student loan too)", WORTH, tightMoney(worth),
+                worth < 0 ? Palette.BAD : Palette.GOOD, worth));
+
+        /*
+         * AND HOW LONG THAT LASTS, which is the question a red cell actually raises: the month's shortfall and the months of savings behind
+         * it, the books' (shortfall(), cover()): a family's the matrix's own monthsOfCover(), the retired's their matrix cell's, everybody
+         * else's against a full basket as the grid measures them (REV-HHS1-c 1b: the note was the families' alone).
+         */
+        String shortWords = shortNote(books);
+        if (shortWords != null) rows.add(noteRow(shortWords));
+
+        if (own.isLockedOut()) {
+            rows.add(noteRow(String.format(
+                    "%.2f%% of this cell is excluded from card credit after a charge-off. "
+                    + "The excluded share returns over a year; neighbours retain their own access.",
+                    100 * own.shutOut())));
+        } else if (own.isCutOff()) {
+            rows.add(noteRow(
+                    "At the credit ceiling: what they cannot fund, they go without."));
+        } else if (own.isGoingShort()) {
+            rows.add(noteRow(
+                    "Buying less than they want this month."));
+        }
+        if (own.evicted() > .5) {
+            rows.add(noteRow(people(own.evicted())
+                    + " of them lost their home this month: the rent went unpaid, and a "
+                    + "quarter of those evicted leave the city rather than stay in it."));
+        }
+        return rows;
+    }
+
+    /** The books' note of a month that leaves them short and the months of savings behind it (positionRows()); null where it does not. */
+    static String shortNote(HouseholdBooks books) {
+        double shortBy = toDollars(books.shortfall());
+        if (!(shortBy > .005) || !Double.isFinite(books.cover())) return null;
+        return books.cover() > 0
+                ? "Short " + tightMoney(shortBy) + " a month, with " + monthsRun(books.cover()) + " of savings behind it."
+                : "Short " + tightMoney(shortBy) + " a month, with nothing put by behind it.";
+    }
+
+    /**
+     * What one of these households keeps abroad, in the city's paper and in the businesses' bonds, each at this month's value with its face,
+     * and what each paid, sent or sold this month (REV-HHS1-c 2): under "What one of them has" in Wide, a block of its own in the docked
+     * books, under their shortest column.
+     */
+    List<BookRow> paperRows(HouseholdBalance bal, Household own) {
+        List<BookRow> rows = new ArrayList<>();
+
         /* ...AND WHAT IT KEEPS ABROAD: the world's paper, bought when the world
          * paid more than the bank. See HouseholdBalance.investAbroad(). */
         double away = 0;
@@ -6584,39 +6790,6 @@ final class PeopleScreen {
             }
         }
 
-        /*
-         * NO "WORTH" LINE (REV-HHS1 2): the screen added the savings and the holdings and took the cards and loans off, leaving the student
-         * loan out, and called the sum what one of them is worth. The model keeps no such figure (netWorth() is savings less debt() alone),
-         * so the lines stand and nothing adds them up.
-         *
-         * AND HOW LONG THAT LASTS, which is the question a red cell actually raises: the model's months of cover,
-         * HouseholdBalance.monthsOfCover(), what they have put by over the month's shortfall its statement shows - the matrix's own
-         * "months of cover" - passed in by the caller where the cell has one (`cover`, NaN where the model keeps none: the people outside
-         * the families). It was the screen's: the savings and the holdings at the quote over the take-home less the basket.
-         */
-        if (Double.isFinite(cover)) {
-            rows.add(noteRow(cover > 0
-                    ? "The month leaves them short: what they have put by covers " + monthsRun(cover) + " of it."
-                    : "The month leaves them short, with nothing put by behind it."));
-        }
-
-        if (own.isLockedOut()) {
-            rows.add(noteRow(String.format(
-                    "%.2f%% of this cell is excluded from card credit after a charge-off. "
-                    + "The excluded share returns over a year; neighbours retain their own access.",
-                    100 * own.shutOut())));
-        } else if (own.isCutOff()) {
-            rows.add(noteRow(
-                    "At the credit ceiling: what they cannot fund, they go without."));
-        } else if (own.isGoingShort()) {
-            rows.add(noteRow(
-                    "Buying less than they want this month."));
-        }
-        if (own.evicted() > .5) {
-            rows.add(noteRow(people(own.evicted())
-                    + " of them lost their home this month: the rent went unpaid, and a "
-                    + "quarter of those evicted leave the city rather than stay in it."));
-        }
         return rows;
     }
 
@@ -6720,8 +6893,9 @@ final class PeopleScreen {
         // Kept (KP7): each block is a scope of its own, so one with more lines than last month shifts none of the others'.
         final Household ledger = cell;
         panel.getChildren().add(Kept.scope("basket", () -> basketBlock(ledger, Double.NaN)));
-        Kept.scope("position", () -> positionBlock(panel, bal, ledger, Double.NaN));
-        Kept.scope("ratio", () -> ratioBlock(panel, HouseholdBooks.outside(ledger), "The bills take", PLAN_TAKES));
+        final HouseholdBooks books = HouseholdBooks.outside(bal, ui.game.getHouseholds(), ui.game.getFamilies(), ledger);
+        Kept.scope("position", () -> positionBlock(panel, bal, ledger, books));
+        Kept.scope("ratio", () -> ratioBlock(panel, books, "The bills take", PLAN_TAKES));
         return panel;
     }
 
@@ -6843,11 +7017,11 @@ final class PeopleScreen {
              * The house rule, from the reporting audit: a breakdown that
              * silently absorbs its own gap is worse than no breakdown.
              */
-            HouseholdBooks books = HouseholdBooks.of(s, own);
+            HouseholdBooks books = HouseholdBooks.of(bal, s, own, bal.monthsOfCover(families, hh, shape, tier, stage));
             String gapNote = gapWords(books);
             if (gapNote != null) panel.getChildren().add(note(gapNote));
             panel.getChildren().add(Kept.scope("basket", () -> basketBlock(own, toDollars(s.shopping()))));
-            Kept.scope("position", () -> positionBlock(panel, bal, own, bal.monthsOfCover(families, hh, shape, tier, stage)));
+            Kept.scope("position", () -> positionBlock(panel, bal, own, books));
             Kept.scope("ratio", () -> ratioBlock(panel, books, "Rent takes", SHOPPING_TAKES));
         }
 
@@ -6996,11 +7170,8 @@ final class PeopleScreen {
         foot.getChildren().add(Kept.scope("key", this::flowKey));
     }
 
-    /** Wide's switch (dockSwitch() with no gap note): what each half says of itself on its right. */
-    private HBox booksSwitch() { return dockSwitch(null, 0); }
-
-    /** The switch of the books' two halves, and what each says of itself on its right (UX20, mockup 13); or there, `gap`, the books' note that the ledger and the statement disagree (gapWords(), null where they agree). */
-    private HBox dockSwitch(String gap, double inner) {
+    /** The two chips of the books' halves, the flow and the statement: Wide's switch row's (dockSwitch()) and the docked head's. */
+    private javafx.scene.layout.FlowPane booksToggle() {
         javafx.scene.layout.FlowPane toggle = chipStrip(new String[] {FLOW_HALF, STATEMENT_HALF}, statementView ? STATEMENT_HALF : FLOW_HALF,
                 Palette.SIZE_LABEL, name -> {
                     statementView = STATEMENT_HALF.equals(name);
@@ -7009,6 +7180,15 @@ final class PeopleScreen {
         toggle.setAlignment(Pos.CENTER_LEFT);
         toggle.setPrefWrapLength(BOOKS_SWITCH);
         toggle.setMinWidth(Region.USE_PREF_SIZE);
+        return toggle;
+    }
+
+    /** Wide's switch (dockSwitch() with no gap note): what each half says of itself on its right. */
+    private HBox booksSwitch() { return dockSwitch(null, 0); }
+
+    /** The switch of the books' two halves, and what each says of itself on its right (UX20, mockup 13); or there, `gap`, the books' note that the ledger and the statement disagree (gapWords(), null where they agree). */
+    private HBox dockSwitch(String gap, double inner) {
+        javafx.scene.layout.FlowPane toggle = booksToggle();
         Region room = Kept.region();
         HBox.setHgrow(room, Priority.ALWAYS);
         // ...or, where the ledger and the statement disagree, the books' note of it in that room (gapWords()), wrapped.

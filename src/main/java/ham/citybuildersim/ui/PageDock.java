@@ -77,6 +77,13 @@ final class PageDock {
     /** The room the scroller was last laid for (NaN: none yet). */
     private double fitted = Double.NaN;
 
+    /**
+     * What the page that docked the cards asks to run when the stage's width or height changes while they are on show (REV-HHS1-c 4: the
+     * household's books took their width from the stage at a draw alone, so a window resized while paused kept the old width until the
+     * month drew again); null for a page whose cards keep the dock's own width.
+     */
+    private Runnable resized;
+
     /** The cards last docked, as their page gave them: what a check's fresh draw draws again (drawFresh(), KeptCheck UX20 on the household's books). */
     private List<Supplier<Node>> cards = List.of();
 
@@ -109,7 +116,11 @@ final class PageDock {
      * with the console put on or away, and with it folded (BottomConsole.fold() sets the knob's accessible text, then places).
      */
     void standOn(Region stage) {
-        stage.heightProperty().addListener((o, was, is) -> fit());
+        stage.heightProperty().addListener((o, was, is) -> {
+            fit();
+            followStage();
+        });
+        stage.widthProperty().addListener((o, was, is) -> followStage());
         BottomConsole console = ui.frame.console;
         console.box.visibleProperty().addListener((o, was, is) -> fit());
         console.knob.accessibleTextProperty().addListener((o, was, is) -> fit());
@@ -126,6 +137,11 @@ final class PageDock {
         BottomConsole console = ui.frame == null ? null : ui.frame.console;
         if (console == null || !console.box.isVisible()) return FOOT;
         return (console.folded ? BottomConsole.FOLD_TALL : BottomConsole.CROWN + BottomConsole.KNOB / 2) + BottomConsole.ABOVE;
+    }
+
+    /** The page's own answer to a stage of another size (resized), while its cards are on show. */
+    private void followStage() {
+        if (resized != null && showing()) resized.run();
     }
 
     /** The scroller laid again where the room is not the one it was laid for. */
@@ -156,6 +172,12 @@ final class PageDock {
      * the page's own draw, in the panel.
      */
     void show(String page, List<Supplier<Node>> cards, double width) {
+        show(page, cards, width, null);
+    }
+
+    /** ...and `resized`, what to run when the stage's width or height changes while these cards are on show (the household's books, HHS1). */
+    void show(String page, List<Supplier<Node>> cards, double width, Runnable resized) {
+        this.resized = resized;
         this.screen = ui.currentScreen;
         this.page = page;
         this.cards = List.copyOf(cards);
@@ -217,6 +239,7 @@ final class PageDock {
     void hide() {
         screen = null;
         page = null;
+        resized = null;
         lay();
     }
 
@@ -251,6 +274,7 @@ final class PageDock {
         screen = null;
         page = null;
         shownKey = null;
+        resized = null;
         Pieces.showIf(scroller, false);
     }
 }

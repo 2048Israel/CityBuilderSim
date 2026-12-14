@@ -3,7 +3,8 @@ package ham.citybuildersim;
 /**
  * The figures a household's books draw on People's Household money (HHS1), docked beside the panel and in Wide: the shares of
  * take-home, the months owed, the ledger's gap from the month derived from the tier's totals, a tier's take-home, the plan held
- * below the want, and a cell's part of the city's households and people.
+ * below the want, a cell's part of the city's households and people, what one of them is worth with every debt off, and the month's
+ * shortfall with the months of savings behind it.
  *
  * WHY (REV-HHS1 delta 3's 1). Until then PeopleScreen worked these out itself: each share a division of two figures in dollars, the
  * months owed the debt over the take-home, the gap a subtraction, a tier's take-home a sum of two of its rows, the plan's cap a
@@ -30,10 +31,10 @@ public final class HouseholdBooks {
 
     private final Household ledger;
     private final boolean family;
-    private final double income, tax, takeHome, bills, fees, shopping, left;
+    private final double income, tax, takeHome, bills, fees, shopping, left, worth, shortfall, cover;
 
     private HouseholdBooks(Household ledger, boolean family, double income, double tax, double takeHome, double bills, double fees,
-                           double shopping, double left) {
+                           double shopping, double left, double worth, double shortfall, double cover) {
         this.ledger = ledger;
         this.family = family;
         this.income = income;
@@ -43,20 +44,55 @@ public final class HouseholdBooks {
         this.fees = fees;
         this.shopping = shopping;
         this.left = left;
+        this.worth = worth;
+        this.shortfall = shortfall;
+        this.cover = cover;
     }
 
-    /** A family's books: the month is its statement (income, tax, rent, fees, shopping, left), the ledger its cell's. */
-    public static HouseholdBooks of(HouseholdAccounts.Statement s, Household ledger) {
-        return new HouseholdBooks(ledger, true, s.income(), s.tax(), s.takeHome(), s.rent(), s.fees(), s.shopping(), s.left());
+    /**
+     * A family's books: the month is its statement (income, tax, rent, fees, shopping, left), the ledger its cell's, `cover` the model's
+     * months of cover for the cell (HouseholdBalance.monthsOfCover(), the matrix's own), the shortfall what the statement leaves below nothing.
+     */
+    public static HouseholdBooks of(HouseholdBalance bal, HouseholdAccounts.Statement s, Household ledger, double cover) {
+        return new HouseholdBooks(ledger, true, s.income(), s.tax(), s.takeHome(), s.rent(), s.fees(), s.shopping(), s.left(),
+                worthOf(bal, ledger), Math.max(0, -s.left()), cover);
     }
 
     /**
      * The books of a kind outside the families: no statement, so the month is the ledger's own. Its money to spend is both what comes
      * in and take-home (no tax is drawn off it here), its bills are Household.bills(), its spending the plan; it keeps no figure for
-     * what is left after the plan, so left() is NaN.
+     * what is left after the plan, so left() is NaN. Its shortfall and months of cover are the matrix's and the grid's: the retired
+     * through their statement at the tier they left (HouseholdAccounts.cellStatement(), HouseholdBalance.monthsOfCover(), as the
+     * matrix's retired cell), everybody else against a full basket (afterFixed() less subsistence(), the grid's row), their savings over
+     * the shortfall by monthsOfCover()'s own rule (coverOf()).
      */
-    public static HouseholdBooks outside(Household ledger) {
-        return new HouseholdBooks(ledger, false, ledger.disposable(), 0, ledger.disposable(), ledger.bills(), 0, ledger.planned(), Double.NaN);
+    public static HouseholdBooks outside(HouseholdBalance bal, HouseholdAccounts hh, FamilyModel families, Household ledger) {
+        double short_, cover;
+        FamilyStructure shape = ledger.shape();
+        PayTier former = ledger instanceof RetiredHousehold r ? r.formerTier() : null;
+        if (former != null && hh != null && families != null) {
+            short_ = Math.max(0, -hh.cellStatement(families, shape, former).left());
+            cover = bal.monthsOfCover(families, hh, shape, former);
+        } else {
+            double month = ledger.afterFixed() - ledger.subsistence();
+            short_ = Math.max(0, -month);
+            cover = coverOf(ledger.savings(), month);
+        }
+        return new HouseholdBooks(ledger, false, ledger.disposable(), 0, ledger.disposable(), ledger.bills(), 0, ledger.planned(), Double.NaN,
+                worthOf(bal, ledger), short_, cover);
+    }
+
+    /** What one of them is worth with every debt off: financialAssets() less the cards (debt()) and the student loan (studentDebt()). */
+    public static double worthOf(HouseholdBalance bal, Household c) {
+        return bal.financialAssets(c) - c.debt() - c.studentDebt();
+    }
+
+    /**
+     * Months of cover by HouseholdBalance.monthsOfCover()'s own rule, for a ledger with no matrix cell: what they have put by over what the
+     * month leaves below nothing; infinite where it leaves nothing short, 0 short with nothing put by.
+     */
+    public static double coverOf(double savings, double month) {
+        return month >= 0 ? Double.POSITIVE_INFINITY : Math.max(0, savings) / -month;
     }
 
     public Household ledger()  { return ledger; }
@@ -73,6 +109,12 @@ public final class HouseholdBooks {
     public double shopping()   { return shopping; }
     /** What the month leaves; NaN outside the families. */
     public double left()       { return left; }
+    /** What one of them is worth, every debt off (worthOf()): the savings and holdings at their marks, less the cards and the student loan. */
+    public double worth()      { return worth; }
+    /** What the month leaves them short, 0 where it is not: the statement's for a family, the matrix's or the grid's outside the families. */
+    public double shortfall()  { return shortfall; }
+    /** How many months what they have put by carries that shortfall: infinite where never short, NaN where nobody lives (monthsOfCover()). */
+    public double cover()      { return cover; }
 
     private static double part(double part, double whole) { return Math.abs(whole) < NO_WHOLE ? Double.NaN : part / whole; }
 

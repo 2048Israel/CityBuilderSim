@@ -875,6 +875,13 @@ public final class PanelBench {
     public static String cappedPlan() { return PeopleScreen.CAPPED_PLAN; }
     /** A share as the books say one, and a run of months (PeopleScreen.pct() as booksShare(), monthsRun()): the screen's formatting of HouseholdBooks' figures. */
     public static String booksShare(double share) { return PeopleScreen.pct(share); }
+    /** The docked books' names REV-HHS1-c gave: debt()'s one name, the card share's line, the worth's line, the holdings' block. */
+    public static String owedOnCards() { return PeopleScreen.OWED_ON_CARDS; }
+    public static String holdACard()   { return PeopleScreen.HOLD_A_CARD; }
+    public static String worth()       { return PeopleScreen.WORTH; }
+    public static String paperHead()   { return PeopleScreen.PAPER_HEAD; }
+    /** The books' note of a short month with the months of savings behind it, as the screen words it (PeopleScreen.shortNote()); null with none. */
+    public static String shortNote(ham.citybuildersim.HouseholdBooks books) { return PeopleScreen.shortNote(books); }
     public static String monthsRun(double months) { return PeopleScreen.monthsRun(months); }
     public static String studentHead() { return PeopleScreen.STUDENT_HEAD; }
 
