@@ -510,3 +510,230 @@ Across a candidate range, the staffing bounds cover every subset of equipment th
 Opening two horse-powered Mixed Farms beside one added 19 ordinary posts, from 10 to 29. The old card offered 14. At the fixed grade wages the two farms paid 9.500k against the former 7.003k quote. Three fixed Grain Farms added 1,496.92 tonnes of saleable crops after feed. With 450 trucks held, three additional Truck Depots released seven ordinary posts and added 55 diploma and nine engineering posts. The quote and hire now both cost 682 at full staffing. The old quote cost 4,554.
 
 The sweep covers orders of one, two and three across 25 templates and 21 owners, including public works and ground-limited sites. It quotes, places and finishes each actual lot, then reads the hiring and payroll books. On 11ccad125 the main sweep completed all 75 orders and found nine errors across the Mixed Farm, Grain Farm and Truck Depot. On bd12a09f3 all 75 matched, as did nine additional fixed-fit cases. The old loose farm site's next crew and the following farm's forecast also agreed before and after its actual opening. The 84 orders share six town setups. The focused run took about 27 seconds on the laptop. The same head passed the operator, driver, agriculture, haulage, forms, licence, new-unit and order-search checks during development. See target/SCH1-R7-sweep/2026-12-14T0312-AST-sector-projection-review.md and its logs.
+
+### Whole-order earnings, collateral and the final quantity
+
+★ Planning, the build card, and private financing now ask for the physical order at a stated count. A supplied lot can retain its chosen equipment. The order provides grade counts, payroll, saleable goods, utility and licence costs, the builder's invoice, ground, and monthly earnings. The underwriting gate uses the same candidate's cash and income. A smaller order after a refusal goes back through the floor and funding tests. The housing lender prices the rent those doors can actually earn. The native bank, bond and mortgage desks still book their own transactions.
+
+The four failures reproduced on 11ccad125. Alongside one tractor farm missing its milker, a new fitted farm hired two ordinary workers and one diploma holder. A pair hired three and two. The first farm lost 0.50k per month while the pair earned 1.00k. The old maker declined the pair. In a separate case the pair cleared its export floor and the bank could fund only one. The single farm lost 0.017553k at the floor against a positive hurdle. The old funding retry still placed it. The new retry leaves the unaffordable site empty. OpeningOrderCheck also compares the four physical farm and scanner cases with native deliveries. A two-mine case with local demand for just one earns the local premium once. A new pair of bank branches shares the real fee pool with the branches standing.
+
+The 32-harness opening integration run was followed by a clean compile and confirmation after two corrections. CreditCrunchCheck's reflection now exercises the explicit native signature. CopperMiningCheck retains its bit-for-bit single-opening arithmetic. The 30 distinct harnesses apart from HousingDoorCheck and OrderDoorCheck passed over the two invocations. The latter two retained their recorded played-city findings. Logs are in target/SCH1-R7-red/suite-32.txt and suite-confirmation.txt.
+
+#### Physical equipment callers
+
+The lines below identify each replaced call to a physical opening, fit or fit verdict in c4067b381. In e58fb9c1c they pass the count of the actual lot or the explicitly selected single-building preview. The fit is keyed by quantity, the committed order holds it, and no old two-argument physical selector is available.
+
+| Source file | Former physical call and lines |
+| --- | --- |
+| AdviceValueOracle.java | NewUnit.of 43, 171, 179, 193, 343 |
+| AutoBuilder.java | NewUnit.of 1806, 3069, 3094 |
+| BuildAdvice.java | NewUnit.of 470, 542, 641, 1308, 2140, 2598, 2617, 2666, 2749, 2756, 2809, 3010 |
+| BuildCard.java | NewUnit.of 236, 447, 551, 587, 603, 1487, 1501, 1599, 1740, 1819, 1867, 1960, 2028, 2260 |
+| BuildingManager.java | NewUnit.of 9258 |
+| BusinessInvestment.java | NewUnit.of 1758 · fitoutOf 437, 1728, 2158, 2190, 2233, 2272, 2279 · setFitout 2229 |
+| DiscoveryCheck.java | EquipmentFit.verdictForNew 851, 859, 869 |
+| DriverlessTruckCheck.java | EquipmentFit.fittedForNew 256 |
+| ElectrolyserCheck.java | EquipmentFit.fittedForNew 341 |
+| EquipmentFit.java | fittedForNew 277, 287 · verdictForNew 274 |
+| Fitout.java | EquipmentFit.fittedForNew 78 |
+| FitoutCheck.java | EquipmentFit.fittedForNew 148 · EquipmentFit.verdictForNew 485, 491, 805 · Fitout.of 367 |
+| FittingCheck.java | EquipmentFit.verdictForNew 465, 474, 498, 502, 527, 1359 |
+| ForeignCheck.java | Fitout.of 129, 136 |
+| ForeignCrewsCheck.java | Fitout.of 632, 655, 803, 854 |
+| Game.java | Fitout.of 431, 7970, 9431, 10463, 10742 · NewUnit.of 12039 · setFitout 431 |
+| HeldQuotesCheck.java | NewUnit.of 722, 749, 776, 793 |
+| HistoricalLicenceCheck.java | EquipmentFit.fittedForNew 359 · EquipmentFit.verdictForNew 59, 72, 75, 124, 181, 371, 372, 396 |
+| HistoricalRecipeCheck.java | EquipmentFit.verdictForNew 613 · NewUnit.of 243, 349 |
+| HomePowerCheck.java | NewUnit.of 1514 |
+| LicenceFees.java | EquipmentFit.fittedForNew 239, 604, 637, 642 · NewUnit.of 226, 634 |
+| LicenceFeesCheck.java | EquipmentFit.verdictForNew 273, 427, 445, 450 |
+| ModernRowsCheck.java | EquipmentFit.verdictForNew 731 |
+| NewUnit.java | EquipmentFit.fittedForNew 133 · heldFit 125, 182, 190 |
+| NewUnitCheck.java | EquipmentFit.fittedForNew 140, 196, 200, 756, 1132, 1165, 1187, 1198, 1200 · Fitout.of 862, 974 · NewUnit.of 230, 240, 241, 273, 292, 354, 730, 1130, 1179, 1185, 1187, 1189, 1202, 1212, 1222, 1254, 2219 |
+| OrderDoorCheck.java | Fitout.of 331 |
+| PostwarRecipeCheck.java | EquipmentFit.verdictForNew 378, 381, 534, 594, 627, 628, 636, 657, 813, 849, 884 |
+| PowerPlanCheck.java | NewUnit.of 1352, 1556 |
+| PublicLicenceCheck.java | EquipmentFit.verdictForNew 417, 492, 497, 525, 527 |
+| RecipeCheck.java | EquipmentFit.verdictForNew 922, 923, 925, 973, 1276 |
+| Sector.java | NewUnit.of 911 |
+| StackCrew.java | NewUnit.of 112, 145, 151 |
+| StaffingDrawCheck.java | NewUnit.of 177 |
+| WaterSettled.java | NewUnit.of 57 |
+| WaterStaffCheck.java | NewUnit.of 228, 321 |
+| WorksValue.java | NewUnit.of 37, 49, 368, 386 |
+
+#### Operating, staffing and floor callers
+
+The source lines refer to bd12a09f3, the last revision before the API migration in 66e17733f. Each line below names a former call or declaration and the route that replaced it. Catalogue formulas describe a physical unit. Literal single-building previews pass one. Standing accounts continue to read the installed fleet. Factory, farm, bank and mine orders pass their actual count, including a financing retry or the share of a committed site.
+
+| Source file | Former source line(s) | Route after migration |
+| --- | ---: | --- |
+| AgricultureCheck.java | 487 | OpeningOrder.runningCosts / installed standingRunningCostOf |
+| AgricultureCheck.java | 477 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| AshbourneMendsCheck.java | 682, 685, 687, 690 | OpeningOrder.profit / protected Sector.openingProfit |
+| AshbourneMendsCheck.java | 562 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| BankCheck.java | 4957 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| BuildAdvice.java | 3203 | OpeningOrder.profit / protected Sector.openingProfit |
+| BuildAdvice.java | 3244 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| BuildCard.java | 1476, 1477, 1850 | OpeningOrder.profit / protected Sector.openingProfit |
+| BuildCardCheck.java | 927, 1665, 1684, 1813, 2186, 2724 | OpeningOrder.profit / protected Sector.openingProfit |
+| BuildCardCheck.java | 639, 901, 964 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| BuildCardCheck.java | 2176 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| BuildingDataCheck.java | 287 | OpeningOrder.payroll / installed standingWageBill |
+| BusinessInvestment.java | 1388, 1389, 1393, 1394, 1403, 1404, 1408 | OpeningOrder.makerProfit |
+| BusinessInvestment.java | 2199 | OpeningOrder.monthlyAtFarmFloor / passesFarmFloor |
+| BusinessInvestment.java | 1774, 1778, 1779, 1783, 1888 | OpeningOrder.payroll / installed standingWageBill |
+| BusinessInvestment.java | 1257, 1818, 1819, 1823, 1824, 1828, 1829, 1833, 1855, 1892 | OpeningOrder.profit / protected Sector.openingProfit |
+| BusinessInvestment.java | 1410, 2155, 2156, 2160, 2167, 2169, 2172, 2215 | OpeningOrder.runningCosts / installed standingRunningCostOf |
+| BusinessInvestment.java | 1250, 1530 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| BusinessInvestment.java | 1201, 1389, 1404, 1757, 1779, 1848, 2156 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| BusinessInvestment.java | 1409, 1414 | protected makerMarginAtMost proof / OpeningOrder.makerProfit |
+| BusinessServicesCheck.java | 265, 267, 280, 293 | OpeningOrder.profit / protected Sector.openingProfit |
+| CarCheck.java | 1287 | OpeningOrder.makerProfit |
+| CarCheck.java | 1284 | OpeningOrder.profit / protected Sector.openingProfit |
+| CarCheck.java | 1279 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| CementConcreteCheck.java | 285 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| CoalMiningCheck.java | 554 | OpeningOrder.makerProfit |
+| CoalMiningCheck.java | 557, 590 | OpeningOrder.profit / protected Sector.openingProfit |
+| CoalMiningCheck.java | 589 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| CopperMiningCheck.java | 483 | OpeningOrder.makerProfit |
+| CopperMiningCheck.java | 474, 486 | OpeningOrder.profit / protected Sector.openingProfit |
+| CopperMiningCheck.java | 473 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| CopperRefiningCheck.java | 647, 653, 661 | OpeningOrder.makerProfit |
+| CopperRefiningCheck.java | 649, 661, 662 | OpeningOrder.profit / protected Sector.openingProfit |
+| CreditCheck.java | 1255 | OpeningOrder.profit / protected Sector.openingProfit |
+| CreditCrunchCheck.java | 887 | OpeningOrder.profit / protected Sector.openingProfit |
+| EquipmentFit.java | 441 | OpeningOrder.profit / protected Sector.openingProfit |
+| FittingCheck.java | 588, 676, 678, 689 | OpeningOrder.profit / protected Sector.openingProfit |
+| FoodProcessingCheck.java | 315 | OpeningOrder.makerProfit |
+| FoodProcessingCheck.java | 316, 334, 337, 344, 475, 477 | OpeningOrder.profit / protected Sector.openingProfit |
+| FoodProcessingCheck.java | 472 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| ForeignChoiceCheck.java | 394 | OpeningOrder.payroll / installed standingWageBill |
+| ForeignChoiceCheck.java | 393, 428, 1063 | OpeningOrder.profit / protected Sector.openingProfit |
+| ForestryCheck.java | 353 | OpeningOrder.profit / protected Sector.openingProfit |
+| ForestryCheck.java | 588, 604 | OpeningOrder.runningCosts / installed standingRunningCostOf |
+| ForestryCheck.java | 352 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| Game.java | 4227, 7676, 8696 | OpeningOrder.profit / protected Sector.openingProfit |
+| Game.java | 4317 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| GapOrderCheck.java | 303, 359 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| GapOrderCheck.java | 303, 359, 390 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| GoldMiningCheck.java | 114, 124 | OpeningOrder.profit / protected Sector.openingProfit |
+| HistoricalLicenceCheck.java | 134, 135, 137, 138, 194, 196, 224, 226 | OpeningOrder.profit / protected Sector.openingProfit |
+| HistoricalLicenceCheck.java | 125, 192, 219 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| HousingCheck.java | 738, 804 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| HungerCheck.java | 198, 242, 243, 275, 292, 309, 324, 325, 327 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| InvestCheck.java | 349, 365, 1522, 1792, 1897, 2142 | OpeningOrder.payroll / installed standingWageBill |
+| InvestCheck.java | 115, 351, 354, 361, 364, 1525, 1904, 2162 | OpeningOrder.profit / protected Sector.openingProfit |
+| InvestCheck.java | 1527 | OpeningOrder.runningCosts / installed standingRunningCostOf |
+| InvestCheck.java | 595 | OpeningOrder.staffing / Sector.Staffing |
+| InvestCheck.java | 1276, 1285, 1309, 1521, 2365, 2627, 2631, 2641, 2644, 2647, 2662 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| InvestCheck.java | 1804, 1887, 1890, 1949, 2780, 2783 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| LicenceFees.java | 95 | OpeningOrder.profit / protected Sector.openingProfit |
+| LicenceFeesCheck.java | 202, 204, 220, 236, 238, 400, 518 | OpeningOrder.profit / protected Sector.openingProfit |
+| LongPlaytest.java | 6706 | OpeningOrder.profit / protected Sector.openingProfit |
+| LongPlaytest.java | 8440, 8441, 8442 | OpeningOrder.staffing / Sector.Staffing |
+| LuxuryRetailCheck.java | 242 | OpeningOrder.profit / protected Sector.openingProfit |
+| LuxuryRetailCheck.java | 243 | OpeningOrder.runningCosts / installed standingRunningCostOf |
+| ManufacturingCheck.java | 581, 582, 588, 589, 613, 614, 631, 632, 784, 844 | OpeningOrder.profit / protected Sector.openingProfit |
+| ManufacturingCheck.java | 503 | OpeningOrder.staffing / Sector.Staffing |
+| ManufacturingCheck.java | 784, 844 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| ManufacturingCheck.java | 784, 844 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| MaterialsCheck.java | 646, 647, 1426, 1427, 1524 | OpeningOrder.profit / protected Sector.openingProfit |
+| MaterialsCheck.java | 350 | OpeningOrder.runningCosts / installed standingRunningCostOf |
+| MaterialsCheck.java | 1525 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| MortgageCheck.java | 943 | OpeningOrder.profit / protected Sector.openingProfit |
+| NewUnitCheck.java | 842 | OpeningOrder.payroll / installed standingWageBill |
+| NewUnitCheck.java | 132, 242, 333, 334, 672, 697, 698, 788, 865, 1105, 1169, 1177 | OpeningOrder.profit / protected Sector.openingProfit |
+| NewUnitCheck.java | 1098 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| OilCheck.java | 1084 | OpeningOrder.payroll / installed standingWageBill |
+| OilCheck.java | 1084, 1898 | OpeningOrder.profit / protected Sector.openingProfit |
+| OilCheck.java | 1857, 1889 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| OrderSearchCheck.java | 217 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| PrizeCheck.java | 1540, 1596 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| QuarryingCheck.java | 538 | OpeningOrder.makerProfit |
+| QuarryingCheck.java | 540, 550 | OpeningOrder.profit / protected Sector.openingProfit |
+| QuarryingCheck.java | 549 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| ReadPathCheck.java | 1425, 1432, 1464, 1554, 1555 | OpeningOrder.profit / protected Sector.openingProfit |
+| RecipeCheck.java | 518 | OpeningOrder.runningCosts / installed standingRunningCostOf |
+| RefineryCheck.java | 1124 | OpeningOrder.profit / protected Sector.openingProfit |
+| RestaurantsCheck.java | 511 | OpeningOrder.profit / protected Sector.openingProfit |
+| SaveFileCheck.java | 4659 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| ScaleCheck.java | 394 | OpeningOrder.payroll / installed standingWageBill |
+| ScaleCheck.java | 394 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| Sector.java | 4574 | OpeningOrder.makerProfit |
+| Sector.java | 4565, 4566, 4573 | OpeningOrder.profit / protected Sector.openingProfit |
+| Sector.java | 322 | OpeningOrder.staffing / Sector.Staffing |
+| Sector.java | 323, 674 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| Sector.java | 675, 4566 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| Sector.java | 4598 | protected makerMarginAtMost proof / OpeningOrder.makerProfit |
+| StaffingDrawCheck.java | 255, 350, 437, 482, 516, 527, 543, 558, 582, 625, 635, 655, 664, 691, 836, 863, 875, 1012, 1044, 1048, 1067, 1071, 1075, 1112 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| StaffingTieCheck.java | 192 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| SulphideLeachCheck.java | 359 | OpeningOrder.makerProfit |
+| SulphideLeachCheck.java | 305, 362 | OpeningOrder.profit / protected Sector.openingProfit |
+| SulphideLeachCheck.java | 304, 345 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| Village1900Check.java | 660 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| WantedPostsCheck.java | 284, 584 | OpeningOrder.profit / protected Sector.openingProfit |
+| WantedPostsCheck.java | 311, 351, 355, 371, 430, 445, 470, 478, 484, 594, 613, 639, 640, 651, 655, 664, 678, 863, 868, 869, 877, 901 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| WellCheck.java | 953, 979, 1351 | OpeningOrder.profit / protected Sector.openingProfit |
+| WellCheck.java | 1341, 1403 | OpeningOrder.runningCosts / installed standingRunningCostOf |
+| WellCheck.java | 413, 960, 984, 1354 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| YoungBankCheck.java | 397 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| ZoningCheck.java | 536, 542 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| sectors/Agriculture.java | 447 | OpeningOrder.monthlyAtFarmFloor / passesFarmFloor |
+| sectors/Automotive.java | 220, 283, 284 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/Automotive.java | 203 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| sectors/BusinessServices.java | 191 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/BusinessServices.java | 180 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| sectors/CoalMining.java | 400 | OpeningOrder.makerProfit |
+| sectors/CoalMining.java | 390, 392, 465 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/CoalMining.java | 459 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| sectors/CoalMining.java | 463 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| sectors/Construction.java | 1057 | OpeningOrder.payroll / installed standingWageBill |
+| sectors/Construction.java | 1052 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/Construction.java | 1058 | OpeningOrder.runningCosts / installed standingRunningCostOf |
+| sectors/Construction.java | 941, 1016 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| sectors/Construction.java | 936, 1024 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| sectors/ExtractionSector.java | 307 | OpeningOrder.makerProfit |
+| sectors/ExtractionSector.java | 303, 306, 440, 712 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/ExtractionSector.java | 429 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| sectors/ExtractionSector.java | 438, 710 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| sectors/FoodProcessing.java | 266, 379 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/FoodProcessing.java | 386 | OpeningOrder.runningCosts / installed standingRunningCostOf |
+| sectors/FoodProcessing.java | 258 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| sectors/FoodProcessing.java | 251, 304 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| sectors/Forestry.java | 438 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/Forestry.java | 293 | OpeningOrder.runningCosts / installed standingRunningCostOf |
+| sectors/Forestry.java | 430 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| sectors/Forestry.java | 421 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| sectors/Freight.java | 1649, 1808 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/Freight.java | 1685 | OpeningOrder.runningCosts / installed standingRunningCostOf |
+| sectors/Freight.java | 1714, 1799 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| sectors/GoldMining.java | 95, 97 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/LuxuryRetail.java | 514 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/LuxuryRetail.java | 523 | OpeningOrder.runningCosts / installed standingRunningCostOf |
+| sectors/LuxuryRetail.java | 468 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| sectors/Manufacturing.java | 395 | OpeningOrder.makerProfit |
+| sectors/Manufacturing.java | 341, 392, 394 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/Manufacturing.java | 323 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| sectors/Manufacturing.java | 407 | protected makerMarginAtMost proof / OpeningOrder.makerProfit |
+| sectors/Oil.java | 565, 607, 1599, 1626, 1628, 1629, 1632, 1636, 1662 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/Oil.java | 1323, 1600 | OpeningOrder.runningCosts / installed standingRunningCostOf |
+| sectors/Oil.java | 600, 1661, 1691 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| sectors/Oil.java | 565, 597 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| sectors/ProcessingSector.java | 565, 567 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/ProcessingSector.java | 475 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| sectors/Quarrying.java | 364 | OpeningOrder.makerProfit |
+| sectors/Quarrying.java | 350, 352 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/RealEstate.java | 1051, 1052, 1062 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/Refining.java | 1995 | OpeningOrder.makerProfit |
+| sectors/Refining.java | 1992 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/Refining.java | 1971 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+| sectors/Restaurants.java | 444 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/Restaurants.java | 454 | OpeningOrder.runningCosts / installed standingRunningCostOf |
+| sectors/Restaurants.java | 402 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| sectors/Retail.java | 926 | OpeningOrder.payroll / installed standingWageBill |
+| sectors/Retail.java | 924 | OpeningOrder.profit / protected Sector.openingProfit |
+| sectors/Retail.java | 768, 774, 1297 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| sectors/SpreadPlanner.java | 600 | OpeningOrder.runningCosts / installed standingRunningCostOf |
+| sectors/SpreadPlanner.java | 615 | OpeningOrder.staffing / Sector.staffing(template,count) |
+| sectors/SpreadPlanner.java | 601 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
