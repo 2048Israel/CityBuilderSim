@@ -91,8 +91,9 @@ public final class LicenceFees {
         boolean nested = pricing.get();
         pricing.set(true);
         try {
+            long count = unit == null ? 1 : unit.openingCount();
             double gain = standing ? installedBuildingGain(game, t, owner, rate)
-                    : game.getBusinessInvestment().order(owner, unit != null ? unit : NewUnit.standing(t), 1).profit();   // a new building's gain on its own figures (QN1)
+                    : game.getBusinessInvestment().order(owner, unit != null ? unit : NewUnit.standing(t), count).profit() / count;
             return onGain(t.getSinceText(), accrualMonth, game.getResearch(), gain);
         } finally {
             pricing.set(nested);
@@ -235,11 +236,11 @@ public final class LicenceFees {
         if (!game.foundedUnfitted() || pricing.get() || t == null || !t.isOwnedBySector()) return 0;
         Sector owner = game.getSectors().byKey(t.getSector());
         if (owner == null) return 0;
-        unit = game.getBusinessInvestment().openedUnit(game, unit, 1);
-        Set<String> fitted = unit.fitted() != null ? unit.fitted() : EquipmentFit.fittedForNew(game, t, 1);
+        unit = game.getBusinessInvestment().quotedOpeningUnit(game, unit);
+        Set<String> fitted = unit.fitted() != null ? unit.fitted() : EquipmentFit.fittedForNew(game, t, unit.openingCount());
         Recipe recipe = unit.proposed() ? RecipeChanges.recipeForNew(t, fitted, unit.recipeIds())
                 : RecipeChanges.recipeForNew(game, t, fitted);
-        return one(game, t, unit.proposed() ? unit : null, owner, recipe, fitted, false, 0);
+        return one(game, t, unit, owner, recipe, fitted, false, 0);
     }
 
     /** The installed building's saved share of the last production's captured royalty. */

@@ -156,7 +156,14 @@ public final class HistoricalLicenceCheck {
         check("the quoted E9 royalty values the exact one-furnace opening",
                 near(quotedFee, levy * rate), quotedFee + " vs " + levy * rate);
         double oneImported = plans.order(mills, opening, 1).profit();
-        double twoImported = plans.order(mills, opening, 2).profit();
+        var pair = plans.order(mills, opening, 2);
+        double twoImported = pair.profit();
+        double quotedPairFee = 2 * LicenceFees.forNew(g, pair.unit());
+        double selectedPairFee = 2 * LicenceFees.forNew(g, plans.newUnit(furnace, 2));
+        check("an existing two-furnace quote shares its E9 royalty between the two furnaces",
+                pair.fit().comesWith(caster.getId()) && !near(twoLevies, 2 * quotedFee)
+                        && near(quotedPairFee, twoLevies) && near(selectedPairFee, twoLevies),
+                quotedPairFee + " / " + selectedPairFee + " vs " + twoLevies + ", twice one furnace is " + 2 * quotedFee);
         HistoricalRecipeCheck.allExcept(g, "");
         double oneLocal = plans.order(mills, opening, 1).profit();
         double twoLocal = plans.order(mills, opening, 2).profit();

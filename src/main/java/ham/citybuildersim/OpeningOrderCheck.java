@@ -482,7 +482,28 @@ public final class OpeningOrderCheck {
                         + crossing.one().total() + "/" + crossing.pair().total() + " to "
                         + stressed.one().total() + "/" + stressed.pair().total());
 
+        BusinessInvestment plans = city.getBusinessInvestment();
+        NewUnit rawSingle = plans.newUnit(shop, 1);
+        var reordered = plans.order(rawSingle, 2);
+        NewUnit reopened = plans.openedUnit(city, rawSingle, 2);
+        double singleRunning = plans.openingRunningCostPerUnit(rawSingle);
+        double pairRunning = plans.openingRunningCostPerUnit(plans.newUnit(shop, 2));
+        double reorderedRunning = reordered.runningCosts() / 2;
+        NewUnit bare = NewUnit.withFit(city, Fitout.without(shop, Set.of(SCANNER)));
+        var fixed = plans.order(plans.order(bare, 1).unit(), 2);
+        long[] before = posts(owner);
         buyScannerLot(city, shop, 2, 0);
+        long[] actual = difference(before, posts(owner));
+        check("resizing the raw one-store proposal gives the two-scanner lot's fit and staff",
+                !rawSingle.fitted().contains(SCANNER) && reordered.fit().comesWith(SCANNER)
+                        && reopened.fitted().contains(SCANNER) && Arrays.equals(reordered.crew(), actual)
+                        && Arrays.equals(reopened.quote().crew(), actual),
+                "selected " + reordered.unit().fitted() + ", staff " + grades(reordered.crew()) + " vs " + grades(actual));
+        check("resizing an explicit scannerless alternative keeps its fixed fit",
+                !fixed.fit().comesWith(SCANNER), fixed.unit().fitted().toString());
+        check("a raw two-store proposal quotes its share of the two-store bill",
+                !near(singleRunning, reorderedRunning) && near(pairRunning, reorderedRunning),
+                pairRunning + " vs " + reorderedRunning + ", one store " + singleRunning);
         Game single = scannerTown("scanner-single");
         wages(single, 2 * BUYING_WAGE, BUYING_WAGE);
         buyScannerLot(single, single.getBuildingManager().getTemplateByName("Small Grocery Store"), 1, 1);

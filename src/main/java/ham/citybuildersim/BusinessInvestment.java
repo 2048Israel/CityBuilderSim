@@ -1823,9 +1823,7 @@ public class BusinessInvestment {
             this.count = count;
             this.promisedGood = promisedGood;
             this.promisedOutput = promisedOutput;
-            if (physical.quote() != null && physical.quote().count() != count) {
-                physical = NewUnit.of(newUnitGame, physical.template(), count);
-            }
+            physical = openingUnitAt(newUnitGame, physical, count);
             this.fit = fit != null ? fit : physical.fitted() == null ? Fitout.whole(physical.template())
                     : Fitout.fromFitted(physical.template(), physical.fitted());
             this.paidInvoice = invoice;
@@ -1942,7 +1940,7 @@ public class BusinessInvestment {
      */
     double newBranchExtra(NewUnit branch) {
         if (branch == null || !branch.proposed()) return 0;
-        return wageBillFor(openedUnit(newUnitGame, branch, 1)) - standingWageBill(branch.template());
+        return wageBillFor(quotedOpeningUnit(newUnitGame, branch)) - standingWageBill(branch.template());
     }
 
 
@@ -1979,15 +1977,24 @@ public class BusinessInvestment {
 
 
 
-    /** A planner's one-building proposal and the wages it adds when it opens. */
+    /** The settlement and crew for the requested count. */
     NewUnit openedUnit(Game game, NewUnit unit, long count) {
         if (game == null || unit == null) return unit;
-        if (unit.quote() != null) {
-            if (unit.quote().count() == count) return unit;
-            unit = NewUnit.of(game, unit.template(), count);
-        }
+        if (unit.quote() != null && unit.quote().count() == count) return unit;
+        unit = openingUnitAt(game, unit, count);
         Fitout fit = unit.fitted() == null ? Fitout.whole(unit.template()) : Fitout.fromFitted(unit.template(), unit.fitted());
         return new NewUnit(unit, new OpeningCrew(game, unit, count, game.planOpening(fit, count, Landmasses.CHOSEN)));
+    }
+
+    /** A per-building read uses the order's quoted or selected count. */
+    NewUnit quotedOpeningUnit(Game game, NewUnit unit) {
+        return unit == null || unit.quote() != null ? unit : openedUnit(game, unit, unit.openingCount());
+    }
+
+    private static NewUnit openingUnitAt(Game game, NewUnit unit, long count) {
+        if (unit.quote() instanceof SiteCrew site && site.count() != count)
+            return NewUnit.of(game, unit.template(), count);
+        return unit.atOpeningCount(game, count);
     }
 
     /** Earnings of each slice, at the resolved unit's operating figures and the crew the slice adds. */
@@ -2330,6 +2337,11 @@ public class BusinessInvestment {
         double fee = nativeLicence ? LicenceFees.forNew(newUnitGame, t)
                 : licenceCost == null ? 0 : licenceCost.applyAsDouble(t);
         return runningCostOf(t, fee);
+    }
+
+    /** A sector's per-building operating bill at the selected count. */
+    public double openingRunningCostPerUnit(NewUnit unit) {
+        return runningCostOf(quotedOpeningUnit(newUnitGame, unit));
     }
 
 

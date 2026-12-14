@@ -40,6 +40,8 @@ public final class NewUnit {
     private final boolean extras;
     private final double production, steamRail, petrol, dig;
     private final OpeningQuote quote;
+    /** Positive for a fit chosen by the planner at that count. A supplied physical fit can be quoted at any count. */
+    private final long fitCount;
 
     interface OpeningQuote {
         long[] crew();
@@ -72,10 +74,15 @@ public final class NewUnit {
         this.petrol = petrol;
         this.dig = dig;
         quote = null;
+        fitCount = 0;
     }
 
     /** Give a per-building sector formula the crew of the whole order. */
     NewUnit(NewUnit unit, OpeningQuote quote) {
+        this(unit, quote, unit.fitCount);
+    }
+
+    private NewUnit(NewUnit unit, OpeningQuote quote, long fitCount) {
         template = unit.template;
         recipe = unit.recipe;
         recipeIds = unit.recipeIds;
@@ -88,9 +95,18 @@ public final class NewUnit {
         petrol = unit.petrol;
         dig = unit.dig;
         this.quote = quote;
+        this.fitCount = fitCount;
     }
 
     OpeningQuote quote() { return quote; }
+
+    /** The fleet this unit represents when a reader needs a per-building figure. */
+    long openingCount() { return quote == null ? Math.max(1, fitCount) : quote.count(); }
+
+    NewUnit atOpeningCount(Game game, long count) {
+        if (fitCount > 0 && fitCount != count) return of(game, template, count);
+        return quote != null && quote.count() != count ? new NewUnit(this, null) : this;
+    }
 
     /** The template's own figures, read live: an installed building's, and every new one's where nothing is chosen. */
     public static NewUnit standing(BuildingsTemplate t) {
@@ -126,13 +142,15 @@ public final class NewUnit {
         HeldFit held = heldFit(game, t, quantity);
         if (held == null) return fitted(game, t, quantity);
         if (held.unit == null) held.unit = fitted(game, t, quantity);
-        return held.unit;
+        // A fit that has no known equipment alternatives can share its figures across this reading.
+        return held.unit.fitCount == quantity ? held.unit : new NewUnit(held.unit, null, quantity);
     }
 
     /** The fit itself: the pieces fittedForNew() keeps, on newChoices()' process, summed by RecipeChanges.newUnit(). */
     private static NewUnit fitted(Game game, BuildingsTemplate t, long quantity) {
         Set<String> pieces = EquipmentFit.fittedForNew(game, t, quantity);
-        return standingWhile(() -> RecipeChanges.newUnit(game, t, pieces));
+        NewUnit unit = standingWhile(() -> RecipeChanges.newUnit(game, t, pieces));
+        return new NewUnit(unit, null, quantity);
     }
 
     /** Evaluate the recipe of an order whose equipment has already been selected. */
