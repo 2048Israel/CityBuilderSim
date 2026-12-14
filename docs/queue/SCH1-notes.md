@@ -852,3 +852,26 @@ LE1's old 120-month setup bought only 0.75k at the desk and left the weighted an
 | 9. Changed order count | An opening whose quantity changes selects its equipment and computes its crew again. Reordering a one-farm proposal for two quoted 2 ordinary and 3 diploma jobs, the same as ordering two from scratch and delivering them. |
 
 FleetOrderSweepCheck compares actual sector and city job offers, filled posts and payroll for 84 cases across 25 templates. Of these, 48 took the private purchase door and 15 the city door. Twelve private orders were refused without drawing money. Nine controlled physical completions established the alternative fit separately. Each paid lot checks the buyer's draw, site work, the seller's capital receipt, delivery and the land credit where due. OrderSettlementCases exercises the native pump sale, production patent accrual and payment, and feed use and crop sale. OpeningOrderCheck independently buys equipment through both doors. A selected tractor refit cost its quoted 0.004706k after the comparison price rose to 4.705882k. The frozen review-head and mended runs are in target/SCH1-fleet-plan and target/SCH1-R8-economics.
+
+The selected count also survives raw proposals and per-building reads. A two-store scanner purchase and a resized one-store proposal both opened with 30 ordinary and 20 diploma posts. An explicitly scannerless alternative kept its fit. Per-store operating cost was 0.4578k for the pair against 0.5559k for one. The pair of furnaces owed 36.067797k on E9, compared with 36.213820k for twice the single quote. Both the raw and invoiced pairs yielded the native two-furnace royalty. Bank branch payroll, the spread planner's running cost and LicenceFees.forNew all use the selected quantity.
+
+Refining now estimates the root plant's share of package earnings from its paid capital and the invoices of the selected conversion units. The refinery alone paid 3,268.877539k, including a 24.612418k land credit to the city. All package members' quotes added to 5,174.958824k and the refinery's earnings share was −8.773333k. Each refinery in a pair cost 3,494.795218k. Its corresponding package capital was 5,400.876502k. Detached market studies retain their supplied prices. RefineryCheck and OilCheck passed, including payment, land, fuel duty and save checks.
+
+OilCheck's FS8 fixture supplied houses for future residents but still lacked 375 ordinary workers in the month when it asked Retail to propose a station. The played city had 11,330 litres of unmet petrol demand. Its predicted staffing share was 77.712% against the 80% gate. The fixture now supplies only the measured shortfall in each of the two job bands, then asks the same city to plan the station. With a full crew it proposed one. A control that already had enough workers added zero and produced the same candidate. The planners' real staffing and finance rules are unchanged.
+
+### The first ten years on the reviewed model
+
+On 2e284a395 the historical village first differed from main in month 3. Both had eleven workers in occupied jobs, but construction received 5.622 against 6.554. The first different financed order was three Duplexes with 1.706k in mortgage borrowing in month 4. Main bought two with cash. Main also bought a bus in month 4, and the historical candidate chose a Gravel Road in month 5. Through month 60 its receipts were 1,051.673k against main's 1,565.923k. The accounts reconciled within six and a half billionths of a dollar.
+
+| Historical village | Seeded main | SCH1 |
+| --- | ---: | ---: |
+| Month 60 population | 748 | 437 |
+| Month 60 jobs occupied | 436 | 230 of 251 offered |
+| Month 60 out of work | 0 of 436 | 29 of 259 (11.2%) |
+| Month 60 treasury cash | 736.323k | 221.449k |
+| Month 120 population | 905 | 460 |
+| Month 120 jobs occupied | 474 | 240 of 268 offered |
+| Month 120 out of work | 22 of 496 | 16 of 256 |
+| Month 120 treasury cash | 1.585m | 1.270m |
+
+Main's observer counted occupied jobs but did not separately record posts offered. In month 44 SCH1 bought a bare kiln. The long-kiln fit was worth 363.306k against its 639.129k price in month 45 and the works retired in month 50. Main built no kiln in this period. SCH1 issued 114.322481k face for roads and received 113.672926k at settlement in month 49. Neither bank needed resolution, a central-bank advance or a treasury overdraft. The original 975k rescue did not recur. The final short trace and LE1 replay are in target/SCH1-R8-short-village/final-2e284a395. The 80 will measure the frequency and size of this opening contraction.
