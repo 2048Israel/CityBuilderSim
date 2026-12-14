@@ -771,3 +771,17 @@ holding's first screen touched, and UserInterface without keep. Not shown red: t
 fixed display.
 
 smallWindows is 7.9 s on the laptop, against 8.1 s at review 11.
+
+## Review 13 (REV-TOUR2 delta 13 on 63c50ba0b): FIX, 1 P1 + 1 P2
+
+1. [x] P1 the least fits a screen whose scale the window has not taken yet. Windows JavaFX rescales a window dragged onto
+   another screen only once more than 60% of it is there, so a large window dragged from a 4K screen at 200% onto a
+   1366 x 768 one at 100% stays at 200% while holding() picks the smaller screen, and the least asked 1952 x 1158 px of a
+   1366 x 720 px work area. The Room now carries the screen's own scale beside the window's (roomOf reads
+   Screen.getOutputScaleX/Y), and cap takes the work area's physical px at the screen's scale, then the whole logical px at
+   the window's that fit in them: 683 x 360 there, 1366 x 720 px. Where the scales agree nothing changes.
+   - The table adds MIXED, that screen under a window at 200%. leastFollows adds two steps: back to 200% onto 3840 x 2160,
+     then moved onto 1366 x 768 without the rescale.
+   - Red by one site: cap taking the work area at the window's scale (the MIXED row and the step).
+2. [ ] Not mended (the reviewer's P2): on GTK, frameOf's left inset doubled and reused for the bottom can undercount
+   decorations that are not symmetric. The game ships as a Windows exe; Linux decorations are outside this batch.
