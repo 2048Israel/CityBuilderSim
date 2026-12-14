@@ -1210,12 +1210,13 @@ public class UserInterface extends Application {
             if (frame != null && e.getCode() == javafx.scene.input.KeyCode.ESCAPE) frame.file();
         });
         holdPresses();
-        /* ===== THE INPUT FENCE (TOUR2, 2026-12-13; REV-TOUR2 delta 4, 12-14) =====
-         * On the window, before the scene's filters above: a press begun before what a
-         * key or a click means changed acts on nothing after (InputFence). The fence
-         * reads that meaning itself, inputMeaning() below, at every key and pointer
-         * event; no screen tells it. The tour's held keys, the opening policies' held
-         * Enter and the card switch's click count were each a guard of one control.
+        /* ===== THE INPUT FENCE (TOUR2, 2026-12-13; REV-TOUR2 deltas 4 and 5, 12-14) =====
+         * The window's dispatcher, before its popups and the scene's filters above: Enter,
+         * Esc and Space act on their first press only, and a double-click's second click
+         * only on what its first press landed on, as it was then (InputFence). It names no
+         * screen; inputMeaning() below is read only for a held arrow and a second click on
+         * a button that stayed put. The tour's held keys, the opening policies' held Enter
+         * and the card switch's click count were each a guard of one control.
          */
         fence.install(stage, this::inputMeaning);
 
@@ -5469,16 +5470,15 @@ public class UserInterface extends Application {
     boolean narrowNow() { return frame == null ? benchNarrow : frame.inPanel(); }
 
     /**
-     * What a key or a click means in the window now, as one reading the input fence compares at every event (InputFence, TOUR2):
-     * where it reads differently, a key or a click begun before acts on nothing after. Its parts are what the key filter routes a
-     * key by, in its order - a dialog, the tutorial's card, the screen (the opening policies, the founding page and the menu are
-     * screens), the map's cards, the chart's full screen, the frame's sheet and its popups (Frame.inputMeaning()) - and the founding
-     * search's picks, after which its Enter is Found.
+     * What a held arrow or a second click on the same node means now, as one reading the input fence compares (InputFence, TOUR2):
+     * where it reads differently, the arrow's repeats, or the second click, act on nothing. Enter, Esc and Space never need it (the
+     * fence holds their repeats), nor a second click on a node the first one showed (the fence holds that too); what is left is a
+     * button that stays where it was while the window changes round it - the tutorial's Next from card to card, a rail button whose
+     * page opened - and Right, which steps the cards, then the clock's speed off the menus. So its parts are a dialog, the tutorial,
+     * the screen and whether a city is open.
      */
     Object inputMeaning() {
-        return String.join("|", String.valueOf(quitDialog != null), tour.inputMeaning(), String.valueOf(currentScreen), String.valueOf(cityOpen),
-                panKeys == null ? "-" : panKeys.cardsMeaning(), String.valueOf(chartFull != null), frame == null ? "-" : frame.inputMeaning(),
-                String.valueOf(foundingScreen.picked()));
+        return String.join("|", String.valueOf(quitDialog != null), tour.inputMeaning(), String.valueOf(currentScreen), String.valueOf(cityOpen));
     }
 
     /** The form a window with no frame draws its pages in (KeptBench). */

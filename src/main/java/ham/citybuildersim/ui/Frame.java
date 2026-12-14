@@ -127,11 +127,6 @@ final class Frame {
     /** Whether the page on show is drawn in the panel, so in its narrow form: the sheet is laid before the page is drawn. A page with both forms asks through UserInterface.narrowNow() (UX10). */
     boolean inPanel() { return mode == PANEL; }
 
-    /** What Esc and a click mean on the frame (UserInterface.inputMeaning()): its form, the wide sheet, the borrow ticket, the console's card, a mark's card and the map's cards. */
-    String inputMeaning() {
-        return mode + " " + wide + " " + ticket.showing() + " " + console.showingCard() + " " + alerts.opened() + " " + cards.inputMeaning();
-    }
-
     /** A page with a narrow form shown wide (its Wide pressed); a page with none is always wide. */
     private boolean wide;
 

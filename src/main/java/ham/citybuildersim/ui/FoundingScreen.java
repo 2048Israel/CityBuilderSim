@@ -181,7 +181,7 @@ public final class FoundingScreen {
     /** The search as typed. */
     private String searchText = "";
 
-    /** How many places the search has picked: after one, its Enter is Found's (UserInterface.inputMeaning(), the input fence). */
+    /** How many places the search has picked: after one, its Enter is Found's (FirstHourCheck 9). */
     private int picked;
     int picked() { return picked; }
 

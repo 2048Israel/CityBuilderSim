@@ -5760,11 +5760,6 @@ final class MapView {
     /** The map is grounded with the land office's tools on (what Expand opened until UX2): the head, the card, the buy box, the picks, the canvas's focus. */
     boolean landTools() { return expanded && landTools; }
 
-    /** What Esc and Enter mean on this map (UserInterface.inputMeaning()): the land office's tools, a nation's card, the buying card. */
-    String cardsMeaning() {
-        return landTools() + " " + (nationBox != null && nationBox.isVisible()) + " " + (buyBox != null && buyBox.isVisible());
-    }
-
     /** How much of the ground's top the land office's map head takes while it is out: the alert row stands under it (UX3), and the needs sidebar (UX4). */
     double headRoom() { return landTools() ? PANE_TOP + PANE_HEAD : 0; }
 

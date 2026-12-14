@@ -1,220 +1,265 @@
 package ham.citybuildersim.ui;
 
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.function.Supplier;
+import javafx.collections.ListChangeListener;
 import javafx.event.Event;
-import javafx.event.EventHandler;
-import javafx.event.EventTarget;
+import javafx.event.EventDispatcher;
 import javafx.event.EventType;
 import javafx.scene.Node;
-import javafx.scene.control.ButtonBase;
+import javafx.scene.Scene;
+import javafx.scene.control.Labeled;
+import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.text.Text;
+import javafx.stage.PopupWindow;
+import javafx.stage.Stage;
 import javafx.stage.Window;
 
 /**
- * The window's input fence: when what a key or a click means in the window changes, no key or click that began before the change
- * acts on what came.
+ * The window's input fence: a key held down acts once, and the second click of a double-click acts only on what the first press
+ * found, as it was then.
  *
- * WHY: TOUR2's review found the same fault four rounds over. A key held down, or a double-click, began on one screen and acted on
- * the next: Enter held to found a city skipped the tutorial's first card; a double-click on the start screen's tutorial button
- * landed its second click on the founding page's Insane preset; a held Enter at the last card submitted a pending Build order; the
- * opening policies' Enter answered the tour's offer. Round three mended them with one fence, told of each change by the screens
- * that made it and keeping its own account of what was down; round four found the fence told too little (a popup closed, a sheet
- * folded, a search turned Enter into Found, each without telling it) and its account wrong (a layer gone in its own press is sent
- * its release apart from the window, so a button stayed "down" for good). So the fence now asks rather than is told, and reads
- * rather than remembers:
- * - What a key or a click means is one reading, UserInterface.inputMeaning(): the screen, the dialog, the tutorial's card, the map's
- *   cards, the chart's full screen, the frame's sheet and popups, the founding search's picks, in the order the window's key filter
- *   routes a key. The fence takes it at every key and pointer event (a move aside) and rises when it reads differently from the
- *   last; no screen calls it, so none can forget to.
- * - A mouse button is down only while the last mouse event said so (its isPrimaryButtonDown() and the rest; a move without one
- *   clears them all), and the node a press landed on hears its own release too: JavaFX fixes a press's target after the press is
- *   dispatched (Scene.MouseHandler), so a node the press took out of the scene is sent its release apart from the window.
- * - A key is down from its press until its own release, or until the window loses the focus.
+ * WHY: TOUR2's review found the same fault five rounds over: a key held down, or a double-click, began on one screen and acted on
+ * the next. Rounds three and four fenced it by what a key or a click means: the screens told the fence of each change, then the
+ * fence read a list of them (the screen, the dialog, the tour, the frame's popups...). Each round found a change the list missed -
+ * "+ 13 more", Build's two levels, the buy box's quote, Random spot's measuring, a popover, a letter's fold - and would go on
+ * finding them. So the fence now keeps two rules that name no screen:
+ * - Keys: Enter, Esc and Space (Space not while typing) act on their first press only. A press of a key already down, its own
+ *   release not heard between, is its repeat, and is held back - whatever the first press opened or closed. The other keys keep
+ *   their repeats (the arrows' rungs, typing), unless what a key means changed since the first press.
+ * - Clicks: a press begins a gesture; a press while another button is down, or a second click by the scene's count, belongs to it.
+ *   Such a press acts only on a node the gesture's first press landed in, still shown in its scene, drawn as it was then (its own
+ *   style and words along the chain), with what a key or a click means unchanged; else it, its release, its click and its drags
+ *   are held back. A node shown after the first press - a list opened, a fold that went, the map under it, a popup - never takes
+ *   that gesture's press, nor its click: a click the scene sends off the nodes the press landed in is held back too.
+ * What a key or a click means (UserInterface.inputMeaning()) remains for one thing: a second click on the same node drawn the same,
+ * or a held arrow, after the window changed round it - the tour's Next is one button from card to card, and Right steps the cards
+ * and then the clock's speed. Nothing else reads it.
  *
- * On the stage, not the scene: the window's filters run before the scene's, and what one consumes no later dispatcher hears, where
- * a filter on the scene that consumes leaves the scene's other filters running (every handler on one node is called).
- *
- * The rule (REV-TOUR2 deltas 3 and 4): while up, a press that began before the change acts on nothing - a key's repeats, a key
- * pressed while another key or a mouse button is down, a press while another button is down, the second click of a double-click
- * (a click count above one), and the release-made click and the drags of a gesture begun before it. It falls at a fresh press
- * with no key and no button down, and that press acts. Releases always pass, so what tracks a key or a button held (the map's pan
- * keys, the clock's held press) hears them; a button a press armed before the change is disarmed instead. Modifiers do not count.
+ * Before any popup: the fence is the window's event dispatcher, wrapped round the one JavaFX made, so it hears a key before the
+ * window hands it to a popup (Window's dispatcher sends a key to the popups first, and a popup takes its Esc), and a press before
+ * the window's filters. Every window the stage owns (a popover, a menu) is wrapped as it opens. It keeps no filter on any node.
  */
 final class InputFence {
-
-    /** Up: what a key or a click means changed since the last fresh press. */
-    private boolean up;
 
     /** The window's reading of what a key or a click means (UserInterface.inputMeaning()). */
     private Supplier<Object> meaningOf = () -> "";
 
-    /** That reading at the last event the fence saw. */
-    private Object meaning;
+    /** A key down: the reading at its first press, and whether its repeats are held back from here on. */
+    private static final class Hold {
+        final Object meaning;
+        boolean dead;
+        Hold(Object meaning) { this.meaning = meaning; }
+    }
 
-    /** The keys down (modifiers aside), each from its press to its own release. */
-    private final EnumSet<KeyCode> keysDown = EnumSet.noneOf(KeyCode.class);
+    /** The keys down (modifiers aside), each from its first press to its own release. */
+    private final EnumMap<KeyCode, Hold> keysDown = new EnumMap<>(KeyCode.class);
 
-    /** The mouse buttons down, as the last mouse event said. */
-    private final EnumSet<MouseButton> buttonsDown = EnumSet.noneOf(MouseButton.class);
+    /** The last key press was held back: its typed character goes too. */
+    private boolean typedHeld;
 
-    /** A press seen whose click may still come (the scene makes it at once after the release, or not at all). */
-    private boolean pressOpen;
+    /** The gesture: the window its first press was in, the nodes it landed in (the target up to the scene and window), how they were drawn, and the reading. */
+    private Window gestureWindow;
+    private List<Object> gestureChain = List.of();
+    private List<String> gestureLook = List.of();
+    private Object gestureMeaning;
 
-    /** The pointer's gesture under way (its release, click and drags) began before the change, or was held at its press. */
-    private boolean staleGesture;
-
-    /** The count of presses, each press's gesture by its number; and the last whose release the window heard. */
-    private int gesture, heard;
-
-    /** What the press of a button still down landed on, and what had the focus at the press of a key still down: a button either armed is disarmed when the meaning changes. */
-    private EventTarget pressedOn, keyedOn;
+    /** The buttons whose press was held back, until their release; those whose click is to be held back; and those let go whose click is still to come. */
+    private final EnumSet<MouseButton> pressesHeld = EnumSet.noneOf(MouseButton.class), clicksHeld = EnumSet.noneOf(MouseButton.class),
+            clicksDue = EnumSet.noneOf(MouseButton.class);
 
     /** How many presses the fence has held back since it was made: what a harness reads to see it worked. */
     private int heldBack;
 
-    /** On this window, before anything in it hears a key or the pointer, reading what they mean from the window itself. */
-    void install(Window window, Supplier<Object> meaning) {
+    /** The windows wrapped. */
+    private final Set<Window> guarded = Collections.newSetFromMap(new WeakHashMap<>());
+
+    /** On this stage and every window it comes to own, before anything in them hears a key or the pointer. */
+    void install(Window stage, Supplier<Object> meaning) {
         meaningOf = meaning;
-        window.addEventFilter(KeyEvent.ANY, this::key);
-        window.addEventFilter(MouseEvent.ANY, this::mouse);
-        window.focusedProperty().addListener((o, was, now) -> {
-            if (now) return;
-            keysDown.clear();
-            buttonsDown.clear();
-            pressOpen = false;
-            pressedOn = keyedOn = null;
+        guard(stage);
+        stage.focusedProperty().addListener((o, was, now) -> { if (!now) keysDown.clear(); });   // its keys' releases go elsewhere
+        Window.getWindows().addListener(new Owned(this, stage));
+    }
+
+    /** The stage's popups wrapped as they open; held weakly, so a window gone does not keep its fence. */
+    private static final class Owned implements ListChangeListener<Window> {
+        private final WeakReference<InputFence> fence;
+        private final WeakReference<Window> stage;
+        Owned(InputFence fence, Window stage) { this.fence = new WeakReference<>(fence); this.stage = new WeakReference<>(stage); }
+        @Override public void onChanged(Change<? extends Window> c) {
+            InputFence f = fence.get();
+            Window s = stage.get();
+            if (f == null || s == null) { Window.getWindows().removeListener(this); return; }
+            while (c.next()) for (Window w : c.getAddedSubList()) if (w != s && ownedBy(w, s)) f.guard(w);
+        }
+    }
+
+    private static boolean ownedBy(Window w, Window stage) {
+        for (Window at = w; at != null; at = at instanceof PopupWindow p ? p.getOwnerWindow() : at instanceof Stage st ? st.getOwner() : null)
+            if (at == stage) return true;
+        return false;
+    }
+
+    private void guard(Window w) {
+        if (!guarded.add(w)) return;
+        EventDispatcher inner = w.getEventDispatcher();
+        w.setEventDispatcher((event, tail) -> {
+            if (!holds(event, w)) return inner.dispatchEvent(event, tail);
+            event.consume();
+            return null;
         });
-    }
-
-    /** The reading taken; where it differs from the last, the fence rises, judged on what was down before the event in hand. */
-    private void look() {
-        Object now = meaningOf.get();
-        if (Objects.equals(now, meaning)) return;
-        boolean first = meaning == null;
-        meaning = now;
-        if (!first) raise();
-    }
-
-    /** What a key or a click means changed: what is down now, and a gesture whose click is still to come, began before it. */
-    private void raise() {
-        up = true;
-        staleGesture = !buttonsDown.isEmpty() || pressOpen;
-        if (!buttonsDown.isEmpty()) disarm(pressedOn);
-        if (!keysDown.isEmpty()) disarm(keyedOn);
-        pressedOn = keyedOn = null;       // nothing of the window before is kept
-    }
-
-    /** The button this target is part of let go, where a press armed it: its release fires nothing. */
-    private static void disarm(EventTarget target) {
-        if (!(target instanceof Node n)) return;
-        for (Node at = n; at != null; at = at.getParent())
-            if (at instanceof ButtonBase b) { if (b.isArmed()) b.disarm(); return; }
-    }
-
-    /** Whether the fence is up, the window's reading taken first. */
-    boolean isUp() {
-        look();
-        return up;
     }
 
     /** How many presses it has held back. */
     int heldBack() { return heldBack; }
 
-    /** The fence down as a fresh press puts it down, the reading taken as it stands: the mutation a harness plays a pair under to show it red without the fence. */
-    void downAsIfFresh() {
-        meaning = meaningOf.get();
-        up = false;
-        staleGesture = false;
+    /** Everything down and the gesture forgotten, as if the fence had seen none of it: the mutation a harness plays a pair under to show it red without the fence. */
+    void forget() {
+        keysDown.clear();
+        gestureWindow = null;
+        gestureChain = List.of();
+        pressesHeld.clear();
+        clicksHeld.clear();
+        clicksDue.clear();
     }
 
-    private void key(KeyEvent e) {
+    private boolean holds(Event e, Window w) {
+        if (e instanceof KeyEvent k) return key(k);
+        if (e instanceof MouseEvent m) return mouse(m, w);
+        return false;
+    }
+
+    private boolean key(KeyEvent e) {
         EventType<KeyEvent> type = e.getEventType();
+        if (type == KeyEvent.KEY_TYPED) {
+            boolean held = typedHeld;
+            typedHeld = false;
+            return held;
+        }
         KeyCode code = e.getCode();
-        if (type != KeyEvent.KEY_TYPED && code.isModifierKey()) return;
-        look();
+        if (code.isModifierKey()) return false;
         if (type == KeyEvent.KEY_RELEASED) {
             keysDown.remove(code);
-            if (keysDown.isEmpty()) keyedOn = null;
-        } else if (type == KeyEvent.KEY_TYPED) {
-            if (up) e.consume();        // the character of a key held back, or of one held from before
-        } else if (type == KeyEvent.KEY_PRESSED) {
-            boolean repeat = !keysDown.add(code);
-            if (!repeat) keyedOn = e.getTarget();
-            if (!up) return;
-            if (repeat || keysDown.size() > 1 || !buttonsDown.isEmpty()) hold(e);
-            else up = false;        // a fresh press, nothing else down: the fence falls, and the press acts
+            return false;
         }
+        Hold h = keysDown.get(code);
+        if (h == null) {
+            keysDown.put(code, new Hold(meaningOf.get()));
+            typedHeld = false;
+            return false;
+        }
+        boolean typing = e.getTarget() instanceof TextInputControl;
+        boolean activates = code == KeyCode.ENTER || code == KeyCode.ESCAPE || code == KeyCode.SPACE && !typing;
+        h.dead = h.dead || activates || !typing && !Objects.equals(h.meaning, meaningOf.get());
+        typedHeld = h.dead;
+        if (h.dead) heldBack++;
+        return h.dead;
     }
 
-    private void mouse(MouseEvent e) {
+    private boolean mouse(MouseEvent e, Window w) {
         EventType<? extends MouseEvent> type = e.getEventType();
-        if (type == MouseEvent.MOUSE_MOVED) {
-            readButtons(e);
-            pressOpen = false;          // a move without a button: the last gesture is over, its click made or never to come
-            return;
+        MouseButton button = e.getButton();
+        if (type == MouseEvent.MOUSE_PRESSED) return pressed(e, w);
+        if (type == MouseEvent.MOUSE_RELEASED) {
+            if (pressesHeld.remove(button)) {
+                clicksHeld.add(button);
+                return true;
+            }
+            if (w == gestureWindow) clicksDue.add(button);
+            return false;
         }
-        if (type != MouseEvent.MOUSE_PRESSED && type != MouseEvent.MOUSE_RELEASED && type != MouseEvent.MOUSE_CLICKED
-                && type != MouseEvent.MOUSE_DRAGGED && type != MouseEvent.DRAG_DETECTED) return;
-        look();
-        readButtons(e);
-        if (type == MouseEvent.MOUSE_PRESSED) pressed(e);
-        else if (type == MouseEvent.MOUSE_RELEASED) {
-            heard = gesture;
-            if (buttonsDown.isEmpty()) pressedOn = null;
-        } else if (type == MouseEvent.MOUSE_CLICKED) {
-            boolean ofAPress = pressOpen;
-            pressOpen = false;
-            if (staleGesture || (up && !ofAPress)) hold(e);       // a gesture's from before, or a click no press was seen to begin
-        } else if (staleGesture) hold(e);                       // its drags
+        if (type == MouseEvent.MOUSE_CLICKED) {
+            if (clicksHeld.remove(button)) return true;
+            return clicksDue.remove(button) && w == gestureWindow && !gestureChain.contains(e.getTarget());
+        }
+        if (type == MouseEvent.MOUSE_DRAGGED || type == MouseEvent.DRAG_DETECTED) return !pressesHeld.isEmpty();
+        if (type == MouseEvent.MOUSE_MOVED) {           // no button down: whatever was held went unheard
+            pressesHeld.clear();
+            clicksHeld.clear();
+            clicksDue.clear();
+        }
+        return false;
     }
 
-    private void pressed(MouseEvent e) {
-        gesture++;
-        hearRelease(e.getTarget(), gesture);
-        pressOpen = true;
-        pressedOn = e.getTarget();
-        staleGesture = false;
-        if (!up) return;
+    private boolean pressed(MouseEvent e, Window w) {
+        MouseButton button = e.getButton();
+        clicksHeld.remove(button);
+        clicksDue.remove(button);
         boolean another = false;
-        for (MouseButton b : buttonsDown) another |= b != e.getButton();
-        if (another || e.getClickCount() > 1 || !keysDown.isEmpty()) {
-            staleGesture = true;
-            hold(e);
-        } else up = false;          // a fresh press, nothing else down: the fence falls, and the press acts
+        for (MouseButton b : MouseButton.values()) another |= b != button && down(e, b);
+        boolean counted = e.getClickCount() > 1 && w == gestureWindow;
+        if (gestureWindow == null || !(another || counted)) {
+            pressesHeld.clear();
+            clicksHeld.clear();
+            clicksDue.clear();
+            gestureWindow = w;
+            gestureChain = chain(e.getTarget(), w);
+            gestureLook = look(gestureChain);
+            gestureMeaning = meaningOf.get();
+            return false;       // a fresh press acts
+        }
+        boolean held = !gestureChain.contains(e.getTarget()) || !shown(gestureChain) || !gestureLook.equals(look(gestureChain))
+                || !Objects.equals(gestureMeaning, meaningOf.get());
+        if (held) {
+            pressesHeld.add(button);
+            heldBack++;
+        }
+        return held;
     }
 
-    /** The node this press landed on hears its release: where the press took it out of the scene, the window never does. */
-    private void hearRelease(EventTarget target, int ofGesture) {
-        if (!(target instanceof Node n)) return;
-        EventHandler<MouseEvent>[] once = new EventHandler[1];
-        once[0] = r -> {
-            n.removeEventFilter(MouseEvent.MOUSE_RELEASED, once[0]);
-            if (ofGesture != gesture || heard == ofGesture) return;       // the window heard it, or a later press is under way
-            heard = ofGesture;
-            look();
-            readButtons(r);
-            if (buttonsDown.isEmpty()) pressedOn = null;
+    private static boolean down(MouseEvent e, MouseButton b) {
+        return switch (b) {
+            case PRIMARY -> e.isPrimaryButtonDown();
+            case SECONDARY -> e.isSecondaryButtonDown();
+            case MIDDLE -> e.isMiddleButtonDown();
+            case BACK -> e.isBackButtonDown();
+            case FORWARD -> e.isForwardButtonDown();
+            default -> false;
         };
-        n.addEventFilter(MouseEvent.MOUSE_RELEASED, once[0]);
     }
 
-    /** The buttons down, as this event says. */
-    private void readButtons(MouseEvent e) {
-        buttonsDown.clear();
-        if (e.isPrimaryButtonDown()) buttonsDown.add(MouseButton.PRIMARY);
-        if (e.isSecondaryButtonDown()) buttonsDown.add(MouseButton.SECONDARY);
-        if (e.isMiddleButtonDown()) buttonsDown.add(MouseButton.MIDDLE);
-        if (e.isBackButtonDown()) buttonsDown.add(MouseButton.BACK);
-        if (e.isForwardButtonDown()) buttonsDown.add(MouseButton.FORWARD);
+    /** The target, the nodes it hangs from, its scene and window. */
+    private static List<Object> chain(Object target, Window w) {
+        List<Object> chain = new ArrayList<>();
+        Scene scene = w.getScene();
+        if (target instanceof Node n) {
+            scene = n.getScene() != null ? n.getScene() : scene;
+            for (Node at = n; at != null; at = at.getParent()) chain.add(at);
+        }
+        if (scene != null) chain.add(scene);
+        chain.add(w);
+        return chain;
     }
 
-    private void hold(Event e) {
-        e.consume();
-        heldBack++;
+    /** Every node of the chain still in the scene it was in, and shown. */
+    private static boolean shown(List<Object> chain) {
+        Scene scene = null;
+        for (Object o : chain) if (o instanceof Scene s) scene = s;
+        for (Object o : chain) if (o instanceof Node n && (n.getScene() != scene || !n.isVisible())) return false;
+        return true;
+    }
+
+    /** How the chain's nodes are drawn: each one's own style and words. */
+    private static List<String> look(List<Object> chain) {
+        List<String> look = new ArrayList<>();
+        for (Object o : chain) {
+            if (!(o instanceof Node n)) continue;
+            String words = n instanceof Labeled l ? l.getText() : n instanceof Text t ? t.getText() : "";
+            look.add(n.getStyle() + "|" + words);
+        }
+        return look;
     }
 }

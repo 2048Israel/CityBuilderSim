@@ -140,9 +140,6 @@ final class MapCards {
         draw();
     }
 
-    /** What Esc means on the plain ground (Frame.inputMeaning()): a building's card open, a set lit by hand. */
-    String inputMeaning() { return (open != null) + " " + (held != null); }
-
     /** Esc on the plain ground: the card closes, else a set lit by hand goes out; false with none. */
     private boolean escape() {
         if (open != null) {
