@@ -119,9 +119,12 @@ import java.util.Set;
  *      section 8's end (the 1900 town, whose grant is open), in the panel at the laptop's window: the tray lists it, stacked (the changes,
  *      the budget, Apply and Discard side by side), nothing of it or of its page column past either side, no word of it cut short, no two
  *      of its parts - words, (i)s, chips, bars, buttons - over each other (PolicyBench.trayFaults), THE BUDGET between the changes and the
- *      buttons and both buttons inside the window (trayOrder). Taxes laid wide: its row where the tray is as wide as the row needs, and
- *      stacked when given a narrower sheet's width - CAUSED from both sides by the width. Every sector's property rate staged on Who
- *      pays: the newest Pieces.TRAY_CHIPS_SHOWN chips and "+N earlier", the budget and the buttons still in the window (REV-TXS1-T).
+ *      buttons and both buttons inside the window (trayOrder). Taxes laid wide: its row where the tray is as wide as the row needs.
+ *      Every sector's property rate staged on Who pays: the newest Pieces.TRAY_CHIPS_SHOWN chips and "+N earlier", the budget and the
+ *      buttons still in the window (REV-TXS1-T). The chip's tooltip names each folded change after a draw that keeps the chip; pressed,
+ *      it opens the fold on them, the tray as above; one taken out by its own × leaves the rest staged and the fold open; pressed again
+ *      it shuts. The pile laid wide and given a narrower sheet's width, stacked by the width, the fold shut and open (REV-TXS1-T delta
+ *      2) - the form CAUSED from both sides by the width, the row with one change, stacked with the pile.
  *
  * {@code -Dpolicy.only=1,3} runs the named sections alone.
  */
@@ -2323,7 +2326,7 @@ public class PolicyPagesCheck {
     /**
      * One change staged on each page whose dials batch - Taxes, Promises > Schools and a zone's page of the Land office's Zoning here,
      * Research at section 8's end, where the 1900 town has a grant to stage - in the panel at the laptop's window (trayOn), Taxes laid
-     * wide, and wide in a sheet too narrow for the row, and every sector's property rate staged on Who pays.
+     * wide, and every sector's property rate staged on Who pays, in the panel and wide in a sheet too narrow for the row.
      * Jerus's shot (2026-12-13): one change waiting in the panel widened the page 32 px - the tabs and Apply cut at the edge, STAGED shrunk
      * to "...", THE BUDGET's words over the chip.
      */
@@ -2337,7 +2340,6 @@ public class PolicyPagesCheck {
         trayOn("Taxes", "Taxes", null, true);
         trayOn("Promises > Schools", "Promises", "Schools", false);
         if (!zones.isEmpty()) trayOn("Zoning, a zone's page", "Zoning", PolicyBench.zonePage(zones.get(0).sector()), false);
-        trayNarrowWide();
         trayOfMany();
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         b.openHub();
@@ -2382,21 +2384,6 @@ public class PolicyPagesCheck {
                 form != null && form == stacked, String.valueOf(form));
     }
 
-    /** Taxes laid wide, its tray given the width of a sheet narrower than its row needs (PolicyBench.trayGiven): it stacks by the width it is given. */
-    static void trayNarrowWide() throws Exception {
-        b.frame.size(WINDOWS[1][0], WINDOWS[1][1]);
-        b.open("Taxes", null);
-        b.frame.pathButton("Wide");
-        String mode = b.frame.mode(), key = stageOne();
-        double[] w = b.trayGiven(NARROW_TRAY);
-        String where = "Taxes laid wide, its tray given " + (int) NARROW_TRAY + " px";
-        check(where + ": fixture: one change staged (" + key + "), the sheet wide, and the tray narrower than its row needs ("
-                        + (w == null ? "no tray" : Math.round(w[0]) + " of " + Math.round(w[1])) + ")",
-                key != null && "wide".equals(mode) && w != null && w[0] < w[1], mode);
-        trayAsserts(where, true);
-        b.frame.pathButton("Back to the panel");
-    }
-
     /**
      * Every sector's property rate staged a step on Who pays > Property, in the panel at the laptop's window: the tray shows the newest
      * Pieces.TRAY_CHIPS_SHOWN and one chip for the earlier ones, and THE BUDGET, Apply and Discard stay in the window (REV-TXS1-T: 25 of
@@ -2421,6 +2408,72 @@ public class PolicyPagesCheck {
         check(where + ": ...the tray shows the newest " + Pieces.TRAY_CHIPS_SHOWN + " and \"+" + earlier + " earlier\" first",
                 chips.size() == Pieces.TRAY_CHIPS_SHOWN + 1 && chips.get(0).equals("+" + earlier + " earlier"), chips.toString());
         trayAsserts(where, true);
+        trayFold(where, all);
+        // The same pile laid wide in a sheet too narrow for the row (REV-TXS1-T delta 2: only one change was tried at 800 px), the one
+        // the fold's × took out staged again, so all of them are (delta 3): the press of Wide draws it.
+        b.stageQuiet(all);
+        b.frame.pathButton("Wide");
+        double[] w = b.trayGiven(NARROW_TRAY);
+        int now = b.trayWords().size(), folded = now - Pieces.TRAY_CHIPS_SHOWN;
+        String wide = "Who pays > Property with " + now + " staged, laid wide, its tray given " + (int) NARROW_TRAY + " px";
+        chips = b.trayChips();
+        check(wide + ": fixture: the sheet wide and the tray narrower than its row needs (" + (w == null ? "no tray" : Math.round(w[0]) + " of " + Math.round(w[1])) + ")",
+                "wide".equals(b.frame.mode()) && w != null && w[0] < w[1] && now == staged, b.frame.mode() + ", " + now + " of " + staged + " staged");
+        check(wide + ": ...the newest " + Pieces.TRAY_CHIPS_SHOWN + " and \"+" + folded + " earlier\" first",
+                chips.size() == Pieces.TRAY_CHIPS_SHOWN + 1 && chips.get(0).equals(Pieces.earlierWords(folded, false)), chips.toString());
+        trayAsserts(wide, true);
+        check(wide + ": ...the fold opened, with each earlier change", b.pressEarlier() && b.trayFold().size() == folded, b.trayFold().toString());
+        trayAsserts(wide + ", the fold open", true);
+        b.pressEarlier();
+        b.frame.pathButton("Back to the panel");
+    }
+
+    /**
+     * The earlier changes' fold (REV-TXS1-T delta 2), on the pile staged: pressed, it opens on each of them in the order moved, the tray
+     * as trayAsserts has it with Apply in the window; scrolled to its foot, its last change stays in view through the clock's redraw, after
+     * which the chip's tooltip still names each folded change, and through a change above it taken out by its own ×, which leaves the
+     * others staged and the fold open (REV-TXS1-T delta 3: a fold the press built was replaced by the next draw and jumped back to its
+     * top); pressed again, the fold shuts.
+     */
+    static void trayFold(String where, Map<String, Double> all) throws Exception {
+        List<String> words = trayWordsAsChips();
+        int earlier = words.size() - Pieces.TRAY_CHIPS_SHOWN;
+        Map.Entry<String, Double> first = all.entrySet().iterator().next();
+        boolean opened = b.pressEarlier();
+        List<String> fold = b.trayFold(), chips = b.trayChips();
+        check(where + ": ...\"+" + earlier + " earlier\" pressed opens the fold on each earlier change in the order moved, the chip saying \""
+                        + Pieces.earlierWords(earlier, true) + "\"",
+                opened && fold.equals(words.subList(0, earlier)) && !chips.isEmpty() && chips.get(0).equals(Pieces.earlierWords(earlier, true)), fold + " " + chips);
+        trayAsserts(where + ", the fold open", true);
+        String low = words.get(earlier - 1), top = words.get(0);
+        boolean scrolled = b.scrollFold(1);
+        List<String> seen = b.trayFoldInView();
+        check(where + ": ...fixture: the fold scrolled to its foot, its last change in view and its first out of it",
+                scrolled && seen.contains(low) && !seen.contains(top), scrolled + " " + seen);
+        b.stageAt(first.getKey(), first.getValue());
+        String tip = b.trayEarlierTip(), want = "Also staged:\n" + String.join("\n", words.subList(0, earlier));
+        check(where + ": ...after a draw that keeps the chip, its tooltip still names each of the " + earlier + " earlier changes", want.equals(tip), String.valueOf(tip));
+        seen = b.trayFoldInView();
+        check(where + ": ...through the redraw after, the fold stays where it was scrolled, its last change in view", seen.contains(low) && !seen.contains(top), seen.toString());
+        String out = words.get(2);
+        int had = b.stagedValues().size();
+        boolean taken = b.removeTrayChip(out);
+        List<String> left = trayWordsAsChips(), after = b.trayFold(), newest = b.trayChips();
+        check(where + ": ...the third earlier change taken out by its own × in the fold: it alone leaves the set, the newest " + Pieces.TRAY_CHIPS_SHOWN
+                        + " as they were, and the fold open on the other " + (earlier - 1),
+                taken && left.size() == words.size() - 1 && !left.contains(out) && b.stagedValues().size() == had - 1
+                        && after.equals(left.subList(0, earlier - 1)) && newest.subList(1, newest.size()).equals(chips.subList(1, chips.size())),
+                taken + " " + left.size() + " " + after.size() + " " + newest);
+        seen = b.trayFoldInView();
+        check(where + ": ...and the fold stays where it was scrolled, its last change in view", seen.contains(low) && !seen.contains(top), seen.toString());
+        boolean shut = b.pressEarlier();
+        check(where + ": ...pressed again, the fold shuts and the chip says \"" + Pieces.earlierWords(earlier - 1, false) + "\"",
+                shut && b.trayFold().isEmpty() && b.trayChips().get(0).equals(Pieces.earlierWords(earlier - 1, false)), b.trayChips().toString());
+    }
+
+    /** The tray's list of changes as its chips' words read (the bench's chip words, quotes aside). */
+    static List<String> trayWordsAsChips() throws Exception {
+        return b.trayWords().stream().map(s -> s.replace("\"", "").strip()).toList();
     }
 
     /** The page's first dial with room for a step, staged a step up (down at its top); its key, or null with no such dial. */
