@@ -3831,7 +3831,7 @@ public class SaveFileCheck {
         currencyPoliciesCrossASave(sweep, live);
         constructionPoliciesCrossASave(sweep, live);
         currencyReformCrossesASave(sweep, live);
-        sweep.complete();
+        sweep.complete(live.liveSaveForChecks());
     }
 
 
@@ -4013,15 +4013,8 @@ public class SaveFileCheck {
         return loaded ? copy : null;
     }
 
-    /**
-     * Player-set values in TaxPolicy, Research, LabourMarket, Education, TreasuryFund,
-     * DebtManager, CentralBank, ForeignAccounts, Zoning, AutoBuilder, VaultFloor and
-     * StrategicReserve as written by Game's DataSave snapshot. Indexed tax offsets,
-     * tuition, subsidies, zone rows and research fields share their setter/save path.
-     * This inventory omits one-off purchases, trades and rescues, event responses,
-     * display choices, construction-queue edits and founding settings.
-     */
-    private enum PolicyDial {
+    /** Replay cases matched to their saved keys and slots by PolicySaveInventory. */
+    enum PolicyDial {
         FARE, RESEARCH_GRANT, RESEARCH_PRIZE, WAGE_TAX, WAGE_TAX_ZERO, COMBINED_TAX, PROFIT_TAX, SALES_TAX, PROPERTY_TAX,
         WAGE_OFFSET, PROFIT_OFFSET, SALES_OFFSET, PROPERTY_OFFSET, FARMLAND_RELIEF, CPP, PENSION, EI_PREMIUM,
         EI_BENEFIT, HEALTH_PREMIUM, HEALTH_FEE, FOOD_ASSISTANCE, FUEL_DUTY, PORT_DUES,
@@ -4071,8 +4064,9 @@ public class SaveFileCheck {
             return back;
         }
 
-        void complete() {
+        void complete(DataSave saved) {
             assertTrue("every saved policy replayed; missing " + remaining, remaining.isEmpty());
+            PolicySaveInventory.check(saved, remaining);
         }
     }
 
