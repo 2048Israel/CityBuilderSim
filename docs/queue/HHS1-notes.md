@@ -322,3 +322,14 @@ capped label in 12c and 12d. All four are OK on this tree. The shares check is O
 the shown figures, as the review found, so it is new coverage.
 
 Suite cost of delta 4: 12d took 2.7 s on the laptop with its 1536 x 864 line, from 2.1 s.
+
+Checks, delta 4, after merging main 62ae0bda8 (GM1). The box was held by HA1-CLOCK's gate, so these ran on the
+laptop.
+- `batch-check.sh --fast`: compile, maps, Stale (0 firm) and tree are all clean.
+- PanelPagesCheck and MoneyPagesCheck: all OK.
+- KeptCheck: exit 4. Three reds are known: UIW1's picture class (Household money, Sectors' chain) and General
+  care's node (CKP1). One is new by the record: "Retail's The month page, wide … the same picture at 3 months,
+  to SHADE_LEVELS (2)". It is not this batch's. Its signatures are equal at every month, and one month's pixels
+  differ by 508 in the band 36,376 to 1214,586. CUR1's tree, which has none of this diff, gave the same red on
+  this laptop two minutes later (492 and 509 pixels, 36,369 to 1214,584). That is UIW1's paint-variance class on
+  a fourth Sankey page. The docked books and statement equal fresh draws.
