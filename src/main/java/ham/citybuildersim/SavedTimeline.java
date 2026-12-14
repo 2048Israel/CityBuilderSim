@@ -36,6 +36,7 @@ final class SavedTimeline {
     static final class Session {
         final Loaded loaded;
         private final Context initial;
+        private final Origin sourceOrigin;
         private final String sourceHash;
         private final java.util.concurrent.atomic.AtomicLong ordinals = new java.util.concurrent.atomic.AtomicLong();
         private final Object writer = new Object();
@@ -44,11 +45,13 @@ final class SavedTimeline {
         Session(DataSave city, String cityHash, boolean fromLoad) {
             initial = context(city);
             loaded = fromLoad ? new Loaded(initial, cityHash) : null;
-            sourceHash = city.getHistoryOrigin() == null ? null : city.getHistoryOrigin().sourceHash;
+            sourceOrigin = city.getHistoryOrigin();
+            sourceHash = sourceOrigin == null ? null : sourceOrigin.sourceHash;
         }
 
         Ticket reserve(DataSave city) { return new Ticket(this, ordinals.incrementAndGet(), context(city)); }
         Object writer() { return writer; }
+        Origin sourceOrigin() { return sourceOrigin; }
         boolean needsOrigin() { Projection active = projection; return active == null || active.origin() == null; }
 
         private Projection activate() {

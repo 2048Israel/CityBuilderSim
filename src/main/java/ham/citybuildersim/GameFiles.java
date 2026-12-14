@@ -427,6 +427,26 @@ public final class GameFiles {
         return file.resolveSibling(file.getFileName() + ".format-" + format + "." + hash + ".original");
     }
 
+    /** A restart can rediscover exact converted bytes only in this history's own immutable namespace. */
+    private Path retainedConversionOriginal(Path history, String hash) throws IOException {
+        Path file = history.toAbsolutePath().normalize();
+        String prefix = file.getFileName() + ".format-", suffix = "." + hash + ".original";
+        if (!Files.isDirectory(file.getParent(), LinkOption.NOFOLLOW_LINKS)) return null;
+        try (var originals = Files.newDirectoryStream(file.getParent(), prefix + "*" + suffix)) {
+            for (Path original : originals) {
+                String name = original.getFileName().toString();
+                int format;
+                try { format = Integer.parseInt(name.substring(prefix.length(), name.length() - suffix.length())); }
+                catch (NumberFormatException malformed) { continue; }
+                if (format <= 0 || !original.equals(conversionOriginal(file, format, hash))) continue;
+                if (!Files.isRegularFile(original, LinkOption.NOFOLLOW_LINKS) || !hash.equals(fileHash(original)))
+                    throw new IOException("The conversion original is damaged: " + original);
+                return original;
+            }
+        }
+        return null;
+    }
+
     /** A streaming digest keeps old cities out of byte arrays even when preserving their originals. */
     static String fileHash(Path path) throws IOException {
         try {
@@ -632,6 +652,7 @@ public final class GameFiles {
                 if (accepted != null && accepted.conversion() != null && !accepted.conversion().kept)
                     verifyConversionInputs(accepted.conversion());
                 if (stage != null) stage.accept("beforeOrigin");
+                preserveOrigin(slot, city.writeSession().sourceOrigin());
                 preserveOrigin(slot, city.getHistoryOrigin());
                 for (SavedHistory.Reference source : city.interpretedHistorySources()) preserveInterpretedHistory(slot, source);
                 if (stage != null) stage.accept("afterOrigin");
@@ -711,6 +732,7 @@ public final class GameFiles {
             SavedHistory.Metadata prior = generation.metadata();
             if (prior != null && !SavedTimeline.same(cityId, timelineId, token, prior.cityId, prior.timelineId, prior.pairToken)) {
                 TrimSource source = generation.source();
+                if (retainedConversionOriginal(history, source.hash()) != null) continue;
                 preserveFileOriginal(source.source(), source.original(), source.hash());
             }
         }
@@ -823,10 +845,13 @@ public final class GameFiles {
             }
             Path file = protection.file;
             String hash = protection.hash == null ? fileHash(file) : protection.hash;
-            Path original = file.resolveSibling(file.getFileName() + ".unreadable-history." + hash + ".original");
             if (!hash.equals(fileHash(file)))
                 throw new IOException("The history input changed before preserving " + file);
-            preserveFileOriginal(file, original, hash);
+            Path original = retainedConversionOriginal(file, hash);
+            if (original == null) {
+                original = file.resolveSibling(file.getFileName() + ".unreadable-history." + hash + ".original");
+                preserveFileOriginal(file, original, hash);
+            }
             protection.originalHash = hash;
             protection.original = original;
         }

@@ -504,6 +504,8 @@ public class Inbox {
     private boolean savedPairLoaded(int slot, int cityMonth, String cityId, String timelineId, String cityToken,
                             SavedHistory.Metadata history, boolean historyAvailable, boolean fullPair,
                             boolean legacyAdopted, Notice.SaveContext context) {
+        // A graph-only read cannot replace facts reported by an unresolved write of this pair.
+        if (!fullPair && needsSaveProof(context, slot)) return false;
         Integer historyMonth = null;
         if (historyAvailable && history != null) {
             // A readable founding history has no recorded months yet; missing or damaged history proves nothing.
