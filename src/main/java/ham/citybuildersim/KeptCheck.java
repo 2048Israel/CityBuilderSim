@@ -3137,18 +3137,25 @@ public class KeptCheck {
         if ("in the panel".equals(form)) {
             // HHS1: in the panel a household's books dock beside it (PageDock), not on the page; this bench has no frame to dock them on, so
             // section 114 makes every comparison below on them, on PanelBench's frame (ux20Docked, REV-HHS1 8), and here the page is read without them.
+            // REV-HHS1-c 5: the list itself, the cell open and outlined, is still kept across a month: one month played and drawn, compared with a page built new.
             Object[] none = fx(() -> {
                 bench.home(money);
                 bench.householdCell(cell);
                 bench.drawKept(money);
                 bench.passes();
-                Object[] o = {bench.householdBooks() == null, bench.sankeyPanes().isEmpty()};
+                boolean noCard = bench.householdBooks() == null, noPane = bench.sankeyPanes().isEmpty();
+                month(g);
+                bench.drawKept(money);
+                bench.passes();
+                String d = againstNewHeld(bench, money, false);
+                Object[] o = {noCard, noPane, d == null ? null : "month " + g.getMonth() + ": " + d};
                 bench.householdCell("");
                 bench.home(money);
                 return o;
             });
             check("Household money " + form + ", the cell " + cell + " open: its books are not on the page, which docks them beside the panel (section 114 makes UX20's comparisons there)",
                     (boolean) none[0] && (boolean) none[1], "no card " + none[0] + ", no pane " + none[1]);
+            check("...and the page with that cell open and outlined, a month played and drawn, equals a page built new", none[2] == null, String.valueOf(none[2]));
             return;
         }
         ux20Book(g, bench, money, form, "the cell " + cell, cell);
