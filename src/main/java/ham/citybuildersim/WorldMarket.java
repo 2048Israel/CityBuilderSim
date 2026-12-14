@@ -780,23 +780,36 @@ public final class WorldMarket {
 
         /** A site's {floor, ceiling} in US$ a tonne at freight scale rho, for prices p, with nothing traded: referenceBand's read on that site's legs (the fill's own at no volume). */
         double[] bandAt(Traded t, double[] p, double rho, Legs legs) {
+            return bandAt(t, p, rho, legs, false);
+        }
+
+        private double[] bandAt(Traded t, double[] p, double rho, Legs legs, boolean ceilingOnly) {
             double[] fc = legs.fc(), fp = legs.fp();
             double floor = Double.NEGATIVE_INFINITY, ceiling = Double.POSITIVE_INFINITY;
-            double[] cheapest = new double[n];
-            Arrays.fill(cheapest, Double.POSITIVE_INFINITY);
+            int ceilingMaker = -1;
             for (int k : t.makers) {
-                double pk = p[k];
-                int row = k * n;
-                for (int j : t.users) {
-                    double c = pk + rho * fp[row + j];
-                    if (c < cheapest[j]) cheapest[j] = c;
+                double landed = p[k] + rho * fc[k];
+                if (landed < ceiling) {
+                    ceiling = landed;
+                    ceilingMaker = k;
                 }
-                double landed = pk + rho * fc[k];
-                if (landed < ceiling) ceiling = landed;
             }
+            if (ceilingOnly) return new double[] { floor, ceiling };
+            buyers:
             for (int j : t.users) {
-                if (cheapest[j] == Double.POSITIVE_INFINITY) continue;
-                double net = cheapest[j] - rho * fc[j];
+                double freight = rho * fc[j];
+                // Any maker's offer bounds this buyer's final netback from above. First try the city's cheapest maker.
+                if (ceilingMaker >= 0 && p[ceilingMaker] + rho * fp[ceilingMaker * n + j] - freight <= floor) continue;
+                double cheapest = Double.POSITIVE_INFINITY;
+                for (int k : t.makers) {
+                    double c = p[k] + rho * fp[k * n + j];
+                    if (c < cheapest) {
+                        if (c - freight <= floor) continue buyers;
+                        cheapest = c;
+                    }
+                }
+                if (cheapest == Double.POSITIVE_INFINITY) continue;
+                double net = cheapest - freight;
                 if (net > floor) floor = net;
             }
             return new double[] { floor, ceiling };
@@ -932,7 +945,7 @@ public final class WorldMarket {
         private double off(Traded t, double[] slice, double x, double[] p, double target, Legs legs) {
             double k = exp(x);
             for (int i = 0; i < n; i++) p[i] = t.v * slice[i] * k;
-            double[] fl = bandAt(t, p, t.phi, legs);
+            double[] fl = bandAt(t, p, t.phi, legs, t.fit != Fit.CALIBRATED && t.good.importable());
             if (t.fit == Fit.CALIBRATED) {
                 double f = t.sigma * fl[0] / t.refFloor, ce = t.sigma * fl[1] / t.refCeiling;
                 if (Double.isNaN(f) || Double.isNaN(ce)) return Double.NaN;
@@ -1143,13 +1156,17 @@ public final class WorldMarket {
     static final class Work {
         final double[] u, a, phi, h, x, g, lnMake;
         final Accel accel;
+        private final boolean preparing;
         /** The plain step from the last pass whose error was a number, and whether there is one: what the guard puts back (see solve). */
         double[] good;
         boolean have;
         /** The worst clearing error and the level error at the last pass, for the log. */
         double worst, levelError;
 
-        Work(int n) {
+        Work(int n) { this(n, false); }
+
+        private Work(int n, boolean preparing) {
+            this.preparing = preparing;
             u = new double[n];
             a = new double[n];
             phi = new double[n];
@@ -1257,11 +1274,13 @@ public final class WorldMarket {
             work.levelError = levelError;
             if (fMax <= fHigh && fMin >= fLow && levelError <= tol) break;
             if (pass >= SOLVE_MAX_PASSES) {
+                if (work.preparing) return -1;
                 System.out.println("WorldMarket: " + t.key + " stopped at " + SOLVE_MAX_PASSES + " sweeps, clearing error " + worst + ", level error " + levelError);
                 break;
             }
             double size = Math.max(worst, levelError);
             if (!Double.isFinite(size)) {
+                if (work.preparing) return -1;
                 if (work.have) System.arraycopy(work.good, 0, x, 0, dim);
                 else Arrays.fill(x, 0, dim, 0);
                 work.have = false;
@@ -1766,6 +1785,10 @@ public final class WorldMarket {
     private int[] passes;
     private int year = -1;
     private long solveNanos;
+    private YearSolve pending;
+    private Work preparationWork;
+    private int lastPreparationMonth;
+    private boolean preparationAborted;
     private double[][] price, demand, supply, elastic, aSolved, phiSolved;
     private Fill[] fills;
     private boolean fillsFresh;
@@ -1864,6 +1887,133 @@ public final class WorldMarket {
 
     /* ----- the January solve ----- */
 
+    /** The national chain's working prices, scales and input costs, in dependency order. */
+    private final class YearSolve {
+        final SolveKey key;
+        final double[] growth, prices, scales;
+        final int[] sweeps;
+        final double[][] seen = new double[goodCount][];
+        int next;
+        long preparationNanos, cityPreparationNanos;
+        private WorldMarket city;
+        private Curve[] cityCurves;
+        private int cityMonth;
+
+        YearSolve(SolveKey key, double[] growth, double[] prices, double[] scales, int[] sweeps) {
+            this.key = key;
+            this.growth = growth;
+            this.prices = prices;
+            this.scales = scales;
+            this.sweeps = sweeps;
+        }
+
+        /** Finishes each good before its children read it. False if preparation encounters a diagnostic. */
+        boolean advance(int goods, Work scratch) {
+            WorldChain chain = base.chain;
+            int stop = Math.min(chain.order.length, next + goods);
+            for (; next < stop; next++) {
+                int gi = chain.order[next];
+                Traded t = base.traded[gi];
+                double target = level(nations, priceIdx[base.ownLevelGood(gi)], key.year(), baseYearRead());
+                double[] slice = new double[n];
+                System.arraycopy(prices, gi * n, slice, 0, n);
+                if (!chain.made(gi)) {
+                    // Last year's anchor move: the saved prices are last year's anchored ones, their mean over last year's level.
+                    double xStart = 0;
+                    if (key.warmYear() >= 0) {
+                        double mean = 0;
+                        for (int i : t.makers) mean += t.w[i] * slice[i];
+                        double move = log(mean / level(nations, priceIdx[gi], key.warmYear(), baseYearRead()));
+                        xStart = Double.isFinite(move) ? move : 0;
+                        base.moveOntoLevel(gi, slice, scales, gi, target);
+                    }
+                    sweeps[gi] = solve(t, growth, null, true, target, SOLVE_TOL, slice, scales, gi, scratch);
+                    if (sweeps[gi] < 0) return false;
+                    base.anchor(gi, slice, scales, gi, target, xStart);
+                } else {
+                    boolean ownPart = chain.own[gi] > 0;
+                    if (key.warmYear() >= 0 && ownPart) base.moveOntoLevel(gi, slice, scales, gi, target);
+                    sweeps[gi] = ownPart ? solve(t, growth, null, true, target, SOLVE_TOL, slice, scales, gi, scratch) : 0;
+                    if (sweeps[gi] < 0) return false;
+                    base.price(gi, slice, prices, seen, nations, key.year(), false);
+                }
+                System.arraycopy(slice, 0, prices, gi * n, n);
+            }
+            return true;
+        }
+
+        private boolean cityMatches() {
+            return city != null && city.legs == legs && city.holds == holds;
+        }
+
+        private WorldMarket readyCity() {
+            return cityMonth == 12 && cityMatches() ? city : null;
+        }
+
+        /** October derives the city view, then November and December make its offers and curves. */
+        boolean advanceCity(int month) {
+            if (month == 10) {
+                city = new WorldMarket(base, nations);
+                city.legs = legs;
+                city.holds = holds;
+                city.year = key.year();
+                city.phat = prices;
+                city.lambda = scales;
+                city.gHat = growth;
+                city.deriveSolution();
+                city.hold();
+                cityCurves = new Curve[goodCount];
+            } else if (month > 10 && month == cityMonth + 1 && cityMatches()) {
+                int half = Math.ceilDiv(goodCount, 2);
+                if (month == 11) {
+                    city.buildFillsAndCurves(cityCurves, 0, half);
+                } else {
+                    city.buildFillsAndCurves(cityCurves, half, goodCount);
+                    city.publishCurves(cityCurves);
+                }
+            } else {
+                return false;
+            }
+            cityMonth = month;
+            return true;
+        }
+    }
+
+    private SolveKey solveKey(int target) {
+        long start = year < 0 ? 0 : fingerprint(phat, lambda);
+        return new SolveKey(base, nations.path(), nations.seed(), target, year, start);
+    }
+
+    /**
+     * Prepares next January on the month's own thread. Eight months work through the national chain, then three can build the city view.
+     * The year's figures are append-only in Nations. Wait until the path already has them, so preparing cannot extend the city's path.
+     */
+    void advanceNextYear(int month) {
+        int calendarMonth = CityCalendar.monthOfYear(month);
+        if (month == lastPreparationMonth || year != Nations.yearOf(month) || calendarMonth == 1 || preparationAborted) return;
+        lastPreparationMonth = month;
+        long t0 = System.nanoTime();
+        int target = year + 1;
+        if (!nations.hasYear(Math.max(target, baseYearRead()))) return;
+        // solveYear and restore discard pending before they can change the warm arrays.
+        SolveKey key = pending == null ? solveKey(target) : pending.key;
+        synchronized (SOLVES) {
+            if (SOLVES.containsKey(key)) return; // containsKey leaves the eviction order alone.
+        }
+        if (pending == null) {
+            pending = new YearSolve(key, growth(nations, target, baseYearRead(), n), phat.clone(), lambda.clone(), passes.clone());
+            if (preparationWork == null) preparationWork = new Work(n, true);
+        }
+        if (pending.next == base.chain.order.length) {
+            if (pending.advanceCity(calendarMonth)) pending.cityPreparationNanos += System.nanoTime() - t0;
+        } else if (pending.advance(Math.ceilDiv(goodCount, 8), preparationWork)) {
+            pending.preparationNanos += System.nanoTime() - t0;
+        } else {
+            pending = null;
+            preparationAborted = true;
+        }
+    }
+
     /**
      * Solves every good for a year, from the last year solved (or from p-hat = 1 and lambda = 1 for the first), and reads the band structures at the
      * site. A year already solved is left alone. The answer is a pure function of (file, path, seed, year, the state it started from): a process-wide
@@ -1876,11 +2026,14 @@ public final class WorldMarket {
      */
     public void solveYear(int year) {
         if (year == this.year) return;
+        YearSolve prepared = pending;
+        pending = null;
+        preparationAborted = false;
         long t0 = System.nanoTime();
+        long preparationNanos = 0;
+        WorldMarket city = null;
         double[] g = growth(nations, year, baseYearRead(), n);
-        int warm = this.year;
-        long start = warm < 0 ? 0 : fingerprint(phat, lambda);
-        SolveKey key = new SolveKey(base, nations.path(), nations.seed(), year, warm, start);
+        SolveKey key = solveKey(year);
         Solved hit;
         synchronized (SOLVES) {
             hit = SOLVES.get(key);
@@ -1890,51 +2043,39 @@ public final class WorldMarket {
             lambda = hit.scales().clone();
             passes = hit.passes().clone();
         } else {
-            // the chain's order: a root is solved and anchored, a made good is its inputs' cost plus its own part, and each is finished (copied into phat)
-            // before a good made of it reads it
-            WorldChain chain = base.chain;
-            double[][] seenCache = new double[goodCount][];
-            for (int gi : chain.order) {
-                Traded t = base.traded[gi];
-                double target = level(nations, priceIdx[base.ownLevelGood(gi)], year, baseYearRead());
-                double[] slice = new double[n];
-                System.arraycopy(phat, gi * n, slice, 0, n);
-                if (!chain.made(gi)) {
-                    // last year's anchor move: the saved prices are last year's anchored ones, their mean over last year's level
-                    double xStart = 0;
-                    if (warm >= 0) {
-                        double mean = 0;
-                        for (int i : t.makers) mean += t.w[i] * slice[i];
-                        double move = log(mean / level(nations, priceIdx[gi], warm, baseYearRead()));
-                        xStart = Double.isFinite(move) ? move : 0;
-                        base.moveOntoLevel(gi, slice, lambda, gi, target);
-                    }
-                    passes[gi] = solve(t, g, null, true, target, SOLVE_TOL, slice, lambda, gi, work);
-                    base.anchor(gi, slice, lambda, gi, target, xStart);
-                } else {
-                    boolean ownPart = chain.own[gi] > 0;
-                    if (warm >= 0 && ownPart) base.moveOntoLevel(gi, slice, lambda, gi, target);
-                    passes[gi] = ownPart ? solve(t, g, null, true, target, SOLVE_TOL, slice, lambda, gi, work) : 0;
-                    base.price(gi, slice, phat, seenCache, nations, year, false);
-                }
-                System.arraycopy(slice, 0, phat, gi * n, n);
+            YearSolve solve;
+            if (prepared != null && prepared.key.equals(key) && Arrays.equals(prepared.growth, g)) {
+                solve = prepared;
+                preparationNanos = prepared.preparationNanos;
+                city = prepared.readyCity();
+                if (city != null) preparationNanos += prepared.cityPreparationNanos;
+            } else {
+                solve = new YearSolve(key, g, phat, lambda, passes);
             }
+            solve.advance(goodCount, work);
+            phat = solve.prices;
+            lambda = solve.scales;
+            passes = solve.sweeps;
             synchronized (SOLVES) {
                 SOLVES.put(key, new Solved(phat.clone(), lambda.clone(), passes.clone()));
             }
         }
         gHat = g;
         this.year = year;
-        deriveSolution();
-        fillsFresh = false;
-        refill();
-        solveNanos = System.nanoTime() - t0;
+        if (city == null) {
+            deriveSolution();
+            fillsFresh = false;
+            refill();
+        } else {
+            adoptCityView(city);
+        }
+        solveNanos = System.nanoTime() - t0 + preparationNanos;
     }
 
     /** The year solved, -1 before the first. */
     public int solvedYear() { return year; }
 
-    /** The time the last solveYear took, milliseconds (the cache's answer included). */
+    /** The time the last solveYear took, milliseconds, including any preparation it used. */
     public double lastSolveMillis() { return solveNanos / 1e6; }
 
     /** The sweeps a good's last solve took (0 for a good the market does not model or from the cache's answer's own count). */
@@ -2007,23 +2148,46 @@ public final class WorldMarket {
         }
     }
 
+    private void adoptCityView(WorldMarket city) {
+        price = city.price;
+        demand = city.demand;
+        supply = city.supply;
+        elastic = city.elastic;
+        aSolved = city.aSolved;
+        phiSolved = city.phiSolved;
+        met = city.met;
+        heldView = city.heldView;
+        heldMove = city.heldMove;
+        fills = city.fills;
+        publishCurves(city.curves);
+    }
+
     private void refill() {
         if (year < 0 || fillsFresh) return;
         hold();
-        for (int gi = 0; gi < goodCount; gi++) {
-            Fill f = fill(gi, met[gi], demand[gi], supply[gi]);
-            // the nations' buyers meet the nations' prices: a held good's view is the city's alone
-            f.nationsBuyer = met[gi] == price[gi] ? f.buyerPrice : fill(gi, price[gi], demand[gi], supply[gi]).buyerPrice;
+        Curve[] made = new Curve[goodCount];
+        buildFillsAndCurves(made, 0, goodCount);
+        publishCurves(made);
+    }
+
+    /** Each fill and its immutable curve read only this good's entries after hold(). */
+    private void buildFillsAndCurves(Curve[] made, int from, int to) {
+        for (int gi = from; gi < to; gi++) {
+            Traded t = base.traded[gi];
+            double phi = Double.isNaN(t.phi) ? PHI_FALLBACK : t.phi;
+            Fill f = fill(gi, met[gi], demand[gi], supply[gi], phi);
+            // The nations' buyers meet the nations' prices: a held good's view is the city's alone.
+            f.nationsBuyer = met[gi] == price[gi] ? f.buyerPrice : cheapestBuyerPrices(t, price[gi], phi, null);
             fills[gi] = f;
         }
-        // THE CURVES, from the fills just made: each is immutable (a fill and its levels are never written after fill() returns), and the array is
-        // published whole, so the screen's thread reads either the last rebuild or this one, never half of one (WN6).
-        Curve[] made = new Curve[goodCount];
-        for (int gi = 0; gi < goodCount; gi++) {
+        for (int gi = from; gi < to; gi++) {
             Traded t = base.traded[gi];
-            if (Double.isNaN(t.sigma)) continue;
-            made[gi] = new Curve(t.good, t.sigma, t.unitsPerTonne, worldUse(gi), n, fills[gi], met[gi].clone());
+            if (!Double.isNaN(t.sigma)) made[gi] = new Curve(t.good, t.sigma, t.unitsPerTonne, worldUse(gi), n, fills[gi], met[gi].clone());
         }
+    }
+
+    private void publishCurves(Curve[] made) {
+        // Published whole, so the screen reads either the last rebuild or this one, never half of one (WN6).
         curves = made;
         // Fresh only now (WN5b): marked before the curves were built, a Curve that threw would have left band() reading the last rebuild's curve as this one's.
         fillsFresh = true;
@@ -2046,15 +2210,10 @@ public final class WorldMarket {
         return phi > 0 ? pi * aSolved[gi][k] / phi : 0;
     }
 
-    /** One good's sorted sides at the site, for mill prices p, demand d and supply s (tonnes a year). */
-    private Fill fill(int gi, double[] p, double[] d, double[] s) {
-        Traded t = base.traded[gi];
-        Fill f = new Fill();
-        double phi = Double.isNaN(t.phi) ? PHI_FALLBACK : t.phi;
-        double[] fc = legs.fc(), fp = legs.fp();
-        double[] b = new double[n];
+    /** Each buyer's cheapest landed price, recording its first supplier at that price when binder is supplied. */
+    private double[] cheapestBuyerPrices(Traded t, double[] p, double phi, int[] binder) {
+        double[] fp = legs.fp(), b = new double[n];
         Arrays.fill(b, Double.POSITIVE_INFINITY);
-        int[] binder = new int[n];
         for (int k : t.makers) {
             double pk = p[k];
             int row = k * n;
@@ -2062,10 +2221,20 @@ public final class WorldMarket {
                 double c = pk + phi * fp[row + j];
                 if (c < b[j]) {
                     b[j] = c;
-                    binder[j] = k;
+                    if (binder != null) binder[j] = k;
                 }
             }
         }
+        return b;
+    }
+
+    /** One good's sorted sides at the site, for mill prices p, demand d and supply s (tonnes a year). */
+    private Fill fill(int gi, double[] p, double[] d, double[] s, double phi) {
+        Traded t = base.traded[gi];
+        Fill f = new Fill();
+        double[] fc = legs.fc();
+        int[] binder = new int[n];
+        double[] b = cheapestBuyerPrices(t, p, phi, binder);
         f.buyerPrice = b;
         int[] order = new int[n];
         double[] bestNet = new double[n];
@@ -2323,6 +2492,8 @@ public final class WorldMarket {
         if (year < Nations.FIRST_YEAR || prices == null || scales == null || prices.length != goodCount * n || scales.length != goodCount) return false;
         for (double p : prices) if (!(p > 0) || !Double.isFinite(p)) return false;
         for (double s : scales) if (!(s > 0) || !Double.isFinite(s)) return false;
+        pending = null;
+        preparationAborted = false;
         phat = prices.clone();
         lambda = scales.clone();
         gHat = growth(nations, year, baseYearRead(), n);
@@ -2339,6 +2510,17 @@ public final class WorldMarket {
        ===================================================================== */
 
     Base base() { return base; }
+
+    /** A snapshot of the progress and a check of whether these prices became the live prices. */
+    record Preparation(int goods, int cityMonth, java.util.function.BooleanSupplier published,
+                       java.util.function.BooleanSupplier cityPublished) { }
+
+    Preparation preparation() {
+        double[] prices = pending == null ? null : pending.prices;
+        Curve[] made = pending == null ? null : pending.cityCurves;
+        return new Preparation(pending == null ? 0 : pending.next, pending == null ? 0 : pending.cityMonth,
+                () -> phat == prices, () -> made != null && curves == made);
+    }
 
     /** A good's index among the modelled, -1 if none. */
     int indexOf(Good g) { return base.indexOf[g.ordinal()]; }
