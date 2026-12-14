@@ -228,6 +228,21 @@ public final class PagePictures {
                 }));
             }
         }
+        // TXS1-T: Taxes with one change staged, the tray at the foot, in the panel and laid wide (the dial a step up, never applied).
+        for (boolean wide : new boolean[] {false, true}) {
+            out.add(new Page("policy-taxes-staged" + (wide ? "-wide" : ""), () -> {
+                ui.pressRail("policy");
+                ui.policyScreen.open(PolicyScreen.TAXES, null);
+                ui.frame.widen(wide);
+                ui.redraw();
+                for (PolicyScreen.Lever l : List.copyOf(ui.policyScreen.policyLevers.values())) {
+                    if (!(l.step() > 0) || l.current() + l.step() > l.max() + 1e-12) continue;
+                    ui.policyScreen.stage(l.key(), l.current() + l.step());
+                    break;
+                }
+                ui.redraw();
+            }));
+        }
         out.add(new Page("policy-promises-money", () -> {
             ui.pressRail("policy");
             ui.policyScreen.open(PolicyScreen.PROMISES, PolicyScreen.PROMISES_HOME);
