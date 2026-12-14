@@ -31,4 +31,7 @@ public record MoneyDraft(double amount, int epoch) {
         MoneyDraft s = plus(-by, stepEpoch);
         return s.amount() > 0 ? s : NONE;
     }
+
+    /** This sum as a press lets it go: the older of its own epoch and the press's (REV-CUR1 delta 5), so a press taken before a reform is refused. */
+    public MoneyDraft pressedIn(int press) { return press >= epoch ? this : new MoneyDraft(amount, press); }
 }

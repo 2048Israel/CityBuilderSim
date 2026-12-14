@@ -703,7 +703,7 @@ final class PolicyScreen {
         if (EVERY_TAX.equals(key)) for (String t : INCOME_TAXES) policyStaged.remove(baseKey(t));
         else if (isIncomeBase(key)) splitTogether();
         policyStaged.put(key, value);
-        stagedIn.put(key, epoch);
+        stagedIn.put(key, Kept.pressedIn(epoch));   // as its press took it (Kept, THE PRESS; REV-CUR1 delta 5)
         stagedIn.keySet().retainAll(policyStaged.keySet());
     }
 
@@ -1100,7 +1100,7 @@ final class PolicyScreen {
         int epoch = ui.game.moneyEpoch();   // staged in this draw's money (REV-CUR1 delta 3, A)
         Pieces.ActionButton apply = actionButton(Icons.TICK, Palette.MONEY, ACTION_INLINE,
                 new Press(Look.GO, count == 1 ? "Apply it" : "Apply all " + count, null),
-                () -> { ui.game.inMoneyOf(epoch, () -> { if (stagedCurrent()) applyStaged(); }); dropProposal(); showPolicyMenu(); });
+                () -> { ui.game.inMoneyOf(Kept.pressedIn(epoch), () -> { if (stagedCurrent()) applyStaged(); }); dropProposal(); showPolicyMenu(); });
         Pieces.ActionButton discard = actionButton(Icons.CLOSE, Palette.TEXT_LABEL, ACTION_INLINE,
                 new Press(Look.CHOOSE, "Discard", null), () -> { dropProposal(); showPolicyMenu(); });
         // Research's grants change the budget by the posts' bill, not by a tax (ResearchView.budget()); nothing else staged on its page does.
@@ -1192,7 +1192,7 @@ final class PolicyScreen {
         int epoch = ui.game.moneyEpoch();   // (REV-CUR1 delta 3, A)
         Pieces.ActionButton go = actionButton(Icons.TICK, Palette.MONEY, ACTION_INLINE,
                 new Press(Look.GO, label, null), () -> {
-                    ui.game.inMoneyOf(epoch, () -> { if (stagedCurrent()) apply.run(); });
+                    ui.game.inMoneyOf(Kept.pressedIn(epoch), () -> { if (stagedCurrent()) apply.run(); });
                     dropProposal();
                     ui.redraw();
                 });
@@ -5005,7 +5005,7 @@ final class PolicyScreen {
             int epoch = ui.game.moneyEpoch();   // (REV-CUR1 delta 3, A)
             Pieces.ActionButton go = actionButton(Icons.TICK, Palette.MONEY, ACTION_INLINE,
                     new Press(Look.GO, label, null), () -> {
-                        ui.game.inMoneyOf(epoch, () -> { if (stagedCurrent(keys)) apply.run(); });
+                        ui.game.inMoneyOf(Kept.pressedIn(epoch), () -> { if (stagedCurrent(keys)) apply.run(); });
                         for (String k : keys) unstage(k);
                         again.run();
                     });

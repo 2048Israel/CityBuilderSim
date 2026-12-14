@@ -180,6 +180,12 @@ public class UserInterface extends Application {
      * game behind it. Rather than a setter that exists only for the test, the
      * dependency is stated: this window shows THAT city.
      */
+    // The window's money, for the presses its controls take (Kept, THE PRESS; REV-CUR1 delta 5): this window, handed to Kept as it is made
+    // and at each draw, so the presses read the window on show; Kept holds it weakly, so a window closed is let go.
+    {
+        Kept.money(this);
+    }
+
     public UserInterface() {
         this.launched = true;       // JavaFX's own, at a player's launch (CityBuilderSim.main): the one that opens on the launch note (LN1)
     }
@@ -1554,6 +1560,7 @@ public class UserInterface extends Application {
      * cannot know which screen to redraw by name.
      */
     void redraw() {
+        Kept.money(this);
         dropDraftsIfUnitsMoved();
         redrawScreen.run();
     }

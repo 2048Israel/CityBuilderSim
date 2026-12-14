@@ -98,8 +98,8 @@ final class BorrowScreen {
                 fin.borrowAsk.amount(), fin.borrowCap, fin.borrowCallable, fin.borrowHold));
     }
 
-    /** One look at the ask: its kind, whether the window abroad is shut to it, its quote (null: nothing asked), the sale at auction (null abroad) and what it does to the city (with no quote that sells, the city as it is: what the strip reads, so its figures are the quote's before). */
-    record Look(Borrowing.Ask ask, FinancesScreen.Instrument kit, boolean shut, DebtQuote quote, Auction.Result sale, Borrowing.Effect effect) {
+    /** One look at the ask: its kind, whether the window abroad is shut to it, its quote (null: nothing asked), the sale at auction (null abroad) and what it does to the city (with no quote that sells, the city as it is: what the strip reads, so its figures are the quote's before). Its sum is the draft the ask was drawn from: a press books that, never the draft as it stands later (REV-CUR1 delta 5). */
+    record Look(Borrowing.Ask ask, FinancesScreen.Instrument kit, boolean shut, DebtQuote quote, Auction.Result sale, Borrowing.Effect effect, MoneyDraft sum) {
         boolean sells()  { return Borrowing.sells(quote); }
         boolean raises() { return Borrowing.raises(quote); }
 
@@ -117,7 +117,7 @@ final class BorrowScreen {
         boolean shut = ask.abroad() && !Borrowing.abroad(g).offered();
         DebtQuote quote = shut ? null : Borrowing.quote(g, ask);
         Auction.Result sale = ask.abroad() || quote == null ? null : quote.auction();
-        shown = new Look(ask, FinancesScreen.instrument(ask.kind()), shut, quote, sale, Borrowing.effect(g, ask, quote));
+        shown = new Look(ask, FinancesScreen.instrument(ask.kind()), shut, quote, sale, Borrowing.effect(g, ask, quote), fin.borrowAsk);
         return shown;
     }
 
@@ -178,7 +178,7 @@ final class BorrowScreen {
         fin.borrowTerm = to.term();
         fin.borrowAbroad = to.abroad();
         if (to.abroad()) fin.borrowMoney = to.money();
-        fin.borrowAsk = new MoneyDraft(Double.isFinite(to.amount()) ? Math.max(0, to.amount()) : 0, epoch);
+        fin.borrowAsk = new MoneyDraft(Double.isFinite(to.amount()) ? Math.max(0, to.amount()) : 0, Kept.pressedIn(epoch));
         fin.borrowCap = to.cap();
         fin.borrowCallable = to.callable();
         fin.borrowHold = to.hold();
@@ -230,7 +230,7 @@ final class BorrowScreen {
         Borrowing.Ask ask = ask();
         double amount = Borrowing.asking(ui.game, ask, p);
         picked = new Picked(p.key(), p.amount(), amount);
-        setAmount(new MoneyDraft(amount, epoch));
+        setAmount(new MoneyDraft(amount, Kept.pressedIn(epoch)));
     }
 
     private boolean lit(Borrowing.Preset p, Borrowing.Ask ask) {
@@ -322,14 +322,14 @@ final class BorrowScreen {
      * tolerance nothing is booked and today's is on show with the words. An amount typed and not yet set is taken first: its quote is drawn,
      * and the next press borrows it.
      */
-    void book(Look at) {
+    void book(Look at, int press) {
         if (idle()) return;
         if (fin.askTyped != null && fin.askTypedOver == fin.borrowAsk.amount() && !fin.askTyped.trim().equals(amountText(askToday()))) {
             takeTyped(fin.askTyped.trim());
             refuse(fin.askRefused != null ? fin.askRefused : fin.borrowAsk.amount() > 0 ? TYPED : "Nothing is asked: nothing was borrowed.");
             return;
         }
-        Borrowing.Booked b = Borrowing.issue(ui.game, fin.borrowAsk, at.ask(), at.quote());
+        Borrowing.Booked b = Borrowing.issue(ui.game, at.sum().pressedIn(press), at.ask(), at.quote());   // the draft its quote was drawn with, as its press took it (REV-CUR1 delta 5)
         boolean ticket = onTicket();
         if (!b.issued()) {
             refuse(b.words() == null ? "Nothing issued." : b.words().trim());
@@ -1321,8 +1321,9 @@ final class BorrowScreen {
         // No month lands while it is held down: what is booked is what was on it.
         if (Kept.isNew(go)) go.getProperties().put(UserInterface.HOLDS_CLOCK, true);
         go.setStyle(Palette.strong(Palette.SIZE_SECTION, Palette.TEXT_HEAD) + " -fx-background-color: " + Palette.ACCENT_FILL + "; -fx-background-radius: 8; -fx-cursor: hand;");
-        int epoch = ui.game.moneyEpoch();   // the quote's money: past a reform it is refused (REV-CUR1 delta 3, A)
-        Kept.give(go.onActionProperty(), e -> { if (!ui.game.inMoneyOf(epoch, () -> book(at))) ui.redraw(); });
+        int epoch = ui.game.moneyEpoch();   // the quote's money: past a reform it is refused (REV-CUR1 delta 3, A), and so is a press taken before one (delta 5)
+        Kept.armed(go);
+        Kept.give(go.onActionProperty(), e -> { int in = Kept.pressedIn(e, epoch); if (!ui.game.inMoneyOf(in, () -> book(at, in))) ui.redraw(); });
         return go;
     }
 
@@ -1521,7 +1522,8 @@ final class BorrowScreen {
         r.setStyle(r.isHover() ? hover : plain);
         Kept.give(r.onMouseEnteredProperty(), e -> r.setStyle(hover));
         Kept.give(r.onMouseExitedProperty(), e -> r.setStyle(plain));
-        Kept.give(r.onMouseClickedProperty(), e -> go.run());
+        Kept.armed(r);
+        Kept.give(r.onMouseClickedProperty(), e -> Kept.letGo(r, go));   // a sum it sets is stamped with its press (Kept, THE PRESS)
     }
 
     static void tip(Node n, String words) {

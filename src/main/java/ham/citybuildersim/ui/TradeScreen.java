@@ -2907,7 +2907,8 @@ final class TradeScreen {
         step.setStyle(Palette.words(Palette.SIZE_LABEL + 1, Palette.TEXT) + " -fx-padding: 5 10 5 10; -fx-background-radius: 6; -fx-border-radius: 6;"
                 + " -fx-border-color: " + Palette.EDGE + "; -fx-background-color: " + Palette.CONTROL + "; -fx-cursor: hand;");
         step.setMinWidth(Region.USE_PREF_SIZE);
-        Kept.give(step.onMouseClickedProperty(), e -> askAt(local, drawn));
+        Kept.armed(step);
+        Kept.give(step.onMouseClickedProperty(), e -> Kept.letGo(step, () -> askAt(local, drawn)));   // the door opens; its sum as its press took it (Kept, THE PRESS)
         return step;
     }
 
@@ -2915,7 +2916,7 @@ final class TradeScreen {
     private void askAt(double local, int epoch) {
         tradeBuying = true;
         tradeMoney = null;
-        tradeExchange = new MoneyDraft(local, epoch);
+        tradeExchange = new MoneyDraft(local, Kept.pressedIn(epoch));
         open(VAULT, EXCHANGE_CARD);
     }
 
@@ -4499,19 +4500,19 @@ final class TradeScreen {
             FlowPane pick = Kept.flow(6, 6);
             for (double step : ham.citybuildersim.MagnitudeSteps.of(tradeExchange.amount(), Math.min(1, reach))) {
                 pick.getChildren().add(stepChip("+" + d(step), () -> {
-                    MoneyDraft s = tradeExchange.plus(step, drawn);
+                    MoneyDraft s = tradeExchange.plus(step, Kept.pressedIn(drawn));
                     tradeExchange = s.with(Math.min(reach, s.amount()));
                     showForeignMenu();
                 }, false));
             }
             for (double[] to : exchangeSteps(reach)) {
                 pick.getChildren().add(stepChip(String.format("to %.0f months (%s)", to[0], d(to[1])), () -> {
-                    tradeExchange = new MoneyDraft(Math.min(reach, to[1]), drawn);
+                    tradeExchange = new MoneyDraft(Math.min(reach, to[1]), Kept.pressedIn(drawn));
                     showForeignMenu();
                 }, false));
             }
             pick.getChildren().add(stepChip("all of it", () -> {
-                tradeExchange = new MoneyDraft(reach, drawn);
+                tradeExchange = new MoneyDraft(reach, Kept.pressedIn(drawn));
                 showForeignMenu();
             }, false));
             pick.getChildren().add(stepChip("clear", () -> {
@@ -4522,17 +4523,18 @@ final class TradeScreen {
         });
 
         ActionButton button = actionButton(Icons.EXCHANGE, Palette.MONEY, ACTION_TALL, exchangePress(), null);
-        int epoch = ui.game.moneyEpoch();   // the ceiling and the amount are this draw's money (REV-CUR1 delta 3, A)
+        int epoch = ui.game.moneyEpoch();   // the ceiling and the amount are this draw's money (REV-CUR1 delta 3, A): the press moves the sum drawn,
+        MoneyDraft asked = tradeExchange;   // as the press took it (delta 5)
         button.onPress(() -> {
-            if (epoch != ui.game.moneyEpoch()) { ui.game.inMoneyOf(epoch, () -> { }); showForeignMenu(); return; }
-            if (tradeExchange.amount() <= 0) {
+            int in = Kept.pressedIn(epoch);
+            if (asked.amount() <= 0) {
                 List<double[]> to = exchangeSteps(ceiling);
-                tradeExchange = new MoneyDraft(Math.min(ceiling, to.isEmpty() ? ceiling * .05 : Math.min(ceiling * .05, to.get(0)[1])), epoch);
+                tradeExchange = new MoneyDraft(Math.min(ceiling, to.isEmpty() ? ceiling * .05 : Math.min(ceiling * .05, to.get(0)[1])), in);   // the press's: one taken before a reform puts back nothing
                 showForeignMenu();
                 return;
             }
-            if (tradeBuying) ui.game.buyForeignCurrency(tradeExchange, tradeMoney);
-            else             ui.game.sellForeignCurrency(tradeExchange, tradeMoney);
+            if (tradeBuying) ui.game.buyForeignCurrency(asked.pressedIn(in), tradeMoney);
+            else             ui.game.sellForeignCurrency(asked.pressedIn(in), tradeMoney);
             tradeExchange = MoneyDraft.NONE;
             showForeignMenu();
         });

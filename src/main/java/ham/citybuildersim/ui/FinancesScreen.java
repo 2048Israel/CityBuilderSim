@@ -4796,9 +4796,12 @@ final class FinancesScreen {
             Kept.give(buy.disableProperty(), !taken || !afford);
             buy.setStyle(taken && afford ? "-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;" : "");
             buy.getProperties().put(TICKET, "buy");
-            int epoch = ui.game.moneyEpoch();   // the face and limit are this draw's money: a reform under the press refuses it (REV-CUR1 delta 3, A)
+            int epoch = ui.game.moneyEpoch();   // the face and limit are this draw's money: a reform under the press refuses it (REV-CUR1 delta 3, A),
+            // and so is a press taken before one, whatever the page drew under the hand since (delta 5, 2)
+            Kept.armed(buy);
             Kept.give(buy.onActionProperty(), e -> {
-                if (!ui.game.inMoneyOf(epoch, () -> ui.game.buyBack(debt, faceSum, typedMax))) { redraw.run(); return; }
+                int in = Kept.pressedIn(e, epoch);
+                if (!ui.game.inMoneyOf(in, () -> ui.game.buyBack(debt, faceSum.pressedIn(in), typedMax))) { redraw.run(); return; }
                 // Retiring paper moves the rate, so every other card's price is stale; the boxes start empty on what is left.
                 closeFace = FaceDraft.NONE;
                 closeMaxText = "";
@@ -5544,14 +5547,16 @@ final class FinancesScreen {
     /** ...the face set from figures of the money's `epoch`. */
     private void setCloseBox(int which, String text, int epoch, Runnable redraw) {
         javafx.scene.control.TextField box = which == 1 ? closeFaceField : closeMaxField;
-        if (which == 1) closeFace = new FaceDraft(text, epoch);
-        else            closeMaxText = text;
         // Kept (KP5): a chip sets the box under the focus - a kept draw never sets a field that has it (Kept.text) - and the
         // caret goes to the end of what it says, as the refocus of the page rebuilt did.
         if (box != null && !text.equals(box.getText())) {
             box.setText(text);
             box.positionCaret(text.length());
         }
+        // The draft after the box: the box takes what it is given as typed today, and a chip's figures are its press's (Kept, THE PRESS;
+        // REV-CUR1 delta 5: "a quarter" pressed before a reform put back a quarter of the old line in the new money).
+        if (which == 1) closeFace = new FaceDraft(text, Kept.pressedIn(epoch));
+        else            closeMaxText = text;
         closeFaceField = null;
         closeMaxField = null;
         redraw.run();
@@ -5834,9 +5839,11 @@ final class FinancesScreen {
         buy.setMinWidth(Region.USE_PREF_SIZE);
         Kept.give(buy.disableProperty(), !taken || !afford);
         buy.setStyle(taken && afford ? "-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;" : "");
-        int epoch = ui.game.moneyEpoch();   // as the card's button (REV-CUR1 delta 3, A)
+        int epoch = ui.game.moneyEpoch();   // as the card's button (REV-CUR1 delta 3, A), and its press (delta 5, 2)
+        Kept.armed(buy);
         Kept.give(buy.onActionProperty(), e -> {
-            if (!ui.game.inMoneyOf(epoch, () -> ui.game.buyBack(debt, faceSum, typedMax))) { ui.redraw(); return; }
+            int in = Kept.pressedIn(e, epoch);
+            if (!ui.game.inMoneyOf(in, () -> ui.game.buyBack(debt, faceSum.pressedIn(in), typedMax))) { ui.redraw(); return; }
             // A freshly built page: retiring paper moves the rate, so every other card's price is now stale.
             booked.accept(debt);
         });

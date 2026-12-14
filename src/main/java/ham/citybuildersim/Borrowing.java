@@ -404,9 +404,14 @@ public final class Borrowing {
                 && now.monthlyInterest() <= shown.monthlyInterest() + PRESS_TOLERANCE * shown.faceValue() / 12;
     }
 
-    /** issue() for an ask whose amount the screen drafted (REV-CUR1 delta 4): nothing, and the inbox's one line, when it is of another money. */
+    /** issue() for an ask whose amount the screen drafted (REV-CUR1 delta 4): nothing, and the inbox's one line, when it is of another money,
+     *  or when it is not the ask's own amount, a draft cleared or moved since the quote was drawn (delta 5). */
     public static Booked issue(Game game, MoneyDraft sum, Ask ask, DebtQuote shown) {
         if (!game.current(sum)) return new Booked(false, false, null, REFORMED);
+        if (sum == null || sum.amount() != ask.amount()) {
+            game.moneyRefused();
+            return new Booked(false, false, null, REFORMED);
+        }
         return issue(game, ask, shown);
     }
 

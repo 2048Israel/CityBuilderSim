@@ -25303,6 +25303,18 @@ public class Game {
         return true;
     }
 
+    /** A money-moving call refused for a sum that is not the one its ask was quoted with (REV-CUR1 delta 5): the inbox says to enter it again. */
+    public void moneyRefused() { inbox.moneyRefused(month); }
+
+    /**
+     * reformCurrency() for a preview drawn in the money's `epoch` (REV-CUR1 delta 5, 3): a reform since, the automatic one included,
+     * refuses it with the inbox's line, its factor being of a money that has gone. True if the reform happened.
+     */
+    public boolean reformCurrency(double factor, int epoch) {
+        boolean[] done = {false};
+        return inMoneyOf(epoch, () -> done[0] = reformCurrency(factor)) && done[0];
+    }
+
     /* ----- the screens' money-moving calls, each sum as a draft (REV-CUR1 delta 4): the gate is here, whatever page or path presses ----- */
 
     /** fundPayIn() for a drafted sum, or nothing when it is of another money. */

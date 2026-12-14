@@ -6377,9 +6377,9 @@ public final class BuildScreen {
         GapFunding.Quote noteQ = GapFunding.paper(g, GapFunding.Way.BILL, gap, fundBillMonths, cap);
         DebtQuote bond = bondQ.paper(), note = noteQ.paper();
         String bondName = GapFunding.name(GapFunding.Way.BOND, fundBondYears), noteName = GapFunding.name(GapFunding.Way.BILL, fundBillMonths);
-        // Each quotes its paper again, identically, at the same cap, and books it.
-        Runnable bookBond = () -> GapFunding.issue(g, bondQ, cap);
-        Runnable bookNote = () -> GapFunding.issue(g, noteQ, cap);
+        // Each quotes its paper again, identically, at the same cap, and books it, as its press took it (Kept, THE PRESS: a press before a reform raises nothing).
+        Runnable bookBond = () -> GapFunding.issue(g, bondQ.pressedIn(Kept.press()), cap);
+        Runnable bookNote = () -> GapFunding.issue(g, noteQ.pressedIn(Kept.press()), cap);
         List<RunOffer> out = new ArrayList<>();
         out.add(new RunOffer(bondName, bond,
                 pct2(bond.marketRate()) + " yield  ·  " + pct2(bond.couponRate()) + " coupon  ·  " + money(bondQ.monthly()) + " a month",
@@ -6387,7 +6387,7 @@ public final class BuildScreen {
                 String.format("Paid over %d years: the coupon every month, then the whole %s at the end.",
                         bond.duration(), money(bond.faceValue())),
                 new Pieces.Press(Pieces.Look.GO, w.button(), "issues the " + bondName + ", then builds"),
-                bookBond, () -> GapFunding.issueThen(g, bondQ, cap, () -> goAhead(run, from, bondName)), GapFunding.Way.BOND, fundBondYears));
+                bookBond, () -> GapFunding.issueThen(g, bondQ.pressedIn(Kept.press()), cap, () -> goAhead(run, from, bondName)), GapFunding.Way.BOND, fundBondYears));
         out.add(new RunOffer(noteName, note,
                 pct2(note.marketRate()) + " a year, taken as a discount  ·  " + money(noteQ.monthly()) + " a month, paid when it falls due",
                 rateColour(note, g.getDebtManager()),
@@ -6396,7 +6396,7 @@ public final class BuildScreen {
                                 : "Falls due in %d months: the whole %s at once, refinanced then by the treasury's rollover.",
                         note.duration(), money(note.faceValue())),
                 new Pieces.Press(Pieces.Look.GO, w.button(), "issues the " + noteName + ", then builds"),
-                bookNote, () -> GapFunding.issueThen(g, noteQ, cap, () -> goAhead(run, from, noteName)), GapFunding.Way.BILL, fundBillMonths));
+                bookNote, () -> GapFunding.issueThen(g, noteQ.pressedIn(Kept.press()), cap, () -> goAhead(run, from, noteName)), GapFunding.Way.BILL, fundBillMonths));
         return out;
     }
 

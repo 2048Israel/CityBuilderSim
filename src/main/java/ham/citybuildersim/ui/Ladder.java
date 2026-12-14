@@ -99,8 +99,8 @@ public final class Ladder {
     private DoubleConsumer track;
     private String idle;
 
-    /** The units it was drawn in (Kept.units()). */
-    private final int drawnIn = Kept.units();
+    /** The money it was drawn in (Kept.epoch()): a move is handed on in it only. */
+    private final int drawnIn = Kept.epoch();
 
     private Ladder(double min, double max, double step, DoubleFunction<String> reads) {
         this.min = min;
@@ -166,7 +166,7 @@ public final class Ladder {
     public Ladder idle(String words) { idle = words; return this; }
 
     /** The keys a slider keeps the latest build's ladder and reading label under, for the listener added once to read. */
-    private static final String LADDER = "kept.ladder", READING_LABEL = "kept.reading", PRESSED_IN = "kept.pressedIn";
+    private static final String LADDER = "kept.ladder", READING_LABEL = "kept.reading";
 
     /** The dial: the row of −, slider, + and reading over the ends line. */
     public VBox build() {
@@ -209,11 +209,12 @@ public final class Ladder {
 
         // Added once, and it reads the ladder and the reading of the latest build: what the first build
         // captured is last month's. The ladder's own sets at a draw are not the player's, and say nothing.
-        // The units the hand took the thumb in (REV-CUR1 delta 4, 6): a page drawn while it is held - Space pressed mid-drag runs the clock - hands
+        // The money the hand took the thumb in (REV-CUR1 delta 4, 6): a page drawn while it is held - Space pressed mid-drag runs the clock - hands
         // the release to the latest ladder, drawn in the new money, while the thumb stands where the old money put it; the press says which.
+        // The mouse's press and each key's are kept apart, each ended by its own release (Kept, THE PRESS; delta 5, 6): an arrow let go
+        // mid-drag, its press taken by the clock's speed, ends nothing of the drag's.
+        Kept.armed(bar);
         if (Kept.isNew(bar)) {
-            bar.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> bar.getProperties().put(PRESSED_IN, Kept.units()));
-            bar.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> bar.getProperties().putIfAbsent(PRESSED_IN, Kept.units()));
             bar.valueProperty().addListener((o, was, now) -> {
                 if (Kept.drawing()) return;
                 Ladder l = (Ladder) bar.getProperties().get(LADDER);
@@ -222,17 +223,17 @@ public final class Ladder {
                 if (l.track != null) l.track.accept(v);
             });
         }
-        Runnable commit = () -> {
-            Object in = bar.getProperties().remove(PRESSED_IN);
-            if (in instanceof Integer units && units != Kept.units()) {   // taken in the old money: let go, the thumb back where the new money draws it
+        java.util.function.IntConsumer commit = in -> {
+            if (!Kept.current(in)) {   // taken in the old money: let go, told, the thumb back where the new money draws it
                 settle(bar, min, max, at);
                 read(reading, at, off);
                 return;
             }
-            hand(bar.getValue());
+            hand(bar.getValue(), in);
         };
-        Kept.give(bar.onMouseReleasedProperty(), e -> commit.run());
-        bar.setOnKeyReleased(e -> commit.run());
+        Kept.give(bar.onMouseReleasedProperty(), e -> commit.accept(Kept.pressedIn(bar, drawnIn)));
+        // A key's release hands on only the move its own press made here.
+        bar.setOnKeyReleased(e -> { Integer in = Kept.released(bar); if (in != null) commit.accept(Math.min(in, drawnIn)); });
 
         HBox row = Kept.row(GAP,
                 stepButton("−", !greyed && at - step >= min - 1e-12, () -> hand(at - step)),
@@ -435,10 +436,13 @@ public final class Ladder {
      * every move to a staged dial (back at the city's value it unstages), a
      * move off the current value to an at-once one.
      */
-    private void hand(double value) {
+    private void hand(double value) { hand(value, Kept.pressedIn(drawnIn)); }
+
+    /** ...the move taken in the money's `in`: a drag or a step drawn before a reform, or pressed before one, and let go after it holds the old
+     *  money: let go, and the inbox says so (REV-CUR1 delta 3, A; delta 5). */
+    private void hand(double value, int in) {
         if (greyed) return;
-        // A drag or a step drawn before a reform and let go after it holds the old money: let go (REV-CUR1 delta 3, A).
-        if (Kept.units() != drawnIn) return;
+        if (!Kept.current(in)) return;
         double v = bounded(snapped(value, min, step));
         if (stage != null) stage.accept(v);
         else if (moved(v, current, step)) apply.accept(v);
@@ -466,7 +470,8 @@ public final class Ladder {
                 + " -fx-background-color: " + (live ? Palette.CONTROL : Palette.PANEL) + ";"
                 + " -fx-text-fill: " + (live ? Palette.TEXT_HEAD : Palette.TEXT_SPENT) + ";"
                 + (live ? " -fx-cursor: hand;" : ""));
-        Kept.give(button.onActionProperty(), e -> go.run());
+        Kept.armed(button);
+        Kept.give(button.onActionProperty(), e -> Kept.letGo(button, go));   // its move as its press took it (Kept, THE PRESS)
         return button;
     }
 }

@@ -35,6 +35,9 @@ public final class GapFunding {
         /** The gap as the sum it was quoted in: the money's epoch when the quote was struck (REV-CUR1 delta 4). */
         public MoneyDraft sum() { return new MoneyDraft(gap, epoch); }
 
+        /** This quote as a press lets it go: the older of its epoch and the press's (REV-CUR1 delta 5), so a press taken before a reform raises nothing. */
+        public Quote pressedIn(int press) { return press >= epoch ? this : new Quote(way, term, gap, rate, monthly, room, paper, press); }
+
         /** The overdraft pays the gap when its room holds it; paper when it raises the gap. */
         public boolean covers() {
             if (way == Way.OVERDRAFT) return gap <= room;

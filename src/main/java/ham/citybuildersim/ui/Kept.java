@@ -428,11 +428,20 @@ public final class Kept {
     /** An explicit optional value, including an unchanged one, belongs to this draw. */
     static <T> void give(Property<T> property, T value) {
         if (drawing != null) drawing.given.add(property);
-        property.setValue(value);
+        // What a control runs, given while the hand is on it, goes in as its press ends (THE PRESS): the release runs what was pressed.
+        if (actionOf(property) instanceof Node n) whenLetGo(n, property, () -> property.setValue(value));
+        else property.setValue(value);
+    }
+
+    /** The node whose action `p` is (its onAction or onMouseClicked: what a release runs), else null. */
+    private static Node actionOf(Property<?> p) {
+        return p.getBean() instanceof Node n && ("onAction".equals(p.getName()) || "onMouseClicked".equals(p.getName())) ? n : null;
     }
 
     private static <T> void omitted(Draw d, Property<T> p, T initial) {
-        if (!d.given.contains(p)) resetIfCodeSet(p, initial);
+        if (d.given.contains(p)) return;
+        if (actionOf(p) instanceof Node n) whenLetGo(n, p, () -> resetIfCodeSet(p, initial));
+        else resetIfCodeSet(p, initial);
     }
 
     private static void resetOmitted(Draw d, Node n) {
@@ -1137,6 +1146,141 @@ public final class Kept {
 
     /** The count a live control (a step, a dial) takes when it is drawn: a press drawn at another count was drawn in the old money. */
     public static int units() { return unitsMoved; }
+
+    /* ----- THE PRESS: the money's epoch belongs to a press, not to a control (REV-CUR1 delta 5, 2026-12-14) -----
+       A money control drawn again while the hand was on it (Space pressed mid-press runs the clock and draws the page) ran the
+       latest draw's handler at the release: fresh amounts, no limit, all of a line; and a control built once compared every later
+       click with the money it was built in. An armed control records the money's epoch when the mouse goes down on it, and apart
+       from that when a key does, each ended by its own release; the release hands its own press's epoch to what it runs, and the
+       money's call refuses an older one with the inbox's line. Navigation reads no epoch: it works whatever the money did. What a
+       control runs (its onAction, its onMouseClicked; an action button's go) is the press's too: a page drawn under the hand hands the
+       held control its new one as the press ends, so the release runs what was pressed. */
+
+    /** The window whose money the presses read, held weakly: a window closed is let go, never kept by a static here. */
+    private static java.lang.ref.WeakReference<UserInterface> window = new java.lang.ref.WeakReference<>(null);
+
+    /** The window on show (UserInterface, as it is made and at each draw): its city's epoch, and its gate that refuses another's. */
+    static void money(UserInterface ui) {
+        if (window.get() != ui) window = new java.lang.ref.WeakReference<>(ui);
+    }
+
+    /** The money's epoch now (Game.moneyEpoch()); none with no window. */
+    public static int epoch() {
+        UserInterface ui = window.get();
+        return ui == null || ui.game == null ? Integer.MAX_VALUE : ui.game.moneyEpoch();
+    }
+
+    /** Whether a press taken in `epoch` is of today's money; where it is not, the inbox says so (Game.inMoneyOf()): a refused press is never silent. */
+    public static boolean current(int epoch) {
+        if (epoch == Integer.MAX_VALUE) return true;
+        UserInterface ui = window.get();
+        return ui == null || ui.game == null || ui.game.inMoneyOf(epoch, () -> { });
+    }
+
+    /** The properties an armed control keeps: that it is armed, the mouse's press, each key's press, and the press its last release let go of. */
+    private static final String ARMED = "kept.armed", BY_MOUSE = "kept.byMouse", BY_KEY = "kept.byKey.", LET_GO = "kept.letGo";
+
+    /** A control armed, once: the mouse's press and each key's press record the money's epoch they went down in, each ended by its own release. */
+    public static <T extends Node> T armed(T n) {
+        if (n.getProperties().putIfAbsent(ARMED, Boolean.TRUE) != null) return n;
+        // A press begins afresh: a release that ran nothing (the hand let go off the control) leaves no press for the next action.
+        n.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> { n.getProperties().remove(LET_GO); n.getProperties().put(BY_MOUSE, epoch()); });
+        n.addEventFilter(MouseEvent.MOUSE_RELEASED, e -> letGoOf(n, n.getProperties().remove(BY_MOUSE)));
+        // A held key repeats its press: the first counts. A key whose press went elsewhere lets go of nothing here.
+        n.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
+            if (n.getProperties().putIfAbsent(BY_KEY + e.getCode(), epoch()) == null) n.getProperties().remove(LET_GO);
+        });
+        n.addEventFilter(javafx.scene.input.KeyEvent.KEY_RELEASED, e -> letGoOf(n, n.getProperties().remove(BY_KEY + e.getCode())));
+        // A key's press belongs to the focus: one let go after the focus moved on never comes back here, so the focus leaving ends it.
+        n.focusedProperty().addListener((o, was, is) -> {
+            if (!is && n.getProperties().keySet().removeIf(k -> k instanceof String s && s.startsWith(BY_KEY))) afterPress(n);
+        });
+        return n;
+    }
+
+    private static void letGoOf(Node n, Object pressedIn) {
+        if (pressedIn == null) n.getProperties().remove(LET_GO);
+        else n.getProperties().put(LET_GO, pressedIn);
+        afterPress(n);
+    }
+
+    /** What a draw gave a control the hand was on, by the property it sets: put in as the press ends (whenLetGo()). */
+    private static final String WHEN_LET_GO = "kept.whenLetGo";
+
+    /** Whether a press is on armed `n` now: the mouse down on it, or a key down on it while it has the focus. */
+    public static boolean pressOn(Node n) {
+        if (!n.hasProperties() || !n.getProperties().containsKey(ARMED)) return false;
+        for (Object k : n.getProperties().keySet()) if (BY_MOUSE.equals(k) || k instanceof String s && s.startsWith(BY_KEY)) return true;
+        return false;
+    }
+
+    /**
+     * `apply`, what a draw sets on `n` under `what`, done now; while a press is on `n`, done as it ends instead, the latest for each
+     * `what`: a page drawn under the hand never hands a held control a fresh handler, fresh amounts or a fresh limit (REV-CUR1 delta 5, ii).
+     */
+    public static void whenLetGo(Node n, Object what, Runnable apply) {
+        Object o = n.getProperties().get(WHEN_LET_GO);
+        @SuppressWarnings("unchecked")
+        java.util.Map<Object, Runnable> waiting = o instanceof java.util.Map<?, ?> ? (java.util.Map<Object, Runnable>) o : null;
+        if (pressOn(n)) {
+            if (waiting == null) n.getProperties().put(WHEN_LET_GO, waiting = new java.util.LinkedHashMap<>());
+            waiting.put(what, apply);
+            return;
+        }
+        if (waiting != null) waiting.remove(what);
+        apply.run();
+    }
+
+    /** With no press left on `n`, what waited on it put in once the release, and the click the scene makes of it, have been delivered. */
+    private static void afterPress(Node n) {
+        if (pressOn(n) || !(n.getProperties().get(WHEN_LET_GO) instanceof java.util.Map<?, ?> m) || m.isEmpty()) return;
+        javafx.application.Platform.runLater(() -> {
+            if (pressOn(n) || !(n.getProperties().remove(WHEN_LET_GO) instanceof java.util.Map<?, ?> w)) return;
+            for (Object r : w.values()) ((Runnable) r).run();
+        });
+    }
+
+    /** The epoch of the press the last release on `n` let go of, taken (its press ends here); null where the release had no press of its own. */
+    static Integer released(Node n) {
+        return n.getProperties().remove(LET_GO) instanceof Integer e ? e : null;
+    }
+
+    /** What a release runs on `n` is in the older of its press's epoch and `drawn`, the epoch its figures were drawn in; `drawn` alone where no press is on record (a press from code). */
+    public static int pressedIn(Node n, int drawn) {
+        Integer in = released(n);
+        return in == null ? drawn : Math.min(in, drawn);
+    }
+
+    /** ...for an action's event: its source's press. */
+    public static int pressedIn(javafx.event.Event e, int drawn) {
+        return e != null && e.getSource() instanceof Node n ? pressedIn(n, drawn) : drawn;
+    }
+
+    /** The press being let go while its action runs (letGo()): a draft set there is stamped with it. */
+    private static int lettingIn = Integer.MAX_VALUE;
+
+    /** `action` run as the release on `n` lets go of its press (a step chip's, an action button's): what it stamps is the older of its draw and that press. */
+    public static void letGo(Node n, Runnable action) {
+        int was = lettingIn;
+        lettingIn = pressedIn(n, Integer.MAX_VALUE);
+        try {
+            action.run();
+        } finally {
+            lettingIn = was;
+        }
+    }
+
+    /**
+     * The epoch a sum worked out in `drawn` takes when a press lets it go: the older of the two; outside a press, `drawn`. A press of a
+     * money gone since is told here, at once: the sum it stamps is dropped with the money, and the player hears why (REV-CUR1 delta 5, iv).
+     */
+    public static int pressedIn(int drawn) {
+        if (lettingIn != Integer.MAX_VALUE) current(lettingIn);
+        return Math.min(lettingIn, drawn);
+    }
+
+    /** The epoch of the press being let go (letGo()); outside one, none older than any. */
+    public static int press() { return lettingIn; }
 
     /* ----- THE PLACE: a kept page holds the words in view across its draw (UX2, F3, 2026-11-29) ----- */
 
