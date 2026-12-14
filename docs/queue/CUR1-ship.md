@@ -6,8 +6,12 @@ powers of ten of the rise: the city's own (the reform button's own reformCurrenc
 so its prices read again as they did at the founding. A Settings switch ("Moneys reform themselves", on, kept with the city), one inbox
 notice with nothing to choose; the button and its preview unchanged. A nation's money past a thousand times between dates drops early,
 silently (Historical: ZWN 17 zeros from 2006, VES 14, TRY, GHS and 26 more, as they really did). Units only: the model keeps foreign
-figures in founding units and every page shows and reads them through MoneyReform; DenominationCheck's twin law holds across the
-automatic reform, MoneyReformCheck counts the real world. Fixed on the way, in the button's own reform: the transit network's copy of
+figures in founding units and every page shows and reads them through MoneyReform; LongPlaytest's twins hold across the real
+date, MoneyReformCheck counts the real world. Fixed on the way, in the button's own reform: the transit network's copy of
 the fare dial stayed in the old unit until the month re-told it, so every reform month counted riders at the fare times the reform
 (the big city of 2050 parted by 0.4% of its output in that month; now the same city to 1e-9); a reform on gold left the mint's price
-undivided; a line with nothing to cost showed a cost of 1e307 until the month.
+undivided; a line with nothing to cost showed a cost of 1e307 until the month. And in any reform, from REV-CUR1 and its trace: the
+homes' power tariff (the rate case heard on the reform's month read the plants' running cost in the old unit and billed every home
+1.62 times for a year), the builder's payback year and the accounts' bus lines, the treasury's last close (a hundred times the
+surplus grant), money typed and not sent, a skip's report and a replayed month were each left in the old money; the history keeps
+every figure on the founding grid, and a rate never records as nought.
