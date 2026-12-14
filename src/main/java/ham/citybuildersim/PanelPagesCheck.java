@@ -3438,14 +3438,6 @@ public class PanelPagesCheck {
         }
     }
 
-    /**
-     * Section 12d (REV-HHS1 delta 2's 3): an ordinary family, docked. The common family's cell is given what a family in work commonly carries
-     * at once - savings, a card balance with some of it behind, a minimum due and paid, a surprise bill, interest, borrowing and paying off, a
-     * student loan being repaid with interest and its note, shares in every listed company and their dividends, money drawn from savings - and
-     * nothing abroad, no paper, no bonds, no eviction, no lock-out, nothing written off; its tier seven fee parts over $10 a household (all but
-     * the parking). At Jerus's 1536 x 958, on the flow half and the statement half: in one frame, no scrolling, no words over words, none past
-     * a column. Only the fullest ledger (12c) may scroll. Everything forced is put back before the section ends.
-     */
     /** The narrower window 12d narrows Jerus's to with the books open and no month drawn (REV-HHS1-c 4). */
     static final double NARROWED = 1400;
 
@@ -3476,6 +3468,18 @@ public class PanelPagesCheck {
         b.chip(PanelBench.flowHalf());
     }
 
+    /**
+     * Section 12d (REV-HHS1 delta 2's 3): an ordinary family, docked. The common family's cell is given what a family in work commonly carries
+     * at once - savings, a card balance with some of it behind, a minimum due and paid, a surprise bill, interest, borrowing and paying off, a
+     * student loan being repaid with interest and its note, shares in every listed company and their dividends, money drawn from savings - and
+     * nothing abroad, no paper, no bonds, no eviction, no lock-out, nothing written off; its tier seven fee parts over $10 a household (all but
+     * the parking). At Jerus's 1536 x 958, on the flow half and the statement half: in one frame, no scrolling, no words over words, none past
+     * a column. Only the fullest ledger (12c) may scroll. Then (REV-HHS1-c): at 1536 x 864 one frame or a scroller that stops above
+     * the console, the brief's rule there; a window narrowed with no month drawn, the card at the width a draw gives it; the same family
+     * well off (money abroad, paper and bonds, each paying, and a small card balance) in one frame at 958, the holdings in a block of their
+     * own and the worth the books'; and the retired and the students short, each saying by how much with the months of savings behind it.
+     * Everything forced is put back before the section ends.
+     */
     static void dockOrdinary(String common) throws Exception {
         out.println("--- 12d. An ordinary family, docked: one frame (REV-HHS1 delta 2's 3) ---");
         long began = System.nanoTime();
