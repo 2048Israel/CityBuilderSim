@@ -3242,14 +3242,14 @@ public final class BuildAdvice {
             long staffable = mining.staffableCount(mine, k.getValue());
             if (staffable == 0) continue;
             BusinessInvestment.OrderEarnings earnings = plans.new OrderEarnings(game, mining, plans.newUnit(mine));
-            double first = earnings.applyAsDouble(1);
+            double first = earnings.profitAt(1);
             double fixed = earnings.fixedProfitPerUnit(), previous = 0;
             for (long i = 0; i < staffable; i++) {
                 double h = Math.max(0, Math.min(units, home));
                 // The next mine adds the difference between two operating prefixes, including their whole crews.
                 double marginal = fixed;
                 if (Double.isNaN(fixed)) {
-                    double prefix = i == 0 ? first : earnings.applyAsDouble(i + 1);
+                    double prefix = i == 0 ? first : earnings.profitAt(i + 1);
                     marginal = prefix - previous;
                     previous = prefix;
                 }
