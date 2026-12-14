@@ -1,4 +1,4 @@
-# PowerDrawCheck.java - 1,369 lines · 51 methods · 7 constants · harnesses
+# PowerDrawCheck.java - 1,370 lines · 51 methods · 7 constants · harnesses
 
 `ham/citybuildersim/PowerDrawCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -87,7 +87,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 55 | 1315 | **type** `public class PowerDrawCheck` | A building's power draw follows what it does: an idle works draws its standing share (PL1; PowerDraw, Sector.settleActivity()). |
+| 55 | 1316 | **type** `public class PowerDrawCheck` | A building's power draw follows what it does: an idle works draws its standing share (PL1; PowerDraw, Sector.settleActivity()). |
 | 72 | 5 | `static void check(String label, boolean ok, String shown)` |  |
 | 78 | 1 | `static void check(String label, boolean ok)` |  |
 | 80 | 3 | `static boolean near(double a, double b)` |  |
@@ -193,7 +193,7 @@
 | 1086 | 10 | `static Game playedTown(String label)` |  |
 | 1097 | 23 | `static void played() throws Exception` |  |
 
-### 9. the save (lines 1121-1369)
+### 9. the save (lines 1121-1370)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -204,5 +204,5 @@
 | 1255 | 31 | `static void founding() throws Exception` | A city saved in the month it was founded in, a works standing in it and one ordered, and the first month it is billed. |
 | 1288 | 56 | `static void midMonth() throws Exception` | Cities saved in mid-month with a works ordered and one being fitted, and in the second one the city has bought out to pull down. |
 | 1346 | 12 | `static void reload(Game g, String when)` | A city saved as it stands and loaded: its draw, its load and its next two months' bills are the unsaved one's, to the bit. |
-| 1360 | 9 | `static void strip(com.google.gson.JsonElement e, int[] taken)` | Every powerActivity, powerPlanned and powerRun taken out of a save. |
+| 1360 | 10 | `static void strip(com.google.gson.JsonElement e, int[] taken)` | Remove the PL1 activity and any later held utility draw to make a pre-PL1 save. |
 

@@ -2,7 +2,7 @@
 
 Generated 2026-12-14 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**327 harness files, 41,054 labelled assertions.** AllChecks runs 327 of them.
+**327 harness files, 41,057 labelled assertions.** AllChecks runs 327 of them.
 
 ## Which harnesses read which class
 
@@ -466,7 +466,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SoundBench](map/SoundBench.md) | SoundCheck |
 | [SoundEffects](map/SoundEffects.md) | SoundCheck |
 | [SourceTree](map/SourceTree.md) | StaleCheck |
-| [SpreadPlanner](map/SpreadPlanner.md) | AshbourneMendsCheck, BuildCardCheck, CarCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, EquipmentCheck, FittingCheck, ForestryCheck, HaulageCheck, HistoricalRecipeCheck, HydrogenSteelCheck, IndustryViewCheck, LicenceFeesCheck, LongPlaytest, MaterialsCheck, ModernEngineeringCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningOrderCheck, OrderSearchCheck, PortCheck, QuarryingCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, SaveFileCheck, SulphideLeachCheck, WoodProductsCheck |
+| [SpreadPlanner](map/SpreadPlanner.md) | AshbourneMendsCheck, BuildCardCheck, CarCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, ElectrolyserCheck, EquipmentCheck, FittingCheck, ForestryCheck, HaulageCheck, HistoricalRecipeCheck, HydrogenSteelCheck, IndustryViewCheck, LicenceFeesCheck, LongPlaytest, MaterialsCheck, ModernEngineeringCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningOrderCheck, OrderSearchCheck, PortCheck, QuarryingCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, SaveFileCheck, SulphideLeachCheck, WoodProductsCheck |
 | [StackCrew](map/StackCrew.md) | BuildCardCheck, FleetOrderSweepCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, InvestCheck, NewUnitCheck, OrderSearchCheck, StaffingDrawCheck, WaterStaffCheck, YoungBankCheck |
 | [Stale](map/Stale.md) | StaleCheck |
 | [Statement](map/Statement.md) | BankCheck, BondCheck, BooksCheck, BusinessServicesCheck, CapitalFlowCheck, CopperRefiningCheck, DistressBleedCheck, EssentialWorksCheck, Forms1900Check, GdpCheck, HeldQuotesCheck, HomeMarketCheck, HouseholdCheck, HousingViewCheck, HydrogenSteelCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, MiningCheck, NewGameCheck, OutsideCheck, PanelPagesCheck, RailCheck, SankeyCheck, SectorStatementCheck, TradeBandCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck |
@@ -12734,7 +12734,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2111 the binding fixture saves only to its scratch folder
   - L2114 the binding fixture loads
 
-## ElectrolyserCheck.java - 76 labelled assertions
+## ElectrolyserCheck.java - 79 labelled assertions
 
 > Electrolysis at 46 kWh a kilogram (R6d, FE10: the US energy department's target for a PEM system, 55 today; projected 2034, window 2031-2037): the Hydrogen
 > Steel Works' piece of equipment, the 46 kWh electrolyser, and what a works that has it draws from the grid.
@@ -12750,89 +12750,92 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L151 1. the row and its dials: the piece, the chemistry's saving, what a works saves in the game's units**
-  - L156 fixture: the Hydrogen Steel Works carries the piece, since FE10, ending ELECTROLYSERS, buying machinery and lasting
-  - L160 fixture: the target is under today's figure and over nothing (46 < 55)
-  - L162 the hydrogen a tonne of iron takes at today's figure is HYDROGEN_KG_A_TONNE kilograms at ELECTROLYSIS_KWH_A_KG: 2.97 MWh (the study's)
-  - L164 ...and at the target 2.484 MWh (the study's 2.48)
-  - L165 the saving a tonne is the difference of the two, 0.486 MWh
-  - L167 ...0.486 MWh
-  - L168 ...less than the works' whole draw a tonne, and the hydrogen at today's figure is part of that whole (the rest is the shaft furnace and the arc furnace)
-  - L173 a works saves its steel a month at that saving, in the game's units (HydroSites.KWH_PER_UNIT kWh a unit)
-  - L176 ...which is the saving's share of the works' whole draw (HYDROGEN_MWH_SAVED_A_TONNE over HYDROGEN_MWH_A_TONNE), to a unit's rounding
-  - L178 the template's own draw is HYDROGEN_MWH_A_TONNE a tonne, untouched by the piece (the piece is a fitting, not a figure of the row)
-- **L186 2. the entry: FE10, projected, its date inside its window, after FE4**
-  - L188 fixture: FE10 and FE4 are in the catalogue
-  - L190 FE10 is an ENGINEERING row that opens equipment, of the equipment's size, patented, its source the department's page (X8)
-  - L193 it is a projection (dated after history's end,
-  - L197 its window
-  - L199 it needs FE4, the works the piece is fitted to, and FE4 is dated before it
-  - L200 the piece is known from FE10's month and not before: knownFrom() is the entry's, a year inside the window
-- **L207 3. known in its window and not before: NOT_KNOWN a month before FE10, priced at it, earlier in a city that found it**
-  - L210 fixture: a 1900 city,
-  - L215 the month before its window opens the piece is NOT_KNOWN on the works, and none carries it
-  - L219 ...and the month before FE10's own
-  - L223 at FE10's month it is known, priced and judged: PAYS or NOT_YET, its gain, cost, rate and hurdle numbers
-  - L233 a city that finds FE10 in month
-  - L236 ...and has it in the month it found it, twelve months before history's (
-  - L238 ...owing no patent rent on what it found itself
-- **L245 4. its kWh read by FE4's works: each works with the piece draws HYDROGEN_MWH_SAVED_A_TONNE less a tonne of its steel**
-  - L252 none fitted, Heavy Industry draws the buildings' own figure, to the bit: every works at its template's draw
-  - L253 ...and no works is counted with the piece
-  - L257 two of the
-  - L259 Heavy Industry draws the works' draws less the saving of each fitted works
-  - L260 ...a fitted works drawing the whole 3.48 MWh a tonne less the 0.486, in units: draw - saved is HYDROGEN_MWH_A_TONNE - HYDROGEN_MWH_SAVED_A_TONNE a tonne of i...
-  - L263 EconomyManager setting the draw again from the templates keeps the saving off it
-  - L265 ...and the forms said again move nothing (the saving is taken off the buildings' figure once, not each time)
-  - L269 every works fitted, the saving is of every one
-  - L270 ...and the sector still draws power: the saving is part of the draw and never all of it
-  - L274 the count that comes back takes the saving off again: the buildings' figure, to the bit
-  - L279 fixture: two months played, the works stand and carry the count they were given
-  - L282 two months played, the draw is still the buildings' sum less the fitted works' saving (the month's own setting of the draw kept it)
-  - L283 ...each fitted works' saving the run's part of it, so much a kilogram of hydrogen made (PL1; the month's activity)
-- **L290 5. the saving against the model's own constants: it pays where power is dear, and the break-even is the model's own arithmetic**
-  - L300 fixture: the works saves units, and the grid has a price
-  - L301 the piece's gross gain is the units it saves at the unit's price (EquipmentFit.electrolyserGain())
-  - L303 ...which is a function of the price alone: twice the price, twice the gain
-  - L308 the piece costs about the stacks' share of the works' whole cost, 8% (an estimate: the electrolysers a fifth of such a works, the stacks two fifths of them, ...
-  - L311 FE10 is payable at its own month, so the verdict's gain is the gross less the patent's share of it
-  - L313 the verdict's gain is the gross less that rent (1 - LicenceFees.SHARE of it)
-  - L318 fixture: the break-even is a price above nothing
-  - L319 the verdict at the model's own tariff is the one that tariff's side of the break-even gives: PAYS exactly when the tariff is at least it
-  - L326 a quarter above the break-even tariff the piece PAYS: its gain earns the cost back over its life and clears the hurdle
-  - L328 a fifth short of it the piece does NOT: NOT_YET, the same works, the same cost, the same life
-  - L330 the gain between the two tariffs differs by the units saved at the difference of the prices, net of the rent
-  - L340 fixture: the equipment-only steelworks opens with the imported electrolyser at a positive activity rate
-  - L343 the private steelworks' operating-cost quote includes the electrolyser rent
-  - L344 the steelworks' research card shows the same rent
-  - L346 at no price for power the piece saves nothing and is not fitted: NOT_YET
-- **L395 7. the grid is sized on what is drawn: the utility's demand and invoiced draw fall with the works' bill, and the ratio follows**
-  - L403 fixture: substations carry the unfitted peak, so only generation can ration this comparison
-  - L405 every works fitted, the city's demand falls by the saving of every one (ServicesManager reads what the sector is billed)
-  - L406 ...and so does the draw the utility invoices
-  - L407 ...the same units the sector's own bill falls by
-  - L408 ...which the services manager holds as the saving it was handed
-  - L410 half of them fitted, half the saving comes off the demand
-  - L412 fixture: the utility has staff, so its supply scales with its fill and can be written to a number
-  - L418 a grid sized between the two demands' peak blocks serves the city whose works have the piece in full: the energy ratio is 1
-  - L419 ...and rations the same city with the piece off its works: the ratio is under 1, the supply under the peak block it has
-  - L427 ...at exactly what the supply serves of the half-blocks' loads (the merit order's served over asked)
-  - L429 the count that comes back takes the saving off the demand again
-  - L431 ...and the count taken off hands the grid none: the demand is the buildings' own, to the bit, and the saving 0
-- **L438 6. a city founded before the window, and one founded today's way, are untouched**
-  - L445 a 1900 city a month before the window opens draws the buildings' figure, to the bit
-  - L446 ...with no works carrying the piece, and the grid handed no saving
-  - L448 ...three months played, the buildings' sum to the bit
-  - L449 ...and none carries the piece
-  - L458 fixture: a 1900 city with
-  - L459 the month before FE10 no count-less works is counted with a piece nobody knows, and the draw is the buildings' own, to the bit
-  - L463 ...and at FE10's month the same stack, lacking nothing by its counts, is counted with it, all of them
-  - L477 fixture: founded today's way, a year past FE10's month,
-  - L480 the works draw the buildings' figure, to the bit: no saving in a city that never knows FE10
-  - L481 ...and none is counted with the piece, every count there reading fitted, and the grid is handed no saving
-  - L487 a count of the piece put on the stack by hand, and taken off, moves nothing: the buildings' figure still
-  - L488 ...no works carries the piece
-  - L490 two months played, the buildings' sum to the bit
+- **L152 1. the row and its dials: the piece, the chemistry's saving, what a works saves in the game's units**
+  - L157 fixture: the Hydrogen Steel Works carries the piece, since FE10, ending ELECTROLYSERS, buying machinery and lasting
+  - L161 fixture: the target is under today's figure and over nothing (46 < 55)
+  - L163 the hydrogen a tonne of iron takes at today's figure is HYDROGEN_KG_A_TONNE kilograms at ELECTROLYSIS_KWH_A_KG: 2.97 MWh (the study's)
+  - L165 ...and at the target 2.484 MWh (the study's 2.48)
+  - L166 the saving a tonne is the difference of the two, 0.486 MWh
+  - L168 ...0.486 MWh
+  - L169 ...less than the works' whole draw a tonne, and the hydrogen at today's figure is part of that whole (the rest is the shaft furnace and the arc furnace)
+  - L174 a works saves its steel a month at that saving, in the game's units (HydroSites.KWH_PER_UNIT kWh a unit)
+  - L177 ...which is the saving's share of the works' whole draw (HYDROGEN_MWH_SAVED_A_TONNE over HYDROGEN_MWH_A_TONNE), to a unit's rounding
+  - L179 the template's own draw is HYDROGEN_MWH_A_TONNE a tonne, untouched by the piece (the piece is a fitting, not a figure of the row)
+- **L187 2. the entry: FE10, projected, its date inside its window, after FE4**
+  - L189 fixture: FE10 and FE4 are in the catalogue
+  - L191 FE10 is an ENGINEERING row that opens equipment, of the equipment's size, patented, its source the department's page (X8)
+  - L194 it is a projection (dated after history's end,
+  - L198 its window
+  - L200 it needs FE4, the works the piece is fitted to, and FE4 is dated before it
+  - L201 the piece is known from FE10's month and not before: knownFrom() is the entry's, a year inside the window
+- **L208 3. known in its window and not before: NOT_KNOWN a month before FE10, priced at it, earlier in a city that found it**
+  - L211 fixture: a 1900 city,
+  - L216 the month before its window opens the piece is NOT_KNOWN on the works, and none carries it
+  - L220 ...and the month before FE10's own
+  - L224 at FE10's month it is known, priced and judged: PAYS or NOT_YET, its gain, cost, rate and hurdle numbers
+  - L234 a city that finds FE10 in month
+  - L237 ...and has it in the month it found it, twelve months before history's (
+  - L239 ...owing no patent rent on what it found itself
+- **L246 4. its kWh read by FE4's works: each works with the piece draws HYDROGEN_MWH_SAVED_A_TONNE less a tonne of its steel**
+  - L253 none fitted, Heavy Industry draws the buildings' own figure, to the bit: every works at its template's draw
+  - L254 ...and no works is counted with the piece
+  - L258 two of the
+  - L260 Heavy Industry draws the works' draws less the saving of each fitted works
+  - L261 ...a fitted works drawing the whole 3.48 MWh a tonne less the 0.486, in units: draw - saved is HYDROGEN_MWH_A_TONNE - HYDROGEN_MWH_SAVED_A_TONNE a tonne of i...
+  - L264 EconomyManager setting the draw again from the templates keeps the saving off it
+  - L266 ...and the forms said again move nothing (the saving is taken off the buildings' figure once, not each time)
+  - L270 every works fitted, the saving is of every one
+  - L271 ...and the sector still draws power: the saving is part of the draw and never all of it
+  - L275 the count that comes back takes the saving off again: the buildings' figure, to the bit
+  - L280 fixture: two months played, the works stand and carry the count they were given
+  - L283 two months played, the draw is still the buildings' sum less the fitted works' saving (the month's own setting of the draw kept it)
+  - L284 ...each fitted works' saving the run's part of it, so much a kilogram of hydrogen made (PL1; the month's activity)
+- **L291 5. the saving against the model's own constants: it pays where power is dear, and the break-even is the model's own arithmetic**
+  - L301 fixture: the works saves units, and the grid has a price
+  - L302 the piece's gross gain is the units it saves at the unit's price (EquipmentFit.electrolyserGain())
+  - L304 ...which is a function of the price alone: twice the price, twice the gain
+  - L313 at planning prices the stack is about 8% of the whole works (R6d: the electrolyser system is a fifth, and the stack is $100 of $250/kW in the department's 20...
+  - L316 the standing verdict values the stack at its delivered cost including builders' tax
+  - L318 FE10 is payable at its own month, so the verdict's gain is the gross less the patent's share of it
+  - L320 the verdict's gain is the gross less that rent (1 - LicenceFees.SHARE of it)
+  - L325 fixture: the break-even is a price above nothing
+  - L326 the verdict at the model's own tariff is the one that tariff's side of the break-even gives: PAYS exactly when the tariff is at least it
+  - L333 a quarter above the break-even tariff the piece PAYS: its gain earns the cost back over its life and clears the hurdle
+  - L335 a fifth short of it the piece does NOT: NOT_YET, the same works, the same cost, the same life
+  - L337 the gain between the two tariffs differs by the units saved at the difference of the prices, net of the rent
+  - L347 fixture: the equipment-only steelworks opens with the imported electrolyser at a positive activity rate
+  - L350 the private steelworks' operating-cost quote includes the electrolyser rent
+  - L351 the steelworks' research card shows the same rent
+  - L353 at no price for power the piece saves nothing and is not fitted: NOT_YET
+  - L360 the city can place a paid stack retrofit on a standing works
+  - L362 the native retrofit charges the delivered invoice
+- **L410 7. the grid is sized on what is drawn: the utility's demand and invoiced draw fall with the works' bill, and the ratio follows**
+  - L418 fixture: substations carry the unfitted peak, so only generation can ration this comparison
+  - L420 every works fitted, the city's demand falls by the saving of every one (ServicesManager reads what the sector is billed)
+  - L421 ...and so does the draw the utility invoices
+  - L422 ...the same units the sector's own bill falls by
+  - L423 ...which the services manager holds as the saving it was handed
+  - L425 half of them fitted, half the saving comes off the demand
+  - L427 fixture: the utility has staff, so its supply scales with its fill and can be written to a number
+  - L433 a grid sized between the two demands' peak blocks serves the city whose works have the piece in full: the energy ratio is 1
+  - L434 ...and rations the same city with the piece off its works: the ratio is under 1, the supply under the peak block it has
+  - L442 ...at exactly what the supply serves of the half-blocks' loads (the merit order's served over asked)
+  - L444 the count that comes back takes the saving off the demand again
+  - L446 ...and the count taken off hands the grid none: the demand is the buildings' own, to the bit, and the saving 0
+- **L453 6. a city founded before the window, and one founded today's way, are untouched**
+  - L460 a 1900 city a month before the window opens draws the buildings' figure, to the bit
+  - L461 ...with no works carrying the piece, and the grid handed no saving
+  - L463 ...three months played, the buildings' sum to the bit
+  - L464 ...and none carries the piece
+  - L473 fixture: a 1900 city with
+  - L474 the month before FE10 no count-less works is counted with a piece nobody knows, and the draw is the buildings' own, to the bit
+  - L478 ...and at FE10's month the same stack, lacking nothing by its counts, is counted with it, all of them
+  - L492 fixture: founded today's way, a year past FE10's month,
+  - L495 the works draw the buildings' figure, to the bit: no saving in a city that never knows FE10
+  - L496 ...and none is counted with the piece, every count there reading fitted, and the grid is handed no saving
+  - L502 a count of the piece put on the stack by hand, and taken off, moves nothing: the buildings' figure still
+  - L503 ...no works carries the piece
+  - L505 two months played, the buildings' sum to the bit
 
 ## EnsembleCheck.java - 41 labelled assertions
 
@@ -39905,32 +39908,32 @@ _(no printed sections or labelled assertions found)_
 - **L105 the actual merit order moves with the fuel price**
   - L118 fixture crosses both marginal costs and the view follows the dispatch's reversed row ids
   - L121 earlier view remains immutable after the next dispatch
-- **L220 phase capture, getter purity, history and yearly FLOW folds**
-  - L231 struck record names its actual preceding dispatch month
-  - L232 firm gauge retains the existing planner's supply at dispatch, against that dispatch's peak
-  - L236 the strike retains the preceding six clearing prices, not the next dispatch
-  - L237 fuel payment identifies its older dispatch and actual payment month separately
-  - L246 repeated view reads leave all retained utility state unchanged
-  - L247 repeated view and firm-supplier reads leave serialized model, balances, investment and quotes unchanged
-  - L256 history records tariff, fuel payment, six prices and permanent-row flows from the retained book
-  - L269 monthly-to-year folds actually occur
-  - L275 prices fold as rates, not annual bills
-  - L281 currency reform scales only money/prices, and snapshots share no mutable lists
-- **L289 a permanent row leaves, stays absent and rejoins without a fabricated cost rate**
-  - L298 fixture starts with observed native coal generation, fuel, receipts and nonzero marginal cost
-  - L302 the entire observed catalogue row departs through the native retirement API
-  - L309 the same permanent row rejoins through the native stack API
-  - L317 observed running cost remains in the retained row at event step
-  - L319 actual tariff remains the retained model tariff at event step
-  - L323 the original completed dispatch precedes three absent strikes, then the rejoin dispatch
-  - L334 row marginal cost is omitted from current history exports and series projection
-  - L341 all actual departure/rejoin events lie in the first calendar year to be folded
-  - L358 the native departure/rejoin year actually folds
-  - L364 the real global energy price retains its own annual RATE mean
-  - L365 no omitted marginal RATE is exposed by folds or folded JSON
-- **L371 actual save/load and missing old observations**
-  - L372 power row/tariff/history observations survive the actual save/load, ending-state changes and older incomplete books
-  - L373 the saved closing dispatch feeds the next native month without being rebuilt from ending state
+- **L221 phase capture, getter purity, history and yearly FLOW folds**
+  - L232 struck record names its actual preceding dispatch month
+  - L233 firm gauge retains the existing planner's supply at dispatch, against that dispatch's peak
+  - L237 the strike retains the preceding six clearing prices, not the next dispatch
+  - L238 fuel payment identifies its older dispatch and actual payment month separately
+  - L247 repeated view reads leave all retained utility state unchanged
+  - L248 repeated view and firm-supplier reads leave serialized model, balances, investment and quotes unchanged
+  - L257 history records tariff, fuel payment, six prices and permanent-row flows from the retained book
+  - L270 monthly-to-year folds actually occur
+  - L276 prices fold as rates, not annual bills
+  - L282 currency reform scales only money/prices, and snapshots share no mutable lists
+- **L290 a permanent row leaves, stays absent and rejoins without a fabricated cost rate**
+  - L299 fixture starts with observed native coal generation, fuel, receipts and nonzero marginal cost
+  - L303 the entire observed catalogue row departs through the native retirement API
+  - L310 the same permanent row rejoins through the native stack API
+  - L318 observed running cost remains in the retained row at event step
+  - L320 actual tariff remains the retained model tariff at event step
+  - L324 the original completed dispatch precedes three absent strikes, then the rejoin dispatch
+  - L335 row marginal cost is omitted from current history exports and series projection
+  - L342 all actual departure/rejoin events lie in the first calendar year to be folded
+  - L359 the native departure/rejoin year actually folds
+  - L365 the real global energy price retains its own annual RATE mean
+  - L366 no omitted marginal RATE is exposed by folds or folded JSON
+- **L372 actual save/load and missing old observations**
+  - L373 power row/tariff/history observations survive the actual save/load, ending-state changes and older incomplete books
+  - L374 the saved closing dispatch feeds the next native month without being rebuilt from ending state
 
 ## PowerWiresCheck.java - 136 labelled assertions
 
