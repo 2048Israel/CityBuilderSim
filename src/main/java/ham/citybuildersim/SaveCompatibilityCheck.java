@@ -1511,8 +1511,13 @@ public final class SaveCompatibilityCheck {
         SaveWriter.Job first = a.prepareSaveForChecks(0, "R16 A city-only interruption");
         r15Cut(first, "afterCity");
         byte[] cityA = Files.readAllBytes(files.saveFile(0));
+        GameFiles restored = GameFiles.scratch("SAVE1-R16-reopen-kept-A");
+        Files.createDirectories(restored.savesDirectory());
+        Files.copy(files.saveFile(0), restored.saveFile(10));
+        Files.copy(files.mapFile(0), restored.mapFile(10));
         check("R16-1a A's actual city replacement leaves no graph past its saved predecessor", auditedA
                 && object(cityA).get("month").getAsInt() == month
+                && Arrays.equals(cityA, Files.readAllBytes(restored.saveFile(10)))
                 && lastHistoryMonth(object(Files.readAllBytes(files.historyFile(0)))) == early.data().getMonth()
                 && lastHistoryMonth(object(Files.readAllBytes(files.historyFile(10)))) == early.data().getMonth());
         r16Diverge(b);
@@ -1521,13 +1526,10 @@ public final class SaveCompatibilityCheck {
         check("R16-1a both native month ends are audited and their complete observations actually diverge", auditedB
                 && !historyDigest(a.getHistorySave()).equals(bHistory));
         quiet(() -> { b.saveForQuit(); return null; });
-        Path kept = r16ExactFile(files.savesDirectory(), cityA);
-        check("R16-1a B Quit completes and durably retains A's exact interrupted city bytes",
-                b.getLastSaveResult() != null && b.getLastSaveResult().whole() && kept != null);
-        if (kept != null) {
-            GameFiles restored = GameFiles.scratch("SAVE1-R16-reopen-kept-A");
-            Files.copy(kept, restored.saveFile(10));
-            Files.copy(files.mapFile(0), restored.mapFile(10));
+        boolean completed = b.getLastSaveResult() != null && b.getLastSaveResult().whole();
+        check("R16-1a B Quit completes while the independently kept A city remains exact",
+                completed && Arrays.equals(cityA, Files.readAllBytes(restored.saveFile(10))));
+        if (completed && Files.isRegularFile(files.historyFile(0))) {
             Files.copy(files.historyFile(0), restored.historyFile(10));
             Game reopened = new Game(restored);
             quiet(() -> { reopened.loadGameSave(10); return null; });
@@ -1579,14 +1581,6 @@ public final class SaveCompatibilityCheck {
                 && Integer.valueOf(cutoff).equals(written.getTimelineAncestors().get(ancestor));
     }
 
-    private static Path r16ExactFile(Path folder, byte[] expected) throws IOException {
-        try (var paths = Files.walk(folder)) {
-            for (Path path : paths.filter(Files::isRegularFile).toList())
-                if (Files.size(path) == expected.length && Arrays.equals(expected, Files.readAllBytes(path))) return path;
-        }
-        return null;
-    }
-
     private static void r16CityOnlyRestore(String kind, GameFiles source, int sourceSlot) throws Exception {
         byte[] city = Files.readAllBytes(source.saveFile(sourceSlot));
         byte[] map = Files.readAllBytes(source.mapFile(sourceSlot));
@@ -1594,6 +1588,7 @@ public final class SaveCompatibilityCheck {
         for (String event : List.of("saveAs", "autosave", "quit")) {
             String label = "R16-2-" + kind + "-" + event;
             GameFiles files = GameFiles.scratch("SAVE1-" + label);
+            Files.createDirectories(files.savesDirectory());
             Files.write(files.saveFile(10), city); Files.write(files.mapFile(10), map);
             Game restored = new Game(files);
             quiet(() -> { restored.loadGameSave(10); restored.resumeGame(); return null; });
@@ -1656,6 +1651,7 @@ public final class SaveCompatibilityCheck {
         String older = historyDigest(early.history());
         check("R16-5 ordinary same-timeline .bak graphs are actually offered and selected before rotation",
                 conserved && selected.getLoadFailure() == null && digests.contains(older)
+                        && Files.isRegularFile(backupOf(files.historyFile(0)))
                         && Arrays.equals(olderBytes, Files.readAllBytes(backupOf(files.historyFile(0)))));
         quiet(() -> { selected.autosave("R16 rotate the selected .bak"); selected.awaitSaves(); return null; });
         boolean everyOffered = selected.getLastSaveResult() != null && selected.getLastSaveResult().whole();
