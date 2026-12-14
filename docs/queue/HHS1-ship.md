@@ -20,9 +20,9 @@ cell's, everyone else's against a full basket.
 At 1536 x 958 an ordinary family's books are one frame on either half: savings, a card balance, a student
 loan being repaid, shares, seven fee parts, a plan held to what they could pay for. So are a well-off family's,
 with money abroad, paper and bonds besides. A ledger with every line at once (all eight fee parts too) scrolls
-at 958. At 1536 x 864 the room is 598 px, so the ordinary family's card scrolls there on either half (651 px on
-the statement, the shorter), and the scroller stops above the console. The card follows the window's width and
-height while the clock stands.
+at 958. At 1536 x 864 the room is 598 px. That family's card scrolls there on either half (651 px on the
+statement, the shorter), and the scroller stops above the console. A family with fewer lines in its flow draws
+the flow shorter, from the room, and fits. The card follows the window's width and height while the clock stands.
 
 The basket says its true sources, in Wide too:
 - the full basket is the basket;

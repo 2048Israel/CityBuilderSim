@@ -388,3 +388,8 @@ All are OK on this tree. KeptCheck's new month is a comparison, with no mutation
 
 Suite cost of delta 5: 12d 6.3 s on the laptop, from 2.7 s. That buys 864 on both halves, the narrowed window,
 the well-off family and two outside kinds' notes.
+
+Pictures, delta 5 (`cbs\studies\2026-12-13\HHS1-pictures`, never committed; the first build's are in `first-build\`).
+Both pairs are on main ece4ac632, month 302 of PagePictures' playtest, with the most common household open. In
+that played city the family's card is one frame at 1536 x 864 too, on the flow: its flow has few labels, so it is
+drawn shorter, from the room (`booksFlowTall`). 12d's family has more labels and cannot shrink.
