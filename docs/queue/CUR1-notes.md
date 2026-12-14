@@ -56,7 +56,7 @@ Jerus, 2026-12-13 (desk chat): "Basically say every 150 years or something, if o
 
 ## Left, and why
 
-- **The twins still part at dust level, HCT2's class.** DenominationCheck's town reformed by an exact 16 (`target/probe/Cur1Small.java`, never committed) parts in the second month only below 1e-15 of its money. Examples: an estate's `listedVacant` is 2.9e-21 against 0, lease funding halves sit near 1e-19, and one cohort's late loan is 1.7e-10 apart. These are absolute dust floors in the housing market that no unit follows. They part the twins as rounding does: HCT2's decade rows stay at main's size (output 6.36e-5 apart), and LongPlaytest's single path still leaves main's around m1876. That is older than this batch and broad; whether the reform moves cities rather than paths is the 80's question.
+- **The twins still part by rounding, HCT2's class.** On the played city the first parting left after the trace's mends is a bond residue kept in one twin and dropped in the other (the trace, 3). DenominationCheck's town reformed by an exact 16 (`target/probe/Cur1Small.java`, never committed) parts in the second month only below 1e-15 of its money: an estate's `listedVacant` is 2.9e-21 against 0, lease funding halves sit near 1e-19, one cohort's late loan is 1.7e-10 apart. These are absolute dust floors that no unit follows (6-10, ruled to stand). HCT2's decade rows stay at main's size. The 16 pairs judge whether the parting moves cities or only paths (the trace and the pairs, below).
 - `PriceIndex.MIN_BASE` (1e-9) is an absolute floor under the index's bases. A twin reformed four zeros past an uninflated city reached it: DenominationCheck 3b's first draft parted at 5% on the price level.
   - A real automatic reform never takes a city below its founding magnitude: by the rule, after a date its figures are 1-10 times the founding's.
   - The button alone can reach the floor, by lopping 10^9 off a city whose prices never rose. That is a pre-existing limit and not this batch's. 3b uses the one zero a real date drops.
@@ -82,7 +82,7 @@ The bar: a finding is mended if a player would notice it. Each mend has a fixtur
 
 1. **Mended.** The treasury's last close, its raised and repaid and its surplus are divided in a reform (`reformCurrency()`). Left in the old money, a reform by a hundred opened the next month's bridge on the old balance and paid a hundred times the surplus-share grant (TaxPolicy:745). DenominationCheck #1: the close, the flows and the grant over the factor.
 2. **Mended.** DenominationCheck's button twin is a control again: no automatic reform forced on it, the decade back to main's 88 months at the button's factor (its seven decade rows read main's known HCT2 values to the digit). The moneys' own reform is checked on its real date instead: LongPlaytest saves the played city at m1799 and plays two copies 14 months across m1801, on and off, every month compared (people, index, GDP, rent, rate, cash, debt, deposits), held to 1e-9 the month before, the date's month and the month after; the switch off holds the unit and tells nothing; the reform is told once, in its month. DenominationCheck's plain bus town holds the switch and the notice inside a skip.
-3. **Mended.** HistorySave rounds a fresh money figure on the founding money's grid (`money2` = round2(v x unit) / unit; FX four places, shelf prices six), the grid a rebase keeps, so old and new entries follow one rule and an FX rate never rounds to zero sooner than at the founding. The history saves its unit. DenominationCheck #3: the month after a reform within a founding cent, the rollover's month of spending and the fund's year at 1e-9.
+3. **Mended.** HistorySave rounds a fresh money figure on the founding money's grid (`money2` = round2(v x unit) / unit; FX four places, shelf prices six), the grid a rebase keeps, so old and new entries follow one rule and an FX rate never rounds to zero sooner than at the founding. The history saves its unit. DenominationCheck #3: the month after a reform within a founding cent, the rollover's month of spending and the fund's year at 1e-9. A rate keeps four places from a tenth up, as before to the bit, and four significant figures under it (`rate4`, the world's moneys and the city's own alike), so a positive rate never records as nought at any size: EP1b's review found the century file's early euro and yuan recorded as 0. MoneyReformCheck, red with four places alone.
 4. **Mended** with 11. LongPlaytest's minimum borrowing (5000 x FACTOR) and its .01 FX floor are founding money in today's unit (`LongPlaytest.founding()`); the US-dollar ask stays in US dollars, which the model keeps in founding units.
 5. **The evidence** (below): the trace and the 16 pairs.
 6.-10. **Ruled: the guards stand** (HomeMarket, RealEstate, PriceIndex, HouseholdBalance, Education, Exchange, LoanPackage, Bank, CentralBank, BondMarket, FundLedger, AutoBuilder, Game), as they stood at the founding, no blanket scaling; the pairs judge whether they bias a reformed city (below).
@@ -92,18 +92,50 @@ The bar: a finding is mended if a player would notice it. Each mend has a fixtur
 14. **Mended.** A skip's report goes into the new unit with the city (`TimeSkipReport.redenominate()`), so its change and sums read one unit. A replayed month reads the recording's history put back in its own unit (`HistorySave.inUnit()`, ReplayCity). DenominationCheck (the skip) and ReplayCheck (a month before a reform).
 15. **Mended.** The year book divides a nation's rate when the dollar alone drops zeros (a money is three capitals), and the US price index, a ratio, is never divided (YearBook, HistoryScreen, TradeScreen). MoneyReformCheck.
 
+## The trace and the pairs (REV-CUR1 5)
+
+**The trace.** LongPlaytest saves the played city at m1799 (`-Dplaytest.twins`; its prices 252 times the founding's, two zeros at the date). The probe loads it twice, sets the switch on in one, and walks every number of both cities after each step of months 1801 and 1802 (`target/probe/Cur1Date.java` with `Cur1Walk.java`, hooks on the month's statements; never committed). The first decisions that differed, in order:
+
+1. **The builder's payback year** (`AutoBuilder.paidMonths`), read at the pass in the date's month. It was left in the old money, so `paid()`'s lesser of the month and the year read the month alone, for a year. Behind it, **the national accounts' bus fares and bill** (`transitFares`, `transitSpending`) and the write-offs added back were also left in the old money: the month's revenue read 2.33 times over. Mended in 2d92ddf91. AutoBuildCheck 12 and the bus towns' accounts rows are red with the mends taken out.
+2. **The homes' power tariff.** The strike in the reform's month reads the last dispatch's rows, and the reform had left each row's running cost a kWh (`PowerDispatch.Row.marginal`) in the old unit. The struck plants' running cost read 100 times over and the homes' cost of service 10.6 times. The played city's rate case was heard that month, so the tariff, and every home's bill, ran 1.62 times for a year. Mended in d28108205: the rows are scaled along with what they earned. HomePowerCheck 12 is red with the mend taken out. With the mend the twins hold at m1802 (1,270,105 people each); before it they parted there by 16 people.
+3. **Rounding, left.** The first parting that remains is in the households' bond holdings in the date's month. A cell that sells the whole of a bond keeps the subtraction's residue in one twin (4.7e-24 of face a household) and drops it in the other (`BondMarket.Settle.settle()`, `max(0, face - q / households)`). This is neither a floor nor a unit: it is the last bit of a division by a hundred, which is not exact in binary. It is the ruling's case: the law cannot be exact through a chaotic city.
+
+**The pairs.** Sixteen seeds of the ensemble's runner (AUTO2, 2,400 months), each played with the switch on (d28108205) and off (60761e566, `-Densemble.moneyReform=off`; the mends since act only inside a reform, so it is the same model). All 16 pairs are identical to m1800. Each AUTO2 city drops one zero at the date. Output is in founding money (on's times ten). Ratios are on over off:
+
+| seed | people m2000, on | ratio | people m2400, on | ratio | output m2000 ratio | output m2400 ratio | first month apart |
+|---|---|---|---|---|---|---|---|
+| 0 | 1728460 | 0.996 | 4799464 | 1.036 | 1.014 | 0.874 | 1858 |
+| 1 | 4452612 | 0.998 | 8113447 | 0.962 | 1.005 | 0.937 | 1921 |
+| 2 | 4879844 | 0.820 | 8333597 | 0.822 | 0.666 | 0.544 | 1857 |
+| 3 | 3194591 | 1.000 | 4832065 | 1.000 | 1.000 | 1.001 | 2316 |
+| 4 | 3017998 | 1.000 | 4514253 | 0.899 | 1.000 | 1.001 | 2050 |
+| 5 | 3288775 | 1.013 | 5571383 | 0.908 | 1.037 | 0.785 | 1844 |
+| 6 | 3722443 | 0.825 | 7708801 | 1.158 | 0.844 | 1.264 | 1815 |
+| 7 | 3295800 | 0.967 | 6553211 | 0.666 | 0.962 | 0.997 | 1820 |
+| 8 | 2864911 | 1.010 | 5458442 | 0.928 | 0.996 | 0.990 | 1818 |
+| 9 | 4244102 | 1.030 | 6464835 | 0.816 | 1.097 | 0.765 | 1838 |
+| 10 | 3843801 | 1.005 | 7005308 | 1.028 | 1.008 | 0.928 | 1838 |
+| 11 | 3579099 | 1.000 | 5495270 | 0.991 | 1.075 | 0.993 | 1860 |
+| 12 | 2607609 | 1.033 | 4673422 | 0.766 | 0.852 | 0.520 | 1808 |
+| 13 | 3140816 | 0.998 | 4925618 | 0.950 | 1.022 | 1.052 | 1816 |
+| 14 | 4142048 | 1.018 | 6165075 | 0.905 | 1.044 | 0.989 | 1815 |
+| 15 | 2793243 | 1.000 | 5093656 | 0.731 | 1.000 | 0.819 | 2199 |
+
+- **They part late now.** The first month whose people differ ranges from 1808 to 2316 (half by 1840). Seeds 3, 15 and 4 are identical until 2316, 2199 and 2050. Before the power mend every pair parted in 1802-1807.
+- **No lean that holds.** People, on below off, of the pairs that have parted: 6 of 13 at m2000, 8 of 13 at m2100, 6 of 14 at m2200, 12 of 15 at m2400. Output at m2400: 12 of 16. The ruling's bar (about 12 of 16) is met at m2400 alone, and the marks before it lean the other way or not at all.
+- **The traced path holds no floor to scale.** Its first parting is a rounding residue (the trace, 3), so the ruling's remedy, the floors on the traced path scaled with the unit, has nothing to act on. Left for Delta 2's judgment, with these figures.
+
+
 ## Checks
 
-- **Final** (`batch-check.sh DenominationCheck MoneyReformCheck SaveFileCheck LongPlaytest GroundSkipCheck`, on the laptop: AP14's dry run held the box): exit 3. The only reds are main's known ones: HCT2's seven decade rows in DenominationCheck and LP-G2's landlords in GroundSkipCheck. Compile, maps and Stale (0 firm) are clean.
-- **DenominationCheck 3b** is the twin law for the automatic reform: one zero at a date, in the same month and a year on at 1e-9, before the decade's inherited drift.
+- **Final:** the box run after the mends is to come (the box went to GM1's gate at 22:24); the line before the review: exit 3, main's known reds alone.
+- **The twin law on the real date** is LongPlaytest's twins (the mends, 2); DenominationCheck's button twin is a control again.
+- **Red by mutation, each mend out:** DenominationCheck #1, #3, #12, the skip and the bus towns' accounts; MoneyReformCheck 15, 4 and 11 and the rates; BorrowScreenCheck 11; ReplayCheck; AutoBuildCheck 12; HomePowerCheck 12.
 - **The bus towns** now assert the network's dial in founding money across a reform. With `redenominateFare` taken out, that row is red and nothing else is new (mutation run, `target/bc10.txt`).
 - **MoneyReformCheck** covers the rule, the count on 300 years of three worlds, the early drops, the switch, the save, the notice and section 7, the vault's page in today's units.
 - **SaveFileCheck** carries the switch off and the zeros (USD 1, ZWN 17) through a save. Its every-field twins found the founding-month reload of the fare dial.
 - **LongPlaytest restates two continuity checks in the new unit** in the month the moneys reform: the households' chain and M0's move. A ledger restates its last close the same way (check-reality). Without that they were red at m1801 on the unit alone.
-- **LongPlaytest moves (moves_playtest=yes).** On the box, main ends at 5,337,853 people at m2405 and CUR1 at 3,839,017. The paths match through m1815, where prices are exactly a hundredth, and part around m1876 (8, 10 or 11 turbines).
-  - An exact ÷2 reform parts there too (4,106,439). A 1e-13 nudge or a $1 nudge with no reform reproduces main to the digit.
-  - The fare mend does not change that path (still 3,839,017 on the box).
-  - The rest is the dust floors under "Left, and why". The 80 at the ensemble judges whether cities move or only paths.
+- **LongPlaytest moves (moves_playtest=yes).** Before the review the path matched main through m1815 and parted around m1876 (3,839,017 people at m2405 against main's 5,337,853); its twins parted in 1802 by 16 people until the power mend. The path after the mends is measured on the box with the final run.
 - **Month cost:** 13.27 yardsticks on the box (main's about 13). The laptop's 14.87 was under AP14's load and is noise.
 - **Probes** (`target/probe/`, never committed): Cur1Twin, Cur1Three (the four ways), Cur1Walk (the reflection walk), Cur1Fix (scale-and-bisect), Cur1Small (the town by an exact 16, month by month).
 
