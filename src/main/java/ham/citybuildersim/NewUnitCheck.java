@@ -2257,6 +2257,52 @@ public final class NewUnitCheck {
                         && mixedLarge == mixedExpected && exhaustiveStaffing(shops, mixedStore, 48),
                 mixedLarge + " vs " + mixedExpected);
         out.printf("   %,d sizes on the half-fitted fleet, %,d staffable in %.3f ms%n", Integer.MAX_VALUE, mixedLarge, elapsed);
+
+        forecourtStaffingBound();
+    }
+
+    private static void forecourtStaffingBound() {
+        Game town = HungerCheck.found("SCH1-forecourt-spares", Founding.defaults());
+        Sector retail = town.getSectors().retail();
+        BuildingsTemplate station = town.getBuildingManager().getTemplateByName("Filling Station");
+        int wanted = 4096 + 1;
+        int ordinary = WageBand.NONE.ordinal(), diploma = WageBand.DIPLOMA.ordinal();
+        PopulationManager people = town.getPopulationManager();
+        people.setStudying(null);
+        people.setImprisoned(0);
+        people.setOwners(0);
+        long[] posts = new long[JobType.values().length];
+        posts[JobType.NO_DIPLOMA.ordinal()] = 3L * wanted;
+        people.updateJobs(posts);
+        Arrays.fill(people.getSkilledHeads(), 0);
+        people.getSkilledHeads()[diploma] = 2L * wanted;
+        people.restoreWorkforce(2L * wanted);
+        for (WageBand band : WageBand.values()) town.getMigration().holdArrivals(band);
+
+        Sector.Staffing exact = retail.staffing(station, wanted);
+        long swept = AshbourneMendsCheck.everyCount(retail, station, 32);
+        check("the forecourt has spare diploma workers for its diploma posts and none spare for its ordinary posts",
+                exact.wanted()[ordinary] == 2L * wanted && exact.wanted()[diploma] == wanted
+                        && exact.spare()[ordinary] <= 0 && exact.spare()[diploma] >= wanted
+                        && Arrays.stream(exact.drawn()).sum() == 0 && exact.unfillable == null
+                        && exact.share == 1.0 / 3 && !exact.passes() && swept == 0,
+                Arrays.toString(exact.spare()) + " spare, share " + exact.share + ", small sweep " + swept);
+        List<Sector.StaffingWork> searches = new ArrayList<>();
+        town.watchOrders(new BusinessInvestment.OrderWatch() {
+            @Override
+            public void staffingSearched(Sector sector, BuildingsTemplate template, Sector.StaffingWork work) {
+                if (sector == retail && template == station) searches.add(work);
+            }
+        });
+        long found = retail.staffableCount(station, wanted);
+        town.watchOrders(null);
+        // After checking 4097, bisect [1, 4096]. Each right half above 32 splits
+        // into spans with lo/hi >= 2/3 before the eight-count scans. At most hi
+        // workers can fill at least 3*lo posts, so those spans miss the 80% gate.
+        check("the forecourt search excludes the large no-pass spans and keeps the exact answer",
+                found == swept && searches.size() == 1 && searches.get(0).candidates() <= 1 + 32
+                        && searches.get(0).candidates() + searches.get(0).excludedQuantities() == wanted,
+                found + " staffable, " + searches);
     }
 
     private static Game earlyShops(String label, int count, int months) throws Exception {

@@ -804,7 +804,10 @@ public abstract class Sector implements Shipper {
             double required = 0, available = 0;
             for (int b = bands.length - 1; b >= 0; b--) {
                 required = Math.nextDown(required + Math.max(0, bands[b].low()));
-                available = Math.nextUp(available + spare[b]);
+                // Existing posts have already used the cascade. Only this band's new posts can
+                // take its remaining spare workers. Unused arrivals may still step down.
+                double wanted = Math.max(0, bands[b].high());
+                available = Math.nextUp(available + Math.min(spare[b], wanted));
                 // These posts can take spare workers of their own bands and no more than the whole draw.
                 // A shortfall beyond the permitted share of even the largest crew excludes the whole range.
                 if (required - available - drawn > (1 - MIN_STAFFABLE_TO_ORDER + DRAWN_SHARE_GRID) * upper) return false;
