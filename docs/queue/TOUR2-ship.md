@@ -2,17 +2,15 @@
 ## changelog
 ### {next} — TOUR2, the tutorial in eight cards — 2026-12-13, ready, see docs/queue/TOUR2-notes.md
 The tutorial is eight short cards where it had eighteen stops: build, investors, automatic
-building, borrow, rules, warnings, the rest of the rail, go. Each card has an icon, a title,
-a sentence or two, chips and progress dots, and stands beside its control. Automatic
-building's card has the real switch, marked RECOMMENDED; it stays off until the player turns
-it on. The thirteen rail stops are one card of eleven entries, Finances among them. The last
-card's "Start the city" starts the clock, and a × or Esc leaves at any card. Replayed, it
-opens Build on its Overview and leaves every page as it was; a held key acts once, a
-right-click not at all, and at the demo's cap the closing screen stays. Tutorial is a row of
-the menu's column; with no save file, the start screen opens on "Start with the tutorial",
-big and blue, and a city founded from it starts on card 1. Where the game differs from
-Jerus's pictures: Lending rules for Interest rate (the rate is the Bank's), police among the
-six, the switch as it stands, a × to leave, the city's own figures (in the notes). No save change.
+building, borrow, rules, warnings, the rest of the rail, go. Each has an icon, a title, a
+sentence or two, chips and dots, beside its control. Automatic building's card has the real
+switch, marked RECOMMENDED, off until the player turns it on. The thirteen rail stops are one
+card. "Start the city" starts the clock; a × or Esc leaves at any card. Replayed, it leaves
+every page as it was. A held key or a double-click acts only on the screen it began on, a
+right-click not at all. Tutorial is a row of the menu; with no save file the start screen
+opens on "Start with the tutorial", big and blue, into card 1. Where the game differs from
+Jerus's pictures: Lending rules for Interest rate, police among the six, the switch as it
+stands, a ×, the city's own figures (in the notes). No save change.
 
 ## cost
 Display only. No simulation and no played months were added to the month. FirstHourCheck's

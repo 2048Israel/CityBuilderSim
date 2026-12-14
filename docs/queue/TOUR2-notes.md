@@ -315,3 +315,61 @@ Each fixture in FirstHourCheck, red on ad5e0dee6 (the mends held back, one run: 
    the words are "Found your own and choose its opening policies." theMenu: red on the old words.
 4. [x] P2: the departures list gains Continue's save time and the button's height; the button is now the
    picture's 96 px (it fits; nothing argued for 88).
+
+## Review 3 (REV-TOUR2 delta 3 on df984bf4d): FIX, 4 P1 + 1 P2, one fence
+
+The five were one class, a press begun on one screen acting on the next, and the third round of it.
+So it is closed once, at its source: `ui/InputFence.java`, a filter on the stage itself, which hears
+every key and pointer press before the scene and any control does (UserInterface, "THE INPUT FENCE").
+- It rises when the window changes: `clearMenu()` on a new screen (the start screen, the founding page,
+  the opening policies, the menu are all screens through it), the tour's cards, its offer, its switch's
+  redraw and its end, and the quit dialog opening and closing.
+- While up it holds back a key's repeats, a key pressed while another is down, a press while a mouse
+  button is down, a click whose press came before, and a second click (a count above one), with the
+  release-made click and the drags that follow each.
+- It falls at a fresh press with every key up and no button down, and that press acts.
+- Releases always pass (the pan keys and the clock's held press track them); a button armed before the
+  change, by a click or by Enter or Space on the focused button, is disarmed instead. Modifiers do not
+  count. A window that loses the focus forgets what was down. It keeps no node of the screen before.
+- The single guards are gone: Tour's held set and heldEnter, OpeningPolicies' enterHeld, heldEnter and
+  released, the switch's click count. Pieces' kept button (TXS1's) and BottomConsole's tiles, which
+  take one click of a double-click on the same screen, are not this class and stay.
+
+The five, each a pair of section 8's table:
+1. [x] P1 double-click "Start with the tutorial" at 1536 x 864, the second click on Insane: START/DOUBLE.
+2. [x] P1 double-click Tutorial over Build's panel, the second press on card 1's ring: MENU/DOUBLE.
+3. [x] P1 Enter held off the last card, replayed from Build with an order pending, built it: LAST/ENTER;
+   Right held off it raised the speed: LAST/RIGHT.
+4. [x] P1 Enter or Esc held on New city's opening policies answered the offer: POLICIES/ENTER, POLICIES/ESC.
+5. [x] P2 double-click on the last ring's Play fallback started and paused the clock: LAST/DOUBLE.
+Also: theMenu asserts the new player's button at least MENU_FACE_BIG (96 px) high, not only taller than New city.
+
+FirstHourCheck section 8 is the table: 11 changes of screen on the tutorial's path by a held Enter, a held
+Esc, a held Right and a double-click, 44 pairs. 28 are played on three windows walking the
+path; the other 16 are named "no pair" with why (Enter on the start screen presses its button at
+its release; Esc on the founding page is its way back; Right does nothing on the founding page, the
+opening policies or the offer; the key is another change's own). A pair is the change made by the
+input's first half (the key's own press, or the key pressed where it does nothing and held through a
+click on the change's button, or the first click), then the key's repeats and release, or a second
+click at the same point with a count of two, on what came; nothing a stray press could change
+(FirstHourBench.mark(): the screen, the tour, the clock and speed, automatic building, decisions, the
+preset, Build's orders, what is built) may change. Where the change is the key's own, its after-state is
+asserted too (Enter takes the offer to card 1 on Build, Esc skips a card or the offer onto the map, Enter
+at automatic building's card turns it on, Right leaves it off with no decision), so the old held-key
+fixtures folded into it: section 4's keysOfTheOffer (two windows), and section 5's Enter and Right
+windows at the switch and its double-click.
+
+Red before the fence: `-Dcbs.fence.down=all` plays each pair again, its walk run to it, with the fence let
+down before its second half (FirstHourBench.letFenceDown). 21 went red, each with its own
+fault (three laptop runs on df984bf4d plus these edits: `all`, then the seven whose expectation the
+first version read too late). The other 7 are INERT at 1536 x 864: a double-click whose second click
+lands on the tour's or the offer's shade, the map, or a row of the opening policies, none of which takes
+a click. They are played all the same, and every pair, inert or not, must be held back by the fence
+itself (InputFence.heldBack() rises), so no control's own guard could pass it.
+NewGameCheck 19 names the fence's five fields as the window's: a key or the button held down is the
+player's hand on the window, and a new city raises the fence all the same.
+
+Departures:
+- The fence also rises on the quit dialog, which the brief did not list; it is a popup.
+- A deliberate second click inside the double-click time, on the screen the first opened, is held back:
+  that is a double-click by the system's count. The next click acts.
