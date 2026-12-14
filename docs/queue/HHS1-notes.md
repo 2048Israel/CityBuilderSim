@@ -403,3 +403,5 @@ Checks, delta 5, after merging main ece4ac632 (QUEUE.md only). The box was gatin
     care node.
   - UX20's panel case month with the cell open is OK. Section 114's household books took 18.9 s on the laptop.
     The new month was not timed apart: it is one month and one page built new, like each of UX20's months.
+- Main then took TXS1-B (0.9.336: Taxes' page, a line of Pieces, KeptCheck's Taxes dials), merged at 91014a9a4. It
+  touches nothing the books draw. `--fast` after it is clean; the three harnesses above ran before it.
