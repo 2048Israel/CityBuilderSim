@@ -10,6 +10,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Supplier;
+import javafx.application.Platform;
 import javafx.collections.ListChangeListener;
 import javafx.event.Event;
 import javafx.event.EventDispatcher;
@@ -76,9 +77,12 @@ final class InputFence {
     private List<String> gestureLook = List.of();
     private Object gestureMeaning;
 
-    /** The buttons whose press was held back, until their release; those whose click is to be held back; and those let go whose click is still to come. */
+    /** The buttons whose press was held back, until their release; those whose click is to be held back; and those let go whose click is still to come (in the turn of their release, as the scene sends it). */
     private final EnumSet<MouseButton> pressesHeld = EnumSet.noneOf(MouseButton.class), clicksHeld = EnumSet.noneOf(MouseButton.class),
             clicksDue = EnumSet.noneOf(MouseButton.class);
+
+    /** Releases heard: a click still due lapses when the turn of the last release is over, as one that came by another road (a handler called by hand) never comes. */
+    private int releases;
 
     /** How many presses the fence has held back since it was made: what a harness reads to see it worked. */
     private int heldBack;
@@ -178,7 +182,11 @@ final class InputFence {
                 clicksHeld.add(button);
                 return true;
             }
-            if (w == gestureWindow) clicksDue.add(button);
+            if (w == gestureWindow) {
+                clicksDue.add(button);
+                int at = ++releases;
+                Platform.runLater(() -> { if (releases == at) clicksDue.clear(); });
+            }
             return false;
         }
         if (type == MouseEvent.MOUSE_CLICKED) {
