@@ -10,7 +10,7 @@ import java.util.TreeMap;
  * The moneys reforming themselves (CUR1, MoneyReform): the rule, the units and
  * how often it fires on the real world, without a city. The city's half, that
  * the automatic reform is a change of units and nothing else, is
- * DenominationCheck's twin (its section 3b).
+ * LongPlaytest's twins across the real date (REV-CUR1 2).
  *
  * WHY THIS EXISTS. Jerus, 2026-12-13: "every 150 years or something, if one
  * keeps it enabled in settings, all the currencies including yours adjust".
@@ -30,6 +30,9 @@ import java.util.TreeMap;
  *   7. a page says today's units: the vault's page after the dollar's reform
  *      shows the model's US$ over the unit and the city's money untouched,
  *      while the model's own figures do not move.
+ *   8. after the review (REV-CUR1 15, 4 and 11, 3): the year book's foreign
+ *      series in today's units, the playtest's floors in founding money, and
+ *      a rate in the history kept to its figures at any size, never nought.
  */
 public class MoneyReformCheck {
 
@@ -157,6 +160,7 @@ public class MoneyReformCheck {
         pageInTodaysUnits();
         yearBookUnits();
         playtestInFoundingMoney();
+        ratesNeverNought();
 
         out.println();
         if (fails == 0) {
@@ -218,6 +222,25 @@ public class MoneyReformCheck {
         close("...and the market's gap to fair and the months of cover are not moneys",
                 YearBook.inTodaysUnits("fxMarket", founding, r)[1] + YearBook.inTodaysUnits("fxCover", founding, r)[1], 2 * founding[1], 0);
         close("...while the dollars themselves are a hundredth", YearBook.inTodaysUnits("reservesUsd", founding, r)[1], founding[1] / 100, 1e-12);
+    }
+
+    /**
+     * A rate in the history never records as nought (REV-CUR1 3; EP1b's century file): four places from a tenth up, as before to the bit,
+     * and RATE_DIGITS significant figures under it, so the early euro and yuan in today's money, a few hundred-thousandths, keep their
+     * figures; the city's own on the founding money's grid at any unit the same.
+     */
+    static void ratesNeverNought() {
+        out.println("\n--- a rate in the history keeps its figures at any size, and never records as nought ---");
+        boolean same = true;
+        for (double v : new double[] { 0.1, 0.7335616661, 1.25, 7.123456789, 1234.56789 }) same &= HistorySave.rate4(v) == Math.round(v * 10000.0) / 10000.0;
+        assertTrue("from a tenth up a rate is kept to four places, as before, to the bit", same);
+        double tiny = 0.0000347;
+        close("a rate of a few hundred-thousandths keeps its four figures, not nought", HistorySave.rate4(tiny), tiny, 0);
+        close("...and a few hundredths keeps four figures, not two", HistorySave.rate4(0.0123456), 0.01235, 0);
+        close("the city's own rate on the founding grid, after a reform by a million, is its founding figure over the unit",
+                HistorySave.rateOnGrid(tiny / 1e6, 1e6), tiny / 1e6, 1e-12);
+        assertTrue("...and a rate of nought stays nought, a figure that is not a number is kept as nought",
+                HistorySave.rate4(0) == 0 && HistorySave.rate4(Double.NaN) == 0);
     }
 
     /**

@@ -861,7 +861,7 @@ public class HistorySave {
         WorldMoneys moneys = game.getWorldMoneys();
         if (moneys != null) {
             for (String code : WorldMoneys.EIGHT) {
-                if (!code.equals(Nations.DOLLAR)) worldMoney.computeIfAbsent(worldRateKey(code), k -> new ArrayList<>()).add(round4(moneys.rate(code)));
+                if (!code.equals(Nations.DOLLAR)) worldMoney.computeIfAbsent(worldRateKey(code), k -> new ArrayList<>()).add(rate4(moneys.rate(code)));
             }
             worldMoney.computeIfAbsent(WORLD_CYCLE, k -> new ArrayList<>()).add(round6(moneys.cycle()));
             worldMoney.computeIfAbsent(WORLD_RISK_OFF, k -> new ArrayList<>()).add(round6(moneys.riskOff()));
@@ -1225,11 +1225,27 @@ public class HistorySave {
      * before a reform on, so one rule holds for both. WHY: the fresh months were rounded to today's cents and the old ones
      * rebased exactly, so a reform by a hundred recorded every month after it to a founding dollar, and the rollover and
      * the fund (Game.monthOfSpending(), surplusOverLastYear()) read those months: even a reform by two moved their
-     * inputs. Rates are kept to four founding places for the same reason, and a rate a reform divided past them no longer
-     * records as nought. At a unit of one each is the rounding it replaced, to the bit.
+     * inputs. Rates are kept to four founding places for the same reason (rateOnGrid()), and a rate a reform divided past
+     * them no longer records as nought. At a unit of one each is the rounding it replaced, to the bit, for any rate from a tenth up.
      */
     private double money2(double v) { return round2(v * unit) / unit; }
-    private double money4(double v) { return round4(v * unit) / unit; }
+    private double money4(double v) { return rateOnGrid(v, unit); }
+
+    /** The fewest significant figures a rate keeps below a tenth, where four places would keep fewer (REV-CUR1 3; EP1b's century file). */
+    static final int RATE_DIGITS = 4;
+
+    /**
+     * A rate to four places, or below a tenth to RATE_DIGITS significant figures: a positive rate never records as nought, at any size.
+     * WHY: four places alone recorded a rate under half a ten-thousandth as 0, and the century file's early euro and yuan, in today's
+     * money, are such rates. From a tenth up it is round4, to the bit.
+     */
+    static double rate4(double v) {
+        if (v == 0 || !Double.isFinite(v) || Math.abs(v) >= 0.1) return round4(v);
+        return new BigDecimal(v).round(new MathContext(RATE_DIGITS)).doubleValue();
+    }
+
+    /** ...a rate in the city's money, on the founding money's grid at a unit (founding money per one): rate4 of its founding figure, back in the unit. */
+    static double rateOnGrid(double v, double unit) { return rate4(v * unit) / unit; }
     private double money6(double v) { return round6(v * unit) / unit; }
 
     /**
