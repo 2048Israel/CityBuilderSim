@@ -25,7 +25,8 @@ on 22af66062, the box quiet; with section 10 (the fence's two rules, one fixture
 5's eight, on section 9's window: 10 s of it on the laptop, replacing nothing, the harness still 26 s
 under main's), 166 s on the box beside CUR1's two checks; with review 7's corner (the tour replayed to its last
 card: section 9 19 s to 30 s on the laptop, replacing nothing), 186 s on the box beside CUR1's and MKT1's four
-checks, on 0.9.336. Laptop on main 89589fa9c: DemoCapCheck
+checks, on 0.9.336; review 8 took the replay out for eight clicks on the ring's line and corners (section 9 25 s on
+the laptop), 178 s on the box beside 26 picked checks. Laptop on main 89589fa9c: DemoCapCheck
 115 s on main, 117 s here. No harness added.
 
 ## pending

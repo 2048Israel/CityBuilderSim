@@ -584,3 +584,30 @@ Red by one-site mutations (each file copied, javac apart in /tmp, sections 9 and
 Checks, merged with main at 0.9.336 (TXS1-B; only the generated indexes conflicted, main's taken and the maps
 regenerated): the box pick, 27 harnesses, green; FirstHourCheck 186 s beside CUR1's and MKT1's four checks. Sections 9
 and 10 alone on the laptop: 30 s and 10 s, 0 red (section 9 was 19 s; the corner's replay of the tour is the rest).
+
+## Review 8 (REV-TOUR2 delta 8 on 4afc06e02): FIX, 1 P1 + 1 P2
+
+The review confirmed the JavaFX claim of review 7 (every filter on a node runs after one consumes; MOUSE_RELEASED is
+sent before MouseEvent.ANY), and that the detached release, the quick re-press and the bench's retarget hold.
+
+1. [x] P1 only the ring's opening is the card's button. A press 1 px inside the box was on the 2.5 px line, and
+   ringBox.contains took it: it ended the tour and started the clock, and on card 3 it could turn automatic building on.
+   Tour.inOpening is the opening inside the line: the box inset by half of RING_WIDTH, its corners rounded as the line's
+   inner edge is (RING_RADIUS less half of RING_WIDTH). A press on the line or in the box's corners lands in the tour's
+   layer and does nothing. Section 9: the eight points of ringPoints off the middle (the sides 1 px in, the corners 2 px
+   in) each clicked on the last card, which stays on show with the clock still and no press held; the middle still ends
+   the tour. Review 7's replay (the tour run again to its last card, clicked at a corner, which had to end the tour) is
+   gone: that press now does nothing. What it held, a consuming layer that goes in its own press, is a scratch fixture in
+   section 10: a layer over the window whose filter consumes every pointer event and takes the layer out on the press,
+   released with no button left counted down.
+2. [x] P2 UserInterface.holdPresses lets go on WINDOW_HIDDEN too, so a window closed (Stage.close hides it) with a
+   button down and the focus already gone keeps no chain of release filters. Section 10: a scratch spot pressed and left
+   down, WINDOW_HIDDEN fired at the stage: one release filter on the spot before, none after, no press held.
+
+Red by one-site mutations (each file copied, javac apart in /tmp, sections 9 and 10 by a driver):
+- the opening read as the whole box again (ringBox.contains): 1 red, the eight points (all eight moved the tour).
+- no WINDOW_HIDDEN handler: 1 red, the hidden window's ("1 filters while down, held 1, 1 filters after").
+- the release filter on the press's node alone, as at delta 6: 1 red, the consuming layer's.
+
+Checks: sections 9 and 10 alone on the laptop, 25 s and 11 s, 0 red (section 9 was 30 s with the replay). The box pick
+on c700dbb66, 27 harnesses, green; FirstHourCheck 178 s (186 s at review 7).
