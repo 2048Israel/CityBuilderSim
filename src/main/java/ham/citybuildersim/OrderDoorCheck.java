@@ -380,10 +380,75 @@ public class OrderDoorCheck {
         check("the native retry chooses the exhaustive paid-invoice winner at every small cap and the deep cap, conserving cash and debt", exact);
     }
 
+    /** Cheap local material is unavailable, so the winner imports it and borrows part of its invoice. */
+    static void importedInvoiceBounds() throws Exception {
+        out.println("--- 5. Imported materials and a finite loan at the order door ---");
+        Game game = InvestCheck.groceryOrderCity();
+        BuildingManager bm = game.getBuildingManager();
+        BuildingsTemplate store = bm.getTemplateByName("Small Grocery Store");
+        String sector = store.getSector();
+        EconomyManager economy = game.getEconomyManager();
+        BusinessDebtManager credit = economy.getBusinessDebtManager();
+        GoodsMarket material = game.getMarkets().get(Good.MATERIALS);
+        double shell = bm.nonMaterialCost(Fitout.of(game, store, 1));
+        double materials = store.getConstructionMaterials();
+        material.setLocalPrice(.01 * shell / materials);
+        double landed = 8 * shell / materials;
+        for (int i = 0; i < 8; i++)
+            material.setWorldPrices(landed / material.getExchangeRate() - material.freightChange(), material.getWorldExportSet());
+        game.getSectors().materials().setStock(Good.MATERIALS, 0);
+        bm.setConstructionMaterials(0);
+        game.getBusinessInvestment().setOrderWaitOutput(null);
+        game.getLandManager().setPricePerSqFt(shell / store.getLandSqFt() / 100);
+        int requested = 96;
+        double[] invoices = new double[requested + 1];
+        for (int n = 1; n <= requested; n++) invoices[n] = door(game, store, n);
+        double target = (invoices[8] + invoices[9]) / 2;
+        credit.setAssets(sector, target * 10);
+        credit.setCapitalRule(Double.POSITIVE_INFINITY, false);
+        credit.setProjectBudget(target / 4);
+        double room = credit.projectFundingCeiling(sector);
+        var retail = game.getSectors().retail();
+        retail.setStoreSellPrice(retail.getFoodPrice() + invoices[requested] / retail.unitsOf(store));
+        economy.setSectorCash(sector, target - (room - BusinessDebtManager.feeOn(room))
+                - raise(game, sector, invoices[requested]) - economy.getForeignAssets(sector));
+
+        Game.FundingRetry[] retry = new Game.FundingRetry[1];
+        double[] till = {0};
+        long[] carried = {0};
+        game.watchOrders(new BusinessInvestment.OrderWatch() {
+            @Override public void invested(BusinessInvestment.Decision d, double cash, double each, Game.Afford found) {
+                till[0] = cash;
+                carried[0] = found.quantity();
+            }
+            @Override public void fundingRetried(BusinessInvestment.Decision d, Game.FundingRetry work) {
+                retry[0] = work;
+            }
+        });
+        double principal = credit.getPrincipal(sector);
+        consider(game, new BusinessInvestment.Decision(sector, store, requested, "imported invoice bound", true));
+
+        int best = 0;
+        for (int n = 1; n <= requested; n++) {
+            double need = invoices[n] - till[0];
+            if (need <= Game.SHORTFALL_DUST * Math.max(1, invoices[n]) || Game.grossedForFee(need) <= room) best = n;
+        }
+        long actual = bm.getStack(store).getUnderConstruction();
+        out.printf("  %,d asked, %,d carried, %,d funded (exhaustive %,d), till %.4f, room %.4f, %s%n",
+                requested, carried[0], actual, best, till[0], room, retry[0]);
+        check("the imported-material order borrows for the exhaustive largest passing count", ground(game, store, requested)
+                && carried[0] == requested && actual == best && best == 8 && room > 0 && invoices[best] > till[0]
+                && near(credit.getPrincipal(sector) - principal, Game.grossedForFee(invoices[best] - till[0])));
+        check("actual supplier availability and gross loan room skip the refused counts",
+                retry[0] != null && retry[0].attempts() == 2 && retry[0].excludedQuantities() == requested - best - 1);
+    }
+
+
     public static void main(String[] args) throws Exception {
         out = System.out;
         Locale.setDefault(Locale.ROOT);   // as the ensemble plays it; the advisor's counts read "1,234"
         paidInvoiceBounds();
+        importedInvoiceBounds();
         PrintStream quiet = new PrintStream(new OutputStream() { @Override public void write(int b) { } });
         // LongPlaytest's founding reads its seed here, as the ensemble sets it; each harness has its JVM.
         System.setProperty("playtest.seed", Integer.toString(SEED));
