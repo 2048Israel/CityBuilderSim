@@ -1,4 +1,4 @@
-# PolicyPagesCheck.java - 2,365 lines · 88 methods · 26 constants · harnesses
+# PolicyPagesCheck.java - 2,378 lines · 88 methods · 26 constants · harnesses
 
 `ham/citybuildersim/PolicyPagesCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -127,7 +127,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 126 | 2240 | **type** `public class PolicyPagesCheck` | The Policy tab holds in the window: every door lands where the thing is, every page fits, and the hub says what the model holds and no other (ui/PolicyScreen, ui/PolicyBench). |
+| 126 | 2253 | **type** `public class PolicyPagesCheck` | The Policy tab holds in the window: every door lands where the thing is, every page fits, and the hub says what the model holds and no other (ui/PolicyScreen, ui/PolicyBench). |
 | 132 | 1 | `static void check(String label, boolean ok)` |  |
 | 134 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 203 | 20 | `public static void main(String[] args) throws Exception` |  |
@@ -256,15 +256,15 @@
 | 2059 | 96 | `static void researchPage(String city) throws Exception` | The page as drawn against the model, the city as it stands: the alarm, the ways in, each field's problems and levers, the lanes. |
 | 2161 | 46 | `static void researchCaused() throws Exception` | CAUSED, both sides, on the town founded the 1900 way (its founding faculty host engineering and medicine, no school hosts business or law): a grant set in a field no school hosts is drawn shut with its why, and a scho... |
 
-### 10. the staged tray in the panel (TXS1-T) (lines 2208-2365)
+### 10. the staged tray in the panel (TXS1-T) (lines 2208-2378)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 2220 | 15 | `static void trays() throws Exception` | One change staged on each page whose dials batch - Taxes, Promises > Schools and a zone's page of the Land office's Zoning here, Research at section 8's end, where the 1900 town has a grant to stage - in the panel at ... |
 | 2240 | 18 | `static void trayOn(String name, String area, String page, boolean wideToo) throws Exception` | One change staged on the page, in the panel at the laptop's window and, `wideToo`, laid wide: the tray lists it, and trayAsserts. |
 | 2264 | 9 | `static void trayAsserts(String where, boolean stacked) throws Exception` | The tray as it stands: nothing of it or of its page column past either side (PolicyBench.trayFaults), none of its words cut short, no two of its parts - words, (i)s, chips, bars, buttons - over each other; THE BUDGET ... |
-| 2279 | 36 | `static void trayOfMany() throws Exception` | Every sector's property rate staged a step on Who pays > Property, in the panel at the laptop's window: the tray shows the newest Pieces.TRAY_CHIPS_SHOWN and one chip for the earlier ones, and THE BUDGET, Apply and Di... |
-| 2321 | 26 | `static void trayFold(String where, Map<String, Double> all) throws Exception` | The earlier changes' fold (REV-TXS1-T delta 2), on the pile staged: the chip's tooltip still names each folded change after a draw that hands the chip back; pressed, the fold opens on each of them in the order moved, ... |
-| 2349 | 3 | `static List<String> trayWordsAsChips() throws Exception` | The tray's list of changes as its chips' words read (the bench's chip words, quotes aside). |
-| 2354 | 11 | `static String stageOne() throws Exception` | The page's first dial with room for a step, staged a step up (down at its top); its key, or null with no such dial. |
+| 2279 | 38 | `static void trayOfMany() throws Exception` | Every sector's property rate staged a step on Who pays > Property, in the panel at the laptop's window: the tray shows the newest Pieces.TRAY_CHIPS_SHOWN and one chip for the earlier ones, and THE BUDGET, Apply and Di... |
+| 2325 | 35 | `static void trayFold(String where, Map<String, Double> all) throws Exception` | The earlier changes' fold (REV-TXS1-T delta 2), on the pile staged: pressed, it opens on each of them in the order moved, the tray as trayAsserts has it with Apply in the window; scrolled to its foot, its last change ... |
+| 2362 | 3 | `static List<String> trayWordsAsChips() throws Exception` | The tray's list of changes as its chips' words read (the bench's chip words, quotes aside). |
+| 2367 | 11 | `static String stageOne() throws Exception` | The page's first dial with room for a step, staged a step up (down at its top); its key, or null with no such dial. |
 

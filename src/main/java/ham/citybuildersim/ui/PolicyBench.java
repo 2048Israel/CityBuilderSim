@@ -525,6 +525,33 @@ public final class PolicyBench {
         });
     }
 
+    /** The open fold scrolled to this share of its travel, 0 its top and 1 its foot, as the wheel leaves it: the fold alone laid out again. False with the fold shut or nothing in it to scroll. */
+    public boolean scrollFold(double share) throws Exception {
+        return FollowBench.fx(() -> {
+            javafx.scene.control.ScrollPane[] f = {null};
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (f[0] == null && n.isVisible() && n instanceof javafx.scene.control.ScrollPane sp && Pieces.TRAY_FOLD.equals(sp.getProperties().get(Pieces.TRAY_PART))) f[0] = sp;
+            });
+            if (f[0] == null || f[0].getContent() == null || f[0].getContent().getLayoutBounds().getHeight() <= f[0].getViewportBounds().getHeight()) return false;
+            f[0].setVvalue(f[0].getVmin() + share * (f[0].getVmax() - f[0].getVmin()));
+            f[0].layout();
+            return true;
+        });
+    }
+
+    /** The open fold's chips some of which the eye sees in its view now, by their words, in its order; empty with the fold shut. */
+    public List<String> trayFoldInView() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (n.isVisible() && n.getParent() != null && Pieces.TRAY_FOLDED.equals(n.getParent().getProperties().get(Pieces.TRAY_PART)) && seen(n) != null) {
+                    out.add(words(n).replace("\"", "").strip());
+                }
+            });
+            return out;
+        });
+    }
+
     /** The × of the tray's chip with these words clicked, among the newest or in the open fold: that change taken out of the set. False with no such chip. */
     public boolean removeTrayChip(String words) throws Exception {
         boolean[] did = {false};
@@ -877,6 +904,14 @@ public final class PolicyBench {
         act(() -> {
             for (java.util.Map.Entry<String, Double> e : values.entrySet()) frame.ui.policyScreen.stage(e.getKey(), e.getValue());
             frame.ui.redraw();
+        });
+    }
+
+    /** These changes staged with no draw of their own: the next draw (a path's button pressed) shows them. */
+    public void stageQuiet(java.util.Map<String, Double> values) throws Exception {
+        FollowBench.fx(() -> {
+            for (java.util.Map.Entry<String, Double> e : values.entrySet()) frame.ui.policyScreen.stage(e.getKey(), e.getValue());
+            return null;
         });
     }
 

@@ -2296,14 +2296,16 @@ public class PolicyPagesCheck {
                 chips.size() == Pieces.TRAY_CHIPS_SHOWN + 1 && chips.get(0).equals("+" + earlier + " earlier"), chips.toString());
         trayAsserts(where, true);
         trayFold(where, all);
-        // The same pile laid wide in a sheet too narrow for the row (REV-TXS1-T delta 2: only one change was tried at 800 px).
+        // The same pile laid wide in a sheet too narrow for the row (REV-TXS1-T delta 2: only one change was tried at 800 px), the one
+        // the fold's × took out staged again, so all of them are (delta 3): the press of Wide draws it.
+        b.stageQuiet(all);
         b.frame.pathButton("Wide");
         double[] w = b.trayGiven(NARROW_TRAY);
         int now = b.trayWords().size(), folded = now - Pieces.TRAY_CHIPS_SHOWN;
         String wide = "Who pays > Property with " + now + " staged, laid wide, its tray given " + (int) NARROW_TRAY + " px";
         chips = b.trayChips();
         check(wide + ": fixture: the sheet wide and the tray narrower than its row needs (" + (w == null ? "no tray" : Math.round(w[0]) + " of " + Math.round(w[1])) + ")",
-                "wide".equals(b.frame.mode()) && w != null && w[0] < w[1], b.frame.mode());
+                "wide".equals(b.frame.mode()) && w != null && w[0] < w[1] && now == staged, b.frame.mode() + ", " + now + " of " + staged + " staged");
         check(wide + ": ...the newest " + Pieces.TRAY_CHIPS_SHOWN + " and \"+" + folded + " earlier\" first",
                 chips.size() == Pieces.TRAY_CHIPS_SHOWN + 1 && chips.get(0).equals(Pieces.earlierWords(folded, false)), chips.toString());
         trayAsserts(wide, true);
@@ -2314,23 +2316,32 @@ public class PolicyPagesCheck {
     }
 
     /**
-     * The earlier changes' fold (REV-TXS1-T delta 2), on the pile staged: the chip's tooltip still names each folded change after a draw
-     * that hands the chip back; pressed, the fold opens on each of them in the order moved, the tray as trayAsserts has it with Apply in
-     * the window; one taken out by its own × leaves the others staged and the fold open; pressed again, the fold shuts.
+     * The earlier changes' fold (REV-TXS1-T delta 2), on the pile staged: pressed, it opens on each of them in the order moved, the tray
+     * as trayAsserts has it with Apply in the window; scrolled to its foot, its last change stays in view through the clock's redraw, after
+     * which the chip's tooltip still names each folded change, and through a change above it taken out by its own ×, which leaves the
+     * others staged and the fold open (REV-TXS1-T delta 3: a fold the press built was replaced by the next draw and jumped back to its
+     * top); pressed again, the fold shuts.
      */
     static void trayFold(String where, Map<String, Double> all) throws Exception {
         List<String> words = trayWordsAsChips();
         int earlier = words.size() - Pieces.TRAY_CHIPS_SHOWN;
         Map.Entry<String, Double> first = all.entrySet().iterator().next();
-        b.stageAt(first.getKey(), first.getValue());
-        String tip = b.trayEarlierTip(), want = "Also staged:\n" + String.join("\n", words.subList(0, earlier));
-        check(where + ": ...after a draw that keeps the chip, its tooltip still names each of the " + earlier + " earlier changes", want.equals(tip), String.valueOf(tip));
         boolean opened = b.pressEarlier();
         List<String> fold = b.trayFold(), chips = b.trayChips();
         check(where + ": ...\"+" + earlier + " earlier\" pressed opens the fold on each earlier change in the order moved, the chip saying \""
                         + Pieces.earlierWords(earlier, true) + "\"",
                 opened && fold.equals(words.subList(0, earlier)) && !chips.isEmpty() && chips.get(0).equals(Pieces.earlierWords(earlier, true)), fold + " " + chips);
         trayAsserts(where + ", the fold open", true);
+        String low = words.get(earlier - 1), top = words.get(0);
+        boolean scrolled = b.scrollFold(1);
+        List<String> seen = b.trayFoldInView();
+        check(where + ": ...fixture: the fold scrolled to its foot, its last change in view and its first out of it",
+                scrolled && seen.contains(low) && !seen.contains(top), scrolled + " " + seen);
+        b.stageAt(first.getKey(), first.getValue());
+        String tip = b.trayEarlierTip(), want = "Also staged:\n" + String.join("\n", words.subList(0, earlier));
+        check(where + ": ...after a draw that keeps the chip, its tooltip still names each of the " + earlier + " earlier changes", want.equals(tip), String.valueOf(tip));
+        seen = b.trayFoldInView();
+        check(where + ": ...through the redraw after, the fold stays where it was scrolled, its last change in view", seen.contains(low) && !seen.contains(top), seen.toString());
         String out = words.get(2);
         int had = b.stagedValues().size();
         boolean taken = b.removeTrayChip(out);
@@ -2340,6 +2351,8 @@ public class PolicyPagesCheck {
                 taken && left.size() == words.size() - 1 && !left.contains(out) && b.stagedValues().size() == had - 1
                         && after.equals(left.subList(0, earlier - 1)) && newest.subList(1, newest.size()).equals(chips.subList(1, chips.size())),
                 taken + " " + left.size() + " " + after.size() + " " + newest);
+        seen = b.trayFoldInView();
+        check(where + ": ...and the fold stays where it was scrolled, its last change in view", seen.contains(low) && !seen.contains(top), seen.toString());
         boolean shut = b.pressEarlier();
         check(where + ": ...pressed again, the fold shuts and the chip says \"" + Pieces.earlierWords(earlier - 1, false) + "\"",
                 shut && b.trayFold().isEmpty() && b.trayChips().get(0).equals(Pieces.earlierWords(earlier - 1, false)), b.trayChips().toString());

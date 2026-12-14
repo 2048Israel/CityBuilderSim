@@ -6611,7 +6611,10 @@ public final class Pieces {
         shown.addAll(chips.subList(earlier, chips.size()));
         changes.getChildren().setAll(shown);
         changes.getProperties().put(TRAY_PART, TRAY_CHANGES);
-        Region fold = tray.foldOpen ? Kept.scope("fold", () -> foldOf(hidden)) : null;
+        // The fold is made by every draw that has earlier changes, open or shut, so the same scroller is handed back through
+        // the clock's redraws and a × taken in it, and Kept holds its place (REV-TXS1-T delta 3: one built by the press, outside
+        // a draw, was replaced by the next draw, and the fold jumped back to its top).
+        Region fold = earlier > 0 ? Kept.scope("fold", () -> foldOf(hidden)) : null;
         Region money = budget == null ? null : Kept.scope("budget", () -> beforeAfter(budget, 0));
         if (money != null) money.getProperties().put(TRAY_PART, TRAY_BUDGET);
         tray.set(changes, fold, money, apply, discard);
@@ -6653,7 +6656,8 @@ public final class Pieces {
     /**
      * The earlier changes past {@link #TRAY_CHIPS_SHOWN} as one chip, "+N earlier", their words in its tooltip; pressed, it opens the
      * fold under the newest (each change in it with its own ×, REV-TXS1-T delta 2: the shared dial was the only way to take one back),
-     * and shuts it again, without a draw. The tooltip is drawn through Kept.tip, so a draw that reuses the chip keeps it.
+     * and shuts it again, without a draw: the fold the last draw made is shown or put away. The tooltip is drawn through Kept.tip,
+     * so a draw that reuses the chip keeps it.
      */
     private static Label earlierChip(TrayPane tray, List<javafx.scene.Node> hidden) {
         Label chip = chip(earlierWords(hidden.size(), tray.foldOpen), Palette.TEXT_LABEL);
@@ -6666,13 +6670,13 @@ public final class Pieces {
             e.consume();
             tray.foldOpen = !tray.foldOpen;
             chip.setText(earlierWords(hidden.size(), tray.foldOpen));
-            tray.setFold(tray.foldOpen ? foldOf(hidden) : null);
+            tray.showFold();
         });
         chip.getProperties().put(TRAY_PART, TRAY_EARLIER);
         return chip;
     }
 
-    /** The fold open: the earlier changes' chips, each with its ×, in the order moved, in a scroller under the newest no taller than {@link #TRAY_FOLD_MAX}. */
+    /** The fold: the earlier changes' chips, each with its ×, in the order moved, in a scroller under the newest no taller than {@link #TRAY_FOLD_MAX}. */
     private static javafx.scene.control.ScrollPane foldOf(List<javafx.scene.Node> hidden) {
         javafx.scene.layout.FlowPane folded = Kept.flow(8, 6);
         folded.setAlignment(Pos.CENTER_LEFT);
@@ -6728,16 +6732,17 @@ public final class Pieces {
      * laid here, the form is the width's at every layout, with no redraw, and the same nodes serve both forms (Kept).
      */
     public static final class TrayPane extends Region {
-        private Region changes, fold, budget;
+        private Region changes, fold, made, budget;
         private javafx.scene.Node apply, discard;
 
         /** Whether the earlier changes' fold is open: the tray's own, kept with it from draw to draw (Kept hands the same pane back). */
         boolean foldOpen;
 
-        /** Its parts, set at every draw (Kept: the list set whole); `fold` null while it is shut. */
-        void set(Region changes, Region fold, Region budget, javafx.scene.Node apply, javafx.scene.Node discard) {
+        /** Its parts, set at every draw (Kept: the list set whole); `made` the fold the draw made (null with nothing folded), shown while it is open. */
+        void set(Region changes, Region made, Region budget, javafx.scene.Node apply, javafx.scene.Node discard) {
             this.changes = changes;
-            this.fold = fold;
+            this.made = made;
+            this.fold = foldOpen ? made : null;
             this.budget = budget;
             this.apply = apply;
             this.discard = discard;
@@ -6751,8 +6756,8 @@ public final class Pieces {
             requestLayout();
         }
 
-        /** The fold opened (or shut, null) by its chip's press, between draws: the other parts as they are. */
-        void setFold(Region fold) { set(changes, fold, budget, apply, discard); }
+        /** The fold opened or shut by its chip's press, between draws: the last draw's fold shown or put away, the other parts as they are. */
+        void showFold() { set(changes, made, budget, apply, discard); }
 
         /** The open fold's height at a width: its chips' as they wrap there, held to {@link #TRAY_FOLD_MAX} (the rest scrolls); 0 while it is shut. */
         private double foldHeight(double width) {
