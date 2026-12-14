@@ -25467,7 +25467,8 @@ public class Game {
         double us = world.getPriceLevel();
         java.util.Map<String, Double> levels = new java.util.LinkedHashMap<>();
         WorldMoneys moneys = worldMoneys;
-        if (moneys == null) levels.put(Nations.DOLLAR, us);
+        if (levelsForTest != null) { levels.putAll(levelsForTest); levelsForTest = null; }
+        else if (moneys == null) levels.put(Nations.DOLLAR, us);
         else for (String code : moneys.codes()) {
             double rate = moneys.rate(code), start = moneys.rateAtStart(code);
             if (rate > 0 && start > 0 && Double.isFinite(rate / start)) levels.put(code, rate / start * us);
@@ -25479,7 +25480,8 @@ public class Game {
         while (cityZeros > 0 && !denomination.canLop(Math.pow(10, cityZeros))) cityZeros--;
         MoneyReform.Reform done = moneyReform.step(coming, date, cityZeros, levels);
         if (done == null) return;
-        moneyEpoch++;   // a foreign money's alone too: a sum typed in its old units is gone (REV-CUR1 delta 3, A)
+        // A sum typed in a money that moved is gone; another nation's early drop moves none the city deals in (REV-CUR1 delta 3, A).
+        if (done.touchesTheCity()) moneyEpoch++;
         if (done.cityZeros() > 0) {
             forcedReform = true;
             moneysReforming = true;
@@ -25493,7 +25495,14 @@ public class Game {
     /** The next month's start as a shared date with the city dropping this many zeros, for DenominationCheck's skip across it (the count is MoneyReformCheck's). */
     void reformTheMoneysNextMonthForTest(int cityZeros) { cityZerosForTest = Math.max(0, cityZeros); }
 
+    /** The same, with these moneys' prices against their founding's in place of the world's, for MoneyReformCheck's foreign drop alone. */
+    void reformTheMoneysNextMonthForTest(int cityZeros, java.util.Map<String, Double> levels) {
+        reformTheMoneysNextMonthForTest(cityZeros);
+        levelsForTest = new java.util.LinkedHashMap<>(levels);
+    }
+
     private int cityZerosForTest = -1;
+    private java.util.Map<String, Double> levelsForTest;
 
 }
  

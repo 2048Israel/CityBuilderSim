@@ -59,7 +59,7 @@ import java.util.List;
  *  10. THE PRESS AT SPEED. The window's own clock at 10x, 20x and 50x, the mouse down on Borrow and up again: no month lands between them,
  *      a press books nothing only where today's quote is past the tolerance of the one drawn, and most book.
  *  11. A REFORM DROPS THE MONEY TYPED and not yet sent, each draft on a line of its own: Borrow's, Trade's, a staged lever, the fund's
- *      transfer, ticket and loans, and a buyback's face (REV-CUR1 13, delta 2 4).
+ *      transfer, ticket and loans, and a buyback's face (REV-CUR1 13, delta 2 4); another nation's drop alone keeps them (delta 3, A).
  *  12. A STAGED PEG HELD DOWN lands no month until it is let go, as Borrow does (REV-CUR1 delta 2, 5).
  *  13. A REFORM UNDER A HELD PRESS refuses what was drawn in the old money (REV-CUR1 delta 3, A): the book's and the console's Buy back
  *      buy nothing and the inbox says why, the fund's Place it places nothing, the peg's step stages nothing (the last two doing their
@@ -725,6 +725,11 @@ public class BorrowScreenCheck {
         check("a draw in the same units keeps the ask, its typing and refusal, the Trade amount, the staged lever, the fund's three and the buyback's two",
                 kept.ask() == 500 && "123".equals(kept.typed()) && kept.refused() != null && kept.exchange() == 500 && kept.staged()
                         && kept.fundAsk() == 500 && kept.ticket() == 500 && kept.loans() == 500 && "123".equals(kept.face()) && "99".equals(kept.limit()), kept.toString());
+        quietly(() -> b.change(() -> g.getMoneyReform().step(g.getMonth() + 1, true, 0, java.util.Map.of("ZWL", 1e4))));
+        BorrowBench.Drafts abroad = b.drafts();
+        check("fixture: another nation's money dropped four zeros", g.getMoneyReform().zerosOf("ZWL") == 4);
+        check("...which none of them was typed in: every draft is kept", abroad.ask() == 500 && "123".equals(abroad.typed()) && abroad.exchange() == 500
+                && abroad.staged() && abroad.fundAsk() == 500 && abroad.ticket() == 500 && abroad.loans() == 500 && "123".equals(abroad.face()), abroad.toString());
         boolean[] reformed = new boolean[1];
         quietly(() -> b.change(() -> reformed[0] = g.reformCurrencyForTest(100)));
         check("fixture: the city reformed by a hundred", reformed[0]);
@@ -742,6 +747,17 @@ public class BorrowScreenCheck {
         BorrowBench.Drafts again = b.drafts();
         check("typed in the new unit, a draw keeps them again", again.ask() == 5 && "123".equals(again.typed()) && again.exchange() == 5 && again.staged()
                 && again.fundAsk() == 5 && again.ticket() == 5 && again.loans() == 5 && "123".equals(again.face()), again.toString());
+        // A page drawn after a reform by another way than the clock's (a tab opened) reads the units first (REV-CUR1 delta 3, A).
+        boolean[] behind = new boolean[1];
+        quietly(() -> b.behind(() -> behind[0] = g.reformCurrencyForTest(10)));
+        check("fixture: the city reformed by ten, no page drawn after it", behind[0]);
+        b.openBare();
+        BorrowBench.Drafts opened = b.drafts();
+        check("a page opened after it drops what was typed before it", opened.ask() == 0 && !opened.staged() && opened.exchange() == 0, opened.toString());
+        b.draft(7);
+        b.change(() -> { });
+        BorrowBench.Drafts typed = b.drafts();
+        check("...and keeps through the next redraw what is typed on it, in the new unit", typed.ask() == 7 && typed.staged() && typed.exchange() == 7, typed.toString());
 
         out.println("--- 12. no month lands while a staged peg is held down ---");
         quietly(() -> b.change(() -> g.setCurrencyRegime(ForeignAccounts.Regime.PEG)));

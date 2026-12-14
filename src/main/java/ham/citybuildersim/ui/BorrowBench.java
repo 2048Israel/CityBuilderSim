@@ -59,6 +59,12 @@ public final class BorrowBench {
         settle();
     }
 
+    /** A change to the model with no draw after it, as a skip leaves the city before a page is opened by hand. */
+    public void behind(Runnable r) throws Exception { act(r); }
+
+    /** Borrow drawn by its own screen alone, no redraw of the window around it (the frame's widening is one): a tab opened by hand. */
+    public void openBare() throws Exception { act(() -> ui.financesScreen.open("Borrow", ui.financesScreen.borrowAbroad ? "Abroad" : "At home", null)); }
+
     /* ----- the ways in ----- */
 
     /** A surface opened: Finances > Borrow as the rail's pages open, in the panel or wide; the ticket by the method the console calls. */

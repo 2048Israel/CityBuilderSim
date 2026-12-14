@@ -67,6 +67,19 @@ public final class MoneyReform {
     public record Reform(int month, boolean date, int cityZeros, Map<String, Integer> zeros) {
         /** Whether anything dropped a zero. */
         public boolean any() { return cityZeros > 0 || !zeros.isEmpty(); }
+
+        /**
+         * Whether it moves a money the player's figures are typed in: the city's own, or one of the eight it borrows, trades and pegs
+         * in (WorldMoneys.EIGHT). Another nation's early drop moves none (REV-CUR1 delta 3, A).
+         */
+        public boolean touchesTheCity() { return cityZeros > 0 || zeros.keySet().stream().anyMatch(WorldMoneys.EIGHT::contains); }
+    }
+
+    /** The zeros of the eight moneys the city deals in, of these: what a sum typed in one of them was typed against. */
+    public static Map<String, Integer> dealtIn(Map<String, Integer> zeros) {
+        Map<String, Integer> out = new java.util.TreeMap<>();
+        for (String code : WorldMoneys.EIGHT) if (zeros.containsKey(code)) out.put(code, zeros.get(code));
+        return out;
     }
 
     /** Whether the moneys reform themselves (Settings; on by default, saved with the city). */

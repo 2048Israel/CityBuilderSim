@@ -10715,6 +10715,9 @@ public class KeptCheck {
         final List<Double> takes = new ArrayList<>();
         double shown, valueNow, thumb, cityAt, cityMid, cityAfter, cityBack, step, min;
         Double stagedAt;
+        /** The money's epoch at the press, and whether a reform of it landed under the hand (CUR1: the release lets go, as every draft does). */
+        int epochAt;
+        boolean reformed;
     }
 
     /** Section 78: Policy dials write unchanged readings once, retain held identity/thumb/reading/effects through months, then stage/apply/drop and equal fresh (KP2b). */
@@ -10813,6 +10816,7 @@ public class KeptCheck {
             show.run();
             bench.passes();
             // (a) pressed, dragged two steps, a month lands.
+            r.epochAt = g.moneyEpoch();
             KeptBench.press(bar);
             r.heldPressed = KeptBench.held(bar);
             bar.setValueChanging(true);
@@ -10832,6 +10836,7 @@ public class KeptCheck {
                 at.setProfitTaxRate(r.thumb);
                 r.takes.add((PolicyPreview.taxTake(g, at).profitTotal() - PolicyPreview.taxTake(g, live).profitTotal()) * 1000);
             } while (Math.abs(r.takes.get(r.takes.size() - 1)) < 1 && r.takes.size() < 12);
+            r.reformed = g.moneyEpoch() != r.epochAt;
             r.sameBar = pick.apply(bench.policySliders()) == bar;
             r.kept = KeptBench.readingOf(bar).getText();
             r.shown = KeptBench.shownBy(bar);
@@ -10893,12 +10898,16 @@ public class KeptCheck {
             check("...and nothing applied before the release (the model at " + h.cityMid + ", was " + h.cityAt + ")", Math.abs(h.cityMid - h.cityAt) < 1e-9);
         }
         check("a slider released is not held", !h.heldAfter);
-        if (atOnce == null) {
+        if (h.reformed) {
+            // The city's played months put a shared date under the hand (CUR1): a reform lets every draft go, a held thumb's too.
+            if (atOnce == null) check("...the money reformed under the hand, so the release lets go: nothing staged (" + h.stagedAt + ")", h.stagedAt == null);
+            else check("...the money reformed under the hand, so the release lets go: nothing applied (" + h.cityAfter + ")", Math.abs(h.cityAfter - h.cityMid) < 1e-9);
+        } else if (atOnce == null) {
             check("...the change is staged at the thumb (" + h.stagedAt + ")", h.stagedAt != null && Math.abs(h.stagedAt - h.thumb) < 1e-6);
         } else {
             check("...the change is applied at once, the model at the thumb (" + h.cityAfter + ")", Math.abs(h.cityAfter - h.thumb) < 1e-6);
         }
-        if (trayed) check(trayShows ? "...the tray shows it" : "...(this dial keeps its own Apply, or applies at once: no tray)", h.tray == trayShows);
+        if (trayed && !h.reformed) check(trayShows ? "...the tray shows it" : "...(this dial keeps its own Apply, or applies at once: no tray)", h.tray == trayShows);
         check("...and the page is the same slider, kept, equal to a page built new", h.same && h.differs == null);
         if (h.differs != null) System.out.println("  " + h.differs);
         check(atOnce == null ? (trayed ? "the staged change dropped: the tray is gone and the page equal to a page built new" : "the staged change dropped: the page equal to a page built new")
@@ -14885,8 +14894,19 @@ public class KeptCheck {
     static void landTabs(Game g, KeptBench bench) throws Exception {
         // 111: Buy ground with the best plot's funding unfolded in its row (the city short of it, as section 33 leaves it).
         int bought = fx(() -> quietly(() -> bench.landBuyUntilShort(80)));
-        List<Integer> ids = fx(bench::landFundingIds);
-        System.out.println("  " + (bought >= 0 ? bought + " offers bought through the model until the city fell short of the best one" : "the city was short of the best one already"));
+        List<Integer> found = fx(bench::landFundingIds);
+        System.out.println("  " + (bought >= 0 ? bought + " offers bought through the model until the city fell short of the best one" : "80 offers bought, or none to buy, and the city not short"));
+        // CUR1: a played city that pays for the whole shelf after 80 buys (the moneys' reforms move this one's path) is put short of the best
+        // plot by its cash, for this section; what was taken goes back after it.
+        double taken = found != null || fx(g::isLandPaidFromVault) ? 0 : fx(() -> {
+            List<Integer> best = g.nextLandParcels(1);
+            double take = best.isEmpty() ? 0 : Math.max(0, g.getCash() - g.landPriceLocal(best) / 2);
+            System.out.printf("  the city could pay for all %d offers (cash %.4g, the best plot %.4g): %.4g taken from its cash for the section%n",
+                    g.landShelf().size(), g.getCash(), g.landPriceLocal(best), take);
+            if (take > 0) g.setCashForTest(g.getCash() - take);
+            return take;
+        });
+        List<Integer> ids = taken > 0 ? fx(bench::landFundingIds) : found;
         check("fixture: the city cannot pay for the best plot, so its funding unfolds in its row (" + (ids == null ? "none" : ids.size() + " plot") + ")", ids != null && ids.size() == 1);
         KeptBench.Page buy = fx(bench::land);
         for (boolean panel : new boolean[]{false, true}) {
@@ -14910,6 +14930,7 @@ public class KeptCheck {
             terms.add(choice("...and the term chooser shut", b -> { b.landTermOpen(null); return null; }));
             pageReshapedCaused(g, bench, funding, 111, terms);
         }
+        if (taken > 0) fx(() -> { g.setCashForTest(g.getCash() + taken); return null; });
         // 112: the Zoning tab, on the ground with its sector picker open, a zone's page and back - and between the tabs.
         boolean zoned = fx(() -> bench.policyZone(Sectors.AGRICULTURE, .05) & bench.policyZone(Sectors.RETAIL, .02));
         check("fixture: zones stand, so the ground's page has zones to list (" + zoned + ")", zoned);

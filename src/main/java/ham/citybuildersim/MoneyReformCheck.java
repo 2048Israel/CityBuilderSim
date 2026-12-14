@@ -41,6 +41,7 @@ import java.util.TreeMap;
  *  11. the third review (REV-CUR1 delta 3): in section 9's city, a sector's subsidy, the repairs share and the
  *      auctions' faces scale; an action drawn before the reform is refused with one notice (Game.inMoneyOf());
  *      and the twins' window flags a parting in every month the playtest holds, the year's last too.
+ *  12. another nation's money dropping alone leaves the money's epoch, so nothing typed is refused; the yen's raises it.
  */
 public class MoneyReformCheck {
 
@@ -172,6 +173,7 @@ public class MoneyReformCheck {
         reformSites();
         playtestSites();
         twinWindow();
+        foreignAlone();
 
         out.println();
         if (fails == 0) {
@@ -387,6 +389,36 @@ public class MoneyReformCheck {
      * twice the billionth in one month at a time. Every month LongPlaytest holds (to TWIN_RESIDUE_AT, the month it measured) is
      * flagged when they part; the year's last is the month a shorter window lets through.
      */
+    static void foreignAlone() {
+        out.println("\n--- another nation's drop moves no sum the city typed; one of the eight's does ---");
+        assertTrue("the eight's zeros are what a sum was typed against, no other money's",
+                MoneyReform.dealtIn(Map.of("ZWL", 4, "JPY", 2)).equals(Map.of("JPY", 2)));
+        assertTrue("...a drop of another nation's money alone touches none the city deals in",
+                !new MoneyReform.Reform(2, false, 0, Map.of("ZWL", 4)).touchesTheCity());
+        assertTrue("...one of the eight's does, and the city's own",
+                new MoneyReform.Reform(2, false, 0, Map.of("JPY", 4)).touchesTheCity() && new MoneyReform.Reform(2, true, 1, Map.of()).touchesTheCity());
+        Game g = new Game(GameFiles.scratch("money-reform-foreign"));
+        PrintStream was = System.out;
+        System.setOut(new PrintStream(java.io.OutputStream.nullOutputStream()));
+        try {
+            g.run();
+            int epoch = g.moneyEpoch();
+            g.reformTheMoneysNextMonthForTest(0, Map.of("ZWL", 1e4));
+            g.simulateMonths(1);
+            boolean dropped = g.getMoneyReform().zerosOf("ZWL") == 4, kept = g.moneyEpoch() == epoch;
+            g.reformTheMoneysNextMonthForTest(0, Map.of("JPY", 1e4));
+            g.simulateMonths(1);
+            boolean yen = g.getMoneyReform().zerosOf("JPY") == 4, raised = g.moneyEpoch() == epoch + 1;
+            System.setOut(was);
+            assertTrue("fixture: another nation's money dropped four zeros", dropped);
+            assertTrue("...and the money's epoch stayed, so a press drawn before it goes through", kept);
+            assertTrue("fixture: the yen dropped four zeros", yen);
+            assertTrue("...and the epoch rose by one, so a press drawn in the old yen is refused", raised);
+        } finally {
+            System.setOut(was);
+        }
+    }
+
     static void twinWindow() {
         out.println("\n--- the twins' window: every month the playtest holds is flagged when they part ---");
         int saved = 1799, date = 1801, n = LongPlaytest.TWIN_MONTHS, last = saved + n, money = LongPlaytest.TWIN_MONEY_FROM;

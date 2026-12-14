@@ -1305,6 +1305,9 @@ public class UserInterface extends Application {
      * held or settled, since the page is not replaced.
      */
     private void clearMenu(String screen, Runnable again, boolean keepPage) {
+        // Every draw reads the units first (REV-CUR1 delta 3, A): a page drawn after a reform by any other way than the clock's left
+        // the drafts' units stale, and the next redraw dropped a draft typed in the new money.
+        dropDraftsIfUnitsMoved();
         // See receiptPulse: an animation on a node that is about to be thrown
         // away keeps running forever otherwise.
         if (receiptPulse != null) {
@@ -1555,10 +1558,10 @@ public class UserInterface extends Application {
         redrawScreen.run();
     }
 
-    /** The units the drafts were typed in: the founding money's unit and the foreign moneys' zeros; null until a game has been seen. */
+    /** The units the drafts were typed in: the city money's unit and the zeros of the eight moneys it deals in (another nation's drop moves no draft); null until a game has been seen. */
     private String draftUnits;
 
-    private static String unitsOf(Game g) { return g.getDenomination().getUnit() + "|" + new java.util.TreeMap<>(g.getMoneyReform().zeros()); }
+    private static String unitsOf(Game g) { return g.getDenomination().getUnit() + "|" + MoneyReform.dealtIn(g.getMoneyReform().zeros()); }
 
     /** Money typed and not yet sent (Borrow, Trade, Policy, the fund's transfer, ticket and loans, a buyback's face) is cleared when a reform has moved the units under it, never to be sent in the new one (REV-CUR1 13, delta 2 4); true when it was. */
     boolean dropDraftsIfUnitsMoved() {
@@ -4175,6 +4178,7 @@ public class UserInterface extends Application {
         pace.stopped();
         receiptSeen = 0;
         inboxExpanded = "";
+        draftUnits = unitsOf(game);   // (REV-CUR1 delta 3, A) the new city's units, as a new window takes them: no move from the last city's
         landScreen.leaveCity();
         peopleScreen.leaveCity();
         historyScreen.leaveCity();
