@@ -1,6 +1,6 @@
 # LaunchNoteCheck.java - 649 lines · 28 methods · 7 constants · harnesses
 
-`ham/citybuildersim/LaunchNoteCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LaunchNoteCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > LN1's harness: the launch note and Send feedback, in the real window on scratch cities, with the
 > site faked by a loopback server.

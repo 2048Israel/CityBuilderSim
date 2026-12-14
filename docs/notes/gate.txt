@@ -1,10 +1,10 @@
-# gate of Merge batch/AP14: a faster first month after loading a large city, 0.9.331
-# date: 2026-12-13
+# gate of Merge batch/MSC1: faster saves and loads for large maps, 0.9.332
+# date: 2026-12-14
 # earth-2.bin: named
-# selection: the whole suite - the simulation: CityMap.java, EarthTerrain.java, World.java
+# selection: the whole suite - the simulation: CityMap.java, MapSiteHistory.java
 # nightly: 2026-12-13 03:36 0.9.324 97870b40e 4,000 months: OK in 476 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-13-97870b40e-cH9hFDFl
-# suite: 317 harnesses run in 2167s: 306 passed, 11 failed
-# cost: on box: month 12.97 yardsticks (main 13.45, -3.6%), -4.8% at matched load (main scaled to 13.62, the yardstick 6.12 ms against 5.89), 79.4 ms (main 79.2, +0.3%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 28.4 s a harness (main 27.9, +1.9%), 8774 s summed, 2167 s wall
+# suite: 315 harnesses run in 1933s: 304 passed, 11 failed
+# cost: on box: month 13.03 yardsticks (main 12.97, +0.5%), +0.3% at matched load (main scaled to 12.99, the yardstick 6.15 ms against 6.12), 80.1 ms (main 79.4, +0.9%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.9 s a harness (main 28.4, -1.7%), 8621 s summed, 1933 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
