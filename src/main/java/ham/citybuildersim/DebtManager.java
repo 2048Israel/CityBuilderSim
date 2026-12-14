@@ -2248,8 +2248,12 @@ public class DebtManager {
      * nothing sold it is the rate itself.
      */
     public double rateOwing(double debt, double soldAtHome) {
-        return YieldCurve.shortRate(floorOwing(soldAtHome), spreadFor(debt, GDP * 12),
-                spreadFor(debt, monthlyTaxRevenue * 12), ceilingRate());
+        return rateOwing(debt, soldAtHome, GDP, monthlyTaxRevenue);
+    }
+
+    double rateOwing(double debt, double soldAtHome, double monthlyGdp, double monthlyRevenue) {
+        return YieldCurve.shortRate(floorOwing(soldAtHome), spreadFor(debt, monthlyGdp * 12),
+                spreadFor(debt, monthlyRevenue * 12), ceilingRate());
     }
 
     /** The floor with this much more of the city's paper sold at home: floorRate() with nothing sold (UX15). */

@@ -25113,8 +25113,17 @@ public class Game {
          * ...AND THE LAST PUBLISHED MARKET. Restore the inputs, rate and opening
          * inflation figures over the bootstrap (DebtManager.marketToSave()).
          * An older save without a market keeps the bootstrap price.
+         * Before payroll dials published their new tax take, a save after a dial
+         * move could carry the previous revenue. Price that market on today's inputs.
          */
-        if (restoredFlows != null) debtManager.restoreMarket(restoredFlows.getDebtMarket());
+        if (restoredFlows != null) {
+            double[] savedMarket = restoredFlows.getDebtMarket();
+            debtManager.restoreMarket(savedMarket);
+            if (savedMarket != null && savedMarket.length >= 5
+                    && Double.compare(debtManager.getMonthlyTaxRevenue(), economyManager.getTaxIncomeNow()) != 0) {
+                publishDebtMarket();
+            }
+        }
         // ...and the auctions counted so far (CD2, D33); a save from before the tally loads an empty one.
         debtManager.getAuctionTally().restore(restoredFlows != null ? restoredFlows.getAuctionTally() : null);
         // ...the month's trade in units for a save from before them (0.7.63): every price is back now.

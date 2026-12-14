@@ -2848,7 +2848,15 @@ public class EconomyManager {
     }
 
     double[] governmentMonthToSave()          { return nationalAccounts.governmentToSave(); }
-    void restoreGovernmentMonth(double[] m)   { nationalAccounts.restoreGovernment(m); }
+
+    void restoreGovernmentMonth(double[] m) {
+        nationalAccounts.restoreGovernment(m);
+        // The rebuild used today's dials. The next settlement takes the amounts the completed payroll owed.
+        totalWageTax = nationalAccounts.getTaxWage();
+        totalContributions = nationalAccounts.getContributions();
+        totalEiPremiums = nationalAccounts.getEiPremiums();
+        totalHealthPremiums = nationalAccounts.getHealthPremiums();
+    }
 
     public double getMonthGdp() { return nationalAccounts.getGdp(); }
     public double getYearGdp()  { return yearGDP; }

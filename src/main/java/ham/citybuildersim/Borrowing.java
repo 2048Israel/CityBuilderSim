@@ -354,8 +354,9 @@ public final class Borrowing {
      */
     public static Effect effect(Game game, Ask ask, DebtQuote quote) {
         DebtManager ledger = game.getDebtManager();
+        EconomyManager economy = game.getEconomyManager();
         double before = game.getCityDebt(), cash = game.getCash();
-        double gdp = game.getEconomyManager().getNationalAccounts().getAnnualisedGdp();
+        double gdp = economy.getNationalAccounts().getAnnualisedGdp();
         double ceiling = ledger.ceilingRate(), rate = ledger.rateOwing(before, 0);
         String rating = Game.ratingOf(rate, ledger.floorRate(), ceiling);
         if (!sells(quote)) {
@@ -367,7 +368,8 @@ public final class Borrowing {
         double cashAfter = cash + received;
         if (ask.abroad() && ask.hold()) cashAfter -= Math.max(0, Math.min(received, cashAfter));
         double soldAtHome = ask.abroad() ? 0 : face;
-        double rateAfter = ledger.rateOwing(after, soldAtHome);
+        // Booking publishes the city's current GDP and tax take after selling at the quoted terms.
+        double rateAfter = ledger.rateOwing(after, soldAtHome, economy.getMonthGdp(), economy.getTaxIncomeNow());
         return new Effect(before, after, gdp, game.debtToGdp(before), game.debtToGdp(after), rate, rateAfter, rating,
                 Game.ratingOf(rateAfter, ledger.floorOwing(soldAtHome), ceiling), cash, cashAfter);
     }
