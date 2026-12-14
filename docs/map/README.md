@@ -1,10 +1,10 @@
 # The code map
 
-Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regenerate with `Regenerate maps.bat` (or `Maps`).
+Generated 2026-12-14 by `ham.citybuildersim.tools.CodeMap` - do not edit; regenerate with `Regenerate maps.bat` (or `Maps`).
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 845 files, 909,479 lines, 42,366 methods, 9,327 constants. `GameVersion.VERSION` is "0.9.331", `SAVE_FORMAT` 68.
+**The tree:** 845 files, 908,074 lines, 42,292 methods, 9,281 constants. `GameVersion.VERSION` is "0.9.332", `SAVE_FORMAT` 68.
 
 ## model (339 files)
 
@@ -13,11 +13,11 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [AdultStage.java](AdultStage.md) | 88 | 10 | The two stages of an adult life inside AgeBand.ADULT: the young, 18-34, and the established, 35-69. | 32 |
 | [AdviceValueOracle.java](AdviceValueOracle.md) | 389 | 15 | Independent discounted arithmetic for BuildAdviceCheck's complete-plan law. | 3 |
 | [AgeBand.java](AgeBand.md) | 181 | 12 | The six ages of a resident. | 66 |
-| [Alerts.java](Alerts.md) | 1,194 | 112 | Every open condition the game warns of, one entry a kind, and what the player has put away. | 25 |
+| [Alerts.java](Alerts.md) | 1,194 | 112 | Every open condition the game warns of, one entry a kind, and what the player has put away. | 24 |
 | [ArrivalMix.java](ArrivalMix.md) | 189 | 9 | What the world's movers hold by year: the skill mix a month's arrivals are drawn from, in a city founded the 1900 way. | 13 |
 | [Auction.java](Auction.md) | 714 | 47 | The city's paper sold at auction: the bidders, each by its own rule in the game, and the one yield that clears them. | 51 |
 | [AuctionTally.java](AuctionTally.md) | 145 | 11 | The city's auctions counted: how many sales the treasury has booked, what they sold and what they asked, how often the stop sat more than a point o... | 5 |
-| [AutoBuilder.java](AutoBuilder.md) | 3,700 | 229 | Automatic building (0.7.73): the city's own works ordered for the player once a month - power, water, the roads and their lines, care, schools and ... | 33 |
+| [AutoBuilder.java](AutoBuilder.md) | 3,700 | 229 | Automatic building (0.7.73): the city's own works ordered for the player once a month - power, water, the roads and their lines, care, schools and ... | 32 |
 | [BalanceSheet.java](BalanceSheet.md) | 201 | 30 | A simple balance sheet for one business in the city. | 6 |
 | [Bank.java](Bank.md) | 7,762 | 570 | The city's commercial bank: every loan in it, and every default. | 106 |
 | [BankRules.java](BankRules.md) | 77 | 10 | The city's saved banking rules, shared by lenders and both policy pages. | 18 |
@@ -33,14 +33,14 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [BridgeWorks.java](BridgeWorks.md) | 126 | 7 | What a long bridge's span costs, in US dollars a metre by kind and by the depth of the water it crosses, and the construction points those dollars ... | 14 |
 | [Bridges.java](Bridges.md) | 321 | 31 | The city's long bridges, built and building: for each, the template it was ordered as, its kind, the two landings and the landmass at each end, its... | 11 |
 | [BudgetLines.java](BudgetLines.md) | 142 | 8 | The budget's lines as Government's Revenue and Spending list them (UX20, docs/queue/UX20.md 4 and 8): every line a figure NationalAccounts keeps, i... | 6 |
-| [BuildAdvice.java](BuildAdvice.md) | 3,705 | 210 | What the city should build next, and why: the Build tab's categories and the measures its five city categories open on, each measure's figure befor... | 99 |
+| [BuildAdvice.java](BuildAdvice.md) | 3,705 | 210 | What the city should build next, and why: the Build tab's categories and the measures its five city categories open on, each measure's figure befor... | 98 |
 | [BuildCard.java](BuildCard.md) | 2,234 | 127 | One build card's figures, for every one of the buildings in buildings.json (0.7.25; 143 of them since FR3, the Bulk Berth): what it gives the city ... | 72 |
 | [BuildLog.java](BuildLog.md) | 162 | 10 | What the city has gained, and when. | 6 |
 | [BuildersShort.java](BuildersShort.md) | 371 | 20 | The builders short (FC1): what an order pays a point of work as the builders run out of points for the sites - a premium that rises with the months... | 15 |
 | [BuildingCatalog.java](BuildingCatalog.md) | 894 | 30 | Reads the building definitions out of buildings.json. | 26 |
 | [BuildingInstance.java](BuildingInstance.md) | 40 | 4 |  | 1 |
 | [BuildingManager.java](BuildingManager.md) | 10,499 | 364 | The city's buildings: the catalogue of templates, the stacks standing and on site with the contracts the builders are working to and who placed the... | 214 |
-| [BuildingType.java](BuildingType.md) | 255 | 0 |  | 126 |
+| [BuildingType.java](BuildingType.md) | 255 | 0 |  | 125 |
 | [BuildingVisual.java](BuildingVisual.md) | 553 | 24 | How the painted map draws each building type: its class and colour, its footprint (the model's own land for it), whether it is a road and of which ... | 36 |
 | [BuildingsStacks.java](BuildingsStacks.md) | 996 | 92 | One building type in the city: how many stand, how many are on site, and the progress, material and contract its sites carry. | 107 |
 | [BuildingsTemplate.java](BuildingsTemplate.md) | 1,768 | 197 | One kind of building, and what it costs to put up. | 311 |
@@ -63,9 +63,9 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [ChartModel.java](ChartModel.md) | 1,111 | 82 | What a time chart shows, as numbers: the window of months it looks at and how a drag, a wheel, a range button and the overview move it; the ticks o... | 23 |
 | [CityBalance.java](CityBalance.md) | 89 | 10 | The city's own balance sheet, as Finances' hub draws it (UX22, docs/queue/UX22.md 1; mockups 9 and 10): what it owns - its treasury and its fund - ... | 3 |
 | [CityBasket.java](CityBasket.md) | 122 | 2 | What the city eats: the basket per head, struck from the households' own statements, and the file's reference basket for a city that has none yet. | 1 |
-| [CityCalendar.java](CityCalendar.md) | 150 | 13 | Turns the month counter into a date a person can hold in their head. | 105 |
+| [CityCalendar.java](CityCalendar.md) | 150 | 13 | Turns the month counter into a date a person can hold in their head. | 103 |
 | [CityLand.java](CityLand.md) | 1,438 | 104 | The city's land on the world: whole blocks of a grid lined up with the world - the centre it was founded or converted with, and every purchase sinc... | 74 |
-| [CityMap.java](CityMap.md) | 12,302 | 624 | The city map's data: the city's buildings counted by type in each 7.68 km district of its land, placed month by month so nothing placed ever moves,... | 44 |
+| [CityMap.java](CityMap.md) | 12,364 | 628 | The city map's data: the city's buildings counted by type in each 7.68 km district of its land, placed month by month so nothing placed ever moves,... | 44 |
 | [CityMeasures.java](CityMeasures.md) | 468 | 23 | The city's figure for each of the Rankings' 70 measures (spec-leaderboards 6, "Where the game's side comes from"), worked out of its HistorySave an... | 4 |
 | [CityNeeds.java](CityNeeds.md) | 1,670 | 85 | NEEDS YOU, measured: everything with a lever, each against its own line, in the order a city is built - the list the left panel's Summary prints, t... | 68 |
 | [CityRuns.java](CityRuns.md) | 5,608 | 279 | The city's highways and railway as runs on corridors: each laid month by month from its hub's lines out, straight by preference, never moved, with ... | 21 |
@@ -112,8 +112,8 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [FamilyStructure.java](FamilyStructure.md) | 119 | 7 | The shapes a household comes in. | 58 |
 | [Feedback.java](Feedback.md) | 297 | 23 | Send feedback's post (LN1): what the player typed, the contact they gave if any, the game's version and the Windows version, as one JSON body to La... | 3 |
 | [FinancialOwnerFinding.java](FinancialOwnerFinding.md) | 106 | 7 | Caused absent-owner and positive fractional-owner laws, registered through DenominationCheck. | 2 |
-| [FirstGoal.java](FirstGoal.md) | 167 | 17 | The city's first goal (FG1, Jerus 2026-12-11): the next city region of the Rankings' Real world 2025 board to pass in people, one step up at a time... | 6 |
-| [FirstHour.java](FirstHour.md) | 369 | 15 | The first hour's words, in one place: the tour's cards and the advice box's next steps read the same strings, and the advice box's next step for a ... | 13 |
+| [FirstGoal.java](FirstGoal.md) | 165 | 17 | The city's first goal (FG1, Jerus 2026-12-11): the next city region of the Rankings' Real world 2025 board to pass in people, one step up at a time... | 5 |
+| [FirstHour.java](FirstHour.md) | 218 | 9 | The first hour's words, in one place: the tour's stops and the advice box's next steps read the same strings, and the advice box's next step for a ... | 11 |
 | [Fitout.java](Fitout.md) | 179 | 19 | One new building's equipment as its order fixes it (R1e): the pieces of its template it comes WITHOUT, chosen when the order is quoted and frozen o... | 9 |
 | [Fittings.java](Fittings.md) | 150 | 14 | The fittings on site: pieces of equipment ordered for a standing building and not yet worked, first ordered first worked. | 5 |
 | [FloatingRateNote.java](FloatingRateNote.md) | 218 | 20 | A floating-rate note: a coupon every month on the whole face, the month's policy rate plus a margin fixed at the sale, and the face at the end - at... | 12 |
@@ -133,7 +133,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [GameFiles.java](GameFiles.md) | 559 | 46 | Where the game keeps its files, and how it writes them. | 279 |
 | [GameLog.java](GameLog.md) | 640 | 32 | Everything the game prints, written somewhere a player can find it. | 14 |
 | [GamePrefs.java](GamePrefs.md) | 371 | 50 | How the player likes the window, kept between runs. | 35 |
-| [GameVersion.java](GameVersion.md) | 8,534 | 6 | What build this is, and what shape its saves are. | 35 |
+| [GameVersion.java](GameVersion.md) | 8,534 | 6 | What build this is, and what shape its saves are. | 36 |
 | [GapFunding.java](GapFunding.md) | 117 | 12 | How the gap past the cash is paid on the page every "on credit" button opens (UX16): on the overdraft, by a bill or a bond for the gap at the term ... | 7 |
 | [Gateways.java](Gateways.md) | 207 | 11 | The city's two gateways - the highway's and the railway's - as one point on the city's edge: the bearing, every SeaRoutes.BEARING_STEP degrees, wit... | 2 |
 | [Geology.java](Geology.md) | 1,326 | 49 | The Earth's geology as its deposits read it: each USGS province's class - ocean, shield, fold belt, rift, shelf, basin or other - by the data's nam... | 11 |
@@ -208,7 +208,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [MagnitudeSteps.java](MagnitudeSteps.md) | 39 | 4 | The steps of a count, an area or an amount, following its leading digit. | 7 |
 | [MapBuildings.java](MapBuildings.md) | 280 | 27 | What the map says of a building and which buildings a page lights on it (UX5): the card's figures and the lit sets, read off the model's getters an... | 14 |
 | [MapFrame.java](MapFrame.md) | 374 | 47 | The map view's arithmetic without the toolkit: where the view looks and how close, how a drag, a notch of the wheel and a held key (0.7.135) move i... | 35 |
-| [MapSiteHistory.java](MapSiteHistory.md) | 417 | 25 | The resource sites' plot classes as they change each month, kept sparsely by district for the plans' historical ground. | 2 |
+| [MapSiteHistory.java](MapSiteHistory.md) | 423 | 26 | The resource sites' plot classes as they change each month, kept sparsely by district for the plans' historical ground. | 2 |
 | [MapTiles.java](MapTiles.md) | 1,419 | 80 | The map view's tiles without the toolkit: each tile's ground kept so it is read from the world once, its inputs stamped so a tile is painted again ... | 14 |
 | [Markets.java](Markets.md) | 767 | 38 | Every goods market in the city, and the month they clear in. | 53 |
 | [MedicalRows.java](MedicalRows.md) | 65 | 5 | Which of the research catalogue's medical rows (M, PM) a city knows in a month, and how far ahead of the world it found each (R2f). | 8 |
@@ -283,7 +283,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [SchoolingLadder.java](SchoolingLadder.md) | 173 | 15 | What each qualification pays after its course's cost, as a level monthly wage. | 8 |
 | [SeaLanes.java](SeaLanes.md) | 210 | 15 | The sea lanes a map draws: every leg of every terminal's route once - a leg that many routes share, once - indexed by the district cells it reaches... | 4 |
 | [SeaRoutes.java](SeaRoutes.md) | 974 | 45 | Each sea terminal's route out to the world: found once on a grid of the sea at 480 m, pulled straight, sailed from the terminal's quay out to the o... | 6 |
-| [Sector.java](Sector.md) | 4,962 | 359 | One business in the city, and the template every sector extends. | 234 |
+| [Sector.java](Sector.md) | 4,962 | 359 | One business in the city, and the template every sector extends. | 233 |
 | [SectorBooks.java](SectorBooks.md) | 1,089 | 61 | A month of books for every business in the city, and last month's too. | 44 |
 | [SectorFlow.java](SectorFlow.md) | 294 | 18 | One business's month as a flow (0.7.30): what went in, what its plant made of it and what held the plant back, and what came out - each good's unit... | 21 |
 | [SectorPicture.java](SectorPicture.md) | 1,567 | 78 | Every other sector's month laid out as a picture, to scale (UX25): what it bought and from whom at the left, one block for each kind of its works w... | 2 |
@@ -390,7 +390,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 | file | lines | methods | what it is | used by |
 |---|---:|---:|---|---:|
-| [AlertRow.java](AlertRow.md) | 731 | 43 | The alert row (UX3, UX23): a mark for every red alert the game warns of, each with its figure under its icon, the reds in the needs' order (people,... | 10 |
+| [AlertRow.java](AlertRow.md) | 730 | 43 | The alert row (UX3, UX23): a mark for every red alert the game warns of, each with its figure under its icon, the reds in the needs' order (people,... | 9 |
 | [AlertsBench.java](AlertsBench.md) | 379 | 52 | The Alerts page in the game's own window, for AlertsCheck's drawn sections: a tab opened by the screen's own door, a row, a tile, a chip, a cross o... | 3 |
 | [AlertsScreen.java](AlertsScreen.md) | 1,047 | 70 | The alerts' page (UX3): one alert in the panel - what is happening, its figures, its last two years against the steps it worsens by, what to do abo... | 6 |
 | [Arrival.java](Arrival.md) | 196 | 13 | A bench's wait for a page to arrive after a press: until its work is back and nothing moves on it, or, once its work is back, the bench's old fixed... | 2 |
@@ -430,7 +430,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [FinancesBench.java](FinancesBench.md) | 1,331 | 132 | Finances' pages in the real window, in the panel and wide, read from outside for FinancesPanelCheck (UX11): every page of the walk (PagePictures) o... | 5 |
 | [FinancesPanel.java](FinancesPanel.md) | 118 | 6 | Finances in the panel (batch UX11): the page's figures in a row and its tabs, which stay, and under them the page in one column, a card's width. | 1 |
 | [FinancesScreen.java](FinancesScreen.md) | 7,425 | 346 | The Finances tab: what the city owes and when it falls due, what its paper costs and who holds it, why its money costs what it does, every piece an... | 26 |
-| [FirstHourBench.java](FirstHourBench.md) | 1,179 | 177 | The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a scratch city; the main menu's New ... | 1 |
+| [FirstHourBench.java](FirstHourBench.md) | 948 | 147 | The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a scratch city; the main menu's New ... | 1 |
 | [FollowBench.java](FollowBench.md) | 936 | 34 | The Reenactor on the real window (TR2, 2026-11-09): a city's window made as the game makes it (UserInterface.start on an undecorated stage that is ... | 52 |
 | [FollowRules.java](FollowRules.md) | 106 | 3 | What Follow re-enacts of a logged sitting and what it drops (TR2, 2026-11-09): the verdict on one logged input event, from the screen the player ha... | 5 |
 | [FoundingScreen.java](FoundingScreen.md) | 1,662 | 72 | Found a city: its name, its money, what the founders leave in the treasury and the vault, the ground it stands on and the world it is founded into. | 4 |
@@ -439,7 +439,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [FundScreen.java](FundScreen.md) | 3,357 | 154 | The city's fund on the Finances tab, as a brokerage (0.7.39), one page since UX22: a verdict, its worth over the years, what it holds as a treemap ... | 9 |
 | [FundingBench.java](FundingBench.md) | 304 | 42 | The two funding pages in the game's own window, for FundingPageCheck (UX16): Build's page, which every short run opens, and the land office's, whic... | 2 |
 | [GhostLayer.java](GhostLayer.md) | 141 | 11 | The ghost cursor (TR2, 2026-11-09): a see-through pointer arrow drawn at a scene point over the replay's window, in {@link Palette#GHOST}, with a r... | 1 |
-| [GoalCard.java](GoalCard.md) | 198 | 9 | The city's first goal on the map (FG1, Jerus 2026-12-11): a card under the needs sidebar, its width, naming the next city region of the Rankings to... | 2 |
+| [GoalCard.java](GoalCard.md) | 197 | 9 | The city's first goal on the map (FG1, Jerus 2026-12-11): a card under the needs sidebar, its width, naming the next city region of the Rankings to... | 2 |
 | [GovernmentPanel.java](GovernmentPanel.md) | 225 | 9 | The Government tab drawn in the panel beside the map (UX10, mockup 4): the five figures, the three pages' chips, and the page in one column, each o... | 1 |
 | [GovernmentScreen.java](GovernmentScreen.md) | 2,818 | 136 | The government tab: where the city's money came from and went, the road from what it EARNED through the budget's SURPLUS to what the cash BANKED, w... | 11 |
 | [HeadlineRow.java](HeadlineRow.md) | 138 | 8 | The tiles, side by side: equal shares of the row, except that a tile never gets less than its least width - its figure until 0.7.24, the widest of ... | 2 |
@@ -447,7 +447,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [HistoryScreen.java](HistoryScreen.md) | 3,300 | 134 | City History: the city as a shape over time. | 17 |
 | [HoldingsRulesPane.java](HoldingsRulesPane.md) | 29 | 1 | The central bank's financing line, under its holdings' rules on its dials (CentralDials): what it has lent the treasury at auction lately, and what... | 1 |
 | [HouseholdDebtPanel.java](HouseholdDebtPanel.md) | 173 | 7 | The debt survey on Household money, after HS3's stage page (HC1/HC2). | 2 |
-| [Icons.java](Icons.md) | 1,300 | 11 | The rail's icons, as vector outlines - and since 0.7.24 the Build tab's, one per category, the few the frame draws (the money block, the "Needs you... | 45 |
+| [Icons.java](Icons.md) | 1,300 | 11 | The rail's icons, as vector outlines - and since 0.7.24 the Build tab's, one per category, the few the frame draws (the money block, the "Needs you... | 44 |
 | [InfrastructureScreen.java](InfrastructureScreen.md) | 2,179 | 103 | The infrastructure tab: the roads, the trams, the freight and the ports - four modes, each a chip with its one figure (UX21; the five figures and t... | 6 |
 | [InputRecorder.java](InputRecorder.md) | 257 | 16 | The window's input kept for the replay's ghost (TR1, 2026-10-31): while "Record this city" is on, the mouse and the keys of the sitting - and the m... | 2 |
 | [IslandChip.java](IslandChip.md) | 49 | 2 | The chip the map draws on a landmass no port links: its lines of amber mono caption on a dark rounded plate the width of the longer line (MT1, BK1-L). | 3 |
@@ -458,7 +458,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [KeptTextBench.java](KeptTextBench.md) | 362 | 27 | KLB1's pages: a kept label emptied after it had words, and a kept Text laid out after a label of its words, are what a node built new is (KeptTextC... | 1 |
 | [Ladder.java](Ladder.md) | 455 | 32 | One dial, drawn the one way: a "−" worth one step, a slider that snaps to the step, a "+" worth one step, the reading, and a line under them saying... | 25 |
 | [LandScreen.java](LandScreen.md) | 3,560 | 184 | The land office: whether the city has room to grow, and which ground to buy - since 0.7.61 round the city's map (batch J4; the project's spec-land.... | 8 |
-| [LaunchNoteBench.java](LaunchNoteBench.md) | 571 | 68 | The real window at its first screen, for LaunchNoteCheck (LN1): made as a player's launch makes it, or as every other bench makes it, on a scratch ... | 2 |
+| [LaunchNoteBench.java](LaunchNoteBench.md) | 557 | 66 | The real window at its first screen, for LaunchNoteCheck (LN1): made as a player's launch makes it, or as every other bench makes it, on a scratch ... | 2 |
 | [LaunchNoteScreen.java](LaunchNoteScreen.md) | 68 | 2 | The launch note (LN1): the first screen of a player's window while LaunchNote.SHOWN, over the title's backdrop, with OK to the main menu and Send f... | 5 |
 | [Levers.java](Levers.md) | 166 | 4 | The pieces a policy lever is drawn with: the dial card (dialCard(), 0.7.36) - the dial on a card with what it does beside it, which every dial on t... | 4 |
 | [MapBench.java](MapBench.md) | 1,301 | 168 | The map's hooks in the real window, for MapHooksCheck, UiSteadyCheck and the pictures (UX5): the view put on a building, the canvas clicked where i... | 2 |
@@ -476,12 +476,12 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [OpeningPolicies.java](OpeningPolicies.md) | 612 | 34 | The opening policies: the popup between "Found the city" and the city's first month, where its promises - pensions, EI, food assistance and subsidi... | 3 |
 | [PageDock.java](PageDock.md) | 201 | 12 | A page's docked cards (UX22, docs/queue/UX22.md; docs/studies/ux19/c/README.md, "the docked card"): over the map at the panel's right while a page ... | 11 |
 | [PagePictures.java](PagePictures.md) | 654 | 28 | The picture tool (UX1): a copied city's every rail page and sub-page as the real window draws it at 1920x1080, one PNG each, for the interface rewo... | 21 |
-| [Palette.java](Palette.md) | 790 | 27 | Every colour, size and spacing this game is allowed to use, in one place. | 100 |
+| [Palette.java](Palette.md) | 790 | 27 | Every colour, size and spacing this game is allowed to use, in one place. | 99 |
 | [PanelBench.java](PanelBench.md) | 1,753 | 214 | The pages of a tab in the real window, in the panel and wide, read from outside for PanelPagesCheck (UX9): every page the walk draws (PagePictures)... | 2 |
 | [PanelPieces.java](PanelPieces.md) | 640 | 37 | The shapes a page drawn in the panel is made of (batch UX9, mockup 1): its tabs, its figures in one row, its cards as rows with a ring, the one "Bu... | 32 |
 | [PartnersPage.java](PartnersPage.md) | 1,549 | 80 | Trade &gt; Partners (WN6; docs/studies/spec-nations.md 8, board 2) and a nation's page behind it: who the city trades with, nation by nation; for a... | 3 |
 | [PeopleScreen.java](PeopleScreen.md) | 6,762 | 304 | The People tab and its second page, Household money. | 9 |
-| [Pieces.java](Pieces.md) | 6,959 | 318 | The small pieces of text and layout every screen is made from: a sentence, an alert, a sub-heading, a grid and its cells, a chip strip, a vitals ba... | 75 |
+| [Pieces.java](Pieces.md) | 6,959 | 318 | The small pieces of text and layout every screen is made from: a sentence, an alert, a sub-heading, a grid and its cells, a chip strip, a vitals ba... | 74 |
 | [PolicyBench.java](PolicyBench.md) | 860 | 78 | Policy in the game's own window, for PolicyPagesCheck: each page opened by the screen's own door, a hub tile or a link pressed as a player's hand p... | 2 |
 | [PolicyScreen.java](PolicyScreen.md) | 7,447 | 413 | The Policy tab: every number the city sets for itself - the taxes, the wage floor, the price of money and the promises - each a dial with what it w... | 28 |
 | [RankingsBench.java](RankingsBench.md) | 241 | 34 | The Rankings tab in the game's own window, for RankingsCheck's panel section: the tab opened by the screen's own door, the card and the tiles as th... | 1 |
@@ -510,11 +510,11 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [SummaryScreen.java](SummaryScreen.md) | 1,569 | 33 | The left panel's content: the summary and the dashboard - the vitals, the alert block, the six lines that are always worth a glance or the thirteen... | 18 |
 | [TimeChart.java](TimeChart.md) | 2,983 | 182 | A chart of months (0.7.23): lines over a window the player drags, wheels and ranges through, years on its axis, recessions named on their bands, th... | 20 |
 | [ToastRoom.java](ToastRoom.md) | 142 | 7 | The corner a toast stands in, given up by the page (TS1): while a toast shows, the page's foot takes a bottom padding as tall as the toasts and the... | 2 |
-| [Tour.java](Tour.md) | 1,047 | 67 | The tutorial over the real window (TOUR1, Jerus 2026-12-10/11; eight cards since TOUR2, 2026-12-13): a layer above everything the window draws - th... | 2 |
+| [Tour.java](Tour.md) | 581 | 41 | The tutorial over the real window (TOUR1, Jerus 2026-12-10/11): a layer above everything the window draws - the header, the rail, the console, the ... | 2 |
 | [TradePanel.java](TradePanel.md) | 47 | 3 | Trade &amp; the world in the panel (UX12): its four pages (UX22; six until then) in the panel's 560 px. | 1 |
 | [TradeScreen.java](TradeScreen.md) | 4,621 | 204 | The Trade & the world tab: how the city stands against the world this month - what it sells and buys abroad, the month's balance of payments, what ... | 13 |
 | [UiProbe.java](UiProbe.md) | 790 | 25 | What the window costs the JavaFX thread as a city ages, measured: it grows the playtest's city to the months it is given, opens the real window on ... | 0 |
-| [UserInterface.java](UserInterface.md) | 7,932 | 283 | The window: the stage and its theme, the header - the clock and the speed, the money block, five headline tiles, the rating and the inbox - the rai... | 81 |
+| [UserInterface.java](UserInterface.md) | 7,809 | 275 | The window: the stage and its theme, the header - the clock and the speed, the money block, five headline tiles, the rating and the inbox - the rai... | 81 |
 | [VaultTable.java](VaultTable.md) | 306 | 16 | The vault in eight moneys and gold (WN6, GD2; docs/studies/spec-nations.md 8, board 3): the first card of Trade &gt; The reserves where the vault h... | 1 |
 | [WalkRows.java](WalkRows.md) | 127 | 6 | A waterfall of many steps in the panel's width (UX12): one row a step - its name, its bar standing where the running total was before it and reachi... | 2 |
 | [ZoningScreen.java](ZoningScreen.md) | 1,288 | 86 | Policy › Zoning (0.7.109, batch Z2): the fifth Policy area - the city's ground and its zones on one page, a sector's zone on its own page of dial c... | 6 |
@@ -594,7 +594,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [DebtExchangeCheck.java](DebtExchangeCheck.md) | 770 | 23 | The exchange gain (loss) on the city's foreign-currency debt (CD7, spec-city-debt.md section 5): each dollar piece carried in US$ and read in D$ at... | 0 |
 | [DebtMoneysCheck.java](DebtMoneysCheck.md) | 637 | 19 | The city's paper in any of the eight moneys (CD8, Jerus 2026-10-23): the city sells bills and bonds abroad in the euro, the yen, the pound, the yua... | 10 |
 | [DebtStatisticsCheck.java](DebtStatisticsCheck.md) | 120 | 6 | The statistics office's debt figures against distributions and their component sums (HC2). | 0 |
-| [DemoCapCheck.java](DemoCapCheck.md) | 340 | 7 | CAP1's harness: the demo build's clock stops at January 1950, in the real window on a played city on scratch, and the paid build plays on, a save m... | 0 |
+| [DemoCapCheck.java](DemoCapCheck.md) | 331 | 7 | CAP1's harness: the demo build's clock stops at January 1950, in the real window on a played city on scratch, and the paid build plays on, a save m... | 0 |
 | [DenominationCheck.java](DenominationCheck.md) | 1,617 | 50 | A currency reform is a change of units, and this is how we know. | 3 |
 | [DeskCheck.java](DeskCheck.md) | 1,365 | 35 | The debt desk's figures (CD6, spec-city-debt.md sections 7 and 8): the figures the debt screens used to work out for themselves, held to the model ... | 1 |
 | [DeterminismCheck.java](DeterminismCheck.md) | 446 | 19 | The month reads nothing of the machine it runs on: the same city, played in JVMs set up as opposite machines, comes out the same to the bit. | 3 |
@@ -622,7 +622,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [FieldOperatorsCheck.java](FieldOperatorsCheck.md) | 474 | 22 | Driverless field work (R6d, FE8: Deere's goal of a fully autonomous corn and soybean season by 2030, projected 2033, window 2030-2036): the autonom... | 0 |
 | [FinancesPanelCheck.java](FinancesPanelCheck.md) | 1,735 | 68 | Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is the model's and the row's it... | 0 |
 | [FirstGoalCheck.java](FirstGoalCheck.md) | 257 | 12 | The city's first goal held to what it promises (FG1, Jerus 2026-12-11: "next to pass: <real city region> at N people", one step up the Rankings at ... | 0 |
-| [FirstHourCheck.java](FirstHourCheck.md) | 1,947 | 80 | TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the opening policies' defaults bu... | 0 |
+| [FirstHourCheck.java](FirstHourCheck.md) | 1,421 | 71 | TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the opening policies' defaults bu... | 0 |
 | [FitoutCheck.java](FitoutCheck.md) | 757 | 32 | A new building's equipment is chosen and priced at its order, kept on its site, saved, and delivered at its finish (R1e): Fitout, BuildingsStacks' ... | 0 |
 | [FittingCheck.java](FittingCheck.md) | 1,414 | 43 | Fitting the equipment (R1b): the 1900 forms at rest between the presses, a Game's forms cleared when it founds or loads another city, the city foun... | 22 |
 | [FloatLinkCheck.java](FloatLinkCheck.md) | 2,092 | 71 | The floating-rate note and the inflation-linked bond (CD5, spec-city-debt.md sections 2.4, 2.5, 5.3 and 5.4; D25): a floater pays the month's polic... | 5 |
@@ -704,13 +704,13 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [LandlordPortCheck.java](LandlordPortCheck.md) | 827 | 33 | The landlord port, held to FR3's brief (docs/queue/FR3.md): the city builds and keeps the sea terminals and Freight's Ports division works them. | 1 |
 | [LandmassCheck.java](LandmassCheck.md) | 3,952 | 122 | The city's ground counted by landmass, and the island rule, checked (ET5; the ET5 design): a landmass is read from the Earth's data at every plot, ... | 9 |
 | [LargeExposureCheck.java](LargeExposureCheck.md) | 751 | 25 | The bank's large-exposure limit (LE1): its borrowers, its connected groups and the gate before every door. | 0 |
-| [LaunchNoteCheck.java](LaunchNoteCheck.md) | 651 | 28 | LN1's harness: the launch note and Send feedback, in the real window on scratch cities, with the site faked by a loopback server. | 0 |
+| [LaunchNoteCheck.java](LaunchNoteCheck.md) | 649 | 28 | LN1's harness: the launch note and Send feedback, in the real window on scratch cities, with the site faked by a loopback server. | 0 |
 | [LicenceFeesCheck.java](LicenceFeesCheck.md) | 550 | 15 | Licence fees leave a running firm's money and enter this month's current account. | 4 |
 | [LongPlaytest.java](LongPlaytest.md) | 11,666 | 269 | A city played for 2,400 months at the gate and 4,000 once a night on main (tools/nightly.sh), the way a person plays. | 118 |
 | [LuxuryRetailCheck.java](LuxuryRetailCheck.md) | 323 | 11 | What a luxury shop's post sells: its payroll over its margin at BEA's mark (LX1, 2026-11-17). | 0 |
 | [MainLineCheck.java](MainLineCheck.md) | 2,085 | 69 | The main line is the railway's run from its gateway to the freight station, the yard nearest the gate arm's end, and it is drawn double where the c... | 2 |
 | [ManufacturingCheck.java](ManufacturingCheck.md) | 903 | 13 | The ninth sector: what the city makes out of its own steel, and ships. | 1 |
-| [MapCheck.java](MapCheck.md) | 17,205 | 473 | The city map's data and painter: the districts add up to the model's counts every month and nothing placed moves, the painter draws each district's... | 15 |
+| [MapCheck.java](MapCheck.md) | 17,259 | 475 | The city map's data and painter: the districts add up to the model's counts every month and nothing placed moves, the painter draws each district's... | 15 |
 | [MapHooksCheck.java](MapHooksCheck.md) | 2,412 | 60 | The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page that lights its buildi... | 1 |
 | [MapWaitCheck.java](MapWaitCheck.md) | 2,069 | 77 | Proves that the map and pointer never wait for the Earth's file (MWT1, MWT2): a tile of the Earth's data in memory is handed over, and another is r... | 0 |
 | [MarketCheck.java](MarketCheck.md) | 684 | 22 | Verifies the efficient market (EM1, 2026-10-29): one value for a share, every holder reading it, and a price that follows it - each claim on a fixt... | 1 |
@@ -728,7 +728,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [MonthPostsCheck.java](MonthPostsCheck.md) | 23 | 2 | Proves the labour figures held for a pass and across a month survive every writer, with the original walks compared as raw bits (AP5/AP6). | 0 |
 | [MortgageCheck.java](MortgageCheck.md) | 1,356 | 30 | The landlords' insured mortgages (0.7.11): the instrument, the lender's tests, the city's insurance and the bank's book. | 1 |
 | [NationsCheck.java](NationsCheck.md) | 680 | 23 | The nations beyond the city and the path they are on (batch WN1; the project's spec-nations.md 7): Nations' year - output, people, prices and the r... | 0 |
-| [NeedsBarCheck.java](NeedsBarCheck.md) | 925 | 37 | The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it is met, and the sidebar, Bui... | 0 |
+| [NeedsBarCheck.java](NeedsBarCheck.md) | 924 | 37 | The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it is met, and the sidebar, Bui... | 0 |
 | [NewGameCheck.java](NewGameCheck.md) | 1,868 | 33 | Does "Start New Game" actually start a new game? | 5 |
 | [NewUnitCheck.java](NewUnitCheck.md) | 1,323 | 38 | A new building is read as it would run, not as the fleet standing runs: NewUnit beside the template, read by every future-building figure. | 0 |
 | [ObservationCheck.java](ObservationCheck.md) | 126 | 4 | Holds the path-observation contract with a premise deliberately held off. | 0 |
