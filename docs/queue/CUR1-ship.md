@@ -14,4 +14,6 @@ undivided; a line with nothing to cost showed a cost of 1e307 until the month. A
 homes' power tariff (the rate case heard on the reform's month read the plants' running cost in the old unit and billed every home
 1.62 times for a year), the builder's payback year and the accounts' bus lines, the treasury's last close (a hundred times the
 surplus grant), money typed and not sent, a skip's report and a replayed month were each left in the old money; the history keeps
-every figure on the founding grid, and a rate never records as nought.
+every figure on the founding grid, and a rate never records as nought. From its second review: the treasury's advances, the
+smallest issue's floor and a burial's month of saving (each ten times too high after a one-zero reform), the builder's log, a loan
+abroad's log line and the Land office's parts; the currency foot's apply button holds the clock while it is down, as Borrow's.

@@ -125,18 +125,39 @@ The bar: a finding is mended if a player would notice it. Each mend has a fixtur
 - **No lean that holds.** People, on below off, of the pairs that have parted: 6 of 13 at m2000, 8 of 13 at m2100, 6 of 14 at m2200, 12 of 15 at m2400. Output at m2400: 12 of 16. The ruling's bar (about 12 of 16) is met at m2400 alone, and the marks before it lean the other way or not at all.
 - **The traced path holds no floor to scale.** Its first parting is a rounding residue (the trace, 3), so the ruling's remedy, the floors on the traced path scaled with the unit, has nothing to act on. Left for Delta 2's judgment, with these figures.
 
+## Delta 2's mends (REV-CUR1 delta 2; the ruling, 23:26)
+
+Each site has a line of its own, red with that one site put back (no combined mutations: `target/probe/mutate.sh`, the site's file compiled apart, run through a driver with the harness's own lines; never committed).
+
+1. **The treasury's advances** scale (`DebtManager.redenominate`), so the port's freight reads what the city owes in one unit. MoneyReformCheck 9.
+3. **The smallest issue's floor** (`Game.minimumIssueSize()`) and **a burial's month of saving** (`Game.burialThreshold()`) are the founding's in today's unit. They were the only live x FACTOR figures on the reform's path the audit found unscaled: after AUTO2's one-zero reform both stood ten times too high. MoneyReformCheck 9, a line each.
+4. **The drafts** a reform clears now include the fund's transfer, its ticket's order and loans, and a buyback's face and limit (`UserInterface.dropDraftsIfUnitsMoved()`). BorrowScreenCheck 11, a line each.
+5. **The currency foot's apply button** (peg, re-peg, mint price) holds the clock while it is down, as Borrow's (`UserInterface.HOLDS_CLOCK`). BorrowScreenCheck 12 presses a staged peg with the clock at top speed.
+6. **The Land office's parts** show the founding's dollars in today's and the US index as a ratio (`LandScreen.partsWords`). **A loan abroad is logged** in today's units of its money, as its receipt is. MoneyReformCheck 7 and 9.
+7. **The builder's log** (cost, borrowed, land) scales, as the Build screen writes it. AutoBuildCheck 12. **The shed's points** no longer divide: capacity is a real quantity. MoneyReformCheck 9.
+10. **The ensemble's rate floor** is the founding's cent in today's unit, as LongPlaytest's. It bound in none of the 64 runs (4 labels x 16 seeds): the least rate was 0.044 (seed 11, on, m1925). No pair needed a rerun.
+11. **The twins** are held to the billionth through `TWIN_RESIDUE_AT`, the month LongPlaytest measured them first parting. On the box they never part in the year after (1.25e-10 at m1813), so the whole year is held.
+12. **The playtest's founding-money sites** each go through a function of their own (`usdFor`, `localFor`, `borrowingFloor`, `forgivenFloor`, `auditCent`). MoneyReformCheck 10 holds each on a city reformed by a thousand, a line each.
+2 and 9 stand (the auction grid, MoneyAudit's tolerance). Neither trace below lands on them.
+
+**The traces (s2 and s12, the pairs that part furthest).** Both cities were replayed from the founding with the switch turned on in one twin at m1799. Every figure was walked after each month (`target/probe/Cur1Ens.java`).
+- **s2:** the first parting is at m1801, in the households' bond holdings. A cell's bonds are held as arrays ordered by id. The reformed twin keeps two bonds at 1.3e-23 and 8.5e-22 of face a household, where the plain twin came to exactly nought and removed them. Its arrays sit two places further on: the plain twin's faces[3], 5.9186205270932980e-06, is the reformed twin's faces[5], 5.9186205270933020e-07, times ten. This is residue (c), `BondMarket.Settle.settle()`'s `max(0, face - q / households)`, the last bit of a division by ten. People are equal through m1818.
+- **s12:** the first parting is also at m1801 in the bond faces, residue (c), with figures of the same kind (1e-22 to 1e-26). The parking lists shift at m1803, and people part at m1804 by one.
+- **The lean:** the late systematic faults delta 2 found are mended: the issue floor and the burial threshold were ten times too high after the reform, and the advances were left in the old unit. What remains at both first partings is residue (c), which is scatter.
+
 
 ## Checks
 
-- **Final:** the box run after the mends is to come (the box went to GM1's gate at 22:24); the line before the review: exit 3, main's known reds alone.
+- **Final:** the box's named run after delta 2's mends (00:35, MoneyReformCheck, BorrowScreenCheck, AutoBuildCheck, LongPlaytest, DenominationCheck, CentralBankCheck, HomePowerCheck): main's known reds alone, except BorrowScreenCheck 12, whose bench opened Money with no page, which goes to the central bank's dials (UX22), and so found no peg button. It opens the currency page now, and the section is green here.
 - **The twin law on the real date** is LongPlaytest's twins (the mends, 2); DenominationCheck's button twin is a control again.
 - **Red by mutation, each mend out:** DenominationCheck #1, #3, #12, the skip and the bus towns' accounts; MoneyReformCheck 15, 4 and 11 and the rates; BorrowScreenCheck 11; ReplayCheck; AutoBuildCheck 12; HomePowerCheck 12.
+- **Red by mutation, delta 2, each site alone** (19 runs, each red on its own line and nothing else): the advances, the issue floor, the burial's saving, the abroad log, the shed's points, the Land office's dollars and its index (MoneyReformCheck 9 and 7); `usdFor`, `localFor`, `borrowingFloor`, `forgivenFloor`, `auditCent` (MoneyReformCheck 10); the fund's transfer, its ticket, its loans, the buyback's face, its limit (BorrowScreenCheck 11); the held peg press (BorrowScreenCheck 12, its two lines); the builder's log (AutoBuildCheck 12).
 - **The bus towns** now assert the network's dial in founding money across a reform. With `redenominateFare` taken out, that row is red and nothing else is new (mutation run, `target/bc10.txt`).
 - **MoneyReformCheck** covers the rule, the count on 300 years of three worlds, the early drops, the switch, the save, the notice and section 7, the vault's page in today's units.
 - **SaveFileCheck** carries the switch off and the zeros (USD 1, ZWN 17) through a save. Its every-field twins found the founding-month reload of the fare dial.
 - **LongPlaytest restates two continuity checks in the new unit** in the month the moneys reform: the households' chain and M0's move. A ledger restates its last close the same way (check-reality). Without that they were red at m1801 on the unit alone.
-- **LongPlaytest moves (moves_playtest=yes).** Before the review the path matched main through m1815 and parted around m1876 (3,839,017 people at m2405 against main's 5,337,853); its twins parted in 1802 by 16 people until the power mend. The path after the mends is measured on the box with the final run.
-- **Month cost:** 13.27 yardsticks on the box (main's about 13). The laptop's 14.87 was under AP14's load and is noise.
+- **LongPlaytest moves (moves_playtest=yes).** Before the review the path matched main through m1815 and parted around m1876 (3,839,017 people at m2405 against main's 5,337,853); its twins parted in 1802 by 16 people until the power mend. After delta 2's mends the box ends at 4,798,543 people at m2405, 13.03 yardsticks a month; the twins hold to the billionth through the year after.
+- **Month cost:** 13.03 yardsticks on the box after delta 2 (13.27 before it; main's about 13). The laptop's 14.87 was under AP14's load and is noise.
 - **Probes** (`target/probe/`, never committed): Cur1Twin, Cur1Three (the four ways), Cur1Walk (the reflection walk), Cur1Fix (scale-and-bisect), Cur1Small (the town by an exact 16, month by month).
 
 ## For the manual
