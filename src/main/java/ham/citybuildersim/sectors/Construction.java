@@ -930,33 +930,30 @@ public final class Construction extends Sector {
 
         BuildingsTemplate best = null;
         double bestScore = 0;
+        long bestQuantity = 0;
         Staffing staffingHold = null;
         for (BuildingsTemplate t : buildings.getTemplatesBySector(sector)) {
             // One new yard or depot as it would open (QN1, NewUnit): its points are its own recipe's, not the fleet's mix.
-            double points = plans.newUnit(t).makes(Good.BUILDING_WORK);
+            double points = plans.newUnit(t, 1).makes(Good.BUILDING_WORK);
             if (points <= 0) continue;
 
             // Every post fillable at MIN_STAFFABLE_TO_ORDER, and none in a band
             // nobody could fill (0.7.18; see Sector.staffing()).
-            Staffing staffing = staffing(t);
-            double staffable = staffing.share;
-            if (!staffing.passes()) {
-                long n = depotsForTheQueue(t, plans, forSites, remaining, staffing);
-                if (n <= 0) {
-                    staffingHold = Staffing.held(staffingHold, staffing);
-                    continue;
-                }
-                staffable = staffing(t, n).share;
+            Staffing staffing = staffing(t, 1);
+            long n = depotsForTheQueue(t, plans, forSites, remaining, staffing);
+            if (n <= 0 && (!staffing.passes() || plans.plotsAvailableFor(t) > 0)) {
+                staffingHold = Staffing.held(staffingHold, staffing);
+                continue;
             }
 
-            double cost = plans.getCostOf(t, 1);
+            BusinessInvestment.OpeningOrder order = plans.order(this, t, Math.max(1, n));
+            double cost = order.cashCost();
             if (cost <= 0) continue;
-            // Still discounted as well as floored: the floor says whether any
-            // of them is worth opening, the weight says which.
-            double score = points * staffable / cost;
+            double score = order.profit() / cost;
             if (score > bestScore) {
                 bestScore = score;
                 best = t;
+                bestQuantity = n;
             }
         }
 
@@ -976,8 +973,7 @@ public final class Construction extends Sector {
             return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));
         }
 
-        long depots = depotsForTheQueue(best, plans, forSites, remaining);
-        return staffedOrder(new BusinessInvestment.Decision(sector, best, depots,
+        return staffedOrder(new BusinessInvestment.Decision(sector, best, bestQuantity,
                 backlogMonths == Double.MAX_VALUE ? "the repairs take every crew it has"
                         : String.format("%.1f months of work queued", backlogMonths), true));
     }
@@ -1013,7 +1009,7 @@ public final class Construction extends Sector {
      * of a month (BuildersFirstCheck's trap).
      */
     public long depotsForTheQueue(BuildingsTemplate t, BusinessInvestment plans, double forSites, double remaining) {
-        return depotsForTheQueue(t, plans, forSites, remaining, staffing(t));
+        return depotsForTheQueue(t, plans, forSites, remaining, staffing(t, 1));
     }
 
     private long depotsForTheQueue(BuildingsTemplate t, BusinessInvestment plans, double forSites, double remaining,
@@ -1021,7 +1017,7 @@ public final class Construction extends Sector {
         double typical = plans.typicalMonthOfSiteWork();
         if (!(forSites > 0) || !(typical > 0)) return one.passes() ? 1 : 0;
         double gap = sitesMonthWanted(typical, remaining, forSites) - forSites;
-        double each = plans.newUnit(t).makes(Good.BUILDING_WORK) * Math.max(0, Math.min(1, one.share));
+        double each = plans.newUnit(t, 1).makes(Good.BUILDING_WORK) * Math.max(0, Math.min(1, one.share));
         double wanted = each > 0 ? Math.ceil(gap / each) : gap > 0 ? Double.POSITIVE_INFINITY : 1;
         double share = BuildersShort.premium(remaining / forSites) * forSites;
         double batch = Math.floor(share / Math.max(1, t.getConstructionPoints()));
@@ -1049,15 +1045,16 @@ public final class Construction extends Sector {
      * ...for one new building already resolved (QN1; NewUnit): its own points, posts and draw; its repairs and tax are the template's.
      */
     @Override
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+    protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
+        long n = order.count();
         BuildingsTemplate t = u.template();
         double points = u.makes(Good.BUILDING_WORK);
         if (!(points > 0)) return 0;
-        double share = Math.max(0, Math.min(1, staffing(u, 1).share));
-        double wages = plans.wageBillFor(u);
-        double utilities = Math.max(0, plans.runningCostOf(u) - wages);
-        return points * share * buildings.nonMaterialPricePerPoint()
-                - wages * share - utilities - plans.standingCostOf(this, t);
+        double share = Math.max(0, Math.min(1, order.staffing().share));
+        double wages = order.payroll();
+        double utilities = Math.max(0, order.runningCosts() - wages);
+        return n * points * share * buildings.nonMaterialPricePerPoint()
+                - wages * share - utilities - n * plans.standingCostOf(this, t);
     }
 
     @Override

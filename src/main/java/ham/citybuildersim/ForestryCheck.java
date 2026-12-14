@@ -349,8 +349,8 @@ public class ForestryCheck {
         double best = 0;
         StringBuilder each = new StringBuilder();
         for (BuildingsTemplate t : g.getBuildingManager().getTemplatesBySector(Sectors.FORESTRY)) {
-            if (!Forestry.isCrew(t) || !Forestry.roomFor(land.cuttableForest(), fo.crewsCut(true), t) || !fo.staffing(t).passes()) continue;
-            double e = fo.estimatedMonthlyProfit(t, plans), cost = plans.getCostOf(t, 1) + fo.fleetCapital(t);
+            if (!Forestry.isCrew(t) || !Forestry.roomFor(land.cuttableForest(), fo.crewsCut(true), t) || !fo.staffing(t, 1).passes()) continue;
+            double e = plans.order(fo, t, 1).profit(), cost = plans.getCostOf(t, 1) + fo.fleetCapital(t);
             each.append(String.format("%s %.3f%%; ", t.getName(), 100 * e / cost));
             if (!fo.planner().passesMoney(fo, plans, g, e, cost)) continue;
             if (e / cost > best) { best = e / cost; expected = t; }
@@ -585,7 +585,7 @@ public class ForestryCheck {
                 String.format("%,.0f m3", cleared));
         double perM3 = fo.salvageCostPerM3();
         BuildingsTemplate ops = g.getBuildingManager().getTemplate(Forestry.HARVESTING_OPERATION);
-        double opsRun = g.getBusinessInvestment().runningCostOf(ops) + ops.getConsumables() * fo.exchangeFactor();
+        double opsRun = g.getBusinessInvestment().order(ops, 1).runningCosts() + ops.getConsumables() * fo.exchangeFactor();
         double builders = g.getSectors().construction().getSalvageCutThisMonth();
         fo.produceFlow(Good.SAWLOGS);
         fo.produceFlow(Good.PULPWOOD);
@@ -601,7 +601,7 @@ public class ForestryCheck {
         // With crews standing, the crews' own cost a cubic metre.
         quietly(() -> g.getBuildingManager().addStack(g.getBuildingManager().getTemplate(Forestry.LOGGING_CAMP), 2, true));
         BuildingsTemplate camp = g.getBuildingManager().getTemplate(Forestry.LOGGING_CAMP);
-        double campRun = g.getBusinessInvestment().runningCostOf(camp) + camp.getConsumables() * fo.exchangeFactor();
+        double campRun = g.getBusinessInvestment().order(camp, 1).runningCosts() + camp.getConsumables() * fo.exchangeFactor();
         assertTrue("...with crews standing, the crews' own running cost a cubic metre", same(fo.salvageCostPerM3(), campRun / Forestry.cutOf(camp)));
         // None lost: a clearing after the market waits for the next month, and across a save.
         quietly(() -> land.allocate(LandManager.sqFt(.5)));

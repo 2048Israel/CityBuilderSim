@@ -585,7 +585,7 @@ public class FittingCheck {
         for (int i = 0; i < 60; i++) {
             double mid = (lo + hi) / 2;
             if (!EquipmentCheck.priceAt(g, Good.BREAD, bread0 * mid)) return false;
-            if (plans.estimatedMonthlyProfit(key, t) / plans.getCostOf(t, 1) < target) lo = mid; else hi = mid;
+            if (plans.order(key, t, 1).profit() / plans.getCostOf(t, 1) < target) lo = mid; else hi = mid;
         }
         return EquipmentCheck.priceAt(g, Good.BREAD, bread0 * hi) && hi < 8;
     }
@@ -673,9 +673,9 @@ public class FittingCheck {
         // WG2, 2026-11-10: BREAD'S PRICE IS MOVED HERE TOO, TO WHERE A BAKERY EARNS HALF WHAT THE DRIVE DOES.
         boolean breadFirst = breadForBakeryScore(g, plans, key, t, rich.earningsOnCost() / 2);
         boolean fittingOutranksBuilding = Observation.reached("fixture: bread's price moves until a Bakery earns on its cost half of what the drive earns at three times the break-even",
-                breadFirst && Math.abs(plans.estimatedMonthlyProfit(key, t) / plans.getCostOf(t, 1) - rich.earningsOnCost() / 2) <= 1e-6 * rich.earningsOnCost(),
+                breadFirst && Math.abs(plans.order(key, t, 1).profit() / plans.getCostOf(t, 1) - rich.earningsOnCost() / 2) <= 1e-6 * rich.earningsOnCost(),
                 "fitting outranks a new Bakery");
-        double buildScore = plans.estimatedMonthlyProfit(key, t) / plans.getCostOf(t, 1);
+        double buildScore = plans.order(key, t, 1).profit() / plans.getCostOf(t, 1);
         boolean positiveBuildScore = Observation.reached("fixture: at three times the break-even the fitting earns more on its cost than a Bakery would (the investors' estimate over its cost of one)",
                 buildScore > 0 && rich.earningsOnCost() > buildScore,
                 "fitting outranks a new Bakery");
@@ -686,7 +686,7 @@ public class FittingCheck {
         // ...WITH BREAD AT THE PRICE THAT PUTS A BAKERY BETWEEN THE TWO (GW1, 2026-11-10).
         double wanted = (middling.earningsOnCost() + rich.earningsOnCost()) / 2;
         boolean breadMoved = breadForBakeryScore(g, plans, key, t, wanted);
-        double buildScore2 = plans.estimatedMonthlyProfit(key, t) / plans.getCostOf(t, 1);
+        double buildScore2 = plans.order(key, t, 1).profit() / plans.getCostOf(t, 1);
         boolean buildingOutranksFitting = Observation.reached("fixture: bread's price moves until a Bakery earns on its cost the mean of what the drive earns at one and a half times and at three times the break-even",
                 breadMoved && Math.abs(buildScore2 - wanted) <= 1e-6 * wanted && middling.earningsOnCost() < buildScore2 && buildScore2 < rich.earningsOnCost(),
                 "new Bakery outranks the fitting");

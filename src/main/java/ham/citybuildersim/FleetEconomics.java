@@ -292,6 +292,13 @@ final class FleetEconomics {
                 - service.wear() * prices.good().applyAsDouble(Good.TRUCKS);
     }
 
+    double haulageContribution() {
+        if (!Sectors.FREIGHT.equals(template.getOperator())) return 0;
+        projectSector();
+        Recipes.Prices prices = Recipes.pricesOf(game, template);
+        return freightValue(prices, newSector) - freightValue(prices, oldSector);
+    }
+
     double royalty() {
         return RecipeChanges.feesAt(game, template, after, surroundings) - RecipeChanges.feesAt(game, template, before, surroundings);
     }

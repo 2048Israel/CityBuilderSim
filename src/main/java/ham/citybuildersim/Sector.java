@@ -286,42 +286,6 @@ public abstract class Sector implements Shipper {
     /** The months of arrivals the staffing gate counts beside the spare workers: the longest window in which none of the study's 16 seeds shrank (GW0; 24 months shrank two by a third). */
     public static final int GATE_DRAW_MONTHS = 12;
 
-    /**
-     * The share of a building's posts this city could actually fill today, and since GW1 with a year's draw (Staffing.share).
-     *
-     * WHY THIS EXISTS (2026-09-12, measured over eight 333-year runs). The
-     * planner's estimatedMonthlyProfit() costs a building at NAMEPLATE and
-     * ignores the fill rate - a standing open item, true in five of six
-     * sectors. It does not matter much to a mill, whose posts are mostly
-     * unskilled. It is fatal to a sector whose rungs differ ONLY in who they
-     * employ.
-     *
-     * What happened without it: the Shared Services Centre wins on profit over
-     * cost every time - same building, more revenue a seat - so every city
-     * built one, and then staffed it at 75% because it wants a hundred and
-     * eighty college graduates and the city has no college. Payroll landed at
-     * 88-94% of revenue, the sector could never afford a second building, and
-     * the CONTACT CENTRE - the unskilled rung, the one aimed at the fourteen
-     * hundred people past their EI - was never built once in eight seeds,
-     * despite being the only one the city could fill.
-     *
-     * THE MEASURE HAD TO BE SPARE PEOPLE, NOT THE CURRENT FILL RATE. The first
-     * version weighted by getJobFillRate() and changed nothing at all - byte
-     * identical over 4,002 months - because a city with four college posts and
-     * four graduates in them is filling college posts at 100%. The rate says
-     * how the posts the city ALREADY has are doing; it cannot say whether a
-     * hundred and eighty new ones could be filled. Stock against flow, which is
-     * the shape this project keeps meeting.
-     *
-     * So: supply against staffable posts, per WAGE BAND, which is what the
-     * labour market itself prices against - and per band rather than per job
-     * type because the cascade is real, a graduate who cannot find graduate
-     * work is available for diploma work, and a building should get the benefit
-     * of that exactly as the wage does.
-     */
-    public double staffableShare(BuildingsTemplate t) {
-        return staffing(t).share;
-    }
 
     /* =======================================================================
        EVERY PLANNER THAT BUILDS POSTS ASKS, AND THE FIFTH IT LEAVES IS FRICTION
@@ -670,10 +634,6 @@ public abstract class Sector implements Shipper {
         return filled / total;
     }
 
-    /** The staffing test every planner that builds posts asks before ordering one (0.7.18); see above. */
-    public Staffing staffing(BuildingsTemplate t) {
-        return staffing(newUnit(t), 1, true, false);
-    }
 
     /**
      * The largest order of up to {@code wanted} of these that still passes,
@@ -770,13 +730,18 @@ public abstract class Sector implements Shipper {
         }
 
         boolean passes(long count) {
-            candidates++;
             try {
                 long[] offered = quantityFit ? StackCrew.opening(game, NewUnit.of(game, unit.template(), count), count) : crew.at(count);
-                return staffing(unit.template(), count, people, posts, offered, closes, supply).passes();
+                return passes(count, offered);
             } catch (ArithmeticException overflow) {
+                candidates++;
                 return false;
             }
+        }
+
+        boolean passes(long count, long[] offered) {
+            candidates++;
+            return staffing(unit.template(), count, people, posts, offered, closes, supply).passes();
         }
 
         long largest(long hi) {
@@ -882,12 +847,25 @@ public abstract class Sector implements Shipper {
 
     /** The same test for {@code count} of these at once. */
     public Staffing staffing(BuildingsTemplate t, long count) {
-        return staffing(NewUnit.of(game, t, Math.max(1, count)), count, true, false);
+        return game == null || t == null || count <= 0 ? Staffing.ANY : game.getBusinessInvestment().order(this, t, count).staffing();
     }
 
     /** ...for one new building already resolved (QN1): its own posts, the template it is of in the answer. */
     public Staffing staffing(NewUnit u, long count) {
-        return staffing(u, count, true, false);
+        return game == null || u == null || count <= 0 ? Staffing.ANY : game.getBusinessInvestment().order(this, u, count).staffing();
+    }
+
+    /** The ordinary staffing gate on an already selected order's signed offer. */
+    Staffing staffing(BusinessInvestment.OpeningOrder order) {
+        if (game == null) return Staffing.ANY;
+        BuildingsTemplate t = order.template();
+        PopulationManager people = game.getPopulationManager();
+        double[] posts = staffingPosts(people, t, true, false);
+        try {
+            return staffing(t, order.count(), people, posts, order.crew(), unitsAtTheFill(t), null);
+        } catch (ArithmeticException overflow) {
+            return Staffing.OVERFLOW;
+        }
     }
 
     /**
@@ -4561,17 +4539,9 @@ public abstract class Sector implements Shipper {
      */
     public String visibleDemandWords(double months) { return null; }
 
-    /** What one of its templates would clear a month, for the interest test. See BusinessInvestment. */
-    public final double estimatedMonthlyProfit(BuildingsTemplate t, BusinessInvestment plans) {
-        return estimatedMonthlyProfit(plans != null ? plans.newUnit(t) : newUnit(t), plans);
-    }
-
-    /**
-     * ...for one new building already resolved (QN1; NewUnit): every sector's estimate reads its figures off the unit
-     * and its identity off the template the unit is of. LicenceFees prices a new building's rent on the same unit.
-     */
-    public double estimatedMonthlyProfit(NewUnit t, BusinessInvestment plans) {
-        double maker = plans.estimatedMakerProfit(this, t);
+    /** Return the total operating profit of this physical order. */
+    protected double openingProfit(NewUnit t, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
+        double maker = order.makerProfit();
         /*
          * ...WEIGHED WITH ITS FREIGHT (FR2, 2026-10-19): its BULK legs at the
          * steady quote, every maker that weighs on this estimate - a farm, a
@@ -4583,9 +4553,8 @@ public abstract class Sector implements Shipper {
          * ground on a third Mixed Farm and stopped at 1,571 people (13,608 on
          * main).
          */
-        if (t == null) return maker;
         double rate = plannedRate(t);
-        return maker - ham.citybuildersim.sectors.ProcessingSector.cityLegs(t, rate, legPrice());
+        return maker - order.count() * ham.citybuildersim.sectors.ProcessingSector.cityLegs(t, rate, legPrice());
     }
 
     /** A sector may supply proved bounds for its earnings expression at varying opening quantities. */
@@ -4595,11 +4564,15 @@ public abstract class Sector implements Shipper {
 
     /** The basic maker's estimate with its own resolved recipe and ordinary city freight legs. */
     protected final BusinessInvestment.OperatingCeiling makerEarningsCeiling(NewUnit u, BusinessInvestment plans) {
-        var margin = plans.marginAtMost(this, u, plans.makerMargin(this, u, u.goodsMade()));
+        double margin = makerMarginAtMost(u, plans);
         // The city's freight legs are proportional to the rate. A new sector's rate lies in [0,1].
         double freight = runsNothing() ? Math.min(0, ham.citybuildersim.sectors.ProcessingSector.cityLegs(u, 1, legPrice()))
                 : ham.citybuildersim.sectors.ProcessingSector.cityLegs(u, plannedRate(u), legPrice());
         return new BusinessInvestment.OperatingCeiling(margin, plans.standingCostOf(this, u.template()), freight, 0);
+    }
+
+    protected final double makerMarginAtMost(NewUnit unit, BusinessInvestment plans) {
+        return plans.makerMarginAtMost(this, unit);
     }
 
     /**

@@ -4224,7 +4224,7 @@ public class Game {
         }
         // ...a first plant weighed staffed: the hands are what the ask would pay for (OE1; Sector.staffed()).
         NewUnit unit = businessInvestment.newUnit(t, n);
-        double earns = owner.staffed(() -> businessInvestment.estimatedMonthlyProfit(owner, unit, n));
+        double earns = owner.staffed(() -> businessInvestment.order(owner, unit, n).profit());
         double cost = businessInvestment.getCostOf(t, n);
         BusinessDebtManager credit = economyManager.getBusinessDebtManager();
         // ...on the cost grown over the order's wait, as consider() asks it (BA1; Slices.carriesAtPrime()).
@@ -4314,7 +4314,7 @@ public class Game {
     private String orderLab(ResearchCatalog.Field f, BuildingsTemplate lab, ResearchCatalog.Entry target, double stake) {
         ham.citybuildersim.sectors.BusinessServices sector = getSectors().businessServices();
         String key = sector.key();
-        Sector.Staffing staffing = sector.staffing(lab);
+        Sector.Staffing staffing = sector.staffing(lab, 1);
         if (!staffing.passes()) return "Holding: " + staffing.why(lab.getName());
 
         final Investor till = sectorInvestor(key);
@@ -7670,10 +7670,7 @@ public class Game {
 
         BusinessDebtManager credit = economyManager.getBusinessDebtManager();
 
-        // ...none for a landlord's home on the typed market (KT3): its lender reads the order's own rent roll, at the order (lenderReads(), RES3c).
         boolean onMortgage = buysOnMortgage(decision);
-        double rent = onMortgage && !getSectors().realEstate().housingMarket().active()
-                ? businessInvestment.estimatedMonthlyProfit(decision.sector, decision.template) : Double.NaN;
 
         /*
          * THE OWNERS FIRST, since 2026-09-10 (evening). Before a sector reads
@@ -7779,7 +7776,7 @@ public class Game {
         // A landlord's home is bought on an insured mortgage (0.7.11): its own
         // down payment, and the lender's test - see THE LANDLORDS' MORTGAGES.
         if (onMortgage) {
-            considerOnMortgage(decision, slot, cash, rent);
+            considerOnMortgage(decision, slot, cash);
             return;
         }
 
@@ -7804,10 +7801,14 @@ public class Game {
             return;
         }
         if (affordable <= 0) {
+            if (slices.failedFarmFloor) {
+                lastInvestment.put(slot, "Declined " + decision.template.getName() + " - would not carry its cost at the export floor");
+                return;
+            }
             if (atPrime) refusedOnPrice.add(decision.sector);
             // ...on its whole cost since 0.7.113 (ON ITS WHOLE COST, below): the rate is the debt's where it borrows, its own risk's where the till pays
             // - and under a ban, where it may not borrow, the till's (SCW1, FC2-N; Slices.passes()).
-            boolean borrows = businessInvestment.getCostOf(decision.template, decision.quantity) > cash
+            boolean borrows = orderCostOf(decision, decision.quantity) > cash
                     && !economyManager.getBusinessDebtManager().isBorrowingBlocked(decision.sector);
             lastInvestment.put(slot, atPrime
                     ? String.format("Declined %s - not even one would cover its interest on its whole cost at %.2f%%,"
@@ -7849,8 +7850,9 @@ public class Game {
                 limitBefore = credit.wasProjectRefusedForLimit(decision.sector);
         // The watch has seen the quote. Recheck at the door and continue down if its answer changed.
         // A watch can change the facts on the ground. It gets fresh prices and a fresh staffing snapshot.
-        Slices atDoor = new Slices(decision, cash, orderWatch == null ? earns : businessInvestment.orderEarnings(this, decision));
-        long quantity = atDoor.search(affordable, SlicePhase.RECHECK);
+        Slices atDoor = orderWatch == null ? slices
+                : new Slices(decision, payer.getCash(), businessInvestment.orderEarnings(this, decision));
+        long quantity = orderWatch == null ? affordable : atDoor.search(affordable, SlicePhase.RECHECK);
         if (quantity == 0) {
             lastInvestment.put(slot, String.format("Declined %s - %,d no longer pass the tests they were ordered under,"
                     + " asked again before building", decision.template.getName(), affordable));
@@ -7860,7 +7862,7 @@ public class Game {
         String trimmed = quantity < decision.quantity
                 ? String.format(" (trimmed from %,d - could not carry the interest on its whole cost)", decision.quantity)
                 : "";
-        boolean built = buildFor(asking, decision.template, quantity, atDoor.acceptedFit);
+        boolean built = buildFor(asking, decision.template, quantity, atDoor.acceptedOrder);
         String doorNo = door[0] ? projectRefusal(credit, decision.sector) : null, no = doorNo;
         Slices smaller = null;
         PaidInvoiceFloor invoiceFloor = null;
@@ -7883,7 +7885,7 @@ public class Game {
             smaller = null;
             door[0] = false;
             projectFinancing.remove(decision.sector);
-            built = buildFor(asking, decision.template, quantity, atDoor.acceptedFit);
+            built = buildFor(asking, decision.template, quantity, atDoor.acceptedOrder);
             attempts++;
             no = door[0] ? projectRefusal(credit, decision.sector) : null;
         }
@@ -7906,7 +7908,8 @@ public class Game {
                       smaller.unstaffed && decision.closes > 1
                             ? String.format("fewer than the %,d that close the town's gap could not be staffed", decision.closes)
                               : smaller.unstaffed ? "no smaller order could be staffed"
-                              : smaller.banned ? "its till pays for no smaller order that carries its interest"
+                                : smaller.failedFarmFloor ? "no smaller order would carry its cost at the export floor"
+                                : smaller.banned ? "its till pays for no smaller order that carries its interest"
                             : "no smaller order would carry the interest on its whole cost"));
         } else if (credit.wasRefusedAtDefaultPoint(decision.sector)) {
             /*
@@ -8002,7 +8005,7 @@ public class Game {
         }
 
         boolean valid() {
-            return shell >= 0 && material >= 0 && needs >= 0 && area >= 0
+            return shell >= 0 && material >= 0 && needs >= 0 && yard >= 0 && area >= 0
                     && ground.unit() >= 0 && ground.share() >= 0 && ground.held() >= 0;
         }
 
@@ -8168,12 +8171,14 @@ public class Game {
         final BusinessInvestment.Decision decision;
         final double cash;
         final BusinessInvestment.OrderEarnings earns;
-        Fitout acceptedFit;
+        BusinessInvestment.OpeningOrder acceptedOrder;
+        boolean failedFarmFloor;
         final BusinessDebtManager credit = economyManager.getBusinessDebtManager();
         final boolean banned;
         final double prime;
         final double lendingCap;
         final BusinessInvestment.OrderCosts costs;
+        PaidInvoiceFloor paidCostFloor;
         boolean atPrime;
         boolean unstaffedAtPrime;
         double firstRate = Double.NaN;
@@ -8198,7 +8203,8 @@ public class Game {
         }
 
         long search(long quantity, SlicePhase phase) {
-            acceptedFit = null;
+            acceptedOrder = null;
+            failedFarmFloor = false;
             firstRate = Double.NaN;
             atPrime = false;
             unstaffedAtPrime = false;
@@ -8228,14 +8234,21 @@ public class Game {
 
         long largestAtMost(long quantity) {
             if (quantity <= 0) return 0;
-            if (banned && quantity > 1 && businessInvestment.hasMonotoneOrderCost(decision.template)
-                    && costs.quote(quantity).total() > cash) {
-                if (quantity == decision.quantity) firstRate = credit.projectRate(decision.sector, 0);
-                // For this plain order, every invoice term is nondecreasing in quantity.
-                long funded = largestMonotoneSlice(1, quantity - 1,
-                        n -> costs.quote(n).total() <= cash);
-                exclude(funded + 1, quantity);
-                quantity = funded;
+            if (banned && quantity > 1) {
+                long funded = quantity;
+                if (earns.hasFixedProfit()) {
+                    if (businessInvestment.hasMonotoneOrderCost(decision.template) && costs.estimatedCost(quantity) > cash)
+                        funded = largestMonotoneSlice(1, quantity - 1, n -> costs.estimatedCost(n) <= cash);
+                } else {
+                    PaidInvoiceFloor floor = paidCostFloor();
+                    if (floor.valid() && floor.at(quantity) > cash)
+                        funded = largestMonotoneSlice(1, quantity - 1, n -> floor.at(n) <= cash);
+                }
+                if (funded < quantity) {
+                    if (quantity == decision.quantity) firstRate = credit.projectRate(decision.sector, 0);
+                    exclude(funded + 1, quantity);
+                    quantity = funded;
+                }
             }
             if (quantity == 0 || passesAll(quantity)) return quantity;
             quantity--;
@@ -8269,7 +8282,8 @@ public class Game {
             if (decision.hasStaffingGate() && (atPrime && unstaffed || borrowing)
                     && !decision.mayStaff(lo, hi, staffing())) {
                 if (atPrime && unstaffed) return exclude(lo, hi);
-                if (businessInvestment.hasMonotoneOrderCost(decision.template) && costs.quote(hi).total() <= cash) {
+                if (earns.hasFixedProfit() && businessInvestment.hasMonotoneOrderCost(decision.template)
+                        && costs.estimatedCost(hi) <= cash) {
                     // This gate tests only debt. Every count would carry at market and prime, but none can staff.
                     unstaffed = true;
                     unstaffedAtPrime = true;
@@ -8292,6 +8306,11 @@ public class Game {
             return 0;
         }
 
+        private PaidInvoiceFloor paidCostFloor() {
+            if (paidCostFloor == null) paidCostFloor = paidInvoiceFloor(decision.template);
+            return paidCostFloor;
+        }
+
         /** Interest per opening at or above a count, including the prime comparison on a refusal. */
         private final class SliceFloor {
             final boolean wholeCost;
@@ -8312,7 +8331,15 @@ public class Game {
 
             double interestPerUnit(long n) {
                 // Bound the cost before subtracting the till, which can be close to the cost of the order.
-                double unitCost = Math.nextDown(businessInvestment.orderCostPerUnitFloor(decision.template, n) * (1 - 1e-12));
+                double unitCost;
+                if (earns.hasFixedProfit()) {
+                    unitCost = Math.nextDown(businessInvestment.orderCostPerUnitFloor(decision.template, n) * (1 - 1e-12));
+                } else {
+                    PaidInvoiceFloor floor = paidCostFloor();
+                    if (!floor.valid()) return Double.NEGATIVE_INFINITY;
+                    // Yard stock and discounted ground per unit can only fall as the order grows.
+                    unitCost = Math.nextDown(floor.at(n) / n);
+                }
                 double on = wholeCost ? unitCost : Math.nextDown(unitCost - Math.nextUp(Math.max(0, cash) / n));
                 if (!(on > 0)) return Double.NEGATIVE_INFINITY;
                 double minimumLoan = Math.nextDown(Math.nextDown(unitCost * n) - cash);
@@ -8329,23 +8356,30 @@ public class Game {
 
         boolean passesAll(long n) {
             candidates++;
-            BusinessInvestment.SliceCost quote = costs.quote(n);
-            double cost = quote.total();
+            BusinessInvestment.OrderTerms quote = costs.terms(n);
+            BusinessInvestment.OpeningOrder order = earns.hasFixedProfit()
+                    ? businessInvestment.order(getSectors().byKey(decision.sector), n, quote.fit())
+                    : earns.candidate(n, quote.fit());
+            double cost = earns.hasFixedProfit() ? costs.estimatedCost(n, quote) : order.cashCost();
             double borrowed = Math.max(cost - cash, 0);
             if (banned && borrowed > 0) {
                 if (n == decision.quantity) firstRate = credit.projectRate(decision.sector, 0);
                 return false;
             }
-            double on = orderGate.testedOn(cost, cash);
-            double profit = earns.profitAt(n, quote.fit());
+            if (decision.farmFloor && !order.passesFarmFloor()) {
+                failedFarmFloor = true;
+                return false;
+            }
+            double on = earns.hasFixedProfit() ? orderGate.testedOn(cost, cash) : order.testedCapital(orderGate, cash);
+            double profit = earns.hasFixedProfit() ? earns.profitAt(n, quote.fit()) : order.profit();
             double rate = credit.projectRate(decision.sector, borrowed);
             if (n == decision.quantity) firstRate = rate;
             java.util.function.DoubleUnaryOperator carry = costs.carryByRate(n, quote);
             boolean carries = carriesAtMarket(on, profit, borrowed, rate, carry);
             if (carries) {
                 if (decision.hasStaffingGate()) staffingCandidates++;
-                if (!decision.hasStaffingGate() || decision.staffs(n, staffing())) {
-                    acceptedFit = quote.fit();
+                if (!decision.hasStaffingGate() || decision.staffs(order, staffing())) {
+                    acceptedOrder = order;
                     return true;
                 }
             }
@@ -8576,10 +8610,10 @@ public class Game {
      * door will charge them; every other order keeps the planner's price.
      */
 
-    /** What consider() sizes an order of `quantity` at and raises its owners' money on: a landlord's home at the door's own price (doorPriceOf()), every other order at the planner's (BusinessInvestment.getCostOf()). */
+    /** The requested lot's invoice and ground set the size of the equity offer and any foreign cash recall. */
     private double orderCostOf(BusinessInvestment.Decision decision, long quantity) {
         return buysOnMortgage(decision) ? doorPriceOf(decision.template, quantity)
-                : businessInvestment.getCostOf(decision.template, quantity);
+                : businessInvestment.order(decision.sector, decision.template, quantity).cashCost();
     }
 
     /** What buildFor() charges for `quantity` of these, as it reads them: the quote's total and the plot at its zone's price. */
@@ -8625,27 +8659,23 @@ public class Game {
 
     /** What the lender reads for an order: what n cost, the insured rate and the real rate it is tested at, one's rent net of carrying it, and Mortgage.decide()'s answer. */
     private record LenderReading(java.util.function.LongToDoubleFunction costOf, double insured, double tested, double noi,
-                                 java.util.function.LongToDoubleFunction noiOf, Mortgage.Decision decision, HousingMarket.Forecast forecast) { }
+                                 java.util.function.LongToDoubleFunction noiOf, Mortgage.Decision decision) { }
 
     /** The lender's reading of an order of `quantity` with `cash` in hand - the one call the landlords' order (considerOnMortgage()) and the build card (lenderTest()) both make, so they cannot disagree. */
-    private LenderReading lenderReads(BuildingsTemplate t, long quantity, double cash, double perUnitRent) {
-        // On the typed market each size the lender is shown is read at its own rent roll (Mortgage.decide(), RES3c).
-        HousingMarket.Forecast forecast=quantity>0?getSectors().realEstate().forecast():null;
-        return lenderReads(t, quantity, cash, forecast!=null?forecast.income(t,quantity)/quantity:perUnitRent, forecast);
-    }
 
     /** ...on a forecast in hand (KT3), {@code perUnitRent} what one of the {@code quantity} lets for on it. The caller has just read both, and nothing has moved since; no forecast off the typed market. */
-    private LenderReading lenderReads(BuildingsTemplate t, long quantity, double cash, double perUnitRent, HousingMarket.Forecast forecast) {
+    private LenderReading lenderReads(BuildingsTemplate t, long quantity, double cash,
+                                      java.util.function.LongToDoubleFunction rentOf) {
         double insured = economyManager.getBusinessDebtManager().getInsuredMortgageRate();
         double tested = businessInvestment.realTestRate(insured);
         // ...at the door's own price (FB15, HN1-A; A LANDLORD'S ORDER AT THE DOOR'S OWN PRICE): the planner's was 2-5% under it.
         java.util.function.LongToDoubleFunction costOf = n -> doorPriceOf(t, n);
         // ...the shortfall grown over the order's wait (BA1; carryOf() applies the real rate itself, so it is handed the insured one).
         java.util.function.LongToDoubleFunction carryOf = n -> businessInvestment.carryOf(t, n, insured);
-        double carry = economyManager.housingCarry(t), noi = perUnitRent - carry;
+        double carry = economyManager.housingCarry(t), noi = rentOf.applyAsDouble(quantity) - carry;
         // ...the order's own size read once (KT3): its rent is the one just read above.
-        java.util.function.LongToDoubleFunction noiOf = forecast == null ? n -> noi : n -> n == quantity ? noi : forecast.income(t, n) / n - carry;
-        return new LenderReading(costOf, insured, tested, noi, noiOf, Mortgage.decide(quantity, costOf, cash, noiOf, tested, carryOf, bank.rules()), forecast);
+        java.util.function.LongToDoubleFunction noiOf = n -> n == quantity ? noi : rentOf.applyAsDouble(n) - carry;
+        return new LenderReading(costOf, insured, tested, noi, noiOf, Mortgage.decide(quantity, costOf, cash, noiOf, tested, carryOf, bank.rules()));
     }
 
     /**
@@ -8693,7 +8723,7 @@ public class Game {
     public LenderTest lenderTest(String sector, BuildingsTemplate t) {
         if (!buysOnMortgage(sector, t)) return null;
         HousingMarket.Forecast forecast = getSectors().realEstate().forecast();
-        return lenderTest(sector, t, forecast != null ? forecast.income(t, 1) : businessInvestment.estimatedMonthlyProfit(sector, t), forecast);
+        return lenderTest(sector, t, forecast != null ? forecast.income(t, 1) : businessInvestment.order(sector, t, 1).profit(), forecast);
     }
 
     /** ...on what one lets for and the housing forecast it was read on, in hand (KT3): what a draw that has just weighed the home hands it; no forecast off the typed market. */
@@ -8701,7 +8731,7 @@ public class Game {
         if (!buysOnMortgage(sector, t)) return null;
         double[] f = financingOf(sector, t);
         double cash = f[1] + f[2];
-        LenderReading read = lenderReads(t, 1, cash, rent, forecast);
+        LenderReading read = lenderReads(t, 1, cash, n -> rent);
         return new LenderTest(f[0], cash, rent, read.noi(), read.insured(), read.tested(),
                 businessInvestment.carryOf(t, 1, read.insured()), read.decision(),
                 bank.rules().get(BankRules.Dial.MORTGAGE_LTC));
@@ -8713,9 +8743,9 @@ public class Game {
      * as Mortgage.decide() asks it of n (it answers n only where n passes), and the planner's staffing gate. Its rent is read
      * on the forecast its count was found on (KT3): nothing is bought or written between the two.
      */
-    private boolean lendsOn(BusinessInvestment.Decision decision, double cash, double perUnitRent, long n, HousingMarket.Forecast forecast) {
+    private boolean lendsOn(BusinessInvestment.Decision decision, double cash, java.util.function.LongToDoubleFunction rentOf, long n) {
         return n >= 1 && n <= decision.quantity && decision.staffs(n)
-                && lenderReads(decision.template, n, cash, forecast != null ? forecast.income(decision.template, n) / n : perUnitRent, forecast).decision().quantity() == n;
+                && lenderReads(decision.template, n, cash, rentOf).decision().quantity() == n;
     }
 
     /**
@@ -8724,14 +8754,21 @@ public class Game {
      * what the planner asked for (Mortgage.decide(), which halves since
      * 0.7.54) - and the advisor's line, in the lender's words when it says no.
      *
-     * @param perUnitRent what one of these would let for a month (estimatedMonthlyProfit()); not read on the typed market, where the lender reads the order's own rent roll (lenderReads())
      */
-    private void considerOnMortgage(BusinessInvestment.Decision decision, String slot,
-                                    double cash, double perUnitRent) {
+    private void considerOnMortgage(BusinessInvestment.Decision decision, String slot, double cash) {
+        var landlord = getSectors().realEstate();
+        HousingMarket.Forecast forecast = landlord.forecast();
+        java.util.function.LongToDoubleFunction rentOf = n -> n <= 0 ? 0
+                : landlord.rentForOrder(decision.template, n, businessInvestment, forecast) / n;
+        considerOnMortgage(decision, slot, cash, rentOf);
+    }
+
+    private void considerOnMortgage(BusinessInvestment.Decision decision, String slot, double cash,
+                                    java.util.function.LongToDoubleFunction rentOf) {
         BusinessDebtManager credit = economyManager.getBusinessDebtManager();
         BuildingsTemplate t = decision.template;
-        // ...tested at the real rate, written at the insured one: see THE LENDER'S TEST IS REAL. The build card asks the same (lenderTest()).
-        LenderReading read = lenderReads(t, decision.quantity, cash, perUnitRent);
+        // ...tested at the real rate, written at the insured one: the build card asks the same (lenderTest()).
+        LenderReading read = lenderReads(t, decision.quantity, cash, rentOf);
         double insured = read.insured(), tested = read.tested(), noi = read.noi();
         Mortgage.Decision d = read.decision();
         if (orderWatch != null) orderWatch.mortgaged(decision.quantity, read.costOf(), read.noiOf(), cash, noi, tested, d);
@@ -8750,7 +8787,7 @@ public class Game {
         int written = credit.getMortgagesWrittenThisMonth();
         boolean capitalBefore = credit.wasRefusedForCapital(decision.sector),
                 mortgageCapitalBefore = credit.wasMortgageRefusedForCapital(decision.sector);
-        boolean unchecked = !lendsOn(decision, cash, perUnitRent, quantity, read.forecast());
+        boolean unchecked = !lendsOn(decision, cash, rentOf, quantity);
         boolean built = !unchecked && buildFor(mortgageInvestor(decision.sector, refusal), t, quantity);
         /*
          * THE DOOR'S NO IS TO THE ORDER, NOT TO THE LANDLORD (HN1, 2026-11-18).
@@ -8779,12 +8816,12 @@ public class Game {
         // count asked of itself, and asked again just before it is bought (lendsOn(); EVERY GATE, ASKED OF THE COUNT
         // ITSELF, REV-ASH3's third look): where none does the door's no stands.
         while (!built && !unchecked && quantity > 1 && refusal[0] != null) {
-            LenderReading smaller = lenderReads(t, quantity / 2, cash, perUnitRent);
+            LenderReading smaller = lenderReads(t, quantity / 2, cash, rentOf);
             long half = smaller.decision().quantity();
             if (half <= 0) break;
             quantity = half;
             refusal[0] = null;
-            unchecked = !lendsOn(decision, cash, perUnitRent, quantity, smaller.forecast());
+            unchecked = !lendsOn(decision, cash, rentOf, quantity);
             built = !unchecked && buildFor(mortgageInvestor(decision.sector, refusal), t, quantity);
         }
         if (built) {
@@ -12814,10 +12851,14 @@ public class Game {
         return buildFor(payer, template, quantity, null);
     }
 
-    private boolean buildFor(Investor payer, BuildingsTemplate template, long quantity, Fitout fit) {
+    double orderLandCost(BuildingsTemplate template, long quantity) {
+        return landManager.priceFor(template.getLandSqFt() * quantity, template.getSector(), groundUse(template));
+    }
+
+    private boolean buildFor(Investor payer, BuildingsTemplate template, long quantity, BusinessInvestment.OpeningOrder order) {
 
         if (!buildingManager.isTemplateKnown(template)) return false;
-        BuildQuote quote = fit == null ? quoteBuild(template, quantity) : quoteBuildWithFitout(fit, quantity);
+        BuildQuote quote = order == null ? quoteBuild(template, quantity) : order.invoice();
 
         double landNeeded = template.getLandSqFt() * quantity;
 
@@ -12857,7 +12898,7 @@ public class Game {
         // A business buys its plot from the city. This is the one part of a
         // private build the player actually receives - its zone's part at the
         // zone's price since 0.7.107 (Z3), asked before the zone's ground is taken.
-        double landPrice = landManager.priceFor(landNeeded, zoned, works);
+        double landPrice = order == null ? orderLandCost(template, quantity) : order.landCost();
 
         double totalCost = quote.total + landPrice;
 

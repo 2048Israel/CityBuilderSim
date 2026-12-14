@@ -394,7 +394,7 @@ public final class YoungBankCheck {
         Game labour = young("youngbank-first", true, LABOUR_MONTHS);
         BuildingsTemplate plant = BankCheck.template(labour, FIRST_PLANT);
         Sector sector = labour.getSectors().byKey(plant.getSector());
-        NewUnit unit = labour.getBusinessInvestment().newUnit(plant);
+        NewUnit unit = labour.getBusinessInvestment().newUnit(plant, 1);
         boolean empty = sector.runsNothing() && sector.buildingsStanding() == 0 && sector.buildingsOnSite() == 0;
         double planned = sector.plannedRate(unit);
         double own = BusinessInvestment.operatingRateOf(sector.getOperatingRate());

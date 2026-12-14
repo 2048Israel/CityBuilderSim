@@ -1242,6 +1242,8 @@ public class CreditCheck {
             BusinessInvestment.Decision three = new BusinessInvestment.Decision(sector, shop, 3, "CreditCheck's banned order of three shops", true);
             BusinessInvestment plans = banned.getBusinessInvestment();
             double prime = ledger.getPrimeRate();
+            var retailer = banned.getSectors().retail();
+            double shelfPrice = retailer.getStoreSellPrice();
             var charges = new java.util.LinkedHashMap<String, Double>();
             for (String key : Sectors.KEYS) charges.put(key, ledger.getConcentrationCharge(key));
             try {
@@ -1251,14 +1253,23 @@ public class CreditCheck {
                 dear.put(sector, .25);
                 ledger.setConcentrationCharges(dear);
                 banned.getOutwardInvestment().recall(sector, Double.MAX_VALUE, econ);
-                econ.setSectorCash(sector, 2 * shopCost);
-                double profit = plans.estimatedMonthlyProfit(sector, shop);
-                Game.Afford found = banned.sliceFor(three, econ.getSectorCash(sector), profit);
+                double one = OrderSearchCheck.doorCost(banned, shop, 1);
+                double two = OrderSearchCheck.doorCost(banned, shop, 2);
+                double threeCost = OrderSearchCheck.doorCost(banned, shop, 3);
+                econ.setSectorCash(sector, (two + threeCost) / 2);
                 double tillRate = ledger.projectRate(sector, 0);
+                double atPrime = ledger.getPrimeRate() + ledger.getRecordSurcharge(sector);
+                double low = plans.interestHurdle(one * plans.carryOf(shop, 1, atPrime), atPrime) + plans.order(shop, 1).payroll();
+                double high = Math.min(plans.interestHurdle(one * plans.carryOf(shop, 1, tillRate), tillRate)
+                                + plans.order(shop, 1).payroll(),
+                        (plans.interestHurdle(two * plans.carryOf(shop, 2, tillRate), tillRate) + plans.order(shop, 2).payroll()) / 2);
+                retailer.setStoreSellPrice(retailer.getFoodPrice() + (low + high) / (2 * retailer.unitsOf(shop)));
+                double profit = plans.order(sector, shop, 1).profit();
+                Game.Afford found = banned.sliceFor(three, econ.getSectorCash(sector)).result();
                 System.out.printf("   profit %.4fk, till %.2fk, prime %.2f%%, risk %.2f%%: %d shops carry, prime test %s%n",
                         profit, econ.getSectorCash(sector), 100 * ledger.getPrimeRate(), 100 * tillRate, found.quantity(), found.atPrime());
                 assertTrue("fixture: the ban is live and the till covers part of the order, which carries at prime but fails at its own rate",
-                        ledger.isBorrowingBlocked(sector) && plans.getCostOf(shop, 3) > econ.getSectorCash(sector)
+                        ledger.isBorrowingBlocked(sector) && threeCost > econ.getSectorCash(sector) && high > low
                                 && profit > 0 && found.quantity() == 0 && found.atPrime());
                 assertTrue("the refused order's rate is what its own risk costs it without borrowing", found.firstRate() == tillRate);
                 OrderDoorCheck.consider(banned, three);
@@ -1268,6 +1279,7 @@ public class CreditCheck {
                 System.out.println("   " + said);
                 assertTrue("the advisor names that rate in the refusal shown to the player", want.equals(said));
             } finally {
+                retailer.setStoreSellPrice(shelfPrice);
                 ledger.setPrimeRate(prime);
                 ledger.setConcentrationCharges(charges);
             }

@@ -515,7 +515,7 @@ public class RecipeCheck {
         // The value, against the planners' own running cost.
         BuildingsTemplate probe = new BuildingsTemplate("Probe Works", BuildingType.INDUSTRIAL).setElectricityConsumption(100).setWaterConsumption(4).setGen(30)
                 .setConsumables(12).setJobs(JobType.NO_DIPLOMA, 10).setJobs(JobType.DIPLOMA, 3).makes(Good.BREAD, 100).uses(Good.CROPS, 40);
-        double expected = 100 * cityPrice(g, Good.BREAD) - 40 * cityPrice(g, Good.CROPS) - g.getBusinessInvestment().runningCostOf(probe)
+        double expected = 100 * cityPrice(g, Good.BREAD) - 40 * cityPrice(g, Good.CROPS) - g.getBusinessInvestment().order(probe, 1).runningCosts()
                 + 30 * g.getEconomyManager().getPricePerWatt() - 12 * g.getMarkets().getExchangeRate();
         near("the value of a month is what it makes less what it uses, less BusinessInvestment's running cost (posts, draw, water), plus the power it makes at the tariff, less its consumables at the exchange factor",
                 Recipes.value(Recipe.topLevelOf(probe), city), expected, 1e-9);

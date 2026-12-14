@@ -823,7 +823,7 @@ public final class FitoutCheck {
         HistoricalRecipeCheck.run(g);
 
         EquipmentFit.Verdict nativeVerdict = EquipmentFit.verdictForNew(g, branch, machine, 1);
-        double withComputer = RecipeChanges.netGainForSet(g, branch, machine, Set.of(computer, machine.getId()), Set.of(computer), 1, 0);
+        double withComputer = RecipeChanges.netGainForSet(g, branch, machine, Set.of(computer, machine.getId()), Set.of(computer), 1, 0, false);
         EquipmentFit.Verdict conditional = EquipmentFit.judge(machine, branch, g.getMonth(), 1, withComputer,
                 nativeVerdict.cost(), nativeVerdict.realRate(), nativeVerdict.hurdle(), g.getResearch());
         Fitout fit = g.quoteBuild(branch, 1).fitout();

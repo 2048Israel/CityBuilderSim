@@ -657,7 +657,7 @@ public class Village1900Check {
         Sector s = g.getSectors().byKey(EXPORTER);
         for (BuildingsTemplate t : g.getBuildingManager().getTemplatesBySector(EXPORTER)) {
             if (!t.getName().equals(FIRST_PLANT)) continue;
-            Sector.Staffing st = s.staffing(t);
+            Sector.Staffing st = s.staffing(t, 1);
             seen.gateShare = st.share;
             seen.gateDiplomaWanted = st.wanted()[WageBand.DIPLOMA.ordinal()];
             seen.gateDiplomaWorkers = g.getPopulationManager().workforceByBand()[WageBand.DIPLOMA.ordinal()];

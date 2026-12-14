@@ -395,19 +395,19 @@ public class Restaurants extends Sector {
              * twenty dollars to pay its staff with, and scoring on the thirty
              * would value it at three times what it is worth.
              */
-            double monthlyIncome = t.getCoverage() * (sellPrice - rFoodCost);
             int wanted = plans.orderSize(queue - seats, t.getCoverage(), t);
             int staffed = staffableCount(t, wanted);
             if (staffed == 0) {
-                Staffing one = staffing(t);
+                Staffing one = staffing(t, 1);
                 if (wanted > 0 || !one.passes()) {
                     staffingHold = Staffing.held(staffingHold, one);
                     continue;
                 }
             }
-            double cost = plans.getCostOf(t, 1);
+            BusinessInvestment.OpeningOrder order = plans.order(this, t, Math.max(1, staffed));
+            double cost = order.cashCost();
             if (cost <= 0) continue;
-            double score = monthlyIncome / cost;
+            double score = order.profit() / cost;
             if (score > bestScore) {
                 bestScore = score;
                 best = t;
@@ -441,7 +441,8 @@ public class Restaurants extends Sector {
      * ...for one new building already resolved (QN1; NewUnit): its own posts, draw and water in what it costs to run.
      */
     @Override
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+    protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
+        long n = order.count();
         BuildingsTemplate t = u == null ? null : u.template();
         if (t == null || t.getCoverage() <= 0) return 0;
         double food = rFoodCost;
@@ -449,9 +450,9 @@ public class Restaurants extends Sector {
         double price = sellPrice > 0 ? sellPrice : food * MARGIN_FLOOR;
         // Only the diners the tables would actually see: a Diner in a city
         // with a thousand empty seats serves nobody.
-        double served = Math.min(t.getCoverage(), Math.max(0, rWanted - seats() - seatsOnSite()));
+        double served = Math.min(n * (double) t.getCoverage(), Math.max(0, rWanted - seats() - seatsOnSite()));
         if (served <= 0) served = t.getCoverage() * .5;
-        return served * (price - food) - plans.runningCostOf(u);
+        return served * (price - food) - order.runningCosts();
     }
 
     /* ===================================================================

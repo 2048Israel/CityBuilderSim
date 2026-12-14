@@ -1537,7 +1537,7 @@ public class PrizeCheck {
         ham.citybuildersim.sectors.BusinessServices only = bare.getSectors().businessServices();
         BuildingsTemplate lab = bare.labTemplate(F);
         boolean labsOnly = bare.getBuildingManager().getTemplatesBySector(BS).size() == 4;
-        Sector.Staffing staffing = only.staffing(lab);
+        Sector.Staffing staffing = only.staffing(lab, 1);
         BusinessInvestment.Decision d = only.plan(bare.getBusinessInvestment(), bare);
         check("fixture: the sector's only templates are the four labs and the city cannot staff one (" + staffing.why(lab.getName()) + ")", labsOnly && !staffing.passes());
         check("...and the plan still offers none and holds for nobody's staff: no template, no hold, no build", d != null && !d.build && d.template == null && d.heldForStaff == null, d == null ? "null" : d.reason);
@@ -1593,7 +1593,7 @@ public class PrizeCheck {
             // As in the medical case below, supply the lab's staffing premise.
             handMore(a);
             check("fixture: the handed village can staff its Engineering lab",
-                    a.getSectors().businessServices().staffing(lab).passes());
+                    a.getSectors().businessServices().staffing(lab, 1).passes());
             playHandedMore(a, 1);
             playHandedMore(b, 1);
             playHandedMore(c, 1);
@@ -1627,7 +1627,7 @@ public class PrizeCheck {
         check("fixture: a prize that covers every problem the world leaves a team time for makes the model want " + wanted + " medical labs at once, with none yet", wanted >= 2 && labsInAll(d) == 0);
         // GW1: the gate counts a year's draw (Sector.GATE_DRAW_MONTHS), so the village's works stand sooner and their college posts out-run hand()'s 2,000 heads (spare -56 against +87 before): a medical lab's 43 are left at 70% of the 80% the gate asks; the village is handed LAB_COLLEGE_HEADS_MORE more for these two months, so it can staff one.
         handMore(d);
-        Sector.Staffing staffsALab = d.getSectors().businessServices().staffing(d.labTemplate(Field.MEDICINE));
+        Sector.Staffing staffsALab = d.getSectors().businessServices().staffing(d.labTemplate(Field.MEDICINE), 1);
         check("fixture: the village, handed its heads, can staff a medical lab", staffsALab.passes(), staffsALab.why("lab"));
         // PZ1, 2026-11-20: BF1's buffer, for every lab the model wants. With the owner line on (BO1-S) the founders' shares and their dividends are
         // the owner cell's, which takes no offering (HouseholdBalance.subscribe()): at month 174 the trading households put up $962,726 of the $3.3M

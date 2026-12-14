@@ -442,12 +442,10 @@ public final class Agriculture extends Sector {
             }
         }
 
-        long count = Math.max(1, wanted.quantity);
         // A farm must carry its land mortgage at the export floor even after its own output depresses the market.
-        BusinessInvestment.FarmCredit credit = plans.farmCredit(this, wanted.template, count);
-        double rate = game.getEconomyManager().getBusinessDebtManager().getRate(key());
-        double atFloor = credit.monthlyAtFloor();
-        if (plans.servicesItsOwnDebt(atFloor, credit.cash(), rate)) return wanted;
+        BusinessInvestment.OpeningOrder order = plans.order(this, wanted.template, wanted.quantity);
+        double atFloor = order.monthlyAtFarmFloor();
+        if (order.passesFarmFloor()) return wanted.atFarmFloor();
 
         double ground = wanted.template.getLandSqFt()
                 * Math.max(0, game.getEconomyManager().getLandPricePerSqFt());

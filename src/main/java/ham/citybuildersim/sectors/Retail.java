@@ -760,26 +760,26 @@ public final class Retail extends Sector {
             double forecast = forecastOf[i++];
             if (t.getCoverage() <= 0 || !shortSomewhere) continue;
 
-            double monthlyIncome = t.getCoverage() * rate * (storeSellPrice - getFoodPrice());
             int wanted = plans.orderSize(forecast * (1 + BusinessInvestment.TARGET_HEADROOM) - supply,
                     t.getCoverage() * rate, t);
             long closes = unitsAtTheFill(t);
             // A store that can meet the hunger gate only at the close may order that many (REV-ASH3).
-            Staffing one = closes > wanted || wanted == 0 ? staffing(t) : null;
+            Staffing one = closes > wanted || wanted == 0 ? staffing(t, 1) : null;
             boolean atItsClose = one != null && !one.passes() && closes > Math.max(1, wanted)
                     && staffing(t, closes).passes();
             if (atItsClose) wanted = (int) Math.min(closes, plans.plotsAvailableFor(t));
             int staffed = staffableCount(t, wanted);
             if (staffed == 0) {
-                if (one == null) one = staffing(t);
+                if (one == null) one = staffing(t, 1);
                 if (wanted > 0 || !(one.passes() || atItsClose)) {
                     staffingHold = Staffing.held(staffingHold, one);
                     continue;
                 }
             }
-            double cost = plans.getCostOf(t, 1);
+            BusinessInvestment.OpeningOrder order = plans.order(this, t, Math.max(1, staffed));
+            double cost = order.cashCost();
             if (cost <= 0) continue;
-            double score = monthlyIncome / cost;
+            double score = order.count() * grossMargin(t, plans) / cost;
             if (score > bestScore) {
                 bestScore = score;
                 best = t;
@@ -921,10 +921,10 @@ public final class Retail extends Sector {
 
     /** What a store would clear a month: the baskets it can hand over at the operating rate, at the shelf price over the food (0.7.43; every covered customer until then), less its staff at today's wages (0.7.106) - and a Filling Station's margin on the litres it can sell (0.7.83; stationEarns()) less its staff. The investment test's figure. ...for one new building already resolved (QN1): its own posts are the staff. */
     @Override
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+    protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
+        long n = order.count();
         BuildingsTemplate t = u == null ? null : u.template();
-        double staff = plans == null ? 0 : plans.wageBillFor(u);
-        return grossMargin(t, plans) - staff;
+        return n * grossMargin(t, plans) - order.payroll();
     }
 
     /** The margin per store or station before its opening payroll, independent of the count ordered. */
@@ -1294,7 +1294,7 @@ public final class Retail extends Sector {
         int wanted = plans.orderSize(forecast - supply, best.pumpLitres() * rate, best);
         int quantity = staffableCount(best, wanted);
         if (quantity <= 0) {
-            Staffing one = staffing(best);
+            Staffing one = staffing(best, 1);
             if (wanted > 0 || !one.passes()) return BusinessInvestment.Decision.unstaffed(sector, one, one.why(best.getName()));
         }
         if (!(stationEarns(best, plans) > 0) || plans.getCostOf(best, 1) <= 0) {

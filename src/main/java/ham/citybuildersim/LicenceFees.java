@@ -92,7 +92,7 @@ public final class LicenceFees {
         pricing.set(true);
         try {
             double gain = standing ? installedBuildingGain(game, t, owner, rate)
-                    : owner.estimatedMonthlyProfit(unit != null ? unit : NewUnit.standing(t), game.getBusinessInvestment());   // a new building's gain on its own figures (QN1)
+                    : game.getBusinessInvestment().order(owner, unit != null ? unit : NewUnit.standing(t), 1).profit();   // a new building's gain on its own figures (QN1)
             return onGain(t.getSinceText(), accrualMonth, game.getResearch(), gain);
         } finally {
             pricing.set(nested);
@@ -235,7 +235,7 @@ public final class LicenceFees {
         if (!game.foundedUnfitted() || pricing.get() || t == null || !t.isOwnedBySector()) return 0;
         Sector owner = game.getSectors().byKey(t.getSector());
         if (owner == null) return 0;
-        unit = game.getBusinessInvestment().openingUnit(game, unit);
+        unit = game.getBusinessInvestment().openedUnit(game, unit, 1);
         Set<String> fitted = unit.fitted() != null ? unit.fitted() : EquipmentFit.fittedForNew(game, t, 1);
         Recipe recipe = unit.proposed() ? RecipeChanges.recipeForNew(t, fitted, unit.recipeIds())
                 : RecipeChanges.recipeForNew(game, t, fitted);
@@ -631,7 +631,7 @@ public final class LicenceFees {
         Set<String> charged = new java.util.LinkedHashSet<>();
         double bill;
         if (t.isOwnedBySector()) {
-            NewUnit unit = game.getBusinessInvestment().openingUnit(game, NewUnit.of(game, t, 1));
+            NewUnit unit = game.getBusinessInvestment().openedUnit(game, NewUnit.of(game, t, 1), 1);
             Sector owner = game.getSectors().byKey(t.getSector());
             if (owner == null) return Rent.NONE;
             Set<String> fitted = unit.fitted() != null ? unit.fitted() : EquipmentFit.fittedForNew(game, t, 1);

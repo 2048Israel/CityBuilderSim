@@ -209,19 +209,19 @@ public class OrderSearchCheck {
         credit.setPrimeRate(.05);
         plans.setOrderWaitOutput(null);
         buildings.setConstructionMaterials(largest * shop.getConstructionMaterials());
-        double cost = plans.getCostOf(shop, 1);
-        double cash = plans.getCostOf(shop, largest) + cost;
+        double cost = doorCost(game, shop, 1);
+        double cash = doorCost(game, shop, largest) + cost;
         double coverage = retail.unitsOf(shop);
         double interest = plans.interestHurdle(cost, credit.projectRate(retail.key(), 0));
         double ordinary = wages[JobType.NO_DIPLOMA.ordinal()];
-        double hands = Arrays.stream(StackCrew.opening(game, plans.newUnit(shop), 1)).sum() * ordinary;
+        double hands = Arrays.stream(StackCrew.opening(game, plans.newUnit(shop, 1), 1)).sum() * ordinary;
         retail.setStoreSellPrice(retail.getFoodPrice() + (interest + hands + .52 * (12 - ordinary)) / coverage);
 
         List<Long> passing = new ArrayList<>();
         boolean agrees = true;
         for (long cap = 1; cap <= largest; cap++) {
             var order = new BusinessInvestment.Decision(retail.key(), shop, cap, "grocery payroll window", true);
-            Game.Afford expected = investedByCount(game, order, cash, plans.orderEarnings(game, order)::profitAt);
+            Game.Afford expected = investedByCountNative(game, order, cash, plans.orderEarnings(game, order)::profitAt);
             Game.SliceWork actual = game.sliceFor(order, cash);
             if (expected.quantity() == cap) passing.add(cap);
             agrees &= actual.result().equals(expected);
@@ -253,7 +253,7 @@ public class OrderSearchCheck {
         var credit = game.getEconomyManager().getBusinessDebtManager();
         long cap = 8L * Game.COUNTDOWN_SLICES;
         var order = new BusinessInvestment.Decision(retail.key(), shop, cap, "no builders left for sites", true);
-        double cash = 2 * plans.getCostOf(shop, cap);
+        double cash = 2 * doorCost(game, shop, cap);
         retail.setStoreSellPrice(retail.getFoodPrice() + 100 / retail.unitsOf(shop));
         plans.setExpectedInflation(0);
         credit.setPrimeRate(0);
@@ -265,7 +265,7 @@ public class OrderSearchCheck {
             assertTrue("fixture: the order carries with the wait disabled at rate " + rate,
                     Math.signum(rate) == sign && game.sliceFor(order, cash).result().quantity() == cap);
             plans.setOrderWaitOutput(() -> 0);
-            Game.Afford counted = investedByCount(game, order, cash, plans.orderEarnings(game, order)::profitAt);
+            Game.Afford counted = investedByCountNative(game, order, cash, plans.orderEarnings(game, order)::profitAt);
             Game.SliceWork sized = game.sliceFor(order, cash);
             out.printf("  site output 0 at rate %g, %,d exact tests, %,d proved exclusions, %s%n",
                     rate, sized.candidates(), sized.excludedQuantities(), sized.result());
@@ -299,7 +299,7 @@ public class OrderSearchCheck {
             boolean outward = true, agrees = true;
             for (long hi = 1; hi <= order.quantity; hi++) {
                 var slice = order.withQuantity(hi);
-                agrees &= game.sliceFor(slice, cash).result().equals(investedByCount(game, slice, cash, earns::profitAt));
+                agrees &= game.sliceFor(slice, cash).result().equals(investedByCountNative(game, slice, cash, earns::profitAt));
                 for (long lo = 1; lo <= hi; lo++) {
                     double ceiling = earns.upperPerUnit(lo, hi);
                     outward &= Double.isFinite(ceiling) && earns.profitAt(lo) <= Math.nextUp(ceiling * lo)
@@ -914,11 +914,15 @@ public class OrderSearchCheck {
 
         @Override
         public void invested(BusinessInvestment.Decision d, double cash, double perUnitProfit, Game.Afford found) {
-            invested(d, cash, n -> perUnitProfit * n, found);
+            compare(d, found, investedByCount(g, d, cash, perUnitProfit));
         }
 
         @Override
         public void invested(BusinessInvestment.Decision d, double cash, LongToDoubleFunction earns, Game.Afford found) {
+            compare(d, found, investedByCountNative(g, d, cash, earns));
+        }
+
+        private void compare(BusinessInvestment.Decision d, Game.Afford found, Game.Afford byCount) {
             invested++;
             largestInvested = Math.max(largestInvested, d.quantity);
             BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
@@ -926,7 +930,6 @@ public class OrderSearchCheck {
                     credit.getPrimeRate() + credit.getRecordSurcharge(d.sector));
             if (carry > 1) carried++;
             if (carry > mostCarry && carry < Double.POSITIVE_INFINITY) mostCarry = carry;
-            Game.Afford byCount = investedByCount(g, d, cash, earns);
             if (byCount.quantity() > 0 && byCount.quantity() < d.quantity) {
                 trimmed++;
                 deepest = Math.max(deepest, d.quantity - byCount.quantity());
@@ -1076,10 +1079,20 @@ public class OrderSearchCheck {
      * countdown asks the game's question; only the way down is 0.7.53's.
      */
     static Game.Afford investedByCount(Game g, BusinessInvestment.Decision decision, double cash, double perUnitProfit) {
-        return investedByCount(g, decision, cash, n -> perUnitProfit * n);
+        return investedByCount(g, decision, cash, n -> perUnitProfit * n,
+                n -> g.getBusinessInvestment().getCostOf(decision.template, n));
     }
 
-    private static Game.Afford investedByCount(Game g, BusinessInvestment.Decision decision, double cash, LongToDoubleFunction earns) {
+    static Game.Afford investedByCountNative(Game g, BusinessInvestment.Decision decision, double cash, LongToDoubleFunction earns) {
+        return investedByCount(g, decision, cash, earns, n -> doorCost(g, decision.template, n));
+    }
+
+    static double doorCost(Game game, BuildingsTemplate t, long n) {
+        return game.quoteBuild(t, n).total + game.orderLandCost(t, n);
+    }
+
+    private static Game.Afford investedByCount(Game g, BusinessInvestment.Decision decision, double cash,
+                                               LongToDoubleFunction earns, LongToDoubleFunction prices) {
         BusinessInvestment plans = g.getBusinessInvestment();
         BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
         boolean banned = credit.isBorrowingBlocked(decision.sector);
@@ -1087,13 +1100,14 @@ public class OrderSearchCheck {
         boolean atPrime = false, unstaffed = false, unstaffedAtPrime = false;
         double firstRate = Double.NaN;
         for (long n = decision.quantity; n >= 1; n--) {
-            double cost = plans.getCostOf(decision.template, n);
+            double cost = prices.applyAsDouble(n);
             double borrowed = Math.max(cost - cash, 0);
             if (banned && borrowed > 0) {
                 // ...the refusal's rate under a ban is the till's, no new debt (SCW1, FC2-N: the game's Slices.passes()).
                 if (n == decision.quantity) firstRate = credit.projectRate(decision.sector, 0);
                 continue;
             }
+            if (decision.farmFloor && !plans.order(decision.sector, decision.template, n).passesFarmFloor()) continue;
             double rate = credit.projectRate(decision.sector, borrowed);
             if (n == decision.quantity) firstRate = rate;
             BusinessDebtManager.Plan plan = null;

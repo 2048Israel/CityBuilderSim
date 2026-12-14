@@ -290,7 +290,7 @@ public final class Forestry extends ExtractionSector {
 
     /** One crew's running cost a month at today's wages: its posts, power and water, and its consumables at the exchange factor. */
     double crewRunning(BuildingsTemplate t, BusinessInvestment plans) {
-        return plans.runningCostOf(NewUnit.standing(t)) + Math.max(0, t.getConsumables()) * exchangeFactor();
+        return plans.order(NewUnit.standing(t), 1).runningCosts() + Math.max(0, t.getConsumables()) * exchangeFactor();
     }
 
     /** The crews' cut this month, cubic metres, the salvage not in it. */
@@ -418,7 +418,7 @@ public final class Forestry extends ExtractionSector {
         for (BuildingsTemplate t : buildings.getTemplatesBySector(sector)) {
             if (!isCrew(t)) continue;
             // ...of one new crew as it would open (QN1, NewUnit): its cut, vans and earnings are its own recipe's.
-            NewUnit unit = plans.newUnit(t);
+            NewUnit unit = plans.newUnit(t, 1);
             // ...E: the forest it may cut lasts 120 months of every crew's cut with it.
             if (!roomFor(cuttable, committed, unit)) {
                 if (forestHold == null || cutOf(unit) < cutOf(forestHoldUnit)) {
@@ -427,7 +427,7 @@ public final class Forestry extends ExtractionSector {
                 }
                 continue;
             }
-            Staffing staffing = staffing(t);
+            Staffing staffing = staffing(t, 1);
             if (!staffing.passes()) {
                 staffingHold = Staffing.held(staffingHold, staffing);
                 continue;
@@ -435,7 +435,7 @@ public final class Forestry extends ExtractionSector {
             double cost = plans.getCostOf(t, 1);
             if (cost <= 0) continue;
             cost += fleetCapital(unit);
-            double earns = estimatedMonthlyProfit(unit, plans);
+            double earns = plans.order(this, unit, 1).profit();
             if (!planner().passesMoney(this, plans, game, t, 1, earns, cost)) {
                 if (moneyHold == null || earns / cost > moneyEarns / moneyCost) {
                     moneyHold = t;

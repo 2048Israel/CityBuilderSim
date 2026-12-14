@@ -284,7 +284,7 @@ public class BuildingDataCheck {
                     check(label + " standing recipe price", -Recipes.value(mixed, payrollOnly) * quantity, fleetPayroll);
                     check(label + " standing investment payroll", investment.standingWageBill(live) * quantity, fleetPayroll);
                     check(label + " proposed recipe price", -Recipes.value(whole, payrollOnly), proposedPayroll);
-                    check(label + " standalone investment payroll", investment.wageBillFor(standalone), proposedPayroll);
+                    check(label + " standalone investment payroll", investment.order(standalone, 1).payroll(), proposedPayroll);
                 }
             }
         }

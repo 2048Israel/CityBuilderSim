@@ -494,7 +494,7 @@ public class AshbourneMendsCheck {
                 if (d.build && !shortByTheOldReading) inTheHeadroom++;
                 if (Retail.shortOf(f[sgs], supply) && !Retail.shortOf(f[cs], supply)) {
                     onlyLonger++;
-                    if (r.staffing(formats.get(cs)).passes()) {
+                    if (r.staffing(formats.get(cs), 1).passes()) {
                         csCould++;
                         if (!d.build) missed++;
                     }
@@ -559,7 +559,7 @@ public class AshbourneMendsCheck {
         String atPass = "";
         for (int m = 1; m <= FOUNDED_SCAN && fed < 0; m++) {
             if (firstPass < 0 && cs != null && r.townGoesShort()) {
-                Sector.Staffing s = r.staffing(cs);
+                Sector.Staffing s = r.staffing(cs, 1);
                 if (s.passes()) {
                     firstPass = m;
                     PopulationManager people = g.getPopulationManager();
@@ -679,15 +679,15 @@ public class AshbourneMendsCheck {
         BusinessInvestment bi = g.getBusinessInvestment();
         // The stall priced at its nameplate's share of a store, and the shelf priced so it earns STALL_EARNS times what the
         // store earns on its cost (the staffing gate reads neither): a one-post stall of 11 baskets otherwise loses its wage.
-        double share = stall.getCoverage() / (double) cs.getCoverage(), storeEarns = bi.estimatedMonthlyProfit(shop, cs) / bi.getCostOf(cs, 1);
+        double share = stall.getCoverage() / (double) cs.getCoverage(), storeEarns = bi.order(shop, cs, 1).profit() / bi.getCostOf(cs, 1);
         stall.setCashCost(cs.getCashCost() * share).setConstructionPoints((int) Math.max(1, Math.round(cs.getConstructionPoints() * share)))
                 .setConstructionMaterials((int) Math.round(cs.getConstructionMaterials() * share)).setLandSqFt(cs.getLandSqFt() * share);
-        double price = r.getStoreSellPrice(), at = bi.estimatedMonthlyProfit(shop, stall);
+        double price = r.getStoreSellPrice(), at = bi.order(shop, stall, 1).profit();
         r.setStoreSellPrice(price * 2);
-        double perPrice = (bi.estimatedMonthlyProfit(shop, stall) - at) / price;   // the profit's slope in the price
+        double perPrice = (bi.order(shop, stall, 1).profit() - at) / price;   // the profit's slope in the price
         r.setStoreSellPrice(price + (STALL_EARNS * storeEarns * bi.getCostOf(stall, 1) - at) / perPrice);
         System.out.printf("   the stall costs %.4f and earns %.4f a month at a shelf price of %.4f (the store %.4f on %.4f)%n",
-                bi.getCostOf(stall, 1), bi.estimatedMonthlyProfit(shop, stall), r.getStoreSellPrice(), bi.estimatedMonthlyProfit(shop, cs), bi.getCostOf(cs, 1));
+                bi.getCostOf(stall, 1), bi.order(shop, stall, 1).profit(), r.getStoreSellPrice(), bi.order(shop, cs, 1).profit(), bi.getCostOf(cs, 1));
         check("fixture: the stall is gated the same, one failing and the pair passing", !r.staffing(stall, 1).passes() && r.staffing(stall, d.closes).passes());
         List<BuildingsTemplate> all = g.getBuildingManager().getTemplates();
         all.add(stall);

@@ -1422,14 +1422,14 @@ public class ReadPathCheck {
         // (the elevation field's shelf a generated world's alone: an Earth world has none, and refuses it - 0.7.121)
         if (!g.getWorld().isEarth()) g.getWorld().shelfTheta();
         g.getWorld().depthAt(g.getCityLand().siteX(), g.getCityLand().siteY());
-        g.getSectors().refining().estimatedMonthlyProfit(refineryT, g.getBusinessInvestment());
+        g.getBusinessInvestment().order(g.getSectors().refining(), refineryT, 1).profit();
         // ...and the refinery's units and flow (0.7.80): the flow and what it is solved on, a unit's products, feed and estimate.
         g.getSectors().refining().flow(); g.getSectors().refining().flowValues();
         g.getSectors().refining().unitFeed(false); g.getSectors().refining().unitFeed(true);
         BuildingsTemplate reformerT = g.getBuildingManager().getTemplateByName("Small Reformer");
         ham.citybuildersim.sectors.Refining.madeBy(reformerT);
         ham.citybuildersim.sectors.Refining.feedValueOf(reformerT, g.getSectors().refining().flowValues());
-        g.getSectors().refining().estimatedMonthlyProfit(reformerT, g.getBusinessInvestment());
+        g.getBusinessInvestment().order(g.getSectors().refining(), reformerT, 1).profit();
         BuildCard.valueAdded(g, reformerT);
         // ...and the spread planner (0.7.82): the city's values, the outlook and the appraisal, the money gate's hurdle,
         // and the idle months and the shedding hooks.
@@ -1461,7 +1461,7 @@ public class ReadPathCheck {
         forecourts.stationCapacity(); forecourts.getPumpLitres(); forecourts.getQueueLitres(); forecourts.getPumpCapacity();
         forecourts.getPumpPrice(); forecourts.getQueuePrice(); forecourts.getWholesaleLitre(); forecourts.getFuelBill();
         forecourts.getFuelImported(); forecourts.litresForecast(stationT, g.getBusinessInvestment());
-        forecourts.estimatedMonthlyProfit(stationT, g.getBusinessInvestment()); forecourts.mayRetire(stationT);
+        g.getBusinessInvestment().order(forecourts, stationT, 1).profit(); forecourts.mayRetire(stationT);
         forecourts.planStations(g.getBusinessInvestment(), g);
         // ...and the fuel duty (0.7.103): the forecourts' month's, the treasury's, the budget's line, the dial and the previews.
         forecourts.getFuelDuty(); g.getEconomyManager().getFuelDuty(); g.getEconomyManager().getNationalAccounts().getFuelDuty();
@@ -1551,8 +1551,8 @@ public class ReadPathCheck {
         wellsR.pipeKmCommitted(); wellsR.pipedShare(); wellsR.getCapacityAtSea(); wellsR.shuttleFreightPerTonne();
         wellsR.getShuttleTonnes(); wellsR.getShuttleBill(); wellsR.homeShareLastMonth(); wellsR.wornOut(ham.citybuildersim.sectors.Oil.WellKind.PLATFORM);
         wellsR.jacketCase(g.getBusinessInvestment()); wellsR.bestPipe(g.getBusinessInvestment()); wellsR.atSeaWord();
-        wellsR.estimatedMonthlyProfit(jacketT, g.getBusinessInvestment()); wellsR.estimatedMonthlyProfit(seaWellT, g.getBusinessInvestment());
-        wellsR.estimatedMonthlyProfit(pipeT, g.getBusinessInvestment()); wellsR.mayRetire(jacketT); wellsR.mayRetire(pipeT);
+        g.getBusinessInvestment().order(wellsR, jacketT, 1).profit(); g.getBusinessInvestment().order(wellsR, seaWellT, 1).profit();
+        g.getBusinessInvestment().order(wellsR, pipeT, 1).profit(); wellsR.mayRetire(jacketT); wellsR.mayRetire(pipeT);
         wellsR.planOnLand(g.getBusinessInvestment(), g); wellsR.ownLines(g); g.getLandManager().seaFields(Resource.OIL);
         g.sitesFor(jacketT); g.sitesFor(seaWellT); g.committedFor(jacketT); g.committedFor(seaWellT); g.committedFor(wellT);
         g.landWellsCommitted(); g.platformWellsCommitted(); g.hasDepositFor(jacketT, 1); g.hasDepositFor(seaWellT, 1);

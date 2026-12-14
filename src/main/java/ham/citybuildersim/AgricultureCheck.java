@@ -474,7 +474,7 @@ public class AgricultureCheck {
 
         Good crop = fields.planningGood();
         GoodsMarket crops = city.getMarkets().get(crop);
-        NewUnit unit = plans.newUnit(farm);
+        NewUnit unit = plans.newUnit(farm, 1);
         double demand = fields.getCapacity(crop) + fields.getPipeline(crop) + 10 * unit.makes(crop);
         double[] history = crops.getTakenHistory();
         java.util.Arrays.fill(history, demand);
@@ -484,7 +484,7 @@ public class AgricultureCheck {
         credit.updateRates();
         double cost = plans.getCostOf(farm, 2);
         double hurdle = plans.interestHurdle(cost, credit.getRate(fields.key()));
-        double running = plans.runningCostOf(unit) + plans.standingCostOf(fields, farm);
+        double running = plans.order(unit, 1).runningCosts() + plans.standingCostOf(fields, farm);
         double otherHarvest = 0;
         for (Good good : fields.goodsMade()) {
             if (good != crop) otherHarvest += unit.makes(good) * Math.max(0, city.getMarkets().get(good).netExportPrice());

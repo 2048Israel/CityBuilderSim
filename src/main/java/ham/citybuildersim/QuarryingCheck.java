@@ -535,9 +535,9 @@ public class QuarryingCheck {
         valued.put(Good.LIMESTONE, home);
         if (40_000 > home) valued.put(Good.AGGREGATE, 40_000 - home);
         double rate = BusinessInvestment.operatingRateOf(q.getOperatingRate());
-        double expect = plans.estimatedMakerProfit(q, quarry, valued)
+        double expect = plans.order(q, quarry, 1).makerProfit(valued)
                 - SpreadPlanner.ownCosts(quarry, rate, q.exchangeFactor(), g.getEconomyManager().getPricePerWatt()) - q.freightRunning(quarry, rate);
-        double earns = q.estimatedMonthlyProfit(quarry, plans);
+        double earns = plans.order(q, quarry, 1).profit();
         report("one more Quarry on a limestone town adds 40,000 t of limestone; its estimate the city's room for limestone at the"
                         + " makers' rule, the rest as aggregate, less its consumables and its freight, to the bit",
                 adds.equals(Map.of(Good.LIMESTONE, 40_000.0)) && earns == expect,
@@ -546,8 +546,8 @@ public class QuarryingCheck {
         BuildingsTemplate expected = null;
         double best = 0;
         for (BuildingsTemplate t : b.getTemplatesBySector(Sectors.QUARRYING)) {
-            if (!q.fits(t) || !q.staffing(t).passes()) continue;
-            double e = q.estimatedMonthlyProfit(t, plans), cost = plans.getCostOf(t, 1) + q.fleetCapital(t);
+            if (!q.fits(t) || !q.staffing(t, 1).passes()) continue;
+            double e = plans.order(q, t, 1).profit(), cost = plans.getCostOf(t, 1) + q.fleetCapital(t);
             if (!q.planner().passesMoney(q, plans, g, e, cost)) continue;
             if (e / cost > best) { best = e / cost; expected = t; }
         }

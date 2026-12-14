@@ -6703,7 +6703,7 @@ public class LongPlaytest {
     /** Whether one of these would clear its own running costs, on the private sector's screen. */
     static boolean wouldPay(Game g, String name, String sector) {
         BuildingsTemplate t = template(g, name);
-        return t != null && g.getBusinessInvestment().estimatedMonthlyProfit(sector, t) > 0;
+        return t != null && g.getBusinessInvestment().order(sector, t, 1).profit() > 0;
     }
 
     static long qty(Game g, String name) {
@@ -8437,9 +8437,9 @@ public class LongPlaytest {
                     peakSeats, peakSeatsMonth, monthsWithSeats, g.getMonth(), lastSeatMonth,
                     serviceExportsRun);
             out.printf("  could it staff one? contact %.0f%%  shared %.0f%%  engineering %.0f%% (it wants %.0f%%)%n",
-                    bs.staffableShare(g.getBuildingManager().getTemplateByName("Contact Centre")) * 100,
-                    bs.staffableShare(g.getBuildingManager().getTemplateByName("Shared Services Centre")) * 100,
-                    bs.staffableShare(g.getBuildingManager().getTemplateByName("Engineering Services Office")) * 100,
+                    bs.staffing(g.getBuildingManager().getTemplateByName("Contact Centre"), 1).share * 100,
+                    bs.staffing(g.getBuildingManager().getTemplateByName("Shared Services Centre"), 1).share * 100,
+                    bs.staffing(g.getBuildingManager().getTemplateByName("Engineering Services Office"), 1).share * 100,
                     ham.citybuildersim.sectors.BusinessServices.MIN_STAFFABLE_TO_ORDER * 100);
             double[] sup = g.getPopulationManager().supplyByBand();
             double[] pst = g.getPopulationManager().staffablePostsByBand();

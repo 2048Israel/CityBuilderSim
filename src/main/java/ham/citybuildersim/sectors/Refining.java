@@ -1924,7 +1924,7 @@ public final class Refining extends Sector {
         String money = fed.refusal(SpreadPlanner.Gate.MONEY), staff = fed.refusal(SpreadPlanner.Gate.STAFF);
         // ...a staffing refusal rides with its test, so the wage can answer it (LD1, WantedPosts).
         if (money == null && staff != null) {
-            return BusinessInvestment.Decision.unstaffed(sector, staffing(fed.template()), staff);
+            return BusinessInvestment.Decision.unstaffed(sector, staffing(fed.template(), 1), staff);
         }
         return BusinessInvestment.Decision.no(sector, money != null
                 ? named(fed) + " " + money + (fed.earns() > 0 ? "" : ": it does not pay")
@@ -1968,7 +1968,7 @@ public final class Refining extends Sector {
 
     /** One building of the refiners' weighed now (THE SPREAD PLANNER), at this month's outlook and the game's gates. */
     public SpreadPlanner.Candidate appraise(BuildingsTemplate t, BusinessInvestment plans) {
-        return appraise(plans != null ? plans.newUnit(t) : newUnit(t), plans);
+        return appraise(plans != null ? plans.newUnit(t, 1) : newUnit(t), plans);
     }
 
     /** ...for one new building already resolved (QN1): its own crude and running costs weighed at the same outlook. */
@@ -1989,14 +1989,15 @@ public final class Refining extends Sector {
      * ...for one new building already resolved (QN1; NewUnit): its own crude, cracker petrol and running costs.
      */
     @Override
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+    protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
+        long n = order.count();
         BuildingsTemplate t = u == null ? null : u.template();
         if (t == null || markets == null || buildings == null || !(isConversionUnit(t) || isCrudeUnit(t))) {
-            return t == null ? 0 : plans.estimatedMakerProfit(this, u, madeBy(u));
+            return t == null ? 0 : order.makerProfit(madeBy(u));
         }
         SpreadPlanner.Candidate c = appraise(u, plans);
-        if (isConversionUnit(t) || !(c.cost() > 0)) return c.earns();
-        return c.earns() * plans.getCostOf(t, 1) / c.cost();
+        if (isConversionUnit(t) || !(c.cost() > 0)) return n * c.earns();
+        return c.earns() * order.cashCost() / c.cost();
     }
 
     /* ----- idle, then shed ----- */

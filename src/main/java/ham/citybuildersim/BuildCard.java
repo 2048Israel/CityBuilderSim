@@ -553,7 +553,7 @@ public final class BuildCard {
 
     /** ...of one resolved new order, or one share of the standing crew. */
     public static double runningCost(Game game, NewUnit u) {
-        return u.proposed() ? u.template().getUpkeep() + payroll(game, StackCrew.opening(game, u, 1))
+        return u.proposed() ? u.template().getUpkeep() + payroll(game, game.getBusinessInvestment().order(u, 1).crew())
                 : standingRunningCost(game, u.template());
     }
 
@@ -608,11 +608,12 @@ public final class BuildCard {
 
     private static Figures of(Game game, BuildingsTemplate t, BuildAdvice.Measure m, NewUnit nu, boolean stands) {
         Kind kind = kindOf(t);
-        Game.BuildQuote one = game.quoteBuild(t, 1);
+        BusinessInvestment.OpeningOrder opening = stands ? null : game.getBusinessInvestment().order(nu, 1);
+        Game.BuildQuote one = stands ? game.quoteBuild(t, 1) : opening.invoice();
         double price = one.total, sticker = one.sticker;
         // PW8: the draw it will be billed, a new one's in the month the quote opens it (the forecasts' NewUnit.drawIn()), a standing one's now.
         double draw = nu.drawIn(game, stands || !(one.months > 0) || !Double.isFinite(one.months) ? 0 : one.months);
-        long[] crew = StackCrew.opening(game, nu, 1);
+        long[] crew = stands ? StackCrew.opening(game, nu, 1) : opening.crew();
         double running = stands ? standingRunningCost(game, t) : t.getUpkeep() + payroll(game, crew);
         double land = t.getLandSqFt();
         // ...on the ground its sector may build on (0.7.109, Z2): free for anyone, and its zone's (LandManager.freeFor()) - a works's, any dry ground (ET2).
@@ -1342,9 +1343,14 @@ public final class BuildCard {
      * (banWords()).
      */
     static Gate interestGate(Game game, BuildingsTemplate t, Sector owner, double estimate) {
+        return interestGate(game, game.getBusinessInvestment().order(owner, t, 1), owner, estimate);
+    }
+
+    private static Gate interestGate(Game game, BusinessInvestment.OpeningOrder order, Sector owner, double estimate) {
+        BuildingsTemplate t = order.template();
         if (!asksInterest(game, t, owner)) return null;
         // ...of one, grown over the wait of one (BA1; the carry consider() puts on the cost of its slice of one).
-        Game.InterestTest test = game.interestTest(owner.key(), t, 1, estimate, game.getBusinessInvestment().getCostOf(t, 1));
+        Game.InterestTest test = game.interestTest(owner.key(), t, order.count(), estimate, order.cashCost());
         if (test.carries()) return null;
         return new Gate(GateKind.INTEREST, estimate, test.needs(), null, test.banned() ? banWords(game, owner) : null, test);
     }
@@ -1473,8 +1479,8 @@ public final class BuildCard {
     /** What investors reckon one would make its owner a month: a landlord's home's on the forecast in hand, when there is one. */
     private static double estimate(Game game, NewUnit nu, Sector owner, HousingMarket.Forecast homes) {
         return homes != null && owner == game.getSectors().realEstate()
-                ? game.getSectors().realEstate().estimatedMonthlyProfit(nu, game.getBusinessInvestment(), homes)
-                : game.getBusinessInvestment().estimatedMonthlyProfit(owner, nu);
+                ? game.getSectors().realEstate().rentForOrder(nu.template(), 1, game.getBusinessInvestment(), homes)
+                : game.getBusinessInvestment().order(owner, nu, 1).profit();
     }
 
     public static Investors investors(Game game, BuildingsTemplate t) {
@@ -1504,6 +1510,7 @@ public final class BuildCard {
     /** ...for one new building already resolved (QN1): its own licensed posts and staffing; on the housing forecast its estimate was read on (KT3). */
     static Gate gate(Game game, NewUnit nu, Sector owner, double estimate, HousingMarket.Forecast homes) {
         BuildingsTemplate t = nu.template();
+        BusinessInvestment.OpeningOrder opening = game.getBusinessInvestment().order(owner, nu, 1);
         LandManager ground = game.getLandManager();
         if (!game.hasDepositFor(t, 1)) {
             // ...on its own resource's sites (0.7.62), named in `why`: "iron" or "oil" - a land well's dry ones (0.7.84).
@@ -1517,14 +1524,14 @@ public final class BuildCard {
         }
         // ...a landlord's block is not asked it (HD1; Sector.ordersOnlyWhatItCanStaff()): its posts are filled by the people its homes bring.
         if (owner.ordersOnlyWhatItCanStaff()) {
-            Sector.Staffing staffing = owner.staffing(nu, 1);
+            Sector.Staffing staffing = opening.staffing();
             if (!staffing.passes()) return new Gate(GateKind.STAFFING, staffing.share, 0, null, staffing.why(t.getName()));
         }
         double free = game.freeGroundFor(t);
         if (t.getLandSqFt() > free) return landGate(ground, t, free);
         if (estimate <= 0) return lossGate(game, t, estimate);
         // ...and consider()'s brake, the interest on its whole cost (0.7.122) - a landlord's home's the lender's test (I13-L).
-        Gate interest = interestGate(game, t, owner, estimate);
+        Gate interest = interestGate(game, opening, owner, estimate);
         return interest != null ? interest : lenderGate(game, t, owner, estimate, homes);
     }
 
@@ -1616,9 +1623,10 @@ public final class BuildCard {
                         game.getPopulationManager().spareLicences(licence), licence, null)));
         // Its owner's staffing test, for a building with posts.
         double posts = 0;
-        for (long band : StackCrew.opening(game, nu, 1)) posts += band;
+        BusinessInvestment.OpeningOrder opening = game.getBusinessInvestment().order(owner, nu, 1);
+        for (long band : opening.crew()) posts += band;
         // ...a landlord's block is not asked it (HD1): Mark.NONE, as a building with no posts has.
-        Sector.Staffing staffing = owner.staffing(nu, 1);
+        Sector.Staffing staffing = opening.staffing();
         gates.add(!(posts > 0) || !owner.ordersOnlyWhatItCanStaff() ? new GateMark(GateKind.STAFFING, Mark.NONE, null)
                 : staffing.passes() ? new GateMark(GateKind.STAFFING, Mark.PASS, null)
                 : new GateMark(GateKind.STAFFING, Mark.FAIL,
@@ -1827,7 +1835,7 @@ public final class BuildCard {
         double vans = ham.citybuildersim.sectors.ProcessingSector.vansFor(nu);
         if (owner instanceof ham.citybuildersim.sectors.ProcessingSector p) {
             if (nu.goodsMade().isEmpty() || game.getMarkets() == null) return null;
-            ham.citybuildersim.sectors.SpreadPlanner.Candidate c = p.appraise(plans.openingUnit(game, nu), plans);
+            ham.citybuildersim.sectors.SpreadPlanner.Candidate c = p.appraise(plans.order(p, nu, 1).unit(), plans);
             double fleet = ham.citybuildersim.sectors.ProcessingSector.fleetCapital(nu,
                     ham.citybuildersim.sectors.SpreadPlanner.values(game.getMarkets()));
             return new Weighed(c.earns(), c.cost(), vans, fleet, p.planner().hurdle(p, plans, game, c.cost()), c.failed(), Formats.INSTANCE.read(c.why()));
@@ -1847,7 +1855,7 @@ public final class BuildCard {
         }
         double fleet = e.fleetCapital(nu);
         double cost = plans.getCostOf(t, 1) + fleet;
-        double earns = plans.estimatedMonthlyProfit(e, nu);
+        double earns = plans.order(e, nu, 1).profit();
         ham.citybuildersim.sectors.SpreadPlanner.Candidate c = ham.citybuildersim.sectors.SpreadPlanner.judge(t, earns, cost,
                 feed, e.planner().city(e, plans, game), null);
         return new Weighed(earns, cost, vans, fleet, e.planner().hurdle(e, plans, game, cost), c.failed(), Formats.INSTANCE.read(c.why()));

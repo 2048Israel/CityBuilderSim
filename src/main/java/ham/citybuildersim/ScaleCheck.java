@@ -391,7 +391,7 @@ public class ScaleCheck {
         double prime = credit.getPrimeRate() + credit.getRecordSurcharge(retail.key());
         double market = credit.projectRate(retail.key(), 0);
         double interest = plans.interestHurdle(plans.orderCostPerUnitFloor(shop, 1), Math.min(market, prime));
-        double payroll = plans.wageBillFor(plans.newUnit(shop));
+        double payroll = plans.order(plans.newUnit(shop, 1), 1).payroll();
         // A loss smaller than the interval floor's outward allowance, but bigger than a candidate's last-place rounding.
         retail.setStoreSellPrice(retail.getFoodPrice() + (interest * (1 - 1e-13) + payroll) / coverage);
         return plans.getCostOf(shop, cap) * 2;

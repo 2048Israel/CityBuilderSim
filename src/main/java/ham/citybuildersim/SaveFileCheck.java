@@ -4656,7 +4656,7 @@ public class SaveFileCheck {
         quietly(() -> live.simulateMonths(1)); // Settle staffing and output after the fixture's closures, with its planners still held.
         for (String sector : Sectors.KEYS) live.getBusinessInvestment().releaseSector(sector);
         live.getSectors().retail().setCash(Founding.WEALTHY_CASH);
-        var res3RetailStaffing = live.getSectors().retail().staffing(shop);
+        var res3RetailStaffing = live.getSectors().retail().staffing(shop, 1);
         System.out.printf("   AW2 staffing %.6f now, %.6f with migration; closed %d shops, %d medical schools, %d universities"
                         + " and %d bakeries and care services%n",
                 res3RetailStaffing.shareNow, res3RetailStaffing.share, removed, closed, universitiesClosed, worksClosed);

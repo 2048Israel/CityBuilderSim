@@ -122,7 +122,7 @@ public final class HistoricalLicenceCheck {
         double levy = LicenceFees.onGain("E9", g.getMonth(), g.getResearch(), gain);
         double twoLevies = LicenceFees.onGain("E9", g.getMonth(), g.getResearch(), bothGain) * rate;
         EquipmentFit.Verdict verdict = EquipmentFit.verdictForNew(g, furnace, caster, 1);
-        NewUnit opening = plans.newUnit(furnace);
+        NewUnit opening = plans.newUnit(furnace, 1);
         check("a new furnace chooses the caster during its payable patent term at a positive run rate",
                 rate > 0 && levy > 0 && verdict.kind() == EquipmentFit.Kind.PAYS
                         && opening.fitted().contains(caster.getId()), "rate " + rate + ", " + verdict);
@@ -131,11 +131,11 @@ public final class HistoricalLicenceCheck {
         double quotedFee = LicenceFees.forNew(g, opening);
         check("the quoted E9 royalty values the exact one-furnace opening",
                 near(quotedFee, levy * rate), quotedFee + " vs " + levy * rate);
-        double oneImported = plans.estimatedMonthlyProfit(mills, opening);
-        double twoImported = plans.estimatedMonthlyProfit(mills, opening, 2);
+        double oneImported = plans.order(mills, opening, 1).profit();
+        double twoImported = plans.order(mills, opening, 2).profit();
         HistoricalRecipeCheck.allExcept(g, "");
-        double oneLocal = plans.estimatedMonthlyProfit(mills, opening);
-        double twoLocal = plans.estimatedMonthlyProfit(mills, opening, 2);
+        double oneLocal = plans.order(mills, opening, 1).profit();
+        double twoLocal = plans.order(mills, opening, 2).profit();
         HistoricalRecipeCheck.allExcept(g, "E9");
         check("the financed earnings charge the E9 levy at the requested quantity",
                 !near(twoLevies, 2 * levy * rate) && near(twoLocal - twoImported, twoLevies),
@@ -189,11 +189,11 @@ public final class HistoricalLicenceCheck {
         HistoricalRecipeCheck.priceForBothReaders(g, Good.MACHINERY, .001);
         casterValue(g, fleet, prices, 0);
         double firstBill = captureCasterBill(g, fleet, mills, rate);
-        NewUnit second = plans.newUnit(furnace);
+        NewUnit second = plans.newUnit(furnace, 1);
         double secondFee = LicenceFees.forNew(g, second);
-        double imported = plans.estimatedMonthlyProfit(mills, second);
+        double imported = plans.order(mills, second, 1).profit();
         HistoricalRecipeCheck.allExcept(g, "");
-        double local = plans.estimatedMonthlyProfit(mills, second);
+        double local = plans.order(mills, second, 1).profit();
         HistoricalRecipeCheck.allExcept(g, "E9");
         fleet.addQuantity(1);
         casterValue(g, fleet, prices, 0);
@@ -216,14 +216,14 @@ public final class HistoricalLicenceCheck {
         wages[JobType.DIPLOMA.ordinal()] = 20;
         economy.updateWages(wages, new long[wages.length]);
         casterValue(g, fleet, prices, 1);
-        NewUnit early = plans.newUnit(furnace);
+        NewUnit early = plans.newUnit(furnace, 1);
         long[] crew = StackCrew.opening(g, early, 1);
         double forecastPayroll = FleetEconomics.payroll(crew, economy.getWageRates(), null);
         double standingPayroll = plans.standingWageBill(furnace);
         double card = LicenceFees.rentOnNew(g, furnace).perMonth();
-        double forecast = plans.estimatedMonthlyProfit(mills, early);
+        double forecast = plans.order(mills, early, 1).profit();
         HistoricalRecipeCheck.allExcept(g, "");
-        double beforeRent = plans.estimatedMonthlyProfit(mills, early);
+        double beforeRent = plans.order(mills, early, 1).profit();
         HistoricalRecipeCheck.allExcept(g, "PE1");
         double expected = LicenceFees.onGain("PE1", g.getMonth(), g.getResearch(), beforeRent);
         double rentOnStandingCrew = LicenceFees.onGain("PE1", g.getMonth(), g.getResearch(),

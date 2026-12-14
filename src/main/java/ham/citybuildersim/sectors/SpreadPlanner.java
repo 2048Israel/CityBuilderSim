@@ -597,8 +597,8 @@ public final class SpreadPlanner {
         return new City() {
             @Override public double cost(BuildingsTemplate t) { return plans.getCostOf(t, 1); }
             @Override public double running(BuildingsTemplate t) { return running(unit(t)); }
-            @Override public double running(NewUnit u) { return plans.runningCostOf(u); }
-            @Override public NewUnit unit(BuildingsTemplate t) { return plans.openingUnit(game, plans.newUnit(t)); }
+            @Override public double running(NewUnit u) { return plans.order(sector, u, 1).runningCosts(); }
+            @Override public NewUnit unit(BuildingsTemplate t) { return plans.order(sector, t, 1).unit(); }
             @Override public double standing(BuildingsTemplate t) { return plans.standingCostOf(sector, t); }
             // The plant's rate: the refiners' run is not in it (0.7.105; Refining.plantRate(), THE RUN) - an order is weighed at the run it would take.
             @Override public double rate() {
@@ -612,7 +612,7 @@ public final class SpreadPlanner {
                 return plans.plotsAvailableFor(t) >= 1 ? null : plans.landReason(t);
             }
             @Override public String staff(BuildingsTemplate t) {
-                Sector.Staffing s = sector.staffing(t);
+                Sector.Staffing s = sector.staffing(t, 1);
                 return s.passes() ? null : s.why(t.getName());
             }
             @Override public String money(double earns, double cost) {

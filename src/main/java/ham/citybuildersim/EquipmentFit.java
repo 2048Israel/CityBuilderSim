@@ -438,8 +438,8 @@ public final class EquipmentFit {
         SpreadPlanner.Candidate fitting = new SpreadPlanner.Candidate(fitted, best.gain(), best.cost(), null, null, java.util.Map.of(), List.of());
         List<SpreadPlanner.Candidate> weighed = new ArrayList<>();
         if (plan.build && plan.template != null && plan.piece == null) {
-            weighed.add(new SpreadPlanner.Candidate(plan.template, plans.estimatedMonthlyProfit(sector.key(), plan.template, plan.quantity),
-                    plans.getCostOf(plan.template, plan.quantity), null, null, java.util.Map.of(), List.of()));
+            BusinessInvestment.OpeningOrder opening = plans.order(sector, plan.template, plan.quantity);
+            weighed.add(new SpreadPlanner.Candidate(plan.template, opening.profit(), opening.cashCost(), null, null, java.util.Map.of(), List.of()));
         }
         weighed.add(fitting);
         boolean wins = best.cost() > 0 ? SpreadPlanner.best(weighed) == fitting : true;

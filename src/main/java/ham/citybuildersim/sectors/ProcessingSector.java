@@ -472,7 +472,7 @@ public abstract class ProcessingSector extends Sector {
 
     /** One building of its weighed now. */
     public SpreadPlanner.Candidate appraise(BuildingsTemplate t, BusinessInvestment plans) {
-        return appraise(plans != null ? plans.openingUnit(game, plans.newUnit(t)) : newUnit(t), plans);
+        return appraise(plans != null ? plans.order(this, plans.newUnit(t, 1), 1).unit() : newUnit(t), plans);
     }
 
     /** ...for one new building already resolved (QN1). */
@@ -519,7 +519,7 @@ public abstract class ProcessingSector extends Sector {
         String money = fed.refusal(SpreadPlanner.Gate.MONEY), staff = fed.refusal(SpreadPlanner.Gate.STAFF);
         // ...a staffing refusal rides with its test, so the wage can answer it (LD1, WantedPosts).
         if (money == null && staff != null) {
-            return BusinessInvestment.Decision.unstaffed(sector, staffing(fed.template()), staff);
+            return BusinessInvestment.Decision.unstaffed(sector, staffing(fed.template(), 1), staff);
         }
         return BusinessInvestment.Decision.no(sector, money != null
                 ? a(fed.template().getName()) + " " + money + yearWords(fed.template(), held) + (fed.earns() > 0 ? "" : ": it does not pay")
@@ -562,10 +562,10 @@ public abstract class ProcessingSector extends Sector {
 
     /** What one more of its works would earn its owner a month: the planner's estimate (THE PLAN) - what Game.consider() tests the order on, and the build card shows. */
     @Override
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+    protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
         BuildingsTemplate t = u == null ? null : u.template();
-        if (!weighs(u) || markets == null || buildings == null) return t == null ? 0 : super.estimatedMonthlyProfit(u, plans);
-        return appraise(u, plans).earns();
+        if (!weighs(u) || markets == null || buildings == null) return t == null ? 0 : super.openingProfit(u, plans, order);
+        return order.count() * appraise(u, plans).earns();
     }
 
     /* ----- idle, then shed ----- */

@@ -470,8 +470,8 @@ public class CopperMiningCheck {
         double best = 0;
         StringBuilder each = new StringBuilder();
         for (BuildingsTemplate t : b.getTemplatesBySector(Sectors.COPPER_MINING)) {
-            if (!cm.fits(t) || !cm.staffing(t).passes()) continue;
-            double e = cm.estimatedMonthlyProfit(t, plans), cost = plans.getCostOf(t, 1) + cm.fleetCapital(t);
+            if (!cm.fits(t) || !cm.staffing(t, 1).passes()) continue;
+            double e = plans.order(cm, t, 1).profit(), cost = OrderSearchCheck.doorCost(g, t, 1) + cm.fleetCapital(t);
             each.append(String.format("%s %.3f%%; ", t.getName(), 100 * e / cost));
             if (!cm.planner().passesMoney(cm, plans, g, e, cost)) continue;
             if (e / cost > best) { best = e / cost; expected = t; }
@@ -480,10 +480,10 @@ public class CopperMiningCheck {
                 expected == null ? !d.build : d.build && d.template == expected, d.reason + " - " + each);
         BuildingsTemplate leach = b.getTemplate(CopperMining.LEACH_PLANT);
         double rate = BusinessInvestment.operatingRateOf(cm.getOperatingRate());
-        double expect = plans.estimatedMakerProfit(cm, leach)
+        double expect = plans.order(cm, leach, 1).makerProfit()
                 - SpreadPlanner.ownCosts(leach, rate, cm.exchangeFactor(), g.getEconomyManager().getPricePerWatt()) - cm.freightRunning(leach, rate);
         assertTrue("...each one's estimate the maker's, less its consumables and its freight (ExtractionSector), to the bit",
-                cm.estimatedMonthlyProfit(leach, plans) == expect);
+                plans.order(cm, leach, 1).profit() == expect);
     }
 
     /* ============================ 7. a played month ============================ */

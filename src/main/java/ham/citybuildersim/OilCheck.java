@@ -1081,7 +1081,7 @@ public class OilCheck {
         double expected = Math.min(one.pumpLitres(), none.litresForecast(one, barePlans)) * landed * Retail.PUMP_MARGIN;
         // ...less its staff at today's wages since 0.7.106 (Jerus's A18: the grocers' investment test counts their wages).
         close("...earning, for the interest test, its margin on the litres it would sell (the forecast's, under its 350,000)"
-                + " less its staff", none.estimatedMonthlyProfit(one, barePlans), expected - barePlans.wageBillFor(one), 1e-12);
+                + " less its staff", barePlans.order(none, one, 1).profit(), expected - barePlans.order(one, 1).payroll(), 1e-12);
         assertTrue("...and the shops' rules never sell a station: it serves the drivers, not the baskets they count",
                 !none.mayRetire(one) && none.mayRetire(template(bare, "Convenience Store")));
 
@@ -1854,7 +1854,7 @@ public class OilCheck {
         GoodsMarket crude = g.getMarkets().get(Good.CRUDE);
         Refining.Outlook o = refiners.outlook(plans);
         // ...at the rate the planner weighs a refinery at (SpreadPlanner.City.rate(unit): with nothing running, its own first plant's, OE1).
-        double rate = refiners.plannedRate(plans.newUnit(refinery), refiners.plantRate()), dear = .01, tonnes = refinery.uses(Good.CRUDE);
+        double rate = refiners.plannedRate(plans.newUnit(refinery, 1), refiners.plantRate()), dear = .01, tonnes = refinery.uses(Good.CRUDE);
         report("...its package charges every tonne of its crude at the net import price, not the band's middle: a dearer import"
                         + " costs it the tonnes at the rate", o.crudeImport() == crude.netImportPrice()
                         && crude.netImportPrice() > crude.getLocalPrice()
@@ -1886,7 +1886,7 @@ public class OilCheck {
         report("with FEED_GATE of a refinery's crude lifted that nobody takes, the gate opens: it passes its feed", opened, atGate);
         double spare = refiners.spareCrude(), local = .01;
         Refining.Outlook own = refiners.outlook(plans);
-        rate = refiners.plannedRate(plans.newUnit(refinery), refiners.plantRate());
+        rate = refiners.plannedRate(plans.newUnit(refinery, 1), refiners.plantRate());
         report("...and with a whole refinery's worth spare its crude is the wells', at the local price: the import price moves its"
                         + " package nothing, the local price every tonne at the rate", spare >= tonnes
                         && packageEarns(refiners, plans, g, own, 0, dear) == packageEarns(refiners, plans, g, own, 0, 0)
@@ -1895,7 +1895,7 @@ public class OilCheck {
                 String.format("%d wells, %,.0f t spare", sites[0], spare));
         SpreadPlanner.Candidate pkg = refiners.appraise(refinery, plans);
         report("...its estimate (what Game.consider() tests) is its share of its package's earnings, by cost", pkg.cost() > 0
-                        && refiners.estimatedMonthlyProfit(refinery, plans) == pkg.earns() * plans.getCostOf(refinery, 1) / pkg.cost(),
+                        && plans.order(refiners, refinery, 1).profit() == pkg.earns() * plans.getCostOf(refinery, 1) / pkg.cost(),
                 String.format("%,.1fk a month on %,.0fk with %d unit(s)", pkg.earns(), pkg.cost(), pkg.with().size()));
     }
 

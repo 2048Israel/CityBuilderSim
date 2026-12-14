@@ -129,7 +129,7 @@ public final class NewUnitCheck {
         if (priced) {
             // Through the standing routes (REV-QN1, B): every proposal the investors' door asks for is read as the template
             // stands, so in the physically changed fleet the figure is that fleet's own, whatever a resolved proposal says.
-            r.estimate = NewUnit.standingWhile(() -> g.getBusinessInvestment().estimatedMonthlyProfit(t.getSector(), t));
+            r.estimate = NewUnit.standingWhile(() -> g.getBusinessInvestment().order(t.getSector(), t, 1).profit());
             r.running = BuildCard.runningCost(g, NewUnit.standing(t));
         }
         return r;
@@ -239,7 +239,7 @@ public final class NewUnitCheck {
 
     /** The fitted fleet's quote: what the sector says of the fleet's figures, as a reader of the template would have quoted. */
     static double fleetQuote(Game g, BuildingsTemplate t, Sector owner) {
-        return owner.estimatedMonthlyProfit(NewUnit.standing(t), g.getBusinessInvestment());
+        return g.getBusinessInvestment().order(owner, NewUnit.standing(t), 1).profit();
     }
 
     /* ---------------- 1 ---------------- */
@@ -330,8 +330,8 @@ public final class NewUnitCheck {
             @Override public long[] crew() { return opening; }
             @Override public double payrollPerUnit() { return measuredPayroll; }
         });
-        double openingProfit = owner.estimatedMonthlyProfit(measured, g.getBusinessInvestment());
-        double investors = g.getBusinessInvestment().estimatedMonthlyProfit(w.getSector(), w);
+        double openingProfit = g.getBusinessInvestment().order(owner, measured, 1).profit();
+        double investors = g.getBusinessInvestment().order(w.getSector(), w, 1).profit();
         check("the investors price the new plant at the crew it adds beside the fitted plant",
                 apart(openingProfit, c.actual.estimate) && near(investors, openingProfit),
                 investors + " against " + openingProfit + " (separate crew " + c.actual.estimate + ")");
@@ -669,7 +669,7 @@ public final class NewUnitCheck {
             people.updateJobs(occupied);
             long[] bank = g.getBuildingManager().getJobArrayByName("Commercial Bank");
             economy.updateWages(wages, bank);
-            double single = owner.staffed(() -> plans.estimatedMonthlyProfit(owner.key(), furnace));
+            double single = owner.staffed(() -> plans.order(owner.key(), furnace, 1).profit());
             double record = credit.getRecordSurcharge(owner.key());
             double prime = WantedPostsCheck.primeFor(g, furnace, single - 2 * wages[diploma]);
             credit.setPrimeRate(prime - record);
@@ -694,8 +694,8 @@ public final class NewUnitCheck {
                 Sector held = new Sector(owner.key(), furnace.getName(), BuildingType.HEAVY_INDUSTRY) {
                     @Override protected NewUnit newUnit(BuildingsTemplate t) { return owner.newUnit(t); }
                     @Override public double staffed(java.util.function.DoubleSupplier read) { return owner.staffed(read); }
-                    @Override public double estimatedMonthlyProfit(NewUnit unit, BusinessInvestment investment) {
-                        return owner.estimatedMonthlyProfit(unit, investment);
+                    @Override protected double openingProfit(NewUnit unit, BusinessInvestment investment, BusinessInvestment.OpeningOrder order) {
+                        return investment.order(owner, unit, order.count()).profit();
                     }
                     @Override public Staffing staffingWithCrewsSpare(BuildingsTemplate t, long n) {
                         return new Staffing(natural.share, natural.shareNow, wanted, spare, new double[wanted.length],
@@ -785,7 +785,7 @@ public final class NewUnitCheck {
                 n + " branches, C " + c + ", extra clerks " + extra);
         double expected = bank.feesPerBranchWithAnother(n) - c - extra;
         double fleetEstimate = bank.feesPerBranchWithAnother(n) - c;
-        double quote = g.getBusinessInvestment().estimatedMonthlyProfit(branch.getSector(), branch);
+        double quote = g.getBusinessInvestment().order(branch.getSector(), branch, 1).profit();
         check("the investors' new-branch estimate carries the new branch's clerks over a later branch's cost",
                 near(quote, expected) && apart(quote, fleetEstimate), quote + " against " + expected + " (the fleet's " + fleetEstimate + ")");
 
@@ -839,7 +839,7 @@ public final class NewUnitCheck {
                 jobs[NO] == 14 && jobs[diploma] == 22 && near(later * 3, expectedStanding),
                 jobs[NO] + "/" + jobs[diploma] + ", three branches cost " + later * 3 + " against " + expectedStanding);
         BusinessInvestment plans = g.getBusinessInvestment();
-        double standingShare = plans.wageBillFor(NewUnit.standing(branch));
+        double standingShare = plans.standingWageBill(branch);
         check("a standing branch is priced at its share of the bank's actual payroll",
                 near(standingShare, expectedStanding / 3), standingShare + " against " + expectedStanding / 3);
         long[] nextCrew = hiringWhenAdded(g, stack, 1);
@@ -862,9 +862,16 @@ public final class NewUnitCheck {
                 standaloneThreshold < below && below < threshold && threshold < above && !coversBelow && coversAbove,
                 "standalone " + standaloneThreshold + ", fees " + below + "/" + above + ", actual hurdle " + threshold
                         + ", covers " + coversBelow + "/" + coversAbove);
-        quote = plans.estimatedMonthlyProfit(branch.getSector(), branch);
+        quote = plans.order(branch.getSector(), branch, 1).profit();
         expected = bank.feesPerBranchWithAnother(3) - addedPayroll;
         check("the investors' fourth-branch estimate prices the same payroll once", near(quote, expected), quote + " against " + expected);
+
+        long[] pairCrew = hiringWhenAdded(g, stack, 2);
+        double wholeCost = 2 * (bank.laterBranchCost() - standingShare) + payroll(pairCrew, wages);
+        double expectedPair = bank.feesPerBranch() * 3 * 2 / 5 - wholeCost;
+        double estimatedPair = plans.order(branch, 2).profit();
+        check("two new branches divide the actual fee pool five ways and pay the whole added crew",
+                near(estimatedPair, expectedPair) && apart(estimatedPair, 2 * quote), estimatedPair + " against " + expectedPair);
         bankCollegeDemand(g, branch, stack);
         stack.removeQuantity(3);
         long[] inIsolation = hiringWhenAdded(g, stack, 1);
@@ -1095,14 +1102,14 @@ public final class NewUnitCheck {
         double[] wages = economy.getWageRates();
         double addedPayroll = payroll(added, wages);
         double payrollGap = addedPayroll - payroll(inIsolation, wages);
-        NewUnit unit = plans.newUnit(t);
+        NewUnit unit = plans.newUnit(t, 1);
         NewUnit measured = new NewUnit(unit, new NewUnit.OpeningQuote() {
             @Override public long[] crew() { return added; }
             @Override public double payrollPerUnit() { return addedPayroll; }
         });
         double[] rent = { 0 };
         plans.setLicenceCost(u -> u.template() == t ? rent[0] : 0);
-        double beforeRent = owner.estimatedMonthlyProfit(measured, plans);
+        double beforeRent = plans.order(owner, measured, 1).profit();
         double halfGap = Math.abs(payrollGap) / 2;
         double cost = plans.getCostOf(t, 1);
         check("fixture: " + t.getName() + " can be staffed and built, and its added hires differ from an isolated crew",
@@ -1166,7 +1173,7 @@ public final class NewUnitCheck {
         BuildCard.Figures card = BuildCard.of(g, w, null);
         check("the card and the investors' estimate then agree with the fleet's own figures",
                 card.template() == w && card.posts(JobType.NO_DIPLOMA) == 100
-                        && near(g.getBusinessInvestment().estimatedMonthlyProfit(w.getSector(), w), fleetQuote(g, w, g.getSectors().automotive())),
+                        && near(g.getBusinessInvestment().order(w.getSector(), w, 1).profit(), fleetQuote(g, w, g.getSectors().automotive())),
                 "");
     }
 
@@ -1174,7 +1181,7 @@ public final class NewUnitCheck {
     static long[] investmentQuote(Cars c) {
         BusinessInvestment plans = c.game.getBusinessInvestment();
         return new long[] { Double.doubleToRawLongBits(plans.getCostOf(c.works, 1)),
-                Double.doubleToRawLongBits(plans.estimatedMonthlyProfit(c.works.getSector(), c.works)) };
+                Double.doubleToRawLongBits(plans.order(c.works.getSector(), c.works, 1).profit()) };
     }
 
     static void heldForInvestment(Cars c, Game other) throws Exception {

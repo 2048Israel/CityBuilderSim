@@ -177,18 +177,19 @@ public final class BusinessServices extends Sector {
 
             // Every post fillable at MIN_STAFFABLE_TO_ORDER, and none in a band
             // nobody could fill (0.7.18; see Sector.staffing()).
-            Staffing staffing = staffing(t);
+            BusinessInvestment.OpeningOrder order = plans.order(this, t, 1);
+            Staffing staffing = order.staffing();
             double staffable = staffing.share;
             if (!staffing.passes()) {
                 staffingHold = Staffing.held(staffingHold, staffing);
                 continue;
             }
 
-            double cost = plans.getCostOf(t, 1);
+            double cost = order.cashCost();
             if (cost <= 0) continue;
             // Still discounted as well as floored: the floor says whether any
             // of them is worth opening, the weight says which.
-            double score = estimatedMonthlyProfit(t, plans) * staffable / cost;
+            double score = order.profit() * staffable / cost;
             if (score > bestScore) {
                 bestScore = score;
                 best = t;

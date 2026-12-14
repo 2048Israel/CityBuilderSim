@@ -2,6 +2,7 @@ package ham.citybuildersim;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -453,6 +454,13 @@ public final class RecipeChanges {
         return unitWithEquipment(game, t, fitted, ids, false);
     }
 
+    /** Process figures per building over the whole saved site. Its costs still use the individual lots' patents. */
+    static NewUnit siteUnit(Game game, BuildingsTemplate t, Map<String, Long> missing, long count, String[] ids) {
+        Absences absent = absencesAt(game, t, missing, count, ids, false);
+        Recipe composed = recipeAt(t, missing, count, ids, absent);
+        return unitWithRecipe(t, null, ids, absent, composed);
+    }
+
     private static NewUnit unitWithEquipment(Game game, BuildingsTemplate t, java.util.Set<String> fitted,
                                            String[] ids, boolean proposed) {
         if (t.getRecipeChanges().isEmpty()) {
@@ -463,6 +471,11 @@ public final class RecipeChanges {
         Map<String, Long> counts = counts(t, fitted);
         Absences absent = absencesAt(game, t, counts, 1, ids, proposed);
         Recipe composed = recipeAt(t, counts, 1, ids, absent);
+        return unitWithRecipe(t, fitted, ids, absent, composed);
+    }
+
+    private static NewUnit unitWithRecipe(BuildingsTemplate t, Set<String> fitted, String[] ids, Absences absent, Recipe composed) {
+        if (t.getRecipeChanges().isEmpty()) return NewUnit.proposed(t, composed, fitted, ids);
         double production = t.recipeProduction(), steamRail = 0, petrol = 0.55;
         double dig = t.recipeSite() == null ? 0 : t.recipeSite().dig();
         for (RecipeChange c : t.getRecipeChanges()) {

@@ -300,7 +300,7 @@ public class GapOrderCheck {
         BuildingsTemplate t = d.template;
         long n = d.quantity;
         double points = t.getConstructionPoints();
-        double each = plans.newUnit(t).makes(Good.BUILDING_WORK) * Math.max(0, Math.min(1, builders.staffing(t).share));
+        double each = plans.newUnit(t, 1).makes(Good.BUILDING_WORK) * Math.max(0, Math.min(1, builders.staffing(t, 1).share));
         report("it orders several, where one a month ordered one", n > 1, n + " ordered");
         report("...their points no more than the premium's share of the sites' month",
                 n * points <= share + 1e-9, String.format("%,.0f points of %,.0f", n * points, share));
@@ -356,7 +356,7 @@ public class GapOrderCheck {
         BuildingsTemplate depot = DeathCareFirstCheck.template(g, DEPOT);
         double s = g.getBuildingOutputAtEveryPost();
         double q = g.getBuildingManager().getRemainingConstructionPoints();
-        double each = plans.newUnit(depot).makes(Good.BUILDING_WORK) * Math.max(0, Math.min(1, builders.staffing(depot).share));
+        double each = plans.newUnit(depot, 1).makes(Good.BUILDING_WORK) * Math.max(0, Math.min(1, builders.staffing(depot, 1).share));
         report("fixture: the stalled city has a year of orders, the typical month the clinics it ordered",
                 near(plans.typicalMonthOfSiteWork(), w), String.format("%,.0f read, %,.0f ordered a month", plans.typicalMonthOfSiteWork(), w));
         report("fixture: its queue past the knee and the premium's share under a depot",
@@ -387,7 +387,7 @@ public class GapOrderCheck {
         FoodProcessing fp = g.getSectors().foodProcessing();
         BusinessInvestment plans = g.getBusinessInvestment();
         BuildingsTemplate bottling = DeathCareFirstCheck.template(g, "Bottling Plant");
-        NewUnit unit = plans.newUnit(bottling);
+        NewUnit unit = plans.newUnit(bottling, 1);
         double made = unit.makes(Good.DRINKS);
         int k = 6;
         GoodsMarket drinks = g.getEconomyManager().getMarkets().get(Good.DRINKS);

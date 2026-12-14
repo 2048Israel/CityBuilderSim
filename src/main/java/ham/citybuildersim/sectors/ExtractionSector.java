@@ -300,13 +300,15 @@ public abstract class ExtractionSector extends Sector {
      * ...for one new building already resolved (QN1; NewUnit): its own makes, posts, draw and consumables.
      */
     @Override
-    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+    protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
+        long n = order.count();
         BuildingsTemplate t = u == null ? null : u.template();
         // The maker's estimate itself (not Sector's, which would weigh the legs a second time): its freight below.
-        if (t == null) return super.estimatedMonthlyProfit(u, plans);
-        double maker = plans.estimatedMakerProfit(this, u);
+        if (t == null) return super.openingProfit(u, plans, order);
+        double maker = order.makerProfit();
         double rate = plannedRate(u);
-        return maker - SpreadPlanner.ownCosts(u, rate, exchangeFactor(), powerPriceFor(t), worksTariff()) - freightRunning(u, rate);
+        return maker - n * SpreadPlanner.ownCosts(u, rate, exchangeFactor(), powerPriceFor(t), worksTariff())
+                - n * freightRunning(u, rate);
     }
 
     /*
@@ -426,18 +428,18 @@ public abstract class ExtractionSector extends Sector {
                 continue;
             }
             // ...and one the city could staff (0.7.18; see Sector.staffing()).
-            Staffing staffing = staffing(t);
+            BusinessInvestment.OpeningOrder order = plans.order(this, t, 1);
+            Staffing staffing = order.staffing();
             if (!staffing.passes()) {
                 staffingHold = Staffing.held(staffingHold, staffing);
                 continue;
             }
-            double cost = plans.getCostOf(t, 1);
+            double cost = order.cashCost();
             if (cost <= 0) continue;
             // ...its lorries with it (0.7.124, ★): their wear and diesel in what it earns, the vans in what it costs.
             // ...of one new mine as it would open (QN1, NewUnit): its own vans and its own earnings.
-            NewUnit unit = plans.newUnit(t);
-            cost += fleetCapital(unit);
-            double earns = plans.estimatedMonthlyProfit(this, unit);
+            cost += fleetCapital(order.unit());
+            double earns = order.profit();
             // ...and one that would carry the interest on its whole cost (0.7.120, batch I3; spec-materials 2.6b).
             if (!planner.passesMoney(this, plans, game, t, 1, earns, cost)) {
                 if (moneyHold == null || earns / cost > moneyEarns / moneyCost) {
@@ -707,9 +709,9 @@ public abstract class ExtractionSector extends Sector {
      */
     public SpreadPlanner.Candidate appraise(BuildingsTemplate t, BusinessInvestment plans) {
         if (t == null || plans == null || game == null || buildings == null || markets == null || !isWeighed(t)) return null;
-        NewUnit unit = plans.newUnit(t);
-        double cost = plans.getCostOf(t, 1) + fleetCapital(unit);
-        return SpreadPlanner.judge(t, plans.estimatedMonthlyProfit(this, unit), cost, groundRefusal(unit), planner.city(this, plans, game), null);
+        BusinessInvestment.OpeningOrder order = plans.order(this, t, 1);
+        double cost = order.cashCost() + fleetCapital(order.unit());
+        return SpreadPlanner.judge(t, order.profit(), cost, groundRefusal(order.unit()), planner.city(this, plans, game), null);
     }
 
     /** Whether a building of its stands over ground with nothing left of its type (workedOut()): a mine that lifts nothing; false with no city. */

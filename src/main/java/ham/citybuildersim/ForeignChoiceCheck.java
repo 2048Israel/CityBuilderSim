@@ -390,8 +390,8 @@ public class ForeignChoiceCheck {
         double requiredGross = (quote.cost() / oneMonthWorth + share * payroll) / quote.terms().buildings();
         double food = retail.getFoodPrice();
         retail.setStoreSellPrice(food + 1);
-        double basketRate = retail.estimatedMonthlyProfit(NewUnit.standing(grocery), null);
-        double legacyPayroll = game.getBusinessInvestment().wageBillFor(grocery);
+        double basketRate = retail.grossMargin(grocery, null);
+        double legacyPayroll = game.getBusinessInvestment().order(grocery, 1).payroll();
         double gap = legacyPayroll - payroll / 3;
         check("fixture: the lot crew payroll differs from a fresh unit, and the shelf price can move the verdict",
                 Double.isFinite(requiredGross) && basketRate > 0 && Math.abs(gap) > 1e-6,
@@ -425,7 +425,7 @@ public class ForeignChoiceCheck {
         double cost = gross * (1 - c.getRecovered() * rB);
         double annual = g.getEconomyManager().getBusinessDebtManager().projectRate(payer, 0);
         double rate = g.getBusinessInvestment().realTestRate(annual) / 12;
-        double perMonth = g.getBusinessInvestment().estimatedMonthlyProfit(payer, t) * terms.buildings();
+        double perMonth = g.getBusinessInvestment().order(payer, t, 1).profit() * terms.buildings();
         double saving = BuildersShort.broughtForward(perMonth, rate, terms.monthsAbroad(), terms.monthsHome());
         double buildingsCost = g.getBusinessInvestment().getCostOf(t, 1) * terms.buildings();
         double interest = BuildersShort.interestSaved(buildingsCost, rate,
@@ -1060,7 +1060,7 @@ public class ForeignChoiceCheck {
                 terms != null && terms.monthsHome() == INF && Double.isFinite(terms.monthsAbroad()), String.valueOf(terms == null ? null : terms.monthsHome() + " / " + terms.monthsAbroad()));
         if (terms == null) return;
         double cost = costOnSite(live, house, v);
-        double perMonth = live.getBusinessInvestment().estimatedMonthlyProfit(RE, house) * terms.buildings();
+        double perMonth = live.getBusinessInvestment().order(RE, house, 1).profit() * terms.buildings();
         double rate = v.rate();
         double interest = BuildersShort.interestSaved(cost, rate, terms.monthsAbroad(), terms.monthsHome());
         double earnings = BuildersShort.broughtForward(perMonth, 0, terms.monthsAbroad(), terms.monthsHome());

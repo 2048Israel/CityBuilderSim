@@ -636,7 +636,7 @@ public class BuildCardCheck {
                                 : f.unit() > 0 ? t.getLandSqFt() / f.unit() * scale : Double.NaN;
                         break;
                     case UNSTAFFABLE:
-                        expect2 = f.unit() > 0 ? (1 - BuildCard.ownerOf(g, t).staffing(t).share) * 100 : Double.NaN;
+                        expect2 = f.unit() > 0 ? (1 - BuildCard.ownerOf(g, t).staffing(t, 1).share) * 100 : Double.NaN;
                         break;
                     case UNFILLED:
                         cityCards++;
@@ -659,9 +659,10 @@ public class BuildCardCheck {
 
                 // The monthly bill uses the same filled-post basis as payroll.
                 double bill = t.getUpkeep(), fullPayroll = 0, paidPayroll = 0;
+                long[] newCrew = StackCrew.opening(g, NewUnit.of(g, t, 1), 1);
                 for (JobType job : JobType.values()) {
-                    if (t.getJobs(job) > 0 && wages != null && job.ordinal() < wages.length) {
-                        double full = t.getJobs(job) * wages[job.ordinal()];
+                    if (wages != null && job.ordinal() < wages.length) {
+                        double full = newCrew[job.ordinal()] * wages[job.ordinal()];
                         fullPayroll += full;
                         paidPayroll += full * fill[job.ordinal()];
                     }
@@ -898,7 +899,7 @@ public class BuildCardCheck {
         }
         assertTrue("fixture: more than a fifth of a shared services centre's posts are college and university ones (" + Math.round(graduatePosts)
                 + " of " + Math.round(allPosts) + ")", graduatePosts > (1 - Sector.MIN_STAFFABLE_TO_ORDER) * allPosts);
-        Sector.Staffing staffing = BuildCard.ownerOf(g, office).staffing(office);
+        Sector.Staffing staffing = BuildCard.ownerOf(g, office).staffing(office, 1);
         gate = BuildCard.investors(g, office).own();
         assertTrue("fixture: the town could staff " + Math.round(staffing.shareNow * 100) + "% of a shared services centre now and "
                 + Math.round(staffing.share * 100) + "% with a year's arrivals", !staffing.passes());
@@ -924,7 +925,7 @@ public class BuildCardCheck {
         assertTrue("another spur's gate is a loss, what the investors' estimate says it would lose: "
                 + Formats.INSTANCE.amount(-i.estimate()), i.own() != null && i.own().kind() == BuildCard.GateKind.LOSS
                 && i.own().a() == -i.estimate() && i.estimate() <= 0
-                && i.estimate() == g.getBusinessInvestment().estimatedMonthlyProfit(rail.key(), spur));
+                && i.estimate() == g.getBusinessInvestment().order(rail.key(), spur, 1).profit());
         assertTrue("...worded as a loss, not as no feed: the spur is no refinery's unit (0.7.103)",
                 i.own() != null && i.own().why() == null && !BuildCard.unfed(g, spur));
 
@@ -961,7 +962,7 @@ public class BuildCardCheck {
             if (BuildCard.kindOf(t) == BuildCard.Kind.CITY) continue;
             BuildCard.Investors inv = BuildCard.investors(g, t);
             String owner = inv.owner().key();
-            boolean passes = g.hasDepositFor(t, 1) && g.hasLicencesFor(t, 1) && inv.owner().staffing(t).passes()
+            boolean passes = g.hasDepositFor(t, 1) && g.hasLicencesFor(t, 1) && inv.owner().staffing(t, 1).passes()
                     && t.getLandSqFt() <= land.getAvailableSqFt() && inv.estimate() > 0
                     && (g.buysOnMortgage(owner, t) ? g.lenderTest(owner, t).passes()
                         : g.carriesItsWholeCost(owner, t, 1, inv.estimate(), g.getBusinessInvestment().getCostOf(t, 1)));
@@ -1639,8 +1640,8 @@ public class BuildCardCheck {
             }
             asked++;
             boolean card = a.at(BuildCard.GateKind.INTEREST) == BuildCard.Mark.PASS;
-            boolean built = g.sliceFor(new BusinessInvestment.Decision(owner, t, 1, "the check's", true), tillOf(g, owner),
-                    a.estimate()).quantity() == 1;
+            boolean built = g.sliceFor(new BusinessInvestment.Decision(owner, t, 1, "the check's", true),
+                    tillOf(g, owner)).result().quantity() == 1;
             if (card == built) agree++;
             if (a.estimate() > 0 && !card) {
                 short_++;
@@ -1657,17 +1658,17 @@ public class BuildCardCheck {
         // Caused: a Bakery the bakers' till pays for, at a prime raised so it earns over nothing but under its interest.
         String bakers = Sectors.INDUSTRY;
         BuildingsTemplate bakery = template(g, "Bakery");
-        double cost = plans.getCostOf(bakery, 1);
+        double cost = OrderSearchCheck.doorCost(g, bakery, 1);
         double cash = g.getEconomyManager().getSectorCash(bakers), prime = credit.getPrimeRate();
         g.getEconomyManager().setSectorCash(bakers, 2 * cost);
         BusinessInvestment.Decision one = new BusinessInvestment.Decision(bakers, bakery, 1, "the check's", true);
         try {
-            double earns = plans.estimatedMonthlyProfit(bakers, bakery);
+            double earns = plans.order(bakers, bakery, 1).profit();
             BuildCard.Investors before = BuildCard.investors(g, bakery);
             assertTrue(String.format("fixture: at today's prime a Bakery from the bakers' till earns %s a month and passes"
                     + " every gate", Formats.INSTANCE.amount(earns)), earns > 0 && before.own() == null
                     && BuildCard.appraise(g, bakery).at(BuildCard.GateKind.INTEREST) == BuildCard.Mark.PASS);
-            assertTrue("...and consider() would build it", g.sliceFor(one, tillOf(g, bakers), earns).quantity() == 1);
+            assertTrue("...and consider() would build it", g.sliceFor(one, tillOf(g, bakers)).result().quantity() == 1);
 
             // The rate its earnings would just carry, a year, on its whole cost: prime raised by twice that and by the
             // inflation people expect, so the real rate the test reads is over it whatever the sector's spread.
@@ -1681,7 +1682,7 @@ public class BuildCardCheck {
                     credit.getPrimeRate() * 100, Formats.INSTANCE.amount(earns), Formats.INSTANCE.amount(test.interest()),
                     test.rate() * 100, test.real() * 100, Formats.INSTANCE.amount(test.needs()));
             assertTrue("fixture: it still earns over nothing, the same estimate, and its interest bar is over that",
-                    plans.estimatedMonthlyProfit(bakers, bakery) == earns && earns > 0 && test.needs() > earns
+                    plans.order(bakers, bakery, 1).profit() == earns && earns > 0 && test.needs() > earns
                     && !test.banned() && !test.carries());
             assertTrue("A BAKERY THAT PAYS BUT NOT ITS INTEREST ON ITS WHOLE COST FAILS THE CARD'S INTEREST GATE, the last",
                     gate != null && gate.kind() == BuildCard.GateKind.INTEREST);
@@ -1704,7 +1705,7 @@ public class BuildCardCheck {
                     a.at(BuildCard.GateKind.LOSS) == BuildCard.Mark.PASS && a.at(BuildCard.GateKind.INTEREST) == BuildCard.Mark.FAIL
                     && a.failures().size() == 1 && a.first() != null && a.first().kind() == BuildCard.GateKind.INTEREST
                     && a.first().a() == gate.a() && a.first().b() == gate.b());
-            Game.Afford refused = g.sliceFor(one, tillOf(g, bakers), earns);
+            Game.Afford refused = g.sliceFor(one, tillOf(g, bakers)).result();
             assertTrue("THE CARD AGREES WITH consider(): the same order of one is refused", refused.quantity() == 0);
 
             // ...and at today's prime again: the card passes it, and consider() builds it.
@@ -1810,7 +1811,7 @@ public class BuildCardCheck {
                 continue;
             }
             double cost = plans.getCostOf(t, 1) + e.fleetCapital(t);
-            boolean same = w != null && Double.doubleToLongBits(w.earns()) == Double.doubleToLongBits(e.estimatedMonthlyProfit(t, plans))
+            boolean same = w != null && Double.doubleToLongBits(w.earns()) == Double.doubleToLongBits(plans.order(e, t, 1).profit())
                     && Double.doubleToLongBits(w.cost()) == Double.doubleToLongBits(cost)
                     && Double.doubleToLongBits(w.hurdle()) == Double.doubleToLongBits(e.planner().hurdle(e, plans, g, cost));
             if (t.getWash() > 0) {
@@ -2173,7 +2174,7 @@ public class BuildCardCheck {
         long[] standing = new long[wages.length];
         for (JobType job : JobType.values()) standing[job.ordinal()] = stack.getTotalJobs(job);
         mining.updateWages(wages, standing);
-        NewUnit selected = plans.newUnit(mine);
+        NewUnit selected = plans.newUnit(mine, 1);
         double home = plans.forecast(mining, ore) - mining.getCapacity(Good.IRON) - mining.getPipeline(Good.IRON);
         report("fixture: shovel-loaded openings beside two hand-loaded Iron Mines, with two crews available and no home demand",
                 selected.proposed() && selected.fitted().contains(shovel) && mining.staffableCount(mine, 2) == 2
@@ -2183,7 +2184,7 @@ public class BuildCardCheck {
         Deposit hem = unownedNearest(game, world, Resource.IRON, Deposit.FieldType.HEMATITE, 19);
         LandParcel offer = game.getLandManager().getMarket().measure(new GridOffers.Rect(0, 0, 0, hem.x(), hem.y(), hem.x() + 1, hem.y() + 1));
         int staffable = mining.staffableCount(mine, hem.sites());
-        double first = plans.estimatedMonthlyProfit(Sectors.MINING, mine);
+        double first = plans.order(Sectors.MINING, mine, 1).profit();
         double before = minePayroll(stack, wages);
         double[] hired = new double[Math.max(2, staffable) + 1];
         for (int i = 1; i < hired.length; i++) {
@@ -2205,6 +2206,26 @@ public class BuildCardCheck {
         report("the typed offer shown by Build charges for the actual crew of all its profitable mines",
                 staffable >= 2 && payback.mines() == staffable && Math.abs(payback.earns() - forOffer) < 1e-8,
                 payback.earns() + " against " + forOffer);
+
+        double oneMine = selected.makes(Good.IRON);
+        double demand = mining.getCapacity(Good.IRON) + mining.getPipeline(Good.IRON) + oneMine;
+        double[] history = ore.getTakenHistory();
+        java.util.Arrays.fill(history, demand);
+        ore.restoreTakenHistory(history);
+        ore.restoreStrike(0, 0, demand);
+        double export = ore.netExportPrice();
+        ore.setLocalPrice(export * 1.5);
+        double premium = oneMine * (ore.getLocalPrice() - export) * mining.plannedRate(selected);
+        double room = plans.makerRoom(mining, Good.IRON);
+        double[] localPair = BuildAdvice.fieldEarnings(game, 2);
+        BuildAdvice.Payback localOffer = BuildAdvice.ironPayback(game, offer);
+        report("two proposed mines share room for one at the local price, and the second keeps its full export proceeds",
+                Math.abs(room - oneMine) < 1e-8 && premium > 0 && localPair[0] == 2
+                        && Math.abs(localPair[1] - expected - premium) < 1e-8,
+                "room " + room + ", one mine " + oneMine + ", local premium " + premium + ", pair earns " + localPair[1]);
+        report("the typed iron offer sells the same one mine at home and prices all the other mines at export",
+                localOffer.mines() == staffable && Math.abs(localOffer.earns() - forOffer - premium) < 1e-8,
+                localOffer.earns() + " against " + (forOffer + premium));
     }
 
     private static double minePayroll(BuildingsStacks stack, double[] wages) {
@@ -2459,12 +2480,14 @@ public class BuildCardCheck {
     static void landlordsOrder(Game g, BuildingsTemplate home, long n, double cash, double rent) {
         try {
             java.lang.reflect.Method order = Game.class.getDeclaredMethod("considerOnMortgage", BusinessInvestment.Decision.class,
-                    String.class, double.class, double.class);
+                    String.class, double.class, java.util.function.LongToDoubleFunction.class);
             order.setAccessible(true);
             BusinessInvestment.Decision one = new BusinessInvestment.Decision(Sectors.REAL_ESTATE, home, n, "the check's", true);
+            HousingMarket.Forecast forecast = g.getSectors().realEstate().forecast();
+            java.util.function.LongToDoubleFunction rentOf = count -> forecast == null ? rent : forecast.income(home, count) / count;
             quietly(() -> {
                 try {
-                    order.invoke(g, one, BuildCard.slot(home), cash, rent);
+                    order.invoke(g, one, BuildCard.slot(home), cash, rentOf);
                 } catch (ReflectiveOperationException e) {
                     throw new IllegalStateException("the landlords' order could not be run: " + e, e);
                 }
@@ -2721,7 +2744,7 @@ public class BuildCardCheck {
             rents.put(w.building(), rent);
             if (a.template() != home) return w.building() + " is weighed where " + a.template().getName() + " is appraised";
             if (!sameBits(w.estimate(), rent) || !sameBits(a.estimate(), rent)
-                    || !sameBits(g.getBusinessInvestment().estimatedMonthlyProfit(landlords.key(), home), rent))
+                    || !sameBits(g.getBusinessInvestment().order(landlords.key(), home, 1).profit(), rent))
                 return w.building() + "'s estimate " + w.estimate() + " / " + a.estimate() + " against " + rent;
             if (!w.equals(BuildCard.investors(g, home))) return w.building() + "'s line is not what it says alone";
             if (!a.equals(BuildCard.appraise(g, home))) return w.building() + "'s gates are not what they say alone";

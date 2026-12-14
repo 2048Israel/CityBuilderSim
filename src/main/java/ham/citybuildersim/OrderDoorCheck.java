@@ -341,8 +341,8 @@ public class OrderDoorCheck {
             var retail = game.getSectors().retail();
             retail.setStoreSellPrice(retail.getFoodPrice() + door(game, store, Math.max(5, cap)) / retail.unitsOf(store));
             double target = (door(game, store, 4) + door(game, store, 5)) / 2;
-            double planner = game.getBusinessInvestment().getCostOf(store, cap);
-            economy.setSectorCash(sector, target - raise(game, sector, planner) - economy.getForeignAssets(sector));
+            double quote = door(game, store, cap);
+            economy.setSectorCash(sector, target - raise(game, sector, quote) - economy.getForeignAssets(sector));
             double principal = credit.getPrincipal(sector);
             double[] invoices = new double[cap + 1];
             for (int n = 1; n <= cap; n++) invoices[n] = door(game, store, n);

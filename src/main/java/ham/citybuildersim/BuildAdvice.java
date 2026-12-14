@@ -396,7 +396,7 @@ public final class BuildAdvice {
 
     /** The staffing of the crew a fresh order adds. */
     public static double staffing(Game game, NewUnit u, long count, double[] fill) {
-        return staffing(StackCrew.opening(game, u, count), fill);
+        return staffing(game.getBusinessInvestment().order(u, count).crew(), fill);
     }
 
     static double staffing(long[] crew, double[] fill) {
@@ -1305,7 +1305,7 @@ public final class BuildAdvice {
             BuildingsTemplate t = e.getKey();
             long n = e.getValue();
             if (n == 0) continue;
-            long[] crew = n < 0 ? StackCrew.standingChange(game, t, n) : StackCrew.opening(game, NewUnit.of(game, t, n), n);
+            long[] crew = n < 0 ? StackCrew.standingChange(game, t, n) : game.getBusinessInvestment().order(t, n).crew();
             for (int i = 0; i < crew.length; i++) out[i] += crew[i];
             out[out.length - 1] += n * t.getLandSqFt();
         }
@@ -2648,7 +2648,8 @@ public final class BuildAdvice {
     }
 
     private static double runningCostAt(Game game, NewUnit u, double streetUtilisation, long count) {
-        return runningCostAt(game, u, streetUtilisation, count, u.proposed() ? StackCrew.opening(game, u, count) : null);
+        long[] crew = u.proposed() && count > 0 ? game.getBusinessInvestment().order(u, count).crew() : null;
+        return runningCostAt(game, u, streetUtilisation, count, crew);
     }
 
     private static double runningCostAt(Game game, NewUnit u, double streetUtilisation, long count, long[] crew) {
@@ -3197,19 +3198,26 @@ public final class BuildAdvice {
                 BuildingsTemplate.Site site = t.site();
                 if (site != null && site.resource() == Resource.IRON && site.type() == type && site.sites() > 0) kinds.add(t);
             }
-            java.util.Map<BuildingsTemplate, Double> score = new java.util.HashMap<>();
-            for (BuildingsTemplate t : kinds) {
-                double cost = plans.getCostOf(t, 1) + mining.fleetCapital(t);
-                score.put(t, cost > 0 ? mining.estimatedMonthlyProfit(t, plans) / cost : Double.NEGATIVE_INFINITY);
-            }
-            kinds.sort((a, b) -> Double.compare(score.get(b), score.get(a)));
             int left = f[1];
             boolean any = false;
-            for (BuildingsTemplate t : kinds) {
-                int n = left / t.site().sites();
-                if (n <= 0) continue;
-                out.add(new FieldMines(type, f[1], t, n));
-                left -= n * t.site().sites();
+            while (left > 0) {
+                BuildingsTemplate best = null;
+                double bestScore = Double.NEGATIVE_INFINITY;
+                for (BuildingsTemplate t : kinds) {
+                    long n = left / t.site().sites();
+                    if (n <= 0) continue;
+                    BusinessInvestment.OpeningOrder order = plans.order(mining, t, n);
+                    double cost = order.cashCost() + n * mining.fleetCapital(t);
+                    double score = cost > 0 ? order.profit() / cost : Double.NEGATIVE_INFINITY;
+                    if (best == null || score > bestScore) {
+                        best = t;
+                        bestScore = score;
+                    }
+                }
+                if (best == null) break;
+                int n = left / best.site().sites();
+                out.add(new FieldMines(type, f[1], best, n));
+                left -= n * best.site().sites();
                 any = true;
             }
             if (!any) out.add(new FieldMines(type, f[1], null, 0));
@@ -3229,36 +3237,22 @@ public final class BuildAdvice {
 
     private static double[] fieldEarnings(Game game, Sector mining, Map<BuildingsTemplate, Long> kinds) {
         BusinessInvestment plans = game.getBusinessInvestment();
-        GoodsMarket ore = game.getEconomyManager().getMarkets().get(Good.IRON);
-        double room = Math.max(0, plans.forecast(mining, ore) - mining.getCapacity(Good.IRON) - mining.getPipeline(Good.IRON));
-        double abroad = Good.IRON.exportable() ? Math.max(0, ore.netExportPrice()) : 0;
-        double perTonneAtHome = (ore.getLocalPrice() - abroad) * BusinessInvestment.operatingRateOf(mining.getOperatingRate());
         long mines = 0;
-        double monthly = 0, home = room;
+        double monthly = 0, madeByEarlierKinds = 0;
         for (Map.Entry<BuildingsTemplate, Long> k : kinds.entrySet()) {
             BuildingsTemplate mine = k.getKey();
-            double units = mine.makes(Good.IRON);
-            double homeFirst = Math.min(units, room);
             long staffable = mining.staffableCount(mine, k.getValue());
-            if (staffable == 0) continue;
-            BusinessInvestment.OrderEarnings earnings = plans.new OrderEarnings(game, mining, plans.newUnit(mine));
-            double first = earnings.profitAt(1);
-            double fixed = earnings.fixedProfitPerUnit(), previous = 0;
-            for (long i = 0; i < staffable; i++) {
-                double h = Math.max(0, Math.min(units, home));
-                // The next mine adds the difference between two operating prefixes, including their whole crews.
-                double marginal = fixed;
-                if (Double.isNaN(fixed)) {
-                    double prefix = i == 0 ? first : earnings.profitAt(i + 1);
-                    marginal = prefix - previous;
-                    previous = prefix;
-                }
-                double profit = marginal + (h - homeFirst) * perTonneAtHome;
-                if (!(profit > 0)) break;
+            double previous = 0, output = 0;
+            for (long n = 1; n <= staffable; n++) {
+                BusinessInvestment.OpeningOrder prefix = plans.orderAfter(mining, mine, n, Good.IRON, madeByEarlierKinds);
+                double profit = prefix.profit();
+                if (!(profit > previous)) break;
                 mines++;
-                monthly += profit;
-                home -= h;
+                output = prefix.marketable(Good.IRON);
+                previous = profit;
             }
+            monthly += previous;
+            madeByEarlierKinds += output;
         }
         return new double[] { mines, monthly };
     }
