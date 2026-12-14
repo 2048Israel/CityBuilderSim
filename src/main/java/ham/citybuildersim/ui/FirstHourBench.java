@@ -51,7 +51,7 @@ import java.util.concurrent.TimeUnit;
 public final class FirstHourBench {
 
     /** How long a press is left before the window is read (ms). */
-    static final int ARRIVE_MS = 150;
+    static final int ARRIVE_MS = 50;
 
     /** How long the screen's thread is polled between readings of a wait (ms). */
     static final int POLL_MS = 50;
