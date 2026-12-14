@@ -4871,6 +4871,8 @@ public abstract class Sector implements Shipper {
         s.waterRatio = ratioToSave(waterRatio);
         s.roadRatio = ratioToSave(roadRatio);
         s.healthRatio = ratioToSave(healthRatio);
+        s.utilityDraw = new SectorState.UtilityDraw(electricity, electricityAtRun, electricityBeforeSteam, electricityAtRunBeforeSteam,
+                powerSurplus, highVoltageShare, water);
         for (Map.Entry<Good, Double> e : stock.entrySet())  s.stock.put(e.getKey().name(), e.getValue());
         for (Map.Entry<Good, Double> e : pantry.entrySet()) s.pantry.put(e.getKey().name(), e.getValue());
         for (Map.Entry<Good, Double> e : pantryUsedLastMonth.entrySet()) s.pantryUsed.put(e.getKey().name(), e.getValue());
@@ -5009,6 +5011,16 @@ public abstract class Sector implements Shipper {
         if (s.waterRatio != null)  waterRatio = s.waterRatio;
         if (s.roadRatio != null)   roadRatio = s.roadRatio;
         if (s.healthRatio != null) healthRatio = s.healthRatio;
+        SectorState.UtilityDraw draw = s.utilityDraw;
+        if (draw != null) {
+            electricity = draw.power();
+            electricityAtRun = draw.plannedPower();
+            electricityBeforeSteam = draw.powerBeforeSteam();
+            electricityAtRunBeforeSteam = draw.plannedPowerBeforeSteam();
+            powerSurplus = draw.powerSurplus();
+            highVoltageShare = draw.highVoltageShare();
+            water = draw.water();
+        }
     }
 
     /** A ratio for the save: itself, or null when it is not a number - Gson writes no NaN, and the load then derives it. */

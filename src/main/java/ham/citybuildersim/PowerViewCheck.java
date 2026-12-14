@@ -177,9 +177,10 @@ public final class PowerViewCheck {
         c.u.setFuelPrice(null); u.setFuelPrice(null);
         c.g.getBuildingManager().getTemplateByName("House").setElectricityConsumption(
                 (int) loaded.getBuildingManager().getTemplateByName("House").getElectricityConsumption());
-        // RES3 bills the building-side residential draw. Align that future cached
-        // sector input too, after replacing this fixture's unsaved template override.
+        // RES3 bills the building-side residential draw. Refresh the future sector draw in
+        // both twins after replacing this fixture's unsaved template override.
         c.g.getEconomyManager().setElectricityConsumption();
+        loaded.getEconomyManager().setElectricityConsumption();
         c.u.setWattsConsumption(u.getConsumption());
         boolean future = c.u.getConsumption() == u.getConsumption()
                 && c.g.getBuildingManager().getTemplates().stream().allMatch(t ->
