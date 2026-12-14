@@ -339,13 +339,8 @@ public final class SaveConversions {
         SavedHistory.Reference winner = selected.winner();
         HistorySave history = selected.history();
         if (selected.sourceProblem() != null) historyProblem = selected.sourceProblem();
-        boolean forked = history != null && selected.futureOwn();
-        if (forked) {
-            SavedTimeline.fork(data);
-            validation.setTimeline(data.getTimelineId(), data.getTimelineAncestors());
-            SavedTimeline.stamp(history, data);
-        }
-        boolean verifiedNativePair = from == r.current() && !legacy && !forked && sourceReference != null && recoverySource == sourceReference
+        boolean nativeSourceProtection = history != null && selected.futureOwn();
+        boolean verifiedNativePair = from == r.current() && !legacy && sourceReference != null && recoverySource == sourceReference
                 && winner != null && winner.path.equals(sourceReference.path) && sourceMetadata.endsAt(data.getMonth())
                 && !sourceMetadata.aheadOf(data.getMonth()) && data.getSavePairToken() != null
                 && data.getSavePairToken().equals(sourceMetadata.pairToken)
@@ -359,7 +354,7 @@ public final class SaveConversions {
         }
         Source map = strictMap;
         boolean unavailableMap = false;
-        if (from == r.current() && (legacy || forked) && !Files.notExists(files.mapFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+        if (from == r.current() && (legacy || nativeSourceProtection) && !Files.notExists(files.mapFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             try { map = Source.capture(files.mapFile(slot)); }
             catch (IOException | RuntimeException unavailable) { rethrowResourceFailure(unavailable); unavailableMap = true; }
         }
@@ -375,7 +370,7 @@ public final class SaveConversions {
             validation.setInterpretedHistorySources(interpreted);
         }
         prepared.legacyAdopted = legacy;
-        prepared.forked = forked;
+        prepared.nativeSourceProtection = nativeSourceProtection;
         prepared.unavailableMap = unavailableMap;
         prepared.sourceHistory = sourceHistory;
         return prepared;
@@ -450,7 +445,7 @@ public final class SaveConversions {
         private List<SavedHistory.Reference> earlierReferences = List.of();
         private HistorySave sourceHistory;
         private boolean legacyAdopted;
-        private boolean forked;
+        private boolean nativeSourceProtection;
         private boolean unavailableMap;
 
         private Prepared(DataSave data, DataSave validation, HistorySave history, boolean historyPresent, Exception historyProblem,
@@ -462,6 +457,7 @@ public final class SaveConversions {
             this.sourceMetadata = history == null ? null : SavedHistory.of(history);
         }
         DataSave data() { return data; }
+        String sourceHash() { return source.hash(); }
         DataSave sourceCity() { return sourceCity; }
         HistorySave history() { return history; }
         boolean historyPresent() { return historyPresent; }
@@ -478,7 +474,7 @@ public final class SaveConversions {
             Prepared copy = new Prepared(validation, null, history, historyPresent, historyProblem,
                     from, to, steps, source, historySource, map);
             copy.sourceHistory = sourceHistory; copy.sourceMetadata = sourceMetadata;
-            copy.sourceCity = sourceCity; copy.forked = forked;
+            copy.sourceCity = sourceCity; copy.nativeSourceProtection = nativeSourceProtection;
             copy.acceptedReference = acceptedReference; copy.earlierReferences = earlierReferences; copy.legacyAdopted = legacyAdopted;
             copy.unavailableMap = unavailableMap;
             validation = null;
@@ -501,7 +497,7 @@ public final class SaveConversions {
             if (acceptedReference != null) acceptedReference.verify();
             for (SavedHistory.Reference reference : earlierReferences) reference.verify();
             List<GameFiles.ConversionOriginal> originals = new ArrayList<>();
-            if (from != to || legacyAdopted || forked) {
+            if (from != to || legacyAdopted || nativeSourceProtection) {
                 if (from != to && historySource == null && !Files.notExists(files.historyFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))
                     throw new IOException("The save input changed while reading " + files.historyFile(slot));
                 if (from != to && map == null && !Files.notExists(files.mapFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))

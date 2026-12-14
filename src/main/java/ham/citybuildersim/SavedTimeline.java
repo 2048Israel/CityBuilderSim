@@ -22,6 +22,110 @@ final class SavedTimeline {
         Context { ancestors = ancestors == null ? Map.of() : Map.copyOf(ancestors); }
     }
 
+    /** The exact city accepted by a load, independently of its optional graphs. */
+    record Loaded(Context city, String cityHash) { }
+    record Ticket(Session session, long ordinal, Context city) { }
+    private record Projection(Context city, Origin origin, long publishedOrdinal) { }
+
+    static Context context(DataSave city) {
+        return new Context(city.getCityId(), city.getTimelineId(), city.getSavePairToken(),
+                city.getTimelineAncestors(), city.getMonth());
+    }
+
+    /** One live game's private branch. Only owned snapshots enter its writer monitor. */
+    static final class Session {
+        final Loaded loaded;
+        private final Context initial;
+        private final String sourceHash;
+        private final java.util.concurrent.atomic.AtomicLong ordinals = new java.util.concurrent.atomic.AtomicLong();
+        private final Object writer = new Object();
+        private volatile Projection projection;
+
+        Session(DataSave city, String cityHash, boolean fromLoad) {
+            initial = context(city);
+            loaded = fromLoad ? new Loaded(initial, cityHash) : null;
+            sourceHash = city.getHistoryOrigin() == null ? null : city.getHistoryOrigin().sourceHash;
+        }
+
+        Ticket reserve(DataSave city) { return new Ticket(this, ordinals.incrementAndGet(), context(city)); }
+        Object writer() { return writer; }
+        boolean needsOrigin() { Projection active = projection; return active == null || active.origin() == null; }
+
+        private Projection activate() {
+            Projection active = projection;
+            if (active == null) {
+                Context branch = loaded == null ? initial : child(initial, initial.month());
+                active = new Projection(branch, null, 0);
+                projection = active;
+            }
+            return active;
+        }
+
+        /** Called under writer(), before any city replacement. Old native outputs own a separate branch. */
+        void nativeSnapshot(Ticket ticket, DataSave city, HistorySave history) throws IOException {
+            Projection active = activate();
+            boolean stale = ticket.ordinal() < active.publishedOrdinal();
+            Context identity = stale ? child(active.city(), city.getMonth()) : active.city();
+            city.setCityId(identity.cityId());
+            city.setTimeline(identity.timelineId(), identity.ancestors());
+            stamp(history, city);
+            Origin origin = stale || active.origin() == null ? Origin.capture(sourceHash, city, history) : active.origin();
+            city.setHistoryOrigin(origin);
+            if (!stale && active.origin() == null)
+                projection = new Projection(active.city(), origin, active.publishedOrdinal());
+        }
+
+        /** Publication precedes the semantic afterCity cut, even when its hook throws Error. */
+        void cityPublished(Ticket ticket, DataSave city) {
+            Projection active = projection;
+            if (active != null && java.util.Objects.equals(active.city().timelineId(), city.getTimelineId()))
+                projection = new Projection(active.city(), active.origin(), Math.max(active.publishedOrdinal(), ticket.ordinal()));
+        }
+
+        /** Recorded months are ordered model snapshots, even when a native job overtook one. */
+        Origin archive(Ticket ticket, DataSave city, HistorySave history) throws IOException {
+            Projection active = activate();
+            if (city != null) {
+                city.setCityId(active.city().cityId());
+                city.setTimeline(active.city().timelineId(), active.city().ancestors());
+            }
+            if (history != null) stamp(history, active.city());
+            Origin origin = active.origin();
+            if (origin == null) {
+                if (history == null) throw new IOException("The recording's first native history is unavailable.");
+                DataSave descriptor = city == null ? new DataSave() : city;
+                if (city == null) {
+                    descriptor.setCityId(active.city().cityId());
+                    descriptor.setTimeline(active.city().timelineId(), active.city().ancestors());
+                    descriptor.setMonth(ticket.city().month());
+                }
+                origin = Origin.capture(sourceHash, descriptor, history);
+                projection = new Projection(active.city(), origin, active.publishedOrdinal());
+            }
+            if (city != null) city.setHistoryOrigin(origin);
+            return origin;
+        }
+
+        /** Model-thread projection never reaches into a writer's owned DTOs. */
+        void project(DataSave city, HistorySave history) {
+            Projection active = projection;
+            if (active == null) return;
+            city.setTimeline(active.city().timelineId(), active.city().ancestors());
+            city.setHistoryOrigin(active.origin());
+            if (!java.util.Objects.equals(history.getCityId(), city.getCityId())
+                    || !java.util.Objects.equals(history.getTimelineId(), city.getTimelineId())
+                    || !history.getTimelineAncestors().equals(city.getTimelineAncestors())) stamp(history, city);
+        }
+    }
+
+    private static Context child(Context parent, int month) {
+        Map<String, Integer> ancestors = new TreeMap<>();
+        parent.ancestors().forEach((id, cutoff) -> ancestors.put(id, Math.min(cutoff, month)));
+        String previous = effective(parent.cityId(), parent.timelineId());
+        if (previous != null) ancestors.merge(previous, month, Math::min);
+        return new Context(parent.cityId(), java.util.UUID.randomUUID().toString(), parent.pairToken(), ancestors, month);
+    }
+
     static String effective(String city, String timeline) { return timeline == null ? city : timeline; }
 
     static boolean same(String city, String timeline, String token, String otherCity, String otherTimeline, String otherToken) {

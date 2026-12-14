@@ -45,6 +45,8 @@ public class DataSave implements Cloneable {
     private String timelineId;
     private java.util.Map<String, Integer> timelineAncestors;
     private SavedTimeline.Origin historyOrigin;
+    /** Shared only by snapshots of one live game; a real load always installs a new session. */
+    private transient SavedTimeline.Session writeSession;
 
     /*
      * THE FOUNDING RECORD (0.7.10): the city's name, its money's five names
@@ -1003,6 +1005,12 @@ public class DataSave implements Cloneable {
     }
     SavedTimeline.Origin getHistoryOrigin() { return historyOrigin; }
     void setHistoryOrigin(SavedTimeline.Origin origin) { historyOrigin = origin; }
+    SavedTimeline.Session writeSession() {
+        if (writeSession == null) writeSession = new SavedTimeline.Session(this, null, false);
+        return writeSession;
+    }
+    void beginLoadedSession(String cityHash) { writeSession = new SavedTimeline.Session(this, cityHash, true); }
+    void projectWriteSession(HistorySave history) { if (writeSession != null) writeSession.project(this, history); }
 
     /** Full interpreted old-schema sources travel with a deferred first write, including a Save As destination. */
     private transient java.util.List<SavedHistory.Reference> interpretedHistorySources = java.util.List.of();

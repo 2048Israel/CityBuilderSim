@@ -399,13 +399,33 @@ public final class Recording {
      */
     public static SaveWriter.Task monthTask(GameFiles files, Path folder, Meta meta, int month, DataSave snapshot, byte[] map, boolean dropLater,
                                             Runnable onTimelineBroken) {
+        return monthTask(files, folder, meta, month, snapshot, map, dropLater, onTimelineBroken, null, null);
+    }
+
+    /** A live recording shares its load's private branch with every native save. */
+    static SaveWriter.Task monthTask(GameFiles files, Path folder, Meta meta, int month, DataSave snapshot, byte[] map, boolean dropLater,
+                                    Runnable onTimelineBroken, SavedTimeline.Ticket ticket, HistorySave.Later originHistory) {
+        DataSave owned = snapshot.snapshot();
         return new SaveWriter.Task() {
             @Override public Path target() {
                 return folder.resolve(MONTH_PREFIX + String.format(Locale.ROOT, "%07d", month) + MONTH_SUFFIX);
             }
 
             @Override public GameFiles.Result write() {
-                if (dropLater) return files.withRecordingRewind(folder, month, snapshot, this::writeMonth, onTimelineBroken);
+                if (ticket == null) return writeResolved();
+                synchronized (ticket.session().writer()) {
+                    try {
+                        HistorySave firstHistory = ticket.session().needsOrigin() && originHistory != null
+                                ? originHistory.get().snapshot() : null;
+                        SavedTimeline.Origin origin = ticket.session().archive(ticket, owned, firstHistory);
+                        files.preserveOrigin(folder.resolve(HISTORY_FILE), origin);
+                        return writeResolved();
+                    } catch (IOException | RuntimeException failure) { return GameFiles.Result.failed(target(), failure); }
+                }
+            }
+
+            private GameFiles.Result writeResolved() {
+                if (dropLater) return files.withRecordingRewind(folder, month, owned, this::writeMonth, onTimelineBroken);
                 return writeMonth();
             }
 
@@ -427,12 +447,12 @@ public final class Recording {
                 }
                 byte[] bytes;
                 try {
-                    bytes = monthBytes(snapshot, map, month, DEFLATE_LEVEL);
+                    bytes = monthBytes(owned, map, month, DEFLATE_LEVEL);
                 } catch (IOException e) {
                     return GameFiles.Result.failed(path, e);
                 } catch (RuntimeException e) {
                     return GameFiles.Result.failed(path, "the city's numbers cannot be written down"
-                            + snapshot.describeUnwritable() + " (" + e.getClass().getSimpleName() + ")");
+                            + owned.describeUnwritable() + " (" + e.getClass().getSimpleName() + ")");
                 }
                 return files.write(path, bytes);
             }
@@ -457,20 +477,37 @@ public final class Recording {
 
     /** The history to write: built on the FX thread from a snapshot; written whole (the .tmp and the swap), a newer one replacing one still waiting. */
     public static SaveWriter.Task historyTask(GameFiles files, Path folder, HistorySave snapshot) {
+        return historyTask(files, folder, snapshot, null);
+    }
+
+    /** The context is captured with the snapshot, never read back from a later live game. */
+    static SaveWriter.Task historyTask(GameFiles files, Path folder, HistorySave snapshot, SavedTimeline.Ticket ticket) {
+        HistorySave owned = snapshot.snapshot();
         return new SaveWriter.Task() {
             @Override public Path target() {
                 return folder.resolve(HISTORY_FILE);
             }
 
             @Override public GameFiles.Result write() {
+                if (ticket == null) return writeResolved();
+                synchronized (ticket.session().writer()) {
+                    try {
+                        SavedTimeline.Origin origin = ticket.session().archive(ticket, null, owned);
+                        files.preserveOrigin(target(), origin);
+                        return writeResolved();
+                    } catch (IOException | RuntimeException failure) { return GameFiles.Result.failed(target(), failure); }
+                }
+            }
+
+            private GameFiles.Result writeResolved() {
                 Path path = target();
-                if (snapshot.isUntrusted() || !snapshot.orderedAxis())
+                if (owned.isUntrusted() || !owned.orderedAxis())
                     return GameFiles.Result.failed(path, "The loaded history could not be confirmed as this city's history; the recording's history was left unchanged.");
                 try {
                     Files.createDirectories(folder);
                     ByteArrayOutputStream raw = new ByteArrayOutputStream(1 << 20);
                     try (Writer json = new OutputStreamWriter(new Gz(raw, DEFLATE_LEVEL), StandardCharsets.UTF_8)) {
-                        GSON.toJson(snapshot, json);
+                        GSON.toJson(owned, json);
                     }
                     return files.write(path, raw.toByteArray());
                 } catch (IOException e) {

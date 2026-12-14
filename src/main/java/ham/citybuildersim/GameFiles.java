@@ -644,8 +644,12 @@ public final class GameFiles {
     }
 
     private void preserveOrigin(int slot, SavedTimeline.Origin origin) throws IOException {
+        preserveOrigin(historyFile(slot), origin);
+    }
+
+    /** Native branch proof is installed in each slot or recording namespace before its city lands. */
+    void preserveOrigin(Path history, SavedTimeline.Origin origin) throws IOException {
         if (origin == null) return;
-        Path history = historyFile(slot);
         Path original = history.resolveSibling(history.getFileName() + ".history-origin." + origin.snapshotHash + ".original");
         if (Files.exists(original, LinkOption.NOFOLLOW_LINKS)) {
             if (!origin.snapshotHash.equals(fileHash(original))) throw new IOException("The native history origin is damaged: " + original);
@@ -662,6 +666,11 @@ public final class GameFiles {
                 if (!origin.snapshotHash.equals(fileHash(original))) throw raced;
             }
         } finally { Files.deleteIfExists(tmp); }
+    }
+
+    /** Refuse a destructive same-branch axis replacement before its city can land. */
+    void preflightHistory(int slot, HistorySave history) throws IOException {
+        SavedHistory.checkReplacement(historyFile(slot), SavedHistory.of(history), false, (prior, next, old) -> false);
     }
 
     /** A full converted alternative needs a current-schema immutable interpretation before its raw source can be displaced. */

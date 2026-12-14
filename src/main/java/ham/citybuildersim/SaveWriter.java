@@ -68,6 +68,7 @@ public final class SaveWriter {
         private final HistorySave.Later laterHistory;
         private final byte[] map;
         private final String pairToken = java.util.UUID.randomUUID().toString();
+        private final SavedTimeline.Ticket ticket;
         private HistorySave preparedHistory;
         transient Consumer<String> stageForChecks;
 
@@ -75,6 +76,7 @@ public final class SaveWriter {
         public Job(GameFiles files, int slot, DataSave data, HistorySave history, byte[] map) {
             this.files = files;
             this.slot = slot;
+            this.ticket = data.writeSession().reserve(data);
             this.data = data.snapshot();
             this.data.setSavePairToken(pairToken);
             this.history = history.snapshot();
@@ -89,6 +91,7 @@ public final class SaveWriter {
         public Job(GameFiles files, int slot, DataSave data, HistorySave.Later history, byte[] map) {
             this.files = files;
             this.slot = slot;
+            this.ticket = data.writeSession().reserve(data);
             this.data = data.snapshot();
             this.data.setSavePairToken(pairToken);
             this.history = null;
@@ -98,6 +101,7 @@ public final class SaveWriter {
 
         /** For SaveSlotCheck: the save this job writes. */
         DataSave data() { return data; }
+        SavedTimeline.Ticket ticket() { return ticket; }
 
         /** For SaveSlotCheck: the history this job writes (copied now, on the calling thread, if the writer has not yet). */
         synchronized HistorySave history() {
@@ -129,29 +133,32 @@ public final class SaveWriter {
             // The history's copy first (GT1): the clock waits for it, if at all, only until the next month is recorded.
             HistorySave toWrite = history();
             return files.withWriteLock(target(), () -> {
-                GameFiles.Result result = data.saveGame(files, slot, stageForChecks);
-                stage("afterCity");
+                synchronized (ticket.session().writer()) {
+                    try {
+                        ticket.session().nativeSnapshot(ticket, data, toWrite);
+                        if (toWrite.writeProblem(data.getMonth()) == null) files.preflightHistory(slot, toWrite);
+                    } catch (java.io.IOException | RuntimeException failure) {
+                        return GameFiles.Result.failed(target(), failure);
+                    }
+                    GameFiles.Result result = data.saveGame(files, slot, stageForChecks);
+                    if (result.ok) ticket.session().cityPublished(ticket, data);
+                    stage("afterCity");
 
-                if (map != null && result.ok) {
-                    GameFiles.Result mapResult = files.write(files.mapFile(slot), map);
-                    if (!mapResult.ok) System.out.println(mapResult.message());
+                    if (map != null && result.ok) {
+                        GameFiles.Result mapResult = files.write(files.mapFile(slot), map);
+                        if (!mapResult.ok) System.out.println(mapResult.message());
+                    }
+                    stage("afterMap");
+
+                    // Independent IO failures still keep whichever bundle member can land.
+                    String historyProblem = toWrite.writeProblem(data.getMonth());
+                    GameFiles.Result historyResult = historyProblem == null ? toWrite.saveHistory(files, slot)
+                            : GameFiles.Result.failed(files.historyFile(slot), historyProblem);
+                    if (!historyResult.ok) System.out.println(historyResult.message());
+                    stage("afterHistory");
+
+                    return result.withHistory(historyResult);
                 }
-                stage("afterMap");
-
-                // The history is written even when the city fails, on purpose: the two
-                // files are independent, and one of them landing is strictly better
-                // than neither. The outcome is the save's with the history's beside it
-                // (UP6, LB3-S): a slot can hold a new save beside an old history, and the
-                // game must not say "Saved" alone when it does.
-                String historyProblem = toWrite.writeProblem(data.getMonth());
-                GameFiles.Result historyResult = historyProblem == null ? toWrite.saveHistory(files, slot)
-                        : GameFiles.Result.failed(files.historyFile(slot), historyProblem);
-                if (!historyResult.ok) {
-                    System.out.println(historyResult.message());
-                }
-                stage("afterHistory");
-
-                return result.withHistory(historyResult);
             });
         }
 

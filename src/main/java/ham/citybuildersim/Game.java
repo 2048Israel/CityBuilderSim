@@ -18865,6 +18865,7 @@ public class Game {
     String savedCityId() { return dataSave.getCityId(); }
     String savedPairToken() { return dataSave.getSavePairToken(); }
     SavedTimeline.Context savedTimeline() {
+        dataSave.projectWriteSession(historySave);
         return new SavedTimeline.Context(dataSave.getCityId(), dataSave.getTimelineId(), dataSave.getSavePairToken(),
                 dataSave.getTimelineAncestors(), month);
     }
@@ -19278,6 +19279,7 @@ public class Game {
      * has always said it.
      */
     private void reportSaves() {
+        dataSave.projectWriteSession(historySave);
         Written w;
         while ((w = savesWritten.poll()) != null) {
             lastSaveResult = w.result();
@@ -19313,6 +19315,7 @@ public class Game {
     public void save(int slot, String slotName){
         awaitSaves();
         lastSaveResult = prepareSave(slot, slotName, false).write();
+        dataSave.projectWriteSession(historySave);
     }
 
     /* ===== THE PLAYER'S SAVE OFF THE CLOCK (UP6, 2026-11-06) ================
@@ -19408,7 +19411,7 @@ public class Game {
      * sidecar bytes, or null when the city has none.
      */
     private byte[] fillSave(String slotName){
-
+        dataSave.projectWriteSession(historySave);
         if (cityMap != null && mapLandDirty) reconcileMap();
         sendBuildingSave();
         // NOTE: cash wasn't explicitly set here - it only ended up correct because
@@ -19958,7 +19961,10 @@ public class Game {
             boolean was = recording;
             recording = false;
             if (was && recordedSinceLoad && recordingFolder() != null) {
-                submitRecording(recordingTimeline, Recording.historyTask(gameFiles, recordingFolder(), historySave.snapshot()));
+                dataSave.projectWriteSession(historySave);
+                dataSave.setMonth(month);
+                submitRecording(recordingTimeline, Recording.historyTask(gameFiles, recordingFolder(), historySave.snapshot(),
+                        dataSave.writeSession().reserve(dataSave)));
             }
         }
     }
@@ -20061,10 +20067,13 @@ public class Game {
         Path folder = recordingFolder();
         Recording.Meta meta = recordingMeta();
         int timeline = recordingTimeline;
-        submitRecording(timeline, Recording.monthTask(gameFiles, folder, meta, month, snapshot, map, first, () -> brokenTimelines.add(timeline)));
+        SavedTimeline.Ticket ticket = autosaved == null ? dataSave.writeSession().reserve(snapshot) : autosaved.ticket();
+        HistorySave.Later originHistory = ticket.session().needsOrigin() ? historySave.snapshotLater() : null;
+        submitRecording(timeline, Recording.monthTask(gameFiles, folder, meta, month, snapshot, map, first,
+                () -> brokenTimelines.add(timeline), ticket, originHistory));
         if (first) {
             // Written after the month's task on the same thread: a month that could not clear the old timeline leaves its history alone too (TR2).
-            submitRecording(timeline, Recording.historyTask(gameFiles, folder, history));
+            submitRecording(timeline, Recording.historyTask(gameFiles, folder, history, ticket));
             recordedSinceLoad = true;
         }
         lastRecordNanos = System.nanoTime() - began;
@@ -20073,7 +20082,7 @@ public class Game {
     /** The autosave's history, handed to the recording from the snapshot the save made (autosave()); only once a month of this timeline is on disk. */
     private void recordHistoryFrom(SaveWriter.Job job) {
         if (!recording || replayCopy || recordingFolder() == null || !recordedSinceLoad) return;
-        submitRecording(recordingTimeline, Recording.historyTask(gameFiles, recordingFolder(), job.history()));
+        submitRecording(recordingTimeline, Recording.historyTask(gameFiles, recordingFolder(), job.history(), job.ticket()));
     }
 
     /** Makes this game the replay's throwaway copy: recording off, and never on again. Never undone. */
@@ -25295,6 +25304,7 @@ public class Game {
             contractsToInfer = false;
             buildingManager.inferContracts(this::ownerOfOrder, this::recoveredOnOldContract);
         }
+        if (!validatingSave) dataSave.beginLoadedSession(prepared.sourceHash());
     }
 
     /**
@@ -25394,12 +25404,6 @@ public class Game {
             if (present && !safeSource) gameFiles.protectUnreadableHistory(slot, sourceHash);
             else gameFiles.clearUnreadableHistory(slot);
             earlierHistories = selected.alternatives();
-            if (loaded != null && selected.futureOwn()) {
-                dataSave.setMonth(month);
-                SavedTimeline.fork(dataSave);
-                SavedTimeline.stamp(loaded, dataSave);
-                dataSave.setHistoryOrigin(SavedTimeline.Origin.capture(selected.winner().hash, dataSave, loaded));
-            }
             if (restoreOwnedHistory(loaded)) historySave.recordMonth(this);
             System.out.println("History loaded successfully.");
 
