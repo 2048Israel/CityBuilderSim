@@ -7095,6 +7095,9 @@ public class HouseholdBalance {
     /** A cell's businesses' bonds at this month's value, per household: financialAssets()'s own term. */
     public double bondsValue(Household c) { return c.bonds * Math.max(0, bondRatio); }
 
+    /** The months a cell's student loan has to run at this month's repayment, per household; infinite where nothing came off it (the books' "left to run", REV-HHS1 delta 2's 1: the screen divided them itself). */
+    public double studentMonthsToRun(Household c) { return c.studentRepaid() > 0 ? c.studentDebt() / c.studentRepaid() : Double.POSITIVE_INFINITY; }
+
     public String[] cellKeys() {
         String[] keys = new String[cells.length];
         for (int i = 0; i < cells.length; i++) keys[i] = cells[i].key();

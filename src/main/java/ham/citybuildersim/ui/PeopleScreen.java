@@ -6401,7 +6401,7 @@ final class PeopleScreen {
                     rows.add(lineRow("...and interest on it", "Loan interest", tightMoney(on), Palette.WARN, on));
                 }
                 rows.add(noteRow("At this month's rate it has "
-                        + monthsRun(own.studentMonthsToRun())
+                        + monthsRun(ui.game.getHouseholdBalance().studentMonthsToRun(own))
                         + " left to run."));
             } else {
                 rows.add(noteRow(

@@ -26,7 +26,7 @@ A month that cost more than came in says so in the flow, without naming what pai
 ## cost
 model: display getters alone, for the books (REV-HHS1 delta 2's 1): HouseholdAccounts' Statement.takeHome(),
 wageTaxOf(), contributionsOf() and rowWageTaxRate(); HouseholdBalance's shareValue(), sharesValue(), stakeIn(),
-paperValue() and bondsValue(); Household.studentMonthsToRun(). The month calls none of them, and no line it runs
+paperValue(), bondsValue() and studentMonthsToRun(). The month calls none of them, and no line it runs
 changes: financialAssets() is byte-identical to main's. tools/cost.sh counts these files as the model's all the same.
 Suite: PanelPagesCheck 12b (new, 5.7 s laptop) replaces section 12's panel passes over the books, now the dock's
 (6.65 s: four cells, the tier's click, the outside kinds; Wide still reads them all), about 0.9 s less. 12c (new,

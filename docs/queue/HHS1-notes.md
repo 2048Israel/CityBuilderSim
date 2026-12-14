@@ -204,8 +204,8 @@ Checks, delta 2. These ran on the gate box after merging main f53e0174f (WRD1's 
 1. Every figure through a model getter. The screen computed the take-home basis, the portfolio, paper and bond
    values, the stake in each company, the tax split and the student loan's months. They now come from:
    - `HouseholdAccounts`: `Statement.takeHome()`, `wageTaxOf()`, `contributionsOf()`, `rowWageTaxRate()`;
-   - `HouseholdBalance`: `shareValue()`, `sharesValue()`, `stakeIn()`, `paperValue()`, `bondsValue()`;
-   - `Household.studentMonthsToRun()`.
+   - `HouseholdBalance`: `shareValue()`, `sharesValue()`, `stakeIn()`, `paperValue()`, `bondsValue()`,
+     `studentMonthsToRun()`. Household.java, with 54 harness readers, is main's.
    The holdings getters write `financialAssets()`'s terms again rather than being read by it. That method is
    byte-identical to main's, so nothing a month runs changes. 12c and 12d hold `financialAssets()` to the savings
    and the getters' sum; 12d's family, with nothing abroad, no paper and no bonds, holds it to the cent. The
