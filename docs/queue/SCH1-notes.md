@@ -459,3 +459,38 @@ A dash means the planner did not propose that building. Zero means it did propos
 The fixed head used 3.13% less model CPU. Its CPU yardstick was 8.22% shorter, enough on its own to raise the matched score by 12.00%. Results on that head's two pairs were +0.47% and +17.82%. Across the two comparisons raw CPU fell in eight of 12 case pairs, and every case had both signs. Pooling all case medians across both source pairs gives −0.15% matched cost. The fixed-head result exceeds the gate's 5% margin. The distinct source hashes and opposite matched results leave Pirgos inconclusive on that threshold. The full gate's cost verdict is outstanding. Raw runs and per-case data are target/SCH1-D5-cost/final-*.out, fixed-*.out and abba-two-sets-pairs.csv.
 
 The final fast run compiled after TXS1-T, regenerated maps and reported zero firm stale findings. Thirty-six of the 38 named harnesses passed outright, including RecipeCheck, HistoricalLicenceCheck, FitoutCheck, AgricultureCheck, EquipmentCheck, OrderSearchCheck, ScaleCheck, PowerWiresCheck, BuildCardCheck and the founding and save checks. OrderDoorCheck retained CKP1. Village1900Check retained FS11 and the four findings assigned above. ScaleCheck passed the existing 1,500 ms median budgets. See target/SCH1-D5-verified-named.log, target/SCH1-D5-verified-named-suite.txt and target/SCH1-D5-TXS1-final-fast.log.
+
+## The first village from hiring to the bank, 11ccad125 against main c66a9cade
+
+The same seed-0 January 1900 city bought 40 houses, three convenience stores and two mixed farms on identical founding invoices. Both bought two gravel roads in month 3. Its first changed allocation was construction labour in month 3. The first changed funded order was private housing in month 4.
+
+| At the decision | SCH1 | Main |
+| --- | ---: | ---: |
+| Month 2 construction + bank posts, ordinary / diploma | 37 / 2 | 16 / 23 |
+| Month 3 placed, ordinary / diploma | 9 / 2 | 6 / 5 |
+| Month 3 assigned to construction | 5.622 | 6.554 |
+| Month 4 new houses / mixed farms open | 10 / 0 | 11 / 1 |
+| Month 4 arrivals, then population | 0.994, then 36 | 3.362, then 39 |
+| Month 4 duplexes proposed / bought | 5 / 3 | 4 / 2 |
+| Month 4 streets, 2,200 projected capacity | Hold at 2,162.789 demand | Buy bus network at 2,283.440 demand |
+| Month 23 lime kiln forecast, k D$/month | 13.2 twelve-month mean, 16.7 current. Buy. | 3.5 against a 16.8 hurdle. Hold. |
+| Month 60 population / unemployment | 468 / 15.16% | 748 / 0.00% |
+
+Construction received 19 × 9/37 + 1 × 2/2 workers. Main received 14 × 6/16 + 6 × 5/23. Both placed eleven and reported zero unemployment that month. That allocation changed which buildings opened and which housing and street orders followed. Giving SCH1 the month-4 bus took the month-46 road bond out of the replay. Several other decisions also mattered. See target/SCH1-m51-decisions/2026-12-14T0150-AST-village-causal-trace.md.
+
+The new kiln took a 709.217k bank loan. It produced 10,311 tonnes of lime against monthly capacity of 18,000 in its first run, all for export. In month 45 the owner approved a long kiln. The investment verdict allowed 485.226k. The purchase quoted and paid 666.808k, including 465.310k in goods, 141.485k in fitting work and builders' sales tax. The sector held 45.674k and issued another 322.402k bank loan and 304.551k of corporate bonds. At its imported coal price of 2.015240 D$/t a full run would save 1,800 tonnes, worth 3.627k gross or 2.721k net of patent. Even the actual invoice passed at that full-output present value of 682.527k. The first run's throughput supported about 391k. Subsequent monthly output was 3,939–4,128 tonnes. A kiln's fuel saving scales with tonnes made. [Berkeley Lab, kiln energy and savings per tonne](https://www.osti.gov/servlets/purl/926167#page=11).
+
+After six loss months the sector closed its last kiln. Land and material brought 138.905k. With 28.390k in cash, the owner repaid 167.295k principal once. That left 921.260k in bank loans and 530.545k in company bonds unpaid. The bank's share of the corporate paper lost 71.219k. At resolution its assets were 556.121k and its liabilities 645.973k. The public purchase covered the 89.852k deficit plus 885.200k to reopen one branch. The 975.052k purchase and 764.768k advances still owed at month 60 reconcile above. See target/SCH1-m51-bank/report.md. [Federal Reserve guidance on credit losses and recoverable collateral](https://www.federalreserve.gov/frrs/guidance/interagency-supervisory-guidance-addressing-certain-issues-related-to-troubled-debt-restructurings.htm).
+
+| Intervention in SCH1 | Month 51 rescue, k D$ | Month 60 people | Month 60 cash / public debt, k D$ |
+| --- | ---: | ---: | ---: |
+| Native | 975.052 | 468 | 17.917 / 1,077.267 |
+| Restore old seats only | 975.052 | 468 | 17.917 / 1,077.267 |
+| Switch off only the calendar diploma change | 0 | 555 | 889.017 / 0 |
+| Switch off only authored equipment diploma transfers | 0 | 410 | 623.815 / 0 |
+| Switch off both grade changes | 0 | 633 | 109.376 / 0 |
+| Hold only the month-23 kiln order | 0 | 556 | 300.906 / 0 |
+| Hold only the month-45 retrofit decision | 972.104 | 459 | 12.132 / 870.427 |
+| Hold each reoffer of the retrofit through month 51 | 0 | 494 | 193.143 / 1,218.171 |
+
+Main also reproduced its entire native path when given 200 seats at each level. Withholding the month-46–50 road purchases still produced insolvency, a 90.750k equity deficit and a 975.951k rescue with 325.620k treasury cash and zero city paper before resolution. The grade requirements selected this path. The mispriced retrofit magnified the credit loss. The interventions rule out road bonds, receipts and seats as the cause of bank failure on this seed. Raw paired controls are in target/SCH1-m51-factors.
