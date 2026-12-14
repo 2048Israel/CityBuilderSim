@@ -408,6 +408,149 @@ public class ReplayCheck {
                         && !java.util.Objects.equals(checkpointA.getTimelineId(), checkpointB.getTimelineId()));
     }
 
+    /** Copy real native snapshots and recording bytes; each destructive rewind gets its own namespace. */
+    private static GameFiles r17RecordingClone(String label, GameFiles source, Recording original) throws Exception {
+        GameFiles files = GameFiles.scratch(label);
+        Files.createDirectories(files.savesDirectory());
+        try (var paths = Files.list(source.savesDirectory())) {
+            for (Path path : paths.filter(Files::isRegularFile).toList())
+                Files.copy(path, files.savesDirectory().resolve(path.getFileName()));
+        }
+        Path folder = files.recordingsDirectory().resolve(original.id());
+        Files.createDirectories(folder);
+        try (var paths = Files.list(original.folder())) {
+            for (Path path : paths.filter(Files::isRegularFile).toList())
+                Files.copy(path, folder.resolve(path.getFileName()));
+        }
+        return files;
+    }
+
+    /** A12 -> B13-18, then A15 -> C16: prove the retained B15 against B's own checkpoint. */
+    private static void r17OwnCheckpoint(GameFiles source, Recording original, int m0) throws Exception {
+        Map<String, String> sourceBytes = hashes(original.folder());
+        GameFiles files = r17RecordingClone("replay-R17-own-checkpoint", source, original);
+        Recording recording = Recording.at(files.recordingsDirectory().resolve(original.id()));
+        Game city = new Game(files);
+        printed(() -> { city.loadGameSave(0); city.resumeGame(); });
+        city.useSaveClockForChecks(() -> 0L);
+        helper("R17-4 fixture resumes native A12 against the exact intact A24 recording",
+                city.getLoadFailure() == null && city.getMonth() == m0 + 12 && city.isRecording()
+                        && recording.lastMonth() == m0 + 24 && original.id().equals(city.getRecordingId()));
+        city.getEconomyManager().getTaxPolicy().setPropertyTaxRate(TaxPolicy.MAX_PROPERTY_TAX);
+        HistorySave history15 = null;
+        Figures figures15 = null;
+        boolean conserved = true;
+        for (int i = 13; i <= 18; i++) {
+            clockMonth(city); city.awaitSaves();
+            conserved &= city.getMonth() == m0 + i && r16Audited(city);
+            if (i == 15) { history15 = city.getHistorySave().snapshot(); figures15 = figuresOf(city); }
+        }
+        printed(city::saveForQuit);
+        byte[] checkpoint15 = Files.readAllBytes(recording.monthFile(m0 + 15));
+        byte[] master18 = Files.readAllBytes(recording.folder().resolve(Recording.HISTORY_FILE));
+        helper("R17-4 B13-18 are six uninterrupted audited recording turns with a complete B18 master and native Quit",
+                conserved && city.getLastSaveResult() != null && city.getLastSaveResult().whole()
+                        && recording.lastMonth() == m0 + 18 && recording.history() != null
+                        && recording.history().getMonth().containsAll(List.of(m0 + 14, m0 + 15, m0 + 18)));
+        HistorySave expected15 = history15;
+        Figures expectedFigures15 = figures15;
+        printed(() -> { city.loadGameSave(10); city.resumeGame(); });
+        helper("R17-4 C resumes the independent actual native A15 checkpoint before its first divergent month",
+                city.getLoadFailure() == null && city.getMonth() == m0 + 15 && city.isRecording()
+                        && !sameHistoryFigures(expected15, city.getHistorySave()));
+        city.getEconomyManager().getTaxPolicy().setPropertyTaxRate(0);
+        city.getEconomyManager().getTaxPolicy().setIncomeTaxRate(0);
+        clockMonth(city); city.awaitSaves();
+        printed(city::saveForQuit);
+        helper("R17-4 C16 is one actual audited turn whose complete Quit leaves retained B15 selectable",
+                city.getMonth() == m0 + 16 && r16Audited(city) && city.getLastSaveResult() != null
+                        && city.getLastSaveResult().whole() && recording.lastMonth() == m0 + 16
+                        && Arrays.equals(checkpoint15, Files.readAllBytes(recording.monthFile(m0 + 15))));
+        Map<String, String> beforeReplay = hashes(recording.folder());
+        ReplayCity replay = new ReplayCity(recording);
+        boolean loaded = replay.loadWhole(m0 + 15) == null;
+        helper("R17-4 B15 keeps every own graph observation including B14-15 using B's checkpoint while C16 is latest",
+                loaded && expectedFigures15.equals(figuresOf(replay.game()))
+                        && sameHistoryFigures(expected15, replay.game().getHistorySave())
+                        && sameHistoryFigures(expected15, replay.graphHistory())
+                        && replay.graphHistory().getMonth().containsAll(List.of(m0 + 14, m0 + 15)));
+        helper("R17-4 actual G population and output retain B14-15 independently of C16's branch proof",
+                loaded && graphLayerMatches(replay, expected15));
+        boolean retainedMaster = false;
+        for (Path candidate : SavedHistory.graphCandidates(recording.folder(), Recording.HISTORY_FILE))
+            if (Files.isRegularFile(candidate)) retainedMaster |= Arrays.equals(master18, Files.readAllBytes(candidate));
+        helper("R17-4 replay changes no source bytes, and B15 plus B18's complete master remain exact after C16",
+                retainedMaster && Arrays.equals(checkpoint15, Files.readAllBytes(recording.monthFile(m0 + 15)))
+                        && beforeReplay.equals(hashes(recording.folder())) && sourceBytes.equals(hashes(original.folder())));
+    }
+
+    /** Origin preservation really fails in the OS; queued successors encounter a repaired target. */
+    private static void r17FirstOriginFailure(GameFiles source, Recording original, int m0) throws Exception {
+        Map<String, String> sourceBytes = hashes(original.folder());
+        GameFiles files = r17RecordingClone("replay-R17-first-origin-failure", source, original);
+        Recording recording = Recording.at(files.recordingsDirectory().resolve(original.id()));
+        Game city = new Game(files);
+        printed(() -> { city.loadGameSave(0); city.resumeGame(); });
+        city.useSaveClockForChecks(() -> 0L);
+        city.getEconomyManager().getTaxPolicy().setPropertyTaxRate(TaxPolicy.MAX_PROPERTY_TAX);
+        Map<String, String> abandoned = hashes(recording.folder());
+        Map<Integer, byte[]> oldMonths = monthBytes(recording);
+        byte[] oldMaster = Files.readAllBytes(recording.folder().resolve(Recording.HISTORY_FILE));
+        SaveWriter writer = SaveWriter.shared();
+        boolean[] removed = {false}, untouchedAtFailure = {false};
+        Path[] trap = {null};
+        boolean conserved = true;
+        try {
+            writer.hold();
+            clockMonth(city);
+            conserved &= r16Audited(city);
+            SaveWriter.Job saveAs = city.prepareSaveForChecks(10, "R17 real B13 Save As before recording writer");
+            GameFiles.Result nativeWrite = printedResult(saveAs::write);
+            SavedTimeline.Origin origin = saveAs.data().getHistoryOrigin();
+            helper("R17-7 fixture queues the actual first B13 recording and completes its real native Save As with an origin",
+                    city.getLoadFailure() == null && city.getMonth() == m0 + 13 && nativeWrite.whole()
+                            && city.isRecording() && origin != null && origin.throughMonth == m0 + 13);
+            if (origin == null) return;
+            trap[0] = recording.folder().resolve(Recording.HISTORY_FILE + ".history-origin." + origin.snapshotHash + ".original");
+            helper("R17-7 the actual recording origin destination does not exist before the OS obstruction", Files.notExists(trap[0]));
+            Files.createDirectories(trap[0]);
+            Files.writeString(trap[0].resolve("keep"), "nonempty directory at the first recording's actual native origin target");
+            writer.submit(new SaveWriter.Task() {
+                @Override public Path target() { return files.getDirectory().resolve("R17-remove-origin-obstruction"); }
+                @Override public GameFiles.Result write() {
+                    try {
+                        untouchedAtFailure[0] = Files.isDirectory(trap[0])
+                                && Arrays.equals(oldMaster, Files.readAllBytes(recording.folder().resolve(Recording.HISTORY_FILE)));
+                        for (var month : oldMonths.entrySet())
+                            untouchedAtFailure[0] &= Arrays.equals(month.getValue(), Files.readAllBytes(recording.monthFile(month.getKey())));
+                        Files.delete(trap[0].resolve("keep")); Files.delete(trap[0]);
+                        removed[0] = true;
+                        return GameFiles.Result.succeeded(target());
+                    } catch (Exception failure) { return GameFiles.Result.failed(target(), failure); }
+                }
+            }, result -> { });
+            clockMonth(city); conserved &= r16Audited(city);
+            clockMonth(city); conserved &= r16Audited(city);
+            helper("R17-7 first B13, its origin/history and actual B14-15 successors are queued while every A13-24 checkpoint remains exact",
+                    conserved && city.getMonth() == m0 + 15 && oldMonths.keySet().containsAll(List.of(m0 + 13, m0 + 24))
+                            && recording.lastMonth() == m0 + 24 && Arrays.equals(oldMaster, Files.readAllBytes(recording.folder().resolve(Recording.HISTORY_FILE))));
+        } finally {
+            writer.release(); city.awaitSaves();
+            if (trap[0] != null && Files.isDirectory(trap[0])) {
+                Files.deleteIfExists(trap[0].resolve("keep")); Files.delete(trap[0]);
+            }
+        }
+        helper("R17-7 first origin preservation fails before pruning, and the writer removes the obstruction before queued successors run",
+                removed[0] && untouchedAtFailure[0]);
+        helper("R17-7 queued B14-15 and history write nothing after that origin failure even though their target is repaired",
+                abandoned.equals(hashes(recording.folder())));
+        String said = printed(() -> { city.toggleNextMonth(); city.awaitSaves(); });
+        helper("R17-7 the next audited turn ends recording after its first origin failed, without restarting beside abandoned A13-24",
+                r16Audited(city) && city.getMonth() == m0 + 16 && !city.isRecording() && said.contains("Recording ended"));
+        helper("R17-7 every abandoned A13-24 checkpoint, journal and master remains byte for byte unchanged after failure and successors",
+                abandoned.equals(hashes(recording.folder())) && sourceBytes.equals(hashes(original.folder())));
+    }
+
     /** Every file under a folder: its path from the folder, its size and its SHA-256 (public since TR2: FollowBench asks it in the window). */
     public static Map<String, String> hashes(Path dir) throws Exception {
         Map<String, String> out = new TreeMap<>();
@@ -476,6 +619,7 @@ public class ReplayCheck {
 
         Map<Integer, Figures> kept = new TreeMap<>();
         GameFiles r16Files = GameFiles.scratch("replay-R16-third-branch");
+        GameFiles r17Files = GameFiles.scratch("replay-R17-native-A12-A15");
         HistorySave historyAt12 = null;
         int monthAt12 = -1;
         boolean everyMonthTurned = true;
@@ -488,6 +632,14 @@ public class ReplayCheck {
                 historyAt12 = g.getHistorySave().snapshot();
                 monthAt12 = g.getMonth();
                 g.saveGame(ReplayCity.SLOT, "replaycheck");
+                SaveWriter.Job nativeA12 = g.prepareSaveForChecks(0, "R17 actual A12 native checkpoint");
+                helper("R17 reuses the actual A12 city, map and graphs before any recording rewind",
+                        new SaveWriter.Job(r17Files, 0, nativeA12.data(), nativeA12.history(), nativeA12.map()).write().whole());
+            }
+            if (i == 15) {
+                SaveWriter.Job nativeA15 = g.prepareSaveForChecks(10, "R17 actual A15 native checkpoint");
+                helper("R17 reuses the actual A15 city, map and graphs before any recording rewind",
+                        new SaveWriter.Job(r17Files, 10, nativeA15.data(), nativeA15.history(), nativeA15.map()).write().whole());
             }
             if (i == 19) {
                 SaveWriter.Job nativeA19 = g.prepareSaveForChecks(ReplayCity.SLOT, "R16 A19 native checkpoint");
@@ -531,6 +683,9 @@ public class ReplayCheck {
         }
         helper("nothing under saves/ but the autosave's files and slot 10, the slot the check saved to" + (strays.isEmpty() ? "" : " " + strays),
                 strays.isEmpty() && !rec.folder().startsWith(files.savesDirectory()));
+
+        r17OwnCheckpoint(r17Files, rec, m0);
+        r17FirstOriginFailure(r17Files, rec, m0);
 
         Map<Integer, byte[]> before = monthBytes(rec);
         byte[] abandonedMaster = Files.readAllBytes(rec.folder().resolve(Recording.HISTORY_FILE));
