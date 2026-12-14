@@ -18,6 +18,37 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.331 — AP14, a faster first month after loading a large city — 2026-12-13, ready, see docs/queue/AP14-notes.md
+After loading an Earth city, the map finds connected land by drawing just the
+plots the search needs from each uncached tile. On a city of 19.1 million
+people this scan took 1.78 seconds, down from 21.50. The first month took
+13.24 seconds, down from 34.37. Six months of figures, routes and the saved
+map matched, as did all eight playtest files. The rules and save format
+are unchanged.
+Cost at the gate: on box: month 12.97 yardsticks (main 13.45, -3.6%), -4.8% at matched load (main scaled to 13.62, the yardstick 6.12 ms against 5.89), 79.4 ms (main 79.2, +0.3%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 28.4 s a harness (main 27.9, +1.9%), 8774 s summed, 2167 s wall. EarthTerrainCheck uses its existing 256 pairs of Rotterdam tiles. It checks the four samples against the same full tiles already drawn and verifies that the cold tiles stay cold. No new harness, played month or timing limit.
+
+### 0.9.330 — AP4, faster island links on the map — 2026-12-13, ready, see docs/queue/AP4-notes.md
+When an island gains or loses a link, the map checks which owned plots change status and
+remeasures the affected districts. On an archived city of 17.3 million, three changes of
+the linked islands took 34 district measurements instead of 463. Updating the map's
+island picture took 500, 73 and 258 ms, down from 4,515, 5,462 and 3,636 ms.
+District totals, sites, routes and the saved map matched. The eight default playtest
+files were byte-identical. No change to the game rules or save format.
+Cost at the gate: on box: month 13.45 yardsticks (main 12.99, +3.5%), +4.7% at matched load (main scaled to 12.85, the yardstick 5.89 ms against 6.10), 79.2 ms (main 79.2, +0.0%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.9 s a harness (main 27.7, +0.8%), 8614 s summed, 2462 s wall. LandmassCheck uses its existing island, terminal and purchase fixtures. It reads a twin from each map's own sidecar to compare against the full pass. There are no additional played months or new harnesses.
+
+### 0.9.329 — KAN1, A kept page holds the words in view — 2026-12-13, ready, see docs/queue/KAN1-notes.md
+Kept pages hold a surviving unique word when rows above the window change,
+including at the foot; repeated words within its band are skipped. The top stays
+the top, and logs and the same console card follow their end. A different card
+opens at its heading through repeated draws before layout and yields to scrolling
+input. Changing log ages and debt countdowns keep their entry; a dock redraw keeps
+sibling logs held. Anchors require positive common area through the viewport and
+every clip: partial words count, tangencies and hidden words do not. Tall wrapped
+words retain their own position; graphic words are read without caption skin
+duplicates. Fitting presses and unmapped modified keys leave the heading open.
+Eight native monthly Spending/Lending pictures are recorded in KAN1-picture-evidence.md.
+Cost at the gate: on box: month 12.99 yardsticks (main 13.20, -1.6%), -0.6% at matched load (main scaled to 13.07, the yardstick 6.10 ms against 6.30), 79.2 ms (main 83.1, -4.7%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.7 s a harness (main 28.3, -2.3%), 8549 s summed, 2129 s wall; ## cost says the model is untouched, and it is not (src/main/java/ham/citybuildersim/KeptScrollReading.java). model: untouched No new harness or extended played-city fixture. Added controls use model-free layout, real redraws and restored scratch state. Final approved source a5cc3c5a9, main 24b995bce: full box KeptCheck 8,890 OK/0 FAIL, 620.7 s. Hard KeptTimingCheck 70 OK, 34/34 budgets; worst fraction Household money 4.3/8.0 ms; smallest spare construction 1.3/4.0 ms. Hard --timing --here on that same box clone: 18 harnesses/488 s, 16 pass, 2 existing known red (SaveSlot 35.2/25 ms; Map 500 ms line twice), no NEW, batch exit 3. Kept/timing evidence: target/KAN1-box239-kept-run and target/KAN1-box239-timing-run; clone cbs/runs/KAN1box237-04348c280e7544b3b515a13a7a0069db/clone. Reservation released. No code changed after SHIP; these are docs-only records. The orchestrator runs the pick-46 dry alone next; provisional marker retained until its green result.
+
 ### 0.9.328 — AP9, faster months in a large city — 2026-12-13, ready, see docs/queue/AP9-notes.md
 The automatic builder reuses unchanged land measurements when trying a purchase.
 Investors price a building's equipment once per decision. The bond market finds a

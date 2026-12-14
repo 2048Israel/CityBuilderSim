@@ -1,10 +1,10 @@
-# gate of Merge batch/AP9: faster months in a large city, 0.9.328
+# gate of Merge batch/AP14: a faster first month after loading a large city, 0.9.331
 # date: 2026-12-13
 # earth-2.bin: named
-# selection: the whole suite - the simulation: BondMarket.java, EquipmentFit.java, Game.java, +5 more
+# selection: the whole suite - the simulation: CityMap.java, EarthTerrain.java, World.java
 # nightly: 2026-12-13 03:36 0.9.324 97870b40e 4,000 months: OK in 476 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-13-97870b40e-cH9hFDFl
-# suite: 314 harnesses run in 2184s: 301 passed, 13 failed
-# cost: on box: month 13.20 yardsticks (main 14.13, -6.6%), -6.9% at matched load (main scaled to 14.17, the yardstick 6.30 ms against 6.23), 83.1 ms (main 88.1, -5.7%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 28.3 s a harness (main 28.3, -0.1%), 8746 s summed, 2184 s wall
+# suite: 317 harnesses run in 2167s: 306 passed, 11 failed
+# cost: on box: month 12.97 yardsticks (main 13.45, -3.6%), -4.8% at matched load (main scaled to 13.62, the yardstick 6.12 ms against 5.89), 79.4 ms (main 79.2, +0.3%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 28.4 s a harness (main 27.9, +1.9%), 8774 s summed, 2167 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -30,19 +30,12 @@ DenominationCheck | a decade on, the currency is the same                       
 DenominationCheck | a decade on, the treasury is the same                          FAIL  259.1674482678 != 259.1653964855  (7.92e-06 apart)
 DenominationCheck | a decade on, the bank is the same                              FAIL  164.9674158598 != 165.0051279730  (0.000229 apart)
 DenominationCheck | 7 FAILED
-KeptCheck | exit 2
-KeptCheck | Lending in the panel, the families' two books: ...the scroll is where it was put after every month (3 of 4, at the foot) FAIL
-KeptCheck | Lending wide, the families' two books: ...the scroll is where it was put after every month (2 of 4, at the foot) FAIL
-KeptCheck | 2 FAILED
 SectorStatementCheck | exit 1
 SectorStatementCheck | Retail's resale to the households, booked with no fill in the record, was counted off the market in 0 sector-months (SalesFoot.Side.offTheMarket) FAIL
 SectorStatementCheck | 1 FAILED
 OilCheck | exit 1
 OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  11,330 L past them: "the city could staff 33% of a Filling Station now and 78% with a year's arrivals; it wants 80%"
 OilCheck | 1 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
-CopperRefiningCheck | 1 FAILED
 Village1900Check | exit 1
 Village1900Check | ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's                 FAIL  0.430 with 34 students, against 0.445 and 0.854
 Village1900Check | 1 FAILED
@@ -52,3 +45,6 @@ GroundSkipCheck | 1 FAILED
 HomePowerCheck | exit 1
 HomePowerCheck | FAIL premise (i): played to the month it opens, a House more stands, and its tenants are billed under a tenth of its nameplate - month 362 of 362, Houses 704 to 704, billed 0.0508911747 of 1.00000000 kW
 HomePowerCheck | HomePowerCheck: 1 FAILED of 159
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
+CopperRefiningCheck | 1 FAILED
