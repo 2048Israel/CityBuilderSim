@@ -58,6 +58,9 @@ import java.util.List;
  *
  *  10. THE PRESS AT SPEED. The window's own clock at 10x, 20x and 50x, the mouse down on Borrow and up again: no month lands between them,
  *      a press books nothing only where today's quote is past the tolerance of the one drawn, and most book.
+ *  11. A REFORM DROPS THE MONEY TYPED and not yet sent, each draft on a line of its own: Borrow's, Trade's, a staged lever, the fund's
+ *      transfer, ticket and loans, and a buyback's face (REV-CUR1 13, delta 2 4).
+ *  12. A STAGED PEG HELD DOWN lands no month until it is let go, as Borrow does (REV-CUR1 delta 2, 5).
  */
 public class BorrowScreenCheck {
 
@@ -716,18 +719,34 @@ public class BorrowScreenCheck {
         b.draft(500);
         b.change(() -> { });
         BorrowBench.Drafts kept = b.drafts();
-        check("a draw in the same units keeps the ask, its typing and refusal, the Trade amount and the staged lever", kept.ask() == 500 && "123".equals(kept.typed())
-                && kept.refused() != null && kept.exchange() == 500 && kept.staged(), kept.toString());
+        check("a draw in the same units keeps the ask, its typing and refusal, the Trade amount, the staged lever, the fund's three and the buyback's two",
+                kept.ask() == 500 && "123".equals(kept.typed()) && kept.refused() != null && kept.exchange() == 500 && kept.staged()
+                        && kept.fundAsk() == 500 && kept.ticket() == 500 && kept.loans() == 500 && "123".equals(kept.face()) && "99".equals(kept.limit()), kept.toString());
         boolean[] reformed = new boolean[1];
         quietly(() -> b.change(() -> reformed[0] = g.reformCurrencyForTest(100)));
         check("fixture: the city reformed by a hundred", reformed[0]);
         BorrowBench.Drafts gone = b.drafts();
-        check("the reform and the draw after it: no ask, no typing, no refusal, no Trade amount and no staged lever, none to send in the new unit",
-                gone.ask() == 0 && gone.typed() == null && gone.refused() == null && gone.exchange() == 0 && !gone.staged(), gone.toString());
+        // One line a site (REV-CUR1 delta 2, 12): each is red with its own clearing taken out.
+        check("the reform and the draw after it: no Borrow ask, typing or refusal", gone.ask() == 0 && gone.typed() == null && gone.refused() == null, gone.toString());
+        check("...no Trade amount", gone.exchange() == 0, gone.toString());
+        check("...no staged lever", !gone.staged(), gone.toString());
+        check("...no transfer to or from the fund", gone.fundAsk() == 0, gone.toString());
+        check("...no order on the fund's ticket", gone.ticket() == 0, gone.toString());
+        check("...no loans for the fund to buy", gone.loans() == 0, gone.toString());
+        check("...and no buyback face or limit typed, none to send in the new unit", "".equals(gone.face()) && "".equals(gone.limit()), gone.toString());
         b.draft(5);
         b.change(() -> { });
         BorrowBench.Drafts again = b.drafts();
-        check("typed in the new unit, a draw keeps them again", again.ask() == 5 && "123".equals(again.typed()) && again.exchange() == 5 && again.staged(), again.toString());
+        check("typed in the new unit, a draw keeps them again", again.ask() == 5 && "123".equals(again.typed()) && again.exchange() == 5 && again.staged()
+                && again.fundAsk() == 5 && again.ticket() == 5 && again.loans() == 5 && "123".equals(again.face()), again.toString());
+
+        out.println("--- 12. no month lands while a staged peg is held down ---");
+        quietly(() -> b.change(() -> g.setCurrencyRegime(ForeignAccounts.Regime.PEG)));
+        check("fixture: the city is pegged", g.getForeignAccounts().getRegime() == ForeignAccounts.Regime.PEG);
+        double[] held = b.holdPegFoot(BorrowBench.topSpeed(), 4 * HELD_MS);
+        check("fixture: a month landed with the Money page open and the clock running", held[1] > held[0] && !Double.isNaN(held[2]), Arrays.toString(held));
+        check("no month lands between the press on the peg's button and its release, as on Borrow's", held[2] == held[3], Arrays.toString(held));
+        check("...and the release applies the peg drawn", Math.abs(held[5] - held[4]) <= 1e-9 * held[4], Arrays.toString(held));
         b.shut();
     }
 }

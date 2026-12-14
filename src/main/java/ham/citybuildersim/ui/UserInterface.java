@@ -1560,7 +1560,7 @@ public class UserInterface extends Application {
 
     private static String unitsOf(Game g) { return g.getDenomination().getUnit() + "|" + new java.util.TreeMap<>(g.getMoneyReform().zeros()); }
 
-    /** Money typed and not yet sent (Borrow, Trade, Policy) is cleared when a reform has moved the units under it, never to be sent in the new one (REV-CUR1 13); true when it was. */
+    /** Money typed and not yet sent (Borrow, Trade, Policy, the fund's transfer, ticket and loans, a buyback's face) is cleared when a reform has moved the units under it, never to be sent in the new one (REV-CUR1 13, delta 2 4); true when it was. */
     boolean dropDraftsIfUnitsMoved() {
         if (game == null) return false;
         String units = unitsOf(game);
@@ -1570,6 +1570,11 @@ public class UserInterface extends Application {
         financesScreen.borrowAsk = 0;
         financesScreen.askTyped = null;
         financesScreen.askRefused = null;
+        financesScreen.fundAsk = 0;
+        financesScreen.closeFaceText = "";
+        financesScreen.closeMaxText = "";
+        financesScreen.fundScreen.amount = 0;
+        financesScreen.fundScreen.loansAmount = 0;
         tradeScreen.tradeExchange = 0;
         policyScreen.dropProposal();
         return true;

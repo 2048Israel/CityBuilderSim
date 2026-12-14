@@ -354,7 +354,7 @@ public final class BorrowBench {
     /** The city changed by the model's own hand, and the window drawn: a month, a window shut. */
     public void change(Runnable r) throws Exception { act(() -> { r.run(); ui.redraw(); }); }
 
-    /** The money typed and not yet sent, as a hand leaves it (REV-CUR1 13): a Borrow ask and its typing, a Trade amount, a staged Policy lever. */
+    /** The money typed and not yet sent, as a hand leaves it (REV-CUR1 13, delta 2 4): a Borrow ask and its typing, a Trade amount, a staged Policy lever, the fund's transfer, ticket and loans, and a buyback's face and limit. */
     public void draft(double thousands) throws Exception {
         act(() -> {
             ui.financesScreen.borrowAsk = thousands;
@@ -363,15 +363,61 @@ public final class BorrowBench {
             ui.financesScreen.askRefused = "not an amount";
             ui.tradeScreen.tradeExchange = thousands;
             ui.policyScreen.stage("fare", 1);
+            ui.financesScreen.fundAsk = thousands;
+            ui.financesScreen.fundScreen.amount = thousands;
+            ui.financesScreen.fundScreen.loansAmount = thousands;
+            ui.financesScreen.closeFaceText = "123";
+            ui.financesScreen.closeMaxText = "99";
         });
     }
 
-    /** What is left of it: the ask, the typing, the refusal under the box, the Trade amount and whether a lever stands staged. */
-    public record Drafts(double ask, String typed, String refused, double exchange, boolean staged) { }
+    /** What is left of it: the ask, the typing, the refusal under the box, the Trade amount, whether a lever stands staged, the fund's transfer, ticket and loans, and the buyback's face and limit as typed. */
+    public record Drafts(double ask, String typed, String refused, double exchange, boolean staged,
+                         double fundAsk, double ticket, double loans, String face, String limit) { }
 
     public Drafts drafts() throws Exception {
         return fx(() -> new Drafts(ui.financesScreen.borrowAsk, ui.financesScreen.askTyped, ui.financesScreen.askRefused,
-                ui.tradeScreen.tradeExchange, ui.policyScreen.isStaged("fare")));
+                ui.tradeScreen.tradeExchange, ui.policyScreen.isStaged("fare"), ui.financesScreen.fundAsk, ui.financesScreen.fundScreen.amount,
+                ui.financesScreen.fundScreen.loansAmount, ui.financesScreen.closeFaceText, ui.financesScreen.closeMaxText));
+    }
+
+    /**
+     * Policy's Money page with the peg staged a step weaker than it stands (REV-CUR1 delta 2, 5), the foot's apply button held down while the clock
+     * runs at this speed for this long, then let go as the pointer does (pressed, released, clicked): the month the page opened at, the month a
+     * month first landed at, the month at the press, the month at the release, the peg staged, and the peg after.
+     */
+    public double[] holdPegFoot(double speed, long ms) throws Exception {
+        double want = fx(() -> ui.game.getForeignAccounts().getPegPerAnchor() * (1 + PolicyScreen.PEG_STEP));
+        act(() -> {
+            ui.policyScreen.open(PolicyScreen.MONEY, null);
+            ui.policyScreen.stage(PolicyScreen.XR_PEG, want);
+            ui.redraw();
+        });
+        int from = fx(() -> ui.game.getMonth());
+        clock(speed);
+        for (int k = 0; k < 200 && fx(() -> ui.game.getMonth()) == from; k++) Thread.sleep(25);
+        double landed = fx(() -> ui.game.getMonth());
+        Pieces.ActionButton[] go = {null};
+        double down = fx(() -> {
+            FrameBench.walk(ui.frame.ground.getScene().getRoot(), n -> {
+                if (go[0] == null && n instanceof Pieces.ActionButton b && b.press() != null && b.press().main() != null
+                        && b.press().main().startsWith("Devalue the peg") && PagePictures.shown(n)) go[0] = b;
+            });
+            if (go[0] == null) return Double.NaN;
+            javafx.event.Event.fireEvent(go[0], hand(go[0], javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
+            return (double) ui.game.getMonth();
+        });
+        Thread.sleep(ms);
+        double up = fx(() -> {
+            int at = ui.game.getMonth();
+            if (go[0] != null) {
+                javafx.event.Event.fireEvent(go[0], hand(go[0], javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
+                javafx.event.Event.fireEvent(go[0], hand(go[0], javafx.scene.input.MouseEvent.MOUSE_CLICKED, false));
+            }
+            return at;
+        });
+        clock(0);
+        return new double[] { from, landed, down, up, want, fx(() -> ui.game.getForeignAccounts().getPegPerAnchor()) };
     }
 
     /** What one more draw in the same month sets again on the docked quote, or on the ticket (KeptBench.redrawSets()): a line each, none where it sets nothing. */

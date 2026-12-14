@@ -4705,6 +4705,8 @@ final class PolicyScreen {
                         again.run();
                     });
             go.setMinWidth(240);
+            // No month lands while it is held down, as Borrow's: a peg or a mint price is applied in the unit it was drawn in (REV-CUR1 delta 2, 5).
+            if (Kept.isNew(go)) go.getProperties().put(UserInterface.HOLDS_CLOCK, true);
             Pieces.ActionButton no = actionButton(Icons.CLOSE, Palette.TEXT_LABEL, ACTION_INLINE,
                     new Press(Look.CHOOSE, "Leave it as it is", null), () -> {
                         for (String k : keys) unstage(k);
