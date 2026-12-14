@@ -518,9 +518,37 @@ as its release; FrameBench.click calls the click's handler by hand, so the click
 never came, and the next bench's lone click (MoneyBench.press) was held as off the press's nodes:
 AlertsCheck 17 red twice in the box pick on d5a63f90d, green after.
 The lapse is a Platform.runLater on the FX thread, the pick's threading flag: it runs after the turn
-that sent the release, and lapses the due clicks only if no release came since. NewGameCheck 19 names
+that sent the release, and lapses the due clicks only if no release came since. NewGameCheck 19 needs no new name:
 the fence's count of releases with its window fields.
 
 Checks: the box pick on d5a63f90d plus the lapse, 24 harnesses: green but NewGameCheck 19 (the new
 field, named since); NewGameCheck, AlertsCheck and FirstHourCheck by name after: all green, FirstHourCheck
 166 s beside CUR1's two checks. Sections 9 and 10 alone on the laptop: 19 s and 10 s, 0 red.
+
+## Review 6 (REV-TOUR2 delta 6 on 465426081): FIX, 2 P1 + 2 P2
+
+1. [x] P1 the last ring's release left the window's press held, the clock's redraw with it. The window's dispatcher
+   never hears that release, so the mail's way could not mend it. Scene.MouseHandler fires a release at the gesture's node.
+   A node taken out in its own press is not retargeted: handleNodeRemoval retargets only once the press is delivered
+   (pdrInProgress). So the release's chain runs from the detached node to its own root, with no scene and no window.
+   UserInterface.holdPresses now gives the press's node a release filter of its own. The filter acts only when that node is
+   out of the scene; the scene's filter takes every other release. It is taken off at the last release, a move or the focus
+   lost. Fixture: section 9's last ring, the press not held after the click, before any move.
+2. [x] P1 Random spot and the Enter press go in one FX turn (enterWhileMeasuring), so the measure cannot land between.
+3. [x] P2 the bench retargets as handleNodeRemoval does: a press's node taken out after its press hands the gesture to
+   what it hung from, the click's pressed half too. Found's page goes in its release, so the click goes to the scene. The
+   fixture asks for one MOUSE_CLICKED, the scene's.
+4. [x] P2 the land fixture waits for a quote Enter acts on, by MapView's own Enter path: priced, the offer read, a card
+   made of it (FirstHourBench.quoteReady). It checks the city's debt as well as its land.
+
+Red by one-site mutations (each file copied, javac apart in /tmp, sections 9 and 10 by a driver):
+- holdPresses without the node's filter: 1 red, finding 1's ("press held true").
+- the bench's click from the press's node as it was pressed: 1 red, finding 3's (only the press heard).
+- the fence with Enter no activation key: 4 red, the land's among them (155,000 ft² bought; debt 0 before and after,
+  as this offer is bought with cash).
+Finding 2 is a race that one turn shuts; no mutation shows it on this machine. NewGameCheck 19 needs no new name:
+it does not count UserInterface.pressedNode among what a new city must put back.
+
+Checks: the box pick, 24 harnesses: green but NewGameCheck 19, which named pressedNode and should not have (named since
+dropped). NewGameCheck and FirstHourCheck by name after, on the laptop (TXS1-B's gate took the box): green. Sections 9
+and 10 alone: 0 red.
