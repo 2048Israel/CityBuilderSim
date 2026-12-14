@@ -2415,7 +2415,7 @@ public class Game {
     private double[] tradeSharesByMoney(WorldMoneys moneys) {
         double[] weight = tradeByNation();
         if (weight == null) return new double[ForeignAccounts.MONEYS];
-        return tradeSharesByMoney(moneys, nations, Nations.yearOf(month), weight);
+        return tradeSharesByMoney(moneys, nations, moneys.month(), weight);
     }
 
     /**
@@ -2453,14 +2453,15 @@ public class Game {
 
     /**
      * The eight's shares of a trade given by nation (weight[n] for nation n, 1-based, index 0 unused), summing to 1 - or all zero with no
-     * weight: each nation's money mapped to the eight by eightOf().
+     * weight: each nation's money in the month (months since January of Nations.FIRST_YEAR; Nations.moneyInMonth, not December's: EP1b-A's
+     * review, delta 3) mapped to the eight by eightOf().
      */
-    static double[] tradeSharesByMoney(WorldMoneys moneys, Nations beyond, int year, double[] weight) {
+    static double[] tradeSharesByMoney(WorldMoneys moneys, Nations beyond, int month, double[] weight) {
         double[] shares = new double[ForeignAccounts.MONEYS];
         double total = 0;
         for (int nation = 1; nation < weight.length && nation <= beyond.count(); nation++) {
             if (!(weight[nation] > 0)) continue;
-            shares[eightOf(moneys, beyond.year(nation, year).money())] += weight[nation];
+            shares[eightOf(moneys, beyond.moneyInMonth(nation, month))] += weight[nation];
             total += weight[nation];
         }
         if (total > 0) for (int k = 0; k < shares.length; k++) shares[k] /= total;
@@ -2678,9 +2679,13 @@ public class Game {
         double total = 0;
         for (int nation = 1; nation < weight.length; nation++) {
             if (!(weight[nation] > 0)) continue;
-            String code = nations.year(nation, yearNow).money();
+            // The month's money (EP1b-A's review, delta 3: December's priced Ecuador's US$ from January 2000), chained by year as RealDollar.moneyChain
+            // is: a month before its year's change of money is still in the year before's money, so it takes that year's chain.
+            String code = moneys.moneyOfNation(nation);
+            int chainYear = yearNow > Nations.FIRST_YEAR && !java.util.Objects.equals(code, nations.year(nation, yearNow).money())
+                    && java.util.Objects.equals(code, nations.year(nation, yearNow - 1).money()) ? yearNow - 1 : yearNow;
             double prices = nation == moneys.usNation() ? us : moneys.priceLevel(nation, t);
-            RealDollar.Partner partner = new RealDollar.Partner(weight[nation], moneys.rate(code) * RealDollar.moneyChain(nations, moneys.usNation(), nation, yearNow),
+            RealDollar.Partner partner = new RealDollar.Partner(weight[nation], moneys.rate(code) * RealDollar.moneyChain(nations, moneys.usNation(), nation, chainYear),
                     RealDollar.moneyAtFounding(nations, moneys, nation), prices);
             if (!partner.usable()) continue;
             kept.add(nation);
@@ -3491,12 +3496,15 @@ public class Game {
         landManager.getMarket().syncMonth(month);
     }
 
-    /** The ISO code of the money a nation uses this month (the path's), or null where it is not known. */
-    private String moneyOf(int nation) {
+    /**
+     * The ISO code of the money a nation uses this month (the path's; NationsMap.MonthMoney.codeOf, the month's money, not December's), or null where it
+     * is not known: the money a land seller is paid in, and the reserves that pay it.
+     */
+    String moneyOf(int nation) {
         Nations beyond = nations;
         if (beyond == null) return null;
         try {
-            return beyond.year(nation, Nations.yearOf(month)).money();
+            return NationsMap.MonthMoney.codeOf(beyond, worldMoneys, nation, month);
         } catch (RuntimeException e) {
             return null;
         }
@@ -3586,7 +3594,7 @@ public class Game {
     }
 
     /** A part's price in the seller's own money at today's rate: "C$1.1M", "MXN 2.3M"; in US$ where the money or its rate is not known. */
-    private String inSellersMoney(LandParcel.Sale s) {
+    String inSellersMoney(LandParcel.Sale s) {
         String code = moneyOf(s.seller());
         WorldMoneys moneys = worldMoneys;
         double rate = code == null || moneys == null ? Double.NaN : moneys.rate(code);

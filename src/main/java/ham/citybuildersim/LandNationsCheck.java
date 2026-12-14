@@ -75,9 +75,11 @@ import java.util.stream.Stream;
  *      price, to the bit. Retained splits read no seller plots in the month. Changed ground and cancelled requests are rejected.
  *  14. HOVER LIFECYCLE (WN5d). Slow work spans months, the previous price stays visible, an unwanted quote yields,
  *      RuntimeException and Error release their requests for retry, and low-priority counts stay off the common pool.
+ *  15. THE MONTH'S MONEY (EP1b-A's review, delta 3). A seller is paid in the money its nation is on that month, not December's: Ecuador's seller in the
+ *      sucre in March 2000, in the US$ in September (Game.moneyOf(), NationsMap.MonthMoney.codeOf()), the receipt's part marked so.
  *
  * Every premise is asserted before what rests on it. Without the world file (-Dcbs.world) nothing here runs; without the Earth's data (-Dcbs.earth)
- * sections 1 to 4 run and 5 to 14 say so and are skipped. Sections 12 to 14 hold frame budgets through Timing.within (TimingCheck owns the mechanism).
+ * sections 1 to 4 run and 5 to 15 say so and are skipped. Sections 12 to 14 hold frame budgets through Timing.within (TimingCheck owns the mechanism).
  *
  * @author Jerus
  */
@@ -215,7 +217,7 @@ public class LandNationsCheck {
             randomMovesIt(file, hist, randA, randB);
             EarthSite.Data earth = EarthSite.gameData();
             if (!earth.here()) {
-                out.println("\nthe game's Earth is not here (" + earth.words() + "): sections 5 to 14 were not run");
+                out.println("\nthe game's Earth is not here (" + earth.words() + "): sections 5 to 15 were not run");
             } else {
                 out.println("\n--- the fixtures: Windsor, Halifax and the Strait on the real Earth, and a generated world ---");
                 City windsor = new City("land-nations-windsor", onEarth(WINDSOR_LAT, WINDSOR_LON));
@@ -240,9 +242,42 @@ public class LandNationsCheck {
                 theHover(file, windsor, strait);
                 thePicks(windsor, strait);
                 hoverLifecycle();
+                theMonthsMoney(file);
             }
         }
         finish(started);
+    }
+
+    /* =====================================================================
+       15. THE MONTH'S MONEY (EP1b-A's review, delta 3)
+       ===================================================================== */
+
+    /**
+     * The money a land seller is paid in, and the reserves that pay it, are the money its nation is on in the month (Game.moneyOf(), NationsMap.MonthMoney.codeOf()),
+     * not December's: Ecuador on the sucre to August 2000, the US$ from September. A Historical city's moneys are stepped there, the month the office reads
+     * (on Random a nation's money is its year's, December's, by design: Nations.moneyInMonth).
+     */
+    static void theMonthsMoney(WorldData file) {
+        out.println("\n--- 15. the month's money: a seller is paid in the money its nation is on that month, the sucre in Ecuador to August 2000 (EP1b-A's review, delta 3) ---");
+        Game g = new City("land-nations-months-money", onEarth(HALIFAX_LAT, HALIFAX_LON).withPath(Nations.Path.HISTORICAL, SEED_A)).g;
+        quietly(() -> g.simulateMonths(1));   // a Historical founding's moneys come with its first month
+        WorldMoneys moneys = g.getWorldMoneys();
+        int ecu = file.numberOf("ECU"), march = (2000 - Nations.FIRST_YEAR) * 12 + 2, september = march + 6;
+        check("premise: Ecuador is in the file and the city on the Historical path at Halifax has the world's moneys, standing before March 2000 (ECU " + ecu + ", moneys "
+                + (moneys == null ? "none" : "at month " + moneys.month()) + ")", ecu >= 1 && moneys != null && moneys.month() < march);
+        if (ecu < 1 || moneys == null || moneys.month() >= march) return;
+        int[] at = { march, september };
+        String[] want = { "ECS", "USD" }, when = { "March 2000", "September 2000" };
+        for (int i = 0; i < at.length; i++) {
+            int target = at[i];
+            quietly(() -> {
+                for (int t = moneys.month() + 1; t <= target; t++) moneys.step(t, null);
+            });
+            String code = g.moneyOf(ecu), words = g.inSellersMoney(new LandParcel.Sale(ecu, 1, 100)), file_ = file.moneyAt(ecu, target);
+            boolean marked = i == 0 ? words.contains("ECS") : !words.contains("ECS");
+            check("in " + when[i] + " an Ecuadorian seller is paid in " + want[i] + " (" + code + "), the file's money that month (" + file_ + "), its part on the receipt \"" + words + "\"",
+                    want[i].equals(code) && want[i].equals(file_) && marked);
+        }
     }
 
     static void finish(long started) {
@@ -729,7 +764,7 @@ public class LandNationsCheck {
         Game g = windsor.g;
         ForeignAccounts fx = g.getForeignAccounts();
         Nations nations = g.getNations();
-        String canMoney = nations.year(can, Nations.yearOf(g.getMonth())).money(), usMoney = nations.year(usa, Nations.yearOf(g.getMonth())).money();
+        String canMoney = NationsMap.MonthMoney.codeOf(nations, g.getWorldMoneys(), can, g.getMonth()), usMoney = NationsMap.MonthMoney.codeOf(nations, g.getWorldMoneys(), usa, g.getMonth());
         int kCan = ForeignAccounts.moneyIndex(canMoney), kUs = ForeignAccounts.moneyIndex(usMoney);
         check("premise: in this month Canada's money is the C$ and the United States' the US$, both among the vault's eight, and the C$ has a rate",
                 "CAD".equals(canMoney) && "USD".equals(usMoney) && kCan >= 1 && kUs == 0 && fx.hasRate(kCan));

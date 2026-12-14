@@ -52,7 +52,7 @@
 > balance, so a deficit month sold and a surplus month bought and a peg moved to 1.6 on balanced trade dealt nothing; now the hold
 > deals the lift the peg and the shadow ask, so the fixtures move the peg to cause the sale or the purchase they stand on.
 
-**Uses:** [ForeignAccounts](ForeignAccounts.md) (126), [VaultFloor](VaultFloor.md) (18), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (15), [WorldMoneysCheck](WorldMoneysCheck.md) (15), [WorldData](WorldData.md) (14), [WorldMoneys](WorldMoneys.md) (12), [Game](Game.md) (10), [GoldPrice](GoldPrice.md) (4), [Nations](Nations.md) (2), [MoneyAudit](MoneyAudit.md) (2), [CurrencyCheck](CurrencyCheck.md) (1), [Denomination](Denomination.md) (1), [PartnerTrade](PartnerTrade.md) (1)
+**Uses:** [ForeignAccounts](ForeignAccounts.md) (126), [VaultFloor](VaultFloor.md) (18), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (15), [WorldMoneysCheck](WorldMoneysCheck.md) (15), [WorldData](WorldData.md) (14), [WorldMoneys](WorldMoneys.md) (12), [Game](Game.md) (10), [GoldPrice](GoldPrice.md) (4), [Nations](Nations.md) (3), [MoneyAudit](MoneyAudit.md) (2), [CurrencyCheck](CurrencyCheck.md) (1), [Denomination](Denomination.md) (1), [PartnerTrade](PartnerTrade.md) (1)
 
 ## Sections
 

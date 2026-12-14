@@ -591,7 +591,7 @@ public class VaultMoneysCheck {
             WorldMoneysCheck.Scope sc = new WorldMoneysCheck.Scope("full", data);
             Nations nations = sc.nations(Nations.Path.HISTORICAL, 9_101, null);
             WorldMoneys moneys = sc.moneys(nations);
-            final int year = 2015;
+            final int year = 2015, december = (year - Nations.FIRST_YEAR) * 12 + 11;   // tradeSharesByMoney reads the month's money: December 2015's
             String[][] expect = {
                 {"DEU", "EUR"}, {"JPN", "JPY"}, {"GBR", "GBP"}, {"CHN", "CNY"}, {"CAN", "CAD"}, {"AUS", "AUD"}, {"CHE", "CHF"}, {"USA", "USD"},
                 {"SEN", "EUR"}, {"CIV", "EUR"}, {"CMR", "EUR"},   // the CFA francs, pegged to the euro
@@ -607,7 +607,7 @@ public class VaultMoneysCheck {
                 }
                 double[] weight = new double[nations.count() + 1];
                 weight[nation] = 1;
-                double[] shares = Game.tradeSharesByMoney(moneys, nations, year, weight);
+                double[] shares = Game.tradeSharesByMoney(moneys, nations, december, weight);
                 int want = ForeignAccounts.moneyIndex(pair[1]);
                 boolean ok = shares[want] == 1;
                 for (int k = 0; k < shares.length; k++) ok &= k == want || shares[k] == 0;
@@ -617,13 +617,13 @@ public class VaultMoneysCheck {
             assertTrue("fixture: most of the nations named are in the file (" + mapped + " of " + expect.length + ")", mapped >= expect.length - 3);
             double[] weight = new double[nations.count() + 1];
             for (int n = 1; n <= nations.count(); n++) weight[n] = 1 + (n * 37L) % 11;
-            double[] shares = Game.tradeSharesByMoney(moneys, nations, year, weight);
+            double[] shares = Game.tradeSharesByMoney(moneys, nations, december, weight);
             near("the whole world's trade, weighted, maps to shares that sum to 1", Arrays.stream(shares).sum(), 1, 1e-12);
             double otherLargest = 0;
             for (int k = 2; k < shares.length; k++) otherLargest = Math.max(otherLargest, shares[k]);
             assertTrue("...the dollar the largest of them (the free floats and the dollar's pegs, " + String.format("%.0f%%", shares[0] * 100) + "), the euro (" + String.format("%.0f%%", shares[1] * 100)
                     + ") the largest of the other seven", shares[0] > shares[1] && shares[1] > otherLargest);
-            double[] zero = Game.tradeSharesByMoney(moneys, nations, year, new double[nations.count() + 1]);
+            double[] zero = Game.tradeSharesByMoney(moneys, nations, december, new double[nations.count() + 1]);
             assertTrue("a trade of nothing maps to all zero, which the vault reads as all US$", Arrays.stream(zero).sum() == 0);
             ForeignAccounts fx = rated();
             fx.setTradeShares(zero);

@@ -876,10 +876,19 @@ public final class NationsMap {
      */
     public record MonthMoney(String code, double unitsPerUsd, double policyRate) {
 
-        /** A city's: the code WorldMoneys.moneyOfNation gives (Nations.moneyInMonth at the game's month where the city has no moneys) and its rate. */
+        /** A city's: the code codeOf() gives and its rate. */
         public static MonthMoney of(Nations nations, WorldMoneys moneys, PolicyRates policy, int nation, int gameMonth) {
-            String code = moneys != null ? moneys.moneyOfNation(nation) : nations.moneyInMonth(nation, WorldMoneys.monthIndex(gameMonth));
+            String code = codeOf(nations, moneys, nation, gameMonth);
             return of(nations.year(nation, Nations.yearOf(gameMonth)), code, moneys == null ? Double.NaN : moneys.rate(code), policy);
+        }
+
+        /**
+         * The money a nation is on in a city's month, the one reading every caller that names or prices a nation's money takes: WorldMoneys.moneyOfNation
+         * (the moneys' own month) where the city has moneys, else Nations.moneyInMonth at the game's month. WHY (EP1b-A's review, delta 3): the land
+         * office's receipt and the reserves it spends read the year's money, December's, so an Ecuadorian seller in March 2000 was paid in US$.
+         */
+        public static String codeOf(Nations nations, WorldMoneys moneys, int nation, int gameMonth) {
+            return moneys != null ? moneys.moneyOfNation(nation) : nations.moneyInMonth(nation, WorldMoneys.monthIndex(gameMonth));
         }
 
         /** A card drawn for a year with no month (the fixtures' overloads): the year's money, December's, with the rate handed. */

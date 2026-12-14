@@ -1,4 +1,4 @@
-# RealDollarCheck.java - 707 lines · 25 methods · 4 constants · harnesses
+# RealDollarCheck.java - 746 lines · 26 methods · 4 constants · harnesses
 
 `ham/citybuildersim/RealDollarCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -29,12 +29,13 @@
 >   7. A CHANGE OF MONEY (WN6; pending row WN5-R): a nation that changed money since the first January (found in the file, in the Random town and in a
 >      Historical one carried past a euro) is chained - RealDollar.moneyChain is [rate then / rate now] x [the US's prices then / now] x [its prices now /
 >      then] for the year it changed - so that its real rate is held across the year; the town's real effective rate with trade on it alone is the chained
->      reading and not the old one; a nation that never changed reads as it did, to the bit.
+>      reading and not the old one; a nation that never changed reads as it did, to the bit. A partner is weighed in the money it is on in the
+>      month (EP1b-A's review, delta 3): Ecuador in the sucre with 1999's chain in March 2000, in the US$ with 2000's from September.
 >   8. THE HAND-OVER (MW1, WN4-W): a world saved on the US's path and loaded without the file walks on with its trend starting at the level it is handed,
 >      not at 1 - so it is not pulled back toward 1 (the pre-MW1 walk is built from the same array and falls short of it); a world that never had a path,
 >      and an older save's array, are as they were; a real city saved on the path and loaded on the literals does the same.
 
-**Uses:** [RealDollar](RealDollar.md) (80), [WorldEconomy](WorldEconomy.md) (46), [Nations](Nations.md) (40), [Game](Game.md) (27), [ForeignAccounts](ForeignAccounts.md) (15), [Founding](Founding.md) (12), [WorldData](WorldData.md) (12), [ForeignCheck](ForeignCheck.md) (7), [PartnerTrade](PartnerTrade.md) (7), [GameFiles](GameFiles.md) (5), [WorldMoneys](WorldMoneys.md) (4), [Good](Good.md) (4), [NationalAccounts](NationalAccounts.md) (1)
+**Uses:** [RealDollar](RealDollar.md) (84), [WorldEconomy](WorldEconomy.md) (46), [Nations](Nations.md) (43), [Game](Game.md) (28), [ForeignAccounts](ForeignAccounts.md) (15), [Founding](Founding.md) (13), [WorldData](WorldData.md) (12), [ForeignCheck](ForeignCheck.md) (7), [PartnerTrade](PartnerTrade.md) (7), [GameFiles](GameFiles.md) (5), [WorldMoneys](WorldMoneys.md) (5), [Good](Good.md) (4), [NationalAccounts](NationalAccounts.md) (1)
 
 **Used by (1):** [PartnersCheck](PartnersCheck.md)
 
@@ -42,102 +43,103 @@
 
 | line | section |
 |---:|---|
-| 126 | · 1 |
-| 217 | · 2 |
-| 241 | · 3 |
-| 260 | · 4 |
-| 277 | · 5 |
-| 396 | · 6 |
-| 476 | · 7 |
-| 612 | · 8 |
+| 127 | · 1 |
+| 218 | · 2 |
+| 242 | · 3 |
+| 261 | · 4 |
+| 278 | · 5 |
+| 397 | · 6 |
+| 477 | · 7 |
+| 651 | · 8 |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 46 | `RealDollarCheck.out` | `System.out` |  |
-| 47 | `RealDollarCheck.quiet` | `new PrintStream(OutputStream.nullOutputStream())` |  |
-| 50 | `RealDollarCheck.SEED` | `20_261_031L` | The path seed the cities are founded on. |
-| 399 | `RealDollarCheck.GROWING` | `new WorldEconomy.UsPath() { @ Override public double level(int t) { return Ma...` | A synthetic US: 0.2% a month, 2.4% a year, so a shock is read against a path that moves. |
+| 47 | `RealDollarCheck.out` | `System.out` |  |
+| 48 | `RealDollarCheck.quiet` | `new PrintStream(OutputStream.nullOutputStream())` |  |
+| 51 | `RealDollarCheck.SEED` | `20_261_031L` | The path seed the cities are founded on. |
+| 400 | `RealDollarCheck.GROWING` | `new WorldEconomy.UsPath() { @ Override public double level(int t) { return Ma...` | A synthetic US: 0.2% a month, 2.4% a year, so a shock is read against a path that moves. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 45 | `static int fails` |  |
-| 64 | `int n, bad` |  |
-| 65 | `String first` |  |
-| 479 | `static Game effectiveTown` | The Random town section 5 played thirty months on, kept for section 7 (null until section 5 has a file to play on). |
+| 46 | `static int fails` |  |
+| 65 | `int n, bad` |  |
+| 66 | `String first` |  |
+| 480 | `static Game effectiveTown` | The Random town section 5 played thirty months on, kept for section 7 (null until section 5 has a file to play on). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 43 | 665 | **type** `public class RealDollarCheck` | The two US dollars (batch WN4, D29; spec-nations 10 item 29, spec-exchange-rates 3.9): the in-game US$ inflating on the US's path, and the real US$ of 2015 the city's real GDP and a rate are shown in, for comparison o... |
-| 52 | 4 | `static void assertTrue(String label, boolean ok)` |  |
-| 58 | 3 | `static void close(String label, double got, double want, double tol)` | A figure the arithmetic gives, judged to a tolerance. |
-| 63 | 12 | **type** `static final class Tally` | Figures compared one by one, reported as one line: every one has to agree, and at least one has to have been read. |
-| 67 | 7 | `void see(boolean ok, Supplier<String> what)` _(in RealDollarCheck.Tally)_ |  |
-| 76 | 6 | `static void tally(String label, Tally t)` |  |
-| 83 | 5 | `static void quietly(Runnable work)` |  |
-| 89 | 1 | `static void play(Game city)` |  |
-| 92 | 16 | `static Game town(String label, Founding founding)` | A trading town on a founding, as WorldMoneysCheck builds it, on a scratch folder; the world's file as named. |
-| 109 | 1 | `static boolean same(double a, double b)` |  |
-| 111 | 14 | `public static void main(String[] args)` |  |
+| 44 | 703 | **type** `public class RealDollarCheck` | The two US dollars (batch WN4, D29; spec-nations 10 item 29, spec-exchange-rates 3.9): the in-game US$ inflating on the US's path, and the real US$ of 2015 the city's real GDP and a rate are shown in, for comparison o... |
+| 53 | 4 | `static void assertTrue(String label, boolean ok)` |  |
+| 59 | 3 | `static void close(String label, double got, double want, double tol)` | A figure the arithmetic gives, judged to a tolerance. |
+| 64 | 12 | **type** `static final class Tally` | Figures compared one by one, reported as one line: every one has to agree, and at least one has to have been read. |
+| 68 | 7 | `void see(boolean ok, Supplier<String> what)` _(in RealDollarCheck.Tally)_ |  |
+| 77 | 6 | `static void tally(String label, Tally t)` |  |
+| 84 | 5 | `static void quietly(Runnable work)` |  |
+| 90 | 1 | `static void play(Game city)` |  |
+| 93 | 16 | `static Game town(String label, Founding founding)` | A trading town on a founding, as WorldMoneysCheck builds it, on a scratch folder; the world's file as named. |
+| 110 | 1 | `static boolean same(double a, double b)` |  |
+| 112 | 14 | `public static void main(String[] args)` |  |
 
-### 1 (lines 126-216)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 129 | 7 | `static double usLevel(Nations nations, int usa, int t)` | The US's price level in month t over its first January's level, computed here from Nations' Januaries, log-linear between them. |
-| 138 | 4 | `static double usPace(Nations nations, int usa, int t)` | The US's inflation in the year of month t: January over January, less one. |
-| 143 | 73 | `static void theDollarIsTheUs()` |  |
-
-### 2 (lines 217-240)
+### 1 (lines 127-217)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 219 | 21 | `static void noFileTheWalk()` |  |
+| 130 | 7 | `static double usLevel(Nations nations, int usa, int t)` | The US's price level in month t over its first January's level, computed here from Nations' Januaries, log-linear between them. |
+| 139 | 4 | `static double usPace(Nations nations, int usa, int t)` | The US's inflation in the year of month t: January over January, less one. |
+| 144 | 73 | `static void theDollarIsTheUs()` |  |
 
-### 3 (lines 241-259)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 243 | 16 | `static void dollarsPer2015Usd()` |  |
-
-### 4 (lines 260-276)
+### 2 (lines 218-241)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 262 | 14 | `static void realGdp()` |  |
+| 220 | 21 | `static void noFileTheWalk()` |  |
 
-### 5 (lines 277-395)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 279 | 116 | `static void realEffectiveRate()` |  |
-
-### 6 (lines 396-475)
+### 3 (lines 242-260)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 404 | 71 | `static void theShock()` |  |
+| 244 | 16 | `static void dollarsPer2015Usd()` |  |
 
-### 7 (lines 476-611)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 486 | 16 | `static int[] firstChange(Nations nations)` | The first nation, in the file's order, whose money changed since the first January (its Year.money differs from the year before's), and the first year it did, preferring one whose rate really moved (by more than 1%: E... |
-| 504 | 9 | `static double chainBy(Nations nations, int usa, int n, int year)` | The chain as the brief defines it, written out: the product over each year of a change in (FIRST_YEAR, year] of [rate(Y-1)/rate(Y)] x [P_US(Y-1)/P_US(Y)] x [P_n(Y)/P_n(Y-1)]. |
-| 515 | 4 | `static void tradeOnlyWith(Game town, int nation)` | Hands the town a finished year's trade with one nation alone, so that the real effective rate weighs it and no other (the door section 5 uses). |
-| 520 | 12 | `static void changeOfMoney()` |  |
-| 533 | 35 | `static void oneChange(String label, Game town)` |  |
-| 573 | 38 | `static void chainAndGetter(String label, Game town, int n, Nations nations, WorldMoneys moneys, int usa, boolean changed)` | Weights the town's trade on one nation alone, brings the moneys on to the year after a change if they are not there, and holds the getter: a nation that changed reads as the definition says (against the way it was rea... |
-
-### 8 (lines 612-707)
+### 4 (lines 261-277)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 615 | 3 | `static void advance(WorldEconomy w, int from, int to)` | The months from..to, one advanceMonth each (on the path or the walk, as the world stands). |
-| 619 | 88 | `static void walkOnFromThePath()` |  |
+| 263 | 14 | `static void realGdp()` |  |
+
+### 5 (lines 278-396)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 280 | 116 | `static void realEffectiveRate()` |  |
+
+### 6 (lines 397-476)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 405 | 71 | `static void theShock()` |  |
+
+### 7 (lines 477-650)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 487 | 16 | `static int[] firstChange(Nations nations)` | The first nation, in the file's order, whose money changed since the first January (its Year.money differs from the year before's), and the first year it did, preferring one whose rate really moved (by more than 1%: E... |
+| 505 | 9 | `static double chainBy(Nations nations, int usa, int n, int year)` | The chain as the brief defines it, written out: the product over each year of a change in (FIRST_YEAR, year] of [rate(Y-1)/rate(Y)] x [P_US(Y-1)/P_US(Y)] x [P_n(Y)/P_n(Y-1)]. |
+| 516 | 4 | `static void tradeOnlyWith(Game town, int nation)` | Hands the town a finished year's trade with one nation alone, so that the real effective rate weighs it and no other (the door section 5 uses). |
+| 521 | 13 | `static void changeOfMoney()` |  |
+| 541 | 30 | `static void monthsMoney()` | A partner is weighed in the money it is on in the month, chained by year as moneyChain is (EP1b-A's review, delta 3): a Historical town trading with Ecuador alone reads the sucre's rate in March 2000 with the year bef... |
+| 572 | 35 | `static void oneChange(String label, Game town)` |  |
+| 612 | 38 | `static void chainAndGetter(String label, Game town, int n, Nations nations, WorldMoneys moneys, int usa, boolean changed)` | Weights the town's trade on one nation alone, brings the moneys on to the year after a change if they are not there, and holds the getter: a nation that changed reads as the definition says (against the way it was rea... |
+
+### 8 (lines 651-746)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 654 | 3 | `static void advance(WorldEconomy w, int from, int to)` | The months from..to, one advanceMonth each (on the path or the walk, as the world stands). |
+| 658 | 88 | `static void walkOnFromThePath()` |  |
 

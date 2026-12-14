@@ -39,6 +39,7 @@ the moneys are held at 2000-01's.
 | People's Bank of China's benchmark rates, Fujian Statistical Yearbook 2011 table 10-8 (https://tjj.fujian.gov.cn/tongjinianjian/dz2011/cn/html/1008.htm, `ep1b-pboc-lending/`) | the one-year lending rate at each change, 1978-2010 (dated from 1990-01-01, the 11.34% then in force) | 2026-12-13 | a state organ's decisions, facts (PRC Copyright Law, article 5); six changes transcribed into `policy_rates.py` |
 | Guangdong Provincial Government Gazette 1982 no. 1 (Guofa [1981] 176) and 1985 no. 5 (Guofa [1985] 39), gd.gov.cn (`ep1b-pboc-gd1982/`, `ep1b-pboc-gd1985/`) | the State Council's notices approving the People's Bank's rate reports: working-capital loans 7.20% from the first quarter of 1982 (monthly 6.0 per mille, from 4.2), 7.92% from 1 April 1985 | 2026-12-14 | official documents of a state organ (PRC Copyright Law, article 5) |
 | Hubei Provincial Government Gazette 1988 no. 10 pp. 34-35 and 1989 no. 6 p. 32, hubei.gov.cn (`ep1b-pboc-hubei1988/`, `ep1b-pboc-hubei1989/`) | the People's Bank's notices: the one-year working-capital rate 7.92% to 9% from 1 September 1988, 9% to 11.34% from 1 February 1989 | 2026-12-14 | official documents of a state organ (PRC Copyright Law, article 5) |
+| Fujian Provincial Gazetteer, Finance Annals, part 4 ch. 4 (interest rates), online edition pages 340-344, data.fjdsfzw.org.cn (`ep1b-fj-finance-annals/`) | tables 4-18 to 4-23: the statutory rates 1950-1988 (state industry and commerce loans, deposits) and the benchmark rates 1985-1988, with the text between them | 2026-12-14 | the State Council's and the Bank's statutory decisions, facts (PRC Copyright Law, article 5); figures and dates transcribed, no text |
 
 Chapter X of HSUS has no text layer; its table was rendered page by page through
 Windows.Data.Pdf and transcribed by eye into `tools/history1900/hsus-x445-x455.tsv`
@@ -359,3 +360,44 @@ The orchestrator's rulings, each mended or placed:
    itself, and writes the card's rows (NationsMap.figureRows) on both sides of
    each named switch. The year-only card overloads (GlobeCheck's fixtures)
    read the year's money, as their javadoc says.
+
+## 9. REV-EP1b's delta 3 (2026-12-14 09:28) and the mends
+
+1. **CNY still followed the Fed before 1982** (P1, mended): the Fujian
+   Finance Annals (part 4, chapter 4, section 1, the statutory rates; tables
+   4-18 to 4-21 and the text between them, `ep1b-fj-finance-annals/`) give
+   every change back to the start of 1950. ★ The record now begins in January
+   1950, the lending rate to state industry (from 1985 the one-year
+   working-capital rate), monthly per mille times 1.2, a range at its middle:
+   216% in January 1950 (180 per mille, the text's figure for state industry
+   and commerce at the start of 1950, the inflation's last months), 68.40% from
+   April (the table gives industry only as "the commercial rate, reduced as
+   fit": the commercial 42-72 read, an upper bound), 21.60% from October 1950,
+   18% from April 1951, 17.10% from April 1952, 9% from June 1952, 9.54% from
+   October 1953, 5.67% from October 1955, 7.20% from January 1958 (held, the
+   text says, through 1966-1970), 5.04% from October 1971, 7.20% from 1982
+   (the annals' column says April 1982; the State Council's notice the first
+   quarter, kept as January). Before January 1950 a gap the header names: no
+   record found of the Central Bank of China's rates (1928-1949) or the
+   People's Bank's of 1949, so the months follow the US$'s. InterestAbroadCheck
+   tests every month from January 1950 to October 1997.
+   **No other bank follows the US by default before its own record:** of the
+   eight, only CAD and CNY have the US$ as their gap anchor. Canada had no
+   central bank before the Bank of Canada opened in March 1935, its first
+   line. AUD takes the pound's, and EUR, JPY, GBP and CHF hold their first
+   line (1946-1948) back. A code outside the eight reads NaN, not the Fed's
+   (PolicyRates.rate).
+2. **The land receipt read December's money** (P2, mended): ★
+   `NationsMap.MonthMoney.codeOf` is the one reading of a nation's money in a
+   month (the moneys' own month, else Nations.moneyInMonth). Game.moneyOf,
+   the seller's money on the receipt and the reserves that pay it, reads it.
+   The grep for a nation's money without a month found two more in Game, both
+   moved to the month: the vault's MATCH_TRADE shares (tradeSharesByMoney now
+   takes a month) and the real effective rate's partners, whose chain is by
+   year: a month before its year's change takes the year before's chain
+   (for Ecuador the figure is unchanged: the chain across 2000 is the 25,000
+   sucres the dollar was fixed at, so only the code was December's).
+   moneyAtFounding stays on the first year's money, the units the chain
+   starts from. LandNationsCheck section 15 (an Ecuadorian seller in the sucre
+   in March 2000, in the US$ in September) and RealDollarCheck section 7
+   (Ecuador weighed in the sucre with 1999's chain in March 2000) check it.

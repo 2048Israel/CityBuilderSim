@@ -35,7 +35,8 @@ import java.util.function.Supplier;
  *   7. A CHANGE OF MONEY (WN6; pending row WN5-R): a nation that changed money since the first January (found in the file, in the Random town and in a
  *      Historical one carried past a euro) is chained - RealDollar.moneyChain is [rate then / rate now] x [the US's prices then / now] x [its prices now /
  *      then] for the year it changed - so that its real rate is held across the year; the town's real effective rate with trade on it alone is the chained
- *      reading and not the old one; a nation that never changed reads as it did, to the bit.
+ *      reading and not the old one; a nation that never changed reads as it did, to the bit. A partner is weighed in the money it is on in the
+ *      month (EP1b-A's review, delta 3): Ecuador in the sucre with 1999's chain in March 2000, in the US$ with 2000's from September.
  *   8. THE HAND-OVER (MW1, WN4-W): a world saved on the US's path and loaded without the file walks on with its trend starting at the level it is handed,
  *      not at 1 - so it is not pulled back toward 1 (the pre-MW1 walk is built from the same array and falls short of it); a world that never had a path,
  *      and an older save's array, are as they were; a real city saved on the path and loaded on the literals does the same.
@@ -528,6 +529,44 @@ public class RealDollarCheck {
         Game historical = town("realdollar-change-historical", Founding.defaults().withPath(Nations.Path.HISTORICAL, SEED));
         quietly(() -> historical.simulateMonths(1));
         oneChange("a Historical town", historical);
+        monthsMoney();
+    }
+
+    /**
+     * A partner is weighed in the money it is on in the month, chained by year as moneyChain is (EP1b-A's review, delta 3): a Historical town trading with
+     * Ecuador alone reads the sucre's rate in March 2000 with the year before's chain (the change of money is in September), and the US$'s with 2000's chain
+     * from September. December's money (the US$ with 2000's chain) gave March the same figure, the chain across the change being the 25,000 sucres the
+     * dollar was fixed at: the code was wrong, not the rate. The sucre with 2000's chain, a month's money not matched to its year, would be 25,000 times off.
+     */
+    static void monthsMoney() {
+        Game town = town("realdollar-month-money", Founding.defaults().withPath(Nations.Path.HISTORICAL, SEED));
+        quietly(() -> town.simulateMonths(1));
+        Nations nations = town.getNations();
+        WorldMoneys moneys = town.getWorldMoneys();
+        int ecu = nations == null ? -1 : nations.index("ECU"), march = (2000 - Nations.FIRST_YEAR) * 12 + 2, september = march + 6;
+        boolean premise = moneys != null && ecu > 0 && "ECS".equals(nations.year(ecu, 1999).money()) && "USD".equals(nations.year(ecu, 2000).money()) && moneys.month() < march;
+        assertTrue("a Historical town: fixture: Ecuador changed its money in 2000, the sucre to the US$, and the town's moneys stand before March 2000", premise);
+        if (!premise) return;
+        int usa = moneys.usNation();
+        tradeOnlyWith(town, ecu);
+        int[] at = { march, september }, chainYear = { 1999, 2000 };
+        String[] want = { "ECS", "USD" }, when = { "March 2000", "September 2000" };
+        for (int i = 0; i < at.length; i++) {
+            int target = at[i];
+            for (int t = moneys.month() + 1; t <= target; t++) {
+                int month = t;
+                quietly(() -> moneys.step(month, null));
+            }
+            List<RealDollar.Weighed> weighed = town.realEffectivePartners();
+            double got = weighed.size() == 1 && weighed.get(0).nation() == ecu ? weighed.get(0).partner().moneyPerUsdNow() : Double.NaN;
+            double wanted = moneys.rate(want[i]) * RealDollar.moneyChain(nations, usa, ecu, chainYear[i]);
+            double december = moneys.rate("USD") * RealDollar.moneyChain(nations, usa, ecu, 2000), unmatched = moneys.rate(want[i]) * RealDollar.moneyChain(nations, usa, ecu, 2000);
+            assertTrue("a Historical town trading with Ecuador alone weighs it in " + when[i] + " in " + want[i] + " (" + moneys.moneyOfNation(ecu) + ") at "
+                    + String.format("%.6g", got) + " a US$, its rate times " + chainYear[i] + "'s chain (" + String.format("%.6g", wanted) + ")"
+                    + (i == 0 ? ", which is December's US$ times 2000's (" + String.format("%.6g", december) + "): the chain across the change is the 25,000 sucres"
+                    + " the dollar was fixed at in January 2000, so the rate runs on; the sucre with 2000's chain would read " + String.format("%.6g", unmatched) : ""),
+                    same(got, wanted) && (i == 1 || Math.abs(got / december - 1) <= 1e-9 && Math.abs(unmatched / got - 1) > .01));
+        }
     }
 
     static void oneChange(String label, Game town) {
