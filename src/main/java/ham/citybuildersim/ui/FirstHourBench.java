@@ -905,11 +905,11 @@ public final class FirstHourBench {
         });
     }
 
-    /** Random spot pressed and, while it measures its spot (Found not ready yet), Enter pressed and kept down, in one pass so the measure cannot land between: whether it was measuring. */
+    /** Random spot pressed and, while it measures its spot (Found not ready yet), Enter pressed and kept down, in one FX turn so the measure cannot land between: whether it was measuring. */
     public boolean enterWhileMeasuring() throws Exception {
-        act(() -> find("Random spot").fire());
         boolean[] measuring = {false};
         actNow(() -> {
+            find("Random spot").fire();
             measuring[0] = !ui.foundingScreen.readyToFound();
             keyEvent(KeyEvent.KEY_PRESSED, KeyCode.ENTER);
         });
@@ -948,9 +948,24 @@ public final class FirstHourBench {
         return (ham.citybuildersim.LandMap.Picks) f.get(m);
     }
 
-    /** The land office's pick still being priced; and the ground the city owns (ft²). */
+    /** The land office's pick still being priced; and the ground the city owns (ft²), and its debt. */
     public boolean pricing() throws Exception { return read(() -> picks(ui.landScreen.mapView()).pricing()); }
     public double landOwned() throws Exception { return read(() -> ui.game.getLandManager().getOwnedSqFt()); }
+    public double cityDebt() throws Exception { return read(() -> ui.game.getCityDebt()); }
+
+    /** The buy box holding a quote Enter would act on, by MapView's own Enter path: priced, the offer read, a card made of it. */
+    public boolean quoteReady() throws Exception {
+        return read(() -> {
+            MapView m = ui.landScreen.mapView();
+            ham.citybuildersim.LandMap.Picks picks = picks(m);
+            List<Integer> ids = picks.live(ui.game);
+            if (picks.pricing() || ids.isEmpty()) return false;
+            java.lang.reflect.Method offers = MapView.class.getDeclaredMethod("offerFields", List.class);
+            offers.setAccessible(true);
+            Object fields = offers.invoke(m, ids);
+            return fields != null && ui.landScreen.mapCard(ids, ((ham.citybuildersim.LandReads.Offers) fields).types()) != null;
+        });
+    }
 
     /** A popover opened over the page, as a card's dot opens its receipt (Pieces.openPopover); and whether one is showing. */
     public void openPopover() throws Exception { act(() -> Pieces.openPopover(page(), "A receipt.", false)); }
@@ -1099,8 +1114,9 @@ public final class FirstHourBench {
     /**
      * The node a gesture's first press went to, and what it hung from then, kept while any button is down, as the scene keeps its
      * press target (Scene.MouseHandler's pdrEventTarget, JavaFX 21): a second button's press and every release go to it, not to what is
-     * under the pointer; one of them taken out of the scene after the press hands them to what it hung from. Let go when the last
-     * button is, or the pointer moves with none down.
+     * under the pointer; one of them taken out of the scene after the press hands them to what it hung from (handleNodeRemoval),
+     * the release's click as well; one taken out in its own press keeps them, out of the window. Let go when the last button is, or
+     * the pointer moves with none down.
      */
     private Node pressTarget;
     private List<Node> pressHung = List.of();
@@ -1110,7 +1126,12 @@ public final class FirstHourBench {
     /** Where the scene sends a press or a release now: the gesture's node while a button is down, else the deepest node at this point; null: the scene. */
     private Node aim(double x, double y) {
         if (buttonsDown.isEmpty() || pressTarget == null) return deepAt(x, y);
-        if (!pressSettled || pressTarget.getScene() == stage.getScene()) return pressTarget;
+        return pressTargetNow();
+    }
+
+    /** The gesture's node as the scene holds it now: the press's, or, taken out of the scene after its press, the first of what it hung from still in it; null: the scene. */
+    private Node pressTargetNow() {
+        if (pressTarget == null || !pressSettled || pressTarget.getScene() == stage.getScene()) return pressTarget;
         for (Node n : pressHung) if (n.getScene() == stage.getScene()) return n;
         return null;
     }
@@ -1131,13 +1152,13 @@ public final class FirstHourBench {
         return target;
     }
 
-    /** This button let go here, as the scene sends it: picked before it goes, to the gesture's node; its click, where it was down, to the deepest node both hang from after it. */
+    /** This button let go here, as the scene sends it: picked before it goes, to the gesture's node; its click, where it was down, to the deepest node both the gesture's node (as the release left it) and the one picked hang from after it. */
     private void release(double x, double y, javafx.scene.input.MouseButton button, int count, boolean click) {
         Node target = aim(x, y), beneath = deepAt(x, y);
         boolean was = buttonsDown.remove(button);
         Event.fireEvent(target != null ? target : stage.getScene(), mouseEvent(MouseEvent.MOUSE_RELEASED, x, y, button, count, down()));
         if (click && was) {
-            List<javafx.event.EventTarget> pressed = hangsFrom(target), released = hangsFrom(beneath);
+            List<javafx.event.EventTarget> pressed = hangsFrom(pressTarget == null ? target : pressTargetNow()), released = hangsFrom(beneath);
             javafx.event.EventTarget clicked = null;
             for (int i = pressed.size() - 1, j = released.size() - 1; i >= 0 && j >= 0 && pressed.get(i) == released.get(j); i--, j--) clicked = pressed.get(i);
             if (clicked != null) Event.fireEvent(clicked, mouseEvent(MouseEvent.MOUSE_CLICKED, x, y, button, count, down()));
@@ -1157,7 +1178,7 @@ public final class FirstHourBench {
      * A gesture of the pointer at this point of the scene, delivered as the scene delivers one (Scene.MouseHandler and its
      * ClickGenerator, JavaFX 21): the press to the deepest node there that takes a pointer (to the gesture's node, where a button is
      * still down); the release to that same node, the node under the pointer picked before the release goes; and the click to the
-     * deepest node shared by the press's node and the one picked, as they hang after the release, the scene itself where they share
+     * deepest node shared by the press's node (what it hung from, where the release took it out) and the one picked, as they hang after the release, the scene itself where they share
      * none. What the press went to, by describe(); null where nothing of the window is there.
      */
     private String gesture(double x, double y, javafx.scene.input.MouseButton button, int count) {
@@ -1195,6 +1216,9 @@ public final class FirstHourBench {
         });
         return hit[0];
     }
+
+    /** Whether the window counts a button as down: its clock's redraw held (UserInterface.holdPresses()), read a turn after the last event, so its release's runLater has run. */
+    public boolean pressHeld() throws Exception { return read(() -> ui.replayPressHeld()); }
 
     /** A button let go at this point, and its click, as the scene sends them (release()). */
     public void releaseAt(double x, double y, javafx.scene.input.MouseButton button) throws Exception {

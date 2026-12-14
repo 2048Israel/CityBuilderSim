@@ -7061,27 +7061,54 @@ public class UserInterface extends Application {
      * consumes the event still counts. A move with no button down, or the
      * window losing the focus, lets go as well, so a release the window
      * never saw cannot hold the screen still for ever.
+     *
+     * A press that takes its own node out of the window (the tour's last ring: its layer goes in the press) has its release sent
+     * to that node apart from the window (Scene.MouseHandler, JavaFX 21: the gesture keeps the press's node, and retargets only a
+     * node removed after its press), so the scene's filter never hears it: the press's node keeps a filter of its own for it,
+     * which lets go only when that node is out of the scene (REV-TOUR2 delta 6).
      */
     private void holdPresses() {
         scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> {
             buttonsDown.add(e.getButton());
             clockHeld |= holdsClock(e.getTarget());
             setPressHeld(true);
+            watchPressed(e.getTarget());
         });
-        scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, e -> {
-            javafx.scene.input.MouseButton up = e.getButton();
-            javafx.application.Platform.runLater(() -> {
-                buttonsDown.remove(up);
-                if (buttonsDown.isEmpty()) setPressHeld(false);
-            });
-        });
+        scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, this::released);
         scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_MOVED, e -> letAllGo());
         stage.focusedProperty().addListener((o, was, now) -> { if (!now) letAllGo(); });
+    }
+
+    /** A release heard: its button let go once the release, and the click the scene makes of it, are delivered (a runLater, after both). */
+    private void released(javafx.scene.input.MouseEvent e) {
+        javafx.scene.input.MouseButton up = e.getButton();
+        javafx.application.Platform.runLater(() -> {
+            buttonsDown.remove(up);
+            if (buttonsDown.isEmpty()) {
+                setPressHeld(false);
+                watchPressed(null);
+            }
+        });
+    }
+
+    /** The node the gesture's press went to, while a button is down, and its own filter for a release sent to it out of the window. */
+    private javafx.scene.Node pressedNode;
+    private final javafx.event.EventHandler<javafx.scene.input.MouseEvent> releasedApart = e -> {
+        if (e.getSource() instanceof javafx.scene.Node n && n.getScene() != scene) released(e);
+    };
+
+    private void watchPressed(Object target) {
+        javafx.scene.Node n = target instanceof javafx.scene.Node at ? at : null;
+        if (n == pressedNode) return;
+        if (pressedNode != null) pressedNode.removeEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, releasedApart);
+        pressedNode = n;
+        if (n != null) n.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, releasedApart);
     }
 
     /** No button is down after all: a move without one, or the window gone from under the pointer. */
     private void letAllGo() {
         buttonsDown.clear();
+        watchPressed(null);
         if (pressHeld) setPressHeld(false);
     }
 

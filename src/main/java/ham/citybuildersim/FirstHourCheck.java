@@ -88,14 +88,15 @@ import java.util.Set;
  *      decisions, the preset, the orders on Build, what is built). Each pair is named; a pair no hands carry across says why.
  *   9. The fence reads the window (REV-TOUR2 delta 4): Enter held on the founding search's hit founds nothing once Enter is
  *      Found's; Esc held closes the borrow ticket, the console's card or the wide sheet and nothing more; a release the window
- *      is never sent (the last ring's layer gone in its own press) leaves nothing that holds a fresh key; a press of another
- *      button while one from before is down is held back.
+ *      is never sent (the last ring's layer gone in its own press) leaves nothing that holds a fresh key, nor the clock's
+ *      redraw (delta 6); a press of another button while one from before is down is held back.
  *  10. The fence's two rules, where no list of what a key means would look (REV-TOUR2 delta 5): Esc held on Build's category
  *      steps up once and on a popover closes it alone; Enter held while the land office prices a pick, or while Random spot
  *      measures, buys and founds nothing when the answer lands; a double-click on "+ 13 more", a letter's head, the console's
  *      knob or the map key's head acts once, its second click landing on nothing the first one showed; presses on the tour's
  *      shade leave no filter on it; and the bench routes the pointer and the keyboard as JavaFX does: a click to what the
- *      pointer was on before its release, a second button's press to the first's node, the search typed a key at a time.
+ *      pointer was on before its release and the press's node (what it hung from, where the release took it out: delta 6),
+ *      a second button's press to the first's node, the search typed a key at a time.
  *   Where cbs.tour.pictures names a folder, section 5 writes a PNG of every card, section 4 one of the offer, and sections 1 to 3
  *   the first five minutes: the founding page as it opens, the opening policies with the defaults button, the advice box at
  *   the founding month and on the played city.
@@ -2222,6 +2223,7 @@ public class FirstHourCheck {
             double[] last = RING.at(b);
             if (last == null) last = new double[] {0, 0};
             b.clickAt(last[0], last[1], 1);
+            boolean held = b.pressHeld();
             quietly(() -> { b.clock(false, 0); return null; });
             String s0 = b.screen();
             quietly(() -> { b.key(KeyCode.DIGIT1); return null; });
@@ -2229,6 +2231,8 @@ public class FirstHourCheck {
             quietly(() -> { b.key(KeyCode.DIGIT2); return null; });
             String s2 = b.screen();
             check("fixture: a click in the last card's ring ends the tour, and the rail's 1 opens its first page", !b.tourUp() && !s1.equals(s0), s0 + " -> " + s1);
+            check("the last ring's release, sent to its layer out of the window, lets the window's press go before the pointer moves: the clock draws the months",
+                    !held, "press held " + held);
             check("after the last ring's layer went in its own press, no button counts as down: the next fresh key, 2, opens the rail's second page",
                     !s2.equals(s1), s1 + " -> " + s2);
             b.pressOnly(ring[0], ring[1], javafx.scene.input.MouseButton.PRIMARY);
@@ -2338,17 +2342,18 @@ public class FirstHourCheck {
 
         // 3. The land office's buy box: Enter goes down while a pick is priced, the quote lands, the repeats buy nothing.
         b.toGround();
-        double owned = b.landOwned();
+        double owned = b.landOwned(), debt = b.cityDebt();
         was = b.heldBack();
         boolean pricing = b.pickLandEnterDown();
         check("fixture: a block of an offer picked on the land office's map, Enter down while it is priced", pricing);
         String office = b.screen();
-        b.until(WAIT_MS, () -> !b.pricing());
-        check("fixture: the price lands and the buy box shows it", !b.pricing());
+        b.until(WAIT_MS, b::quoteReady);
+        check("fixture: the price lands, the offer is read, and the buy box holds a quote Enter would act on", b.quoteReady());
         b.keyRepeatsThenUp(KeyCode.ENTER, HELD_PRESSES - 1);
-        check("Enter held through the land office's pricing: its repeats, once the price is in, buy nothing and borrow nothing, held back",
-                b.landOwned() == owned && b.screen().equals(office) && b.heldBack() > was,
-                "owned " + owned + " -> " + b.landOwned() + ", " + office + " -> " + b.screen() + ", held back " + (b.heldBack() - was));
+        check("Enter held through the land office's pricing: its repeats, once the quote is in, buy nothing and borrow nothing, held back",
+                b.landOwned() == owned && b.cityDebt() == debt && b.screen().equals(office) && b.heldBack() > was,
+                "owned " + owned + " -> " + b.landOwned() + ", debt " + debt + " -> " + b.cityDebt() + ", " + office + " -> " + b.screen()
+                        + ", held back " + (b.heldBack() - was));
 
         toFounding(b);
         // 8. The search typed a key at a time: every character a KEY_TYPED, as a keyboard sends it.
@@ -2370,16 +2375,16 @@ public class FirstHourCheck {
         check("Enter held through Random spot's measuring: its repeats, once Found is ready, found no city: the founding page stands, held back",
                 b.screen().equals(page) && !b.tourUp() && b.heldBack() > was, b.screen() + ", tour " + b.tourUp() + ", held back " + (b.heldBack() - was));
 
-        // 8. Found the city's page goes in its own release: the click goes with the button, out of the window, as the scene sends it.
+        // 8. Found the city's page goes in its own release: the scene hands the press to what the page hung from, so the click goes to the scene.
         double[] found = POPUP_ON.now(b) ? null : b.buttonAt(FOUND_IT);
         if (found != null) {
             b.listen();
             quietly(() -> { b.clickAt(found[0], found[1], 1); return null; });
             b.until(WAIT_MS, () -> POPUP_ON.now(b));
             List<String> heard = b.heard();
-            check("the bench sends a click to what the pointer was on before its release, as the scene does: Found the city clicked, its page gone with "
-                    + "its release, the click goes with the button, out of the window, not to the scene", POPUP_ON.now(b) && heard.stream().noneMatch(h -> h.startsWith("MOUSE_CLICKED")),
-                    b.screen() + ", " + heard);
+            check("the bench sends a click as the scene does: Found the city clicked, its page gone with its release, the press goes to what the page "
+                    + "hung from, and the click to the scene", POPUP_ON.now(b) && heard.stream().filter(h -> h.startsWith("MOUSE_CLICKED")).toList()
+                    .equals(List.of("MOUSE_CLICKED the scene")), b.screen() + ", " + heard);
         }
 
         // 1. and 8. "+ 13 more" on the opening policies opens the rest of the sectors under the pointer.
