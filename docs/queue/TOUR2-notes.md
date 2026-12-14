@@ -644,3 +644,51 @@ Red by one-site mutations (Tour.java copied, javac apart in /tmp, resizedWalk by
 Checks: resizedWalk alone on the laptop, 0 red, the four windows about 5 s of it. FirstHourCheck and DemoCapCheck on the
 laptop, green (282 s, 88 s). The box pick on 5636460b7, 27 harnesses, green; FirstHourCheck 225 s and DemoCapCheck
 50 s beside CUR1's two checks (27 s at review 8: the box's load, not the walk).
+
+## Review 10 (REV-TOUR2 delta 10 on dadd82b82): FIX, 1 P1 + 2 P2, closed by one class check
+
+1. [x] P1 the card's foot reflows. Tour.Foot replaces the foot's HBox. The dots and the buttons share one row where they
+   fit. Where they do not, the buttons go on a row of their own under the dots, at the right. Where even the two buttons
+   do not fit side by side, each takes a row. At 640 x 480 the 340 px card for automatic building, still off, had
+   "Turn it on" at x 581 to 686, past the window.
+   The class check found one more of the kind: at 400 x 300 the rail card (376 px wide, centred, 11 entries) was taller
+   than the window, its Next past the window's foot. A card taller than the room now puts its words and body in a
+   scroller between its head and its buttons (cramp; put back before each placing, uncramp). The head and the buttons
+   stay whole in the window.
+2. [x] P2 the walk set automatic building once, and pressed by Button.fire(). It is gone, and the class check below
+   replaces it.
+3. [x] P2 a ring is drawn only where the middle of its opening (pressRoom) lies wholly in the window. A sliver of a
+   control at the window's edge gets no ring, and its card moves on by its own button. Review 9's clip to the window stays:
+   a control partly in the window is ringed round what shows.
+
+The class check (FirstHourCheck.smallWindows, in resizedWalk; it replaces review 9's walk). Windows: 800 x 600, 1024 x 640,
+640 x 480, 400 x 300, and an odd one, ODD_HIGH = 501 tall. The odd one is as wide as leaves SLIVER = 2 px of the borrow
+card's rail button in the window: 1156 on the laptop, worked out from where the button lies at 800 x 600. In each window
+the tour runs from its first card twice, with automatic building set off and then on (FirstHourBench.tourFromStart, one
+turn). At each of the 80 cards:
+- every control (the buttons, the ×, automatic building's switch) lies wholly in the window, and the scene's picking at
+  its middle finds it (FirstHourBench.step reads it all in one turn);
+- nothing on the card runs past the window or is cut short (faultsOn);
+- a ring has its opening's middle wholly in the window and off the card, except at 400 x 300, where a fixture line holds
+  that the card does lie over it;
+- a press by coordinates moves the tour on: in that middle, or on the main button where there is no ring
+  (FirstHourBench.pressOnce, through deepAt, which now finds nothing outside the window).
+
+Red by one-site mutations (Tour.java copied, javac apart in /tmp, resizedWalk by a driver), each in the class check:
+- the old foot (the HBox back): red at 640 x 480 and 400 x 300 with automatic building off ("Turn it on past the window").
+  Forcing Foot to one row was no mutation: Foot lays the buttons from the right, so they would cover the dots instead.
+- slivers kept: red at 1156 x 501 (the borrow, rules and rail rings, 11.6 px wide at x -5).
+- no scroller for a tall card: red at 400 x 300 (the rail card's Next and words past the window).
+- review 9's three, again: no docking red at 640 x 480; the card's body taking every press red at 400 x 300 ("did not
+  move the tour on"). With no clip, the 400 x 300 fixture line goes red instead, since no ring is drawn there at all:
+  without the clip, the suppression of item 3 drops every ring whose control is only partly in the window.
+- I left out a radius cap in inOpening that I tried (JavaFX caps the arc at half a short side). Once slivers get no ring,
+  no ring in the game is small enough for it to matter, so no fixture could show it red.
+
+A correction to review 9: "the four windows about 5 s of it" was wrong. Those timestamps came from buffered output.
+Measured now with nanoTime: a resize costs about 2.5 s on the laptop, a start from the menu 0.7 s and a pressAt 0.19 s, so
+review 9's walk was about 19 s. The class check is 18 s on the laptop (five resizes, 12 s of it, which the game's own
+relayout costs).
+
+Checks: resizedWalk alone on the laptop, 0 red. FirstHourCheck, DemoCapCheck and LaunchNoteCheck on the laptop, green
+(265 s, 68 s, 37 s; FirstHourCheck was 282 s at review 9).

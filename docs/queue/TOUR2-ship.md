@@ -27,9 +27,9 @@ on 22af66062, the box quiet; with section 10 (the fence's two rules, one fixture
 under main's), 166 s on the box beside CUR1's two checks; with review 7's corner (the tour replayed to its last
 card: section 9 19 s to 30 s on the laptop, replacing nothing), 186 s on the box beside CUR1's and MKT1's four
 checks, on 0.9.336; review 8 took the replay out for eight clicks on the ring's line and corners (section 9 25 s on
-the laptop), 178 s on the box beside 26 picked checks; review 9's four small windows in resizedWalk (about 5 s on the
-laptop, on its own city, paid for by review 8's 5 s), 225 s on the box beside CUR1's two checks (DemoCapCheck 50 s there
-against 27 s). Laptop on main 89589fa9c: DemoCapCheck
+the laptop), 178 s on the box beside 26 picked checks; reviews 9 and 10's class check in resizedWalk (five small
+windows, automatic building off and on, 80 cards pressed by coordinates: 18 s on the laptop, replacing review 9's
+four-window walk of about 19 s), FirstHourCheck 265 s on the laptop against 282 s at review 9. Laptop on main 89589fa9c: DemoCapCheck
 115 s on main, 117 s here. No harness added.
 
 ## pending
