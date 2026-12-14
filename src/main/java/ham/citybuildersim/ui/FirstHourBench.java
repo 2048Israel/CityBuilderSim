@@ -693,6 +693,84 @@ public final class FirstHourBench {
         return b.getText() != null && !b.getText().isEmpty() ? b.getText() : b.getAccessibleText();
     }
 
+    /** A control of the tour's card: its name (a button's words, the × by its name, the switch as Tour.SWITCH_ID) and its box in the scene. */
+    public record CardControl(String name, double[] box) {}
+
+    /**
+     * The card on show as a press would meet it, read in one turn: its id, the ring and the card's boxes (null where none), what is
+     * wrong with the card (faultsOn), its controls, the control the scene picks under each one's middle (in the same order, null for
+     * none), and what the scene picks at the ring's middle (describe).
+     */
+    public record Step(String stop, double[] ring, double[] card, List<String> faults, List<CardControl> controls, List<String> underMiddles, String ringLands) {}
+
+    /** The card on show, as Step reads it. */
+    public Step step() throws Exception {
+        return read(() -> {
+            Tour t = ui.tour;
+            VBox c = t.card();
+            javafx.scene.shape.Rectangle r = t.ring();
+            double[] ring = r != null && r.isVisible() ? new double[] {r.getX(), r.getY(), r.getWidth(), r.getHeight()} : null;
+            List<CardControl> controls = new ArrayList<>();
+            List<String> under = new ArrayList<>();
+            if (c != null) walk(c, n -> {
+                String name = n instanceof Button b ? nameOf(b) : Tour.SWITCH_ID.equals(n.getId()) ? Tour.SWITCH_ID : null;
+                if (name == null || !visible(n)) return;
+                Bounds b = n.localToScene(n.getLayoutBounds());
+                controls.add(new CardControl(name, box(b)));
+                under.add(controlAt(c, b.getCenterX(), b.getCenterY()));
+            });
+            Node lands = ring == null ? null : deepAt(ring[0] + ring[2] / 2, ring[1] + ring[3] / 2);
+            FirstHour.Card s = t.onShow();
+            return new Step(s == null ? null : s.id(), ring, c == null ? null : box(c.localToScene(c.getLayoutBounds())), c == null ? List.of() : faultsOn(c),
+                    controls, under, lands == null ? null : describe(lands));
+        });
+    }
+
+    /** The card's control a press at this point of the scene lands in, by the scene's picking (deepAt): a button's name, Tour.SWITCH_ID, or null. */
+    private String controlAt(Node card, double x, double y) {
+        for (Node n = deepAt(x, y); n != null && n != card; n = n.getParent()) {
+            if (n instanceof Button b) return nameOf(b);
+            if (Tour.SWITCH_ID.equals(n.getId())) return Tour.SWITCH_ID;
+        }
+        return null;
+    }
+
+    /**
+     * The tour from its first card in one turn, as the menu's Tutorial starts it, with the clock stopped at its slowest step and
+     * automatic building on or off as a fixture sets it (no decision logged): the state the cards are drawn for.
+     */
+    public void tourFromStart(boolean auto) throws Exception {
+        act(() -> {
+            ui.speedIndex = 0;
+            ui.setClockRunning(false);
+            ui.game.getAutoBuilder().setOn(auto, null);
+            if (ui.tour.up()) ui.tour.skip();
+            ui.tour.start();
+        });
+    }
+
+    /** A press, its release and its click at this point of the scene, as pressAt delivers them, with one pass of the window's layout after for its wait. */
+    public void pressOnce(double x, double y) throws Exception {
+        FollowBench.fx(() -> { gesture(x, y, javafx.scene.input.MouseButton.PRIMARY, 1); return null; });
+        FollowBench.fx(() -> {
+            Scene sc = stage.getScene();
+            if (sc != null) {
+                sc.getRoot().applyCss();
+                sc.getRoot().layout();
+            }
+            return null;
+        });
+    }
+
+    /** The first laid node with this id under the window's own layers, its whole box in the scene, out of the window or not; null where none is laid. */
+    public double[] laidBoxOf(String id) throws Exception {
+        return read(() -> {
+            Node[] hit = {null};
+            walk(ui.windowStack.getChildren().get(0), n -> { if (hit[0] == null && id.equals(n.getId()) && Tour.laid(n)) hit[0] = n; });
+            return hit[0] == null ? null : box(hit[0].localToScene(hit[0].getLayoutBounds()));
+        });
+    }
+
     /** The tour card's button with these words pressed (Next, Turn it on, Start the city, Show me, Skip, the × by its name Skip tour). */
     public void tourPress(String words) throws Exception {
         act(() -> {
@@ -1409,6 +1487,7 @@ public final class FirstHourBench {
 
     /** The deepest node of the window's own layers on show at this point that takes a pointer, the last drawn first, as the scene picks. */
     private Node deepAt(double x, double y) {
+        if (x < 0 || y < 0 || x >= ui.windowStack.getWidth() || y >= ui.windowStack.getHeight()) return null;     // out of the window: no pointer press lands there (REV-TOUR2 delta 10)
         List<Node> layers = ui.windowStack.getChildren();
         for (int i = layers.size() - 1; i >= 0; i--) {
             Node hit = pick(layers.get(i), x, y);

@@ -8,6 +8,7 @@ import javafx.event.EventHandler;
 import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
+import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -778,15 +779,92 @@ final class Tour {
         return row;
     }
 
-    /** The card's foot: the dots at its left, its buttons at its right (the quiet one first, where it has one). */
-    private static HBox foot(Node dots, Button quietOne, Button main) {
-        Region push = new Region();
-        HBox.setHgrow(push, Priority.ALWAYS);
-        HBox row = new HBox(10, dots, push);
-        if (quietOne != null) row.getChildren().add(quietOne);
-        row.getChildren().add(main);
-        row.setAlignment(Pos.CENTER_LEFT);
-        return row;
+    /** The card's foot: the dots at its left, its buttons at its right (the quiet one first, where it has one), reflowed as the card's width needs (Foot). */
+    private static Foot foot(Node dots, Button quietOne, Button main) {
+        return new Foot(dots, quietOne == null ? List.of(main) : List.of(quietOne, main));
+    }
+
+    /**
+     * The card's foot laid for its width: the dots at the left and the buttons at the right on one row where they fit; where they do
+     * not, the buttons on a row of their own under the dots, at the right; and where even the buttons do not fit side by side, each on
+     * a row of its own. A card narrowed beside a control (CARD_NARROWEST) with both of automatic building's choices on it had its
+     * main button past its edge and past the window's (REV-TOUR2 delta 10).
+     */
+    private static final class Foot extends Pane {
+        /** The space between the dots and the buttons, and between two buttons or two rows (px): the HBox's it replaced. */
+        private static final double SPACE = 10;
+        private final Node dots;
+        private final List<Button> buttons;
+
+        Foot(Node dots, List<Button> buttons) {
+            this.dots = dots;
+            this.buttons = buttons;
+            getChildren().add(dots);
+            getChildren().addAll(buttons);
+        }
+
+        @Override public Orientation getContentBias() { return Orientation.HORIZONTAL; }
+
+        private double buttonsWide() {
+            double w = SPACE * (buttons.size() - 1);
+            for (Button b : buttons) w += b.prefWidth(-1);
+            return w;
+        }
+
+        private double tallest() {
+            double h = 0;
+            for (Button b : buttons) h = Math.max(h, b.prefHeight(-1));
+            return h;
+        }
+
+        /** The rows at this inner width (-1: any): 1, the dots and the buttons; 2, the buttons under the dots; more, each button on its own. */
+        private int rows(double w) {
+            if (w < 0 || dots.prefWidth(-1) + SPACE + buttonsWide() <= w + .5) return 1;
+            return buttonsWide() <= w + .5 ? 2 : 1 + buttons.size();
+        }
+
+        @Override protected double computeMinWidth(double h) {
+            double m = dots.prefWidth(-1);
+            for (Button b : buttons) m = Math.max(m, b.prefWidth(-1));
+            return snappedLeftInset() + m + snappedRightInset();
+        }
+
+        @Override protected double computePrefWidth(double h) { return snappedLeftInset() + dots.prefWidth(-1) + SPACE + buttonsWide() + snappedRightInset(); }
+
+        @Override protected double computeMinHeight(double w) { return computePrefHeight(w); }
+
+        @Override protected double computePrefHeight(double w) {
+            int rows = rows(w < 0 ? -1 : w - snappedLeftInset() - snappedRightInset());
+            double dh = dots.prefHeight(-1), bh = tallest();
+            double h = rows == 1 ? Math.max(dh, bh) : rows == 2 ? dh + SPACE + bh : dh + buttons.size() * (SPACE + bh);
+            return snappedTopInset() + h + snappedBottomInset();
+        }
+
+        @Override protected void layoutChildren() {
+            double x0 = snappedLeftInset(), y = snappedTopInset(), w = getWidth() - x0 - snappedRightInset();
+            double dw = dots.prefWidth(-1), dh = dots.prefHeight(-1), bh = tallest();
+            int rows = rows(w);
+            double line = rows == 1 ? Math.max(dh, bh) : dh;
+            dots.resizeRelocate(x0, y + (line - dh) / 2, dw, dh);
+            if (rows > 2) {
+                for (Button b : buttons) {
+                    y += (b == buttons.get(0) ? line : bh) + SPACE;
+                    double bw = Math.min(b.prefWidth(-1), w), h = b.prefHeight(-1);
+                    b.resizeRelocate(x0 + w - bw, y + (bh - h) / 2, bw, h);
+                }
+                return;
+            }
+            if (rows == 2) {
+                y += line + SPACE;
+                line = bh;
+            }
+            double x = x0 + w - buttonsWide();
+            for (Button b : buttons) {
+                double bw = b.prefWidth(-1), h = b.prefHeight(-1);
+                b.resizeRelocate(x, y + (line - h) / 2, bw, h);
+                x += bw + SPACE;
+            }
+        }
     }
 
     /** The words as a label that wraps and is never cut short. */
@@ -828,7 +906,41 @@ final class Tour {
                 + " -fx-border-color: " + Palette.CONTROL_EDGE + "; -fx-border-radius: 14; -fx-border-width: 1.2;"
                 + " -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 18, 0, 0, 4);");
         layer.getChildren().set(2, c);
+        cramped = null;
         return c;
+    }
+
+    /** The card's middle (its words and body) in a scroller, where a window too short for the whole card has put it (REV-TOUR2 delta 10); null while it is not. */
+    private ScrollPane cramped;
+
+    /** The card's middle put back in the card as it was built, so place() measures the whole card. */
+    private void uncramp() {
+        if (cramped == null) return;
+        VBox middle = (VBox) cramped.getContent();
+        List<Node> parts = new ArrayList<>(middle.getChildren());
+        middle.getChildren().clear();
+        int at = card.getChildren().indexOf(cramped);
+        card.getChildren().remove(at);
+        card.getChildren().addAll(at, parts);
+        cramped = null;
+    }
+
+    /** The card's middle, between its head and its foot, in a scroller that takes what height the card is given less theirs: the head and the buttons stay whole. */
+    private void cramp() {
+        List<Node> kids = card.getChildren();
+        if (cramped != null || kids.size() < 3) return;
+        List<Node> parts = new ArrayList<>(kids.subList(1, kids.size() - 1));
+        kids.removeAll(parts);
+        ScrollPane sp = new ScrollPane(new VBox(card.getSpacing(), parts.toArray(Node[]::new)));
+        sp.setFitToWidth(true);
+        sp.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        sp.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        sp.setMinHeight(0);
+        sp.setFocusTraversable(false);
+        sp.setStyle("-fx-background: transparent; -fx-background-color: transparent; -fx-padding: 0;");
+        VBox.setVgrow(sp, Priority.ALWAYS);
+        kids.add(1, sp);
+        cramped = sp;
     }
 
     /* ----- placing ----- */
@@ -849,6 +961,8 @@ final class Tour {
         }
         ringBox = target == null ? null
                 : new BoundingBox(target.getMinX() - RING_PAD, target.getMinY() - RING_PAD, target.getWidth() + 2 * RING_PAD, target.getHeight() + 2 * RING_PAD);
+        // A sliver of a control at the window's edge: the middle of its opening not wholly in the window, so no ring, and the card moves on by its own button (REV-TOUR2 delta 10).
+        if (ringBox != null && !within(pressRoom(ringBox), w, h)) ringBox = null;
 
         Rectangle all = new Rectangle(0, 0, w, h);
         Shape next = all;
@@ -880,6 +994,7 @@ final class Tour {
             offerStacked = room < OFFER_WIDTH;
             buildOffer();
         }
+        uncramp();
         double first = mode == Mode.OFFER ? OFFER_WIDTH : widthOf(cards.get(index));
         double[] at = ringBox == null ? null : beside(w, h, ringBox, first);
         if (at == null && ringBox != null) at = docked(w, h, ringBox, Math.min(first, room));     // a small window: over the ring, off its opening's middle (REV-TOUR2 delta 9)
@@ -888,7 +1003,13 @@ final class Tour {
             double wide = Math.min(first, room);
             card.setPrefWidth(wide);
             card.applyCss();
-            double tall = card.prefHeight(wide);
+            double tall = card.prefHeight(wide), most = Math.max(0, h - 2 * MARGIN);
+            if (tall > most + .5 && mode == Mode.STOP) {
+                // A window shorter than the card: its middle scrolls, its head and its buttons stay in the window (REV-TOUR2 delta 10).
+                cramp();
+                card.applyCss();
+                tall = most;
+            }
             at = new double[] {(w - wide) / 2, (h - tall) / 2, wide, tall};
         }
         card.setPrefWidth(at[2]);
@@ -949,6 +1070,11 @@ final class Tour {
     static Bounds pressRoom(Bounds ring) {
         double w = Math.min(PRESS_ROOM, ring.getWidth() - RING_WIDTH), h = Math.min(PRESS_ROOM, ring.getHeight() - RING_WIDTH);
         return new BoundingBox(ring.getMinX() + (ring.getWidth() - w) / 2, ring.getMinY() + (ring.getHeight() - h) / 2, Math.max(0, w), Math.max(0, h));
+    }
+
+    /** Whether a box lies wholly in a window of this size. */
+    static boolean within(Bounds b, double w, double h) {
+        return b.getMinX() >= -1e-6 && b.getMinY() >= -1e-6 && b.getMaxX() <= w + 1e-6 && b.getMaxY() <= h + 1e-6;
     }
 
     /** How much of a box a card at (x, y) of this size covers (px squared). */
