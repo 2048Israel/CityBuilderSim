@@ -110,6 +110,11 @@ import java.util.function.Supplier;
  *      steel stood there at up to 2.41 of its chain), and from the month a
  *      berth stands; the nations' January and every other good's band are
  *      as before MA2 to the bit.
+ *  17. JANUARY PREPARATION: part or all of the national chain is calculated
+ *      in earlier months and used in January, with the same result as a fresh
+ *      solve. A changed site or berth still prices the live year until then.
+ *      Absent data, another year, a replaced warm start and the cache are
+ *      each caused, as is a refused restore that leaves preparation intact.
  *
  * Every fixture causes its condition: the city's volumes are shares of the
  * good's own world use, a seed is drawn so that two worlds differ, a save is
@@ -327,6 +332,7 @@ public class WorldMarketCheck {
         theGuard(sc);
         theCopperCharge(sc);
         theManufacturesHeld(sc);
+        thePreparation(sc);
     }
 
     /* =====================================================================
@@ -1890,6 +1896,122 @@ public class WorldMarketCheck {
             if (!same(a.millPrice(g, nation), b.millPrice(g, nation)) || !same(a.buyerPrice(g, nation), b.buyerPrice(g, nation))) return false;
         }
         return true;
+    }
+
+    /* =====================================================================
+       17. JANUARY PREPARATION
+       ===================================================================== */
+
+    /** The live national result and the city's bands, all compared to the bit. */
+    private static boolean sameMarket(WorldMarket a, WorldMarket b) {
+        if (a.solvedYear() != b.solvedYear() || !same(a.savedPrices(), b.savedPrices())
+                || !same(a.savedScales(), b.savedScales()) || !same(bands(a), bands(b))) return false;
+        for (Good g : a.base().goods()) if (a.passes(g) != b.passes(g)) return false;
+        return true;
+    }
+
+    static void thePreparation(Scope sc) {
+        out.println("--- January preparation stays private and matches a fresh solve (" + sc.name + ") ---");
+        Nations path = new Nations(sc.data, Nations.Path.RANDOM, BASE_SEED);
+        WorldMarket prepared = new WorldMarket(sc.base, path);
+        WorldMarket peer = new WorldMarket(sc.base, path);
+        WorldMarket bare = sc.market(Nations.Path.RANDOM, BASE_SEED);
+        // A new Nations has worked out the path through the last year of its people series.
+        int warm = Nations.PEOPLE_LAST_YEAR;
+        int february = PolicyDates.monthOf(warm, 2);
+        int march = PolicyDates.monthOf(warm, 3);
+        int goods = sc.base.goods().size(), portion = Math.ceilDiv(goods, 11);
+
+        WorldMarket.forgetSolves();
+        prepared.solveYear(warm);
+        bare.solveYear(warm);
+        boolean absent = !path.hasYear(warm + 1);
+        prepared.advanceNextYear(february);
+        assertTrue("preparation with the target year's path absent leaves that year unread",
+                absent && !path.hasYear(warm + 1) && prepared.preparation().goods() == 0 && sameMarket(prepared, bare));
+        path.year(1, warm + 1);
+        peer.advanceNextYear(february);
+        assertTrue("an unsolved market leaves preparation empty even with the path year ready",
+                path.hasYear(warm + 1) && peer.solvedYear() == -1 && peer.preparation().goods() == 0);
+
+        peer.solveYear(warm);
+        prepared.advanceNextYear(march);
+        WorldMarket.Preparation partial = prepared.preparation();
+        assertTrue("one ordinary month prepares one portion, hidden from the warm market's year, prices, scales, passes and bands",
+                partial.goods() == portion && portion > 0 && portion < goods && !partial.published().getAsBoolean() && sameMarket(prepared, bare));
+        prepared.advanceNextYear(march);
+        prepared.solveYear(warm);
+        boolean refused = !prepared.restore(warm, new double[0], prepared.savedScales());
+        assertTrue("a second advance in March, a same-year solve and a refused restore leave that portion and the live market alone",
+                refused && prepared.preparation().goods() == portion && sameMarket(prepared, bare));
+
+        double[] oldBands = bands(prepared);
+        for (WorldMarket m : new WorldMarket[] {prepared, bare, peer}) m.setSite(51.9, 4.5, false);
+        double[] dryBands = bands(prepared);
+        boolean moved = !same(oldBands, dryBands) && sameMarket(prepared, bare);
+        for (WorldMarket m : new WorldMarket[] {prepared, bare, peer}) m.setBerth(true);
+        assertTrue("while preparation is private, moving the site and opening a berth change the bands of the warm year",
+                moved && !same(dryBands, bands(prepared)) && sameMarket(prepared, bare) && !partial.published().getAsBoolean());
+        peer.advanceNextYear(march);
+        WorldMarket.Preparation peerWork = peer.preparation();
+        assertTrue("a second market can still prepare the same target from the same warm prices before January", peerWork.goods() == portion);
+
+        warm++;
+        bare.solveYear(warm);
+        WorldMarket cached = new WorldMarket(sc.base, path);
+        cached.setSite(51.9, 4.5, true);
+        boolean cachedWarm = cached.restore(warm - 1, prepared.savedPrices(), prepared.savedScales());
+        cached.advanceNextYear(march);
+        boolean skipped = cached.preparation().goods() == 0;
+        cached.solveYear(warm);
+        peer.solveYear(warm);
+        assertTrue("January's cached answer skips new preparation and takes precedence over a portion already prepared",
+                cachedWarm && skipped && !peerWork.published().getAsBoolean() && sameMarket(cached, bare) && sameMarket(peer, bare));
+        WorldMarket.forgetSolves();
+        prepared.solveYear(warm);
+        assertTrue("January uses the actual partial prices and finishes the chain to the bit at the changed site and berth",
+                partial.published().getAsBoolean() && sameMarket(prepared, bare));
+
+        path.year(1, warm + 1);
+        for (int month = 2; month <= 12; month++) prepared.advanceNextYear(PolicyDates.monthOf(warm, month));
+        WorldMarket.Preparation full = prepared.preparation();
+        assertTrue("the preceding ordinary months finish the whole chain and the warm result stays live through December",
+                full.goods() == goods && !full.published().getAsBoolean() && sameMarket(prepared, bare));
+        warm++;
+        bare.solveYear(warm);
+        WorldMarket.forgetSolves();
+        prepared.solveYear(warm);
+        assertTrue("January publishes the fully prepared prices and gives the same scales, passes and bands as the fresh solve",
+                full.published().getAsBoolean() && sameMarket(prepared, bare));
+
+        path.year(1, warm + 1);
+        prepared.advanceNextYear(PolicyDates.monthOf(warm, 2));
+        WorldMarket.Preparation replaced = prepared.preparation();
+        double[] prices = prepared.savedPrices(), scales = prepared.savedScales();
+        int first = sc.base.chain.order[0];
+        prices[first * path.count() + sc.base.traded[first].makers[0]] *= 1.01;
+        scales[first] *= 1.01;
+        boolean restored = prepared.restore(warm, prices, scales) && bare.restore(warm, prices, scales);
+        assertTrue("restoring different warm prices and scales in the same year discards the portion prepared from the old ones",
+                replaced.goods() == portion && restored && prepared.preparation().goods() == 0 && sameMarket(prepared, bare));
+        warm++;
+        bare.solveYear(warm);
+        WorldMarket.forgetSolves();
+        prepared.solveYear(warm);
+        assertTrue("the next solve uses the restored start and agrees to the bit with a fresh solve from it",
+                !replaced.published().getAsBoolean() && sameMarket(prepared, bare));
+
+        path.year(1, warm + 2);
+        prepared.advanceNextYear(PolicyDates.monthOf(warm + 1, 2));
+        boolean wrongMonth = prepared.preparation().goods() == 0;
+        prepared.advanceNextYear(PolicyDates.monthOf(warm, 2));
+        WorldMarket.Preparation wrongYear = prepared.preparation();
+        bare.solveYear(warm + 2);
+        WorldMarket.forgetSolves();
+        prepared.solveYear(warm + 2);
+        assertTrue("a month outside the live year prepares nothing, and a solve skipping a year discards the actual portion for the intervening year",
+                wrongMonth && wrongYear.goods() == portion && !wrongYear.published().getAsBoolean()
+                        && prepared.preparation().goods() == 0 && sameMarket(prepared, bare));
     }
 
 }

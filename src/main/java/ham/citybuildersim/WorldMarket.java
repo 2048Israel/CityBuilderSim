@@ -1156,13 +1156,17 @@ public final class WorldMarket {
     static final class Work {
         final double[] u, a, phi, h, x, g, lnMake;
         final Accel accel;
+        private final boolean preparing;
         /** The plain step from the last pass whose error was a number, and whether there is one: what the guard puts back (see solve). */
         double[] good;
         boolean have;
         /** The worst clearing error and the level error at the last pass, for the log. */
         double worst, levelError;
 
-        Work(int n) {
+        Work(int n) { this(n, false); }
+
+        private Work(int n, boolean preparing) {
+            this.preparing = preparing;
             u = new double[n];
             a = new double[n];
             phi = new double[n];
@@ -1270,11 +1274,13 @@ public final class WorldMarket {
             work.levelError = levelError;
             if (fMax <= fHigh && fMin >= fLow && levelError <= tol) break;
             if (pass >= SOLVE_MAX_PASSES) {
+                if (work.preparing) return -1;
                 System.out.println("WorldMarket: " + t.key + " stopped at " + SOLVE_MAX_PASSES + " sweeps, clearing error " + worst + ", level error " + levelError);
                 break;
             }
             double size = Math.max(worst, levelError);
             if (!Double.isFinite(size)) {
+                if (work.preparing) return -1;
                 if (work.have) System.arraycopy(work.good, 0, x, 0, dim);
                 else Arrays.fill(x, 0, dim, 0);
                 work.have = false;
@@ -1779,6 +1785,10 @@ public final class WorldMarket {
     private int[] passes;
     private int year = -1;
     private long solveNanos;
+    private YearSolve pending;
+    private Work preparationWork;
+    private int lastPreparationMonth;
+    private boolean preparationAborted;
     private double[][] price, demand, supply, elastic, aSolved, phiSolved;
     private Fill[] fills;
     private boolean fillsFresh;
@@ -1877,6 +1887,92 @@ public final class WorldMarket {
 
     /* ----- the January solve ----- */
 
+    /** The national chain's working prices, scales and input costs, in dependency order. */
+    private final class YearSolve {
+        final SolveKey key;
+        final double[] growth, prices, scales;
+        final int[] sweeps;
+        final double[][] seen = new double[goodCount][];
+        int next;
+        long preparationNanos;
+
+        YearSolve(SolveKey key, double[] growth, double[] prices, double[] scales, int[] sweeps) {
+            this.key = key;
+            this.growth = growth;
+            this.prices = prices;
+            this.scales = scales;
+            this.sweeps = sweeps;
+        }
+
+        /** Finishes each good before its children read it. False if preparation encounters a diagnostic. */
+        boolean advance(int goods, Work scratch) {
+            WorldChain chain = base.chain;
+            int stop = Math.min(chain.order.length, next + goods);
+            for (; next < stop; next++) {
+                int gi = chain.order[next];
+                Traded t = base.traded[gi];
+                double target = level(nations, priceIdx[base.ownLevelGood(gi)], key.year(), baseYearRead());
+                double[] slice = new double[n];
+                System.arraycopy(prices, gi * n, slice, 0, n);
+                if (!chain.made(gi)) {
+                    // Last year's anchor move: the saved prices are last year's anchored ones, their mean over last year's level.
+                    double xStart = 0;
+                    if (key.warmYear() >= 0) {
+                        double mean = 0;
+                        for (int i : t.makers) mean += t.w[i] * slice[i];
+                        double move = log(mean / level(nations, priceIdx[gi], key.warmYear(), baseYearRead()));
+                        xStart = Double.isFinite(move) ? move : 0;
+                        base.moveOntoLevel(gi, slice, scales, gi, target);
+                    }
+                    sweeps[gi] = solve(t, growth, null, true, target, SOLVE_TOL, slice, scales, gi, scratch);
+                    if (sweeps[gi] < 0) return false;
+                    base.anchor(gi, slice, scales, gi, target, xStart);
+                } else {
+                    boolean ownPart = chain.own[gi] > 0;
+                    if (key.warmYear() >= 0 && ownPart) base.moveOntoLevel(gi, slice, scales, gi, target);
+                    sweeps[gi] = ownPart ? solve(t, growth, null, true, target, SOLVE_TOL, slice, scales, gi, scratch) : 0;
+                    if (sweeps[gi] < 0) return false;
+                    base.price(gi, slice, prices, seen, nations, key.year(), false);
+                }
+                System.arraycopy(slice, 0, prices, gi * n, n);
+            }
+            return true;
+        }
+    }
+
+    private SolveKey solveKey(int target) {
+        long start = year < 0 ? 0 : fingerprint(phat, lambda);
+        return new SolveKey(base, nations.path(), nations.seed(), target, year, start);
+    }
+
+    /**
+     * Solves part of next January's national chain on the month's own thread. The year's figures are append-only in Nations.
+     * Wait until the path already has them, so preparing cannot extend the city's path. The anchor uses the reference site's legs.
+     */
+    void advanceNextYear(int month) {
+        if (month == lastPreparationMonth || year != Nations.yearOf(month) || CityCalendar.monthOfYear(month) == 1
+                || preparationAborted || (pending != null && pending.next == base.chain.order.length)) return;
+        lastPreparationMonth = month;
+        long t0 = System.nanoTime();
+        int target = year + 1;
+        if (!nations.hasYear(Math.max(target, baseYearRead()))) return;
+        // solveYear and restore discard pending before they can change the warm arrays.
+        SolveKey key = pending == null ? solveKey(target) : pending.key;
+        synchronized (SOLVES) {
+            if (SOLVES.containsKey(key)) return; // containsKey leaves the eviction order alone.
+        }
+        if (pending == null) {
+            pending = new YearSolve(key, growth(nations, target, baseYearRead(), n), phat.clone(), lambda.clone(), passes.clone());
+            if (preparationWork == null) preparationWork = new Work(n, true);
+        }
+        if (pending.advance(Math.ceilDiv(goodCount, 11), preparationWork)) {
+            pending.preparationNanos += System.nanoTime() - t0;
+        } else {
+            pending = null;
+            preparationAborted = true;
+        }
+    }
+
     /**
      * Solves every good for a year, from the last year solved (or from p-hat = 1 and lambda = 1 for the first), and reads the band structures at the
      * site. A year already solved is left alone. The answer is a pure function of (file, path, seed, year, the state it started from): a process-wide
@@ -1889,11 +1985,13 @@ public final class WorldMarket {
      */
     public void solveYear(int year) {
         if (year == this.year) return;
+        YearSolve prepared = pending;
+        pending = null;
+        preparationAborted = false;
         long t0 = System.nanoTime();
+        long preparationNanos = 0;
         double[] g = growth(nations, year, baseYearRead(), n);
-        int warm = this.year;
-        long start = warm < 0 ? 0 : fingerprint(phat, lambda);
-        SolveKey key = new SolveKey(base, nations.path(), nations.seed(), year, warm, start);
+        SolveKey key = solveKey(year);
         Solved hit;
         synchronized (SOLVES) {
             hit = SOLVES.get(key);
@@ -1903,35 +2001,17 @@ public final class WorldMarket {
             lambda = hit.scales().clone();
             passes = hit.passes().clone();
         } else {
-            // the chain's order: a root is solved and anchored, a made good is its inputs' cost plus its own part, and each is finished (copied into phat)
-            // before a good made of it reads it
-            WorldChain chain = base.chain;
-            double[][] seenCache = new double[goodCount][];
-            for (int gi : chain.order) {
-                Traded t = base.traded[gi];
-                double target = level(nations, priceIdx[base.ownLevelGood(gi)], year, baseYearRead());
-                double[] slice = new double[n];
-                System.arraycopy(phat, gi * n, slice, 0, n);
-                if (!chain.made(gi)) {
-                    // last year's anchor move: the saved prices are last year's anchored ones, their mean over last year's level
-                    double xStart = 0;
-                    if (warm >= 0) {
-                        double mean = 0;
-                        for (int i : t.makers) mean += t.w[i] * slice[i];
-                        double move = log(mean / level(nations, priceIdx[gi], warm, baseYearRead()));
-                        xStart = Double.isFinite(move) ? move : 0;
-                        base.moveOntoLevel(gi, slice, lambda, gi, target);
-                    }
-                    passes[gi] = solve(t, g, null, true, target, SOLVE_TOL, slice, lambda, gi, work);
-                    base.anchor(gi, slice, lambda, gi, target, xStart);
-                } else {
-                    boolean ownPart = chain.own[gi] > 0;
-                    if (warm >= 0 && ownPart) base.moveOntoLevel(gi, slice, lambda, gi, target);
-                    passes[gi] = ownPart ? solve(t, g, null, true, target, SOLVE_TOL, slice, lambda, gi, work) : 0;
-                    base.price(gi, slice, phat, seenCache, nations, year, false);
-                }
-                System.arraycopy(slice, 0, phat, gi * n, n);
+            YearSolve solve;
+            if (prepared != null && prepared.key.equals(key) && Arrays.equals(prepared.growth, g)) {
+                solve = prepared;
+                preparationNanos = prepared.preparationNanos;
+            } else {
+                solve = new YearSolve(key, g, phat, lambda, passes);
             }
+            solve.advance(goodCount, work);
+            phat = solve.prices;
+            lambda = solve.scales;
+            passes = solve.sweeps;
             synchronized (SOLVES) {
                 SOLVES.put(key, new Solved(phat.clone(), lambda.clone(), passes.clone()));
             }
@@ -1941,13 +2021,13 @@ public final class WorldMarket {
         deriveSolution();
         fillsFresh = false;
         refill();
-        solveNanos = System.nanoTime() - t0;
+        solveNanos = System.nanoTime() - t0 + preparationNanos;
     }
 
     /** The year solved, -1 before the first. */
     public int solvedYear() { return year; }
 
-    /** The time the last solveYear took, milliseconds (the cache's answer included). */
+    /** The time the last solveYear took, milliseconds, including any preparation it used. */
     public double lastSolveMillis() { return solveNanos / 1e6; }
 
     /** The sweeps a good's last solve took (0 for a good the market does not model or from the cache's answer's own count). */
@@ -2343,6 +2423,8 @@ public final class WorldMarket {
         if (year < Nations.FIRST_YEAR || prices == null || scales == null || prices.length != goodCount * n || scales.length != goodCount) return false;
         for (double p : prices) if (!(p > 0) || !Double.isFinite(p)) return false;
         for (double s : scales) if (!(s > 0) || !Double.isFinite(s)) return false;
+        pending = null;
+        preparationAborted = false;
         phat = prices.clone();
         lambda = scales.clone();
         gHat = growth(nations, year, baseYearRead(), n);
@@ -2359,6 +2441,14 @@ public final class WorldMarket {
        ===================================================================== */
 
     Base base() { return base; }
+
+    /** A snapshot of the progress and a check of whether these prices became the live prices. */
+    record Preparation(int goods, java.util.function.BooleanSupplier published) { }
+
+    Preparation preparation() {
+        double[] prices = pending == null ? null : pending.prices;
+        return new Preparation(pending == null ? 0 : pending.next, () -> phat == prices);
+    }
 
     /** A good's index among the modelled, -1 if none. */
     int indexOf(Good g) { return base.indexOf[g.ordinal()]; }
