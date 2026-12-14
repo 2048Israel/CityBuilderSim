@@ -86,6 +86,10 @@ import java.util.Set;
  *      taken and declined) against a held Enter, a held Esc, a held Right and a double-click: the key's repeats, or the second
  *      click, act on nothing the change brought (the screen, the tour, the clock and its speed, automatic building, the
  *      decisions, the preset, the orders on Build, what is built). Each pair is named; a pair no hands carry across says why.
+ *   9. The fence reads the window (REV-TOUR2 delta 4): Enter held on the founding search's hit founds nothing once Enter is
+ *      Found's; Esc held closes the borrow ticket, the console's card or the wide sheet and nothing more; a release the window
+ *      is never sent (the last ring's layer gone in its own press) leaves no button down, and a move without one clears a
+ *      button it missed, so fresh keys act; a press of another button while one from before is down is held back.
  *   Where cbs.tour.pictures names a folder, section 5 writes a PNG of every card, section 4 one of the offer, and sections 1 to 3
  *   the first five minutes: the founding page as it opens, the opening policies with the defaults button, the advice box at
  *   the founding month and on the played city.
@@ -154,6 +158,7 @@ public class FirstHourCheck {
             leavesNothing();
             labels();
             theFence();
+            theFenceReads();
         } catch (Throwable t) {
             t.printStackTrace(out);
             out.println("FAIL: " + t);
@@ -2141,6 +2146,119 @@ public class FirstHourCheck {
             quietly(() -> { b.tourPress(button); return null; });
             if (b.tourIndex() == i) break;
         }
+    }
+
+    /* ----- 9 ----- */
+
+    /** A place the founding search finds on the real Earth. */
+    static final String PLACE = "Lon";
+
+    /** A key held down: pressed, its repeats, then let go. */
+    static void held(FirstHourBench b, KeyCode k) throws Exception {
+        b.keyDown(k);
+        b.keyRepeatsThenUp(k, HELD_PRESSES - 1);
+    }
+
+    /** The tutorial on its first card: through Found where the founding page is lit, else skipped and replayed from the menu. */
+    static void toFirstCard(FirstHourBench b) throws Exception {
+        if (LIT.now(b)) {
+            quietly(() -> { b.press(FOUND_IT); return null; });
+            b.until(WAIT_MS, () -> TOUR_ON.now(b));
+        }
+        if (TOUR_ON.now(b) && b.tourIndex() == 0) return;
+        if (b.tourUp()) quietly(() -> { b.tourPress(b.offerUp() ? FirstHour.SKIP : FirstHour.SKIP_TOUR); return null; });
+        b.menu();
+        quietly(() -> { b.press(FirstHour.MENU); return null; });
+        b.until(WAIT_MS, () -> TOUR_ON.now(b));
+    }
+
+    /** One window walked through each change no screen announces, and each button the window's account of the pointer could get wrong (REV-TOUR2 delta 4). */
+    static void theFenceReads() throws Exception {
+        out.println("--- 9. the fence reads the window: what a key or a click means, and what is down ---");
+        Game g = game("fence-reads");
+        FirstHourBench b = bench(g, true, WINDOWS[0]);
+        try {
+            // The founding search: Enter on a hit picks it and clears the search, after which Enter is Found's (finding 3).
+            b.toMenu();
+            quietly(() -> { b.press(FirstHour.MENU_FIRST); return null; });
+            b.until(WAIT_MS, () -> LIT.now(b));
+            int picks = b.placesPicked();
+            String page = b.screen();
+            b.searchFor(PLACE);
+            b.keyDown(KeyCode.ENTER);
+            b.until(WAIT_MS, b::readyToFound);
+            check("fixture: Enter on the founding search for \"" + PLACE + "\" picks its first hit, and the site is measured, Found ready",
+                    b.placesPicked() == picks + 1 && b.readyToFound() && b.screen().equals(page), "picked " + (b.placesPicked() - picks) + ", ready " + b.readyToFound());
+            int was = b.heldBack();
+            b.keyRepeatsThenUp(KeyCode.ENTER, HELD_PRESSES - 1);
+            check("Enter held on the founding search: its repeats, Enter now Found's, found no city: the founding page stands, the repeats held back by the fence",
+                    b.screen().equals(page) && !b.tourUp() && b.heldBack() > was, b.screen() + ", tour " + b.tourUp() + ", held back " + (b.heldBack() - was));
+            quietly(() -> { b.key(KeyCode.ENTER); return null; });
+            b.until(WAIT_MS, () -> TOUR_ON.now(b));
+            check("...and a fresh Enter founds it, into the first card", TOUR_ON.now(b) && b.tourIndex() == 0, "tour " + b.tourUp() + ", card " + b.tourIndex());
+
+            // Another button pressed while one pressed before the change is still down (finding 5).
+            toFirstCard(b);
+            double[] ring = RING.at(b);
+            if (ring == null) ring = new double[] {0, 0};
+            b.pressOnly(ring[0], ring[1], javafx.scene.input.MouseButton.PRIMARY);
+            check("fixture: a press in the first card's ring, its button held, moves on to the second card", b.tourIndex() == 1, "card " + b.tourIndex());
+            was = b.heldBack();
+            b.pressOnly(ring[0], ring[1], javafx.scene.input.MouseButton.SECONDARY, javafx.scene.input.MouseButton.PRIMARY);
+            check("a press of the other button while the first, pressed before the card changed, is still down is held back, and the fence stays up",
+                    b.heldBack() == was + 1 && b.fenceUp() && b.tourIndex() == 1, "held back " + (b.heldBack() - was) + ", up " + b.fenceUp() + ", card " + b.tourIndex());
+            b.moveTo(ring[0], ring[1]);
+
+            // The last ring's layer goes in its own press: the release goes to it apart from the window (finding 1's and 2's).
+            toLastCard(b, g);
+            quietly(() -> { b.clock(false, 0); b.mapKey(); return null; });
+            b.until(GOAL_BACK_MS, () -> FirstHour.PLAY_CONTROL.equals(b.stand().control()));
+            double[] last = RING.at(b);
+            if (last == null) last = new double[] {0, 0};
+            b.clickAt(last[0], last[1], 1);
+            quietly(() -> { b.clock(false, 0); return null; });
+            String s0 = b.screen();
+            quietly(() -> { b.key(KeyCode.DIGIT1); return null; });
+            String s1 = b.screen();
+            quietly(() -> { b.key(KeyCode.DIGIT2); return null; });
+            String s2 = b.screen();
+            check("fixture: a click in the last card's ring ends the tour, and the rail's 1 opens its first page", !b.tourUp() && !s1.equals(s0), s0 + " -> " + s1);
+            check("after the last ring's layer went in its own press, no button counts as down: the next fresh key, 2, opens the rail's second page",
+                    !s2.equals(s1), s1 + " -> " + s2);
+            b.pressOnly(ring[0], ring[1], javafx.scene.input.MouseButton.PRIMARY);
+            String s3a = b.screen();
+            quietly(() -> { b.key(KeyCode.DIGIT3); return null; });
+            String s3 = b.screen();
+            b.moveTo(ring[0], ring[1]);
+            quietly(() -> { b.key(KeyCode.DIGIT4); return null; });
+            String s4 = b.screen();
+            check("fixture: a press whose release the window never hears, its button held, then the rail's 3 opens its third page", s3a.equals(s2) && !s3.equals(s2), s2 + " -> " + s3);
+            check("...and once the pointer moves with no button down, the next fresh key, 4, opens the rail's fourth page", !s4.equals(s3), s3 + " -> " + s4);
+
+            // Esc held on a popup or a sheet the screen's name does not change for (finding 4), the hand let go first, so nothing is down.
+            b.releaseAt(ring[0], ring[1], javafx.scene.input.MouseButton.PRIMARY);
+            b.toGround();
+            String ground = b.screen();
+            String[] popups = {"the borrow ticket", "the console's card"};
+            for (int i = 0; i < popups.length; i++) {
+                int which = i;
+                quietly(() -> { if (which == 0) b.openTicket(); else b.openConsoleCard("debt"); return null; });
+                boolean open = which == 0 ? b.ticketShowing() : b.consoleCardShowing();
+                check("fixture: " + popups[i] + " opens on the ground", open && b.screen().equals(ground), "open " + open + ", " + b.screen());
+                was = b.heldBack();
+                held(b, KeyCode.ESCAPE);
+                boolean still = which == 0 ? b.ticketShowing() : b.consoleCardShowing();
+                check("Esc held on " + popups[i] + ": it closes, and its repeats open no menu: the ground stands, the repeats held back",
+                        !still && b.screen().equals(ground) && b.heldBack() > was, "open " + still + ", " + b.screen() + ", held back " + (b.heldBack() - was));
+            }
+            quietly(() -> { b.openBuild(BuildAdvice.EDUCATION); b.openWide(); return null; });
+            String build = b.screen();
+            check("fixture: Build opened wide", !b.inPanel() && b.frameMeaning().split(" ")[1].equals("true"), b.frameMeaning());
+            was = b.heldBack();
+            held(b, KeyCode.ESCAPE);
+            check("Esc held on the wide sheet: it folds into the panel, and its repeats step nothing up: Build stands in the panel, the repeats held back",
+                    b.inPanel() && b.screen().equals(build) && b.heldBack() > was, "panel " + b.inPanel() + ", " + b.screen() + ", held back " + (b.heldBack() - was));
+        } finally { b.close(); }
     }
 
     /** The tour left (skipped, where it is up), the menu opened and New city pressed: the founding page, lit. */

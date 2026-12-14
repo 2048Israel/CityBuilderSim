@@ -148,8 +148,8 @@ public final class FirstHourBench {
 
     private void keyEvent(javafx.event.EventType<KeyEvent> type, KeyCode code) {
         Scene sc = stage.getScene();
-        Node target = sc.getFocusOwner() != null ? sc.getFocusOwner() : sc.getRoot();
-        Event.fireEvent(target, new KeyEvent(type, "", "", code, false, false, false, false));
+        Node owner = sc.getFocusOwner();
+        Event.fireEvent(owner != null && owner.getScene() == sc ? owner : sc, new KeyEvent(type, "", "", code, false, false, false, false));
     }
 
     /** The button with these words pressed. */
@@ -713,9 +713,7 @@ public final class FirstHourBench {
                 Node sw = ui.tour.card() == null ? null : ui.tour.card().lookup("#" + Tour.SWITCH_ID);
                 if (sw == null) return;
                 javafx.geometry.Point2D at = sw.localToScene(sw.getLayoutBounds().getCenterX(), sw.getLayoutBounds().getCenterY());
-                Event.fireEvent(sw, new MouseEvent(MouseEvent.MOUSE_CLICKED, at.getX(), at.getY(), at.getX(), at.getY(), button, n,
-                        false, false, false, false, false, false, false, true, false, true, null));
-                once[0] = true;
+                once[0] = gesture(at.getX(), at.getY(), button, n) != null;
             });
             hit |= once[0];
         }
@@ -803,16 +801,7 @@ public final class FirstHourBench {
 
     /** ...with this button of the pointer (a right-click: SECONDARY). */
     public void pressAt(double x, double y, javafx.scene.input.MouseButton button) throws Exception {
-        boolean main = button == javafx.scene.input.MouseButton.PRIMARY, right = button == javafx.scene.input.MouseButton.SECONDARY;
-        act(() -> {
-            Node target = topAt(x, y);
-            if (target == null) return;
-            for (javafx.event.EventType<MouseEvent> type : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED)) {
-                boolean down = type == MouseEvent.MOUSE_PRESSED;
-                Event.fireEvent(target, new MouseEvent(type, x, y, x, y, button, 1, false, false, false, false,
-                        down && main, false, down && right, true, false, true, null));
-            }
-        });
+        act(() -> gesture(x, y, button, 1));
     }
 
     /* ----- the input fence's table (REV-TOUR2 delta 3) ----- */
@@ -822,16 +811,28 @@ public final class FirstHourBench {
     public int heldBack() throws Exception { return read(() -> ui.fence.heldBack()); }
 
     /** The fence let down as a fresh press lets it down, with nothing held: the mutation a harness plays a pair under to show it red before the fence. */
+    /** The founding page's place search focused, with these words typed in it. */
+    public void searchFor(String words) throws Exception {
+        act(() -> { TextField f = (TextField) field("searchField"); f.requestFocus(); f.setText(words); });
+    }
+
+    /** How many places the founding search has picked, and whether Found would found a city now. */
+    public int placesPicked() throws Exception { return read(() -> ui.foundingScreen.picked()); }
+    public boolean readyToFound() throws Exception { return read(() -> ui.foundingScreen.readyToFound()); }
+
+    /** The frame's popups and sheet: the borrow ticket opened, the console's card of this kind opened, the page on show opened wide, the plain ground. */
+    public void openTicket() throws Exception { act(() -> ui.frame.ticket.open()); }
+    public void openConsoleCard(String kind) throws Exception { act(() -> ui.frame.console.open(kind)); }
+    public void openWide() throws Exception { act(() -> ui.frame.widen(true)); }
+
+    /** What Esc and a click mean on the frame, in its own words (Frame.inputMeaning()): its form, the wide sheet, the ticket, the console's card, a mark's card, the map's cards. */
+    public String frameMeaning() throws Exception { return read(() -> ui.frame.inputMeaning()); }
+    public boolean ticketShowing() throws Exception { return read(() -> ui.frame.ticket.showing()); }
+    public boolean consoleCardShowing() throws Exception { return read(() -> ui.frame.console.showingCard()); }
+    public boolean inPanel() throws Exception { return read(() -> ui.frame.inPanel()); }
+
     public void letFenceDown() throws Exception {
-        read(() -> {
-            Field up = InputFence.class.getDeclaredField("up");
-            up.setAccessible(true);
-            up.setBoolean(ui.fence, false);
-            Field stale = InputFence.class.getDeclaredField("staleGesture");
-            stale.setAccessible(true);
-            stale.setBoolean(ui.fence, false);
-            return null;
-        });
+        read(() -> { ui.fence.downAsIfFresh(); return null; });
     }
 
     /**
@@ -872,17 +873,71 @@ public final class FirstHourBench {
      */
     public String clickAt(double x, double y, int count) throws Exception {
         String[] hit = {null};
+        actNow(() -> hit[0] = gesture(x, y, javafx.scene.input.MouseButton.PRIMARY, count));
+        return hit[0];
+    }
+
+    /**
+     * A gesture of the pointer at this point of the scene, delivered as the scene delivers one (Scene.MouseHandler and its
+     * ClickGenerator, JavaFX 21): the press to the deepest node there that takes a pointer, its button down; the release to that
+     * same node even where the press took it out of the scene (the scene fixes a press's target only after the press is
+     * dispatched), so that one goes apart from the window; and the click to the deepest node shared by the press's node, as it
+     * hangs then, and the node now under the pointer, the scene itself where they share none. What the press landed on, by
+     * describe(); null where nothing of the window is there.
+     */
+    private String gesture(double x, double y, javafx.scene.input.MouseButton button, int count) {
+        Node target = deepAt(x, y);
+        if (target == null) return null;
+        String hit = describe(target);
+        Event.fireEvent(target, mouseEvent(MouseEvent.MOUSE_PRESSED, x, y, button, count, button));
+        Event.fireEvent(target, mouseEvent(MouseEvent.MOUSE_RELEASED, x, y, button, count));
+        List<javafx.event.EventTarget> pressed = hangsFrom(target), released = hangsFrom(deepAt(x, y));
+        javafx.event.EventTarget clicked = null;
+        for (int i = pressed.size() - 1, j = released.size() - 1; i >= 0 && j >= 0 && pressed.get(i) == released.get(j); i--, j--) clicked = pressed.get(i);
+        if (clicked != null) Event.fireEvent(clicked, mouseEvent(MouseEvent.MOUSE_CLICKED, x, y, button, count));
+        return hit;
+    }
+
+    /** A node and what it hangs from now, to the scene, as the scene lists a target's hierarchy (the scene last, kept from the press). */
+    private List<javafx.event.EventTarget> hangsFrom(Node n) {
+        List<javafx.event.EventTarget> list = new ArrayList<>();
+        for (Node at = n; at != null; at = at.getParent()) list.add(at);
+        list.add(stage.getScene());
+        return list;
+    }
+
+    /** A pointer's event at this point with this button, and these buttons down as it happens. */
+    private static MouseEvent mouseEvent(javafx.event.EventType<MouseEvent> type, double x, double y, javafx.scene.input.MouseButton button, int count,
+            javafx.scene.input.MouseButton... down) {
+        java.util.Set<javafx.scene.input.MouseButton> d = java.util.Set.of(down);
+        return new MouseEvent(type, x, y, x, y, button, count, false, false, false, false, d.contains(javafx.scene.input.MouseButton.PRIMARY),
+                d.contains(javafx.scene.input.MouseButton.MIDDLE), d.contains(javafx.scene.input.MouseButton.SECONDARY), true, false, true, null);
+    }
+
+    /** A press alone at this point, these buttons down with it (its own among them), its release never sent: a release the window missed, or a button still held. */
+    public void pressOnly(double x, double y, javafx.scene.input.MouseButton button, javafx.scene.input.MouseButton... alsoDown) throws Exception {
+        javafx.scene.input.MouseButton[] down = java.util.Arrays.copyOf(alsoDown, alsoDown.length + 1);
+        down[alsoDown.length] = button;
         actNow(() -> {
             Node target = deepAt(x, y);
-            if (target == null) return;
-            hit[0] = describe(target);
-            for (javafx.event.EventType<MouseEvent> type : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED)) {
-                boolean down = type == MouseEvent.MOUSE_PRESSED;
-                Event.fireEvent(target, new MouseEvent(type, x, y, x, y, javafx.scene.input.MouseButton.PRIMARY, count, false, false, false, false,
-                        down, false, false, false, false, true, null));
-            }
+            if (target != null) Event.fireEvent(target, mouseEvent(MouseEvent.MOUSE_PRESSED, x, y, button, 1, down));
         });
-        return hit[0];
+    }
+
+    /** A button let go at this point, none left down: what the window hears where it hears the release. */
+    public void releaseAt(double x, double y, javafx.scene.input.MouseButton button) throws Exception {
+        actNow(() -> {
+            Node target = deepAt(x, y);
+            Event.fireEvent(target != null ? target : stage.getScene(), mouseEvent(MouseEvent.MOUSE_RELEASED, x, y, button, 1));
+        });
+    }
+
+    /** The pointer moved to this point with no button down, as the scene sends a move. */
+    public void moveTo(double x, double y) throws Exception {
+        actNow(() -> {
+            Node target = deepAt(x, y);
+            Event.fireEvent(target != null ? target : stage.getScene(), mouseEvent(MouseEvent.MOUSE_MOVED, x, y, javafx.scene.input.MouseButton.NONE, 0));
+        });
     }
 
     /** What a click at this point would land on, as clickAt() names it. */
