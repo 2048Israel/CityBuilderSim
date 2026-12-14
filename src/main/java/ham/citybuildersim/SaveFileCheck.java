@@ -3122,24 +3122,28 @@ public class SaveFileCheck {
         com.google.gson.JsonObject unbilled = com.google.gson.JsonParser
                 .parseString(Files.readString(buses.getGameFiles().saveFile(1))).getAsJsonObject();
         assertTrue("fixture: the save carries the bill and the commute by name",
-                unbilled.has("transitBill") && unbilled.has("captiveShare") && unbilled.has("fuelPerJourney"));
+                unbilled.has("transitBill") && unbilled.has("captiveShare") && unbilled.has("fuelPerJourney")
+                        && unbilled.has("transitFareDial") && unbilled.has("transitFares")
+                        && unbilled.get("saveFormat").getAsInt() == GameVersion.SAVE_FORMAT);
         unbilled.remove("transitBill");
-        unbilled.remove("transitFares");
-        unbilled.remove("transitFareDial");
         unbilled.remove("captiveShare");
         unbilled.remove("fuelPerJourney");
-        Files.writeString(buses.getGameFiles().saveFile(2), new com.google.gson.Gson().toJson(unbilled));
-        Game derived = new Game(buses.getGameFiles());
-        derived.loadGameSave(2);
-        same("...and a save from before 0.7.49 derives it, as the load always did",
+        GameFiles unbilledFiles = GameFiles.scratch("savefile-unbilled-buses");
+        Files.createDirectories(unbilledFiles.savesDirectory());
+        Files.writeString(unbilledFiles.saveFile(10), new com.google.gson.Gson().toJson(unbilled));
+        Game derived = new Game(unbilledFiles);
+        derived.loadGameSave(10);
+        same("...and a current save without the 0.7.49 bill derives it, as the load always did",
                 derived.getEconomyManager().getTransitBill(),
                 derived.getBuildingManager().getCategoryPayroll(BuildingType.INFRASTRUCTURE,
                         derived.getPopulationManager().getWagesPerType(), derived.getPopulationManager().getJobFillRate())
                         + derived.getBuildingManager().getUpkeepByCategory(BuildingType.INFRASTRUCTURE));
-        double legacyFare = derived.getEconomyManager().getTaxPolicy().getTransitFare();
-        double legacyReceipts = derived.getInfrastructureManager().faresAt(legacyFare);
-        assertTrue("older fare save has paying riders at its policy", legacyReceipts > 0);
-        same("older fare save derives the positive receipts at its policy", derived.getEconomyManager().getTransitFares(), legacyReceipts);
+        assertTrue("the current-format fixture reloaded with its recorded paying riders",
+                derived.getLoadFailure() == null && derived.getMonth() == buses.getMonth()
+                        && derived.getInfrastructureManager().getTransitRiders() > 0
+                        && buses.getEconomyManager().getTransitFares() > 0);
+        same("the missing bill and commute fields leave the recorded receipts intact",
+                derived.getEconomyManager().getTransitFares(), buses.getEconomyManager().getTransitFares());
 
         monthlyPolicyCrossesASave(buses, college);
 
@@ -3545,9 +3549,9 @@ public class SaveFileCheck {
          * player told which build saved it and still opens it. Until 0.7.108
          * the loader refused no older format but the sectors' break, so a bump
          * alone refused nothing. The old city is now the genuine .188
-         * format-60 save/history pair shared with HC1. A genuine format-67
-         * pair exercises exactly one below the current floor; separate header
-         * fixtures exercise the floor itself, a missing stamp and a future format.
+         * format-60 save/history pair shared with HC1. The paid-to-free fare
+         * fixture exercises exactly one below the floor. These header fixtures
+         * also exercise the floor itself, a missing stamp and a future format.
          */
         GameFiles oldest = new GameFiles(root.resolve("oldest"), root.resolve("no-legacy"));
         Files.createDirectories(oldest.saveFile(1).getParent());
@@ -3573,19 +3577,6 @@ public class SaveFileCheck {
                 Files.copy(full.getGameFiles().historyFile(1), oldest.historyFile(slot));
             }
         }
-        // The format-68 boundary is crl2-format67's real pair from shipped main 0.9.249,
-        // not today's schema with yesterday's format number pasted onto it.
-        byte[] boundaryBytes = nativeReservePolicyBoundaryBytes("save");
-        Files.write(oldest.saveFile(10), boundaryBytes);
-        Files.write(oldest.historyFile(10), nativeReservePolicyBoundaryBytes("history"));
-        SaveHeader boundaryHeader = oldest.readHeader(10);
-        assertTrue("fixture: exactly one below the floor still reads as an older, unloadable header",
-                boundaryHeader != null && boundaryHeader.getSaveFormat() == GameVersion.OLDEST_LOADABLE_FORMAT - 1
-                        && boundaryHeader.isNoLongerReadable() && !boundaryHeader.isFromNewerBuild() && !oldest.slotIsLoadable(10));
-        Game boundaryRefused = new Game(oldest);
-        quietly(() -> boundaryRefused.loadGameSave(10));
-        assertTrue("the exact one-below-floor boundary is refused without applying it or rewriting its bytes",
-                refusedAtTheFloor(oldest, 10, boundaryRefused, boundaryBytes));
         java.util.Map<String, byte[]> folderBefore = folderBytes(root.resolve("oldest"));
         assertTrue("fixture: three saves and their histories in the folder",
                 folderBefore.size() >= 3 && Files.isRegularFile(oldest.saveFile(2)));
@@ -3719,6 +3710,7 @@ public class SaveFileCheck {
         assertTrue("fare fixture sold real debt below the revenue spread cap",
                 debt.getPricedDebt() > beforeDebt && debt.revenueSpread() > 0
                         && debt.revenueSpread() < DebtManager.maxSpreadPerMeasure());
+        double[] pricedMarket = debt.marketToSave();
 
         Game fareBack = sweep.policyDialCrossesASave(PolicyDial.FARE, live, g -> g.getEconomyManager().getTaxPolicy().getTransitFare(), () -> {
             tax.setTransitFare(0);
@@ -3730,7 +3722,7 @@ public class SaveFileCheck {
         same("fare newly struck for the next month is free", economy.getTransitFares(), 0);
         same("fare settlement charged the completed month's fares", live.getHouseholds().getFares(), paid);
         assertTrue("free transit still carried riders", roads.getTransitRiders() > 0);
-        if (fareBack != null) savedTransitFares(live, paid, chargedDial, freeRiders);
+        if (fareBack != null) savedTransitFares(live, paid, chargedDial, pricedMarket);
 
         ResearchCatalog.Field field = ResearchCatalog.Field.ENGINEERING;
         double post = Research.postCost(field, live.getPopulationManager().getWagesPerType());
@@ -3741,6 +3733,7 @@ public class SaveFileCheck {
 
         double incomeRate = TaxPolicy.MAX_INCOME_TAX;
         sweep.taxDialCrossesASave(PolicyDial.WAGE_TAX, live, TaxPolicy::getWageTaxRate, p -> p.setWageTaxRate(incomeRate * .30));
+        zeroWageTaxCrossesASave(sweep, live);
         sweep.taxDialCrossesASave(PolicyDial.COMBINED_TAX, live,
                 p -> List.of(p.getWageTaxRate(), p.getProfitTaxRate(), p.getSalesTaxRate()),
                 p -> p.setIncomeTaxRate(incomeRate * .35));
@@ -4029,7 +4022,7 @@ public class SaveFileCheck {
      * display choices, construction-queue edits and founding settings.
      */
     private enum PolicyDial {
-        FARE, RESEARCH_GRANT, RESEARCH_PRIZE, WAGE_TAX, COMBINED_TAX, PROFIT_TAX, SALES_TAX, PROPERTY_TAX,
+        FARE, RESEARCH_GRANT, RESEARCH_PRIZE, WAGE_TAX, WAGE_TAX_ZERO, COMBINED_TAX, PROFIT_TAX, SALES_TAX, PROPERTY_TAX,
         WAGE_OFFSET, PROFIT_OFFSET, SALES_OFFSET, PROPERTY_OFFSET, FARMLAND_RELIEF, CPP, PENSION, EI_PREMIUM,
         EI_BENEFIT, HEALTH_PREMIUM, HEALTH_FEE, FOOD_ASSISTANCE, FUEL_DUTY, PORT_DUES,
         CAPITAL_GAINS_INCLUSION, STUDENT_GRANT_BASIS, STUDENT_GRANT_AMOUNT, STUDENT_LOAN_RATE,
@@ -4089,19 +4082,80 @@ public class SaveFileCheck {
                 && roads.getChoiceRiders() > 0 && roads.getDrivers() > 0 && roads.ridersAt(0) > roads.getTransitRiders();
     }
 
-    private static void savedTransitFares(Game live, double paid, double chargedDial, double freeRiders) throws IOException {
-        Path file = live.getGameFiles().saveFile(10);
-        com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-        com.google.gson.JsonElement fare = json.remove("transitFares"), dial = json.remove("transitFareDial");
-        assertTrue("fare save wrote the completed receipts and dial exactly", fare != null && dial != null
-                && Double.compare(fare.getAsDouble(), paid) == 0 && Double.compare(dial.getAsDouble(), chargedDial) == 0);
-        Files.writeString(file, new com.google.gson.Gson().toJson(json));
-        Game legacy = new Game(live.getGameFiles());
-        quietly(() -> legacy.loadGameSave(10));
-        assertTrue("fare save without the two fields loaded in the saved month",
-                legacy.getLoadFailure() == null && legacy.getMonth() == live.getMonth() - 1);
-        same("old fare save re-strikes receipts at the live policy", legacy.getEconomyManager().getTransitFares(), 0);
-        same("old fare save re-strikes riders at the live policy", legacy.getInfrastructureManager().getTransitRiders(), freeRiders);
+    private static void savedTransitFares(Game live, double paid, double chargedDial, double[] pricedMarket) throws IOException {
+        GameFiles current = live.getGameFiles();
+        var gson = new com.google.gson.Gson();
+        var json = com.google.gson.JsonParser.parseString(Files.readString(current.saveFile(10))).getAsJsonObject();
+        var fare = json.remove("transitFares");
+        var dial = json.remove("transitFareDial");
+        assertTrue("fare save wrote the paid receipts and applied fare exactly",
+                fare != null && dial != null && paid > 0 && chargedDial > 0
+                        && Double.compare(fare.getAsDouble(), paid) == 0 && Double.compare(dial.getAsDouble(), chargedDial) == 0);
+
+        // Shipped format 68 had the free policy, but lacked the applied fare and these completed flows.
+        json.addProperty("saveFormat", 68);
+        String version = "0.9.336";
+        json.addProperty("gameVersion", version);
+        for (String field : List.of("interestBooked", "studentLoansLent", "studentLoansRepaid", "studentLoansWrittenOff",
+                "fedByAssistance")) json.remove(field);
+        assertTrue("the pre-MKT1 save still carries the priced market and a debt book",
+                gson.toJsonTree(pricedMarket).equals(json.get("debtMarket"))
+                        && !json.getAsJsonArray("debts").isEmpty());
+        GameFiles files = GameFiles.scratch("savefile-format68-paid-then-free");
+        Files.createDirectories(files.savesDirectory());
+        byte[] save = gson.toJson(json).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Files.write(files.saveFile(10), save);
+        byte[] history = Files.readAllBytes(current.historyFile(10));
+        Files.write(files.historyFile(10), history);
+
+        SaveHeader header = files.readHeader(10);
+        assertTrue("fixture: exactly one below the floor still reads as an older, unloadable header",
+                header != null && header.getSaveFormat() == 68 && header.getSaveFormat() == GameVersion.OLDEST_LOADABLE_FORMAT - 1
+                        && version.equals(header.getGameVersion()) && header.isNoLongerReadable() && !header.isFromNewerBuild()
+                        && !files.slotIsEmpty(10) && !files.slotIsUnreadable(10) && !files.slotIsLoadable(10));
+        Game legacy = new Game(files);
+        PrintStream out = System.out;
+        var said = new java.io.ByteArrayOutputStream();
+        System.setOut(new PrintStream(said, true, java.nio.charset.StandardCharsets.UTF_8));
+        try { legacy.loadGameSave(10); } finally { System.setOut(out); }
+        assertTrue("the exact one-below-floor boundary is refused without applying it or rewriting either file",
+                refusedAtTheFloor(files, 10, legacy, save)
+                        && Arrays.equals(history, Files.readAllBytes(files.historyFile(10))));
+        String log = said.toString(java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue("the format-68 refusal log names the slot, saved build and readable formats",
+                log.contains(GameFiles.slotLabel(10)) && log.contains(GameVersion.noLongerReadable(version))
+                        && log.contains("save format 68")
+                        && log.contains("reads formats " + GameVersion.OLDEST_LOADABLE_FORMAT + " to " + GameVersion.SAVE_FORMAT));
+    }
+
+    private static void zeroWageTaxCrossesASave(PolicySaveSweep sweep, Game source) throws IOException {
+        Game city = policySaveBranch(source, "zero wage tax");
+        if (city == null) return;
+        EconomyManager economy = city.getEconomyManager();
+        TaxPolicy policy = economy.getTaxPolicy();
+        double rate = policy.getWageTaxRate();
+        double levy = economy.getWageTax();
+        assertTrue("zero wage tax fixture has a paid levy and no band offsets",
+                rate > 0 && levy > 0 && Arrays.stream(WageBand.values()).allMatch(band -> policy.getWageOffset(band) == 0));
+        Game back = sweep.taxDialCrossesASave(PolicyDial.WAGE_TAX_ZERO, city, TaxPolicy::getWageTaxRate,
+                p -> p.setWageTaxRate(0));
+        settledWageTax("zero wage tax uninterrupted", city, levy);
+        if (back != null) settledWageTax("zero wage tax reloaded", back, levy);
+        policy.setWageTaxRate(rate);
+        same("zero wage tax fixture restored the positive rate", policy.getWageTaxRate(), rate);
+    }
+
+    private static void settledWageTax(String label, Game city, double levy) {
+        HouseholdAccounts households = city.getHouseholds();
+        same(label + " settlement aggregate charged the recorded levy", households.getWageTax(), levy);
+        same(label + " settlement row taxes charged the recorded levy", wageTaxOnRows(households), levy);
+        same(label + " raised no new wage tax", city.getEconomyManager().getWageTax(), 0);
+    }
+
+    private static double wageTaxOnRows(HouseholdAccounts households) {
+        double total = 0;
+        for (int row = 0; row < Household.ROWS; row++) total += households.getRowTax(row);
+        return total;
     }
 
     private static double tuitionGrantAt(Game city, Function<EducationType, Double> scale) {
@@ -4204,6 +4258,9 @@ public class SaveFileCheck {
                         "household health premiums", "household CPP", "household EI premiums", "household disposable income",
                         "household savings", "treasury surplus", "treasury cash"),
                 policyAmounts(got), policyAmounts(want));
+        HouseholdAccounts reloaded = got.getHouseholds(), uninterrupted = want.getHouseholds();
+        same(label + " reloaded row wage taxes add to the aggregate", wageTaxOnRows(reloaded), reloaded.getWageTax());
+        same(label + " uninterrupted row wage taxes add to the aggregate", wageTaxOnRows(uninterrupted), uninterrupted.getWageTax());
         assertTrue(label + " captive riders, choice riders and drivers",
                 Arrays.equals(transitSplit(got), transitSplit(want)));
     }
