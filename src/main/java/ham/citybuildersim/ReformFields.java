@@ -58,6 +58,8 @@ final class ReformFields {
         fields.inspect(city.getDebtManager());
         fields.inspect(economy.getBusinessDebtManager());
         fields.salvage(city);
+        // This city has finished its comparisons and is never advanced or saved again.
+        fields.ledgers(city);
         // The market republishes the same inputs after the reform. Strike
         // them once from the populated city before taking the measurements.
         city.publishDebtMarket();
@@ -66,6 +68,111 @@ final class ReformFields {
         DenominationCheck.assertTrue("the populated city's 100-to-1 reform goes through",
                 DenominationCheck.force(city, FACTOR));
         fields.verify();
+    }
+
+    private void ledgers(Game city) throws ReflectiveOperationException {
+        HouseholdBalance homes = city.getHouseholdBalance();
+        seedMoneyEntry(homes, "ownerBill", homes.cells().getFirst().key());
+        inspect(homes);
+        inspect(city.getBank());
+        inspect(city.getFund());
+        auction(city.getDebtManager().getAuctionTally());
+        inspect(city.getBuildingManager());
+        UtilitiesHandler utilities = city.getServicesManager().getUtilitiesHandler();
+        seedMoneyEntry(utilities, "fuelImportedByGood", Good.THERMAL_COAL.name());
+        inspect(utilities);
+        power(utilities);
+
+        Sectors sectors = city.getSectors();
+        Sector representative = sectors.retail();
+        seedMoneyEntry(representative, Sector.class, "rForgoneValue", Good.MATERIALS);
+        inspect(representative, Sector.class, "Sector", units(Sector.class));
+        for (Object ledger : List.of(sectors.construction(), sectors.forestry(), sectors.goldMining(),
+                sectors.restaurants(), sectors.luxuryRetail(), sectors.oil(), sectors.freight().haulage())) {
+            inspect(ledger);
+        }
+    }
+
+    private void auction(AuctionTally tally) throws ReflectiveOperationException {
+        if (tally.lastAuction() == null) {
+            // Restore a booked, short sale through the same path as a saved city.
+            tally.restore(new double[] {1, 83, 97, 0, 1, .002,
+                    1, Auction.Kind.BOND.ordinal(), 60, .062, .002, .86, 83, 97});
+        }
+        inspect(tally);
+        observe("AuctionTally.sales", tally::auctionSales, Unit.UNCHANGED);
+        observe("AuctionTally.shortSales", tally::auctionShortSales, Unit.UNCHANGED);
+        observe("AuctionTally.tailsOverPoint", tally::auctionTailsOverPoint, Unit.UNCHANGED);
+        observe("AuctionTally.last.kind", () -> tally.lastAuction().kind().ordinal(), Unit.UNCHANGED);
+        observe("AuctionTally.last.months", () -> tally.lastAuction().months(), Unit.UNCHANGED);
+        observe("AuctionTally.last.stop", () -> tally.lastAuction().stop(), Unit.UNCHANGED);
+        observe("AuctionTally.last.tail", () -> tally.lastAuction().tail(), Unit.UNCHANGED);
+        observe("AuctionTally.last.cover", () -> tally.lastAuction().cover(), Unit.UNCHANGED);
+        observe("AuctionTally.last.sold", () -> tally.lastAuction().sold(), Unit.MONEY);
+        observe("AuctionTally.last.asked", () -> tally.lastAuction().asked(), Unit.MONEY);
+    }
+
+    private void power(UtilitiesHandler utilities) throws ReflectiveOperationException {
+        Field latest = declaredField(UtilitiesHandler.class, "latest");
+        inspect(read(latest, utilities));
+        // Append to a copy. A recorded row can be replaced by the reform, so read the
+        // row currently held by UtilitiesHandler for each assertion.
+        Field latestRows = declaredField(UtilitiesHandler.class, "latestRows");
+        List<PowerDispatch.Row> rows = new ArrayList<>(utilities.getLatestRows());
+        int index = rows.size();
+        PowerDispatch.Row fuelled = PowerDispatch.Row.fuelled("Reform fixture", 71, .031, Good.THERMAL_COAL, .07, .013);
+        PowerDispatch.Row hydro = PowerDispatch.Row.hydro("Reform hydro fixture", 51, 89, .011);
+        for (PowerDispatch.Row row : List.of(fuelled, hydro)) {
+            row.kwh = 419;
+            row.earned = 29;
+            Arrays.fill(row.gen, 53);
+            rows.add(row);
+        }
+        fuelled.fuelUnits = 37;
+        write(latestRows, utilities, rows);
+        powerRow(utilities, index);
+        powerRow(utilities, index + 1);
+    }
+
+    private void powerRow(UtilitiesHandler utilities, int index) {
+        Supplier<PowerDispatch.Row> row = () -> utilities.getLatestRows().get(index);
+        String name = "UtilitiesHandler.latestRows[" + row.get().name + "].";
+        observe(name + "marginal", () -> row.get().marginal, Unit.MONEY);
+        observe(name + "earned", () -> row.get().earned, Unit.MONEY);
+        observe(name + "kw", () -> row.get().kw, Unit.UNCHANGED);
+        observe(name + "waterKwh", () -> row.get().waterKwh, Unit.UNCHANGED);
+        observe(name + "fuelPerKwh", () -> row.get().fuelPerKwh, Unit.UNCHANGED);
+        // Variable upkeep is settled abroad in world money (PowerDispatch.Row).
+        observe(name + "upkeepPerKwh", () -> row.get().upkeepPerKwh, Unit.UNCHANGED);
+        observe(name + "kwh", () -> row.get().kwh, Unit.UNCHANGED);
+        observe(name + "fuelUnits", () -> row.get().fuelUnits, Unit.UNCHANGED);
+        observe(name + "kind", () -> row.get().kind.ordinal(), Unit.UNCHANGED);
+        observe(name + "fuel", () -> row.get().fuel == null ? -1 : row.get().fuel.ordinal(), Unit.UNCHANGED);
+        for (int half = 0; half < row.get().gen.length; half++) {
+            int h = half;
+            observe(name + "gen[" + h + "]", () -> row.get().gen[h], Unit.UNCHANGED);
+        }
+    }
+
+    private void observe(String name, DoubleSupplier get, Unit unit) {
+        samples.add(new Sample(name, get, get.getAsDouble(), unit));
+    }
+
+    private void seedMoneyEntry(Object owner, String name, Object key) throws ReflectiveOperationException {
+        seedMoneyEntry(owner, owner.getClass(), name, key);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void seedMoneyEntry(Object owner, Class<?> type, String name, Object key)
+            throws ReflectiveOperationException {
+        Map<Object, Double> entries = (Map<Object, Double>) read(declaredField(type, name), owner);
+        if (entries.isEmpty()) entries.put(key, 0.0);
+    }
+
+    private static Field declaredField(Class<?> type, String name) throws NoSuchFieldException {
+        Field field = type.getDeclaredField(name);
+        field.setAccessible(true);
+        return field;
     }
 
     void inspect(Object owner) throws ReflectiveOperationException {
@@ -129,7 +236,7 @@ final class ReformFields {
             fees.putIfAbsent(id, 0.0);
             fees.replaceAll((key, value) -> nonzero(number(value), Unit.MONEY));
             write(field, owner, Map.copyOf(fees));
-        } else if (get.get().isEmpty()) {
+        } else if (get.get().isEmpty() && units.common() != Unit.UNCHANGED) {
             Object key = field.getName().equals("housingIncomes") && owner instanceof Game city
                     ? city.getHouseholdBalance().cells().getFirst().key() : Sectors.RETAIL;
             int size = units.size() > 0 ? units.size() : 1;
@@ -294,6 +401,69 @@ final class ReformFields {
                 names(result, Unit.UNCHANGED, "primeRate insuredMortgageRate rates concentrationCharges "
                         + "capitalGrowth cannotPayShareThisMonth defaultShareThisMonth");
             }
+            case "HouseholdBalance" -> {
+                names(result, Unit.UNCHANGED, "departingTaxShares studentLoanRate lastLeaving lastEvicted "
+                        + "graduating lastGraduated lastDelivered hungryPeople totalPeople measuredPeople hungryAtFullShelves "
+                        + "flows lastFlowHouseholds lastSharesTakenAway carsToReplace lastCarsTakenAway foodAssistance "
+                        + "lastFedByAssistance lastMealsBought lastMealsEaten lastLuxuriesBought lastUsedOffered "
+                        + "lastUsedTraded lastCarsBought lastAbroadTakenAway paperRatio spendFactor bondRatio");
+                // Assessments count calls, between the money entries in the saved tax record.
+                Units tax = new Units(Unit.MONEY, HouseholdBalance.TAX_FLOW_SLOTS,
+                        Map.of(2, Unit.UNCHANGED, 3, Unit.UNCHANGED));
+                result.put("taxFlows", tax);
+                result.put("pendingTaxFlows", tax);
+                // Settlement drains the pending care bills and spread() overwrites its scratch array.
+                names(result, Unit.INACTIVE, "careBillByRow careBillFullByRow spreadHad");
+            }
+            case "Bank" -> {
+                names(result, Unit.UNCHANGED, "branches branchesCapitalised customers concentrationMarginal "
+                        + "concentrationHerfindahl lastWindowShare lastRunningCost lastCostOfFunds depositRate "
+                        + "fundingRate foreignFundingRate foreignQuote lastForeignShare chosenDepositRate "
+                        + "stageTwoShares worstLossRate");
+                // Provisioning takes loan and bond loss-given-default ratios beside local book values.
+                result.put("allowanceReadings", new Units(Unit.MONEY, 6,
+                        Map.of(3, Unit.UNCHANGED, 5, Unit.UNCHANGED)));
+            }
+            case "TreasuryFund" -> names(result, Unit.UNCHANGED, "dial warrantSharesTaken");
+            case "AuctionTally" -> names(result, Unit.UNCHANGED, "largestTail");
+            case "BuildingManager" -> {
+                names(result, Unit.UNCHANGED, "expectedLevel pointsBuilt abroadPointsBuilt");
+                // Move/settlement accumulators reset at the start of the building pass.
+                names(result, Unit.INACTIVE, "materialsDue revenueDue homeEarned homeAllowance foreignEarned foreignMaterial");
+            }
+            case "UtilitiesHandler" -> names(result, Unit.UNCHANGED, "production baseProduction consumption "
+                    + "plannedConsumption energyRatio waterProduction baseWaterProduction freshNameplate desalNameplate "
+                    + "freshCap freshDrawn desalOutput buildingWaterDraw residentWaterDraw billedWaterDraw waterConsumption "
+                    + "waterRatio fillRate averageUtilityFill worksPower billedElectricityDraw homesElectricityDraw "
+                    + "homesWaterDraw freshWorksDraw seaWorksDraw wiresShare");
+            case "Month" -> names(result, Unit.UNCHANGED,
+                    "load unserved askedKwh servedKwh curtailedKwh ratio season");
+            case "Sector" -> {
+                names(result, Unit.UNCHANGED, "pantryMonths fill averageFill energyRatio waterRatio roadRatio healthRatio "
+                        + "electricity water electricityAtRun electricityAtRunBeforeSteam highVoltageShare powerSeason "
+                        + "powerSurplus steamShare electricityBeforeSteam powerActivity powerPlanned powerRun flowShares "
+                        + "wholeFlowShares fleetDieselLitres taxRate stock pantry carriedExports carriedImports "
+                        + "carriedBoughtLocal carriedWrittenOff struckWrittenOff purchaseShare coveredShare rForgoneUnits "
+                        + "wholePurchaseShare rShelfShort pantryUsedLastMonth orderShares wholeShares flowCut");
+                // Purses constrain a single shopping pass. Its published book is rPurchaseBudget, etc.
+                names(result, Unit.INACTIVE, "purchasesLeft wholePurse");
+            }
+            case "Construction" -> names(result, Unit.UNCHANGED, "backlogPoints billedPoints utilisation "
+                    + "postsOfferedShare crewsNeeded fillStruckOn rDrawnLocal rDrawnImported foreignBook foreignBookShare "
+                    + "handedAbroadThisMonth handedSinceOffer exportPointsThisMonth foreignPointsThisMonth "
+                    + "sitesAbroadPointsThisMonth salvageCutThisMonth loadedWorkFill");
+            case "Forestry" -> names(result, Unit.UNCHANGED, "due asked cutThisMonth salvageThisMonth");
+            case "GoldMining" -> names(result, Unit.UNCHANGED, "mintOunces");
+            case "Restaurants" -> names(result, Unit.UNCHANGED,
+                    "rMargin rTargetMargin rWanted rServed rSeats chargedMargin");
+            case "LuxuryRetail" -> names(result, Unit.UNCHANGED,
+                    "rMargin rTargetMargin rWanted rServed rCoverage chargedMargin");
+            case "Oil" -> names(result, Unit.UNCHANGED,
+                    "liftedOnGround liftedAtSea liftCached liftAtSeaCached shuttleTonnes");
+            case "Haulage" -> names(result, Unit.UNCHANGED, "capacityInForce share need needOnSite plantsNeed sectorShare "
+                    + "standing newestShare standingShare diplomaOffered tonnes carried dieselLitres dieselLitresImported "
+                    + "worn tightness outsideTonnes exportShares importShares driverShare horseShare truckTonnes teamTonnes "
+                    + "teams teamCapacity feedTonnes feedTonnesImported");
             default -> {}
         }
         return result;
