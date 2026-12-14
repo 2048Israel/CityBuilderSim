@@ -3503,6 +3503,19 @@ public class PanelPagesCheck {
                 }
                 out.println("  [ordinary at " + size + ", " + half + ": " + laid + "; " + b.dockBlocks() + "]");
             }
+            // The same family at the laptop's 1536 x 864, the statement (the shorter half): the ship file says how it stands there against
+            // the room, from this line (REV-HHS1 delta 3's 3).
+            b.frame.size(DOCK_WINDOWS[1][0], DOCK_WINDOWS[1][1]);
+            String low = (int) DOCK_WINDOWS[1][0] + " x " + (int) DOCK_WINDOWS[1][1];
+            double[] lowFit = b.dockFit();
+            if (lowFit == null) check("ordinary at " + low + ", the statement: the books stand docked", false, String.valueOf(b.dockPage()));
+            else {
+                String lowLaid = String.format(java.util.Locale.ROOT, "cards %.0f px tall in a room of %.0f; the scroller %.0f tall", lowFit[0], lowFit[1], lowFit[2]);
+                check("ordinary at " + low + ", the statement: the books fit, or the dock scrolls and stops above the console",
+                        lowFit[3] == 0 ? lowFit[0] <= lowFit[1] + .5 : lowFit[2] <= lowFit[1] + .5, lowLaid);
+                out.println("  [ordinary at " + low + ", the statement: " + lowLaid + (lowFit[3] == 0 ? ", one frame" : ", scrolling") + "]");
+            }
+            b.frame.size(DOCK_WINDOWS[0][0], DOCK_WINDOWS[0][1]);
             b.chip(PanelBench.flowHalf());
             // A ledger outside the families with money to spend, so its shares are drawn (12b's kinds have none to spend in this town): the
             // plan's share is "Planned", never "Shopping" (REV-HHS1 delta 2's 2).
