@@ -13,8 +13,13 @@ stuff".
   batches under the 12 finish what is built now, not its next round, and are
   not replaced.
 - **No batch adds rows** (`docs/contract.md`, section 1). A row comes in only
-  when Jerus asks or a player hits it, and takes a place among the 12; if none
-  is free, he is asked which leaves.
+  when Jerus asks or a player hits it. A row he adds needs no place: the 12
+  holds against growth on its own, not against him (Jerus, 2026-12-14, asked
+  which row leaves for WRD1-A: "nothing leaves, basically the limit isnt
+  really a hard limit its purely just ao that it doesnt grow out of control,
+  if i add it can get qlot bigger, just it cannot grow organically"). A row
+  for a fault a player hits takes a place among the 12; if none is free, he
+  is asked which leaves.
 - **Everything else is parked** in `docs/queue/parked-2026-12-11.md`. Nobody
   works on it, studies it or re-sorts it. A row comes out when Jerus names it,
   and then takes a place among the 12. One way more (Jerus, 23:14: "if lane is
