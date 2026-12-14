@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — TXS1-B, a plain way to each tax — 2026-12-14, ready, see docs/queue/TXS1-B-notes.md
 Jerus: "notice how hard and unintuitive it is to manage a specific tax", and the
