@@ -171,6 +171,6 @@
 | line | len | member | says |
 |---:|---:|---|---|
 | 764 | 12 | `static ham.citybuildersim.sectors.SpreadPlanner.MoneyGate windowGate(BusinessInvestment bi, BuildingsTemplate t, long from, lon...` | EP1's window by count, through the seam the game has for another money rule (Game.setOrderGate(); OrderSearchCheck.windowGate() makes it of a till and a bank's room): a count from `from` to `to` is struck on nothing, ... |
-| 786 | 102 | `static void bondWindow(Game g, BuildingsTemplate stall)` | The review's case put to Game.consider(): an order of WINDOW_CLOSES stalls whose staffing gate (the planner's, BusinessInvestment.Decision.staffedBy(), here passing 1 to WINDOW_STAFFED and the closing count) and whose... |
+| 786 | 102 | `static void bondWindow(Game g, BuildingsTemplate stall)` | The review's case put to Game.consider(): an order of WINDOW_CLOSES stalls whose staffing gate (the planner's, BusinessInvestment.Decision.withStaffingWindow(), here passing 1 to WINDOW_STAFFED and the closing count) ... |
 | 889 | 84 | `static void closingCount()` |  |
 

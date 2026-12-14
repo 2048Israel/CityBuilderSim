@@ -1,6 +1,6 @@
 # SoundEffects.java - 184 lines · 15 methods · 6 constants · tools
 
-`ham/citybuildersim/tools/SoundEffects.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/tools/SoundEffects.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > The game's sound effects, made in code and written as WAV files (SND1): a click, a building placed, a bond
 > issued, a warning and a milestone, each short, soft and low, as suits a ledger. ui.Sound plays them from the

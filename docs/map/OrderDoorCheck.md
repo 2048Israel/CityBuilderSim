@@ -1,4 +1,4 @@
-# OrderDoorCheck.java - 579 lines · 23 methods · 12 constants · harnesses
+# OrderDoorCheck.java - 644 lines · 24 methods · 12 constants · harnesses
 
 `ham/citybuildersim/OrderDoorCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -46,14 +46,14 @@
 >   3. HN1-B: an order of SIX stores whose slice carries its interest, the
 >      bank's capital rule letting no borrower's debt grow and the till
 >      holding one at the door's price but not six, is built in part: the
->      halving's largest the till buys outright, paid at the door's price, in
+>      largest the till buys outright, paid at the door's price, in
 >      the advisor's words, and not left marked as refused for capital; from
 >      the other side, a till short of one is held whole, in the bank's words;
 >      and with the bank shut, as past the default point, the order is held
 >      whole with the till holding one, as on main (REV-FB15: there the till is
 >      the sector's last money).
 
-**Uses:** [LongPlaytest](LongPlaytest.md) (42), [Game](Game.md) (38), [BuildingsTemplate](BuildingsTemplate.md) (15), [Mortgage](Mortgage.md) (14), [BusinessInvestment](BusinessInvestment.md) (10), [Equity](Equity.md) (7), [EconomyManager](EconomyManager.md) (5), [BusinessDebtManager](BusinessDebtManager.md) (5), [GameFiles](GameFiles.md) (5), [HouseholdBalance](HouseholdBalance.md) (4), [Household](Household.md) (3), [GoodsMarket](GoodsMarket.md) (2), [Good](Good.md) (2), [SubstationCheck](SubstationCheck.md) (2), [DebtManager](DebtManager.md) (2), [TreasuryFund](TreasuryFund.md) (2), [Sectors](Sectors.md) (1), [SectorBooks](SectorBooks.md) (1), [Investor](Investor.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [Founding](Founding.md) (1), [LandParcel](LandParcel.md) (1)
+**Uses:** [Game](Game.md) (44), [LongPlaytest](LongPlaytest.md) (42), [BuildingsTemplate](BuildingsTemplate.md) (16), [BusinessInvestment](BusinessInvestment.md) (14), [Mortgage](Mortgage.md) (14), [Equity](Equity.md) (7), [EconomyManager](EconomyManager.md) (6), [BusinessDebtManager](BusinessDebtManager.md) (6), [GameFiles](GameFiles.md) (5), [HouseholdBalance](HouseholdBalance.md) (4), [Household](Household.md) (3), [GoodsMarket](GoodsMarket.md) (3), [Good](Good.md) (3), [LandManager](LandManager.md) (2), [SubstationCheck](SubstationCheck.md) (2), [DebtManager](DebtManager.md) (2), [TreasuryFund](TreasuryFund.md) (2), [Sectors](Sectors.md) (1), [SectorBooks](SectorBooks.md) (1), [Investor](Investor.md) (1), [InvestCheck](InvestCheck.md) (1), [BuildingManager](BuildingManager.md) (1), [Fitout](Fitout.md) (1), [Zoning](Zoning.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [Founding](Founding.md) (1), [LandParcel](LandParcel.md) (1)
 
 **Used by (5):** [AgricultureCheck](AgricultureCheck.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [CreditCheck](CreditCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [InvestCheck](InvestCheck.md)
 
@@ -61,7 +61,7 @@
 
 | line | section |
 |---:|---|
-| 491 | THE ENSEMBLE'S FOUNDING (as HousingDoorCheck plays it), to the edge |
+| 556 | THE ENSEMBLE'S FOUNDING (as HousingDoorCheck plays it), to the edge |
 
 ## Constants
 
@@ -90,13 +90,13 @@
 | 236 | `static double priceOne, priceAsked, tillAtOrder` |  |
 | 238 | `static double tillAtProject` | What the project's order told the door: the till, and the slice that carries its interest. |
 | 239 | `static long carried` |  |
-| 495 | `static boolean stuck` |  |
+| 560 | `static boolean stuck` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 60 | 520 | **type** `public class OrderDoorCheck` | An order at the door (FB15, 2026-11-20): a landlord's order sized, and its owners asked, at the price buildFor() charges; a project's order the lender says no to asked again of half, down to one. |
+| 60 | 585 | **type** `public class OrderDoorCheck` | An order at the door (FB15, 2026-11-20): a landlord's order sized, and its owners asked, at the price buildFor() charges; a project's order the lender says no to asked again of half, down to one. |
 | 87 | 4 | `static void check(String label, boolean ok)` |  |
 | 92 | 3 | `static boolean near(double a, double b)` |  |
 | 97 | 3 | `static double door(Game g, BuildingsTemplate t, long n)` | What buildFor() charges for n of these, read as HousingDoorCheck reads the door: the quote and the plot. |
@@ -116,13 +116,14 @@
 | 250 | 23 | `static void traceClosedCards() throws Exception` | A failed played premise gets a native input control, without moving the tested city's edge. |
 | 275 | 26 | `static Game independent(Game prepared, String label) throws Exception` | Independent orders start with the prepared town's real cash, material stock and holdings. |
 | 302 | 16 | `static void watch(Game g)` |  |
-| 319 | 166 | `public static void main(String[] args) throws Exception` |  |
-| 486 | 4 | `static void finish()` |  |
+| 320 | 62 | `static void paidInvoiceBounds() throws Exception` | The planner can carry a full order whose real material and zoned-ground bill the bank refuses. |
+| 383 | 167 | `public static void main(String[] args) throws Exception` |  |
+| 551 | 4 | `static void finish()` |  |
 
-### THE ENSEMBLE'S FOUNDING (as HousingDoorCheck plays it), to the edge (lines 491-579)
+### THE ENSEMBLE'S FOUNDING (as HousingDoorCheck plays it), to the edge (lines 556-644)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 498 | 10 | `static void run(Game g, int months)` | ...and stopped at the month-end FROM, every later step a no-op (FS9: the edge is then caused, not searched for). |
-| 509 | 70 | `static void foundAndPlay(Game g)` |  |
+| 563 | 10 | `static void run(Game g, int months)` | ...and stopped at the month-end FROM, every later step a no-op (FS9: the edge is then caused, not searched for). |
+| 574 | 70 | `static void foundAndPlay(Game g)` |  |
 

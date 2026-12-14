@@ -1,4 +1,4 @@
-# OrderSearchCheck.java - 1,029 lines · 28 methods · 17 constants · harnesses
+# OrderSearchCheck.java - 1,125 lines · 31 methods · 17 constants · harnesses
 
 `ham/citybuildersim/OrderSearchCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -59,7 +59,7 @@
 >      one, on a grid of shortfalls, capacities and templates, and the int
 >      limit saturating where a wrap would have made a negative order.
 
-**Uses:** [Game](Game.md) (56), [LongPlaytest](LongPlaytest.md) (33), [Mortgage](Mortgage.md) (21), [BusinessInvestment](BusinessInvestment.md) (19), [BuildingsTemplate](BuildingsTemplate.md) (16), [GameFiles](GameFiles.md) (8), [BusinessDebtManager](BusinessDebtManager.md) (4), [SpreadPlanner](SpreadPlanner.md) (4), [ScaleCheck](ScaleCheck.md) (2), [JobType](JobType.md) (2), [TreasuryFund](TreasuryFund.md) (2), [LandManager](LandManager.md) (2), [TempDirs](TempDirs.md) (1), [InvestCheck](InvestCheck.md) (1), [BuildingManager](BuildingManager.md) (1), [EconomyManager](EconomyManager.md) (1), [StackCrew](StackCrew.md) (1)
+**Uses:** [Game](Game.md) (66), [LongPlaytest](LongPlaytest.md) (33), [BusinessInvestment](BusinessInvestment.md) (24), [Mortgage](Mortgage.md) (21), [BuildingsTemplate](BuildingsTemplate.md) (20), [GameFiles](GameFiles.md) (8), [ScaleCheck](ScaleCheck.md) (7), [BusinessDebtManager](BusinessDebtManager.md) (4), [SpreadPlanner](SpreadPlanner.md) (4), [BuildingManager](BuildingManager.md) (2), [EconomyManager](EconomyManager.md) (2), [JobType](JobType.md) (2), [TreasuryFund](TreasuryFund.md) (2), [LandManager](LandManager.md) (2), [TempDirs](TempDirs.md) (1), [InvestCheck](InvestCheck.md) (1), [StackCrew](StackCrew.md) (1), [Sectors](Sectors.md) (1), [DecisionLog](DecisionLog.md) (1)
 
 **Used by (2):** [InvestCheck](InvestCheck.md), [ShortSellingCheck](ShortSellingCheck.md)
 
@@ -67,14 +67,14 @@
 
 | line | section |
 |---:|---|
-| 249 | · 1. a long run, every order watched |
-| 284 | · 2. the same city, a thousand times over |
-| 442 | 3. the trim's search on its own |
-| 510 | 4. Mortgage.decide() on a grid |
-| 574 | 5. a window a bond opens, caused (OS1) |
-| 725 | 6. the order's size is the gap and the plots (BA1) |
-| 801 | THE WATCH: every order the game decides, asked of the countdown too |
-| 926 | THE COUNTDOWNS, AS THEY STOOD IN 0.7.53 (and the size's, as BA1's formula counts it) |
+| 345 | · 1. a long run, every order watched |
+| 380 | · 2. the same city, a thousand times over |
+| 538 | 3. the trim's search on its own |
+| 606 | 4. Mortgage.decide() on a grid |
+| 670 | 5. a window a bond opens, caused (OS1) |
+| 821 | 6. the order's size is the gap and the plots (BA1) |
+| 897 | THE WATCH: every order the game decides, asked of the countdown too |
+| 1022 | THE COUNTDOWNS, AS THEY STOOD IN 0.7.53 (and the size's, as BA1's formula counts it) |
 
 ## Constants
 
@@ -89,14 +89,14 @@
 | 132 | `OrderSearchCheck.COPY_MONTHS` | `24` | ...and the months the copy plays. |
 | 141 | `OrderSearchCheck.COPY_RATE` | `DEAR_RATE` | The policy rate the copy's months are held at (FR8, 2026-10-28): the long run's dear stretch's, DEAR_RATE. |
 | 157 | `OrderSearchCheck.TWIN_RATE` | `.40` | The policy rate the twin's months are held at (FW9, 2026-10-25). |
-| 357 | `OrderSearchCheck.TWIN_TILLS` | `{ 0,.25,.5 }` | Cash boundaries cause a refusal and deep trims on the native interest search. |
-| 360 | `OrderSearchCheck.TWIN_LEAST_ORDER` | `4 * Game.COUNTDOWN_SLICES` | Four counted ranges make the quarter-funded order a deep trim. |
-| 577 | `OrderSearchCheck.WINDOW_ORDER` | `94` | The order the window is caused in: Retail's Convenience Stores, more than the counted slices and past the doubling's steps (94, 78, 76, 72, 64, 48, 16, 1) of the window. |
-| 579 | `OrderSearchCheck.WINDOW_TILLS` | `{ 2, 4 }` | The slices the till pays for, which fail at the sector's own rate: two and four, so the doubling's last step (slice 1) is not in the window... |
-| 581 | `OrderSearchCheck.WINDOW_ROOMS` | `{ 3, 6, 9 }` | ...and how many slices past the till the bank's room reaches, which a bond raises whole and may pass: a window of that many at most. |
-| 583 | `OrderSearchCheck.WINDOW_PROFIT_FROM` | `.005` | The profit of a building the sweep starts at, as a share of a twelfth of its cost (a building that earns its cost a year at 100%)... |
-| 585 | `OrderSearchCheck.WINDOW_PROFIT_TO` | `1` | ...ends at... |
-| 587 | `OrderSearchCheck.WINDOW_PROFIT_STEP` | `1.04` | ...and steps by. |
+| 453 | `OrderSearchCheck.TWIN_TILLS` | `{ 0,.25,.5 }` | Cash boundaries cause a refusal and deep trims on the native interest search. |
+| 456 | `OrderSearchCheck.TWIN_LEAST_ORDER` | `4 * Game.COUNTDOWN_SLICES` | Four counted ranges make the quarter-funded order a deep trim. |
+| 673 | `OrderSearchCheck.WINDOW_ORDER` | `94` | The order the window is caused in: Retail's Convenience Stores, more than the counted slices and past the doubling's steps (94, 78, 76, 72, 64, 48, 16, 1) of the window. |
+| 675 | `OrderSearchCheck.WINDOW_TILLS` | `{ 2, 4 }` | The slices the till pays for, which fail at the sector's own rate: two and four, so the doubling's last step (slice 1) is not in the window... |
+| 677 | `OrderSearchCheck.WINDOW_ROOMS` | `{ 3, 6, 9 }` | ...and how many slices past the till the bank's room reaches, which a bond raises whole and may pass: a window of that many at most. |
+| 679 | `OrderSearchCheck.WINDOW_PROFIT_FROM` | `.005` | The profit of a building the sweep starts at, as a share of a twelfth of its cost (a building that earns its cost a year at 100%)... |
+| 681 | `OrderSearchCheck.WINDOW_PROFIT_TO` | `1` | ...ends at... |
+| 683 | `OrderSearchCheck.WINDOW_PROFIT_STEP` | `1.04` | ...and steps by. |
 
 ## Fields (state)
 
@@ -105,79 +105,82 @@
 | 73 | `static int fails` |  |
 | 74 | `static PrintStream out` |  |
 | 75 | `static PrintStream quiet` |  |
-| 806 | `final Game g` |  |
-| 807 | `int invested, investedDiffer, trimmed, refused, searched` |  |
-| 807 | `long deepest, largestInvested` |  |
-| 808 | `int mostDeskCalls, mostCountDeskCalls, overBound` |  |
-| 809 | `int mortgaged, mortgagedDiffer, mortgagedTrimmed, mortgagedRefused` |  |
-| 809 | `long largestMortgage` |  |
-| 811 | `int carried, mortgageCarried` | BA1: orders whose whole size carried an interest over its cost's own (the carry over 1), judged on their interest and on a mortgage; the most the carry grew a cost by. |
-| 812 | `double mostCarry` |  |
-| 814 | `int mortgageUnnamed` | BA1: landlords' orders whose building the hook's costs did not name to one template. |
-| 815 | `String firstDiffer` |  |
+| 902 | `final Game g` |  |
+| 903 | `int invested, investedDiffer, trimmed, refused, searched` |  |
+| 903 | `long deepest, largestInvested` |  |
+| 904 | `int mostDeskCalls, mostCountDeskCalls, overBound` |  |
+| 905 | `int mortgaged, mortgagedDiffer, mortgagedTrimmed, mortgagedRefused` |  |
+| 905 | `long largestMortgage` |  |
+| 907 | `int carried, mortgageCarried` | BA1: orders whose whole size carried an interest over its cost's own (the carry over 1), judged on their interest and on a mortgage; the most the carry grew a cost by. |
+| 908 | `double mostCarry` |  |
+| 910 | `int mortgageUnnamed` | BA1: landlords' orders whose building the hook's costs did not name to one template. |
+| 911 | `String firstDiffer` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 71 | 959 | **type** `public class OrderSearchCheck` | The order searches against the countdowns they replaced (0.7.54; the order's size is a formula since BA1). |
+| 71 | 1055 | **type** `public class OrderSearchCheck` | The order searches against the countdowns they replaced (0.7.54; the order's size is a formula since BA1). |
 | 159 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 164 | 5 | `static void same(String label, long actual, long expected)` |  |
 | 170 | 5 | `static void quietly(Runnable r)` |  |
 | 176 | 17 | `public static void main(String[] args) throws Exception` |  |
-| 195 | 51 | `static void retailBounds() throws Exception` | The native search and a countdown over every prefix of a rounded Retail earnings window. |
-| 247 | 108 | `static void run(Path root) throws Exception` |  |
-| 363 | 14 | `static void tillsAsTheLine(Game twin, Watch w)` | Explicit Convenience Store orders, no earnings, each audited by the retained countdown. |
-| 384 | 30 | `static void playtestCity(Game g, int months, PrintStream quiet)` | The default playtest's city (LongPlaytest.main's seed 0): its founding by hand, then its rhythm to `months` (playtestRhythm()), all of it told to `quiet`. |
-| 416 | 25 | `static void playtestRhythm(Game g, int months, PrintStream quiet)` | ...and the playtest's rhythm to `months`: a skip of its lengths, the schools, the advisor's moves and two months. |
+| 195 | 54 | `static void retailBounds() throws Exception` | The native search and a countdown over every prefix of a rounded Retail earnings window. |
+| 250 | 29 | `private static void noSiteOutput(Game game, BuildingsTemplate shop)` |  |
+| 280 | 43 | `private static void nativeEarningsBounds(Game game)` |  |
+| 324 | 18 | `private static void historyIndependentSearch(Game game, BuildingsTemplate shop)` |  |
+| 343 | 108 | `static void run(Path root) throws Exception` |  |
+| 459 | 14 | `static void tillsAsTheLine(Game twin, Watch w)` | Explicit Convenience Store orders, no earnings, each audited by the retained countdown. |
+| 480 | 30 | `static void playtestCity(Game g, int months, PrintStream quiet)` | The default playtest's city (LongPlaytest.main's seed 0): its founding by hand, then its rhythm to `months` (playtestRhythm()), all of it told to `quiet`. |
+| 512 | 25 | `static void playtestRhythm(Game g, int months, PrintStream quiet)` | ...and the playtest's rhythm to `months`: a skip of its lengths, the schools, the advisor's moves and two months. |
 
-### 3. the trim's search on its own (lines 442-509)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 444 | 65 | `static void search()` |  |
-
-### 4. Mortgage.decide() on a grid (lines 510-573)
+### 3. the trim's search on its own (lines 538-605)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 512 | 61 | `static void grid()` |  |
+| 540 | 65 | `static void search()` |  |
 
-### 5. a window a bond opens, caused (OS1) (lines 574-724)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 599 | 10 | `static ham.citybuildersim.sectors.SpreadPlanner.MoneyGate windowGate(double room)` | THE WINDOW'S GATE (OS1). |
-| 621 | 87 | `static void window(Path root) throws Exception` | THE WINDOW, CAUSED (OS1, 2026-11-01). |
-| 709 | 15 | `static void emptyOrders(Game g, BuildingsTemplate store, double income)` |  |
-
-### 6. the order's size is the gap and the plots (BA1) (lines 725-800)
+### 4. Mortgage.decide() on a grid (lines 606-669)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 735 | 65 | `static void orderSizes(Game g)` | ORDER SIZE, A FORMULA (BA1). |
+| 608 | 61 | `static void grid()` |  |
 
-### THE WATCH: every order the game decides, asked of the countdown too (lines 801-925)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 805 | 120 | **type** `static final class Watch implements BusinessInvestment.OrderWatch` |  |
-| 817 | 1 | `Watch(Game g)` _(in OrderSearchCheck.Watch)_ |  |
-| 820 | 3 | `public void invested(BusinessInvestment.Decision d, double cash, double perUnitProfit, Game.Afford found)` _(in OrderSearchCheck.Watch)_ |  |
-| 825 | 30 | `public void invested(BusinessInvestment.Decision d, double cash, LongToDoubleFunction earns, Game.Afford found)` _(in OrderSearchCheck.Watch)_ |  |
-| 857 | 22 | `public void mortgaged(long asked, LongToDoubleFunction costOf, LongToDoubleFunction noiOf, double cash, double noiPerUnit, doub...` _(in OrderSearchCheck.Watch)_ |  |
-| 886 | 18 | `LongToDoubleFunction carryOfTheOrder(long asked, LongToDoubleFunction costOf)` _(in OrderSearchCheck.Watch)_ | The carry the game grew the landlord's shortfall by (Game.lenderReads(): BusinessInvestment.carryOf() of the building at the insured rate). |
-| 905 | 1 | `void note(String s)` _(in OrderSearchCheck.Watch)_ |  |
-| 907 | 11 | `void report(String what)` _(in OrderSearchCheck.Watch)_ |  |
-| 919 | 5 | `void verdicts(String what)` _(in OrderSearchCheck.Watch)_ |  |
-
-### THE COUNTDOWNS, AS THEY STOOD IN 0.7.53 (and the size's, as BA1's formula counts it) (lines 926-1029)
+### 5. a window a bond opens, caused (OS1) (lines 670-820)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 935 | 7 | `static int sizedByCount(BusinessInvestment plans, BuildingsTemplate template, double shortfall, double capacityPerUnit)` | BusinessInvestment.orderSize()'s count (BA1): up from one, the first number of buildings whose capacity covers the shortfall, never more than the plots, and one for a building with no capacity to count. |
-| 944 | 4 | `static Mortgage.Decision decidedByCount(long asked, LongToDoubleFunction costOf, double cash, double noiPerUnit, double annualR...` | Mortgage.decide()'s count: down from what was asked, the lender's test on the shortfall grown by the order's carry (BA1; n -> 1 for none). |
-| 950 | 23 | `static Mortgage.Decision decidedByCount(long asked, LongToDoubleFunction costOf, double cash, LongToDoubleFunction noiOf, doubl...` | ...with each count's own rent roll, noiOf(n) a building's rent less its carry in an order of n. |
-| 982 | 3 | `static Game.Afford investedByCount(Game g, BusinessInvestment.Decision decision, double cash, double perUnitProfit)` | Game.consider()'s countdown: down from the whole order, the bond desk asked for every slice that borrows - and since 0.7.113 each slice asked the test on what the game's rule tests (Game.orderGate()): its whole cost, ... |
-| 986 | 43 | `private static Game.Afford investedByCount(Game g, BusinessInvestment.Decision decision, double cash, LongToDoubleFunction earns)` |  |
+| 695 | 10 | `static ham.citybuildersim.sectors.SpreadPlanner.MoneyGate windowGate(double room)` | THE WINDOW'S GATE (OS1). |
+| 717 | 87 | `static void window(Path root) throws Exception` | THE WINDOW, CAUSED (OS1, 2026-11-01). |
+| 805 | 15 | `static void emptyOrders(Game g, BuildingsTemplate store, double income)` |  |
+
+### 6. the order's size is the gap and the plots (BA1) (lines 821-896)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 831 | 65 | `static void orderSizes(Game g)` | ORDER SIZE, A FORMULA (BA1). |
+
+### THE WATCH: every order the game decides, asked of the countdown too (lines 897-1021)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 901 | 120 | **type** `static final class Watch implements BusinessInvestment.OrderWatch` |  |
+| 913 | 1 | `Watch(Game g)` _(in OrderSearchCheck.Watch)_ |  |
+| 916 | 3 | `public void invested(BusinessInvestment.Decision d, double cash, double perUnitProfit, Game.Afford found)` _(in OrderSearchCheck.Watch)_ |  |
+| 921 | 30 | `public void invested(BusinessInvestment.Decision d, double cash, LongToDoubleFunction earns, Game.Afford found)` _(in OrderSearchCheck.Watch)_ |  |
+| 953 | 22 | `public void mortgaged(long asked, LongToDoubleFunction costOf, LongToDoubleFunction noiOf, double cash, double noiPerUnit, doub...` _(in OrderSearchCheck.Watch)_ |  |
+| 982 | 18 | `LongToDoubleFunction carryOfTheOrder(long asked, LongToDoubleFunction costOf)` _(in OrderSearchCheck.Watch)_ | The carry the game grew the landlord's shortfall by (Game.lenderReads(): BusinessInvestment.carryOf() of the building at the insured rate). |
+| 1001 | 1 | `void note(String s)` _(in OrderSearchCheck.Watch)_ |  |
+| 1003 | 11 | `void report(String what)` _(in OrderSearchCheck.Watch)_ |  |
+| 1015 | 5 | `void verdicts(String what)` _(in OrderSearchCheck.Watch)_ |  |
+
+### THE COUNTDOWNS, AS THEY STOOD IN 0.7.53 (and the size's, as BA1's formula counts it) (lines 1022-1125)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1031 | 7 | `static int sizedByCount(BusinessInvestment plans, BuildingsTemplate template, double shortfall, double capacityPerUnit)` | BusinessInvestment.orderSize()'s count (BA1): up from one, the first number of buildings whose capacity covers the shortfall, never more than the plots, and one for a building with no capacity to count. |
+| 1040 | 4 | `static Mortgage.Decision decidedByCount(long asked, LongToDoubleFunction costOf, double cash, double noiPerUnit, double annualR...` | Mortgage.decide()'s count: down from what was asked, the lender's test on the shortfall grown by the order's carry (BA1; n -> 1 for none). |
+| 1046 | 23 | `static Mortgage.Decision decidedByCount(long asked, LongToDoubleFunction costOf, double cash, LongToDoubleFunction noiOf, doubl...` | ...with each count's own rent roll, noiOf(n) a building's rent less its carry in an order of n. |
+| 1078 | 3 | `static Game.Afford investedByCount(Game g, BusinessInvestment.Decision decision, double cash, double perUnitProfit)` | Game.consider()'s countdown: down from the whole order, the bond desk asked for every slice that borrows - and since 0.7.113 each slice asked the test on what the game's rule tests (Game.orderGate()): its whole cost, ... |
+| 1082 | 43 | `private static Game.Afford investedByCount(Game g, BusinessInvestment.Decision decision, double cash, LongToDoubleFunction earns)` |  |
 

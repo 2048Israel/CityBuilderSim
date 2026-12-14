@@ -1,4 +1,4 @@
-# PowerWiresCheck.java - 2,375 lines · 111 methods · 31 constants · harnesses
+# PowerWiresCheck.java - 2,403 lines · 112 methods · 31 constants · harnesses
 
 `ham/citybuildersim/PowerWiresCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > 
 > ... (9 more lines in the source)
 
-**Uses:** [BuildAdvice](BuildAdvice.md) (168), [AutoBuilder](AutoBuilder.md) (113), [Game](Game.md) (101), [BuildingsTemplate](BuildingsTemplate.md) (74), [BuildingManager](BuildingManager.md) (47), [Substations](Substations.md) (37), [PowerDispatch](PowerDispatch.md) (14), [UtilitiesHandler](UtilitiesHandler.md) (11), [WorksValue](WorksValue.md) (9), [ConstructionControl](ConstructionControl.md) (9), [BuildingsStacks](BuildingsStacks.md) (9), [CityCalendar](CityCalendar.md) (4), [Landmasses](Landmasses.md) (4), [PriceLevel](PriceLevel.md) (3), [BuildingType](BuildingType.md) (2), [WorksFinanceCheck](WorksFinanceCheck.md) (2), [PowerDraw](PowerDraw.md) (2), [MoneyAudit](MoneyAudit.md) (2), [GameFiles](GameFiles.md) (1), [TempDirs](TempDirs.md) (1), [EssentialWorksCheck](EssentialWorksCheck.md) (1), [BusinessInvestment](BusinessInvestment.md) (1), [CareType](CareType.md) (1), [Sector](Sector.md) (1), [JobType](JobType.md) (1)
+**Uses:** [BuildAdvice](BuildAdvice.md) (172), [AutoBuilder](AutoBuilder.md) (114), [Game](Game.md) (102), [BuildingsTemplate](BuildingsTemplate.md) (75), [BuildingManager](BuildingManager.md) (48), [Substations](Substations.md) (37), [PowerDispatch](PowerDispatch.md) (14), [UtilitiesHandler](UtilitiesHandler.md) (11), [WorksValue](WorksValue.md) (9), [ConstructionControl](ConstructionControl.md) (9), [BuildingsStacks](BuildingsStacks.md) (9), [CityCalendar](CityCalendar.md) (4), [Landmasses](Landmasses.md) (4), [PriceLevel](PriceLevel.md) (3), [BuildingType](BuildingType.md) (2), [WorksFinanceCheck](WorksFinanceCheck.md) (2), [PowerDraw](PowerDraw.md) (2), [MoneyAudit](MoneyAudit.md) (2), [GameFiles](GameFiles.md) (1), [TempDirs](TempDirs.md) (1), [EssentialWorksCheck](EssentialWorksCheck.md) (1), [BusinessInvestment](BusinessInvestment.md) (1), [CareType](CareType.md) (1), [Sector](Sector.md) (1), [JobType](JobType.md) (1)
 
 **Used by (2):** [PowerPlanCheck](PowerPlanCheck.md), [WaterStaffCheck](WaterStaffCheck.md)
 
@@ -93,16 +93,16 @@
 | 1247 | `PowerWiresCheck.FRONTIER_MONTHS` | `36` | Section 8: the months run, the law on and off. |
 | 1304 | `PowerWiresCheck.CASH_DRAW` | `.97` | Section 8 (b): the town's peak today, as a share of the founding wires' carry: high, so that the plant's months start soon after it is ordered. |
 | 1307 | `PowerWiresCheck.CASH_UNITS` | `2` | Section 8 (b): the plant units the money pays for, fewer than the card, so that they open sooner. |
-| 1491 | `PowerWiresCheck.PROMISE_WORDS` | `"waits to preserve the opening of the wires Power's plants were ordered with"` |  |
-| 1625 | `PowerWiresCheck.TWO_CREWS` | `{ 3, 2, 2.5, 1.5 }` | Section 9 (b): the builders' output, as multiples of the town's, tried in turn for wires whose second unit opens about as the plant does. |
-| 1628 | `PowerWiresCheck.TWO_GRID_UNITS` | `5` | Section 9 (b): the distribution units on order, more than section 9's, so that the wires leave room for power's later orders past the plant's. |
-| 1758 | `PowerWiresCheck.HOME` | `"House"` | Section 9's second town: the homes going up by hand on the same crews before the pass, as many as leave the wires read carrying the promise by its month (each a few points: the finest load the crews take). |
-| 1835 | `PowerWiresCheck.RUSHED_UNITS` | `3, RUSHED_PLANTS = 100` | Section 10: the units on the rushed site, the plants whose points share its crews (the chosen count, and those the search tried), and the months run counting the grid's units. |
-| 1836 | `PowerWiresCheck.RUSHED_SEARCH` | `{ RUSHED_PLANTS }` |  |
-| 1839 | `PowerWiresCheck.GRID_MONTHS` | `70` | Sections 10, 11: the months run counting the grid's units standing. |
-| 1911 | `PowerWiresCheck.ABROAD_UNITS` | `3` | Section 11: the units on the site handed abroad, and the months the foreign crews take on the first of them. |
-| 1912 | `PowerWiresCheck.ABROAD_FIRST_MONTHS` | `30` |  |
-| 1965 | `PowerWiresCheck.CANCELLED_UNITS` | `3` | Section 12: the units on the site that is cancelled. |
+| 1518 | `PowerWiresCheck.PROMISE_WORDS` | `"waits to preserve the opening of the wires Power's plants were ordered with"` |  |
+| 1652 | `PowerWiresCheck.TWO_CREWS` | `{ 3, 2, 2.5, 1.5 }` | Section 9 (b): the builders' output, as multiples of the town's, tried in turn for wires whose second unit opens about as the plant does. |
+| 1655 | `PowerWiresCheck.TWO_GRID_UNITS` | `5` | Section 9 (b): the distribution units on order, more than section 9's, so that the wires leave room for power's later orders past the plant's. |
+| 1785 | `PowerWiresCheck.HOME` | `"House"` | Section 9's second town: the homes going up by hand on the same crews before the pass, as many as leave the wires read carrying the promise by its month (each a few points: the finest load the crews take). |
+| 1862 | `PowerWiresCheck.RUSHED_UNITS` | `3, RUSHED_PLANTS = 100` | Section 10: the units on the rushed site, the plants whose points share its crews (the chosen count, and those the search tried), and the months run counting the grid's units. |
+| 1863 | `PowerWiresCheck.RUSHED_SEARCH` | `{ RUSHED_PLANTS }` |  |
+| 1866 | `PowerWiresCheck.GRID_MONTHS` | `70` | Sections 10, 11: the months run counting the grid's units standing. |
+| 1938 | `PowerWiresCheck.ABROAD_UNITS` | `3` | Section 11: the units on the site handed abroad, and the months the foreign crews take on the first of them. |
+| 1939 | `PowerWiresCheck.ABROAD_FIRST_MONTHS` | `30` |  |
+| 1992 | `PowerWiresCheck.CANCELLED_UNITS` | `3` | Section 12: the units on the site that is cancelled. |
 
 ## Fields (state)
 
@@ -138,7 +138,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 82 | 2294 | **type** `public final class PowerWiresCheck` | The wires are ordered with the power, and the grid is planned at its date and latitude (batch PW9-G). |
+| 82 | 2322 | **type** `public final class PowerWiresCheck` | The wires are ordered with the power, and the grid is planned at its date and latitude (batch PW9-G). |
 | 86 | 1 | `static void check(String label, boolean ok)` |  |
 | 87 | 1 | `static boolean near(double a, double b, double relative)` |  |
 | 88 | 1 | `static void quietly(Runnable work)` |  |
@@ -221,36 +221,37 @@
 | 1235 | 10 | `static double idleBefore(Delivery d, long plants0, long grid0, double carry, int[] bounds)` | The months from the plants' opening (the first run month with more plants standing than at the start) to the wires' (the first with more grid units), and the kW-months the plants offered past the carry in them. |
 | 1249 | 53 | `static void frontier()` |  |
 | 1314 | 7 | `static long finalWires(Game g, BuildAdvice.Suggestion card, long count)` | A full batch's crew share changes its first unit's month, so feasible counts need not be contiguous. |
-| 1322 | 60 | `static void frontierCut()` |  |
-| 1386 | 9 | `static double carryWith(Game g, Map<BuildingsTemplate, Long> open)` | The grid's carry, kW, with `open` of its units on site open as well as those standing: the founding wires and the units (Substations.carryKw(), the harness's own count). |
-| 1397 | 1 | `static double nextUnitKw(Game g)` | The carry one more distribution unit than stands would give: the wires' next unit. |
-| 1400 | 3 | `static double carryBy(Game g, double months, BuildingsTemplate t, long n)` | The grid's carry `months` from now: its units on site open by then as the frontier reads them (WorksValue.openByAfter()), with `n` of `t` on the crews (none: t null). |
-| 1405 | 34 | `static int monthsToCarry(Game g, double kw, BuildingsTemplate t, long n)` | The first whole month carrying kw, from every physical pending unit's quoted opening event. |
-| 1444 | 12 | `static boolean breaks(Game g, BuildingsTemplate t, long n)` | Whether the guard holds `n` of `t` for the promises the builder keeps (AutoBuilder.wiresDelayed(), read from outside): a carry the queue reads by its month that the order would leave short, or one read short already t... |
-| 1458 | 5 | `static boolean anyLate(Game g)` | Whether the queue reads some promise's carry short by its month, no order of the plant's on the crews. |
-| 1469 | 7 | `static java.util.TreeMap<Double, Double> kept(Game g, int month0, java.util.TreeMap<Double, Double> relied)` | What the builder should keep for a plant just placed in a town that kept nothing before, relying on `relied` (Frontier.relied(), months from `month0`): each month absolute where the queue, the plant now on the crews, ... |
-| 1478 | 5 | `static boolean same(Map<Double, Double> a, Map<Double, Double> b)` | Whether two promise maps hold the same months with the same carry (to a watt). |
-| 1485 | 5 | `static String promised(Map<Double, Double> m)` | A promise map for the log: month and MW. |
-| 1497 | 20 | `static void noOutputHeld(Game g, String what)` | While a promise stands, the town's draw grows until the pass would place an order the wires allow that the guard holds (breaks(): one unit of it leaves a promised carry short by its month); then the pass holds it. |
-| 1518 | 54 | `static void heavyHeld(Game g, String what, boolean counter)` |  |
-| 1573 | 50 | `static void promise()` |  |
-| 1636 | 6 | `static void twoUnits()` | 9 (b): the carry relied on, not the first unit. |
-| 1644 | 66 | `static boolean twoUnitsWith(double crews)` | One try of 9 (b) at `crews` times the town's builders: false where the fixture does not arise there (said why), true once its assertions ran. |
-| 1716 | 40 | `static void discharged()` | 9 (c): a promise kept is discharged. |
-| 1768 | 63 | `static void overtaken()` | 9's second town: section 9's, its plant placed and its promise recorded; then its power served now (plants stood), its General care stood at the line now in its least unit (the one offered for it), the reserve raised ... |
-| 1842 | 9 | `static long[] gridOpened(Game g, int most)` | The grid units open by each month 0..most of `most` months from now: the game's own count, every month's. |
-| 1853 | 4 | `static int monthOf(long[] byMonth, int k)` | The first month by which `k` units are counted open in a by-month count, 0 for never within it. |
-| 1858 | 4 | `static void rushed()` |  |
-| 1863 | 44 | `static void rushed(long plants, boolean asserted)` |  |
-| 1914 | 47 | `static void abroad()` |  |
-| 1967 | 28 | `static void cancelled()` |  |
-| 1998 | 6 | `static void money()` | ------------------------------------------------------------------------------------------------------------------ 13 |
-| 2007 | 3 | `static double owed(BuildingManager bm)` |  |
-| 2011 | 19 | `static long nativeWorkBound(BuildingManager bm, int output)` |  |
-| 2032 | 77 | `static void acceleratedOldPlant()` | Appending a batch can commission an OLD unit sooner, before any new unit opens. |
-| 2111 | 47 | `static void laterCarryGuard()` | The complete independently placed quote contributes every later carry, not just the first one. |
-| 2161 | 70 | `static void cancelledSamePlant()` | Excluding cancelled old capacity must survive a same-template prospective batch's combined prefix reader. |
-| 2233 | 80 | `static void preparedPlant()` | The real card's complete quote keeps preparation already owed by its old power site (REV-SW3B 11). |
-| 2315 | 36 | `static void baselineAcrossDates(Game g, BuildAdvice.Suggestion card)` | Cross the old 128-date cache with a real pending unit, then quote it again after its site gains work. |
-| 2352 | 23 | `public static void main(String[] args)` |  |
+| 1322 | 26 | `static void frontierRange()` |  |
+| 1349 | 60 | `static void frontierCut()` |  |
+| 1413 | 9 | `static double carryWith(Game g, Map<BuildingsTemplate, Long> open)` | The grid's carry, kW, with `open` of its units on site open as well as those standing: the founding wires and the units (Substations.carryKw(), the harness's own count). |
+| 1424 | 1 | `static double nextUnitKw(Game g)` | The carry one more distribution unit than stands would give: the wires' next unit. |
+| 1427 | 3 | `static double carryBy(Game g, double months, BuildingsTemplate t, long n)` | The grid's carry `months` from now: its units on site open by then as the frontier reads them (WorksValue.openByAfter()), with `n` of `t` on the crews (none: t null). |
+| 1432 | 34 | `static int monthsToCarry(Game g, double kw, BuildingsTemplate t, long n)` | The first whole month carrying kw, from every physical pending unit's quoted opening event. |
+| 1471 | 12 | `static boolean breaks(Game g, BuildingsTemplate t, long n)` | Whether the guard holds `n` of `t` for the promises the builder keeps (AutoBuilder.wiresDelayed(), read from outside): a carry the queue reads by its month that the order would leave short, or one read short already t... |
+| 1485 | 5 | `static boolean anyLate(Game g)` | Whether the queue reads some promise's carry short by its month, no order of the plant's on the crews. |
+| 1496 | 7 | `static java.util.TreeMap<Double, Double> kept(Game g, int month0, java.util.TreeMap<Double, Double> relied)` | What the builder should keep for a plant just placed in a town that kept nothing before, relying on `relied` (Frontier.relied(), months from `month0`): each month absolute where the queue, the plant now on the crews, ... |
+| 1505 | 5 | `static boolean same(Map<Double, Double> a, Map<Double, Double> b)` | Whether two promise maps hold the same months with the same carry (to a watt). |
+| 1512 | 5 | `static String promised(Map<Double, Double> m)` | A promise map for the log: month and MW. |
+| 1524 | 20 | `static void noOutputHeld(Game g, String what)` | While a promise stands, the town's draw grows until the pass would place an order the wires allow that the guard holds (breaks(): one unit of it leaves a promised carry short by its month); then the pass holds it. |
+| 1545 | 54 | `static void heavyHeld(Game g, String what, boolean counter)` |  |
+| 1600 | 50 | `static void promise()` |  |
+| 1663 | 6 | `static void twoUnits()` | 9 (b): the carry relied on, not the first unit. |
+| 1671 | 66 | `static boolean twoUnitsWith(double crews)` | One try of 9 (b) at `crews` times the town's builders: false where the fixture does not arise there (said why), true once its assertions ran. |
+| 1743 | 40 | `static void discharged()` | 9 (c): a promise kept is discharged. |
+| 1795 | 63 | `static void overtaken()` | 9's second town: section 9's, its plant placed and its promise recorded; then its power served now (plants stood), its General care stood at the line now in its least unit (the one offered for it), the reserve raised ... |
+| 1869 | 9 | `static long[] gridOpened(Game g, int most)` | The grid units open by each month 0..most of `most` months from now: the game's own count, every month's. |
+| 1880 | 4 | `static int monthOf(long[] byMonth, int k)` | The first month by which `k` units are counted open in a by-month count, 0 for never within it. |
+| 1885 | 4 | `static void rushed()` |  |
+| 1890 | 44 | `static void rushed(long plants, boolean asserted)` |  |
+| 1941 | 47 | `static void abroad()` |  |
+| 1994 | 28 | `static void cancelled()` |  |
+| 2025 | 6 | `static void money()` | ------------------------------------------------------------------------------------------------------------------ 13 |
+| 2034 | 3 | `static double owed(BuildingManager bm)` |  |
+| 2038 | 19 | `static long nativeWorkBound(BuildingManager bm, int output)` |  |
+| 2059 | 77 | `static void acceleratedOldPlant()` | Appending a batch can commission an OLD unit sooner, before any new unit opens. |
+| 2138 | 47 | `static void laterCarryGuard()` | The complete independently placed quote contributes every later carry, not just the first one. |
+| 2188 | 70 | `static void cancelledSamePlant()` | Excluding cancelled old capacity must survive a same-template prospective batch's combined prefix reader. |
+| 2260 | 80 | `static void preparedPlant()` | The real card's complete quote keeps preparation already owed by its old power site (REV-SW3B 11). |
+| 2342 | 36 | `static void baselineAcrossDates(Game g, BuildAdvice.Suggestion card)` | Cross the old 128-date cache with a real pending unit, then quote it again after its site gains work. |
+| 2379 | 24 | `public static void main(String[] args)` |  |
 

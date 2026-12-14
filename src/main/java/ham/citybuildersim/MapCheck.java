@@ -2195,15 +2195,21 @@ public class MapCheck {
         CityLand land = foundedLand.copy();
         CityMap m = CityMap.canonical(land, r -> land.amountsInOrder(r), types, new long[types.length], 30);
         CityMap.District d = m.districts().get(0);
+        CityMap.District other = m.districts().get(1);
         int edge = DistrictPlan.AREA - 1;
         int[] months = { 10, 20, 25 }, changes = { edge << 1 | 1, edge << 1, edge << 1 | 1 };
+        int[] otherMonths = { 15 }, otherChanges = { edge << 1 | 1 };
         check("fixture: a way on the plan's south-east seam is kept, released and kept again", m.keepWays(d, months, changes));
+        check("fixture: the same plot is kept independently in another district", m.keepWays(other, otherMonths, otherChanges));
         byte[] side = m.writeSidecar(30);
         CityMap back = CityMap.readSidecar(side, land, r -> land.amountsInOrder(r), types, 30, CityMap.stampIn(side));
         CityMap.District read = back == null ? null : back.district(d.dx, d.dy);
+        CityMap.District readOther = back == null ? null : back.district(other.dx, other.dy);
         check("the wall-way journal round trips its dates, plots and both kinds of event, byte for byte",
                 read != null && Arrays.equals(months, read.wallMonth) && Arrays.equals(changes, read.wallChange)
                         && Arrays.equals(side, back.writeSidecar(30)) && m.same(back));
+        check("the other district's wall-way journal keeps its own dates and changes",
+                readOther != null && Arrays.equals(otherMonths, readOther.wallMonth) && Arrays.equals(otherChanges, readOther.wallChange));
         check("an older worker cannot replace a newer wall journal", !m.keepWays(d, new int[] { 10 }, new int[] { edge << 1 | 1 })
                 && Arrays.equals(months, d.wallMonth));
         check("a worker from another wall history cannot append over the recorded one", !m.keepWays(d, new int[] { 10, 20, 25, 30 },
@@ -5790,8 +5796,11 @@ public class MapCheck {
                     without, bytes.length - without, SIDECAR_BYTES, SIDECAR_MS);
             check("at " + (TIMES[i] < 10_000 ? "5" : "10") + " billion the sidecar, log and all, is no more than SIDECAR_BYTES (" + SIDECAR_BYTES + ") deflated",
                     records > 0 && bytes.length <= SIDECAR_BYTES);
-            check("...and is written and read back in no more than SIDECAR_MS (" + (int) SIDECAR_MS + " ms) each", Timing.within(wms, SIDECAR_MS)
-                    && Timing.within(rms, SIDECAR_MS));
+            String sidecarLabel = "at " + (TIMES[i] < 10_000 ? "5" : "10") + " billion the sidecar";
+            check(sidecarLabel + " is written in no more than SIDECAR_MS (" + (int) SIDECAR_MS + " ms)",
+                    Timing.within(wms, SIDECAR_MS));
+            check(sidecarLabel + " is read back in no more than SIDECAR_MS (" + (int) SIDECAR_MS + " ms)",
+                    Timing.within(rms, SIDECAR_MS));
         }
     }
 
@@ -6361,6 +6370,51 @@ public class MapCheck {
         check("...and asking the lists moves no total of the map's", Arrays.equals(totalsBefore, m.totals()));
         // (g) the cache.
         check("a list asked again is the list, in all " + closure.size() + " districts: " + again + " that were not", again == 0);
+        if (coast) sidecarMinedBorder(m, listed);
+    }
+
+    /** A mine listed with one district must also mark the plots it reaches in another. */
+    private static void sidecarMinedBorder(CityMap m, Map<Long, List<OneSite>> listed) {
+        int side = CityMap.DISTRICT;
+        for (CityMap.District source : m.districts()) {
+            for (OneSite site : listed.get(CityMap.key(source.dx, source.dy))) {
+                if (site.mine() < 0) continue;
+                for (long x : new long[] { site.x0(), site.x1() }) for (long y : new long[] { site.y0(), site.y1() }) {
+                    int dx = (int) (Math.floorDiv(x, side) - m.baseDX()), dy = (int) (Math.floorDiv(y, side) - m.baseDY());
+                    CityMap.District neighbour = m.district(dx, dy);
+                    if (neighbour == null || neighbour == source) continue;
+                    boolean covered = listed.get(CityMap.key(dx, dy)).stream().anyMatch(s ->
+                            s.mine() >= 0 && s.x0() <= x && x <= s.x1() && s.y0() <= y && y <= s.y1());
+                    if (covered) continue;
+                    int plot = Math.floorMod(y, side) * side + Math.floorMod(x, side);
+                    checkMinedMasks(m, source, neighbour, plot);
+                    return;
+                }
+            }
+        }
+        check("fixture: a coast mine reaches a neighbouring district's plot without a local mine on it", false);
+    }
+
+    /** Checks the full mask on both sides and checks the first district again after the second used the pass. */
+    private static void checkMinedMasks(CityMap m, CityMap.District source, CityMap.District neighbour, int crossing) {
+        CityMap.SidecarMasks pass = m.new SidecarMasks();
+        byte[] previous = null;
+        boolean crossed = false, distinct = false;
+        int wrong = 0;
+        for (CityMap.District d : List.of(source, neighbour, source)) {
+            byte[] complete = pass.mask(d, Map.of());
+            byte[] mined = pass.mined(d);
+            if (d == neighbour) crossed = complete[crossing] == DistrictPlan.SITE_MINED;
+            for (int p = 0; p < complete.length; p++) {
+                boolean expected = complete[p] == DistrictPlan.SITE_MINED;
+                if (expected != (mined[p] == DistrictPlan.SITE_MINED)) wrong++;
+                if (previous != null && expected != (previous[p] == DistrictPlan.SITE_MINED)) distinct = true;
+            }
+            previous = complete;
+        }
+        check("fixture: the coast mine marks a neighbouring plot and the districts have different mined masks", crossed && distinct);
+        check("one sidecar pass matches the full mined mask on the source, neighbour and source again ("
+                + wrong + " plot differences)", wrong == 0);
     }
 
     /* =====================================================================

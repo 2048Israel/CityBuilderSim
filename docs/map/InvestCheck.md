@@ -25,7 +25,7 @@
 
 **Uses:** [BusinessInvestment](BusinessInvestment.md) (125), [Game](Game.md) (70), [BuildingsTemplate](BuildingsTemplate.md) (62), [BuildingManager](BuildingManager.md) (45), [JobType](JobType.md) (34), [BuildingsStacks](BuildingsStacks.md) (30), [Sector](Sector.md) (22), [Good](Good.md) (21), [EconomyManager](EconomyManager.md) (19), [WageBand](WageBand.md) (18), [Construction](Construction.md) (16), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (14), [BusinessDebtManager](BusinessDebtManager.md) (13), [Sectors](Sectors.md) (10), [OrderDoorCheck](OrderDoorCheck.md) (8), [GameFiles](GameFiles.md) (7), [AutoBuilder](AutoBuilder.md) (7), [EquipmentFit](EquipmentFit.md) (7), [BuildAdvice](BuildAdvice.md) (7), [PopulationManager](PopulationManager.md) (6), [Founding](Founding.md) (6), [BuildingType](BuildingType.md) (5), [PayTier](PayTier.md) (5), [GoodsMarket](GoodsMarket.md) (5), [Bank](Bank.md) (5), [MoneyAudit](MoneyAudit.md) (4), [FamilyModel](FamilyModel.md) (3), [NewUnit](NewUnit.md) (3), [Retail](Retail.md) (3), [RealEstate](RealEstate.md) (2)... and 23 more
 
-**Used by (2):** [ForeignChoiceCheck](ForeignChoiceCheck.md), [OrderSearchCheck](OrderSearchCheck.md)
+**Used by (4):** [ForeignChoiceCheck](ForeignChoiceCheck.md), [OrderDoorCheck](OrderDoorCheck.md), [OrderSearchCheck](OrderSearchCheck.md), [ScaleCheck](ScaleCheck.md)
 
 ## Sections
 
