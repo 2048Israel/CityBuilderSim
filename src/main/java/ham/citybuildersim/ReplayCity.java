@@ -34,6 +34,8 @@ public final class ReplayCity {
     private HistorySave graphMaster;
     private boolean graphRead;
     private String graphCityId, graphPairToken;
+    private String graphTimelineId, graphSourceHash;
+    private int graphMonth;
     private int shown = -1;
     private boolean whole;
     private double lastLoadMs;
@@ -122,7 +124,8 @@ public final class ReplayCity {
         game.loadGameSave(SLOT);
         String failure = game.getLoadFailure();
         if (failure != null) return failure;
-        game.replayHistory(historyAt(month), month);
+        HistorySave accepted = historyAt(month);
+        game.replayHistory(accepted, month, graphSourceHash);
         shown = month;
         whole = true;
         lastLoadMs = (System.nanoTime() - began) / 1e6;
@@ -176,16 +179,18 @@ public final class ReplayCity {
     /** Full-range scaling uses only this loaded city's proven master; otherwise draw its accepted model history. */
     public HistorySave graphHistory() {
         if (game == null) return null;
-        String cityId = game.savedCityId(), pairToken = game.savedPairToken();
+        SavedTimeline.Context checkpoint = game.savedTimeline();
+        String cityId = checkpoint.cityId(), pairToken = checkpoint.pairToken();
         if (!graphRead || !java.util.Objects.equals(cityId, graphCityId)
+                || !java.util.Objects.equals(checkpoint.timelineId(), graphTimelineId) || checkpoint.month() != graphMonth
                 || cityId == null && !java.util.Objects.equals(pairToken, graphPairToken)) {
-            HistorySave raw = master();
-            graphMaster = raw != null && !raw.isUntrusted() && raw.orderedAxis() && game.ownsSavedHistory(raw)
-                    ? raw : recording.history(cityId, pairToken);
-            if (graphMaster != null && (graphMaster.isUntrusted() || !graphMaster.orderedAxis()
-                    || !game.ownsSavedHistory(graphMaster))) graphMaster = null;
+            Recording.ProvenHistory proven = recording.history(checkpoint, checkpoint.month());
+            graphMaster = proven == null ? null : proven.history();
+            graphSourceHash = proven == null ? null : proven.sourceHash();
+            if (graphMaster != null && (graphMaster.isUntrusted() || !graphMaster.orderedAxis())) graphMaster = null;
             graphCityId = cityId;
             graphPairToken = pairToken;
+            graphTimelineId = checkpoint.timelineId(); graphMonth = checkpoint.month();
             graphRead = true;
         }
         return graphMaster == null ? game.getHistorySave() : graphMaster;
@@ -193,8 +198,10 @@ public final class ReplayCity {
 
     /** The history as it stood at {@code month} (HistorySave.cutAt); an empty history when the recording has none. */
     public HistorySave historyAt(int month) {
-        HistorySave all = master();
-        return all == null ? new HistorySave() : all.cutAt(month);
+        HistorySave all = graphHistory();
+        HistorySave accepted = all == null ? new HistorySave() : all.cutAt(month);
+        if (game != null) SavedTimeline.stamp(accepted, game.savedTimeline());
+        return accepted;
     }
 
     /** Puts the history at {@code month} in the copy's charts: what a quick step leaves to its caller, because the cut is a copy of the whole history. */

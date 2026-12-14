@@ -400,6 +400,8 @@ public class Game {
         String cityId = java.util.UUID.randomUUID().toString();
         dataSave.setCityId(cityId);
         historySave.setCityId(cityId);
+        dataSave.setTimeline(cityId, java.util.Map.of());
+        historySave.setTimeline(cityId, java.util.Map.of());
         // Rebuilt here rather than reset, for the reason buildWorld exists: a
         // new city has to be identical to a freshly started one by
         // construction, and a cleared list is one more thing to remember.
@@ -18860,6 +18862,10 @@ public class Game {
 
     String savedCityId() { return dataSave.getCityId(); }
     String savedPairToken() { return dataSave.getSavePairToken(); }
+    SavedTimeline.Context savedTimeline() {
+        return new SavedTimeline.Context(dataSave.getCityId(), dataSave.getTimelineId(), dataSave.getSavePairToken(),
+                dataSave.getTimelineAncestors(), dataSave.getMonth());
+    }
 
     /** A separate, lazy graph source; model readers continue to see only getHistorySave(). */
     public boolean hasEarlierHistory() { return earlierHistory != null; }
@@ -20111,6 +20117,14 @@ public class Game {
         if (!replayCopy || h == null) return;
         // A quick replay moves the shown month without simulating or changing the loaded model month.
         restoreOwnedHistory(h, shownMonth);
+    }
+
+    void replayHistory(HistorySave h, int shownMonth, String sourceHash) {
+        replayHistory(h, shownMonth);
+        if (shownMonth == month && SavedHistory.owned(dataSave, h) && h.orderedAxis() && !h.isUntrusted()) {
+            try { dataSave.setHistoryOrigin(SavedTimeline.Origin.capture(sourceHash, dataSave, historySave)); }
+            catch (IOException failure) { throw new IllegalStateException("The replay history origin could not be captured.", failure); }
+        }
     }
 
     /**
@@ -23723,6 +23737,8 @@ public class Game {
             this.month = loaded.getMonth();
             dataSave.setSavePairToken(loaded.getSavePairToken());
             dataSave.setCityId(loaded.getCityId());
+            dataSave.setTimeline(loaded.getTimelineId(), loaded.getTimelineAncestors());
+            dataSave.setHistoryOrigin(loaded.getHistoryOrigin());
             // The yard, in units. One unit has been $18,000 since format 20,
             // and every save this build reads is 21 or later.
             buildingManager.setConstructionMaterials(loaded.getConstructionMaterials());
@@ -25300,9 +25316,10 @@ public class Game {
 
     /** An optional history that cannot be read starts empty, including the partner years already in memory. */
     private void clearLoadedHistory() {
-        if (dataSave.getCityId() == null) dataSave.setCityId(java.util.UUID.randomUUID().toString());
+        if (dataSave.getCityId() == null) dataSave.setCityId(dataSave.legacyCityId());
         historySave.restoreFrom(new HistorySave());
         historySave.setCityId(dataSave.getCityId());
+        historySave.setTimeline(dataSave.getTimelineId(), dataSave.getTimelineAncestors());
         PartnerTrade backTo = partnerTrade;
         if (backTo != null) backTo.restoreHistory(historySave.getTradeByPartner());
     }
@@ -25316,13 +25333,14 @@ public class Game {
         boolean owned = loaded != null && SavedHistory.owned(dataSave, loaded)
                 && loaded.orderedAxis() && !loaded.isUntrusted();
         if (dataSave.getCityId() == null) dataSave.setCityId(owned && loaded.getCityId() != null
-                ? loaded.getCityId() : java.util.UUID.randomUUID().toString());
+                ? loaded.getCityId() : dataSave.legacyCityId());
         if (!owned) {
             clearLoadedHistory();
             return true;
         }
         historySave.restoreFrom(SavedHistory.aheadOf(throughMonth, loaded) ? loaded.cutAt(throughMonth) : loaded);
         historySave.setCityId(dataSave.getCityId());
+        historySave.setTimeline(dataSave.getTimelineId(), dataSave.getTimelineAncestors());
         PartnerTrade backTo = partnerTrade;
         if (backTo != null) backTo.restoreHistory(historySave.getTradeByPartner());
         return !historySave.endsAt(throughMonth);
@@ -25348,7 +25366,8 @@ public class Game {
                     source == null ? null : source.metadata, source != null && selected.sourceProblem() == null, false, false);
             boolean safeSource = source != null && selected.sourceProblem() == null
                     && source.metadata.ordered && !source.metadata.aheadOf(month)
-                    && SavedHistory.owned(dataSave.getCityId(), dataSave.getSavePairToken(), source.metadata.cityId, source.metadata.pairToken);
+                    && SavedTimeline.same(dataSave.getCityId(), dataSave.getTimelineId(), dataSave.getSavePairToken(),
+                            source.metadata.cityId, source.metadata.timelineId, source.metadata.pairToken);
             if (present && !safeSource) gameFiles.protectUnreadableHistory(slot, sourceHash);
             else gameFiles.clearUnreadableHistory(slot);
             earlierHistory = selected.earlier();

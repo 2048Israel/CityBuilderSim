@@ -69,6 +69,7 @@ public final class SaveWriter {
         private final byte[] map;
         private final String pairToken = java.util.UUID.randomUUID().toString();
         private HistorySave preparedHistory;
+        transient Consumer<String> stageForChecks;
 
         /** Copies both DTOs before stamping; {@code map} is the city map's sidecar bytes, or null when the city has none. */
         public Job(GameFiles files, int slot, DataSave data, HistorySave history, byte[] map) {
@@ -128,12 +129,14 @@ public final class SaveWriter {
             // The history's copy first (GT1): the clock waits for it, if at all, only until the next month is recorded.
             HistorySave toWrite = history();
             return files.withWriteLock(target(), () -> {
-                GameFiles.Result result = data.saveGame(files, slot);
+                GameFiles.Result result = data.saveGame(files, slot, stageForChecks);
+                stage("afterCity");
 
                 if (map != null && result.ok) {
                     GameFiles.Result mapResult = files.write(files.mapFile(slot), map);
                     if (!mapResult.ok) System.out.println(mapResult.message());
                 }
+                stage("afterMap");
 
                 // The history is written even when the city fails, on purpose: the two
                 // files are independent, and one of them landing is strictly better
@@ -146,10 +149,13 @@ public final class SaveWriter {
                 if (!historyResult.ok) {
                     System.out.println(historyResult.message());
                 }
+                stage("afterHistory");
 
                 return result.withHistory(historyResult);
             });
         }
+
+        private void stage(String name) { if (stageForChecks != null) stageForChecks.accept(name); }
     }
 
     /** A task waiting its turn, and who to tell when it has been written. */

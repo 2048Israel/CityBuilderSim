@@ -41,6 +41,10 @@ public class DataSave implements Cloneable {
     private String savePairToken;
     /** Stable identity of the founded city, independent of a save job or destination slot. */
     private String cityId;
+    /** The active branch; absent legacy values use the founded identity. */
+    private String timelineId;
+    private java.util.Map<String, Integer> timelineAncestors;
+    private SavedTimeline.Origin historyOrigin;
 
     /*
      * THE FOUNDING RECORD (0.7.10): the city's name, its money's five names
@@ -990,6 +994,15 @@ public class DataSave implements Cloneable {
     void setSavePairToken(String token) { savePairToken = token; }
     public String getCityId() { return cityId; }
     void setCityId(String id) { cityId = id; }
+    String getTimelineId() { return timelineId; }
+    java.util.Map<String, Integer> getTimelineAncestors() { return timelineAncestors == null ? java.util.Map.of() : timelineAncestors; }
+    void setTimeline(String id, java.util.Map<String, Integer> ancestors) {
+        timelineId = id;
+        timelineAncestors = ancestors == null || ancestors.isEmpty() ? null
+                : java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(ancestors));
+    }
+    SavedTimeline.Origin getHistoryOrigin() { return historyOrigin; }
+    void setHistoryOrigin(SavedTimeline.Origin origin) { historyOrigin = origin; }
 
     /**
      * Raw immutable founding fields, before getFounding's mutable legacy defaults are applied.
@@ -1179,11 +1192,19 @@ public class DataSave implements Cloneable {
      * save untouched.
      */
     public GameFiles.Result saveGame(GameFiles files, int slot) {
+        return saveGame(files, slot, null);
+    }
+
+    GameFiles.Result saveGame(GameFiles files, int slot, java.util.function.Consumer<String> stage) {
+        return files.withWriteLock(files.saveFile(slot), () -> saveGameLocked(files, slot, stage));
+    }
+
+    private GameFiles.Result saveGameLocked(GameFiles files, int slot, java.util.function.Consumer<String> stage) {
 
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
         RuntimeException[] unwritable = new RuntimeException[1];
 
-        GameFiles.Result written = files.write(files.saveFile(slot), out -> {
+        GameFiles.Result written = files.writeCity(slot, this, stage, out -> {
             try {
                 gson.toJson(this, out);
             } catch (com.google.gson.JsonIOException e) {

@@ -1605,6 +1605,7 @@ public final class SaveCompatibilityCheck {
     private static String r15Unmarked(Object source) {
         JsonObject json = new GsonBuilder().create().toJsonTree(source).getAsJsonObject();
         json.remove("cityId"); json.remove("savePairToken"); json.remove("historyOrigin");
+        json.remove("timelineId"); json.remove("timelineAncestors");
         return json.toString();
     }
 
@@ -3543,7 +3544,8 @@ public final class SaveCompatibilityCheck {
             new GsonBuilder().addSerializationExclusionStrategy(new com.google.gson.ExclusionStrategy() {
                 @Override public boolean shouldSkipField(com.google.gson.FieldAttributes field) {
                     return field.getDeclaringClass() == HistorySave.class
-                            && (field.getName().equals("savePairToken") || field.getName().equals("cityId"));
+                            && (field.getName().equals("savePairToken") || field.getName().equals("cityId")
+                                    || field.getName().equals("timelineId") || field.getName().equals("timelineAncestors"));
                 }
                 @Override public boolean shouldSkipClass(Class<?> type) { return false; }
             }).create().toJson(history, out);

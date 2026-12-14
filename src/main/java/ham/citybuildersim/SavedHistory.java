@@ -25,8 +25,13 @@ final class SavedHistory {
     }
 
     static boolean owned(DataSave city, HistorySave history) {
-        return history != null && owned(city.getCityId(), city.getSavePairToken(),
-                history.getCityId(), history.getSavePairToken());
+        return history != null && SavedTimeline.same(city.getCityId(), city.getTimelineId(), city.getSavePairToken(),
+                history.getCityId(), history.getTimelineId(), history.getSavePairToken());
+    }
+
+    static boolean owned(Metadata city, Metadata history) {
+        return SavedTimeline.same(city.cityId, city.timelineId, city.pairToken,
+                history.cityId, history.timelineId, history.pairToken);
     }
 
     static boolean needsPreservation(DataSave city, HistorySave history) {
@@ -44,7 +49,8 @@ final class SavedHistory {
 
     /** Only scalar metadata and the axis are retained; all observations and table cells are skipped. */
     static final class Metadata {
-        String cityId, pairToken, sourceHash;
+        String cityId, timelineId, pairToken, sourceHash;
+        java.util.Map<String, Integer> timelineAncestors = java.util.Map.of();
         Integer cityMonth, lastMonth, latestYear;
         boolean ordered = true, axis;
         final List<Integer> months = new ArrayList<>(), widths = new ArrayList<>();
@@ -61,6 +67,7 @@ final class SavedHistory {
         Metadata through(int month) {
             Metadata cut = new Metadata();
             cut.cityId = cityId; cut.pairToken = pairToken; cut.axis = axis; cut.ordered = ordered;
+            cut.timelineId = timelineId; cut.timelineAncestors = timelineAncestors;
             for (int i = 0; i < months.size() && months.get(i) <= month; i++) {
                 cut.months.add(months.get(i));
                 cut.widths.add(width(i));
@@ -128,6 +135,7 @@ final class SavedHistory {
                         && cityHash.equals(cityAfter) && historyHash.equals(historyAfter);
                 verified[0] = unchanged && c.cityMonth != null && c.cityMonth == month
                         && java.util.Objects.equals(cityId, c.cityId) && java.util.Objects.equals(cityId, h.cityId)
+                        && owned(c, h)
                         && pairToken.equals(c.pairToken) && pairToken.equals(h.pairToken)
                         && h.endsAt(month) && !h.aheadOf(month);
                 return GameFiles.Result.succeeded(city);
@@ -171,6 +179,14 @@ final class SavedHistory {
                     if (history && name.equals("month")) result.ordered = false;
                 } else switch (name) {
                     case "cityId" -> result.cityId = json.nextString();
+                    case "timelineId" -> result.timelineId = json.nextString();
+                    case "timelineAncestors" -> {
+                        var ancestry = new java.util.TreeMap<String, Integer>();
+                        json.beginObject();
+                        while (json.hasNext()) ancestry.put(json.nextName(), json.nextInt());
+                        json.endObject();
+                        result.timelineAncestors = java.util.Collections.unmodifiableMap(ancestry);
+                    }
                     case "savePairToken" -> result.pairToken = json.nextString();
                     case "month" -> {
                         if (!history) result.cityMonth = json.nextInt();
@@ -234,6 +250,7 @@ final class SavedHistory {
     static Metadata of(HistorySave history) {
         Metadata result = new Metadata();
         result.cityId = history.getCityId(); result.pairToken = history.getSavePairToken();
+        result.timelineId = history.getTimelineId(); result.timelineAncestors = history.getTimelineAncestors();
         result.axis = history.getMonth() != null;
         if (!history.orderedAxis()) { result.ordered = false; return result; }
         if (result.axis) for (int i = 0; i < history.months(); i++) {
@@ -250,12 +267,19 @@ final class SavedHistory {
     /** A converter already owns this tree; inspect its small logical axis without allocating another history DTO. */
     static Metadata of(com.google.gson.JsonObject history) {
         Metadata result = new Metadata();
-        for (String field : List.of("cityId", "savePairToken")) {
+        for (String field : List.of("cityId", "savePairToken", "timelineId")) {
             var value = history.get(field);
             if (value != null && !value.isJsonNull()) {
                 if (field.equals("cityId")) result.cityId = value.getAsString();
+                else if (field.equals("timelineId")) result.timelineId = value.getAsString();
                 else result.pairToken = value.getAsString();
             }
+        }
+        var ancestry = history.get("timelineAncestors");
+        if (ancestry != null && ancestry.isJsonObject()) {
+            var bounded = new java.util.TreeMap<String, Integer>();
+            ancestry.getAsJsonObject().entrySet().forEach(e -> bounded.put(e.getKey(), e.getValue().getAsInt()));
+            result.timelineAncestors = java.util.Collections.unmodifiableMap(bounded);
         }
         var axis = history.get("month");
         result.axis = axis != null && !axis.isJsonNull() && axis.isJsonArray();
@@ -342,6 +366,8 @@ final class SavedHistory {
 
         void verify() throws IOException { resolve(); }
 
+        Reference withMetadata(Metadata accepted) { return new Reference(path, hash, gzip, accepted, interpretation); }
+
         HistorySave load() throws IOException {
             Path current = resolve();
             HistorySave history = interpretation != null ? interpretation.read(current) : verifiedRead(current, gzip, hash, reader -> {
@@ -360,6 +386,7 @@ final class SavedHistory {
         if (!name.startsWith(stem + ".")) return false;
         String tail = name.substring(stem.length());
         return tail.matches("\\.format-[0-9]+\\.[0-9a-f]{64}\\.original")
+                || tail.matches("\\.history-origin\\.[0-9a-f]{64}\\.original")
                 || tail.matches("\\.unreadable-history\\.[0-9a-f]{64}\\.original");
     }
 
@@ -396,8 +423,14 @@ final class SavedHistory {
         paths.addAll(originals(folder, stem));
     }
 
-    record Selection(Reference winner, Reference earlier) { }
-    record Recovery(Reference winner, Reference earlier, HistorySave history, Exception sourceProblem) { }
+    static List<Path> graphCandidates(Path folder, String stem) throws IOException {
+        var paths = new java.util.LinkedHashSet<Path>();
+        addGraphPaths(paths, folder, stem);
+        return List.copyOf(paths);
+    }
+
+    record Selection(Reference winner, Reference earlier, boolean futureOwn) { }
+    record Recovery(Reference winner, Reference earlier, HistorySave history, Exception sourceProblem, boolean futureOwn) { }
 
     static Selection select(GameFiles files, int slot, DataSave city, Reference source) throws IOException {
         return select(files, slot, city, source, city.getMonth());
@@ -410,6 +443,7 @@ final class SavedHistory {
     private static Selection select(GameFiles files, int slot, DataSave city, Reference source, int throughMonth,
                                     java.util.Set<Path> excluded) throws IOException {
         Reference winner = null, earlier = null;
+        boolean futureOwn = false;
         Metadata useful = null;
         Path sourcePath = files.historyFile(slot).toAbsolutePath().normalize();
         for (Path candidate : candidates(files, slot, city.getRecordingId())) {
@@ -417,12 +451,16 @@ final class SavedHistory {
             if (!Files.isRegularFile(candidate, LinkOption.NOFOLLOW_LINKS)) continue;
             try {
                 Reference reference = source != null && candidate.toAbsolutePath().normalize().equals(source.path) ? source
-                        : Reference.capture(candidate, candidate.getFileName().toString().startsWith(Recording.HISTORY_FILE));
+                        : nativeCandidate(candidate);
+                if (reference == null) continue;
                 Metadata axis = reference.metadata;
                 if (!axis.axis || !axis.ordered) continue;
-                boolean own = owned(city.getCityId(), city.getSavePairToken(), axis.cityId, axis.pairToken);
+                int acceptedThrough = SavedTimeline.through(city, axis, throughMonth);
+                boolean own = acceptedThrough != Integer.MIN_VALUE;
+                futureOwn |= SavedTimeline.same(city.getCityId(), city.getTimelineId(), city.getSavePairToken(),
+                        axis.cityId, axis.timelineId, axis.pairToken) && axis.aheadOf(throughMonth);
                 if (own) {
-                    Metadata cut = axis.through(throughMonth);
+                    Metadata cut = axis.through(acceptedThrough);
                     if (better(cut, useful)) { winner = reference; useful = cut; }
                 }
                 if ((!own || axis.aheadOf(throughMonth) || reference.path.getFileName().toString().contains(".unreadable-history."))
@@ -431,7 +469,14 @@ final class SavedHistory {
                         && (earlier == null || better(axis, earlier.metadata))) earlier = reference;
             } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
         }
-        return new Selection(winner, earlier);
+        return new Selection(winner, earlier, futureOwn);
+    }
+
+    private static Reference nativeCandidate(Path candidate) throws IOException {
+        String name = candidate.getFileName().toString();
+        // These are exact old-schema evidence, never an implicit current-schema input.
+        if (name.contains(".format-")) return null;
+        return Reference.capture(candidate, name.startsWith(Recording.HISTORY_FILE) && !name.contains(".history-origin."));
     }
 
     /** A readable axis can still hide a bad observation type; try the next proven generation. */
@@ -449,12 +494,15 @@ final class SavedHistory {
             Selection selected = select(files, slot, city, source, throughMonth, excluded);
             if (selected.earlier() != null) earlier = selected.earlier();
             Reference winner = selected.winner();
-            if (winner == null) return new Recovery(null, earlier, null, sourceProblem);
+            if (winner == null) return new Recovery(null, earlier, null, sourceProblem, selected.futureOwn());
             try {
                 HistorySave history = winner == source && parsedSource != null ? parsedSource : winner.load();
-                if (!history.orderedAxis() || !owned(city, history))
+                int acceptedThrough = SavedTimeline.through(city, winner.metadata, throughMonth);
+                if (!history.orderedAxis() || acceptedThrough == Integer.MIN_VALUE)
                     throw new IOException("The history observations do not match their accepted metadata: " + winner.path);
-                return new Recovery(winner, earlier, history, sourceProblem);
+                HistorySave accepted = history.cutAt(acceptedThrough);
+                SavedTimeline.stamp(accepted, city);
+                return new Recovery(winner, earlier, accepted, sourceProblem, selected.futureOwn());
             } catch (IOException | RuntimeException damaged) {
                 SaveConversions.rethrowResourceFailure(damaged);
                 if (winner == source) sourceProblem = damaged;
@@ -497,15 +545,15 @@ final class SavedHistory {
         if (!next.axis || !next.ordered) throw new IOException("The replacement history has no valid ordered month axis.");
         for (int i = 0; i < metadata.length; i++) {
             Metadata prior = metadata[i];
-            if (prior != null && prior.axis && prior.ordered && owned(next.cityId, next.pairToken, prior.cityId, prior.pairToken)
+            if (prior != null && prior.axis && prior.ordered && owned(next, prior)
                     && !next.contains(prior) && !trim.allows(generations[i], next, prior))
                 throw new IOException("The history write would discard this city's earlier recorded months; both generations were left unchanged.");
         }
         return backup == null || current != null && current.axis && current.ordered
-                && owned(current.cityId, current.pairToken, backup.cityId, backup.pairToken) && current.contains(backup);
+                && owned(current, backup) && current.contains(backup);
     }
 
-    private static Metadata optional(Path file, boolean gzip) throws IOException {
+    static Metadata optional(Path file, boolean gzip) throws IOException {
         if (Files.notExists(file)) return null;
         try { return read(file, true, gzip); }
         catch (com.google.gson.stream.MalformedJsonException | java.io.EOFException | java.util.zip.ZipException damaged) { return null; }
@@ -519,7 +567,7 @@ final class SavedHistory {
         try {
             Metadata c = read(city, false), h = read(history, true);
             return c.cityMonth == null || !h.axis || !h.ordered
-                    || !owned(c.cityId, c.pairToken, h.cityId, h.pairToken)
+                    || !owned(c, h)
                     || (h.lastMonth != null && h.lastMonth > c.cityMonth)
                     || (h.latestYear != null && h.latestYear >= CityCalendar.yearOf(c.cityMonth));
         } catch (com.google.gson.stream.MalformedJsonException | java.io.EOFException

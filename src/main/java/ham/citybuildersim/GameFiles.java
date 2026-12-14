@@ -91,7 +91,6 @@ public final class GameFiles {
     private final Path directory;
     private final Path legacyDirectory;
     private final java.util.concurrent.ConcurrentMap<Path, LoadProtection> loadProtections = new java.util.concurrent.ConcurrentHashMap<>();
-    private final ConcurrentMap<Path, TrimAuthority> slotTrims = new ConcurrentHashMap<>();
     /** At most this many explicitly rewound recording namespaces retain in-memory tail-trim permission. */
     private static final int RECORDING_TRIMS_KEPT = 32;
     private final java.util.LinkedHashMap<Path, TrimAuthority> recordingTrims = new java.util.LinkedHashMap<>(16, .75f, true) {
@@ -102,7 +101,7 @@ public final class GameFiles {
 
     private record TrimSource(Path source, Path original, String hash) { }
     private record CapturedHistory(TrimSource source, SavedHistory.Metadata metadata) { }
-    private record TrimAuthority(String cityId, String token, int cutoff, int firstWriteMonth, List<TrimSource> originals,
+    private record TrimAuthority(String cityId, String timelineId, String token, int cutoff, int firstWriteMonth, List<TrimSource> originals,
                                  java.util.concurrent.atomic.AtomicBoolean kept) { }
 
     /** Acquire this before opening a lock channel: closing another channel can release a process's OS lock. */
@@ -500,20 +499,6 @@ public final class GameFiles {
         });
     }
 
-    /** Only a fully accepted load grants this; rediscovery or an arbitrary short writer never does. */
-    void acceptHistoryTrim(int slot, DataSave city) {
-        if (!isValidSlot(slot)) throw new IllegalArgumentException("Invalid save slot");
-        Path history = historyFile(slot).toAbsolutePath().normalize();
-        try {
-            TrimAuthority trim = trimAuthority(city, city.getMonth(), city.getMonth(), captureHistories(history, false));
-            if (trim == null) slotTrims.remove(history);
-            else slotTrims.put(history, trim);
-        } catch (IOException | RuntimeException unavailable) {
-            SaveConversions.rethrowResourceFailure(unavailable);
-            slotTrims.remove(history);
-        }
-    }
-
     private List<CapturedHistory> captureHistories(Path history, boolean gzip) throws IOException {
         List<CapturedHistory> captured = new ArrayList<>();
         for (Path source : List.of(history, history.resolveSibling(history.getFileName() + ".bak"))) {
@@ -535,10 +520,11 @@ public final class GameFiles {
         for (CapturedHistory generation : captured) {
             SavedHistory.Metadata history = generation.metadata();
             if (history != null && history.axis && history.ordered && history.aheadOf(cutoff)
-                    && SavedHistory.owned(city.getCityId(), city.getSavePairToken(), history.cityId, history.pairToken))
+                    && SavedTimeline.same(city.getCityId(), city.getTimelineId(), city.getSavePairToken(),
+                            history.cityId, history.timelineId, history.pairToken))
                 originals.add(generation.source());
         }
-        return originals.isEmpty() ? null : new TrimAuthority(city.getCityId(), city.getSavePairToken(), cutoff,
+        return originals.isEmpty() ? null : new TrimAuthority(city.getCityId(), city.getTimelineId(), city.getSavePairToken(), cutoff,
                 firstWriteMonth, List.copyOf(originals), new java.util.concurrent.atomic.AtomicBoolean());
     }
 
@@ -593,26 +579,18 @@ public final class GameFiles {
                                       SavedHistory.Metadata prior) throws IOException {
         Path history = target.toAbsolutePath().normalize();
         boolean recording = history.getFileName().toString().equals(Recording.HISTORY_FILE);
-        TrimAuthority trim = recording ? recordingTrims.get(history) : slotTrims.get(history);
+        TrimAuthority trim = recording ? recordingTrims.get(history) : null;
         Integer nextMonth = next.lastMonth;
         if (nextMonth == null && next.endsAt(Game.FOUNDING_MONTH)) nextMonth = Game.FOUNDING_MONTH;
         if (trim == null || nextMonth == null || nextMonth < trim.firstWriteMonth()
-                || !SavedHistory.owned(trim.cityId(), trim.token(), next.cityId, next.pairToken)
+                || !SavedTimeline.same(trim.cityId(), trim.timelineId(), trim.token(), next.cityId, next.timelineId, next.pairToken)
                 || !prior.aheadOf(trim.cutoff()) || !next.contains(prior.through(trim.cutoff()))) return false;
         TrimSource original = null;
         for (TrimSource bound : trim.originals()) if (bound.hash().equals(prior.sourceHash)) { original = bound; break; }
         if (original == null || !original.hash().equals(fileHash(priorFile))
                 || !Files.isRegularFile(original.original(), LinkOption.NOFOLLOW_LINKS)
                 || !original.hash().equals(fileHash(original.original()))) return false;
-        if (recording) return true;
-        for (int slot = AUTOSAVE_SLOT; slot <= SLOT_COUNT; slot++) {
-            if (!history.equals(historyFile(slot).toAbsolutePath().normalize())) continue;
-            SavedHistory.Metadata city = SavedHistory.read(saveFile(slot), false);
-            return city.cityMonth != null && city.cityMonth >= trim.cutoff() && next.endsAt(city.cityMonth)
-                    && !next.aheadOf(city.cityMonth) && next.pairToken != null && next.pairToken.equals(city.pairToken)
-                    && SavedHistory.owned(city.cityId, city.pairToken, next.cityId, next.pairToken);
-        }
-        return false;
+        return recording;
     }
 
     /** Every writer discovers old on-disk targets and completes source obligations before touching a target or invoking its body. */
@@ -640,8 +618,53 @@ public final class GameFiles {
                 preserveUnreadableHistory(history);
             }
         }
-        if (targetLock != null) for (var entry : slotTrims.entrySet())
-            if (targetLock.equals(writeLockFile(entry.getKey()))) preserveTrimAuthority(entry.getValue());
+    }
+
+    /** The first city replacement carries its native accepted prefix and preserves both displaced branches. */
+    Result writeCity(int slot, DataSave city, java.util.function.Consumer<String> stage, Body body) {
+        Path file = saveFile(slot);
+        return withWriteLock(file, () -> {
+            try {
+                if (stage != null) stage.accept("beforeOrigin");
+                preserveOrigin(slot, city.getHistoryOrigin());
+                if (stage != null) stage.accept("afterOrigin");
+                preserveBeforeWrite(file);
+                preserveDisplacedHistory(historyFile(slot), false, city.getCityId(), city.getTimelineId(), city.getSavePairToken());
+                if (stage != null) stage.accept("afterPreserve");
+                return write(file, body);
+            } catch (IOException | RuntimeException failure) { return Result.failed(file, failure); }
+        });
+    }
+
+    private void preserveOrigin(int slot, SavedTimeline.Origin origin) throws IOException {
+        if (origin == null) return;
+        Path history = historyFile(slot);
+        Path original = history.resolveSibling(history.getFileName() + ".history-origin." + origin.snapshotHash + ".original");
+        if (Files.exists(original, LinkOption.NOFOLLOW_LINKS)) {
+            if (!origin.snapshotHash.equals(fileHash(original))) throw new IOException("The native history origin is damaged: " + original);
+            return;
+        }
+        Files.createDirectories(original.toAbsolutePath().getParent());
+        Path tmp = Files.createTempFile(original.toAbsolutePath().getParent(), ".history-origin-", ".tmp");
+        try {
+            origin.write(tmp);
+            if (!origin.snapshotHash.equals(fileHash(tmp))) throw new IOException("The accepted history origin changed before preservation.");
+            try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+            try { Files.move(tmp, original); }
+            catch (java.nio.file.FileAlreadyExistsException raced) {
+                if (!origin.snapshotHash.equals(fileHash(original))) throw raced;
+            }
+        } finally { Files.deleteIfExists(tmp); }
+    }
+
+    private void preserveDisplacedHistory(Path history, boolean gzip, String cityId, String timelineId, String token) throws IOException {
+        for (CapturedHistory generation : captureHistories(history.toAbsolutePath().normalize(), gzip)) {
+            SavedHistory.Metadata prior = generation.metadata();
+            if (prior != null && !SavedTimeline.same(cityId, timelineId, token, prior.cityId, prior.timelineId, prior.pairToken)) {
+                TrimSource source = generation.source();
+                preserveFileOriginal(source.source(), source.original(), source.hash());
+            }
+        }
     }
 
     /** Rediscover quarantined native history after a restart or a write through another GameFiles instance. */
@@ -1061,6 +1084,11 @@ public final class GameFiles {
         }
         boolean rotate = !history || SavedHistory.checkReplacement(file, tmp, base.equals(Recording.HISTORY_FILE),
                 (prior, next, old) -> permitsFutureTrim(file, prior, next, old));
+        if (history) {
+            SavedHistory.Metadata next = SavedHistory.optional(tmp, base.equals(Recording.HISTORY_FILE));
+            if (next != null && next.axis && next.ordered)
+                preserveDisplacedHistory(file, base.equals(Recording.HISTORY_FILE), next.cityId, next.timelineId, next.pairToken);
+        }
         if (rotate && Files.exists(file)) {
             Files.copy(file, file.resolveSibling(file.getFileName() + ".bak"),
                     StandardCopyOption.REPLACE_EXISTING);

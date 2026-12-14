@@ -273,6 +273,40 @@ public final class Recording {
         return history(cityId, cityToken, true);
     }
 
+    record ProvenHistory(HistorySave history, String sourceHash) { }
+
+    /** A checkpoint may use a descendant recording only inside the explicitly retained ancestor prefix. */
+    ProvenHistory history(SavedTimeline.Context checkpoint, int shownMonth) {
+        try {
+            List<SavedHistory.Reference> readable = new ArrayList<>();
+            for (Path candidate : SavedHistory.graphCandidates(folder, HISTORY_FILE)) {
+                if (!Files.isRegularFile(candidate) || candidate.getFileName().toString().contains(".format-")) continue;
+                try {
+                    var next = SavedHistory.Reference.capture(candidate, !candidate.getFileName().toString().contains(".history-origin."));
+                    var axis = next.metadata;
+                    if (!axis.ordered || !java.util.Objects.equals(checkpoint.cityId(), axis.cityId)) continue;
+                    boolean same = SavedTimeline.same(checkpoint.cityId(), checkpoint.timelineId(), checkpoint.pairToken(),
+                            axis.cityId, axis.timelineId, axis.pairToken);
+                    Integer descendantCut = axis.timelineAncestors.get(SavedTimeline.effective(checkpoint.cityId(), checkpoint.timelineId()));
+                    if (same || descendantCut != null && shownMonth <= descendantCut
+                            || SavedTimeline.through(checkpoint, axis, shownMonth) == shownMonth) readable.add(next);
+                } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
+            }
+            while (!readable.isEmpty()) {
+                SavedHistory.Reference best = readable.get(0);
+                for (var next : readable) if (SavedHistory.better(next.metadata, best.metadata)) best = next;
+                try {
+                    HistorySave history = best.load();
+                    int through = SavedTimeline.through(checkpoint, best.metadata, Integer.MAX_VALUE);
+                    // Descendant proof permits the full master for graph scaling; model import is separately cut and restamped.
+                    if (through != Integer.MIN_VALUE && through != Integer.MAX_VALUE) history = history.cutAt(through);
+                    return new ProvenHistory(history, best.hash);
+                } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); readable.remove(best); }
+            }
+        } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
+        return null;
+    }
+
     private HistorySave history(String cityId, String cityToken, boolean requireOwner) {
         Path file = folder.resolve(HISTORY_FILE);
         if (!Files.isRegularFile(file) && !Files.isRegularFile(file.resolveSibling(HISTORY_FILE + ".bak"))) return null;
@@ -283,8 +317,8 @@ public final class Recording {
                 if (!Files.isRegularFile(candidate)) continue;
                 try {
                     var next = SavedHistory.Reference.capture(candidate, true);
-                    if (next.metadata.ordered && (!requireOwner || SavedHistory.owned(cityId, cityToken,
-                            next.metadata.cityId, next.metadata.pairToken))) readable.add(next);
+                    if (next.metadata.ordered && (!requireOwner || SavedTimeline.same(cityId, null, cityToken,
+                            next.metadata.cityId, next.metadata.timelineId, next.metadata.pairToken))) readable.add(next);
                 } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
             }
             while (!readable.isEmpty()) {

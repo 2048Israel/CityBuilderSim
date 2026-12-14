@@ -99,6 +99,8 @@ public class HistorySave {
     private String savePairToken;
     /** The founded city whose observations these are; absent in legacy files. */
     private String cityId;
+    private String timelineId;
+    private Map<String, Integer> timelineAncestors;
 
     /** A restored history whose ownership or ordering failed validation; catching up cannot repair it. */
     private transient boolean untrusted;
@@ -1286,6 +1288,8 @@ public class HistorySave {
 
         savePairToken = loaded.savePairToken;
         cityId = loaded.cityId;
+        timelineId = loaded.timelineId;
+        timelineAncestors = loaded.timelineAncestors == null ? null : new java.util.TreeMap<>(loaded.timelineAncestors);
         untrusted = loaded.untrusted;
         month = copy(loaded.month);
         // ...and how many months each folded year holds (0.7.55); none in an
@@ -1705,6 +1709,13 @@ public class HistorySave {
 
     String getSavePairToken() { return savePairToken; }
     String getCityId() { return cityId; }
+    String getTimelineId() { return timelineId; }
+    Map<String, Integer> getTimelineAncestors() { return timelineAncestors == null ? Map.of() : timelineAncestors; }
+    void setTimeline(String id, Map<String, Integer> ancestors) {
+        settle();
+        timelineId = id;
+        timelineAncestors = ancestors == null || ancestors.isEmpty() ? null : new java.util.TreeMap<>(ancestors);
+    }
 
     void setCityId(String id) {
         settle();
@@ -2330,6 +2341,8 @@ public class HistorySave {
         HistorySave out = new HistorySave();
         out.savePairToken = savePairToken;
         out.cityId = cityId;
+        out.timelineId = timelineId;
+        out.timelineAncestors = timelineAncestors == null ? null : new java.util.TreeMap<>(timelineAncestors);
         out.untrusted = untrusted;
         out.month = copy(month);
         out.foldedMonths = copy(foldedMonths);
@@ -2413,7 +2426,7 @@ public class HistorySave {
             List<? extends Number> list = series.get(name);
             if (list != null) wanted.add(list);
         }
-        Set<String> fields = new HashSet<>(List.of("month", "foldedMonths", "savePairToken", "cityId"));
+        Set<String> fields = new HashSet<>(List.of("month", "foldedMonths", "savePairToken", "cityId", "timelineId", "timelineAncestors"));
         for (Field f : HistorySave.class.getDeclaredFields()) {
             if (Modifier.isStatic(f.getModifiers())) continue;
             try {

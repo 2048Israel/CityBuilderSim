@@ -276,6 +276,9 @@ public final class SaveConversions {
             HistorySave parsedSource, Source historySource, SavedHistory.Reference sourceReference,
             boolean historyPresent, Exception historyProblem, int from, Registry r, List<String> steps, Source strictMap) throws IOException {
         SavedHistory.Metadata sourceMetadata = sourceReference == null ? null : sourceReference.metadata;
+        DataSave sourceCity = data.snapshot();
+        HistorySave sourceHistory = parsedSource;
+        SavedHistory.Reference recoverySource = sourceReference;
         boolean legacy = sourceMetadata != null && data.getCityId() == null && data.getSavePairToken() == null
                 && sourceMetadata.cityId == null && sourceMetadata.pairToken == null
                 && sourceMetadata.endsAt(data.getMonth()) && !sourceMetadata.aheadOf(data.getMonth())
@@ -286,36 +289,73 @@ public final class SaveConversions {
                 if (parsedSource == null) parsedSource = sourceReference.load();
                 if (!parsedSource.endsAt(data.getMonth()) || SavedHistory.aheadOf(data.getMonth(), parsedSource))
                     throw new IOException("The source history does not end at the saved city month.");
+                sourceHistory = parsedSource;
+                parsedSource = parsedSource.snapshot();
                 String id = data.legacyCityId();
                 data.setCityId(id); validation.setCityId(id); parsedSource.setCityId(id);
-                sourceMetadata.cityId = id;
+                SavedHistory.Metadata adopted = SavedHistory.of(parsedSource);
+                adopted.sourceHash = sourceReference.hash;
+                recoverySource = sourceReference.withMetadata(adopted);
             } catch (IOException | RuntimeException damaged) {
                 rethrowResourceFailure(damaged); historyProblem = damaged; legacy = false;
             }
         }
-        SavedHistory.Recovery selected = SavedHistory.recover(files, slot, data, sourceReference, parsedSource, data.getMonth(), historyProblem);
+        if (data.getCityId() == null) {
+            String id = data.legacyCityId();
+            data.setCityId(id); validation.setCityId(id);
+        }
+        SavedTimeline.Origin existingOrigin = data.getHistoryOrigin();
+        if (existingOrigin != null) {
+            for (Path candidate : SavedHistory.candidates(files, slot, data.getRecordingId())) {
+                if (!candidate.getFileName().toString().endsWith(".history-origin." + existingOrigin.snapshotHash + ".original")) continue;
+                try {
+                    SavedHistory.Reference nativeOrigin = SavedHistory.Reference.capture(candidate, false);
+                    if (existingOrigin.snapshotHash.equals(nativeOrigin.hash)) {
+                        existingOrigin = existingOrigin.resolved(nativeOrigin, data);
+                        data.setHistoryOrigin(existingOrigin); validation.setHistoryOrigin(existingOrigin);
+                        break;
+                    }
+                } catch (IOException | RuntimeException damaged) { rethrowResourceFailure(damaged); }
+            }
+        }
+        SavedHistory.Recovery selected = SavedHistory.recover(files, slot, data, recoverySource, parsedSource, data.getMonth(), historyProblem);
         SavedHistory.Reference winner = selected.winner(), earlier = selected.earlier();
         HistorySave history = selected.history();
         if (selected.sourceProblem() != null) historyProblem = selected.sourceProblem();
-        // One identity is chosen before BOTH staged and active restores, even when no graphs could be accepted.
-        if (data.getCityId() == null) {
-            String id = history != null && history.getCityId() != null ? history.getCityId() : java.util.UUID.randomUUID().toString();
-            data.setCityId(id); validation.setCityId(id);
+        boolean forked = history != null && selected.futureOwn();
+        if (forked) {
+            SavedTimeline.fork(data);
+            validation.setTimeline(data.getTimelineId(), data.getTimelineAncestors());
+            SavedTimeline.stamp(history, data);
+        }
+        boolean verifiedNativePair = from == r.current() && !legacy && !forked && sourceReference != null
+                && winner != null && winner.path.equals(sourceReference.path) && sourceMetadata.endsAt(data.getMonth())
+                && !sourceMetadata.aheadOf(data.getMonth()) && data.getSavePairToken() != null
+                && data.getSavePairToken().equals(sourceMetadata.pairToken)
+                && SavedTimeline.same(data.getCityId(), data.getTimelineId(), data.getSavePairToken(),
+                        sourceMetadata.cityId, sourceMetadata.timelineId, sourceMetadata.pairToken);
+        if (history != null && !verifiedNativePair) {
+            SavedTimeline.Origin origin = SavedTimeline.Origin.capture(winner == null ? null : winner.hash, data, history);
+            data.setHistoryOrigin(origin); validation.setHistoryOrigin(origin);
+        } else if (history != null && verifiedNativePair) {
+            data.setHistoryOrigin(null); validation.setHistoryOrigin(null);
         }
         Source map = strictMap;
         boolean unavailableMap = false;
-        if (from == r.current() && legacy && !Files.notExists(files.mapFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+        if (from == r.current() && (legacy || forked) && !Files.notExists(files.mapFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             try { map = Source.capture(files.mapFile(slot)); }
             catch (IOException | RuntimeException unavailable) { rethrowResourceFailure(unavailable); unavailableMap = true; }
         }
         Prepared prepared = new Prepared(data, validation, history, historyPresent, historyProblem,
                 from, r.current(), steps, source, historySource, map);
         prepared.sourceMetadata = sourceMetadata;
+        prepared.sourceCity = sourceCity;
         prepared.acceptedReference = winner;
         prepared.earlierReference = earlier;
         prepared.legacyAdopted = legacy;
+        prepared.forked = forked;
         prepared.unavailableMap = unavailableMap;
-        prepared.sourceHistory = winner == sourceReference ? history : null;
+        prepared.sourceHistory = sourceHistory;
         return prepared;
     }
 
@@ -375,6 +415,7 @@ public final class SaveConversions {
     /** Prepared typed records own the active and validation DTOs; the source history is read only. */
     static final class Prepared {
         private final DataSave data;
+        private DataSave sourceCity;
         private DataSave validation;
         private final HistorySave history;
         private final boolean historyPresent;
@@ -386,6 +427,7 @@ public final class SaveConversions {
         private SavedHistory.Reference acceptedReference, earlierReference;
         private HistorySave sourceHistory;
         private boolean legacyAdopted;
+        private boolean forked;
         private boolean unavailableMap;
 
         private Prepared(DataSave data, DataSave validation, HistorySave history, boolean historyPresent, Exception historyProblem,
@@ -397,6 +439,7 @@ public final class SaveConversions {
             this.sourceMetadata = history == null ? null : SavedHistory.of(history);
         }
         DataSave data() { return data; }
+        DataSave sourceCity() { return sourceCity; }
         HistorySave history() { return history; }
         boolean historyPresent() { return historyPresent; }
         Exception historyProblem() { return historyProblem; }
@@ -412,6 +455,7 @@ public final class SaveConversions {
             Prepared copy = new Prepared(validation, null, history, historyPresent, historyProblem,
                     from, to, steps, source, historySource, map);
             copy.sourceHistory = sourceHistory; copy.sourceMetadata = sourceMetadata;
+            copy.sourceCity = sourceCity; copy.forked = forked;
             copy.acceptedReference = acceptedReference; copy.earlierReference = earlierReference; copy.legacyAdopted = legacyAdopted;
             copy.unavailableMap = unavailableMap;
             validation = null;
@@ -434,7 +478,7 @@ public final class SaveConversions {
             if (acceptedReference != null) acceptedReference.verify();
             if (earlierReference != null) earlierReference.verify();
             List<GameFiles.ConversionOriginal> originals = new ArrayList<>();
-            if (from != to || legacyAdopted) {
+            if (from != to || legacyAdopted || forked) {
                 if (from != to && historySource == null && !Files.notExists(files.historyFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))
                     throw new IOException("The save input changed while reading " + files.historyFile(slot));
                 if (from != to && map == null && !Files.notExists(files.mapFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))
@@ -446,11 +490,11 @@ public final class SaveConversions {
             }
             boolean unsafeSource = sourceMetadata == null && historyPresent || sourceMetadata != null
                     && (!sourceMetadata.ordered || sourceMetadata.aheadOf(data.getMonth())
-                    || !SavedHistory.owned(data.getCityId(), data.getSavePairToken(), sourceMetadata.cityId, sourceMetadata.pairToken));
+                    || !SavedTimeline.same(sourceCity.getCityId(), sourceCity.getTimelineId(), sourceCity.getSavePairToken(),
+                            sourceMetadata.cityId, sourceMetadata.timelineId, sourceMetadata.pairToken));
             files.acceptLoadProtection(slot, originals, historyProblem != null || unsafeSource,
                     historySource == null ? null : historySource.hash(), optionalMapUnavailable
                             ? List.of(files.mapFile(slot).toAbsolutePath().normalize()) : List.of());
-            files.acceptHistoryTrim(slot, data);
             if (from == to) return;
             System.out.println("Converted " + GameFiles.slotLabel(slot) + " from save format " + from
                     + " to " + to + "; steps: " + String.join(", ", steps) + ". Originals protected before overwrite.");
