@@ -83,8 +83,9 @@ first. The manual policy dial refreshes the rate when the dial moves.
 In review we split that comparison from the decision log's tolerance.
 A log can omit a very small move which the market can price.
 
-★ Keep the last published market on reload, including the opening
-inflation figures if present. Older saves without a market retain the
+★ Keep a current market on reload, including the opening
+inflation figures if present. Review 1 below covers stale payroll revenue.
+Older saves without a market retain the
 load's bootstrap price. There is no new saved field or version change.
 
 BorrowCheck and CalendarCheck passed on the laptop with the production
@@ -193,3 +194,56 @@ payroll taxes can update it between months. Opening Finances, reading
 a quote or checking the rollover plan leaves it where it is. To see
 this, compare Borrow at home before and after opening the rollover
 card, including in a month when the treasury went into deficit.
+
+## REV-MKT1 review 1 on dbe43ba96
+
+**The next payroll settlement.** The same scratch probe on unmodified
+main 133b0425a and MKT1 dbe43ba96 reproduced the same missing money.
+On a staffed payroll at month 3, change just one dial from zero, save,
+reload and play month 4. NationalAccounts still reported zero taken,
+but reloading added $114.70 of health premium, $229.40 of CPP or
+$114.70 of EI to what households paid. Uninterrupted play charged
+zero on that already completed payroll. The independent runs are in
+target/mkt/payprobe under main and branch.
+
+★ A dial can affect the tax base for a new loan immediately. It cannot
+change a deduction on wages already paid. When the government month
+is restored, EconomyManager now takes the recorded wage tax,
+contributions, EI and health premiums back from NationalAccounts.
+This replaces the reconstruction at today's rates. No new field or
+format is needed.
+
+SaveFileCheck changes each of the three dials separately on successive
+payrolls. Each save is made in the month of the change, before pressing
+again. Each reload is compared with the uninterrupted city through
+the next settlement, including the actual deductions, disposable
+income, savings and treasury cash, to tighter than a cent. The new
+premiums and contributions must then be collected on the new payroll.
+Fourteen assertions failed on the original code. All pass now.
+
+**The sale and its projection.** The earlier test checked that the
+bill sold on the posted terms. It missed what the city's rate and
+rating would be *after* that sale. The added BorrowCheck assertions
+failed three times on the original code. A saved market still used
+440.97151679266370 of revenue after the dial took it to
+444.96599599467976. The preview projected 3.19940197%, then the city
+booked 3.19889074%.
+
+★ Restore the saved opening expectations. If the market carries a
+different revenue figure from the live payroll, publish a fresh price
+at load. A matching market still crosses the save exactly, including
+the earlier overdraft fixture. Even when a test installs deliberately
+different terms, the preview prices the resulting book with the same
+GDP and live tax take that booking will publish. Both paths use
+DebtManager.rateOwing. BorrowCheck compares both projected rates and
+ratings with the sales and still follows face and proceeds.
+
+On the repaired code the laptop passed BorrowCheck, SaveFileCheck,
+ReadPathCheck, BorrowScreenCheck, CalendarCheck and HeldQuotesCheck.
+LongPlaytest on 22f12dd76 passed every audit and reload. All eight
+files matched 8e29598f4 byte for byte, including month.csv. See
+review1 under the trace evidence directory above. The TXS1-B merge
+88396844a took its tax controls and KeptCheck changes. Only generated
+indexes conflicted and were rebuilt. The merged fast check passed
+with zero firm Stale findings and 262 soft. KeptCheck, PolicyPagesCheck,
+SaveFileCheck and BorrowCheck passed on the box.
