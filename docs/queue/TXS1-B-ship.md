@@ -16,7 +16,10 @@ his picture, each with its reason, are in the notes. Display only: no rule,
 figure, saved field or save format moves.
 
 ## cost
-No played months. SECONDS
+No played months, and no new section: PolicyPagesCheck's sections 3 and 4 grew
+by 16 assertions and lost the three dials and Unlink and Link they swept; timed
+alone at the same hour on the laptop, main 115-133 s, this branch 85-98 s.
+KeptCheck 78 is restated, not grown.
 rise: 0 yardsticks
 content: 0 yardsticks
 model: untouched, the Taxes page, Who pays and their checks

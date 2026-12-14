@@ -100,11 +100,35 @@ OTHER DUTIES. YOUR TAXES replaces THE TAKE, LAST MONTH (its bar) and THE RATES
 
 ## Suite seconds
 
-SECONDS
+No new section. Sections 3 and 4 grew by 16 assertions (351 to 367: the rows,
+the together card, `ownRate`) and lost the three dials and Unlink and Link they
+swept. Timed alone (`-Dpolicy.only=3,4`, the young town built for each, wall
+time) on main 48d39877b and on this branch at the same hour, one after the
+other, twice: main 115 s and 133 s, the branch 98 s and 85 s. The laptop was
+loaded (other lanes' checks), so the figures are noisy, but the branch is no
+slower: the together card in place of three dials is less to draw. KeptCheck 78
+is restated, not grown.
 
 ## Pictures
 
-PICTURES
+Before and after on the same main (48d39877b, 0.9.333): the before from main
+as it stands, the after this branch, the same playtest city at month 183,
+1920 x 1080, `PagePictures playtest 180 0 DIR policy-taxes`, in
+`C:\Users\Jerus\cbs\studies\2026-12-13\txs1\` as `B-before-*` and `B-after-*`
+(never committed):
+
+- `*-089-policy-taxes-taxes.png`: Taxes. Before: THE TAKE, LAST MONTH's bar,
+  then THE RATES: "Income taxes, together" with "Unlink, set each ›", and THE
+  PROPERTY RATE. After: YOUR TAXES, a row for each tax with its take, rate,
+  step down and up and "By sector ›" ("By pay band ›" on Wage), and "Profit,
+  sales and wage together" last.
+- `*-090-policy-taxes-who-pays.png` and its wide twin: Who pays, now headed by
+  the tax's city rate.
+- `B-after-109-policy-taxes-own-rate.png` and `-192-...-wide`: new, Who pays on
+  Profit with Construction's own rate open, two steps down staged: "0.50 points
+  under the city's 15.00%", the dial at 14.50%, the row's chip and the tray's
+  "Construction's profit tax 15.00% → 14.50%", the Profit row marked open.
+- `*-107` and `*-108-policy-taxes-staged`: the tray, as TXS1-T left it.
 
 ## For the manual
 
