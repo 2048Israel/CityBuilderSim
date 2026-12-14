@@ -175,6 +175,10 @@ final class PeopleScreen {
         pool.forget();
         moneyPool.forget();
         books = null;
+        // The books' blocks' columns and the flow's height are the last city's household's (NewGameCheck 19): the next city's start as the first's did.
+        placedFor = "";
+        placed.clear();
+        booksFlowTall = DOCK_FLOW_TALL;
     }
 
     /** Another city opened (UserInterface.leaveTheLastCity()): no household of the last one's is open. */
