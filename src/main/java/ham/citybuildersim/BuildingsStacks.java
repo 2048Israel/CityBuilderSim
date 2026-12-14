@@ -620,7 +620,11 @@ public class BuildingsStacks {
 
     /** Counts the equipment absent from the first buildings due to open, in the queue's actual finish order. */
     void countSiteAbsences(long opening, java.util.Set<String> looseFitted, java.util.Map<String, Long> counts) {
-        long loose = Math.min(opening, getLooseOnSite());
+        countSiteAbsences(opening, 0, looseFitted, counts);
+    }
+
+    void countSiteAbsences(long opening, long skipLoose, java.util.Set<String> looseFitted, java.util.Map<String, Long> counts) {
+        long loose = Math.min(opening, getLooseOnSite() - skipLoose);
         StackCrew.countAbsences(template, looseFitted, loose, counts);
         long remaining = opening - loose;
         for (Lot lot : lots) {

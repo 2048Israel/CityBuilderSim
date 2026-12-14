@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.ToLongFunction;
 
 /**
  * Sets R0c's 1900 forms from the buildings still without the equipment that ends them: the steam share of each sector, the farms' horse share
@@ -39,6 +40,45 @@ public final class EquipmentForms {
     /** What a form scales over a set of stacks: the whole, and the part of it that lacks the equipment. */
     private static final class Weight {
         double total, off;
+
+        void add(double scale, long quantity, long unfitted) {
+            total += scale * quantity;
+            off += scale * unfitted;
+        }
+
+        double share(double empty) { return total > 0 ? Math.min(1, off / total) : empty; }
+    }
+
+    /** Physical weights shared by the live forms and the same city with a projected order. */
+    static final class Weights {
+        private final Weight farm = new Weight(), carts = new Weight(), drivers = new Weight(), operators = new Weight();
+
+        void add(Game game, BuildingsTemplate t, long n, ToLongFunction<String> missing) {
+            if (n == 0) return;
+            if (Sectors.AGRICULTURE.equals(t.getSector())) {
+                farm.add(t.getLandSqFt(), n, unfitted(t, n, missing, Equipment.Form.FARM_HORSES));
+                int machines = Agriculture.machinesOf(t);
+                if (game.foundedUnfitted() && machines > 0) operators.add(machines, n,
+                        known(game, t, Equipment.Form.FIELD_OPERATORS) ? unfitted(t, n, missing, Equipment.Form.FIELD_OPERATORS) : n);
+            }
+            double room = t.getTruckRoom();
+            if (room > 0) {
+                carts.add(room, n, unfitted(t, n, missing, Equipment.Form.CART_HORSES));
+                if (game.foundedUnfitted()) drivers.add(room, n, unfitted(t, n, missing, Equipment.Form.CAB_DRIVERS));
+            }
+        }
+
+        double driverShare() { return drivers.share(1); }
+        double operatedShare() { return operators.share(1); }
+        double machines() { return operators.total; }
+    }
+
+    double horseShare(Weights current, Weights before, boolean farm, double manual) {
+        Weight now = farm ? current.farm : current.carts;
+        Weight was = farm ? before.farm : before.carts;
+        String key = farm ? Equipment.Form.FARM_HORSES + ":" + Sectors.AGRICULTURE
+                : Equipment.Form.CART_HORSES + ":" + Sectors.FREIGHT;
+        return now.off > 0 || was.off > 0 || driven.contains(key) ? now.share(0) : manual;
     }
 
     /**
@@ -47,8 +87,12 @@ public final class EquipmentForms {
      */
     public void apply(Game game) {
         List<BuildingsStacks> stacks = game.getBuildingManager().getStacksView();
-        setDriven(game, stacks);
-        setOperated(game, stacks);
+        Sectors sectors = game.getSectors();
+        if (sectors == null) return;
+        Weights weights = new Weights();
+        for (BuildingsStacks stack : stacks) weights.add(game, stack.getBuilding(), stack.getQuantity(), stack::getUnfitted);
+        sectors.freight().haulage().setDriverShare(weights.driverShare());
+        sectors.agriculture().setOperatedShare(weights.operatedShare());
         setElectrolysers(game, stacks);
         boolean any = false;
         for (BuildingsStacks s : stacks) {
@@ -56,11 +100,9 @@ public final class EquipmentForms {
         }
         if (!any && driven.isEmpty()) { tellTheGrid(game); return; }
 
-        Sectors sectors = game.getSectors();
         Agriculture agriculture = sectors.agriculture();
         String farmKey = agriculture.key();
         Map<String, Weight> steam = new LinkedHashMap<>();
-        Weight farm = new Weight(), carts = new Weight();
         for (BuildingsStacks stack : stacks) {
             BuildingsTemplate t = stack.getBuilding();
             long quantity = stack.getQuantity();
@@ -70,16 +112,6 @@ public final class EquipmentForms {
                 Weight w = steam.computeIfAbsent(owner, k -> new Weight());
                 w.total += quantity * draw;
                 w.off += unfitted(stack, Equipment.Form.STEAM) * draw;
-                if (owner.equals(farmKey)) {
-                    double land = t.getLandSqFt();
-                    farm.total += quantity * land;
-                    farm.off += unfitted(stack, Equipment.Form.FARM_HORSES) * land;
-                }
-            }
-            double room = t.getTruckRoom();
-            if (room > 0) {
-                carts.total += quantity * room;
-                carts.off += unfitted(stack, Equipment.Form.CART_HORSES) * room;
             }
         }
 
@@ -88,9 +120,9 @@ public final class EquipmentForms {
             double share = drive(Equipment.Form.STEAM, s.key(), w);
             if (share >= 0) s.setSteamShare(share);
         }
-        double horses = drive(Equipment.Form.FARM_HORSES, farmKey, farm);
+        double horses = drive(Equipment.Form.FARM_HORSES, farmKey, weights.farm);
         if (horses >= 0) agriculture.setHorseShare(horses);
-        double carted = drive(Equipment.Form.CART_HORSES, sectors.freight().key(), carts);
+        double carted = drive(Equipment.Form.CART_HORSES, sectors.freight().key(), weights.carts);
         if (carted >= 0) sectors.freight().haulage().setHorseShare(carted);
         tellTheGrid(game);
     }
@@ -103,53 +135,6 @@ public final class EquipmentForms {
     private static void tellTheGrid(Game game) {
         if (game.getSectors() == null || game.getServicesManager() == null) return;
         game.getServicesManager().setElectrolyserSaving(game.getSectors().heavyIndustry().getGridUnitsSaved(), game.getSectors().heavyIndustry().getGridUnitsPlanned());
-    }
-
-    /**
-     * Sets the share of the depots' truck room still driven (R6b, call 1: the driverless kit's piece ends CAB_DRIVERS): in a city founded the 1900 way,
-     * the truck room of the buildings lacking the kit over all the truck room, as the carts' weight is struck, and 1 where there is no truck room;
-     * in a city founded today's way, always 1, a near-future piece being on no building of a city founded today's way (its depots stand "fitted"
-     * only because every count there is). Not driven like the forms above: it is set at every call, and not saved, the counts being.
-     */
-    private static void setDriven(Game game, List<BuildingsStacks> stacks) {
-        Sectors sectors = game.getSectors();
-        if (sectors == null) return;
-        double total = 0, off = 0;
-        if (game.foundedUnfitted()) {
-            for (BuildingsStacks stack : stacks) {
-                double room = stack.getBuilding().getTruckRoom();
-                if (room > 0) {
-                    total += stack.getQuantity() * room;
-                    off += unfitted(stack, Equipment.Form.CAB_DRIVERS) * room;
-                }
-            }
-        }
-        sectors.freight().haulage().setDriverShare(total > 0 ? Math.min(1, off / total) : 1);
-    }
-
-    /**
-     * THE OPERATORS (R6d, FE8: the autonomy kit's piece ends FIELD_OPERATORS). Sets the share of the farms' machines still operated, a machine
-     * being a tractor or a combine the template carries (Agriculture.machinesOf()): in a city founded the 1900 way, the machines of the buildings
-     * lacking the kit over all of them, and 1 where there are none; in a city founded today's way, always 1 (the kit is on no building there).
-     * Set at every call and not saved, as setDriven() is: the counts are.
-     */
-    private static void setOperated(Game game, List<BuildingsStacks> stacks) {
-        Sectors sectors = game.getSectors();
-        if (sectors == null) return;
-        Agriculture agriculture = sectors.agriculture();
-        double total = 0, off = 0;
-        if (game.foundedUnfitted()) {
-            for (BuildingsStacks stack : stacks) {
-                BuildingsTemplate t = stack.getBuilding();
-                if (!t.getSector().equals(agriculture.key())) continue;
-                int machines = Agriculture.machinesOf(t);
-                if (machines <= 0) continue;
-                total += stack.getQuantity() * machines;
-                // ...a kit nobody knows yet is on no farm, whatever its count says (a farm placed by hand carries none): every machine there is operated.
-                off += (known(game, t, Equipment.Form.FIELD_OPERATORS) ? unfitted(stack, Equipment.Form.FIELD_OPERATORS) : stack.getQuantity()) * machines;
-            }
-        }
-        agriculture.setOperatedShare(total > 0 ? Math.min(1, off / total) : 1);
     }
 
     /**
@@ -198,11 +183,15 @@ public final class EquipmentForms {
     /** How many of a stack's buildings lack a piece that ends this form: the pieces' counts added, never more than stand (a building lacking two such pieces is counted once). */
     private static long unfitted(BuildingsStacks stack, Equipment.Form form) {
         if (!stack.hasUnfitted()) return 0;
+        return unfitted(stack.getBuilding(), stack.getQuantity(), stack::getUnfitted, form);
+    }
+
+    private static long unfitted(BuildingsTemplate t, long quantity, ToLongFunction<String> missing, Equipment.Form form) {
         long n = 0;
-        for (Equipment e : stack.getBuilding().getEquipment()) {
-            if (e.getEnds() == form) n += stack.getUnfitted(e.getId());
+        for (Equipment e : t.getEquipment()) {
+            if (e.getEnds() == form) n += missing.applyAsLong(e.getId());
         }
-        return Math.min(n, stack.getQuantity());
+        return Math.min(n, quantity);
     }
 
     /** Forgets which shares were driven: for a harness. A city founded or loaded has forms of its own (Game.forgetTheCity(), NGR1). */

@@ -300,6 +300,10 @@ public class FieldOperatorsCheck {
         check("...and every machine is operated: the share is 1 and the posts are the buildings'", farms(g).getOperatedShare() == 1 && Arrays.equals(farms(g).postsPerTier(), base(g)));
 
         ResearchCheck.atMonth(g, fe8());
+        HistoricalRecipeCheck.run(g);
+        double[] marketWages = g.getEconomyManager().getWageRates().clone();
+        marketWages[JobType.NO_DIPLOMA.ordinal()] *= 2;
+        g.getEconomyManager().updateWages(marketWages, new long[marketWages.length]);
         EquipmentFit.Verdict v = EquipmentFit.verdict(g, gr, kit);
         verdictAtFe8 = v.kind();
         check("in FE8's own month the kit is known: PAYS or NOT_YET, priced", (v.kind() == EquipmentFit.Kind.PAYS || v.kind() == EquipmentFit.Kind.NOT_YET)
@@ -311,10 +315,20 @@ public class FieldOperatorsCheck {
         near("...which is the operators' wages less the watch's (written out)", gross, 2 * (Agriculture.OPERATORS_A_MACHINE * w[0] - Agriculture.WATCH_A_MACHINE * w[1]), 1e-9 * Math.abs(gross));
         near("...and a Mixed Farm's, with one machine, is half of it", EquipmentFit.grossGainOf(g, mx.getBuilding(), mx.getBuilding().getEquipment(KIT)), gross / 2, 1e-9 * Math.abs(gross));
         check("...positive: the same machine without its operator earns something", gross > 0, "" + gross);
-        double rent = LicenceFees.onGain(kit.getSince(), g.getMonth(), g.getResearch(), gross);
+        long off = gr.getUnfitted(KIT);
+        g.getEquipmentForms().apply(g);
+        long[] before = farms(g).postsPerTier();
+        gr.setUnfitted(KIT, off - 1);
+        g.getEquipmentForms().apply(g);
+        long[] after = farms(g).postsPerTier();
+        gr.setUnfitted(KIT, off);
+        g.getEquipmentForms().apply(g);
+        double wholeFleetGain = (before[JobType.NO_DIPLOMA.ordinal()] - after[JobType.NO_DIPLOMA.ordinal()]) * w[0]
+                + (before[JobType.DIPLOMA.ordinal()] - after[JobType.DIPLOMA.ordinal()]) * w[1];
+        double rent = LicenceFees.onGain(kit.getSince(), g.getMonth(), g.getResearch(), wholeFleetGain);
         check("FE8 is payable at its own month, so the rent is the patent's share of that gain (LicenceFees, unchanged)",
-                LicenceFees.payable("FE8", g.getMonth(), g.getResearch()) && rent == LicenceFees.SHARE * gross, rent + " of " + gross);
-        near("the verdict's gain is the gross less that rent", v.gain(), gross - rent, 1e-9 * Math.abs(gross));
+                LicenceFees.payable("FE8", g.getMonth(), g.getResearch()) && rent == LicenceFees.SHARE * wholeFleetGain, rent + " of " + wholeFleetGain);
+        near("the verdict prices the sector's actual rounded operators and watch, less that rent", v.gain(), wholeFleetGain - rent, 1e-9 * Math.abs(wholeFleetGain));
         boolean rule = v.gain() > 0 && v.gain() * EquipmentFit.annuityFactor(kit.getLifeMonths(), v.realRate()) >= v.cost() && v.gain() >= v.hurdle();
         check("the verdict is PAYS exactly when EquipmentFit's rule holds (the gain's life earns back the cost and clears the hurdle): " + v.kind(),
                 (v.kind() == EquipmentFit.Kind.PAYS) == rule, "gain " + v.gain() + " cost " + v.cost() + " hurdle " + v.hurdle());

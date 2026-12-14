@@ -166,7 +166,8 @@ public final class NewUnitCheck {
     }
 
     static boolean sameFigures(Game game, NewUnit u, BuildingsTemplate t) {
-        long[] opening = StackCrew.opening(game, u, 1);
+        long[] opening = !game.foundedUnfitted() && FleetEconomics.hasSectorForms(t)
+                ? StackCrew.linear(t, 1) : StackCrew.opening(game, u, 1);
         for (JobType j : JobType.values()) if (opening[j.ordinal()] != t.getJobs(j)) return false;
         for (Good g : Good.values()) if (!near(u.makes(g), t.makes(g)) || !near(u.uses(g), t.uses(g))) return false;
         return java.util.Arrays.stream(opening).sum() == t.getTotalJobs() && u.getElectricityConsumption() == t.getElectricityConsumption()

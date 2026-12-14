@@ -121,7 +121,7 @@ public final class NewUnit {
     public static NewUnit of(Game game, BuildingsTemplate t, long quantity) {
         if (t == null) return null;
         if (quantity <= 0) throw new IllegalArgumentException("opening quantity must be positive");
-        if (game == null || !game.foundedUnfitted() || !t.hasRecipeChoice() || RESOLVING.get() || LicenceFees.pricing())
+        if (game == null || !game.foundedUnfitted() || !choosesPhysicalState(t) || RESOLVING.get() || LicenceFees.pricing())
             return standing(t);
         HeldFit held = heldFit(game, t, quantity);
         if (held == null) return fitted(game, t, quantity);
@@ -138,10 +138,14 @@ public final class NewUnit {
     /** Evaluate the recipe of an order whose equipment has already been selected. */
     static NewUnit withFit(Game game, Fitout fit) {
         BuildingsTemplate t = fit.template();
-        if (!fit.isChosen() || !t.hasRecipeChoice()) return standing(t);
+        if (!fit.isChosen() || !choosesPhysicalState(t)) return standing(t);
         Set<String> pieces = new java.util.HashSet<>();
         for (Equipment piece : t.getEquipment()) if (fit.comesWith(piece.getId())) pieces.add(piece.getId());
         return standingWhile(() -> RecipeChanges.newUnit(game, t, pieces));
+    }
+
+    private static boolean choosesPhysicalState(BuildingsTemplate t) {
+        return t.hasRecipeChoice() || FleetEconomics.hasSectorForms(t) && !t.getEquipment().isEmpty();
     }
 
     /* ----- held while advice or an investment decision reads the city (R1g, AP9) ----- */

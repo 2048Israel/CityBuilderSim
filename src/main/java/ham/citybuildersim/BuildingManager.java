@@ -9294,6 +9294,32 @@ public class BuildingManager {
     /** Each site's full opening crew, tabulated in one pass with any site already in the staffing request omitted. */
     double[] siteJobArray(String sector, BuildingsTemplate excluded) {
         double[] posts = new double[JobType.values().length];
+        if (newUnitGame != null && FleetEconomics.hasSectorForms(sector)) {
+            boolean hasSite = false;
+            for (BuildingsStacks stack : stacks) {
+                BuildingsTemplate t = stack.getBuilding();
+                if (stack.getUnderConstruction() > 0 && t != excluded && FleetEconomics.covers(t, sector)
+                        && !getControl().isCancelling(ConstructionControl.keyOf(t))) {
+                    hasSite = true;
+                    break;
+                }
+            }
+            if (!hasSite) return posts;
+            var before = new java.util.LinkedHashMap<BuildingsTemplate, FleetEconomics.State>();
+            var after = new java.util.LinkedHashMap<BuildingsTemplate, FleetEconomics.State>();
+            for (BuildingsStacks stack : stacks) {
+                BuildingsTemplate t = stack.getBuilding();
+                if (!FleetEconomics.covers(t, sector)) continue;
+                String[] ids = t.runningRecipeIds();
+                FleetEconomics.State standing = StackCrew.remaining(newUnitGame, t, ids);
+                before.put(t, standing);
+                after.put(t, t == excluded || stack.getUnderConstruction() == 0 ? standing
+                        : StackCrew.committed(newUnitGame, t, StackCrew.looseFit(newUnitGame, stack), 0, ids));
+            }
+            long[] change = FleetEconomics.sectorChange(newUnitGame, sector, before, after);
+            for (int i = 0; i < posts.length; i++) posts[i] = change[i];
+            return posts;
+        }
         for (BuildingsStacks stack : stacks) {
             BuildingsTemplate t = stack.getBuilding();
             long count = stack.getUnderConstruction();

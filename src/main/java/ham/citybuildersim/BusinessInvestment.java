@@ -1783,10 +1783,14 @@ public class BusinessInvestment {
     public double wageBillFor(NewUnit t) {
         if (t.quote() != null) return t.quote().payrollPerUnit();
         // A recipe or fitting is being appraised as supplied before a physical opening is selected.
-        if (!t.proposed() || newUnitGame == null || NewUnit.resolving() || LicenceFees.pricing()) {
+        if (!hasOpeningChange(t) || NewUnit.resolving() || LicenceFees.pricing()) {
             return standingWageBill(t.template());
         }
         return wageBill(StackCrew.opening(newUnitGame, t, 1));
+    }
+
+    private boolean hasOpeningChange(NewUnit unit) {
+        return unit != null && newUnitGame != null && (unit.proposed() || FleetEconomics.hasSectorForms(unit.template()));
     }
 
     /** One share of the payroll of the supplied operating fleet. */
@@ -1828,13 +1832,13 @@ public class BusinessInvestment {
     /** Monthly profit of the entire order, on the already resolved physical proposal. */
     public double estimatedMonthlyProfit(Sector owner, NewUnit unit, long count) {
         if (count <= 0 || unit == null) return 0;
-        if (unit.proposed() && newUnitGame != null) return new OrderEarnings(newUnitGame, owner, unit, false).profitAt(count);
+        if (hasOpeningChange(unit)) return new OrderEarnings(newUnitGame, owner, unit, false).profitAt(count);
         return profitAsGiven(owner, unit) * count;
     }
 
     /** A planner's one-building proposal and the wages it adds when it opens. */
     public NewUnit openingUnit(Game game, NewUnit unit) {
-        if (game == null || unit == null || !unit.proposed() || unit.quote() != null) return unit;
+        if (game == null || !hasOpeningChange(unit) || unit.quote() != null) return unit;
         return new NewUnit(unit, new OpeningCrew(game, unit));
     }
 
@@ -1847,13 +1851,14 @@ public class BusinessInvestment {
     /** A payer owns a points share of the joint site. Equipment belongs to the FIFO lots, which carry no payer. */
     double siteEarnings(Game game, BuildingsStacks stack, String payer, double shareBuildings) {
         BuildingsTemplate t = stack.getBuilding();
-        if (!game.foundedUnfitted() || !t.hasRecipeChoice())
+        if (!FleetEconomics.hasSectorForms(t) && (!game.foundedUnfitted() || !t.hasRecipeChoice()))
             return estimatedMonthlyProfit(payer, t) * shareBuildings;
 
         Sector owner = economyManager.getSectors().byKey(payer);
         long count = stack.getUnderConstruction();
         long loose = stack.getLooseOnSite();
-        NewUnit looseUnit = loose == 0 ? null : newUnit(t, loose);
+        Set<String> legacy = FleetEconomics.hasSectorForms(t) ? StackCrew.looseFit(game, stack) : null;
+        NewUnit looseUnit = loose == 0 ? null : legacy != null ? NewUnit.withFit(game, Fitout.fromFitted(t, legacy)) : newUnit(t, loose);
         String[] ids = t.hasRunningRecipes() ? t.runningRecipeIds() : RecipeChanges.newChoices(game, t, Recipes.pricesOf(game, t));
         FleetEconomics economics = StackCrew.siteEconomics(game, stack, looseUnit, ids);
         long[] posts = economics.crew();
@@ -1913,7 +1918,7 @@ public class BusinessInvestment {
             this.game = game;
             this.owner = owner;
             this.quantityFit = quantityFit;
-            if (unit != null && unit.proposed()) {
+            if (hasOpeningChange(unit)) {
                 crew = new OpeningCrew(game, unit);
                 priced = new NewUnit(unit, crew);
             } else {
@@ -2161,10 +2166,53 @@ public class BusinessInvestment {
     /** The whole new order's utilities, wages and royalties. */
     public double runningCostOf(NewUnit unit, long count) {
         if (count <= 0) return 0;
-        if (!unit.proposed() || newUnitGame == null) return count * runningCostOf(unit);
+        if (!hasOpeningChange(unit)) return count * runningCostOf(unit);
         OpeningCrew opening = new OpeningCrew(newUnitGame, unit);
         opening.count = count;
         return count * runningCostOf(new NewUnit(unit, opening));
+    }
+
+    public record FarmCredit(double cash, double monthlyAtFloor) {}
+
+    /**
+     * What a farm would clear in a month at the EXPORT FLOOR - the worst price
+     * the world will ever hand it - rather than at whatever crops happen to
+     * fetch the month somebody is deciding.
+     *
+     * NOBODY FINANCES A FARM ON A GOOD YEAR, and the first version of this gate
+     * did. Measured over 333 years with the gate reading today's price: the city
+     * built fields hard while crops were dear, reached a hundred percent of its
+     * own eating by month 618, crashed the price onto its floor by doing so -
+     * because a sector that can export its surplus always overshoots into one -
+     * and then could not service the land it had borrowed against at the price
+     * it had created. Fifteen restructures, and by month 1,074 there was not a
+     * field left in the city.
+     *
+     * A crop is a price-taking commodity with a floor the world guarantees and
+     * a ceiling the world imposes, and the only honest question to ask of a
+     * quarter-century mortgage on twenty-four city blocks is whether it survives
+     * the floor. Underwritten this way the sector stops building at about five
+     * dollars a square foot of ground - and a Greenhouse Complex, which needs a
+     * sixth of the land for three times the crop, goes on clearing the same test
+     * at sixty.
+     */
+    public FarmCredit farmCredit(Sector farm, BuildingsTemplate t, long count) {
+        SliceCost quote = new OrderCosts(t).quote(count);
+        OrderEarnings earnings = new OrderEarnings(newUnitGame, farm, newUnit(t, count));
+        NewUnit unit = earnings.candidateAt(count, quote.fit());
+        FleetEconomics change = unit.quote() == null ? null : unit.quote().economics();
+        Markets markets = economyManager.getMarkets();
+        double revenue = 0;
+        for (Good good : farm.goodsMade()) {
+            double price = markets.get(good).netExportPrice();
+            double units = change == null ? count * unit.makes(good) : change.marketable(good);
+            if (Double.isFinite(price)) revenue += units * Math.max(0, price);
+        }
+        for (Map.Entry<Good, Double> entry : unit.goodsUsed().entrySet()) {
+            Good good = entry.getKey();
+            if (good.traded()) revenue -= count * entry.getValue() * markets.get(good).getLocalPrice();
+        }
+        return new FarmCredit(quote.total(), revenue - count * (runningCostOf(unit) + standingCostOf(farm, t)));
     }
 
     /** The same operating costs with the installed entry's standing royalty (R2c). */

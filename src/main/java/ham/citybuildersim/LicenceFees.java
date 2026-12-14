@@ -359,12 +359,12 @@ public final class LicenceFees {
             double bill = one(game, t, null, owner, recipe, fitted, true, rate) * count;
             if (bill > 0) total += bill;
         }
-        return total + fleetEquipmentBill(game, t, FleetEconomics.installed(stack, ids), rate, null, false);
+        return total + fleetEquipmentBill(game, t, FleetEconomics.installed(stack, ids), rate, null, false, null);
     }
 
     /** The same independent fitted cohorts for accrual, opening quotes and refits. */
     static double fleetEquipmentBill(Game game, BuildingsTemplate t, FleetEconomics.State state, double rate,
-                                     Set<String> charged, boolean fitting) {
+                                     Set<String> charged, boolean fitting, Map<BuildingsTemplate, FleetEconomics.State> surroundings) {
         double total = 0;
         Recipes.Prices prices = null;
         for (Equipment piece : t.getEquipment()) {
@@ -377,9 +377,9 @@ public final class LicenceFees {
             if (count <= 0) continue;
             if (charged != null) charged.add(piece.getSince());
             double gain;
-            if (t.changeNeeds(piece.getId())) {
+            if (t.changeNeeds(piece.getId()) || FleetEconomics.changesSectorForm(piece)) {
                 if (prices == null) prices = Recipes.pricesOf(game, t);
-                gain = RecipeChanges.fleetGain(game, t, piece, state, prices);
+                gain = RecipeChanges.fleetGain(game, t, piece, state, prices, surroundings);
             } else {
                 gain = EquipmentFit.grossGainOf(game, t, piece) * count;
             }

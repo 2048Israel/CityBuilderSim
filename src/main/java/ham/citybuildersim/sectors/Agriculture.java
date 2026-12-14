@@ -186,7 +186,11 @@ public final class Agriculture extends Sector {
 
     /** The tonnes of crop the horses eat a month at nameplate: the horse share of HORSE_FEED_SHARE of what the farms can make. 0 with no share set. */
     public double getHorseFeedAtCapacity() {
-        return horseShare > 0 ? horseShare * HORSE_FEED_SHARE * getCapacity(Good.CROPS) : 0;
+        return horseFeed(horseShare, getCapacity(Good.CROPS));
+    }
+
+    public static double horseFeed(double horseShare, double cropCapacity) {
+        return horseShare > 0 ? horseShare * HORSE_FEED_SHARE * cropCapacity : 0;
     }
 
     /** The horses' feed is a use of CROPS past the buildings' (Sector.formInput()), at the same figure whether or not the month's inputs are ordered for what it will make: the horses eat whatever the market does. */
@@ -217,20 +221,20 @@ public final class Agriculture extends Sector {
     }
 
     /** A tier's posts on a horse farm: the buildings' times 1 + h x (HORSE_POSTS_FACTOR - 1), rounded. */
-    private long horsePosts(long base) {
-        return Math.round(base * (1 + horseShare * (HORSE_POSTS_FACTOR - 1)));
-    }
-
     /**
      * The posts per tier: the buildings' own at a horse share of 0 and every machine operated, untouched; more hands past them on a horse farm, and
      * (R6d, FE8) the operators of the machines that work by themselves struck, the remote watch added.
      */
     @Override
     public long[] postsPerTier() {
-        long[] posts = super.postsPerTier();
-        double autonomous = autonomousMachines();
+        return formPosts(super.postsPerTier(), horseShare, autonomousMachines());
+    }
+
+    /** Apply the sector's forms to its whole crew, rounding only at the same thresholds as the labour market. */
+    public static long[] formPosts(long[] posts, double horseShare, double autonomous) {
         if (!(horseShare > 0) && !(autonomous > 0)) return posts;
-        if (horseShare > 0) for (int i = 0; i < posts.length; i++) posts[i] = horsePosts(posts[i]);
+        if (horseShare > 0) for (int i = 0; i < posts.length; i++)
+            posts[i] = Math.round(posts[i] * (1 + horseShare * (HORSE_POSTS_FACTOR - 1)));
         if (autonomous > 0) {
             int hands = JobType.NO_DIPLOMA.ordinal(), watch = JobType.DIPLOMA.ordinal();
             if (hands < posts.length) posts[hands] = Math.max(0, posts[hands] - Math.round(autonomous * OPERATORS_A_MACHINE));
@@ -298,9 +302,12 @@ public final class Agriculture extends Sector {
 
     /** The machines that work by themselves: the farms' machines times (1 - the operated share), at most the share not on horses (a horse farm has no tractor to fit). 0 at an operated share of 1. */
     public double autonomousMachines() {
-        if (!(operatedShare < 1) || buildings == null) return 0;
+        return buildings == null ? 0 : autonomousMachines(horseShare, operatedShare, machines());
+    }
+
+    public static double autonomousMachines(double horseShare, double operatedShare, double machines) {
         double share = Math.min(1 - operatedShare, 1 - horseShare);
-        return share > 0 ? share * machines() : 0;
+        return share > 0 ? share * machines : 0;
     }
 
     /** Ground the sector stands on, in square feet. */
@@ -436,10 +443,11 @@ public final class Agriculture extends Sector {
         }
 
         long count = Math.max(1, wanted.quantity);
-        double cost = plans.getCostOf(wanted.template, count);
+        // A farm must carry its land mortgage at the export floor even after its own output depresses the market.
+        BusinessInvestment.FarmCredit credit = plans.farmCredit(this, wanted.template, count);
         double rate = game.getEconomyManager().getBusinessDebtManager().getRate(key());
-        double atFloor = worthAtTheFloor(wanted.template, count, plans);
-        if (plans.servicesItsOwnDebt(atFloor, cost, rate)) return wanted;
+        double atFloor = credit.monthlyAtFloor();
+        if (plans.servicesItsOwnDebt(atFloor, credit.cash(), rate)) return wanted;
 
         double ground = wanted.template.getLandSqFt()
                 * Math.max(0, game.getEconomyManager().getLandPricePerSqFt());
@@ -447,49 +455,6 @@ public final class Agriculture extends Sector {
                 "the ground under a %s costs %s and a bad year would leave %s a month on it",
                 wanted.template.getName(), Formats.INSTANCE.cash(ground),
                 Formats.INSTANCE.cash(Math.max(0, atFloor))));
-    }
-
-    /**
-     * What a farm would clear in a month at the EXPORT FLOOR - the worst price
-     * the world will ever hand it - rather than at whatever crops happen to
-     * fetch the month somebody is deciding.
-     *
-     * NOBODY FINANCES A FARM ON A GOOD YEAR, and the first version of this gate
-     * did. Measured over 333 years with the gate reading today's price: the city
-     * built fields hard while crops were dear, reached a hundred percent of its
-     * own eating by month 618, crashed the price onto its floor by doing so -
-     * because a sector that can export its surplus always overshoots into one -
-     * and then could not service the land it had borrowed against at the price
-     * it had created. Fifteen restructures, and by month 1,074 there was not a
-     * field left in the city.
-     *
-     * A crop is a price-taking commodity with a floor the world guarantees and
-     * a ceiling the world imposes, and the only honest question to ask of a
-     * quarter-century mortgage on twenty-four city blocks is whether it survives
-     * the floor. Underwritten this way the sector stops building at about five
-     * dollars a square foot of ground - and a Greenhouse Complex, which needs a
-     * sixth of the land for three times the crop, goes on clearing the same test
-     * at sixty.
-     */
-    private double worthAtTheFloor(ham.citybuildersim.BuildingsTemplate t, long count, BusinessInvestment plans) {
-        if (t == null || markets == null) return 0;
-        /*
-         * EVERY GOOD THE FARM MAKES, EACH AT ITS OWN FLOOR. It read CROPS alone
-         * while that was all a farm made; a greenhouse making vegetables and
-         * fruit would have been underwritten at zero and never built, and a
-         * livestock farm likewise. The argument above is unchanged and is the
-         * whole of Jerus's rule for this sector: value the harvest at the worst
-         * price the world will ever pay for it, and if the mortgage still
-         * clears, the city can afford to grow its own.
-         */
-        // Each newly staffed farm opens on the chosen recipe, and the fleet pays the order's full running bill.
-        NewUnit unit = plans.newUnit(t);
-        double atTheFloor = 0;
-        for (Good g : goodsMade()) {
-            double made = unit.makes(g);
-            if (made > 0) atTheFloor += made * Math.max(0, markets.get(g).netExportPrice());
-        }
-        return count * (atTheFloor - plans.standingCostOf(this, t)) - plans.runningCostOf(unit, count);
     }
 
     /**
