@@ -334,8 +334,10 @@ public final class EquipmentFit {
         if (settled(piece, month, unfitted, found) != null) return judge(piece, t, month, unfitted, Double.NaN, Double.NaN, 0, 0, found);
 
         double gain = gainOf(game, t, piece, proposed);
-        double cost = cost(piece, good -> cityPrice(game, good), game.getBuildingManager().nonMaterialPricePerPoint())
-                / (1 - game.getEconomyManager().getTaxPolicy().effectiveSalesRate(game.getSectors().construction()));
+        // Standing work is bought at the fitting door. The new-building choice prices equipment with its opening.
+        double cost = proposed == null ? game.quoteFitting(piece)
+                : cost(piece, good -> cityPrice(game, good), game.getBuildingManager().nonMaterialPricePerPoint())
+                    / (1 - game.getEconomyManager().getTaxPolicy().effectiveSalesRate(game.getSectors().construction()));
         Sector sector = game.getSectors().byKey(t.getSector());
         BusinessInvestment plans = game.getBusinessInvestment();
         BusinessDebtManager credit = game.getEconomyManager().getBusinessDebtManager();

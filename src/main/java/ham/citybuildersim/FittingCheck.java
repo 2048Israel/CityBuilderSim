@@ -735,6 +735,56 @@ public class FittingCheck {
         step(g, 1);
         check("the next round orders no second while that job is on site: still one of Industry's, and not another Fitted line", g.getFittings().view().size() == 2
                 && !g.getLastInvestment(key).startsWith("Fitted"), g.getLastInvestment(key) + " / " + g.getFittings().view());
+
+        g.getFittings().clear();
+        bakery.setUnfitted(DRIVE, 1);
+        deliveredPriceDecidesFitting(g, bakery, industry, idle);
+    }
+
+    /** One local maker can supply only half the drive, so its import bill sets the buying decision. */
+    private static void deliveredPriceDecidesFitting(Game g, BuildingsStacks bakery, Sector owner,
+                                                     BusinessInvestment.Decision idle) {
+        BuildingsTemplate t = bakery.getBuilding();
+        Equipment drive = t.getEquipment(DRIVE);
+        double units = drive.getBuys().get(Good.MACHINERY);
+        Sector maker = g.getSectors().manufacturing();
+        maker.setStock(Good.MACHINERY, units / 2);
+        GoodsMarket machinery = g.getMarkets().get(Good.MACHINERY);
+        machinery.startMonth();
+        double normalPrice = Good.MACHINERY.worldImportPrice();
+        machinery.setWorldPrices(5 * normalPrice, Good.MACHINERY.worldExportPrice());
+        machinery.setLocalPrice(normalPrice);
+        Markets.Draw goods = g.getMarkets().quote(Good.MACHINERY, units, g.getSectors());
+        check("fixture: the drive's machinery comes half from a taxed local maker and half from imports",
+                goods.local() == units / 2 && goods.imported() == units / 2
+                        && g.getEconomyManager().getTaxPolicy().effectiveSalesRate(maker) > 0 && buildersNet(g) < 1);
+
+        double pointPrice = g.getBuildingManager().nonMaterialPricePerPoint();
+        double marginal = EquipmentFit.cost(drive, good -> EquipmentCheck.cityPrice(g, good), pointPrice) / buildersNet(g);
+        double payable = g.quoteFitting(drive);
+        near("the invoice credits only the local goods' tax and grosses up the delivery and work at the builders' rate",
+                payable, EquipmentCheck.deliveredFittingCost(g, drive), 1e-12);
+        BusinessInvestment plans = g.getBusinessInvestment();
+        BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
+        double amount = g.orderGate().testedOn(payable, owner.getCash());
+        double rate = credit.projectRate(owner.key(), amount);
+        double hurdle = plans.interestHurdle(amount, rate);
+        EquipmentFit.Verdict exact = EquipmentFit.judge(drive, t, g.getMonth(), 1, 0, payable, plans.realTestRate(rate), hurdle);
+        double cheapAmount = g.orderGate().testedOn(marginal, owner.getCash());
+        double cheapRate = credit.projectRate(owner.key(), cheapAmount);
+        EquipmentFit.Verdict cheap = EquipmentFit.judge(drive, t, g.getMonth(), 1, 0, marginal, plans.realTestRate(cheapRate),
+                plans.interestHurdle(cheapAmount, cheapRate));
+        double low = EquipmentCheck.breakEvenCoal(g, t, cheap);
+        double high = EquipmentCheck.breakEvenCoal(g, t, exact);
+        check("fixture: coal lies between what the marginal estimate and the delivered invoice could repay",
+                payable > marginal && high > low && low > 0 && EquipmentCheck.priceCoalAt(g, (low + high) / 2), low + " to " + high);
+        EquipmentFit.Verdict priced = EquipmentFit.verdict(g, bakery, drive);
+        check("the standing verdict prices the delivered taxed fitting and finances that same invoice",
+                priced.cost() == payable && priced.hurdle() == hurdle && priced.realRate() == exact.realRate(), priced + " / " + exact);
+        check("the private fitting decision holds at a gain that could only repay the marginal estimate",
+                EquipmentFit.choose(g, owner, idle) == idle);
+        check("the same fitting is chosen once its gain can repay the delivered invoice",
+                EquipmentCheck.priceCoalAt(g, high * 1.01) && EquipmentFit.choose(g, owner, idle).piece == drive);
     }
 
     /* ============================ 6. the money and the goods ============================ */

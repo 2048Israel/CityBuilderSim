@@ -688,6 +688,27 @@ public class EquipmentCheck {
     /** The city's price of a good, as the planners read it. */
     static double cityPrice(Game g, Good good) { return SpreadPlanner.cityValue(g.getMarkets().get(good)); }
 
+    /** The fitting invoice from its stock split, supplier input credits, work and builders' sales tax. */
+    static double deliveredFittingCost(Game g, Equipment piece) {
+        TaxPolicy tax = g.getEconomyManager().getTaxPolicy();
+        double net = piece.getWork() * g.getBuildingManager().nonMaterialPricePerPoint();
+        for (Map.Entry<Good, Double> entry : piece.getBuys().entrySet()) {
+            Good good = entry.getKey();
+            Markets.Draw draw = g.getMarkets().quote(good, entry.getValue(), g.getSectors());
+            double stock = 0;
+            double taxedStock = 0;
+            for (Sector maker : g.getSectors().all()) {
+                if (!maker.isMaker(good) || maker.getStock(good) <= 0) continue;
+                double held = maker.getStock(good);
+                stock += held;
+                taxedStock += held * tax.effectiveSalesRate(maker);
+            }
+            double credit = stock > 0 ? draw.localCost() * taxedStock / stock : 0;
+            net += draw.localCost() + draw.importCost() - credit;
+        }
+        return net / (1 - tax.effectiveSalesRate(g.getSectors().construction()));
+    }
+
     /** A piece for a pure-core fixture: it buys what it is given, its work and its life are the figures asked about. */
     static Equipment piece(String since, Equipment.Form ends, Map<Good, Double> buys, double work, int life) {
         return new Equipment("test-piece", "Test piece", since, ends, buys, work, life);
@@ -901,15 +922,11 @@ public class EquipmentCheck {
         double units = t.powerBought();
         near("...which is the coal its engine would burn at nameplate at the coal price less the power it would draw instead",
                 v.gain() - wages, units * HydroSites.KWH_PER_UNIT * Sector.STEAM_COAL_KG_A_KWH / 1000 * coal - units * power, 1e-9);
-        double expectedCost = 0;
-        for (Map.Entry<Good, Double> e : drive.getBuys().entrySet()) expectedCost += e.getValue() * cityPrice(g, e.getKey());
-        expectedCost += drive.getWork() * point;
-        // OP1: the builders' sales tax is open from the founding, and the fitting is the builders' sale, so the cost is grossed up at their rate.
-        double taxed = 1 - g.getEconomyManager().getTaxPolicy().effectiveSalesRate(g.getSectors().construction());
-        expectedCost /= taxed;
-        check("its cost is step 2's: the goods it buys at the city's prices plus its work at the builders' price a point, grossed up at the builders' sales tax, to the bit",
-                v.cost() == EquipmentFit.cost(drive, good -> cityPrice(g, good), point) / taxed, v.cost() + " vs " + expectedCost);
-        near("...and the same written out here", v.cost(), expectedCost, 1e-12);
+        double quote = g.quoteFitting(drive);
+        check("its cost is step 2's: the same taxed invoice the fitting order would pay for its goods and work, to the bit",
+                v.cost() == quote, v.cost() + " vs " + quote);
+        near("...and the same written out from local and imported goods, supplier credits, work and builders' tax",
+                v.cost(), deliveredFittingCost(g, drive), 1e-12);
         check("fixture: the fitting buys machinery and has work, so both halves of the cost are in it", drive.getBuys().containsKey(Good.MACHINERY) && drive.getWork() > 0
                 && v.cost() > drive.getWork() * point);
 
@@ -1021,10 +1038,10 @@ public class EquipmentCheck {
         near("...which is the room x the tonnes a truck carries x (teams - trucks) written out", v.gain(), dt.getTruckRoom() * Haulage.TONNES_A_TRUCK_MONTH * (teams - trucks), 1e-9);
         double room = truck.getBuys().getOrDefault(Good.TRUCKS, -1.0);
         check("the motor truck buys the depot's truck room in TRUCKS and has no work", room == dt.getTruckRoom() && truck.getWork() == 0 && truck.getBuys().size() == 1);
-        double truckPrice = cityPrice(c, Good.TRUCKS);
-        double taxed = 1 - c.getEconomyManager().getTaxPolicy().effectiveSalesRate(c.getSectors().construction());
-        check("the depot's cost is its trucks at the city's price of TRUCKS grossed up at the builders' sales tax (OP1), to the bit, and nothing for work",
-                v.cost() == room * truckPrice / taxed && truckPrice > 0, v.cost() + " vs " + room * truckPrice / taxed);
+        double quote = c.quoteFitting(truck);
+        check("the depot's cost is its delivered truck invoice including builders' tax, to the bit, and nothing for work",
+                v.cost() == quote && quote > 0, v.cost() + " vs " + quote);
+        near("...the truck invoice written out from the delivery and tax rates", v.cost(), deliveredFittingCost(c, truck), 1e-12);
         check("its life is the truck's and its rate is struck for Freight on the whole cost",
                 v.lifeMonths() == truck.getLifeMonths() && v.realRate() == c.getBusinessInvestment().realTestRate(
                         c.getEconomyManager().getBusinessDebtManager().projectRate(c.getSectors().freight().key(), v.cost())),
