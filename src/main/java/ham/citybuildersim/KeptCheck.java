@@ -10751,7 +10751,7 @@ public class KeptCheck {
         holdDial(g, bench, what, area, page, new String[0], pick, key, trayShows, cardEffects, atOnce, says);
     }
 
-    /** ...on a page opened with the lines `open` open (Taxes' UNLINKED: a dial a tax, not the one). */
+    /** ...on a page opened with the lines `open` open (Taxes' TOGETHER: the together row's card open under it). */
     static void holdDial(Game g, KeptBench bench, String what, String area, String page, String[] open,
                          java.util.function.Function<List<javafx.scene.control.Slider>, javafx.scene.control.Slider> pick,
                          String key, boolean trayShows, boolean cardEffects, AtOnce atOnce,
@@ -11074,11 +11074,11 @@ public class KeptCheck {
 
     /** Section 78: the controls on Policy - a tax page's rate dial, a zone's ground dial (on the land office's Zoning since UX21), and a card coming in front of a held dial - and the central bank's dials, the policy rate's, the target's and HOW STRICT's (The dials since UX22). */
     static void kp6Controls(Game g, KeptBench bench) throws Exception {
-        // UX23: a tax has no page of its own rate any more (Who pays on a tax has the payers' dials; the rates are Taxes' one page's THE RATES): the
-        // three income rates as one dial, and, unlinked, a dial each (profit's is the one that waits for a month in which its rate takes a dollar more or less).
-        policyDial(g, bench, "the Taxes page's together dial (the three income rates)", "Taxes", "Everything", "income", true);
-        holdDial(g, bench, "the Taxes page's profit dial, the three unlinked", "Taxes", "Everything", new String[] {KeptBench.TAXES_UNLINKED},
-                all -> all.isEmpty() ? null : all.get(0), "base:profit", true, true, null, null);
+        // TXS1: Taxes' one page has YOUR TAXES, a row a tax with a stepper, and the three income rates together, whose dial is the card its row opens; a
+        // tax's own city rate is the dial on top of Who pays on it (profit's is the one that waits for a month in which its rate takes a dollar more or less).
+        holdDial(g, bench, "the Taxes page's together dial (the three income rates), its row's card open", "Taxes", "Everything", new String[] {KeptBench.TAXES_TOGETHER},
+                all -> all.isEmpty() ? null : all.get(0), "income", true, true, null, null);
+        policyDial(g, bench, "the city's profit rate, the dial on top of Who pays on Profit", "Taxes", "Profit", "base:profit", true);
         // UX22: the policy rate's dial, the target's ladder and HOW STRICT are on Bank > Central bank > The dials, the policy rate's the first slider of the
         // page (staged on release, as it was on the policy rate page) and the target's the second.
         dialsDial(g, bench, "the policy rate's dial, on The dials", all -> all.isEmpty() ? null : all.get(0), "policy", true, null, null);
