@@ -19,7 +19,9 @@ windows are one. Section 8, the input fence's table (30 s on the box), replaced 
 held-key offer windows, section 5's Enter and Right windows and the switch's double-click,
 and FirstHourBench leaves a press 50 ms before its settle, not 150. The start screen's three
 folders share one window; DemoCapCheck 6 walks the tutorial at the cap. Gate box, on main
-534be608f: FirstHourCheck 192 s on main, 159 s here. Laptop on main 89589fa9c: DemoCapCheck
+534be608f: FirstHourCheck 192 s on main, 159 s here; with section 9 (the fence reads the
+window, one window, replacing nothing: the switch's fold and the 50 ms press paid for it), 152 s
+on 22af66062, the box quiet. Laptop on main 89589fa9c: DemoCapCheck
 115 s on main, 117 s here. No harness added.
 
 ## pending

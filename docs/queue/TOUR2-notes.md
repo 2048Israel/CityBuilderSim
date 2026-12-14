@@ -430,3 +430,6 @@ raise sites), only read-only accessors added, compiled apart from the tree (/tmp
 opened the menu, the wide sheet's backed out to the ground). On this tree all green.
 NewGameCheck 19 names the fence's fields as the window's: gesture, heard, heldBack, pressOpen,
 staleGesture, up.
+Checks on 22af66062 (merged with 0.9.335): the pick on the box, 26 harnesses green; section 8's
+`-Dcbs.fence.down=all` still 21 red and 7 inert through `downAsIfFresh`; FirstHourCheck 152 s on the
+quiet box (159 s at delta 3, 192 s on main).
