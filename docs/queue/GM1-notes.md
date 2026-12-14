@@ -450,6 +450,60 @@ The review asked for one P1 and two more:
   eight CSVs byte-identical, and the report is delta 3's in all but its
   timings. The words and the phase move no figure. Still no ensemble.
 
+## 10. REV-GM1 delta 4: every move an estimate (on e62860a6b)
+
+The review confirmed item 3: `treasuryAhead` resets on a founding, a load, a
+quick start and a replay. It asked for two mends:
+
+1. **The exact face of a sale that fits today broke too.** The month reprices the
+   paper before the press meets the room. 9,000 of face that cost 9,863 today
+   cost 10,090 at the press, and only about 8,920 sold.
+   - ★ One wording for every move. `saleWords()` always reads "about $X of
+     paper from it at today's prices (the month's repayments to the central
+     bank come first, and the price is set at the press)".
+   - ★ The purchase too, since the orchestrator asked for no exact face anywhere.
+     `buyWords()` reads "gives up about $X of its paper to it at today's prices
+     (the price is set at the press)" (`PRICE_WORDS`). Its face is the dial's
+     step, not the room's, but the press books it on the month's curve.
+   - `holdingsBankWords()` is the one line on Policy, and on the dials' card,
+     that prints the plan's face, and both its branches now go through the
+     record.
+2. **The audit held only the capped sales' words.**
+   - `pressAudit()` now holds every quoted move's words, sales and purchases,
+     to no bound and to "about". It counts the sales cut today, the sales
+     within the room, those of them the press cut, and the purchases.
+   - The summary requires both kinds of sale among the played months.
+   - 15b plays a third month. The dial's cut is taken in two halves: 3% to
+     1.5% for the capped sale, then to 0 for the new month. Before the second
+     month, the mint's payment (`mintGold()`) leaves room for the whole sale,
+     and the gold paid out takes the room down to 0.2% over it. The quote fits
+     (0.007259 of a 0.007274 room). The press met a room of 0.007282 and
+     booked 0.006347 of face, against 0.006471 quoted (`cutSaleToRoom()` at
+     the press).
+   - Green: 122 months played, 114 with room quoted. 12 quoted a sale: 1 cut
+     to the room, 11 within it, and 1 of those cut at the press. 22 quoted a
+     purchase. The face booked moved off the quote in 2. The capped month,
+     with half the cut: 0.000647 of face quoted and 0.000634 booked (1.095866
+     a unit quoted, 1.118700 booked).
+   - Red before, delta 4's words put back (mutation D: an exact face where the
+     sale fits, and on a purchase). The new month's estimate line is red ("F
+     of paper from it at the market" names no bound, but gives no "about"), and
+     so is the summary. The audit printed 33 months: the 22 purchases ("F of
+     its paper to it") and the 11 sales within the room. Delta 4's summary was
+     green on these words.
+   - Red before, every sale marked cut to the room (mutation E, the record's
+     `roomCut` true on any sale): the summary (12 cut, 0 within it) and the new
+     month's two fixtures. Delta 4's mutation B (never cut) reds the other kind.
+
+- Green on the box (delta 5): CentralBankCheck, PolicyCheck,
+  AshbourneMendsCheck and GoldStandardCheck. CentralBankCheck took 59 s with
+  three of its starts held for load (44 s alone at delta 4); the new month is
+  one more on 15b's small city.
+- The trace after these mends (the 1900 way, against main 06b7a4ac1): all
+  eight CSVs byte-identical, and the report is delta 4's once its timings and
+  clock stamps are stripped. The model's month calls neither method. Still no
+  ensemble.
+
 ## For the manual
 
 Not this batch's edition. For the next one:
@@ -463,9 +517,9 @@ Not this batch's edition. For the next one:
     owed.
   - An open-market sale fetches no more than the money there is to pay for it.
   - The Policy screen's holdings line quotes the next press's sale from the money
-    the month will leave the central bank. When that cuts the sale, it gives the
-    paper as "about" so much at today's prices: the month's repayments to the
-    central bank come first, and the price is set at the press.
+    the month will leave the central bank, and gives the paper as "about" so much
+    at today's prices: the month's repayments to the central bank come first, and
+    the price is set at the press. A purchase reads the same way.
 - *The mint:* a city's gold mine selling to the central bank under Gold is paid in
   new money. The bank's books carry it as part of what its vault was bought with,
   so its equity still squares.
