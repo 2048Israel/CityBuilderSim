@@ -182,6 +182,7 @@ public class SaveFileCheck {
         rentWeightsCrossASave();
         hungerMeasuredChecks();
         parkingCrossesASave();
+        payrollDeductionsCrossASave();
         homePowerCrossesASave();
         homesCrossASave();
         packagesCrossASave();
@@ -3661,6 +3662,67 @@ public class SaveFileCheck {
         fails += LoadConservation.fails;
         System.out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /** A policy change after the strike must leave the completed month's payroll intact through a save and its settlement. */
+    static void payrollDeductionsCrossASave() {
+        System.out.println("--- payroll deductions survive a save between a rate change and settlement ---");
+        Game live = new Game(GameFiles.scratch("savefile-payroll"));
+        quietly(() -> live.newGame(Founding.defaults()));
+        EconomyManager economy = live.getEconomyManager();
+        TaxPolicy policy = economy.getTaxPolicy();
+        policy.setHealthPremiumRate(0);
+        policy.setContributionRate(0);
+        policy.setEiPremiumRate(0);
+        assertEquals("two months of payroll before changing the dials", quietlyGet(() -> live.simulateMonths(2)), 2);
+
+        policy.setHealthPremiumRate(TaxPolicy.MAX_HEALTH_PREMIUM);
+        payrollDeductionCrossesASave("health premium", live);
+        assertTrue("the new health premium was collected on the next payroll", economy.getHealthPremiums() > 0);
+        policy.setContributionRate(TaxPolicy.MAX_CONTRIBUTION);
+        payrollDeductionCrossesASave("CPP", live);
+        assertTrue("the new CPP rate raised contributions on the next payroll", economy.getContributions() > 0);
+        policy.setEiPremiumRate(TaxPolicy.MAX_EI_PREMIUM);
+        payrollDeductionCrossesASave("EI", live);
+        assertTrue("the new EI rate raised premiums on the next payroll", economy.getEiPremiums() > 0);
+    }
+
+    private static void payrollDeductionCrossesASave(String dial, Game live) {
+        EconomyManager economy = live.getEconomyManager();
+        NationalAccounts treasury = economy.getNationalAccounts();
+        double health = treasury.getHealthPremiums();
+        double cpp = treasury.getContributions();
+        double ei = treasury.getEiPremiums();
+        assertTrue(dial + " fixture has a staffed payroll", economy.getWageBill() > 0);
+        boolean saved = quietlyGet(() -> live.saveGame(10, dial)).ok;
+        assertTrue(dial + " saved after changing the rate", saved);
+        if (!saved) return;
+        Game back = new Game(live.getGameFiles());
+        quietly(() -> back.loadGameSave(10));
+        boolean loaded = back.getLoadFailure() == null && back.getMonth() == live.getMonth();
+        assertTrue(dial + " reloaded in the same month", loaded);
+        if (!loaded) return;
+
+        EconomyManager restored = back.getEconomyManager();
+        NationalAccounts restoredTreasury = restored.getNationalAccounts();
+        same(dial + " health collections still in national accounts", restoredTreasury.getHealthPremiums(), health);
+        same(dial + " CPP collections still in national accounts", restoredTreasury.getContributions(), cpp);
+        same(dial + " EI collections still in national accounts", restoredTreasury.getEiPremiums(), ei);
+        same(dial + " health premium still owed out of last month's wages", restored.getHealthPremiums(), health);
+        same(dial + " CPP still owed out of last month's wages", restored.getContributions(), cpp);
+        same(dial + " EI still owed out of last month's wages", restored.getEiPremiums(), ei);
+
+        assertEquals(dial + " uninterrupted settlement advanced", quietlyGet(() -> live.simulateMonths(1)), 1);
+        assertEquals(dial + " reloaded settlement advanced", quietlyGet(() -> back.simulateMonths(1)), 1);
+        HouseholdAccounts settled = back.getHouseholds();
+        same(dial + " settlement took the recorded health premium", settled.getHealthPremiums(), health);
+        same(dial + " settlement took the recorded CPP contribution", settled.getContributions(), cpp);
+        same(dial + " settlement took the recorded EI premium", settled.getEiPremiums(), ei);
+        same(dial + " settlement leaves the same household disposable income",
+                settled.getDisposableIncome(), live.getHouseholds().getDisposableIncome());
+        same(dial + " settlement leaves the same household savings",
+                back.getHouseholdBalance().totalSavings(), live.getHouseholdBalance().totalSavings());
+        same(dial + " settlement leaves the same treasury cash", back.getCash(), live.getCash());
     }
 
     /** Exact native .188 bytes, shared with HC1; no current JSON is converted. */
