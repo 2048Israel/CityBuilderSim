@@ -1381,14 +1381,6 @@ final class FinancesScreen {
     void hubPage(VBox page, List<CityNeeds.Need> all) {
         // An alert's door to the rescue (open(null, null, RESCUE)) lands on its choices: they stand open, beside the panel or under the chips.
         if (RESCUE.equals(scrollTarget)) standing = STANDING_RESCUE;
-        // The standing orders' choices: docked beside the panel while it is the panel, under the chips laid wide, and none when none is open.
-        // Made first, and laid out last (UX20, F3, on UX22's hub): the rollover's plan prices the debt market on the month's cash
-        // (Game.rolloverPlan()), so the debt service and the doors, read after it, read the market a page built new reads.
-        String open = standing;
-        boolean beside = narrow() && ui.frame != null;
-        if (beside && open != null) ui.frame.dock.show(HUB_DOCK, List.of(() -> standingCard(open, true)));
-        else if (ui.frame != null) ui.frame.dock.hide();
-        VBox standingWide = !beside && open != null ? Kept.scope("standing", () -> standingCard(open, false)) : null;
         // Kept (KP5): each section is a scope of its own, keyed by what it is, so what one makes shifts none of the others' nodes.
         page.getChildren().add(Kept.scope("balance", this::citySheetCard));
         page.getChildren().add(Kept.scope("service", this::serviceBand));
@@ -1397,7 +1389,12 @@ final class FinancesScreen {
         VBox ladder = Kept.scope("ladder", this::ladderCard);
         targets.put(LADDER, ladder);
         page.getChildren().add(ladder);
-        if (standingWide != null) page.getChildren().add(standingWide);
+        // The standing orders dock beside the panel or sit below the ladder on the wide sheet.
+        String open = standing;
+        boolean beside = narrow() && ui.frame != null;
+        if (beside && open != null) ui.frame.dock.show(HUB_DOCK, List.of(() -> standingCard(open, true)));
+        else if (ui.frame != null) ui.frame.dock.hide();
+        if (!beside && open != null) page.getChildren().add(Kept.scope("standing", () -> standingCard(open, false)));
     }
 
     /**
