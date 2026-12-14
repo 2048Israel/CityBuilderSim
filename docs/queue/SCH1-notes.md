@@ -737,3 +737,55 @@ The source lines refer to bd12a09f3, the last revision before the API migration 
 | sectors/SpreadPlanner.java | 600 | OpeningOrder.runningCosts / installed standingRunningCostOf |
 | sectors/SpreadPlanner.java | 615 | OpeningOrder.staffing / Sector.staffing(template,count) |
 | sectors/SpreadPlanner.java | 601 | OpeningOrder.unit / explicit NewUnit.of(template,count) (physical) |
+
+## Corrected kiln and the village through month 120
+
+★ A standing processor values the coal and other variable inputs a machine will save on the output the plant actually made in its last completed month. Its payroll still includes the whole grade change, even if it sold nothing. The same operating rate applies to the fuel component of the patent royalty. A new site's opening forecast retains its production basis. The model saves each template's measured output fraction, including a measured zero. A save from before the measurement existed uses the previous fallback until the next production month.
+
+StandingThroughputCheck reproduced seven failures on 11ccad125. On aad30e27e all 110 assertions passed, including full, partial and zero output, an idle kiln alongside a working kiln, three scratch save-and-reloads and a patent shared by two pieces. The existing ReloadCheck also passed with 190,170 saved figures compared. The opening and standing fixtures now cross their separate break-even prices on the actual bill. The original RecipeCheck, HistoricalLicenceCheck and PostwarRecipeCheck all passed on 11ccad125. The revised code exposed eight assertions whose setup priced an attached piece as a delivered retrofit. After moving the setup to the builder's invoice, all three passed again, including all 97 historical and 237 postwar licence/recipe assertions. See target/SCH1-m51-factors/standing-throughput/implementation-checks.md.
+
+Both seed-0 founding modes ran for 120 months on aad30e27e and main 133b0425a. The first historical decisions still followed the month 2–4 trace above. Both villages employed eleven people at the first changed allocation. Main put 6.554 workers on construction and SCH1 put 5.622 there. The first different purchase was three Duplexes with a 1.706445k insured mortgage on SCH1 versus two paid in cash on main. Main also bought the Bus Network in month 4. The candidate held and bought a Gravel Road in month 5.
+
+| Corrected 1900 kiln | What the owner, bank or city actually booked |
+| --- | --- |
+| Month 23, order | One bare Lime Kiln. The owner borrowed 679.340k in bank terms and issued 165.680k of corporate paper. |
+| Months 44–45, production and refit | The kiln made and exported 9,580.572 t of its 18,000 t capacity. At 53.23% utilization the long kiln would earn 1.448k a month after patent, worth 363.306k against a delivered invoice of 639.129k. The owner declined this and every subsequent offer. |
+| Months 48–49, public works | The city raised 113.673k on 114.322k face to help pay for two Gravel Roads. This was the only historical city debt outstanding at month 120. |
+| Month 50, retirement | The kiln's land and materials brought 138.571k. The owner paid 140.220k of principal. Creditors wrote down the remaining 574.415k in loans and 194.034k in company paper. |
+| Months 50–51, bank | The bank had 292.833k equity at the failure test, against a minimum of 8.793k, and 36.921k cash. It closed month 51 with 293.118k equity. The 975.052k public rescue and subsequent Treasury advances disappeared. |
+
+The seed still has an early jobs and population loss. At month 60 the candidate had 230 people working and 29 of 259 out of work. Main had 436 working and nobody out of work. The candidate collected 1,051.673k in cumulative receipts against 1,565.923k on main. Business profit tax, dividends, capital gains, transit fares and sales tax accounted for 431.882k of the 514.250k shortfall. The corrected historical city had **437 residents** at month 60, down from 468 on 11ccad125 and 748 on main. Throughput corrected the bank decision. The same-seed evidence leaves the frequency and severity of the hiring and growth gap to the 80.
+
+The tables give closing cash and total city debt in thousands of D$, cash per person in thousands of D$, and jobless people over the labour force. Each pair follows the same founding on main and candidate.
+
+### Historical founding
+
+| Month | Main people | Cash | Cash/person | City debt | Jobless | Candidate people | Cash | Cash/person | City debt | Jobless |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 12 | 142 | 653.842400 | 4.604524 | 0.000000 | 8/77 (10.39%) | 140 | 1,172.219343 | 8.372995 | 0.000000 | 1/76 (1.32%) |
+| 24 | 273 | 557.809650 | 2.043259 | 0.000000 | 0/164 (0.00%) | 253 | 1,086.484953 | 4.294407 | 0.000000 | 0/145 (0.00%) |
+| 36 | 405 | 178.100155 | 0.439753 | 0.000000 | 0/231 (0.00%) | 325 | 654.767549 | 2.014669 | 0.000000 | 0/190 (0.00%) |
+| 48 | 583 | 475.643732 | 0.815855 | 0.000000 | 0/332 (0.00%) | 392 | 274.945233 | 0.701391 | 0.000000 | 0/229 (0.00%) |
+| 60 | 748 | 736.322659 | 0.984389 | 0.000000 | 0/436 (0.00%) | 437 | 221.449424 | 0.506749 | 114.322481 | 29/259 (11.20%) |
+| 72 | 778 | 946.825395 | 1.216999 | 0.000000 | 0/447 (0.00%) | 441 | 633.228738 | 1.435893 | 114.322481 | 21/257 (8.17%) |
+| 84 | 836 | 1,108.069740 | 1.325442 | 0.000000 | 0/470 (0.00%) | 442 | 888.098458 | 2.009273 | 114.322481 | 18/253 (7.11%) |
+| 96 | 888 | 1,217.624630 | 1.371199 | 0.000000 | 15/495 (3.03%) | 445 | 1,043.552646 | 2.345062 | 114.322481 | 18/252 (7.14%) |
+| 108 | 893 | 1,431.449264 | 1.602967 | 0.000000 | 19/495 (3.84%) | 446 | 1,161.672486 | 2.604647 | 114.322481 | 18/251 (7.17%) |
+| 120 | 905 | 1,585.303985 | 1.751717 | 0.000000 | 22/496 (4.44%) | 460 | 1,270.268311 | 2.761453 | 114.322481 | 16/256 (6.25%) |
+
+### All-fitted founding, engine control
+
+| Month | Main people | Cash | Cash/person | City debt | Jobless | Candidate people | Cash | Cash/person | City debt | Jobless |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 12 | 173 | 1,116.447699 | 6.453455 | 0.000000 | 2/95 (2.11%) | 173 | 1,116.406858 | 6.453219 | 0.000000 | 2/95 (2.11%) |
+| 24 | 388 | 1,282.238295 | 3.304738 | 0.000000 | 0/218 (0.00%) | 402 | 1,286.235409 | 3.199591 | 0.000000 | 0/228 (0.00%) |
+| 36 | 648 | 1,591.965354 | 2.456737 | 0.000000 | 0/361 (0.00%) | 655 | 1,605.254029 | 2.450770 | 0.000000 | 0/365 (0.00%) |
+| 48 | 1,074 | 1,779.163193 | 1.656577 | 0.000000 | 1/597 (0.17%) | 1,077 | 1,757.599010 | 1.631940 | 0.000000 | 0/598 (0.00%) |
+| 60 | 1,408 | 709.111865 | 0.503631 | 830.919370 | 6/774 (0.78%) | 1,408 | 709.948914 | 0.504225 | 830.509801 | 11/775 (1.42%) |
+| 72 | 1,954 | 1,268.145339 | 0.649000 | 830.919370 | 0/1070 (0.00%) | 2,004 | 1,300.062006 | 0.648734 | 830.509801 | 1/1092 (0.09%) |
+| 84 | 2,046 | 1,620.093079 | 0.791834 | 830.919370 | 1/1117 (0.09%) | 2,088 | 1,593.636111 | 0.763236 | 830.509801 | 1/1144 (0.09%) |
+| 96 | 2,088 | 2,058.046922 | 0.985655 | 830.919370 | 1/1124 (0.09%) | 2,069 | 1,993.920485 | 0.963712 | 830.509801 | 0/1114 (0.00%) |
+| 108 | 2,122 | 2,551.520725 | 1.202413 | 830.919370 | 1/1127 (0.09%) | 2,106 | 2,443.371135 | 1.160195 | 830.509801 | 1/1119 (0.09%) |
+| 120 | 2,155 | 3,081.116548 | 1.429752 | 830.919370 | 1/1129 (0.09%) | 2,133 | 2,929.330135 | 1.373338 | 830.509801 | 1/1118 (0.09%) |
+
+The fitted cities reached 1,408 people on both arms at month 60. Both founding modes remained solvent through month 120 on both arms. Each monthly Treasury close on SCH1 reconciles independently within D$0.000001 using the coupon actually posted to each holder. Main's annual closes agree within one cent and its joint economic rows match the replay before GM1 and HA1-CLOCK byte for byte. The full receipts, expenses, debt issues, kiln and bank books are in target/SCH1-R7-final-village/comparison.md and findings.md. The 80 has yet to supply its population of starts.
