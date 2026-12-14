@@ -36,6 +36,7 @@ the moneys are held at 2000-01's.
 | Clio Infra, Exchange Rates to US Dollar, dataverse.nl doi:10.34894/NBIFGP (`ep1b-clio-xr/`) | annual averages in the money of the time, 1500-2015 | 2026-12-13 | CC0 1.0 (the dataset's page) |
 | World Bank, GDP deflator NY.GDP.DEFL.ZS, the whole series (`ep1b-wdi-deflator-full/`) | annual, 1960 on (the file's copy began in 2000) | 2026-12-13 | CC BY 4.0 (the WDI's national accounts; never its CPI, LC1) |
 | BIS XRU, PWT 11.0 | already in `world-sources` (WN0, LC3) | - | BIS terms; CC BY 4.0 |
+| People's Bank of China's benchmark rates, Fujian Statistical Yearbook 2011 table 10-8 (https://tjj.fujian.gov.cn/tongjinianjian/dz2011/cn/html/1008.htm, `ep1b-pboc-lending/`) | the one-year lending rate at each change, 1978-2010 (dated from 1990-01-01) | 2026-12-13 | a state organ's decisions, facts (PRC Copyright Law, article 5); seven lines transcribed into `policy_rates.py` |
 
 Chapter X of HSUS has no text layer; its table was rendered page by page through
 Windows.Data.Pdf and transcribed by eye into `tools/history1900/hsus-x445-x455.tsv`
@@ -52,11 +53,11 @@ Windows.Data.Pdf and transcribed by eye into `tools/history1900/hsus-x445-x455.t
   (1.75%), the instrument it took on 1 January 2000. The other six move 0.
 - ★ **Before a bank's records, its gap** (`PolicyRates.GAP_ANCHOR`, the study's
   call 8): CAD takes the US$'s before March 1935, AUD the pound's before April
-  1976, CNY the US$'s before January 1996; EUR, JPY, GBP and CHF hold their first
+  1976, CNY the US$'s before January 1990; EUR, JPY, GBP and CHF hold their first
   line (BIS 1946, the mark's July 1948) back to 1900. The handover steps, asserted:
-  CAD +1.00, AUD -1.69, CNY +6.56 points. CNY's is large because the yuan's
-  benchmark was 12.06% in 1996 against the Fed's 5.5%; the People's Bank's rates
-  before 1996 have no source on LC1's list.
+  CAD +1.00, AUD -1.69, CNY +3.09 points (the People's Bank's 11.34% of 1 January
+  1990 over the Fed's 8.25%). Until the review CNY began at the BIS's January
+  1996 with +6.56, a step no decision made (section 7, finding 1).
 - **The US before 1954**: no central bank to November 1914, so New York's prime
   commercial paper, the year's average (X 445); then the FRBNY discount rate, the
   middle of the year's lowest and highest (X 454-455), the highest in 1942-1946
@@ -280,3 +281,48 @@ there): `extend.py --name world-2` on WD1's file, the fixture cut from it as
 world-2.sha256`, `get-earth.bat` and `Build EXE.bat`. Gate with `-Dcbs.world=`
 the file; Jerus publishes the release (`gh release create world-2 ...
 --latest=false`, as LC3's); the orchestrator copies it beside the game.
+
+## 7. REV-EP1b's first pass (2026-12-13 22:07) and the mends
+
+The orchestrator's rulings, each mended or placed:
+
+1. **CNY's hand-over** (P1, mended): the BIS's series opens in January 1996 on
+   the 12.06% the People's Bank set on 1 July 1995 (its own table, Fujian
+   Statistical Yearbook 2011, 10-8), so the table jumped from the Fed's 5.5% to
+   12.06% in a month no decision moved. ★ `policy_rates.py`'s PBOC block puts
+   the Bank's seven changes from its table's first dated line, 1 January 1990
+   (11.34, 10.08, 9.36, 8.64, 9.36, 10.98, 12.06) in front of the BIS's;
+   before 1990 the table gives years and ranges, so the US$'s gap stays.
+   InterestAbroadCheck asserts the record month by month (12.06% July 1995 to
+   April 1996, 10.98% from May 1996), not the jump.
+2. **Tiny rates rounded to 0** (P1, split): HistorySave's round4 is CUR1's. Here:
+   `VaultView.move(double[])` and `unitsAUsd` (four significant figures under a
+   ten-thousandth, so the euro's 1900 rate, about 2e-12, never prints 0.0000),
+   VaultTable's chart label through it, PartnersCheck on both; WorldMoneysCheck
+   10 now refuses a 0 for a rate above 0, in its own town and in a Historical
+   town of 1900, where the euro stands at 2.1e-12 a US$ and the history keeps
+   0.0: red on the file from 1900 until CUR1's mend lands (right: the history
+   is what drops it), and CUR1 merges before the re-bake and EP1b-A's gate.
+3. **gdp_usd in two moneys' units** (P1, mended): ★ `rate_chain` is the one chain
+   across every change of money (a founder's conversion, Ecuador's 25,000
+   sucres a dollar), read by `mend_real_rate` and the gdp_usd lead. Ecuador's
+   100 lead years were 25,000 times low and were the only values that moved
+   (its 1999 $17.0B against 2000's $17.5B now). WorldDataCheck 9 asserts every
+   nation's 1999-to-2000 step within NOMINAL_SEAM_STEP (2); the widest is
+   Ghana's 0.61, the cedi's real fall of 2000.
+4. **December's money for every month** (P2, mended, older than EP1b):
+   `Nations.moneyInMonth` reads the file's entry in force that month, and
+   `WorldMoneys.rateOfNation` uses it: Ecuador on the sucre to August 2000,
+   South Sudan on Sudan's pound to June 2011. WorldMoneysCheck's "the moneys it carries" asserts it
+   month by month and names the four months. Game's own year-money reads (the
+   land sellers' money, the real dollar's partners, which chain by the year)
+   are left as they are.
+5. **Japan's 1999 zero** (P2, kept): it is the Bank's zero-rate policy (the call
+   rate about 0.02-0.03%). PolicyRates marks only the gap before a bank's first
+   line, and a mark after it would be a parser column no caller reads, so the
+   table's header says it: 1999-03 to 1999-12 is a gap the maker fills, not a
+   sourced change.
+6. **Old saves against the ten new codes** (P1, with the re-bake): SAVE_FORMAT and
+   OLDEST_LOADABLE_FORMAT go one past whatever main has when the re-bake lands
+   (WD1's branch takes 69, so 70 unless SAVE1 takes it first), with
+   SaveFileCheck's one-below-the-floor pair at the old format.

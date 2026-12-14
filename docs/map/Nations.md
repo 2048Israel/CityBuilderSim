@@ -1,4 +1,4 @@
-# Nations.java - 842 lines · 47 methods · 52 constants · model
+# Nations.java - 864 lines · 48 methods · 52 constants · model
 
 `ham/citybuildersim/Nations.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -50,11 +50,11 @@
 | 70 | THE DIALS - each with its source: [R..] is the spec's list, (est.) the game's estimate |
 | 189 | THE RECORDS |
 | 216 | THE NATIONS - copied from the file when this is made |
-| 416 | WHAT A CALLER ASKS |
-| 471 | · the copper charge (CU2) |
-| 595 | THE FILE'S FIGURES - gaps filled, the years before the first, the stand-ins |
-| 668 | THE DRAWS |
-| 684 | THE YEAR - people, output, prices, moneys, goods, in that order |
+| 423 | WHAT A CALLER ASKS |
+| 478 | · the copper charge (CU2) |
+| 602 | THE FILE'S FIGURES - gaps filled, the years before the first, the stand-ins |
+| 675 | THE DRAWS |
+| 691 | THE YEAR - people, output, prices, moneys, goods, in that order |
 
 ## Enum constants
 
@@ -109,16 +109,16 @@
 | 186 | `Nations.WORLD` | `1, REGION = 2, OWN = 3, CRISIS = 4, CRISIS_DEPTH = 5, INFLATION = 6, RATE = 7...` | The kinds of draw, and where a draw that belongs to no nation sits among the nations' numbers. |
 | 187 | `Nations.WORLD_NATION` | `0, REGION_BASE = 1000, GOOD_BASE = 2000` |  |
 | 211 | `Nations.NO_DRAWS` | `new Draws(0, 0, 0, 0, false)` |  |
-| 477 | `Nations.CHARGE_MID` | `.055` | The middle of the copper charge's swing, over the reference year's copper price at the reference year's manufactures: the two charges together (treatment and refining) as the record has them over the manufactures inde... |
-| 480 | `Nations.CHARGE_HALF` | `.022` | The swing's half-height, over the same price: the charge runs between about 3% and 8%. |
-| 483 | `Nations.CHARGE_YEARS` | `9` | The years between two large peaks of the swing (the record's 1997, 2006, 2015 and 2024 stand nine years apart). |
-| 486 | `Nations.CHARGE_PEAK_YEAR` | `1997` | The year the Historical path's large peaks stand on, and every CHARGE_YEARS after it (the record's 1997, 2006, 2015, 2024). |
-| 489 | `Nations.CHARGE_SLOW` | `2.7` | The slower turn beside the main one runs at one over this many times the main turn's rate, so no two swings are the same height. |
-| 492 | `Nations.CHARGE_MAIN_WEIGHT` | `.75, CHARGE_SLOW_WEIGHT =.45` | The weight of the main turn in the swing, and of the slower turn beside it (est.: the two make the peaks differ by about a third). |
-| 495 | `Nations.CHARGE_SLOW_PHASE` | `1` | The slower turn's phase against the main one, radians. |
-| 498 | `Nations.CHARGE_DRAW` | `0x7C2CL` | Added to a path's seed, before the mix, for the draw of a path's phase (the draw's "what"): a path off the record has its peaks where this puts them. |
-| 501 | `Nations.CHARGE_RECORD_FROM` | `2000` | The first year of CHARGE_RECORD. |
-| 508 | `Nations.CHARGE_RECORD` | `{ }` | The two charges together over the copper price, each year from CHARGE_RECORD_FROM on the Historical path. |
+| 484 | `Nations.CHARGE_MID` | `.055` | The middle of the copper charge's swing, over the reference year's copper price at the reference year's manufactures: the two charges together (treatment and refining) as the record has them over the manufactures inde... |
+| 487 | `Nations.CHARGE_HALF` | `.022` | The swing's half-height, over the same price: the charge runs between about 3% and 8%. |
+| 490 | `Nations.CHARGE_YEARS` | `9` | The years between two large peaks of the swing (the record's 1997, 2006, 2015 and 2024 stand nine years apart). |
+| 493 | `Nations.CHARGE_PEAK_YEAR` | `1997` | The year the Historical path's large peaks stand on, and every CHARGE_YEARS after it (the record's 1997, 2006, 2015, 2024). |
+| 496 | `Nations.CHARGE_SLOW` | `2.7` | The slower turn beside the main one runs at one over this many times the main turn's rate, so no two swings are the same height. |
+| 499 | `Nations.CHARGE_MAIN_WEIGHT` | `.75, CHARGE_SLOW_WEIGHT =.45` | The weight of the main turn in the swing, and of the slower turn beside it (est.: the two make the peaks differ by about a third). |
+| 502 | `Nations.CHARGE_SLOW_PHASE` | `1` | The slower turn's phase against the main one, radians. |
+| 505 | `Nations.CHARGE_DRAW` | `0x7C2CL` | Added to a path's seed, before the mix, for the draw of a path's phase (the draw's "what"): a path off the record has its peaks where this puts them. |
+| 508 | `Nations.CHARGE_RECORD_FROM` | `2000` | The first year of CHARGE_RECORD. |
+| 515 | `Nations.CHARGE_RECORD` | `{ }` | The two charges together over the copper price, each year from CHARGE_RECORD_FROM on the Historical path. |
 
 ## Fields (state)
 
@@ -130,32 +130,34 @@
 | 223 | `private final int n` |  |
 | 224 | `private final String[] iso, names, regime, regionName, moneyLater` |  |
 | 225 | `private final String[][] moneyDec` |  |
-| 226 | `private final int[] regionOf` |  |
-| 227 | `private final List<String> regions` |  |
-| 228 | `private final int frontier` |  |
-| 229 | `private final Series[] people, output, cpi, rate` |  |
-| 230 | `private final int[] outLast, cpiLast, rateLast` |  |
-| 231 | `private final Map<String, Integer> anchor` |  |
-| 233 | `private final String[] pathMoneys` | WN4: every money the path can name, sorted by code, and for a code that is no later money its anchor (0-based): the nation of largest 2025 output that was ever on it. |
-| 234 | `private final Map<String, Integer> historyAnchor` |  |
-| 235 | `private final String[] goodKey` |  |
-| 236 | `private final Series[] price` |  |
-| 237 | `private final int[] priceLast` |  |
-| 238 | `private final double[] swing` |  |
-| 245 | `private final int[] shockOf` | Whose shock each good's price draws after the file's years, by good number: the first good that follows its Pink Sheet series (WN3). |
-| 248 | `private final List<Year[]> years` | THE PATH SO FAR, a year at a time: the records, what was drawn, each money's rate and each good's price. |
-| 249 | `private final List<Draws[]> drawn` |  |
-| 250 | `private final List<Map<String, Double>> moneyLevels` |  |
-| 251 | `private final List<double[]> goodPrices` |  |
-| 252 | `private final List<int[]> goodMarks` |  |
-| 253 | `private double[] perHead, priceLevel, inflationState, own, crisisAmount, longRun` |  |
-| 254 | `private int[] crisisLeft` |  |
+| 227 | `private final int[][] moneyMonths` | Each nation's money history as the file gives it: the months (since January of FIRST_YEAR) each money begins, and its codes. |
+| 228 | `private final String[][] moneyCodes` |  |
+| 229 | `private final int[] regionOf` |  |
+| 230 | `private final List<String> regions` |  |
+| 231 | `private final int frontier` |  |
+| 232 | `private final Series[] people, output, cpi, rate` |  |
+| 233 | `private final int[] outLast, cpiLast, rateLast` |  |
+| 234 | `private final Map<String, Integer> anchor` |  |
+| 236 | `private final String[] pathMoneys` | WN4: every money the path can name, sorted by code, and for a code that is no later money its anchor (0-based): the nation of largest 2025 output that was ever on it. |
+| 237 | `private final Map<String, Integer> historyAnchor` |  |
+| 238 | `private final String[] goodKey` |  |
+| 239 | `private final Series[] price` |  |
+| 240 | `private final int[] priceLast` |  |
+| 241 | `private final double[] swing` |  |
+| 248 | `private final int[] shockOf` | Whose shock each good's price draws after the file's years, by good number: the first good that follows its Pink Sheet series (WN3). |
+| 251 | `private final List<Year[]> years` | THE PATH SO FAR, a year at a time: the records, what was drawn, each money's rate and each good's price. |
+| 252 | `private final List<Draws[]> drawn` |  |
+| 253 | `private final List<Map<String, Double>> moneyLevels` |  |
+| 254 | `private final List<double[]> goodPrices` |  |
+| 255 | `private final List<int[]> goodMarks` |  |
+| 256 | `private double[] perHead, priceLevel, inflationState, own, crisisAmount, longRun` |  |
+| 257 | `private int[] crisisLeft` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 53 | 790 | **type** `public final class Nations` | The nations beyond the city, each on the world's path: its year - output, people, prices and its money's rate to the US dollar - from the path (Historical or Random), the seed and the world file (WN1; spec-nations 7). |
+| 53 | 812 | **type** `public final class Nations` | The nations beyond the city, each on the world's path: its year - output, people, prices and its money's rate to the US dollar - from the path (Historical or Random), the seed and the world file (WN1; spec-nations 7). |
 | 56 | 1 | **type** `public enum Path` | The world's path, picked at founding (D9): the real years from January of FIRST_YEAR (the file's from 2000, the stand-in century before them), or a path drawn from the seed. |
 
 ### THE DIALS - each with its source: [R..] is the spec's list, (est.) the game's estimate (lines 70-188)
@@ -171,78 +173,79 @@
 | 209 | 1 | `boolean is(String series, String iso3, int year)` _(in Nations.Absent)_ |  |
 | 214 | 1 | **type** `record Series(double[] v, int[] mark, int last)` | A series by year index from FIRST_YEAR with no holes up to last: the file's figures (the stand-in century's before 2000), the gaps and the years before the first filled in. |
 
-### THE NATIONS - copied from the file when this is made (lines 216-415)
+### THE NATIONS - copied from the file when this is made (lines 216-422)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 257 | 3 | `public Nations(WorldData file, Path path, long seed)` | The nations on this path and seed, from the file: on a path that is not Historical its stand-in view (WorldData.standInView(), the year 2000's world moved to FIRST_YEAR). |
-| 262 | 3 | `Nations(WorldData file, Path path, long seed, Map<String, String> regimes)` | As above, but regimes (iso3 to float, peg:CODE or uses:CODE) stand in for the file's: a harness's, the fixture having no peg to cause. |
-| 266 | 149 | `Nations(WorldData file, Path path, long seed, Map<String, String> regimes, Absent absent)` |  |
+| 260 | 3 | `public Nations(WorldData file, Path path, long seed)` | The nations on this path and seed, from the file: on a path that is not Historical its stand-in view (WorldData.standInView(), the year 2000's world moved to FIRST_YEAR). |
+| 265 | 3 | `Nations(WorldData file, Path path, long seed, Map<String, String> regimes)` | As above, but regimes (iso3 to float, peg:CODE or uses:CODE) stand in for the file's: a harness's, the fixture having no peg to cause. |
+| 269 | 153 | `Nations(WorldData file, Path path, long seed, Map<String, String> regimes, Absent absent)` |  |
 
-### WHAT A CALLER ASKS (lines 416-470)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 421 | 1 | `public Path path()` | The path this world is on. |
-| 424 | 1 | `public long seed()` | The seed that draws it. |
-| 427 | 1 | `public int count()` | How many nations there are (the file's N: 196 in the full file). |
-| 430 | 1 | `public String iso3(int nation)` | A nation's ISO 3166 alpha-3 code; nations are numbered 1..count() as WorldData numbers them. |
-| 433 | 1 | `public String name(int nation)` | A nation's name. |
-| 436 | 4 | `public int index(String iso3)` | The number of the nation with that code, 1..count(); -1 when there is none. |
-| 442 | 4 | `public synchronized Year year(int nation, int year)` | A nation's year, for any year from FIRST_YEAR on: a pure function of the path, the seed and the year. |
-| 448 | 4 | `public synchronized double growth(int nation, int year)` | A nation's growth of output in a year, in logs; NaN in FIRST_YEAR, which has no year before it. |
-| 454 | 1 | `public int goodCount()` | How many traded goods have a price path (the file's prices layer; 0 for a file without it). |
-| 457 | 1 | `public String goodKey(int good)` | The key of good 1..goodCount() (the file's goods layer: the Good constant's name). |
-| 460 | 4 | `public synchronized double goodPrice(int good, int year)` | A good's real price in a year, a ratio to 2025's (so 2025 is 1 on Historical): the file's to 2025 on Historical, the path's own AR(1) around 1 after it and on Random. |
-| 466 | 4 | `public synchronized int goodPriceMark(int good, int year)` | The mark of that price: the file's where it is the file's, else 1. |
-
-### the copper charge (CU2) (lines 471-594)
+### WHAT A CALLER ASKS (lines 423-477)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 511 | 3 | `public boolean copperChargeRecorded(int year)` | Whether the Historical path has the record's figure for a year (never, while CHARGE_RECORD is empty). |
-| 516 | 3 | `public double copperChargeRecord(int year)` | The record's two charges over the copper price in a year; NaN where copperChargeRecorded says there is none. |
-| 526 | 5 | `public double copperChargeSwing(int year)` | The copper charge in a year off the record, over the reference year's copper price at the reference year's manufactures index (the game prices a charge as it prices every conversion, on that index): CHARGE_MID plus or... |
-| 533 | 1 | `public static int yearOf(int gameMonth)` | The year of the city's calendar a game month is in (CityCalendar.yearOf), so a caller asks for the city's year. |
-| 536 | 4 | `synchronized Draws draws(int nation, int year)` | What the year drew for a nation, for the harness. |
-| 542 | 1 | `synchronized boolean inCrisis(int nation, int year)` | Whether a nation is in a crisis in a year (the year it starts included). |
-| 545 | 1 | `String region(int nation)` | A nation's region, the World Bank's (the file's; East Asia & Pacific for the one it gives none). |
-| 548 | 1 | `String regime(int nation)` | A nation's regime in the file (or the harness's): "float", "peg:CODE" or "uses:CODE". |
-| 551 | 1 | `boolean usedAfterHistory(String code)` | Whether any nation is on this money after the history (Historical: in 2025, Random: from the year after FIRST_YEAR): the later moneys, the ones a path goes on ruling. |
-| 554 | 1 | `String[] pathMoneys()` | Every money the path can name, sorted by code (WN4): Random's are each nation's money of its first December and its later one, Historical's every money of the file's history and the 2025 one. |
-| 560 | 5 | `int anchorNation(String code)` | The nation whose price level is a money's, 1-based, 0 for a code the path cannot name: a later money's anchor (the largest 2025 output using it, not a uses: nation), else, for a money of the history only (the lira, th... |
-| 567 | 1 | `double priceSwing(int good)` | A good's yearly price swing, one standard deviation of its file's own log change 2001-2025 (not the stand-in century's), never under MIN_PRICE_SWING. |
-| 570 | 3 | `static int incomeGroup(double outputPerHead)` | The income group of a nation by its output a head in US$ of 2015: 0 high, 1 upper middle, 2 lower middle, 3 low. |
-| 574 | 4 | `private int check(int nation)` |  |
-| 579 | 4 | `private int checkGood(int good)` |  |
-| 585 | 5 | `private int reach(int year)` | The year's index, the path worked out to it. |
-| 591 | 3 | `private void ensure(int year)` |  |
+| 428 | 1 | `public Path path()` | The path this world is on. |
+| 431 | 1 | `public long seed()` | The seed that draws it. |
+| 434 | 1 | `public int count()` | How many nations there are (the file's N: 196 in the full file). |
+| 437 | 1 | `public String iso3(int nation)` | A nation's ISO 3166 alpha-3 code; nations are numbered 1..count() as WorldData numbers them. |
+| 440 | 1 | `public String name(int nation)` | A nation's name. |
+| 443 | 4 | `public int index(String iso3)` | The number of the nation with that code, 1..count(); -1 when there is none. |
+| 449 | 4 | `public synchronized Year year(int nation, int year)` | A nation's year, for any year from FIRST_YEAR on: a pure function of the path, the seed and the year. |
+| 455 | 4 | `public synchronized double growth(int nation, int year)` | A nation's growth of output in a year, in logs; NaN in FIRST_YEAR, which has no year before it. |
+| 461 | 1 | `public int goodCount()` | How many traded goods have a price path (the file's prices layer; 0 for a file without it). |
+| 464 | 1 | `public String goodKey(int good)` | The key of good 1..goodCount() (the file's goods layer: the Good constant's name). |
+| 467 | 4 | `public synchronized double goodPrice(int good, int year)` | A good's real price in a year, a ratio to 2025's (so 2025 is 1 on Historical): the file's to 2025 on Historical, the path's own AR(1) around 1 after it and on Random. |
+| 473 | 4 | `public synchronized int goodPriceMark(int good, int year)` | The mark of that price: the file's where it is the file's, else 1. |
 
-### THE FILE'S FIGURES - gaps filled, the years before the first, the stand-ins (lines 595-667)
+### the copper charge (CU2) (lines 478-601)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 600 | 4 | `private static double rawFigure(WorldData file, String series, int number, int year, Absent gone)` | The file's figure for a nation and year, NaN where it has none or the harness says it is absent. |
-| 606 | 9 | `private static Series fromFile(WorldData file, String series, int number, int cap, Absent gone)` | A series of the file for a nation, indexed from FIRST_YEAR (the stand-in century's years first) and filled to its last figure at or before cap; null when it has none. |
-| 621 | 29 | `static Series filled(double[] raw, int[] mark, int cap)` | A series from its figures, a NaN being none: the figures up to cap kept with their marks, the years before the first taking the first figure and a gap between two figures filled log-linearly between them, both marked ... |
-| 652 | 3 | `private static Series standIn(double value)` | A series that is one figure, the game's estimate, in FIRST_YEAR: the rule works the rest. |
-| 660 | 7 | `private static double swingOf(Series s, int lead)` | One standard deviation of a good's yearly log change over the file's own years, the year after its first on, never under MIN_PRICE_SWING. |
+| 518 | 3 | `public boolean copperChargeRecorded(int year)` | Whether the Historical path has the record's figure for a year (never, while CHARGE_RECORD is empty). |
+| 523 | 3 | `public double copperChargeRecord(int year)` | The record's two charges over the copper price in a year; NaN where copperChargeRecorded says there is none. |
+| 533 | 5 | `public double copperChargeSwing(int year)` | The copper charge in a year off the record, over the reference year's copper price at the reference year's manufactures index (the game prices a charge as it prices every conversion, on that index): CHARGE_MID plus or... |
+| 540 | 1 | `public static int yearOf(int gameMonth)` | The year of the city's calendar a game month is in (CityCalendar.yearOf), so a caller asks for the city's year. |
+| 543 | 4 | `synchronized Draws draws(int nation, int year)` | What the year drew for a nation, for the harness. |
+| 549 | 1 | `synchronized boolean inCrisis(int nation, int year)` | Whether a nation is in a crisis in a year (the year it starts included). |
+| 552 | 1 | `String region(int nation)` | A nation's region, the World Bank's (the file's; East Asia & Pacific for the one it gives none). |
+| 555 | 1 | `String regime(int nation)` | A nation's regime in the file (or the harness's): "float", "peg:CODE" or "uses:CODE". |
+| 558 | 1 | `boolean usedAfterHistory(String code)` | Whether any nation is on this money after the history (Historical: in 2025, Random: from the year after FIRST_YEAR): the later moneys, the ones a path goes on ruling. |
+| 561 | 1 | `String[] pathMoneys()` | Every money the path can name, sorted by code (WN4): Random's are each nation's money of its first December and its later one, Historical's every money of the file's history and the 2025 one. |
+| 567 | 5 | `int anchorNation(String code)` | The nation whose price level is a money's, 1-based, 0 for a code the path cannot name: a later money's anchor (the largest 2025 output using it, not a uses: nation), else, for a money of the history only (the lira, th... |
+| 574 | 1 | `double priceSwing(int good)` | A good's yearly price swing, one standard deviation of its file's own log change 2001-2025 (not the stand-in century's), never under MIN_PRICE_SWING. |
+| 577 | 3 | `static int incomeGroup(double outputPerHead)` | The income group of a nation by its output a head in US$ of 2015: 0 high, 1 upper middle, 2 lower middle, 3 low. |
+| 581 | 4 | `private int check(int nation)` |  |
+| 586 | 4 | `private int checkGood(int good)` |  |
+| 592 | 5 | `private int reach(int year)` | The year's index, the path worked out to it. |
+| 598 | 3 | `private void ensure(int year)` |  |
 
-### THE DRAWS (lines 668-683)
+### THE FILE'S FIGURES - gaps filled, the years before the first, the stand-ins (lines 602-674)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 673 | 6 | `static long scramble(long seed, long nation, long year, long what)` | A draw's seed: the path's seed, the nation (a region's, a good's, 0 for the world's), the year and what is drawn, chained through SplitMix64. |
-| 680 | 1 | `private double gauss(int what, long nation, int year)` |  |
-| 682 | 1 | `private double unit(int what, long nation, int year)` |  |
+| 607 | 4 | `private static double rawFigure(WorldData file, String series, int number, int year, Absent gone)` | The file's figure for a nation and year, NaN where it has none or the harness says it is absent. |
+| 613 | 9 | `private static Series fromFile(WorldData file, String series, int number, int cap, Absent gone)` | A series of the file for a nation, indexed from FIRST_YEAR (the stand-in century's years first) and filled to its last figure at or before cap; null when it has none. |
+| 628 | 29 | `static Series filled(double[] raw, int[] mark, int cap)` | A series from its figures, a NaN being none: the figures up to cap kept with their marks, the years before the first taking the first figure and a gap between two figures filled log-linearly between them, both marked ... |
+| 659 | 3 | `private static Series standIn(double value)` | A series that is one figure, the game's estimate, in FIRST_YEAR: the rule works the rest. |
+| 667 | 7 | `private static double swingOf(Series s, int lead)` | One standard deviation of a good's yearly log change over the file's own years, the year after its first on, never under MIN_PRICE_SWING. |
 
-### THE YEAR - people, output, prices, moneys, goods, in that order (lines 684-842)
+### THE DRAWS (lines 675-690)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 688 | 102 | `private void step(int t)` |  |
-| 792 | 4 | `private String moneyOf(int i, int t)` | The money a nation is in in a year: Historical's is the file's of December to 2025 and its 2025 one after; Random's is its money of its first December, or the one its regime uses from the year after FIRST_YEAR. |
-| 804 | 26 | `private double moneyLevel(String code, int t, int year, double share, Map<String, Double> cur, Set<String> busy, double[] infla...` | A money's rate to the dollar this year, NaN for one no nation uses after the history. |
-| 832 | 5 | `private double levelAt(String code, int t)` | A money's rate in an earlier year of the path; NaN where it had none. |
-| 839 | 3 | `private double held(String code, int t)` | A money's rate last year; NaN where it had none. |
+| 680 | 6 | `static long scramble(long seed, long nation, long year, long what)` | A draw's seed: the path's seed, the nation (a region's, a good's, 0 for the world's), the year and what is drawn, chained through SplitMix64. |
+| 687 | 1 | `private double gauss(int what, long nation, int year)` |  |
+| 689 | 1 | `private double unit(int what, long nation, int year)` |  |
+
+### THE YEAR - people, output, prices, moneys, goods, in that order (lines 691-864)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 695 | 102 | `private void step(int t)` |  |
+| 803 | 9 | `public String moneyInMonth(int nation, int month)` | The money a nation is in in a month (months since January of FIRST_YEAR): on Historical, inside the history, the file's entry in force that month, so Ecuador on the sucre to August 2000 and South Sudan on Sudan's poun... |
+| 814 | 4 | `private String moneyOf(int i, int t)` | The money a nation is in in a year: Historical's is the file's of December to 2025 and its 2025 one after; Random's is its money of its first December, or the one its regime uses from the year after FIRST_YEAR. |
+| 826 | 26 | `private double moneyLevel(String code, int t, int year, double share, Map<String, Double> cur, Set<String> busy, double[] infla...` | A money's rate to the dollar this year, NaN for one no nation uses after the history. |
+| 854 | 5 | `private double levelAt(String code, int t)` | A money's rate in an earlier year of the path; NaN where it had none. |
+| 861 | 3 | `private double held(String code, int t)` | A money's rate last year; NaN where it had none. |
 

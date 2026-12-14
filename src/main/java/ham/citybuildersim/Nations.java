@@ -223,6 +223,9 @@ public final class Nations {
     private final int n;
     private final String[] iso, names, regime, regionName, moneyLater;
     private final String[][] moneyDec;
+    /** Each nation's money history as the file gives it: the months (since January of FIRST_YEAR) each money begins, and its codes. */
+    private final int[][] moneyMonths;
+    private final String[][] moneyCodes;
     private final int[] regionOf;
     private final List<String> regions = new ArrayList<>();
     private final int frontier;
@@ -280,6 +283,8 @@ public final class Nations {
         regionOf = new int[n];
         moneyLater = new String[n];
         moneyDec = new String[n][dataLast + 1];
+        moneyMonths = new int[n][];
+        moneyCodes = new String[n][];
         people = new Series[n];
         output = new Series[n];
         cpi = new Series[n];
@@ -300,6 +305,8 @@ public final class Nations {
             if (!regions.contains(regionName[i])) regions.add(regionName[i]);
             regionOf[i] = regions.indexOf(regionName[i]);
             String later = nation.money() == null ? file.moneyAt(i + 1, 11) : nation.money();
+            moneyMonths[i] = nation.moneyMonths().clone();
+            moneyCodes[i] = nation.moneyCodes().clone();
             for (int t = 0; t <= dataLast; t++) {
                 String code = file.moneyAt(i + 1, t * 12 + 11);
                 moneyDec[i][t] = code == null ? later : code;
@@ -786,6 +793,21 @@ public final class Nations {
         goodMarks.add(gm);
         perHead = perHeadNow;
         priceLevel = plNow;
+    }
+
+    /**
+     * The money a nation is in in a month (months since January of FIRST_YEAR): on Historical, inside the history, the file's entry in force that
+     * month, so Ecuador on the sucre to August 2000 and South Sudan on Sudan's pound to June 2011; else the year's (year().money(), December's).
+     * WHY (EP1b-A's review, finding 4): a month's rate read through the year's money showed Ecuador in US$ from January 2000.
+     */
+    public String moneyInMonth(int nation, int month) {
+        int i = check(nation), t = Math.max(0, month) / 12;
+        if (historical && t <= HISTORY_LAST_YEAR - FIRST_YEAR) {
+            String found = null;
+            for (int j = 0; j < moneyMonths[i].length && moneyMonths[i][j] <= month; j++) found = moneyCodes[i][j];
+            if (found != null) return found;
+        }
+        return moneyOf(i, t);
     }
 
     /** The money a nation is in in a year: Historical's is the file's of December to 2025 and its 2025 one after; Random's is its money of its first December, or the one its regime uses from the year after FIRST_YEAR. */

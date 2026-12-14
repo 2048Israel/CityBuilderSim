@@ -1095,6 +1095,9 @@ public class WorldDataCheck {
     /** The founders' last month (1998-12) over their units a euro is the euro's first (1999-01) within this share of it (the fixing is of the year's last day: the months differ by a month's drift). */
     static final double FOUNDER_TOL = 0.03;
 
+    /** A nation's output in US$ steps from the year before the file's own first (1999) to it by less than this factor either way: the widest on the file from 1900 is Ghana's 0.61, the cedi losing half its value in 2000 (Ecuador's stood 25,000 times low before EP1b-A's review, finding 3). */
+    static final double NOMINAL_SEAM_STEP = 2.0;
+
     /** Three founders in the fixture, with the money each had before the euro: Belgium, the Netherlands, France. */
     static final List<String[]> FOUNDER_NATIONS = List.of(new String[] {"BEL", "BEF"}, new String[] {"NLD", "NLG"}, new String[] {"FRA", "FRF"});
 
@@ -1116,6 +1119,19 @@ public class WorldDataCheck {
             founders.see(nation > 0 && f[1].equals(first) && f[1].equals(last) && "EUR".equals(euro), f[0] + " is on " + first + " in month 0, " + last + " in 1998-12 and " + euro + " in 1999-01");
         }
         tally(s.label("Historical: Belgium, the Netherlands and France are on BEF, NLG and FRF in month 0 and in 1998-12, and on EUR from 1999-01 (month " + euroFrom + ")"), founders);
+
+        Tally seam = new Tally();
+        String ecuador = "not in this file";
+        for (int nation = 1; nation <= n; nation++) {
+            double before = file.pathValue("gdp_usd", nation, WorldData.FILE_FIRST_YEAR - 1), at = file.pathValue("gdp_usd", nation, WorldData.FILE_FIRST_YEAR);
+            if (!(before > 0) || !(at > 0)) continue;
+            double step = at / before;
+            String iso = file.nation(nation).iso3();
+            if (iso.equals("ECU")) ecuador = String.format("%.3fx", step);
+            seam.see(step < NOMINAL_SEAM_STEP && step > 1 / NOMINAL_SEAM_STEP, iso + "'s output in US$ steps " + step + "x from " + (WorldData.FILE_FIRST_YEAR - 1) + " to " + WorldData.FILE_FIRST_YEAR);
+        }
+        tally(s.label("Historical: every nation's output in US$ runs on across the file's own first year, " + (WorldData.FILE_FIRST_YEAR - 1) + " to " + WorldData.FILE_FIRST_YEAR + " within "
+                + NOMINAL_SEAM_STEP + "x either way: a money changed before it is chained into the one after (Ecuador " + ecuador + ", its sucres into the dollar at 25,000; EP1b-A's review, finding 3)"), seam);
 
         Tally fixed = new Tally();
         boolean full = s.name.equals("full");

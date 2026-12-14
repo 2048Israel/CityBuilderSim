@@ -292,13 +292,20 @@ public class WorldMoneysCheck {
        0. THE MONEYS
        ===================================================================== */
 
+    /** A nation's money in a month on Historical, the history's: iso3, year, month, the money, why. */
+    static final Object[][] MONTHS_MONEY = {
+        {"ECU", 2000, 3, "ECS", "the sucre to the dollar's day, 2000-09"}, {"ECU", 2000, 9, "USD", "the dollar from 2000-09"},
+        {"SSD", 2011, 6, "SDG", "Sudan's pound to independence, 2011-07"}, {"SSD", 2011, 7, "SSP", "its own pound from 2011-07"}
+    };
+
     static void theMoneys(Scope sc) {
         out.println("--- the moneys it carries (" + sc.name + ") ---");
         for (Nations.Path path : Nations.Path.values()) {
             Nations n = sc.nations(path, BASE_SEED, null);
             WorldMoneys w = sc.moneys(n);
-            Tally carried = new Tally(), anchored = new Tally(), rated = new Tally();
-            int absent = 0;
+            Tally carried = new Tally(), anchored = new Tally(), rated = new Tally(), monthly = new Tally();
+            Map<String, String> named = new java.util.TreeMap<>();
+            int absent = 0, apart = 0;
             for (String c : w.codes()) {
                 anchored.see(w.anchorOf(c) >= 1 && w.anchorOf(c) <= n.count(), () -> c + " has anchor " + w.anchorOf(c));
                 if (!Double.isFinite(w.rate(c))) absent++;
@@ -306,6 +313,15 @@ public class WorldMoneysCheck {
             int last = longMonths(path);
             for (int t = 0; t <= last; t++) {
                 if (t > 0) w.step(t, null);
+                for (int i = 1; path == Nations.Path.HISTORICAL && i <= n.count(); i++) {
+                    String mine = n.moneyInMonth(i, t);
+                    double r = w.rateOfNation(i), wanted = w.rate(mine);
+                    int nation = i, month = t;
+                    monthly.see(same(r, wanted), () -> n.iso3(nation) + " in month " + month + " reads " + r + ", its money of the month " + mine + " is " + wanted);
+                    if (!mine.equals(n.year(i, Nations.FIRST_YEAR + t / 12).money())) apart++;
+                    for (Object[] m : MONTHS_MONEY)
+                        if (m[0].equals(n.iso3(i)) && t == WorldData.monthNumber((Integer) m[1], (Integer) m[2])) named.put(m[0] + " " + m[1] + "-" + m[2], mine);
+                }
                 if (t % 12 != 0) continue;
                 for (int i = 1; i <= n.count(); i++) {
                     int year = Nations.FIRST_YEAR + t / 12, nation = i;
@@ -316,6 +332,15 @@ public class WorldMoneysCheck {
             }
             tally(path + ": every money a nation's year names, " + Nations.FIRST_YEAR + "-" + (Nations.FIRST_YEAR + last / 12) + ", is carried", carried);
             tally(path + ": every money carried has an anchor nation of the file", anchored);
+            if (path == Nations.Path.HISTORICAL) {
+                tally("HISTORICAL: every nation's rate each month is its money of that month's (Nations.moneyInMonth), not December's; "
+                        + apart + " nation-months on another money than their year's (EP1b-A's review, finding 4)", monthly);
+                for (Object[] m : MONTHS_MONEY) {
+                    String key = m[0] + " " + m[1] + "-" + m[2], got = named.get(key);
+                    if (got == null) out.println("  " + key + ": not in this file (" + sc.name + ")");
+                    else assertTrue("HISTORICAL: " + key + " is on " + m[3] + ", the month's money (moneys.tsv: " + m[4] + ")", m[3].equals(got));
+                }
+            }
             tally(path + ": every nation's money this January, " + Nations.FIRST_YEAR + "-" + (Nations.FIRST_YEAR + last / 12) + ", has a rate above 0", rated);
             out.println(path + ": " + w.codes().size() + " moneys carried, " + absent + " with no rate in the first January (they come in with the file's first figure)");
         }
@@ -1227,16 +1252,28 @@ public class WorldMoneysCheck {
 
         // The history: the seven majors, the cycle and the risk-off, a point a month.
         HistorySave history = g.getHistorySave();
-        boolean series = true;
+        boolean series = true, positive = true;
         for (String code : WorldMoneys.EIGHT) {
             if (code.equals(Nations.DOLLAR)) continue;
             double[] rates = history.aligned(HistorySave.worldRateKey(code));
             series &= rates.length == history.months() && Math.abs(rates[rates.length - 1] - w.rate(code)) <= 5e-5 * Math.max(1, w.rate(code));
+            for (int j = 0; j < rates.length; j++) positive &= !(rates.length == history.months() && Double.isFinite(rates[j])) || rates[j] > 0;
         }
         double[] cycle = history.aligned(HistorySave.WORLD_CYCLE), riskOff = history.aligned(HistorySave.WORLD_RISK_OFF);
         series &= cycle.length == history.months() && Math.abs(cycle[cycle.length - 1] - w.cycle()) <= 1e-6 && riskOff.length == history.months()
                 && Math.abs(riskOff[riskOff.length - 1] - w.riskOff()) <= 1e-6;
         assertTrue("the history keeps the seven majors' rates, the cycle and the risk-off, a point a month, the last the moneys' own", series);
+        assertTrue("...and a rate above 0 is kept above 0 every month, however small (on the file from 1900 the euro's 1900 rate is the mark's, about 2e-12 euro a US$; "
+                + "EP1b-A's review, finding 2: HistorySave's rounding is CUR1's to mend)", positive);
+        // ...and where the rates are smallest: a Historical town of 1900, whose euro line is the mark's in today's units
+        Game early = new Game(GameFiles.scratch("world-moneys-1900"), Founding.defaults().withPath(Nations.Path.HISTORICAL, Nations.DEFAULT_SEED));
+        quietly(early::run);
+        for (int m = 1; m <= 2; m++) play(early);
+        double eurNow = early.getWorldMoneys() == null ? Double.NaN : early.getWorldMoneys().rate("EUR");
+        double[] eurKept = early.getHistorySave().aligned(HistorySave.worldRateKey("EUR"));
+        double kept = eurKept.length == 0 ? Double.NaN : eurKept[eurKept.length - 1];
+        assertTrue("...and so in a Historical town of 1900, where the euro's line is the mark's in today's units (" + eurNow + " a US$): the history keeps " + kept
+                + " (red until CUR1 mends HistorySave's rounding; EP1b-A's review, finding 2)", eurNow > 0 && eurNow < 1e-4 && kept > 0);
         assertTrue("...and every one of them has a rule in the year book", YearBook.unruled(history).isEmpty());
 
         // The terms of trade from the city's own exports by good: a finished year's table given to a town that sold nothing, the January after

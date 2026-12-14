@@ -99,7 +99,7 @@ public final class PolicyRates {
      * The bank whose rate a bank takes before its own first line, in WorldMoneys.EIGHT's order, null for a bank that holds its first line instead (the
      * 1900 study's call 8, est.): the Bank of Canada opened in March 1935, and before it Canada's banks kept their call money in New York, so the US$'s;
      * the Reserve Bank's cash rate begins in April 1976, and Australia's money was tied to the pound until December 1971, so the pound's; the People's
-     * Bank's benchmark begins in January 1996, and the yuan's anchor since 1994 is the US$, so the US$'s. A bank named here holds a line of its own
+     * Bank's own table's first dated change is 1 January 1990, and the yuan's anchor since 1994 is the US$, so the US$'s. A bank named here holds a line of its own
      * from its first; a dial: not for a caller to change.
      */
     static final String[] GAP_ANCHOR = {null, null, null, null, "USD", "USD", "GBP", null};

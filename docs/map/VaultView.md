@@ -1,4 +1,4 @@
-# VaultView.java - 66 lines · 2 methods · 0 constants · model
+# VaultView.java - 75 lines · 4 methods · 0 constants · model
 
 `ham/citybuildersim/VaultView.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -25,8 +25,10 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 22 | 45 | **type** `public record VaultView(List<Row> rows, double worthUsd, double worthD, double dollarsAUsd, double crossUsd...` | The vault in eight, and gold (WN6, GD2; docs/studies/spec-nations.md 8, the Trade screen's The reserves with the eight moneys in a table): what the vault holds of each of the eight moneys (WorldMoneys.EIGHT's order) a... |
+| 22 | 54 | **type** `public record VaultView(List<Row> rows, double worthUsd, double worthD, double dollarsAUsd, double crossUsd...` | The vault in eight, and gold (WN6, GD2; docs/studies/spec-nations.md 8, the Trade screen's The reserves with the eight moneys in a table): what the vault holds of each of the eight moneys (WorldMoneys.EIGHT's order) a... |
 | 26 | 2 | **type** `public record Row(int index, String code, String name, String mark, double held, boolean rated, double usdP...` | One of the nine (the eight, then gold). |
 | 35 | 19 | `public static VaultView of(Game g)` | The vault as the table has it: ForeignAccounts.MONEYS rows, the eight and then gold. |
-| 60 | 6 | `static double move(HistorySave history, String code)` | A money's move against the US$ in the last month: the history's series of its units a US$ (HistorySave.worldRateKey, "fxEUR": a rise is a weaker money), the month before's over this month's, less one - the share more ... |
+| 60 | 4 | `static double move(HistorySave history, String code)` | A money's move against the US$ in the last month: the history's series of its units a US$ (HistorySave.worldRateKey, "fxEUR": a rise is a weaker money), the month before's over this month's, less one - the share more ... |
+| 66 | 4 | `static double move(double[] tail)` | The move from the last two months' units a US$, the month before's first: NaN unless both are above 0, however small (a money's 1900 rate in today's units, the mark's about 2e-12 euro, moves like any other). |
+| 72 | 3 | `public static String unitsAUsd(double v)` | Units a US$ as a screen prints them: four places, or four significant figures under a ten-thousandth, so a money's 1900 rate in today's units never prints as 0.0000 (EP1b-A's review, finding 2). |
 

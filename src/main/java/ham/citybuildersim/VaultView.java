@@ -59,8 +59,17 @@ public record VaultView(List<Row> rows, double worthUsd, double worthD, double d
      */
     static double move(HistorySave history, String code) {
         if (Nations.DOLLAR.equals(code)) return 0;
-        double[] tail = history.alignedTail(HistorySave.worldRateKey(code), 2);
+        return move(history.alignedTail(HistorySave.worldRateKey(code), 2));
+    }
+
+    /** The move from the last two months' units a US$, the month before's first: NaN unless both are above 0, however small (a money's 1900 rate in today's units, the mark's about 2e-12 euro, moves like any other). Pure. */
+    static double move(double[] tail) {
         if (tail.length < 2 || !(tail[0] > 0) || !(tail[1] > 0)) return Double.NaN;
         return tail[0] / tail[1] - 1;
+    }
+
+    /** Units a US$ as a screen prints them: four places, or four significant figures under a ten-thousandth, so a money's 1900 rate in today's units never prints as 0.0000 (EP1b-A's review, finding 2). Pure. */
+    public static String unitsAUsd(double v) {
+        return v == 0 || Math.abs(v) >= 1e-4 || !Double.isFinite(v) ? String.format("%.4f", v) : String.format("%.4g", v);
     }
 }

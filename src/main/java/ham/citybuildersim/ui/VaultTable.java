@@ -251,7 +251,7 @@ final class VaultTable {
             double base = firstPositive(rate);
             if (!(base > 0)) continue;
             rates.add(new TimeChart.Line(HistorySave.worldRateKey(code), name, colours[k], 0, rate, v -> v > 0 ? 100 * base / v : Double.NaN,
-                    v -> String.format("%s %.4f a US$", code, v), ""));
+                    v -> code + " " + VaultView.unitsAUsd(v) + " a US$", ""));
         }
         // Kept (KP6): each chart a scope of its own, keyed by what it shows, so the one there keeps its window, zoom and crosshair.
         if (!rates.isEmpty()) {

@@ -26,7 +26,7 @@
 > game's transformations and the free-at-source notice are in
 > tools/world/ATTRIBUTION.txt (CRL2). Simulated rates are not ECB statistics.
 
-**Uses:** [Nations](Nations.md) (24), [WorldData](WorldData.md) (4), [CityCalendar](CityCalendar.md) (2), [ForeignAccounts](ForeignAccounts.md) (2)
+**Uses:** [Nations](Nations.md) (23), [WorldData](WorldData.md) (4), [CityCalendar](CityCalendar.md) (2), [ForeignAccounts](ForeignAccounts.md) (2)
 
 **Used by (36):** [AshbourneCheck](AshbourneCheck.md), [BorrowCheck](BorrowCheck.md), [BorrowScreenCheck](BorrowScreenCheck.md), [Borrowing](Borrowing.md), [DebtManager](DebtManager.md), [DebtMoneysCheck](DebtMoneysCheck.md), [ExchangeRateCheck](ExchangeRateCheck.md), [FB13Check](FB13Check.md), [FinancesScreen](FinancesScreen.md), [ForeignAccounts](ForeignAccounts.md), [ForeignCouponView](ForeignCouponView.md), [Game](Game.md), [GlobeCheck](GlobeCheck.md), [GoldMiningCheck](GoldMiningCheck.md), [GoldPrice](GoldPrice.md), [GoldStandardCheck](GoldStandardCheck.md), [HistorySave](HistorySave.md), [InterestAbroadCheck](InterestAbroadCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LandFactors](LandFactors.md), [MapView](MapView.md), [PartnersView](PartnersView.md), [PolicyRates](PolicyRates.md), [PolicyScreen](PolicyScreen.md), [PriceLevelCheck](PriceLevelCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealDollar](RealDollar.md), [RealDollarCheck](RealDollarCheck.md), [SaveFileCheck](SaveFileCheck.md), [TradeScreen](TradeScreen.md), [VaultMoneysCheck](VaultMoneysCheck.md), [VaultTable](VaultTable.md), [WorldEconomy](WorldEconomy.md), [WorldMoneysCheck](WorldMoneysCheck.md), [YearBook](YearBook.md)
 
@@ -190,7 +190,7 @@
 | 562 | 4 | `private int at(String c)` |  |
 | 568 | 4 | `public double rate(String c)` | A money's units to the US dollar this month: 1 for the dollar, the file's figure on Historical's replay, NaN for a money it does not carry or that has no rate. |
 | 574 | 1 | `public double cross(String a, String b)` | Units of b for one a, through the dollar: rate(b) / rate(a). |
-| 577 | 3 | `public double rateOfNation(int nation)` | The rate of a nation's money this year (the year of the month now; the money Nations says it is on). |
+| 577 | 3 | `public double rateOfNation(int nation)` | The rate of a nation's money this month (the money Nations says it is on this month, Nations.moneyInMonth: Ecuador's sucre to August 2000). |
 | 582 | 4 | `public double rateAtStart(String c)` | A money's rate in January of Nations.FIRST_YEAR, which both paths begin from. |
 | 588 | 1 | `public double cycle()` | The dollar cycle C, a log: positive, the dollar is strong. |
 | 591 | 1 | `public double riskOff()` | The risk-off R this month: 0 in calm, the size of the last one fading by half in RISK_OFF_HALF_LIFE months. |

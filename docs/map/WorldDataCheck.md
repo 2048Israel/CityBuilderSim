@@ -1,4 +1,4 @@
-# WorldDataCheck.java - 1,535 lines · 49 methods · 35 constants · harnesses
+# WorldDataCheck.java - 1,551 lines · 49 methods · 36 constants · harnesses
 
 `ham/citybuildersim/WorldDataCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > 
 > ... (3 more lines in the source)
 
-**Uses:** [WorldData](WorldData.md) (226), [EarthData](EarthData.md) (11), [PriceLevel](PriceLevel.md) (7), [Money](Money.md) (5), [Freight](Freight.md) (3), [EarthCheck](EarthCheck.md) (3), [Nations](Nations.md) (1)
+**Uses:** [WorldData](WorldData.md) (232), [EarthData](EarthData.md) (11), [PriceLevel](PriceLevel.md) (7), [Money](Money.md) (5), [Freight](Freight.md) (3), [EarthCheck](EarthCheck.md) (3), [Nations](Nations.md) (1)
 
 **Used by (13):** [DenominationCheck](DenominationCheck.md), [FirstGoalCheck](FirstGoalCheck.md), [GlobeCheck](GlobeCheck.md), [GoldPriceCheck](GoldPriceCheck.md), [MapCheck](MapCheck.md), [NationsCheck](NationsCheck.md), [PriceLevelCheck](PriceLevelCheck.md), [RankingsCheck](RankingsCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [WorldMarketCheck](WorldMarketCheck.md), [WorldMeasuresCheck](WorldMeasuresCheck.md), [WorldMoneysCheck](WorldMoneysCheck.md)
 
@@ -119,9 +119,10 @@
 | 1070 | `WorldDataCheck.LEAD_TOL` | `1e-12` | The lead's figure is the rule's within this share of it (a product and a quotient of the same doubles: a rounding or two). |
 | 1092 | `WorldDataCheck.FOUNDER_UNITS` | `new java.util.TreeMap<>(Map.of("ATS", 13.7603, "BEF", 40.3399, "FIM", 5.94573...` | The units of each euro founder's own money to one euro, fixed on 31 December 1998 by Council Regulation (EC) No 2866/98 (Official Journal L 359 of 31.12.1998, the irrevocable conversion rates). |
 | 1096 | `WorldDataCheck.FOUNDER_TOL` | `0.03` | The founders' last month (1998-12) over their units a euro is the euro's first (1999-01) within this share of it (the fixing is of the year's last day: the months differ by a month's drift). |
-| 1099 | `WorldDataCheck.FOUNDER_NATIONS` | `List.of(new String[] { "BEL", "BEF" }, new String[] { "NLD", "NLG" }, new Str...` | Three founders in the fixture, with the money each had before the euro: Belgium, the Netherlands, France. |
-| 1301 | `WorldDataCheck.TRAP_NATION` | `6, TRAP_FIRST_YEAR = 2031` | The row the trap case blanks (nation 6, Colombia: the fixture is in iso3 order) and the year its first figure is, past PriceLevel's last, with the figure set there. |
-| 1304 | `WorldDataCheck.TRAP_FIGURE` | `1.75` | The figure set in TRAP_FIRST_YEAR for the trap row: a cpi level, finite and above 0. |
+| 1099 | `WorldDataCheck.NOMINAL_SEAM_STEP` | `2.0` | A nation's output in US$ steps from the year before the file's own first (1999) to it by less than this factor either way: the widest on the file from 1900 is Ghana's 0.61, the cedi losing half its value in 2000 (Ecua... |
+| 1102 | `WorldDataCheck.FOUNDER_NATIONS` | `List.of(new String[] { "BEL", "BEF" }, new String[] { "NLD", "NLG" }, new Str...` | Three founders in the fixture, with the money each had before the euro: Belgium, the Netherlands, France. |
+| 1317 | `WorldDataCheck.TRAP_NATION` | `6, TRAP_FIRST_YEAR = 2031` | The row the trap case blanks (nation 6, Colombia: the fixture is in iso3 order) and the year its first figure is, past PriceLevel's last, with the figure set there. |
+| 1320 | `WorldDataCheck.TRAP_FIGURE` | `1.75` | The figure set in TRAP_FIRST_YEAR for the trap row: a cpi level, finite and above 0. |
 
 ## Fields (state)
 
@@ -141,7 +142,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 82 | 1454 | **type** `public class WorldDataCheck` | The nations' world file's reader (batch WN0; the project's spec-nations.md 3.3): WorldData's reading of world-1.bin held to tools/world/worldread.py figure for figure, and the file's own promises held to the file: its... |
+| 82 | 1470 | **type** `public class WorldDataCheck` | The nations' world file's reader (batch WN0; the project's spec-nations.md 3.3): WorldData's reading of world-1.bin held to tools/world/worldread.py figure for figure, and the file's own promises held to the file: its... |
 | 202 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 208 | 12 | **type** `static final class Tally` | Figures compared one by one, reported as one line: every one has to agree, and at least one has to have been read. |
 | 212 | 7 | `void see(boolean ok, String what)` _(in WorldDataCheck.Tally)_ |  |
@@ -227,22 +228,22 @@
 |---:|---:|---|---|
 | 989 | 72 | `static void theMoneysAndPaths(List<Scope> scopes)` |  |
 
-### 9. THE STAND-IN CENTURY (EP1) (lines 1062-1535)
+### 9. THE STAND-IN CENTURY (EP1) (lines 1062-1551)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1073 | 4 | `static int firstFigure(WorldData d, String series, int nation)` | The first year from the file's first that the series has a figure for the nation; -1 where it has none. |
 | 1079 | 3 | `static double carried(double v0, int y0, int y)` | What the rule makes of a nominal series' lead year y, given the figure v0 of its first year y0: that figure on the US price level. |
 | 1084 | 3 | `static boolean madeMark(double v, int mark)` | The mark a made value has: an estimate, or none where it is NaN. |
-| 1102 | 51 | `static void theFilesCentury(Scope s, WorldData file, WorldData view)` | Historical's century is the file's own (a file from 1900): the founders on their own moneys until 1998-12, the rates marked, the prices of each nation's own. |
-| 1155 | 37 | `static void theViewIsTheCut(Scope s, WorldData file, WorldData view)` | The stand-in view is the file cut at RANDOM_WORLD_YEAR: from that year (month 1,200) every path, rate, money in use and price is the file's, value and mark. |
-| 1193 | 106 | `static void theStandInCentury(List<Scope> scopes, byte[] fixtureBytes) throws Exception` |  |
-| 1311 | 116 | `static void theStandInOnAHole(Scope fixture, byte[] fixtureBytes) throws Exception` | The conditions the fixture does not have, caused: the fixture's bytes (a file from 1900) with cells made NaN from the file's first year or month (a row with no figure at all, a row whose first figure is later than the... |
-| 1429 | 5 | `static String utf(java.nio.ByteBuffer b)` | A short-prefixed UTF-8 string, as the layers write names. |
-| 1436 | 8 | `static void noPaths(byte[] raw, String series, int nation, int from, int to)` | A paths layer's inflated bytes with a series' figures for a nation (1-based) made NaN, mark 0, in the years from to to. |
-| 1446 | 5 | `static void setPath(byte[] raw, String series, int nation, int year, double value)` | A paths layer's inflated bytes with a series' figure for a nation (1-based) in a year set to value, marked published. |
-| 1453 | 11 | `static int[] pathCell(byte[] raw, String series, int nation, int year)` | Where a paths layer keeps a series' figure for a nation (1-based) in a year: the value's byte offset, then the mark's. |
-| 1466 | 15 | `static void noPrices(byte[] raw, int good, int from, int to)` | A prices layer's inflated bytes with a good's prices (1-based) made NaN, mark 0, in the years from to to. |
-| 1486 | 14 | `static void noRates(byte[] raw, int money, int from, int to)` | A moneys layer's inflated bytes with a money's rates (1-based) made NaN, mark 0, in the months from to to, as WorldData numbers them (month 0 is January of FIRST_YEAR): the layer counts its months from 2000-01, a file... |
-| 1505 | 30 | `static byte[] withLayer(byte[] file, String layer, java.util.function.UnaryOperator<byte[]> change) throws Exception` | A file's bytes with one whole layer's inflated bytes changed: the new blob is appended to the file and the layer's header entry points at it (the old blob is left where it was, unread). |
+| 1105 | 64 | `static void theFilesCentury(Scope s, WorldData file, WorldData view)` | Historical's century is the file's own (a file from 1900): the founders on their own moneys until 1998-12, the rates marked, the prices of each nation's own. |
+| 1171 | 37 | `static void theViewIsTheCut(Scope s, WorldData file, WorldData view)` | The stand-in view is the file cut at RANDOM_WORLD_YEAR: from that year (month 1,200) every path, rate, money in use and price is the file's, value and mark. |
+| 1209 | 106 | `static void theStandInCentury(List<Scope> scopes, byte[] fixtureBytes) throws Exception` |  |
+| 1327 | 116 | `static void theStandInOnAHole(Scope fixture, byte[] fixtureBytes) throws Exception` | The conditions the fixture does not have, caused: the fixture's bytes (a file from 1900) with cells made NaN from the file's first year or month (a row with no figure at all, a row whose first figure is later than the... |
+| 1445 | 5 | `static String utf(java.nio.ByteBuffer b)` | A short-prefixed UTF-8 string, as the layers write names. |
+| 1452 | 8 | `static void noPaths(byte[] raw, String series, int nation, int from, int to)` | A paths layer's inflated bytes with a series' figures for a nation (1-based) made NaN, mark 0, in the years from to to. |
+| 1462 | 5 | `static void setPath(byte[] raw, String series, int nation, int year, double value)` | A paths layer's inflated bytes with a series' figure for a nation (1-based) in a year set to value, marked published. |
+| 1469 | 11 | `static int[] pathCell(byte[] raw, String series, int nation, int year)` | Where a paths layer keeps a series' figure for a nation (1-based) in a year: the value's byte offset, then the mark's. |
+| 1482 | 15 | `static void noPrices(byte[] raw, int good, int from, int to)` | A prices layer's inflated bytes with a good's prices (1-based) made NaN, mark 0, in the years from to to. |
+| 1502 | 14 | `static void noRates(byte[] raw, int money, int from, int to)` | A moneys layer's inflated bytes with a money's rates (1-based) made NaN, mark 0, in the months from to to, as WorldData numbers them (month 0 is January of FIRST_YEAR): the layer counts its months from 2000-01, a file... |
+| 1521 | 30 | `static byte[] withLayer(byte[] file, String layer, java.util.function.UnaryOperator<byte[]> change) throws Exception` | A file's bytes with one whole layer's inflated bytes changed: the new blob is appended to the file and the layer's header entry points at it (the old blob is left where it was, unread). |
 

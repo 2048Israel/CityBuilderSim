@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**9,294 constants in 845 files.**
+**9,297 constants in 845 files.**
 
 ## model (3662 constants)
 
@@ -3344,16 +3344,16 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 186 | `Nations.WORLD` | `1, REGION = 2, OWN = 3, CRISIS = 4, CRISIS_DEPTH = 5, INFLATION = 6, RATE = 7, PRICE = 8` | The kinds of draw, and where a draw that belongs to no nation sits among the nations' numbers. |
 | 187 | `Nations.WORLD_NATION` | `0, REGION_BASE = 1000, GOOD_BASE = 2000` |  |
 | 211 | `Nations.NO_DRAWS` | `new Draws(0, 0, 0, 0, false)` |  |
-| 477 | `Nations.CHARGE_MID` | `.055` | The middle of the copper charge's swing, over the reference year's copper price at the reference year's manufactures: the two charges together (treatment and refining) as the record has them over t... |
-| 480 | `Nations.CHARGE_HALF` | `.022` | The swing's half-height, over the same price: the charge runs between about 3% and 8%. |
-| 483 | `Nations.CHARGE_YEARS` | `9` | The years between two large peaks of the swing (the record's 1997, 2006, 2015 and 2024 stand nine years apart). |
-| 486 | `Nations.CHARGE_PEAK_YEAR` | `1997` | The year the Historical path's large peaks stand on, and every CHARGE_YEARS after it (the record's 1997, 2006, 2015, 2024). |
-| 489 | `Nations.CHARGE_SLOW` | `2.7` | The slower turn beside the main one runs at one over this many times the main turn's rate, so no two swings are the same height. |
-| 492 | `Nations.CHARGE_MAIN_WEIGHT` | `.75, CHARGE_SLOW_WEIGHT =.45` | The weight of the main turn in the swing, and of the slower turn beside it (est.: the two make the peaks differ by about a third). |
-| 495 | `Nations.CHARGE_SLOW_PHASE` | `1` | The slower turn's phase against the main one, radians. |
-| 498 | `Nations.CHARGE_DRAW` | `0x7C2CL` | Added to a path's seed, before the mix, for the draw of a path's phase (the draw's "what"): a path off the record has its peaks where this puts them. |
-| 501 | `Nations.CHARGE_RECORD_FROM` | `2000` | The first year of CHARGE_RECORD. |
-| 508 | `Nations.CHARGE_RECORD` | `{ }` | The two charges together over the copper price, each year from CHARGE_RECORD_FROM on the Historical path. |
+| 484 | `Nations.CHARGE_MID` | `.055` | The middle of the copper charge's swing, over the reference year's copper price at the reference year's manufactures: the two charges together (treatment and refining) as the record has them over t... |
+| 487 | `Nations.CHARGE_HALF` | `.022` | The swing's half-height, over the same price: the charge runs between about 3% and 8%. |
+| 490 | `Nations.CHARGE_YEARS` | `9` | The years between two large peaks of the swing (the record's 1997, 2006, 2015 and 2024 stand nine years apart). |
+| 493 | `Nations.CHARGE_PEAK_YEAR` | `1997` | The year the Historical path's large peaks stand on, and every CHARGE_YEARS after it (the record's 1997, 2006, 2015, 2024). |
+| 496 | `Nations.CHARGE_SLOW` | `2.7` | The slower turn beside the main one runs at one over this many times the main turn's rate, so no two swings are the same height. |
+| 499 | `Nations.CHARGE_MAIN_WEIGHT` | `.75, CHARGE_SLOW_WEIGHT =.45` | The weight of the main turn in the swing, and of the slower turn beside it (est.: the two make the peaks differ by about a third). |
+| 502 | `Nations.CHARGE_SLOW_PHASE` | `1` | The slower turn's phase against the main one, radians. |
+| 505 | `Nations.CHARGE_DRAW` | `0x7C2CL` | Added to a path's seed, before the mix, for the draw of a path's phase (the draw's "what"): a path off the record has its peaks where this puts them. |
+| 508 | `Nations.CHARGE_RECORD_FROM` | `2000` | The first year of CHARGE_RECORD. |
+| 515 | `Nations.CHARGE_RECORD` | `{ }` | The two charges together over the copper price, each year from CHARGE_RECORD_FROM on the Historical path. |
 
 ### NationsMap.java ([map](map/NationsMap.md))
 
@@ -8064,7 +8064,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1033 | `ZoningScreen.PANEL_LADDER` | `PanelPieces.CARD_WIDE - 26` | A dial's ladder on a card in the panel (UX21): the panel card's width less its padding and edge, where the wide card's 520 runs past it. |
 | 1170 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (3213 constants)
+## harnesses (3216 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -10103,12 +10103,13 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 83 | `InterestAbroadCheck.RULED` | `888` | The months the rule rules on Historical after the table: January 2026 to December 2099. |
 | 86 | `InterestAbroadCheck.EXACT` | `1e-12` | Two rates or two logs that should be one differ by less than this. |
 | 230 | `InterestAbroadCheck.SPOTS` | `{ { "USD", 1900, 1,.0571 }, { "USD", 1914, 10,.0547 }, { "USD", 1914, 11,.055 }, { "USD...` | The spot values of the table, from the file's own history: bank, year, month, rate. |
-| 339 | `InterestAbroadCheck.FIRST_OWN` | `{ { "USD", 1900, 1 }, { "EUR", 1948, 7 }, { "JPY", 1946, 1 }, { "GBP", 1946, 1 }, { "CN...` | Each bank's own first line in the table, the month its records begin (policy-rates.tsv's header names each): bank, year, month. |
-| 344 | `InterestAbroadCheck.HANDOVER` | `{ { "CAD",.025 -.015 }, { "AUD",.0731 -.09 }, { "CNY",.1206 -.055 } }` | Each gap bank's handover, its own first line less its anchor's rate the month before, a fraction a year (the table's figures). |
-| 817 | `InterestAbroadCheck.CROSS` | `{ 1, 1.10, 0.0070, 1.27, 0.14, 0.73, 0.65, 1.12 }` | The cross rates the section hands: US$ per unit of the US$, euro, yen, pound, yuan, Canadian and Australian dollar and franc. |
-| 1110 | `InterestAbroadCheck.HOT_DIAL` | `.15` | The dial the hot-money city is put at: well over the US's rate in any year, so the spread is there. |
-| 1124 | `InterestAbroadCheck.HOT_STOCK_SHARE` | `.5` | The share of the hot money's target the city is set to hold before a risk-off: under it, so the month's arrivals go on beside the risk-off (XI1's case for the audit's net law). |
-| 1127 | `InterestAbroadCheck.RISK_OFF_SLOT` | `7` | The slot of the world's risk-off level in WorldMoneys.toSaveArray(): after its four header numbers, the month, whether it is opened and the dollar cycle. |
+| 347 | `InterestAbroadCheck.FIRST_OWN` | `{ { "USD", 1900, 1 }, { "EUR", 1948, 7 }, { "JPY", 1946, 1 }, { "GBP", 1946, 1 }, { "CN...` | Each bank's own first line in the table, the month its records begin (policy-rates.tsv's header names each): bank, year, month. |
+| 352 | `InterestAbroadCheck.HANDOVER` | `{ { "CAD",.025 -.015 }, { "AUD",.0731 -.09 }, { "CNY",.1134 -.0825 } }` | Each gap bank's handover, its own first line less its anchor's rate the month before, a fraction a year (the table's figures). |
+| 355 | `InterestAbroadCheck.PBOC_RECORD` | `{ { 1990, 1,.1134 }, { 1990, 4,.1008 }, { 1990, 8,.0936 }, { 1991, 4,.0864 }, { 1993, 5...` | The People's Bank of China's one-year benchmark lending rate as its own table gives it (Fujian Statistical Yearbook 2011, table 10-8): year, month, the rate in force, a fraction a year. |
+| 831 | `InterestAbroadCheck.CROSS` | `{ 1, 1.10, 0.0070, 1.27, 0.14, 0.73, 0.65, 1.12 }` | The cross rates the section hands: US$ per unit of the US$, euro, yen, pound, yuan, Canadian and Australian dollar and franc. |
+| 1124 | `InterestAbroadCheck.HOT_DIAL` | `.15` | The dial the hot-money city is put at: well over the US's rate in any year, so the spread is there. |
+| 1138 | `InterestAbroadCheck.HOT_STOCK_SHARE` | `.5` | The share of the hot money's target the city is set to hold before a risk-off: under it, so the month's arrivals go on beside the risk-off (XI1's case for the audit's net law). |
+| 1141 | `InterestAbroadCheck.RISK_OFF_SLOT` | `7` | The slot of the world's risk-off level in WorldMoneys.toSaveArray(): after its four header numbers, the month, whether it is opened and the dollar cycle. |
 
 ### InterventionCheck.java ([map](map/InterventionCheck.md))
 
@@ -12585,9 +12586,10 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1070 | `WorldDataCheck.LEAD_TOL` | `1e-12` | The lead's figure is the rule's within this share of it (a product and a quotient of the same doubles: a rounding or two). |
 | 1092 | `WorldDataCheck.FOUNDER_UNITS` | `new java.util.TreeMap<>(Map.of("ATS", 13.7603, "BEF", 40.3399, "FIM", 5.94573, "FRF", 6...` | The units of each euro founder's own money to one euro, fixed on 31 December 1998 by Council Regulation (EC) No 2866/98 (Official Journal L 359 of 31.12.1998, the irrevocable conversion rates). |
 | 1096 | `WorldDataCheck.FOUNDER_TOL` | `0.03` | The founders' last month (1998-12) over their units a euro is the euro's first (1999-01) within this share of it (the fixing is of the year's last day: the months differ by a month's drift). |
-| 1099 | `WorldDataCheck.FOUNDER_NATIONS` | `List.of(new String[] { "BEL", "BEF" }, new String[] { "NLD", "NLG" }, new String[] { "F...` | Three founders in the fixture, with the money each had before the euro: Belgium, the Netherlands, France. |
-| 1301 | `WorldDataCheck.TRAP_NATION` | `6, TRAP_FIRST_YEAR = 2031` | The row the trap case blanks (nation 6, Colombia: the fixture is in iso3 order) and the year its first figure is, past PriceLevel's last, with the figure set there. |
-| 1304 | `WorldDataCheck.TRAP_FIGURE` | `1.75` | The figure set in TRAP_FIRST_YEAR for the trap row: a cpi level, finite and above 0. |
+| 1099 | `WorldDataCheck.NOMINAL_SEAM_STEP` | `2.0` | A nation's output in US$ steps from the year before the file's own first (1999) to it by less than this factor either way: the widest on the file from 1900 is Ghana's 0.61, the cedi losing half its... |
+| 1102 | `WorldDataCheck.FOUNDER_NATIONS` | `List.of(new String[] { "BEL", "BEF" }, new String[] { "NLD", "NLG" }, new String[] { "F...` | Three founders in the fixture, with the money each had before the euro: Belgium, the Netherlands, France. |
+| 1317 | `WorldDataCheck.TRAP_NATION` | `6, TRAP_FIRST_YEAR = 2031` | The row the trap case blanks (nation 6, Colombia: the fixture is in iso3 order) and the year its first figure is, past PriceLevel's last, with the figure set there. |
+| 1320 | `WorldDataCheck.TRAP_FIGURE` | `1.75` | The figure set in TRAP_FIRST_YEAR for the trap row: a cpi level, finite and above 0. |
 
 ### WorldMarketCheck.java ([map](map/WorldMarketCheck.md))
 
@@ -12696,7 +12698,8 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 99 | `WorldMoneysCheck.STUDY_CODES` | `{ "EUR", "JPY", "GBP", "CHF", "CAD", "AUD" }` | The study's table (spec-exchange-rates 3.7), for the findings: volatility a year model and real, the half-life an economist measures, the worst month. |
 | 100 | `WorldMoneysCheck.STUDY` | `{ { 8.9, 9.3, 4.7, 8.3 }, { 9.9, 9.4, 4.4, 10.9 }, { 8.6, 8.5, 4.5, 8.8 }, { 9.1, 9.6, ...` |  |
 | 101 | `WorldMoneysCheck.STUDY_EMERGING` | `{ 16.6, 14, 3.5, 26.5 }` |  |
-| 1133 | `WorldMoneysCheck.quiet` | `new PrintStream(java.io.OutputStream.nullOutputStream())` | The game's narration sent nowhere. |
+| 296 | `WorldMoneysCheck.MONTHS_MONEY` | `{ { "ECU", 2000, 3, "ECS", "the sucre to the dollar's day, 2000-09" }, { "ECU", 2000, 9...` | A nation's money in a month on Historical, the history's: iso3, year, month, the money, why. |
+| 1158 | `WorldMoneysCheck.quiet` | `new PrintStream(java.io.OutputStream.nullOutputStream())` | The game's narration sent nowhere. |
 
 ### YearBookCheck.java ([map](map/YearBookCheck.md))
 

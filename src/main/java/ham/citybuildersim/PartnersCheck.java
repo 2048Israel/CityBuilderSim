@@ -785,6 +785,11 @@ public class PartnersCheck {
         }
         tally("this month's move is the history's units a US$ of last month over this month's, less one (the US$ itself 0; gold's the price's, this month's over last month's, less one)", moves);
         tally("...and every one of the seven, and gold, has one", finite);
+        double tinyMove = VaultView.move(new double[] {2.0e-12, 2.1e-12});
+        assertTrue("a tiny positive rate keeps its move: 2.0e-12 then 2.1e-12 units a US$ (the mark's size in today's euro in 1900) is " + String.format("%+.4f", tinyMove)
+                + ", as 2.0 then 2.1 would be (EP1b-A's review, finding 2)", same(tinyMove, VaultView.move(new double[] {2.0, 2.1})) || Math.abs(tinyMove - (2.0 / 2.1 - 1)) < 1e-12);
+        assertTrue("...and prints as itself, not 0.0000: " + VaultView.unitsAUsd(2.1e-12) + " (and 0.9236 as 0.9236)",
+                VaultView.unitsAUsd(2.1e-12).equals(String.format("%.4g", 2.1e-12)) && VaultView.unitsAUsd(.92364).equals(String.format("%.4f", .92364)));
         ForeignAccounts.CrossDriver driver = v.crossDriver();
         assertTrue("the month's cross revaluation (" + String.format("%+,.3f", v.crossUsd()) + " thousand) and its driver (" + (driver == null ? "none" : driver.code()) + ") are the vault's, and its D$ revaluation is too",
                 same(v.crossUsd(), fx.getLastVaultCrossUsd()) && driver != null && driver.equals(fx.getLastVaultCrossDriver()) && same(v.revaluationD(), fx.getLastVaultRevaluation()) && v.crossUsd() != 0);

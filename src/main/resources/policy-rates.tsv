@@ -10,7 +10,8 @@
 # (CBPOL) carry them. Before January 2000: made by tools/history1900/policy_rates.py from the BIS's CBPOL
 # (monthly, end of period; an overnight market rate as the month's mean of its days), the Bank of Canada's Bank
 # Rate (Valet V122530; the data came free from the Bank's website) and the US Census Bureau's Historical
-# Statistics of the United States, Colonial Times to 1970, series X 445 and X 454-455 (public domain). Readings:
+# Statistics of the United States, Colonial Times to 1970, series X 445 and X 454-455 (public domain), and the
+# People's Bank of China's table of its benchmark rates (Fujian Statistical Yearbook 2011, table 10-8). Readings:
 #   USD  1900-01 to 1914-10 New York prime commercial paper, the year's average (no central bank; est.);
 #        1914-11 to 1954-06 the Federal Reserve Bank of New York's discount rate, the middle of the year's lowest
 #        and highest (est.; the highest in 1942-1946); 1954-07 to 1985-12 the effective federal funds rate, the
@@ -22,11 +23,14 @@
 #        rate at the deposit floor (EONIA, then the euro short-term rate).
 #   JPY  1946-01 on the Bank of Japan's official discount rate, then its guidance for the overnight call rate (0
 #        under the zero-rate and quantitative policies, 0.05 for "0 to 0.1%"); the rate on the policy-rate
-#        balance, -0.1%, from February 2016 to March 2024.
+#        balance, -0.1%, from February 2016 to March 2024. 1999-03 to 1999-12 is a gap the maker fills: the BIS
+#        has no figure, and the 0 is the Bank's guidance of 12 February 1999, the call rate "as low as possible"
+#        (it stood about 0.02-0.03%), not a sourced change.
 #   GBP  1946-01 on the Bank of England's Bank Rate (Minimum Lending Rate 1972-1981, the Band 1 dealing rate
 #        1981-1997, the repo rate 1997-2006).
-#   CNY  1996-01 on the People's Bank of China's one-year benchmark lending rate, and from August 2019 the one-year
-#        loan prime rate.
+#   CNY  1990-01 on the People's Bank of China's one-year benchmark lending rate (to 1995-12 each change as the
+#        Bank's own table gives it, its first dated line 1 January 1990; then the BIS's), and from August 2019 the
+#        one-year loan prime rate.
 #   CAD  1935-03 to 1994-05 the Bank of Canada's Bank Rate; then its target for the overnight rate.
 #   AUD  1976-04 to 1990-01 the interbank overnight cash rate, the month's mean; then the Reserve Bank of
 #        Australia's cash rate target.
@@ -1129,7 +1133,13 @@ GBP	2025-02	4.50
 GBP	2025-05	4.25
 GBP	2025-08	4.00
 GBP	2025-12	3.75
-CNY	1996-01	12.06
+CNY	1990-01	11.34
+CNY	1990-04	10.08
+CNY	1990-08	9.36
+CNY	1991-04	8.64
+CNY	1993-05	9.36
+CNY	1993-07	10.98
+CNY	1995-07	12.06
 CNY	1996-05	10.98
 CNY	1996-08	10.08
 CNY	1997-10	8.64

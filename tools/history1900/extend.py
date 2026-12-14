@@ -109,6 +109,25 @@ def us_level(year):
     return US[max(0, min(len(US) - 1, year - FIRST_YEAR))]
 
 
+def rate_chain(iso, money_in, units_per):
+    """For each lead year and the file's first year (index LEAD_YEARS), the divisor that puts the year's rate (in the
+    money the nation used in its December) in the units of the money it used in December of the file's first year:
+    across each change of money the old money's units per new at the old one's last month (a founder's 1998
+    conversion, Ecuador's 25,000 sucres a dollar); 1 for a nation that never changed money, NaN past a change no rate
+    prices. mend_real_rate and the gdp_usd lead both read it, so a series in money is never in two moneys' units
+    (EP1b-A's review, finding 3: gdp_usd chained the euro's founders alone, and Ecuador's stood 25,000 times low)."""
+    money = [money_in(iso, y * 12 + 11) for y in range(LEAD_YEARS + 1)]
+    f, out = 1.0, [1.0] * (LEAD_YEARS + 1)
+    for y in range(LEAD_YEARS - 1, -1, -1):
+        if money[y] != money[y + 1]:
+            last = (y + 1) * 12 + 11
+            while last > y * 12 and money_in(iso, last) != money[y]:
+                last -= 1
+            f *= units_per(money[y], money[y + 1], last)
+        out[y] = f
+    return out
+
+
 def mend_real_rate(iso, lead, lmk, row, src, money_in, units_per, mended, band=REAL_BAND):
     """A nation's prices and its money tell one story (EP1b-A, 2026-12-13). Its money's rate is chained back from 2000 into
     the units of its 2000 money (across a change of money, the old money's units per new at the old one's last month:
@@ -133,15 +152,9 @@ def mend_real_rate(iso, lead, lmk, row, src, money_in, units_per, mended, band=R
     what is left without choosing between two sources."""
     c = list(lead['cpi']) + [row['cpi'][0] if 'cpi' in row else NAN]
     rr = list(lead['rate']) + [row['rate'][0] if 'rate' in row else NAN]
-    money = [money_in(iso, y * 12 + 11) for y in range(LEAD_YEARS + 1)]
-    f = 1.0
-    for y in range(LEAD_YEARS - 1, -1, -1):
-        if money[y] != money[y + 1]:
-            last = (y + 1) * 12 + 11
-            while last > y * 12 and money_in(iso, last) != money[y]:
-                last -= 1
-            f *= units_per(money[y], money[y + 1], last)
-        rr[y] = rr[y] / f if not nan(f) else NAN
+    chain = rate_chain(iso, money_in, units_per)
+    for y in range(LEAD_YEARS):
+        rr[y] = rr[y] / chain[y] if not nan(chain[y]) else NAN
     top = LEAD_YEARS if not nan(c[LEAD_YEARS]) and not nan(rr[LEAD_YEARS]) else LEAD_YEARS - 1
     good = lambda *xs: all(not nan(x) and x > 0 for x in xs)
     out = c[:]
@@ -417,13 +430,14 @@ def main():
             cg = row['cpi'][g] if 'cpi' in sk else NAN
             rg = row['rate'][g] if 'rate' in sk else NAN
             money_g = money_in(iso, (gy - FIRST_YEAR) * 12 + 11)
+            chain = rate_chain(iso, money_in, units_per)
+            if money_g != money_in(iso, LEAD_YEARS * 12 + 11):
+                raise SystemExit('extend: %s changes money between %d and its first gdp_usd, %d: the chain does not reach it' % (iso, FILE_FIRST_YEAR, gy))
             real_g = row['gdp_2015usd'][g] if 'gdp_2015usd' in sk and makers['output'].get(iso) and first['gdp_2015usd'] is not None else NAN
             for y in range(LEAD_YEARS):
                 rf = lead['gdp_2015usd'][y] / real_g if real_g > 0 else None    # the real index's growth since the first figure (None: held, as before)
                 cy, ry = lead['cpi'][y], lead['rate'][y]
-                money_y = money_in(iso, y * 12 + 11)
-                if money_y in conversion and money_g == 'EUR':
-                    ry = ry / conversion[money_y]
+                ry = ry / chain[y] if not nan(chain[y]) else NAN   # in money_g's units, every change of money between (rate_chain)
                 if not (nan(cg) or nan(rg) or nan(cy) or nan(ry)) and ry > 0:
                     v = row['gdp_usd'][g] * (cy / cg) * (rg / ry)
                 else:

@@ -24,7 +24,7 @@ import java.util.function.Supplier;
  *   1. THE TABLE FROM 1900 (EP1b-A): each of the eight has a rate in every one of the 1,512 months, January 1900 to December 2025; spot values agree
  *      with the banks' own history, 1900 to 2025; each bank's own first line is the month its records begin (the Fed's predecessor rates from the
  *      first month, the Bank of Canada's from March 1935, the pound's, the yen's and the franc's from 1946, the mark's from July 1948, the cash rate
- *      from April 1976, the yuan's from 1996); before it a gap bank's rate is its anchor's in every month (CAD and CNY the US$'s, AUD the pound's) and
+ *      from April 1976, the yuan's from 1990); before it a gap bank's rate is its anchor's in every month (CAD and CNY the US$'s, AUD the pound's) and
  *      every other bank's is its first line held, and each gap bank hands over in one step, its own first line less its anchor's the month before;
  *      historical() is NaN outside the table and for a code that is not one of the eight; a table that is not whole is refused naming its line.
  *   2. HISTORICAL REPLAYS THE TABLE, THEN THE RULE: a PolicyRates over a Historical WorldMoneys equals the table in every month from February 1900 to
@@ -268,7 +268,7 @@ public class InterestAbroadCheck {
             int wanted = at((Integer) first[1], (Integer) first[2]), got = PolicyRates.firstOwnMonth(code);
             firsts.see(got == wanted, () -> code + "'s first own line is month " + got + ", its records begin in month " + wanted);
         }
-        tally("each bank's own first line is the month its records begin: USD January 1900, CAD March 1935, JPY, GBP and CHF January 1946, EUR July 1948, AUD April 1976, CNY January 1996", firsts);
+        tally("each bank's own first line is the month its records begin: USD January 1900, CAD March 1935, JPY, GBP and CHF January 1946, EUR July 1948, AUD April 1976, CNY January 1990 (the People's Bank's own table's first dated line)", firsts);
         assertTrue("...and firstOwnMonth() is -1 for a code that is not one of the eight", PolicyRates.firstOwnMonth("XYZ") == -1);
         Tally gapped = new Tally(), held = new Tally();
         for (int k = 0; k < WorldMoneys.EIGHT.size(); k++) {
@@ -300,7 +300,15 @@ public class InterestAbroadCheck {
                     () -> code + " hands over from " + anchor + " by " + step + ", the file's step is " + wanted);
         }
         out.println("  the handover steps, each gap bank's own first line less its anchor's rate the month before: " + steps);
-        tally("each gap bank hands over in one step, its own first line less its anchor's rate the month before (CAD +1.00, the Bank of Canada's 2.5% over the New York Reserve Bank's 1.5%; AUD -1.69, the cash rate's 7.31% under Bank Rate's 9%; CNY +6.56, the yuan's 12.06% over the Fed's 5.5%)", handover);
+        tally("each gap bank hands over in one step, its own first line less its anchor's rate the month before (CAD +1.00, the Bank of Canada's 2.5% over the New York Reserve Bank's 1.5%; AUD -1.69, the cash rate's 7.31% under Bank Rate's 9%; CNY +3.09, the People's Bank's 11.34% of 1 January 1990 over the Fed's 8.25%)", handover);
+        Tally pboc = new Tally();
+        for (Object[] r : PBOC_RECORD) {
+            int t = at((Integer) r[0], (Integer) r[1]);
+            double got = PolicyRates.historical("CNY", t), wanted = (Double) r[2];
+            pboc.see(same(got, wanted), () -> "CNY in " + r[0] + "-" + r[1] + " is " + got + ", the People's Bank's record " + wanted);
+        }
+        tally("CNY's rate is the People's Bank's record month by month (its one-year benchmark lending rate: 10.98% from July 1993, 12.06% from 1 July 1995 through April 1996, "
+                + "10.98% from 1 May 1996), so the BIS's series opening in January 1996 makes no step: the 12.06% held from July 1995 (EP1b-A's review)", pboc);
         assertTrue("the dials a caller reads are the banks' own: a target and a neutral real rate for each of the eight, NaN for a code that is none",
                 Double.isFinite(PolicyRates.inflationTargetOf("AUD")) && PolicyRates.inflationTargetOf("AUD") == .025 && PolicyRates.neutralRealOf("JPY") == -.005
                         && Double.isNaN(PolicyRates.inflationTargetOf("XYZ")) && Double.isNaN(PolicyRates.neutralRealOf("XYZ")));
@@ -337,11 +345,17 @@ public class InterestAbroadCheck {
 
     /** Each bank's own first line in the table, the month its records begin (policy-rates.tsv's header names each): bank, year, month. */
     static final Object[][] FIRST_OWN = {
-        {"USD", 1900, 1}, {"EUR", 1948, 7}, {"JPY", 1946, 1}, {"GBP", 1946, 1}, {"CNY", 1996, 1}, {"CAD", 1935, 3}, {"AUD", 1976, 4}, {"CHF", 1946, 1}
+        {"USD", 1900, 1}, {"EUR", 1948, 7}, {"JPY", 1946, 1}, {"GBP", 1946, 1}, {"CNY", 1990, 1}, {"CAD", 1935, 3}, {"AUD", 1976, 4}, {"CHF", 1946, 1}
     };
 
     /** Each gap bank's handover, its own first line less its anchor's rate the month before, a fraction a year (the table's figures). */
-    static final Object[][] HANDOVER = {{"CAD", .025 - .015}, {"AUD", .0731 - .09}, {"CNY", .1206 - .055}};
+    static final Object[][] HANDOVER = {{"CAD", .025 - .015}, {"AUD", .0731 - .09}, {"CNY", .1134 - .0825}};
+
+    /** The People's Bank of China's one-year benchmark lending rate as its own table gives it (Fujian Statistical Yearbook 2011, table 10-8): year, month, the rate in force, a fraction a year. */
+    static final Object[][] PBOC_RECORD = {
+        {1990, 1, .1134}, {1990, 4, .1008}, {1990, 8, .0936}, {1991, 4, .0864}, {1993, 5, .0936}, {1993, 6, .0936}, {1993, 7, .1098}, {1995, 6, .1098},
+        {1995, 7, .1206}, {1995, 12, .1206}, {1996, 1, .1206}, {1996, 4, .1206}, {1996, 5, .1098}, {1996, 8, .1008}
+    };
 
     /** A valid table's text: a comment and January 2000 for each of the eight at 1%, so the first line of a defect added is line 10. */
     static String validTable() {
