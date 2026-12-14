@@ -1,24 +1,24 @@
 <!-- readiness: provisional -->
 <!-- MKT1 completes SPD1. Remove the SPD1 row at merge. -->
-<!-- scope     simulation - Borrowing.java, BuildAdvice.java, DataSave.java, +8 more: the whole suite at the gate -->
+<!-- scope     simulation - AuctionTally.java, AutoBuilder.java, Bank.java, +29 more: the whole suite at the gate -->
 ## changelog
 ### {next} — MKT1, the city's borrowing rate at month end — 2026-12-14, ready, see docs/queue/MKT1-notes.md
-Finances now shows the same borrowing rate in either reading order.
-The city prices its debt after the treasury settles and foreign debt
-is revalued. Opening a page or asking for a quote leaves that price
-alone. On the default playtest, month 78 had an overdraft of 3,640.314
-that the rate had missed. Including it moved the rate from 5.9907%
-to 6.0657%. The borrowing transactions and final population matched.
-Borrowing previews show the rate and rating after the sale. Reloading
-keeps paid fares, riders and payroll deductions when policy changes
-between months. The next tuition grant uses the new fees with or
-without a reload. The save format number stays the same.
+The city prices its debt after settlement. Opening Finances or
+reading a quote leaves the rate alone. The preview shows the rate
+and rating after the sale. In the default playtest, including the
+month 78 overdraft moved the rate from 5.9907% to 6.0657%. Reloading
+keeps fares and payroll deductions already collected, even after a
+change of policy. Cutting wage tax to zero still settles the last
+levy. Currency reform scales the last surplus, grants, transit bills
+and other accounts. Saves now require format 69. Format 68 omitted
+the fare charged and the receipt. Older saves remain untouched and
+the message names the build that can open them.
 
 ## cost
-One closing calculation replaces repeated pricing in previews. The
-existing checks now compare the posted market before and after reads,
-including on a restored city. SaveFileCheck follows 39 policy changes
-through the next settlement. No new harness or timing allowance.
+One closing calculation replaces repeated pricing in previews.
+SaveFileCheck compares 115 policy changes through settlement.
+DenominationCheck adds a 100-to-1 reform and next-month bills.
+No new harness or timing allowance.
 
 ## pending
 
