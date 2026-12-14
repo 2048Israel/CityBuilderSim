@@ -83,10 +83,9 @@ first. The manual policy dial refreshes the rate when the dial moves.
 In review we split that comparison from the decision log's tolerance.
 A log can omit a very small move which the market can price.
 
-★ Keep a current market on reload, including the opening
-inflation figures if present. Review 1 below covers stale payroll revenue.
-Older saves without a market retain the
-load's bootstrap price. There is no new saved field or version change.
+★ Keep the opening inflation figures and the inputs of the last
+published market on reload. The two reviews below cover the revenue
+used for that price and the completed flows a save needs.
 
 BorrowCheck and CalendarCheck passed on the laptop with the production
 change, before the dial comparison was split. Stale reported zero firm
@@ -195,6 +194,11 @@ a quote or checking the rollover plan leaves it where it is. To see
 this, compare Borrow at home before and after opening the rollover
 card, including in a month when the treasury went into deficit.
 
+Making transit free changes fares for the next month. The last paid
+rides still appear on the next household settlement even if the
+city is saved and opened again. A tuition grant uses the new fees
+when the next month opens.
+
 ## REV-MKT1 review 1 on dbe43ba96
 
 **The next payroll settlement.** The same scratch probe on unmodified
@@ -229,9 +233,9 @@ failed three times on the original code. A saved market still used
 444.96599599467976. The preview projected 3.19940197%, then the city
 booked 3.19889074%.
 
-★ Restore the saved opening expectations. If the market carries a
-different revenue figure from the live payroll, publish a fresh price
-at load. A matching market still crosses the save exactly, including
+★ Review 1 restored opening expectations and repriced a market if
+its revenue differed from the live tax take. Review 2 below replaces
+that test. A matching market crossed the save exactly, including
 the earlier overdraft fixture. Even when a test installs deliberately
 different terms, the preview prices the resulting book with the same
 GDP and live tax take that booking will publish. Both paths use
@@ -247,3 +251,113 @@ review1 under the trace evidence directory above. The TXS1-B merge
 indexes conflicted and were rebuilt. The merged fast check passed
 with zero firm Stale findings and 262 soft. KeptCheck, PolicyPagesCheck,
 SaveFileCheck and BorrowCheck passed on the box.
+
+## REV-MKT1 review 2 on 5cb5ff1b5
+
+Changing the fare to zero after a paying month left the collection
+intact in live play. Load applied free transit to journeys already
+made. It erased the receipt and changed who drove. Review 1's revenue
+comparison then replaced the market. The next household settlement
+charged no fares.
+
+★ Save the actual receipt and the fare dial the road network applied
+at step 6d. Both can be zero. Restore the applied dial before counting
+drivers and the collection before refreshing household charges or
+pricing debt. The policy holds the order for the next 6d. A currency
+reform scales the applied fare with the cost of driving.
+
+★ Keep the saved market's GDP, priced overdraft, advances and opening
+expectations. Always price the debt with getTaxIncomeNow once the
+month's books have been restored. This uses the same receipts and
+current payroll rates on staffed wages as a sale. There is no mismatch
+test. A missing market keeps the bootstrap. The earlier overdraft and
+pre-publication payroll fixtures both pass.
+
+### Audit of the load path
+
+I followed readTheSave through keepTheFoundingState or
+rebuildSimulationState, then the government and sector restores, the
+last household refresh and the closing price. The rebuild supplies
+provisional figures. Here is what a played city with the saved blocks
+uses after those steps.
+
+| Policy or charge | Source of the completed month and of any calculation |
+|---|---|
+| Wage floor, adjustment and tie | The saved workforce, wage ladder, staffed wages and payrolls give the wage base. The rebuild takes the labour market as it stands without advancing wages. The floor settings govern later pay. |
+| Wage tax, band offsets, CPP, EI and health premiums | The government block replaces the provisional strike in the accounts and the four economy deductions. Public pay, wage tax and pensions also have saved amounts to hand on. Pricing a loan reads live payroll rates without posting them. |
+| Pension replacement and EI benefit | Government carries the payments. EI paid and the pension handoff come from the save. Coverage and the cost of today's pension promise use the current replacement rate. |
+| Profit, sales, property, sector offsets and farmland relief | Sector statements, bank tax, the sales tax ledger and sector bills carry the charges and credits. The recorded property total replaces the temporary assessment. The combined tax control writes the same rate inputs. |
+| Capital gains, fuel duty and port dues | Household and equity records carry the claims and the government carries gains tax. The duty and dues in revenue derive from recorded Retail and Freight transactions. |
+| Transit | The staff bill and collection are saved. The applied fare, saved captive share, fuel cost, roads, capacity and commute give the rider split. The household statement and rows are restored. The next press charges the completed receipt once. |
+| Clinic fees, school fees and tuition subsidy | Health, education and public safety carry staffing, payroll and upkeep. The fee books carry collections and waivers. The last refresh sets prices for later service. Government unpaid fees restore the Game counter that refresh cleared. |
+| Grants, student loans and food aid | Government supplies grants paid and interest collected. The save carries principal advanced, repaid and written off. Food assistance is paid in full as a treasury promise. Restore cash from the budget and baskets from the saved sale. |
+| Sector support, research and licences | The payments map survives separately from the switches. Research carries grant and prize settings, posts, payroll, costs and prizes paid. The budget supplies total subsidies including prizes. Restore the template licence fees and pending and paid public royalties again after the sector rebuild. |
+| Power, water and repairs | Service net derives from restored pending bills, sector purchases and sales and the homes' recorded power payment. The budget carries the net, repairs, settled arrears and reserve trades. Outstanding arrears have their own ledger. |
+| Fund and central bank | Transfer, remittance and interest come from the government block. Fund contribution and draw rules, asset target and advance ceiling govern future orders. Credit quotes use restored contracts and the bank's cost of funds. |
+| Debt service, policy rate and rollover | The remaining paper cannot give back the expense of a matured bill. Save the ledger's accrued interest alongside its breakdown by kind. The government block supplies amortisation, inflation uplift and cash uplift. The standing coupon and a new auction quote are derived. |
+
+★ The sweep also caught tuition. A grant based on tuition pays on
+the opening student body at today's course prices (EducationCheck,
+the grant menu). Only reload had told the schools the new scales
+before paying it. The first grant after changing college fees was
+2.622422745 uninterrupted and 5.217845905 on reload. The grant
+calculation and basis conversion now price that body directly with
+the current policy scales. This preserves the order of the money
+table update, grant and intake. The preceding payment stays on the
+books.
+
+★ No save format change. A save without the optional fare pair still
+derives fares from the policy. It cannot identify a fare changed
+after travel. Older saves without a separate accrued total sum the
+interest by kind. Missing principal flows and basket counts read
+zero. No converter or change to the oldest loadable version.
+
+### Proof for review 2
+
+The first fixture had paying riders but its street limit held both
+fares to 800 riders. I added two Paved Roads after the earlier bus
+check and priced a ride near the cost of driving. The test requires
+paying captive and choice riders, drivers and spare seats at zero.
+The first research town returned two empty quotes for the prize
+change. The bus town had bidders. The sweep requires a nonempty
+bill in both arms for every dial.
+
+I put 331345129's SaveFileCheck alone on the production code from
+5cb5ff1b5. A real six-month bill put debt below the revenue spread
+cap. Reload dropped the collection from 1.343151108 to zero. The split
+failed and the quote's market rate rose from 3.00159006% to 3.00162239%.
+The next press left savings at 437.169129140 against 436.913746724
+and treasury cash at 16,283.024362479 against 16,283.031501836. Both
+tuition changes failed too. The sweep also found missing interest,
+fees, loan flows and food purchases. Its first version caught the
+subsidy total at zero against 40.608911512. I kept a direct comparison
+in the existing town with a forced loss and subsidy, and checked the
+debt totals in the town that had accrued interest.
+
+The first repair applied a fare even at founding. The existing
+field comparison found a fare share of 0.95 against 1 in 25 founding
+cases. A founding has no completed ride. Its network keeps the
+original defaults until the first strike, including on reform.
+The comparison and its field list stayed intact.
+
+SaveFileCheck makes 39 individual changes between presses. It checks
+the completed government block bit for bit, the entire quote, the
+rider split, each budget line, cash, surplus, household charges,
+disposable income and savings. The payment comparisons before and
+after the next press require a difference below 1e-9 in game units.
+Each control must move. Some payments are conditional. For instance,
+the prize still needs a discovery.
+
+The box passed SaveFileCheck, BorrowCheck, EducationCheck, ReadPathCheck,
+CalendarCheck, HeldQuotesCheck, TreasuryCheck and PolicyPreviewCheck
+on 8f9fc6d43. InterestAbroadCheck passed in the earlier run. RoadCheck's
+two paving decisions and DenominationCheck's seven decade comparisons
+were main's named reds. No limit or known-red row changed.
+
+Windows LongPlaytest on 8f9fc6d43 passed. All eight traces matched
+review 1 by MD5 and byte comparison, including month.csv. See delta3
+in the trace directory above. The original rate change against main
+still calls for the 80 after review. With the extra aggregate assertions
+the box passed SaveFileCheck, BorrowCheck, ReadPathCheck, EducationCheck,
+BorrowScreenCheck, PolicyCheck and KeptCheck. The fast build on
+5f2f0bbc8 passed with zero firm and 262 soft Stale findings.
