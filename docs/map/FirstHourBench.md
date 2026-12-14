@@ -1,6 +1,6 @@
 # FirstHourBench.java - 1,318 lines · 194 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/FirstHourBench.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/FirstHourBench.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a
 > scratch city; the main menu's New city, the founding page's spot, name and card, and the opening policies' buttons
@@ -39,7 +39,7 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 54 | `FirstHourBench.ARRIVE_MS` | `150` | How long a press is left before the window is read (ms). |
+| 54 | `FirstHourBench.ARRIVE_MS` | `50` | How long a press is left before the window is read (ms). |
 | 57 | `FirstHourBench.POLL_MS` | `50` | How long the screen's thread is polled between readings of a wait (ms). |
 
 ## Fields (state)

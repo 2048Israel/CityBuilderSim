@@ -1,6 +1,6 @@
-# FirstHourCheck.java - 2,204 lines · 93 methods · 38 constants · harnesses
+# FirstHourCheck.java - 2,193 lines · 93 methods · 38 constants · harnesses
 
-`ham/citybuildersim/FirstHourCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FirstHourCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the
 > opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a founding, its eight
@@ -64,7 +64,7 @@
 >      city shows is on show and is its constant (the INFLATION tile's first rate, the OUT OF WORK tile's line, the GDP tile's
 > ... (19 more lines in the source)
 
-**Uses:** [FirstHour](FirstHour.md) (394), [FirstHourBench](FirstHourBench.md) (189), [Game](Game.md) (89), [Alerts](Alerts.md) (35), [Founding](Founding.md) (34), [GovernmentView](GovernmentView.md) (17), [CityNeeds](CityNeeds.md) (15), [BuildingType](BuildingType.md) (12), [BuildAdvice](BuildAdvice.md) (10), [Borrowing](Borrowing.md) (7), [Rollover](Rollover.md) (7), [CityCalendar](CityCalendar.md) (6), [SaveFileCheck](SaveFileCheck.md) (6), [GameFiles](GameFiles.md) (5), [DecisionLog](DecisionLog.md) (3), [Inbox](Inbox.md) (3), [FoundingName](FoundingName.md) (2), [Sector](Sector.md) (2), [FirstGoal](FirstGoal.md) (2), [GamePrefs](GamePrefs.md) (2), [Auction](Auction.md) (1), [DebtQuote](DebtQuote.md) (1), [Palette](Palette.md) (1), [PriceIndex](PriceIndex.md) (1), [InboxCheck](InboxCheck.md) (1)
+**Uses:** [FirstHour](FirstHour.md) (395), [FirstHourBench](FirstHourBench.md) (186), [Game](Game.md) (86), [Alerts](Alerts.md) (35), [Founding](Founding.md) (31), [GovernmentView](GovernmentView.md) (17), [CityNeeds](CityNeeds.md) (15), [BuildingType](BuildingType.md) (12), [BuildAdvice](BuildAdvice.md) (10), [Borrowing](Borrowing.md) (7), [Rollover](Rollover.md) (7), [CityCalendar](CityCalendar.md) (6), [SaveFileCheck](SaveFileCheck.md) (6), [GameFiles](GameFiles.md) (5), [DecisionLog](DecisionLog.md) (3), [Inbox](Inbox.md) (3), [FoundingName](FoundingName.md) (2), [Sector](Sector.md) (2), [FirstGoal](FirstGoal.md) (2), [GamePrefs](GamePrefs.md) (2), [Auction](Auction.md) (1), [DebtQuote](DebtQuote.md) (1), [Palette](Palette.md) (1), [PriceIndex](PriceIndex.md) (1), [InboxCheck](InboxCheck.md) (1)
 
 ## Sections
 
@@ -76,31 +76,31 @@
 | 636 | · 3 (c): the real window |
 | 791 | · 4 |
 | 905 | · 5 |
-| 1414 | · 6 |
-| 1655 | · 7 |
-| 1836 | · what a city promises, and the saves |
-| 1879 | · 8 |
-| 2175 | · the fixtures |
+| 1403 | · 6 |
+| 1644 | · 7 |
+| 1825 | · what a city promises, and the saves |
+| 1868 | · 8 |
+| 2164 | · the fixtures |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 1883 | `FirstHourCheck.Held.ENTER` |  |
-| 1883 | `FirstHourCheck.Held.ESC` |  |
-| 1883 | `FirstHourCheck.Held.RIGHT` |  |
-| 1883 | `FirstHourCheck.Held.DOUBLE` |  |
-| 1891 | `FirstHourCheck.Change.START` |  |
-| 1892 | `FirstHourCheck.Change.FOUND` |  |
-| 1893 | `FirstHourCheck.Change.CARD` |  |
-| 1894 | `FirstHourCheck.Change.SWITCH` |  |
-| 1895 | `FirstHourCheck.Change.LAST` |  |
-| 1896 | `FirstHourCheck.Change.SKIP` |  |
-| 1897 | `FirstHourCheck.Change.MENU` |  |
-| 1898 | `FirstHourCheck.Change.NEW_CITY` |  |
-| 1899 | `FirstHourCheck.Change.POLICIES` |  |
-| 1900 | `FirstHourCheck.Change.TAKE` |  |
-| 1901 | `FirstHourCheck.Change.DECLINE` |  |
+| 1872 | `FirstHourCheck.Held.ENTER` |  |
+| 1872 | `FirstHourCheck.Held.ESC` |  |
+| 1872 | `FirstHourCheck.Held.RIGHT` |  |
+| 1872 | `FirstHourCheck.Held.DOUBLE` |  |
+| 1880 | `FirstHourCheck.Change.START` |  |
+| 1881 | `FirstHourCheck.Change.FOUND` |  |
+| 1882 | `FirstHourCheck.Change.CARD` |  |
+| 1883 | `FirstHourCheck.Change.SWITCH` |  |
+| 1884 | `FirstHourCheck.Change.LAST` |  |
+| 1885 | `FirstHourCheck.Change.SKIP` |  |
+| 1886 | `FirstHourCheck.Change.MENU` |  |
+| 1887 | `FirstHourCheck.Change.NEW_CITY` |  |
+| 1888 | `FirstHourCheck.Change.POLICIES` |  |
+| 1889 | `FirstHourCheck.Change.TAKE` |  |
+| 1890 | `FirstHourCheck.Change.DECLINE` |  |
 
 ## Constants
 
@@ -131,19 +131,19 @@
 | 916 | `FirstHourCheck.BONE_TYPES` | `Map.of("power", EnumSet.of(BuildingType.ELECTRICITY), "water", EnumSet.of(Bui...` | The building types each of the build card's chips names: together they must be every type the city builds itself (BuildAdvice's city categories). |
 | 921 | `FirstHourCheck.MOST_MONTHS_TO_AN_ALERT` | `48` | The most months the window plays a founded city for its alert row to carry an alert (the warnings card on the row). |
 | 924 | `FirstHourCheck.MOST_SENTENCES` | `2, MOST_WORDS = 25` | The most a card's words may run to (Jerus: one or two sentences, short). |
-| 1658 | `FirstHourCheck.OLD_PHRASES` | `List.of("nobody spare", "none spare", "same structure", "the book:", "no city...` | The phrases TOUR1 took off the screen, found in any label on show (lower-cased). |
-| 1661 | `FirstHourCheck.OLD_WORDS` | `List.of("slack", "hoarding", "thin")` | ...the single words, found whole in a label on show (a page's prose may say "nothing" and "something"). |
-| 1664 | `FirstHourCheck.OLD_LONE` | `List.of("trust", "capital", "busts", "owed")` | ...and the alert chip's four lone names, found as a whole name in a label of the chip's list. |
-| 1911 | `FirstHourCheck.NOT_A_PAIR` | `Map.ofEntries(Map.entry("START/ENTER", "Enter presses the start screen's butt...` | The pairs of the table no player's hands carry across, and why: the key is the change's other way, or does nothing where it would land. |
-| 1933 | `FirstHourCheck.INERT` | `Map.of("FOUND/DOUBLE", "the tour's shade", "CARD/DOUBLE", "the tour's shade",...` | The pairs played whose second half lands, at 1536 x 864, on nothing that takes it, so they are not red without the fence: where the second click lands. |
-| 1939 | `FirstHourCheck.PLAYED` | `new java.util.LinkedHashSet<>()` | The pairs played, each once, in the order played. |
-| 1958 | `FirstHourCheck.WALKS` | `List.of(FirstHourCheck : : clicksWalk, FirstHourCheck : : keysWalk, FirstHour...` |  |
-| 1973 | `FirstHourCheck.FOUND_IT` | `"Found the city", AS_IT_STANDS = "Start as it stands"` |  |
-| 1974 | `FirstHourCheck.RING` | `b -> { double[] r = b.stand().ring(); return r = = null ? null : new double[]...` |  |
-| 1975 | `FirstHourCheck.LIT` | `b -> b.enabled(FOUND_IT)` |  |
-| 1976 | `FirstHourCheck.TOUR_ON` | `b -> b.tourUp() & & ! b.offerUp()` |  |
-| 1977 | `FirstHourCheck.POPUP_ON` | `b -> b.screen().equals(FirstHourBench.popup())` |  |
-| 1978 | `FirstHourCheck.AT_THE_MAP` | `b -> ! b.tourUp() & & b.screen().equals(FirstHourBench.mapScreen()) & & ! b.r...` |  |
+| 1647 | `FirstHourCheck.OLD_PHRASES` | `List.of("nobody spare", "none spare", "same structure", "the book:", "no city...` | The phrases TOUR1 took off the screen, found in any label on show (lower-cased). |
+| 1650 | `FirstHourCheck.OLD_WORDS` | `List.of("slack", "hoarding", "thin")` | ...the single words, found whole in a label on show (a page's prose may say "nothing" and "something"). |
+| 1653 | `FirstHourCheck.OLD_LONE` | `List.of("trust", "capital", "busts", "owed")` | ...and the alert chip's four lone names, found as a whole name in a label of the chip's list. |
+| 1900 | `FirstHourCheck.NOT_A_PAIR` | `Map.ofEntries(Map.entry("START/ENTER", "Enter presses the start screen's butt...` | The pairs of the table no player's hands carry across, and why: the key is the change's other way, or does nothing where it would land. |
+| 1922 | `FirstHourCheck.INERT` | `Map.of("FOUND/DOUBLE", "the tour's shade", "CARD/DOUBLE", "the tour's shade",...` | The pairs played whose second half lands, at 1536 x 864, on nothing that takes it, so they are not red without the fence: where the second click lands. |
+| 1928 | `FirstHourCheck.PLAYED` | `new java.util.LinkedHashSet<>()` | The pairs played, each once, in the order played. |
+| 1947 | `FirstHourCheck.WALKS` | `List.of(FirstHourCheck : : clicksWalk, FirstHourCheck : : keysWalk, FirstHour...` |  |
+| 1962 | `FirstHourCheck.FOUND_IT` | `"Found the city", AS_IT_STANDS = "Start as it stands"` |  |
+| 1963 | `FirstHourCheck.RING` | `b -> { double[] r = b.stand().ring(); return r = = null ? null : new double[]...` |  |
+| 1964 | `FirstHourCheck.LIT` | `b -> b.enabled(FOUND_IT)` |  |
+| 1965 | `FirstHourCheck.TOUR_ON` | `b -> b.tourUp() & & ! b.offerUp()` |  |
+| 1966 | `FirstHourCheck.POPUP_ON` | `b -> b.screen().equals(FirstHourBench.popup())` |  |
+| 1967 | `FirstHourCheck.AT_THE_MAP` | `b -> ! b.tourUp() & & b.screen().equals(FirstHourBench.mapScreen()) & & ! b.r...` |  |
 
 ## Fields (state)
 
@@ -154,18 +154,18 @@
 | 641 | `double widest, tallest` |  |
 | 642 | `final Map<FirstHour.Step, Integer> steps` |  |
 | 643 | `final List<String> said` |  |
-| 1884 | `final String words` |  |
-| 1885 | `final KeyCode key` |  |
-| 1902 | `final String words` |  |
-| 1945 | `static String unfenced` | The pair played with the fence let down before its second half, its walk ending there: the mutation that shows each pair red before the fence. |
-| 1948 | `static boolean redUnfenced` | Whether the pair played unfenced went red. |
-| 2177 | `static int used` |  |
+| 1873 | `final String words` |  |
+| 1874 | `final KeyCode key` |  |
+| 1891 | `final String words` |  |
+| 1934 | `static String unfenced` | The pair played with the fence let down before its second half, its walk ending there: the mutation that shows each pair red before the fence. |
+| 1937 | `static boolean redUnfenced` | Whether the pair played unfenced went red. |
+| 2166 | `static int used` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 99 | 2106 | **type** `public class FirstHourCheck` | TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a fou... |
+| 99 | 2095 | **type** `public class FirstHourCheck` | TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a fou... |
 | 138 | 1 | `private FirstHourCheck()` |  |
 | 140 | 25 | `public static void main(String[] args) throws Exception` |  |
 
@@ -227,7 +227,7 @@
 | 872 | 9 | `static void againAtEveryFounding(Founding f, FirstHourBench b) throws Exception` | A second city founded in the same player's window is offered it again: asked at every founding. |
 | 883 | 21 | `static void savesAreNotOffered(Founding f) throws Exception` | A save loaded (the Load page's own load, and Continue) is never offered the tutorial. |
 
-### 5 (lines 905-1413)
+### 5 (lines 905-1402)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -247,79 +247,79 @@
 | 1248 | 4 | `private static boolean inCard(FirstHourBench.Stand st, double[] point)` |  |
 | 1254 | 23 | `static void warningsOfAPlayedCity() throws Exception` | The warnings card on a city whose alert row has alerts: it stands on the row, and shows the city's own first three as the row words them. |
 | 1279 | 43 | `static void resizedWalk() throws Exception` | A press on the highlighted control does what the main button does, and the control is not pressed; and a resize puts the card again, wherever the window goes. |
-| 1328 | 76 | `static void theSwitch() throws Exception` | Automatic building's card carries the real switch: "Turn it on" turns it on as Build's switch does (AutoBuilder.setOn, a decision in the log) and moves on; "I'll build it myself" and Right move on and leave it off; th... |
-| 1406 | 7 | `static void toTheSwitch(FirstHourBench b) throws Exception` | The tour from the menu, on to automatic building's card. |
+| 1328 | 65 | `static void theSwitch() throws Exception` | Automatic building's card carries the real switch: "Turn it on" turns it on as Build's switch does (AutoBuilder.setOn, a decision in the log) and moves on; "I'll build it myself" and Right move on and leave it off; th... |
+| 1395 | 7 | `static void toTheSwitch(FirstHourBench b) throws Exception` | The tour from the menu, on to automatic building's card. |
 
-### 6 (lines 1414-1654)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1416 | 7 | `static void leavesNothing() throws Exception` |  |
-| 1428 | 35 | `static void leaves(boolean finish) throws Exception` | The tour over a city founded and paused: finished by the last card's button, or skipped at a middle card by the ×. |
-| 1469 | 41 | `static void startedOverPages() throws Exception` | The tour begun over a page the player chose (REV-TOUR2 1, 8): over Build > Education its cards open Build on its Overview, where their controls are, and ring them, and Skip tour puts Build back on Education; over Fina... |
-| 1512 | 59 | `static void theClock() throws Exception` | The clock: skipped, running at a speed other than 1x runs again at it and paused stays paused; finished, it runs at the speed it had. |
-| 1573 | 81 | `static void theMenu() throws Exception` | The main menu's Tutorial, a row of its column (TOUR2): a new player's first button, a row under New city with saves and in a city; it fits, and opens the tour. |
-
-### 7 (lines 1655-1835)
+### 6 (lines 1403-1643)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1667 | 12 | `static List<String> oldWordsIn(List<String> labels)` | The old words found in these labels on show, each as it was found: none where TOUR1 took them all off. |
-| 1681 | 8 | `static List<String> workLine(Game g)` | What the OUT OF WORK tile's line says for this city, in the wide form and the narrow: none where the line is something else (the count of people, jobs going unfilled). |
-| 1691 | 4 | `static boolean showsAny(List<String> words, List<String> options)` | Whether any label on show is one of these (the longest wording that fits is drawn, so any one is the label). |
-| 1697 | 31 | `static void labelsByBuilders() throws Exception` | The labels as the model and the screens' own builders have them: held through the constants, with no window (where the bench cannot cause the label, the window's checks below leave it to these). |
-| 1729 | 9 | `static void labels() throws Exception` |  |
-| 1740 | 10 | `static void labelsFit(String at, FirstHourBench b) throws Exception` | The checks every state's window has: the old words nowhere on show, and the strip, the console and the page whole. |
-| 1752 | 34 | `static void labelsFounded(String at, double[] size) throws Exception` | A city founded as a player founds one: the strip's first-rate figure, the line under OUT OF WORK, and the console's debt link, OWED and rollover. |
-| 1792 | 37 | `static void labelsSecondYear(String at, double[] size) throws Exception` | A city in its second year and in debt (twelve months of output, not twenty-four), drawn first as it is - the GDP tile's second-year line, the console's debt link counting the paper - and then with its wealth past five... |
-| 1831 | 4 | `static void sameSave(String label, com.google.gson.JsonElement before, Game after) throws Exception` | Two cities' saves, as the first one was before: the saved state, every key of the save but when it was written. |
+| 1405 | 7 | `static void leavesNothing() throws Exception` |  |
+| 1417 | 35 | `static void leaves(boolean finish) throws Exception` | The tour over a city founded and paused: finished by the last card's button, or skipped at a middle card by the ×. |
+| 1458 | 41 | `static void startedOverPages() throws Exception` | The tour begun over a page the player chose (REV-TOUR2 1, 8): over Build > Education its cards open Build on its Overview, where their controls are, and ring them, and Skip tour puts Build back on Education; over Fina... |
+| 1501 | 59 | `static void theClock() throws Exception` | The clock: skipped, running at a speed other than 1x runs again at it and paused stays paused; finished, it runs at the speed it had. |
+| 1562 | 81 | `static void theMenu() throws Exception` | The main menu's Tutorial, a row of its column (TOUR2): a new player's first button, a row under New city with saves and in a city; it fits, and opens the tour. |
 
-### what a city promises, and the saves (lines 1836-1878)
+### 7 (lines 1644-1824)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1839 | 5 | `static List<Double> dials(Game g)` | Every dial the popup reads, in its order. |
-| 1846 | 3 | `static List<String> protectedSectors(Game g)` | The sectors protected, by key. |
-| 1851 | 3 | `static List<String> decisions(Game g)` | The decision log, a line an entry. |
-| 1855 | 1 | `static String what(Game g)` |  |
-| 1857 | 3 | `static boolean promisesNothing(Game g)` |  |
-| 1862 | 4 | `static void sameBooks(String label, Game one, Game two)` | Two cities' tax policy (every dial the popup reads), protected sectors and decision log, the same. |
-| 1868 | 5 | `static void sameCity(String label, Game one, Game two) throws Exception` | Two cities' saves, every key of the save but when it was written (OpeningPoliciesCheck's rule). |
-| 1874 | 4 | `static String firstOff(List<String> a, List<String> b)` |  |
+| 1656 | 12 | `static List<String> oldWordsIn(List<String> labels)` | The old words found in these labels on show, each as it was found: none where TOUR1 took them all off. |
+| 1670 | 8 | `static List<String> workLine(Game g)` | What the OUT OF WORK tile's line says for this city, in the wide form and the narrow: none where the line is something else (the count of people, jobs going unfilled). |
+| 1680 | 4 | `static boolean showsAny(List<String> words, List<String> options)` | Whether any label on show is one of these (the longest wording that fits is drawn, so any one is the label). |
+| 1686 | 31 | `static void labelsByBuilders() throws Exception` | The labels as the model and the screens' own builders have them: held through the constants, with no window (where the bench cannot cause the label, the window's checks below leave it to these). |
+| 1718 | 9 | `static void labels() throws Exception` |  |
+| 1729 | 10 | `static void labelsFit(String at, FirstHourBench b) throws Exception` | The checks every state's window has: the old words nowhere on show, and the strip, the console and the page whole. |
+| 1741 | 34 | `static void labelsFounded(String at, double[] size) throws Exception` | A city founded as a player founds one: the strip's first-rate figure, the line under OUT OF WORK, and the console's debt link, OWED and rollover. |
+| 1781 | 37 | `static void labelsSecondYear(String at, double[] size) throws Exception` | A city in its second year and in debt (twelve months of output, not twenty-four), drawn first as it is - the GDP tile's second-year line, the console's debt link counting the paper - and then with its wealth past five... |
+| 1820 | 4 | `static void sameSave(String label, com.google.gson.JsonElement before, Game after) throws Exception` | Two cities' saves, as the first one was before: the saved state, every key of the save but when it was written. |
 
-### 8 (lines 1879-2174)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1882 | 6 | **type** `enum Held` | What carries across a change of screen (REV-TOUR2 delta 3): a key held down, whose repeats come after the change, and a double-click, whose second click does. |
-| 1886 | 1 | `Held(String words, KeyCode key)` _(in FirstHourCheck.Held)_ |  |
-| 1890 | 15 | **type** `enum Change` | Every change of screen on the tutorial's path, in its order: the start screen's, the founding page's, the cards', the city menu's, and New city's. |
-| 1903 | 1 | `Change(String words)` _(in FirstHourCheck.Change)_ |  |
-| 1951 | 3 | **type** `static final class Unfenced extends RuntimeException` | Thrown once the unfenced pair is played: its walk goes no further. |
-| 1952 | 1 | `Unfenced()` _(in FirstHourCheck.Unfenced)_ |  |
-| 1956 | 1 | **type** `interface Walk` | A window walking part of the tutorial's path, its pairs in order. |
-| 1956 | 1 | `void run() throws Exception` _(in FirstHourCheck.Walk)_ |  |
-| 1961 | 1 | **type** `interface Target` | Where a change's own control is in the scene, for its click: null where it is not on show. |
-| 1961 | 1 | `double[] at(FirstHourBench b) throws Exception` _(in FirstHourCheck.Target)_ |  |
-| 1964 | 1 | **type** `interface Ready` | What the window has once the change is made, and must: the founding page lit, the tour up on its card, the popup, the map. |
-| 1964 | 1 | `boolean now(FirstHourBench b) throws Exception` _(in FirstHourCheck.Ready)_ |  |
-| 1966 | 6 | `static Target button(String...words)` |  |
-| 1990 | 30 | `static void theFence() throws Exception` | The input fence (REV-TOUR2 delta 3): every change of screen on the tutorial's path against a held Enter, a held Esc, a held Right and a double-click, on three windows that walk the path. |
-| 2022 | 17 | `static void clicksWalk() throws Exception` | The tutorial from the start screen by double-clicks and Enter, the switch, and Right off the last card. |
-| 2045 | 28 | `static void keysWalk() throws Exception` | Keys held through clicks: Esc through the start screen's button, Right through Found and the menu's Tutorial, Enter through it; Esc off a card, a double-click on Skip tour and on Tutorial over Build's panel; Enter off... |
-| 2075 | 33 | `static void newCityWalk() throws Exception` | Double-clicks on Found and Next, and on the last ring's Play; then New city, its opening policies and the offer, by every input. |
-| 2115 | 31 | `static void pair(FirstHourBench b, Change change, Held in, Target target, Ready ready) throws Exception` | One pair: the change made by the input's first half, then its second half on what came; the window as the change left it. |
-| 2148 | 8 | `static void toLastCard(FirstHourBench b, Game g) throws Exception` | The tour walked on to its last card, past automatic building's by I'll build it myself where it is off. |
-| 2158 | 6 | `static void toFounding(FirstHourBench b) throws Exception` | The tour left (skipped, where it is up), the menu opened and New city pressed: the founding page, lit. |
-| 2166 | 8 | `static void toOffer(FirstHourBench b, boolean leaveTour) throws Exception` | A city founded through the popup's start, so the offer is up; the tour on show left first (skipped) where told. |
-
-### the fixtures (lines 2175-2204)
+### what a city promises, and the saves (lines 1825-1867)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2180 | 3 | `static Game game(String label)` | A city on its own scratch folder: never one of the real saves. |
-| 2185 | 6 | `static FirstHourBench bench(Game g, boolean launched, double[] size) throws Exception` | The real window on a city, launched as a player's or as every bench makes it, at a size. |
-| 2192 | 5 | `static<T> T quietly(java.util.concurrent.Callable<T> c) throws Exception` |  |
-| 2198 | 1 | `static void check(String label, boolean ok)` |  |
-| 2200 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 1828 | 5 | `static List<Double> dials(Game g)` | Every dial the popup reads, in its order. |
+| 1835 | 3 | `static List<String> protectedSectors(Game g)` | The sectors protected, by key. |
+| 1840 | 3 | `static List<String> decisions(Game g)` | The decision log, a line an entry. |
+| 1844 | 1 | `static String what(Game g)` |  |
+| 1846 | 3 | `static boolean promisesNothing(Game g)` |  |
+| 1851 | 4 | `static void sameBooks(String label, Game one, Game two)` | Two cities' tax policy (every dial the popup reads), protected sectors and decision log, the same. |
+| 1857 | 5 | `static void sameCity(String label, Game one, Game two) throws Exception` | Two cities' saves, every key of the save but when it was written (OpeningPoliciesCheck's rule). |
+| 1863 | 4 | `static String firstOff(List<String> a, List<String> b)` |  |
+
+### 8 (lines 1868-2163)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1871 | 6 | **type** `enum Held` | What carries across a change of screen (REV-TOUR2 delta 3): a key held down, whose repeats come after the change, and a double-click, whose second click does. |
+| 1875 | 1 | `Held(String words, KeyCode key)` _(in FirstHourCheck.Held)_ |  |
+| 1879 | 15 | **type** `enum Change` | Every change of screen on the tutorial's path, in its order: the start screen's, the founding page's, the cards', the city menu's, and New city's. |
+| 1892 | 1 | `Change(String words)` _(in FirstHourCheck.Change)_ |  |
+| 1940 | 3 | **type** `static final class Unfenced extends RuntimeException` | Thrown once the unfenced pair is played: its walk goes no further. |
+| 1941 | 1 | `Unfenced()` _(in FirstHourCheck.Unfenced)_ |  |
+| 1945 | 1 | **type** `interface Walk` | A window walking part of the tutorial's path, its pairs in order. |
+| 1945 | 1 | `void run() throws Exception` _(in FirstHourCheck.Walk)_ |  |
+| 1950 | 1 | **type** `interface Target` | Where a change's own control is in the scene, for its click: null where it is not on show. |
+| 1950 | 1 | `double[] at(FirstHourBench b) throws Exception` _(in FirstHourCheck.Target)_ |  |
+| 1953 | 1 | **type** `interface Ready` | What the window has once the change is made, and must: the founding page lit, the tour up on its card, the popup, the map. |
+| 1953 | 1 | `boolean now(FirstHourBench b) throws Exception` _(in FirstHourCheck.Ready)_ |  |
+| 1955 | 6 | `static Target button(String...words)` |  |
+| 1979 | 30 | `static void theFence() throws Exception` | The input fence (REV-TOUR2 delta 3): every change of screen on the tutorial's path against a held Enter, a held Esc, a held Right and a double-click, on three windows that walk the path. |
+| 2011 | 17 | `static void clicksWalk() throws Exception` | The tutorial from the start screen by double-clicks and Enter, the switch, and Right off the last card. |
+| 2034 | 28 | `static void keysWalk() throws Exception` | Keys held through clicks: Esc through the start screen's button, Right through Found and the menu's Tutorial, Enter through it; Esc off a card, a double-click on Skip tour and on Tutorial over Build's panel; Enter off... |
+| 2064 | 33 | `static void newCityWalk() throws Exception` | Double-clicks on Found and Next, and on the last ring's Play; then New city, its opening policies and the offer, by every input. |
+| 2104 | 31 | `static void pair(FirstHourBench b, Change change, Held in, Target target, Ready ready) throws Exception` | One pair: the change made by the input's first half, then its second half on what came; the window as the change left it. |
+| 2137 | 8 | `static void toLastCard(FirstHourBench b, Game g) throws Exception` | The tour walked on to its last card, past automatic building's by I'll build it myself where it is off. |
+| 2147 | 6 | `static void toFounding(FirstHourBench b) throws Exception` | The tour left (skipped, where it is up), the menu opened and New city pressed: the founding page, lit. |
+| 2155 | 8 | `static void toOffer(FirstHourBench b, boolean leaveTour) throws Exception` | A city founded through the popup's start, so the offer is up; the tour on show left first (skipped) where told. |
+
+### the fixtures (lines 2164-2193)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2169 | 3 | `static Game game(String label)` | A city on its own scratch folder: never one of the real saves. |
+| 2174 | 6 | `static FirstHourBench bench(Game g, boolean launched, double[] size) throws Exception` | The real window on a city, launched as a player's or as every bench makes it, at a size. |
+| 2181 | 5 | `static<T> T quietly(java.util.concurrent.Callable<T> c) throws Exception` |  |
+| 2187 | 1 | `static void check(String label, boolean ok)` |  |
+| 2189 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 

@@ -1,6 +1,6 @@
 # The harnesses
 
-Generated 2026-12-13 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-14 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
 **324 harness files, 40,792 labelled assertions.** AllChecks runs 324 of them.
 
@@ -14680,57 +14680,57 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1272 ...and the ring goes round the row's chips, not the strip the row may fill
   - L1307 a press on the highlighted control (
   - L1310 ...and a press on the last card's control (
-  - L1337 the automatic building card, the switch off: it says so, recommends it, and offers
-  - L1345 ...and nothing else of the city changes: the same month, money and buildings
-  - L1347 ...and it stays on once the tour is skipped
-  - L1372 a right-click in the ring and on the card's switch is no press: automatic building stays off, no decision made, the same card up
-  - L1377 the card's switch pressed turns automatic building on, a decision in the log, and the card says it is on, with Next alone
-  - L1383 ...and pressed again turns it off, a second decision, the card as it was
-  - L1398 a city with automatic building on already is told so:
-  - L1401 ...and its Enter moves on and leaves it on, no decision made
-  - L1411 fixture: the automatic building card is up
-- **L1417 6. skipping leaves the city untouched and the clock as it was; the last card starts it**
-  - L1475 fixture: Build is on show on
-  - L1480 started over Build >
-  - L1486 ...and automatic building's card stands on its own control there, ringed and whole
-  - L1489 ...and Skip tour puts back Build on
-  - L1496 fixture:
-  - L1503 fixture: started over
-  - L1506 ...and left there,
-  - L1520 fixture (
-  - L1524 (
-  - L1530 (
-  - L1533 (
-  - L1538 (
-  - L1551 fixture: the city is in its second year (
-  - L1561 its borrow card marks the city's own letter,
-  - L1565 ...and its last card's button is
-  - L1568 ...and
-  - L1579 an empty folder, no city open (a new player): the column opens on
-  - L1581 ...it is the filled one, with the focus, its words \"
-  - L1585 ...New city's words are \"
-  - L1589 ...they promise nothing of the tutorial, which a city founded through New city is still offered, and name what comes: the opening policies
-  - L1591 ...the steps it promises are the tour's cards
-  - L1594 ...and the start screen fits: nothing past the window, cut short or over other words
-  - L1600 an autosave in the folder, no city open: Continue, New city,
-  - L1603 ...
-  - L1611 a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then
-  - L1617 ...a press opens the founding page
-  - L1620 ...and the menu again leaves it: the next founding opens the opening policies, not the tour
-  - L1642 fixture: at
-  - L1645 ...and with the tutorial's row it fits: nothing past the window, cut short or over other words
-  - L1699 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
-  - L1705 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
-  - L1711 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
-  - L1713 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
-  - L1714 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
-  - L1719 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
-  - L1723 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
-- **L1730 7. the first hour's labels say it plainly, found by their ids**
-  - L1782 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
-  - L1783 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
-- **L1991 8. the input fence: a key held or a double-click begun before a change of screen acts on nothing after it**
-  - L2004 the table is whole: every change by every input is played or is no pair, with why (
+  - L1338 the automatic building card, the switch off: it says so, recommends it, and offers
+  - L1354 a right-click in the ring and on the card's switch is no press: automatic building stays off, no decision made, the same card up
+  - L1359 the card's switch pressed turns automatic building on, a decision in the log, and the card says it is on, with Next alone
+  - L1365 ...and pressed again turns it off, a second decision, the card as it was
+  - L1379 ...and nothing else of the city changes: the same month, money and buildings
+  - L1381 ...and it stays on once the tour is skipped
+  - L1387 a city with automatic building on already is told so:
+  - L1390 ...and its Enter moves on and leaves it on, no decision made
+  - L1400 fixture: the automatic building card is up
+- **L1406 6. skipping leaves the city untouched and the clock as it was; the last card starts it**
+  - L1464 fixture: Build is on show on
+  - L1469 started over Build >
+  - L1475 ...and automatic building's card stands on its own control there, ringed and whole
+  - L1478 ...and Skip tour puts back Build on
+  - L1485 fixture:
+  - L1492 fixture: started over
+  - L1495 ...and left there,
+  - L1509 fixture (
+  - L1513 (
+  - L1519 (
+  - L1522 (
+  - L1527 (
+  - L1540 fixture: the city is in its second year (
+  - L1550 its borrow card marks the city's own letter,
+  - L1554 ...and its last card's button is
+  - L1557 ...and
+  - L1568 an empty folder, no city open (a new player): the column opens on
+  - L1570 ...it is the filled one, with the focus, its words \"
+  - L1574 ...New city's words are \"
+  - L1578 ...they promise nothing of the tutorial, which a city founded through New city is still offered, and name what comes: the opening policies
+  - L1580 ...the steps it promises are the tour's cards
+  - L1583 ...and the start screen fits: nothing past the window, cut short or over other words
+  - L1589 an autosave in the folder, no city open: Continue, New city,
+  - L1592 ...
+  - L1600 a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then
+  - L1606 ...a press opens the founding page
+  - L1609 ...and the menu again leaves it: the next founding opens the opening policies, not the tour
+  - L1631 fixture: at
+  - L1634 ...and with the tutorial's row it fits: nothing past the window, cut short or over other words
+  - L1688 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
+  - L1694 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
+  - L1700 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
+  - L1702 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
+  - L1703 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
+  - L1708 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
+  - L1712 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
+- **L1719 7. the first hour's labels say it plainly, found by their ids**
+  - L1771 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
+  - L1772 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
+- **L1980 8. the input fence: a key held or a double-click begun before a change of screen acts on nothing after it**
+  - L1993 the table is whole: every change by every input is played or is no pair, with why (
 
 ## FitoutCheck.java - 75 labelled assertions
 

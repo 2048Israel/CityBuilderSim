@@ -369,6 +369,12 @@ itself (InputFence.heldBack() rises), so no control's own guard could pass it.
 NewGameCheck 19 names the fence's five fields as the window's: a key or the button held down is the
 player's hand on the window, and a new city raises the fence all the same.
 
+Cost, on the gate box against main 534be608f (FirstHourCheck 192 s): with the table, 204 s.
+Section by section (a timing run, not kept): section 8 is 30 s, its three windows 6, 10 and 14 s.
+The switch's four windows became one, the tour replayed from the menu for each way of meeting the
+card (201 s). FirstHourBench's ARRIVE_MS, the wait after a press before settle()'s three pulses,
+went from 150 to 50 ms: 159 s on the box and 247 s on the laptop, both green.
+
 Departures:
 - The fence also rises on the quit dialog, which the brief did not list; it is a popup.
 - A deliberate second click inside the double-click time, on the screen the first opened, is held back:
