@@ -217,8 +217,8 @@ Checks, delta 2. These ran on the gate box after merging main f53e0174f (WRD1's 
    baskets got are the shops' groceries alone and a meal out feeds them as well: HouseholdBalance counts meals out
    in what was eaten. This corrects delta 2's item 4.
 3. An ordinary family in one frame at 1536 x 958, both halves, in a room of 693 px:
-   - Before: the flow 735 px, the statement 796 (the review's 722 was the flow without the gap note). Blocks: head
-     34, tiles 42, switch 30, flow 244 or statement 305, gap note 34, columns and notes 314.
+   - Before, on 901984607 with 12d's family: the flow 786 px, the statement 846. Blocks: head 34, tiles 42, switch
+     30, flow 244 or statement 305, gap note 34, columns and notes 365 (columns 124, 246, 124).
    - After: the flow 678 px, the statement 642. Blocks: 34, 42, 30, 244 or 208, then 294 (columns 124, 237, 214).
    - The student loan moves to the third column under "STUDENT LOAN", below the shares of take-home.
    - The dock's middle column drops "...borrowed this month": this month's column carries "Borrowed". Wide keeps
