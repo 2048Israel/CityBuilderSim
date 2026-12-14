@@ -145,6 +145,9 @@ public class FirstHourCheck {
     /** A window's frame round its scene, {wide, high} in logical px: Windows' edges and title bar, about. */
     static final double[] FRAME = {16, 39};
 
+    /** A work area of 1366 x 820 px at 150%, {wide, high (physical px), scale, visual wide, high (logical px)}: as Windows JavaFX gives it, in whole logical px (547 high, which is 821 px again), and as its fractions, which Stage rounds up before scaling (REV-TOUR2 delta 12). */
+    static final double[][] ROUNDED = {{1366, 820, 1.5, 911, 547}, {1366, 820, 1.5, 1366 / 1.5, 820 / 1.5}};
+
     /** Windows a player may shrink the game to above the least, the last an odd one: the tour walked in each and in LEAST by presses alone (REV-TOUR2 delta 10). */
     static final double[][] SMALL = {{1024, 640}, {1280, 720}, {1100, 620}};
 
@@ -1418,29 +1421,34 @@ public class FirstHourCheck {
     }
 
     /**
-     * The window's least (REV-TOUR2 delta 11): LeastWindow.least over SCREENS, the scene LEAST with the frame round it where a
-     * screen's visual bounds hold it, else those bounds, never past them in logical or physical px; LeastWindow following its
-     * stage onto another screen and scale (FirstHourBench.leastFollows); and the game's window, asked for a smaller scene, held at
-     * LEAST, measured on the scene, which is what the player sees.
+     * The window's least (REV-TOUR2 delta 11, 12): LeastWindow.least over SCREENS and ROUNDED, the scene LEAST with the frame
+     * round it where a screen's work area holds it, else nearly all that area, never past it in logical px or in the physical px
+     * Stage sends; LeastWindow following its stage onto another screen and scale, a clamped window with a frame grown once, and
+     * a room read mid-change read a bounded number of times (FirstHourBench.leastFollows); and the game's window, asked for a
+     * smaller scene, held at LEAST, measured on the scene, which is what the player sees.
      */
     static void leastWindow(FirstHourBench b) throws Exception {
+        List<double[]> rooms = new ArrayList<>();
+        for (double[] sc : SCREENS) rooms.add(new double[] {sc[0], sc[1] - TASKBAR * sc[2], sc[2], sc[0] / sc[2], sc[1] / sc[2] - TASKBAR});
+        rooms.addAll(List.of(ROUNDED));
         List<String> table = new ArrayList<>(), wrong = new ArrayList<>();
         boolean clamped = false;
-        for (double[] sc : SCREENS) {
-            double vw = sc[0] / sc[2], vh = sc[1] / sc[2] - TASKBAR;
-            double[] l = LeastWindow.least(new LeastWindow.Room(new javafx.geometry.Rectangle2D(0, 0, vw, vh), sc[2], sc[2], FRAME[0], FRAME[1]));
-            boolean room = vw >= LEAST[0] + FRAME[0] && vh >= LEAST[1] + FRAME[1];
-            clamped |= !room;
-            String at = (int) sc[0] + " x " + (int) sc[1] + " at " + Math.round(sc[2] * 100) + "%";
-            table.add(at + ": " + (int) l[0] + " x " + (int) l[1] + " (" + (int) l[2] + " x " + (int) l[3] + " px)");
-            boolean fits = l[0] <= vw + 1e-9 && l[1] <= vh + 1e-9 && l[2] <= sc[0] && l[3] <= sc[1] - TASKBAR * sc[2] + 1e-9;
-            boolean right = room ? Math.abs(l[0] - FRAME[0] - LEAST[0]) < 1e-9 && Math.abs(l[1] - FRAME[1] - LEAST[1]) < 1e-9
-                    : Math.abs(l[0] - Math.min(LEAST[0] + FRAME[0], vw)) < 1e-9 && Math.abs(l[1] - Math.min(LEAST[1] + FRAME[1], vh)) < 1e-9;
-            if (!fits || !right) wrong.add(at + (fits ? "" : ", past the screen") + (right ? "" : ", not the least the screen holds"));
+        for (double[] rm : rooms) {
+            double[] l = LeastWindow.least(new LeastWindow.Room(new javafx.geometry.Rectangle2D(0, 0, rm[3], rm[4]), rm[2], rm[2], FRAME[0], FRAME[1]));
+            double pw = Math.ceil(Math.ceil(l[0]) * rm[2]), ph = Math.ceil(Math.ceil(l[1]) * rm[2]);
+            clamped |= rm[3] < LEAST[0] + FRAME[0] || rm[4] < LEAST[1] + FRAME[1];
+            String at = (int) rm[0] + " x " + (int) rm[1] + " px at " + Math.round(rm[2] * 100) + "% as " + fmt(rm[3]) + " x " + fmt(rm[4]);
+            table.add(at + ": " + fmt(l[0]) + " x " + fmt(l[1]) + " (" + (int) pw + " x " + (int) ph + " px)");
+            boolean fits = l[0] <= rm[3] + 1e-9 && l[1] <= rm[4] + 1e-9 && pw <= rm[0] && ph <= rm[1];
+            boolean right = l[0] >= Math.min(LEAST[0] + FRAME[0], rm[0] / rm[2] - 2) - 1e-9 && l[0] <= LEAST[0] + FRAME[0] + 1e-9
+                    && l[1] >= Math.min(LEAST[1] + FRAME[1], rm[1] / rm[2] - 2) - 1e-9 && l[1] <= LEAST[1] + FRAME[1] + 1e-9;
+            if (!fits || !right) wrong.add(at + (fits ? "" : ", past the work area") + (right ? "" : ", not the least the work area holds"));
         }
         check("fixture: one of the screens leaves less than the least and its frame (1920 x 1080 at 200%, under its taskbar)", clamped);
+        check("fixture: the work area of 820 px at 150%, given as 547, or as its fraction rounded up, is " + (int) Math.ceil(547 * 1.5) + " px again, a px past it",
+                Math.ceil(ROUNDED[0][4] * ROUNDED[0][2]) > ROUNDED[0][1] && Math.ceil(Math.ceil(ROUNDED[1][4]) * ROUNDED[1][2]) > ROUNDED[1][1]);
         check("the window's least on each screen, its taskbar left out and a window's frame round the scene: the scene " + (int) LEAST[0] + " x " + (int) LEAST[1]
-                + " and the frame where the screen holds them, else the screen's visual bounds, never past them in logical or physical px: " + table, wrong.isEmpty(), wrong.toString());
+                + " and the frame where the work area holds them, else within 2 px of that area, never past it in logical px or in the physical px Stage sends: " + table, wrong.isEmpty(), wrong.toString());
 
         List<javafx.geometry.Rectangle2D> pair = List.of(new javafx.geometry.Rectangle2D(0, 0, 1920, 1080), new javafx.geometry.Rectangle2D(1920, 0, 1366, 768));
         int[] on = {LeastWindow.holding(pair, 2000, 100, 1000, 600), LeastWindow.holding(pair, 1000, 100, 1000, 600), LeastWindow.holding(pair, 1500, 100, 1000, 600), LeastWindow.holding(pair, -5000, 0, 1000, 600)};
@@ -1448,14 +1456,22 @@ public class FirstHourCheck {
                 + " across both, more on the first, the first, and more on the second, the second; on neither, none (the primary's room)", java.util.Arrays.equals(on, new int[] {1, 0, 1, -1}), java.util.Arrays.toString(on));
 
         double[][] visuals = {{1366, 768 - TASKBAR}, {960, 540 - TASKBAR}, {1920, 1080 - TASKBAR}};
-        double[][] r = FirstHourBench.leastFollows(visuals);
-        java.util.function.IntFunction<Boolean> least = i -> Math.abs(r[i][0] - Math.min(LEAST[0], visuals[Math.min(i, 2)][0])) < 1e-9 && Math.abs(r[i][1] - Math.min(LEAST[1], visuals[Math.min(i, 2)][1])) < 1e-9;
+        double[][] r = FirstHourBench.leastFollows(visuals, FRAME);
+        int[] in = {0, 1, 0, 1, 2, 2, 1, 0};
+        java.util.function.IntFunction<Boolean> least = i -> Math.abs(r[i][0] - Math.min(LEAST[0] + FRAME[0], visuals[in[i]][0])) < 1e-9 && Math.abs(r[i][1] - Math.min(LEAST[1] + FRAME[1], visuals[in[i]][1])) < 1e-9;
+        java.util.function.IntFunction<Boolean> agreed = i -> r[i][5] == r[i][0] && r[i][6] == r[i][1];
         String readings = java.util.Arrays.deepToString(r);
-        check("a stage LeastWindow keeps, shown on 1366 x 768 at 100%, has the least " + (int) LEAST[0] + " x " + (int) LEAST[1], least.apply(0), readings);
-        check("...moved onto 1920 x 1080 at 200%, its least follows: that screen's " + (int) visuals[1][0] + " x " + (int) visuals[1][1], least.apply(1), readings);
-        check("...rescaled to 200% onto 3840 x 2160, it follows again: " + (int) LEAST[0] + " x " + (int) LEAST[1], least.apply(2) && r[2][3] == 2, readings);
+        String full = (int) (LEAST[0] + FRAME[0]) + " x " + (int) (LEAST[1] + FRAME[1]);
+        check("a stage LeastWindow keeps, its scale set to 100% and a frame of " + (int) FRAME[0] + " x " + (int) FRAME[1] + " round its scene, shown on 1366 x 768: its least is the scene "
+                + (int) LEAST[0] + " x " + (int) LEAST[1] + " and the frame, " + full, least.apply(0) && r[0][3] == 1, readings);
+        check("...moved onto a 960 x 540 screen, its least follows, " + (int) visuals[1][0] + " x " + (int) visuals[1][1] + " under the taskbar, and the window shrunk to it, its scene with it (fixture)",
+                least.apply(1) && agreed.apply(1) && least.apply(3) && agreed.apply(3) && least.apply(6) && agreed.apply(6), readings);
+        check("...moved back onto 1366 x 768, the window grows once, to " + full + ": the frame is not read from a stage grown before its scene (REV-TOUR2 delta 12)", least.apply(2), readings);
+        check("...shrunk again and rescaled to 200% onto 3840 x 2160, from the 100% set at the start, it follows: " + full, least.apply(4) && r[4][3] == 2, readings);
         check("...and rescaled to 100% there, the least the same in logical px, it is sent again (JavaFX sends a least only as it changes, in the scale of that moment)",
-                least.apply(3) && r[3][3] == 1 && r[3][2] > r[2][2], readings);
+                least.apply(5) && r[5][3] == 1 && r[5][2] > r[4][2], readings);
+        check("...shrunk again and moved back with its room read mid-change, the frame the stage less its scene: the room is read twice at most and the least stops short of"
+                + " the screen's edge, not raised a frame at a time up to it", r[7][4] <= 2 && r[7][0] < visuals[0][0], readings);
 
         double[] room = b.leastRoom();
         check("fixture: the screen the game's window is on holds the least and the window's frame (" + java.util.Arrays.toString(room) + ")", room[0] >= LEAST[0] + room[2] && room[1] >= LEAST[1] + room[3]);
@@ -1463,6 +1479,11 @@ public class FirstHourCheck {
         double[] got = b.windowSize();
         check("the game's window goes no smaller than its least: asked for a scene of " + (int) (LEAST[0] - 160) + " x " + (int) (LEAST[1] - 90) + ", the scene, what the player sees, is "
                 + (int) LEAST[0] + " x " + (int) LEAST[1], Math.abs(got[0] - LEAST[0]) < .5 && Math.abs(got[1] - LEAST[1]) < .5, java.util.Arrays.toString(got));
+    }
+
+    /** A length as it reads: whole where it is whole, else to two places. */
+    static String fmt(double v) {
+        return Math.abs(v - Math.rint(v)) < 1e-9 ? String.valueOf((long) Math.rint(v)) : String.format("%.2f", v);
     }
 
     /** The middle of a ring's opening a card never covers where a place leaves it free: FirstHourBench.pressRoom() square round its centre, or the opening where smaller. */

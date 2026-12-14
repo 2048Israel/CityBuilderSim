@@ -1623,11 +1623,9 @@ public final class FirstHourBench {
         });
     }
 
-    /** The frame round the scene: how much wider and taller the stage is than its scene (none on a bench's undecorated stage). */
+    /** The frame round the scene, as LeastWindow reads it (none on a bench's undecorated stage). */
     private double[] frame() {
-        Scene sc = stage.getScene();
-        boolean framed = sc != null && stage.getWidth() > 0 && sc.getWidth() > 0;
-        return framed ? new double[] {Math.max(0, stage.getWidth() - sc.getWidth()), Math.max(0, stage.getHeight() - sc.getHeight())} : new double[2];
+        return LeastWindow.frameOf(stage);
     }
 
     /** The room LeastWindow reads for this window: the visual bounds of the screen it is on {wide, high}, then its frame {wide, high} (logical px). */
@@ -1639,43 +1637,98 @@ public final class FirstHourBench {
     }
 
     /**
-     * LeastWindow on a stage of its own, over rooms given here, the stage moved and rescaled as a window moved between screens is
-     * (REV-TOUR2 delta 11). The steps: shown in visuals[0] at the stage's own scale; moved a pixel, onto visuals[1]; rescaled to
-     * 2, onto visuals[2]; rescaled to 1, on visuals[2] still. One row a step: the stage's least {wide, high}, how many times its
-     * least width has been set, and its output scale. The scale is changed as a move between screens changes it, through
-     * JavaFX's own WindowHelper.notifyScaleChanged (FrameBench's way to WindowHelper).
+     * LeastWindow on a stage of its own, over rooms given here with this frame round the scene, the stage moved and rescaled as
+     * a window moved between screens is (REV-TOUR2 delta 11, 12). The steps, the scale first set to 1: shown in visuals[0];
+     * moved onto visuals[1] and shrunk to its least there; moved back onto visuals[0]; shrunk on visuals[1] again; rescaled to
+     * 2, onto visuals[2]; rescaled to 1 there; shrunk on visuals[1] again; moved back onto visuals[0] with the room read
+     * mid-change (its frame the stage less its scene, as delta 12 found it). One row a step: the stage's least {wide, high} as the step leaves it, how many times its least width
+     * has been set, its output scale, how many times the room was read in the step, then its scene {wide, high} once a pulse has
+     * resized it. The scale is changed as a move between screens changes it, through JavaFX's own WindowHelper.notifyScaleChanged
+     * (FrameBench's way to WindowHelper).
      */
-    public static double[][] leastFollows(double[][] visuals) throws Exception {
-        return FollowBench.fx(() -> {
-            Stage s = new Stage();
-            s.initStyle(StageStyle.UNDECORATED);
-            s.setOpacity(0);
-            s.setScene(new Scene(new VBox(), 1000, 700));
-            s.setX(-5000);
-            s.setY(0);
-            javafx.geometry.Rectangle2D[] room = {new javafx.geometry.Rectangle2D(0, 0, visuals[0][0], visuals[0][1])};
-            int[] sets = {0};
-            s.minWidthProperty().addListener((o, was, now) -> sets[0]++);
-            new LeastWindow(s, st -> new LeastWindow.Room(room[0], st.getOutputScaleX(), st.getOutputScaleY(), 0, 0));
-            java.lang.reflect.Method rescale = Class.forName("com.sun.javafx.stage.WindowHelper").getMethod("notifyScaleChanged", javafx.stage.Window.class, double.class, double.class);
-            List<double[]> rows = new ArrayList<>();
-            Runnable reading = () -> rows.add(new double[] {s.getMinWidth(), s.getMinHeight(), sets[0], s.getOutputScaleX()});
-            try {
+    public static double[][] leastFollows(double[][] visuals, double[] frame) throws Exception {
+        java.lang.reflect.Method rescale = Class.forName("com.sun.javafx.stage.WindowHelper").getMethod("notifyScaleChanged", javafx.stage.Window.class, double.class, double.class);
+        javafx.geometry.Rectangle2D[] room = {new javafx.geometry.Rectangle2D(0, 0, visuals[0][0], visuals[0][1])};
+        int[] sets = {0}, reads = {0};
+        boolean[] midway = {false};
+        Stage s = FollowBench.fx(() -> {
+            Stage st = new Stage();
+            st.initStyle(StageStyle.UNDECORATED);
+            st.setOpacity(0);
+            st.setScene(new Scene(new VBox(), 1000, 700));
+            st.setX(-5000);
+            st.setY(0);
+            st.minWidthProperty().addListener((o, was, now) -> sets[0]++);
+            new LeastWindow(st, w -> {
+                reads[0]++;
+                double[] f = midway[0] ? new double[] {Math.max(0, w.getWidth() - w.getScene().getWidth()), Math.max(0, w.getHeight() - w.getScene().getHeight())} : LeastWindow.frameOf(w);
+                return new LeastWindow.Room(room[0], w.getOutputScaleX(), w.getOutputScaleY(), f[0] + frame[0], f[1] + frame[1]);
+            });
+            return st;
+        });
+        Callable<Void> shrink = () -> {
+            room[0] = new javafx.geometry.Rectangle2D(0, 0, visuals[1][0], visuals[1][1]);
+            s.setX(s.getX() + 1);
+            s.setWidth(s.getMinWidth());
+            s.setHeight(s.getMinHeight());
+            return null;
+        }, grow = () -> {
+            room[0] = new javafx.geometry.Rectangle2D(0, 0, visuals[0][0], visuals[0][1]);
+            s.setX(s.getX() + 1);
+            return null;
+        };
+        List<double[]> rows = new ArrayList<>();
+        try {
+            leastStep(s, rows, sets, reads, () -> {
                 s.show();
-                reading.run();
-                room[0] = new javafx.geometry.Rectangle2D(0, 0, visuals[1][0], visuals[1][1]);
-                s.setX(s.getX() + 1);
-                reading.run();
+                rescale.invoke(null, s, 1.0, 1.0);
+                return null;
+            });
+            leastStep(s, rows, sets, reads, shrink);
+            leastStep(s, rows, sets, reads, grow);
+            leastStep(s, rows, sets, reads, shrink);
+            leastStep(s, rows, sets, reads, () -> {
                 room[0] = new javafx.geometry.Rectangle2D(0, 0, visuals[2][0], visuals[2][1]);
                 rescale.invoke(null, s, 2.0, 2.0);
-                reading.run();
+                return null;
+            });
+            leastStep(s, rows, sets, reads, () -> {
                 rescale.invoke(null, s, 1.0, 1.0);
-                reading.run();
-            } finally {
+                return null;
+            });
+            leastStep(s, rows, sets, reads, shrink);
+            leastStep(s, rows, sets, reads, () -> {
+                midway[0] = true;
+                try {
+                    return grow.call();
+                } finally {
+                    midway[0] = false;
+                }
+            });
+        } finally {
+            FollowBench.fx(() -> {
                 s.hide();
-            }
-            return rows.toArray(double[][]::new);
+                return null;
+            });
+        }
+        return rows.toArray(double[][]::new);
+    }
+
+    /** One of leastFollows' steps: the step, its row, then the scene once a pulse has resized it to the stage (three seconds at most). */
+    private static void leastStep(Stage s, List<double[]> rows, int[] sets, int[] reads, Callable<Void> step) throws Exception {
+        double[] row = FollowBench.fx(() -> {
+            reads[0] = 0;
+            step.call();
+            return new double[] {s.getMinWidth(), s.getMinHeight(), sets[0], s.getOutputScaleX(), reads[0], 0, 0};
         });
+        rows.add(row);
+        for (int i = 0; i < 150; i++) {
+            double[] now = FollowBench.fx(() -> new double[] {s.getScene().getWidth(), s.getScene().getHeight(), s.getWidth(), s.getHeight()});
+            row[5] = now[0];
+            row[6] = now[1];
+            if (now[0] == now[2] && now[1] == now[3]) return;
+            Thread.sleep(20);
+        }
     }
 
     /** The window as it stands, as a PNG named for the card, into this folder (the notes' pictures). */

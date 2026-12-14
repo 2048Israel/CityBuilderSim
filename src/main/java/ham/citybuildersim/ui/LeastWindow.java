@@ -17,7 +17,9 @@ import java.util.function.Function;
  * WHY: REV-TOUR2 delta 11. The least was read once, from the primary screen, and set as the stage's size. JavaFX turns a stage's
  * least into physical px when it is set (WindowStage.setMinimumSize) and never again, so a window moved from a 200% screen to a
  * 100% one kept a 1920 x 1080 physical least on a 1366 x 768 screen. And a stage's size counts its frame and title bar, which the
- * player does not see.
+ * player does not see. Delta 12: that frame, read as the stage less its scene, was read while the window grew to its least, when
+ * the stage's size has changed and the scene's not yet, so each read asked for a frame more, up to the screen's edge; and a
+ * least of the screen's visual bounds could be a physical px past its work area, which JavaFX gives in whole logical px.
  */
 public final class LeastWindow {
 
@@ -28,12 +30,23 @@ public final class LeastWindow {
     public record Room(Rectangle2D visual, double scaleX, double scaleY, double frameW, double frameH) {}
 
     /**
-     * The stage's least in a room: the scene WIDE x HIGH with the frame round it, or the screen's visual bounds where they are
-     * smaller; {wide, high} in logical px, then {wide, high} in physical px, as JavaFX sends them to the native window.
+     * The stage's least in a room: the scene WIDE x HIGH with the frame round it, or what the screen's visual bounds hold (cap)
+     * where that is smaller; {wide, high} in logical px, then {wide, high} in physical px as JavaFX sends them to the native
+     * window: Stage rounds the logical px up, WindowStage the scaled ones.
      */
     public static double[] least(Room r) {
-        double w = Math.min(WIDE + r.frameW(), r.visual().getWidth()), h = Math.min(HIGH + r.frameH(), r.visual().getHeight());
-        return new double[] {w, h, Math.ceil(w * r.scaleX()), Math.ceil(h * r.scaleY())};
+        double w = Math.min(WIDE + r.frameW(), cap(r.visual().getWidth(), r.scaleX())), h = Math.min(HIGH + r.frameH(), cap(r.visual().getHeight(), r.scaleY()));
+        return new double[] {w, h, Math.ceil(Math.ceil(w) * r.scaleX()), Math.ceil(Math.ceil(h) * r.scaleY())};
+    }
+
+    /**
+     * The most of a screen's visual length a least may take: whole logical px whose physical px stay inside the work area. JavaFX
+     * gives the length in whole logical px, rounded up or to the nearest (an 820 px work height at 150% is 547, which is 821 px
+     * again), so the work area is taken as the fewest physical px that length can stand for.
+     */
+    public static double cap(double visual, double scale) {
+        double physical = Math.floor((visual - 1) * scale) + 1;
+        return Math.floor(physical / scale + 1e-9);
     }
 
     /** Which of these screens' bounds holds the most of a window at x, y, w wide and h high: its index, or -1 where none holds any of it. */
@@ -51,21 +64,32 @@ public final class LeastWindow {
         return at;
     }
 
-    /** The room of the screen the stage is on (the one holding the most of it, else the primary), at the stage's own output scale, with the frame its scene leaves. */
+    /** The room of the screen the stage is on (the one holding the most of it, else the primary), at the stage's own output scale, with its frame. */
     public static Room roomOf(Stage s) {
         List<Screen> screens = Screen.getScreens();
         int at = holding(screens.stream().map(Screen::getBounds).toList(), s.getX(), s.getY(), s.getWidth(), s.getHeight());
         Screen on = at < 0 ? Screen.getPrimary() : screens.get(at);
+        double[] frame = frameOf(s);
+        return new Room(on.getVisualBounds(), s.getOutputScaleX(), s.getOutputScaleY(), frame[0], frame[1]);
+    }
+
+    /**
+     * The frame round a shown stage's scene {wide, high}, from where the scene lies in the window: its left edge twice across
+     * (the side borders), its top and that edge down (the title bar and the borders). The offset holds while the window is
+     * resized; the stage's size less the scene's does not, the stage's changing at once and the scene's after the native window.
+     */
+    public static double[] frameOf(Stage s) {
         Scene scene = s.getScene();
-        boolean framed = scene != null && s.getWidth() > 0 && scene.getWidth() > 0;
-        return new Room(on.getVisualBounds(), s.getOutputScaleX(), s.getOutputScaleY(),
-                framed ? Math.max(0, s.getWidth() - scene.getWidth()) : 0, framed ? Math.max(0, s.getHeight() - scene.getHeight()) : 0);
+        if (scene == null || !s.isShowing()) return new double[2];
+        double x = Math.max(0, scene.getX()), y = Math.max(0, scene.getY());
+        return new double[] {2 * x, y + x};
     }
 
     private final Stage stage;
     private final Function<Stage, Room> rooms;
     private final InvalidationListener look = o -> apply();
     private Room applied;
+    private boolean applying, again;
 
     /** The least kept on this stage from now on, from the screen it is on. */
     public static LeastWindow keep(Stage stage) {
@@ -84,8 +108,8 @@ public final class LeastWindow {
         stage.outputScaleYProperty().addListener(look);
         stage.sceneProperty().addListener((o, was, now) -> {
             if (was != null) {
-                was.widthProperty().removeListener(look);
-                was.heightProperty().removeListener(look);
+                was.xProperty().removeListener(look);
+                was.yProperty().removeListener(look);
             }
             hook(now);
             apply();
@@ -98,15 +122,36 @@ public final class LeastWindow {
 
     private void hook(Scene scene) {
         if (scene == null) return;
-        scene.widthProperty().addListener(look);
-        scene.heightProperty().addListener(look);
+        scene.xProperty().addListener(look);
+        scene.yProperty().addListener(look);
     }
 
     /**
-     * The least set again where the window's room has changed. On a change of scale it is sent to the native window again even
-     * where it is the same in logical px: JavaFX sends a least only when its value changes, in the scale of that moment.
+     * The least set again where the window's room has changed. A change the setting makes itself (the window grown to its least)
+     * is read once after it, never inside it.
      */
     void apply() {
+        if (applying) {
+            again = true;
+            return;
+        }
+        applying = true;
+        try {
+            for (int pass = 0; pass < 2; pass++) {
+                again = false;
+                write();
+                if (!again) break;
+            }
+        } finally {
+            applying = false;
+        }
+    }
+
+    /**
+     * The least for the room as it stands. On a change of scale it is sent to the native window again even where it is the same
+     * in logical px: JavaFX sends a least only when its value changes, in the scale of that moment.
+     */
+    private void write() {
         Room r = rooms.apply(stage);
         if (r.equals(applied)) return;
         boolean rescaled = applied != null && (applied.scaleX() != r.scaleX() || applied.scaleY() != r.scaleY());
