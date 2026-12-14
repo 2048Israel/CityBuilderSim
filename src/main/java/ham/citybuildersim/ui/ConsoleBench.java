@@ -1460,7 +1460,7 @@ public final class ConsoleBench {
                 press(bench, () -> console(bench).card, "Buy back");
                 checks.that("Buy back on the debt-card piece selects that exact paper over the map", "ground".equals(bench.mode())
                         && bench.read(() -> bench.ui().financesScreen.closing == paper && console(bench).showingCard()
-                                && bench.ui().financesScreen.closeFaceText.isBlank() && bench.ui().financesScreen.closeMaxText.isBlank()));
+                                && bench.ui().financesScreen.closeFace.text().isBlank() && bench.ui().financesScreen.closeMaxText.isBlank()));
                 pressNamed(bench, () -> console(bench).card, BottomConsole.CLOSE);
                 checks.that("closing the buyback leaves the map on show", "ground".equals(bench.mode()) && !bench.read(() -> console(bench).showingCard()));
             }

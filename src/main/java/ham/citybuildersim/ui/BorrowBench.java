@@ -265,9 +265,9 @@ public final class BorrowBench {
     /** ...and let go, on the same button: whether it booked - the amount asked is spent. */
     public boolean handUp() throws Exception {
         boolean did = fx(() -> {
-            if (held == null || !(ui.financesScreen.borrowAsk > 0)) return false;
+            if (held == null || !(ui.financesScreen.borrowAsk.amount() > 0)) return false;
             javafx.event.Event.fireEvent(held, hand(held, javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
-            return ui.financesScreen.borrowAsk == 0;
+            return ui.financesScreen.borrowAsk.amount() == 0;
         });
         fx(() -> null);
         return did;
@@ -341,18 +341,18 @@ public final class BorrowBench {
         act(() -> {
             BorrowScreen s = ui.financesScreen.borrowScreen;
             ui.financesScreen.borrowCap = ask.cap();
-            s.setAmount(0);
+            s.setAmount(ham.citybuildersim.MoneyDraft.NONE);
             s.pickMoney(ask.money());
             s.pickKind(ask.kind());
             s.pickTerm(ask.term());
             s.pickCallable(ask.callable());
             s.pickHold(ask.hold());
-            s.setAmount(ask.amount());
+            s.setAmount(ui.game.draft(ask.amount()));
         });
     }
 
     /** The amount set to the last bit, the choices as they stand: no box can write it. */
-    public void amount(double thousands) throws Exception { act(() -> ui.financesScreen.borrowScreen.setAmount(thousands)); }
+    public void amount(double thousands) throws Exception { act(() -> ui.financesScreen.borrowScreen.setAmount(ui.game.draft(thousands))); }
 
     /** The highest yield the player takes, set as the cap's chips set it. */
     public void cap(Auction.Cap cap) throws Exception { act(() -> { ui.financesScreen.borrowCap = cap; ui.redraw(); }); }
@@ -363,16 +363,16 @@ public final class BorrowBench {
     /** The money typed and not yet sent, as a hand leaves it (REV-CUR1 13, delta 2 4): a Borrow ask and its typing, a Trade amount, a staged Policy lever, the fund's transfer, ticket and loans, and a buyback's face and limit. */
     public void draft(double thousands) throws Exception {
         act(() -> {
-            ui.financesScreen.borrowAsk = thousands;
+            ui.financesScreen.borrowAsk = ui.game.draft(thousands);
             ui.financesScreen.askTyped = "123";
             ui.financesScreen.askTypedOver = thousands;
             ui.financesScreen.askRefused = "not an amount";
-            ui.tradeScreen.tradeExchange = thousands;
+            ui.tradeScreen.tradeExchange = ui.game.draft(thousands);
             ui.policyScreen.stage("fare", 1);
-            ui.financesScreen.fundAsk = thousands;
-            ui.financesScreen.fundScreen.amount = thousands;
-            ui.financesScreen.fundScreen.loansAmount = thousands;
-            ui.financesScreen.closeFaceText = "123";
+            ui.financesScreen.fundAsk = ui.game.draft(thousands);
+            ui.financesScreen.fundScreen.amount = ui.game.draft(thousands);
+            ui.financesScreen.fundScreen.loansAmount = ui.game.draft(thousands);
+            ui.financesScreen.closeFace = new FinancesScreen.FaceDraft("123", ui.game.moneyEpoch());
             ui.financesScreen.closeMaxText = "99";
         });
     }
@@ -382,9 +382,9 @@ public final class BorrowBench {
                          double fundAsk, double ticket, double loans, String face, String limit) { }
 
     public Drafts drafts() throws Exception {
-        return fx(() -> new Drafts(ui.financesScreen.borrowAsk, ui.financesScreen.askTyped, ui.financesScreen.askRefused,
-                ui.tradeScreen.tradeExchange, ui.policyScreen.isStaged("fare"), ui.financesScreen.fundAsk, ui.financesScreen.fundScreen.amount,
-                ui.financesScreen.fundScreen.loansAmount, ui.financesScreen.closeFaceText, ui.financesScreen.closeMaxText));
+        return fx(() -> new Drafts(ui.financesScreen.borrowAsk.amount(), ui.financesScreen.askTyped, ui.financesScreen.askRefused,
+                ui.tradeScreen.tradeExchange.amount(), ui.policyScreen.isStaged("fare"), ui.financesScreen.fundAsk.amount(), ui.financesScreen.fundScreen.amount.amount(),
+                ui.financesScreen.fundScreen.loansAmount.amount(), ui.financesScreen.closeFace.text(), ui.financesScreen.closeMaxText));
     }
 
     /**
@@ -451,7 +451,7 @@ public final class BorrowBench {
                 f.openSecurity(key);
                 f.buy = true;
                 f.byAmount = true;
-                f.amount = amount;
+                f.amount = ui.game.draft(amount);
                 f.review = true;
                 ui.redraw();
             });
@@ -569,6 +569,109 @@ public final class BorrowBench {
         });
         settle();
         return new int[] { from, to };
+    }
+
+    /* ----- a sum put back after a reform (REV-CUR1 delta 4) ----- */
+
+    /**
+     * Each press that puts a sum back, held while the next month's reform lands and let go on the page drawn before it: Borrow's "a
+     * month's spending" preset, the fund ticket's "by quantity" and "by amount", its "Pay in" link and the vault's first step to cover; null where it is
+     * not on show, else the money's epoch at the press and at the release.
+     */
+    public int[] holdPreset() throws Exception { return holdAcrossReform(null, BorrowBench::monthPreset); }
+    public int[] holdByQuantity() throws Exception { return holdAcrossReform(null, BorrowBench::byQuantity); }
+    public int[] holdByAmount() throws Exception { return holdAcrossReform(null, BorrowBench::byAmount); }
+    public int[] holdPayIn() throws Exception { return holdAcrossReform(null, BorrowBench::payInLink); }
+    public int[] holdVaultStep() throws Exception { return holdAcrossReform(null, BorrowBench::vaultStep); }
+    /** The same presses let go at once, in the money they were drawn in: whether each was on show. */
+    public boolean pressPreset() throws Exception { return pressOn(null, BorrowBench::monthPreset); }
+    public boolean pressByAmount() throws Exception { return pressOn(null, BorrowBench::byAmount); }
+    public boolean pressPayIn() throws Exception { return pressOn(null, BorrowBench::payInLink); }
+    public boolean pressVaultStep() throws Exception { return pressOn(null, BorrowBench::vaultStep); }
+
+    private static boolean monthPreset(Node n) {
+        return n instanceof javafx.scene.layout.HBox h && h.getOnMouseClicked() != null
+                && h.getChildren().stream().anyMatch(k -> k instanceof Labeled l && "a month's spending".equals(l.getText()));
+    }
+    private static boolean byQuantity(Node n) { return n instanceof Button b && "by quantity".equals(b.getText()); }
+    private static boolean byAmount(Node n) { return n instanceof Button b && "by amount".equals(b.getText()); }
+    private static boolean payInLink(Node n) {
+        return n instanceof javafx.scene.layout.HBox h && h.getOnMouseClicked() != null
+                && h.getChildren().stream().anyMatch(k -> k instanceof Labeled l && "Pay in".equals(l.getText()));
+    }
+    private static boolean vaultStep(Node n) {
+        return n instanceof Labeled l && l.getOnMouseClicked() != null && l.getText() != null && l.getText().startsWith("to ") && l.getText().contains(" months  ");
+    }
+
+    /** Whether the vault's step to cover is on show. */
+    public boolean vaultStepShown() throws Exception { return fx(() -> first(null, BorrowBench::vaultStep) != null); }
+
+    /** Trade's vault page, where the steps to cover are. */
+    public void vaultPage() throws Exception { act(() -> { ui.tradeScreen.open(TradeScreen.VAULT); ui.redraw(); }); }
+
+    /** The fund's ticket on a security, buying by amount, by amount or by quantity, at its first press or at its review: whether its button is on show. */
+    public boolean fundTicket(String key, double figure, boolean byAmount, boolean review) throws Exception {
+        act(() -> {
+            ui.financesScreen.open(FundScreen.AREA, null, null);
+            FundScreen f = ui.financesScreen.fundScreen;
+            f.openSecurity(key);
+            f.buy = true;
+            f.byAmount = byAmount;
+            f.amount = ui.game.draft(figure);
+            f.review = review;
+            ui.redraw();
+        });
+        return fx(() -> first(null, BorrowBench::ticketPress) != null);
+    }
+
+    /** The fund ticket's button pressed as a click presses it, whatever it says: whether it was on show. */
+    public boolean pressTicket() throws Exception { return pressOn(null, BorrowBench::ticketPress); }
+
+    /** What the fund ticket's button says now, or null. */
+    public String ticketSays() throws Exception {
+        return fx(() -> { Node n = first(null, BorrowBench::ticketPress); return n == null ? null : ((Pieces.ActionButton) n).press().main(); });
+    }
+
+    private static boolean ticketPress(Node n) {
+        if (!(n instanceof Pieces.ActionButton b) || b.press() == null || b.press().main() == null) return false;
+        String m = b.press().main();
+        return m.startsWith("Place it:") || m.startsWith("Review:") || m.equals("Choose an amount") || m.startsWith("The fund's free cash is");
+    }
+
+    /** Whether the fund's order is at its review. */
+    public boolean fundReview() throws Exception { return fx(() -> ui.financesScreen.fundScreen.review); }
+
+    /**
+     * Policy's wage floor dial pressed, dragged two steps and held while the next month's reform lands - as Space pressed mid-drag runs
+     * the clock - then let go (REV-CUR1 delta 4, 6): the epochs at the press and the release, and 1 if a floor stands staged; null with no dial.
+     */
+    public int[] holdFloorAcrossReform() throws Exception {
+        javafx.scene.control.Slider[] at = {null};
+        act(() -> { ui.policyScreen.open(PolicyScreen.WAGES, PolicyScreen.FLOOR_PAGE); ui.redraw(); });
+        int from = fx(() -> {
+            FrameBench.walk(scene(), n -> { if (at[0] == null && n instanceof javafx.scene.control.Slider s && PagePictures.shown(s)) at[0] = s; });
+            if (at[0] == null) return -1;
+            javafx.scene.control.Slider s = at[0];
+            javafx.event.Event.fireEvent(s, hand(s, javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
+            double by = 2 * s.getBlockIncrement();
+            s.setValueChanging(true);
+            s.setValue(s.getValue() + by <= s.getMax() ? s.getValue() + by : s.getValue() - by);
+            return ui.game.moneyEpoch();
+        });
+        if (at[0] == null) return null;
+        clock(topSpeed());
+        for (int k = 0; k < 400 && fx(() -> ui.game.moneyEpoch()) == from; k++) Thread.sleep(25);
+        int to = fx(() -> {
+            // Space pressed with the thumb still held: the clock stops and the page is drawn again under the hand (UserInterface's key filter).
+            at[0].requestFocus();
+            javafx.event.Event.fireEvent(at[0], new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_PRESSED, " ", " ", javafx.scene.input.KeyCode.SPACE, false, false, false, false));
+            ui.clockRunning = false;
+            at[0].setValueChanging(false);
+            javafx.event.Event.fireEvent(at[0], hand(at[0], javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
+            return ui.game.moneyEpoch();
+        });
+        settle();
+        return new int[] { from, to, fx(() -> ui.policyScreen.isStaged("floor") ? 1 : 0) };
     }
 
     /** What one more draw in the same month sets again on the docked quote, or on the ticket (KeptBench.redrawSets()): a line each, none where it sets nothing. */

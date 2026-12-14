@@ -42,6 +42,8 @@ import java.util.TreeMap;
  *      auctions' faces scale; an action drawn before the reform is refused with one notice (Game.inMoneyOf());
  *      and the twins' window flags a parting in every month the playtest holds, the year's last too.
  *  12. another nation's money dropping alone leaves the money's epoch, so nothing typed is refused; the yen's raises it.
+ *  13. every money-moving call a screen makes takes its sum as a draft (REV-CUR1 delta 4): one drawn before a reform moves
+ *      nothing - the fund, the vault, Borrow, the funding quote and its pair, a buyback - and the inbox says why.
  */
 public class MoneyReformCheck {
 
@@ -174,6 +176,7 @@ public class MoneyReformCheck {
         playtestSites();
         twinWindow();
         foreignAlone();
+        modelGates();
 
         out.println();
         if (fails == 0) {
@@ -414,6 +417,68 @@ public class MoneyReformCheck {
             assertTrue("...and the money's epoch stayed, so a press drawn before it goes through", kept);
             assertTrue("fixture: the yen dropped four zeros", yen);
             assertTrue("...and the epoch rose by one, so a press drawn in the old yen is refused", raised);
+        } finally {
+            System.setOut(was);
+        }
+    }
+
+    static void modelGates() {
+        out.println("\n--- 13. every money-moving call a screen makes takes its sum as a draft: one drawn before a reform moves nothing (REV-CUR1 delta 4) ---");
+        assertTrue("a draft's step keeps the older epoch of the two; a step from nothing takes its own; a step of nothing keeps the draft's",
+                new MoneyDraft(5, 1).plus(1, 2).epoch() == 1 && MoneyDraft.NONE.plus(3, 2).epoch() == 2 && new MoneyDraft(5, 1).plus(0, 2).epoch() == 1);
+        assertTrue("...and a draft stepped down to nothing is none", new MoneyDraft(5, 1).less(9, 2).equals(MoneyDraft.NONE));
+        Game g = new Game(GameFiles.scratch("money-reform-gates"));
+        PrintStream was = System.out;
+        System.setOut(new PrintStream(java.io.OutputStream.nullOutputStream()));
+        try {
+            g.run();
+            g.setCashForTest(Math.max(g.getCash(), 1e7));
+            g.fundPayIn(1e6);
+            MoneyDraft old = g.draft(1_000);
+            GapFunding.Quote bond = GapFunding.paper(g, GapFunding.Way.BOND, 1_000, GapFunding.defaultTerm(GapFunding.Way.BOND), Auction.Cap.DEFAULT);
+            int epoch = g.moneyEpoch();
+            g.reformCurrencyForTest(10);
+            DebtManager d = g.getDebtManager();
+            double cash = g.getCash(), free = g.fundCashFree(), principal = d.getAllPrincipal(), reserves = g.getForeignAccounts().getReservesUsd();
+            int orders = g.getFund().getHandOrders().size();
+            boolean gate = !g.current(old), now = g.current(g.draft(5)) && g.current(MoneyDraft.NONE) && g.current(new MoneyDraft(0, epoch));
+            boolean told = g.getInbox().live(Inbox.MONEY_REFUSED) != null;
+            double paidIn = g.fundPayIn(old), drawnOut = g.fundDrawOut(old);
+            boolean shares = g.fundBuyShares(0, old, Double.NaN), bonds = g.fundBuyBond(0, old, Double.NaN),
+                    packages = g.fundBuyPackages(LoanPackage.Kind.values()[0], old);
+            double bought = g.buyForeignCurrency(old, null), sold = g.sellForeignCurrency(old, null);
+            Borrowing.Booked booked = Borrowing.issue(g, old, new Borrowing.Ask("Term", null, 10, 1_000, Auction.Cap.DEFAULT, false, false), null);
+            String issued = GapFunding.issue(g, bond, Auction.Cap.DEFAULT);
+            boolean[] then = {false};
+            boolean pair = GapFunding.issueThen(g, bond, Auction.Cap.DEFAULT, () -> then[0] = true);
+            boolean moved = g.getCash() != cash || g.fundCashFree() != free || d.getAllPrincipal() != principal
+                    || g.getForeignAccounts().getReservesUsd() != reserves || g.getFund().getHandOrders().size() != orders;
+            // A line the treasury can buy back, issued in today's money and let age, and its face asked in the old.
+            GapFunding.issue(g, GapFunding.paper(g, GapFunding.Way.BOND, 1_000, GapFunding.defaultTerm(GapFunding.Way.BOND), Auction.Cap.DEFAULT), Auction.Cap.DEFAULT);
+            g.simulateMonths(2);
+            Debt line = null;
+            for (BookDesk.Line l : g.bookDesk().lines()) {
+                if (line == null && g.quoteBuybackAtRest(l.debt(), g.buybackOfferable(l.debt()), Double.NaN).takenFace() > 0) line = l.debt();
+            }
+            double before = d.getAllPrincipal();
+            Buyback.Result back = line == null ? null : g.buyBack(line, new MoneyDraft(Math.min(old.amount(), g.buybackOfferable(line)), epoch), Double.NaN);
+            double after = d.getAllPrincipal();
+            Buyback.Result control = line == null ? null : g.buyBack(line, g.draft(g.buybackOfferable(line)), Double.NaN);
+            System.setOut(was);
+            assertTrue("fixture: the reform raised the money's epoch", g.moneyEpoch() == epoch + 1);
+            assertTrue("current() refuses a sum drawn in the old money", gate);
+            assertTrue("...passes one drawn now, and nothing, which is nothing in every money", now);
+            assertTrue("...and the inbox says the money was reformed", told);
+            assertTrue("the fund's pay in and draw out of an old sum move nothing (" + paidIn + ", " + drawnOut + ")", paidIn == 0 && drawnOut == 0);
+            assertTrue("...nor do its share, bond and loan orders go in", !shares && !bonds && !packages);
+            assertTrue("the vault buys and sells nothing for an old sum (" + bought + ", " + sold + ")", bought == 0 && sold == 0);
+            assertTrue("Borrow's issue of an old sum books nothing, and says why", !booked.issued() && Borrowing.REFORMED.equals(booked.words()));
+            assertTrue("the funding quote struck before the reform issues nothing", issued == null);
+            assertTrue("...and the pair (issue, then build or buy) runs neither", !pair && !then[0]);
+            assertTrue("...and none of it moved the cash, the fund, the debt, the reserves or the orders", !moved);
+            assertTrue("fixture: a line the treasury can buy back", line != null);
+            assertTrue("a buyback of an old face takes nothing back", back != null && back.takenFace() == 0 && after == before);
+            assertTrue("fixture: the same line, its face asked in today's money, is bought back", control != null && control.takenFace() > 0);
         } finally {
             System.setOut(was);
         }

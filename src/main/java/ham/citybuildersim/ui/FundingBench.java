@@ -281,6 +281,52 @@ public final class FundingBench {
         });
     }
 
+    /* ----- a press drawn before a reform (REV-CUR1 delta 4, 1 and 2) ----- */
+
+    /** What Build's card of that way runs when pressed, as the page works it out now (its issue, then the build), for a release later. */
+    public Runnable buildAction(Map<BuildingsTemplate, Long> run, BuildingsTemplate first, GapFunding.Way way) throws Exception {
+        return fx(() -> {
+            for (BuildScreen.RunOffer o : ui.buildScreen.runOffers(run, from(first, true))) if (o.way() == way) return o.issue();
+            return null;
+        });
+    }
+
+    /** ...the land office's card of that way, or the map's (LandScreen.cardOffers(): what MapView's Buy on a loan runs). */
+    public Runnable landAction(List<Integer> ids, GapFunding.Way way, boolean map) throws Exception {
+        return fx(() -> {
+            for (LandScreen.Offer o : map ? ui.landScreen.cardOffers(ids) : ui.landScreen.offers(ids)) if (o.way() == way) return o.issue();
+            return null;
+        });
+    }
+
+    /** The land office's dollar bond (or note) paid from the vault, as the page works it out now: what its press runs, or null where it is not offered. */
+    public Runnable landDollarAction(List<Integer> ids, boolean bond) throws Exception {
+        return fx(() -> {
+            for (LandScreen.Offer o : ui.landScreen.offers(ids)) if (o.way() == null && o.name().contains(bond ? "dollar bond" : "dollar note")) return o.issue();
+            return null;
+        });
+    }
+
+    /** What carries these words does when clicked, as drawn now: the handler itself, so a page drawn again before the release does not renew it. */
+    public Runnable doorAction(String says) throws Exception {
+        return fx(() -> {
+            Node[] at = {null};
+            FrameBench.walk(ui.frame.sheet, k -> {
+                if (at[0] != null || !(k instanceof Labeled l) || !says.equals(l.getText()) || !PagePictures.shown(k)) return;
+                Node n = k;
+                while (n != null && n != ui.frame.sheet && n.getOnMouseClicked() == null) n = n.getParent();
+                if (n != null && n != ui.frame.sheet) at[0] = n;
+            });
+            if (at[0] == null) return null;
+            Node n = at[0];
+            javafx.event.EventHandler<? super MouseEvent> h = n.getOnMouseClicked();
+            return () -> h.handle(FrameBench.mouse(n, MouseEvent.MOUSE_CLICKED, false));
+        });
+    }
+
+    /** A press kept from an earlier draw let go now, as the hand lets go of it. */
+    public void letGo(Runnable press) throws Exception { act(press); }
+
     /* ----- Finances' Borrow page ----- */
 
     /** The page Finances shows: its area and page, "Borrow / At home". */

@@ -10720,6 +10720,9 @@ public class KeptCheck {
         boolean reformed;
     }
 
+    /** Whether the next held dial has a reform of the city's money armed for the month that lands under the hand (REV-CUR1 delta 4, 6). */
+    static boolean reformUnderHand;
+
     /** Section 78: Policy dials write unchanged readings once, retain held identity/thumb/reading/effects through months, then stage/apply/drop and equal fresh (KP2b). */
     static void holdDial(Game g, KeptBench bench, String what, String area, String page,
                          java.util.function.Function<List<javafx.scene.control.Slider>, javafx.scene.control.Slider> pick,
@@ -10816,6 +10819,7 @@ public class KeptCheck {
             show.run();
             bench.passes();
             // (a) pressed, dragged two steps, a month lands.
+            if (reformUnderHand) g.reformTheMoneysNextMonthForTest(1);   // the page drawn again after it, the thumb held, is Space pressed mid-drag
             r.epochAt = g.moneyEpoch();
             KeptBench.press(bar);
             r.heldPressed = KeptBench.held(bar);
@@ -10880,9 +10884,12 @@ public class KeptCheck {
         check("...and the counter hears a text set by hand (" + h.control + ")", h.control == 1);
         check("a slider pressed is held", h.heldPressed);
         check("a month landing on a held slider leaves the same slider node, still held", h.sameBar && h.heldStill);
-        check("...its value still the thumb's (" + h.valueNow + ")", Math.abs(h.valueNow - h.thumb) < 1e-9);
-        check("...the reading the thumb's words (\"" + h.kept + "\", was \"" + h.dragged + "\")", h.kept.equals(h.dragged));
-        check("...Ladder.shown() the thumb's value", Math.abs(h.shown - h.thumb) < 1e-9);
+        if (reformUnderHand) check("fixture: the money reformed under the held thumb, the page drawn again while it was held (epoch " + h.epochAt + ")", h.reformed);
+        if (!h.reformed) {   // the thumb's figure under a reform is the old money's, let go at the release (below)
+            check("...its value still the thumb's (" + h.valueNow + ")", Math.abs(h.valueNow - h.thumb) < 1e-9);
+            check("...the reading the thumb's words (\"" + h.kept + "\", was \"" + h.dragged + "\")", h.kept.equals(h.dragged));
+            check("...Ladder.shown() the thumb's value", Math.abs(h.shown - h.thumb) < 1e-9);
+        }
         if (!h.takes.isEmpty()) {
             System.out.println("  what the thumb's rate takes over the city's, in dollars, each month the thumb was held: " + h.takes);
             check("fixture: a month in which the two rates' takes are a dollar apart landed on the held thumb (" + h.takes.size() + ")", Math.abs(h.takes.get(h.takes.size() - 1)) >= 1);
@@ -12052,6 +12059,15 @@ public class KeptCheck {
                 KeptBench.researchGrantKey(eng), true, false, null, null);
         holdDial(town, bench, "Research's medicine prize", "Research", "Research", all -> bench.researchSlider(KeptBench.researchPrizeKey(med)),
                 KeptBench.researchPrizeKey(med), true, false, null, null);
+        // REV-CUR1 delta 4, 6: the grant held again while a reform of the town's money lands, and the page drawn again under the hand, as Space
+        // pressed mid-drag draws it: the release goes to the ladder drawn in the new money, and the thumb taken in the old money lets go.
+        reformUnderHand = true;
+        try {
+            holdDial(town, bench, "Research's engineering grant, the money reformed under the hand", "Research", "Research",
+                    all -> bench.researchSlider(KeptBench.researchGrantKey(eng)), KeptBench.researchGrantKey(eng), true, false, null, null);
+        } finally {
+            reformUnderHand = false;
+        }
 
         // The sentence for each case the reads choose among, on cards made by hand so that every case is caused (the town has only some of them).
         sayCases();
@@ -14909,6 +14925,12 @@ public class KeptCheck {
         List<Integer> ids = taken > 0 ? fx(bench::landFundingIds) : found;
         check("fixture: the city cannot pay for the best plot, so its funding unfolds in its row (" + (ids == null ? "none" : ids.size() + " plot") + ")", ids != null && ids.size() == 1);
         KeptBench.Page buy = fx(bench::land);
+        double[] retaken = {0};
+        java.util.function.DoubleSupplier shortAgain = () -> {
+            double take = ids == null || g.isLandPaidFromVault() || g.landNeedsFunding(ids) ? 0 : Math.max(0, g.getCash() - g.landPriceLocal(ids) / 2);
+            if (take > 0) g.setCashForTest(g.getCash() - take);
+            return take;
+        };
         for (boolean panel : new boolean[]{false, true}) {
             final String form = panel ? " in the panel" : ", wide";
             fx(() -> {
@@ -14917,11 +14939,25 @@ public class KeptCheck {
             });
             pageKeptCaused(g, bench, buy, 111);
             if (ids == null || ids.size() != 1) continue;
+            // REV-CUR1 delta 4, 7: the pages play months, and a city that has earned the plot back draws no funding: it is put short again.
+            retaken[0] += fx(shortAgain::getAsDouble);
             KeptBench.Page funding = fx(() -> bench.withHome(bench.landFunding(ids), "Buy ground with a row's funding unfolded" + form, () -> { }));
             pageKeptCaused(g, bench, funding, 111);
             if (!panel) {
                 arrive(bench, funding);
                 pageShows(g, bench, funding, 111);
+            }
+            retaken[0] += fx(shortAgain::getAsDouble);
+            for (String way : new String[] {"bond", "bill"}) {
+                boolean open = fx(() -> {
+                    bench.landTermOpen(way);
+                    bench.drawKept(funding);
+                    boolean unfolded = bench.landTermUnfolded(way);
+                    bench.landTermOpen(null);
+                    bench.drawKept(funding);
+                    return unfolded;
+                });
+                check("fixture: the row's " + way + " term chooser opens" + form + ", so the choices below reshape a funding drawn", open);
             }
             List<Choice> terms = new ArrayList<>();
             terms.add(choice("the row's funding as stated" + form, b -> null));
@@ -14930,7 +14966,8 @@ public class KeptCheck {
             terms.add(choice("...and the term chooser shut", b -> { b.landTermOpen(null); return null; }));
             pageReshapedCaused(g, bench, funding, 111, terms);
         }
-        if (taken > 0) fx(() -> { g.setCashForTest(g.getCash() + taken); return null; });
+        double back = taken + retaken[0];
+        if (back > 0) fx(() -> { g.setCashForTest(g.getCash() + back); return null; });
         // 112: the Zoning tab, on the ground with its sector picker open, a zone's page and back - and between the tabs.
         boolean zoned = fx(() -> bench.policyZone(Sectors.AGRICULTURE, .05) & bench.policyZone(Sectors.RETAIL, .02));
         check("fixture: zones stand, so the ground's page has zones to list (" + zoned + ")", zoned);

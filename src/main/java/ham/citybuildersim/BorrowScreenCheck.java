@@ -64,6 +64,9 @@ import java.util.List;
  *  13. A REFORM UNDER A HELD PRESS refuses what was drawn in the old money (REV-CUR1 delta 3, A): the book's and the console's Buy back
  *      buy nothing and the inbox says why, the fund's Place it places nothing, the peg's step stages nothing (the last two doing their
  *      work when pressed in the money they were drawn in); and a focused buyback box holds none of the old digits.
+ *  14. A SUM PUT BACK AFTER A REFORM by a press held across it is dropped and the inbox says why (REV-CUR1 delta 4): Borrow's preset, the fund
+ *      ticket's "by amount" and "Pay in", the vault's step to cover; a reform clears the review, "Choose an amount" opens none; the wage
+ *      floor's dial, the page drawn again under the hand, stages nothing.
  */
 public class BorrowScreenCheck {
 
@@ -769,6 +772,14 @@ public class BorrowScreenCheck {
 
         out.println("--- 13. a reform under a held press refuses what was drawn in the old money ---");
         heldAcrossReform();
+        out.println("--- 14. a sum put back after a reform: a preset, the ticket's by amount, Pay in, the vault's step, the review, the floor ---");
+        // A town of its own: the sections before have dropped this one's money to its unit's ceiling (Denomination.canLop()), where no reform lands.
+        b.shut();
+        quietly(() -> {
+            g = FollowBench.fx(() -> BorrowCheck.town("borrow-screen-14"));
+            b = new BorrowBench(g);
+        });
+        putBackAcrossReform();
         b.shut();
     }
 
@@ -861,5 +872,97 @@ public class BorrowScreenCheck {
         quietly(() -> ran[0] = b.runToReform());
         check("fixture: a reform landed with the box focused", reformed(ran[0]), Arrays.toString(ran[0]));
         check("the focused box is let go: it holds none of the old digits, as the quote", "".equals(b.faceBox()), b.faceBox());
+    }
+
+    /* ----- 14. a sum put back after a reform (REV-CUR1 delta 4, 3 to 6) ----- */
+
+    /** A draw of the page on show, as the next frame makes it: a draft stale by then is dropped and the inbox says why. */
+    static void drawn() throws Exception { quietly(() -> b.change(() -> { })); }
+
+    static void putBackAcrossReform() throws Exception {
+        ready();
+        // Borrow's "a month's spending": pressed in its own money it asks that month's spending; held across a reform it asks nothing.
+        b.open(On.PANEL);
+        b.amount(0);
+        boolean pressed = b.pressPreset();
+        double asked = b.drafts().ask();
+        check("fixture: Borrow's \"a month's spending\" pressed in the money it was drawn in asks it (" + asked + ")", pressed && asked > 0);
+        b.amount(0);
+        int[] held = across(b::holdPreset);
+        drawn();
+        check("fixture: the preset held down while a reform landed", reformed(held), Arrays.toString(held));
+        check("...its release asks nothing in the old money (" + b.drafts().ask() + ")", b.drafts().ask() == 0);
+        check("...and the inbox says the money was reformed", refused());
+
+        // The fund ticket's "by amount", from a quantity: units at the order's price, worked out in the money it was drawn in.
+        if (g.fundCashFree() < 1_000) quietly(() -> b.change(() -> g.fundPayIn(Math.min(g.getCash() / 2, 1e6))));
+        String key = b.fundAtReview(g.fundCashFree() / 50);
+        check("fixture: a security the fund can buy", key != null);
+        if (key == null) return;
+        b.fundTicket(key, 10, false, false);
+        pressed = b.pressByAmount();
+        double ticket = b.drafts().ticket();
+        check("fixture: \"by amount\" pressed in the money it was drawn in turns 10 units into their price (" + ticket + ")", pressed && ticket > 0);
+        b.fundTicket(key, 10, false, false);
+        held = across(b::holdByAmount);
+        drawn();
+        check("fixture: \"by amount\" held down while a reform landed", reformed(held), Arrays.toString(held));
+        check("...its release puts back no sum in the old money (" + b.drafts().ticket() + ")", b.drafts().ticket() == 0);
+        check("...and the inbox says the money was reformed", refused());
+
+        // Its "Pay in" link: the shortfall as drawn, carried to the fund's transfer.
+        quietly(() -> b.change(() -> g.fundDrawOut(g.fundCashFree())));
+        boolean shown = b.fundTicket(key, 1_000, true, false);
+        pressed = b.pressPayIn();
+        double payIn = b.drafts().fundAsk();
+        check("fixture: with no free cash in the fund, \"Pay in\" carries the shortfall to the transfer (" + payIn + ")", shown && pressed && payIn > 0);
+        b.fundTicket(key, 1_000, true, false);
+        held = across(b::holdPayIn);
+        drawn();
+        check("fixture: \"Pay in\" held down while a reform landed", reformed(held), Arrays.toString(held));
+        check("...its release carries no shortfall in the old money (" + b.drafts().fundAsk() + ")", b.drafts().fundAsk() == 0);
+        check("...and the inbox says the money was reformed", refused());
+
+        // The vault's step to cover: the sum to buy, worked out at the draw.
+        quietly(() -> b.change(() -> {
+            g.setCurrencyRegime(ForeignAccounts.Regime.FLOAT);
+            for (int i = 0; i < 2 * ForeignAccounts.MONEY_PLURAL.length; i++) g.sellForeignCurrency(1e30);
+        }));
+        b.vaultPage();
+        check("fixture: the reserves sold, the vault offers a step to cover", b.vaultStepShown());
+        pressed = b.pressVaultStep();
+        double exchange = b.drafts().exchange();
+        check("fixture: the step pressed in the money it was drawn in opens the exchange at its sum (" + exchange + ")", pressed && exchange > 0);
+        b.vaultPage();
+        held = across(b::holdVaultStep);
+        drawn();
+        check("fixture: the vault's step held down while a reform landed", reformed(held), Arrays.toString(held));
+        check("...its release opens the exchange at no sum in the old money (" + b.drafts().exchange() + ")", b.drafts().exchange() == 0);
+        check("...and the inbox says the money was reformed", refused());
+
+        // The ticket's review (5): a reform clears the amount and the review with it; "Choose an amount" opens no review.
+        quietly(() -> b.change(() -> g.fundPayIn(Math.min(g.getCash() / 2, 1e6))));
+        key = b.fundAtReview(g.fundCashFree() / 50);
+        check("fixture: an order at its review", key != null && b.fundReview());
+        if (key == null) return;
+        int waiting = b.fundWaiting();
+        g.reformTheMoneysNextMonthForTest(1);
+        int[][] ran = {null};
+        quietly(() -> ran[0] = b.runToReform());
+        check("fixture: a reform landed with the order at its review", reformed(ran[0]), Arrays.toString(ran[0]));
+        check("a reform clears the reviewed order's amount and its review", b.drafts().ticket() == 0 && !b.fundReview(), b.ticketSays());
+        b.fundTicket(key, 0, true, true);
+        String says = b.ticketSays();
+        b.pressTicket();
+        check("fixture: an order at its review with no amount says \"Choose an amount\" (" + says + ")", "Choose an amount".equals(says));
+        check("...and the press chooses one without reviewing it (" + b.ticketSays() + ")", b.drafts().ticket() > 0 && !b.fundReview());
+        b.pressTicket();
+        check("...so the next press reviews the order and places nothing", b.fundReview() && b.fundWaiting() == waiting, b.ticketSays() + ", " + (b.fundWaiting() - waiting) + " placed");
+
+        // Policy's wage floor (6): dragged, held while a reform lands, Space pressed mid-drag draws the page again, then let go.
+        held = across(b::holdFloorAcrossReform);
+        check("fixture: the wage floor's dial held while a reform landed, the page drawn again under the hand", held != null && reformed(held),
+                Arrays.toString(held));
+        check("...its release stages no floor in the old money", held != null && held[2] == 0);
     }
 }

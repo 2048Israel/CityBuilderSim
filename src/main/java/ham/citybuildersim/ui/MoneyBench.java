@@ -131,7 +131,7 @@ public final class MoneyBench {
                     if (s.floorOpen) { s.floorMonths = 0; s.floorShare = ham.citybuildersim.VaultFloor.DEFAULT_SHARE; }
                     s.tradeBuying = !"sell".equals(state);
                     s.tradeMoney = null;
-                    s.tradeExchange = "ask".equals(state) ? Math.max(0, g.getCash()) / 3 : "sell".equals(state) ? g.getForeignAccounts().sellableReserves() / 3 : 0;
+                    s.tradeExchange = g.draft("ask".equals(state) ? Math.max(0, g.getCash()) / 3 : "sell".equals(state) ? g.getForeignAccounts().sellableReserves() / 3 : 0);
                     if ("nation".equals(at[1])) s.openNation("nothing".equals(state) ? stranger() : partner());
                     else s.open(at[1]);
                 }

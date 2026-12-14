@@ -43,6 +43,8 @@ import java.util.Map;
  *   6. More ways to borrow: its press shows Finances' Borrow page with the borrow screen's ask GapFunding.moreAsk() for the page's gap and
  *      the bond's term the dropdown names.
  *   7. The months after each press close in the money audit, to its tolerance.
+ *   8. A press drawn before a reform and let go after it (REV-CUR1 delta 4, 1 and 2): Build's, the land office's and the map's bond and
+ *      bill issue nothing and place nothing, the pair refused together, and the inbox says why; "More ways to borrow" carries no ask.
  */
 public final class FundingPageCheck {
 
@@ -116,6 +118,7 @@ public final class FundingPageCheck {
         section("5", FundingPageCheck::cashCovers);
         section("6", FundingPageCheck::more);
         section("7", FundingPageCheck::audit);
+        section("8", FundingPageCheck::reformed);
         out.printf("%nFundingPageCheck: %d assertions, %d failed%n", asserted, fails);
         System.exit(fails == 0 ? 0 : 1);
     }
@@ -188,6 +191,8 @@ public final class FundingPageCheck {
         abstract DebtQuote old(Way way) throws Exception;
         /** Whether another short order is refused, nothing booked. */
         abstract boolean refusesAnother() throws Exception;
+        /** What the card of that way runs when pressed, as the page works it out now; on the land page, `map` the map's card's (REV-CUR1 delta 4). */
+        abstract Runnable action(Way way, boolean map) throws Exception;
 
         /** Whether the page's funding is on show: Build's page is a screen of its own. */
         boolean onPage() throws Exception { return b.screen().equals(screen); }
@@ -217,6 +222,7 @@ public final class FundingPageCheck {
         @Override int[] terms() throws Exception { return b.buildTerms(); }
         @Override Way unfolded() throws Exception { return b.buildOpen(); }
         @Override GapFunding.Quote overdraft() throws Exception { return b.buildOverdraft(run); }
+        @Override Runnable action(Way way, boolean map) throws Exception { return b.buildAction(run, house, way); }
         @Override long placed() { return built(g, house); }
         @Override long total() { return ORDER; }
         @Override DebtQuote old(Way way) throws Exception {
@@ -250,6 +256,7 @@ public final class FundingPageCheck {
         @Override int[] terms() throws Exception { return b.landTerms(); }
         @Override Way unfolded() throws Exception { return b.landOpen(); }
         @Override GapFunding.Quote overdraft() throws Exception { return b.landOverdraft(ids); }
+        @Override Runnable action(Way way, boolean map) throws Exception { return b.landAction(ids, way, map); }
         @Override long placed() { return ids.stream().filter(id -> bought(g, id)).count(); }
         @Override long total() { return ids.size(); }
         @Override DebtQuote old(Way way) {
@@ -744,6 +751,86 @@ public final class FundingPageCheck {
                 check("fixture: " + page + " " + kind + " was pressed and followed by " + MONTHS + " months", every);
             }
         }
+        return null;
+    }
+
+    /* ----- 8. a press drawn before a reform (REV-CUR1 delta 4, 1 and 2) ----- */
+
+    /** A reform of a hundred to one, the page drawn again after it, as the month's draw draws it. */
+    static void reform(Page p) throws Exception { p.b.change(() -> p.g.reformCurrencyForTest(100)); }
+
+    static boolean refusedIn(Game g) { return g.getInbox().live(Inbox.MONEY_REFUSED) != null; }
+
+    static Void reformed() throws Exception {
+        out.println("--- 8. a press drawn before a reform and let go after it issues nothing and places nothing; More ways carries no ask ---");
+        for (boolean land : new boolean[] {false, true}) {
+            for (Way way : List.of(Way.BOND, Way.BILL)) {
+                for (boolean map : land ? new boolean[] {false, true} : new boolean[] {false}) {
+                    Page p = page(land, "fp-reform-" + way + (land ? (map ? "-map" : "-land") : "-build"), .5);
+                    try {
+                        String on = p.name + (map ? ", the map's card" : "") + ", the " + way.name().toLowerCase(java.util.Locale.ROOT) + ": ";
+                        p.opens();
+                        Runnable press = p.action(way, map);
+                        check(on + "fixture: the card's press is drawn, its button live", press != null && !p.b.buttons().get(pressOf(way).ordinal()).held());
+                        if (press == null) continue;
+                        reform(p);
+                        // The city can pay outright now, so only the pair's refusal holds the order back, not the cash.
+                        p.b.change(() -> p.g.setCashForTest(p.g.getCash() + 2 * p.invoice()));
+                        check(on + "fixture: after the reform the city has the cash for the order itself", p.gap() <= 0);
+                        GapFundingCheck.Books before = p.w.books();
+                        long was = p.placed();
+                        p.b.letGo(press);
+                        check(on + "let go after the reform, it issues nothing in the old money: the books as they were", p.w.books().same(before));
+                        check(on + "...and places nothing, the pair refused together", p.placed() == was);
+                        check(on + "...and the inbox says the money was reformed", refusedIn(p.g));
+                    } finally {
+                        p.close();
+                    }
+                }
+            }
+        }
+        // The land office's dollar loans, paid from the vault: the dollar gap as drawn.
+        for (boolean bond : new boolean[] {true, false}) {
+            LandPage p = (LandPage) page(true, "fp-reform-vault-" + (bond ? "bond" : "note"), .5);
+            try {
+                String on = p.name + ", the vault's dollar " + (bond ? "bond" : "note") + ": ";
+                p.b.change(() -> {
+                    p.g.setLandPaidFromVault(true);
+                    for (int i = 0; i < 16; i++) p.g.sellForeignCurrency(1e30);
+                });
+                p.opens();
+                Runnable press = p.b.landDollarAction(p.ids, bond);
+                check(on + "fixture: the vault is short of the plots and the window abroad is open, so the loan is offered", press != null);
+                if (press == null) continue;
+                reform(p);
+                GapFundingCheck.Books before = p.w.books();
+                long was = p.placed();
+                p.b.letGo(press);
+                check(on + "let go after the reform, it issues nothing and buys nothing", p.w.books().same(before) && p.placed() == was);
+                check(on + "...and the inbox says the money was reformed", refusedIn(p.g));
+            } finally {
+                p.close();
+            }
+        }
+        bothPages("fp-reform-more", .5, p -> {
+            String on = p.name + ", More ways to borrow: ";
+            p.opens();
+            Runnable door = p.b.doorAction("More ways to borrow");
+            check(on + "fixture: the door is drawn", door != null);
+            if (door == null) return;
+            reform(p);
+            p.b.letGo(door);
+            Borrowing.Ask ask = p.b.borrowAsk();
+            check(on + "let go after the reform, it shows Finances' Borrow page", p.b.financesPage().equals("Borrow / At home"));
+            if (p instanceof LandPage) {
+                // The land office reads its gap at the press, in the money of the press.
+                Borrowing.Ask want = GapFunding.moreAsk(p.g, p.gap(), p.terms()[slot(Way.BOND)], p.cap());
+                check(on + "...the office reads the gap at the press: the ask is today's (" + ask.amount() + "), nothing refused", ask.equals(want) && !refusedIn(p.g));
+            } else {
+                check(on + "...Build's gap was drawn before the reform: no ask in the old money (" + ask.amount() + ")", ask.amount() == 0);
+                check(on + "...and the inbox says the money was reformed", refusedIn(p.g));
+            }
+        });
         return null;
     }
 }
