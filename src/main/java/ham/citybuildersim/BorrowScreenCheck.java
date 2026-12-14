@@ -67,6 +67,10 @@ import java.util.List;
  *  14. A SUM PUT BACK AFTER A REFORM by a press held across it is dropped and the inbox says why (REV-CUR1 delta 4): Borrow's preset, the fund
  *      ticket's "by amount" and "Pay in", the vault's step to cover; a reform clears the review, "Choose an amount" opens none; the wage
  *      floor's dial, the page drawn again under the hand, stages nothing.
+ *  15. THE PRESS SWEEP (REV-CUR1 delta 5): every money control the screens arm, held while a reform lands - the mouse alone, Space pressed
+ *      under the hand, an arrow let go mid-hold then Space - moves no money and puts back no sum, and its press tells the inbox why.
+ *      A button held while the page is drawn again, no reform between, runs at its release the go it was pressed with.
+ *      A key let go after the focus moved on leaves no press behind: the next click runs the go the page shows.
  */
 public class BorrowScreenCheck {
 
@@ -780,6 +784,8 @@ public class BorrowScreenCheck {
             b = new BorrowBench(g);
         });
         putBackAcrossReform();
+        out.println("--- 15. the press sweep: every money control held across a reform - the mouse alone, Space under the hand, an arrow and Space - refuses, tells, moves nothing ---");
+        pressSweep();
         b.shut();
     }
 
@@ -960,9 +966,242 @@ public class BorrowScreenCheck {
         check("...so the next press reviews the order and places nothing", b.fundReview() && b.fundWaiting() == waiting, b.ticketSays() + ", " + (b.fundWaiting() - waiting) + " placed");
 
         // Policy's wage floor (6): dragged, held while a reform lands, Space pressed mid-drag draws the page again, then let go.
-        held = across(b::holdFloorAcrossReform);
+        b.holding(BorrowBench.Hold.SPACE, null, null);
+        try {
+            held = across(b::holdFloorAcrossReform);
+        } finally {
+            b.holding(BorrowBench.Hold.MOUSE, null, null);
+        }
         check("fixture: the wage floor's dial held while a reform landed, the page drawn again under the hand", held != null && reformed(held),
                 Arrays.toString(held));
         check("...its release stages no floor in the old money", held != null && held[2] == 0);
     }
+
+    /* ----- 15. the press sweep (REV-CUR1 delta 5) ----- */
+
+    interface Shown { boolean put() throws Exception; }
+    interface Reading { double read() throws Exception; }
+
+    /**
+     * One money control of the sweep: what it is, what puts it on show (false where this city cannot), its hold, and what it must leave
+     * as the reform left it: the city's money it moves, read straight off the model, or, for a control that puts a sum back (`draft`),
+     * that sum after a draw, which is nothing.
+     */
+    record Swept(String name, Shown show, Held hold, Reading reading, boolean draft) { }
+
+    static int sweepTowns;
+
+    /** What a fixture saw, said where it fails. */
+    static String why = "";
+
+    /** A town of the sweep's own, fresh: ready, the fund with free cash, a line to buy back. */
+    static void sweepTown() throws Exception {
+        if (b != null) b.shut();
+        quietly(() -> {
+            g = FollowBench.fx(() -> BorrowCheck.town("borrow-screen-15-" + (++sweepTowns)));
+            b = new BorrowBench(g);
+        });
+        ready();
+    }
+
+    /** This town while its money has room for two more reforms (Denomination.canLop(): the reform's, and the Issue's were it let through), else a fresh one. */
+    static void roomForReforms() throws Exception {
+        if (!g.getDenomination().canLop(100)) sweepTown();
+        ready();
+    }
+
+    /** The fund with free cash to order with. */
+    static boolean fundCash() throws Exception {
+        if (g.fundCashFree() < 1_000) quietly(() -> b.change(() -> g.fundPayIn(Math.min(g.getCash() / 2, 1e6))));
+        return g.fundCashFree() > 0;
+    }
+
+    /** A line the treasury can buy back, ten-year paper issued first where the town has none, and the cash to pay for all of it. */
+    static Debt lineToBuy() throws Exception {
+        Debt line = settled();
+        if (line == null) {
+            // Paper sold lately is bought back whole or not at all until its buyers have paid (FinancesScreen.closeWhyNot()): two months on.
+            Borrowing.Ask ask = new Borrowing.Ask("Term", null, 10, Math.max(1_000, g.getCash() / 10), Auction.Cap.DEFAULT, false, false);
+            quietly(() -> b.change(() -> {
+                Borrowing.issue(g, ask, Borrowing.quote(g, ask));
+                g.simulateMonths(2);
+            }));
+            line = settled();
+        }
+        if (line == null) return null;
+        double price = g.quoteBuybackAtRest(line, g.buybackOfferable(line), Double.NaN).paid();
+        quietly(() -> b.change(() -> g.setCashForTest(Math.max(g.getCash(), 100 * price))));
+        return line;
+    }
+
+    /** The line a part of which the treasury can buy back now: holders offer it, and its buyers have paid for all of it. */
+    static Debt settled() {
+        Debt best = null;
+        double most = 0;
+        for (BookDesk.Line l : g.bookDesk().lines()) {
+            Debt d = l.debt();
+            if (d.unsettledFace() > 0 || d.getSettleDue() > 0) continue;
+            Buyback.Result q = g.quoteBuybackAtRest(d, g.buybackOfferable(d), Double.NaN);
+            if (q.takenFace() > 0 && q.paid() > most) {
+                most = q.paid();
+                best = d;
+            }
+        }
+        return best;
+    }
+
+    /** A buyback's ticket, the book's or the console's, with half the line asked by its own chip. */
+    static boolean partBuyback(boolean console) throws Exception {
+        Debt line = lineToBuy();
+        if (line == null) return false;
+        if (console) b.consoleBuyback(line); else b.bookBuyback(line);
+        boolean half = b.pressHalf();
+        why = "half " + half + ", face \"" + b.drafts().face() + "\", " + b.buyBackSays();
+        return half && !b.drafts().face().isBlank();
+    }
+
+    /** A security the fund can buy, its ticket opened. */
+    static String fundKey() throws Exception { return fundCash() ? b.fundAtReview(g.fundCashFree() / 50) : null; }
+
+    /** Prices put past where the reform unlocks (Denomination.UNLOCK_AT), as MoneyPagesCheck puts them: the reform's row has its button. */
+    static void pricesRisen() {
+        PriceIndex px = g.getPriceIndex();
+        double[] risen = px.toSaveArray();
+        int seen = Math.max(1, (int) Math.round(risen[4]));   // a town whose index has seen no month yet takes this one
+        risen[4] = seen;
+        risen[5 + Math.floorMod(seen - 1, PriceIndex.WINDOW)] = Denomination.UNLOCK_AT * 1.2;
+        px.restore(risen);
+    }
+
+    /** Each money control the screens arm, the city's money it moves or the sum it puts back. */
+    static List<Swept> swept() {
+        return List.of(
+                new Swept("Borrow's button", () -> { b.open(On.PANEL); b.amount(Math.max(1_000, g.getCash() / 20)); return b.canBorrow(On.PANEL); },
+                        () -> b.holdBorrow(), () -> g.getDebtManager().getAllPrincipal(), false),
+                new Swept("the book's Buy back, half the line asked", () -> partBuyback(false), () -> b.holdBookBuyBack(), () -> boughtBack(), false),
+                new Swept("the console's Buy back, half the line asked", () -> partBuyback(true), () -> b.holdConsoleBuyBack(), () -> boughtBack(), false),
+                new Swept("the fund's Place it", () -> fundKey() != null, () -> b.holdPlaceIt(), () -> g.getFund().getHandOrders().size(), false),
+                new Swept("the fund's Pay in", () -> { b.fundTransfer(g.getCash() / 20); return b.goShown("Pay in "); }, () -> b.holdFundPayIn(), () -> g.fundCashFree(), false),
+                new Swept("the fund's Draw out", () -> { if (!fundCash()) return false; b.fundTransfer(g.fundCashFree() / 4); return b.goShown("Draw out "); },
+                        () -> b.holdFundDrawOut(), () -> g.fundCashFree(), false),
+                new Swept("the fund's order of the bank's loans", () -> { if (!fundCash()) return false; b.fundLoans(g.fundCashFree() / 4); return b.goShown("Order "); },
+                        () -> b.holdLoans(), () -> g.fundCashFree(), false),
+                new Swept("the exchange's button", () -> { b.exchange(g.getCash() / 50); return b.goShown("Buy "); }, () -> b.holdExchange(),
+                        () -> g.getForeignAccounts().getReservesUsd(), false),
+                new Swept("the peg's apply at the currency foot", () -> {
+                    quietly(() -> b.change(() -> g.setCurrencyRegime(ForeignAccounts.Regime.PEG)));
+                    b.pegFoot();
+                    return b.goShown("Devalue the peg");
+                }, () -> b.holdPegApply(), () -> g.getForeignAccounts().getPegPerAnchor(), false),
+                new Swept("the reform's Issue", () -> { quietly(() -> b.change(BorrowScreenCheck::pricesRisen)); b.reformPicked(10); why = "can reform " + g.canReformCurrency() + " at " + g.getPriceIndex().getIndex() + ", " + b.goWords(); return b.goShown("Issue the new "); },
+                        () -> b.holdIssueCurrency(), () -> g.getDenomination().getUnit(), false),
+                new Swept("Borrow's \"a month's spending\"", () -> { b.open(On.PANEL); b.amount(0); return true; }, () -> b.holdPreset(), () -> b.drafts().ask(), true),
+                new Swept("the ticket's \"by amount\"", () -> { String k = fundKey(); return k != null && b.fundTicket(k, 10, false, false); },
+                        () -> b.holdByAmount(), () -> b.drafts().ticket(), true),
+                new Swept("the ticket's first + step", () -> { String k = fundKey(); return k != null && b.fundTicket(k, 0, true, false); },
+                        () -> b.holdTicketStep(), () -> b.drafts().ticket(), true),
+                new Swept("the ticket's \"Pay in\"", () -> {
+                    String k = fundKey();
+                    if (k == null) return false;
+                    quietly(() -> b.change(() -> g.fundDrawOut(g.fundCashFree())));
+                    return b.fundTicket(k, 1_000, true, false);
+                }, () -> b.holdPayIn(), () -> b.drafts().fundAsk(), true),
+                new Swept("the exchange's button with nothing asked", () -> { b.exchange(0); return true; }, () -> b.holdExchangeChoose(), () -> b.drafts().exchange(), true),
+                new Swept("the vault's step to cover", () -> {
+                    quietly(() -> b.change(() -> {
+                        g.setCurrencyRegime(ForeignAccounts.Regime.FLOAT);
+                        for (int i = 0; i < 2 * ForeignAccounts.MONEY_PLURAL.length; i++) g.sellForeignCurrency(1e30);
+                    }));
+                    b.vaultPage();
+                    return b.vaultStepShown();
+                }, () -> b.holdVaultStep(), () -> b.drafts().exchange(), true),
+                new Swept("a buyback's \"a quarter\"", () -> { Debt line = lineToBuy(); if (line == null) return false; b.bookBuyback(line); return true; },
+                        () -> b.holdQuarter(), () -> b.drafts().face().isBlank() ? 0 : 1, true),
+                new Swept("the peg's devalue step", () -> {
+                    quietly(() -> b.change(() -> g.setCurrencyRegime(ForeignAccounts.Regime.PEG)));
+                    b.currencyPage();
+                    return true;
+                }, () -> b.holdPegStep(), () -> b.pegStaged() ? 1 : 0, true),
+                new Swept("Policy's wage floor dial (the Ladder every dial is)", () -> true, () -> b.holdFloorAcrossReform(), () -> b.floorStaged() ? 1 : 0, true));
+    }
+
+    static String words(BorrowBench.Hold way) {
+        return switch (way) {
+            case MOUSE -> "the mouse alone";
+            case SPACE -> "Space pressed under the hand";
+            case KEYS -> "an arrow let go mid-hold, then Space";
+        };
+    }
+
+    /**
+     * Every money control held while a reform lands, in each way a press can cross it (REV-CUR1 delta 5): the mouse alone, Space pressed
+     * with the hand still down (the clock stops and the page is drawn again under it), and an arrow pressed and let go mid-hold (its
+     * press the clock's speed's, its release on the control) then Space. Each refuses: it moves no money, puts back no sum, and the inbox
+     * says why, told by the press itself (the line cleared once the reform has landed). A press that holds the clock has the reform land
+     * at once under it.
+     */
+    static void pressSweep() throws Exception {
+        sweepTown();
+        int swept = 0;
+        for (BorrowBench.Hold way : BorrowBench.Hold.values()) {
+            for (Swept s : swept()) {
+                roomForReforms();
+                String on = s.name() + ", " + words(way) + ": ";
+                why = "";
+                boolean[] shown = {false};
+                quietly(() -> shown[0] = s.show().put());
+                if (!shown[0]) { check(on + "fixture: on show", false, why); continue; }
+                g.getInbox().reset();
+                double[] mid = {Double.NaN};
+                boolean issue = s.name().startsWith("the reform's Issue");
+                b.holding(way, () -> g.reformCurrencyForTest(10), () -> {
+                    // The reform has landed: its own clearing said what it said; from here the line is the press's.
+                    g.getInbox().reset();
+                    if (issue) pricesRisen();   // the founding's prices stand after a reform: the Issue is still offered
+                    try { if (!s.draft()) mid[0] = s.reading().read(); } catch (Exception e) { throw new IllegalStateException(e); }
+                });
+                int[][] held = {null};
+                g.reformTheMoneysNextMonthForTest(1);
+                try {
+                    quietly(() -> held[0] = s.hold().run());
+                } finally {
+                    b.holding(BorrowBench.Hold.MOUSE, null, null);
+                }
+                drawn();
+                check(on + "fixture: held while a reform landed", reformed(held[0]), Arrays.toString(held[0]) + " " + why);
+                double after = s.reading().read();
+                if (s.draft()) check(on + "puts back no sum (" + after + ")", after == 0);
+                else check(on + "moves no money (" + mid[0] + " then " + after + ")", Math.abs(after - mid[0]) <= 1e-9 * Math.max(1, Math.abs(mid[0])));
+                check(on + "...and the inbox says the money was reformed", refused());
+                swept++;
+            }
+        }
+        out.printf("  %d presses swept, %d controls in three ways, over %d towns%n", swept, swept().size(), sweepTowns);
+
+        // The press's own go, with no reform under it: a page drawn under the hand hands the held button its new go as the press ends.
+        roomForReforms();
+        why = "";
+        double[][] restaged = {null};
+        quietly(() -> {
+            b.change(BorrowScreenCheck::pricesRisen);
+            b.reformPicked(10);
+            if (b.goShown("Issue the new ")) restaged[0] = b.issueRestaged(100);
+        });
+        check("the Issue held while the page is drawn again with a hundred staged: fixture, its button drawn again in place",
+                restaged[0] != null && restaged[0][1] == 1, Arrays.toString(restaged[0]));
+        check("...and the release issues the ten it was pressed for (" + (restaged[0] == null ? "none" : restaged[0][0]) + ")",
+                restaged[0] != null && Math.abs(restaged[0][0] - 10) < 1e-9);
+
+        // A key let go after the focus moved on leaves no press behind: the button takes the page's new go.
+        roomForReforms();
+        Double[] stray = {null};
+        quietly(() -> {
+            b.change(BorrowScreenCheck::pricesRisen);
+            b.reformPicked(10);
+            if (b.goShown("Issue the new ")) stray[0] = b.issueAfterStrayKey(100);
+        });
+        check("a key pressed on the Issue and let go after the focus moved on leaves no press: the click issues the hundred staged since ("
+                + stray[0] + ")", stray[0] != null && Math.abs(stray[0] - 100) < 1e-9);
+    }
+
 }

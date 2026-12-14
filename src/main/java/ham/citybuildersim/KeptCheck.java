@@ -2582,6 +2582,25 @@ public class KeptCheck {
         return new Ux20Toggles(byTitle, unique, toggles.size());
     }
 
+    /** The claims fold's title on Revenue (GovernmentScreen.claimsFold()). */
+    static final String CLAIMS_TITLE = "gains tax and unclaimed property: owed and held, not revenue";
+
+    /**
+     * Whether the accounts owe or hold anything the claims fold reads, from the accounts themselves: the month's gains tax struck, collected,
+     * outstanding, written off or set off, and the custody's paper, its losses and gains, its holdings, the city's own paper, foreign money and
+     * idle cars. The fold is drawn in exactly those months (REV-CUR1 delta 5, 4).
+     */
+    static boolean claimsDue(Game g) {
+        NationalAccounts na = g.getEconomyManager().getNationalAccounts();
+        double[] held = na.getCustodyDisclosures();
+        if (held[4] != 0 || held[5] != 0) return true;
+        for (double v : new double[]{na.getCapitalTaxAssessed(), na.getCapitalGainsTax(), na.getCapitalTaxOutstanding(), na.getCapitalTaxWrittenOff(),
+                na.getCapitalTaxConsolidated(), held[1], held[2], held[3], held[6], held[7]}) {
+            if (Money.something(v)) return true;
+        }
+        return false;
+    }
+
     /**
      * One page held across a month, as ux20ServicesPage holds a page of Services (the page read by KeptBench.shownParts() and shownScroller()): its folds and
      * lines shut and, where `folds` puts them (true for open, false for shut), open; its parts the same nodes, its scroller and place, and its fold toggles
@@ -2605,15 +2624,20 @@ public class KeptCheck {
             });
             Map<String, javafx.scene.Node> first = fx(bench::shownParts);
             int toggles0 = fx(() -> bench.foldToggles().size());
-            int had = 0, same = 0, held = 0, togglesSame = 0, toggleHad = 0, toggleKeys = 0, openKept = 0, setsMoved = 0;
-            List<String> remade = new ArrayList<>(), differ = new ArrayList<>(), moves = new ArrayList<>(), titlesSeen = new ArrayList<>();
+            int had = 0, same = 0, held = 0, togglesSame = 0, toggleHad = 0, toggleKeys = 0, openKept = 0, owed = 0, proven = 0, expected = 0;
+            List<String> remade = new ArrayList<>(), differ = new ArrayList<>(), moves = new ArrayList<>(), titlesSeen = new ArrayList<>(), claimsWrong = new ArrayList<>();
+            // Revenue draws the claims fold in exactly the months the accounts owe or hold something (claimsDue()); a toggle gone is excused only
+            // when it is that fold and the accounts prove the month has none (REV-CUR1 delta 5, 4: check-reality restates, it never waives).
+            boolean claimsPage = government && name.endsWith(", Revenue");
             for (int m = 1; m <= UX20_MONTHS; m++) {
+                boolean firstMonth = m == 1;
                 Object[] r = fx(() -> {
                     javafx.scene.control.ScrollPane before = bench.shownScroller();
                     javafx.scene.Node content = before == null ? null : before.getContent();
                     KeptScrollReading v = KeptScrollReading.take(before);
                     Map<String, javafx.scene.Node> was = bench.shownParts();
                     Ux20Toggles toggleWas = ux20Toggles(bench);
+                    boolean dueWas = claimsDue(g), shownWas = toggleWas.byTitle().containsKey(CLAIMS_TITLE);
                     month(g);
                     if (government) ux20GovernmentDraw(bench);
                     else economyDraw(bench, page);
@@ -2640,6 +2664,8 @@ public class KeptCheck {
                         same_ &= previous.node() == e.getValue().node() && previous.open() == e.getValue().open();
                     }
                     long open = toggles.byTitle().values().stream().filter(Ux20Toggle::open).count();
+                    boolean due = claimsDue(g), shown = toggles.byTitle().containsKey(CLAIMS_TITLE);
+                    boolean provenGone = shownWas && !shown && !due;   // the claims fold left in a month the accounts show none
                     String[] lost = {null};
                     String difference = againstNewHeld(bench, page, false,
                             () -> lost[0] = scrollLost(before, content, v, bench.shownScroller()));
@@ -2647,9 +2673,15 @@ public class KeptCheck {
                         if (titlesSeen.isEmpty()) titlesSeen.add(toggleWas.byTitle().keySet().toString());
                         titlesSeen.add(toggles.byTitle().keySet().toString());
                     }
-                    return new Object[]{h, s, made, lost[0] == null, same_, open == (opened ? toggles.count() : 0), difference, lost[0], shared, unique, setMoved};
+                    return new Object[]{h, s, made, lost[0] == null, same_, open == (opened ? toggles.count() : 0), difference, lost[0], shared, unique,
+                            due, shown, dueWas, shownWas, toggleWas.byTitle().size() - (provenGone ? 1 : 0), provenGone};
                 });
-                if ((boolean) r[10]) setsMoved++;
+                if (firstMonth && (boolean) r[12] == (boolean) r[13]) owed++;
+                else if (firstMonth) claimsWrong.add("month " + (g.getMonth() - 1) + ": owed " + r[12] + ", the fold " + (boolean) r[13]);
+                if ((boolean) r[10] == (boolean) r[11]) owed++;
+                else if (claimsWrong.size() < 4) claimsWrong.add("month " + g.getMonth() + ": owed " + r[10] + ", the fold " + (boolean) r[11]);
+                expected += (int) r[14];
+                if ((boolean) r[15]) proven++;
                 had += (int) r[0];
                 same += (int) r[1];
                 @SuppressWarnings("unchecked") List<String> made = (List<String>) r[2];
@@ -2675,11 +2707,16 @@ public class KeptCheck {
                 check(label + ": ...fold titles uniquely identify the toggles in both months", toggleKeys == UX20_MONTHS);
                 check(label + ": ...each fold toggle on the page both months is the same node with its prior open state (" + togglesSame + " of " + UX20_MONTHS
                         + ", " + toggleHad + " shared toggles), and all folds stay " + (opened ? "open" : "shut") + " (" + openKept + " of " + UX20_MONTHS + ")"
-                        + (toggles0 > 0 && toggleHad * 2 < UX20_MONTHS * toggles0 ? "; the toggles month by month " + titlesSeen : ""),
-                        // A fold the month empties is not drawn (the claims, by the month's gains tax: claimsFold()), so where the page's own set of
-                        // folds moved, one month that kept a toggle across it is the proof; a page whose folds stand still keeps them half the months.
+                        + (proven > 0 ? ", " + proven + " gone in a month the accounts prove empty" : "")
+                        + (toggleHad * 2 < expected ? "; the toggles month by month " + titlesSeen : ""),
+                        // Half of every month's toggles carried over, each month counting the toggles it had before, less only a claims fold
+                        // the accounts prove empty (claimsFold() draws none then); a page whose folds stand still keeps half the months as ever.
                         togglesSame == UX20_MONTHS && openKept == UX20_MONTHS
-                                && (toggles0 == 0 || toggleHad > 0 && (toggleHad * 2 >= UX20_MONTHS * toggles0 || setsMoved > 0)));
+                                && (expected == 0 || toggleHad > 0 && toggleHad * 2 >= expected));
+            }
+            if (claimsPage) {
+                check(label + ": ...the claims fold is on the page in exactly the months the accounts owe or hold something (" + owed + " of " + (UX20_MONTHS + 1)
+                        + (claimsWrong.isEmpty() ? "" : "; " + claimsWrong) + ")", owed == UX20_MONTHS + 1);
             }
             check(label + ": ...and the page equals a page built new at each month (" + differ.size() + " differ" + (differ.isEmpty() ? "" : ": " + differ.get(0)) + ")", differ.isEmpty());
         }

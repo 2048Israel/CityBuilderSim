@@ -506,7 +506,7 @@ public final class BorrowBench {
     /** Every root the window draws a page in, searched where no root is named: the scene, the dock, the sheet, the ticket and the menu. */
     private Node[] roots() { return new Node[] { scene(), ui.frame.dock.box, ui.frame.sheet, ui.frame.ticket.box, ui.rootMenu }; }
 
-    /** Each held press: the book's Buy back, the console's, the fund's Place it, and the peg's devalue step; null where it is not on show, else the money's epoch at the press and at the release. */
+    /** Each held press: the book's Buy back, the console's, the fund's Place it, and the peg's devalue step; null where it is not on show, else the money's epoch at the press, once the reform crossed under the hand, and at the release. */
     public int[] holdBookBuyBack() throws Exception { return holdAcrossReform(this::book, BorrowBench::buyBack); }
     public int[] holdConsoleBuyBack() throws Exception { return holdAcrossReform(() -> ui.frame.console.card, BorrowBench::buyBack); }
     public int[] holdPlaceIt() throws Exception { return holdAcrossReform(null, BorrowBench::placeIt); }
@@ -547,28 +547,117 @@ public final class BorrowBench {
     }
 
     /**
-     * The mouse put down on the first node on show that answers, the clock run at its top speed until the money's epoch moves (a reform
-     * the harness armed for the next month), stopped, and let go as the pointer does (pressed, released, clicked): the press's figures
-     * were drawn in the money before the reform.
+     * How a held press crosses its reform (REV-CUR1 delta 5): the mouse alone; Space pressed and let go with the hand still down, the clock
+     * stopped and the page drawn again under it; and an arrow pressed and let go mid-hold, its press taken by the clock's speed and its
+     * release on the focus, then Space.
+     */
+    public enum Hold { MOUSE, SPACE, KEYS }
+
+    private Hold holding = Hold.MOUSE;
+    private Runnable reformNow, between;
+
+    /**
+     * The way the holds that follow cross their reform; `reformNow`, run where the press holds the clock (HOLDS_CLOCK: no month lands under
+     * it), lands the reform at once; `between`, if any, runs once the reform has landed, before the release.
+     */
+    public void holding(Hold h, Runnable reformNow, Runnable between) {
+        holding = h;
+        this.reformNow = reformNow;
+        this.between = between;
+    }
+
+    /**
+     * The mouse put down on the first node on show that answers, the reform landed (the clock run at its top speed until the money's epoch
+     * moves, a reform the harness armed for the next month; at once where the press holds the clock), and let go as the pointer does
+     * (pressed, released, clicked), in the way holding() says: the press's figures were drawn in the money before the reform.
      */
     private int[] holdAcrossReform(java.util.function.Supplier<Node> root, java.util.function.Predicate<Node> which) throws Exception {
         Node[] at = {null};
+        boolean[] holds = {false};
         int from = fx(() -> {
             at[0] = first(root, which);
-            if (at[0] != null) javafx.event.Event.fireEvent(at[0], hand(at[0], javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
+            if (at[0] != null) {
+                holds[0] = holdsClock(at[0]);
+                down(at[0]);
+            }
             return ui.game.moneyEpoch();
         });
         if (at[0] == null) return null;
-        clock(topSpeed());
-        for (int k = 0; k < 400 && fx(() -> ui.game.moneyEpoch()) == from; k++) Thread.sleep(25);
+        int crossed = crossReform(from, holds[0]);
         int to = fx(() -> {
-            ui.clockRunning = false;
+            beforeRelease();
             javafx.event.Event.fireEvent(at[0], hand(at[0], javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
             javafx.event.Event.fireEvent(at[0], hand(at[0], javafx.scene.input.MouseEvent.MOUSE_CLICKED, false));
+            movedOn(at[0], scene());
+            ui.clockRunning = false;
             return ui.game.moneyEpoch();
         });
         settle();
-        return new int[] { from, to };
+        return new int[] { from, crossed, to };
+    }
+
+    /** The mouse down on `n` as the pointer puts it, the focus to it where it takes focus (else off any box); in KEYS, an arrow then pressed and let go. */
+    private void down(Node n) {
+        javafx.event.Event.fireEvent(n, hand(n, javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
+        if (n.isFocusTraversable()) n.requestFocus();
+        else scene().requestFocus();
+        if (holding == Hold.KEYS) arrow();
+    }
+
+    /** RIGHT pressed and let go at the focus, as the keyboard sends it: the scene takes the press for the clock's speed, the release goes on to the focus. */
+    private void arrow() {
+        key(javafx.scene.input.KeyEvent.KEY_PRESSED, javafx.scene.input.KeyCode.RIGHT);
+        key(javafx.scene.input.KeyEvent.KEY_RELEASED, javafx.scene.input.KeyCode.RIGHT);
+    }
+
+    private void key(javafx.event.EventType<javafx.scene.input.KeyEvent> type, javafx.scene.input.KeyCode code) {
+        Node f = ui.frame.ground.getScene().getFocusOwner();
+        String ch = code == javafx.scene.input.KeyCode.SPACE ? " " : "";
+        javafx.event.Event.fireEvent(f != null ? f : scene(), new javafx.scene.input.KeyEvent(type, ch, ch, code, false, false, false, false));
+    }
+
+    /** The reform landed with the hand down: at once where the press holds the clock, else the clock at its top speed until the money's epoch moves. */
+    private int crossReform(int from, boolean holds) throws Exception {
+        if (holds && reformNow != null) {
+            act(reformNow);
+        } else {
+            clock(topSpeed());
+            for (int k = 0; k < 2400 && fx(() -> ui.game.moneyEpoch()) == from; k++) Thread.sleep(25);   // a minute: a month under load
+        }
+        // The clock stopped with the reform, and what the harness reads between taken in the same frame: no month lands before the release.
+        return fx(() -> {
+            ui.clockRunning = false;
+            int crossed = ui.game.moneyEpoch();   // the reform's, not the release's: a press that runs moves the epoch itself
+            if (between != null) between.run();
+            return crossed;
+        });
+    }
+
+    /** Just before the release, the hand still down: MOUSE stops the clock; SPACE and KEYS press and let go Space at the focus (the clock stops, the page is drawn again under the hand). */
+    private void beforeRelease() {
+        if (holding == Hold.MOUSE) {
+            ui.clockRunning = false;
+            return;
+        }
+        ui.clockRunning = true;   // as it ran when the reform landed: Space stops it
+        key(javafx.scene.input.KeyEvent.KEY_PRESSED, javafx.scene.input.KeyCode.SPACE);
+        key(javafx.scene.input.KeyEvent.KEY_RELEASED, javafx.scene.input.KeyCode.SPACE);
+    }
+
+    /**
+     * The pointer moved on after a release, as it does in play: a release on a control the redraw took from the scene never reaches the
+     * scene's filters, and the move lets the window's hold on the clock go (UserInterface.letAllGo()), else the next month never lands.
+     */
+    static void movedOn(Node released, Node root) {
+        if (released.getScene() != null) return;
+        javafx.event.Event.fireEvent(root, new javafx.scene.input.MouseEvent(javafx.scene.input.MouseEvent.MOUSE_MOVED, 0, 0, 0, 0,
+                javafx.scene.input.MouseButton.NONE, 0, false, false, false, false, false, false, false, true, false, true, null));
+    }
+
+    /** Whether the press on `n` holds the clock (UserInterface.HOLDS_CLOCK on it or what it stands on). */
+    private static boolean holdsClock(Node n) {
+        for (Node k = n; k != null; k = k.getParent()) if (k.hasProperties() && Boolean.TRUE.equals(k.getProperties().get(UserInterface.HOLDS_CLOCK))) return true;
+        return false;
     }
 
     /* ----- a sum put back after a reform (REV-CUR1 delta 4) ----- */
@@ -576,7 +665,7 @@ public final class BorrowBench {
     /**
      * Each press that puts a sum back, held while the next month's reform lands and let go on the page drawn before it: Borrow's "a
      * month's spending" preset, the fund ticket's "by quantity" and "by amount", its "Pay in" link and the vault's first step to cover; null where it is
-     * not on show, else the money's epoch at the press and at the release.
+     * not on show, else the money's epoch at the press, once the reform crossed under the hand, and at the release.
      */
     public int[] holdPreset() throws Exception { return holdAcrossReform(null, BorrowBench::monthPreset); }
     public int[] holdByQuantity() throws Exception { return holdAcrossReform(null, BorrowBench::byQuantity); }
@@ -602,6 +691,191 @@ public final class BorrowBench {
     private static boolean vaultStep(Node n) {
         return n instanceof Labeled l && l.getOnMouseClicked() != null && l.getText() != null && l.getText().startsWith("to ") && l.getText().contains(" months  ");
     }
+
+    /* ----- the press sweep (REV-CUR1 delta 5): every money control held across a reform, in each of holding()'s ways ----- */
+
+    /**
+     * Borrow's button, the fund's Pay in and Draw out, its order of the bank's loans, the exchange's button, the peg's apply at the
+     * currency foot, the reform's Issue, a buyback's "a quarter" and the order ticket's first + step, each held while a reform lands:
+     * null where it is not on show, else the money's epoch at the press, once the reform crossed under the hand, and at the release.
+     */
+    public int[] holdBorrow() throws Exception { return holdAcrossReform(null, BorrowBench::borrowButton); }
+    public int[] holdFundPayIn() throws Exception { return holdAcrossReform(null, n -> goSays(n, "Pay in ")); }
+    public int[] holdFundDrawOut() throws Exception { return holdAcrossReform(null, n -> goSays(n, "Draw out ")); }
+    public int[] holdLoans() throws Exception { return holdAcrossReform(null, n -> goSays(n, "Order ")); }
+    public int[] holdExchange() throws Exception { return holdAcrossReform(null, n -> goSays(n, "Buy ") || goSays(n, "Sell ")); }
+    public int[] holdPegApply() throws Exception { return holdAcrossReform(null, n -> goSays(n, "Devalue the peg")); }
+    public int[] holdIssueCurrency() throws Exception { return holdAcrossReform(null, n -> goSays(n, "Issue the new ")); }
+    public int[] holdQuarter() throws Exception { return holdAcrossReform(null, n -> n instanceof Labeled l && "a quarter".equals(l.getText()) && n.getOnMouseClicked() != null); }
+    public int[] holdTicketStep() throws Exception { return holdAcrossReform(this::ticketCard, BorrowBench::ticketStep); }
+
+    /**
+     * The Issue held while the page is drawn again under the hand with `factor` staged in place of the one it was pressed for, no reform
+     * between (Space or a month draws the page as it stands), then let go as the pointer does: null with no Issue on show, else the unit's
+     * ratio across the release and 1 where the press's own button was drawn again in place (a fresh go handed to the button held).
+     */
+    public double[] issueRestaged(double factor) throws Exception {
+        Node[] at = {null};
+        double unit = fx(() -> {
+            at[0] = first(null, n -> goSays(n, "Issue the new "));
+            if (at[0] != null) down(at[0]);
+            return ui.game.getDenomination().getUnit();
+        });
+        if (at[0] == null) return null;
+        act(() -> {
+            ui.policyScreen.stage("reform", factor);
+            ui.redraw();
+        });
+        double inPlace = fx(() -> {
+            double kept = at[0].getScene() != null ? 1 : 0;
+            javafx.event.Event.fireEvent(at[0], hand(at[0], javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
+            javafx.event.Event.fireEvent(at[0], hand(at[0], javafx.scene.input.MouseEvent.MOUSE_CLICKED, false));
+            movedOn(at[0], scene());
+            return kept;
+        });
+        settle();
+        return new double[] { fx(() -> ui.game.getDenomination().getUnit()) / unit, inPlace };
+    }
+
+    /**
+     * A key pressed on the Issue and let go after the focus moved on (its release never comes back to the button), `factor` staged and
+     * the page drawn again, then the Issue clicked: null with no Issue on show, else the unit's ratio across the click.
+     */
+    public Double issueAfterStrayKey(double factor) throws Exception {
+        Node[] at = {null};
+        double unit = fx(() -> {
+            at[0] = first(null, n -> goSays(n, "Issue the new "));
+            if (at[0] == null) return 0.0;
+            at[0].requestFocus();
+            javafx.event.Event.fireEvent(at[0], new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_PRESSED, "", "",
+                    javafx.scene.input.KeyCode.SHIFT, true, false, false, false));
+            scene().requestFocus();
+            javafx.event.Event.fireEvent(scene(), new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_RELEASED, "", "",
+                    javafx.scene.input.KeyCode.SHIFT, false, false, false, false));
+            ui.policyScreen.stage("reform", factor);
+            ui.redraw();
+            return ui.game.getDenomination().getUnit();
+        });
+        if (at[0] == null) return null;
+        settle();
+        if (!pressOn(null, n -> goSays(n, "Issue the new "))) return null;
+        return fx(() -> ui.game.getDenomination().getUnit()) / unit;
+    }
+
+    /** The order ticket's own card: the nearest container of its button that holds a + step (the page has other + chips). */
+    private Node ticketCard() {
+        for (Node k = first(null, BorrowBench::ticketPress); k != null; k = k.getParent()) {
+            boolean[] has = {false};
+            FrameBench.walk(k, n -> { if (ticketStep(n) && PagePictures.shown(n)) has[0] = true; });
+            if (has[0]) return k;
+        }
+        return null;
+    }
+    /** The exchange's button with nothing asked, which chooses an amount (Look.CHOOSE), held the same way. */
+    public int[] holdExchangeChoose() throws Exception {
+        return holdAcrossReform(null, n -> n instanceof Pieces.ActionButton b && b.press() != null && b.press().look() == Pieces.Look.CHOOSE
+                && b.press().main() != null && b.press().main().startsWith("Buy "));
+    }
+
+    /** The same presses let go at once, in the money they were drawn in: whether each was on show. */
+    public boolean pressBorrow() throws Exception { return pressOn(null, BorrowBench::borrowButton); }
+    public boolean pressFundPayIn() throws Exception { return pressOn(null, n -> goSays(n, "Pay in ")); }
+    public boolean pressExchange() throws Exception { return pressOn(null, n -> goSays(n, "Buy ") || goSays(n, "Sell ")); }
+    public boolean pressIssueCurrency() throws Exception { return pressOn(null, n -> goSays(n, "Issue the new ")); }
+
+    /** A buyback's "a half" pressed in its own money: part of the line asked. */
+    public boolean pressHalf() throws Exception { return pressOn(null, n -> n instanceof Labeled l && "a half".equals(l.getText()) && n.getOnMouseClicked() != null); }
+
+    /** What every Buy back on show says, and "(held)" where it is disabled: what a fixture saw. */
+    public java.util.List<String> buyBackSays() throws Exception {
+        return fx(() -> {
+            java.util.List<String> out = new java.util.ArrayList<>();
+            for (Node r : roots()) if (r != null) FrameBench.walk(r, n -> {
+                if (n instanceof Button b && b.getText() != null && b.getText().startsWith("Buy back") && PagePictures.shown(n)) out.add(b.getText() + (b.isDisabled() ? " (held)" : ""));
+            });
+            return out;
+        });
+    }
+
+    /** What every action button on show says, its look first: what a fixture saw. */
+    public java.util.List<String> goWords() throws Exception {
+        return fx(() -> {
+            java.util.List<String> out = new java.util.ArrayList<>();
+            for (Node r : roots()) if (r != null) FrameBench.walk(r, n -> {
+                if (n instanceof Pieces.ActionButton b && b.press() != null && PagePictures.shown(n)) out.add(b.press().look() + " " + b.press().main());
+            });
+            return out;
+        });
+    }
+
+    /** Whether a live action button on show begins with these words. */
+    public boolean goShown(String start) throws Exception { return fx(() -> first(null, n -> goSays(n, start)) != null); }
+
+    private static boolean borrowButton(Node n) {
+        return n instanceof Button b && b.getText() != null && (b.getText().startsWith("Borrow ") || b.getText().startsWith("Sell what the bids cover"));
+    }
+    private static boolean goSays(Node n, String start) {
+        return n instanceof Pieces.ActionButton b && b.press() != null && b.press().look() == Pieces.Look.GO && b.press().main() != null && b.press().main().startsWith(start);
+    }
+    private static boolean ticketStep(Node n) {
+        return n instanceof Labeled l && n.getOnMouseClicked() != null && l.getText() != null && l.getText().startsWith("+") && !l.getText().endsWith("devalue");
+    }
+
+    /** The fund's transfer ("Rules & cash") with this much asked: its Pay in and Draw out on show. */
+    public void fundTransfer(double ask) throws Exception {
+        act(() -> {
+            ui.financesScreen.fundScreen.go("Rules & cash");
+            ui.financesScreen.fundAsk = ui.game.draft(ask);
+            ui.redraw();
+        });
+    }
+
+    /** The fund's loans from the bank, this much on the ticket. */
+    public void fundLoans(double amount) throws Exception {
+        act(() -> {
+            ui.financesScreen.open(FundScreen.AREA, null, null);
+            ui.financesScreen.fundScreen.openSecurity(ham.citybuildersim.FundLedger.PACKAGES_KEY);
+            ui.financesScreen.fundScreen.loansAmount = ui.game.draft(amount);
+            ui.redraw();
+        });
+    }
+
+    /** Trade's exchange buying this much of the vault's money. */
+    public void exchange(double amount) throws Exception {
+        act(() -> {
+            TradeScreen t = ui.tradeScreen;
+            t.tradeBuying = true;
+            t.tradeMoney = null;
+            t.tradeExchange = ui.game.draft(amount);
+            t.open(TradeScreen.VAULT, TradeScreen.EXCHANGE_CARD);
+            ui.redraw();
+        });
+    }
+
+    /** The central bank's dials, the currency reform's factor picked. */
+    public void reformPicked(double factor) throws Exception {
+        act(() -> {
+            ui.bankScreen.openCentral(CentralBankScreen.DIALS);
+            ui.policyScreen.stage("reform", factor);
+            ui.redraw();
+        });
+    }
+
+    /** Whether a wage floor stands staged on Policy. */
+    public boolean floorStaged() throws Exception { return fx(() -> ui.policyScreen.isStaged("floor")); }
+
+    /** Policy's currency page with the peg staged a step weaker than it stands: the foot's apply button on show. */
+    public void pegFoot() throws Exception {
+        double want = fx(() -> ui.game.getForeignAccounts().getPegPerAnchor() * (1 + PolicyScreen.PEG_STEP));
+        act(() -> {
+            ui.policyScreen.open(PolicyScreen.MONEY, PolicyScreen.CURRENCY_PAGE);
+            ui.policyScreen.stage(PolicyScreen.XR_PEG, want);
+            ui.redraw();
+        });
+    }
+
+    /** The fund's order ticket on a security, buying by amount, with this much asked. */
+    public void fundTicketAt(String key, double figure) throws Exception { fundTicket(key, figure, true, false); }
 
     /** Whether the vault's step to cover is on show. */
     public boolean vaultStepShown() throws Exception { return fx(() -> first(null, BorrowBench::vaultStep) != null); }
@@ -642,8 +916,10 @@ public final class BorrowBench {
     public boolean fundReview() throws Exception { return fx(() -> ui.financesScreen.fundScreen.review); }
 
     /**
-     * Policy's wage floor dial pressed, dragged two steps and held while the next month's reform lands - as Space pressed mid-drag runs
-     * the clock - then let go (REV-CUR1 delta 4, 6): the epochs at the press and the release, and 1 if a floor stands staged; null with no dial.
+     * Policy's wage floor dial pressed, dragged two steps and held while the next month's reform lands, then let go in the way holding()
+     * says (REV-CUR1 delta 4, 6; delta 5, 6: in KEYS the clock's speed changed mid-drag, its arrow let go on the dial; in SPACE and KEYS
+     * Space pressed and let go before the thumb is, the page drawn again under the hand): the epochs at the press and once the reform crossed under the
+     * hand, and 1 if a floor stands staged; null with no dial.
      */
     public int[] holdFloorAcrossReform() throws Exception {
         javafx.scene.control.Slider[] at = {null};
@@ -653,25 +929,25 @@ public final class BorrowBench {
             if (at[0] == null) return -1;
             javafx.scene.control.Slider s = at[0];
             javafx.event.Event.fireEvent(s, hand(s, javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
+            s.requestFocus();
             double by = 2 * s.getBlockIncrement();
             s.setValueChanging(true);
             s.setValue(s.getValue() + by <= s.getMax() ? s.getValue() + by : s.getValue() - by);
+            if (holding == Hold.KEYS) arrow();
             return ui.game.moneyEpoch();
         });
         if (at[0] == null) return null;
-        clock(topSpeed());
-        for (int k = 0; k < 400 && fx(() -> ui.game.moneyEpoch()) == from; k++) Thread.sleep(25);
+        int crossed = crossReform(from, false);
         int to = fx(() -> {
-            // Space pressed with the thumb still held: the clock stops and the page is drawn again under the hand (UserInterface's key filter).
-            at[0].requestFocus();
-            javafx.event.Event.fireEvent(at[0], new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_PRESSED, " ", " ", javafx.scene.input.KeyCode.SPACE, false, false, false, false));
+            beforeRelease();
             ui.clockRunning = false;
             at[0].setValueChanging(false);
             javafx.event.Event.fireEvent(at[0], hand(at[0], javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
+            movedOn(at[0], scene());
             return ui.game.moneyEpoch();
         });
         settle();
-        return new int[] { from, to, fx(() -> ui.policyScreen.isStaged("floor") ? 1 : 0) };
+        return new int[] { from, crossed, fx(() -> ui.policyScreen.isStaged("floor") ? 1 : 0) };
     }
 
     /** What one more draw in the same month sets again on the docked quote, or on the ticket (KeptBench.redrawSets()): a line each, none where it sets nothing. */

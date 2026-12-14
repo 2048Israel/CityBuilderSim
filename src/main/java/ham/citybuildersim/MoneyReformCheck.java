@@ -44,6 +44,7 @@ import java.util.TreeMap;
  *  12. another nation's money dropping alone leaves the money's epoch, so nothing typed is refused; the yen's raises it.
  *  13. every money-moving call a screen makes takes its sum as a draft (REV-CUR1 delta 4): one drawn before a reform moves
  *      nothing - the fund, the vault, Borrow, the funding quote and its pair, a buyback - and the inbox says why.
+ *      Borrow's issue refuses a draft that is not its ask's sum, or one cleared to nothing (REV-CUR1 delta 5, 7).
  */
 public class MoneyReformCheck {
 
@@ -448,11 +449,20 @@ public class MoneyReformCheck {
                     packages = g.fundBuyPackages(LoanPackage.Kind.values()[0], old);
             double bought = g.buyForeignCurrency(old, null), sold = g.sellForeignCurrency(old, null);
             Borrowing.Booked booked = Borrowing.issue(g, old, new Borrowing.Ask("Term", null, 10, 1_000, Auction.Cap.DEFAULT, false, false), null);
+            // ...and one of today's money that is not the sum its ask was quoted for, or one cleared to nothing (REV-CUR1 delta 5, 7).
+            Borrowing.Ask asked = new Borrowing.Ask("Term", null, 10, 1_000, Auction.Cap.DEFAULT, false, false);
+            g.getInbox().reset();
+            Borrowing.Booked other = Borrowing.issue(g, g.draft(2_000), asked, null);
+            boolean otherTold = g.getInbox().live(Inbox.MONEY_REFUSED) != null;
+            g.getInbox().reset();
+            Borrowing.Booked cleared = Borrowing.issue(g, MoneyDraft.NONE, asked, null);
+            boolean clearedTold = g.getInbox().live(Inbox.MONEY_REFUSED) != null;
             String issued = GapFunding.issue(g, bond, Auction.Cap.DEFAULT);
             boolean[] then = {false};
             boolean pair = GapFunding.issueThen(g, bond, Auction.Cap.DEFAULT, () -> then[0] = true);
             boolean moved = g.getCash() != cash || g.fundCashFree() != free || d.getAllPrincipal() != principal
                     || g.getForeignAccounts().getReservesUsd() != reserves || g.getFund().getHandOrders().size() != orders;
+            Borrowing.Booked matched = Borrowing.issue(g, g.draft(1_000), asked, Borrowing.quote(g, asked));   // as the page quotes it now
             // A line the treasury can buy back, issued in today's money and let age, and its face asked in the old.
             GapFunding.issue(g, GapFunding.paper(g, GapFunding.Way.BOND, 1_000, GapFunding.defaultTerm(GapFunding.Way.BOND), Auction.Cap.DEFAULT), Auction.Cap.DEFAULT);
             g.simulateMonths(2);
@@ -473,6 +483,9 @@ public class MoneyReformCheck {
             assertTrue("...nor do its share, bond and loan orders go in", !shares && !bonds && !packages);
             assertTrue("the vault buys and sells nothing for an old sum (" + bought + ", " + sold + ")", bought == 0 && sold == 0);
             assertTrue("Borrow's issue of an old sum books nothing, and says why", !booked.issued() && Borrowing.REFORMED.equals(booked.words()));
+            assertTrue("...nor of today's money for another sum than its ask was quoted for (REV-CUR1 delta 5, 7)", !other.issued() && Borrowing.REFORMED.equals(other.words()) && otherTold);
+            assertTrue("...nor of a draft cleared to nothing under an ask of a thousand", !cleared.issued() && clearedTold);
+            assertTrue("fixture: the same ask with its own sum, drawn now, is booked", matched.issued());
             assertTrue("the funding quote struck before the reform issues nothing", issued == null);
             assertTrue("...and the pair (issue, then build or buy) runs neither", !pair && !then[0]);
             assertTrue("...and none of it moved the cash, the fund, the debt, the reserves or the orders", !moved);
