@@ -573,12 +573,14 @@ public final class BorrowBench {
      */
     private int[] holdAcrossReform(java.util.function.Supplier<Node> root, java.util.function.Predicate<Node> which) throws Exception {
         Node[] at = {null};
+        List<Node> stood = new ArrayList<>();
         boolean[] holds = {false};
         int from = fx(() -> {
             at[0] = first(root, which);
             if (at[0] != null) {
                 holds[0] = holdsClock(at[0]);
                 down(at[0]);
+                stood.addAll(stoodIn(at[0]));
             }
             return ui.game.moneyEpoch();
         });
@@ -586,9 +588,7 @@ public final class BorrowBench {
         int crossed = crossReform(from, holds[0]);
         int to = fx(() -> {
             beforeRelease();
-            javafx.event.Event.fireEvent(at[0], hand(at[0], javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
-            javafx.event.Event.fireEvent(at[0], hand(at[0], javafx.scene.input.MouseEvent.MOUSE_CLICKED, false));
-            movedOn(at[0], scene());
+            release(at[0], stood, true);
             ui.clockRunning = false;
             return ui.game.moneyEpoch();
         });
@@ -645,13 +645,26 @@ public final class BorrowBench {
     }
 
     /**
-     * The pointer moved on after a release, as it does in play: a release on a control the redraw took from the scene never reaches the
-     * scene's filters, and the move lets the window's hold on the clock go (UserInterface.letAllGo()), else the next month never lands.
+     * The release of a press on `pressed`, and the click the scene makes of it (`click`), where JavaFX 21 sends them (REV-CUR1 delta 6, 7):
+     * to it while it is on show, else to the nearest node it stood in at the press that still is. Probed (FxRelease, the notes): a button
+     * taken off the page under the hand never hears its release; its old parent does, and the scene's filters with it.
      */
-    static void movedOn(Node released, Node root) {
-        if (released.getScene() != null) return;
-        javafx.event.Event.fireEvent(root, new javafx.scene.input.MouseEvent(javafx.scene.input.MouseEvent.MOUSE_MOVED, 0, 0, 0, 0,
-                javafx.scene.input.MouseButton.NONE, 0, false, false, false, false, false, false, false, true, false, true, null));
+    static void release(Node pressed, List<Node> stoodIn, boolean click) {
+        Node to = pressed;
+        if (pressed.getScene() == null) {
+            to = null;
+            for (Node a : stoodIn) if (a.getScene() != null) { to = a; break; }
+            if (to == null) return;
+        }
+        javafx.event.Event.fireEvent(to, hand(to, javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
+        if (click) javafx.event.Event.fireEvent(to, hand(to, javafx.scene.input.MouseEvent.MOUSE_CLICKED, false));
+    }
+
+    /** The nodes `n` stands in as a press takes it, nearest first. */
+    static List<Node> stoodIn(Node n) {
+        List<Node> out = new ArrayList<>();
+        for (Node a = n.getParent(); a != null; a = a.getParent()) out.add(a);
+        return out;
     }
 
     /** Whether the press on `n` holds the clock (UserInterface.HOLDS_CLOCK on it or what it stands on). */
@@ -716,9 +729,11 @@ public final class BorrowBench {
      */
     public double[] issueRestaged(double factor) throws Exception {
         Node[] at = {null};
+        List<Node> stood = new ArrayList<>();
         double unit = fx(() -> {
             at[0] = first(null, n -> goSays(n, "Issue the new "));
             if (at[0] != null) down(at[0]);
+            if (at[0] != null) stood.addAll(stoodIn(at[0]));
             return ui.game.getDenomination().getUnit();
         });
         if (at[0] == null) return null;
@@ -728,9 +743,7 @@ public final class BorrowBench {
         });
         double inPlace = fx(() -> {
             double kept = at[0].getScene() != null ? 1 : 0;
-            javafx.event.Event.fireEvent(at[0], hand(at[0], javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
-            javafx.event.Event.fireEvent(at[0], hand(at[0], javafx.scene.input.MouseEvent.MOUSE_CLICKED, false));
-            movedOn(at[0], scene());
+            release(at[0], stood, true);
             return kept;
         });
         settle();
@@ -924,12 +937,14 @@ public final class BorrowBench {
     public int[] holdFloorAcrossReform() throws Exception {
         javafx.scene.control.Slider[] at = {null};
         act(() -> { ui.policyScreen.open(PolicyScreen.WAGES, PolicyScreen.FLOOR_PAGE); ui.redraw(); });
+        List<Node> stood = new ArrayList<>();
         int from = fx(() -> {
             FrameBench.walk(scene(), n -> { if (at[0] == null && n instanceof javafx.scene.control.Slider s && PagePictures.shown(s)) at[0] = s; });
             if (at[0] == null) return -1;
             javafx.scene.control.Slider s = at[0];
             javafx.event.Event.fireEvent(s, hand(s, javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
             s.requestFocus();
+            stood.addAll(stoodIn(s));
             double by = 2 * s.getBlockIncrement();
             s.setValueChanging(true);
             s.setValue(s.getValue() + by <= s.getMax() ? s.getValue() + by : s.getValue() - by);
@@ -942,8 +957,7 @@ public final class BorrowBench {
             beforeRelease();
             ui.clockRunning = false;
             at[0].setValueChanging(false);
-            javafx.event.Event.fireEvent(at[0], hand(at[0], javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
-            movedOn(at[0], scene());
+            release(at[0], stood, false);
             return ui.game.moneyEpoch();
         });
         settle();

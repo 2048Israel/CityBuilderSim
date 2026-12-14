@@ -5959,8 +5959,11 @@ final class FinancesScreen {
         call.setMinWidth(Region.USE_PREF_SIZE);
         Kept.give(call.disableProperty(), !can || !afford);
         call.setStyle(can && afford ? "-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;" : "");
+        // The cost on the button is this draw's money: the model takes the older of it and the press (REV-CUR1 delta 6, B).
+        int drawn = ui.game.moneyEpoch();
+        Kept.armed(call);
         Kept.give(call.onActionProperty(), e -> {
-            ui.game.callLine(bond);
+            ui.game.callLine(bond, Kept.pressedIn(e, drawn));
             booked.run();
         });
         String why = !now ? "It cannot be called until " + CityCalendar.format(first) + "."

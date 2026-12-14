@@ -429,8 +429,10 @@ public final class Kept {
     static <T> void give(Property<T> property, T value) {
         if (drawing != null) drawing.given.add(property);
         // What a control runs, given while the hand is on it, goes in as its press ends (THE PRESS): the release runs what was pressed.
-        if (actionOf(property) instanceof Node n) whenLetGo(n, property, () -> property.setValue(value));
-        else property.setValue(value);
+        if (actionOf(property) instanceof Node n) {
+            abortable(n);   // ...and a reform aborts a press on it (THE REFORM)
+            whenLetGo(n, property, () -> property.setValue(value));
+        } else property.setValue(value);
     }
 
     /** The node whose action `p` is (its onAction or onMouseClicked: what a release runs), else null. */
@@ -1081,6 +1083,7 @@ public final class Kept {
      */
     static void grip(Node n) {
         if (n.getProperties().putIfAbsent(GRIP, Boolean.TRUE) != null) return;
+        abortable(n);   // a reform lets it go (THE REFORM)
         n.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
             if (e.getButton() == MouseButton.PRIMARY) n.getProperties().put(HELD, Boolean.TRUE);
         });
@@ -1124,6 +1127,7 @@ public final class Kept {
      * behind them was cleared, so it is set once, focused or not.
      */
     static void text(TextInputControl f, String text) {
+        abortable(f);   // a reform aborts a press or a held key in it (THE REFORM)
         Object drawnIn = f.getProperties().put(UNITS, unitsMoved);
         boolean oldMoney = drawnIn != null && (int) drawnIn != unitsMoved;
         if (f.isFocused() && !oldMoney) return;
@@ -1182,20 +1186,132 @@ public final class Kept {
 
     /** A control armed, once: the mouse's press and each key's press record the money's epoch they went down in, each ended by its own release. */
     public static <T extends Node> T armed(T n) {
-        if (n.getProperties().putIfAbsent(ARMED, Boolean.TRUE) != null) return n;
-        // A press begins afresh: a release that ran nothing (the hand let go off the control) leaves no press for the next action.
-        n.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> { n.getProperties().remove(LET_GO); n.getProperties().put(BY_MOUSE, epoch()); });
-        n.addEventFilter(MouseEvent.MOUSE_RELEASED, e -> letGoOf(n, n.getProperties().remove(BY_MOUSE)));
+        if (n.getProperties().put(ARMED, Boolean.TRUE) == null) listen(n);
+        return n;
+    }
+
+    /* ----- THE REFORM: a reform aborts all input in flight (REV-CUR1 delta 6, A, 2026-12-14) -----
+       Six rounds guarded press by press, and each left another gesture: a second button's press over the first's, a release lost with
+       the window's focus, a digit typed into a box the reform had not yet drawn again. A reform is rare, so it ends all input in flight
+       at once: every press on every control a page keeps (the mouse's primary button, every key), every handler a draw left waiting on
+       one, every box being edited, drawn again at once in the new money, and one line in the inbox says so. What is left of a press
+       taken before it - its drags, its release, its click, a held key's repeats and what they type, its key's release - does nothing.
+       A control taken off the page under the hand never hears its release (JavaFX 21 sends it to the nearest node still on show): the
+       line is the reform's, not the release's. The window's focus leaving ends a mouse press the same way: its release is lost. */
+
+    /** What a press ended by the window's focus leaving keeps in place of its epoch: what is left of it does nothing. */
+    private static final Integer ABORTED = Integer.MIN_VALUE;
+
+    /** A release's click and a key release's action that do nothing (a press over without them), and what an aborted key's repeats type. */
+    private static final String CLICK_OFF = "kept.clickOff", ACTION_OFF = "kept.actionOff", TYPED_OFF = "kept.typedOff";
+
+    /** The controls a press is on or a draw's handler waits on, held weakly: what a reform aborts and the window's focus leaving ends. */
+    private static final java.util.Set<Node> live = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    /** Whether a press taken in `in` is over without its release counting: ended with the window's focus, or of a money a reform has gone from. */
+    private static boolean stale(Object in) {
+        if (!(in instanceof Integer e)) return false;
+        if (ABORTED.equals(e)) return true;
+        int now = epoch();
+        return e != Integer.MAX_VALUE && now != Integer.MAX_VALUE && e != now;
+    }
+
+    /**
+     * A control whose presses a reform aborts (THE REFORM), and no more: what a draw gives it goes in at once. Every control a page keeps
+     * is: its action given through give(), its box through text(), its grip.
+     */
+    static <T extends Node> T abortable(T n) {
+        if (n.getProperties().putIfAbsent(ARMED, Boolean.FALSE) == null) listen(n);
+        return n;
+    }
+
+    private static void listen(Node n) {
+        java.util.Map<Object, Object> p = n.getProperties();
+        n.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
+            // The hand's press is the primary button's; another's, pressed during it, is no part of it and does nothing (delta 6, 1).
+            if (e.getButton() != MouseButton.PRIMARY) {
+                if (p.containsKey(BY_MOUSE)) e.consume();
+                return;
+            }
+            // A press still on record lost its release (JavaFX sent it elsewhere): over, and what the latest draw gave waits no longer (delta 6, 2).
+            Object lost = p.remove(BY_MOUSE);
+            if (lost != null && !pressOn(n)) {
+                if (stale(lost)) p.remove(WHEN_LET_GO);
+                else putIn(n);
+            }
+            // A press begins afresh: a release that ran nothing (the hand let go off the control) leaves no press for the next action.
+            p.remove(LET_GO);
+            p.remove(CLICK_OFF);
+            p.put(BY_MOUSE, epoch());
+            live.add(n);
+            watchFocus(n);
+        });
+        n.addEventFilter(MouseEvent.MOUSE_DRAGGED, e -> { if (stale(p.get(BY_MOUSE))) e.consume(); });
+        n.addEventFilter(MouseEvent.MOUSE_RELEASED, e -> {
+            if (e.getButton() != MouseButton.PRIMARY) {
+                if (p.containsKey(BY_MOUSE)) e.consume();
+                return;
+            }
+            Object in = p.remove(BY_MOUSE);
+            if (stale(in)) {   // a press taken before a reform: its release, and the click the scene makes of it, do nothing
+                e.consume();
+                if (n instanceof ButtonBase b) b.disarm();
+                off(n, CLICK_OFF);
+                told(in);
+                if (ABORTED.equals(in)) in = null;   // a reform's: what it would run still takes its press's epoch, refused there too
+            }
+            letGoOf(n, in);
+        });
+        n.addEventFilter(MouseEvent.MOUSE_CLICKED, e -> {
+            if (e.getButton() == MouseButton.PRIMARY ? p.remove(CLICK_OFF) != null : p.containsKey(BY_MOUSE)) e.consume();
+        });
         // A held key repeats its press: the first counts. A key whose press went elsewhere lets go of nothing here.
         n.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
-            if (n.getProperties().putIfAbsent(BY_KEY + e.getCode(), epoch()) == null) n.getProperties().remove(LET_GO);
+            Object in = p.get(BY_KEY + e.getCode());
+            if (stale(in)) {   // a held key's repeat, its press taken before a reform: it does nothing, nor does what it types
+                p.put(TYPED_OFF, Boolean.TRUE);
+                e.consume();
+                return;
+            }
+            p.remove(TYPED_OFF);
+            if (in == null) {
+                p.put(BY_KEY + e.getCode(), epoch());
+                p.remove(LET_GO);
+                live.add(n);
+            }
         });
-        n.addEventFilter(javafx.scene.input.KeyEvent.KEY_RELEASED, e -> letGoOf(n, n.getProperties().remove(BY_KEY + e.getCode())));
+        n.addEventFilter(javafx.scene.input.KeyEvent.KEY_TYPED, e -> { if (p.containsKey(TYPED_OFF)) e.consume(); });
+        n.addEventFilter(javafx.scene.input.KeyEvent.KEY_RELEASED, e -> {
+            Object in = p.remove(BY_KEY + e.getCode());
+            if (stale(in)) {
+                p.remove(TYPED_OFF);
+                // A button's key let go reaches it, else it stays down; what it fires does nothing.
+                if (n instanceof ButtonBase) off(n, ACTION_OFF);
+                else e.consume();
+                told(in);
+                if (ABORTED.equals(in)) in = null;
+            }
+            letGoOf(n, in);
+        });
+        n.addEventFilter(javafx.event.ActionEvent.ACTION, e -> { if (p.remove(ACTION_OFF) != null) e.consume(); });
         // A key's press belongs to the focus: one let go after the focus moved on never comes back here, so the focus leaving ends it.
         n.focusedProperty().addListener((o, was, is) -> {
-            if (!is && n.getProperties().keySet().removeIf(k -> k instanceof String s && s.startsWith(BY_KEY))) afterPress(n);
+            if (!is && p.keySet().removeIf(k -> k instanceof String s && s.startsWith(BY_KEY))) {
+                p.remove(TYPED_OFF);
+                afterPress(n);
+            }
         });
-        return n;
+    }
+
+    /** What a release or a key's release does nothing more: its click or its action, the one the scene sends with it. */
+    private static void off(Node n, String what) {
+        n.getProperties().put(what, Boolean.TRUE);
+        javafx.application.Platform.runLater(() -> n.getProperties().remove(what));
+    }
+
+    /** A press of a money gone, refused: the inbox's line (Game.inMoneyOf()). One ended with the window's focus is no reform's, and says nothing. */
+    private static void told(Object in) {
+        if (!ABORTED.equals(in)) current((Integer) in);
     }
 
     private static void letGoOf(Node n, Object pressedIn) {
@@ -1204,13 +1320,105 @@ public final class Kept {
         afterPress(n);
     }
 
+    /** A window's focus watched, once: leaving it ends every mouse press on record (focusLost()). */
+    private static final String FOCUS_WATCHED = "kept.focusWatched";
+
+    private static void watchFocus(Node n) {
+        javafx.stage.Window w = n.getScene() == null ? null : n.getScene().getWindow();
+        if (w == null || w.getProperties().putIfAbsent(FOCUS_WATCHED, Boolean.TRUE) != null) return;
+        w.focusedProperty().addListener((o, was, is) -> { if (!is) focusLost(); });
+    }
+
+    /**
+     * The window's focus gone (REV-CUR1 delta 6, 2): a mouse press on record has lost its release. What is left of it does nothing, the
+     * control lets go, and what a draw left waiting on it goes in: no reform came, so the latest draw's is what the control is for now.
+     */
+    static void focusLost() {
+        for (Node n : new ArrayList<>(live)) {
+            java.util.Map<Object, Object> p = n.getProperties();
+            Object in = p.get(BY_MOUSE);
+            if (in == null || stale(in)) continue;
+            p.put(BY_MOUSE, ABORTED);
+            p.remove(LET_GO);
+            if (n instanceof ButtonBase b) b.disarm();
+            letGo(n);
+            afterPress(n);
+        }
+    }
+
+    /** The game and the money's epoch the window's input was last seen in: a reform since aborts what is in flight. */
+    private static java.lang.ref.WeakReference<Object> seenGame = new java.lang.ref.WeakReference<>(null);
+    private static int seenEpoch;
+
+    /** Whether the last reform found input in flight: a press, a handler waiting on one, a box with the focus. */
+    private static boolean foundInFlight;
+
+    /**
+     * A reform since the window last looked (UserInterface.dropDraftsIfUnitsMoved(), as the month that brought it or the reform's button
+     * is drawn): every press in flight aborted - what is left of it is refused as it comes (stale()) - every handler a draw left waiting
+     * on one dropped, every button and grip let go, and every box set at the next draw, focused ones too. True if the money moved.
+     */
+    static boolean reformed() {
+        UserInterface ui = window.get();
+        if (ui == null || ui.game == null) return false;
+        int now = ui.game.moneyEpoch();
+        if (seenGame.get() != ui.game) {   // another city: nothing of this one's was pressed
+            seenGame = new java.lang.ref.WeakReference<>(ui.game);
+            seenEpoch = now;
+            return false;
+        }
+        if (now == seenEpoch) return false;
+        seenEpoch = now;
+        unitsMoved++;
+        Node ground = ui.frame == null ? null : ui.frame.ground;
+        // A mouse press on record with no button down in the window lost its release long since: no input in flight.
+        boolean held = UserInterface.pressHeld(ground);
+        boolean any = false;
+        for (Node n : new ArrayList<>(live)) {
+            java.util.Map<Object, Object> p = n.getProperties();
+            if (p.remove(WHEN_LET_GO) != null) any = true;
+            p.remove(LET_GO);
+            if (p.containsKey(BY_MOUSE)) {
+                if (held) any = true;
+                else p.remove(BY_MOUSE);
+            }
+            for (Object k : p.keySet()) if (k instanceof String s && s.startsWith(BY_KEY)) any = true;
+            if (n instanceof ButtonBase b) b.disarm();
+            letGo(n);
+            settled(n);
+        }
+        // A box with the focus is a box being edited.
+        Node focus = ground == null || ground.getScene() == null ? null : ground.getScene().getFocusOwner();
+        if (focus instanceof TextInputControl t && t.hasProperties() && t.getProperties().containsKey(UNITS)) any = true;
+        foundInFlight = any;
+        return true;
+    }
+
+    /** Whether the last reform (reformed()) found input in flight: the window's one line says it was reset. */
+    static boolean foundInFlight() { return foundInFlight; }
+
+    /** `n` off the list of controls in flight once no press is on record on it and no handler waits on it. */
+    private static void settled(Node n) {
+        if (n.getProperties().containsKey(WHEN_LET_GO)) return;
+        for (Object k : n.getProperties().keySet()) if (BY_MOUSE.equals(k) || k instanceof String s && s.startsWith(BY_KEY)) return;
+        live.remove(n);
+    }
+
+    /** What waited on `n` put in now. */
+    private static void putIn(Node n) {
+        if (!(n.getProperties().remove(WHEN_LET_GO) instanceof java.util.Map<?, ?> w)) return;
+        for (Object r : w.values()) ((Runnable) r).run();
+    }
+
     /** What a draw gave a control the hand was on, by the property it sets: put in as the press ends (whenLetGo()). */
     private static final String WHEN_LET_GO = "kept.whenLetGo";
 
-    /** Whether a press is on armed `n` now: the mouse down on it, or a key down on it while it has the focus. */
+    /** Whether a press is on armed `n` now: the mouse down on it, or a key down on it while it has the focus; one a reform aborted is over. */
     public static boolean pressOn(Node n) {
-        if (!n.hasProperties() || !n.getProperties().containsKey(ARMED)) return false;
-        for (Object k : n.getProperties().keySet()) if (BY_MOUSE.equals(k) || k instanceof String s && s.startsWith(BY_KEY)) return true;
+        if (!n.hasProperties() || !Boolean.TRUE.equals(n.getProperties().get(ARMED))) return false;
+        for (java.util.Map.Entry<Object, Object> k : n.getProperties().entrySet()) {
+            if ((BY_MOUSE.equals(k.getKey()) || k.getKey() instanceof String s && s.startsWith(BY_KEY)) && !stale(k.getValue())) return true;
+        }
         return false;
     }
 
@@ -1233,10 +1441,14 @@ public final class Kept {
 
     /** With no press left on `n`, what waited on it put in once the release, and the click the scene makes of it, have been delivered. */
     private static void afterPress(Node n) {
-        if (pressOn(n) || !(n.getProperties().get(WHEN_LET_GO) instanceof java.util.Map<?, ?> m) || m.isEmpty()) return;
+        if (pressOn(n) || !(n.getProperties().get(WHEN_LET_GO) instanceof java.util.Map<?, ?> m) || m.isEmpty()) {
+            settled(n);
+            return;
+        }
         javafx.application.Platform.runLater(() -> {
-            if (pressOn(n) || !(n.getProperties().remove(WHEN_LET_GO) instanceof java.util.Map<?, ?> w)) return;
-            for (Object r : w.values()) ((Runnable) r).run();
+            if (pressOn(n)) return;
+            putIn(n);
+            settled(n);
         });
     }
 

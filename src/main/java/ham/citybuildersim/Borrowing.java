@@ -416,7 +416,7 @@ public final class Borrowing {
     }
 
     /** What a refused draft says on the page; the inbox says it too. */
-    public static final String REFORMED = "The money was reformed; re-enter it.";
+    public static final String REFORMED = Inbox.REFORMED_TITLE + ".";
 
     /**
      * Books the ask as the player was shown it: the sale is struck again on the city as it is, and where it is not that quote to the last bit

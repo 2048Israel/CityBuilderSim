@@ -413,11 +413,16 @@ public class Inbox {
 
     /* ----- a reform under an action (REV-CUR1 delta 3, A) ----- */
 
-    /** An action drawn before a reform and finished after it, refused (Game.inMoneyOf()): one notice, settled by the next month. */
+    /**
+     * An action drawn before a reform and finished after it, refused (Game.inMoneyOf()), or input in flight when one landed, reset (REV-CUR1
+     * delta 6, A): one notice, settled by the next month.
+     */
     public void moneyRefused(int month) {
-        take(null, month, MONEY_REFUSED, true, "The money was reformed; re-enter it",
-                wrapped("It was drawn in the old money, so it was not sent.", BODY_COLUMNS));
+        take(null, month, MONEY_REFUSED, true, REFORMED_TITLE, wrapped("Nothing in the old money was sent.", BODY_COLUMNS));
     }
+
+    /** The notice's title: what the player does next is enter the amount again, in the new money. */
+    public static final String REFORMED_TITLE = "The money was reformed: amounts were reset in the new money";
 
     /** The refused action's notice's key. */
     static final String MONEY_REFUSED = "money-refused";

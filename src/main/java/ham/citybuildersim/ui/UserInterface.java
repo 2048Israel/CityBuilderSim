@@ -1570,16 +1570,21 @@ public class UserInterface extends Application {
 
     private static String unitsOf(Game g) { return g.getDenomination().getUnit() + "|" + MoneyReform.dealtIn(g.getMoneyReform().zeros()); }
 
-    /** Money typed and not yet sent (Borrow, Trade, Policy, the fund's transfer, ticket and loans, a buyback's face) is cleared when a reform has moved the units under it, never to be sent in the new one (REV-CUR1 13, delta 2 4); true when it was. */
+    /** Money typed and not yet sent (Borrow, Trade, Policy, the fund's transfer, ticket and loans, a buyback's face) is cleared when a reform has moved the units under it, never to be sent in the new one (REV-CUR1 13, delta 2 4); true when it was. A reform aborts all input in flight first (Kept, THE REFORM; delta 6, A), and one line says what was reset; true after any reform too. */
     boolean dropDraftsIfUnitsMoved() {
         if (game == null) return false;
+        boolean reformed = Kept.reformed();
         String units = unitsOf(game);
         boolean moved = draftUnits != null && !units.equals(draftUnits);
         draftUnits = units;
         if (!moved) {
             dropStaleDrafts();
-            return false;
+            if (reformed && Kept.foundInFlight()) game.moneyRefused();
+            return reformed;
         }
+        FinancesScreen f = financesScreen;
+        boolean typed = f.borrowAsk.amount() != 0 || f.askTyped != null && !f.askTyped.isBlank() || f.fundAsk.amount() != 0 || !f.closeFace.text().isBlank()
+                || !f.closeMaxText.isBlank() || f.fundScreen.amount.amount() != 0 || f.fundScreen.loansAmount.amount() != 0 || tradeScreen.tradeExchange.amount() != 0;
         financesScreen.borrowAsk = ham.citybuildersim.MoneyDraft.NONE;
         financesScreen.askTyped = null;
         financesScreen.askRefused = null;
@@ -1592,6 +1597,8 @@ public class UserInterface extends Application {
         tradeScreen.tradeExchange = ham.citybuildersim.MoneyDraft.NONE;
         policyScreen.dropProposal();
         Kept.unitsMoved();   // ...and the boxes showing them, focused ones too (REV-CUR1 delta 3, A)
+        // One line says the amounts were reset, where any were typed or under the hand.
+        if (reformed && (typed || Kept.foundInFlight())) game.moneyRefused();
         return true;
     }
 
@@ -6950,8 +6957,9 @@ public class UserInterface extends Application {
                     return stopIfSomethingHappened() | stopAtTheCap();
                 });
                 if (landed > 0) redrawPending = true;
-                // (REV-CUR1 13) A month that moved the units clears the money typed and draws at once, never leaving it on show; a held press draws on its release.
-                if (landed > 0 && !capToShow && dropDraftsIfUnitsMoved() && !pressHeld) {
+                // (REV-CUR1 13) A month that moved the units clears the money typed and draws at once, never leaving it on show; a held press
+                // too, since the reform aborted it (Kept, THE REFORM; delta 6, A): a box under the hand shows the new money before a key reaches it.
+                if (landed > 0 && !capToShow && dropDraftsIfUnitsMoved()) {
                     redrawPending = false;
                     drawPaced();
                 }

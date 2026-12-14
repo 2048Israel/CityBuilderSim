@@ -45,6 +45,8 @@ import java.util.TreeMap;
  *  13. every money-moving call a screen makes takes its sum as a draft (REV-CUR1 delta 4): one drawn before a reform moves
  *      nothing - the fund, the vault, Borrow, the funding quote and its pair, a buyback - and the inbox says why.
  *      Borrow's issue refuses a draft that is not its ask's sum, or one cleared to nothing (REV-CUR1 delta 5, 7).
+ *  14. the bank's offer (Issue and accept on the bond, on the bill, Accept with the cash), the overdraft and Call it take the
+ *      money of their press (REV-CUR1 delta 6, B): each pressed before a reform moves nothing, and says why; each pressed now runs.
  */
 public class MoneyReformCheck {
 
@@ -178,6 +180,7 @@ public class MoneyReformCheck {
         twinWindow();
         foreignAlone();
         modelGates();
+        pressGates();
 
         out.println();
         if (fails == 0) {
@@ -492,6 +495,84 @@ public class MoneyReformCheck {
             assertTrue("fixture: a line the treasury can buy back", line != null);
             assertTrue("a buyback of an old face takes nothing back", back != null && back.takenFace() == 0 && after == before);
             assertTrue("fixture: the same line, its face asked in today's money, is bought back", control != null && control.takenFace() > 0);
+        } finally {
+            System.setOut(was);
+        }
+    }
+
+    /** The bank asking the treasury for capital, under its minimum and on its plan, with the treasury holding `share` of what it asks. */
+    static double offer(Game g, double share) {
+        Bank bank = g.getBank();
+        if (bank.getWeightedBook() <= 0) bank.refresh(g.getMonth(), 150_000, 0, 100_000, 0, 0);   // a loan book to ask capital against
+        bank.setCash(bank.getCash() + bank.minimumEquity() * .99 - bank.equity());
+        bank.setMonth(g.getMonth());
+        bank.strikePayoutStance();
+        g.getFund().noteOffered(g.getMonth());
+        double size = g.preferredOfferSize();
+        g.setCashForTest(size * share);
+        return size;
+    }
+
+    static void pressGates() {
+        out.println("\n--- 14. the bank's offer, the overdraft and the call take the money of their press: one taken before a reform moves nothing (REV-CUR1 delta 6, B) ---");
+        Game g = new Game(GameFiles.scratch("money-reform-presses"));
+        PrintStream was = System.out;
+        System.setOut(new PrintStream(java.io.OutputStream.nullOutputStream()));
+        try {
+            g.run();
+            int old = g.moneyEpoch();
+            g.reformCurrencyForTest(10);
+            int now = g.moneyEpoch();
+            DebtManager d = g.getDebtManager();
+            // Each refused on its own, the offer standing and the treasury short of it.
+            double size = offer(g, .5);
+            boolean pending = g.isPreferredOfferPending() && size > 0 && g.preferredOfferShortBy() > 0;
+            double cash = g.getCash(), principal = d.getAllPrincipal(), bank = g.getBank().getCash();
+            g.getInbox().reset();
+            boolean bond = g.fundPreferredOffer(old, true);
+            boolean told = g.getInbox().live(Inbox.MONEY_REFUSED) != null;
+            boolean bill = g.fundPreferredOffer(old, false);
+            g.setCashForTest(size * 3);
+            double cashed = g.getCash();
+            boolean accept = g.acceptPreferredOffer(old);
+            boolean offerMoved = g.getCash() != cashed || d.getAllPrincipal() != principal || g.getBank().getCash() != bank || !g.isPreferredOfferPending();
+            g.setCashForTest(cash);
+            boolean[] ordered = {false};
+            int placed = g.onTheOverdraft(old, 1_000, () -> { ordered[0] = true; return 1; }, -1);
+            g.setCashForTest(Math.max(cash, 1e7));
+            DebtManager ledger = g.getDebtManager();
+            ledger.strikeExpectations(ledger.getStruckInflation() + .015, ledger.getStruckExpected() + .015);
+            Debt line = ledger.addCallableBond(1_000, 60, g.getMonth(), ledger.curve().parYield(60), g.getMonth());
+            boolean callable = g.canCall(line);
+            double callCash = g.getCash();
+            double called = g.callLine(line, old);
+            boolean lineStands = ledger.getDebt().contains(line) && g.getCash() == callCash;
+            // ...and each, pressed in today's money, does what it says.
+            offer(g, .5);
+            boolean bondNow = g.fundPreferredOffer(now, true);
+            offer(g, .5);
+            boolean billNow = g.fundPreferredOffer(now, false);
+            offer(g, 3);
+            boolean acceptNow = g.acceptPreferredOffer(now);
+            boolean[] orderedNow = {false};
+            int placedNow = g.onTheOverdraft(now, 1_000, () -> { orderedNow[0] = true; return 1; }, -1);
+            g.setCashForTest(Math.max(cash, 1e7));
+            double calledNow = g.callLine(line, now);
+            System.setOut(was);
+            assertTrue("fixture: the bank asks for capital and the treasury is short of it", pending);
+            assertTrue("the offer's Issue and accept on the bond, pressed before the reform, does nothing", !bond);
+            assertTrue("...nor on the bill", !bill);
+            assertTrue("...and the inbox says the money was reformed", told);
+            assertTrue("the offer's Accept with the cash, pressed before the reform, buys nothing", !accept);
+            assertTrue("...and none of the three moved the cash, the debt or the bank, or took the offer", !offerMoved);
+            assertTrue("the overdraft, pressed before the reform, orders nothing (" + placed + ")", placed == -1 && !ordered[0]);
+            assertTrue("fixture: a line callable now", callable);
+            assertTrue("Call it, pressed before the reform, pays nothing (" + called + ")", called == 0 && lineStands);
+            assertTrue("fixture: pressed in today's money, the offer's Issue and accept runs, on the bond", bondNow);
+            assertTrue("fixture: ...on the bill", billNow);
+            assertTrue("fixture: ...with the cash", acceptNow);
+            assertTrue("fixture: ...the overdraft orders", placedNow == 1 && orderedNow[0]);
+            assertTrue("fixture: ...and the call pays (" + calledNow + ")", calledNow > 0 && !ledger.getDebt().contains(line));
         } finally {
             System.setOut(was);
         }

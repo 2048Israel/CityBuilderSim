@@ -25315,6 +25315,38 @@ public class Game {
         return inMoneyOf(epoch, () -> done[0] = reformCurrency(factor)) && done[0];
     }
 
+    /* ----- the bank's offer, the overdraft and the call, in the money of their press (REV-CUR1 delta 6, B): no money-moving call
+       a screen makes reads only today's figures; a press taken before a reform is refused here, whatever the page missed ----- */
+
+    /** acceptPreferredOffer() for a press taken in the money's `epoch`: refused, with the inbox's line, when a reform has moved it since. */
+    public boolean acceptPreferredOffer(int epoch) {
+        boolean[] bought = {false};
+        return inMoneyOf(epoch, () -> bought[0] = acceptPreferredOffer()) && bought[0];
+    }
+
+    /** The offer's shortfall raised on the build bond (`bond`) or the build bill and the offer accepted, for a press taken in `epoch`. True if it ran: the press was of today's money (what the market took, the page shows). */
+    public boolean fundPreferredOffer(int epoch, boolean bond) {
+        return inMoneyOf(epoch, () -> {
+            if (bond) handleLongBondForCash(preferredOfferShortBy(), BUILD_BOND_YEARS, issueLot("Term"));
+            else handleTBillLogic(preferredOfferShortBy(), BUILD_NOTE_MONTHS, issueLot("Note"));
+            acceptPreferredOffer();
+        });
+    }
+
+    /** onTheOverdraft() for a press taken in `epoch`: `refused`, nothing ordered, when a reform has moved the money since. */
+    public <T> T onTheOverdraft(int epoch, double invoice, java.util.function.Supplier<T> order, T refused) {
+        java.util.List<T> got = new java.util.ArrayList<>(java.util.Collections.singletonList(refused));
+        inMoneyOf(epoch, () -> got.set(0, onTheOverdraft(invoice, order)));
+        return got.get(0);
+    }
+
+    /** callLine() for a press taken in `epoch`: nothing paid when a reform has moved the money since. */
+    public double callLine(Debt debt, int epoch) {
+        double[] paid = {0};
+        inMoneyOf(epoch, () -> paid[0] = callLine(debt));
+        return paid[0];
+    }
+
     /* ----- the screens' money-moving calls, each sum as a draft (REV-CUR1 delta 4): the gate is here, whatever page or path presses ----- */
 
     /** fundPayIn() for a drafted sum, or nothing when it is of another money. */

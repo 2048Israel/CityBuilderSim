@@ -215,6 +215,14 @@ public final class Ladder {
         // mid-drag, its press taken by the clock's speed, ends nothing of the drag's.
         Kept.armed(bar);
         if (Kept.isNew(bar)) {
+            // The hand's gesture is the primary button's (REV-CUR1 delta 6, 1): another button pressed, alone or mid-drag, moves no thumb and
+            // commits nothing; its release is not the drag's.
+            bar.addEventFilter(javafx.scene.input.MouseEvent.ANY, e -> {
+                javafx.event.EventType<? extends javafx.scene.input.MouseEvent> t = e.getEventType();
+                if (t == javafx.scene.input.MouseEvent.MOUSE_DRAGGED ? !e.isPrimaryButtonDown()
+                        : (t == javafx.scene.input.MouseEvent.MOUSE_PRESSED || t == javafx.scene.input.MouseEvent.MOUSE_RELEASED
+                                || t == javafx.scene.input.MouseEvent.MOUSE_CLICKED) && e.getButton() != javafx.scene.input.MouseButton.PRIMARY) e.consume();
+            });
             bar.valueProperty().addListener((o, was, now) -> {
                 if (Kept.drawing()) return;
                 Ladder l = (Ladder) bar.getProperties().get(LADDER);

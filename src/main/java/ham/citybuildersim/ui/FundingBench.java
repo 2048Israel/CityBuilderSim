@@ -376,9 +376,13 @@ public final class FundingBench {
      */
     public int[] hold(BorrowBench.Hold way, Predicate<Node> which, Runnable reform) throws Exception {
         Node[] at = {null};
+        List<Node> stood = new ArrayList<>();
         int from = fx(() -> {
             at[0] = first(which);
-            if (at[0] != null) down(at[0], way);
+            if (at[0] != null) {
+                down(at[0], way);
+                stood.addAll(BorrowBench.stoodIn(at[0]));
+            }
             return ui.game.moneyEpoch();
         });
         if (at[0] == null) return null;
@@ -393,9 +397,7 @@ public final class FundingBench {
                 key(javafx.scene.input.KeyEvent.KEY_PRESSED, javafx.scene.input.KeyCode.SPACE);
                 key(javafx.scene.input.KeyEvent.KEY_RELEASED, javafx.scene.input.KeyCode.SPACE);
             }
-            Event.fireEvent(at[0], FrameBench.mouse(at[0], MouseEvent.MOUSE_RELEASED, false));
-            Event.fireEvent(at[0], FrameBench.mouse(at[0], MouseEvent.MOUSE_CLICKED, false));
-            BorrowBench.movedOn(at[0], root());
+            BorrowBench.release(at[0], stood, true);   // where JavaFX sends it: the nearest node still on show, if the press's was taken off
             ui.clockRunning = false;
             return ui.game.moneyEpoch();
         });

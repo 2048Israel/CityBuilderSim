@@ -2969,12 +2969,13 @@ final class LandScreen {
 
     /** The funding page's overdraft card (UX16), as Build's: the figures of the quote, and its button - the plots bought on the overdraft, or why they cannot be. */
     private VBox overdraftCard(List<Integer> ids, GapFunding.Quote q) {
+        int drawn = ui.game.moneyEpoch();   // the card's figures: the press hands the model the older of this and its own (REV-CUR1 delta 6, B)
         boolean covers = q.covers();
         Pieces.Press press = covers ? new Pieces.Press(Pieces.Look.GO, buyWords(ids), "buys on the overdraft")
                 : q.room() > 0 ? new Pieces.Press(Pieces.Look.HELD, "Short of room by " + money(q.gap() - q.room()),
                         "the central bank's ceiling leaves " + money(q.room()))
                 : new Pieces.Press(Pieces.Look.HELD, "The central bank advances no more", "its ceiling is reached");
-        Pieces.ActionButton go = officeBuyAction(ACTION_TALL, press, covers ? () -> buyOnTheOverdraft(ids) : null, null);
+        Pieces.ActionButton go = officeBuyAction(ACTION_TALL, press, covers ? () -> buyOnTheOverdraft(ids, Kept.pressedIn(drawn)) : null, null);
         List<String[]> lines = List.of(
                 new String[] {"Adds to the overdraft", money(q.gap()), Palette.TEXT_BODY},
                 new String[] {"Room left under the central bank's ceiling", money(q.room()), covers ? Palette.TEXT_BODY : Palette.BAD});
@@ -3131,8 +3132,13 @@ final class LandScreen {
      * the card says these plots add, within the central bank's room, for them alone), and the page it then draws - the office, or the red card - outside it. Nothing is issued, so
      * the overdraft is drawn at the month's turn, as every overdraft is.
      */
-    private void buyOnTheOverdraft(List<Integer> ids) {
-        int bought = ui.game.onTheOverdraft(ui.game.landPriceLocal(ids), () -> buyTheLand(ids));
+    private void buyOnTheOverdraft(List<Integer> ids, int epoch) {
+        // In the money of its press (REV-CUR1 delta 6, B): one taken before a reform buys nothing, and the page is drawn again.
+        int bought = ui.game.onTheOverdraft(epoch, ui.game.landPriceLocal(ids), () -> buyTheLand(ids), -1);
+        if (bought < 0) {
+            showLandMenu();
+            return;
+        }
         drawAfterBuying(ids, GapFunding.name(GapFunding.Way.OVERDRAFT, 0), bought);
     }
 

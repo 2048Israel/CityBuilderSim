@@ -6260,6 +6260,10 @@ public final class BuildScreen {
     private boolean goAhead(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, String paper, Runnable then,
                             java.util.function.Supplier<Placed> placing) {
         Placed p = placing.get();
+        if (p == null) {   // refused: pressed in a money a reform has gone from (REV-CUR1 delta 6, B); the inbox says so
+            showBuildFunding(new java.util.LinkedHashMap<>(run), from);
+            return false;
+        }
         if (!p.built().isEmpty()) ui.sound.play(Sound.Effect.PLACED);    // (SND1) an order placed, or a run's first ones before a refusal
         if (p.stop() == Game.BuildResult.SUCCESS) {
             then.run();
@@ -6411,9 +6415,10 @@ public final class BuildScreen {
      * draws - the run's pages, the refusals and the fell-short card - outside it. Nothing is issued, so the overdraft is drawn at the
      * month's turn, as every overdraft is.
      */
-    boolean placeOnOverdraft(java.util.Map<BuildingsTemplate, Long> run, RunFrom from) {
+    boolean placeOnOverdraft(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, int epoch) {
+        // In the money of its press (REV-CUR1 delta 6, B): one taken before a reform places nothing (null), and the page is drawn again.
         return goAhead(run, from, GapFunding.name(GapFunding.Way.OVERDRAFT, 0), () -> handleAllBuildingMenus(from.title(), from.categories()),
-                () -> ui.game.onTheOverdraft(runWords(run).invoice(), () -> placeInTurn(run, from)));
+                () -> ui.game.onTheOverdraft(epoch, runWords(run).invoice(), () -> placeInTurn(run, from), null));
     }
 
     /** What "Only what the cash covers" says (UX16): "Build 3 of 5 · $X, nothing borrowed" for one order, "Build 2 orders · $X, nothing borrowed" for several; null when the cash covers none of the run. */
@@ -6479,13 +6484,14 @@ public final class BuildScreen {
 
     /** The funding page's overdraft card (UX16): what the run adds to it, the room left under the central bank's ceiling, its rate and a month's cost, and its button - the run on the overdraft, or why it cannot go. */
     private VBox overdraftCard(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, RunWords w, GapFunding.Quote q) {
+        int drawn = ui.game.moneyEpoch();   // the card's figures: the press hands the model the older of this and its own (REV-CUR1 delta 6, B)
         boolean covers = q.covers();
         Pieces.Press press = covers ? new Pieces.Press(Pieces.Look.GO, w.button(), "builds on the overdraft")
                 : q.room() > 0 ? new Pieces.Press(Pieces.Look.HELD, "Short of room by " + money(q.gap() - q.room()),
                         "the central bank's ceiling leaves " + money(q.room()))
                 : new Pieces.Press(Pieces.Look.HELD, "The central bank advances no more", "its ceiling is reached");
         Pieces.ActionButton go = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL, press,
-                covers ? () -> placeOnOverdraft(run, from) : null);
+                covers ? () -> placeOnOverdraft(run, from, Kept.pressedIn(drawn)) : null);
         List<String[]> lines = List.of(
                 new String[] {"Adds to the overdraft", money(q.gap()), Palette.TEXT_BODY},
                 new String[] {"Room left under the central bank's ceiling", money(q.room()), covers ? Palette.TEXT_BODY : Palette.BAD});
