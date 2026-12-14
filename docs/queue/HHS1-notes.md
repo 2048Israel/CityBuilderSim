@@ -448,3 +448,9 @@ Checks, delta 6, on 0e1d9e325. Main has not moved since TXS1-B (0.9.336).
   - KeptCheck's one red is CKP1's General care node, which is known. Section 114's household books, and UX20's
     panel month with the cell open, are OK. The two UIW1 picture reds that delta 4 and 5 saw on the laptop did
     not come up on the box.
+
+REV-HHS1-c round 3: SHIP. Its one small point, financialAssets() summing the five getters so they could never drift,
+is not taken. That sum would change financialAssets()'s order of addition, and the getters clamp the rate and the
+ratios at zero. Proving main's traces byte-identical would take a run of its own, and the ship file's
+"financialAssets() is byte-identical to main's" holds as it is. 12d holds the five to financialAssets() to 1e-9.
+Main was already in (TXS1-B, 0.9.336, 8dbf4fe7f), so the dry run needed no merge.
