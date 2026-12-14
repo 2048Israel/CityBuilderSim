@@ -1,0 +1,94 @@
+# WGB1 notes: Policy > Wages, the offer card's credit line, the taxes' together row
+
+Brief: `docs/queue/WGB1.md` (sections 1 and 2 his screenshot of Policy > Wages, 2026-12-14; section 3 his borrowing
+screenshots; section 4 his three taxes pictures). Display and preview only: no rule, no save, no month changed.
+
+## What was found (on main, before any change)
+
+**1. The wage line's names on top of each other.** `PolicyScreen.Line.rows()` placed names in the order they were
+given, the first row each fits, and the last row took whatever was left with no room test. A probe laid the line out
+(`PolicyBench.layLine`, the line built in a Scene): with the picture's five marks (adult alone $22, binds from $15,
+unskilled $20, going rate $22, average $41) names overlapped in 32 to 60 of the 120 orders at 480 and 590 px; with a
+tighter cluster in all 120. Credit's bank rules use the same Line.
+
+**2. "Workers lifted 0".** `FloorView.lifted` came from `PolicyPreview.floorMoveAt`, which compares where wages walk
+to (targets), while `LabourMarket.advanceMonth` holds every wage at the floor the next month. A young town, the
+unskilled band half-filled (tightness 2): wage 0.1039, its target 0.1273, the floor 0.0765, a staged floor 0.1156.
+The page said 0 lifted and the payroll unchanged; the month pays 0.1156 to every unskilled worker.
+
+**3. "+2.43 pts for asking this much".** Every home quote's `rateBefore` is `debtManager.getRate()`, the short end;
+`DebtQuote.creditImpact()` subtracted it from the auction's stop at the bond's own term, so the term premium was
+called the price of the ask. FundingPageCheck's town: Build's 20-year bond said +0.83 for asking, the land office's
++0.88; the bills +0.04 and +0.09. `rateBefore` keeps its meaning (CreditCheck, DebtMoneysCheck, the booked receipt
+read it); a new figure carries the comparison.
+
+**4. + on "Profit, sales and wage together" cut a rate that sat apart.** The row stepped the together key from
+`TaxPolicy.getIncomeTaxRate()` (the staged Profit once they part), and `stage(EVERY_TAX)` dropped the three own keys:
+15.00 / 15.75 / 15.00, then +, gave 15.25 all three, and the tray one line. PolicyPagesCheck asserted that behaviour
+(REV-TXS1-B delta 2: all three a step over the staged Profit); it is restated.
+
+## What changed
+
+- **The line** (`PolicyScreen.Line`): names kept by worth (the order given, the first most worth keeping) as long as
+  the kept set lays out in `LINE_ROWS`, laid by position, each in the first row it clears by `LINE_NAME_GAP` (the
+  fewest rows any layout can use). A name that cannot be kept is hidden, and its tick carries it as a tooltip, as
+  `apartNames()` does. `LINE_ROWS` 3 → 4.
+- **The floor's hold** (`PolicyPreview.floorHoldAt`, `wageNextAt`; `FloorView`): next month's wage per job at a
+  floor is `advanceMonth`'s two lines (the walk a twelfth of the way, then the floor's hold), held to the month by the
+  check; the people paid under the staged floor today, their pay today and next month, the payroll next month at both
+  floors, and those the market was taking there anyway. The Wages rows: "Workers lifted next month" ("let fall" for a
+  lowered floor), "Their pay next month", the anyway line, "The payroll, next month", then the year rows as before.
+- **The credit line** (`Game.rateAskingNothing`, `DebtQuote.creditImpact(double)`, `askPoints`, `termPoints`,
+  `ASK_NOTICED_POINTS`, `ASK_DEAR_POINTS`; `Pieces.offerCard`, `Pieces.askColour`): the stop against the same paper at
+  the same term with nothing asked (`DebtManager.fairYield` at no face, Borrow's figure; plus the call's cost for
+  callable paper, as `auctionNow` adds it). Computed when a card is drawn, not in the quote: a quote is run in the
+  month and in every advice reading, and one more curve each would cost the month.
+- **The together row** (`PolicyScreen.partedRates`, `eachSteps`, `stepEach`): once the three have parted, staged or
+  applied, its - and + step each on its own key from where it stands staged; held when any is at the end it steps
+  toward; one back at the city's rate is unstaged, as its own row's step leaves it. Its words say "moves each a step,
+  the gaps kept" while they are apart.
+
+## Calls taken (★ design)
+
+- ★ Names kept by worth, laid out by position: the order the screen gives the marks is the order of worth (wageLine's
+  order unchanged, so the average is the first to go to a tooltip on a crowded line). Recommended: keep.
+- ★ `LINE_ROWS` 4: the picture's five marks are all drawn, in every order, at 480 and 590 px (PolicyPagesCheck); the
+  line grows by one row's height.
+- ★ A cut name lives in its tick's tooltip, as the young-town cluster's fifth name does at 480 px.
+- ★ Next-month rows above the year rows, not instead of them: the floor's hold is what the player sees first; where
+  wages walk to in a year still matters for a floor that binds.
+- ★ "Workers let fall next month" for a staged floor under the floor in force (the same figure, its true name).
+- ★ The anyway line is a words-only row of the effects list, shown only when the staged floor is over the floor in
+  force and some of those lifted were heading there anyway.
+- ★ "The city's own payroll" keeps its label (KeptCheck reads it).
+- ★ `wageNextAt` mirrors `advanceMonth` rather than calling into LabourMarket: the brief leaves the wage rule alone.
+  PolicyPreviewCheck runs the labour market's month at each floor from the same wages and holds the two equal.
+- ★ The credit line's words: "+X pts for asking this much" is the ask's alone; when the term costs more, "N years add
+  Y pts over the short rate: a shorter term costs less"; past `ASK_DEAR_POINTS` (0.25), "ask for less and it falls";
+  nothing moved, "unchanged by this ask". I read the brief's "tells the player to ask for less when the term is the
+  cost" as: ask for less when the SIZE is the cost, a shorter term when the term is.
+- ★ Its colour is the ask's cost (good under 0.05 points, warning to 0.25, bad past it), not the rate's verdict; the
+  rate line above keeps `rateColour`.
+- ★ Dollar paper (no auction) has no "nothing asked" figure here: the line gives the rate alone. No offer card shows
+  dollar paper today.
+- ★ The together row, apart: held at an end rather than clamping the one at its end (which would close a gap). One
+  rate for all three stays the opened card's dial, unchanged.
+
+## Checks
+
+(filled at the end)
+
+## For the manual
+
+- Policy > Wages: the line under the dial now never draws one name over another; a name with no room is in its tick's
+  tooltip. The floor's card gives the floor's hold next month (workers lifted, their pay today and next month, the
+  payroll next month) above where wages walk to in about a year, and says when the market was taking them there anyway.
+- Build > Funding, the land office and the Bank's preferred offer: the line under each card sets the yield struck
+  against the same paper at the same term with nothing asked, so its points are what the size of the ask costs; it
+  says when a shorter term would save more, or when to ask for less, and its colour follows the ask's cost.
+- Policy > Taxes: with the three income rates apart, - and + on "Profit, sales and wage together" move each a step and
+  keep the gaps; they stop when one reaches its end. The card opened under the row still sets one rate for all three.
+
+## Left for Jerus
+
+Nothing waits on him. The manual is not this batch's.

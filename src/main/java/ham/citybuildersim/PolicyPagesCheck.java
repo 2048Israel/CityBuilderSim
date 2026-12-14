@@ -844,6 +844,90 @@ public class PolicyPagesCheck {
         return new double[] {na.getTaxBusiness() + na.getTaxIndustrial(), na.getTaxSales(), na.getTaxWage(), na.getPropertyTax()};
     }
 
+    /** What a row of YOUR TAXES reads, by its tax, or null when it is not drawn. */
+    static String readingOf(List<TaxRowView> rows, String tax) {
+        for (TaxRowView r : rows) if (tax.equals(r.tax())) return r.reading();
+        return null;
+    }
+
+    /** ...and that row itself. */
+    static TaxRowView rowOf(List<TaxRowView> rows, String tax) {
+        for (TaxRowView r : rows) if (tax.equals(r.tax())) return r;
+        return null;
+    }
+
+    /**
+     * WGB1, section 4 (Jerus, 2026-12-14, desk chat, three pictures: "see the bug where if you modify one then move all three?"): all three
+     * at one rate, Sales raised three steps, then + on the three together put all three a step over Profit, Sales cut, and the tray said one
+     * line. With the three apart, staged or applied, the together row's - and + move each a step on its own key and keep the gaps, the tray
+     * names each, and one of them at the end it steps toward holds the button so no gap is lost.
+     */
+    static void togetherKeepsGaps(String city, TaxPolicy policy) throws Exception {
+        double step = PolicyBench.STEP_INCOME, max = TaxPolicy.MAX_INCOME_TAX, r = policy.getProfitTaxRate();
+        check(city + ": fixture: the three rates are one, with room for four steps either side",
+                !policy.incomeRatesSplit() && r >= 4 * step && r <= max - 4 * step, Money.pct2(r) + " " + Money.pct2(policy.getSalesTaxRate()) + " " + Money.pct2(policy.getWageTaxRate()));
+        b.open("Taxes", null);
+        if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
+        String at = Money.pct2(r), up = Money.pct2(r + step), sales = Money.pct2(r + 4 * step);
+        // His pictures: Sales three steps up (15.00% to 15.75%), then + on the three together.
+        for (int i = 0; i < 3; i++) b.pressTaxStep("Sales", 1);
+        b.pressTaxStep(PolicyBench.TOGETHER, 1);
+        Map<String, Double> staged = b.stagedValues();
+        List<TaxRowView> rows = b.yourTaxes();
+        check(city + ": Sales three steps up, then + on the three together: each a step up and the gap kept, Profit and Wage " + up + ", Sales " + sales + " (WGB1: all three " + up + " until then)",
+                staged.size() == 3 && near(staged.getOrDefault("base:profit", 0.0), r + step) && near(staged.getOrDefault("base:sales", 0.0), r + 4 * step)
+                        && near(staged.getOrDefault("base:wage", 0.0), r + step) && up.equals(readingOf(rows, "Profit")) && sales.equals(readingOf(rows, "Sales"))
+                        && up.equals(readingOf(rows, "Wage")), staged + " " + rows);
+        List<String> tray = b.trayWords();
+        check(city + ": ...and the tray names each that moved, not one line for the three",
+                tray.size() == 3 && tray.contains("The profit rate " + at + " → " + up) && tray.contains("The sales rate " + at + " → " + sales)
+                        && tray.contains("The wage rate " + at + " → " + up) && tray.stream().noneMatch(t -> t.startsWith("Income taxes, together")), tray.toString());
+        TaxRowView together = rowOf(rows, PolicyBench.TOGETHER);
+        check(city + ": ...the together row reads \"three rates\" and says it moves each a step, the gaps kept",
+                together != null && "three rates".equals(together.reading()) && "moves each a step, the gaps kept".equals(together.words()), String.valueOf(together));
+        b.pressTaxStep(PolicyBench.TOGETHER, -1);
+        b.pressTaxStep(PolicyBench.TOGETHER, -1);
+        staged = b.stagedValues();
+        String down = Money.pct2(r - step), two = Money.pct2(r + 2 * step);
+        check(city + ": ...its − twice: each two steps down, Profit and Wage " + down + " (past the city's " + at + "), Sales " + two,
+                staged.size() == 3 && near(staged.getOrDefault("base:profit", 0.0), r - step) && near(staged.getOrDefault("base:sales", 0.0), r + 2 * step)
+                        && near(staged.getOrDefault("base:wage", 0.0), r - step), staged.toString());
+        b.pressTaxStep(PolicyBench.TOGETHER, 1);
+        staged = b.stagedValues();
+        check(city + ": ...and + back: Profit and Wage at the city's rate are unstaged, as their own rows' steps would leave them, and Sales three steps over",
+                staged.size() == 1 && near(staged.getOrDefault("base:sales", 0.0), r + 3 * step), staged.toString());
+        b.pressAction("Discard");
+
+        // The ends: Sales applied at the top, the two at their rate; then Profit applied at nought.
+        change(() -> policy.setSalesTaxRate(max));
+        b.open("Taxes", null);
+        together = rowOf(b.yourTaxes(), PolicyBench.TOGETHER);
+        b.pressTaxStep(PolicyBench.TOGETHER, 1);
+        check(city + ": Sales applied at its top, " + Money.pct2(max) + ": the together row's + is off, and pressed it stages nothing, so no gap is lost",
+                together != null && !together.upOn() && together.downOn() && b.stagedValues().isEmpty(), together + " " + b.stagedValues());
+        b.pressTaxStep(PolicyBench.TOGETHER, -1);
+        staged = b.stagedValues();
+        check(city + ": ...its − moves each a step down from there, Sales " + Money.pct2(max - step) + " and the two " + down,
+                staged.size() == 3 && near(staged.getOrDefault("base:sales", 0.0), max - step) && near(staged.getOrDefault("base:profit", 0.0), r - step)
+                        && near(staged.getOrDefault("base:wage", 0.0), r - step), staged.toString());
+        b.pressAction("Discard");
+        change(() -> { policy.setSalesTaxRate(r); policy.setProfitTaxRate(0); });
+        b.open("Taxes", null);
+        together = rowOf(b.yourTaxes(), PolicyBench.TOGETHER);
+        b.pressTaxStep(PolicyBench.TOGETHER, -1);
+        check(city + ": Profit applied at nought: the together row's − is off, and pressed it stages nothing",
+                together != null && !together.downOn() && together.upOn() && b.stagedValues().isEmpty(), together + " " + b.stagedValues());
+        b.pressTaxStep(PolicyBench.TOGETHER, 1);
+        staged = b.stagedValues();
+        check(city + ": ...its + moves each a step up from there, Profit " + Money.pct2(step) + ", Sales and Wage " + up,
+                staged.size() == 3 && near(staged.getOrDefault("base:profit", 0.0), step) && near(staged.getOrDefault("base:sales", 0.0), r + step)
+                        && near(staged.getOrDefault("base:wage", 0.0), r + step), staged.toString());
+        b.pressAction("Discard");
+        change(() -> policy.setProfitTaxRate(r));
+        b.open("Taxes", null);
+        check(city + ": the rates are back as they were, nothing staged", !policy.incomeRatesSplit() && near(policy.getProfitTaxRate(), r) && b.stagedValues().isEmpty());
+    }
+
     static boolean near(double a, double c) { return Math.abs(a - c) <= 1e-6 * Math.max(1, Math.max(Math.abs(a), Math.abs(c))); }
 
     /** The sectors in refund on the sales tax, by the ledger. */
@@ -1038,6 +1122,7 @@ public class PolicyPagesCheck {
                 saying == 2, saying + " " + b.words().stream().filter(w -> w.contains("three") || w.equals(Money.pct2(policy.getProfitTaxRate()))).toList());
         b.openTaxRow(PolicyBench.TOGETHER);
         change(() -> policy.setProfitTaxRate(was));
+        togetherKeepsGaps(city, policy);
 
         // Property apart, on its own dial; Farmland's relief under it.
         LeverView property = b.lever("property");
@@ -1736,17 +1821,20 @@ public class PolicyPagesCheck {
                 rows.stream().filter(r -> !"Property".equals(r.tax())).allMatch(r -> r.reading().equals(three)) && b.stagedValues().size() == 1 && b.stagedValues().containsKey("income") && near(b.stagedValues().get("income"), profit0 + 3 * step),
                 rows + " " + b.stagedValues());
         if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
-        // ...and with Sales left a step above the two, the together row says so and steps from the staged Profit (REV-TXS1-B delta 2: from
-        // the live Profit, its + put all three at a step over the city's rate, under what was staged).
+        // ...and with Sales left a step above the two, the together row says so and steps each from where it stands staged (REV-TXS1-B
+        // delta 2: from the live Profit, its + put all three at a step over the city's rate, under what was staged; WGB1, Jerus 2026-12-14:
+        // from the staged Profit it put all three at one rate and the gap was lost, "if you modify one then move all three").
         b.pressTaxStep(PolicyBench.TOGETHER, 1);
         b.pressTaxStep(PolicyBench.TOGETHER, 1);
         b.pressTaxStep("Sales", 1);
         TaxRowView parted = b.yourTaxes().stream().filter(r -> PolicyBench.TOGETHER.equals(r.tax())).findFirst().orElse(null);
         b.pressTaxStep(PolicyBench.TOGETHER, 1);
         rows = b.yourTaxes();
-        check(city + ": the three together up twice, then Sales up alone: the together row reads \"three rates\", and its + puts all three at " + three + ", a step over the staged Profit",
-                parted != null && "three rates".equals(parted.reading()) && rows.stream().filter(r -> !"Property".equals(r.tax())).allMatch(r -> r.reading().equals(three))
-                        && b.stagedValues().size() == 1 && near(b.stagedValues().getOrDefault("income", 0.0), profit0 + 3 * step),
+        String four = Money.pct2(profit0 + 4 * step);
+        check(city + ": the three together up twice, then Sales up alone: the together row reads \"three rates\", and its + moves each a step, the gap kept: Profit and Wage "
+                        + three + ", Sales " + four + " (WGB1: all three " + three + " until then)",
+                parted != null && "three rates".equals(parted.reading()) && three.equals(readingOf(rows, "Profit")) && four.equals(readingOf(rows, "Sales"))
+                        && three.equals(readingOf(rows, "Wage")) && b.stagedValues().size() == 3 && near(b.stagedValues().getOrDefault("base:sales", 0.0), profit0 + 4 * step),
                 parted + " " + rows + " " + b.stagedValues());
         if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
 

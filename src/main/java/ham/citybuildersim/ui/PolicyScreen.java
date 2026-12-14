@@ -2680,7 +2680,47 @@ final class PolicyScreen {
         return false;
     }
 
-    /** The last row: the three income taxes together, its stepper staging the together key from the rate they hold staged; pressed, it opens its card under it. */
+    /*
+     * ----- THE TOGETHER ROW'S STEP ONCE THE THREE HAVE PARTED (WGB1, section 4) -----
+     *
+     * Jerus, 2026-12-14 (desk chat, three pictures): "see the bug where if you modify one then move all three?" All three at 15.00%, Sales
+     * raised to 15.75%, then + on "Profit, sales and wage together": all three went to 15.25%, Sales cut by the +, and the tray named one
+     * line, "Income taxes, together". The row stepped the together key from the staged Profit (TaxPolicy.getIncomeTaxRate()) and stage()
+     * dropped the three own keys. Once they have parted, applied or staged, its - and + move each of the three by one step on its own key,
+     * the gaps kept (15.25 / 16.00 / 15.25), and the tray names each; it is held when any of them is at the end it steps toward, so no gap is
+     * lost. One rate for all three stays the opened card's dial, its own choice.
+     */
+
+    /** The three rates as they stand staged, profit · sales · wage, when they have parted, applied or staged; null while they are one rate. */
+    double[] partedRates() {
+        TaxPolicy after = stagedPolicy();
+        return after.incomeRatesSplit() ? new double[] {after.getProfitTaxRate(), after.getSalesTaxRate(), after.getWageTaxRate()} : null;
+    }
+
+    /** Whether each of the parted three can take a step of `sign` and stay inside its ends: one at the end it steps toward holds them all. */
+    static boolean eachSteps(double[] rates, int sign) {
+        for (double r : rates) {
+            double to = r + sign * STEP_INCOME;
+            if (to < -1e-9 || to > TaxPolicy.MAX_INCOME_TAX + 1e-9) return false;
+        }
+        return true;
+    }
+
+    /** The parted three a step each from where they stand staged, each on its own key; one back at what the city charges is unstaged, as its own row's step would be. */
+    void stepEach(double[] rates, int sign) {
+        if (!eachSteps(rates, sign)) return;
+        TaxPolicy live = policy();
+        double[] now = {live.getProfitTaxRate(), live.getSalesTaxRate(), live.getWageTaxRate()};
+        for (int i = 0; i < INCOME_TAXES.length; i++) {
+            double to = rates[i] + sign * STEP_INCOME;
+            String key = baseKey(INCOME_TAXES[i]);
+            if (moved(to, now[i], STEP_INCOME)) stage(key, to);
+            else unstage(key);
+        }
+        showPolicyMenu();
+    }
+
+    /** The last row: the three income taxes together, its stepper staging the together key from the rate they hold staged, or each of them a step once they have parted; pressed, it opens its card under it. */
     HBox togetherRow(TaxPolicy live, boolean open) {
         Lever lever = togetherLever(live);
         policyLevers.put(lever.key(), lever);
@@ -2696,7 +2736,8 @@ final class PolicyScreen {
             room.setMaxWidth(TAX_DOOR);
             return room;
         });
-        return taxRowOf(TOGETHER_ROW, Icons.COIN, Palette.MONEY, "Profit, sales and wage together", "moves all three to one rate", lever, at, reading,
+        return taxRowOf(TOGETHER_ROW, Icons.COIN, Palette.MONEY, "Profit, sales and wage together",
+                after.incomeRatesSplit() ? "moves each a step, the gaps kept" : "moves all three to one rate", lever, at, reading,
                 on, space, open, () -> {
                     if (!openLines.remove(TOGETHER)) openLines.add(TOGETHER);
                     showPolicyMenu();
@@ -2740,10 +2781,19 @@ final class PolicyScreen {
         return row;
     }
 
-    /** One of a row's two buttons: a step of the lever's from where the row reads, held inside its ends, the button off at the end it steps toward; the click stays its own, not the row's. */
+    /**
+     * One of a row's two buttons: a step of the lever's from where the row reads, held inside its ends, the button off at the end it steps
+     * toward; the click stays its own, not the row's. The together row's, once the three have parted, steps each of them (stepEach()).
+     */
     private Button taxStep(String glyph, int sign, Lever lever, double from) {
-        Button b = Pieces.stepper(glyph, 26, () -> propose(lever, from + sign * lever.step()));
-        Kept.give(b.disableProperty(), sign < 0 ? from <= lever.min() + 1e-9 : from >= lever.max() - 1e-9);
+        double[] parted = EVERY_TAX.equals(lever.key()) ? partedRates() : null;
+        Button b = Pieces.stepper(glyph, 26, () -> {
+            double[] now = EVERY_TAX.equals(lever.key()) ? partedRates() : null;
+            if (now != null) stepEach(now, sign);
+            else propose(lever, from + sign * lever.step());
+        });
+        Kept.give(b.disableProperty(), parted != null ? !eachSteps(parted, sign)
+                : sign < 0 ? from <= lever.min() + 1e-9 : from >= lever.max() - 1e-9);
         Kept.give(b.onMouseClickedProperty(), e -> e.consume());
         b.getProperties().put(TAX_ROW_STEP, sign);
         return b;
