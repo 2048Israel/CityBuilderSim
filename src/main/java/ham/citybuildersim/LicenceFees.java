@@ -262,6 +262,7 @@ public final class LicenceFees {
         private final Map<Sector, List<BuildingsStacks>> owned = new HashMap<>();
         private final Map<Ground, Double> beforeGround = new HashMap<>();
         private final List<Bill> bills = new ArrayList<>();
+        private final Map<ProcessingSector, Map<Integer, Double>> processingRates = new HashMap<>();
 
         Production(Game game) {
             this.game = game;
@@ -313,10 +314,15 @@ public final class LicenceFees {
 
         /** Called directly after this sector's output loop; capture all money inputs before any other producer or next-month choice. */
         void made(Sector owner, boolean stock) {
+            Map<Integer, Double> rates = owner instanceof ProcessingSector works
+                    ? processingRates.computeIfAbsent(works, key -> new HashMap<>()) : null;
+            boolean operating = owner.getOperatingRate() > 0;
             for (BuildingsStacks stack : owned.getOrDefault(owner, List.of())) {
                 BuildingsTemplate t = stack.getBuilding();
-                if (stockPhase(t) != stock || !(owner.getOperatingRate() > 0)) continue;
-                double rate = !stock && owner instanceof ExtractionSector mine ? flowExtractionRate(mine, t) : productionRate(t, owner);
+                if (stockPhase(t) != stock) continue;
+                double rate = !operating ? 0
+                        : !stock && owner instanceof ExtractionSector mine ? flowExtractionRate(mine, t) : productionRate(t, owner);
+                if (rates != null && !t.getEquipment().isEmpty()) rates.put(t.getId(), rate);
                 if (!(rate > 0)) continue;
                 double bill = stackBill(game, stack, owner, rate);
                 if (bill > 0) bills.add(new Bill(owner, t.getId(), stack.getQuantity(), bill));
@@ -331,6 +337,7 @@ public final class LicenceFees {
                 memo.put(bill.id(), bill.amount() / bill.quantity());
             }
             game.restoreLicenceFees(memo);
+            processingRates.forEach(ProcessingSector::recordFittingRuns);
             game.getSectors().freight().captureRailServiceForInvoice();
         }
     }

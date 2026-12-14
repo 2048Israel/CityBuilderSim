@@ -270,8 +270,12 @@ final class FleetEconomics {
     }
 
     double gross(Recipes.Prices prices, State beforeAssets, State afterAssets) {
-        double value = RecipeChanges.valueBeforePayroll(game, template, afterAssets, prices)
-                - RecipeChanges.valueBeforePayroll(game, template, beforeAssets, prices);
+        return gross(prices, beforeAssets, afterAssets, 1);
+    }
+
+    double gross(Recipes.Prices prices, State beforeAssets, State afterAssets, double rate) {
+        double value = RecipeChanges.valueBeforePayroll(game, template, afterAssets, prices, rate)
+                - RecipeChanges.valueBeforePayroll(game, template, beforeAssets, prices, rate);
         if (Sectors.AGRICULTURE.equals(template.getSector())) {
             projectSector();
             value -= (newSector.feed() - oldSector.feed()) * prices.good().applyAsDouble(Good.CROPS);

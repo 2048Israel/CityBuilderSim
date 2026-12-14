@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.sectors.ProcessingSector;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
@@ -346,7 +347,11 @@ public final class RecipeChanges {
         FleetEconomics.State before = FleetEconomics.installed(stack, ids);
         FleetEconomics.State after = before.withMissing(piece.getId(), before.missing(piece.getId()) - 1);
         FleetEconomics change = new FleetEconomics(game, t, before, after);
-        return fittingGross(t, piece, change, prices, before, after) - (net ? change.royalty() : 0);
+        Sector owner = game.getSectors().byKey(t.getSector());
+        double rate = owner instanceof ProcessingSector works ? works.fittingRun(t) : 1;
+        // Production accrues equipment rent on the technical nameplate benefit, in proportion to the measured run.
+        double royalty = net && rate > 0 ? rate * change.royalty() : 0;
+        return fittingGross(t, piece, change, prices, before, after, rate) - royalty;
     }
 
     /** The whole actual production fleet's benefit from the pieces it really has. */
@@ -366,19 +371,19 @@ public final class RecipeChanges {
         if (with.missing(piece.getId()) == with.quantity()) return 0;
         FleetEconomics.State without = with.withMissing(piece.getId(), with.quantity());
         FleetEconomics change = new FleetEconomics(game, t, without, with, null, surroundings);
-        return fittingGross(t, piece, change, prices, without, with);
+        return fittingGross(t, piece, change, prices, without, with, 1);
     }
 
     /** R1d values the end of steam on the same process. Payroll still prices the crews the fleet will actually post. */
     private static double fittingGross(BuildingsTemplate t, Equipment piece, FleetEconomics change, Recipes.Prices prices,
-                                       FleetEconomics.State beforeAssets, FleetEconomics.State afterAssets) {
+                                       FleetEconomics.State beforeAssets, FleetEconomics.State afterAssets, double rate) {
         if (piece.getEnds() == Equipment.Form.STEAM && piece.getId().equals(t.recipePieceId())) {
             String steamProcess = beforeAssets.recipes()[1];
             String[] assets = {steamProcess, steamProcess};
             beforeAssets = new FleetEconomics.State(beforeAssets.quantity(), beforeAssets.unfitted(), assets);
             afterAssets = new FleetEconomics.State(afterAssets.quantity(), afterAssets.unfitted(), assets);
         }
-        return change.gross(prices, beforeAssets, afterAssets);
+        return change.gross(prices, beforeAssets, afterAssets, rate);
     }
 
     static double netGainForSet(Game game, BuildingsTemplate t, Equipment piece, java.util.Set<String> fitted,
@@ -410,7 +415,7 @@ public final class RecipeChanges {
         FleetEconomics change = new FleetEconomics(game, t, before, after, null, surroundings);
         FleetEconomics.State empty = new FleetEconomics.State(0, Map.of(), ids);
         // A lot has its own prerequisites even when the older buildings lack them.
-        double gross = fittingGross(t, piece, change, prices, empty.withOpening(offBefore, count), empty.withOpening(offAfter, count));
+        double gross = fittingGross(t, piece, change, prices, empty.withOpening(offBefore, count), empty.withOpening(offAfter, count), 1);
         return gross - (net ? change.royalty() : 0);
     }
 
@@ -519,21 +524,25 @@ public final class RecipeChanges {
         return recipeAt(t, counts, quantity, chosen, absencesAt(game, t, counts, quantity, chosen)).getElectricity();
     }
 
-    static double valueBeforePayroll(Game game, BuildingsTemplate t, FleetEconomics.State state, Recipes.Prices prices) {
+    static double valueBeforePayroll(Game game, BuildingsTemplate t, FleetEconomics.State state, Recipes.Prices prices, double rate) {
         long quantity = state.quantity();
         if (quantity == 0) return 0;
         Map<String, Long> counts = state.unfitted();
         String[] ids = state.recipes();
         Absences absent = absencesAt(game, t, counts, quantity, ids);
         Recipe recipe = recipeAt(t, counts, quantity, ids, absent);
-        double value = Recipes.valueBeforePayroll(recipe, prices);
+        double value = Recipes.valueBeforePayroll(recipe, prices, rate);
         for (RecipeChange change : t.getRecipeChanges())
             value += absent.share(change) * extraValue(t, change, prices, t.feedPerMonth());
         double total = value * quantity;
         for (Equipment piece : t.getEquipment()) {
             long fitted = quantity - state.missing(piece.getId());
             if (fitted == 0 || piece.getEnds() == null || !piece.knownAt(game.getMonth(), game.getResearch())) continue;
-            if (piece.getEnds() == Equipment.Form.STEAM) total += fitted * EquipmentFit.steamGainOf(game, t);
+            if (piece.getEnds() == Equipment.Form.STEAM) {
+                double gain = rate == 1 ? EquipmentFit.steamGainOf(game, t)
+                        : EquipmentFit.steamGain(t, prices.good().applyAsDouble(Good.THERMAL_COAL) * rate, prices.pricePerWatt());
+                total += fitted * gain;
+            }
             else if (!FleetEconomics.changesSectorForm(piece) && !t.changeNeeds(piece.getId()))
                 total += fitted * EquipmentFit.grossGainOf(game, t, piece);
         }

@@ -89,21 +89,22 @@ public final class Recipes {
      * unit's price and a surplus credited at the works' (powerCost(), PW1-G), its water, and its consumables at the exchange factor (as every sector's consumables are paid abroad).
      */
     public static double value(Recipe r, Prices p) {
-        return value(r, p, true);
+        return value(r, p, true, 1);
     }
 
-    static double valueBeforePayroll(Recipe r, Prices p) {
-        return value(r, p, false);
+    static double valueBeforePayroll(Recipe r, Prices p, double rate) {
+        return value(r, p, false, rate);
     }
 
-    private static double value(Recipe r, Prices p, boolean payroll) {
+    /** Goods and consumables follow the run; the fixed power, water and crew terms keep their existing bases. */
+    private static double value(Recipe r, Prices p, boolean payroll, double rate) {
         double v = 0;
-        for (Map.Entry<Good, Double> e : r.makes().entrySet()) v += e.getValue() * p.good().applyAsDouble(e.getKey());
-        for (Map.Entry<Good, Double> e : r.uses().entrySet()) v -= e.getValue() * p.good().applyAsDouble(e.getKey());
+        for (Map.Entry<Good, Double> e : r.makes().entrySet()) v += e.getValue() * rate * p.good().applyAsDouble(e.getKey());
+        for (Map.Entry<Good, Double> e : r.uses().entrySet()) v -= e.getValue() * rate * p.good().applyAsDouble(e.getKey());
         if (payroll) v = lessPayroll(v, r, p);
         v -= powerCost(r, p);
         v -= r.getWater() * p.pricePerWaterUnit();
-        v -= r.getConsumables() * p.exchange();
+        v -= r.getConsumables() * p.exchange() * rate;
         return v;
     }
 
