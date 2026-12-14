@@ -84,3 +84,23 @@ stop. The line also tells the player to ask for less when the term is the
 cost, and its colour follows it. creditImpact() is drawn in one place, Pieces
 (about line 1979), for the offer cards: check who else reads rateBefore.
 Display only: the quote itself and the issue do not change.
+
+## 4. Added 2026-12-14 by the orchestrator: + on all three taxes cuts one
+
+Jerus (desk chat, 2026-12-14): "see the bug where if you modify one then move
+all three?" Files: `C:\Users\Jerus\Documents\Civic Ledger\taxes-and-wealth-2026-12-14`
+(taxes-1-start.png, taxes-2-sales-raised.png, taxes-3-after-plus-on-all.png).
+The rest of that ask (the page) is TXS2's, waiting for his word.
+
+All three at 15.00%. He raised sales to 15.75%, then pressed + on "Profit,
+sales and wage together". All three went to 15.25%, so + cut the sales tax,
+and the tray said only "Income taxes, together 15.00% -> 15.25%".
+desk-chat's reading: the row steps from TaxPolicy.getIncomeTaxRate(), which
+is the profit rate once they part, and stage(EVERY_TAX) drops the three own
+keys.
+
+Wanted: - and + on all three move each by one step and keep the gaps (15.25 /
+16.00 / 15.25). If one is at its end, stop there, so no gap is lost. The tray
+names what moved, for each. "One rate for all three" can stay as its own clear
+choice in the opened card. The check presses + and - on the together row with
+the three apart and at their ends, and reads the staged rates and the tray.
