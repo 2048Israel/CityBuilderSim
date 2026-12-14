@@ -750,6 +750,7 @@ public class Game {
         // ...and every lever opens (OP1): the income taxes at the founding rate, every promise at zero. A load puts back what the city saved over it.
         economyManager.getTaxPolicy().openAtFounding();
         policyHearsTheMonth();
+        economyManager.getTaxPolicy().onPayrollRevenueChange(this::publishDebtMarketBetweenPresses);
     }
 
     public void run() {
@@ -762,7 +763,10 @@ public class Game {
         foundingBank();
         foundingYard();
         if (starting && founding.isUnfitted()) unfitTheFounding();
-        if (starting) foundOnGold();
+        if (starting) {
+            foundOnGold();
+            publishDebtMarket();
+        }
     }
         
     private void initialize() {
@@ -876,6 +880,7 @@ public class Game {
          * it, how it was played (TreasuryFund.reset(), the load path).
          */
         fund.setRescueMode(TreasuryFund.RescueMode.AUTOMATIC);
+        publishDebtMarket();
         // The founding's settings were the founding's, not the player's: the log opens now.
         decisions.release();
     }
@@ -13569,7 +13574,6 @@ public class Game {
     /** ...at a cap of the caller's. */
     public String handleTBillLogic(double amount, int duration, double rounding, Auction.Cap cap) {
 
-        publishDebtMarket();
         DebtQuote quote = quoteTBill(amount, duration, rounding, cap);
         if (quote.isEmpty()) return "Nothing issued.";
         return issueNote(quote);
@@ -13666,7 +13670,6 @@ public class Game {
     /** ...at a cap of the caller's. */
     public String handleMediumBondLogic(double requestedAmount, int duration, double rounding, Auction.Cap cap) {
 
-        publishDebtMarket();
         DebtQuote quote = quoteMediumBond(requestedAmount, duration, rounding, cap);
         if (quote.isEmpty()) return "Nothing issued.";
         return issueMediumBond(quote);
@@ -13785,7 +13788,6 @@ public class Game {
 
         if (!LongTermBond.isIssuable(duration)) return LongTermBond.REFUSAL;
         if (callable && !CallTree.canBeCallable(duration)) return CallTree.REFUSAL;
-        publishDebtMarket();
         DebtQuote quote = quoteLongBond(amount, duration, rounding, cap, callable);
         if (quote.isEmpty()) return "Nothing issued.";
         return issueLongBond(quote);
@@ -13871,7 +13873,6 @@ public class Game {
     public String handleLongBondForCash(double cashNeeded, int duration, double rounding, Auction.Cap cap) {
 
         if (!LongTermBond.isIssuable(duration)) return LongTermBond.REFUSAL;
-        publishDebtMarket();
         DebtQuote quote = quoteLongBondForCash(cashNeeded, duration, rounding, cap);
         if (quote.isEmpty()) return "Nothing issued.";
         return issueLongBond(quote);
@@ -13936,7 +13937,6 @@ public class Game {
     public String handleFloatingNoteLogic(double amount, int duration, double rounding, Auction.Cap cap) {
 
         if (!FloatingRateNote.isIssuable(duration)) return FloatingRateNote.REFUSAL;
-        publishDebtMarket();
         DebtQuote quote = quoteFloatingNote(amount, duration, rounding, cap);
         if (quote.isEmpty()) return "Nothing issued.";
         return issueFloatingNote(quote);
@@ -14005,7 +14005,6 @@ public class Game {
     public String handleLinkedBondLogic(double amount, int duration, double rounding, Auction.Cap cap) {
 
         if (!InflationLinkedBond.isIssuable(duration)) return InflationLinkedBond.REFUSAL;
-        publishDebtMarket();
         DebtQuote quote = quoteLinkedBond(amount, duration, rounding, cap);
         if (quote.isEmpty()) return "Nothing issued.";
         return issueLinkedBond(quote);
@@ -14355,7 +14354,6 @@ public class Game {
         if (!debtManager.offers(code)) return noLenderIn(code);
         if ("Term".equals(type) && !LongTermBond.isIssuable(duration)) return LongTermBond.REFUSAL;
 
-        publishDebtMarket();
         DebtQuote quote = quoteForeign(type, code, requested, duration, rounding);
         if (quote.isEmpty()) return "Nothing issued.";
 
@@ -14519,7 +14517,6 @@ public class Game {
     /** ...in any money of the eight (CD8). */
     public String handleForeignForCash(String type, String money, double cashNeeded, int duration, double rounding,
                                        boolean holdAsReserves) {
-        publishDebtMarket();
         DebtQuote quote = quoteForeignForCash(type, money, cashNeeded, duration, rounding);
         if (quote.isEmpty()) {
             if (!debtManager.foreignWindowOpen()) return "No lender abroad will take this paper: " + debtManager.foreignWindowReason();
@@ -22594,7 +22591,6 @@ public class Game {
 
         if (debt == null || !debtManager.getDebt().contains(debt)) return Buyback.Result.none(face);
 
-        publishDebtMarket();
         Buyback.Result deal = quoteBuyback(debt, face, maxPer100);
 
         if (!(deal.takenFace() > 0) || !(deal.paid() > 0) || deal.paid() > cash) {

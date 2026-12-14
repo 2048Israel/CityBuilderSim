@@ -3402,16 +3402,20 @@ public class SaveFileCheck {
                         && beforeTheRule.getVaultFloor().getBoughtThisMonth() == 0 && beforeTheRule.getVaultFloor().getBoughtLife() == 0);
 
         /*
-         * THE CITY'S OWN RATE AS THE MONTH LAST STRUCK IT (0.7.14). The debt
-         * market is handed its inputs and strikes the rate inside the month,
-         * and the treasury's cash can move after that - here by the fixture's
-         * hand, into a deficit, between presses. A reload that re-struck the
-         * market off the saved cash would price the city's paper on an
-         * overdraft the live city never priced on.
+         * THE CITY'S OWN RATE AS THE MONTH LAST STRUCK IT (0.7.14). Before
+         * MKT1 the treasury could go into deficit between presses while the
+         * market still priced the earlier overdraft. A reload keeps that
+         * market as saved. Recreate the old state after the cash setter has
+         * published the new overdraft.
          */
-        double struckRate = fundCity.getDebtManager().getRate();
-        double struckTen = fundCity.getDebtManager().curveRate(120);
+        DebtManager fundLedger = fundCity.getDebtManager();
+        double[] struckMarket = fundLedger.marketToSave();
+        double struckRate = fundLedger.getRate();
+        double struckTen = fundLedger.curveRate(120);
         fundCity.setCashForTest(-fundCity.getEconomyManager().getMonthGdp() * 60);
+        assertTrue("fixture: the cash setter published the new deficit", fundLedger.getOverdraft() == fundCity.cashShortfall()
+                && fundLedger.getOverdraft() > struckMarket[2]);
+        fundLedger.restoreMarket(struckMarket);
         assertTrue("saved it with its treasury gone into deficit since the market's strike", fundCity.saveGame(6, "rate").ok);
         Game rated = new Game(fundCity.getGameFiles());
         rated.loadGameSave(6);
@@ -3427,6 +3431,8 @@ public class SaveFileCheck {
         same("...and its ten-year rate, which the fund's bonds are marked on", rated.getDebtManager().curveRate(120), struckTen);
         same("...and the overdraft the market priced", rated.getDebtManager().getOverdraft(),
                 fundCity.getDebtManager().getOverdraft());
+        assertTrue("...and every saved market field agrees exactly",
+                java.util.Arrays.equals(struckMarket, rated.getDebtManager().marketToSave()));
 
         /*
          * THE AUCTIONS COUNTED (CD2, D33). A sale the treasury books adds itself to the tally; a quote, which the screens

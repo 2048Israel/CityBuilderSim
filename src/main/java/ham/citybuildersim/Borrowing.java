@@ -404,7 +404,7 @@ public final class Borrowing {
     }
 
     /**
-     * Books the ask as the player was shown it: the sale is struck again on the city as it is, and where it is not that quote to the last bit
+     * Books the ask as the player was shown it: the sale is quoted again on the published market, and where it differs to the last bit
      * - a month turned under it, or the city moved - today's is booked if it is within() the one shown, as a desk fills a limit, and otherwise
      * nothing is and today's is handed back. Booked, the market is handed the city's books again, so the rate, the rating and the debt the
      * screens read next are the ones the quote booked named.
@@ -413,7 +413,6 @@ public final class Borrowing {
         if (ask.abroad() && !game.getDebtManager().foreignWindowOpen()) {
             return new Booked(false, false, null, "No lender abroad will take this paper: " + game.getDebtManager().foreignWindowReason() + ".");
         }
-        game.publishDebtMarket();
         DebtQuote now = quote(game, ask);
         boolean moved = !same(now, shown);
         if (moved && !within(ask, now, shown)) return new Booked(false, true, now, STALE);

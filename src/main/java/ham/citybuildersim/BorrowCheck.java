@@ -694,6 +694,76 @@ public final class BorrowCheck {
             ledger.restoreMarket(afterSale);
         }
         check("the exact market price is restored after the probe", Arrays.equals(afterSale, ledger.marketToSave()));
+
+        payrollMarket(g, ask);
+    }
+
+    static void payrollMarket(Game g, Borrowing.Ask ask) {
+        out.println("--- payroll policy and sales between presses ---");
+        EconomyManager economy = g.getEconomyManager();
+        DebtManager ledger = g.getDebtManager();
+        TaxPolicy policy = economy.getTaxPolicy();
+        int month = g.getMonth();
+        double[] taxes = {economy.getWageTax(), economy.getContributions(), economy.getEiPremiums(), economy.getHealthPremiums()};
+        check("fixture: the city has a staffed payroll", economy.getWageBill() > 0);
+        WageBand band = Arrays.stream(WageBand.values()).filter(b -> economy.payrollIn(b) > 0).findFirst().orElseThrow();
+
+        payrollChange(g, "the wage tax", () -> policy.setWageTaxRate(.20));
+        payrollChange(g, "the combined income tax", () -> policy.setIncomeTaxRate(.25));
+        double wageRate = policy.getWageTaxRate() + 5e-13;
+        check("fixture: the next dial change is under the log's tolerance",
+                wageRate != policy.getWageTaxRate() && !DecisionLog.moved(policy.getWageTaxRate(), wageRate));
+        payrollChange(g, "the small wage tax move", () -> policy.setWageTaxRate(wageRate));
+        payrollChange(g, "the wage offset", () -> policy.setWageOffset(band, .05));
+        payrollChange(g, "the pension contribution", () -> policy.setContributionRate(TaxPolicy.MAX_CONTRIBUTION));
+        payrollChange(g, "the EI premium", () -> policy.setEiPremiumRate(TaxPolicy.MAX_EI_PREMIUM));
+        payrollChange(g, "the health premium", () -> policy.setHealthPremiumRate(TaxPolicy.MAX_HEALTH_PREMIUM));
+        payrollChange(g, "the policy reset", policy::reset);
+        check("changing the payroll policy posts none of the month's tax, contribution or premiums",
+                g.getMonth() == month && Arrays.equals(taxes, new double[] {economy.getWageTax(),
+                        economy.getContributions(), economy.getEiPremiums(), economy.getHealthPremiums()}));
+
+        rich(g);
+        DebtQuote fresh = Borrowing.quote(g, ask);
+        Borrowing.Booked sale = booked(g, ask, fresh);
+        check("the fresh bill after the dial moves books at the rate quoted",
+                sale.issued() && !sale.stale() && Borrowing.same(sale.quote(), fresh));
+
+        rich(g);
+        DebtQuote live = Borrowing.quote(g, ask);
+        double[] posted = ledger.marketToSave();
+        // A more favourable market can be saved before the treasury and book move.
+        posted[0] *= 100;
+        posted[1] *= 100;
+        posted[2] = 0;
+        posted[3] = 0;
+        ledger.restoreMarket(posted);
+        ledger.updateInterest();
+        posted = ledger.marketToSave();
+        policy.copy().setWageTaxRate(.30);
+        check("editing a policy copy leaves the deliberately different market posted", Arrays.equals(posted, ledger.marketToSave()));
+
+        DebtQuote shown = Borrowing.quote(g, ask);
+        check("fixture: the published market offers a bill on different terms", Borrowing.raises(shown) && !Borrowing.same(live, shown));
+        double cash = g.getCash();
+        double principal = ledger.getAllPrincipal();
+        Borrowing.Booked postedSale = booked(g, ask, shown);
+        check("a bill quoted on the posted market books at that quote",
+                postedSale.issued() && !postedSale.stale() && Borrowing.same(postedSale.quote(), shown));
+        cent("the posted quote's cash reached the treasury", g.getCash() - cash, shown.cashReceived());
+        cent("the posted quote's face reached the debt book", ledger.getAllPrincipal() - principal, shown.faceValue());
+        double[] remarks = liveMarket(g);
+        check("the sale then publishes the market on the new books",
+                Arrays.equals(Arrays.copyOf(ledger.marketToSave(), remarks.length), remarks));
+    }
+
+    static void payrollChange(Game g, String dial, Runnable move) {
+        EconomyManager economy = g.getEconomyManager();
+        double before = economy.getTaxIncomeNow();
+        move.run();
+        double now = economy.getTaxIncomeNow();
+        check("fixture: " + dial + " changes the live tax take", Double.compare(before, now) != 0);
+        bit(dial + " publishes the new tax take before a quote", g.getDebtManager().getMonthlyTaxRevenue(), now);
     }
 
     static void leavesPostedMarket(DebtManager ledger, double[] sentinel, String label, Runnable read) {

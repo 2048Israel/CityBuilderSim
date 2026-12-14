@@ -74,6 +74,15 @@ public class TaxPolicy {
     /** Wires this policy to its city's decision log (Game.buildWorld()). */
     public void recordTo(DecisionLog log) { decisions = log; }
 
+    /** The live city's debt market uses the revenue these rates would take from the staffed payroll. */
+    private transient Runnable payrollRevenueChanged;
+
+    void onPayrollRevenueChange(Runnable callback) { payrollRevenueChanged = callback; }
+
+    private void publishPayrollRevenueChange() {
+        if (payrollRevenueChanged != null) payrollRevenueChanged.run();
+    }
+
     private void decided(String kind, String label) {
         if (decisions != null) decisions.record(kind, label);
     }
@@ -118,6 +127,7 @@ public class TaxPolicy {
                 default                   -> { }   // the undated levers keep reset()'s defaults; the minimum wage is LabourMarket.foundOn()'s, zoning starts free, Money's two are other classes'
             }
         }
+        publishPayrollRevenueChange();
     }
 
     /** Where income tax started before it was a dial. */
@@ -256,6 +266,7 @@ public class TaxPolicy {
         if (DecisionLog.moved(was, contributionRate)) {
             decided(DecisionLog.PROMISE, "CPP contributions to " + DecisionLog.pct(contributionRate));
         }
+        if (Double.compare(was, contributionRate) != 0) publishPayrollRevenueChange();
     }
 
     public void setPensionReplacement(double share) {
@@ -364,6 +375,7 @@ public class TaxPolicy {
         if (DecisionLog.moved(was, eiPremiumRate)) {
             decided(DecisionLog.PROMISE, "EI premium to " + DecisionLog.pct(eiPremiumRate));
         }
+        if (Double.compare(was, eiPremiumRate) != 0) publishPayrollRevenueChange();
     }
 
     public void setEiBenefitRate(double share) {
@@ -817,6 +829,7 @@ public class TaxPolicy {
         if (DecisionLog.moved(was, healthPremiumRate)) {
             decided(DecisionLog.PROMISE, "Health premium to " + DecisionLog.pct(healthPremiumRate));
         }
+        if (Double.compare(was, healthPremiumRate) != 0) publishPayrollRevenueChange();
     }
 
     /**
@@ -1259,6 +1272,7 @@ public class TaxPolicy {
         if (DecisionLog.moved(was, wageTaxRate)) {
             decided(DecisionLog.TAX, "Wage tax to " + DecisionLog.pct(wageTaxRate));
         }
+        if (Double.compare(was, wageTaxRate) != 0) publishPayrollRevenueChange();
     }
 
     /** The annual rate - what the player sets and what the screens show. */
@@ -1279,6 +1293,12 @@ public class TaxPolicy {
      * was.
      */
     public void setIncomeTaxRate(double rate) {
+        double was = wageTaxRate;
+        setIncomeTaxRates(rate);
+        if (Double.compare(was, wageTaxRate) != 0) publishPayrollRevenueChange();
+    }
+
+    private void setIncomeTaxRates(double rate) {
         double r = clamp(rate, MAX_INCOME_TAX);
         boolean moved = DecisionLog.moved(profitTaxRate, r) | DecisionLog.moved(salesTaxRate, r) | DecisionLog.moved(wageTaxRate, r);
         profitTaxRate = r;
@@ -1313,6 +1333,7 @@ public class TaxPolicy {
         double was = wageOffset[band.ordinal()];
         wageOffset[band.ordinal()] = clampOffset(points);
         offsetDecided("Wage tax", band.label(), was, wageOffset[band.ordinal()]);
+        if (Double.compare(was, wageOffset[band.ordinal()]) != 0) publishPayrollRevenueChange();
     }
 
     public void setProfitOffset(String sector, double points) {
@@ -1670,7 +1691,14 @@ public class TaxPolicy {
     public boolean restorePolicyState(double[] state) {
 
         if (state == null || state.length < STATE_BEFORE_EI || state.length > STATE_SLOTS) return false;
-        readPolicyState(state);
+        // The loader puts back the saved market after restoring the policy.
+        Runnable callback = payrollRevenueChanged;
+        payrollRevenueChanged = null;
+        try {
+            readPolicyState(state);
+        } finally {
+            payrollRevenueChanged = callback;
+        }
         return true;
     }
 
@@ -1802,7 +1830,7 @@ public class TaxPolicy {
      */
     public void reset() {
         capitalGainsInclusion = DEFAULT_CAPITAL_GAINS_INCLUSION;
-        setIncomeTaxRate(DEFAULT_INCOME_TAX);
+        setIncomeTaxRates(DEFAULT_INCOME_TAX);
         propertyTaxRate = DEFAULT_PROPERTY_TAX;
         transitFare = DEFAULT_TRANSIT_FARE;
         contributionRate = SocialSecurity.DEFAULT_CONTRIBUTION_RATE;
@@ -1827,6 +1855,7 @@ public class TaxPolicy {
         profitOffset.clear();
         salesOffset.clear();
         propertyOffset.clear();
+        publishPayrollRevenueChange();
     }
 
     private double clamp(double rate, double max) {
