@@ -4,7 +4,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 845 files, 909,452 lines, 42,364 methods, 9,327 constants. `GameVersion.VERSION` is "0.9.331", `SAVE_FORMAT` 68.
+**The tree:** 845 files, 909,479 lines, 42,366 methods, 9,327 constants. `GameVersion.VERSION` is "0.9.331", `SAVE_FORMAT` 68.
 
 ## model (339 files)
 
@@ -430,7 +430,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [FinancesBench.java](FinancesBench.md) | 1,331 | 132 | Finances' pages in the real window, in the panel and wide, read from outside for FinancesPanelCheck (UX11): every page of the walk (PagePictures) o... | 5 |
 | [FinancesPanel.java](FinancesPanel.md) | 118 | 6 | Finances in the panel (batch UX11): the page's figures in a row and its tabs, which stay, and under them the page in one column, a card's width. | 1 |
 | [FinancesScreen.java](FinancesScreen.md) | 7,425 | 346 | The Finances tab: what the city owes and when it falls due, what its paper costs and who holds it, why its money costs what it does, every piece an... | 26 |
-| [FirstHourBench.java](FirstHourBench.md) | 1,171 | 176 | The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a scratch city; the main menu's New ... | 1 |
+| [FirstHourBench.java](FirstHourBench.md) | 1,179 | 177 | The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a scratch city; the main menu's New ... | 1 |
 | [FollowBench.java](FollowBench.md) | 936 | 34 | The Reenactor on the real window (TR2, 2026-11-09): a city's window made as the game makes it (UserInterface.start on an undecorated stage that is ... | 52 |
 | [FollowRules.java](FollowRules.md) | 106 | 3 | What Follow re-enacts of a logged sitting and what it drops (TR2, 2026-11-09): the verdict on one logged input event, from the screen the player ha... | 5 |
 | [FoundingScreen.java](FoundingScreen.md) | 1,662 | 72 | Found a city: its name, its money, what the founders leave in the treasury and the vault, the ground it stands on and the world it is founded into. | 4 |
@@ -510,11 +510,11 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [SummaryScreen.java](SummaryScreen.md) | 1,569 | 33 | The left panel's content: the summary and the dashboard - the vitals, the alert block, the six lines that are always worth a glance or the thirteen... | 18 |
 | [TimeChart.java](TimeChart.md) | 2,983 | 182 | A chart of months (0.7.23): lines over a window the player drags, wheels and ranges through, years on its axis, recessions named on their bands, th... | 20 |
 | [ToastRoom.java](ToastRoom.md) | 142 | 7 | The corner a toast stands in, given up by the page (TS1): while a toast shows, the page's foot takes a bottom padding as tall as the toasts and the... | 2 |
-| [Tour.java](Tour.md) | 1,043 | 66 | The tutorial over the real window (TOUR1, Jerus 2026-12-10/11; eight cards since TOUR2, 2026-12-13): a layer above everything the window draws - th... | 2 |
+| [Tour.java](Tour.md) | 1,047 | 67 | The tutorial over the real window (TOUR1, Jerus 2026-12-10/11; eight cards since TOUR2, 2026-12-13): a layer above everything the window draws - th... | 2 |
 | [TradePanel.java](TradePanel.md) | 47 | 3 | Trade &amp; the world in the panel (UX12): its four pages (UX22; six until then) in the panel's 560 px. | 1 |
 | [TradeScreen.java](TradeScreen.md) | 4,621 | 204 | The Trade & the world tab: how the city stands against the world this month - what it sells and buys abroad, the month's balance of payments, what ... | 13 |
 | [UiProbe.java](UiProbe.md) | 790 | 25 | What the window costs the JavaFX thread as a city ages, measured: it grows the playtest's city to the months it is given, opens the real window on ... | 0 |
-| [UserInterface.java](UserInterface.md) | 7,931 | 283 | The window: the stage and its theme, the header - the clock and the speed, the money block, five headline tiles, the rating and the inbox - the rai... | 81 |
+| [UserInterface.java](UserInterface.md) | 7,932 | 283 | The window: the stage and its theme, the header - the clock and the speed, the money block, five headline tiles, the rating and the inbox - the rai... | 81 |
 | [VaultTable.java](VaultTable.md) | 306 | 16 | The vault in eight moneys and gold (WN6, GD2; docs/studies/spec-nations.md 8, board 3): the first card of Trade &gt; The reserves where the vault h... | 1 |
 | [WalkRows.java](WalkRows.md) | 127 | 6 | A waterfall of many steps in the panel's width (UX12): one row a step - its name, its bar standing where the running total was before it and reachi... | 2 |
 | [ZoningScreen.java](ZoningScreen.md) | 1,288 | 86 | Policy › Zoning (0.7.109, batch Z2): the fifth Policy area - the city's ground and its zones on one page, a sector's zone on its own page of dial c... | 6 |
@@ -622,7 +622,7 @@ Generated 2026-12-13 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [FieldOperatorsCheck.java](FieldOperatorsCheck.md) | 474 | 22 | Driverless field work (R6d, FE8: Deere's goal of a fully autonomous corn and soybean season by 2030, projected 2033, window 2030-2036): the autonom... | 0 |
 | [FinancesPanelCheck.java](FinancesPanelCheck.md) | 1,735 | 68 | Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is the model's and the row's it... | 0 |
 | [FirstGoalCheck.java](FirstGoalCheck.md) | 257 | 12 | The city's first goal held to what it promises (FG1, Jerus 2026-12-11: "next to pass: <real city region> at N people", one step up the Rankings at ... | 0 |
-| [FirstHourCheck.java](FirstHourCheck.md) | 1,933 | 80 | TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the opening policies' defaults bu... | 0 |
+| [FirstHourCheck.java](FirstHourCheck.md) | 1,947 | 80 | TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the opening policies' defaults bu... | 0 |
 | [FitoutCheck.java](FitoutCheck.md) | 757 | 32 | A new building's equipment is chosen and priced at its order, kept on its site, saved, and delivered at its finish (R1e): Fitout, BuildingsStacks' ... | 0 |
 | [FittingCheck.java](FittingCheck.md) | 1,414 | 43 | Fitting the equipment (R1b): the 1900 forms at rest between the presses, a Game's forms cleared when it founds or loads another city, the city foun... | 22 |
 | [FloatLinkCheck.java](FloatLinkCheck.md) | 2,092 | 71 | The floating-rate note and the inflation-linked bond (CD5, spec-city-debt.md sections 2.4, 2.5, 5.3 and 5.4; D25): a floater pays the month's polic... | 5 |

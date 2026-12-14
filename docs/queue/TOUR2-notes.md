@@ -264,8 +264,9 @@ the changes. Status: [ ] open, [x] done.
    (Jerus 12-13: the game is too wordy; where a label will do, no long text), and starts the tour there as before.
 2. [x] No save file in any slot, the autosave included, readable or not (UserInterface.anySaveFile): the first
    button is "Start with the tutorial" / "New here? Your first city, in 8 short steps." (the 8 from
-   FirstHour.cardIds), filled, focused, 88 px tall with 22 px words (MENU_FACE_BIG); no Continue; New city
-   second, "Skip the tutorial and found your own."
+   FirstHour.cardIds), filled, focused, 96 px tall as the picture draws it, with 22 px words (MENU_FACE_BIG);
+   no Continue; New city second, "Found your own and choose its opening policies." (delta 3: the picture's
+   "Skip the tutorial and found your own." promised what the offer after its founding takes back).
 3. [x] An autosave to continue: Continue (filled, focused), New city, Tutorial ("a new town, with a guide"),
    Load a city, the rest. Saves but nothing to continue (no readable autosave; a save too old to load, say):
    no dead Continue; New city takes the filled place and the focus, Tutorial under it.
@@ -283,6 +284,11 @@ Changes from the two pictures (each a call; list for Jerus):
   anywhere, and the first button has the keyboard's focus as Continue had.
 - In a city the Tutorial row is under New city, the word alone: the pictures draw only the start screen.
 - Saves with nothing to continue: no picture; New city filled at the top, as the trap asks.
+- New city's words: "Found your own and choose its opening policies.", not the picture's "Skip the tutorial
+  and found your own.": a city founded through New city is still offered the tour, as asked (REV-TOUR2 delta 2, 3).
+- Continue's line keeps the save's clock time ("Danzik · month 1 · saved 19:08", savedWhen), not the picture's
+  relative age: it is the time Load a city's slots give the same saves, and the line is LN1's, not this batch's.
+- The new player's button is 96 px tall, as pictured (it was 88 at delta 2; the column fits either way).
 Fit: the city's column is a row longer. At 1280 x 720, with Record and Replay showing, it fits by
 the gaps and faces closing as on any short window (FirstHourCheck: MENU_LEAST, Quit and the version
 clear). Below that (LaunchNoteCheck's 1366 x 625) gaps and faces at their least still left Quit past
@@ -292,3 +298,20 @@ the extra row the gaps close as far as the column needs there, between MENU_GAP_
 MENU_GAP, Quit clear (LaunchNoteBench.menuGapLeast).
 Checks (FirstHourCheck theMenu, one cold window): an empty scratch folder (the new player), the same
 folder with an autosave in it, then with only an unreadable file in slot 3 (a save too old to load).
+
+## Review 2 (REV-TOUR2 delta 2 on ad5e0dee6): FIX, 1 P1 + 3 P2
+
+Each fixture in FirstHourCheck, red on ad5e0dee6 (the mends held back, one run: 4 FAILED).
+1. [x] P1: Enter held down to found through "Start with the tutorial" skipped card 1: only the opening
+   policies' popup was told the key was down. The founding's Enter now marks it held on the tour too
+   (Tour.heldEnter, from UserInterface's founding key), so it acts on no card until let go. Section 1
+   founds the tutorial's city by Enter held (HELD_PRESSES), not a press of Found: red "card 1"; then a
+   fresh Enter, after the release, is the card's button (red "card 2" before).
+2. [x] P2: the card's switch took a double-click's second click, turning it back and logging a second
+   decision. It takes one press a click now, as Pieces' kept button does (getClickCount() > 1 is no
+   press). theSwitch double-clicks it (counts 1 and 2; FirstHourBench.tourSwitch(button, clicks)): red
+   "on false, decisions 4 (were 0)".
+3. [x] P2: New city said "Skip the tutorial", then its founding offered the tour. The offer stays, as asked;
+   the words are "Found your own and choose its opening policies." theMenu: red on the old words.
+4. [x] P2: the departures list gains Continue's save time and the button's height; the button is now the
+   picture's 96 px (it fits; nothing argued for 88).

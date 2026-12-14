@@ -1,4 +1,4 @@
-# FirstHourBench.java - 1,171 lines · 176 methods · 2 constants · interface
+# FirstHourBench.java - 1,179 lines · 177 methods · 2 constants · interface
 
 `ham/citybuildersim/ui/FirstHourBench.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
@@ -30,9 +30,9 @@
 | 354 | · readings: the popup |
 | 359 | · the advice box: the console's quick-build wing (TOUR1) |
 | 518 | · the tutorial: the offer, the eight cards and the menu's button (TOUR1, TOUR2) |
-| 919 | · the first hour's plain labels, found by their ids (TOUR1, section 7) |
-| 1003 | · what is wrong with the page |
-| 1091 | · the machinery |
+| 927 | · the first hour's plain labels, found by their ids (TOUR1, section 7) |
+| 1011 | · what is wrong with the page |
+| 1099 | · the machinery |
 
 ## Constants
 
@@ -52,7 +52,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 51 | 1121 | **type** `public final class FirstHourBench` | The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a scratch city; the main menu's New city, the founding page's spot, name and card, and the opening policie... |
+| 51 | 1129 | **type** `public final class FirstHourBench` | The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a scratch city; the main menu's New city, the founding page's spot, name and card, and the opening policie... |
 | 63 | 17 | `public FirstHourBench(Game g, boolean launched, double width, double height) throws Exception` | The window at this size: launched, as JavaFX makes a player's; otherwise as every bench makes its own. |
 | 82 | 3 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 | 87 | 14 | `public void close() throws Exception` | The window put away, its timers stopped and its screens let go (OpeningBench.close's reasons). |
@@ -160,7 +160,7 @@
 | 498 | 7 | `public List<String> consoleFaults() throws Exception` | What is wrong with the console: words past the window, cut short or over other words (faults()' rules, on the quick-build wing, the left one quickOnLeft() makes), and every word and door of the console nearer than its... |
 | 507 | 10 | `private Labeled adviceBody()` | The advice group's body, a label, or null where the advice shows tiles (or no console is drawn). |
 
-### the tutorial: the offer, the eight cards and the menu's button (TOUR1, TOUR2) (lines 518-918)
+### the tutorial: the offer, the eight cards and the menu's button (TOUR1, TOUR2) (lines 518-926)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -192,93 +192,94 @@
 | 683 | 3 | `private static String nameOf(Button b)` | A button by its words, or by its name where it shows none (the card's ×, Skip tour). |
 | 688 | 8 | `public void tourPress(String words) throws Exception` | The tour card's button with these words pressed (Next, Turn it on, Start the city, Show me, Skip, the × by its name Skip tour). |
 | 698 | 1 | `public boolean tourSwitch() throws Exception` | Automatic building's switch on its card, clicked as a pointer clicks it; false where the card on show has none. |
-| 701 | 12 | `public boolean tourSwitch(javafx.scene.input.MouseButton button) throws Exception` | ...clicked with this button of the pointer (a right-click: SECONDARY). |
-| 715 | 6 | `public String tourSwitchWords() throws Exception` | The switch's words as the card has them for a reader ("Automatic building: on"), null where the card on show has none. |
-| 727 | 16 | `public List<String> warningsExpected() throws Exception` | The warnings card's words as the alert row stands now, from the alerts' own readings and not the card's formatter (REV-TOUR2 11): the row's first FirstHour.WARNINGS_SHOWN, each its reading's figure where it has one an... |
-| 745 | 9 | `public List<String> warningTonesExpected() throws Exception` | The tone each warning should be drawn in, by the alert row (an alert's isBad) or the example's own: "red" or "amber", in order. |
-| 756 | 16 | `public List<String> warningTones() throws Exception` | The tone each warning on the card is drawn in, by its words' colour: "red" (Palette.BAD), "amber" (Palette.WARN) or another colour's name, in order. |
-| 774 | 3 | `public int alertCount() throws Exception` | How many alerts the window's alert row carries now. |
-| 779 | 1 | `public String pickedAt(double x, double y) throws Exception` | The topmost of the window's own layers that takes a pointer at this point of the scene, by its id or class: where a real press there would land. |
-| 781 | 8 | `private Node topAt(double x, double y)` |  |
-| 791 | 1 | `public void pressAt(double x, double y) throws Exception` | A press, its release and its click at this point of the scene, delivered to the layer a real pointer would land on. |
-| 794 | 12 | `public void pressAt(double x, double y, javafx.scene.input.MouseButton button) throws Exception` | ...with this button of the pointer (a right-click: SECONDARY). |
-| 808 | 8 | `public void scrollAt(double x, double y) throws Exception` | A scroll of the wheel at this point of the scene, delivered to the layer a real pointer would land on. |
-| 818 | 6 | `public double pageScroll() throws Exception` | The page's own scroller's position (0 to 1; -1 where the page has none): what a wheel over the layer must leave alone. |
-| 826 | 9 | `public double[] centreOf(String id) throws Exception` | The centre in the scene of the first node of the window's own layers with this id that is on show; null where none is. |
-| 837 | 1 | `public void foldConsole() throws Exception` | The console folded, as its own button folds it. |
-| 840 | 3 | `public void dropId(String id) throws Exception` | The id taken off every node of the window's own layers that carries it, as a screen that no longer sets it would leave them: the fixture for a control the tour cannot find. |
-| 845 | 4 | `public boolean belowView(String id) throws Exception` | Whether the first laid node with this id lies wholly below the view of the scroller it stands in: automatic building's card under a short window's fold (REV-TOUR2 2). |
-| 851 | 13 | `public double[] inView(String id) throws Exception` | The first laid node with this id, its top and foot in the scene, and the top and foot of the scroller's view it stands in; null where it has none. |
-| 866 | 5 | `private static boolean laid(Node n)` | Whether a node is laid in the window, read here and not through the tour: in the scene, it and every ancestor visible, with a size. |
-| 873 | 1 | `public void mapKey() throws Exception` | The map's key put out or folded by its button beside the zoom, a click on it as the mouse makes one (FrameBench.zoomButton(2), NeedsBarCheck 10). |
-| 876 | 1 | `public boolean goalAside() throws Exception` | Whether the goal card stands aside because the map's key, out, covers its place (GoalCard.covered(), REV-TOUR2 7). |
-| 879 | 1 | `public void openBuild(String category) throws Exception` | Build opened on this category, as its strip opens it; and the category Build keeps, which the rail opens it on. |
-| 880 | 1 | `public String buildCategory() throws Exception` |  |
-| 883 | 1 | `public void openFinances(String area) throws Exception` | Finances opened on this area (Borrow), as its hub's door opens it (financeArea() reads it back). |
-| 886 | 1 | `public void openPolicy(String area) throws Exception` | Policy opened on this area (Taxes), as its hub's door opens it; and the area open (null: the hub). |
-| 887 | 1 | `public String policyArea() throws Exception` |  |
-| 890 | 1 | `public int layerCount() throws Exception` | How many layers the window stacks (the window's own, the menu's, a dialog, the tour's). |
-| 893 | 1 | `public void rail(String key) throws Exception` | A rail page opened as its button opens it. |
-| 896 | 6 | `public void resize(double width, double height) throws Exception` | The window made another size, and drawn at it. |
-| 904 | 4 | `public void tourPicture(File folder, String name) throws Exception` | The window as it stands, as a PNG named for the card, into this folder (the notes' pictures). |
-| 910 | 8 | `public static String buildings(Game g)` | A buildings summary of the city for the harness's "untouched" comparison: every template's name and how many stand. |
+| 701 | 1 | `public boolean tourSwitch(javafx.scene.input.MouseButton button) throws Exception` | ...clicked with this button of the pointer (a right-click: SECONDARY). |
+| 704 | 17 | `public boolean tourSwitch(javafx.scene.input.MouseButton button, int clicks) throws Exception` | ...this many times in one go, as a double-click (2) delivers its clicks: counts 1, 2, ..., each to the switch then under the pointer. |
+| 723 | 6 | `public String tourSwitchWords() throws Exception` | The switch's words as the card has them for a reader ("Automatic building: on"), null where the card on show has none. |
+| 735 | 16 | `public List<String> warningsExpected() throws Exception` | The warnings card's words as the alert row stands now, from the alerts' own readings and not the card's formatter (REV-TOUR2 11): the row's first FirstHour.WARNINGS_SHOWN, each its reading's figure where it has one an... |
+| 753 | 9 | `public List<String> warningTonesExpected() throws Exception` | The tone each warning should be drawn in, by the alert row (an alert's isBad) or the example's own: "red" or "amber", in order. |
+| 764 | 16 | `public List<String> warningTones() throws Exception` | The tone each warning on the card is drawn in, by its words' colour: "red" (Palette.BAD), "amber" (Palette.WARN) or another colour's name, in order. |
+| 782 | 3 | `public int alertCount() throws Exception` | How many alerts the window's alert row carries now. |
+| 787 | 1 | `public String pickedAt(double x, double y) throws Exception` | The topmost of the window's own layers that takes a pointer at this point of the scene, by its id or class: where a real press there would land. |
+| 789 | 8 | `private Node topAt(double x, double y)` |  |
+| 799 | 1 | `public void pressAt(double x, double y) throws Exception` | A press, its release and its click at this point of the scene, delivered to the layer a real pointer would land on. |
+| 802 | 12 | `public void pressAt(double x, double y, javafx.scene.input.MouseButton button) throws Exception` | ...with this button of the pointer (a right-click: SECONDARY). |
+| 816 | 8 | `public void scrollAt(double x, double y) throws Exception` | A scroll of the wheel at this point of the scene, delivered to the layer a real pointer would land on. |
+| 826 | 6 | `public double pageScroll() throws Exception` | The page's own scroller's position (0 to 1; -1 where the page has none): what a wheel over the layer must leave alone. |
+| 834 | 9 | `public double[] centreOf(String id) throws Exception` | The centre in the scene of the first node of the window's own layers with this id that is on show; null where none is. |
+| 845 | 1 | `public void foldConsole() throws Exception` | The console folded, as its own button folds it. |
+| 848 | 3 | `public void dropId(String id) throws Exception` | The id taken off every node of the window's own layers that carries it, as a screen that no longer sets it would leave them: the fixture for a control the tour cannot find. |
+| 853 | 4 | `public boolean belowView(String id) throws Exception` | Whether the first laid node with this id lies wholly below the view of the scroller it stands in: automatic building's card under a short window's fold (REV-TOUR2 2). |
+| 859 | 13 | `public double[] inView(String id) throws Exception` | The first laid node with this id, its top and foot in the scene, and the top and foot of the scroller's view it stands in; null where it has none. |
+| 874 | 5 | `private static boolean laid(Node n)` | Whether a node is laid in the window, read here and not through the tour: in the scene, it and every ancestor visible, with a size. |
+| 881 | 1 | `public void mapKey() throws Exception` | The map's key put out or folded by its button beside the zoom, a click on it as the mouse makes one (FrameBench.zoomButton(2), NeedsBarCheck 10). |
+| 884 | 1 | `public boolean goalAside() throws Exception` | Whether the goal card stands aside because the map's key, out, covers its place (GoalCard.covered(), REV-TOUR2 7). |
+| 887 | 1 | `public void openBuild(String category) throws Exception` | Build opened on this category, as its strip opens it; and the category Build keeps, which the rail opens it on. |
+| 888 | 1 | `public String buildCategory() throws Exception` |  |
+| 891 | 1 | `public void openFinances(String area) throws Exception` | Finances opened on this area (Borrow), as its hub's door opens it (financeArea() reads it back). |
+| 894 | 1 | `public void openPolicy(String area) throws Exception` | Policy opened on this area (Taxes), as its hub's door opens it; and the area open (null: the hub). |
+| 895 | 1 | `public String policyArea() throws Exception` |  |
+| 898 | 1 | `public int layerCount() throws Exception` | How many layers the window stacks (the window's own, the menu's, a dialog, the tour's). |
+| 901 | 1 | `public void rail(String key) throws Exception` | A rail page opened as its button opens it. |
+| 904 | 6 | `public void resize(double width, double height) throws Exception` | The window made another size, and drawn at it. |
+| 912 | 4 | `public void tourPicture(File folder, String name) throws Exception` | The window as it stands, as a PNG named for the card, into this folder (the notes' pictures). |
+| 918 | 8 | `public static String buildings(Game g)` | A buildings summary of the city for the harness's "untouched" comparison: every template's name and how many stand. |
 
-### the first hour's plain labels, found by their ids (TOUR1, section 7) (lines 919-1002)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 922 | 11 | `public List<String> windowWords() throws Exception` | Every word on show in the window's own layer (the tour's is another): the strip, the rail, the page, the console and the alert row, one to a label or run of text. |
-| 935 | 1 | `public List<String> headerFaults() throws Exception` | What is wrong with the strip across the top of the window (faults()' rules on the header): words past the window, cut short, over other words. |
-| 938 | 7 | `public double[] stripRoom() throws Exception` | The strip's tiles: the width they need whole, their figures never cut (HeadlineRow's least width), and the width the row has: {needed, room}. |
-| 947 | 1 | `public List<String> chipNames() throws Exception` | The alert chip's names as the row draws them (AlertRow.names()). |
-| 950 | 1 | `public static String firstRateFigure(boolean based, int months, boolean narrow)` | The INFLATION tile's figure before the first rate, as the screen builds it (UserInterface.firstRateFigure). |
-| 951 | 1 | `public static String firstRate()` |  |
-| 952 | 1 | `public static String firstRateNarrow()` |  |
-| 955 | 1 | `public String gdpLine() throws Exception` | The line the strip's GDP tile draws beside its figure, "" where the row left it out (HeadlineRow: a line without the room). |
-| 958 | 12 | `String tileLine(String label) throws Exception` | A strip tile's line: its visible labels are its label, its figure and its line, in that order; "" where it draws none. |
-| 972 | 1 | `public static String treasuryState(Game g)` | The word the strip's treasury block shows beside the cash for this city's open alerts (HeadlineTile.stateOf): "" where none is about it. |
-| 975 | 1 | `public static String noneFree()` | The OUT OF WORK tile's line, in its narrow form and its normal one (the wide form where no one is free is CityNeeds.NO_WORKERS_FREE). |
-| 976 | 1 | `public static String joblessNormal()` |  |
-| 979 | 1 | `public static String growthAt24()` | The GDP tile's line in the second year, wide and narrow. |
-| 980 | 1 | `public static String growthAt24Narrow()` |  |
-| 983 | 1 | `public static String bookWords(Game g)` | The console's debt link for this city, and the words it is made of; the console's rollover tail, and the OWED figure's note as the console's own reading builds it. |
-| 984 | 1 | `public static String debts()` |  |
-| 985 | 1 | `public static String noDebts()` |  |
-| 986 | 1 | `public static String rollsWords(Game g)` |  |
-| 987 | 1 | `public static String owedNote()` |  |
-| 988 | 1 | `public static String owedNote(Game g)` |  |
-| 991 | 1 | `public static String outOfWorkNote(double jobless, double unemployed, long unfilled)` | The People page's note for the OUT OF WORK figure, as the page builds it (PeopleScreen.outOfWorkNote). |
-| 994 | 1 | `public static List<String> rolloverChips()` | The rollover chips' words on the Finances page (FinancesScreen.ROLLOVER_CHIPS). |
-| 997 | 1 | `public static String shortName(Alerts.Kind kind)` | What the alert chip calls an amber of this kind (AlertRow.shortName), and the four short names TOUR1 gave. |
-| 998 | 1 | `public static String bankTrust()` |  |
-| 999 | 1 | `public static String bankCapital()` |  |
-| 1000 | 1 | `public static String firmsBust()` |  |
-| 1001 | 1 | `public static String dollarDebt()` |  |
-
-### what is wrong with the page (lines 1003-1090)
+### the first hour's plain labels, found by their ids (TOUR1, section 7) (lines 927-1010)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1010 | 3 | `public List<String> faults() throws Exception` | What is wrong with the page in the window it has: words past the window's side or foot, words cut short, words over words (OpeningBench.faults' rules for the whole page on show). |
-| 1015 | 35 | `private List<String> faultsOn(Node root)` | faults()' rules for whatever is under this node, on the screen's thread. |
-| 1056 | 21 | `public List<String> over(String words) throws Exception` | What the button with these words stands over: every other button whose face it overlaps, and every word outside it that it covers, and whether it is inside the window. |
-| 1079 | 4 | `public void picture(File file) throws Exception` | The window as it stands, as a PNG (the notes' pictures). |
-| 1085 | 5 | `public boolean fxFree(long ms) throws Exception` | Whether the screen's thread is free: a task put on it now runs within so many milliseconds. |
+| 930 | 11 | `public List<String> windowWords() throws Exception` | Every word on show in the window's own layer (the tour's is another): the strip, the rail, the page, the console and the alert row, one to a label or run of text. |
+| 943 | 1 | `public List<String> headerFaults() throws Exception` | What is wrong with the strip across the top of the window (faults()' rules on the header): words past the window, cut short, over other words. |
+| 946 | 7 | `public double[] stripRoom() throws Exception` | The strip's tiles: the width they need whole, their figures never cut (HeadlineRow's least width), and the width the row has: {needed, room}. |
+| 955 | 1 | `public List<String> chipNames() throws Exception` | The alert chip's names as the row draws them (AlertRow.names()). |
+| 958 | 1 | `public static String firstRateFigure(boolean based, int months, boolean narrow)` | The INFLATION tile's figure before the first rate, as the screen builds it (UserInterface.firstRateFigure). |
+| 959 | 1 | `public static String firstRate()` |  |
+| 960 | 1 | `public static String firstRateNarrow()` |  |
+| 963 | 1 | `public String gdpLine() throws Exception` | The line the strip's GDP tile draws beside its figure, "" where the row left it out (HeadlineRow: a line without the room). |
+| 966 | 12 | `String tileLine(String label) throws Exception` | A strip tile's line: its visible labels are its label, its figure and its line, in that order; "" where it draws none. |
+| 980 | 1 | `public static String treasuryState(Game g)` | The word the strip's treasury block shows beside the cash for this city's open alerts (HeadlineTile.stateOf): "" where none is about it. |
+| 983 | 1 | `public static String noneFree()` | The OUT OF WORK tile's line, in its narrow form and its normal one (the wide form where no one is free is CityNeeds.NO_WORKERS_FREE). |
+| 984 | 1 | `public static String joblessNormal()` |  |
+| 987 | 1 | `public static String growthAt24()` | The GDP tile's line in the second year, wide and narrow. |
+| 988 | 1 | `public static String growthAt24Narrow()` |  |
+| 991 | 1 | `public static String bookWords(Game g)` | The console's debt link for this city, and the words it is made of; the console's rollover tail, and the OWED figure's note as the console's own reading builds it. |
+| 992 | 1 | `public static String debts()` |  |
+| 993 | 1 | `public static String noDebts()` |  |
+| 994 | 1 | `public static String rollsWords(Game g)` |  |
+| 995 | 1 | `public static String owedNote()` |  |
+| 996 | 1 | `public static String owedNote(Game g)` |  |
+| 999 | 1 | `public static String outOfWorkNote(double jobless, double unemployed, long unfilled)` | The People page's note for the OUT OF WORK figure, as the page builds it (PeopleScreen.outOfWorkNote). |
+| 1002 | 1 | `public static List<String> rolloverChips()` | The rollover chips' words on the Finances page (FinancesScreen.ROLLOVER_CHIPS). |
+| 1005 | 1 | `public static String shortName(Alerts.Kind kind)` | What the alert chip calls an amber of this kind (AlertRow.shortName), and the four short names TOUR1 gave. |
+| 1006 | 1 | `public static String bankTrust()` |  |
+| 1007 | 1 | `public static String bankCapital()` |  |
+| 1008 | 1 | `public static String firmsBust()` |  |
+| 1009 | 1 | `public static String dollarDebt()` |  |
 
-### the machinery (lines 1091-1171)
+### what is wrong with the page (lines 1011-1098)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1094 | 3 | `private Node page()` | The page on show: the title layer's content while it is over the window, else the middle column. |
-| 1098 | 7 | `private Button find(String words)` |  |
-| 1107 | 6 | `private static String buttonWords(Button b)` | A button's words: its own, or the first label of its graphic (the main menu's buttons). |
-| 1115 | 13 | `private static Bounds shown(Node n)` | A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. |
-| 1129 | 4 | `private static boolean isIn(Node n, Node in)` |  |
-| 1134 | 4 | `private static boolean visible(Node n)` |  |
-| 1139 | 4 | `private static boolean inTextBox(Node n)` |  |
-| 1144 | 1 | **type** `private interface Act` |  |
-| 1144 | 1 | `void run() throws Exception` _(in FirstHourBench.Act)_ |  |
-| 1146 | 5 | `private void act(Act a) throws Exception` |  |
-| 1152 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
-| 1158 | 13 | `private void settle() throws Exception` | Pulses and their layout, as the other benches settle. |
+| 1018 | 3 | `public List<String> faults() throws Exception` | What is wrong with the page in the window it has: words past the window's side or foot, words cut short, words over words (OpeningBench.faults' rules for the whole page on show). |
+| 1023 | 35 | `private List<String> faultsOn(Node root)` | faults()' rules for whatever is under this node, on the screen's thread. |
+| 1064 | 21 | `public List<String> over(String words) throws Exception` | What the button with these words stands over: every other button whose face it overlaps, and every word outside it that it covers, and whether it is inside the window. |
+| 1087 | 4 | `public void picture(File file) throws Exception` | The window as it stands, as a PNG (the notes' pictures). |
+| 1093 | 5 | `public boolean fxFree(long ms) throws Exception` | Whether the screen's thread is free: a task put on it now runs within so many milliseconds. |
+
+### the machinery (lines 1099-1179)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1102 | 3 | `private Node page()` | The page on show: the title layer's content while it is over the window, else the middle column. |
+| 1106 | 7 | `private Button find(String words)` |  |
+| 1115 | 6 | `private static String buttonWords(Button b)` | A button's words: its own, or the first label of its graphic (the main menu's buttons). |
+| 1123 | 13 | `private static Bounds shown(Node n)` | A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. |
+| 1137 | 4 | `private static boolean isIn(Node n, Node in)` |  |
+| 1142 | 4 | `private static boolean visible(Node n)` |  |
+| 1147 | 4 | `private static boolean inTextBox(Node n)` |  |
+| 1152 | 1 | **type** `private interface Act` |  |
+| 1152 | 1 | `void run() throws Exception` _(in FirstHourBench.Act)_ |  |
+| 1154 | 5 | `private void act(Act a) throws Exception` |  |
+| 1160 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
+| 1166 | 13 | `private void settle() throws Exception` | Pulses and their layout, as the other benches settle. |
 
