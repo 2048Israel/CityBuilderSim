@@ -59,7 +59,9 @@ import java.util.Set;
  *      the map's key at the clock's play, back at the goal once the window lets it show), its title, words, chips, dots and buttons are drawn whole
  *      inside the window, and neither Space nor a press or the wheel on the page beneath changes anything; the card is placed
  *      again when the window is resized, automatic building's control scrolled in where a short window over a long advice
- *      list leaves it wholly below the page's view. Automatic building's card carries the real switch, off by default: Turn it on (and Enter, section 8's)
+ *      list leaves it wholly below the page's view; in a window shrunk to 1024 x 640, 800 x 600 or 640 x 480 every card moves
+ *      on by a press in the middle of its ring's opening, in the window and never under the card, and at 400 x 300, where the card
+ *      must lie over it, the card's body lets that press through (REV-TOUR2 delta 9). Automatic building's card carries the real switch, off by default: Turn it on (and Enter, section 8's)
  *      turns it on through AutoBuilder.setOn with its decision, I'll build it myself (and Right, section 8's) leaves it off,
  *      the switch turns it either way and a right-click neither way (a double-click once, section 8's), a city with it on already is told so, and nothing else
  *      of the city changes.
@@ -128,6 +130,15 @@ public class FirstHourCheck {
 
     /** A window too short for automatic building's card to show at the top of Build: its control lies wholly below the page's view until the tour scrolls it in (REV-TOUR2 2). */
     static final double[] SHORT = {1536, 460};
+
+    /**
+     * Windows a player may shrink the game to, the tour walked in each by a press in every ring's opening (REV-TOUR2 delta 9): the page
+     * wider than the window, its sides out of it; at the last, no room beside Build's list for the card, which lies over the list.
+     */
+    static final double[][] SMALL = {{800, 600}, {1024, 640}, {640, 480}};
+
+    /** A window too small for any place to leave the middle of a ring's opening free of the card: the press goes through the card's body. */
+    static final double[] TINY = {400, 300};
 
     /** The least window the main menu's column must fit in a city, with Record and Replay and the tutorial's row (TOUR2). */
     static final double[] MENU_LEAST = {1280, 720};
@@ -1333,7 +1344,61 @@ public class FirstHourCheck {
                 quietly(() -> { b.tourPress(button); return null; });
             }
         }
+        smallWindows(b, g);
         b.close();
+    }
+
+    /**
+     * The tour from the menu in each of SMALL's windows and in TINY, every card moved on by a press in the middle of its ring's opening
+     * (by its main button where the window shows no ring): in SMALL's the card is laid off that middle; in TINY no place leaves it free
+     * and the card's body lets the press through. Either way the press moves the tour on (REV-TOUR2 delta 9).
+     */
+    static void smallWindows(FirstHourBench b, Game g) throws Exception {
+        List<double[]> sizes = new ArrayList<>(List.of(SMALL));
+        sizes.add(TINY);
+        for (double[] size : sizes) {
+            String at = (int) size[0] + " x " + (int) size[1];
+            quietly(() -> { b.clock(false, 0); b.resize(size[0], size[1]); return null; });
+            b.until(10_000, () -> b.windowSize()[0] == size[0] && b.windowSize()[1] == size[1]);
+            toFirstCard(b);
+            int n = b.tourCount(), ringed = 0;
+            List<String> stuck = new ArrayList<>(), covered = new ArrayList<>();
+            for (int i = 0; i < n && b.tourUp(); i++) {
+                FirstHourBench.Stand st = b.stand();
+                double[] r = st.ring();
+                if (i + 1 == n) quietly(() -> { b.clock(false, 0); return null; });   // the clock the last card starts lands no month while the check reads it
+                if (r == null) {
+                    String button = i + 1 == n ? FirstHour.lastButton(g) : FirstHour.AUTO_CARD.equals(st.stop()) && !g.getAutoBuilder().isOn() ? FirstHour.TURN_ON : FirstHour.NEXT;
+                    quietly(() -> { b.tourPress(button); return null; });
+                } else {
+                    ringed++;
+                    double x = r[0] + r[2] / 2, y = r[1] + r[3] / 2;
+                    String lands = b.landsOn(x, y);
+                    if (x < 0 || y < 0 || x >= size[0] || y >= size[1]) covered.add((i + 1) + " " + st.stop() + " out of the window at " + (int) x + "," + (int) y);
+                    else if (!FirstHourBench.tourLayerId().equals(lands) || coversMiddle(st.card(), r)) covered.add((i + 1) + " " + st.stop() + " on " + lands);
+                    quietly(() -> { b.pressAt(x, y); return null; });
+                }
+                boolean on = i + 1 == n ? !b.tourUp() : b.tourUp() && b.tourIndex() == i + 1;
+                if (!on) stuck.add((i + 1) + " " + st.stop());
+                if (!on) break;
+            }
+            if (size == TINY)
+                check("fixture: at " + at + " no place leaves the middle of a ring's opening free, so the card lies over it", ringed > 0 && !covered.isEmpty(), ringed + " ringed, covered at " + covered);
+            else
+                check(at + ": the middle of every ring's opening is in the window and the card is laid off it: a press there lands in the tour's layer, the card covering none of the middle "
+                        + (int) FirstHourBench.pressRoom() + " px",
+                        ringed > 0 && covered.isEmpty(), ringed + " ringed, covered at " + covered);
+            check(at + ": every card of the tour moves on by a press in the middle of its ring's opening, or by its main button where the window shows no ring, the last ending the tour",
+                    stuck.isEmpty(), "stuck at " + stuck);
+        }
+    }
+
+    /** Whether a card's box covers any of the middle of a ring's opening (FirstHourBench.pressRoom() square, or the opening where smaller). */
+    static boolean coversMiddle(double[] card, double[] ring) {
+        if (card == null) return false;
+        double side = FirstHourBench.pressRoom(), line = FirstHourBench.ringWidth(), w = Math.min(side, ring[2] - line), h = Math.min(side, ring[3] - line);
+        double x = ring[0] + (ring[2] - w) / 2, y = ring[1] + (ring[3] - h) / 2;
+        return card[0] < x + w && card[0] + card[2] > x && card[1] < y + h && card[1] + card[3] > y;
     }
 
     /**

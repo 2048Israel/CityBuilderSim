@@ -109,6 +109,9 @@ final class Tour {
     /** How far the ring stands outside its control, how round its corners are, and how thick its line is (px). */
     static final double RING_PAD = 5, RING_RADIUS = 9, RING_WIDTH = 2.5;
 
+    /** The middle of a ring's opening that a card laid over the ring never covers, a square this wide, or the opening where it is smaller (px). */
+    static final double PRESS_ROOM = 24;
+
     /** How dark the window is shaded round the hole (the founding screen's dimmer is .72 on its backdrop). */
     static final double SHADE = .66;
 
@@ -351,11 +354,12 @@ final class Tour {
 
         // Everything lands on the layer: the card's own buttons and switch are the only nodes that are let have a press, a scroll goes nowhere.
         // A press in the ring's opening is the card's button; one on its line or in the box's corners is the shade's, and does nothing (REV-TOUR2 delta 8).
+        // The card's body, where a small window lays it over the opening, lets that press through (delta 9).
         layer.addEventFilter(MouseEvent.ANY, e -> {
-            if (inCard(e.getTarget())) return;
+            boolean opening = mode == Mode.STOP && ringBox != null && inOpening(ringBox, e.getSceneX(), e.getSceneY());
+            if (inCard(e.getTarget()) && (!opening || onControl(e.getTarget()))) return;
             e.consume();
-            if (e.getEventType() == MouseEvent.MOUSE_PRESSED && e.getButton() == MouseButton.PRIMARY && mode == Mode.STOP && ringBox != null
-                    && inOpening(ringBox, e.getSceneX(), e.getSceneY())) press();
+            if (e.getEventType() == MouseEvent.MOUSE_PRESSED && e.getButton() == MouseButton.PRIMARY && opening) press();
         });
         layer.addEventFilter(ScrollEvent.ANY, e -> e.consume());
         layer.addEventFilter(ContextMenuEvent.ANY, e -> e.consume());
@@ -878,8 +882,9 @@ final class Tour {
         }
         double first = mode == Mode.OFFER ? OFFER_WIDTH : widthOf(cards.get(index));
         double[] at = ringBox == null ? null : beside(w, h, ringBox, first);
+        if (at == null && ringBox != null) at = docked(w, h, ringBox, Math.min(first, room));     // a small window: over the ring, off its opening's middle (REV-TOUR2 delta 9)
         if (at == null) {
-            // No control, or nothing stands clear of this one in this window (FirstHourCheck says which): the middle, as wide as the room lets it.
+            // No control, or a window too small to leave the middle of its opening free: the middle, as wide as the room lets it.
             double wide = Math.min(first, room);
             card.setPrefWidth(wide);
             card.applyCss();
@@ -894,13 +899,61 @@ final class Tour {
 
     /** The card beside the ring at its first width, or narrower by NARROWER twice down to CARD_NARROWEST; null where none stands clear. */
     private double[] beside(double w, double h, Bounds ring, double first) {
-        for (double wide : new double[] {first, Math.max(CARD_NARROWEST, first - NARROWER), Math.max(CARD_NARROWEST, first - 2 * NARROWER)}) {
+        for (double wide : widths(first)) {
             card.setPrefWidth(wide);
             card.applyCss();
             double[] at = beside(w, h, ring, wide, card.prefHeight(wide));
             if (at != null) return at;
         }
         return null;
+    }
+
+    /** The widths a card is tried at beside a control: its first, then narrower by NARROWER twice, down to CARD_NARROWEST. */
+    private static double[] widths(double first) {
+        return new double[] {first, Math.max(CARD_NARROWEST, first - NARROWER), Math.max(CARD_NARROWEST, first - 2 * NARROWER)};
+    }
+
+    /** The card over a ring nothing beside it has room for, at whichever of beside's widths covers least of the ring; null where none leaves pressRoom free. */
+    private double[] docked(double w, double h, Bounds ring, double first) {
+        double[] best = null;
+        for (double wide : widths(first)) {
+            card.setPrefWidth(wide);
+            card.applyCss();
+            double[] at = docked(w, h, ring, wide, card.prefHeight(wide));
+            if (at != null && (best == null || at[4] < best[4] - 1e-6)) best = at;
+        }
+        return best;
+    }
+
+    /**
+     * Where a card of this size goes in a window with no room beside the ring: at a corner of the window, or against a side across
+     * the ring's middle, MARGIN inside, wherever it covers least of the ring's box and none of pressRoom(ring). {x, y, width, height,
+     * the ring's area it covers}, or null where it does not fit the window or every place covers that middle.
+     */
+    static double[] docked(double winW, double winH, Bounds ring, double cardW, double cardH) {
+        if (cardW > winW - 2 * MARGIN + 1e-6 || cardH > winH - 2 * MARGIN + 1e-6) return null;
+        double left = MARGIN, top = MARGIN, right = winW - MARGIN - cardW, bottom = winH - MARGIN - cardH;
+        double cx = clamp(ring.getMinX() + ring.getWidth() / 2 - cardW / 2, left, right), cy = clamp(ring.getMinY() + ring.getHeight() / 2 - cardH / 2, top, bottom);
+        double[][] spots = {{left, top}, {right, top}, {left, bottom}, {right, bottom}, {cx, bottom}, {right, cy}, {cx, top}, {left, cy}};
+        Bounds press = pressRoom(ring);
+        double[] best = null;
+        for (double[] s : spots) {
+            if (covers(s[0], s[1], cardW, cardH, press) > 0) continue;
+            double covered = covers(s[0], s[1], cardW, cardH, ring);
+            if (best == null || covered < best[4] - 1e-6) best = new double[] {s[0], s[1], cardW, cardH, covered};
+        }
+        return best;
+    }
+
+    /** The middle of a ring's opening a card never covers where a place leaves it free: PRESS_ROOM square round its centre, or the opening where that is smaller. */
+    static Bounds pressRoom(Bounds ring) {
+        double w = Math.min(PRESS_ROOM, ring.getWidth() - RING_WIDTH), h = Math.min(PRESS_ROOM, ring.getHeight() - RING_WIDTH);
+        return new BoundingBox(ring.getMinX() + (ring.getWidth() - w) / 2, ring.getMinY() + (ring.getHeight() - h) / 2, Math.max(0, w), Math.max(0, h));
+    }
+
+    /** How much of a box a card at (x, y) of this size covers (px squared). */
+    private static double covers(double x, double y, double w, double h, Bounds b) {
+        return Math.max(0, Math.min(x + w, b.getMaxX()) - Math.max(x, b.getMinX())) * Math.max(0, Math.min(y + h, b.getMaxY()) - Math.max(y, b.getMinY()));
     }
 
     /**
@@ -1013,10 +1066,19 @@ final class Tour {
         return maxX <= minX ? all : new BoundingBox(minX, minY, maxX - minX, maxY - minY);
     }
 
-    /** A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. */
+    /**
+     * A node's box in the scene as far as the window and the scrollers it stands in show it; null where they show none of it. A window
+     * narrower than the page lays the page wider and centred, its sides out of the window (REV-TOUR2 delta 9).
+     */
     static Bounds visibleBounds(Node n) {
         Bounds b = n.localToScene(n.getLayoutBounds());
         double minX = b.getMinX(), minY = b.getMinY(), maxX = b.getMaxX(), maxY = b.getMaxY();
+        if (n.getScene() != null) {
+            minX = Math.max(minX, 0);
+            minY = Math.max(minY, 0);
+            maxX = Math.min(maxX, n.getScene().getWidth());
+            maxY = Math.min(maxY, n.getScene().getHeight());
+        }
         for (Node p = n.getParent(); p != null; p = p.getParent()) {
             if (!(p instanceof ScrollPane sp)) continue;
             Bounds v = sp.localToScene(sp.getLayoutBounds());
@@ -1050,6 +1112,13 @@ final class Tour {
 
     private boolean inCard(Object target) {
         for (Node p = target instanceof Node at ? at : null; p != null; p = p.getParent()) if (p == card) return true;
+        return false;
+    }
+
+    /** Whether a node of the card is, or stands in, one of its controls: a button, or automatic building's switch. */
+    private boolean onControl(Object target) {
+        for (Node p = target instanceof Node at ? at : null; p != null && p != card; p = p.getParent())
+            if (p instanceof javafx.scene.control.ButtonBase || SWITCH_ID.equals(p.getId())) return true;
         return false;
     }
 }

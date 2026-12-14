@@ -522,6 +522,10 @@ public final class FirstHourBench {
     /** The tour's own dials, for the harness to assert against: the ring's padding, the card's margin from the window and its gap from the ring, and its width. */
     public static double ringPad() { return Tour.RING_PAD; }
     public static double cardMargin() { return Tour.MARGIN; }
+    /** The middle of a ring's opening a card laid over the ring never covers (px square), Tour's. */
+    public static double pressRoom() { return Tour.PRESS_ROOM; }
+    /** How thick the ring's line is (px), Tour's. */
+    public static double ringWidth() { return Tour.RING_WIDTH; }
     public static double cardGap() { return Tour.GAP; }
     public static double cardWidth() { return Tour.CARD_WIDTH; }
     public static double railCardWidth() { return Tour.RAIL_WIDTH; }
