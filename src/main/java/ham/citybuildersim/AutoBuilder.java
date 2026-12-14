@@ -1803,7 +1803,7 @@ public final class AutoBuilder {
             double reach = carried(Map.of(), date);
             if (!(reach >= 0 && reach < 1)) return count;
             double[] base = BuildAdvice.supplyDemand(game, s.measure(), Map.of(), p);
-            NewUnit unit = NewUnit.of(game, t);
+            NewUnit unit = NewUnit.of(game, t, 1);
             double fill = BuildAdvice.staffing(StackCrew.staged(game, unit, 0, 1), game.getPopulationManager().getJobFillRate());
             double firm = unit.getProduction1() * BuildAdvice.firmFill(t, fill);
             double draw = unit.drawIn(game, date) * PowerDispatch.PLAN_PEAK_HOUR * p.powerFactor();
@@ -3066,7 +3066,7 @@ public final class AutoBuilder {
         boolean freshSpent = m.kind() == BuildAdvice.Kind.WATER && freshSpent(game);
         for (BuildingsTemplate t : known) {
             if (!m.serves(t)) continue;
-            NewUnit u = NewUnit.of(game, t);
+            NewUnit u = NewUnit.of(game, t, 1);
             if (m.kind() == BuildAdvice.Kind.WATER && t.isSeaWater()) sea = t;
             if (freshSpent && t.isFreshWater()) continue;
             if (BuildAdvice.unit(game, m, u) > 0) moves = true;
@@ -3091,7 +3091,7 @@ public final class AutoBuilder {
     private static boolean freshSpent(Game game) {
         double left = game.getServicesManager().getUtilitiesHandler().getFreshHeadroom(), own = Double.POSITIVE_INFINITY;
         for (BuildingsTemplate t : game.getBuildingManager().getKnownTemplates())
-            if (t.isFreshWater()) own = Math.min(own, NewUnit.of(game, t).getWaterConsumption());
+            if (t.isFreshWater()) own = Math.min(own, NewUnit.of(game, t, 1).getWaterConsumption());
         return !(left > (Double.isFinite(own) ? own : 0));
     }
 

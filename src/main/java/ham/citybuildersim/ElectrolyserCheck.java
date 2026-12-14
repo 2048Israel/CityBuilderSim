@@ -338,7 +338,7 @@ public class ElectrolyserCheck {
         heavy.setHealthRatio(1);
         double dispatch = Math.min(1, heavy.getOperatingRate());
         check("fixture: the equipment-only steelworks opens with the imported electrolyser at a positive activity rate",
-                !t.hasRecipeChoice() && EquipmentFit.fittedForNew(g, t).contains(e.getId()) && dispatch > 0, "activity " + dispatch);
+                !t.hasRecipeChoice() && EquipmentFit.fittedForNew(g, t, 1).contains(e.getId()) && dispatch > 0, "activity " + dispatch);
         double rent = LicenceFees.onGain("FE10", g.getMonth(), g.getResearch(), units * 1.25 * breakEven) * dispatch;
         near("the private steelworks' operating-cost quote includes the electrolyser rent", LicenceFees.forNew(g, t), rent, 1e-9 * rent);
         near("the steelworks' research card shows the same rent", LicenceFees.rentOnNew(g, t).perMonth(), rent, 1e-9 * rent);

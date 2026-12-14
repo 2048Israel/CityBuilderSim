@@ -240,7 +240,7 @@ public final class HistoricalRecipeCheck {
             g.getRecipes().apply(g);
             double share = attainment[i] / attainment[attainment.length - 1];
             dates &= Math.abs(JobQualifications.share(g.getMonth()) - share) < 1e-12;
-            NewUnit unit = NewUnit.of(g, apartments);
+            NewUnit unit = NewUnit.of(g, apartments, 1);
             int diplomas = (int) Math.round(apartmentsModern.getJobs(JobType.DIPLOMA) * share);
             int noDiploma = basicCrew(apartmentsModern) - diplomas;
             crews &= RecipeCheck.runs(rail, railModern) && apartments.getJobs(JobType.DIPLOMA) == diplomas
@@ -346,7 +346,7 @@ public final class HistoricalRecipeCheck {
         for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) equal &= initial.get(t.getId()).equals(figures(t));
         var rail = g.getBuildingManager().getTemplateByName("Rail Depot");
         equal &= RecipeCheck.runs(rail, rail.defaultRecipe())
-                && StackCrew.opening(g, NewUnit.of(g, rail), 1)[JobType.DIPLOMA.ordinal()] == rail.defaultRecipe().getJobs(JobType.DIPLOMA);
+                && StackCrew.opening(g, NewUnit.of(g, rail, 1), 1)[JobType.DIPLOMA.ordinal()] == rail.defaultRecipe().getJobs(JobType.DIPLOMA);
         check("three real months and an explicit driver call keep every default template byte-for-byte modern",
                 !g.foundedUnfitted() && equal && g.getRecipes().forSave().isEmpty(), "");
     }
@@ -610,7 +610,7 @@ public final class HistoricalRecipeCheck {
                 String id = c.get("equipment").getAsString();
                 Equipment piece = t.getEquipment(id);
                 check(t.getName() + "/" + id + ": sourced output gain is priced in its own utility unit",
-                        piece != null && Math.abs(EquipmentFit.verdictForNew(g, t, piece).gain()
+                        piece != null && Math.abs(EquipmentFit.verdictForNew(g, t, piece, 1).gain()
                                 + c.getAsJsonObject("without").get("production1").getAsDouble()
                                 * (t.getCategory() == BuildingType.WATER ? prices.pricePerWaterUnit() : prices.pricePerWatt())) < 1e-9, "");
             }

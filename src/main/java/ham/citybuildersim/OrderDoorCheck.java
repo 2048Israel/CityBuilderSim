@@ -328,7 +328,7 @@ public class OrderDoorCheck {
             EconomyManager economy = game.getEconomyManager();
             BusinessDebtManager credit = economy.getBusinessDebtManager();
             LandManager land = game.getLandManager();
-            double shell = bm.nonMaterialCost(Fitout.of(game, store));
+            double shell = bm.nonMaterialCost(Fitout.of(game, store, 1));
             land.setPricePerSqFt(4 * shell / store.getLandSqFt());
             land.getZoning().set(sector, Zoning.Size.KM2, LandManager.km2(3 * store.getLandSqFt()), .4);
             bm.setConstructionMaterials(store.getConstructionMaterials() / 2);

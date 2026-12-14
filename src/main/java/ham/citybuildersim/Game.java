@@ -428,7 +428,7 @@ public class Game {
         businessInvestment.watchOrders(orderWatch);   // a harness's watch outlives a load (0.7.54)
         businessInvestment.setNewUnitGame(this);
         buildingManager.setNewUnitGame(this);   // ...and a site's posts, output and input to come
-        businessInvestment.setFitout(t -> Fitout.of(this, t));   // ...and the equipment its order would price and keep (R1e)
+        businessInvestment.setFitout((t, quantity) -> Fitout.of(this, t, quantity));   // ...and the equipment its order would price and keep (R1e)
         businessInvestment.useLicenceCosts();
         businessInvestment.setStandingLicenceCost(t -> LicenceFees.forStanding(this, t));
         businessInvestment.setRunWorksCost(this::runWorksCost);   // a railway line's cuts, viaducts and tunnels are in its price (ET4)
@@ -1629,9 +1629,13 @@ public class Game {
 
     /** A fitting's exact goods and work quote, including builders' sales tax and their suppliers' input credits (R1d). */
     public double quoteFitting(Equipment piece) {
-        double net = piece.getWork() * buildingManager.nonMaterialPricePerPoint();
+        return quoteFitting(piece, 1);
+    }
+
+    double quoteFitting(Equipment piece, long quantity) {
+        double net = piece.getWork() * quantity * buildingManager.nonMaterialPricePerPoint();
         for (java.util.Map.Entry<Good, Double> e : piece.getBuys().entrySet()) {
-            Markets.Draw draw = getMarkets().quote(e.getKey(), e.getValue(), getSectors());
+            Markets.Draw draw = getMarkets().quote(e.getKey(), e.getValue() * quantity, getSectors());
             net += draw.cost() - draw.localCost() * fittingSupplierRate(e.getKey());
         }
         return net / (1 - buildersSalesRate());
@@ -4219,7 +4223,7 @@ public class Game {
             return;
         }
         // ...a first plant weighed staffed: the hands are what the ask would pay for (OE1; Sector.staffed()).
-        NewUnit unit = owner.newUnit(t);
+        NewUnit unit = businessInvestment.newUnit(t, n);
         double earns = owner.staffed(() -> businessInvestment.estimatedMonthlyProfit(owner, unit, n));
         double cost = businessInvestment.getCostOf(t, n);
         BusinessDebtManager credit = economyManager.getBusinessDebtManager();
@@ -7856,7 +7860,7 @@ public class Game {
         String trimmed = quantity < decision.quantity
                 ? String.format(" (trimmed from %,d - could not carry the interest on its whole cost)", decision.quantity)
                 : "";
-        boolean built = buildFor(asking, decision.template, quantity);
+        boolean built = buildFor(asking, decision.template, quantity, atDoor.acceptedFit);
         String doorNo = door[0] ? projectRefusal(credit, decision.sector) : null, no = doorNo;
         Slices smaller = null;
         PaidInvoiceFloor invoiceFloor = null;
@@ -7879,7 +7883,7 @@ public class Game {
             smaller = null;
             door[0] = false;
             projectFinancing.remove(decision.sector);
-            built = buildFor(asking, decision.template, quantity);
+            built = buildFor(asking, decision.template, quantity, atDoor.acceptedFit);
             attempts++;
             no = door[0] ? projectRefusal(credit, decision.sector) : null;
         }
@@ -7967,7 +7971,7 @@ public class Game {
     private PaidInvoiceFloor paidInvoiceFloor(BuildingsTemplate t) {
         GoodsMarket materials = getMarkets().get(Good.MATERIALS);
         double plantNet = materials.getLocalPrice() * (1 - Math.max(0, Math.min(TaxPolicy.MAX_INCOME_TAX, plantSalesRate())));
-        return new PaidInvoiceFloor(buildingManager.nonMaterialCost(Fitout.of(this, t)),
+        return new PaidInvoiceFloor(buildingManager.nonMaterialFloor(Fitout.fromFitted(t, java.util.Set.of())),
                 Math.min(plantNet, materials.importPrice()), t.constructionMaterials,
                 buildingManager.getConstructionMaterials(), t.getLandSqFt(), landManager.groundPriceFloor(t.getSector()));
     }
@@ -8164,6 +8168,7 @@ public class Game {
         final BusinessInvestment.Decision decision;
         final double cash;
         final BusinessInvestment.OrderEarnings earns;
+        Fitout acceptedFit;
         final BusinessDebtManager credit = economyManager.getBusinessDebtManager();
         final boolean banned;
         final double prime;
@@ -8193,6 +8198,7 @@ public class Game {
         }
 
         long search(long quantity, SlicePhase phase) {
+            acceptedFit = null;
             firstRate = Double.NaN;
             atPrime = false;
             unstaffedAtPrime = false;
@@ -8203,7 +8209,7 @@ public class Game {
             excludedRanges = 0;
             excludedQuantities = 0;
             long start = orderWatch == null ? 0 : System.nanoTime();
-            long found = largestAtMost(quantity);
+            long found = NewUnit.heldWhile(Game.this, () -> largestAtMost(quantity));
             if (orderWatch != null) orderWatch.sliceSearched(decision, phase, work(found, System.nanoTime() - start));
             return found;
         }
@@ -8331,15 +8337,17 @@ public class Game {
                 return false;
             }
             double on = orderGate.testedOn(cost, cash);
-            double profit = earns.profitAt(n);
+            double profit = earns.profitAt(n, quote.fit());
             double rate = credit.projectRate(decision.sector, borrowed);
             if (n == decision.quantity) firstRate = rate;
             java.util.function.DoubleUnaryOperator carry = costs.carryByRate(n, quote);
             boolean carries = carriesAtMarket(on, profit, borrowed, rate, carry);
             if (carries) {
-                if (!decision.hasStaffingGate()) return true;
-                staffingCandidates++;
-                if (decision.staffs(n, staffing())) return true;
+                if (decision.hasStaffingGate()) staffingCandidates++;
+                if (!decision.hasStaffingGate() || decision.staffs(n, staffing())) {
+                    acceptedFit = quote.fit();
+                    return true;
+                }
             }
             if (carries) {
                 unstaffed = true;
@@ -9428,7 +9436,7 @@ public class Game {
      */
     public BuildingManager.OrderAbroad abroadOfOrder(BuildingsTemplate t, long n) {
         if (t == null) return null;
-        return buildingManager.abroadOfOrder(0, 0, Fitout.of(this, t).points(), Math.max(1, n), t);
+        return buildingManager.abroadOfOrder(0, 0, Fitout.of(this, t, Math.max(1, n)).points(), Math.max(1, n), t);
     }
 
     /**
@@ -10439,6 +10447,20 @@ public class Game {
 
     private BuildQuote quoteBuild(BuildingsTemplate selected, long quantity, long yardHolds, double bitumenAhead,
                                   GroundAhead ahead, int asked) {
+        boolean ordinary = yardHolds == buildingManager.getConstructionMaterials() && bitumenAhead == 0
+                && ahead == NO_GROUND_AHEAD && asked == Landmasses.CHOSEN;
+        long opening = Math.max(1, quantity);
+        Fitout fit = ordinary ? Fitout.of(this, selected, opening) : Fitout.of(this, selected, opening,
+                alternative -> quoteBuild(alternative, opening, yardHolds, bitumenAhead, ahead, asked).total);
+        return quoteBuild(fit, quantity, yardHolds, bitumenAhead, ahead, asked);
+    }
+
+    BuildQuote quoteBuildWithFitout(Fitout fit, long quantity) {
+        return quoteBuild(fit, quantity, buildingManager.getConstructionMaterials(), 0, NO_GROUND_AHEAD, Landmasses.CHOSEN);
+    }
+
+    private BuildQuote quoteBuild(Fitout fit, long quantity, long yardHolds, double bitumenAhead, GroundAhead ahead, int asked) {
+        BuildingsTemplate selected = fit.template();
         double needed = selected.constructionMaterials * (double) quantity;
         double yard = yardHolds;
         double beyondYard = Math.max(0, needed - yard);
@@ -10460,7 +10482,6 @@ public class Game {
         // six hundred at the price of the first) - so the parts the quote carries still sum to its sticker.
         // ...and on the equipment the order's buildings come with (R1e; Fitout.of()), chosen here and frozen on site when
         // the order is accepted: its shell and pieces' cash and points, the template's own in a city founded the default way.
-        Fitout fit = Fitout.of(this, selected);
         // ...its buildings past the threshold at the foreign crews' share for the month they make them run, the order on
         // site in the base a point (REV-FC2; BuildingManager.abroadOfOrder()), and handed to them at that when it is billed.
         // ...read once for both (AP8): the multiple is the one orderPriceMultiplier() strikes on these same terms.
@@ -10739,7 +10760,7 @@ public class Game {
     public double quoteMonths(BuildingsTemplate template, long quantity) {
         // ...on the work the order's buildings would owe with the equipment they would come with (R1e; Fitout.of()):
         // waitFor()'s own, to the bit, for the whole template.
-        double leftOff = template == null ? 0 : leftOffPoints(Fitout.of(this, template), quantity);
+        double leftOff = template == null ? 0 : leftOffPoints(Fitout.of(this, template, Math.max(1, quantity)), quantity);
         double months = leftOff == 0 ? buildingManager.waitFor(template, quantity, getBuildingOutputAtEveryPost())
                 : buildingManager.waitFor(template, quantity, leftOff, getBuildingOutputAtEveryPost());
         return months == Double.MAX_VALUE ? Double.NaN : months;
@@ -12036,7 +12057,7 @@ public class Game {
     /** Spare licences the city holds against what this order would need staffed. */
     public double licencesNeededFor(BuildingsTemplate template, long quantity) {
         if (quantity <= 0 || template == null || template.getRequiresLicence() == null) return 0;
-        return licencesNeededFor(NewUnit.of(this, template), quantity);
+        return licencesNeededFor(NewUnit.of(this, template, Math.max(1, quantity)), quantity);
     }
 
     /** The licensed posts this order adds to its stack. */
@@ -12790,9 +12811,13 @@ public class Game {
      * are busy on private work builds its own power station more slowly.
      */
     public boolean buildFor(Investor payer, BuildingsTemplate template, long quantity) {
+        return buildFor(payer, template, quantity, null);
+    }
+
+    private boolean buildFor(Investor payer, BuildingsTemplate template, long quantity, Fitout fit) {
 
         if (!buildingManager.isTemplateKnown(template)) return false;
-        BuildQuote quote = quoteBuild(template, quantity);
+        BuildQuote quote = fit == null ? quoteBuild(template, quantity) : quoteBuildWithFitout(fit, quantity);
 
         double landNeeded = template.getLandSqFt() * quantity;
 

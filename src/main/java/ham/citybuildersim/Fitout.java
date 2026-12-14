@@ -71,11 +71,21 @@ public final class Fitout {
      * or a licence's, which price the states they are given, as NewUnit.of() reads there). Evaluated afresh from this call's
      * inputs; reads, prices and books nothing.
      */
-    public static Fitout of(Game game, BuildingsTemplate t) {
+    public static Fitout of(Game game, BuildingsTemplate t, long quantity) {
+        return of(game, t, quantity, null);
+    }
+
+    static Fitout of(Game game, BuildingsTemplate t, long quantity, java.util.function.ToDoubleFunction<Fitout> invoice) {
         if (t == null) return null;
+        if (quantity <= 0) throw new IllegalArgumentException("opening quantity must be positive");
         if (game == null || !game.foundedUnfitted() || t.getEquipment().isEmpty() || NewUnit.resolving() || LicenceFees.pricing())
             return whole(t);
-        Set<String> fitted = EquipmentFit.fittedForNew(game, t);
+        Set<String> kept = invoice == null ? EquipmentFit.fittedForNew(game, t, quantity)
+                : EquipmentFit.fittedForNew(game, t, quantity, invoice);
+        return fromFitted(t, kept);
+    }
+
+    static Fitout fromFitted(BuildingsTemplate t, Set<String> fitted) {
         TreeSet<String> off = new TreeSet<>();
         for (Equipment piece : t.getEquipment()) if (!fitted.contains(piece.getId())) off.add(piece.getId());
         return new Fitout(t, Collections.unmodifiableSet(off), true);

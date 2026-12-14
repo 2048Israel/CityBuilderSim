@@ -34,7 +34,7 @@ public final class WorksValue {
 
     public static Value of(Game g, BuildAdvice.Measure m, Map<BuildingsTemplate, Long> site,
                            BuildingsTemplate t, long count, double landLeft) {
-        return of(g, m, site, NewUnit.of(g, t), count, landLeft, g.getCash());
+        return of(g, m, site, NewUnit.of(g, t, Math.max(1, count)), count, landLeft, g.getCash());
     }
 
     /** ...for one new building already resolved (QN1): its own posts; the template it is of is what is ordered. */
@@ -46,7 +46,7 @@ public final class WorksValue {
     /** The same comparison after earlier cards have used some of the treasury. */
     public static Value of(Game g, BuildAdvice.Measure m, Map<BuildingsTemplate, Long> site,
                            BuildingsTemplate t, long count, double landLeft, double cashLeft) {
-        return of(g, m, site, NewUnit.of(g, t), count, landLeft, cashLeft);
+        return of(g, m, site, NewUnit.of(g, t, Math.max(1, count)), count, landLeft, cashLeft);
     }
 
     /** ...for one new building already resolved (QN1). */
@@ -365,7 +365,7 @@ public final class WorksValue {
         for (BuildingsStacks stack : g.getBuildingManager().getStacksUnderConstruction()) {
             BuildingsTemplate t = stack.getBuilding();
             if (t.getCategory() == BuildingType.ELECTRICITY) continue;
-            int draw = NewUnit.of(g, t).getElectricityConsumption();
+            int draw = NewUnit.of(g, t, 1).getElectricityConsumption();
             if (draw > 0) {
                 loads.put(t, stack.getUnderConstruction());
                 if (draws != null) draws.put(t, (double) draw);
@@ -383,7 +383,7 @@ public final class WorksValue {
         double load = 0;
         for (Map.Entry<BuildingsTemplate, Long> e : completedAt(g, schedule, months).entrySet())
             load += e.getValue() * (draws != null ? draws.get(e.getKey())
-                    : (double) NewUnit.of(g, e.getKey()).getElectricityConsumption()) * NewUnit.drawScaleIn(g, e.getKey(), months);
+                    : (double) NewUnit.of(g, e.getKey(), Math.max(1, e.getValue())).getElectricityConsumption()) * NewUnit.drawScaleIn(g, e.getKey(), months);
         return load;
     }
 

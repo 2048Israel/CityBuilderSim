@@ -1349,7 +1349,7 @@ public final class PowerPlanCheck {
         BuildingsStacks stack = bm.getStack(mill);
         int output = g.getBuildingOutputAtEveryPost();
         if (stack != null) stack.setConstructionProgress(stack.pointsOnSite() - (Math.ceil(lead + horizon) + MILL_PAST) * output);
-        double start = bm.siteUnitMonths(mill, 1, output), rated = NewUnit.of(g, mill).getElectricityConsumption();
+        double start = bm.siteUnitMonths(mill, 1, output), rated = NewUnit.of(g, mill, 1).getElectricityConsumption();
         check(String.format("fixture: the Diesel Station's lead is %.1f months and the opening's horizon %.1f (the town's growth over the lead %.4f and over both %.4f, the flat history), the same %.1f in the mill town "
                         + "with the %s on site; the mill is quoted to open in %.1f months, past %.1f, and draws %.0f kW once open; the twin has none on site (%b)",
                         lead, horizon, growthLead, growthOpen, g.quoteBuild(diesel, 1).months, mill.getName(), start, lead + horizon, rated, twin.getBuildingManager().getStacksUnderConstruction().isEmpty()),
@@ -1553,7 +1553,7 @@ public final class PowerPlanCheck {
         heads[WageBand.of(JobType.DIPLOMA).ordinal()] = small.getJobs(JobType.DIPLOMA);
         g.getPopulationManager().restoreSkilledHeads(heads);
         double[] fill = g.getPopulationManager().getJobFillRate();
-        NewUnit unit = NewUnit.of(g, small);
+        NewUnit unit = NewUnit.of(g, small, 1);
         double own = BuildAdvice.staffing(g, unit, 1, fill), base = g.getServicesManager().getUtilitiesHandler().getFoundingGridKw();
         check("fixture: no power/water posts stand; the sourced station has nine posts and a positive scarce fill below the old net-loss boundary",
                 java.util.Arrays.stream(bm.getJobArrayPerCategory(BuildingType.ELECTRICITY)).sum() == 0

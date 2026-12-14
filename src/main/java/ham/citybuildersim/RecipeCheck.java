@@ -919,10 +919,10 @@ public class RecipeCheck {
                 above.kind() == EquipmentFit.Kind.PAYS && below.kind() == EquipmentFit.Kind.NOT_YET, above + " / " + below);
         check("...the cost, the rate and the hurdle are the same at both (they do not read the bread), the gain is not", above.cost() == below.cost() && above.realRate() == below.realRate()
                 && above.hurdle() == below.hurdle() && above.gain() > below.gain());
-        check("...a new building's verdict is the same figure at the price below (NOT_YET)", EquipmentFit.verdictForNew(g, t, kiln).kind() == EquipmentFit.Kind.NOT_YET
-                && Math.abs(EquipmentFit.verdictForNew(g, t, kiln).gain() - below.gain()) <= 1e-9 * below.gain());
+        check("...a new building's verdict is the same figure at the price below (NOT_YET)", EquipmentFit.verdictForNew(g, t, kiln, 1).kind() == EquipmentFit.Kind.NOT_YET
+                && Math.abs(EquipmentFit.verdictForNew(g, t, kiln, 1).gain() - below.gain()) <= 1e-9 * below.gain());
         EquipmentCheck.priceAt(g, Good.BREAD, even * 1.01);
-        check("...and above the break-even a new building's verdict is PAYS", EquipmentFit.verdictForNew(g, t, kiln).kind() == EquipmentFit.Kind.PAYS);
+        check("...and above the break-even a new building's verdict is PAYS", EquipmentFit.verdictForNew(g, t, kiln, 1).kind() == EquipmentFit.Kind.PAYS);
 
         check("a piece that ends no form and that no recipe needs adds nothing: its gain is 0, and it does not pay",
                 EquipmentFit.verdict(g, stack, other).gain() == 0 && EquipmentFit.verdict(g, stack, other).kind() == EquipmentFit.Kind.NOT_YET);
@@ -970,7 +970,7 @@ public class RecipeCheck {
         drives.removeQuantity(1);
         driveCrew(g, drives, off);
         near("the new building's drive quotes steam and the payroll change on the expanded fleet",
-                EquipmentFit.verdictForNew(g, industrial, drive).gain(), fuel + payrollSaved(openingSteam, openingElectric, wages), 1e-9);
+                EquipmentFit.verdictForNew(g, industrial, drive, 1).gain(), fuel + payrollSaved(openingSteam, openingElectric, wages), 1e-9);
     }
 
     private static long[] driveCrew(Game g, BuildingsStacks fleet, long unfitted) {
@@ -1273,7 +1273,7 @@ public class RecipeCheck {
             Equipment piece = t.recipePiece();
             if (piece.getEnds() != null) continue;
             formless++;
-            EquipmentFit.Verdict v = EquipmentFit.verdict(g, g.getBuildingManager().getStack(t), piece), fresh = EquipmentFit.verdictForNew(g, t, piece);
+            EquipmentFit.Verdict v = EquipmentFit.verdict(g, g.getBuildingManager().getStack(t), piece), fresh = EquipmentFit.verdictForNew(g, t, piece, 1);
             double gain = Recipes.gainOf(g, t);
             if (verdictFault == null && !((v.kind() == EquipmentFit.Kind.PAYS || v.kind() == EquipmentFit.Kind.NOT_YET) && Double.isFinite(v.gain())
                     && Double.isFinite(gain) && Math.abs(v.gain() - gain) <= 1e-12 * Math.max(1, Math.abs(gain)))) {

@@ -2,10 +2,10 @@ package ham.citybuildersim;
 
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 /**
@@ -116,21 +116,31 @@ public final class NewUnit {
      * city founded the default way, for a building with one way to run, for no game, and inside another pricing (a
      * licence's or a proposal's own: they price the states they are given); otherwise the pieces fittedForNew() keeps on
      * the process newChoices() gives, by RecipeChanges.apply()'s own sum for a stack of one (RecipeChanges.newUnit()). While one
-     * piece of advice or investment plan reads the city (hold()), a template's fitted unit is the one this gave it first.
+     * piece of advice or investment plan reads the city (hold()), each order size keeps its first fitted unit.
      */
-    public static NewUnit of(Game game, BuildingsTemplate t) {
+    public static NewUnit of(Game game, BuildingsTemplate t, long quantity) {
         if (t == null) return null;
+        if (quantity <= 0) throw new IllegalArgumentException("opening quantity must be positive");
         if (game == null || !game.foundedUnfitted() || !t.hasRecipeChoice() || RESOLVING.get() || LicenceFees.pricing())
             return standing(t);
-        HeldFit held = heldFit(game, t);
-        if (held == null) return fitted(game, t);
-        if (held.unit == null) held.unit = fitted(game, t);
+        HeldFit held = heldFit(game, t, quantity);
+        if (held == null) return fitted(game, t, quantity);
+        if (held.unit == null) held.unit = fitted(game, t, quantity);
         return held.unit;
     }
 
     /** The fit itself: the pieces fittedForNew() keeps, on newChoices()' process, summed by RecipeChanges.newUnit(). */
-    private static NewUnit fitted(Game game, BuildingsTemplate t) {
-        Set<String> pieces = EquipmentFit.fittedForNew(game, t);
+    private static NewUnit fitted(Game game, BuildingsTemplate t, long quantity) {
+        Set<String> pieces = EquipmentFit.fittedForNew(game, t, quantity);
+        return standingWhile(() -> RecipeChanges.newUnit(game, t, pieces));
+    }
+
+    /** Evaluate the recipe of an order whose equipment has already been selected. */
+    static NewUnit withFit(Game game, Fitout fit) {
+        BuildingsTemplate t = fit.template();
+        if (!fit.isChosen() || !t.hasRecipeChoice()) return standing(t);
+        Set<String> pieces = new java.util.HashSet<>();
+        for (Equipment piece : t.getEquipment()) if (fit.comesWith(piece.getId())) pieces.add(piece.getId());
         return standingWhile(() -> RecipeChanges.newUnit(game, t, pieces));
     }
 
@@ -141,10 +151,10 @@ public final class NewUnit {
         NewUnit unit;
     }
 
-    /** One reading's equipment choices and fitted units, by template identity, for the one game it reads. */
+    /** One reading's equipment choices and fitted units, by template identity and order size. */
     static final class Held implements AutoCloseable {
         private final Game game;
-        private final Map<BuildingsTemplate, HeldFit> fits = new IdentityHashMap<>(4);
+        private final Map<BuildingsTemplate, Map<Long, HeldFit>> fits = new IdentityHashMap<>(4);
 
         private Held(Game game) { this.game = game; }
 
@@ -179,17 +189,18 @@ public final class NewUnit {
         }
     }
 
-    private static HeldFit heldFit(Game game, BuildingsTemplate t) {
+    private static HeldFit heldFit(Game game, BuildingsTemplate t, long quantity) {
         Held held = HELD.get();
         if (held == null || held.game != game) return null;
-        return held.fits.computeIfAbsent(t, ignored -> new HeldFit());
+        long key = EquipmentFit.choosesForOrder(game, t) ? quantity : 1;
+        return held.fits.computeIfAbsent(t, ignored -> new HashMap<>()).computeIfAbsent(key, ignored -> new HeldFit());
     }
 
     /** Shares the chosen pieces between quotes and proposals at the top level of a reading. */
-    static Set<String> fittedPieces(Game game, BuildingsTemplate t, BiFunction<Game, BuildingsTemplate, Set<String>> price) {
-        HeldFit held = resolving() || LicenceFees.pricing() ? null : heldFit(game, t);
-        if (held == null) return price.apply(game, t);
-        if (held.pieces == null) held.pieces = price.apply(game, t);
+    static Set<String> fittedPieces(Game game, BuildingsTemplate t, long quantity, Supplier<Set<String>> price) {
+        HeldFit held = resolving() || LicenceFees.pricing() ? null : heldFit(game, t, quantity);
+        if (held == null) return price.get();
+        if (held.pieces == null) held.pieces = price.get();
         return held.pieces;
     }
 

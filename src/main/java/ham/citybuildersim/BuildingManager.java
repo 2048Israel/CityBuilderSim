@@ -179,6 +179,11 @@ public class BuildingManager {
         return nonMaterialCost(fit.cashCost(), fit.points());
     }
 
+    /** A lower shell bill at either side of the builders' founding wages, valid for every equipment choice. */
+    double nonMaterialFloor(Fitout bare) {
+        return Math.min(nonMaterialCost(bare), nonMaterialCost(bare.cashCost(), bare.template().getConstructionPoints()));
+    }
+
     private double nonMaterialCost(double cash, double points) {
         if (buildersWages == null) return cash;
         double then = buildersWages.perPointAtFounding();
@@ -9255,7 +9260,7 @@ public class BuildingManager {
     }
 
     /** One new building of `t` as it would open now (NewUnit.of()); null for none. */
-    public NewUnit newUnit(BuildingsTemplate t) { return NewUnit.of(newUnitGame, t); }
+    public NewUnit newUnit(BuildingsTemplate t) { return NewUnit.of(newUnitGame, t, 1); }
 
     /** Buildings on site only, each read as the new building it will open as (QN1): a sector's posts, output and input to come. */
     public double underConstructionOfNew(String sector, java.util.function.ToDoubleFunction<NewUnit> getter) {

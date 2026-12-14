@@ -434,7 +434,7 @@ public class BusinessInvestment {
     public double leadTime(BuildingsTemplate template, long quantity, double siteOutput) {
         if (siteOutput <= 0) return Double.MAX_VALUE;
         // ...on the work its buildings would owe with the equipment they would come with (R1e), as the quote's wait reads it.
-        return leadTime(template, quantity, siteOutput, template == null ? null : fitoutOf(template));
+        return leadTime(template, quantity, siteOutput, template == null ? null : fitoutOf(template, Math.max(1, quantity)));
     }
 
     private double leadTime(BuildingsTemplate template, long quantity, double siteOutput, Fitout fit) {
@@ -1725,7 +1725,7 @@ public class BusinessInvestment {
     public double dearOf(BuildingsTemplate t, long n) {
         if (t == null || n < 1) return 1;
         // ...its buildings' points as their equipment takes them (R1e), as getCostOf() prices them.
-        return buildingManager.orderPriceMultiplier(0, fitoutOf(t).points(), n, t);
+        return buildingManager.orderPriceMultiplier(0, fitoutOf(t, n).points(), n, t);
     }
 
     /** The household mix, so a residential building can be priced on who would actually live in it. */
@@ -1755,7 +1755,11 @@ public class BusinessInvestment {
 
     /** One new building of `t` as it would open now (NewUnit.of()); null for none. */
     public NewUnit newUnit(BuildingsTemplate t) {
-        NewUnit unit = NewUnit.of(newUnitGame, t);
+        return newUnit(t, 1);
+    }
+
+    public NewUnit newUnit(BuildingsTemplate t, long count) {
+        NewUnit unit = NewUnit.of(newUnitGame, t, count);
         if (orderWatch != null) orderWatch.proposalRead(unit);
         return unit;
     }
@@ -1813,7 +1817,7 @@ public class BusinessInvestment {
 
     /** Monthly profit of the entire order, with its marginal crew. */
     public double estimatedMonthlyProfit(String sector, BuildingsTemplate t, long count) {
-        return estimatedMonthlyProfit(economyManager.getSectors().byKey(sector), newUnit(t), count);
+        return count <= 0 ? 0 : estimatedMonthlyProfit(economyManager.getSectors().byKey(sector), newUnit(t, count), count);
     }
 
     /** A one-building opening forecast with the physical proposal already resolved. */
@@ -1824,7 +1828,7 @@ public class BusinessInvestment {
     /** Monthly profit of the entire order, on the already resolved physical proposal. */
     public double estimatedMonthlyProfit(Sector owner, NewUnit unit, long count) {
         if (count <= 0 || unit == null) return 0;
-        if (unit.proposed() && newUnitGame != null) return new OrderEarnings(newUnitGame, owner, unit).profitAt(count);
+        if (unit.proposed() && newUnitGame != null) return new OrderEarnings(newUnitGame, owner, unit, false).profitAt(count);
         return profitAsGiven(owner, unit) * count;
     }
 
@@ -1849,7 +1853,7 @@ public class BusinessInvestment {
         Sector owner = economyManager.getSectors().byKey(payer);
         long count = stack.getUnderConstruction();
         long loose = stack.getLooseOnSite();
-        NewUnit looseUnit = loose == 0 ? null : newUnit(t);
+        NewUnit looseUnit = loose == 0 ? null : newUnit(t, loose);
         String[] ids = t.hasRunningRecipes() ? t.runningRecipeIds() : RecipeChanges.newChoices(game, t, Recipes.pricesOf(game, t));
         FleetEconomics economics = StackCrew.siteEconomics(game, stack, looseUnit, ids);
         long[] posts = economics.crew();
@@ -1885,9 +1889,12 @@ public class BusinessInvestment {
 
     /** The sector's estimate calls for payroll only where its own formula pays it. */
     final class OrderEarnings {
+        private final Game game;
         private final Sector owner;
         private final NewUnit priced;
         private final OpeningCrew crew;
+        private final boolean quantityFit;
+        private List<OrderEarnings> fitAlternatives;
         private boolean fixed;
         private double profitPerUnit;
         private boolean readBounds;
@@ -1899,7 +1906,13 @@ public class BusinessInvestment {
         private double[] wages;
 
         OrderEarnings(Game game, Sector owner, NewUnit unit) {
+            this(game, owner, unit, unit != null && unit.proposed() && EquipmentFit.choosesForOrder(game, unit.template()));
+        }
+
+        private OrderEarnings(Game game, Sector owner, NewUnit unit, boolean quantityFit) {
+            this.game = game;
             this.owner = owner;
+            this.quantityFit = quantityFit;
             if (unit != null && unit.proposed()) {
                 crew = new OpeningCrew(game, unit);
                 priced = new NewUnit(unit, crew);
@@ -1912,9 +1925,11 @@ public class BusinessInvestment {
         }
 
         OrderEarnings(double fixedProfit) {
+            game = null;
             owner = null;
             priced = null;
             crew = null;
+            quantityFit = false;
             fixed = true;
             profitPerUnit = fixedProfit;
         }
@@ -1924,6 +1939,11 @@ public class BusinessInvestment {
         private void readBounds() {
             readBounds = true;
             if (crew == null) return;
+            if (quantityFit) {
+                fitAlternatives = StackCrew.openingUnits(game, priced).stream()
+                        .map(unit -> new OrderEarnings(game, owner, unit, false)).toList();
+                return;
+            }
             BuildingsTemplate t = priced.template();
             if (bank != null && "Commercial Bank".equals(t.getName())) {
                 // The branch's own fee quote is fixed. Its adjustment to the cached cost is signed.
@@ -1951,12 +1971,20 @@ public class BusinessInvestment {
 
         boolean hasRange() {
             if (!readBounds) readBounds();
-            return ceiling != null;
+            return quantityFit ? fitAlternatives.stream().allMatch(OrderEarnings::hasRange) : ceiling != null;
         }
 
         double upperPerUnit(long lo, long hi) {
             if (fixed) return profitPerUnit;
-            if (!hasRange() || hi > crew.projection().room()) return Double.NaN;
+            if (!hasRange()) return Double.NaN;
+            if (quantityFit) {
+                // An exact count uses one of these fittings. Each margin bounds its own recipe, signed jobs and royalties.
+                double highest = Double.NEGATIVE_INFINITY;
+                for (OrderEarnings alternative : fitAlternatives)
+                    highest = Math.max(highest, alternative.upperPerUnit(lo, hi));
+                return highest;
+            }
+            if (hi > crew.projection().room()) return Double.NaN;
             RecipeChanges.CrewRange quantity = new RecipeChanges.CrewRange(lo, hi);
             RecipeChanges.CrewRange payroll = RecipeChanges.CrewRange.point(0);
             if (wages != null) {
@@ -1987,7 +2015,12 @@ public class BusinessInvestment {
         }
 
         double profitAt(long n) {
+            return profitAt(n, null);
+        }
+
+        double profitAt(long n, Fitout fit) {
             if (n <= 0) return 0;
+            if (quantityFit) return profitAsGiven(owner, candidateAt(n, fit)) * n;
             if (!fixed) {
                 crew.count = n;
                 crew.posts = null;
@@ -1997,6 +2030,20 @@ public class BusinessInvestment {
                 fixed = crew.posts == null && !crew.countRead;
             }
             return profitPerUnit * n;
+        }
+
+        /** The chosen operating recipe, with the crew and fleet change of the entire candidate. */
+        NewUnit candidateAt(long quantity) {
+            return candidateAt(quantity, null);
+        }
+
+        NewUnit candidateAt(long quantity, Fitout fit) {
+            if (priced == null || crew == null) return priced;
+            NewUnit unit = crew.unit;
+            if (quantityFit) unit = fit == null ? NewUnit.of(game, priced.template(), quantity) : NewUnit.withFit(game, fit);
+            OpeningCrew opening = new OpeningCrew(game, unit);
+            opening.count = quantity;
+            return new NewUnit(unit, opening);
         }
     }
 
@@ -2155,7 +2202,7 @@ public class BusinessInvestment {
         // of the order is priced on the queue the ones before it leave (BA1; BuildersShort.meanPremium()), as the quote prices them.
         // ...on the equipment the order's buildings would come with (R1e; Game hands in Fitout.of()), as the quote prices it:
         // the template's own cash and points for the whole template, to the bit.
-        Fitout fit = fitoutOf(t);
+        Fitout fit = fitoutOf(t, quantity);
         // ...its work past the threshold at the share the order itself makes the foreign crews ask (REV-FC2), as the quote has it.
         double scarcity = buildingManager.orderPriceMultiplier(0, fit.points(), quantity, t);
         return totalCostOf(t, quantity, deepFactor, buildingManager.nonMaterialCost(fit), scarcity);
@@ -2173,24 +2220,23 @@ public class BusinessInvestment {
                 + groundCostOf(t, quantity);
     }
 
-    record SliceCost(double total, double scarcity) { }
+    record SliceCost(double total, double scarcity, Fitout fit) { }
 
     /** One quantity search observes the same builders and works until it returns. */
     final class OrderCosts {
         private final BuildingsTemplate template;
-        private final Fitout fit;
+        private final double minimumPoints;
         private final BuildingManager.ForeignTerms foreign;
         private final double deepFactor;
-        private final double cashEach;
         private final double output;
         private final boolean canWorkOvertime;
 
         OrderCosts(BuildingsTemplate template) {
             this.template = template;
-            fit = fitoutOf(template);
+            minimumPoints = EquipmentFit.choosesForOrder(newUnitGame, template)
+                    ? Fitout.fromFitted(template, Set.of()).points() : fitoutOf(template, 1).points();
             foreign = buildingManager.foreignTerms();
             deepFactor = deepWaterFactorOf(template);
-            cashEach = buildingManager.nonMaterialCost(fit);
             output = orderWaitOutput == null ? 0 : orderWaitOutput.getAsDouble();
             BuildingsStacks site = buildingManager.getStack(template);
             canWorkOvertime = site != null && site.isCitysOwn()
@@ -2198,14 +2244,15 @@ public class BusinessInvestment {
         }
 
         SliceCost quote(long quantity) {
+            Fitout fit = fitoutOf(template, quantity);
             BuildingManager.OrderAbroad abroad = buildingManager.abroadOfOrder(foreign, fit.points(), quantity, template);
             double scarcity = buildingManager.orderPriceMultiplier(abroad, quantity);
-            return new SliceCost(totalCostOf(template, quantity, deepFactor, cashEach, scarcity), scarcity);
+            return new SliceCost(totalCostOf(template, quantity, deepFactor, buildingManager.nonMaterialCost(fit), scarcity), scarcity, fit);
         }
 
         java.util.function.DoubleUnaryOperator carryByRate(long quantity, SliceCost quote) {
             if (orderWaitOutput == null) return rate -> 1;
-            double months = output <= 0 ? Double.MAX_VALUE : leadTime(template, quantity, output, fit);
+            double months = output <= 0 ? Double.MAX_VALUE : leadTime(template, quantity, output, quote.fit());
             return rate -> waitCarry(rate, months) * quote.scarcity();
         }
 
@@ -2214,8 +2261,8 @@ public class BusinessInvestment {
             if (orderWaitOutput == null) return 1;
             // The exact quote reads an endless wait when repairs leave no site output, even at a rush site.
             if (output <= 0) return waitCarry(annualRate, Double.MAX_VALUE);
-            return !canWorkOvertime && fit.points() > 0 && output > 0
-                    ? waitCarry(annualRate, quantity * fit.points() / output * (1 - 1e-12)) : 1;
+            return !canWorkOvertime && minimumPoints > 0 && output > 0
+                    ? waitCarry(annualRate, quantity * minimumPoints / output * (1 - 1e-12)) : 1;
         }
     }
 
@@ -2223,15 +2270,15 @@ public class BusinessInvestment {
      * The equipment a new building of a template would come with if ordered now (R1e; Fitout.of(), wired by Game): what the
      * quote prices and the site keeps, so what a business reckons is what it is charged. The whole template until handed in.
      */
-    private java.util.function.Function<BuildingsTemplate, Fitout> fitout = Fitout::whole;
+    private java.util.function.BiFunction<BuildingsTemplate, Long, Fitout> fitout = (t, quantity) -> Fitout.whole(t);
 
     /** Hands in the fitout of a new building (Game: Fitout.of()); null clears it. */
-    public void setFitout(java.util.function.Function<BuildingsTemplate, Fitout> fit) {
-        this.fitout = fit == null ? Fitout::whole : fit;
+    public void setFitout(java.util.function.BiFunction<BuildingsTemplate, Long, Fitout> fit) {
+        this.fitout = fit == null ? (t, quantity) -> Fitout.whole(t) : fit;
     }
 
-    private Fitout fitoutOf(BuildingsTemplate t) {
-        Fitout fit = fitout.apply(t);
+    private Fitout fitoutOf(BuildingsTemplate t, long quantity) {
+        Fitout fit = fitout.apply(t, Math.max(1, quantity));
         return fit == null || fit.template() != t ? Fitout.whole(t) : fit;
     }
 
@@ -2267,16 +2314,17 @@ public class BusinessInvestment {
 
     /** With plain ground and no special works or variable builder premium, all three cost terms only grow. */
     boolean hasMonotoneOrderCost(BuildingsTemplate t) {
-        return !Game.isRun(t) && !t.isPlatform() && !t.isPlatformWell() && !buildingManager.foreignTradeOn()
+        return !EquipmentFit.choosesForOrder(newUnitGame, t) && !Game.isRun(t) && !t.isPlatform() && !t.isPlatformWell() && !buildingManager.foreignTradeOn()
                 && !zoneLand.containsKey(t.getSector()) && t.getLandSqFt() >= 0 && landPricePerSqFt >= 0
-                && buildingManager.nonMaterialCost(fitoutOf(t)) >= 0 && economyManager.withBuildersTax(1) >= 0
+                && buildingManager.nonMaterialCost(fitoutOf(t, 1)) >= 0 && economyManager.withBuildersTax(1) >= 0
                 && t.getConstructionMaterials() >= 0 && buildingManager.getConstructionMaterialPrice() >= 0;
     }
 
     /** A lower bound on the cost per unit at this or any larger plain order. */
     double orderCostPerUnitFloor(BuildingsTemplate t, long n) {
         if (Game.isRun(t) || t.isPlatform() || t.isPlatformWell()) return Double.NaN;
-        double work = buildingManager.nonMaterialCost(fitoutOf(t));
+        double work = EquipmentFit.choosesForOrder(newUnitGame, t)
+                ? buildingManager.nonMaterialFloor(Fitout.fromFitted(t, Set.of())) : buildingManager.nonMaterialCost(fitoutOf(t, 1));
         double materialPrice = buildingManager.getConstructionMaterialPrice();
         double stock = buildingManager.getConstructionMaterials();
         double[] zone = zoneLand.get(t.getSector());

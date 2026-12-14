@@ -223,7 +223,7 @@ public final class LicenceFees {
     /** A new building's licence cost, included in every planner's running cost. */
     public static double forNew(Game game, BuildingsTemplate t) {
         if (!game.foundedUnfitted() || pricing.get() || t == null || !t.isOwnedBySector()) return 0;
-        return forNew(game, NewUnit.of(game, t));
+        return forNew(game, NewUnit.of(game, t, 1));
     }
 
     /**
@@ -236,7 +236,7 @@ public final class LicenceFees {
         Sector owner = game.getSectors().byKey(t.getSector());
         if (owner == null) return 0;
         unit = game.getBusinessInvestment().openingUnit(game, unit);
-        Set<String> fitted = unit.fitted() != null ? unit.fitted() : EquipmentFit.fittedForNew(game, t);
+        Set<String> fitted = unit.fitted() != null ? unit.fitted() : EquipmentFit.fittedForNew(game, t, 1);
         Recipe recipe = unit.proposed() ? RecipeChanges.recipeForNew(t, fitted, unit.recipeIds())
                 : RecipeChanges.recipeForNew(game, t, fitted);
         return one(game, t, unit.proposed() ? unit : null, owner, recipe, fitted, false, 0);
@@ -600,8 +600,8 @@ public final class LicenceFees {
     }
 
     private static double forNewWork(Game game, BuildingsTemplate t, double running, long units, int monthsAhead, boolean overLife) {
-        if (pricing.get() || !utilityWork(game, t)) return 0;
-        Fitting order = Fitting.added(RecipeChanges.counts(t, EquipmentFit.fittedForNew(game, t)), units,
+        if (units <= 0 || pricing.get() || !utilityWork(game, t)) return 0;
+        Fitting order = Fitting.added(RecipeChanges.counts(t, EquipmentFit.fittedForNew(game, t, units)), units,
                 RecipeChanges.newChoices(game, t, Recipes.pricesOf(game, t)));
         double bill = billOf(game, t, order, running, game.getMonth() + monthsAhead, overLife);
         return Double.isFinite(bill) ? bill : 0;
@@ -631,15 +631,15 @@ public final class LicenceFees {
         Set<String> charged = new java.util.LinkedHashSet<>();
         double bill;
         if (t.isOwnedBySector()) {
-            NewUnit unit = game.getBusinessInvestment().openingUnit(game, NewUnit.of(game, t));
+            NewUnit unit = game.getBusinessInvestment().openingUnit(game, NewUnit.of(game, t, 1));
             Sector owner = game.getSectors().byKey(t.getSector());
             if (owner == null) return Rent.NONE;
-            Set<String> fitted = unit.fitted() != null ? unit.fitted() : EquipmentFit.fittedForNew(game, t);
+            Set<String> fitted = unit.fitted() != null ? unit.fitted() : EquipmentFit.fittedForNew(game, t, 1);
             Recipe recipe = unit.proposed() ? RecipeChanges.recipeForNew(t, fitted, unit.recipeIds())
                     : RecipeChanges.recipeForNew(game, t, fitted);
             bill = one(game, t, unit.proposed() ? unit : null, owner, recipe, fitted, false, 0, charged);
         } else if (utilityWork(game, t)) {
-            Fitting one = Fitting.added(RecipeChanges.counts(t, EquipmentFit.fittedForNew(game, t)), 1, RecipeChanges.newChoices(game, t, Recipes.pricesOf(game, t)));
+            Fitting one = Fitting.added(RecipeChanges.counts(t, EquipmentFit.fittedForNew(game, t, 1)), 1, RecipeChanges.newChoices(game, t, Recipes.pricesOf(game, t)));
             bill = billOf(game, t, one, BuildAdvice.rawRunningCostAt(game, t, 0), game.getMonth(), false, charged);
         } else return Rent.NONE;
         List<Patent> due = new ArrayList<>();

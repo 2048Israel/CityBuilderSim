@@ -462,7 +462,7 @@ public class FittingCheck {
         BuildingsStacks bakery = stack(g, "Bakery");
         BuildingsTemplate t = bakery.getBuilding();
         Equipment drive = t.getEquipment(DRIVE);
-        EquipmentFit.Verdict v = EquipmentFit.verdictForNew(g, t, drive);
+        EquipmentFit.Verdict v = EquipmentFit.verdictForNew(g, t, drive, 1);
         check("a new building's verdict for the drive is priced in 1900 (PAYS or NOT_YET) and is never FITTED", drive.knownAt(g.getMonth())
                 && (v.kind() == EquipmentFit.Kind.PAYS || v.kind() == EquipmentFit.Kind.NOT_YET), v.toString());
         double even = EquipmentCheck.breakEvenCoal(g, t, v);
@@ -471,7 +471,7 @@ public class FittingCheck {
         // At a coal price that makes the drive pay for a new building: the finished ones come fitted.
         boolean movedUp = EquipmentCheck.priceCoalAt(g, even * 3);
         check("fixture: the city's coal price moved to three times the break-even, where the drive pays for a new building",
-                movedUp && EquipmentFit.verdictForNew(g, t, drive).kind() == EquipmentFit.Kind.PAYS, EquipmentFit.verdictForNew(g, t, drive).toString());
+                movedUp && EquipmentFit.verdictForNew(g, t, drive, 1).kind() == EquipmentFit.Kind.PAYS, EquipmentFit.verdictForNew(g, t, drive, 1).toString());
         long before = bakery.getUnfitted(DRIVE);
         double cash = g.getCash();
         Game.BuildResult[] ordered = new Game.BuildResult[1];
@@ -495,11 +495,11 @@ public class FittingCheck {
         }
 
         // Below it: the finished ones come unfitted in a city founded the 1900 way, fitted in a default city.
-        EquipmentFit.Verdict v2 = EquipmentFit.verdictForNew(g, t, drive);
+        EquipmentFit.Verdict v2 = EquipmentFit.verdictForNew(g, t, drive, 1);
         double even2 = EquipmentCheck.breakEvenCoal(g, t, v2);
         boolean movedDown = EquipmentCheck.priceCoalAt(g, even2 * 0.3);
         check("fixture: the coal price moved to three tenths of the break-even, where the drive does not pay for a new building",
-                movedDown && EquipmentFit.verdictForNew(g, t, drive).kind() == EquipmentFit.Kind.NOT_YET, EquipmentFit.verdictForNew(g, t, drive).toString());
+                movedDown && EquipmentFit.verdictForNew(g, t, drive, 1).kind() == EquipmentFit.Kind.NOT_YET, EquipmentFit.verdictForNew(g, t, drive, 1).toString());
         before = bakery.getUnfitted(DRIVE);
         final long heldBefore = before;
         quietly(() -> ordered[0] = g.buildStack(t, 2, false));
@@ -524,7 +524,7 @@ public class FittingCheck {
         quietly(() -> ordered[0] = g.buildStack(grain.getBuilding(), 1, false));
         check("fixture: a Grain Farm is on site", ordered[0] == Game.BuildResult.SUCCESS && grain.getUnderConstruction() == 1, String.valueOf(ordered[0]));
         long farmsOpened = pressUntilOpen(g, grain, 36);
-        check("the verdict for a new farm's tractor is NOT_KNOWN before PE14's June 1917, whatever the prices", EquipmentFit.verdictForNew(g, grain.getBuilding(), tractor).kind() == EquipmentFit.Kind.NOT_KNOWN);
+        check("the verdict for a new farm's tractor is NOT_KNOWN before PE14's June 1917, whatever the prices", EquipmentFit.verdictForNew(g, grain.getBuilding(), tractor, 1).kind() == EquipmentFit.Kind.NOT_KNOWN);
         if (unfittedCity) {
             check("a farm that finished came without its tractor: the count of the tractor unfitted is up by what finished", farmsOpened == 1
                     && grain.getUnfitted(TRACTOR) == tractorBefore + farmsOpened, "opened " + farmsOpened + ", count " + tractorBefore + " -> " + grain.getUnfitted(TRACTOR));
@@ -1356,7 +1356,7 @@ public class FittingCheck {
         check("fixture: the tractor's petrol price can be doubled", fuel > 0 && EquipmentCheck.priceAt(g, Good.PETROL, fuel * 2));
         double dearFuel = RecipeChanges.gainForSet(g, farm, tractor, fitted);
         check("dearer petrol reduces that same gain, so the fuel cost is charged too", dearFuel < high, high + " -> " + dearFuel);
-        check("the real fitting verdict now has a finite gain and includes the form", Double.isFinite(EquipmentFit.verdictForNew(g, farm, tractor).gain()));
+        check("the real fitting verdict now has a finite gain and includes the form", Double.isFinite(EquipmentFit.verdictForNew(g, farm, tractor, 1).gain()));
     }
 
     /** A sales tax in force (open from the founding since OP1) is a caused premise, and its capital credit must actually reach the owner (R1d). */

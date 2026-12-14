@@ -233,7 +233,7 @@ public final class BuildCard {
      * BuildAdvice.unit() is the advice's trips relieved.
      */
     public static double served(Game game, BuildAdvice.Measure m, BuildingsTemplate t) {
-        return served(game, m, NewUnit.of(game, t));
+        return served(game, m, NewUnit.of(game, t, 1));
     }
 
     /** ...of one new building already resolved (QN1). */
@@ -444,7 +444,7 @@ public final class BuildCard {
      * flow (sectors.CoalMining.madeBy()).
      */
     public static double valueAdded(Game game, BuildingsTemplate t) {
-        return valueAdded(game, NewUnit.of(game, t));
+        return valueAdded(game, NewUnit.of(game, t, 1));
     }
 
     /** ...of one new building already resolved (QN1): what its own recipe makes and uses. */
@@ -548,7 +548,7 @@ public final class BuildCard {
 
     /** What one costs to keep a month: upkeep and filled posts at today's wages, as the utility and government books pay them. */
     public static double runningCost(Game game, BuildingsTemplate t) {
-        return runningCost(game, NewUnit.of(game, t));
+        return runningCost(game, NewUnit.of(game, t, 1));
     }
 
     /** ...of one resolved new order, or one share of the standing crew. */
@@ -584,7 +584,7 @@ public final class BuildCard {
     public static WorksValue.Value worksValue(Game game, BuildingsTemplate t, BuildAdvice.Measure m) {
         BuildAdvice.Measure on = m != null && m.serves(t) ? m : cityMeasure(t);
         if (on == null) return null;
-        return WorksValue.of(game, on, BuildAdvice.onSite(game, on), NewUnit.of(game, t), 1,
+        return WorksValue.of(game, on, BuildAdvice.onSite(game, on), NewUnit.of(game, t, 1), 1,
                 game.getLandManager().getAvailableSqFt());
     }
 
@@ -600,7 +600,7 @@ public final class BuildCard {
      */
     public static Figures of(Game game, BuildingsTemplate t, BuildAdvice.Measure m) {
         // One new building of the template as it would open now (QN1): the posts, power, output and input every figure below reads, resolved once.
-        return of(game, t, m, NewUnit.of(game, t), false);
+        return of(game, t, m, NewUnit.of(game, t, 1), false);
     }
 
     /** ...of one that stands (UX5, the map's card): what an installed building of the template does, at its own recipe and posts. */
@@ -1484,7 +1484,7 @@ public final class BuildCard {
     /** ...on the housing forecast in hand (homes()), which a landlord's home is weighed on and no other building reads: one of its own with none given. */
     public static Investors investors(Game game, BuildingsTemplate t, HousingMarket.Forecast inHand) {
         weighings++;
-        NewUnit nu = NewUnit.of(game, t);   // one new building as it would open (QN1): the gate and the planner read the same one
+        NewUnit nu = NewUnit.of(game, t, 1);   // one new building as it would open (QN1): the gate and the planner read the same one
         String slot = slot(t);
         Sector owner = ownerOf(game, t);
         HousingMarket.Forecast homes = inHand != null ? inHand : homes(game, owner);
@@ -1498,7 +1498,7 @@ public final class BuildCard {
 
     /** The first gate investors would stop this building at now, in buildStack()'s order and then the planners': null when it passes them all. */
     static Gate gate(Game game, BuildingsTemplate t, Sector owner, double estimate) {
-        return gate(game, NewUnit.of(game, t), owner, estimate, homes(game, owner));
+        return gate(game, NewUnit.of(game, t, 1), owner, estimate, homes(game, owner));
     }
 
     /** ...for one new building already resolved (QN1): its own licensed posts and staffing; on the housing forecast its estimate was read on (KT3). */
@@ -1596,7 +1596,7 @@ public final class BuildCard {
 
     /** ...on the housing forecast in hand (homes()), or on one of its own with none given. */
     static Appraisal appraise(Game game, BuildingsTemplate t, HousingMarket.Forecast inHand) {
-        NewUnit nu = NewUnit.of(game, t);   // one new building as it would open (QN1), read at every gate
+        NewUnit nu = NewUnit.of(game, t, 1);   // one new building as it would open (QN1), read at every gate
         Sector owner = ownerOf(game, t);
         HousingMarket.Forecast homes = inHand != null ? inHand : homes(game, owner);
         double estimate = estimate(game, nu, owner, homes);
@@ -1737,7 +1737,7 @@ public final class BuildCard {
         Sector owner = game.getSectors().ownerOf(t);
         String wanting = owner instanceof ham.citybuildersim.sectors.ExtractionSector e ? e.fieldWanting(t) : null;
         // ...what one more would make: the new building's own recipe (QN1, NewUnit), on the ground the sector would put it.
-        NewUnit unit = NewUnit.of(game, t);
+        NewUnit unit = NewUnit.of(game, t, 1);
         Map<Good, Double> makes = owner instanceof ham.citybuildersim.sectors.Quarrying q ? q.madeBy(unit)
                 : owner instanceof ham.citybuildersim.sectors.CoalMining c ? c.madeBy(unit) : unit.goodsMade();
         return new Stands(r, site.type(), site.sites(), game.sitesFor(t), game.committedFor(t), game.remainingFor(t),
@@ -1816,7 +1816,7 @@ public final class BuildCard {
      * and does not weigh.
      */
     public static Weighed weighed(Game game, BuildingsTemplate t) {
-        return t == null ? null : weighed(game, NewUnit.of(game, t));
+        return t == null ? null : weighed(game, NewUnit.of(game, t, 1));
     }
 
     /** ...for one new building already resolved (QN1): the earnings, vans and crew's cut of its own recipe. */
@@ -1864,7 +1864,7 @@ public final class BuildCard {
     public record Power(double gen, double draw, double bought, double sold, double soldValue) { }
 
     public static Power power(Game game, BuildingsTemplate t) {
-        return t == null ? null : power(game, NewUnit.of(game, t));
+        return t == null ? null : power(game, NewUnit.of(game, t, 1));
     }
 
     /** ...for one new building already resolved (QN1): the power of its own recipe. */
@@ -1957,7 +1957,7 @@ public final class BuildCard {
         if (!materials(game, t)) return out;
         Sector owner = game.getSectors().ownerOf(t);
         Stands at = stands(game, t);
-        Map<Good, Double> makes = at != null ? at.makes() : NewUnit.of(game, t).goodsMade();   // the new building's own output (QN1)
+        Map<Good, Double> makes = at != null ? at.makes() : NewUnit.of(game, t, 1).goodsMade();   // the new building's own output (QN1)
         for (Map.Entry<Good, Double> e : makes.entrySet()) {
             if (!(e.getValue() > 0)) continue;
             Good g = e.getKey();
@@ -2025,7 +2025,7 @@ public final class BuildCard {
                            boolean room, int more, int carries) { }
 
     public static CrewRule crewRule(Game game, BuildingsTemplate t) {
-        return crewRule(game, NewUnit.of(game, t));
+        return crewRule(game, NewUnit.of(game, t, 1));
     }
 
     /** ...for one new crew already resolved (QN1): the cut of its own recipe. */
@@ -2257,7 +2257,7 @@ public final class BuildCard {
     }
 
     public static Verdict verdict(Game game, BuildingsTemplate t, long n) {
-        NewUnit nu = NewUnit.of(game, t);   // one new building as it would open (QN1): its licensed posts
+        NewUnit nu = NewUnit.of(game, t, 1);   // one new building as it would open (QN1): its licensed posts
         Game.BuildQuote q = game.quoteBuild(t, n);
         if (!game.hasDepositFor(t, n)) return new Verdict(VerdictKind.NO_DEPOSIT, q, 0, Game.siteOf(t));
         if (!game.hasCoastFor(t, n, Landmasses.CHOSEN)) return new Verdict(VerdictKind.NO_COAST, q, 0);

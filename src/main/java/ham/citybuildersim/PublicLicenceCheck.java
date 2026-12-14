@@ -414,7 +414,7 @@ public final class PublicLicenceCheck {
         // P2-1 (REV-R2c-P-1): the same surplus, read by the public fitting verdict: with no fee struck on the stack, none is subtracted for a new building.
         Equipment turbine = plant.getEquipment(c6.piece());
         double grossTurbine = RecipeChanges.gainOf(g, plant, turbine);
-        double verdictTurbine = EquipmentFit.verdictForNew(g, plant, turbine).gain();
+        double verdictTurbine = EquipmentFit.verdictForNew(g, plant, turbine, 1).gain();
         double billTurbine = LicenceFees.publicBillOf(g, stack), newTurbine = LicenceFees.forNewWork(g, plant, BuildAdvice.rawRunningCostAt(g, plant, 0));
         System.out.printf("   (a) P2-1 surplus: gross %.9f, verdict %.9f, the stack's bill %.9f, one new plant's licence %.9f%n", grossTurbine, verdictTurbine, billTurbine, newTurbine);
         check("P2-1 surplus: with the grid asking no more than it makes without the steam turbine, the public fitting verdict of the piece is its whole gross gain while the patent runs,"
@@ -489,12 +489,12 @@ public final class PublicLicenceCheck {
                 served.getFreshCap(), servedEndowments);
         Equipment piece = w.plant.getEquipment("rapid-sand");
         double gross = RecipeChanges.gainOf(g, w.plant, piece);
-        double netImported = EquipmentFit.verdictForNew(g, w.plant, piece).gain();
+        double netImported = EquipmentFit.verdictForNew(g, w.plant, piece, 1).gain();
         double billOfStack = LicenceFees.publicBillOf(g, w.stack);
         double oneMore = LicenceFees.forNewWork(g, w.plant, BuildAdvice.rawRunningCostAt(g, w.plant, 0));
         allExcept(g, "");   // the same city and prices, the discovery found at home
         double grossLocal = RecipeChanges.gainOf(g, w.plant, piece);
-        double netLocal = EquipmentFit.verdictForNew(g, w.plant, piece).gain();
+        double netLocal = EquipmentFit.verdictForNew(g, w.plant, piece, 1).gain();
         allExcept(g, "PE5");
         check("fixture: the served city: the works already meet the demand (one more fitted plant delivers nothing more) while its standing stack pays PE5's share",
                 served.getWaterConsumption() <= servedOutput && billOfStack > 0 && LicenceFees.payable("PE5", g.getMonth(), g.getResearch()),
@@ -522,9 +522,9 @@ public final class PublicLicenceCheck {
         double running = BuildAdvice.running(b, busy.plant, Map.of());
         Equipment sand = busy.plant.getEquipment("rapid-sand");
         double grossBusy = RecipeChanges.gainOf(b, busy.plant, sand);
-        double verdictBusy = EquipmentFit.verdictForNew(b, busy.plant, sand).gain();
+        double verdictBusy = EquipmentFit.verdictForNew(b, busy.plant, sand, 1).gain();
         allExcept(b, "");
-        double verdictHome = EquipmentFit.verdictForNew(b, busy.plant, sand).gain();
+        double verdictHome = EquipmentFit.verdictForNew(b, busy.plant, sand, 1).gain();
         allExcept(b, "PE5");
         System.out.printf("   one more plant: demand %.3f, output %.3f, adds %.3f over the unfitted one, fee %.9f, over the %d months left (annuity share %.9f) %.9f, forNewWork %.9f, running %.9f over raw %.9f%n",
                 demand, UtilitiesHandler.waterOutput(fresh, u.getDesalNameplate(), u.getAverageUtilityFill(), u.getFreshCap(), endowments), added, expected, termLeft,

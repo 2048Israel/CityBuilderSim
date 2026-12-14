@@ -722,6 +722,8 @@ public abstract class Sector implements Shipper {
         }
         private final NewUnit unit;
         private final StackCrew.Opening crew;
+        private final boolean quantityFit;
+        private java.util.List<StackCrew.Opening> fitAlternatives;
         private final PopulationManager people;
         private final double[] posts;
         private final double[] supply;
@@ -738,6 +740,7 @@ public abstract class Sector implements Shipper {
         StaffingSearch(NewUnit unit) {
             this.unit = unit;
             crew = new StackCrew.Opening(game, unit);
+            quantityFit = unit.proposed() && EquipmentFit.choosesForOrder(game, unit.template());
             people = game.getPopulationManager();
             posts = staffingPosts(people, unit.template(), true, false);
             supply = posts == null ? null : people.supplyByBand(posts);
@@ -769,7 +772,8 @@ public abstract class Sector implements Shipper {
         boolean passes(long count) {
             candidates++;
             try {
-                return staffing(unit.template(), count, people, posts, crew.at(count), closes, supply).passes();
+                long[] offered = quantityFit ? StackCrew.opening(game, NewUnit.of(game, unit.template(), count), count) : crew.at(count);
+                return staffing(unit.template(), count, people, posts, offered, closes, supply).passes();
             } catch (ArithmeticException overflow) {
                 return false;
             }
@@ -806,7 +810,7 @@ public abstract class Sector implements Shipper {
             if (lo <= closes && closes <= hi) return true;
             RecipeChanges.CrewRange[] bands = new RecipeChanges.CrewRange[WageBand.values().length];
             java.util.Arrays.fill(bands, RecipeChanges.CrewRange.point(0));
-            RecipeChanges.CrewRange[] jobs = crew.range(lo, hi);
+            RecipeChanges.CrewRange[] jobs = crewRange(lo, hi);
             for (JobType job : JobType.values()) {
                 int b = WageBand.of(job).ordinal();
                 bands[b] = bands[b].plus(jobs[job.ordinal()]);
@@ -842,6 +846,12 @@ public abstract class Sector implements Shipper {
             }
             return true;
         }
+
+        private RecipeChanges.CrewRange[] crewRange(long lo, long hi) {
+            if (!quantityFit) return crew.range(lo, hi);
+            if (fitAlternatives == null) fitAlternatives = StackCrew.openingAlternatives(game, unit);
+            return StackCrew.openingRange(fitAlternatives, lo, hi);
+        }
     }
 
     /** A finance or lender cut must pass the planner's staffing gate at the trimmed count. */
@@ -872,7 +882,7 @@ public abstract class Sector implements Shipper {
 
     /** The same test for {@code count} of these at once. */
     public Staffing staffing(BuildingsTemplate t, long count) {
-        return staffing(newUnit(t), count, true, false);
+        return staffing(NewUnit.of(game, t, Math.max(1, count)), count, true, false);
     }
 
     /** ...for one new building already resolved (QN1): its own posts, the template it is of in the answer. */
@@ -904,11 +914,11 @@ public abstract class Sector implements Shipper {
      * withheld posts, caused.
      */
     public Staffing staffingWithCrewsSpare(BuildingsTemplate t, long count) {
-        return staffing(newUnit(t), count, false, false);
+        return staffing(NewUnit.of(game, t, Math.max(1, count)), count, false, false);
     }
 
     /** One new building of `t` as it would open now (QN1, NewUnit.of()): what this sector's estimates and gates read of it. */
-    protected NewUnit newUnit(BuildingsTemplate t) { return NewUnit.of(game, t); }
+    protected NewUnit newUnit(BuildingsTemplate t) { return NewUnit.of(game, t, 1); }
 
     private Staffing staffing(NewUnit u, long count, boolean crewsSpokenFor, boolean ownSitesInCount) {
         BuildingsTemplate t = u == null ? null : u.template();

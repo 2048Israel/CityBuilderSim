@@ -253,7 +253,7 @@ public class DriverlessTruckCheck {
         double openingRent = LicenceFees.onGain("FE1", g.getMonth(), g.getResearch(),
                 EquipmentFit.driverGain(room, driverWage(g), truckCapitalMonth(g))) * dispatch;
         check("fixture: the equipment-only depot opens with a paying driverless kit at a positive activity rate",
-                !dt.hasRecipeChoice() && EquipmentFit.fittedForNew(g, dt).contains(kit.getId()) && openingRent > 0, "activity " + dispatch);
+                !dt.hasRecipeChoice() && EquipmentFit.fittedForNew(g, dt, 1).contains(kit.getId()) && openingRent > 0, "activity " + dispatch);
         near("the private depot's operating-cost quote includes the imported kit's rent",
                 LicenceFees.forNew(g, dt), openingRent, 1e-9 * openingRent);
         near("the depot's research card shows the same rent",

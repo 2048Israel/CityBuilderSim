@@ -1511,7 +1511,7 @@ public class HomePowerCheck {
                 k + " months, the card's " + cardOpens);
         if (!(k >= 1 && k < pendingBefore.length)) return;
         double pending = WorksValue.pendingPowerLoad(v, k) - pendingBefore[k];
-        double unit = NewUnit.of(v, house).drawIn(v, k);
+        double unit = NewUnit.of(v, house, 1).drawIn(v, k);
         BuildAdvice.Ahead at = new BuildAdvice.Ahead(k, 1, 0);
         double peak = PowerDispatch.PLAN_PEAK_HOUR * at.powerFactor();
         double proposed = (BuildAdvice.supplyDemand(v, power, Map.of(house, 1L), at)[1] - BuildAdvice.supplyDemand(v, power, Map.of(), at)[1]) / peak;

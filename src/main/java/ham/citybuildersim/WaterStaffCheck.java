@@ -225,7 +225,7 @@ public final class WaterStaffCheck {
     /** The share of a new plant's posts the city's people fill. */
     static double postsFill(Game g) {
         double[] fill = g.getPopulationManager().getJobFillRate();
-        NewUnit u = NewUnit.of(g, plant(g));
+        NewUnit u = NewUnit.of(g, plant(g), 1);
         long[] crew = StackCrew.opening(g, u, 1);
         double posts = 0, filled = 0;
         for (int i = 0; i < crew.length; i++) {
@@ -318,7 +318,7 @@ public final class WaterStaffCheck {
         stands(g);
         labour(g, SHARE_FILLED);
         double[] fill = g.getPopulationManager().getJobFillRate();
-        NewUnit u = NewUnit.of(g, plant(g));
+        NewUnit u = NewUnit.of(g, plant(g), 1);
         long[] crew = StackCrew.opening(g, u, 1);
         int none = 0, some = 0;
         for (JobType j : JobType.values()) if (crew[j.ordinal()] > 0) {

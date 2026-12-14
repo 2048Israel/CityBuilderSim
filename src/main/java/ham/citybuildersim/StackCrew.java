@@ -1,5 +1,8 @@
 package ham.citybuildersim;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -31,6 +34,41 @@ final class StackCrew {
         if (count == 0) return new long[JOBS.length];
         if (!unit.proposed()) return linear(unit.template(), count);
         return new Opening(game, unit).at(count);
+    }
+
+    /** Every fit the opening decision could select. Including infeasible combinations weakens the bound safely. */
+    static List<Opening> openingAlternatives(Game game, NewUnit unit) {
+        return openingUnits(game, unit).stream().map(alternative -> new Opening(game, alternative)).toList();
+    }
+
+    static List<NewUnit> openingUnits(Game game, NewUnit unit) {
+        if (!unit.proposed() || !EquipmentFit.choosesForOrder(game, unit.template())) return List.of(unit);
+        List<Set<String>> fits = new ArrayList<>();
+        fits.add(Set.of());
+        for (Equipment piece : unit.template().getEquipment()) {
+            if (!piece.knownAt(game.getMonth(), game.getResearch())) continue;
+            int known = fits.size();
+            for (int added = 0; added < known; added++) {
+                Set<String> fit = new HashSet<>(fits.get(added));
+                fit.add(piece.getId());
+                fits.add(fit);
+            }
+        }
+        List<NewUnit> choices = new ArrayList<>(fits.size());
+        for (Set<String> fit : fits) choices.add(NewUnit.withFit(game, Fitout.fromFitted(unit.template(), fit)));
+        return choices;
+    }
+
+    static RecipeChanges.CrewRange[] openingRange(List<Opening> choices, long lo, long hi) {
+        RecipeChanges.CrewRange[] result = null;
+        for (Opening choice : choices) {
+            RecipeChanges.CrewRange[] possible = choice.range(lo, hi);
+            if (result == null) result = possible;
+            else for (int i = 0; i < result.length; i++)
+                result[i] = new RecipeChanges.CrewRange(Math.min(result[i].low(), possible[i].low()),
+                        Math.max(result[i].high(), possible[i].high()));
+        }
+        return result;
     }
 
     /** Fixed inputs of a batch of quotes, with bounds from the same saved equipment and recipes. */
@@ -109,7 +147,7 @@ final class StackCrew {
         BuildingsTemplate t = stack.getBuilding();
         long count = pending(game, t, stack);
         if (!game.foundedUnfitted() || !t.hasRecipeChoice()) return linear(t, count);
-        NewUnit loose = count > 0 && (stack.getLooseOnSite() > 0 || !t.hasRunningRecipes()) ? NewUnit.of(game, t) : null;
+        NewUnit loose = count > 0 && (stack.getLooseOnSite() > 0 || !t.hasRunningRecipes()) ? NewUnit.of(game, t, Math.max(1, stack.getLooseOnSite())) : null;
         return change(game, t, stack, loose, 0, count);
     }
 
@@ -142,13 +180,13 @@ final class StackCrew {
     /** Raw crew of standing units after committed closures and an additional signed change. */
     static long[] standing(Game game, BuildingsTemplate t, long count) {
         BuildingsStacks stack = game.getBuildingManager().getStack(t);
-        return project(game, t, stack, count > 0 ? NewUnit.of(game, t) : null, count, 0);
+        return project(game, t, stack, count > 0 ? NewUnit.of(game, t, count) : null, count, 0);
     }
 
     /** Difference from the standing crew after committed closures. Negative entries are removed posts. */
     static long[] standingChange(Game game, BuildingsTemplate t, long count) {
         BuildingsStacks stack = game.getBuildingManager().getStack(t);
-        return subtract(project(game, t, stack, count > 0 ? NewUnit.of(game, t) : null, count, 0),
+        return subtract(project(game, t, stack, count > 0 ? NewUnit.of(game, t, count) : null, count, 0),
                 project(game, t, stack, null, 0, 0));
     }
 

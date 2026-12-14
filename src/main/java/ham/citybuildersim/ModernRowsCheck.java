@@ -728,7 +728,7 @@ public final class ModernRowsCheck {
         HistoricalRecipeCheck.at(fresh, w);
         BuildingsTemplate newPlant = HistoricalLicenceCheck.stand(fresh, "Desalination Plant", 1);
         HistoricalRecipeCheck.silent(() -> fresh.simulateMonths(2));
-        EquipmentFit.Verdict forNew = EquipmentFit.verdictForNew(fresh, newPlant, newPlant.getEquipment(EXCHANGER));
+        EquipmentFit.Verdict forNew = EquipmentFit.verdictForNew(fresh, newPlant, newPlant.getEquipment(EXCHANGER), 1);
         check("fixture: two months after E22 with a plant standing, at the power price the played months struck, the exchanger PAYS on a new plant",
                 fresh.getMonth() > w && fresh.getResearch().known("E22", fresh.getMonth()) && forNew.kind() == EquipmentFit.Kind.PAYS, forNew);
         HistoricalLicenceCheck.stand(fresh, "Desalination Plant", 2);

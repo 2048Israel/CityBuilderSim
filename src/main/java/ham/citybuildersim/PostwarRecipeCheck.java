@@ -375,10 +375,10 @@ public final class PostwarRecipeCheck {
         double full = preheater == null ? 0 : RecipeChanges.gain(kiln,
                 kiln.getRecipeChanges().stream().filter(c -> c.code().equals("E2")).findFirst().orElseThrow(), Recipes.pricesOf(game));
         check("fixture: the new plant's own long kiln pays at the positive coal price",
-                EquipmentFit.verdictForNew(game, kiln, longKiln).kind() == EquipmentFit.Kind.PAYS && full > 0, "");
+                EquipmentFit.verdictForNew(game, kiln, longKiln, 1).kind() == EquipmentFit.Kind.PAYS && full > 0, "");
         check("the absent old fleet does not suppress a new plant's paying prerequisite and preheater",
                 preheater != null && EquipmentFit.grossGainOf(game, kiln, preheater) == 0
-                        && HistoricalLicenceCheck.near(EquipmentFit.verdictForNew(game, kiln, preheater).gain(), full), "");
+                        && HistoricalLicenceCheck.near(EquipmentFit.verdictForNew(game, kiln, preheater, 1).gain(), full), "");
         stack.setUnfitted("long-kiln", stack.getQuantity() / 2);
         run(game);
         check("a half-fitted long-kiln fleet gives the preheater only its available prerequisite share",
@@ -531,7 +531,7 @@ public final class PostwarRecipeCheck {
         run(game);
         Equipment cementKiln = cement.getEquipment("long-kiln");
         EquipmentFit.Verdict refit = EquipmentFit.verdict(game, cementStack, cementKiln);
-        EquipmentFit.Verdict fresh = EquipmentFit.verdictForNew(game, cement, cementKiln);
+        EquipmentFit.Verdict fresh = EquipmentFit.verdictForNew(game, cement, cementKiln, 1);
         var firm = game.getSectors().cementConcrete();
         double rate = Math.max(0, Math.min(1, firm.getOperatingRate()));
         double appraised = LicenceFees.forNew(game, cement);
@@ -591,7 +591,7 @@ public final class PostwarRecipeCheck {
         } catch (NoSuchMethodException before) {
             Set<String> fitted = new java.util.HashSet<>();
             for (Equipment piece : template.getEquipment())
-                if (EquipmentFit.verdictForNew(game, template, piece).kind() == EquipmentFit.Kind.PAYS) fitted.add(piece.getId());
+                if (EquipmentFit.verdictForNew(game, template, piece, 1).kind() == EquipmentFit.Kind.PAYS) fitted.add(piece.getId());
             return fitted;
         }
     }
@@ -624,8 +624,8 @@ public final class PostwarRecipeCheck {
         for (int step = 0; step < 200 && !found; step++) {
             chosenPrice = .01 * Math.pow(1.15, step);
             priceForBothReaders(game, Good.MACHINERY, chosenPrice);
-            EquipmentFit.Verdict root = EquipmentFit.verdictForNew(game, large, longKiln);
-            EquipmentFit.Verdict child = EquipmentFit.verdictForNew(game, large, preheater);
+            EquipmentFit.Verdict root = EquipmentFit.verdictForNew(game, large, longKiln, 1);
+            EquipmentFit.Verdict child = EquipmentFit.verdictForNew(game, large, preheater, 1);
             found = paysAt(longKiln, large, game, full, root) && !paysAt(longKiln, large, game, partial, root)
                     && !paysAt(preheater, large, game, heatNet, child);
         }
@@ -633,7 +633,7 @@ public final class PostwarRecipeCheck {
                 found && full > partial && partial > 0, "full " + full + ", partial " + partial + ", machinery " + chosenPrice);
         if (found) {
             Set<String> selected = proposedPieces(game, large);
-            EquipmentFit.Verdict root = EquipmentFit.verdictForNew(game, large, longKiln);
+            EquipmentFit.Verdict root = EquipmentFit.verdictForNew(game, large, longKiln, 1);
             check("the set selector re-evaluates PE4 after E2 goes and leaves both out",
                     !selected.contains("preheater") && !selected.contains("long-kiln") && root.kind() == EquipmentFit.Kind.NOT_YET
                             && HistoricalLicenceCheck.near(root.gain(), partial), selected + ", gain " + root.gain());
@@ -654,7 +654,7 @@ public final class PostwarRecipeCheck {
         boolean rejected = false;
         for (int step = 0; step < 120 && !rejected; step++) {
             priceForBothReaders(cars, Good.MACHINERY, .01 * Math.pow(1.5, step));
-            rejected = EquipmentFit.verdictForNew(cars, works, robot).kind() == EquipmentFit.Kind.NOT_YET;
+            rejected = EquipmentFit.verdictForNew(cars, works, robot, 1).kind() == EquipmentFit.Kind.NOT_YET;
         }
         BuildingsStacks carStack = cars.getBuildingManager().getStack(works);
         carStack.setUnfitted("welding-robot", 1);
@@ -810,7 +810,7 @@ public final class PostwarRecipeCheck {
         double withoutLong = actualValue(cement, prices);
         Equipment longKiln = cement.getEquipment("long-kiln");
         EquipmentFit.Verdict refit = EquipmentFit.verdict(kiln, cementStack, longKiln);
-        EquipmentFit.Verdict fresh = EquipmentFit.verdictForNew(kiln, cement, longKiln);
+        EquipmentFit.Verdict fresh = EquipmentFit.verdictForNew(kiln, cement, longKiln, 1);
         cementStack.setUnfitted("long-kiln", 0);
         run(kiln);
         double withLong = actualValue(cement, prices);
@@ -846,7 +846,7 @@ public final class PostwarRecipeCheck {
         silent(() -> steel.getRecipes().apply(steel));
         double noHearth = actualValue(oxygen, steelPrices);
         Equipment hearth = oxygen.getEquipment("open-hearth");
-        EquipmentFit.Verdict savedQuote = EquipmentFit.verdictForNew(steel, oxygen, hearth);
+        EquipmentFit.Verdict savedQuote = EquipmentFit.verdictForNew(steel, oxygen, hearth, 1);
         shop.setUnfitted("open-hearth", 0);
         silent(() -> steel.getRecipes().apply(steel));
         double savedGain = actualValue(oxygen, steelPrices) - noHearth;
@@ -881,7 +881,7 @@ public final class PostwarRecipeCheck {
         double before = actualValue(large, largePrices);
         Equipment sharedKiln = large.getEquipment("long-kiln");
         EquipmentFit.Verdict largeRefit = EquipmentFit.verdict(shared, largeStack, sharedKiln);
-        EquipmentFit.Verdict largeNew = EquipmentFit.verdictForNew(shared, large, sharedKiln);
+        EquipmentFit.Verdict largeNew = EquipmentFit.verdictForNew(shared, large, sharedKiln, 1);
         largeStack.setUnfitted("long-kiln", 0);
         run(shared);
         double gross = actualValue(large, largePrices) - before;

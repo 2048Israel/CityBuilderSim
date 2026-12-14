@@ -719,7 +719,7 @@ public final class HeldQuotesCheck {
         quietly(() -> { young.run(); young.simulateMonths(2); });
         BuildingsTemplate fitted = null;
         for (BuildingsTemplate t : young.getBuildingManager().getTemplates()) {
-            if (t.getCategory() == BuildingType.ELECTRICITY || !t.hasRecipeChoice() || NewUnit.of(young, t).getElectricityConsumption() == NewUnit.standing(t).getElectricityConsumption()) continue;
+            if (t.getCategory() == BuildingType.ELECTRICITY || !t.hasRecipeChoice() || NewUnit.of(young, t, 1).getElectricityConsumption() == NewUnit.standing(t).getElectricityConsumption()) continue;
             young.setCashForTest(1e14);
             quietly(() -> young.buildStack(t, 2, false));
             BuildingsStacks stack = young.getBuildingManager().getStack(t);
@@ -746,7 +746,7 @@ public final class HeldQuotesCheck {
             }));
         }
         BuildingsTemplate t = fitted;
-        NewUnit unit = NewUnit.of(young, t), std = NewUnit.standing(t);
+        NewUnit unit = NewUnit.of(young, t, 1), std = NewUnit.standing(t);
         double billUnit = BuildAdvice.rawRunningCostAt(young, unit, 1), billStd = BuildAdvice.rawRunningCostAt(young, std, 1);
         check("fixture: the fitted unit's bill is not its template's", billUnit != billStd);
         check("...and each is its own in one reading, either first", WorksValue.quotesHeldWhile(young, () -> BuildAdvice.rawRunningCostAt(young, unit, 1) == billUnit
@@ -773,7 +773,7 @@ public final class HeldQuotesCheck {
             firm += stack.getQuantity() * t.getProduction1() * BuildAdvice.credit(g, t, share) * (t.isHydro() ? (staffed > 0 ? 1 : 0) : staffed);
         }
         for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
-            NewUnit nu = NewUnit.of(g, e.getKey());
+            NewUnit nu = NewUnit.of(g, e.getKey(), 1);
             double staffed = BuildAdvice.staffing(StackCrew.staged(g, nu, 0, e.getValue()), fill);
             if (e.getKey().getCategory() == BuildingType.ELECTRICITY)
                 firm += e.getValue() * nu.getProduction1() * BuildAdvice.credit(g, e.getKey(), share) * (e.getKey().isHydro() ? (staffed > 0 ? 1 : 0) : staffed);
@@ -790,7 +790,7 @@ public final class HeldQuotesCheck {
         double cost = 0;
         for (Map.Entry<BuildingsTemplate, Long> e : change.entrySet()) {
             boolean more = e.getValue() > 0;
-            if (e.getValue() != 0) cost += e.getValue() * billOf(g, more ? NewUnit.of(g, e.getKey()) : NewUnit.standing(e.getKey()), more ? r1.getUtilisation() : r0.getUtilisation());
+            if (e.getValue() != 0) cost += e.getValue() * billOf(g, more ? NewUnit.of(g, e.getKey(), 1) : NewUnit.standing(e.getKey()), more ? r1.getUtilisation() : r0.getUtilisation());
         }
         for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
             if (!ConstructionControl.paves(t)) continue;

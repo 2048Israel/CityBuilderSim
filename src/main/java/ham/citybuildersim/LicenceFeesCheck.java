@@ -270,7 +270,7 @@ public final class LicenceFeesCheck {
         t.setRecipes(List.of(fitted, old));
         var cityPrices = Recipes.pricesOf(g);
         double added = Recipes.value(fitted, cityPrices) - Recipes.value(old, cityPrices);
-        var verdict = EquipmentFit.verdictForNew(g, t, piece);
+        var verdict = EquipmentFit.verdictForNew(g, t, piece, 1);
         check("fixture: the caster's enabling recipe adds positive output", added > 0);
         check("fitting counts its gain less exactly one licence fee",
                 added > 0 && near(verdict.gain(), added * (1 - LicenceFees.SHARE)));
@@ -424,7 +424,7 @@ public final class LicenceFeesCheck {
                 LicenceFees.payable("E1", plain.getMonth(), plain.getResearch())
                 && LicenceFees.recipeFee(steel, oxygen, plain.getMonth(), prices, plain.getResearch()) > 0);
         check("E1 supersedes the hearth in the real catalogue: either fitted status runs oxygen, so the piece's gain is zero",
-                EquipmentFit.verdictForNew(plain, steel, hearth).gain() == 0 && Recipes.gainOf(plain, steel) == 0
+                EquipmentFit.verdictForNew(plain, steel, hearth, 1).gain() == 0 && Recipes.gainOf(plain, steel) == 0
                 && Recipes.canRun(steel, oxygen, true, plain.getMonth(), plain.getResearch())
                 && Recipes.canRun(steel, oxygen, false, plain.getMonth(), plain.getResearch()));
 
@@ -442,12 +442,12 @@ public final class LicenceFeesCheck {
         gross = Recipes.value(required, prices) - Recipes.value(bessemer, prices);
         check("synthetic fixture: the required patented process has positive gross gain and a positive imported fee",
                 gross > 0 && LicenceFees.recipeFee(steel, required, plain.getMonth(), prices, plain.getResearch()) > 0);
-        double during = EquipmentFit.verdictForNew(plain, steel, hearth).gain();
+        double during = EquipmentFit.verdictForNew(plain, steel, hearth, 1).gain();
         check("a default city's fitting estimate during the patent term keeps the whole gross gain", near(during, gross));
         check("its game-layer recipe gain also carries no royalty", near(Recipes.gainOf(plain, steel), gross));
         ResearchCheck.atMonth(plain, ResearchCatalog.knownFrom("E1") + LicenceFees.TERM_MONTHS);
         check("its fitting estimate is identical before and after expiry at identical prices",
-                near(during, EquipmentFit.verdictForNew(plain, steel, hearth).gain()));
+                near(during, EquipmentFit.verdictForNew(plain, steel, hearth, 1).gain()));
     }
 
     /** A full normal save/load between capture and a standing read; only scratch slot 10. */

@@ -56,7 +56,7 @@ public final class HistoricalLicenceCheck {
         Equipment piece = t.getEquipment().stream().filter(e -> e.getId().equals("carbide-tools")).findFirst().orElseThrow();
         double raw = RecipeChanges.gainOf(g, t, piece);
         double gross = EquipmentFit.grossGainOf(g, t, piece);
-        double net = EquipmentFit.verdictForNew(g, t, piece).gain();
+        double net = EquipmentFit.verdictForNew(g, t, piece, 1).gain();
         check("fixture: a standing machine works has a positive independent carbide gain in its patent term",
                 g.getBuildingManager().getStack(t).getQuantity() == 1 && raw > 0
                 && LicenceFees.payable("PE22", g.getMonth(), g.getResearch()), "raw " + raw);
@@ -69,10 +69,10 @@ public final class HistoricalLicenceCheck {
         check("the fitted independent carbide piece pays on real machine-works production",
                 firm.output(Good.MACHINERY).produced > 0 && paid > 0, "paid " + paid);
         HistoricalRecipeCheck.allExcept(g, "");
-        check("a local carbide find keeps the whole gain", near(EquipmentFit.verdictForNew(g, t, piece).gain(), RecipeChanges.gainOf(g, t, piece)), "");
+        check("a local carbide find keeps the whole gain", near(EquipmentFit.verdictForNew(g, t, piece, 1).gain(), RecipeChanges.gainOf(g, t, piece)), "");
         HistoricalRecipeCheck.allExcept(g, "PE22");
         ResearchCheck.atMonth(g, ResearchCatalog.knownFrom("PE22") + LicenceFees.TERM_MONTHS);
-        check("expiry restores the whole equipment gain", near(EquipmentFit.verdictForNew(g, t, piece).gain(), RecipeChanges.gainOf(g, t, piece)), "");
+        check("expiry restores the whole equipment gain", near(EquipmentFit.verdictForNew(g, t, piece, 1).gain(), RecipeChanges.gainOf(g, t, piece)), "");
     }
 
     static void casterOpenings() throws Exception {
@@ -121,7 +121,7 @@ public final class HistoricalLicenceCheck {
         double rate = Math.max(0, Math.min(1, mills.getOperatingRate()));
         double levy = LicenceFees.onGain("E9", g.getMonth(), g.getResearch(), gain);
         double twoLevies = LicenceFees.onGain("E9", g.getMonth(), g.getResearch(), bothGain) * rate;
-        EquipmentFit.Verdict verdict = EquipmentFit.verdictForNew(g, furnace, caster);
+        EquipmentFit.Verdict verdict = EquipmentFit.verdictForNew(g, furnace, caster, 1);
         NewUnit opening = plans.newUnit(furnace);
         check("a new furnace chooses the caster during its payable patent term at a positive run rate",
                 rate > 0 && levy > 0 && verdict.kind() == EquipmentFit.Kind.PAYS
@@ -178,7 +178,7 @@ public final class HistoricalLicenceCheck {
         fleet.startConstruction(1);
         HistoricalRecipeCheck.priceForBothReaders(g, Good.MACHINERY, 1_000_000);
         HistoricalRecipeCheck.run(g);
-        EquipmentFit.Verdict loose = EquipmentFit.verdictForNew(g, furnace, caster);
+        EquipmentFit.Verdict loose = EquipmentFit.verdictForNew(g, furnace, caster, 1);
         check("both proposed alternatives use the unfitted crew that the older loose site would open with",
                 fleet.getLooseOnSite() == 1 && loose.kind() == EquipmentFit.Kind.NOT_YET && near(loose.gain(), gain - levy),
                 loose.toString());
@@ -356,7 +356,7 @@ public final class HistoricalLicenceCheck {
             check("fixture: " + code + " is a municipal upgrade with positive gain during its patent term",
                     !t.isOwnedBySector() && gross > 0 && LicenceFees.payable(code, g.getMonth(), g.getResearch()), "gross " + gross);
             // REV-R2c-P-1: the verdict nets exactly the bill the capture would strike on the new building's piece, in the state this town is in.
-            java.util.Set<String> chosen = EquipmentFit.fittedForNew(g, t);
+            java.util.Set<String> chosen = EquipmentFit.fittedForNew(g, t, 1);
             java.util.Set<String> with = new java.util.HashSet<>(chosen), without = new java.util.HashSet<>(chosen);
             with.add(piece.getId());
             without.remove(piece.getId());
@@ -368,8 +368,8 @@ public final class HistoricalLicenceCheck {
             boolean surplus = t.getCategory() == BuildingType.ELECTRICITY ? grid.getConsumption() <= grid.getProduction() : grid.getWaterConsumption() <= grid.getWaterProduction();
             System.out.printf("   %s: the town is %s, the new building's fee with and without the piece %.9f, gross %.9f%n", code, surplus ? "in surplus" : "short", fee, gross);
             check("the public fitting estimate nets exactly the bill the capture would strike on the new building's piece for " + code,
-                    near(EquipmentFit.verdictForNew(g, t, piece).gain(), gross - fee),
-                    "net " + EquipmentFit.verdictForNew(g, t, piece).gain() + " gross " + gross + " fee " + fee);
+                    near(EquipmentFit.verdictForNew(g, t, piece, 1).gain(), gross - fee),
+                    "net " + EquipmentFit.verdictForNew(g, t, piece, 1).gain() + " gross " + gross + " fee " + fee);
             HistoricalRecipeCheck.silent(() -> g.simulateMonths(2));
             check("the public " + code + " upgrade creates no firm bill or new-building royalty",
                     LicenceFees.forNew(g, t) == 0 && LicenceFees.paid(g) == 0 && LicenceFees.accrued(g) == 0, "");
@@ -393,7 +393,7 @@ public final class HistoricalLicenceCheck {
         double gross = RecipeChanges.gainOf(g, depot, piece);
         check("the private PE21 fitting still nets exactly the patent share of its own positive estimate",
                 depot.isOwnedBySector() && gross > 0 && LicenceFees.payable("PE21", g.getMonth(), g.getResearch())
-                && near(EquipmentFit.verdictForNew(g, depot, piece).gain(), gross * (1 - LicenceFees.SHARE)), "");
+                && near(EquipmentFit.verdictForNew(g, depot, piece, 1).gain(), gross * (1 - LicenceFees.SHARE)), "");
 
         BuildingsStacks stack = g.getBuildingManager().getStack(depot);
         stack.setUnfitted("diesel-locomotive", 1);

@@ -144,8 +144,8 @@ public final class FitoutCheck {
     }
 
     /** The pieces a new building of t would not get now, by the rule the finish asked before R1e. */
-    static Set<String> rejected(Game g, BuildingsTemplate t) {
-        Set<String> kept = EquipmentFit.fittedForNew(g, t);
+    static Set<String> rejected(Game g, BuildingsTemplate t, long quantity) {
+        Set<String> kept = EquipmentFit.fittedForNew(g, t, quantity);
         Set<String> lacking = new TreeSet<>();
         for (Equipment e : t.getEquipment()) if (!kept.contains(e.getId())) lacking.add(e.getId());
         return lacking;
@@ -190,6 +190,7 @@ public final class FitoutCheck {
         BuildingsTemplate farm;
         BuildingsStacks stack;
         double cheap = .01, dear;
+        double ordinary, diploma, dearDiploma;
     }
 
     static Farms farmTown(String label) throws Exception {
@@ -203,16 +204,21 @@ public final class FitoutCheck {
         f.farm = f.game.getBuildingManager().getTemplateByName("Grain Farm");
         f.stack = f.game.getBuildingManager().getStack(f.farm);
         Game g = f.game;
+        double[] wages = g.getEconomyManager().getWageRates();
+        f.ordinary = wages[JobType.NO_DIPLOMA.ordinal()];
+        f.diploma = wages[JobType.DIPLOMA.ordinal()];
+        f.dear = Good.MACHINERY.worldImportPrice() * 2;
+        f.dearDiploma = f.diploma + f.ordinary;
         silent(() -> {
             g.setCashForTest(Founding.WEALTHY_CASH * 100);
             g.getBuildingManager().setConstructionMaterials(5_000_000);
             g.getSectors().agriculture().addCash(1e7);
         });
         cheap(f);
-        // The machinery price, from a cent up by half again, at which a new farm first goes without its combine.
-        for (int step = 0; step < 120 && !rejected(g, f.farm).contains(COMBINE); step++) {
-            f.dear = f.cheap * Math.pow(1.5, step + 1);
-            priceForBothReaders(g, Good.MACHINERY, f.dear);
+        // The combine saves ordinary work but adds a diploma maintenance post. Move its operating return, not its catalogue cost.
+        while (!rejected(g, f.farm, 3).contains(COMBINE) && f.dearDiploma < 100) {
+            dear(f);
+            if (!rejected(g, f.farm, 3).contains(COMBINE)) f.dearDiploma *= 1.5;
         }
         cheap(f);
         return f;
@@ -220,12 +226,22 @@ public final class FitoutCheck {
 
     static void cheap(Farms f) {
         priceForBothReaders(f.game, Good.MACHINERY, f.cheap);
+        wages(f.game, f.ordinary, f.diploma);
         run(f.game);
     }
 
     static void dear(Farms f) {
         priceForBothReaders(f.game, Good.MACHINERY, f.dear);
+        wages(f.game, f.ordinary, f.dearDiploma);
         run(f.game);
+    }
+
+    private static void wages(Game game, double ordinary, double diploma) {
+        EconomyManager economy = game.getEconomyManager();
+        double[] wages = economy.getWageRates();
+        wages[JobType.NO_DIPLOMA.ordinal()] = ordinary;
+        wages[JobType.DIPLOMA.ordinal()] = diploma;
+        economy.updateWages(wages, new long[wages.length]);
     }
 
     static boolean cityOrder(Game g, BuildingsTemplate t, long n) {
@@ -240,7 +256,7 @@ public final class FitoutCheck {
         return r[0];
     }
 
-    /** Both orders on site: A, two farms with every piece that pays at cheap machinery; B, three at dear machinery. Their sets. */
+    /** Both orders on site: A, two farms at original wages, and B, three farms at dear diploma wages. */
     static final class Two {
         Set<String> offA, offB;
         Game.BuildQuote quoteA, quoteB;
@@ -256,11 +272,11 @@ public final class FitoutCheck {
         Two two = new Two();
         Game g = f.game;
         cheap(f);
-        two.offA = rejected(g, f.farm);
+        two.offA = rejected(g, f.farm, 2);
         two.quoteA = g.quoteBuild(f.farm, 2);
         boolean a = cityOrder(g, f.farm, 2);
         dear(f);
-        two.offB = rejected(g, f.farm);
+        two.offB = rejected(g, f.farm, 3);
         two.quoteB = g.quoteBuild(f.farm, 3);
         boolean b = farmersB ? farmersOrder(g, f.farm, 3) : cityOrder(g, f.farm, 3);
         two.placed = a && b;
@@ -364,7 +380,7 @@ public final class FitoutCheck {
         BuildingManager bm = g.getBuildingManager();
         int chosen = 0, withPieces = 0;
         for (BuildingsTemplate t : bm.getTemplates()) {
-            Fitout f = Fitout.of(g, t);
+            Fitout f = Fitout.of(g, t, 1);
             if (!t.getEquipment().isEmpty()) withPieces++;
             if (f.isChosen() || !f.isWhole() || f.template() != t) chosen++;
         }
@@ -402,12 +418,12 @@ public final class FitoutCheck {
         BuildingManager bm = g.getBuildingManager();
         BusinessInvestment inv = g.getBusinessInvestment();
         cheap(f);
-        Set<String> offCheap = rejected(g, f.farm);
+        Set<String> offCheap = rejected(g, f.farm, 3);
         dear(f);
-        Set<String> offDear = rejected(g, f.farm);
-        check("fixture: a 1900 town; at cheap machinery a new farm keeps its combine, not its autonomy kit (not yet found); at dear it goes without the combine",
+        Set<String> offDear = rejected(g, f.farm, 3);
+        check("fixture: three farms keep their combines at the original wages, with the kit unknown, and omit them at high diploma wages",
                 g.foundedUnfitted() && !offCheap.contains(COMBINE) && offCheap.contains(KIT) && offDear.contains(COMBINE) && f.dear > 0,
-                "cheap off " + offCheap + ", dear off " + offDear + " at " + f.dear);
+                "original off " + offCheap + ", high off " + offDear + " at " + f.dearDiploma);
         check("fixture: the nonMaterialCost() arithmetic written out here reads the whole template as the model does",
                 near(nonMaterial(g, f.farm.getCashCost(), f.farm.getConstructionPoints()), bm.nonMaterialCost(f.farm)), "");
 
@@ -415,14 +431,16 @@ public final class FitoutCheck {
         cheap(f);
         Game.BuildQuote qa = g.quoteBuild(f.farm, 3);
         double costA = inv.getCostOf(f.farm, 3), dearA = inv.dearOf(f.farm, 3);
+        double fittedPart = expectedPart(g, f.farm, offCheap, 3);
+        double wholePart = bm.nonMaterialCost(f.farm) * 3 * bm.orderPriceMultiplier(0, f.farm.getConstructionPoints(), 3);
         dear(f);
         Game.BuildQuote qb = g.quoteBuild(f.farm, 3);
         double costB = inv.getCostOf(f.farm, 3), dearB = inv.dearOf(f.farm, 3);
         boolean keepsBuiltIn = true;
         for (String id : offCheap) if (f.farm.getEquipment(id).getWork() > 0) keepsBuiltIn = false;
         check("the quote with every piece that pays is the shell plus its pieces (the kit, carried in, no part of it): with every built-in piece, the template's price",
-                near(buildingsPart(qa), expectedPart(g, f.farm, offCheap, 3)) && (!keepsBuiltIn || near(buildingsPart(qa), bm.nonMaterialCost(f.farm) * 3
-                        * bm.orderPriceMultiplier(0, f.farm.getConstructionPoints(), 3))), buildingsPart(qa) + ", off " + offCheap);
+                near(buildingsPart(qa), fittedPart) && (!keepsBuiltIn || near(buildingsPart(qa), wholePart)),
+                buildingsPart(qa) + ", off " + offCheap);
         check("the quote without the combine is the shell plus the pieces it keeps, at the multiple on its own points",
                 near(buildingsPart(qb), expectedPart(g, f.farm, offDear, 3)) && buildingsPart(qb) < buildingsPart(qa),
                 buildingsPart(qb) + " vs " + expectedPart(g, f.farm, offDear, 3) + " (whole " + buildingsPart(qa) + ")");
@@ -453,7 +471,8 @@ public final class FitoutCheck {
         Two two = placeBoth(f);
         BuildingsStacks s = f.stack;
         double pointsA = shell(f.farm, two.offA)[1], pointsB = shell(f.farm, two.offB)[1];
-        check("both orders placed: the city's two at cheap machinery, the farmers' three at dear", two.placed && s.getUnderConstruction() == 5, "on site " + s.getUnderConstruction());
+        check("both orders placed: the city's two at original wages, the farmers' three at dear diploma wages",
+                two.placed && s.getUnderConstruction() == 5, "on site " + s.getUnderConstruction());
         check("the site keeps each order's set, front first", lots(s).equals(lot(2, two.offA) + " " + lot(3, two.offB)), lots(s));
         check("...and owes each building the points its set takes", near(s.pointsOnSite(), 2 * pointsA + 3 * pointsB)
                 && near(s.pointsOfFirst(2), 2 * pointsA) && pointsB < pointsA, s.pointsOnSite() + " vs " + (2 * pointsA + 3 * pointsB));
@@ -482,15 +501,15 @@ public final class FitoutCheck {
         allExcept(g, "");
         cheap(f);
         Equipment combine = f.farm.getEquipment(COMBINE);
-        EquipmentFit.Verdict beforeWages = EquipmentFit.verdictForNew(g, f.farm, combine);
+        EquipmentFit.Verdict beforeWages = EquipmentFit.verdictForNew(g, f.farm, combine, 1);
         EconomyManager economy = g.getEconomyManager();
         double[] wages = economy.getWageRates();
         wages[JobType.NO_DIPLOMA.ordinal()] = wages[JobType.DIPLOMA.ordinal()] + .25;
         economy.updateWages(wages, new long[wages.length]);
         check("the combine crosses its opening hurdle when ordinary farm hands get dearer",
-                beforeWages.gain() < 0 && EquipmentFit.verdictForNew(g, f.farm, combine).kind() == EquipmentFit.Kind.PAYS,
+                beforeWages.gain() < 0 && EquipmentFit.verdictForNew(g, f.farm, combine, 1).kind() == EquipmentFit.Kind.PAYS,
                 beforeWages.toString());
-        Set<String> now = rejected(g, f.farm);
+        Set<String> now = rejected(g, f.farm, 1);
         check("fixture: both on site; now a new farm would come with every piece (the kit found, machinery cheap)",
                 two.placed && s.getUnderConstruction() == 5 && now.isEmpty(), "rejected now " + now);
         Game.BuildQuote qc = g.quoteBuild(f.farm, 1);
@@ -523,12 +542,12 @@ public final class FitoutCheck {
         for (String id : two.offB) want.merge(id, 3L, Long::sum);
         check("every order's buildings came with the set it froze: the unfitted counts rose by A's two and B's three, C's none",
                 s.getUnderConstruction() == 0 && after.equals(want), "after " + after + ", want " + want + " (before " + before + ")");
-        check("...which the rule asked at the finish would not have given: every piece pays now", rejected(g, f.farm).isEmpty()
+        check("...which the rule asked at the finish would not have given: every piece pays now", rejected(g, f.farm, 1).isEmpty()
                 && (after.get(COMBINE) > before.get(COMBINE)), "");
 
         // The loose: buildings no order fitted out (a site a harness put up, a save from before R1e) are decided at the finish.
         dear(f);
-        Set<String> offLoose = rejected(g, f.farm);
+        Set<String> offLoose = rejected(g, f.farm, 2);
         Map<String, Long> b2 = unfitted(s);
         silent(() -> s.startConstruction(2));
         check("fixture: two put on site with no order's set are loose", s.getLots().isEmpty() && s.getLooseOnSite() == 2, lots(s));
@@ -587,8 +606,9 @@ public final class FitoutCheck {
                         && os.pointsOnSite() == 4 * (double) f.farm.getConstructionPoints(), os == null ? "no stack" : lots(os));
         allExcept(old, "");
         priceForBothReaders(old, Good.MACHINERY, f.dear);
+        wages(old, f.ordinary, f.dearDiploma);
         run(old);
-        Set<String> offThen = rejected(old, os.getBuilding());
+        Set<String> offThen = rejected(old, os.getBuilding(), 4);
         Map<String, Long> wantOld = unfitted(os);
         for (String id : offThen) wantOld.merge(id, 4L, Long::sum);
         for (int m = 0; m < 40 && os.getUnderConstruction() > 0; m++) work(old, 2000);
@@ -606,7 +626,7 @@ public final class FitoutCheck {
         ham.citybuildersim.sectors.Construction builders = g.getSectors().construction();
         Sector farmers = g.getSectors().agriculture();
         dear(f);
-        Set<String> off = rejected(g, f.farm);
+        Set<String> off = rejected(g, f.farm, 3);
         Game.BuildQuote q = g.quoteBuild(f.farm, 3);
         double[] sh = shell(f.farm, off);
         double rate = g.getEconomyManager().buildersSalesRate();
@@ -718,11 +738,11 @@ public final class FitoutCheck {
         BuildingsTemplate depot = bm.getTemplateByName("Construction Depot");
         dear(f);
         // Put farms on site until the queue is past the knee. A larger fleet
-        // can move across a whole-post threshold, so find the higher machinery
-        // price that still causes the next farms to leave off their combines.
+        // can move across a whole-post threshold, so find the higher diploma
+        // wage that still causes the next farms to leave off their combines.
         for (int i = 0; i < 400 && bm.monthsQueued() < BuildersShort.KNEE_MONTHS + 3; i++) if (!cityOrder(g, f.farm, 5)) break;
-        for (int i = 0; i < 120 && !rejected(g, f.farm).contains(COMBINE); i++) {
-            f.dear *= 1.5;
+        while (!rejected(g, f.farm, 6).contains(COMBINE) && f.dearDiploma < 100) {
+            f.dearDiploma *= 1.5;
             dear(f);
         }
         Game.BuildQuote first = g.quoteBuild(f.farm, 6);
@@ -802,8 +822,8 @@ public final class FitoutCheck {
         fleet.removeQuantity(1);
         HistoricalRecipeCheck.run(g);
 
-        EquipmentFit.Verdict nativeVerdict = EquipmentFit.verdictForNew(g, branch, machine);
-        double withComputer = RecipeChanges.netGainForSet(g, branch, machine, Set.of(computer, machine.getId()), Set.of(computer), 0);
+        EquipmentFit.Verdict nativeVerdict = EquipmentFit.verdictForNew(g, branch, machine, 1);
+        double withComputer = RecipeChanges.netGainForSet(g, branch, machine, Set.of(computer, machine.getId()), Set.of(computer), 1, 0);
         EquipmentFit.Verdict conditional = EquipmentFit.judge(machine, branch, g.getMonth(), 1, withComputer,
                 nativeVerdict.cost(), nativeVerdict.realRate(), nativeVerdict.hurdle(), g.getResearch());
         Fitout fit = g.quoteBuild(branch, 1).fitout();

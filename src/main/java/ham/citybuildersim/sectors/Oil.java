@@ -1596,7 +1596,7 @@ public final class Oil extends Sector {
         if (f < 0) return null;
         int n = Math.min(slotsEach(), freeSites(ps, fields, slotsEach())[f]);
         double depth = fields.get(f).depth();
-        double earns = plans.estimatedMonthlyProfit(this, plans.newUnit(well), n)
+        double earns = plans.estimatedMonthlyProfit(this, plans.newUnit(well, n), n)
                 - plans.runningCostOf(jacket) * upkeepFactor(depth, slotsEach())
                 - plans.standingCostOf(this, jacket);
         double cost = plans.getCostOfAt(jacket, 1, platformCostFactor(depth, slotsEach())) + plans.getCostOfAt(well, n, wellCostFactor(depth));

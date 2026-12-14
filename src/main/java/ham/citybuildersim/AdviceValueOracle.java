@@ -40,7 +40,7 @@ final class AdviceValueOracle {
         double[] initialFinance = credit(g, Math.max(0, invoice - available), nominal,
                 BuildAdvice.LIFE_MONTHS);
         available = Math.max(0, available + initialFinance[1] - invoice);
-        NewUnit first = NewUnit.of(g, t);
+        NewUnit first = NewUnit.of(g, t, s.count());
         long ready = site.getOrDefault(t, 0L);
         long[] firstCrew = StackCrew.staged(g, first, ready, ready + s.count());
         double monthlyReturned = s.paving() ? 0 : payslips(g, firstCrew);
@@ -168,7 +168,7 @@ final class AdviceValueOracle {
         BuildingManager bm = g.getBuildingManager();
         double demand = utility.getPlannedConsumption() * at.scale();
         if (at.months() > 0) for (Map.Entry<BuildingsTemplate, Long> e : ready(g, loads, at.months()).entrySet())
-            demand += e.getValue() * NewUnit.of(g, e.getKey()).drawIn(g, at.months());
+            demand += e.getValue() * NewUnit.of(g, e.getKey(), e.getValue()).drawIn(g, at.months());
         double variable = 0, sun = PowerDispatch.solarYear(utility.latitude(), utility.trackers());
         for (BuildingsStacks stack : bm.getStacksView()) {
             BuildingsTemplate t = stack.getBuilding();
@@ -176,7 +176,7 @@ final class AdviceValueOracle {
         }
         for (Map.Entry<BuildingsTemplate, Long> e : stock.entrySet()) {
             BuildingsTemplate t = e.getKey();
-            if (t.isWind() || t.isSolar()) variable += e.getValue() * NewUnit.of(g, t).getProduction1() * (t.isSolar() ? sun : 1);
+            if (t.isWind() || t.isSolar()) variable += e.getValue() * NewUnit.of(g, t, e.getValue()).getProduction1() * (t.isSolar() ? sun : 1);
         }
         double share = utility.getPlannedConsumption() > 0 ? Math.max(0, variable) / utility.getPlannedConsumption() : 0;
         double supply = Math.max(0, utility.getWorksPower());
@@ -190,7 +190,7 @@ final class AdviceValueOracle {
         for (Map.Entry<BuildingsTemplate, Long> e : stock.entrySet()) {
             BuildingsTemplate t = e.getKey();
             long count = e.getValue();
-            NewUnit unit = count > 0 ? NewUnit.of(g, t) : NewUnit.standing(t);
+            NewUnit unit = count > 0 ? NewUnit.of(g, t, count) : NewUnit.standing(t);
             demand += count * unit.drawIn(g, at.months());
             if (t.getCategory() == BuildingType.ELECTRICITY) {
                 long[] crew = StackCrew.staged(g, unit, 0, count);
@@ -340,7 +340,7 @@ final class AdviceValueOracle {
         for (Map.Entry<BuildingsTemplate, Long> entry : delta.entrySet()) if (entry.getValue() != 0) {
             BuildingsTemplate t = entry.getKey();
             long change = entry.getValue();
-            NewUnit unit = change > 0 ? NewUnit.of(g, t) : NewUnit.standing(t);
+            NewUnit unit = change > 0 ? NewUnit.of(g, t, change) : NewUnit.standing(t);
             double perBuilding = gross(g, unit, change > 0 ? next.getUtilisation() : old.getUtilisation());
             if (g.foundedUnfitted() && t.hasRecipeChoice()) {
                 long[] crew = StackCrew.staged(g, unit, before.getOrDefault(t, 0L), after.getOrDefault(t, 0L));

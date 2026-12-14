@@ -195,16 +195,18 @@ public final class EquipmentFit {
      * a fitted building of the template could run less that of the best an unfitted one could, at the city's prices (Recipes.gainOf()), and
      * nothing for one that is not the template's recipe piece.
      */
-    private record Opening(Set<String> fitted, Set<String> looseFitted, long completing) {}
+    private record Opening(Set<String> fitted, Set<String> looseFitted, long quantity, long completing,
+                           java.util.function.ToDoubleFunction<Fitout> invoice) {}
 
     private static double gainOf(Game game, BuildingsTemplate t, Equipment piece, Opening proposed) {
-        if (!game.foundedUnfitted()) return grossGainOf(game, t, piece);
+        if (!game.foundedUnfitted()) return grossGainOf(game, t, piece) * (proposed == null ? 1 : proposed.quantity());
         boolean recipePiece = piece.getId().equals(t.recipePieceId());
         // A piece that ends a form keeps its form's gain though a recipe needs it (R1c; RecipeCheck 6), but the horse form's gain is a recipe
         // change, the feed and hands it saves less the tractor's fuel (R1d call 7), so the tractor is judged on that comparison, its rent with it.
         if (t.changeNeeds(piece.getId()) || recipePiece || piece.getEnds() != null) {
             return proposed == null ? RecipeChanges.netGainForRefit(game, t, piece)
-                    : RecipeChanges.netGainForSet(game, t, piece, proposed.fitted(), proposed.looseFitted(), proposed.completing());
+                    : RecipeChanges.netGainForSet(game, t, piece, proposed.fitted(), proposed.looseFitted(),
+                            proposed.quantity(), proposed.completing());
         }
         return 0;
     }
@@ -271,45 +273,62 @@ public final class EquipmentFit {
      * only NOT_KNOWN, PAYS or NOT_YET. Game.fitWhatFinished() reads it when a building opens in a city founded the 1900 way. Reads, prices and
      * books nothing.
      */
-    public static Verdict verdictForNew(Game game, BuildingsTemplate t, Equipment piece) {
+    public static Verdict verdictForNew(Game game, BuildingsTemplate t, Equipment piece, long quantity) {
+        if (quantity <= 0) throw new IllegalArgumentException("opening quantity must be positive");
+        java.util.function.ToDoubleFunction<Fitout> invoice = fit -> game.quoteBuildWithFitout(fit, quantity).total;
         if (!game.foundedUnfitted() || !piece.knownAt(game.getMonth(), game.getResearch()))
-            return priced(game, t, piece, 1, new Opening(Set.of(), Set.of(), 0));
-        Set<String> chosen = fittedForNew(game, t);
+            return priced(game, t, piece, quantity, new Opening(Set.of(), Set.of(), quantity, 0, invoice));
+        Set<String> chosen = fittedForNew(game, t, quantity);
         Set<String> candidate = new java.util.HashSet<>(chosen);
         candidate.add(piece.getId());
-        Verdict value = priced(game, t, piece, 1, new Opening(candidate, chosen, 0));
+        Verdict value = priced(game, t, piece, quantity, new Opening(candidate, chosen, quantity, 0, invoice));
         if (chosen.contains(piece.getId()) || value.kind() != Kind.PAYS) return value;
         return new Verdict(Kind.NOT_YET, value.templateId(), value.pieceId(), value.gain(), value.cost(), value.lifeMonths(),
                 value.realRate(), value.factor(), value.earnsBack(), value.hurdle(), value.earningsOnCost());
     }
 
     /** Ephemeral new-building choice: remove one worst failure, in catalogue order on ties, then re-evaluate. */
-    public static Set<String> fittedForNew(Game game, BuildingsTemplate t) {
-        return NewUnit.fittedPieces(game, t, EquipmentFit::priceForNew);
+    public static Set<String> fittedForNew(Game game, BuildingsTemplate t, long quantity) {
+        if (quantity <= 0) throw new IllegalArgumentException("opening quantity must be positive");
+        return NewUnit.fittedPieces(game, t, quantity,
+                () -> fittedForNew(game, t, quantity, fit -> game.quoteBuildWithFitout(fit, quantity).total));
     }
 
-    private static Set<String> priceForNew(Game game, BuildingsTemplate t) {
-        // ...its pricing reading every template as it stands (QN1, NewUnit.standingWhile()), wherever it is asked from.
-        return NewUnit.standingWhile(() -> chosenForNew(game, t, 0));
+    /** A distinct site, or a later order in a run, prices alternatives in its own quote context. */
+    static Set<String> fittedForNew(Game game, BuildingsTemplate t, long quantity,
+                                    java.util.function.ToDoubleFunction<Fitout> invoice) {
+        return NewUnit.standingWhile(() -> chosenForNew(game, t, quantity, 0, invoice));
+    }
+
+    /** Equipment with no known alternative has the same opening fit at every order size. */
+    static boolean choosesForOrder(Game game, BuildingsTemplate t) {
+        if (t == null || game == null || !game.foundedUnfitted()) return false;
+        for (Equipment piece : t.getEquipment())
+            if (piece.knownAt(game.getMonth(), game.getResearch())) return true;
+        return false;
     }
 
     /** Legacy buildings with no saved fitout are already on the stack when their equipment is chosen. */
     static Set<String> fittedAtCompletion(Game game, BuildingsTemplate t, long completed) {
-        return NewUnit.standingWhile(() -> chosenForNew(game, t, completed));
+        return NewUnit.standingWhile(() -> chosenForNew(game, t, completed, completed,
+                fit -> game.quoteBuildWithFitout(fit, completed).total));
     }
 
-    private static Set<String> chosenForNew(Game game, BuildingsTemplate t, long completing) {
+    private static Set<String> chosenForNew(Game game, BuildingsTemplate t, long quantity, long completing,
+                                            java.util.function.ToDoubleFunction<Fitout> invoice) {
         Set<String> chosen = new LinkedHashSet<>();
         for (Equipment piece : t.getEquipment())
             if (!game.foundedUnfitted() || piece.knownAt(game.getMonth(), game.getResearch())) chosen.add(piece.getId());
         if (!game.foundedUnfitted()) return Set.copyOf(chosen);
+        java.util.Map<Fitout, Double> invoices = new java.util.HashMap<>();
+        java.util.function.ToDoubleFunction<Fitout> eachFit = fit -> invoices.computeIfAbsent(fit, invoice::applyAsDouble);
         while (!chosen.isEmpty()) {
             Equipment worst = null;
             double margin = Double.POSITIVE_INFINITY;
-            Opening proposed = new Opening(chosen, chosen, completing);
+            Opening proposed = new Opening(chosen, chosen, quantity, completing, eachFit);
             for (Equipment piece : t.getEquipment()) {
                 if (!chosen.contains(piece.getId())) continue;
-                Verdict value = priced(game, t, piece, 1, proposed);
+                Verdict value = priced(game, t, piece, quantity, proposed);
                 if (value.kind() == Kind.PAYS) continue;
                 double shortfall = Double.isFinite(value.gain()) ? value.gain() - value.hurdle() : Double.NEGATIVE_INFINITY;
                 if (worst == null || shortfall < margin) {
@@ -334,10 +353,7 @@ public final class EquipmentFit {
         if (settled(piece, month, unfitted, found) != null) return judge(piece, t, month, unfitted, Double.NaN, Double.NaN, 0, 0, found);
 
         double gain = gainOf(game, t, piece, proposed);
-        // Standing work is bought at the fitting door. The new-building choice prices equipment with its opening.
-        double cost = proposed == null ? game.quoteFitting(piece)
-                : cost(piece, good -> cityPrice(game, good), game.getBuildingManager().nonMaterialPricePerPoint())
-                    / (1 - game.getEconomyManager().getTaxPolicy().effectiveSalesRate(game.getSectors().construction()));
+        double cost = proposed == null ? game.quoteFitting(piece) : openingCost(game, t, piece, proposed);
         Sector sector = game.getSectors().byKey(t.getSector());
         BusinessInvestment plans = game.getBusinessInvestment();
         BusinessDebtManager credit = game.getEconomyManager().getBusinessDebtManager();
@@ -345,6 +361,18 @@ public final class EquipmentFit {
         double rate = amount > 0 && sector != null && credit != null ? credit.projectRate(sector.key(), amount) : 0;
         double hurdle = amount > 0 ? plans.interestHurdle(amount, rate) : 0;
         return judge(piece, t, month, unfitted, gain, cost, plans.realTestRate(rate), hurdle, found);
+    }
+
+    private static double openingCost(Game game, BuildingsTemplate t, Equipment piece, Opening opening) {
+        long quantity = opening.quantity();
+        if (!Fitout.inThePrice(piece)) return game.quoteFitting(piece, quantity);
+        Set<String> fitted = new java.util.HashSet<>(opening.fitted());
+        fitted.add(piece.getId());
+        Set<String> without = new java.util.HashSet<>(fitted);
+        without.remove(piece.getId());
+        double with = opening.invoice().applyAsDouble(Fitout.fromFitted(t, fitted));
+        double bare = opening.invoice().applyAsDouble(Fitout.fromFitted(t, without));
+        return Math.max(0, with - bare);
     }
 
     /** How R1b orders what pays: earnings on cost, the best first; the same earnings by template id and then piece id, so that no list order biases it. */

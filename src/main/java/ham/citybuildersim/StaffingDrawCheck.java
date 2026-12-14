@@ -174,7 +174,7 @@ public class StaffingDrawCheck {
      * their templates' posts).
      */
     static double posts(Game g, BuildingsTemplate t) {
-        NewUnit u = NewUnit.of(g, t);
+        NewUnit u = NewUnit.of(g, t, 1);
         double p = 0;
         for (long posts : StackCrew.opening(g, u, 1)) p += posts;
         return p;

@@ -376,24 +376,23 @@ public final class RecipeChanges {
     }
 
     static double netGainForSet(Game game, BuildingsTemplate t, Equipment piece, java.util.Set<String> fitted,
-                                java.util.Set<String> looseFitted, long completing) {
+                                java.util.Set<String> looseFitted, long quantity, long completing) {
         Recipes.Prices prices = Recipes.pricesOf(game, t);
-        return gainForOpening(game, t, piece, fitted, looseFitted, completing, prices, true);
+        return gainForOpening(game, t, piece, fitted, looseFitted, quantity, completing, prices, true);
     }
 
     /** Gross gain of one piece on a fresh opening, for the form's own valuation. */
     static double gainForSet(Game game, BuildingsTemplate t, Equipment piece, java.util.Set<String> fitted) {
-        return gainForOpening(game, t, piece, fitted, fitted, 0, Recipes.pricesOf(game, t), false);
+        return gainForOpening(game, t, piece, fitted, fitted, 1, 0, Recipes.pricesOf(game, t), false);
     }
 
     private static double gainForOpening(Game game, BuildingsTemplate t, Equipment piece, java.util.Set<String> fitted,
-                                         java.util.Set<String> looseFitted, long completing, Recipes.Prices prices, boolean net) {
+                                         java.util.Set<String> looseFitted, long count, long completing, Recipes.Prices prices, boolean net) {
         java.util.Set<String> with = new java.util.HashSet<>(fitted), without = new java.util.HashSet<>(fitted);
         with.add(piece.getId());
         without.remove(piece.getId());
         String[] ids = t.hasRunningRecipes() ? t.runningRecipeIds() : newChoices(game, t, prices);
         FleetEconomics.State committed = StackCrew.committed(game, t, looseFitted, completing, ids);
-        long count = Math.max(1, completing);
         Map<String, Long> offBefore = counts(t, without), offAfter = counts(t, with);
         FleetEconomics.State before = committed.withOpening(offBefore, count);
         FleetEconomics.State after = committed.withOpening(offAfter, count);
@@ -401,7 +400,7 @@ public final class RecipeChanges {
         FleetEconomics.State empty = new FleetEconomics.State(0, Map.of(), ids);
         // A lot has its own prerequisites even when the older buildings lack them.
         double gross = fittingGross(t, piece, change, prices, empty.withOpening(offBefore, count), empty.withOpening(offAfter, count));
-        return (gross - (net ? change.royalty() : 0)) / count;
+        return gross - (net ? change.royalty() : 0);
     }
 
     static Recipe recipeForNew(Game game, BuildingsTemplate t, java.util.Set<String> fitted) {

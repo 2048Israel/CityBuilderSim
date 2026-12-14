@@ -467,7 +467,7 @@ public final class BuildAdvice {
      * getCareCapacity() is the plots the model counts); a crematorium is.
      */
     public static double unit(Game game, Measure m, BuildingsTemplate t) {
-        return unit(game, m, NewUnit.of(game, t));
+        return unit(game, m, NewUnit.of(game, t, 1));
     }
 
     /** ...of one new building already resolved (QN1): its own output and posts; the template it is of is what the measure serves. */
@@ -539,7 +539,7 @@ public final class BuildAdvice {
 
     /** The same, fully staffed: what the building is built for. */
     public static double built(Game game, Measure m, BuildingsTemplate t) {
-        return built(game, m, NewUnit.of(game, t));
+        return built(game, m, NewUnit.of(game, t, 1));
     }
 
     /** ...of one new building already resolved (QN1): its own output. */
@@ -638,7 +638,7 @@ public final class BuildAdvice {
      * template would open now, a removal (n <= 0: the paving's gravel) as the template stands. The map keeps the template.
      */
     private static NewUnit adding(Game game, BuildingsTemplate t, long n) {
-        return n > 0 ? NewUnit.of(game, t) : NewUnit.standing(t);
+        return n > 0 ? NewUnit.of(game, t, n) : NewUnit.standing(t);
     }
 
     /** The measure's figure with these buildings standing as well. */
@@ -1305,7 +1305,7 @@ public final class BuildAdvice {
             BuildingsTemplate t = e.getKey();
             long n = e.getValue();
             if (n == 0) continue;
-            long[] crew = n < 0 ? StackCrew.standingChange(game, t, n) : StackCrew.opening(game, NewUnit.of(game, t), n);
+            long[] crew = n < 0 ? StackCrew.standingChange(game, t, n) : StackCrew.opening(game, NewUnit.of(game, t, n), n);
             for (int i = 0; i < crew.length; i++) out[i] += crew[i];
             out[out.length - 1] += n * t.getLandSqFt();
         }
@@ -2137,7 +2137,7 @@ public final class BuildAdvice {
 
     /** What n of a plant cost a year: twelve months of its `capital` over lifeFactor() `life` and of its fixed running (the spread's cost, and the reserve rank's). */
     static double yearCost(Game game, BuildingsTemplate t, long n, double capital, double life) {
-        return 12 * (capital / life + runningCostAt(game, NewUnit.of(game, t), 0, n));
+        return 12 * (capital / life + runningCostAt(game, NewUnit.of(game, t, Math.max(1, n)), 0, n));
     }
 
     /**
@@ -2595,7 +2595,7 @@ public final class BuildAdvice {
      * a line's, and a road's only where the lines wait for road under them.
      */
     public static double running(Game game, BuildingsTemplate t, Map<BuildingsTemplate, Long> site) {
-        return running(game, NewUnit.of(game, t), site, true);
+        return running(game, NewUnit.of(game, t, 1), site, true);
     }
 
     /** ...of one new building already resolved (QN1): its own posts, power and water. */
@@ -2614,7 +2614,7 @@ public final class BuildAdvice {
      */
     public static double running(Game game, BuildingsTemplate t, Map<BuildingsTemplate, Long> site, boolean added) {
         // ...a building already standing (`added` false: a paving's gravel road, pavingOrderLife()) keeps the figures it stands with (QN1).
-        return running(game, added ? NewUnit.of(game, t) : NewUnit.standing(t), site, added);
+        return running(game, added ? NewUnit.of(game, t, 1) : NewUnit.standing(t), site, added);
     }
 
     /** ...of one new building already resolved (QN1). */
@@ -2663,7 +2663,7 @@ public final class BuildAdvice {
      * life; 0 for any work that is not one of a 1900 city's own utilities, and in any other city.
      */
     static double licenceOf(Game game, BuildingsTemplate t) {
-        return licenceOf(game, NewUnit.of(game, t));
+        return licenceOf(game, NewUnit.of(game, t, 1));
     }
 
     /** ...of one new building already resolved (QN1): the licence on its own running cost, as running(game, u, ...) adds it. */
@@ -2746,14 +2746,14 @@ public final class BuildAdvice {
             long n = e.getValue();
             if (n > 0 && game.foundedUnfitted()) {
                 // R2c-P, REV-R2c-P-1: a city utility's licence is the bill of the whole order, at the month it opens, not one more's fee times n.
-                NewUnit unit = NewUnit.of(game, t);
+                NewUnit unit = NewUnit.of(game, t, n);
                 double raw = unit.proposed() ? rawRunningCostAt(game, unit, used1, n,
                         StackCrew.staged(game, unit, before.getOrDefault(t, 0L), after.getOrDefault(t, 0L)))
                         : n * rawRunningCostAt(game, unit, used1);
                 cost += raw + LicenceFees.forNewWork(game, t, raw / n, n, (int) Math.round(at.months()));
             } else if (n < 0 && game.foundedUnfitted() && t.hasRecipeChoice()) {
                 long ready = before.getOrDefault(t, 0L), planned = after.getOrDefault(t, 0L);
-                NewUnit unit = ready > 0 || planned > 0 ? NewUnit.of(game, t) : NewUnit.standing(t);
+                NewUnit unit = ready > 0 || planned > 0 ? NewUnit.of(game, t, Math.max(ready, planned)) : NewUnit.standing(t);
                 cost += rawRunningCostAt(game, unit, used0, n,
                         StackCrew.staged(game, unit, ready, planned));
             } else if (n != 0) cost += n * runningCostAt(game, adding(game, t, n), n > 0 ? used1 : used0);
@@ -2806,7 +2806,7 @@ public final class BuildAdvice {
 
     /** A road's or a line's cost over its life (0.7.70): its quote for one, its ground at landValue() on the land left, and lifeFactor() months of running(). */
     public static double lifetime(Game game, BuildingsTemplate t, double landLeft, Map<BuildingsTemplate, Long> site) {
-        return lifetime(game, NewUnit.of(game, t), landLeft, site);
+        return lifetime(game, NewUnit.of(game, t, 1), landLeft, site);
     }
 
     /** ...of one new building already resolved (QN1): its own running cost; its quote and ground are the template's. */
@@ -3007,7 +3007,7 @@ public final class BuildAdvice {
     /** An order of `count` of t over its life (0.7.101): its quote for the count, its ground at landValue() on the land left, and lifeFactor() months of running() for each. */
     public static double orderLife(Game game, BuildingsTemplate t, int count, double landLeft,
                                    Map<BuildingsTemplate, Long> site) {
-        return orderLife(game, NewUnit.of(game, t), count, landLeft, site);
+        return orderLife(game, NewUnit.of(game, t, Math.max(1, count)), count, landLeft, site);
     }
 
     /** ...of one new building already resolved (QN1): its own running cost; its quote and ground are the template's. */

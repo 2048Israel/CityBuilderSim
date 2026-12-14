@@ -32,7 +32,7 @@ import static ham.citybuildersim.HistoricalRecipeCheck.silent;
  *
  * WHY (QN1, R2e's fifth review). In a city founded the 1900 way a template's live figures are the standing fleet's mix, while
  * a building ordered now is fitted with whatever EquipmentFit.fittedForNew() keeps: a Vehicle Works fleet carrying the
- * welding robot has fewer unskilled posts than the plant ordered while machinery is dear. The investors, the Build card,
+ * welding robot has fewer unskilled posts than the plant that cannot carry the robot's delivered invoice. The investors, the Build card,
  * the order bar, the staffing gate, the posts and draw on site, the bank's new-branch fee gate and the power ahead each
  * quoted the standing fleet. NewUnit.of() resolves one new building's figures where they are
  * read, and the template stays what is ordered, stacked and keyed.
@@ -137,7 +137,11 @@ public final class NewUnitCheck {
 
     /** The pieces a new building of t would not get now. */
     static Set<String> rejected(Game g, BuildingsTemplate t) {
-        Set<String> kept = EquipmentFit.fittedForNew(g, t);
+        return rejected(g, t, 1);
+    }
+
+    static Set<String> rejected(Game g, BuildingsTemplate t, long count) {
+        Set<String> kept = EquipmentFit.fittedForNew(g, t, count);
         Set<String> lacking = new TreeSet<>();
         for (Equipment e : t.getEquipment()) if (!kept.contains(e.getId())) lacking.add(e.getId());
         return lacking;
@@ -150,12 +154,13 @@ public final class NewUnitCheck {
     static <T> T whereItRuns(Game g, BuildingsTemplate t, Supplier<T> read) {
         BuildingsStacks stack = g.getBuildingManager().getStack(t);
         Set<String> lacking = rejected(g, t);
+        Map<String, Long> before = Map.copyOf(stack.getUnfittedView());
         for (String id : lacking) stack.setUnfitted(id, stack.getQuantity());
         run(g);
         try {
             return read.get();
         } finally {
-            for (String id : lacking) stack.setUnfitted(id, 0);
+            for (String id : lacking) stack.setUnfitted(id, before.getOrDefault(id, 0L));
             run(g);
         }
     }
@@ -176,6 +181,7 @@ public final class NewUnitCheck {
         BuildingsTemplate works;
         BuildingsStacks stack;
         Ran actual;
+        double baseCash;
         double rejectedAt;
     }
 
@@ -190,14 +196,29 @@ public final class NewUnitCheck {
         return c;
     }
 
-    /** Steps machinery from a cent up by half again until the verdict for a new plant drops the robot; false if it never does. */
-    static boolean rejectRobot(Cars c) {
-        priceForBothReaders(c.game, Good.MACHINERY, .01);
-        for (int step = 0; step < 120 && EquipmentFit.fittedForNew(c.game, c.works).contains(ROBOT); step++) {
-            c.rejectedAt = .01 * Math.pow(1.5, step);
-            priceForBothReaders(c.game, Good.MACHINERY, c.rejectedAt);
+    /** Changes the attached parts' native invoice while leaving current goods prices and the fleet's wages alone. */
+    static boolean priceOff(Game g, BuildingsTemplate t, String... pieces) {
+        List<String> required = List.of(pieces);
+        double cash = t.getCashCost();
+        for (int step = 0; step < 40 && !rejected(g, t).containsAll(required); step++) {
+            cash *= 1.5;
+            t.setCashCost(cash);
         }
-        return !EquipmentFit.fittedForNew(c.game, c.works).contains(ROBOT);
+        return rejected(g, t).containsAll(required);
+    }
+
+    static boolean rejectRobot(Cars c) {
+        c.baseCash = c.works.getCashCost();
+        boolean rejected = priceOff(c.game, c.works, ROBOT);
+        c.rejectedAt = c.works.getCashCost();
+        return rejected;
+    }
+
+    /** The same frozen lot with and without one attached piece, quoted by the native construction door. */
+    private static double attachedInvoice(Game g, BuildingsTemplate t, String piece) {
+        double complete = g.quoteBuildWithFitout(Fitout.without(t, List.of()), 1).total;
+        double bare = g.quoteBuildWithFitout(Fitout.without(t, List.of(piece)), 1).total;
+        return complete - bare;
     }
 
     static final int NO = JobType.NO_DIPLOMA.ordinal();
@@ -227,7 +248,7 @@ public final class NewUnitCheck {
         Game modern = HistoricalLicenceCheck.town("QN1-default", false);
         int templates = 0, choices = 0, proposed = 0, differing = 0;
         for (BuildingsTemplate t : modern.getBuildingManager().getTemplates()) {
-            NewUnit u = NewUnit.of(modern, t);
+            NewUnit u = NewUnit.of(modern, t, 1);
             templates++;
             if (t.hasRecipeChoice()) choices++;
             if (u.proposed()) proposed++;
@@ -237,8 +258,8 @@ public final class NewUnitCheck {
                 !modern.foundedUnfitted() && choices > 0 && templates > choices, templates + " templates, " + choices + " with a choice");
         check("every template's new unit is standing and carries the template's posts, draw, makes and uses",
                 proposed == 0 && differing == 0, proposed + " proposed, " + differing + " differing");
-        check("no game, no template: standing figures and null", NewUnit.of(null, modern.getBuildingManager().getTemplates().get(0)).template()
-                == modern.getBuildingManager().getTemplates().get(0) && NewUnit.of(modern, null) == null, "");
+        check("no game, no template: standing figures and null", NewUnit.of(null, modern.getBuildingManager().getTemplates().get(0), 1).template()
+                == modern.getBuildingManager().getTemplates().get(0) && NewUnit.of(modern, null, 1) == null, "");
 
         JsonObject data = JsonParser.parseString(Files.readString(Path.of("src/main/resources/buildings.json"), StandardCharsets.UTF_8)).getAsJsonObject();
         int blocks = 0, moving = 0, loaded = 0, loadedMoving = 0;
@@ -265,16 +286,19 @@ public final class NewUnitCheck {
     /* ---------------- 2 ---------------- */
 
     static void rejectedRobot(Cars c) throws Exception {
-        section("2. machinery is dear, the new plant needs more hands, and every estimate reads the new plant");
+        section("2. the attached robot's invoice is dear, and the new plant needs more hands");
         Game g = c.game;
         BuildingsTemplate w = c.works;
         double[] wages = Recipes.pricesOf(g).wages();
         priceForBothReaders(g, Good.MACHINERY, .01);
-        NewUnit kept = NewUnit.of(g, w);
+        NewUnit kept = NewUnit.of(g, w, 1);
+        double initialInvoice = attachedInvoice(g, w, ROBOT);
         boolean flips = rejectRobot(c);
-        double priceRejected = c.rejectedAt;
-        check("fixture: stepping machinery from a cent flips the verdict on the robot, kept at a cent and rejected above",
-                flips && StackCrew.opening(g, kept, 1)[NO] == w.getJobs(JobType.NO_DIPLOMA), "rejected at machinery " + priceRejected);
+        double dearInvoice = attachedInvoice(g, w, ROBOT);
+        check("fixture: the original invoice keeps the robot; the dearer delivered invoice drops it",
+                flips && kept.fitted().contains(ROBOT) && initialInvoice > 0 && dearInvoice > initialInvoice
+                        && StackCrew.opening(g, kept, 1)[NO] == w.getJobs(JobType.NO_DIPLOMA),
+                "attached invoice " + initialInvoice + " to " + dearInvoice + ", cash cost " + c.rejectedAt);
         c.actual = whereItRuns(g, w, () -> ranOf(g, w, true));
         Ran fleet = ranOf(g, w, true);
         Sector owner = g.getSectors().automotive();
@@ -289,7 +313,7 @@ public final class NewUnitCheck {
                 fleet.jobs[NO] == modern && c.actual.jobs[NO] == Math.round(modern + extraHands) + transferred && extraHands > 0
                         && lacking.contains(ROBOT) && wages[NO] > 0 && c.stack.getUnfitted(ROBOT) == 0,
                 "fleet " + fleet.jobs[NO] + ", actual " + c.actual.jobs[NO] + ", wage " + wages[NO]);
-        NewUnit unit = NewUnit.of(g, w);
+        NewUnit unit = NewUnit.of(g, w, 1);
         long[] opening = vehicleOpening(c, 1);
         long[] forecast = StackCrew.opening(g, unit, 1);
         check("the proposal keeps the catalogue template and prices the posts the plant adds to hiring",
@@ -351,7 +375,7 @@ public final class NewUnitCheck {
         for (int workers = skilled; workers <= skilled + existing[WageBand.NONE.ordinal()] + 2000 && !boundary; workers += 5) {
             people.restoreWorkforce(workers);
             at = workers;
-            boundary = owner.staffing(NewUnit.standing(w), 1).passes() && !owner.staffing(NewUnit.of(g, w), 1).passes();
+            boundary = owner.staffing(NewUnit.standing(w), 1).passes() && !owner.staffing(NewUnit.of(g, w, 1), 1).passes();
         }
         check("fixture: a staffing pass for the fitted crew and a fail for the proposed crew, arrivals closed",
                 boundary && c.actual.jobs[NO] > w.getJobs(JobType.NO_DIPLOMA), "workforce " + at);
@@ -388,7 +412,7 @@ public final class NewUnitCheck {
     private static long[] hiringWhenAdded(Game g, BuildingsStacks stack, long count) {
         long[] added = new long[JobType.values().length];
         for (JobType job : JobType.values()) added[job.ordinal()] = -stack.getTotalJobs(job);
-        Set<String> missing = rejected(g, stack.getBuilding());
+        Set<String> missing = rejected(g, stack.getBuilding(), count);
         Map<String, Long> previous = Map.copyOf(stack.getUnfittedView());
         stack.increaseQuantity(count);
         try {
@@ -531,8 +555,8 @@ public final class NewUnitCheck {
         // The previously placed order keeps its fitted caster even if one ordered now would leave it off.
         allExcept(g, "");
         at(g, ResearchCatalog.knownFrom("E9"));
-        double machinery = g.getMarkets().get(Good.MACHINERY).getLocalPrice();
-        priceForBothReaders(g, Good.MACHINERY, 1e9);
+        double cash = furnace.getCashCost();
+        priceOff(g, furnace, "continuous-caster");
         run(g);
         stack.startConstruction(1, Fitout.without(furnace, List.of()));
         double[] besideFittedSite = BuildAdvice.needs(g, one);
@@ -557,7 +581,7 @@ public final class NewUnitCheck {
                         + ", site " + siteNo + "/" + siteDip + ", extra " + besideFittedSite[NO] + "/" + besideFittedSite[diploma]);
         stack.removeQuantity(1);
         stack.setUnfitted("continuous-caster", 2);
-        priceForBothReaders(g, Good.MACHINERY, machinery);
+        furnace.setCashCost(cash);
     }
 
     private static double payrollForOtherBands(BuildingsStacks stack, double[] wages, double[] fill) {
@@ -727,7 +751,7 @@ public final class NewUnitCheck {
         check("fixture: a Pulp Mill with no independent changes saved kraft; moved residue prices now prefer groundwood, which uses no residues",
                 mill.getRecipeChanges().isEmpty() && saved.equals("kraft") && fresh.getId().equals("groundwood") && groundwood == 0,
                 saved + " -> " + fresh.getId() + ", groundwood residues " + groundwood);
-        NewUnit unit = NewUnit.of(g, mill);
+        NewUnit unit = NewUnit.of(g, mill, 1);
         check("guard: the new pulp mill keeps kraft's figures (residues 21500, the mill's own), whatever a fresh choice would pick",
                 mill.uses(Good.RESIDUES) == 21500 && unit.uses(Good.RESIDUES) == 21500 && unit.uses(Good.RESIDUES) == mill.uses(Good.RESIDUES)
                         && "kraft".equals(unit.recipeId()) && sameFigures(g, unit, mill) && unit.template() == mill,
@@ -742,9 +766,10 @@ public final class NewUnitCheck {
         allExcept(g, "");
         at(g, Math.max(ResearchCatalog.knownFrom("B1"), ResearchCatalog.knownFrom("B3")));
         BuildingsTemplate branch = g.getBuildingManager().getTemplateByName("Commercial Bank");
+        double catalogueCash = branch.getCashCost();
         HistoricalRecipeCheck.fitted(branch, g.getBuildingManager().getStack(branch));
-        priceForBothReaders(g, Good.MACHINERY, 1e9);
         run(g);
+        priceOff(g, branch, "business-computer", "cash-machine");
         double[] wages = Recipes.pricesOf(g).wages();
         BuildingsStacks stack = g.getBuildingManager().getStack(branch);
         long[] firstCrew = hiringWhenAdded(g, stack, 1);
@@ -753,7 +778,7 @@ public final class NewUnitCheck {
         Bank bank = g.getBank();
         long n = g.getBuildingManager().countByName("Commercial Bank");
         double c = bank.laterBranchCost();
-        Set<String> kept = EquipmentFit.fittedForNew(g, branch);
+        Set<String> kept = EquipmentFit.fittedForNew(g, branch, 1);
         check("fixture: a fitted bank with a branch standing and a cost known; the new branch rejects both machines and hires clerks at positive wages",
                 n >= 1 && bank.getBranches() == n && c > 0 && extra > 0 && !kept.contains("business-computer") && !kept.contains("cash-machine"),
                 n + " branches, C " + c + ", extra clerks " + extra);
@@ -801,6 +826,7 @@ public final class NewUnitCheck {
         long[] jobs = bm.getJobArrayByName("Commercial Bank");
         econ.updateJobFillRate(full);
         econ.updateWages(wages, jobs);
+        priceOff(g, branch, "business-computer", "cash-machine");
         bank.refresh(3, 0, 0, 0, 0, 0);
         double expectedStanding = 14 * wages[NO] + 22 * wages[diploma]
                 + 42 * wages[JobType.COLLEGE_BUSINESS.ordinal()]
@@ -845,6 +871,7 @@ public final class NewUnitCheck {
                 inIsolation[NO] == 18 && inIsolation[diploma] == 1 && inIsolation[college] == 17
                         && near(threshold - standaloneThreshold, addedPayroll - payroll(inIsolation, wages)),
                 inIsolation[NO] + "/" + inIsolation[diploma] + "/" + inIsolation[college]);
+        branch.setCashCost(catalogueCash);
         signedBankCard(g, branch, stack);
     }
 
@@ -859,7 +886,7 @@ public final class NewUnitCheck {
         BuildingManager buildings = g.getBuildingManager();
         BuildingsTemplate store = buildings.getTemplateByName("Convenience Store");
         BuildingsTemplate station = buildings.getTemplateByName("Filling Station");
-        Fitout bankFit = Fitout.of(g, branch), storeFit = Fitout.of(g, store), stationFit = Fitout.of(g, station);
+        Fitout bankFit = Fitout.of(g, branch, 1), storeFit = Fitout.of(g, store, 1), stationFit = Fitout.of(g, station, 1);
         check("fixture: nine computerized branches with one cash machine missing will order a fully fitted tenth",
                 stack.getQuantity() == 9 && stack.getUnfitted("business-computer") == 0
                         && stack.getUnfitted("cash-machine") == 1 && bankFit.without().isEmpty(),
@@ -971,7 +998,7 @@ public final class NewUnitCheck {
             double before = CityNeeds.hires(g, EducationType.COLLEGE, 1);
             int business = JobType.COLLEGE_BUSINESS.ordinal();
             long[] standing = bm.getJobArrayByName(branch.getName());
-            Fitout manual = Fitout.of(g, branch);
+            Fitout manual = Fitout.of(g, branch, 1);
             Fitout fitted = Fitout.without(branch, List.of());
             stack.startConstruction(1, manual);
             double firstPlaces = CityNeeds.hires(g, EducationType.COLLEGE, 1) - before;
@@ -1035,10 +1062,11 @@ public final class NewUnitCheck {
         check("fixture: the standing fabricators can feed the vehicle candidate",
                 g.getSectors().automotive().biggestDrawAllowed(Good.FABRICATED_STEEL, g) >= c.works.uses(Good.FABRICATED_STEEL),
                 supply.getName());
-        check("fixture: the next Vehicle Works rejects the robot", rejectRobot(c), "machinery " + c.rejectedAt);
+        check("fixture: the next Vehicle Works rejects the robot", rejectRobot(c), "cash cost " + c.rejectedAt);
         plannerMargin(g, c.works, false);
         priceForBothReaders(g, Good.MACHINERY, 1000);
         run(g);
+        priceOff(g, machine, "carbide-tools");
         plannerMargin(g, machine, true);
     }
 
@@ -1125,11 +1153,11 @@ public final class NewUnitCheck {
         section("6. with the robot accepted again, the new unit's figures are the template's");
         Game g = c.game;
         BuildingsTemplate w = c.works;
-        priceForBothReaders(g, Good.MACHINERY, .000001);
+        w.setCashCost(c.baseCash);
         run(g);
-        NewUnit unit = NewUnit.of(g, w);
-        check("fixture: machinery cheap again keeps the robot for a new plant, and the unit is resolved, not the template as it stands",
-                EquipmentFit.fittedForNew(g, w).contains(ROBOT) && unit.proposed() && unit.fitted().contains(ROBOT) && w.getJobs(JobType.NO_DIPLOMA) == 100,
+        NewUnit unit = NewUnit.of(g, w, 1);
+        check("fixture: the original invoice keeps the robot again and the quote is resolved",
+                EquipmentFit.fittedForNew(g, w, 1).contains(ROBOT) && unit.proposed() && unit.fitted().contains(ROBOT) && w.getJobs(JobType.NO_DIPLOMA) == 100,
                 "fitted " + unit.fitted());
         check("its figures equal the template's and its template is the same object",
                 unit.template() == w && sameFigures(g, unit, w) && StackCrew.opening(g, unit, 1)[NO] == 100,
@@ -1162,7 +1190,7 @@ public final class NewUnitCheck {
             @Override public String words() { return original.words(); }
         });
         try {
-            Set<String> pieces = EquipmentFit.fittedForNew(g, t);
+            Set<String> pieces = EquipmentFit.fittedForNew(g, t, 1);
             int once = priced[0];
             priced[0] = 0;
             long[] bare = investmentQuote(c);
@@ -1176,17 +1204,17 @@ public final class NewUnitCheck {
             priced[0] = 0;
             try (var held = NewUnit.hold(g)) {
                 long[] first = investmentQuote(c);
-                NewUnit unit = NewUnit.of(g, t);
+                NewUnit unit = NewUnit.of(g, t, 1);
                 long[] second = investmentQuote(c);
                 check("cost and profit agree with bare to the bit on both reads, and share one real equipment pricing",
                         Arrays.equals(first, bare) && Arrays.equals(second, bare) && priced[0] == once && unit.fitted().equals(pieces),
                         "held " + priced[0] + " pricings");
                 check("a nested reader of the same city reuses its proposal and leaves it held",
-                        NewUnit.heldWhile(g, () -> NewUnit.of(g, t)) == unit && NewUnit.of(g, t) == unit, "");
+                        NewUnit.heldWhile(g, () -> NewUnit.of(g, t, 1)) == unit && NewUnit.of(g, t, 1) == unit, "");
                 check("another city prices its own pieces even for the same template object",
-                        EquipmentFit.fittedForNew(other, t).contains(ROBOT) && NewUnit.of(g, t) == unit, "");
+                        EquipmentFit.fittedForNew(other, t, 1).contains(ROBOT) && NewUnit.of(g, t, 1) == unit, "");
                 boolean[] onThread = {false};
-                Thread thread = new Thread(() -> onThread[0] = NewUnit.of(g, t) != unit && Arrays.equals(investmentQuote(c), bare));
+                Thread thread = new Thread(() -> onThread[0] = NewUnit.of(g, t, 1) != unit && Arrays.equals(investmentQuote(c), bare));
                 thread.start();
                 thread.join();
                 check("a simultaneous reader prices its own proposal to the same bits", onThread[0], "");
@@ -1195,21 +1223,21 @@ public final class NewUnitCheck {
                 check("a warm proposal leaves the standing and licence routes on their own figures",
                         Arrays.equals(NewUnit.standingWhile(() -> investmentQuote(c)), standing)
                                 && Arrays.equals(HeldQuotesCheck.licencePricing(() -> investmentQuote(c)), licence), "");
-                NewUnit.standingWhile(() -> EquipmentFit.fittedForNew(g, t));
+                NewUnit.standingWhile(() -> EquipmentFit.fittedForNew(g, t, 1));
                 int standingPriced = priced[0];
-                HeldQuotesCheck.licencePricing(() -> EquipmentFit.fittedForNew(g, t));
+                HeldQuotesCheck.licencePricing(() -> EquipmentFit.fittedForNew(g, t, 1));
                 check("even direct equipment choices inside either pricing use that pricing's inputs",
-                        standingPriced > 0 && priced[0] > standingPriced && NewUnit.of(g, t) == unit, "");
+                        standingPriced > 0 && priced[0] > standingPriced && NewUnit.of(g, t, 1) == unit, "");
             }
 
-            // A writer runs between decisions. Reuse the machinery price already known to flip this fixture.
-            priceForBothReaders(g, Good.MACHINERY, .01);
+            // A writer runs between decisions and restores the original invoice for the attached piece.
+            t.setCashCost(c.baseCash);
             long[] affordable = investmentQuote(c);
             RuntimeException endReading = new RuntimeException("fixture ends a warm reading");
             NewUnit[] warm = {null};
             try {
                 NewUnit.heldWhile(g, () -> {
-                    warm[0] = NewUnit.of(g, t);
+                    warm[0] = NewUnit.of(g, t, 1);
                     check("the next decision refits after the price moves, and the proposal-first quote matches bare to the bit",
                             warm[0].fitted().contains(ROBOT) && !Arrays.equals(affordable, bare)
                                     && Arrays.equals(investmentQuote(c), affordable), "");
@@ -1218,13 +1246,13 @@ public final class NewUnitCheck {
             } catch (RuntimeException ending) {
                 if (ending != endReading) throw ending;
             }
-            priceForBothReaders(g, Good.MACHINERY, c.rejectedAt);
-            NewUnit fresh = NewUnit.of(g, t);
+            t.setCashCost(c.rejectedAt);
+            NewUnit fresh = NewUnit.of(g, t, 1);
             check("the exceptional exit releases the fitted unit before the next writer and read",
                     fresh != warm[0] && !fresh.fitted().contains(ROBOT) && Arrays.equals(investmentQuote(c), bare), "");
         } finally {
             g.setOrderGate(original);
-            priceForBothReaders(g, Good.MACHINERY, c.rejectedAt);
+            t.setCashCost(c.rejectedAt);
         }
     }
 
@@ -1251,7 +1279,7 @@ public final class NewUnitCheck {
         check("the month's investment readers hit warmed equipment proposals", hits[0] > 0,
                 hits[0] + " repeat reads among " + seen.size() + " fitted proposals");
         check("the month's final writing boundary leaves the next equipment read fresh",
-                NewUnit.of(g, c.works) != NewUnit.of(g, c.works), "");
+                NewUnit.of(g, c.works, 1) != NewUnit.of(g, c.works, 1), "");
     }
 
     /* ---------------- 7 and 8 ---------------- */
@@ -1284,7 +1312,7 @@ public final class NewUnitCheck {
         BuildCard.Figures first = BuildCard.of(g, w, null);
         BuildCard.Appraisal appraisal = BuildCard.appraise(g, w);
         BuildCard.Investors summary = BuildCard.investors(g, w);
-        check("the card, the appraisal and the investors keep the catalogue template (machinery cheap: the new unit has the fleet's 100)",
+        check("the card, the appraisal and the investors keep the catalogue template and the new unit has the fleet's 100 hands",
                 first.template() == w && first.newUnit().template() == w && appraisal.template() == w && summary.building().equals(w.getName())
                         && first.posts(JobType.NO_DIPLOMA) == 100 && w.getJobs(JobType.NO_DIPLOMA) == 100,
                 "posts " + first.posts(JobType.NO_DIPLOMA));
@@ -1302,7 +1330,7 @@ public final class NewUnitCheck {
             return bench.buildOrder(w.getName());
         });
         if (bench == null) out.println("  (no held order: the JavaFX toolkit cannot start here - " + down + ")");
-        else check("fixture: the Vehicles page has the catalogue template's card, two dialled up, and the order bar at the fleet's 200 unskilled posts while machinery is cheap",
+        else check("fixture: the Vehicles page has the catalogue template's card, two dialled up, and 200 hands while the robot pays",
                 held != null && held.template() == w && held.button() != null && held.reprice() != null && held.count() != null
                         && KeptCheck.fx(() -> bench.buildBarSays(unskilled(200))), held == null ? "no card" : "");
 
@@ -1331,7 +1359,7 @@ public final class NewUnitCheck {
         boolean flips = rejectRobot(c);
         c.actual = whereItRuns(g, w, () -> ranOf(g, w, true));
         BuildCard.Figures dear = BuildCard.of(g, w, null);
-        check("fixture: machinery dear now rejects the robot; a fresh card of the same template has the actual new crew",
+        check("fixture: the dearer invoice now drops the robot; a fresh card of the same template has the actual new crew",
                 flips && dear.template() == w && dear.newUnit().template() == w && dear.posts(JobType.NO_DIPLOMA) == vehicleOpening(c, 1)[NO]
                         && c.actual.jobs[NO] > w.getJobs(JobType.NO_DIPLOMA) && BuildCard.appraise(g, w).template() == w,
                 "posts " + dear.posts(JobType.NO_DIPLOMA) + ", actual " + c.actual.jobs[NO]);
@@ -1474,7 +1502,7 @@ public final class NewUnitCheck {
         priceForBothReaders(g, Good.MACHINERY, .01);
         run(g);
         Ran fleet = ranOf(g, kiln, false);
-        priceForBothReaders(g, Good.MACHINERY, 1e9);
+        priceOff(g, kiln, "rotary-kiln");
         run(g);
         Set<String> lacking = rejected(g, kiln);
         Ran actual = whereItRuns(g, kiln, () -> ranOf(g, kiln, false));
@@ -1771,7 +1799,7 @@ public final class NewUnitCheck {
         priceForBothReaders(g, Good.MACHINERY, .01);
         run(g);
         Ran fleet = ranOf(g, centre, false);
-        priceForBothReaders(g, Good.MACHINERY, 1e9);
+        priceOff(g, centre, "business-computer");
         run(g);
         Set<String> lacking = rejected(g, centre);
         Ran actual = whereItRuns(g, centre, () -> ranOf(g, centre, false));
@@ -1824,7 +1852,7 @@ public final class NewUnitCheck {
         priceForBothReaders(g, Good.MACHINERY, .01);
         run(g);
         Ran fleet = ranOf(g, coal, false);
-        priceForBothReaders(g, Good.MACHINERY, 1e9);
+        priceOff(g, coal, "steam-turbine", "pulverised-coal");
         run(g);
         Set<String> lacking = rejected(g, coal);
         Ran actual = whereItRuns(g, coal, () -> ranOf(g, coal, false));
@@ -2044,7 +2072,8 @@ public final class NewUnitCheck {
         priceForBothReaders(g, Good.MACHINERY, .01);
         run(g);
         Map<Good, Double> fleetUses = new java.util.EnumMap<>(furnace.goodsUsed()), fleetCut = new java.util.EnumMap<>(camp.goodsMade());
-        priceForBothReaders(g, Good.MACHINERY, 1e9);
+        priceOff(g, furnace, "continuous-caster");
+        priceOff(g, camp, "chainsaw");
         run(g);
         Set<String> furnaceLacks = rejected(g, furnace), campLacks = rejected(g, camp);
         Map<Good, Double> actualUses = whereItRuns(g, furnace, () -> new java.util.EnumMap<>(furnace.goodsUsed()));
@@ -2206,7 +2235,7 @@ public final class NewUnitCheck {
         BuildingsTemplate mixedStore = direct.getBuildingManager().getTemplateByName("Convenience Store");
         BuildingsStacks mixed = direct.getBuildingManager().getStack(mixedStore);
         allExcept(direct, "PB2");
-        priceForBothReaders(direct, Good.MACHINERY, 1e9);
+        priceOff(direct, mixedStore, "barcode-scanner");
         mixed.setUnfitted("barcode-scanner", mixed.getQuantity() / 2);
         run(direct);
         shopWorkers(direct, mixed);
@@ -2216,7 +2245,7 @@ public final class NewUnitCheck {
         elapsed = (System.nanoTime() - start) / 1e6;
         check("a mixed scanner fleet and an unfitted opening return the same answer through a long search",
                 mixed.getUnfitted("barcode-scanner") == mixed.getQuantity() / 2
-                        && !NewUnit.of(direct, mixedStore).fitted().contains("barcode-scanner")
+                        && !NewUnit.of(direct, mixedStore, 1).fitted().contains("barcode-scanner")
                         && mixedLarge == mixedExpected && exhaustiveStaffing(shops, mixedStore, 48),
                 mixedLarge + " vs " + mixedExpected);
         out.printf("   %,d sizes on the half-fitted fleet, %,d staffable in %.3f ms%n", Integer.MAX_VALUE, mixedLarge, elapsed);
