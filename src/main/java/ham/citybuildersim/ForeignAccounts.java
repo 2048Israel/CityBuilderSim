@@ -4002,6 +4002,10 @@ public class ForeignAccounts {
         parityBase *= scale;
         parity   *= scale;
         lastVaultRate *= scale;
+        mintPrice *= scale;
+        mintRate *= scale;
+        moneyBase *= scale;
+        retirableBase *= scale;
         packagesBought *= scale; packageInterest *= scale; packagePrincipal *= scale; packageLosses *= scale; packagesHeld *= scale;
 
         cumulativeBalance *= scale;

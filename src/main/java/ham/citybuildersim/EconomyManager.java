@@ -3016,6 +3016,12 @@ public class EconomyManager {
         steepPricePerSqFt *= scale;
         // ...and the statements' reads at the last push (0.7.75): money moves, square feet and units do not.
         for (double[][] m : debtMovedAtSheet.values()) for (double[] row : m) for (int i = 0; i < row.length; i++) row[i] *= scale;
+        for (double[][] schedule : debtByKind.values()) {
+            scaleArray(schedule[BusinessDebtManager.OWED], scale);
+            scaleArray(schedule[BusinessDebtManager.WITHIN_YEAR], scale);
+            scaleArray(schedule[BusinessDebtManager.WITHIN_FIVE], scale);
+        }
+        for (double[] amounts : interestByKind.values()) scaleArray(amounts, scale);
         for (double[] v : valuedAt.values()) { v[1] *= scale; v[3] *= scale; }
         for (double[] v : valuedByClass.values()) { v[3] *= scale; v[4] *= scale; v[5] *= scale; }
         totalPropertyTax *= scale;
@@ -3070,6 +3076,7 @@ public class EconomyManager {
         equityRaised.replaceAll((k, v) -> v * scale);
         dividendsPaid.replaceAll((k, v) -> v * scale);
         sharesBoughtBack.replaceAll((k, v) -> v * scale);
+        stolen.replaceAll((k, v) -> v * scale);
         depositInterestPaid.replaceAll((k, v) -> v * scale);
         overdraftForgivenBySector.replaceAll((k, v) -> v * scale);
         overdraftForgivenThisMonthBySector.replaceAll((k, v) -> v * scale);

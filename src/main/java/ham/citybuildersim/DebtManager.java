@@ -3876,6 +3876,7 @@ public class DebtManager {
     /** The city's debt book, in the new unit. Rates and premiums do not move. */
     public void redenominate(double scale) {
         overdraft *= scale;
+        advances *= scale;
         unbackedCustodyPaper *= scale;
         GDP *= scale;
         monthlyTaxRevenue *= scale;
@@ -3885,6 +3886,9 @@ public class DebtManager {
         amortisedBooked *= scale;
         upliftBooked *= scale;
         upliftPaidBooked *= scale;
+        accretedForBank *= scale;
+        accretedForCentralBank *= scale;
+        auctionTally.redenominate(scale);
         for (int i = 0; i < interestByKind.length; i++) interestByKind[i] *= scale;
         for (Debt paper : getDebt()) {
             if (paper != null) paper.redenominate(scale);

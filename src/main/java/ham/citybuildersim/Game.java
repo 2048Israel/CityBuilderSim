@@ -25299,13 +25299,25 @@ public class Game {
         denomination.lop(factor);
 
         cash *= scale;
-        constructionShedPoints *= scale;
         lastWriteOff *= scale;
         // ...and the month's sales of scrapped plant's material (0.7.8).
         salvageBySector.replaceAll((k, v) -> v * scale);
         salvageThisMonth.replaceAll(s -> new Salvage(s.seller(), s.building(), s.buildings(), s.units(),
                 s.price() * scale, s.paid() * scale, s.unitsBought(), s.distress()));
         cityCapitalSpending *= scale;
+        totalBuildingCost *= scale;
+        overtimePaidThisMonth *= scale;
+        demolitionSalvageThisMonth *= scale;
+        preparationMoneyBilled *= scale;
+        runWorksMoneyBilled *= scale;
+        bitumenCost *= scale;
+        bitumenImported *= scale;
+        cityMaintenancePaid *= scale;
+        bankMaintenanceDue *= scale;
+        sectorInvested.replaceAll((k, v) -> v * scale);
+        subsidyPaid.replaceAll((k, v) -> v * scale);
+        housingIncomes.replaceAll((k, v) -> v * scale);
+        for (int row = 0; row < rowFeesSettled.length; row++) rowFeesSettled[row] *= scale;
         /*
          * monthlyMaterialImports IS NOT SCALED, and used to be.
          *
@@ -25354,6 +25366,11 @@ public class Game {
         worldBoughtPaper *= scale;
         paperBoughtFromWorld *= scale;
         bankPrincipalRepaidThisMonth *= scale;
+        treasuryOpening *= scale;
+        treasuryClosing *= scale;
+        treasuryRaised *= scale;
+        treasuryRepaid *= scale;
+        treasurySurplus *= scale;
         treasuryRaisedSoFar *= scale;
         retiredGainSoFar *= scale;
         treasuryNotCash *= scale;
@@ -25365,6 +25382,9 @@ public class Game {
         // are money like everything else here; the ceiling's months and the
         // window's penalty are not.
         centralBank.redenominate(scale);
+        centralBankTender *= scale;
+        centralBankRanOff *= scale;
+        pressRoomMet *= scale;
         arrears.replaceAll((key, owed) -> owed * scale);
         arrearsRefusedThisMonth *= scale;  arrearsPaidThisMonth *= scale;
         arrearsRefusedLifetime *= scale;   arrearsPaidLifetime *= scale;
@@ -25442,12 +25462,6 @@ public class Game {
         if (partnerTrade != null) partnerTrade.redenominate(scale);
 
         /*
-         * ...and the derived figures re-struck, so the screens are in the new
-         * money the moment the player closes the dialog rather than a month
-         * later. These are the same refreshers the load path uses: they price
-         * and re-report, they do not run a month.
-         */
-        /*
          * THE CACHED EXCHANGE RATES ARE SCALED, NOT RE-PUSHED.
          *
          * Four modules hold their own copy of the rate so they can price
@@ -25520,6 +25534,7 @@ public class Game {
 
         decisions.record(DecisionLog.CURRENCY, String.format(java.util.Locale.ROOT,
                 "Currency reformed: one new %s for %s old", getCurrency().name(), Formats.INSTANCE.count(factor)));
+        // Post the current debt quote from live revenue in the new unit, as a reload does.
         publishDebtMarket();
         return true;
     }

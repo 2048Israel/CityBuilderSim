@@ -86,6 +86,16 @@ public final class AuctionTally {
     /** The sale last booked, or null for a city that has booked none. */
     public Last lastAuction() { return last; }
 
+    /** The faces sold and asked, in the new unit. */
+    void redenominate(double scale) {
+        faceSold *= scale;
+        faceAsked *= scale;
+        if (last != null) {
+            last = new Last(last.kind(), last.months(), last.stop(), last.tail(), last.cover(),
+                    last.sold() * scale, last.asked() * scale);
+        }
+    }
+
     /** Nothing counted: a new game, and a save from before the tally. */
     public void clear() {
         sales = 0;

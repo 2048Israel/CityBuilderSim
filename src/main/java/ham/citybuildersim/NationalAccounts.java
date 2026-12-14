@@ -1706,6 +1706,7 @@ public class NationalAccounts {
         propertyTax *= scale;  interestExpense *= scale;
         capitalSpending *= scale;  landPurchases *= scale;
         invFood *= scale;  invMaterials *= scale;  invLuxuries *= scale;  invHeld *= scale;
+        for (int i = 0; i < writtenOffAddedBack.length; i++) writtenOffAddedBack[i] *= scale;
 
         /*
          * ...AND THE ROLLING HISTORY, which is ten years of GDP and is what
@@ -1726,6 +1727,7 @@ public class NationalAccounts {
         cityRepairs *= scale;  arrearsPaid *= scale;
         reserveCrudeBought *= scale;  reserveCrudeSold *= scale;
         fuelDuty *= scale;  portDues *= scale;
+        transitFares *= scale;  transitSpending *= scale;
         interestNotCash *= scale;  retiredGain *= scale;  debtExchangeGain *= scale;
         inflationUplift *= scale;  upliftPaid *= scale;
         healthFees *= scale;  healthSpending *= scale;
