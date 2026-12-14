@@ -2207,7 +2207,9 @@ public class BusinessInvestment {
                             * economyManager.getPowerPriceFor(priced.template())))
                     .plus(RecipeChanges.CrewRange.point(priced.getWaterConsumption()
                             * economyManager.getPricePerWaterUnit()));
-            return ceiling.lessRunningCosts(running.minus(feedCredit));
+            OperatingCeiling relevant = owner.refineOpeningEarningsCeiling(priced, BusinessInvestment.this,
+                    lo, hi, ceiling);
+            return relevant.lessRunningCosts(running.minus(feedCredit));
         }
 
         double profitAt(long n) {
@@ -2463,12 +2465,15 @@ public class BusinessInvestment {
         }
 
         /** Every ordinary crew together gives a minimum wait, unless a joined city site can run on overtime. */
-        double waitCarryFloor(long quantity, double annualRate) {
+        double waitCarryFloor(long quantity, long hi, double annualRate, boolean sharedSite) {
             if (orderWaitOutput == null) return 1;
             // The exact quote reads an endless wait when repairs leave no site output, even at a rush site.
             if (output <= 0) return waitCarry(annualRate, Double.MAX_VALUE);
-            return !canWorkOvertime && minimumPoints > 0 && output > 0
-                    ? waitCarry(annualRate, quantity * minimumPoints / output * (1 - 1e-12)) : 1;
+            if (canWorkOvertime || !(minimumPoints > 0)) return 1;
+            double wait = quantity * minimumPoints / output * (1 - 1e-12);
+            if (sharedSite && !EquipmentFit.choosesForOrder(newUnitGame, template))
+                wait = Math.max(wait, buildingManager.orderWaitFloor(template, quantity, hi, minimumPoints, output));
+            return waitCarry(annualRate, wait);
         }
     }
 

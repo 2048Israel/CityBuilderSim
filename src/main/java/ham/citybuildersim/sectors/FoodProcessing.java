@@ -384,7 +384,7 @@ public final class FoodProcessing extends Sector {
         BuildingsTemplate t = u == null ? null : u.template();
         if (markets == null || t == null) return 0;
 
-        FoodMargin margin = foodMargin(u, n);
+        FoodMargin margin = foodMargin(u, n, n);
         double rate = plannedRate(u);
         return margin.beforeRate() * rate
                 - order.runningCosts() - n * plans.standingCostOf(this, t) - margin.vat();
@@ -393,14 +393,37 @@ public final class FoodProcessing extends Sector {
     @Override
     public BusinessInvestment.OperatingCeiling openingEarningsCeiling(NewUnit u, BusinessInvestment plans) {
         if (markets == null) return null;
-        FoodMargin margin = foodMargin(u, 1);
-        return new BusinessInvestment.OperatingCeiling(plans.marginAtMost(this, u, margin.beforeRate()),
-                plans.standingCostOf(this, u.template()), 0, 0);
+        return refineOpeningEarningsCeiling(u, plans, 1, 1, null);
     }
 
-    private record FoodMargin(double beforeRate, double vat) {}
+    @Override
+    public BusinessInvestment.OperatingCeiling refineOpeningEarningsCeiling(NewUnit u, BusinessInvestment plans,
+            long lo, long hi, BusinessInvestment.OperatingCeiling ceiling) {
+        if (lo == 1 && hi == 1 && ceiling != null) return ceiling;
+        // The local share and its premium over exports both fall with count.
+        // Input expense and credits per building stay fixed, so VAT per
+        // building also falls. Use the favorable ends for the range.
+        FoodMargin bounds = foodMargin(u, lo, hi);
+        double rounding = bounds.rounding();
+        double margin = plans.marginAtMost(this, u, (bounds.beforeRate() + rounding) / lo);
+        double vat = (bounds.vat() - rounding) / hi;
+        double standing = ceiling == null ? plans.standingCostOf(this, u.template()) : ceiling.standing();
+        return new BusinessInvestment.OperatingCeiling(Math.nextUp(margin), standing, Math.max(0, Math.nextDown(vat)), 0);
+    }
 
-    private FoodMargin foodMargin(NewUnit u, long count) {
+    private static final double OPENING_MARGIN_ROUNDING = 32.0 * Good.values().length;
+    private record FoodMargin(double revenue, double inputs, double tax, double credit) {
+        double beforeRate() { return revenue - inputs; }
+        double vat() { return Math.max(0, tax - credit); }
+        double rounding() {
+            // Round at the scale of the gross terms before subtracting two
+            // nearly equal values. Only a few operations per recipe line.
+            double scale = Math.max(Math.abs(revenue) + Math.abs(inputs), Math.abs(tax) + Math.abs(credit));
+            return OPENING_MARGIN_ROUNDING * Math.ulp(scale);
+        }
+    }
+
+    private FoodMargin foodMargin(NewUnit u, long count, long taxCount) {
         double revenue = 0, localSales = 0;
         for (java.util.Map.Entry<Good, Double> e : u.goodsMade().entrySet()) {
             Good g = e.getKey();
@@ -418,7 +441,12 @@ public final class FoodProcessing extends Sector {
             double atHome = Math.min(made, Math.max(0, demand - running));
             double abroad = g.exportable() ? made - atHome : 0;
             revenue += atHome * settled + abroad * lo;
-            localSales += atHome * settled;
+            if (taxCount == count) localSales += atHome * settled;
+            else {
+                double taxMade = taxCount * e.getValue(), taxSupply = running + taxMade;
+                double taxPosition = demand + taxSupply > 0 ? demand / (demand + taxSupply) : .5;
+                localSales += Math.min(taxMade, Math.max(0, demand - running)) * (lo + (hi - lo) * taxPosition);
+            }
         }
 
         double inputs = 0, credited = 0;
@@ -440,12 +468,13 @@ public final class FoodProcessing extends Sector {
             double served = m.getLocalFilled() + m.getImported();
             double localShare = served > 0 ? m.getLocalFilled() / served : 0;
             if (tax != null && supplier != null) {
-                credited += bill * localShare * tax.effectiveSalesRate(supplier);
+                double taxBill = count == taxCount ? bill : taxCount * e.getValue() * m.getLocalPrice();
+                credited += taxBill * localShare * tax.effectiveSalesRate(supplier);
             }
         }
 
-        double vat = tax == null ? 0 : Math.max(0, localSales * tax.effectiveSalesRate(this) - credited);
-        return new FoodMargin(revenue - inputs, vat);
+        double outputTax = tax == null ? 0 : localSales * tax.effectiveSalesRate(this);
+        return new FoodMargin(revenue, inputs, outputTax, credited);
     }
 
     /* ------------------------------------------------------------ the screen */

@@ -7505,6 +7505,56 @@ public class BuildingManager {
         return BuildersShort.multiplier(a.fromMonths(), a.stepMonths(), n, a.thresholdMonths(), a.share());
     }
 
+    /**
+     * Lower scarcity multiple for a fixed fit throughout a count interval.
+     * The first foreign share is a ratio of two sums of fixed site weights plus
+     * this order's points times constant prices, so its extrema are at the ends.
+     */
+    double orderPriceFloor(ForeignTerms terms, Fitout fit, long low, long high) {
+        if (terms == null || fit.points() <= 0) return 1;
+        BuildingsTemplate template = fit.template();
+        OrderAbroad first = abroadOfOrder(terms, fit.points(), low, template);
+        OrderAbroad last = low == high ? first : abroadOfOrder(terms, fit.points(), high, template);
+        if (low == high) return orderPriceMultiplier(first, low);
+        double from = first.fromMonths(), step = first.stepMonths();
+        double early = Math.min(first.thresholdMonths(), last.thresholdMonths());
+        double late = Math.max(first.thresholdMonths(), last.thresholdMonths());
+        double leastHome = BuildersShort.homeUnits(from, step, low, early);
+        double mostHome = BuildersShort.homeUnits(from, step, high, late);
+        // The guaranteed foreign share grows with both its first price and the
+        // book it serves. Count only work abroad even under the latest threshold.
+        double away = Math.max(0, low - mostHome);
+        double month = BuildersShort.foreignMonth(foreignBookPoints() + away * fit.points(), late, largestDepotPoints());
+        double share = BuildersShort.excessAt(BuildersShort.premium(early), month + control.abroadMonth(), terms.output());
+        // Both guaranteed costs are totals for the whole interval. The unknown
+        // work costs at least zero and is left out. Domestic work is priced
+        // by the same sum/integral; check both sides of their crossover.
+        long full = (long) Math.floor(leastHome);
+        double home = full * BuildersShort.meanPremium(from, step, full)
+                + (leastHome - full) * BuildersShort.premium(from + full * step);
+        long integrated = BuildersShort.EXACT_SUM_MOST + 1;
+        if (full < integrated && mostHome >= integrated)
+            home = Math.min(home, integrated * BuildersShort.meanPremium(from, step, integrated));
+        double floor = 1 + (home + away * share) / high;
+        return Double.isFinite(floor) ? Math.max(1, floor * (1 - 1e-12)) : 1;
+    }
+
+    /** Even the largest eligible crew share in the range must finish the
+     * points already on the site and the smallest order in the range. */
+    double orderWaitFloor(BuildingsTemplate t, long lo, long hi, double points, double output) {
+        if (addsToTheBuilders(t) || firstOn(null, 0)) return 0;
+        BuildingsStacks stack = getStack(t);
+        double ahead = stack == null || stack.getUnderConstruction() <= 0 ? 0
+                : Math.max(0, stack.pointsOnSite() - stack.getConstructionProgress());
+        double owed = ahead + hi * points;
+        if (!(owed > 0)) return 0;
+        // Under weighted water filling, increasing a site's weight leaves
+        // every other site's allocation unchanged or lower, including sites
+        // capped by a build time. Its own share cannot fall.
+        double extra = hi * (points - t.getConstructionPoints());
+        return ruleWait(t, hi, extra, output) * ((ahead + lo * points) / owed) * (1 - 1e-12);
+    }
+
     /** Points still owed on the builders' own sites served first (buildersOwnOnSite()): buildings on site over their points, less progress, as basePricePerPoint() counts each stack. */
     public double buildersOwnOwed() {
         if (!buildersFirstOn) return 0;

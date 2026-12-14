@@ -7968,7 +7968,7 @@ public class Game {
     private PaidInvoiceFloor paidInvoiceFloor(BuildingsTemplate t) {
         GoodsMarket materials = getMarkets().get(Good.MATERIALS);
         double plantNet = materials.getLocalPrice() * (1 - Math.max(0, Math.min(TaxPolicy.MAX_INCOME_TAX, plantSalesRate())));
-        return new PaidInvoiceFloor(buildingManager.nonMaterialFloor(Fitout.fromFitted(t, java.util.Set.of())),
+        return new PaidInvoiceFloor(t, buildingManager.nonMaterialFloor(Fitout.fromFitted(t, java.util.Set.of())),
                 Math.min(plantNet, materials.importPrice()), t.constructionMaterials,
                 buildingManager.getConstructionMaterials(), t.getLandSqFt(), landManager.groundPriceFloor(t.getSector()));
     }
@@ -7976,10 +7976,17 @@ public class Game {
     private final class PaidInvoiceFloor {
         private final double shell, material, needs, yard, area;
         private final LandManager.GroundPriceFloor ground;
+        private final Fitout fixedFit;
+        private final BuildingManager.ForeignTerms foreign;
+        private final double fixedShell;
         private long checks;
 
-        PaidInvoiceFloor(double shell, double material, double needs, double yard, double area,
+        PaidInvoiceFloor(BuildingsTemplate template, double shell, double material, double needs, double yard, double area,
                          LandManager.GroundPriceFloor ground) {
+            fixedFit = !EquipmentFit.choosesForOrder(Game.this, template) && landManager.isFlatOnly()
+                    && ground.share() >= 0 && !Ports.isPort(template) ? Fitout.of(Game.this, template, 1) : null;
+            fixedShell = fixedFit == null ? Double.NaN : buildingManager.nonMaterialCost(fixedFit);
+            foreign = fixedShell >= 0 ? buildingManager.foreignTerms() : null;
             this.shell = shell;
             this.material = material;
             this.needs = needs;
@@ -7996,6 +8003,23 @@ public class Game {
             // weighted price, using up the sector's free zone first. Every term is nondecreasing in n.
             double bill = economyManager.withBuildersTax(n * shell + Math.max(0, n * needs - yard) * material);
             return Math.max(0, Math.nextDown((bill + ground.cost(n * area)) * (1 - 1e-12)));
+        }
+
+        double scarcity(long lo, long hi) {
+            return fixedShell >= 0 ? buildingManager.orderPriceFloor(foreign, fixedFit, lo, hi) : 1;
+        }
+
+        double within(long lo, long hi, double scarcity) {
+            double original = at(lo);
+            if (!(fixedShell >= 0)) return original;
+            Markets.Draw draw = getMarkets().quote(Good.MATERIALS, Math.max(0, lo * needs - yard), getSectors());
+            double localNet = draw.localCost() * (1 - Math.max(0, Math.min(TaxPolicy.MAX_INCOME_TAX, plantSalesRate())));
+            // Fixed positive-price lines total at least their draw/area at lo:
+            // yard then local stock then imports, and flat ground with a zone
+            // discount (GroundPriceFloor). Special works and equipment only add.
+            double bill = economyManager.withBuildersTax(lo * fixedShell * scarcity + localNet + draw.importCost());
+            double tightened = Math.nextDown((bill + ground.cost(lo * area)) * (1 - 1e-12));
+            return Math.max(original, tightened);
         }
 
         boolean valid() {
@@ -8017,7 +8041,22 @@ public class Game {
             return !Double.isFinite(minimum) || minimum - cash <= Math.max(room, SHORTFALL_DUST * Math.max(1, minimum));
         };
         // Most retries are already below this bound. Only bisect when the next count is certainly too dear.
-        return mayPay.test(quantity) ? quantity : largestMonotoneSlice(1, quantity - 1, mayPay);
+        long bound = mayPay.test(quantity) ? quantity : largestMonotoneSlice(1, quantity - 1, mayPay);
+        return largestWithinBudget(1, bound, cash, room, floor);
+    }
+
+    private long largestWithinBudget(long lo, long hi, double cash, double room, PaidInvoiceFloor floor) {
+        if (lo > hi || !(floor.fixedShell >= 0)) return hi;
+        double minimum = floor.within(lo, hi, floor.scarcity(lo, hi));
+        if (Double.isFinite(minimum) && minimum - cash > SHORTFALL_DUST * Math.max(1, minimum)
+                && !BusinessDebtManager.Plan.covers(room, grossedForFee(minimum - cash)))
+            return lo - 1;
+        // First try the largest count. A partition whose lower quote rules out
+        // the whole part is never submitted at the lender's door.
+        if (lo == hi) return hi;
+        long mid = lo + (hi - lo) / 2;
+        long above = largestWithinBudget(mid + 1, hi, cash, room, floor);
+        return above > mid ? above : largestWithinBudget(lo, mid, cash, room, floor);
     }
 
     /* =====================================================================
@@ -8255,7 +8294,7 @@ public class Game {
                     // The per-unit material after the yard, the cost after spreading the till, and the wait floor only rise.
                     // The rate floor can only rise when the minimum loan outgrows the bond's funding room.
                     SliceFloor fixedFloor = floor;
-                    long couldCarry = largestMonotoneSlice(1, quantity, n -> !(fixedFloor.interestPerUnit(n) > fixedProfit));
+                    long couldCarry = largestMonotoneSlice(1, quantity, n -> !(fixedFloor.interestPerUnit(n, n) > fixedProfit));
                     if (couldCarry < quantity) exclude(couldCarry + 1, quantity);
                     quantity = couldCarry;
                     floor = null;
@@ -8272,7 +8311,7 @@ public class Game {
                 return countdown(lo, hi);
             }
             // Until a prime refusal is witnessed, the floor includes both market and prime.
-            if (floor != null && floor.interestPerUnit(lo) > earns.upperPerUnit(lo, hi)) return exclude(lo, hi);
+            if (floor != null && floor.interestPerUnit(lo, hi) > earns.upperPerUnit(lo, hi)) return exclude(lo, hi);
             if (decision.hasStaffingGate() && (atPrime && unstaffed || borrowing)
                     && !decision.mayStaff(lo, hi, staffing())) {
                 if (atPrime && unstaffed) return exclude(lo, hi);
@@ -8323,26 +8362,36 @@ public class Game {
                 rateRounding = 4 * Math.max(Math.ulp(loanFloor), Math.ulp(bondFloor));
             }
 
-            double interestPerUnit(long n) {
+            double interestPerUnit(long n, long hi) {
                 // Bound the cost before subtracting the till, which can be close to the cost of the order.
                 double unitCost;
+                double loanMinimum = 0;
+                double scarcity = 1;
                 if (earns.hasFixedProfit()) {
                     unitCost = Math.nextDown(businessInvestment.orderCostPerUnitFloor(decision.template, n) * (1 - 1e-12));
                 } else {
                     PaidInvoiceFloor floor = paidCostFloor();
                     if (!floor.valid()) return Double.NEGATIVE_INFINITY;
-                    // Yard stock and discounted ground per unit can only fall as the order grows.
-                    unitCost = Math.nextDown(floor.at(n) / n);
+                    // Each member has at least this whole invoice, divided
+                    // by no more than hi buildings. Keep the old unit floor
+                    // when dividing by hi would unnecessarily loosen it.
+                    scarcity = floor.scarcity(n, hi);
+                    double minimum = floor.within(n, hi, scarcity);
+                    loanMinimum = Math.nextDown(minimum - cash);
+                    unitCost = Math.nextDown(Math.max(floor.at(n) / n, minimum / hi));
                 }
                 double on = wholeCost ? unitCost : Math.nextDown(unitCost - Math.nextUp(Math.max(0, cash) / n));
                 if (!(on > 0)) return Double.NEGATIVE_INFINITY;
                 double minimumLoan = Math.nextDown(Math.nextDown(unitCost * n) - cash);
-                double rate = BusinessDebtManager.Plan.covers(Math.nextUp(lendingCap), minimumLoan) ? bondFloor : loanFloor;
+                double riskFloor = earns.hasFixedProfit() ? loanFloor
+                        : credit.projectRateFloor(decision.sector, Math.max(loanMinimum, minimumLoan));
+                double rate = BusinessDebtManager.Plan.covers(Math.nextUp(lendingCap), Math.max(loanMinimum, minimumLoan))
+                        ? Math.min(riskFloor, bondFloor) : riskFloor;
                 if (!atPrime) rate = Math.min(rate, prime);
                 // The actual blended rate can round below the smaller of its two component rates.
                 rate -= rateRounding;
                 if (!(businessInvestment.realTestRate(rate) > 0)) return Double.NEGATIVE_INFINITY;
-                double carry = costs.waitCarryFloor(n, rate);
+                double carry = costs.waitCarryFloor(n, hi, rate, !earns.hasFixedProfit()) * scarcity;
                 double hurdle = businessInvestment.interestHurdle(on * carry, rate);
                 return Math.nextDown(hurdle * (1 - 1e-12));
             }

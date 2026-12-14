@@ -4560,6 +4560,12 @@ public abstract class Sector implements Shipper {
         return maker - order.count() * ham.citybuildersim.sectors.ProcessingSector.cityLegs(t, rate, legPrice());
     }
 
+    /** Tighten the sector's opening margin bound for the candidate range, if possible. */
+    public BusinessInvestment.OperatingCeiling refineOpeningEarningsCeiling(NewUnit unit, BusinessInvestment plans,
+            long lo, long hi, BusinessInvestment.OperatingCeiling ceiling) {
+        return ceiling;
+    }
+
     /** A sector may supply proved bounds for its earnings expression at varying opening quantities. */
     public BusinessInvestment.OperatingCeiling openingEarningsCeiling(NewUnit unit, BusinessInvestment plans) {
         return null;

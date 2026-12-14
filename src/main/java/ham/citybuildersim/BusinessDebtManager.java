@@ -1112,6 +1112,15 @@ public class BusinessDebtManager {
         return priceSector(sector, Math.max(0, amount), Math.max(0, amount));
     }
 
+    /** A project adds the same amount to debt and assets, so its leverage
+     * tends monotonically to one. The cheaper endpoint floors every larger loan. */
+    double projectRateFloor(String sector, double minimum) {
+        double riskAtOne = expectedLossSpread(1);
+        double atOne = new QuoteParts(primeRate, riskAtOne, recordSurcharge(sector),
+                getConcentrationCharge(sector)).rate();
+        return Math.min(projectRate(sector, Math.max(0, minimum)), atOne);
+    }
+
     /**
      * ...and the leverage that loan is priced at: the last quarter's
      * statements with the deal on top, the building counted. With no
