@@ -1,4 +1,4 @@
-# SavedHistory.java - 658 lines · 53 methods · 0 constants · model
+# SavedHistory.java - 672 lines · 55 methods · 0 constants · model
 
 `ham/citybuildersim/SavedHistory.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -6,7 +6,7 @@
 > WHY: matching month numbers cannot identify a city, and a fresh writer must rediscover
 > unsafe destination history without loading its hundreds of series into the live model.
 
-**Uses:** [GameFiles](GameFiles.md) (21), [HistorySave](HistorySave.md) (16), [DataSave](DataSave.md) (8), [SaveConversions](SaveConversions.md) (7), [SavedTimeline](SavedTimeline.md) (6), [Recording](Recording.md) (5), [CityCalendar](CityCalendar.md) (3), [Game](Game.md) (1)
+**Uses:** [GameFiles](GameFiles.md) (21), [HistorySave](HistorySave.md) (16), [DataSave](DataSave.md) (8), [SavedTimeline](SavedTimeline.md) (7), [SaveConversions](SaveConversions.md) (7), [Recording](Recording.md) (5), [CityCalendar](CityCalendar.md) (3), [Game](Game.md) (1)
 
 **Used by (9):** [DataSave](DataSave.md), [Game](Game.md), [GameFiles](GameFiles.md), [Inbox](Inbox.md), [Recording](Recording.md), [ReplayCheck](ReplayCheck.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveConversions](SaveConversions.md), [SavedTimeline](SavedTimeline.md)
 
@@ -30,7 +30,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 19 | 640 | **type** `final class SavedHistory` | Ownership and time bounds of a saved history, independently of a successful pair write. |
+| 19 | 654 | **type** `final class SavedHistory` | Ownership and time bounds of a saved history, independently of a successful pair write. |
 | 20 | 1 | `private SavedHistory()` |  |
 | 22 | 4 | `static boolean owned(String cityId, String cityToken, String historyId, String historyToken)` |  |
 | 27 | 4 | `static boolean owned(DataSave city, HistorySave history)` |  |
@@ -78,17 +78,19 @@
 | 477 | 1 | `Reference earlier()` _(in SavedHistory.Recovery)_ |  |
 | 480 | 3 | `static Selection select(GameFiles files, int slot, DataSave city, Reference source) throws IOException` |  |
 | 484 | 3 | `static Selection select(GameFiles files, int slot, DataSave city, Reference source, int throughMonth) throws IOException` |  |
-| 488 | 38 | `private static Selection select(GameFiles files, int slot, DataSave city, Reference source, int throughMonth, java.util.Set<Pat...` |  |
-| 528 | 5 | `private static List<Reference> orderedAlternatives(java.util.Collection<Reference> references)` | Keep every exact byte generation, with the most complete graph first for the singular compatibility door. |
-| 535 | 13 | `private static java.util.Set<String> oldSchemaHashes(List<Path> candidates) throws IOException` | Index exact old-schema raw digests once; a generation scan must not rescan its directory for every candidate. |
-| 549 | 9 | `private static Reference nativeCandidate(Path candidate, java.util.Set<String> oldSchemaHashes) throws IOException` |  |
-| 560 | 4 | `static Recovery recover(GameFiles files, int slot, DataSave city, Reference source, HistorySave parsedSource, int throughMonth)...` | A readable axis can still hide a bad observation type; try the next proven generation. |
-| 565 | 28 | `static Recovery recover(GameFiles files, int slot, DataSave city, Reference source, HistorySave parsedSource, int throughMonth,...` |  |
-| 594 | 10 | `static boolean better(Metadata candidate, Metadata current)` |  |
-| 606 | 3 | `static boolean checkReplacement(Path file, Path incoming, boolean gzip) throws IOException` | Refuse loss before rotating either generation; a short current must never erase a longer backup. |
-| 610 | 3 | **type** `interface TrimPermission` |  |
-| 611 | 1 | `boolean allows(Path priorFile, Metadata next, Metadata prior) throws IOException` _(in SavedHistory.TrimPermission)_ |  |
-| 614 | 21 | `static boolean checkReplacement(Path file, Path incoming, boolean gzip, TrimPermission trim) throws IOException` |  |
-| 636 | 6 | `static Metadata optional(Path file, boolean gzip) throws IOException` |  |
-| 644 | 14 | `static boolean destinationNeedsPreservation(Path city, Path history) throws IOException` | The destination's old bytes, never a Save As job's incoming identity, decide preservation. |
+| 488 | 43 | `private static Selection select(GameFiles files, int slot, DataSave city, Reference source, int throughMonth, java.util.Set<Pat...` |  |
+| 533 | 5 | `private static List<Reference> orderedAlternatives(java.util.Collection<Reference> references)` | Keep every exact byte generation, with the most complete graph first for the singular compatibility door. |
+| 540 | 13 | `private static java.util.Set<String> oldSchemaHashes(List<Path> candidates) throws IOException` | Index exact old-schema raw digests once; a generation scan must not rescan its directory for every candidate. |
+| 554 | 9 | `private static Reference nativeCandidate(Path candidate, java.util.Set<String> oldSchemaHashes) throws IOException` |  |
+| 565 | 4 | `static Recovery recover(GameFiles files, int slot, DataSave city, Reference source, HistorySave parsedSource, int throughMonth)...` | A readable axis can still hide a bad observation type; try the next proven generation. |
+| 570 | 28 | `static Recovery recover(GameFiles files, int slot, DataSave city, Reference source, HistorySave parsedSource, int throughMonth,...` |  |
+| 599 | 10 | `static boolean better(Metadata candidate, Metadata current)` |  |
+| 611 | 3 | `static boolean checkReplacement(Path file, Path incoming, boolean gzip) throws IOException` | Refuse loss before rotating either generation; a short current must never erase a longer backup. |
+| 615 | 3 | **type** `interface TrimPermission` |  |
+| 616 | 1 | `boolean allows(Path priorFile, Metadata next, Metadata prior) throws IOException` _(in SavedHistory.TrimPermission)_ |  |
+| 619 | 3 | `static boolean checkReplacement(Path file, Path incoming, boolean gzip, TrimPermission trim) throws IOException` |  |
+| 624 | 3 | `static boolean checkReplacement(Path file, Metadata next, boolean gzip, TrimPermission trim) throws IOException` | The native bundle checks the exact owned history metadata before replacing its city. |
+| 628 | 21 | `private static boolean checkReplacement(Path file, Metadata next, Path incoming, boolean gzip, TrimPermission trim) throws IOEx...` |  |
+| 650 | 6 | `static Metadata optional(Path file, boolean gzip) throws IOException` |  |
+| 658 | 14 | `static boolean destinationNeedsPreservation(Path city, Path history) throws IOException` | The destination's old bytes, never a Save As job's incoming identity, decide preservation. |
 

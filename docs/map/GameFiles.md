@@ -1,4 +1,4 @@
-# GameFiles.java - 1,188 lines · 88 methods · 15 constants · model
+# GameFiles.java - 1,222 lines · 91 methods · 15 constants · model
 
 `ham/citybuildersim/GameFiles.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -41,7 +41,7 @@
 > process dies mid-write, the worst case is a stray .tmp file and a save that is
 > one autosave old, instead of a truncated file that loads as a corrupt city.
 
-**Uses:** [SavedHistory](SavedHistory.md) (14), [Recording](Recording.md) (8), [SavedTimeline](SavedTimeline.md) (4), [SaveConversions](SaveConversions.md) (3), [DataSave](DataSave.md) (3), [SaveHeader](SaveHeader.md) (2), [Game](Game.md) (2), [TempDirs](TempDirs.md) (1), [GameLog](GameLog.md) (1)
+**Uses:** [SavedHistory](SavedHistory.md) (16), [Recording](Recording.md) (8), [SavedTimeline](SavedTimeline.md) (5), [SaveConversions](SaveConversions.md) (3), [DataSave](DataSave.md) (3), [SaveHeader](SaveHeader.md) (2), [Game](Game.md) (2), [TempDirs](TempDirs.md) (1), [GameLog](GameLog.md) (1), [HistorySave](HistorySave.md) (1)
 
 **Used by (283):** [AgricultureCheck](AgricultureCheck.md), [AlertsCheck](AlertsCheck.md), [ArrivalMixCheck](ArrivalMixCheck.md), [AshbourneCheck](AshbourneCheck.md), [AuctionCheck](AuctionCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [BankRulesCheck](BankRulesCheck.md), [BankStanceCheck](BankStanceCheck.md), [BasketYearCheck](BasketYearCheck.md), [BondCheck](BondCheck.md), [BondPremiumCheck](BondPremiumCheck.md), [BooksPanelCheck](BooksPanelCheck.md), [BorrowScreenCheck](BorrowScreenCheck.md), [BridgeCheck](BridgeCheck.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCardCheck](BuildCardCheck.md), [BuildMenuCheck](BuildMenuCheck.md), [BuildingStackCheck](BuildingStackCheck.md), [BusinessServicesCheck](BusinessServicesCheck.md), [BuybackCheck](BuybackCheck.md), [CalendarCheck](CalendarCheck.md), [CallCheck](CallCheck.md), [CapitalFlowCheck](CapitalFlowCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [CarCheck](CarCheck.md), [CardCheck](CardCheck.md), [CarryTradeCheck](CarryTradeCheck.md), [CausesOfDeathCheck](CausesOfDeathCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankCostCheck](CentralBankCostCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralBankStatementCheck](CentralBankStatementCheck.md), [ChainViewCheck](ChainViewCheck.md), [ChartCheck](ChartCheck.md), [ChildcareCheck](ChildcareCheck.md), [CityBuilderSim](CityBuilderSim.md), [ClockCheck](ClockCheck.md), [CoalMiningCheck](CoalMiningCheck.md), [ConsoleBench](ConsoleBench.md), [ConstructionControlCheck](ConstructionControlCheck.md), [ConstructionPageCheck](ConstructionPageCheck.md), [ConstructionTrapCheck](ConstructionTrapCheck.md), [CopperBufferCheck](CopperBufferCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefiningCheck](CopperRefiningCheck.md), [CpiCoverageFinding](CpiCoverageFinding.md), [CpiReferenceFinding](CpiReferenceFinding.md), [CreditCheck](CreditCheck.md), [CreditCrunchCheck](CreditCrunchCheck.md), [CrimeCheck](CrimeCheck.md), [CurrencyCheck](CurrencyCheck.md), [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [CurveCheck](CurveCheck.md), [DataSave](DataSave.md), [DeathCareFirstCheck](DeathCareFirstCheck.md), [DeathRecordCheck](DeathRecordCheck.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DemoCapCheck](DemoCapCheck.md), [DenominationCheck](DenominationCheck.md), [DeterminismCheck](DeterminismCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [DistressBleedCheck](DistressBleedCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [ER1Check](ER1Check.md), [EarthFoundingCheck](EarthFoundingCheck.md), [EducationCheck](EducationCheck.md), [EquipmentCheck](EquipmentCheck.md), [EquityCheck](EquityCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [ExchangeCheck](ExchangeCheck.md), [ExchangeRateCheck](ExchangeRateCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [FarmlandReserveCheck](FarmlandReserveCheck.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FirstHourCheck](FirstHourCheck.md), [FitoutCheck](FitoutCheck.md), [FittingCheck](FittingCheck.md), [FloatLinkCheck](FloatLinkCheck.md), [FollowBench](FollowBench.md), [FoodIndustryCheck](FoodIndustryCheck.md), [FoodProcessingCheck](FoodProcessingCheck.md), [ForeignCheck](ForeignCheck.md), [ForeignChoiceCheck](ForeignChoiceCheck.md), [ForeignCrewsCheck](ForeignCrewsCheck.md), [ForeignDebtCheck](ForeignDebtCheck.md), [ForestryCheck](ForestryCheck.md), [Forms1900Check](Forms1900Check.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [FoundingYardCheck](FoundingYardCheck.md), [FrameCheck](FrameCheck.md), [FreightViewCheck](FreightViewCheck.md), [FundCheck](FundCheck.md), [FundLedgerCheck](FundLedgerCheck.md), [FundingPageCheck](FundingPageCheck.md), [Game](Game.md), [GameLog](GameLog.md), [GamePrefs](GamePrefs.md), [GapOrderCheck](GapOrderCheck.md), [GdpCheck](GdpCheck.md), [GoldMiningCheck](GoldMiningCheck.md), [GoldStandardCheck](GoldStandardCheck.md), [GovernmentPlayerCheck](GovernmentPlayerCheck.md), [GovernmentViewCheck](GovernmentViewCheck.md), [GroceryCheck](GroceryCheck.md), [GroundInputCheck](GroundInputCheck.md), [GroundSkipCheck](GroundSkipCheck.md), [HarbourRenders](HarbourRenders.md), [HaulageCheck](HaulageCheck.md), [HealthCheck](HealthCheck.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HistoryCheck](HistoryCheck.md), [HistorySave](HistorySave.md), [HistoryScreen](HistoryScreen.md), [HoldersCheck](HoldersCheck.md), [HomeMarketCheck](HomeMarketCheck.md), [HomePowerCheck](HomePowerCheck.md), [HomeRailCheck](HomeRailCheck.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HouseholdMemoryCheck](HouseholdMemoryCheck.md), [HouseholdStageCheck](HouseholdStageCheck.md), [HousingCheck](HousingCheck.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingDoorCheck](HousingDoorCheck.md), [HousingInventoryCheck](HousingInventoryCheck.md), [HousingMarketCheck](HousingMarketCheck.md), [HousingViewCheck](HousingViewCheck.md), [HungerCheck](HungerCheck.md), [HydroCheck](HydroCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [Inbox](Inbox.md), [InboxCheck](InboxCheck.md), [IndustryViewCheck](IndustryViewCheck.md), [InfrastructureCheck](InfrastructureCheck.md), [InterestAbroadCheck](InterestAbroadCheck.md), [InvestCheck](InvestCheck.md), [IslandLinkCheck](IslandLinkCheck.md), [IssueCapCheck](IssueCapCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [KeptPaperFixture](KeptPaperFixture.md), [KeptTimingCheck](KeptTimingCheck.md), [LabourCheck](LabourCheck.md), [LandCheck](LandCheck.md), [LandClassCheck](LandClassCheck.md), [LandClassRenders](LandClassRenders.md), [LandNationsCheck](LandNationsCheck.md), [LandlordPortCheck](LandlordPortCheck.md), [LandmassCheck](LandmassCheck.md), [LargeExposureCheck](LargeExposureCheck.md), [LaunchNoteCheck](LaunchNoteCheck.md), [LongPlaytest](LongPlaytest.md), [LuxuryRetailCheck](LuxuryRetailCheck.md), [ManufacturingCheck](ManufacturingCheck.md), [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [MarketClearCheck](MarketClearCheck.md), [MaterialsCheck](MaterialsCheck.md), [MiningCheck](MiningCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [MonetaryCheck](MonetaryCheck.md), [MoneyDatesCheck](MoneyDatesCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [MoneySignCheck](MoneySignCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [MortgageCheck](MortgageCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [NewGameCheck](NewGameCheck.md), [NewUnitCheck](NewUnitCheck.md), [Notice](Notice.md), [OilCheck](OilCheck.md), [OilViewCheck](OilViewCheck.md), [OpeningPolicies](OpeningPolicies.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [OrderDoorCheck](OrderDoorCheck.md), [OrderSearchCheck](OrderSearchCheck.md), [OutsideCheck](OutsideCheck.md), [OwnerCheck](OwnerCheck.md), [PackageCheck](PackageCheck.md), [PagePictures](PagePictures.md), [PanelPagesCheck](PanelPagesCheck.md), [ParkingCheck](ParkingCheck.md), [PartnersCheck](PartnersCheck.md), [PassThroughCheck](PassThroughCheck.md), [PlanCheck](PlanCheck.md), [PlaytestFixCheck](PlaytestFixCheck.md), [PolicyCheck](PolicyCheck.md), [PolicyOpenCheck](PolicyOpenCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PopulationCheck](PopulationCheck.md), [PortCheck](PortCheck.md), [PowerDrawCheck](PowerDrawCheck.md), [PowerFloorCheck](PowerFloorCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerPriceCheck](PowerPriceCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PriceLevelCheck](PriceLevelCheck.md), [PrizeCheck](PrizeCheck.md), [PromisesFlowCheck](PromisesFlowCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [QuarryingCheck](QuarryingCheck.md), [RES5Check](RES5Check.md), [RailCheck](RailCheck.md), [RailDepotCheck](RailDepotCheck.md), [RankingsCheck](RankingsCheck.md), [RankingsScreen](RankingsScreen.md), [RateRuleCheck](RateRuleCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealDollarCheck](RealDollarCheck.md), [RecipeCheck](RecipeCheck.md), [Recording](Recording.md), [RefineryCheck](RefineryCheck.md), [RefineryViewCheck](RefineryViewCheck.md), [ReloadCheck](ReloadCheck.md), [ReplayCheck](ReplayCheck.md), [ReplayCity](ReplayCity.md), [ReplayMoveProbe](ReplayMoveProbe.md), [ResearchCheck](ResearchCheck.md), [ResearchViewCheck](ResearchViewCheck.md), [RestaurantsCheck](RestaurantsCheck.md), [RestructureCheck](RestructureCheck.md), [RoadCheck](RoadCheck.md), [RobustnessCheck](RobustnessCheck.md), [RunRenders](RunRenders.md), [RunWorksCheck](RunWorksCheck.md), [SankeyCheck](SankeyCheck.md), [SankeyPaneSections](SankeyPaneSections.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveConversions](SaveConversions.md), [SaveDump](SaveDump.md), [SaveFileCheck](SaveFileCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [SaveWriter](SaveWriter.md), [SavedCities](SavedCities.md), [SavedHistory](SavedHistory.md), [ScaleCheck](ScaleCheck.md), [SectorFlowCheck](SectorFlowCheck.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorStatementCheck](SectorStatementCheck.md), [SectorsViewCheck](SectorsViewCheck.md), [ShadowBasket](ShadowBasket.md), [ShortSellingCheck](ShortSellingCheck.md), [SicknessCheck](SicknessCheck.md), [SkipReportCheck](SkipReportCheck.md), [SlopeCheck](SlopeCheck.md), [SlopeRenders](SlopeRenders.md), [SoundCheck](SoundCheck.md), [StaffingDrawCheck](StaffingDrawCheck.md), [StaffingTieCheck](StaffingTieCheck.md), [StepsCheck](StepsCheck.md), [SubstationCheck](SubstationCheck.md), [SulphideLeachCheck](SulphideLeachCheck.md), [SupplierCreditCheck](SupplierCreditCheck.md), [TownGridCheck](TownGridCheck.md), [TradeBandCheck](TradeBandCheck.md), [TradeCostCheck](TradeCostCheck.md), [TreasuryCheck](TreasuryCheck.md), [TruckRouteCheck](TruckRouteCheck.md), [UiProbe](UiProbe.md), [UiSteadyCheck](UiSteadyCheck.md), [UndemandedFeedCheck](UndemandedFeedCheck.md), [UserInterface](UserInterface.md), [VanCheck](VanCheck.md), [Village1900Check](Village1900Check.md), [WageLadderCheck](WageLadderCheck.md), [WantedPostsCheck](WantedPostsCheck.md), [WaterCheck](WaterCheck.md), [WaterFirstCheck](WaterFirstCheck.md), [WaterPowerCheck](WaterPowerCheck.md), [WaterStaffCheck](WaterStaffCheck.md), [WellCheck](WellCheck.md), [WholesaleFundingCheck](WholesaleFundingCheck.md), [WoodProductsCheck](WoodProductsCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md), [WorldMoneysCheck](WorldMoneysCheck.md), [YearBookCheck](YearBookCheck.md), [YoungBankCheck](YoungBankCheck.md), [ZoningCheck](ZoningCheck.md), [ZoningViewCheck](ZoningViewCheck.md)
 
@@ -53,7 +53,7 @@
 | 185 | · locations |
 | 299 | · migration |
 | 357 | · reading |
-| 853 | · writing |
+| 887 | · writing |
 
 ## Constants
 
@@ -71,9 +71,9 @@
 | 111 | `GameFiles.WRITE_LOCKS` | `new ConcurrentHashMap<>()` | Acquire this before opening a lock channel: closing another channel can release a process's OS lock. |
 | 114 | `GameFiles.RECORDING_HISTORY_LOCK` | `new ReentrantLock()` | Graph checkpoints alone share this bounded mutex; monthly recording files add no locks or cached entries. |
 | 117 | `GameFiles.WRITE_LOCK_WAIT_MILLIS` | `1_000` | Maximum shared wait for contended JVM and OS locks, in milliseconds; free locks are always tried. |
-| 1087 | `GameFiles.SWAP_RETRIES` | `10` | Times a swap is tried again when Windows refuses it because another handle has the file open: a reader, an antivirus scan, the indexer (LB3's gate review). |
-| 1090 | `GameFiles.SWAP_RETRY_MS` | `50` | The wait before each of those tries, in milliseconds: the ten cover half a second, long enough for a reader or a scan to let go, short enough that a write that cannot land says so. |
-| 1093 | `GameFiles.WAITED` | `new java.util.concurrent.atomic.AtomicInteger()` | Swaps refused at first that landed on a later try, since the program started; each is in the log too (SaveSlotCheck 7d counts them). |
+| 1121 | `GameFiles.SWAP_RETRIES` | `10` | Times a swap is tried again when Windows refuses it because another handle has the file open: a reader, an antivirus scan, the indexer (LB3's gate review). |
+| 1124 | `GameFiles.SWAP_RETRY_MS` | `50` | The wait before each of those tries, in milliseconds: the ten cover half a second, long enough for a reader or a scan to let go, short enough that a write that cannot land says so. |
+| 1127 | `GameFiles.WAITED` | `new java.util.concurrent.atomic.AtomicInteger()` | Swaps refused at first that landed on a later try, since the program started; each is in the log too (SaveSlotCheck 7d counts them). |
 
 ## Fields (state)
 
@@ -93,18 +93,18 @@
 | 149 | `final Path file` |  |
 | 150 | `Path original` |  |
 | 151 | `String originalHash` |  |
-| 863 | `public final boolean ok` |  |
-| 864 | `public final Path file` |  |
-| 865 | `public final String error` |  |
-| 871 | `public final String historyError` | Why the history beside this save could not be written (UP6, LB3-S), or null when it was or none was written. |
-| 874 | `public final boolean unchanged` | This attempt was refused before its write action began; it changed no save files. |
-| 1107 | `static volatile java.util.function.IntConsumer onSwapRefused` | A test seam in the swap's retry (SS2): called on the swap's own thread after each refused try that will be tried again, with the number of tries made so far, before the wait. |
+| 897 | `public final boolean ok` |  |
+| 898 | `public final Path file` |  |
+| 899 | `public final String error` |  |
+| 905 | `public final String historyError` | Why the history beside this save could not be written (UP6, LB3-S), or null when it was or none was written. |
+| 908 | `public final boolean unchanged` | This attempt was refused before its write action began; it changed no save files. |
+| 1141 | `static volatile java.util.function.IntConsumer onSwapRefused` | A test seam in the swap's retry (SS2): called on the swap's own thread after each refused try that will be tried again, with the number of tries made so far, before the wait. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 62 | 1127 | **type** `public final class GameFiles` | Where the game keeps its files, and how it writes them. |
+| 62 | 1161 | **type** `public final class GameFiles` | Where the game keeps its files, and how it writes them. |
 
 ### slots (lines 69-184)
 
@@ -158,7 +158,7 @@
 | 309 | 30 | `public List<String> migrateLegacy()` | Brings saves over from the old folder. |
 | 340 | 16 | `private void copyIfAbsent(Path from, Path to, String description, List<String> copied)` |  |
 
-### reading (lines 357-852)
+### reading (lines 357-886)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -169,65 +169,68 @@
 | 414 | 3 | `static Path conversionOriginal(Path file, int format, byte[] bytes)` | An immutable original, identified by its source format and bytes, survives every later rolling .bak. |
 | 418 | 7 | `private static String byteHash(byte[] bytes)` |  |
 | 426 | 3 | `static Path conversionOriginal(Path file, int format, String hash)` |  |
-| 431 | 11 | `static String fileHash(Path path) throws IOException` | A streaming digest keeps old cities out of byte arrays even when preserving their originals. |
-| 444 | 6 | `void preserveConversionOriginal(Path file, int format, String hash) throws IOException` | Preserve precisely the input already parsed, refusing a changed or unreadable source. |
-| 451 | 18 | `private void preserveFileOriginal(Path file, Path original, String hash) throws IOException` |  |
-| 471 | 3 | `void acceptLoadProtection(int slot, List<ConversionOriginal> originals, boolean unreadableHistory, String historyHash)` | Replace a slot's protection only after full validation and read-only source verification. |
-| 475 | 12 | `void acceptLoadProtection(int slot, List<ConversionOriginal> originals, boolean unreadableHistory, String historyHash, List<Pat...` |  |
-| 489 | 4 | `void clearUnreadableHistory(int slot)` | A verified safe history reload supersedes its old digest, retaining any conversion obligation. |
-| 495 | 9 | `void protectUnreadableHistory(int slot, String hash)` | Register a successful graph-recovery load without requiring its source folder to be writable. |
-| 505 | 15 | `private List<CapturedHistory> captureHistories(Path history, boolean gzip) throws IOException` |  |
-| 521 | 12 | `private static TrimAuthority trimAuthority(DataSave city, int cutoff, int firstWriteMonth, List<CapturedHistory> captured)` |  |
-| 534 | 4 | `private void preserveTrimSources(List<TrimSource> originals) throws IOException` |  |
-| 539 | 4 | `private static void verifyTrimInputs(List<TrimSource> originals) throws IOException` |  |
-| 544 | 8 | `private void preserveTrimAuthority(TrimAuthority trim) throws IOException` |  |
-| 554 | 26 | `Result withRecordingRewind(Path folder, int month, DataSave city, java.util.function.Supplier<Result> action, Runnable onTimeli...` | Explicit rewind keeps both complete graph generations durably before any future month is removed. |
-| 581 | 17 | `private boolean permitsFutureTrim(Path target, Path priorFile, SavedHistory.Metadata next, SavedHistory.Metadata prior) throws ...` |  |
-| 600 | 25 | `private synchronized void preserveBeforeWrite(Path file) throws IOException` | Every writer discovers old on-disk targets and completes source obligations before touching a target or invoking its body. |
-| 627 | 18 | `Result writeCity(int slot, DataSave city, java.util.function.Consumer<String> stage, Body body)` | The first city replacement carries its native accepted prefix and preserves both displaced branches. |
-| 646 | 20 | `private void preserveOrigin(int slot, SavedTimeline.Origin origin) throws IOException` |  |
-| 668 | 31 | `private void preserveInterpretedHistory(int slot, SavedHistory.Reference source) throws IOException` | A full converted alternative needs a current-schema immutable interpretation before its raw source can be displaced. |
-| 700 | 9 | `private void preserveDisplacedHistory(Path history, boolean gzip, String cityId, String timelineId, String token) throws IOExce...` |  |
-| 711 | 19 | `private void discoverHistoryProtection(Path target) throws IOException` | Rediscover quarantined native history after a restart or a write through another GameFiles instance. |
-| 732 | 27 | `private void discoverConversionProtection(Path target) throws IOException` | A fresh GameFiles must protect an old destination even if this city was loaded or saved elsewhere. |
-| 761 | 15 | `private static int rawSourceFormat(Path city) throws IOException` | Read only the raw source format, stopping as soon as it is found; a malformed slot may still be explicitly replaced. |
-| 777 | 17 | `private void preserveConversionOriginals(ConversionProtection protection) throws IOException` |  |
-| 796 | 10 | `private void verifyConversionInputs(ConversionProtection protection) throws IOException` | An accepted bundle must still be exact before even its first native origin is materialized. |
-| 808 | 17 | `private void preserveUnreadableHistory(HistoryProtection protection) throws IOException` | Graph recovery must keep its damaged input before any city or history overwrite. |
-| 827 | 25 | `void preserveConversionOriginal(Path file, int format, byte[] bytes) throws IOException` | Complete a permanent backup before a converted city can reach any of the writer entry points. |
+| 431 | 18 | `private Path retainedConversionOriginal(Path history, String hash) throws IOException` | A restart can rediscover exact converted bytes only in this history's own immutable namespace. |
+| 451 | 11 | `static String fileHash(Path path) throws IOException` | A streaming digest keeps old cities out of byte arrays even when preserving their originals. |
+| 464 | 6 | `void preserveConversionOriginal(Path file, int format, String hash) throws IOException` | Preserve precisely the input already parsed, refusing a changed or unreadable source. |
+| 471 | 18 | `private void preserveFileOriginal(Path file, Path original, String hash) throws IOException` |  |
+| 491 | 3 | `void acceptLoadProtection(int slot, List<ConversionOriginal> originals, boolean unreadableHistory, String historyHash)` | Replace a slot's protection only after full validation and read-only source verification. |
+| 495 | 12 | `void acceptLoadProtection(int slot, List<ConversionOriginal> originals, boolean unreadableHistory, String historyHash, List<Pat...` |  |
+| 509 | 4 | `void clearUnreadableHistory(int slot)` | A verified safe history reload supersedes its old digest, retaining any conversion obligation. |
+| 515 | 9 | `void protectUnreadableHistory(int slot, String hash)` | Register a successful graph-recovery load without requiring its source folder to be writable. |
+| 525 | 15 | `private List<CapturedHistory> captureHistories(Path history, boolean gzip) throws IOException` |  |
+| 541 | 12 | `private static TrimAuthority trimAuthority(DataSave city, int cutoff, int firstWriteMonth, List<CapturedHistory> captured)` |  |
+| 554 | 4 | `private void preserveTrimSources(List<TrimSource> originals) throws IOException` |  |
+| 559 | 4 | `private static void verifyTrimInputs(List<TrimSource> originals) throws IOException` |  |
+| 564 | 8 | `private void preserveTrimAuthority(TrimAuthority trim) throws IOException` |  |
+| 574 | 26 | `Result withRecordingRewind(Path folder, int month, DataSave city, java.util.function.Supplier<Result> action, Runnable onTimeli...` | Explicit rewind keeps both complete graph generations durably before any future month is removed. |
+| 601 | 17 | `private boolean permitsFutureTrim(Path target, Path priorFile, SavedHistory.Metadata next, SavedHistory.Metadata prior) throws ...` |  |
+| 620 | 25 | `private synchronized void preserveBeforeWrite(Path file) throws IOException` | Every writer discovers old on-disk targets and completes source obligations before touching a target or invoking its body. |
+| 647 | 19 | `Result writeCity(int slot, DataSave city, java.util.function.Consumer<String> stage, Body body)` | The first city replacement carries its native accepted prefix and preserves both displaced branches. |
+| 667 | 3 | `private void preserveOrigin(int slot, SavedTimeline.Origin origin) throws IOException` |  |
+| 672 | 19 | `void preserveOrigin(Path history, SavedTimeline.Origin origin) throws IOException` | Native branch proof is installed in each slot or recording namespace before its city lands. |
+| 693 | 3 | `void preflightHistory(int slot, HistorySave history) throws IOException` | Refuse a destructive same-branch axis replacement before its city can land. |
+| 698 | 31 | `private void preserveInterpretedHistory(int slot, SavedHistory.Reference source) throws IOException` | A full converted alternative needs a current-schema immutable interpretation before its raw source can be displaced. |
+| 730 | 10 | `private void preserveDisplacedHistory(Path history, boolean gzip, String cityId, String timelineId, String token) throws IOExce...` |  |
+| 742 | 19 | `private void discoverHistoryProtection(Path target) throws IOException` | Rediscover quarantined native history after a restart or a write through another GameFiles instance. |
+| 763 | 27 | `private void discoverConversionProtection(Path target) throws IOException` | A fresh GameFiles must protect an old destination even if this city was loaded or saved elsewhere. |
+| 792 | 15 | `private static int rawSourceFormat(Path city) throws IOException` | Read only the raw source format, stopping as soon as it is found; a malformed slot may still be explicitly replaced. |
+| 808 | 17 | `private void preserveConversionOriginals(ConversionProtection protection) throws IOException` |  |
+| 827 | 10 | `private void verifyConversionInputs(ConversionProtection protection) throws IOException` | An accepted bundle must still be exact before even its first native origin is materialized. |
+| 839 | 20 | `private void preserveUnreadableHistory(HistoryProtection protection) throws IOException` | Graph recovery must keep its damaged input before any city or history overwrite. |
+| 861 | 25 | `void preserveConversionOriginal(Path file, int format, byte[] bytes) throws IOException` | Complete a permanent backup before a converted city can reach any of the writer entry points. |
 
-### writing (lines 853-1188)
+### writing (lines 887-1222)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 861 | 66 | **type** `public static final class Result` | What a write attempt did. |
-| 876 | 3 | `private Result(boolean ok, Path file, String error, String historyError)` _(in GameFiles.Result)_ |  |
-| 880 | 7 | `private Result(boolean ok, Path file, String error, String historyError, boolean unchanged)` _(in GameFiles.Result)_ |  |
-| 888 | 1 | `static Result succeeded(Path file)` _(in GameFiles.Result)_ |  |
-| 891 | 3 | `static Result failed(Path file, String reason)` _(in GameFiles.Result)_ | For a failure that is not an exception - see DataSave.saveGame(). |
-| 895 | 6 | `static Result failed(Path file, Throwable cause)` _(in GameFiles.Result)_ |  |
-| 903 | 4 | `Result withHistory(Result history)` _(in GameFiles.Result)_ | This save's result with its history's beside it (UP6); an attempted history can change the bundle. |
-| 909 | 3 | `public boolean whole()` _(in GameFiles.Result)_ | The save landed, and so did its history (or none was written). |
-| 914 | 5 | `public String message()` _(in GameFiles.Result)_ | One line, fit to show a player. |
-| 921 | 5 | `public String outcome()` _(in GameFiles.Result)_ | The player's headline on the Save page (UP6): the screen reads it, never builds it. |
-| 929 | 13 | `private Path writeLockFile(Path file)` | A numbered slot's three files and direct history backup writes share its one persistent lock. |
-| 944 | 3 | **type** `private interface LockedAction<T>` |  |
-| 945 | 1 | `T run() throws IOException` _(in GameFiles.LockedAction)_ |  |
-| 949 | 41 | `private<T> T underWriteLock(Path file, LockedAction<T> action) throws IOException` | The JVM mutex precedes the channel and keeps nested writes on the outer OS lock. |
-| 992 | 12 | `Result withWriteLock(Path file, java.util.function.Supplier<Result> action)` | A whole save job holds this boundary through its city, map and history writes. |
-| 1006 | 3 | **type** `private interface TemporaryBody` |  |
-| 1007 | 1 | `void writeTo(Path tmp) throws IOException` _(in GameFiles.TemporaryBody)_ |  |
-| 1011 | 7 | `private Result writeTemporary(Path file, TemporaryBody body)` | Discovery, preservation, the temporary body and the final backup/swap all share the same lock. |
-| 1019 | 13 | `private Result withRecordingHistoryLock(Path file, java.util.function.Supplier<Result> action)` |  |
-| 1033 | 14 | `private Result writeTemporaryLocked(Path file, TemporaryBody body)` |  |
-| 1048 | 3 | `public Result write(Path file, String contents)` |  |
-| 1053 | 3 | `public Result write(Path file, byte[] contents)` | The same, for bytes (0.7.60: the city map's sidecar): the .tmp, the .bak, then the swap. |
-| 1058 | 3 | `public Result copy(Path file, Path source)` | Copies an optional binary sidecar through the same temporary file and backup boundary, without a byte-array snapshot. |
-| 1064 | 3 | **type** `public interface Body` | What a streamed write puts in the file, written to {@code out} (which the caller closes). |
-| 1065 | 1 | `void writeTo(java.io.Writer out) throws IOException` _(in GameFiles.Body)_ |  |
-| 1077 | 8 | `public Result write(Path file, Body body)` | The same, streamed (UP1, 2026-10-22): the body writes straight into the .tmp through a buffered UTF-8 writer instead of being built whole as a String first - a 13 MB history was a String of 13 MB on the FX thread, and... |
-| 1096 | 3 | `static int swapsThatWaited()` | How many swaps had to wait for a file another handle held open, and landed. |
-| 1121 | 45 | `private Result swapIn(Path file, Path tmp) throws IOException` | The tail both writes share: the existing file copied to .bak, then the finished .tmp moved over it. |
-| 1168 | 12 | `private static void moveOver(Path tmp, Path file) throws IOException` | The finished .tmp moved over the file, atomically where the filesystem can. |
-| 1181 | 7 | `private static void deleteQuietly(Path path)` |  |
+| 895 | 66 | **type** `public static final class Result` | What a write attempt did. |
+| 910 | 3 | `private Result(boolean ok, Path file, String error, String historyError)` _(in GameFiles.Result)_ |  |
+| 914 | 7 | `private Result(boolean ok, Path file, String error, String historyError, boolean unchanged)` _(in GameFiles.Result)_ |  |
+| 922 | 1 | `static Result succeeded(Path file)` _(in GameFiles.Result)_ |  |
+| 925 | 3 | `static Result failed(Path file, String reason)` _(in GameFiles.Result)_ | For a failure that is not an exception - see DataSave.saveGame(). |
+| 929 | 6 | `static Result failed(Path file, Throwable cause)` _(in GameFiles.Result)_ |  |
+| 937 | 4 | `Result withHistory(Result history)` _(in GameFiles.Result)_ | This save's result with its history's beside it (UP6); an attempted history can change the bundle. |
+| 943 | 3 | `public boolean whole()` _(in GameFiles.Result)_ | The save landed, and so did its history (or none was written). |
+| 948 | 5 | `public String message()` _(in GameFiles.Result)_ | One line, fit to show a player. |
+| 955 | 5 | `public String outcome()` _(in GameFiles.Result)_ | The player's headline on the Save page (UP6): the screen reads it, never builds it. |
+| 963 | 13 | `private Path writeLockFile(Path file)` | A numbered slot's three files and direct history backup writes share its one persistent lock. |
+| 978 | 3 | **type** `private interface LockedAction<T>` |  |
+| 979 | 1 | `T run() throws IOException` _(in GameFiles.LockedAction)_ |  |
+| 983 | 41 | `private<T> T underWriteLock(Path file, LockedAction<T> action) throws IOException` | The JVM mutex precedes the channel and keeps nested writes on the outer OS lock. |
+| 1026 | 12 | `Result withWriteLock(Path file, java.util.function.Supplier<Result> action)` | A whole save job holds this boundary through its city, map and history writes. |
+| 1040 | 3 | **type** `private interface TemporaryBody` |  |
+| 1041 | 1 | `void writeTo(Path tmp) throws IOException` _(in GameFiles.TemporaryBody)_ |  |
+| 1045 | 7 | `private Result writeTemporary(Path file, TemporaryBody body)` | Discovery, preservation, the temporary body and the final backup/swap all share the same lock. |
+| 1053 | 13 | `private Result withRecordingHistoryLock(Path file, java.util.function.Supplier<Result> action)` |  |
+| 1067 | 14 | `private Result writeTemporaryLocked(Path file, TemporaryBody body)` |  |
+| 1082 | 3 | `public Result write(Path file, String contents)` |  |
+| 1087 | 3 | `public Result write(Path file, byte[] contents)` | The same, for bytes (0.7.60: the city map's sidecar): the .tmp, the .bak, then the swap. |
+| 1092 | 3 | `public Result copy(Path file, Path source)` | Copies an optional binary sidecar through the same temporary file and backup boundary, without a byte-array snapshot. |
+| 1098 | 3 | **type** `public interface Body` | What a streamed write puts in the file, written to {@code out} (which the caller closes). |
+| 1099 | 1 | `void writeTo(java.io.Writer out) throws IOException` _(in GameFiles.Body)_ |  |
+| 1111 | 8 | `public Result write(Path file, Body body)` | The same, streamed (UP1, 2026-10-22): the body writes straight into the .tmp through a buffered UTF-8 writer instead of being built whole as a String first - a 13 MB history was a String of 13 MB on the FX thread, and... |
+| 1130 | 3 | `static int swapsThatWaited()` | How many swaps had to wait for a file another handle held open, and landed. |
+| 1155 | 45 | `private Result swapIn(Path file, Path tmp) throws IOException` | The tail both writes share: the existing file copied to .bak, then the finished .tmp moved over it. |
+| 1202 | 12 | `private static void moveOver(Path tmp, Path file) throws IOException` | The finished .tmp moved over the file, atomically where the filesystem can. |
+| 1215 | 7 | `private static void deleteQuietly(Path path)` |  |
 

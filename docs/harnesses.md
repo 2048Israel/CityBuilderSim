@@ -2,7 +2,7 @@
 
 Generated 2026-12-14 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**325 harness files, 41,124 labelled assertions.** AllChecks runs 325 of them.
+**325 harness files, 41,161 labelled assertions.** AllChecks runs 325 of them.
 
 ## Which harnesses read which class
 
@@ -64,7 +64,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BuildingVisual](map/BuildingVisual.md) | BridgeMapCheck, ChildcareCheck, CrossingCheck, EarthTerrainCheck, ForestryCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, PortCheck, RailDrawCheck, RunWorksCheck, SlopeCheck, TruckRouteCheck |
 | [BuildingsStacks](map/BuildingsStacks.md) | AlertsCheck, AshbourneMendsCheck, BooksPanelCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, ChainViewCheck, ChildcareCheck, ConstructionControlCheck, ConstructionPageCheck, DeathCareFirstCheck, DiscoveryCheck, DrawnEdgeCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, ForeignChoiceCheck, ForeignCrewsCheck, GovernmentViewCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeMarketCheck, HungerCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LabourCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyPagesCheck, NewUnitCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PlantFreightCheck, PolicyPagesCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PromisesFlowCheck, PublicLicenceCheck, RankingsCheck, RecipeCheck, RefineryCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SectorsViewCheck, SlopeCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, Village1900Check, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
 | [BuildingsTemplate](map/BuildingsTemplate.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChainViewCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapFundingCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlanCheck, PlantFreightCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SlopeCheck, SoundCheck, StaffingDrawCheck, StaffingTieCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMarketCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
-| [BusinessDebt](map/BusinessDebt.md) | BankCheck, BankFailureCheck, CreditCheck, HoldersCheck, LongPlaytest, MortgageCheck, SaveCompatibilityCheck |
+| [BusinessDebt](map/BusinessDebt.md) | BankCheck, BankFailureCheck, CreditCheck, HoldersCheck, LongPlaytest, MortgageCheck, SaveCompatibilityCheck, SaveSlotCheck |
 | [BusinessDebtManager](map/BusinessDebtManager.md) | AlertsCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BooksCheck, BooksPanelCheck, BuildCardCheck, CardCheck, CreditCheck, CreditCrunchCheck, DistressBleedCheck, FittingCheck, ForeignChoiceCheck, FundLedgerCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HousingMarketCheck, InvestCheck, IssueCapCheck, LargeExposureCheck, LongPlaytest, MoneyPagesCheck, MortgageCheck, NewGameCheck, OrderDoorCheck, OrderSearchCheck, PolicyPagesCheck, RES5Check, ReadPathCheck, RefineryCheck, SaveFileCheck, SupplierCreditCheck, WantedPostsCheck, YoungBankCheck |
 | [BusinessInvestment](map/BusinessInvestment.md) | AgricultureCheck, AshbourneMendsCheck, BankCheck, BankFailureCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, CarCheck, CementConcreteCheck, CoalMiningCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForestryCheck, FoundingYardCheck, FreightViewCheck, GapOrderCheck, HaulageCheck, HomeMarketCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MortgageCheck, NewUnitCheck, OilCheck, OrderDoorCheck, OrderSearchCheck, PolicyCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RES5Check, RailDepotCheck, ReadPathCheck, RefineryCheck, ResearchCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, StaffingTieCheck, SulphideLeachCheck, TownGridCheck, WantedPostsCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BusinessLoan](map/BusinessLoan.md) | BankCheck, BankFailureCheck, BondCheck, CreditCheck, HomeMarketCheck, MortgageCheck |
@@ -122,7 +122,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Currency](map/Currency.md) | BooksPanelCheck, CurrencyCheck, DenominationCheck, FittingCheck, FormatsCheck, HistoryCheck, KeptCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, ReadPathCheck, SaveCompatibilityCheck, SaveFileCheck, YearBookCheck |
 | [Danger](map/Danger.md) | MoneyPagesCheck |
 | [DataSave](map/DataSave.md) | CurrencyRegimeCheck, EarthTerrainCheck, FittingCheck, GoldMiningCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HousingInventoryCheck, LandmassCheck, LicenceFeesCheck, MapCheck, ModernEngineeringCheck, MoneyDatesCheck, MoneySignCheck, PolicyOpenCheck, PopulationCheck, PostwarRecipeCheck, PublicLicenceCheck, RateRuleCheck, ReplayCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSlotCheck |
-| [Debt](map/Debt.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, ChartCheck, CreditCheck, CurrencyCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, DrawnEdgeCheck, ER1Check, FinancesPanelCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, GdpCheck, GovernmentViewCheck, HoldersCheck, IssueCapCheck, KeptCheck, LongPlaytest, NewGameCheck, ReadPathCheck, RestructureCheck, SankeyCheck, SaveCompatibilityCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, TreasuryCheck, WorksFinanceCheck |
+| [Debt](map/Debt.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, ChartCheck, CreditCheck, CurrencyCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, DrawnEdgeCheck, ER1Check, FinancesPanelCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, GdpCheck, GovernmentViewCheck, HoldersCheck, IssueCapCheck, KeptCheck, LongPlaytest, NewGameCheck, ReadPathCheck, RestructureCheck, SankeyCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorStatementCheck, TreasuryCheck, WorksFinanceCheck |
 | [DebtManager](map/DebtManager.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BorrowCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CentralBankStatementCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, EquityCheck, ExchangeCheck, ExpectationsCheck, FB13Check, FinancesPanelCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, GapFundingCheck, GoldStandardCheck, GovernmentViewCheck, GroundSkipCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HousingCheck, HousingDoorCheck, InterestAbroadCheck, IssueCapCheck, KeptCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PartnersCheck, PegAnchorCheck, PolicyOpenCheck, PolicyPreviewCheck, RateRuleCheck, ReadPathCheck, RestructureCheck, SankeyCheck, SaveFileCheck, TreasuryCheck |
 | [DebtQuote](map/DebtQuote.md) | AskProceedsCheck, AuctionCheck, AutoBuildCheck, BondPremiumCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CreditCheck, CurveCheck, DebtMoneysCheck, FirstHourCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, FundingPageCheck, GapFundingCheck, HeldQuotesCheck, HoldersCheck, KeptCheck, LandCheck, LongPlaytest, MapCheck, NewGameCheck, PriceLevelCheck, StepsCheck, WorksFinanceCheck |
 | [DebtStatistics](map/DebtStatistics.md) | CardCheck, DebtStatisticsCheck, HousingViewCheck, MoneyWordsCheck, ReadPathCheck |
@@ -325,7 +325,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [MiniMapFrame](map/MiniMapFrame.md) | MapCheck |
 | [Mining](map/Mining.md) | BuildCardCheck, BuildingDataCheck, CopperMiningCheck, DenominationCheck, ForestryCheck, GatewayCheck, GroundInputCheck, HaulageCheck, HomeRailCheck, IndustryViewCheck, InvestCheck, LandCheck, LandClassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, MiningCheck, OilCheck, PlanCheck, PowerDrawCheck, PriceLevelCheck, RailDepotCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, TradeCostCheck, TruckRouteCheck, WellCheck |
 | [Money](map/Money.md) | AlertsCheck, ConstructionPageCheck, DrawnEdgeCheck, FinancesPanelCheck, KeptCheck, LandClassCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, NewUnitCheck, OpeningPoliciesCheck, PanelPagesCheck, PolicyPagesCheck, PriceLevelCheck, RankingsCheck, RunWorksCheck, TradeBandCheck, WorldDataCheck |
-| [MoneyAudit](map/MoneyAudit.md) | AshbourneCheck, AskProceedsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BorrowCheck, BuildersFirstCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DiscoveryCheck, ER1Check, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GroceryCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HouseholdStageCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, InterestAbroadCheck, InvestCheck, IssueCapCheck, LandCheck, LargeExposureCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, MaterialsCheck, MoneyDatesCheck, MortgageCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, PackageCheck, ParkingCheck, PlantFreightCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RateRuleCheck, RefineryCheck, RoadCheck, SaveCompatibilityCheck, SaveFileCheck, ScaleCheck, SectorsViewCheck, ShortSellingCheck, SkipReportCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TreasuryCheck, VaultMoneysCheck, WaterFirstCheck, WaterPowerCheck, WholesaleFundingCheck, WoodProductsCheck |
+| [MoneyAudit](map/MoneyAudit.md) | AshbourneCheck, AskProceedsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BorrowCheck, BuildersFirstCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DiscoveryCheck, ER1Check, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GroceryCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HouseholdStageCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, InterestAbroadCheck, InvestCheck, IssueCapCheck, LandCheck, LargeExposureCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, MaterialsCheck, MoneyDatesCheck, MortgageCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, PackageCheck, ParkingCheck, PlantFreightCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RateRuleCheck, RefineryCheck, ReplayCheck, RoadCheck, SaveCompatibilityCheck, SaveFileCheck, ScaleCheck, SectorsViewCheck, ShortSellingCheck, SkipReportCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TreasuryCheck, VaultMoneysCheck, WaterFirstCheck, WaterPowerCheck, WholesaleFundingCheck, WoodProductsCheck |
 | [MoneyBench](map/MoneyBench.md) | MoneyPagesCheck, PolicyPagesCheck |
 | [MonthOrder](map/MonthOrder.md) | **none** |
 | [Mortgage](map/Mortgage.md) | BankFailureCheck, BankRulesCheck, BooksCheck, BuildCardCheck, CreditCheck, CreditCrunchCheck, HomeMarketCheck, HousingDoorCheck, HousingMarketCheck, InvestCheck, LargeExposureCheck, LongPlaytest, MortgageCheck, OrderDoorCheck, OrderSearchCheck, ReadPathCheck, ScaleCheck |
@@ -431,7 +431,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SaveWriter](map/SaveWriter.md) | LicenceFeesCheck, ModernEngineeringCheck, PublicLicenceCheck, ReloadCheck, ReplayCheck, SaveCompatibilityCheck, SaveSlotCheck |
 | [SavedCities](map/SavedCities.md) | HistoryCheck, KeptCheck, RankingsCheck |
 | [SavedHistory](map/SavedHistory.md) | ReplayCheck, SaveCompatibilityCheck |
-| [SavedTimeline](map/SavedTimeline.md) | SaveCompatibilityCheck |
+| [SavedTimeline](map/SavedTimeline.md) | ReplayCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSlotCheck |
 | [SchoolAttendance](map/SchoolAttendance.md) | SchoolAttendanceCheck |
 | [SchoolingLadder](map/SchoolingLadder.md) | BuildAdviceCheck, EducationCheck, PanelPagesCheck, SchoolingLadderCheck, SchoolingPageCheck |
 | [SchoolingProbe](map/SchoolingProbe.md) | SchoolingPageCheck |
@@ -478,7 +478,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Substations](map/Substations.md) | AlertsCheck, BuildAdviceCheck, BuildingDataCheck, CoalMiningCheck, ElectrolyserCheck, HistoricalLicenceCheck, HomePowerCheck, HydrogenSteelCheck, LongPlaytest, MaterialsCheck, NewUnitCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, ScaleCheck, SubstationCheck, TownGridCheck |
 | [SummaryScreen](map/SummaryScreen.md) | **none** |
 | [SupplierCredit](map/SupplierCredit.md) | BondCheck, PowerDrawCheck, SupplierCreditCheck |
-| [TaxPolicy](map/TaxPolicy.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, CapitalGainsCheck, CarCheck, ChartCheck, ConstructionControlCheck, ConstructionTrapCheck, CrimeCheck, DebtExchangeCheck, DenominationCheck, EducationCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForeignChoiceCheck, Forms1900Check, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HousingMarketCheck, InfrastructureCheck, InvestCheck, KeptCheck, LandlordPortCheck, LongPlaytest, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OutsideCheck, PanelPagesCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PortCheck, PriceLevelCheck, PromisesFlowCheck, ReadPathCheck, ReplayCheck, SankeyCheck, SaveCompatibilityCheck, SaveFileCheck, SchoolingLadderCheck, SchoolingPageCheck, TradeCostCheck, TreasuryCheck, WageLadderCheck, ZoningCheck, ZoningViewCheck |
+| [TaxPolicy](map/TaxPolicy.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, CapitalGainsCheck, CarCheck, ChartCheck, ConstructionControlCheck, ConstructionTrapCheck, CrimeCheck, DebtExchangeCheck, DenominationCheck, EducationCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForeignChoiceCheck, Forms1900Check, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HousingMarketCheck, InfrastructureCheck, InvestCheck, KeptCheck, LandlordPortCheck, LongPlaytest, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OutsideCheck, PanelPagesCheck, PolicyCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PortCheck, PriceLevelCheck, PromisesFlowCheck, ReadPathCheck, ReplayCheck, SankeyCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSlotCheck, SchoolingLadderCheck, SchoolingPageCheck, TradeCostCheck, TreasuryCheck, WageLadderCheck, ZoningCheck, ZoningViewCheck |
 | [TempDirs](map/TempDirs.md) | AgricultureCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankRulesCheck, BondCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CapitalFlowCheck, CapitalGainsCheck, CarryTradeCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperRefiningCheck, CreditCheck, CreditsCheck, CrimeCheck, CurrencyCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DemoCapCheck, DenominationCheck, DeterminismCheck, EarthFoundingCheck, EducationCheck, EnsembleCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExpectationsCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, FoundingYardCheck, GapOrderCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HydroCheck, InboxCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, KnownRedsCheck, LabourCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MiningCheck, MonetaryCheck, MortgageCheck, NewGameCheck, ObservationCheck, OpeningPoliciesCheck, OrderSearchCheck, OutsideCheck, PackagingCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PowerPlanCheck, PowerWiresCheck, PriceLevelCheck, RES5Check, ReadPathCheck, ReplayCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, StaffingDrawCheck, StaffingTieCheck, StaleCheck, SupplierCreditCheck, TimingCheck, WantedPostsCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
 | [TilePainter](map/TilePainter.md) | BridgeMapCheck, CrossingCheck, EarthTerrainCheck, JunctionCheck, LandmassCheck, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, QuayRailCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, TruckRouteCheck |
 | [TileRaster](map/TileRaster.md) | BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GlobeCheck, JunctionCheck, MainLineCheck, MapCheck, PortCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck |
@@ -6169,7 +6169,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1506 fixture: a month of cars all off a ship whose two roundings part: the cells' sum at cost / units against the ship's one product
   - L1510 ...and the imports declared are what the households paid, not the ship's product: to the bit
 
-## CardCheck.java - 130 labelled assertions
+## CardCheck.java - 131 labelled assertions
 
 > Cards inside a household cell: shapes, shocks, minimums, arrears, and the bank (HC1).
 > WHY: a cell average used to discharge all its neighbours and conceal thin buffers.
@@ -6266,55 +6266,56 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L300 a positive pending emergency receipt survives its ledger save
   - L303 a positive struck emergency receipt survives in its named statement
   - L322 all current statistics survive the loader
-  - L323 REV-HC1 P5: format-62 card, service, loan-book and capital continuation
-  - L328 replay history excludes later surveys
-- **L338 HO4: the city's cap and minimum (CreditRules) set the card's rate, its minimum and who falls behind**
-  - L342 fixture: the moved caps are under the default cap, and the top of the dial is over it
-  - L349 a cap moved down to
-  - L354 a cap raised to the dial's top is what a card charges whose price is over it, a rate the default cap would have cut
-  - L359 fixture: a card at a base of .04 is charged a rate inside the dial and under the default cap
-  - L361 a cap at the dial's top charges a card priced under the default cap what the default cap charged: a cap never raises a rate
-  - L374 fixture: the top minimum's crossover rate is over the default cap, so the cap is raised to cause both of its sides
-  - L383 at a minimum of
-  - L390 the top minimum under the default cap is on its percentage branch even at a rate that would cross over, the cap holding the rate under it
-  - L392 fixture: at the dial's floor the crossover rate is under the cheapest rate a holder pays
-  - L399 at the minimum's floor the minimum is the interest plus principal at a base of
-  - L415 the share the arrears line divides by is the month's minimum over the balance, at a minimum of
-  - L420 fixture: the share the line divides by rises with the minimum, and the two upper minimums are on the percentage branch
-  - L425 fixture: the revolvers' line is positive, so at the top minimum they are behind by less than a household with nothing spare is
-  - L427 a higher minimum puts more of the revolvers' balance behind:
-  - L429 ...and more of the revolvers:
-  - L438 fixture: the played city is on the rules the card was built on
-  - L444 fixture: the city has households whose cards charge over the cap it is about to be moved to (
-  - L446 before the move every cell carries the default cap and minimum
-  - L451 fixture: the bank's own card rate is over the cap it is about to be moved to
-  - L452 before the move the bank's card rate is its price under the default cap
-  - L459 the two moves are written to the decision log as the bank's
-  - L464 setting a rule to the value it holds writes nothing
-  - L475 the month after the move, every housed cell carries the moved cap and the moved minimum
-  - L477 ...and no cell's card charges over the moved cap
-  - L479 ...and the cap binds: some cells charge exactly the moved cap
-  - L482 the bank's card rate is the moved cap where its price is over it, and the default rules' is not
-  - L485 the month after the move conserves the money pools (tolerance ratio
-  - L486 ...and household cash (tolerance ratio
-  - L491 REV-HC1 P4: native format-60 save/history are refused with bytes and running city intact
-  - L492 HC1 format62: native format61 refusal keeps bytes and the running loaded city intact
-- **L500 REV-HC1: estates, debt-free bankruptcy departures and rejected credit**
-  - L508 REV-HC1 P1: an estate passes no late debt, holder share or credit exclusion to heirs
-  - L510 REV-HC1 P1: the heirs' performing book cannot be charged off by the dead's arrears
-  - L511 REV-HC1 P1: the estate still repays its own debt
-  - L523 REV-HC1 P2: discharged leavers cause no second loss of performing debt
-  - L524 REV-HC1 P2: only zero-card-debt households depart
-  - L525 REV-HC1 P2: surviving late balances stay in their source cell
-  - L526 REV-HC1 P2: the excluded leavers leave their own exclusion behind
-  - L527 REV-HC1 P2: neighbours retain their own book
-  - L539 REV-HC1 P2: the departure count is the source family's own three heads
-  - L542 REV-HC1 P2: bankruptcy leaves the other adult stage alone
-  - L543 REV-HC1 P2: only the source family's child leaves
-  - L545 REV-HC1 P2: a capped departure takes only its own post-seizure cash
-  - L547 REV-HC1 P2: capped source departures still write off no second debt
-  - L554 REV-HC1 P3: rejected ordinary borrowers remain unfunded at exclusion
-  - L556 REV-HC1 P3: only accepted borrowers receive the ordinary advance at exclusion
+  - L323 REV-HC1 P5: the first actual output reopens a private branch with the exact cutoff and intact owned origins
+  - L325 REV-HC1 P5: format-62 card, service, loan-book and capital continuation
+  - L330 replay history excludes later surveys
+- **L340 HO4: the city's cap and minimum (CreditRules) set the card's rate, its minimum and who falls behind**
+  - L344 fixture: the moved caps are under the default cap, and the top of the dial is over it
+  - L351 a cap moved down to
+  - L356 a cap raised to the dial's top is what a card charges whose price is over it, a rate the default cap would have cut
+  - L361 fixture: a card at a base of .04 is charged a rate inside the dial and under the default cap
+  - L363 a cap at the dial's top charges a card priced under the default cap what the default cap charged: a cap never raises a rate
+  - L376 fixture: the top minimum's crossover rate is over the default cap, so the cap is raised to cause both of its sides
+  - L385 at a minimum of
+  - L392 the top minimum under the default cap is on its percentage branch even at a rate that would cross over, the cap holding the rate under it
+  - L394 fixture: at the dial's floor the crossover rate is under the cheapest rate a holder pays
+  - L401 at the minimum's floor the minimum is the interest plus principal at a base of
+  - L417 the share the arrears line divides by is the month's minimum over the balance, at a minimum of
+  - L422 fixture: the share the line divides by rises with the minimum, and the two upper minimums are on the percentage branch
+  - L427 fixture: the revolvers' line is positive, so at the top minimum they are behind by less than a household with nothing spare is
+  - L429 a higher minimum puts more of the revolvers' balance behind:
+  - L431 ...and more of the revolvers:
+  - L440 fixture: the played city is on the rules the card was built on
+  - L446 fixture: the city has households whose cards charge over the cap it is about to be moved to (
+  - L448 before the move every cell carries the default cap and minimum
+  - L453 fixture: the bank's own card rate is over the cap it is about to be moved to
+  - L454 before the move the bank's card rate is its price under the default cap
+  - L461 the two moves are written to the decision log as the bank's
+  - L466 setting a rule to the value it holds writes nothing
+  - L477 the month after the move, every housed cell carries the moved cap and the moved minimum
+  - L479 ...and no cell's card charges over the moved cap
+  - L481 ...and the cap binds: some cells charge exactly the moved cap
+  - L484 the bank's card rate is the moved cap where its price is over it, and the default rules' is not
+  - L487 the month after the move conserves the money pools (tolerance ratio
+  - L488 ...and household cash (tolerance ratio
+  - L493 REV-HC1 P4: native format-60 save/history are refused with bytes and running city intact
+  - L494 HC1 format62: native format61 refusal keeps bytes and the running loaded city intact
+- **L502 REV-HC1: estates, debt-free bankruptcy departures and rejected credit**
+  - L510 REV-HC1 P1: an estate passes no late debt, holder share or credit exclusion to heirs
+  - L512 REV-HC1 P1: the heirs' performing book cannot be charged off by the dead's arrears
+  - L513 REV-HC1 P1: the estate still repays its own debt
+  - L525 REV-HC1 P2: discharged leavers cause no second loss of performing debt
+  - L526 REV-HC1 P2: only zero-card-debt households depart
+  - L527 REV-HC1 P2: surviving late balances stay in their source cell
+  - L528 REV-HC1 P2: the excluded leavers leave their own exclusion behind
+  - L529 REV-HC1 P2: neighbours retain their own book
+  - L541 REV-HC1 P2: the departure count is the source family's own three heads
+  - L544 REV-HC1 P2: bankruptcy leaves the other adult stage alone
+  - L545 REV-HC1 P2: only the source family's child leaves
+  - L547 REV-HC1 P2: a capped departure takes only its own post-seizure cash
+  - L549 REV-HC1 P2: capped source departures still write off no second debt
+  - L556 REV-HC1 P3: rejected ordinary borrowers remain unfunded at exclusion
+  - L558 REV-HC1 P3: only accepted borrowers receive the ordinary advance at exclusion
 
 ## CarryTradeCheck.java - 44 labelled assertions
 
@@ -42272,7 +42273,7 @@ _(no printed sections or labelled assertions found)_
 - **L1151 1. a played city, reloaded, plays its next month as the one that kept running: every history series**
 - **L1157 4. on the real Earth**
 
-## ReplayCheck.java - 202 labelled assertions
+## ReplayCheck.java - 215 labelled assertions
 
 > Replay of a recorded city (batch TR1, 2026-10-31): the recorder, the throwaway copy, the input log, and what recording costs;
 > and Follow (batch TR2, 2026-11-09): the timeline of the input logs and the player that plays it, with TR1's four review fixes.
@@ -42288,222 +42289,235 @@ _(no printed sections or labelled assertions found)_
 >      count, at the first, a middle and the last month; a quick step swaps the map to N's count and nothing else; the
 > ...
 
-  - L233 branch-proof controls preserve every byte of the original real rewind recording
-- **L286 1. a recording writes one month each, and a rewind rewrites from the next**
-  - L289 fixture: the grown city has a map and is not recording
-  - L290 ...and a replay copy is not what it is
-  - L294 switched on, the city has an id, file-safe, and its folder is under recordings/ beside saves/
-  - L299 an id is made from the name's letters and digits, without accents, and a name with none gives city
-  - L318 fixture: the clock turned the month 24 times
-  - L324 24 months played, 24 month files: m0+1 to m0+24, none missing and none twice
-  - L325 ...first and last month are the listing's ends
-  - L326 ...the meta says whose it is: the id, the city, the build, the format, and when it was started
-  - L330 ...and the recording is listed, with the folder's id
-  - L333 ...and the history is there from the first month (written with it)
-  - L334 ...a month's file has the head, its map and its save: the map and the JSON read back for every month
-  - L342 the autosave hands the recording its history, from the snapshot it made: now through the last month
-  - L352 nothing under saves/ but the autosave's files and slot 10, the slot the check saved to
-  - L358 loaded the save from m0+12: the city is back there, recording is on again, and it is the same id
-  - L363 fixture: the property tax moved off what the recording has
-  - L371 played 3 months on: the months past m0+15 are gone, m0+1 to m0+15 are what is left
-  - L375 ...months up to m0+12 are untouched: byte for byte what they were
-  - L378 ...m0+13 to m0+15 are rewritten (the city played them again, with another rate)
-  - L381 ...and month m0+13's save carries the new rate, m0+12's the old one
-  - L387 ...and no file of the recording is a leftover .tmp: the folder holds month files, .bak copies, the meta, the history
-  - L392 switching off writes the history now: through m0+15, the month the timeline ends on
-  - L398 the longer abandoned master remains separately retained with every original byte
-  - L403 ...and a month played with it off is not recorded
-  - L412 a city founded after that records nothing: no switch, no id
-  - L415 ...and plays a month without adding to the old city's recording
-- **L418 replaying month N gives the figures the city had at N**
-  - L423 the replay's months are the recording's, and a month it has not is a gap: nearest() finds the closest
-  - L426 a quick step before any load does nothing
-  - L431 month m0+
-  - L435 the copy is a replay copy that never records, whatever the save it loaded said
-  - L442 a quick step to a middle month swaps the map: its count is that month's, and the copy says it is not whole
-  - L444 ...and only the map: the people are still the first month's until the month is loaded whole
-  - L447 a month with no file is not stepped to
-  - L448 ...and the month loaded whole after the step is the middle month's figures
-  - L450 ...and a month that is not in the recording is refused in words, the copy as it was
-  - L460 the recording's history cut at m0+12 is the history the city had then: the axis, and all
-  - L466 ...the master is parsed once and a cut after the last month is a whole snapshot
-  - L472 ...and the copy's charts take it: the copy's history ends at the month shown
-  - L488 fixture: a history past MONTHLY_KEPT has its oldest five years folded, and all its months
-  - L493 a cut among the months after the folded years: the five years and three months, every series their prefix
-  - L495 ...the finished years of trade are those before the month's year:
-  - L498 a cut inside a folded year drops that year whole: month 30 keeps the two years that ended by it,
-  - L502 a cut among the newest months drops them: ten fewer entries, the folded years as they were, every series as long as the axis
-  - L505 ...and a cut at the last month is a whole snapshot, the trade years too, and the history it was cut from is as it was
-- **L509 3. nothing sticks**
-  - L514 the copy lives in a folder of its own: not the player's folder, not the recording's
-  - L520 on the copy at the middle month, the rate is the recorded one
-  - L523 ...a click may change the copy
-  - L524 ...a step to the next month loads it whole
-  - L525 ...and back: the rate is the recorded one, nothing stuck
-  - L529 the copy records nothing: switching it on leaves it off
-  - L532 ...and a month played on the copy writes no month into the recording
-  - L542 fixture: the recorded purchase rejects a quick step, and the whole month has another land stamp and more parcels
-  - L551 a loaded move retains the purchased-land epoch separately from its first month
-  - L559 a prepared month switches back to its own context and exact map even with its recording file absent
-  - L562 a prepared map cannot be given to another copy or to the normal game
-  - L565 releasing a move drops its months and restores the ordinary file-reading step
-  - L572 the player's folder (the saves and the recording in it) is byte for byte what it was
-- **L574 4. the input log round-trips; a re-enacted Save, Load, Quit writes nothing**
-  - L581 a sitting's log is named for the moment it began, in the recording's folder naming
-  - L624 every kind written through the writer, from two threads, and closed: read back event for event
-  - L628 ...and the sitting has every kind in it
-  - L629 ...the moves and drags closer than MOVE_EVERY_MS to the last one kept are dropped, those apart are kept
-  - L632 ...the header names the sitting's start
-  - L634 ...a land office's view has the code it had before UX5, 0 or 1, and the plain ground's a bit of its own
-  - L642 the sittings of a folder are listed oldest first, and nothing else in it
-  - L645 ...a log with one event reads back that one
-  - L660 a long sitting reads back whole: 2,000 events, in about
-  - L676 a copy of the file cut mid-record reads back a prefix of what was written: five cuts, the three through the body from
-  - L680 ...a file cut inside its header, or not a log at all, or missing, reads as none and throws nothing
-  - L689 a sitting still open reads up to its last flush, a crash losing no more than the flush's two seconds: 50 events
-  - L693 ...and closed it has the last one too, and add() after close is ignored
-  - L702 a re-enacted Save, Load and Quit on the copy ran: the copy wrote into its own folder
-  - L706 ...and the player's folder, with the recording in it, is byte for byte what it was
-  - L707 ...and the recording's months are the months it had
-- **L709 5. the camera's arithmetic**
-  - L717 on the
-  - L721 ...its middle scale is the geometric mean of the ends (to 1e-9)
-  - L730 ...and the scale only ever goes one way from the start to the end
-  - L741 the ease is 0 and 1 at the ends, symmetric about the middle, monotone, and still at both ends (a slope under 1e-6 at 0 and 1)
-  - L748 the centre's share at the middle for a ratio of 4 is the formula's own, (1 - r^-e) / (1 - r^-1), 2/3
-  - L751 ...and the share is the eased share itself when the scales match
-  - L754 on the globe the middle of a glide between two points on the equator 20 degrees apart is on the equator, halfway
-  - L757 ...closing in, the globe's share is the same formula on the inverse ratio: two thirds of the way
-  - L760 ...a path of no length stays at the point at every step
-  - L762 a glide's month is linear in t, not eased: a quarter of the way from 12 to 36 is 18, and the ends are the marks'
-  - L766 a glide between a globe's view and a plane's stays at its start until the end (the kinds cannot blend)
-  - L779 the fly out at t = 1 is exactly the widest scale and the city's centre, its scale grows all the way, and the month stays
-  - L781 the time a fly takes is the doublings of the view's width over the dial: a ratio squared takes twice as long, in as out
-  - L802 five notches in: the product of the steps' zooms is ZOOM_STEP^5 to 1e-6, and the hand rests after
-  - L804 ...every step zooms no more than the one before (it eases out), the first the most, about the point the wheel was at
-  - L810 two notches out are ZOOM_STEP^-2 in the same way
-  - L832 a held key's velocity rises toward its target and, let go, falls to nothing, no step jumping more than MOST_DT_S / SMOOTH_S of the target
-  - L845 a view put on whole lets go of what was still to ease, the wheel's zoom and the keys' velocity, and keeps the drift
-  - L852 a frame of a one-second hitch moves the view no more than a MOST_DT_S step does: a pause, not a jump
-  - L865 a drift moves the ground DRIFT_STEP_PX in a second and closes in by exp(DRIFT_ZOOM_STEP) about the view's middle, until still()
-  - L869 ...and still() stops it, and the zoom still to do and the keys' velocity with it
-- **L872 5b. the graphs behind the city**
-  - L880 the population line holds the recording's months in order, from its first month to its last
-  - L882 ...it draws nothing before the first month, all of it at the last, and the head is the last point
-  - L891 ...scaled to the whole recording: its highest point is 1 and none is above it, so a line rises as the months play
-  - L898 GDP is a year of output, twelve times the mean of the last twelve months, as the header quotes it
-  - L900 a month's place across the recording runs 0 at the first to 1 at the last, and a recording of one month is at 0
-- **L905 5c. a quick step leaves most of the map's pictures as they were**
-  - L924 a quick step to the next month is another map of the same world, and its tiles read the same ground the first read
-  - L927 ...and fewer than half the tiles in view have another stamp: the pictures kept are repainted only where their inputs moved
-  - L939 ...a tile whose stamp is the same paints the same pixels in both maps (
-- **L942 5d. a replay's camera move loads first, then runs with nothing unpainted and nothing asked (CM1)**
-  - L948 fixture: a job the map's worker has taken off its queue and not yet begun is in neither of getTaskCount()'s counts, so with nothing asked
-  - L951 ...while the map's worker counts each job as it is handed in: across that moment its count holds (asks
-  - L962 the normal game draws its map (at least 30 frames) with no camera, no loaded move and nothing pinned
-  - L966 the glide crosses the fixture's recorded land purchase with both months and distinct land contexts prepared
-  - L969 the real MapView chartNodes range covers every sampled GROUND point past the plane during a loaded move (
-  - L971 leaving a Ready move synchronously releases MoveLoad, all pins and the replay's prepared contexts
-  - L976 Esc while a glide loads leaves the camera idle, no move held and nothing pinned (it was loading when Esc came)
-- **L981 6. recording costs the month only its fill, and changes nothing in it**
-  - L989 fixture: two cities grown the same, to the last digit
-  - L1010 12 months played by both, one recording: population, cash, GDP and the price level equal in every month
-  - L1012 ...and the one that records has its 12 months on disk
-  - L1017 the recorder's part of the month is within SaveWriter.CLOCK_MS, the most of the twelve
-  - L1035 ...and a month's file is smaller than the JSON of the save it holds
-  - L1053 a writer held behind never holds the clock: the months over the backlog are counted, not kept, and the rest are on disk
-  - L1087 fixture: the replay city really buys an offered parcel between its two recorded months
-  - L1093 fixture: both sides of the purchase were recorded
-  - L1112 ...and runs on
-  - L1116 ...no frame of its run asked the worker, drew unpainted ground or let a picture go (asks
-  - L1118 ...and no frame's asks came out below nothing, so a sum of none is no ask and no -1 (
-  - L1120 ...and every frame of its run showed a view its load had painted, whatever the frames' clock (off the plan
-  - L1122 ...and it ran frame by frame to its end, at least
-  - L1123 ...after it, no move is held and nothing is pinned
-- **L1179 7. TR1's review: a failed log write, an id from a save, a failed first write, a month that autosaves**
-  - L1185 fixture: a log has written its first event
-  - L1192 a log whose write failed has ended its thread
-  - L1194 ...takes no more events: what is added after the failure is not queued, and nothing more is written
-  - L1198 ...closes at once, not after the wait for a thread that has gone
-  - L1206 ...and its file can be deleted: the failing path closed it (on Windows an open file cannot be)
-  - L1210 an id is exactly the shape newId writes: its own ids are accepted, a path, a drive, a dot or a stray character is not
-  - L1219 fixture: the city is recording, under an id of that shape
-  - L1222 ...with a recording on disk to be left alone
-  - L1229 fixture: the save says it is recording, and now names a folder
-  - L1234 a save whose recording id is
-  - L1245 ...and a month played writes nothing outside recordings/ and nothing in the one there
-  - L1249 ...and switching recording on again gives the city an id of its own, of the shape
-  - L1256 fixture: an old timeline of months 1 to 8
-  - L1262 a first write after a load, at month 5, that fails (a number the file cannot hold) leaves no month of the old timeline past it: months 1 to 4 and none from 5
-  - L1270 ...and one that cannot clear the old months (month 7 cannot be deleted) writes nothing and tells the caller: the flag is set, month 5 is not written, the old...
-  - L1272 ...and in the city: a first write after a load that cannot clear the old months writes nothing, and the next month ends the recording, saying so
-  - L1277 ...and the months queued behind that failing first write while the writer is held (the first and 3 more) are not written beside the old ones, nor is the hist...
-  - L1280 ...and so is the history that switching the recording off writes, behind a first month and one more
-  - L1282 ...and a recording switched off and on again behind a timeline whose first write fails is a new timeline: that failure, which comes after, does not end it,
-  - L1300 a recorded city that plays
-  - L1312 ...the recording's save of that month is the autosave's but for the name it carries, which stays \"
-  - L1315 ...and so is its map, byte for byte
-- **L1525 8. the timeline: which sitting holds a month, where Follow starts, what the player had, idle**
-  - L1556 a later sitting that rewound into the earlier's months makes two segments: the earlier for 100 to 149, the later for 150 to 180
-  - L1560 startOf: a month before the rewind is in the earlier sitting's segment at its marker's millisecond, a rewound one in the later's
-  - L1564 ...and monthAt gives the month back for each
-  - L1566 ...a month the recording does not hold, or no log reaches, is null: 99, the older sitting's 181 and 200 (the rewind deleted them), 1000
-  - L1570 a recording that still holds the older sitting's 181 to 200 gets them from it, as a third segment
-  - L1577 a month a skip jumped over starts at the first marker past it: 305 at the millisecond of 310's, and the month there is 310
-  - L1586 a sitting whose markers go back (a Load) is cut there: month 10 from its first run, 11 and 12 from the second, the 13 the rewind deleted nobody's
-  - L1592 ...and played, it loads 10, 11, 12 and stops
-  - L1596 stateAt, 700 ms into month 150: the screen open, the last mouse position, the window the sitting began with, the map open at its view, the button held
-  - L1601 ...at 950 ms: the button let go, and the map's view with a scale of 0 is closed
-  - L1604 ...at the segment's start, only what came before and at its marker: the window, no screen, no mouse, no map
-  - L1607 ...and far into a long sitting (hundreds of events on, past the saved states): the last screen, the last move, the first window
-  - L1609 ...a moment that is not in the timeline has no state, no month
-  - L1617 stateAt on the plain ground: its view, no land office's map, and the card open on it (UX5)
-  - L1619 ...the land office's map opened over it is the map open, and no ground
-  - L1620 ...and back on the ground, its card closed
-  - L1621 ...a log from before UX5 has no ground and no card
-  - L1630 the input events are MOVE, DRAG, PRESS, RELEASE, WHEEL and the keys; WINDOW, SCREEN, MAP_VIEW, CLOCK, MONTH and CARD are markers
-  - L1642 played across the rewind, the months load in order, 100 to 149 from the older sitting and 150 to 180 from the newer, and the older's 150 to 200 never play
-  - L1655 with idle skipping on (the default), a 60 s gap between input plays in IDLE_KEEP_MS: the next input is not there a millisecond short, and is there at it; a m...
-  - L1664 ...with it off, the gap plays in full
-  - L1672 ...and at speed 4 the skipped gap takes a quarter of that
-  - L1684 a gap of exactly IDLE_GAP_MS plays in full, one millisecond more is idle
-  - L1696 a stopped player delivers nothing more
-  - L1702 ...and rejoined at now(), the month loads and its input up to the moment catches up, and the player is where the first stopped
-  - L1705 an empty timeline is done at once, plays nothing, and starts nowhere
-- **L1720 9. Follow into a headless copy: the copy is loaded at each logged month, the screens come in order, a join mid-month catches up**
-  - L1747 fixture: a sitting of
-  - L1753 the timeline of the recording's folder holds the one sitting, for the months it logged, and none for the recording's other months
-  - L1756 ...and the state at the first month's marker is the window the sitting opened with
-  - L1770 at speed
-  - L1779 ...the screens arrive in the order logged, each in the frame its logged time divided by the speed falls in (the most late
-  - L1783 ...and nothing played live is flagged as catching up, and a month's load comes before the input after its marker
-  - L1796 joining mid-month loads that month into the copy, then plays its input from just after its marker up to the moment, all flagged as catching up
-  - L1803 ...and the screen it ends on,
-  - L1807 ...and the live play after the join carries on to the month's next screen,
-  - L1811 starting exactly at a month's marker loads it and catches up on nothing
-  - L1815 following writes nothing in the recording's folder, and nothing in the player's
-- **L1822 10. Follow in the window: the rules drop a re-enacted Save, Load and Quit, the clock and the menu keys; then a sitting is played into the...**
-  - L1840 a move, press, release, wheel and key logged while the player was on a game menu (
-  - L1842 ...and the screens Save (the saving menu), Load (the load menu) and Quit (the main menu, which has New city and Settings too) are on are among the game menus
-  - L1844 ...so a re-enacted Save, Load and Quit never reaches the copy: their buttons are not marked, and the verdict holds with the point on no marked node and the c...
-  - L1857 with the copy on a game menu, every input logged on a city screen is dropped as the copy's menu
-  - L1858 a press, a release and a key are dropped while a dialog (Quit's) is up on the copy
-  - L1862 a press and a release on a node marked as the ghost never clicks (the rail's Menu, the clock) are dropped, and a move over it is kept
-  - L1873 Space, Left and Right, down and up, are dropped as the clock's keys
-  - L1874 ...but not in a text field, where Space types a space; and F11 is dropped as the window's key, typing or not
-  - L1880 Esc is dropped where it would open the game menu, typing or not, and kept where it closes something else
-  - L1884 P is dropped where it would open the game menu, and kept where it would not and in a text field
-  - L1894 a plain move, press, release, wheel and key on a city screen are kept, and so is any input where the screens are not known
-  - L1900 the log's markers (screen, window, month, clock, map) are kept whatever the screens: they are no input
-- **L1908 11. replay's copy leaves the player's prefs alone: in memory and on disk, and his own clicks still save**
-  - L1916 the player's prefs are saved to the scratch folder first
-  - L1920 a replay's copy of the prefs holds the player's values and is marked a copy, which his are not
-  - L1926 changing the copy leaves the player's prefs in memory as they were
-  - L1929 the copy's save says no and writes nothing, to the player's folder or to any other
-  - L1932 the player's own prefs still save, and read back as he left them
-  - L1943 in the window:
-  - L1961 in the window:
-  - L1963 in the window:
+  - L276 branch-proof controls preserve every byte of the original real rewind recording
+  - L302 R16-3 the saved native A19 loads against the real A24/A12/B13-15 recording assets
+  - L310 R16-3 C20 is one actual newly simulated audited month with a complete Quit and recording
+  - L316 R16-3 B15 remains selectable with its own complete graph figures while C20 is latest
+  - L320 R16-3 actual G population and output still draw B15's complete branch after C20
+  - L331 R16-3 every old checkpoint and both actual A24 and B15 master byte generations remain exact
+  - L350 R16-Q2 fixture: two independent A19 windows record to one empty namespace, with no autosave due in two turns
+  - L373 R16-Q2 fixture: A20, B20 and A21 are three real audited turns with divergent A20/B20 figures and no writes
+  - L382 R16-Q2 coalescing replaced A's first month and history: only B20, its history and A21 were written
+  - L387 R16-Q2 B20 remains selectable with its exact independent figures and complete own graphs
+  - L392 R16-Q2 A21 is A's first actual write and replays its exact figures and complete own graphs
+  - L406 R16-Q2 A21 durably preserves its full own origin, independently of B's replacement branch
+- **L460 1. a recording writes one month each, and a rewind rewrites from the next**
+  - L463 fixture: the grown city has a map and is not recording
+  - L464 ...and a replay copy is not what it is
+  - L468 switched on, the city has an id, file-safe, and its folder is under recordings/ beside saves/
+  - L473 an id is made from the name's letters and digits, without accents, and a name with none gives city
+  - L494 R16-3 saves the actual A19 city, map and complete graphs before any rewind
+  - L498 fixture: the clock turned the month 24 times
+  - L504 24 months played, 24 month files: m0+1 to m0+24, none missing and none twice
+  - L505 ...first and last month are the listing's ends
+  - L506 ...the meta says whose it is: the id, the city, the build, the format, and when it was started
+  - L510 ...and the recording is listed, with the folder's id
+  - L513 ...and the history is there from the first month (written with it)
+  - L514 ...a month's file has the head, its map and its save: the map and the JSON read back for every month
+  - L522 the autosave hands the recording its history, from the snapshot it made: now through the last month
+  - L532 nothing under saves/ but the autosave's files and slot 10, the slot the check saved to
+  - L538 loaded the save from m0+12: the city is back there, recording is on again, and it is the same id
+  - L543 fixture: the property tax moved off what the recording has
+  - L553 played 3 months on: the months past m0+15 are gone, m0+1 to m0+15 are what is left
+  - L557 ...months up to m0+12 are untouched: byte for byte what they were
+  - L560 ...m0+13 to m0+15 are rewritten (the city played them again, with another rate)
+  - L563 ...and month m0+13's save carries the new rate, m0+12's the old one
+  - L569 ...and no file of the recording is a leftover .tmp: the folder holds month files, .bak copies, the meta, the history
+  - L574 switching off writes the history now: through m0+15, the month the timeline ends on
+  - L580 the longer abandoned master remains separately retained with every original byte
+  - L582 R16-3 the three real B13-15 rewind months all conserve money
+  - L588 ...and a month played with it off is not recorded
+  - L597 a city founded after that records nothing: no switch, no id
+  - L600 ...and plays a month without adding to the old city's recording
+- **L603 replaying month N gives the figures the city had at N**
+  - L608 the replay's months are the recording's, and a month it has not is a gap: nearest() finds the closest
+  - L611 a quick step before any load does nothing
+  - L616 month m0+
+  - L620 the copy is a replay copy that never records, whatever the save it loaded said
+  - L627 a quick step to a middle month swaps the map: its count is that month's, and the copy says it is not whole
+  - L629 ...and only the map: the people are still the first month's until the month is loaded whole
+  - L632 a month with no file is not stepped to
+  - L633 ...and the month loaded whole after the step is the middle month's figures
+  - L635 ...and a month that is not in the recording is refused in words, the copy as it was
+  - L645 the recording's history cut at m0+12 is the history the city had then: the axis, and all
+  - L651 ...the master is parsed once and a cut after the last month is a whole snapshot
+  - L657 ...and the copy's charts take it: the copy's history ends at the month shown
+  - L673 fixture: a history past MONTHLY_KEPT has its oldest five years folded, and all its months
+  - L678 a cut among the months after the folded years: the five years and three months, every series their prefix
+  - L680 ...the finished years of trade are those before the month's year:
+  - L683 a cut inside a folded year drops that year whole: month 30 keeps the two years that ended by it,
+  - L687 a cut among the newest months drops them: ten fewer entries, the folded years as they were, every series as long as the axis
+  - L690 ...and a cut at the last month is a whole snapshot, the trade years too, and the history it was cut from is as it was
+- **L694 3. nothing sticks**
+  - L699 the copy lives in a folder of its own: not the player's folder, not the recording's
+  - L705 on the copy at the middle month, the rate is the recorded one
+  - L708 ...a click may change the copy
+  - L709 ...a step to the next month loads it whole
+  - L710 ...and back: the rate is the recorded one, nothing stuck
+  - L714 the copy records nothing: switching it on leaves it off
+  - L717 ...and a month played on the copy writes no month into the recording
+  - L727 fixture: the recorded purchase rejects a quick step, and the whole month has another land stamp and more parcels
+  - L736 a loaded move retains the purchased-land epoch separately from its first month
+  - L744 a prepared month switches back to its own context and exact map even with its recording file absent
+  - L747 a prepared map cannot be given to another copy or to the normal game
+  - L750 releasing a move drops its months and restores the ordinary file-reading step
+  - L757 the player's folder (the saves and the recording in it) is byte for byte what it was
+- **L759 4. the input log round-trips; a re-enacted Save, Load, Quit writes nothing**
+  - L766 a sitting's log is named for the moment it began, in the recording's folder naming
+  - L809 every kind written through the writer, from two threads, and closed: read back event for event
+  - L813 ...and the sitting has every kind in it
+  - L814 ...the moves and drags closer than MOVE_EVERY_MS to the last one kept are dropped, those apart are kept
+  - L817 ...the header names the sitting's start
+  - L819 ...a land office's view has the code it had before UX5, 0 or 1, and the plain ground's a bit of its own
+  - L827 the sittings of a folder are listed oldest first, and nothing else in it
+  - L830 ...a log with one event reads back that one
+  - L845 a long sitting reads back whole: 2,000 events, in about
+  - L861 a copy of the file cut mid-record reads back a prefix of what was written: five cuts, the three through the body from
+  - L865 ...a file cut inside its header, or not a log at all, or missing, reads as none and throws nothing
+  - L874 a sitting still open reads up to its last flush, a crash losing no more than the flush's two seconds: 50 events
+  - L878 ...and closed it has the last one too, and add() after close is ignored
+  - L887 a re-enacted Save, Load and Quit on the copy ran: the copy wrote into its own folder
+  - L891 ...and the player's folder, with the recording in it, is byte for byte what it was
+  - L892 ...and the recording's months are the months it had
+- **L894 5. the camera's arithmetic**
+  - L902 on the
+  - L906 ...its middle scale is the geometric mean of the ends (to 1e-9)
+  - L915 ...and the scale only ever goes one way from the start to the end
+  - L926 the ease is 0 and 1 at the ends, symmetric about the middle, monotone, and still at both ends (a slope under 1e-6 at 0 and 1)
+  - L933 the centre's share at the middle for a ratio of 4 is the formula's own, (1 - r^-e) / (1 - r^-1), 2/3
+  - L936 ...and the share is the eased share itself when the scales match
+  - L939 on the globe the middle of a glide between two points on the equator 20 degrees apart is on the equator, halfway
+  - L942 ...closing in, the globe's share is the same formula on the inverse ratio: two thirds of the way
+  - L945 ...a path of no length stays at the point at every step
+  - L947 a glide's month is linear in t, not eased: a quarter of the way from 12 to 36 is 18, and the ends are the marks'
+  - L951 a glide between a globe's view and a plane's stays at its start until the end (the kinds cannot blend)
+  - L964 the fly out at t = 1 is exactly the widest scale and the city's centre, its scale grows all the way, and the month stays
+  - L966 the time a fly takes is the doublings of the view's width over the dial: a ratio squared takes twice as long, in as out
+  - L987 five notches in: the product of the steps' zooms is ZOOM_STEP^5 to 1e-6, and the hand rests after
+  - L989 ...every step zooms no more than the one before (it eases out), the first the most, about the point the wheel was at
+  - L995 two notches out are ZOOM_STEP^-2 in the same way
+  - L1017 a held key's velocity rises toward its target and, let go, falls to nothing, no step jumping more than MOST_DT_S / SMOOTH_S of the target
+  - L1030 a view put on whole lets go of what was still to ease, the wheel's zoom and the keys' velocity, and keeps the drift
+  - L1037 a frame of a one-second hitch moves the view no more than a MOST_DT_S step does: a pause, not a jump
+  - L1050 a drift moves the ground DRIFT_STEP_PX in a second and closes in by exp(DRIFT_ZOOM_STEP) about the view's middle, until still()
+  - L1054 ...and still() stops it, and the zoom still to do and the keys' velocity with it
+- **L1057 5b. the graphs behind the city**
+  - L1065 the population line holds the recording's months in order, from its first month to its last
+  - L1067 ...it draws nothing before the first month, all of it at the last, and the head is the last point
+  - L1076 ...scaled to the whole recording: its highest point is 1 and none is above it, so a line rises as the months play
+  - L1083 GDP is a year of output, twelve times the mean of the last twelve months, as the header quotes it
+  - L1085 a month's place across the recording runs 0 at the first to 1 at the last, and a recording of one month is at 0
+- **L1090 5c. a quick step leaves most of the map's pictures as they were**
+  - L1109 a quick step to the next month is another map of the same world, and its tiles read the same ground the first read
+  - L1112 ...and fewer than half the tiles in view have another stamp: the pictures kept are repainted only where their inputs moved
+  - L1124 ...a tile whose stamp is the same paints the same pixels in both maps (
+- **L1127 5d. a replay's camera move loads first, then runs with nothing unpainted and nothing asked (CM1)**
+  - L1133 fixture: a job the map's worker has taken off its queue and not yet begun is in neither of getTaskCount()'s counts, so with nothing asked
+  - L1136 ...while the map's worker counts each job as it is handed in: across that moment its count holds (asks
+  - L1147 the normal game draws its map (at least 30 frames) with no camera, no loaded move and nothing pinned
+  - L1151 the glide crosses the fixture's recorded land purchase with both months and distinct land contexts prepared
+  - L1154 the real MapView chartNodes range covers every sampled GROUND point past the plane during a loaded move (
+  - L1156 leaving a Ready move synchronously releases MoveLoad, all pins and the replay's prepared contexts
+  - L1161 Esc while a glide loads leaves the camera idle, no move held and nothing pinned (it was loading when Esc came)
+- **L1166 6. recording costs the month only its fill, and changes nothing in it**
+  - L1174 fixture: two cities grown the same, to the last digit
+  - L1195 12 months played by both, one recording: population, cash, GDP and the price level equal in every month
+  - L1197 ...and the one that records has its 12 months on disk
+  - L1202 the recorder's part of the month is within SaveWriter.CLOCK_MS, the most of the twelve
+  - L1220 ...and a month's file is smaller than the JSON of the save it holds
+  - L1238 a writer held behind never holds the clock: the months over the backlog are counted, not kept, and the rest are on disk
+  - L1272 fixture: the replay city really buys an offered parcel between its two recorded months
+  - L1278 fixture: both sides of the purchase were recorded
+  - L1297 ...and runs on
+  - L1301 ...no frame of its run asked the worker, drew unpainted ground or let a picture go (asks
+  - L1303 ...and no frame's asks came out below nothing, so a sum of none is no ask and no -1 (
+  - L1305 ...and every frame of its run showed a view its load had painted, whatever the frames' clock (off the plan
+  - L1307 ...and it ran frame by frame to its end, at least
+  - L1308 ...after it, no move is held and nothing is pinned
+- **L1364 7. TR1's review: a failed log write, an id from a save, a failed first write, a month that autosaves**
+  - L1370 fixture: a log has written its first event
+  - L1377 a log whose write failed has ended its thread
+  - L1379 ...takes no more events: what is added after the failure is not queued, and nothing more is written
+  - L1383 ...closes at once, not after the wait for a thread that has gone
+  - L1391 ...and its file can be deleted: the failing path closed it (on Windows an open file cannot be)
+  - L1395 an id is exactly the shape newId writes: its own ids are accepted, a path, a drive, a dot or a stray character is not
+  - L1404 fixture: the city is recording, under an id of that shape
+  - L1407 ...with a recording on disk to be left alone
+  - L1414 fixture: the save says it is recording, and now names a folder
+  - L1419 a save whose recording id is
+  - L1430 ...and a month played writes nothing outside recordings/ and nothing in the one there
+  - L1434 ...and switching recording on again gives the city an id of its own, of the shape
+  - L1441 fixture: an old timeline of months 1 to 8
+  - L1447 a first write after a load, at month 5, that fails (a number the file cannot hold) leaves no month of the old timeline past it: months 1 to 4 and none from 5
+  - L1455 ...and one that cannot clear the old months (month 7 cannot be deleted) writes nothing and tells the caller: the flag is set, month 5 is not written, the old...
+  - L1457 ...and in the city: a first write after a load that cannot clear the old months writes nothing, and the next month ends the recording, saying so
+  - L1462 ...and the months queued behind that failing first write while the writer is held (the first and 3 more) are not written beside the old ones, nor is the hist...
+  - L1465 ...and so is the history that switching the recording off writes, behind a first month and one more
+  - L1467 ...and a recording switched off and on again behind a timeline whose first write fails is a new timeline: that failure, which comes after, does not end it,
+  - L1485 a recorded city that plays
+  - L1497 ...the recording's save of that month is the autosave's but for the name it carries, which stays \"
+  - L1500 ...and so is its map, byte for byte
+- **L1710 8. the timeline: which sitting holds a month, where Follow starts, what the player had, idle**
+  - L1741 a later sitting that rewound into the earlier's months makes two segments: the earlier for 100 to 149, the later for 150 to 180
+  - L1745 startOf: a month before the rewind is in the earlier sitting's segment at its marker's millisecond, a rewound one in the later's
+  - L1749 ...and monthAt gives the month back for each
+  - L1751 ...a month the recording does not hold, or no log reaches, is null: 99, the older sitting's 181 and 200 (the rewind deleted them), 1000
+  - L1755 a recording that still holds the older sitting's 181 to 200 gets them from it, as a third segment
+  - L1762 a month a skip jumped over starts at the first marker past it: 305 at the millisecond of 310's, and the month there is 310
+  - L1771 a sitting whose markers go back (a Load) is cut there: month 10 from its first run, 11 and 12 from the second, the 13 the rewind deleted nobody's
+  - L1777 ...and played, it loads 10, 11, 12 and stops
+  - L1781 stateAt, 700 ms into month 150: the screen open, the last mouse position, the window the sitting began with, the map open at its view, the button held
+  - L1786 ...at 950 ms: the button let go, and the map's view with a scale of 0 is closed
+  - L1789 ...at the segment's start, only what came before and at its marker: the window, no screen, no mouse, no map
+  - L1792 ...and far into a long sitting (hundreds of events on, past the saved states): the last screen, the last move, the first window
+  - L1794 ...a moment that is not in the timeline has no state, no month
+  - L1802 stateAt on the plain ground: its view, no land office's map, and the card open on it (UX5)
+  - L1804 ...the land office's map opened over it is the map open, and no ground
+  - L1805 ...and back on the ground, its card closed
+  - L1806 ...a log from before UX5 has no ground and no card
+  - L1815 the input events are MOVE, DRAG, PRESS, RELEASE, WHEEL and the keys; WINDOW, SCREEN, MAP_VIEW, CLOCK, MONTH and CARD are markers
+  - L1827 played across the rewind, the months load in order, 100 to 149 from the older sitting and 150 to 180 from the newer, and the older's 150 to 200 never play
+  - L1840 with idle skipping on (the default), a 60 s gap between input plays in IDLE_KEEP_MS: the next input is not there a millisecond short, and is there at it; a m...
+  - L1849 ...with it off, the gap plays in full
+  - L1857 ...and at speed 4 the skipped gap takes a quarter of that
+  - L1869 a gap of exactly IDLE_GAP_MS plays in full, one millisecond more is idle
+  - L1881 a stopped player delivers nothing more
+  - L1887 ...and rejoined at now(), the month loads and its input up to the moment catches up, and the player is where the first stopped
+  - L1890 an empty timeline is done at once, plays nothing, and starts nowhere
+- **L1905 9. Follow into a headless copy: the copy is loaded at each logged month, the screens come in order, a join mid-month catches up**
+  - L1932 fixture: a sitting of
+  - L1938 the timeline of the recording's folder holds the one sitting, for the months it logged, and none for the recording's other months
+  - L1941 ...and the state at the first month's marker is the window the sitting opened with
+  - L1955 at speed
+  - L1964 ...the screens arrive in the order logged, each in the frame its logged time divided by the speed falls in (the most late
+  - L1968 ...and nothing played live is flagged as catching up, and a month's load comes before the input after its marker
+  - L1981 joining mid-month loads that month into the copy, then plays its input from just after its marker up to the moment, all flagged as catching up
+  - L1988 ...and the screen it ends on,
+  - L1992 ...and the live play after the join carries on to the month's next screen,
+  - L1996 starting exactly at a month's marker loads it and catches up on nothing
+  - L2000 following writes nothing in the recording's folder, and nothing in the player's
+- **L2007 10. Follow in the window: the rules drop a re-enacted Save, Load and Quit, the clock and the menu keys; then a sitting is played into the...**
+  - L2025 a move, press, release, wheel and key logged while the player was on a game menu (
+  - L2027 ...and the screens Save (the saving menu), Load (the load menu) and Quit (the main menu, which has New city and Settings too) are on are among the game menus
+  - L2029 ...so a re-enacted Save, Load and Quit never reaches the copy: their buttons are not marked, and the verdict holds with the point on no marked node and the c...
+  - L2042 with the copy on a game menu, every input logged on a city screen is dropped as the copy's menu
+  - L2043 a press, a release and a key are dropped while a dialog (Quit's) is up on the copy
+  - L2047 a press and a release on a node marked as the ghost never clicks (the rail's Menu, the clock) are dropped, and a move over it is kept
+  - L2058 Space, Left and Right, down and up, are dropped as the clock's keys
+  - L2059 ...but not in a text field, where Space types a space; and F11 is dropped as the window's key, typing or not
+  - L2065 Esc is dropped where it would open the game menu, typing or not, and kept where it closes something else
+  - L2069 P is dropped where it would open the game menu, and kept where it would not and in a text field
+  - L2079 a plain move, press, release, wheel and key on a city screen are kept, and so is any input where the screens are not known
+  - L2085 the log's markers (screen, window, month, clock, map) are kept whatever the screens: they are no input
+- **L2093 11. replay's copy leaves the player's prefs alone: in memory and on disk, and his own clicks still save**
+  - L2101 the player's prefs are saved to the scratch folder first
+  - L2105 a replay's copy of the prefs holds the player's values and is marked a copy, which his are not
+  - L2111 changing the copy leaves the player's prefs in memory as they were
+  - L2114 the copy's save says no and writes nothing, to the player's folder or to any other
+  - L2117 the player's own prefs still save, and read back as he left them
+  - L2128 in the window:
+  - L2146 in the window:
+  - L2148 in the window:
 
 ## ResearchCheck.java - 157 labelled assertions
 
@@ -43654,7 +43668,7 @@ _(no printed sections or labelled assertions found)_
   - L970 over the run, both sides of the profit's closing occur: a month with a profit (
   - L972 ...and of what it kept: a month that kept some of its profit (
 
-## SaveCompatibilityCheck.java - 292 labelled assertions
+## SaveCompatibilityCheck.java - 302 labelled assertions
 
 > Native cities carried across save formats, and failures that must leave a running city alone.
 > WHY: a Gson round trip in today's classes cannot prove that yesterday's keys survive conversion.
@@ -43664,297 +43678,307 @@ _(no printed sections or labelled assertions found)_
   - L67 every loadable format has its complete converter chain
   - L74 compatibility checks completed
   - L82 native source city writes through the real writer
-  - L111 a gap disables the menu and is found before any converter executes
-  - L113 a format bump without its converter is red
-  - L117 steps run oldest first on raw keys, including the history
-  - L124 the converted legacyCash header displays its real cash and original format
-  - L142 an object-to-number header conversion enables Load with exact figures
-  - L146 menu conversion preserves source bytes and creates no original
-  - L155 a throwing converter leaves the active managers, date, cash and history alone
-  - L163 malformed transformed history is refused before rebuilding the active city
-  - L189 failed full restore validation keeps all native source bytes and creates no originals or conversion success log
-  - L194 an unrestorable save reports one clear failure without announcing a successful load
-  - L199 failed conversions preserve all source files and create no original
-  - L209 the menu admits a complete conversion chain
-  - L218 actual native load recovers a raw key today's DataSave would discard
-  - L220 conversion log names source, target and steps
-  - L223 initialized direct load uses the same prepared converter exactly once
-  - L225 successful conversion loads leave all three source files untouched without creating originals
-  - L237 queued converted overwrite
-  - L240 permanent save, history and map originals survive queued and direct repeated writes
-  - L247 the temporary test registry is restored
-  - L262 a supported old menu header projects legacy cash without running the full city converter
-  - L270 a supported old menu header keeps exact figures when optional history reading would throw
-  - L297 a readable converted city in an OS read-only source directory loads its exact city and history
-  - L309 the read-only converted city can Save As into another scratch directory and reload exactly
-  - L312 conversion load and Save As perform no source writes or original creation
-  - L388 copy map first overwrite loads before originals are writable then refuses without target, temporary or backup changes
-  - L393 copy map first overwrite preserves all three exact originals before replacing the map
-  - L414 converted autosave accepts its exact old source before any original is written
-  - L424 city-first converted autosave lands whole and keeps every accepted original exactly
-  - L431 converted autosave rolling backups keep the exact overwritten old source files
-  - L440 converted autosave original inventory contains exactly its accepted raw byte images and required native interpretations (
-  - L449 second old city starts from a genuine native save
-  - L454 second old city writes a distinct real month and history
-  - L462 second old bundle differs in city and actual recorded history
-  - L468 the distinct incoming bundle is a loadable old city with its own figures and history
-  - L523 accepted but unkept conversion refuses a changed source rather than rediscovering it
-  - L570 missing-at-preparation
-  - L593 preservation uses a private temporary file and leaves an existing shared-name partial untouched
-  - L627 first writer reaches its held Body only after keeping every original
-  - L632 the held Body owns the stable slot OS file lock through its future replacement
-  - L634 a fresh GameFiles cannot enter another target's Body while the first slot writer is held
-  - L644 the second writer enters only after the first city replacement completes and both writes land
-  - L661 an independently held OS slot lock stops a writer before its Body
-  - L669 releasing the independent OS slot lock lets the waiting writer or its refused attempt's retry complete
-  - L711 stalled JVM owner fixture reaches the map Body
-  - L714 stalled same-JVM slot owner returns a clear busy refusal in under two seconds before Body or city changes
-  - L723 a slot becomes writable again after the stalled JVM owner releases it
-  - L742 slow setup fixture starts with a free JVM mutex and a free OS slot lock
-  - L745 setup pause really consumes the shared budget after the free JVM mutex is acquired
-  - L747 slow setup still tries the free OS slot lock once and writes instead of reporting busy
-  - L783 slow lookup fixture stalls inside mutex lookup before attempting either free lock
-  - L788 expired setup budget still attempts the free JVM mutex once and writes
-  - L836 first refused autosave fixture has no predecessor
-  - L844 first refused autosave changes no files and claims no intact predecessor
-  - L855 busy autosave fixture begins with a whole city, history and real map
-  - L873 busy outer autosave Job leaves all previous bundle bytes and backup artifacts intact
-  - L874 busy autosave refusal names Autosave instead of Slot 0
-  - L877 busy autosave notice says this attempt changed no files without claiming history was written or mismatched
-  - L890 real history-only autosave failure reports the failed history write beside the newly written city
-  - L906 history failure again after partial and busy really writes only the newer city
-  - L910 another partial autosave keeps the exact prior city in its backup
-  - L915 two failed histories leave three actually different city, history and backup months
-  - L917 another failed history makes no claim that its surviving history belongs to the rolling city backup
-  - L919 two failed histories
-  - L931 real city-only autosave failure still warns that its successfully written history may be from another month
-  - L936 city-only failure
-  - L945 numbered Save As and reopen retain the unresolved autosave mismatch and busy attempt
-  - L964 future continuation fixture uses actual city month
-  - L971 future continuation load keeps every source byte and restores the saved city's real figures
-  - L975 owned future history is trimmed before model readers and read-only load creates no archive
-  - L979 owned future before overwrite
-  - L981 a real resumed month behind future history conserves money and advances exactly once
-  - L984 a real resumed month appends only its actual new figures after the trimmed prefix
-  - L986 playing a month cannot resolve the source pair warning
-  - L990 Quit repairs the trimmed history only through its new complete matched pair
-  - L993 owned future after first overwrite
-  - L999 Quit retains strictly ordered history and the exact prior city, history and map backups
-  - L1005 future continuation Quit and reopen keep every city figure and their actual history without rewriting inputs
-  - L1010 future continuation reopens its repaired complete pair with no hidden future or warning
-  - L1012 owned future after restart
-  - L1020 calendar catch-up records every real own month without resurrecting the abandoned future
-  - L1024 caught-up city writes a whole matching pair and retains the exact raw ahead archive
-  - L1028 ahead
-  - L1036 same-month city A seed writes its real played snapshot
-  - L1042 same-month city B seed writes its actual earlier played fork
-  - L1044 alternate played snapshots of one founding retain its stable city identity
-  - L1050 the earlier fork loads its genuine native month cash and complete history from a fresh slot
-  - L1062 alternate same-founding timelines reach the same month with different cash and recorded cash
-  - L1066 the completed city A pair occupies the autosave before the same-month city B failure
-  - L1080 actual same-month autosave writes city B alone and backs up city A exactly
-  - L1087 Quit really fails history again at the same month and preserves every live city figure
-  - L1094 quiet
-  - L1095 known failure
-  - L1098 same-month reopen restores city B's figures beside city A's demonstrably different graphs without changing bytes
-  - L1105 same-month reopen retains the actual failed pair's warning and AUTOSAVE standing
-  - L1109 a complete same-owner fork write repairs the pair while retaining its exact previous graphs in backup
-  - L1117 the repaired same-owner fork reopens with its own history and resolved pair warning
-  - L1122 a genuinely matching same-month retry writes city B's own graphs and settles the live warning
-  - L1131 matching same-month retry reopens city B's exact figures and graphs with its warning resolved
-  - L1153 independently founded A writes its genuine month 22 pair
-  - L1160 matching read-only A pair has a real positive operating year before any foreign load
-  - L1180 independent B sells a real long bond whose recurring interest causes its deficit year
-  - L1183 independently founded B reaches actual month 22 audited before A occupies its autosave
-  - L1188 recorded independent B keeps its complete native month 22 history before the actual failure
-  - L1192 actual A pair is written into B's autosave before the failed B history write
-  - L1203 independent B history really fails over A at the same month and keeps exact A backup bytes
-  - L1217 foreign economy loads actual independently founded B month 22 figures without changing source hashes
-  - L1233 foreign economy causes
-  - L1235 every newly played B month has its own actual cash, surplus and GDP in live history
-  - L1240 foreign economy fixture sells actual paper due after B's full deficit year
-  - L1244 actual debt rollover uses B's deficit year and nets none of A's foreign surplus
-  - L1250 foreign economy leaves all original numbered source hashes exact
-  - L1251 foreign
-  - L1262 recorded B Resume recovers every owned row and exact model figure beside foreign A autosave history
-  - L1267 foreign A before overwrite
-  - L1271 recorded B month 23 appends its own native point after every recovered row
-  - L1275 recorded B Quit retains every recovered graph after Resume and one played month
-  - L1279 recorded B month 23 and Quit preserve every original month 22 observation in a complete native checkpoint
-  - L1281 foreign A after first overwrite
-  - L1284 foreign A after restart
-  - L1300 shorter proven recording write preserves exact longer owned
-  - L1344 slot
-  - L1355 direct slot
-  - L1377 G overlay
-  - L1382 G overlay foreign recorded B loads while keeping A's raw graphs outside its accepted model
-  - L1397 G overlay
-  - L1398 G overlay rejects foreign graphs without changing exact recorded city or history bytes
-  - L1448 R15-1 fixture really diverges at native months
-  - L1453 R15-1 numbered
-  - L1460 R15-1 Quit keeps exact numbered inputs and the abandoned autosave observations durably
-  - L1481 R15-2 first adoption fixture accepts every exact unmarked graph before writing
-  - L1486 R15-2 first adopted city replacement before history retains all accepted unmarked observations
-  - L1511 converted first-write fixture accepts the renamed native observations
-  - L1517 conversion cut lands the native city before changing its raw old-schema history
-  - L1540 R15-3 fixture causes a real unrelated slot zero refusal
-  - L1546 R15-3 unrelated autosave refusal permits numbered legacy adoption without losing any graph
-  - L1558 R15-3 old unscoped autosave refusal also permits honest numbered legacy adoption and remains visible
-  - L1573 R15-4 fixture writes the genuine earlier unmarked checkpoint and newly stamped master
-  - L1579 R15-4 earlier legacy checkpoint loads with its own exact accepted prefix
-  - L1581 R15-4 actual G overlay uses the complete newly stamped master of the earlier legacy founding
-  - L1595 R15-5 fixture exposes the actual broken numbered pair
-  - L1598 R15-5 slot zero really verifies its current complete native pair
-  - L1601 R15-5 verified autosave zero keeps the unresolved numbered ten warning and standing alert
-  - L1616 R15-5 distinct founding warnings at one actual target remain separate with their exact unresolved words
-  - L1620 R15-5 a full matching repair settles only its own founding at the same actual target
-  - L1649 R15-6 all distinct earlier generations remain reachable including the shorter graph
-  - L1696 R15 native pair writes actual scratch slot
-  - L1716 R15 real writer cut
-  - L1825 R15 path matrix exercises six source namespaces across thirteen actual events
-  - L1940 same owner December snapshot writes its actual month 24
-  - L1942 R15 reuses the same founding's genuine native months
-  - L1950 same owner January snapshot writes its actual month 25 and finished partner year
-  - L1955 actual December and January native snapshots keep one stable owner beside their separate pair tokens
-  - L1963 same-owner future fixture reads exact native city 24/history 25 under OS read-only protection
-  - L1974 same-owner January continuation has one finished partner row per year and no future year
-  - L1977 same-owner January continuation records only its own newly played monthly figures
-  - L1980 same-owner continuation leaves original source hashes exact
-  - L1987 direct history fixture writes actual matching pair T
-  - L1993 direct history pair T reads under OS protection without touching exact source hashes
-  - L2005 direct history fixture really writes same-month city U while history T fails
-  - L2013 direct loadHistory retains the exact warning and AUTOSAVE alert while actual disk pair remains U/T
-  - L2023 an actual whole retry replaces the U/T disk pair and resolves its warning
-  - L2027 public loadHistory of the actual healthy retry keeps exact own graphs and does not invent an autosave warning
-  - L2097 native founding, eager snapshots, lazy snapshots and slim reads retain one nonempty stable city identity
-  - L2107 each eager Job owns a fresh nonempty token shared by only its own city and history
-  - L2111 separate eager and deferred Jobs preserve the founding identity independently of their pair UUIDs
-  - L2114 a second eager Job never mutates its input DTOs or the first submitted payload
-  - L2119 later source stamping cannot alter either eager Job's city or history
-  - L2129 two Jobs sharing one Later own independent paired histories without changing that Later's metadata
-  - L2140 history and city source stamping settles older lazy inputs and leaves every owned Job unchanged
-  - L2144 a paired write persists its exact owned token into both real files
-  - L2149 a complete native pair round-trips every city figure and owned history under read-only protection
-  - L2154 a second real write uses a different matched token and retains both exact prior file backups
-  - L2192 owned history with trailing garbage is rejected intact under read-only load and seeds one actual own point
-  - L2195 trailing-garbage
-  - L2199 recording trust fixture begins with actual healthy written history
-  - L2204 recording history refuses an untrusted snapshot and retains exact existing bytes without a backup
-  - L2276 legacy tokenless
-  - L2302 numbered mixed-pair fixture copies an actual city month
-  - L2307 initialized numbered mixed-pair load restores its exact date and cash without changing either input
-  - L2312 numbered mismatch preserves the loaded city's autosave and refused-attempt bodies
-  - L2317 numbered mixed pair has one factual saved-history notice routed to Autosaves
-  - L2325 numbered mixed-pair AUTOSAVE detail includes the actual loaded city and history months
-  - L2330 initialized matched numbered reload clears saved-history while preserving its slot-zero warnings
-  - L2338 numbered mixed and matched initialized loads leave every source autosave byte unchanged
-  - L2356 queued whole retry leaves its live mismatch and refused-attempt notices unresolved until the writer finishes
-  - L2371 writer completion leaves its submitted snapshot and live inbox unchanged before the report is drained
-  - L2374 the next whole autosave settles its real writer failure notice
-  - L2377 whole retry writes its exact submitted Job city, history and map without projecting a future outcome
-  - L2386 whole retry keeps the exact prior city, history and map in their backups
-  - L2390 whole retry reopens its actual city and history without another simulated month
-  - L2393 reopened whole retry has no unresolved autosave failure or refused-attempt notice
-  - L2395 reopened whole retry does not raise AUTOSAVE
-  - L2399 quit after whole retry
-  - L2404 quit and reopen after whole retry
-  - L2407 quit and reopen after whole retry
-  - L2409 quit and reopen after whole retry
-  - L2427 pre-drain replacement fixture causes a real history failure with a standing exact mismatch warning
-  - L2445 queued U/U job really completes on disk while its successful report remains undrained
-  - L2454 external real V job leaves a demonstrably mismatched V/U pair before U's result drains
-  - L2459 draining successful queued U/U result preserves the exact warning for actual external V/U disk bytes
-  - L2468 native
-  - L2480 converted
-  - L2481 an interrupted autosave never sends a future history through the old city's converter
-  - L2547 interrupted converted autosave keeps only its three exact accepted originals
-  - L2561 first absent-history fixture copies a real city without an autosave predecessor
-  - L2574 first failed history writes the city but creates neither a history nor an invented city backup
-  - L2578 first failed history notice makes no promise of older graphs or their supposed backup owner
-  - L2581 first absent history
-  - L2726 non-JVM process holds the OS slot lock before the bounded-wait fixture
-  - L2730 stalled external OS slot owner returns a clear busy refusal in under two seconds before Body or any bundle changes
-  - L2746 the slot is writable after its non-JVM OS lock holder exits
-  - L2755 recording lock-scope fixture loads a native city with a real map
-  - L2762 recording lock-scope checkpoint writes through the real save writer
-  - L2768 beginning a recording and three real ticks writes all three replayable month files
-  - L2772 recording ticks create no permanent per-file lock metadata or cached mutex entries
-  - L2775 the recording checkpoint restores its original month and active recording id
-  - L2783 recording rewind removes the abandoned future and keeps the unchanged prefix beside the rewritten month
-  - L2788 recording rewind and stop create no permanent per-file locks or cached recording mutex entries
-  - L2794 the existing recording prefix and rewritten month both replay their original city state
-  - L2796 generic yearbook files write without permanent lock metadata or additional cached mutex entries
-  - L2830 generation fixture has a valid dated journal that a canonical redraw cannot reconstruct
-  - L2833 generation fixture saves slot A with its exact dated sidecar
-  - L2853 manual parcel purchase before first map request retains the saved dated journal alongside the new holding
-  - L2857 manual parcel purchase saves immediately without a month or a manual reconcile
-  - L2862 immediate purchase save has the current purchase count and a sidecar accepted by the real reader
-  - L2864 immediate purchase save reopens with the exact dated journal and all current holdings
-  - L2906 held writer coalesces newer A in front of the already captured Save As B
-  - L2910 Save As B writes its captured map bytes and stamp after newer A replaces their source slot
-  - L2917 Save As B reopens with its captured old dated journal and history after coalesced A writes first
-  - L3061 native released-format fixtures are present
-  - L3067 fixture directory matches its native format
-  - L3072 native
-  - L3075 native
-  - L3083 native map bytes match their manifest
-  - L3087 prelaunch format below the current floor is refused intact
-  - L3096 native
-  - L3098 native
-  - L3121 newest
-  - L3165 direct replacement fixture has extra saved quantities, an old site and a distinct unsaved stack
-  - L3173 initialized direct native load
-  - L3180 unit reset fixture starts in native unit one and really reforms the city's money
-  - L3187 real reform moves the capital-flow floor below the native half-floor probe
-  - L3191 direct native unit-one load restores the capital-flow floor in the existing managers
-  - L3228 catalogue refusal fixture changes a saved occupied dwelling id while retaining physical doors and capacity
-  - L3254 direct load refuses the active catalogue mismatch before changing managers, world, stacks, inventory, cash, month or currency
-  - L3260 active catalogue refusal preserves every source byte and creates neither originals nor a success log
-  - L3266 active catalogue refusal reports one clear preparation failure
-  - L3322 direct native load with
-  - L3336 public loadHistory with
-  - L3423 native no-temp fixture really refuses creation of a new TempDirs directory
-  - L3427 healthy native load needs no writable validation temp, new files or conversion originals
-  - L3444 damaged-history recovery opens the native city with its own first point
-  - L3454 fresh-point recovery immediately saves a whole owned pair while preserving exact unreadable history and its permanent original
-  - L3460 the recovered source city conserves money through one real month and records its own first fresh history point
-  - L3473 two saves after damaged-history recovery retain the exact unreadable original permanently
-  - L3487 post-fold native save and history archives match their frozen provenance
-  - L3492 post-fold native source bytes match the uncompressed hashes and sizes
-  - L3500 post-fold historical format outside the readable floor is refused with every source byte intact
-  - L3517 post-fold frozen payload still parses its exact 6003 rows, two folded years and debt surveys
-  - L3525 post-fold honest native month 6025 retains all 6003 graph rows two folded years debt surveys and exact figures
-  - L3528 post-fold repeated unmarked load retains its stable adopted identity without writing frozen source bytes
-  - L3530 post-fold load preserves the frozen native source bytes
-  - L3534 post-fold native continuation reaches month 6026 with its money audit
-  - L3541 post-fold continuation saves its model and history twice through the real writer
-  - L3543 post-fold save and reload preserve every graph, debt survey and exact city figure
-  - L3548 post-fold native save persists its stable adopted identity in both disk members and reload
-  - L3551 post-fold continuation never changes the frozen source archives
-  - L3562 native fold's
-  - L3566 a gap inside the native folded interval cannot replace its complete coverage despite the same final month
-  - L3585 post-fold native header displays the exact streamed month, population, cash and source format
-  - L3597 post-fold supported old header has a metadata-only route before reading the large native payload
-  - L3603 post-fold header pair has an exact current-thread allocation counter
-  - L3625 post-fold supported old header projects exact native figures without its full converter or history
-  - L3628 post-fold supported old header allocation stays within twice native streaming plus 64 KiB
-  - L3678 native optional map is still a regular file but the OS refuses its bytes
-  - L3682 current native young save loads exact figures while its optional map remains unreadable
-  - L3692 conversion refuses an unreadable native map original before changing the active city
-  - L3700 unreadable optional map loads and refused conversion keep every native source byte and create no originals
-  - L3718 native young history is still a regular file but the OS refuses its bytes
-  - L3724 OS-unreadable native history recovers the exact city with its own point and its source intact
-  - L3731 byte writer refuses
-  - L3739 streamed writer refuses
-  - L3750 unlocking native history proves all four refused writes left every source byte unchanged and only the empty slot lock was added
-  - L3827 optional-map fixture really compresses a bounded large tail behind an unsupported native map header
-  - L3834 native-map resource fixture has an exact current-thread allocation counter
-  - L3874 a compressed sidecar beyond the resource limit leaves the city exact and cannot carry a stale stamp into Save As
-  - L3884 healthy native map remains deferred until requested without losing the saved city's figures
-  - L3888 saving a deferred native map into autosave preserves its original stamp and exact sidecar without drawing it
-  - L3895 first map request after saving and reopening a deferred native map restores the exact native sidecar
+  - L112 a gap disables the menu and is found before any converter executes
+  - L114 a format bump without its converter is red
+  - L118 steps run oldest first on raw keys, including the history
+  - L125 the converted legacyCash header displays its real cash and original format
+  - L143 an object-to-number header conversion enables Load with exact figures
+  - L147 menu conversion preserves source bytes and creates no original
+  - L156 a throwing converter leaves the active managers, date, cash and history alone
+  - L164 malformed transformed history is refused before rebuilding the active city
+  - L190 failed full restore validation keeps all native source bytes and creates no originals or conversion success log
+  - L195 an unrestorable save reports one clear failure without announcing a successful load
+  - L200 failed conversions preserve all source files and create no original
+  - L210 the menu admits a complete conversion chain
+  - L219 actual native load recovers a raw key today's DataSave would discard
+  - L221 conversion log names source, target and steps
+  - L224 initialized direct load uses the same prepared converter exactly once
+  - L226 successful conversion loads leave all three source files untouched without creating originals
+  - L238 queued converted overwrite
+  - L241 permanent save, history and map originals survive queued and direct repeated writes
+  - L248 the temporary test registry is restored
+  - L263 a supported old menu header projects legacy cash without running the full city converter
+  - L271 a supported old menu header keeps exact figures when optional history reading would throw
+  - L298 a readable converted city in an OS read-only source directory loads its exact city and history
+  - L310 the read-only converted city can Save As into another scratch directory and reload exactly
+  - L313 conversion load and Save As perform no source writes or original creation
+  - L389 copy map first overwrite loads before originals are writable then refuses without target, temporary or backup changes
+  - L394 copy map first overwrite preserves all three exact originals before replacing the map
+  - L415 converted autosave accepts its exact old source before any original is written
+  - L425 city-first converted autosave lands whole and keeps every accepted original exactly
+  - L432 converted autosave rolling backups keep the exact overwritten old source files
+  - L441 converted autosave original inventory contains exactly its accepted raw byte images and required native interpretations (
+  - L450 second old city starts from a genuine native save
+  - L455 second old city writes a distinct real month and history
+  - L463 second old bundle differs in city and actual recorded history
+  - L469 the distinct incoming bundle is a loadable old city with its own figures and history
+  - L524 accepted but unkept conversion refuses a changed source rather than rediscovering it
+  - L571 missing-at-preparation
+  - L594 preservation uses a private temporary file and leaves an existing shared-name partial untouched
+  - L628 first writer reaches its held Body only after keeping every original
+  - L633 the held Body owns the stable slot OS file lock through its future replacement
+  - L635 a fresh GameFiles cannot enter another target's Body while the first slot writer is held
+  - L645 the second writer enters only after the first city replacement completes and both writes land
+  - L662 an independently held OS slot lock stops a writer before its Body
+  - L670 releasing the independent OS slot lock lets the waiting writer or its refused attempt's retry complete
+  - L712 stalled JVM owner fixture reaches the map Body
+  - L715 stalled same-JVM slot owner returns a clear busy refusal in under two seconds before Body or city changes
+  - L724 a slot becomes writable again after the stalled JVM owner releases it
+  - L743 slow setup fixture starts with a free JVM mutex and a free OS slot lock
+  - L746 setup pause really consumes the shared budget after the free JVM mutex is acquired
+  - L748 slow setup still tries the free OS slot lock once and writes instead of reporting busy
+  - L784 slow lookup fixture stalls inside mutex lookup before attempting either free lock
+  - L789 expired setup budget still attempts the free JVM mutex once and writes
+  - L837 first refused autosave fixture has no predecessor
+  - L845 first refused autosave changes no files and claims no intact predecessor
+  - L856 busy autosave fixture begins with a whole city, history and real map
+  - L874 busy outer autosave Job leaves all previous bundle bytes and backup artifacts intact
+  - L875 busy autosave refusal names Autosave instead of Slot 0
+  - L878 busy autosave notice says this attempt changed no files without claiming history was written or mismatched
+  - L891 real history-only autosave failure reports the failed history write beside the newly written city
+  - L907 history failure again after partial and busy really writes only the newer city
+  - L911 another partial autosave keeps the exact prior city in its backup
+  - L916 two failed histories leave three actually different city, history and backup months
+  - L918 another failed history makes no claim that its surviving history belongs to the rolling city backup
+  - L920 two failed histories
+  - L932 real city-only autosave failure still warns that its successfully written history may be from another month
+  - L937 city-only failure
+  - L946 numbered Save As and reopen retain the unresolved autosave mismatch and busy attempt
+  - L965 future continuation fixture uses actual city month
+  - L972 future continuation load keeps every source byte and restores the saved city's real figures
+  - L976 owned future history is trimmed before model readers and read-only load creates no archive
+  - L980 owned future before overwrite
+  - L982 a real resumed month behind future history conserves money and advances exactly once
+  - L985 a real resumed month appends only its actual new figures after the trimmed prefix
+  - L987 playing a month cannot resolve the source pair warning
+  - L991 Quit repairs the trimmed history only through its new complete matched pair
+  - L994 owned future after first overwrite
+  - L1000 Quit retains strictly ordered history and the exact prior city, history and map backups
+  - L1006 future continuation Quit and reopen keep every city figure and their actual history without rewriting inputs
+  - L1011 future continuation reopens its repaired complete pair with no hidden future or warning
+  - L1013 owned future after restart
+  - L1021 calendar catch-up records every real own month without resurrecting the abandoned future
+  - L1025 caught-up city writes a whole matching pair and retains the exact raw ahead archive
+  - L1029 ahead
+  - L1037 same-month city A seed writes its real played snapshot
+  - L1043 same-month city B seed writes its actual earlier played fork
+  - L1045 alternate played snapshots of one founding retain its stable city identity
+  - L1051 the earlier fork loads its genuine native month cash and complete history from a fresh slot
+  - L1063 alternate same-founding timelines reach the same month with different cash and recorded cash
+  - L1067 the completed city A pair occupies the autosave before the same-month city B failure
+  - L1081 actual same-month autosave writes city B alone and backs up city A exactly
+  - L1088 Quit really fails history again at the same month and preserves every live city figure
+  - L1095 quiet
+  - L1096 known failure
+  - L1099 same-month reopen restores city B's exact figures and own graphs while retaining city A's different graphs separately
+  - L1107 same-month reopen retains the actual failed pair's warning and AUTOSAVE standing
+  - L1111 a complete same-owner fork write repairs the pair while retaining its exact previous graphs in backup
+  - L1119 the repaired same-owner fork reopens with its own history and resolved pair warning
+  - L1126 a genuinely matching same-month retry writes city B's own graphs and settles the live warning
+  - L1136 matching same-month retry reopens city B's exact figures and graphs with its warning resolved
+  - L1158 independently founded A writes its genuine month 22 pair
+  - L1165 matching read-only A pair has a real positive operating year before any foreign load
+  - L1185 independent B sells a real long bond whose recurring interest causes its deficit year
+  - L1188 independently founded B reaches actual month 22 audited before A occupies its autosave
+  - L1193 recorded independent B keeps its complete native month 22 history before the actual failure
+  - L1197 actual A pair is written into B's autosave before the failed B history write
+  - L1208 independent B history really fails over A at the same month and keeps exact A backup bytes
+  - L1222 foreign economy loads actual independently founded B month 22 figures without changing source hashes
+  - L1238 foreign economy causes
+  - L1240 every newly played B month has its own actual cash, surplus and GDP in live history
+  - L1245 foreign economy fixture sells actual paper due after B's full deficit year
+  - L1249 actual debt rollover uses B's deficit year and nets none of A's foreign surplus
+  - L1255 foreign economy leaves all original numbered source hashes exact
+  - L1256 foreign
+  - L1267 recorded B Resume recovers every owned row and exact model figure beside foreign A autosave history
+  - L1272 foreign A before overwrite
+  - L1276 recorded B month 23 appends its own native point after every recovered row
+  - L1280 recorded B Quit retains every recovered graph after Resume and one played month
+  - L1284 recorded B month 23 and Quit preserve every original month 22 observation in a complete native checkpoint
+  - L1286 foreign A after first overwrite
+  - L1289 foreign A after restart
+  - L1305 shorter proven recording write preserves exact longer owned
+  - L1355 slot
+  - L1366 direct slot
+  - L1388 G overlay
+  - L1393 G overlay foreign recorded B loads while keeping A's raw graphs outside its accepted model
+  - L1408 G overlay
+  - L1409 G overlay rejects foreign graphs without changing exact recorded city or history bytes
+  - L1459 R15-1 fixture really diverges at native months
+  - L1464 R15-1 numbered
+  - L1471 R15-1 Quit keeps exact numbered inputs and the abandoned autosave observations durably
+  - L1494 R16-2 adopted source is its actual first complete native save
+  - L1529 R16-1a A's actual city replacement leaves no graph past its saved predecessor
+  - L1537 R16-1a both native month ends are audited and their complete observations actually diverge
+  - L1541 R16-1a B Quit completes while the independently kept A city remains exact
+  - L1547 R16-1a reopening retained A never accepts B's different same-month graph observations
+  - L1559 R16-1b both windows load the actual earlier native city before either advances
+  - L1587 R16-1b stale B Quit forks completely or refuses before replacing A's city, never city-only then shorter-history refusal
+  - L1664 R16-5 ordinary same-timeline .bak graphs are actually offered and selected before rotation
+  - L1677 R16-5 every still-offered selection opens its exact figures after the actual autosave rotates .bak
+  - L1687 R15-2 first adoption fixture accepts every exact unmarked graph before writing
+  - L1692 R15-2 first adopted city replacement before history retains all accepted unmarked observations
+  - L1717 converted first-write fixture accepts the renamed native observations
+  - L1723 conversion cut lands the native city before changing its raw old-schema history
+  - L1746 converted city-only restart completes its real retry without duplicating any raw original
+  - L1764 R15-3 fixture causes a real unrelated slot zero refusal
+  - L1770 R15-3 unrelated autosave refusal permits numbered legacy adoption without losing any graph
+  - L1782 R15-3 old unscoped autosave refusal also permits honest numbered legacy adoption and remains visible
+  - L1797 R15-4 fixture writes the genuine earlier unmarked checkpoint and newly stamped master
+  - L1803 R15-4 earlier legacy checkpoint loads with its own exact accepted prefix
+  - L1805 R15-4 actual G overlay uses the complete newly stamped master of the earlier legacy founding
+  - L1819 R15-5 fixture exposes the actual broken numbered pair
+  - L1822 R15-5 slot zero really verifies its current complete native pair
+  - L1825 R15-5 verified autosave zero keeps the unresolved numbered ten warning and standing alert
+  - L1840 R15-5 distinct founding warnings at one actual target remain separate with their exact unresolved words
+  - L1844 R15-5 a full matching repair settles only its own founding at the same actual target
+  - L1873 R15-6 all distinct earlier generations remain reachable including the shorter graph
+  - L1920 R15 native pair writes actual scratch slot
+  - L1940 R15 real writer cut
+  - L2050 R15 path matrix exercises six source namespaces across thirteen actual events
+  - L2195 same owner December snapshot writes its actual month 24
+  - L2197 R15 reuses the same founding's genuine native months
+  - L2205 same owner January snapshot writes its actual month 25 and finished partner year
+  - L2210 actual December and January native snapshots keep one stable owner beside their separate pair tokens
+  - L2219 same-owner future fixture reads exact native city 24/history 25 under OS read-only protection
+  - L2230 same-owner January continuation has one finished partner row per year and no future year
+  - L2233 same-owner January continuation records only its own newly played monthly figures
+  - L2236 same-owner continuation leaves original source hashes exact
+  - L2243 direct history fixture writes actual matching pair T
+  - L2249 direct history pair T reads under OS protection without touching exact source hashes
+  - L2261 direct history fixture really writes same-month city U while history T fails
+  - L2269 direct loadHistory retains the exact warning and AUTOSAVE alert while actual disk pair remains U/T
+  - L2279 an actual whole retry replaces the U/T disk pair and resolves its warning
+  - L2283 public loadHistory of the actual healthy retry keeps exact own graphs and does not invent an autosave warning
+  - L2362 native founding, eager snapshots, lazy snapshots and slim reads retain one nonempty stable city identity
+  - L2372 each eager Job owns a fresh nonempty token shared by only its own city and history
+  - L2376 separate eager and deferred Jobs preserve the founding identity independently of their pair UUIDs
+  - L2379 a second eager Job never mutates its input DTOs or the first submitted payload
+  - L2384 later source stamping cannot alter either eager Job's city or history
+  - L2394 two Jobs sharing one Later own independent paired histories without changing that Later's metadata
+  - L2405 history and city source stamping settles older lazy inputs and leaves every owned Job unchanged
+  - L2409 a paired write persists its exact owned token into both real files
+  - L2415 a complete native pair round-trips every city figure and owned history under read-only protection
+  - L2422 a second real write uses a different matched token and retains both exact prior file backups
+  - L2460 owned history with trailing garbage is rejected intact under read-only load and seeds one actual own point
+  - L2463 trailing-garbage
+  - L2467 recording trust fixture begins with actual healthy written history
+  - L2472 recording history refuses an untrusted snapshot and retains exact existing bytes without a backup
+  - L2550 legacy tokenless
+  - L2577 numbered mixed-pair fixture copies an actual city month
+  - L2582 initialized numbered mixed-pair load restores its exact date and cash without changing either input
+  - L2587 numbered mismatch preserves the loaded city's autosave and refused-attempt bodies
+  - L2592 numbered mixed pair has one factual saved-history notice routed to Autosaves
+  - L2600 numbered mixed-pair AUTOSAVE detail includes the actual loaded city and history months
+  - L2605 initialized matched numbered reload clears saved-history while preserving its slot-zero warnings
+  - L2613 numbered mixed and matched initialized loads leave every source autosave byte unchanged
+  - L2631 queued whole retry leaves its live mismatch and refused-attempt notices unresolved until the writer finishes
+  - L2646 writer completion leaves its submitted snapshot and live inbox unchanged before the report is drained
+  - L2649 the next whole autosave settles its real writer failure notice
+  - L2652 whole retry writes its exact submitted Job city, history and map without projecting a future outcome
+  - L2661 whole retry keeps the exact prior city, history and map in their backups
+  - L2665 whole retry reopens its actual city and history without another simulated month
+  - L2668 reopened whole retry has no unresolved autosave failure or refused-attempt notice
+  - L2670 reopened whole retry does not raise AUTOSAVE
+  - L2674 quit after whole retry
+  - L2679 quit and reopen after whole retry
+  - L2682 quit and reopen after whole retry
+  - L2684 quit and reopen after whole retry
+  - L2702 pre-drain replacement fixture causes a real history failure with a standing exact mismatch warning
+  - L2720 queued U/U job really completes on disk while its successful report remains undrained
+  - L2729 external real V job leaves a demonstrably mismatched V/U pair before U's result drains
+  - L2734 draining successful queued U/U result preserves the exact warning for actual external V/U disk bytes
+  - L2743 native
+  - L2755 converted
+  - L2756 an interrupted autosave never sends a future history through the old city's converter
+  - L2823 interrupted converted autosave keeps only its three exact accepted originals
+  - L2837 first absent-history fixture copies a real city without an autosave predecessor
+  - L2850 first failed history writes the city but creates neither a history nor an invented city backup
+  - L2854 first failed history notice makes no promise of older graphs or their supposed backup owner
+  - L2857 first absent history
+  - L3002 non-JVM process holds the OS slot lock before the bounded-wait fixture
+  - L3006 stalled external OS slot owner returns a clear busy refusal in under two seconds before Body or any bundle changes
+  - L3022 the slot is writable after its non-JVM OS lock holder exits
+  - L3031 recording lock-scope fixture loads a native city with a real map
+  - L3038 recording lock-scope checkpoint writes through the real save writer
+  - L3044 beginning a recording and three real ticks writes all three replayable month files
+  - L3048 recording ticks create no permanent per-file lock metadata or cached mutex entries
+  - L3051 the recording checkpoint restores its original month and active recording id
+  - L3059 recording rewind removes the abandoned future and keeps the unchanged prefix beside the rewritten month
+  - L3064 recording rewind and stop create no permanent per-file locks or cached recording mutex entries
+  - L3070 the existing recording prefix and rewritten month both replay their original city state
+  - L3072 generic yearbook files write without permanent lock metadata or additional cached mutex entries
+  - L3106 generation fixture has a valid dated journal that a canonical redraw cannot reconstruct
+  - L3109 generation fixture saves slot A with its exact dated sidecar
+  - L3129 manual parcel purchase before first map request retains the saved dated journal alongside the new holding
+  - L3133 manual parcel purchase saves immediately without a month or a manual reconcile
+  - L3138 immediate purchase save has the current purchase count and a sidecar accepted by the real reader
+  - L3140 immediate purchase save reopens with the exact dated journal and all current holdings
+  - L3182 held writer coalesces newer A in front of the already captured Save As B
+  - L3186 Save As B writes its captured map bytes and stamp after newer A replaces their source slot
+  - L3193 Save As B reopens with its captured old dated journal and history after coalesced A writes first
+  - L3355 native released-format fixtures are present
+  - L3361 fixture directory matches its native format
+  - L3366 native
+  - L3369 native
+  - L3377 native map bytes match their manifest
+  - L3381 prelaunch format below the current floor is refused intact
+  - L3390 native
+  - L3392 native
+  - L3415 newest
+  - L3459 direct replacement fixture has extra saved quantities, an old site and a distinct unsaved stack
+  - L3467 initialized direct native load
+  - L3474 unit reset fixture starts in native unit one and really reforms the city's money
+  - L3481 real reform moves the capital-flow floor below the native half-floor probe
+  - L3485 direct native unit-one load restores the capital-flow floor in the existing managers
+  - L3522 catalogue refusal fixture changes a saved occupied dwelling id while retaining physical doors and capacity
+  - L3548 direct load refuses the active catalogue mismatch before changing managers, world, stacks, inventory, cash, month or currency
+  - L3554 active catalogue refusal preserves every source byte and creates neither originals nor a success log
+  - L3560 active catalogue refusal reports one clear preparation failure
+  - L3616 direct native load with
+  - L3630 public loadHistory with
+  - L3717 native no-temp fixture really refuses creation of a new TempDirs directory
+  - L3721 healthy native load needs no writable validation temp, new files or conversion originals
+  - L3738 damaged-history recovery opens the native city with its own first point
+  - L3748 fresh-point recovery immediately saves a whole owned pair while preserving exact unreadable history and its permanent original
+  - L3754 the recovered source city conserves money through one real month and records its own first fresh history point
+  - L3767 two saves after damaged-history recovery retain the exact unreadable original permanently
+  - L3781 post-fold native save and history archives match their frozen provenance
+  - L3786 post-fold native source bytes match the uncompressed hashes and sizes
+  - L3794 post-fold historical format outside the readable floor is refused with every source byte intact
+  - L3811 post-fold frozen payload still parses its exact 6003 rows, two folded years and debt surveys
+  - L3819 post-fold honest native month 6025 retains all 6003 graph rows two folded years debt surveys and exact figures
+  - L3822 post-fold repeated unmarked load retains its stable adopted identity without writing frozen source bytes
+  - L3824 post-fold load preserves the frozen native source bytes
+  - L3828 post-fold native continuation reaches month 6026 with its money audit
+  - L3835 post-fold continuation saves its model and history twice through the real writer
+  - L3837 post-fold save and reload preserve every graph, debt survey and exact city figure
+  - L3842 post-fold native save persists its stable adopted identity in both disk members and reload
+  - L3845 post-fold continuation never changes the frozen source archives
+  - L3856 native fold's
+  - L3860 a gap inside the native folded interval cannot replace its complete coverage despite the same final month
+  - L3879 post-fold native header displays the exact streamed month, population, cash and source format
+  - L3891 post-fold supported old header has a metadata-only route before reading the large native payload
+  - L3897 post-fold header pair has an exact current-thread allocation counter
+  - L3919 post-fold supported old header projects exact native figures without its full converter or history
+  - L3922 post-fold supported old header allocation stays within twice native streaming plus 64 KiB
+  - L3972 native optional map is still a regular file but the OS refuses its bytes
+  - L3976 current native young save loads exact figures while its optional map remains unreadable
+  - L3986 conversion refuses an unreadable native map original before changing the active city
+  - L3994 unreadable optional map loads and refused conversion keep every native source byte and create no originals
+  - L4012 native young history is still a regular file but the OS refuses its bytes
+  - L4018 OS-unreadable native history recovers the exact city with its own point and its source intact
+  - L4025 byte writer refuses
+  - L4033 streamed writer refuses
+  - L4044 unlocking native history proves all four refused writes left every source byte unchanged and only the empty slot lock was added
+  - L4121 optional-map fixture really compresses a bounded large tail behind an unsupported native map header
+  - L4128 native-map resource fixture has an exact current-thread allocation counter
+  - L4168 a compressed sidecar beyond the resource limit leaves the city exact and cannot carry a stale stamp into Save As
+  - L4178 healthy native map remains deferred until requested without losing the saved city's figures
+  - L4182 saving a deferred native map into autosave preserves its original stamp and exact sidecar without drawing it
+  - L4189 first map request after saving and reopening a deferred native map restores the exact native sidecar
 
-## SaveFileCheck.java - 1080 labelled assertions
+## SaveFileCheck.java - 1086 labelled assertions
 
 > Verifies where saves go and how they are written.
 > 
@@ -44699,412 +44723,418 @@ _(no printed sections or labelled assertions found)_
   - L3618 a save at the floor is loadable
   - L3622 ...and loads, at the month it was saved
   - L3632 REV-HC1 P5: the populated continuation starts from its actual format-62 save
-  - L3633 REV-HC1 P5: the populated format-62 city continues its card stocks, services, loan book and capital
-  - L3636 FC2: a split factor deeper than a trillion to one loads as it was saved
-  - L3637 ...and none, a negative or a NaN at the floor the load always had
-- **L3667 BKH1. a Game save in the middle of a capital plan resumes every bit, cold and warm; an old one starts from its own books**
-  - L3671 fixture: a native close starts the plan and its pending offer
-  - L3674 the save under the minimum succeeds
-  - L3680 fixture: the save is in the middle of a held plan, above target, with its offer still pending
-  - L3683 the mid-hold Game save succeeds
-  - L3688 the saved capital record carries the plan's three after what it was
-  - L3694 fixture: the warm destination has a different month's decision before loading
-  - L3699 cold/warm full Game load preserves every capital-record bit and the pending offer
-  - L3714 the native resumed plan releases and cancels its pending offer on exactly close
-  - L3728 fixture: the old save is loaded over a city whose bank is
-  - L3734 an old save loads, no format bumped, its plan its own equity's (
-  - L3739 ...the plan's three written at the saved month
-  - L3743 ...and the record before them to the bit
-  - L3745 ...its first close over the target
-- **L4039 acute influenza shares beside the saved sickness ring (R0h)**
-  - L4047 fixture: each age band has an acute influenza share to save
-  - L4049 the acute fixture saved
-  - L4052 the acute shares are written separately from the ring
-  - L4056 every acute share and every ring slot cross the actual load to the bit
-  - L4060 ...the visible sick share of
-  - L4062 ...the youngest sick bar
-  - L4064 ...the chronic Health rate
-  - L4068 an old save without acute shares loads none, even over a city that had them
-- **L4082 allocated land survives an ordinary load (AW2)**
-  - L4098 fixture: the injected footprint exceeds owned land but the live ledger has room for a house
-  - L4101 saved the discrepant live city in scratch
-  - L4105 the ordinary load succeeded
-  - L4106 the live allocation came back
-  - L4107 the live free ground came back
-  - L4108 the live building footprint came back
-  - L4110 the live ground price came back
-  - L4111 the next building quote is unchanged
-  - L4115 the live city orders its next house
-  - L4116 the ordinary load orders the same house
-  - L4117 both orders consume the same ground
-  - L4118 both orders leave the same free ground
-  - L4119 both orders leave the same treasury
-  - L4120 both orders leave the same number on site
-  - L4130 a save without the allocation key still reads its building footprint
-  - L4132 fixture: that reconstruction refuses the very same house for land
-  - L4135 saved an explicit zero allocation in scratch
-  - L4138 an explicit zero allocation comes back as zero
-- **L4143 a saved land ledger follows changed catalogue plots (AW2)**
-  - L4155 fixture: an old-catalogue house is placed with its ground allocated
-  - L4161 saved the old catalogue plot and its allocation
-  - L4166 fixture: the plot changed between save and ordinary load
-  - L4167 changed plots adjust the counter by their footprint delta
-  - L4169 changed plots retain the source city's unallocated gap
-- **L4192 a save right after a hand build, or the founding, plays on as the live city (HBS1)**
-  - L4281 fixture (
-  - L4313 a plot bought before the press is in the save
-  - L4314 ...and the dollars it cost
-  - L4319 a save without the key loads
-  - L4320 ...and reads as none bought
-  - L4321 ...nor any dollar of it
-  - L4322 ...the plot its own
-  - L4379 fixture (
-  - L4391 saved (
-  - L4400 loaded (
-  - L4406 the cash, to the bit
-  - L4407 the people
-  - L4411 every pool of money, to the bit
-  - L4414 the households, the goods and every other saved figure
-  - L4427 every job's wage, to the bit
-  - L4429 the month's fuel: the bill, the imports, the litres
-  - L4432 every field of the two games but the named
-  - L4436 every figure of the two cities' own saves
-  - L4437 ...and the saves byte for byte, but for their write time and pair token
-- **L4638 private and automatic construction continue after a load (AW2)**
-  - L4677 fixture: the short retailer can staff a new shop
-  - L4686 fixture: no free ground, services need works and an unallocated site remains
-  - L4689 saved the town before construction resumes
-  - L4710 every template has the same standing and ordered count
-  - L4711 private planner decisions match after the month
-  - L4712 owned ground matches after the month
-  - L4713 allocated ground matches after the month
-  - L4714 free ground matches after the month
-  - L4715 automatic orders match after the month
-  - L4716 automatic land purchases match after the month
-  - L4717 the automatic order details match after the month
-  - L4721 the continuation actually placed private orders outside the automatic builder's remit (Retail:
-  - L4723 the continuation actually placed automatic orders
-  - L4724 the continuation actually bought ground for those orders
-- **L4744 every id crosses a save, the highest past a gap in the ids too**
-  - L4767 fixture: the highest id,
-  - L4769 fixture: two of it stand
-  - L4772 fixture: the city saved
-  - L4777 the highest id's buildings came back
-  - L4782 ...and every id's count is the one saved
-- **L4856 and a city on the real Earth, saved and read back; a format-37 save on its generated world**
-  - L4874 fixture: generated map has a valid noncanonical dated run journal
-  - L4876 fixture: a generated city saved
-  - L4880 a generated city writes none of the four Earth fields
-  - L4892 a save at the floor with no worldKind loads, on its seed's generated world (format 37 until FR2)
-  - L4897 ...its land and map the city's that wrote it
-  - L4900 fixture: dropping the generated city's pending map draws different bytes without changing the source
-  - L4902 saved again
-  - L4905 ...and writes its own bytes back, but for this build's stamp: its format, version and time
-  - L4908 a format-37 save is refused since 0.8.5: FR2's floor (40) is past the format an Earth city was first written in
-  - L4915 fixture: EarthCheck's fixture is beside the classes
-  - L4931 fixture: a city founded on the real Earth, played four months
-  - L4934 fixture: Earth map has a valid noncanonical dated run journal
-  - L4936 saved
-  - L4938 the save carries its kind, its spot and its data, and its seed (0.7.121)
-  - L4943 ...read back as the same key
-  - L4948 an Earth city reloaded stands on the same Earth world, its land the same, its map read back
-  - L4952 fixture: dropping the Earth city's pending map draws different bytes without changing the source
-  - L4954 saved again
-  - L4957 ...and writes the same bytes but its time
-  - L4960 two months on: the treasury
-  - L4961 ...the households' savings
-  - L4964 ...and every sector's till
-  - L4965 a map sidecar names its world's whole key: an Earth map is not this seed's generated world's
-  - L4971 the save carries the ground by relief in keys of its own, a row for each holding and each offer standing (ET1)
-  - L4976 ...and no row of the land's own is wider for it: GD4's centre 26, a holding 33, an offer 31
-  - L4980 ...read back, the relief is the city's: its centre's, each holding's and each offer's, to the bit
-  - L4987 the Earth city's save carries who sells each offer, a row for each, where the world file names the sellers - and no key where it does not (WN5)
-  - L4997 ...and reloaded the Earth city stands the same offers, sellers and all, and the same nations sell its ground
-  - L5007 fixture: Perth's window
-  - L5017 fixture: Perth's city holds a purchase with foothill in it and one with shallow sea
-  - L5023 fixture: the land with its relief wrote itself
-  - L5028 a holding with foothill and shallow sea round-trips: the land rebuilt from the file is the land written, every relief figure of it
-  - L5036 ...each holding's own row, the foothill in this one and the shallow sea in that
-  - L5043 an offer whose relief row is set by hand reads it back through its record, and the record is still 29 wide
-  - L5049 a save without the three keys has none of them
-  - L5059 ...reads all flat: the dry ground flat in the centre, in the total and in every holding, nothing steep, nothing shallow (never refused)
-  - L5066 a relief row of the wrong width reads that holding flat and leaves the rest as saved
-  - L5075 a land office restoring an offer reads its relief row, and with none reads it all flat
-  - L5085 a city on one landmass writes no \"landmasses\" key (its save is the old bytes)
-  - L5090 fixture: a square of Goeree-Overflakkee with dry ground and shore, found by search with the model's own reader
-  - L5103 fixture: a terminal stands on the island, which owns shore the city bought and no port at home links
-  - L5105 saved
-  - L5108 the save carries the key \"landmasses\", a row for the terminal's template with the island's id for its one standing unit, and nothing leaving
-  - L5115 read back, the terminal stands on the island again and the land is the same
-  - L5118 saved again
-  - L5121 ...and writes the same bytes but its time
-  - L5129 a save without the key loads - it is not refused - and reads every terminal at home: none on the island, none placed
-  - L5144 a row of a template that is no terminal is passed over (not refused): the terminal's row stands alone
-  - L5156 an Earth save of the format before the landmasses (
-  - L5158 an Earth save of the format before the landmasses (
-  - L5167 a city with no bridge writes no \"bridges\" key (its save is the old bytes), and the island city of the landmasses' block writes none either
-  - L5187 fixture: a Road Bridge stands (built at once) and a Rail Bridge is on site, over a crossing the survey found; the island is linked by the one that stands
-  - L5190 saved
-  - L5192 the save carries the key \"bridges\", a row for each bridge, and the format of every Earth save of this build (no bump)
-  - L5196 read back, the bridges run where they ran, the one that stands links the island, and the land is the same
-  - L5200 saved again
-  - L5203 ...and writes the same bytes but its time
-  - L5210 a save without the key loads - it is not refused - and reads no bridge: none recorded, the island unlinked
-  - L5225 a row of a template that is no bridge, and one of a kind the game does not know, are passed over (not refused): the two real bridges stand alone
-  - L5250 a save with
-  - L5252 ...nothing of it applied, and every file as it was
-- **L5270 and a refused save loaded into a running city leaves that city as it was**
-  - L5281 fixture: the city is loaded and running, past month 1
-  - L5282 fixture: slot 2 is below the floor and slot 5 from a newer build
-  - L5290 the save below the floor is refused, naming the build that still opens it
-  - L5292 ...and the city in play is the same city: its managers the same objects, its month and cash
-  - L5297 the newer build's save is refused, naming the build that opens it
-  - L5299 ...words that name that build and this one
-  - L5302 ...and the city in play is still the same city
-  - L5311 ...and what it saves after both refusals is what it saved before them, key for key
-- **L5348 MKR2: the people the hunger was measured on cross a save, and a save from before them reads as it did**
-  - L5358 fixture: a young city where some went hungry and some came since the sale
-  - L5360 saved
-  - L5366 the slot for the people holds everybody here, as a save of this format always did
-  - L5369 ...and the measured have their own value beside it
-  - L5374 a save and a reload: the measured, the rest, the share and its money half are equal to the bit
-  - L5384 a save from before the value, of a city that has made a sale, loads
-  - L5386 ...measured on everybody it counted, so its share is the one it read itself, to the bit
-  - L5389 ...and nobody of them is missing from it
-  - L5391 ...until its next month, which strikes what the live city's does, to the bit
-  - L5400 a founding city saved
-  - L5405 its save from before the value has no reading
-  - L5408 fixture: the town of people no shop has asked yet, saved
-  - L5412 ...nor has theirs, whatever the count of them says
-- **L5438 ASH4: each cell's outgoings cross a save, and the settlement pending at it pays as the live city's**
-  - L5446 fixture: paper sold between the presses, the households' part allotted and not yet settled
-  - L5448 fixture: owner families whose outgoings are above their take-home
-  - L5450 the city with its sale pending saved
-  - L5453 ...and loaded
-  - L5468 every cell's month's outgoings cross the save to the bit (
-  - L5469 ...and so every cell's cushion
-  - L5471 the households' allotment pending at the save crosses it, cash and face, to the bit
-  - L5474 ...and the households' spare for paper is the live city's, to the bit
-  - L5491 fixture: the settlement took something from the owners
-  - L5492 the pending settlement takes what the live city's takes, to the bit
-  - L5493 ...from every cell what the live city's takes, to the bit
-  - L5494 a load blind to the slot would take more of it from the owners: the check can fail
-- **L5496 ASH4: a save of this format from before the slot loads at its own width, with the cushion it was written under**
-  - L5500 fixture: the save is this build's format at today's width, the outgoings its cells' last slot
-  - L5511 the save at the old width loads
-  - L5519 every other position of every cell is where the full-width load puts it, to the bit
-  - L5527 its cells read no outgoings until the month plans
-  - L5528 ...so every cell's cushion is the one the save was written under, three months of take-home, to the bit
-  - L5529 fixture: which for the owners is less than today's
-  - L5531 ...and the month after the load plans them again: the owners' outgoings are struck, and the money audit closes
-- **L5542 RES4: the month's parking bill and the statement's parking line cross a save (REV-RES4)**
-  - L5544 fixture: 3 C08 and 4 C07 stand at once
-  - L5550 fixture: the housing market is active, bays are let (
-  - L5563 fixture: the statement has a nonzero parking line (tier
-  - L5564 the city with its bays billed saves
-  - L5568 ...and loads
-  - L5569 (a) the month's parking bill reloads to the bit (
-  - L5579 (b) every statement of the loaded city is the live city's before any press, to the bit (
-  - L5585 (b) ...the loaded statement's fees carry the parking line, the row's bills over its households
-  - L5586 (b) ...a line that is not nothing (
-  - L5591 the save carries the figure by name, to the bit
-  - L5595 (c) a save without the key loads, and its month's parking bill is none
-- **L5608 the homes' power crosses a save (PW8)**
-  - L5617 fixture: the households were billed power (
-  - L5620 the city with its power billed saves
-  - L5624 ...and loads
-  - L5631 fixture: the loaded city's House draws what the live city's does (
-  - L5638 fixture: the month after plays on both and bills power (
-- **L5698 FRW1: the native rent aggregates cross a save to the bit**
-  - L5701 FRW1 fixture: before the first press the native market is inactive and rent is zero
-  - L5703 FRW1: the native founding saves
-  - L5706 FRW1: the inactive native founding loads as before
-  - L5711 FRW1 fixture: family apartments and studios stand together
-  - L5730 FRW1 fixture: the native typed match really carries subtraction dust
-  - L5734 FRW1: the native city saves
-  - L5736 FRW1: the file carries the actual total
-  - L5737 FRW1: the file carries the actual studio half
-  - L5742 FRW1: existing extras carry the exact family half
-  - L5747 FRW1 fixture: Real Estate's saved family key exists
-  - L5752 FRW1: the native typed save loads
-  - L5757 FRW1: the direct reader loads
-  - L5768 FRW1 month on
-- **L5794 HO1: the homes the households own, the home market and its sellers cross a save**
-  - L5810 (b) ...some households owe on homes they lost (
-  - L5815 (b) fixture: the households own homes (
-  - L5822 (b) ...a seller cohort stands, aged by its months, with its claims
-  - L5825 (b) RES5: ...and an exit of Real Estate's stands, asking its own price
-  - L5826 (b) the captures of the households' homes are consumed in the month (the estate's, the leavers'): a save cannot fall between
-  - L5828 (b) the owner city saves
-  - L5833 (b) ...and loads at its month
-  - L5835 (b) the titles: every holder's homes, occupied and listed, exactly
-  - L5836 (b) the loans' contracts: every kind's, its month, rate, term, payments left and what a dollar lent on it owes and pays, exactly (
-  - L5838 (b) ...and what is owed on them, insured and not
-  - L5840 (b) the positions: every cell's and kind's homes, basis, loans on each contract, behind, owed, overdue and lost, exactly
-  - L5843 (b) the quotes, last trades, staleness, listings and the struck charges of every class, exactly
-  - L5845 (b) the seller cohorts, exactly
-  - L5846 (b) the common accounts, exactly
-  - L5847 (b) RES5: Real Estate's exits, their intent, homes, asks and months, and the tick, exactly (each keyed again by its ask)
-  - L5852 (b) RES5: ...and every seller cohort's own ask
-  - L5853 (b) the month's flows, exactly
-  - L5856 (b) the facilities the owners share: what one costs its owners, its manager's service and the calls, exactly
-  - L5859 (b) what Real Estate paid on as the owners' agent, in its open ledger and its statement, exactly (
-  - L5862 (b) the bank's home book
-  - L5863 (b) a load trades nothing: no closing in the loaded month's flows beyond the saved ones
-  - L5872 (c) the next month's owner bills are the same to the bit, cell by cell (billed
-  - L5875 (c) ...the market's quotes, listings and charges after it
-  - L5876 (c) ...its seller cohorts
-  - L5877 (c) ...its common accounts
-  - L5878 (c) ...its month's flows
-  - L5879 (c) ...the positions
-  - L5880 (c) ...the titles
-  - L5881 (c) ...the first post-load allocation of the bays
-  - L5882 (c) ...the housing market's leases
-  - L5883 (c) ...the bank's home flows
-  - L5887 (c) ...and the month after, the next owner bill included
-  - L5888 (c) ...and the market after it
-  - L5889 (c) ...and the positions after it
-  - L5890 (c) ...and the contracts
-  - L5895 (a) a village nobody has bought a home in saves
-  - L5897 (a) the save names the home market and the positions
-  - L5906 (a) a save without the keys loads (no failure, the month it was saved in)
-  - L5907 (a) ...as a city nobody owns a home in: no position, no title but Real Estate's, an empty market
-  - L5911 (a) ...and plays its next month, striking the market anew, the books exact (residual
-- **L5967 LP1: the bank's sold packages**
-  - L5982 (a) fixture: the bank has sold packages of all three kinds (insured
-  - L5985 (a) fixture: ...with the months of new loans and sales in their rings, the yearly default rates seen, a laxity on the uninsured contracts and the card book, ...
-  - L5988 (e) fixture: the player's order for packages stands (
-  - L5989 (e) fixture: ...and an order of each kind (LP4:
-  - L5993 (a) the city that sold them saves
-  - L5998 (a) ...and loads at its month
-  - L6001 (a) every live package, every field (
-  - L6002 (a) the next package's number, and the rings of the month's new loans and of its sales with where they stand
-  - L6004 (a) the yearly default rates seen, how many, and where the ring stands
-  - L6005 (a) the home market's pool as the last step left it (
-  - L6006 (a) the laxity of each uninsured contract (
-  - L6008 (a) the month's tallies: what was lent, offered, brought in and gained, sold to each buyer at what price, and what the buyers were paid and bore
-  - L6011 (a) the book whole
-  - L6012 (a) what a home destroyed settled for the pool, waiting for the next month's step (uninsured, insured), as the save file carried it
-  - L6013 (a) fixture: it was something (
-  - L6021 (a) a pool of loans for sale and a package's claim on it cross the JSON of a save, exactly
-  - L6030 (a) a ring shorter or longer than today's is read as far as it fits, and the rest is zero
-  - L6039 (a) a figure below zero, one that is not a number, a package with no kind, an id used twice and a ring's position off its ring are each refused whole, nothin...
-  - L6045 (a) ...but a month's loss on a sale (its gain below zero) is kept
-  - L6051 (a) a save with no record of what a home destroyed settled for the pool reads none (two kinds of three zeros), and a figure of it that is not a number is ref...
-  - L6056 (b) the bank's book, weighted book and equity read the same after the load as before it (
-  - L6062 (b) ...and what is sold of each kind, and what each buyer holds
-  - L6067 (e) the fund's package sums (bought
-  - L6074 (e) what is held abroad (
-  - L6075 (e) LP4: the player's order of each kind survives the load (
-  - L6081 (e) LP4: a fund saved by 0.9.309 (28 sums, the last its order of any kind) reads that order (
-  - L6091 (e) a fund saved before the packages, and a foreign account, read none: the sums, the order and the month's, and what is held abroad are 0 (the account's arr...
-  - L6098 (d) the save names the book (loanPackages)
-  - L6103 (d) a save without the key loads (no failure, the month it was saved in)
-  - L6106 (d) ...with no packages and an empty book, as a bank that has sold nothing
-  - L6107 (d) ...none live, nothing sold of any kind (the saved city's bank had
-  - L6108 (d) no bump: the save is at GameVersion.SAVE_FORMAT (
-  - L6126 (c) the next month's sale is the same to the cent, kind by kind and buyer by buyer (brought in
-  - L6127 (c) ...and its pass-through: the interest, the bank's servicing, the principal, the losses and the purchases of each buyer (interest
-  - L6128 (c) ...the bank's own lines for them: the gains on the sales, the interest passed, the servicing kept and the losses passed
-  - L6131 (c) ...the fund's sums and abroad's stock after it, and the order spent
-  - L6135 (c) ...the packages themselves, the rings, the pool, the laxities and the tallies after it
-  - L6136 (c) ...and the bank's book, weighted book and equity after it
-  - L6139 (d) ...and the city with no packages plays its next month
-- **L6187 HL2: the fees nobody paid cross a save, and a save from before them reads none**
-  - L6195 fixture: the government block is 59 long, the fees nobody paid its last (
-  - L6197 the fees nobody paid are saved and read back (
-  - L6198 ...and a save from before HL2, its block 58 long, reads none (
-- **L6209 LE1: the city book's weight crosses a save to the bit, and a save from before it reads the re-derived one**
-  - L6232 LE1 fixture: the bank holds three maturities of the city's paper, and the desk bought onto that book in the month saved, so its weight is the proportional on...
-  - L6235 LE1: the city saves
-  - L6241 LE1: the loaded bank's city book weighs what the running city's does, to the bit, and so its weighted book, its capital ratio and the growth its rule allows
-  - L6258 LE1: a save from before LE1 (its held books without the weight) loads with the book weighed paper by paper, the figure every load struck before, and the rest...
-  - L6267 LE1: a month on, the reloaded city's bank lines, funding and weighted book are the running city's, to the bit
-  - L6270 LE1: ...and the old save's too: its bank stood over its capital target, so the rule its first month read at the top was free on either weight, and the month'...
-  - L6342 HO4 a save one lending rule short, loaded into a city with every rule moved, reads that rule's default and the rest as saved
-  - L6354 HO4 a save from before the lending rules, loaded into a city with every rule moved, reads every rule's default
-  - L6363 HO4 a new city founded after every lending rule was moved starts with every rule at its default
-- **L6445 the world market and the trade by partner cross a save; a format-47 save is refused (WN3)**
-  - L6447 fixture: the twelve-nation world file is beside the classes
-  - L6504 the month's record of trade by good is the month's fills and draws, every month of the fixture and every good, to the unit
-  - L6505 ...and it holds what GoodsMarket's own tally does not: draws made before the clearing, which the clearing wipes from the tally (
-  - L6508 fixture: with the file named, the city built a market and solved the year it is in (
-  - L6512 fixture: it tallied its trade by partner, and one year turned into the history (
-  - L6515 fixture: the city traded with the world's nations this month or this year (so the round trip has something to carry):
-  - L6518 fixture: the month's cells by good and nation are on file, so the round trip carries them (
-  - L6523 fixture: the house order past the yard was placed (
-  - L6527 saved
-  - L6529 the save writes the market's year, its prices and scales, and the trade by partner
-  - L6534 fixture: the city built the world's moneys with the market, in the city's month
-  - L6539 the save writes the moneys' state (worldMoneys), as many numbers as WorldMoneys.toSaveArray() gives (
-  - L6543 fixture: the city built the policy rates with the moneys, in the city's month
-  - L6547 the save writes the policy rates' state (policyRates), as many numbers as PolicyRates.toSaveArray() gives (
-  - L6549 fixture: the city's price of money is the US's policy rate (
-  - L6551 ...and the foreign accounts' array runs to slot 104, the world's (95-104)
-  - L6554 ...and to slot 148, the vault's (105-141), what it earned (142-146, XR4), the hold's support (147, XR5), the peg's anchor (148, WN4b), gold's balance, price ...
-  - L6555 fixture: the vault holds gold, bought by name, at a price, with a share of the chosen mix, and slots 149-151 are its balance, its price and that share (
-  - L6560 ...a city off gold saves slots 152-155 as the getters say: no mint price, no mint rate, not following, no event
-  - L6571 a bare currency on Gold, following the dollar with a date open: slots 152-155 are the getters (
-  - L6584 ...and its next six reprices (the rate and the mint price, gold moving, following the dollar) are the live currency's to the bit
-  - L6589 a GD2-length array (152 slots) restores GD3's defaults: no mint price, no mint rate, not following, no event; no Canada episode and no gold's last break (156...
-  - L6592 ...and its gold as GD2 saved it: the balance and the price (slots 149-150)
-  - L6595 ...and saved again it is a full array (
-  - L6604 a currency whose gold broke (
-  - L6608 ...an array from before FB14 (158 slots) reads the last break a peg's, as every break was worded before
-  - L6609 ...and the city's own, which never broke off gold, saves 0
-  - L6617 the central bank's array, as FB14 left it, ends with the gold's two figures (CBK1's statements follow): due back at the next top (
-  - L6622 ...a restore returns both to the bit, and what it saves is what it read
-  - L6626 ...and an array from before FB14, two slots shorter, reads nothing due and nothing retired for gold
-  - L6628 fixture: the vault holds euros and pounds beside its dollars on a chosen mix, the eight have moved against each other under it, and the dollars are slot 22
-  - L6632 fixture: the vault earned this month and since founding, each money's rate on its own balance (slots 142-146: the month's US$
-  - L6637 ...and the history writes each finished year's table by partner and good (1)
-  - L6645 ...and the history writes the eight policy rates (policyUSD ... policyCHF) a month each, as many points as the euro's series
-  - L6651 a load builds the market and restores its year
-  - L6654 ...its mill prices and supply scales bit for bit
-  - L6661 ...restored and not solved again: no sweeps in the loaded market (
-  - L6664 a load restores the world's moneys in the month they were saved in, the very same state to the bit
-  - L6666 ...and the D$ with its world as it was: every slot of the foreign accounts, 95-104 among them, to the bit
-  - L6669 a load restores the policy rates in the month they were saved in, to the bit, and hands the city the US's rate as it was
-  - L6672 ...and the history's policy series as they were
-  - L6689 ...and the vault in eight as it was: the eight balances and their rates, gold's balance and price, the mix, the chosen and the trade shares, the month's cros...
-  - L6690 ...the trade by partner, the month and the year to date, as it was
-  - L6691 ...the finished years in the history
-  - L6693 ...so the map's feed is last month's trade at once: its month, its lanes, its month's cells and its year to date
-  - L6707 ...and every good's market stands at the band it was struck at (
-  - L6710 a loaded city whose saved year is this year solves nothing: the live city's month and the loaded one's print no solve
-  - L6712 the month after runs the same in both: the moneys, the D$'s rate and its world's line to the bit
-  - L6717 ...and the policy rates and the city's price of money to the bit (the US's rate
-  - L6721 the month after runs the same in both: the cash to the cent and the trade by partner
-  - L6734 a save of format 47 is no longer readable: the floor is past it (WN3: it has no solved world and no trade by partner)
-  - L6747 a save with no world moneys loads, and they are caught up from the first January to the saved month (
-  - L6749 ...with the very cycle and risk-off the saved city had: they are a function of the seed and the month
-  - L6758 a save with no policy rates loads, and they are rebuilt from the first January to the saved month: the very state the saved city had, to the bit (a function ...
-  - L6773 fixture: with no world file the city has no market and no partner record
-  - L6775 ...no moneys either, and its D$ has no world (WN4)
-  - L6777 saved
-  - L6779 ...and its save writes none of the new keys, in the markets or beside them
-  - L6783 ...no policy rates, and its price of money is the constant (XR4)
-  - L6787 ...every market on the goods' literals
-- **L6812 current-format land repair and refusal**
-  - L6828 a current-format save's changed land figure loads and redraws its actual ground
-  - L6852 ...and the refused save is untouched
-- **L6977 4. A CITY IS THE SAME CITY AFTER YOU LOAD IT**
-  - L7009 
-  - L7015 ...and matches the city that was saved
-  - L7041 
-  - L7044 ...and it is back at month one
-- **L7046 5. WHAT A RELOAD MUST NOT FORGET**
-  - L7085 the mine has a payroll at all after a load
-  - L7086 ...and it is the payroll it was working
-  - L7090 utility income survives a load
-  - L7092 the residents' statement is not blank after a load
-  - L7094 ...and the government's revenue block is not either
-  - L7102 ...and rebuilding it does not book the month twice
-  - L7110 the population trend survives, so forecasts are not flat
-  - L7118 every sector's losing streak survives a load
-  - L7125 every sector's operating-loss streak (AQ1, the one the bleed reads) survives a load
+  - L3633 REV-HC1 P5: its first actual output reopens a private branch with the exact cutoff and intact owned origins
+  - L3635 REV-HC1 P5: the populated format-62 city continues its card stocks, services, loan book and capital
+  - L3638 FC2: a split factor deeper than a trillion to one loads as it was saved
+  - L3639 ...and none, a negative or a NaN at the floor the load always had
+- **L3669 BKH1. a Game save in the middle of a capital plan resumes every bit, cold and warm; an old one starts from its own books**
+  - L3673 fixture: a native close starts the plan and its pending offer
+  - L3676 the save under the minimum succeeds
+  - L3682 fixture: the save is in the middle of a held plan, above target, with its offer still pending
+  - L3685 the mid-hold Game save succeeds
+  - L3690 the saved capital record carries the plan's three after what it was
+  - L3696 fixture: the warm destination has a different month's decision before loading
+  - L3702 cold/warm full Game load preserves every capital-record bit and the pending offer
+  - L3717 the native resumed plan releases and cancels its pending offer on exactly close
+  - L3731 fixture: the old save is loaded over a city whose bank is
+  - L3737 an old save loads, no format bumped, its plan its own equity's (
+  - L3742 ...the plan's three written at the saved month
+  - L3746 ...and the record before them to the bit
+  - L3748 ...its first close over the target
+- **L4042 acute influenza shares beside the saved sickness ring (R0h)**
+  - L4050 fixture: each age band has an acute influenza share to save
+  - L4052 the acute fixture saved
+  - L4055 the acute shares are written separately from the ring
+  - L4059 every acute share and every ring slot cross the actual load to the bit
+  - L4063 ...the visible sick share of
+  - L4065 ...the youngest sick bar
+  - L4067 ...the chronic Health rate
+  - L4071 an old save without acute shares loads none, even over a city that had them
+- **L4085 allocated land survives an ordinary load (AW2)**
+  - L4101 fixture: the injected footprint exceeds owned land but the live ledger has room for a house
+  - L4104 saved the discrepant live city in scratch
+  - L4108 the ordinary load succeeded
+  - L4109 the live allocation came back
+  - L4110 the live free ground came back
+  - L4111 the live building footprint came back
+  - L4113 the live ground price came back
+  - L4114 the next building quote is unchanged
+  - L4118 the live city orders its next house
+  - L4119 the ordinary load orders the same house
+  - L4120 both orders consume the same ground
+  - L4121 both orders leave the same free ground
+  - L4122 both orders leave the same treasury
+  - L4123 both orders leave the same number on site
+  - L4133 a save without the allocation key still reads its building footprint
+  - L4135 fixture: that reconstruction refuses the very same house for land
+  - L4138 saved an explicit zero allocation in scratch
+  - L4141 an explicit zero allocation comes back as zero
+- **L4146 a saved land ledger follows changed catalogue plots (AW2)**
+  - L4158 fixture: an old-catalogue house is placed with its ground allocated
+  - L4164 saved the old catalogue plot and its allocation
+  - L4169 fixture: the plot changed between save and ordinary load
+  - L4170 changed plots adjust the counter by their footprint delta
+  - L4172 changed plots retain the source city's unallocated gap
+- **L4195 a save right after a hand build, or the founding, plays on as the live city (HBS1)**
+  - L4284 fixture (
+  - L4316 a plot bought before the press is in the save
+  - L4317 ...and the dollars it cost
+  - L4322 a save without the key loads
+  - L4323 ...and reads as none bought
+  - L4324 ...nor any dollar of it
+  - L4325 ...the plot its own
+  - L4382 fixture (
+  - L4394 saved (
+  - L4404 loaded (
+  - L4410 the cash, to the bit
+  - L4411 the people
+  - L4415 every pool of money, to the bit
+  - L4418 the households, the goods and every other saved figure
+  - L4431 every job's wage, to the bit
+  - L4433 the month's fuel: the bill, the imports, the litres
+  - L4436 every field of the two games but the named
+  - L4440 every figure of the two cities' own saves
+  - L4441 ...and the serialized figures agree apart from write and private-branch metadata
+  - L4442 the written private branch retains its exact loaded cutoff, owners and durable origins and reopens every figure
+- **L4735 private and automatic construction continue after a load (AW2)**
+  - L4774 fixture: the short retailer can staff a new shop
+  - L4783 fixture: no free ground, services need works and an unallocated site remains
+  - L4786 saved the town before construction resumes
+  - L4807 every template has the same standing and ordered count
+  - L4808 private planner decisions match after the month
+  - L4809 owned ground matches after the month
+  - L4810 allocated ground matches after the month
+  - L4811 free ground matches after the month
+  - L4812 automatic orders match after the month
+  - L4813 automatic land purchases match after the month
+  - L4814 the automatic order details match after the month
+  - L4818 the continuation actually placed private orders outside the automatic builder's remit (Retail:
+  - L4820 the continuation actually placed automatic orders
+  - L4821 the continuation actually bought ground for those orders
+- **L4841 every id crosses a save, the highest past a gap in the ids too**
+  - L4864 fixture: the highest id,
+  - L4866 fixture: two of it stand
+  - L4869 fixture: the city saved
+  - L4874 the highest id's buildings came back
+  - L4879 ...and every id's count is the one saved
+- **L4953 and a city on the real Earth, saved and read back; a format-37 save on its generated world**
+  - L4971 fixture: generated map has a valid noncanonical dated run journal
+  - L4973 fixture: a generated city saved
+  - L4977 a generated city writes none of the four Earth fields
+  - L4990 a save at the floor with no worldKind loads, on its seed's generated world (format 37 until FR2)
+  - L4995 ...its land and map the city's that wrote it
+  - L4998 fixture: dropping the generated city's pending map draws different bytes without changing the source
+  - L5000 saved again
+  - L5004 ...and writes every city figure back with this build's stamp and its separately proved private branch
+  - L5007 the generated city's actual new branch reopens with its loaded cutoff and intact owned origins
+  - L5008 a format-37 save is refused since 0.8.5: FR2's floor (40) is past the format an Earth city was first written in
+  - L5015 fixture: EarthCheck's fixture is beside the classes
+  - L5031 fixture: a city founded on the real Earth, played four months
+  - L5034 fixture: Earth map has a valid noncanonical dated run journal
+  - L5036 saved
+  - L5038 the save carries its kind, its spot and its data, and its seed (0.7.121)
+  - L5043 ...read back as the same key
+  - L5049 an Earth city reloaded stands on the same Earth world, its land the same, its map read back
+  - L5053 fixture: dropping the Earth city's pending map draws different bytes without changing the source
+  - L5055 saved again
+  - L5059 ...and writes every city figure unchanged on its separately proved private branch
+  - L5061 the Earth city's actual new branch reopens with its loaded cutoff and intact owned origins
+  - L5063 two months on: the treasury
+  - L5064 ...the households' savings
+  - L5067 ...and every sector's till
+  - L5068 a map sidecar names its world's whole key: an Earth map is not this seed's generated world's
+  - L5074 the save carries the ground by relief in keys of its own, a row for each holding and each offer standing (ET1)
+  - L5079 ...and no row of the land's own is wider for it: GD4's centre 26, a holding 33, an offer 31
+  - L5083 ...read back, the relief is the city's: its centre's, each holding's and each offer's, to the bit
+  - L5090 the Earth city's save carries who sells each offer, a row for each, where the world file names the sellers - and no key where it does not (WN5)
+  - L5100 ...and reloaded the Earth city stands the same offers, sellers and all, and the same nations sell its ground
+  - L5110 fixture: Perth's window
+  - L5120 fixture: Perth's city holds a purchase with foothill in it and one with shallow sea
+  - L5126 fixture: the land with its relief wrote itself
+  - L5131 a holding with foothill and shallow sea round-trips: the land rebuilt from the file is the land written, every relief figure of it
+  - L5139 ...each holding's own row, the foothill in this one and the shallow sea in that
+  - L5146 an offer whose relief row is set by hand reads it back through its record, and the record is still 29 wide
+  - L5152 a save without the three keys has none of them
+  - L5162 ...reads all flat: the dry ground flat in the centre, in the total and in every holding, nothing steep, nothing shallow (never refused)
+  - L5169 a relief row of the wrong width reads that holding flat and leaves the rest as saved
+  - L5178 a land office restoring an offer reads its relief row, and with none reads it all flat
+  - L5188 a city on one landmass writes no \"landmasses\" key (its save is the old bytes)
+  - L5193 fixture: a square of Goeree-Overflakkee with dry ground and shore, found by search with the model's own reader
+  - L5206 fixture: a terminal stands on the island, which owns shore the city bought and no port at home links
+  - L5208 saved
+  - L5211 the save carries the key \"landmasses\", a row for the terminal's template with the island's id for its one standing unit, and nothing leaving
+  - L5219 read back, the terminal stands on the island again and the land is the same
+  - L5222 saved again
+  - L5226 ...and writes every city figure unchanged on its separately proved private branch
+  - L5228 the island city's actual new branch reopens with its loaded cutoff and intact owned origins
+  - L5235 a save without the key loads - it is not refused - and reads every terminal at home: none on the island, none placed
+  - L5250 a row of a template that is no terminal is passed over (not refused): the terminal's row stands alone
+  - L5262 an Earth save of the format before the landmasses (
+  - L5264 an Earth save of the format before the landmasses (
+  - L5273 a city with no bridge writes no \"bridges\" key (its save is the old bytes), and the island city of the landmasses' block writes none either
+  - L5293 fixture: a Road Bridge stands (built at once) and a Rail Bridge is on site, over a crossing the survey found; the island is linked by the one that stands
+  - L5296 saved
+  - L5298 the save carries the key \"bridges\", a row for each bridge, and the format of every Earth save of this build (no bump)
+  - L5303 read back, the bridges run where they ran, the one that stands links the island, and the land is the same
+  - L5307 saved again
+  - L5311 ...and writes every city figure unchanged on its separately proved private branch
+  - L5313 the bridged city's actual new branch reopens with its loaded cutoff and intact owned origins
+  - L5319 a save without the key loads - it is not refused - and reads no bridge: none recorded, the island unlinked
+  - L5334 a row of a template that is no bridge, and one of a kind the game does not know, are passed over (not refused): the two real bridges stand alone
+  - L5359 a save with
+  - L5361 ...nothing of it applied, and every file as it was
+- **L5379 and a refused save loaded into a running city leaves that city as it was**
+  - L5390 fixture: the city is loaded and running, past month 1
+  - L5391 fixture: slot 2 is below the floor and slot 5 from a newer build
+  - L5399 the save below the floor is refused, naming the build that still opens it
+  - L5401 ...and the city in play is the same city: its managers the same objects, its month and cash
+  - L5406 the newer build's save is refused, naming the build that opens it
+  - L5408 ...words that name that build and this one
+  - L5411 ...and the city in play is still the same city
+  - L5420 ...and what it saves after both refusals is what it saved before them, key for key
+- **L5457 MKR2: the people the hunger was measured on cross a save, and a save from before them reads as it did**
+  - L5467 fixture: a young city where some went hungry and some came since the sale
+  - L5469 saved
+  - L5475 the slot for the people holds everybody here, as a save of this format always did
+  - L5478 ...and the measured have their own value beside it
+  - L5483 a save and a reload: the measured, the rest, the share and its money half are equal to the bit
+  - L5493 a save from before the value, of a city that has made a sale, loads
+  - L5495 ...measured on everybody it counted, so its share is the one it read itself, to the bit
+  - L5498 ...and nobody of them is missing from it
+  - L5500 ...until its next month, which strikes what the live city's does, to the bit
+  - L5509 a founding city saved
+  - L5514 its save from before the value has no reading
+  - L5517 fixture: the town of people no shop has asked yet, saved
+  - L5521 ...nor has theirs, whatever the count of them says
+- **L5547 ASH4: each cell's outgoings cross a save, and the settlement pending at it pays as the live city's**
+  - L5555 fixture: paper sold between the presses, the households' part allotted and not yet settled
+  - L5557 fixture: owner families whose outgoings are above their take-home
+  - L5559 the city with its sale pending saved
+  - L5562 ...and loaded
+  - L5577 every cell's month's outgoings cross the save to the bit (
+  - L5578 ...and so every cell's cushion
+  - L5580 the households' allotment pending at the save crosses it, cash and face, to the bit
+  - L5583 ...and the households' spare for paper is the live city's, to the bit
+  - L5600 fixture: the settlement took something from the owners
+  - L5601 the pending settlement takes what the live city's takes, to the bit
+  - L5602 ...from every cell what the live city's takes, to the bit
+  - L5603 a load blind to the slot would take more of it from the owners: the check can fail
+- **L5605 ASH4: a save of this format from before the slot loads at its own width, with the cushion it was written under**
+  - L5609 fixture: the save is this build's format at today's width, the outgoings its cells' last slot
+  - L5620 the save at the old width loads
+  - L5628 every other position of every cell is where the full-width load puts it, to the bit
+  - L5636 its cells read no outgoings until the month plans
+  - L5637 ...so every cell's cushion is the one the save was written under, three months of take-home, to the bit
+  - L5638 fixture: which for the owners is less than today's
+  - L5640 ...and the month after the load plans them again: the owners' outgoings are struck, and the money audit closes
+- **L5651 RES4: the month's parking bill and the statement's parking line cross a save (REV-RES4)**
+  - L5653 fixture: 3 C08 and 4 C07 stand at once
+  - L5659 fixture: the housing market is active, bays are let (
+  - L5672 fixture: the statement has a nonzero parking line (tier
+  - L5673 the city with its bays billed saves
+  - L5677 ...and loads
+  - L5678 (a) the month's parking bill reloads to the bit (
+  - L5688 (b) every statement of the loaded city is the live city's before any press, to the bit (
+  - L5694 (b) ...the loaded statement's fees carry the parking line, the row's bills over its households
+  - L5695 (b) ...a line that is not nothing (
+  - L5700 the save carries the figure by name, to the bit
+  - L5704 (c) a save without the key loads, and its month's parking bill is none
+- **L5717 the homes' power crosses a save (PW8)**
+  - L5726 fixture: the households were billed power (
+  - L5729 the city with its power billed saves
+  - L5733 ...and loads
+  - L5740 fixture: the loaded city's House draws what the live city's does (
+  - L5747 fixture: the month after plays on both and bills power (
+- **L5807 FRW1: the native rent aggregates cross a save to the bit**
+  - L5810 FRW1 fixture: before the first press the native market is inactive and rent is zero
+  - L5812 FRW1: the native founding saves
+  - L5815 FRW1: the inactive native founding loads as before
+  - L5820 FRW1 fixture: family apartments and studios stand together
+  - L5839 FRW1 fixture: the native typed match really carries subtraction dust
+  - L5843 FRW1: the native city saves
+  - L5845 FRW1: the file carries the actual total
+  - L5846 FRW1: the file carries the actual studio half
+  - L5851 FRW1: existing extras carry the exact family half
+  - L5856 FRW1 fixture: Real Estate's saved family key exists
+  - L5861 FRW1: the native typed save loads
+  - L5866 FRW1: the direct reader loads
+  - L5877 FRW1 month on
+- **L5903 HO1: the homes the households own, the home market and its sellers cross a save**
+  - L5919 (b) ...some households owe on homes they lost (
+  - L5924 (b) fixture: the households own homes (
+  - L5931 (b) ...a seller cohort stands, aged by its months, with its claims
+  - L5934 (b) RES5: ...and an exit of Real Estate's stands, asking its own price
+  - L5935 (b) the captures of the households' homes are consumed in the month (the estate's, the leavers'): a save cannot fall between
+  - L5937 (b) the owner city saves
+  - L5942 (b) ...and loads at its month
+  - L5944 (b) the titles: every holder's homes, occupied and listed, exactly
+  - L5945 (b) the loans' contracts: every kind's, its month, rate, term, payments left and what a dollar lent on it owes and pays, exactly (
+  - L5947 (b) ...and what is owed on them, insured and not
+  - L5949 (b) the positions: every cell's and kind's homes, basis, loans on each contract, behind, owed, overdue and lost, exactly
+  - L5952 (b) the quotes, last trades, staleness, listings and the struck charges of every class, exactly
+  - L5954 (b) the seller cohorts, exactly
+  - L5955 (b) the common accounts, exactly
+  - L5956 (b) RES5: Real Estate's exits, their intent, homes, asks and months, and the tick, exactly (each keyed again by its ask)
+  - L5961 (b) RES5: ...and every seller cohort's own ask
+  - L5962 (b) the month's flows, exactly
+  - L5965 (b) the facilities the owners share: what one costs its owners, its manager's service and the calls, exactly
+  - L5968 (b) what Real Estate paid on as the owners' agent, in its open ledger and its statement, exactly (
+  - L5971 (b) the bank's home book
+  - L5972 (b) a load trades nothing: no closing in the loaded month's flows beyond the saved ones
+  - L5981 (c) the next month's owner bills are the same to the bit, cell by cell (billed
+  - L5984 (c) ...the market's quotes, listings and charges after it
+  - L5985 (c) ...its seller cohorts
+  - L5986 (c) ...its common accounts
+  - L5987 (c) ...its month's flows
+  - L5988 (c) ...the positions
+  - L5989 (c) ...the titles
+  - L5990 (c) ...the first post-load allocation of the bays
+  - L5991 (c) ...the housing market's leases
+  - L5992 (c) ...the bank's home flows
+  - L5996 (c) ...and the month after, the next owner bill included
+  - L5997 (c) ...and the market after it
+  - L5998 (c) ...and the positions after it
+  - L5999 (c) ...and the contracts
+  - L6004 (a) a village nobody has bought a home in saves
+  - L6006 (a) the save names the home market and the positions
+  - L6015 (a) a save without the keys loads (no failure, the month it was saved in)
+  - L6016 (a) ...as a city nobody owns a home in: no position, no title but Real Estate's, an empty market
+  - L6020 (a) ...and plays its next month, striking the market anew, the books exact (residual
+- **L6076 LP1: the bank's sold packages**
+  - L6091 (a) fixture: the bank has sold packages of all three kinds (insured
+  - L6094 (a) fixture: ...with the months of new loans and sales in their rings, the yearly default rates seen, a laxity on the uninsured contracts and the card book, ...
+  - L6097 (e) fixture: the player's order for packages stands (
+  - L6098 (e) fixture: ...and an order of each kind (LP4:
+  - L6102 (a) the city that sold them saves
+  - L6107 (a) ...and loads at its month
+  - L6110 (a) every live package, every field (
+  - L6111 (a) the next package's number, and the rings of the month's new loans and of its sales with where they stand
+  - L6113 (a) the yearly default rates seen, how many, and where the ring stands
+  - L6114 (a) the home market's pool as the last step left it (
+  - L6115 (a) the laxity of each uninsured contract (
+  - L6117 (a) the month's tallies: what was lent, offered, brought in and gained, sold to each buyer at what price, and what the buyers were paid and bore
+  - L6120 (a) the book whole
+  - L6121 (a) what a home destroyed settled for the pool, waiting for the next month's step (uninsured, insured), as the save file carried it
+  - L6122 (a) fixture: it was something (
+  - L6130 (a) a pool of loans for sale and a package's claim on it cross the JSON of a save, exactly
+  - L6139 (a) a ring shorter or longer than today's is read as far as it fits, and the rest is zero
+  - L6148 (a) a figure below zero, one that is not a number, a package with no kind, an id used twice and a ring's position off its ring are each refused whole, nothin...
+  - L6154 (a) ...but a month's loss on a sale (its gain below zero) is kept
+  - L6160 (a) a save with no record of what a home destroyed settled for the pool reads none (two kinds of three zeros), and a figure of it that is not a number is ref...
+  - L6165 (b) the bank's book, weighted book and equity read the same after the load as before it (
+  - L6171 (b) ...and what is sold of each kind, and what each buyer holds
+  - L6176 (e) the fund's package sums (bought
+  - L6183 (e) what is held abroad (
+  - L6184 (e) LP4: the player's order of each kind survives the load (
+  - L6190 (e) LP4: a fund saved by 0.9.309 (28 sums, the last its order of any kind) reads that order (
+  - L6200 (e) a fund saved before the packages, and a foreign account, read none: the sums, the order and the month's, and what is held abroad are 0 (the account's arr...
+  - L6207 (d) the save names the book (loanPackages)
+  - L6212 (d) a save without the key loads (no failure, the month it was saved in)
+  - L6215 (d) ...with no packages and an empty book, as a bank that has sold nothing
+  - L6216 (d) ...none live, nothing sold of any kind (the saved city's bank had
+  - L6217 (d) no bump: the save is at GameVersion.SAVE_FORMAT (
+  - L6235 (c) the next month's sale is the same to the cent, kind by kind and buyer by buyer (brought in
+  - L6236 (c) ...and its pass-through: the interest, the bank's servicing, the principal, the losses and the purchases of each buyer (interest
+  - L6237 (c) ...the bank's own lines for them: the gains on the sales, the interest passed, the servicing kept and the losses passed
+  - L6240 (c) ...the fund's sums and abroad's stock after it, and the order spent
+  - L6244 (c) ...the packages themselves, the rings, the pool, the laxities and the tallies after it
+  - L6245 (c) ...and the bank's book, weighted book and equity after it
+  - L6248 (d) ...and the city with no packages plays its next month
+- **L6296 HL2: the fees nobody paid cross a save, and a save from before them reads none**
+  - L6304 fixture: the government block is 59 long, the fees nobody paid its last (
+  - L6306 the fees nobody paid are saved and read back (
+  - L6307 ...and a save from before HL2, its block 58 long, reads none (
+- **L6318 LE1: the city book's weight crosses a save to the bit, and a save from before it reads the re-derived one**
+  - L6341 LE1 fixture: the bank holds three maturities of the city's paper, and the desk bought onto that book in the month saved, so its weight is the proportional on...
+  - L6344 LE1: the city saves
+  - L6350 LE1: the loaded bank's city book weighs what the running city's does, to the bit, and so its weighted book, its capital ratio and the growth its rule allows
+  - L6367 LE1: a save from before LE1 (its held books without the weight) loads with the book weighed paper by paper, the figure every load struck before, and the rest...
+  - L6376 LE1: a month on, the reloaded city's bank lines, funding and weighted book are the running city's, to the bit
+  - L6379 LE1: ...and the old save's too: its bank stood over its capital target, so the rule its first month read at the top was free on either weight, and the month'...
+  - L6451 HO4 a save one lending rule short, loaded into a city with every rule moved, reads that rule's default and the rest as saved
+  - L6463 HO4 a save from before the lending rules, loaded into a city with every rule moved, reads every rule's default
+  - L6472 HO4 a new city founded after every lending rule was moved starts with every rule at its default
+- **L6554 the world market and the trade by partner cross a save; a format-47 save is refused (WN3)**
+  - L6556 fixture: the twelve-nation world file is beside the classes
+  - L6613 the month's record of trade by good is the month's fills and draws, every month of the fixture and every good, to the unit
+  - L6614 ...and it holds what GoodsMarket's own tally does not: draws made before the clearing, which the clearing wipes from the tally (
+  - L6617 fixture: with the file named, the city built a market and solved the year it is in (
+  - L6621 fixture: it tallied its trade by partner, and one year turned into the history (
+  - L6624 fixture: the city traded with the world's nations this month or this year (so the round trip has something to carry):
+  - L6627 fixture: the month's cells by good and nation are on file, so the round trip carries them (
+  - L6632 fixture: the house order past the yard was placed (
+  - L6636 saved
+  - L6638 the save writes the market's year, its prices and scales, and the trade by partner
+  - L6643 fixture: the city built the world's moneys with the market, in the city's month
+  - L6648 the save writes the moneys' state (worldMoneys), as many numbers as WorldMoneys.toSaveArray() gives (
+  - L6652 fixture: the city built the policy rates with the moneys, in the city's month
+  - L6656 the save writes the policy rates' state (policyRates), as many numbers as PolicyRates.toSaveArray() gives (
+  - L6658 fixture: the city's price of money is the US's policy rate (
+  - L6660 ...and the foreign accounts' array runs to slot 104, the world's (95-104)
+  - L6663 ...and to slot 148, the vault's (105-141), what it earned (142-146, XR4), the hold's support (147, XR5), the peg's anchor (148, WN4b), gold's balance, price ...
+  - L6664 fixture: the vault holds gold, bought by name, at a price, with a share of the chosen mix, and slots 149-151 are its balance, its price and that share (
+  - L6669 ...a city off gold saves slots 152-155 as the getters say: no mint price, no mint rate, not following, no event
+  - L6680 a bare currency on Gold, following the dollar with a date open: slots 152-155 are the getters (
+  - L6693 ...and its next six reprices (the rate and the mint price, gold moving, following the dollar) are the live currency's to the bit
+  - L6698 a GD2-length array (152 slots) restores GD3's defaults: no mint price, no mint rate, not following, no event; no Canada episode and no gold's last break (156...
+  - L6701 ...and its gold as GD2 saved it: the balance and the price (slots 149-150)
+  - L6704 ...and saved again it is a full array (
+  - L6713 a currency whose gold broke (
+  - L6717 ...an array from before FB14 (158 slots) reads the last break a peg's, as every break was worded before
+  - L6718 ...and the city's own, which never broke off gold, saves 0
+  - L6726 the central bank's array, as FB14 left it, ends with the gold's two figures (CBK1's statements follow): due back at the next top (
+  - L6731 ...a restore returns both to the bit, and what it saves is what it read
+  - L6735 ...and an array from before FB14, two slots shorter, reads nothing due and nothing retired for gold
+  - L6737 fixture: the vault holds euros and pounds beside its dollars on a chosen mix, the eight have moved against each other under it, and the dollars are slot 22
+  - L6741 fixture: the vault earned this month and since founding, each money's rate on its own balance (slots 142-146: the month's US$
+  - L6746 ...and the history writes each finished year's table by partner and good (1)
+  - L6754 ...and the history writes the eight policy rates (policyUSD ... policyCHF) a month each, as many points as the euro's series
+  - L6760 a load builds the market and restores its year
+  - L6763 ...its mill prices and supply scales bit for bit
+  - L6770 ...restored and not solved again: no sweeps in the loaded market (
+  - L6773 a load restores the world's moneys in the month they were saved in, the very same state to the bit
+  - L6775 ...and the D$ with its world as it was: every slot of the foreign accounts, 95-104 among them, to the bit
+  - L6778 a load restores the policy rates in the month they were saved in, to the bit, and hands the city the US's rate as it was
+  - L6781 ...and the history's policy series as they were
+  - L6798 ...and the vault in eight as it was: the eight balances and their rates, gold's balance and price, the mix, the chosen and the trade shares, the month's cros...
+  - L6799 ...the trade by partner, the month and the year to date, as it was
+  - L6800 ...the finished years in the history
+  - L6802 ...so the map's feed is last month's trade at once: its month, its lanes, its month's cells and its year to date
+  - L6816 ...and every good's market stands at the band it was struck at (
+  - L6819 a loaded city whose saved year is this year solves nothing: the live city's month and the loaded one's print no solve
+  - L6821 the month after runs the same in both: the moneys, the D$'s rate and its world's line to the bit
+  - L6826 ...and the policy rates and the city's price of money to the bit (the US's rate
+  - L6830 the month after runs the same in both: the cash to the cent and the trade by partner
+  - L6843 a save of format 47 is no longer readable: the floor is past it (WN3: it has no solved world and no trade by partner)
+  - L6856 a save with no world moneys loads, and they are caught up from the first January to the saved month (
+  - L6858 ...with the very cycle and risk-off the saved city had: they are a function of the seed and the month
+  - L6867 a save with no policy rates loads, and they are rebuilt from the first January to the saved month: the very state the saved city had, to the bit (a function ...
+  - L6882 fixture: with no world file the city has no market and no partner record
+  - L6884 ...no moneys either, and its D$ has no world (WN4)
+  - L6886 saved
+  - L6888 ...and its save writes none of the new keys, in the markets or beside them
+  - L6892 ...no policy rates, and its price of money is the constant (XR4)
+  - L6896 ...every market on the goods' literals
+- **L6921 current-format land repair and refusal**
+  - L6937 a current-format save's changed land figure loads and redraws its actual ground
+  - L6961 ...and the refused save is untouched
+- **L7086 4. A CITY IS THE SAME CITY AFTER YOU LOAD IT**
+  - L7118 
+  - L7124 ...and matches the city that was saved
+  - L7150 
+  - L7153 ...and it is back at month one
+- **L7155 5. WHAT A RELOAD MUST NOT FORGET**
+  - L7194 the mine has a payroll at all after a load
+  - L7195 ...and it is the payroll it was working
+  - L7199 utility income survives a load
+  - L7201 the residents' statement is not blank after a load
+  - L7203 ...and the government's revenue block is not either
+  - L7211 ...and rebuilding it does not book the month twice
+  - L7219 the population trend survives, so forecasts are not flat
+  - L7227 every sector's losing streak survives a load
+  - L7234 every sector's operating-loss streak (AQ1, the one the bleed reads) survives a load
 
-## SaveSlotCheck.java - 234 labelled assertions
+## SaveSlotCheck.java - 241 labelled assertions
 
 > Verifies the slot system: ten saves plus an autosave, the version stamp, and
 > the labels the menu is drawn from.
@@ -45120,273 +45150,281 @@ _(no printed sections or labelled assertions found)_
 > history ended at N - 1, and a city loaded from it never ran N. Each of the
 > ...
 
-- **L111 1. eleven distinct files**
-  - L119 22 distinct paths, no two slots sharing
-  - L121 the autosave is named for what it is
-  - L126 slot 2 sorts before slot 10
-  - L130 slot 0 is valid
-  - L131 slot 10 is valid
-  - L132 slot 11 is not
-  - L133 slot -1 is not
-- **L135 2. empty means empty**
-  - L145 and an empty slot has no header
-- **L147 3. three cities that do not touch**
-  - L155 saved to slot 1
-  - L163 saved to slot 7
-  - L168 saved to slot 10
-  - L170 slot 1 exists
-  - L171 slot 7 exists
-  - L172 slot 10 exists
-  - L173 slot 4 is still empty
-  - L174 slot 2 is too, for now
-  - L181 slot 1 still holds the month it was saved at
-  - L183 slot 7 holds its own
-  - L184 and slot 10 is later still
-  - L186 slot 1's population is its own
-- **L188 4. names**
-  - L191 the name was kept
-  - L192 ...and reported as present
-  - L193 an unnamed slot says so
-  - L205 re-saving keeps the existing name
-- **L208 5. the version stamp**
-  - L211 the build that wrote it
-  - L212 the save format
-  - L213 and when
-  - L214 this build is not from the future
-  - L217 a save from a newer build is recognised
-  - L219 an older one is not - those still load
-  - L228 the header sees it
-  - L232 and the load path refuses it
-  - L233 with nothing loaded
-- **L235 6. each slot round-trips into its own city**
-  - L240 slot 1 loads the early city
-  - L241 ...with its own population
-  - L243 ...and no failure
-  - L247 slot 10 loads a later city
-  - L250 loading one slot does not touch another
-- **L253 7. the autosave**
-  - L269 nothing autosaved yet
-  - L270 twelve months to go
-  - L277 still nothing at month
-  - L279 one month to go
-  - L282 the twelfth month writes it
-  - L284 and the counter starts again
-  - L288 it says it is an autosave
-  - L290 ...and holds the month it fired at
-  - L298 a multi-month skip autosaves on the way in
-- **L309 7b. the autosave holds a whole month (0.7.52)**
-  - L335 fixture: the autosave's .bak is the one before the skip, named for it
-- **L347 7c. the autosave off the clock (UP1, 2026-10-22)**
-- **L350 7d. a file held open while a write swaps over it (LB3)**
-- **L353 7e. the skip's end, the close and the player's Save (UP6, 2026-11-06)**
-- **L357 8. histories are per slot**
-  - L360 slot 1 has a history
-  - L361 slot 10 has its own
-  - L362 ...and they are different files
-  - L364 ...with different contents
-- **L415 7d. a file held open while a write swaps over it: the write waits for it**
-  - L439 fixture: on Windows a reader holding the file open makes a plain move over it fail
-  - L472 a write over a file let go at its refused try
-  - L473 ...having been refused exactly that many times first
-  - L474 ...after waiting for it: its swap was refused and landed on a later try (GameFiles.swapsThatWaited)
-  - L475 ...with the .tmp gone and the file before it in the .bak
-  - L481 a write over a file held past every retry fails, and says so (
-  - L482 ...leaving the file whole as it was, and no .tmp, and it is no swap that waited and landed
-  - L484 fixture: the counts are 7d's own: the shared save writer, settled and held, wrote nothing while 7d counted (
-  - L490 ...and once it is let go the next write lands
-- **L577 7e. the skip's end, the close and the player's Save (UP6)**
-- **L590 7e.1 a skip inside the floor ends with its own last month on disk**
-  - L595 the autosave is the skip's end, named for it
-  - L597 ...and its counter is back at
-  - L601 ...and
-- **L605 7e.2 the close autosaves like Quit, and waits for it**
-  - L608 a skip and at once the close: the autosave is the close's
-  - L613 fixture: the autosave on disk (month
-  - L619 fixture: the held autosave is not on disk yet
-  - L627 held, the close returns after the writer was released
-  - L628 ...with its autosave on disk, named for the close
-  - L629 ...at the city's month
-- **L632 7e.3 the player's Save returns at once, and its files are whole when its line clears**
-  - L635 fixture: slot 4 is empty
-  - L640 with the writer held, the Save returns
-  - L641 ...slot 4 is still empty and its result has not come
-  - L646 released, it lands ok and whole
-  - L649 ...slot 4 is named 7e, at the city's month
-  - L652 ...with its history of all the city's
-  - L654 ...and the last save result is that one, for slot 4
-- **L658 7e.3b a second Save while the first is in the writer waits for it**
-  - L665 with the writer held, the first of two Saves returns
-  - L674 the second returns after the writer was released: it waited for the first
-  - L676 ...and the first was written by then, not replaced unwritten
-  - L678 ...the second lands ok
-  - L680 ...slot 4 is named for the second
-  - L681 ...and the writer wrote both
-- **L684 7e.3c the writer touches only the slot the player saved to**
-  - L700 a Save to slot 5 lands, with its save and its history beside it
-  - L702 ...and no other file in the saves folder changed (
-  - L703 ...and no file but slot 5's is new (
-  - L704 a player's Save to the autosave's slot is refused
-  - L706 ...and so is one past the last slot
-- **L710 7e.4 a history that could not be written is told beside the save's result**
-  - L711 slot 6 is saved whole first
-  - L717 fixture: slot 6's history .tmp is a folder with a file in it
-  - L722 the Save's result is ok and not whole, and carries why the history failed
-  - L725 ...the player's headline says it:
-  - L727 ...and the log line says it
-  - L730 the slot holds the new save, named, at the city's month
-  - L732 ...beside the old history, whose last month is the earlier one's
-  - L734 ...and the save from before is kept beside it as the .bak
-  - L737 the sync way says it too: ok, not whole, and why
-  - L752 an autosave whose history failed is ok and not whole
-  - L754 ...the inbox holds a notice titled \"The autosave's history could not be written\"
-  - L756 ...whose body gives the reason
-  - L765 an autosave that could not be written is not ok
-  - L766 ...and the same standing notice is now titled \"The autosave could not be written\"
-  - L772 with the obstacles gone, an autosave lands whole
-  - L773 ...and settles the notice: none is standing
-- **L786 7f. autosave review follow-ups (UP6b)**
-- **L795 7f.1 a skip throws inside its second month, then the window closes**
-  - L805 fixture: one month completed and the next stopped before its history was recorded
-  - L809 fixture: the skip reported its injected failure
-  - L811 the failure page says autosaves stay off until the city is loaded again
-  - L814 the inbox keeps the same warning while autosaves are off
-  - L818 the close after the broken skip preserves every autosave file
-  - L820 Quit uses the same completed-skip guard
-  - L821 the return point is still the whole month before the skip
-  - L823 ...with its own history beside it
-  - L827 an explicit autosave after the broken skip preserves every file
-  - L838 Simulate more preserves the return point before its first month starts
-  - L839 fixture: Simulate more completed both later months
-  - L840 ...its end still preserves every file from before the broken skip
-  - L845 the periodic autosave also preserves the return point until a load
-  - L850 saving by hand succeeds and keeps the autosaves-off warning standing
-  - L853 loading that manual save settles its saved autosaves-off warning
-  - L860 after reloading, the close saves the city's completed month
-- **L865 7f.2 a failed autosave is reported one month late**
-  - L872 fixture: the city advanced while its failed autosave was held
-  - L879 the late notice names the autosave's month, not the reporting month's
-- **L882 7f.3 the failed save is older than the history beside it**
-  - L888 fixture: the failed save kept its bytes while the newer history landed
-  - L893 the notice says the save and history may be from different months
-- **L898 7f.4 a numbered background result reaches the model when reported**
-  - L904 fixture: the current native city and history seed the callback's scratch autosave
-  - L912 fixture: the callback copy has the current native month cash and every graph without playing a month
-  - L915 fixture: its numbered destination is fresh while the original slot 10 retains later played history
-  - L928 fixture: an actual failed autosave supplies the callback copy's previous report
-  - L934 the held background Save returns without changing the last reported result
-  - L938 its callback has a whole result while the model still holds the previous report
-  - L941 after reporting, the numbered background result is the model's last result
-  - L943 the background save and its report leave the original longer slot 10 city and history byte for byte intact
-- **L983 the autosave off the clock: two snapshots share nothing a month could change**
-  - L985 fixture: the grown city has a map (the save carries its stamp)
-  - L991 fixture: both jobs carry the city map's bytes
-  - L998 fixture: the walk reaches the save's lists and books, and the history's series
-  - L1000 every class in the save is one the walk can see into
-  - L1001 ...and in the history
-  - L1002 the save: no mutable object is in both snapshots
-  - L1003 the history: no mutable object is in both snapshots
-  - L1008 the walk sees sharing: a snapshot shares
-  - L1012 ...a snapshot of a snapshot shares all but the two objects it makes: itself and its buildings array (
-  - L1017 ...and the history walked twice shares every one of its
-  - L1027 ...and one list held by both saves is named by its field
-  - L1033 the save holds what the bond market writes
-  - L1035 ...what the exchange writes
-  - L1037 ...what the construction control writes
-  - L1039 ...what the fund writes
-  - L1041 ...what the inbox holds (
-  - L1044 ...what the build log holds (
-- **L1078 the setters that copy, on states filled in every field**
-  - L1085 the construction control's state (setConstructionControl)
-  - L1089 the bond market's state, its bonds and books (setBondMarket)
-  - L1093 the exchange's state, its books (setExchangeState)
-  - L1097 the fund's state, its resolutions, orders and ledger (setFund)
-  - L1101 the bank's preferred blocks (setBankPreferred)
-  - L1105 the inbox's notices (setNotices)
-  - L1109 the alerts' standings (setAlerts)
-  - L1113 the alerts' stories (setAlertStories)
-  - L1117 the build log's entries (setBuilds)
-  - L1122 the licensed heads (setLicences)
-  - L1123 the skilled heads (setSkilledWorkforce)
-  - L1126 the automatic builder's log, as its toState() copies it
-  - L1133 the landmasses' placements, built fresh by toState() (DataSave.setLandmasses)
-  - L1134 ...and two states of one table share nothing: each save is its own
-  - L1145 the long bridges, built fresh by toState() (DataSave.setBridges)
-  - L1146 ...and two states of one list share nothing: each save is its own
-  - L1150 a state held uncopied is caught: all
-  - L1153 every field of every class above was given a value (
-  - L1166 ...and writes what the source writes
-  - L1362 fixture: padded years carry the yearly debt surveys as well as monthly series
-- **L1410 the autosave off the clock: the month that autosaves holds the clock at most CLOCK_MS**
-  - L1417 fixture: the city's own history (
-  - L1418 fixture: ...and has folded no year
-  - L1424 fixture: the history holds MONTHLY_KEPT months
-  - L1433 fixture: the old way saved
-  - L1466 every due month, warm-ups too, wrote one autosave named for its month
-- **L1482 the autosave off the clock: written behind the months, the same files as the old way**
-  - L1489 the old way saved slot 3 from the live objects
-  - L1500 fixture: three months ran while the snapshot waited
-  - L1501 fixture: and they changed the city (cash
-  - L1502 fixture: the writer was held: the autosave on disk is still the one before
-  - L1503 fixture: ...and nothing was written meanwhile
-  - L1507 released, the writer wrote the one snapshot
-  - L1508 ...named as it was asked
-  - L1511 both saves read back as whole JSON
-  - L1523 the save: all
-  - L1525 ...and the two trees are equal
-  - L1533 ...and the same tree apart from its root job token
-  - L1535 the city map exists beside both
-  - L1536 ...and is the same bytes
-  - L1541 the autosave loads with no failure
-  - L1542 ...at the month it was asked at, not three on
-  - L1543 ...with the cash it was asked at
-  - L1544 ...and the history it was asked at
-- **L1572 the autosave off the clock: back to back, one at a time, always whole**
-  - L1583 held, two autosaves asked for write once
-  - L1584 ...and the file holds the second
-  - L1592 not held, two autosaves asked for write once or twice (
-  - L1593 ...and the file holds the second
-  - L1594 ...and the writer never wrote two at once, in the whole run
-- **L1608 the autosave off the clock: a load, a numbered save, a skip and Quit each wait for it**
-  - L1620 fixture: the autosave on disk (month
-  - L1627 fixture: the held autosave is not on disk yet
-  - L1632 a load straight after an autosave returns after the writer was released
-  - L1633 ...and loads that autosave: its month
-  - L1634 ...its name
-  - L1635 ...with no failure
-  - L1641 fixture: the held autosave is not on disk yet
-  - L1646 a numbered save returns after the writer was released
-  - L1647 ...slot 4 is saved
-  - L1648 ...and the held autosave is on disk
-  - L1661 a skip returns after the writer was released
-  - L1663 ...the held autosave and the skip's before and end were all written (without the wait the skip's before replaces the held)
-  - L1665 ...and the file holds the skip's end
-  - L1675 Quit returns after the writer was released
-  - L1676 ...and its autosave is on disk
-  - L1677 ...at the city's month
-- **L1688 the autosave off the clock: a write that fails is reported, and the next one writes**
-  - L1695 fixture: the autosave's .tmp is a folder with a file in it
-  - L1710 the failed write is the last save result, not ok
-  - L1711 ...naming the autosave file
-  - L1712 ...and the calling thread said \"Autosave failed:\"
-  - L1713 the autosave on disk is still the one before
-  - L1721 fixture: the obstacle is gone
-  - L1725 with the obstacle gone, the next autosave writes
-  - L1726 ...and the file holds it
-- **L1740 the autosave off the clock: the floor of real time**
-  - L1758 fixture: each of the
-  - L1759 with the clock still,
-  - L1760 ...each due month started its counter again, at
-  - L1765 one second short of the floor, the next due month writes nothing
-  - L1766 ...and its counter starts again
-  - L1771 one second past the floor, the next due month writes exactly one
-  - L1772 ...at its month
-  - L1773 ...named for it
-  - L1793 fixture: the five due months came inside one floor of real time
-  - L1795 on the real clock,
-  - L1798 ...the first due month's, month
-  - L2067 ...and its history ends at it
-  - L2077 ...two months on, its history ends at the city's
-  - L2078 ...with no month missing (
+- **L113 1. eleven distinct files**
+  - L121 22 distinct paths, no two slots sharing
+  - L123 the autosave is named for what it is
+  - L128 slot 2 sorts before slot 10
+  - L132 slot 0 is valid
+  - L133 slot 10 is valid
+  - L134 slot 11 is not
+  - L135 slot -1 is not
+- **L137 2. empty means empty**
+  - L147 and an empty slot has no header
+- **L149 3. three cities that do not touch**
+  - L157 saved to slot 1
+  - L165 saved to slot 7
+  - L170 saved to slot 10
+  - L172 slot 1 exists
+  - L173 slot 7 exists
+  - L174 slot 10 exists
+  - L175 slot 4 is still empty
+  - L176 slot 2 is too, for now
+  - L183 slot 1 still holds the month it was saved at
+  - L185 slot 7 holds its own
+  - L186 and slot 10 is later still
+  - L188 slot 1's population is its own
+- **L190 4. names**
+  - L193 the name was kept
+  - L194 ...and reported as present
+  - L195 an unnamed slot says so
+  - L207 re-saving keeps the existing name
+- **L210 5. the version stamp**
+  - L213 the build that wrote it
+  - L214 the save format
+  - L215 and when
+  - L216 this build is not from the future
+  - L219 a save from a newer build is recognised
+  - L221 an older one is not - those still load
+  - L230 the header sees it
+  - L234 and the load path refuses it
+  - L235 with nothing loaded
+- **L237 6. each slot round-trips into its own city**
+  - L242 slot 1 loads the early city
+  - L243 ...with its own population
+  - L245 ...and no failure
+  - L249 slot 10 loads a later city
+  - L252 loading one slot does not touch another
+- **L255 7. the autosave**
+  - L271 nothing autosaved yet
+  - L272 twelve months to go
+  - L279 still nothing at month
+  - L281 one month to go
+  - L284 the twelfth month writes it
+  - L286 and the counter starts again
+  - L290 it says it is an autosave
+  - L292 ...and holds the month it fired at
+  - L300 a multi-month skip autosaves on the way in
+- **L311 7b. the autosave holds a whole month (0.7.52)**
+  - L337 fixture: the autosave's .bak is the one before the skip, named for it
+- **L349 7c. the autosave off the clock (UP1, 2026-10-22)**
+- **L352 7d. a file held open while a write swaps over it (LB3)**
+- **L355 7e. the skip's end, the close and the player's Save (UP6, 2026-11-06)**
+- **L359 8. histories are per slot**
+  - L362 slot 1 has a history
+  - L363 slot 10 has its own
+  - L364 ...and they are different files
+  - L366 ...with different contents
+- **L417 7d. a file held open while a write swaps over it: the write waits for it**
+  - L441 fixture: on Windows a reader holding the file open makes a plain move over it fail
+  - L474 a write over a file let go at its refused try
+  - L475 ...having been refused exactly that many times first
+  - L476 ...after waiting for it: its swap was refused and landed on a later try (GameFiles.swapsThatWaited)
+  - L477 ...with the .tmp gone and the file before it in the .bak
+  - L483 a write over a file held past every retry fails, and says so (
+  - L484 ...leaving the file whole as it was, and no .tmp, and it is no swap that waited and landed
+  - L486 fixture: the counts are 7d's own: the shared save writer, settled and held, wrote nothing while 7d counted (
+  - L492 ...and once it is let go the next write lands
+- **L579 7e. the skip's end, the close and the player's Save (UP6)**
+- **L592 7e.1 a skip inside the floor ends with its own last month on disk**
+  - L597 the autosave is the skip's end, named for it
+  - L599 ...and its counter is back at
+  - L603 ...and
+- **L607 7e.2 the close autosaves like Quit, and waits for it**
+  - L610 a skip and at once the close: the autosave is the close's
+  - L615 fixture: the autosave on disk (month
+  - L621 fixture: the held autosave is not on disk yet
+  - L629 held, the close returns after the writer was released
+  - L630 ...with its autosave on disk, named for the close
+  - L631 ...at the city's month
+- **L634 7e.3 the player's Save returns at once, and its files are whole when its line clears**
+  - L637 fixture: slot 4 is empty
+  - L642 with the writer held, the Save returns
+  - L643 ...slot 4 is still empty and its result has not come
+  - L648 released, it lands ok and whole
+  - L651 ...slot 4 is named 7e, at the city's month
+  - L654 ...with its history of all the city's
+  - L656 ...and the last save result is that one, for slot 4
+- **L660 7e.3b a second Save while the first is in the writer waits for it**
+  - L667 with the writer held, the first of two Saves returns
+  - L676 the second returns after the writer was released: it waited for the first
+  - L678 ...and the first was written by then, not replaced unwritten
+  - L680 ...the second lands ok
+  - L682 ...slot 4 is named for the second
+  - L683 ...and the writer wrote both
+- **L686 7e.3c the writer touches only the slot the player saved to**
+  - L702 a Save to slot 5 lands, with its save and its history beside it
+  - L704 ...and no other file in the saves folder changed (
+  - L705 ...and no file but slot 5's is new (
+  - L706 a player's Save to the autosave's slot is refused
+  - L708 ...and so is one past the last slot
+- **L712 7e.4 a history that could not be written is told beside the save's result**
+  - L713 slot 6 is saved whole first
+  - L719 fixture: slot 6's history .tmp is a folder with a file in it
+  - L724 the Save's result is ok and not whole, and carries why the history failed
+  - L727 ...the player's headline says it:
+  - L729 ...and the log line says it
+  - L732 the slot holds the new save, named, at the city's month
+  - L734 ...beside the old history, whose last month is the earlier one's
+  - L736 ...and the save from before is kept beside it as the .bak
+  - L739 the sync way says it too: ok, not whole, and why
+  - L754 an autosave whose history failed is ok and not whole
+  - L756 ...the inbox holds a notice titled \"The autosave's history could not be written\"
+  - L758 ...whose body gives the reason
+  - L767 an autosave that could not be written is not ok
+  - L768 ...and the same standing notice is now titled \"The autosave could not be written\"
+  - L774 with the obstacles gone, an autosave lands whole
+  - L775 ...and settles the notice: none is standing
+- **L788 7f. autosave review follow-ups (UP6b)**
+- **L797 7f.1 a skip throws inside its second month, then the window closes**
+  - L807 fixture: one month completed and the next stopped before its history was recorded
+  - L811 fixture: the skip reported its injected failure
+  - L813 the failure page says autosaves stay off until the city is loaded again
+  - L816 the inbox keeps the same warning while autosaves are off
+  - L820 the close after the broken skip preserves every autosave file
+  - L822 Quit uses the same completed-skip guard
+  - L823 the return point is still the whole month before the skip
+  - L825 ...with its own history beside it
+  - L829 an explicit autosave after the broken skip preserves every file
+  - L840 Simulate more preserves the return point before its first month starts
+  - L841 fixture: Simulate more completed both later months
+  - L842 ...its end still preserves every file from before the broken skip
+  - L847 the periodic autosave also preserves the return point until a load
+  - L852 saving by hand succeeds and keeps the autosaves-off warning standing
+  - L855 loading that manual save settles its saved autosaves-off warning
+  - L862 after reloading, the close saves the city's completed month
+- **L867 7f.2 a failed autosave is reported one month late**
+  - L874 fixture: the city advanced while its failed autosave was held
+  - L881 the late notice names the autosave's month, not the reporting month's
+- **L884 7f.3 the failed save is older than the history beside it**
+  - L890 fixture: the failed save kept its bytes while the newer history landed
+  - L895 the notice says the save and history may be from different months
+- **L900 7f.4 a numbered background result reaches the model when reported**
+  - L906 fixture: the current native city and history seed the callback's scratch autosave
+  - L914 fixture: the callback copy has the current native month cash and every graph without playing a month
+  - L917 fixture: its numbered destination is fresh while the original slot 10 retains later played history
+  - L930 fixture: an actual failed autosave supplies the callback copy's previous report
+  - L936 the held background Save returns without changing the last reported result
+  - L940 its callback has a whole result while the model still holds the previous report
+  - L943 after reporting, the numbered background result is the model's last result
+  - L945 the background save and its report leave the original longer slot 10 city and history byte for byte intact
+- **L985 the autosave off the clock: two snapshots share nothing a month could change**
+  - L987 fixture: the grown city has a map (the save carries its stamp)
+  - L993 fixture: both jobs carry the city map's bytes
+  - L1000 fixture: the walk reaches the save's lists and books, and the history's series
+  - L1002 every class in the save is one the walk can see into
+  - L1003 ...and in the history
+  - L1004 the save: no mutable object is in both snapshots
+  - L1005 the history: no mutable object is in both snapshots
+  - L1010 the walk sees sharing: a snapshot shares
+  - L1014 ...a snapshot of a snapshot shares all but the two objects it makes: itself and its buildings array (
+  - L1019 ...and the history walked twice shares every one of its
+  - L1029 ...and one list held by both saves is named by its field
+  - L1035 the save holds what the bond market writes
+  - L1037 ...what the exchange writes
+  - L1039 ...what the construction control writes
+  - L1041 ...what the fund writes
+  - L1043 ...what the inbox holds (
+  - L1046 ...what the build log holds (
+- **L1081 the setters that copy, on states filled in every field**
+  - L1088 the construction control's state (setConstructionControl)
+  - L1092 the bond market's state, its bonds and books (setBondMarket)
+  - L1096 the exchange's state, its books (setExchangeState)
+  - L1100 the fund's state, its resolutions, orders and ledger (setFund)
+  - L1104 the bank's preferred blocks (setBankPreferred)
+  - L1108 the inbox's notices (setNotices)
+  - L1112 the alerts' standings (setAlerts)
+  - L1116 the alerts' stories (setAlertStories)
+  - L1120 the build log's entries (setBuilds)
+  - L1125 the licensed heads (setLicences)
+  - L1126 the skilled heads (setSkilledWorkforce)
+  - L1129 the automatic builder's log, as its toState() copies it
+  - L1136 the landmasses' placements, built fresh by toState() (DataSave.setLandmasses)
+  - L1137 ...and two states of one table share nothing: each save is its own
+  - L1148 the long bridges, built fresh by toState() (DataSave.setBridges)
+  - L1149 ...and two states of one list share nothing: each save is its own
+  - L1153 a state held uncopied is caught: all
+  - L1156 every field of every class above was given a value (
+  - L1169 ...and writes what the source writes
+  - L1365 fixture: padded years carry the yearly debt surveys as well as monthly series
+- **L1413 the autosave off the clock: the month that autosaves holds the clock at most CLOCK_MS**
+  - L1420 fixture: the city's own history (
+  - L1421 fixture: ...and has folded no year
+  - L1427 fixture: the history holds MONTHLY_KEPT months
+  - L1436 fixture: the old way saved
+  - L1469 every due month, warm-ups too, wrote one autosave named for its month
+- **L1485 the autosave off the clock: written behind the months, the same files as the old way**
+  - L1492 the old way saved slot 3 from the live objects
+  - L1503 fixture: three months ran while the snapshot waited
+  - L1504 fixture: and they changed the city (cash
+  - L1505 fixture: the writer was held: the autosave on disk is still the one before
+  - L1506 fixture: ...and nothing was written meanwhile
+  - L1510 released, the writer wrote the one snapshot
+  - L1511 ...named as it was asked
+  - L1514 both saves read back as whole JSON
+  - L1526 the save: all
+  - L1528 ...and the two trees are equal
+  - L1536 ...and the same tree apart from its root job token
+  - L1538 the city map exists beside both
+  - L1539 ...and is the same bytes
+  - L1544 the autosave loads with no failure
+  - L1545 ...at the month it was asked at, not three on
+  - L1546 ...with the cash it was asked at
+  - L1547 ...and the history it was asked at
+- **L1575 the autosave off the clock: back to back, one at a time, always whole**
+  - L1586 held, two autosaves asked for write once
+  - L1587 ...and the file holds the second
+  - L1595 not held, two autosaves asked for write once or twice (
+  - L1596 ...and the file holds the second
+  - L1597 ...and the writer never wrote two at once, in the whole run
+- **L1603 R16-Q1 a coalesced autosave overtakes the player's older Save As**
+  - L1621 R16-Q1 fixture: distinct policy snapshots of the same real month
+  - L1624 R16-Q1 fixture: no queued snapshot wrote while held
+  - L1627 R16-Q1 coalescing writes C before B and drops A
+  - L1629 R16-Q1 current autosave reopens with its exact figures, policy, history and map
+  - L1631 R16-Q1 the overtaken Save As reopens with its own exact figures, policy, history and map
+  - L1642 R16-Q1 the older Save As owns a separate bounded branch and durable complete native origin
+  - L1647 R16-Q1 the next current save continues C's branch after B's output fork
+- **L1694 the autosave off the clock: a load, a numbered save, a skip and Quit each wait for it**
+  - L1706 fixture: the autosave on disk (month
+  - L1713 fixture: the held autosave is not on disk yet
+  - L1718 a load straight after an autosave returns after the writer was released
+  - L1719 ...and loads that autosave: its month
+  - L1720 ...its name
+  - L1721 ...with no failure
+  - L1727 fixture: the held autosave is not on disk yet
+  - L1732 a numbered save returns after the writer was released
+  - L1733 ...slot 4 is saved
+  - L1734 ...and the held autosave is on disk
+  - L1747 a skip returns after the writer was released
+  - L1749 ...the held autosave and the skip's before and end were all written (without the wait the skip's before replaces the held)
+  - L1751 ...and the file holds the skip's end
+  - L1761 Quit returns after the writer was released
+  - L1762 ...and its autosave is on disk
+  - L1763 ...at the city's month
+- **L1774 the autosave off the clock: a write that fails is reported, and the next one writes**
+  - L1781 fixture: the autosave's .tmp is a folder with a file in it
+  - L1796 the failed write is the last save result, not ok
+  - L1797 ...naming the autosave file
+  - L1798 ...and the calling thread said \"Autosave failed:\"
+  - L1799 the autosave on disk is still the one before
+  - L1807 fixture: the obstacle is gone
+  - L1811 with the obstacle gone, the next autosave writes
+  - L1812 ...and the file holds it
+- **L1826 the autosave off the clock: the floor of real time**
+  - L1844 fixture: each of the
+  - L1845 with the clock still,
+  - L1846 ...each due month started its counter again, at
+  - L1851 one second short of the floor, the next due month writes nothing
+  - L1852 ...and its counter starts again
+  - L1857 one second past the floor, the next due month writes exactly one
+  - L1858 ...at its month
+  - L1859 ...named for it
+  - L1879 fixture: the five due months came inside one floor of real time
+  - L1881 on the real clock,
+  - L1884 ...the first due month's, month
+  - L2153 ...and its history ends at it
+  - L2163 ...two months on, its history ends at the city's
+  - L2164 ...with no month missing (
 
 ## ScaleCheck.java - 119 labelled assertions
 
