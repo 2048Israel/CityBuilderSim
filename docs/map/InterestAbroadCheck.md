@@ -1,6 +1,6 @@
-# InterestAbroadCheck.java - 1,318 lines · 42 methods · 16 constants · harnesses
+# InterestAbroadCheck.java - 1,332 lines · 42 methods · 16 constants · harnesses
 
-`ham/citybuildersim/InterestAbroadCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/InterestAbroadCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > The central banks of the eight moneys the vault holds and the price of money the city reads (batch XR4, interest abroad; spec-exchange-rates 3.8,
 > Jerus's calls 9 and 11): PolicyRates' monthly rate of each bank - the real table January 1900 to December 2025 on Historical (EP1b-A; before a
@@ -20,7 +20,7 @@
 >   1. THE TABLE FROM 1900 (EP1b-A): each of the eight has a rate in every one of the 1,512 months, January 1900 to December 2025; spot values agree
 >      with the banks' own history, 1900 to 2025; each bank's own first line is the month its records begin (the Fed's predecessor rates from the
 >      first month, the Bank of Canada's from March 1935, the pound's, the yen's and the franc's from 1946, the mark's from July 1948, the cash rate
->      from April 1976, the yuan's from 1990); before it a gap bank's rate is its anchor's in every month (CAD and CNY the US$'s, AUD the pound's) and
+>      from April 1976, the yuan's from 1982); before it a gap bank's rate is its anchor's in every month (CAD and CNY the US$'s, AUD the pound's) and
 >      every other bank's is its first line held, and each gap bank hands over in one step, its own first line less its anchor's the month before;
 >      historical() is NaN outside the table and for a code that is not one of the eight; a table that is not whole is refused naming its line.
 >   2. HISTORICAL REPLAYS THE TABLE, THEN THE RULE: a PolicyRates over a Historical WorldMoneys equals the table in every month from February 1900 to
@@ -68,15 +68,15 @@
 |---:|---|
 | 162 | THE RUNS - helpers the sections share |
 | 225 | 1. THE TABLE |
-| 394 | 2. HISTORICAL REPLAYS, THEN THE RULE |
-| 494 | 3. RANDOM RUNS THE RULE FROM THE SECOND MONTH |
-| 626 | 6. THE SAVE (the rates) |
-| 693 | 4. THE CITY READS THE US'S RATE |
-| 754 | 5. NO WORLD, THE CONSTANT |
-| 790 | 6. THE SAVE (the city) |
-| 826 | 7. THE VAULT EARNS (ForeignAccounts, no world file needed) |
-| 973 | 8. A RISK-OFF UNWINDS THE HOT MONEY AND THE CARRY BY THEIR STOCKS (CapitalFlows) |
-| 1119 | 9. IN A CITY: THE VAULT EARNS, MONEY RUNS HOME, THE AUDIT CLOSES |
+| 408 | 2. HISTORICAL REPLAYS, THEN THE RULE |
+| 508 | 3. RANDOM RUNS THE RULE FROM THE SECOND MONTH |
+| 640 | 6. THE SAVE (the rates) |
+| 707 | 4. THE CITY READS THE US'S RATE |
+| 768 | 5. NO WORLD, THE CONSTANT |
+| 804 | 6. THE SAVE (the city) |
+| 840 | 7. THE VAULT EARNS (ForeignAccounts, no world file needed) |
+| 987 | 8. A RISK-OFF UNWINDS THE HOT MONEY AND THE CARRY BY THEIR STOCKS (CapitalFlows) |
+| 1133 | 9. IN A CITY: THE VAULT EARNS, MONEY RUNS HOME, THE AUDIT CLOSES |
 
 ## Constants
 
@@ -91,13 +91,13 @@
 | 83 | `InterestAbroadCheck.RULED` | `888` | The months the rule rules on Historical after the table: January 2026 to December 2099. |
 | 86 | `InterestAbroadCheck.EXACT` | `1e-12` | Two rates or two logs that should be one differ by less than this. |
 | 230 | `InterestAbroadCheck.SPOTS` | `{ { "USD", 1900, 1,.0571 }, { "USD", 1914, 10,.0547 }, { "USD", 1914, 11,.055...` | The spot values of the table, from the file's own history: bank, year, month, rate. |
-| 347 | `InterestAbroadCheck.FIRST_OWN` | `{ { "USD", 1900, 1 }, { "EUR", 1948, 7 }, { "JPY", 1946, 1 }, { "GBP", 1946, ...` | Each bank's own first line in the table, the month its records begin (policy-rates.tsv's header names each): bank, year, month. |
-| 352 | `InterestAbroadCheck.HANDOVER` | `{ { "CAD",.025 -.015 }, { "AUD",.0731 -.09 }, { "CNY",.1134 -.0825 } }` | Each gap bank's handover, its own first line less its anchor's rate the month before, a fraction a year (the table's figures). |
-| 355 | `InterestAbroadCheck.PBOC_RECORD` | `{ { 1990, 1,.1134 }, { 1990, 4,.1008 }, { 1990, 8,.0936 }, { 1991, 4,.0864 },...` | The People's Bank of China's one-year benchmark lending rate as its own table gives it (Fujian Statistical Yearbook 2011, table 10-8): year, month, the rate in force, a fraction a year. |
-| 831 | `InterestAbroadCheck.CROSS` | `{ 1, 1.10, 0.0070, 1.27, 0.14, 0.73, 0.65, 1.12 }` | The cross rates the section hands: US$ per unit of the US$, euro, yen, pound, yuan, Canadian and Australian dollar and franc. |
-| 1124 | `InterestAbroadCheck.HOT_DIAL` | `.15` | The dial the hot-money city is put at: well over the US's rate in any year, so the spread is there. |
-| 1138 | `InterestAbroadCheck.HOT_STOCK_SHARE` | `.5` | The share of the hot money's target the city is set to hold before a risk-off: under it, so the month's arrivals go on beside the risk-off (XI1's case for the audit's net law). |
-| 1141 | `InterestAbroadCheck.RISK_OFF_SLOT` | `7` | The slot of the world's risk-off level in WorldMoneys.toSaveArray(): after its four header numbers, the month, whether it is opened and the dollar cycle. |
+| 354 | `InterestAbroadCheck.FIRST_OWN` | `{ { "USD", 1900, 1 }, { "EUR", 1948, 7 }, { "JPY", 1946, 1 }, { "GBP", 1946, ...` | Each bank's own first line in the table, the month its records begin (policy-rates.tsv's header names each): bank, year, month. |
+| 359 | `InterestAbroadCheck.HANDOVER` | `{ { "CAD",.025 -.015 }, { "AUD",.0731 -.09 }, { "CNY",.0720 -.1237 } }` | Each gap bank's handover, its own first line less its anchor's rate the month before, a fraction a year (the table's figures). |
+| 366 | `InterestAbroadCheck.PBOC_RECORD` | `{ { 1982, 1,.0720, "Guofa [1981] 176: the first quarter of 1982" }, { 1985, 4...` | Each change of the People's Bank of China's one-year working-capital lending rate from the earliest dated one found to the BIS's own first change: year, month, the rate after it (a fraction a year), the source. |
+| 845 | `InterestAbroadCheck.CROSS` | `{ 1, 1.10, 0.0070, 1.27, 0.14, 0.73, 0.65, 1.12 }` | The cross rates the section hands: US$ per unit of the US$, euro, yen, pound, yuan, Canadian and Australian dollar and franc. |
+| 1138 | `InterestAbroadCheck.HOT_DIAL` | `.15` | The dial the hot-money city is put at: well over the US's rate in any year, so the spread is there. |
+| 1152 | `InterestAbroadCheck.HOT_STOCK_SHARE` | `.5` | The share of the hot money's target the city is set to hold before a risk-off: under it, so the month's arrivals go on beside the risk-off (XI1's case for the audit's net law). |
+| 1155 | `InterestAbroadCheck.RISK_OFF_SLOT` | `7` | The slot of the world's risk-off level in WorldMoneys.toSaveArray(): after its four header numbers, the month, whether it is opened and the dollar cycle. |
 
 ## Fields (state)
 
@@ -113,7 +113,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 65 | 1254 | **type** `public class InterestAbroadCheck` | The central banks of the eight moneys the vault holds and the price of money the city reads (batch XR4, interest abroad; spec-exchange-rates 3.8, Jerus's calls 9 and 11): PolicyRates' monthly rate of each bank - the r... |
+| 65 | 1268 | **type** `public class InterestAbroadCheck` | The central banks of the eight moneys the vault holds and the price of money the city reads (batch XR4, interest abroad; spec-exchange-rates 3.8, Jerus's calls 9 and 11): PolicyRates' monthly rate of each bank - the r... |
 | 88 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 94 | 4 | `static void close(String label, double got, double wanted, double tol)` | Two figures that should be one, to a tolerance. |
 | 100 | 12 | **type** `static final class Tally` | Figures compared one by one, reported as one line: every one has to agree, and at least one has to have been read. |
@@ -137,80 +137,80 @@
 | 203 | 1 | `static void play(Game city)` | One month of a city, the narration sent nowhere. |
 | 206 | 18 | `static Game town(String label, boolean quietForTheD, boolean onLiterals)` | A trading town on the default founding, as WorldMoneysCheck builds it, on a scratch folder; quieted for the D$ or on the literals where asked (before its first month). |
 
-### 1. THE TABLE (lines 225-393)
+### 1. THE TABLE (lines 225-407)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 239 | 106 | `static void theTable()` |  |
-| 361 | 5 | `static String validTable()` | A valid table's text: a comment and January 2000 for each of the eight at 1%, so the first line of a defect added is line 10. |
-| 367 | 4 | `static double[][] parsed(String text)` |  |
-| 372 | 7 | `static PolicyRates.Table table(String text)` |  |
-| 381 | 12 | `static void refused(String defect, String text, String where)` | A table with one defect is refused: IllegalStateException, and the message says where. |
+| 239 | 113 | `static void theTable()` |  |
+| 375 | 5 | `static String validTable()` | A valid table's text: a comment and January 2000 for each of the eight at 1%, so the first line of a defect added is line 10. |
+| 381 | 4 | `static double[][] parsed(String text)` |  |
+| 386 | 7 | `static PolicyRates.Table table(String text)` |  |
+| 395 | 12 | `static void refused(String defect, String text, String where)` | A table with one defect is refused: IllegalStateException, and the message says where. |
 
-### 2. HISTORICAL REPLAYS, THEN THE RULE (lines 394-493)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 398 | 95 | `static void theReplay(World world)` |  |
-
-### 3. RANDOM RUNS THE RULE FROM THE SECOND MONTH (lines 494-625)
+### 2. HISTORICAL REPLAYS, THEN THE RULE (lines 408-507)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 498 | 115 | `static void theRandomRule(World world)` |  |
-| 615 | 10 | `static boolean refusedStep(PolicyRates r, int month, double[] before)` | A step to a month that is not the next is refused, and the rates are as they were. |
+| 412 | 95 | `static void theReplay(World world)` |  |
 
-### 6. THE SAVE (the rates) (lines 626-692)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 630 | 54 | `static void theSaveOfTheRates(World world)` |  |
-| 686 | 6 | `static boolean restoredIsUnread(World world, double[] atStart)` | The unread state restores as unread: a fresh one's save, restored into another, reads NaN for a target and an inflation again. |
-
-### 4. THE CITY READS THE US'S RATE (lines 693-753)
+### 3. RANDOM RUNS THE RULE FROM THE SECOND MONTH (lines 508-639)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 697 | 47 | `static void theCity()` |  |
-| 745 | 8 | `static boolean historyAgrees(Game g, PolicyRates p)` |  |
+| 512 | 115 | `static void theRandomRule(World world)` |  |
+| 629 | 10 | `static boolean refusedStep(PolicyRates r, int month, double[] before)` | A step to a month that is not the next is refused, and the rates are as they were. |
 
-### 5. NO WORLD, THE CONSTANT (lines 754-789)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 758 | 31 | `static void theConstant()` |  |
-
-### 6. THE SAVE (the city) (lines 790-825)
+### 6. THE SAVE (the rates) (lines 640-706)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 794 | 31 | `static void theSaveOfTheCity()` |  |
+| 644 | 54 | `static void theSaveOfTheRates(World world)` |  |
+| 700 | 6 | `static boolean restoredIsUnread(World world, double[] atStart)` | The unread state restores as unread: a fresh one's save, restored into another, reads NaN for a target and an inflation again. |
 
-### 7. THE VAULT EARNS (ForeignAccounts, no world file needed) (lines 826-972)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 834 | 11 | `static ForeignAccounts threeMoneys()` | A vault holding US$50, 100 euros and 10,000 yen at CROSS (bought at a rate of 2), the month booked: the fixture the earning is asked of. |
-| 847 | 8 | `static double[] mixedRates()` | The eight rates a section hands: the dollar's 4.8%, the euro's nothing, the yen's -0.1%, and the rest at 1%. |
-| 856 | 116 | `static void theVaultEarns()` |  |
-
-### 8. A RISK-OFF UNWINDS THE HOT MONEY AND THE CARRY BY THEIR STOCKS (CapitalFlows) (lines 973-1118)
+### 4. THE CITY READS THE US'S RATE (lines 707-767)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 978 | 5 | `static void hotMonth(CapitalFlows f, int m, double gdp, double level)` | One month of hot money at a city paying 9% against a 2% world with a point of risk, GDP as given, a risk-off at this level. |
-| 985 | 5 | `static CapitalFlows hotSettled(double gdp)` | Hot money settled to its target (a hundred and twenty months of calm). |
-| 992 | 8 | `static CapitalFlows carrySettled(double headroom)` | A carry book settled to its target (a city paying 0.5% against a 2% world, a billion of headroom). |
-| 1002 | 5 | `static double riskOffAt(double level)` | What a risk-off of this level sends home from a settled hot money at 10,000 GDP. |
-| 1008 | 110 | `static void theUnwind()` |  |
+| 711 | 47 | `static void theCity()` |  |
+| 759 | 8 | `static boolean historyAgrees(Game g, PolicyRates p)` |  |
 
-### 9. IN A CITY: THE VAULT EARNS, MONEY RUNS HOME, THE AUDIT CLOSES (lines 1119-1318)
+### 5. NO WORLD, THE CONSTANT (lines 768-803)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1127 | 9 | `static Game hotTown(String label, boolean quietForTheD)` | A town with banks to take hot money into, as CapitalFlowCheck's city has them. |
-| 1147 | 13 | `static double setHotStock(Game g, double stock)` | The city's hot money set by name (CapitalFlows.placeArrivalForTest / setStockForTest, as CurrencyRegimeCheck.placeHotMoney places it) to this stock, and the bank that funds it moved as Game moves it when a month's sto... |
-| 1162 | 6 | `static void calmTheWorld(WorldMoneys w)` | The world calm: its risk-off level put to nothing through its own save array, as a load puts a state back (what the draws left of an earlier one is gone). |
-| 1170 | 11 | `static String playCaptured(Game city)` | One month of a city with what it printed captured. |
-| 1182 | 136 | `static void inACity()` |  |
+| 772 | 31 | `static void theConstant()` |  |
+
+### 6. THE SAVE (the city) (lines 804-839)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 808 | 31 | `static void theSaveOfTheCity()` |  |
+
+### 7. THE VAULT EARNS (ForeignAccounts, no world file needed) (lines 840-986)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 848 | 11 | `static ForeignAccounts threeMoneys()` | A vault holding US$50, 100 euros and 10,000 yen at CROSS (bought at a rate of 2), the month booked: the fixture the earning is asked of. |
+| 861 | 8 | `static double[] mixedRates()` | The eight rates a section hands: the dollar's 4.8%, the euro's nothing, the yen's -0.1%, and the rest at 1%. |
+| 870 | 116 | `static void theVaultEarns()` |  |
+
+### 8. A RISK-OFF UNWINDS THE HOT MONEY AND THE CARRY BY THEIR STOCKS (CapitalFlows) (lines 987-1132)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 992 | 5 | `static void hotMonth(CapitalFlows f, int m, double gdp, double level)` | One month of hot money at a city paying 9% against a 2% world with a point of risk, GDP as given, a risk-off at this level. |
+| 999 | 5 | `static CapitalFlows hotSettled(double gdp)` | Hot money settled to its target (a hundred and twenty months of calm). |
+| 1006 | 8 | `static CapitalFlows carrySettled(double headroom)` | A carry book settled to its target (a city paying 0.5% against a 2% world, a billion of headroom). |
+| 1016 | 5 | `static double riskOffAt(double level)` | What a risk-off of this level sends home from a settled hot money at 10,000 GDP. |
+| 1022 | 110 | `static void theUnwind()` |  |
+
+### 9. IN A CITY: THE VAULT EARNS, MONEY RUNS HOME, THE AUDIT CLOSES (lines 1133-1332)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1141 | 9 | `static Game hotTown(String label, boolean quietForTheD)` | A town with banks to take hot money into, as CapitalFlowCheck's city has them. |
+| 1161 | 13 | `static double setHotStock(Game g, double stock)` | The city's hot money set by name (CapitalFlows.placeArrivalForTest / setStockForTest, as CurrencyRegimeCheck.placeHotMoney places it) to this stock, and the bank that funds it moved as Game moves it when a month's sto... |
+| 1176 | 6 | `static void calmTheWorld(WorldMoneys w)` | The world calm: its risk-off level put to nothing through its own save array, as a load puts a state back (what the draws left of an earlier one is gone). |
+| 1184 | 11 | `static String playCaptured(Game city)` | One month of a city with what it printed captured. |
+| 1196 | 136 | `static void inACity()` |  |
 

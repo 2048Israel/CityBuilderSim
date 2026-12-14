@@ -1,6 +1,6 @@
 # FreightViewCheck.java - 816 lines · 28 methods · 2 constants · harnesses
 
-`ham/citybuildersim/FreightViewCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FreightViewCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > FreightView, the model behind the Freight screens, held to the study's
 > board 2 (docs/studies/spec-freight-and-infrastructure.md 6): the city's

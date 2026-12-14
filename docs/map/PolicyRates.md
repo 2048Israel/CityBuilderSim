@@ -1,6 +1,6 @@
-# PolicyRates.java - 397 lines · 26 methods · 17 constants · model
+# PolicyRates.java - 398 lines · 26 methods · 17 constants · model
 
-`ham/citybuildersim/PolicyRates.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PolicyRates.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > The policy rates of the eight central banks of the moneys the vault holds (XR4; spec-exchange-rates 3.8, Jerus's calls 9 and 11): the Federal
 > Reserve's, the ECB's, the Bank of Japan's, the Bank of England's, the People's Bank's, the Bank of Canada's, the Reserve Bank of Australia's and the
@@ -33,19 +33,19 @@
 
 **Uses:** [WorldMoneys](WorldMoneys.md) (13), [Nations](Nations.md) (4), [WorldData](WorldData.md) (1)
 
-**Used by (14):** [AshbourneCheck](AshbourneCheck.md), [DebtManager](DebtManager.md), [DebtMoneysCheck](DebtMoneysCheck.md), [Game](Game.md), [GlobeCheck](GlobeCheck.md), [HistorySave](HistorySave.md), [InterestAbroadCheck](InterestAbroadCheck.md), [NationsMap](NationsMap.md), [PartnersCheck](PartnersCheck.md), [PartnersView](PartnersView.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [TradeScreen](TradeScreen.md), [VaultView](VaultView.md)
+**Used by (15):** [AshbourneCheck](AshbourneCheck.md), [DebtManager](DebtManager.md), [DebtMoneysCheck](DebtMoneysCheck.md), [Game](Game.md), [GlobeCheck](GlobeCheck.md), [HistorySave](HistorySave.md), [InterestAbroadCheck](InterestAbroadCheck.md), [NationsMap](NationsMap.md), [PartnersCheck](PartnersCheck.md), [PartnersView](PartnersView.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [TradeScreen](TradeScreen.md), [VaultView](VaultView.md), [WorldMoneysCheck](WorldMoneysCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 46 | THE DIALS - each with its source, or (est.) the game's estimate |
-| 113 | THE TABLE - the real rates, loaded once |
-| 240 | THE BANKS - made once from the moneys |
-| 250 | · the state: saved |
-| 271 | THE MONTH |
-| 326 | WHAT A CALLER READS - a code that is not one of the eight reads NaN |
-| 350 | THE SAVE - the state, not what the table and the moneys give |
+| 114 | THE TABLE - the real rates, loaded once |
+| 241 | THE BANKS - made once from the moneys |
+| 251 | · the state: saved |
+| 272 | THE MONTH |
+| 327 | WHAT A CALLER READS - a code that is not one of the eight reads NaN |
+| 351 | THE SAVE - the state, not what the table and the moneys give |
 
 ## Constants
 
@@ -62,83 +62,83 @@
 | 86 | `PolicyRates.TABLE_FIRST_YEAR` | `Nations.FIRST_YEAR` | The year the table begins in: the calendar's first (EP1b-A). |
 | 89 | `PolicyRates.TABLE_FIRST_MONTH` | `(TABLE_FIRST_YEAR - Nations.FIRST_YEAR) * 12` | The month the table begins in, counted from Nations.FIRST_YEAR: January of TABLE_FIRST_YEAR, month 0. |
 | 96 | `PolicyRates.RANDOM_OPENING_MONTH` | `WorldData.RANDOM_LEAD_YEARS * 12` | The table's month a Random world's banks open at: January of WorldData.RANDOM_WORLD_YEAR (1,200), the year whose world Random opens in (WorldData.standInView()). |
-| 105 | `PolicyRates.GAP_ANCHOR` | `{ null, null, null, null, "USD", "USD", "GBP", null }` | The bank whose rate a bank takes before its own first line, in WorldMoneys.EIGHT's order, null for a bank that holds its first line instead (the 1900 study's call 8, est.): the Bank of Canada opened in March 1935, and... |
-| 108 | `PolicyRates.MONTHS` | `WorldMoneys.HISTORICAL_RULE_START` | The months the table covers: January of Nations.FIRST_YEAR to December 2025 (Nations.HISTORY_LAST_YEAR), the world file's reader's (WorldMoneys.HISTORICAL_RULE_START). |
-| 111 | `PolicyRates.RESOURCE` | `"/policy-rates.tsv"` | Where the table is, on the classpath. |
-| 355 | `PolicyRates.SAVE_FORMAT` | `1` | The current format of toSaveArray. |
-| 357 | `PolicyRates.HEADER` | `3` |  |
-| 360 | `PolicyRates.NOT_READ` | `- 1e9` | What a target or an inflation not read yet is saved as (the state is no NaN, so that it goes through JSON). |
+| 106 | `PolicyRates.GAP_ANCHOR` | `{ null, null, null, null, "USD", "USD", "GBP", null }` | The bank whose rate a bank takes before its own first line, in WorldMoneys.EIGHT's order, null for a bank that holds its first line instead (the 1900 study's call 8, est.): the Bank of Canada opened in March 1935, and... |
+| 109 | `PolicyRates.MONTHS` | `WorldMoneys.HISTORICAL_RULE_START` | The months the table covers: January of Nations.FIRST_YEAR to December 2025 (Nations.HISTORY_LAST_YEAR), the world file's reader's (WorldMoneys.HISTORICAL_RULE_START). |
+| 112 | `PolicyRates.RESOURCE` | `"/policy-rates.tsv"` | Where the table is, on the classpath. |
+| 356 | `PolicyRates.SAVE_FORMAT` | `1` | The current format of toSaveArray. |
+| 358 | `PolicyRates.HEADER` | `3` |  |
+| 361 | `PolicyRates.NOT_READ` | `- 1e9` | What a target or an inflation not read yet is saved as (the state is no NaN, so that it goes through JSON). |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 120 | `private static Table table` |  |
-| 244 | `private final WorldMoneys moneys` |  |
-| 245 | `private final int ruleStart` |  |
-| 248 | `private final int[] anchor` | Each bank's anchor nation (1-based), whose price level it reads: the US's for the dollar; 0, held, for a money with none. |
-| 251 | `private int month` |  |
-| 252 | `private final double[] rate` |  |
+| 121 | `private static Table table` |  |
+| 245 | `private final WorldMoneys moneys` |  |
+| 246 | `private final int ruleStart` |  |
+| 249 | `private final int[] anchor` | Each bank's anchor nation (1-based), whose price level it reads: the US's for the dollar; 0, held, for a money with none. |
+| 252 | `private int month` |  |
+| 253 | `private final double[] rate` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 44 | 354 | **type** `public final class PolicyRates` | The policy rates of the eight central banks of the moneys the vault holds (XR4; spec-exchange-rates 3.8, Jerus's calls 9 and 11): the Federal Reserve's, the ECB's, the Bank of Japan's, the Bank of England's, the Peopl... |
+| 44 | 355 | **type** `public final class PolicyRates` | The policy rates of the eight central banks of the moneys the vault holds (XR4; spec-exchange-rates 3.8, Jerus's calls 9 and 11): the Federal Reserve's, the ECB's, the Bank of Japan's, the Bank of England's, the Peopl... |
 
-### THE DIALS - each with its source, or (est.) the game's estimate (lines 46-112)
+### THE DIALS - each with its source, or (est.) the game's estimate (lines 46-113)
 
-### THE TABLE - the real rates, loaded once (lines 113-239)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 118 | 1 | **type** `record Table(double[][] rate, int[] firstOwn)` | The table read: each bank's rate in each of the MONTHS months, a fraction a year, and the month of each bank's own first line (WorldMoneys.EIGHT's order). |
-| 123 | 4 | `private static synchronized Table table()` | The table, loaded the first time it is asked, and refused, naming the line, if it is not whole. |
-| 128 | 8 | `private static Table load()` |  |
-| 143 | 47 | `static Table parse(java.io.Reader source) throws IOException` | A table's text read: one line for each change (code, tab, yyyy-mm, tab, percent a year), the comment lines and the blank ones skipped; each bank's rate in each of the MONTHS months, and the month of its first line. |
-| 192 | 14 | `private static int monthOf(String text, String where)` | The month index of "yyyy-mm" (months since January of Nations.FIRST_YEAR); refused, naming the line, if it is not a month of TABLE_FIRST_YEAR to Nations.HISTORY_LAST_YEAR. |
-| 212 | 4 | `public static double historical(String code, int t)` | A bank's real policy rate in a month (months since January of Nations.FIRST_YEAR, WorldMoneys.monthIndex), a fraction a year: the last change at or before it; before the bank's own first line its GAP_ANCHOR's, or its ... |
-| 218 | 3 | `private static double historical(int k, int t)` | The bank k's (WorldMoneys.EIGHT's order) real rate in the month, NaN outside the table. |
-| 223 | 4 | `public static int firstOwnMonth(String code)` | The month of a bank's own first line in the table (months since January of Nations.FIRST_YEAR): before it the rate is its gap's; -1 for a code that is not one of the eight. |
-| 229 | 4 | `public static double inflationTargetOf(String code)` | The inflation target of a bank, a fraction a year; NaN for a code that is not one of the eight. |
-| 235 | 4 | `public static double neutralRealOf(String code)` | The neutral real rate of a bank, a fraction a year; NaN for a code that is not one of the eight. |
-
-### THE BANKS - made once from the moneys (lines 240-249)
-
-### the state: saved (lines 250-270)
+### THE TABLE - the real rates, loaded once (lines 114-240)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 259 | 11 | `public PolicyRates(WorldMoneys moneys)` | The banks of the moneys' world, standing in January of Nations.FIRST_YEAR (month() is 0): each bank's rate and shadow the table's of that month on Historical, of RANDOM_OPENING_MONTH (January 2000) on Random. |
+| 119 | 1 | **type** `record Table(double[][] rate, int[] firstOwn)` | The table read: each bank's rate in each of the MONTHS months, a fraction a year, and the month of each bank's own first line (WorldMoneys.EIGHT's order). |
+| 124 | 4 | `private static synchronized Table table()` | The table, loaded the first time it is asked, and refused, naming the line, if it is not whole. |
+| 129 | 8 | `private static Table load()` |  |
+| 144 | 47 | `static Table parse(java.io.Reader source) throws IOException` | A table's text read: one line for each change (code, tab, yyyy-mm, tab, percent a year), the comment lines and the blank ones skipped; each bank's rate in each of the MONTHS months, and the month of its first line. |
+| 193 | 14 | `private static int monthOf(String text, String where)` | The month index of "yyyy-mm" (months since January of Nations.FIRST_YEAR); refused, naming the line, if it is not a month of TABLE_FIRST_YEAR to Nations.HISTORY_LAST_YEAR. |
+| 213 | 4 | `public static double historical(String code, int t)` | A bank's real policy rate in a month (months since January of Nations.FIRST_YEAR, WorldMoneys.monthIndex), a fraction a year: the last change at or before it; before the bank's own first line its GAP_ANCHOR's, or its ... |
+| 219 | 3 | `private static double historical(int k, int t)` | The bank k's (WorldMoneys.EIGHT's order) real rate in the month, NaN outside the table. |
+| 224 | 4 | `public static int firstOwnMonth(String code)` | The month of a bank's own first line in the table (months since January of Nations.FIRST_YEAR): before it the rate is its gap's; -1 for a code that is not one of the eight. |
+| 230 | 4 | `public static double inflationTargetOf(String code)` | The inflation target of a bank, a fraction a year; NaN for a code that is not one of the eight. |
+| 236 | 4 | `public static double neutralRealOf(String code)` | The neutral real rate of a bank, a fraction a year; NaN for a code that is not one of the eight. |
 
-### THE MONTH (lines 271-325)
+### THE BANKS - made once from the moneys (lines 241-250)
 
-| line | len | member | says |
-|---:|---:|---|---|
-| 276 | 1 | `public int month()` | The month now, months since January of Nations.FIRST_YEAR: 0 after the constructor. |
-| 279 | 1 | `public int ruleStart()` | The month the rule rules again after the table on Historical: MONTHS (1,512, January 2026); 1 on Random, which has no table (the moneys'). |
-| 282 | 1 | `boolean replays(int t)` | Whether the table, not the rule, rules a month: Historical's real rates, TABLE_FIRST_MONTH to the month before ruleStart(); on Random only the opening, which no step reaches. |
-| 285 | 1 | `public boolean ruling()` | Whether the rule rules this month: every month but the opening (0) and Historical's replay of the table, so Random's from month 1 and Historical's from January 2026. |
-| 293 | 19 | `public void step(int t)` | Steps to month t, which has to be the next. |
-| 314 | 3 | `static double targetFor(int k, double inflation)` | The rule's target for bank k (WorldMoneys.EIGHT's order) reading this inflation: its neutral real rate, the inflation and TAYLOR_WEIGHT of the inflation's distance over the bank's target, not under LOWER_BOUND. |
-| 319 | 6 | `private double inflationAt(int nation, int t)` | A nation's inflation at month t: its price level over the year before's, less one; for the first twelve months the calendar's first year's pace (month 12's over month 0's). |
-
-### WHAT A CALLER READS - a code that is not one of the eight reads NaN (lines 326-349)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 330 | 1 | `private static int at(String code)` |  |
-| 333 | 1 | `public double rate(String code)` | A bank's policy rate this month, a fraction a year; NaN for a code that is not one of the eight. |
-| 336 | 1 | `public double rate(int k)` | The policy rate of the bank numbered k in WorldMoneys.EIGHT's order, a fraction a year; NaN for a number outside it. |
-| 339 | 1 | `public double usRate()` | The US's policy rate this month, a fraction a year: the world's price of money to the city. |
-| 342 | 1 | `public double shadow(String code)` | Where the rule has a bank's rate, a fraction a year: its shadow, which the rate follows in whole steps. |
-| 345 | 1 | `public double target(String code)` | This month's rule target for a bank, a fraction a year; NaN before the rule rules (and for a bank that has read no inflation). |
-| 348 | 1 | `public double inflation(String code)` | The inflation the rule last read for a bank, a fraction a year; NaN before the rule rules. |
-
-### THE SAVE - the state, not what the table and the moneys give (lines 350-397)
+### the state: saved (lines 251-271)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 363 | 12 | `public double[] toSaveArray()` | The state as numbers: the format, the count of banks, the month, then each bank's rate, shadow, target and inflation. |
-| 377 | 20 | `public void restore(double[] saved)` | Puts the state back from toSaveArray; throws IllegalArgumentException, and changes nothing, for a save of another format, another count of banks or another length. |
+| 260 | 11 | `public PolicyRates(WorldMoneys moneys)` | The banks of the moneys' world, standing in January of Nations.FIRST_YEAR (month() is 0): each bank's rate and shadow the table's of that month on Historical, of RANDOM_OPENING_MONTH (January 2000) on Random. |
+
+### THE MONTH (lines 272-326)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 277 | 1 | `public int month()` | The month now, months since January of Nations.FIRST_YEAR: 0 after the constructor. |
+| 280 | 1 | `public int ruleStart()` | The month the rule rules again after the table on Historical: MONTHS (1,512, January 2026); 1 on Random, which has no table (the moneys'). |
+| 283 | 1 | `boolean replays(int t)` | Whether the table, not the rule, rules a month: Historical's real rates, TABLE_FIRST_MONTH to the month before ruleStart(); on Random only the opening, which no step reaches. |
+| 286 | 1 | `public boolean ruling()` | Whether the rule rules this month: every month but the opening (0) and Historical's replay of the table, so Random's from month 1 and Historical's from January 2026. |
+| 294 | 19 | `public void step(int t)` | Steps to month t, which has to be the next. |
+| 315 | 3 | `static double targetFor(int k, double inflation)` | The rule's target for bank k (WorldMoneys.EIGHT's order) reading this inflation: its neutral real rate, the inflation and TAYLOR_WEIGHT of the inflation's distance over the bank's target, not under LOWER_BOUND. |
+| 320 | 6 | `private double inflationAt(int nation, int t)` | A nation's inflation at month t: its price level over the year before's, less one; for the first twelve months the calendar's first year's pace (month 12's over month 0's). |
+
+### WHAT A CALLER READS - a code that is not one of the eight reads NaN (lines 327-350)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 331 | 1 | `private static int at(String code)` |  |
+| 334 | 1 | `public double rate(String code)` | A bank's policy rate this month, a fraction a year; NaN for a code that is not one of the eight. |
+| 337 | 1 | `public double rate(int k)` | The policy rate of the bank numbered k in WorldMoneys.EIGHT's order, a fraction a year; NaN for a number outside it. |
+| 340 | 1 | `public double usRate()` | The US's policy rate this month, a fraction a year: the world's price of money to the city. |
+| 343 | 1 | `public double shadow(String code)` | Where the rule has a bank's rate, a fraction a year: its shadow, which the rate follows in whole steps. |
+| 346 | 1 | `public double target(String code)` | This month's rule target for a bank, a fraction a year; NaN before the rule rules (and for a bank that has read no inflation). |
+| 349 | 1 | `public double inflation(String code)` | The inflation the rule last read for a bank, a fraction a year; NaN before the rule rules. |
+
+### THE SAVE - the state, not what the table and the moneys give (lines 351-398)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 364 | 12 | `public double[] toSaveArray()` | The state as numbers: the format, the count of banks, the month, then each bank's rate, shadow, target and inflation. |
+| 378 | 20 | `public void restore(double[] saved)` | Puts the state back from toSaveArray; throws IllegalArgumentException, and changes nothing, for a save of another format, another count of banks or another length. |
 

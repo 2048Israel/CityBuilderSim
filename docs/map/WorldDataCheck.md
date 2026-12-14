@@ -1,6 +1,6 @@
 # WorldDataCheck.java - 1,551 lines · 49 methods · 36 constants · harnesses
 
-`ham/citybuildersim/WorldDataCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/WorldDataCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > The nations' world file's reader (batch WN0; the project's spec-nations.md
 > 3.3): WorldData's reading of world-1.bin held to tools/world/worldread.py

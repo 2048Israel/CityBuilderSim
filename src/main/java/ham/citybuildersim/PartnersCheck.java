@@ -652,12 +652,13 @@ public class PartnersCheck {
                 page.rankOutput() == largerOutput + 1 && page.rankPeople() == largerPeople + 1 && page.rankHead() == largerHead + 1);
         assertTrue("its figures are the nations' for the year", same(page.output(), y.output()) && same(page.people(), y.people()) && same(page.outputPerHead(), y.outputPerHead())
                 && page.outputMark() == y.outputMark() && page.peopleMark() == y.peopleMark() && same(page.inflation(), y.inflation())
-                && same(page.growth(), Math.expm1(nations.growth(top, year))) && page.money().equals(y.money()));
+                && same(page.growth(), Math.expm1(nations.growth(top, year))) && page.money().equals(nations.moneyInMonth(top, WorldMoneys.monthIndex(city.getMonth()))));
         // ...and the map card's: a NationsMap built on the file writes the same rows with the same ranks
         try (WorldData data = WorldData.open(file)) {
             NationsMap map = NationsMap.of(data);
-            double monthRate = city.getWorldMoneys() == null ? Double.NaN : city.getWorldMoneys().rateOfNation(top);
-            NationsMap.Card card = map.card(nations, top, year, city.getFounding().getEarthLat(), city.getFounding().getEarthLon(), fx.getRate(), null, monthRate, city.getPolicyRates());
+            // the map's card in a city reads the month's money as the page does (NationsMap.MonthMoney.of, MapView's call)
+            NationsMap.Card card = map.card(nations, top, year, city.getFounding().getEarthLat(), city.getFounding().getEarthLon(), fx.getRate(), null,
+                    NationsMap.MonthMoney.of(nations, city.getWorldMoneys(), city.getPolicyRates(), top, city.getMonth()));
             assertTrue("the page's rows are the map card's rows, word for word, ranks and all (" + page.figureRows().size() + " rows: " + page.figureRows().get(0) + ")",
                     card.rows().equals(page.figureRows()) && !page.figureRows().get(0).rank().isEmpty());
             assertTrue("...so the page's ranks are the card's: " + card.rows().get(0).rank() + ", " + card.rows().get(1).rank() + ", " + card.rows().get(2).rank(),
@@ -668,7 +669,7 @@ public class PartnersCheck {
             for (int n = 1; n <= nations.count() && everyone; n += 7) {
                 PartnersView.Page other = PartnersView.nation(city, n);
                 NationsMap.Card c = map.card(nations, n, year, city.getFounding().getEarthLat(), city.getFounding().getEarthLon(), fx.getRate(), null,
-                        city.getWorldMoneys() == null ? Double.NaN : city.getWorldMoneys().rateOfNation(n), city.getPolicyRates());
+                        NationsMap.MonthMoney.of(nations, city.getWorldMoneys(), city.getPolicyRates(), n, city.getMonth()));
                 everyone = c.rows().equals(other.figureRows());
             }
             assertTrue("...for every seventh nation of the " + nations.count() + " too", everyone);

@@ -1,6 +1,6 @@
 # The harnesses
 
-Generated 2026-12-13 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-14 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
 **324 harness files, 40,764 labelled assertions.** AllChecks runs 324 of them.
 
@@ -333,7 +333,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Names](map/Names.md) | StaleCheck |
 | [NationalAccounts](map/NationalAccounts.md) | AutoBuildCheck, BooksPanelCheck, BorrowCheck, CarCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, DiscoveryCheck, EducationCheck, FinancesPanelCheck, FloatLinkCheck, ForeignChoiceCheck, FundCheck, GdpCheck, GoldMiningCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HistoryCheck, HomeMarketCheck, HomePowerCheck, HouseholdCheck, KeptCheck, LongPlaytest, MortgageCheck, NewGameCheck, OilCheck, PolicyPagesCheck, PublicLicenceCheck, QuarryingCheck, ReadPathCheck, RealDollarCheck, SankeyCheck, SaveFileCheck, ScaleCheck, SlopeCheck, TreasuryCheck, UndemandedFeedCheck, WoodProductsCheck, WorksFinanceCheck |
 | [Nations](map/Nations.md) | AshbourneCheck, BankFailureCheck, CopperRefiningCheck, CurrencyRegimeCheck, DenominationCheck, FittingCheck, GlobeCheck, GoldPriceCheck, GoldStandardCheck, InterestAbroadCheck, LandNationsCheck, LongPlaytest, MoneyPagesCheck, NationsCheck, NewGameCheck, PartnersCheck, PriceLevelCheck, RankingsCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WholesaleFundingCheck, WorldDataCheck, WorldMarketCheck, WorldMoneysCheck |
-| [NationsMap](map/NationsMap.md) | GlobeCheck, MapCheck, MoneyPagesCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck |
+| [NationsMap](map/NationsMap.md) | GlobeCheck, MapCheck, MoneyPagesCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck, WorldMoneysCheck |
 | [NeedsBar](map/NeedsBar.md) | **none** |
 | [NeedsBench](map/NeedsBench.md) | NeedsBarCheck |
 | [NewUnit](map/NewUnit.md) | CarCheck, GapOrderCheck, HeldQuotesCheck, HomePowerCheck, InvestCheck, MapHooksCheck, NewUnitCheck, PowerPlanCheck, StaffingDrawCheck, WaterStaffCheck, YoungBankCheck |
@@ -366,7 +366,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [PolicyBench](map/PolicyBench.md) | KeptCheck, PolicyPagesCheck |
 | [PolicyDates](map/PolicyDates.md) | DialysisCheck, DiscoveryCheck, ElectrolyserCheck, EquipmentCheck, ExchangeRateCheck, FB13Check, GoldStandardCheck, GovernmentPlayerCheck, HistoricalRecipeCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyDatesCheck, NewUnitCheck, PolicyOpenCheck, PostwarRecipeCheck, PowerPlantsCheck, RecipeCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck, SaveFileCheck |
 | [PolicyPreview](map/PolicyPreview.md) | BankStanceCheck, CentralBankCheck, DiscoveryCheck, FundCheck, GovernmentViewCheck, GroceryCheck, HomeMarketCheck, KeptCheck, OpeningPoliciesCheck, PolicyPagesCheck, PolicyPreviewCheck, PromisesFlowCheck, ReadPathCheck, ZoningViewCheck |
-| [PolicyRates](map/PolicyRates.md) | AshbourneCheck, DebtMoneysCheck, GlobeCheck, InterestAbroadCheck, PartnersCheck, ReadPathCheck, SaveFileCheck |
+| [PolicyRates](map/PolicyRates.md) | AshbourneCheck, DebtMoneysCheck, GlobeCheck, InterestAbroadCheck, PartnersCheck, ReadPathCheck, SaveFileCheck, WorldMoneysCheck |
 | [PolicyScreen](map/PolicyScreen.md) | **none** |
 | [PopulationCohorts](map/PopulationCohorts.md) | ArrivalMixCheck, AshbourneCheck, AutoBuildCheck, CardCheck, CausesOfDeathCheck, ChildcareCheck, CrimeCheck, DeathRecordCheck, DialysisCheck, DrawnEdgeCheck, EducationCheck, EssentialWorksCheck, FoundingSchoolsCheck, HealthCheck, HomeMarketCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, KeptCheck, LabourCheck, LongPlaytest, MoneyWordsCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PopulationCheck, ReadPathCheck, SaveFileCheck, SchoolAttendanceCheck, SchoolingLadderCheck, SicknessCheck, StaffingDrawCheck, WorksFinanceCheck |
 | [PopulationManager](map/PopulationManager.md) | AshbourneMendsCheck, BankCheck, BuildAdviceCheck, BusinessServicesCheck, ChildcareCheck, ConstructionControlCheck, CrimeCheck, EducationCheck, EssentialWorksCheck, ForeignCrewsCheck, HealthCheck, HungerCheck, InvestCheck, LabourCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, NewGameCheck, NewUnitCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PolicyPreviewCheck, PopulationCheck, PrizeCheck, PromisesFlowCheck, SaveFileCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, StaffingTieCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterStaffCheck, YearBookCheck, ZoningCheck |
@@ -524,7 +524,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [WorldEconomy](map/WorldEconomy.md) | CentralBankCheck, FoundingSchoolsCheck, FundCheck, GoldStandardCheck, HousingChoiceCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, NewGameCheck, RealDollarCheck, SaveFileCheck, SkipReportCheck |
 | [WorldMarket](map/WorldMarket.md) | CopperRefiningCheck, DenominationCheck, ForeignCheck, GlobeCheck, InterestAbroadCheck, MonetaryCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck, ReadPathCheck, SaveFileCheck, WorldMarketCheck, WorldMoneysCheck |
 | [WorldMeasures](map/WorldMeasures.md) | DrawnEdgeCheck, FirstGoalCheck, LabourCheck, NeedsBarCheck, PolicyPreviewCheck, RankingsCheck, WorldMeasuresCheck |
-| [WorldMoneys](map/WorldMoneys.md) | AshbourneCheck, BorrowCheck, BorrowScreenCheck, DebtMoneysCheck, ExchangeRateCheck, FB13Check, GlobeCheck, GoldMiningCheck, GoldStandardCheck, InterestAbroadCheck, KeptCheck, PriceLevelCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldMoneysCheck |
+| [WorldMoneys](map/WorldMoneys.md) | AshbourneCheck, BorrowCheck, BorrowScreenCheck, DebtMoneysCheck, ExchangeRateCheck, FB13Check, GlobeCheck, GoldMiningCheck, GoldStandardCheck, InterestAbroadCheck, KeptCheck, PartnersCheck, PriceLevelCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [YearBook](map/YearBook.md) | CapitalGainsCheck, ChartCheck, ClockCheck, HistoryCheck, InterestAbroadCheck, PowerViewCheck, RankingsCheck, ReadPathCheck, ResearchViewCheck, ScaleCheck, WorldMoneysCheck, YearBookCheck |
 | [YieldCurve](map/YieldCurve.md) | AshbourneCheck, AuctionCheck, BankRulesCheck, CallCheck, CurrencyRegimeCheck, CurveCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, HeldQuotesCheck, IssueCapCheck, LongPlaytest, RateRuleCheck |
 | [Zoning](map/Zoning.md) | FarmlandReserveCheck, ForestryCheck, KeptCheck, LandCheck, LandClassCheck, LandmassCheck, PolicyOpenCheck, PolicyPreviewCheck, SaveFileCheck, SectorsViewCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
@@ -25571,177 +25571,177 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L289 before its own first line a gap bank's rate is its anchor's, month by month (CAD and CNY the US$'s, AUD the pound's: the 1900 study's call 8)
   - L290 ...and every other bank's is its first line held back to January
   - L303 each gap bank hands over in one step, its own first line less its anchor's rate the month before (CAD +1.00, the Bank of Canada's 2.5% over the New York Rese...
-  - L310 CNY's rate is the People's Bank's record month by month (its one-year benchmark lending rate: 10.98% from July 1993, 12.06% from 1 July 1995 through April 1996,
-  - L312 the dials a caller reads are the banks' own: a target and a neutral real rate for each of the eight, NaN for a code that is none
-  - L319 fixture: a table of eight first lines and one change reads (a rate holds until the next change)
-  - L322 ...and a bank holds its first line's rate back to the calendar's first month (month 0 and the December before January 2000)
-  - L339 fixture: a gap bank whose first line is January 2000 takes its anchor's every month before it (CAD the US$'s 5% then 3%, AUD the pound's 2% held from 1946)
-  - L342 ...a holder's first line is held back to month 0 (CHF's 1% of 2000, the pound's 2% of 1946), and each bank's first own month is its first line's
-  - L390 a table with
-- **L399 2. Historical: the table from February 1900 to December 2025, the rule from January 2026**
-  - L401 the rule rules the months from January 2026 to December 2099:
-  - L404 the rule rules from the moneys' month (
-  - L408 month 0, the opening, stands at the table's first month for each bank and is not ruling
-  - L423 January 2026 is the rule's first month: ruling, and every bank has read an inflation and has a target
-  - L459 in every month from February 1900 to December 2025 (1 to
-  - L460 ...and the rule has read nothing then: no target and no inflation, not ruling
-  - L461 ...so every month's move is the table's own move, December 1999 to January 2000 included: no bank snaps from a rule's rate to the table's
-  - L471 January 2000, where the table began until EP1b-A, moves each bank by the table's own change of that month and no more (on main each bank snapped from the rul...
-  - L473 the Fed's rate in January 1920 is the New York Reserve Bank's of the table (the middle of 1920's 4.75% and 7%), not the stand-in rule's 23%
-  - L474 from January 2026 to December 2099 (
-  - L475 ...and every bank has read an inflation and has a target
-  - L476 ...the target is what targetFor() gives for the inflation the bank read (its anchor nation's)
-  - L477 ...the shadow closes the same share of its gap to the target every month, the half-life's: 0.5 after RULE_HALF_LIFE (
-  - L478 ...every change of every bank is a whole multiple of STEP (
-  - L479 ...no rate is under LOWER_BOUND (
-  - L480 ...no rate is further than STEP from its shadow
-  - L481 ...and no rate moves past its shadow
-  - L490 fixture: the table moved the rates (
-  - L509 fixture: the table's January
-  - L510 month 0 stands at the table's January
-  - L514 month 1 is ruled: every bank has read an inflation and has a target
-  - L518 a step out of turn is refused (the month after 1 is 2) and changes nothing
-  - L542 two builds on one seed give identical rates, shadows, targets and inflations for 600 months, bit for bit
-  - L543 ...and another seed reads another inflation path (the rule reads the nations' path, the seed's)
-  - L595 every month's target is what targetFor() gives for the inflation the bank read (step() has no other rule)
-  - L596 ...never under LOWER_BOUND
-  - L597 ...and the shadow closes the same share of its gap to the target every month, and that share is the half-life's: 0.5 after RULE_HALF_LIFE (
-  - L609 a point of inflation over a bank's target raises its real target by TAYLOR_WEIGHT (
-  - L610 ...with inflation on its target the real target is its neutral real rate
-  - L611 ...and in a deflation of 5% the target is LOWER_BOUND, for each of the eight
-- **L631 6. the save: a restored state steps on as the unbroken one does; one that is not this one's is refused**
-  - L657 a fresh one saves no number that is none (its target and inflation not read yet are not NaN in the save), and its restore gives them back as none
-  - L681 a save of
-- **L698 4. the city reads the US's rate: the world's price of money, month by month**
-  - L700 fixture: a city that has not played a month has no policy rates yet, and its price of money is the constant (
-  - L717 the policy rates stand in the city's month every one of
-  - L718 the city's price of money is the US's policy rate every month (
-  - L719 the first month's is not the constant: the Fed stood at 5.5% (
-  - L721 realRateDifferential() is the city's real rate (the dial less the expected inflation) less the US's (its policy rate less the world's realised inflation),
-  - L726 the tied rate (a peg's dial) is the US's rate plus the peg spread, inside the bounds
-  - L727 the currency rate with no gap is the US's rate
-  - L729 a spread below what keeps the tied rate on the dial is clamped to the dial's floor over the US's rate (MIN_POLICY_RATE - worldRate())
-  - L731 ...and the tied rate is the dial's floor
-  - L733 a spread above is clamped to the dial's ceiling over the US's rate (MAX_POLICY_RATE - worldRate())
-  - L734 ...and the tied rate is the dial's ceiling
-  - L735 the foreign rate is the US's rate plus the country premium
-  - L736 a quote for no more foreign paper is the foreign rate
-  - L737 what the city's rate stands over the world's is its short rate less the US's
-  - L738 the equity's required return stays on the constant (Bank.requiredReturn(): a share's required return is a long-run figure), while the world's price of money is
-  - L741 the history keeps the eight policy rates a point a month (policyUSD ... policyCHF), the last the rates' own to the history's rounding
-  - L742 ...and every one of them has a rule in the year book
-- **L759 5. no world, the constant: a city without the world file or quieted for the D$ pays the world 2% as it did**
-  - L761 a bare DebtManager's price of money is WORLD_BASE_RATE (
-  - L763 setWorldRate() hands it the US's rate
-  - L765 ...a rate that is no number leaves it at the constant
-  - L768 ...and an infinite one too
-  - L776 a city on the literals (no world file) has no policy rates and pays the constant, three months on
-  - L786 fixture: a city quieted for the D$ still builds and steps the policy rates, and the US's rate is not the constant
-  - L787 ...and its money markets feel no world: its price of money is the constant, three months on
-- **L795 6. the save: a city saved and loaded has the same rates and the same price of money**
-  - L802 fixture: the spread (
-  - L804 saved after 8 months, to its scratch folder
-  - L808 the loaded city has the policy rates, in the month it was saved in, and the very same state to the bit
-  - L810 ...the same eight rates
-  - L811 ...and the same price of money (
-  - L813 ...and the peg spread the player set under the US's rate, which the constant's bound would have clamped, is as it was
-  - L818 both play four months more and stand in the same state, the rates and the price of money to the bit
-  - L821 ...and the history keeps the eight policy rates the same in both
-- **L857 7. the vault earns each money's rate to the cent: balance x rate / 12 in its own units, kept in the vault**
-  - L859 fixture: US$50, 100 euros and 10,000 yen are worth US$
-  - L860 fixture: the three balances are in their own units and nothing has been earned yet
-  - L869 fixture: the euro fell to 1.00, a cross move of -10 under 100 euros
-  - L873 the dollars grow by balance x rate / 12 (4.8%): US$50 earns 0.2
-  - L874 a zero rate adds nothing: the euros are exactly what they were
-  - L875 a negative rate takes from the balance (-0.1% on 10,000 yen is -0.8333 yen)
-  - L877 the month's US$ is the sum of the three at the month's cross rates
-  - L878 ...and so is the lifetime, after one month
-  - L880 ...the vault is worth that much more in US$
-  - L881 the cross move is the same before and after the interest
-  - L882 the money that earned most (by US$, signed) is the dollar, at +0.2
-  - L883 the vault's yield is the interest times twelve over the US$ it was earned on (US$
-  - L884 the interest at home is the US$ at this month's rate (2)
-  - L889 revalueVault() books V1 (r1 - r0) + cross x r0, with the interest in V1 as a purchase would be
-  - L899 a rate of -5000% takes the yen to zero and no further
-  - L900 ...the interest is minus what they were worth (
-  - L901 ...and the dollars and euros, on a rate of nothing, are untouched
-  - L908 fixture: the yen has no rate this month, the euro has
-  - L913 the yen, with no rate to value them at, earn nothing at 6%
-  - L914 ...the euros earn their half a percent a month
-  - L922 a bank whose rate is no number pays nothing: the euros are as they were
-  - L926 earnVaultInterest(null) is a month with nothing earned
-  - L931 a month the world did not hand it reads 0 (the next month's rates start it from nothing), with no driver and no yield
-  - L933 ...and the lifetime is kept
-  - L935 the month after earns again on the grown balances, and the lifetime is the sum of the two
-  - L940 slots 142-146 are the month's interest, the lifetime, the driver, its US$ and the base the yield is struck on
-  - L945 restored, every slot reads back to the bit
-  - L946 ...the month's interest, the lifetime, the driver and the yield as they were
-  - L951 a save from before it (142 slots) reads nothing earned, and the balances it has
-  - L958 a slot that is no number reads 0, and a driver that is none of the eight reads -1
-  - L961 reset() clears the month's and the lifetime
-  - L968 a redenomination leaves the month's US$ alone
-  - L969 ...and the lifetime
-  - L970 ...while the interest at home moves with the rate, a hundredth
-- **L1009 8. a risk-off unwinds the hot money and the carry by their stocks: the dial's share of what is there, scaled by the level**
-  - L1012 fixture: the hot money has settled on a real stock, and the twin is the same to the bit
-  - L1018 a risk-off of size 1 sends home the dial's share (
-  - L1019 ...and the stock is what it left, less that
-  - L1020 ...inside the month's departures, on top of the twin's
-  - L1021 ...and the lifetime's, the arrivals untouched
-  - L1022 ...the arrivals are the twin's
-  - L1023 the twin, at level 0, sent nothing home
-  - L1024 ...and the month is counted, once, with the lifetime the month's
-  - L1029 twice the stock (twice the GDP) unwinds twice as much
-  - L1032 half the level (a risk-off that has faded by half) unwinds half as much of the stock
-  - L1033 ...and a larger one more: the level 1.5 takes more than the level 1
-  - L1040 at a level of 1 / the dial the whole stock runs home
-  - L1041 ...and a level three times that takes no more than the whole of it (the share is capped at 1): the same, and the stock is zero
-  - L1050 a level of 0, of NaN or below zero changes nothing: every slot of the array is the untouched twin's, to the bit
-  - L1066 the tail of an old risk-off (a fifth of RISK_OFF_FELT) moves nothing and counts no month: the calm twin, to the bit
-  - L1068 three months of risk-off, each unwinding hot money and the carry, are three months, not six (
-  - L1069 ...the lifetime of what ran home is the sum of the months
-  - L1075 fixture: the carry has settled on a book, and the twin is the same to the bit
-  - L1081 a risk-off of size 1 repays the dial's share (
-  - L1082 ...the book is what it left, less that
-  - L1083 ...inside the month's repaid, on top of the twin's
-  - L1084 ...and the change the month returns says so
-  - L1085 ...the twin repaid none of it on the risk-off's account, and the lifetime is the month's
-  - L1090 a level past 1 / the dial repays the whole book, no more
-  - L1096 saved and restored, the hot money's month, its lifetime and the count read back to the bit
-  - L1101 ...and the carry's
-  - L1104 an array from before it (19 slots) reads nothing unwound, and the stock it has
-  - L1109 reset() clears them
-  - L1114 a reform scales what ran home (a hundredth) and not the months
-  - L1115 ...the lifetime too, the count left alone
-  - L1164 fixture: RISK_OFF_SLOT holds the world's risk-off level (
-- **L1183 9. in a city: the vault earns each bank's rate every month, a risk-off sends hot money home, and the month's money audit closes**
-  - L1200 fixture: a purchase by the synthetic chosen mix puts a balance in each of the eight (
-  - L1225 the vault's interest each month is the sum over the eight of the balance before x that bank's rate / 12 at the month's cross rates,
-  - L1226 ...it earned in every one (
-  - L1228 ...the yield is the interest times twelve over the US$ it was earned on
-  - L1229 ...and the audit closed every month of it (worst residual
-  - L1239 fixture: the city holds hot money to unwind (D$
-  - L1246 the world is in a risk-off of at least the size forced (
-  - L1247 ...and of no more, the calm world having none of its own left
-  - L1248 the hot money's risk-off departure the month is over zero (D$
-  - L1249 ...the share of the stock it took is the dial times the level (capped at the whole):
-  - L1251 ...inside the month's departures
-  - L1252 ...and the stock under its target, the month's arrivals go on beside the risk-off (D$
-  - L1259 ...the audit saw the month's hot money cross the edge, net of what still came (
-  - L1262 ...the bank's foreign deposits are the stock that is left
-  - L1263 ...and the log says money ran home
-  - L1264 the risk-off is counted, with the lifetime
-  - L1272 the month after the level has faded (
-  - L1273 ...four more months, and every one's audit closed (worst
-  - L1284 fixture: the quieted city's hot money is set to the same share of its target (D$
-  - L1288 fixture: the quieted city holds hot money (D$
-  - L1291 the quieted city's vault earned nothing, month or lifetime
-  - L1292 ...and the risk-off unwound none of its hot money or its carry
-  - L1298 a city on the literals (no world, no policy rates) earns nothing and unwinds nothing
-  - L1303 saved, to its scratch folder
-  - L1306 the loaded city has the vault's balances and what it earned, to the bit, so the saved month is not earned a second time
-  - L1308 ...and the hot money's unwinding as it was
-  - L1313 both play three months more and stand in the same state, the vault and the hot money to the bit
+  - L316 CNY's rate is the People's Bank's record in every month from January 1982 to October 1997 (its one-year working-capital lending rate: 7.20% from 1982, 7.92% ...
+  - L319 the dials a caller reads are the banks' own: a target and a neutral real rate for each of the eight, NaN for a code that is none
+  - L326 fixture: a table of eight first lines and one change reads (a rate holds until the next change)
+  - L329 ...and a bank holds its first line's rate back to the calendar's first month (month 0 and the December before January 2000)
+  - L346 fixture: a gap bank whose first line is January 2000 takes its anchor's every month before it (CAD the US$'s 5% then 3%, AUD the pound's 2% held from 1946)
+  - L349 ...a holder's first line is held back to month 0 (CHF's 1% of 2000, the pound's 2% of 1946), and each bank's first own month is its first line's
+  - L404 a table with
+- **L413 2. Historical: the table from February 1900 to December 2025, the rule from January 2026**
+  - L415 the rule rules the months from January 2026 to December 2099:
+  - L418 the rule rules from the moneys' month (
+  - L422 month 0, the opening, stands at the table's first month for each bank and is not ruling
+  - L437 January 2026 is the rule's first month: ruling, and every bank has read an inflation and has a target
+  - L473 in every month from February 1900 to December 2025 (1 to
+  - L474 ...and the rule has read nothing then: no target and no inflation, not ruling
+  - L475 ...so every month's move is the table's own move, December 1999 to January 2000 included: no bank snaps from a rule's rate to the table's
+  - L485 January 2000, where the table began until EP1b-A, moves each bank by the table's own change of that month and no more (on main each bank snapped from the rul...
+  - L487 the Fed's rate in January 1920 is the New York Reserve Bank's of the table (the middle of 1920's 4.75% and 7%), not the stand-in rule's 23%
+  - L488 from January 2026 to December 2099 (
+  - L489 ...and every bank has read an inflation and has a target
+  - L490 ...the target is what targetFor() gives for the inflation the bank read (its anchor nation's)
+  - L491 ...the shadow closes the same share of its gap to the target every month, the half-life's: 0.5 after RULE_HALF_LIFE (
+  - L492 ...every change of every bank is a whole multiple of STEP (
+  - L493 ...no rate is under LOWER_BOUND (
+  - L494 ...no rate is further than STEP from its shadow
+  - L495 ...and no rate moves past its shadow
+  - L504 fixture: the table moved the rates (
+  - L523 fixture: the table's January
+  - L524 month 0 stands at the table's January
+  - L528 month 1 is ruled: every bank has read an inflation and has a target
+  - L532 a step out of turn is refused (the month after 1 is 2) and changes nothing
+  - L556 two builds on one seed give identical rates, shadows, targets and inflations for 600 months, bit for bit
+  - L557 ...and another seed reads another inflation path (the rule reads the nations' path, the seed's)
+  - L609 every month's target is what targetFor() gives for the inflation the bank read (step() has no other rule)
+  - L610 ...never under LOWER_BOUND
+  - L611 ...and the shadow closes the same share of its gap to the target every month, and that share is the half-life's: 0.5 after RULE_HALF_LIFE (
+  - L623 a point of inflation over a bank's target raises its real target by TAYLOR_WEIGHT (
+  - L624 ...with inflation on its target the real target is its neutral real rate
+  - L625 ...and in a deflation of 5% the target is LOWER_BOUND, for each of the eight
+- **L645 6. the save: a restored state steps on as the unbroken one does; one that is not this one's is refused**
+  - L671 a fresh one saves no number that is none (its target and inflation not read yet are not NaN in the save), and its restore gives them back as none
+  - L695 a save of
+- **L712 4. the city reads the US's rate: the world's price of money, month by month**
+  - L714 fixture: a city that has not played a month has no policy rates yet, and its price of money is the constant (
+  - L731 the policy rates stand in the city's month every one of
+  - L732 the city's price of money is the US's policy rate every month (
+  - L733 the first month's is not the constant: the Fed stood at 5.5% (
+  - L735 realRateDifferential() is the city's real rate (the dial less the expected inflation) less the US's (its policy rate less the world's realised inflation),
+  - L740 the tied rate (a peg's dial) is the US's rate plus the peg spread, inside the bounds
+  - L741 the currency rate with no gap is the US's rate
+  - L743 a spread below what keeps the tied rate on the dial is clamped to the dial's floor over the US's rate (MIN_POLICY_RATE - worldRate())
+  - L745 ...and the tied rate is the dial's floor
+  - L747 a spread above is clamped to the dial's ceiling over the US's rate (MAX_POLICY_RATE - worldRate())
+  - L748 ...and the tied rate is the dial's ceiling
+  - L749 the foreign rate is the US's rate plus the country premium
+  - L750 a quote for no more foreign paper is the foreign rate
+  - L751 what the city's rate stands over the world's is its short rate less the US's
+  - L752 the equity's required return stays on the constant (Bank.requiredReturn(): a share's required return is a long-run figure), while the world's price of money is
+  - L755 the history keeps the eight policy rates a point a month (policyUSD ... policyCHF), the last the rates' own to the history's rounding
+  - L756 ...and every one of them has a rule in the year book
+- **L773 5. no world, the constant: a city without the world file or quieted for the D$ pays the world 2% as it did**
+  - L775 a bare DebtManager's price of money is WORLD_BASE_RATE (
+  - L777 setWorldRate() hands it the US's rate
+  - L779 ...a rate that is no number leaves it at the constant
+  - L782 ...and an infinite one too
+  - L790 a city on the literals (no world file) has no policy rates and pays the constant, three months on
+  - L800 fixture: a city quieted for the D$ still builds and steps the policy rates, and the US's rate is not the constant
+  - L801 ...and its money markets feel no world: its price of money is the constant, three months on
+- **L809 6. the save: a city saved and loaded has the same rates and the same price of money**
+  - L816 fixture: the spread (
+  - L818 saved after 8 months, to its scratch folder
+  - L822 the loaded city has the policy rates, in the month it was saved in, and the very same state to the bit
+  - L824 ...the same eight rates
+  - L825 ...and the same price of money (
+  - L827 ...and the peg spread the player set under the US's rate, which the constant's bound would have clamped, is as it was
+  - L832 both play four months more and stand in the same state, the rates and the price of money to the bit
+  - L835 ...and the history keeps the eight policy rates the same in both
+- **L871 7. the vault earns each money's rate to the cent: balance x rate / 12 in its own units, kept in the vault**
+  - L873 fixture: US$50, 100 euros and 10,000 yen are worth US$
+  - L874 fixture: the three balances are in their own units and nothing has been earned yet
+  - L883 fixture: the euro fell to 1.00, a cross move of -10 under 100 euros
+  - L887 the dollars grow by balance x rate / 12 (4.8%): US$50 earns 0.2
+  - L888 a zero rate adds nothing: the euros are exactly what they were
+  - L889 a negative rate takes from the balance (-0.1% on 10,000 yen is -0.8333 yen)
+  - L891 the month's US$ is the sum of the three at the month's cross rates
+  - L892 ...and so is the lifetime, after one month
+  - L894 ...the vault is worth that much more in US$
+  - L895 the cross move is the same before and after the interest
+  - L896 the money that earned most (by US$, signed) is the dollar, at +0.2
+  - L897 the vault's yield is the interest times twelve over the US$ it was earned on (US$
+  - L898 the interest at home is the US$ at this month's rate (2)
+  - L903 revalueVault() books V1 (r1 - r0) + cross x r0, with the interest in V1 as a purchase would be
+  - L913 a rate of -5000% takes the yen to zero and no further
+  - L914 ...the interest is minus what they were worth (
+  - L915 ...and the dollars and euros, on a rate of nothing, are untouched
+  - L922 fixture: the yen has no rate this month, the euro has
+  - L927 the yen, with no rate to value them at, earn nothing at 6%
+  - L928 ...the euros earn their half a percent a month
+  - L936 a bank whose rate is no number pays nothing: the euros are as they were
+  - L940 earnVaultInterest(null) is a month with nothing earned
+  - L945 a month the world did not hand it reads 0 (the next month's rates start it from nothing), with no driver and no yield
+  - L947 ...and the lifetime is kept
+  - L949 the month after earns again on the grown balances, and the lifetime is the sum of the two
+  - L954 slots 142-146 are the month's interest, the lifetime, the driver, its US$ and the base the yield is struck on
+  - L959 restored, every slot reads back to the bit
+  - L960 ...the month's interest, the lifetime, the driver and the yield as they were
+  - L965 a save from before it (142 slots) reads nothing earned, and the balances it has
+  - L972 a slot that is no number reads 0, and a driver that is none of the eight reads -1
+  - L975 reset() clears the month's and the lifetime
+  - L982 a redenomination leaves the month's US$ alone
+  - L983 ...and the lifetime
+  - L984 ...while the interest at home moves with the rate, a hundredth
+- **L1023 8. a risk-off unwinds the hot money and the carry by their stocks: the dial's share of what is there, scaled by the level**
+  - L1026 fixture: the hot money has settled on a real stock, and the twin is the same to the bit
+  - L1032 a risk-off of size 1 sends home the dial's share (
+  - L1033 ...and the stock is what it left, less that
+  - L1034 ...inside the month's departures, on top of the twin's
+  - L1035 ...and the lifetime's, the arrivals untouched
+  - L1036 ...the arrivals are the twin's
+  - L1037 the twin, at level 0, sent nothing home
+  - L1038 ...and the month is counted, once, with the lifetime the month's
+  - L1043 twice the stock (twice the GDP) unwinds twice as much
+  - L1046 half the level (a risk-off that has faded by half) unwinds half as much of the stock
+  - L1047 ...and a larger one more: the level 1.5 takes more than the level 1
+  - L1054 at a level of 1 / the dial the whole stock runs home
+  - L1055 ...and a level three times that takes no more than the whole of it (the share is capped at 1): the same, and the stock is zero
+  - L1064 a level of 0, of NaN or below zero changes nothing: every slot of the array is the untouched twin's, to the bit
+  - L1080 the tail of an old risk-off (a fifth of RISK_OFF_FELT) moves nothing and counts no month: the calm twin, to the bit
+  - L1082 three months of risk-off, each unwinding hot money and the carry, are three months, not six (
+  - L1083 ...the lifetime of what ran home is the sum of the months
+  - L1089 fixture: the carry has settled on a book, and the twin is the same to the bit
+  - L1095 a risk-off of size 1 repays the dial's share (
+  - L1096 ...the book is what it left, less that
+  - L1097 ...inside the month's repaid, on top of the twin's
+  - L1098 ...and the change the month returns says so
+  - L1099 ...the twin repaid none of it on the risk-off's account, and the lifetime is the month's
+  - L1104 a level past 1 / the dial repays the whole book, no more
+  - L1110 saved and restored, the hot money's month, its lifetime and the count read back to the bit
+  - L1115 ...and the carry's
+  - L1118 an array from before it (19 slots) reads nothing unwound, and the stock it has
+  - L1123 reset() clears them
+  - L1128 a reform scales what ran home (a hundredth) and not the months
+  - L1129 ...the lifetime too, the count left alone
+  - L1178 fixture: RISK_OFF_SLOT holds the world's risk-off level (
+- **L1197 9. in a city: the vault earns each bank's rate every month, a risk-off sends hot money home, and the month's money audit closes**
+  - L1214 fixture: a purchase by the synthetic chosen mix puts a balance in each of the eight (
+  - L1239 the vault's interest each month is the sum over the eight of the balance before x that bank's rate / 12 at the month's cross rates,
+  - L1240 ...it earned in every one (
+  - L1242 ...the yield is the interest times twelve over the US$ it was earned on
+  - L1243 ...and the audit closed every month of it (worst residual
+  - L1253 fixture: the city holds hot money to unwind (D$
+  - L1260 the world is in a risk-off of at least the size forced (
+  - L1261 ...and of no more, the calm world having none of its own left
+  - L1262 the hot money's risk-off departure the month is over zero (D$
+  - L1263 ...the share of the stock it took is the dial times the level (capped at the whole):
+  - L1265 ...inside the month's departures
+  - L1266 ...and the stock under its target, the month's arrivals go on beside the risk-off (D$
+  - L1273 ...the audit saw the month's hot money cross the edge, net of what still came (
+  - L1276 ...the bank's foreign deposits are the stock that is left
+  - L1277 ...and the log says money ran home
+  - L1278 the risk-off is counted, with the lifetime
+  - L1286 the month after the level has faded (
+  - L1287 ...four more months, and every one's audit closed (worst
+  - L1298 fixture: the quieted city's hot money is set to the same share of its target (D$
+  - L1302 fixture: the quieted city holds hot money (D$
+  - L1305 the quieted city's vault earned nothing, month or lifetime
+  - L1306 ...and the risk-off unwound none of its hot money or its carry
+  - L1312 a city on the literals (no world, no policy rates) earns nothing and unwinds nothing
+  - L1317 saved, to its scratch folder
+  - L1320 the loaded city has the vault's balances and what it earned, to the bit, so the saved month is not earned a second time
+  - L1322 ...and the hot money's unwinding as it was
+  - L1327 both play three months more and stand in the same state, the vault and the hot money to the bit
 
 ## InterventionCheck.java - 85 labelled assertions
 
@@ -37182,73 +37182,73 @@ _(no printed sections or labelled assertions found)_
   - L641 its finished years are the history's, oldest first (
   - L651 its ranks (
   - L653 its figures are the nations' for the year
-  - L661 the page's rows are the map card's rows, word for word, ranks and all (
-  - L663 ...so the page's ranks are the card's:
-  - L674 ...for every seventh nation of the
-  - L676 the world file would not open for the map:
-  - L679 its land is what Game tallied: 12.5 km2 for US$3.4M
-  - L684 its land factor now (
-  - L687 the city has no land sellers, and the page says so (NaN, no mark)
-  - L690 ...and the table's row of it says the same
-  - L693 the city's GDP in real 2015 US$ a year (the last month's, times 12 and the thousands) is
-  - L699 fixture: Germany is on the euro, the vault's second money
-  - L704 fixture: the city holds euros (
-  - L707 Germany's page holds the vault's euros, in euros and in US$, as the vault has them
-  - L708 ...and what the city owes in euros (CD8), in euros and in US$ at the vault's rate
-  - L712 a nation on a money that is none of the eight (
-  - L714 a number that is no nation has no page
-- **L720 5. the vault in eight: the worths add to the vault, the move is the history's**
-  - L725 nine rows (ForeignAccounts.MONEYS): the eight in the eight's order, then gold, named and marked as the vault names them
-  - L729 ...each row's code, name and mark the vault's, and gold's row is the last, XAU
-  - L730 the worths add to getReservesUsd() to the bit, and the D$ worth is getReserves()
-  - L735 fixture: the vault holds US$, euros and yen now
-  - L745 each row holds what the vault holds of the money, in its own units, in US$ and in D$ at the rate
-  - L746 the worths add to the vault's US$ worth
-  - L747 ...to the bit, the total being the vault's
-  - L748 the D$ worths add to the vault's D$ worth
-  - L749 the shares add to 1
-  - L751 a vault of three moneys shows all three, their shares as their worths over the vault's (
-  - L761 what the city owes in each is DebtManager's (CD8), in its own units and in US$ (the euro bond:
-  - L762 each row's policy rate is its central bank's, and gold's, which no bank pays, is no number
-  - L786 this month's move is the history's units a US$ of last month over this month's, less one (the US$ itself 0; gold's the price's, this month's over last month'...
-  - L787 ...and every one of the seven, and gold, has one
-  - L789 a tiny positive rate keeps its move: 2.0e-12 then 2.1e-12 units a US$ (the mark's size in today's euro in 1900) is
-  - L791 ...and prints as itself, not 0.0000:
-  - L794 the month's cross revaluation (
-  - L798 the driver's move against the US$ (
-  - L802 saved after the month
-  - L808 a loaded city shows the same month's move for each money, and holds the same balances
-- **L814 6. a published curve never changes: a curve read before a solve is the same after, and a reader sees only whole curves**
-  - L824 fixture: a good with a curve of several buyers to watch (
-  - L869 the market solved
-  - L871 the curve read before the solves is the same after them: its floor
-  - L876 the years' floors differ (
-  - L877 a thread reading all the while (
-- **L884 8. a good's board: the volumes are the tally's month, the band the curve's at them, the conversion the market's own, the parts the alloca...**
-  - L893 a good with no curve (
-  - L935 each board's volumes are the tally's month (the snapshot's and the live record's agree)
-  - L936 ...its floor and ceiling the curve's at them, the rate and the prices the market's own, the nations the curve's
-  - L937 ...what moves it the curve's own selling, the world's answer and the first sink's freight
-  - L938 ...the parts of a sale or a purchase the allocation's, largest first, adding to what was sold or bought
-  - L947 the board offers every good with a curve once (
-  - L949 ...the sold ones those the books sold abroad, largest first
-  - L951 Game's year of real GDP is the month's times twelve in whole US$, and the nation's page sets that beside its output
-- **L958 7. an Earth city: distances from its own spot, land factors from the land sellers**
-  - L968 fixture: the city stands on the real Earth at Halifax and its ground is sold by nations
-  - L982 each row's distance is the great circle from Halifax's own spot to the nation's node
-  - L983 ...and its land factor and mark are the land sellers' for the month
-  - L986 the host nation's (
-  - L989 ...and a distance of its node from the spot that is not nothing and not the world's width (
-- **L996 9. the partners' month against the balance of payments' (TPF1): another month and the services, bridged to the cent, on the young town**
-  - L1014 the law was asked of at least
-  - L1016 the bridge held in every month it was asked, each side to the cent, and each month's lastMonthsLate was the month before's afterTheStrike (
-  - L1018 the timing fired: in
-  - L1019 the two months do not foot as they stand: in
-  - L1020 services fired in
-  - L1021 the city's own goods, in both alike, fired in
-  - L1035 fixture: the city's money was divided by
-  - L1042 across a reform the bridge holds, last month's afterTheStrike in this month's money being this month's lastMonthsLate
-  - L1043 ...and with the money's change left out the law fails: it reads the unit, and the reform moved the figures
+  - L662 the page's rows are the map card's rows, word for word, ranks and all (
+  - L664 ...so the page's ranks are the card's:
+  - L675 ...for every seventh nation of the
+  - L677 the world file would not open for the map:
+  - L680 its land is what Game tallied: 12.5 km2 for US$3.4M
+  - L685 its land factor now (
+  - L688 the city has no land sellers, and the page says so (NaN, no mark)
+  - L691 ...and the table's row of it says the same
+  - L694 the city's GDP in real 2015 US$ a year (the last month's, times 12 and the thousands) is
+  - L700 fixture: Germany is on the euro, the vault's second money
+  - L705 fixture: the city holds euros (
+  - L708 Germany's page holds the vault's euros, in euros and in US$, as the vault has them
+  - L709 ...and what the city owes in euros (CD8), in euros and in US$ at the vault's rate
+  - L713 a nation on a money that is none of the eight (
+  - L715 a number that is no nation has no page
+- **L721 5. the vault in eight: the worths add to the vault, the move is the history's**
+  - L726 nine rows (ForeignAccounts.MONEYS): the eight in the eight's order, then gold, named and marked as the vault names them
+  - L730 ...each row's code, name and mark the vault's, and gold's row is the last, XAU
+  - L731 the worths add to getReservesUsd() to the bit, and the D$ worth is getReserves()
+  - L736 fixture: the vault holds US$, euros and yen now
+  - L746 each row holds what the vault holds of the money, in its own units, in US$ and in D$ at the rate
+  - L747 the worths add to the vault's US$ worth
+  - L748 ...to the bit, the total being the vault's
+  - L749 the D$ worths add to the vault's D$ worth
+  - L750 the shares add to 1
+  - L752 a vault of three moneys shows all three, their shares as their worths over the vault's (
+  - L762 what the city owes in each is DebtManager's (CD8), in its own units and in US$ (the euro bond:
+  - L763 each row's policy rate is its central bank's, and gold's, which no bank pays, is no number
+  - L787 this month's move is the history's units a US$ of last month over this month's, less one (the US$ itself 0; gold's the price's, this month's over last month'...
+  - L788 ...and every one of the seven, and gold, has one
+  - L790 a tiny positive rate keeps its move: 2.0e-12 then 2.1e-12 units a US$ (the mark's size in today's euro in 1900) is
+  - L792 ...and prints as itself, not 0.0000:
+  - L795 the month's cross revaluation (
+  - L799 the driver's move against the US$ (
+  - L803 saved after the month
+  - L809 a loaded city shows the same month's move for each money, and holds the same balances
+- **L815 6. a published curve never changes: a curve read before a solve is the same after, and a reader sees only whole curves**
+  - L825 fixture: a good with a curve of several buyers to watch (
+  - L870 the market solved
+  - L872 the curve read before the solves is the same after them: its floor
+  - L877 the years' floors differ (
+  - L878 a thread reading all the while (
+- **L885 8. a good's board: the volumes are the tally's month, the band the curve's at them, the conversion the market's own, the parts the alloca...**
+  - L894 a good with no curve (
+  - L936 each board's volumes are the tally's month (the snapshot's and the live record's agree)
+  - L937 ...its floor and ceiling the curve's at them, the rate and the prices the market's own, the nations the curve's
+  - L938 ...what moves it the curve's own selling, the world's answer and the first sink's freight
+  - L939 ...the parts of a sale or a purchase the allocation's, largest first, adding to what was sold or bought
+  - L948 the board offers every good with a curve once (
+  - L950 ...the sold ones those the books sold abroad, largest first
+  - L952 Game's year of real GDP is the month's times twelve in whole US$, and the nation's page sets that beside its output
+- **L959 7. an Earth city: distances from its own spot, land factors from the land sellers**
+  - L969 fixture: the city stands on the real Earth at Halifax and its ground is sold by nations
+  - L983 each row's distance is the great circle from Halifax's own spot to the nation's node
+  - L984 ...and its land factor and mark are the land sellers' for the month
+  - L987 the host nation's (
+  - L990 ...and a distance of its node from the spot that is not nothing and not the world's width (
+- **L997 9. the partners' month against the balance of payments' (TPF1): another month and the services, bridged to the cent, on the young town**
+  - L1015 the law was asked of at least
+  - L1017 the bridge held in every month it was asked, each side to the cent, and each month's lastMonthsLate was the month before's afterTheStrike (
+  - L1019 the timing fired: in
+  - L1020 the two months do not foot as they stand: in
+  - L1021 services fired in
+  - L1022 the city's own goods, in both alike, fired in
+  - L1036 fixture: the city's money was divided by
+  - L1043 across a reform the bridge holds, last month's afterTheStrike in this month's money being this month's lastMonthsLate
+  - L1044 ...and with the money's change left out the law fails: it reads the unit, and the reform moved the figures
 
 ## PassThroughCheck.java - 67 labelled assertions
 
@@ -49803,77 +49803,77 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L237 every break lands OVERSHOOT of its signed gap past the floating twin's shadow
   - L238 the signed overshoot fades with the world's own swing on either side
   - L239 a world saved at either break continues the signed overshoot to the bit
-  - L336 HISTORICAL: every nation's rate each month is its money of that month's (Nations.moneyInMonth), not December's;
-  - L341 HISTORICAL:
-  - L406 a save that says one more money is refused, and the message says moneys
-  - L407 a save that says one more nation is refused
-  - L408 a save of another format is refused
-  - L409 a save cut short is refused
-  - L410 a refused restore leaves the state as it was
-  - L461 every money with a figure of the file equals it exactly in every month 0-
-  - L462 the dollar's rate is 1 in every month, and cross(USD, USD) is 1
-  - L463 a month the file has no figure for holds the last or is not there yet (
-  - L465 Historical begins at the file's January
-  - L467 Historical ran the rule from month
-  - L470 month
-  - L702 the dollar cycle's innovation sd a month (
-  - L703 the dollar cycle's persistence a month, 0.5 to the 1/
-  - L728 there are pegs to count:
-  - L729 every month a peg holds, its rate over the money it is pegged to equals its ratio of the first January to
-  - L745 no board ever breaks:
-  - L766 a loop of pegs (the yuan on the peso on the yuan) holds last month's rate: both moneys are where they began for 24 months, and still pegs
-  - L767 ...and neither rate is ever anything but a number above 0
-  - L778 a chain (the peso on the yuan on the dollar) holds both links the month it is stepped, anchors first, while quiet
-  - L796 the forced risk-off started this month and R is its size
-  - L801 the next month none started and R has faded by 0.5 to the 1/
-  - L807 before it, every float is on its parity path (the cycle and the swings are quiet)
-  - L808 in its month every float's ln rate over parity moves by its loading x
-  - L809 the month after, by its loading x
-  - L810 the yen and the franc are dearer in a panic (fewer units a dollar), the euro and the pound are not
-  - L812 the Australian dollar and an emerging float are cheaper (more units a dollar):
-  - L815 risk-offs started over
-  - L858 there is a commodity exporter whose money floats on its own prices:
-  - L885 the
-  - L886 no other float moves:
-  - L893 the same ln terms of trade the next January is no change: the money stays where it was (
-  - L898 a January with no solve (null) moves nothing: still
-  - L903 a January in which the ln terms of trade is back where it was takes the money back too:
-  - L904 the pegs are all still held through it (the terms of trade do not break a peg)
-  - L905 the market's commodity share is
-  - L944 Base.commodityShare is each nation's base-year exports in bulk goods over all its exports, recomputed from the file's pairs (all
-  - L951 before any year is solved every price is the base year's: the ln terms of trade are 0 for all
-  - L979 WorldMarket.lnTermsOfTrade in
-  - L1010 in 2008 the commodity boom moved some nation's terms of trade (the widest \|ln\| above 0.01)
-  - L1037 cross(a, b) is rate(b) / rate(a) for the eight, in every month of both paths (0-
-  - L1038 the dollar's rate is 1 in every month of both paths
-  - L1039 a cross through a third money is the cross: cross(a, b) x cross(b, c) = cross(a, c) for the eight and the euro and the yen
-  - L1040 the eight in their load-bearing order:
-- **L1134 the full file's own: the commodity shares, the boards, the pegs**
-  - L1144 Canada exports more commodities than Germany, and Australia more than Canada
-  - L1149 the file's currency boards
-- **L1192 10. in a city: the moneys stand in the city's month, the D$ feels them, and a save continues both**
-  - L1199 fixture: a city that has not played a month has no moneys yet; the first month builds them with the market
-  - L1212 saved after
-  - L1217 the loaded city has the moneys, in the month it was saved in, and the very same state to the bit
-  - L1219 ...and the D$ with its world as it was (slots 95-104 and every other)
-  - L1235 the moneys' month is the city's every month of
-  - L1236 the world moved the D$ in most of the months (
-  - L1237 the loaded city plays
-  - L1238 ...its moneys the saved city's to the bit, every month
-  - L1239 ...its D$ the saved city's to the bit, every month: the rate
-  - L1240 ...and every slot of the foreign accounts
-  - L1246 the town sold abroad in its first year, so the January that followed stepped its terms of trade into the D$ (
-  - L1250 a town that sold nothing abroad has no terms of trade to step
-  - L1265 the history keeps the seven majors' rates, the cycle and the risk-off, a point a month, the last the moneys' own
-  - L1266 ...and a rate above 0 is kept above 0 every month, however small (on the file from 1900 the euro's 1900 rate is the mark's, about 2e-12 euro a US$;
-  - L1275 ...and so in a Historical town of 1900, where the euro's line is the mark's in today's units (
-  - L1277 ...and every one of them has a rule in the year book
-  - L1295 fixture: two goods the file prices are goods of the game
-  - L1299 fixture: it is the next January's turn (
-  - L1305 the January steps the D$ by minus TOT_PASS times the export-weighted ln of their prices against normal: a third of it in that month's reprice
-  - L1309 ...and all of it after TOT_MONTHS reprices, and no more after
-  - L1312 ...held there the month after
-  - L1322 a city that plays on the literals has no moneys, and its D$ has no world, six months on
+  - L358 HISTORICAL: every nation-month to
+  - L374 HISTORICAL:
+  - L441 a save that says one more money is refused, and the message says moneys
+  - L442 a save that says one more nation is refused
+  - L443 a save of another format is refused
+  - L444 a save cut short is refused
+  - L445 a refused restore leaves the state as it was
+  - L496 every money with a figure of the file equals it exactly in every month 0-
+  - L497 the dollar's rate is 1 in every month, and cross(USD, USD) is 1
+  - L498 a month the file has no figure for holds the last or is not there yet (
+  - L500 Historical begins at the file's January
+  - L502 Historical ran the rule from month
+  - L505 month
+  - L737 the dollar cycle's innovation sd a month (
+  - L738 the dollar cycle's persistence a month, 0.5 to the 1/
+  - L763 there are pegs to count:
+  - L764 every month a peg holds, its rate over the money it is pegged to equals its ratio of the first January to
+  - L780 no board ever breaks:
+  - L801 a loop of pegs (the yuan on the peso on the yuan) holds last month's rate: both moneys are where they began for 24 months, and still pegs
+  - L802 ...and neither rate is ever anything but a number above 0
+  - L813 a chain (the peso on the yuan on the dollar) holds both links the month it is stepped, anchors first, while quiet
+  - L831 the forced risk-off started this month and R is its size
+  - L836 the next month none started and R has faded by 0.5 to the 1/
+  - L842 before it, every float is on its parity path (the cycle and the swings are quiet)
+  - L843 in its month every float's ln rate over parity moves by its loading x
+  - L844 the month after, by its loading x
+  - L845 the yen and the franc are dearer in a panic (fewer units a dollar), the euro and the pound are not
+  - L847 the Australian dollar and an emerging float are cheaper (more units a dollar):
+  - L850 risk-offs started over
+  - L893 there is a commodity exporter whose money floats on its own prices:
+  - L920 the
+  - L921 no other float moves:
+  - L928 the same ln terms of trade the next January is no change: the money stays where it was (
+  - L933 a January with no solve (null) moves nothing: still
+  - L938 a January in which the ln terms of trade is back where it was takes the money back too:
+  - L939 the pegs are all still held through it (the terms of trade do not break a peg)
+  - L940 the market's commodity share is
+  - L979 Base.commodityShare is each nation's base-year exports in bulk goods over all its exports, recomputed from the file's pairs (all
+  - L986 before any year is solved every price is the base year's: the ln terms of trade are 0 for all
+  - L1014 WorldMarket.lnTermsOfTrade in
+  - L1045 in 2008 the commodity boom moved some nation's terms of trade (the widest \|ln\| above 0.01)
+  - L1072 cross(a, b) is rate(b) / rate(a) for the eight, in every month of both paths (0-
+  - L1073 the dollar's rate is 1 in every month of both paths
+  - L1074 a cross through a third money is the cross: cross(a, b) x cross(b, c) = cross(a, c) for the eight and the euro and the yen
+  - L1075 the eight in their load-bearing order:
+- **L1169 the full file's own: the commodity shares, the boards, the pegs**
+  - L1179 Canada exports more commodities than Germany, and Australia more than Canada
+  - L1184 the file's currency boards
+- **L1227 10. in a city: the moneys stand in the city's month, the D$ feels them, and a save continues both**
+  - L1234 fixture: a city that has not played a month has no moneys yet; the first month builds them with the market
+  - L1247 saved after
+  - L1252 the loaded city has the moneys, in the month it was saved in, and the very same state to the bit
+  - L1254 ...and the D$ with its world as it was (slots 95-104 and every other)
+  - L1270 the moneys' month is the city's every month of
+  - L1271 the world moved the D$ in most of the months (
+  - L1272 the loaded city plays
+  - L1273 ...its moneys the saved city's to the bit, every month
+  - L1274 ...its D$ the saved city's to the bit, every month: the rate
+  - L1275 ...and every slot of the foreign accounts
+  - L1281 the town sold abroad in its first year, so the January that followed stepped its terms of trade into the D$ (
+  - L1285 a town that sold nothing abroad has no terms of trade to step
+  - L1300 the history keeps the seven majors' rates, the cycle and the risk-off, a point a month, the last the moneys' own
+  - L1301 ...and a rate above 0 is kept above 0 every month, however small (on the file from 1900 the euro's 1900 rate is the mark's, about 2e-12 euro a US$;
+  - L1310 ...and so in a Historical town of 1900, where the euro's line is the mark's in today's units (
+  - L1312 ...and every one of them has a rule in the year book
+  - L1330 fixture: two goods the file prices are goods of the game
+  - L1334 fixture: it is the next January's turn (
+  - L1340 the January steps the D$ by minus TOT_PASS times the export-weighted ln of their prices against normal: a third of it in that month's reprice
+  - L1344 ...and all of it after TOT_MONTHS reprices, and no more after
+  - L1347 ...held there the month after
+  - L1357 a city that plays on the literals has no moneys, and its D$ has no world, six months on
 
 ## YearBookCheck.java - 163 labelled assertions
 

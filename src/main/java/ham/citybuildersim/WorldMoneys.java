@@ -573,9 +573,17 @@ public final class WorldMoneys {
     /** Units of b for one a, through the dollar: rate(b) / rate(a). */
     public double cross(String a, String b) { return rate(b) / rate(a); }
 
-    /** The rate of a nation's money this month (the money Nations says it is on this month, Nations.moneyInMonth: Ecuador's sucre to August 2000). */
+    /**
+     * The money a nation is on this month, the moneys' own month (Nations.moneyInMonth: Ecuador's sucre to August 2000, Sudan's pound in South
+     * Sudan to June 2011): the one code a screen shows beside rateOfNation and asks the policy rate of (NationsMap.MonthMoney.of).
+     */
+    public String moneyOfNation(int nation) {
+        return nations.moneyInMonth(nation, month);
+    }
+
+    /** The rate of a nation's money this month: rate(moneyOfNation(nation)), so the rate and the code shown beside it are of one money. */
     public double rateOfNation(int nation) {
-        return rate(nations.moneyInMonth(nation, month));
+        return rate(moneyOfNation(nation));
     }
 
     /** A money's rate in January of Nations.FIRST_YEAR, which both paths begin from. */

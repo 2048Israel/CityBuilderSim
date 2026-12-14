@@ -304,23 +304,45 @@ public class WorldMoneysCheck {
             Nations n = sc.nations(path, BASE_SEED, null);
             WorldMoneys w = sc.moneys(n);
             Tally carried = new Tally(), anchored = new Tally(), rated = new Tally(), monthly = new Tally();
-            Map<String, String> named = new java.util.TreeMap<>();
-            int absent = 0, apart = 0;
+            Map<String, NationsMap.MonthMoney> named = new java.util.TreeMap<>();
+            Map<String, Integer> namedNation = new java.util.TreeMap<>();
+            int absent = 0, apart = 0, switches = 0;
             for (String c : w.codes()) {
                 anchored.see(w.anchorOf(c) >= 1 && w.anchorOf(c) <= n.count(), () -> c + " has anchor " + w.anchorOf(c));
                 if (!Double.isFinite(w.rate(c))) absent++;
             }
-            int last = longMonths(path);
+            boolean historical = path == Nations.Path.HISTORICAL;
+            // the screens' own path (NationsMap.MonthMoney.of, read by the map's card, the Partners table and a nation's page) against the file's own
+            // reader of the month's money (WorldData.moneyAt), not against the lookup it calls (EP1b-A's review, delta 2)
+            PolicyRates policy = historical ? new PolicyRates(w) : null;
+            int[] dataOf = new int[n.count() + 1];
+            for (int i = 1; i <= n.count(); i++) dataOf[i] = sc.data.numberOf(n.iso3(i));
+            String[] before = new String[n.count() + 1];
+            int last = longMonths(path), historyEnd = (Nations.HISTORY_LAST_YEAR - Nations.FIRST_YEAR + 1) * 12;
+            assertTrue(path + ": the game's month t + 1 is the moneys' month t (WorldMoneys.monthIndex), the month the screens are handed",
+                    WorldMoneys.monthIndex(1) == 0 && WorldMoneys.monthIndex(last + 1) == last);
             for (int t = 0; t <= last; t++) {
-                if (t > 0) w.step(t, null);
-                for (int i = 1; path == Nations.Path.HISTORICAL && i <= n.count(); i++) {
-                    String mine = n.moneyInMonth(i, t);
-                    double r = w.rateOfNation(i), wanted = w.rate(mine);
+                if (t > 0) {
+                    w.step(t, null);
+                    if (policy != null) policy.step(t);
+                }
+                for (int i = 1; historical && t < historyEnd && i <= n.count(); i++) {
+                    String file = dataOf[i] > 0 ? sc.data.moneyAt(dataOf[i], t) : null;
+                    if (file == null) continue;
+                    NationsMap.MonthMoney shown = NationsMap.MonthMoney.of(n, w, policy, i, t + 1);
+                    double rate = w.rate(file), bank = policy.rate(file);
+                    boolean priced = rate > 0 && !Double.isInfinite(rate);   // else the card falls back to the file's year, where the money is the year's
                     int nation = i, month = t;
-                    monthly.see(same(r, wanted), () -> n.iso3(nation) + " in month " + month + " reads " + r + ", its money of the month " + mine + " is " + wanted);
-                    if (!mine.equals(n.year(i, Nations.FIRST_YEAR + t / 12).money())) apart++;
+                    monthly.see(file.equals(shown.code()) && same(shown.policyRate(), bank) && (!priced || same(shown.unitsPerUsd(), rate) && same(w.rateOfNation(i), rate)),
+                            () -> n.iso3(nation) + " in month " + month + " shows " + shown + "; the file's money of the month is " + file + " at " + rate + ", its bank's rate " + bank);
+                    if (!file.equals(n.year(i, Nations.FIRST_YEAR + t / 12).money())) apart++;
+                    if (before[i] != null && !before[i].equals(file)) switches++;
+                    before[i] = file;
                     for (Object[] m : MONTHS_MONEY)
-                        if (m[0].equals(n.iso3(i)) && t == WorldData.monthNumber((Integer) m[1], (Integer) m[2])) named.put(m[0] + " " + m[1] + "-" + m[2], mine);
+                        if (m[0].equals(n.iso3(i)) && t == WorldData.monthNumber((Integer) m[1], (Integer) m[2])) {
+                            named.put(m[0] + " " + m[1] + "-" + m[2], shown);
+                            namedNation.put(m[0] + " " + m[1] + "-" + m[2], i);
+                        }
                 }
                 if (t % 12 != 0) continue;
                 for (int i = 1; i <= n.count(); i++) {
@@ -332,13 +354,26 @@ public class WorldMoneysCheck {
             }
             tally(path + ": every money a nation's year names, " + Nations.FIRST_YEAR + "-" + (Nations.FIRST_YEAR + last / 12) + ", is carried", carried);
             tally(path + ": every money carried has an anchor nation of the file", anchored);
-            if (path == Nations.Path.HISTORICAL) {
-                tally("HISTORICAL: every nation's rate each month is its money of that month's (Nations.moneyInMonth), not December's; "
-                        + apart + " nation-months on another money than their year's (EP1b-A's review, finding 4)", monthly);
+            if (historical) {
+                tally("HISTORICAL: every nation-month to " + Nations.HISTORY_LAST_YEAR + " shows the file's money of that month (WorldData.moneyAt), its rate and its bank's"
+                        + " policy rate, on the screens' path (NationsMap.MonthMoney.of), not December's; " + apart + " nation-months on another money than their"
+                        + " year's, " + switches + " changes of money (EP1b-A's review, finding 4 and delta 2)", monthly);
                 for (Object[] m : MONTHS_MONEY) {
-                    String key = m[0] + " " + m[1] + "-" + m[2], got = named.get(key);
-                    if (got == null) out.println("  " + key + ": not in this file (" + sc.name + ")");
-                    else assertTrue("HISTORICAL: " + key + " is on " + m[3] + ", the month's money (moneys.tsv: " + m[4] + ")", m[3].equals(got));
+                    String key = m[0] + " " + m[1] + "-" + m[2];
+                    NationsMap.MonthMoney got = named.get(key);
+                    if (got == null) {
+                        out.println("  " + key + ": not in this file (" + sc.name + ")");
+                        continue;
+                    }
+                    // the card's and the page's own rows for that month (NationsMap.figureRows): its money's words and the policy row or none
+                    List<NationsMap.Row> rows = NationsMap.figureRows(n, namedNation.get(key), (Integer) m[1], 1.0, got, 1, 1, 1);
+                    String words = rows.get(4).value();
+                    boolean policyRow = rows.size() > 5 && rows.get(5).label().equals(NationsMap.POLICY_WORDS);
+                    boolean wantPolicy = WorldMoneys.EIGHT.contains((String) m[3]);
+                    boolean wordsRight = Nations.DOLLAR.equals(m[3]) ? words.startsWith("the US dollar") : words.startsWith(m[3] + " ");
+                    assertTrue("HISTORICAL: " + key + " is on " + m[3] + ", the month's money (moneys.tsv: " + m[4] + "), and the card and the page say so: \"" + words
+                            + "\"" + (policyRow ? ", " + rows.get(5).value() + " its bank's" : ", no policy row"),
+                            m[3].equals(got.code()) && wordsRight && policyRow == wantPolicy);
                 }
             }
             tally(path + ": every nation's money this January, " + Nations.FIRST_YEAR + "-" + (Nations.FIRST_YEAR + last / 12) + ", has a rate above 0", rated);

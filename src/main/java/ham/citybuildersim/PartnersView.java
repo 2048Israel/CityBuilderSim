@@ -27,7 +27,7 @@ public final class PartnersView {
 
     /**
      * One nation of the table. sold is what the city sold it and bought what the city bought of it, thousands of the city's money; tonnesOut and tonnesIn
-     * the same in tonnes. money is the ISO code of the money the nation uses this year and mark what a figure in it is written with
+     * the same in tonnes. money is the ISO code of the money the nation uses this month (NationsMap.MonthMoney) and mark what a figure in it is written with
      * (ForeignAccounts.MONEY_MARK for the eight, the ISO code for the rest); unitsPerUsd that money a US$ this month (the moneys' rate, else the file's for
      * the year, as the map card reads it) and dollarsPerUnit the D$ one unit is worth. policyRate is its central bank's, a fraction a year, where the money
      * is one of the eight, else NaN. distanceKm is from the city's site to the nation's node. landFactor is the nation's land factor now and landMark how
@@ -96,7 +96,7 @@ public final class PartnersView {
         final Game g;
         final Nations nations;
         final WorldMarket market;
-        final int year;
+        final int year, month;
         final double dollarsAUsd, siteLat, siteLon;
         final WorldMoneys moneys;
         final PolicyRates policy;
@@ -106,7 +106,8 @@ public final class PartnersView {
             this.g = g;
             this.nations = nations;
             this.market = market;
-            this.year = Nations.yearOf(g.getMonth());
+            this.month = g.getMonth();
+            this.year = Nations.yearOf(month);
             this.dollarsAUsd = g.getForeignAccounts().getRate();
             this.moneys = g.getWorldMoneys();
             this.policy = g.getPolicyRates();
@@ -126,14 +127,9 @@ public final class PartnersView {
             this.siteLon = lon;
         }
 
-        /** The nation's money a US$ this month: the moneys' rate where it is a number above 0, else the file's for the year (the map card's rule). */
-        double unitsPerUsd(Nations.Year y, int nation) {
-            double rate = moneys == null ? Double.NaN : moneys.rateOfNation(nation);
-            return rate > 0 && !Double.isInfinite(rate) ? rate : y.rateToUsd();
-        }
-
-        double policyRate(Nations.Year y) {
-            return policy == null || y.money() == null ? Double.NaN : policy.rate(y.money());
+        /** The nation's money this month, its units a US$ and its bank's policy rate, of the one code (the map card's own, NationsMap.MonthMoney.of). */
+        NationsMap.MonthMoney money(int nation) {
+            return NationsMap.MonthMoney.of(nations, moneys, policy, nation, month);
         }
 
         double distanceKm(int nation) {
@@ -148,11 +144,11 @@ public final class PartnersView {
     }
 
     private static Row row(Ctx c, int nation, int rank, double sold, double bought, double tonnesOut, double tonnesIn) {
-        Nations.Year y = c.nations.year(nation, c.year);
-        double units = c.unitsPerUsd(y, nation);
+        NationsMap.MonthMoney m = c.money(nation);
+        double units = m.unitsPerUsd();
         double perUnit = units > 0 && c.dollarsAUsd > 0 ? c.dollarsAUsd / units : Double.NaN;
-        return new Row(rank, nation, c.nations.name(nation), c.nations.iso3(nation), sold, bought, tonnesOut, tonnesIn, y.money(), markOf(y.money()),
-                units > 0 ? units : Double.NaN, perUnit, c.policyRate(y), c.distanceKm(nation),
+        return new Row(rank, nation, c.nations.name(nation), c.nations.iso3(nation), sold, bought, tonnesOut, tonnesIn, m.code(), markOf(m.code()),
+                units > 0 ? units : Double.NaN, perUnit, m.policyRate(), c.distanceKm(nation),
                 c.land == null ? Double.NaN : c.land.factorAt(nation, c.g.getMonth()), c.land == null ? WorldData.MARK_NONE : c.land.mark(nation),
                 c.g.getLandBoughtKm2(nation), c.g.getLandBoughtUsd(nation) * 1000);
     }
@@ -280,9 +276,9 @@ public final class PartnersView {
         int i = nation - 1, year = c.year;
         Nations.Year y = nations.year(nation, year);
         NationsMap.YearFigures ranks = new NationsMap.YearFigures(nations, year);
-        double units = c.unitsPerUsd(y, nation);
-        List<NationsMap.Row> rows = NationsMap.figureRows(nations, nation, year, c.dollarsAUsd, c.moneys == null ? Double.NaN : c.moneys.rateOfNation(nation),
-                c.policy, ranks.rankOutput[i], ranks.rankPeople[i], ranks.rankHead[i]);
+        NationsMap.MonthMoney m = c.money(nation);
+        double units = m.unitsPerUsd();
+        List<NationsMap.Row> rows = NationsMap.figureRows(nations, nation, year, c.dollarsAUsd, m, ranks.rankOutput[i], ranks.rankPeople[i], ranks.rankHead[i]);
         List<PartnerTrade.Cell> goods = new ArrayList<>();
         for (PartnerTrade.Cell cell : snap.yearCells()) if (cell.nation() == nation) goods.add(cell);
         goods.sort(Comparator.comparingDouble((PartnerTrade.Cell cell) -> -(cell.valueOut() + cell.valueIn())).thenComparingInt(cell -> cell.good().ordinal()));
@@ -296,15 +292,15 @@ public final class PartnersView {
             }
             years.add(new YearRow(t.year(), out, in));
         }
-        int k = ForeignAccounts.moneyIndex(y.money());
+        int k = ForeignAccounts.moneyIndex(m.code());
         ForeignAccounts fx = g.getForeignAccounts();
-        double owedOwn = k >= 0 ? g.getDebtManager().getForeignPrincipalIn(y.money()) : Double.NaN;
+        double owedOwn = k >= 0 ? g.getDebtManager().getForeignPrincipalIn(m.code()) : Double.NaN;
         double usdPer = k >= 0 ? fx.getMoneyUsd(k) : Double.NaN;
         double cityGdp = g.realGdp2015UsdYear();
         return new Page(nation, nations.name(nation), nations.iso3(nation), year, nations.count(), List.copyOf(rows),
                 y.output(), y.outputMark(), y.people(), y.peopleMark(), y.outputPerHead(), ranks.rankOutput[i], ranks.rankPeople[i], ranks.rankHead[i],
-                Math.expm1(nations.growth(nation, year)), y.inflation(), y.money(), markOf(y.money()), units > 0 ? units : Double.NaN,
-                units > 0 && c.dollarsAUsd > 0 ? c.dollarsAUsd / units : Double.NaN, c.policyRate(y), c.distanceKm(nation),
+                Math.expm1(nations.growth(nation, year)), y.inflation(), m.code(), markOf(m.code()), units > 0 ? units : Double.NaN,
+                units > 0 && c.dollarsAUsd > 0 ? c.dollarsAUsd / units : Double.NaN, m.policyRate(), c.distanceKm(nation),
                 snap.exportValue()[i], snap.importValue()[i], snap.yearExportValue()[i], snap.yearImportValue()[i], snap.yearExportTonnes()[i], snap.yearImportTonnes()[i],
                 List.copyOf(goods), List.copyOf(years),
                 g.getLandBoughtKm2(nation), g.getLandBoughtUsd(nation) * 1000, c.land == null ? Double.NaN : c.land.factorAt(nation, g.getMonth()),

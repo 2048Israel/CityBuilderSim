@@ -1,6 +1,6 @@
-# WorldMoneys.java - 809 lines · 56 methods · 32 constants · model
+# WorldMoneys.java - 817 lines · 57 methods · 32 constants · model
 
-`ham/citybuildersim/WorldMoneys.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/WorldMoneys.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > The world's moneys against the US dollar, a month at a time (WN4; spec-exchange-rates 3.7, spec-nations 5.1): each money's rate is its
 > purchasing-power path, plus its loading on the dollar cycle, on the risk-off and on its nation's terms of trade, plus its own swing, with
@@ -28,7 +28,7 @@
 
 **Uses:** [Nations](Nations.md) (23), [WorldData](WorldData.md) (4), [CityCalendar](CityCalendar.md) (2), [ForeignAccounts](ForeignAccounts.md) (2)
 
-**Used by (36):** [AshbourneCheck](AshbourneCheck.md), [BorrowCheck](BorrowCheck.md), [BorrowScreenCheck](BorrowScreenCheck.md), [Borrowing](Borrowing.md), [DebtManager](DebtManager.md), [DebtMoneysCheck](DebtMoneysCheck.md), [ExchangeRateCheck](ExchangeRateCheck.md), [FB13Check](FB13Check.md), [FinancesScreen](FinancesScreen.md), [ForeignAccounts](ForeignAccounts.md), [ForeignCouponView](ForeignCouponView.md), [Game](Game.md), [GlobeCheck](GlobeCheck.md), [GoldMiningCheck](GoldMiningCheck.md), [GoldPrice](GoldPrice.md), [GoldStandardCheck](GoldStandardCheck.md), [HistorySave](HistorySave.md), [InterestAbroadCheck](InterestAbroadCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LandFactors](LandFactors.md), [MapView](MapView.md), [PartnersView](PartnersView.md), [PolicyRates](PolicyRates.md), [PolicyScreen](PolicyScreen.md), [PriceLevelCheck](PriceLevelCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealDollar](RealDollar.md), [RealDollarCheck](RealDollarCheck.md), [SaveFileCheck](SaveFileCheck.md), [TradeScreen](TradeScreen.md), [VaultMoneysCheck](VaultMoneysCheck.md), [VaultTable](VaultTable.md), [WorldEconomy](WorldEconomy.md), [WorldMoneysCheck](WorldMoneysCheck.md), [YearBook](YearBook.md)
+**Used by (37):** [AshbourneCheck](AshbourneCheck.md), [BorrowCheck](BorrowCheck.md), [BorrowScreenCheck](BorrowScreenCheck.md), [Borrowing](Borrowing.md), [DebtManager](DebtManager.md), [DebtMoneysCheck](DebtMoneysCheck.md), [ExchangeRateCheck](ExchangeRateCheck.md), [FB13Check](FB13Check.md), [FinancesScreen](FinancesScreen.md), [ForeignAccounts](ForeignAccounts.md), [ForeignCouponView](ForeignCouponView.md), [Game](Game.md), [GlobeCheck](GlobeCheck.md), [GoldMiningCheck](GoldMiningCheck.md), [GoldPrice](GoldPrice.md), [GoldStandardCheck](GoldStandardCheck.md), [HistorySave](HistorySave.md), [InterestAbroadCheck](InterestAbroadCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LandFactors](LandFactors.md), [NationsMap](NationsMap.md), [PartnersCheck](PartnersCheck.md), [PartnersView](PartnersView.md), [PolicyRates](PolicyRates.md), [PolicyScreen](PolicyScreen.md), [PriceLevelCheck](PriceLevelCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealDollar](RealDollar.md), [RealDollarCheck](RealDollarCheck.md), [SaveFileCheck](SaveFileCheck.md), [TradeScreen](TradeScreen.md), [VaultMoneysCheck](VaultMoneysCheck.md), [VaultTable](VaultTable.md), [WorldEconomy](WorldEconomy.md), [WorldMoneysCheck](WorldMoneysCheck.md), [YearBook](YearBook.md)
 
 ## Sections
 
@@ -44,9 +44,9 @@
 | 411 | THE MONTH |
 | 547 | THE DRAWS - pure functions of (seed, who, month, what) |
 | 555 | WHAT A CALLER READS - a code the model does not carry reads NaN, null or false |
-| 693 | THE NATIONS' PRICE LEVELS BY THE MONTH (WN4, D29) |
-| 729 | THE SAVE - the state, not what the file and the path give |
-| 791 | FOR THE CHECK - what a harness does that the game does not |
+| 701 | THE NATIONS' PRICE LEVELS BY THE MONTH (WN4, D29) |
+| 737 | THE SAVE - the state, not what the file and the path give |
+| 799 | FOR THE CHECK - what a harness does that the game does not |
 
 ## Constants
 
@@ -83,7 +83,7 @@
 | 138 | `WorldMoneys.WORLD` | `9_999, MONEY_BASE = 10_000` | The draws' who and what: a world's draw sits at WORLD, a money's at MONEY_BASE plus its number in the file, and no what is a Nations draw's (1-8). |
 | 139 | `WorldMoneys.CYCLE_DRAW` | `100, RISK_START_DRAW = 101, RISK_SIZE_DRAW = 102, OWN_DRAW = 103, BREAK_DRAW ...` |  |
 | 321 | `WorldMoneys.PARITY_FIRST_YEAR` | `WorldData.RANDOM_WORLD_YEAR` | The first year a money's parity constant averages (parityConstant()): 2000, the year the file began until EP1b; the years were kept when the file reached 1900. |
-| 733 | `WorldMoneys.HEADER` | `4, GLOBALS = 5, PER_MONEY = 11` |  |
+| 741 | `WorldMoneys.HEADER` | `4, GLOBALS = 5, PER_MONEY = 11` |  |
 
 ## Fields (state)
 
@@ -121,7 +121,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 38 | 772 | **type** `public final class WorldMoneys` | The world's moneys against the US dollar, a month at a time (WN4; spec-exchange-rates 3.7, spec-nations 5.1): each money's rate is its purchasing-power path, plus its loading on the dollar cycle, on the risk-off and o... |
+| 38 | 780 | **type** `public final class WorldMoneys` | The world's moneys against the US dollar, a month at a time (WN4; spec-exchange-rates 3.7, spec-nations 5.1): each money's rate is its purchasing-power path, plus its loading on the dollar cycle, on the risk-off and o... |
 
 ### THE DIALS - each with its source: [R..] is spec-exchange-rates' list, (est.) the game's estimate (lines 40-88)
 
@@ -182,7 +182,7 @@
 | 551 | 1 | `private double gauss(long who, int t, int what)` |  |
 | 553 | 1 | `private double unit(long who, int t, int what)` |  |
 
-### WHAT A CALLER READS - a code the model does not carry reads NaN, null or false (lines 555-692)
+### WHAT A CALLER READS - a code the model does not carry reads NaN, null or false (lines 555-700)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -190,49 +190,50 @@
 | 562 | 4 | `private int at(String c)` |  |
 | 568 | 4 | `public double rate(String c)` | A money's units to the US dollar this month: 1 for the dollar, the file's figure on Historical's replay, NaN for a money it does not carry or that has no rate. |
 | 574 | 1 | `public double cross(String a, String b)` | Units of b for one a, through the dollar: rate(b) / rate(a). |
-| 577 | 3 | `public double rateOfNation(int nation)` | The rate of a nation's money this month (the money Nations says it is on this month, Nations.moneyInMonth: Ecuador's sucre to August 2000). |
-| 582 | 4 | `public double rateAtStart(String c)` | A money's rate in January of Nations.FIRST_YEAR, which both paths begin from. |
-| 588 | 1 | `public double cycle()` | The dollar cycle C, a log: positive, the dollar is strong. |
-| 591 | 1 | `public double riskOff()` | The risk-off R this month: 0 in calm, the size of the last one fading by half in RISK_OFF_HALF_LIFE months. |
-| 594 | 1 | `public boolean riskOffStarted()` | Whether a risk-off started this month. |
-| 597 | 5 | `public List<String> breaksThisMonth()` | The moneys whose pegs broke this month. |
-| 604 | 4 | `public boolean ruled(String c)` | Whether a money is ruled: carried, with a rate, and one the nations still use once the rule runs (Historical's old moneys, the lira and the drachma, keep their last rate). |
-| 610 | 4 | `public boolean pegHeld(String c)` | Whether a money's peg holds now (false for a float, for a peg that has broken, and on Historical before the rule runs, when the file's rates are the rates). |
-| 616 | 4 | `public String pegAnchor(String c)` | The money its regime pegs or ties it to (it stays when the peg breaks); null for a float. |
-| 622 | 4 | `public boolean isBoard(String c)` | Whether it is a currency board, which never breaks. |
-| 628 | 4 | `public double pegGap(String c)` | The gap x the peg faced this month, a log (positive: the shadow weaker than the peg); 0 for a money that faced no check. |
-| 634 | 4 | `public double shadow(String c)` | Where the rule has the money, units a dollar: its rate if it floats; beside a held peg, the pressure on it. |
-| 640 | 4 | `public double ppp(String c)` | The money's parity rate this month, units a dollar: its constant and its anchor's prices against the US's. |
-| 646 | 4 | `public double swing(String c)` | The money's own swing S, a log. |
-| 652 | 4 | `public double totReached(String c)` | The terms of trade reached T, a log: negative, the money dearer. |
-| 658 | 4 | `public double cycleLoading(String c)` | The money's loading on the dollar cycle, b. |
-| 664 | 4 | `public double riskOffLoading(String c)` | The money's loading on the risk-off, r (negative: it rises in a panic). |
-| 670 | 4 | `public double sigma(String c)` | The monthly sd of the money's own swing's innovation (0 while the test hook has it quiet). |
-| 676 | 4 | `public String kind(String c)` | The money's kind, by name ("euro", "advanced float", "emerging float"...). |
-| 682 | 4 | `public int anchorOf(String c)` | The nation whose price level is the money's, 1-based; 0 for a money it does not carry. |
-| 688 | 4 | `public double commodityShare(int nation)` | A nation's commodity share of exports, as it was given. |
+| 580 | 3 | `public String moneyOfNation(int nation)` | The money a nation is on this month, the moneys' own month (Nations.moneyInMonth: Ecuador's sucre to August 2000, Sudan's pound in South Sudan to June 2011): the one code a screen shows beside rateOfNation and asks th... |
+| 585 | 3 | `public double rateOfNation(int nation)` | The rate of a nation's money this month: rate(moneyOfNation(nation)), so the rate and the code shown beside it are of one money. |
+| 590 | 4 | `public double rateAtStart(String c)` | A money's rate in January of Nations.FIRST_YEAR, which both paths begin from. |
+| 596 | 1 | `public double cycle()` | The dollar cycle C, a log: positive, the dollar is strong. |
+| 599 | 1 | `public double riskOff()` | The risk-off R this month: 0 in calm, the size of the last one fading by half in RISK_OFF_HALF_LIFE months. |
+| 602 | 1 | `public boolean riskOffStarted()` | Whether a risk-off started this month. |
+| 605 | 5 | `public List<String> breaksThisMonth()` | The moneys whose pegs broke this month. |
+| 612 | 4 | `public boolean ruled(String c)` | Whether a money is ruled: carried, with a rate, and one the nations still use once the rule runs (Historical's old moneys, the lira and the drachma, keep their last rate). |
+| 618 | 4 | `public boolean pegHeld(String c)` | Whether a money's peg holds now (false for a float, for a peg that has broken, and on Historical before the rule runs, when the file's rates are the rates). |
+| 624 | 4 | `public String pegAnchor(String c)` | The money its regime pegs or ties it to (it stays when the peg breaks); null for a float. |
+| 630 | 4 | `public boolean isBoard(String c)` | Whether it is a currency board, which never breaks. |
+| 636 | 4 | `public double pegGap(String c)` | The gap x the peg faced this month, a log (positive: the shadow weaker than the peg); 0 for a money that faced no check. |
+| 642 | 4 | `public double shadow(String c)` | Where the rule has the money, units a dollar: its rate if it floats; beside a held peg, the pressure on it. |
+| 648 | 4 | `public double ppp(String c)` | The money's parity rate this month, units a dollar: its constant and its anchor's prices against the US's. |
+| 654 | 4 | `public double swing(String c)` | The money's own swing S, a log. |
+| 660 | 4 | `public double totReached(String c)` | The terms of trade reached T, a log: negative, the money dearer. |
+| 666 | 4 | `public double cycleLoading(String c)` | The money's loading on the dollar cycle, b. |
+| 672 | 4 | `public double riskOffLoading(String c)` | The money's loading on the risk-off, r (negative: it rises in a panic). |
+| 678 | 4 | `public double sigma(String c)` | The monthly sd of the money's own swing's innovation (0 while the test hook has it quiet). |
+| 684 | 4 | `public String kind(String c)` | The money's kind, by name ("euro", "advanced float", "emerging float"...). |
+| 690 | 4 | `public int anchorOf(String c)` | The nation whose price level is the money's, 1-based; 0 for a money it does not carry. |
+| 696 | 4 | `public double commodityShare(int nation)` | A nation's commodity share of exports, as it was given. |
 
-### THE NATIONS' PRICE LEVELS BY THE MONTH (WN4, D29) (lines 693-728)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 704 | 1 | `public int usNation()` | The nation the US dollar is the money of, the frontier (Nations.FRONTIER), 1-based: the nation whose path the game's US$ follows. |
-| 707 | 5 | `public double priceLevel(int nation, int t)` | A nation's price level in month t (months since January of Nations.FIRST_YEAR) against its level in month 0, log-linear between Januaries: 1 in month 0. |
-| 714 | 1 | `public double usPriceLevel(int t)` | The US's price level in month t against its level in month 0: the in-game US$'s, whose prices follow the US's path (WorldEconomy). |
-| 717 | 4 | `public double usPace(int t)` | The US's inflation in the calendar year of month t: its price level in January of the next year over January of this one, less one. |
-| 723 | 5 | `private double lnPriceAt(int nation, int t)` | ln of a nation's price level in month t, in the file's index (2015 = 100): ln P(y) + (t mod 12)/12 (ln P(y+1) - ln P(y)). |
-
-### THE SAVE - the state, not what the file and the path give (lines 729-790)
+### THE NATIONS' PRICE LEVELS BY THE MONTH (WN4, D29) (lines 701-736)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 740 | 23 | `public double[] toSaveArray()` | The state as numbers: a header (the format, the money count, the nation count and a fingerprint of the money codes, so a restore against another file is refused), the month, the opening, C, R and whether a risk-off st... |
-| 765 | 25 | `public void restore(double[] saved)` | Puts the state back from toSaveArray; throws IllegalArgumentException, and changes nothing, for one made on another file (another count of moneys or nations, other codes) or another format. |
+| 712 | 1 | `public int usNation()` | The nation the US dollar is the money of, the frontier (Nations.FRONTIER), 1-based: the nation whose path the game's US$ follows. |
+| 715 | 5 | `public double priceLevel(int nation, int t)` | A nation's price level in month t (months since January of Nations.FIRST_YEAR) against its level in month 0, log-linear between Januaries: 1 in month 0. |
+| 722 | 1 | `public double usPriceLevel(int t)` | The US's price level in month t against its level in month 0: the in-game US$'s, whose prices follow the US's path (WorldEconomy). |
+| 725 | 4 | `public double usPace(int t)` | The US's inflation in the calendar year of month t: its price level in January of the next year over January of this one, less one. |
+| 731 | 5 | `private double lnPriceAt(int nation, int t)` | ln of a nation's price level in month t, in the file's index (2015 = 100): ln P(y) + (t mod 12)/12 (ln P(y+1) - ln P(y)). |
 
-### FOR THE CHECK - what a harness does that the game does not (lines 791-809)
+### THE SAVE - the state, not what the file and the path give (lines 737-798)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 799 | 7 | `void quiet()` | Isolates one term for a section: from now every sigma, the risk-off's chance and the pegs' hazard read 0, and the cycle, the risk-off, every swing and the terms of trade reached are cleared, so the rate of a float is ... |
-| 808 | 1 | `void forceRiskOff(double size)` | A risk-off of this size starts at the next step of the rule, whatever the draw says. |
+| 748 | 23 | `public double[] toSaveArray()` | The state as numbers: a header (the format, the money count, the nation count and a fingerprint of the money codes, so a restore against another file is refused), the month, the opening, C, R and whether a risk-off st... |
+| 773 | 25 | `public void restore(double[] saved)` | Puts the state back from toSaveArray; throws IllegalArgumentException, and changes nothing, for one made on another file (another count of moneys or nations, other codes) or another format. |
+
+### FOR THE CHECK - what a harness does that the game does not (lines 799-817)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 807 | 7 | `void quiet()` | Isolates one term for a section: from now every sigma, the risk-off's chance and the pegs' hazard read 0, and the cycle, the risk-off, every swing and the terms of trade reached are cleared, so the rate of a float is ... |
+| 816 | 1 | `void forceRiskOff(double size)` | A risk-off of this size starts at the next step of the rule, whatever the draw says. |
 

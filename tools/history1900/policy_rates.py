@@ -25,10 +25,15 @@ SOURCES (docs/studies/licences.md, section 2):
         year at the middle of the two (est.), the highest in 1942-1946, when the lowest was the preferential
         0.5% on advances secured by short government paper. Public domain; read from census.gov's copy,
         transcribed in hsus-x445-x455.tsv beside this.
-  pboc  the People's Bank of China's table of its benchmark rates (Fujian Statistical Yearbook 2011, table 10-8,
-        "data provided by the People's Bank of China"; tjj.fujian.gov.cn): the one-year lending rate at each
-        change from its first dated line, 1 January 1990, to the BIS's January 1996 (PBOC below). A state
-        organ's decisions, facts (the PRC Copyright Law, article 5); seven lines transcribed.
+  pboc  the People's Bank of China's one-year working-capital (benchmark) lending rate at each change from
+        1982 to the BIS's January 1996 (PBOC below): the State Council's notices approving the Bank's reports
+        as the Guangdong Provincial Government Gazette reprints them (1982 no. 1, Guofa [1981] 176: 7.20%
+        from the first quarter of 1982; 1985 no. 5, Guofa [1985] 39: 7.92% from 1 April 1985; gd.gov.cn), the
+        Bank's notices in the Hubei Provincial Government Gazette (1988 no. 10, pp. 34-35: 9% from 1 September
+        1988; 1989 no. 6, p. 32: 11.34% from 1 February 1989; hubei.gov.cn), then the Bank's table (Fujian
+        Statistical Yearbook 2011, table 10-8, "data provided by the People's Bank of China";
+        tjj.fujian.gov.cn), whose first line, 1 January 1990, is the 11.34% already in force. A state organ's
+        decisions and official documents (the PRC Copyright Law, article 5); ten lines transcribed.
 Before a bank's first line PolicyRates fills its months: CAD the US$'s, AUD the pound's, CNY the US$'s
 (the study's call 8), every other bank its first line held (the gap rule; Banking and Monetary Statistics
 1914-1941 has the Bank of England's, the Reichsbank's, the Bank of Japan's and the Swiss National Bank's
@@ -51,12 +56,14 @@ DAILY_MEAN = {'US': ('1954-07', '1985-12'), 'AU': ('1976-04', '1990-01')}
 # guidance of 12 February 1999, the call rate "as low as possible"; the BIS carries no figure from March 1999 until
 # the table's own January 2000, which reads it 0).
 BLANK = {'JP': ('1999-03', '1999-12', 0.0)}
-# The yuan's own rate before the BIS's series: each change of the People's Bank of China's one-year benchmark lending
-# rate from the Bank's table's first dated line (1 January 1990; before it the table gives years and ranges), to the
-# BIS's first month. The BIS opens in January 1996 on the 12.06% in force since 1 July 1995, so the yuan hands over
-# from the US$'s at a real change on its real date, not at the series' start (EP1b-A's review, finding 1).
-PBOC = [('1990-01', 11.34), ('1990-04', 10.08), ('1990-08', 9.36), ('1991-04', 8.64), ('1993-05', 9.36),
-        ('1993-07', 10.98), ('1995-07', 12.06)]
+# The yuan's own rate before the BIS's series: each change of the People's Bank of China's one-year working-capital
+# lending rate from the earliest dated change found, the State Council's of the first quarter of 1982 (its notice
+# gives the quarter, not the month: taken from January, the quarter's first), to the BIS's first month. The BIS opens
+# in January 1996 on the 12.06% in force since 1 July 1995, and the Bank's table's first line, 1 January 1990, is the
+# 11.34% in force since 1 February 1989, so neither is a change (EP1b-A's review, finding 1 and delta 2). Before 1982
+# the 5.04% in force in 1981 has no sourced start: a gap, filled with the US$'s by PolicyRates.
+PBOC = [('1982-01', 7.20), ('1985-04', 7.92), ('1988-09', 9.00), ('1989-02', 11.34), ('1990-04', 10.08),
+        ('1990-08', 9.36), ('1991-04', 8.64), ('1993-05', 9.36), ('1993-07', 10.98), ('1995-07', 12.06)]
 
 
 def months(first, last):
@@ -191,7 +198,9 @@ HEADER = """# The eight central banks' policy rates, January 1900 to December 20
 # (monthly, end of period; an overnight market rate as the month's mean of its days), the Bank of Canada's Bank
 # Rate (Valet V122530; the data came free from the Bank's website) and the US Census Bureau's Historical
 # Statistics of the United States, Colonial Times to 1970, series X 445 and X 454-455 (public domain), and the
-# People's Bank of China's table of its benchmark rates (Fujian Statistical Yearbook 2011, table 10-8). Readings:
+# People's Bank of China's rates as the State Council's and the Bank's notices set them (the Guangdong and Hubei
+# Provincial Government Gazettes, 1982-1989) and as the Bank's table gives them (Fujian Statistical Yearbook 2011,
+# table 10-8). Readings:
 #   USD  1900-01 to 1914-10 New York prime commercial paper, the year's average (no central bank; est.);
 #        1914-11 to 1954-06 the Federal Reserve Bank of New York's discount rate, the middle of the year's lowest
 #        and highest (est.; the highest in 1942-1946); 1954-07 to 1985-12 the effective federal funds rate, the
@@ -208,9 +217,12 @@ HEADER = """# The eight central banks' policy rates, January 1900 to December 20
 #        (it stood about 0.02-0.03%), not a sourced change.
 #   GBP  1946-01 on the Bank of England's Bank Rate (Minimum Lending Rate 1972-1981, the Band 1 dealing rate
 #        1981-1997, the repo rate 1997-2006).
-#   CNY  1990-01 on the People's Bank of China's one-year benchmark lending rate (to 1995-12 each change as the
-#        Bank's own table gives it, its first dated line 1 January 1990; then the BIS's), and from August 2019 the
-#        one-year loan prime rate.
+#   CNY  1982-01 on the People's Bank of China's one-year working-capital (benchmark) lending rate: 7.20 from the
+#        first quarter of 1982 (Guofa [1981] 176 gives the quarter, not the month: the maker takes January), 7.92
+#        from 1 April 1985 (Guofa [1985] 39), 9.00 from 1 September 1988 and 11.34 from 1 February 1989 (the Bank's
+#        notices), then each change of the Bank's own table to 1995-12 (its first line, 1 January 1990, the 11.34
+#        in force), then the BIS's; from August 2019 the one-year loan prime rate. Before 1982-01 a gap: the 5.04
+#        in force in 1981 has no sourced start, and the months follow the US$'s (PolicyRates' fill), not a record.
 #   CAD  1935-03 to 1994-05 the Bank of Canada's Bank Rate; then its target for the overnight rate.
 #   AUD  1976-04 to 1990-01 the interbank overnight cash rate, the month's mean; then the Reserve Bank of
 #        Australia's cash rate target.

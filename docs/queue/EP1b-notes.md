@@ -36,7 +36,9 @@ the moneys are held at 2000-01's.
 | Clio Infra, Exchange Rates to US Dollar, dataverse.nl doi:10.34894/NBIFGP (`ep1b-clio-xr/`) | annual averages in the money of the time, 1500-2015 | 2026-12-13 | CC0 1.0 (the dataset's page) |
 | World Bank, GDP deflator NY.GDP.DEFL.ZS, the whole series (`ep1b-wdi-deflator-full/`) | annual, 1960 on (the file's copy began in 2000) | 2026-12-13 | CC BY 4.0 (the WDI's national accounts; never its CPI, LC1) |
 | BIS XRU, PWT 11.0 | already in `world-sources` (WN0, LC3) | - | BIS terms; CC BY 4.0 |
-| People's Bank of China's benchmark rates, Fujian Statistical Yearbook 2011 table 10-8 (https://tjj.fujian.gov.cn/tongjinianjian/dz2011/cn/html/1008.htm, `ep1b-pboc-lending/`) | the one-year lending rate at each change, 1978-2010 (dated from 1990-01-01) | 2026-12-13 | a state organ's decisions, facts (PRC Copyright Law, article 5); seven lines transcribed into `policy_rates.py` |
+| People's Bank of China's benchmark rates, Fujian Statistical Yearbook 2011 table 10-8 (https://tjj.fujian.gov.cn/tongjinianjian/dz2011/cn/html/1008.htm, `ep1b-pboc-lending/`) | the one-year lending rate at each change, 1978-2010 (dated from 1990-01-01, the 11.34% then in force) | 2026-12-13 | a state organ's decisions, facts (PRC Copyright Law, article 5); six changes transcribed into `policy_rates.py` |
+| Guangdong Provincial Government Gazette 1982 no. 1 (Guofa [1981] 176) and 1985 no. 5 (Guofa [1985] 39), gd.gov.cn (`ep1b-pboc-gd1982/`, `ep1b-pboc-gd1985/`) | the State Council's notices approving the People's Bank's rate reports: working-capital loans 7.20% from the first quarter of 1982 (monthly 6.0 per mille, from 4.2), 7.92% from 1 April 1985 | 2026-12-14 | official documents of a state organ (PRC Copyright Law, article 5) |
+| Hubei Provincial Government Gazette 1988 no. 10 pp. 34-35 and 1989 no. 6 p. 32, hubei.gov.cn (`ep1b-pboc-hubei1988/`, `ep1b-pboc-hubei1989/`) | the People's Bank's notices: the one-year working-capital rate 7.92% to 9% from 1 September 1988, 9% to 11.34% from 1 February 1989 | 2026-12-14 | official documents of a state organ (PRC Copyright Law, article 5) |
 
 Chapter X of HSUS has no text layer; its table was rendered page by page through
 Windows.Data.Pdf and transcribed by eye into `tools/history1900/hsus-x445-x455.tsv`
@@ -53,11 +55,12 @@ Windows.Data.Pdf and transcribed by eye into `tools/history1900/hsus-x445-x455.t
   (1.75%), the instrument it took on 1 January 2000. The other six move 0.
 - ★ **Before a bank's records, its gap** (`PolicyRates.GAP_ANCHOR`, the study's
   call 8): CAD takes the US$'s before March 1935, AUD the pound's before April
-  1976, CNY the US$'s before January 1990; EUR, JPY, GBP and CHF hold their first
+  1976, CNY the US$'s before January 1982; EUR, JPY, GBP and CHF hold their first
   line (BIS 1946, the mark's July 1948) back to 1900. The handover steps, asserted:
-  CAD +1.00, AUD -1.69, CNY +3.09 points (the People's Bank's 11.34% of 1 January
-  1990 over the Fed's 8.25%). Until the review CNY began at the BIS's January
-  1996 with +6.56, a step no decision made (section 7, finding 1).
+  CAD +1.00, AUD -1.69, CNY -5.17 points (the People's Bank's 7.20% of the first
+  quarter of 1982 under the Fed's 12.37%). Until the review CNY began at the BIS's
+  January 1996 with +6.56, a step no decision made (section 7, finding 1, and
+  section 8, delta 2's finding 1).
 - **The US before 1954**: no central bank to November 1914, so New York's prime
   commercial paper, the year's average (X 445); then the FRBNY discount rate, the
   middle of the year's lowest and highest (X 454-455), the highest in 1942-1946
@@ -326,3 +329,33 @@ The orchestrator's rulings, each mended or placed:
    OLDEST_LOADABLE_FORMAT go one past whatever main has when the re-bake lands
    (WD1's branch takes 69, so 70 unless SAVE1 takes it first), with
    SaveFileCheck's one-below-the-floor pair at the old format.
+
+## 8. REV-EP1b's delta 2 (2026-12-14 04:34) and the mends
+
+1. **CNY's record still began on a rate in force** (P1, mended): the Bank's
+   table's first line, 1 January 1990, is the 11.34% set on 1 February 1989
+   (the Hubei Gazette 1989 no. 6, p. 32), so the eleven months before still
+   followed the Fed. ★ The record goes back to the earliest dated change
+   found (a research agent's pass over the State Council's and the Bank's
+   notices in the Guangdong and Hubei gazettes, two quotes checked here against
+   the saved pages): 7.20% from the first quarter of 1982 (Guofa [1981] 176
+   gives the quarter, not the month: taken from January), 7.92% from 1 April
+   1985, 9% from 1 September 1988, 11.34% from 1 February 1989, then the
+   table's changes. No change in 1984 or 1986-87: the 1985 notice calls 7.2%
+   the rate in force, the 1988 one 7.92%. Before 1982 the 5.04% (monthly 4.2
+   per mille) in force in 1981 has no sourced start, so the months are a gap
+   the header names, following the US$'s. InterestAbroadCheck tests every
+   month from January 1982 to October 1997 against the change in force.
+2. **The screens read December's money beside the month's rate** (P1,
+   mended): ★ `NationsMap.MonthMoney` is the one reading of a nation's money
+   in a month: the code (`WorldMoneys.moneyOfNation`, Nations.moneyInMonth at
+   the moneys' own month), its units a US$ and its bank's policy rate, all of
+   that one code. The map's card (MapView), the Partners table's rows and a
+   nation's page (PartnersView) read it, so Ecuador shows the sucre at 25,000
+   a US$ with no policy row to August 2000, then the dollar and the Fed's
+   rate; South Sudan writes SDG to June 2011. WorldMoneysCheck's "the moneys
+   it carries" now compares MonthMoney.of in every Historical nation-month to
+   2025 with the file's own reader (WorldData.moneyAt), not the lookup with
+   itself, and writes the card's rows (NationsMap.figureRows) on both sides of
+   each named switch. The year-only card overloads (GlobeCheck's fixtures)
+   read the year's money, as their javadoc says.

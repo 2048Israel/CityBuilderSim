@@ -1,6 +1,6 @@
-# NationsMap.java - 1,071 lines · 68 methods · 37 constants · model
+# NationsMap.java - 1,101 lines · 72 methods · 37 constants · model
 
-`ham/citybuildersim/NationsMap.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/NationsMap.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > The nations on the map, without the toolkit: the borders simplified and cut to a view, each nation's dot and the name written on its land, what lies
 > under a point, and the card a click opens - everything ui/MapView draws the nations by, as arithmetic a harness can hold (GlobeCheck 9 to 12 and
@@ -32,9 +32,9 @@
 > view, the lines crossing the last box of the city's plane, and the last year's figures and ranks - which are used from the screen's thread alone.
 > It keeps the WorldData it was built from for the exact ownerAt(), so the caller keeps that open.
 
-**Uses:** [Nations](Nations.md) (17), [WorldData](WorldData.md) (13), [EarthProj](EarthProj.md) (9), [GlobeFrame](GlobeFrame.md) (8), [TradeLanes](TradeLanes.md) (3), [Currency](Currency.md) (3), [World](World.md) (2), [PolicyRates](PolicyRates.md) (2), [Formats](Formats.md) (2), [MapFrame](MapFrame.md) (1)
+**Uses:** [Nations](Nations.md) (21), [WorldData](WorldData.md) (13), [EarthProj](EarthProj.md) (9), [GlobeFrame](GlobeFrame.md) (8), [TradeLanes](TradeLanes.md) (4), [PolicyRates](PolicyRates.md) (4), [Currency](Currency.md) (3), [World](World.md) (2), [WorldMoneys](WorldMoneys.md) (2), [Formats](Formats.md) (2), [MapFrame](MapFrame.md) (1)
 
-**Used by (12):** [GlobeCheck](GlobeCheck.md), [MapCheck](MapCheck.md), [MapView](MapView.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [PartnerCallsCheck](PartnerCallsCheck.md), [PartnersCheck](PartnersCheck.md), [PartnersPage](PartnersPage.md), [PartnersView](PartnersView.md), [PriceLevelCheck](PriceLevelCheck.md), [TradeLanes](TradeLanes.md), [UserInterface](UserInterface.md)
+**Used by (13):** [GlobeCheck](GlobeCheck.md), [MapCheck](MapCheck.md), [MapView](MapView.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [PartnerCallsCheck](PartnerCallsCheck.md), [PartnersCheck](PartnersCheck.md), [PartnersPage](PartnersPage.md), [PartnersView](PartnersView.md), [PriceLevelCheck](PriceLevelCheck.md), [TradeLanes](TradeLanes.md), [UserInterface](UserInterface.md), [WorldMoneysCheck](WorldMoneysCheck.md)
 
 ## Sections
 
@@ -46,8 +46,8 @@
 | 503 | THE BORDERS ON THE CITY'S PLANE - only where one crosses the city's ground |
 | 683 | THE NATIONS' DOTS AND LABELS - on the globe |
 | 801 | THE HOVER AND THE CARD |
-| 935 | THE WORDS |
-| 986 | A YEAR'S FIGURES AND RANKS - computed once for a Nations and a year |
+| 965 | THE WORDS |
+| 1016 | A YEAR'S FIGURES AND RANKS - computed once for a Nations and a year |
 
 ## Constants
 
@@ -119,20 +119,20 @@
 | 618 | `private int points, runs` |  |
 | 619 | `private double xmin, ymin, xmax, ymax` |  |
 | 620 | `private boolean open` |  |
-| 996 | `final double[] output, people, head` |  |
-| 997 | `final int[] rankOutput, rankPeople, rankHead` |  |
-| 1031 | `final Nations nations` |  |
-| 1032 | `final int year` |  |
-| 1033 | `final double[] output, people, head` |  |
-| 1034 | `final int[] rankOutput, rankPeople, rankHead` |  |
-| 1035 | `final int[] order` | the nations' numbers, largest output first, ties by number |
-| 1036 | `final String[] names, figures` | the nations' numbers, largest output first, ties by number |
+| 1026 | `final double[] output, people, head` |  |
+| 1027 | `final int[] rankOutput, rankPeople, rankHead` |  |
+| 1061 | `final Nations nations` |  |
+| 1062 | `final int year` |  |
+| 1063 | `final double[] output, people, head` |  |
+| 1064 | `final int[] rankOutput, rankPeople, rankHead` |  |
+| 1065 | `final int[] order` | the nations' numbers, largest output first, ties by number |
+| 1066 | `final String[] names, figures` | the nations' numbers, largest output first, ties by number |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 43 | 1029 | **type** `public final class NationsMap` | The nations on the map, without the toolkit: the borders simplified and cut to a view, each nation's dot and the name written on its land, what lies under a point, and the card a click opens - everything ui/MapView dr... |
+| 43 | 1059 | **type** `public final class NationsMap` | The nations on the map, without the toolkit: the borders simplified and cut to a view, each nation's dot and the name written on its land, what lies under a point, and the card a click opens - everything ui/MapView dr... |
 
 ### THE DIALS (lines 45-147)
 
@@ -203,7 +203,7 @@
 | 773 | 14 | `public Mark dotAt(List<Mark> marks, double sx, double sy)` | The dot under a screen point: the mark whose radius and HIT_SLOP_PX it falls within (the nearest centre wins, then the smaller number); null if none, or if there are no marks. |
 | 792 | 8 | `public int nationAt(GlobeFrame v, List<Mark> marks, double sx, double sy)` | The nation under a screen point: the dot whose radius and HIT_SLOP_PX it falls within (the nearest centre wins, then the smaller number), else the exact owner under the point (the ortho's inverse onto ownerAt()) when ... |
 
-### THE HOVER AND THE CARD (lines 801-934)
+### THE HOVER AND THE CARD (lines 801-964)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -214,35 +214,40 @@
 | 831 | 3 | `public Card card(Nations nations, int nation, int year, double cityLat, double cityLon, double dollarsAUsd)` | A nation's card for a year: its output, people and output a head, each with its rank among the nations; this year's growth and prices; its money and rate, and, when dollarsAUsd (the game dollar's price in US$, D$ a US... |
 | 843 | 3 | `public Card card(Nations nations, int nation, int year, double cityLat, double cityLon, double dollarsAUsd, TradeLanes.YearToDa...` | The same, with the trade of the year so far (WN3: the city's money, thousands, and the tonnes each way): when it is given and the money is not both nothing, three rows follow - BUYS_WORDS, SELLS_WORDS and HAUL_WORDS -... |
 | 852 | 3 | `public Card card(Nations nations, int nation, int year, double cityLat, double cityLon, double dollarsAUsd, TradeLanes.YearToDa...` | The same, with the money's rate this month (WN4: WorldMoneys.rateOfNation(), units a US$): when it is a number above 0 the Its money row shows it and the game dollar's worth of one of it from it, else the year's rate ... |
-| 865 | 12 | `public Card card(Nations nations, int nation, int year, double cityLat, double cityLon, double dollarsAUsd, TradeLanes.YearToDa...` | The same, with the eight central banks' policy rates this month (XR4: Game.getPolicyRates()): when the nation's money is one of the eight (WorldMoneys.EIGHT: the euro for each nation on the euro, the US dollar for eac... |
-| 883 | 15 | `static List<Row> figureRows(Nations nations, int nation, int year, double dollarsAUsd, double monthRate, PolicyRates policy, in...` | The card's figure rows, without the trade rows: GDP, People and GDP a head each with its rank of the count, This year's growth and prices, Its money, and the policy rate where the nation's money is one of the eight (c... |
-| 900 | 5 | `public static String policyWords(double rate)` | A policy rate as the card writes it: a percent to two places, the quarter-points the banks move in, with a true minus: "4.25%", "-0.10%", "0.00%". |
-| 907 | 5 | `static String percent(double share, boolean signed)` | A share as a percent to one decimal ("-" for NaN), with a sign if asked: "+1.6%". |
-| 917 | 7 | `static String moneyWords(Nations.Year y, double dollarsAUsd, double monthRate)` | "CAD 1.37 a US$ . |
-| 925 | 3 | `static String markWords(int mark)` |  |
-| 930 | 4 | `public static String ordinal(int k)` | 1st, 2nd, 3rd, 4th ... |
+| 865 | 4 | `public Card card(Nations nations, int nation, int year, double cityLat, double cityLon, double dollarsAUsd, TradeLanes.YearToDa...` | The same, with the eight central banks' policy rates this month (XR4: Game.getPolicyRates()): when the nation's money is one of the eight (WorldMoneys.EIGHT: the euro for each nation on the euro, the US dollar for eac... |
+| 877 | 18 | **type** `public record MonthMoney(String code, double unitsPerUsd, double policyRate)` | A nation's money in the card's month as the card and the nation's page show it: the code it is on, that money's units a US$ (the moneys' rate where it is a number above 0, else the file's for the year where the year's... |
+| 880 | 4 | `public static MonthMoney of(Nations nations, WorldMoneys moneys, PolicyRates policy, int nation, int gameMonth)` _(in NationsMap.MonthMoney)_ | A city's: the code WorldMoneys.moneyOfNation gives (Nations.moneyInMonth at the game's month where the city has no moneys) and its rate. |
+| 886 | 3 | `static MonthMoney ofYear(Nations.Year y, double monthRate, PolicyRates policy)` _(in NationsMap.MonthMoney)_ | A card drawn for a year with no month (the fixtures' overloads): the year's money, December's, with the rate handed. |
+| 890 | 4 | `private static MonthMoney of(Nations.Year y, String code, double monthRate, PolicyRates policy)` _(in NationsMap.MonthMoney)_ |  |
+| 897 | 11 | `public Card card(Nations nations, int nation, int year, double cityLat, double cityLon, double dollarsAUsd, TradeLanes.YearToDa...` | The same, with the nation's money of the card's month (MonthMoney.of: the map's card in a city, MapView). |
+| 914 | 13 | `static List<Row> figureRows(Nations nations, int nation, int year, double dollarsAUsd, MonthMoney money, int rankOutput, int ra...` | The card's figure rows, without the trade rows: GDP, People and GDP a head each with its rank of the count, This year's growth and prices, Its money, and the policy rate where the nation's money is one of the eight (c... |
+| 929 | 5 | `public static String policyWords(double rate)` | A policy rate as the card writes it: a percent to two places, the quarter-points the banks move in, with a true minus: "4.25%", "-0.10%", "0.00%". |
+| 936 | 5 | `static String percent(double share, boolean signed)` | A share as a percent to one decimal ("-" for NaN), with a sign if asked: "+1.6%". |
+| 946 | 8 | `static String moneyWords(MonthMoney money, double dollarsAUsd)` | "CAD 1.37 a US$ . |
+| 955 | 3 | `static String markWords(int mark)` |  |
+| 960 | 4 | `public static String ordinal(int k)` | 1st, 2nd, 3rd, 4th ... |
 
-### THE WORDS (lines 935-985)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 940 | 1 | `public static String usd(double v)` | US$ as words, the figure as every page writes a sum (Formats.figure(), UX8): "US$2.24T", "US$580B", "US$5.81B", "US$580k". |
-| 943 | 3 | `static String money(String sign, double v)` | Money as words in any sign, as usd() writes the US dollar's: "US$25.0M"; "-" for NaN. |
-| 948 | 3 | `public static String city(double thousands)` | The city's money, given in thousands (the trade's unit), as words: 25,000 is "$25.0M" (the sign put where the city puts it: "25.0M kr"); "-" for NaN. |
-| 953 | 4 | `public static String haulWords(double tonnesOut, double tonnesIn)` | The haul as words: the tonnes sold and the tonnes bought, each as people() writes a count, " t out" and " t in", only those that are more than none; "-" for neither. |
-| 959 | 9 | `public static String people(double v)` | People as words: "1.43B", "41.5M", "390k", "57k" (three significant figures, a trailing ".0" dropped), below a thousand the whole number. |
-| 970 | 6 | `private static String three(double x)` | A number of [1, 1000) to three significant figures with a trailing ".0" dropped; null if it rounds up to 1000. |
-| 978 | 7 | `static String sig3(double v)` | A positive figure to three significant figures: thousands separated from 1,000 ("54,300"), a trailing zero kept from 1 up ("1.30") and dropped under it ("0.86"). |
-
-### A YEAR'S FIGURES AND RANKS - computed once for a Nations and a year (lines 986-1071)
+### THE WORDS (lines 965-1015)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 995 | 33 | **type** `static final class YearFigures` | A year's output, people and output a head for all the nations (index nation - 1), and each one's rank in each: the count of nations strictly larger, plus one (ties share it), a figure that is not a number last. |
-| 999 | 15 | `YearFigures(Nations nations, int year)` _(in NationsMap.YearFigures)_ |  |
-| 1016 | 1 | `private static double key(double v)` _(in NationsMap.YearFigures)_ | A figure as it ranks: NaN last. |
-| 1019 | 8 | `static int[] ranks(double[] v)` _(in NationsMap.YearFigures)_ | The rank of each figure: the count strictly larger, plus one (ties share it); NaN last. |
-| 1030 | 36 | **type** `private static final class Table` | The figures of a year for all the nations, and each one's rank (YearFigures'), with the nations in order of output and each one's label. |
-| 1038 | 27 | `Table(Nations nations, int year)` _(in NationsMap.Table)_ |  |
-| 1067 | 4 | `private Table table(Nations nations, int year)` |  |
+| 970 | 1 | `public static String usd(double v)` | US$ as words, the figure as every page writes a sum (Formats.figure(), UX8): "US$2.24T", "US$580B", "US$5.81B", "US$580k". |
+| 973 | 3 | `static String money(String sign, double v)` | Money as words in any sign, as usd() writes the US dollar's: "US$25.0M"; "-" for NaN. |
+| 978 | 3 | `public static String city(double thousands)` | The city's money, given in thousands (the trade's unit), as words: 25,000 is "$25.0M" (the sign put where the city puts it: "25.0M kr"); "-" for NaN. |
+| 983 | 4 | `public static String haulWords(double tonnesOut, double tonnesIn)` | The haul as words: the tonnes sold and the tonnes bought, each as people() writes a count, " t out" and " t in", only those that are more than none; "-" for neither. |
+| 989 | 9 | `public static String people(double v)` | People as words: "1.43B", "41.5M", "390k", "57k" (three significant figures, a trailing ".0" dropped), below a thousand the whole number. |
+| 1000 | 6 | `private static String three(double x)` | A number of [1, 1000) to three significant figures with a trailing ".0" dropped; null if it rounds up to 1000. |
+| 1008 | 7 | `static String sig3(double v)` | A positive figure to three significant figures: thousands separated from 1,000 ("54,300"), a trailing zero kept from 1 up ("1.30") and dropped under it ("0.86"). |
+
+### A YEAR'S FIGURES AND RANKS - computed once for a Nations and a year (lines 1016-1101)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1025 | 33 | **type** `static final class YearFigures` | A year's output, people and output a head for all the nations (index nation - 1), and each one's rank in each: the count of nations strictly larger, plus one (ties share it), a figure that is not a number last. |
+| 1029 | 15 | `YearFigures(Nations nations, int year)` _(in NationsMap.YearFigures)_ |  |
+| 1046 | 1 | `private static double key(double v)` _(in NationsMap.YearFigures)_ | A figure as it ranks: NaN last. |
+| 1049 | 8 | `static int[] ranks(double[] v)` _(in NationsMap.YearFigures)_ | The rank of each figure: the count strictly larger, plus one (ties share it); NaN last. |
+| 1060 | 36 | **type** `private static final class Table` | The figures of a year for all the nations, and each one's rank (YearFigures'), with the nations in order of output and each one's label. |
+| 1068 | 27 | `Table(Nations nations, int year)` _(in NationsMap.Table)_ |  |
+| 1097 | 4 | `private Table table(Nations nations, int year)` |  |
 

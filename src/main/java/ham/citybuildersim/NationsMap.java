@@ -864,9 +864,40 @@ public final class NationsMap {
      */
     public Card card(Nations nations, int nation, int year, double cityLat, double cityLon, double dollarsAUsd, TradeLanes.YearToDate trade, double monthRate,
             PolicyRates policy) {
+        return card(nations, nation, year, cityLat, cityLon, dollarsAUsd, trade, MonthMoney.ofYear(nations.year(nation, year), monthRate, policy));
+    }
+
+    /**
+     * A nation's money in the card's month as the card and the nation's page show it: the code it is on, that money's units a US$ (the moneys'
+     * rate where it is a number above 0, else the file's for the year where the year's money is this one, else NaN) and its central bank's policy
+     * rate (NaN unless the money is one of the eight and there are policy rates), all three read from the one code.
+     * WHY (EP1b-A's review, delta 2): the code and the policy came from the year's money, December's, beside the month's rate, so Ecuador showed
+     * US$ and the Fed's rate while a unit was valued at the sucre's to August 2000, and South Sudan wrote Sudan's pound as SSP to June 2011.
+     */
+    public record MonthMoney(String code, double unitsPerUsd, double policyRate) {
+
+        /** A city's: the code WorldMoneys.moneyOfNation gives (Nations.moneyInMonth at the game's month where the city has no moneys) and its rate. */
+        public static MonthMoney of(Nations nations, WorldMoneys moneys, PolicyRates policy, int nation, int gameMonth) {
+            String code = moneys != null ? moneys.moneyOfNation(nation) : nations.moneyInMonth(nation, WorldMoneys.monthIndex(gameMonth));
+            return of(nations.year(nation, Nations.yearOf(gameMonth)), code, moneys == null ? Double.NaN : moneys.rate(code), policy);
+        }
+
+        /** A card drawn for a year with no month (the fixtures' overloads): the year's money, December's, with the rate handed. */
+        static MonthMoney ofYear(Nations.Year y, double monthRate, PolicyRates policy) {
+            return of(y, y.money(), monthRate, policy);
+        }
+
+        private static MonthMoney of(Nations.Year y, String code, double monthRate, PolicyRates policy) {
+            double rate = monthRate > 0 && !Double.isInfinite(monthRate) ? monthRate : code != null && code.equals(y.money()) ? y.rateToUsd() : Double.NaN;
+            return new MonthMoney(code, rate, policy == null || code == null ? Double.NaN : policy.rate(code));
+        }
+    }
+
+    /** The same, with the nation's money of the card's month (MonthMoney.of: the map's card in a city, MapView). */
+    public Card card(Nations nations, int nation, int year, double cityLat, double cityLon, double dollarsAUsd, TradeLanes.YearToDate trade, MonthMoney money) {
         Table t = table(nations, year);
         int i = nation - 1;
-        List<Row> rows = new ArrayList<>(figureRows(nations, nation, year, dollarsAUsd, monthRate, policy, t.rankOutput[i], t.rankPeople[i], t.rankHead[i]));
+        List<Row> rows = new ArrayList<>(figureRows(nations, nation, year, dollarsAUsd, money, t.rankOutput[i], t.rankPeople[i], t.rankHead[i]));
         if (trade != null && (trade.exports() > 0 || trade.imports() > 0)) {
             rows.add(new Row(BUYS_WORDS, city(trade.exports()), ""));
             rows.add(new Row(SELLS_WORDS, city(trade.imports()), ""));
@@ -880,8 +911,7 @@ public final class NationsMap {
      * and the policy rate where the nation's money is one of the eight (card()'s rows 1-5/6, which it calls). Static and given the three ranks, so that
      * a nation's page (PartnersView.nation(), WN6) writes the very rows the map card does and ranks by the same YearFigures; see card() for the words.
      */
-    static List<Row> figureRows(Nations nations, int nation, int year, double dollarsAUsd, double monthRate, PolicyRates policy,
-            int rankOutput, int rankPeople, int rankHead) {
+    static List<Row> figureRows(Nations nations, int nation, int year, double dollarsAUsd, MonthMoney money, int rankOutput, int rankPeople, int rankHead) {
         Nations.Year y = nations.year(nation, year);
         String of = " of " + nations.count();
         List<Row> rows = new ArrayList<>();
@@ -890,9 +920,8 @@ public final class NationsMap {
         rows.add(new Row("GDP a head", "US$" + sig3(y.outputPerHead()) + markWords(Math.min(y.outputMark(), y.peopleMark())), ordinal(rankHead) + of));
         double growth = Math.expm1(nations.growth(nation, year)), prices = y.inflation();
         rows.add(new Row("This year", Double.isNaN(growth) && Double.isNaN(prices) ? "-" : percent(growth, true) + " real · " + percent(prices, false) + " prices", ""));
-        rows.add(new Row("Its money", moneyWords(y, dollarsAUsd, monthRate), ""));
-        double policyRate = policy == null || y.money() == null ? Double.NaN : policy.rate(y.money());
-        if (Double.isFinite(policyRate)) rows.add(new Row(POLICY_WORDS, policyWords(policyRate), ""));
+        rows.add(new Row("Its money", moneyWords(money, dollarsAUsd), ""));
+        if (Double.isFinite(money.policyRate())) rows.add(new Row(POLICY_WORDS, policyWords(money.policyRate()), ""));
         return rows;
     }
 
@@ -912,14 +941,15 @@ public final class NationsMap {
 
     /**
      * "CAD 1.37 a US$ . CAD 1 = $0.86", the second part only if the game dollar's price is known; for the dollar itself "the US dollar . US$1 = $1.16".
-     * The rate is monthRate (this month's, WN4) where that is a number above 0, else the year's from the file.
+     * The code and the rate are the month's money's (MonthMoney: this month's rate, WN4, else the year's from the file where the money is the year's).
      */
-    static String moneyWords(Nations.Year y, double dollarsAUsd, double monthRate) {
+    static String moneyWords(MonthMoney money, double dollarsAUsd) {
         boolean known = dollarsAUsd > 0 && !Double.isInfinite(dollarsAUsd);
-        if (Nations.DOLLAR.equals(y.money())) return "the US dollar" + (known ? " · US$1 = " + Currency.writing().write(sig3(dollarsAUsd)) : "");
-        double rate = monthRate > 0 && !Double.isInfinite(monthRate) ? monthRate : y.rateToUsd();
-        if (!(rate > 0) || Double.isInfinite(rate)) return y.money() == null ? "-" : y.money();
-        return y.money() + " " + sig3(rate) + " a US$" + (known ? " · " + y.money() + " 1 = " + Currency.writing().write(sig3(dollarsAUsd / rate)) : "");
+        String code = money.code();
+        if (Nations.DOLLAR.equals(code)) return "the US dollar" + (known ? " · US$1 = " + Currency.writing().write(sig3(dollarsAUsd)) : "");
+        double rate = money.unitsPerUsd();
+        if (!(rate > 0) || Double.isInfinite(rate)) return code == null ? "-" : code;
+        return code + " " + sig3(rate) + " a US$" + (known ? " · " + code + " 1 = " + Currency.writing().write(sig3(dollarsAUsd / rate)) : "");
     }
 
     static String markWords(int mark) {
