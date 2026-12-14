@@ -896,3 +896,24 @@ The staffing bound used to count diploma and university workers even when the pr
 | Month 228 Filling Station | 1,545,803 | 262 | 0 |
 
 The month 227 Bottling Plant search fell from 35.187 s to 4.495 ms in the same scratch state. The compact test runs in NewUnitCheck. The native and mixed control logs are in target/SCH1-R8-stations.
+
+### Which orders the lenders could actually cover
+
+The paid-invoice bound now accounts for the local stock the builder can draw, the import remainder, the cheapest applicable ground and the loan fee. For an order with a fixed fit, BuildingManager bounds its domestic and foreign costs over each interval using the standing construction book. The interval calculation includes only costs every size in it must incur. BusinessDebtManager supplies a floor on the project rate. Game.Slices excludes a range only when even its most favourable earnings cannot pay those costs. Quantity-dependent equipment, unavailable bounds and signed releases still go through the exact gate.
+
+★ The weighted share of construction work is an interval bound only. A site with unusually large preparation costs can finish a larger order sooner than a smaller one. In a fixed-profit counterexample a direct search accepts 29 while a binary search on the weighted wait returns zero. The fixed-profit branch therefore keeps its original monotone wait floor. FoodProcessing bounds the local sale, export sale, input costs and VAT at the favourable ends of the interval. It rounds at the scale of the gross amounts before subtracting them. Materials uses a tighter ceiling only when the actual recipe sells building materials alone, has no inputs and cannot earn a better price by exporting. A higher export price triggers exact evaluation.
+
+| Frozen native order | Before | After | Result |
+| --- | ---: | ---: | --- |
+| Month 228 Bottling Plant, earnings candidates | 272,563 | 262 | 1,510,765 cleared the earnings test |
+| Same order, lender attempts | 13,633 | 2 | Same funded order and account balances |
+| Month 231 Convenience Store, lender attempts | 77,422 | 2 | 630,217 stores funded |
+| Month 230 Construction Materials Plant, earnings candidates | 60,873 | 29 | 1,211,088 cleared the earnings test and 1,121,640 were funded |
+
+All six played months matched their previous population and treasury values to the bit. A 96-store fixture had no cheap local building materials and a finite loan facility. Both the native purchase and an exhaustive search funded eight stores for the same principal. Funding attempts fell from 71 to two. The guarded Materials check compared 49 prefixes around the actual crossing against fresh exact searches. The two branches of ScaleCheck went from 903 and 5,265 ms median on the first R8 named run to 90 and 89 ms on f680a9e42. The second branch's maximum of 286,196 exact private probes fell to 264. See target/SCH1-scale-R8 and target/SCH1-R8-costcap-final-ScaleCheck.log.
+
+### Named checks on the reviewed changes
+
+The first box selection ran 30 harnesses. It found the sub-cent fitting receipt and the carried-machinery forecast and accounting cases above. Both were fixed and the eight-harness receipts selection passed, including FittingCheck, FitoutCheck, FleetOrderSweepCheck, OpeningOrderCheck, ResearchCheck, PrizeCheck, LicenceFeesCheck and ElectrolyserCheck. The final 16-harness selection ran in 138 s, with 14 passing outright. OrderDoorCheck retained the existing CKP1 private-landlord fixture. Its new 96-store funding and loan assertions passed. Village1900Check retained three changed played outcomes and one existing FS11 rent comparison. Its road setup now passed, as did SaveFileCheck including LE1. The three played observations remain visible for the single fixture round after the 80. The tree compiled and --fast reported zero firm Stale findings. See target/SCH1-R8-final-named-suite.txt, target/SCH1-R8-receipts-suite.txt and target/SCH1-R8-costcap-final-suite.txt.
+
+The final cash-handling and funding changes on 54dcf9725 reproduced the 2e284a395 village trace. Across both founders, all 24,330 lines matched apart from the two scratch setup paths. The treasury journals, revenue and expense files and LE1 results matched byte for byte. The subsequent search changes were checked against the exhaustive native purchase law on the cases above.
