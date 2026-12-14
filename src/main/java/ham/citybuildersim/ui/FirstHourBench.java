@@ -550,6 +550,9 @@ public final class FirstHourBench {
     public int tourIndex() throws Exception { return read(() -> ui.tour.index()); }
     public int tourCount() throws Exception { return read(() -> ui.tour.count()); }
 
+    /** The room the screen leaves a window (its visual bounds), which the window's least size is clamped to. */
+    public double[] screenRoom() throws Exception { return read(() -> { javafx.geometry.Rectangle2D v = javafx.stage.Screen.getPrimary().getVisualBounds(); return new double[] {v.getWidth(), v.getHeight()}; }); }
+
     /** The window's size, as the scene has it. */
     public double[] windowSize() throws Exception { return read(() -> new double[] {ui.windowStack.getWidth(), ui.windowStack.getHeight()}); }
 

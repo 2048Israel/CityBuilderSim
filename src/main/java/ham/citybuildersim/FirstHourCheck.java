@@ -2,6 +2,7 @@ package ham.citybuildersim;
 
 import ham.citybuildersim.ui.FirstHourBench;
 import ham.citybuildersim.ui.Palette;
+import ham.citybuildersim.ui.UserInterface;
 
 import javafx.scene.input.KeyCode;
 
@@ -59,10 +60,9 @@ import java.util.Set;
  *      the map's key at the clock's play, back at the goal once the window lets it show), its title, words, chips, dots and buttons are drawn whole
  *      inside the window, and neither Space nor a press or the wheel on the page beneath changes anything; the card is placed
  *      again when the window is resized, automatic building's control scrolled in where a short window over a long advice
- *      list leaves it wholly below the page's view; the tour can always go on: in windows shrunk to 800 x 600, 1024 x 640,
- *      640 x 480, 400 x 300 and an odd size leaving a sliver of a rail button, with automatic building off and on, every
- *      card's controls lie wholly in the window under their own middles, a ring is drawn only where its opening's middle is
- *      wholly in the window and, but at 400 x 300 (where the card's body lets the press through), off the card, and a press by
+ *      list leaves it wholly below the page's view; the tour can always go on: in the least window (960 x 540, no smaller) and windows of
+ *      1024 x 640, 1280 x 720 and an odd 1100 x 620, with automatic building off and on, every card's controls lie wholly in
+ *      the window under their own middles, a ring's opening has its middle off the card, and a press by
  *      coordinates there or on the main button moves the tour on (REV-TOUR2 deltas 9 and 10). Automatic building's card carries the real switch, off by default: Turn it on (and Enter, section 8's)
  *      turns it on through AutoBuilder.setOn with its decision, I'll build it myself (and Right, section 8's) leaves it off,
  *      the switch turns it either way and a right-click neither way (a double-click once, section 8's), a city with it on already is told so, and nothing else
@@ -130,20 +130,14 @@ public class FirstHourCheck {
     /** How long a bench's founding page is left to show it opens as it was (ms): long enough for the quick start's worker to have answered, were it to run. */
     static final long BENCH_QUIET_MS = 3_000;
 
-    /** A window too short for automatic building's card to show at the top of Build: its control lies wholly below the page's view until the tour scrolls it in (REV-TOUR2 2). */
-    static final double[] SHORT = {1536, 460};
+    /** A window too short for automatic building's card to show at the top of Build, as short as the window is let be: its control lies wholly below the page's view until the tour scrolls it in (REV-TOUR2 2; 460 tall until the window had a least). */
+    static final double[] SHORT = {1536, UserInterface.LEAST_HIGH};
 
-    /**
-     * Windows a player may shrink the game to, the tour walked in each by a press in every ring's opening (REV-TOUR2 delta 9): the page
-     * wider than the window, its sides out of it; at the last, no room beside Build's list for the card, which lies over the list.
-     */
-    static final double[][] SMALL = {{800, 600}, {1024, 640}, {640, 480}};
+    /** The least window the game is let be (UserInterface's: 1080p at 200%), where the page is wider than the window and its sides out of it. */
+    static final double[] LEAST = {UserInterface.LEAST_WIDE, UserInterface.LEAST_HIGH};
 
-    /** A window too small for any place to leave the middle of a ring's opening free of the card: the press goes through the card's body. */
-    static final double[] TINY = {400, 300};
-
-    /** The odd window's height, and how much of the borrow card's rail button its width leaves in the window (px): a sliver (REV-TOUR2 delta 10). */
-    static final double ODD_HIGH = 501, SLIVER = 2;
+    /** Windows a player may shrink the game to above the least, the last an odd one: the tour walked in each and in LEAST by presses alone (REV-TOUR2 delta 10). */
+    static final double[][] SMALL = {{1024, 640}, {1280, 720}, {1100, 620}};
 
     /** The least window the main menu's column must fit in a city, with Record and Replay and the tutorial's row (TOUR2). */
     static final double[] MENU_LEAST = {1280, 720};
@@ -151,8 +145,6 @@ public class FirstHourCheck {
     /** How long the city in that window has stood unbuilt (months): its advice list long enough to put automatic building's card under the fold (REV-TOUR2 2). */
     static final int FOLD_MONTHS = 36;
 
-    /** A window narrower than the offer's row, which the window lets a player make: the window has no least width (REV-TOUR2 6). */
-    static final double[] NARROW = {600, 760};
 
     /** How many presses a held key sends before it is let go, in the fixtures for a key held down (the keyboard's repeat, REV-TOUR2 4). */
     static final int HELD_PRESSES = 3;
@@ -867,12 +859,12 @@ public class FirstHourCheck {
             check(at + ": Space under the offer runs no clock", !b.running() && b.offerUp() && g.getMonth() == Game.FOUNDING_MONTH);
             picture(b, "offer", size);
             if (size == WINDOWS[0]) {
-                // A window narrower than the offer's row: the offer stands inside it, its buttons under its words and whole (REV-TOUR2 6).
-                quietly(() -> { b.resize(NARROW[0], NARROW[1]); return null; });
-                b.until(10_000, () -> b.windowSize()[0] == NARROW[0] && b.windowSize()[1] == NARROW[1]);
+                // The least window: the offer stands inside it, its buttons whole (REV-TOUR2 6; at 600 x 760 until the window had a least).
+                quietly(() -> { b.resize(LEAST[0], LEAST[1]); return null; });
+                b.until(10_000, () -> b.windowSize()[0] == LEAST[0] && b.windowSize()[1] == LEAST[1]);
                 FirstHourBench.Stand thin = b.stand();
                 double[] small = b.windowSize();
-                check((int) NARROW[0] + " x " + (int) NARROW[1] + ", narrower than the offer's row: the offer stands inside the window, its two buttons whole and nothing cut short",
+                check((int) LEAST[0] + " x " + (int) LEAST[1] + ", the least window: the offer stands inside the window, its two buttons whole and nothing cut short",
                         inside(thin.card(), small, FirstHourBench.cardMargin()) && thin.faults().isEmpty() && thin.buttons().equals(List.of(FirstHour.SKIP, FirstHour.TAKE)),
                         "card " + java.util.Arrays.toString(thin.card()) + " in " + java.util.Arrays.toString(small) + ", " + thin.buttons() + ", " + thin.faults());
                 quietly(() -> { b.resize(size[0], size[1]); return null; });
@@ -1354,30 +1346,27 @@ public class FirstHourCheck {
     }
 
     /**
-     * The tour can always go on, the class check of REV-TOUR2 delta 10: walked by presses alone in each of SMALL's windows, TINY and an
-     * odd one (ODD_HIGH tall, as wide as leaves SLIVER px of the borrow card's rail button in the window), from its first card in both
-     * of automatic building's states, set afresh for each. At every card every control lies wholly in the window, under its own middle
-     * by the scene's picking, and nothing on the card runs past the window or is cut short; a ring is drawn only where the middle of
-     * its opening is wholly in the window, and there, but at TINY, off the card; and a press by coordinates, in that middle or on the
-     * card's main button where it has no ring, moves the tour on. Nothing is pressed by Button.fire().
+     * The tour can always go on, the check of REV-TOUR2 delta 10: walked by presses alone in LEAST and each of SMALL's windows, from its
+     * first card in both of automatic building's states, set afresh for each. At every card every control lies wholly in the window,
+     * under its own middle by the scene's picking, and nothing on the card runs past the window or is cut short; the middle of a ring's
+     * opening is off the card and a press there lands in it; and a press by coordinates, there or on the card's main button where it
+     * has no ring, moves the tour on. Nothing is pressed by Button.fire(). First, the window is asked for less than its least.
      */
     static void smallWindows(FirstHourBench b, Game g) throws Exception {
-        List<double[]> sizes = new ArrayList<>(List.of(SMALL));
-        sizes.add(TINY);
-        String borrow = FirstHour.cards(g).stream().filter(c -> FirstHour.BORROW_CARD.equals(c.id())).findFirst().map(FirstHour.Card::control).orElse(null);
-        List<String> faults = new ArrayList<>(), tiny = new ArrayList<>(), walkedAt = new ArrayList<>();
+        List<double[]> sizes = new ArrayList<>(List.of(LEAST));
+        sizes.addAll(List.of(SMALL));
+        double[] room = b.screenRoom(), least = {Math.min(LEAST[0], room[0]), Math.min(LEAST[1], room[1])};
+        quietly(() -> { b.resize(least[0] - 160, least[1] - 90); return null; });
+        double[] got = b.windowSize();
+        check("the window goes no smaller than its least: asked for " + (int) (least[0] - 160) + " x " + (int) (least[1] - 90) + ", it is " + (int) least[0] + " x " + (int) least[1]
+                + " (UserInterface's " + (int) LEAST[0] + " x " + (int) LEAST[1] + ", or the screen's room where smaller)", Math.abs(got[0] - least[0]) < .5 && Math.abs(got[1] - least[1]) < .5, java.util.Arrays.toString(got));
+        List<String> faults = new ArrayList<>(), walkedAt = new ArrayList<>();
         int walked = 0, ringed = 0;
-        for (int k = 0; k < sizes.size(); k++) {
-            double[] size = sizes.get(k);
+        for (double[] size : sizes) {
             String at = (int) size[0] + " x " + (int) size[1];
             walkedAt.add(at);
             quietly(() -> { b.clock(false, 0); b.resize(size[0], size[1]); return null; });
             b.until(10_000, () -> b.windowSize()[0] == size[0] && b.windowSize()[1] == size[1]);
-            if (k == 0) {
-                double[] rail = borrow == null ? null : b.laidBoxOf(borrow);
-                if (rail == null) faults.add("no odd window: the borrow card's control " + borrow + " is not laid");
-                else sizes.add(new double[] {Math.round(size[0] + 2 * (SLIVER - (rail[0] + rail[2]))), ODD_HIGH});
-            }
             for (boolean auto : new boolean[] {false, true}) {
                 quietly(() -> { b.tourFromStart(auto); return null; });
                 int n = b.tourCount();
@@ -1398,14 +1387,10 @@ public class FirstHourCheck {
                     double[] r = st.ring(), press;
                     if (r != null) {
                         ringed++;
-                        double[] m = middleOf(r);
                         press = new double[] {r[0] + r[2] / 2, r[1] + r[3] / 2};
                         String lands = st.ringLands();
-                        if (m[0] < 0 || m[1] < 0 || m[0] + m[2] > size[0] || m[1] + m[3] > size[1]) faults.add(where + ": a ring whose opening's middle is not wholly in the window " + java.util.Arrays.toString(r));
-                        else if (!FirstHourBench.tourLayerId().equals(lands) || coversMiddle(st.card(), r)) {
-                            if (size == TINY) tiny.add(where);
-                            else faults.add(where + ": the ring's middle under the card, on " + lands);
-                        }
+                        if (!FirstHourBench.tourLayerId().equals(lands) || coversMiddle(st.card(), r))
+                            faults.add(where + ": a press at the ring's middle lands on " + lands + (coversMiddle(st.card(), r) ? ", the card over it" : "") + " " + java.util.Arrays.toString(r));
                     } else if (mainBox != null) {
                         press = new double[] {mainBox[0] + mainBox[2] / 2, mainBox[1] + mainBox[3] / 2};
                     } else {
@@ -1420,9 +1405,8 @@ public class FirstHourCheck {
                 }
             }
         }
-        check("fixture: at " + (int) TINY[0] + " x " + (int) TINY[1] + " no place leaves the middle of a ring's opening free, so the card lies over it", !tiny.isEmpty(), "covered at " + tiny);
         check("the tour can always go on: in " + walkedAt + ", with automatic building off and on, at every card (" + walked + ", " + ringed + " ringed) every control lies wholly in the window under"
-                        + " its own middle, nothing runs past the window or is cut short, a ring's opening has its middle wholly in the window and, but at the smallest, off the card, and a press"
+                        + " its own middle, nothing runs past the window or is cut short, a ring's opening has its middle off the card, and a press"
                         + " by coordinates in that middle, or on the main button where there is no ring, moves the tour on",
                 faults.isEmpty() && walked == walkedAt.size() * 2 * FirstHour.cards(g).size() && ringed > 0,
                 faults.size() + " faults: " + faults.subList(0, Math.min(6, faults.size())));
