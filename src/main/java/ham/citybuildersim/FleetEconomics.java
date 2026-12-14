@@ -75,10 +75,6 @@ final class FleetEconomics {
         return total;
     }
 
-    double gross(Recipes.Prices prices) {
-        return gross(prices, before, after);
-    }
-
     double gross(Recipes.Prices prices, State beforeAssets, State afterAssets) {
         double value = RecipeChanges.valueBeforePayroll(game, template, afterAssets, prices)
                 - RecipeChanges.valueBeforePayroll(game, template, beforeAssets, prices);

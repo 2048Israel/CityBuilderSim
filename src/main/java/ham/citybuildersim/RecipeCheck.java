@@ -928,8 +928,9 @@ public class RecipeCheck {
                 EquipmentFit.verdict(g, stack, other).gain() == 0 && EquipmentFit.verdict(g, stack, other).kind() == EquipmentFit.Kind.NOT_YET);
 
         // A piece that ends a form keeps its form's gain, though a recipe needs it.
-        BuildingsTemplate industrial = template(g, "Industrial Bakery");
         BuildingsStacks drives = stack(g, "Industrial Bakery");
+        List<RecipeChange> driveChanges = drives.getBuilding().getRecipeChanges();
+        BuildingsTemplate industrial = template(g, "Industrial Bakery");
         Recipe id = Recipe.topLevelOf(industrial);
         industrial.setRecipes(List.of(id, like(id, "ovens", "1900", DRIVE, 3, 1, -1, -1, -1)));
         Equipment drive = industrial.getEquipment(DRIVE);
@@ -939,6 +940,49 @@ public class RecipeCheck {
         near("a piece that ends a form keeps its form's gain: the drive's verdict is the steam coal saved at the city's price of coal, not the recipe's",
                 EquipmentFit.verdict(g, drives, drive).gain(), EquipmentFit.steamGain(industrial, coal, power), 1e-9);
         check("...which differs from the recipe's gain", Math.abs(EquipmentFit.verdict(g, drives, drive).gain() - Recipes.gainOf(g, industrial)) > 1e-6);
+
+        // Exercise the drive's own catalogue crew change and the separate posts the synthetic ovens add.
+        industrial.setRecipeChanges(driveChanges);
+        int ordinary = JobType.NO_DIPLOMA.ordinal(), diploma = JobType.DIPLOMA.ordinal();
+        industrial.setRecipes(List.of(id, like(id, "ovens", "1900", DRIVE, 3, 1, id.getJobs(JobType.NO_DIPLOMA) + 4, -1, -1)));
+        double[] wages = g.getEconomyManager().getWageRates();
+        wages[ordinary] = 10;
+        wages[diploma] = 20;
+        g.getEconomyManager().updateWages(wages, new long[wages.length]);
+        long off = drives.getUnfitted(DRIVE);
+        long[] steam = driveCrew(g, drives, off);
+        long[] electric = driveCrew(g, drives, off - 1);
+        check("fixture: the drive shifts posts to the higher-paid diploma grade and the ovens add posts",
+                off == drives.getQuantity() && electric[diploma] > steam[diploma]
+                        && electric[ordinary] + electric[diploma] > steam[ordinary] + steam[diploma],
+                java.util.Arrays.toString(steam) + " to " + java.util.Arrays.toString(electric));
+        double fuel = EquipmentFit.steamGain(industrial, coal, power);
+        double refit = fuel + payrollSaved(steam, electric, wages);
+        driveCrew(g, drives, off);
+        near("the installed drive's verdict includes its fleet payroll and steam savings", EquipmentFit.verdict(g, drives, drive).gain(), refit, 1e-9);
+        double research = ResearchView.equipment(g, industrial.getSector()).stream()
+                .filter(row -> row.template() == industrial && row.piece() == drive).findFirst().orElseThrow().verdict().gain();
+        near("the research panel quotes the same installed drive", research, refit, 1e-9);
+
+        drives.addQuantity(1);
+        long[] openingSteam = driveCrew(g, drives, off + 1);
+        long[] openingElectric = driveCrew(g, drives, off);
+        drives.removeQuantity(1);
+        driveCrew(g, drives, off);
+        near("the new building's drive quotes steam and the payroll change on the expanded fleet",
+                EquipmentFit.verdictForNew(g, industrial, drive).gain(), fuel + payrollSaved(openingSteam, openingElectric, wages), 1e-9);
+    }
+
+    private static long[] driveCrew(Game g, BuildingsStacks fleet, long unfitted) {
+        fleet.setUnfitted(DRIVE, unfitted);
+        quietly(() -> HistoricalRecipeCheck.run(g));
+        return g.getBuildingManager().getJobArrayByName(fleet.getBuilding().getName());
+    }
+
+    private static double payrollSaved(long[] before, long[] after, double[] wages) {
+        double saved = 0;
+        for (int i = 0; i < before.length; i++) saved += (before[i] - after[i]) * wages[i];
+        return saved;
     }
 
     /* ============================ 7. save and load ============================ */

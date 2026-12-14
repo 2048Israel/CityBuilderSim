@@ -345,7 +345,7 @@ public final class RecipeChanges {
         FleetEconomics.State before = FleetEconomics.installed(stack, ids);
         FleetEconomics.State after = before.withMissing(piece.getId(), before.missing(piece.getId()) - 1);
         FleetEconomics change = new FleetEconomics(game, t, before, after);
-        return change.gross(prices) - (net ? change.royalty() : 0);
+        return fittingGross(t, piece, change, prices, before, after) - (net ? change.royalty() : 0);
     }
 
     /** The whole actual production fleet's benefit from the pieces it really has. */
@@ -359,7 +359,20 @@ public final class RecipeChanges {
     static double fleetGain(Game game, BuildingsTemplate t, Equipment piece, FleetEconomics.State with, Recipes.Prices prices) {
         if (with.missing(piece.getId()) == with.quantity()) return 0;
         FleetEconomics.State without = with.withMissing(piece.getId(), with.quantity());
-        return new FleetEconomics(game, t, without, with).gross(prices);
+        FleetEconomics change = new FleetEconomics(game, t, without, with);
+        return fittingGross(t, piece, change, prices, without, with);
+    }
+
+    /** R1d values the end of steam on the same process. Payroll still prices the crews the fleet will actually post. */
+    private static double fittingGross(BuildingsTemplate t, Equipment piece, FleetEconomics change, Recipes.Prices prices,
+                                       FleetEconomics.State beforeAssets, FleetEconomics.State afterAssets) {
+        if (piece.getEnds() == Equipment.Form.STEAM && piece.getId().equals(t.recipePieceId())) {
+            String steamProcess = beforeAssets.recipes()[1];
+            String[] assets = {steamProcess, steamProcess};
+            beforeAssets = new FleetEconomics.State(beforeAssets.quantity(), beforeAssets.unfitted(), assets);
+            afterAssets = new FleetEconomics.State(afterAssets.quantity(), afterAssets.unfitted(), assets);
+        }
+        return change.gross(prices, beforeAssets, afterAssets);
     }
 
     static double netGainForSet(Game game, BuildingsTemplate t, Equipment piece, java.util.Set<String> fitted,
@@ -387,7 +400,7 @@ public final class RecipeChanges {
         FleetEconomics change = new FleetEconomics(game, t, before, after);
         FleetEconomics.State empty = new FleetEconomics.State(0, Map.of(), ids);
         // A lot has its own prerequisites even when the older buildings lack them.
-        double gross = change.gross(prices, empty.withOpening(offBefore, count), empty.withOpening(offAfter, count));
+        double gross = fittingGross(t, piece, change, prices, empty.withOpening(offBefore, count), empty.withOpening(offAfter, count));
         return (gross - (net ? change.royalty() : 0)) / count;
     }
 
