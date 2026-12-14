@@ -4309,8 +4309,9 @@ final class PolicyScreen {
                 : (gain < 0 ? "a loss of " : "a gain of ") + money(Math.abs(gain));
         String tail = ", " + capitalFromTo(g.getBank().bindingRatio(), g.bankRatioAfterHoldingsMove(plan));
         return plan.centralBankBuys()
-                ? "At the next press the commercial bank gives up " + money(plan.face()) + " of its paper to it: " + shown + " on what it carries" + tail
-                : "At the next press the commercial bank takes " + money(plan.face()) + " of paper from it at the market: " + shown + " against what that paper is carried at" + tail;
+                ? "At the next press the commercial bank gives up " + plan.buyWords(money(plan.face())) + ": " + shown + " on what it carries" + tail
+                : "At the next press the commercial bank takes " + plan.saleWords(money(plan.face())) + ": " + shown
+                        + " against what that paper is carried at" + tail;
     }
 
     /** The commercial bank's capital ratio before and after a trade of the city's paper, in words: "its capital ratio from 14.1% to 12.3%" (ASH3; Bank.bindingRatio(), the one its tab shows). */
