@@ -1,10 +1,10 @@
-# gate of Merge batch/MSC1: faster saves and loads for large maps, 0.9.332
+# gate of Merge batch/GM1: from parked 2026-12-13 (the parked file's "one way more": WRS2 parked, its lane free, none of the 12 able to start in it; his six did not fit: EP1b and FM2 wait on WD1, XC1 and RW1 under desk-chat's studies, CFW1 on SAVE1's and SVS1's save files, CT1 UI-wide across KAN1's): gold's money, two findings of FB14: the start-on-gold box opens M0 under zero (every preset founded on gold the default way goes under from month 161-163, as the bank's coupons, principal and window retire uncapped once the gold's sales have retired M0; never off the box, never the 1900 way), and GD4's mint (goldMintedLifetime) is not a term of the equity identity, 0.9.334
 # date: 2026-12-14
 # earth-2.bin: named
-# selection: the whole suite - the simulation: CityMap.java, MapSiteHistory.java
+# selection: the whole suite - the simulation: CentralBank.java, Game.java
 # nightly: 2026-12-13 03:36 0.9.324 97870b40e 4,000 months: OK in 476 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-13-97870b40e-cH9hFDFl
-# suite: 315 harnesses run in 1933s: 304 passed, 11 failed
-# cost: on box: month 13.03 yardsticks (main 12.97, +0.5%), +0.3% at matched load (main scaled to 12.99, the yardstick 6.15 ms against 6.12), 80.1 ms (main 79.4, +0.9%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.9 s a harness (main 28.4, -1.7%), 8621 s summed, 1933 s wall
+# suite: 310 harnesses run in 1950s: 299 passed, 11 failed
+# cost: on box: month 13.51 yardsticks (main 13.03, +3.7%), +4.1% at matched load (main scaled to 12.97, the yardstick 6.06 ms against 6.15), 81.9 ms (main 80.1, +2.2%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.0 s a harness (main 27.9, -3.4%), 8328 s summed, 1950 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
