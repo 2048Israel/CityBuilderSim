@@ -37,6 +37,18 @@ Departures from his picture (the picture is the start, not law):
   figures do.
 - A band's own rate is "College wage tax" in the tray (a band has no possessive
   that reads), a sector's "Construction's sales tax".
+- Farmland's relief keeps its card between YOUR TAXES and OTHER DUTIES, where
+  its one dial stands (the Land office's farmland line opens it); his picture
+  has none there.
+- "By sector ›" is a grey stepper, as the rows' − and + are; his picture
+  outlines it in the accent.
+- The together row has the coin, the Taxes tile's icon, so the five rows line
+  up; his picture's row has none.
+- Left as it is: a row's door opens Who pays as a page of its own, so at
+  1280 x 720 with a change staged the panel goes back to its top and the
+  marked row (Property's, Wage's) can stand out of view - every page opens at
+  its top (KP6's page scope), the Promises list's doors too; keeping the
+  scroll across two page scopes is more than a line or two.
 
 ## cost
 No played months, and no new section. PolicyPagesCheck's sections 3 and 4 grew

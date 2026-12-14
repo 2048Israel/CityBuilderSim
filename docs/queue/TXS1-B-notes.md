@@ -118,6 +118,17 @@ OTHER DUTIES. YOUR TAXES replaces THE TAKE, LAST MONTH (its bar) and THE RATES
    it. The together reading is the model's (2).
 5. Kept, as the review says: the 100 px floor.
 
+## REV-TXS1-B-c on 3721d9cac: SHIP, three P2s
+
+1. The together card, opened while the three have parted (applied or
+   staged), read Profit's rate on its dial: it says "three rates" until moved
+   (`ladder.idle`, as the schools' card does). PolicyPagesCheck 4 asserts it.
+2. The departures it named are in the ship file (the farmland card, the grey
+   "By sector ›", the together row's coin). NET says "a month", no longer
+   "a month at 15.00%" under the city's 15.00%.
+3. Left: a row's door opens Who pays at its top (KP6's page scope); the ship
+   file says so.
+
 ## Checks
 
 - PolicyPagesCheck 4, `stagedAcross` (the young town, the review's five as a
