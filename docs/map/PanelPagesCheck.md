@@ -1,6 +1,6 @@
 # PanelPagesCheck.java - 4,177 lines · 113 methods · 29 constants · harnesses
 
-`ham/citybuildersim/PanelPagesCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PanelPagesCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > People, Services, Infrastructure and the Land office hold in the panel: every page of the four opens beside the map at
 > the panel's width, keeps every word inside it and readable, and says the same of the city as the model does.
