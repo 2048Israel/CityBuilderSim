@@ -1,6 +1,7 @@
 package ham.citybuildersim;
 
 import ham.citybuildersim.sectors.HeavyIndustry;
+import ham.citybuildersim.sectors.SpreadPlanner;
 
 import java.io.OutputStream;
 import java.io.PrintStream;
@@ -304,9 +305,15 @@ public class ElectrolyserCheck {
 
         EquipmentFit.Verdict atOwn = EquipmentFit.verdict(g, stack, e);
         double whole = HydrogenSteelCheck.figure(g).c().cost();
-        System.out.printf("  the piece costs %.2f; the works' whole cost to the planner is %.2f: the piece is %.2f%% of it%n", atOwn.cost(), whole, 100 * atOwn.cost() / whole);
-        check("the piece costs about the stacks' share of the works' whole cost, 8% (an estimate: the electrolysers a fifth of such a works, the stacks two fifths of them, the energy department's own 100 of 250 dollars a kilowatt for 2026)",
-                atOwn.cost() > .06 * whole && atOwn.cost() < .10 * whole, String.format("%.2f%%", 100 * atOwn.cost() / whole));
+        double buildersTax = g.getEconomyManager().getTaxPolicy().effectiveSalesRate(g.getSectors().construction());
+        double estimatedStackCost = EquipmentFit.cost(e, good -> SpreadPlanner.cityValue(g.getMarkets().get(good)),
+                g.getBuildingManager().nonMaterialPricePerPoint()) / (1 - buildersTax);
+        double share = estimatedStackCost / whole;
+        System.out.printf("  at the planner's prices the stack is %.2f of the works' %.2f (%.2f%%)%n", estimatedStackCost, whole, 100 * share);
+        check("at planning prices the stack is about 8% of the whole works (R6d: the electrolyser system is a fifth, and the stack is $100 of $250/kW in the department's 2026 estimate)",
+                share > .06 && share < .10, String.format("%.2f%%", 100 * share));
+        double delivered = EquipmentCheck.deliveredFittingCost(g, e);
+        near("the standing verdict values the stack at its delivered cost including builders' tax", atOwn.cost(), delivered, 1e-9 * delivered);
         double net = 1 - LicenceFees.SHARE;
         check("FE10 is payable at its own month, so the verdict's gain is the gross less the patent's share of it",
                 LicenceFees.payable("FE10", g.getMonth(), g.getResearch()), "");
@@ -345,6 +352,14 @@ public class ElectrolyserCheck {
         g.getEconomyManager().setPricePerWatt(0);
         check("at no price for power the piece saves nothing and is not fitted: NOT_YET", EquipmentFit.verdict(g, stack, e).kind() == EquipmentFit.Kind.NOT_YET
                 && EquipmentFit.grossGainOf(g, t, e) == 0);
+
+        if (g.getCash() < delivered) g.setCashForTest(2 * delivered);
+        double cash = g.getCash();
+        int onSite = g.getFittings().onSite(t.getId(), e.getId());
+        String refusal = g.fitForCity(t, e.getId());
+        check("the city can place a paid stack retrofit on a standing works",
+                refusal == null && g.getFittings().onSite(t.getId(), e.getId()) == onSite + 1, refusal);
+        near("the native retrofit charges the delivered invoice", cash - g.getCash(), delivered, 1e-9 * delivered);
     }
 
     static double twice(Game g, BuildingsTemplate t, Equipment e, double price) {
