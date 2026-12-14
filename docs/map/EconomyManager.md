@@ -1,4 +1,4 @@
-# EconomyManager.java - 3,089 lines · 310 methods · 10 constants · model
+# EconomyManager.java - 3,090 lines · 310 methods · 10 constants · model
 
 `ham/citybuildersim/EconomyManager.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -54,9 +54,9 @@
 | 2366 | THE TRANSIT BOOKS (2026-09-16) |
 | 2433 | · pensions |
 | 2476 | THE NATIONAL ACCOUNTS |
-| 2878 | CONVENIENCES - the prices the screens and the harnesses ask for by name |
-| 2895 | SAVE AND RESTORE |
-| 2928 | PRINTERS, RESET, THE REFORM |
+| 2879 | CONVENIENCES - the prices the screens and the harnesses ask for by name |
+| 2896 | SAVE AND RESTORE |
+| 2929 | PRINTERS, RESET, THE REFORM |
 
 ## Constants
 
@@ -71,7 +71,7 @@
 | 1375 | `EconomyManager.NRRP_FULL_BELOW` | `350 * PriceLevel.FACTOR` | ...in full for a unit worth up to this, in founding thousands: $350,000. |
 | 1377 | `EconomyManager.NRRP_NONE_FROM` | `450 * PriceLevel.FACTOR` | ...and none for a unit worth this or more: $450,000. |
 | 1850 | `EconomyManager.BUDGET_NOISE` | `1e-12` | The share of its terms (what the settle leaves it, what it could raise) under which a purchase budget is arithmetic noise and reads nothing (est.: a double carries sixteen digits, and a budget is the sum of two figure... |
-| 2997 | `EconomyManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
+| 2998 | `EconomyManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
 
 ## Fields (state)
 
@@ -179,7 +179,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 29 | 3061 | **type** `public class EconomyManager` | The private economy: every sector, every market, the credit desk, the tax policy and the national accounts, and the month they run in. |
+| 29 | 3062 | **type** `public class EconomyManager` | The private economy: every sector, every market, the credit desk, the tax policy and the national accounts, and the month they run in. |
 
 ### THE CITY'S PARTS (lines 31-61)
 
@@ -595,7 +595,7 @@
 | 2473 | 1 | `public void setUtilityIncome(double income)` |  |
 | 2474 | 1 | `public void setDebt(double debt)` |  |
 
-### THE NATIONAL ACCOUNTS (lines 2476-2877)
+### THE NATIONAL ACCOUNTS (lines 2476-2878)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -610,42 +610,42 @@
 | 2821 | 1 | `public void bookHomesPower(double billed)` | The homes' power the month's settlement billed, into the month's C (PW8, REV-PW8 P1-3; NationalAccounts.bookHomesPower()). |
 | 2823 | 26 | `public double[] getNationalAccountsState()` |  |
 | 2850 | 1 | `double[] governmentMonthToSave()` |  |
-| 2852 | 8 | `void restoreGovernmentMonth(double[] m)` |  |
-| 2861 | 1 | `public double getMonthGdp()` |  |
-| 2862 | 1 | `public double getYearGdp()` |  |
-| 2863 | 1 | `public double getGDP()` |  |
-| 2865 | 1 | `public double getTaxRate()` | The income rate - the three income taxes together, TaxPolicy.getIncomeTaxRate(): the profit rate once they have parted (0.7.4). |
-| 2867 | 10 | `public void setPreviousGdp(HistorySave historySave)` |  |
+| 2852 | 9 | `void restoreGovernmentMonth(double[] m)` |  |
+| 2862 | 1 | `public double getMonthGdp()` |  |
+| 2863 | 1 | `public double getYearGdp()` |  |
+| 2864 | 1 | `public double getGDP()` |  |
+| 2866 | 1 | `public double getTaxRate()` | The income rate - the three income taxes together, TaxPolicy.getIncomeTaxRate(): the profit rate once they have parted (0.7.4). |
+| 2868 | 10 | `public void setPreviousGdp(HistorySave historySave)` |  |
 
-### CONVENIENCES - the prices the screens and the harnesses ask for by name (lines 2878-2894)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2883 | 1 | `public double getFoodLocalPrice()` | What one person-month of food costs the shops at today's market prices. |
-| 2884 | 1 | `public double getIronLocalPrice()` |  |
-| 2887 | 7 | `public long getFoodUnitsHeld()` | Every warehouse and shelf of food in the city, in KILOGRAMS across the thirteen. |
-
-### SAVE AND RESTORE (lines 2895-2927)
+### CONVENIENCES - the prices the screens and the harnesses ask for by name (lines 2879-2895)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2899 | 1 | `public List<SectorState> getSectorStates()` |  |
-| 2900 | 1 | `public void restoreSectorStates(List<SectorState> s)` |  |
-| 2903 | 13 | `public void restoreSectorBills(List<SectorState> saved)` | The month's bills back over the rebuild's re-derivation, and the total they add to. |
-| 2916 | 1 | `public List<Markets.State> getMarketStates()` |  |
-| 2917 | 1 | `public void restoreMarketStates(List<Markets.State> s)` |  |
-| 2919 | 1 | `public SalesTaxLedger.State getSalesTaxState()` |  |
-| 2922 | 5 | `public boolean restoreSalesTaxState(SalesTaxLedger.State state)` | The month's VAT back, AND the total that came out of it - one fact. |
+| 2884 | 1 | `public double getFoodLocalPrice()` | What one person-month of food costs the shops at today's market prices. |
+| 2885 | 1 | `public double getIronLocalPrice()` |  |
+| 2888 | 7 | `public long getFoodUnitsHeld()` | Every warehouse and shelf of food in the city, in KILOGRAMS across the thirteen. |
 
-### PRINTERS, RESET, THE REFORM (lines 2928-3089)
+### SAVE AND RESTORE (lines 2896-2928)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2932 | 3 | `public void printWageTaxInfo()` |  |
-| 2936 | 35 | `public void printCityStats()` |  |
-| 2973 | 4 | `static String debtToGdpLine(double debt, double yearGdp)` | The report's debt-to-GDP line: a dash, not "NaN%", while there is no GDP to divide by (months 1 and 2). |
-| 2978 | 18 | `public void resetEconomyManager()` |  |
-| 2999 | 4 | `static { ... }` |  |
-| 3011 | 73 | `public void redenominate(double scale)` | Every figure the economy manager holds, and every sector and market under it, in the new unit. |
-| 3085 | 4 | `private static void scaleArray(double[] values, double scale)` |  |
+| 2900 | 1 | `public List<SectorState> getSectorStates()` |  |
+| 2901 | 1 | `public void restoreSectorStates(List<SectorState> s)` |  |
+| 2904 | 13 | `public void restoreSectorBills(List<SectorState> saved)` | The month's bills back over the rebuild's re-derivation, and the total they add to. |
+| 2917 | 1 | `public List<Markets.State> getMarketStates()` |  |
+| 2918 | 1 | `public void restoreMarketStates(List<Markets.State> s)` |  |
+| 2920 | 1 | `public SalesTaxLedger.State getSalesTaxState()` |  |
+| 2923 | 5 | `public boolean restoreSalesTaxState(SalesTaxLedger.State state)` | The month's VAT back, AND the total that came out of it - one fact. |
+
+### PRINTERS, RESET, THE REFORM (lines 2929-3090)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2933 | 3 | `public void printWageTaxInfo()` |  |
+| 2937 | 35 | `public void printCityStats()` |  |
+| 2974 | 4 | `static String debtToGdpLine(double debt, double yearGdp)` | The report's debt-to-GDP line: a dash, not "NaN%", while there is no GDP to divide by (months 1 and 2). |
+| 2979 | 18 | `public void resetEconomyManager()` |  |
+| 3000 | 4 | `static { ... }` |  |
+| 3012 | 73 | `public void redenominate(double scale)` | Every figure the economy manager holds, and every sector and market under it, in the new unit. |
+| 3086 | 4 | `private static void scaleArray(double[] values, double scale)` |  |
 
