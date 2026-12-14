@@ -54,6 +54,8 @@ import javafx.scene.text.Text;
  *      with every dollar from $10,000 to $1M is the price of one thing (pricesOfOne()) and no total; and the dollar's sign,
  *      "US$", is on the pages where two moneys meet (MEETS) and on no other.
  *
+ *   6. An automatic order's land price is the same on its Build row and tooltip through a currency reform and reload.
+ *
  * The city is the playtest's village founded by hand with the money (LongPlaytest.founding() and its first builds) and played
  * MONTHS months, no more: the pages need figures, not a history.
  */
@@ -338,6 +340,7 @@ public class MoneyWordsCheck {
         fx(() -> { householdMoney(); return null; });
         buildersShortTyped();
         oneWay(dollars, dollarPages, krona, kronaPages);
+        fx(() -> { autoLandMoney(dollars); return null; });
     }
 
     /**
@@ -678,6 +681,84 @@ public class MoneyWordsCheck {
         Set<String> out = new LinkedHashSet<>();
         for (Node n : bench.pageTop()) words(n, out, new IdentityHashMap<>());
         return out;
+    }
+
+    /** MKT1: reuse the village after its other page checks, forcing a power shortage with no spare ground. */
+    static void autoLandMoney(Game g) {
+        System.out.println("\n--- 6. the automatic order's land price through a 100:1 currency reform and reload ---");
+        LandManager land = g.getLandManager();
+        land.setOwnedSqFt(Math.ceil(land.getAllocatedSqFt()));
+        AutoBuildCheck.repay(g);
+        g.setCashForTest(Founding.WEALTHY_CASH);
+        UtilitiesHandler power = g.getServicesManager().getUtilitiesHandler();
+        power.setWattsConsumption(10 * power.getBaseProduction());
+        AutoBuilder builder = g.getAutoBuilder();
+        builder.setOn(true, null);
+        Currency.use(g.getCurrency());
+        PrintStream real = System.out;
+        System.setOut(QUIET);
+        try {
+            builder.pass(g);
+        } finally {
+            System.setOut(real);
+        }
+        AutoBuilder.Entry order = builder.latest(3).stream()
+                .filter(e -> e.month() == g.getMonth() && e.landCost() > 0 && e.landSqFt() > 0 && !e.landWhere().isEmpty())
+                .findFirst().orElse(null);
+        check("fixture: automatic building bought ground for an order visible on Build", order != null);
+        if (order == null) return;
+
+        double factor = 100;
+        String before = ham.citybuildersim.ui.Money.money(order.landCost());
+        String after = ham.citybuildersim.ui.Money.money(order.landCost() / factor);
+        check("fixture: the two prices are distinct in the displayed units", !before.equals(after), before + " / " + after);
+        KeptBench bench = new KeptBench(g);
+        KeptBench.Page page = bench.build("Build", BuildAdvice.OVERVIEW, Map.of());
+        bench.home(page);
+        autoLandWords(bench, page, order, "before reform", before, after);
+
+        int slot = 10;
+        Game back = new Game(g.getGameFiles());
+        boolean reformed, saved;
+        System.setOut(QUIET);
+        try {
+            reformed = g.reformCurrencyForTest(factor);
+            saved = g.saveGame(slot, "automatic building after reform").ok;
+            if (saved) back.loadGameSave(slot);
+        } finally {
+            System.setOut(real);
+        }
+        check("the city was reformed 100:1", reformed);
+        Currency.use(g.getCurrency());
+        autoLandWords(bench, page, order, "after reform", after, before);
+        bench.release();
+
+        boolean loaded = saved && back.getLoadFailure() == null && back.getMonth() == g.getMonth();
+        check("the reformed city saves and reloads from slot 10", loaded, back.getLoadFailure());
+        if (!loaded) return;
+        Currency.use(back.getCurrency());
+        KeptBench loadedBench = new KeptBench(back);
+        KeptBench.Page loadedPage = loadedBench.build("Build", BuildAdvice.OVERVIEW, Map.of());
+        loadedBench.home(loadedPage);
+        autoLandWords(loadedBench, loadedPage, order, "after reload", after, before);
+        loadedBench.release();
+    }
+
+    /** Read the visible order and the tooltip installed on that same label. */
+    static void autoLandWords(KeptBench bench, KeptBench.Page page, AutoBuilder.Entry order, String when,
+                              String price, String otherPrice) {
+        bench.drawKept(page);
+        Set<Node> card = new LinkedHashSet<>();
+        for (Node n : bench.nodesOnPage()) if (FirstHour.AUTO_CONTROL.equals(n.getId())) under(n, card);
+        Labeled row = card.stream().filter(Labeled.class::isInstance).map(Labeled.class::cast)
+                .filter(l -> l.getText() != null && l.getText().contains(" \u00d7 " + order.building() + ", ")
+                        && l.getText().contains(" of land")).findFirst().orElse(null);
+        String text = row == null ? "" : row.getText();
+        String tip = row != null && KeptBench.tooltipOf(row) instanceof Tooltip t ? t.getText() : "";
+        check(when + ": Build's order row shows " + price + " for land",
+                text.contains(" + " + price + " of land") && !text.contains(" + " + otherPrice + " of land"), text);
+        check(when + ": that same order's tooltip shows " + price + " for the ground it bought",
+                tip.contains(order.landWhere()) && tip.contains(price) && !tip.contains(otherPrice), tip);
     }
 
     /** A node and everything under it. */
