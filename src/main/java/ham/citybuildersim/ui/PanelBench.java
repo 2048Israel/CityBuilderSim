@@ -873,6 +873,9 @@ public final class PanelBench {
     public static String planShare() { return PeopleScreen.PLAN_SHARE; }
     public static String shoppingShare() { return PeopleScreen.SHOPPING_SHARE; }
     public static String cappedPlan() { return PeopleScreen.CAPPED_PLAN; }
+    /** A share as the books say one, and a run of months (PeopleScreen.pct() as booksShare(), monthsRun()): the screen's formatting of HouseholdBooks' figures. */
+    public static String booksShare(double share) { return PeopleScreen.pct(share); }
+    public static String monthsRun(double months) { return PeopleScreen.monthsRun(months); }
     public static String studentHead() { return PeopleScreen.STUDENT_HEAD; }
 
     /** The key the cards docked beside the panel stand under (PageDock.page()), or null with none on show. */
