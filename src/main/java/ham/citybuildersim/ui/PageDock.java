@@ -68,11 +68,24 @@ final class PageDock {
     /** The screen whose page docked the cards (UserInterface.currentScreen), and the page's own key; null with none. */
     private String screen, page;
 
+    /** The width the cards are docked at now (HHS1): WIDTH for every page but one that asks for more, which show() sets and forget() puts back. */
+    private double width = WIDTH;
+
     /** The screen and page last docked, kept through the page's own hide() and show() at a redraw; null once a placing finds nothing docked. */
     private String shownKey;
 
     /** The room the scroller was last laid for (NaN: none yet). */
     private double fitted = Double.NaN;
+
+    /**
+     * What the page that docked the cards asks to run when the stage's width or height changes while they are on show (REV-HHS1-c 4: the
+     * household's books took their width from the stage at a draw alone, so a window resized while paused kept the old width until the
+     * month drew again); null for a page whose cards keep the dock's own width.
+     */
+    private Runnable resized;
+
+    /** The cards last docked, as their page gave them: what a check's fresh draw draws again (drawFresh(), KeptCheck UX20 on the household's books). */
+    private List<Supplier<Node>> cards = List.of();
 
     PageDock(UserInterface ui) {
         this.ui = ui;
@@ -81,8 +94,8 @@ final class PageDock {
         box.setMaxSize(WIDTH, Region.USE_PREF_SIZE);
         box.setPickOnBounds(false);
         scroller = new ScrollPane(box) {
-            @Override protected double computePrefHeight(double width) {
-                return Math.min(box.prefHeight(WIDTH), room());
+            @Override protected double computePrefHeight(double across) {
+                return Math.min(box.prefHeight(PageDock.this.width), room());
             }
         };
         scroller.setFitToWidth(true);
@@ -103,7 +116,11 @@ final class PageDock {
      * with the console put on or away, and with it folded (BottomConsole.fold() sets the knob's accessible text, then places).
      */
     void standOn(Region stage) {
-        stage.heightProperty().addListener((o, was, is) -> fit());
+        stage.heightProperty().addListener((o, was, is) -> {
+            fit();
+            followStage();
+        });
+        stage.widthProperty().addListener((o, was, is) -> followStage());
         BottomConsole console = ui.frame.console;
         console.box.visibleProperty().addListener((o, was, is) -> fit());
         console.knob.accessibleTextProperty().addListener((o, was, is) -> fit());
@@ -122,6 +139,11 @@ final class PageDock {
         return (console.folded ? BottomConsole.FOLD_TALL : BottomConsole.CROWN + BottomConsole.KNOB / 2) + BottomConsole.ABOVE;
     }
 
+    /** The page's own answer to a stage of another size (resized), while its cards are on show. */
+    private void followStage() {
+        if (resized != null && showing()) resized.run();
+    }
+
     /** The scroller laid again where the room is not the one it was laid for. */
     private void fit() {
         double room = room();
@@ -131,12 +153,40 @@ final class PageDock {
     }
 
     /**
-     * Docks a page's cards: `page` names the page (the Kept scopes' key, so another page's cards are never reused for
-     * this one), and each supplier draws one card. Called by the page's own draw, in the panel.
+     * The room for a docked card's width (HHS1): from the dock's left margin, beside the panel, to the Needs column the alert row also keeps
+     * clear of (AlertRow's own measure), less the scroller's bar; 0 before the scroller stands in a stage.
      */
+    double across() {
+        if (!(scroller.getParent() instanceof Region stage)) return 0;
+        return Math.max(0, stage.getWidth() - (Frame.PANEL_WIDTH + 12) - NeedsBar.OFF - NeedsBar.WIDTH - AlertRow.GAP - BAR);
+    }
+
+    /** Docks a page's cards at the dock's own width: the borrow quote's. */
     void show(String page, List<Supplier<Node>> cards) {
+        show(page, cards, WIDTH);
+    }
+
+    /**
+     * Docks a page's cards at `width` (HHS1; a page that wants more than the quote's width, as the household's books do): `page` names the
+     * page (the Kept scopes' key, so another page's cards are never reused for this one), and each supplier draws one card. Called by
+     * the page's own draw, in the panel.
+     */
+    void show(String page, List<Supplier<Node>> cards, double width) {
+        show(page, cards, width, null);
+    }
+
+    /** ...and `resized`, what to run when the stage's width or height changes while these cards are on show (the household's books, HHS1). */
+    void show(String page, List<Supplier<Node>> cards, double width, Runnable resized) {
+        this.resized = resized;
         this.screen = ui.currentScreen;
         this.page = page;
+        this.cards = List.copyOf(cards);
+        if (this.width != width) {
+            this.width = width;
+            box.setPrefWidth(width);
+            box.setMaxSize(width, Region.USE_PREF_SIZE);
+            scroller.setPrefWidth(width + BAR);
+        }
         // Another page's cards start at their top; the same page's, drawn again, stay at the pixel they were scrolled to (Kept.Places:
         // a vvalue is a fraction of the run, and the run is what a month's redraw changes).
         String key = screen + "|" + page;
@@ -163,10 +213,33 @@ final class PageDock {
         else Kept.Places.across(scroller, draw);
     }
 
+    /**
+     * The cards drawn again from a pool of nothing into the box, the kept ones taken out of it and returned, for putBack() (REV-HHS1 8:
+     * KeptCheck compares the household's docked books with a draw built new, as it compares a page). Nothing kept is changed.
+     */
+    List<Node> drawFresh() {
+        List<Node> kept = new ArrayList<>(box.getChildren());
+        Kept.draw(new Kept.Pool(), () -> {
+            List<Node> fresh = new ArrayList<>();
+            for (int i = 0; i < cards.size(); i++) {
+                Node n = Kept.scope(page + "/" + i, cards.get(i));
+                if (n != null) fresh.add(n);
+            }
+            Kept.set(box.getChildren(), fresh);
+        });
+        return kept;
+    }
+
+    /** The kept cards back in the box after drawFresh(), as they were, with no draw that could heal one. */
+    void putBack(List<Node> kept) {
+        Kept.set(box.getChildren(), kept);
+    }
+
     /** Nothing docked: the page on show has no card beside the panel. */
     void hide() {
         screen = null;
         page = null;
+        resized = null;
         lay();
     }
 
@@ -193,9 +266,15 @@ final class PageDock {
     void forget() {
         pool.forget();
         box.getChildren().clear();
+        width = WIDTH;
+        cards = List.of();
+        box.setPrefWidth(WIDTH);
+        box.setMaxSize(WIDTH, Region.USE_PREF_SIZE);
+        scroller.setPrefWidth(WIDTH + BAR);
         screen = null;
         page = null;
         shownKey = null;
+        resized = null;
         Pieces.showIf(scroller, false);
     }
 }
