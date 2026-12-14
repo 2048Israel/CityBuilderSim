@@ -3124,6 +3124,10 @@ public class SaveFileCheck {
                 derived.getBuildingManager().getCategoryPayroll(BuildingType.INFRASTRUCTURE,
                         derived.getPopulationManager().getWagesPerType(), derived.getPopulationManager().getJobFillRate())
                         + derived.getBuildingManager().getUpkeepByCategory(BuildingType.INFRASTRUCTURE));
+        double legacyFare = derived.getEconomyManager().getTaxPolicy().getTransitFare();
+        double legacyReceipts = derived.getInfrastructureManager().faresAt(legacyFare);
+        assertTrue("older fare save has paying riders at its policy", legacyReceipts > 0);
+        same("older fare save derives the positive receipts at its policy", derived.getEconomyManager().getTransitFares(), legacyReceipts);
 
         monthlyPolicyCrossesASave(buses, college);
 
@@ -3672,20 +3676,29 @@ public class SaveFileCheck {
         System.exit(fails == 0 ? 0 : 1);
     }
 
-    private static void monthlyPolicyCrossesASave(Game live, Game college) {
+    private static void monthlyPolicyCrossesASave(Game live, Game college) throws IOException {
         System.out.println("\n--- monthly policy changes cross a save before settlement ---");
         EconomyManager economy = live.getEconomyManager();
         TaxPolicy tax = economy.getTaxPolicy();
         InfrastructureManager roads = live.getInfrastructureManager();
-        quietly(() -> tax.setTransitFare(tax.maxTransitFare()));
+        double oldRoadCeiling = roads.getTransitRoadCeiling();
+        quietly(() -> live.buildStack(template(live, "Paved Road"), 2, true));
         for (int i = 0; i < 12; i++) {
-            quietly(() -> live.simulateMonths(1));
-            if (economy.getTransitFares() > 0 && roads.ridersAt(0) > roads.getTransitRiders()) break;
+            quietly(() -> {
+                tax.setTransitFare(Math.min(tax.maxTransitFare(), roads.getFuelPerJourney() / roads.getFareLevel()));
+                live.simulateMonths(1);
+            });
+            if (payingTransitWithRoom(live)) break;
         }
         double paid = economy.getTransitFares();
+        double chargedDial = tax.getTransitFare();
+        double freeRiders = roads.ridersAt(0);
         double[] riders = transitSplit(live);
-        assertTrue("fare fixture collected fares with seats for more owners at zero",
-                paid > 0 && roads.ridersAt(0) > roads.getTransitRiders());
+        assertTrue("fare fixture added working streets under the buses", roads.getTransitRoadCeiling() > oldRoadCeiling);
+        boolean payingSplit = payingTransitWithRoom(live);
+        assertTrue("fare fixture has paying captive and choice riders, drivers, and room for more at zero", payingSplit);
+        if (!payingSplit) System.out.printf("     fare %s, receipts %s, split %s, ceiling %s, free riders %s%n",
+                chargedDial, paid, Arrays.toString(riders), roads.getTransitCeiling(), freeRiders);
 
         DebtManager debt = live.getDebtManager();
         double beforeDebt = debt.getPricedDebt();
@@ -3694,7 +3707,7 @@ public class SaveFileCheck {
                 debt.getPricedDebt() > beforeDebt && debt.revenueSpread() > 0
                         && debt.revenueSpread() < DebtManager.maxSpreadPerMeasure());
 
-        policyDialCrossesASave("fare", live, g -> g.getEconomyManager().getTaxPolicy().getTransitFare(), () -> {
+        Game fareBack = policyDialCrossesASave("fare", live, g -> g.getEconomyManager().getTaxPolicy().getTransitFare(), () -> {
             tax.setTransitFare(0);
             same("fare policy is free", tax.getTransitFare(), 0);
             same("fare change leaves the completed month's collections", economy.getTransitFares(), paid);
@@ -3704,6 +3717,14 @@ public class SaveFileCheck {
         same("fare newly struck for the next month is free", economy.getTransitFares(), 0);
         same("fare settlement charged the completed month's fares", live.getHouseholds().getFares(), paid);
         assertTrue("free transit still carried riders", roads.getTransitRiders() > 0);
+        if (fareBack != null) savedTransitFares(live, paid, chargedDial, freeRiders);
+
+        ResearchCatalog.Field field = ResearchCatalog.Field.ENGINEERING;
+        double post = Research.postCost(field, live.getPopulationManager().getWagesPerType());
+        policyDialCrossesASave("research grant", live, g -> g.getResearch().grant(field),
+                () -> live.getResearch().setGrant(field, 2 * post));
+        policyDialCrossesASave("research prize", live, g -> g.getResearch().prize(field),
+                () -> live.getResearch().setPrize(field, 12 * post));
 
         double incomeRate = TaxPolicy.MAX_INCOME_TAX;
         taxDialCrossesASave("wage tax", live, TaxPolicy::getWageTaxRate, p -> p.setWageTaxRate(incomeRate * .30));
@@ -3761,8 +3782,21 @@ public class SaveFileCheck {
                 p -> p.setGrantAmount(TaxPolicy.MAX_TUITION_GRANT_SHARE / 2));
         taxDialCrossesASave("student loan rate", college, TaxPolicy::getStudentLoanRate,
                 p -> p.setStudentLoanRate(TaxPolicy.MAX_STUDENT_LOAN_RATE));
-        taxDialCrossesASave("college tuition", college, p -> p.tuitionScaleOf(EducationType.COLLEGE),
-                p -> p.setTuitionScaleOf(EducationType.COLLEGE, TaxPolicy.MAX_TUITION_SCALE / 2));
+        TaxPolicy collegeTax = college.getEconomyManager().getTaxPolicy();
+        double collegeScale = TaxPolicy.MAX_TUITION_SCALE / 2;
+        assertTrue("college tuition fixture has an adult college body", college.getEducation().studentBody(EducationType.COLLEGE) > 0);
+        double expectedGrant = tuitionGrantAt(college, kind -> kind == EducationType.COLLEGE ? collegeScale : collegeTax.tuitionScaleOf(kind));
+        Game tuitionBack = taxDialCrossesASave("college tuition", college, p -> p.tuitionScaleOf(EducationType.COLLEGE),
+                p -> p.setTuitionScaleOf(EducationType.COLLEGE, collegeScale));
+        assertTuitionGrant("college tuition", college, tuitionBack, expectedGrant);
+
+        double allScale = TaxPolicy.MAX_TUITION_SCALE / 3;
+        expectedGrant = tuitionGrantAt(college, kind -> allScale);
+        tuitionBack = taxDialCrossesASave("all tuition", college,
+                p -> Arrays.stream(EducationType.values()).filter(kind -> kind != EducationType.NONE)
+                        .map(p::tuitionScaleOf).toList(),
+                p -> p.setTuitionScale(allScale));
+        assertTuitionGrant("all tuition", college, tuitionBack, expectedGrant);
         policyDialCrossesASave("tuition subsidy", college, g -> g.getEducation().getTuitionSubsidy(),
                 () -> college.getEducation().setTuitionSubsidy(.50));
 
@@ -3774,13 +3808,6 @@ public class SaveFileCheck {
                 () -> live.setFloorTie(LabourMarket.FloorTie.AVERAGE_WAGE, LabourMarket.DEFAULT_TIE_SHARE));
         policyDialCrossesASave("wage floor adjustment", live, g -> g.getLabourMarket().getMinimumWageAdjustment(),
                 () -> live.setMinimumWageAdjustment(.10));
-
-        ResearchCatalog.Field field = ResearchCatalog.Field.ENGINEERING;
-        double post = Research.postCost(field, college.getPopulationManager().getWagesPerType());
-        policyDialCrossesASave("research grant", college, g -> g.getResearch().grant(field),
-                () -> college.getResearch().setGrant(field, 2 * post));
-        policyDialCrossesASave("research prize", college, g -> g.getResearch().prize(field),
-                () -> college.getResearch().setPrize(field, 12 * post));
 
         policyDialCrossesASave("fund pay-in", live, Game::getFundDial, () -> live.setFundDial(TreasuryFund.MAX_DIAL / 3));
         policyDialCrossesASave("fund draw", live, Game::getFundWithdrawal,
@@ -3796,8 +3823,50 @@ public class SaveFileCheck {
                 () -> live.getCentralBank().setAdvancesCeilingMonths(CentralBank.MAX_ADVANCES_CEILING));
     }
 
-    private static void taxDialCrossesASave(String dial, Game live, Function<TaxPolicy, ?> read, Consumer<TaxPolicy> move) {
-        policyDialCrossesASave(dial, live, g -> read.apply(g.getEconomyManager().getTaxPolicy()),
+    private static boolean payingTransitWithRoom(Game city) {
+        InfrastructureManager roads = city.getInfrastructureManager();
+        return city.getEconomyManager().getTransitFares() > 0 && roads.getCaptiveRiders() > 0
+                && roads.getChoiceRiders() > 0 && roads.getDrivers() > 0 && roads.ridersAt(0) > roads.getTransitRiders();
+    }
+
+    private static void savedTransitFares(Game live, double paid, double chargedDial, double freeRiders) throws IOException {
+        Path file = live.getGameFiles().saveFile(10);
+        com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+        com.google.gson.JsonElement fare = json.remove("transitFares"), dial = json.remove("transitFareDial");
+        assertTrue("fare save wrote the completed receipts and dial exactly", fare != null && dial != null
+                && Double.compare(fare.getAsDouble(), paid) == 0 && Double.compare(dial.getAsDouble(), chargedDial) == 0);
+        Files.writeString(file, new com.google.gson.Gson().toJson(json));
+        Game legacy = new Game(live.getGameFiles());
+        quietly(() -> legacy.loadGameSave(10));
+        assertTrue("fare save without the two fields loaded in the saved month",
+                legacy.getLoadFailure() == null && legacy.getMonth() == live.getMonth() - 1);
+        same("old fare save re-strikes receipts at the live policy", legacy.getEconomyManager().getTransitFares(), 0);
+        same("old fare save re-strikes riders at the live policy", legacy.getInfrastructureManager().getTransitRiders(), freeRiders);
+    }
+
+    private static double tuitionGrantAt(Game city, Function<EducationType, Double> scale) {
+        Education school = city.getEducation();
+        double tuition = 0;
+        for (EducationType kind : EducationType.values()) {
+            if (kind.isAdult()) tuition += school.studentBody(kind) * (school.feeAtOne(kind) * scale.apply(kind));
+        }
+        Expectations levels = city.getExpectations();
+        // The press re-strikes the tuition table at the expected level before paying grants.
+        double restruckTuition = tuition * levels.getExpectedLevel() / levels.getStruckLevel();
+        TaxPolicy policy = city.getEconomyManager().getTaxPolicy();
+        return TaxPolicy.grantBill(policy.getGrantBasis(), policy.getGrantAmount(),
+                city.getFamilies().getSeekers(FamilyModel.Seeker.STUDENT), 0, 1, 0, restruckTuition);
+    }
+
+    private static void assertTuitionGrant(String label, Game live, Game back, double expected) {
+        assertTrue(label + " has a positive grant at the new terms", expected > 0);
+        same(label + " grant paid at the new terms", live.getEconomyManager().getNationalAccounts().getStudentGrants(), expected);
+        if (back != null) same(label + " grant paid at the new terms after reload",
+                back.getEconomyManager().getNationalAccounts().getStudentGrants(), expected);
+    }
+
+    private static Game taxDialCrossesASave(String dial, Game live, Function<TaxPolicy, ?> read, Consumer<TaxPolicy> move) {
+        return policyDialCrossesASave(dial, live, g -> read.apply(g.getEconomyManager().getTaxPolicy()),
                 () -> move.accept(live.getEconomyManager().getTaxPolicy()));
     }
 
@@ -3811,7 +3880,7 @@ public class SaveFileCheck {
     }
 
     /** Change one dial between presses, then compare the completed books and the next press with the live city. */
-    private static void policyDialCrossesASave(String dial, Game live, Function<Game, ?> read, Runnable move) {
+    private static Game policyDialCrossesASave(String dial, Game live, Function<Game, ?> read, Runnable move) {
         NationalAccounts books = live.getEconomyManager().getNationalAccounts();
         double[] completed = books.governmentToSave();
         Object prior = read.apply(live);
@@ -3822,12 +3891,12 @@ public class SaveFileCheck {
 
         boolean saved = quietlyGet(() -> live.saveGame(10, dial)).ok;
         assertTrue(dial + " saved between presses", saved);
-        if (!saved) return;
+        if (!saved) return null;
         Game back = new Game(live.getGameFiles());
         quietly(() -> back.loadGameSave(10));
         boolean loaded = back.getLoadFailure() == null && back.getMonth() == live.getMonth();
         assertTrue(dial + " reloaded in the same month", loaded);
-        if (!loaded) return;
+        if (!loaded) return null;
         assertEquals(dial + " restored the new dial", read.apply(back), changed);
         assertTrue(dial + " restored the completed government snapshot",
                 Arrays.equals(completed, back.getEconomyManager().getNationalAccounts().governmentToSave()));
@@ -3836,7 +3905,10 @@ public class SaveFileCheck {
         double ask = policyBillAsk(live), rounding = 100 * PriceLevel.FACTOR;
         DebtQuote want = quietlyGet(() -> live.quoteTBill(ask, 6, rounding));
         DebtQuote got = quietlyGet(() -> back.quoteTBill(ask, 6, rounding));
-        assertTrue(dial + " quotes a nonempty bill", !want.isEmpty() && !got.isEmpty());
+        boolean placed = !want.isEmpty() && !got.isEmpty();
+        assertTrue(dial + " quotes a nonempty bill", placed);
+        if (!placed) System.out.printf("     requested %s at %s; proceeds live %s, reloaded %s%n",
+                ask, want.rateBefore(), want.cashReceived(), got.cashReceived());
         boolean sameQuote = got.equals(want);
         assertTrue(dial + " bill quote, before rate and all terms exactly", sameQuote);
         if (!sameQuote) {
@@ -3848,6 +3920,7 @@ public class SaveFileCheck {
         assertEquals(dial + " uninterrupted settlement advanced", quietlyGet(() -> live.simulateMonths(1)), 1);
         assertEquals(dial + " reloaded settlement advanced", quietlyGet(() -> back.simulateMonths(1)), 1);
         samePolicyBooks(dial + " settled", back, live);
+        return back;
     }
 
     private static void samePolicyBooks(String label, Game got, Game want) {
