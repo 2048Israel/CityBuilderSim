@@ -1,4 +1,4 @@
-# MapCards.java - 808 lines · 47 methods · 5 constants · interface
+# MapCards.java - 805 lines · 46 methods · 5 constants · interface
 
 `ham/citybuildersim/ui/MapCards.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -34,10 +34,10 @@
 | line | section |
 |---:|---|
 | 120 | THE STATE |
-| 214 | WHAT A PAGE LIGHTS |
-| 287 | LAID WITH THE FRAME |
-| 371 | THE CARD |
-| 653 | THE LIT SET'S LEGEND |
+| 211 | WHAT A PAGE LIGHTS |
+| 284 | LAID WITH THE FRAME |
+| 368 | THE CARD |
+| 650 | THE LIT SET'S LEGEND |
 
 ## Constants
 
@@ -70,11 +70,11 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 55 | 754 | **type** `final class MapCards` | What stands over the map on the ground (UX5): the small card of the building clicked, beside it, and the legend of the buildings a page has lit, at the map's top left under the alert row. |
+| 55 | 751 | **type** `final class MapCards` | What stands over the map on the ground (UX5): the small card of the building clicked, beside it, and the legend of the buildings a page has lit, at the map's top left under the alert row. |
 | 100 | 13 | `MapCards(UserInterface ui)` |  |
 | 114 | 5 | `private static void width(Region r, double w)` |  |
 
-### THE STATE (lines 120-213)
+### THE STATE (lines 120-210)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -82,67 +82,66 @@
 | 128 | 1 | `MapBuildings.Lit lit()` | What is lit, or null. |
 | 131 | 4 | `void clicked(CityMap.Standing s)` | A click on the plain ground: a building's card, or none. |
 | 137 | 5 | `void close()` | The card closed. |
-| 144 | 1 | `String inputMeaning()` | What Esc means on the plain ground (Frame.inputMeaning()): a building's card open, a set lit by hand. |
-| 147 | 9 | `private boolean escape()` | Esc on the plain ground: the card closes, else a set lit by hand goes out; false with none. |
-| 158 | 9 | `void light(Supplier<MapBuildings.Lit> set, String words, Runnable backTo)` | Lights a set on the ground by hand: the map comes forward with it, and its legend leads back to what asked. |
-| 169 | 5 | `boolean lightNeed(CityNeeds.Need need)` | Lights what would answer a need (the sidebar's, UX4): the model has no need's figure by district, so no district is tinted (MapBuildings.need()). |
-| 176 | 3 | `void relight()` | (UXM1) The page's set read again where the frame stands, with nothing else redrawn: a row under the pointer lights the map, or leaves it. |
-| 181 | 6 | `void putOut()` | The set lit by hand put out. |
-| 189 | 8 | `void redrawn()` | A replay's other month of the same city (UserInterface.replayAnotherMonth()): what is open and lit stands, on nodes of the new month's. |
-| 199 | 14 | `void forget()` | Another city: nothing of the last one's is open or lit. |
+| 144 | 9 | `private boolean escape()` | Esc on the plain ground: the card closes, else a set lit by hand goes out; false with none. |
+| 155 | 9 | `void light(Supplier<MapBuildings.Lit> set, String words, Runnable backTo)` | Lights a set on the ground by hand: the map comes forward with it, and its legend leads back to what asked. |
+| 166 | 5 | `boolean lightNeed(CityNeeds.Need need)` | Lights what would answer a need (the sidebar's, UX4): the model has no need's figure by district, so no district is tinted (MapBuildings.need()). |
+| 173 | 3 | `void relight()` | (UXM1) The page's set read again where the frame stands, with nothing else redrawn: a row under the pointer lights the map, or leaves it. |
+| 178 | 6 | `void putOut()` | The set lit by hand put out. |
+| 186 | 8 | `void redrawn()` | A replay's other month of the same city (UserInterface.replayAnotherMonth()): what is open and lit stands, on nodes of the new month's. |
+| 196 | 14 | `void forget()` | Another city: nothing of the last one's is open or lit. |
 
-### WHAT A PAGE LIGHTS (lines 214-286)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 219 | 39 | `MapBuildings.Lit pageSet()` | The set of the page on show, or null where it is about no building: a business's works, a system's kinds, the lines' and ports', the kind picked on Build and those on its order. |
-| 260 | 10 | `private static List<BuildAdvice.Measure> measures(String area, String page)` | The measures a system's page is about - every one of the system's with no page given - by the page that explains each (ServicesScreen.pageFor()). |
-| 272 | 4 | `boolean pageLights()` | Whether the page on show has buildings to show on the map: what "On the map" stands on the path line for. |
-| 278 | 8 | `void showPage(Frame.Crumb here)` | "On the map" pressed: the page's set lit on the ground, the legend leading back to the level the page is at. |
-
-### LAID WITH THE FRAME (lines 287-370)
+### WHAT A PAGE LIGHTS (lines 211-283)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 292 | 22 | `void place(String mode)` | With the frame at every draw: what is lit for the mode it is laid in, and both boxes drawn for this month. |
-| 316 | 1 | `private MapBuildings.Lit onMap()` | What the map lights: the lit set, or the one kind of it pressed alone. |
-| 319 | 7 | `private void aloneToggle(int type)` | A kind's box pressed: that kind alone on the map, or - pressed again - every kind of the set again. |
-| 327 | 1 | `private boolean filming()` |  |
-| 329 | 15 | `private void draw()` |  |
-| 346 | 24 | `private void follow()` | Both boxes where they stand in the frame drawn last: the card beside its building, the legend at the map's top left under the alert row. |
+| 216 | 39 | `MapBuildings.Lit pageSet()` | The set of the page on show, or null where it is about no building: a business's works, a system's kinds, the lines' and ports', the kind picked on Build and those on its order. |
+| 257 | 10 | `private static List<BuildAdvice.Measure> measures(String area, String page)` | The measures a system's page is about - every one of the system's with no page given - by the page that explains each (ServicesScreen.pageFor()). |
+| 269 | 4 | `boolean pageLights()` | Whether the page on show has buildings to show on the map: what "On the map" stands on the path line for. |
+| 275 | 8 | `void showPage(Frame.Crumb here)` | "On the map" pressed: the page's set lit on the ground, the legend leading back to the level the page is at. |
 
-### THE CARD (lines 371-652)
+### LAID WITH THE FRAME (lines 284-367)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 375 | 1 | `private static String ownerColour(MapBuildings.Owner o)` |  |
-| 378 | 7 | `static String ownerWords(MapBuildings.Card c)` | Whose it is, as the card's chip says it (mockup 15): the city's, the investors', or the bank's. |
-| 387 | 12 | `static String whereWords(MapBuildings.Card c, Door door)` | Under the name (mockup 15): where the city's belongs - the page its door opens, "Education · Basic ladder" - "one of 18 · Construction" for an investors', and the bank's. |
-| 401 | 3 | `static String figureWords(BuildCard.Figures f)` | The figure the card gives for what it does, in the words Build's card gives it in (BuildScreen.heroRow()). |
-| 406 | 1 | **type** `record Runs(String figure, String words, String cut)` | What an investors' card leads with: how its sector runs, the sector page's plant (SectorFlow.plant()) - the figure, its words and what cuts it most, or null. |
-| 409 | 10 | `static Runs runsOf(Sector s)` | How the sector runs: the grocers' share handed over and the landlords' homes let as their rows say them (SectorScreen.runsWords()), else the plant's rate and the gate that cuts most. |
-| 420 | 9 | `private List<Node> cardKids(BuildingsTemplate t)` |  |
-| 431 | 21 | `private HBox headOf(BuildingsTemplate t, MapBuildings.Card c, Door door)` | The head: the kind's icon, its name and where it belongs under it, the owner as a chip, and the ×. |
-| 454 | 73 | `private void citysKids(BuildingsTemplate t, MapBuildings.Card c, Door door, List<Node> kids)` | The city's own, and the bank's: what it does in one big figure, its staff, its cost, the need it serves, and its ways on. |
-| 529 | 4 | `private static String afterWords(BuildingsTemplate t, MapBuildings.Card c)` | After the figure: "the city's only school", or "one of 4", and what is on site. |
-| 535 | 47 | `private void investorsKids(BuildingsTemplate t, MapBuildings.Card c, Door door, List<Node> kids)` | An investors' building: how its sector runs, what it kept, its account and what it owes (the sector page's figures), and its ways on. |
-| 584 | 7 | `private static HBox figureRow(String words, String figure, String colour)` | A line of a label at the left and a figure at the right. |
-| 593 | 3 | `private static Label wayChip(String words, Runnable go, Node graphic)` | A way on: the words, a quiet chip. |
-| 598 | 6 | `private Label pageChip(MapBuildings.Card c, Door door)` | The card's page: the door's words and what it opens, the card put away. |
-| 606 | 5 | `private Label lightChip(String words, BuildingsTemplate t)` | "Light it": the kind lit on the map, every one of it. |
-| 612 | 5 | `private static Region spacer()` |  |
-| 618 | 11 | `private static Label cross(String tip, Runnable go)` |  |
-| 631 | 1 | **type** `record Door(String words, Runnable go)` | A card's link: its words and what it opens. |
-| 634 | 18 | `Door doorOf(MapBuildings.Card c)` | The page a building's card opens: its sector's books, the bank, the system that a city's building is of - or, where no page is about it, its card on Build. |
+| 289 | 22 | `void place(String mode)` | With the frame at every draw: what is lit for the mode it is laid in, and both boxes drawn for this month. |
+| 313 | 1 | `private MapBuildings.Lit onMap()` | What the map lights: the lit set, or the one kind of it pressed alone. |
+| 316 | 7 | `private void aloneToggle(int type)` | A kind's box pressed: that kind alone on the map, or - pressed again - every kind of the set again. |
+| 324 | 1 | `private boolean filming()` |  |
+| 326 | 15 | `private void draw()` |  |
+| 343 | 24 | `private void follow()` | Both boxes where they stand in the frame drawn last: the card beside its building, the legend at the map's top left under the alert row. |
 
-### THE LIT SET'S LEGEND (lines 653-808)
+### THE CARD (lines 368-649)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 657 | 62 | `private List<Node> legendKids()` |  |
-| 721 | 16 | `private List<Node> toneLines(MapBuildings.Lit set)` | The key of a set lit in a tone of the page's (UX22): the lines the page says (BankScreen.creditLegend()), the first in the tone, which sectors are lit and that the rest are not. |
-| 739 | 29 | `private HBox kindRow(MapBuildings.Lit set, MapBuildings.Kind k)` | A kind's row: its box (lights it alone), its owner's colour, its name, how many stand and its share of the set as a bar. |
-| 770 | 20 | `private HBox siteRow(long onSite)` | The sites still building: a row of their own, its box lighting nothing (they have no place on the map until they open), with the queue's months where the model has them. |
-| 792 | 10 | `private static Label tickBox(boolean on, boolean lights)` | A box: ticked where its kind is lit; the pointer a hand only where it lights something. |
-| 803 | 5 | `private static Label muted(String words)` |  |
+| 372 | 1 | `private static String ownerColour(MapBuildings.Owner o)` |  |
+| 375 | 7 | `static String ownerWords(MapBuildings.Card c)` | Whose it is, as the card's chip says it (mockup 15): the city's, the investors', or the bank's. |
+| 384 | 12 | `static String whereWords(MapBuildings.Card c, Door door)` | Under the name (mockup 15): where the city's belongs - the page its door opens, "Education · Basic ladder" - "one of 18 · Construction" for an investors', and the bank's. |
+| 398 | 3 | `static String figureWords(BuildCard.Figures f)` | The figure the card gives for what it does, in the words Build's card gives it in (BuildScreen.heroRow()). |
+| 403 | 1 | **type** `record Runs(String figure, String words, String cut)` | What an investors' card leads with: how its sector runs, the sector page's plant (SectorFlow.plant()) - the figure, its words and what cuts it most, or null. |
+| 406 | 10 | `static Runs runsOf(Sector s)` | How the sector runs: the grocers' share handed over and the landlords' homes let as their rows say them (SectorScreen.runsWords()), else the plant's rate and the gate that cuts most. |
+| 417 | 9 | `private List<Node> cardKids(BuildingsTemplate t)` |  |
+| 428 | 21 | `private HBox headOf(BuildingsTemplate t, MapBuildings.Card c, Door door)` | The head: the kind's icon, its name and where it belongs under it, the owner as a chip, and the ×. |
+| 451 | 73 | `private void citysKids(BuildingsTemplate t, MapBuildings.Card c, Door door, List<Node> kids)` | The city's own, and the bank's: what it does in one big figure, its staff, its cost, the need it serves, and its ways on. |
+| 526 | 4 | `private static String afterWords(BuildingsTemplate t, MapBuildings.Card c)` | After the figure: "the city's only school", or "one of 4", and what is on site. |
+| 532 | 47 | `private void investorsKids(BuildingsTemplate t, MapBuildings.Card c, Door door, List<Node> kids)` | An investors' building: how its sector runs, what it kept, its account and what it owes (the sector page's figures), and its ways on. |
+| 581 | 7 | `private static HBox figureRow(String words, String figure, String colour)` | A line of a label at the left and a figure at the right. |
+| 590 | 3 | `private static Label wayChip(String words, Runnable go, Node graphic)` | A way on: the words, a quiet chip. |
+| 595 | 6 | `private Label pageChip(MapBuildings.Card c, Door door)` | The card's page: the door's words and what it opens, the card put away. |
+| 603 | 5 | `private Label lightChip(String words, BuildingsTemplate t)` | "Light it": the kind lit on the map, every one of it. |
+| 609 | 5 | `private static Region spacer()` |  |
+| 615 | 11 | `private static Label cross(String tip, Runnable go)` |  |
+| 628 | 1 | **type** `record Door(String words, Runnable go)` | A card's link: its words and what it opens. |
+| 631 | 18 | `Door doorOf(MapBuildings.Card c)` | The page a building's card opens: its sector's books, the bank, the system that a city's building is of - or, where no page is about it, its card on Build. |
+
+### THE LIT SET'S LEGEND (lines 650-805)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 654 | 62 | `private List<Node> legendKids()` |  |
+| 718 | 16 | `private List<Node> toneLines(MapBuildings.Lit set)` | The key of a set lit in a tone of the page's (UX22): the lines the page says (BankScreen.creditLegend()), the first in the tone, which sectors are lit and that the rest are not. |
+| 736 | 29 | `private HBox kindRow(MapBuildings.Lit set, MapBuildings.Kind k)` | A kind's row: its box (lights it alone), its owner's colour, its name, how many stand and its share of the set as a bar. |
+| 767 | 20 | `private HBox siteRow(long onSite)` | The sites still building: a row of their own, its box lighting nothing (they have no place on the map until they open), with the queue's months where the model has them. |
+| 789 | 10 | `private static Label tickBox(boolean on, boolean lights)` | A box: ticked where its kind is lit; the pointer a hand only where it lights something. |
+| 800 | 5 | `private static Label muted(String words)` |  |
 

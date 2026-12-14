@@ -2,7 +2,7 @@
 
 Generated 2026-12-14 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,875 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,900 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -338,7 +338,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [NeedsBar](map/NeedsBar.md) | **none** |
 | [NeedsBench](map/NeedsBench.md) | NeedsBarCheck |
 | [NewUnit](map/NewUnit.md) | CarCheck, GapOrderCheck, HeldQuotesCheck, HomePowerCheck, InvestCheck, MapHooksCheck, NewUnitCheck, PowerPlanCheck, StaffingDrawCheck, WaterStaffCheck, YoungBankCheck |
-| [Notice](map/Notice.md) | AlertsCheck, AuctionCheck, AutoBuildCheck, BankCheck, CausesOfDeathCheck, ConstructionControlCheck, DiscoveryCheck, DrawnEdgeCheck, FB13Check, GoldStandardCheck, InboxCheck, KeptCheck, LandmassCheck, LaunchNoteCheck, LongPlaytest, MoneyPagesCheck, PlaytestFixCheck, PrizeCheck, SaveSlotCheck, SoundCheck, WaterStaffCheck |
+| [Notice](map/Notice.md) | AlertsCheck, AuctionCheck, AutoBuildCheck, BankCheck, CausesOfDeathCheck, ConstructionControlCheck, DiscoveryCheck, DrawnEdgeCheck, FB13Check, FirstHourCheck, GoldStandardCheck, InboxCheck, KeptCheck, LandmassCheck, LaunchNoteCheck, LongPlaytest, MoneyPagesCheck, PlaytestFixCheck, PrizeCheck, SaveSlotCheck, SoundCheck, WaterStaffCheck |
 | [Observation](map/Observation.md) | AutoBuildCheck, BuildAdviceCheck, ConstructionControlCheck, FittingCheck, HealthCheck, HousingCheck, ObservationCheck, PriceLevelCheck, PrizeCheck, ScaleCheck |
 | [Offending](map/Offending.md) | **none** |
 | [Oil](map/Oil.md) | BuildingDataCheck, ChainViewCheck, EarthFoundingCheck, LongPlaytest, MapCheck, OilCheck, OilViewCheck, ReadPathCheck, RefineryViewCheck, SaveFileCheck, SectorStatementCheck, WellCheck |
@@ -14603,7 +14603,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L222 a copy with
   - L228 the held ladder follows the file it is given: the copies' are their own, and the real file's comes back with its very Figures
 
-## FirstHourCheck.java - 145 labelled assertions
+## FirstHourCheck.java - 170 labelled assertions
 
 > TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the
 > opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a founding, its eight
@@ -14619,160 +14619,186 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      A window made as every bench makes it opens the page as it was, so no bench waits on a globe measure it did not
 > ...
 
-- **L174 1. the quick start: a fresh profile founds a city in one click**
-  - L253 Random spot: the quick start's spot is there and measured before it is pressed
-  - L258 Random spot: pressed again it picks another place (
-  - L259 Random spot: the city is named for the new place while nobody typed a name
-  - L265 Random spot: once a name is typed, another spot picked leaves it alone
-  - L268 Generated pressed while the quick start's draws are on the worker: their spot and seed are dropped, the page keeps the seed it showed (the one Found founds)
-  - L270 the generated world: its chip opens the seed's page, as it did
-  - L271 ...and Found the city is lit at once with the typed name, no spot asked for
-  - L273 ...one press founds Ashford on a generated world, not on the Earth
-  - L286 a window made as every bench makes it opens the founding page as before: on the Earth, no spot chosen, no name
-  - L288 ...with nothing measured and Found the city dark, so no bench waits on a globe measure it did not ask for
-- **L295 2. the defaults button: a first city starts on the form's defaults in one click**
-  - L336 the defaults button's city promises nothing, protects no sector and has decided nothing: the city as founded
-  - L337 the button's city and \"Start the city\" with nothing staged
-  - L338 the button's city and \"Start as it stands\"
-  - L339 the button's city and the city newGame() founds, no window at all
-  - L340 the button's city and \"Start the city\" with nothing staged are the same save
-  - L341 the button's city and \"Start as it stands\" are the same save
-  - L348 the twin started by \"
-  - L350 ...its city opens on its map
-  - L361 Enter on a first city's popup, nothing staged, opens the city as it was founded
-  - L368 with a dial staged, the defaults button is no longer the button Enter presses, and is still on show
-  - L371 ...and Enter starts the city with the dial staged, as it always did: food assistance is
-  - L379 the defaults button, pressed over a staged dial, is the defaults: the dial is not put on the city
-  - L393 fixture: the scratch folder holds a saved city in
-- **L438 3. the advice box always names a next step, the game's own action**
-  - L479 fixture: the city founded stands at its founding month with nothing on its row
-  - L481 at the founding month, paused, the step is PLAY, in FirstHour.PLAY's words
-  - L483 ...whatever the player has seen: PLAY is the first thing a founded city asks
-  - L485 at the founding month with the clock running, nothing seen and no alert, the step is BUILD
-  - L488 fixture: a month on, the city has run, owes nothing, builds nothing by itself and has decided nothing
-  - L493 past the founding month,
-  - L495 ...Build seen: Borrow is suggested only if a project needs funding,
-  - L498 ...Build and Borrow seen: POLICIES,
-  - L500 ...Build, Borrow and Policy seen, the clock paused: PLAY again
-  - L502 ...Build, Borrow and Policy seen, the clock running: QUIET
-  - L507 automatic building on stands for Build seen: DEBT with nothing seen
-  - L509 ...and Borrow seen after it: POLICIES
-  - L513 fixture: a real borrowing (Borrowing.issue) was booked and the city owes:
-  - L515 a real borrowing is not a policy: it logs a borrowing, and with Build seen the box names POLICIES next
-  - L523 fixture: a bond is on the books with no decision logged, so the city owes and has decided nothing
-  - L525 ...owing stands for Borrow seen: with Build seen, POLICIES
-  - L531 fixture: a real policy setter logged a decision (a standing subsidy for
-  - L532 a decision of Policy's own kinds stands for Policy seen: with Build and Borrow seen, PLAY paused
-  - L534 ...and QUIET with the clock running
-  - L549 never none:
-  - L602 fixture: the played city's row carried several kinds (
-  - L604 fixture: months with a warning on the row were played (
-  - L605 every month the row has an alert with a page, next() is WARNING naming the first such alert, its page and the game's words for both:
-  - L607 ...and a month with an empty row is never WARNING: the clock and the seen steps change nothing under a warning
-  - L609 with the whole row put away and its conditions still open, the clock running and every step seen, the box says QUIET in words that claim no more
-  - L613 the box names only pages the Alerts model gives:
-- **L819 4. the tutorial is offered when a city is founded, and only then**
-  - L881 asked at every founding: a second city founded in the same window is offered the tutorial again
-  - L884 ...and its Skip leaves it on its map with no tour up
-  - L891 fixture: the scratch folder holds the city in slot 10 and in the autosave
-  - L896 a save loaded as the Load page loads it (slot 10) opens on its map, and is not offered the tutorial
-  - L905 Continue on a cold start loads the autosave, opens on its map, and is not offered the tutorial
-- **L959 5. eight cards, each on its own control where it has one**
-  - L963 the cards are Jerus's eight, in his order: build, investors, automatic building, borrow, rules, warnings, the rest of the rail, go
-  - L970 ...each has a title and its words,
-  - L974 ...build points at the city's categories on Build, automatic building at its card on Build, borrow at the rail's Finances and opens it,
-  - L981 ...the investors card points at nothing and opens nothing: the market has no control of its own, so it stands in the middle
-  - L992 the build card's chips name every building the city builds itself and no other (BuildAdvice's city categories:
-  - L994 ...and automatic building's words name the same six
-  - L1000 the borrow card's ladder is every letter Game.ratingOf gives, best to worst:
-  - L1009 ...at every rating, the card shows AAA, BBB and CCC with the city's own among them in the ladder's order, and only the city's own is marked \"
-  - L1010 ...and on a founded city the letter marked is the city's own, Game.getCreditRating() (
-  - L1015 the rail card's entries are the rail less
-  - L1018 ...Finances is among them (Jerus, 12-13), and neither Build nor Policy is
-  - L1021 the warnings card shows none of the city's own where its row is empty (the examples instead)
-  - L1025 ...and where it has some, its first
-  - L1045 the warnings card's examples are each in the tone the game gives its figure: hunger red from CityNeeds.HUNGER_RED, out of work amber past JOBLESS_HIGH
-  - L1050 the last card's words are the city's goal, FirstGoal's, and where its card stands:
-  - L1051 ...its title is the city's own year (
-  - L1079 fixture: at
-  - L1083 below the fold: ...the tour scrolled it into Build's view, so its ring stands over the control and the shade's hole
-  - L1105 a card whose control the window cannot show (
-  - L1109 ...with its buttons, so the player is not stuck:
-  - L1112 ...and
-  - L1118 fixture: the map's key, out since before the tour, covers the goal card's place at
-  - L1119 ...and with the goal card aside, the last card points at its fallback
-  - L1126 fixture: at
-  - L1127 ...and with the goal card back, the ring goes back to it from the clock's play, over the shade's hole
-  - L1264 fixture: the city played month by month in the window until its alert row has alerts (month
-  - L1275 ...the warnings card stands on the alert row, and its chips are the city's own, not the examples:
-  - L1277 ...and the ring goes round the row's chips, not the strip the row may fill
-  - L1312 a press on the highlighted control (
-  - L1315 ...and a press on the last card's control (
-  - L1343 the automatic building card, the switch off: it says so, recommends it, and offers
-  - L1359 a right-click in the ring and on the card's switch is no press: automatic building stays off, no decision made, the same card up
-  - L1364 the card's switch pressed turns automatic building on, a decision in the log, and the card says it is on, with Next alone
-  - L1370 ...and pressed again turns it off, a second decision, the card as it was
-  - L1384 ...and nothing else of the city changes: the same month, money and buildings
-  - L1386 ...and it stays on once the tour is skipped
-  - L1392 a city with automatic building on already is told so:
-  - L1395 ...and its Enter moves on and leaves it on, no decision made
-  - L1405 fixture: the automatic building card is up
-- **L1411 6. skipping leaves the city untouched and the clock as it was; the last card starts it**
-  - L1469 fixture: Build is on show on
-  - L1474 started over Build >
-  - L1480 ...and automatic building's card stands on its own control there, ringed and whole
-  - L1483 ...and Skip tour puts back Build on
-  - L1490 fixture:
-  - L1497 fixture: started over
-  - L1500 ...and left there,
-  - L1514 fixture (
-  - L1518 (
+- **L180 1. the quick start: a fresh profile founds a city in one click**
+  - L259 Random spot: the quick start's spot is there and measured before it is pressed
+  - L264 Random spot: pressed again it picks another place (
+  - L265 Random spot: the city is named for the new place while nobody typed a name
+  - L271 Random spot: once a name is typed, another spot picked leaves it alone
+  - L274 Generated pressed while the quick start's draws are on the worker: their spot and seed are dropped, the page keeps the seed it showed (the one Found founds)
+  - L276 the generated world: its chip opens the seed's page, as it did
+  - L277 ...and Found the city is lit at once with the typed name, no spot asked for
+  - L279 ...one press founds Ashford on a generated world, not on the Earth
+  - L292 a window made as every bench makes it opens the founding page as before: on the Earth, no spot chosen, no name
+  - L294 ...with nothing measured and Found the city dark, so no bench waits on a globe measure it did not ask for
+- **L301 2. the defaults button: a first city starts on the form's defaults in one click**
+  - L342 the defaults button's city promises nothing, protects no sector and has decided nothing: the city as founded
+  - L343 the button's city and \"Start the city\" with nothing staged
+  - L344 the button's city and \"Start as it stands\"
+  - L345 the button's city and the city newGame() founds, no window at all
+  - L346 the button's city and \"Start the city\" with nothing staged are the same save
+  - L347 the button's city and \"Start as it stands\" are the same save
+  - L354 the twin started by \"
+  - L356 ...its city opens on its map
+  - L367 Enter on a first city's popup, nothing staged, opens the city as it was founded
+  - L374 with a dial staged, the defaults button is no longer the button Enter presses, and is still on show
+  - L377 ...and Enter starts the city with the dial staged, as it always did: food assistance is
+  - L385 the defaults button, pressed over a staged dial, is the defaults: the dial is not put on the city
+  - L399 fixture: the scratch folder holds a saved city in
+- **L444 3. the advice box always names a next step, the game's own action**
+  - L485 fixture: the city founded stands at its founding month with nothing on its row
+  - L487 at the founding month, paused, the step is PLAY, in FirstHour.PLAY's words
+  - L489 ...whatever the player has seen: PLAY is the first thing a founded city asks
+  - L491 at the founding month with the clock running, nothing seen and no alert, the step is BUILD
+  - L494 fixture: a month on, the city has run, owes nothing, builds nothing by itself and has decided nothing
+  - L499 past the founding month,
+  - L501 ...Build seen: Borrow is suggested only if a project needs funding,
+  - L504 ...Build and Borrow seen: POLICIES,
+  - L506 ...Build, Borrow and Policy seen, the clock paused: PLAY again
+  - L508 ...Build, Borrow and Policy seen, the clock running: QUIET
+  - L513 automatic building on stands for Build seen: DEBT with nothing seen
+  - L515 ...and Borrow seen after it: POLICIES
+  - L519 fixture: a real borrowing (Borrowing.issue) was booked and the city owes:
+  - L521 a real borrowing is not a policy: it logs a borrowing, and with Build seen the box names POLICIES next
+  - L529 fixture: a bond is on the books with no decision logged, so the city owes and has decided nothing
+  - L531 ...owing stands for Borrow seen: with Build seen, POLICIES
+  - L537 fixture: a real policy setter logged a decision (a standing subsidy for
+  - L538 a decision of Policy's own kinds stands for Policy seen: with Build and Borrow seen, PLAY paused
+  - L540 ...and QUIET with the clock running
+  - L555 never none:
+  - L608 fixture: the played city's row carried several kinds (
+  - L610 fixture: months with a warning on the row were played (
+  - L611 every month the row has an alert with a page, next() is WARNING naming the first such alert, its page and the game's words for both:
+  - L613 ...and a month with an empty row is never WARNING: the clock and the seen steps change nothing under a warning
+  - L615 with the whole row put away and its conditions still open, the clock running and every step seen, the box says QUIET in words that claim no more
+  - L619 the box names only pages the Alerts model gives:
+- **L825 4. the tutorial is offered when a city is founded, and only then**
+  - L887 asked at every founding: a second city founded in the same window is offered the tutorial again
+  - L890 ...and its Skip leaves it on its map with no tour up
+  - L897 fixture: the scratch folder holds the city in slot 10 and in the autosave
+  - L902 a save loaded as the Load page loads it (slot 10) opens on its map, and is not offered the tutorial
+  - L911 Continue on a cold start loads the autosave, opens on its map, and is not offered the tutorial
+- **L965 5. eight cards, each on its own control where it has one**
+  - L969 the cards are Jerus's eight, in his order: build, investors, automatic building, borrow, rules, warnings, the rest of the rail, go
+  - L976 ...each has a title and its words,
+  - L980 ...build points at the city's categories on Build, automatic building at its card on Build, borrow at the rail's Finances and opens it,
+  - L987 ...the investors card points at nothing and opens nothing: the market has no control of its own, so it stands in the middle
+  - L998 the build card's chips name every building the city builds itself and no other (BuildAdvice's city categories:
+  - L1000 ...and automatic building's words name the same six
+  - L1006 the borrow card's ladder is every letter Game.ratingOf gives, best to worst:
+  - L1015 ...at every rating, the card shows AAA, BBB and CCC with the city's own among them in the ladder's order, and only the city's own is marked \"
+  - L1016 ...and on a founded city the letter marked is the city's own, Game.getCreditRating() (
+  - L1021 the rail card's entries are the rail less
+  - L1024 ...Finances is among them (Jerus, 12-13), and neither Build nor Policy is
+  - L1027 the warnings card shows none of the city's own where its row is empty (the examples instead)
+  - L1031 ...and where it has some, its first
+  - L1051 the warnings card's examples are each in the tone the game gives its figure: hunger red from CityNeeds.HUNGER_RED, out of work amber past JOBLESS_HIGH
+  - L1056 the last card's words are the city's goal, FirstGoal's, and where its card stands:
+  - L1057 ...its title is the city's own year (
+  - L1085 fixture: at
+  - L1089 below the fold: ...the tour scrolled it into Build's view, so its ring stands over the control and the shade's hole
+  - L1111 a card whose control the window cannot show (
+  - L1115 ...with its buttons, so the player is not stuck:
+  - L1118 ...and
+  - L1124 fixture: the map's key, out since before the tour, covers the goal card's place at
+  - L1125 ...and with the goal card aside, the last card points at its fallback
+  - L1132 fixture: at
+  - L1133 ...and with the goal card back, the ring goes back to it from the clock's play, over the shade's hole
+  - L1270 fixture: the city played month by month in the window until its alert row has alerts (month
+  - L1281 ...the warnings card stands on the alert row, and its chips are the city's own, not the examples:
+  - L1283 ...and the ring goes round the row's chips, not the strip the row may fill
+  - L1318 a press on the highlighted control (
+  - L1321 ...and a press on the last card's control (
+  - L1349 the automatic building card, the switch off: it says so, recommends it, and offers
+  - L1365 a right-click in the ring and on the card's switch is no press: automatic building stays off, no decision made, the same card up
+  - L1370 the card's switch pressed turns automatic building on, a decision in the log, and the card says it is on, with Next alone
+  - L1376 ...and pressed again turns it off, a second decision, the card as it was
+  - L1390 ...and nothing else of the city changes: the same month, money and buildings
+  - L1392 ...and it stays on once the tour is skipped
+  - L1398 a city with automatic building on already is told so:
+  - L1401 ...and its Enter moves on and leaves it on, no decision made
+  - L1411 fixture: the automatic building card is up
+- **L1417 6. skipping leaves the city untouched and the clock as it was; the last card starts it**
+  - L1475 fixture: Build is on show on
+  - L1480 started over Build >
+  - L1486 ...and automatic building's card stands on its own control there, ringed and whole
+  - L1489 ...and Skip tour puts back Build on
+  - L1496 fixture:
+  - L1503 fixture: started over
+  - L1506 ...and left there,
+  - L1520 fixture (
   - L1524 (
-  - L1527 (
-  - L1532 (
-  - L1545 fixture: the city is in its second year (
-  - L1555 its borrow card marks the city's own letter,
-  - L1559 ...and its last card's button is
-  - L1562 ...and
-  - L1573 an empty folder, no city open (a new player): the column opens on
-  - L1575 ...it is the filled one, with the focus, its words \"
-  - L1579 ...New city's words are \"
-  - L1583 ...they promise nothing of the tutorial, which a city founded through New city is still offered, and name what comes: the opening policies
-  - L1585 ...the steps it promises are the tour's cards
-  - L1588 ...and the start screen fits: nothing past the window, cut short or over other words
-  - L1594 an autosave in the folder, no city open: Continue, New city,
-  - L1597 ...
-  - L1605 a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then
-  - L1611 ...a press opens the founding page
-  - L1614 ...and the menu again leaves it: the next founding opens the opening policies, not the tour
-  - L1636 fixture: at
-  - L1639 ...and with the tutorial's row it fits: nothing past the window, cut short or over other words
-  - L1693 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
-  - L1699 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
-  - L1705 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
-  - L1707 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
-  - L1708 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
-  - L1713 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
-  - L1717 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
-- **L1724 7. the first hour's labels say it plainly, found by their ids**
-  - L1776 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
-  - L1777 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
-- **L1985 8. the input fence: a key held or a double-click begun before a change of screen acts on nothing after it**
-  - L1998 the table is whole: every change by every input is played or is no pair, with why (
-- **L2177 9. the fence reads the window: what a key or a click means, and what is down**
-  - L2190 fixture: Enter on the founding search for \"
-  - L2194 Enter held on the founding search: its repeats, Enter now Found's, found no city: the founding page stands, the repeats held back by the fence
-  - L2198 ...and a fresh Enter founds it, into the first card
-  - L2205 fixture: a press in the first card's ring, its button held, moves on to the second card
-  - L2208 a press of the other button while the first, pressed before the card changed, is still down is held back, and the fence stays up
-  - L2225 fixture: a click in the last card's ring ends the tour, and the rail's 1 opens its first page
-  - L2226 after the last ring's layer went in its own press, no button counts as down: the next fresh key, 2, opens the rail's second page
-  - L2235 fixture: a press whose release the window never hears, its button held, then the rail's 3 opens its third page
-  - L2236 ...and once the pointer moves with no button down, the next fresh key, 4, opens the rail's fourth page
-  - L2247 fixture:
-  - L2251 Esc held on
-  - L2256 fixture: Build opened wide
-  - L2259 Esc held on the wide sheet: it folds into the panel, and its repeats step nothing up: Build stands in the panel, the repeats held back
+  - L1530 (
+  - L1533 (
+  - L1538 (
+  - L1551 fixture: the city is in its second year (
+  - L1561 its borrow card marks the city's own letter,
+  - L1565 ...and its last card's button is
+  - L1568 ...and
+  - L1579 an empty folder, no city open (a new player): the column opens on
+  - L1581 ...it is the filled one, with the focus, its words \"
+  - L1585 ...New city's words are \"
+  - L1589 ...they promise nothing of the tutorial, which a city founded through New city is still offered, and name what comes: the opening policies
+  - L1591 ...the steps it promises are the tour's cards
+  - L1594 ...and the start screen fits: nothing past the window, cut short or over other words
+  - L1600 an autosave in the folder, no city open: Continue, New city,
+  - L1603 ...
+  - L1611 a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then
+  - L1617 ...a press opens the founding page
+  - L1620 ...and the menu again leaves it: the next founding opens the opening policies, not the tour
+  - L1642 fixture: at
+  - L1645 ...and with the tutorial's row it fits: nothing past the window, cut short or over other words
+  - L1699 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
+  - L1705 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
+  - L1711 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
+  - L1713 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
+  - L1714 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
+  - L1719 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
+  - L1723 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
+- **L1730 7. the first hour's labels say it plainly, found by their ids**
+  - L1782 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
+  - L1783 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
+- **L1991 8. the input fence: a key held or a double-click begun before a change of screen acts on nothing after it**
+  - L2004 the table is whole: every change by every input is played or is no pair, with why (
+- **L2183 9. the fence reads the window: what a key or a click means, and what is down**
+  - L2196 fixture: Enter on the founding search for \"
+  - L2200 Enter held on the founding search: its repeats, Enter now Found's, found no city: the founding page stands, the repeats held back by the fence
+  - L2204 ...and a fresh Enter founds it, into the first card
+  - L2211 fixture: a press in the first card's ring, its button held, moves on to the second card
+  - L2214 a press of the other button while the first, pressed before the card changed, is still down is held back
+  - L2231 fixture: a click in the last card's ring ends the tour, and the rail's 1 opens its first page
+  - L2232 after the last ring's layer went in its own press, no button counts as down: the next fresh key, 2, opens the rail's second page
+  - L2241 fixture: a press whose release the window never hears, its button held, then the rail's 3 opens its third page
+  - L2242 ...and once the pointer moves with no button down, the next fresh key, 4, opens the rail's fourth page
+  - L2253 fixture:
+  - L2257 Esc held on
+  - L2262 fixture: Build opened wide
+  - L2265 Esc held on the wide sheet: it folds into the panel, and its repeats step nothing up: Build stands in the panel, the repeats held back
+- **L2278 10. the fence's two rules: a held key acts once, a second click only where the first landed**
+  - L2282 fixture: Build opened on its Education category, in the panel
+  - L2285 Esc held on Build's category: it steps up to Build's overview once, Build stands in the panel, the repeats held back
+  - L2291 fixture: a popover opens over Build
+  - L2294 Esc held on a popover: it closes, and its repeats close nothing behind it: Build stands in the panel, the repeats held back
+  - L2301 fixture: the console's knob on the ground, unfolded
+  - L2308 a double-click on the console's knob folds it once: its second click unfolds nothing and lands on nothing under it, held back
+  - L2315 fixture: the map's key out on the ground
+  - L2322 a double-click on the map key's head folds it once: its second click, on the map under it, held back
+  - L2328 fixture: a letter folded on the Letters tab
+  - L2334 a double-click on a letter's head unfolds it once: its second click, on the head drawn open, folds nothing, held back
+  - L2344 fixture: a block of an offer picked on the land office's map, Enter down while it is priced
+  - L2347 fixture: the price lands and the buy box shows it
+  - L2349 Enter held through the land office's pricing: its repeats, once the price is in, buy nothing and borrow nothing, held back
+  - L2358 the bench types the founding search a key at a time: the window hears
+  - L2366 fixture: Random spot pressed, Enter down while it measures
+  - L2368 fixture: the spot measured, Found ready
+  - L2370 Enter held through Random spot's measuring: its repeats, once Found is ready, found no city: the founding page stands, held back
+  - L2380 the bench sends a click to what the pointer was on before its release, as the scene does: Found the city clicked, its page gone with
+  - L2387 fixture: the opening policies, \"+ more\" on show
+  - L2393 fixture: \"+ more\" clicked opens the rest of the sectors, a sector's chip now under the pointer
+  - L2396 a double-click on \"+ more\": its second click, on the sector's chip the first one showed, stages no subsidy, held back
+  - L2400 fixture: another sector's chip on show, not the one under \"+ more\"
+  - L2406 the bench sends a second button's press to the node the first press went to, as the scene does:
+  - L2416 fixture: the tour's first card, a point of its shade off the card and the ring
+  - L2420 presses on the tour's shade leave no filter on it: the window keeps none on a node
 
 ## FitoutCheck.java - 75 labelled assertions
 

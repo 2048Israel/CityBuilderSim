@@ -140,7 +140,7 @@
 | 179 | `private EarthSite.Card card` | The card for the spot, and the key it was measured for; null while it is measured. |
 | 180 | `private World.Key cardKey` |  |
 | 182 | `private String searchText` | The search as typed. |
-| 185 | `private int picked` | How many places the search has picked: after one, its Enter is Found's (UserInterface.inputMeaning(), the input fence). |
+| 185 | `private int picked` | How many places the search has picked: after one, its Enter is Found's (FirstHourCheck 9). |
 | 190 | `private Label currencyLine, whyNot, boundsLine, goldLine` |  |
 | 191 | `private Button found, beforeChip, afterChip` |  |
 | 193 | `private final java.util.Map<Founding.Preset, Label> cardFigures` | The preset cards' figures and tips, written in the money being chosen: refresh() rewrites them on a keystroke, which redraws nothing. |

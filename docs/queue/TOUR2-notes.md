@@ -433,3 +433,94 @@ staleGesture, up.
 Checks on 22af66062 (merged with 0.9.335): the pick on the box, 26 harnesses green; section 8's
 `-Dcbs.fence.down=all` still 21 red and 7 inert through `downAsIfFresh`; FirstHourCheck 152 s on the
 quiet box (159 s at delta 3, 192 s on main).
+
+## Review 5 (REV-TOUR2 delta 5 on ce3ffed01): FIX, 4 P1 + 4 P2, two rules at the stage
+
+Five rounds each found a site missing from the list `inputMeaning()` read. As the review asked, the
+fence no longer counts on that list (`ui/InputFence.java`). It keeps two rules that name no screen:
+- Keys: Enter, Esc and Space (Space not in a text input) act on their first press only. A press of a
+  key already down, with no release between, is its repeat, and is held back whatever the first press
+  opened or closed. The typed character goes with it. The other keys keep their repeats (the arrows'
+  rungs, typing) unless the reading changed since the first press, and from then on to the release.
+- Clicks: a press with no other button down, and a scene click count of 1, begins a gesture. It
+  records the target's chain (nodes, scene, window) and how the chain's nodes are drawn (each one's own
+  style and words). A press with another button down, or with a count above 1, belongs to the gesture.
+  It acts only if its target is in that chain, the chain is still in its scene and shown, drawn the
+  same, and the reading unchanged. Otherwise it is held back, with its release, its click and its drags.
+  A click the scene sends to a node outside the press's chain is held back too. A node shown after the
+  press (the "+ 13 more" list, the map under a fold, a popup) never takes that gesture's click, and the
+  letter's head, drawn open, does not take its second click either.
+
+Where: the fence is the stage's event dispatcher, wrapped round JavaFX's own
+(`stage.setEventDispatcher`). Every window the stage comes to own is wrapped as it opens. Window's
+dispatcher hands a key to its popups first (the EventRedirector, ahead of the window's filters), so a
+popup ate the first Esc before a window filter could hear it (finding 5). The wrapper hears it before
+the redirector. The fence keeps no filter on any node: the release filter that stacked on the shade
+(finding 7) is gone, and with it the account of what is down.
+
+What remains of `inputMeaning()`: the dialog, the tour, the screen and whether a city is open. Only
+two things read it: a held arrow, and a second click on a button that stays where it was, drawn the
+same, while the window changes round it. The tutorial's Next is one node from card to card (CARD/
+DOUBLE), a rail button stays put when its page opens, and Right steps the cards, then the clock's
+speed off the menus (TAKE/RIGHT, DECLINE/RIGHT, LAST/RIGHT). Gone are the map's cards, the chart's
+full screen, the frame's sheet and popups and the founding search's picks, with the readers that fed
+them (`Frame.inputMeaning`, `MapCards.inputMeaning`, `MapView.cardsMeaning`). Each was an Enter or Esc
+case the key rule now holds. `FoundingScreen.picked()` stays as section 9's reading.
+
+Departure: no double-click by time. The scene's click count runs out on a pulse, so a second press
+queued behind more than 500 ms of work on the screen thread is counted 1 and is a fresh press here.
+A rule by time and place was drafted and dropped: ChartBench, FollowBench and Reenactor send
+unsynthesized presses, which it would have joined into gestures. A slow first click remains a gap.
+
+The bench (finding 8) now routes as Scene.MouseHandler does:
+- It picks before a release.
+- It keeps the first press's node while any button is down, for a second button's press and every
+  release; a node taken out after the press hands them to what it hung from. A move with no button
+  down lets go.
+- It picks through bare panes as Node.pickNode does: a parent's children wherever its bounds hold the
+  point, the parent itself only where it takes the point. The old pick needed every pane to contain the
+  point, and fell through to the map under the console's knob.
+- It types the search a key at a time: KEY_PRESSED, KEY_TYPED, KEY_RELEASED.
+
+The eight, FirstHourCheck section 10 (on section 9's window, one fixture each):
+1. [x] P1 "+ more" double-clicked on the opening policies: the first click opens the sectors, a
+   sector's chip under the pointer; the second is held, nothing staged.
+2. [x] P1 Esc held on Build > Education: it steps up to the overview once, Build stands in the panel.
+3. [x] P1 Enter down while the land office prices a pick (in the pick's own pass); the price lands;
+   the repeats buy and borrow nothing.
+4. [x] P1 Enter down while Random spot measures (in one pass); the spot qualifies; the repeats found
+   nothing.
+5. [x] P2 a popover over Build (Pieces.openPopover), Esc held: it closes, Build stands.
+6. [x] P2 double-clicks on the console's knob, the map key's head and a letter's head: each turns once.
+   The second click is held, on the map under the fold or on the head drawn open.
+7. [x] P2 presses on the tour's shade: no release filter on it, read from JavaFX's own
+   EventHandlerManager.
+8. [x] P2 the bench: Found the city clicked, its page gone with its release, the click goes with the
+   button out of the window, not to the scene. A second button's press reaches the first press's chip,
+   not the chip under it. The search typed is three KEY_TYPED and holds "Lon".
+
+Red before, compiled apart in /tmp (not target/classes) and run on sections 9 and 10:
+- ce3ffed01's InputFence, UserInterface, Frame, MapCards and MapView with this bench: 9 red, every
+  fixture of 1-7 (all three folds of 6), each for its own fault. The Build category's Esc went to the
+  ground, the popover's to the menu, the land bought 155,000 ft², Random spot founded, Automotive was
+  staged, and 3 filters stacked on the shade.
+- This fence with ce3ffed01's gesture, pressOnly and searchFor: 3 red, finding 8's three. This tree
+  has 0 red.
+`MapWaitBench.enterOffer` now lets Enter go: it pressed Enter twice with no release, and the second
+press would be a held repeat. NewGameCheck 19 names the fence's window fields: heldBack, typedHeld.
+
+The mutation, `-Dcbs.fence.down=all` (the fence's `forget()` before each pair's second input): section 8
+red in 21 pairs, 7 inert (the seven DOUBLE pairs whose second click lands on the button the first left),
+as at review 4.
+
+A click still due lapses when the turn of its release is over. The scene sends a click in the same turn
+as its release; FrameBench.click calls the click's handler by hand, so the click the fence waited for
+never came, and the next bench's lone click (MoneyBench.press) was held as off the press's nodes:
+AlertsCheck 17 red twice in the box pick on d5a63f90d, green after.
+The lapse is a Platform.runLater on the FX thread, the pick's threading flag: it runs after the turn
+that sent the release, and lapses the due clicks only if no release came since. NewGameCheck 19 names
+the fence's count of releases with its window fields.
+
+Checks: the box pick on d5a63f90d plus the lapse, 24 harnesses: green but NewGameCheck 19 (the new
+field, named since); NewGameCheck, AlertsCheck and FirstHourCheck by name after: all green, FirstHourCheck
+166 s beside CUR1's two checks. Sections 9 and 10 alone on the laptop: 19 s and 10 s, 0 red.
