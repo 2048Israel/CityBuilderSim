@@ -887,15 +887,18 @@ public final class PostwarRecipeCheck {
         double gross = actualValue(large, largePrices) - before;
         double once = gross - LicenceFees.onGain("PE4", shared.getMonth(), shared.getResearch(), gross);
         var producer = shared.getSectors().cementConcrete();
+        Sector.Output output = producer.output(Good.CEMENT);
+        double observedShare = (output.produced + output.exportBound) / output.capacity;
         check("fixture: the Large Cement Plant and its kiln share imported PE4, with local E2 fitted and positive real production",
                 large.getSinceText().equals("PE4") && sharedKiln.getSince().equals("PE4")
                         && large.getEquipment("preheater") != null && largeStack.getUnfitted("preheater") == 0
                         && LicenceFees.payable("PE4", shared.getMonth(), shared.getResearch())
                         && !LicenceFees.payable("E2", shared.getMonth(), shared.getResearch())
                         && gross > 0 && producer.output(Good.CEMENT).produced > 0, "gross " + gross);
-        check("the shared PE4 code loses one entry fee in both fitting increments",
-                HistoricalLicenceCheck.near(largeRefit.gain(), once) && HistoricalLicenceCheck.near(largeNew.gain(), once),
-                largeRefit.gain() + ", " + largeNew.gain() + " vs " + once);
+        check("the shared PE4 code charges once, at measured production for refit and at design for opening",
+                observedShare > 0 && HistoricalLicenceCheck.near(largeRefit.gain(), once * observedShare)
+                        && HistoricalLicenceCheck.near(largeNew.gain(), once),
+                largeRefit.gain() + " vs " + once * observedShare + ", " + largeNew.gain() + " vs " + once);
         var bill = LicenceFees.class.getDeclaredMethod("stackBill", Game.class, BuildingsStacks.class, Sector.class, double.class);
         var buildingBill = LicenceFees.class.getDeclaredMethod("buildingFee", Game.class, BuildingsTemplate.class, Sector.class, boolean.class, double.class);
         bill.setAccessible(true);
