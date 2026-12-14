@@ -1037,6 +1037,14 @@ public final class PolicyBench {
         return words();
     }
 
+    /** Where a dial card's thumb stands, or NaN with no such card. */
+    public double dialAt(String card) throws Exception {
+        return FollowBench.fx(() -> {
+            javafx.scene.control.Slider bar = dialSlider(card);
+            return bar == null ? Double.NaN : bar.getValue();
+        });
+    }
+
     /** Whether the − and the + of a dial card's ladder are on, or null with no such card. */
     public boolean[] dialStepsOn(String card) throws Exception {
         return FollowBench.fx(() -> {

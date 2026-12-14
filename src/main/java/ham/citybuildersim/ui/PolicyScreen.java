@@ -294,6 +294,9 @@ final class PolicyScreen {
         };
     }
 
+    /** The window's name for this tab while it is on show (UserInterface.currentScreen). */
+    static final String SCREEN = "showPolicyMenu";
+
     /**
      * The tab's entry point: the hub, or the area and page open. Named for
      * the shell, which calls it from the rail, and for every screen whose
@@ -301,7 +304,7 @@ final class PolicyScreen {
      */
     void showPolicyMenu() {
         // Kept (KP6): the page is drawn over last time's nodes when the same screen is redrawn; the rail's own tab arrives afresh.
-        ui.keepMenu("showPolicyMenu", () -> showPolicyMenu(), pool, this::drawPage);
+        ui.keepMenu(SCREEN, () -> showPolicyMenu(), pool, this::drawPage);
     }
 
     /**
@@ -419,7 +422,9 @@ final class PolicyScreen {
         }
         // A name that has moved lands where the thing is now (homeOf): Money's Bank rules open Credit.
         String[] home = homeOf(area, page);
-        boolean fromRates = onTheRates(policyArea, policyPage);
+        // Only from a tax's page on show: Policy remembers Taxes while the Land office's Zoning stages the forest law in the same set
+        // (REV-TXS1-B delta 2: its farmland line's door to Taxes kept the law's move in the tax tray, and Apply changed the law).
+        boolean fromRates = SCREEN.equals(ui.currentScreen) && onTheRates(policyArea, policyPage);
         policyArea = home[0];
         policyPage = home[1] == null ? pagesOf(home[0])[0] : home[1];
         if (home.length > 2) whoTax = home[2];
@@ -2609,8 +2614,8 @@ final class PolicyScreen {
     /** YOUR TAXES: a row each for the four taxes - what it took last month, a stepper for its rate, a door to who pays it - and the three income taxes together, whose card opens under its row. */
     VBox yourTaxes(TaxPolicy live) {
         double[] booked = taxesBooked();
-        // Each share is of THE TAKE above it, the one total (a net refund on Sales a share under nought): REV-TXS1-B, the shares counted it as nothing.
-        final double total = taxRaised();
+        // Each share is of THE TAKE above it, the model's (a net refund on Sales a share under nought): REV-TXS1-B, the shares counted it as nothing.
+        double[] shares = CityNeeds.taxShares(ui.game);
         // The row whose page is docked beside the panel is marked open, as the Promises list's is; it is a scope of its own, since its style is not the others'.
         String docked = WHO_PAYS_PAGE.equals(dockedPage()) ? whoTax : null;
         VBox box = Kept.column(6);
@@ -2619,7 +2624,7 @@ final class PolicyScreen {
         for (int i = 0; i < TAX_NAMES.length; i++) {
             final int at = i;
             boolean open = TAX_NAMES[i].equals(docked);
-            card.getChildren().add(Kept.scope("row:" + TAX_NAMES[i] + (open ? ":open" : ""), () -> taxRow(at, booked, total, live, open)));
+            card.getChildren().add(Kept.scope("row:" + TAX_NAMES[i] + (open ? ":open" : ""), () -> taxRow(at, booked, shares, live, open)));
         }
         boolean together = openLines.contains(TOGETHER);
         card.getChildren().add(Kept.scope("row:together" + (together ? ":open" : ""), () -> togetherRow(live, together)));
@@ -2629,15 +2634,15 @@ final class PolicyScreen {
     }
 
     /** What a tax took last month and its share of the take, as the old bar's legend said it ("$226k a month · 41%"); Sales is net, Property's rate is a year's. */
-    String takeWords(int i, double[] booked, double total) {
+    String takeWords(int i, double[] booked, double[] shares) {
         if (Math.abs(booked[i]) < .0005) return "nothing last month";
         return money(booked[i]) + " a month" + ("Sales".equals(TAX_NAMES[i]) ? ", net" : "")
-                + (total > 0 ? " · " + pct0(booked[i] / total) : "")
+                + (Double.isNaN(shares[i]) ? "" : " · " + pct0(shares[i]))
                 + ("Property".equals(TAX_NAMES[i]) ? " · rate is a year" : "");
     }
 
     /** One tax's row: its icon in its old bar's colour, what it took, its rate with a step each way, and the door to who pays it by sector (by pay band, on Wage). */
-    HBox taxRow(int i, double[] booked, double total, TaxPolicy live, boolean open) {
+    HBox taxRow(int i, double[] booked, double[] shares, TaxPolicy live, boolean open) {
         String tax = TAX_NAMES[i];
         Lever lever = baseLever(tax, live);
         // The tray names and applies a staged rate from the register, and the page's dials are not all drawn: every row's registers itself.
@@ -2649,35 +2654,24 @@ final class PolicyScreen {
             b.getProperties().put(TAX_ROW_BY, Boolean.TRUE);
             return b;
         });
-        return taxRowOf(tax, Icons.ofTax(tax), TAX_RAMP[i], tax + " tax", takeWords(i, booked, total), lever, at, pct2(at),
+        return taxRowOf(tax, Icons.ofTax(tax), TAX_RAMP[i], tax + " tax", takeWords(i, booked, shares), lever, at, pct2(at),
                 baseStaged(lever.key()), door, open, () -> openWhoPays(tax));
     }
 
-    /** Where a tax's own rate stands staged: its own key, or the together key while that stands for it (Property is never on it) - the row and Who pays' card read the one number. */
+    /**
+     * Where a tax's own rate stands staged: its own key, or the together key while that stands for it (Property is never on it) - the row and
+     * Who pays' card read the one number. The three together read the staged policy's income rate (TaxPolicy.getIncomeTaxRate: their one
+     * rate, the staged Profit once they part), so their + steps from what is staged (REV-TXS1-B: from the live rate it cut three staged
+     * 15.50%s to 15.25%; delta 2: once Sales had parted, from the live Profit).
+     */
     double baseAt(Lever lever) {
-        if (EVERY_TAX.equals(lever.key())) {
-            double together = togetherAt(policy());
-            return Double.isNaN(together) ? lever.current() : together;
-        }
+        if (EVERY_TAX.equals(lever.key())) return stagedPolicy().getIncomeTaxRate();
         boolean viaTogether = isIncomeBase(lever.key()) && !isStaged(lever.key()) && isStaged(EVERY_TAX);
         return viaTogether ? staged(EVERY_TAX, lever.current()) : staged(lever.key(), lever.current());
     }
 
     /** ...and whether it is staged at all, by its own key or the together one. */
     boolean baseStaged(String key) { return isStaged(key) || isIncomeBase(key) && isStaged(EVERY_TAX); }
-
-    /**
-     * Where the three income taxes stand together, staged: the together key, else the three's own rates, staged or not, while they are one
-     * rate; NaN while they part ("three rates"). REV-TXS1-B: the row read the live rate under three staged ones, so its + from 15.00% cut
-     * three staged 15.50%s to 15.25%.
-     */
-    double togetherAt(TaxPolicy live) {
-        if (isStaged(EVERY_TAX)) return staged(EVERY_TAX, live.getIncomeTaxRate());
-        double profit = staged(baseKey("profit"), live.getProfitTaxRate());
-        double sales = staged(baseKey("sales"), live.getSalesTaxRate());
-        double wage = staged(baseKey("wage"), live.getWageTaxRate());
-        return Math.abs(profit - sales) < 1e-9 && Math.abs(profit - wage) < 1e-9 ? profit : Double.NaN;
-    }
 
     /** Whether anything of the three income taxes is staged, together or one by one. */
     boolean togetherStaged() {
@@ -2691,10 +2685,10 @@ final class PolicyScreen {
         Lever lever = togetherLever(live);
         policyLevers.put(lever.key(), lever);
         boolean on = togetherStaged();
-        double together = togetherAt(live);
-        double at = Double.isNaN(together) ? live.getIncomeTaxRate() : together;
+        TaxPolicy after = stagedPolicy();
+        double at = after.getIncomeTaxRate();
         // Where the three have parted the reading says so until the dial is moved: an average of the three would be a rate nobody charges (EVERY_TAX_INFO).
-        String reading = Double.isNaN(together) ? "three rates" : pct2(at);
+        String reading = after.incomeRatesSplit() ? "three rates" : pct2(at);
         Node space = Kept.scope("space", () -> {
             Region room = Kept.region();
             room.setMinWidth(TAX_DOOR);
@@ -3140,19 +3134,21 @@ final class PolicyScreen {
     /**
      * A sector's (a band's) own dial: its move off the city's rate, its ends that move's limits narrowed to where the rate it gives
      * reaches 0% and the tax's cap at the city's rate staged, on the limits' own grid (REV-TXS1-B: a press past 0.00% read
-     * "0.00% → 0.00%" and kept a move that changed future bills) - but never inside a move already kept, which stays as it is.
+     * "0.00% → 0.00%" and kept a move that changed future bills) - but never inside a move already kept, nor the move staged, each of
+     * which stays as it is: the thumb, its points line, the tray's chip and Apply read the one staged move (REV-TXS1-B delta 2: a lower
+     * city rate staged after it clamped the thumb and its line to 14.50 points under while the chip and Apply kept 15.00).
      */
     Lever ownLever(String key, String name, double current, double limit, double cap, double step, double city,
                    java.util.function.DoubleConsumer apply) {
-        double[] ends = ownEnds(current, limit, cap, step, city);
+        double[] ends = ownEnds(current, staged(key, current), limit, cap, step, city);
         return new Lever(key, name, current, ends[0], ends[1], step, o -> offsetReads(key, o), apply);
     }
 
-    /** ...its two ends (pure): the lowest and highest moves, a step apart from -limit, whose rate stays within 0 and the cap. */
-    static double[] ownEnds(double current, double limit, double cap, double step, double city) {
+    /** ...its two ends (pure): the lowest and highest moves, a step apart from -limit, whose rate stays within 0 and the cap, widened to the move kept and the one staged. */
+    static double[] ownEnds(double current, double staged, double limit, double cap, double step, double city) {
         double low = Math.max(-limit, -limit + Math.ceil((limit - city) / step - 1e-9) * step);
         double high = Math.min(limit, -limit + Math.floor((cap - city + limit) / step + 1e-9) * step);
-        return new double[] {Math.min(current, low), Math.max(current, high)};
+        return new double[] {Math.min(Math.min(current, staged), low), Math.max(Math.max(current, staged), high)};
     }
 
     /** The payers of a tax (pure: the probe reads them): every sector, or every band, with what the take strikes for each at the city's dials and the staged ones; the bank last on Profit. */

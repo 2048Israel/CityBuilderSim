@@ -1328,6 +1328,19 @@ public final class CityNeeds {
                 + na.getTaxWage() + na.getPropertyTax();
     }
 
+    /**
+     * Each tax's share of what the city raised last month (taxRaised, THE TAKE), profit · sales · wage · property, from the budget's
+     * revenue lines (BudgetLines.revenueAmounts): a net refund on Sales is a share under nought; NaN each while the take is nought or under
+     * (the Policy tab's YOUR TAXES rows, TXS1-B).
+     */
+    public static double[] taxShares(Game game) {
+        List<Double> lines = BudgetLines.revenueAmounts(game.getEconomyManager().getNationalAccounts());
+        double take = taxRaised(game);
+        double[] shares = new double[4];
+        for (int i = 0; i < shares.length; i++) shares[i] = take > 0 ? lines.get(i) / take : Double.NaN;
+        return shares;
+    }
+
     /** Wage bands pinned to the minimum wage with people spare in them. */
     public static int pinnedBands(Game game) {
         LabourMarket labour = game.getLabourMarket();

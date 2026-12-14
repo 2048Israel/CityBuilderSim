@@ -1579,6 +1579,19 @@ public class PolicyPagesCheck {
         check(city + ": ...and Who pays put away, it stays", "Taxes/Taxes".equals(b.at()) && b.trayWords().equals(List.of(up)), b.at() + " " + b.trayWords());
         if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
 
+        // 2b. Taxes left for the Land office's Zoning, the forest law staged there, and its farmland line's door back to Taxes › Property:
+        // a move from another screen is not a tax's, so it does not come along (REV-TXS1-B delta 2: Policy still remembered Taxes, so the
+        // law's move went into the tax tray, and Apply changed the law).
+        b.open("Taxes", null);
+        b.open("Zoning", "The ground");
+        boolean law = b.stage("Forest protected", 1) || b.stage("Forest protected", -1);
+        boolean lawStaged = b.staged("forest:protected");
+        b.press("Policy › Taxes › Property ›");
+        check(city + ": Taxes, then the Land office's Zoning with the forest law staged, then its door to Taxes › Property: Policy opens with nothing staged, the law's move left behind",
+                law && lawStaged && b.at().startsWith("Taxes/") && b.stagedValues().isEmpty() && b.trayWords().isEmpty(),
+                law + " " + lawStaged + " " + b.at() + " " + b.stagedValues() + " " + b.trayWords());
+        if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
+
         // 3. Together + twice, then Sales + and −: the three read one staged rate, the together row too, and its + steps from it.
         b.pressTaxStep(PolicyBench.TOGETHER, 1);
         b.pressTaxStep(PolicyBench.TOGETHER, 1);
@@ -1593,6 +1606,19 @@ public class PolicyPagesCheck {
         check(city + ": ...its + then puts all three at " + three + ", a step up from what they read",
                 rows.stream().filter(r -> !"Property".equals(r.tax())).allMatch(r -> r.reading().equals(three)) && b.stagedValues().size() == 1 && b.stagedValues().containsKey("income") && near(b.stagedValues().get("income"), profit0 + 3 * step),
                 rows + " " + b.stagedValues());
+        if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
+        // ...and with Sales left a step above the two, the together row says so and steps from the staged Profit (REV-TXS1-B delta 2: from
+        // the live Profit, its + put all three at a step over the city's rate, under what was staged).
+        b.pressTaxStep(PolicyBench.TOGETHER, 1);
+        b.pressTaxStep(PolicyBench.TOGETHER, 1);
+        b.pressTaxStep("Sales", 1);
+        TaxRowView parted = b.yourTaxes().stream().filter(r -> PolicyBench.TOGETHER.equals(r.tax())).findFirst().orElse(null);
+        b.pressTaxStep(PolicyBench.TOGETHER, 1);
+        rows = b.yourTaxes();
+        check(city + ": the three together up twice, then Sales up alone: the together row reads \"three rates\", and its + puts all three at " + three + ", a step over the staged Profit",
+                parted != null && "three rates".equals(parted.reading()) && rows.stream().filter(r -> !"Property".equals(r.tax())).allMatch(r -> r.reading().equals(three))
+                        && b.stagedValues().size() == 1 && near(b.stagedValues().getOrDefault("income", 0.0), profit0 + 3 * step),
+                parted + " " + rows + " " + b.stagedValues());
         if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
 
         // 4. A sector's move kept at the city's rate under it: its dial stops at 0%, and a move held there by a lower city rate says its points.
@@ -1619,6 +1645,22 @@ public class PolicyPagesCheck {
         String held = String.format("(%.2f points under)", profit0 * 100);
         check(city + ": ...a move to 0.00% staged, then the city's rate two steps down: the rate is held at 0.00%, and its chip says the move Apply keeps " + held,
                 b.trayWords().stream().anyMatch(w -> w.startsWith(dialName + " ") &&w.endsWith(" → 0.00% " + held)), b.trayWords().toString());
+        // The thumb and its line read that same staged move (REV-TXS1-B delta 2: the dial's ends at the lower city rate clamped the thumb and
+        // its line to 14.50 points under while the chip and Apply kept 15.00), and Apply keeps it.
+        String heldLine = String.format("%.2f points under the city's %s, held at 0.00%%", profit0 * 100, Money.pct2(profit0 - 2 * step));
+        openOwn(s);
+        double thumb = b.dialAt(card);
+        List<String> said = b.words();
+        int staged = b.trayWords().size();
+        if (staged > 0) b.apply(staged);
+        double kept = policy.getProfitOffset(sector.key());
+        check(city + ": ...its thumb stands at that move (" + (-profit0) + "), its line says \"" + heldLine + "\", and Apply keeps it",
+                near(thumb, -profit0) && said.contains(heldLine) && near(kept, -profit0) && near(policy.getProfitTaxRate(), profit0 - 2 * step),
+                thumb + " " + said.stream().filter(w -> w.contains("points")).toList() + " kept " + kept);
+        change(() -> {
+            policy.setProfitOffset(sector.key(), 0);
+            policy.setProfitTaxRate(profit0);
+        });
         if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
 
         // 5. Each row's share is of THE TAKE, the budget's revenue lines, with a net refund on Sales a share under nought.
