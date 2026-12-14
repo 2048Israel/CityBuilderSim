@@ -1170,8 +1170,8 @@ public class SaveSlotCheck {
      * An instance of a model class with every Gson-visible field set to a
      * value that is not its default: a number, a string, the last constant of
      * an enum, two elements in each array, list and map, a nested model
-     * object filled the same way. It builds through the no-argument
-     * constructor, which every saved class has for Gson. A field of a type it
+     * object filled the same way. Ordinary classes use their no-argument
+     * constructor; records use their canonical constructor with every component filled. A field of a type it
      * does not know is left alone and named in {@link #unfilled}.
      */
     static final class Filler {
@@ -1220,6 +1220,7 @@ public class SaveSlotCheck {
                     for (int i = 0; i < 2; i++) Array.set(array, i, value(c.getComponentType()));
                     return array;
                 }
+                if (Walk.isModel(c) && c.isRecord()) return recordValue(c);
                 if (Walk.isModel(c) && !c.isRecord() && !c.isInterface() && !Modifier.isAbstract(c.getModifiers())) return make(c);
                 return null;
             }
@@ -1238,6 +1239,27 @@ public class SaveSlotCheck {
                 }
             }
             return null;
+        }
+
+        /** A saved record has no mutable setters; construct all its persistent components rather than skipping its fields. */
+        private Object recordValue(Class<?> type) {
+            if (++depth > 8) { depth--; return null; }
+            try {
+                var components = type.getRecordComponents();
+                Class<?>[] signature = new Class<?>[components.length];
+                Object[] arguments = new Object[components.length];
+                for (int i = 0; i < components.length; i++) {
+                    signature[i] = components[i].getType();
+                    arguments[i] = value(components[i].getGenericType());
+                    if (arguments[i] == null) unfilled.add(type.getSimpleName() + "." + components[i].getName()
+                            + " : " + components[i].getGenericType());
+                }
+                var constructor = type.getDeclaredConstructor(signature);
+                constructor.setAccessible(true);
+                return constructor.newInstance(arguments);
+            } catch (ReflectiveOperationException failure) {
+                throw new IllegalStateException(type.getName(), failure);
+            } finally { depth--; }
         }
     }
 

@@ -1480,7 +1480,7 @@ public final class SaveCompatibilityCheck {
         String digest = historyDigest(source.history());
         check("R15-2 first adoption fixture accepts every exact unmarked graph before writing",
                 accepted.getLoadFailure() == null && digest.equals(historyDigest(accepted.getHistorySave())));
-        r15Cut(files, 10, accepted.prepareSaveForChecks(10, "SAVE1 R15 interrupted first adoption"), "afterCity");
+        r15Cut(accepted.prepareSaveForChecks(10, "SAVE1 R15 interrupted first adoption"), "afterCity");
         Game reopened = new Game(files);
         quiet(() -> { reopened.loadGameSave(10); return null; });
         check("R15-2 first adopted city replacement before history retains all accepted unmarked observations",
@@ -1513,7 +1513,7 @@ public final class SaveCompatibilityCheck {
                                 && historyDigest(early.history()).equals(historyDigest(accepted.getHistorySave().cutAt(early.data().getMonth()))));
                 SaveWriter.Job firstWrite = accepted.prepareSaveForChecks(10, "SAVE1 converted first city");
                 firstWrite.data().stamp(GameVersion.VERSION, from + 1, System.currentTimeMillis());
-                r15Cut(files, 10, firstWrite, "afterCity");
+                r15Cut(firstWrite, "afterCity");
                 check("conversion cut lands the native city before changing its raw old-schema history " + longerNative,
                         object(Files.readAllBytes(files.saveFile(10))).get("saveFormat").getAsInt() == from + 1
                                 && Arrays.equals(rawBytes, Files.readAllBytes(files.historyFile(10))));
@@ -1706,50 +1706,14 @@ public final class SaveCompatibilityCheck {
     }
 
     /** The existing Job's real file boundaries, with no forged disk outcome or completed report. */
-    private static void r15Cut(GameFiles files, int slot, SaveWriter.Job job, String phase) throws Exception {
-        java.lang.reflect.Field stage;
-        try { stage = SaveWriter.Job.class.getDeclaredField("stageForChecks"); }
-        catch (NoSuchFieldException baseline) { stage = null; }
-        if (stage != null) {
-            stage.setAccessible(true);
-            boolean[] reached = { false };
-            stage.set(job, (java.util.function.Consumer<String>) name -> {
-                if (phase.equals(name)) { reached[0] = true; throw new InterruptedAutosave(); }
-            });
-            try { try { quiet(job::write); } catch (InterruptedAutosave expected) { /* Exact semantic boundary. */ } }
-            finally { stage.set(job, null); }
-            check("R15 real writer cut " + phase + " reaches its semantic boundary", reached[0]);
-            return;
-        }
-        // The old writer has no origin/preservation stages. These baseline probes stop before its city write;
-        // the independent origin/protection assertions go red until those real stages exist.
-        String stem = files.saveFile(slot).getFileName().toString().replace(".json", "");
-        Path lockFile = files.savesDirectory().resolve(stem + ".write.lock").toAbsolutePath().normalize();
-        ConcurrentMap<Path, ReentrantLock> locks = writeLocks();
-        int boundary = switch (phase) {
-            case "beforeOrigin", "afterOrigin", "afterPreserve" -> 1;
-            case "afterCity" -> 2; case "afterMap" -> 3; case "afterHistory" -> 4;
-            default -> throw new IllegalArgumentException(phase);
+    private static void r15Cut(SaveWriter.Job job, String phase) throws Exception {
+        boolean[] reached = { false };
+        job.stageForChecks = name -> {
+            if (phase.equals(name)) { reached[0] = true; throw new InterruptedAutosave(); }
         };
-        int[] attempts = { 0 };
-        ReentrantLock interceptor = new ReentrantLock() {
-            @Override public boolean tryLock() {
-                if (getHoldCount() == 1 && ++attempts[0] == boundary) throw new InterruptedAutosave();
-                return super.tryLock();
-            }
-        };
-        ReentrantLock previous = locks.put(lockFile, interceptor);
-        boolean stopped = false;
-        try {
-            try {
-                quiet(job::write);
-                if (phase.equals("afterHistory")) throw new InterruptedAutosave();
-            } catch (InterruptedAutosave expected) { stopped = true; }
-        } finally {
-            if (previous == null) locks.remove(lockFile, interceptor); else locks.replace(lockFile, interceptor, previous);
-        }
-        check("R15 baseline writer cut " + phase + " reaches its available file boundary", stopped
-                && attempts[0] == (boundary == 4 ? 3 : boundary));
+        try { try { quiet(job::write); } catch (InterruptedAutosave expected) { /* Exact semantic boundary. */ } }
+        finally { job.stageForChecks = null; }
+        check("R15 real writer cut " + phase + " reaches its semantic boundary", reached[0]);
     }
 
     private record R15Path(GameFiles files, Game city, int slot, Path recording,
@@ -1788,7 +1752,7 @@ public final class SaveCompatibilityCheck {
                 case "beforeOrigin", "afterOrigin", "afterPreserve", "afterCity", "afterMap", "afterHistory" -> {
                     SaveWriter.Job job = city.prepareSaveForChecks(slot, label);
                     Map<String, String> origins = r15OriginHashes(files);
-                    r15Cut(files, slot, job, event);
+                    r15Cut(job, event);
                     boolean cityChanged = !Arrays.equals(sourceSave, Files.readAllBytes(files.saveFile(slot)));
                     boolean historyChanged = !Arrays.equals(sourceHistory, ReplayCheck.bytesOrNull(files.historyFile(slot)));
                     boolean mapLanded = Files.isRegularFile(backupOf(files.mapFile(slot)));

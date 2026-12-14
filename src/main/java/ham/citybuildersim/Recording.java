@@ -278,6 +278,9 @@ public final class Recording {
     /** A checkpoint may use a descendant recording only inside the explicitly retained ancestor prefix. */
     ProvenHistory history(SavedTimeline.Context checkpoint, int shownMonth) {
         try {
+            int last = lastMonth();
+            if (last < 0) return null;
+            Path current = folder.resolve(HISTORY_FILE).toAbsolutePath().normalize();
             List<SavedHistory.Reference> readable = new ArrayList<>();
             for (Path candidate : SavedHistory.graphCandidates(folder, HISTORY_FILE)) {
                 if (!Files.isRegularFile(candidate) || candidate.getFileName().toString().contains(".format-")) continue;
@@ -294,10 +297,19 @@ public final class Recording {
             }
             while (!readable.isEmpty()) {
                 SavedHistory.Reference best = readable.get(0);
-                for (var next : readable) if (SavedHistory.better(next.metadata, best.metadata)) best = next;
+                SavedHistory.Metadata coverage = best.metadata.through(last);
+                for (var next : readable) {
+                    if (best.path.equals(current)) break;
+                    SavedHistory.Metadata nextCoverage = next.metadata.through(last);
+                    if (next.path.equals(current) || SavedHistory.better(nextCoverage, coverage)) {
+                        best = next;
+                        coverage = nextCoverage;
+                    }
+                }
                 try {
-                    HistorySave history = best.load();
-                    // The explicit checkpoint proof admits this full recording master for G's scale.
+                    HistorySave history = best.load().cutAt(last);
+                    // The current proven recording is authoritative; retained alternatives cannot grow back an abandoned tail.
+                    // The explicit checkpoint proof admits its full journal range for G's scale.
                     // ReplayCity.historyAt cuts and restamps the separate model prefix at the shown checkpoint.
                     return new ProvenHistory(history, best.hash);
                 } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); readable.remove(best); }

@@ -157,6 +157,18 @@ public class ReplayCheck {
         return sb.toString();
     }
 
+    /** A replay cut may restamp ownership; every recorded figure, axis, fold and trade table must still agree. */
+    private static boolean sameHistoryFigures(HistorySave expected, HistorySave actual) {
+        var gson = new Gson();
+        var first = gson.toJsonTree(expected).getAsJsonObject();
+        var second = gson.toJsonTree(actual).getAsJsonObject();
+        for (String field : List.of("cityId", "savePairToken", "timelineId", "timelineAncestors")) {
+            first.remove(field);
+            second.remove(field);
+        }
+        return first.equals(second);
+    }
+
     /** Every file under a folder: its path from the folder, its size and its SHA-256 (public since TR2: FollowBench asks it in the window). */
     public static Map<String, String> hashes(Path dir) throws Exception {
         Map<String, String> out = new TreeMap<>();
@@ -276,6 +288,7 @@ public class ReplayCheck {
                 strays.isEmpty() && !rec.folder().startsWith(files.savesDirectory()));
 
         Map<Integer, byte[]> before = monthBytes(rec);
+        byte[] abandonedMaster = Files.readAllBytes(rec.folder().resolve(Recording.HISTORY_FILE));
         g.loadGameSave(ReplayCity.SLOT);
         helper("loaded the save from m0+12: the city is back there, recording is on again, and it is the same id",
                 g.getMonth() == m0 + 12 && g.isRecording() && id.equals(g.getRecordingId()));
@@ -313,6 +326,12 @@ public class ReplayCheck {
         HistorySave stopped = rec.history();
         helper("switching off writes the history now: through m0+15, the month the timeline ends on",
                 !g.isRecording() && stopped != null && stopped.getMonth().get(stopped.months() - 1) == m0 + 15);
+        boolean abandonedMasterKept = false;
+        for (Path candidate : SavedHistory.graphCandidates(rec.folder(), Recording.HISTORY_FILE))
+            if (candidate.getFileName().toString().endsWith(".original") && Files.isRegularFile(candidate))
+                abandonedMasterKept |= Arrays.equals(abandonedMaster, Files.readAllBytes(candidate));
+        helper("the longer abandoned master remains separately retained with every original byte",
+                abandonedMasterKept);
         int filesBefore = rec.months().length;
         clockMonth(g);
         g.awaitSaves();
@@ -377,8 +396,12 @@ public class ReplayCheck {
                 + historyAt12.seriesByName().size() + " series, aligned" + (firstPart == null ? "" : " - parted at " + firstPart),
                 sameSeries && firstPart == null && cut.months() == historyAt12.months());
         HistorySave master = replay.master();
+        HistorySave graphMaster = replay.graphHistory();
+        HistorySave beyondLast = replay.historyAt(last + 99);
         helper("...the master is parsed once and a cut after the last month is a whole snapshot",
-                master == replay.master() && replay.historyAt(last + 99).months() == master.months() && replay.historyAt(first - 99).months() == 0
+                master == replay.master() && graphMaster == replay.graphHistory()
+                        && beyondLast.months() == master.months() && sameHistoryFigures(master, beyondLast)
+                        && replay.historyAt(first - 99).months() == 0
                         && master.getMonth().get(master.months() - 1) == m0 + 15);
         replay.showHistoryAt(monthAt12);
         helper("...and the copy's charts take it: the copy's history ends at the month shown",
