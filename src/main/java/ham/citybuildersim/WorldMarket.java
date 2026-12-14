@@ -1894,7 +1894,10 @@ public final class WorldMarket {
         final int[] sweeps;
         final double[][] seen = new double[goodCount][];
         int next;
-        long preparationNanos;
+        long preparationNanos, cityPreparationNanos;
+        private WorldMarket city;
+        private Curve[] cityCurves;
+        private int cityMonth;
 
         YearSolve(SolveKey key, double[] growth, double[] prices, double[] scales, int[] sweeps) {
             this.key = key;
@@ -1938,6 +1941,42 @@ public final class WorldMarket {
             }
             return true;
         }
+
+        private boolean cityMatches() {
+            return city != null && city.legs == legs && city.holds == holds;
+        }
+
+        private WorldMarket readyCity() {
+            return cityMonth == 12 && cityMatches() ? city : null;
+        }
+
+        /** October derives the city view, then November and December make its offers and curves. */
+        boolean advanceCity(int month) {
+            if (month == 10) {
+                city = new WorldMarket(base, nations);
+                city.legs = legs;
+                city.holds = holds;
+                city.year = key.year();
+                city.phat = prices;
+                city.lambda = scales;
+                city.gHat = growth;
+                city.deriveSolution();
+                city.hold();
+                cityCurves = new Curve[goodCount];
+            } else if (month > 10 && month == cityMonth + 1 && cityMatches()) {
+                int half = Math.ceilDiv(goodCount, 2);
+                if (month == 11) {
+                    city.buildFillsAndCurves(cityCurves, 0, half);
+                } else {
+                    city.buildFillsAndCurves(cityCurves, half, goodCount);
+                    city.publishCurves(cityCurves);
+                }
+            } else {
+                return false;
+            }
+            cityMonth = month;
+            return true;
+        }
     }
 
     private SolveKey solveKey(int target) {
@@ -1946,12 +1985,12 @@ public final class WorldMarket {
     }
 
     /**
-     * Solves part of next January's national chain on the month's own thread. The year's figures are append-only in Nations.
-     * Wait until the path already has them, so preparing cannot extend the city's path. The anchor uses the reference site's legs.
+     * Prepares next January on the month's own thread. Eight months work through the national chain, then three can build the city view.
+     * The year's figures are append-only in Nations. Wait until the path already has them, so preparing cannot extend the city's path.
      */
     void advanceNextYear(int month) {
-        if (month == lastPreparationMonth || year != Nations.yearOf(month) || CityCalendar.monthOfYear(month) == 1
-                || preparationAborted || (pending != null && pending.next == base.chain.order.length)) return;
+        int calendarMonth = CityCalendar.monthOfYear(month);
+        if (month == lastPreparationMonth || year != Nations.yearOf(month) || calendarMonth == 1 || preparationAborted) return;
         lastPreparationMonth = month;
         long t0 = System.nanoTime();
         int target = year + 1;
@@ -1965,7 +2004,9 @@ public final class WorldMarket {
             pending = new YearSolve(key, growth(nations, target, baseYearRead(), n), phat.clone(), lambda.clone(), passes.clone());
             if (preparationWork == null) preparationWork = new Work(n, true);
         }
-        if (pending.advance(Math.ceilDiv(goodCount, 11), preparationWork)) {
+        if (pending.next == base.chain.order.length) {
+            if (pending.advanceCity(calendarMonth)) pending.cityPreparationNanos += System.nanoTime() - t0;
+        } else if (pending.advance(Math.ceilDiv(goodCount, 8), preparationWork)) {
             pending.preparationNanos += System.nanoTime() - t0;
         } else {
             pending = null;
@@ -1990,6 +2031,7 @@ public final class WorldMarket {
         preparationAborted = false;
         long t0 = System.nanoTime();
         long preparationNanos = 0;
+        WorldMarket city = null;
         double[] g = growth(nations, year, baseYearRead(), n);
         SolveKey key = solveKey(year);
         Solved hit;
@@ -2005,6 +2047,8 @@ public final class WorldMarket {
             if (prepared != null && prepared.key.equals(key) && Arrays.equals(prepared.growth, g)) {
                 solve = prepared;
                 preparationNanos = prepared.preparationNanos;
+                city = prepared.readyCity();
+                if (city != null) preparationNanos += prepared.cityPreparationNanos;
             } else {
                 solve = new YearSolve(key, g, phat, lambda, passes);
             }
@@ -2018,9 +2062,13 @@ public final class WorldMarket {
         }
         gHat = g;
         this.year = year;
-        deriveSolution();
-        fillsFresh = false;
-        refill();
+        if (city == null) {
+            deriveSolution();
+            fillsFresh = false;
+            refill();
+        } else {
+            adoptCityView(city);
+        }
         solveNanos = System.nanoTime() - t0 + preparationNanos;
     }
 
@@ -2100,25 +2148,46 @@ public final class WorldMarket {
         }
     }
 
+    private void adoptCityView(WorldMarket city) {
+        price = city.price;
+        demand = city.demand;
+        supply = city.supply;
+        elastic = city.elastic;
+        aSolved = city.aSolved;
+        phiSolved = city.phiSolved;
+        met = city.met;
+        heldView = city.heldView;
+        heldMove = city.heldMove;
+        fills = city.fills;
+        publishCurves(city.curves);
+    }
+
     private void refill() {
         if (year < 0 || fillsFresh) return;
         hold();
-        for (int gi = 0; gi < goodCount; gi++) {
+        Curve[] made = new Curve[goodCount];
+        buildFillsAndCurves(made, 0, goodCount);
+        publishCurves(made);
+    }
+
+    /** Each fill and its immutable curve read only this good's entries after hold(). */
+    private void buildFillsAndCurves(Curve[] made, int from, int to) {
+        for (int gi = from; gi < to; gi++) {
             Traded t = base.traded[gi];
             double phi = Double.isNaN(t.phi) ? PHI_FALLBACK : t.phi;
             Fill f = fill(gi, met[gi], demand[gi], supply[gi], phi);
-            // the nations' buyers meet the nations' prices: a held good's view is the city's alone
+            // The nations' buyers meet the nations' prices: a held good's view is the city's alone.
             f.nationsBuyer = met[gi] == price[gi] ? f.buyerPrice : cheapestBuyerPrices(t, price[gi], phi, null);
             fills[gi] = f;
         }
-        // THE CURVES, from the fills just made: each is immutable (a fill and its levels are never written after fill() returns), and the array is
-        // published whole, so the screen's thread reads either the last rebuild or this one, never half of one (WN6).
-        Curve[] made = new Curve[goodCount];
-        for (int gi = 0; gi < goodCount; gi++) {
+        for (int gi = from; gi < to; gi++) {
             Traded t = base.traded[gi];
-            if (Double.isNaN(t.sigma)) continue;
-            made[gi] = new Curve(t.good, t.sigma, t.unitsPerTonne, worldUse(gi), n, fills[gi], met[gi].clone());
+            if (!Double.isNaN(t.sigma)) made[gi] = new Curve(t.good, t.sigma, t.unitsPerTonne, worldUse(gi), n, fills[gi], met[gi].clone());
         }
+    }
+
+    private void publishCurves(Curve[] made) {
+        // Published whole, so the screen reads either the last rebuild or this one, never half of one (WN6).
         curves = made;
         // Fresh only now (WN5b): marked before the curves were built, a Curve that threw would have left band() reading the last rebuild's curve as this one's.
         fillsFresh = true;
@@ -2443,11 +2512,14 @@ public final class WorldMarket {
     Base base() { return base; }
 
     /** A snapshot of the progress and a check of whether these prices became the live prices. */
-    record Preparation(int goods, java.util.function.BooleanSupplier published) { }
+    record Preparation(int goods, int cityMonth, java.util.function.BooleanSupplier published,
+                       java.util.function.BooleanSupplier cityPublished) { }
 
     Preparation preparation() {
         double[] prices = pending == null ? null : pending.prices;
-        return new Preparation(pending == null ? 0 : pending.next, () -> phat == prices);
+        Curve[] made = pending == null ? null : pending.cityCurves;
+        return new Preparation(pending == null ? 0 : pending.next, pending == null ? 0 : pending.cityMonth,
+                () -> phat == prices, () -> made != null && curves == made);
     }
 
     /** A good's index among the modelled, -1 if none. */
