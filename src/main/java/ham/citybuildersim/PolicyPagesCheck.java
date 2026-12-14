@@ -1094,6 +1094,7 @@ public class PolicyPagesCheck {
         section(5, "Wages");
         fitsPanel("the young town", "Wages", "The floor");
         wagesPage("the young town");
+        namesApart();
         grow();
         fitsPanel("a city of millions", "Wages", "The floor");
         wagesPage("a city of millions");
@@ -1164,6 +1165,123 @@ public class PolicyPagesCheck {
         return false;
     }
 
+    /** Two names' boxes meet: they share some area (a row's foot touching the next row's head does not). */
+    static boolean meet(PolicyBench.MarkView a, PolicyBench.MarkView b) {
+        return Math.min(a.left() + a.width(), b.left() + b.width()) - Math.max(a.left(), b.left()) > 1e-6
+                && Math.min(a.top() + a.height(), b.top() + b.height()) - Math.max(a.top(), b.top()) > 1e-6;
+    }
+
+    /**
+     * What is wrong with a line's names as laid out (WGB1), empty when nothing: two drawn names whose boxes meet, two in one row nearer than the line's
+     * gap, more rows than the line holds, a name not drawn that its tick's tooltip does not carry, or a drawn one with a tooltip too.
+     */
+    static List<String> nameFaults(List<PolicyBench.MarkView> marks) {
+        List<String> faults = new ArrayList<>();
+        List<Double> tops = new ArrayList<>();
+        for (int i = 0; i < marks.size(); i++) {
+            PolicyBench.MarkView a = marks.get(i);
+            if (!a.shown()) {
+                if (a.tip() == null || !a.tip().startsWith(a.name())) faults.add(a.name() + " is neither drawn nor in its tick's tooltip");
+                continue;
+            }
+            if (a.tip() != null) faults.add(a.name() + " is drawn and in a tooltip too");
+            if (tops.stream().noneMatch(t -> Math.abs(t - a.top()) < .5)) tops.add(a.top());
+            for (int j = i + 1; j < marks.size(); j++) {
+                PolicyBench.MarkView b = marks.get(j);
+                if (!b.shown()) continue;
+                double apart = Math.max(b.left() - (a.left() + a.width()), a.left() - (b.left() + b.width()));
+                if (meet(a, b)) faults.add(a.name() + " meets " + b.name());
+                else if (Math.abs(a.top() - b.top()) < .5 && apart < PolicyBench.lineNameGap() - 1e-6) faults.add(a.name() + " is " + apart + " px from " + b.name());
+            }
+        }
+        if (tops.size() > PolicyBench.lineRows()) faults.add(tops.size() + " rows of names");
+        return faults;
+    }
+
+    /** Every order of 0..n-1. */
+    static List<int[]> orders(int n) {
+        List<int[]> out = new ArrayList<>();
+        permute(java.util.stream.IntStream.range(0, n).toArray(), 0, out);
+        return out;
+    }
+
+    static void permute(int[] a, int k, List<int[]> out) {
+        if (k == a.length) {
+            out.add(a.clone());
+            return;
+        }
+        for (int i = k; i < a.length; i++) {
+            int t = a[k]; a[k] = a[i]; a[i] = t;
+            permute(a, k + 1, out);
+            t = a[k]; a[k] = a[i]; a[i] = t;
+        }
+    }
+
+    /** The wage line's five names at these values, given in this order, laid on its own line at this width. */
+    static List<PolicyBench.MarkView> laid(String[] words, double[] at, int[] order, double max, double width) throws Exception {
+        double[] v = new double[order.length];
+        String[] n = new String[order.length];
+        for (int i = 0; i < order.length; i++) {
+            v[i] = at[order[i]];
+            n[i] = words[order[i]] + Money.moneyFull(at[order[i]]);
+        }
+        return PolicyBench.layLine(0, max, v, n, width);
+    }
+
+    /**
+     * THE LINE'S NAMES APART (WGB1, Jerus's screenshot 2026-12-14: "unskilled $20" and "going rate $22" on top of each other). The line gave a name the
+     * first row whose last name it cleared, in the order the marks came, and its last row with no test. Laid on a line of their own, at the panel's two
+     * widths and in every order they can be given: the five wages of his picture (month 38: one adult's cost $22, binds from the floor's share of a $22
+     * going rate, unskilled $20, the going rate, the average $41) are all drawn and none meets another; a young city's five within a few dollars, each
+     * meeting every other, keep the line's rows and send the last given, the least worth, to its tick's tooltip; five far apart share one row; and
+     * Credit's two, the bank and its target at one value, take a row each in either order.
+     */
+    static void namesApart() throws Exception {
+        String[] words = {"adult alone ", "binds from ", "unskilled ", "going rate ", "average "};
+        double going = 22, max = 41 * 1.12;
+        double[] picture = {22, FloorView.NEVER_UNDER * going, 20, going, 41}, young = {21.5, 19, 20, 21, 23}, spread = {5, 14, 23, 32, 41};
+        List<int[]> every = orders(5);
+        boolean meetEach = true;
+        for (int i = 0; i < 5; i++) for (int j = i + 1; j < 5; j++) {
+            List<PolicyBench.MarkView> two = laid(words, young, new int[] {i, j}, max, 590);
+            meetEach &= two.get(0).shown() && two.get(1).shown() && Math.abs(two.get(0).top() - two.get(1).top()) >= 1;
+        }
+        check("fixture: the young city's five, laid two at a time at 590 px, each pair needs two rows: every name meets every other", meetEach);
+        for (double width : new double[] {480, 590}) {
+            int pictureBad = 0, youngBad = 0, spreadBad = 0;
+            String pictureSaid = "", youngSaid = "", spreadSaid = "";
+            for (int[] order : every) {
+                List<PolicyBench.MarkView> m = laid(words, picture, order, max, width);
+                List<String> f = nameFaults(m);
+                if (!f.isEmpty() || m.stream().anyMatch(x -> !x.shown())) { pictureBad++; pictureSaid = java.util.Arrays.toString(order) + " " + f; }
+                m = laid(words, young, order, max, width);
+                f = nameFaults(m);
+                long shown = m.stream().filter(PolicyBench.MarkView::shown).count();
+                if (!f.isEmpty() || shown != PolicyBench.lineRows() || m.get(4).shown()) { youngBad++; youngSaid = java.util.Arrays.toString(order) + " " + shown + " drawn " + f; }
+                List<PolicyBench.MarkView> far = laid(words, spread, order, max, width);
+                f = nameFaults(far);
+                if (!f.isEmpty() || far.stream().anyMatch(x -> !x.shown() || Math.abs(x.top() - far.get(0).top()) >= .5)) { spreadBad++; spreadSaid = java.util.Arrays.toString(order) + " " + f; }
+            }
+            check("at " + (int) width + " px, his picture's five wages in every order of the " + every.size() + ": every name drawn, none meeting another, each row's " + PolicyBench.lineNameGap() + " px apart",
+                    pictureBad == 0, pictureBad + " orders, e.g. " + pictureSaid);
+            check("...a young city's five within a few dollars in every order: " + PolicyBench.lineRows() + " rows drawn, none meeting, and the last given in its tick's tooltip",
+                    youngBad == 0, youngBad + " orders, e.g. " + youngSaid);
+            check("...five far apart in every order: all in one row", spreadBad == 0, spreadBad + " orders, e.g. " + spreadSaid);
+        }
+        BankRules.Dial cap = BankRules.Dial.CAPITAL_MINIMUM;
+        double at = (cap.min + cap.max) / 2;
+        boolean credit = true;
+        String said = "";
+        for (boolean bankFirst : new boolean[] {true, false}) {
+            String[] n = bankFirst ? new String[] {"the bank " + Money.pct2(at), "its target " + Money.pct2(at)} : new String[] {"its target " + Money.pct2(at), "the bank " + Money.pct2(at)};
+            List<PolicyBench.MarkView> m = PolicyBench.layLine(cap.min, cap.max, new double[] {at, at}, n, 300);
+            List<String> f = nameFaults(m);
+            credit &= f.isEmpty() && m.get(0).shown() && m.get(1).shown() && Math.abs(m.get(0).top() - m.get(1).top()) >= 1;
+            if (!f.isEmpty()) said = f.toString();
+        }
+        check("Credit's track: the bank and its target at one value, in either order, each drawn in a row of its own", credit, said);
+    }
+
     static void wagesPage(String city) throws Exception {
         LabourMarket market = g.getLabourMarket();
         double floor = market.getMinimumWage();
@@ -1190,6 +1308,9 @@ public class PolicyPagesCheck {
                     markIs(line, "adult alone", view.costSum()) && markIs(line, "binds from", binds) && markIs(line, "unskilled", view.unskilledWage())
                             && markIs(line, "going rate", view.goingRate()) && markIs(line, "average", view.averageWage()) && line.marks().size() == 5,
                     line.marks().toString() + " scale " + line.min() + " to " + line.max() + " at " + line.width());
+            List<String> apart = nameFaults(line.marks());
+            check(city + ": the line's names are apart (WGB1): none meets another, a row's names " + PolicyBench.lineNameGap() + " px apart, at most " + PolicyBench.lineRows()
+                    + " rows, a name with no room in its tick's tooltip", apart.isEmpty(), apart + " " + line.marks());
             boolean inside = line.min() == 0;
             for (PolicyBench.MarkView m : line.marks()) inside &= m.at() <= line.max();
             check(city + ": ...the scale starts at nothing and holds every mark", inside && line.max() > view.averageWage(), line.min() + " " + line.max());
@@ -1310,6 +1431,8 @@ public class PolicyPagesCheck {
             }
             check(city + ": " + d.label + "'s track has the bank today (" + Money.pct2(now) + ", green) and its own target (" + Money.pct2(target) + ", grey) at their getters' values on the dial's scale",
                     ok, line == null ? "no track" : line.marks().toString());
+            List<String> apart = line == null ? List.of("no track") : nameFaults(line.marks());
+            check(city + ": ...and its names are apart (WGB1)", apart.isEmpty(), apart.toString());
         }
         String binding = lev ? "LEVERAGE_MINIMUM" : "CAPITAL_MINIMUM";
         List<String> amber = new ArrayList<>();

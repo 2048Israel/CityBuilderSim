@@ -3705,10 +3705,15 @@ final class PolicyScreen {
         };
     }
 
-    /** P24. */
-    static final String FLOOR_CAVEAT = "Once wages have walked there, which takes about a year. Only the floor's own move "
-            + "is counted: each wage's target at the floor as staged against its target now. The market's drift, where a "
-            + "wage is still walking to its target, is drawn apart on the ladder, never folded into this. Nothing about "
+    /** The line under the floor's effects (WGB1: it said only the year's, and the year's alone was counted). */
+    static final String FLOOR_CAVEAT_SHORT = "Next month: the floor's hold. In about a year: where wages walk to.";
+
+    /** P24; WGB1 the next month's hold. */
+    static final String FLOOR_CAVEAT = "Next month: a wage under the floor as staged is held at it from the next month, whether or not the market was "
+            + "taking it there anyway - each job's wage next month at the floor as staged against at the floor in force, the market's walk the "
+            + "same in both. In about a year: once wages have walked there, each wage's target at the floor as staged against its target now, "
+            + "so a wage that was heading past the floor anyway is not moved, only brought there sooner. Only the floor's own move is counted. "
+            + "The market's drift, where a wage is still walking to its target, is drawn apart on the ladder, never folded into this. Nothing about "
             + "this preview knows who leaves or who arrives because of it - a "
             + "higher floor is a bill AND a reason for skilled people to come.";
 
@@ -3784,14 +3789,24 @@ final class PolicyScreen {
     /** How much room the wage line keeps past its furthest mark, as a multiple of it: the marks stay in the line whatever floor is staged, and a floor past it is held at its end. */
     static final double LINE_ROOM = 1.12;
 
-    /** How far a line's names sit from each other along the line before one goes a row down, in pixels, and how many rows of names a line holds at most. */
+    /**
+     * How far a line's names sit from each other along the line before one goes a row down, in pixels, and how many rows of names a line holds at most
+     * (WGB1: four, from three, so the wage line's four wages that a young city crowds within a dollar or two each have a row of their own).
+     */
     static final double LINE_NAME_GAP = 6;
-    static final int LINE_ROWS = 3;
+    static final int LINE_ROWS = 4;
 
     /**
      * A line of a scale (UX23): a band of coloured zones (each named over it), ticks (each named under it, the names kept apart by rows), and
      * a knob at a value. A tick off the scale is held at its end and its name says so with a "›". It draws what it is told and computes none of
-     * it: every position is a value of the model on the scale it is given, which the check reads back (tickX, knobX, zoneX).
+     * it: every position is a value of the model on the scale it is given, which the check reads back (tickX, knobX, zoneX, nameBox).
+     *
+     * THE NAMES' ROWS (WGB1, Jerus's screenshot 2026-12-14: "unskilled $20" and "going rate $22" printed on top of each other). A name went
+     * to the first row whose LAST name it cleared, in the order the marks were given, so a name left of one already placed cleared a row it
+     * overlapped; and the last row took any name with no test. The names are now laid left to right, each in the first row where it starts
+     * LINE_NAME_GAP past the row's last name, so no two in a row meet; and the marks are taken in the order given, the order of their worth,
+     * each name kept only if the kept ones so laid still fit in LINE_ROWS rows. A name with none is not drawn, and its tick's tooltip carries
+     * it, as apartNames() does under a gauge.
      */
     static final class Line extends javafx.scene.layout.Pane {
         record Zone(double from, double to, String colour, String name) { }
@@ -3808,6 +3823,8 @@ final class PolicyScreen {
         private boolean amber;
         private final List<Region> zoneBars = new ArrayList<>(), ticks = new ArrayList<>();
         private final List<Label> zoneNames = new ArrayList<>(), names = new ArrayList<>();
+        /** Each tick's tooltip, null where its name is drawn. */
+        private final List<Tooltip> tips = new ArrayList<>();
         private Region knobDot, band;
         private Label knobLabel;
 
@@ -3827,7 +3844,7 @@ final class PolicyScreen {
             boolean built = !sig.equals(signature);
             if (built) {
                 signature = sig;
-                zoneBars.clear(); zoneNames.clear(); ticks.clear(); names.clear();
+                zoneBars.clear(); zoneNames.clear(); ticks.clear(); names.clear(); tips.clear();
                 band = new Region();
                 band.setStyle("-fx-background-color: " + (amber ? Palette.WARN + "55" : Palette.CONTROL) + "; -fx-background-radius: 3;");
                 List<Node> all = new ArrayList<>();
@@ -3849,6 +3866,7 @@ final class PolicyScreen {
                     n.setStyle(Palette.words(Palette.SIZE_CAPTION, m.colour()));
                     ticks.add(t);
                     names.add(n);
+                    tips.add(null);
                     all.add(t);
                     all.add(n);
                 }
@@ -3895,21 +3913,70 @@ final class PolicyScreen {
         double knobX() { return knobDot == null ? Double.NaN : knobDot.getLayoutX() + knobDot.getWidth() / 2; }
         double[] zoneX(int i) { Region z = zoneBars.get(i); return new double[] {z.getLayoutX(), z.getLayoutX() + z.getWidth()}; }
 
+        /** Mark i's name as laid out: its left, top, width and height; whether it is drawn (a name with no row is not); and its tick's tooltip, which carries a name not drawn (null: none). */
+        double[] nameBox(int i) { Label n = names.get(i); return new double[] {n.getLayoutX(), n.getLayoutY(), n.getWidth(), n.getHeight()}; }
+        boolean nameShown(int i) { return names.get(i).isVisible(); }
+        String tickTip(int i) { return tips.get(i) == null ? null : tips.get(i).getText(); }
+
         private double top() { return (knobLabel != null ? ROW : 0) + (zones.isEmpty() ? 0 : ROW); }
 
+        /** Each mark's row of names across a width, -1 where its name has none (see THE NAMES' ROWS above). */
         private int[] rows(double w) {
-            int[] row = new int[marks.size()];
+            int n = marks.size();
+            double[] left = new double[n], right = new double[n];
+            for (int i = 0; i < n; i++) {
+                double nw = names.get(i).prefWidth(-1);
+                left[i] = Math.max(0, Math.min(w - nw, x(marks.get(i).at(), w) - nw / 2));
+                right[i] = left[i] + nw;
+            }
+            int[] row = new int[n];
+            java.util.Arrays.fill(row, -1);
+            List<Integer> kept = new ArrayList<>();
+            for (int i = 0; i < n; i++) {
+                kept.add(i);
+                int[] laid = laidOut(kept, left, right);
+                if (laid == null) kept.remove(kept.size() - 1);
+                else row = laid;
+            }
+            return row;
+        }
+
+        /**
+         * The kept names laid left to right (by their left edge, then the order given), each in the first row where it starts LINE_NAME_GAP past the
+         * row's last name, which is then the row's rightmost; null when one finds no row in LINE_ROWS. Taken by their left edge, the rows this uses are
+         * the fewest any laying could (the most names one point of the line meets), so a name is cut only where no laying keeps it.
+         */
+        private static int[] laidOut(List<Integer> kept, double[] left, double[] right) {
+            List<Integer> order = new ArrayList<>(kept);
+            order.sort((a, b) -> left[a] != left[b] ? Double.compare(left[a], left[b]) : Integer.compare(a, b));
             double[] end = new double[LINE_ROWS];
             java.util.Arrays.fill(end, -1e9);
-            for (int i = 0; i < marks.size(); i++) {
-                double nw = names.get(i).prefWidth(-1);
-                double left = Math.max(0, Math.min(w - nw, x(marks.get(i).at(), w) - nw / 2));
+            int[] row = new int[left.length];
+            java.util.Arrays.fill(row, -1);
+            for (int i : order) {
                 int r = 0;
-                while (r < LINE_ROWS - 1 && left < end[r] + LINE_NAME_GAP) r++;
-                end[r] = left + nw;
+                while (r < LINE_ROWS && left[i] < end[r] + LINE_NAME_GAP) r++;
+                if (r == LINE_ROWS) return null;
+                end[r] = right[i];
                 row[i] = r;
             }
             return row;
+        }
+
+        /** A tick's tooltip, Pieces' segment bar's way: installed with its text, its text set when it moves, taken off when there is none. */
+        private static Tooltip tipped(Region on, Tooltip had, String text) {
+            if (text == null) {
+                if (had != null) Tooltip.uninstall(on, had);
+                return null;
+            }
+            if (had == null) {
+                had = new Tooltip(text);
+                had.setShowDelay(javafx.util.Duration.millis(200));
+                Tooltip.install(on, had);
+            } else if (!text.equals(had.getText())) {
+                had.setText(text);
+            }
+            return had;
         }
 
         @Override protected double computePrefHeight(double width) {
@@ -3939,6 +4006,10 @@ final class PolicyScreen {
                 double tx = x(marks.get(i).at(), w);
                 ticks.get(i).resizeRelocate(Math.round(tx) - 1, bandTop - 2, 2, BAND + 4);
                 Label n = names.get(i);
+                boolean shown = row[i] >= 0;
+                if (n.isVisible() != shown) n.setVisible(shown);
+                tips.set(i, tipped(ticks.get(i), tips.get(i), shown ? null : n.getText()));
+                if (!shown) continue;
                 double nw = n.prefWidth(-1);
                 n.resizeRelocate(Math.max(0, Math.min(w - nw, tx - nw / 2)), bandTop + BAND + 3 + row[i] * ROW, nw, n.prefHeight(-1));
             }
@@ -4264,27 +4335,40 @@ final class PolicyScreen {
         }
         return dialCard(new DialCard(Icons.STAFF, Palette.MONEY, "THE MINIMUM WAGE", info,
                 moneyFull(market.cashMinimumWage()) + " a month", sentence(floorTieWords(market)) + ".",
-                extras, ladder, want, floorEffects(), "Once wages have walked there, about a year.", FLOOR_CAVEAT,
+                extras, ladder, want, floorEffects(), FLOOR_CAVEAT_SHORT, FLOOR_CAVEAT,
                 applyFoot("floor", "Set the floor to " + moneyFull(market.cashAt(want)), () -> ui.game.setMinimumWage(want))),
                 PANEL_DIAL, true);
     }
 
-    /** The floor's effects at any value of its thumb (pure: the probe reads them): the floor's own move only, each from FloorView at that value. */
+    /**
+     * The floor's effects at any value of its thumb (pure: the probe reads them): the floor's own move only, each from FloorView at that value. Next month first
+     * (WGB1): the workers paid under the floor as staged, held at it by the month's max(), what they are paid today and next month, and, where the market was
+     * taking them there anyway, FloorView's one line saying so; then the payroll next month and in about a year, once wages have walked there.
+     */
     DoubleFunction<List<Effect>> floorEffects() {
         double payroll = PolicyPreview.cityPayroll(ui.game);
         return v -> {
             FloorView at = FloorView.of(ui.game, v);
-            return List.of(
-                    Effect.of("The floor, in today's money", at.floor(), at.staged(), Money::moneyFull).delta(PolicyScreen::moneyMoveFull),
-                    Effect.of("Workers lifted", 0, at.lifted(), x -> x > 0 ? people(x) + " · " + FORMAT.pct(at.liftedShare()) : "0")
-                            .info("The people in the jobs whose wage heads for a different level at this floor: the wages under it. Everyone else's is unchanged."),
-                    Effect.of("Their pay", at.liftedPayNow(), at.liftedPayThen(), x -> Double.isNaN(x) ? "—" : moneyFull(x))
-                            .delta(PolicyScreen::moneyMoveFull),
-                    Effect.of("The payroll, a month", at.payrollNow(), at.payrollThen(), PolicyScreen::amount)
-                            .delta(PolicyScreen::moneyMove).info("The city's wage bill a month once wages have walked to the floor as staged, less what it is at the floor in force."),
-                    Effect.of("Everyone above it", 0, 0, x -> "unchanged"),
-                    Effect.of("The city's own payroll", payroll, PolicyPreview.cityPayrollAt(ui.game, v), PolicyScreen::amount)
-                            .delta(PolicyScreen::moneyMove).info("The teachers, the doctors and nurses and the researchers in the posts its research grants buy."));
+            boolean raised = !(at.staged() < at.floor());
+            List<Effect> rows = new ArrayList<>();
+            rows.add(Effect.of("The floor, in today's money", at.floor(), at.staged(), Money::moneyFull).delta(PolicyScreen::moneyMoveFull));
+            rows.add(Effect.of(raised ? "Workers lifted next month" : "Workers let fall next month", 0, at.liftedNext(),
+                            x -> x > 0 ? people(x) + " · " + FORMAT.pct(at.liftedNextShare()) : "0")
+                    .info(raised ? "The people paid under the floor as staged: from the next month it holds them at it, where the market alone would pay them less. "
+                            + "Each job's wage next month at the floor as staged against at the floor in force, the market's walk the same in both."
+                            : "The people the floor in force holds up: next month, at the floor as staged, they are paid less."));
+            rows.add(Effect.of("Their pay next month", at.liftedPayToday(), at.liftedPayNext(), x -> Double.isNaN(x) ? "—" : moneyFull(x))
+                    .delta(PolicyScreen::moneyMoveFull).info("What they are paid today, and next month at the floor as staged."));
+            String anyway = at.anywayWords(Money::moneyFull);
+            if (anyway != null) rows.add(Effect.of(anyway, 0, 0, x -> ""));
+            rows.add(Effect.of("The payroll, next month", at.payrollNextNow(), at.payrollNextThen(), PolicyScreen::amount)
+                    .delta(PolicyScreen::moneyMove).info("The city's wage bill next month at the floor as staged, against next month's at the floor in force."));
+            rows.add(Effect.of("The payroll, in about a year", at.payrollNow(), at.payrollThen(), PolicyScreen::amount)
+                    .delta(PolicyScreen::moneyMove).info("The city's wage bill a month once wages have walked to the floor as staged, less what it is at the floor in force."));
+            rows.add(Effect.of("Everyone above it", 0, 0, x -> "unchanged"));
+            rows.add(Effect.of("The city's own payroll", payroll, PolicyPreview.cityPayrollAt(ui.game, v), PolicyScreen::amount)
+                    .delta(PolicyScreen::moneyMove).info("The teachers, the doctors and nurses and the researchers in the posts its research grants buy."));
+            return rows;
         };
     }
 

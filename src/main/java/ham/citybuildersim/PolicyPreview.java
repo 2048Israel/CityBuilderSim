@@ -334,6 +334,57 @@ public final class PolicyPreview {
         return new FloorMove(workers, payNow, payThen, billNow, billThen);
     }
 
+    /**
+     * What a real floor at `floor` does NEXT MONTH (WGB1): advanceMonth() walks each wage ADJUST_RATE of the way to the market's own target and then holds
+     * it at the floor in today's money, so a floor staged over what a job is paid lifts it the next month whether or not its target is under the floor.
+     * `workers` is the posts filled in the jobs whose wage next month at `floor` parts from their wage next month at the floor in force (floorMoves()),
+     * `payToday`/`payNext` their pay a month today and next month at `floor` (sums, not averages), `billNow`/`billThen` the city's whole wage bill next
+     * month at the floor in force and at `floor`, the posts filled, and `anyway` the posts filled among those whose target at `floor` is their target at the
+     * floor in force (the market was taking them past it: FloorMove does not count them), `anywayTarget` the sum of that target over them.
+     *
+     * WHY (Jerus's screenshot, 2026-12-14). With nobody out of work the unskilled wage, $20, was heading past a floor staged at $21, so its target was the
+     * same at both floors, FloorMove counted nobody and the page said "Workers lifted 0", while the next month's max() paid those 83 people $21.
+     */
+    public record FloorHold(double workers, double payToday, double payNext, double billNow, double billThen, double anyway, double anywayTarget) { }
+
+    /**
+     * A job's wage next month at a real floor `floor`: advanceMonth()'s step at this month's band and licence multiples - the wage walked ADJUST_RATE of the
+     * way to the market's own target (targetWageAt() at no floor: its max() is then the target), then held at the floor in today's money where the law
+     * binds. PolicyPreviewCheck holds it to the labour market's own month run on the same figures.
+     */
+    public static double wageNextAt(LabourMarket m, JobType job, double floor) {
+        double wage = m.getWage(job), own = m.targetWageAt(job, 0);
+        double walked = wage + (own - wage) * LabourMarket.ADJUST_RATE;
+        return m.isFloorBinding() ? Math.max(walked, m.cashAt(floor)) : walked;
+    }
+
+    /** The floor's hold next month at a staged real floor: see FloorHold. The jobs whose wage next month at it parts from their wage next month at the floor in force (floorMoves()) are the ones it lifts. */
+    public static FloorHold floorHoldAt(Game g, double floor) {
+        LabourMarket m = g.getLabourMarket();
+        double inForce = m.getMinimumWage();
+        long[] posts = g.getPopulationManager().getJobs();
+        double[] fill = g.getPopulationManager().getJobFillRate();
+        double workers = 0, payToday = 0, payNext = 0, billNow = 0, billThen = 0, anyway = 0, anywayTarget = 0;
+        for (JobType job : JobType.values()) {
+            int i = job.ordinal();
+            if (i >= posts.length) break;
+            double filled = posts[i] * fill[i];
+            double now = wageNextAt(m, job, inForce), then = wageNextAt(m, job, floor);
+            billNow += filled * now;
+            billThen += filled * then;
+            if (!floorMoves(now, then)) continue;
+            workers += filled;
+            payToday += filled * m.getWage(job);
+            payNext += filled * then;
+            double targetNow = m.targetWageAt(job, inForce);
+            if (!floorMoves(targetNow, m.targetWageAt(job, floor))) {
+                anyway += filled;
+                anywayTarget += filled * targetNow;
+            }
+        }
+        return new FloorHold(workers, payToday, payNext, billNow, billThen, anyway, anywayTarget);
+    }
+
     /** The city's whole wage bill once wages have walked to a real floor at `floor`, over what it is at the floor in force: FloorMove.billThen() over billNow(), 1 when there is no bill. */
     public static double wageBillMoveAt(Game g, double floor) {
         FloorMove move = floorMoveAt(g, floor);

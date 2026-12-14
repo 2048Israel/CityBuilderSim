@@ -1149,6 +1149,8 @@ public class PolicyPreviewCheck {
         assertTrue("a floor under the middle band's top reads nothing extra",
                 bottom.floorOverAverage() <= bottom.bandHigh().kaitz() && bottom.readsHighWords() == null);
 
+        theFloorsHold(twin);
+
         // ---- a city where nobody is employed ----
         Game empty = new Game(GameFiles.scratch("floorview"));
         quietly(empty::newGame);
@@ -1158,6 +1160,102 @@ public class PolicyPreviewCheck {
                 Double.isNaN(nobody.floorOverAverage()) && Double.isNaN(nobody.stagedOverAverage()) && Double.isNaN(nobody.lowBandsShare()) && Double.isNaN(nobody.liftedShare())
                 && Double.isNaN(nobody.liftedPayNow()) && nobody.enteringShare() == LabourMarket.DEFAULT_TIE_SHARE && nobody.postsFilled() == 0
                 && nobody.readsHighWords() == null);
+    }
+
+    /**
+     * THE FLOOR'S HOLD NEXT MONTH (WGB1, Jerus's screenshot 2026-12-14: nobody out of work, unskilled work paid $20 and heading past $22, a floor staged at
+     * $21, and the page said "Workers lifted 0" while the next month paid those workers $21). LabourMarket.advanceMonth() walks a wage to the market's
+     * own target and then holds it at the floor, so a floor staged over what a job is paid lifts it the next month even where its target is over the
+     * floor and FloorMove, which compares targets, sees nothing. CAUSED on the ladder's twin: the unskilled band given half the hands its posts ask (nobody
+     * out of work), the market's month run once from the ladder's bases, a floor staged between the unskilled wage and the lowest of its target and every
+     * other job's wage and target. The preview is held to the labour market's own month run on the same figures at each floor, not to a copy of its sum.
+     */
+    static void theFloorsHold(Game twin) {
+        out.println("\n--- the floor's hold next month (WGB1) ---");
+        LabourMarket lm = twin.getLabourMarket();
+        PopulationManager pm = twin.getPopulationManager();
+        JobType unskilled = JobType.NO_DIPLOMA;
+        WageBand lowest = WageBand.of(unskilled);
+        lm.setMinimumWage(lm.getGoingRate() * LabourMarket.DEFAULT_FLOOR_SHARE);
+        lm.resetToBase();
+        double[] posts = pm.postsByBand(), hands = posts.clone();
+        hands[lowest.ordinal()] = posts[lowest.ordinal()] / 2;
+        lm.advanceMonth(posts, hands);
+        pm.takeWagesFrom(lm);
+        pm.UpdateTotalWagePerType();
+        long[] jobPosts = pm.getJobs();
+        double[] fill = pm.getJobFillRate();
+        double inForce = lm.getMinimumWage(), wage = lm.getWage(unskilled), target = lm.targetWageAt(unskilled, inForce);
+        double others = Double.POSITIVE_INFINITY;
+        for (JobType job : JobType.values()) {
+            if (job == unskilled || jobPosts[job.ordinal()] == 0) continue;
+            others = Math.min(others, Math.min(lm.getWage(job), lm.targetWageAt(job, inForce)));
+        }
+        double stagedCash = (wage + Math.min(target, others)) / 2, staged = lm.floorForCash(stagedCash);
+        double filled = jobPosts[unskilled.ordinal()] * fill[unskilled.ordinal()];
+        out.printf("   unskilled: tightness %.3f, wage %.5f, target %.5f, the floor %.5f, staged %.5f, the lowest other wage or target %.5f, %.1f filled%n",
+                lm.getTightness(lowest), wage, target, lm.cashMinimumWage(), lm.cashAt(staged), others, filled);
+        assertTrue("fixture: the unskilled band has half the hands its posts ask, nobody out of work, so its wage walks up from its base to a target over it",
+                same(lm.getTightness(lowest), 2) && target > wage && wage > lm.cashMinimumWage() && filled > 0);
+        assertTrue("fixture: the floor staged is over the unskilled wage and under its target and every other job's wage and target",
+                lm.cashAt(staged) > wage && lm.cashAt(staged) < target && lm.cashAt(staged) < others);
+        PolicyPreview.FloorMove move = PolicyPreview.floorMoveAt(twin, staged);
+        assertTrue("fixture: where wages head is the same at both floors, so the year's preview (FloorMove) lifts nobody and the payroll in a year is unmoved",
+                move.workers() == 0 && move.billThen() == move.billNow());
+
+        FloorView v = FloorView.of(twin, staged);
+        java.util.function.DoubleFunction<String> money = x -> String.format("<%.4f>", x);
+        assertTrue("next month the staged floor lifts the unskilled workers it is over, all of them (" + Math.round(filled) + "), where the year's preview counted none",
+                same(v.liftedNext(), filled) && v.lifted() == 0 && same(v.liftedNextShare(), filled / v.postsFilled()));
+        assertTrue("...their pay today is the unskilled wage and next month the staged floor in today's money",
+                same(v.liftedPayToday(), wage) && same(v.liftedPayNext(), lm.cashAt(staged)));
+        assertTrue("...every one of them was heading there anyway, to the unskilled target at either floor, and the words say so with the screen's money writer",
+                same(v.liftedAnyway(), v.liftedNext()) && same(v.anywayTarget(), target)
+                && ("The market was taking them there anyway: their wages head for " + money.apply(target) + " at either floor, so the floor brings the rise sooner.").equals(v.anywayWords(money)));
+
+        // The labour market's own month on the same figures, at the floor in force and then at the staged floor, from the same wages.
+        double[] wagesWere = lm.getWages().clone();
+        lm.advanceMonth(posts, hands);
+        double[] atForce = lm.getWages().clone();
+        System.arraycopy(wagesWere, 0, lm.getWages(), 0, wagesWere.length);
+        lm.setMinimumWage(staged);
+        lm.advanceMonth(posts, hands);
+        double[] atStaged = lm.getWages().clone();
+        double billForce = 0, billStaged = 0;
+        boolean othersSame = true, nextIsTheMonths = true;
+        for (JobType job : JobType.values()) {
+            int i = job.ordinal();
+            double f = jobPosts[i] * fill[i];
+            billForce += f * atForce[i];
+            billStaged += f * atStaged[i];
+            if (job != unskilled) othersSame &= atStaged[i] == atForce[i];
+        }
+        lm.setMinimumWage(inForce);
+        System.arraycopy(wagesWere, 0, lm.getWages(), 0, wagesWere.length);
+        for (JobType job : JobType.values()) {
+            nextIsTheMonths &= same(PolicyPreview.wageNextAt(lm, job, inForce), atForce[job.ordinal()]) && same(PolicyPreview.wageNextAt(lm, job, staged), atStaged[job.ordinal()]);
+        }
+        assertTrue("fixture: at the floor in force the month walks the unskilled wage up, but not to the staged floor, so it is the floor that lifts them",
+                atForce[unskilled.ordinal()] > wage && atForce[unskilled.ordinal()] < lm.cashAt(staged));
+        assertTrue("the month at the staged floor pays the unskilled the floor, as the preview said, and every other job what it pays at the floor in force",
+                same(atStaged[unskilled.ordinal()], v.liftedPayNext()) && othersSame);
+        assertTrue("every job's wage next month is the month's own at each floor (PolicyPreview.wageNextAt())", nextIsTheMonths);
+        assertTrue("the payroll next month is the month's own bill at each floor, and the staged floor's move is the unskilled workers' lift (" + money.apply(billStaged - billForce) + ")",
+                same(v.payrollNextNow(), billForce) && same(v.payrollNextThen(), billStaged)
+                && same(v.payrollNextThen() - v.payrollNextNow(), filled * (lm.cashAt(staged) - atForce[unskilled.ordinal()])) && v.payrollNextThen() > v.payrollNextNow());
+
+        // From the other sides: a floor under the unskilled wage holds no one, and one over its target lifts them for good, so they were heading nowhere near it.
+        FloorView under = FloorView.of(twin, lm.floorForCash((lm.cashMinimumWage() + wage) / 2));
+        assertTrue("a floor staged under the unskilled wage lifts no one next month, and has no words", under.liftedNext() == 0 && Double.isNaN(under.liftedPayToday())
+                && under.payrollNextThen() == under.payrollNextNow() && under.anywayWords(money) == null);
+        FloorView still = FloorView.of(twin, inForce);
+        assertTrue("the floor in force staged lifts no one next month", still.liftedNext() == 0 && still.payrollNextThen() == still.payrollNextNow() && still.anywayWords(money) == null);
+        FloorView over = FloorView.of(twin, lm.floorForCash(target * 1.05));
+        assertTrue("a floor staged over the unskilled target lifts them next month AND in a year, so they are not among those heading there anyway",
+                over.job(unskilled).moved() && over.liftedNext() >= filled - 1e-9 && over.lifted() >= filled - 1e-9 && over.liftedAnyway() <= over.liftedNext() - filled + 1e-9);
+        lm.resetToBase();
+        pm.takeWagesFrom(lm);
+        pm.UpdateTotalWagePerType();
     }
 
     /* ============================ 8. THE FUND'S WITHDRAWAL (0.7.48) ============================ */

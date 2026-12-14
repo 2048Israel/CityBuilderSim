@@ -1119,8 +1119,44 @@ public final class PolicyBench {
     /** Whether the page reached by these names is an old door's, drawn wide (PolicyScreen.oldDoorPage). */
     public static boolean oldDoorPage(String area, String page) { return PolicyScreen.oldDoorPage(area, page); }
 
-    /** One mark of a line: its value, the colour it is drawn in, its name, and where it stands (the centre of its tick as laid out). */
-    public record MarkView(double at, String colour, String name, double x) { }
+    /**
+     * One mark of a line: its value, the colour it is drawn in, its name, and where it stands (the centre of its tick as laid out); its name's box as laid
+     * out (left, top, width, height), whether the name is drawn, and its tick's tooltip, which carries a name with no room (null: none). WGB1.
+     */
+    public record MarkView(double at, String colour, String name, double x, double left, double top, double width, double height, boolean shown, String tip) { }
+
+    /** The room a line keeps between two names in a row, and the most rows of names it holds (PolicyScreen.LINE_NAME_GAP, LINE_ROWS). */
+    public static double lineNameGap() { return PolicyScreen.LINE_NAME_GAP; }
+    public static int lineRows() { return PolicyScreen.LINE_ROWS; }
+
+    /** Line i's marks as laid out. */
+    private static List<MarkView> marksOf(PolicyScreen.Line l) {
+        List<MarkView> marks = new ArrayList<>();
+        for (int i = 0; i < l.marks().size(); i++) {
+            double[] box = l.nameBox(i);
+            marks.add(new MarkView(l.marks().get(i).at(), l.marks().get(i).colour(), l.marks().get(i).name(), l.tickX(i), box[0], box[1], box[2], box[3],
+                    l.nameShown(i), l.tickTip(i)));
+        }
+        return marks;
+    }
+
+    /**
+     * A line on its own (WGB1): marks at these values with these names, in this order, on a scale from min to max, laid out at this width in a scene of its
+     * own as the page lays a line, and its marks read back. The check gives it marks close together in every order.
+     */
+    public static List<MarkView> layLine(double min, double max, double[] at, String[] names, double width) throws Exception {
+        return FollowBench.fx(() -> {
+            List<PolicyScreen.Line.Mark> marks = new ArrayList<>();
+            for (int i = 0; i < at.length; i++) marks.add(new PolicyScreen.Line.Mark(at[i], Palette.TEXT_MUTED, names[i]));
+            PolicyScreen.Line line = new PolicyScreen.Line();
+            line.set(min, max, List.of(), marks, Double.NaN, "", false, width);
+            javafx.scene.layout.Pane root = new javafx.scene.layout.Pane(line);
+            new javafx.scene.Scene(root, width + 20, 200);
+            root.applyCss();
+            root.layout();
+            return marksOf(line);
+        });
+    }
 
     /** One zone of a line: its ends as values and as laid out (left and right edge). */
     public record ZoneView(double from, double to, String name, double left, double right) { }
@@ -1140,8 +1176,7 @@ public final class PolicyBench {
             List<LineView> out = new ArrayList<>();
             walkPage(n -> {
                 if (!(n instanceof PolicyScreen.Line l) || !PagePictures.shown(n)) return;
-                List<MarkView> marks = new ArrayList<>();
-                for (int i = 0; i < l.marks().size(); i++) marks.add(new MarkView(l.marks().get(i).at(), l.marks().get(i).colour(), l.marks().get(i).name(), l.tickX(i)));
+                List<MarkView> marks = marksOf(l);
                 List<ZoneView> zones = new ArrayList<>();
                 for (int i = 0; i < l.zones().size(); i++) {
                     double[] x = l.zoneX(i);

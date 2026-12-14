@@ -91,6 +91,9 @@ public final class FloorView {
     // The preview, the floor's own move only.
     private final double lifted, liftedShare, liftedPayNow, liftedPayThen, payrollNow, payrollThen, payrollMove;
 
+    // ...and its hold next month (WGB1).
+    private final double liftedNext, liftedNextShare, liftedPayToday, liftedPayNext, payrollNextNow, payrollNextThen, liftedAnyway, anywayTarget;
+
     // Per job, and the joined market.
     private final List<JobRow> jobs;
     private final boolean joined;
@@ -194,6 +197,17 @@ public final class FloorView {
         payrollNow = move.billNow();
         payrollThen = move.billThen();
         payrollMove = move.billThen() - move.billNow();
+
+        // ...and its hold next month: the wages under it held at it whether or not their targets were heading past it.
+        PolicyPreview.FloorHold hold = PolicyPreview.floorHoldAt(g, stagedFloor);
+        liftedNext = hold.workers();
+        liftedNextShare = over(hold.workers(), postsFilled);
+        liftedPayToday = hold.workers() > 0 ? hold.payToday() / hold.workers() : Double.NaN;
+        liftedPayNext = hold.workers() > 0 ? hold.payNext() / hold.workers() : Double.NaN;
+        payrollNextNow = hold.billNow();
+        payrollNextThen = hold.billThen();
+        liftedAnyway = hold.anyway();
+        anywayTarget = hold.anyway() > 0 ? hold.anywayTarget() / hold.anyway() : Double.NaN;
 
         joined = people.fillByBand().joinedAbove(lowestBand);
     }
@@ -336,6 +350,23 @@ public final class FloorView {
     /** The city's wage bill a month once wages have walked to the staged floor, less what it is at the floor in force. */
     public double payrollMove() { return payrollMove; }
 
+    /** The posts filled in the jobs the staged floor lifts next month: the wages under it, held at it by the month's max() (PolicyPreview.floorHoldAt()). */
+    public double liftedNext() { return liftedNext; }
+    /** Those workers over the posts filled; NaN with none filled. */
+    public double liftedNextShare() { return liftedNextShare; }
+    /** Their average monthly pay today; NaN with none lifted next month. */
+    public double liftedPayToday() { return liftedPayToday; }
+    /** Their average monthly pay next month at the staged floor; NaN with none lifted next month. */
+    public double liftedPayNext() { return liftedPayNext; }
+    /** The city's wage bill next month at the floor in force, the posts filled (FloorHold.billNow()). */
+    public double payrollNextNow() { return payrollNextNow; }
+    /** ...and at the staged floor (FloorHold.billThen()). */
+    public double payrollNextThen() { return payrollNextThen; }
+    /** The posts filled among those lifted next month whose wages were heading past the staged floor anyway: their target is the same at both floors (FloorHold.anyway()). */
+    public double liftedAnyway() { return liftedAnyway; }
+    /** Their average target, the same at both floors; NaN with none. */
+    public double anywayTarget() { return anywayTarget; }
+
     /* =====================================================================
        PER JOB, AND THE JOINED MARKET
        ===================================================================== */
@@ -358,6 +389,19 @@ public final class FloorView {
         long n = Math.round(paidTotal);
         if (n >= 1) return "Holds " + FORMAT.count(n) + " " + (n == 1 ? "worker" : "workers") + ": they are paid the floor itself.";
         return "Nobody here is paid it: unskilled work goes for " + money.apply(unskilledWage) + ".";
+    }
+
+    /**
+     * That the market was taking the workers a raised floor lifts next month there anyway (WGB1): every one of them, or how many, and the wage their targets
+     * head for at either floor, so the floor only brings the rise sooner. Null when the floor is not raised or none of them was heading past it.
+     */
+    public String anywayWords(DoubleFunction<String> money) {
+        long n = Math.round(liftedAnyway);
+        if (!(staged > floor) || n < 1) return null;
+        if (n >= Math.round(liftedNext)) {
+            return "The market was taking them there anyway: their wages head for " + money.apply(anywayTarget) + " at either floor, so the floor brings the rise sooner.";
+        }
+        return FORMAT.count(n) + " of them were heading there anyway, for " + money.apply(anywayTarget) + " at either floor.";
     }
 
     /** That diploma holders fill the unskilled posts, so both bands pay the one wage; null when the bands are not one market. */
