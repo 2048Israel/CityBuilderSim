@@ -1,6 +1,6 @@
 # Inbox.java - 1,185 lines · 72 methods · 7 constants · model
 
-`ham/citybuildersim/Inbox.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Inbox.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > Everything the city has had to say for itself, newest first.
 > 

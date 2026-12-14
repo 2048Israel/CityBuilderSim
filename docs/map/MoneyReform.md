@@ -1,6 +1,6 @@
 # MoneyReform.java - 196 lines · 24 methods · 4 constants · model
 
-`ham/citybuildersim/MoneyReform.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MoneyReform.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > The moneys reforming themselves (CUR1): one shared date every 150 years from
 > the founding, when every money, the city's and each nation's, drops the
@@ -47,7 +47,7 @@
 
 **Uses:** [Nations](Nations.md) (1)
 
-**Used by (21):** [BorrowScreen](BorrowScreen.md), [BuildScreen](BuildScreen.md), [FinancesScreen](FinancesScreen.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [Inbox](Inbox.md), [LandClassView](LandClassView.md), [LandMap](LandMap.md), [LandReads](LandReads.md), [LandScreen](LandScreen.md), [LongPlaytest](LongPlaytest.md), [MapView](MapView.md), [MoneyReformCheck](MoneyReformCheck.md), [PartnersView](PartnersView.md), [PolicyScreen](PolicyScreen.md), [SummaryScreen](SummaryScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [VaultView](VaultView.md), [YearBook](YearBook.md)
+**Used by (22):** [BorrowScreen](BorrowScreen.md), [BuildScreen](BuildScreen.md), [FinancesScreen](FinancesScreen.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [Inbox](Inbox.md), [LandClassView](LandClassView.md), [LandMap](LandMap.md), [LandReads](LandReads.md), [LandScreen](LandScreen.md), [LongPlaytest](LongPlaytest.md), [MapView](MapView.md), [MoneyBench](MoneyBench.md), [MoneyReformCheck](MoneyReformCheck.md), [PartnersView](PartnersView.md), [PolicyScreen](PolicyScreen.md), [SummaryScreen](SummaryScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [VaultView](VaultView.md), [YearBook](YearBook.md)
 
 ## Sections
 

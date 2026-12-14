@@ -1,6 +1,6 @@
-# AutoBuilder.java - 3,712 lines · 230 methods · 19 constants · model
+# AutoBuilder.java - 3,718 lines · 230 methods · 19 constants · model
 
-`ham/citybuildersim/AutoBuilder.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/AutoBuilder.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > Automatic building (0.7.73): the city's own works ordered for the player
 > once a month - power, water, the roads and their lines, care, schools and
@@ -230,7 +230,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 171 | 3542 | **type** `public final class AutoBuilder` | Automatic building (0.7.73): the city's own works ordered for the player once a month - power, water, the roads and their lines, care, schools and safety - each kept ahead of its demand with the player's spare margin ... |
+| 171 | 3548 | **type** `public final class AutoBuilder` | Automatic building (0.7.73): the city's own works ordered for the player once a month - power, water, the roads and their lines, care, schools and safety - each kept ahead of its demand with the player's spare margin ... |
 
 ### THE SETTINGS (lines 173-291)
 
@@ -526,13 +526,13 @@
 | 3522 | 3 | `private double stillToRaise(Game game, OpenAsk a)` | What an ask has still to raise: its order's cost less its proceeds, or less what the treasury holds for it where that is more (funded()). |
 | 3526 | 3 | `private double stillToRaise(Game game, OpenAsk a, double cost)` |  |
 
-### THE SAVE (lines 3530-3712)
+### THE SAVE (lines 3530-3718)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 3535 | 36 | **type** `public static final class State` | What is saved, under one key (DataSave.autoBuild). |
 | 3572 | 30 | `public State toState()` |  |
 | 3603 | 13 | `private static OpenAsk copyOf(OpenAsk a)` |  |
-| 3618 | 18 | `public void redenominate(double scale)` | Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM): the open asks', and (PT1-M3) the payback holds'. |
-| 3638 | 74 | `public void restore(State s)` | Puts a saved state back; null - a save from before 0.7.73 - is off, at the defaults, with nothing done; one from 0.7.73 to 0.7.80 keeps its switch and margin and reads the default limit, "Build from cash anyway" off; ... |
+| 3618 | 24 | `public void redenominate(double scale)` | Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM): the open asks', and (PT1-M3) the payback holds'. |
+| 3644 | 74 | `public void restore(State s)` | Puts a saved state back; null - a save from before 0.7.73 - is off, at the defaults, with nothing done; one from 0.7.73 to 0.7.80 keeps its switch and margin and reads the default limit, "Build from cash anyway" off; ... |
 

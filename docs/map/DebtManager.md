@@ -1,6 +1,6 @@
-# DebtManager.java - 3,879 lines · 314 methods · 47 constants · model
+# DebtManager.java - 3,880 lines · 314 methods · 47 constants · model
 
-`ham/citybuildersim/DebtManager.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/DebtManager.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > The city's borrowing: every bond, note and dollar bond the treasury owes,
 > the market that prices the next one, and the policy rate every price of
@@ -176,7 +176,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 18 | 3862 | **type** `public class DebtManager` | The city's borrowing: every bond, note and dollar bond the treasury owes, the market that prices the next one, and the policy rate every price of money in the city is built on - the player's dial, or the rule's with t... |
+| 18 | 3863 | **type** `public class DebtManager` | The city's borrowing: every bond, note and dollar bond the treasury owes, the market that prices the next one, and the policy rate every price of money in the city is built on - the player's dial, or the rule's with t... |
 | 24 | 1 | `public void recordTo(DecisionLog log)` | Wires this to its city's decision log (Game.buildWorld()). |
 | 26 | 3 | `private void decided(String kind, String label)` |  |
 
@@ -580,7 +580,7 @@
 | 3702 | 3 | `public double fairYield(Auction.Kind kind, int months, double extraFace)` | The yield an auction of this paper starts from - fair (spec-city-debt.md section 4): what the curve says the paper is worth with `extraFace` of new debt on the books (quoteCurve(): the issue is priced into the credit ... |
 | 3707 | 9 | `public static double fairYieldOn(YieldCurve curve, Auction.Kind kind, int months)` | ...read off a curve already in hand: the one the sale is priced on (Game.runAuction() asks quoteCurve() once and reads both from it). |
 
-### FAIR AT THE SALE, FOR A FLOATER AND A LINKER (CD5, spec-city-debt.md (lines 3717-3879)
+### FAIR AT THE SALE, FOR A FLOATER AND A LINKER (CD5, spec-city-debt.md (lines 3717-3880)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -596,5 +596,5 @@
 | 3849 | 4 | `public void clearDebts()` |  |
 | 3854 | 4 | `public void setDebt(List<Debt> debts)` |  |
 | 3861 | 4 | `static { ... }` |  |
-| 3867 | 11 | `public void redenominate(double scale)` | The city's debt book, in the new unit. |
+| 3867 | 12 | `public void redenominate(double scale)` | The city's debt book, in the new unit. |
 
