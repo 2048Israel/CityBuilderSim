@@ -1,4 +1,4 @@
-# NewUnitCheck.java - 2,339 lines · 59 methods · 3 constants · harnesses
+# NewUnitCheck.java - 2,385 lines · 60 methods · 3 constants · harnesses
 
 `ham/citybuildersim/NewUnitCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -59,7 +59,7 @@
 > are said to be skipped, section 7 orders through buildStack() and says so, and the rest runs: the harness exits 0
 > without them, as KeptCheck does.
 
-**Uses:** [JobType](JobType.md) (117), [Game](Game.md) (89), [WorksValue](WorksValue.md) (58), [BuildingsTemplate](BuildingsTemplate.md) (55), [BuildCard](BuildCard.md) (54), [NewUnit](NewUnit.md) (52), [Good](Good.md) (40), [BuildAdvice](BuildAdvice.md) (35), [BuildingsStacks](BuildingsStacks.md) (24), [Sector](Sector.md) (23), [WageBand](WageBand.md) (23), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (22), [BuildingManager](BuildingManager.md) (17), [KeptCheck](KeptCheck.md) (16), [BusinessInvestment](BusinessInvestment.md) (15), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (15), [KeptBench](KeptBench.md) (14), [ResearchCatalog](ResearchCatalog.md) (13), [Fitout](Fitout.md) (13), [PopulationManager](PopulationManager.md) (10), [EquipmentFit](EquipmentFit.md) (7), [Founding](Founding.md) (7), [StackCrew](StackCrew.md) (6), [Money](Money.md) (5), [CityNeeds](CityNeeds.md) (5), [EducationType](EducationType.md) (5), [Recipes](Recipes.md) (4), [EconomyManager](EconomyManager.md) (4), [BuildingType](BuildingType.md) (4), [Recipe](Recipe.md) (4)... and 26 more
+**Uses:** [JobType](JobType.md) (119), [Game](Game.md) (90), [WorksValue](WorksValue.md) (58), [BuildingsTemplate](BuildingsTemplate.md) (57), [BuildCard](BuildCard.md) (54), [NewUnit](NewUnit.md) (52), [Good](Good.md) (40), [BuildAdvice](BuildAdvice.md) (35), [Sector](Sector.md) (28), [WageBand](WageBand.md) (27), [BuildingsStacks](BuildingsStacks.md) (24), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (22), [BuildingManager](BuildingManager.md) (17), [KeptCheck](KeptCheck.md) (16), [BusinessInvestment](BusinessInvestment.md) (16), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (15), [KeptBench](KeptBench.md) (14), [ResearchCatalog](ResearchCatalog.md) (13), [Fitout](Fitout.md) (13), [PopulationManager](PopulationManager.md) (11), [Founding](Founding.md) (8), [EquipmentFit](EquipmentFit.md) (7), [StackCrew](StackCrew.md) (6), [Money](Money.md) (5), [CityNeeds](CityNeeds.md) (5), [EducationType](EducationType.md) (5), [Recipes](Recipes.md) (4), [EconomyManager](EconomyManager.md) (4), [BuildingType](BuildingType.md) (4), [Recipe](Recipe.md) (4)... and 26 more
 
 ## Sections
 
@@ -109,7 +109,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 87 | 2253 | **type** `public final class NewUnitCheck` | A new building is read as it would run, not as the fleet standing runs: NewUnit beside the template, read by every future-building figure. |
+| 87 | 2299 | **type** `public final class NewUnitCheck` | A new building is read as it would run, not as the fleet standing runs: NewUnit beside the template, read by every future-building figure. |
 | 94 | 6 | `static void check(String label, boolean ok, String detail)` |  |
 | 101 | 1 | `static void section(String title)` |  |
 | 103 | 1 | `static boolean near(double a, double b)` |  |
@@ -227,14 +227,15 @@
 | 1940 | 116 | `static void demolitionPayroll(Game g, BuildingsTemplate coal, BuildingsStacks stack) throws ReflectiveOperationException` |  |
 | 2058 | 7 | `static double electricityPayroll(Game g, double[] wages, double[] fill)` | The utilities' actual wage bill, holding the labour market fixed across the removal. |
 
-### 12 (lines 2066-2339)
+### 12 (lines 2066-2385)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 2068 | 110 | `static void cardGoods() throws Exception` |  |
-| 2179 | 82 | `static void staffingSizes() throws Exception` |  |
-| 2262 | 15 | `private static Game earlyShops(String label, int count, int months) throws Exception` |  |
-| 2278 | 17 | `private static void shopWorkers(Game game, BuildingsStacks stack)` |  |
-| 2296 | 8 | `private static boolean exhaustiveStaffing(Sector sector, BuildingsTemplate template, int most)` |  |
-| 2305 | 34 | `public static void main(String[] args) throws Exception` |  |
+| 2179 | 84 | `static void staffingSizes() throws Exception` |  |
+| 2264 | 43 | `private static void forecourtStaffingBound()` |  |
+| 2308 | 15 | `private static Game earlyShops(String label, int count, int months) throws Exception` |  |
+| 2324 | 17 | `private static void shopWorkers(Game game, BuildingsStacks stack)` |  |
+| 2342 | 8 | `private static boolean exhaustiveStaffing(Sector sector, BuildingsTemplate template, int most)` |  |
+| 2351 | 34 | `public static void main(String[] args) throws Exception` |  |
 

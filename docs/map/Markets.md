@@ -1,4 +1,4 @@
-# Markets.java - 767 lines · 38 methods · 0 constants · model
+# Markets.java - 789 lines · 42 methods · 0 constants · model
 
 `ham/citybuildersim/Markets.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -50,9 +50,9 @@
 > NOTHING HERE MOVES MONEY. Trades land in the sectors' ledgers and are
 > banked at the strike; see Sector.
 
-**Uses:** [Good](Good.md) (31), [Sector](Sector.md) (31), [GoodsMarket](GoodsMarket.md) (21), [Trade](Trade.md) (16), [Sectors](Sectors.md) (7), [LicenceFees](LicenceFees.md) (2), [WorldMarket](WorldMarket.md) (1), [Game](Game.md) (1), [SupplierCredit](SupplierCredit.md) (1)
+**Uses:** [Good](Good.md) (35), [Sector](Sector.md) (33), [GoodsMarket](GoodsMarket.md) (23), [Trade](Trade.md) (16), [Sectors](Sectors.md) (8), [LicenceFees](LicenceFees.md) (2), [WorldMarket](WorldMarket.md) (1), [Game](Game.md) (1), [SupplierCredit](SupplierCredit.md) (1)
 
-**Used by (54):** [BankFailureCheck](BankFailureCheck.md), [BooksCheck](BooksCheck.md), [BuildMenuCheck](BuildMenuCheck.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingStackCheck](BuildingStackCheck.md), [BusinessInvestment](BusinessInvestment.md), [CarCheck](CarCheck.md), [CementConcreteCheck](CementConcreteCheck.md), [CoalMiningCheck](CoalMiningCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefiningCheck](CopperRefiningCheck.md), [DataSave](DataSave.md), [EconomyManager](EconomyManager.md), [EquipmentCheck](EquipmentCheck.md), [EquipmentFit](EquipmentFit.md), [FittingCheck](FittingCheck.md), [FoodProcessingCheck](FoodProcessingCheck.md), [ForestryCheck](ForestryCheck.md), [Freight](Freight.md), [FuelSplit](FuelSplit.md), [Game](Game.md), [GdpCheck](GdpCheck.md), [GoldMiningCheck](GoldMiningCheck.md), [GoodsMarket](GoodsMarket.md), [Haulage](Haulage.md), [HaulageCheck](HaulageCheck.md), [HomeRailCheck](HomeRailCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [IndustryView](IndustryView.md), [InfrastructureCheck](InfrastructureCheck.md), [InvestCheck](InvestCheck.md), [LuxuryRetail](LuxuryRetail.md), [MarketClearCheck](MarketClearCheck.md), [MaterialsCheck](MaterialsCheck.md), [MiningCheck](MiningCheck.md), [Motoring](Motoring.md), [OilCheck](OilCheck.md), [QuarryingCheck](QuarryingCheck.md), [RailCheck](RailCheck.md), [RailDepotCheck](RailDepotCheck.md), [RealEstate](RealEstate.md), [Recipes](Recipes.md), [Restaurants](Restaurants.md), [Retail](Retail.md), [SalesFoot](SalesFoot.md), [Sector](Sector.md), [SectorFlow](SectorFlow.md), [SectorView](SectorView.md), [Sectors](Sectors.md), [SpreadPlanner](SpreadPlanner.md), [StrategicReserve](StrategicReserve.md), [TradeBand](TradeBand.md), [UndemandedFeedCheck](UndemandedFeedCheck.md), [WoodProductsCheck](WoodProductsCheck.md)
+**Used by (56):** [BankFailureCheck](BankFailureCheck.md), [BooksCheck](BooksCheck.md), [BuildMenuCheck](BuildMenuCheck.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingStackCheck](BuildingStackCheck.md), [BusinessInvestment](BusinessInvestment.md), [CarCheck](CarCheck.md), [CementConcreteCheck](CementConcreteCheck.md), [CoalMiningCheck](CoalMiningCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefiningCheck](CopperRefiningCheck.md), [DataSave](DataSave.md), [EconomyManager](EconomyManager.md), [EquipmentCheck](EquipmentCheck.md), [EquipmentFit](EquipmentFit.md), [FittingCheck](FittingCheck.md), [FleetOrderSweepCheck](FleetOrderSweepCheck.md), [FleetPlan](FleetPlan.md), [FoodProcessingCheck](FoodProcessingCheck.md), [ForestryCheck](ForestryCheck.md), [Freight](Freight.md), [FuelSplit](FuelSplit.md), [Game](Game.md), [GdpCheck](GdpCheck.md), [GoldMiningCheck](GoldMiningCheck.md), [GoodsMarket](GoodsMarket.md), [Haulage](Haulage.md), [HaulageCheck](HaulageCheck.md), [HomeRailCheck](HomeRailCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [IndustryView](IndustryView.md), [InfrastructureCheck](InfrastructureCheck.md), [InvestCheck](InvestCheck.md), [LuxuryRetail](LuxuryRetail.md), [MarketClearCheck](MarketClearCheck.md), [MaterialsCheck](MaterialsCheck.md), [MiningCheck](MiningCheck.md), [Motoring](Motoring.md), [OilCheck](OilCheck.md), [QuarryingCheck](QuarryingCheck.md), [RailCheck](RailCheck.md), [RailDepotCheck](RailDepotCheck.md), [RealEstate](RealEstate.md), [Recipes](Recipes.md), [Restaurants](Restaurants.md), [Retail](Retail.md), [SalesFoot](SalesFoot.md), [Sector](Sector.md), [SectorFlow](SectorFlow.md), [SectorView](SectorView.md), [Sectors](Sectors.md), [SpreadPlanner](SpreadPlanner.md), [StrategicReserve](StrategicReserve.md), [TradeBand](TradeBand.md), [UndemandedFeedCheck](UndemandedFeedCheck.md), [WoodProductsCheck](WoodProductsCheck.md)
 
 ## Sections
 
@@ -60,8 +60,8 @@
 |---:|---|
 | 150 | THE MONTH |
 | 486 | DRAWS - taken on demand, at the price of the month |
-| 661 | READERS |
-| 669 | SAVE, RESET, THE REFORM |
+| 683 | READERS |
+| 691 | SAVE, RESET, THE REFORM |
 
 ## Fields (state)
 
@@ -69,22 +69,22 @@
 |---:|---|---|
 | 59 | `private final Map<Good, GoodsMarket> markets` |  |
 | 83 | `private CityTrader city` | The city's trader, or null - a harness's bare market (0.7.85). |
-| 630 | `private int drawsClosed` | How many draws the last closeMonth() forgot, every market's together (FB3): what a save taken before it would have carried. |
-| 680 | `public String good` |  |
-| 681 | `public double price, flow, stock, demand` |  |
-| 682 | `public double[] taken` |  |
-| 683 | `public double imported, exported, localFilled, offered, bid, drawn` |  |
-| 688 | `public List<DrawRow> draws` | The month's draws since it last closed (FB3, FW6-C): who sold, who bought, how many units, at what price; the good is this State's. |
-| 691 | `public String seller, buyer` |  |
-| 692 | `public double units, price` |  |
-| 698 | `public Double worldImport, worldExport` | The world's band the month was struck at (WN3): its import and export prices, thousands of world dollars a unit. |
-| 700 | `public Double goldExchangeRate` | Gold's spot D$ quote, separate from ordinary goods' lagged, inflation-adjusted rate (GD4). |
+| 652 | `private int drawsClosed` | How many draws the last closeMonth() forgot, every market's together (FB3): what a save taken before it would have carried. |
+| 702 | `public String good` |  |
+| 703 | `public double price, flow, stock, demand` |  |
+| 704 | `public double[] taken` |  |
+| 705 | `public double imported, exported, localFilled, offered, bid, drawn` |  |
+| 710 | `public List<DrawRow> draws` | The month's draws since it last closed (FB3, FW6-C): who sold, who bought, how many units, at what price; the good is this State's. |
+| 713 | `public String seller, buyer` |  |
+| 714 | `public double units, price` |  |
+| 720 | `public Double worldImport, worldExport` | The world's band the month was struck at (WN3): its import and export prices, thousands of world dollars a unit. |
+| 722 | `public Double goldExchangeRate` | Gold's spot D$ quote, separate from ordinary goods' lagged, inflation-adjusted rate (GD4). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 57 | 711 | **type** `public final class Markets` | Every goods market in the city, and the month they clear in. |
+| 57 | 733 | **type** `public final class Markets` | Every goods market in the city, and the month they clear in. |
 | 69 | 12 | **type** `public interface CityTrader` | The city as a trader in a market (0.7.85): what it bids for and offers in the month's clearing of a good, and what it bought and sold there - its strategic reserve's crude (StrategicReserve). |
 | 71 | 1 | `double cityBid(Good g)` _(in Markets.CityTrader)_ | Units of a good the city bids for in this month's clearing. |
 | 73 | 1 | `double cityOffer(Good g)` _(in Markets.CityTrader)_ | ...and offers in it. |
@@ -116,37 +116,42 @@
 | 460 | 16 | `static double handOver(double take, boolean covered, double[] onOffer, double offered, double[] left, Give give)` | A buyer's take, seller by seller: each its pro rata piece of it, and the one with most on offer what is still to give, so the pieces add up to the take. |
 | 478 | 7 | `private void trade(GoodsMarket m, Sector seller, Sector buyer, double units, double price)` | One local fill between two sectors, booked both sides. |
 
-### DRAWS - taken on demand, at the price of the month (lines 486-660)
+### DRAWS - taken on demand, at the price of the month (lines 486-682)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 496 | 3 | **type** `public record Draw(double units, double local, double imported, double localCost, double importCost)` | What a draw came to: the units asked for, the units the makers gave - their trades' own sum in the order they were booked, to the bit, which from two makers can be a last digit off the units asked - the units the worl... |
 | 497 | 1 | `public double cost()` _(in Markets.Draw)_ |  |
 | 505 | 3 | `public Draw quote(Good g, double units, Sectors sectors)` | What a draw WOULD come to, at today's prices, without taking anything - the quote the build screen shows and the affordability check uses. |
-| 516 | 10 | `public Draw quote(Good g, double units, Sectors sectors, double takenAhead)` | ...with `takenAhead` units of the makers' stock drawn first by orders placed before this one (0.7.83: the refiners' bitumen a run's earlier roads take as they are placed - Game.buildRunInvoice()). |
-| 528 | 1 | **type** `private record Split(List<Sector> makers, double[] gives, double local, double beyond)` | What a draw takes here: the makers holding the good, what each gives, what those come to as a reader adds them, and the units past all they hold. |
-| 544 | 16 | `private static Split split(Good g, double units, Sectors sectors, double takenAhead)` | A draw's split between the makers holding the good, pro rata to their stock, which quote() prices and draw() hands over - one method, so a quote is what is charged to the last digit. |
-| 562 | 6 | `private static double[] gives(double[] stock, double held, double units)` | What each shed gives of a draw: all it holds where the draw takes them all, and otherwise its hand-over piece, which add up to the draw (handOver(), MKR1). |
-| 577 | 35 | `public Draw draw(Good g, Sector buyer, String buyerKey, double units, Sectors sectors)` | Takes units of a good now, from whoever makes and holds it, and imports the rest: what it says it took here (local) is its makers' trades, added in the order they were booked, to the bit (split(), MKR2). |
-| 621 | 7 | `public void closeMonth()` | The month is over: every market forgets the draws it kept (FW5, 2026-10-25). |
-| 633 | 1 | `public int drawsClosedLastMonth()` | ...read. |
-| 651 | 9 | `public void rowDrawsBeforeStrike(Sectors sectors)` | Puts the draws made before the strike back on their sellers' rows (FW5, 2026-10-25). |
+| 516 | 6 | `public Draw quote(Good g, double units, Sectors sectors, double takenAhead)` | ...with `takenAhead` units of the makers' stock drawn first by orders placed before this one (0.7.83: the refiners' bitumen a run's earlier roads take as they are placed - Game.buildRunInvoice()). |
+| 524 | 1 | **type** `record Purchase(Good good, Draw quote, Split split, double localPrice, double importPrice)` | An accepted capital purchase consumes the supplier quantities and prices it was quoted. |
+| 526 | 6 | `Purchase planPurchase(Good good, double units, Sectors sectors, double takenAhead)` |  |
+| 533 | 6 | `private static Draw priceDraw(Good g, double units, Split split, double price, double importPrice)` |  |
+| 541 | 1 | **type** `private record Split(List<Sector> makers, double[] gives, double local, double beyond)` | What a draw takes here: the makers holding the good, what each gives, what those come to as a reader adds them, and the units past all they hold. |
+| 557 | 16 | `private static Split split(Good g, double units, Sectors sectors, double takenAhead)` | A draw's split between the makers holding the good, pro rata to their stock, which quote() prices and draw() hands over - one method, so a quote is what is charged to the last digit. |
+| 575 | 6 | `private static double[] gives(double[] stock, double held, double units)` | What each shed gives of a draw: all it holds where the draw takes them all, and otherwise its hand-over piece, which add up to the draw (handOver(), MKR1). |
+| 590 | 6 | `public Draw draw(Good g, Sector buyer, String buyerKey, double units, Sectors sectors)` | Takes units of a good now, from whoever makes and holds it, and imports the rest: what it says it took here (local) is its makers' trades, added in the order they were booked, to the bit (split(), MKR2). |
+| 597 | 4 | `void draw(Purchase purchase, Sector buyer)` |  |
+| 602 | 32 | `private Draw draw(Good g, Sector buyer, String buyerKey, double units, Split split, double price, double importPrice, boolean r...` |  |
+| 643 | 7 | `public void closeMonth()` | The month is over: every market forgets the draws it kept (FW5, 2026-10-25). |
+| 655 | 1 | `public int drawsClosedLastMonth()` | ...read. |
+| 673 | 9 | `public void rowDrawsBeforeStrike(Sectors sectors)` | Puts the draws made before the strike back on their sellers' rows (FW5, 2026-10-25). |
 
-### READERS (lines 661-668)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 666 | 1 | `public double importedUnits(Good g)` | Units the world sold the city this month, of one good, from the markets' own record. |
-| 667 | 1 | `public double exportedUnits(Good g)` |  |
-
-### SAVE, RESET, THE REFORM (lines 669-767)
+### READERS (lines 683-690)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 679 | 23 | **type** `public static final class State` | One market as a save carries it: the price it traded at, the strike behind it and, since FW6 (2026-10-25), the month's tally (units imported, exported, filled at home, offered, bid) and the units drawn since the last ... |
-| 690 | 4 | **type** `public static final class DrawRow` _(in Markets.State)_ | One of the month's draws, as a save carries it (FB3, FW6-C): a Trade without its good. |
-| 703 | 36 | `public List<State> toState()` |  |
-| 740 | 19 | `public void restore(List<State> saved)` |  |
-| 760 | 3 | `public void reset()` |  |
-| 764 | 3 | `public void redenominate(double scale)` |  |
+| 688 | 1 | `public double importedUnits(Good g)` | Units the world sold the city this month, of one good, from the markets' own record. |
+| 689 | 1 | `public double exportedUnits(Good g)` |  |
+
+### SAVE, RESET, THE REFORM (lines 691-789)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 701 | 23 | **type** `public static final class State` | One market as a save carries it: the price it traded at, the strike behind it and, since FW6 (2026-10-25), the month's tally (units imported, exported, filled at home, offered, bid) and the units drawn since the last ... |
+| 712 | 4 | **type** `public static final class DrawRow` _(in Markets.State)_ | One of the month's draws, as a save carries it (FB3, FW6-C): a Trade without its good. |
+| 725 | 36 | `public List<State> toState()` |  |
+| 762 | 19 | `public void restore(List<State> saved)` |  |
+| 782 | 3 | `public void reset()` |  |
+| 786 | 3 | `public void redenominate(double scale)` |  |
 

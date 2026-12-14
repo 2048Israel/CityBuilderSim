@@ -1,4 +1,4 @@
-# FoodProcessing.java - 634 lines · 18 methods · 1 constants · sectors
+# FoodProcessing.java - 663 lines · 22 methods · 2 constants · sectors
 
 `ham/citybuildersim/sectors/FoodProcessing.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -51,7 +51,7 @@
 > dumps above the shed's line, and ships spare nameplate abroad when the
 > world's price clears the power it costs.
 
-**Uses:** [Good](Good.md) (23), [BusinessInvestment](BusinessInvestment.md) (17), [NewUnit](NewUnit.md) (8), [BuildingsTemplate](BuildingsTemplate.md) (6), [Sector](Sector.md) (5), [Game](Game.md) (3), [Formats](Formats.md) (3), [GoodsMarket](GoodsMarket.md) (2), [BuildingType](BuildingType.md) (1), [TaxPolicy](TaxPolicy.md) (1)
+**Uses:** [Good](Good.md) (24), [BusinessInvestment](BusinessInvestment.md) (20), [NewUnit](NewUnit.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (6), [Sector](Sector.md) (5), [Game](Game.md) (3), [Formats](Formats.md) (3), [GoodsMarket](GoodsMarket.md) (2), [BuildingType](BuildingType.md) (1), [TaxPolicy](TaxPolicy.md) (1)
 
 **Used by (3):** [FoodProcessingCheck](FoodProcessingCheck.md), [GapOrderCheck](GapOrderCheck.md), [Sectors](Sectors.md)
 
@@ -62,19 +62,20 @@
 | 102 | THREE PLANTS, FIVE GOODS, AND A PLANNER THAT COULD ONLY SEE ONE |
 | 165 | · NOBODY BUILDS A FOOD PLANT ON EXPORTS |
 | 321 | WHAT A PLANT WOULD EARN, AT THE PRICE IT WILL LEAVE BEHIND |
-| 451 | · the screen |
+| 480 | · the screen |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
 | 100 | `FoodProcessing.FILLED` | `.85` | How full a new plant has to be before anybody finances one. |
+| 414 | `FoodProcessing.OPENING_MARGIN_ROUNDING` | `32.0 * Good.values().length` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 64 | 571 | **type** `public final class FoodProcessing extends Sector` | The plants between the farm and the shelf. |
+| 64 | 600 | **type** `public final class FoodProcessing extends Sector` | The plants between the farm and the shelf. |
 | 66 | 27 | `public FoodProcessing()` |  |
 
 ### THREE PLANTS, FIVE GOODS, AND A PLANNER THAT COULD ONLY SEE ONE (lines 102-164)
@@ -89,26 +90,30 @@
 | 232 | 80 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` | A plant is financed when the city already eats what it would make (fillFor()). |
 | 313 | 7 | `private long staffableFoodOrder(BusinessInvestment plans, NewUnit unit)` |  |
 
-### WHAT A PLANT WOULD EARN, AT THE PRICE IT WILL LEAVE BEHIND (lines 321-450)
+### WHAT A PLANT WOULD EARN, AT THE PRICE IT WILL LEAVE BEHIND (lines 321-479)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 372 | 7 | `private Sector makerOf(Good g)` | Whoever else in the city makes this, or null when only the world does. |
 | 382 | 10 | `protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order)` | ...for one new building already resolved (QN1): its own makes, uses and running cost. |
-| 394 | 6 | `public BusinessInvestment.OperatingCeiling openingEarningsCeiling(NewUnit u, BusinessInvestment plans)` |  |
-| 401 | 1 | **type** `private record FoodMargin(double beforeRate, double vat)` |  |
-| 403 | 47 | `private FoodMargin foodMargin(NewUnit u, long count)` |  |
+| 394 | 4 | `public BusinessInvestment.OperatingCeiling openingEarningsCeiling(NewUnit u, BusinessInvestment plans)` |  |
+| 400 | 13 | `public BusinessInvestment.OperatingCeiling refineOpeningEarningsCeiling(NewUnit u, BusinessInvestment plans, long lo, long hi, ...` |  |
+| 415 | 10 | **type** `private record FoodMargin(double revenue, double inputs, double tax, double credit)` |  |
+| 416 | 1 | `double beforeRate()` _(in FoodProcessing.FoodMargin)_ |  |
+| 417 | 1 | `double vat()` _(in FoodProcessing.FoodMargin)_ |  |
+| 418 | 6 | `double rounding()` _(in FoodProcessing.FoodMargin)_ |  |
+| 426 | 53 | `private FoodMargin foodMargin(NewUnit u, long count, long taxCount)` |  |
 
-### the screen (lines 451-634)
+### the screen (lines 480-663)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 467 | 93 | `public java.util.List<Sector.Line> ownLines(Game game)` | What the generic page cannot say: WHICH PRICE IS DECIDING THIS SECTOR. |
-| 562 | 3 | `public double getMeatDemand()` | Kilograms of meat the plants want this month, at the rate they are running. |
-| 567 | 3 | `public double getMeatPrice()` | What a kilogram is costing them - the number that decides whether a Meat Works pays here. |
-| 576 | 3 | `public double getMeatPosition()` | Where the meat price sits between a farm's export floor and the world's delivered ceiling: 0 is a city with herds and nobody else to sell to, 1 is a city with no farms at all. |
-| 581 | 4 | `public double inputShare()` | The input bill as a share of what the plants sold. |
-| 587 | 4 | `public double payrollShare()` | ...and the wage bill, the same way. |
-| 602 | 11 | `public double[] retirementDemandAndCapacity(Game game)` | Spare capacity, measured in money rather than in kilograms. |
-| 624 | 10 | `public double unitsOf(BuildingsTemplate t)` | What one plant contributes to the measure above: its output, each good valued at that good's export floor - one plant's share of the capacity figure retirementDemandAndCapacity() adds up, in the same money (Agricultur... |
+| 496 | 93 | `public java.util.List<Sector.Line> ownLines(Game game)` | What the generic page cannot say: WHICH PRICE IS DECIDING THIS SECTOR. |
+| 591 | 3 | `public double getMeatDemand()` | Kilograms of meat the plants want this month, at the rate they are running. |
+| 596 | 3 | `public double getMeatPrice()` | What a kilogram is costing them - the number that decides whether a Meat Works pays here. |
+| 605 | 3 | `public double getMeatPosition()` | Where the meat price sits between a farm's export floor and the world's delivered ceiling: 0 is a city with herds and nobody else to sell to, 1 is a city with no farms at all. |
+| 610 | 4 | `public double inputShare()` | The input bill as a share of what the plants sold. |
+| 616 | 4 | `public double payrollShare()` | ...and the wage bill, the same way. |
+| 631 | 11 | `public double[] retirementDemandAndCapacity(Game game)` | Spare capacity, measured in money rather than in kilograms. |
+| 653 | 10 | `public double unitsOf(BuildingsTemplate t)` | What one plant contributes to the measure above: its output, each good valued at that good's export floor - one plant's share of the capacity figure retirementDemandAndCapacity() adds up, in the same money (Agricultur... |
 

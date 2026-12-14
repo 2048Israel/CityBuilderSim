@@ -1,4 +1,4 @@
-# Haulage.java - 1,695 lines · 110 methods · 25 constants · sectors
+# Haulage.java - 1,698 lines · 111 methods · 25 constants · sectors
 
 `ham/citybuildersim/sectors/Haulage.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -70,18 +70,18 @@
 | 856 | · the fleet |
 | 991 | THE DRIVERLESS TRUCK (R6b, 2026-11-17; docs/studies/research-near-future.md 3, FE1) |
 | 1072 | THE HORSE FORM (R0c, 2026-11-05; research-1900 section 4, section 2.3) |
-| 1251 | · the price |
-| 1297 | · what it is doing |
-| 1409 | · the month's moves |
-| 1542 | · save, reset, reform |
+| 1254 | · the price |
+| 1300 | · what it is doing |
+| 1412 | · the month's moves |
+| 1545 | · save, reset, reform |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 1433 | `Haulage.Way.LANDED` |  |
-| 1433 | `Haulage.Way.SHIPPED` |  |
-| 1433 | `Haulage.Way.HOME` |  |
+| 1436 | `Haulage.Way.LANDED` |  |
+| 1436 | `Haulage.Way.SHIPPED` |  |
+| 1436 | `Haulage.Way.HOME` |  |
 
 ## Constants
 
@@ -108,10 +108,10 @@
 | 1114 | `Haulage.TEAM_CAPITAL_1900` | `0.3` | Assumed capital of a pair and wagon in thousands of 1900 dollars; hired abroad rather than a new traded good (R1d, estimate). |
 | 1117 | `Haulage.TEAM_LIFE_MONTHS` | `120` | Estimated blended working life of a hired pair and wagon, in months (R1d). |
 | 1120 | `Haulage.TEAM_HIRE` | `"Horse teams hired"` | The named imported service already carried by the sector's saved statement (R1d). |
-| 1465 | `Haulage.MOVE_FIELDS` | `{ "tonnes", "rail", "sea", "lorry", "truck", "siding", "yard" }` | The seven figures of a move, in the order a save keeps them. |
-| 1468 | `Haulage.MOVE_PREFIX` | `"haul.move."` | The save keys' prefix (Freight's extras); the figure names avoid the scaler's intensive words (ScaleCheck), so a scaled copy's tonnes are scaled. |
-| 1471 | `Haulage.SHARE_PREFIX` | `"haul.share."` | The save keys' prefix for a sector's dealt share (FR8, deal()), the sector's key after it; "share" in the name keeps the scaler's hands off a share (ScaleCheck). |
-| 1474 | `Haulage.STANDING_PREFIX` | `"haul.standing."` | ...and for the tonnes it was dealt, its next standing demand: tonnes, so scaled with the city, and so no intensive word in the name (ScaleCheck). |
+| 1468 | `Haulage.MOVE_FIELDS` | `{ "tonnes", "rail", "sea", "lorry", "truck", "siding", "yard" }` | The seven figures of a move, in the order a save keeps them. |
+| 1471 | `Haulage.MOVE_PREFIX` | `"haul.move."` | The save keys' prefix (Freight's extras); the figure names avoid the scaler's intensive words (ScaleCheck), so a scaled copy's tonnes are scaled. |
+| 1474 | `Haulage.SHARE_PREFIX` | `"haul.share."` | The save keys' prefix for a sector's dealt share (FR8, deal()), the sector's key after it; "share" in the name keeps the scaler's hands off a share (ScaleCheck). |
+| 1477 | `Haulage.STANDING_PREFIX` | `"haul.standing."` | ...and for the tonnes it was dealt, its next standing demand: tonnes, so scaled with the city, and so no intensive word in the name (ScaleCheck). |
 
 ## Fields (state)
 
@@ -142,14 +142,14 @@
 | 1027 | `private double driverShare` | The share of the depots' truck room still driven, 0 to 1: 1 until EquipmentForms (or a harness) sets it; not saved. |
 | 1136 | `private double horseShare` | The share of the city-leg tonnes carried by horse and wagon, 0 to 1: 0 until a harness or R1 sets it; not saved. |
 | 1139 | `private double truckTonnes, teamTonnes, teams, teamCapacity, feed, feedImported, feedTonnes, feedTonnesImpo...` | The month billed, for the teams: the tonnes the trucks carried and the tonnes the teams did, the teams that took them, the tonnes a month the teams hired could have carried, and the feed drawn (as the diesel's four). |
-| 1435 | `private final String direction, label` |  |
-| 1477 | `private final Map<String, Map<String, double[]>> moves` | The month billed's moves: sector key, then "GOOD.WAY", then the seven figures. |
+| 1438 | `private final String direction, label` |  |
+| 1480 | `private final Map<String, Map<String, double[]>> moves` | The month billed's moves: sector key, then "GOOD.WAY", then the seven figures. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 76 | 1620 | **type** `public final class Haulage` | Freight's Haulage division: the trucks that carry the city leg of every bulk tonne (FR2, 2026-10-18; docs/studies/spec-freight-and-infrastructure.md 2, 3.2, 3.3). |
+| 76 | 1623 | **type** `public final class Haulage` | Freight's Haulage division: the trucks that carry the city leg of every bulk tonne (FR2, 2026-10-18; docs/studies/spec-freight-and-infrastructure.md 2, 3.2, 3.3). |
 | 225 | 4 | `Haulage(Freight freight)` |  |
 
 ### the legs (lines 230-259)
@@ -222,7 +222,7 @@
 | 1063 | 5 | `public double driverPostsATruck()` | The driver posts a truck of the fleet held needs: DRIVERS_A_TRUCK itself while every truck is driven, the oversight's OVERSIGHT_A_TRUCK for each driverless one (driverlessShare()). |
 | 1070 | 1 | `public double driverWage()` | What a driver's post costs a month, a diploma's wage (Freight's, package-private): the figure a driver saved is worth, for EquipmentFit.driverGain(). |
 
-### THE HORSE FORM (R0c, 2026-11-05; research-1900 section 4, section 2.3) (lines 1072-1250)
+### THE HORSE FORM (R0c, 2026-11-05; research-1900 section 4, section 2.3) (lines 1072-1253)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -233,85 +233,86 @@
 | 1152 | 3 | `public long getCarters()` | The carters Freight offers as posts this month: the teams the need at nameplate asks for, at CARTERS_A_TEAM each, rounded (the need as struck at the last haul); 0 with no share set. |
 | 1156 | 5 | `public static long carters(double horseShare, double need)` |  |
 | 1163 | 1 | **type** `public record Service(double carried, double dieselLitres, double feedTonnes, double teams, double wear)` | Service and physical inputs at the last struck demand and current owned truck stock. |
-| 1165 | 9 | `public Service projectedService(double horseShare, double driverShare, double room)` |  |
-| 1175 | 4 | `private static double truckWear(double trucks, double room)` |  |
-| 1181 | 1 | `public double getTruckTonnes()` | The tonnes of the month billed the trucks carried, and the teams did: together getCarried(). |
-| 1183 | 1 | `public double getTeamTonnes()` |  |
-| 1186 | 1 | `public double getFeedTonnes()` | The horses' feed drawn in the last haul, in tonnes of CROPS: none after a load until the next, as the diesel's litres. |
-| 1189 | 1 | `public double getFeedTonnesImported()` | ...the tonnes of it the world sold (the farms' shelf having none left). |
-| 1192 | 1 | `public double getFeed()` | ...what it cost, and what of that was bought abroad. |
-| 1194 | 1 | `public double getFeedImported()` |  |
-| 1197 | 1 | `private double truckPart(double x)` | x as the trucks' part of it: (1 - h) of it with the horse form on, and x itself, to the bit, without. |
-| 1200 | 5 | `private Map<String, Double> truckPart(Map<String, Double> by)` | ...each of a map's values likewise, in a copy. |
-| 1207 | 3 | `private double withTeams(double s)` | A share the trucks were dealt of their part of the legs as a share of all the legs: the teams' h carried whole, the trucks' (1 - h) at the share dealt. |
-| 1212 | 1 | `private double priceCapacity()` | What a month's price is struck over: the tonnes the trucks could carry plus the tonnes the hired teams could (getCapacityInForce() alone without the form). |
-| 1219 | 12 | `public double horseEstimate()` | What a tonne's city leg costs by horse and wagon at today's prices with no history behind it: a team's feed and its carters' month plus its capital hire over the tonnes a team carries. |
-| 1238 | 12 | `public double truckRunningEstimate()` | What a tonne's city leg costs to RUN by truck at today's prices, the trucks' capital left out (R1, EquipmentFit): estimate()'s two running terms, a month's diesel on the tonnes a truck carries and a driver's month, ov... |
+| 1165 | 3 | `public Service projectedService(double horseShare, double driverShare, double room)` |  |
+| 1169 | 8 | `public Service projectedService(double horseShare, double driverShare, double room, double held)` |  |
+| 1178 | 4 | `private static double truckWear(double trucks, double room)` |  |
+| 1184 | 1 | `public double getTruckTonnes()` | The tonnes of the month billed the trucks carried, and the teams did: together getCarried(). |
+| 1186 | 1 | `public double getTeamTonnes()` |  |
+| 1189 | 1 | `public double getFeedTonnes()` | The horses' feed drawn in the last haul, in tonnes of CROPS: none after a load until the next, as the diesel's litres. |
+| 1192 | 1 | `public double getFeedTonnesImported()` | ...the tonnes of it the world sold (the farms' shelf having none left). |
+| 1195 | 1 | `public double getFeed()` | ...what it cost, and what of that was bought abroad. |
+| 1197 | 1 | `public double getFeedImported()` |  |
+| 1200 | 1 | `private double truckPart(double x)` | x as the trucks' part of it: (1 - h) of it with the horse form on, and x itself, to the bit, without. |
+| 1203 | 5 | `private Map<String, Double> truckPart(Map<String, Double> by)` | ...each of a map's values likewise, in a copy. |
+| 1210 | 3 | `private double withTeams(double s)` | A share the trucks were dealt of their part of the legs as a share of all the legs: the teams' h carried whole, the trucks' (1 - h) at the share dealt. |
+| 1215 | 1 | `private double priceCapacity()` | What a month's price is struck over: the tonnes the trucks could carry plus the tonnes the hired teams could (getCapacityInForce() alone without the form). |
+| 1222 | 12 | `public double horseEstimate()` | What a tonne's city leg costs by horse and wagon at today's prices with no history behind it: a team's feed and its carters' month plus its capital hire over the tonnes a team carries. |
+| 1241 | 12 | `public double truckRunningEstimate()` | What a tonne's city leg costs to RUN by truck at today's prices, the trucks' capital left out (R1, EquipmentFit): estimate()'s two running terms, a month's diesel on the tonnes a truck carries and a driver's month, ov... |
 
-### the price (lines 1251-1296)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1258 | 10 | `public double truckCapitalMonth()` | A truck's capital for a month at today's prices: its wear (a van's life, Sector.VAN_LIFE_MONTHS) and its return on what it cost (Freight.TARGET_RETURN), at the trucks' landed price, or the world's before a market has ... |
-| 1279 | 17 | `public double estimate()` | What a tonne's city leg costs at today's prices with no history behind it: the quote before the first month's carriage has struck one. |
-
-### what it is doing (lines 1297-1408)
+### the price (lines 1254-1299)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1300 | 1 | `public double getQuote()` | The quote in force; the estimate while no month has struck one. |
-| 1303 | 1 | `public double getSteadyQuote()` | The steady price a planner weighs a works' legs at (legPrice()): the rule on the trucks worn, no scarcity; the estimate until struck. |
-| 1304 | 1 | `public boolean isQuoteKnown()` |  |
-| 1314 | 1 | `public double getShare()` | The share of the city-leg tonnes the trucks can carry: the trucks held at the haul, at TONNES_A_TRUCK_MONTH each, over the need - a literal 1 when they suffice, and 1 with no need (a city that has never needed a truck... |
-| 1323 | 1 | `public double getShare(Sector s)` | The share of its own need that the sector's industry was dealt at the last haul (FR8; deal()): the one its operating rate and its bill read, a literal 1 for one that asked nothing. |
-| 1326 | 4 | `public double shareOf(String key)` | The same by sector key: the share dealt it at the last haul, the newest demand's if it was dealt none (a save from before FR8), the city's for no key. |
-| 1332 | 4 | `private double truckShareOf(String key)` | The share of the trucks' part of its legs the fleet was dealt a sector at the last haul (shareOf() before the teams, which carry theirs whole); the newest demand's if it was dealt none. |
-| 1338 | 1 | `public double getNewestShare()` | The share of the growth over the standing demand that the room left at the last haul served; 1 when the trucks sufficed. |
-| 1341 | 1 | `public double openingShare()` | What the fleet would serve the legs of a works just opened (OE1; Sector.firstPlantFreight()): the newest demand's share, with the teams', which carry theirs whole, as shareOf() reads it for a sector dealt none. |
-| 1344 | 1 | `public double getStandingShare()` | The share of the standing demand, what the sectors were carried the month before, that the fleet covered at the last haul; 1 when all of it. |
-| 1347 | 4 | `public double getStanding(String key)` | The tonnes a month of legs the sector was dealt at the last haul, its next standing demand; 0 for a sector with none. |
-| 1353 | 1 | `public Map<String, Double> sectorShares()` | Every sector's share dealt at the last haul, by key in the sectors' order: a view, not a copy. |
-| 1356 | 1 | `public double getNeed()` | The city-leg tonnes the share is read against, and the tonnes a month the trucks could carry when the month was billed. |
-| 1359 | 1 | `public double getNeedOnSite()` | ...and the legs at nameplate of the works on site, struck with it: what trucksAsked() adds. |
-| 1362 | 1 | `public double plantsNeed()` | The part of getNeed() that is the power plants' fuel (PFR1): the legs of what the utility burned in the month last struck, at the haul that struck the need; 0 with none. |
-| 1363 | 1 | `public double getCapacityInForce()` |  |
-| 1366 | 1 | `public double getTonnes()` | the month billed |
-| 1367 | 1 | `public double getCarried()` |  |
-| 1368 | 1 | `public double getBill()` |  |
-| 1370 | 1 | `public double getOutsideTonnes()` | The month's power plants' legs past the trucks in force, carried by hired outside carriers (PFR1, REV-PFR1 P2), in tonnes. |
-| 1372 | 1 | `public double getOutsideBill()` | ...and what the utility was billed for them, at the month's quote, paid abroad (OUTSIDE_AS): not Freight's, not in getBill(). |
-| 1373 | 1 | `public double getDiesel()` |  |
-| 1374 | 1 | `public double getDieselImported()` |  |
-| 1377 | 1 | `public double getDieselLitres()` | The litres of diesel the last haul drew: none after a load until the next, as the railway's. |
-| 1380 | 1 | `public double getDieselLitresImported()` | ...and the litres of it the world sold (the refiners' tanks having none left): the refinery's pictogram's (RefineryView). |
-| 1383 | 1 | `public double getWorn()` | The trucks worn out in the month billed. |
-| 1386 | 1 | `public double getAllowed()` | What the month had to bring in (the rule's running cost plus the return on the rate base) and the scarcity it was priced at the end of. |
-| 1387 | 1 | `public double getTightness()` |  |
-| 1398 | 5 | `public double getTarget()` | The rule's target for a tonne's city leg, as the last reprice walked the quote toward it (FR4, for the Freight screen's quote strip): what the month had to bring in (getAllowed()) over what the trucks could carry (get... |
-| 1405 | 3 | `private double rawTarget()` | The rule's target a tonne before its guards: what the month had to bring in over the trucks' capacity, at the scarcity (closeMonth(), getTarget()). |
+| 1261 | 10 | `public double truckCapitalMonth()` | A truck's capital for a month at today's prices: its wear (a van's life, Sector.VAN_LIFE_MONTHS) and its return on what it cost (Freight.TARGET_RETURN), at the trucks' landed price, or the world's before a market has ... |
+| 1282 | 17 | `public double estimate()` | What a tonne's city leg costs at today's prices with no history behind it: the quote before the first month's carriage has struck one. |
 
-### the month's moves (lines 1409-1541)
+### what it is doing (lines 1300-1411)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1432 | 19 | **type** `public enum Way` | Which way a sector's tonnes of a good went: landed from the world, shipped to it, or bought from a works of the city (no edge crossed). |
-| 1437 | 4 | `Way(String direction, String label)` _(in Haulage.Way)_ |  |
-| 1443 | 1 | `public String direction()` _(in Haulage.Way)_ | "in" or "out": which side of the works the tonnes were on. |
-| 1446 | 1 | `public String label()` _(in Haulage.Way)_ | How the page says it: "bought abroad", "sold abroad", "bought in the city". |
-| 1449 | 1 | `public boolean crossed()` _(in Haulage.Way)_ | Whether the tonnes crossed the city boundary (they have a long haul). |
-| 1461 | 2 | **type** `public record Move(Way way, Good good, double tonnes, double rail, double sea, double lorry, double truck, ...` | One good a sector moved in one way in the month billed, in tonnes. |
-| 1480 | 3 | `void beginMoves()` | Starts the month's tally (Freight.haul(), where truckIn and its kin are cleared). |
-| 1493 | 28 | `void tallyMoves(String sector, Good g, boolean bulk, double landed, double shipped, double bought, double railShare, double sea...` | Tallies one sector's one good of the month being billed, from the very numbers Freight.haul() weighs it with (legTonnes()'s own expression, per direction): `landed`, `shipped` and `bought` are units, `rail` the railwa... |
-| 1522 | 5 | `private void addMove(String sector, Good g, Way way, double...figures)` |  |
-| 1529 | 12 | `public List<Move> movesOf(String sector)` | A sector's moves of the month billed, by good (the Good order) and then way (landed, shipped, home); empty for a sector that moved no freight, and for one this haulage does not know. |
+| 1303 | 1 | `public double getQuote()` | The quote in force; the estimate while no month has struck one. |
+| 1306 | 1 | `public double getSteadyQuote()` | The steady price a planner weighs a works' legs at (legPrice()): the rule on the trucks worn, no scarcity; the estimate until struck. |
+| 1307 | 1 | `public boolean isQuoteKnown()` |  |
+| 1317 | 1 | `public double getShare()` | The share of the city-leg tonnes the trucks can carry: the trucks held at the haul, at TONNES_A_TRUCK_MONTH each, over the need - a literal 1 when they suffice, and 1 with no need (a city that has never needed a truck... |
+| 1326 | 1 | `public double getShare(Sector s)` | The share of its own need that the sector's industry was dealt at the last haul (FR8; deal()): the one its operating rate and its bill read, a literal 1 for one that asked nothing. |
+| 1329 | 4 | `public double shareOf(String key)` | The same by sector key: the share dealt it at the last haul, the newest demand's if it was dealt none (a save from before FR8), the city's for no key. |
+| 1335 | 4 | `private double truckShareOf(String key)` | The share of the trucks' part of its legs the fleet was dealt a sector at the last haul (shareOf() before the teams, which carry theirs whole); the newest demand's if it was dealt none. |
+| 1341 | 1 | `public double getNewestShare()` | The share of the growth over the standing demand that the room left at the last haul served; 1 when the trucks sufficed. |
+| 1344 | 1 | `public double openingShare()` | What the fleet would serve the legs of a works just opened (OE1; Sector.firstPlantFreight()): the newest demand's share, with the teams', which carry theirs whole, as shareOf() reads it for a sector dealt none. |
+| 1347 | 1 | `public double getStandingShare()` | The share of the standing demand, what the sectors were carried the month before, that the fleet covered at the last haul; 1 when all of it. |
+| 1350 | 4 | `public double getStanding(String key)` | The tonnes a month of legs the sector was dealt at the last haul, its next standing demand; 0 for a sector with none. |
+| 1356 | 1 | `public Map<String, Double> sectorShares()` | Every sector's share dealt at the last haul, by key in the sectors' order: a view, not a copy. |
+| 1359 | 1 | `public double getNeed()` | The city-leg tonnes the share is read against, and the tonnes a month the trucks could carry when the month was billed. |
+| 1362 | 1 | `public double getNeedOnSite()` | ...and the legs at nameplate of the works on site, struck with it: what trucksAsked() adds. |
+| 1365 | 1 | `public double plantsNeed()` | The part of getNeed() that is the power plants' fuel (PFR1): the legs of what the utility burned in the month last struck, at the haul that struck the need; 0 with none. |
+| 1366 | 1 | `public double getCapacityInForce()` |  |
+| 1369 | 1 | `public double getTonnes()` | the month billed |
+| 1370 | 1 | `public double getCarried()` |  |
+| 1371 | 1 | `public double getBill()` |  |
+| 1373 | 1 | `public double getOutsideTonnes()` | The month's power plants' legs past the trucks in force, carried by hired outside carriers (PFR1, REV-PFR1 P2), in tonnes. |
+| 1375 | 1 | `public double getOutsideBill()` | ...and what the utility was billed for them, at the month's quote, paid abroad (OUTSIDE_AS): not Freight's, not in getBill(). |
+| 1376 | 1 | `public double getDiesel()` |  |
+| 1377 | 1 | `public double getDieselImported()` |  |
+| 1380 | 1 | `public double getDieselLitres()` | The litres of diesel the last haul drew: none after a load until the next, as the railway's. |
+| 1383 | 1 | `public double getDieselLitresImported()` | ...and the litres of it the world sold (the refiners' tanks having none left): the refinery's pictogram's (RefineryView). |
+| 1386 | 1 | `public double getWorn()` | The trucks worn out in the month billed. |
+| 1389 | 1 | `public double getAllowed()` | What the month had to bring in (the rule's running cost plus the return on the rate base) and the scarcity it was priced at the end of. |
+| 1390 | 1 | `public double getTightness()` |  |
+| 1401 | 5 | `public double getTarget()` | The rule's target for a tonne's city leg, as the last reprice walked the quote toward it (FR4, for the Freight screen's quote strip): what the month had to bring in (getAllowed()) over what the trucks could carry (get... |
+| 1408 | 3 | `private double rawTarget()` | The rule's target a tonne before its guards: what the month had to bring in over the trucks' capacity, at the scarcity (closeMonth(), getTarget()). |
 
-### save, reset, reform (lines 1542-1695)
+### the month's moves (lines 1412-1544)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1545 | 42 | `public void save(Map<String, Double> extras)` | Haulage's state into Freight's extras (keys haul.*): the dieselLitres are not saved, as the railway's are not. |
-| 1589 | 43 | `public void restore(Map<String, Double> extras)` | ...and back. |
-| 1634 | 28 | `private void restoreMoves(Map<String, Double> extras)` | The month's moves back from their keys, read from the right (figure, WAY, GOOD; what is left is the sector, whose name may hold a dot); a key this build cannot place is left out. |
-| 1664 | 18 | `public void reset()` | Back to a city that has never needed a truck. |
-| 1684 | 11 | `public void redenominate(double scale)` | Its money in the new unit (Denomination): the quote, the bill, the diesel and what the month was allowed. |
+| 1435 | 19 | **type** `public enum Way` | Which way a sector's tonnes of a good went: landed from the world, shipped to it, or bought from a works of the city (no edge crossed). |
+| 1440 | 4 | `Way(String direction, String label)` _(in Haulage.Way)_ |  |
+| 1446 | 1 | `public String direction()` _(in Haulage.Way)_ | "in" or "out": which side of the works the tonnes were on. |
+| 1449 | 1 | `public String label()` _(in Haulage.Way)_ | How the page says it: "bought abroad", "sold abroad", "bought in the city". |
+| 1452 | 1 | `public boolean crossed()` _(in Haulage.Way)_ | Whether the tonnes crossed the city boundary (they have a long haul). |
+| 1464 | 2 | **type** `public record Move(Way way, Good good, double tonnes, double rail, double sea, double lorry, double truck, ...` | One good a sector moved in one way in the month billed, in tonnes. |
+| 1483 | 3 | `void beginMoves()` | Starts the month's tally (Freight.haul(), where truckIn and its kin are cleared). |
+| 1496 | 28 | `void tallyMoves(String sector, Good g, boolean bulk, double landed, double shipped, double bought, double railShare, double sea...` | Tallies one sector's one good of the month being billed, from the very numbers Freight.haul() weighs it with (legTonnes()'s own expression, per direction): `landed`, `shipped` and `bought` are units, `rail` the railwa... |
+| 1525 | 5 | `private void addMove(String sector, Good g, Way way, double...figures)` |  |
+| 1532 | 12 | `public List<Move> movesOf(String sector)` | A sector's moves of the month billed, by good (the Good order) and then way (landed, shipped, home); empty for a sector that moved no freight, and for one this haulage does not know. |
+
+### save, reset, reform (lines 1545-1698)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1548 | 42 | `public void save(Map<String, Double> extras)` | Haulage's state into Freight's extras (keys haul.*): the dieselLitres are not saved, as the railway's are not. |
+| 1592 | 43 | `public void restore(Map<String, Double> extras)` | ...and back. |
+| 1637 | 28 | `private void restoreMoves(Map<String, Double> extras)` | The month's moves back from their keys, read from the right (figure, WAY, GOOD; what is left is the sector, whose name may hold a dot); a key this build cannot place is left out. |
+| 1667 | 18 | `public void reset()` | Back to a city that has never needed a truck. |
+| 1687 | 11 | `public void redenominate(double scale)` | Its money in the new unit (Denomination): the quote, the bill, the diesel and what the month was allowed. |
 

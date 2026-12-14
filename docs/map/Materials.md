@@ -1,4 +1,4 @@
-# Materials.java - 107 lines · 5 methods · 1 constants · sectors
+# Materials.java - 144 lines · 7 methods · 1 constants · sectors
 
 `ham/citybuildersim/sectors/Materials.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -17,7 +17,7 @@
 > template rules: it makes for the demand it can see, holds three months of
 > output, and ships spare nameplate abroad at the export wedge.
 
-**Uses:** [Good](Good.md) (3), [Sector](Sector.md) (1), [BuildingType](BuildingType.md) (1), [EconomyManager](EconomyManager.md) (1)
+**Uses:** [BusinessInvestment](BusinessInvestment.md) (6), [Good](Good.md) (5), [NewUnit](NewUnit.md) (2), [Sector](Sector.md) (1), [BuildingType](BuildingType.md) (1), [ProcessingSector](ProcessingSector.md) (1), [EconomyManager](EconomyManager.md) (1)
 
 **Used by (2):** [InvestCheck](InvestCheck.md), [Sectors](Sectors.md)
 
@@ -25,16 +25,18 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 33 | `Materials.FIRST_PLANT_UTILISATION` | `.5` | Half a plant's nameplate, a month, before the first one is sunk. |
+| 35 | `Materials.FIRST_PLANT_UTILISATION` | `.5` | Half a plant's nameplate, a month, before the first one is sunk. |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 23 | 85 | **type** `public final class Materials extends Sector` | The materials plant. |
-| 35 | 7 | `public Materials()` |  |
-| 44 | 1 | `public double firstPlantUtilisation()` |  |
-| 76 | 6 | `public double visibleDemandOver(double months, ham.citybuildersim.EconomyManager economy)` | ITS CUSTOMERS' ORDER BOOK IS PUBLIC. |
-| 85 | 3 | `public String visibleDemandWords(double months)` | The book in the investors' words (MTI1): the sites' owed material over the months asked, and the repairs. |
-| 101 | 6 | `public double getPlannedOutput(Good g)` | THE SHED IS THE BUSINESS. |
+| 25 | 120 | **type** `public final class Materials extends Sector` | The materials plant. |
+| 37 | 7 | `public Materials()` |  |
+| 46 | 1 | `public double firstPlantUtilisation()` |  |
+| 49 | 9 | `public BusinessInvestment.OperatingCeiling openingEarningsCeiling(NewUnit unit, BusinessInvestment plans)` |  |
+| 60 | 22 | `public BusinessInvestment.OperatingCeiling refineOpeningEarningsCeiling(NewUnit unit, BusinessInvestment plans, long lo, long h...` |  |
+| 113 | 6 | `public double visibleDemandOver(double months, ham.citybuildersim.EconomyManager economy)` | ITS CUSTOMERS' ORDER BOOK IS PUBLIC. |
+| 122 | 3 | `public String visibleDemandWords(double months)` | The book in the investors' words (MTI1): the sites' owed material over the months asked, and the repairs. |
+| 138 | 6 | `public double getPlannedOutput(Good g)` | THE SHED IS THE BUSINESS. |
 
