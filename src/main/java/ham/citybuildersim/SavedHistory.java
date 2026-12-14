@@ -124,7 +124,8 @@ final class SavedHistory {
                 String cityHash = GameFiles.fileHash(city), historyHash = GameFiles.fileHash(history);
                 Metadata c = read(city, false), h = read(history, true);
                 String cityAfter = GameFiles.fileHash(city), historyAfter = GameFiles.fileHash(history);
-                boolean unchanged = cityHash.equals(cityAfter) && historyHash.equals(historyAfter);
+                boolean unchanged = cityHash.equals(c.sourceHash) && historyHash.equals(h.sourceHash)
+                        && cityHash.equals(cityAfter) && historyHash.equals(historyAfter);
                 verified[0] = unchanged && c.cityMonth != null && c.cityMonth == month
                         && java.util.Objects.equals(cityId, c.cityId) && java.util.Objects.equals(cityId, h.cityId)
                         && pairToken.equals(c.pairToken) && pairToken.equals(h.pairToken)

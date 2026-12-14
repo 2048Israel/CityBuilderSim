@@ -896,22 +896,58 @@ public class SaveSlotCheck {
             cleanUp(saveTmp);
 
             System.out.println("--- 7f.4 a numbered background result reaches the model when reported ---");
-            GameFiles.Result previous = city.getLastSaveResult();
-            java.util.concurrent.CompletableFuture<GameFiles.Result> done = new java.util.concurrent.CompletableFuture<>();
-            writer.hold();
+            byte[] longerSave = Files.readAllBytes(files.saveFile(GameFiles.SLOT_COUNT));
+            byte[] longerHistory = Files.readAllBytes(files.historyFile(GameFiles.SLOT_COUNT));
+            GameFiles callbackFiles = GameFiles.scratch("saveslot-7f-callback");
             try {
-                quietly(() -> city.saveInBackground(GameFiles.SLOT_COUNT, "7f player's save", done::complete));
-                assertTrue("the held background Save returns without changing the last reported result",
-                        !done.isDone() && city.getLastSaveResult() == previous);
+                SaveWriter.Job snapshot = city.prepareSaveForChecks(GameFiles.AUTOSAVE_SLOT, "7f callback current city");
+                assertTrue("fixture: the current native city and history seed the callback's scratch autosave", quietlyResult(() ->
+                        new SaveWriter.Job(callbackFiles, GameFiles.AUTOSAVE_SLOT, snapshot.data(), snapshot.history(), snapshot.map()).write()).whole());
+                Game callbackCity = new Game(callbackFiles);
+                quietly(() -> callbackCity.loadGameSave(GameFiles.AUTOSAVE_SLOT));
+                com.google.gson.Gson gson = new com.google.gson.GsonBuilder().create();
+                JsonObject expectedHistory = gson.toJsonTree(snapshot.history()).getAsJsonObject();
+                JsonObject copiedHistory = gson.toJsonTree(callbackCity.getHistorySave()).getAsJsonObject();
+                expectedHistory.remove("savePairToken"); copiedHistory.remove("savePairToken");
+                assertTrue("fixture: the callback copy has the current native month cash and every graph without playing a month",
+                        callbackCity.getLoadFailure() == null && callbackCity.getMonth() == city.getMonth()
+                                && Double.compare(callbackCity.getCash(), city.getCash()) == 0 && expectedHistory.equals(copiedHistory));
+                assertTrue("fixture: its numbered destination is fresh while the original slot 10 retains later played history",
+                        Files.notExists(callbackFiles.saveFile(GameFiles.SLOT_COUNT))
+                                && Files.notExists(callbackFiles.historyFile(GameFiles.SLOT_COUNT))
+                                && Files.notExists(callbackFiles.mapFile(GameFiles.SLOT_COUNT))
+                                && lastMonthOf(files.historyFile(GameFiles.SLOT_COUNT)) > lastMonthOfHistory(callbackCity));
+                Path callbackSave = callbackFiles.saveFile(GameFiles.AUTOSAVE_SLOT);
+                Path callbackTmp = callbackSave.resolveSibling(callbackSave.getFileName() + ".tmp");
+                makeObstacle(callbackTmp);
+                try {
+                    quietly(() -> callbackCity.autosave("7f callback previous failure"));
+                    callbackCity.awaitSaves();
+                } finally { cleanUp(callbackTmp); }
+                GameFiles.Result previous = callbackCity.getLastSaveResult();
+                assertTrue("fixture: an actual failed autosave supplies the callback copy's previous report",
+                        previous != null && !previous.ok && previous.historyError == null);
+                java.util.concurrent.CompletableFuture<GameFiles.Result> done = new java.util.concurrent.CompletableFuture<>();
+                writer.hold();
+                try {
+                    quietly(() -> callbackCity.saveInBackground(GameFiles.SLOT_COUNT, "7f player's save", done::complete));
+                    assertTrue("the held background Save returns without changing the last reported result",
+                            !done.isDone() && callbackCity.getLastSaveResult() == previous);
+                } finally { writer.release(); }
+                GameFiles.Result landed = landed("7f.4", done);
+                assertTrue("its callback has a whole result while the model still holds the previous report",
+                        landed != null && landed.whole() && callbackCity.getLastSaveResult() == previous);
+                callbackCity.awaitSaves();
+                assertTrue("after reporting, the numbered background result is the model's last result",
+                        landed != null && callbackCity.getLastSaveResult() == landed);
+                assertTrue("the background save and its report leave the original longer slot 10 city and history byte for byte intact",
+                        Arrays.equals(longerSave, Files.readAllBytes(files.saveFile(GameFiles.SLOT_COUNT)))
+                                && Arrays.equals(longerHistory, Files.readAllBytes(files.historyFile(GameFiles.SLOT_COUNT))));
             } finally {
                 writer.release();
+                writer.awaitIdle();
+                cleanUp(callbackFiles.getDirectory().getParent());
             }
-            GameFiles.Result landed = landed("7f.4", done);
-            assertTrue("its callback has a whole result while the model still holds the previous report",
-                    landed != null && landed.whole() && city.getLastSaveResult() == previous);
-            city.awaitSaves();
-            assertTrue("after reporting, the numbered background result is the model's last result",
-                    landed != null && city.getLastSaveResult() == landed);
         } finally {
             writer.release();
             writer.awaitIdle();

@@ -1165,6 +1165,7 @@ public class ReplayCheck {
         Recording old = Recording.at(folder);
         helper("fixture: an old timeline of months 1 to 8", Arrays.equals(old.months(), new int[] {1, 2, 3, 4, 5, 6, 7, 8}));
         DataSave nan = new DataSave();
+        nan.setMonth(5);
         nan.setCash(Double.NaN);
         java.util.concurrent.atomic.AtomicBoolean broken = new java.util.concurrent.atomic.AtomicBoolean();
         GameFiles.Result lost = printedResult(() -> Recording.monthTask(filesA, folder, null, 5, nan, null, true, () -> broken.set(true)).write());
@@ -1174,6 +1175,7 @@ public class ReplayCheck {
         Files.delete(old.monthFile(7));
         Files.createDirectories(old.monthFile(7));
         Files.writeString(old.monthFile(7).resolve("keep"), "a month that cannot be deleted");
+        small.setMonth(5);
         GameFiles.Result stuck = printedResult(() -> Recording.monthTask(filesA, folder, null, 5, small, null, true, () -> broken.set(true)).write());
         helper("...and one that cannot clear the old months (month 7 cannot be deleted) writes nothing and tells the caller: the flag is set, month 5 is not written, the old months that could go have gone",
                 !stuck.ok && broken.get() && !Files.exists(old.monthFile(5)) && !Files.exists(old.monthFile(6)) && !Files.exists(old.monthFile(8)));

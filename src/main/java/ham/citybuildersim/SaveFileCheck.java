@@ -5591,10 +5591,7 @@ public class SaveFileCheck {
         assertTrue("the save carries the figure by name, to the bit",
                 json.has("householdParkingBilled") && Double.compare(json.get("householdParkingBilled").getAsDouble(), billed) == 0);
         json.remove("householdParkingBilled");
-        Files.writeString(files.saveFile(11), new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(json));
-        Files.copy(files.historyFile(10), files.historyFile(11), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        Game old = new Game(files);
-        quietly(() -> old.loadGameSave(11));
+        Game old = loadEditedNativeSave(files, json, "savefile-parking-before-key");
         assertTrue("(c) a save without the key loads, and its month's parking bill is none",
                 old.getLoadFailure() == null && old.getMonth() == live.getMonth() && old.getHouseholdBalance().getLastParkingBilled() == 0);
     }
@@ -5901,10 +5898,7 @@ public class SaveFileCheck {
         json.remove("homeMarket");
         json.remove("homePositions");
         json.remove("homeContracts");
-        Files.writeString(nf.saveFile(11), new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(json));
-        Files.copy(nf.historyFile(10), nf.historyFile(11), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        Game old = new Game(nf);
-        quietly(() -> old.loadGameSave(11));
+        Game old = loadEditedNativeSave(nf, json, "savefile-homes-before-keys");
         boolean realEstates = true;
         for (HousingInventory.Stock st : HomeMarketCheck.invOf(old).stock())
             for (HousingInventory.Owner o : new HousingInventory.Owner[] {HousingInventory.Owner.HOUSEHOLD, HousingInventory.Owner.ESTATE, HousingInventory.Owner.OUTBOUND})
@@ -6104,10 +6098,7 @@ public class SaveFileCheck {
         assertTrue("(d) the save names the book (loanPackages)", json.has("loanPackages"));
         int format = json.get("saveFormat").getAsInt();
         json.remove("loanPackages");
-        Files.writeString(files.saveFile(11), gson.toJson(json));
-        Files.copy(files.historyFile(10), files.historyFile(11), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        Game old = new Game(files);
-        quietly(() -> old.loadGameSave(11));
+        Game old = loadEditedNativeSave(files, json, "savefile-packages-before-key");
         ParkingCheck.hold(old);
         assertTrue("(d) a save without the key loads (no failure, the month it was saved in)", old.getLoadFailure() == null && old.getMonth() == monthSaved);
         boolean empty = old.getBank().packages().live.isEmpty();
@@ -6381,6 +6372,18 @@ public class SaveFileCheck {
         boolean ok = java.util.Arrays.equals(values, city.getBank().credit().toSave());
         if (!ok) System.out.println("      HO4 save: fixture: the rules did not take the moved values: " + java.util.Arrays.toString(city.getBank().credit().toSave()));
         return ok;
+    }
+
+    /** An edited native city loads from a valid slot in its own root, beside its actual history and map. */
+    static Game loadEditedNativeSave(GameFiles source, com.google.gson.JsonObject city, String label) throws IOException {
+        GameFiles files = GameFiles.scratch(label);
+        Files.createDirectories(files.savesDirectory());
+        Files.writeString(files.saveFile(10), new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(city));
+        Files.copy(source.historyFile(10), files.historyFile(10));
+        if (Files.isRegularFile(source.mapFile(10))) Files.copy(source.mapFile(10), files.mapFile(10));
+        Game loaded = new Game(files);
+        quietly(() -> loaded.loadGameSave(10));
+        return loaded;
     }
 
     /** Runs a piece of the city with the game's narration off. */
