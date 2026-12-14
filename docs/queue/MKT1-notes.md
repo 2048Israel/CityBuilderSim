@@ -140,3 +140,56 @@ The laptop passed BorrowCheck, SaveFileCheck, ReadPathCheck and
 CalendarCheck on 011ecdf4f. Merge 5f524d8df took HA1-CLOCK from
 133b0425a. Its two lines in Game advance the world market's next
 January between annual solves.
+
+## Checks on the merged branch
+
+On the gate box 19 of the 20 named checks passed on 5f524d8df.
+KeptCheck saw the exact posted rate on both sides of the pin and
+passed the new, kept, panel and wide comparisons. The other passes
+were FinancesPanelCheck, SaveFileCheck, AuctionCheck, ReadPathCheck,
+HeldQuotesCheck, NewGameCheck, LandNationsCheck, BuildAdviceCheck,
+TreasuryCheck, BorrowCheck, DeskCheck, CurveCheck, PolicyPreviewCheck,
+BuybackCheck, CallCheck, GapFundingCheck, PolicyCheck and CalendarCheck.
+
+BorrowScreenCheck had two failures. Its panel and wide fixtures both
+expected an overdraft to leave the standing rate behind the rate on
+the live debt. This was the same late price as in the first finding.
+The screen still needs to distinguish those rates when an older save
+actually carries them. The check now requires the larger overdraft
+and higher exact rate before drawing, then reinstates the earlier
+market against the changed cash. It keeps the strip's quote, rating
+and empty-ask checks on that difference. It compares raw market bits
+after the draws on both surfaces. The box passed it on this change
+(8e29598f4). The failed run's Monocle pixel buffer exceptions during
+resize also appear in main-suite's green BorrowScreenCheck log, as
+in the filtered PPF1 finding. No renderer or exception handling changed.
+
+## The played city
+
+Windows LongPlaytest on 8e29598f4 passed every monthly money audit
+and reload with zero findings. The reference is the default 1900 run
+on 4c11ea35b from HA1-CLOCK. GM1 also recorded unchanged traces and
+the same month hash prefix. The comparison used the raw MD5 manifests
+and byte comparisons of all eight files. See comparison.tsv and
+summary.txt in %TEMP%/cbs-MKT1-evidence/trace.
+
+Seven files matched byte for byte, including all 28 borrowing rows.
+Only overdraft and cityRate changed in the month file. At month 78
+both treasuries held −3,640.314. The reported overdraft went from
+zero to 3,640.314, and the rate from 5.9907% to 6.0657%. This was
+the sole overdraft change and the largest of 507 rate changes in
+2,404 rows. The largest later change was 0.25 basis points in month
+1,099. Both cities ended in month 2,405 at 3,805,288 people.
+
+The rate movement calls for the 80 after review. The last fast build
+on 65f2896db regenerated a clean tree, zero firm Stale findings and
+262 soft. The pick is ALL, 324 harnesses. No limit was raised.
+
+## For the manual
+
+The rate for the city's paper reflects the debt and treasury at the
+end of the month. A sale, a change to the overdraft or a change in
+payroll taxes can update it between months. Opening Finances, reading
+a quote or checking the rollover plan leaves it where it is. To see
+this, compare Borrow at home before and after opening the rollover
+card, including in a month when the treasury went into deficit.
