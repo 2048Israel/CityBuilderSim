@@ -1031,6 +1031,12 @@ public class PolicyPagesCheck {
         List<TaxRowView> parted = b.yourTaxes();
         check(city + ": with the three rates parted the together row reads \"three rates\", and Profit's row its own " + Money.pct2(policy.getProfitTaxRate()),
                 b.unlinked() && parted.size() == 5 && parted.get(4).reading().equals("three rates") && parted.get(0).reading().equals(Money.pct2(policy.getProfitTaxRate())), parted.toString());
+        // ...and its card, opened under it, says so too until its dial is moved (REV-TXS1-B-c: its reading said Profit's rate).
+        b.openTaxRow(PolicyBench.TOGETHER);
+        long saying = b.words().stream().filter("three rates"::equals).count();
+        check(city + ": ...and the together card opened under it reads \"three rates\" too, not Profit's " + Money.pct2(policy.getProfitTaxRate()),
+                saying == 2, saying + " " + b.words().stream().filter(w -> w.contains("three") || w.equals(Money.pct2(policy.getProfitTaxRate()))).toList());
+        b.openTaxRow(PolicyBench.TOGETHER);
         change(() -> policy.setProfitTaxRate(was));
 
         // Property apart, on its own dial; Farmland's relief under it.

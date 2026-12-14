@@ -2757,6 +2757,8 @@ final class PolicyScreen {
         // The three as staged, as their rows read them (REV-TXS1-B).
         TaxPolicy after = stagedPolicy();
         double[] rates = {after.getProfitTaxRate(), after.getSalesTaxRate(), after.getWageTaxRate()};
+        // Parted, applied or staged, its reading says so until it is moved, as its row's does (EVERY_TAX_INFO; REV-TXS1-B-c: it read Profit's rate).
+        if (after.incomeRatesSplit()) ladder.idle("three rates");
         FlowPane three = chips(chip(names[0] + " " + pct2(rates[0]), Palette.TEXT_LABEL, icon(Icons.ofTax(names[0]), Palette.TEXT_LABEL, 12)),
                 chip(names[1] + " " + pct2(rates[1]), Palette.TEXT_LABEL, icon(Icons.ofTax(names[1]), Palette.TEXT_LABEL, 12)),
                 chip(names[2] + " " + pct2(rates[2]), Palette.TEXT_LABEL, icon(Icons.ofTax(names[2]), Palette.TEXT_LABEL, 12)));
@@ -3333,7 +3335,7 @@ final class PolicyScreen {
         box.getChildren().add(Kept.scope("switch", () -> chipStrip(TAX_NAMES, WHO_ICONS, tax, Palette.SIZE_LABEL, this::chooseTax)));
         // The tax's own city rate, so one tax is managed in one place; the payers' rows below speak of "the city's 15.00%".
         box.getChildren().add(Kept.scope("city", () -> baseCard(tax, live)));
-        box.getChildren().add(Kept.scope("books", () -> booksOf(tax, live, paying.size(), refunds.size())));
+        box.getChildren().add(Kept.scope("books", () -> booksOf(tax, paying.size(), refunds.size())));
         final double top = scale, refundTop = refundScale;
         box.getChildren().add(Kept.scope("payers", () -> {
             VBox list = card();
@@ -3383,23 +3385,18 @@ final class PolicyScreen {
     }
 
     /** PAID, REFUNDED and NET, which reconcile: the sales tax's by the ledger (what the sectors not in refund remitted, what the city paid back, and what was left), the others' the take as it was booked, with nothing refunded. */
-    HBox booksOf(String tax, TaxPolicy live, int paying, int refunded) {
+    HBox booksOf(String tax, int paying, int refunded) {
         boolean sales = "Sales".equals(tax);
         SalesTaxLedger vat = ui.game.getEconomyManager().getSalesTaxLedger();
         double booked = taxesBooked()[java.util.Arrays.asList(TAX_NAMES).indexOf(tax)];
         double in = sales ? vat.totalPaidIn() : booked, back = sales ? vat.totalRefunded() : 0, net = sales ? vat.getTotalRemitted() : booked;
         String unit = "Wage".equals(tax) ? (paying == 1 ? "band" : "bands") : (paying == 1 ? "sector" : "sectors");
-        String rate = switch (tax) {
-            case "Profit" -> pct2(live.getProfitTaxRate());
-            case "Sales" -> pct2(live.getSalesTaxRate());
-            case "Wage" -> pct2(live.getWageTaxRate());
-            default -> pct2(live.getPropertyTaxRate()) + " a year";
-        };
+        // NET says no rate: the city's rate card stands over it (REV-TXS1-B-c: "a month at 15.00%" said its 15.00% again).
         return statRow(
                 Kept.scope("paid", () -> stat("PAID", money(in), Palette.TEXT_HEAD, "by " + paying + " " + unit)),
                 Kept.scope("refunded", () -> stat("REFUNDED", back > 0 ? money(back) : "none", back > 0 ? Palette.WARN : Palette.TEXT_MUTED,
                         back > 0 ? "to " + refunded + " in credit" : "nothing refunded")),
-                Kept.scope("net", () -> stat("NET", money(net), Palette.TEXT_HEAD, "a month at " + rate)));
+                Kept.scope("net", () -> stat("NET", money(net), Palette.TEXT_HEAD, "a month")));
     }
 
     /** A payer's row, and its own dial under it while it is open. */
