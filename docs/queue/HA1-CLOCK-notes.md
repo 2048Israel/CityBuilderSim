@@ -213,3 +213,53 @@ retires FS3's exemption for this line. See quiet-332/city332 and
 quiet-332/repeat332. All 21 hashes of the laptop run (city332.log)
 matched main332, including the map, full state and history across
 each of these January strikes with only savedAt normalized.
+
+## Checks and review
+
+- Both fast builds passed. After merging TXS1-T at 48d39877b the
+  generated maps, month order, dials and harness labels are current.
+  Stale found zero firm issues and 262 soft ones. The only whitespace
+  findings are the generator's two-space Markdown breaks on lines
+  renumbered in month-order.md. The later WRD1-A merge is records only.
+- WorldMarketCheck, WorldMoneysCheck, NationsCheck and LandNationsCheck
+  passed together on the box. SaveFileCheck and ReadPathCheck passed
+  on the merged tree. SaveSlotCheck passed twice under hard timing.
+- LongPlaytest on Windows passed at 4c11ea35b through month 2,405 with
+  3,805,288 people. All eight raw traces matched by byte comparison and
+  MD5. The control was the retained MSC1 run on 92a7b3d5d. Its only
+  source difference from 534be608f was the published version string.
+  The later TXS1-T merge touched the version, the interface and its
+  checks. The complete Java diff against c66a9cade still matches the
+  timed diff byte for byte. With no trace movement there was no ensemble.
+  See trace/comparison.tsv under %TEMP%/cbs-HA1-CLOCK-evidence.
+
+| Trace | MD5 on both sides |
+|---|---|
+| bank | 4ac380e2307d84ffb4bda2c80353822e |
+| bonds | 47ab72c755016fd5fe04a33582421263 |
+| borrow | f3248fb019b1ea6c1baf0d8b66380035 |
+| build | 16450fa5738ce765c98d75ecbfddb19c |
+| house | 3e7713cedd7e86f0064208610af1899b |
+| labour | 6d57c4911192c7d4f96df0d9eabc65e6 |
+| month | 4b5358808cdce58312b0c6ba5153f750 |
+| pop | e0fc68b1800d516ef5940060572bf1a6 |
+
+The pick is ALL 324 because Game has 275 readers. Review is needed
+for synchronization in Nations.hasYear and the shared solve-cache
+lookup. Neither monitor is held while acquiring the other.
+
+During a helper's trace preflight a search lost its shell quoting and
+ran java with batch-check.sh as a class and Maven without a goal.
+Neither startup had a memory sample or PID record. Both exited
+without a test. The next guarded reading was 78.6%. The actual trace
+used guarded launches and recorded PIDs. The trace checkout was removed.
+A local policy blocked removing the separate timing clone under
+%TEMP%/spd1l-scratchpad/ha1-box-1797216100. Its evidence is also in
+quiet-332.
+
+## For the manual
+
+No change to the autosave interval, the saved city, or when world
+prices change. The game does some of January's calculations earlier
+in the year. A city opened late in the year may still need to do more
+of that work in January.
