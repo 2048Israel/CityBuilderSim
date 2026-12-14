@@ -1,4 +1,4 @@
-# Game.java - 25,720 lines · 1193 methods · 41 constants · model
+# Game.java - 25,732 lines · 1195 methods · 41 constants · model
 
 `ham/citybuildersim/Game.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -114,8 +114,8 @@
 | 23301 | · · the three the monthly path sets and this did not |
 | 25231 | THE CURRENCY REFORM |
 | 25262 | · THE MONEY'S EPOCH (REV-CUR1 delta 3, A, 2026-12-14) |
-| 25306 | · the screens' money-moving calls, each sum as a draft (REV-CUR1 delta 4): the gate is here, whatever page or path presses |
-| 25649 | THE MONEYS REFORM THEMSELVES (CUR1, Jerus 2026-12-13, desk chat) |
+| 25318 | · the screens' money-moving calls, each sum as a draft (REV-CUR1 delta 4): the gate is here, whatever page or path presses |
+| 25661 | THE MONEYS REFORM THEMSELVES (CUR1, Jerus 2026-12-13, desk chat) |
 
 ## Enum constants
 
@@ -501,17 +501,17 @@
 | 25183 | `private boolean bankAllowanceToOpen` | True between reading a save from before 0.7.8 and the end of its load: its bank's allowance is set up there. |
 | 25235 | `private Denomination denomination` |  |
 | 25270 | `private int moneyEpoch` | Raised by every reform: a figure drawn in an earlier epoch is in a money that has gone. |
-| 25644 | `private boolean forcedReform` |  |
-| 25647 | `private boolean moneysReforming` | The automatic reform is under way: it raised the money's epoch itself, so reformCurrency() does not raise it twice. |
-| 25654 | `private MoneyReform moneyReform` | The automatic reform's switch and every foreign money's unit (MoneyReform). |
-| 25712 | `private int cityZerosForTest` |  |
-| 25713 | `private java.util.Map<String, Double> levelsForTest` |  |
+| 25656 | `private boolean forcedReform` |  |
+| 25659 | `private boolean moneysReforming` | The automatic reform is under way: it raised the money's epoch itself, so reformCurrency() does not raise it twice. |
+| 25666 | `private MoneyReform moneyReform` | The automatic reform's switch and every foreign money's unit (MoneyReform). |
+| 25724 | `private int cityZerosForTest` |  |
+| 25725 | `private java.util.Map<String, Double> levelsForTest` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 20 | 25696 | **type** `public class Game` |  |
+| 20 | 25708 | **type** `public class Game` |  |
 | 72 | 1 | `public DecisionLog getDecisions()` | The player's decisions, oldest first (0.7.23): what the chart's flags are drawn from. |
 | 83 | 1 | `public AutoBuilder getAutoBuilder()` | Automatic building (0.7.73): its settings, its log and its last pass. |
 | 95 | 1 | `public StrategicReserve getReserve()` | The city's strategic reserve (0.7.85). |
@@ -2186,7 +2186,7 @@
 | 25241 | 18 | `private void seedMoneyConstants(double unit)` | Seeds every money constant struck in founding dollars at a unit: the load path's list since the reform. |
 | 25260 | 1 | `public Denomination getDenomination()` |  |
 
-### THE MONEY'S EPOCH (REV-CUR1 delta 3, A, 2026-12-14) (lines 25262-25305)
+### THE MONEY'S EPOCH (REV-CUR1 delta 3, A, 2026-12-14) (lines 25262-25317)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -2194,30 +2194,32 @@
 | 25279 | 8 | `public boolean inMoneyOf(int epoch, Runnable action)` | Runs a money-taking action whose figures were drawn in `epoch`, or refuses it when a reform has moved the money since: nothing is done and the inbox says to enter it again. |
 | 25289 | 1 | `public MoneyDraft draft(double amount)` | A sum worked out now, in today's money (MoneyDraft): typed into a box on show, or read off the model as it is set. |
 | 25295 | 10 | `public boolean current(MoneyDraft...sums)` | Whether every one of these sums is in today's money (REV-CUR1 delta 4): the gate a money-moving call passes its sums through, both of a pair together. |
+| 25307 | 1 | `public void moneyRefused()` | A money-moving call refused for a sum that is not the one its ask was quoted with (REV-CUR1 delta 5): the inbox says to enter it again. |
+| 25313 | 4 | `public boolean reformCurrency(double factor, int epoch)` | reformCurrency() for a preview drawn in the money's `epoch` (REV-CUR1 delta 5, 3): a reform since, the automatic one included, refuses it with the inbox's line, its factor being of a money that has gone. |
 
-### the screens' money-moving calls, each sum as a draft (REV-CUR1 delta 4): the gate is here, whatever page or path presses (lines 25306-25648)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 25309 | 1 | `public double fundPayIn(MoneyDraft sum)` | fundPayIn() for a drafted sum, or nothing when it is of another money. |
-| 25312 | 1 | `public double fundDrawOut(MoneyDraft sum)` | fundDrawOut() for a drafted sum, or nothing when it is of another money. |
-| 25315 | 5 | `public boolean fundBuyShares(int company, MoneyDraft money, double limit)` | fundBuyShares() for a drafted sum. |
-| 25322 | 5 | `public boolean fundBuyBond(int bondId, MoneyDraft money, double limit)` | fundBuyBond() for a drafted sum. |
-| 25329 | 5 | `public boolean fundBuyPackages(LoanPackage.Kind kind, MoneyDraft money)` | fundBuyPackages() for a drafted sum. |
-| 25336 | 1 | `public double buyForeignCurrency(MoneyDraft amount, String code)` | buyForeignCurrency() for a drafted local sum, or nothing when it is of another money. |
-| 25339 | 1 | `public double sellForeignCurrency(MoneyDraft amount, String code)` | sellForeignCurrency() for a drafted sum, or nothing when it is of another money. |
-| 25342 | 3 | `public Buyback.Result buyBack(Debt debt, MoneyDraft face, double maxPer100)` | buyBack() for a drafted face: nothing taken when it is of another money. |
-| 25347 | 3 | `public boolean canReformCurrency()` | Whether the reform button should be showing. |
-| 25356 | 5 | `public static double afterReform(double figure, double factor)` | The reform's preview (UX22, the dials' reform row): what a figure in the city's money would read after reformCurrency(factor), struck as the reform strikes it (times 1 / factor), so the dials do not divide; the figure... |
-| 25389 | 239 | `public boolean reformCurrency(double factor)` | Lops zeros off the currency: one new dollar for `factor` old ones. |
-| 25639 | 4 | `boolean reformCurrencyForTest(double factor)` | The reform without the player's eligibility gates (price level and dated Bank of Canada), for a harness. |
-
-### THE MONEYS REFORM THEMSELVES (CUR1, Jerus 2026-12-13, desk chat) (lines 25649-25720)
+### the screens' money-moving calls, each sum as a draft (REV-CUR1 delta 4): the gate is here, whatever page or path presses (lines 25318-25660)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 25656 | 1 | `public MoneyReform getMoneyReform()` |  |
-| 25669 | 33 | `private void reformTheMoneys()` | The moneys' own reform, at the start of a month (nextMonth). |
-| 25704 | 1 | `void reformTheMoneysNextMonthForTest(int cityZeros)` | The next month's start as a shared date with the city dropping this many zeros, for DenominationCheck's skip across it (the count is MoneyReformCheck's). |
-| 25707 | 4 | `void reformTheMoneysNextMonthForTest(int cityZeros, java.util.Map<String, Double> levels)` | The same, with these moneys' prices against their founding's in place of the world's, for MoneyReformCheck's foreign drop alone. |
+| 25321 | 1 | `public double fundPayIn(MoneyDraft sum)` | fundPayIn() for a drafted sum, or nothing when it is of another money. |
+| 25324 | 1 | `public double fundDrawOut(MoneyDraft sum)` | fundDrawOut() for a drafted sum, or nothing when it is of another money. |
+| 25327 | 5 | `public boolean fundBuyShares(int company, MoneyDraft money, double limit)` | fundBuyShares() for a drafted sum. |
+| 25334 | 5 | `public boolean fundBuyBond(int bondId, MoneyDraft money, double limit)` | fundBuyBond() for a drafted sum. |
+| 25341 | 5 | `public boolean fundBuyPackages(LoanPackage.Kind kind, MoneyDraft money)` | fundBuyPackages() for a drafted sum. |
+| 25348 | 1 | `public double buyForeignCurrency(MoneyDraft amount, String code)` | buyForeignCurrency() for a drafted local sum, or nothing when it is of another money. |
+| 25351 | 1 | `public double sellForeignCurrency(MoneyDraft amount, String code)` | sellForeignCurrency() for a drafted sum, or nothing when it is of another money. |
+| 25354 | 3 | `public Buyback.Result buyBack(Debt debt, MoneyDraft face, double maxPer100)` | buyBack() for a drafted face: nothing taken when it is of another money. |
+| 25359 | 3 | `public boolean canReformCurrency()` | Whether the reform button should be showing. |
+| 25368 | 5 | `public static double afterReform(double figure, double factor)` | The reform's preview (UX22, the dials' reform row): what a figure in the city's money would read after reformCurrency(factor), struck as the reform strikes it (times 1 / factor), so the dials do not divide; the figure... |
+| 25401 | 239 | `public boolean reformCurrency(double factor)` | Lops zeros off the currency: one new dollar for `factor` old ones. |
+| 25651 | 4 | `boolean reformCurrencyForTest(double factor)` | The reform without the player's eligibility gates (price level and dated Bank of Canada), for a harness. |
+
+### THE MONEYS REFORM THEMSELVES (CUR1, Jerus 2026-12-13, desk chat) (lines 25661-25732)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 25668 | 1 | `public MoneyReform getMoneyReform()` |  |
+| 25681 | 33 | `private void reformTheMoneys()` | The moneys' own reform, at the start of a month (nextMonth). |
+| 25716 | 1 | `void reformTheMoneysNextMonthForTest(int cityZeros)` | The next month's start as a shared date with the city dropping this many zeros, for DenominationCheck's skip across it (the count is MoneyReformCheck's). |
+| 25719 | 4 | `void reformTheMoneysNextMonthForTest(int cityZeros, java.util.Map<String, Double> levels)` | The same, with these moneys' prices against their founding's in place of the world's, for MoneyReformCheck's foreign drop alone. |
 

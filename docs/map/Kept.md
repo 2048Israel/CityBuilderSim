@@ -1,4 +1,4 @@
-# Kept.java - 1,702 lines · 136 methods · 18 constants · interface
+# Kept.java - 1,846 lines · 151 methods · 20 constants · interface
 
 `ham/citybuildersim/ui/Kept.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -64,6 +64,8 @@
 > reaches the window through UserInterface.setPage(), not rootMenu.getChildren().add().
 > ... (12 more lines in the source)
 
+**Uses:** [UserInterface](UserInterface.md) (4)
+
 **Used by (80):** [AlertRow](AlertRow.md), [AlertsScreen](AlertsScreen.md), [BankPanel](BankPanel.md), [BankScreen](BankScreen.md), [BorrowScreen](BorrowScreen.md), [BorrowTicket](BorrowTicket.md), [BottomConsole](BottomConsole.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [CapChips](CapChips.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [ChainPane](ChainPane.md), [ChainPaneCheck](ChainPaneCheck.md), [ChartBench](ChartBench.md), [ConsoleBench](ConsoleBench.md), [ConstructionScreen](ConstructionScreen.md), [CreditRulesPane](CreditRulesPane.md), [DemoEndScreen](DemoEndScreen.md), [EarthMemory](EarthMemory.md), [EconomyPage](EconomyPage.md), [FinanceSheets](FinanceSheets.md), [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md), [FoundingScreen](FoundingScreen.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [FundScreen](FundScreen.md), [GoalCard](GoalCard.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HeadlineTile](HeadlineTile.md), [HistoryScreen](HistoryScreen.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptAnchorBench](KeptAnchorBench.md), [KeptBench](KeptBench.md), [KeptSizesBench](KeptSizesBench.md), [KeptTextBench](KeptTextBench.md), [Ladder](Ladder.md), [LandScreen](LandScreen.md), [Levers](Levers.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapTiles](MapTiles.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [NeedsBar](NeedsBar.md), [NeedsBench](NeedsBench.md), [OpeningPolicies](OpeningPolicies.md), [PageDock](PageDock.md), [PanelBench](PanelBench.md), [PanelPieces](PanelPieces.md), [PartnersPage](PartnersPage.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyBench](PolicyBench.md), [PolicyScreen](PolicyScreen.md), [RankingsScreen](RankingsScreen.md), [ReplayMode](ReplayMode.md), [ResearchScreen](ResearchScreen.md), [SankeyPane](SankeyPane.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [Settings](Settings.md), [SheetTable](SheetTable.md), [Statement](Statement.md), [StatementView](StatementView.md), [SummaryScreen](SummaryScreen.md), [TimeChart](TimeChart.md), [ToastRoom](ToastRoom.md), [TradePanel](TradePanel.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [WalkRows](WalkRows.md), [ZoningScreen](ZoningScreen.md)
 
 ## Sections
@@ -71,36 +73,39 @@
 | line | section |
 |---:|---|
 | 123 | THE POOL, THE DRAW AND THE SCOPES |
-| 468 | · a node's sizes are its draw's (KMW1) |
-| 604 | THE BOXES: their children are the draw's own list while a draw is on |
-| 869 | THE NODES, AS THE CODE ASKS FOR THEM |
-| 1007 | WHAT A NODE IS GIVEN THAT WOULD PILE UP ON A KEPT ONE |
-| 1056 | THE PLAYER'S HAND (KP2): a control on a kept page is not set under it |
-| 1125 | · THE UNITS MOVED: a focused box let go (REV-CUR1 delta 3, A, 2026-12-14) |
-| 1141 | · THE PLACE: a kept page holds the words in view across its draw (UX2, F3, 2026-11-29) |
+| 477 | · a node's sizes are its draw's (KMW1) |
+| 613 | THE BOXES: their children are the draw's own list while a draw is on |
+| 878 | THE NODES, AS THE CODE ASKS FOR THEM |
+| 1016 | WHAT A NODE IS GIVEN THAT WOULD PILE UP ON A KEPT ONE |
+| 1065 | THE PLAYER'S HAND (KP2): a control on a kept page is not set under it |
+| 1134 | · THE UNITS MOVED: a focused box let go (REV-CUR1 delta 3, A, 2026-12-14) |
+| 1150 | · THE PRESS: the money's epoch belongs to a press, not to a control (REV-CUR1 delta 5, 2026-12-14) |
+| 1285 | · THE PLACE: a kept page holds the words in view across its draw (UX2, F3, 2026-11-29) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
 | 204 | `Kept.PARKED_MAX` | `48` | The most scopes a scope parks (parkedScope()): rows are keyed by what they say, and a few dozen is every row a page has had in a year. |
-| 474 | `Kept.SIZES` | `6` | The sizes a node's draw owns, by bit: min, preferred and max width, then the same three high. |
-| 476 | `Kept.OWNED` | `"kept.owned"` | The key a node keeps, in its properties, the sizes its last draw's code set (a bit each, SIZES' order); absent for none. |
-| 490 | `Kept.STOCK` | `new ClassValue<>() { @ Override protected Boolean computeValue(Class<?> c) { ...` | stock()'s answer for each class, worked out once. |
-| 1012 | `Kept.TOOLTIP` | `"javafx.scene.control.Tooltip"` | The key Tooltip.install() keeps a node's tooltip under in its properties: what tipOf() reads. |
-| 1014 | `Kept.ANIMATION` | `"kept.animation"` | The key play() keeps a node's last animation under in its properties, to stop it before the next. |
-| 1061 | `Kept.HELD` | `"kept.held"` | The key grip() keeps a node's "held" flag under, and the marker that it has been gripped. |
-| 1062 | `Kept.GRIP` | `"kept.grip"` |  |
-| 1133 | `Kept.UNITS` | `"kept.units"` | The property a field keeps the count it was last drawn at. |
-| 1144 | `Kept.AT_END` | `1e-9` | A scroller's vvalue within this fraction of its span of an end is at that end: the end it was set to, to the float. |
-| 1147 | `Kept.QUIET_PULSES` | `2` | Frames in a row that move no held scroller's content or window before a kept draw's hold lets go: its layout has settled. |
-| 1150 | `Kept.MAX_PULSES` | `60` | The most frames a kept draw's hold lasts, settled or not (a second at sixty frames), so a page that never stops moving is let go. |
-| 1209 | `Kept.Places.PENDING` | `Collections.newSetFromMap(new java.util.WeakHashMap<>())` | The holds waiting for their layout to settle, on the FX thread: a kept draw's, and a toast's beside it where the draw's does not hold the page (across()). |
-| 1215 | `Kept.Places.KEPT` | `Collections.newSetFromMap(new java.util.WeakHashMap<>())` | Every scroller a kept page has made (Kept.of() files each, kept or new), held weakly: the ones a draw looks among for those under its page, so it never walks the page's nodes (12,725 on Build > Industry, 1.8 ms a month). |
-| 1218 | `Kept.Places.GRIPPED` | `Collections.newSetFromMap(new java.util.WeakHashMap<>())` | The scrollers whose bar a mouse button holds, or whose content where they pan: any button, from its press until no button is down (heed()). |
-| 1221 | `Kept.Places.GRIP` | `e -> { if(!(e.getSource() instanceof ScrollPane sp) \| \| ! grips(sp, e.getTarg...` | Hears a press that takes hold of a watched scroller. |
-| 1229 | `Kept.Places.LOOSE` | `e -> { if(! e.isPrimaryButtonDown() & & ! e.isSecondaryButtonDown() & & ! e.i...` | Hears a mouse event anywhere in the scene with no button down: nothing is held after all. |
-| 1235 | `Kept.Places.GONE` | `(o, was, now) -> { if(! Boolean.TRUE.equals(now)) GRIPPED.clear(); }` | Hears the window lose its focus, or a held scroller leave its scene: a release after either may never come. |
+| 483 | `Kept.SIZES` | `6` | The sizes a node's draw owns, by bit: min, preferred and max width, then the same three high. |
+| 485 | `Kept.OWNED` | `"kept.owned"` | The key a node keeps, in its properties, the sizes its last draw's code set (a bit each, SIZES' order); absent for none. |
+| 499 | `Kept.STOCK` | `new ClassValue<>() { @ Override protected Boolean computeValue(Class<?> c) { ...` | stock()'s answer for each class, worked out once. |
+| 1021 | `Kept.TOOLTIP` | `"javafx.scene.control.Tooltip"` | The key Tooltip.install() keeps a node's tooltip under in its properties: what tipOf() reads. |
+| 1023 | `Kept.ANIMATION` | `"kept.animation"` | The key play() keeps a node's last animation under in its properties, to stop it before the next. |
+| 1070 | `Kept.HELD` | `"kept.held"` | The key grip() keeps a node's "held" flag under, and the marker that it has been gripped. |
+| 1071 | `Kept.GRIP` | `"kept.grip"` |  |
+| 1142 | `Kept.UNITS` | `"kept.units"` | The property a field keeps the count it was last drawn at. |
+| 1181 | `Kept.ARMED` | `"kept.armed", BY_MOUSE = "kept.byMouse", BY_KEY = "kept.byKey.", LET_GO = "ke...` | The properties an armed control keeps: that it is armed, the mouse's press, each key's press, and the press its last release let go of. |
+| 1208 | `Kept.WHEN_LET_GO` | `"kept.whenLetGo"` | What a draw gave a control the hand was on, by the property it sets: put in as the press ends (whenLetGo()). |
+| 1288 | `Kept.AT_END` | `1e-9` | A scroller's vvalue within this fraction of its span of an end is at that end: the end it was set to, to the float. |
+| 1291 | `Kept.QUIET_PULSES` | `2` | Frames in a row that move no held scroller's content or window before a kept draw's hold lets go: its layout has settled. |
+| 1294 | `Kept.MAX_PULSES` | `60` | The most frames a kept draw's hold lasts, settled or not (a second at sixty frames), so a page that never stops moving is let go. |
+| 1353 | `Kept.Places.PENDING` | `Collections.newSetFromMap(new java.util.WeakHashMap<>())` | The holds waiting for their layout to settle, on the FX thread: a kept draw's, and a toast's beside it where the draw's does not hold the page (across()). |
+| 1359 | `Kept.Places.KEPT` | `Collections.newSetFromMap(new java.util.WeakHashMap<>())` | Every scroller a kept page has made (Kept.of() files each, kept or new), held weakly: the ones a draw looks among for those under its page, so it never walks the page's nodes (12,725 on Build > Industry, 1.8 ms a month). |
+| 1362 | `Kept.Places.GRIPPED` | `Collections.newSetFromMap(new java.util.WeakHashMap<>())` | The scrollers whose bar a mouse button holds, or whose content where they pan: any button, from its press until no button is down (heed()). |
+| 1365 | `Kept.Places.GRIP` | `e -> { if(!(e.getSource() instanceof ScrollPane sp) \| \| ! grips(sp, e.getTarg...` | Hears a press that takes hold of a watched scroller. |
+| 1373 | `Kept.Places.LOOSE` | `e -> { if(! e.isPrimaryButtonDown() & & ! e.isSecondaryButtonDown() & & ! e.i...` | Hears a mouse event anywhere in the scene with no button down: nothing is held after all. |
+| 1379 | `Kept.Places.GONE` | `(o, was, now) -> { if(! Boolean.TRUE.equals(now)) GRIPPED.clear(); }` | Hears the window lose its focus, or a held scroller leave its scene: a release after either may never come. |
 
 ## Fields (state)
 
@@ -131,47 +136,49 @@
 | 237 | `private static Draw settling` | The draw whose staged lists are committing, when constructors must behave outside a draw. |
 | 240 | `static Consumer<Node> layoutObserver` | Bench observation of JavaFX layout requests, null during ordinary play (FX thread only). |
 | 242 | `static Consumer<Node> sizeObserver` | The preferred-size convenience setter bypasses Parent.requestLayout; observe its calls directly. |
-| 636 | `private ObservableList<Node> stage` |  |
-| 667 | `private ObservableList<Node> stage` |  |
-| 698 | `private ObservableList<Node> stage` |  |
-| 729 | `private ObservableList<Node> stage` |  |
-| 760 | `private ObservableList<Node> stage` |  |
-| 794 | `private ObservableList<Node> stage` |  |
-| 795 | `private ObservableList<ColumnConstraints> columns` |  |
-| 796 | `private ObservableList<RowConstraints> rows` |  |
-| 1130 | `private static int unitsMoved` | How many times the units have moved under the window's boxes. |
-| 1423 | `private final List<Place> places` |  |
-| 1424 | `private final Runnable pulse` |  |
-| 1425 | `private Scene scene` |  |
-| 1426 | `private boolean closed` |  |
-| 1428 | `private boolean stirred` | Whether a held scroller's content or window moved since the last frame; the frames in a row that moved none, and all of them. |
-| 1429 | `private int quiet, pulses` |  |
-| 1433 | `final ScrollPane at` |  |
-| 1434 | `final Node content` |  |
-| 1435 | `final double value, px` |  |
-| 1437 | `final int end` | -2: initially fitting top, -1: top, 0: middle, 1: foot. |
-| 1438 | `double tall, window` |  |
-| 1440 | `Object[] marks` | Visible word/row candidates nearest the window's top, checked for uniqueness in the final matching band. |
-| 1441 | `List<Object> beforeWords` |  |
-| 1442 | `List<Double> beforeTops` |  |
-| 1443 | `double[] under` |  |
-| 1444 | `double foot` |  |
-| 1445 | `double markWindow` |  |
-| 1446 | `final boolean followsEnd` |  |
-| 1448 | `double clearance` | Space a toast temporarily gives an already-at-foot reader, independent of content growth. |
-| 1449 | `boolean theirs, putting` |  |
-| 1450 | `javafx.beans.value.ChangeListener<Number> moved` |  |
-| 1452 | `javafx.beans.value.ChangeListener<Boolean> laid` | Hears the content laid out: words stand where layout put them only then, after the size it was given. |
-| 1453 | `javafx.beans.value.ChangeListener<javafx.geometry.Bounds> sized` |  |
+| 645 | `private ObservableList<Node> stage` |  |
+| 676 | `private ObservableList<Node> stage` |  |
+| 707 | `private ObservableList<Node> stage` |  |
+| 738 | `private ObservableList<Node> stage` |  |
+| 769 | `private ObservableList<Node> stage` |  |
+| 803 | `private ObservableList<Node> stage` |  |
+| 804 | `private ObservableList<ColumnConstraints> columns` |  |
+| 805 | `private ObservableList<RowConstraints> rows` |  |
+| 1139 | `private static int unitsMoved` | How many times the units have moved under the window's boxes. |
+| 1160 | `private static java.lang.ref.WeakReference<UserInterface> window` | The window whose money the presses read, held weakly: a window closed is let go, never kept by a static here. |
+| 1260 | `private static int lettingIn` | The press being let go while its action runs (letGo()): a draft set there is stamped with it. |
+| 1567 | `private final List<Place> places` |  |
+| 1568 | `private final Runnable pulse` |  |
+| 1569 | `private Scene scene` |  |
+| 1570 | `private boolean closed` |  |
+| 1572 | `private boolean stirred` | Whether a held scroller's content or window moved since the last frame; the frames in a row that moved none, and all of them. |
+| 1573 | `private int quiet, pulses` |  |
+| 1577 | `final ScrollPane at` |  |
+| 1578 | `final Node content` |  |
+| 1579 | `final double value, px` |  |
+| 1581 | `final int end` | -2: initially fitting top, -1: top, 0: middle, 1: foot. |
+| 1582 | `double tall, window` |  |
+| 1584 | `Object[] marks` | Visible word/row candidates nearest the window's top, checked for uniqueness in the final matching band. |
+| 1585 | `List<Object> beforeWords` |  |
+| 1586 | `List<Double> beforeTops` |  |
+| 1587 | `double[] under` |  |
+| 1588 | `double foot` |  |
+| 1589 | `double markWindow` |  |
+| 1590 | `final boolean followsEnd` |  |
+| 1592 | `double clearance` | Space a toast temporarily gives an already-at-foot reader, independent of content growth. |
+| 1593 | `boolean theirs, putting` |  |
+| 1594 | `javafx.beans.value.ChangeListener<Number> moved` |  |
+| 1596 | `javafx.beans.value.ChangeListener<Boolean> laid` | Hears the content laid out: words stand where layout put them only then, after the size it was given. |
+| 1597 | `javafx.beans.value.ChangeListener<javafx.geometry.Bounds> sized` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 119 | 1584 | **type** `public final class Kept` | A page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): the nodes a screen's code made at its last draw, handed back to the same code, in the order it asks for them, at the next - so a month th... |
+| 119 | 1728 | **type** `public final class Kept` | A page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): the nodes a screen's code made at its last draw, handed back to the same code, in the order it asks for them, at the next - so a month th... |
 | 121 | 1 | `private Kept()` |  |
 
-### THE POOL, THE DRAW AND THE SCOPES (lines 123-467)
+### THE POOL, THE DRAW AND THE SCOPES (lines 123-476)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -197,166 +204,186 @@
 | 381 | 30 | `static<T extends Node> T of(Class<T> type, Supplier<? extends T> fresh)` | The next node of this class the current scope made last time, or a new one: the one way a kept page's code makes a node. |
 | 416 | 4 | `static boolean isNew(Node n)` | Whether this node was made new by the draw on now (or no draw is on): a listener or an event filter added only when this is true is added once in the node's life. |
 | 422 | 5 | `private static void handBack(Draw d, Node n)` | A node handed back: optional state is settled after the drawing code has had its turn. |
-| 429 | 4 | `static<T> void give(Property<T> property, T value)` | An explicit optional value, including an unchanged one, belongs to this draw. |
-| 434 | 3 | `private static<T> void omitted(Draw d, Property<T> p, T initial)` |  |
-| 438 | 17 | `private static void resetOmitted(Draw d, Node n)` |  |
-| 462 | 5 | `private static<T> void resetIfCodeSet(Property<? extends T> p, T initial)` | Back to a new node's value where it is not that already - but only a value code set: one an inline style set belongs to the style, outranks code, and would not come back until the style changed. |
+| 429 | 6 | `static<T> void give(Property<T> property, T value)` | An explicit optional value, including an unchanged one, belongs to this draw. |
+| 437 | 3 | `private static Node actionOf(Property<?> p)` | The node whose action `p` is (its onAction or onMouseClicked: what a release runs), else null. |
+| 441 | 5 | `private static<T> void omitted(Draw d, Property<T> p, T initial)` |  |
+| 447 | 17 | `private static void resetOmitted(Draw d, Node n)` |  |
+| 471 | 5 | `private static<T> void resetIfCodeSet(Property<? extends T> p, T initial)` | Back to a new node's value where it is not that already - but only a value code set: one an inline style set belongs to the style, outranks code, and would not come back until the style changed. |
 
-### a node's sizes are its draw's (KMW1) (lines 468-603)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 485 | 3 | `static boolean stock(Node n)` | Whether Kept owns this node's sizes by its draw: a stock region, of a JavaFX class or of Kept's own (label(), region() and the boxes hand them out), which any call of its scope may be handed. |
-| 496 | 10 | `private static double size(Region r, int i)` |  |
-| 507 | 10 | `private static javafx.beans.property.DoubleProperty sizeProperty(Region r, int i)` |  |
-| 525 | 6 | `private static boolean userSet(Region r, int i)` | Whether code set this size, as a value a new node lacks: not USE_COMPUTED_SIZE, not a style's (a style marks it with its origin, and outranks code), and not bound (a binding is the node's for life). |
-| 533 | 5 | `static int userSizes(Region r)` | The sizes code has set on a node, a bit each. |
-| 540 | 3 | `static int ownedSizes(Node n)` | The sizes this node's last draw set, a bit each (KMW1). |
-| 544 | 5 | `private static void own(Region r, int mask)` |  |
-| 564 | 13 | `private static void loosen(Draw d, Region r)` | A node handed back: the sizes its last draw's code set are this draw's to set again (KMW1). |
-| 583 | 20 | `private static void settleSizes(Draw d, Region r)` | At the draw's end, a handed-back node's sizes (KMW1): one loosened at its hand-back that the code did not set again goes back to a new node's USE_COMPUTED_SIZE, with no mark, as a new node's is; and what the code set ... |
-
-### THE BOXES: their children are the draw's own list while a draw is on (lines 604-868)
+### a node's sizes are its draw's (KMW1) (lines 477-612)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 609 | 7 | **type** `interface Staging` | A box that stages its children while a kept draw is on and sets them when it ends. |
-| 611 | 1 | `void stage()` _(in Kept.Staging)_ | A draw has handed this box out: its children are a list of the draw's own from now. |
-| 614 | 1 | `void commit()` _(in Kept.Staging)_ | The draw has ended: the real children set from the staged list, in one call, where they differ. |
-| 618 | 3 | `private static void settle(ObservableList<Node> real, List<? extends Node> want)` | The real list made equal to the staged one: untouched when it already is, else in one call. |
-| 623 | 5 | `static boolean same(List<? extends Node> real, List<? extends Node> want)` | Whether a children list is already these nodes, in this order. |
-| 630 | 3 | `static void set(ObservableList<Node> real, List<? extends Node> want)` | A pane's children made these nodes, in one call and only where they differ (the chrome's boxes are not Kept's own). |
-| 635 | 29 | **type** `static final class Column extends VBox implements Staging` | A VBox, kept. |
-| 638 | 1 | `Column()` _(in Kept.Column)_ |  |
-| 640 | 4 | `public void setPrefSize(double width, double height)` _(in Kept.Column)_ |  |
-| 645 | 4 | `public void requestLayout()` _(in Kept.Column)_ |  |
-| 650 | 3 | `public ObservableList<Node> getChildren()` _(in Kept.Column)_ |  |
-| 654 | 3 | `public void stage()` _(in Kept.Column)_ |  |
-| 658 | 5 | `public void commit()` _(in Kept.Column)_ |  |
-| 666 | 29 | **type** `static final class Row extends HBox implements Staging` | An HBox, kept. |
-| 669 | 1 | `Row()` _(in Kept.Row)_ |  |
-| 671 | 4 | `public void setPrefSize(double width, double height)` _(in Kept.Row)_ |  |
-| 676 | 4 | `public void requestLayout()` _(in Kept.Row)_ |  |
-| 681 | 3 | `public ObservableList<Node> getChildren()` _(in Kept.Row)_ |  |
-| 685 | 3 | `public void stage()` _(in Kept.Row)_ |  |
-| 689 | 5 | `public void commit()` _(in Kept.Row)_ |  |
-| 697 | 29 | **type** `static final class Stack extends StackPane implements Staging` | A StackPane, kept. |
-| 700 | 1 | `Stack()` _(in Kept.Stack)_ |  |
-| 702 | 4 | `public void setPrefSize(double width, double height)` _(in Kept.Stack)_ |  |
-| 707 | 4 | `public void requestLayout()` _(in Kept.Stack)_ |  |
-| 712 | 3 | `public ObservableList<Node> getChildren()` _(in Kept.Stack)_ |  |
-| 716 | 3 | `public void stage()` _(in Kept.Stack)_ |  |
-| 720 | 5 | `public void commit()` _(in Kept.Stack)_ |  |
-| 728 | 29 | **type** `static final class Flow extends FlowPane implements Staging` | A FlowPane, kept. |
-| 731 | 1 | `Flow()` _(in Kept.Flow)_ |  |
-| 733 | 4 | `public void setPrefSize(double width, double height)` _(in Kept.Flow)_ |  |
-| 738 | 4 | `public void requestLayout()` _(in Kept.Flow)_ |  |
-| 743 | 3 | `public ObservableList<Node> getChildren()` _(in Kept.Flow)_ |  |
-| 747 | 3 | `public void stage()` _(in Kept.Flow)_ |  |
-| 751 | 5 | `public void commit()` _(in Kept.Flow)_ |  |
-| 759 | 29 | **type** `static final class Plain extends Pane implements Staging` | A plain Pane, kept: its children placed by the code (layoutX and layoutY), not by the pane. |
-| 762 | 1 | `Plain()` _(in Kept.Plain)_ |  |
-| 764 | 4 | `public void setPrefSize(double width, double height)` _(in Kept.Plain)_ |  |
-| 769 | 4 | `public void requestLayout()` _(in Kept.Plain)_ |  |
-| 774 | 3 | `public ObservableList<Node> getChildren()` _(in Kept.Plain)_ |  |
-| 778 | 3 | `public void stage()` _(in Kept.Plain)_ |  |
-| 782 | 5 | `public void commit()` _(in Kept.Plain)_ |  |
-| 793 | 37 | **type** `static final class Grid extends GridPane implements Staging` | A GridPane, kept: constraints stage with children. |
-| 798 | 1 | `Grid()` _(in Kept.Grid)_ |  |
-| 800 | 4 | `public void setPrefSize(double width, double height)` _(in Kept.Grid)_ |  |
-| 805 | 4 | `public void requestLayout()` _(in Kept.Grid)_ |  |
-| 810 | 3 | `public ObservableList<Node> getChildren()` _(in Kept.Grid)_ |  |
-| 814 | 5 | `public void stage()` _(in Kept.Grid)_ |  |
-| 820 | 9 | `public void commit()` _(in Kept.Grid)_ |  |
-| 831 | 3 | `static ObservableList<ColumnConstraints> columns(GridPane grid)` |  |
-| 835 | 3 | `static ObservableList<RowConstraints> rows(GridPane grid)` |  |
-| 839 | 10 | `private static<T> void settleConstraints(ObservableList<T> actual, List<T> want, java.util.function.BiPredicate<T, T> same)` |  |
-| 850 | 6 | `private static boolean sameColumn(ColumnConstraints a, ColumnConstraints b)` |  |
-| 857 | 6 | `private static boolean sameRow(RowConstraints a, RowConstraints b)` |  |
-| 865 | 3 | `static Group group()` | A Group, kept: Group's getChildren() is final, so a kept group's children are set through {@link #children}. |
+| 494 | 3 | `static boolean stock(Node n)` | Whether Kept owns this node's sizes by its draw: a stock region, of a JavaFX class or of Kept's own (label(), region() and the boxes hand them out), which any call of its scope may be handed. |
+| 505 | 10 | `private static double size(Region r, int i)` |  |
+| 516 | 10 | `private static javafx.beans.property.DoubleProperty sizeProperty(Region r, int i)` |  |
+| 534 | 6 | `private static boolean userSet(Region r, int i)` | Whether code set this size, as a value a new node lacks: not USE_COMPUTED_SIZE, not a style's (a style marks it with its origin, and outranks code), and not bound (a binding is the node's for life). |
+| 542 | 5 | `static int userSizes(Region r)` | The sizes code has set on a node, a bit each. |
+| 549 | 3 | `static int ownedSizes(Node n)` | The sizes this node's last draw set, a bit each (KMW1). |
+| 553 | 5 | `private static void own(Region r, int mask)` |  |
+| 573 | 13 | `private static void loosen(Draw d, Region r)` | A node handed back: the sizes its last draw's code set are this draw's to set again (KMW1). |
+| 592 | 20 | `private static void settleSizes(Draw d, Region r)` | At the draw's end, a handed-back node's sizes (KMW1): one loosened at its hand-back that the code did not set again goes back to a new node's USE_COMPUTED_SIZE, with no mark, as a new node's is; and what the code set ... |
 
-### THE NODES, AS THE CODE ASKS FOR THEM (lines 869-1006)
+### THE BOXES: their children are the draw's own list while a draw is on (lines 613-877)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 874 | 5 | `static VBox column(double spacing)` | A VBox with this spacing. |
-| 881 | 5 | `static VBox column(double spacing, Node...kids)` | A VBox with this spacing and these children. |
-| 888 | 5 | `static HBox row(double spacing)` | An HBox with this spacing. |
-| 895 | 5 | `static HBox row(double spacing, Node...kids)` | An HBox with this spacing and these children. |
-| 902 | 5 | `static StackPane stack(Node...kids)` | A StackPane with these children. |
-| 909 | 6 | `static FlowPane flow(double hgap, double vgap)` | A FlowPane with these gaps. |
-| 917 | 3 | `static GridPane grid()` | A GridPane. |
-| 922 | 5 | `static Pane plain(Node...kids)` | A plain Pane with these children. |
-| 929 | 3 | `static Region region()` | A Region: a spacer, a bar, a swatch. |
-| 934 | 6 | **type** `static final class SizedRegion extends Region` | A plain Region with the same passive setter observation as the kept boxes. |
-| 935 | 4 | `public void setPrefSize(double width, double height)` _(in Kept.SizedRegion)_ |  |
-| 952 | 12 | `static Label newLabel()` | A native Label whose skin text disappears with empty words, including raw CountUp updates: what label() makes, and what a picture or a screen that keeps a Label of its own across its draws makes it with, in place of n... |
-| 966 | 6 | `static Label label(String text)` | A Label with this text and no graphic. |
-| 974 | 6 | `static Label label(String text, Node graphic)` | A Label with this text and this graphic. |
-| 996 | 5 | `static javafx.scene.text.Text text()` | A Text on its own (not a run of a TextFlow), kept like any node, whose bounds are its line's centred bounds (LOGICAL_VERTICAL_CENTER, as a label's text has under modena): the same height whatever the JVM laid out befo... |
-| 1003 | 3 | `static void children(Group g, Node...kids)` | A Group's children set where they differ, kept or not (Group's own list cannot be staged). |
+| 618 | 7 | **type** `interface Staging` | A box that stages its children while a kept draw is on and sets them when it ends. |
+| 620 | 1 | `void stage()` _(in Kept.Staging)_ | A draw has handed this box out: its children are a list of the draw's own from now. |
+| 623 | 1 | `void commit()` _(in Kept.Staging)_ | The draw has ended: the real children set from the staged list, in one call, where they differ. |
+| 627 | 3 | `private static void settle(ObservableList<Node> real, List<? extends Node> want)` | The real list made equal to the staged one: untouched when it already is, else in one call. |
+| 632 | 5 | `static boolean same(List<? extends Node> real, List<? extends Node> want)` | Whether a children list is already these nodes, in this order. |
+| 639 | 3 | `static void set(ObservableList<Node> real, List<? extends Node> want)` | A pane's children made these nodes, in one call and only where they differ (the chrome's boxes are not Kept's own). |
+| 644 | 29 | **type** `static final class Column extends VBox implements Staging` | A VBox, kept. |
+| 647 | 1 | `Column()` _(in Kept.Column)_ |  |
+| 649 | 4 | `public void setPrefSize(double width, double height)` _(in Kept.Column)_ |  |
+| 654 | 4 | `public void requestLayout()` _(in Kept.Column)_ |  |
+| 659 | 3 | `public ObservableList<Node> getChildren()` _(in Kept.Column)_ |  |
+| 663 | 3 | `public void stage()` _(in Kept.Column)_ |  |
+| 667 | 5 | `public void commit()` _(in Kept.Column)_ |  |
+| 675 | 29 | **type** `static final class Row extends HBox implements Staging` | An HBox, kept. |
+| 678 | 1 | `Row()` _(in Kept.Row)_ |  |
+| 680 | 4 | `public void setPrefSize(double width, double height)` _(in Kept.Row)_ |  |
+| 685 | 4 | `public void requestLayout()` _(in Kept.Row)_ |  |
+| 690 | 3 | `public ObservableList<Node> getChildren()` _(in Kept.Row)_ |  |
+| 694 | 3 | `public void stage()` _(in Kept.Row)_ |  |
+| 698 | 5 | `public void commit()` _(in Kept.Row)_ |  |
+| 706 | 29 | **type** `static final class Stack extends StackPane implements Staging` | A StackPane, kept. |
+| 709 | 1 | `Stack()` _(in Kept.Stack)_ |  |
+| 711 | 4 | `public void setPrefSize(double width, double height)` _(in Kept.Stack)_ |  |
+| 716 | 4 | `public void requestLayout()` _(in Kept.Stack)_ |  |
+| 721 | 3 | `public ObservableList<Node> getChildren()` _(in Kept.Stack)_ |  |
+| 725 | 3 | `public void stage()` _(in Kept.Stack)_ |  |
+| 729 | 5 | `public void commit()` _(in Kept.Stack)_ |  |
+| 737 | 29 | **type** `static final class Flow extends FlowPane implements Staging` | A FlowPane, kept. |
+| 740 | 1 | `Flow()` _(in Kept.Flow)_ |  |
+| 742 | 4 | `public void setPrefSize(double width, double height)` _(in Kept.Flow)_ |  |
+| 747 | 4 | `public void requestLayout()` _(in Kept.Flow)_ |  |
+| 752 | 3 | `public ObservableList<Node> getChildren()` _(in Kept.Flow)_ |  |
+| 756 | 3 | `public void stage()` _(in Kept.Flow)_ |  |
+| 760 | 5 | `public void commit()` _(in Kept.Flow)_ |  |
+| 768 | 29 | **type** `static final class Plain extends Pane implements Staging` | A plain Pane, kept: its children placed by the code (layoutX and layoutY), not by the pane. |
+| 771 | 1 | `Plain()` _(in Kept.Plain)_ |  |
+| 773 | 4 | `public void setPrefSize(double width, double height)` _(in Kept.Plain)_ |  |
+| 778 | 4 | `public void requestLayout()` _(in Kept.Plain)_ |  |
+| 783 | 3 | `public ObservableList<Node> getChildren()` _(in Kept.Plain)_ |  |
+| 787 | 3 | `public void stage()` _(in Kept.Plain)_ |  |
+| 791 | 5 | `public void commit()` _(in Kept.Plain)_ |  |
+| 802 | 37 | **type** `static final class Grid extends GridPane implements Staging` | A GridPane, kept: constraints stage with children. |
+| 807 | 1 | `Grid()` _(in Kept.Grid)_ |  |
+| 809 | 4 | `public void setPrefSize(double width, double height)` _(in Kept.Grid)_ |  |
+| 814 | 4 | `public void requestLayout()` _(in Kept.Grid)_ |  |
+| 819 | 3 | `public ObservableList<Node> getChildren()` _(in Kept.Grid)_ |  |
+| 823 | 5 | `public void stage()` _(in Kept.Grid)_ |  |
+| 829 | 9 | `public void commit()` _(in Kept.Grid)_ |  |
+| 840 | 3 | `static ObservableList<ColumnConstraints> columns(GridPane grid)` |  |
+| 844 | 3 | `static ObservableList<RowConstraints> rows(GridPane grid)` |  |
+| 848 | 10 | `private static<T> void settleConstraints(ObservableList<T> actual, List<T> want, java.util.function.BiPredicate<T, T> same)` |  |
+| 859 | 6 | `private static boolean sameColumn(ColumnConstraints a, ColumnConstraints b)` |  |
+| 866 | 6 | `private static boolean sameRow(RowConstraints a, RowConstraints b)` |  |
+| 874 | 3 | `static Group group()` | A Group, kept: Group's getChildren() is final, so a kept group's children are set through {@link #children}. |
 
-### WHAT A NODE IS GIVEN THAT WOULD PILE UP ON A KEPT ONE (lines 1007-1055)
+### THE NODES, AS THE CODE ASKS FOR THEM (lines 878-1015)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1017 | 3 | `static Tooltip tipOf(Node n)` | The tooltip installed on a node, or null. |
-| 1026 | 14 | `static Tooltip tip(Node n, String text, double delayMillis)` | A tooltip on a node with this text and delay: the node's own, its text set, when it has one and a draw is on; else a new one installed, as Tooltip.install did. |
-| 1042 | 3 | `static Animation animationOf(Node n)` | The animation a node was last given through {@link #play}, or null. |
-| 1050 | 5 | `static void play(Node owner, Animation a)` | An animation on a node, played: the one this node was last given stopped first, so a month that lands while the last month's count-up still runs does not leave two counting one label. |
+| 883 | 5 | `static VBox column(double spacing)` | A VBox with this spacing. |
+| 890 | 5 | `static VBox column(double spacing, Node...kids)` | A VBox with this spacing and these children. |
+| 897 | 5 | `static HBox row(double spacing)` | An HBox with this spacing. |
+| 904 | 5 | `static HBox row(double spacing, Node...kids)` | An HBox with this spacing and these children. |
+| 911 | 5 | `static StackPane stack(Node...kids)` | A StackPane with these children. |
+| 918 | 6 | `static FlowPane flow(double hgap, double vgap)` | A FlowPane with these gaps. |
+| 926 | 3 | `static GridPane grid()` | A GridPane. |
+| 931 | 5 | `static Pane plain(Node...kids)` | A plain Pane with these children. |
+| 938 | 3 | `static Region region()` | A Region: a spacer, a bar, a swatch. |
+| 943 | 6 | **type** `static final class SizedRegion extends Region` | A plain Region with the same passive setter observation as the kept boxes. |
+| 944 | 4 | `public void setPrefSize(double width, double height)` _(in Kept.SizedRegion)_ |  |
+| 961 | 12 | `static Label newLabel()` | A native Label whose skin text disappears with empty words, including raw CountUp updates: what label() makes, and what a picture or a screen that keeps a Label of its own across its draws makes it with, in place of n... |
+| 975 | 6 | `static Label label(String text)` | A Label with this text and no graphic. |
+| 983 | 6 | `static Label label(String text, Node graphic)` | A Label with this text and this graphic. |
+| 1005 | 5 | `static javafx.scene.text.Text text()` | A Text on its own (not a run of a TextFlow), kept like any node, whose bounds are its line's centred bounds (LOGICAL_VERTICAL_CENTER, as a label's text has under modena): the same height whatever the JVM laid out befo... |
+| 1012 | 3 | `static void children(Group g, Node...kids)` | A Group's children set where they differ, kept or not (Group's own list cannot be staged). |
 
-### THE PLAYER'S HAND (KP2): a control on a kept page is not set under it (lines 1056-1124)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1073 | 22 | `static void grip(Node n)` | Makes {@link #held} true for this node between a primary-button press on it and the release that ends the press. |
-| 1096 | 4 | `private static void letGo(Node n)` |  |
-| 1106 | 4 | `static boolean held(Node n)` | Whether the player holds this node now (see {@link #grip}); a slider also counts as held while its value is changing. |
-| 1117 | 7 | `static void text(TextInputControl f, String text)` | A field's text set only where it differs and never while the field has the focus: a set marks the field edited and moves its caret, and the player typing owns it. |
-
-### THE UNITS MOVED: a focused box let go (REV-CUR1 delta 3, A, 2026-12-14) (lines 1125-1140)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1136 | 1 | `static void unitsMoved()` | A reform has moved the units (UserInterface.dropDraftsIfUnitsMoved()): the next draw sets every box, focused ones too. |
-| 1139 | 1 | `public static int units()` | The count a live control (a step, a dial) takes when it is drawn: a press drawn at another count was drawn in the old money. |
-
-### THE PLACE: a kept page holds the words in view across its draw (UX2, F3, 2026-11-29) (lines 1141-1702)
+### WHAT A NODE IS GIVEN THAT WOULD PILE UP ON A KEPT ONE (lines 1016-1064)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1153 | 1 | `static void followEnd(ScrollPane log)` | Explicit end-following intent for a log: ordinary pages always hold the words being read (KAN1). |
-| 1156 | 4 | `static<T extends Node> T anchor(T word, Object row)` | A changing caption's stable row key: its words may move to another row as the clock ages the log. |
-| 1161 | 1 | **type** `private record Anchor(Object row)` |  |
-| 1205 | 497 | **type** `static final class Places` | The words in view before a kept draw, held as the draw's new content is laid out. |
-| 1240 | 3 | `static void watch(ScrollPane sp)` _(in Kept.Places)_ | A scroller's presses tracked from now on (once: the same filter given again is not added again). |
-| 1248 | 41 | `private static void words(Node n, double lo, double hi, List<Object> words, List<Double> tops, List<javafx.geometry.Bounds> areas)` _(in Kept.Places)_ | Intrinsically clipped words whose original tops reach [lo, hi], independent of the viewport. |
-| 1291 | 16 | `private static void wordsBranch(Node n, int parent, List<Node> nodes, List<Integer> parents)` _(in Kept.Places)_ | Snapshot ordered word branches for this walk; leave text-free artwork's geometry untouched. |
-| 1309 | 7 | `private static boolean textWords(javafx.scene.text.Text text)` _(in Kept.Places)_ | A Labeled owns its caption's skin text; text inside its graphic remains independent words. |
-| 1322 | 28 | `private static void mark(Place p)` _(in Kept.Places)_ | A page's marks: unique words in its window nearest the window's top, each with how far the content's foot lay under it. |
-| 1352 | 14 | `private static javafx.geometry.Bounds window(Place p)` _(in Kept.Places)_ | The real viewport and clips above the content apply only when taking initial candidates. |
-| 1372 | 38 | `private static double grownUnder(Place p)` _(in Kept.Places)_ | What grew under the first unambiguous surviving mark, or NaN when none survives. |
-| 1412 | 10 | `private static void heed(ScrollPane sp)` _(in Kept.Places)_ | What ends a press heard from its scene, its window and the scroller itself, so a release lost mid-press leaves nothing held. |
-| 1432 | 34 | **type** `private static final class Place` _(in Kept.Places)_ | One scroller's place: in pixels from its top, or at its top (-1) or foot (1); and the sizes it was last put against. |
-| 1455 | 10 | `Place(ScrollPane at, double value, double px, int end)` _(in Kept.Places.Place)_ |  |
-| 1468 | 3 | `static void letGo()` _(in Kept.Places)_ | The holds still waiting for their frame let go: another draw is starting, and it takes the places afresh. |
-| 1473 | 3 | `static void release(ScrollPane page)` _(in Kept.Places)_ | An explicit arrival owns this scroller's zero; sibling pages retain their pending places. |
-| 1483 | 3 | `static boolean across(ScrollPane page, Runnable change)` _(in Kept.Places)_ | A page whose own box changes height with no draw to hold its place across (a toast's corner given up or given back, ToastRoom): the change made under the same hold, for the page's scroller alone. |
-| 1488 | 3 | `static boolean clearance(ScrollPane page, double delta, Runnable change)` _(in Kept.Places)_ | A toast's temporary safe area: only its padding delta follows an already-at-foot place. |
-| 1492 | 21 | `private static boolean across(ScrollPane page, Runnable change, double clearance)` _(in Kept.Places)_ |  |
-| 1515 | 4 | `private Place place(ScrollPane sp)` _(in Kept.Places)_ | The place this hold took of a scroller, or none. |
-| 1521 | 4 | `private void taken(ScrollPane sp)` _(in Kept.Places)_ | The player has taken hold of a scroller: its place is theirs. |
-| 1527 | 6 | `static Places of(ScrollPane page, Node column)` _(in Kept.Places)_ | The places of a page's scroller and of every kept scroller under its column, as the last layout left them. |
-| 1535 | 5 | `static Places capture(ScrollPane page)` _(in Kept.Places)_ | One pane's actual input position, captured without retiring any sibling's pending hold. |
-| 1542 | 7 | `static Places within(Node column)` _(in Kept.Places)_ | A sibling panel redraw owns only its descendants; other pages' pending holds stay alive. |
-| 1551 | 4 | `private static boolean under(Node n, Node column)` _(in Kept.Places)_ | Whether a node is inside another: the other is one of its parents. |
-| 1557 | 4 | `static double run(ScrollPane sp)` _(in Kept.Places)_ | How far a scroller can travel: its content's height over its window's (px). |
-| 1562 | 14 | `private void take(ScrollPane sp)` _(in Kept.Places)_ |  |
-| 1578 | 32 | `boolean hold(Scene on)` _(in Kept.Places)_ | The draw is done: each place still ours is put back as the layout measures what the draw made. |
-| 1612 | 3 | `private static boolean resized(Place p)` _(in Kept.Places)_ | Whether the scroller's content or window is another height than the place was last put against: a layout's move. |
-| 1617 | 31 | `private static void put(Place p)` _(in Kept.Places)_ | One place put back against the scroller's sizes now: in pixels, clamped to the run, or at its end. |
-| 1653 | 12 | `private void pulsed()` _(in Kept.Places)_ | A frame after the draw laid out: every place still ours put back once more; the hold let go once QUIET_PULSES frames in a row have moved none of its scrollers' content or window, once no place is ours, or at MAX_PULSES. |
-| 1666 | 15 | `private void close()` _(in Kept.Places)_ |  |
-| 1683 | 8 | `private static boolean grips(ScrollPane sp, javafx.event.EventTarget target)` _(in Kept.Places)_ | Whether a press on this starts a drag of the scroller: its own vertical bar, with any button, or anything in it where it pans. |
-| 1693 | 8 | `private static boolean dragged(ScrollPane sp)` _(in Kept.Places)_ | Whether the player is dragging a scroller now: its own vertical bar held, with any button, or its content where it pans. |
+| 1026 | 3 | `static Tooltip tipOf(Node n)` | The tooltip installed on a node, or null. |
+| 1035 | 14 | `static Tooltip tip(Node n, String text, double delayMillis)` | A tooltip on a node with this text and delay: the node's own, its text set, when it has one and a draw is on; else a new one installed, as Tooltip.install did. |
+| 1051 | 3 | `static Animation animationOf(Node n)` | The animation a node was last given through {@link #play}, or null. |
+| 1059 | 5 | `static void play(Node owner, Animation a)` | An animation on a node, played: the one this node was last given stopped first, so a month that lands while the last month's count-up still runs does not leave two counting one label. |
+
+### THE PLAYER'S HAND (KP2): a control on a kept page is not set under it (lines 1065-1133)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1082 | 22 | `static void grip(Node n)` | Makes {@link #held} true for this node between a primary-button press on it and the release that ends the press. |
+| 1105 | 4 | `private static void letGo(Node n)` |  |
+| 1115 | 4 | `static boolean held(Node n)` | Whether the player holds this node now (see {@link #grip}); a slider also counts as held while its value is changing. |
+| 1126 | 7 | `static void text(TextInputControl f, String text)` | A field's text set only where it differs and never while the field has the focus: a set marks the field edited and moves its caret, and the player typing owns it. |
+
+### THE UNITS MOVED: a focused box let go (REV-CUR1 delta 3, A, 2026-12-14) (lines 1134-1149)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1145 | 1 | `static void unitsMoved()` | A reform has moved the units (UserInterface.dropDraftsIfUnitsMoved()): the next draw sets every box, focused ones too. |
+| 1148 | 1 | `public static int units()` | The count a live control (a step, a dial) takes when it is drawn: a press drawn at another count was drawn in the old money. |
+
+### THE PRESS: the money's epoch belongs to a press, not to a control (REV-CUR1 delta 5, 2026-12-14) (lines 1150-1284)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1163 | 3 | `static void money(UserInterface ui)` | The window on show (UserInterface, as it is made and at each draw): its city's epoch, and its gate that refuses another's. |
+| 1168 | 4 | `public static int epoch()` | The money's epoch now (Game.moneyEpoch()); none with no window. |
+| 1174 | 5 | `public static boolean current(int epoch)` | Whether a press taken in `epoch` is of today's money; where it is not, the inbox says so (Game.inMoneyOf()): a refused press is never silent. |
+| 1184 | 16 | `public static<T extends Node> T armed(T n)` | A control armed, once: the mouse's press and each key's press record the money's epoch they went down in, each ended by its own release. |
+| 1201 | 5 | `private static void letGoOf(Node n, Object pressedIn)` |  |
+| 1211 | 5 | `public static boolean pressOn(Node n)` | Whether a press is on armed `n` now: the mouse down on it, or a key down on it while it has the focus. |
+| 1221 | 12 | `public static void whenLetGo(Node n, Object what, Runnable apply)` | `apply`, what a draw sets on `n` under `what`, done now; while a press is on `n`, done as it ends instead, the latest for each `what`: a page drawn under the hand never hands a held control a fresh handler, fresh amou... |
+| 1235 | 7 | `private static void afterPress(Node n)` | With no press left on `n`, what waited on it put in once the release, and the click the scene makes of it, have been delivered. |
+| 1244 | 3 | `static Integer released(Node n)` | The epoch of the press the last release on `n` let go of, taken (its press ends here); null where the release had no press of its own. |
+| 1249 | 4 | `public static int pressedIn(Node n, int drawn)` | What a release runs on `n` is in the older of its press's epoch and `drawn`, the epoch its figures were drawn in; `drawn` alone where no press is on record (a press from code). |
+| 1255 | 3 | `public static int pressedIn(javafx.event.Event e, int drawn)` | ...for an action's event: its source's press. |
+| 1263 | 9 | `public static void letGo(Node n, Runnable action)` | `action` run as the release on `n` lets go of its press (a step chip's, an action button's): what it stamps is the older of its draw and that press. |
+| 1277 | 4 | `public static int pressedIn(int drawn)` | The epoch a sum worked out in `drawn` takes when a press lets it go: the older of the two; outside a press, `drawn`. |
+| 1283 | 1 | `public static int press()` | The epoch of the press being let go (letGo()); outside one, none older than any. |
+
+### THE PLACE: a kept page holds the words in view across its draw (UX2, F3, 2026-11-29) (lines 1285-1846)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1297 | 1 | `static void followEnd(ScrollPane log)` | Explicit end-following intent for a log: ordinary pages always hold the words being read (KAN1). |
+| 1300 | 4 | `static<T extends Node> T anchor(T word, Object row)` | A changing caption's stable row key: its words may move to another row as the clock ages the log. |
+| 1305 | 1 | **type** `private record Anchor(Object row)` |  |
+| 1349 | 497 | **type** `static final class Places` | The words in view before a kept draw, held as the draw's new content is laid out. |
+| 1384 | 3 | `static void watch(ScrollPane sp)` _(in Kept.Places)_ | A scroller's presses tracked from now on (once: the same filter given again is not added again). |
+| 1392 | 41 | `private static void words(Node n, double lo, double hi, List<Object> words, List<Double> tops, List<javafx.geometry.Bounds> areas)` _(in Kept.Places)_ | Intrinsically clipped words whose original tops reach [lo, hi], independent of the viewport. |
+| 1435 | 16 | `private static void wordsBranch(Node n, int parent, List<Node> nodes, List<Integer> parents)` _(in Kept.Places)_ | Snapshot ordered word branches for this walk; leave text-free artwork's geometry untouched. |
+| 1453 | 7 | `private static boolean textWords(javafx.scene.text.Text text)` _(in Kept.Places)_ | A Labeled owns its caption's skin text; text inside its graphic remains independent words. |
+| 1466 | 28 | `private static void mark(Place p)` _(in Kept.Places)_ | A page's marks: unique words in its window nearest the window's top, each with how far the content's foot lay under it. |
+| 1496 | 14 | `private static javafx.geometry.Bounds window(Place p)` _(in Kept.Places)_ | The real viewport and clips above the content apply only when taking initial candidates. |
+| 1516 | 38 | `private static double grownUnder(Place p)` _(in Kept.Places)_ | What grew under the first unambiguous surviving mark, or NaN when none survives. |
+| 1556 | 10 | `private static void heed(ScrollPane sp)` _(in Kept.Places)_ | What ends a press heard from its scene, its window and the scroller itself, so a release lost mid-press leaves nothing held. |
+| 1576 | 34 | **type** `private static final class Place` _(in Kept.Places)_ | One scroller's place: in pixels from its top, or at its top (-1) or foot (1); and the sizes it was last put against. |
+| 1599 | 10 | `Place(ScrollPane at, double value, double px, int end)` _(in Kept.Places.Place)_ |  |
+| 1612 | 3 | `static void letGo()` _(in Kept.Places)_ | The holds still waiting for their frame let go: another draw is starting, and it takes the places afresh. |
+| 1617 | 3 | `static void release(ScrollPane page)` _(in Kept.Places)_ | An explicit arrival owns this scroller's zero; sibling pages retain their pending places. |
+| 1627 | 3 | `static boolean across(ScrollPane page, Runnable change)` _(in Kept.Places)_ | A page whose own box changes height with no draw to hold its place across (a toast's corner given up or given back, ToastRoom): the change made under the same hold, for the page's scroller alone. |
+| 1632 | 3 | `static boolean clearance(ScrollPane page, double delta, Runnable change)` _(in Kept.Places)_ | A toast's temporary safe area: only its padding delta follows an already-at-foot place. |
+| 1636 | 21 | `private static boolean across(ScrollPane page, Runnable change, double clearance)` _(in Kept.Places)_ |  |
+| 1659 | 4 | `private Place place(ScrollPane sp)` _(in Kept.Places)_ | The place this hold took of a scroller, or none. |
+| 1665 | 4 | `private void taken(ScrollPane sp)` _(in Kept.Places)_ | The player has taken hold of a scroller: its place is theirs. |
+| 1671 | 6 | `static Places of(ScrollPane page, Node column)` _(in Kept.Places)_ | The places of a page's scroller and of every kept scroller under its column, as the last layout left them. |
+| 1679 | 5 | `static Places capture(ScrollPane page)` _(in Kept.Places)_ | One pane's actual input position, captured without retiring any sibling's pending hold. |
+| 1686 | 7 | `static Places within(Node column)` _(in Kept.Places)_ | A sibling panel redraw owns only its descendants; other pages' pending holds stay alive. |
+| 1695 | 4 | `private static boolean under(Node n, Node column)` _(in Kept.Places)_ | Whether a node is inside another: the other is one of its parents. |
+| 1701 | 4 | `static double run(ScrollPane sp)` _(in Kept.Places)_ | How far a scroller can travel: its content's height over its window's (px). |
+| 1706 | 14 | `private void take(ScrollPane sp)` _(in Kept.Places)_ |  |
+| 1722 | 32 | `boolean hold(Scene on)` _(in Kept.Places)_ | The draw is done: each place still ours is put back as the layout measures what the draw made. |
+| 1756 | 3 | `private static boolean resized(Place p)` _(in Kept.Places)_ | Whether the scroller's content or window is another height than the place was last put against: a layout's move. |
+| 1761 | 31 | `private static void put(Place p)` _(in Kept.Places)_ | One place put back against the scroller's sizes now: in pixels, clamped to the run, or at its end. |
+| 1797 | 12 | `private void pulsed()` _(in Kept.Places)_ | A frame after the draw laid out: every place still ours put back once more; the hold let go once QUIET_PULSES frames in a row have moved none of its scrollers' content or window, once no place is ours, or at MAX_PULSES. |
+| 1810 | 15 | `private void close()` _(in Kept.Places)_ |  |
+| 1827 | 8 | `private static boolean grips(ScrollPane sp, javafx.event.EventTarget target)` _(in Kept.Places)_ | Whether a press on this starts a drag of the scroller: its own vertical bar, with any button, or anything in it where it pans. |
+| 1837 | 8 | `private static boolean dragged(ScrollPane sp)` _(in Kept.Places)_ | Whether the player is dragging a scroller now: its own vertical bar held, with any button, or its content where it pans. |
 

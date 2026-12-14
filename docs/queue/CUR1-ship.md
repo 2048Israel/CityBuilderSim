@@ -21,4 +21,6 @@ review: a press held while the money reforms is refused, with a line in the inbo
 lets go of its old digits; the month's subsidies and repairs and the auction tally's faces follow the reform. From its fourth: a
 sum worked out before a reform and let go after it (a preset, a step, a quote, a shortfall, a funding gap, a staged lever) keeps the
 money it was worked out in and is refused at the purchase, the issue or the sale itself, with the same line; a loan and the build or
-the plots it pays for go through together or not at all.
+the plots it pays for go through together or not at all. From its fifth: a press held across a
+reform runs what was pressed, never what the page drew under the hand since, and says why it is refused; the map's Select every
+offer, Fit and Back work after any reform; Borrow's issue refuses a sum that is not the one it was asked for.

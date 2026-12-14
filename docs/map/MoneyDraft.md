@@ -1,4 +1,4 @@
-# MoneyDraft.java - 34 lines · 3 methods · 1 constants · model
+# MoneyDraft.java - 37 lines · 4 methods · 1 constants · model
 
 `ham/citybuildersim/MoneyDraft.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -26,8 +26,9 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 16 | 19 | **type** `public record MoneyDraft(double amount, int epoch)` | A sum of money the player can release - typed, or put there by a preset, a step, a quote, a shortfall or a funding gap - with the money's epoch (Game.moneyEpoch()) of the figures it was worked out from. |
+| 16 | 22 | **type** `public record MoneyDraft(double amount, int epoch)` | A sum of money the player can release - typed, or put there by a preset, a step, a quote, a shortfall or a funding gap - with the money's epoch (Game.moneyEpoch()) of the figures it was worked out from. |
 | 22 | 1 | `public MoneyDraft with(double to)` | The same sum's epoch with another amount: a draft cleared or replaced by what its own figures say. |
 | 25 | 3 | `public MoneyDraft plus(double by, int stepEpoch)` | This plus a step worked out in `stepEpoch`: the older epoch of the two, so a stale part makes the whole stale; nothing has no epoch to give. |
 | 30 | 4 | `public MoneyDraft less(double by, int stepEpoch)` | This less a step worked out in `stepEpoch`, never below nothing. |
+| 36 | 1 | `public MoneyDraft pressedIn(int press)` | This sum as a press lets it go: the older of its own epoch and the press's (REV-CUR1 delta 5), so a press taken before a reform is refused. |
 

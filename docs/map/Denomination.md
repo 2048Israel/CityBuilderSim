@@ -66,7 +66,7 @@
 
 **Uses:** [Currency](Currency.md) (2)
 
-**Used by (9):** [CentralDials](CentralDials.md), [DenominationCheck](DenominationCheck.md), [FinancialOwnerFinding](FinancialOwnerFinding.md), [Game](Game.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NewGameCheck](NewGameCheck.md), [PolicyScreen](PolicyScreen.md), [SavedCities](SavedCities.md), [VaultMoneysCheck](VaultMoneysCheck.md)
+**Used by (10):** [BorrowScreenCheck](BorrowScreenCheck.md), [CentralDials](CentralDials.md), [DenominationCheck](DenominationCheck.md), [FinancialOwnerFinding](FinancialOwnerFinding.md), [Game](Game.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NewGameCheck](NewGameCheck.md), [PolicyScreen](PolicyScreen.md), [SavedCities](SavedCities.md), [VaultMoneysCheck](VaultMoneysCheck.md)
 
 ## Sections
 
