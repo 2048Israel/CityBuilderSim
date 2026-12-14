@@ -757,8 +757,9 @@ public class MoneyWordsCheck {
         String tip = row != null && KeptBench.tooltipOf(row) instanceof Tooltip t ? t.getText() : "";
         check(when + ": Build's order row shows " + price + " for land",
                 text.contains(" + " + price + " of land") && !text.contains(" + " + otherPrice + " of land"), text);
+        String ground = " of ground bought for it first (" + order.landWhere() + ", ";
         check(when + ": that same order's tooltip shows " + price + " for the ground it bought",
-                tip.contains(order.landWhere()) && tip.contains(price) && !tip.contains(otherPrice), tip);
+                tip.contains(ground + price + ")") && !tip.contains(ground + otherPrice + ")"), tip);
     }
 
     /** A node and everything under it. */
