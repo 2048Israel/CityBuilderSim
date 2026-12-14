@@ -55,35 +55,3 @@ the window's width or height moves (REV-HHS1-c 4); the books are the only page t
 ## pending
 ## queued
 ## known-reds
-## from the picture
-Jerus's rule (12-13): the picture is the starting point; where the game says otherwise, the game's figures stand.
-- "They owe" (cards plus student loan) is "Owed on cards", debt(), on the tile and in the column alike: no getter
-  holds the sum; the loan has its line, and the worth takes both off.
-- The flow is the game's HouseholdFlow (the fees by part), not a five-node flow. Where the month cost more than came
-  in, its band says "Cost more than came in" and its centre "What the month cost": no getter says what paid it.
-- "Spent at the shops" is "At the shops, by head": the city's shop spending shared by head, not the household's.
-- "What they owe" is "What they have and owe": savings, shares, money abroad and bonds stand there too.
-- "Savings, net" is not drawn: put in less drawn out is no model figure. The worth is "Worth, all debts off",
-  HouseholdBooks.worth(): financialAssets() (savings, shares, money abroad, paper and bonds at their marks) less
-  debt() and the student loan.
-- "Card balance / behind" is two lines, "Hold a card balance" (the share of households holding one) and "Behind
-  on payments": each share under its own name.
-- "Interest rate" and "Interest this month" are one line, "Interest at R%", with its figure.
-- A "Full basket" line is added (subsistence()); want() is "Wanted to spend", no longer "a full basket".
-- A "Planned to spend" line is added (planned(), what of the want they could pay for). Where it held the plan below
-  the want with no bill unpaid, the line's name says so, "Planned, capped": a label, not a sentence (WRD1). For the
-  retired and those outside the families, the share of it is "Planned": their ledger keeps a plan, not a shopping bill.
-- "Surprise bills" (emergencyBill()) moves from this month's column to the middle column, beside the savings and
-  the cards: savings pay a surprise bill first, and the cards what the savings do not cover.
-- The student loan, and money abroad, the city's paper and business bonds ("BONDS AND MONEY ABROAD"), each stand
-  under their own head, under whichever column is shortest when the books open, and they stay there while the
-  books are open: a month's rows coming and going never moves them. That keeps an ordinary family's books, and a
-  well-off family's, in one frame.
-- Money abroad is valued at the rate the worth marks it at, the month's closing rate, so the holdings add up to
-  the worth's assets in a month the rate moves.
-- The switch of the flow and the statement stands on the title's line, not on a row of its own.
-- "Baskets got" is added (groceriesGot() of groceriesNeed()), and the shares' basis is named once, "Of take-home".
-- Lines at nothing are named in one line across the card. A note stands in its column where it fits two of the
-  column's lines, else across under the three.
-- A card taller than its room scrolls, and the scroller stops above the console: at 1536 x 864 (598 px of room) an
-  ordinary family's does, as the brief allows; at 958 only a ledger with every line at once does.
