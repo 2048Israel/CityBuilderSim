@@ -133,6 +133,13 @@ OTHER DUTIES. YOUR TAXES replaces THE TAKE, LAST MONTH (its bar) and THE RATES
   SectorPictureCheck SectorsViewCheck ShortSellingCheck StepsCheck TimingCheck
   ToastCheck UiSteadyCheck) and the three their names pull (CentralBankCheck,
   YoungBankCheck, BridgeMapCheck); one timing assertion soft there, MapCheck's.
+- The mends: PolicyPagesCheck whole on the laptop, all OK (1353 assertions,
+  347 s); `--fast` green; `--pick` on the box (1472 s, the box at full CPU):
+  suite OK, 41 harnesses - the pick's 38 (the 31 above and BondPremiumCheck
+  GatewayCheck HouseholdFlowCheck HungerCheck IslandNetCheck IslandRailCheck
+  PanelPagesCheck) and the three their names pull; 7 timing assertions soft
+  there, all MapCheck's. Twelve of the pick's display harnesses ran on the
+  laptop too while the box was busy, all OK.
 - The pick's scope: leaves the simulation alone (display and its checks), so
   the pick at the gate; no dry run owed past it. Review line: the tool says not
   needed (no money, saves or threading); the brief asks a stranger's review,
