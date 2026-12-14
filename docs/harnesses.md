@@ -2,7 +2,7 @@
 
 Generated 2026-12-14 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,895 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,901 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -36339,7 +36339,7 @@ _(no printed sections or labelled assertions found)_
   - L376 nopause neither pauses nor starts the game
   - L378 every other pause is %PAUSE%
 
-## PanelPagesCheck.java - 467 labelled assertions
+## PanelPagesCheck.java - 473 labelled assertions
 
 > People, Services, Infrastructure and the Land office hold in the panel: every page of the four opens beside the map at
 > the panel's width, keeps every word inside it and readable, and says the same of the city as the model does.
@@ -36357,484 +36357,490 @@ _(no printed sections or labelled assertions found)_
 
   - L330 fixture: the city is founded the 1900 way
   - L348 fixture: the city has millions of people (
-- **L460 5. Services > Health**
-  - L476 overview: the head's OFF SICK is the sick rate (Health.getSickRate())
-  - L477 overview: the head's BURIAL GROUND is the ground in months (Healthcare.monthsOfPlotsLeft(),
-  - L478 overview: the head's THE BILL is what health costs the city as spending (Healthcare.getGrossCost(),
-  - L481 overview: ...and under it the net by its sign (Healthcare.getNetCost(), \"
-  - L483 overview: the head's BACK IN FEES is the share of the cost fees cover (Healthcare.getCostRecovery(),
-  - L488 overview:
-  - L494 fixture: the month's wages and buildings differ and no fee came back
-  - L496 overview: the bill is the last line, its wages, buildings and fees the books' (Healthcare.getPayroll(), getUpkeep(), getFees()), and \"The books, wide\" is i...
-  - L502 general care: the head's ring is the served share the model gives (
-  - L506 general care: its fee is the model's (Healthcare.feeNow(GENERAL),
-  - L510 childcare: the head's companions are the model's: INFANT DEATHS Healthcare.mortalityFactor(BABY), BIRTHS Healthcare.birthFactor(), A PLACE'S FEE Healthcare.f...
-  - L515 senior care: the head's companions are the model's: SENIOR DEATHS Healthcare.mortalityFactor(SENIOR), HOMES' DRAW Migration.seniorCarePull()
-  - L520 death care: the head's big figure is the ground (
-  - L527 overview: the head's LEAST SERVED companion holds the served share of the least served care (
-  - L529 ...and it is first on the page, above the sick rate's bar
-  - L533 overview:
-  - L544 fixture: childcare's fee turns nearly everybody away, and it is the least served, in the bad tone
-  - L548 childcare: its
-  - L549 ...and the Health tab says it again, as the worst figure (\"
-  - L550 ...and no page line says there are enough places while the ring is short
-  - L552 ...and the funnel's short line says how many the fee turned away (
-  - L553 ...and the chip says the places it is short of, with the page's Build
-  - L556 overview: the thinnest care is the head's LEAST SERVED companion, in the bad tone too
-  - L561 fixture: the young town's era leaves a cause out (the influenza is nine years off)
-  - L565 wide: the table
-  - L568 wide: the TB sick show while TB kills above today's level, and the diseases of 1900 are not down
-  - L576 the rule: at 2100, with nobody dead of them, only the causes named today belong
-  - L587 fixture: three or more die of the influenza in 1909, more than of any cause this year, and it belongs to the year
-  - L589 overview: the line names the cause that killed, and counts the table's causes
-  - L592 wide: the table lists it now
-  - L598 books: \"The books, wide\" opens Health's Books sheet, and wide
-  - L601 books wide: the statement says \"
-  - L603 books wide: Treatment fees, Funeral fees and Fees collected are the model's (Healthcare.getTreatmentFees(), getFuneralFees(), getFees())
-  - L605 ...the chart is above the statement, and nothing hides behind \"details\"
-  - L607 books wide: the statement's lines are there too
-  - L608 books wide (Health)
-  - L610 books wide (Health) at
-  - L615 the old door Health > Books lands on the Books sheet
-  - L617 Health's strip has no Books tab: its pages are the five
-  - L627 fixture: every plot is taken and nobody was buried this month, so NEEDS YOU counts no months of ground and lists no plots row
-  - L629 ...and all of the dead are dealt with, so the ground's colour is the warning's, not red
-  - L631 the card: its ring is the dead dealt with, whole, says full in the warning tone, and the words say every plot is taken
-  - L634 overview: the death care card, the ground alarm and the head's BURIAL GROUND say full, not the dead dealt with
-  - L635 ...and the head's BURIAL GROUND is full, in the warning tone
-  - L637 death care: the head's figure and the notice say the ground is full
-  - L640 death care wide: the ground's figure and notice say it too
-  - L645 fixture: the ground is full and the ovens take all of the dead at
-  - L678 fixture: half of the dead have no oven and no plot
-  - L680 ...the ground's colour is red while not all of the dead are dealt with, and so is the card's ring, the share dealt with
-  - L683 overview: somebody lies unburied, so the head's UNBURIED is the model's count (Healthcare.getUnburied(),
-  - L690 fixture: Health spends nothing and takes nothing
-  - L699 fixture:
-  - L702 overview: the bill is ONE line (\"
-  - L704 books: nothing spent is ONE line (\"
-  - L706 books wide: the same one line, and no chart of costs
-- **L831 6. Services > Education**
-  - L844 the old door Education >
-  - L847 the old door Education > Books lands on the Books sheet
-  - L849 Education's strip is its three pages: no Books tab and none of Basic ladder, College, University or Professions
-  - L852 Policy > Wages has no \"The ladder\" page, and After school has the ladder
-  - L858 overview: the head's big figure is the basic ladder served (Education.basicCoverage(),
-  - L860 overview: the head's companions are the model's: DIPLOMAS Education.getNewDiplomas(), ADULTS IN CLASS getStudying(), NEW LICENCES getLicences(), TUITION IN g...
-  - L865 fixture: the three stages have prices of their own, and the dial is neither all nor nothing
-  - L869 overview:
-  - L873 overview:
-  - L876 overview: the high school's price is not every step's (each step is its own seat)
-  - L881 fixture: the subsidy is moved to a quarter, and every step says the city pays it and the household the rest
-  - L889 after school: the head's big figure counts the schools above the ladder that stand (
-  - L890 after school: the head's companions are the model's: DIPLOMA-HOLDERS Education.eligibleFor(COLLEGE), SEAT SUBSIDY getTuitionSubsidy()
-  - L894 fixture: After school has one line to each step of the ladder (
-  - L899 after school:
-  - L903 after school: no step says \"posts for graduates\" for what a school's graduates would fill
-  - L909 fixture: the founding schools' places are all there are, and they cost the city nothing
-  - L912 founding schools: no word says that no school stands, and each stage is a row with who it teaches
-  - L914 ...and the bill's figure, tuition on schools that cost nothing, is never a share come back
-  - L915 ...and the overview's money line says what those schools cost: nothing, the tuition billed and what the city forgave (Education.getFees(), getSubsidy())
-  - L918 founding schools: the books never say that no school stands, nor that a share of no cost came back, and say what those schools cost the city
-  - L920 ...and the sheet's net is a surplus here, worded so (Education.getNetCost() < 0: tuition on schools that cost nothing)
-  - L924 ...nor from Wide's own overview
-  - L935 fixture: no seat is built for any course, nobody is in class, and the Alerts raise the schools
-  - L940 no school: the head's big figure is the ladder served (
-  - L942 ...and it is the first thing on the page, above the ladder's group
-  - L943 ...and no stage of the ladder is a ring of 0%
-  - L945 schools: no school is one line, with no bar of a stage
-  - L947 schools wide: the same one line, no empty track, and the line says no school stands
-  - L950 books: no school and nothing spent is ONE line, and no picture (below the sheet's tabs: the figures row above them draws its own)
-  - L952 books wide: the same one line, and no chart of costs
-  - L955 overview: the money line is that one line (\"
-  - L959 overview: the founding schools with nothing billed yet are ONE line that says what they cost, not that no school stands
-  - L962 books: the founding schools with nothing billed yet are ONE line that says what they cost, not that no school stands, and no picture (below the sheet's tabs:...
-  - L973 fixture: three stages stand and are all served, no college stands, a college would be full and a university would not
-  - L980 overview: every stage is served, so no word says what holds the ladder up
-  - L982 overview:
-  - L986 overview: a build button for each school somebody would come to (
-  - L989 ...and each school nobody would come to is in the group's one line, as \"nobody\"
-  - L991 schools: every stage is served, so it does not say it is held up
-  - L993 schools wide: nor does the wide page
-  - L994 schools wide: ...and its table marks no stage, the narrowest neither (amber whatever it served, until UX17)
-  - L1003 after school: the college somebody would come to has its Build and says how many would come (CityNeeds.wouldCome(),
-  - L1006 after school: the college's graduates are \"
-  - L1008 after school: the university, which nobody would come to, says so and has no Build in its rung
-  - L1009 after school: each school that stands nowhere and nobody would come to says it is not built, once (
-  - L1011 after school: the seat's price stands once to a step with a course
-  - L1013 after school wide: the same rungs, the college's Build and the university's none (and the page's own head Build besides)
-  - L1021 books wide: the statement says \"
-  - L1023 books wide: Gross cost, Tuition collected and the net are the model's (Education.getGrossCost(), getFees(), getNetCost())
-  - L1025 ...the chart is above the statement, and nothing hides behind \"details\"
-  - L1026 books wide: the statement's lines are there too
-  - L1027 fixture: the city forgave some of the tuition, and the sheet is wide
-  - L1029 books wide: the \"tuition back\" bar holds only the households' share (Education.getFees(),
-  - L1032 books wide (Education)
-  - L1034 books wide (Education) at
-  - L1047 overview: with the books at a bill of
-  - L1050 overview: ...and the money group's own figure is the net in the money's sign (Education.getNetCost(),
-  - L1053 books wide: with those books the sheet's net is worded by its sign (
-  - L1056 books wide: ...and its bar says \"
-  - L1060 fixture: both signs were met, a net cost and a net surplus
-  - L1069 fixture: a college stands
-  - L1070 overview: the college is no row of the unbuilt schools any more, and the one line of those nobody would come to does not name it
-  - L1074 after school: a college that stands says built, with no Build and no \"would come\"
-  - L1075 after school: the schools nobody built and nobody would come to are the model's (
-  - L1079 fixture: the high schools are gone, and the narrowest stage is the high school, short
-  - L1083 overview: a stage is short, so the head's sentence names the stage that holds the ladder up
-  - L1085 overview: ...and the alarm names it, in its seats against who it has to teach, with its Build
-  - L1088 schools: ...and the stages' heading says it (\"
-  - L1090 schools wide: ...and the wide page
-  - L1092 schools wide: ...and its table has the narrowest stage in its verdict's colour, the schools' circle's (
-- **L1158 7. Services > Utilities**
-  - L1167 a month's unserved energy is never a red 0: under half a MWh it is its kWh
-  - L1169 fixture: NEEDS YOU lists the streets short, a need that is not the utilities' own
-  - L1170 the Utilities dot is its power's and water's own level (
-  - L1172 ...and its four figures are the power, the water, what the grid left unserved and what they earn: no road
-  - L1176 Utilities' strip is its three pages: no Books tab
-  - L1179 the old door Utilities > Books lands on the Books sheet
-  - L1195 overview: the head's POWER DELIVERED is the share of the load asked that the month delivered (UtilitiesHandler.getEnergyRatio(),
-  - L1197 overview: the head's POWER is the served share the model gives at the peak (CityNeeds' POWER row,
-  - L1199 overview: the head's WATER is the served share the model gives (CityNeeds' WATER row,
-  - L1201 overview: the head's UNSERVED is the month's unserved energy (UtilitiesHandler.getUnservedKwh(),
-  - L1203 overview: the head's THEY EARN is what the two plants net together (ServicesManager.getServiceNetIncome(),
-  - L1207 power: the head's PLANTS is what the plants make now (UtilitiesHandler.getProduction(),
-  - L1210 power: what power earns is the book's: sales getElectricityRevenue() (
-  - L1214 water: the head's MADE is what the works make now (UtilitiesHandler.getWaterProduction(),
-  - L1218 water: what water earns is the book's: sales getWaterRevenue() (
-  - L1224 books: \"The books, wide\" opens Utilities' Books sheet, and wide
-  - L1227 books: the statement says \"
-  - L1229 books: the bars are named the same in every town (water: costs, never water: wages), and the sum of both is written
-  - L1232 books: power that bills load and sells nothing says why (
-  - L1233 books wide (Utilities)
-  - L1235 books wide (Utilities) at
-  - L1241 books wide: the same lines, the sum of both, and no roads' upkeep
-  - L1253 fixture: the dispatch left load unserved, and the month delivered
-  - L1258 fixture: the peak hour's share is another than the month's
-  - L1259 the POWER row's verdict is the smaller of the two, red under half of it, and the Utilities page's ring, dot and the sidebar's circle are its colour (
-  - L1263 the ring is the smaller of the peak hour's share and the share delivered (
-  - L1264 ...its words never say \"enough\", and name the share delivered once
-  - L1266 the Utilities dot says it too
-  - L1270 overview: the head's POWER is that ring, its words are the story's (the card says them), and the head's figure is not green over a short power
-  - L1273 ...and the head's UNSERVED is red (
-  - L1276 ...and the head's sentence says how much of the load asked was delivered (UtilitiesHandler.getEnergyRatio(), getUnservedKwh()), as the card does
-  - L1278 overview wide: the same story - the head, the card's words, no \"enough\" over the power
-- **L1294 7b. Services > Utilities: power sold to the city's own water works is one internal transfer**
-  - L1298 fixture: in the young town the water works pay the power's nothing
-  - L1300 books with no sale to the water works: no line of internal transfer, in either book or together
-  - L1302 overview with no sale to the water works: the money line says no transfer
-  - L1310 fixture: the grid is priced and twelve water works draw power, so the water's books paid the power's
-  - L1312 the books' nets carry it (power's gains it, water's loses it) and together they are the services' net (getElectricityIncome() + getWaterIncome() = getService...
-  - L1316 UtilitiesHandler.getPowerNetOutside() is the power's net less the payment (
-  - L1322 books: each book leads with its outside figure: power's is its net less the payment (
-  - L1324 ...and the nets that carry the payment (
-  - L1327 books: the transfer is ONE line in the power's book (
-  - L1330 books, both together: the transfer is +
-  - L1333 books, both together: the net is the services' net (
-  - L1335 books wide (Utilities, with the transfer)
-  - L1337 books wide (Utilities, with the transfer) at
-  - L1344 overview: the money line says each plant's outside net, the sale as an internal transfer worth
-  - L1345 overview: the head's THEY EARN is the services' net (
-  - L1347 power: its earnings lead with the outside figure (
-  - L1349 power: its wages are the book's (UtilitiesHandler.getElectricityPayroll(),
-  - L1351 water: its wages are the book's (UtilitiesHandler.getWaterPayroll(),
-  - L1352 water: its earnings lead with the outside figure (
-- **L1373 8. Services > Safety**
-  - L1385 fixture: the crime is above Canada's rate and under the step the Alerts raise it red at
-  - L1387 the crime figure is not green over Canada's rate: it is the warning tone, from the model's own comparison (level
-  - L1390 fixture: somebody was caught and not held, to the whole person (
-  - L1391 caught and not held is the warning tone, and the Safety dot is not green for it
-  - L1395 the page's crime and cells are the rows' verdicts (
-  - L1401 Safety's strip is its one page: no Police, Prisons or Books tab
-  - L1405 the old door Safety >
-  - L1408 the old door Safety > Books lands on the Books sheet
-  - L1413 overview: the head's big figure is the month's crimes (Crime.getCrimes(),
-  - L1417 overview: the head's POLICE COVER is the month's coverage (Crime.getCoverage(),
-  - L1420 overview: the head's TAKEN OFF is what the police take off the crimes with none (1 - Crime.getCrimes() / crimesWithoutPolice(),
-  - L1423 overview: the head's IN PRISON is the prisoners (Crime.prisoners(),
-  - L1425 overview: the head's THE BILL is what safety costs the city as spending (Crime.getGrossCost(),
-  - L1428 overview: the police group's head says the cover (
-  - L1430 overview: the police group's chips are the crimes with none and with these police (Crime.crimesWithoutPolice(), getCrimes())
-  - L1432 overview: what it did - the tiles are the violent, killed and property crimes (Crime.getViolent(), getKilled(), getProperty()) and the chips the caught and t...
-  - L1438 ...no fraction of a person on the page, and the reasons at nothing (
-  - L1442 fixture: the officers of the month's crime (
-  - L1447 the officers on shift are the month's
-  - L1454 fixture: no prison stands
-  - L1458 overview: no prison stands: the page says it once, in the alarm that counts the caught let go (
-  - L1462 overview wide: the same one alarm and no chart of zeros
-  - L1467 fixture: officers are on shift and the police cost nothing
-  - L1469 the founding constabulary's words stand while the police cost 0 and officers are on shift, in the police group
-  - L1472 fixture: no police station and no prison stands
-  - L1474 overview: nothing spent is the bill's ONE line, with the constabulary said in it
-  - L1476 books: \"The books, wide\" opens Safety's Books sheet, and wide
-  - L1477 books: no police station and no prison is ONE line, with the constabulary said in it, and no chart
-  - L1479 ...and the figures row says the founding officers (
-  - L1480 ...and what crime took is still there, with no click
-  - L1482 books: the statement says \"
-  - L1484 books wide (Safety)
-  - L1486 books wide (Safety) at
-  - L1496 fixture: one more station would raise the cover and take crime off (
-  - L1497 police: the forecast's words are Crime.oneMoreStation()'s figures (
-  - L1499 police: the forecast is the chip \"
-  - L1503 police wide: the chip is on the page too, once, beside a Build button
-  - L1513 fixture: a police station stands and the police cost something
-  - L1514 the founding constabulary's words are gone while the police cost something (
-  - L1517 overview: the founding constabulary is said nowhere while the police cost something, and the bill is the police's and the prisons' (
-  - L1519 overview: with a station paid, the head's THE BILL is what safety costs (Crime.getGrossCost(),
-  - L1521 books: what crime took is the crime's, and something was taken (Crime.getStolenFromHouseholds()
-  - L1524 books: the police cost is a chart and its lines, and nothing of a constabulary not on the payroll
-  - L1527 books: what it costs is the books' (BuildingManager.getSafetyPayroll(POLICE)
-  - L1532 books: the statement says \"
-  - L1534 books wide: the same
-  - L1544 fixture: far more cells stand than the caught need (
-  - L1547 overview: the cells and the cells needed are one supply bar, and the page says the spare (
-  - L1550 overview wide: the spare is said too
-- **L1593 9. Infrastructure > Roads, Transit: the four modes**
-  - L1603 fixture: the road holds traffic back (flow
-  - L1606 frame: the walk has four pages, Roads, Transit, Freight and Ports, and no Books
-  - L1608 ...the five tiles are gone: no figures row and none of their labels
-  - L1610 ...the Roads chip carries the flow
-  - L1612 fixture: no transit stands, none rides and none is on site
-  - L1614 ...the Transit chip says none, muted, and that nobody rides
-  - L1617 ...the Freight chip says the tonnes a month moved (
-  - L1618 ...the Ports chip says its berths' use or none (
-  - L1623 roads: the alarm says \"
-  - L1626 ...it is above the curve, the bar and the three ways
-  - L1630 the streets short are an alert: Alerts raises STREETS while NEEDS YOU lists them short (
-  - L1631 roads: the trips with nothing in them are ONE line naming them, no empty track
-  - L1633 ...what is on the road is one bar: \"On the road\", each stream with its trips
-  - L1637 ...the three ways: more road, a tram line and the railway, each with its words
-  - L1638 ...two Build buttons, one for the streets and one for the line
-  - L1639 ...the railway says
-  - L1644 ...the cost line is ONE line:
-  - L1647 roads wide: the same alarm once, the trips against the room, no tile
-  - L1649 ...the trips with nothing are one line, not empty tracks
-  - L1651 roads wide: the head's Build for it and the two choices' say \"
-  - L1653 ...the old statement is a fold at the foot, and the cost line is there once
-  - L1655 the Spending door is the cost line's: it opens Government's Spending
-  - L1660 no highway: the page does not speak of two flows
-  - L1668 fixture: with a highway the streets' flow (
-  - L1687 fixture: road works are on site (
-  - L1689 roads: the works on site are written at the body's size (
-  - L1695 transit: no line stands is exactly ONE line, and the one build button
-  - L1696 ...under the chips: the Transit chip says nobody rides above it
-  - L1697 ...no fare dial, no \"what it would do\" of zeros, no ladder, no net of $0, no ceilings
-  - L1700 transit wide: the same one line, no dial, no zeros
-  - L1704 the Transit chip is a door: it opens the page
-  - L1705 open(\"Books\") lands on Roads: Books is not a page any more
-  - L1706 ...and Transit is a page of the four
-  - L1712 fixture: the roads cost an upkeep (
-  - L1713 roads: the cost line says the upkeep
-  - L1718 fixture: a transit line is on site and none stands yet
-  - L1720 transit: with a line on site the fare's dial is there
-  - L1725 fixture: transit stands (
-  - L1733 transit: the ceiling that binds is on top, at the riders it holds them to (
-  - L1735 ...the commute is one bar with each reason's figure the model's: ride
-  - L1740 ...driving, the riders would add
-  - L1742 ...the three ceilings are lines with the lowest lit once,
-  - L1746 transit: the fare's dial is there once there is something to ride
-  - L1747 ...the cost line is ONE line: the bill
-  - L1750 ...no fare multiplier or old books' lines: no \"Drivers and crews\", no \"ALL TOGETHER\"
-  - L1752 ...the ride is written in today's money (
-  - L1757 ...whatever the price level has drifted to (x30698), no multiplier is drawn
-  - L1759 transit wide: the same page - the binding ceiling, the commute, the ceilings with their lifts, the fare's dial, one cost line, no multiplier
-  - L1772 fixture: a terminal stands and costs an upkeep (
-  - L1773 the model's sum is its parts: fares + dues - roads - transit - ports
-  - L1777 ports: the chip says the berths' use
-- **L1852 10. Infrastructure > Freight, Ports: the one Freight page and the Ports**
-  - L1862 fixture: the town has goods it can move (
-  - L1871 fixture: the model's dearest good to move adds
-  - L1879 fixture: no depot stands (
-  - L1948 the door \"
-  - L1954 openDivision(
-  - L1955 ...with the carrier's card, the trucks and the railway on it
-  - L1957 open(\"The railway\") is the Freight page
-  - L1959 openDivision(Ports) lands on the Ports page
-  - L1975 fixture: the trucks reach
-  - L1976 freight at
-  - L1980 fixture: the Freight circle was amber and red
-  - L1991 fixture: a Truck Depot stands (
-  - L1992 freight with a depot: the trucks' line says
-  - L1996 fixture: no sea terminal stands
-  - L2012 fixture: a terminal is on site and none stands
-  - L2030 fixture: 5,000 t of
-  - L2046 fixture: a Bulk Terminal stands with room for a month's tonnes (
-  - L2054 fixture: the
-  - L2097 the door \"
-- **L2172 11. People**
-  - L2181 fixture: the town has an orphan, and Household money has their row
-  - L2187 the orphans' row says what they got as the model has it (
-  - L2189 a share of a basket keeps its zero, nothing is no basket, and a share too small for two places is said in words
-  - L2250 fixture: the town has alarms (
-  - L2351 fixture: the month's draw has been struck
-  - L2392 people: the EI dial's door opens Policy > Promises > Out of work
-  - L2398 household money: says what the orphans got at the sale, in the page's words (
-  - L2408 people wide: the fold today-
-  - L2415 people wide: each of the seven figures is on the page with its label and the model's figure, in the fold today-vitals
-  - L2417 people wide: the three tables' links stand on one line, in the fold today-work
-  - L2420 people wide: the formula \"
-  - L2428 people wide: the pool's small lines are
-  - L2429 people wide with every fold open
-  - L2440 fixture: every plot is taken
-  - L2471 fixture: the 1900 city has a red alarm and amber ones (
-  - L2538 dock:
-- **L2764 12. Household money**
-  - L2773 fixture: the town has working households, retired rows and rows outside the families
-  - L2776 fixture: some kind outside the families goes hungry or lives on savings, and a pay tier has no earners
-  - L2783 icons: every FamilyStructure value has a non-null, non-empty icon from Icons.ofShape
-  - L2784 icons: every PayTier value has a non-null, non-empty icon from Icons.ofTier
-  - L2915 fixture: the matrix has a retired cell to click
-  - L2944 fixture: the town charges the care and school fees, and these parts as well:
-  - L3028 fixture: taxes at their highest leave a kind of working household in the red
-- **L3081 12b. A household's books docked beside the panel (HHS1)**
-  - L3091 fixture: the most common household (
-  - L3102 dock: a click on
-  - L3104 dock: ...the list stays where it was scrolled, a third of its way down: the words in its window stand where they stood on screen
-  - L3106 dock: ...and the open cell is outlined
-  - L3108 dock: another cell,
-  - L3111 dock: the same cell clicked again closes them: nothing docked, the list where it was
-  - L3129 dock at
-  - L3134 dock at
-  - L3135 dock at
-  - L3136 dock at
-  - L3140 dock at
-  - L3147 dock: the books of
-  - L3148 household money with a tier's books open in the dock
-  - L3152 dock: the books of
-  - L3156 dock: the books of
-  - L3159 household money with
-  - L3162 fixture: the family's books (
-  - L3168 dock: the books' × (\"
-  - L3180 dock: the books of
-  - L3181 household money with
-  - L3183 dock: ...the books' type is
-  - L3189 dock: \"The statement\" of
-  - L3190 household money with
-  - L3192 dock: ...and on \"The statement\" too the books are in one frame, no scrolling (REV-HHS1 6: the half switched to, not the flow alone)
-  - L3196 dock: ...the statement's two columns: no words over words, none cut, none past the dock's sides, none under
-  - L3211 dock: the basket is the basket: \"
-  - L3213 dock: \"
-  - L3217 dock: the shopping beside them is the statement's, a head's share of the city's (statementFor().shopping(),
-  - L3219 dock: the four figures on top are the model's: take-home (disposable(),
-  - L3224 dock: no line nets what was put in and drawn out: no \"Added this month\" or \"Drawn this month\" (REV-HHS1 2)
-  - L3228 dock: what one of them is worth is a line, \"
-  - L3232 dock: \"
-  - L3235 dock: no note says nothing funds a plan below the want, or that the basket was not bought (REV-HHS1 4)
-  - L3237 dock: the shares name their basis once, with its figure: \"
-  - L3242 accounts: the statement's tax splits by its tier's own rows: wageTaxOf() is rowTax's part of tax() (
-- **L3332 12c. The fullest ledger, docked (REV-HHS1 1, 6, 7)**
-  - L3364 fixture: the fullest ledger's tier has all eight fee parts over $10 a household (
-  - L3374 holdings: paperValue() and bondsValue() are a fifth of the face at a ratio of a fifth, sharesValue() each company's shareValue() summed, stakeIn() the shares...
-  - L3384 fixture: ...and its month cost more than came in: the flow draws the short band (HouseholdFlow.SHORT)
-  - L3396 fullest at
-  - L3398 fullest at
-  - L3401 fullest at
-  - L3403 fullest at
-  - L3411 fullest drawn at the dock's least width (
-  - L3418 fullest at
-  - L3420 fullest at
-  - L3422 fullest at
-  - L3424 fullest at
-  - L3425 fullest at
-- **L3484 12d. An ordinary family, docked: one frame (REV-HHS1 delta 2's 3)**
-  - L3506 fixture: the ordinary family's tier has seven fee parts over $10 a household, all but the parking (
-  - L3509 holdings: with nothing abroad, no paper and no bonds, financialAssets() is the savings and sharesValue(), the books' shares, to the cent (REV-HHS1 delta 2's 1)
-  - L3520 ordinary at
-  - L3522 ordinary at
-  - L3524 ordinary at
-  - L3525 ordinary at
-  - L3528 ordinary at
-  - L3530 ordinary at
+- **L473 5. Services > Health**
+  - L489 overview: the head's OFF SICK is the sick rate (Health.getSickRate())
+  - L490 overview: the head's BURIAL GROUND is the ground in months (Healthcare.monthsOfPlotsLeft(),
+  - L491 overview: the head's THE BILL is what health costs the city as spending (Healthcare.getGrossCost(),
+  - L494 overview: ...and under it the net by its sign (Healthcare.getNetCost(), \"
+  - L496 overview: the head's BACK IN FEES is the share of the cost fees cover (Healthcare.getCostRecovery(),
+  - L501 overview:
+  - L507 fixture: the month's wages and buildings differ and no fee came back
+  - L509 overview: the bill is the last line, its wages, buildings and fees the books' (Healthcare.getPayroll(), getUpkeep(), getFees()), and \"The books, wide\" is i...
+  - L515 general care: the head's ring is the served share the model gives (
+  - L519 general care: its fee is the model's (Healthcare.feeNow(GENERAL),
+  - L523 childcare: the head's companions are the model's: INFANT DEATHS Healthcare.mortalityFactor(BABY), BIRTHS Healthcare.birthFactor(), A PLACE'S FEE Healthcare.f...
+  - L528 senior care: the head's companions are the model's: SENIOR DEATHS Healthcare.mortalityFactor(SENIOR), HOMES' DRAW Migration.seniorCarePull()
+  - L533 death care: the head's big figure is the ground (
+  - L540 overview: the head's LEAST SERVED companion holds the served share of the least served care (
+  - L542 ...and it is first on the page, above the sick rate's bar
+  - L546 overview:
+  - L557 fixture: childcare's fee turns nearly everybody away, and it is the least served, in the bad tone
+  - L561 childcare: its
+  - L562 ...and the Health tab says it again, as the worst figure (\"
+  - L563 ...and no page line says there are enough places while the ring is short
+  - L565 ...and the funnel's short line says how many the fee turned away (
+  - L566 ...and the chip says the places it is short of, with the page's Build
+  - L569 overview: the thinnest care is the head's LEAST SERVED companion, in the bad tone too
+  - L574 fixture: the young town's era leaves a cause out (the influenza is nine years off)
+  - L578 wide: the table
+  - L581 wide: the TB sick show while TB kills above today's level, and the diseases of 1900 are not down
+  - L589 the rule: at 2100, with nobody dead of them, only the causes named today belong
+  - L600 fixture: three or more die of the influenza in 1909, more than of any cause this year, and it belongs to the year
+  - L602 overview: the line names the cause that killed, and counts the table's causes
+  - L605 wide: the table lists it now
+  - L611 books: \"The books, wide\" opens Health's Books sheet, and wide
+  - L614 books wide: the statement says \"
+  - L616 books wide: Treatment fees, Funeral fees and Fees collected are the model's (Healthcare.getTreatmentFees(), getFuneralFees(), getFees())
+  - L618 ...the chart is above the statement, and nothing hides behind \"details\"
+  - L620 books wide: the statement's lines are there too
+  - L621 books wide (Health)
+  - L623 books wide (Health) at
+  - L628 the old door Health > Books lands on the Books sheet
+  - L630 Health's strip has no Books tab: its pages are the five
+  - L640 fixture: every plot is taken and nobody was buried this month, so NEEDS YOU counts no months of ground and lists no plots row
+  - L642 ...and all of the dead are dealt with, so the ground's colour is the warning's, not red
+  - L644 the card: its ring is the dead dealt with, whole, says full in the warning tone, and the words say every plot is taken
+  - L647 overview: the death care card, the ground alarm and the head's BURIAL GROUND say full, not the dead dealt with
+  - L648 ...and the head's BURIAL GROUND is full, in the warning tone
+  - L650 death care: the head's figure and the notice say the ground is full
+  - L653 death care wide: the ground's figure and notice say it too
+  - L658 fixture: the ground is full and the ovens take all of the dead at
+  - L691 fixture: half of the dead have no oven and no plot
+  - L693 ...the ground's colour is red while not all of the dead are dealt with, and so is the card's ring, the share dealt with
+  - L696 overview: somebody lies unburied, so the head's UNBURIED is the model's count (Healthcare.getUnburied(),
+  - L703 fixture: Health spends nothing and takes nothing
+  - L712 fixture:
+  - L715 overview: the bill is ONE line (\"
+  - L717 books: nothing spent is ONE line (\"
+  - L719 books wide: the same one line, and no chart of costs
+- **L844 6. Services > Education**
+  - L857 the old door Education >
+  - L860 the old door Education > Books lands on the Books sheet
+  - L862 Education's strip is its three pages: no Books tab and none of Basic ladder, College, University or Professions
+  - L865 Policy > Wages has no \"The ladder\" page, and After school has the ladder
+  - L871 overview: the head's big figure is the basic ladder served (Education.basicCoverage(),
+  - L873 overview: the head's companions are the model's: DIPLOMAS Education.getNewDiplomas(), ADULTS IN CLASS getStudying(), NEW LICENCES getLicences(), TUITION IN g...
+  - L878 fixture: the three stages have prices of their own, and the dial is neither all nor nothing
+  - L882 overview:
+  - L886 overview:
+  - L889 overview: the high school's price is not every step's (each step is its own seat)
+  - L894 fixture: the subsidy is moved to a quarter, and every step says the city pays it and the household the rest
+  - L902 after school: the head's big figure counts the schools above the ladder that stand (
+  - L903 after school: the head's companions are the model's: DIPLOMA-HOLDERS Education.eligibleFor(COLLEGE), SEAT SUBSIDY getTuitionSubsidy()
+  - L907 fixture: After school has one line to each step of the ladder (
+  - L912 after school:
+  - L916 after school: no step says \"posts for graduates\" for what a school's graduates would fill
+  - L922 fixture: the founding schools' places are all there are, and they cost the city nothing
+  - L925 founding schools: no word says that no school stands, and each stage is a row with who it teaches
+  - L927 ...and the bill's figure, tuition on schools that cost nothing, is never a share come back
+  - L928 ...and the overview's money line says what those schools cost: nothing, the tuition billed and what the city forgave (Education.getFees(), getSubsidy())
+  - L931 founding schools: the books never say that no school stands, nor that a share of no cost came back, and say what those schools cost the city
+  - L933 ...and the sheet's net is a surplus here, worded so (Education.getNetCost() < 0: tuition on schools that cost nothing)
+  - L937 ...nor from Wide's own overview
+  - L948 fixture: no seat is built for any course, nobody is in class, and the Alerts raise the schools
+  - L953 no school: the head's big figure is the ladder served (
+  - L955 ...and it is the first thing on the page, above the ladder's group
+  - L956 ...and no stage of the ladder is a ring of 0%
+  - L958 schools: no school is one line, with no bar of a stage
+  - L960 schools wide: the same one line, no empty track, and the line says no school stands
+  - L963 books: no school and nothing spent is ONE line, and no picture (below the sheet's tabs: the figures row above them draws its own)
+  - L965 books wide: the same one line, and no chart of costs
+  - L968 overview: the money line is that one line (\"
+  - L972 overview: the founding schools with nothing billed yet are ONE line that says what they cost, not that no school stands
+  - L975 books: the founding schools with nothing billed yet are ONE line that says what they cost, not that no school stands, and no picture (below the sheet's tabs:...
+  - L986 fixture: three stages stand and are all served, no college stands, a college would be full and a university would not
+  - L993 overview: every stage is served, so no word says what holds the ladder up
+  - L995 overview:
+  - L999 overview: a build button for each school somebody would come to (
+  - L1002 ...and each school nobody would come to is in the group's one line, as \"nobody\"
+  - L1004 schools: every stage is served, so it does not say it is held up
+  - L1006 schools wide: nor does the wide page
+  - L1007 schools wide: ...and its table marks no stage, the narrowest neither (amber whatever it served, until UX17)
+  - L1016 after school: the college somebody would come to has its Build and says how many would come (CityNeeds.wouldCome(),
+  - L1019 after school: the college's graduates are \"
+  - L1021 after school: the university, which nobody would come to, says so and has no Build in its rung
+  - L1022 after school: each school that stands nowhere and nobody would come to says it is not built, once (
+  - L1024 after school: the seat's price stands once to a step with a course
+  - L1026 after school wide: the same rungs, the college's Build and the university's none (and the page's own head Build besides)
+  - L1034 books wide: the statement says \"
+  - L1036 books wide: Gross cost, Tuition collected and the net are the model's (Education.getGrossCost(), getFees(), getNetCost())
+  - L1038 ...the chart is above the statement, and nothing hides behind \"details\"
+  - L1039 books wide: the statement's lines are there too
+  - L1040 fixture: the city forgave some of the tuition, and the sheet is wide
+  - L1042 books wide: the \"tuition back\" bar holds only the households' share (Education.getFees(),
+  - L1045 books wide (Education)
+  - L1047 books wide (Education) at
+  - L1060 overview: with the books at a bill of
+  - L1063 overview: ...and the money group's own figure is the net in the money's sign (Education.getNetCost(),
+  - L1066 books wide: with those books the sheet's net is worded by its sign (
+  - L1069 books wide: ...and its bar says \"
+  - L1073 fixture: both signs were met, a net cost and a net surplus
+  - L1082 fixture: a college stands
+  - L1083 overview: the college is no row of the unbuilt schools any more, and the one line of those nobody would come to does not name it
+  - L1087 after school: a college that stands says built, with no Build and no \"would come\"
+  - L1088 after school: the schools nobody built and nobody would come to are the model's (
+  - L1092 fixture: the high schools are gone, and the narrowest stage is the high school, short
+  - L1096 overview: a stage is short, so the head's sentence names the stage that holds the ladder up
+  - L1098 overview: ...and the alarm names it, in its seats against who it has to teach, with its Build
+  - L1101 schools: ...and the stages' heading says it (\"
+  - L1103 schools wide: ...and the wide page
+  - L1105 schools wide: ...and its table has the narrowest stage in its verdict's colour, the schools' circle's (
+- **L1171 7. Services > Utilities**
+  - L1180 a month's unserved energy is never a red 0: under half a MWh it is its kWh
+  - L1182 fixture: NEEDS YOU lists the streets short, a need that is not the utilities' own
+  - L1183 the Utilities dot is its power's and water's own level (
+  - L1185 ...and its four figures are the power, the water, what the grid left unserved and what they earn: no road
+  - L1189 Utilities' strip is its three pages: no Books tab
+  - L1192 the old door Utilities > Books lands on the Books sheet
+  - L1208 overview: the head's POWER DELIVERED is the share of the load asked that the month delivered (UtilitiesHandler.getEnergyRatio(),
+  - L1210 overview: the head's POWER is the served share the model gives at the peak (CityNeeds' POWER row,
+  - L1212 overview: the head's WATER is the served share the model gives (CityNeeds' WATER row,
+  - L1214 overview: the head's UNSERVED is the month's unserved energy (UtilitiesHandler.getUnservedKwh(),
+  - L1216 overview: the head's THEY EARN is what the two plants net together (ServicesManager.getServiceNetIncome(),
+  - L1220 power: the head's PLANTS is what the plants make now (UtilitiesHandler.getProduction(),
+  - L1223 power: what power earns is the book's: sales getElectricityRevenue() (
+  - L1227 water: the head's MADE is what the works make now (UtilitiesHandler.getWaterProduction(),
+  - L1231 water: what water earns is the book's: sales getWaterRevenue() (
+  - L1237 books: \"The books, wide\" opens Utilities' Books sheet, and wide
+  - L1240 books: the statement says \"
+  - L1242 books: the bars are named the same in every town (water: costs, never water: wages), and the sum of both is written
+  - L1245 books: power that bills load and sells nothing says why (
+  - L1246 books wide (Utilities)
+  - L1248 books wide (Utilities) at
+  - L1254 books wide: the same lines, the sum of both, and no roads' upkeep
+  - L1266 fixture: the dispatch left load unserved, and the month delivered
+  - L1271 fixture: the peak hour's share is another than the month's
+  - L1272 the POWER row's verdict is the smaller of the two, red under half of it, and the Utilities page's ring, dot and the sidebar's circle are its colour (
+  - L1276 the ring is the smaller of the peak hour's share and the share delivered (
+  - L1277 ...its words never say \"enough\", and name the share delivered once
+  - L1279 the Utilities dot says it too
+  - L1283 overview: the head's POWER is that ring, its words are the story's (the card says them), and the head's figure is not green over a short power
+  - L1286 ...and the head's UNSERVED is red (
+  - L1289 ...and the head's sentence says how much of the load asked was delivered (UtilitiesHandler.getEnergyRatio(), getUnservedKwh()), as the card does
+  - L1291 overview wide: the same story - the head, the card's words, no \"enough\" over the power
+- **L1307 7b. Services > Utilities: power sold to the city's own water works is one internal transfer**
+  - L1311 fixture: in the young town the water works pay the power's nothing
+  - L1313 books with no sale to the water works: no line of internal transfer, in either book or together
+  - L1315 overview with no sale to the water works: the money line says no transfer
+  - L1323 fixture: the grid is priced and twelve water works draw power, so the water's books paid the power's
+  - L1325 the books' nets carry it (power's gains it, water's loses it) and together they are the services' net (getElectricityIncome() + getWaterIncome() = getService...
+  - L1329 UtilitiesHandler.getPowerNetOutside() is the power's net less the payment (
+  - L1335 books: each book leads with its outside figure: power's is its net less the payment (
+  - L1337 ...and the nets that carry the payment (
+  - L1340 books: the transfer is ONE line in the power's book (
+  - L1343 books, both together: the transfer is +
+  - L1346 books, both together: the net is the services' net (
+  - L1348 books wide (Utilities, with the transfer)
+  - L1350 books wide (Utilities, with the transfer) at
+  - L1357 overview: the money line says each plant's outside net, the sale as an internal transfer worth
+  - L1358 overview: the head's THEY EARN is the services' net (
+  - L1360 power: its earnings lead with the outside figure (
+  - L1362 power: its wages are the book's (UtilitiesHandler.getElectricityPayroll(),
+  - L1364 water: its wages are the book's (UtilitiesHandler.getWaterPayroll(),
+  - L1365 water: its earnings lead with the outside figure (
+- **L1386 8. Services > Safety**
+  - L1398 fixture: the crime is above Canada's rate and under the step the Alerts raise it red at
+  - L1400 the crime figure is not green over Canada's rate: it is the warning tone, from the model's own comparison (level
+  - L1403 fixture: somebody was caught and not held, to the whole person (
+  - L1404 caught and not held is the warning tone, and the Safety dot is not green for it
+  - L1408 the page's crime and cells are the rows' verdicts (
+  - L1414 Safety's strip is its one page: no Police, Prisons or Books tab
+  - L1418 the old door Safety >
+  - L1421 the old door Safety > Books lands on the Books sheet
+  - L1426 overview: the head's big figure is the month's crimes (Crime.getCrimes(),
+  - L1430 overview: the head's POLICE COVER is the month's coverage (Crime.getCoverage(),
+  - L1433 overview: the head's TAKEN OFF is what the police take off the crimes with none (1 - Crime.getCrimes() / crimesWithoutPolice(),
+  - L1436 overview: the head's IN PRISON is the prisoners (Crime.prisoners(),
+  - L1438 overview: the head's THE BILL is what safety costs the city as spending (Crime.getGrossCost(),
+  - L1441 overview: the police group's head says the cover (
+  - L1443 overview: the police group's chips are the crimes with none and with these police (Crime.crimesWithoutPolice(), getCrimes())
+  - L1445 overview: what it did - the tiles are the violent, killed and property crimes (Crime.getViolent(), getKilled(), getProperty()) and the chips the caught and t...
+  - L1451 ...no fraction of a person on the page, and the reasons at nothing (
+  - L1455 fixture: the officers of the month's crime (
+  - L1460 the officers on shift are the month's
+  - L1467 fixture: no prison stands
+  - L1471 overview: no prison stands: the page says it once, in the alarm that counts the caught let go (
+  - L1475 overview wide: the same one alarm and no chart of zeros
+  - L1480 fixture: officers are on shift and the police cost nothing
+  - L1482 the founding constabulary's words stand while the police cost 0 and officers are on shift, in the police group
+  - L1485 fixture: no police station and no prison stands
+  - L1487 overview: nothing spent is the bill's ONE line, with the constabulary said in it
+  - L1489 books: \"The books, wide\" opens Safety's Books sheet, and wide
+  - L1490 books: no police station and no prison is ONE line, with the constabulary said in it, and no chart
+  - L1492 ...and the figures row says the founding officers (
+  - L1493 ...and what crime took is still there, with no click
+  - L1495 books: the statement says \"
+  - L1497 books wide (Safety)
+  - L1499 books wide (Safety) at
+  - L1509 fixture: one more station would raise the cover and take crime off (
+  - L1510 police: the forecast's words are Crime.oneMoreStation()'s figures (
+  - L1512 police: the forecast is the chip \"
+  - L1516 police wide: the chip is on the page too, once, beside a Build button
+  - L1526 fixture: a police station stands and the police cost something
+  - L1527 the founding constabulary's words are gone while the police cost something (
+  - L1530 overview: the founding constabulary is said nowhere while the police cost something, and the bill is the police's and the prisons' (
+  - L1532 overview: with a station paid, the head's THE BILL is what safety costs (Crime.getGrossCost(),
+  - L1534 books: what crime took is the crime's, and something was taken (Crime.getStolenFromHouseholds()
+  - L1537 books: the police cost is a chart and its lines, and nothing of a constabulary not on the payroll
+  - L1540 books: what it costs is the books' (BuildingManager.getSafetyPayroll(POLICE)
+  - L1545 books: the statement says \"
+  - L1547 books wide: the same
+  - L1557 fixture: far more cells stand than the caught need (
+  - L1560 overview: the cells and the cells needed are one supply bar, and the page says the spare (
+  - L1563 overview wide: the spare is said too
+- **L1606 9. Infrastructure > Roads, Transit: the four modes**
+  - L1616 fixture: the road holds traffic back (flow
+  - L1619 frame: the walk has four pages, Roads, Transit, Freight and Ports, and no Books
+  - L1621 ...the five tiles are gone: no figures row and none of their labels
+  - L1623 ...the Roads chip carries the flow
+  - L1625 fixture: no transit stands, none rides and none is on site
+  - L1627 ...the Transit chip says none, muted, and that nobody rides
+  - L1630 ...the Freight chip says the tonnes a month moved (
+  - L1631 ...the Ports chip says its berths' use or none (
+  - L1636 roads: the alarm says \"
+  - L1639 ...it is above the curve, the bar and the three ways
+  - L1643 the streets short are an alert: Alerts raises STREETS while NEEDS YOU lists them short (
+  - L1644 roads: the trips with nothing in them are ONE line naming them, no empty track
+  - L1646 ...what is on the road is one bar: \"On the road\", each stream with its trips
+  - L1650 ...the three ways: more road, a tram line and the railway, each with its words
+  - L1651 ...two Build buttons, one for the streets and one for the line
+  - L1652 ...the railway says
+  - L1657 ...the cost line is ONE line:
+  - L1660 roads wide: the same alarm once, the trips against the room, no tile
+  - L1662 ...the trips with nothing are one line, not empty tracks
+  - L1664 roads wide: the head's Build for it and the two choices' say \"
+  - L1666 ...the old statement is a fold at the foot, and the cost line is there once
+  - L1668 the Spending door is the cost line's: it opens Government's Spending
+  - L1673 no highway: the page does not speak of two flows
+  - L1681 fixture: with a highway the streets' flow (
+  - L1700 fixture: road works are on site (
+  - L1702 roads: the works on site are written at the body's size (
+  - L1708 transit: no line stands is exactly ONE line, and the one build button
+  - L1709 ...under the chips: the Transit chip says nobody rides above it
+  - L1710 ...no fare dial, no \"what it would do\" of zeros, no ladder, no net of $0, no ceilings
+  - L1713 transit wide: the same one line, no dial, no zeros
+  - L1717 the Transit chip is a door: it opens the page
+  - L1718 open(\"Books\") lands on Roads: Books is not a page any more
+  - L1719 ...and Transit is a page of the four
+  - L1725 fixture: the roads cost an upkeep (
+  - L1726 roads: the cost line says the upkeep
+  - L1731 fixture: a transit line is on site and none stands yet
+  - L1733 transit: with a line on site the fare's dial is there
+  - L1738 fixture: transit stands (
+  - L1746 transit: the ceiling that binds is on top, at the riders it holds them to (
+  - L1748 ...the commute is one bar with each reason's figure the model's: ride
+  - L1753 ...driving, the riders would add
+  - L1755 ...the three ceilings are lines with the lowest lit once,
+  - L1759 transit: the fare's dial is there once there is something to ride
+  - L1760 ...the cost line is ONE line: the bill
+  - L1763 ...no fare multiplier or old books' lines: no \"Drivers and crews\", no \"ALL TOGETHER\"
+  - L1765 ...the ride is written in today's money (
+  - L1770 ...whatever the price level has drifted to (x30698), no multiplier is drawn
+  - L1772 transit wide: the same page - the binding ceiling, the commute, the ceilings with their lifts, the fare's dial, one cost line, no multiplier
+  - L1785 fixture: a terminal stands and costs an upkeep (
+  - L1786 the model's sum is its parts: fares + dues - roads - transit - ports
+  - L1790 ports: the chip says the berths' use
+- **L1865 10. Infrastructure > Freight, Ports: the one Freight page and the Ports**
+  - L1875 fixture: the town has goods it can move (
+  - L1884 fixture: the model's dearest good to move adds
+  - L1892 fixture: no depot stands (
+  - L1961 the door \"
+  - L1967 openDivision(
+  - L1968 ...with the carrier's card, the trucks and the railway on it
+  - L1970 open(\"The railway\") is the Freight page
+  - L1972 openDivision(Ports) lands on the Ports page
+  - L1988 fixture: the trucks reach
+  - L1989 freight at
+  - L1993 fixture: the Freight circle was amber and red
+  - L2004 fixture: a Truck Depot stands (
+  - L2005 freight with a depot: the trucks' line says
+  - L2009 fixture: no sea terminal stands
+  - L2025 fixture: a terminal is on site and none stands
+  - L2043 fixture: 5,000 t of
+  - L2059 fixture: a Bulk Terminal stands with room for a month's tonnes (
+  - L2067 fixture: the
+  - L2110 the door \"
+- **L2185 11. People**
+  - L2194 fixture: the town has an orphan, and Household money has their row
+  - L2200 the orphans' row says what they got as the model has it (
+  - L2202 a share of a basket keeps its zero, nothing is no basket, and a share too small for two places is said in words
+  - L2263 fixture: the town has alarms (
+  - L2364 fixture: the month's draw has been struck
+  - L2405 people: the EI dial's door opens Policy > Promises > Out of work
+  - L2411 household money: says what the orphans got at the sale, in the page's words (
+  - L2421 people wide: the fold today-
+  - L2428 people wide: each of the seven figures is on the page with its label and the model's figure, in the fold today-vitals
+  - L2430 people wide: the three tables' links stand on one line, in the fold today-work
+  - L2433 people wide: the formula \"
+  - L2441 people wide: the pool's small lines are
+  - L2442 people wide with every fold open
+  - L2453 fixture: every plot is taken
+  - L2484 fixture: the 1900 city has a red alarm and amber ones (
+  - L2551 dock:
+- **L2777 12. Household money**
+  - L2786 fixture: the town has working households, retired rows and rows outside the families
+  - L2789 fixture: some kind outside the families goes hungry or lives on savings, and a pay tier has no earners
+  - L2796 icons: every FamilyStructure value has a non-null, non-empty icon from Icons.ofShape
+  - L2797 icons: every PayTier value has a non-null, non-empty icon from Icons.ofTier
+  - L2928 fixture: the matrix has a retired cell to click
+  - L2957 fixture: the town charges the care and school fees, and these parts as well:
+  - L3041 fixture: taxes at their highest leave a kind of working household in the red
+- **L3094 12b. A household's books docked beside the panel (HHS1)**
+  - L3104 fixture: the most common household (
+  - L3115 dock: a click on
+  - L3117 dock: ...the list stays where it was scrolled, a third of its way down: the words in its window stand where they stood on screen
+  - L3119 dock: ...and the open cell is outlined
+  - L3121 dock: another cell,
+  - L3124 dock: the same cell clicked again closes them: nothing docked, the list where it was
+  - L3142 dock at
+  - L3147 dock at
+  - L3148 dock at
+  - L3149 dock at
+  - L3153 dock at
+  - L3160 dock: the books of
+  - L3161 household money with a tier's books open in the dock
+  - L3165 dock: the books of
+  - L3169 dock: the books of
+  - L3172 household money with
+  - L3175 fixture: the family's books (
+  - L3181 dock: the books' × (\"
+  - L3193 dock: the books of
+  - L3194 household money with
+  - L3196 dock: ...the books' type is
+  - L3202 dock: \"The statement\" of
+  - L3203 household money with
+  - L3205 dock: ...and on \"The statement\" too the books are in one frame, no scrolling (REV-HHS1 6: the half switched to, not the flow alone)
+  - L3209 dock: ...the statement's two columns: no words over words, none cut, none past the dock's sides, none under
+  - L3224 dock: the basket is the basket: \"
+  - L3226 dock: \"
+  - L3230 dock: the shopping beside them is the statement's, a head's share of the city's (statementFor().shopping(),
+  - L3232 dock: the four figures on top are the model's: take-home (disposable(),
+  - L3237 dock: no line nets what was put in and drawn out: no \"Added this month\" or \"Drawn this month\" (REV-HHS1 2)
+  - L3241 dock: what one of them is worth is a line, \"
+  - L3245 dock: \"
+  - L3248 dock: no note says nothing funds a plan below the want, or that the basket was not bought (REV-HHS1 4)
+  - L3250 dock: the shares name their basis once, with its figure: \"
+  - L3255 accounts: the statement's tax splits by its tier's own rows: wageTaxOf() is rowTax's part of tax() (
+- **L3345 12c. The fullest ledger, docked (REV-HHS1 1, 6, 7)**
+  - L3377 fixture: the fullest ledger's tier has all eight fee parts over $10 a household (
+  - L3387 holdings: paperValue() and bondsValue() are a fifth of the face at a ratio of a fifth, sharesValue() each company's shareValue() summed, stakeIn() the shares...
+  - L3397 fixture: ...and its month cost more than came in: the flow draws the short band (HouseholdFlow.SHORT)
+  - L3409 fullest at
+  - L3411 fullest at
+  - L3414 fullest at
+  - L3416 fullest at
+  - L3424 fullest drawn at the dock's least width (
+  - L3431 fullest at
+  - L3433 fullest at
+  - L3435 fullest at
+  - L3437 fullest at
+  - L3438 fullest at
+- **L3497 12d. An ordinary family, docked: one frame (REV-HHS1 delta 2's 3)**
+  - L3519 fixture: the ordinary family's tier has seven fee parts over $10 a household, all but the parking (
+  - L3522 holdings: with nothing abroad, no paper and no bonds, financialAssets() is the savings and sharesValue(), the books' shares, to the cent (REV-HHS1 delta 2's 1)
   - L3533 ordinary at
-  - L3544 ordinary at
-  - L3560 a window narrowed from
-  - L3571 fixture: the well-off family holds money abroad, the city's paper and the businesses' bonds, each paying this month, a small card balance, the student loan a...
-  - L3578 well-off at
-  - L3582 well-off at
-  - L3594 fixture: a retired cell with households
-  - L3603 the retired (OUT:
-  - L3618 ordinary at
-  - L3620 ordinary at
-  - L3868 fixture: the town has people outside the families
-  - L3910 fixture: the town has households of several shapes
-- **L3964 13. the Land office**
-  - L3970 fixture: the town has offers on the market to read
-  - L3973 land: in the panel the map is on the ground and no canvas is in the page
-  - L3981 land: the figures row holds the ground free first (
-  - L3984 land: the cheapest says how many plots are offered (
-  - L3988 land: four sides, a tab each
-  - L3996 land
-  - L3999 land
-  - L4001 land
-  - L4002 land
-  - L4008 land
-  - L4010 land
-  - L4016 land: THE BEST OFFERS is a heading, the count (
-  - L4018 ...and the button says
-  - L4020 land: the stepper's buttons are bordered buttons 26 px or more each way
-  - L4025 land: + moves the best N to
-  - L4029 land: − brings it back to
-  - L4034 land: the ground says
-  - L4037 land: the strip's other figures are a second row:
-  - L4040 land: the worth cards' figures are on the page:
-  - L4042 land:
-  - L4044 land:
-  - L4046 land: Margin and On top of the build are cards of the page
-  - L4056 land: the shares in words of a row add to 100%
-  - L4057 land (the best offers, the ground, what it is worth)
-  - L4061 land: nobody waits, and the line on top says it with what the best offers add to the room (the head's, above the pay toggle)
-  - L4067 land: the best buy is a card of its own, \"
-  - L4070 land: the ground the best offers add is their bar, inside them: the ground's words come after THE BEST OFFERS and before the sides
-  - L4085 land
-  - L4087 land: the best plot's row is green (its number), as its card is
-  - L4097 fixture: an offer to click
-  - L4102 land: a click on offer
-  - L4103 ...its row is lit (its number in the building pink)
-  - L4104 ...and the panel is still the panel, the map on the ground
-  - L4108 land: the pointer on offer
-  - L4111 land: ...and the next page has no offer lit
-  - L4114 land: ...nor the office opened again, the pointer on no row
-  - L4116 land: a click on the city's own ground picks no offer
-  - L4124 fixture: the treasury is empty and an offer needs funding
-  - L4129 land: an offer the city cannot pay says
-  - L4130 land: its price is red and says why, the money held being
-  - L4134 fixture: the vault is empty and the offer needs funding from it
-  - L4137 land: from the vault the figure is the vault's, in dollars (
-  - L4143 fixture: a row of the wide table is short of the vault by a figure as long as they are (
-  - L4144 land wide, from the vault
-  - L4151 fixture: the best five need funding
-  - L4154 land funding: the door opens the office itself, drawn in the panel, the map on the ground
-  - L4156 land funding: it says the gap,
-  - L4159 land funding: every offer's name is on it (
-  - L4160 land funding: no page of its own (no Funding in the path line), and Cancel is on it, under THE BEST OFFERS and over the sides
-  - L4162 land funding: the office says it is unfolded and the best offers keep their stepper and button
-  - L4163 land funding
-  - L4165 land funding: Cancel folds it, the office stays in the panel, the map on the ground
-  - L4169 fixture: the best plot needs funding
-  - L4174 land funding: one plot's funding is in its own row - its side and place picked, the gap
-  - L4177 land funding: the row's offer
-  - L4179 land funding: Cancel folds the row's funding
-  - L4185 land short: the old door shows the office with the red line - the same words, 2 of 5 plots bought - and no page of its own
-  - L4188 land short: it is under THE BEST OFFERS, over the sides
-  - L4190 land short: a draw again keeps it
-  - L4192 land short: let go, it is gone
-  - L4196 land wide: the hero holds the map and nothing is on the ground
-  - L4197 land wide
-  - L4199 land: Esc folds it to the panel, the map on the ground again
-  - L4203 land: Pick on the map lays the map's buying tools over the ground
-  - L4205 land: Esc takes the tools away, to the office in the panel with the map on the ground
-  - L4208 land: the next page has the map on the ground
-  - L4212 land zoning: the tab opens in the office, the strip of the two tabs over it
-  - L4215 land zoning: a zone's page is the same tab with its way back (‹ Zoning), the strip still over it
-  - L4217 land zoning: Buy ground draws the page again, its best offers and its sides
-  - L4221 fixture: no ground is free
-  - L4223 land: with no ground free the figure is bad and the alarm is a sentence
-  - L4225 ...and it stands above the pay toggle
-  - L4226 land: the alarm is the ground's own verdict, red, as its circle and the Land alert are
-  - L4229 land:
-  - L4230 land: nobody waits, and the alarm names nobody
-  - L4237 fixture: ground is free, the Land circle is green and
-  - L4240 land: the alarm that it waits is amber, as its mark is
-  - L4241 land: ...and the figure that counts it, its row and its card's mark
+  - L3535 ordinary at
+  - L3537 ordinary at
+  - L3538 ordinary at
+  - L3541 ordinary at
+  - L3543 ordinary at
+  - L3546 ordinary at
+  - L3557 ordinary at
+  - L3573 a window narrowed from
+  - L3584 fixture: the well-off family holds money abroad, the city's paper and the businesses' bonds, each paying this month, a small card balance, the student loan a...
+  - L3591 well-off at
+  - L3595 well-off at
+  - L3616 well-off at
+  - L3619 well-off at
+  - L3623 ...the money abroad is HouseholdBalance.abroadValue(), at the closing rate (
+  - L3638 fixture: the books open with \"
+  - L3647 fixture: the next month's THIS MONTH has all five rows (Food voucher, Could not fund, Drawn from savings, Borrowed, Put into savings)
+  - L3648 well-off at
+  - L3668 fixture: a retired cell with households
+  - L3677 the retired (OUT:
+  - L3692 ordinary at
+  - L3694 ordinary at
+  - L3942 fixture: the town has people outside the families
+  - L3984 fixture: the town has households of several shapes
+- **L4038 13. the Land office**
+  - L4044 fixture: the town has offers on the market to read
+  - L4047 land: in the panel the map is on the ground and no canvas is in the page
+  - L4055 land: the figures row holds the ground free first (
+  - L4058 land: the cheapest says how many plots are offered (
+  - L4062 land: four sides, a tab each
+  - L4070 land
+  - L4073 land
+  - L4075 land
+  - L4076 land
+  - L4082 land
+  - L4084 land
+  - L4090 land: THE BEST OFFERS is a heading, the count (
+  - L4092 ...and the button says
+  - L4094 land: the stepper's buttons are bordered buttons 26 px or more each way
+  - L4099 land: + moves the best N to
+  - L4103 land: − brings it back to
+  - L4108 land: the ground says
+  - L4111 land: the strip's other figures are a second row:
+  - L4114 land: the worth cards' figures are on the page:
+  - L4116 land:
+  - L4118 land:
+  - L4120 land: Margin and On top of the build are cards of the page
+  - L4130 land: the shares in words of a row add to 100%
+  - L4131 land (the best offers, the ground, what it is worth)
+  - L4135 land: nobody waits, and the line on top says it with what the best offers add to the room (the head's, above the pay toggle)
+  - L4141 land: the best buy is a card of its own, \"
+  - L4144 land: the ground the best offers add is their bar, inside them: the ground's words come after THE BEST OFFERS and before the sides
+  - L4159 land
+  - L4161 land: the best plot's row is green (its number), as its card is
+  - L4171 fixture: an offer to click
+  - L4176 land: a click on offer
+  - L4177 ...its row is lit (its number in the building pink)
+  - L4178 ...and the panel is still the panel, the map on the ground
+  - L4182 land: the pointer on offer
+  - L4185 land: ...and the next page has no offer lit
+  - L4188 land: ...nor the office opened again, the pointer on no row
+  - L4190 land: a click on the city's own ground picks no offer
+  - L4198 fixture: the treasury is empty and an offer needs funding
+  - L4203 land: an offer the city cannot pay says
+  - L4204 land: its price is red and says why, the money held being
+  - L4208 fixture: the vault is empty and the offer needs funding from it
+  - L4211 land: from the vault the figure is the vault's, in dollars (
+  - L4217 fixture: a row of the wide table is short of the vault by a figure as long as they are (
+  - L4218 land wide, from the vault
+  - L4225 fixture: the best five need funding
+  - L4228 land funding: the door opens the office itself, drawn in the panel, the map on the ground
+  - L4230 land funding: it says the gap,
+  - L4233 land funding: every offer's name is on it (
+  - L4234 land funding: no page of its own (no Funding in the path line), and Cancel is on it, under THE BEST OFFERS and over the sides
+  - L4236 land funding: the office says it is unfolded and the best offers keep their stepper and button
+  - L4237 land funding
+  - L4239 land funding: Cancel folds it, the office stays in the panel, the map on the ground
+  - L4243 fixture: the best plot needs funding
+  - L4248 land funding: one plot's funding is in its own row - its side and place picked, the gap
+  - L4251 land funding: the row's offer
+  - L4253 land funding: Cancel folds the row's funding
+  - L4259 land short: the old door shows the office with the red line - the same words, 2 of 5 plots bought - and no page of its own
+  - L4262 land short: it is under THE BEST OFFERS, over the sides
+  - L4264 land short: a draw again keeps it
+  - L4266 land short: let go, it is gone
+  - L4270 land wide: the hero holds the map and nothing is on the ground
+  - L4271 land wide
+  - L4273 land: Esc folds it to the panel, the map on the ground again
+  - L4277 land: Pick on the map lays the map's buying tools over the ground
+  - L4279 land: Esc takes the tools away, to the office in the panel with the map on the ground
+  - L4282 land: the next page has the map on the ground
+  - L4286 land zoning: the tab opens in the office, the strip of the two tabs over it
+  - L4289 land zoning: a zone's page is the same tab with its way back (‹ Zoning), the strip still over it
+  - L4291 land zoning: Buy ground draws the page again, its best offers and its sides
+  - L4295 fixture: no ground is free
+  - L4297 land: with no ground free the figure is bad and the alarm is a sentence
+  - L4299 ...and it stands above the pay toggle
+  - L4300 land: the alarm is the ground's own verdict, red, as its circle and the Land alert are
+  - L4303 land:
+  - L4304 land: nobody waits, and the alarm names nobody
+  - L4311 fixture: ground is free, the Land circle is green and
+  - L4314 land: the alarm that it waits is amber, as its mark is
+  - L4315 land: ...and the figure that counts it, its row and its card's mark
 
 ## ParkingCheck.java - 270 labelled assertions
 
