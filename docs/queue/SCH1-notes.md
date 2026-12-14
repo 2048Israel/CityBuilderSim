@@ -917,3 +917,27 @@ All six played months matched their previous population and treasury values to t
 The first box selection ran 30 harnesses. It found the sub-cent fitting receipt and the carried-machinery forecast and accounting cases above. Both were fixed and the eight-harness receipts selection passed, including FittingCheck, FitoutCheck, FleetOrderSweepCheck, OpeningOrderCheck, ResearchCheck, PrizeCheck, LicenceFeesCheck and ElectrolyserCheck. The final 16-harness selection ran in 138 s, with 14 passing outright. OrderDoorCheck retained the existing CKP1 private-landlord fixture. Its new 96-store funding and loan assertions passed. Village1900Check retained three changed played outcomes and one existing FS11 rent comparison. Its road setup now passed, as did SaveFileCheck including LE1. The three played observations remain visible for the single fixture round after the 80. The tree compiled and --fast reported zero firm Stale findings. See target/SCH1-R8-final-named-suite.txt, target/SCH1-R8-receipts-suite.txt and target/SCH1-R8-costcap-final-suite.txt.
 
 The final cash-handling and funding changes on 54dcf9725 reproduced the 2e284a395 village trace. Across both founders, all 24,330 lines matched apart from the two scratch setup paths. The treasury journals, revenue and expense files and LE1 results matched byte for byte. The subsequent search changes were checked against the exhaustive native purchase law on the cases above.
+
+### Pirgos cost on the checkpoint
+
+The first new four-arm run on 2e284a395 was over budget. At matched load it cost 12.92% more than main. Both paired comparisons were over (+11.69% and +13.93%). On the three identical inputs, mean thread CPU rose 6.92% and wall time rose 8.07%. Profiling did not establish that the order code accounted for the whole difference. R7 and R8 used the same 10, 11 and 8 purchase candidates on the respective starts. In the instrumented private planner R8 used 26 ms more per month. The terrain reads, including cache contents and returned bytes across 15,847 coordinates, matched the main and reviewed sources. We retained the original timing and made no terrain change.
+
+After the proved search bounds, the full four arms were run afresh on f680a9e42. Each JVM used the same private Pirgos inputs and real staffing and finance decisions. Checksums matched for all twelve inputs in every arm. The comparison uses frozen main 133b0425a; 8dbf4fe7f differs from it only in the interface or static reads used by the interface. The main and candidate repeated their own earlier order and stock records exactly. Both bought 26,902 stores in the retail start, 20,903 stores and 8,475 diners in the mixed start, and 149 stores in the follow-up. SCH1 also bought the previously recorded Assembly Plant, chose a Fabrication Shop and added one house in the follow-up.
+
+| Metric | Main | SCH1 | Difference |
+| --- | ---: | ---: | ---: |
+| Load-matched yardsticks per month | 702.254 | 697.382 | −0.69% |
+| Simulation thread CPU, ms | 12,869.792 | 13,450.521 | +4.51% |
+| Elapsed time, ms | 13,724.010 | 14,874.925 | +8.39% |
+| Whole process CPU, ms | 19,234.375 | 20,937.500 | +8.85% |
+
+The matched forward and reverse pairs were −2.05% and +0.67%. The three matched starts individually were +6.37%, −3.60% and +2.79%. The 30,000-store start exceeded 5% on its own. The combined cost and both aggregate pairs held within the gate's 5% margin. The calibrated CPU yardstick was 18.555 ms on main and 19.287 ms on SCH1. The runs establish the final cost; they do not assign the difference between timed runs wholly to the bounds. See target/SCH1-R8-cost/abba-score-f680a9e42184.txt, abba-pair-a-f680a9e42184.txt, abba-pair-b-f680a9e42184.txt and target/SCH1-R8-cost/order-trace.
+
+## Hold and resumption order
+
+Held on the orchestrator's December 14 13:41 instruction. Production is at f680a9e42. The later commits trim trailing blank lines in a test, update these notes and regenerate maps. The paid order now carries the fleet, fit, sourcing, funding and site into execution. The nine reviewed cases, the two former setup failures, the scaled searches and the four-arm timing are recorded above. On this tree the fast check compiled and regenerated the maps with zero firm Stale findings. The pick at main 8dbf4fe7f is simulation, ALL 327 harnesses, with money review for Bank.java and BondMarket.java. The ship file keeps its provisional marker.
+
+1. Remain held until the orchestrator sends GO. The fresh delta is still due to REV-SCH1-r2. No review was requested during the hold.
+2. After that review's SHIP, merge current main and run the authorised 80 on the box. Record the M1/F1 verdict, population and jobless medians at months 240 and 325, and what happens as diploma requirements rise in 1940–1980. Compare the early contraction across seeds. The 80 has not run on this model.
+3. Make the one fixture pass after the 80. Reconcile the three changed Village1900Check premises with its paid road, actual crew grades and treasury ledger. Keep its observed FS11 rent comparison and the independent CKP1 landlord fixture distinct.
+4. Request the whole-suite dry-run slot, run it only on the orchestrator's go, and record its commits, result and logs. After the gate conditions are met, remove the provisional marker in its own commit and send the ready message. No new queue rows.
