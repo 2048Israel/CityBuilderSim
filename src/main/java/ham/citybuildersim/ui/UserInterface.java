@@ -3636,7 +3636,8 @@ public class UserInterface extends Application {
 
     /**
      * Set by the start screen's Tutorial with no city open (TOUR2): the city the founding page founds next opens as founded, its
-     * opening policies at their defaults with no popup, and the tour starts on it with no offer first. The menu drawn again clears it.
+     * opening policies at their defaults with no popup, and the tour starts on it with no offer first. The menu drawn again clears it,
+     * and so does any city opening (anotherCity).
      */
     private boolean tourAfterFounding;
 
@@ -4131,6 +4132,7 @@ public class UserInterface extends Application {
      */
     private void anotherCity() {
         cityOpen = true;
+        tourAfterFounding = false;      // (TOUR2) the menu's ask was for one founding; foundCity read it before this
         pace.restart();     // the speed's window is the old city's (UP2)
         sound.forget();     // (SND1) the last city's alerts and milestones are not this one's news
         toasted.clear();
@@ -4223,14 +4225,14 @@ public class UserInterface extends Application {
 
     /** The founding screen's last step: found the city as chosen, and offer its opening policies (FO2), whose Start or Skip opens it. */
     void foundCity(Founding choices) {
+        boolean intoTour = tourAfterFounding;   // anotherCity() puts the flag back
         game.newGame(choices);
         Currency.use(game.getCurrency());   // FM1: the founded city's sign
         leaveTheLastCity();
         anotherCity();
-        if (tourAfterFounding) {
+        if (intoTour) {
             // (TOUR2) The start screen's Tutorial opened the founding: the city opens as founded - the opening policies at their
             // defaults, no popup, as their "Use the defaults" leaves them - and the tour starts on it, with no offer first.
-            tourAfterFounding = false;
             policyScreen.dropProposal();
             openCity();
             tour.start();
