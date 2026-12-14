@@ -61,6 +61,9 @@ import java.util.List;
  *  11. A REFORM DROPS THE MONEY TYPED and not yet sent, each draft on a line of its own: Borrow's, Trade's, a staged lever, the fund's
  *      transfer, ticket and loans, and a buyback's face (REV-CUR1 13, delta 2 4).
  *  12. A STAGED PEG HELD DOWN lands no month until it is let go, as Borrow does (REV-CUR1 delta 2, 5).
+ *  13. A REFORM UNDER A HELD PRESS refuses what was drawn in the old money (REV-CUR1 delta 3, A): the book's and the console's Buy back
+ *      buy nothing and the inbox says why, the fund's Place it places nothing, the peg's step stages nothing (the last two doing their
+ *      work when pressed in the money they were drawn in); and a focused buyback box holds none of the old digits.
  */
 public class BorrowScreenCheck {
 
@@ -747,6 +750,98 @@ public class BorrowScreenCheck {
         check("fixture: a month landed with the Money page open and the clock running", held[1] > held[0] && !Double.isNaN(held[2]), Arrays.toString(held));
         check("no month lands between the press on the peg's button and its release, as on Borrow's", held[2] == held[3], Arrays.toString(held));
         check("...and the release applies the peg drawn", Math.abs(held[5] - held[4]) <= 1e-9 * held[4], Arrays.toString(held));
+
+        out.println("--- 13. a reform under a held press refuses what was drawn in the old money ---");
+        heldAcrossReform();
         b.shut();
+    }
+
+    /* ----- 13. a reform under a held press (REV-CUR1 delta 3, A) ----- */
+
+    /** The line the treasury could buy most of at rest, as FinancesPanelCheck picks it. */
+    static Debt takable() {
+        Debt best = null;
+        double most = 0;
+        for (BookDesk.Line l : g.bookDesk().lines()) {
+            Buyback.Result q = g.quoteBuybackAtRest(l.debt(), g.buybackOfferable(l.debt()), Double.NaN);
+            if (q.takenFace() > 0 && q.paid() > most) {
+                most = q.paid();
+                best = l.debt();
+            }
+        }
+        return best;
+    }
+
+    /** The buybacks the decision log holds. */
+    static long boughtBack() { return g.getDecisions().entries().stream().filter(e -> e.label().startsWith("Bought back")).count(); }
+
+    /** Whether the inbox says the money was reformed under a press. */
+    static boolean refused() { return g.getInbox().live(Inbox.MONEY_REFUSED) != null; }
+
+    interface Held { int[] run() throws Exception; }
+
+    /** A press held while the next month's real reform lands (one zero off the city's money, Game.reformTheMoneysNextMonthForTest()). */
+    static int[] across(Held press) throws Exception {
+        int[][] held = {null};
+        g.reformTheMoneysNextMonthForTest(1);
+        quietly(() -> held[0] = press.run());
+        return held[0];
+    }
+
+    static boolean reformed(int[] held) { return held != null && held[1] > held[0]; }
+
+    static void heldAcrossReform() throws Exception {
+        ready();
+        Debt line = takable();
+        check("fixture: a line the treasury can buy back", line != null);
+        if (line == null) return;
+        for (boolean console : new boolean[] {false, true}) {
+            String where = console ? "the console's Buy back" : "the book's Buy back";
+            Debt piece = takable();
+            if (piece == null) { check("fixture: a line left to buy back for " + where, false); continue; }
+            double price = g.quoteBuybackAtRest(piece, g.buybackOfferable(piece), Double.NaN).paid();
+            quietly(() -> b.change(() -> g.setCashForTest(Math.max(g.getCash(), 100 * price))));
+            if (console) b.consoleBuyback(piece); else b.bookBuyback(piece);
+            long bought = boughtBack();
+            int[] held = across(console ? b::holdConsoleBuyBack : b::holdBookBuyBack);
+            check("fixture: " + where + " held down while a reform landed", reformed(held), Arrays.toString(held));
+            check("...its release buys nothing back in the old money", boughtBack() == bought, (boughtBack() - bought) + " bought");
+            check("...and the inbox says the money was reformed", refused());
+        }
+
+        double fundCash = g.fundCashFree();
+        if (fundCash < 1_000) quietly(() -> b.change(() -> g.fundPayIn(Math.min(g.getCash() / 2, 1e6))));
+        double ask = g.fundCashFree() / 50;
+        String key = b.fundAtReview(ask);
+        check("fixture: a security on the fund's ticket at its review, " + ask + " asked of " + g.fundCashFree() + " free", key != null && ask > 0);
+        int waiting = b.fundWaiting();
+        int[] held = across(b::holdPlaceIt);
+        check("fixture: the fund's Place it held down while a reform landed", reformed(held), Arrays.toString(held));
+        check("...its release places no order in the old money", b.fundWaiting() == waiting, (b.fundWaiting() - waiting) + " placed");
+        check("...and the inbox says the money was reformed", refused());
+        b.fundAtReview(g.fundCashFree() / 50);
+        String before = b.fundButtons();
+        boolean pressed = b.placeIt();
+        check("fixture: pressed in the money it was drawn in, Place it places its order", pressed && b.fundWaiting() == waiting + 1,
+                (pressed ? "pressed, " : "not found, ") + b.fundWaiting() + " waiting; " + before);
+
+        // A month can break the peg (its vault runs dry), so it is set again before each press.
+        quietly(() -> b.change(() -> g.setCurrencyRegime(ForeignAccounts.Regime.PEG)));
+        b.currencyPage();
+        held = across(b::holdPegStep);
+        check("fixture: the peg's devalue step held down while a reform landed", reformed(held), Arrays.toString(held) + " " + g.getForeignAccounts().getRegime());
+        check("...its release stages no peg in the old money", !b.pegStaged());
+        quietly(() -> b.change(() -> g.setCurrencyRegime(ForeignAccounts.Regime.PEG)));
+        b.currencyPage();
+        check("fixture: pressed in the money it was drawn in, the step stages the peg", b.pegStep() && b.pegStaged(), String.valueOf(g.getForeignAccounts().getRegime()));
+
+        b.bookBuyback(takable());
+        b.typeFace("123");
+        check("fixture: the buyback's face typed in its box, and the box focused", b.faceFocused() && "123".equals(b.faceBox()), b.faceBox());
+        g.reformTheMoneysNextMonthForTest(1);
+        int[][] ran = {null};
+        quietly(() -> ran[0] = b.runToReform());
+        check("fixture: a reform landed with the box focused", reformed(ran[0]), Arrays.toString(ran[0]));
+        check("the focused box is let go: it holds none of the old digits, as the quote", "".equals(b.faceBox()), b.faceBox());
     }
 }

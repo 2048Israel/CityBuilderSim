@@ -4788,8 +4788,9 @@ final class FinancesScreen {
             Kept.give(buy.disableProperty(), !taken || !afford);
             buy.setStyle(taken && afford ? "-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;" : "");
             buy.getProperties().put(TICKET, "buy");
+            int epoch = ui.game.moneyEpoch();   // the face and limit are this draw's money: a reform under the press refuses it (REV-CUR1 delta 3, A)
             Kept.give(buy.onActionProperty(), e -> {
-                ui.game.buyBack(debt, face, typedMax);
+                if (!ui.game.inMoneyOf(epoch, () -> ui.game.buyBack(debt, face, typedMax))) { redraw.run(); return; }
                 // Retiring paper moves the rate, so every other card's price is stale; the boxes start empty on what is left.
                 closeFaceText = "";
                 closeMaxText = "";
@@ -5820,8 +5821,9 @@ final class FinancesScreen {
         buy.setMinWidth(Region.USE_PREF_SIZE);
         Kept.give(buy.disableProperty(), !taken || !afford);
         buy.setStyle(taken && afford ? "-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;" : "");
+        int epoch = ui.game.moneyEpoch();   // as the card's button (REV-CUR1 delta 3, A)
         Kept.give(buy.onActionProperty(), e -> {
-            ui.game.buyBack(debt, face, typedMax);
+            if (!ui.game.inMoneyOf(epoch, () -> ui.game.buyBack(debt, face, typedMax))) { ui.redraw(); return; }
             // A freshly built page: retiring paper moves the rate, so every other card's price is now stale.
             booked.accept(debt);
         });

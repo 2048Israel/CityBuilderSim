@@ -99,6 +99,9 @@ public final class Ladder {
     private DoubleConsumer track;
     private String idle;
 
+    /** The units it was drawn in (Kept.units()). */
+    private final int drawnIn = Kept.units();
+
     private Ladder(double min, double max, double step, DoubleFunction<String> reads) {
         this.min = min;
         this.max = Math.max(min, max);
@@ -422,6 +425,8 @@ public final class Ladder {
      */
     private void hand(double value) {
         if (greyed) return;
+        // A drag or a step drawn before a reform and let go after it holds the old money: let go (REV-CUR1 delta 3, A).
+        if (Kept.units() != drawnIn) return;
         double v = bounded(snapped(value, min, step));
         if (stage != null) stage.accept(v);
         else if (moved(v, current, step)) apply.accept(v);

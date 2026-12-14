@@ -153,8 +153,11 @@ public class AutoBuildCheck {
         assertTrue("...and the builder's totals", ab.getSpent() * 16 == spent && ab.getBorrowed() * 16 == borrowed && ab.getLandSpent() * 16 == land);
         double loggedAfter = 0, loggedBorrowedAfter = 0, loggedLandAfter = 0;
         for (AutoBuilder.Entry e : ab.log()) { loggedAfter += e.cost(); loggedBorrowedAfter += e.borrowed(); loggedLandAfter += e.landCost(); }
-        assertTrue("...and its log, the costs, borrowing and land the Build screen writes (REV-CUR1 delta 2, 7)", logged > 0 && loggedAfter * 16 == logged
-                && loggedBorrowedAfter * 16 == loggedBorrowed && loggedLandAfter * 16 == loggedLand);
+        // Each of the log's three on a line of its own, and each there to divide (REV-CUR1 delta 3, E: a nought would pass any division).
+        assertTrue("fixture: the log holds costs, borrowing and land", logged > 0 && loggedBorrowed > 0 && loggedLand > 0);
+        assertTrue("...and its log's costs, as the Build screen writes them (REV-CUR1 delta 2, 7)", loggedAfter * 16 == logged);
+        assertTrue("...its borrowing", loggedBorrowedAfter * 16 == loggedBorrowed);
+        assertTrue("...and its land", loggedLandAfter * 16 == loggedLand);
     }
 
     /** Two money figures, in thousands, equal to the cent. */

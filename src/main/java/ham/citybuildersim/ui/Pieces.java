@@ -846,7 +846,10 @@ public final class Pieces {
                 + Palette.words(size,
                         quiet ? Palette.TEXT_LABEL : Palette.TEXT_BODY)
                 + (picked ? " -fx-border-color: " + Palette.ACCENT + "; -fx-border-width: 0 0 2 0;" : ""));
-        Kept.give(chip.onMouseClickedProperty(), e -> act.run());
+        // A step drawn before a reform and let go after it would add the old money's step to the cleared draft: it is let go
+        // too, and the page drawn on the release shows the new money (REV-CUR1 delta 3, A).
+        int drawn = Kept.units();
+        Kept.give(chip.onMouseClickedProperty(), e -> { if (Kept.units() == drawn) act.run(); });
         return chip;
     }
 

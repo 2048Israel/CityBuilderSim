@@ -2482,7 +2482,8 @@ final class FundScreen {
         }
 
         /* ----- the action ----- */
-        ActionButton go = actionButton(Icons.EXCHANGE, Palette.MONEY, ACTION_TALL, t.press(), () -> press(g, key, t));
+        int epoch = g.moneyEpoch();   // the ticket is this draw's money: a reform under the press refuses the order (REV-CUR1 delta 3, A)
+        ActionButton go = actionButton(Icons.EXCHANGE, Palette.MONEY, ACTION_TALL, t.press(), () -> press(g, key, t, epoch));
         go.setMaxWidth(Double.MAX_VALUE);
         card.getChildren().add(go);
         if (review) card.getChildren().add(Kept.scope("change", () -> door("Change it", Palette.ACCENT, () -> { review = false; redraw(); })));
@@ -2547,7 +2548,10 @@ final class FundScreen {
     }
 
     /** The action button's press: review, then place. */
-    void press(Game g, String key, Ticket t) {
+    void press(Game g, String key, Ticket t) { press(g, key, t, g.moneyEpoch()); }
+
+    /** ...the ticket drawn in the money's `epoch`: placed only in it. */
+    void press(Game g, String key, Ticket t, int epoch) {
         Press p = t.press();
         if (p.look() == Look.CHOOSE) {
             // Nothing chosen: the first step of the amount.
@@ -2557,7 +2561,7 @@ final class FundScreen {
         }
         if (p.look() != Look.GO || t.quote() == null) return;
         if (!review) { review = true; redraw(); return; }
-        place(g, key, buy, t);
+        g.inMoneyOf(epoch, () -> place(g, key, buy, t));
         amount = 0;
         review = false;
         redraw();
@@ -3123,11 +3127,13 @@ final class FundScreen {
         rows.add(up);
         rows.add(down);
         Press in = payInPress(g, fin.fundAsk), out = drawOutPress(g, fin.fundAsk);
+        // Each press is this draw's money: a reform under it refuses it (REV-CUR1 delta 3, A).
+        int epoch = g.moneyEpoch();
         ActionButton payIn = actionButton(Icons.COIN, Palette.MONEY, ACTION_TALL, in, () -> {
-            if (in.look() == Look.GO) { g.fundPayIn(fin.fundAsk); redraw(); }
+            if (in.look() == Look.GO) { g.inMoneyOf(epoch, () -> g.fundPayIn(fin.fundAsk)); redraw(); }
         });
         ActionButton drawOut = actionButton(Icons.COIN, Palette.MONEY, ACTION_TALL, out, () -> {
-            if (out.look() == Look.GO) { g.fundDrawOut(Math.min(fin.fundAsk, g.fundCashFree())); redraw(); }
+            if (out.look() == Look.GO) { g.inMoneyOf(epoch, () -> g.fundDrawOut(Math.min(fin.fundAsk, g.fundCashFree()))); redraw(); }
         });
         payIn.setMaxWidth(Double.MAX_VALUE);
         drawOut.setMaxWidth(Double.MAX_VALUE);
@@ -3343,10 +3349,11 @@ final class FundScreen {
         box.getChildren().add(Kept.scope("free", () -> muted(loansFree(g, desk.cashFree()))));
         box.getChildren().add(Kept.scope("past", () -> muted(loansPastTheRule(desk))));
         Press press = loansPress(g, desk, loansKind, loansAmount);
+        int epoch = g.moneyEpoch();   // as the transfer's (REV-CUR1 delta 3, A)
         ActionButton go = actionButton(Icons.EXCHANGE, Palette.MONEY, ACTION_TALL, press, () -> {
             // A ticket that cannot go ahead (nothing chosen, no free cash) does nothing, as the order ticket's HELD press does.
             if (press.look() != Look.GO) return;
-            g.fundBuyPackages(loansKind, loansAmount);
+            g.inMoneyOf(epoch, () -> g.fundBuyPackages(loansKind, loansAmount));
             loansAmount = 0;
             redraw();
         });

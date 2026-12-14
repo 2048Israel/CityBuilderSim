@@ -38,6 +38,9 @@ import java.util.TreeMap;
  *      and a loan abroad written in today's dollars.
  *  10. the playtest's own founding-money sites, each through its function on a city reformed by a
  *      thousand: the rate's floor both ways, the borrowing floor, the defaults' floor, the audit cent.
+ *  11. the third review (REV-CUR1 delta 3): in section 9's city, a sector's subsidy, the repairs share and the
+ *      auctions' faces scale; an action drawn before the reform is refused with one notice (Game.inMoneyOf());
+ *      and the twins' window flags a parting in every month the playtest holds, the year's last too.
  */
 public class MoneyReformCheck {
 
@@ -168,6 +171,7 @@ public class MoneyReformCheck {
         ratesNeverNought();
         reformSites();
         playtestSites();
+        twinWindow();
 
         out.println();
         if (fails == 0) {
@@ -300,11 +304,30 @@ public class MoneyReformCheck {
         g.restoreConstructionShedding(g.getMonth(), 500);
         double minimum = g.minimumIssueSize(), burial = g.burialThreshold();
         assertTrue("fixture: the floor under the smallest issue binds in the founded city", minimum == Game.MINIMUM_ISSUE_FLOOR);
+        // The third review's stored figures (REV-CUR1 delta 3, B and C) and the money's epoch (A).
+        String sector = g.getSectors().businessServices().key();
+        g.flowsForTest(sector, 300, 700);
+        AuctionTally tally = g.getDebtManager().getAuctionTally();
+        tally.restore(new double[] {3, 900, 1000, 0, 0, .002, 1, 0, 120, .05, .001, 1.5, 300, 400});
+        int epoch = g.moneyEpoch();
+        boolean[] ran = new boolean[1];
+        assertTrue("fixture: an action drawn in this money runs", g.inMoneyOf(epoch, () -> ran[0] = true) && ran[0]);
         assertTrue("fixture: the reform by a hundred goes through", g.reformCurrencyForTest(100));
         close("the treasury's advances are a hundredth, which the port's freight reads", g.getDebtManager().getAdvances(), 10, 1e-12);
         close("the smallest issue is the founding's floor in today's unit", g.minimumIssueSize(), minimum / 100, 1e-12);
         close("...and a burial's month of saving, so the same households afford it", g.burialThreshold(), burial / 100, 1e-12);
         close("the shed's points of capacity are points, and stay", g.getConstructionShedPoints(), 500, 0);
+        close("the month's subsidy to a sector is a hundredth, as the accounts' total beside it", g.getSubsidyPaid(sector), 3, 1e-12);
+        close("...and the city's share of the repairs, as the budget's line", g.getCityMaintenancePaid(), 7, 1e-12);
+        close("the auctions' faces sold and asked are a hundredth, so a later sale adds one money", tally.faceSold() + tally.faceAsked(), 19, 1e-12);
+        close("...and the last sale's, its yields as they were", tally.lastAuction().sold() + tally.lastAuction().asked() + tally.lastAuction().stop(), 7.05, 1e-12);
+        ran[0] = false;
+        boolean refused = !g.inMoneyOf(epoch, () -> ran[0] = true) && !ran[0];
+        refused &= !g.inMoneyOf(epoch, () -> ran[0] = true) && !ran[0];
+        long told = g.getInbox().newestFirst().stream().filter(n -> n.getKey().equals(Inbox.MONEY_REFUSED) && !n.isResolved()).count();
+        assertTrue("an action drawn before the reform is refused, twice, and nothing is done", refused);
+        assertTrue("...the inbox says to enter it again, in one notice", told == 1);
+        assertTrue("...and one drawn after it runs", g.inMoneyOf(g.moneyEpoch(), () -> ran[0] = true) && ran[0]);
 
         MoneyReform.Reform done = g.getMoneyReform().step(g.getMonth() + 1, true, 0, Map.of(Nations.DOLLAR, 100.0));
         assertTrue("fixture: the dollar dropped two zeros", done != null && g.getMoneyReform().zerosOf(Nations.DOLLAR) == 2);
@@ -351,6 +374,36 @@ public class MoneyReformCheck {
                 5000 * PriceLevel.FACTOR, 1e-12);
         close("...the forgiven debt the defaults' run notes", LongPlaytest.forgivenFloor(g) * 1000, 5000 * PriceLevel.FACTOR, 1e-12);
         close("...and the central bank's audit cent", LongPlaytest.auditCent(g) * 1000, .01, 1e-12);
+        // The clamp (REV-CUR1 delta 3, D): the ensemble's loan abroad goes through these two, so a rate under the floor is floored there.
+        double cent = .01 / 1000;
+        g.getForeignAccounts().pinRate(cent / 10);
+        assertTrue("fixture: the rate pinned under the founding's cent in today's unit", LongPlaytest.fxRate(g) < cent);
+        close("a rate under the founding's cent in today's unit converts at the cent: the clamp, dollars", LongPlaytest.usdFor(g, 100), 100 / cent, 1e-12);
+        close("...and local money", LongPlaytest.localFor(g, 100), 100 * cent, 1e-12);
+    }
+
+    /**
+     * The twins' window (REV-CUR1 delta 3, D): made-up twin months, the reformed copy's money a hundredth from the date, parted by
+     * twice the billionth in one month at a time. Every month LongPlaytest holds (to TWIN_RESIDUE_AT, the month it measured) is
+     * flagged when they part; the year's last is the month a shorter window lets through.
+     */
+    static void twinWindow() {
+        out.println("\n--- the twins' window: every month the playtest holds is flagged when they part ---");
+        int saved = 1799, date = 1801, n = LongPlaytest.TWIN_MONTHS, last = saved + n, money = LongPlaytest.TWIN_MONEY_FROM;
+        double[][] off = new double[n][], on = new double[n][];
+        for (int k = 0; k < n; k++) {
+            double unit = saved + 1 + k >= date ? 100 : 1;
+            off[k] = new double[] {1, 1000, 1.5, 0, 500, 600};
+            on[k] = new double[] {unit, 1000, 1.5, 0, 500 / unit, 600 / unit};
+        }
+        assertTrue("fixture: the same city in both units parts in no month", LongPlaytest.twinsPartedWhileHeld(on, off, saved, date).isEmpty());
+        double held = on[n - 1][money];
+        on[n - 1][money] = held * (1 + 2 * LongPlaytest.TWIN_HELD_TO);
+        assertTrue("twins parted by twice the billionth in the year's last month are flagged there, m" + last,
+                LongPlaytest.twinsPartedWhileHeld(on, off, saved, date).equals(java.util.List.of(last)));
+        on[n - 1][money] = held;
+        on[date - saved - 1][1] += 1;
+        assertTrue("...and by one person in the date's month, there", LongPlaytest.twinsPartedWhileHeld(on, off, saved, date).equals(java.util.List.of(date)));
     }
 
     /** Historical and three Random seeds over 300 years, the rule as Game.reformTheMoneys() runs it, counted. */

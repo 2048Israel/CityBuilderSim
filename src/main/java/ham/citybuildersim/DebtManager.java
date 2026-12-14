@@ -3872,6 +3872,7 @@ public class DebtManager {
         monthlyTaxRevenue *= scale;
         monthlyExports *= scale;
         exchangeRate *= scale;
+        auctionTally.redenominate(scale);   // the faces its sales sold and asked (REV-CUR1 delta 3, C)
         for (Debt paper : getDebt()) {
             if (paper != null) paper.redenominate(scale);
         }

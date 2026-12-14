@@ -1577,6 +1577,7 @@ public class UserInterface extends Application {
         financesScreen.fundScreen.loansAmount = 0;
         tradeScreen.tradeExchange = 0;
         policyScreen.dropProposal();
+        Kept.unitsMoved();   // ...and the boxes showing them, focused ones too (REV-CUR1 delta 3, A)
         return true;
     }
 

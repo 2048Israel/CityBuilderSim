@@ -4519,7 +4519,9 @@ final class TradeScreen {
         });
 
         ActionButton button = actionButton(Icons.EXCHANGE, Palette.MONEY, ACTION_TALL, exchangePress(), null);
+        int epoch = ui.game.moneyEpoch();   // the ceiling and the amount are this draw's money (REV-CUR1 delta 3, A)
         button.onPress(() -> {
+            if (epoch != ui.game.moneyEpoch()) { ui.game.inMoneyOf(epoch, () -> { }); showForeignMenu(); return; }
             if (tradeExchange <= 0) {
                 List<double[]> to = exchangeSteps(ceiling);
                 tradeExchange = Math.min(ceiling, to.isEmpty() ? ceiling * .05 : Math.min(ceiling * .05, to.get(0)[1]));

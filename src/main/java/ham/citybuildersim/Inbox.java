@@ -72,6 +72,9 @@ public class Inbox {
 
         int month = game.getMonth();
 
+        // An action refused under a reform (moneyRefused()) is told for the month it was pressed in.
+        take(game, month, MONEY_REFUSED, false, "", List.of());
+
         take(game, month, "shedding",
                 game.isConstructionShedding(),
                 "Your builders are being laid off",
@@ -407,6 +410,17 @@ public class Inbox {
             if (id >= 0 && !notice.isResolved() && !unlinked.contains(id)) take(game, month, notice.getKey(), false, notice.getTitle(), notice.getBody());
         }
     }
+
+    /* ----- a reform under an action (REV-CUR1 delta 3, A) ----- */
+
+    /** An action drawn before a reform and finished after it, refused (Game.inMoneyOf()): one notice, settled by the next month. */
+    public void moneyRefused(int month) {
+        take(null, month, MONEY_REFUSED, true, "The money was reformed; re-enter it",
+                wrapped("It was drawn in the old money, so it was not sent.", BODY_COLUMNS));
+    }
+
+    /** The refused action's notice's key. */
+    static final String MONEY_REFUSED = "money-refused";
 
     /* ----- the autosave (UP6) ----- */
 

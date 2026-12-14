@@ -1,4 +1,4 @@
-# BorrowScreen.java - 1,526 lines · 118 methods · 9 constants · interface
+# BorrowScreen.java - 1,527 lines · 118 methods · 9 constants · interface
 
 `ham/citybuildersim/ui/BorrowScreen.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -33,8 +33,8 @@
 | 856 | · where |
 | 959 | · more |
 | 1039 | THE QUOTE |
-| 1337 | · the quote in four lines, for the ticket |
-| 1415 | · the pieces |
+| 1338 | · the quote in four lines, for the ticket |
+| 1416 | · the pieces |
 
 ## Constants
 
@@ -48,7 +48,7 @@
 | 349 | `BorrowScreen.TYPED` | `"What you typed is asked for now, and this is its quote: press again to borro...` | What a press says that took an amount typed and not yet set. |
 | 400 | `BorrowScreen.ROOM` | `new Insets(4, 18, UserInterface.PAGE_FOOT, 18)` | The room round the page: every wide page's (Pieces.widePage()), and a little over its first title. |
 | 455 | `BorrowScreen.OWED` | `"all that is owed"` | Which debt the strip's OWED is, and the quote's: all of it, where Finances' own OWED is the paper at face. |
-| 1324 | `BorrowScreen.REST` | `String.format("What is quoted is what is booked.If it moves as you press, tod...` | Under the button at rest: what it commits, and how far the quote may move under the press. |
+| 1325 | `BorrowScreen.REST` | `String.format("What is quoted is what is booked.If it moves as you press, tod...` | Under the button at rest: what it commits, and how far the quote may move under the press. |
 
 ## Fields (state)
 
@@ -67,7 +67,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 52 | 1475 | **type** `final class BorrowScreen` | The borrow screen (UX15): an amount, a term, a kind and one button, with the quote and what it does to the city beside them. |
+| 52 | 1476 | **type** `final class BorrowScreen` | The borrow screen (UX15): an amount, a term, a kind and one button, with the quote and what it does to the city beside them. |
 | 69 | 4 | `BorrowScreen(UserInterface ui, FinancesScreen fin)` |  |
 
 ### THE ASK, AND ONE LOOK AT IT (lines 74-355)
@@ -191,7 +191,7 @@
 | 992 | 29 | `private List<Node> inside(Look at, boolean narrow)` |  |
 | 1023 | 15 | `private Node steps(Borrowing.Ask ask)` | ÷10 and ×10, and one unit of the amount's leading digit and a tenth of it each way. |
 
-### THE QUOTE (lines 1039-1336)
+### THE QUOTE (lines 1039-1337)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -216,32 +216,32 @@
 | 1268 | 10 | `private static String allWords(Look at)` |  |
 | 1280 | 15 | `private Node buyers(Look at)` | WHO BUYS IT: the sale's buyers on a bar with their shares; abroad, the world at its price. |
 | 1297 | 5 | `private String callLine(Look at)` | The call's line for the auction's card; null for paper that cannot be called. |
-| 1304 | 18 | `Button borrowButton(Look at)` | The button: "Borrow D$598.1B for 10 years", which books the quote on show. |
-| 1327 | 9 | `private Label footWords(Look at)` | Under the button: what the last press said, or what the button does. |
+| 1304 | 19 | `Button borrowButton(Look at)` | The button: "Borrow D$598.1B for 10 years", which books the quote on show. |
+| 1328 | 9 | `private Label footWords(Look at)` | Under the button: what the last press said, or what the button does. |
 
-### the quote in four lines, for the ticket (lines 1337-1414)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1340 | 43 | `VBox quoteShort(Look at)` | The ticket's quote: the rate and what is received, the month and the interest in all, debt to GDP and the rating, and the button. |
-| 1384 | 8 | `private static String shortMonth(Borrowing.Ask ask)` |  |
-| 1394 | 6 | `private HBox pairs(String...parts)` | Words and figures in a line: the second part is a figure. |
-| 1401 | 6 | `private static Label quiet(String words)` |  |
-| 1408 | 6 | `private static Label strongFigure(String text, String tone)` |  |
-
-### the pieces (lines 1415-1526)
+### the quote in four lines, for the ticket (lines 1338-1415)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1418 | 17 | `private static Node head(String title, String info, String says, Node act)` | A part's title, its (i), and at the right what it says or an act. |
-| 1436 | 6 | `static Label caps(String words, String tone)` |  |
-| 1443 | 8 | `private static Region dot(String tone)` |  |
-| 1453 | 12 | `private static Node section(String title, String says)` | A title inside the quote, over a hairline, with what it says after it. |
-| 1467 | 6 | `private static Node line(String name, String figure, String tone, String under)` | A line of the quote: its name, its figure at the right, and what it means under them. |
-| 1475 | 11 | `private static Node move(String name, String was, String now, String tone, String under)` | ...that is a before and an after. |
-| 1487 | 13 | `private static Node row(String name, Node figure, String under)` |  |
-| 1502 | 4 | `static void choice(Region r, String padding, boolean on, Runnable go)` | A choice's ground: lit where it is the one chosen. |
-| 1508 | 3 | `static void spent(Region r, String padding)` | ...and one that is not on offer. |
-| 1513 | 7 | `static void press(Region r, String rest, String edge, String over, Runnable go)` | A press: its look at rest and under the pointer, and what it does. |
-| 1521 | 5 | `static void tip(Node n, String words)` |  |
+| 1341 | 43 | `VBox quoteShort(Look at)` | The ticket's quote: the rate and what is received, the month and the interest in all, debt to GDP and the rating, and the button. |
+| 1385 | 8 | `private static String shortMonth(Borrowing.Ask ask)` |  |
+| 1395 | 6 | `private HBox pairs(String...parts)` | Words and figures in a line: the second part is a figure. |
+| 1402 | 6 | `private static Label quiet(String words)` |  |
+| 1409 | 6 | `private static Label strongFigure(String text, String tone)` |  |
+
+### the pieces (lines 1416-1527)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1419 | 17 | `private static Node head(String title, String info, String says, Node act)` | A part's title, its (i), and at the right what it says or an act. |
+| 1437 | 6 | `static Label caps(String words, String tone)` |  |
+| 1444 | 8 | `private static Region dot(String tone)` |  |
+| 1454 | 12 | `private static Node section(String title, String says)` | A title inside the quote, over a hairline, with what it says after it. |
+| 1468 | 6 | `private static Node line(String name, String figure, String tone, String under)` | A line of the quote: its name, its figure at the right, and what it means under them. |
+| 1476 | 11 | `private static Node move(String name, String was, String now, String tone, String under)` | ...that is a before and an after. |
+| 1488 | 13 | `private static Node row(String name, Node figure, String under)` |  |
+| 1503 | 4 | `static void choice(Region r, String padding, boolean on, Runnable go)` | A choice's ground: lit where it is the one chosen. |
+| 1509 | 3 | `static void spent(Region r, String padding)` | ...and one that is not on offer. |
+| 1514 | 7 | `static void press(Region r, String rest, String edge, String over, Runnable go)` | A press: its look at rest and under the pointer, and what it does. |
+| 1522 | 5 | `static void tip(Node n, String words)` |  |
 

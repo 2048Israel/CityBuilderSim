@@ -924,9 +924,10 @@ final class PolicyScreen {
         }
         if (chips.isEmpty()) return null;
         int count = chips.size();
+        int epoch = ui.game.moneyEpoch();   // staged in this draw's money (REV-CUR1 delta 3, A)
         Pieces.ActionButton apply = actionButton(Icons.TICK, Palette.MONEY, ACTION_INLINE,
                 new Press(Look.GO, count == 1 ? "Apply it" : "Apply all " + count, null),
-                () -> { applyStaged(); showPolicyMenu(); });
+                () -> { ui.game.inMoneyOf(epoch, this::applyStaged); showPolicyMenu(); });
         Pieces.ActionButton discard = actionButton(Icons.CLOSE, Palette.TEXT_LABEL, ACTION_INLINE,
                 new Press(Look.CHOOSE, "Discard", null), () -> { dropProposal(); showPolicyMenu(); });
         // Research's grants change the budget by the posts' bill, not by a tax (ResearchView.budget()); nothing else staged on its page does.
@@ -1002,9 +1003,10 @@ final class PolicyScreen {
      * fare on Infrastructure and the fund's withdrawal on Finances have it too.
      */
     HBox applyBar(String label, Runnable apply) {
+        int epoch = ui.game.moneyEpoch();   // (REV-CUR1 delta 3, A)
         Pieces.ActionButton go = actionButton(Icons.TICK, Palette.MONEY, ACTION_INLINE,
                 new Press(Look.GO, label, null), () -> {
-                    apply.run();
+                    ui.game.inMoneyOf(epoch, apply);
                     dropProposal();
                     ui.redraw();
                 });
@@ -4698,9 +4700,10 @@ final class PolicyScreen {
         if (!any) return List.of();
         // Kept (KP6): the bar comes and goes, so it is a scope of its own, keyed by the keys it answers for.
         return Kept.scope("currencyFoot:" + String.join(",", keys), () -> {
+            int epoch = ui.game.moneyEpoch();   // (REV-CUR1 delta 3, A)
             Pieces.ActionButton go = actionButton(Icons.TICK, Palette.MONEY, ACTION_INLINE,
                     new Press(Look.GO, label, null), () -> {
-                        apply.run();
+                        ui.game.inMoneyOf(epoch, apply);
                         for (String k : keys) unstage(k);
                         again.run();
                     });

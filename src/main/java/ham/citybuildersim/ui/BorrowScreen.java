@@ -1316,7 +1316,8 @@ final class BorrowScreen {
         // No month lands while it is held down: what is booked is what was on it.
         if (Kept.isNew(go)) go.getProperties().put(UserInterface.HOLDS_CLOCK, true);
         go.setStyle(Palette.strong(Palette.SIZE_SECTION, Palette.TEXT_HEAD) + " -fx-background-color: " + Palette.ACCENT_FILL + "; -fx-background-radius: 8; -fx-cursor: hand;");
-        Kept.give(go.onActionProperty(), e -> book(at));
+        int epoch = ui.game.moneyEpoch();   // the quote's money: past a reform it is refused (REV-CUR1 delta 3, A)
+        Kept.give(go.onActionProperty(), e -> { if (!ui.game.inMoneyOf(epoch, () -> book(at))) ui.redraw(); });
         return go;
     }
 

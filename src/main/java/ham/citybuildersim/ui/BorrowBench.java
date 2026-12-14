@@ -420,6 +420,150 @@ public final class BorrowBench {
         return new double[] { from, landed, down, up, want, fx(() -> ui.game.getForeignAccounts().getPegPerAnchor()) };
     }
 
+    /* ----- A REFORM UNDER A HELD PRESS (REV-CUR1 delta 3, A, 2026-12-14) ----- */
+
+    /** The book's buyback ticket on a line, in the panel, all on offer asked. */
+    public void bookBuyback(ham.citybuildersim.Debt line) throws Exception {
+        act(() -> { ui.frame.showGround(); ui.pressRail("population"); ui.financesScreen.openLine(line); });
+    }
+
+    /** ...or the console's buyback form on it, over the map. */
+    public void consoleBuyback(ham.citybuildersim.Debt line) throws Exception {
+        act(() -> { ui.frame.showGround(); ui.frame.console.buyback(line); ui.redraw(); });
+    }
+
+    /**
+     * The first security the market lists whose ticket, at its review buying this much, can place it (a month of the fund's own rule can
+     * fill a company to its cap): its key, or null where none can.
+     */
+    public String fundAtReview(double amount) throws Exception {
+        List<String> keys = fx(() -> FundScreen.found(ui.game, "", "All").stream().map(FundScreen.Found::key).toList());
+        for (String key : keys) {
+            act(() -> {
+                ui.financesScreen.open(FundScreen.AREA, null, null);
+                FundScreen f = ui.financesScreen.fundScreen;
+                f.openSecurity(key);
+                f.buy = true;
+                f.byAmount = true;
+                f.amount = amount;
+                f.review = true;
+                ui.redraw();
+            });
+            if (fx(() -> first(null, BorrowBench::placeIt) != null)) return key;
+        }
+        return null;
+    }
+
+    /** The fund ticket's action buttons on the stage, each its words and whether it is on show, for a check's words. */
+    public String fundButtons() throws Exception {
+        return fx(() -> {
+            List<String> out = new ArrayList<>();
+            for (Node r : roots()) if (r != null) FrameBench.walk(r, n -> {
+                if (n instanceof Pieces.ActionButton b && b.press() != null && b.press().main() != null)
+                    out.add(b.press().main() + (PagePictures.shown(n) ? "" : " (hidden)"));
+            });
+            FundScreen f = ui.financesScreen.fundScreen;
+            return out + " screen=" + ui.currentScreen + " area=" + ui.financesScreen.financeArea + " review=" + f.review + " amount=" + f.amount + " security=" + f.security;
+        });
+    }
+
+    /** The orders the fund waits to place at its next step. */
+    public int fundWaiting() throws Exception { return fx(() -> ui.game.getFund().getHandOrders().size()); }
+
+    /** Policy's currency page, where the peg's steps are. */
+    public void currencyPage() throws Exception { act(() -> { ui.policyScreen.open(PolicyScreen.MONEY, PolicyScreen.CURRENCY_PAGE); ui.redraw(); }); }
+
+    /** Whether a peg stands staged. */
+    public boolean pegStaged() throws Exception { return fx(() -> ui.policyScreen.isStaged(PolicyScreen.XR_PEG)); }
+
+    /** The buyback's face typed in its box on the book's ticket, the box keeping the focus: no Enter. */
+    public void typeFace(String words) throws Exception {
+        act(() -> {
+            TextField f = ui.financesScreen.closeFaceField;
+            f.requestFocus();
+            f.setText(words);
+        });
+    }
+
+    /** That box as it stands: whether it has the focus, and what it says. */
+    public boolean faceFocused() throws Exception { return fx(() -> ui.financesScreen.closeFaceField != null && ui.financesScreen.closeFaceField.isFocused()); }
+    public String faceBox() throws Exception { return fx(() -> ui.financesScreen.closeFaceField == null ? null : ui.financesScreen.closeFaceField.getText()); }
+
+    private static boolean buyBack(Node n) { return n instanceof Button b && b.getText() != null && b.getText().startsWith("Buy back ") && !b.isDisabled(); }
+    private static boolean placeIt(Node n) { return n instanceof Pieces.ActionButton b && b.press() != null && b.press().main() != null && b.press().main().startsWith("Place it:"); }
+    private static boolean pegStep(Node n) { return n instanceof Labeled l && l.getText() != null && l.getText().startsWith("+ ") && l.getText().endsWith("devalue"); }
+
+    private Node book() { return ui.frame.dock.showing() ? ui.frame.dock.box : ui.rootMenu; }
+    private Node scene() { return ui.frame.ground.getScene().getRoot(); }
+
+    /** Every root the window draws a page in, searched where no root is named: the scene, the dock, the sheet, the ticket and the menu. */
+    private Node[] roots() { return new Node[] { scene(), ui.frame.dock.box, ui.frame.sheet, ui.frame.ticket.box, ui.rootMenu }; }
+
+    /** Each held press: the book's Buy back, the console's, the fund's Place it, and the peg's devalue step; null where it is not on show, else the money's epoch at the press and at the release. */
+    public int[] holdBookBuyBack() throws Exception { return holdAcrossReform(this::book, BorrowBench::buyBack); }
+    public int[] holdConsoleBuyBack() throws Exception { return holdAcrossReform(() -> ui.frame.console.card, BorrowBench::buyBack); }
+    public int[] holdPlaceIt() throws Exception { return holdAcrossReform(null, BorrowBench::placeIt); }
+    public int[] holdPegStep() throws Exception { return holdAcrossReform(null, BorrowBench::pegStep); }
+
+    /** The same presses in the money they were drawn in, as a click: whether one was on show. */
+    public boolean placeIt() throws Exception { return pressOn(null, BorrowBench::placeIt); }
+    public boolean pegStep() throws Exception { return pressOn(null, BorrowBench::pegStep); }
+
+    /** The clock run at its top speed until the money's epoch moves (a reform the harness armed), and stopped: the epoch before and after. */
+    public int[] runToReform() throws Exception {
+        int from = fx(() -> ui.game.moneyEpoch());
+        clock(topSpeed());
+        for (int k = 0; k < 400 && fx(() -> ui.game.moneyEpoch()) == from; k++) Thread.sleep(25);
+        clock(0);
+        return new int[] { from, fx(() -> ui.game.moneyEpoch()) };
+    }
+
+    private Node first(java.util.function.Supplier<Node> root, java.util.function.Predicate<Node> which) {
+        Node[] at = {null};
+        for (Node r : root == null ? roots() : new Node[] { root.get() }) {
+            if (at[0] == null && r != null) FrameBench.walk(r, n -> { if (at[0] == null && which.test(n) && PagePictures.shown(n)) at[0] = n; });
+        }
+        return at[0];
+    }
+
+    private boolean pressOn(java.util.function.Supplier<Node> root, java.util.function.Predicate<Node> which) throws Exception {
+        boolean did = fx(() -> {
+            Node n = first(root, which);
+            if (n == null) return false;
+            javafx.event.Event.fireEvent(n, hand(n, javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
+            javafx.event.Event.fireEvent(n, hand(n, javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
+            javafx.event.Event.fireEvent(n, hand(n, javafx.scene.input.MouseEvent.MOUSE_CLICKED, false));
+            return true;
+        });
+        settle();
+        return did;
+    }
+
+    /**
+     * The mouse put down on the first node on show that answers, the clock run at its top speed until the money's epoch moves (a reform
+     * the harness armed for the next month), stopped, and let go as the pointer does (pressed, released, clicked): the press's figures
+     * were drawn in the money before the reform.
+     */
+    private int[] holdAcrossReform(java.util.function.Supplier<Node> root, java.util.function.Predicate<Node> which) throws Exception {
+        Node[] at = {null};
+        int from = fx(() -> {
+            at[0] = first(root, which);
+            if (at[0] != null) javafx.event.Event.fireEvent(at[0], hand(at[0], javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
+            return ui.game.moneyEpoch();
+        });
+        if (at[0] == null) return null;
+        clock(topSpeed());
+        for (int k = 0; k < 400 && fx(() -> ui.game.moneyEpoch()) == from; k++) Thread.sleep(25);
+        int to = fx(() -> {
+            ui.clockRunning = false;
+            javafx.event.Event.fireEvent(at[0], hand(at[0], javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
+            javafx.event.Event.fireEvent(at[0], hand(at[0], javafx.scene.input.MouseEvent.MOUSE_CLICKED, false));
+            return ui.game.moneyEpoch();
+        });
+        settle();
+        return new int[] { from, to };
+    }
+
     /** What one more draw in the same month sets again on the docked quote, or on the ticket (KeptBench.redrawSets()): a line each, none where it sets nothing. */
     public List<String> setsAgain(On on) throws Exception {
         return fx(() -> KeptBench.redrawSets(on == On.TICKET ? ui.frame.ticket.box : ui.frame.borrowDock, ui::redraw, Set.of()).first());

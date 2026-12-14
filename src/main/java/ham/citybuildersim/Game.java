@@ -3133,6 +3133,12 @@ public class Game {
         return paySubsidyIfOwed(getSectors().byKey(key), netIncome);
     }
 
+    /** The month's subsidy to a sector and the city's share of the repairs put at stated figures, for MoneyReformCheck's reform to scale. */
+    void flowsForTest(String key, double subsidy, double repairs) {
+        subsidyPaid.put(key, subsidy);
+        cityMaintenancePaid = repairs;
+    }
+
     /**
      * Puts the treasury at a stated figure, for a fixture that needs to CAUSE a
      * condition rather than wait for one.
@@ -25103,6 +25109,32 @@ public class Game {
 
     public Denomination getDenomination() { return denomination; }
 
+    /* ----- THE MONEY'S EPOCH (REV-CUR1 delta 3, A, 2026-12-14) -----
+       A press or a draft begun before a reform and finished after it carried the old money: a held Buy back bought a hundred
+       times the face meant, a held Place sent the old ticket, a held step staged the old price. Each screen cleared its own
+       drafts, and each missed a closure drawn before the reform. The money has an epoch, raised by every reform (the button's,
+       the shared date's, a foreign money's alone); an action takes the epoch of the draw its figures came from, and the model
+       runs it only in that epoch. */
+
+    /** Raised by every reform: a figure drawn in an earlier epoch is in a money that has gone. Not saved: no draft outlives a load. */
+    private int moneyEpoch;
+
+    /** The money's epoch now, taken by a screen with the figures it draws. */
+    public int moneyEpoch() { return moneyEpoch; }
+
+    /**
+     * Runs a money-taking action whose figures were drawn in `epoch`, or refuses it when a reform has moved the money since:
+     * nothing is done and the inbox says to enter it again. True if it ran.
+     */
+    public boolean inMoneyOf(int epoch, Runnable action) {
+        if (epoch != moneyEpoch) {
+            inbox.moneyRefused(month);
+            return false;
+        }
+        action.run();
+        return true;
+    }
+
     /** Whether the reform button should be showing. */
     public boolean canReformCurrency() {
         return denomination.unlocked(priceIndex.getIndex());
@@ -25153,6 +25185,7 @@ public class Game {
 
         // The unit first, so anything that asks mid-reform gets the new answer.
         denomination.lop(factor);
+        if (!moneysReforming) moneyEpoch++;   // every figure drawn before this is in the old money; the automatic reform raised it already (REV-CUR1 delta 3, A)
 
         cash *= scale;
         // Not the shed's points (constructionShedPoints): capacity sold, a real quantity, as the capacity beside it in the inbox (REV-CUR1 delta 2, 7).
@@ -25222,6 +25255,10 @@ public class Game {
         treasuryJournal.redenominate(scale);
 
         economyManager.redenominate(scale);
+        // ...and the month's subsidies by sector and the city's share of the repairs, whose totals the accounts above scale: left,
+        // the Policy page read the subsidies a hundred times over and a save broke the repairs' equality (REV-CUR1 delta 3, B).
+        subsidyPaid.replaceAll((key, paid) -> paid * scale);
+        cityMaintenancePaid *= scale;
         bank.redenominate(scale);
         // The central bank's books and the treasury's arrears (0.7.0), which
         // are money like everything else here; the ceiling's months and the
@@ -25398,6 +25435,9 @@ public class Game {
 
     private boolean forcedReform;
 
+    /** The automatic reform is under way: it raised the money's epoch itself, so reformCurrency() does not raise it twice. */
+    private boolean moneysReforming;
+
     /* =====================================================================
        THE MONEYS REFORM THEMSELVES (CUR1, Jerus 2026-12-13, desk chat)
        ===================================================================== */
@@ -25439,9 +25479,11 @@ public class Game {
         while (cityZeros > 0 && !denomination.canLop(Math.pow(10, cityZeros))) cityZeros--;
         MoneyReform.Reform done = moneyReform.step(coming, date, cityZeros, levels);
         if (done == null) return;
+        moneyEpoch++;   // a foreign money's alone too: a sum typed in its old units is gone (REV-CUR1 delta 3, A)
         if (done.cityZeros() > 0) {
             forcedReform = true;
-            try { reformCurrency(Math.pow(10, done.cityZeros())); } finally { forcedReform = false; }
+            moneysReforming = true;
+            try { reformCurrency(Math.pow(10, done.cityZeros())); } finally { forcedReform = false; moneysReforming = false; }
         }
         System.out.println("Moneys reformed in " + CityCalendar.monthName(coming) + " " + CityCalendar.yearOf(coming)
                 + (date ? " (the shared date)" : "") + ": the city's money " + done.cityZeros() + " zeros, "

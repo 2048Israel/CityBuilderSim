@@ -7507,6 +7507,31 @@ public class LongPlaytest {
      */
     static final int TWIN_RESIDUE_AT = TWIN_MONTHS - 1;
 
+    /** The most the twins may part by while they are held: a billionth of a figure, or no person. */
+    static final double TWIN_HELD_TO = 1e-9;
+
+    /**
+     * A twin month's gap: 1 if the people differ, else the largest relative gap of the price index and of every money figure,
+     * the reformed copy's read at the factor between the two units.
+     */
+    static double twinGap(double[] on, double[] off) {
+        double f = on[0] / off[0], gap = on[1] == off[1] ? 0 : 1;
+        gap = Math.max(gap, Math.abs(on[2] - off[2]) / Math.max(1e-12, Math.abs(off[2])));
+        for (int c = TWIN_MONEY_FROM; c < on.length; c++)
+            gap = Math.max(gap, Math.abs(on[c] * f - off[c]) / Math.max(1e-12, Math.abs(off[c])));
+        return gap;
+    }
+
+    /** The months, from the one after the save, in which the twins part past TWIN_HELD_TO while they are held to it (before TWIN_RESIDUE_AT). */
+    static List<Integer> twinsPartedWhileHeld(double[][] on, double[][] off, int saved, int date) {
+        List<Integer> parted = new ArrayList<>();
+        for (int k = 0; k < TWIN_MONTHS; k++) {
+            int month = saved + 1 + k;
+            if (month < date + TWIN_RESIDUE_AT && twinGap(on[k], off[k]) > TWIN_HELD_TO) parted.add(month);
+        }
+        return parted;
+    }
+
     /** Each twin month's figures: the unit, the people, the price index, the inbox's reform notices that month, then the money (GDP, its year, rent, the rate, cash, debt, deposits). */
     static final int TWIN_MONEY_FROM = 4;
 
@@ -7547,20 +7572,19 @@ public class LongPlaytest {
                 saved, date, off[date - saved - 2][2] / off[date - saved - 2][0], zeros, factor);
         if (!(zeros > 0) || factor != Math.pow(10, zeros) || on[date - saved - 2][0] != off[date - saved - 2][0])
             flag(date, "the moneys' own reform did not drop on its date the zeros the prices count", "zeros " + zeros + ", the unit moved " + factor);
+        for (int month : twinsPartedWhileHeld(on, off, saved, date)) {
+            int k = month - saved - 1;
+            double gap = twinGap(on[k], off[k]);
+            flag(month, "the twins across the moneys' own reform part before the residue's month", String.format("%.3g apart: %s", gap, twinParts(on[k], off[k], on[k][0] / off[k][0])), gap);
+        }
         int firstParted = -1;
         double lastGap = 0;
         String partedBy = "";
         for (int k = 0; k < TWIN_MONTHS; k++) {
-            double f = on[k][0] / off[k][0], gap = on[k][1] == off[k][1] ? 0 : 1;
-            gap = Math.max(gap, Math.abs(on[k][2] - off[k][2]) / Math.max(1e-12, Math.abs(off[k][2])));
-            for (int c = TWIN_MONEY_FROM; c < on[k].length; c++)
-                gap = Math.max(gap, Math.abs(on[k][c] * f - off[k][c]) / Math.max(1e-12, Math.abs(off[k][c])));
-            int month = saved + 1 + k;
-            if (month < date + TWIN_RESIDUE_AT && gap > 1e-9)
-                flag(month, "the twins across the moneys' own reform part before the residue's month", String.format("%.3g apart: %s", gap, twinParts(on[k], off[k], f)), gap);
-            if (gap > 1e-9 && firstParted < 0) {
-                firstParted = month;
-                partedBy = twinParts(on[k], off[k], f);
+            double gap = twinGap(on[k], off[k]);
+            if (gap > TWIN_HELD_TO && firstParted < 0) {
+                firstParted = saved + 1 + k;
+                partedBy = twinParts(on[k], off[k], on[k][0] / off[k][0]);
             }
             lastGap = gap;
         }

@@ -1110,13 +1110,33 @@ public final class Kept {
 
     /**
      * A field's text set only where it differs and never while the field has the focus: a set marks
-     * the field edited and moves its caret, and the player typing owns it.
+     * the field edited and moves its caret, and the player typing owns it. Unless the units have moved
+     * since the field was last drawn (unitsMoved()): its digits are in the old money and the draft
+     * behind them was cleared, so it is set once, focused or not.
      */
     static void text(TextInputControl f, String text) {
-        if (f.isFocused()) return;
+        Object drawnIn = f.getProperties().put(UNITS, unitsMoved);
+        boolean oldMoney = drawnIn != null && (int) drawnIn != unitsMoved;
+        if (f.isFocused() && !oldMoney) return;
         String want = text == null ? "" : text;
         if (!want.equals(f.getText())) f.setText(want);
     }
+
+    /* ----- THE UNITS MOVED: a focused box let go (REV-CUR1 delta 3, A, 2026-12-14) -----
+       A reform cleared the drafts behind the boxes, but a box with the focus kept the old digits on show while the quote beside
+       it read the cleared draft: all on offer, no limit. */
+
+    /** How many times the units have moved under the window's boxes. */
+    private static int unitsMoved;
+
+    /** The property a field keeps the count it was last drawn at. */
+    private static final String UNITS = "kept.units";
+
+    /** A reform has moved the units (UserInterface.dropDraftsIfUnitsMoved()): the next draw sets every box, focused ones too. */
+    static void unitsMoved() { unitsMoved++; }
+
+    /** The count a live control (a step, a dial) takes when it is drawn: a press drawn at another count was drawn in the old money. */
+    public static int units() { return unitsMoved; }
 
     /* ----- THE PLACE: a kept page holds the words in view across its draw (UX2, F3, 2026-11-29) ----- */
 
