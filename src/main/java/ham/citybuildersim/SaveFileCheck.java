@@ -1341,6 +1341,14 @@ public class SaveFileCheck {
         assertEquals("...and each kind's interest booked came back with the save",
                 java.util.Arrays.toString(paidUp.getDebtManager().interestByKindToSave()),
                 java.util.Arrays.toString(indebted.getDebtManager().interestByKindToSave()));
+        assertEquals("the month's total accrued interest came back exactly",
+                paidUp.getDebtManager().getInterestBooked(), indebted.getDebtManager().getInterestBooked());
+        assertEquals("the month's discount amortisation came back exactly",
+                paidUp.getDebtManager().getAmortisedBooked(), indebted.getDebtManager().getAmortisedBooked());
+        assertEquals("the month's inflation uplift booked came back exactly",
+                paidUp.getDebtManager().getUpliftBooked(), indebted.getDebtManager().getUpliftBooked());
+        assertEquals("the month's inflation uplift paid came back exactly",
+                paidUp.getDebtManager().getUpliftPaid(), indebted.getDebtManager().getUpliftPaid());
         // ...and what the month's close kept for the debt screens (CD6): the curve of the months behind (DataSave.curveBook)
         // and, with each piece, its sales and its price path (Debt, through Gson).
         assertTrue("fixture: the city kept a curve for six months, and the bond a path and a sale",
@@ -2343,6 +2351,8 @@ public class SaveFileCheck {
         }
         same("what the dial paid out", back.getTotalSubsidyPaid(),
                 full.getTotalSubsidyPaid());
+        assertEquals("the paid subsidy and prize total came back exactly",
+                back.getEconomyManager().getSubsidiesPaid(), full.getEconomyManager().getSubsidiesPaid());
         same("the schools' payroll", back.getEducation().getPayroll(),
                 full.getEducation().getPayroll());
         same("...their upkeep", back.getEducation().getUpkeep(),
