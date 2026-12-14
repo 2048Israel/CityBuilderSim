@@ -5,6 +5,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -10755,17 +10757,66 @@ public final class CityMap {
                 List<DrawnSite> sites = overrides.containsKey(source) || askedOverridden(source, overrides)
                         ? siteListWithRuns(source.dx, source.dy, runsOf, null) : siteList(source.dx, source.dy);
                 for (DrawnSite s : sites) {
-                    long sx0 = Math.max(s.x0(), x0), sy0 = Math.max(s.y0(), y0);
-                    long sx1 = Math.min(s.x1(), x0 + DISTRICT - 1), sy1 = Math.min(s.y1(), y0 + DISTRICT - 1);
                     byte mark = s.mine() >= 0 ? DistrictPlan.SITE_MINED : DistrictPlan.SITE_FIELD;
-                    for (long y = sy0; y <= sy1; y++) for (long x = sx0; x <= sx1; x++) {
-                        int p = (int) ((y - y0) * DISTRICT + x - x0);
-                        if (out[p] != DistrictPlan.SITE_MINED) out[p] = mark;
-                    }
+                    stampSite(out, s, x0, y0, mark);
                 }
             }
         }
         return out;
+    }
+
+    private static void stampSite(byte[] out, DrawnSite site, long x0, long y0, byte mark) {
+        long sx0 = Math.max(site.x0(), x0), sy0 = Math.max(site.y0(), y0);
+        long sx1 = Math.min(site.x1(), x0 + DISTRICT - 1), sy1 = Math.min(site.y1(), y0 + DISTRICT - 1);
+        for (long y = sy0; y <= sy1; y++) for (long x = sx0; x <= sx1; x++) {
+            int p = (int) ((y - y0) * DISTRICT + x - x0);
+            if (out[p] != DistrictPlan.SITE_MINED) out[p] = mark;
+        }
+    }
+
+    /** Keeps the mined boxes needed for compact histories for one sidecar pass. */
+    final class SidecarMasks implements MapSiteHistory.MaskReader {
+        private final Map<District, List<DrawnSite>> minedBySource = new HashMap<>();
+        private byte[] scratch;
+
+        @Override
+        public byte[] mask(District d, Map<District, int[][]> overrides) {
+            return siteMask(d, overrides);
+        }
+
+        @Override
+        public byte[] mined(District d) {
+            if (scratch == null) {
+                sitedNow();
+                scratch = new byte[DISTRICT * DISTRICT];
+            } else {
+                Arrays.fill(scratch, (byte) 0);
+            }
+            long x0 = (baseDX + d.dx) * DISTRICT, y0 = (baseDY + d.dy) * DISTRICT;
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    District source = district(d.dx + dx, d.dy + dy);
+                    if (source == null) continue;
+                    for (DrawnSite site : minedBySource.computeIfAbsent(source, this::minedSites)) {
+                        stampSite(scratch, site, x0, y0, DistrictPlan.SITE_MINED);
+                    }
+                }
+            }
+            return scratch;
+        }
+
+        private List<DrawnSite> minedSites(District source) {
+            for (int[] runs : source.siteRuns) {
+                if (runs == null) continue;
+                // The merge still consults neighbouring claims to choose which box survives.
+                List<DrawnSite> mined = new ArrayList<>();
+                for (DrawnSite site : siteListWithRuns(source.dx, source.dy, d -> d.siteRuns, null)) {
+                    if (site.mine() >= 0) mined.add(site);
+                }
+                return mined;
+            }
+            return List.of();
+        }
     }
 
     /** Forgets the painted state of every district - the plans, their links, the packing and the site lists - after the ground's states moved (what is worked out). The runs stand: they are laid, not painted. */
@@ -11895,6 +11946,9 @@ public final class CityMap {
             out.writeInt(purchasesSeen);
             out.writeInt(types.length);
             out.writeInt(districts.size());
+            // Reuse one big-endian block for the building counts in every district.
+            byte[] countBytes = new byte[types.length * Integer.BYTES];
+            IntBuffer counts = ByteBuffer.wrap(countBytes).asIntBuffer();
             for (District d : districts) {
                 out.writeShort(d.dx);
                 out.writeShort(d.dy);
@@ -11904,7 +11958,8 @@ public final class CityMap {
                 // ...its sites by slot (FORMAT 7, 0.8.0), or as an older sidecar wrote them, iron's and oil's.
                 if (format >= 7) for (int k = 0; k < SLOTS; k++) out.writeInt(d.sites[k]);
                 else { out.writeInt(d.sites(Resource.IRON)); out.writeInt(d.sites(Resource.OIL)); }
-                for (int t = 0; t < types.length; t++) out.writeInt(d.counts[t]);
+                counts.put(0, d.counts, 0, types.length);
+                out.write(countBytes);
             }
             // The runs (FORMAT 5): their count - 0 for none - and since 0.7.89 (batch RD3) the highways' and the railway's.
             if (format >= 5) {
@@ -11968,7 +12023,8 @@ public final class CityMap {
                         writeVarint(out, (change << 1) ^ (change >> 31));
                     }
                 }
-                for (District d : districts) siteHistory.writeDistrict(out, d, this::siteMask);
+                SidecarMasks masks = new SidecarMasks();
+                for (District d : districts) siteHistory.writeDistrict(out, d, masks);
             }
             out.flush();
             byte[] bytes = raw.toByteArray();
@@ -12110,7 +12166,8 @@ public final class CityMap {
             long landStamp = in.readLong();
             int bought = in.readInt();
             if (sx != land.siteX() || sy != land.siteY() || bought != land.purchases().size() || landStamp != landStampOf(land, bought, landmasses, CityRuns.stampOf(bridges))) return null;
-            int nTypes = in.readInt(), n = in.readInt();
+            // A negative saved type count has always consumed zero counts.
+            int nTypes = Math.max(0, in.readInt()), n = in.readInt();
             if (nTypes > types.length || n < 0) return null;
             CityMap m = new CityMap(land.key(), sx, sy, types);
             m.month = savedMonth;
@@ -12119,6 +12176,8 @@ public final class CityMap {
             m.landmasses = landmasses;
             m.mask.reset(landmasses);
             m.bridgePicture(bridges);
+            byte[] countBytes = new byte[types.length * Integer.BYTES];
+            IntBuffer counts = ByteBuffer.wrap(countBytes).asIntBuffer();
             for (int i = 0; i < n; i++) {
                 int dx = in.readShort(), dy = in.readShort();
                 District d = m.newDistrict(dx, dy);
@@ -12127,10 +12186,9 @@ public final class CityMap {
                 double used = in.readDouble();
                 d.tileFree = null;
                 for (int k = 0; k < SLOTS; k++) d.sites[k] = in.readInt();
-                for (int t = 0; t < nTypes; t++) {
-                    d.counts[t] = in.readInt();
-                    m.have[t] += d.counts[t];
-                }
+                in.readFully(countBytes, 0, nTypes * Integer.BYTES);
+                counts.get(0, d.counts, 0, nTypes);
+                for (int t = 0; t < nTypes; t++) m.have[t] += d.counts[t];
                 d.usedHalf = m.usedOf(d);
                 d.usedCells = m.cellsOf(d);
                 d.usedRoad = m.roadOf(d);
@@ -12199,12 +12257,16 @@ public final class CityMap {
                 d.jRehash();
             }
             // Wall-way records are transitions. Invalid dates, plots or repeated states reject the sidecar.
+            boolean[] kept = null;
             for (District d : m.districts) {
                 int count = readVarint(in);
                 if (count < 0 || count > in.available() / 2) return null;
                 d.wallMonth = new int[count];
                 d.wallChange = new int[count];
-                boolean[] kept = new boolean[DistrictPlan.AREA];
+                if (count > 0) {
+                    if (kept == null) kept = new boolean[DistrictPlan.AREA];
+                    else Arrays.fill(kept, false);
+                }
                 int at = 0;
                 for (int k = 0; k < count; k++) {
                     int step = readVarint(in), change = readVarint(in), plot = change >>> 1;
@@ -12256,7 +12318,7 @@ public final class CityMap {
             m.runs.layReserves(m.runGround);
             if (nRuns == 0) m.layRuns(m.have);
             m.sitedNow();
-            if (!m.siteHistory.matchesCurrent(m::siteMask)) return null;
+            if (!m.siteHistory.matchesCurrent(m.new SidecarMasks())) return null;
             return m;
         } catch (IOException | RuntimeException e) {
             return null;
