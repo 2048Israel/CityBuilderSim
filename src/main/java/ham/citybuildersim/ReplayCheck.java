@@ -222,12 +222,54 @@ public class ReplayCheck {
                                 && Arrays.equals(Files.readAllBytes(original.monthFile(latest)), Files.readAllBytes(recording.monthFile(latest))));
             }
             Map<String, String> beforeRead = hashes(folder);
+            HistorySave nativePrefix = newMaster.cutAt(forkMonth + 1);
+            SavedTimeline.Origin origin = fresh.getHistoryOrigin();
+            Path nativeOrigin = origin == null ? folder.resolve("missing-origin")
+                    : folder.resolve(Recording.HISTORY_FILE + ".history-origin." + origin.snapshotHash + ".original");
+            boolean nativePresent = origin != null && Files.isRegularFile(nativeOrigin);
+            byte[] nativeBytes = nativePresent ? Files.readAllBytes(nativeOrigin) : new byte[0];
+            boolean exactOrigin = nativePresent && origin.throughMonth == forkMonth + 1
+                    && java.util.Objects.equals(fresh.getCityId(), origin.cityId)
+                    && java.util.Objects.equals(fresh.getTimelineId(), origin.timelineId)
+                    && origin.snapshotHash.equals(GameFiles.fileHash(nativeOrigin))
+                    && Arrays.equals(nativeBytes, Files.readAllBytes(original.folder().resolve(nativeOrigin.getFileName())))
+                    && sameHistoryFigures(nativePrefix, new Gson().fromJson(Files.readString(nativeOrigin), HistorySave.class));
             ReplayCity replay = new ReplayCity(recording);
-            helper(label + ": earlier checkpoint loads without claiming the abandoned branch's later figures",
-                    replay.loadWhole(forkMonth) == null && sameHistoryFigures(oldPrefix, replay.graphHistory())
+            boolean nativeLoaded = replay.loadWhole(forkMonth) == null;
+            helper(label + ": exact native B13 origin supplies its proven branch while the model stays at A12",
+                    exactOrigin && nativeLoaded && sameHistoryFigures(nativePrefix, replay.graphHistory())
                             && sameHistoryFigures(oldPrefix, replay.game().getHistorySave()));
-            helper(label + ": actual G population and output use only the proven common prefix",
-                    graphLayerMatches(replay, oldPrefix));
+            helper(label + ": actual G population and output use the proven native B13 fallback",
+                    nativeLoaded && graphLayerMatches(replay, nativePrefix));
+            helper(label + ": native fallback reads leave every cloned recording byte unchanged",
+                    firstDifference(beforeRead, hashes(folder)) == null);
+
+            // The old common-prefix premise requires the new branch's durable B13 origin to be unavailable too.
+            // Move only this clone's origin aside; retain its exact bytes and restore it after a fresh replay read.
+            Path heldOrigin = files.getDirectory().resolve("held-native-origin");
+            Map<String, String> withoutOrigin = new TreeMap<>(beforeRead);
+            withoutOrigin.remove(nativeOrigin.getFileName().toString());
+            boolean originMoved = false;
+            try {
+                if (nativePresent) {
+                    Files.move(nativeOrigin, heldOrigin);
+                    originMoved = true;
+                }
+                helper(label + ": only the cloned B13 origin is unavailable, with its bytes and digest retained",
+                        originMoved && !Files.exists(nativeOrigin)
+                                && Arrays.equals(nativeBytes, Files.readAllBytes(heldOrigin))
+                                && origin.snapshotHash.equals(GameFiles.fileHash(heldOrigin))
+                                && firstDifference(withoutOrigin, hashes(folder)) == null
+                                && firstDifference(originalBytes, hashes(original.folder())) == null);
+                ReplayCity prefixReplay = new ReplayCity(Recording.at(folder));
+                helper(label + ": without B13 origin, earlier checkpoint excludes abandoned A13 and all later figures",
+                        prefixReplay.loadWhole(forkMonth) == null && sameHistoryFigures(oldPrefix, prefixReplay.graphHistory())
+                                && sameHistoryFigures(oldPrefix, prefixReplay.game().getHistorySave()));
+                helper(label + ": without B13 origin, actual G population and output use only the proven A12 prefix",
+                        graphLayerMatches(prefixReplay, oldPrefix));
+            } finally {
+                if (originMoved) Files.move(heldOrigin, nativeOrigin);
+            }
             helper(label + ": all recorded city, master, backup and original bytes remain unchanged",
                     firstDifference(beforeRead, hashes(folder)) == null);
         }
