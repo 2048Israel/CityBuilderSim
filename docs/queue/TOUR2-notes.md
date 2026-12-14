@@ -271,8 +271,9 @@ the changes. Status: [ ] open, [x] done.
    no dead Continue; New city takes the filled place and the focus, Tutorial under it.
 4. [x] Pressed with no city open: the founding page as New city opens it (the quick start); the city founded
    there opens with the tour on card 1, no offer, the opening policies at their defaults and no popup
-   (UserInterface.foundCity, the tourAfterFounding flag, cleared whenever the menu is drawn again). In a city:
-   as before. New city keeps the popup and the offer.
+   (UserInterface.foundCity, the tourAfterFounding flag, cleared whenever the menu is drawn again and put back
+   by any city opening, anotherCity(), which foundCity reads it before: the pick's NewGameCheck was red on the
+   new field until then). In a city: as before. New city keeps the popup and the offer.
 5. [x] The launch note: "The start screen has a short tutorial, and Tutorial in the menu opens it again in any
    city." (LaunchNote, LaunchNoteCheck 2's line 5.)
 
