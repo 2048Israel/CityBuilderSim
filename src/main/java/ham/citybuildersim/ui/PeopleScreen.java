@@ -4398,6 +4398,7 @@ final class PeopleScreen {
             if (!openCell.isEmpty()) {
                 dockOpen(hh, bal, families);
             } else {
+                placedFor = "";
                 ui.frame.dock.hide();
             }
         }
@@ -4639,7 +4640,7 @@ final class PeopleScreen {
             if (!ratio.isEmpty()) ratio.add(1, lineRow("Shares of take-home", OF_TAKE_HOME, tightMoney(toDollars(books.takeHome())), null));
             month.addAll(basketRows(ledger, shopping));
             List<BookRow> position = positionRows(bal, ledger, books, true), student = studentRows(ledger), paper = paperRows(bal, ledger);
-            card.getChildren().add(Kept.scope("columns", () -> dockColumns(month, position, ratio, List.of(
+            card.getChildren().add(Kept.scope("columns", () -> dockColumns(key, month, position, ratio, List.of(
                     new DockBlock("loan", STUDENT_HEAD, Icons.EDUCATION, student), new DockBlock("paper", PAPER_HEAD, Icons.BOND, paper)), inner)));
         }
         return card;
@@ -4770,28 +4771,42 @@ final class PeopleScreen {
 
     /**
      * The three columns of the ledger's books: this month's basket, what they have and owe, where the money goes; then the blocks of `more`
-     * (a student loan, the holdings in paper and abroad), the tallest first, each under whichever column stands shortest when it comes
-     * (REV-HHS1 delta 2's 3: the loan's lines in the middle column made an ordinary family's books taller than the frame; REV-HHS1-c 2: so
+     * (a student loan, the holdings in paper and abroad), the tallest first, each under whichever column stands shortest when the books open
+     * (or when it first shows), and there while they stay open (REV-HHS1 delta 2's 3: the loan's lines in the middle column made an ordinary family's books taller than the frame; REV-HHS1-c 2: so
      * did a well-off cell's holdings, where the middle column was already the tallest). A note that fits its column in two lines stands
      * under its own lines; the lines of nothing, named once, and the longer notes go across (a note of more than three lines must be at the
      * body's size, PanelBench's type floor).
      */
-    private VBox dockColumns(List<BookRow> month, List<BookRow> position, List<BookRow> ratio, List<DockBlock> more, double inner) {
+    private VBox dockColumns(String key, List<BookRow> month, List<BookRow> position, List<BookRow> ratio, List<DockBlock> more, double inner) {
         double wide = (inner - 2 * DOCK_COLUMN_GAP) / 3;
         List<List<DockBlock>> columns = List.of(
                 new ArrayList<>(List.of(new DockBlock("month", "THIS MONTH", Icons.BASKET, month))),
                 new ArrayList<>(List.of(new DockBlock("position", "WHAT THEY HAVE AND OWE", Icons.SAFE, position))),
                 new ArrayList<>(List.of(new DockBlock("ratio", "WHERE IT GOES", Icons.PIE, ratio))));
         double[] tall = {tallOf(month, wide), tallOf(position, wide), tallOf(ratio, wide)};
+        // A block keeps the column it was given while the same books stay open (REV-HHS1-c round 2's 1): the month's own rows come and go,
+        // and a block moved at the clock's redraw would come back as new nodes under a new scope. One that first shows later is placed then.
+        if (!key.equals(placedFor)) {
+            placedFor = key;
+            placed.clear();
+        }
         List<DockBlock> under = new ArrayList<>();
         for (DockBlock block : more) if (shows(block.rows())) under.add(block);
-        under.sort((a, b) -> Double.compare(tallOf(b.rows(), wide), tallOf(a.rows(), wide)));
         for (DockBlock block : under) {
+            Integer at = placed.get(block.key());
+            if (at != null) tall[at] += DOCK_GAP * 2 + tallOf(block.rows(), wide);
+        }
+        List<DockBlock> fresh = new ArrayList<>();
+        for (DockBlock block : under) if (!placed.containsKey(block.key())) fresh.add(block);
+        fresh.sort((a, b) -> Double.compare(tallOf(b.rows(), wide), tallOf(a.rows(), wide)));
+        for (DockBlock block : fresh) {
             int at = 0;
             for (int i = 1; i < 3; i++) if (tall[i] < tall[at]) at = i;
-            columns.get(at).add(block);
+            placed.put(block.key(), at);
             tall[at] += DOCK_GAP * 2 + tallOf(block.rows(), wide);
         }
+        // In a column the blocks stand in `more`'s order, whichever was placed first.
+        for (DockBlock block : under) columns.get(placed.get(block.key())).add(block);
         javafx.scene.Node[] parts = new javafx.scene.Node[3];
         for (int i = 0; i < 3; i++) {
             final List<DockBlock> blocks = columns.get(i);
@@ -4830,6 +4845,10 @@ final class PeopleScreen {
         }
         return lower;
     }
+
+    /** The books whose blocks are placed (their key, "" with none open), and the column each block of them was given (dockColumns()). */
+    private String placedFor = "";
+    private final java.util.Map<String, Integer> placed = new java.util.HashMap<>();
 
     /** A block of the docked books' columns: its scope's key, its head, the head's pictogram, its rows. */
     private record DockBlock(String key, String head, String icon, List<BookRow> rows) { }
@@ -6732,7 +6751,7 @@ final class PeopleScreen {
          * paid more than the bank. See HouseholdBalance.investAbroad(). */
         double away = 0;
         if (own.abroad() > 0) {
-            away = toDollars(own.abroadValue(bal.getExchangeRate()));
+            away = toDollars(bal.abroadValue(own));
             rows.add(lineRow("Kept abroad", "Kept abroad",
                     tightMoney(away)
                             + " (US" + tightMoney(toDollars(own.abroad())) + ")",

@@ -7089,6 +7089,12 @@ public class HouseholdBalance {
         return issued > 0 ? c.shares[company] / issued : 0;
     }
 
+    /**
+     * A cell's money abroad in local money, per household, at the closing rate the assets are marked at: financialAssets()'s own term
+     * (REV-HHS1-c round 2's 2: the books valued it at the settlement's opening rate, and missed the worth by the month's move).
+     */
+    public double abroadValue(Household c) { return c.abroad * Math.max(0, assetExchangeRate.getAsDouble()); }
+
     /** A cell's city paper at this month's value, per household (THE CITY'S PAPER, AT HOME): financialAssets()'s own term. */
     public double paperValue(Household c) { return c.paper * Math.max(0, paperRatio); }
 

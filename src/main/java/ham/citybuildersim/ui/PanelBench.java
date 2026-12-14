@@ -1029,6 +1029,28 @@ public final class PanelBench {
     }
 
     /**
+     * Where a block of the docked books' columns stands: {the column it is in, 0 to 2, and its head's node}, found by the head's words; null
+     * where no column has it (REV-HHS1-c round 2's 1: a block keeps its column, as the same nodes, across the clock's redraws).
+     */
+    public Object[] dockBlockAt(String head) throws Exception {
+        return frame.read(() -> {
+            Object[][] found = {null};
+            if (!booksDocked()) return null;
+            FrameBench.walk(frame.ui.frame.dock.box, n -> {
+                if (found[0] != null || !(n instanceof HBox h) || h.getChildren().size() != 3) return;
+                if (!(h.getChildren().get(0) instanceof javafx.scene.layout.VBox v && v.getMinWidth() > 0 && v.getMinWidth() == v.getMaxWidth())) return;
+                for (int i = 0; i < 3; i++) {
+                    final int column = i;
+                    FrameBench.walk(h.getChildren().get(i), m -> {
+                        if (found[0] == null && m instanceof Labeled l && head.equals(l.getText())) found[0] = new Object[] {column, m};
+                    });
+                }
+            });
+            return found[0];
+        });
+    }
+
+    /**
      * The docked books' boxes of fixed width (dockSpills()'s), each as "W px: \"words\" N px in": its width and the words that reach furthest
      * across it from its left edge, the widest first; a measure for the record (section 12c prints the first few), not a law.
      */

@@ -418,6 +418,19 @@ public class PanelPagesCheck {
     /** Money as Services writes it in a head or a line: thousands of the model's, in dollars. */
     static String dollars(double thousands) { return Money.tightMoney(Money.toDollars(thousands)); }
 
+    /**
+     * The money a figure leads with ("$4,235 (US$3,000)": 4235), in dollars, and half the worth of its last digit, what its rounding may
+     * hide; null where it leads with none.
+     */
+    static double[] leadingMoney(String figure) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^([-−])?\\$([0-9,]*)(\\.([0-9]+))?([kMB])?").matcher(figure == null ? "" : figure.trim());
+        if (!m.find() || m.group(2).isEmpty() && m.group(3) == null) return null;
+        double times = m.group(5) == null ? 1 : m.group(5).equals("k") ? 1e3 : m.group(5).equals("M") ? 1e6 : 1e9;
+        String whole = m.group(2).replace(",", "");
+        double v = Double.parseDouble((whole.isEmpty() ? "0" : whole) + (m.group(3) == null ? "" : m.group(3))) * times;
+        return new double[] {m.group(1) != null ? -v : v, .5 * times * Math.pow(10, -(m.group(4) == null ? 0 : m.group(4).length()))};
+    }
+
     /** A flow as Services writes it ("under 1", "3"). */
     static String flow(double v) { return ham.citybuildersim.ui.Pieces.flowText(v); }
 
@@ -3581,6 +3594,67 @@ public class PanelPagesCheck {
             double worth = HouseholdBooks.worthOf(bal, own);
             check("well-off at " + size + ": what one of them is worth is the books' (financialAssets() less the cards and the student loan, " + dollars(worth)
                     + ") under \"" + PanelBench.worth() + "\" (REV-HHS1-c 1a)", dollars(worth).equals(after(rw, PanelBench.worth())), rw.toString());
+            // In a month the rate moves (REV-HHS1-c round 2's 2): the assets are marked at the closing rate, so the money abroad is too, and the
+            // holding lines add up to what the worth is made of, financialAssets(). Here the closing rate is a quarter over the opening.
+            double opening = bal.getExchangeRate();
+            f.field(bal, "assetExchangeRate", (java.util.function.DoubleSupplier) () -> opening * 1.25);
+            b.redraw();
+            List<String> hw = b.dockWords();
+            double held = 0, slack = 0;
+            boolean every = true;
+            StringBuilder lines = new StringBuilder();
+            String[] holding = {"Savings", "Shares", "Kept abroad", "City paper", "Business bonds"};
+            double[] model = {own.savings(), bal.sharesValue(own), bal.abroadValue(own), bal.paperValue(own), bal.bondsValue(own)};
+            for (int i = 0; i < holding.length; i++) {
+                double[] v = leadingMoney(after(hw, holding[i]));
+                lines.append(holding[i]).append(' ').append(after(hw, holding[i])).append("; ");
+                // A holding of none has no line (Shares shows only with a stake).
+                if (v == null) every &= Math.abs(Money.toDollars(model[i])) < .5;
+                else { held += v[0]; slack += v[1]; }
+            }
+            double assets = Money.toDollars(bal.financialAssets(own));
+            check("well-off at " + size + ", the closing rate a quarter over the opening: in the model the five holdings are financialAssets()'s own terms (savings, sharesValue(), abroadValue(), paperValue() and bondsValue() sum to it)",
+                    Math.abs(model[0] + model[1] + model[2] + model[3] + model[4] - bal.financialAssets(own)) < 1e-9,
+                    java.util.Arrays.toString(model) + " against " + bal.financialAssets(own));
+            check("well-off at " + size + ", the closing rate a quarter over the opening: the holding lines (Savings, Shares, Kept abroad, City paper, Business bonds) add up to the worth's assets, financialAssets() ("
+                    + dollars(bal.financialAssets(own)) + ")", every && Math.abs(held - assets) <= slack + .01,
+                    lines + "summed " + held + " against " + assets + " (rounding " + slack + ")");
+            String abroadLine = after(hw, "Kept abroad");
+            check("...the money abroad is HouseholdBalance.abroadValue(), at the closing rate (" + dollars(bal.abroadValue(own)) + "), not the opening's ("
+                    + dollars(own.abroadValue(opening)) + ")", abroadLine != null && abroadLine.startsWith(dollars(bal.abroadValue(own)) + " ")
+                    && !dollars(bal.abroadValue(own)).equals(dollars(own.abroadValue(opening))), String.valueOf(abroadLine));
+
+            // A block keeps its column across the clock's redraws (REV-HHS1-c round 2's 1). The books open on a month with none of THIS MONTH's
+            // rows that come and go (a food voucher, a shortfall, savings drawn or put in, borrowing) and no baskets counted, so THIS MONTH is
+            // the shortest and the holdings go under it. The next month brings all five rows, and blocks placed again would swap columns. Each
+            // keeps its column and its nodes, that month and the one after, when the rows go again.
+            String[] comeAndGo = {"assistance", "unfunded", "drawn", "borrowed", "banked"};
+            for (String m : comeAndGo) f.field(own, m, 0.0);
+            f.field(own, "groceriesNeed", 0.0);
+            b.openCell("");
+            b.openCell(common);
+            Object[] loanAt = b.dockBlockAt(PanelBench.studentHead()), paperAt = b.dockBlockAt(PanelBench.paperHead());
+            String opened = b.dockBlocks();
+            check("fixture: the books open with \"" + PanelBench.paperHead() + "\" under THIS MONTH, the shortest column then, and \"" + PanelBench.studentHead()
+                    + "\" in another", paperAt != null && loanAt != null && (int) paperAt[0] == 0 && (int) loanAt[0] != 0, opened);
+            for (String month : new String[] {"with the five rows", "without them again"}) {
+                for (String m : comeAndGo) f.field(own, m, month.startsWith("with ") ? .02 : 0.0);
+                b.redraw();
+                List<String> mw = b.dockWords();
+                boolean came = mw.contains("Food voucher") && mw.contains("Could not fund") && mw.contains("Drawn from savings") && mw.contains("Borrowed")
+                        && mw.contains("Put into savings");
+                Object[] loanNow = b.dockBlockAt(PanelBench.studentHead()), paperNow = b.dockBlockAt(PanelBench.paperHead());
+                if (month.startsWith("with ")) check("fixture: the next month's THIS MONTH has all five rows (Food voucher, Could not fund, Drawn from savings, Borrowed, Put into savings)", came, mw.toString());
+                check("well-off at " + size + ", a month " + month + " drawn by the clock: each block keeps its column and its nodes (\"" + PanelBench.studentHead() + "\" and \""
+                                + PanelBench.paperHead() + "\")",
+                        loanNow != null && paperNow != null && loanNow[0].equals(loanAt[0]) && loanNow[1] == loanAt[1] && paperNow[0].equals(paperAt[0]) && paperNow[1] == paperAt[1],
+                        "opened " + opened + " / now " + b.dockBlocks() + "; loan column " + (loanNow == null ? "none" : loanNow[0] + (loanNow[1] == loanAt[1] ? " same node" : " new node"))
+                                + ", holdings column " + (paperNow == null ? "none" : paperNow[0] + (paperNow[1] == paperAt[1] ? " same node" : " new node")));
+                // A block that stays may leave the month's tallest column a little taller than placing it again would: this month, with every
+                // row that comes and goes at once, the card fits or its scroller stops above the console, and its measures are printed.
+                if (month.startsWith("with ")) oneFrame("well-off at " + size + ", a month with the five rows", true);
+            }
+
             // Back to the flow while a family's books, which have the switch, are open (a kind outside the families has none).
             b.chip(PanelBench.flowHalf());
 
