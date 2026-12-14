@@ -379,3 +379,54 @@ Departures:
 - The fence also rises on the quit dialog, which the brief did not list; it is a popup.
 - A deliberate second click inside the double-click time, on the screen the first opened, is held back:
   that is a double-click by the system's count. The next click acts.
+
+## Review 4 (REV-TOUR2 delta 4 on c29cbfabe): FIX, 4 P1 + 1 P2, the fence reads
+
+The fourth round was the same class again, closed at the two roots the review named: the fence was
+told of changes (and some sites never told it), and it kept its own account of what was down (and a
+release it never heard left a button down for good). Now it asks and reads (`ui/InputFence.java`):
+- One reading of what a key or a click means, `UserInterface.inputMeaning()`: the quit dialog, the
+  tour (its card, words and control), the screen, the city open, the map's cards (land tools, nation
+  and buy boxes, a held card), the chart's full screen, the frame (form, wide sheet, borrow ticket,
+  console card, a mark's card) and the founding search's picks, in the order the window's key filter
+  routes a key. The fence takes it at every key and pointer event but a move, and rises where it
+  differs. The `raise()` calls are gone from clearMenu, the quit dialog and the tour; grep finds no
+  raise site left, so none can be forgotten. The founding search counts its picks
+  (`FoundingScreen.picked()`), as rollover typing makes "Enter is Found's now" change between a
+  key's press and its repeat.
+- A button is down only while the last mouse event says so (isPrimaryButtonDown() and the rest, read
+  on every press, release, click, drag and move; a move with none clears them, as line 7068 does for
+  the clock). The node a press lands on also hears its own release, once: JavaFX fixes the press's
+  target after the press is dispatched, so a layer gone in its own press is sent its release apart
+  from the window (Scene.MouseHandler). A key is down from its press to its own release or focus loss.
+- Lower only at a fresh press with no key and no button down; a press of another button while one is
+  down, a click count above one, a key pressed while something is down, are held back.
+
+Departure from "filters on the Scene": the fence stays on the stage. The window's filters run before
+the scene's, and a consume there stops every later dispatcher; a scene filter that consumes leaves the
+scene's other filters running (CompositeEventHandler calls every handler on one node). The removed
+layer's release is caught by the press target's one-shot filter instead.
+
+The bench (FirstHourBench) now sends a gesture as JavaFX does: the press to the picked node, the release
+to the same node (detached if the press took it out), the click to the deepest node the press's chain
+and the release's pick share, at the Scene where the press node is gone. New: pressOnly, releaseAt,
+moveTo, searchFor, the frame's popups and wide sheet.
+
+The five, FirstHourCheck section 9 (one window) and section 8's LAST/DOUBLE:
+1. [x] P1 the last ring's layer gone in its press, its click at the Scene, a double-click on Play
+   paused the clock: LAST/DOUBLE, red before through the retargeted bench.
+2. [x] P1 a missed release left a button down: after the last ring, rail keys 1 and 2 each open their
+   page; a press never released, rail key 3, a move, then key 4 opens its page.
+3. [x] P1 Enter held on the founding search's hit: the pick, then its repeats found nothing; a fresh
+   Enter founds.
+4. [x] P1 Esc held on the borrow ticket, the console's card (debt) and the wide Build sheet: each closes
+   or folds, its repeats held back, the ground or Build's panel stands. A mark's card has no fixture
+   (it needs a city with a mark); it is in the reading (`alerts.opened()`).
+5. [x] P2 a secondary press with the primary down from before the card changed: held back, fence up.
+
+Red before: section 9 and the new bench run on c29cbfabe's InputFence, UserInterface and Tour (its
+raise sites), only read-only accessors added, compiled apart from the tree (/tmp, not target/classes):
+9 red, LAST/DOUBLE and every fixture of 2-5, each for its own fault (Esc on the ticket and the card
+opened the menu, the wide sheet's backed out to the ground). On this tree all green.
+NewGameCheck 19 names the fence's fields as the window's: gesture, heard, heldBack, pressOpen,
+staleGesture, up.
