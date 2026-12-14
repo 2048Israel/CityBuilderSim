@@ -28,9 +28,8 @@ final class SavedGenerations {
     record Witness(SavedTimeline.Context city, String cityHash) { }
     record StagedHistory(String path, String hash, String pairToken) { }
     record AcceptedHistory(Path path, String hash) { }
-    record Generation(String writer, long ordinal, List<Witness> witnesses, StagedHistory history) {
+    record Generation(String writer, long ordinal, List<Witness> witnesses) {
         Generation { witnesses = List.copyOf(witnesses); }
-        Generation(String writer, long ordinal, List<Witness> witnesses) { this(writer, ordinal, witnesses, null); }
         SavedTimeline.Context city() { return witnesses.get(0).city(); }
         boolean accepts(SavedTimeline.Loaded loaded) {
             return loaded != null && !"unresolved-legacy-generation".equals(writer)
@@ -128,7 +127,8 @@ final class SavedGenerations {
         for (int slot = GameFiles.AUTOSAVE_SLOT; slot <= GameFiles.SLOT_COUNT; slot++) {
             Path nativeFile = files.saveFile(slot);
             addNative(candidates, city, nativeFile);
-            addNative(candidates, city, nativeFile.resolveSibling(nativeFile.getFileName() + ".bak"));
+            Path backup = SavedBackups.logical(files, slot, nativeFile);
+            if (backup != null) addNative(candidates, city, backup);
         }
         Witness latest = latest(recording);
         if (latest != null && sameTimeline(city, latest.city())) candidates.add(latest);
@@ -185,16 +185,8 @@ final class SavedGenerations {
     }
 
     /** A load may use only the private history bound to its exact accepted city, and never changes its source folder. */
-    AcceptedHistory acceptedHistory(SavedTimeline.Context city, String cityHash) throws IOException {
-        Generation current = new SavedGenerations(authority, true).recover(city);
-        if (current == null || !current.accepts(new SavedTimeline.Loaded(city, cityHash)) || current.history() == null) return null;
-        StagedHistory history = current.history();
-        if (!Objects.equals(city.pairToken(), history.pairToken())) return null;
-        Path relative = Path.of(history.path());
-        Path path = authority.resolve(relative).normalize();
-        if (relative.isAbsolute() || !path.startsWith(authority)) throw new IOException("The staged native history path is invalid.");
-        if (!history.hash().equals(GameFiles.fileHash(path))) throw new IOException("The staged native history changed.");
-        return new AcceptedHistory(path, history.hash());
+    AcceptedHistory acceptedPendingHistory(Path target, SavedTimeline.Context city, String cityHash) throws IOException {
+        return new PendingHistories(authority, target).accepted(city, cityHash);
     }
 
     /** Explicitly passed only to a native city or recording checkpoint's final swap. */
@@ -219,14 +211,13 @@ final class SavedGenerations {
             List<Witness> witnesses = new ArrayList<>();
             if (prior != null && writer.equals(prior.writer()) && ordinal == prior.ordinal()) witnesses.addAll(prior.witnesses());
             if (!witnesses.contains(witness)) witnesses.add(witness);
-            StagedHistory history = stagedHistory;
-            if (history == null && prior != null && writer.equals(prior.writer()) && ordinal == prior.ordinal()) history = prior.history();
-            published = new Generation(writer, ordinal, witnesses, history);
+            published = new Generation(writer, ordinal, witnesses);
             String oldHash = Files.notExists(target, LinkOption.NOFOLLOW_LINKS) ? null : GameFiles.fileHash(target);
             try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
             Path destination = target.toAbsolutePath().normalize();
             if (!destination.startsWith(authority)) throw new IOException("The city publication is outside its destination folder.");
             String relative = authority.relativize(destination).toString().replace('\\', '/');
+            if (cityHash == null) new PendingHistories(authority, destination).prepare(witness, stagedHistory);
             store(file(city), new Head(prior, new Pending(prior, published, relative, oldHash, newHash)));
         }
         void committed() throws IOException { if (published != null) store(file(city), new Head(published, null)); }
@@ -241,7 +232,7 @@ final class SavedGenerations {
         try {
             Files.writeString(tmp, GSON.toJson(head), StandardCharsets.UTF_8);
             try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
-            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            GameFiles.moveOver(tmp, file);
         } finally { Files.deleteIfExists(tmp); }
     }
 }

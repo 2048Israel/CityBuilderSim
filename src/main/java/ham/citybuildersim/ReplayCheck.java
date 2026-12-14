@@ -25,8 +25,8 @@ import ham.citybuildersim.ui.ReplayMoveProbe;
  *
  * What it has to prove (the numbers are the brief's section 7, docs/queue/TR1.md):
  *   1. a recording writes one month each, and a rewind rewrites from the next: a grown city, "Record this city" on, played 24
- *      months, has 24 month files, the meta and the history, and nothing under saves/ but the autosave's and the slot the check
- *      saved to; loaded back at month 12 (the save carries the switch and the id) and played 3 months with the property tax moved (R0: the income tax is shut until 1917, so the open dial),
+ *      months, has 24 month files, the meta and the history, and only its native save files plus empty backup staging under
+ *      saves/; loaded back at month 12 (the save carries the switch and the id) and played 3 months with the property tax moved (R0: the income tax is shut until 1917, so the open dial),
  *      the months past 15 are gone, 13 to 15 are rewritten (13's save carries the new rate) and 1 to 12 are byte for byte what
  *      they were; a city founded after that records nothing; and a writer held behind by the backlog never holds the clock;
  *   2. replaying month N gives the figures the city had at N: population, cash, GDP, the price level and the map's building
@@ -678,10 +678,14 @@ public class ReplayCheck {
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(files.savesDirectory())) {
             for (Path p : ds) {
                 String name = p.getFileName().toString();
+                if (name.equals(".backup-bundles") && Files.isDirectory(p, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                    // Every job here completed whole: no full staged backup or unpublished journal may remain.
+                    try (var members = Files.list(p)) { if (members.findAny().isEmpty()) continue; }
+                }
                 if (!name.startsWith("autosave") && !name.startsWith("slot-10")) strays.add(name);
             }
         }
-        helper("nothing under saves/ but the autosave's files and slot 10, the slot the check saved to" + (strays.isEmpty() ? "" : " " + strays),
+        helper("nothing under saves/ but the autosave's files, slot 10 and an empty bounded backup staging folder" + (strays.isEmpty() ? "" : " " + strays),
                 strays.isEmpty() && !rec.folder().startsWith(files.savesDirectory()));
 
         r17OwnCheckpoint(r17Files, rec, m0);
@@ -1599,13 +1603,14 @@ public class ReplayCheck {
         nan.setCash(Double.NaN);
         java.util.concurrent.atomic.AtomicBoolean broken = new java.util.concurrent.atomic.AtomicBoolean();
         GameFiles.Result lost = printedResult(() -> Recording.monthTask(filesA, folder, null, 5, nan, null, true, () -> broken.set(true)).write());
-        helper("a first write after a load, at month 5, that fails (a number the file cannot hold) leaves no month of the old timeline past it: months 1 to 4 and none from 5",
-                !lost.ok && !broken.get() && Arrays.equals(old.months(), new int[] {1, 2, 3, 4}));
+        helper("a failed first write after a load marks the timeline broken and retains exactly the months that survived the actual drop: 1 to 4, none from 5",
+                !lost.ok && broken.get() && Arrays.equals(old.months(), new int[] {1, 2, 3, 4}));
         for (int m = 5; m <= 8; m++) Recording.monthTask(filesA, folder, null, m, small, null, false, null).write();
         Files.delete(old.monthFile(7));
         Files.createDirectories(old.monthFile(7));
         Files.writeString(old.monthFile(7).resolve("keep"), "a month that cannot be deleted");
         small.setMonth(5);
+        broken.set(false);
         GameFiles.Result stuck = printedResult(() -> Recording.monthTask(filesA, folder, null, 5, small, null, true, () -> broken.set(true)).write());
         helper("...and one that cannot clear the old months (month 7 cannot be deleted) writes nothing and tells the caller: the flag is set, month 5 is not written, the old months that could go have gone",
                 !stuck.ok && broken.get() && !Files.exists(old.monthFile(5)) && !Files.exists(old.monthFile(6)) && !Files.exists(old.monthFile(8)));

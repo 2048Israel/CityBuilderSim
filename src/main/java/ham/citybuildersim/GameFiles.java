@@ -91,6 +91,7 @@ public final class GameFiles {
     private final Path directory;
     private final Path legacyDirectory;
     private final java.util.concurrent.ConcurrentMap<Path, LoadProtection> loadProtections = new java.util.concurrent.ConcurrentHashMap<>();
+    private final ThreadLocal<SavedBackups.Plan> nativeBackups = new ThreadLocal<>();
 
     /** One parsed interpretation per accepted converted source; ordinary repeated autosaves only verify its forced native file. */
     private final java.util.concurrent.ConcurrentMap<SavedHistory.Reference, String> interpretedHistoryHashes = new java.util.concurrent.ConcurrentHashMap<>();
@@ -697,6 +698,57 @@ public final class GameFiles {
     /** Refuse a destructive same-branch axis replacement before its city can land. */
     void preflightHistory(int slot, HistorySave history) throws IOException {
         SavedHistory.checkReplacement(historyFile(slot), SavedHistory.of(history), false, (prior, next, old) -> false);
+        protectPendingHistory(slot, SavedHistory.of(history));
+    }
+
+    void protectPendingHistory(int slot, SavedHistory.Metadata next) throws IOException {
+        Path city = saveFile(slot);
+        if (!Files.isRegularFile(city, LinkOption.NOFOLLOW_LINKS)) return;
+        SavedHistory.Metadata priorCity = SavedHistory.read(city, false);
+        if (priorCity.cityMonth == null || priorCity.cityId == null) return;
+        SavedTimeline.Context context = new SavedTimeline.Context(priorCity.cityId, priorCity.timelineId, priorCity.pairToken,
+                priorCity.timelineAncestors, priorCity.cityMonth);
+        SavedGenerations.AcceptedHistory pending = new SavedGenerations(directory, true)
+                .acceptedPendingHistory(city, context, priorCity.sourceHash);
+        if (pending == null) return;
+        SavedHistory.Metadata prior = SavedHistory.read(pending.path(), true);
+        boolean own = next != null && SavedTimeline.same(next.cityId, next.timelineId, next.pairToken,
+                prior.cityId, prior.timelineId, prior.pairToken);
+        if (own && !next.contains(prior)) throw new IOException("The history write would discard this city's earlier recorded months.");
+        if (!own) preserveBackupHistory(slot, pending.path(), pending.hash());
+    }
+
+    void preserveBackupHistory(int slot, Path source, String hash) throws IOException {
+        Path history = historyFile(slot);
+        preserveFileOriginal(source, history.resolveSibling(history.getFileName() + ".unreadable-history." + hash + ".original"), hash);
+    }
+
+    boolean trustedLegacyBackup(int slot, SavedHistory.Metadata city, SavedHistory.Metadata history) {
+        LoadProtection accepted = loadProtections.get(saveFile(slot).toAbsolutePath().normalize());
+        if (accepted == null || accepted.conversion() == null || accepted.history() != null
+                || city.pairToken != null || history.pairToken != null || city.cityId != null || history.cityId != null) return false;
+        List<ConversionOriginal> originals = accepted.conversion().originals;
+        return originals.stream().anyMatch(input -> input.file().equals(saveFile(slot).toAbsolutePath().normalize()) && input.hash().equals(city.sourceHash))
+                && originals.stream().anyMatch(input -> input.file().equals(historyFile(slot).toAbsolutePath().normalize()) && input.hash().equals(history.sourceHash));
+    }
+
+    Result withNativeBackups(int slot, HistorySave incoming, java.util.function.Supplier<Result> action) {
+        try (SavedBackups.Plan plan = new SavedBackups.Plan(this, slot, incoming)) {
+            nativeBackups.set(plan);
+            try { return action.get(); } finally { nativeBackups.remove(); }
+        } catch (IOException | RuntimeException failure) { return Result.failed(saveFile(slot), failure); }
+    }
+
+    Result installNativeHistory(int slot, SavedGenerations.StagedHistory staged) {
+        Path history = historyFile(slot);
+        return withWriteLock(history, () -> {
+            try {
+                Path source = new PendingHistories(directory, saveFile(slot)).path(staged);
+                if (!staged.hash().equals(fileHash(source))) throw new IOException("The staged native history changed before installation.");
+                preserveBeforeWrite(history);
+                return swapIn(history, source, null, null);
+            } catch (IOException | RuntimeException failure) { return Result.failed(history, failure); }
+        });
     }
 
     /** A full converted alternative needs a current-schema immutable interpretation before its raw source can be displaced. */
@@ -1034,6 +1086,12 @@ public final class GameFiles {
         boolean[] started = { false };
         try {
             return underWriteLock(file, () -> {
+                Path lockFile = writeLockFile(file);
+                if (lockFile != null) {
+                    String name = lockFile.getFileName().toString();
+                    int slot = name.startsWith("slot-") ? Integer.parseInt(name.substring(5, 7)) : AUTOSAVE_SLOT;
+                    SavedBackups.recover(this, slot);
+                }
                 started[0] = true;
                 return action.get();
             });
@@ -1188,6 +1246,11 @@ public final class GameFiles {
             if (next != null && next.axis && next.ordered)
                 preserveDisplacedHistory(file, base.equals(Recording.HISTORY_FILE), next.cityId, next.timelineId, next.pairToken);
         }
+        SavedBackups.Plan bundle = nativeBackups.get();
+        if (bundle != null && bundle.handles(file)) {
+            bundle.install();
+            rotate = false;
+        }
         if (rotate && Files.exists(file)) {
             Files.copy(file, file.resolveSibling(file.getFileName() + ".bak"),
                     StandardCopyOption.REPLACE_EXISTING);
@@ -1223,7 +1286,7 @@ public final class GameFiles {
     }
 
     /** The finished .tmp moved over the file, atomically where the filesystem can. */
-    private static void moveOver(Path tmp, Path file) throws IOException {
+    static void moveOver(Path tmp, Path file) throws IOException {
         try {
             Files.move(tmp, file,
                     StandardCopyOption.REPLACE_EXISTING,

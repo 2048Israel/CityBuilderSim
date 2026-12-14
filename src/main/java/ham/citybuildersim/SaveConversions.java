@@ -229,7 +229,10 @@ public final class SaveConversions {
                 String hash = converted.historySource().hash();
                 reference = SavedHistory.Reference.converted(files.historyFile(slot), hash, convertedMetadata,
                         actual -> convertedHistory(
-                                source.preserved(from), new Source(actual, hash), r));
+                                source.preserved(from), new Source(actual, hash), r), pins -> {
+                            Source kept = source.preserved(from).pin(pins);
+                            return actual -> convertedHistory(kept, new Source(actual, hash), r);
+                        });
                 converted.historySource().verify();
             }
             return finishPrepared(files, slot, source, data, validation, history, converted.historySource(), reference,
@@ -332,7 +335,10 @@ public final class SaveConversions {
                 SavedHistory.Reference nativeOrigin = nativeOriginReference;
                 parsedSource = nativeOrigin.load();
                 recoverySource = SavedHistory.Reference.converted(sourceReference.path, sourceReference.hash,
-                        SavedHistory.of(parsedSource), actual -> nativeOrigin.load());
+                        SavedHistory.of(parsedSource), actual -> nativeOrigin.load(), pins -> {
+                            SavedHistory.Reference kept = nativeOrigin.pin(pins);
+                            return actual -> kept.load();
+                        });
             }
         }
         SavedHistory.Recovery selected = SavedHistory.recover(files, slot, data, recoverySource, parsedSource, data.getMonth(), historyProblem);
@@ -340,7 +346,14 @@ public final class SaveConversions {
         HistorySave history = selected.history();
         if (selected.sourceProblem() != null) historyProblem = selected.sourceProblem();
         boolean nativeSourceProtection = history != null && selected.futureOwn();
-        boolean verifiedNativePair = from == r.current() && !legacy && sourceReference != null && recoverySource == sourceReference
+        SavedGenerations.AcceptedHistory pending = from == r.current() && !legacy && winner != null
+                && winner.path.getParent().equals(files.getDirectory().toAbsolutePath().normalize().resolve(".pending-histories"))
+                ? new SavedGenerations(files.getDirectory(), true).acceptedPendingHistory(files.saveFile(slot), SavedTimeline.context(data), source.hash()) : null;
+        boolean verifiedPendingPair = pending != null && winner != null && pending.path().equals(winner.path)
+                && pending.hash().equals(winner.hash) && winner.metadata.endsAt(data.getMonth())
+                && !winner.metadata.aheadOf(data.getMonth()) && data.getSavePairToken() != null
+                && data.getSavePairToken().equals(winner.metadata.pairToken);
+        boolean verifiedNativePair = verifiedPendingPair || from == r.current() && !legacy && sourceReference != null && recoverySource == sourceReference
                 && winner != null && winner.path.equals(sourceReference.path) && sourceMetadata.endsAt(data.getMonth())
                 && !sourceMetadata.aheadOf(data.getMonth()) && data.getSavePairToken() != null
                 && data.getSavePairToken().equals(sourceMetadata.pairToken)
@@ -399,6 +412,7 @@ public final class SaveConversions {
     /** Hashes bind each read and each enduring original to the same input without retaining its bytes. */
     private record Source(Path path, String hash) {
         static Source capture(Path path) throws IOException { return new Source(path, GameFiles.fileHash(path)); }
+        Source pin(SavedHistory.Pins pins) throws IOException { return new Source(pins.keep(path, hash), hash); }
 
         <T> T read(Read<T> action) throws IOException {
             MessageDigest digest;
@@ -496,6 +510,7 @@ public final class SaveConversions {
             }
             if (acceptedReference != null) acceptedReference.verify();
             for (SavedHistory.Reference reference : earlierReferences) reference.verify();
+            earlierReferences = SavedHistory.pinAlternatives(earlierReferences);
             List<GameFiles.ConversionOriginal> originals = new ArrayList<>();
             if (from != to || legacyAdopted || nativeSourceProtection) {
                 if (from != to && historySource == null && !Files.notExists(files.historyFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))

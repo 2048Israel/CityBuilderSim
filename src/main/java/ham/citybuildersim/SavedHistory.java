@@ -53,6 +53,7 @@ final class SavedHistory {
         String originSourceHash, originSnapshotHash;
         java.util.Map<String, Integer> timelineAncestors = java.util.Map.of();
         Integer cityMonth, lastMonth, latestYear;
+        Long mapStamp;
         boolean ordered = true, axis;
         final List<Integer> months = new ArrayList<>(), widths = new ArrayList<>();
 
@@ -222,6 +223,10 @@ final class SavedHistory {
                             json.endObject();
                         }
                     }
+                    case "mapStamp" -> {
+                        if (history || json.peek() == JsonToken.NULL) json.skipValue();
+                        else result.mapStamp = json.nextLong();
+                    }
                     case "month" -> {
                         if (!history) result.cityMonth = json.nextInt();
                         else {
@@ -346,19 +351,28 @@ final class SavedHistory {
         final boolean gzip;
         final Metadata metadata;
         private final HistoryReader interpretation;
+        private final ReaderPin readerPin;
+        private final Pins pins;
+        private final Path readPath;
 
         @FunctionalInterface interface HistoryReader { HistorySave read(Path source) throws IOException; }
+        @FunctionalInterface interface ReaderPin { HistoryReader freeze(Pins pins) throws IOException; }
 
         private Reference(Path path, String hash, boolean gzip, Metadata metadata) {
             this(path, hash, gzip, metadata, null);
         }
 
         private Reference(Path path, String hash, boolean gzip, Metadata metadata, HistoryReader interpretation) {
-            this.path = path; this.hash = hash; this.gzip = gzip; this.metadata = metadata;
-            this.interpretation = interpretation;
+            this(path, hash, gzip, metadata, interpretation, null, null, null);
         }
 
-        static Reference converted(Path path, String hash, Metadata metadata, HistoryReader interpretation) throws IOException {
+        private Reference(Path path, String hash, boolean gzip, Metadata metadata, HistoryReader interpretation,
+                          ReaderPin readerPin, Pins pins, Path readPath) {
+            this.path = path; this.hash = hash; this.gzip = gzip; this.metadata = metadata;
+            this.interpretation = interpretation; this.readerPin = readerPin; this.pins = pins; this.readPath = readPath;
+        }
+
+        static Reference converted(Path path, String hash, Metadata metadata, HistoryReader interpretation, ReaderPin readerPin) throws IOException {
             if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
                     || !Files.isDirectory(path.toAbsolutePath().getParent(), LinkOption.NOFOLLOW_LINKS))
                 throw new IOException("Not a history file: " + path);
@@ -368,7 +382,7 @@ final class SavedHistory {
                 if (json.peek() != JsonToken.END_DOCUMENT) throw new IOException("Trailing content after retained history");
                 return null;
             });
-            return new Reference(path.toAbsolutePath().normalize(), hash, false, metadata, interpretation);
+            return new Reference(path.toAbsolutePath().normalize(), hash, false, metadata, interpretation, readerPin, null, null);
         }
 
         static Reference capture(Path path, boolean gzip) throws IOException {
@@ -407,10 +421,17 @@ final class SavedHistory {
 
         boolean interpreted() { return interpretation != null; }
 
-        Reference withMetadata(Metadata accepted) { return new Reference(path, hash, gzip, accepted, interpretation); }
+        Reference withMetadata(Metadata accepted) { return new Reference(path, hash, gzip, accepted, interpretation, readerPin, pins, readPath); }
+
+        Reference pin(Pins owner) throws IOException {
+            if (pins != null || interpretation == null && path.getFileName().toString().endsWith(".original")) return this;
+            Path kept = owner.keep(resolve(), hash);
+            HistoryReader reader = readerPin == null ? interpretation : readerPin.freeze(owner);
+            return new Reference(path, hash, gzip, metadata, reader, readerPin, owner, kept);
+        }
 
         HistorySave load() throws IOException {
-            Path current = resolve();
+            Path current = pins == null ? resolve() : pins.verified(readPath, hash);
             HistorySave history = interpretation != null ? interpretation.read(current) : verifiedRead(current, gzip, hash, reader -> {
                 var json = new JsonReader(reader);
                 HistorySave loaded = new com.google.gson.Gson().fromJson(json, HistorySave.class);
@@ -421,6 +442,58 @@ final class SavedHistory {
             if (!history.orderedAxis()) throw new IOException("The history axis is damaged: " + current);
             return history;
         }
+    }
+
+    /** Offered graphs own their read backing without writing in a source folder or retaining observations. */
+    static final class Pins {
+        private static final java.lang.ref.Cleaner CLEANER = java.lang.ref.Cleaner.create();
+        private final Path folder;
+        private final java.util.Map<String, Path> files = new java.util.HashMap<>();
+        private final java.lang.ref.Cleaner.Cleanable cleanable;
+
+        Pins() throws IOException {
+            folder = TempDirs.create("history-pins-");
+            cleanable = CLEANER.register(this, new Cleanup(folder));
+        }
+
+        Path keep(Path source, String hash) throws IOException {
+            Path known = files.get(hash);
+            if (known != null) return verified(known, hash);
+            Path kept = folder.resolve(hash);
+            try { Files.createLink(kept, source); }
+            catch (IOException | UnsupportedOperationException denied) {
+                Files.deleteIfExists(kept);
+                Files.copy(source, kept);
+            }
+            verified(kept, hash);
+            files.put(hash, kept);
+            return kept;
+        }
+
+        Path verified(Path path, String hash) throws IOException {
+            if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) || !hash.equals(GameFiles.fileHash(path)))
+                throw new IOException("The retained graph input changed: " + path);
+            return path;
+        }
+
+        private record Cleanup(Path folder) implements Runnable {
+            public void run() {
+                try (var entries = Files.newDirectoryStream(folder)) {
+                    for (Path entry : entries) try { Files.deleteIfExists(entry); } catch (IOException ignored) { }
+                } catch (IOException ignored) { }
+                try { Files.deleteIfExists(folder); } catch (IOException ignored) { }
+            }
+        }
+    }
+
+    static List<Reference> pinAlternatives(List<Reference> alternatives) throws IOException {
+        if (alternatives.isEmpty()) return alternatives;
+        Pins owner = new Pins();
+        List<Reference> pinned = new ArrayList<>();
+        try {
+            for (Reference reference : alternatives) pinned.add(reference.pin(owner));
+            return List.copyOf(pinned);
+        } catch (IOException | RuntimeException failure) { owner.cleanable.clean(); throw failure; }
     }
 
     private static boolean originalName(String stem, String name) {
@@ -449,6 +522,13 @@ final class SavedHistory {
         for (int s = GameFiles.AUTOSAVE_SLOT; s <= GameFiles.SLOT_COUNT; s++) {
             Path history = files.historyFile(s);
             addGraphPaths(paths, history.toAbsolutePath().getParent(), history.getFileName().toString());
+            Path logical = SavedBackups.logical(files, s, history);
+            Path physical = history.toAbsolutePath().resolveSibling(history.getFileName() + ".bak");
+            if (logical == null || !logical.toAbsolutePath().normalize().equals(physical.normalize())) {
+                paths.remove(physical);
+                paths.remove(history.resolveSibling(history.getFileName() + ".bak"));
+                if (logical != null) paths.add(logical);
+            }
         }
         if (Files.isDirectory(recordings, LinkOption.NOFOLLOW_LINKS)) try (var folders = Files.list(recordings)) {
             for (Path folder : folders.sorted().toList())
@@ -491,14 +571,28 @@ final class SavedHistory {
         var alternatives = new java.util.LinkedHashMap<String, Reference>();
         boolean futureOwn = false;
         Metadata useful = null;
+        boolean exactWinner = false;
         Path sourcePath = files.historyFile(slot).toAbsolutePath().normalize();
-        List<Path> candidates = candidates(files, slot, city.getRecordingId());
+        List<Path> candidates = new ArrayList<>(candidates(files, slot, city.getRecordingId()));
+        Reference pendingSource = null;
+        Path cityFile = files.saveFile(slot);
+        if (Files.isRegularFile(cityFile, LinkOption.NOFOLLOW_LINKS)) {
+            try {
+                SavedGenerations.AcceptedHistory pending = new SavedGenerations(files.getDirectory(), true)
+                        .acceptedPendingHistory(cityFile, SavedTimeline.context(city), GameFiles.fileHash(cityFile));
+                if (pending != null) {
+                    pendingSource = Reference.capture(pending.path(), false, pending.hash());
+                    candidates.add(0, pending.path());
+                }
+            } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
+        }
         java.util.Set<String> oldSchemaHashes = oldSchemaHashes(candidates);
         for (Path candidate : candidates) {
             if (excluded.contains(candidate.toAbsolutePath().normalize())) continue;
             if (!Files.isRegularFile(candidate, LinkOption.NOFOLLOW_LINKS)) continue;
             try {
                 Reference reference = source != null && candidate.toAbsolutePath().normalize().equals(source.path) ? source
+                        : pendingSource != null && candidate.toAbsolutePath().normalize().equals(pendingSource.path) ? pendingSource
                         : nativeCandidate(candidate, oldSchemaHashes);
                 if (reference == null) continue;
                 Metadata axis = reference.metadata;
@@ -509,7 +603,11 @@ final class SavedHistory {
                         axis.cityId, axis.timelineId, axis.pairToken) && axis.aheadOf(throughMonth);
                 if (own) {
                     Metadata cut = axis.through(acceptedThrough);
-                    if (better(cut, useful)) { winner = reference; useful = cut; }
+                    boolean exact = city.getSavePairToken() != null && city.getSavePairToken().equals(axis.pairToken)
+                            && acceptedThrough == throughMonth && axis.endsAt(throughMonth) && !axis.aheadOf(throughMonth);
+                    if (exact && !exactWinner || exact == exactWinner && better(cut, useful)) {
+                        winner = reference; useful = cut; exactWinner = exact;
+                    }
                 }
                 String name = reference.path.getFileName().toString();
                 boolean requested = reference.path.getParent().equals(sourcePath.getParent())

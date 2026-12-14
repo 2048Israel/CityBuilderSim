@@ -713,12 +713,11 @@ public class SaveSlotCheck {
             assertTrue("slot 6 is saved whole first", quietlyResult(() -> city.saveGame(6, "7e before")).whole());
             int monthBefore = city.getMonth();
             step(city);
-            Path historyTmp6 = files.historyFile(6).resolveSibling(files.historyFile(6).getFileName() + ".tmp");
-            try {
-                makeObstacle(historyTmp6);
-                assertTrue("fixture: slot 6's history .tmp is a folder with a file in it", Files.isDirectory(historyTmp6));
+            byte[] oldHistory6 = Files.readAllBytes(files.historyFile(6));
+            try (HistoryInstallFailure failure = new HistoryInstallFailure(files, 6)) {
                 java.util.concurrent.CompletableFuture<GameFiles.Result> six = new java.util.concurrent.CompletableFuture<>();
-                quietly(() -> city.saveInBackground(6, "7e history fails", six::complete));
+                failure.queued(city, () -> quietly(() -> city.saveInBackground(6, "7e history fails", six::complete)));
+                assertTrue("fixture: the actual final history install encountered a nonempty directory", failure.attempts() == 1);
                 GameFiles.Result sixResult = landed("7e.4", six);
                 city.awaitSaves();
                 assertTrue("the Save's result is ok and not whole, and carries why the history failed",
@@ -732,24 +731,24 @@ public class SaveSlotCheck {
                 assertTrue("the slot holds the new save, named, at the city's month " + city.getMonth(),
                         six6 != null && "7e history fails".equals(six6.getSlotName()) && six6.getMonth() == city.getMonth());
                 assertEquals("...beside the old history, whose last month is the earlier one's", lastMonthOf(files.historyFile(6)), monthBefore);
+                assertTrue("...and every old history byte survived the actual install failure", java.util.Arrays.equals(oldHistory6, Files.readAllBytes(files.historyFile(6))));
                 JsonObject bak = parsed(files.saveFile(6).resolveSibling(files.saveFile(6).getFileName() + ".bak"));
                 assertTrue("...and the save from before is kept beside it as the .bak",
                         bak != null && bak.has("slotName") && "7e before".equals(bak.get("slotName").getAsString()));
-                GameFiles.Result sync = quietlyResult(() -> city.saveGame(6, "7e sync"));
-                assertTrue("the sync way says it too: ok, not whole, and why", sync.ok && !sync.whole() && sync.historyError != null);
-            } finally {
-                cleanUp(historyTmp6);
+                GameFiles.Result sync = failure.write(city.prepareSaveForChecks(6, "7e sync"));
+                assertTrue("the synchronous native writer says it too: ok, not whole, and why", sync.ok && !sync.whole() && sync.historyError != null
+                        && failure.attempts() == 2 && java.util.Arrays.equals(oldHistory6, Files.readAllBytes(files.historyFile(6))));
             }
 
             Path autosaveFile = files.saveFile(GameFiles.AUTOSAVE_SLOT);
             Path autosaveHistory = files.historyFile(GameFiles.AUTOSAVE_SLOT);
-            Path autoHistoryTmp = autosaveHistory.resolveSibling(autosaveHistory.getFileName() + ".tmp");
             Path autoSaveTmp = autosaveFile.resolveSibling(autosaveFile.getFileName() + ".tmp");
             city.awaitSaves();
             try {
-                makeObstacle(autoHistoryTmp);
-                quietly(() -> city.autosave("7e history fails"));
-                city.awaitSaves();
+                try (HistoryInstallFailure failure = new HistoryInstallFailure(files, GameFiles.AUTOSAVE_SLOT)) {
+                    failure.queued(city, () -> quietly(() -> city.autosave("7e history fails")));
+                    assertTrue("fixture: the autosave's actual final history install encountered a nonempty directory", failure.attempts() == 1);
+                }
                 GameFiles.Result told = city.getLastSaveResult();
                 assertTrue("an autosave whose history failed is ok and not whole", told != null && told.ok && !told.whole() && told.historyError != null);
                 Notice notice = city.getInbox().live("autosave");
@@ -757,7 +756,6 @@ public class SaveSlotCheck {
                         notice != null && "The autosave's history could not be written".equals(notice.getTitle()));
                 assertTrue("...whose body gives the reason",
                         notice != null && told != null && String.join(" ", notice.getBody()).contains(told.historyError));
-                cleanUp(autoHistoryTmp);
 
                 makeObstacle(autoSaveTmp);
                 quietly(() -> city.autosave("7e save fails"));
@@ -774,7 +772,6 @@ public class SaveSlotCheck {
                 assertTrue("with the obstacles gone, an autosave lands whole", city.getLastSaveResult() != null && city.getLastSaveResult().whole());
                 assertTrue("...and settles the notice: none is standing", city.getInbox().live("autosave") == null);
             } finally {
-                cleanUp(autoHistoryTmp);
                 cleanUp(autoSaveTmp);
             }
         } finally {

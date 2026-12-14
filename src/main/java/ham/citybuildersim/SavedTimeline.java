@@ -161,10 +161,11 @@ final class SavedTimeline {
                 origin = Origin.capture(sourceHash(), descriptor, history);
                 projection = new Projection(active.city(), origin, active.publishedOrdinal(), active.shared(), active.expected(), true);
             }
-            archiveReady = true;
             if (city != null) city.setHistoryOrigin(origin);
             return origin;
         }
+
+        void archivePublished() { archiveReady = true; }
 
         SavedGenerations.Publication publication(Ticket ticket, DataSave city, SavedGenerations heads, boolean archival) throws IOException {
             Projection active = projection;

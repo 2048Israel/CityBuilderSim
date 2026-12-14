@@ -135,31 +135,47 @@ public final class SaveWriter {
             return SavedGenerations.withLock(files.getDirectory(), target(), () -> files.withWriteLock(target(), () -> {
                 synchronized (ticket.session().writer()) {
                     SavedGenerations.Publication publication;
+                    PendingHistories pending = new PendingHistories(files.getDirectory(), target());
+                    SavedGenerations.StagedHistory staged = null;
                     try {
                         publication = ticket.session().nativeSnapshot(ticket, data, toWrite, new SavedGenerations(files.getDirectory()));
                         publication.stageForChecks = stageForChecks;
-                        if (toWrite.writeProblem(data.getMonth()) == null) files.preflightHistory(slot, toWrite);
+                        String historyProblem = toWrite.writeProblem(data.getMonth());
+                        if (historyProblem == null) {
+                            files.preflightHistory(slot, toWrite);
+                            staged = pending.stage(toWrite);
+                            publication.stagedHistory(staged);
+                        } else files.protectPendingHistory(slot, null);
+                        SavedGenerations.StagedHistory ready = staged;
+                        return files.withNativeBackups(slot, toWrite, () -> {
+                            GameFiles.Result result = data.saveGame(files, slot, stageForChecks, publication);
+                            if (result.ok) ticket.session().cityPublished(ticket, data, publication);
+                            stage("afterCity");
+
+                            if (map != null && result.ok) {
+                                GameFiles.Result mapResult = files.write(files.mapFile(slot), map);
+                                if (!mapResult.ok) System.out.println(mapResult.message());
+                            }
+                            stage("afterMap");
+
+                            GameFiles.Result historyResult = ready != null ? files.installNativeHistory(slot, ready)
+                                    : GameFiles.Result.failed(files.historyFile(slot), historyProblem);
+                            if (!historyResult.ok) System.out.println(historyResult.message());
+                            try { pending.settle(files.historyFile(slot)); }
+                            catch (java.io.IOException | RuntimeException cleanup) {
+                                System.out.println("The native history proof remains for recovery: " + cleanup);
+                            }
+                            stage("afterHistory");
+                            return result.withHistory(historyResult);
+                        });
                     } catch (java.io.IOException | RuntimeException failure) {
                         return GameFiles.Result.failed(target(), failure);
+                    } finally {
+                        try { pending.discardUnpublished(staged); }
+                        catch (java.io.IOException | RuntimeException cleanup) {
+                            System.out.println("The unpublished native history proof could not be removed: " + cleanup);
+                        }
                     }
-                    GameFiles.Result result = data.saveGame(files, slot, stageForChecks, publication);
-                    if (result.ok) ticket.session().cityPublished(ticket, data, publication);
-                    stage("afterCity");
-
-                    if (map != null && result.ok) {
-                        GameFiles.Result mapResult = files.write(files.mapFile(slot), map);
-                        if (!mapResult.ok) System.out.println(mapResult.message());
-                    }
-                    stage("afterMap");
-
-                    // Independent IO failures still keep whichever bundle member can land.
-                    String historyProblem = toWrite.writeProblem(data.getMonth());
-                    GameFiles.Result historyResult = historyProblem == null ? toWrite.saveHistory(files, slot)
-                            : GameFiles.Result.failed(files.historyFile(slot), historyProblem);
-                    if (!historyResult.ok) System.out.println(historyResult.message());
-                    stage("afterHistory");
-
-                    return result.withHistory(historyResult);
                 }
             }));
         }

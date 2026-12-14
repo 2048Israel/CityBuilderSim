@@ -354,8 +354,6 @@ public final class Recording {
                 Integer cutoff = anchor.ancestors().get(SavedTimeline.effective(checkpoint.cityId(), checkpoint.timelineId()));
                 return cutoff != null && shownMonth <= cutoff;
             };
-            boolean differentBranch = latest != null && latest.timelineId() != null && checkpoint.timelineId() != null
-                    && checkpoint.cityId() != null && checkpoint.cityId().equals(latest.cityId()) && !admitsShown.test(latest);
             java.util.Map<Integer, SavedTimeline.Context> tips = new java.util.HashMap<>();
             tips.put(last, latest);
             Path current = folder.resolve(HISTORY_FILE).toAbsolutePath().normalize();
@@ -372,22 +370,18 @@ public final class Recording {
                     Integer descendantCut = axis.timelineAncestors.get(SavedTimeline.effective(checkpoint.cityId(), checkpoint.timelineId()));
                     if (!same && !(descendantCut != null && shownMonth <= descendantCut)
                             && SavedTimeline.through(checkpoint, axis, shownMonth) != shownMonth) continue;
-                    SavedTimeline.Context anchor = latest;
-                    int anchorMonth = last;
-                    if (differentBranch) {
-                        if (axis.lastMonth == null || axis.timelineId == null) continue;
-                        int tipMonth = Math.min(last, axis.lastMonth);
-                        if (!tips.containsKey(tipMonth)) tips.put(tipMonth, latestCheckpoint(tipMonth));
-                        SavedTimeline.Context tip = tips.get(tipMonth);
-                        if (!admitsShown.test(tip) || SavedTimeline.through(tip, axis, tipMonth) != tipMonth) continue;
-                        anchor = tip;
-                        anchorMonth = tipMonth;
+                    SavedTimeline.Context anchor = null;
+                    int tipMonth = axis.lastMonth == null ? shownMonth : Math.min(last, axis.lastMonth);
+                    for (int probe : new int[] { last, tipMonth, shownMonth }) {
+                        if (!tips.containsKey(probe)) tips.put(probe, latestCheckpoint(probe));
+                        SavedTimeline.Context proof = tips.get(probe);
+                        if (admitsShown.test(proof) && SavedTimeline.through(proof, axis, probe) == probe) {
+                            anchor = proof;
+                            break;
+                        }
                     }
-                    int through = anchor == null ? Math.min(last, shownMonth) : SavedTimeline.through(anchor, axis, anchorMonth);
-                    if (through == Integer.MIN_VALUE && anchor != null && java.util.Objects.equals(anchor.cityId(), axis.cityId)) {
-                        Integer shared = axis.timelineAncestors.get(SavedTimeline.effective(anchor.cityId(), anchor.timelineId()));
-                        if (shared != null) through = Math.min(anchorMonth, shared);
-                    }
+                    if (anchor == null) continue;
+                    int through = SavedTimeline.through(anchor, axis, anchor.month());
                     if (through != Integer.MIN_VALUE) readable.add(new Candidate(next, through));
                 } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
             }
@@ -471,24 +465,34 @@ public final class Recording {
             }
 
             @Override public GameFiles.Result write() {
-                return SavedGenerations.withLock(files.getDirectory(), target(), () -> {
-                    SavedGenerations heads = new SavedGenerations(files.getDirectory());
-                    try { if (dropLater) heads.rememberLatest(folder); }
-                    catch (IOException | RuntimeException failure) { return GameFiles.Result.failed(target(), failure); }
-                    if (ticket == null) return writeResolved(null);
-                    synchronized (ticket.session().writer()) {
-                        try {
-                            HistorySave firstHistory = ticket.session().needsOrigin() && originHistory != null
-                                    ? originHistory.get().snapshot() : null;
-                            SavedTimeline.Origin origin = ticket.session().archive(ticket, owned, firstHistory, heads, folder);
-                            files.preserveOrigin(folder.resolve(HISTORY_FILE), origin);
-                            SavedGenerations.Publication publication = ticket.session().publication(ticket, owned, heads, true);
-                            GameFiles.Result result = writeResolved(publication);
-                            if (result.ok) ticket.session().cityPublished(ticket, owned, publication);
-                            return result;
-                        } catch (IOException | RuntimeException failure) { return GameFiles.Result.failed(target(), failure); }
-                    }
-                });
+                boolean completed = false;
+                try {
+                    GameFiles.Result outcome = SavedGenerations.withLock(files.getDirectory(), target(), () -> {
+                        SavedGenerations heads = new SavedGenerations(files.getDirectory());
+                        try { if (dropLater) heads.rememberLatest(folder); }
+                        catch (IOException | RuntimeException failure) { return GameFiles.Result.failed(target(), failure); }
+                        if (ticket == null) return writeResolved(null);
+                        synchronized (ticket.session().writer()) {
+                            try {
+                                HistorySave firstHistory = ticket.session().needsOrigin() && originHistory != null
+                                        ? originHistory.get().snapshot() : null;
+                                SavedTimeline.Origin origin = ticket.session().archive(ticket, owned, firstHistory, heads, folder);
+                                files.preserveOrigin(folder.resolve(HISTORY_FILE), origin);
+                                SavedGenerations.Publication publication = ticket.session().publication(ticket, owned, heads, true);
+                                GameFiles.Result result = writeResolved(publication);
+                                if (result.ok) {
+                                    ticket.session().cityPublished(ticket, owned, publication);
+                                    ticket.session().archivePublished();
+                                }
+                                return result;
+                            } catch (IOException | RuntimeException failure) { return GameFiles.Result.failed(target(), failure); }
+                        }
+                    });
+                    completed = outcome.ok;
+                    return outcome;
+                } finally {
+                    if (dropLater && !completed && onTimelineBroken != null) onTimelineBroken.run();
+                }
             }
 
             private GameFiles.Result writeResolved(SavedGenerations.Publication publication) {
@@ -574,7 +578,9 @@ public final class Recording {
                             SavedTimeline.Origin origin = ticket.session().archive(ticket, null, owned,
                                     new SavedGenerations(files.getDirectory()), folder);
                             files.preserveOrigin(target(), origin);
-                            return writeResolved();
+                            GameFiles.Result result = writeResolved();
+                            if (result.ok) ticket.session().archivePublished();
+                            return result;
                         } catch (IOException | RuntimeException failure) { return GameFiles.Result.failed(target(), failure); }
                     }
                 });

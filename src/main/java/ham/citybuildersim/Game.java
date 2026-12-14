@@ -19890,7 +19890,8 @@ public class Game {
     /** Whether "Record this city" is on. */
     private boolean recording;
     /** False from a load or from switching on until the first month is written: that write drops the months past it (the rewind) and takes the history with it. */
-    private boolean recordedSinceLoad;
+    private volatile boolean recordedSinceLoad;
+    private volatile boolean recordingStartQueued;
     /** True for the throwaway copy a replay shows (markReplayCopy): it never records and never writes the player's folder. */
     @OutlivesTheCity("a replay's throwaway game stays one, whatever is loaded into it (TR1)")
     private boolean replayCopy;
@@ -19956,11 +19957,12 @@ public class Game {
             }
             recording = true;
             recordedSinceLoad = false;
+            recordingStartQueued = false;
             recordingTimeline++;
         } else {
             boolean was = recording;
             recording = false;
-            if (was && recordedSinceLoad && recordingFolder() != null) {
+            if (was && (recordedSinceLoad || recordingStartQueued) && recordingFolder() != null) {
                 dataSave.projectWriteSession(historySave);
                 dataSave.setMonth(month);
                 submitRecording(recordingTimeline, Recording.historyTask(gameFiles, recordingFolder(), historySave.snapshot(),
@@ -20032,6 +20034,7 @@ public class Game {
         if (brokenTimelines.contains(recordingTimeline)) {
             recording = false;
             recordedSinceLoad = false;
+            recordingStartQueued = false;
             System.out.println("Recording ended for " + getCityName() + " at month " + month
                     + ": the months of the old timeline could not be deleted, and one recording keeps one timeline.");
             return;
@@ -20062,26 +20065,40 @@ public class Game {
             map = fillSave(RECORDING_NAME);
             snapshot = dataSave.snapshot();
         }
-        boolean first = !recordedSinceLoad;
+        boolean first = !recordedSinceLoad && !recordingStartQueued;
         HistorySave history = first ? historySave.snapshot() : null;
         Path folder = recordingFolder();
         Recording.Meta meta = recordingMeta();
         int timeline = recordingTimeline;
         SavedTimeline.Ticket ticket = autosaved == null ? dataSave.writeSession().reserve(snapshot) : autosaved.ticket();
         HistorySave.Later originHistory = ticket.session().needsOrigin() ? historySave.snapshotLater() : null;
-        submitRecording(timeline, Recording.monthTask(gameFiles, folder, meta, month, snapshot, map, first,
-                () -> brokenTimelines.add(timeline), ticket, originHistory));
+        SaveWriter.Task checkpoint = Recording.monthTask(gameFiles, folder, meta, month, snapshot, map, first,
+                () -> {
+                    brokenTimelines.add(timeline);
+                    if (timeline == recordingTimeline) recordingStartQueued = false;
+                }, ticket, originHistory);
+        if (first) recordingStartQueued = true;
+        submitRecording(timeline, new SaveWriter.Task() {
+            @Override public Path target() { return checkpoint.target(); }
+            @Override public GameFiles.Result write() {
+                GameFiles.Result result = checkpoint.write();
+                if (first && result.ok && timeline == recordingTimeline) {
+                    recordedSinceLoad = true;
+                    recordingStartQueued = false;
+                }
+                return result;
+            }
+        });
         if (first) {
             // Written after the month's task on the same thread: a month that could not clear the old timeline leaves its history alone too (TR2).
             submitRecording(timeline, Recording.historyTask(gameFiles, folder, history, ticket));
-            recordedSinceLoad = true;
         }
         lastRecordNanos = System.nanoTime() - began;
     }
 
     /** The autosave's history, handed to the recording from the snapshot the save made (autosave()); only once a month of this timeline is on disk. */
     private void recordHistoryFrom(SaveWriter.Job job) {
-        if (!recording || replayCopy || recordingFolder() == null || !recordedSinceLoad) return;
+        if (!recording || replayCopy || recordingFolder() == null || !recordedSinceLoad && !recordingStartQueued) return;
         submitRecording(recordingTimeline, Recording.historyTask(gameFiles, recordingFolder(), job.history(), job.ticket()));
     }
 
@@ -24134,6 +24151,7 @@ public class Game {
             this.recordingId = loaded.getRecordingId();
             this.recording = loaded.isRecording() && recordingId != null && !replayCopy;
             this.recordedSinceLoad = false;
+            this.recordingStartQueued = false;
             this.recordingTimeline++;
             if (recordingId != null && !Recording.isId(recordingId)) {
                 // An id that is not the shape Recording.newId writes could name a folder outside recordings/ (TR2): no folder, no recording.
@@ -25406,7 +25424,7 @@ public class Game {
                             source.metadata.cityId, source.metadata.timelineId, source.metadata.pairToken);
             if (present && !safeSource) gameFiles.protectUnreadableHistory(slot, sourceHash);
             else gameFiles.clearUnreadableHistory(slot);
-            earlierHistories = selected.alternatives();
+            earlierHistories = SavedHistory.pinAlternatives(selected.alternatives());
             if (restoreOwnedHistory(loaded)) historySave.recordMonth(this);
             System.out.println("History loaded successfully.");
 

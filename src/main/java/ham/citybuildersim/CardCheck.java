@@ -320,8 +320,8 @@ public final class CardCheck {
             }
         }
         check("all current statistics survive the loader", live.equals(loaded));
-        check("REV-HC1 P5: the first actual output reopens a private branch with the exact cutoff and intact owned origins",
-                SaveFileCheck.writeContinuationBranch(back, 10));
+        check("REV-HC1 P5: the first actual output reopens its proved native continuation with an accepted pair, identity or cutoff and intact origins",
+                SaveFileCheck.writeContinuationPair(back, 10));
         check("REV-HC1 P5: format-62 card, service, loan-book and capital continuation", continues(g, back));
         DebtStatistics.Measure cards = live.perHousehold().get(DebtStatistics.Kind.CARD);
         System.out.printf("Closing card figures: holders %.3f%%, late households %.3f%%, late balances %.3f%%, annualised charge-off %.3f%%%n",
