@@ -18,4 +18,7 @@ every figure on the founding grid, and a rate never records as nought. From its 
 smallest issue's floor and a burial's month of saving (each ten times too high after a one-zero reform), the builder's log, a loan
 abroad's log line and the Land office's parts; the currency foot's apply button holds the clock while it is down, as Borrow's. From its third
 review: a press held while the money reforms is refused, with a line in the inbox, never sent in the old money; a focused box
-lets go of its old digits; the month's subsidies and repairs and the auction tally's faces follow the reform.
+lets go of its old digits; the month's subsidies and repairs and the auction tally's faces follow the reform. From its fourth: a
+sum worked out before a reform and let go after it (a preset, a step, a quote, a shortfall, a funding gap, a staged lever) keeps the
+money it was worked out in and is refused at the purchase, the issue or the sale itself, with the same line; a loan and the build or
+the plots it pays for go through together or not at all.
