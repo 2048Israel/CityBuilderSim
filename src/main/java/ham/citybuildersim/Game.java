@@ -24543,10 +24543,10 @@ public class Game {
 
         } catch (RuntimeException e) {
             /*
-             * A truncated or corrupt save throws JsonSyntaxException, which is a
-             * RuntimeException and sailed straight through the IOException catch
-             * above - the same shape as the IllegalArgumentException that used
-             * to abandon half a load in silence.
+             * readSaveData() already checked the file's outer shape. A nested
+             * value can still fail here, for example when Gson binds a saved
+             * debt entry to its subtype. Report the failure on this slot so
+             * the player knows it did not load.
              *
              * In the packaged build that meant clicking Load did nothing at all:
              * no message, no error, no load, because the exception reached the
