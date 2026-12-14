@@ -698,17 +698,25 @@ public final class FirstHourBench {
     public boolean tourSwitch() throws Exception { return tourSwitch(javafx.scene.input.MouseButton.PRIMARY); }
 
     /** ...clicked with this button of the pointer (a right-click: SECONDARY). */
-    public boolean tourSwitch(javafx.scene.input.MouseButton button) throws Exception {
-        boolean[] hit = {false};
-        act(() -> {
-            Node sw = ui.tour.card() == null ? null : ui.tour.card().lookup("#" + Tour.SWITCH_ID);
-            if (sw == null) return;
-            javafx.geometry.Point2D at = sw.localToScene(sw.getLayoutBounds().getCenterX(), sw.getLayoutBounds().getCenterY());
-            Event.fireEvent(sw, new MouseEvent(MouseEvent.MOUSE_CLICKED, at.getX(), at.getY(), at.getX(), at.getY(), button, 1,
-                    false, false, false, false, false, false, false, true, false, true, null));
-            hit[0] = true;
-        });
-        return hit[0];
+    public boolean tourSwitch(javafx.scene.input.MouseButton button) throws Exception { return tourSwitch(button, 1); }
+
+    /** ...this many times in one go, as a double-click (2) delivers its clicks: counts 1, 2, ..., each to the switch then under the pointer. */
+    public boolean tourSwitch(javafx.scene.input.MouseButton button, int clicks) throws Exception {
+        boolean hit = false;
+        for (int count = 1; count <= clicks; count++) {
+            int n = count;
+            boolean[] once = {false};
+            act(() -> {
+                Node sw = ui.tour.card() == null ? null : ui.tour.card().lookup("#" + Tour.SWITCH_ID);
+                if (sw == null) return;
+                javafx.geometry.Point2D at = sw.localToScene(sw.getLayoutBounds().getCenterX(), sw.getLayoutBounds().getCenterY());
+                Event.fireEvent(sw, new MouseEvent(MouseEvent.MOUSE_CLICKED, at.getX(), at.getY(), at.getX(), at.getY(), button, n,
+                        false, false, false, false, false, false, false, true, false, true, null));
+                once[0] = true;
+            });
+            hit |= once[0];
+        }
+        return hit;
     }
 
     /** The switch's words as the card has them for a reader ("Automatic building: on"), null where the card on show has none. */

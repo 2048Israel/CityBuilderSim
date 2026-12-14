@@ -193,12 +193,17 @@ public class FirstHourCheck {
             List<String> faults = b.faults();
             check(at + ": the page fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
             check(at + ": Found the city stands inside the window, over no other button and no word", b.over("Found the city").isEmpty(), b.over("Found the city").toString());
-            quietly(() -> { b.press("Found the city"); return null; });
+            // (REV-TOUR2 delta 2, 1) The tutorial's founding by Enter held down, as a player's hands found from the name field: its repeats
+            // reach the tour it opens. New city's by a press of Found (OpeningPoliciesCheck holds Enter on the popup).
+            if (tutorial) quietly(() -> { b.keyHeld(KeyCode.ENTER, HELD_PRESSES); return null; });
+            else quietly(() -> { b.press("Found the city"); return null; });
             if (tutorial) {
-                check(at + ": one press of Found the city opens the city with the tour on its first card, the tutorial's: no offer, no opening policies' popup",
-                        b.tourUp() && !b.offerUp() && b.tourIndex() == 0 && !b.screen().equals(FirstHourBench.popup()), "up " + b.tourUp() + ", offer " + b.offerUp() + ", " + b.screen());
+                check(at + ": Enter held down on the page founds the city with the tour on its first card, the tutorial's: the key's repeats skip no card; no offer, no opening policies' popup",
+                        b.tourUp() && !b.offerUp() && b.tourIndex() == 0 && !b.screen().equals(FirstHourBench.popup()), "up " + b.tourUp() + ", offer " + b.offerUp() + ", card " + b.tourIndex() + ", " + b.screen());
                 check(at + ": ...the opening policies at their defaults, as their Use the defaults leaves them: nothing put on the city, no decision",
                         g.getDecisions().size() == 0, "decisions " + g.getDecisions().size());
+                quietly(() -> { b.key(KeyCode.ENTER); return null; });
+                check(at + ": ...and Enter, let go and pressed again, is the card's main button: the second card", b.tourUp() && b.tourIndex() == 1, "card " + b.tourIndex());
             } else {
                 check(at + ": one press of Found the city opens the opening policies", b.screen().equals(FirstHourBench.popup()), b.screen());
             }
@@ -1414,6 +1419,11 @@ public class FirstHourCheck {
                 !f.getAutoBuilder().isOn() && decisions(f).size() == was.size() + 2 && FirstHour.AUTO_OFF.equals(off.words())
                         && off.buttons().equals(List.of(FirstHour.SKIP_TOUR, FirstHour.MYSELF, FirstHour.TURN_ON)) && s.tourIndex() == 2 && off.same(),
                 "on " + f.getAutoBuilder().isOn() + ", " + off.words() + ", " + off.buttons());
+        // A double-click is one press, as on Build's switch (Pieces' kept button): its second click (a count of two) turns nothing back (REV-TOUR2 delta 2, 2).
+        s.tourSwitch(javafx.scene.input.MouseButton.PRIMARY, 2);
+        check("...and a double-click on it is one press: automatic building on, one decision more, not two",
+                f.getAutoBuilder().isOn() && decisions(f).size() == was.size() + 3 && s.tourIndex() == 2,
+                "on " + f.getAutoBuilder().isOn() + ", decisions " + decisions(f).size() + " (were " + was.size() + ")");
         s.close();
 
         // Already on.
@@ -1613,6 +1623,10 @@ public class FirstHourCheck {
                 "focus " + c.focusedButton() + ", under " + c.menuUnder(FirstHour.MENU_FIRST) + ", heights " + c.buttonHeight(FirstHour.MENU_FIRST) + " / " + c.buttonHeight("New city"));
         check("...New city's words are \"" + FirstHour.MENU_OWN_UNDER + "\"; no other Tutorial anywhere, Send feedback alone at the top right",
                 FirstHour.MENU_OWN_UNDER.equals(c.menuUnder("New city")) && c.buttonCount(FirstHour.MENU) == 0 && c.hasButton("Send feedback"), String.valueOf(c.menuUnder("New city")));
+        // (REV-TOUR2 delta 2, 3) Its founding still offers the tour (section 4), so its words promise nothing of it: they say what comes.
+        String ownWords = String.valueOf(c.menuUnder("New city")).toLowerCase();
+        check("...they promise nothing of the tutorial, which a city founded through New city is still offered, and name what comes: the opening policies",
+                !ownWords.contains("tutorial") && ownWords.contains("opening policies"), ownWords);
         check("...the steps it promises are the tour's cards", FirstHour.cardIds().equals(FirstHour.cards(cold).stream().map(FirstHour.Card::id).toList()),
                 FirstHour.cardIds().toString());
         List<String> faults = c.faults();
