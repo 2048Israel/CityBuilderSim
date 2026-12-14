@@ -1,6 +1,6 @@
 # ConsoleBench.java - 1,561 lines · 65 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/ConsoleBench.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/ConsoleBench.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > The bottom console in the real window, read and pressed for UiSteadyCheck (UX14).
 > WHY. The wings must keep the map and the page's place, which a console on a scene of its own cannot prove.

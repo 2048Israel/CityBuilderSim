@@ -1,6 +1,6 @@
 # Tour.java - 581 lines · 41 methods · 8 constants · interface
 
-`ham/citybuildersim/ui/Tour.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Tour.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > The tutorial over the real window (TOUR1, Jerus 2026-12-10/11): a layer above everything the window draws - the header, the
 > rail, the console, the toasts - that shades the window, cuts a hole at one control, rings it and stands a small card beside it.

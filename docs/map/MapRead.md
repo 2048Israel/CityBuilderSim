@@ -1,6 +1,6 @@
 # MapRead.java - 104 lines · 8 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/MapRead.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/MapRead.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > One current map input's complete answer, handed from a worker to the screen (MWT2).
 > 

@@ -1,6 +1,6 @@
 # LandScreen.java - 3,560 lines · 184 methods · 33 constants · interface
 
-`ham/citybuildersim/ui/LandScreen.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/LandScreen.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > The land office: whether the city has room to grow, and which ground to
 > buy - since 0.7.61 round the city's map (batch J4; the project's

@@ -1,6 +1,6 @@
 # FirstGoalCheck.java - 257 lines · 12 methods · 1 constants · harnesses
 
-`ham/citybuildersim/FirstGoalCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FirstGoalCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
 
 > The city's first goal held to what it promises (FG1, Jerus 2026-12-11: "next to pass: <real city region> at N people",
 > one step up the Rankings at a time): FirstGoal, on the real world file and on doctored copies of it. Pure - no window,
