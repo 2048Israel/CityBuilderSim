@@ -50,7 +50,7 @@ import java.util.Locale;
  *   3. HN1-B: an order of SIX stores whose slice carries its interest, the
  *      bank's capital rule letting no borrower's debt grow and the till
  *      holding one at the door's price but not six, is built in part: the
- *      halving's largest the till buys outright, paid at the door's price, in
+ *      largest the till buys outright, paid at the door's price, in
  *      the advisor's words, and not left marked as refused for capital; from
  *      the other side, a till short of one is held whole, in the bank's words;
  *      and with the bank shut, as past the default point, the order is held
@@ -316,9 +316,74 @@ public class OrderDoorCheck {
         });
     }
 
+    /** The planner can carry a full order whose real material and zoned-ground bill the bank refuses. */
+    static void paidInvoiceBounds() throws Exception {
+        out.println("--- 4. A project's paid materials and ground bound the capital retry ---");
+        boolean exact = true;
+        for (int cap : new int[] {1, 2, 3, 4, 5, 6, 7, 8, 96}) {
+            Game game = InvestCheck.groceryOrderCity();
+            BuildingManager bm = game.getBuildingManager();
+            BuildingsTemplate store = bm.getTemplateByName("Small Grocery Store");
+            String sector = store.getSector();
+            EconomyManager economy = game.getEconomyManager();
+            BusinessDebtManager credit = economy.getBusinessDebtManager();
+            LandManager land = game.getLandManager();
+            double shell = bm.nonMaterialCost(Fitout.of(game, store));
+            land.setPricePerSqFt(4 * shell / store.getLandSqFt());
+            land.getZoning().set(sector, Zoning.Size.KM2, LandManager.km2(3 * store.getLandSqFt()), .4);
+            bm.setConstructionMaterials(store.getConstructionMaterials() / 2);
+            GoodsMarket mat = game.getMarkets().get(Good.MATERIALS);
+            double dear = 16 * shell / store.getConstructionMaterials();
+            mat.setLocalPrice(dear);
+            for (int i = 0; i < 8; i++) mat.setWorldPrices(dear / mat.getExchangeRate() - mat.freightChange(), mat.getWorldExportSet());
+            credit.setCapitalRule(0, false);
+            game.getBusinessInvestment().setOrderWaitOutput(null);
+            var retail = game.getSectors().retail();
+            retail.setStoreSellPrice(retail.getFoodPrice() + door(game, store, Math.max(5, cap)) / retail.unitsOf(store));
+            double target = (door(game, store, 4) + door(game, store, 5)) / 2;
+            double planner = game.getBusinessInvestment().getCostOf(store, cap);
+            economy.setSectorCash(sector, target - raise(game, sector, planner) - economy.getForeignAssets(sector));
+            double principal = credit.getPrincipal(sector);
+            double[] invoices = new double[cap + 1];
+            for (int n = 1; n <= cap; n++) invoices[n] = door(game, store, n);
+            Game.FundingRetry[] work = new Game.FundingRetry[1];
+            game.watchOrders(new BusinessInvestment.OrderWatch() {
+                @Override public void invested(BusinessInvestment.Decision d, double cash, double each, Game.Afford found) {
+                    tillAtProject = cash;
+                    carried = found.quantity();
+                }
+                @Override public void fundingRetried(BusinessInvestment.Decision d, Game.FundingRetry trace) {
+                    work[0] = trace;
+                }
+            });
+            tillAtProject = -1;
+            carried = 0;
+            consider(game, new BusinessInvestment.Decision(sector, store, cap, "paid invoice bound", true));
+            int best = 0;
+            for (int n = 1; n <= cap; n++)
+                if (invoices[n] - tillAtProject <= Game.SHORTFALL_DUST * Math.max(1, invoices[n])) best = n;
+            long actual = bm.getStack(store).getUnderConstruction();
+            exact &= carried == cap && actual == best && best == Math.min(4, cap)
+                    && near(tillAtProject - economy.getSectorCash(sector), invoices[best])
+                    && credit.getPrincipal(sector) == principal && !credit.wasProjectRefusedForCapital(sector);
+            if (cap == 96) {
+                int shellCap = Math.min(cap - 1, (int) Math.floor(tillAtProject / economy.withBuildersTax(shell)));
+                long oldAttempts = 2 + shellCap - best;
+                out.printf("  %d stores: carries %d, chooses %d (oracle %d), till %.4f, paid %.4f, former shell-only retries %d, %s%n",
+                        cap, carried, actual, best, tillAtProject, invoices[best], oldAttempts, work[0]);
+                check("a real material and land refusal excludes at least 70 sizes before repeating the paid invoice",
+                        ground(game, store, 96) && credit.projectFundingCeiling(sector) == 0 && best == 4 && oldAttempts > 70
+                                && work[0] != null && work[0].attempts() < 10 && work[0].invoiceChecks() < 12
+                                && work[0].excludedRanges() > 0 && work[0].excludedQuantities() >= 70);
+            }
+        }
+        check("the native retry chooses the exhaustive paid-invoice winner at every small cap and the deep cap, conserving cash and debt", exact);
+    }
+
     public static void main(String[] args) throws Exception {
         out = System.out;
         Locale.setDefault(Locale.ROOT);   // as the ensemble plays it; the advisor's counts read "1,234"
+        paidInvoiceBounds();
         PrintStream quiet = new PrintStream(new OutputStream() { @Override public void write(int b) { } });
         // LongPlaytest's founding reads its seed here, as the ensemble sets it; each harness has its JVM.
         System.setProperty("playtest.seed", Integer.toString(SEED));
@@ -424,7 +489,7 @@ public class OrderDoorCheck {
         check("the build card's lender test reads the door's price of one, as the order does",
                 card != null && near(card.cost(), door(g, block, 1)));
 
-        out.println("--- 3. HN1-B: a project's order the lender says no to, asked again of half ---");
+        out.println("--- 3. HN1-B: a project's order the lender says no to, asked again at smaller sizes ---");
         String shop = store.getSector();
         int plots = buyGround(g, store, SIX);
         credit.setCapitalRule(0, false);
@@ -442,14 +507,14 @@ public class OrderDoorCheck {
         String line = g.getLastInvestment(shop);
         double till = tillAtProject, paid = till - em.getSectorCash(shop);
         long expect = SIX;
-        while (expect > 1 && doors[(int) expect] > till) expect /= 2;
+        while (expect > 1 && doors[(int) expect] > till) expect--;
         out.printf("  %s: %d %s, one at the door %.4f, the till at the door %.4f (%d plots bought); paid %.4f; \"%s\"%n",
                 shop, SIX, STORE, one, till, plots, paid, line);
         check("fixture: ground for six, the slice carried all six, and the till at the door held one at the door's price but not six",
                 groundForSix && carried == SIX && till >= doors[1] && till < doors[(int) SIX] && !markedBefore);
         check("fixture: the bank's capital rule lets no borrower's debt grow this month",
                 credit.getCapitalGrowth() == 0 && !credit.isKeepGoingOnly() && credit.capitalRoom(shop) < doors[(int) SIX] - till);
-        check(String.format("the order is built in part: the halving's largest the till buys outright (%d)", expect),
+        check(String.format("the order is built in part: the largest the till buys outright (%d)", expect),
                 line.startsWith(String.format("Built %d %s (trimmed from %d - the bank is short of capital for a loan,"
                         + " so what its own funds buy outright)", expect, STORE, SIX)));
         check("...paid from the till at the door's price, with no loan", near(paid, doors[(int) expect]));

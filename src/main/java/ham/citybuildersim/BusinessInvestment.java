@@ -634,6 +634,8 @@ public class BusinessInvestment {
         }
         /** Work done by each independent financing search, with the actual order's kind. */
         default void sliceSearched(Decision decision, Game.SlicePhase phase, Game.SliceWork work) { }
+        /** Actual build attempts, and the cheaper paid-invoice tests between them. */
+        default void fundingRetried(Decision decision, Game.FundingRetry work) { }
         /** The planner's own staffing search, before offering the order to the lender. */
         default void staffingSearched(Sector sector, BuildingsTemplate template, Sector.StaffingWork work) { }
         /** Game.considerOnMortgage(): what Mortgage.decide() was asked, and its answer. */

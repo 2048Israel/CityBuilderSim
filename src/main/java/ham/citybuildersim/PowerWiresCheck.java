@@ -1319,6 +1319,33 @@ public final class PowerWiresCheck {
         } catch (ReflectiveOperationException ex) { throw new AssertionError(ex); }
     }
 
+    static void frontierRange() {
+        OUT.println("--- 8 (c) a deep terminal-date exclusion against complete, separately placed queues ---");
+        Game g = wiresTown("frontier-range", 0, 1.12);
+        BuildingsTemplate plant = named(g, STEAM);
+        BuildingManager bm = g.getBuildingManager();
+        quietly(() -> bm.addStack(named(g, "Construction Depot"), 50, true));
+        g.getLandManager().setOwnedSqFt(500_000_000);
+        long cap = 128;
+        BuildAdvice.Ahead at = new BuildAdvice.Ahead(48, 1, 0);
+        BuildAdvice.Suggestion card = new BuildAdvice.Suggestion(null, POWER, plant, cap, 0, 0, 0, 0,
+                0, false, false, 0, 0, 0, at, 0, 0, 0, 0, null, 0, null, 0, false, null, null);
+        Frontier oracle = new Frontier(g, card, true, false);
+        long best = 0, mismatches = 0;
+        for (long count = 1; count <= cap; count++) {
+            if (oracle.allows(count)) best = count;
+            if ((count <= 20 || count == 64 || count == 96 || count == cap) && finalWires(g, card, count) != best)
+                mismatches++;
+        }
+        AutoBuilder.WireWork work = g.getAutoBuilder().wireWork(g, card, cap);
+        long before = cap - best + (best > 0 ? 1 : 0);
+        OUT.printf("   terminal date %.0f, builders %.0f, terminal shares %.5f wires, %.5f power; old exact candidates %d, %s%n",
+                at.months(), oracle.output, oracle.wires(0, at.months()), plantsShare(g, at), before, work);
+        check("every small cap and the deeper caps return the exhaustive placed-queue answer", mismatches == 0 && work.allowed() == best);
+        check("the same terminal date excludes a native suffix before the exact checks of the remaining candidates",
+                before > 100 && work.excluded() > 100 && work.exactCandidates() < 12 && work.rangeChecks() < 12);
+    }
+
     static void frontierCut() {
         OUT.println("--- 8 (b) the count a later cut leaves is read from its own commissioning: fewer open sooner, and no sooner than its wires allow ---");
         Game cashTown = null;
@@ -2361,6 +2388,7 @@ public final class PowerWiresCheck {
         reoffered();
         frontier();
         frontierCut();
+        frontierRange();
         acceleratedOldPlant();
         promise();
         rushed();

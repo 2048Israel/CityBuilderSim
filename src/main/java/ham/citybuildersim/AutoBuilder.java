@@ -1565,6 +1565,14 @@ public final class AutoBuilder {
      * there (BuildAdvice.powerAheadAt(): the month's own peak block, the slack at the date alone) and the wires the same
      * load with no power factor.
      */
+    record WireWork(long allowed, long exactCandidates, long dates, long rangeChecks, long excluded) { }
+
+    WireWork wireWork(Game game, BuildAdvice.Suggestion suggestion, long count) {
+        Wires w = new Wires(game, suggestion);
+        long allowed = w.allowedAtMost(count);
+        return new WireWork(allowed, w.exactCandidates, w.dateChecks, w.rangeChecks, w.excluded);
+    }
+
     private final class Wires {
         private final Game game;
         private final BuildAdvice.Suggestion s;
@@ -1578,6 +1586,7 @@ public final class AutoBuilder {
         private final Map<Double, Map<BuildingsTemplate, Long>> baselineAt = memo(CARRY_HORIZON);
         private final Map<Double, Boolean> exemptAt = memo(CARRY_HORIZON);
         private WorksValue.PowerDates baselineSchedule;
+        private long exactCandidates, dateChecks, rangeChecks, excluded;
 
         private record ReadAt(long count, double month) { }
 
@@ -1752,26 +1761,92 @@ public final class AutoBuilder {
          * Whether the actual commissioned units of m fit each month's carry. The last whole unit reaching the wires' share
          * is allowed; all old and new capacity and the wires read the same full batch on the crews.
          */
-        boolean allows(long m) {
-            if (m < 1) return true;
+        double firstFailure(long m, double previous) {
+            exactCandidates++;
+            // A previous witness is useful again only if this complete batch still includes its date.
+            boolean reread = previous == p.months() || Double.isFinite(previous) && batch(m).unit(1) <= previous;
+            if (reread && failsAt(m, previous)) return previous;
             for (double d : dates(m)) {
-                if (exempt(d) || !caused(m, d) || !(wires(m, d) < 1)) continue;
-                Map<BuildingsTemplate, Long> before = capacity(m, d);
-                long units = before.getOrDefault(s.template(), 0L);
-                if (units > baseline(d).getOrDefault(s.template(), 0L)) {
-                    before = new LinkedHashMap<>(before);
-                    if (units == 1) before.remove(s.template()); else before.put(s.template(), units - 1);
-                }
-                if (!(servedAt(game, s.measure(), before, power(d)) < wires(m, d))) return false;
+                if ((!reread || d != previous) && failsAt(m, d)) return d;
             }
-            return true;
+            return Double.NaN;
+        }
+
+        private boolean failsAt(long m, double d) {
+            dateChecks++;
+            if (exempt(d) || !caused(m, d)) return false;
+            double carried = wires(m, d);
+            if (!(carried < 1)) return false;
+            Map<BuildingsTemplate, Long> before = capacity(m, d);
+            long units = before.getOrDefault(s.template(), 0L);
+            if (units > baseline(d).getOrDefault(s.template(), 0L)) {
+                before = new LinkedHashMap<>(before);
+                if (units == 1) before.remove(s.template()); else before.put(s.template(), units - 1);
+            }
+            return !(servedAt(game, s.measure(), before, power(d)) < carried);
+        }
+
+        /** A suffix proved to fail at the terminal date, which dates() reads for every quantity. */
+        private long withoutCertainFailures(long count) {
+            BuildingsTemplate t = s.template();
+            double date = p.months(), months = Math.floor(date) - 1;
+            if (count < 2 || !(months > 0) || !Double.isFinite(date) || !plants.isEmpty() || !grid.isEmpty()
+                    || s.measure().kind() != BuildAdvice.Kind.POWER || t.getCategory() != BuildingType.ELECTRICITY
+                    || t.isWind() || t.isSolar() || t.hasRecipeChoice() || !t.getEquipment().isEmpty()
+                    || !game.getLandManager().isFlatOnly() || Game.groundUse(t) != LandManager.Use.BUILDING) return count;
+            BuildingManager bm = game.getBuildingManager();
+            double others = bm.ordinaryNewSiteOtherWeight(t);
+            Batch batch = batch(count);
+            if (!(others >= 0) || !Double.isFinite(others) || !(batch.output > 0) || !Double.isFinite(batch.output)
+                    || batch.existing != 0 || batch.ownPoints != batch.points || !(batch.points > 0)
+                    || batch.points >= 0x1.0p52 || exempt(date)) return count;
+            double reach = carried(Map.of(), date);
+            if (!(reach >= 0 && reach < 1)) return count;
+            double[] base = BuildAdvice.supplyDemand(game, s.measure(), Map.of(), p);
+            NewUnit unit = NewUnit.of(game, t);
+            double fill = BuildAdvice.staffing(StackCrew.staged(game, unit, 0, 1), game.getPopulationManager().getJobFillRate());
+            double firm = unit.getProduction1() * BuildAdvice.firmFill(t, fill);
+            double draw = unit.drawIn(game, date) * PowerDispatch.PLAN_PEAK_HOUR * p.powerFactor();
+            if (!(base[0] >= 0) || !(base[1] > 0) || !(firm > 0) || !(draw >= 0)) return count;
+            // There are no other pending plants or wires. This plant adds fixed firm kW and draw per unit,
+            // and leaves the standing wind/solar credit alone. If its slope exceeds the wire share, after
+            // k units even removing one cannot fit. Use strict margins for the comparisons in failsAt().
+            double paddedReach = reach + 1e-9, lowFirm = firm * (1 - 1e-12);
+            double slope = lowFirm - paddedReach * draw * (1 + 1e-12);
+            if (!(slope > 0)) return count;
+            double deficit = paddedReach * base[1] * (1 + 1e-12) - base[0] * (1 - 1e-12);
+            double first = 2 + Math.ceil(Math.max(Math.max(0, deficit / slope), (CARRY_EPS + base[0] * 1e-12) / lowFirm));
+            if (!(first <= count)) return count;
+            long prefix = (long) first;
+            double points = t.getConstructionPoints() * (double) prefix;
+            // With no special queue rule, capping other sites can only increase the proportional share.
+            // Until this prefix finishes, at least n-prefix+1 equal units still set the site's monthly cap.
+            // Both lower bounds on pace rise with n, so this certificate alone supports bisection.
+            java.util.function.LongPredicate mayStillFit = n -> {
+                rangeChecks++;
+                double mine = BuildingManager.weightOf(t, n);
+                double pace = batch.output * (mine / (others + mine));
+                double crewMonths = points / pace;
+                double capMonths = (double) prefix * t.buildMonths() / (n - prefix + 1);
+                return !(crewMonths < months * (1 - 1e-9) && capMonths < months * (1 - 1e-9));
+            };
+            if (mayStillFit.test(count)) return count;
+            return Math.max(prefix - 1, Game.largestMonotoneSlice(prefix, count - 1, mayStillFit));
         }
 
         long allowedAtMost(long count) {
             // This countdown quotes one unchanged city. The grid order, if any, was placed before this Wires was made.
             try (var fitted = NewUnit.hold(game)) {
-                while (count > 0 && !allows(count)) count--;
-                return count;
+                if (count <= 0) return 0;
+                double failed = firstFailure(count, Double.NaN);
+                if (Double.isNaN(failed)) return count;
+                long upper = withoutCertainFailures(count - 1);
+                excluded += count - 1 - upper;
+                for (long n = upper; n > 0; n--) {
+                    failed = firstFailure(n, failed);
+                    if (Double.isNaN(failed)) return n;
+                }
+                return 0;
             }
         }
 
@@ -1956,7 +2031,8 @@ public final class AutoBuilder {
     /**
      * The count of a power order the wires allow from its own commissioning, read again once every later cut has had its say
      * (the builders, the payback, the ground and the money): `n` where it is allowed, else the largest count under it the
-     * frontier allows, read unit by unit down (fewer open sooner, so the counts allowed need not run in one piece); none, 0.
+     * frontier allows, after excluding any suffix proved to fail at the plan date. The remaining counts are read down
+     * one by one (fewer open sooner, so the counts allowed need not run in one piece); none, 0.
      * WHY (REV-PW9-G's second look): the frontier read the count before those cuts, and the fewer they left open sooner,
      * into months the wires were short of that were never read.
      */

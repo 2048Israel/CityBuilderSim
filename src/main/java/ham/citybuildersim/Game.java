@@ -7859,8 +7859,17 @@ public class Game {
         boolean built = buildFor(asking, decision.template, quantity);
         String doorNo = door[0] ? projectRefusal(credit, decision.sector) : null, no = doorNo;
         Slices smaller = null;
+        PaidInvoiceFloor invoiceFloor = null;
+        long attempts = 1, excluded = 0, ranges = 0, dry = 0;
         while (!built && quantity > 1 && halfMayPass(no)) {
-            long under = smallerProjectAtDoor(decision, quantity - 1, payer.getCash(), credit);
+            // A refused build buys nothing. Its yard stock, ground and available credit still price the next try.
+            if (invoiceFloor == null || orderWatch != null) invoiceFloor = paidInvoiceFloor(decision.template);
+            long under = smallerProjectAtDoor(quantity - 1, payer.getCash(), credit.projectFundingCeiling(decision.sector), invoiceFloor);
+            dry += invoiceFloor.takeChecks();
+            if (under < quantity - 1) {
+                ranges++;
+                excluded += quantity - 1 - under;
+            }
             if (under == 0) break;
             // The refusal books no order. Reuse the quote context and disjoint, strictly smaller ranges.
             smaller = atDoor;
@@ -7871,8 +7880,11 @@ public class Game {
             door[0] = false;
             projectFinancing.remove(decision.sector);
             built = buildFor(asking, decision.template, quantity);
+            attempts++;
             no = door[0] ? projectRefusal(credit, decision.sector) : null;
         }
+        if (orderWatch != null && doorNo != null)
+            orderWatch.fundingRetried(decision, new FundingRetry(attempts, dry, ranges, excluded));
         if (built && quantity < tried) {
             credit.takeBackCapitalRefusal(decision.sector, capitalBefore, true, projectCapitalBefore);
             credit.takeBackLimitRefusal(decision.sector, limitBefore);
@@ -7950,14 +7962,61 @@ public class Game {
     }
 
     /** The untendered work alone can rule out the lender funding an entire suffix. */
-    private long smallerProjectAtDoor(BusinessInvestment.Decision decision, long quantity, double cash, BusinessDebtManager credit) {
-        double base = economyManager.withBuildersTax(buildingManager.nonMaterialCost(Fitout.of(this, decision.template)));
-        double room = credit.projectFundingCeiling(decision.sector);
-        if (!(base > 0) || !Double.isFinite(room) || !Double.isFinite(cash)) return quantity;
-        return largestMonotoneSlice(1, quantity, n -> {
-            double minimum = Math.nextDown(n * base * (1 - 1e-12));
-            return minimum - cash <= Math.max(room, SHORTFALL_DUST * Math.max(1, minimum));
-        });
+    record FundingRetry(long attempts, long invoiceChecks, long excludedRanges, long excludedQuantities) { }
+
+    private PaidInvoiceFloor paidInvoiceFloor(BuildingsTemplate t) {
+        GoodsMarket materials = getMarkets().get(Good.MATERIALS);
+        double plantNet = materials.getLocalPrice() * (1 - Math.max(0, Math.min(TaxPolicy.MAX_INCOME_TAX, plantSalesRate())));
+        return new PaidInvoiceFloor(buildingManager.nonMaterialCost(Fitout.of(this, t)),
+                Math.min(plantNet, materials.importPrice()), t.constructionMaterials,
+                buildingManager.getConstructionMaterials(), t.getLandSqFt(), landManager.groundPriceFloor(t.getSector()));
+    }
+
+    private final class PaidInvoiceFloor {
+        private final double shell, material, needs, yard, area;
+        private final LandManager.GroundPriceFloor ground;
+        private long checks;
+
+        PaidInvoiceFloor(double shell, double material, double needs, double yard, double area,
+                         LandManager.GroundPriceFloor ground) {
+            this.shell = shell;
+            this.material = material;
+            this.needs = needs;
+            this.yard = yard;
+            this.area = area;
+            this.ground = ground;
+        }
+
+        double at(long n) {
+            checks++;
+            // The actual bill has a scarcity multiple of at least one, nonnegative extra works, and must
+            // buy everything beyond the yard. Each bought unit costs at least the cheaper of the world
+            // and the plant after the plant's tax credit. The cheapest ground class bounds every plot's
+            // weighted price, using up the sector's free zone first. Every term is nondecreasing in n.
+            double bill = economyManager.withBuildersTax(n * shell + Math.max(0, n * needs - yard) * material);
+            return Math.max(0, Math.nextDown((bill + ground.cost(n * area)) * (1 - 1e-12)));
+        }
+
+        boolean valid() {
+            return shell >= 0 && material >= 0 && needs >= 0 && area >= 0
+                    && ground.unit() >= 0 && ground.share() >= 0 && ground.held() >= 0;
+        }
+
+        long takeChecks() {
+            long done = checks;
+            checks = 0;
+            return done;
+        }
+    }
+
+    private long smallerProjectAtDoor(long quantity, double cash, double room, PaidInvoiceFloor floor) {
+        if (quantity <= 0 || !Double.isFinite(room) || !Double.isFinite(cash) || !floor.valid()) return Math.max(0, quantity);
+        java.util.function.LongPredicate mayPay = n -> {
+            double minimum = floor.at(n);
+            return !Double.isFinite(minimum) || minimum - cash <= Math.max(room, SHORTFALL_DUST * Math.max(1, minimum));
+        };
+        // Most retries are already below this bound. Only bisect when the next count is certainly too dear.
+        return mayPay.test(quantity) ? quantity : largestMonotoneSlice(1, quantity - 1, mayPay);
     }
 
     /* =====================================================================
@@ -8082,8 +8141,8 @@ public class Game {
                             long excludedRanges, long excludedQuantities, long nanos) {}
 
     /** The largest passing count when passing counts need not be consecutive. */
-    static long largestSlice(long quantity, java.util.function.LongPredicate passes) {
-        for (long n = quantity; n > 0; n--) {
+    static long largestSlice(long lo, long hi, java.util.function.LongPredicate passes) {
+        for (long n = hi; n >= Math.max(1, lo); n--) {
             if (passes.test(n)) return n;
         }
         return 0;
@@ -8218,8 +8277,7 @@ public class Game {
         }
 
         private long countdown(long lo, long hi) {
-            for (long n = hi; n >= lo; n--) if (passesAll(n)) return n;
-            return 0;
+            return largestSlice(lo, hi, this::passesAll);
         }
 
         private long exclude(long lo, long hi) {

@@ -553,7 +553,7 @@ public class OrderSearchCheck {
             for (int j = rng.nextInt(4); j > 0; j--) pass.set(1 + rng.nextInt(q));
             int byCount = 0;
             for (int n = q; n >= 1; n--) if (pass.get(n)) { byCount = n; break; }
-            long found = Game.largestSlice(q, n -> pass.get((int) n));
+            long found = Game.largestSlice(1, q, n -> pass.get((int) n));
             tried++;
             if (q - byCount < Game.COUNTDOWN_SLICES) {
                 insideCounted++;

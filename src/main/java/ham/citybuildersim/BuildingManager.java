@@ -7930,6 +7930,18 @@ public class BuildingManager {
         return wait == Double.MAX_VALUE ? Double.NaN : priorityWait(floored(wait, floor), siteOutput);
     }
 
+    /** The competing weight for a new ordinary site. NaN when the city can put a group ahead of it. */
+    double ordinaryNewSiteOtherWeight(BuildingsTemplate t) {
+        if (isOnSite(t) || control.isPrioritySet() || priorityPoints() > 0 || unburiedNow() > 0 || waterRuleOn()
+                || addsToTheBuilders(t)) return Double.NaN;
+        if (buildersFirstOn)
+            for (BuildingsStacks stack : stacks)
+                if (stack.getUnderConstruction() > 0 && addsToTheBuilders(stack.getBuilding())) return Double.NaN;
+        double weight = 0;
+        for (double[] site : quotedSites(null, 0, 0).values()) weight += site[0];
+        return weight;
+    }
+
     /**
      * The soonest the first `units` on t's site can open with part of the site handed to the foreign crews (FC2b, G. ABROAD;
      * REV-PW9-G 5): the city's crews build no more of a site than it owes less the part abroad (homeOwedOf()), so the points of
