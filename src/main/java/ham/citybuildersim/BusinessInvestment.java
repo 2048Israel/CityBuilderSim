@@ -452,7 +452,8 @@ public class BusinessInvestment {
         return leadTime(template, quantity, siteOutput, template == null ? null : fitoutOf(template, Math.max(1, quantity)));
     }
 
-    private double leadTime(BuildingsTemplate template, long quantity, double siteOutput, Fitout fit) {
+    public double leadTime(BuildingsTemplate template, long quantity, double siteOutput, Fitout fit) {
+        if (siteOutput <= 0) return Double.MAX_VALUE;
         if (fit == null || fit.isWhole()) return buildingManager.waitFor(template, quantity, siteOutput);
         return buildingManager.waitFor(template, quantity, -(quantity * fit.pointsLeftOff()), siteOutput);
     }
@@ -1396,14 +1397,26 @@ public class BusinessInvestment {
         Markets markets = economyManager.getMarkets();
         double gross = 0;
         Map<Good, Double> outputs = made == null ? t.goodsMade() : made;
-        for (java.util.Map.Entry<Good, Double> e : outputs.entrySet()) {
-            Good g = e.getKey();
+        boolean marketable = order != null && made == null;
+        // A farm can release captive crops even when the new template grows none.
+        boolean farm = marketable && Sectors.AGRICULTURE.equals(sector.key());
+        Iterable<Good> goods = farm ? sector.goodsMade() : outputs.keySet();
+        FleetEconomics farmChange = farm && order.unit().quote() != null ? order.unit().quote().economics() : null;
+        for (Good g : goods) {
             if (!g.traded()) continue;
             GoodsMarket m = markets.get(g);
-            double units = order != null && made == null ? order.marketable(g) : e.getValue() * count;
+            double units = marketable ? order.marketable(g) : outputs.get(g) * count;
+            if (units == 0) continue;
             double room = makerRoom(sector, g);
             if (order != null && g == order.promisedGood) room = Math.max(0, room - order.promisedOutput);
             double atHome = Math.min(units, room);
+            if (g == Good.CROPS && farmChange != null) {
+                double demand = Math.max(0, forecast(sector, m));
+                double committed = farmChange.marketableCropsBefore();
+                if (g == order.promisedGood) committed += order.promisedOutput;
+                // Compare the same home demand before and after the sector's captive feed changes.
+                atHome = Math.min(demand, committed + units) - Math.min(demand, committed);
+            }
             double abroad = g.exportable() ? units - atHome : 0;
             gross += atHome * m.getLocalPrice();
             /*
@@ -1417,7 +1430,7 @@ public class BusinessInvestment {
              * NaN > bestScore is false, so it read as "never worth building"
              * rather than as the arithmetic mistake it was.
              */
-            if (abroad > 0) gross += abroad * Math.max(0, m.netExportPrice());
+            if (abroad != 0) gross += abroad * Math.max(0, m.netExportPrice());
         }
         double inputs = 0;
         for (java.util.Map.Entry<Good, Double> e : t.goodsUsed().entrySet()) {
@@ -1990,7 +2003,7 @@ public class BusinessInvestment {
         if (count <= 0 || !(shareBuildings > 0)) return 0;
         double share = shareBuildings / count;
         if (!FleetEconomics.hasSectorForms(t) && (!game.foundedUnfitted() || !t.hasRecipeChoice()))
-            return order(payer, t, count).profit() * share;
+            return siteProfit(order(payer, t, count)) * share;
 
         Sector owner = economyManager.getSectors().byKey(payer);
         long loose = stack.getLooseOnSite();
@@ -2008,7 +2021,7 @@ public class BusinessInvestment {
             quantities.merge(lot.fitOf(t).without(), lot.buildings, Long::sum);
         if (quantities.size() == 1) {
             NewUnit unit = RecipeChanges.siteUnit(game, t, quantities.keySet().iterator().next(), ids);
-            return order(owner, new NewUnit(unit, crew), count).profit() * share;
+            return siteProfit(order(owner, new NewUnit(unit, crew), count)) * share;
         }
 
         Map<String, Long> missing = new LinkedHashMap<>();
@@ -2022,7 +2035,15 @@ public class BusinessInvestment {
         NewUnit unit = new NewUnit(RecipeChanges.siteUnit(game, t, missing, count, ids), crew);
         OpeningOrder order = order(owner, unit, count);
         order.running = count * runningCostOf(unit, royalties / count);
-        return order.profit() * share;
+        return siteProfit(order) * share;
+    }
+
+    private double siteProfit(OpeningOrder order) {
+        if (order.owner instanceof ham.citybuildersim.sectors.Retail retail
+                && ham.citybuildersim.sectors.Retail.isStation(order.template())) {
+            return retail.stationEarns(order.template(), this, order.count(), order.fit(), order.count()) - order.payroll();
+        }
+        return order.profit();
     }
 
     private record SiteCrew(long[] crew, double payrollPerUnit, FleetEconomics economics, long count) implements NewUnit.OpeningQuote {}
@@ -2059,6 +2080,7 @@ public class BusinessInvestment {
         private boolean branch;
         private double standingBranchPayroll;
         private double equipmentRoyalty;
+        private double cropFeedValue;
         private OperatingCeiling ceiling;
         private double[] wages;
 
@@ -2108,11 +2130,22 @@ public class BusinessInvestment {
                 branch = true;
                 payrollOnly = true;
             } else if (owner instanceof ham.citybuildersim.sectors.Retail retail) {
-                ceiling = new OperatingCeiling(retail.grossMargin(t, BusinessInvestment.this), 0, 0, 0);
+                double margin = ham.citybuildersim.sectors.Retail.isStation(t) ? retail.stationMarginAtCapacity(t)
+                        : retail.grossMargin(t, BusinessInvestment.this);
+                ceiling = new OperatingCeiling(margin, 0, 0, 0);
                 payrollOnly = true;
             } else if (owner != null) {
                 ceiling = owner.openingEarningsCeiling(priced, BusinessInvestment.this);
                 if (ceiling != null && ceiling.payrollShare == null && licenceCost != null) ceiling = null;
+                if (ceiling != null && Sectors.AGRICULTURE.equals(owner.key())) {
+                    FleetEconomics prior = crew.projection().economics(0);
+                    if (prior != null) {
+                        GoodsMarket crops = economyManager.getMarkets().get(Good.CROPS);
+                        double value = Math.max(crops.getLocalPrice(), Math.max(0, crops.netExportPrice()));
+                        double rate = owner.runsNothing() ? 1 : owner.plannedRate(priced);
+                        cropFeedValue = prior.horseFeedBefore() * value * rate;
+                    }
+                }
                 if (ceiling != null && ceiling.payrollShare == null && nativeLicence && t.isOwnedBySector()) {
                     Sector royaltyOwner = economyManager.getSectors().byKey(t.getSector());
                     if (royaltyOwner != null) equipmentRoyalty =
@@ -2157,6 +2190,9 @@ public class BusinessInvestment {
                 return RecipeChanges.CrewRange.point(ceiling.revenue).minus(payroll).high();
             }
             if (ceiling.payrollShare != null) return ceiling.lessRunningCosts(payroll.times(ceiling.payrollShare));
+            // An added farm can free at most all the crop feed the pre-opening fleet consumes.
+            // Credit it in the most favorable per-unit bound at the smallest count in this range.
+            RecipeChanges.CrewRange feedCredit = RecipeChanges.CrewRange.point(cropFeedValue).over(quantity);
             // Every other royalty is nonnegative. The equipment bill can fall, by no more than its old bill.
             RecipeChanges.CrewRange running = payroll
                     .minus(RecipeChanges.CrewRange.point(equipmentRoyalty).over(quantity))
@@ -2164,7 +2200,7 @@ public class BusinessInvestment {
                             * economyManager.getPowerPriceFor(priced.template())))
                     .plus(RecipeChanges.CrewRange.point(priced.getWaterConsumption()
                             * economyManager.getPricePerWaterUnit()));
-            return ceiling.lessRunningCosts(running);
+            return ceiling.lessRunningCosts(running.minus(feedCredit));
         }
 
         double profitAt(long n) {

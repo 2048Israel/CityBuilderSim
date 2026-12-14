@@ -43,6 +43,7 @@ final class FleetEconomics {
     private final double beforeTrucks, afterTrucks;
     private long[] addedCrew;
     private Projection oldSector, newSector;
+    private double oldCropCapacity;
 
     FleetEconomics(Game game, BuildingsTemplate template, State before, State after) {
         this(game, template, before, after, null);
@@ -149,6 +150,7 @@ final class FleetEconomics {
         SectorTotals newTotals = new SectorTotals(game, sector, other);
         oldTotals.add(template, before);
         newTotals.add(template, after);
+        oldCropCapacity = oldTotals.crops;
         oldSector = oldTotals.project(oldTotals, beforeTrucks);
         newSector = newTotals.project(oldTotals, afterTrucks);
     }
@@ -336,12 +338,57 @@ final class FleetEconomics {
         return freightValue(prices, newSector) - freightValue(prices, oldSector);
     }
 
+    double marketableCropsBefore() {
+        projectSector();
+        return oldCropCapacity - oldSector.feed();
+    }
+
+    double horseFeedBefore() {
+        if (!Sectors.AGRICULTURE.equals(template.getOperator())) return 0;
+        projectSector();
+        return oldSector.feed();
+    }
+
     double royalty() {
-        return RecipeChanges.feesAt(game, template, after, surroundings) - RecipeChanges.feesAt(game, template, before, surroundings);
+        return RecipeChanges.feesAt(game, template, after, surroundings)
+                - RecipeChanges.feesAt(game, template, before, surroundings) + sharedFormRoyalty(1, true);
     }
 
     double equipmentRoyalty(double rate, java.util.Set<String> charged) {
         return LicenceFees.fleetEquipmentBill(game, template, after, rate, charged, false, surroundings)
-                - LicenceFees.fleetEquipmentBill(game, template, before, rate, charged, false, surroundings);
+                - LicenceFees.fleetEquipmentBill(game, template, before, rate, charged, false, surroundings)
+                + sharedFormRoyalty(rate, true);
+    }
+
+    double equipmentRoyaltyBefore(double rate) {
+        return LicenceFees.fleetEquipmentBill(game, template, before, rate, null, false, surroundings)
+                + sharedFormRoyalty(rate, false);
+    }
+
+    /** Price incumbent fitted cohorts in the same absolute before and after states as the added crew. */
+    private double sharedFormRoyalty(double rate, boolean change) {
+        if (!(rate > 0) || !hasSectorForms(template)) return 0;
+        String sector = template.getOperator();
+        Map<BuildingsTemplate, State> peers = surroundings != null
+                ? surroundings : surroundings(game, sector, template, false);
+        double bill = 0;
+        Map<BuildingsTemplate, State> context = null;
+        for (var entry : peers.entrySet()) {
+            BuildingsTemplate incumbent = entry.getKey();
+            State fleet = entry.getValue();
+            if (!sector.equals(incumbent.getSector()) || !LicenceFees.revaluesEquipment(game, incumbent, fleet)) continue;
+            if (context == null) context = new LinkedHashMap<>(peers);
+            context.remove(incumbent);
+            context.put(template, before);
+            double old = LicenceFees.sharedFormEquipmentBill(game, incumbent, fleet, rate, context);
+            if (change) {
+                context.put(template, after);
+                bill += LicenceFees.sharedFormEquipmentBill(game, incumbent, fleet, rate, context) - old;
+            } else {
+                bill += old;
+            }
+            context.put(incumbent, fleet);
+        }
+        return bill;
     }
 }

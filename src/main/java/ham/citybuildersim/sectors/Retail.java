@@ -3,6 +3,7 @@ package ham.citybuildersim.sectors;
 import ham.citybuildersim.BuildingType;
 import ham.citybuildersim.BuildingsTemplate;
 import ham.citybuildersim.BusinessInvestment;
+import ham.citybuildersim.Fitout;
 import ham.citybuildersim.Formats;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.Good;
@@ -924,7 +925,8 @@ public final class Retail extends Sector {
     protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order) {
         long n = order.count();
         BuildingsTemplate t = u == null ? null : u.template();
-        return n * grossMargin(t, plans) - order.payroll();
+        double margin = isStation(t) ? stationEarns(t, plans, n, order.fit(), 0) : n * grossMargin(t, plans);
+        return margin - order.payroll();
     }
 
     /** The margin per store or station before its opening payroll, independent of the count ordered. */
@@ -1235,20 +1237,36 @@ public final class Retail extends Sector {
     /**
      * A station's earnings a month, for the interest test (0.7.83): the
      * litres it would sell - its typical throughput at the operating rate
-     * (handOverRate(), full with no rate yet), or the forecast's litres the
-     * stations standing cannot sell, if fewer (litresForecast()) - at what it
+     * (handOverRate(), full with no rate yet), or the forecast's litres past
+     * the stations standing and already committed, if fewer - at what it
      * keeps of a litre: the pump price less the sales tax it remits and the
      * wholesale, which is the wholesale times PUMP_MARGIN, at today's
      * wholesale. Gross of its posts, as a shop's margin is. A 350,000-litre
      * station in a village that burns 15,000 earns on the 15,000.
      */
     public double stationEarns(BuildingsTemplate t, BusinessInvestment plans) {
-        if (!isStation(t)) return 0;
-        double litre = markets == null ? Double.NaN : markets.get(Good.PETROL).landedPrice();
-        if (!Double.isFinite(litre) || litre <= 0) return 0;
+        return stationEarns(t, plans, 1, null, 0);
+    }
+
+    /** Value one whole forecourt order against the shared gap. A site's own pumps may already be counted. */
+    public double stationEarns(BuildingsTemplate t, BusinessInvestment plans, long count, Fitout fit, long onSite) {
+        if (!isStation(t) || count <= 0) return 0;
+        double margin = stationMarginPerLitre();
+        if (!(margin > 0)) return 0;
         double rate = handOverRate();
-        double unsold = Math.max(0, litresForecast(t, plans) - stationLitres() * rate);
-        return Math.min(t.pumpLitres() * rate, unsold) * litre * PUMP_MARGIN;
+        double supplied = (stationLitres() + stationLitresOnSite() - onSite * t.pumpLitres()) * rate;
+        double unsold = Math.max(0, litresForecast(t, plans, count, fit) - supplied);
+        return Math.min(count * t.pumpLitres() * rate, unsold) * margin;
+    }
+
+    /** A search ceiling valid even when a larger order sees more drivers at its later opening. */
+    public double stationMarginAtCapacity(BuildingsTemplate t) {
+        return t.pumpLitres() * handOverRate() * stationMarginPerLitre();
+    }
+
+    private double stationMarginPerLitre() {
+        double litre = markets == null ? Double.NaN : markets.get(Good.PETROL).landedPrice();
+        return Double.isFinite(litre) && litre > 0 ? litre * PUMP_MARGIN : 0;
     }
 
     /**
@@ -1258,11 +1276,19 @@ public final class Retail extends Sector {
      * to what the city could house. Without a city to read, last month's.
      */
     public double litresForecast(BuildingsTemplate station, BusinessInvestment plans) {
+        return litresForecast(station, plans, 1, null);
+    }
+
+    private double litresForecast(BuildingsTemplate station, BusinessInvestment plans, long count, Fitout fit) {
         double litres = rPumpLitres + rQueueLitres;
         if (game == null || plans == null || station == null || population <= 0) return litres;
-        double lead = plans.leadTime(station, 1, game.getBuildingOutputAtEveryPost());
+        double growth = plans.getPopulationGrowth();
+        if (growth == 0) return litres;
+        double siteOutput = game.getBuildingOutputAtEveryPost();
+        double lead = fit == null ? plans.leadTime(station, count, siteOutput)
+                : plans.leadTime(station, count, siteOutput, fit);
         double months = lead + BusinessInvestment.horizonFor(lead);
-        double projected = Math.min(population + plans.getPopulationGrowth() * months,
+        double projected = Math.min(population + growth * months,
                 Math.max(population, plans.reachablePopulation()));
         return litres * projected / population;
     }
@@ -1297,7 +1323,7 @@ public final class Retail extends Sector {
             Staffing one = staffing(best, 1);
             if (wanted > 0 || !one.passes()) return BusinessInvestment.Decision.unstaffed(sector, one, one.why(best.getName()));
         }
-        if (!(stationEarns(best, plans) > 0) || plans.getCostOf(best, 1) <= 0) {
+        if (!(stationMarginPerLitre() > 0) || plans.getCostOf(best, 1) <= 0) {
             return BusinessInvestment.Decision.no(sector, "no wholesale petrol price to sell at");
         }
         if (wanted <= 0) return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));

@@ -195,7 +195,7 @@ public final class LicenceFees {
                     || !payable(piece.getSince(), game.getMonth(), game.getResearch())) continue;
             bill += onGain(piece.getSince(), accrualMonth, game.getResearch(), EquipmentFit.grossGainOf(game, t, piece)) * rate;
         }
-        if (!standing && !t.getEquipment().isEmpty() && rate > 0)
+        if (!standing && rate > 0 && (!t.getEquipment().isEmpty() || FleetEconomics.hasSectorForms(t)))
             bill += equipmentRentForOpening(game, t, unit, fitted, rate, charged);
         return bill;
     }
@@ -210,7 +210,7 @@ public final class LicenceFees {
                 break;
             }
         }
-        if (!anyDue) return 0;
+        if (!anyDue && !FleetEconomics.hasSectorForms(t)) return 0;
         NewUnit.OpeningQuote quote = unit == null ? null : unit.quote();
         if (quote != null) {
             FleetEconomics change = quote.economics();
@@ -372,19 +372,47 @@ public final class LicenceFees {
     /** The same independent fitted cohorts for accrual, opening quotes and refits. */
     static double fleetEquipmentBill(Game game, BuildingsTemplate t, FleetEconomics.State state, double rate,
                                      Set<String> charged, boolean fitting, Map<BuildingsTemplate, FleetEconomics.State> surroundings) {
+        return fleetEquipmentBill(game, t, state, rate, charged, fitting, surroundings, false);
+    }
+
+    /** An incumbent's independent equipment whose benefit can change when a neighbor changes the sector forms. */
+    static boolean revaluesEquipment(Game game, BuildingsTemplate t, FleetEconomics.State state) {
+        for (Equipment piece : t.getEquipment()) {
+            if (formDependent(t, piece) && independentlyPayable(game, t, piece, false)
+                    && state.quantity() > state.missing(piece.getId())) return true;
+        }
+        return false;
+    }
+
+    static double sharedFormEquipmentBill(Game game, BuildingsTemplate t, FleetEconomics.State state, double rate,
+                                          Map<BuildingsTemplate, FleetEconomics.State> surroundings) {
+        return fleetEquipmentBill(game, t, state, rate, null, false, surroundings, true);
+    }
+
+    private static boolean formDependent(BuildingsTemplate t, Equipment piece) {
+        return t.changeNeeds(piece.getId()) || FleetEconomics.changesSectorForm(piece);
+    }
+
+    private static boolean independentlyPayable(Game game, BuildingsTemplate t, Equipment piece, boolean fitting) {
+        // A shared building code is collected once, at the building's bill; the fitting verdict prices the change.
+        return !piece.getId().equals(t.recipePieceId()) && (fitting || !piece.getSince().equals(t.getSinceText()))
+                && piece.knownAt(game.getMonth(), game.getResearch())
+                && payable(piece.getSince(), game.getMonth(), game.getResearch());
+    }
+
+    private static double fleetEquipmentBill(Game game, BuildingsTemplate t, FleetEconomics.State state, double rate,
+                                            Set<String> charged, boolean fitting, Map<BuildingsTemplate, FleetEconomics.State> surroundings,
+                                            boolean sharedFormsOnly) {
         double total = 0;
         Recipes.Prices prices = null;
         for (Equipment piece : t.getEquipment()) {
-            // A shared building code is collected on production once, at the building's bill.
-            // A change in the fitted part of that building still carries its patent in a fitting verdict.
-            if (piece.getId().equals(t.recipePieceId()) || !fitting && piece.getSince().equals(t.getSinceText())
-                    || !piece.knownAt(game.getMonth(), game.getResearch())
-                    || !payable(piece.getSince(), game.getMonth(), game.getResearch())) continue;
+            boolean sharedForms = formDependent(t, piece);
+            if ((sharedFormsOnly && !sharedForms) || !independentlyPayable(game, t, piece, fitting)) continue;
             long count = state.quantity() - state.missing(piece.getId());
             if (count <= 0) continue;
             if (charged != null) charged.add(piece.getSince());
             double gain;
-            if (t.changeNeeds(piece.getId()) || FleetEconomics.changesSectorForm(piece)) {
+            if (sharedForms) {
                 if (prices == null) prices = Recipes.pricesOf(game, t);
                 gain = RecipeChanges.fleetGain(game, t, piece, state, prices, surroundings);
             } else {

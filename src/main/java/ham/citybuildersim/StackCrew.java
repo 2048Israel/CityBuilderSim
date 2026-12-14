@@ -153,7 +153,7 @@ final class StackCrew {
         }
 
         double equipmentRoyaltyBefore(double rate) {
-            return fleet == null ? 0 : LicenceFees.fleetEquipmentBill(game, template, fleet, rate, null, false, surroundings);
+            return fleet == null ? 0 : economics(0).equipmentRoyaltyBefore(rate);
         }
 
         RecipeChanges.CrewRange[] range(long lo, long hi) {

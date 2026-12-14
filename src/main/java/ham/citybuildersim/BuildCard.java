@@ -449,6 +449,24 @@ public final class BuildCard {
 
     /** ...of one new building already resolved (QN1): what its own recipe makes and uses. */
     public static double valueAdded(Game game, NewUnit u) {
+        return u.proposed() && Sectors.AGRICULTURE.equals(u.template().getSector())
+                ? valueAdded(game, game.getBusinessInvestment().order(u, 1)) : valueOfUnit(game, u);
+    }
+
+    /** The value added by the same physical lot as the offered crew and invoice. */
+    static double valueAdded(Game game, BusinessInvestment.OpeningOrder opening) {
+        NewUnit unit = opening.unit();
+        double total = opening.count() * valueOfUnit(game, unit);
+        if (Sectors.AGRICULTURE.equals(unit.template().getSector())) {
+            double price = priceOf(game, Good.CROPS);
+            if (Double.isFinite(price)) {
+                total += (opening.marketable(Good.CROPS) - opening.count() * unit.makes(Good.CROPS)) * price;
+            }
+        }
+        return total;
+    }
+
+    private static double valueOfUnit(Game game, NewUnit u) {
         BuildingsTemplate t = u.template();
         double v = 0;
         for (Map.Entry<Good, Double> e : ham.citybuildersim.sectors.Refining.madeBy(u).entrySet()) {
@@ -800,7 +818,7 @@ public final class BuildCard {
                 if (ham.citybuildersim.sectors.Forestry.isStand(t)) {
                     verb = "grows "; words = " m³ of wood a month"; figure = ham.citybuildersim.sectors.Forestry.growthOf(t);
                 }
-                va = valueAdded(game, nu); unit = va;
+                va = opening == null ? valueAdded(game, nu) : valueAdded(game, opening); unit = va;
                 Resource site = Game.siteOf(t);
                 if (site != null) {
                     // ...the sites of its own resource (0.7.62): an Oil Well's oil, a mine's iron - a land well's dry ones (0.7.84,
