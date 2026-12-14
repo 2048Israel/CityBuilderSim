@@ -11,7 +11,8 @@ every page as it was. A held key or a double-click acts only on the screen it be
 right-click not at all. Tutorial is a row of the menu; with no save file the start screen
 opens on "Start with the tutorial", big and blue, into card 1. Where the game differs from
 Jerus's pictures: Lending rules for Interest rate, police among the six, the switch as it
-stands, a ×, the city's own figures (in the notes). No save change.
+stands, a ×, the city's own figures (in the notes). The window shrinks no smaller than
+960 x 540, or the screen where that is smaller. No save change.
 
 ## cost
 Display only. No simulation and no played months were added to the month. FirstHourCheck's
@@ -27,9 +28,9 @@ on 22af66062, the box quiet; with section 10 (the fence's two rules, one fixture
 under main's), 166 s on the box beside CUR1's two checks; with review 7's corner (the tour replayed to its last
 card: section 9 19 s to 30 s on the laptop, replacing nothing), 186 s on the box beside CUR1's and MKT1's four
 checks, on 0.9.336; review 8 took the replay out for eight clicks on the ring's line and corners (section 9 25 s on
-the laptop), 178 s on the box beside 26 picked checks; reviews 9 and 10's class check in resizedWalk (five small
-windows, automatic building off and on, 80 cards pressed by coordinates: 18 s on the laptop, replacing review 9's
-four-window walk of about 19 s), FirstHourCheck 265 s on the laptop against 282 s at review 9. Laptop on main 89589fa9c: DemoCapCheck
+the laptop), 178 s on the box beside 26 picked checks; review 10's walk in resizedWalk (the least window and three
+more, automatic building off and on, 64 cards pressed by coordinates: 8 s on the laptop, replacing review 9's
+four-window walk of about 19 s). Laptop on main 89589fa9c: DemoCapCheck
 115 s on main, 117 s here. No harness added.
 
 ## pending

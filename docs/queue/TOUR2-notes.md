@@ -645,50 +645,57 @@ Checks: resizedWalk alone on the laptop, 0 red, the four windows about 5 s of it
 laptop, green (282 s, 88 s). The box pick on 5636460b7, 27 harnesses, green; FirstHourCheck 225 s and DemoCapCheck
 50 s beside CUR1's two checks (27 s at review 8: the box's load, not the walk).
 
-## Review 10 (REV-TOUR2 delta 10 on dadd82b82): FIX, 1 P1 + 2 P2, closed by one class check
+## Review 10 (REV-TOUR2 delta 10 on dadd82b82, as the orchestrator revised it): the window's least size, the walk sized to the change
 
-1. [x] P1 the card's foot reflows. Tour.Foot replaces the foot's HBox. The dots and the buttons share one row where they
-   fit. Where they do not, the buttons go on a row of their own under the dots, at the right. Where even the two buttons
-   do not fit side by side, each takes a row. At 640 x 480 the 340 px card for automatic building, still off, had
-   "Turn it on" at x 581 to 686, past the window.
-   The class check found one more of the kind: at 400 x 300 the rail card (376 px wide, centred, 11 entries) was taller
-   than the window, its Next past the window's foot. A card taller than the room now puts its words and body in a
-   scroller between its head and its buttons (cramp; put back before each placing, uncramp). The head and the buttons
-   stay whole in the window.
-2. [x] P2 the walk set automatic building once, and pressed by Button.fire(). It is gone, and the class check below
-   replaces it.
-3. [x] P2 a ring is drawn only where the middle of its opening (pressRoom) lies wholly in the window. A sliver of a
-   control at the window's edge gets no ring, and its card moves on by its own button. Review 9's clip to the window stays:
-   a control partly in the window is ringed round what shows.
+The revision replaced the mail's class check and sizes. The game opens maximized and full screen, and nobody plays at
+640 x 480 or 400 x 300.
 
-The class check (FirstHourCheck.smallWindows, in resizedWalk; it replaces review 9's walk). Windows: 800 x 600, 1024 x 640,
-640 x 480, 400 x 300, and an odd one, ODD_HIGH = 501 tall. The odd one is as wide as leaves SLIVER = 2 px of the borrow
-card's rail button in the window: 1156 on the laptop, worked out from where the button lies at 800 x 600. In each window
-the tour runs from its first card twice, with automatic building set off and then on (FirstHourBench.tourFromStart, one
-turn). At each of the 80 cards:
-- every control (the buttons, the ×, automatic building's switch) lies wholly in the window, and the scene's picking at
-  its middle finds it (FirstHourBench.step reads it all in one turn);
-- nothing on the card runs past the window or is cut short (faultsOn);
-- a ring has its opening's middle wholly in the window and off the card, except at 400 x 300, where a fixture line holds
-  that the card does lie over it;
-- a press by coordinates moves the tour on: in that middle, or on the main button where there is no ring
-  (FirstHourBench.pressOnce, through deepAt, which now finds nothing outside the window).
+1. [x] The window's least size. UserInterface sets the stage's least to LEAST_WIDE x LEAST_HIGH, 960 x 540 logical (a 1080p
+   screen at 200%), beside setMaximized; where the screen's visual bounds are smaller, those. Harnesses below it, moved up:
+   - FirstHourCheck's SHORT is 1536 x LEAST_HIGH (was 460); its fixture, automatic building's control wholly below
+     Build's view on card 2, holds there.
+   - FirstHourCheck's NARROW (600 x 760, narrower than the offer's row) is gone; the offer is checked at the least window.
+     The row fits there, so review 6's wrap is not reached; it stays for a screen smaller than the least.
+   - UiSteadyCheck's ConsoleBench: its four 480-tall windows are LEAST_HIGH.
+   No other harness sizes a stage below it (the benches and PagePictures use 1280 x 560 and up), and FrameBench's
+   fittingBoundary already reads the stage's least. A replay recorded in a window smaller than the least plays at the
+   least; none can be recorded so now.
+2. [x] The walk, sized to the change: FirstHourCheck.smallWindows, in resizedWalk. First the window is asked for 800 x 450
+   and must stay 960 x 540. Then the tour is walked in the least window, 1024 x 640, 1280 x 720 and an odd 1100 x 620, from
+   its first card with automatic building off, then on, set afresh in each (FirstHourBench.tourFromStart). At each of the 64
+   cards:
+   - every control lies wholly in the window, and the scene's picking finds it under its own middle (FirstHourBench.step);
+   - nothing on the card runs past the window or is cut short;
+   - a ring's opening has its middle off the card, and a press there lands in the tour's layer;
+   - a press by coordinates (pressOnce, through deepAt, which finds nothing outside the window; never fire()) in that
+     middle, or on the main button where there is no ring, moves the tour on.
+   800 x 600, 640 x 480, 400 x 300 and the sliver window are dropped.
+3. The mail's findings:
+   - [ ] 1, card 3's foot clipped at 640 x 480: not mended. At 960 x 540 and up the old foot fits: with the reflowing foot
+     taken out, the walk stays green. It is taken out.
+   - [x] 2: answered by item 2.
+   - [ ] 3, noted, not mended: a control cut by the window's edge is ringed round what shows, so the ring and the middle
+     of its opening can run up to RING_PAD past the window. At 1100 x 620 the last card's control has 20 px in the window,
+     and its ring runs to x 1105; a press at its centre lands in the window and moves the tour on. At a 1 px sliver the
+     press test takes RING_RADIUS where JavaFX draws the arc smaller (the mail's x=4, top+2). The card still has its
+     button. The rail's buttons are slivers between about 1152 and 1160 wide on the laptop.
+   The scroller for a card taller than the window (found at 400 x 300) is taken out too: at 960 x 540 every card fits.
+   Tour.java is review 9's again.
+   Review 9's docking, pass-through and clip to the window stay: their mutants were red then. The new walk never reaches
+   them: with each one taken out it stays green at 960 x 540 and up. They hold the tour on a screen smaller than the least.
 
-Red by one-site mutations (Tour.java copied, javac apart in /tmp, resizedWalk by a driver), each in the class check:
-- the old foot (the HBox back): red at 640 x 480 and 400 x 300 with automatic building off ("Turn it on past the window").
-  Forcing Foot to one row was no mutation: Foot lays the buttons from the right, so they would cover the dots instead.
-- slivers kept: red at 1156 x 501 (the borrow, rules and rail rings, 11.6 px wide at x -5).
-- no scroller for a tall card: red at 400 x 300 (the rail card's Next and words past the window).
-- review 9's three, again: no docking red at 640 x 480; the card's body taking every press red at 400 x 300 ("did not
-  move the tour on"). With no clip, the 400 x 300 fixture line goes red instead, since no ring is drawn there at all:
-  without the clip, the suppression of item 3 drops every ring whose control is only partly in the window.
-- I left out a radius cap in inOpening that I tried (JavaFX caps the arc at half a short side). Once slivers get no ring,
-  no ring in the game is small enough for it to matter, so no fixture could show it red.
+Red by one-site mutations (the file copied, javac apart in /tmp, a driver):
+- no least width (UserInterface's setMinWidth line): the least window's check red ("800 x 540").
+- a press in the opening does nothing (Tour's layer filter): the walk red at every size, at card 1 ("a press in the ring
+  did not move the tour on"). This one ran smallWindows alone: the rest of resizedWalk stops earlier on it.
+- review 10's three mends and review 9's three, each taken out: green at these sizes, which is why 1 and 3 are not mended.
+  With review 10's sliver rule taken out, only the old assertion that a ring's middle lies wholly in the window went red, at
+  1100 x 620 on the last card. That assertion went with finding 3.
 
 A correction to review 9: "the four windows about 5 s of it" was wrong. Those timestamps came from buffered output.
 Measured now with nanoTime: a resize costs about 2.5 s on the laptop, a start from the menu 0.7 s and a pressAt 0.19 s, so
-review 9's walk was about 19 s. The class check is 18 s on the laptop (five resizes, 12 s of it, which the game's own
-relayout costs).
+review 9's walk was about 19 s.
 
-Checks: resizedWalk alone on the laptop, 0 red. FirstHourCheck, DemoCapCheck and LaunchNoteCheck on the laptop, green
-(265 s, 68 s, 37 s; FirstHourCheck was 282 s at review 9).
+Checks: smallWindows alone on the laptop, 0 red, 8.2 s (four windows, 64 cards; review 9's walk was about 19 s, the
+mail's five windows and 80 cards 18 s). resizedWalk alone, 0 red. The box pick, 28 harnesses with UiSteadyCheck, green
+in 288 s (DemoCapCheck 30 s); under Monocle the least window, the offer in it, SHORT and the walk are OK.
