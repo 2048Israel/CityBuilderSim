@@ -1,8 +1,8 @@
 # The harnesses
 
-Generated 2026-12-13 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-14 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,946 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,950 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -412,7 +412,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [ResearchCatalog](map/ResearchCatalog.md) | BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, CausesOfDeathCheck, DialysisCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FB13Check, FieldOperatorsCheck, FitoutCheck, FittingCheck, ForeignChoiceCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LicenceFeesCheck, LongPlaytest, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PostwarRecipeCheck, PowerPlanCheck, PowerPlantsCheck, PrizeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck, SubstationCheck, SulphideLeachCheck, WaterPowerCheck |
 | [ResearchPreview](map/ResearchPreview.md) | KeptCheck, ResearchPreviewCheck, ResearchViewCheck |
 | [ResearchScreen](map/ResearchScreen.md) | **none** |
-| [ResearchView](map/ResearchView.md) | BuildCardCheck, FB13Check, FoundingSchoolsCheck, HistoricalRecipeCheck, KeptCheck, MapHooksCheck, PolicyPagesCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck |
+| [ResearchView](map/ResearchView.md) | BuildCardCheck, FB13Check, FoundingSchoolsCheck, HistoricalRecipeCheck, KeptCheck, MapHooksCheck, PolicyPagesCheck, RecipeCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck |
 | [Resource](map/Resource.md) | AutoBuildCheck, BridgeMapCheck, BuildCardCheck, BuildingDataCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ForestryCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeRailCheck, IndustryViewCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, OilCheck, OilViewCheck, PlanCheck, PowerDrawCheck, PowerPriceCheck, QuarryingCheck, RailDrawCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, SaveFileCheck, ScaleCheck, SectorPictureCheck, SlopeCheck, SulphideLeachCheck, WellCheck, WorldCheck, ZoningCheck, ZoningViewCheck |
 | [Restaurants](map/Restaurants.md) | InvestCheck, LongPlaytest, RestaurantsCheck |
 | [Retail](map/Retail.md) | AshbourneMendsCheck, BankCheck, BasketYearCheck, BondCheck, BooksPanelCheck, BuildCardCheck, BuildingDataCheck, CarCheck, ExpectationsCheck, ForeignCheck, Forms1900Check, GdpCheck, GroceryCheck, HealthCheck, HungerCheck, InfrastructureCheck, InvestCheck, LongPlaytest, MapHooksCheck, MonetaryCheck, MoneyDatesCheck, NewGameCheck, OilCheck, PassThroughCheck, PolicyPagesCheck, PowerDrawCheck, ReadPathCheck, RefineryViewCheck, RestaurantsCheck, SaveFileCheck, SupplierCreditCheck, WaterCheck |
@@ -41945,7 +41945,7 @@ _(no printed sections or labelled assertions found)_
   - L701 (e) ...loaded on the literals, it holds the level it was saved at and is not on the path
   - L705 (e) ...two months on the walk it is still off the path and its trend line is the level it was loaded at, to the bit (not 1)
 
-## RecipeCheck.java - 160 labelled assertions
+## RecipeCheck.java - 164 labelled assertions
 
 > Recipes (R1c): the ways a building runs, as data on its template, chosen at the city's prices in a city founded the 1900 way, set on the template's
 > figures weighted by the buildings of each part of a stack, and saved.
@@ -42079,57 +42079,61 @@ _(no printed sections or labelled assertions found)_
   - L922 ...a new building's verdict is the same figure at the price below (NOT_YET)
   - L925 ...and above the break-even a new building's verdict is PAYS
   - L927 a piece that ends no form and that no recipe needs adds nothing: its gain is 0, and it does not pay
-  - L937 fixture: the drive on the Industrial Bakery ends the steam form and is its recipe piece, the recipe it enables worth much more
-  - L939 a piece that ends a form keeps its form's gain: the drive's verdict is the steam coal saved at the city's price of coal, not the recipe's
-  - L941 ...which differs from the recipe's gain
-- **L947 7. save and load: the choices are written only off the default, come back on a load that ends on them, and the twin runs as the unbroken ...**
-  - L965 with crops dear the default is the best for both parts: nothing is chosen for the Bakery, and the save has no choice for it
-  - L975 fixture: after a month at today's prices the fitted Bakery runs the ovens and the unfitted one the richer alternative, and the template is their mix
-  - L979 the city saved, with the Bakery's choices in the file under the template's id
-  - L985 the loaded city is founded the 1900 way, in the same month, and holds the saved choices before any template has a recipe to run them
-  - L987 ...a template that knows no such recipe runs its catalogue default
-  - L990 the unbroken city's Industry declares the snacks and the diesel of the ovens its Bakery runs; the loaded city's, with nothing yet to run, does not
-  - L994 given the recipes, the loaded Bakery runs the saved choices and its figures are the unbroken city's, to the bit
-  - L996 ...and the load's apply declares again from the choices it restored: the loaded Industry now declares the snacks and the diesel
-  - L1005 fixture: in the loaded city the break-even price of crops between the alternative and the default is above today's
-  - L1007 fixture: crops moved to twice it, where a choice struck afresh would be the default for the unfitted part
-  - L1010 the load's apply runs the SAVED choices all the same (the alternative), the choices are untouched, and the Bakery is the unbroken city's mix
-  - L1014 the next month's top strikes them afresh at those prices: the unfitted part now runs the default, the fitted the ovens
-  - L1020 an unbroken city and its reloaded twin, one press later, hold the same choices and the same figures to the bit
-  - L1025 ...and two presses beyond
-- **L1031 8. a Game that played a 1900 town, then founded the default way: no choice kept, no template off its top level**
-  - L1039 fixture: the 1900 town chose the ovens for its fitted Bakery and runs a mix, off its top level
-  - L1043 a new game founded the default way on the same object: not founded the 1900 way, and no choice kept
-  - L1049 ...and every template runs its top level (the city's templates are its own: the last city's are gone)
-  - L1056 given a recipe that earns more and three months pressed, the new city's Bakery still runs its top level and nothing is chosen
-- **L1096 9. the shipped rows: every template of buildings.json with recipes runs the best each part can, the farms' fuel, the pieces priced, a rel...**
-  - L1122 fixture: the templates with a choice are the buildings the file gives process or independent recipes, and the ones with a process recipe piece those whose re...
-  - L1124 fixture: the town is founded the 1900 way, in 1900, and the default town is not
-  - L1136 fixture: at least two of every template with a recipe piece stand in the 1900 town (
-  - L1154 fixture: each farm's top level (the tractor's recipe) buys diesel and petrol and its horses' recipe buys neither, and with every farm unfitted the 1900 town'...
-  - L1156 in the town founded the 1900 way, with every farm unfitted, the farms' input need at capacity of diesel and of petrol is 0 (the horses' recipe buys none)
-  - L1158 ...and the sector declares both as its inputs, though no farm buys them there
-  - L1159 in the default town the farms' input need at capacity of diesel is each farm's fuel times the farms standing, every template running its top level
-  - L1161 ...and of petrol
-  - L1162 ...which is more than nothing, and the default town chose nothing
-  - L1189 every template with a recipe piece: its unfitted part runs a recipe that needs nothing and is known in the city's year
-  - L1190 ...and its fitted part one that needs the piece, known in the year, or the default where it can run none (the farms' tractor recipe is PE14's, June 1917)
-  - L1191 ...each the best its part can run at the city's prices, by the model's own Recipes.value(): no recipe it can run is worth more
-  - L1192 ...the city keeps those two process choices with their independent recipe undos
-  - L1193 ...and with one building of two or more unfitted the template's figures are the weighted process mix with independent equipment undos
-  - L1197 the Oxygen Steel Shop: its unfitted part runs the Bessemer converter (the basic-oxygen converter, its default, is E1's code, November 1952, and not yet known...
-  - L1206 a farm with its tractor fitted buys the tractor's fuel and one without it none: the farms' need of diesel is the fitted farms' times the tractor recipe's
-  - L1216 the Pulp Mill is the one shipped alternative-process template with no recipe piece, and in 1900 it cannot run kraft (its year is later) but can run sulphite ...
-  - L1221 ...and runs whichever of those is worth more at the city's prices, for both parts, its dated figures to the bit
-  - L1243 each recipe piece that ends no form (
-  - L1245 ...and a new building's verdict for it is priced the same way
-  - L1248 the farms' tractor is their recipe piece and ends FARM_HORSES, and its verdict is NOT_KNOWN (it is not known before 1917, PE14's June): the fitted farm part ...
-  - L1257 the 1900 town saved, and loads
-  - L1268 a reload of the 1900 town ends on the same choices for every shipped template, and the same running recipes
-  - L1269 ...and on the same template figures, to the bit: makes, uses, posts, draw, own power, water and consumables
-  - L1286 fixture: pressed to the December before kraft's year, the mill cannot run kraft and runs the better of the other two, its figures that recipe's
-  - L1298 from January of kraft's year kraft is among what the mill can run
-  - L1299 ...and it runs the one worth most of the three at the city's prices, by value(), kept as the city's choice (none when that is the default, kraft), its figure...
+  - L938 fixture: the drive on the Industrial Bakery ends the steam form and is its recipe piece, the recipe it enables worth much more
+  - L940 a piece that ends a form keeps its form's gain: the drive's verdict is the steam coal saved at the city's price of coal, not the recipe's
+  - L942 ...which differs from the recipe's gain
+  - L955 fixture: the drive shifts posts to the higher-paid diploma grade and the ovens add posts
+  - L962 the installed drive's verdict includes its fleet payroll and steam savings
+  - L965 the research panel quotes the same installed drive
+  - L972 the new building's drive quotes steam and the payroll change on the expanded fleet
+- **L991 7. save and load: the choices are written only off the default, come back on a load that ends on them, and the twin runs as the unbroken ...**
+  - L1009 with crops dear the default is the best for both parts: nothing is chosen for the Bakery, and the save has no choice for it
+  - L1019 fixture: after a month at today's prices the fitted Bakery runs the ovens and the unfitted one the richer alternative, and the template is their mix
+  - L1023 the city saved, with the Bakery's choices in the file under the template's id
+  - L1029 the loaded city is founded the 1900 way, in the same month, and holds the saved choices before any template has a recipe to run them
+  - L1031 ...a template that knows no such recipe runs its catalogue default
+  - L1034 the unbroken city's Industry declares the snacks and the diesel of the ovens its Bakery runs; the loaded city's, with nothing yet to run, does not
+  - L1038 given the recipes, the loaded Bakery runs the saved choices and its figures are the unbroken city's, to the bit
+  - L1040 ...and the load's apply declares again from the choices it restored: the loaded Industry now declares the snacks and the diesel
+  - L1049 fixture: in the loaded city the break-even price of crops between the alternative and the default is above today's
+  - L1051 fixture: crops moved to twice it, where a choice struck afresh would be the default for the unfitted part
+  - L1054 the load's apply runs the SAVED choices all the same (the alternative), the choices are untouched, and the Bakery is the unbroken city's mix
+  - L1058 the next month's top strikes them afresh at those prices: the unfitted part now runs the default, the fitted the ovens
+  - L1064 an unbroken city and its reloaded twin, one press later, hold the same choices and the same figures to the bit
+  - L1069 ...and two presses beyond
+- **L1075 8. a Game that played a 1900 town, then founded the default way: no choice kept, no template off its top level**
+  - L1083 fixture: the 1900 town chose the ovens for its fitted Bakery and runs a mix, off its top level
+  - L1087 a new game founded the default way on the same object: not founded the 1900 way, and no choice kept
+  - L1093 ...and every template runs its top level (the city's templates are its own: the last city's are gone)
+  - L1100 given a recipe that earns more and three months pressed, the new city's Bakery still runs its top level and nothing is chosen
+- **L1140 9. the shipped rows: every template of buildings.json with recipes runs the best each part can, the farms' fuel, the pieces priced, a rel...**
+  - L1166 fixture: the templates with a choice are the buildings the file gives process or independent recipes, and the ones with a process recipe piece those whose re...
+  - L1168 fixture: the town is founded the 1900 way, in 1900, and the default town is not
+  - L1180 fixture: at least two of every template with a recipe piece stand in the 1900 town (
+  - L1198 fixture: each farm's top level (the tractor's recipe) buys diesel and petrol and its horses' recipe buys neither, and with every farm unfitted the 1900 town'...
+  - L1200 in the town founded the 1900 way, with every farm unfitted, the farms' input need at capacity of diesel and of petrol is 0 (the horses' recipe buys none)
+  - L1202 ...and the sector declares both as its inputs, though no farm buys them there
+  - L1203 in the default town the farms' input need at capacity of diesel is each farm's fuel times the farms standing, every template running its top level
+  - L1205 ...and of petrol
+  - L1206 ...which is more than nothing, and the default town chose nothing
+  - L1233 every template with a recipe piece: its unfitted part runs a recipe that needs nothing and is known in the city's year
+  - L1234 ...and its fitted part one that needs the piece, known in the year, or the default where it can run none (the farms' tractor recipe is PE14's, June 1917)
+  - L1235 ...each the best its part can run at the city's prices, by the model's own Recipes.value(): no recipe it can run is worth more
+  - L1236 ...the city keeps those two process choices with their independent recipe undos
+  - L1237 ...and with one building of two or more unfitted the template's figures are the weighted process mix with independent equipment undos
+  - L1241 the Oxygen Steel Shop: its unfitted part runs the Bessemer converter (the basic-oxygen converter, its default, is E1's code, November 1952, and not yet known...
+  - L1250 a farm with its tractor fitted buys the tractor's fuel and one without it none: the farms' need of diesel is the fitted farms' times the tractor recipe's
+  - L1260 the Pulp Mill is the one shipped alternative-process template with no recipe piece, and in 1900 it cannot run kraft (its year is later) but can run sulphite ...
+  - L1265 ...and runs whichever of those is worth more at the city's prices, for both parts, its dated figures to the bit
+  - L1287 each recipe piece that ends no form (
+  - L1289 ...and a new building's verdict for it is priced the same way
+  - L1292 the farms' tractor is their recipe piece and ends FARM_HORSES, and its verdict is NOT_KNOWN (it is not known before 1917, PE14's June): the fitted farm part ...
+  - L1301 the 1900 town saved, and loads
+  - L1312 a reload of the 1900 town ends on the same choices for every shipped template, and the same running recipes
+  - L1313 ...and on the same template figures, to the bit: makes, uses, posts, draw, own power, water and consumables
+  - L1330 fixture: pressed to the December before kraft's year, the mill cannot run kraft and runs the better of the other two, its figures that recipe's
+  - L1342 from January of kraft's year kraft is among what the mill can run
+  - L1343 ...and it runs the one worth most of the three at the city's prices, by value(), kept as the city's choice (none when that is the default, kraft), its figure...
 
 ## RefineryCheck.java - 108 labelled assertions
 

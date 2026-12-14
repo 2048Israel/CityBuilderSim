@@ -1,4 +1,4 @@
-# RecipeCheck.java - 1,304 lines · 46 methods · 3 constants · harnesses
+# RecipeCheck.java - 1,348 lines · 48 methods · 3 constants · harnesses
 
 `ham/citybuildersim/RecipeCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -44,7 +44,7 @@
 > use has no shipped row), the counts are set on the stacks, and each figure is asserted against the recipes' own and the model's functions. The towns
 > of 1 to 8 are 1900 villages that meet the shipped rows too, so each of their fixtures asks about its own template (choiceOf()), and 9 reads the rows.
 
-**Uses:** [Recipes](Recipes.md) (129), [Good](Good.md) (113), [Recipe](Recipe.md) (86), [BuildingsTemplate](BuildingsTemplate.md) (61), [JobType](JobType.md) (43), [Game](Game.md) (35), [EquipmentFit](EquipmentFit.md) (33), [EquipmentCheck](EquipmentCheck.md) (21), [JobQualifications](JobQualifications.md) (17), [Equipment](Equipment.md) (12), [BuildingsStacks](BuildingsStacks.md) (10), [FittingCheck](FittingCheck.md) (7), [Sector](Sector.md) (7), [GameFiles](GameFiles.md) (7), [PolicyDates](PolicyDates.md) (5), [Founding](Founding.md) (4), [CityCalendar](CityCalendar.md) (4), [PriceLevel](PriceLevel.md) (3), [BuildingType](BuildingType.md) (3), [Forms1900Check](Forms1900Check.md) (2), [RecipeChanges](RecipeChanges.md) (2), [BuildingCatalog](BuildingCatalog.md) (2), [ResearchCatalog](ResearchCatalog.md) (2), [RecipeChange](RecipeChange.md) (1), [ProcessingSector](ProcessingSector.md) (1), [ExtractionSector](ExtractionSector.md) (1)
+**Uses:** [Recipes](Recipes.md) (129), [Good](Good.md) (113), [Recipe](Recipe.md) (86), [BuildingsTemplate](BuildingsTemplate.md) (61), [JobType](JobType.md) (46), [Game](Game.md) (36), [EquipmentFit](EquipmentFit.md) (36), [EquipmentCheck](EquipmentCheck.md) (21), [JobQualifications](JobQualifications.md) (17), [Equipment](Equipment.md) (12), [BuildingsStacks](BuildingsStacks.md) (11), [FittingCheck](FittingCheck.md) (7), [Sector](Sector.md) (7), [GameFiles](GameFiles.md) (7), [PolicyDates](PolicyDates.md) (5), [Founding](Founding.md) (4), [CityCalendar](CityCalendar.md) (4), [PriceLevel](PriceLevel.md) (3), [BuildingType](BuildingType.md) (3), [Forms1900Check](Forms1900Check.md) (2), [RecipeChange](RecipeChange.md) (2), [RecipeChanges](RecipeChanges.md) (2), [BuildingCatalog](BuildingCatalog.md) (2), [ResearchCatalog](ResearchCatalog.md) (2), [ProcessingSector](ProcessingSector.md) (1), [ExtractionSector](ExtractionSector.md) (1), [ResearchView](ResearchView.md) (1), [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (1)
 
 **Used by (9):** [FitoutCheck](FitoutCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [NewUnitCheck](NewUnitCheck.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [SubstationCheck](SubstationCheck.md)
 
@@ -59,9 +59,9 @@
 | 666 | 4. known and runnable |
 | 761 | 5. the mix |
 | 873 | 6. the fit's gain for a recipe piece |
-| 944 | 7. save and load |
-| 1028 | 8. a Game that played a 1900 town, then founded the default way |
-| 1060 | 9. the shipped rows |
+| 988 | 7. save and load |
+| 1072 | 8. a Game that played a 1900 town, then founded the default way |
+| 1104 | 9. the shipped rows |
 
 ## Constants
 
@@ -83,7 +83,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 65 | 1240 | **type** `public class RecipeCheck` | Recipes (R1c): the ways a building runs, as data on its template, chosen at the city's prices in a city founded the 1900 way, set on the template's figures weighted by the buildings of each part of a stack, and saved. |
+| 65 | 1284 | **type** `public class RecipeCheck` | Recipes (R1c): the ways a building runs, as data on its template, chosen at the city's prices in a city founded the 1900 way, set on the template's figures weighted by the buildings of each part of a stack, and saved. |
 | 73 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 78 | 1 | `static void check(String label, boolean ok)` |  |
 | 81 | 4 | `static void near(String label, double actual, double expected, double rel)` | A figure against the harness's own, to a relative tolerance (and an absolute floor for a figure that is nothing). |
@@ -154,30 +154,32 @@
 | 764 | 27 | `static String notMix(BuildingsTemplate t, Recipe a, int na, Recipe b, int nb, double diplomaShare)` | Whether a template's live figures are the mean of two recipes weighted na and nb, the posts and the draw rounded; the first thing that is not, or null. |
 | 792 | 80 | `static void sectionFive()` |  |
 
-### 6. the fit's gain for a recipe piece (lines 873-943)
+### 6. the fit's gain for a recipe piece (lines 873-987)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 875 | 68 | `static void sectionSix()` |  |
+| 875 | 100 | `static void sectionSix()` |  |
+| 976 | 5 | `private static long[] driveCrew(Game g, BuildingsStacks fleet, long unfitted)` |  |
+| 982 | 5 | `private static double payrollSaved(long[] before, long[] after, double[] wages)` |  |
 
-### 7. save and load (lines 944-1027)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 946 | 81 | `static void sectionSeven() throws Exception` |  |
-
-### 8. a Game that played a 1900 town, then founded the default way (lines 1028-1059)
+### 7. save and load (lines 988-1071)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1030 | 29 | `static void sectionEight()` |  |
+| 990 | 81 | `static void sectionSeven() throws Exception` |  |
 
-### 9. the shipped rows (lines 1060-1304)
+### 8. a Game that played a 1900 town, then founded the default way (lines 1072-1103)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1063 | 10 | `static void stand(Game g, BuildingsTemplate t, int n, int[] direct)` | Stands at least n of the template in the town: bought without construction where the ground has room for it, else put on the books; each order that took the second way adds one to direct[0]. |
-| 1075 | 4 | `static double score(Recipe r, Recipes.Prices p)` | A recipe's value for a ranking: not a number is the worst there is, as Recipes.best() reads it. |
-| 1084 | 10 | `static String notBest(BuildingsTemplate t, Recipe run, boolean fitted, int month, Recipes.Prices p)` | Why a part does not run the best recipe it can, by the model's own value(), or null when it does: it cannot run it (the default is run where the part can run none), or another it can run is worth more at these prices. |
-| 1095 | 209 | `static void sectionNine() throws Exception` |  |
+| 1074 | 29 | `static void sectionEight()` |  |
+
+### 9. the shipped rows (lines 1104-1348)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1107 | 10 | `static void stand(Game g, BuildingsTemplate t, int n, int[] direct)` | Stands at least n of the template in the town: bought without construction where the ground has room for it, else put on the books; each order that took the second way adds one to direct[0]. |
+| 1119 | 4 | `static double score(Recipe r, Recipes.Prices p)` | A recipe's value for a ranking: not a number is the worst there is, as Recipes.best() reads it. |
+| 1128 | 10 | `static String notBest(BuildingsTemplate t, Recipe run, boolean fitted, int month, Recipes.Prices p)` | Why a part does not run the best recipe it can, by the model's own value(), or null when it does: it cannot run it (the default is run where the part can run none), or another it can run is worth more at these prices. |
+| 1139 | 209 | `static void sectionNine() throws Exception` |  |
 
