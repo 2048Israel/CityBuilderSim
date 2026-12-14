@@ -198,3 +198,64 @@ Checks, delta 2. These ran on the gate box after merging main f53e0174f (WRD1's 
 - PanelPagesCheck (1,660 OK) includes 12b's statement-half fit, 12c at both windows and the 392 px draw.
 - KeptCheck section 114 makes UX20's docked comparisons for the cell and the tier. All are OK: fresh draws at each
   month on both halves, the switch, and the camera held through the redraw.
+
+## REV-HHS1 delta 2 (FIX, 4) and the mends, delta 3
+
+1. Every figure through a model getter. The screen computed the take-home basis, the portfolio, paper and bond
+   values, the stake in each company, the tax split and the student loan's months. They now come from:
+   - `HouseholdAccounts`: `Statement.takeHome()`, `wageTaxOf()`, `contributionsOf()`, `rowWageTaxRate()`;
+   - `HouseholdBalance`: `shareValue()`, `sharesValue()`, `stakeIn()`, `paperValue()`, `bondsValue()`;
+   - `Household.studentMonthsToRun()`.
+   The holdings getters write `financialAssets()`'s terms again rather than being read by it. That method is
+   byte-identical to main's, so nothing a month runs changes. 12c and 12d hold `financialAssets()` to the savings
+   and the getters' sum; 12d's family, with nothing abroad, no paper and no bonds, holds it to the cent. The
+   statement check reads `takeHome()`, and the split law holds wage tax plus contributions to `tax()`.
+2. Planned, not spent. For the retired and those outside the families, the share line is "Planned" and its long
+   name "Planned spending takes" (`PeopleScreen.PLAN_SHARE`, `PLAN_TAKES`), in Wide too. 12b's outside kinds have
+   nothing to spend in the fixture town, so its check drew no shares and passed on the old label. 12d forces a
+   students' ledger with money to spend, and that check bites. The capped plan's note (`CAPPED_PLAN`) says the
+   baskets got are the shops' groceries alone and a meal out feeds them as well: HouseholdBalance counts meals out
+   in what was eaten. This corrects delta 2's item 4.
+3. An ordinary family in one frame at 1536 x 958, both halves, in a room of 693 px:
+   - Before: the flow 735 px, the statement 796 (the review's 722 was the flow without the gap note). Blocks: head
+     34, tiles 42, switch 30, flow 244 or statement 305, gap note 34, columns and notes 314.
+   - After: the flow 678 px, the statement 642. Blocks: 34, 42, 30, 244 or 208, then 294 (columns 124, 237, 214).
+   - The student loan moves to the third column under "STUDENT LOAN", below the shares of take-home.
+   - The dock's middle column drops "...borrowed this month": this month's column carries "Borrowed". Wide keeps
+     both.
+   - A note stands in its column where it fits two of the column's lines (`PeopleScreen.inColumn`, twice the
+     width at SIZE_LABEL), else across under the three. A longer note in a 231 px column breaks the type floor:
+     a paragraph of more than three lines must be SIZE_BODY.
+   - The gap note (this household's ledger against the tier's totals) stands beside the switch, in place of its
+     "says" label, not in a block of its own.
+   - The statement's bar and key sit under the take-home in its left half. In the dock alone its lines keep 1 px
+     above and below, not 3, and its heads 4 px above, not 12 (`PeopleScreen.tight`).
+   - A household holding every listed company says "A slice of every listed company, all N." in one line, in
+     Wide too.
+   - ★ The flow half keeps 15 px to spare. The type is the bundled IBM Plex, so the box measures as the laptop.
+   - The fullest ledger now takes 966 px on the flow and 919 on the statement at 958. It scrolls, as before (1,074
+     and 1,122 px in delta 2).
+   - 12d checks exactly that family: savings, a card balance and arrears, a surprise bill, a student loan being
+     repaid, a share in every listed company, seven fee parts (no parking), and no bonds, paper or money abroad.
+     It must be one frame on both halves, with no faults and no spills, and the loan a line under its head with
+     "left to run".
+4. The ship file says what holds: one frame for the ordinary family; the fullest ledger scrolls at 958; at 864 the
+   card fits or scrolls; Worth removed. Its departures add "Planned to spend", Surprise bills' move and the student
+   loan's move. Its cost names the display getters. `tools/cost.sh` counts their files as the model's, so it no
+   longer says "model: untouched".
+
+Red on 901984607. The scratch tree was 901984607 plus:
+- this tree's PanelPagesCheck, PanelBench and the three model files (getters only);
+- the bare names `PLAN_SHARE`, `SHOPPING_SHARE` and `STUDENT_HEAD`;
+- `CAPPED_PLAN` holding 901984607's own text.
+
+PanelPagesCheck (people-household) gave 5 FAIL there:
+- the capped note;
+- one frame on the flow (786 px) and on the statement (846);
+- the loan under its head;
+- the students' "Planned".
+
+All five are OK on this tree. Item 1's getters do not exist on 901984607, so their laws are new coverage.
+
+Suite cost of delta 3: 12d is new, 1.8 s on the laptop. The review asked for exactly that family, and no other
+section draws it. 12c is 4.1 s on the laptop, as in delta 2.
