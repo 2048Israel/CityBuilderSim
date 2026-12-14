@@ -54,7 +54,7 @@ import javafx.scene.text.Text;
  *      with every dollar from $10,000 to $1M is the price of one thing (pricesOfOne()) and no total; and the dollar's sign,
  *      "US$", is on the pages where two moneys meet (MEETS) and on no other.
  *
- *   6. An automatic order's land price is the same on its Build row and tooltip through a currency reform and reload.
+ *   6. Build's automatic order, the land office receipt and retained demolition proceeds read in the new unit after reform.
  *
  * The city is the playtest's village founded by hand with the money (LongPlaytest.founding() and its first builds) and played
  * MONTHS months, no more: the pages need figures, not a history.
@@ -708,7 +708,11 @@ public class MoneyWordsCheck {
         check("fixture: automatic building bought ground for an order visible on Build", order != null);
         if (order == null) return;
 
-        double factor = 100;
+        double factor = 100, scale = 1.0 / factor;
+        String reformedReceipt = landReceiptAfterReform(g, scale);
+        double proceeds = order.landCost();
+        g.getDemolitionLog().record("Warehouse", 2, "Retail", g.getMonth(), proceeds);
+        DemolitionLog.Entry demolition = g.getDemolitionLog().recent(g.getMonth()).getFirst();
         String before = ham.citybuildersim.ui.Money.money(order.landCost());
         String after = ham.citybuildersim.ui.Money.money(order.landCost() / factor);
         check("fixture: the two prices are distinct in the displayed units", !before.equals(after), before + " / " + after);
@@ -729,6 +733,10 @@ public class MoneyWordsCheck {
             System.setOut(real);
         }
         check("the city was reformed 100:1", reformed);
+        check("the current month's receipt keeps both plots and the US dollars and shows the new local price and rate",
+                reformedReceipt != null && reformedReceipt.equals(g.getLastLandReceipt()), g.getLastLandReceipt());
+        check("the retained demolition payment is in the new unit and keeps its other details",
+                demolitionMatches(g, demolition, proceeds * scale));
         Currency.use(g.getCurrency());
         autoLandWords(bench, page, order, "after reform", after, before);
         bench.release();
@@ -736,12 +744,51 @@ public class MoneyWordsCheck {
         boolean loaded = saved && back.getLoadFailure() == null && back.getMonth() == g.getMonth();
         check("the reformed city saves and reloads from slot 10", loaded, back.getLoadFailure());
         if (!loaded) return;
+        check("the land receipt is gone when the city is reloaded", back.getLastLandReceipt().isEmpty());
+        check("the retained demolition payment reloads in the new unit", demolitionMatches(back, demolition, proceeds * scale));
         Currency.use(back.getCurrency());
         KeptBench loadedBench = new KeptBench(back);
         KeptBench.Page loadedPage = loadedBench.build("Build", BuildAdvice.OVERVIEW, Map.of());
         loadedBench.home(loadedPage);
         autoLandWords(loadedBench, loadedPage, order, "after reload", after, before);
         loadedBench.release();
+    }
+
+    /** Buy two listed plots this month and work out how their receipt should read after the reform. */
+    static String landReceiptAfterReform(Game g, double scale) {
+        List<LandParcel> plots = g.landShelf().stream().limit(2).toList();
+        check("fixture: the land office lists two plots", plots.size() == 2);
+        if (plots.size() != 2) return null;
+        g.setLandPaidFromVault(false);
+        double rate = g.getForeignAccounts().getRate();
+        LandParcel last = plots.getLast();
+        int bought = g.buyLandParcels(plots.stream().map(LandParcel::getId).toList());
+        check("fixture: both plots were bought by converting cash", bought == 2);
+        if (bought != 2) return null;
+
+        Formats fmt = Formats.INSTANCE;
+        Currency own = g.getCurrency();
+        double area = plots.getFirst().getSizeSqFt() + last.getSizeSqFt();
+        double usd = plots.getFirst().getPriceUsd() + last.getPriceUsd();
+        String head = "Bought 2 plots, " + LandManager.areaWords(area) + " in all, for " + fmt.usd(usd, own)
+                + ". The last: Bought " + LandManager.areaWords(last.getSizeSqFt()) + " for "
+                + fmt.usdPrice(last.getPriceUsd(), own) + ", converting ";
+        String prefix = head + fmt.amount(last.localPrice(rate), own)
+                + " of cash at " + own.write(fmt.rate(rate)) + " to the dollar.";
+        String receipt = g.getLastLandReceipt();
+        boolean matches = receipt.startsWith(prefix);
+        check("the purchase receipt gives the original US dollar total, local price and exchange rate", matches, receipt);
+        if (!matches) return null;
+        String reformed = head + fmt.amount(last.localPrice(rate) * scale, own)
+                + " of cash at " + own.write(fmt.rate(rate * scale)) + " to the dollar." + receipt.substring(prefix.length());
+        check("fixture: the reform changes the written receipt", !reformed.equals(receipt));
+        return reformed;
+    }
+
+    static boolean demolitionMatches(Game game, DemolitionLog.Entry before, double proceeds) {
+        return game.getDemolitionLog().recent(game.getMonth()).stream().anyMatch(e -> e.proceeds == proceeds
+                && before.building.equals(e.building) && e.quantity == before.quantity
+                && before.sector.equals(e.sector) && e.month == before.month);
     }
 
     /** Read the visible order and the tooltip installed on that same label. */

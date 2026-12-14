@@ -1463,6 +1463,7 @@ public class LandCheck {
         quietly(vault::toggleNextMonth);
         for (Game g : new Game[] { convert, vault }) {
             String way = g == convert ? "converting" : "from the vault";
+            assertTrue("the land receipt expires with the purchase month, " + way, g.getLastLandReceipt().isEmpty());
             assertTrue("the month after land bought " + way + " closes its audit",
                     Math.abs(g.getLastMoneyAudit().relative()) < 1e-9);
             assertTrue("...nothing moved after it struck", Math.abs(g.getPostAuditDrift()) < 1e-6);
@@ -1495,8 +1496,12 @@ public class LandCheck {
         assertTrue("a purchase never fails for the toggle's sake", vault.buyLandParcel(dear.getId()));
         check("the vault paid what it held", vault.getForeignAccounts().getReservesUsd(), 0);
         check("...and the rest was converted from cash", vault.getCash(), cash - (dearUsd - held) * rate);
-        assertTrue("...and the receipt says so",
-                vault.getLastLandReceipt().contains("held only"));
+        Formats fmt = Formats.INSTANCE;
+        Currency own = vault.getCurrency();
+        assertTrue("...and the receipt gives the vault's dollars and the exact cash price of the balance",
+                vault.getLastLandReceipt().contains("The vault held only " + fmt.usdPrice(held, own)
+                        + ", so that went and the other " + fmt.usdPrice(dearUsd - held, own)
+                        + " was converted from " + fmt.amount((dearUsd - held) * rate, own) + " of cash."));
         System.out.println("   " + vault.getLastLandReceipt());
 
         System.out.println("\n--- the toggle survives a save, and an older listing reads as dollars ---");

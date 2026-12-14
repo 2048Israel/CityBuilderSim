@@ -3411,28 +3411,30 @@ public class Game {
          * kept - "for US$101,800k, converting D$72,000k" - beside an office
          * whose cards said "US$101.8M" and "$72.0M" for the same plot.
          */
+        MoneyText.Writer w = new MoneyText.Writer();
+        String receipt;
         if (paidFromVault <= 0) {
-            lastLandReceipt = String.format("Bought %s for %s, converting %s of cash at %s"
-                    + " to the dollar.", area, usdPaid(usd), localPaid(convertedLocal),
-                    getCurrency().write(Formats.INSTANCE.rate(rate)));
+            receipt = String.format("Bought %s for %s, converting %s of cash at %s"
+                    + " to the dollar.", area, usdPaid(usd), w.price(convertedLocal), w.rate(rate));
         } else if (converted <= 0) {
-            lastLandReceipt = String.format("Bought %s for %s out of the vault, which holds"
+            receipt = String.format("Bought %s for %s out of the vault, which holds"
                     + " %s now. No cash moved.", area, usdPaid(usd), usdWords(foreign.getReservesUsd()));
         } else {
-            lastLandReceipt = String.format("Bought %s for %s. The vault held only %s,"
+            receipt = String.format("Bought %s for %s. The vault held only %s,"
                     + " so that went and the other %s was converted from %s of cash.",
                     area, usdPaid(usd), usdPaid(paidFromVault), usdPaid(converted),
-                    localPaid(convertedLocal));
+                    w.price(convertedLocal));
         }
         // ...and (WN5) who it was bought from where it was not the host's alone: "Sold by United States (62%, US$1.3M) and Canada (38%, C$1.1M)."
         String by = soldByWords(sold);
-        if (!by.isEmpty()) lastLandReceipt += " " + by;
+        if (!by.isEmpty()) receipt += " " + by;
         tallyLandBought(parcel, sold);
         // ...and (ET5; a sentence of its own since WN5b) when the ground bought lies on a landmass no port links: "It lies on Island 2, which no port links."
         String island = LandmassView.receiptWords(parcel, landManager.getLandmasses());
-        if (!island.isEmpty()) lastLandReceipt += " " + island;
+        if (!island.isEmpty()) receipt += " " + island;
+        lastLandReceipt = w.keep(receipt);
         lastLandReceiptMonth = month;
-        GameLog.note(lastLandReceipt);
+        GameLog.note(lastLandReceipt.render(getCurrency()));
         return true;
     }
 
@@ -3880,10 +3882,11 @@ public class Game {
             if (deferSiteSummaries && landManager.getBlocksPurchased() != blocksBefore) landManager.refreshSiteSummaries();
         }
         if (bought > 1) {
-            lastLandReceipt = String.format("Bought %d plots, %s in all, for %s. The last: %s",
-                    bought, LandManager.areaWords(sqFt), usdWords(usd), lastLandReceipt);
-            GameLog.note(String.format("Bought %d plots, %s in all, for %s.",
-                    bought, LandManager.areaWords(sqFt), usdWords(usd)));
+            String total = String.format("Bought %d plots, %s in all, for %s.",
+                    bought, LandManager.areaWords(sqFt), usdWords(usd));
+            MoneyText.Writer w = new MoneyText.Writer();
+            lastLandReceipt = w.keep(total + " The last: " + w.embed(lastLandReceipt));
+            GameLog.note(total);
         }
         return bought;
     }
@@ -3896,12 +3899,12 @@ public class Game {
      * city has pressed nothing - and it is the month's, so once the month
      * turns it is gone.
      */
-    private String lastLandReceipt = "";
+    private MoneyText lastLandReceipt = MoneyText.text("");
     private int lastLandReceiptMonth;
 
     /** The last land purchase's receipt, or "" once the month it was made in has turned. */
     public String getLastLandReceipt() {
-        return lastLandReceiptMonth == month ? lastLandReceipt : "";
+        return lastLandReceiptMonth == month ? lastLandReceipt.render(getCurrency()) : "";
     }
 
     /** The offers standing. */
@@ -25306,8 +25309,10 @@ public class Game {
                 s.price() * scale, s.paid() * scale, s.unitsBought(), s.distress()));
         cityCapitalSpending *= scale;
         totalBuildingCost *= scale;
+        if (lastLandReceipt.hasAmounts()) lastLandReceipt = lastLandReceipt.scaled(scale);
         overtimePaidThisMonth *= scale;
         demolitionSalvageThisMonth *= scale;
+        demolitionLog.redenominate(scale);
         preparationMoneyBilled *= scale;
         runWorksMoneyBilled *= scale;
         bitumenCost *= scale;

@@ -5403,9 +5403,9 @@ public final class BuildScreen {
 
     /**
      * One purchase, as the receipt shows it: what and how many, what it cost
-     * all in, the sales tax in that, and when.
+     * all in, the sales tax in that, and when. The unit is the one the order was paid in.
      */
-    record Receipt(int serial, String name, long quantity, double total, double salesTax, int month) { }
+    record Receipt(int serial, String name, long quantity, double total, double salesTax, int month, double unit) { }
 
     /** How many purchases the receipt keeps. */
     static final int RECEIPTS = 5;
@@ -5433,7 +5433,7 @@ public final class BuildScreen {
         int serial = ui.game.getReceiptSerial();
         if (!receipts.isEmpty() && receipts.peekFirst().serial() == serial) return;
         receipts.addFirst(new Receipt(serial, ui.game.getBuildingName(), ui.game.getBuildQuantity(),
-                ui.game.getTotalBuildingCost(), quote.salesTax, ui.game.getMonth()));
+                ui.game.getTotalBuildingCost(), quote.salesTax, ui.game.getMonth(), ui.game.getDenomination().getUnit()));
         while (receipts.size() > RECEIPTS) receipts.removeLast();
     }
 
@@ -5483,11 +5483,13 @@ public final class BuildScreen {
         card.getChildren().add(head);
 
         // Kept (KP3): a purchase is a scope keyed by its receipt, so a new one at the top shifts none of the others.
+        double unit = ui.game.getDenomination().getUnit();
         for (Receipt r : receipts) {
             card.getChildren().add(Kept.scope(r.serial(), () -> {
                 Label what = Kept.label(formatter.format(r.quantity()) + " \u00d7  " + r.name());
                 what.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: " + Palette.GOOD + ";");
-                Label paid = receiptLine(paid(r.total(), r.quantity()) + "  with " + paid(r.salesTax(), r.quantity()) + " sales tax",
+                double scale = r.unit() / unit;
+                Label paid = receiptLine(paid(r.total() * scale, r.quantity()) + "  with " + paid(r.salesTax() * scale, r.quantity()) + " sales tax",
                         CityCalendar.format(r.month()));
                 return Kept.column(0, what, paid);
             }));
