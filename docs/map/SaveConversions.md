@@ -6,7 +6,7 @@
 > WHY: deserializing an old record into today's classes first discards the old keys a
 > converter needs, and discovering a broken history after rebuilding loses the city in play.
 
-**Uses:** [DataSave](DataSave.md) (14), [GameFiles](GameFiles.md) (11), [HistorySave](HistorySave.md) (8), [GameVersion](GameVersion.md) (7), [SaveHeader](SaveHeader.md) (5)
+**Uses:** [DataSave](DataSave.md) (14), [GameFiles](GameFiles.md) (11), [HistorySave](HistorySave.md) (8), [GameVersion](GameVersion.md) (7), [SaveHeader](SaveHeader.md) (5), [SavedHistory](SavedHistory.md) (1)
 
 **Used by (4):** [Game](Game.md), [GameFiles](GameFiles.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveHeader](SaveHeader.md)
 

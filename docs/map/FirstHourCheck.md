@@ -209,7 +209,7 @@
 | 1253 | 10 | `static void labelsFit(String at, FirstHourBench b) throws Exception` | The checks every state's window has: the old words nowhere on show, and the strip, the console and the page whole. |
 | 1265 | 34 | `static void labelsFounded(String at, double[] size) throws Exception` | A city founded as a player founds one: the strip's first-rate figure, the line under OUT OF WORK, and the console's debt link, OWED and rollover. |
 | 1305 | 37 | `static void labelsSecondYear(String at, double[] size) throws Exception` | A city in its second year and in debt (twelve months of output, not twenty-four), drawn first as it is - the GDP tile's second-year line, the console's debt link counting the paper - and then with its wealth past five... |
-| 1344 | 4 | `static void sameSave(String label, com.google.gson.JsonElement before, Game after) throws Exception` | Two cities' saves, as the first one was before: the saved state, every key of the save but when it was written. |
+| 1344 | 4 | `static void sameSave(String label, com.google.gson.JsonElement before, Game after) throws Exception` | One city's save before and after the tour, apart from each write's metadata. |
 
 ### what a city promises, and the saves (lines 1349-1391)
 
@@ -221,7 +221,7 @@
 | 1368 | 1 | `static String what(Game g)` |  |
 | 1370 | 3 | `static boolean promisesNothing(Game g)` |  |
 | 1375 | 4 | `static void sameBooks(String label, Game one, Game two)` | Two cities' tax policy (every dial the popup reads), protected sectors and decision log, the same. |
-| 1381 | 5 | `static void sameCity(String label, Game one, Game two) throws Exception` | Two cities' saves, every key of the save but when it was written (OpeningPoliciesCheck's rule). |
+| 1381 | 5 | `static void sameCity(String label, Game one, Game two) throws Exception` | Independent foundings' saves, apart from their identities and each write's metadata. |
 | 1387 | 4 | `static String firstOff(List<String> a, List<String> b)` |  |
 
 ### the fixtures (lines 1392-1421)
