@@ -660,10 +660,11 @@ public class Ensemble {
                 if (stop % 19 == 0) {
                     DebtManager m = g.getDebtManager();
                     if (m.foreignWindowOpen() && m.foreignRate() < m.getRate()) {
+                        // The rate's floor is the founding's cent in today's unit, as LongPlaytest's (REV-CUR1 10).
                         double ask = Math.max(5_000, g.getEconomyManager().getMonthGdp() * .5
-                                / Math.max(.01, LongPlaytest.fxRate(g)));
+                                / Math.max(LongPlaytest.founding(g, .01), LongPlaytest.fxRate(g)));
                         if (LongPlaytest.BORROW_AT_HOME) {
-                            g.handleLongBondLogic(ask * Math.max(.01, LongPlaytest.fxRate(g)), 20, 100);
+                            g.handleLongBondLogic(ask * Math.max(LongPlaytest.founding(g, .01), LongPlaytest.fxRate(g)), 20, 100);
                         } else {
                             g.handleForeignLogic("Term", ask, 20, 100, false);
                         }

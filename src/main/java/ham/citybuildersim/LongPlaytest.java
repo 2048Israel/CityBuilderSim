@@ -1000,7 +1000,7 @@ public class LongPlaytest {
                 // caused (since round 5 only a bank shut), and every one past
                 // $5M - the cascade's trace (round 4).
                 boolean bankState = why == BusinessDebtManager.ShortReason.BANK_SHUT;
-                if (Boolean.getBoolean("playtest.defaults") && (bankState || forgiven > founding(g, 5_000 * PriceLevel.FACTOR))) {
+                if (Boolean.getBoolean("playtest.defaults") && (bankState || forgiven > forgivenFloor(g))) {
                     Bank bk = g.getBank();
                     out.printf("CFD m%d %s %s short %,.0f share %.3f of $%,.0f due | interim %,.0f refused %s backstop %b | owes %,.0f quarter %.2f | bank eq %,.0f min %,.0f target %,.0f growth %.4f keepGoing %b failures %d%n",
                             g.getMonth(), s, why, forgiven, cr.getCannotPayShare(s), cr.getMonthObligations(s),
@@ -2113,12 +2113,12 @@ public class LongPlaytest {
          */
         CentralBank cb = g.getCentralBank();
         double made = cb.getIssued() - cb.getRetired();
-        if (Math.abs(money.moneyMade() - made) > founding(g, .01)) {
+        if (Math.abs(money.moneyMade() - made) > auditCent(g)) {
             flag(month, "the audit and the central bank disagree about the money made",
                     String.format("audit $%,.2f, central bank $%,.2f", money.moneyMade(), made));
         }
         double m0Was = lastM0 / reformedBy(g, month);   // the last close in this month's unit (CUR1)
-        if (!Double.isNaN(lastM0) && Math.abs((cb.m0() - m0Was) - made) > founding(g, .01)
+        if (!Double.isNaN(lastM0) && Math.abs((cb.m0() - m0Was) - made) > auditCent(g)
                 && Math.abs((cb.m0() - m0Was) - made) > 1e-9 * Math.abs(cb.m0())) {
             flag(month, "M0 moved by something other than the money made",
                     String.format("M0 moved $%,.2f, made $%,.2f", cb.m0() - m0Was, made));
@@ -6620,7 +6620,7 @@ public class LongPlaytest {
         Game.BuildQuote q = g.quotePave(n);
         if (q == null) return false;
         if (q.total > g.getCash()) {
-            double needed = Math.max(q.total - g.getCash(), founding(g, 5000 * PriceLevel.FACTOR));
+            double needed = Math.max(q.total - g.getCash(), borrowingFloor(g));
             if (canService(g, needed)) {
                 g.handleLongBondForCash(needed, 20, g.fundingLot("Term"));
                 notePaper(g, n + " x paving");
@@ -6799,7 +6799,7 @@ public class LongPlaytest {
         if (result == Game.BuildResult.NEEDS_FUNDING) {
             // A city borrows for capital projects. Long bonds, because the
             // whole point of the instrument is small monthly payments.
-            double needed = Math.max(t.getCashCost() * quantity * 1.6, founding(g, 5000 * PriceLevel.FACTOR));
+            double needed = Math.max(t.getCashCost() * quantity * 1.6, borrowingFloor(g));
             if (canService(g, needed)) {
                 /*
                  * AND IT TAKES THE CHEAPER MONEY, which is what a treasury
@@ -6830,7 +6830,7 @@ public class LongPlaytest {
                  */
                 if (QUOTED_BORROWING ? borrowsAbroad(g, needed) : abroadByTheRatesBefore(g)) {
                     double rateAbroad = abroadQuote(g, needed).marketRate();   // asked before the sale is booked: after it the debt is in the curve
-                    g.handleForeignLogic("Term", needed / Math.max(founding(g, .01), fxRate(g)),
+                    g.handleForeignLogic("Term", usdFor(g, needed),
                             20, BondMarket.fundingLot(g, "Term", "USD"), false);
                     bondsAbroad++;
                     dearestAbroad = Math.max(dearestAbroad, rateAbroad);
@@ -6898,6 +6898,23 @@ public class LongPlaytest {
     /** A figure in founding money in today's unit (REV-CUR1 4 and 11): the playtest's own floors and the audits' cents, the same real size after the moneys reform themselves. */
     static double founding(Game g, double inFoundingMoney) { return inFoundingMoney / g.getDenomination().getUnit(); }
 
+    /* Each of the playtest's founding-money sites through a function of its own, which MoneyReformCheck holds on a reformed city (REV-CUR1 delta 2, 12). */
+
+    /** A local sum in US dollars at today's rate, the rate floored at the founding's cent in today's unit: the build's loan abroad, its quote, and the cheap money's ask. */
+    static double usdFor(Game g, double local) { return local / Math.max(founding(g, .01), fxRate(g)); }
+
+    /** ...and US dollars in local money the same way: the cheap money borrowed at home. */
+    static double localFor(Game g, double usd) { return usd * Math.max(founding(g, .01), fxRate(g)); }
+
+    /** The least the playtest borrows for a build or the paving, D$5M at the founding's prices, in today's unit. */
+    static double borrowingFloor(Game g) { return founding(g, 5000 * PriceLevel.FACTOR); }
+
+    /** The forgiven debt past which the defaults' run notes a default, the same founding sum in today's unit. */
+    static double forgivenFloor(Game g) { return founding(g, 5_000 * PriceLevel.FACTOR); }
+
+    /** The central bank's audit cent, the founding's in today's unit: the money made and M0's move. */
+    static double auditCent(Game g) { return founding(g, .01); }
+
     /** CC1-S: the share of the city's own quote for a sale that the dollar quote for it must come under for the build to borrow abroad. */
     static final double ABROAD_SHARE = .8;
 
@@ -6916,7 +6933,7 @@ public class LongPlaytest {
 
     /** The 20-year dollar term bond for a local-money need, as the build would sell it; books nothing. */
     static DebtQuote abroadQuote(Game g, double needed) {
-        return g.quoteForeign("Term", needed / Math.max(founding(g, .01), fxRate(g)), 20, BondMarket.fundingLot(g, "Term", "USD"));
+        return g.quoteForeign("Term", usdFor(g, needed), 20, BondMarket.fundingLot(g, "Term", "USD"));
     }
 
     /**
@@ -7469,9 +7486,9 @@ public class LongPlaytest {
        and zerosIn(), no test hook), and one with the switch off, which holds its unit and tells nothing.
        The reform is told once, in its month. They are
        one city in two units: the people to the person and every money figure
-       over the factor, to the billionth, the month before the date, the
-       date's month and the month after it, each month; then, for the year
-       after, until floating rounding has worked through the city, the first
+       over the factor, to the billionth, from the month before the date to
+       the month before the residue's (TWIN_RESIDUE_AT), each month; then, for
+       the year after, as floating rounding works through the city, the first
        month they part is said (the pairs by seed judge past it). One copy is
        held at a time beside the played city: the first's months are kept as
        figures. DenominationCheck holds the same law on the button's reform.
@@ -7480,8 +7497,13 @@ public class LongPlaytest {
     /** The months the twins play from the save: the month before the date, the date's, and a year after it. */
     static final int TWIN_MONTHS = 14;
 
-    /** The months held to the billionth: the month before the date, the date's month and the month after. */
-    static final int TWIN_HELD = 3;
+    /**
+     * The month after the date in which the played city's twins first part, counted from the date, as LongPlaytest measured it on its own
+     * city (REV-CUR1 delta 2, 11): the residue of a division by a power of ten, not exact in binary, worked up to the billionth. Every month
+     * before it, from the month before the date, is held to the billionth; from it the first parting is said. Twins that part sooner are a
+     * figure the reform left behind.
+     */
+    static final int TWIN_RESIDUE_AT = 2;
 
     /** Each twin month's figures: the unit, the people, the price index, the inbox's reform notices that month, then the money (GDP, its year, rent, the rate, cash, debt, deposits). */
     static final int TWIN_MONEY_FROM = 4;
@@ -7532,8 +7554,8 @@ public class LongPlaytest {
             for (int c = TWIN_MONEY_FROM; c < on[k].length; c++)
                 gap = Math.max(gap, Math.abs(on[k][c] * f - off[k][c]) / Math.max(1e-12, Math.abs(off[k][c])));
             int month = saved + 1 + k;
-            if (month - date < TWIN_HELD - 1 && gap > 1e-9)
-                flag(month, "the twins across the moneys' own reform part by the month after the date", String.format("%.3g apart: %s", gap, twinParts(on[k], off[k], f)), gap);
+            if (month < date + TWIN_RESIDUE_AT && gap > 1e-9)
+                flag(month, "the twins across the moneys' own reform part before the residue's month", String.format("%.3g apart: %s", gap, twinParts(on[k], off[k], f)), gap);
             if (gap > 1e-9 && firstParted < 0) {
                 firstParted = month;
                 partedBy = twinParts(on[k], off[k], f);
@@ -7551,7 +7573,7 @@ public class LongPlaytest {
             flag(date, "the moneys' own reform was not told once, in its month", told + " notices, " + (int) on[date - saved - 1][TWIN_NOTICES] + " in the date's month");
         if (offTold != 0 || offMoved)
             flag(date, "the switch off did not hold the unit and the inbox still", offTold + " notices, the unit " + (offMoved ? "moved" : "held"));
-        out.printf("  ...the same city in both units to the billionth from m%d to m%d; %s; %.3g apart at m%d%n", saved + 1, date + TWIN_HELD - 2,
+        out.printf("  ...the same city in both units to the billionth from m%d to m%d; %s; %.3g apart at m%d%n", saved + 1, date + TWIN_RESIDUE_AT - 1,
                 firstParted < 0 ? "and to the end of the year after" : "first parted at m" + firstParted + " (" + partedBy + ")", lastGap, saved + TWIN_MONTHS);
     }
 
@@ -8349,8 +8371,7 @@ public class LongPlaytest {
                     if (m.foreignWindowOpen() && m.foreignRate() < m.getRate()) {
                         // In US dollars, which the model keeps in their founding units through every reform: the floor is not divided; the rate's is (REV-CUR1 4).
                         double ask = Math.max(5_000 * PriceLevel.FACTOR,
-                                g.getEconomyManager().getMonthGdp() * .5
-                                        / Math.max(founding(g, .01), fxRate(g)));
+                                usdFor(g, g.getEconomyManager().getMonthGdp() * .5));
                         /*
                          * TWENTY YEARS, home or abroad, since 0.7.1: term
                          * loans are issued at 10, 20, 30, 40 or 50 years
@@ -8360,7 +8381,7 @@ public class LongPlaytest {
                          */
                         if (BORROW_AT_HOME) {
                             // The same money, at home - see THE CITY'S OWN PAPER.
-                            double local = ask * Math.max(founding(g, .01), fxRate(g));
+                            double local = localFor(g, ask);
                             g.handleLongBondForCash(local, 20, g.fundingLot("Term"));
                             log.add(String.format("  m%-5d borrowed $%,.0fk at home at %.2f%%",
                                     g.getMonth(), local, m.getRate() * 100));
