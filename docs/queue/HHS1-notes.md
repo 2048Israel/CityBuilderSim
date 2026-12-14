@@ -405,3 +405,37 @@ Checks, delta 5, after merging main ece4ac632 (QUEUE.md only). The box was gatin
     The new month was not timed apart: it is one month and one page built new, like each of UX20's months.
 - Main then took TXS1-B (0.9.336: Taxes' page, a line of Pieces, KeptCheck's Taxes dials), merged at 91014a9a4. It
   touches nothing the books draw. `--fast` after it is clean; the three harnesses above ran before it.
+
+## REV-HHS1-c round 2 (FIX, 1 P1 + 1 P2) and the mends, delta 6
+
+1. A block keeps its column (P1, Kept). `dockColumns` placed STUDENT LOAN and BONDS AND MONEY ABROAD at every draw,
+   under whichever column `tallOf` found shortest. The month's own rows come and go, so an ordinary month could move a
+   block, or swap both, at the clock's redraw, as new nodes under a new scope.
+   - Mend: PeopleScreen keeps the placement per open household (`placedFor`, `placed`). A block is placed when the
+     books open, or when it first shows, and stays in that column until another household opens or the dock closes.
+   - Proof (12d, well-off at 958): the books open with none of THIS MONTH's five rows that come and go and no
+     baskets, so the holdings go under THIS MONTH (column 0). The next month brings all five rows (Food voucher,
+     Could not fund, Drawn from savings, Borrowed, Put into savings). The month after has none again. Both are
+     drawn by the clock's redraw, and each block keeps its column and its very nodes (`PanelBench.dockBlockAt`).
+   - The cost: a block that stays can leave the month's tallest column taller than placing it again would. In the
+     five-row month the columns are 305/304/214; placed fresh they were 278/304/241. The flow card is 698 in 693,
+     and its scroller stops above the console; placed fresh it would be 697, which scrolls too. The statement is
+     662 and fits. 12d asserts that month by the brief's scroll rule and prints its measures.
+2. Money abroad at the closing rate (P2). The Kept abroad line was valued at `getExchangeRate()`, the opening rate,
+   but `financialAssets()` marks it at the closing rate.
+   - Mend: `HouseholdBalance.abroadValue(c)` is `financialAssets()`' own term, as `paperValue()` and `bondsValue()`
+     are. `paperRows` reads it and does no arithmetic but formatting.
+   - Proof (12d, well-off, closing rate 1.25 x the opening): savings, `sharesValue()`, `abroadValue()`,
+     `paperValue()` and `bondsValue()` sum to `financialAssets()` to 1e-9. The card's holding lines sum to its
+     dollars within their rounding: $13,109. Kept abroad reads $3,046, the closing rate's, not $2,437.
+
+Red before. Two one-site mutations of PeopleScreen, compiled apart (javac into target/rb2, first on the classpath;
+the tree and target/classes untouched). PanelPagesCheck (people, Household) gave 2 FAIL each, both on the new checks.
+- The placement reset at every draw: the five-row month swaps the blocks (the loan to column 0, the holdings to 2)
+  as new nodes, and the month after puts them back, again as new nodes.
+- The opening rate for Kept abroad: the lines sum to $12,499 against $13,109, and Kept abroad reads $2,437.
+All are OK on this tree.
+
+Suite cost of delta 6: 12d took 8.7 s on the laptop, from 6.3 s. That buys a month the rate moves, two months drawn
+by the clock and the five-row month's measures on both halves. No other section draws a month whose rows change
+under an open card.

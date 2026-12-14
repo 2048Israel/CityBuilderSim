@@ -35,7 +35,7 @@ A month that cost more than came in says so in the flow, without naming what pai
 ## cost
 model: display getters alone, for the books (REV-HHS1 delta 2's 1): HouseholdAccounts' Statement.takeHome(),
 wageTaxOf(), contributionsOf() and rowWageTaxRate(); HouseholdBalance's shareValue(), sharesValue(), stakeIn(),
-paperValue(), bondsValue() and studentMonthsToRun(); and HouseholdBooks, a new view model beside Household that
+abroadValue(), paperValue(), bondsValue() and studentMonthsToRun(); and HouseholdBooks, a new view model beside Household that
 puts the getters together for the books' shares, months owed, gap, worth, shortfall and months of cover
 (REV-HHS1 delta 3's 1, REV-HHS1-c 1). The month calls none
 of them, and no line it runs changes: financialAssets() is byte-identical to main's. tools/cost.sh counts these
@@ -44,7 +44,8 @@ Suite: PanelPagesCheck 12b (new, 5.7 s laptop) replaces section 12's panel passe
 (6.65 s: four cells, the tier's click, the outside kinds; Wide still reads them all), about 0.9 s less. 12c (new,
 REV-HHS1) draws the fullest ledger at two windows on both halves: 3.8 s on the box, 4.3 s on the laptop. 12d (new,
 REV-HHS1 delta 2) draws an ordinary family at 958 and 864 on both halves, the window narrowed at 1400, a
-well-off family at 958 on both halves, and the retired's and the students' short months: 6.3 s on the laptop,
+well-off family at 958 on both halves, the retired's and the students' short months, and (REV-HHS1-c round 2) a
+month the exchange rate moves and two months whose rows come and go: 8.7 s on the laptop,
 added - the reviews asked for exactly these, and no other section draws them.
 KeptCheck: section 114 adds the household's books (one PanelBench frame, one month). UX20's panel case moved there
 with every comparison it made (cell and tier, 4 months each half, fresh draws, switch, camera): 18.1 s on the box.
@@ -75,8 +76,11 @@ Jerus's rule (12-13): the picture is the starting point; where the game says oth
 - "Surprise bills" (emergencyBill()) moves from this month's column to the middle column, beside the savings and
   the cards: savings pay a surprise bill first, and the cards what the savings do not cover.
 - The student loan, and money abroad, the city's paper and business bonds ("BONDS AND MONEY ABROAD"), each stand
-  under their own head, under whichever column is shortest: that keeps an ordinary family's books, and a
+  under their own head, under whichever column is shortest when the books open, and they stay there while the
+  books are open: a month's rows coming and going never moves them. That keeps an ordinary family's books, and a
   well-off family's, in one frame.
+- Money abroad is valued at the rate the worth marks it at, the month's closing rate, so the holdings add up to
+  the worth's assets in a month the rate moves.
 - The switch of the flow and the statement stands on the title's line, not on a row of its own.
 - "Baskets got" is added (groceriesGot() of groceriesNeed()), and the shares' basis is named once, "Of take-home".
 - Lines at nothing are named in one line across the card. A note stands in its column where it fits two of the
