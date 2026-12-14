@@ -552,3 +552,35 @@ it does not count UserInterface.pressedNode among what a new city must put back.
 Checks: the box pick, 24 harnesses: green but NewGameCheck 19, which named pressedNode and should not have (named since
 dropped). NewGameCheck and FirstHourCheck by name after, on the laptop (TXS1-B's gate took the box): green. Sections 9
 and 10 alone: 0 red.
+
+## Review 7 (REV-TOUR2 delta 7 on d31726f55): FIX, 1 P1 + 2 P2
+
+1. [x] P1 the last ring clicked on a corner of its box: the press lands on the shade's rounded edge, the tour ends and its
+   layer goes, and the layer's own filter consumes the release before it reaches the shade's. The mail asked for the shade
+   to be mouse-transparent over the ring's box, so the layer takes those presses. I did not do that, and mended it in
+   UserInterface instead, for two reasons. First, the layer holds the card, so a double-click's second press landing on
+   the layer would be inside the gesture of a first click on the card, and the fence's rule for a click on a new node would
+   stop holding it. Second, any other layer that consumes would strand the press the same way. So the press now gives its
+   node and every node that node hangs from a release filter (holdPresses, watchPressed). The release's way runs down from
+   the top of what was taken out, and every filter on one node hears an event even after one of them consumes it
+   (CompositeEventHandler). The filters come off at the last release, a move or the focus lost. Fixtures, section 9: every
+   one of nine points of the last ring's box (its middle, its stroke 1 px in, its corners 2 px in) lands in the tour's
+   layer, on the layer or at the corners on the shade; and the tour replayed to its last card and clicked at a corner,
+   with no press held before the pointer moves.
+2. [x] P2 a release takes its button off at once; only the empty-set check waits for the runLater, so a fresh press before
+   it keeps its own hold. Fixture, section 10: a press, its release and a second press in one FX turn, the second still
+   counted down a turn later.
+3. [x] P2 the bench trims the gesture's chain for good, as handleNodeRemoval does: each node of the chain the press found
+   has its scene watched, and once the press is out a removal hands the gesture to the first of the chain still in the
+   scene. Putting the node back does not give the gesture back. Fixture, section 10: a scratch spot over the window,
+   pressed, taken out of its layer and put back, released: the release goes to the layer.
+
+Red by one-site mutations (each file copied, javac apart in /tmp, sections 9 and 10 by a driver):
+- the release filter on the press's node alone, as at delta 6: 1 red, the corner's ("tour-layer (Path), press held true").
+- the button taken off in the runLater, as at delta 6: 1 red, the second press in one turn.
+- the bench's trim switched off: 2 red, the put-back's (the release went back to the spot) and Found's (no click to the
+  scene, as the delta 6 retarget now rides on the same trim).
+
+Checks, merged with main at 0.9.336 (TXS1-B; only the generated indexes conflicted, main's taken and the maps
+regenerated): the box pick, 27 harnesses, green; FirstHourCheck 186 s beside CUR1's and MKT1's four checks. Sections 9
+and 10 alone on the laptop: 30 s and 10 s, 0 red (section 9 was 19 s; the corner's replay of the tour is the rest).

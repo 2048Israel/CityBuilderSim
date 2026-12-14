@@ -23,7 +23,9 @@ folders share one window; DemoCapCheck 6 walks the tutorial at the cap. Gate box
 window, one window, replacing nothing: the switch's fold and the 50 ms press paid for it), 152 s
 on 22af66062, the box quiet; with section 10 (the fence's two rules, one fixture to each of review
 5's eight, on section 9's window: 10 s of it on the laptop, replacing nothing, the harness still 26 s
-under main's), 166 s on the box beside CUR1's two checks. Laptop on main 89589fa9c: DemoCapCheck
+under main's), 166 s on the box beside CUR1's two checks; with review 7's corner (the tour replayed to its last
+card: section 9 19 s to 30 s on the laptop, replacing nothing), 186 s on the box beside CUR1's and MKT1's four
+checks, on 0.9.336. Laptop on main 89589fa9c: DemoCapCheck
 115 s on main, 117 s here. No harness added.
 
 ## pending
