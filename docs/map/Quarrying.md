@@ -1,4 +1,4 @@
-# Quarrying.java - 436 lines · 24 methods · 3 constants · sectors
+# Quarrying.java - 437 lines · 24 methods · 3 constants · sectors
 
 `ham/citybuildersim/sectors/Quarrying.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -59,7 +59,7 @@
 > aggregate or the blocks until the construction upgrade (Q18), so they ship
 > - a quarry pays where it replaces imported limestone (the study's 6.5).
 
-**Uses:** [Good](Good.md) (44), [Resource](Resource.md) (14), [BuildingsTemplate](BuildingsTemplate.md) (14), [NewUnit](NewUnit.md) (10), [Deposit](Deposit.md) (8), [LandManager](LandManager.md) (6), [GoodsMarket](GoodsMarket.md) (2), [Game](Game.md) (2), [Formats](Formats.md) (2), [BuildCard](BuildCard.md) (2), [ExtractionSector](ExtractionSector.md) (1), [Sectors](Sectors.md) (1), [BuildingType](BuildingType.md) (1), [BusinessInvestment](BusinessInvestment.md) (1), [SpreadPlanner](SpreadPlanner.md) (1)
+**Uses:** [Good](Good.md) (44), [Resource](Resource.md) (14), [BuildingsTemplate](BuildingsTemplate.md) (14), [NewUnit](NewUnit.md) (10), [Deposit](Deposit.md) (8), [LandManager](LandManager.md) (6), [GoodsMarket](GoodsMarket.md) (2), [BusinessInvestment](BusinessInvestment.md) (2), [Game](Game.md) (2), [Formats](Formats.md) (2), [BuildCard](BuildCard.md) (2), [ExtractionSector](ExtractionSector.md) (1), [Sectors](Sectors.md) (1), [BuildingType](BuildingType.md) (1), [SpreadPlanner](SpreadPlanner.md) (1)
 
 **Used by (10):** [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildingDataCheck](BuildingDataCheck.md), [CementConcreteCheck](CementConcreteCheck.md), [IndustryPicture](IndustryPicture.md), [IndustryView](IndustryView.md), [IndustryViewCheck](IndustryViewCheck.md), [PowerDrawCheck](PowerDrawCheck.md), [QuarryingCheck](QuarryingCheck.md), [Sectors](Sectors.md)
 
@@ -71,8 +71,8 @@
 | 248 | · the ground |
 | 288 | · the carry |
 | 340 | · the estimate |
-| 368 | · the plan and the retirement |
-| 412 | · the page |
+| 369 | · the plan and the retirement |
+| 413 | · the page |
 
 ## Constants
 
@@ -92,7 +92,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 79 | 358 | **type** `public final class Quarrying extends ExtractionSector` | Quarries - Quarrying (0.7.131, batch I7; docs/studies/spec-materials.md 2.1, 2.4, 2.10 and 5's I7 row; the study's 6): the third materials chain's digging industry, on Sectors.KEYS after Coal Mining - its end when it ... |
+| 79 | 359 | **type** `public final class Quarrying extends ExtractionSector` | Quarries - Quarrying (0.7.131, batch I7; docs/studies/spec-materials.md 2.1, 2.4, 2.10 and 5's I7 row; the study's 6): the third materials chain's digging industry, on Sectors.KEYS after Coal Mining - its end when it ... |
 | 93 | 10 | `public Quarrying()` |  |
 
 ### which field a quarry is on (lines 104-247)
@@ -127,24 +127,24 @@
 | 330 | 3 | `protected void saveExtras(Map<String, Double> extras)` | The carry crosses a save (FW6, 2026-10-25): the first investment pass after a load weighs limestone by it. |
 | 336 | 3 | `protected void restoreExtras(Map<String, Double> extras)` | A save without it reads none. |
 
-### the estimate (lines 340-367)
+### the estimate (lines 340-368)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 350 | 17 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans)` | What one more of its quarries would clear a month: ExtractionSector's estimate on what it adds to the packing (madeBy()), not its row's makes - limestone the city would buy at the makers' rule, and the rest of it as a... |
+| 350 | 18 | `protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order)` | What one more of its quarries would clear a month: ExtractionSector's estimate on what it adds to the packing (madeBy()), not its row's makes - limestone the city would buy at the makers' rule, and the rest of it as a... |
 
-### the plan and the retirement (lines 368-411)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 372 | 3 | `protected boolean lifts(BuildingsTemplate t)` | A quarry of its digs stone: aggregate or limestone, or the Dimension Stone Quarry's blocks. |
-| 378 | 3 | `public double unitsOf(BuildingsTemplate t)` | What one of its quarries contributes to the measures it is retired on: the tonnes it digs a month at nameplate. |
-| 390 | 9 | `public double[] retirementDemandAndCapacity(Game game)` | Stone worked out leaves its quarries spare, measured in the tonnes they dig: all of them once the city's stone is out; while some is left, those over a type worked out (ExtractionSector's workedOut(): the Dimension St... |
-| 402 | 9 | `double workedOutCapacity(LandManager land)` | Its nameplate standing over a type worked out, in the tonnes each digs (unitsOf()): the blocks' once the hard rock is out. |
-
-### the page (lines 412-436)
+### the plan and the retirement (lines 369-412)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 415 | 21 | `public List<Line> ownLines(Game game)` |  |
+| 373 | 3 | `protected boolean lifts(BuildingsTemplate t)` | A quarry of its digs stone: aggregate or limestone, or the Dimension Stone Quarry's blocks. |
+| 379 | 3 | `public double unitsOf(BuildingsTemplate t)` | What one of its quarries contributes to the measures it is retired on: the tonnes it digs a month at nameplate. |
+| 391 | 9 | `public double[] retirementDemandAndCapacity(Game game)` | Stone worked out leaves its quarries spare, measured in the tonnes they dig: all of them once the city's stone is out; while some is left, those over a type worked out (ExtractionSector's workedOut(): the Dimension St... |
+| 403 | 9 | `double workedOutCapacity(LandManager land)` | Its nameplate standing over a type worked out, in the tonnes each digs (unitsOf()): the blocks' once the hard rock is out. |
+
+### the page (lines 413-437)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 416 | 21 | `public List<Line> ownLines(Game game)` |  |
 

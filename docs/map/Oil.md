@@ -1,4 +1,4 @@
-# Oil.java - 1,761 lines · 117 methods · 20 constants · sectors
+# Oil.java - 1,762 lines · 117 methods · 20 constants · sectors
 
 `ham/citybuildersim/sectors/Oil.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -37,7 +37,7 @@
 > Everything else - the books, the credit, the market, the payroll, the
 > export - is the template's.
 
-**Uses:** [LandManager](LandManager.md) (37), [BuildingsTemplate](BuildingsTemplate.md) (33), [BusinessInvestment](BusinessInvestment.md) (31), [Good](Good.md) (25), [Deposit](Deposit.md) (8), [Game](Game.md) (7), [Resource](Resource.md) (4), [NewUnit](NewUnit.md) (3), [Sector](Sector.md) (2), [BuildingType](BuildingType.md) (2), [GoodsMarket](GoodsMarket.md) (2), [Formats](Formats.md) (2), [BuildingsStacks](BuildingsStacks.md) (1), [World](World.md) (1), [Sectors](Sectors.md) (1)
+**Uses:** [LandManager](LandManager.md) (37), [BuildingsTemplate](BuildingsTemplate.md) (33), [BusinessInvestment](BusinessInvestment.md) (32), [Good](Good.md) (25), [Deposit](Deposit.md) (8), [Game](Game.md) (7), [Resource](Resource.md) (4), [NewUnit](NewUnit.md) (3), [Sector](Sector.md) (2), [BuildingType](BuildingType.md) (2), [GoodsMarket](GoodsMarket.md) (2), [Formats](Formats.md) (2), [BuildingsStacks](BuildingsStacks.md) (1), [World](World.md) (1), [Sectors](Sectors.md) (1)
 
 **Used by (22):** [BuildCard](BuildCard.md), [BuildScreen](BuildScreen.md), [BuildingDataCheck](BuildingDataCheck.md), [BusinessInvestment](BusinessInvestment.md), [ChainView](ChainView.md), [ChainViewCheck](ChainViewCheck.md), [EarthFoundingCheck](EarthFoundingCheck.md), [Game](Game.md), [LongPlaytest](LongPlaytest.md), [MapCheck](MapCheck.md), [OilCheck](OilCheck.md), [OilView](OilView.md), [OilViewCheck](OilViewCheck.md), [ReadPathCheck](ReadPathCheck.md), [RefineryView](RefineryView.md), [RefineryViewCheck](RefineryViewCheck.md), [Refining](Refining.md), [SaveFileCheck](SaveFileCheck.md), [SectorScreen](SectorScreen.md), [SectorStatementCheck](SectorStatementCheck.md), [Sectors](Sectors.md), [WellCheck](WellCheck.md)
 
@@ -116,7 +116,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 59 | 1703 | **type** `public final class Oil extends Sector` | Oil wells. |
+| 59 | 1704 | **type** `public final class Oil extends Sector` | Oil wells. |
 | 61 | 7 | `public Oil()` |  |
 | 77 | 13 | `protected double groundLimit(Good g, double asked)` | The ground, not the well, decides what comes up - since 0.7.93 each kind's own pool (LandManager's THE TWO OIL POOLS): the platform wells' part of the month's ask, their nameplate (getCapacityAtSea()) at the month's r... |
 | 94 | 1 | `public double getLiftedOnGround()` |  |
@@ -269,15 +269,15 @@
 | 1523 | 30 | `public PipeCase pipeCase(LandManager.SeaField f, BusinessInvestment plans)` | ...for a field the city owns a platform on; null with no pipeline template, or the field's whole pipe ordered. |
 | 1555 | 17 | `public PipeCase bestPipe(BusinessInvestment plans)` | The field whose pipe pays best, by its life's saving over its cost; null for none. |
 
-### the planner's three kinds at sea (lines 1573-1761)
+### the planner's three kinds at sea (lines 1573-1762)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1576 | 1 | **type** `public record JacketCase(LandManager.SeaField field, int wells, double earns, double cost)` | A platform's jacket weighed with its wells (spec-oil 2.7): its field, the wells it is judged with, the package's earnings a month and its cost. |
 | 1587 | 18 | `public JacketCase jacketCase(BusinessInvestment plans)` | ...on freeField(), read against the jackets standing AND on site (BA1, 2026-11-02): min(slotsEach, its free sea sites) wells at a platform well's earnings, less the jacket's running (times upkeepFactor() at the field'... |
 | 1607 | 8 | `private double shuttleOnOneMore(NewUnit well, BusinessInvestment plans)` | The platform crude's shuttle freight a month on one more well's crude sold at home: its nameplate at the plants' rate, as much of it as the house forecast leaves room for at home (BusinessInvestment.estimatedMakerProf... |
-| 1626 | 13 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans)` | What one more building of the wells' would clear a month (0.7.91): a platform well the house's maker estimate less the shuttle tankers on its crude sold at home; a jacket its share by cost of its package's (jacketCase... |
-| 1641 | 6 | `private PipeCase pipeCaseOf(Platform at, BusinessInvestment plans)` | The pipe case of the field a record names, or null when the city holds it no longer. |
-| 1649 | 55 | `private BusinessInvestment.Decision planAtSea(BusinessInvestment plans, Game game)` | The order at sea, or null when there is nothing at sea to weigh (THE OIL AT SEA, the planner). |
-| 1706 | 55 | `public List<Line> ownLines(Game game)` |  |
+| 1626 | 14 | `protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order)` | What one more building of the wells' would clear a month (0.7.91): a platform well the house's maker estimate less the shuttle tankers on its crude sold at home; a jacket its share by cost of its package's (jacketCase... |
+| 1642 | 6 | `private PipeCase pipeCaseOf(Platform at, BusinessInvestment plans)` | The pipe case of the field a record names, or null when the city holds it no longer. |
+| 1650 | 55 | `private BusinessInvestment.Decision planAtSea(BusinessInvestment plans, Game game)` | The order at sea, or null when there is nothing at sea to weigh (THE OIL AT SEA, the planner). |
+| 1707 | 55 | `public List<Line> ownLines(Game game)` |  |
 

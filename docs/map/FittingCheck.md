@@ -1,4 +1,4 @@
-# FittingCheck.java - 1,414 lines · 43 methods · 3 constants · harnesses
+# FittingCheck.java - 1,464 lines · 44 methods · 3 constants · harnesses
 
 `ham/citybuildersim/FittingCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -50,9 +50,9 @@
 > sectors build nothing on their own. Figures are asserted against the stacks' own quantities and counts, the templates' getters and the model's
 > verdicts, never numbers copied from the brief.
 
-**Uses:** [Game](Game.md) (70), [EquipmentFit](EquipmentFit.md) (56), [EquipmentCheck](EquipmentCheck.md) (54), [BuildingsStacks](BuildingsStacks.md) (30), [Good](Good.md) (30), [Founding](Founding.md) (25), [Equipment](Equipment.md) (22), [Sector](Sector.md) (16), [BusinessInvestment](BusinessInvestment.md) (14), [BuildingsTemplate](BuildingsTemplate.md) (10), [Fittings](Fittings.md) (9), [GameFiles](GameFiles.md) (8), [Forms1900Check](Forms1900Check.md) (7), [SpreadPlanner](SpreadPlanner.md) (7), [DataSave](DataSave.md) (6), [MoneyAudit](MoneyAudit.md) (6), [RecipeChanges](RecipeChanges.md) (4), [BuildingManager](BuildingManager.md) (3), [Observation](Observation.md) (3), [Construction](Construction.md) (3), [GoodsMarket](GoodsMarket.md) (3), [Currency](Currency.md) (2), [World](World.md) (2), [Nations](Nations.md) (2), [Sectors](Sectors.md) (2), [Recipes](Recipes.md) (2), [JobType](JobType.md) (2), [ResearchCatalog](ResearchCatalog.md) (2), [MaterialsCheck](MaterialsCheck.md) (1), [Agriculture](Agriculture.md) (1)... and 7 more
+**Uses:** [Game](Game.md) (71), [EquipmentFit](EquipmentFit.md) (65), [EquipmentCheck](EquipmentCheck.md) (60), [Good](Good.md) (36), [BuildingsStacks](BuildingsStacks.md) (31), [Founding](Founding.md) (25), [Equipment](Equipment.md) (23), [Sector](Sector.md) (18), [BusinessInvestment](BusinessInvestment.md) (16), [BuildingsTemplate](BuildingsTemplate.md) (11), [Fittings](Fittings.md) (9), [GameFiles](GameFiles.md) (8), [Forms1900Check](Forms1900Check.md) (7), [SpreadPlanner](SpreadPlanner.md) (7), [DataSave](DataSave.md) (6), [MoneyAudit](MoneyAudit.md) (6), [GoodsMarket](GoodsMarket.md) (4), [RecipeChanges](RecipeChanges.md) (4), [BuildingManager](BuildingManager.md) (3), [Observation](Observation.md) (3), [Construction](Construction.md) (3), [Currency](Currency.md) (2), [World](World.md) (2), [Nations](Nations.md) (2), [Sectors](Sectors.md) (2), [Markets](Markets.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [Recipes](Recipes.md) (2), [JobType](JobType.md) (2), [ResearchCatalog](ResearchCatalog.md) (2)... and 7 more
 
-**Used by (22):** [ArrivalMixCheck](ArrivalMixCheck.md), [BasketYearCheck](BasketYearCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [DriverlessTruckCheck](DriverlessTruckCheck.md), [EquipmentCheck](EquipmentCheck.md), [FieldOperatorsCheck](FieldOperatorsCheck.md), [FitoutCheck](FitoutCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HomePowerCheck](HomePowerCheck.md), [KeptCheck](KeptCheck.md), [MedicineCheck](MedicineCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [NewUnitCheck](NewUnitCheck.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PowerDrawCheck](PowerDrawCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [RecipeCheck](RecipeCheck.md), [ResearchViewCheck](ResearchViewCheck.md), [SubstationCheck](SubstationCheck.md), [WageLadderCheck](WageLadderCheck.md)
+**Used by (24):** [ArrivalMixCheck](ArrivalMixCheck.md), [BasketYearCheck](BasketYearCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [DriverlessTruckCheck](DriverlessTruckCheck.md), [EquipmentCheck](EquipmentCheck.md), [FieldOperatorsCheck](FieldOperatorsCheck.md), [FitoutCheck](FitoutCheck.md), [FleetOrderSweepCheck](FleetOrderSweepCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HomePowerCheck](HomePowerCheck.md), [KeptCheck](KeptCheck.md), [MedicineCheck](MedicineCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [NewUnitCheck](NewUnitCheck.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PowerDrawCheck](PowerDrawCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [RecipeCheck](RecipeCheck.md), [ResearchViewCheck](ResearchViewCheck.md), [StandingThroughputCheck](StandingThroughputCheck.md), [SubstationCheck](SubstationCheck.md), [WageLadderCheck](WageLadderCheck.md)
 
 ## Sections
 
@@ -64,13 +64,13 @@
 | 396 | 4. what a new building comes with |
 | 557 | the fixtures of 5 to 12 |
 | 634 | 5. the order ranked with the buildings |
-| 740 | 6. the money and the goods |
-| 825 | 7. the work |
-| 954 | 8. one at a time |
-| 989 | 9. the depot's trucks |
-| 1022 | 10. the player's Fit |
-| 1098 | 11. the save |
-| 1166 | 12. a default city orders none |
+| 790 | 6. the money and the goods |
+| 875 | 7. the work |
+| 1004 | 8. one at a time |
+| 1039 | 9. the depot's trucks |
+| 1072 | 10. the player's Fit |
+| 1148 | 11. the save |
+| 1216 | 12. a default city orders none |
 
 ## Constants
 
@@ -92,7 +92,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 60 | 1355 | **type** `public class FittingCheck` | Fitting the equipment (R1b): the 1900 forms at rest between the presses, a Game's forms cleared when it founds or loads another city, the city founded the 1900 way, what a building that finishes comes with, and the fi... |
+| 60 | 1405 | **type** `public class FittingCheck` | Fitting the equipment (R1b): the 1900 forms at rest between the presses, a Game's forms cleared when it founds or loads another city, the city founded the 1900 way, what a building that finishes comes with, and the fi... |
 | 68 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 73 | 1 | `static void check(String label, boolean ok)` |  |
 | 76 | 4 | `static void near(String label, double actual, double expected, double rel)` | A figure against the harness's own, to a relative tolerance (and an absolute floor for a figure that is nothing). |
@@ -146,59 +146,60 @@
 | 617 | 3 | `static double buildersNet(Game g)` | What the builders keep of a sale after their sales tax: the divisor of the gross-up. |
 | 622 | 11 | `static double[] buildersDrew(Game g, Good good, int from)` | What the market recorded of the builders' draws of a good since `from` trades ago: {units, cost}. |
 
-### 5. the order ranked with the buildings (lines 634-739)
+### 5. the order ranked with the buildings (lines 634-789)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 636 | 103 | `static void sectionFive()` |  |
+| 636 | 107 | `static void sectionFive()` |  |
+| 745 | 44 | `private static void deliveredPriceDecidesFitting(Game g, BuildingsStacks bakery, Sector owner, BusinessInvestment.Decision idle)` | One local maker can supply only half the drive, so its import bill sets the buying decision. |
 
-### 6. the money and the goods (lines 740-824)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 742 | 82 | `static void sectionSix()` |  |
-
-### 7. the work (lines 825-953)
+### 6. the money and the goods (lines 790-874)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 827 | 126 | `static void sectionSeven()` |  |
+| 792 | 82 | `static void sectionSix()` |  |
 
-### 8. one at a time (lines 954-988)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 956 | 32 | `static void sectionEight()` |  |
-
-### 9. the depot's trucks (lines 989-1021)
+### 7. the work (lines 875-1003)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 991 | 30 | `static void sectionNine()` |  |
+| 877 | 126 | `static void sectionSeven()` |  |
 
-### 10. the player's Fit (lines 1022-1097)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1024 | 73 | `static void sectionTen()` |  |
-
-### 11. the save (lines 1098-1165)
+### 8. one at a time (lines 1004-1038)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1101 | 8 | `static String stateLine(Game g)` | Every sector's cash and the treasury, the counts and the jobs, as one line: two cities are alike when their lines are equal. |
-| 1110 | 55 | `static void sectionEleven() throws Exception` |  |
+| 1006 | 32 | `static void sectionEight()` |  |
 
-### 12. a default city orders none (lines 1166-1414)
+### 9. the depot's trucks (lines 1039-1071)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1168 | 20 | `static void sectionTwelve()` |  |
-| 1189 | 67 | `static void scrappedMidFitting()` | R1d: demolition really removes a building while its paid job is partly worked. |
-| 1258 | 20 | `static void actualPayment()` | R1d: the dust exemption admits the order, while the bound treasury can pay less than its quote. |
-| 1280 | 31 | `static void steamAndTractor()` | R1d: the power restriction belongs to the electric share, and the tractor buys more than a fuel invoice. |
-| 1313 | 25 | `static void taxedFitting()` | A sales tax in force (open from the founding since OP1) is a caused premise, and its capital credit must actually reach the owner (R1d). |
-| 1340 | 9 | `static double farmContribution(Game g)` | Value the live sector's crop, input and job getters; a tractor changes these three and no utility draw. |
-| 1351 | 34 | `static void mixedFarmTractor() throws Exception` | R1d review: compare one real fitted tractor against mixed-stack Agriculture at its world date. |
-| 1387 | 26 | `static void foreignWhileFitting()` | Repairs can occupy all local crews while the foreign contractor still advances sites (R1d review). |
+| 1041 | 30 | `static void sectionNine()` |  |
+
+### 10. the player's Fit (lines 1072-1147)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1074 | 73 | `static void sectionTen()` |  |
+
+### 11. the save (lines 1148-1215)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1151 | 8 | `static String stateLine(Game g)` | Every sector's cash and the treasury, the counts and the jobs, as one line: two cities are alike when their lines are equal. |
+| 1160 | 55 | `static void sectionEleven() throws Exception` |  |
+
+### 12. a default city orders none (lines 1216-1464)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1218 | 20 | `static void sectionTwelve()` |  |
+| 1239 | 67 | `static void scrappedMidFitting()` | R1d: demolition really removes a building while its paid job is partly worked. |
+| 1308 | 20 | `static void actualPayment()` | R1d: the dust exemption admits the order, while the bound treasury can pay less than its quote. |
+| 1330 | 31 | `static void steamAndTractor()` | R1d: the power restriction belongs to the electric share, and the tractor buys more than a fuel invoice. |
+| 1363 | 25 | `static void taxedFitting()` | A sales tax in force (open from the founding since OP1) is a caused premise, and its capital credit must actually reach the owner (R1d). |
+| 1390 | 9 | `static double farmContribution(Game g)` | Value the live sector's crop, input and job getters; a tractor changes these three and no utility draw. |
+| 1401 | 34 | `static void mixedFarmTractor() throws Exception` | R1d review: compare one real fitted tractor against mixed-stack Agriculture at its world date. |
+| 1437 | 26 | `static void foreignWhileFitting()` | Repairs can occupy all local crews while the foreign contractor still advances sites (R1d review). |
 

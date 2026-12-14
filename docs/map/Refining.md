@@ -1,4 +1,4 @@
-# Refining.java - 2,054 lines · 121 methods · 19 constants · sectors
+# Refining.java - 2,055 lines · 121 methods · 19 constants · sectors
 
 `ham/citybuildersim/sectors/Refining.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -46,7 +46,7 @@
 > the barrels that pay at what their products would fetch, moving a quarter
 > of nameplate a month at most; what that leaves idle is spare, and sold.
 
-**Uses:** [Good](Good.md) (118), [RefineryFlow](RefineryFlow.md) (68), [SpreadPlanner](SpreadPlanner.md) (57), [BuildingsTemplate](BuildingsTemplate.md) (42), [BusinessInvestment](BusinessInvestment.md) (18), [Deposit](Deposit.md) (15), [GoodsMarket](GoodsMarket.md) (12), [Sector](Sector.md) (8), [NewUnit](NewUnit.md) (6), [Ports](Ports.md) (6), [Game](Game.md) (5), [Currency](Currency.md) (4), [Sectors](Sectors.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [Oil](Oil.md) (3), [Formats](Formats.md) (2), [BuildingType](BuildingType.md) (1), [Trade](Trade.md) (1), [LandManager](LandManager.md) (1)
+**Uses:** [Good](Good.md) (118), [RefineryFlow](RefineryFlow.md) (68), [SpreadPlanner](SpreadPlanner.md) (57), [BuildingsTemplate](BuildingsTemplate.md) (42), [BusinessInvestment](BusinessInvestment.md) (19), [Deposit](Deposit.md) (15), [GoodsMarket](GoodsMarket.md) (12), [Sector](Sector.md) (8), [NewUnit](NewUnit.md) (6), [Ports](Ports.md) (6), [Game](Game.md) (5), [Currency](Currency.md) (4), [Sectors](Sectors.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [Oil](Oil.md) (3), [Formats](Formats.md) (2), [BuildingType](BuildingType.md) (1), [Trade](Trade.md) (1), [LandManager](LandManager.md) (1)
 
 **Used by (32):** [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingVisual](BuildingVisual.md), [ChainView](ChainView.md), [ChainViewCheck](ChainViewCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [LicenceFees](LicenceFees.md), [LicenceFeesCheck](LicenceFeesCheck.md), [LongPlaytest](LongPlaytest.md), [OilCheck](OilCheck.md), [OilView](OilView.md), [OilViewCheck](OilViewCheck.md), [PortCheck](PortCheck.md), [Ports](Ports.md), [PowerDrawCheck](PowerDrawCheck.md), [PowerFloorCheck](PowerFloorCheck.md), [ReadPathCheck](ReadPathCheck.md), [RecipeChanges](RecipeChanges.md), [RefineryCheck](RefineryCheck.md), [RefineryFlow](RefineryFlow.md), [RefineryView](RefineryView.md), [RefineryViewCheck](RefineryViewCheck.md), [ResearchCheck](ResearchCheck.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [Sectors](Sectors.md), [SpreadPlanner](SpreadPlanner.md), [StrategicReserve](StrategicReserve.md)
 
@@ -64,7 +64,7 @@
 | 1047 | THE RUN (0.7.105, batch P6; Jerus's A2 (b), 2026-10-10, on the |
 | 1303 | · the run in words (THE RUN): the refiners' page, the refinery's picture and the oil page |
 | 1358 | THE SPREAD PLANNER (0.7.82, batch O5; spec-oil 2.4) |
-| 2002 | · idle, then shed |
+| 2003 | · idle, then shed |
 
 ## Enum constants
 
@@ -124,7 +124,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 68 | 1987 | **type** `public final class Refining extends Sector` | The refinery. |
+| 68 | 1988 | **type** `public final class Refining extends Sector` | The refinery. |
 
 ### THE SLATE (0.7.76, batch O1; spec-oil 2.2 and 2.3) (lines 70-270)
 
@@ -254,7 +254,7 @@
 | 1338 | 11 | `public static String runShortWords(RunVerdict v)` | ...in a few words, for a table's cell: "every barrel pays", "first barrel loses 1.7%", "past the city's petrol, loses 0.7%". |
 | 1351 | 6 | `public double runUsed()` | The most of nameplate the run used over the last IDLE_MONTHS months; NaN until it has run that long (THE RUN: what the spare is read off). |
 
-### THE SPREAD PLANNER (0.7.82, batch O5; spec-oil 2.4) (lines 1358-2001)
+### THE SPREAD PLANNER (0.7.82, batch O5; spec-oil 2.4) (lines 1358-2002)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -296,15 +296,15 @@
 | 1960 | 8 | `long crudeUnitsOnSite()` | The crude units on site, anyone's order (R3). |
 | 1970 | 3 | `public SpreadPlanner.Candidate appraise(BuildingsTemplate t, BusinessInvestment plans)` | One building of the refiners' weighed now (THE SPREAD PLANNER), at this month's outlook and the game's gates. |
 | 1975 | 8 | `public SpreadPlanner.Candidate appraise(NewUnit own, BusinessInvestment plans)` | ...for one new building already resolved (QN1): its own crude and running costs weighed at the same outlook. |
-| 1992 | 9 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans)` | What one more building of the refiners' would earn its owner a month (THE SPREAD PLANNER): a conversion unit's earnings on the feed it would find, and a crude unit's share of its package's earnings by cost - what Game... |
+| 1992 | 10 | `protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order)` | What one more building of the refiners' would earn its owner a month (THE SPREAD PLANNER): a conversion unit's earnings on the feed it would find, and a crude unit's share of its package's earnings by cost - what Game... |
 
-### idle, then shed (lines 2002-2054)
+### idle, then shed (lines 2003-2055)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2005 | 9 | `private void noteIdleUnits()` | The month's end for the units: each kind standing counted idle (no feed in the month's flow) or working. |
-| 2016 | 8 | `public double idleFeed()` | Litres a month the kinds idle long enough to shed would take: their units standing. |
-| 2026 | 1 | `public int idleMonths(RefineryFlow.Kind k)` | Months a kind of unit has stood idle running (extras idleMonths.<KIND>). |
-| 2030 | 5 | `public boolean mayRetire(BuildingsTemplate t)` | A conversion unit only once its kind has stood idle long enough; a crude unit only while no kind has (THE SPREAD PLANNER); a Tank Farm never (it makes nothing either rule could measure, and neither sold one). |
-| 2048 | 6 | `public double[] retirementDemandAndCapacity(Game game)` | The spare-capacity rule's measure: {0, the idle kinds' feed} while a kind stands idle long enough to shed - and otherwise, since 0.7.105 (THE RUN), {what the run used, the crude units' nameplate} in tonnes once the ru... |
+| 2006 | 9 | `private void noteIdleUnits()` | The month's end for the units: each kind standing counted idle (no feed in the month's flow) or working. |
+| 2017 | 8 | `public double idleFeed()` | Litres a month the kinds idle long enough to shed would take: their units standing. |
+| 2027 | 1 | `public int idleMonths(RefineryFlow.Kind k)` | Months a kind of unit has stood idle running (extras idleMonths.<KIND>). |
+| 2031 | 5 | `public boolean mayRetire(BuildingsTemplate t)` | A conversion unit only once its kind has stood idle long enough; a crude unit only while no kind has (THE SPREAD PLANNER); a Tank Farm never (it makes nothing either rule could measure, and neither sold one). |
+| 2049 | 6 | `public double[] retirementDemandAndCapacity(Game game)` | The spare-capacity rule's measure: {0, the idle kinds' feed} while a kind stands idle long enough to shed - and otherwise, since 0.7.105 (THE RUN), {what the run used, the crude units' nameplate} in tonnes once the ru... |
 

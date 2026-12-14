@@ -1,4 +1,4 @@
-# CreditCrunchCheck.java - 1,264 lines · 34 methods · 20 constants · harnesses
+# CreditCrunchCheck.java - 1,268 lines · 34 methods · 20 constants · harnesses
 
 `ham/citybuildersim/CreditCrunchCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      WATCH is one the bank was short for the landlords' order, and once the
 > ... (15 more lines in the source)
 
-**Uses:** [Game](Game.md) (46), [Bank](Bank.md) (43), [LongPlaytest](LongPlaytest.md) (35), [MoneyAudit](MoneyAudit.md) (23), [BusinessDebtManager](BusinessDebtManager.md) (22), [Equity](Equity.md) (21), [Mortgage](Mortgage.md) (20), [BuildingsTemplate](BuildingsTemplate.md) (15), [GameFiles](GameFiles.md) (6), [FamilyModel](FamilyModel.md) (5), [TreasuryFund](TreasuryFund.md) (4), [BankRules](BankRules.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [DebtManager](DebtManager.md) (3), [LandParcel](LandParcel.md) (2), [EconomyManager](EconomyManager.md) (2), [Sectors](Sectors.md) (1), [BuildingManager](BuildingManager.md) (1), [HousingMarket](HousingMarket.md) (1), [Household](Household.md) (1), [Exchange](Exchange.md) (1), [Investor](Investor.md) (1), [Founding](Founding.md) (1)
+**Uses:** [Game](Game.md) (46), [Bank](Bank.md) (43), [LongPlaytest](LongPlaytest.md) (35), [MoneyAudit](MoneyAudit.md) (23), [BusinessDebtManager](BusinessDebtManager.md) (22), [Equity](Equity.md) (21), [Mortgage](Mortgage.md) (20), [BuildingsTemplate](BuildingsTemplate.md) (15), [GameFiles](GameFiles.md) (6), [FamilyModel](FamilyModel.md) (5), [TreasuryFund](TreasuryFund.md) (4), [BankRules](BankRules.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [DebtManager](DebtManager.md) (3), [LandParcel](LandParcel.md) (2), [HousingMarket](HousingMarket.md) (2), [EconomyManager](EconomyManager.md) (2), [Sectors](Sectors.md) (1), [BuildingManager](BuildingManager.md) (1), [Household](Household.md) (1), [Exchange](Exchange.md) (1), [Investor](Investor.md) (1), [Founding](Founding.md) (1)
 
 ## Sections
 
@@ -73,7 +73,7 @@
 | 180 | 1. THE DOOR'S CAPITAL TEST, ASKED FIRST - a desk and a bank by hand |
 | 422 | 2-3. A PLAYED CITY, ITS BANK HELD IN ITS BAND |
 | 797 | 4. AN ORDER THE OWNERS' ISSUE FALLS SHORT OF - caused at TO |
-| 1174 | THE FOUNDING AND THE RHYTHM - the ensemble's foundAndPlay(), as |
+| 1178 | THE FOUNDING AND THE RHYTHM - the ensemble's foundAndPlay(), as |
 
 ## Constants
 
@@ -119,13 +119,13 @@
 | 619 | `static int tenantMonths` | The months' take-home given so far; whether a qualified order has met the bank's want of capital, in the month and yet. |
 | 620 | `static boolean qualifiedThisMonth, qualifiedYet` |  |
 | 838 | `static GameFiles crunchFiles` | The played crunch's scratch files, where section 4 saves the city its twin is loaded from (MED2). |
-| 1180 | `static boolean stuck` |  |
+| 1184 | `static boolean stuck` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 87 | 1178 | **type** `public final class CreditCrunchCheck` | A credit crunch and the city's homes (MC1, 2026-11-20): a bank whose leverage ratio binds, standing in its band between its leverage minimum and its target, the landlords' insured mortgages refused at its door for its... |
+| 87 | 1182 | **type** `public final class CreditCrunchCheck` | A credit crunch and the city's homes (MC1, 2026-11-20): a bank whose leverage ratio binds, standing in its band between its leverage minimum and its target, the landlords' insured mortgages refused at its door for its... |
 | 94 | 4 | `static void check(String label, boolean ok)` |  |
 | 99 | 10 | `public static void main(String[] args) throws Exception` |  |
 | 111 | 68 | `static void theSavedDialRescues() throws Exception` | The saved leverage dial's two bounds: the native exit proves the quote, without copying its algebra. |
@@ -159,7 +159,7 @@
 | 637 | 4 | `static void giveTakeHome(Game g)` | Every household given a month's take-home: how fundTheTenants() and section 4's order (MED2) fund the tenants. |
 | 642 | 154 | `static void thePlayedCrunch() throws Exception` |  |
 
-### 4. AN ORDER THE OWNERS' ISSUE FALLS SHORT OF - caused at TO (lines 797-1173)
+### 4. AN ORDER THE OWNERS' ISSUE FALLS SHORT OF - caused at TO (lines 797-1177)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -167,18 +167,18 @@
 | 846 | 18 | `static long passesOnATwin(Game g, BuildingsTemplate block) throws Exception` | What passesAtTheFloor() reads on a twin of the city (MED2): saved, loaded, its vacant doors retired, its yard emptied and its land refreshed as section 4 does before the order, so the city itself is left as it was. |
 | 866 | 13 | `static long retireVacant(Game g)` | Every home the landlords may retire, retired, its ground released: the doors it removed (section 4's replacement demand). |
 | 881 | 1 | `static double held(EconomyManager em)` | The till and the dollars abroad of the landlords, what the order's own funds are read from (section 4). |
-| 884 | 8 | `static long lenderPasses(Game g, BuildingsTemplate block, double cash) throws Exception` | How many of ORDER the lender's own test passes now, read and not asked: Game.lenderReads(), as consider() reads it, at this cash. |
-| 909 | 176 | `static void theShortIssue(Game g) throws Exception` | Since FB15 the played crunch asks for one block at a time while the bank is short, and an order of one has no half to trim to: the door's trim for the capital where the owners' issue fell short (MC1, HN1) would be wat... |
-| 1087 | 53 | `static void ownersBuyBankCapital(Game g) throws Exception` | Owners commit one native offering budget to bank shares before the landlords ask; cash, shares and basis all settle. |
-| 1142 | 8 | `static double bookOfferPrice(Game g) throws Exception` | The bank's offer price off its book, as Equity.offer() prices a listing with no market price: Equity.priceOf() on the bank's equity, at the world's base rate (Game.capitaliseBank()). |
-| 1152 | 12 | `static void strikeTheRule(Game g) throws Exception` | The desks' capital rule struck from the bank as it stands, by the calls Game.startOfMonthUpdate() makes (strikeBankBonds() is its own). |
-| 1166 | 3 | `static double door(Game g, BuildingsTemplate t, long n)` | What buildFor() charges for n: the builders' quote and the ground at its zone's price (Game.doorPriceOf() since FB15). |
-| 1170 | 3 | `static boolean ground(Game g, BuildingsTemplate t, long n)` |  |
+| 884 | 12 | `static long lenderPasses(Game g, BuildingsTemplate block, double cash) throws Exception` | How many of ORDER the lender's own test passes now, read and not asked: Game.lenderReads(), as consider() reads it, at this cash. |
+| 913 | 176 | `static void theShortIssue(Game g) throws Exception` | Since FB15 the played crunch asks for one block at a time while the bank is short, and an order of one has no half to trim to: the door's trim for the capital where the owners' issue fell short (MC1, HN1) would be wat... |
+| 1091 | 53 | `static void ownersBuyBankCapital(Game g) throws Exception` | Owners commit one native offering budget to bank shares before the landlords ask; cash, shares and basis all settle. |
+| 1146 | 8 | `static double bookOfferPrice(Game g) throws Exception` | The bank's offer price off its book, as Equity.offer() prices a listing with no market price: Equity.priceOf() on the bank's equity, at the world's base rate (Game.capitaliseBank()). |
+| 1156 | 12 | `static void strikeTheRule(Game g) throws Exception` | The desks' capital rule struck from the bank as it stands, by the calls Game.startOfMonthUpdate() makes (strikeBankBonds() is its own). |
+| 1170 | 3 | `static double door(Game g, BuildingsTemplate t, long n)` | What buildFor() charges for n: the builders' quote and the ground at its zone's price (Game.doorPriceOf() since FB15). |
+| 1174 | 3 | `static boolean ground(Game g, BuildingsTemplate t, long n)` |  |
 
-### THE FOUNDING AND THE RHYTHM - the ensemble's foundAndPlay(), as (lines 1174-1264)
+### THE FOUNDING AND THE RHYTHM - the ensemble's foundAndPlay(), as (lines 1178-1268)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1182 | 12 | `static void run(Game g, int months, Runnable after, Runnable before)` |  |
-| 1195 | 69 | `static void foundAndPlay(Game g, Runnable after, Runnable before)` |  |
+| 1186 | 12 | `static void run(Game g, int months, Runnable after, Runnable before)` |  |
+| 1199 | 69 | `static void foundAndPlay(Game g, Runnable after, Runnable before)` |  |
 

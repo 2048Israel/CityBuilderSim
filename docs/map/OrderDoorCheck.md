@@ -1,6 +1,6 @@
 # OrderDoorCheck.java - 644 lines · 24 methods · 12 constants · harnesses
 
-`ham/citybuildersim/OrderDoorCheck.java` - generated 2026-12-13 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/OrderDoorCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > An order at the door (FB15, 2026-11-20): a landlord's order sized, and its
 > owners asked, at the price buildFor() charges; a project's order the lender
@@ -55,7 +55,7 @@
 
 **Uses:** [Game](Game.md) (44), [LongPlaytest](LongPlaytest.md) (42), [BuildingsTemplate](BuildingsTemplate.md) (16), [BusinessInvestment](BusinessInvestment.md) (14), [Mortgage](Mortgage.md) (14), [Equity](Equity.md) (7), [EconomyManager](EconomyManager.md) (6), [BusinessDebtManager](BusinessDebtManager.md) (6), [GameFiles](GameFiles.md) (5), [HouseholdBalance](HouseholdBalance.md) (4), [Household](Household.md) (3), [GoodsMarket](GoodsMarket.md) (3), [Good](Good.md) (3), [LandManager](LandManager.md) (2), [SubstationCheck](SubstationCheck.md) (2), [DebtManager](DebtManager.md) (2), [TreasuryFund](TreasuryFund.md) (2), [Sectors](Sectors.md) (1), [SectorBooks](SectorBooks.md) (1), [Investor](Investor.md) (1), [InvestCheck](InvestCheck.md) (1), [BuildingManager](BuildingManager.md) (1), [Fitout](Fitout.md) (1), [Zoning](Zoning.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [Founding](Founding.md) (1), [LandParcel](LandParcel.md) (1)
 
-**Used by (5):** [AgricultureCheck](AgricultureCheck.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [CreditCheck](CreditCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [InvestCheck](InvestCheck.md)
+**Used by (6):** [AgricultureCheck](AgricultureCheck.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [CreditCheck](CreditCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [InvestCheck](InvestCheck.md), [OpeningOrderCheck](OpeningOrderCheck.md)
 
 ## Sections
 

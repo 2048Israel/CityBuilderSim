@@ -6,7 +6,7 @@
 
 **Uses:** [BuildingsTemplate](BuildingsTemplate.md) (25), [BuildingType](BuildingType.md) (16), [Sector](Sector.md) (7), [Traffic](Traffic.md) (4), [UtilitiesHandler](UtilitiesHandler.md) (3), [InfrastructureManager](InfrastructureManager.md) (3), [BuildingManager](BuildingManager.md) (2), [Sectors](Sectors.md) (1), [Substations](Substations.md) (1), [Good](Good.md) (1)
 
-**Used by (15):** [AshbourneCheck](AshbourneCheck.md), [BuildAdviceCheck](BuildAdviceCheck.md), [Freight](Freight.md), [FreightView](FreightView.md), [Game](Game.md), [NewGameCheck](NewGameCheck.md), [NewUnitCheck](NewUnitCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [ReadPathCheck](ReadPathCheck.md), [ServicesScreen](ServicesScreen.md), [SimulationEngine](SimulationEngine.md), [SubstationCheck](SubstationCheck.md), [WaterCheck](WaterCheck.md), [WaterFirstCheck](WaterFirstCheck.md), [WaterStaffCheck](WaterStaffCheck.md)
+**Used by (16):** [AshbourneCheck](AshbourneCheck.md), [BuildAdviceCheck](BuildAdviceCheck.md), [FleetOrderSweepCheck](FleetOrderSweepCheck.md), [Freight](Freight.md), [FreightView](FreightView.md), [Game](Game.md), [NewGameCheck](NewGameCheck.md), [NewUnitCheck](NewUnitCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [ReadPathCheck](ReadPathCheck.md), [ServicesScreen](ServicesScreen.md), [SimulationEngine](SimulationEngine.md), [SubstationCheck](SubstationCheck.md), [WaterCheck](WaterCheck.md), [WaterFirstCheck](WaterFirstCheck.md), [WaterStaffCheck](WaterStaffCheck.md)
 
 ## Fields (state)
 

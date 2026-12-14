@@ -1,4 +1,4 @@
-# Restaurants.java - 533 lines · 25 methods · 6 constants · sectors
+# Restaurants.java - 534 lines · 25 methods · 6 constants · sectors
 
 `ham/citybuildersim/sectors/Restaurants.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -53,7 +53,7 @@
 > groceries are in person-months, and reading one as the other is how a Diner
 > would look ninety times the business it is.
 
-**Uses:** [Good](Good.md) (12), [BusinessInvestment](BusinessInvestment.md) (10), [Retail](Retail.md) (3), [Markets](Markets.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [Trade](Trade.md) (2), [Game](Game.md) (2), [SectorStatements](SectorStatements.md) (2), [Formats](Formats.md) (2), [Sector](Sector.md) (1), [BuildingType](BuildingType.md) (1), [NewUnit](NewUnit.md) (1)
+**Uses:** [Good](Good.md) (12), [BusinessInvestment](BusinessInvestment.md) (12), [Retail](Retail.md) (3), [Markets](Markets.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [Trade](Trade.md) (2), [Game](Game.md) (2), [SectorStatements](SectorStatements.md) (2), [Formats](Formats.md) (2), [Sector](Sector.md) (1), [BuildingType](BuildingType.md) (1), [NewUnit](NewUnit.md) (1)
 
 **Used by (8):** [Game](Game.md), [HouseholdBalance](HouseholdBalance.md), [InvestCheck](InvestCheck.md), [LongPlaytest](LongPlaytest.md), [LuxuryCounter](LuxuryCounter.md), [RestaurantsCheck](RestaurantsCheck.md), [SectorScreen](SectorScreen.md), [Sectors](Sectors.md)
 
@@ -65,8 +65,8 @@
 | 91 | THE MARGIN, AND WHY ITS FLOOR IS SO MUCH HIGHER THAN A BOUTIQUE'S |
 | 188 | THE SALE |
 | 358 | PLANNING - the queue at a door that is not there |
-| 457 | THE SCREEN |
-| 508 | SAVE, RESET (0.7.43) |
+| 458 | THE SCREEN |
+| 509 | SAVE, RESET (0.7.43) |
 
 ## Constants
 
@@ -92,7 +92,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 69 | 465 | **type** `public class Restaurants extends Sector` | The kitchens. |
+| 69 | 466 | **type** `public class Restaurants extends Sector` | The kitchens. |
 
 ### WHAT A MEAL IS, AS A SHARE OF A MONTH OF EATING (lines 71-90)
 
@@ -123,26 +123,26 @@
 | 303 | 23 | `public double serve(Markets markets, double meals)` | ...and serves what the tables and the larder can actually get through. |
 | 337 | 20 | `protected double recentUse(Good g)` | What to restock against, the month-one fallback included. |
 
-### PLANNING - the queue at a door that is not there (lines 358-456)
+### PLANNING - the queue at a door that is not there (lines 358-457)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 372 | 57 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` | Builds against the diners who CAME, not against a sales record. |
-| 444 | 12 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans)` | What one more kitchen would earn a month. |
+| 444 | 13 | `protected double openingProfit(NewUnit u, BusinessInvestment plans, BusinessInvestment.OpeningOrder order)` | What one more kitchen would earn a month. |
 
-### THE SCREEN (lines 457-507)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 463 | 1 | `public ham.citybuildersim.SectorStatements.Format statementFormat()` | Its formal statements' format (0.7.74, spec-sector-statements 4.6): a merchant, whose middle line is its gross margin. |
-| 466 | 1 | `public boolean hasPlantBlock()` |  |
-| 469 | 39 | `public List<Line> ownLines(Game game)` |  |
-
-### SAVE, RESET (0.7.43) (lines 508-533)
+### THE SCREEN (lines 458-508)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 514 | 4 | `protected void saveExtras(Map<String, Double> extras)` | The charged margin, which next month's strike moves from; not written while it is NaN (a fresh sector), since a save carries no NaN. |
-| 521 | 6 | `protected void restoreExtras(Map<String, Double> extras)` | A save from before 0.7.43 has none, and the first strike opens at its target. |
-| 529 | 4 | `protected void resetExtras()` |  |
+| 464 | 1 | `public ham.citybuildersim.SectorStatements.Format statementFormat()` | Its formal statements' format (0.7.74, spec-sector-statements 4.6): a merchant, whose middle line is its gross margin. |
+| 467 | 1 | `public boolean hasPlantBlock()` |  |
+| 470 | 39 | `public List<Line> ownLines(Game game)` |  |
+
+### SAVE, RESET (0.7.43) (lines 509-534)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 515 | 4 | `protected void saveExtras(Map<String, Double> extras)` | The charged margin, which next month's strike moves from; not written while it is NaN (a fresh sector), since a save carries no NaN. |
+| 522 | 6 | `protected void restoreExtras(Map<String, Double> extras)` | A save from before 0.7.43 has none, and the first strike opens at its target. |
+| 530 | 4 | `protected void resetExtras()` |  |
 
