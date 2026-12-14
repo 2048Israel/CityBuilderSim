@@ -735,3 +735,39 @@ without keep (the game's window). Not shown red: the screens' list listener (a d
 bench), and the frame in the bench's resize (its stage has none).
 
 smallWindows is 8.1 s on the laptop with these, against 8.2 s without them.
+
+## Review 12 (REV-TOUR2 delta 12 on f1ecdbbcf): FIX, 1 P1 + 2 P2, all in LeastWindow
+
+1. [x] P1 the least no longer climbs as the window grows to it. The frame was read as the stage less its scene, in the
+   stage's own width listener: the stage's width changes at once, the scene's after the native window, so each read took
+   the growth for frame and asked for a frame more, up to the screen's edge.
+   - frameOf(stage) reads the frame from where the scene lies in the window: its left edge twice across, its top and that
+     edge down. On this laptop's Windows at 125% that is 14.4 x 37.6, the stage less its scene to the digit. The offset
+     holds while the window is resized and is read once per decoration state: LeastWindow listens to the scene's x and y,
+     no longer to its size.
+   - apply is guarded against re-entry: a change its own setting makes (the window grown to its least) is read once after
+     it, never inside it.
+2. [x] P2 leastFollows sets the scale to 1 before its first row, so a stage made on a 200% screen sees the step to 200%,
+   and its rooms carry a 16 x 39 frame over frameOf's. Its steps run one at a time, each after a pulse has resized the
+   scene to the stage. Shrunk to its least on a 960 x 492 screen and moved back onto 1366 x 720, the window grows once, to
+   976 x 579 (992 x 666 with the frame read as the stage less its scene). Shrunk again, it is rescaled to 2 onto
+   1920 x 1032, so that step must read a new room, then to 1. Last, shrunk again and moved back with its room read
+   mid-change on purpose: read twice, the least short of the screen's edge.
+3. [x] P2 the clamp is rounded down. cap(visual, scale) takes the work area as the fewest physical px a length JavaFX
+   rounded up or to the nearest can stand for, then the whole logical px inside them; least's physical px are what Stage
+   sends (the logical px rounded up, then scaled and rounded up). The table adds a work area of 1366 x 820 px at 150%,
+   given as 911 x 547 and as its fractions: 910 x 546 (1365 x 819 px) in both, where it was 911 x 547 (1367 x 821 px). An
+   exact work area may lose a logical px: 1920 x 1080 at 200% is 959 x 491.
+
+The table's rule now: the scene and its frame where the work area holds them, else within 2 logical px of that area,
+never past it in logical px or in the physical px Stage sends.
+
+Red by one-site mutations, each alone (the file copied, javac apart, smallWindows by a driver): frameOf as the stage less
+its scene (the window grown once: 992 x 666), apply unguarded (the room read mid-change, the least raised to 1366, the
+screen's edge), cap giving the visual length back (the two rounded rows, past the work area). Review 11's seven again on
+this code, each red: the scale listeners gone (the rescale to 200%, which delta 12's order now proves, and the re-send),
+the re-send gone, the x listener gone (the moves), the width's clamp gone and the frame left out (the table each),
+holding's first screen touched, and UserInterface without keep. Not shown red: the screens' list listener, fair on a
+fixed display.
+
+smallWindows is 7.9 s on the laptop, against 8.1 s at review 11.

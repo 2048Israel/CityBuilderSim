@@ -31,7 +31,7 @@ checks, on 0.9.336; review 8 took the replay out for eight clicks on the ring's 
 the laptop), 178 s on the box beside 26 picked checks; review 10's walk in resizedWalk (the least window and three
 more, automatic building off and on, 64 cards pressed by coordinates: 8 s on the laptop, replacing review 9's
 four-window walk of about 19 s; review 11's checks of the window's least, a table and a stage of their own, add
-milliseconds). Laptop on main 89589fa9c: DemoCapCheck
+milliseconds; review 12's steps apart, a pulse each, leave smallWindows at 7.9 s on the laptop). Laptop on main 89589fa9c: DemoCapCheck
 115 s on main, 117 s here. No harness added.
 
 ## pending
