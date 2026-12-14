@@ -1,4 +1,4 @@
-# BorrowScreenCheck.java - 849 lines · 34 methods · 4 constants · harnesses
+# BorrowScreenCheck.java - 865 lines · 34 methods · 4 constants · harnesses
 
 `ham/citybuildersim/BorrowScreenCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -47,13 +47,13 @@
 >  10. THE PRESS AT SPEED. The window's own clock at 10x, 20x and 50x, the mouse down on Borrow and up again: no month lands between them,
 >      a press books nothing only where today's quote is past the tolerance of the one drawn, and most book.
 >  11. A REFORM DROPS THE MONEY TYPED and not yet sent, each draft on a line of its own: Borrow's, Trade's, a staged lever, the fund's
->      transfer, ticket and loans, and a buyback's face (REV-CUR1 13, delta 2 4).
+>      transfer, ticket and loans, and a buyback's face (REV-CUR1 13, delta 2 4); another nation's drop alone keeps them (delta 3, A).
 >  12. A STAGED PEG HELD DOWN lands no month until it is let go, as Borrow does (REV-CUR1 delta 2, 5).
 >  13. A REFORM UNDER A HELD PRESS refuses what was drawn in the old money (REV-CUR1 delta 3, A): the book's and the console's Buy back
 >      buy nothing and the inbox says why, the fund's Place it places nothing, the peg's step stages nothing (the last two doing their
 >      work when pressed in the money they were drawn in); and a focused buyback box holds none of the old digits.
 
-**Uses:** [Borrowing](Borrowing.md) (63), [BorrowBench](BorrowBench.md) (53), [BorrowCheck](BorrowCheck.md) (35), [DebtQuote](DebtQuote.md) (13), [FollowBench](FollowBench.md) (7), [Debt](Debt.md) (6), [ForeignAccounts](ForeignAccounts.md) (4), [Auction](Auction.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [FrameBench](FrameBench.md) (1), [Game](Game.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [DebtMoneysCheck](DebtMoneysCheck.md) (1), [Founding](Founding.md) (1), [EdgeBench](EdgeBench.md) (1), [BookDesk](BookDesk.md) (1), [Buyback](Buyback.md) (1), [Inbox](Inbox.md) (1)
+**Uses:** [Borrowing](Borrowing.md) (63), [BorrowBench](BorrowBench.md) (56), [BorrowCheck](BorrowCheck.md) (35), [DebtQuote](DebtQuote.md) (13), [FollowBench](FollowBench.md) (7), [Debt](Debt.md) (6), [ForeignAccounts](ForeignAccounts.md) (4), [Auction](Auction.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [FrameBench](FrameBench.md) (1), [Game](Game.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [DebtMoneysCheck](DebtMoneysCheck.md) (1), [Founding](Founding.md) (1), [EdgeBench](EdgeBench.md) (1), [BookDesk](BookDesk.md) (1), [Buyback](Buyback.md) (1), [Inbox](Inbox.md) (1)
 
 ## Sections
 
@@ -63,7 +63,7 @@
 | 219 | · 2. the button books what is shown |
 | 338 | · the press at speed |
 | 379 | · what stands where |
-| 759 | · 13. a reform under a held press (REV-CUR1 delta 3, A) |
+| 775 | · 13. a reform under a held press (REV-CUR1 delta 3, A) |
 
 ## Constants
 
@@ -88,7 +88,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 68 | 782 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
+| 68 | 798 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
 | 76 | 4 | `static void check(String label, boolean ok)` |  |
 | 81 | 4 | `static void check(String label, boolean ok, String said)` |  |
 | 86 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -130,7 +130,7 @@
 |---:|---:|---|---|
 | 345 | 33 | `static void atSpeed(On on, double speed, int book) throws Exception` | Presses at a speed: at least `book` of them must book, and one that does not must have been past the tolerance, as BorrowCheck works it out. |
 
-### what stands where (lines 379-758)
+### what stands where (lines 379-774)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -138,18 +138,18 @@
 | 385 | 3 | `static boolean apart(double[] a, double[] c)` |  |
 | 389 | 1 | `static String box(double[] d)` |  |
 | 391 | 33 | `static void stands(String at) throws Exception` |  |
-| 426 | 332 | `static void run() throws Exception` | Every check, in the order the header lists them. |
+| 426 | 348 | `static void run() throws Exception` | Every check, in the order the header lists them. |
 
-### 13. a reform under a held press (REV-CUR1 delta 3, A) (lines 759-849)
+### 13. a reform under a held press (REV-CUR1 delta 3, A) (lines 775-865)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 762 | 12 | `static Debt takable()` | The line the treasury could buy most of at rest, as FinancesPanelCheck picks it. |
-| 776 | 1 | `static long boughtBack()` | The buybacks the decision log holds. |
-| 779 | 1 | `static boolean refused()` | Whether the inbox says the money was reformed under a press. |
-| 781 | 1 | **type** `interface Held` |  |
-| 781 | 1 | `int[] run() throws Exception` _(in BorrowScreenCheck.Held)_ |  |
-| 784 | 6 | `static int[] across(Held press) throws Exception` | A press held while the next month's real reform lands (one zero off the city's money, Game.reformTheMoneysNextMonthForTest()). |
-| 791 | 1 | `static boolean reformed(int[] held)` |  |
-| 793 | 56 | `static void heldAcrossReform() throws Exception` |  |
+| 778 | 12 | `static Debt takable()` | The line the treasury could buy most of at rest, as FinancesPanelCheck picks it. |
+| 792 | 1 | `static long boughtBack()` | The buybacks the decision log holds. |
+| 795 | 1 | `static boolean refused()` | Whether the inbox says the money was reformed under a press. |
+| 797 | 1 | **type** `interface Held` |  |
+| 797 | 1 | `int[] run() throws Exception` _(in BorrowScreenCheck.Held)_ |  |
+| 800 | 6 | `static int[] across(Held press) throws Exception` | A press held while the next month's real reform lands (one zero off the city's money, Game.reformTheMoneysNextMonthForTest()). |
+| 807 | 1 | `static boolean reformed(int[] held)` |  |
+| 809 | 56 | `static void heldAcrossReform() throws Exception` |  |
 

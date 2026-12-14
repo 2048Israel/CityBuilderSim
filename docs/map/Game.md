@@ -1,4 +1,4 @@
-# Game.java - 25,503 lines · 1172 methods · 38 constants · model
+# Game.java - 25,512 lines · 1173 methods · 38 constants · model
 
 `ham/citybuildersim/Game.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -497,13 +497,14 @@
 | 25436 | `private boolean forcedReform` |  |
 | 25439 | `private boolean moneysReforming` | The automatic reform is under way: it raised the money's epoch itself, so reformCurrency() does not raise it twice. |
 | 25446 | `private MoneyReform moneyReform` | The automatic reform's switch and every foreign money's unit (MoneyReform). |
-| 25496 | `private int cityZerosForTest` |  |
+| 25504 | `private int cityZerosForTest` |  |
+| 25505 | `private java.util.Map<String, Double> levelsForTest` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 20 | 25479 | **type** `public class Game` |  |
+| 20 | 25488 | **type** `public class Game` |  |
 | 72 | 1 | `public DecisionLog getDecisions()` | The player's decisions, oldest first (0.7.23): what the chart's flags are drawn from. |
 | 83 | 1 | `public AutoBuilder getAutoBuilder()` | Automatic building (0.7.73): its settings, its log and its last pass. |
 | 95 | 1 | `public StrategicReserve getReserve()` | The city's strategic reserve (0.7.85). |
@@ -2179,11 +2180,12 @@
 | 25181 | 239 | `public boolean reformCurrency(double factor)` | Lops zeros off the currency: one new dollar for `factor` old ones. |
 | 25431 | 4 | `boolean reformCurrencyForTest(double factor)` | The reform without the player's eligibility gates (price level and dated Bank of Canada), for a harness. |
 
-### THE MONEYS REFORM THEMSELVES (CUR1, Jerus 2026-12-13, desk chat) (lines 25441-25503)
+### THE MONEYS REFORM THEMSELVES (CUR1, Jerus 2026-12-13, desk chat) (lines 25441-25512)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 25448 | 1 | `public MoneyReform getMoneyReform()` |  |
-| 25461 | 31 | `private void reformTheMoneys()` | The moneys' own reform, at the start of a month (nextMonth). |
-| 25494 | 1 | `void reformTheMoneysNextMonthForTest(int cityZeros)` | The next month's start as a shared date with the city dropping this many zeros, for DenominationCheck's skip across it (the count is MoneyReformCheck's). |
+| 25461 | 33 | `private void reformTheMoneys()` | The moneys' own reform, at the start of a month (nextMonth). |
+| 25496 | 1 | `void reformTheMoneysNextMonthForTest(int cityZeros)` | The next month's start as a shared date with the city dropping this many zeros, for DenominationCheck's skip across it (the count is MoneyReformCheck's). |
+| 25499 | 4 | `void reformTheMoneysNextMonthForTest(int cityZeros, java.util.Map<String, Double> levels)` | The same, with these moneys' prices against their founding's in place of the world's, for MoneyReformCheck's foreign drop alone. |
 
