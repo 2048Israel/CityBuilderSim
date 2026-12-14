@@ -16,4 +16,6 @@ homes' power tariff (the rate case heard on the reform's month read the plants' 
 surplus grant), money typed and not sent, a skip's report and a replayed month were each left in the old money; the history keeps
 every figure on the founding grid, and a rate never records as nought. From its second review: the treasury's advances, the
 smallest issue's floor and a burial's month of saving (each ten times too high after a one-zero reform), the builder's log, a loan
-abroad's log line and the Land office's parts; the currency foot's apply button holds the clock while it is down, as Borrow's.
+abroad's log line and the Land office's parts; the currency foot's apply button holds the clock while it is down, as Borrow's. From its third
+review: a press held while the money reforms is refused, with a line in the inbox, never sent in the old money; a focused box
+lets go of its old digits; the month's subsidies and repairs and the auction tally's faces follow the reform.

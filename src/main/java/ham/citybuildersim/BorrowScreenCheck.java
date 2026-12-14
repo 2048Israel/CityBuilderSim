@@ -835,7 +835,9 @@ public class BorrowScreenCheck {
         b.currencyPage();
         check("fixture: pressed in the money it was drawn in, the step stages the peg", b.pegStep() && b.pegStaged(), String.valueOf(g.getForeignAccounts().getRegime()));
 
-        b.bookBuyback(takable());
+        Debt last = takable();
+        if (last == null) { check("fixture: a line left to buy back for the focused box", false); return; }
+        b.bookBuyback(last);
         b.typeFace("123");
         check("fixture: the buyback's face typed in its box, and the box focused", b.faceFocused() && "123".equals(b.faceBox()), b.faceBox());
         g.reformTheMoneysNextMonthForTest(1);

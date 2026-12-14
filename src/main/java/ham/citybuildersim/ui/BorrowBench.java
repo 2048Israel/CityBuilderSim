@@ -480,6 +480,7 @@ public final class BorrowBench {
     public void typeFace(String words) throws Exception {
         act(() -> {
             TextField f = ui.financesScreen.closeFaceField;
+            if (f == null) return;   // no ticket drawn: the check's fixture line says so
             f.requestFocus();
             f.setText(words);
         });

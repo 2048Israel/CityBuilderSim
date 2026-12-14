@@ -4477,6 +4477,7 @@ public class SaveFileCheck {
             named("the purchase harness counts field-site rebuilds, and the load rebuilds again after restoring landmass links", "landManager.unlinkedSiteRefreshes");
             named("the purchase harness counts hydro-site recounts, and the load recounts the restored land in one pass", "landManager.hydro.recounts");
             named("the reserve's price, struck again as a reserve is set (Game.setFarmlandReserve())", "economyManager.zoning.farmlandShare");
+            named("the money a screen's presses were drawn in: a loaded city is drawn afresh, nothing pressed before the load (REV-CUR1 delta 3, A)", "moneyEpoch");
         }
 
         /** The founding constants a load divides by the unit (seedConstants()) where the reform multiplied the live city's by its scale: a rounding step apart in a reformed city, at any month. */

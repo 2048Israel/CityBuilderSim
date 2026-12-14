@@ -1,4 +1,4 @@
-# BorrowScreenCheck.java - 847 lines · 34 methods · 4 constants · harnesses
+# BorrowScreenCheck.java - 849 lines · 34 methods · 4 constants · harnesses
 
 `ham/citybuildersim/BorrowScreenCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -53,7 +53,7 @@
 >      buy nothing and the inbox says why, the fund's Place it places nothing, the peg's step stages nothing (the last two doing their
 >      work when pressed in the money they were drawn in); and a focused buyback box holds none of the old digits.
 
-**Uses:** [Borrowing](Borrowing.md) (63), [BorrowBench](BorrowBench.md) (53), [BorrowCheck](BorrowCheck.md) (35), [DebtQuote](DebtQuote.md) (13), [FollowBench](FollowBench.md) (7), [Debt](Debt.md) (5), [ForeignAccounts](ForeignAccounts.md) (4), [Auction](Auction.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [FrameBench](FrameBench.md) (1), [Game](Game.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [DebtMoneysCheck](DebtMoneysCheck.md) (1), [Founding](Founding.md) (1), [EdgeBench](EdgeBench.md) (1), [BookDesk](BookDesk.md) (1), [Buyback](Buyback.md) (1), [Inbox](Inbox.md) (1)
+**Uses:** [Borrowing](Borrowing.md) (63), [BorrowBench](BorrowBench.md) (53), [BorrowCheck](BorrowCheck.md) (35), [DebtQuote](DebtQuote.md) (13), [FollowBench](FollowBench.md) (7), [Debt](Debt.md) (6), [ForeignAccounts](ForeignAccounts.md) (4), [Auction](Auction.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [FrameBench](FrameBench.md) (1), [Game](Game.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [DebtMoneysCheck](DebtMoneysCheck.md) (1), [Founding](Founding.md) (1), [EdgeBench](EdgeBench.md) (1), [BookDesk](BookDesk.md) (1), [Buyback](Buyback.md) (1), [Inbox](Inbox.md) (1)
 
 ## Sections
 
@@ -88,7 +88,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 68 | 780 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
+| 68 | 782 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
 | 76 | 4 | `static void check(String label, boolean ok)` |  |
 | 81 | 4 | `static void check(String label, boolean ok, String said)` |  |
 | 86 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -140,7 +140,7 @@
 | 391 | 33 | `static void stands(String at) throws Exception` |  |
 | 426 | 332 | `static void run() throws Exception` | Every check, in the order the header lists them. |
 
-### 13. a reform under a held press (REV-CUR1 delta 3, A) (lines 759-847)
+### 13. a reform under a held press (REV-CUR1 delta 3, A) (lines 759-849)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -151,5 +151,5 @@
 | 781 | 1 | `int[] run() throws Exception` _(in BorrowScreenCheck.Held)_ |  |
 | 784 | 6 | `static int[] across(Held press) throws Exception` | A press held while the next month's real reform lands (one zero off the city's money, Game.reformTheMoneysNextMonthForTest()). |
 | 791 | 1 | `static boolean reformed(int[] held)` |  |
-| 793 | 54 | `static void heldAcrossReform() throws Exception` |  |
+| 793 | 56 | `static void heldAcrossReform() throws Exception` |  |
 
