@@ -50,6 +50,7 @@ final class SavedHistory {
     /** Only scalar metadata and the axis are retained; all observations and table cells are skipped. */
     static final class Metadata {
         String cityId, timelineId, pairToken, sourceHash;
+        String originSourceHash, originSnapshotHash;
         java.util.Map<String, Integer> timelineAncestors = java.util.Map.of();
         Integer cityMonth, lastMonth, latestYear;
         boolean ordered = true, axis;
@@ -137,6 +138,7 @@ final class SavedHistory {
                         && java.util.Objects.equals(cityId, c.cityId) && java.util.Objects.equals(cityId, h.cityId)
                         && owned(c, h)
                         && pairToken.equals(c.pairToken) && pairToken.equals(h.pairToken)
+                        && !(historyHash.equals(c.originSourceHash) && !historyHash.equals(c.originSnapshotHash))
                         && h.endsAt(month) && !h.aheadOf(month);
                 return GameFiles.Result.succeeded(city);
             } catch (IOException | RuntimeException failure) {
@@ -188,6 +190,20 @@ final class SavedHistory {
                         result.timelineAncestors = java.util.Collections.unmodifiableMap(ancestry);
                     }
                     case "savePairToken" -> result.pairToken = json.nextString();
+                    case "historyOrigin" -> {
+                        if (history) json.skipValue();
+                        else {
+                            json.beginObject();
+                            while (json.hasNext()) {
+                                String field = json.nextName();
+                                if (json.peek() == JsonToken.NULL) json.nextNull();
+                                else if (field.equals("sourceHash")) result.originSourceHash = json.nextString();
+                                else if (field.equals("snapshotHash")) result.originSnapshotHash = json.nextString();
+                                else json.skipValue();
+                            }
+                            json.endObject();
+                        }
+                    }
                     case "month" -> {
                         if (!history) result.cityMonth = json.nextInt();
                         else {
@@ -336,10 +352,13 @@ final class SavedHistory {
         }
 
         static Reference capture(Path path, boolean gzip) throws IOException {
+            return capture(path, gzip, GameFiles.fileHash(path));
+        }
+
+        private static Reference capture(Path path, boolean gzip, String hash) throws IOException {
             if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
                     || !Files.isDirectory(path.toAbsolutePath().getParent(), LinkOption.NOFOLLOW_LINKS))
                 throw new IOException("Not a history file: " + path);
-            String hash = GameFiles.fileHash(path);
             String name = path.getFileName().toString();
             if (name.endsWith(".original") && !name.endsWith("." + hash + ".original"))
                 throw new IOException("The history original is damaged: " + path);
@@ -365,6 +384,8 @@ final class SavedHistory {
         }
 
         void verify() throws IOException { resolve(); }
+
+        boolean interpreted() { return interpretation != null; }
 
         Reference withMetadata(Metadata accepted) { return new Reference(path, hash, gzip, accepted, interpretation); }
 
@@ -429,8 +450,12 @@ final class SavedHistory {
         return List.copyOf(paths);
     }
 
-    record Selection(Reference winner, Reference earlier, boolean futureOwn) { }
-    record Recovery(Reference winner, Reference earlier, HistorySave history, Exception sourceProblem, boolean futureOwn) { }
+    record Selection(Reference winner, List<Reference> alternatives, boolean futureOwn) {
+        Reference earlier() { return alternatives.isEmpty() ? null : alternatives.get(0); }
+    }
+    record Recovery(Reference winner, List<Reference> alternatives, HistorySave history, Exception sourceProblem, boolean futureOwn) {
+        Reference earlier() { return alternatives.isEmpty() ? null : alternatives.get(0); }
+    }
 
     static Selection select(GameFiles files, int slot, DataSave city, Reference source) throws IOException {
         return select(files, slot, city, source, city.getMonth());
@@ -442,16 +467,19 @@ final class SavedHistory {
 
     private static Selection select(GameFiles files, int slot, DataSave city, Reference source, int throughMonth,
                                     java.util.Set<Path> excluded) throws IOException {
-        Reference winner = null, earlier = null;
+        Reference winner = null;
+        var alternatives = new java.util.LinkedHashMap<String, Reference>();
         boolean futureOwn = false;
         Metadata useful = null;
         Path sourcePath = files.historyFile(slot).toAbsolutePath().normalize();
-        for (Path candidate : candidates(files, slot, city.getRecordingId())) {
+        List<Path> candidates = candidates(files, slot, city.getRecordingId());
+        java.util.Set<String> oldSchemaHashes = oldSchemaHashes(candidates);
+        for (Path candidate : candidates) {
             if (excluded.contains(candidate.toAbsolutePath().normalize())) continue;
             if (!Files.isRegularFile(candidate, LinkOption.NOFOLLOW_LINKS)) continue;
             try {
                 Reference reference = source != null && candidate.toAbsolutePath().normalize().equals(source.path) ? source
-                        : nativeCandidate(candidate);
+                        : nativeCandidate(candidate, oldSchemaHashes);
                 if (reference == null) continue;
                 Metadata axis = reference.metadata;
                 if (!axis.axis || !axis.ordered) continue;
@@ -463,20 +491,49 @@ final class SavedHistory {
                     Metadata cut = axis.through(acceptedThrough);
                     if (better(cut, useful)) { winner = reference; useful = cut; }
                 }
-                if ((!own || axis.aheadOf(throughMonth) || reference.path.getFileName().toString().contains(".unreadable-history."))
-                        && reference.path.getParent().equals(sourcePath.getParent())
-                        && reference.path.getFileName().toString().startsWith(sourcePath.getFileName().toString())
-                        && (earlier == null || better(axis, earlier.metadata))) earlier = reference;
+                String name = reference.path.getFileName().toString();
+                boolean requested = reference.path.getParent().equals(sourcePath.getParent())
+                        && (name.equals(sourcePath.getFileName().toString())
+                        || name.startsWith(sourcePath.getFileName() + "."));
+                boolean retained = name.endsWith(".original") || name.endsWith(".bak");
+                boolean sameFounding = city.getCityId() != null && city.getCityId().equals(axis.cityId);
+                if ((requested || sameFounding) && (!own || axis.aheadOf(throughMonth) || retained))
+                    alternatives.putIfAbsent(reference.hash, reference);
             } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
         }
-        return new Selection(winner, earlier, futureOwn);
+        return new Selection(winner, orderedAlternatives(alternatives.values()), futureOwn);
     }
 
-    private static Reference nativeCandidate(Path candidate) throws IOException {
+    /** Keep every exact byte generation, with the most complete graph first for the singular compatibility door. */
+    private static List<Reference> orderedAlternatives(java.util.Collection<Reference> references) {
+        var result = new ArrayList<>(references);
+        result.sort((a, b) -> better(a.metadata, b.metadata) ? -1 : better(b.metadata, a.metadata) ? 1 : 0);
+        return List.copyOf(result);
+    }
+
+    /** Index exact old-schema raw digests once; a generation scan must not rescan its directory for every candidate. */
+    private static java.util.Set<String> oldSchemaHashes(List<Path> candidates) throws IOException {
+        var hashes = new java.util.HashSet<String>();
+        var pattern = java.util.regex.Pattern.compile("\\.format-([0-9]+)\\.([0-9a-f]{64})\\.original$");
+        for (Path candidate : candidates) {
+            var recorded = pattern.matcher(candidate.getFileName().toString());
+            if (!recorded.find() || !Files.isRegularFile(candidate, LinkOption.NOFOLLOW_LINKS)) continue;
+            try {
+                if (Integer.parseInt(recorded.group(1)) != SaveConversions.currentFormat()
+                        && recorded.group(2).equals(GameFiles.fileHash(candidate))) hashes.add(recorded.group(2));
+            } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
+        }
+        return hashes;
+    }
+
+    private static Reference nativeCandidate(Path candidate, java.util.Set<String> oldSchemaHashes) throws IOException {
         String name = candidate.getFileName().toString();
-        // These are exact old-schema evidence, never an implicit current-schema input.
-        if (name.contains(".format-")) return null;
-        return Reference.capture(candidate, name.startsWith(Recording.HISTORY_FILE) && !name.contains(".history-origin."));
+        // A raw archive's schema comes from its recorded format, never from the suffix alone.
+        var format = java.util.regex.Pattern.compile("\\.format-([0-9]+)\\.[0-9a-f]{64}\\.original$").matcher(name);
+        if (format.find() && Integer.parseInt(format.group(1)) != SaveConversions.currentFormat()) return null;
+        String hash = GameFiles.fileHash(candidate);
+        if (!name.contains(".history-origin.") && oldSchemaHashes.contains(hash)) return null;
+        return Reference.capture(candidate, name.startsWith(Recording.HISTORY_FILE) && !name.contains(".history-origin."), hash);
     }
 
     /** A readable axis can still hide a bad observation type; try the next proven generation. */
@@ -489,12 +546,14 @@ final class SavedHistory {
                             HistorySave parsedSource, int throughMonth, Exception sourceProblem) throws IOException {
         java.util.Set<Path> excluded = new java.util.HashSet<>();
         if (source != null && sourceProblem != null) excluded.add(source.path);
-        Reference earlier = null;
+        var alternatives = new java.util.LinkedHashMap<String, Reference>();
+        boolean futureOwn = false;
         while (true) {
             Selection selected = select(files, slot, city, source, throughMonth, excluded);
-            if (selected.earlier() != null) earlier = selected.earlier();
+            for (Reference reference : selected.alternatives()) alternatives.putIfAbsent(reference.hash, reference);
+            futureOwn |= selected.futureOwn();
             Reference winner = selected.winner();
-            if (winner == null) return new Recovery(null, earlier, null, sourceProblem, selected.futureOwn());
+            if (winner == null) return new Recovery(null, orderedAlternatives(alternatives.values()), null, sourceProblem, futureOwn);
             try {
                 HistorySave history = winner == source && parsedSource != null ? parsedSource : winner.load();
                 int acceptedThrough = SavedTimeline.through(city, winner.metadata, throughMonth);
@@ -502,10 +561,11 @@ final class SavedHistory {
                     throw new IOException("The history observations do not match their accepted metadata: " + winner.path);
                 HistorySave accepted = history.cutAt(acceptedThrough);
                 SavedTimeline.stamp(accepted, city);
-                return new Recovery(winner, earlier, accepted, sourceProblem, selected.futureOwn());
+                return new Recovery(winner, orderedAlternatives(alternatives.values()), accepted, sourceProblem, futureOwn);
             } catch (IOException | RuntimeException damaged) {
                 SaveConversions.rethrowResourceFailure(damaged);
                 if (winner == source) sourceProblem = damaged;
+                alternatives.putIfAbsent(winner.hash, winner);
                 excluded.add(winner.path);
             }
         }

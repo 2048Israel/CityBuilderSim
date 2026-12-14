@@ -91,6 +91,9 @@ public final class GameFiles {
     private final Path directory;
     private final Path legacyDirectory;
     private final java.util.concurrent.ConcurrentMap<Path, LoadProtection> loadProtections = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** One parsed interpretation per accepted converted source; ordinary repeated autosaves only verify its forced native file. */
+    private final java.util.concurrent.ConcurrentMap<SavedHistory.Reference, String> interpretedHistoryHashes = new java.util.concurrent.ConcurrentHashMap<>();
     /** At most this many explicitly rewound recording namespaces retain in-memory tail-trim permission. */
     private static final int RECORDING_TRIMS_KEPT = 32;
     private final java.util.LinkedHashMap<Path, TrimAuthority> recordingTrims = new java.util.LinkedHashMap<>(16, .75f, true) {
@@ -625,8 +628,12 @@ public final class GameFiles {
         Path file = saveFile(slot);
         return withWriteLock(file, () -> {
             try {
+                LoadProtection accepted = loadProtections.get(file.toAbsolutePath().normalize());
+                if (accepted != null && accepted.conversion() != null && !accepted.conversion().kept)
+                    verifyConversionInputs(accepted.conversion());
                 if (stage != null) stage.accept("beforeOrigin");
                 preserveOrigin(slot, city.getHistoryOrigin());
+                for (SavedHistory.Reference source : city.interpretedHistorySources()) preserveInterpretedHistory(slot, source);
                 if (stage != null) stage.accept("afterOrigin");
                 preserveBeforeWrite(file);
                 preserveDisplacedHistory(historyFile(slot), false, city.getCityId(), city.getTimelineId(), city.getSavePairToken());
@@ -654,6 +661,39 @@ public final class GameFiles {
             catch (java.nio.file.FileAlreadyExistsException raced) {
                 if (!origin.snapshotHash.equals(fileHash(original))) throw raced;
             }
+        } finally { Files.deleteIfExists(tmp); }
+    }
+
+    /** A full converted alternative needs a current-schema immutable interpretation before its raw source can be displaced. */
+    private void preserveInterpretedHistory(int slot, SavedHistory.Reference source) throws IOException {
+        Path history = historyFile(slot);
+        String known = interpretedHistoryHashes.get(source);
+        if (known != null) {
+            Path prior = history.resolveSibling(history.getFileName() + ".history-origin." + known + ".original");
+            if (Files.exists(prior, LinkOption.NOFOLLOW_LINKS)) {
+                if (!known.equals(fileHash(prior))) throw new IOException("The interpreted history original is damaged: " + prior);
+                return;
+            }
+        }
+        Files.createDirectories(history.toAbsolutePath().getParent());
+        Path tmp = Files.createTempFile(history.toAbsolutePath().getParent(), ".history-origin-", ".tmp");
+        try {
+            try (var out = Files.newBufferedWriter(tmp, java.nio.charset.StandardCharsets.UTF_8)) {
+                new com.google.gson.Gson().toJson(source.load(), out);
+            }
+            String hash = fileHash(tmp);
+            Path original = history.resolveSibling(history.getFileName() + ".history-origin." + hash + ".original");
+            if (Files.exists(original, LinkOption.NOFOLLOW_LINKS)) {
+                if (!hash.equals(fileHash(original))) throw new IOException("The interpreted history original is damaged: " + original);
+                interpretedHistoryHashes.put(source, hash);
+                return;
+            }
+            try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+            try { Files.move(tmp, original); }
+            catch (java.nio.file.FileAlreadyExistsException raced) {
+                if (!hash.equals(fileHash(original))) throw raced;
+            }
+            interpretedHistoryHashes.put(source, hash);
         } finally { Files.deleteIfExists(tmp); }
     }
 
@@ -737,14 +777,7 @@ public final class GameFiles {
     private void preserveConversionOriginals(ConversionProtection protection) throws IOException {
         synchronized (protection) {
             if (!protection.kept) {
-                if (!protection.unavailable.isEmpty())
-                    throw new IOException("The source original could not be read when this city was loaded: " + protection.unavailable.get(0));
-                for (Path missing : protection.missing)
-                    if (!Files.notExists(missing, LinkOption.NOFOLLOW_LINKS))
-                        throw new IOException("The save input changed before preserving " + missing);
-                for (ConversionOriginal input : protection.originals)
-                    if (!input.hash().equals(fileHash(input.file())))
-                        throw new IOException("The save input changed before preserving " + input.file());
+                verifyConversionInputs(protection);
                 for (ConversionOriginal input : protection.originals)
                     preserveConversionOriginal(input.file(), input.format(), input.hash());
                 protection.kept = true;
@@ -757,6 +790,18 @@ public final class GameFiles {
                 }
             }
         }
+    }
+
+    /** An accepted bundle must still be exact before even its first native origin is materialized. */
+    private void verifyConversionInputs(ConversionProtection protection) throws IOException {
+        if (!protection.unavailable.isEmpty())
+            throw new IOException("The source original could not be read when this city was loaded: " + protection.unavailable.get(0));
+        for (Path missing : protection.missing)
+            if (!Files.notExists(missing, LinkOption.NOFOLLOW_LINKS))
+                throw new IOException("The save input changed before preserving " + missing);
+        for (ConversionOriginal input : protection.originals)
+            if (!input.hash().equals(fileHash(input.file())))
+                throw new IOException("The save input changed before preserving " + input.file());
     }
 
     /** Graph recovery must keep its damaged input before any city or history overwrite. */

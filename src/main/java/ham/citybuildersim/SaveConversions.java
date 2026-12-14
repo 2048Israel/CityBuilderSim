@@ -247,6 +247,8 @@ public final class SaveConversions {
                 historyReadSeam();
                 historySource = Source.capture(files.historyFile(slot));
                 sourceReference = SavedHistory.Reference.capture(files.historyFile(slot), false);
+                if (!historySource.hash().equals(sourceReference.hash))
+                    throw new IOException("The source history changed between its verified scans.");
                 historySource.verify();
             }
         } catch (IOException | RuntimeException e) {
@@ -282,7 +284,7 @@ public final class SaveConversions {
         boolean legacy = sourceMetadata != null && data.getCityId() == null && data.getSavePairToken() == null
                 && sourceMetadata.cityId == null && sourceMetadata.pairToken == null
                 && sourceMetadata.endsAt(data.getMonth()) && !sourceMetadata.aheadOf(data.getMonth())
-                && !data.hasRecordedSaveFailure();
+                && !data.hasRecordedSaveFailure(files.saveFile(slot), slot);
         if (legacy) {
             // A complete clean pair is the only legacy adoption boundary. Standalone files never inherit this identity.
             try {
@@ -319,7 +321,7 @@ public final class SaveConversions {
             }
         }
         SavedHistory.Recovery selected = SavedHistory.recover(files, slot, data, recoverySource, parsedSource, data.getMonth(), historyProblem);
-        SavedHistory.Reference winner = selected.winner(), earlier = selected.earlier();
+        SavedHistory.Reference winner = selected.winner();
         HistorySave history = selected.history();
         if (selected.sourceProblem() != null) historyProblem = selected.sourceProblem();
         boolean forked = history != null && selected.futureOwn();
@@ -328,7 +330,7 @@ public final class SaveConversions {
             validation.setTimeline(data.getTimelineId(), data.getTimelineAncestors());
             SavedTimeline.stamp(history, data);
         }
-        boolean verifiedNativePair = from == r.current() && !legacy && !forked && sourceReference != null
+        boolean verifiedNativePair = from == r.current() && !legacy && !forked && sourceReference != null && recoverySource == sourceReference
                 && winner != null && winner.path.equals(sourceReference.path) && sourceMetadata.endsAt(data.getMonth())
                 && !sourceMetadata.aheadOf(data.getMonth()) && data.getSavePairToken() != null
                 && data.getSavePairToken().equals(sourceMetadata.pairToken)
@@ -351,7 +353,12 @@ public final class SaveConversions {
         prepared.sourceMetadata = sourceMetadata;
         prepared.sourceCity = sourceCity;
         prepared.acceptedReference = winner;
-        prepared.earlierReference = earlier;
+        prepared.earlierReferences = selected.alternatives();
+        if (sourceReference != null && sourceReference.interpreted()) {
+            List<SavedHistory.Reference> interpreted = List.of(sourceReference);
+            data.setInterpretedHistorySources(interpreted);
+            validation.setInterpretedHistorySources(interpreted);
+        }
         prepared.legacyAdopted = legacy;
         prepared.forked = forked;
         prepared.unavailableMap = unavailableMap;
@@ -424,7 +431,8 @@ public final class SaveConversions {
         private final List<String> steps;
         private final Source source, historySource, map;
         private SavedHistory.Metadata sourceMetadata;
-        private SavedHistory.Reference acceptedReference, earlierReference;
+        private SavedHistory.Reference acceptedReference;
+        private List<SavedHistory.Reference> earlierReferences = List.of();
         private HistorySave sourceHistory;
         private boolean legacyAdopted;
         private boolean forked;
@@ -447,7 +455,7 @@ public final class SaveConversions {
         SavedHistory.Metadata sourceMetadata() { return sourceMetadata; }
         boolean sourceHistoryAvailable() { return sourceMetadata != null && historyProblem == null; }
         boolean legacyAdopted() { return legacyAdopted; }
-        SavedHistory.Reference earlierReference() { return earlierReference; }
+        List<SavedHistory.Reference> earlierReferences() { return earlierReferences; }
 
         /** Consume the independent DTO once; both restores copy the same immutable source history. */
         Prepared validationCopy() {
@@ -456,7 +464,7 @@ public final class SaveConversions {
                     from, to, steps, source, historySource, map);
             copy.sourceHistory = sourceHistory; copy.sourceMetadata = sourceMetadata;
             copy.sourceCity = sourceCity; copy.forked = forked;
-            copy.acceptedReference = acceptedReference; copy.earlierReference = earlierReference; copy.legacyAdopted = legacyAdopted;
+            copy.acceptedReference = acceptedReference; copy.earlierReferences = earlierReferences; copy.legacyAdopted = legacyAdopted;
             copy.unavailableMap = unavailableMap;
             validation = null;
             return copy;
@@ -476,7 +484,7 @@ public final class SaveConversions {
                 }
             }
             if (acceptedReference != null) acceptedReference.verify();
-            if (earlierReference != null) earlierReference.verify();
+            for (SavedHistory.Reference reference : earlierReferences) reference.verify();
             List<GameFiles.ConversionOriginal> originals = new ArrayList<>();
             if (from != to || legacyAdopted || forked) {
                 if (from != to && historySource == null && !Files.notExists(files.historyFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))

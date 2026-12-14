@@ -297,9 +297,8 @@ public final class Recording {
                 for (var next : readable) if (SavedHistory.better(next.metadata, best.metadata)) best = next;
                 try {
                     HistorySave history = best.load();
-                    int through = SavedTimeline.through(checkpoint, best.metadata, Integer.MAX_VALUE);
-                    // Descendant proof permits the full master for graph scaling; model import is separately cut and restamped.
-                    if (through != Integer.MIN_VALUE && through != Integer.MAX_VALUE) history = history.cutAt(through);
+                    // The explicit checkpoint proof admits this full recording master for G's scale.
+                    // ReplayCity.historyAt cuts and restamps the separate model prefix at the shown checkpoint.
                     return new ProvenHistory(history, best.hash);
                 } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); readable.remove(best); }
             }

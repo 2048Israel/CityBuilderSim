@@ -417,12 +417,13 @@ public class Inbox {
     }
 
     public void autosaveWritten(int month, GameFiles.Result result, boolean verifiedPair) {
+        autosaveWritten(month, result, verifiedPair, null);
+    }
+
+    /** A writer report refreshes or settles only warnings about its own actual target and founding city. */
+    void autosaveWritten(int month, GameFiles.Result result, boolean verifiedPair, Notice.SaveContext context) {
         if (result.whole()) {
-            if (verifiedPair) {
-                take(null, month, "autosave-attempt", false, "", List.of());
-                take(null, month, "autosave", false, "", List.of());
-                take(null, month, "saved-history", false, "", List.of());
-            }
+            if (verifiedPair) settleSaveWarnings(month, context, GameFiles.AUTOSAVE_SLOT);
             return;
         }
         String title;
@@ -431,7 +432,7 @@ public class Inbox {
             title = "The autosave could not be written";
             body = wrapped("Month " + month + "'s autosave could not be written: " + result.error
                     + ". This attempt changed no files. The next autosave tries again.", BODY_COLUMNS);
-            take(null, month, "autosave-attempt", true, title, body);
+            takeSaveWarning(month, "autosave-attempt", title, body, context);
             return;
         }
         if (!result.ok) {
@@ -446,7 +447,36 @@ public class Inbox {
                     + ". The saved city and history may be from different months. The next autosave tries again.",
                     BODY_COLUMNS);
         }
-        take(null, month, "autosave", true, title, body);
+        takeSaveWarning(month, "autosave", title, body, context);
+    }
+
+    /** Avoid a full locked disk read when the completed job cannot settle any standing subject. */
+    boolean needsSaveProof(Notice.SaveContext context, int slot) {
+        for (Notice notice : notices) if (!notice.isResolved() && saveWarning(notice)
+                && notice.repairedBy(context, slot)) return true;
+        return false;
+    }
+
+    private static boolean saveWarning(Notice notice) {
+        return java.util.Set.of("autosave", "autosave-attempt", "saved-history").contains(notice.getKey());
+    }
+
+    /** Multiple destinations retain separate live stories even though Alerts asks for one representative key. */
+    private void takeSaveWarning(int month, String key, String title, List<String> body, Notice.SaveContext context) {
+        for (int i = notices.size() - 1; i >= 0; i--) {
+            Notice notice = notices.get(i);
+            if (!notice.isResolved() && notice.getKey().equals(key) && java.util.Objects.equals(context, notice.saveContext())) {
+                notice.refresh(title, body);
+                return;
+            }
+        }
+        notices.add(new Notice(key, title, body, month, context));
+    }
+
+    /** A verified complete source pair settles every matching failure, leaving every other story unchanged. */
+    private void settleSaveWarnings(int month, Notice.SaveContext context, int slot) {
+        for (Notice notice : notices) if (!notice.isResolved() && saveWarning(notice)
+                && notice.repairedBy(context, slot)) notice.markResolved(month);
     }
 
     /** Only a full source-pair read can clear a failed save; a graph reload can only raise a warning. */
@@ -458,6 +488,22 @@ public class Inbox {
 
     boolean savedPairLoaded(int slot, int cityMonth, String cityId, String cityToken, SavedHistory.Metadata history,
                             boolean historyAvailable, boolean fullPair, boolean legacyAdopted) {
+        return savedPairLoaded(slot, cityMonth, cityId, null, cityToken, history,
+                historyAvailable, fullPair, legacyAdopted, null);
+    }
+
+    /** Original source metadata survives an active fork; its timeline alone decides whether the disk pair matches. */
+    boolean savedPairLoaded(GameFiles files, int slot, DataSave sourceCity, SavedHistory.Metadata history,
+                            boolean historyAvailable, boolean fullPair, boolean legacyAdopted) {
+        String owner = sourceCity.getCityId() == null ? sourceCity.legacyCityId() : sourceCity.getCityId();
+        return savedPairLoaded(slot, sourceCity.getMonth(), sourceCity.getCityId(), sourceCity.getTimelineId(),
+                sourceCity.getSavePairToken(), history, historyAvailable, fullPair, legacyAdopted,
+                Notice.SaveContext.of(files.saveFile(slot), owner));
+    }
+
+    private boolean savedPairLoaded(int slot, int cityMonth, String cityId, String timelineId, String cityToken,
+                            SavedHistory.Metadata history, boolean historyAvailable, boolean fullPair,
+                            boolean legacyAdopted, Notice.SaveContext context) {
         Integer historyMonth = null;
         if (historyAvailable && history != null) {
             // A readable founding history has no recorded months yet; missing or damaged history proves nothing.
@@ -465,22 +511,22 @@ public class Inbox {
             if (history.axis && historyMonth == null && cityMonth == Game.FOUNDING_MONTH) historyMonth = Game.FOUNDING_MONTH;
         }
         boolean validAxis = historyAvailable && history != null && history.endsAt(cityMonth) && !history.aheadOf(cityMonth);
-        boolean owned = history != null && SavedHistory.owned(cityId, cityToken, history.cityId, history.pairToken);
+        boolean owned = history != null && SavedTimeline.same(cityId, timelineId, cityToken,
+                history.cityId, history.timelineId, history.pairToken);
         boolean proven = validAxis && cityToken != null && cityToken.equals(history.pairToken) && owned;
-        if (fullPair && legacyAdopted && validAxis && owned && cityToken == null && history.pairToken == null
-                && live("autosave") == null && live("autosave-attempt") == null && live("saved-history") == null) return true;
+        if (fullPair && legacyAdopted && validAxis && cityToken == null && history.pairToken == null) return true;
         if (!fullPair && validAxis && owned) return true;
         boolean trusted = fullPair && proven;
         String label = GameFiles.slotLabel(slot);
         String title = historyMonth == null ? label + " has no history available" : label + "'s city and history differ";
         String detail;
         if (historyAvailable && history != null && !history.ordered)
-            detail = ". The history's recorded months are not in increasing order; graphs start at the city's month."
+            detail = ". The history's recorded months are not in increasing order."
                     + " The original is kept before any overwrite.";
         else if (historyMonth == null)
             detail = "; no history available. The saved history is missing, unreadable, or has no recorded months.";
         else if (!owned)
-            detail = ". This history could not be confirmed as this city's; graphs start at the city's month."
+            detail = ". This history could not be confirmed as this city's."
                     + " The original is kept before any overwrite.";
         else if (history.aheadOf(cityMonth))
             detail = ". The history extends past the saved city; only observations through the city's month are used."
@@ -493,15 +539,8 @@ public class Inbox {
             detail = ". A recorded save failure cannot be cleared from matching month numbers alone.";
         List<String> body = wrapped(label + ": city month " + cityMonth
                 + (historyMonth == null ? "" : ", history month " + historyMonth) + detail, BODY_COLUMNS);
-        if (slot == GameFiles.AUTOSAVE_SLOT) {
-            // A known failure needs a matching write identity; equal month numbers alone prove no repair.
-            if (trusted) take(null, cityMonth, "autosave-attempt", false, "", List.of());
-            take(null, cityMonth, "autosave", !trusted, title, body);
-            if (trusted) take(null, cityMonth, "saved-history", false, "", List.of());
-        } else {
-            // Autosave notices refer to slot 0, even when carried by a numbered Save As.
-            take(null, cityMonth, "saved-history", !trusted, title, body);
-        }
+        if (trusted) settleSaveWarnings(cityMonth, context, slot);
+        else takeSaveWarning(cityMonth, slot == GameFiles.AUTOSAVE_SLOT ? "autosave" : "saved-history", title, body, context);
         return trusted;
     }
 
@@ -632,7 +671,7 @@ public class Inbox {
 
     /** What the window's toasts remember a notice by: its key and the month it was raised (PT1: here, where a harness can hold it). */
     public static String toastKey(Notice n) {
-        return n.getKey() + "@" + n.getRaised();
+        return n.getKey() + "@" + n.getRaised() + (n.saveContext() == null ? "" : "@" + n.saveContext());
     }
 
     /**

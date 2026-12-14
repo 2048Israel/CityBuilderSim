@@ -67,23 +67,32 @@ final class HistoryScreen implements TimeChart.Source {
     private HistorySave earlierGraphs;
     private boolean showingEarlier;
     private boolean earlierReadFailed;
+    private int earlierIndex = -1;
 
     private HistorySave displayedHistory() {
         return showingEarlier && earlierGraphs != null ? earlierGraphs : ui.game.getHistorySave();
     }
 
     private void changeGraphSource() {
-        if (showingEarlier) showingEarlier = false;
-        else {
-            if (earlierGraphs == null) earlierGraphs = ui.game.loadEarlierHistory();
-            earlierReadFailed = earlierGraphs == null;
-            if (earlierReadFailed) { showHistoryMenu(); return; }
-            showingEarlier = true;
-        }
+        earlierIndex++;
+        if (earlierIndex >= ui.game.earlierHistoryCount()) earlierIndex = -1;
+        earlierGraphs = earlierIndex < 0 ? null : ui.game.loadEarlierHistory(earlierIndex);
+        earlierReadFailed = earlierIndex >= 0 && earlierGraphs == null;
+        showingEarlier = earlierGraphs != null;
         setChartFull(false, false);
         chartWindow.reset();
         shownBefore.clear();
         showHistoryMenu();
+    }
+
+    /** One cycle visits every retained source and then returns to this city's accepted graphs. */
+    private Pieces.ActionButton graphSourceButton() {
+        String next = earlierIndex + 1 >= ui.game.earlierHistoryCount() ? "This city's graphs"
+                : EARLIER_GRAPHS + " · " + (earlierIndex + 2) + "/" + ui.game.earlierHistoryCount();
+        Pieces.ActionButton button = actionButton(Icons.REPORTS, Palette.MONEY, ACTION_INLINE,
+                new Press(Look.GO, next, null), this::changeGraphSource);
+        tip(button, earlierIndex < 0 ? EARLIER_GRAPHS : ui.game.earlierHistoryLabel(earlierIndex));
+        return button;
     }
 
     HistoryScreen(UserInterface ui) { this.ui = ui; }
@@ -193,6 +202,7 @@ final class HistoryScreen implements TimeChart.Source {
         earlierGraphs = null;
         showingEarlier = false;
         earlierReadFailed = false;
+        earlierIndex = -1;
         bookExportSaid = null;
         bookFolder = null;
         bookFiles.clear();
@@ -1130,8 +1140,8 @@ final class HistoryScreen implements TimeChart.Source {
     HBox head() {
         HBox right = Kept.row(6);
         if (ui.game.hasEarlierHistory() || showingEarlier) {
-            right.getChildren().add(Kept.scope("source", () -> actionButton(Icons.REPORTS, Palette.MONEY, ACTION_INLINE,
-                    new Press(Look.GO, showingEarlier ? "This city's graphs" : EARLIER_GRAPHS, null), this::changeGraphSource)));
+            right.getChildren().add(Kept.scope("source", this::graphSourceButton));
+            if (showingEarlier) right.getChildren().add(Kept.scope("generation", () -> Kept.label(ui.game.earlierHistoryLabel(earlierIndex))));
         }
         if (earlierReadFailed) right.getChildren().add(Kept.scope("unavailable", () -> Kept.label("Earlier graphs could not be read.")));
         if (!showingEarlier && displayedHistory().months() >= 2) {
@@ -2196,6 +2206,7 @@ final class HistoryScreen implements TimeChart.Source {
             if (showingEarlier) title.setText(EARLIER_GRAPHS);
             if (showingEarlier) fullClock.setText("");
             bigChart.lead().getChildren().setAll(title, fullClock);
+            if (ui.game.hasEarlierHistory()) bigChart.lead().getChildren().add(graphSourceButton());
             bigChart.setFull(true);
             fullPane.getChildren().setAll(bigChart);
             ui.showChartFullScreen(fullPane, showingEarlier ? null : fullClock, back -> setChartFull(false, back));

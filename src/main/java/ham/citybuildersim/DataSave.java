@@ -1004,6 +1004,17 @@ public class DataSave implements Cloneable {
     SavedTimeline.Origin getHistoryOrigin() { return historyOrigin; }
     void setHistoryOrigin(SavedTimeline.Origin origin) { historyOrigin = origin; }
 
+    /** Full interpreted old-schema sources travel with a deferred first write, including a Save As destination. */
+    private transient java.util.List<SavedHistory.Reference> interpretedHistorySources = java.util.List.of();
+
+    java.util.List<SavedHistory.Reference> interpretedHistorySources() {
+        return interpretedHistorySources == null ? java.util.List.of() : interpretedHistorySources;
+    }
+
+    void setInterpretedHistorySources(java.util.List<SavedHistory.Reference> sources) {
+        interpretedHistorySources = java.util.List.copyOf(sources);
+    }
+
     /**
      * Raw immutable founding fields, before getFounding's mutable legacy defaults are applied.
      * Two legacy cities with identical tuples cannot be distinguished: those saves recorded no separate identity.
@@ -1035,10 +1046,13 @@ public class DataSave implements Cloneable {
         }
     }
 
-    boolean hasRecordedSaveFailure() {
+    /** Only failures about this original disk pair can veto honest legacy adoption. */
+    boolean hasRecordedSaveFailure(java.nio.file.Path target, int slot) {
         if (notices == null) return false;
+        Notice.SaveContext context = Notice.SaveContext.of(target, cityId == null ? legacyCityId() : cityId);
         for (Notice notice : notices) if (notice != null && !notice.isResolved()
-                && java.util.Set.of("autosave", "autosave-attempt", "saved-history").contains(notice.getKey())) return true;
+                && java.util.Set.of("autosave", "autosave-attempt", "saved-history").contains(notice.getKey())
+                && notice.concernsSave(context, slot)) return true;
         return false;
     }
 
