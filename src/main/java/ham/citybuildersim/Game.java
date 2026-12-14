@@ -22966,7 +22966,6 @@ public class Game {
        // ...the save's month of fuel, which at a founding is none.
        double[] fuel = carriedFuelMonth != null && carriedFuelMonth.length >= 3 ? carriedFuelMonth : new double[3];
        motoring.restoreFuel(fuel[0], fuel[1], fuel[2]);
-       if (carriedTransitFareDial >= 0) servicesManager.updateTransitFare(carriedTransitFareDial);
        homeFuel.restoreSale(carriedHomeFuelSale);
        getSectors().freight().forgetRailService();
        foreign.forgetMonth();
@@ -23241,7 +23240,7 @@ public class Game {
                     + buildingManager.getUpkeepByCategory(BuildingType.INFRASTRUCTURE)
                     + portsBill(),
             carriedTransitFares >= 0 ? carriedTransitFares
-                    : roads.getTransitRiders() * TaxPolicy.monthlyFareAt(roads.getFareDial() * roads.getFareLevel()));
+                    : roads.getTransitRiders() * economyManager.getTaxPolicy().monthlyFare());
     economyManager.setTransitUpkeep(buildingManager.getUpkeepByCategory(BuildingType.INFRASTRUCTURE) + portsBill());
 
     /*
@@ -25490,7 +25489,8 @@ public class Game {
          */
         economyManager.getTaxPolicy().setMoneyUnit(denomination.getUnit());
         getInfrastructureManager().setFareUnit(denomination.getUnit());
-        getInfrastructureManager().redenominateFare(scale);
+        // A founding has yet to strike a fare, so its road defaults stay in place.
+        if (!inFoundingMonth()) getInfrastructureManager().redenominateFare(scale);
         /*
          * ...AND THE FUEL (0.7.49), which IS a figure: the journey's price the
          * month struck and the month's bill are money, divided where they sit,
