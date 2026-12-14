@@ -69,3 +69,43 @@ and the save JSON with only the wall time savedAt normalized. We took
 a fresh baseline on 534be608f after MSC1 shipped 0.9.332 (main332.log).
 The version is itself a field in the save. The map and history digests
 also matched across the two releases.
+
+## Work we can omit every January
+
+★ For the floor a buyer offers its cheapest delivered price less the
+freight from the city. Every individual maker bounds that offer from
+above. WorldMarket.Base.bandAt tries the maker that sets the city's
+ceiling first. As soon as any maker rules out a better floor, the rest
+of this buyer's quotes cannot change it. Buyers still compete in their
+original order, strict ties included. Where the anchor takes only the
+import ceiling, it needs no buyer scan at all.
+
+★ After the city adjusts the six goods, world sales still need the
+nations' buyer prices. We take the same minima in maker order. Only
+the city's actual market needs the sorted sides and levels. The
+national view no longer constructs and throws away a second set.
+
+WorldMarketCheck passed on 1418e81aa. Its independent exhaustive scan
+in 2025 on both files, with and without a berth, agreed bit for bit
+on 240 floors and ceilings and 24,960 buyer prices. Another maker had
+to rule out a buyer the first bound missed 679 times on the fixture
+and 16,160 on the full file. Later buyers improved the floor 299 and
+707 times. The full file moved a held price. A scratch comparison
+also matched on 150,000 cases including empty sides, zeros, nonfinite
+values and overflow. All 21 save comparisons matched main332 on this
+change (band332.log).
+
+The laptop measured 177.7 ms due and 106.2 plain on main, then 180.9
+and 118.4. It gave no evidence of a wall time win on its own. A second
+driver replayed the five years 1918–22 on the full file, Random seed
+48213, the US stand-in without a berth. Over 480 solves the median
+caller CPU was 48.7 ms. The national chain accounted for 30.1 ms,
+deriving quantities and prices 3.4, and the city's offers 15.1.
+Sparse pair traversals and the solver's exp and log dominated the
+national work. See january under the same evidence directory.
+
+★ We left the solver arithmetic alone. Reusing entries of its Gram
+matrix and changing the order of access to the parents' prices showed
+no speed gain. A different merge of level events saved 0.71 MiB a
+January but showed no clear CPU gain either. Keeping both sorts and
+the existing event sums avoids another proof of rounding and ties.
