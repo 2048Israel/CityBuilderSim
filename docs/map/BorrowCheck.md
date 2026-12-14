@@ -1,4 +1,4 @@
-# BorrowCheck.java - 800 lines · 33 methods · 6 constants · harnesses
+# BorrowCheck.java - 843 lines · 34 methods · 6 constants · harnesses
 
 `ham/citybuildersim/BorrowCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -28,7 +28,7 @@
 >   8. The months after close in the money audit, to its tolerance, with everything above on the books.
 >   9. A month with a rollover publishes its closing market. Reading it in either order leaves it as posted, and a sale publishes its proceeds.
 
-**Uses:** [Borrowing](Borrowing.md) (211), [Game](Game.md) (29), [DebtQuote](DebtQuote.md) (28), [Auction](Auction.md) (24), [DebtManager](DebtManager.md) (6), [Debt](Debt.md) (5), [NationalAccounts](NationalAccounts.md) (4), [TaxPolicy](TaxPolicy.md) (4), [DebtMoneysCheck](DebtMoneysCheck.md) (3), [Rollover](Rollover.md) (3), [EconomyManager](EconomyManager.md) (3), [ShortTermTBill](ShortTermTBill.md) (3), [BuildAdvice](BuildAdvice.md) (3), [FloatLinkCheck](FloatLinkCheck.md) (2), [MoneyAudit](MoneyAudit.md) (2), [BondMarket](BondMarket.md) (2), [BookDesk](BookDesk.md) (2), [WageBand](WageBand.md) (2), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [Founding](Founding.md) (1), [PriceIndex](PriceIndex.md) (1), [DecisionLog](DecisionLog.md) (1)
+**Uses:** [Borrowing](Borrowing.md) (214), [Game](Game.md) (32), [DebtQuote](DebtQuote.md) (28), [Auction](Auction.md) (24), [DebtManager](DebtManager.md) (7), [TaxPolicy](TaxPolicy.md) (6), [Debt](Debt.md) (5), [EconomyManager](EconomyManager.md) (5), [NationalAccounts](NationalAccounts.md) (4), [DebtMoneysCheck](DebtMoneysCheck.md) (3), [Rollover](Rollover.md) (3), [ShortTermTBill](ShortTermTBill.md) (3), [BuildAdvice](BuildAdvice.md) (3), [FloatLinkCheck](FloatLinkCheck.md) (2), [MoneyAudit](MoneyAudit.md) (2), [BondMarket](BondMarket.md) (2), [BookDesk](BookDesk.md) (2), [WageBand](WageBand.md) (2), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [Founding](Founding.md) (1), [PriceIndex](PriceIndex.md) (1), [DecisionLog](DecisionLog.md) (1), [GameFiles](GameFiles.md) (1)
 
 **Used by (6):** [BorrowScreenCheck](BorrowScreenCheck.md), [CalendarCheck](CalendarCheck.md), [ConsoleBench](ConsoleBench.md), [FundingPageCheck](FundingPageCheck.md), [GapFundingCheck](GapFundingCheck.md), [SoundCheck](SoundCheck.md)
 
@@ -69,7 +69,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 39 | 762 | **type** `public final class BorrowCheck` | The model behind the borrow screen (Borrowing): what it offers, what it quotes, what it says the quote does to the city, and the one door that books it. |
+| 39 | 805 | **type** `public final class BorrowCheck` | The model behind the borrow screen (Borrowing): what it offers, what it quotes, what it says the quote does to the city, and the one door that books it. |
 | 64 | 5 | `static void check(String label, boolean ok)` |  |
 | 71 | 6 | `static void cent(String label, double actual, double expected)` | Equal to the cent, the figures printed where they are not. |
 | 79 | 6 | `static void bit(String label, double actual, double expected)` | Equal to the last bit. |
@@ -98,10 +98,11 @@
 | 604 | 3 | `static boolean why(Borrowing.Choice c)` |  |
 | 609 | 5 | `static double[] liveMarket(Game g)` | The five closing figures in marketToSave() order, read live without repricing. |
 | 615 | 85 | `static void closingMarket(Game g, Auction.Cap fill)` |  |
-| 701 | 58 | `static void payrollMarket(Game g, Borrowing.Ask ask)` |  |
-| 760 | 8 | `static void payrollChange(Game g, String dial, Runnable move)` |  |
-| 769 | 5 | `static void leavesPostedMarket(DebtManager ledger, double[] sentinel, String label, Runnable read)` |  |
-| 776 | 3 | `static double ledgerFace(Game g, String money)` | What is owed in a money, in its own units. |
-| 780 | 4 | `static Borrowing.Preset preset(Game g, Borrowing.Ask a, String key)` |  |
-| 786 | 14 | `static void presets(Game g, Borrowing.Ask a)` | Each preset against the getter it is, in the ask's money. |
+| 701 | 65 | `static void payrollMarket(Game g, Borrowing.Ask ask)` |  |
+| 768 | 34 | `static void savedPayrollMarket(Game g, Borrowing.Ask ask)` | Reuse the staffed town from the closing-market checks, founded on GameFiles.scratch. |
+| 803 | 8 | `static void payrollChange(Game g, String dial, Runnable move)` |  |
+| 812 | 5 | `static void leavesPostedMarket(DebtManager ledger, double[] sentinel, String label, Runnable read)` |  |
+| 819 | 3 | `static double ledgerFace(Game g, String money)` | What is owed in a money, in its own units. |
+| 823 | 4 | `static Borrowing.Preset preset(Game g, Borrowing.Ask a, String key)` |  |
+| 829 | 14 | `static void presets(Game g, Borrowing.Ask a)` | Each preset against the getter it is, in the ask's money. |
 

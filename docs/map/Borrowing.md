@@ -1,4 +1,4 @@
-# Borrowing.java - 434 lines · 37 methods · 6 constants · model
+# Borrowing.java - 436 lines · 37 methods · 6 constants · model
 
 `ham/citybuildersim/Borrowing.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -20,7 +20,7 @@
 > 
 > Nothing here is saved and nothing here moves a month: the figures are read, and the handlers are the ones every other borrower uses.
 
-**Uses:** [Game](Game.md) (17), [DebtQuote](DebtQuote.md) (14), [Auction](Auction.md) (10), [DebtManager](DebtManager.md) (4), [LongTermBond](LongTermBond.md) (2), [Debt](Debt.md) (2), [CallTree](CallTree.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [ShortTermTBill](ShortTermTBill.md) (1), [MediumTermBond](MediumTermBond.md) (1), [FloatingRateNote](FloatingRateNote.md) (1), [InflationLinkedBond](InflationLinkedBond.md) (1), [Currency](Currency.md) (1), [BondMarket](BondMarket.md) (1), [WorldMoneys](WorldMoneys.md) (1)
+**Uses:** [Game](Game.md) (17), [DebtQuote](DebtQuote.md) (14), [Auction](Auction.md) (10), [DebtManager](DebtManager.md) (4), [LongTermBond](LongTermBond.md) (2), [Debt](Debt.md) (2), [CallTree](CallTree.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [ShortTermTBill](ShortTermTBill.md) (1), [MediumTermBond](MediumTermBond.md) (1), [FloatingRateNote](FloatingRateNote.md) (1), [InflationLinkedBond](InflationLinkedBond.md) (1), [Currency](Currency.md) (1), [BondMarket](BondMarket.md) (1), [WorldMoneys](WorldMoneys.md) (1), [EconomyManager](EconomyManager.md) (1)
 
 **Used by (17):** [BorrowBench](BorrowBench.md), [BorrowCheck](BorrowCheck.md), [BorrowScreen](BorrowScreen.md), [BorrowScreenCheck](BorrowScreenCheck.md), [BorrowTicket](BorrowTicket.md), [ConsoleBench](ConsoleBench.md), [FinancesScreen](FinancesScreen.md), [FirstHourCheck](FirstHourCheck.md), [FundingBench](FundingBench.md), [FundingPageCheck](FundingPageCheck.md), [GapFunding](GapFunding.md), [GapFundingCheck](GapFundingCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [KeptPaperFixture](KeptPaperFixture.md), [PagePictures](PagePictures.md), [UserInterface](UserInterface.md)
 
@@ -32,7 +32,7 @@
 | 186 | what is on offer |
 | 275 | the amounts worth asking for |
 | 327 | the quote and what it does |
-| 385 | the one door |
+| 387 | the one door |
 
 ## Constants
 
@@ -49,7 +49,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 25 | 410 | **type** `public final class Borrowing` | What the city may borrow, what it is quoted, what the quote does to the city, and the one door that books it: the model behind the borrow screen's page and its ticket. |
+| 25 | 412 | **type** `public final class Borrowing` | What the city may borrow, what it is quoted, what the quote does to the city, and the one door that books it: the model behind the borrow screen's page and its ticket. |
 | 27 | 1 | `private Borrowing()` |  |
 | 52 | 10 | `public static int[] terms(String kind)` | The terms a kind is sold at: months for a bill, years for the rest. |
 | 64 | 3 | `public static int months(String kind, int term)` | A term of a kind in months. |
@@ -102,21 +102,21 @@
 | 307 | 3 | `public static double asking(Game game, Ask ask, Preset preset)` | The ask a preset sets: its figure - except "cover the gap", whose ask is raised by what the price and the fee take, so that what the treasury receives covers it. |
 | 312 | 14 | `static double raising(Game game, Ask ask, double cash)` | The least ask, in lots, whose quote raises this much cash in the ask's money; the cash itself where none does. |
 
-### the quote and what it does (lines 327-384)
+### the quote and what it does (lines 327-386)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 330 | 7 | `public static DebtQuote quote(Game game, Ask ask)` | The quote for this ask on the city as it stands: Game's own for the same terms (a bill's ask is its cash, every other's its face); null with nothing asked. |
 | 339 | 3 | `public static boolean sells(DebtQuote quote)` | True when a quote sells something. |
 | 344 | 3 | `public static boolean raises(DebtQuote quote)` | True when a quote brings the treasury money: a sale that does not cover its own fixed cost raises nothing, and is not offered. |
-| 355 | 19 | `public static Effect effect(Game game, Ask ask, DebtQuote quote)` | The city now and the moment after this quote is booked. |
-| 376 | 8 | `public static boolean same(DebtQuote a, DebtQuote b)` | True when two quotes are the same sale: every figure the player was shown and every one that is booked, to the last bit. |
+| 355 | 21 | `public static Effect effect(Game game, Ask ask, DebtQuote quote)` | The city now and the moment after this quote is booked. |
+| 378 | 8 | `public static boolean same(DebtQuote a, DebtQuote b)` | True when two quotes are the same sale: every figure the player was shown and every one that is booked, to the last bit. |
 
-### the one door (lines 385-434)
+### the one door (lines 387-436)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 388 | 3 | `static double toleranceInPrice(double rate, double years)` | What PRESS_TOLERANCE of rate is worth of a price: on a par bond of this rate and these years, as a share of it. |
-| 396 | 9 | `public static boolean within(Ask ask, DebtQuote now, DebtQuote shown)` | Whether a press on the quote shown may book today's: the same paper, and no figure the player read worse for the city than it was shown by more than PRESS_TOLERANCE of rate - the rate, what reaches the treasury, the f... |
-| 412 | 22 | `public static Booked issue(Game game, Ask ask, DebtQuote shown)` | Books the ask as the player was shown it: the sale is quoted again on the published market, and where it differs to the last bit - a month turned under it, or the city moved - today's is booked if it is within() the o... |
+| 390 | 3 | `static double toleranceInPrice(double rate, double years)` | What PRESS_TOLERANCE of rate is worth of a price: on a par bond of this rate and these years, as a share of it. |
+| 398 | 9 | `public static boolean within(Ask ask, DebtQuote now, DebtQuote shown)` | Whether a press on the quote shown may book today's: the same paper, and no figure the player read worse for the city than it was shown by more than PRESS_TOLERANCE of rate - the rate, what reaches the treasury, the f... |
+| 414 | 22 | `public static Booked issue(Game game, Ask ask, DebtQuote shown)` | Books the ask as the player was shown it: the sale is quoted again on the published market, and where it differs to the last bit - a month turned under it, or the city moved - today's is booked if it is within() the o... |
 
