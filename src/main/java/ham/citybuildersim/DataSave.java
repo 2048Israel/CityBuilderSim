@@ -1021,13 +1021,18 @@ public class DataSave implements Cloneable {
      */
     String legacyCityId() {
         if (cityId != null) return cityId;
+        return legacyCityId(new Object[]{cityName, currencyName, currencyPlural, currencyCode,
+                currencySymbol, currencyQualified, currencySignAfter, foundingCash, foundingReserveUsd,
+                worldSeed, worldKind, earthLat, earthLon, earthData, worldPath, pathSeed, foundedUnfitted});
+    }
+
+    /** The same raw founding projection is available to streaming recording metadata, without rebuilding a city. */
+    static String legacyCityId(Object[] founding) {
         try {
             var bytes = new java.io.ByteArrayOutputStream();
             try (var tuple = new java.io.DataOutputStream(bytes)) {
                 tuple.writeUTF("Civic Ledger legacy founding identity v1");
-                for (Object value : new Object[]{cityName, currencyName, currencyPlural, currencyCode,
-                        currencySymbol, currencyQualified, currencySignAfter, foundingCash, foundingReserveUsd,
-                        worldSeed, worldKind, earthLat, earthLon, earthData, worldPath, pathSeed, foundedUnfitted}) {
+                for (Object value : founding) {
                     if (value == null) tuple.writeByte(0);
                     else if (value instanceof String text) {
                         tuple.writeByte(1);

@@ -275,13 +275,44 @@ public final class Recording {
 
     record ProvenHistory(HistorySave history, String sourceHash) { }
 
-    /** A checkpoint may use a descendant recording only inside the explicitly retained ancestor prefix. */
+    /** Stream only the latest checkpoint's immutable owner and branch proof, verifying its exact recorded bytes. */
+    private SavedTimeline.Context latestCheckpoint(int month) {
+        Path file = monthFile(month);
+        try {
+            var digest = java.security.MessageDigest.getInstance("SHA-256");
+            SavedHistory.Metadata city;
+            try (var raw = new java.security.DigestInputStream(Files.newInputStream(file), digest);
+                 var in = new DataInputStream(new java.io.BufferedInputStream(raw))) {
+                int length = readHead(in, month);
+                if (length == -2) return null;
+                byte[] skipped = new byte[8192];
+                for (int remaining = Math.max(0, length); remaining > 0;) {
+                    int read = in.read(skipped, 0, Math.min(remaining, skipped.length));
+                    if (read < 0) return null;
+                    remaining -= read;
+                }
+                try (var reader = new java.io.BufferedReader(new java.io.InputStreamReader(new GZIPInputStream(in), StandardCharsets.UTF_8))) {
+                    city = SavedHistory.read(reader, false);
+                    in.transferTo(OutputStream.nullOutputStream());
+                }
+            }
+            if (!java.util.HexFormat.of().formatHex(digest.digest()).equals(GameFiles.fileHash(file))) return null;
+            String owner = city.cityId != null ? city.cityId : city.legacyCityId;
+            if (owner == null || city.cityMonth == null || city.cityMonth != month) return null;
+            return new SavedTimeline.Context(owner, city.timelineId, city.pairToken, city.timelineAncestors, month);
+        } catch (java.security.NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
+        catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); return null; }
+    }
+
+    /** Candidate coverage follows the latest recorded branch; the loaded checkpoint separately proves admission. */
     ProvenHistory history(SavedTimeline.Context checkpoint, int shownMonth) {
         try {
             int last = lastMonth();
             if (last < 0) return null;
+            SavedTimeline.Context latest = latestCheckpoint(last);
             Path current = folder.resolve(HISTORY_FILE).toAbsolutePath().normalize();
-            List<SavedHistory.Reference> readable = new ArrayList<>();
+            record Candidate(SavedHistory.Reference source, int through) { }
+            List<Candidate> readable = new ArrayList<>();
             for (Path candidate : SavedHistory.graphCandidates(folder, HISTORY_FILE)) {
                 if (!Files.isRegularFile(candidate) || candidate.getFileName().toString().contains(".format-")) continue;
                 try {
@@ -291,27 +322,33 @@ public final class Recording {
                     boolean same = SavedTimeline.same(checkpoint.cityId(), checkpoint.timelineId(), checkpoint.pairToken(),
                             axis.cityId, axis.timelineId, axis.pairToken);
                     Integer descendantCut = axis.timelineAncestors.get(SavedTimeline.effective(checkpoint.cityId(), checkpoint.timelineId()));
-                    if (same || descendantCut != null && shownMonth <= descendantCut
-                            || SavedTimeline.through(checkpoint, axis, shownMonth) == shownMonth) readable.add(next);
+                    if (!same && !(descendantCut != null && shownMonth <= descendantCut)
+                            && SavedTimeline.through(checkpoint, axis, shownMonth) != shownMonth) continue;
+                    int through = latest == null ? Math.min(last, shownMonth) : SavedTimeline.through(latest, axis, last);
+                    if (through == Integer.MIN_VALUE && latest != null && java.util.Objects.equals(latest.cityId(), axis.cityId)) {
+                        Integer shared = axis.timelineAncestors.get(SavedTimeline.effective(latest.cityId(), latest.timelineId()));
+                        if (shared != null) through = Math.min(last, shared);
+                    }
+                    if (through != Integer.MIN_VALUE) readable.add(new Candidate(next, through));
                 } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
             }
             while (!readable.isEmpty()) {
-                SavedHistory.Reference best = readable.get(0);
-                SavedHistory.Metadata coverage = best.metadata.through(last);
+                Candidate best = readable.get(0);
+                SavedHistory.Metadata coverage = best.source().metadata.through(best.through());
                 for (var next : readable) {
-                    if (best.path.equals(current)) break;
-                    SavedHistory.Metadata nextCoverage = next.metadata.through(last);
-                    if (next.path.equals(current) || SavedHistory.better(nextCoverage, coverage)) {
+                    SavedHistory.Metadata nextCoverage = next.source().metadata.through(next.through());
+                    if (SavedHistory.better(nextCoverage, coverage)
+                            || !SavedHistory.better(coverage, nextCoverage) && next.source().path.equals(current)) {
                         best = next;
                         coverage = nextCoverage;
                     }
                 }
                 try {
-                    HistorySave history = best.load().cutAt(last);
-                    // The current proven recording is authoritative; retained alternatives cannot grow back an abandoned tail.
-                    // The explicit checkpoint proof admits its full journal range for G's scale.
+                    HistorySave history = best.source().load().cutAt(best.through());
+                    // Only the latest journal checkpoint can prove which branch owns G's later figures.
+                    // Equal coverage favors the current master; a failed master can use a longer proven fallback.
                     // ReplayCity.historyAt cuts and restamps the separate model prefix at the shown checkpoint.
-                    return new ProvenHistory(history, best.hash);
+                    return new ProvenHistory(history, best.source().hash);
                 } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); readable.remove(best); }
             }
         } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }

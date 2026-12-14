@@ -49,7 +49,7 @@ final class SavedHistory {
 
     /** Only scalar metadata and the axis are retained; all observations and table cells are skipped. */
     static final class Metadata {
-        String cityId, timelineId, pairToken, sourceHash;
+        String cityId, timelineId, pairToken, sourceHash, legacyCityId;
         String originSourceHash, originSnapshotHash;
         java.util.Map<String, Integer> timelineAncestors = java.util.Map.of();
         Integer cityMonth, lastMonth, latestYear;
@@ -169,8 +169,9 @@ final class SavedHistory {
         return result;
     }
 
-    private static Metadata read(java.io.Reader input, boolean history) throws IOException {
+    static Metadata read(java.io.Reader input, boolean history) throws IOException {
         Metadata result = new Metadata();
+        Object[] founding = history ? null : new Object[17];
         JsonReader json = new JsonReader(input);
         {
             json.beginObject();
@@ -181,6 +182,23 @@ final class SavedHistory {
                     if (history && name.equals("month")) result.ordered = false;
                 } else switch (name) {
                     case "cityId" -> result.cityId = json.nextString();
+                    case "cityName" -> { if (!history) founding[0] = json.nextString(); else json.skipValue(); }
+                    case "currencyName" -> { if (!history) founding[1] = json.nextString(); else json.skipValue(); }
+                    case "currencyPlural" -> { if (!history) founding[2] = json.nextString(); else json.skipValue(); }
+                    case "currencyCode" -> { if (!history) founding[3] = json.nextString(); else json.skipValue(); }
+                    case "currencySymbol" -> { if (!history) founding[4] = json.nextString(); else json.skipValue(); }
+                    case "currencyQualified" -> { if (!history) founding[5] = json.nextString(); else json.skipValue(); }
+                    case "currencySignAfter" -> { if (!history) founding[6] = json.nextBoolean(); else json.skipValue(); }
+                    case "foundingCash" -> { if (!history) founding[7] = json.nextDouble(); else json.skipValue(); }
+                    case "foundingReserveUsd" -> { if (!history) founding[8] = json.nextDouble(); else json.skipValue(); }
+                    case "worldSeed" -> { if (!history) founding[9] = json.nextLong(); else json.skipValue(); }
+                    case "worldKind" -> { if (!history) founding[10] = json.nextString(); else json.skipValue(); }
+                    case "earthLat" -> { if (!history) founding[11] = json.nextDouble(); else json.skipValue(); }
+                    case "earthLon" -> { if (!history) founding[12] = json.nextDouble(); else json.skipValue(); }
+                    case "earthData" -> { if (!history) founding[13] = json.nextString(); else json.skipValue(); }
+                    case "worldPath" -> { if (!history) founding[14] = json.nextString(); else json.skipValue(); }
+                    case "pathSeed" -> { if (!history) founding[15] = json.nextLong(); else json.skipValue(); }
+                    case "foundedUnfitted" -> { if (!history) founding[16] = json.nextBoolean(); else json.skipValue(); }
                     case "timelineId" -> result.timelineId = json.nextString();
                     case "timelineAncestors" -> {
                         var ancestry = new java.util.TreeMap<String, Integer>();
@@ -260,6 +278,8 @@ final class SavedHistory {
                 throw new com.google.gson.stream.MalformedJsonException("Trailing content after saved metadata");
         }
         if (history) result.finish();
+        else if (result.cityId == null && java.util.Arrays.stream(founding).anyMatch(java.util.Objects::nonNull))
+            result.legacyCityId = DataSave.legacyCityId(founding);
         return result;
     }
 
