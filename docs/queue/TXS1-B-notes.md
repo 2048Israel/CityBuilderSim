@@ -1,8 +1,8 @@
-# TXS1 - a plain way to each tax (parts 2 and 3)
+# TXS1-B - a plain way to each tax (TXS1, parts 2 and 3)
 
 The second of TXS1's two ships (docs/queue/TXS1.md). TXS1-T (the tray) went
 first, alone. Built on scratch/TXS1-B while REV-TXS1-T ran; moved to a fresh
-batch/TXS1 cut from main once TXS1-T shipped.
+batch/TXS1-B cut from main once TXS1-T shipped (0.9.333).
 
 Jerus, 12-13: "notice how hard and unintuitive it is to manage a specific tax",
 "the side one screen is perfect, but getting to the side screen is purely by

@@ -1,6 +1,6 @@
 <!-- readiness: provisional -->
 ## changelog
-### {next} — TXS1, a plain way to each tax — 2026-12-13, ready, see docs/queue/TXS1-notes.md
+### {next} — TXS1-B, a plain way to each tax — 2026-12-14, ready, see docs/queue/TXS1-B-notes.md
 Jerus: "notice how hard and unintuitive it is to manage a specific tax", and the
 side screen he liked was found "purely by accident". Policy > Taxes now has YOUR
 TAXES: a row for each of Profit, Sales, Wage and Property with what it took last
