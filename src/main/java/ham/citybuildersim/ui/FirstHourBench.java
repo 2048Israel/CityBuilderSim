@@ -785,7 +785,13 @@ public final class FirstHourBench {
     }
 
     /** The topmost of the window's own layers that takes a pointer at this point of the scene, by its id or class: where a real press there would land. */
-    public String pickedAt(double x, double y) throws Exception { return read(() -> { Node n = topAt(x, y); return n == null ? null : n.getId() != null ? n.getId() : n.getClass().getSimpleName(); }); }
+    public String pickedAt(double x, double y) throws Exception {
+        return read(() -> {
+            Node n = deepAt(x, y);
+            while (n != null && n.getParent() != ui.windowStack) n = n.getParent();
+            return n == null ? null : n.getId() != null ? n.getId() : n.getClass().getSimpleName();
+        });
+    }
 
     private Node topAt(double x, double y) {
         List<Node> layers = ui.windowStack.getChildren();
@@ -806,14 +812,36 @@ public final class FirstHourBench {
 
     /* ----- the input fence's table (REV-TOUR2 delta 3) ----- */
 
-    /** Whether the window's input fence is up, and how many presses it has held back since the window was made. */
-    public boolean fenceUp() throws Exception { return read(() -> ui.fence.isUp()); }
+    /** How many presses the window's input fence has held back since the window was made. */
     public int heldBack() throws Exception { return read(() -> ui.fence.heldBack()); }
 
-    /** The founding page's place search focused, with these words typed in it. */
+    /** The founding page's place search focused, and these words typed in it a key at a time, as a keyboard types them (type()). */
     public void searchFor(String words) throws Exception {
-        act(() -> { TextField f = (TextField) field("searchField"); f.requestFocus(); f.setText(words); });
+        act(() -> ((TextField) field("searchField")).requestFocus());
+        for (char c : words.toCharArray()) type(c);
+        act(() -> { });
     }
+
+    /** A character typed at the focus as a keyboard sends it: its key's press, the character (KEY_TYPED, what a text field writes), the release. */
+    public void type(char c) throws Exception {
+        KeyCode code = KeyCode.getKeyCode(String.valueOf(Character.toUpperCase(c)));
+        KeyCode k = code == null ? KeyCode.UNDEFINED : code;
+        boolean shift = Character.isUpperCase(c);
+        actNow(() -> {
+            Scene sc = stage.getScene();
+            Node owner = sc.getFocusOwner();
+            javafx.event.EventTarget at = owner != null && owner.getScene() == sc ? owner : sc;
+            Event.fireEvent(at, new KeyEvent(KeyEvent.KEY_PRESSED, KeyEvent.CHAR_UNDEFINED, "", k, shift, false, false, false));
+            Event.fireEvent(at, new KeyEvent(KeyEvent.KEY_TYPED, String.valueOf(c), "", KeyCode.UNDEFINED, shift, false, false, false));
+            Event.fireEvent(at, new KeyEvent(KeyEvent.KEY_RELEASED, KeyEvent.CHAR_UNDEFINED, "", k, shift, false, false, false));
+        });
+    }
+
+    /** The founding page's place search emptied, as the player's delete leaves it. */
+    public void clearSearch() throws Exception { act(() -> ((TextField) field("searchField")).clear()); }
+
+    /** What the founding page's place search holds. */
+    public String searchWords() throws Exception { return read(() -> ((TextField) field("searchField")).getText()); }
 
     /** How many places the founding search has picked, and whether Found would found a city now. */
     public int placesPicked() throws Exception { return read(() -> ui.foundingScreen.picked()); }
@@ -824,15 +852,204 @@ public final class FirstHourBench {
     public void openConsoleCard(String kind) throws Exception { act(() -> ui.frame.console.open(kind)); }
     public void openWide() throws Exception { act(() -> ui.frame.widen(true)); }
 
-    /** What Esc and a click mean on the frame, in its own words (Frame.inputMeaning()): its form, the wide sheet, the ticket, the console's card, a mark's card, the map's cards. */
-    public String frameMeaning() throws Exception { return read(() -> ui.frame.inputMeaning()); }
     public boolean ticketShowing() throws Exception { return read(() -> ui.frame.ticket.showing()); }
     public boolean consoleCardShowing() throws Exception { return read(() -> ui.frame.console.showingCard()); }
     public boolean inPanel() throws Exception { return read(() -> ui.frame.inPanel()); }
 
-    /** The fence let down as a fresh press lets it down, with nothing held: the mutation a harness plays a pair under to show it red before the fence. */
+    /** The fence's memory of what is down and of the gesture let go, as if it had heard none of it: the mutation a harness plays a pair under to show it red without the fence. */
     public void letFenceDown() throws Exception {
-        read(() -> { ui.fence.downAsIfFresh(); return null; });
+        read(() -> { ui.fence.forget(); return null; });
+    }
+
+    /* ----- what the fence's two rules are shown on (REV-TOUR2 delta 5) ----- */
+
+    /** The centre in the scene of the button on show whose words match this pattern, anywhere in the window; null where none does. */
+    public double[] buttonMatching(String pattern) throws Exception {
+        java.util.regex.Pattern p = java.util.regex.Pattern.compile(pattern);
+        return read(() -> {
+            Node[] hit = {null};
+            walk(stage.getScene().getRoot(), n -> {
+                if (hit[0] == null && visible(n) && n instanceof Button b && buttonWords(b) != null && p.matcher(buttonWords(b)).matches()) hit[0] = b;
+            });
+            return centre(hit[0]);
+        });
+    }
+
+    /** The words of every button in the window matching this pattern, shown or not: what buttonMatching() chose among. */
+    public List<String> buttonsMatching(String pattern) throws Exception {
+        java.util.regex.Pattern p = java.util.regex.Pattern.compile(pattern);
+        return read(() -> {
+            List<String> all = new ArrayList<>();
+            walk(stage.getScene().getRoot(), n -> {
+                if (n instanceof Button b && buttonWords(b) != null && p.matcher(buttonWords(b)).matches()) all.add(buttonWords(b) + (visible(n) ? "" : " (hidden)"));
+            });
+            return all;
+        });
+    }
+
+    private static double[] centre(Node n) {
+        if (n == null) return null;
+        Bounds s = n.localToScene(n.getLayoutBounds());
+        return new double[] {s.getCenterX(), s.getCenterY()};
+    }
+
+    /** How many sectors the opening policies' chips have a subsidy staged for that is not today's: what taking the policies would change. */
+    public int subsidiesStaged() throws Exception {
+        return read(() -> {
+            int n = 0;
+            for (ham.citybuildersim.Sector sector : ui.game.getSectors().all()) {
+                boolean now = ui.game.isAutoSubsidised(sector);
+                if (ui.policyScreen.staged(PolicyScreen.subsidyKey(sector), now ? 1 : 0) > 0 != now) n++;
+            }
+            return n;
+        });
+    }
+
+    /** Random spot pressed and, while it measures its spot (Found not ready yet), Enter pressed and kept down, in one pass so the measure cannot land between: whether it was measuring. */
+    public boolean enterWhileMeasuring() throws Exception {
+        act(() -> find("Random spot").fire());
+        boolean[] measuring = {false};
+        actNow(() -> {
+            measuring[0] = !ui.foundingScreen.readyToFound();
+            keyEvent(KeyEvent.KEY_PRESSED, KeyCode.ENTER);
+        });
+        return measuring[0];
+    }
+
+    /**
+     * The land office's map opened with its tools on the ground, the first block of an offer that has to be priced picked through
+     * the map's own path (MapView.picks, showBuyCard), as a click on it picks it, and Enter pressed and kept down in the same pass,
+     * so the price cannot land first: whether one was being priced as Enter went down.
+     */
+    public boolean pickLandEnterDown() throws Exception {
+        act(() -> { ui.landScreen.showLandMenu(); ui.landScreen.mapView().expand(); });
+        return read(() -> {
+            MapView m = ui.landScreen.mapView();
+            ham.citybuildersim.LandMap.Picks picks = picks(m);
+            ham.citybuildersim.LandMarket market = ui.game.getLandManager().getMarket();
+            int level = market.getLevel();
+            for (ham.citybuildersim.LandParcel offer : market.getListing())
+                for (long y = offer.getY0() >> level; y <= (offer.getY1() - 1) >> level; y++)
+                    for (long x = offer.getX0() >> level; x <= (offer.getX1() - 1) >> level; x++)
+                        if (picks.onlyBlock(ui.game, ham.citybuildersim.LandMap.blockKey(x, y)) && picks.pricing()) {
+                            java.lang.reflect.Method show = MapView.class.getDeclaredMethod("showBuyCard");
+                            show.setAccessible(true);
+                            show.invoke(m);
+                            keyEvent(KeyEvent.KEY_PRESSED, KeyCode.ENTER);
+                            return true;
+                        }
+            return false;
+        });
+    }
+
+    private static ham.citybuildersim.LandMap.Picks picks(MapView m) throws ReflectiveOperationException {
+        Field f = MapView.class.getDeclaredField("picks");
+        f.setAccessible(true);
+        return (ham.citybuildersim.LandMap.Picks) f.get(m);
+    }
+
+    /** The land office's pick still being priced; and the ground the city owns (ft²). */
+    public boolean pricing() throws Exception { return read(() -> picks(ui.landScreen.mapView()).pricing()); }
+    public double landOwned() throws Exception { return read(() -> ui.game.getLandManager().getOwnedSqFt()); }
+
+    /** A popover opened over the page, as a card's dot opens its receipt (Pieces.openPopover); and whether one is showing. */
+    public void openPopover() throws Exception { act(() -> Pieces.openPopover(page(), "A receipt.", false)); }
+    public boolean popoverShowing() throws Exception {
+        return read(() -> javafx.stage.Window.getWindows().stream().anyMatch(w -> w instanceof javafx.stage.Popup && w.isShowing()));
+    }
+
+    /** This letter the inbox's only one, on the Letters tab, folded: the centre of its title, whose click folds it open and shut; and the letter open (UserInterface.inboxExpanded), "" for none. */
+    public double[] letterAt(ham.citybuildersim.Notice notice) throws Exception {
+        act(() -> {
+            ui.game.getInbox().restoreFrom(List.of(notice));
+            ui.inboxExpanded = "";
+            ui.alertsScreen.openLetters();
+        });
+        return read(() -> {
+            Node[] hit = {null};
+            walk(stage.getScene().getRoot(), n -> {
+                if (hit[0] == null && visible(n) && n instanceof javafx.scene.control.Label l && l.getText() != null && l.getText().endsWith(notice.getTitle())) hit[0] = l;
+            });
+            return centre(hit[0]);
+        });
+    }
+    public String letterOpen() throws Exception { return read(() -> ui.inboxExpanded); }
+
+    /** The centre of the console's knob, which folds it; and whether it is folded. */
+    public double[] knobAt() throws Exception { return read(() -> visible(ui.frame.console.knob) ? centre(ui.frame.console.knob) : null); }
+    public boolean consoleFolded() throws Exception { return read(() -> ui.frame.console.folded); }
+
+    /** The map's key put out, and the centre of its head, which folds it; and whether it is out. */
+    public double[] legendHeadAt() throws Exception {
+        act(() -> ui.frame.keyShown(true));
+        return read(() -> { Node h = ui.landScreen.mapView().legendHead(); return h != null && visible(h) ? centre(h) : null; });
+    }
+    public boolean legendShown() throws Exception { return read(() -> ui.landScreen.mapView().legendShown()); }
+
+    /** A point on the tour's shade, off its card and ring, where a press lands on the shade itself; null where no edge of the window is. */
+    public double[] shadeAt() throws Exception {
+        return read(() -> {
+            Node shade = shade();
+            double w = stage.getScene().getWidth(), h = stage.getScene().getHeight();
+            for (double[] p : new double[][] {{8, 8}, {w - 8, 8}, {8, h - 8}, {w - 8, h - 8}, {w / 2, 8}, {w / 2, h - 8}, {8, h / 2}, {w - 8, h / 2}})
+                if (shade != null && deepAt(p[0], p[1]) == shade) return p;
+            return null;
+        });
+    }
+
+    private Node shade() throws ReflectiveOperationException {
+        Field f = Tour.class.getDeclaredField("shade");
+        f.setAccessible(true);
+        return (Node) f.get(ui.tour);
+    }
+
+    /** How many filters for the pointer's release the tour's shade carries, as JavaFX keeps them (the node's EventHandlerManager): the window's own put none there. */
+    public int shadeReleaseFilters() throws Exception {
+        return read(() -> {
+            Node shade = shade();
+            if (shade == null) return -1;
+            Object dispatcher = shade.getEventDispatcher();
+            Object manager = dispatcher.getClass().getMethod("getEventHandlerManager").invoke(dispatcher);
+            Field map = manager.getClass().getDeclaredField("eventHandlerMap");
+            map.setAccessible(true);
+            Object handlers = ((java.util.Map<?, ?>) map.get(manager)).get(MouseEvent.MOUSE_RELEASED);
+            if (handlers == null) return 0;
+            Field first = handlers.getClass().getDeclaredField("firstRecord");
+            first.setAccessible(true);
+            int n = 0;
+            for (Object r = first.get(handlers); r != null; ) {
+                if (r.getClass().getSimpleName().contains("Filter")) n++;
+                Field next = r.getClass().getSuperclass().getDeclaredField("nextRecord");
+                next.setAccessible(true);
+                r = next.get(r);
+            }
+            return n;
+        });
+    }
+
+    /** From here, each press, click and typed character the window's own filters hear, by its type and what it went to (describe()); heard() ends it and says them. */
+    private final List<String> heard = new ArrayList<>();
+    private javafx.event.EventHandler<Event> ear;
+    public void listen() throws Exception {
+        read(() -> {
+            heard.clear();
+            if (ear == null) {
+                ear = e -> {
+                    javafx.event.EventType<?> t = e.getEventType();
+                    if (t == MouseEvent.MOUSE_PRESSED || t == MouseEvent.MOUSE_CLICKED || t == KeyEvent.KEY_TYPED)
+                        heard.add(t.getName() + " " + (e.getTarget() instanceof Node n ? describe(n) : "the scene"));
+                };
+                stage.addEventFilter(Event.ANY, ear);
+            }
+            return null;
+        });
+    }
+    public List<String> heard() throws Exception {
+        return read(() -> {
+            if (ear != null) stage.removeEventFilter(Event.ANY, ear);
+            ear = null;
+            return List.copyOf(heard);
+        });
     }
 
     /**
@@ -868,8 +1085,8 @@ public final class FirstHourBench {
 
     /**
      * A click at this point of the scene, as a pointer makes one: its press, release and click, all three with this click count (2: a
-     * double-click's second), to the deepest node on show there that takes a pointer, as the scene picks it. What it landed on, by the
-     * button it is part of, else its id or class; null where nothing of the window is there.
+     * double-click's second), as the scene routes them (gesture()). What its press went to, by the button it is part of, else its id
+     * or class; null where nothing of the window is there.
      */
     public String clickAt(double x, double y, int count) throws Exception {
         String[] hit = {null};
@@ -877,28 +1094,82 @@ public final class FirstHourBench {
         return hit[0];
     }
 
+    /* ----- the pointer, as the scene routes it (REV-TOUR2 delta 5) ----- */
+
+    /**
+     * The node a gesture's first press went to, and what it hung from then, kept while any button is down, as the scene keeps its
+     * press target (Scene.MouseHandler's pdrEventTarget, JavaFX 21): a second button's press and every release go to it, not to what is
+     * under the pointer; one of them taken out of the scene after the press hands them to what it hung from. Let go when the last
+     * button is, or the pointer moves with none down.
+     */
+    private Node pressTarget;
+    private List<Node> pressHung = List.of();
+    private boolean pressSettled;
+    private final java.util.EnumSet<javafx.scene.input.MouseButton> buttonsDown = java.util.EnumSet.noneOf(javafx.scene.input.MouseButton.class);
+
+    /** Where the scene sends a press or a release now: the gesture's node while a button is down, else the deepest node at this point; null: the scene. */
+    private Node aim(double x, double y) {
+        if (buttonsDown.isEmpty() || pressTarget == null) return deepAt(x, y);
+        if (!pressSettled || pressTarget.getScene() == stage.getScene()) return pressTarget;
+        for (Node n : pressHung) if (n.getScene() == stage.getScene()) return n;
+        return null;
+    }
+
+    /** A press of this button here, these others down with it, as the scene sends it; what it went to (null: the scene). */
+    private Node press(double x, double y, javafx.scene.input.MouseButton button, int count, javafx.scene.input.MouseButton... alsoDown) {
+        boolean first = buttonsDown.isEmpty();
+        Node target = aim(x, y);
+        if (first) {
+            pressTarget = target;
+            pressHung = new ArrayList<>();
+            for (Node at = target == null ? null : target.getParent(); at != null; at = at.getParent()) pressHung.add(at);
+        }
+        buttonsDown.addAll(List.of(alsoDown));
+        buttonsDown.add(button);
+        Event.fireEvent(target != null ? target : stage.getScene(), mouseEvent(MouseEvent.MOUSE_PRESSED, x, y, button, count, down()));
+        if (first) pressSettled = target != null && target.getScene() == stage.getScene();       // the scene keeps its target only once the press is out
+        return target;
+    }
+
+    /** This button let go here, as the scene sends it: picked before it goes, to the gesture's node; its click, where it was down, to the deepest node both hang from after it. */
+    private void release(double x, double y, javafx.scene.input.MouseButton button, int count, boolean click) {
+        Node target = aim(x, y), beneath = deepAt(x, y);
+        boolean was = buttonsDown.remove(button);
+        Event.fireEvent(target != null ? target : stage.getScene(), mouseEvent(MouseEvent.MOUSE_RELEASED, x, y, button, count, down()));
+        if (click && was) {
+            List<javafx.event.EventTarget> pressed = hangsFrom(target), released = hangsFrom(beneath);
+            javafx.event.EventTarget clicked = null;
+            for (int i = pressed.size() - 1, j = released.size() - 1; i >= 0 && j >= 0 && pressed.get(i) == released.get(j); i--, j--) clicked = pressed.get(i);
+            if (clicked != null) Event.fireEvent(clicked, mouseEvent(MouseEvent.MOUSE_CLICKED, x, y, button, count, down()));
+        }
+        if (buttonsDown.isEmpty()) letGo();
+    }
+
+    private void letGo() {
+        buttonsDown.clear();
+        pressTarget = null;
+        pressHung = List.of();
+    }
+
+    private javafx.scene.input.MouseButton[] down() { return buttonsDown.toArray(new javafx.scene.input.MouseButton[0]); }
+
     /**
      * A gesture of the pointer at this point of the scene, delivered as the scene delivers one (Scene.MouseHandler and its
-     * ClickGenerator, JavaFX 21): the press to the deepest node there that takes a pointer, its button down; the release to that
-     * same node even where the press took it out of the scene (the scene fixes a press's target only after the press is
-     * dispatched), so that one goes apart from the window; and the click to the deepest node shared by the press's node, as it
-     * hangs then, and the node now under the pointer, the scene itself where they share none. What the press landed on, by
-     * describe(); null where nothing of the window is there.
+     * ClickGenerator, JavaFX 21): the press to the deepest node there that takes a pointer (to the gesture's node, where a button is
+     * still down); the release to that same node, the node under the pointer picked before the release goes; and the click to the
+     * deepest node shared by the press's node and the one picked, as they hang after the release, the scene itself where they share
+     * none. What the press went to, by describe(); null where nothing of the window is there.
      */
     private String gesture(double x, double y, javafx.scene.input.MouseButton button, int count) {
-        Node target = deepAt(x, y);
-        if (target == null) return null;
-        String hit = describe(target);
-        Event.fireEvent(target, mouseEvent(MouseEvent.MOUSE_PRESSED, x, y, button, count, button));
-        Event.fireEvent(target, mouseEvent(MouseEvent.MOUSE_RELEASED, x, y, button, count));
-        List<javafx.event.EventTarget> pressed = hangsFrom(target), released = hangsFrom(deepAt(x, y));
-        javafx.event.EventTarget clicked = null;
-        for (int i = pressed.size() - 1, j = released.size() - 1; i >= 0 && j >= 0 && pressed.get(i) == released.get(j); i--, j--) clicked = pressed.get(i);
-        if (clicked != null) Event.fireEvent(clicked, mouseEvent(MouseEvent.MOUSE_CLICKED, x, y, button, count));
+        if (buttonsDown.isEmpty() && deepAt(x, y) == null) return null;
+        Node target = aim(x, y);
+        String hit = target == null ? "the scene" : describe(target);
+        press(x, y, button, count);
+        release(x, y, button, count, true);
         return hit;
     }
 
-    /** A node and what it hangs from now, to the scene, as the scene lists a target's hierarchy (the scene last, kept from the press). */
+    /** A node and what it hangs from now, to the scene, as the scene lists a target's hierarchy (the scene last, kept from the press); the scene alone for none. */
     private List<javafx.event.EventTarget> hangsFrom(Node n) {
         List<javafx.event.EventTarget> list = new ArrayList<>();
         for (Node at = n; at != null; at = at.getParent()) list.add(at);
@@ -914,27 +1185,26 @@ public final class FirstHourBench {
                 d.contains(javafx.scene.input.MouseButton.MIDDLE), d.contains(javafx.scene.input.MouseButton.SECONDARY), true, false, true, null);
     }
 
-    /** A press alone at this point, these buttons down with it (its own among them), its release never sent: a release the window missed, or a button still held. */
-    public void pressOnly(double x, double y, javafx.scene.input.MouseButton button, javafx.scene.input.MouseButton... alsoDown) throws Exception {
-        javafx.scene.input.MouseButton[] down = java.util.Arrays.copyOf(alsoDown, alsoDown.length + 1);
-        down[alsoDown.length] = button;
+    /** A press alone at this point, these buttons down with it, its release not sent: a button held, or a release the window missed. What it went to, by describe(). */
+    public String pressOnly(double x, double y, javafx.scene.input.MouseButton button, javafx.scene.input.MouseButton... alsoDown) throws Exception {
+        String[] hit = {null};
         actNow(() -> {
-            Node target = deepAt(x, y);
-            if (target != null) Event.fireEvent(target, mouseEvent(MouseEvent.MOUSE_PRESSED, x, y, button, 1, down));
+            if (buttonsDown.isEmpty() && alsoDown.length == 0 && deepAt(x, y) == null) return;
+            Node target = press(x, y, button, 1, alsoDown);
+            hit[0] = target == null ? "the scene" : describe(target);
         });
+        return hit[0];
     }
 
-    /** A button let go at this point, none left down: what the window hears where it hears the release. */
+    /** A button let go at this point, and its click, as the scene sends them (release()). */
     public void releaseAt(double x, double y, javafx.scene.input.MouseButton button) throws Exception {
-        actNow(() -> {
-            Node target = deepAt(x, y);
-            Event.fireEvent(target != null ? target : stage.getScene(), mouseEvent(MouseEvent.MOUSE_RELEASED, x, y, button, 1));
-        });
+        actNow(() -> release(x, y, button, 1, true));
     }
 
-    /** The pointer moved to this point with no button down, as the scene sends a move. */
+    /** The pointer moved to this point with no button down, as the scene sends a move: whatever the bench held down is let go unheard, as the scene lets its press target go. */
     public void moveTo(double x, double y) throws Exception {
         actNow(() -> {
+            letGo();
             Node target = deepAt(x, y);
             Event.fireEvent(target != null ? target : stage.getScene(), mouseEvent(MouseEvent.MOUSE_MOVED, x, y, javafx.scene.input.MouseButton.NONE, 0));
         });
@@ -973,24 +1243,34 @@ public final class FirstHourBench {
 
     /** The deepest node of the window's own layers on show at this point that takes a pointer, the last drawn first, as the scene picks. */
     private Node deepAt(double x, double y) {
-        Node top = topAt(x, y);
-        return top == null ? null : deepest(top, x, y);
+        List<Node> layers = ui.windowStack.getChildren();
+        for (int i = layers.size() - 1; i >= 0; i--) {
+            Node hit = pick(layers.get(i), x, y);
+            if (hit != null) return hit;
+        }
+        return null;
     }
 
-    private static Node deepest(Node n, double x, double y) {
+    /**
+     * The node the scene picks at this point in n, as Node.pickNode does (JavaFX 21, REV-TOUR2 delta 5): shown, taking a pointer, in
+     * its clip; a parent's children, the last drawn first, wherever the parent's bounds hold the point, whether or not the parent
+     * itself takes it there (a bare pane does not); then the parent itself where it does. Null where nothing in n takes it.
+     */
+    private static Node pick(Node n, double x, double y) {
+        if (!n.isVisible() || n.isMouseTransparent()) return null;
+        javafx.geometry.Point2D at = n.sceneToLocal(x, y);
+        if (at == null) return null;
+        Node clip = n.getClip();
+        if (clip != null && !clip.contains(clip.parentToLocal(at))) return null;
         if (n instanceof Parent p) {
+            if (!n.getBoundsInLocal().contains(at)) return null;
             List<Node> kids = p.getChildrenUnmodifiable();
             for (int i = kids.size() - 1; i >= 0; i--) {
-                Node k = kids.get(i);
-                if (!k.isVisible() || k.isMouseTransparent()) continue;
-                javafx.geometry.Point2D at = k.sceneToLocal(x, y);
-                if (at == null || !k.contains(at)) continue;
-                Node clip = k.getClip();
-                if (clip != null && !clip.contains(clip.parentToLocal(at))) continue;
-                return deepest(k, x, y);
+                Node hit = pick(kids.get(i), x, y);
+                if (hit != null) return hit;
             }
         }
-        return n;
+        return n.contains(at) ? n : null;
     }
 
     /** A node by the button it is part of (its words or name), else its own id, else its class. */

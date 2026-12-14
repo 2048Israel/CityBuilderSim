@@ -88,8 +88,14 @@ import java.util.Set;
  *      decisions, the preset, the orders on Build, what is built). Each pair is named; a pair no hands carry across says why.
  *   9. The fence reads the window (REV-TOUR2 delta 4): Enter held on the founding search's hit founds nothing once Enter is
  *      Found's; Esc held closes the borrow ticket, the console's card or the wide sheet and nothing more; a release the window
- *      is never sent (the last ring's layer gone in its own press) leaves no button down, and a move without one clears a
- *      button it missed, so fresh keys act; a press of another button while one from before is down is held back.
+ *      is never sent (the last ring's layer gone in its own press) leaves nothing that holds a fresh key; a press of another
+ *      button while one from before is down is held back.
+ *  10. The fence's two rules, where no list of what a key means would look (REV-TOUR2 delta 5): Esc held on Build's category
+ *      steps up once and on a popover closes it alone; Enter held while the land office prices a pick, or while Random spot
+ *      measures, buys and founds nothing when the answer lands; a double-click on "+ 13 more", a letter's head, the console's
+ *      knob or the map key's head acts once, its second click landing on nothing the first one showed; presses on the tour's
+ *      shade leave no filter on it; and the bench routes the pointer and the keyboard as JavaFX does: a click to what the
+ *      pointer was on before its release, a second button's press to the first's node, the search typed a key at a time.
  *   Where cbs.tour.pictures names a folder, section 5 writes a PNG of every card, section 4 one of the offer, and sections 1 to 3
  *   the first five minutes: the founding page as it opens, the opening policies with the defaults button, the advice box at
  *   the founding month and on the played city.
@@ -2205,8 +2211,8 @@ public class FirstHourCheck {
             check("fixture: a press in the first card's ring, its button held, moves on to the second card", b.tourIndex() == 1, "card " + b.tourIndex());
             was = b.heldBack();
             b.pressOnly(ring[0], ring[1], javafx.scene.input.MouseButton.SECONDARY, javafx.scene.input.MouseButton.PRIMARY);
-            check("a press of the other button while the first, pressed before the card changed, is still down is held back, and the fence stays up",
-                    b.heldBack() == was + 1 && b.fenceUp() && b.tourIndex() == 1, "held back " + (b.heldBack() - was) + ", up " + b.fenceUp() + ", card " + b.tourIndex());
+            check("a press of the other button while the first, pressed before the card changed, is still down is held back",
+                    b.heldBack() == was + 1 && b.tourIndex() == 1, "held back " + (b.heldBack() - was) + ", card " + b.tourIndex());
             b.moveTo(ring[0], ring[1]);
 
             // The last ring's layer goes in its own press: the release goes to it apart from the window (finding 1's and 2's).
@@ -2253,12 +2259,167 @@ public class FirstHourCheck {
             }
             quietly(() -> { b.openBuild(BuildAdvice.EDUCATION); b.openWide(); return null; });
             String build = b.screen();
-            check("fixture: Build opened wide", !b.inPanel() && b.frameMeaning().split(" ")[1].equals("true"), b.frameMeaning());
+            check("fixture: Build opened wide", !b.inPanel() && b.screen().equals(build), b.screen());
             was = b.heldBack();
             held(b, KeyCode.ESCAPE);
             check("Esc held on the wide sheet: it folds into the panel, and its repeats step nothing up: Build stands in the panel, the repeats held back",
                     b.inPanel() && b.screen().equals(build) && b.heldBack() > was, "panel " + b.inPanel() + ", " + b.screen() + ", held back " + (b.heldBack() - was));
+            theTwoRules(b, g);
         } finally { b.close(); }
+    }
+
+    /* ----- 10 ----- */
+
+    /** The letter section 10 folds open and shut. */
+    static final String LETTER = "A letter to fold";
+
+    /** Section 10 on section 9's window, its city founded and its tour done (REV-TOUR2 delta 5: one fixture to a finding, each red on ce3ffed01). */
+    static void theTwoRules(FirstHourBench b, Game g) throws Exception {
+        out.println("--- 10. the fence's two rules: a held key acts once, a second click only where the first landed ---");
+        // 2. Build's category and its overview are one screen in one form: the first Esc steps up, its repeats close nothing.
+        quietly(() -> { b.openBuild(BuildAdvice.EDUCATION); return null; });
+        String build = b.screen();
+        check("fixture: Build opened on its Education category, in the panel", b.inPanel() && BuildAdvice.EDUCATION.equals(b.buildCategory()), b.buildCategory());
+        int was = b.heldBack();
+        held(b, KeyCode.ESCAPE);
+        check("Esc held on Build's category: it steps up to Build's overview once, Build stands in the panel, the repeats held back",
+                b.screen().equals(build) && b.inPanel() && !BuildAdvice.EDUCATION.equals(b.buildCategory()) && b.heldBack() > was,
+                b.screen() + ", panel " + b.inPanel() + ", " + b.buildCategory() + ", held back " + (b.heldBack() - was));
+
+        // 5. A popover takes the first Esc before the window's filters hear it (Window's dispatcher hands a key to its popups first).
+        quietly(() -> { b.openPopover(); return null; });
+        check("fixture: a popover opens over Build", b.popoverShowing());
+        was = b.heldBack();
+        held(b, KeyCode.ESCAPE);
+        check("Esc held on a popover: it closes, and its repeats close nothing behind it: Build stands in the panel, the repeats held back",
+                !b.popoverShowing() && b.screen().equals(build) && b.inPanel() && b.heldBack() > was,
+                "popover " + b.popoverShowing() + ", " + b.screen() + ", panel " + b.inPanel() + ", held back " + (b.heldBack() - was));
+
+        // 6. Three folds a double-click turns: the console's knob, the map key's head, a letter's head.
+        b.toGround();
+        double[] knob = b.knobAt();
+        check("fixture: the console's knob on the ground, unfolded", knob != null && !b.consoleFolded(), knob == null ? "none" : b.landsOn(knob[0], knob[1]) + " in " + b.pickedAt(knob[0], knob[1]));
+        if (knob != null) {
+            String before = b.mark();
+            was = b.heldBack();
+            b.clickAt(knob[0], knob[1], 1);
+            boolean folded = b.consoleFolded();
+            b.clickAt(knob[0], knob[1], 2);
+            check("a double-click on the console's knob folds it once: its second click unfolds nothing and lands on nothing under it, held back",
+                    folded && b.consoleFolded() && b.mark().equals(before) && b.heldBack() == was + 1,
+                    "folded " + folded + " then " + b.consoleFolded() + ", held back " + (b.heldBack() - was) + ", on " + b.landsOn(knob[0], knob[1]) + " in " + b.pickedAt(knob[0], knob[1]));
+            double[] again = b.knobAt();
+            if (b.consoleFolded() && again != null) b.clickAt(again[0], again[1], 1);
+        }
+        double[] key = b.legendHeadAt();
+        check("fixture: the map's key out on the ground", key != null && b.legendShown(), key == null ? "none" : b.landsOn(key[0], key[1]) + " in " + b.pickedAt(key[0], key[1]));
+        if (key != null) {
+            String before = b.mark();
+            was = b.heldBack();
+            b.clickAt(key[0], key[1], 1);
+            boolean folded = !b.legendShown();
+            b.clickAt(key[0], key[1], 2);
+            check("a double-click on the map key's head folds it once: its second click, on the map under it, held back",
+                    folded && !b.legendShown() && b.mark().equals(before) && b.heldBack() == was + 1,
+                    "folded " + folded + ", out " + b.legendShown() + ", held back " + (b.heldBack() - was) + ", on " + b.landsOn(key[0], key[1]) + " in " + b.pickedAt(key[0], key[1]));
+        }
+        Notice letter = new Notice("tour2-fence-letter", LETTER, List.of("A line to unfold."), g.getMonth());
+        double[] head = b.letterAt(letter);
+        check("fixture: a letter folded on the Letters tab", head != null && b.letterOpen().isEmpty());
+        if (head != null) {
+            was = b.heldBack();
+            b.clickAt(head[0], head[1], 1);
+            String open = b.letterOpen();
+            b.clickAt(head[0], head[1], 2);
+            check("a double-click on a letter's head unfolds it once: its second click, on the head drawn open, folds nothing, held back",
+                    letter.getKey().equals(open) && letter.getKey().equals(b.letterOpen()) && b.heldBack() == was + 1,
+                    "open " + open + " then " + b.letterOpen() + ", held back " + (b.heldBack() - was));
+        }
+
+        // 3. The land office's buy box: Enter goes down while a pick is priced, the quote lands, the repeats buy nothing.
+        b.toGround();
+        double owned = b.landOwned();
+        was = b.heldBack();
+        boolean pricing = b.pickLandEnterDown();
+        check("fixture: a block of an offer picked on the land office's map, Enter down while it is priced", pricing);
+        String office = b.screen();
+        b.until(WAIT_MS, () -> !b.pricing());
+        check("fixture: the price lands and the buy box shows it", !b.pricing());
+        b.keyRepeatsThenUp(KeyCode.ENTER, HELD_PRESSES - 1);
+        check("Enter held through the land office's pricing: its repeats, once the price is in, buy nothing and borrow nothing, held back",
+                b.landOwned() == owned && b.screen().equals(office) && b.heldBack() > was,
+                "owned " + owned + " -> " + b.landOwned() + ", " + office + " -> " + b.screen() + ", held back " + (b.heldBack() - was));
+
+        toFounding(b);
+        // 8. The search typed a key at a time: every character a KEY_TYPED, as a keyboard sends it.
+        b.listen();
+        b.searchFor(PLACE);
+        long typed = b.heard().stream().filter(h -> h.startsWith("KEY_TYPED")).count();
+        check("the bench types the founding search a key at a time: the window hears " + PLACE.length() + " characters typed, and the search holds them",
+                typed == PLACE.length() && PLACE.equals(b.searchWords()), typed + " typed, \"" + b.searchWords() + "\"");
+
+        b.clearSearch();
+        // 4. Random spot measures its spot; Enter down meanwhile; its repeats, once the spot qualifies, found nothing.
+        String page = b.screen();
+        was = b.heldBack();
+        boolean measuring = b.enterWhileMeasuring();
+        check("fixture: Random spot pressed, Enter down while it measures", measuring);
+        b.until(WAIT_MS, b::readyToFound);
+        check("fixture: the spot measured, Found ready", b.readyToFound());
+        b.keyRepeatsThenUp(KeyCode.ENTER, HELD_PRESSES - 1);
+        check("Enter held through Random spot's measuring: its repeats, once Found is ready, found no city: the founding page stands, held back",
+                b.screen().equals(page) && !b.tourUp() && b.heldBack() > was, b.screen() + ", tour " + b.tourUp() + ", held back " + (b.heldBack() - was));
+
+        // 8. Found the city's page goes in its own release: the click goes with the button, out of the window, as the scene sends it.
+        double[] found = POPUP_ON.now(b) ? null : b.buttonAt(FOUND_IT);
+        if (found != null) {
+            b.listen();
+            quietly(() -> { b.clickAt(found[0], found[1], 1); return null; });
+            b.until(WAIT_MS, () -> POPUP_ON.now(b));
+            List<String> heard = b.heard();
+            check("the bench sends a click to what the pointer was on before its release, as the scene does: Found the city clicked, its page gone with "
+                    + "its release, the click goes with the button, out of the window, not to the scene", POPUP_ON.now(b) && heard.stream().noneMatch(h -> h.startsWith("MOUSE_CLICKED")),
+                    b.screen() + ", " + heard);
+        }
+
+        // 1. and 8. "+ 13 more" on the opening policies opens the rest of the sectors under the pointer.
+        double[] more = b.buttonMatching("\\+ \\d+ more");
+        check("fixture: the opening policies, \"+ more\" on show", POPUP_ON.now(b) && more != null, b.screen() + ", " + b.buttonsMatching(".*more.*|.*fewer.*"));
+        if (more != null) {
+            int staged = b.subsidiesStaged();
+            was = b.heldBack();
+            b.clickAt(more[0], more[1], 1);
+            String under = b.landsOn(more[0], more[1]);
+            check("fixture: \"+ more\" clicked opens the rest of the sectors, a sector's chip now under the pointer",
+                    under != null && under.startsWith("button ") && !under.matches("button (\\+ \\d+ more|fewer)"), under);
+            b.clickAt(more[0], more[1], 2);
+            check("a double-click on \"+ more\": its second click, on the sector's chip the first one showed, stages no subsidy, held back",
+                    b.subsidiesStaged() == staged && b.heldBack() == was + 1, "staged " + staged + " -> " + b.subsidiesStaged() + ", held back " + (b.heldBack() - was));
+            double[] other = b.buttonMatching(java.util.regex.Pattern.quote(g.getSectors().all().get(0).label()));
+            String there = other == null ? null : b.landsOn(other[0], other[1]);
+            check("fixture: another sector's chip on show, not the one under \"+ more\"", there != null && !there.equals(under), there);
+            if (there != null && under != null) {
+                b.pressOnly(more[0], more[1], javafx.scene.input.MouseButton.PRIMARY);
+                b.listen();
+                b.pressOnly(other[0], other[1], javafx.scene.input.MouseButton.SECONDARY, javafx.scene.input.MouseButton.PRIMARY);
+                List<String> heard = b.heard();
+                check("the bench sends a second button's press to the node the first press went to, as the scene does: " + under + ", not " + there,
+                        heard.contains("MOUSE_PRESSED " + under), String.valueOf(heard));
+                b.moveTo(more[0], more[1]);
+            }
+        }
+
+        // 7. Presses on the tour's shade, whose layer takes their releases before the shade could hear them.
+        quietly(() -> { b.key(KeyCode.ENTER); return null; });
+        toFirstCard(b);
+        double[] shade = b.shadeAt();
+        check("fixture: the tour's first card, a point of its shade off the card and the ring", TOUR_ON.now(b) && shade != null);
+        if (shade != null) {
+            int card = b.tourIndex();
+            for (int i = 0; i < HELD_PRESSES; i++) b.clickAt(shade[0], shade[1], 1);
+            check("presses on the tour's shade leave no filter on it: the window keeps none on a node", b.shadeReleaseFilters() == 0 && b.tourIndex() == card,
+                    b.shadeReleaseFilters() + " release filters, card " + b.tourIndex());
+        }
     }
 
     /** The tour left (skipped, where it is up), the menu opened and New city pressed: the founding page, lit. */
