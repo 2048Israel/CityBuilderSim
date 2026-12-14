@@ -56,3 +56,37 @@ Together with the two closing figures these gave eight failures.
 CalendarCheck separately caught the stale price on return from a
 standalone simulation. The two checks kept all their earlier laws.
 The fixtures are in eb9f63986, before merging GM1.
+
+## Where the market is published
+
+★ Game.publishDebtMarket hands GDP, the tax take, the overdraft and
+central bank advances to the ledger and prices the short rate on what
+the city owes. The full press does that after exchange revaluation
+and the last settlement, before the report, history and any autosave.
+The earlier calculation that pays taxes in finalUpdateEconomy and the
+market inputs for debt service remain in place. So does the rate for
+capital flows. Looking up the tax take for pricing or sizing a loan
+no longer posts wage tax or contributions.
+
+★ The engine returns from its standalone month after services. Inside
+a press this point would be too early. A transient flag covers settlement
+after the opening builds, fund transfer and rollover. It delays the
+engine's publication and the updates for individual cash movements
+until the full close. The caller clears it even on an exception.
+
+A treasury transfer that changes the overdraft between presses updates
+the market, including when a receipt takes it back to zero. Sales and
+repurchases publish their new book. Borrowing still checks the offered
+terms against a fresh quote at booking, and the rollover starts from
+the treasury after the fund's transfer. The second issue can see the
+first. The manual policy dial refreshes the rate when the dial moves.
+In review we split that comparison from the decision log's tolerance.
+A log can omit a very small move which the market can price.
+
+★ Keep the last published market on reload, including the opening
+inflation figures if present. Older saves without a market retain the
+load's bootstrap price. There is no new saved field or version change.
+
+BorrowCheck and CalendarCheck passed on the laptop with the production
+change, before the dial comparison was split. Stale reported zero firm
+findings. The first compile attempt needed JAVA_HOME set for Maven.
