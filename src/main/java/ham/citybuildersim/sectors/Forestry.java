@@ -633,6 +633,12 @@ public final class Forestry extends ExtractionSector {
         asked.clear();
     }
 
+    @Override
+    protected void redenominateExtras(double scale) {
+        super.redenominateExtras(scale);
+        salvageBilledThisMonth *= scale;
+    }
+
     /* =====================================================================
        THE PICTOGRAMS' READS (0.7.141, batch I11; ExtractionSector's, and
        ham.citybuildersim.IndustryView)
