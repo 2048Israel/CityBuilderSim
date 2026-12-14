@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — HHS1, a household's books in a side screen — 2026-12-13, ready, see docs/queue/HHS1-notes.md
 People > Household money: a click on a household opens its books in a wide card docked beside the panel, from
