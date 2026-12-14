@@ -439,3 +439,12 @@ All are OK on this tree.
 Suite cost of delta 6: 12d took 8.7 s on the laptop, from 6.3 s. That buys a month the rate moves, two months drawn
 by the clock and the five-row month's measures on both halves. No other section draws a month whose rows change
 under an open card.
+
+Checks, delta 6, on 0e1d9e325. Main has not moved since TXS1-B (0.9.336).
+- `batch-check.sh --fast`: compile, maps, Stale (0 firm) and tree are clean.
+- `batch-check.sh PanelPagesCheck MoneyPagesCheck KeptCheck` on the box (it ran beside CUR1's checks): exit 3,
+  known reds only.
+  - PanelPagesCheck and MoneyPagesCheck: all OK. 12d took 8.9 s on the busy box.
+  - KeptCheck's one red is CKP1's General care node, which is known. Section 114's household books, and UX20's
+    panel month with the cell open, are OK. The two UIW1 picture reds that delta 4 and 5 saw on the laptop did
+    not come up on the box.
