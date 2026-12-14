@@ -1415,9 +1415,9 @@ public class SaveSlotCheck {
      * city saved on this thread from its live objects; the autosave is a
      * snapshot of the same state taken straight after and held in the writer
      * while three months change the city. Released, the two sets of files
-     * match - the save in every field but its name and its time, the history
-     * as text and as a tree, the map byte for byte - and the autosave loads
-     * at the month it was asked at. The save clock stands still, so the floor
+     * match - the save apart from its name and write metadata, the history
+     * as text and as a tree apart from its job token, the map byte for byte -
+     * and the autosave loads at the month it was asked at. The save clock stands still, so the floor
      * binds and no month of the three writes anything of its own.
      */
     static void writtenBehind(Game city, GameFiles files) throws Exception {
@@ -1469,9 +1469,10 @@ public class SaveSlotCheck {
 
         String slotHistory = Files.readString(files.historyFile(3));
         String autoHistory = Files.readString(files.historyFile(GameFiles.AUTOSAVE_SLOT));
-        assertTrue(String.format("the history is the same text, %.1f MB written compact by the same code", slotHistory.length() / 1e6),
-                slotHistory.equals(autoHistory));
-        assertTrue("...and the same tree", JsonParser.parseString(slotHistory).equals(JsonParser.parseString(autoHistory)));
+        boolean[] historyMatches = historyWithoutJobToken(slotHistory, autoHistory);
+        assertTrue(String.format("the history is the same text apart from its job token, %.1f MB written compact by the same code", slotHistory.length() / 1e6),
+                historyMatches[0]);
+        assertTrue("...and the same tree apart from its root job token", historyMatches[1]);
 
         assertTrue("the city map exists beside both", Files.isRegularFile(files.mapFile(3)) && Files.isRegularFile(files.mapFile(GameFiles.AUTOSAVE_SLOT)));
         assertTrue("...and is the same bytes",
@@ -1483,6 +1484,23 @@ public class SaveSlotCheck {
         assertEquals("...at the month it was asked at, not three on", back.getMonth(), monthAsked);
         assertEquals("...with the cash it was asked at", back.getCash(), cashAsked);
         assertEquals("...and the history it was asked at", back.getHistorySave().months(), historyAsked);
+    }
+
+    /** The existing two trees identify only root job metadata; all other native characters and tree values stay exact. */
+    static boolean[] historyWithoutJobToken(String one, String two) {
+        JsonObject first = JsonParser.parseString(one).getAsJsonObject(), second = JsonParser.parseString(two).getAsJsonObject();
+        JsonElement firstToken = first.remove("savePairToken"), secondToken = second.remove("savePairToken");
+        if (firstToken == null || secondToken == null || !firstToken.isJsonPrimitive() || !secondToken.isJsonPrimitive()
+                || !firstToken.getAsJsonPrimitive().isString() || !secondToken.getAsJsonPrimitive().isString())
+            return new boolean[] { false, false };
+        String firstField = "\"savePairToken\":" + firstToken, secondField = "\"savePairToken\":" + secondToken;
+        int a = one.indexOf(firstField), b = two.indexOf(secondField);
+        int endA = a + firstField.length(), endB = b + secondField.length();
+        // A unique compact field matched against the parsed root cannot normalize a nested field or any observation.
+        boolean text = a >= 0 && b >= 0 && a == b && one.lastIndexOf(firstField) == a && two.lastIndexOf(secondField) == b
+                && one.regionMatches(0, two, 0, a) && one.length() - endA == two.length() - endB
+                && one.regionMatches(endA, two, endB, one.length() - endA);
+        return new boolean[] { text, first.equals(second) };
     }
 
     /**
