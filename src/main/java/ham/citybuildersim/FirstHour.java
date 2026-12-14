@@ -100,8 +100,8 @@ public final class FirstHour {
     public static final String MENU_FIRST = "Start with the tutorial";
     public static final String MENU_FIRST_UNDER = "New here? Your first city, in " + cardIds().size() + " short steps.";
 
-    /** New city's words under it on that screen. */
-    public static final String MENU_OWN_UNDER = "Skip the tutorial and found your own.";
+    /** New city's words under it on that screen: what comes, the opening policies; the tour is still offered once it is founded. */
+    public static final String MENU_OWN_UNDER = "Found your own and choose its opening policies.";
 
     /** The Tutorial row's words under it with saves and no city open (a new town, founded for it); in a city it has none. */
     public static final String MENU_NEW_UNDER = "a new town, with a guide";

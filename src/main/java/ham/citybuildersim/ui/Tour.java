@@ -259,6 +259,9 @@ final class Tour {
         }
     }
 
+    /** Enter founded the city the tour opened on, and is down: it acts on no card until it is let go (REV-TOUR2 delta 2, 1). */
+    void heldEnter() { if (up()) held.add(KeyCode.ENTER); }
+
     /**
      * The tour let go without putting anything back: another city is opening (UserInterface.leaveTheLastCity()), and the clock and the
      * screen are its own. A tour that has ended left its last card, page and clock in the fields too; none of it is the new city's, so
@@ -623,7 +626,8 @@ final class Tour {
         toggle.setId(SWITCH_ID);
         toggle.setAccessibleText(FirstHour.AUTO_SWITCH + (on ? ": on" : ": off"));
         toggle.setStyle("-fx-cursor: hand;");
-        toggle.setOnMouseClicked(e -> { if (e.getButton() == MouseButton.PRIMARY) flip(); });     // the main button alone, as Build's switch (REV-TOUR2 3)
+        // The main button alone, one press a click, as Build's switch (REV-TOUR2 3; delta 2, 2: a double-click's second click is no second press).
+        toggle.setOnMouseClicked(e -> { if (e.getButton() == MouseButton.PRIMARY && e.getClickCount() <= 1) flip(); });
 
         Label name = label(FirstHour.AUTO_SWITCH, Palette.strong(14, Palette.TEXT_HEAD), false);
         Label where = label(FirstHour.AUTO_WHERE, Palette.words(12, Palette.TEXT_MUTED), false);

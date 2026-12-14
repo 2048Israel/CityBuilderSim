@@ -1107,6 +1107,7 @@ public class UserInterface extends Application {
                  */
                 if (foundingScreen.foundIfReady()) {
                     openingPolicies.heldEnter();        // (FO2) this Enter, still down, starts nothing on the popup it opened
+                    tour.heldEnter();                   // (TOUR2) ...nor on the tour it started, founded through the start screen's Tutorial
                     e.consume();
                 }
             } else if (!typing && e.getCode() == javafx.scene.input.KeyCode.SPACE
@@ -3708,8 +3709,8 @@ public class UserInterface extends Application {
     /** The menu's buttons' width, as the mockups draw them. */
     static final double MENU_BUTTON = 360;
 
-    /** A new player's first button (TOUR2): its least height where the window has room, and its words' size and the line's under them. */
-    static final double MENU_FACE_BIG = 88, MENU_WORD_BIG = 22, MENU_UNDER_BIG = 13;
+    /** A new player's first button (TOUR2): its least height where the window has room, as start-screen-new.png draws it, and its words' size and the line's under them. */
+    static final double MENU_FACE_BIG = 96, MENU_WORD_BIG = 22, MENU_UNDER_BIG = 13;
 
     /** One of the menu's buttons: a word, and under the primary one what it goes back to. */
     private Button menuButton(String text, String under, boolean primary) { return menuButton(text, under, primary, false); }
