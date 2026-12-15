@@ -955,9 +955,15 @@ public final class ResearchView {
      * a post a step, but the cost walks with the wages and a month landing under a held thumb would move every step of the dial under it; a round step
      * stays put until the cost passes one. Where a post has no cost (no wages to read) a plain dial of a hundred steps.
      */
-    public static Dial grantDial(Funding f) {
+    public static Dial grantDial(Funding f) { return grantDial(f, 1); }
+
+    /** A field's grant dial with the fallback step converted to the city's unit. */
+    public static Dial grantDial(Funding f, double moneyUnit) {
         double cost = f.postCost();
-        if (!(cost > 0) || !Double.isFinite(cost)) return new Dial(0, Math.max(100, Math.ceil(f.grant())), 1);
+        if (!(cost > 0) || !Double.isFinite(cost)) {
+            double steps = Math.max(100, Math.ceil(f.grant() * moneyUnit));
+            return new Dial(0, steps / moneyUnit, 1 / moneyUnit);
+        }
         int room = f.roomPosts();
         double posts = Math.max(Math.max(room + GRANT_REACH_POSTS, Math.ceil(room * GRANT_REACH)), Math.ceil(f.grant() / cost));
         double step = niceFloor(cost);
@@ -993,9 +999,12 @@ public final class ResearchView {
      * The prize dial of a field: from nothing to a round number (1, 2 or 5 times a power of ten) that reaches PRIZE_DIAL_YEARS researcher-years of a post's
      * cost, twice the least prize that brings a lab (PRIZE_REACH) and the prize in force; in PRIZE_STEPS steps. Where a post has no cost a plain dial.
      */
-    public static Dial prizeDial(Funding f) {
+    public static Dial prizeDial(Funding f) { return prizeDial(f, 1); }
+
+    /** A field's prize dial with the fallback range converted to the city's unit. */
+    public static Dial prizeDial(Funding f, double moneyUnit) {
         double cost = f.postCost();
-        double base = cost > 0 && Double.isFinite(cost) ? PRIZE_DIAL_YEARS * Research.MONTHS_A_YEAR * cost : 1000;
+        double base = cost > 0 && Double.isFinite(cost) ? PRIZE_DIAL_YEARS * Research.MONTHS_A_YEAR * cost : 1000 / moneyUnit;
         double lab = Double.isNaN(f.labThreshold()) ? 0 : PRIZE_REACH * f.labThreshold();
         double max = niceCeil(Math.max(Math.max(base, lab), f.prize()));
         return new Dial(0, max, max / PRIZE_STEPS);

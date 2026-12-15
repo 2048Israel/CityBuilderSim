@@ -663,7 +663,9 @@ public class TaxPolicy {
 
     /** The grant's line in the decision log, when its basis or its amount moved (0.7.23). */
     private void grantDecided(GrantBasis wasBasis, double wasAmount) {
-        if (decisions == null || (wasBasis == grantBasis && !DecisionLog.moved(wasAmount, grantAmount))) return;
+        if (decisions == null) return;
+        boolean moved = grantBasis == GrantBasis.FIXED ? moneyMoved(wasAmount, grantAmount) : DecisionLog.moved(wasAmount, grantAmount);
+        if (wasBasis == grantBasis && !moved) return;
         if (grantBasis == GrantBasis.FIXED) {
             decisions.recordWords(DecisionLog.PROMISE, w -> "Student grant to " + w.price(grantAmount) + " a month at founding prices");
             return;
@@ -1070,10 +1072,15 @@ public class TaxPolicy {
     /** The most the fare dial takes in today's unit: MAX_TRANSIT_FARE over the unit, where no car owner rides. */
     public double maxTransitFare() { return MAX_TRANSIT_FARE / moneyUnit; }
 
+    /** Compare monetary decisions in founding units so rounding tolerance scales with the dial. */
+    private boolean moneyMoved(double was, double now) {
+        return DecisionLog.moved(was * moneyUnit, now * moneyUnit);
+    }
+
     public void setTransitFare(double fare) {
         double was = transitFare;
         this.transitFare = Math.max(0, Math.min(maxTransitFare(), fare));
-        if (decisions != null && DecisionLog.moved(was, transitFare)) {
+        if (decisions != null && moneyMoved(was, transitFare)) {
             decisions.recordWords(DecisionLog.PROMISE, w -> "Transit fare to " + w.price(transitFare) + " at founding prices");
         }
     }
@@ -1134,7 +1141,7 @@ public class TaxPolicy {
     public void setFuelDuty(double dutyALitre) {
         double was = fuelDuty;
         fuelDuty = Double.isFinite(dutyALitre) ? Math.max(0, Math.min(maxFuelDuty(), dutyALitre)) : 0;
-        if (decisions != null && DecisionLog.moved(was, fuelDuty)) {
+        if (decisions != null && moneyMoved(was, fuelDuty)) {
             decisions.recordWords(DecisionLog.TAX, w -> "Fuel duty to " + w.cents(fuelDuty) + " a litre at founding prices");
         }
     }

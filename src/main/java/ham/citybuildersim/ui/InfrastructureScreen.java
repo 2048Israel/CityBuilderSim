@@ -1373,7 +1373,7 @@ final class InfrastructureScreen {
                         // UX9: the ride in today's money (the reading above) and against a drive's fuel in per cent; the dial's founding price
                         // and the price level it is scaled by - the drift of every price - stay in the (i), not as a multiplier on the card.
                         fare <= 0 ? "free: nobody pays to ride"
-                                : money(policy.monthlyFare()) + " a month for " + String.format("%.0f", TaxPolicy.JOURNEYS_A_MONTH)
+                                : unitPrice(policy.monthlyFare()) + " a month for " + String.format("%.0f", TaxPolicy.JOURNEYS_A_MONTH)
                                   + " journeys" + (roads.getFuelPerJourney() > 0
                                         ? " · a ride costs " + pct(policy.chargedFare() / roads.getFuelPerJourney()) + " of a drive's fuel" : ""),
                         List.of(words(fareWeighs(roads, policy), narrow() ? Palette.SIZE_BODY : Palette.SIZE_LABEL, Palette.TEXT_LABEL)),

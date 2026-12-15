@@ -181,7 +181,7 @@ public final class Ladder {
         Kept.grip(bar);
         bar.getProperties().put(LADDER, this);
         bar.setBlockIncrement(step);
-        bar.setMajorTickUnit(Math.max(step, 1e-9));
+        bar.setMajorTickUnit(step > 0 ? step : 1e-9);
         bar.setMinorTickCount(0);
         bar.setSnapToTicks(true);
         double slider = Math.max(60, wide - READING - 2 * BUTTON - 3 * GAP);
@@ -219,10 +219,12 @@ public final class Ladder {
         Kept.give(bar.onMouseReleasedProperty(), e -> commit.run());
         bar.setOnKeyReleased(e -> commit.run());
 
+        double tolerance = step * 1e-9;
+        boolean canStep = !greyed && step > 0;
         HBox row = Kept.row(GAP,
-                stepButton("−", !greyed && at - step >= min - 1e-12, () -> hand(at - step)),
+                stepButton("−", canStep && at - step >= min - tolerance, () -> hand(at - step)),
                 bar,
-                stepButton("+", !greyed && at + step <= max + 1e-12, () -> hand(at + step)),
+                stepButton("+", canStep && at + step <= max + tolerance, () -> hand(at + step)),
                 reading);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMaxWidth(wide);
@@ -237,7 +239,7 @@ public final class Ladder {
         VBox box = Kept.column(1, row);
         if (markAt.length > 0) {
             Marks under = Kept.of(Marks.class, Marks::new);
-            under.set(min, this.max, markAt, markNames, slider);
+            under.set(min, max, tolerance, markAt, markNames, slider);
             HBox lane = Kept.row(0, under);
             lane.setPadding(MARKS_ROOM);
             lane.setMaxWidth(wide);
@@ -302,7 +304,7 @@ public final class Ladder {
     static final class Marks extends javafx.scene.layout.Pane {
         /** Half the slider's thumb: the track's travel starts and ends this far in. */
         static final double INSET = 8;
-        private double min, max;
+        private double min, max, tolerance;
         private double[] at = new double[0];
         private final java.util.List<javafx.scene.layout.Region> ticks = new java.util.ArrayList<>();
         private final java.util.List<Label> names = new java.util.ArrayList<>();
@@ -317,11 +319,13 @@ public final class Ladder {
         }
 
         /** What the marks show now: the dial's ends, where each mark sits and what it is called, and the width. */
-        void set(double min, double max, double[] at, String[] names, double width) {
-            boolean moved = !told || this.min != min || this.max != max || !java.util.Arrays.equals(this.at, at);
+        void set(double min, double max, double tolerance, double[] at, String[] names, double width) {
+            boolean moved = !told || this.min != min || this.max != max || this.tolerance != tolerance
+                    || !java.util.Arrays.equals(this.at, at);
             told = true;
             this.min = min;
             this.max = max;
+            this.tolerance = tolerance;
             this.at = at.clone();
             boolean built = false;
             if (ticks.size() != at.length) {
@@ -394,7 +398,7 @@ public final class Ladder {
             double w = getWidth();
             double[][] p = placed(w);
             for (int i = 0; i < at.length; i++) {
-                boolean on = at[i] >= min - 1e-12 && at[i] <= max + 1e-12;
+                boolean on = at[i] >= min - tolerance && at[i] <= max + tolerance;
                 ticks.get(i).setVisible(on);
                 names.get(i).setVisible(on);
                 if (!on) continue;

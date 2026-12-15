@@ -75,56 +75,60 @@ final class ReformDials {
         if (game == null) return;
         Currency.use(game.getCurrency());
         KeptBench bench = new KeptBench(game);
-        TaxPolicy tax = game.getEconomyManager().getTaxPolicy();
-        LabourMarket labour = game.getLabourMarket();
-        ResearchView.Funding funding = ResearchView.funding(game, FIELD);
-        boolean hosted = funding.roomPosts() > 0 && funding.postCost() > 0;
-        check(when + "fixture: engineering has school room and a positive post cost", hosted, funding.toString());
+        try {
+            TaxPolicy tax = game.getEconomyManager().getTaxPolicy();
+            LabourMarket labour = game.getLabourMarket();
+            ResearchView.Funding funding = ResearchView.funding(game, FIELD);
+            boolean hosted = funding.roomPosts() > 0 && funding.postCost() > 0;
+            check(when + "fixture: engineering has school room and a positive post cost", hosted, funding.toString());
 
-        Grid fuel = grid(0, tax.maxFuelDuty(), 100);
-        Grid student = grid(0, tax.maxGrantAmount(TaxPolicy.GrantBasis.FIXED), 100);
-        Grid wage = grid(labour.getMinSettable(), labour.getMaxSettable(), 200);
-        Grid fare = grid(0, tax.maxTransitFare(), 20);
-        Grid grant = grid(ResearchView.grantDial(funding));
-        Grid prize = grid(ResearchView.prizeDial(funding));
-        tax.setFuelDuty(fuel.at(2));
-        tax.setGrant(TaxPolicy.GrantBasis.FIXED, student.at(2));
-        game.setMinimumWage(wage.at(2));
-        tax.setTransitFare(fare.at(2));
-        game.getResearch().setGrant(FIELD, grant.at(2));
-        game.getResearch().setPrize(FIELD, prize.at(2));
+            Grid fuel = grid(0, tax.maxFuelDuty(), 100);
+            Grid student = grid(0, tax.maxGrantAmount(TaxPolicy.GrantBasis.FIXED), 100);
+            Grid wage = grid(labour.getMinSettable(), labour.getMaxSettable(), 200);
+            Grid fare = grid(0, tax.maxTransitFare(), 20);
+            Grid grant = grid(ResearchView.grantDial(funding));
+            Grid prize = grid(ResearchView.prizeDial(funding));
+            tax.setFuelDuty(fuel.at(2));
+            tax.setGrant(TaxPolicy.GrantBasis.FIXED, student.at(2));
+            game.setMinimumWage(wage.at(2));
+            tax.setTransitFare(fare.at(2));
+            game.getResearch().setGrant(FIELD, grant.at(2));
+            game.getResearch().setPrize(FIELD, prize.at(2));
 
-        ForeignAccounts exchange = game.getForeignAccounts();
-        // Keep one-percent moves visible even when the quote is divided by a thousand.
-        exchange.pinRate(20);
-        if (!exchange.hasRate(ForeignAccounts.GOLD)) {
-            double[] quotes = new double[ForeignAccounts.MONEYS];
-            for (int i = 0; i < quotes.length; i++) quotes[i] = exchange.getMoneyUsd(i);
-            quotes[ForeignAccounts.GOLD] = 1;
-            exchange.setMoneyRates(quotes);
+            ForeignAccounts exchange = game.getForeignAccounts();
+            // Keep one-percent moves visible even when the quote is divided by a thousand.
+            exchange.pinRate(20);
+            if (!exchange.hasRate(ForeignAccounts.GOLD)) {
+                double[] quotes = new double[ForeignAccounts.MONEYS];
+                for (int i = 0; i < quotes.length; i++) quotes[i] = exchange.getMoneyUsd(i);
+                quotes[ForeignAccounts.GOLD] = 1;
+                exchange.setMoneyRates(quotes);
+            }
+            game.setCurrencyRegime(ForeignAccounts.Regime.GOLD);
+            double foundingRate = exchange.getRate(), foundingMint = exchange.getMintPrice();
+            boolean reformed = game.reformCurrencyForTest(factor) && game.getDenomination().getUnit() == factor;
+            check(when + "fixture: the city reformed directly from the founding unit", reformed);
+            if (!reformed) return;
+
+            checkDial(bench, when, factor, policyDial(bench, "Fuel duty", "fuelDuty", "Taxes", "Fuel duty", "THE FUEL DUTY", fuel));
+            checkDial(bench, when, factor, policyDial(bench, "Fixed student grant", "grantAmount", "Promises", "Schools", "WHAT A STUDENT IS GRANTED", student));
+            checkDial(bench, when, factor, policyDial(bench, "Minimum wage", "floor", "Wages", "The floor", "THE MINIMUM WAGE", wage));
+            checkDial(bench, when, factor, new Dial("Transit fare", "fare", bench.infrastructureAt("Transit"), bench::slider, fare));
+            if (hosted) {
+                KeptBench.Page research = bench.policy("Research funding", "Research", "Research");
+                String grantKey = KeptBench.researchGrantKey(FIELD), prizeKey = KeptBench.researchPrizeKey(FIELD);
+                checkDial(bench, when, factor, new Dial("Research grant", grantKey, research, () -> bench.researchSlider(grantKey), grant));
+                checkDial(bench, when, factor, new Dial("Research prize", prizeKey, research, () -> bench.researchSlider(prizeKey), prize));
+            }
+            KeptBench.Page currency = bench.policy("The currency", "Money", "The currency");
+            checkExchange(bench, currency, when, "Mint price", "xr:mint", exchange.getMintPrice(), foundingMint / factor, " · revalue", " · devalue");
+            game.setCurrencyRegime(ForeignAccounts.Regime.PEG);
+            checkExchange(bench, currency, when, "Peg", "xr:peg", exchange.getPegPerAnchor(), foundingRate / factor, " · revalue", " · devalue");
+            game.setCurrencyRegime(ForeignAccounts.Regime.BAND);
+            checkExchange(bench, currency, when, "Band centre", "xr:centre", exchange.getBandCentre(), foundingRate / factor, "", "");
+        } finally {
+            bench.release();
         }
-        game.setCurrencyRegime(ForeignAccounts.Regime.GOLD);
-        double foundingRate = exchange.getRate(), foundingMint = exchange.getMintPrice();
-        boolean reformed = game.reformCurrencyForTest(factor) && game.getDenomination().getUnit() == factor;
-        check(when + "fixture: the city reformed directly from the founding unit", reformed);
-        if (!reformed) return;
-
-        checkDial(bench, when, factor, policyDial(bench, "Fuel duty", "fuelDuty", "Taxes", "Fuel duty", "THE FUEL DUTY", fuel));
-        checkDial(bench, when, factor, policyDial(bench, "Fixed student grant", "grantAmount", "Promises", "Schools", "WHAT A STUDENT IS GRANTED", student));
-        checkDial(bench, when, factor, policyDial(bench, "Minimum wage", "floor", "Wages", "The floor", "THE MINIMUM WAGE", wage));
-        checkDial(bench, when, factor, new Dial("Transit fare", "fare", bench.infrastructureAt("Transit"), bench::slider, fare));
-        if (hosted) {
-            KeptBench.Page research = bench.policy("Research funding", "Research", "Research");
-            String grantKey = KeptBench.researchGrantKey(FIELD), prizeKey = KeptBench.researchPrizeKey(FIELD);
-            checkDial(bench, when, factor, new Dial("Research grant", grantKey, research, () -> bench.researchSlider(grantKey), grant));
-            checkDial(bench, when, factor, new Dial("Research prize", prizeKey, research, () -> bench.researchSlider(prizeKey), prize));
-        }
-        KeptBench.Page currency = bench.policy("The currency", "Money", "The currency");
-        checkExchange(bench, currency, when, "Mint price", "xr:mint", exchange.getMintPrice(), foundingMint / factor, " · revalue", " · devalue");
-        game.setCurrencyRegime(ForeignAccounts.Regime.PEG);
-        checkExchange(bench, currency, when, "Peg", "xr:peg", exchange.getPegPerAnchor(), foundingRate / factor, " · revalue", " · devalue");
-        game.setCurrencyRegime(ForeignAccounts.Regime.BAND);
-        checkExchange(bench, currency, when, "Band centre", "xr:centre", exchange.getBandCentre(), foundingRate / factor, "", "");
     }
 
     private static Grid grid(double min, double max, int steps) { return new Grid(min, max, (max - min) / steps); }
