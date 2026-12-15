@@ -941,3 +941,11 @@ Held on the orchestrator's December 14 13:41 instruction. Production is at f680a
 2. After that review's SHIP, merge current main and run the authorised 80 on the box. Record the M1/F1 verdict, population and jobless medians at months 240 and 325, and what happens as diploma requirements rise in 1940–1980. Compare the early contraction across seeds. The 80 has not run on this model.
 3. Make the one fixture pass after the 80. Reconcile the three changed Village1900Check premises with its paid road, actual crew grades and treasury ledger. Keep its observed FS11 rent comparison and the independent CKP1 landlord fixture distinct.
 4. Request the whole-suite dry-run slot, run it only on the orchestrator's go, and record its commits, result and logs. After the gate conditions are met, remove the provisional marker in its own commit and send the ready message. No new queue rows.
+
+## Review 3 of the held branch
+
+Work resumed from 5298597ee under the December 14 20:54 instruction. Main was merged at 622b6b4ee in a7f8dd146. The prior sweep had 63 actual purchases, 12 refusals followed by direct physical completion, and nine additional direct completions. Its city-wide jobs were printed. Those results could not establish that all 84 orders paid and delivered exactly the plan shown to the player.
+
+Two physical distinctions guide this review. A works that uses a steam engine to drive the machines must buy the fuel it burns. A grid bill describes the electric drive when fitted. The National Park Service documents a coal-fired mill engine transmitting power directly to the machines by shafts and belts. [National Historic Landmark nomination, Cannelton Cotton Mill](https://npgallery.nps.gov/NRHP/GetAsset/NHLS/75000011_text#page=7)
+
+A working freight depot produces a transport service. The Bureau of Transportation Statistics measures truck output by freight actually moved. The simulation already records the freight bill and the trucks' share, so an equipment royalty can follow the service performed, including months with no service. [Bureau of Transportation Statistics, freight activity and the Transportation Services Index](https://www.bts.gov/archive/publications/special_reports_and_issue_briefs/special_report/2014_12_10/entire)
