@@ -1057,3 +1057,34 @@ The first year was worse on both population and unemployment. At month 60 the me
 | 1980 | 173,416.5 | 51,941.5 | 29,962 | 0 | 0 | 0.90% |
 
 January 1940 through January 1980 covers months 481–961 inclusive. Across all 7,696 seed-months in that interval, no DIPLOMA post was vacant. Other bands had vacancies, and people could still be unemployed. The simulation's change in qualifications did not postpone the early village's growth stall into these decades on these seeds. The optional job observation reads the offered jobs and vacancies by grade in the current hiring pass. The per-seed files are in `target/ensemble/SCH1-R9`.
+
+## Hold on December 15, 2026
+
+The simulation tested by the final 80 is 6f46e8475, built against 0.9.338. Its last merge includes main's records through 5e9310975. The score compares it with the published 0.9.325 ensemble at e1e82f2c7. The 80 is committed in [the ensemble report](../ensemble/SCH1.md). Every seed finished its policy's prescribed horizon. M1 and F1 each scored 10/10.
+
+All ten findings from the second review of 5298597ee have implementation changes and local or gate-box harness evidence. The reviewer has yet to judge them.
+
+| Finding | Change and observed result |
+| --- | --- |
+| 1. Shared labour for a mixed order | The order and its display use cumulative workforce and yard commitments. One Mixed Farm and two Livestock Farms on horses offered 92 hands. See 573d024b0 and 600acc338. |
+| 2. Equipment choices through borrowing | The full basket keeps each chosen fit and supplier invoice through finance and placement. Two preceding Grain Farms changed the milker choice on a Livestock Farm. Borrowing and delivery honoured the displayed choice. See 573d024b0 and 600acc338. |
+| 3. Refit confirmation | A change of supplier on a displayed refit, even at the same total, returned new terms and took zero cash until the player confirmed them. See 573d024b0 and 600acc338. |
+| 4. Paid refits and the staffing gate | Buying the standing furnace's caster committed ten diploma posts and released 15 ordinary posts. Diploma staff available to the next order fell from +2 to −8 when booked and stayed there on completion. See 204832608. |
+| 5. Farm refits across the fleet | The pending Mixed Farm tractor left 80% of the land on horses before the Grain Farm tractor finished. The second refit released 100.144 tonnes of feed, four ordinary posts and one diploma post. See 204832608. |
+| 6. Steam at drive-less works | At the measured operating rate the Meat Works and Bottling Plant needed 10.368 and 5.184 tonnes of coal, respectively, with zero grid draw. The orders, financing margin and actual plant demand used those inputs. See 5e8bfb22e. |
+| 7. Driverless kit on arriving trucks | The first motor depot brought 100 trucks. A driverless kit reduced its driver posts from 122 to 32 at the same capacity. The plan priced a full-rate FE1 royalty of 45k. See 5e8bfb22e. |
+| 8. Royalties on freight service | Carrying 300,000 tonnes on capacity of 600,000 incurred 22.5k on the books. Idle and unfitted fleets incurred zero. A pending service invoice survived reload. See 5e8bfb22e. |
+| 9. Investor funding | The card and financing decision read the order's actual foothill preparation and local and imported supplier lines. Two adjacent orders with 17 units of local stock used 17 local and four imported units between them. See 573d024b0 and 600acc338. |
+| 10. Plan against settlement | All 84 cases paid through the native order doors. The sweep checked changes in employer and city jobs by grade, payroll, wage receipts, goods, land and funding. Money had an absolute one-cent tolerance. The twelve mineral-site refusals then bought on legal ground. All nine fixed-fit orders also paid. See f3b9987c4. |
+
+Two comparisons remain open. At month 240 the median AUTO2 town had 9,007.5 people and 0.073% unemployment, against 4,543.5 and 17.743% on the published baseline. At month 960 median treasury principal reached 828,083.81k against 57,549.62k (14.39 times as much), and unemployment reached 1.23% against 0.11%. The scored runs establish those differences. They do not attribute the early growth or later borrowing between SCH1 and intervening main changes, or establish whether the later debt is supportable from city revenues. The orchestrator withdrew the matched 32-seed control at the hold. It was never started.
+
+Review 3 and the whole-suite dry run remain outstanding. The provisional marker stays in place. The latest native Pirgos cost comparison and the historical job and school figures are recorded above.
+
+### Post-ensemble village fixture at the hold
+
+The single fixture round used the paid 1900 road order and an isolated paid Fabrication Shop and high-speed-tool refit. Standing depots offered 240 ordinary and ten diploma posts, compared with 175 and 75 in the fitted catalogue. At the same date the workshop went from 803 ordinary and nine diploma posts to 273 and 43 after fitting. The historical and fitted staffing gates and the unchanged played twins passed their skills checks. The historical basis for hiring and training machine workers is cited at the start of these notes.
+
+In the unmodified played town, two roads opened after the month-49 order. Bond face rose by 114.322481k and the treasury received 113.672926k. The order-pass cash reconciled, ground cost 10.223968k, and the village paid a 0.523978k monthly coupon. Its month-60 cash exceeded the outstanding face by 107.126943k. One new assertion remains red. Closed-month capital spending recorded 357.163605k against the order's 358.649765k, a difference of 1.486160k. Ground and proceeds matched their closed-month entries to the cent. What accounts for the difference in capital is unresolved. The existing FS11 rent comparison also remains red. Both results are visible in the harness.
+
+SaveFileCheck passed both grouped runs, including its LE1 and old-save coverage. The final grouped call exited 4 with one harness passing and one failing. See `target/SCH1-R10-village/final-suite.txt`, `final-village.txt` and `final-save.txt` in the same directory. The earlier 20-harness run separately reproduced main's CKP1 landlord finding. The December 14 fast run's two firm Stale findings were orphaned comments, corrected in 6f46e8475. A fresh fast check and regeneration of the final village fixture's map are pending on release. No simulation change followed the 80. No control, dry run or review was started at the hold.
