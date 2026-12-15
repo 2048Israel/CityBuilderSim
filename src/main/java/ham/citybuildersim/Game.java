@@ -23776,7 +23776,7 @@ public class Game {
             SaveConversions.Prepared prepared = SaveConversions.prepare(gameFiles, slot);
             loadFailure = refusal(slot, prepared.data());
             if (loadFailure != null) return null;
-            validatePrepared(prepared, reuseManagers);
+            validatePrepared(slot, prepared, reuseManagers);
             prepared.acceptProtection(gameFiles, slot);
             return prepared;
         } catch (SaveConversions.Refused e) {
@@ -23803,7 +23803,7 @@ public class Game {
      * Exercise every restore and derived rebuild before changing the city in play.
      * The later active restore still allocates manager state; this preflight is not an allocation-free commit.
      */
-    private void validatePrepared(SaveConversions.Prepared prepared, boolean reuseManagers) throws IOException {
+    private void validatePrepared(int slot, SaveConversions.Prepared prepared, boolean reuseManagers) throws IOException {
         Currency previous = Currency.writing();
         try {
             BuildingsTemplate[] catalogue = null;
@@ -23813,7 +23813,7 @@ public class Game {
             }
             Game staged = new Game(gameFiles);
             staged.validatingSave = true;
-            staged.restorePrepared(10, prepared.validationCopy(), catalogue);
+            staged.restorePrepared(slot, prepared.validationCopy(), catalogue);
             if (staged.getLoadFailure() != null)
                 throw new IllegalArgumentException(staged.getLoadFailure());
         } finally {
@@ -25605,7 +25605,7 @@ public class Game {
                     : "Some saved graphs are not available.";
             inbox.historyAvailability(gameFiles, slot, dataSave, prepared.historyUnavailable(), detail);
             inbox.optionalAvailability(month, prepared.optionalIssues(),
-                    Notice.SaveContext.of(gameFiles.saveFile(slot), dataSave.getCityId()));
+                    Notice.SaveContext.of(prepared.sourcePath(), dataSave.getCityId()));
         }
         if (prepared.history() != null) {
             boolean fresh = restoreOwnedHistory(prepared.history());
@@ -25724,8 +25724,12 @@ public class Game {
             GameLog.failure("Could not read the history for "
                     + GameFiles.slotLabel(slot) + " - graphs will start empty", e);
           } finally {
-            if (reportAvailability) inbox.optionalAvailability(month, scope.issues(),
-                    Notice.SaveContext.of(gameFiles.saveFile(slot), dataSave.getCityId()));
+            if (reportAvailability && !scope.issues().isEmpty()) {
+                Path label = gameFiles.requestedSaveFile(slot);
+                Path identity = OptionalReads.read("saved graph notice identity", label, () -> gameFiles.saveFile(slot)).value();
+                inbox.optionalAvailability(month, scope.issues(),
+                        Notice.SaveContext.of(identity == null ? label : identity, dataSave.getCityId()));
+            }
           }
         }
 

@@ -59,6 +59,9 @@ final class OptionalReadArchitectureCheck {
             "GameFiles.yearBookFile", "GameFiles.decadeBookFile", "GameFiles.yearBookCsv", "GameFiles.yearBookWithinCsv",
             "GameFiles.decadeBookCsv", "GameFiles.decadeBookWithinCsv", "GameFiles.ConversionOriginal.<init>",
             "GameFiles.requiredCityTarget", "GameFiles.rawSourceFormat", "GameFiles.permitsFutureTrim",
+            "GameFiles.preserveConversionOriginal", "GameFiles.preserveTrimSources",
+            "PendingHistories.referenced", "PendingHistories.preserveDiscarded", "PendingHistories.discard",
+            "SavePaths.nearestExisting",
             "SavedTimeline.Session.requiredAuthority", "GameFiles.<init>", "SavedGenerations.<init>",
             "PendingHistories.<init>", "PendingHistories.directory", "PendingHistories.path",
             "SavedGenerations.withLock", "SaveWriter.Job.target", "SaveWriter.Job.requiredOutputs", "SaveWriter.requiredTarget",
@@ -102,7 +105,7 @@ final class OptionalReadArchitectureCheck {
             "getLastModifiedTime", "getAttribute", "readAttributes", "readSymbolicLink", "isSameFile", "copy");
     private static final Set<String> INPUT_CONSTRUCTORS = Set.of("FileInputStream", "FileReader", "RandomAccessFile");
     // Mixed publishers admit only these named current-output primitives; their other edges remain inventoried.
-    private static boolean requiredInputEdge(Method caller, Method callee) {
+    private static boolean requiredInputEdge(Method caller, Method callee, Tree edge) {
         return caller.key.equals("SavedGenerations.Publication.prepare") && callee.key.equals("SavedGenerations.Publication.requiredInputs")
                 || caller.key.equals("SavedGenerations.Publication.prepare") && callee.key.equals("PendingHistories.<init>")
                 || caller.key.equals("SavedTimeline.Session.authority") && callee.key.equals("SavedTimeline.Session.requiredAuthority")
@@ -111,10 +114,30 @@ final class OptionalReadArchitectureCheck {
                         && callee.key.equals("GameFiles.requiredCityTarget")
                 || caller.key.equals("SaveWriter.Job.write") && Set.of("SaveWriter.Job.requiredOutputs", "PendingHistories.<init>",
                         "SavedGenerations.<init>", "SavedGenerations.withLock").contains(callee.key)
+                || caller.key.equals("SaveWriter.Job.write") && callee.key.equals("GameFiles.withWriteLock") && argument(edge, 0, "resolvedTarget")
+                || caller.key.equals("SaveConversions.Prepared.acceptInputs") && callee.key.equals("GameFiles.ConversionOriginal.<init>")
+                || caller.key.equals("GameFiles.writeCity") && (Set.of("GameFiles.saveFile", "GameFiles.historyFile").contains(callee.key) && argument(edge, 0, "slot")
+                        || Set.of("SavePaths.canonical", "GameFiles.withWriteLock").contains(callee.key) && argument(edge, 0, "file"))
                 || caller.writerTask && caller.owner.startsWith("Recording.") && caller.tree.getName().contentEquals("target")
                         && Set.of("Recording.requiredMonthTarget", "Recording.requiredHistoryTarget").contains(callee.key)
                 || caller.writerTask && caller.owner.startsWith("Recording.") && caller.tree.getName().contentEquals("write")
                         && Set.of("SavedGenerations.<init>", "SavedGenerations.withLock").contains(callee.key);
+    }
+    private static boolean argument(Tree edge, int index, String identifier) {
+        List<? extends ExpressionTree> arguments = edge instanceof MethodInvocationTree invocation ? invocation.getArguments()
+                : edge instanceof NewClassTree constructor ? constructor.getArguments() : List.of();
+        return index < arguments.size() && arguments.get(index) instanceof IdentifierTree name && name.getName().contentEquals(identifier);
+    }
+    /** The recording writer checks its required current metadata output, not an optional archive. */
+    private static boolean requiredRawSite(Method method, Tree edge) {
+        if (!method.writerTask || !method.owner.startsWith("Recording.") || !method.tree.getName().contentEquals("writeMonth")
+                || !(edge instanceof MethodInvocationTree invocation) || !invocation.getMethodSelect().toString().equals("Files.isRegularFile")
+                || invocation.getArguments().size() != 1 || !(invocation.getArguments().get(0) instanceof IdentifierTree name)) return false;
+        Binding scope = method.bindings.get(edge);
+        Binding metadata = scope == null ? null : scope.find(name.getName().toString());
+        return metadata != null && metadata.initializer instanceof MethodInvocationTree resolved
+                && resolved.getMethodSelect().toString().equals("folder.resolve") && resolved.getArguments().size() == 1
+                && resolved.getArguments().get(0) instanceof IdentifierTree member && member.getName().contentEquals("META_FILE");
     }
     private static boolean reader(Method method) {
         return READERS.contains(method.key) && (!method.key.equals("SavedHistory.read")
@@ -282,6 +305,58 @@ final class OptionalReadArchitectureCheck {
         if (parse(mutated).inspectOptional().stream().noneMatch(message -> message.contains("Game.captureSavedMap")
                 && message.contains("unguarded read") && (message.contains("Files.") || message.contains("GameFiles.mapFile"))))
             throw new IOException("Optional guard accepted the actual map capture outside its boundary under an ordinary catch.");
+        mixedInputControl(actual, model, "SaveConversions", "SaveConversions.Prepared.acceptInputs", 2,
+                "java.nio.file.Files.readAllBytes(files.historyFile(slot));");
+        mixedInputControl(actual, model, "GameFiles", "GameFiles.writeCity", 5,
+                "java.nio.file.Files.readAllBytes(historyFile(slot));");
+        Method recordingWriter = model.methods.values().stream().filter(method -> method.writerTask
+                && method.owner.startsWith("Recording.") && method.tree.getName().contentEquals("writeMonth")).findFirst()
+                .orElseThrow(() -> new IOException("Missing actual recording writer metadata control."));
+        mixedInputControl(actual, model, "Recording", recordingWriter.key, 1,
+                "java.nio.file.Files.readAllBytes(folder.resolve(HISTORY_FILE));");
+        mixedInputControl(actual, model, "Game", "Game.loadHistory", 1,
+                "java.nio.file.Files.readAllBytes(gameFiles.historyFile(slot));");
+        strictIncomingControl(actual, "GameFiles", "r19ConservationInputControl", "java.nio.file.Path path, String hash",
+                "preserveConversionOriginal(path, 0, hash);");
+        strictIncomingControl(actual, "PendingHistories", "r19PendingPathInputControl", "Ledger state, java.nio.file.Path path",
+                "referenced(state, path);");
+        strictIncomingControl(actual, "SavePaths", "r19PhysicalAncestorInputControl", "java.nio.file.Path path",
+                "nearestExisting(path);");
+    }
+
+    /** Actual mixed methods must reject new optional I/O even beside their admitted required edges. */
+    private static void mixedInputControl(Map<String, String> actual, Model model, String sourceName, String key, int parameters,
+                                          String statement) throws IOException {
+        Method method = model.methods.values().stream().filter(candidate -> candidate.key.equals(key)
+                && candidate.tree.getParameters().size() == parameters).findFirst()
+                .orElseThrow(() -> new IOException("Missing actual mixed input control: " + key));
+        String source = actual.get(sourceName);
+        int body = (int) model.positions.getStartPosition(method.unit, method.tree.getBody()) + 1;
+        Map<String, String> changed = new LinkedHashMap<>(actual);
+        changed.put(sourceName, source.substring(0, body) + " OptionalReads.read(\"control\", null, () -> { " + statement
+                + " return null; }); " + source.substring(body));
+        if (!parse(changed).inspect().isEmpty()) throw new IOException("Optional guard rejected a wrapped raw-input control in " + key);
+        changed.put(sourceName, source.substring(0, body) + " try { " + statement
+                + " } catch (java.io.IOException | RuntimeException ignored) { } " + source.substring(body));
+        if (parse(changed).inspect().stream().noneMatch(message -> message.contains(key) && message.contains("unclassified raw read")))
+            throw new IOException("Optional guard accepted an ordinary-caught new optional read in " + key);
+    }
+
+    /** Required sinks remain guarded at every new optional incoming caller. */
+    private static void strictIncomingControl(Map<String, String> actual, String sourceName, String name,
+                                               String parameters, String statement) throws IOException {
+        String source = actual.get(sourceName);
+        int close = source.lastIndexOf('}');
+        if (close < 0) throw new IOException("Missing source for strict incoming control: " + sourceName);
+        String declaration = " private Object " + name + "(" + parameters + ") { ";
+        Map<String, String> changed = new LinkedHashMap<>(actual);
+        changed.put(sourceName, source.substring(0, close) + declaration
+                + "return OptionalReads.read(\"control\", null, () -> { " + statement + " return null; }).value(); } " + source.substring(close));
+        if (!parse(changed).inspect().isEmpty()) throw new IOException("Optional guard rejected a wrapped incoming strict primitive: " + name);
+        changed.put(sourceName, source.substring(0, close) + declaration + "try { " + statement
+                + " return null; } catch (java.io.IOException | RuntimeException ignored) { return null; } } " + source.substring(close));
+        if (parse(changed).inspect().stream().noneMatch(message -> message.contains(name) && message.contains("unclassified raw read")))
+            throw new IOException("Optional guard accepted an ordinary-caught incoming strict primitive: " + name);
     }
 
     private static Model parse(Map<String, String> sources) throws IOException {
@@ -471,11 +546,12 @@ final class OptionalReadArchitectureCheck {
               if (method.owner.equals("Game") && !GAME_INPUTS.contains(method.key)) continue;
               new Calls(method, false, method, new HashSet<>(), null) {
                 @Override void raw(Tree edge, String description, boolean guarded) {
-                    if (!guarded && !optionalVisited.contains(method.id) && !reader(method) && !REQUIRED.contains(method.key))
+                    if (!guarded && !requiredRawSite(method, edge) && !optionalVisited.contains(method.id) && !reader(method) && !REQUIRED.contains(method.key))
                         problem(method, method, edge, "unclassified raw read " + description);
                 }
                 @Override void call(Method callee, boolean guarded, Tree edge) {
-                    if (reader(callee)) { if (!requiredInputEdge(method, callee)) raw(edge, callee.key, guarded); }
+                    if (requiredInputEdge(method, callee, edge)) return;
+                    if (reader(callee)) raw(edge, callee.key, guarded);
                     else if (!guarded && optionalVisited.contains(callee.id) && effects.contains(callee.id)
                             && !optionalVisited.contains(method.id) && !REQUIRED.contains(method.key) && !reader(method))
                         problem(method, method, edge, "needs optional boundary before " + callee.key);
