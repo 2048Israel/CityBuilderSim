@@ -78,8 +78,7 @@ final class SavedGenerations {
 
     /** Only the destination is locked: a read-only Save As source never acquires a write obligation. */
     static GameFiles.Result withLock(Path authority, Path target, java.util.function.Supplier<GameFiles.Result> action) {
-        try { return SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "current timeline output", target, () -> withLockBoundaryInputs(authority, target, action)); }
-        catch (IOException failure) { return GameFiles.Result.refused(target, failure.getMessage()); }
+        return withLockBoundaryInputs(authority, target, action);
     }
 
     static GameFiles.Result withLockBoundaryInputs(Path authority, Path target, java.util.function.Supplier<GameFiles.Result> action) {
@@ -349,7 +348,8 @@ final class SavedGenerations {
         private PublicationInputs requiredInputs(Path target, Path tmp) throws IOException {
             Path destination = SavePaths.publication(authority, target);
             String newHash = SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "current city staging", tmp, () -> GameFiles.fileHash(tmp));
-            String oldHash = SaveInputs.notExists(target, LinkOption.NOFOLLOW_LINKS) ? null : GameFiles.fileHash(target);
+            String oldHash = SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "current city destination", target,
+                    () -> SaveInputs.notExists(target, LinkOption.NOFOLLOW_LINKS) ? null : GameFiles.fileHash(target));
             try (FileChannel channel = SaveInputs.outputChannel(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
             return new PublicationInputs(destination, newHash, oldHash);
         }

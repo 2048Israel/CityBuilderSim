@@ -573,8 +573,10 @@ public final class GameFiles {
         return List.copyOf(captured);
     }
 
+    @OptionalReads.Entry
     private CapturedHistory captureCurrentHistory(Path history, boolean gzip) throws IOException {
-        return captureHistory(history, history, gzip);
+        return OptionalReads.read("current saved history acquisition", history,
+                () -> captureHistory(history, history, gzip)).orThrow();
     }
 
     @OptionalReads.Entry
@@ -657,6 +659,12 @@ public final class GameFiles {
 
     private boolean permitsFutureTrim(Path target, Path priorFile, SavedHistory.Metadata next,
                                       SavedHistory.Metadata prior) throws IOException {
+        return OptionalReads.read("recording trim proof", target,
+                () -> permitsFutureTrimInputs(target, priorFile, next, prior)).orThrow();
+    }
+
+    private boolean permitsFutureTrimInputs(Path target, Path priorFile, SavedHistory.Metadata next,
+                                            SavedHistory.Metadata prior) throws IOException {
         Path history = SavePaths.canonical(target);
         boolean recording = history.getFileName().toString().equals(Recording.HISTORY_FILE);
         TrimAuthority trim = recording ? recordingTrims.get(history) : null;

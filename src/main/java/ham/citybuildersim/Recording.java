@@ -549,32 +549,40 @@ public final class Recording {
             @Override public GameFiles.Result write() {
                 boolean completed = false;
                 try {
-                    GameFiles.Result outcome = SavedGenerations.withLock(files.getDirectory(), target(), () -> {
-                        SavedGenerations heads = new SavedGenerations(files.getDirectory());
-                        try { if (dropLater) heads.rememberLatest(folder); }
-                        catch (IOException | RuntimeException failure) { return GameFiles.Result.failed(target(), failure); }
-                        if (ticket == null) return writeResolved(null);
-                        synchronized (ticket.session().writer()) {
-                            try {
-                                HistorySave firstHistory = ticket.session().needsOrigin() && originHistory != null
-                                        ? originHistory.get().snapshot() : null;
-                                SavedTimeline.Origin origin = ticket.session().archive(ticket, owned, firstHistory, heads, folder);
-                                files.preserveOrigin(folder.resolve(HISTORY_FILE), origin);
-                                SavedGenerations.Publication publication = ticket.session().publication(ticket, owned, heads, true);
-                                GameFiles.Result result = writeResolved(publication);
-                                if (result.ok) {
-                                    ticket.session().cityPublished(ticket, owned, publication);
-                                    ticket.session().archivePublished();
-                                }
-                                return result;
-                            } catch (IOException | RuntimeException failure) { return GameFiles.Result.failed(target(), failure); }
-                        }
-                    });
+                    GameFiles.Result outcome = OptionalReads.read("recording checkpoint task", folder,
+                            this::writeInputs).orThrow();
                     completed = outcome.ok;
                     return outcome;
+                } catch (IOException | RuntimeException failure) {
+                    Path label = folder.resolve(MONTH_PREFIX + String.format(Locale.ROOT, "%07d", month) + MONTH_SUFFIX);
+                    return GameFiles.Result.failed(label, failure);
                 } finally {
                     if (dropLater && !completed && onTimelineBroken != null) onTimelineBroken.run();
                 }
+            }
+
+            private GameFiles.Result writeInputs() {
+                return SavedGenerations.withLock(files.getDirectory(), target(), () -> {
+                    SavedGenerations heads = new SavedGenerations(files.getDirectory());
+                    try { if (dropLater) heads.rememberLatest(folder); }
+                    catch (IOException | RuntimeException failure) { return GameFiles.Result.failed(target(), failure); }
+                    if (ticket == null) return writeResolved(null);
+                    synchronized (ticket.session().writer()) {
+                        try {
+                            HistorySave firstHistory = ticket.session().needsOrigin() && originHistory != null
+                                    ? originHistory.get().snapshot() : null;
+                            SavedTimeline.Origin origin = ticket.session().archive(ticket, owned, firstHistory, heads, folder);
+                            files.preserveOrigin(folder.resolve(HISTORY_FILE), origin);
+                            SavedGenerations.Publication publication = ticket.session().publication(ticket, owned, heads, true);
+                            GameFiles.Result result = writeResolved(publication);
+                            if (result.ok) {
+                                ticket.session().cityPublished(ticket, owned, publication);
+                                ticket.session().archivePublished();
+                            }
+                            return result;
+                        } catch (IOException | RuntimeException failure) { return GameFiles.Result.failed(target(), failure); }
+                    }
+                });
             }
 
             private GameFiles.Result writeResolved(SavedGenerations.Publication publication) {
@@ -654,6 +662,11 @@ public final class Recording {
             }
 
             @Override public GameFiles.Result write() {
+                var result = OptionalReads.read("recording history task", folder, this::writeInputs);
+                return result.available() ? result.value() : GameFiles.Result.failed(folder.resolve(HISTORY_FILE), result.problem());
+            }
+
+            private GameFiles.Result writeInputs() {
                 if (ticket == null) return writeResolved();
                 return SavedGenerations.withLock(files.getDirectory(), target(), () -> {
                     synchronized (ticket.session().writer()) {
@@ -714,12 +727,15 @@ public final class Recording {
     }
 
     /** A first append after Load has no checkpoint, backup or temporary month to prune. Called under the recording locks. */
+    @OptionalReads.Entry
     static boolean hasMonthsFrom(Path folder, int month) throws IOException {
-        if (SaveInputs.notExists(folder)) return false;
-        try (DirectoryStream<Path> entries = SaveInputs.newDirectoryStream(folder, MONTH_PREFIX + "*")) {
-            for (Path entry : entries) if (monthAtOrAfter(entry, month)) return true;
-        }
-        return false;
+        return OptionalReads.read("recorded rewind months", folder, () -> {
+            if (SaveInputs.notExists(folder)) return false;
+            try (DirectoryStream<Path> entries = SaveInputs.newDirectoryStream(folder, MONTH_PREFIX + "*")) {
+                for (Path entry : entries) if (monthAtOrAfter(entry, month)) return true;
+            }
+            return false;
+        }).orThrow();
     }
 
     /**
@@ -727,21 +743,24 @@ public final class Recording {
      * kept, and the month about to be written is the new timeline's, so the old one's goes too. False when any could not be deleted
      * or the folder could not be listed - the old timeline is then not gone.
      */
+    @OptionalReads.Entry
     private static boolean dropMonthsFrom(Path folder, int month) {
-        boolean all = true;
-        try (DirectoryStream<Path> entries = SaveInputs.newDirectoryStream(folder, MONTH_PREFIX + "*")) {
-            for (Path entry : entries) {
-                if (!monthAtOrAfter(entry, month)) continue;
-                try {
-                    Files.deleteIfExists(entry);
-                } catch (IOException e) {
-                    System.out.println("A recorded month of the old timeline could not be deleted: " + entry + " - " + e);
-                    all = false;
-                }
+        var acquired = OptionalReads.read("recorded month pruning", folder, () -> {
+            List<Path> months = new ArrayList<>();
+            try (DirectoryStream<Path> entries = SaveInputs.newDirectoryStream(folder, MONTH_PREFIX + "*")) {
+                for (Path entry : entries) if (monthAtOrAfter(entry, month)) months.add(entry);
             }
-        } catch (IOException | RuntimeException e) {
-            System.out.println("The months of the old timeline could not be listed: " + e);
-            return false;
+            return List.copyOf(months);
+        });
+        if (!acquired.available()) return false;
+        boolean all = true;
+        for (Path entry : acquired.value()) {
+            try {
+                Files.deleteIfExists(entry);
+            } catch (IOException e) {
+                System.out.println("A recorded month of the old timeline could not be deleted: " + entry + " - " + e);
+                all = false;
+            }
         }
         return all;
     }
