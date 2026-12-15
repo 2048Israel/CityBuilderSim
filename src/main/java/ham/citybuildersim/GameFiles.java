@@ -205,7 +205,10 @@ public final class GameFiles {
     /** Where the recordings are (TR1): one folder a recorded city, named by its id (Recording). */
     public Path recordingsDirectory() { return SavePaths.canonical(directory.resolve(RECORDINGS_FOLDER)); }
 
-    public Path saveFile(int slot)    { return SavePaths.canonical(savesDirectory().resolve(stem(slot) + ".json")); }
+    /** Requested label only: no filesystem access, write authority or queue identity. */
+    public Path requestedSaveFile(int slot) { return directory.resolve(SAVES_FOLDER).resolve(stem(slot) + ".json"); }
+
+    public Path saveFile(int slot)    { return SavePaths.canonical(requestedSaveFile(slot)); }
     public Path historyFile(int slot) { return SavePaths.canonical(savesDirectory().resolve(stem(slot) + "-history.json")); }
 
     /**

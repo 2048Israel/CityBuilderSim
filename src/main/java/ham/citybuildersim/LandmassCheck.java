@@ -2236,13 +2236,17 @@ public class LandmassCheck {
         assertSaved(c, 1);
         Game back = new Game(c.files);
         quietly(() -> back.loadGameSave(1));
+        SaveFileCheck.rememberBranchSource(back, 1);
+        var archives = SaveFileCheck.immutableSaveArchives(c.files);
         quietly(() -> back.saveGame(2, "again"));
+        boolean lineage = SaveFileCheck.writtenContinuationPair(back, 2)
+                && archives.equals(SaveFileCheck.immutableSaveArchives(c.files));
         com.google.gson.JsonObject one = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(c.files.saveFile(1))).getAsJsonObject();
         com.google.gson.JsonObject two = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(c.files.saveFile(2))).getAsJsonObject();
-        java.util.List<String> moved = SaveFileCheck.jsonDiff(one, two, java.util.Set.of("savedAt", "slotName", "mapStamp", "savePairToken"));
+        java.util.List<String> moved = SaveFileCheck.jsonDiff(one, two, java.util.Set.of("savedAt", "slotName", "mapStamp", "savePairToken", "timelineId", "timelineAncestors", "historyOrigin"));
         java.util.List<String> paths = new java.util.ArrayList<>();
         if (!moved.isEmpty()) diffPaths("", one, two, paths, 12);
-        report("...read back and written again (" + what + ") it is the same bytes but for its time and name, and the load failed nothing", back.getLoadFailure() == null && moved.isEmpty(), moved + " " + paths);
+        report("...read back and written again (" + what + ") every figure agrees with its exact loaded child and conserved archives", back.getLoadFailure() == null && moved.isEmpty() && lineage, moved + " " + paths + "; loaded child and archives=" + lineage);
     }
 
     /* =====================================================================
@@ -2385,12 +2389,16 @@ public class LandmassCheck {
         report("read back: the same placements, the same landmasses linked, the same rooms and unlinked ground", back.getLoadFailure() == null && GSON.toJson(back.getLandManager().landmassState()).equals(stateOf(c))
                 && lb.rows().equals(lms.rows()) && lb.linked(648) == lms.linked(648) && near(lb.portRoomSqFt(648), lms.portRoomSqFt(648)) && lb.version() >= 0 && lb.portsOn(648)[Ports.Cargo.GENERAL.ordinal()] == lms.portsOn(648)[Ports.Cargo.GENERAL.ordinal()],
                 back.getLoadFailure() == null ? stateOf(c) : back.getLoadFailure());
+        SaveFileCheck.rememberBranchSource(back, 1);
+        var archives = SaveFileCheck.immutableSaveArchives(c.files);
         quietly(() -> back.saveGame(2, "again"));
+        boolean lineage = SaveFileCheck.writtenContinuationPair(back, 2)
+                && archives.equals(SaveFileCheck.immutableSaveArchives(c.files));
         com.google.gson.JsonObject again = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(c.files.saveFile(2))).getAsJsonObject();
-        java.util.List<String> moved = SaveFileCheck.jsonDiff(json, again, java.util.Set.of("savedAt", "slotName", "mapStamp", "savePairToken"));
+        java.util.List<String> moved = SaveFileCheck.jsonDiff(json, again, java.util.Set.of("savedAt", "slotName", "mapStamp", "savePairToken", "timelineId", "timelineAncestors", "historyOrigin"));
         java.util.List<String> paths = new java.util.ArrayList<>();
         if (!moved.isEmpty()) diffPaths("", json, again, paths, 12);
-        report("...and written again it is the same bytes but for its time and name", moved.isEmpty(), moved + " " + paths);
+        report("...and written again every figure agrees with its exact loaded child and conserved archives", moved.isEmpty() && lineage, moved + " " + paths + "; lineage=" + lineage);
         // Played on: the reload and the city played on are one (ReloadCheck's shape: every figure of the save to the bit).
         ReloadCheck.Point p = ReloadCheck.reload(c.files, g, "island city");
         report("a reload equals the city played on: loaded into a second game and both played a month and two, every figure of the save and of the history is the same",

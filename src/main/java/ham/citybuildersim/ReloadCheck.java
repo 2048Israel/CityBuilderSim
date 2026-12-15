@@ -548,10 +548,32 @@ public class ReloadCheck {
 
     /** Both cities saved (the live one to slot 2, the reloaded to slot 3) and their files compared: {the history's, the save's}. */
     private static Compared[] saveAndCompare(GameFiles files, Game g, Game back, String when) {
-        boolean ok = g.saveGame(2, "live " + when).ok & back.saveGame(3, "reloaded " + when).ok;
-        Compared[] both = { compare(files.historyFile(2), files.historyFile(3)), compare(files.saveFile(2), files.saveFile(3)) };
+        boolean ok = g.saveGame(2, "live " + when).ok;
+        boolean lineage = false;
+        try {
+            SaveFileCheck.rememberBranchSource(back, 1);
+            var archives = SaveFileCheck.immutableSaveArchives(files);
+            ok &= back.saveGame(3, "reloaded " + when).ok;
+            lineage = SaveFileCheck.writtenContinuationPair(back, 3) && archives.equals(SaveFileCheck.immutableSaveArchives(files));
+        } catch (IOException failure) { ok = false; }
+        Compared[] both = { compareProvedFigures(files.historyFile(2), files.historyFile(3)),
+                compareProvedFigures(files.saveFile(2), files.saveFile(3)) };
         if (!ok) for (Compared c : both) c.differ("saving " + when, "a save failed", "a save failed");
+        if (!lineage) for (Compared c : both) c.differ("loaded child " + when, "exact loaded parent/cutoff and conserved archives", "not proved");
         return both;
+    }
+
+    /** Only saveAndCompare separates metadata: it independently proves the exact child, origin duty, pair and reopened figures. */
+    private static Compared compareProvedFigures(Path live, Path reloaded) {
+        Compared result = new Compared();
+        JsonElement first = read(live), second = read(reloaded);
+        if (first == null || second == null || !first.isJsonObject() || !second.isJsonObject()) return compare(live, reloaded);
+        for (String metadata : Set.of("timelineId", "timelineAncestors", "historyOrigin")) {
+            first.getAsJsonObject().remove(metadata);
+            second.getAsJsonObject().remove(metadata);
+        }
+        walk("", first, second, result);
+        return result;
     }
 
     /**

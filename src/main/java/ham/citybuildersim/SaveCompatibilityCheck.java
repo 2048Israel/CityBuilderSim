@@ -533,7 +533,6 @@ public final class SaveCompatibilityCheck {
         SaveWriter.Job submitted = new SaveWriter.Job(files, 0, snapshot.data(), snapshot.history(), snapshot.map());
         HistorySave writtenHistory = submitted.history();
         String expectedObservations = historyDigest(writtenHistory);
-        SavedTimeline.Context sourceContext = SavedTimeline.context(submitted.data());
         GameFiles.Result result = quiet(submitted::write);
         boolean originalsExact = true;
         for (var original : accepted.entrySet()) originalsExact &= Files.isRegularFile(original.getKey())
@@ -541,7 +540,7 @@ public final class SaveCompatibilityCheck {
         check("city-first converted autosave lands whole and keeps every accepted original and complete observation exactly", result.whole()
                 && originalsExact && expectedObservations.equals(historyDigest(submitted.history()))
                 && Arrays.equals(new com.google.gson.Gson().toJson(submitted.history()).getBytes(StandardCharsets.UTF_8), Files.readAllBytes(files.historyFile(0)))
-                && r16ForkedAt(SavedTimeline.effective(sourceContext.cityId(), sourceContext.timelineId()), sourceContext.month(), submitted.data())
+                && SaveFileCheck.loadedChild(submitted.ticket().session().loaded, submitted.data())
                 && r16OwnOrigin(files, submitted.data(), submitted.history()));
         boolean backupsExact = true;
         for (int i = 0; i < sources.size(); i++) if (i < 2 || snapshot.map() != null) {
@@ -1847,10 +1846,13 @@ public final class SaveCompatibilityCheck {
             String acceptedDigest = historyDigest(accepted), foreignDigest = historyDigest(ownC);
             List<Integer> acceptedAxis = List.copyOf(accepted.getMonth());
             Notice.SaveContext context = Notice.SaveContext.of(cFiles.saveFile(0), savedB.getCityId());
+            SavedTimeline.Context previous = SavedTimeline.context(new com.google.gson.Gson().fromJson(generation, DataSave.class));
             for (int sitting = 1; sitting <= 2; sitting++) {
                 String label = "R18-2 proven-prefix same-month Resume/Quit " + sitting;
                 Game continued = new Game(cFiles);
-                quiet(() -> { continued.loadGameSave(0); continued.resumeGame(); continued.saveForQuit(); return null; });
+                quiet(() -> { continued.loadGameSave(0); continued.resumeGame(); return null; });
+                SavedTimeline.Loaded parent = continued.liveSaveForChecks().writeSession().loaded;
+                quiet(() -> { continued.saveForQuit(); return null; });
                 JsonObject saved = object(Files.readAllBytes(cFiles.saveFile(0)));
                 HistorySave writtenHistory = new com.google.gson.Gson().fromJson(Files.readString(cFiles.historyFile(0)), HistorySave.class);
                 check(label + " completes its actual matching native pair without playing another month",
@@ -1859,10 +1861,11 @@ public final class SaveCompatibilityCheck {
                                 && savedPairTokenMatches(cFiles, 0));
                 Game verified = new Game(cFiles);
                 quiet(() -> { verified.loadGameSave(0); verified.resumeGame(); return null; });
-                check(label + " retains the exact branch ancestry and existing native origin",
-                        generation.get("timelineId").equals(saved.get("timelineId"))
-                                && java.util.Objects.equals(generation.get("timelineAncestors"), saved.get("timelineAncestors"))
+                check(label + " proves the exact loaded child cutoff and retains its existing native origin",
+                        parent != null && previous.equals(parent.city())
+                                && SaveFileCheck.loadedChild(parent, new com.google.gson.Gson().fromJson(saved, DataSave.class))
                                 && java.util.Objects.equals(generation.get("historyOrigin"), saved.get("historyOrigin")));
+                previous = SavedTimeline.context(new com.google.gson.Gson().fromJson(saved, DataSave.class));
                 check(label + " reopens every exact city figure and accepted prefix observation with its original axis",
                         continued.getLoadFailure() == null && verified.getLoadFailure() == null && verified.getMonth() == 22
                                 && cityB.equals(r18CityFigures(continued)) && cityB.equals(r18CityFigures(verified))
@@ -2542,7 +2545,8 @@ public final class SaveCompatibilityCheck {
         finally { seed.stageForChecks = null; }
         check("R17-8 native seed exposes the actual private full history prefix before its completed install",
                 nativeSeed && actualStages.size() == 1);
-        String timeline = object(Files.readAllBytes(files.saveFile(0))).get("timelineId").getAsString();
+        SavedTimeline.Context previous = SavedTimeline.context(new com.google.gson.Gson().fromJson(
+                Files.readString(files.saveFile(0)), DataSave.class));
         String expected = historyDigest(early.history());
         Map<String, String> origins = r15OriginHashes(files);
         Map<Path, String> originals = originalHashes(files);
@@ -2550,11 +2554,15 @@ public final class SaveCompatibilityCheck {
         boolean completed = true, continued = true, exact = true, bounded = true, noArchives = true;
         for (int sitting = 0; sitting < 8; sitting++) {
             Game city = new Game(files);
-            quiet(() -> { city.loadGameSave(0); city.resumeGame(); city.saveForQuit(); return null; });
+            quiet(() -> { city.loadGameSave(0); city.resumeGame(); return null; });
+            SavedTimeline.Loaded parent = city.liveSaveForChecks().writeSession().loaded;
+            quiet(() -> { city.saveForQuit(); return null; });
             JsonObject saved = object(Files.readAllBytes(files.saveFile(0)));
             completed &= city.getLoadFailure() == null && city.getLastSaveResult() != null
                     && city.getLastSaveResult().whole() && savedPairTokenMatches(files, 0);
-            continued &= timeline.equals(saved.get("timelineId").getAsString());
+            DataSave child = new com.google.gson.Gson().fromJson(saved, DataSave.class);
+            continued &= parent != null && previous.equals(parent.city()) && SaveFileCheck.loadedChild(parent, child);
+            previous = SavedTimeline.context(child);
             exact &= city.getMonth() == early.data().getMonth() && !hasFutureHistory(city)
                     && expected.equals(historyDigest(city.getHistorySave()));
             noArchives &= origins.equals(r15OriginHashes(files)) && originals.equals(originalHashes(files));
@@ -2563,7 +2571,7 @@ public final class SaveCompatibilityCheck {
             bounded &= currentFiles <= firstQuitFiles;
         }
         check("R17-8 fixture completes eight newest same-month Resume and real Quit writes as matching native pairs", completed);
-        check("R17-8 eight newest same-month Resume and real Quit sittings retain one timeline and every graph observation", continued && exact);
+        check("R17-8 eight newest same-month Resume and real Quit sittings prove each loaded parent/cutoff and retain every graph observation", continued && exact);
         check("R17-8 pure Resume/Quit creates no full native origins or archives and keeps the save folder bounded", noArchives && bounded);
         List<Path> pendingFolders;
         try (var paths = Files.walk(files.getDirectory(), 5)) {
@@ -4554,24 +4562,19 @@ public final class SaveCompatibilityCheck {
                         && immutableQueued.equals(immutableResolved) && sourceDto.equals(gson.toJsonTree(snapshot.data()))
                         && sourceAuthority.equals(ReplayCheck.hashes(sourceAuthorityRoot)));
         JsonObject publishedData = gson.toJsonTree(submitted.data()).getAsJsonObject();
-        boolean continued = java.util.Objects.equals(queuedContext.timelineId(), submitted.data().getTimelineId())
-                && java.util.Objects.equals(queued.get("timelineAncestors"), publishedData.get("timelineAncestors"))
-                && java.util.Objects.equals(queued.get("historyOrigin"), publishedData.get("historyOrigin"));
-        boolean competingFork = sourceHead != null && destinationHead != null && !sourceHead.unresolved() && !destinationHead.unresolved()
-                && !sourceHead.same(destinationHead)
-                && !destinationHead.accepts(loaded)
-                && r16ForkedAt(queuedContext.timelineId(), sourceHead.city().month(), submitted.data())
-                && r16OwnOrigin(files, submitted.data(), submitted.history());
-        boolean namespaceFork = !SavedGenerations.canonical(sourceAuthorityRoot).equals(SavedGenerations.canonical(files.getDirectory()))
-                && r16ForkedAt(SavedTimeline.effective(queuedContext.cityId(), queuedContext.timelineId()), queuedContext.month(), submitted.data())
-                && r16OwnOrigin(files, submitted.data(), submitted.history());
+        boolean continued = SaveFileCheck.loadedChild(loaded, submitted.data());
+        boolean requiredOrigin = from >= 0 || !object(save).has("cityId") || loaded == null
+                || !SavedHistory.nativePrefix(loaded.city(), SavedHistory.read(new java.io.StringReader(
+                        new String(history, java.nio.charset.StandardCharsets.UTF_8)), true));
+        boolean originDuty = requiredOrigin ? r16OwnOrigin(files, submitted.data(), submitted.history())
+                : java.util.Objects.equals(queued.get("historyOrigin"), publishedData.get("historyOrigin"));
         if (!continued) System.out.println("SAVE1 " + label + " writer identity evidence: source=" + gson.toJson(sourceHead)
                 + ", destination=" + gson.toJson(destinationHead) + ", loaded=" + gson.toJson(loaded)
                 + ", actual timeline=" + submitted.data().getTimelineId() + ", ancestors=" + submitted.data().getTimelineAncestors());
         SavedTimeline.Loaded published = new SavedTimeline.Loaded(SavedTimeline.context(submitted.data()), fileHash(files.saveFile(0)));
         SavedGenerations.Generation publishedHead = new SavedGenerations(files.getDirectory(), true).current(published.city(), published, null);
-        check(label + " writer identity continues exactly or proves its competing-generation or new-folder fork, cutoff and complete own origin",
-                (continued || competingFork || namespaceFork) && publishedHead != null && publishedHead.accepts(published));
+        check(label + " writer proves its exact loaded parent/cutoff and its independently required origin duty",
+                continued && originDuty && publishedHead != null && publishedHead.accepts(published));
         check(label + " real autosave Job replaces the city before history", firstCity[0]);
         if (from >= 0) {
             boolean originals = rawOriginalCount(files) == before.size()

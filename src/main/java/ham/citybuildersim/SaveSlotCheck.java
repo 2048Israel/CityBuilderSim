@@ -355,6 +355,7 @@ public class SaveSlotCheck {
         /* ============ 7e. the skip's end, the close and the player's Save (UP6, 2026-11-06) ============ */
         skipEndCloseAndSave();
         autosaveReviewFollowUps();
+        targetResolutionFailures(game);
 
         /* ==================== 8. histories are per slot ==================== */
         System.out.println("\n--- and each city keeps its own past ---");
@@ -573,6 +574,166 @@ public class SaveSlotCheck {
         GameFiles.Result[] out = new GameFiles.Result[1];
         quietly(() -> out[0] = call.get());
         return out[0];
+    }
+
+    /** A refused target must report without entering the queue; an unexpected worker failure uses its retained target. */
+    static void targetFailureControls(Path target) throws Exception {
+        SaveWriter writer = new SaveWriter();
+        var refused = new java.util.concurrent.CompletableFuture<GameFiles.Result>();
+        var refusedCalls = new java.util.concurrent.atomic.AtomicInteger();
+        var bodies = new java.util.concurrent.atomic.AtomicInteger();
+        writer.submit(new SaveWriter.Task() {
+            @Override public Path target() { throw new IllegalStateException("target-sentinel"); }
+            @Override public GameFiles.Result write() { bodies.incrementAndGet(); return GameFiles.Result.succeeded(target); }
+        }, result -> { refusedCalls.incrementAndGet(); refused.complete(result); });
+        GameFiles.Result refusal = landed("target getter refusal", refused);
+        writer.awaitIdle();
+        assertTrue("a throwing target reports once immediately with no body, queue write or invented file",
+                refusedCalls.get() == 1 && bodies.get() == 0 && writer.writes() == 0 && refusal != null
+                        && !refusal.ok && refusal.unchanged && refusal.file == null && refusal.historyError == null
+                        && refusal.message().contains("target-sentinel"));
+
+        var failed = new java.util.concurrent.CompletableFuture<GameFiles.Result>();
+        var targetCalls = new java.util.concurrent.atomic.AtomicInteger();
+        var failedCalls = new java.util.concurrent.atomic.AtomicInteger();
+        writer.submit(new SaveWriter.Task() {
+            @Override public Path target() {
+                if (targetCalls.incrementAndGet() != 1) throw new IllegalStateException("target-was-read-again");
+                return target;
+            }
+            @Override public GameFiles.Result write() { bodies.incrementAndGet(); throw new IllegalStateException("body-sentinel"); }
+        }, result -> { failedCalls.incrementAndGet(); failed.complete(result); });
+        GameFiles.Result failure = landed("worker body failure", failed);
+        writer.awaitIdle();
+        assertTrue("a failed worker reports once with the resolved target and original body error, without rereading its getter",
+                failedCalls.get() == 1 && targetCalls.get() == 1 && failure != null && !failure.ok
+                        && target.equals(failure.file) && "body-sentinel".equals(failure.error) && bodies.get() == 1);
+
+        var next = new java.util.concurrent.CompletableFuture<GameFiles.Result>();
+        var nextCalls = new java.util.concurrent.atomic.AtomicInteger();
+        writer.submit(new SaveWriter.Task() {
+            @Override public Path target() { return target; }
+            @Override public GameFiles.Result write() { bodies.incrementAndGet(); return GameFiles.Result.succeeded(target); }
+        }, result -> { nextCalls.incrementAndGet(); next.complete(result); });
+        GameFiles.Result sentinel = landed("next writer sentinel", next);
+        writer.awaitIdle();
+        assertTrue("the next accepted task runs and reports once after both failures, with one writer and no lost body",
+                sentinel != null && sentinel.whole() && nextCalls.get() == 1 && bodies.get() == 2
+                        && writer.writes() == 2 && writer.mostAtOnce() == 1);
+    }
+
+    static int pendingPlayerSaves(Game game) throws ReflectiveOperationException {
+        Field field = Game.class.getDeclaredField("playerSavesInWriter");
+        field.setAccessible(true);
+        return ((java.util.concurrent.atomic.AtomicInteger) field.get(game)).get();
+    }
+
+    /** A real unresolved native alias exercises submit, the player's callback, draining/reporting and the next autosave-target Save. */
+    static void targetResolutionFailures(Game source) throws Exception {
+        System.out.println("\n--- a target that cannot be resolved still completes the player's Save ---");
+        GameFiles files = GameFiles.scratch("saveslot-target-failure");
+        Path alias = files.requestedSaveFile(GameFiles.SLOT_COUNT);
+        try {
+            targetFailureControls(files.getDirectory().resolve("task-sentinel.json"));
+            source.awaitSaves();
+            var sourceBytes = ReplayCheck.hashes(source.getGameFiles().getDirectory());
+            SaveWriter.Job snapshot = source.prepareSaveForChecks(0, "target failure seed");
+            var gson = new com.google.gson.Gson();
+            DataSave independent = gson.fromJson(gson.toJson(snapshot.data()), DataSave.class);
+            independent.setHistoryOrigin(null);
+            SaveWriter.Job seed = new SaveWriter.Job(files, 0, independent, snapshot.history(), snapshot.map());
+            assertTrue("fixture: an independent exact current city/history/map seed needs no newly played month",
+                    quietlyResult(seed::write).whole() && sourceBytes.equals(ReplayCheck.hashes(source.getGameFiles().getDirectory())));
+            Game city = new Game(files);
+            quietly(() -> city.loadGameSave(0));
+            city.useSaveClockForChecks(() -> 0L);
+            assertTrue("fixture: the native copy loads at the actual month and cash with every graph observation intact",
+                    city.getLoadFailure() == null && city.getMonth() == source.getMonth()
+                            && Double.compare(city.getCash(), source.getCash()) == 0
+                            && queueHistory(snapshot.history()).equals(queueHistory(city.getHistorySave())));
+            SaveFileCheck.rememberBranchSource(city, 0);
+            JsonObject state = queueState(city), observations = queueHistory(city.getHistorySave());
+            var originals = SaveFileCheck.immutableSaveArchives(files);
+            byte[] seedCity = Files.readAllBytes(files.saveFile(0)), seedHistory = Files.readAllBytes(files.historyFile(0));
+            byte[] seedMap = Files.readAllBytes(files.mapFile(0));
+            Path real = files.getDirectory().resolve("alias-target"), held = files.getDirectory().resolve("alias-target-held");
+            Files.createDirectories(real);
+            byte[] marker = "unrelated target bytes must survive".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            Files.write(real.resolve("sentinel.txt"), marker);
+            boolean linked = nativeTargetAlias(alias, real);
+            assertTrue("fixture: the native target really aliases an existing physical directory", linked);
+            if (!linked) return;
+            Files.move(real, held);
+            boolean unresolved = false;
+            try { SavePaths.canonical(alias); } catch (java.io.UncheckedIOException failure) { unresolved = true; }
+            assertTrue("fixture: moving that target leaves an existing native alias whose canonical resolution fails",
+                    unresolved && Files.exists(alias, java.nio.file.LinkOption.NOFOLLOW_LINKS));
+            var before = ReplayCheck.hashes(files.getDirectory());
+            int writes = SaveWriter.shared().writes();
+            var failed = new java.util.concurrent.CompletableFuture<GameFiles.Result>();
+            var callbacks = new java.util.concurrent.atomic.AtomicInteger();
+            boolean returned = true;
+            try { quietly(() -> city.saveInBackground(GameFiles.SLOT_COUNT, "unresolved native target", result -> {
+                callbacks.incrementAndGet(); failed.complete(result);
+            })); } catch (RuntimeException escaped) { returned = false; }
+            GameFiles.Result result = returned ? landed("unresolved native target", failed) : null;
+            boolean drained = true;
+            try { city.awaitSaves(); } catch (RuntimeException escaped) { drained = false; }
+            assertTrue("a real unresolved target returns one unchanged failed callback and clears the player's pending counter",
+                    returned && drained && result != null && !result.ok && !result.whole() && result.unchanged
+                            && result.historyError == null && alias.equals(result.file) && callbacks.get() == 1
+                            && pendingPlayerSaves(city) == 0 && city.getLastSaveResult() == result
+                            && SaveWriter.shared().writes() == writes);
+            assertTrue("the refused background save and its report preserve every file, all figures and every graph observation",
+                    before.equals(ReplayCheck.hashes(files.getDirectory())) && state.equals(queueState(city))
+                            && observations.equals(queueHistory(city.getHistorySave())));
+            GameFiles.Result sync = quietlyResult(() -> city.saveGame(GameFiles.SLOT_COUNT, "same unresolved target"));
+            assertTrue("the synchronous Save also returns an unchanged refusal without a second throwing target read",
+                    sync != null && !sync.ok && sync.unchanged && alias.equals(sync.file)
+                            && sync.historyError == null && before.equals(ReplayCheck.hashes(files.getDirectory())));
+
+            int beforeValid = SaveWriter.shared().writes();
+            quietly(() -> city.autosave("valid target after failure"));
+            city.awaitSaves();
+            GameFiles.Result good = city.getLastSaveResult();
+            assertTrue("the next actual autosave publishes and reports once while the broken alias remains, proves its exact loaded child and reopens every figure",
+                    good != null && good != sync && good.whole() && callbacks.get() == 1
+                            && SaveWriter.shared().writes() == beforeValid + 1 && pendingPlayerSaves(city) == 0
+                            && SaveFileCheck.writtenContinuationPair(city, GameFiles.AUTOSAVE_SLOT));
+            Notice unavailable = city.getInbox().live("saved-optional-graphs-unavailable");
+            assertTrue("unrelated head discovery stays explicitly unavailable beside the successfully committed exact target pair",
+                    good != null && good.optionalIssues.stream().anyMatch(issue -> issue.purpose().equals("saved timeline heads")
+                            || issue.purpose().equals("saved generation discovery"))
+                            && unavailable != null && Notice.SaveContext.of(files.saveFile(0), independent.getCityId()).equals(unavailable.saveContext()));
+            assertTrue("the next Save keeps the exact seed pair/map in its three backups, all observations, archives, alias and unrelated source bytes",
+                    state.equals(queueState(city)) && observations.equals(queueHistory(city.getHistorySave()))
+                            && Arrays.equals(seedCity, Files.readAllBytes(files.saveFile(0).resolveSibling(files.saveFile(0).getFileName() + ".bak")))
+                            && Arrays.equals(seedHistory, Files.readAllBytes(files.historyFile(0).resolveSibling(files.historyFile(0).getFileName() + ".bak")))
+                            && Arrays.equals(seedMap, Files.readAllBytes(files.mapFile(0).resolveSibling(files.mapFile(0).getFileName() + ".bak")))
+                            && originals.equals(SaveFileCheck.immutableSaveArchives(files))
+                            && sourceBytes.equals(ReplayCheck.hashes(source.getGameFiles().getDirectory()))
+                            && Files.exists(alias, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                            && Arrays.equals(marker, Files.readAllBytes(held.resolve("sentinel.txt"))));
+        } finally {
+            SaveWriter.shared().awaitIdle();
+            Files.deleteIfExists(alias); // Delete the alias itself before walking the private scratch folder.
+            cleanUp(files.getDirectory().getParent());
+        }
+    }
+
+    static boolean nativeTargetAlias(Path alias, Path real) throws Exception {
+        try { Files.createSymbolicLink(alias, real); return Files.isSameFile(alias, real); }
+        catch (IOException | UnsupportedOperationException | SecurityException unavailable) {
+            if (!System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win")) return false;
+            Process junction = new ProcessBuilder("cmd.exe", "/d", "/c", "mklink", "/J", alias.toString(), real.toString())
+                    .redirectErrorStream(true).start();
+            long pid = junction.pid();
+            String detail;
+            try (var out = junction.getInputStream()) { detail = new String(out.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8); }
+            int exit = junction.waitFor();
+            if (exit != 0) System.out.println("Native target junction process " + pid + " exited " + exit + ": " + detail.strip());
+            return exit == 0 && Files.isSameFile(alias, real);
+        }
     }
 
     static void skipEndCloseAndSave() throws Exception {

@@ -4288,7 +4288,7 @@ public class UserInterface extends Application {
 
     private void saveInBackground(int slot, String slotName) {
         int ticket = ++savesAsked;
-        savingFile = game.getGameFiles().saveFile(slot);
+        savingFile = game.getGameFiles().requestedSaveFile(slot);
         saveLanded = null;
         game.saveInBackground(slot, slotName,
                 result -> javafx.application.Platform.runLater(() -> saveLanded(ticket, result)));

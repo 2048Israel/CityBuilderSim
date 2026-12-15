@@ -291,22 +291,32 @@ public class ReplayCheck {
             return Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS) && Files.size(path) == 0;
         if (!Files.isDirectory(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
         Gson gson = new Gson();
-        Set<String> timelines = new TreeSet<>();
-        for (SavedTimeline.Context city : nativeCities) timelines.add(city.cityId() + "/" + city.timelineId());
+        String recordingHead = "recording-" + GameFiles.byteHash(recording.id().getBytes(java.nio.charset.StandardCharsets.UTF_8)) + ".json";
+        Set<String> heads = Set.of(files.saveFile(0).getFileName().toString(), files.saveFile(10).getFileName().toString(), recordingHead);
         List<Path> entries;
         try (var listed = Files.list(path)) { entries = listed.toList(); }
-        if (entries.size() > (name.equals(".timeline-heads") ? timelines.size() : 2)) return false;
+        if (entries.size() > (name.equals(".timeline-heads") ? heads.size() : 2)) return false;
         try {
             for (Path member : entries) {
                 if (!Files.isRegularFile(member, java.nio.file.LinkOption.NOFOLLOW_LINKS) || Files.size(member) > 65_536) return false;
                 var json = gson.fromJson(Files.readString(member), com.google.gson.JsonObject.class);
                 if (name.equals(".timeline-heads")) {
-                    if (!member.getFileName().toString().matches("[0-9a-f]{64}\\.json") || !json.has("current")
+                    if (!heads.contains(member.getFileName().toString()) || !json.has("current")
                             || json.has("pending") && !json.get("pending").isJsonNull()) return false;
                     SavedGenerations.Generation head = gson.fromJson(json.get("current"), SavedGenerations.Generation.class);
                     if (head == null || head.unresolved() || head.witnesses().isEmpty() || head.witnesses().size() > nativeCities.size()) return false;
-                    for (SavedGenerations.Witness witness : head.witnesses()) if (!r17NativeWitness(witness, nativeCities)) return false;
-                    if (!head.equals(new SavedGenerations(files.getDirectory(), true).current(head.city(), null, recording.folder()))) return false;
+                    for (SavedGenerations.Witness witness : head.witnesses()) if (!r17NativeWitness(witness, nativeCities, files, recording)) return false;
+                    if (json.has("authority") && !json.get("authority").isJsonNull()) return false;
+                    if (json.has("target") && !json.get("target").isJsonNull()) {
+                        Path target = SavePaths.relative(files.getDirectory(), json.get("target").getAsString());
+                        if (!json.has("hash") || !GameFiles.fileHash(target).equals(json.get("hash").getAsString())) return false;
+                        if (member.getFileName().toString().equals(recordingHead)) {
+                            if (!target.getParent().equals(SavePaths.canonical(recording.folder()))) return false;
+                        } else if (!target.equals(files.savesDirectory().resolve(member.getFileName()))) return false;
+                    } else if (!member.getFileName().toString().equals(recordingHead)) return false;
+                    SavedGenerations.Generation latest = new SavedGenerations(files.getDirectory(), true).current(head.city(), null, recording.folder());
+                    if (latest == null || latest.unresolved() || java.util.Objects.equals(head.writer(), latest.writer())
+                            && latest.ordinal() < head.ordinal()) return false;
                 } else {
                     String target = null;
                     for (int slot : new int[] { 0, 10 }) if (member.getFileName().toString().equals(files.saveFile(slot).getFileName() + ".json"))
@@ -316,10 +326,10 @@ public class ReplayCheck {
                         var binding = json.getAsJsonObject(key);
                         SavedGenerations.Witness city = gson.fromJson(binding.get("city"), SavedGenerations.Witness.class);
                         SavedGenerations.StagedHistory history = gson.fromJson(binding.get("history"), SavedGenerations.StagedHistory.class);
-                        if (!r17NativeWitness(city, nativeCities) || history == null || history.hash() == null
+                        if (!r17NativeWitness(city, nativeCities, files, recording) || history == null || history.hash() == null
                                 || !history.hash().matches("[0-9a-f]{64}") || !java.util.Objects.equals(city.city().pairToken(), history.pairToken())) return false;
-                        Path staged = files.getDirectory().resolve(history.path()).normalize();
-                        if (!path.toAbsolutePath().normalize().equals(staged.toAbsolutePath().getParent())
+                        Path staged = SavePaths.relative(files.getDirectory(), history.path());
+                        if (!SavePaths.canonical(path).equals(staged.getParent())
                                 || !staged.getFileName().toString().startsWith(target + ".history-")
                                 || !staged.getFileName().toString().endsWith(".tmp") || Files.exists(staged)) return false;
                     }
@@ -332,10 +342,17 @@ public class ReplayCheck {
         }
     }
 
-    private static boolean r17NativeWitness(SavedGenerations.Witness witness, List<SavedTimeline.Context> nativeCities) {
-        return witness != null && witness.city() != null && witness.cityHash() != null && witness.cityHash().matches("[0-9a-f]{64}")
-                && nativeCities.stream().anyMatch(actual -> java.util.Objects.equals(actual.cityId(), witness.city().cityId())
-                        && java.util.Objects.equals(actual.timelineId(), witness.city().timelineId()) && actual.month() == witness.city().month());
+    private static boolean r17NativeWitness(SavedGenerations.Witness witness, List<SavedTimeline.Context> nativeCities,
+                                             GameFiles files, Recording recording) throws IOException {
+        if (witness == null || witness.city() == null || witness.cityHash() == null || !witness.cityHash().matches("[0-9a-f]{64}")
+                || !nativeCities.contains(witness.city())) return false;
+        for (int slot : new int[] {0, 10}) {
+            Path target = files.saveFile(slot);
+            if (Files.isRegularFile(target) && witness.cityHash().equals(GameFiles.fileHash(target))
+                    && witness.city().equals(SavedTimeline.context(new Gson().fromJson(Files.readString(target), DataSave.class)))) return true;
+        }
+        for (int month : recording.months()) if (witness.equals(Recording.generation(recording.monthFile(month), month))) return true;
+        return false;
     }
 
     private static boolean r17NativeSaveMember(Path path, GameFiles files, List<SavedTimeline.Context> nativeCities) throws IOException {
@@ -618,6 +635,7 @@ public class ReplayCheck {
                         && beforeReplay.equals(hashes(recording.folder())) && sourceBytes.equals(hashes(original.folder())));
         DataSave latest = new Gson().fromJson(recording.saveJsonOf(m0 + 16), DataSave.class);
         String continuedOrigin = new Gson().toJson(latest.getHistoryOrigin());
+        SavedTimeline.Context previous = SavedTimeline.context(new Gson().fromJson(Files.readString(files.saveFile(0)), DataSave.class));
         Map<String, String> originals = r18Originals(files.getDirectory());
         int advanced = 0;
         for (int next = m0 + 17; next <= m0 + 18; next++) {
@@ -628,6 +646,7 @@ public class ReplayCheck {
             helper("R18-5 latest native Resume starts at " + prior + " with the same complete accepted graphs",
                     city.getLoadFailure() == null && city.getMonth() == prior && city.isRecording()
                             && recording.lastMonth() == prior && sameHistoryFigures(prefix, city.getHistorySave()));
+            SavedTimeline.Loaded parent = city.liveSaveForChecks().writeSession().loaded;
             clockMonth(city); city.awaitSaves();
             advanced++;
             printed(city::saveForQuit);
@@ -638,11 +657,12 @@ public class ReplayCheck {
                             && city.getLastSaveResult().whole() && recording.lastMonth() == next
                             && recording.months().length == checkpoints.size() + 1
                             && sameHistoryFigures(city.getHistorySave(), recording.history()));
-            helper("R18-5 pure continuation to " + next + " keeps the exact branch and ancestry",
-                    java.util.Objects.equals(latest.getTimelineId(), checkpoint.getTimelineId())
-                            && latest.getTimelineAncestors().equals(checkpoint.getTimelineAncestors())
-                            && java.util.Objects.equals(latest.getTimelineId(), nativeSave.getTimelineId())
-                            && latest.getTimelineAncestors().equals(nativeSave.getTimelineAncestors()));
+            helper("R18-5 pure continuation to " + next + " proves its exact loaded parent/cutoff in both outputs",
+                    parent != null && parent.city().equals(previous) && SaveFileCheck.loadedChild(parent, checkpoint)
+                            && SaveFileCheck.loadedChild(parent, nativeSave)
+                            && java.util.Objects.equals(checkpoint.getTimelineId(), nativeSave.getTimelineId())
+                            && checkpoint.getTimelineAncestors().equals(nativeSave.getTimelineAncestors()));
+            previous = SavedTimeline.context(nativeSave);
             helper("R18-5 pure continuation to " + next + " keeps the exact native history origin",
                     continuedOrigin.equals(new Gson().toJson(checkpoint.getHistoryOrigin()))
                             && continuedOrigin.equals(new Gson().toJson(nativeSave.getHistoryOrigin())));

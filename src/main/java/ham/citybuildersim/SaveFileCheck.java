@@ -3697,8 +3697,8 @@ public class SaveFileCheck {
                 !java.util.Arrays.equals(warm.getBank().capitalRecordToSave(), decision));
         for (Game twin : new Game[] { cold, warm }) {
             copyBankSave(live, twin);
-            rememberBranchSource(twin, HAND_SLOT);
             quietly(() -> twin.loadGameSave(HAND_SLOT));
+            rememberBranchSource(twin, HAND_SLOT);
             assertTrue("cold/warm full Game load preserves every capital-record bit and the pending offer",
                     twin.getLoadFailure() == null && java.util.Arrays.equals(decision, twin.getBank().capitalRecordToSave())
                             && twin.isPreferredOfferPending() && twin.getBank().adequateCapitalMonths() == adequate);
@@ -4399,8 +4399,8 @@ public class SaveFileCheck {
             for (Path p : held.filter(Files::isRegularFile).toList())
                 Files.copy(p, to.resolve(p.getFileName()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         }
-        rememberBranchSource(twin, HAND_SLOT);
         quietly(() -> twin.loadGameSave(HAND_SLOT));
+        rememberBranchSource(twin, HAND_SLOT);
         assertEquals("loaded (" + kind + ") at the live city's month", twin.getLoadFailure() + " " + twin.getMonth(), "null " + live.getMonth());
         handStandsAs(kind, live, twin, drawn);
         for (int m = 1; m <= 2; m++) {
@@ -4454,7 +4454,7 @@ public class SaveFileCheck {
     }
 
     /** Capture the actual source generation and immutable files independently of its production write session. */
-    private record ContinuationSource(SavedTimeline.Loaded loaded, boolean latest, String origin, java.util.Map<Path, String> origins) { }
+    private record ContinuationSource(SavedTimeline.Loaded loaded, boolean requiresOrigin, String origin, java.util.Map<Path, String> origins) { }
     private static final java.util.Map<Game, ContinuationSource> branchSources = new java.util.WeakHashMap<>();
 
     private static java.util.Map<Path, String> continuationOrigins(GameFiles files) throws IOException {
@@ -4467,19 +4467,45 @@ public class SaveFileCheck {
         return origins;
     }
 
-    private static void rememberBranchSource(Game game, int slot) throws IOException {
-        GameFiles files = game.getGameFiles();
-        Path path = files.saveFile(slot);
-        var gson = new com.google.gson.Gson();
-        DataSave city = gson.fromJson(Files.readString(path), DataSave.class);
-        var loaded = new SavedTimeline.Loaded(SavedTimeline.context(city), GameFiles.fileHash(path));
-        Path recording = Recording.isId(city.getRecordingId()) ? files.recordingsDirectory().resolve(city.getRecordingId()) : null;
-        SavedGenerations.Generation head = new SavedGenerations(files.getDirectory(), true).current(loaded.city(), loaded, recording);
-        branchSources.put(game, new ContinuationSource(loaded, head != null && head.accepts(loaded),
-                gson.toJson(city.getHistoryOrigin()), continuationOrigins(files)));
+    static boolean childOf(SavedTimeline.Context parent, SavedTimeline.Context child) {
+        if (parent == null || child == null || parent.cityId() == null || !parent.cityId().equals(child.cityId())
+                || !NewGameCheck.uuid(child.timelineId()) || java.util.Objects.equals(
+                        SavedTimeline.effective(parent.cityId(), parent.timelineId()), child.timelineId())
+                || child.month() < parent.month()) return false;
+        var ancestors = new java.util.TreeMap<String, Integer>();
+        parent.ancestors().forEach((id, cutoff) -> ancestors.put(id, Math.min(cutoff, parent.month())));
+        ancestors.merge(SavedTimeline.effective(parent.cityId(), parent.timelineId()), parent.month(), Math::min);
+        return ancestors.equals(child.ancestors());
     }
 
-    /** Latest accepted generations continue exactly; stale inputs require their own cutoff and durable branch origins. */
+    static boolean loadedChild(SavedTimeline.Loaded parent, DataSave child) {
+        return parent != null && childOf(parent.city(), SavedTimeline.context(child));
+    }
+
+    static java.util.Map<Path, String> immutableSaveArchives(GameFiles files) throws IOException {
+        var archives = new java.util.TreeMap<Path, String>();
+        if (Files.isDirectory(files.savesDirectory())) try (var paths = Files.walk(files.savesDirectory(), 3)) {
+            for (Path path : paths.filter(Files::isRegularFile).toList())
+                if (path.getFileName().toString().endsWith(".original")) archives.put(path, GameFiles.fileHash(path));
+        }
+        return archives;
+    }
+
+    static void rememberBranchSource(Game game, int slot) throws IOException {
+        GameFiles files = game.getGameFiles();
+        var gson = new com.google.gson.Gson();
+        DataSave source = gson.fromJson(Files.readString(files.saveFile(slot)), DataSave.class);
+        SavedTimeline.Loaded loaded = game.liveSaveForChecks().writeSession().loaded;
+        if (loaded == null || !java.util.Objects.equals(loaded.cityHash(), GameFiles.fileHash(files.saveFile(slot))))
+            throw new IOException("The fixture did not retain its exact accepted source city.");
+        SavedHistory.Metadata graphs = SavedHistory.optional(files.historyFile(slot), false);
+        boolean requiresOrigin = source.getSaveFormat() != GameVersion.SAVE_FORMAT || source.getCityId() == null
+                || !SavedHistory.nativePrefix(loaded.city(), graphs);
+        branchSources.put(game, new ContinuationSource(loaded, requiresOrigin,
+                gson.toJson(game.liveSaveForChecks().getHistoryOrigin()), continuationOrigins(files)));
+    }
+
+    /** Every loaded sitting stamps an exact child; genuine adoption/repair alone requires a new full origin. */
     static boolean writtenContinuationPair(Game written, int slot) {
         try {
             var gson = new com.google.gson.Gson();
@@ -4491,13 +4517,7 @@ public class SaveFileCheck {
             SavedTimeline.Loaded loaded = source == null ? null : source.loaded();
             if (loaded == null || city.getCityId() == null || !city.getCityId().equals(loaded.city().cityId())
                     || city.getTimelineId() == null) return false;
-            boolean continuation = city.getTimelineId().equals(loaded.city().timelineId());
-            var ancestors = new java.util.TreeMap<String, Integer>();
-            loaded.city().ancestors().forEach((id, cutoff) -> ancestors.put(id, Math.min(cutoff, loaded.city().month())));
-            ancestors.merge(SavedTimeline.effective(loaded.city().cityId(), loaded.city().timelineId()), loaded.city().month(), Math::min);
-            boolean identity = loaded.equals(projected.writeSession().loaded)
-                    && (continuation ? source.latest() && loaded.city().ancestors().equals(city.getTimelineAncestors())
-                            : ancestors.equals(city.getTimelineAncestors()))
+            boolean identity = loaded.equals(projected.writeSession().loaded) && loadedChild(loaded, city)
                     && city.getCityId().equals(projected.getCityId()) && city.getTimelineId().equals(projected.getTimelineId())
                     && city.getTimelineAncestors().equals(projected.getTimelineAncestors());
             boolean pair = city.getSavePairToken() != null && city.getSavePairToken().equals(history.getSavePairToken())
@@ -4506,27 +4526,40 @@ public class SaveFileCheck {
                     && history.writeProblem(city.getMonth()) == null && history.endsAt(city.getMonth())
                     && sameOwnedHistory(written.getHistorySave(), history);
             SavedTimeline.Origin own = city.getHistoryOrigin();
-            boolean origins = continuation ? source.origin().equals(gson.toJson(own)) && source.origins().equals(continuationOrigins(files))
-                    : own != null && own.throughMonth >= loaded.city().month() && own.throughMonth <= city.getMonth()
+            boolean origins = !source.requiresOrigin() ? source.origin().equals(gson.toJson(own))
+                    && source.origins().equals(continuationOrigins(files)) : own != null && own.throughMonth >= loaded.city().month() && own.throughMonth <= city.getMonth()
                             && city.getCityId().equals(own.cityId) && city.getTimelineId().equals(own.timelineId);
             var originHashes = new java.util.LinkedHashMap<Path, String>();
             for (SavedTimeline.Origin origin : java.util.Arrays.asList(projected.writeSession().sourceOrigin(), own)) {
                 if (origin == null) continue;
                 Path path = files.historyFile(slot).resolveSibling(files.historyFile(slot).getFileName()
                         + ".history-origin." + origin.snapshotHash + ".original");
-                if (!Files.isRegularFile(path) || !origin.snapshotHash.equals(GameFiles.fileHash(path))) { origins = false; continue; }
+                if (!source.requiresOrigin()) {
+                    path = null;
+                    for (var known : source.origins().entrySet()) if (origin.snapshotHash.equals(known.getValue())
+                            && known.getKey().getFileName().toString().endsWith("." + origin.snapshotHash + ".original")) {
+                        path = known.getKey(); break;
+                    }
+                }
+                if (path == null || !Files.isRegularFile(path) || !origin.snapshotHash.equals(GameFiles.fileHash(path))) { origins = false; continue; }
                 originHashes.put(path, origin.snapshotHash);
                 HistorySave nativeHistory = gson.fromJson(Files.readString(path), HistorySave.class);
                 origins &= city.getCityId().equals(origin.cityId) && origin.cityId.equals(nativeHistory.getCityId())
                         && java.util.Objects.equals(origin.timelineId, nativeHistory.getTimelineId())
                         && nativeHistory.writeProblem(origin.throughMonth) == null && nativeHistory.endsAt(origin.throughMonth);
-                if (origin == own) origins &= sameOwnedHistory(history.cutAt(own.throughMonth), nativeHistory);
+                if (origin == own) origins &= sameHistoryObservations(history.cutAt(own.throughMonth), nativeHistory);
             }
             String cityHash = GameFiles.fileHash(files.saveFile(slot)), historyHash = GameFiles.fileHash(files.historyFile(slot));
             var physical = new SavedTimeline.Loaded(SavedTimeline.context(city), cityHash);
-            Path recording = Recording.isId(city.getRecordingId()) ? files.recordingsDirectory().resolve(city.getRecordingId()) : null;
-            SavedGenerations.Generation head = new SavedGenerations(files.getDirectory(), true).current(physical.city(), physical, recording);
-            boolean accepted = head != null && head.writer() != null && head.ordinal() > 0 && head.accepts(physical);
+            Path target = files.saveFile(slot);
+            var receipt = com.google.gson.JsonParser.parseString(Files.readString(SavePaths.bounded(files.getDirectory(),
+                    files.savesDirectory().resolve(".timeline-heads").resolve(target.getFileName())))).getAsJsonObject();
+            SavedGenerations.Generation head = gson.fromJson(receipt.get("current"), SavedGenerations.Generation.class);
+            boolean accepted = (!receipt.has("pending") || receipt.get("pending").isJsonNull())
+                    && (!receipt.has("authority") || receipt.get("authority").isJsonNull())
+                    && receipt.has("target") && target.equals(SavePaths.relative(files.getDirectory(), receipt.get("target").getAsString()))
+                    && receipt.has("hash") && cityHash.equals(receipt.get("hash").getAsString())
+                    && head != null && head.writer() != null && head.ordinal() > 0 && head.accepts(physical);
             Game reopened = new Game(files);
             quietly(() -> reopened.loadGameSave(slot));
             DataSave read = reopened.prepareSaveForChecks(slot, city.getSlotName()).data();
@@ -4535,7 +4568,7 @@ public class SaveFileCheck {
             SavedTimeline.Origin readOrigin = read.getHistoryOrigin();
             boolean retainedOrigin = gson.toJson(own).equals(gson.toJson(readOrigin))
                     && (readOrigin == null || readOrigin.materialized()
-                            && sameOwnedHistory(history.cutAt(readOrigin.throughMonth), readOrigin.load()));
+                            && sameHistoryObservations(history.cutAt(readOrigin.throughMonth), readOrigin.load()));
             boolean reload = reopened.getLoadFailure() == null && figures.isEmpty() && city.getCityId().equals(read.getCityId())
                     && city.getTimelineId().equals(read.getTimelineId()) && city.getTimelineAncestors().equals(read.getTimelineAncestors())
                     && retainedOrigin
@@ -4543,7 +4576,7 @@ public class SaveFileCheck {
                     && cityHash.equals(GameFiles.fileHash(files.saveFile(slot))) && historyHash.equals(GameFiles.fileHash(files.historyFile(slot)));
             for (var origin : originHashes.entrySet()) reload &= origin.getValue().equals(GameFiles.fileHash(origin.getKey()));
             if (!(identity && pair && origins && accepted && reload))
-                System.out.println("     continuation proof: latest=" + continuation + ", identity/cutoff=" + identity + ", head=" + accepted
+                System.out.println("     continuation proof: requiredOrigin=" + source.requiresOrigin() + ", identity/cutoff=" + identity + ", head=" + accepted
                         + ", pair=" + pair + ", origins=" + origins + ", reopen=" + reload + ", figures=" + firstOff(figures));
             return identity && pair && origins && accepted && reload;
         } catch (IOException failure) {
@@ -4558,6 +4591,16 @@ public class SaveFileCheck {
         var a = gson.toJsonTree(first).getAsJsonObject();
         var b = gson.toJsonTree(second).getAsJsonObject();
         a.remove("savePairToken"); b.remove("savePairToken");
+        return a.equals(b);
+    }
+
+    private static boolean sameHistoryObservations(HistorySave first, HistorySave second) {
+        var gson = new com.google.gson.Gson();
+        var a = gson.toJsonTree(first).getAsJsonObject();
+        var b = gson.toJsonTree(second).getAsJsonObject();
+        for (String metadata : java.util.List.of("cityId", "savePairToken", "timelineId", "timelineAncestors")) {
+            a.remove(metadata); b.remove(metadata);
+        }
         return a.equals(b);
     }
 
@@ -5015,8 +5058,8 @@ public class SaveFileCheck {
             Files.copy(plainFiles.mapFile(1), plainFiles.mapFile(2), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         }
         Game older = new Game(plainFiles);
-        rememberBranchSource(older, 2);
         quietly(() -> older.loadGameSave(2));
+        rememberBranchSource(older, 2);
         long seed = plainJson.get("worldSeed").getAsLong();
         assertTrue("a save at the floor with no worldKind loads, on its seed's generated world (format 37 until FR2)",
                 older.getLoadFailure() == null && !older.getFounding().isOnEarth()
@@ -5074,8 +5117,8 @@ public class SaveFileCheck {
         assertTrue("...read back as the same key", read.isOnEarth() && read.getFounding(.02).getWorldKey().equals(key)
                 && read.getEarthLat() == lat && read.getEarthLon() == lon && id.equals(read.getEarthData()) && read.earthProblem() == null);
         Game back = new Game(earthFiles);
-        rememberBranchSource(back, 1);
         quietly(() -> back.loadGameSave(1));
+        rememberBranchSource(back, 1);
         back.getCityMap();
         assertTrue("an Earth city reloaded stands on the same Earth world, its land the same, its map read back",
                 back.getLoadFailure() == null && back.getFounding().getWorldKey().equals(key) && back.getWorld() == World.of(key)
@@ -5245,8 +5288,8 @@ public class SaveFileCheck {
                                 && placed.getAsJsonArray("ports").get(0).getAsJsonObject().getAsJsonArray("standing").get(0).getAsInt() == 648
                                 && (!placed.has("leaving") || placed.getAsJsonArray("leaving").size() == 0) && isleJson.get("saveFormat").getAsInt() == GameVersion.SAVE_FORMAT && GameVersion.SAVE_FORMAT >= EarthSite.LANDMASS_FORMAT);
                 Game isleBack = new Game(isleFiles);
-                rememberBranchSource(isleBack, 10);
                 quietly(() -> isleBack.loadGameSave(10));
+                rememberBranchSource(isleBack, 10);
                 assertTrue("read back, the terminal stands on the island again and the land is the same", isleBack.getLoadFailure() == null
                         && isleBack.getLandManager().getLandmasses().portsOn(648)[Ports.Cargo.GENERAL.ordinal()] == 1 && !isleBack.getLandManager().getLandmasses().linked(648)
                         && isleBack.getCityLand().same(isle.getCityLand()) && new com.google.gson.Gson().toJson(isleBack.getLandManager().landmassState()).equals(new com.google.gson.Gson().toJson(isle.getLandManager().landmassState())));
@@ -5329,8 +5372,8 @@ public class SaveFileCheck {
                 assertTrue("the save carries the key \"bridges\", a row for each bridge, and the format of every Earth save of this build (no bump)",
                         bridgedJson.has("bridges") && bridgedJson.getAsJsonObject("bridges").getAsJsonArray("bridges").size() == 2 && bridgedJson.get("saveFormat").getAsInt() == GameVersion.SAVE_FORMAT);
                 Game bridgedBack = new Game(bridgeFiles);
-                rememberBranchSource(bridgedBack, 10);
                 quietly(() -> bridgedBack.loadGameSave(10));
+                rememberBranchSource(bridgedBack, 10);
                 assertTrue("read back, the bridges run where they ran, the one that stands links the island, and the land is the same", bridgedBack.getLoadFailure() == null
                         && new com.google.gson.Gson().toJson(bridgedBack.getLandManager().bridgeState()).equals(new com.google.gson.Gson().toJson(bridgeState))
                         && bridgedBack.getLandManager().getLandmasses().linked(648) && bridgedBack.getBridges().count(Bridges.STANDING) == 1 && bridgedBack.getBridges().count(Bridges.ON_SITE) == 1

@@ -19286,19 +19286,23 @@ public class Game {
      * becomes the last save result, and a failed one is said as an autosave
      * has always said it.
      */
+    private static Notice.SaveContext writtenContext(GameFiles.Result result, String cityId) {
+        // A refused unresolved target is only a display label, never proof of a disk pair.
+        return result.file == null || result.unchanged ? null : Notice.SaveContext.of(result.file, cityId);
+    }
+
     private void reportSaves() {
         dataSave.projectWriteSession(historySave);
         Written w;
         while ((w = savesWritten.poll()) != null) {
             lastSaveResult = w.result();
-            inbox.optionalAvailability(w.month(), w.result().optionalIssues,
-                    Notice.SaveContext.of(gameFiles.saveFile(w.slot()), w.cityId()));
+            Notice.SaveContext context = writtenContext(w.result(), w.cityId());
+            inbox.optionalAvailability(w.month(), w.result().optionalIssues, context);
             if (w.slot() == GameFiles.AUTOSAVE_SLOT) {
                 if (!w.result().ok) {
                     System.out.println("Autosave failed: " + w.result().error);
                 }
                 // A successful job may have been replaced before its report reaches this city's thread.
-                Notice.SaveContext context = Notice.SaveContext.of(gameFiles.saveFile(w.slot()), w.cityId());
                 boolean needsProof = inbox.needsSaveProof(context, w.slot());
                 boolean verified = w.result().whole() && needsProof && SavedHistory.verifiesWrittenPair(
                         gameFiles, w.slot(), w.month(), w.cityId(), w.pairToken());
@@ -19326,7 +19330,7 @@ public class Game {
         awaitSaves();
         lastSaveResult = prepareSave(slot, slotName, false).write();
         inbox.optionalAvailability(month, lastSaveResult.optionalIssues,
-                Notice.SaveContext.of(gameFiles.saveFile(slot), dataSave.getCityId()));
+                writtenContext(lastSaveResult, dataSave.getCityId()));
         dataSave.projectWriteSession(historySave);
     }
 
@@ -19359,7 +19363,8 @@ public class Game {
 
     /**
      * Saves to a numbered slot without holding the caller (UP6): filled now, on the calling thread, written on the writer's.
-     * Returns at once. {@code done} is told the result on the writer's thread (the window hands it to the FX thread); the
+     * Returns at once. {@code done} is told the result on the writer's thread, or immediately when its target cannot be
+     * resolved (the window hands either result to the FX thread); the
      * result also reaches getLastSaveResult() at the next reportSaves(). A second Save while one of the player's is still in
      * the writer waits for it. It does not touch the autosave floor. Throws IllegalArgumentException for a slot outside
      * 1..GameFiles.SLOT_COUNT - never the autosave's.

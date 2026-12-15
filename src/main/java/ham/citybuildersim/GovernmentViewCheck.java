@@ -176,6 +176,15 @@ public final class GovernmentViewCheck {
                 tailReceipts);
 
         System.out.println("--- 4. advice reads the current policy and quote, never moving either ---");
+        LongTermBond earlierPaper = (LongTermBond) g.getDebtManager().getDebt().get(0);
+        LongTermBond advicePaper = new LongTermBond(earlierPaper.getOustandingPrincipal(), earlierPaper.getRemainingMonths(),
+                g.getMonth(), earlierPaper.getCouponRate());
+        g.getDebtManager().getDebt().set(0, advicePaper);
+        check("fixture: advice reads identical coupon paper issued at the actual clock with a future maturity",
+                advicePaper.getMaturityMonth() > g.getMonth()
+                        && advicePaper.getOustandingPrincipal() == earlierPaper.getOustandingPrincipal()
+                        && advicePaper.getCouponRate() == earlierPaper.getCouponRate()
+                        && advicePaper.getRemainingMonths() == earlierPaper.getRemainingMonths());
         // The stored last strike deliberately differs from a new strike. A
         // reader calling quoteBuyback() would overwrite this rate and inputs.
         double[] savedMarket = g.getDebtManager().marketToSave();
