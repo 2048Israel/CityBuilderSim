@@ -212,6 +212,12 @@ Both use the new unit. The city's decision history, saved messages
 and the reasons businesses gave for investing also use the new
 unit. Foreign amounts stay in the currency that was paid.
 
+On a sector’s Investors page, Fit shows the price the treasury
+would pay. The equipment card estimates the investment for the
+business. If the city cannot afford the order, the message gives
+the balance and cost at that press. Currency reform converts both
+figures even when you reopen the page in the same month.
+
 ## REV-MKT1 review 1 on dbe43ba96
 
 **The next payroll settlement.** The same scratch probe on unmodified
@@ -676,3 +682,116 @@ matched review 4 by MD5 and byte comparison. The evidence is at
 gave zero firm and 262 soft Stale findings and a clean tree.
 The merge through 622b6b4ee brought queue documents only.
 The pick remains ALL. The 80 and the whole-suite dry follow review.
+
+## REV-MKT1 review 5 on 37f802c0f
+
+### Two refusals that kept the old amounts
+
+I missed two ways to retain a price in review 4. I traced the
+messages from the code that formats them to the code that keeps
+them, including method returns, nested decisions, screen fields
+and redraws.
+
+★ ExtractionSector and Forestry now file the amounts that
+SpreadPlanner calculated. The investor adds the name of the
+building without converting earnings, cost and interest to a
+string. This covers the mines, quarries and logging crews. I
+removed the three-argument version of City.money that returned
+formatted text. BuildCardCheck renders City.moneyText only when it
+compares the displayed refusal with the planner's. Processing and
+refining already kept the numbers. The two-argument version with
+no building is for a current appraisal or a test city.
+
+★ A failed Fit order keeps its original treasury balance and
+quote, the building and piece, the month and the unit at the
+press. SectorScreen converts from that unit when drawing the
+message. The player can spend money or change a tax later in
+that month. Repeating the calculation then would describe a
+different order. Leaving the city clears the message. The
+String entry point still returns the same words for immediate
+callers. Both entry points place an order only once.
+
+The real press exposed another difference on that very button.
+The button showed 496 kr for a Bakery's electric motor drive.
+The treasury needed 544.40 kr. The private estimate values
+materials at city prices. The charge uses the actual local and
+imported quantities and the suppliers' tax credits.
+★ The button now reads Game.quoteFitting, the same quote checked
+when ordering. The equipment card still gives the investor's
+estimate. Neither the decision nor the charge changed.
+
+### Where the other words go
+
+* I followed MoneyText.render and the conversions back to literal
+  text through the sector decisions, Game.consider and the saved
+  investment lines, the decision log, notices and receipts. The
+  other saved amounts in the review 4 inventory keep their numeric
+  parts. The oil and offshore refusals, staffing and plot availability
+  explanations carry no local sums. An island link's intermediate
+  steps and power comparisons feed that pass and diagnostics.
+  The saved Build order takes its figures from the order.
+* I followed returned messages through the screen that can show
+  them again. BorrowTicket closes on going to the central bank and
+  clears the answer on reopening. The full borrowing result and
+  the summary after advancing belong to the current draw. Leaving
+  the sector clears the chain display. Leaving the map dismisses
+  its card. CapChips gives a percentage. The temporary notification
+  titles contain no amounts. The Build and land receipts already
+  account for the unit. The check on Fit exercises a message that
+  survives a redraw in the same month.
+* Pending player input belongs to CUR1, including the buyback
+  amount and presets in Finances. No changes to the input fields
+  in CentralDials, TradeScreen, BorrowScreen or FundScreen.
+
+### Proof for review 5
+
+With the production code from 37f802c0f, CurrencyCheck failed nine
+times. A loss and a positive return below the interest threshold
+both stayed in the old unit for Surface Coal Mine and Logging Camp,
+in the live record and after loading the copy. The ninth failure was a
+literal Krona amount in the saved text. The coal mine still said
+6,731k kr instead of 67k kr and the camp 130k kr instead of 1k kr.
+The two controls, Pulp Mill and Small Cracking Unit, passed.
+
+★ CurrencyCheck now files ten real refusals through the monthly
+decision path in the same played city. In addition to the six
+above, it causes a branch whose fees fall short of the cost,
+unprofitable manufacturing and meat processing, and a farm that
+would be ordered at current prices but fails at the export floor.
+The two extraction planners use separate keys for losses so the next decision
+does not overwrite the first one. The test compares the complete
+wording with independently scaled figures for all ten before
+reform, after it and after opening scratch slot 10. It also scans
+the whole city JSON for a number followed by the local Krona
+suffix and for unexpanded markers. This catches a price rendered
+too soon even if the field that stores it is new. It only covers
+paths exercised in this city and amounts written in this format.
+A transient screen message needs its own test.
+
+In MoneyWordsCheck the fixture now founds a scratch city and
+plays a month so Investors has a report to draw. The first draft
+borrowed a helper whose output stream is set only by its own
+harness. It threw before the press and left JavaFX running. I
+stopped that test process and made this harness exit with an
+error if the draw throws. Repeating with a standing Bakery and a
+treasury of 272.20 kr made the two wrong amounts visible under
+the button after a 100-to-1 reform. The test failed twice. With
+the refusal fixed in a9db13dfa it read 2.72 kr and 5.44 kr. Asking
+for the actual price on the button still failed twice before
+1e286c43e. The button rounds to whole Krona as before.
+
+The final named run included TOUR2 from main through 5e9310975.
+CurrencyCheck passed and MoneyWordsCheck passed all 88 assertions.
+BorrowCheck, BuildCardCheck, CoalMiningCheck, FittingCheck,
+ForestryCheck, MaterialsCheck, NewGameCheck, ReadPathCheck,
+RefineryCheck, ResearchViewCheck, SaveFileCheck and SaveSlotCheck
+also passed. SaveSlotCheck reported one soft timing assertion.
+KeptCheck had only the known CKP1 General care result, with 25 of
+26 nodes retained. I changed no allowance or known-red entry.
+
+Windows LongPlaytest on 4c06a8cc5 passed. All eight CSV files
+matched review 5 by MD5 and byte comparison. The logs and traces
+are in %TEMP%/cbs-MKT1-evidence/trace/delta6. The fast build on
+that commit left the tree clean with zero firm and 262 soft Stale
+findings. The pick is ALL 324. The 80 and the dry run wait for
+review.
