@@ -2036,7 +2036,7 @@ public class HouseholdCheck {
         close("the established adult stays short by the full gap", base, -gap, 1e-9);
         HouseholdAccounts.Statement s = hh.statementFor(town, shape, tier, AdultStage.YOUNG);
         close("the young adult has the voucher less the gap left", s.left(), paid - gap, 1e-9);
-        close("the statement's four sources less all costs foot to its left", s.comesIn() - s.goesOut(), s.left(), 1e-9);
+        close("the statement's receipts less all costs foot to its left", s.comesIn() - s.goesOut(), s.left(), 1e-9);
         Sankey flow = HouseholdFlow.of(hh, town, shape, tier, AdultStage.YOUNG);
         close("Food help is the amount paid at the till", flow.out(HouseholdFlow.FOOD_AID), paid, 1e-12);
         close("...and is absent from EI", flow.out(HouseholdFlow.BENEFITS), 0, 0);
@@ -2140,6 +2140,15 @@ public class HouseholdCheck {
         }
         assertTrue("every cell's statement, two flows and cover use all receipts less model costs (" + counted + "/" + bal.cells().size() + ")",
                 counted == bal.cells().size() && wages && pension && ei && grant && transfer && ranOut);
+        // Isolate the paid voucher on the review's after-EI budget before adding any income on the savings.
+        Household off = bal.unemployed(UnemployedHousehold.Status.OFF_EI);
+        off.investmentIncome = off.depositIncome = 0;
+        off.afterFixed = -.0048027;
+        off.subsistence = .0080356;
+        off.assistance = .0040178;
+        HouseholdBooks aided = HouseholdBooks.outside(bal, hh, town, off);
+        close("after EI, just the voucher reduces the shortfall to $8.82", aided.shortfall(), .0088205, 1e-10);
+        close("that $500 covers 57 months", aided.cover(), .5 / .0088205, 1e-8);
         close("the host receives board in the statement", hh.statementFor(town, host).comesIn(),
                 hh.incomePartsFor(town, host.shape(), host.tier()).total() + .009 + .002 + .001 + host.assistance(), 1e-12);
         close("the tier's flow includes the same board", HouseholdFlow.ofTier(hh, host.row()).out(HouseholdFlow.BOARD), .009, 1e-12);

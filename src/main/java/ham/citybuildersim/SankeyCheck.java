@@ -471,11 +471,11 @@ public class SankeyCheck {
                     + " tier rows; " + lefts + " ended the month with a left over, " + shorts + " short)", cells > 0 && tiers > 0 && lefts > 0);
             check(where + ": every household's flow ends in the statement's left over (HouseholdAccounts.statementFor().left()), a short month as its closing band in",
                     householdLeft.isEmpty(), householdLeft);
-            check(where + ": ...its fees node is the statement's fees(), its seven parts (HouseholdFlow.FEE_PARTS) feePartsFor()'s fields and come to it",
+            check(where + ": ...its fees node is the statement's fees(), its eight parts (HouseholdFlow.FEE_PARTS) feePartsFor()'s fields and come to it",
                     householdFees.isEmpty(), householdFees);
-            check(where + ": every tier's flow ends in the row's disposable and food vouchers less its spending, and the fuel, fares, home fuel and bays "
-                    + "getRowSpending() leaves out, and so does getRowLeftOver()", tierLeft.isEmpty(), tierLeft);
-            check(where + ": ...its fees node is the row's seven parts together, each part the row's getter(s)", tierFees.isEmpty(), tierFees);
+            check(where + ": the tier flow and footer use the latest receipts and every charge, with shopping by planned spending share",
+                    tierLeft.isEmpty(), tierLeft);
+            check(where + ": ...its fees node is the row's eight parts together, each part the row's getter(s)", tierFees.isEmpty(), tierFees);
             reportGovernment(where);
         }
 
@@ -539,6 +539,8 @@ public class SankeyCheck {
                 common(f, m + " household", t);
                 Sankey month = HouseholdFlow.month(f);
                 common(month, m + " on The month", t);
+                if (!month.node(HouseholdFlow.SHOP).note().contains("per person"))
+                    t.note(t.householdLeft, m + ": household shopping lost its per-person basis");
                 if (Math.abs(HouseholdFlow.left(month) - s.left()) > CENT || Math.abs(month.in(HouseholdFlow.FEES) - s.fees()) > CENT
                         || month.out(HouseholdFlow.FEES) != 0 || Math.abs(month.in(HouseholdFlow.TAX) - s.tax()) > CENT)
                     t.note(t.householdLeft, m + ": compact flow lost tax, fees or the closing band");
@@ -568,6 +570,9 @@ public class SankeyCheck {
             String m = "month " + g.getMonth() + " tier " + hh.getRowLabel(row);
             Sankey f = HouseholdFlow.ofTier(hh, row);
             common(f, m + " tier", t);
+            String shop = HouseholdFlow.month(f).node(HouseholdFlow.SHOP).note();
+            if (!shop.contains("tier's total") || !shop.contains("share of planned spending") || shop.contains("per person"))
+                t.note(t.tierLeft, m + ": shopping basis " + shop);
             HouseholdBalance.BoardStrike board = g.getSectors().realEstate().housingMarket().boardStruck();
             double transfers = 0;
             for (Household c : g.getHouseholdBalance().cells()) if (c.row() == row && c.households() > 0)
