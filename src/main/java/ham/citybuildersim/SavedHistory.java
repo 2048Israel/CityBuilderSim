@@ -47,7 +47,7 @@ final class SavedHistory {
             Boolean known = checked.get(prior.hash);
             if (known != null) { prior.verify(); return known; }
             boolean contained = incoming.containsRecordedPrefix(prior.load(), cutoff);
-            checked.put(prior.hash, contained);
+            if (checked.size() < 16) checked.put(prior.hash, contained);
             return contained;
         }
     }
@@ -540,7 +540,13 @@ final class SavedHistory {
     }
 
     /** One unavailable graph must not prevent the city or another immutable graph from opening. */
+    @OptionalReads.Entry
     static Pinned pinAvailableAlternatives(List<Reference> alternatives) {
+        Pinned result = OptionalReads.read("earlier saved graphs", null, () -> pinAlternativesRead(alternatives)).value();
+        return result == null ? new Pinned(List.of(), true) : result;
+    }
+
+    private static Pinned pinAlternativesRead(List<Reference> alternatives) {
         Pins owner = null;
         List<Reference> pinned = new ArrayList<>();
         boolean omitted = false, unavailable = false;
@@ -554,12 +560,13 @@ final class SavedHistory {
                     try { owner = new Pins(); }
                     catch (IOException | RuntimeException failure) {
                         SaveConversions.rethrowResourceFailure(failure);
+                        OptionalReads.unavailable("earlier saved graphs", reference.path, failure);
                         unavailable = true; omitted = true; continue;
                     }
                 }
                 pinned.add(reference.pin(owner));
             } catch (IOException | RuntimeException failure) {
-                SaveConversions.rethrowResourceFailure(failure); omitted = true;
+                OptionalReads.unavailable("earlier saved graphs", reference.path, failure); omitted = true;
             }
         }
         if (owner != null && pinned.stream().noneMatch(reference -> reference.pins != null)) owner.cleanable.clean();
@@ -593,7 +600,16 @@ final class SavedHistory {
         return candidates(files, slot, recordingId, pending, new boolean[1]);
     }
 
+    @OptionalReads.Entry
     private static List<Path> candidates(GameFiles files, int slot, String recordingId,
+                                         java.util.Map<Path, Reference> pending, boolean[] unavailable) {
+        var result = OptionalReads.read("saved graph discovery", files.getDirectory(),
+                () -> discoverCandidates(files, slot, recordingId, pending, unavailable));
+        if (!result.available()) unavailable[0] = true;
+        return result.value() == null ? List.of() : result.value();
+    }
+
+    private static List<Path> discoverCandidates(GameFiles files, int slot, String recordingId,
                                          java.util.Map<Path, Reference> pending, boolean[] unavailable) {
         var paths = new java.util.LinkedHashSet<Path>();
         paths.add(files.historyFile(slot));
@@ -603,16 +619,16 @@ final class SavedHistory {
             Path history = files.historyFile(s);
             optionalGraphPaths(paths, SavePaths.canonical(history).getParent(), history.getFileName().toString(), unavailable);
             try {
-                for (Reference reference : new PendingHistories(files.getDirectory(), files.saveFile(s)).candidates()) {
+                for (Reference reference : new PendingHistories(files.getDirectory(), files.saveFile(s)).optionalCandidates()) {
                     paths.add(reference.path);
                     if (pending != null) pending.put(reference.path, reference);
                 }
-            } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); unavailable[0] = true; }
+            } catch (RuntimeException damaged) { OptionalReads.unavailable("pending saved graphs", files.getDirectory(), damaged); unavailable[0] = true; }
             Path physical = SavePaths.canonical(history.resolveSibling(history.getFileName() + ".bak"));
             Path logical;
             try { logical = SavedBackups.logical(files, s, history); }
             catch (IOException | RuntimeException damaged) {
-                SaveConversions.rethrowResourceFailure(damaged);
+                OptionalReads.unavailable("backup graph discovery", history, damaged);
                 unavailable[0] = true;
                 // A damaged journal leaves its physical backups potentially only partly installed.
                 paths.remove(physical);
@@ -625,12 +641,12 @@ final class SavedHistory {
                 if (logical != null) paths.add(SavePaths.canonical(logical));
             }
         }
-        if (Files.isDirectory(recordings, LinkOption.NOFOLLOW_LINKS)) try (var folders = Files.list(recordings)) {
+        try { if (!OptionalReads.missingDirectory(recordings)) try (var folders = Files.list(recordings)) {
             for (Path folder : folders.sorted().toList())
-                if (Recording.isId(folder.getFileName().toString()) && Files.isDirectory(folder, LinkOption.NOFOLLOW_LINKS))
+                if (Recording.isId(folder.getFileName().toString()))
                     optionalGraphPaths(paths, folder, Recording.HISTORY_FILE, unavailable);
-        } catch (IOException | RuntimeException damaged) {
-            SaveConversions.rethrowResourceFailure(damaged); unavailable[0] = true;
+        } } catch (IOException | RuntimeException damaged) {
+            OptionalReads.unavailable("recording graph discovery", recordings, damaged); unavailable[0] = true;
         }
         return List.copyOf(paths);
     }
@@ -642,18 +658,23 @@ final class SavedHistory {
             addGraphPaths(paths, folder, stem);
         }
         catch (IOException | RuntimeException damaged) {
-            SaveConversions.rethrowResourceFailure(damaged); unavailable[0] = true;
+            OptionalReads.unavailable("saved graph discovery", folder, damaged); unavailable[0] = true;
         }
     }
 
     private static void addGraphPaths(java.util.Set<Path> paths, Path folder, String stem) throws IOException {
         folder = SavePaths.canonical(folder);
-        if (!Files.isDirectory(folder, LinkOption.NOFOLLOW_LINKS)) return;
+        if (OptionalReads.missingDirectory(folder)) return;
         paths.add(SavePaths.canonical(folder.resolve(stem))); paths.add(SavePaths.canonical(folder.resolve(stem + ".bak")));
         paths.addAll(originals(folder, stem));
     }
 
+    @OptionalReads.Entry
     static List<Path> graphCandidates(Path folder, String stem) throws IOException {
+        return OptionalReads.read("saved graph discovery", folder, () -> graphCandidatesRead(folder, stem)).orThrow();
+    }
+
+    private static List<Path> graphCandidatesRead(Path folder, String stem) throws IOException {
         var paths = new java.util.LinkedHashSet<Path>();
         addGraphPaths(paths, folder, stem);
         return List.copyOf(paths);
@@ -674,7 +695,15 @@ final class SavedHistory {
         return select(files, slot, city, source, throughMonth, java.util.Set.of(), false);
     }
 
+    @OptionalReads.Entry
     private static Selection select(GameFiles files, int slot, DataSave city, Reference source, int throughMonth,
+                                    java.util.Set<Path> excluded, boolean acceptedSource) throws IOException {
+        var result = OptionalReads.read("saved graph selection", files.getDirectory(),
+                () -> selectRead(files, slot, city, source, throughMonth, excluded, acceptedSource));
+        return result.value() == null ? new Selection(null, List.of(), false, true) : result.value();
+    }
+
+    private static Selection selectRead(GameFiles files, int slot, DataSave city, Reference source, int throughMonth,
                                     java.util.Set<Path> excluded, boolean acceptedSource) throws IOException {
         Reference winner = null;
         var alternatives = new java.util.LinkedHashMap<String, Reference>();
@@ -696,13 +725,16 @@ final class SavedHistory {
                     pendingSource = Reference.capture(pending.path(), false, pending.hash());
                     candidates.add(0, pending.path());
                 }
-            } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); unavailable[0] = true; }
+            } catch (IOException | RuntimeException damaged) { OptionalReads.unavailable("pending saved graphs", cityFile, damaged); unavailable[0] = true; }
         }
         java.util.Set<String> oldSchemaHashes = oldSchemaHashes(candidates);
         for (Path candidate : candidates) {
             if (excluded.contains(SavePaths.canonical(candidate))) continue;
             if (!Files.isRegularFile(candidate, LinkOption.NOFOLLOW_LINKS)) {
-                if (!Files.notExists(candidate, LinkOption.NOFOLLOW_LINKS)) unavailable[0] = true;
+                if (!Files.notExists(candidate, LinkOption.NOFOLLOW_LINKS)) {
+                    OptionalReads.unavailable("saved graph", candidate, new IOException("The optional graph is unavailable."));
+                    unavailable[0] = true;
+                }
                 continue;
             }
             try {
@@ -750,7 +782,7 @@ final class SavedHistory {
                                 axis.cityId, axis.timelineId, axis.pairToken);
                 if (!rollingOwn && (requested || sameFounding) && (!admitted || excludedTail || retained))
                     alternatives.putIfAbsent(reference.hash, reference);
-            } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); unavailable[0] = true; }
+            } catch (IOException | RuntimeException damaged) { OptionalReads.unavailable("saved graph selection", candidate, damaged); unavailable[0] = true; }
         }
         return new Selection(winner, orderedAlternatives(alternatives.values()), futureOwn, unavailable[0]);
     }
@@ -772,12 +804,16 @@ final class SavedHistory {
             try {
                 if (Integer.parseInt(recorded.group(1)) != SaveConversions.currentFormat()
                         && recorded.group(2).equals(GameFiles.fileHash(candidate))) hashes.add(recorded.group(2));
-            } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
+            } catch (IOException | RuntimeException damaged) { OptionalReads.unavailable("saved graph digest", candidate, damaged); }
         }
         return hashes;
     }
 
     private static Reference nativeCandidate(Path candidate, java.util.Set<String> oldSchemaHashes) throws IOException {
+        return OptionalReads.read("saved graph", candidate, () -> nativeCandidateRead(candidate, oldSchemaHashes)).orThrow();
+    }
+
+    private static Reference nativeCandidateRead(Path candidate, java.util.Set<String> oldSchemaHashes) throws IOException {
         String name = candidate.getFileName().toString();
         // A raw archive's schema comes from its recorded format, never from the suffix alone.
         var format = java.util.regex.Pattern.compile("\\.format-([0-9]+)\\.[0-9a-f]{64}\\.original$").matcher(name);
@@ -812,7 +848,8 @@ final class SavedHistory {
             Reference winner = selected.winner();
             if (winner == null) return new Recovery(null, orderedAlternatives(alternatives.values()), null, sourceProblem, futureOwn, unavailable);
             try {
-                HistorySave history = winner == source && parsedSource != null ? parsedSource : winner.load();
+                HistorySave history = winner == source && parsedSource != null ? parsedSource
+                        : OptionalReads.read("saved graph observations", winner.path, winner::load).orThrow();
                 int acceptedThrough = SavedTimeline.through(city, winner.metadata, throughMonth);
                 if (!history.orderedAxis() || acceptedThrough == Integer.MIN_VALUE)
                     throw new IOException("The history observations do not match their accepted metadata: " + winner.path);
@@ -821,6 +858,7 @@ final class SavedHistory {
                 return new Recovery(winner, orderedAlternatives(alternatives.values()), accepted, sourceProblem, futureOwn, unavailable);
             } catch (IOException | RuntimeException damaged) {
                 SaveConversions.rethrowResourceFailure(damaged);
+                OptionalReads.unavailable("saved graph observations", winner.path, damaged);
                 unavailable = true;
                 if (winner == source) sourceProblem = damaged;
                 alternatives.putIfAbsent(winner.hash, winner);
@@ -885,7 +923,7 @@ final class SavedHistory {
         for (Metadata prior : metadata)
             proven |= prior != null && prior.axis && prior.ordered && (prior.cityId != null || prior.pairToken != null);
         // Generic storage may hold arbitrary bytes; ownership protection starts with a proven generation.
-        if (!proven) return true;
+        if (!proven) return !OptionalReads.frozen(file);
         if (next == null) next = read(incoming, true, gzip);
         if (!next.axis || !next.ordered) throw new IOException("The replacement history has no valid ordered month axis.");
         for (int i = 0; i < metadata.length; i++) {
@@ -894,15 +932,22 @@ final class SavedHistory {
                     && !next.contains(prior) && !trim.allows(generations[i], next, prior))
                 throw new IOException("The history write would discard this city's earlier recorded months; both generations were left unchanged.");
         }
-        return backup == null || current != null && current.axis && current.ordered
-                && owned(current, backup) && current.contains(backup);
+        return !OptionalReads.frozen(file) && (backup == null || current != null && current.axis && current.ordered
+                && owned(current, backup) && current.contains(backup));
     }
 
+    @OptionalReads.Entry
     static Metadata optional(Path file, boolean gzip) throws IOException {
-        if (Files.notExists(file)) return null;
-        try { return read(file, true, gzip); }
-        catch (com.google.gson.stream.MalformedJsonException | java.io.EOFException | java.util.zip.ZipException damaged) { return null; }
-        catch (RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); return null; }
+        boolean backup = file.getFileName().toString().endsWith(".bak");
+        if (backup) return optionalBackup(file, gzip, file);
+        OptionalReads.Read<Metadata> operation = () -> Files.notExists(file) ? null : read(file, true, gzip);
+        return OptionalReads.read("saved graph", file, operation).value();
+    }
+
+    @OptionalReads.Entry
+    static Metadata optionalBackup(Path file, boolean gzip, Path owner) {
+        if (OptionalReads.frozen(owner)) return null;
+        return OptionalReads.backup(owner, () -> OptionalReads.absent(file) ? null : read(file, true, gzip)).value();
     }
 
     /** The destination's old bytes, never a Save As job's incoming identity, decide preservation. */

@@ -18888,13 +18888,11 @@ public class Game {
     public HistorySave loadEarlierHistory() { return loadEarlierHistory(0); }
 
     /** Read only the clicked immutable subject; accepted history and every model control remain untouched. */
+    @OptionalReads.Entry
     public HistorySave loadEarlierHistory(int index) {
         if (index < 0 || index >= earlierHistories.size()) return null;
-        try { return earlierHistories.get(index).load(); }
-        catch (IOException | RuntimeException | OutOfMemoryError failure) {
-            GameLog.failure("Could not read the earlier graphs", failure);
-            return null;
-        }
+        SavedHistory.Reference reference = earlierHistories.get(index);
+        return OptionalReads.read("earlier saved graphs", reference.path, reference::load).value();
     }
 
     public DemolitionLog getDemolitionLog(){
@@ -19283,6 +19281,8 @@ public class Game {
         Written w;
         while ((w = savesWritten.poll()) != null) {
             lastSaveResult = w.result();
+            inbox.optionalAvailability(w.month(), w.result().optionalIssues,
+                    Notice.SaveContext.of(gameFiles.saveFile(w.slot()), w.cityId()));
             if (w.slot() == GameFiles.AUTOSAVE_SLOT) {
                 if (!w.result().ok) {
                     System.out.println("Autosave failed: " + w.result().error);
@@ -19315,6 +19315,8 @@ public class Game {
     public void save(int slot, String slotName){
         awaitSaves();
         lastSaveResult = prepareSave(slot, slotName, false).write();
+        inbox.optionalAvailability(month, lastSaveResult.optionalIssues,
+                Notice.SaveContext.of(gameFiles.saveFile(slot), dataSave.getCityId()));
         dataSave.projectWriteSession(historySave);
     }
 
@@ -25352,6 +25354,8 @@ public class Game {
                     ? "History before month " + month + " is not available."
                     : "Some saved graphs are not available.";
             inbox.historyAvailability(gameFiles, slot, dataSave, prepared.historyUnavailable(), detail);
+            inbox.optionalAvailability(month, prepared.optionalIssues(),
+                    Notice.SaveContext.of(gameFiles.saveFile(slot), dataSave.getCityId()));
         }
         if (prepared.history() != null) {
             boolean fresh = restoreOwnedHistory(prepared.history());
@@ -25406,21 +25410,35 @@ public class Game {
         return historySave.getMonth().isEmpty();
     }
 
-    public void loadHistory(int slot) {
-        Path path = gameFiles.historyFile(slot);
-        String sourceHash = null;
-        try {
-            boolean present = Files.exists(path);
+    private record HistoryInput(SavedHistory.Recovery selected, SavedHistory.Reference source, String hash, boolean present) { }
+
+    @OptionalReads.Entry
+    private OptionalReads.Outcome<HistoryInput> historyInput(int slot) {
+        return OptionalReads.read("saved graphs", gameFiles.getDirectory(), () -> {
+            Path path = gameFiles.historyFile(slot);
+            boolean present = !OptionalReads.absent(path);
+            if (present) SaveConversions.historyReadSeam();
+            String hash = present ? GameFiles.fileHash(path) : null;
             SavedHistory.Reference source = null;
-            if (present) {
-                sourceHash = GameFiles.fileHash(path);
-                try { source = SavedHistory.Reference.capture(path, false); }
-                catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
-            }
+            if (present) try { source = SavedHistory.Reference.capture(path, false); }
+            catch (IOException | RuntimeException damaged) { OptionalReads.unavailable("saved graphs", path, damaged); }
             SavedHistory.Recovery selected = SavedHistory.recover(gameFiles, slot, dataSave, source, null, month);
+            if (hash != null && !hash.equals(GameFiles.fileHash(path))) throw new IOException("The history input changed while reading " + path);
+            return new HistoryInput(selected, source, hash, present);
+        });
+    }
+
+    public void loadHistory(int slot) {
+        String sourceHash = null;
+        boolean reportAvailability = true;
+        try (OptionalReads.Scope scope = OptionalReads.scope()) {
+          try {
+            HistoryInput input = historyInput(slot).orThrow();
+            sourceHash = input.hash();
+            boolean present = input.present();
+            SavedHistory.Reference source = input.source();
+            SavedHistory.Recovery selected = input.selected();
             HistorySave loaded = selected.history();
-            if (sourceHash != null && !sourceHash.equals(GameFiles.fileHash(path)))
-                throw new IOException("The history input changed while reading " + path);
             // Warning evidence belongs to the requested source pair, independently of a recovered model history.
             DataSave sourceCity = dataSave.snapshot();
             sourceCity.setMonth(month);
@@ -25437,23 +25455,28 @@ public class Game {
             System.out.println("History loaded successfully.");
 
         } catch (IOException | RuntimeException | OutOfMemoryError e) {
-            if (SaveConversions.resourceFailure(e) != null) {
-                loadFailure = "There is not enough memory to read this history.";
-                GameLog.failure("Not enough memory to read the history for " + GameFiles.slotLabel(slot), e);
-                return;
-            }
+            OutOfMemoryError resource = SaveConversions.resourceFailure(e);
+            if (resource != null) { reportAvailability = false; throw resource; }
             // Survivable on its own: the city loads and the graphs start empty.
             // loadHistory() runs INSIDE loadGame(), so throwing here would take
             // a whole city down over a graph.
             clearLoadedHistory();
             earlierHistories = List.of();
-            if (Files.exists(path)) gameFiles.protectUnreadableHistory(slot, sourceHash);
+            String capturedHash = sourceHash;
+            OptionalReads.read("saved graph protection", gameFiles.getDirectory(), () -> {
+                if (!OptionalReads.absent(gameFiles.historyFile(slot))) gameFiles.protectUnreadableHistory(slot, capturedHash);
+                return true;
+            });
             DataSave sourceCity = dataSave.snapshot();
             sourceCity.setMonth(month);
             inbox.savedPairLoaded(gameFiles, slot, sourceCity, null, false, false, false);
             historySave.recordMonth(this);
             GameLog.failure("Could not read the history for "
                     + GameFiles.slotLabel(slot) + " - graphs will start empty", e);
+          } finally {
+            if (reportAvailability) inbox.optionalAvailability(month, scope.issues(),
+                    Notice.SaveContext.of(gameFiles.saveFile(slot), dataSave.getCityId()));
+          }
         }
 
         // NOTE: this used to call rebuildSimulationState() a second time.

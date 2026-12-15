@@ -84,7 +84,7 @@ public final class Recording {
     private final Meta meta;
 
     private Recording(Path folder, Meta meta) {
-        this.folder = SavePaths.canonical(folder);
+        this.folder = folder;
         this.meta = meta;
     }
 
@@ -129,30 +129,42 @@ public final class Recording {
     }
 
     /** The recording in a folder; its meta() is null when the folder holds none that can be read. */
+    @OptionalReads.Entry
     public static Recording at(Path folder) {
+        Recording result = OptionalReads.read("recording metadata", folder, () -> atRead(folder)).value();
+        return result == null ? new Recording(folder, null) : result;
+    }
+
+    private static Recording atRead(Path folder) {
         folder = SavePaths.canonical(folder);
         Meta meta = null;
         try {
             Path file = folder.resolve(META_FILE);
-            if (Files.isRegularFile(file)) meta = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), Meta.class);
+            if (!OptionalReads.absent(file)) meta = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), Meta.class);
         } catch (IOException | RuntimeException e) {
-            meta = null;
+            OptionalReads.unavailable("recording metadata", folder, e); meta = null;
         }
         return new Recording(folder, meta);
     }
 
     /** Every folder in {@code recordingsDirectory} that holds a meta, newest started first; empty when the folder is missing. */
+    @OptionalReads.Entry
     public static List<Recording> all(Path recordingsDirectory) {
+        var result = OptionalReads.read("recordings", recordingsDirectory, () -> allRead(recordingsDirectory)).value();
+        return result == null ? List.of() : result;
+    }
+
+    private static List<Recording> allRead(Path recordingsDirectory) throws IOException {
         List<Recording> found = new ArrayList<>();
-        if (recordingsDirectory == null || !Files.isDirectory(recordingsDirectory)) return found;
+        if (recordingsDirectory == null || OptionalReads.missingDirectory(recordingsDirectory)) return found;
         try (DirectoryStream<Path> entries = Files.newDirectoryStream(recordingsDirectory)) {
             for (Path entry : entries) {
-                if (!Files.isDirectory(entry)) continue;
+                if (!Files.readAttributes(entry, java.nio.file.attribute.BasicFileAttributes.class).isDirectory()) continue;
                 Recording r = at(entry);
                 if (r.meta != null) found.add(r);
             }
         } catch (IOException | RuntimeException e) {
-            System.out.println("The recordings could not be listed: " + e);
+            OptionalReads.unavailable("recordings", recordingsDirectory, e);
         }
         found.sort(Comparator.comparingLong((Recording r) -> r.meta.startedAt()).reversed().thenComparing(Recording::id));
         return found;
@@ -174,16 +186,22 @@ public final class Recording {
     }
 
     /** The months on disk, ascending, from the folder's listing (a .bak or .tmp beside a month is not one). */
+    @OptionalReads.Entry
     public int[] months() {
+        int[] result = OptionalReads.read("recorded months", folder, this::monthsRead).value();
+        return result == null ? new int[0] : result;
+    }
+
+    private int[] monthsRead() throws IOException {
         List<Integer> found = new ArrayList<>();
-        if (Files.isDirectory(folder)) {
+        if (!OptionalReads.missingDirectory(folder)) {
             try (DirectoryStream<Path> entries = Files.newDirectoryStream(folder, MONTH_PREFIX + "*" + MONTH_SUFFIX)) {
                 for (Path entry : entries) {
                     int m = monthOf(entry.getFileName().toString());
                     if (m >= 0) found.add(m);
                 }
             } catch (IOException | RuntimeException e) {
-                System.out.println("The recording's months could not be listed: " + e);
+                OptionalReads.unavailable("recorded months", folder, e);
             }
         }
         return found.stream().sorted().mapToInt(Integer::intValue).toArray();
@@ -211,13 +229,22 @@ public final class Recording {
     }
 
     /** Every file in the folder, in bytes (the logs and the .bak beside a rewritten month too). */
+    @OptionalReads.Entry
     public long bytes() {
+        Long result = OptionalReads.read("recording size", folder, this::bytesRead).value();
+        return result == null ? 0 : result;
+    }
+
+    private long bytesRead() throws IOException {
         long total = 0;
-        if (!Files.isDirectory(folder)) return 0;
+        if (OptionalReads.missingDirectory(folder)) return 0;
         try (DirectoryStream<Path> entries = Files.newDirectoryStream(folder)) {
-            for (Path entry : entries) if (Files.isRegularFile(entry)) total += Files.size(entry);
+            for (Path entry : entries) {
+                var attributes = Files.readAttributes(entry, java.nio.file.attribute.BasicFileAttributes.class);
+                if (attributes.isRegularFile()) total += attributes.size();
+            }
         } catch (IOException | RuntimeException e) {
-            System.out.println("The recording's size could not be read: " + e);
+            OptionalReads.unavailable("recording size", folder, e);
         }
         return total;
     }
@@ -226,23 +253,33 @@ public final class Recording {
      * The map sidecar of a month, as the game made it (deflated), or null: no file for the month, the city had no map then, or
      * the file will not read. Reads the head of the file and the map and no more.
      */
+    @OptionalReads.Entry
     public byte[] mapOf(int month) {
+        return OptionalReads.read("recorded map", folder, () -> mapRead(month)).value();
+    }
+
+    private byte[] mapRead(int month) throws IOException {
         Path file = monthFile(month);
-        if (!Files.isRegularFile(file)) return null;
+        if (OptionalReads.absent(file)) return null;
         try (DataInputStream in = new DataInputStream(new java.io.BufferedInputStream(Files.newInputStream(file)))) {
             int length = readHead(in, month);
             if (length < 0) return null;
             byte[] map = in.readNBytes(length);
             return map.length == length ? map : null;
         } catch (IOException | RuntimeException e) {
-            return null;
+            OptionalReads.unavailable("recorded map", file, e); return null;
         }
     }
 
     /** The month's save as compact JSON, or null when there is no file for it or it will not read. */
+    @OptionalReads.Entry
     public String saveJsonOf(int month) {
+        return OptionalReads.read("recorded city", folder, () -> saveJsonRead(month)).value();
+    }
+
+    private String saveJsonRead(int month) throws IOException {
         Path file = monthFile(month);
-        if (!Files.isRegularFile(file)) return null;
+        if (OptionalReads.absent(file)) return null;
         try (DataInputStream in = new DataInputStream(new java.io.BufferedInputStream(Files.newInputStream(file)))) {
             int length = readHead(in, month);
             if (length == -2) return null;
@@ -251,7 +288,7 @@ public final class Recording {
                 return new String(gz.readAllBytes(), StandardCharsets.UTF_8);
             }
         } catch (IOException | RuntimeException e) {
-            return null;
+            OptionalReads.unavailable("recorded city", file, e); return null;
         }
     }
 
@@ -302,14 +339,20 @@ public final class Recording {
     }
 
     /** An existing recording master can already protect the accepted native prefix without another full origin. */
+    @OptionalReads.Entry
     static boolean hasPrefix(Path folder, HistorySave accepted, SavedTimeline.Context through) {
+        Boolean result = OptionalReads.read("recorded graph prefix", folder, () -> hasPrefixRead(folder, accepted, through)).value();
+        return Boolean.TRUE.equals(result);
+    }
+
+    private static boolean hasPrefixRead(Path folder, HistorySave accepted, SavedTimeline.Context through) {
         if (accepted == null) return false;
         try {
             SavedHistory.Metadata prior = SavedHistory.optional(folder.resolve(HISTORY_FILE), true);
             return prior != null && prior.axis && prior.ordered
                     && SavedTimeline.through(through, prior, through.month()) == through.month()
                     && prior.contains(SavedHistory.of(accepted).through(through.month()));
-        } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); return false; }
+        } catch (IOException | RuntimeException damaged) { OptionalReads.unavailable("recorded graph prefix", folder, damaged); return false; }
     }
 
     /** A quick step's map and immutable branch proof come from the same verified checkpoint bytes. */
@@ -323,7 +366,12 @@ public final class Recording {
         return saved == null ? null : saved.context();
     }
 
+    @OptionalReads.Entry
     private Checkpoint readCheckpoint(int month, boolean keepMap) {
+        return OptionalReads.read("recorded checkpoint", folder, () -> readCheckpointInput(month, keepMap)).value();
+    }
+
+    private Checkpoint readCheckpointInput(int month, boolean keepMap) {
         Path file = monthFile(month);
         try {
             var digest = java.security.MessageDigest.getInstance("SHA-256");
@@ -354,11 +402,16 @@ public final class Recording {
             if (owner == null || city.cityMonth == null || city.cityMonth != month) return null;
             return new Checkpoint(map, new SavedTimeline.Context(owner, city.timelineId, city.pairToken, city.timelineAncestors, month));
         } catch (java.security.NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
-        catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); return null; }
+        catch (IOException | RuntimeException damaged) { OptionalReads.unavailable("recorded checkpoint", file, damaged); return null; }
     }
 
     /** Candidate coverage follows the latest recorded branch; the loaded checkpoint separately proves admission. */
+    @OptionalReads.Entry
     ProvenHistory history(SavedTimeline.Context checkpoint, int shownMonth) {
+        return OptionalReads.read("recorded graphs", folder, () -> historyRead(checkpoint, shownMonth)).value();
+    }
+
+    private ProvenHistory historyRead(SavedTimeline.Context checkpoint, int shownMonth) {
         try {
             int last = lastMonth();
             if (last < 0) return null;
@@ -377,7 +430,7 @@ public final class Recording {
             record Candidate(SavedHistory.Reference source, int through) { }
             List<Candidate> readable = new ArrayList<>();
             for (Path candidate : SavedHistory.graphCandidates(folder, HISTORY_FILE)) {
-                if (!Files.isRegularFile(candidate) || candidate.getFileName().toString().contains(".format-")) continue;
+                if (Files.notExists(candidate) || candidate.getFileName().toString().contains(".format-")) continue;
                 try {
                     var next = SavedHistory.Reference.capture(candidate, !candidate.getFileName().toString().contains(".history-origin."));
                     var axis = next.metadata;
@@ -400,7 +453,7 @@ public final class Recording {
                     if (anchor == null) continue;
                     int through = SavedTimeline.through(anchor, axis, anchor.month());
                     if (through != Integer.MIN_VALUE) readable.add(new Candidate(next, through));
-                } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
+                } catch (IOException | RuntimeException damaged) { OptionalReads.unavailable("recorded graphs", candidate, damaged); }
             }
             while (!readable.isEmpty()) {
                 Candidate best = readable.get(0);
@@ -419,25 +472,29 @@ public final class Recording {
                     // Equal coverage favors the current master; a failed master can use a longer proven fallback.
                     // ReplayCity.historyAt cuts and restamps the separate model prefix at the shown checkpoint.
                     return new ProvenHistory(history, best.source().hash);
-                } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); readable.remove(best); }
+                } catch (IOException | RuntimeException damaged) { OptionalReads.unavailable("recorded graphs", best.source().path, damaged); readable.remove(best); }
             }
-        } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
+        } catch (IOException | RuntimeException damaged) { OptionalReads.unavailable("recorded graphs", folder, damaged); }
         return null;
     }
 
+    @OptionalReads.Entry
     private HistorySave history(String cityId, String cityToken, boolean requireOwner) {
+        return OptionalReads.read("recorded graphs", folder, () -> historyRead(cityId, cityToken, requireOwner)).value();
+    }
+
+    private HistorySave historyRead(String cityId, String cityToken, boolean requireOwner) {
         Path file = folder.resolve(HISTORY_FILE);
-        if (!Files.isRegularFile(file) && !Files.isRegularFile(file.resolveSibling(HISTORY_FILE + ".bak"))) return null;
         try {
             int last = lastMonth();
             List<SavedHistory.Reference> readable = new ArrayList<>();
             for (Path candidate : List.of(file, file.resolveSibling(HISTORY_FILE + ".bak"))) {
-                if (!Files.isRegularFile(candidate)) continue;
+                if (Files.notExists(candidate)) continue;
                 try {
                     var next = SavedHistory.Reference.capture(candidate, true);
                     if (next.metadata.ordered && (!requireOwner || SavedTimeline.same(cityId, null, cityToken,
                             next.metadata.cityId, next.metadata.timelineId, next.metadata.pairToken))) readable.add(next);
-                } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
+                } catch (IOException | RuntimeException damaged) { OptionalReads.unavailable("recorded graphs", candidate, damaged); }
             }
             while (!readable.isEmpty()) {
                 SavedHistory.Reference best = readable.get(0);
@@ -447,11 +504,11 @@ public final class Recording {
                     if (SavedHistory.better(coverage, bestCoverage)) { best = next; bestCoverage = coverage; }
                 }
                 try { return best.load(); }
-                catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); readable.remove(best); }
+                catch (IOException | RuntimeException damaged) { OptionalReads.unavailable("recorded graphs", best.path, damaged); readable.remove(best); }
             }
             return null;
         } catch (RuntimeException e) {
-            SaveConversions.rethrowResourceFailure(e);
+            OptionalReads.unavailable("recorded graphs", file, e);
             return null;
         }
     }

@@ -483,6 +483,26 @@ public class Inbox {
                 notice.markResolved(city.getMonth());
     }
 
+    /** Availability is independent of successful current publication and never invents a history write failure. */
+    void optionalAvailability(int month, List<OptionalReads.Issue> issues, Notice.SaveContext context) {
+        if (issues.isEmpty()) return;
+        boolean backup = issues.stream().anyMatch(issue -> issue.purpose().contains("backup"));
+        String key = backup ? "saved-backup-unavailable" : "saved-optional-graphs-unavailable";
+        String subject = backup ? "The backup" : "Some saved graphs";
+        int count = 0, first = -1;
+        boolean existing = false;
+        for (int i = 0; i < notices.size(); i++) {
+            Notice notice = notices.get(i);
+            if (!java.util.Set.of("saved-backup-unavailable", "saved-optional-graphs-unavailable").contains(notice.getKey())) continue;
+            if (first < 0) first = i;
+            count++;
+            existing |= notice.getKey().equals(key) && !notice.isResolved() && java.util.Objects.equals(context, notice.saveContext());
+        }
+        if (!existing && count >= 16) notices.remove(first);
+        takeSaveWarning(month, key, backup ? "Backup is not available" : "History is not available",
+                wrapped(subject + " could not be read and was left unchanged.", BODY_COLUMNS), context);
+    }
+
     /** A verified complete source pair settles every matching failure, leaving every other story unchanged. */
     private void settleSaveWarnings(int month, Notice.SaveContext context, int slot) {
         for (Notice notice : notices) if (!notice.isResolved() && saveWarning(notice)

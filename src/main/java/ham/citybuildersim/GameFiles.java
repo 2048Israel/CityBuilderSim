@@ -316,7 +316,13 @@ public final class GameFiles {
      * both exist, the new one is the one the player has been playing, and the
      * old one is a fossil.
      */
+    @OptionalReads.Entry
     public List<String> migrateLegacy() {
+        var result = OptionalReads.read("legacy save import", directory, this::migrateLegacyInputs).value();
+        return result == null ? List.of() : result;
+    }
+
+    private List<String> migrateLegacyInputs() throws IOException {
 
         List<String> copied = new ArrayList<>();
 
@@ -331,7 +337,7 @@ public final class GameFiles {
 
         // 1. user.home/YourGame -> the app folder's flat save (the pre-slot shape)
         if (legacyDirectory != null
-                && Files.isDirectory(legacyDirectory)
+                && !OptionalReads.missingDirectory(legacyDirectory)
                 && !legacyDirectory.equals(directory)) {
 
             copyIfAbsent(legacyDirectory.resolve(SAVE_FILE), legacyFlatSave(),
@@ -350,7 +356,7 @@ public final class GameFiles {
     private void copyIfAbsent(Path from, Path to, String description,
                               List<String> copied) {
         try {
-            if (Files.isRegularFile(from) && !Files.exists(to)) {
+            if (!OptionalReads.absent(from) && Files.notExists(to)) {
                 Files.createDirectories(to.getParent());
                 Files.copy(from, to);
                 copied.add(description);
@@ -359,8 +365,7 @@ public final class GameFiles {
             // Not fatal. A failed migration means the player starts fresh with
             // the old file still intact behind them, which is recoverable;
             // stopping the game over it is not.
-            System.out.println("Could not bring " + description
-                    + " over: " + e.getMessage());
+            OptionalReads.unavailable("legacy save import", from, e);
         }
     }
 
@@ -373,27 +378,18 @@ public final class GameFiles {
      * menu drawing the other ten - it reads as empty, which is what the player
      * can act on anyway.
      */
+    @OptionalReads.Entry
     public SaveHeader readHeader(int slot) {
-
-        Path file = saveFile(slot);
-        if (!Files.isRegularFile(file)) return null;
-
-        try {
-            return SaveConversions.readHeader(this, slot);
-        } catch (IOException | RuntimeException e) {
-            // Not a crash, and not silence either. A corrupt file in one slot
-            // must not stop the other ten drawing - but it does go in the log,
-            // because "the menu says Empty and it is not empty" is exactly the
-            // kind of thing a player cannot diagnose and a log line can.
-            GameLog.note("Could not read " + slotLabel(slot) + " ("
-                    + saveFile(slot) + "): " + e);
-            return null;
-        }
+        return OptionalReads.read("save label", directory, () -> {
+            Path file = saveFile(slot);
+            return OptionalReads.absent(file) ? null : SaveConversions.readHeader(this, slot);
+        }).value();
     }
 
     /** No file at all. NOT the same as a file that cannot be read - see below. */
+    @OptionalReads.Entry
     public boolean slotIsEmpty(int slot) {
-        return !Files.isRegularFile(saveFile(slot));
+        return Boolean.TRUE.equals(OptionalReads.read("save slot", directory, () -> OptionalReads.absent(saveFile(slot))).value());
     }
 
     /**
@@ -515,6 +511,31 @@ public final class GameFiles {
         else loadProtections.put(city, accepted);
     }
 
+    /** Native optional sidecar locations may be unavailable; the city still opens with a strict future overwrite obligation. */
+    void acceptNativeLoadProtection(int slot, List<ConversionOriginal> originals, boolean unreadableHistory,
+                                    String historyHash, List<Path> unavailableOriginals) {
+        Path city = requiredCityTarget(slot);
+        if (originals.isEmpty() && !unreadableHistory) { loadProtections.remove(city); return; }
+        var locations = nativeProtectionLocations(slot, !originals.isEmpty());
+        if (!locations.available()) {
+            loadProtections.put(city, new LoadProtection(new ConversionProtection(List.of(city), originals, List.of(directory)), null));
+            return;
+        }
+        List<Path> paths = locations.value();
+        ConversionProtection conversion = originals.isEmpty() ? null : new ConversionProtection(
+                List.of(city, paths.get(0), paths.get(1)), originals, unavailableOriginals);
+        HistoryProtection damaged = unreadableHistory ? new HistoryProtection(historyHash, paths.get(0)) : null;
+        loadProtections.put(city, new LoadProtection(conversion, damaged));
+    }
+
+    private Path requiredCityTarget(int slot) { return saveFile(slot); }
+
+    @OptionalReads.Entry
+    private OptionalReads.Outcome<List<Path>> nativeProtectionLocations(int slot, boolean conversion) {
+        return OptionalReads.read("saved sidecar locations", directory, () -> conversion
+                ? List.of(historyFile(slot), mapFile(slot)) : List.of(historyFile(slot)));
+    }
+
     /** A verified safe history reload supersedes its old digest, retaining any conversion obligation. */
     void clearUnreadableHistory(int slot) {
         loadProtections.computeIfPresent(SavePaths.canonical(saveFile(slot)), (city, previous) ->
@@ -535,17 +556,36 @@ public final class GameFiles {
     private List<CapturedHistory> captureHistories(Path history, boolean gzip) throws IOException {
         List<CapturedHistory> captured = new ArrayList<>();
         for (Path source : List.of(history, history.resolveSibling(history.getFileName() + ".bak"))) {
-            if (Files.notExists(source, LinkOption.NOFOLLOW_LINKS)) continue;
-            if (!Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) throw new IOException("Not a history file: " + source);
-            String hash = fileHash(source);
-            SavedHistory.Metadata metadata = null;
-            try { metadata = SavedHistory.read(source, true, gzip); }
-            catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
-            if (metadata != null && !hash.equals(metadata.sourceHash)) throw new IOException("The history input changed while reading " + source);
-            Path original = history.resolveSibling(history.getFileName() + ".unreadable-history." + hash + ".original");
-            captured.add(new CapturedHistory(new TrimSource(source, original, hash), metadata));
+            if (!source.equals(history)) {
+                if (OptionalReads.frozen(history)) continue;
+                CapturedHistory backup = captureBackup(history, source, gzip);
+                if (backup != null) captured.add(backup);
+                continue;
+            }
+            CapturedHistory current = captureCurrentHistory(history, gzip);
+            if (current != null) captured.add(current);
         }
         return List.copyOf(captured);
+    }
+
+    private CapturedHistory captureCurrentHistory(Path history, boolean gzip) throws IOException {
+        return captureHistory(history, history, gzip);
+    }
+
+    @OptionalReads.Entry
+    private CapturedHistory captureBackup(Path history, Path source, boolean gzip) {
+        return OptionalReads.backup(history, () -> captureHistory(history, source, gzip)).value();
+    }
+
+    private CapturedHistory captureHistory(Path history, Path source, boolean gzip) throws IOException {
+            if (Files.notExists(source, LinkOption.NOFOLLOW_LINKS)) return null;
+            if (!Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) throw new IOException("Not a history file: " + source);
+            String hash = fileHash(source);
+            var inspected = OptionalReads.read("saved graph metadata", source, () -> SavedHistory.read(source, true, gzip));
+            SavedHistory.Metadata metadata = source.equals(history) ? inspected.value() : inspected.orThrow();
+            if (metadata != null && !hash.equals(metadata.sourceHash)) throw new IOException("The history input changed while reading " + source);
+            Path original = history.resolveSibling(history.getFileName() + ".unreadable-history." + hash + ".original");
+            return new CapturedHistory(new TrimSource(source, original, hash), metadata);
     }
 
     private static TrimAuthority trimAuthority(DataSave city, int cutoff, int firstWriteMonth, List<CapturedHistory> captured) {
@@ -669,10 +709,8 @@ public final class GameFiles {
                 if (accepted != null && accepted.conversion() != null && !accepted.conversion().kept)
                     verifyConversionInputs(accepted.conversion());
                 if (stage != null) stage.accept("beforeOrigin");
-                if (coverage() == null || city.writeSession().requiresOrigin()) {
-                    preserveOrigin(slot, city.writeSession().sourceOrigin());
-                    preserveOrigin(slot, city.getHistoryOrigin());
-                }
+                preserveNeededOrigin(slot, city.writeSession().sourceOrigin());
+                preserveNeededOrigin(slot, city.getHistoryOrigin());
                 for (SavedHistory.Reference source : city.interpretedHistorySources()) preserveInterpretedHistory(slot, source);
                 if (stage != null) stage.accept("afterOrigin");
                 preserveBeforeWrite(file);
@@ -685,6 +723,11 @@ public final class GameFiles {
 
     private void preserveOrigin(int slot, SavedTimeline.Origin origin) throws IOException {
         preserveOrigin(historyFile(slot), origin);
+    }
+
+    private void preserveNeededOrigin(int slot, SavedTimeline.Origin origin) throws IOException {
+        // A bound exact live history needs no external origin; genuine newly adopted/converted snapshots are still kept.
+        if (origin != null && (coverage() == null || origin.inMemory())) preserveOrigin(slot, origin);
     }
 
     /** Native branch proof is installed in each slot or recording namespace before its city lands. */
@@ -966,17 +1009,27 @@ public final class GameFiles {
 
         /** This attempt was refused before its write action began; it changed no save files. */
         public final boolean unchanged;
+        final List<OptionalReads.Issue> optionalIssues;
 
         private Result(boolean ok, Path file, String error, String historyError) {
             this(ok, file, error, historyError, false);
         }
 
         private Result(boolean ok, Path file, String error, String historyError, boolean unchanged) {
+            this(ok, file, error, historyError, unchanged, List.of());
+        }
+
+        private Result(boolean ok, Path file, String error, String historyError, boolean unchanged, List<OptionalReads.Issue> issues) {
             this.ok = ok;
             this.file = file;
             this.error = error;
             this.historyError = historyError;
             this.unchanged = unchanged;
+            this.optionalIssues = List.copyOf(issues);
+        }
+
+        Result withOptionalIssues(List<OptionalReads.Issue> issues) {
+            return new Result(ok, file, error, historyError, unchanged, OptionalReads.merge(optionalIssues, issues));
         }
 
         static Result succeeded(Path file) { return new Result(true, file, null, null); }
@@ -989,6 +1042,7 @@ public final class GameFiles {
         static Result refused(Path file, String reason) { return new Result(false, file, reason, null, true); }
 
         static Result failed(Path file, Throwable cause) {
+            SaveConversions.rethrowResourceFailure(cause);
             String detail = (cause.getMessage() == null)
                     ? cause.getClass().getSimpleName()
                     : cause.getMessage();
@@ -997,8 +1051,10 @@ public final class GameFiles {
 
         /** This save's result with its history's beside it (UP6); an attempted history can change the bundle. */
         Result withHistory(Result history) {
-            if (history == null || (history.ok && !unchanged)) return this;
-            return new Result(ok, file, error, history.ok ? historyError : history.error, false);
+            if (history == null) return this;
+            if (history.ok && !unchanged) return withOptionalIssues(history.optionalIssues);
+            return new Result(ok, file, error, history.ok ? historyError : history.error, false,
+                    OptionalReads.merge(optionalIssues, history.optionalIssues));
         }
 
         /** The save landed, and so did its history (or none was written). */
@@ -1087,6 +1143,10 @@ public final class GameFiles {
 
     /** A whole save job holds this boundary through its city, map and history writes. */
     Result withWriteLock(Path file, java.util.function.Supplier<Result> action) {
+        return OptionalReads.reporting(() -> writeLocked(file, action));
+    }
+
+    private Result writeLocked(Path file, java.util.function.Supplier<Result> action) {
         boolean[] started = { false };
         try {
             if (writeLockFile(file) != null) SavePaths.within(directory, file);
@@ -1248,7 +1308,7 @@ public final class GameFiles {
         boolean rotate = !history || SavedHistory.checkReplacement(file, tmp, base.equals(Recording.HISTORY_FILE),
                 (prior, next, old) -> permitsFutureTrim(file, prior, next, old));
         if (history) {
-            SavedHistory.Metadata next = SavedHistory.optional(tmp, base.equals(Recording.HISTORY_FILE));
+            SavedHistory.Metadata next = SavedHistory.read(tmp, true, base.equals(Recording.HISTORY_FILE));
             if (next != null && next.axis && next.ordered)
                 preserveDisplacedHistory(file, base.equals(Recording.HISTORY_FILE), next.cityId, next.timelineId, next.pairToken);
         }
@@ -1257,6 +1317,7 @@ public final class GameFiles {
             bundle.install();
             rotate = false;
         }
+        if (OptionalReads.frozen(file)) rotate = false;
         if (rotate && Files.exists(file)) {
             Files.copy(file, file.resolveSibling(file.getFileName() + ".bak"),
                     StandardCopyOption.REPLACE_EXISTING);

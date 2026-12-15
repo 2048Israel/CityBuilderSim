@@ -65,6 +65,11 @@ public final class SaveCompatibilityCheck {
         try {
             SaveConversions.checkRegistry();
             check("every loadable format has its complete converter chain", true);
+            r19Case("optional source boundary", () -> {
+                OptionalReadArchitectureCheck.check(Path.of("."));
+                check("R19 optional read AST inventory and its real production mutation controls pass", true);
+            });
+            r19Case("optional read runtime boundary", SaveCompatibilityCheck::r19OptionalReadBoundary);
             rawChainChecks();
             nativeFixtures();
             deferredMapGenerationChecks();
@@ -74,6 +79,56 @@ public final class SaveCompatibilityCheck {
             check("compatibility checks completed", false);
         }
         return fails == 0;
+    }
+
+    private static void r19OptionalReadBoundary() throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-R19-optional-boundary");
+        Path path = files.saveFile(10);
+        Files.createDirectories(path.getParent());
+        Files.writeString(path, "{\"fixture\":true}");
+        try (OptionalReads.Scope scope = OptionalReads.scope()) {
+            var absent = OptionalReads.read("absent graph", path, () -> OptionalReads.absent(path.resolveSibling("absent")) ? null : "present");
+            check("R19 optional absence is an available null without a notice", absent.available() && absent.value() == null && scope.issues().isEmpty());
+            var io = OptionalReads.read("graph IO", path, () -> { throw new IOException("actual operation failure"); });
+            var parse = OptionalReads.read("graph parse", path, () -> { throw new IllegalStateException("parse failure"); });
+            check("R19 optional IO and parser runtime failures return unavailable outcomes and plain issues",
+                    !io.available() && !parse.available() && io.problem() != null && parse.problem() != null && scope.issues().size() == 2);
+            for (int wrapping = 0; wrapping < 3; wrapping++) {
+                OutOfMemoryError memory = new OutOfMemoryError("R19 optional resource boundary");
+                boolean escaped = false;
+                int kind = wrapping;
+                try { OptionalReads.read("resource", path, () -> {
+                    if (kind == 1) throw new IllegalStateException(memory);
+                    if (kind == 2) throw new IOException(memory);
+                    throw memory;
+                }); }
+                catch (OutOfMemoryError failure) { escaped = failure == memory; }
+                check("R19 optional " + (kind == 0 ? "raw" : kind == 1 ? "runtime-wrapped" : "IO-wrapped")
+                        + " OOME escapes as the identical fatal resource failure", escaped && scope.issues().size() == 2);
+            }
+            GameFiles.Result result = GameFiles.Result.succeeded(path).withOptionalIssues(scope.issues())
+                    .withHistory(GameFiles.Result.succeeded(path));
+            check("R19 optional issues survive whole successful city and history reporting without historyError",
+                    result.whole() && result.historyError == null && result.optionalIssues.equals(scope.issues()));
+        }
+        withUnreadableFile(path, () -> {
+            try (OptionalReads.Scope scope = OptionalReads.scope()) {
+                var denied = OptionalReads.backup(path, () -> Files.readString(path));
+                check("R19 shared optional boundary observes an actual OS-denied read and freezes the complete generation",
+                        Files.isRegularFile(path) && fileReadFails(path) && !denied.available()
+                                && OptionalReads.frozen(path) && OptionalReads.frozen(files.historyFile(10))
+                                && OptionalReads.frozen(files.mapFile(10)) && scope.issues().size() == 1);
+            }
+        });
+        try (OptionalReads.Scope scope = OptionalReads.scope()) {
+            for (int i = 0; i < 40; i++) {
+                int attempt = i;
+                OptionalReads.read("bounded optional " + i, path, () -> { throw new IOException("omitted " + attempt); });
+                OptionalReads.firstBackupProbe(path.resolveSibling("probe-" + i + ".json"));
+            }
+            check("R19 optional diagnostic admission is bounded and backup probe overflow freezes unknown generations",
+                    scope.issues().size() == 16 && OptionalReads.frozen(path.resolveSibling("unseen.json")));
+        }
     }
 
     private static void rawChainChecks() throws Exception {
@@ -5275,6 +5330,8 @@ public final class SaveCompatibilityCheck {
         }
         quiet(() -> { running.loadGameSave(10); return null; });
 
+        r19LegacyHistoryResourceBoundary(running, files, save, history);
+
         // TempDirs caches its run root: changing java.io.tmpdir alone would not cause the failure.
         Path blocker = files.getDirectory().resolve("unavailable-temp-root");
         Files.writeString(blocker, "a file cannot contain a validation scratch directory");
@@ -5802,6 +5859,31 @@ public final class SaveCompatibilityCheck {
     private static void requireReadFailure(Path path) throws IOException {
         if (!fileReadFails(path))
             throw new IOException("The native optional-file fixture could not deny OS reads; run without a permission bypass: " + path);
+    }
+
+    private static void r19LegacyHistoryResourceBoundary(Game running, GameFiles files, byte[] save, byte[] history) throws Exception {
+        JsonObject city = figures(running);
+        Object[] managers = activeManagers(running);
+        String graphs = historyDigest(running.getHistorySave());
+        int notices = running.getInbox().all().size();
+        for (boolean wrapped : new boolean[] {false, true}) {
+            OutOfMemoryError resource = new OutOfMemoryError("R19 legacy optional-history caller exhaustion");
+            boolean escaped = false;
+            try (var ignored = SaveConversions.testingHistoryRead(() -> {
+                if (wrapped) throw new com.google.gson.JsonParseException("R19 wrapped legacy history exhaustion", resource);
+                throw resource;
+            })) {
+                try { quiet(() -> { running.loadHistory(10); return null; }); }
+                catch (OutOfMemoryError failure) { escaped = failure == resource; }
+            }
+            check("R19 legacy history caller rethrows identical " + (wrapped ? "wrapped" : "raw")
+                            + " OOME before changing the live city, graphs, notices or source bytes",
+                    escaped && sameManagers(managers, activeManagers(running)) && city.equals(figures(running))
+                            && graphs.equals(historyDigest(running.getHistorySave())) && running.getLoadFailure() == null
+                            && notices == running.getInbox().all().size()
+                            && Arrays.equals(save, Files.readAllBytes(files.saveFile(10)))
+                            && Arrays.equals(history, Files.readAllBytes(files.historyFile(10))));
+        }
     }
 
     private static boolean fileReadFails(Path path) {

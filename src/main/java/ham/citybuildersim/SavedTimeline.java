@@ -84,8 +84,10 @@ final class SavedTimeline {
             return historyRepairFork || active != null && active.originRequired();
         }
 
+        @OptionalReads.Entry
         private Path recording(Path root) {
-            return Recording.isId(recordingId) ? SavePaths.canonical(root.resolve(GameFiles.RECORDINGS_FOLDER).resolve(recordingId)) : null;
+            return OptionalReads.read("recording namespace", root, () -> Recording.isId(recordingId)
+                    ? SavePaths.canonical(root.resolve(GameFiles.RECORDINGS_FOLDER).resolve(recordingId)) : null).value();
         }
 
         private Projection activate(Ticket ticket, SavedGenerations heads, boolean archival) throws IOException {
@@ -300,6 +302,7 @@ final class SavedTimeline {
         }
 
         boolean materialized() { return snapshot != null || reference != null; }
+        boolean inMemory() { return snapshot != null; }
 
         HistorySave load() throws IOException {
             HistorySave loaded = snapshot != null ? snapshot : reference != null ? reference.load() : null;

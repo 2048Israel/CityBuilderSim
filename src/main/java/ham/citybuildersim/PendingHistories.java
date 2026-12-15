@@ -101,6 +101,12 @@ final class PendingHistories {
         return List.copyOf(found);
     }
 
+    @OptionalReads.Entry
+    List<SavedHistory.Reference> optionalCandidates() {
+        var result = OptionalReads.read("pending saved graphs", ledger, this::candidates);
+        return result.value() == null ? List.of() : result.value();
+    }
+
     SavedGenerations.AcceptedHistory accepted(SavedTimeline.Context city, String cityHash) throws IOException {
         Binding bound = selected(read(), cityHash);
         if (bound == null || !bound.city().equals(new SavedGenerations.Witness(city, cityHash))

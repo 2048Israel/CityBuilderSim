@@ -170,7 +170,12 @@ final class SavedGenerations {
         return Files.notExists(target, LinkOption.NOFOLLOW_LINKS) ? null : GameFiles.fileHash(target);
     }
 
+    @OptionalReads.Entry
     private Generation recover(SavedTimeline.Context city, Path recording) {
+        return OptionalReads.read("saved timeline heads", authority, () -> recoverHeads(city, recording)).value();
+    }
+
+    private Generation recoverHeads(SavedTimeline.Context city, Path recording) {
         Generation known = null;
         try {
             // Old heads are read only: moves never invalidate their content witnesses.
@@ -182,8 +187,8 @@ final class SavedGenerations {
                 known = merge(known, recoverFile(file(recording.resolve(Recording.MONTH_PREFIX + "0000000" + Recording.MONTH_SUFFIX)), city), city);
             return known;
         } catch (IOException | RuntimeException damaged) {
-            SaveConversions.rethrowResourceFailure(damaged);
-            return unresolved(city);
+            OptionalReads.unavailable("saved timeline heads", authority, damaged);
+            return null;
         }
     }
 
@@ -207,7 +212,12 @@ final class SavedGenerations {
     }
 
     /** Bootstrap streams at most the 22 native city files and the recording's latest checkpoint. */
+    @OptionalReads.Entry
     Generation current(SavedTimeline.Context city, SavedTimeline.Loaded loaded, Path recording) throws IOException {
+        return OptionalReads.read("saved generation discovery", authority, () -> currentRead(city, loaded, recording)).value();
+    }
+
+    private Generation currentRead(SavedTimeline.Context city, SavedTimeline.Loaded loaded, Path recording) throws IOException {
         Generation known = recover(city, recording);
         if (known != null) return known;
         List<Witness> candidates = new ArrayList<>();
@@ -219,8 +229,7 @@ final class SavedGenerations {
                 Path backup = SavedBackups.logical(files, slot, nativeFile);
                 if (backup != null) addNative(candidates, city, backup);
             } catch (IOException | RuntimeException damaged) {
-                SaveConversions.rethrowResourceFailure(damaged);
-                return unresolved(city);
+                OptionalReads.unavailable("backup generation discovery", authority, damaged);
             }
         }
         Witness latest = latest(recording);
@@ -241,7 +250,7 @@ final class SavedGenerations {
     }
 
     private static void addNative(List<Witness> candidates, SavedTimeline.Context wanted, Path path) {
-        if (!Files.isRegularFile(path)) return;
+        if (Files.notExists(path)) return;
         try {
             SavedHistory.Metadata metadata = SavedHistory.read(path, false);
             String owner = metadata.cityId != null ? metadata.cityId : metadata.legacyCityId;
@@ -249,17 +258,22 @@ final class SavedGenerations {
             SavedTimeline.Context city = new SavedTimeline.Context(owner, metadata.timelineId, metadata.pairToken,
                     metadata.timelineAncestors, metadata.cityMonth);
             if (sameTimeline(wanted, city)) candidates.add(new Witness(city, metadata.sourceHash));
-        } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
+        } catch (IOException | RuntimeException damaged) { OptionalReads.unavailable("saved city generation", path, damaged); }
     }
 
+    @OptionalReads.Entry
     private static Witness latest(Path folder) throws IOException {
-        if (folder == null || !Files.isDirectory(folder)) return null;
+        return OptionalReads.read("recording generation", folder, () -> latestRead(folder)).value();
+    }
+
+    private static Witness latestRead(Path folder) throws IOException {
+        if (folder == null || OptionalReads.missingDirectory(folder)) return null;
         try {
             Recording recording = Recording.at(folder);
             int last = recording.lastMonth();
             return last < 0 ? null : Recording.generation(recording.monthFile(last), last);
         } catch (IOException | RuntimeException damaged) {
-            SaveConversions.rethrowResourceFailure(damaged);
+            OptionalReads.unavailable("recording generation", folder, damaged);
             return null;
         }
     }
@@ -268,11 +282,18 @@ final class SavedGenerations {
     void rememberLatest(Path folder) throws IOException {
         Witness latest = latest(folder);
         if (latest == null) return;
-        Path ledger = file(folder.resolve(Recording.MONTH_PREFIX + "0000000" + Recording.MONTH_SUFFIX));
-        Generation prior = recoverFile(ledger, latest.city());
+        var inspected = OptionalReads.read("recording timeline head", authority, () -> {
+            Path ledger = file(folder.resolve(Recording.MONTH_PREFIX + "0000000" + Recording.MONTH_SUFFIX));
+            return new InspectedHead(ledger, recoverFile(ledger, latest.city()));
+        });
+        if (!inspected.available()) return;
+        Path ledger = inspected.value().path();
+        Generation prior = inspected.value().generation();
         if (prior == null || prior.city().month() < latest.city().month())
             store(ledger, new Head(null, new Generation(null, 0, List.of(latest)), null, null, null));
     }
+
+    private record InspectedHead(Path path, Generation generation) { }
 
     Publication publication(SavedTimeline.Context city, String writer, long ordinal, Generation before) {
         return new Publication(city, writer, ordinal, before);
@@ -295,6 +316,7 @@ final class SavedGenerations {
         private Path ledger;
         private String targetName, targetHash;
         private boolean swapped;
+        private boolean headAvailable;
         java.util.function.Consumer<String> stageForChecks;
         Publication(SavedTimeline.Context city, String writer, long ordinal, Generation before) {
             this.city = city; this.writer = writer; this.ordinal = ordinal; this.before = before;
@@ -304,10 +326,14 @@ final class SavedGenerations {
         boolean wasSwapped() { return swapped; }
         void prepare(Path target, Path tmp, String cityHash) throws IOException {
             Path destination = SavePaths.within(authority, target);
-            ledger = file(destination);
-            Generation prior = recoverFile(ledger, null);
+            var inspected = OptionalReads.read("saved timeline head", authority, () -> {
+                ledger = file(destination);
+                return recoverFile(ledger, null);
+            });
+            headAvailable = inspected.available();
+            Generation prior = inspected.value();
             if (prior == null) prior = before;
-            if (prior != null && prior.unresolved()) throw new IOException("The saved timeline generation is unresolved.");
+            if (prior != null && prior.unresolved()) prior = null;
             if (prior != null && sameTimeline(city, prior.city()) && writer.equals(prior.writer()) && ordinal < prior.ordinal()) return;
             String newHash = GameFiles.fileHash(tmp);
             Witness witness = new Witness(city, cityHash == null ? newHash : cityHash);
@@ -320,9 +346,9 @@ final class SavedGenerations {
             String relative = authority.relativize(destination).toString().replace('\\', '/');
             if (cityHash == null) new PendingHistories(authority, destination, coverage).prepare(witness, stagedHistory);
             targetName = relative; targetHash = newHash;
-            store(ledger, new Head(null, prior, new Pending(prior, published, relative, oldHash, newHash), null, null));
+            if (headAvailable) store(ledger, new Head(null, prior, new Pending(prior, published, relative, oldHash, newHash), null, null));
         }
-        void committed() throws IOException { if (published != null) store(ledger, new Head(null, published, null, targetName, targetHash)); }
+        void committed() throws IOException { if (published != null && headAvailable) store(ledger, new Head(null, published, null, targetName, targetHash)); }
         void swapped() { swapped = true; if (stageForChecks != null) stageForChecks.accept("afterCitySwap"); }
         Generation generation() { return published; }
         Path authority() { return authority; }

@@ -1018,7 +1018,8 @@ public class DataSave implements Cloneable {
         writeSession.authority(authority, null);
     }
     void loadedRecordingAuthority(java.nio.file.Path folder) {
-        writeSession().authority(folder.toAbsolutePath().normalize().getParent().getParent(), folder);
+        java.nio.file.Path physical = SavePaths.canonical(folder);
+        writeSession().authority(physical.getParent().getParent(), physical);
     }
     void projectWriteSession(HistorySave history) { if (writeSession != null) writeSession.project(this, history); }
 
