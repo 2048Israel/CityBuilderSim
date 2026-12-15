@@ -28,7 +28,11 @@ public final class OpeningOrderCheck {
             tractorWatchOpening();
         }
         if (selected.isEmpty() || selected.contains("scanner")) groceryScanner();
-        if (selected.isEmpty() || selected.contains("milker")) milkingMachine();
+        if (selected.isEmpty() || selected.contains("milker")) {
+            milkingMachine();
+            milkerBasket();
+        }
+        if (selected.isEmpty() || selected.contains("materials")) materialsBasket();
         if (selected.isEmpty() || selected.contains("floor")) farmFloorAndFinance();
         if (selected.isEmpty() || selected.contains("delivery")) {
             pendingCaster();
@@ -690,6 +694,82 @@ public final class OpeningOrderCheck {
         check("the farm maker selects the profitable pair even when the first opening alone loses",
                 picked.build && picked.template == farm && picked.quantity == 2,
                 picked.quantity + " " + picked.reason + ", builders " + city.getBuildingOutputAtEveryPost());
+    }
+
+    private static void milkerBasket() throws Exception {
+        System.out.println("\n--- an earlier farm changes the next farm's opening fit ---");
+        Game city = town("milker-basket", ResearchCatalog.knownFrom("PE18") + 300);
+        HistoricalRecipeCheck.allExcept(city, "FE8");
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.MACHINERY, 1);
+        // At this wage the rounded sector payroll makes a milker pay after the two grain farms.
+        wages(city, .108038482645, 1);
+        BuildingManager buildings = city.getBuildingManager();
+        BuildingsTemplate grain = buildings.getTemplateByName("Grain Farm");
+        BuildingsTemplate livestock = buildings.getTemplateByName("Livestock Farm");
+        var basket = new java.util.LinkedHashMap<BuildingsTemplate, Long>();
+        basket.put(grain, 2L);
+        basket.put(livestock, 1L);
+        Game.BuildRun offer = city.quoteBuildRun(basket);
+        boolean alone = city.quoteBuild(livestock, 1).fitout().comesWith(MILKER);
+        boolean together = offer.rows().get(livestock).fitout().comesWith(MILKER);
+        check("two preceding Grain Farms change the Livestock Farm's quoted milker choice",
+                !alone && together, "single " + alone + ", basket " + together);
+        BuildingsStacks before = buildings.getStack(livestock);
+        long standing = before == null ? 0 : before.getQuantity();
+        long missing = before == null ? 0 : before.getUnfitted(MILKER);
+        Game.BuildRunResult ordered = city.placeBuildRun(offer);
+        finish(city, grain);
+        finish(city, livestock);
+        BuildingsStacks after = buildings.getStack(livestock);
+        check("the two paid rows deliver the basket's mounted milker",
+                ordered.placed() == 2 && after.getQuantity() == standing + 1 && after.getUnfitted(MILKER) == missing,
+                ordered.placed() + " placed, " + after.getUnfitted(MILKER) + " missing");
+    }
+
+    private static void materialsBasket() throws Exception {
+        System.out.println("\n--- two allowance estimates share the plant's stock, then settle at use ---");
+        Game city = town("materials-basket", 1);
+        BuildingManager buildings = city.getBuildingManager();
+        BuildingsTemplate first = buildings.getTemplateByName("Grain Farm");
+        BuildingsTemplate second = buildings.getTemplateByName("Mixed Farm");
+        double firstUnits = first.getConstructionMaterials();
+        double secondUnits = second.getConstructionMaterials();
+        double available = Math.max(firstUnits, secondUnits);
+        buildings.setConstructionMaterials(0);
+        var plant = city.getSectors().materials();
+        plant.setStock(Good.MATERIALS, available);
+        GoodsMarket market = city.getMarkets().get(Good.MATERIALS);
+        market.setLocalPrice(.1);
+        market.setWorldPrices(2, 0);
+        var basket = new java.util.LinkedHashMap<BuildingsTemplate, Long>();
+        basket.put(first, 1L);
+        basket.put(second, 1L);
+        Game.BuildRun offer = city.quoteBuildRun(basket);
+        Game.BuildQuote a = offer.rows().get(first), b = offer.rows().get(second);
+        check("the second allowance estimates imports after the first allowance uses its share of local stock",
+                near(firstUnits, a.materialsFromPlant) && near(available - firstUnits, b.materialsFromPlant)
+                        && near(firstUnits + secondUnits - available, b.materialsImported),
+                a.materialsFromPlant + " then " + b.materialsFromPlant + " local, " + b.materialsImported + " imports");
+        double cash = city.getCash();
+        Game.BuildRunResult paid = city.placeBuildRun(offer);
+        double booked = 0;
+        for (BuildingsTemplate template : basket.keySet())
+            for (var contract : buildings.getStack(template).getContracts()) booked += contract.getAllowance();
+        check("placement charges the offered allowances into the sites' contracts and leaves plant stock on hand",
+                paid.placed() == 2 && near(cash - city.getCash(), offer.total()) && near(booked, a.allowance + b.allowance)
+                        && near(available, plant.getStock(Good.MATERIALS)),
+                paid.placed() + " placed, allowance " + booked + ", stock " + plant.getStock(Good.MATERIALS));
+
+        plant.setStock(Good.MATERIALS, 0);
+        cash = city.getCash();
+        HistoricalRecipeCheck.silent(() -> city.fitWhatFinished(buildings.advanceConstruction(1_000_000)));
+        double due = buildings.takeMaterialsDue();
+        city.drawSiteMaterials(due);
+        city.settleSiteContracts(buildings.takeContractsDue());
+        double importedAtUse = (firstUnits + secondUnits) * market.importPrice() / (1 - city.buildersSalesRate());
+        check("completion pays the actual import bill less the allowances already paid",
+                near(due, firstUnits + secondUnits) && near(importedAtUse - booked, cash - city.getCash()),
+                due + " units used, adjustment " + (cash - city.getCash()) + " vs " + (importedAtUse - booked));
     }
 
     private static void fillCropDemand(Game city, BuildingsTemplate farm, double added) {

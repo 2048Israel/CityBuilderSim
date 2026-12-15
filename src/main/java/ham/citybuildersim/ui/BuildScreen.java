@@ -1949,25 +1949,6 @@ public final class BuildScreen {
 
     // The stepper's buttons are Pieces.stepper() since 0.7.26, which the land office draws too.
 
-    /**
-     * Placing the order, and everything the city can say back.
-     *
-     * Lifted out of the old quantity screen unchanged: buildStack is the method
-     * that decides, and the four refusals it can return each have a screen
-     * that explains the refusal and offers the way out of it. The card was a new
-     * way to reach this; it was not a new way to buy.
-     *
-     * True when it was built and the page is drawn again; false when the city
-     * said no and the refusal's screen is up instead, or the funding page.
-     * Since 0.7.40 a run of one (placeRun(), ONE FUNDING PAGE FOR THE RUN),
-     * and a suggestion's Build is its one caller: a card's own Build, the
-     * order bar and Enter hand placeRun() their orders themselves.
-     */
-    boolean placeOrder(BuildingsTemplate template, long quantity,
-                            String menuTitle, EnumSet<BuildingType> categories) {
-        return placeRun(runOf(template, quantity), new RunFrom(menuTitle, categories, false));
-    }
-
     /* ---------------------------- the keyboard ---------------------------- */
 
     /*
@@ -2253,7 +2234,9 @@ public final class BuildScreen {
         }
         words.setMinWidth(0);
         HBox.setHgrow(words, Priority.ALWAYS);
-        Pieces.ActionButton order = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_INLINE, suggestionPress(s), () -> placeSuggestion(s));
+        Game.BuildRun offer = quoteSuggestion(s);
+        Pieces.ActionButton order = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_INLINE,
+                suggestionPress(s, offer), () -> placeSuggestion(s, offer));
         order.setMinWidth(Region.USE_PREF_SIZE);
         HBox row = Kept.row(9, iconSquare(look.icon(), look.colour(), 30, 17), words, order);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -2280,9 +2263,13 @@ public final class BuildScreen {
         handleAllBuildingMenus(c.name(), c.types());
     }
 
-    /** A suggestion's Build: placed, or paved. */
-    private void placeSuggestion(BuildAdvice.Suggestion s) {
-        if (!s.paving()) placeOrder(s.template(), s.count(), BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class));
+    private Game.BuildRun quoteSuggestion(BuildAdvice.Suggestion s) {
+        return s.paving() ? null : ui.game.quoteBuildRun(runOf(s.template(), s.count()));
+    }
+
+    /** An opening takes the offer shown on its advice; resurfacing uses the Gravel Road card's command. */
+    private void placeSuggestion(BuildAdvice.Suggestion s, Game.BuildRun offer) {
+        if (offer != null) placeRun(offer, new RunFrom(BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class), false));
         else if (ui.game.paveRoads(s.count())) showOverview();
     }
 
@@ -2771,8 +2758,11 @@ public final class BuildScreen {
         HBox middle = Kept.row(10, iconSquare(Icons.ofCategory(s.measure().category()), CITY_DOT, 34, 18), words);
         middle.setAlignment(Pos.TOP_LEFT);
 
-        Label price = Kept.label(paid(s.price(), s.count()));
-        price.setStyle(Palette.figure(Palette.SIZE_SECTION, s.needsCredit() ? Palette.WARN : Palette.TEXT_HEAD));
+        Game.BuildRun offer = quoteSuggestion(s);
+        double total = offer == null ? s.price() : offer.total();
+        boolean needsCredit = total > ui.game.getCash();
+        Label price = Kept.label(paid(total, s.count()));
+        price.setStyle(Palette.figure(Palette.SIZE_SECTION, needsCredit ? Palette.WARN : Palette.TEXT_HEAD));
         Label allIn = Kept.label(" all in");
         allIn.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         HBox cost = Kept.row(0, price, allIn);
@@ -2782,11 +2772,12 @@ public final class BuildScreen {
         // A door to the category (0.7.34: a pill), and the order itself as the card's button under it.
         HBox show = doorPill("Show", Icons.BUILD, Palette.BUILDING, () -> showSuggestion(s));
         Kept.tip(show, "Open " + s.measure().category() + " with " + formatter.format(s.count()) + " typed", 1000);
-        Pieces.ActionButton order = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL, suggestionPress(s), () -> placeSuggestion(s));
+        Pieces.ActionButton order = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL,
+                suggestionPress(s, offer), () -> placeSuggestion(s, offer));
         Kept.tip(order, s.paving()
                 ? "Paves " + formatter.format(s.count()) + " " + ConstructionControl.PAVE_FROM + "s, as the Gravel Road card's Pave would"
-                : s.needsCredit()
-                ? "short " + money(s.price() - ui.game.getCash()) + " — you will be offered a bill"
+                : needsCredit
+                ? "short " + money(total - ui.game.getCash()) + " — you will be offered a bill"
                 : "Orders " + formatter.format(s.count()) + " × " + s.template().getName() + " as its Build button would", 1000);
         HBox bottom = Kept.row(6, cost, spread, show);
         bottom.setAlignment(Pos.CENTER_LEFT);
@@ -2854,19 +2845,11 @@ public final class BuildScreen {
      * the old "Order on credit"; until 0.7.51 a card was cut to that cash
      * first, and on credit only when it afforded none).
      */
-    Pieces.Press suggestionPress(BuildAdvice.Suggestion s) {
-        // A paving's (0.7.70): the Gravel Road card's own Pave.
-        if (s.paving()) {
-            BuildCard.Paving p = BuildCard.paving(ui.game, ui.game.getBuildingManager().getTemplateByName(ConstructionControl.PAVE_FROM));
-            if (p != null) return pavePress(p, s.count());
-        }
-        BuildCard.Verdict v = BuildCard.verdict(ui.game, s.template(), s.count());
-        Pieces.Press p = orderPress(v, s.count(), s.template());
-        if (s.needsCredit() && p.look() == Pieces.Look.GO) {
-            return new Pieces.Press(Pieces.Look.CREDIT, "Build " + formatter.format(s.count()) + " on credit · "
-                    + paid(v.quote().total, s.count()), null);
-        }
-        return p;
+    private Pieces.Press suggestionPress(BuildAdvice.Suggestion s, Game.BuildRun offer) {
+        if (offer != null) return orderPress(BuildCard.verdict(ui.game, s.template(), offer), s.count(), s.template());
+        BuildCard.Paving p = BuildCard.paving(ui.game, ui.game.getBuildingManager().getTemplateByName(ConstructionControl.PAVE_FROM));
+        return p == null ? orderPress(BuildCard.verdict(ui.game, s.template(), s.count()), s.count(), s.template())
+                : pavePress(p, s.count());
     }
 
     /* -----------------------------------------------------------------------
@@ -4403,7 +4386,7 @@ public final class BuildScreen {
         return jobs.size() > most ? s + " +" + (jobs.size() - most) : s.toString();
     }
 
-    private String jobChangeWords(JobType job, long posts) {
+    String jobChangeWords(JobType job, long posts) {
         if (posts >= 0) return formatter.format(posts) + " " + (posts == 1 ? jobLabel(job) : jobPlural(job));
         String workers = jobPlural(job);
         if (posts == -1 && workers.endsWith("s")) workers = workers.substring(0, workers.length() - 1);
@@ -6239,7 +6222,7 @@ public final class BuildScreen {
         return placeRun(offer, from, () -> handleAllBuildingMenus(from.title(), from.categories()));
     }
 
-    private boolean placeRun(Game.BuildRun offer, RunFrom from, Runnable then) {
+    boolean placeRun(Game.BuildRun offer, RunFrom from, Runnable then) {
         if (offer.requested().isEmpty()) return false;
         startFunding();
         return goAhead(from, null, then, () -> placeInTurn(offer, from, null, null));
@@ -6674,7 +6657,7 @@ public final class BuildScreen {
                 quote.plan().purchases().forEach((good, draw) -> deliveries.add(purchaseWords(good, draw)));
                 if (quote.bitumenNeeded > 0) deliveries.add(purchaseWords(Good.BITUMEN,
                         new Markets.Draw(quote.bitumenNeeded, quote.bitumenFromRefiners, quote.bitumenImported, quote.bitumenLocalCost, quote.bitumenImportCost)));
-                if (quote.unitsBeyondYard() > 0) deliveries.add(purchaseWords(Good.MATERIALS,
+                if (quote.unitsBeyondYard() > 0) deliveries.add("Allowance · " + purchaseWords(Good.MATERIALS,
                         new Markets.Draw(quote.unitsBeyondYard(), quote.materialsFromPlant, quote.materialsImported, quote.plantCost, quote.importCost)));
                 Label details = Kept.label(template.getName() + " · " + money(quote.total)
                         + (pieces.isEmpty() ? "" : " · Without " + pieces)

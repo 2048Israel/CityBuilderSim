@@ -115,12 +115,13 @@ public final class FleetPlan {
             this.deliveredTrucks = deliveredTrucks;
         }
 
-        ProjectedCity withOpening(FleetPlan plan, Markets.Purchase paving) {
+        ProjectedCity withOpening(FleetPlan plan, Markets.Purchase materialsAllowance, Markets.Purchase paving) {
             var next = new java.util.LinkedHashMap<>(openings);
             next.put(plan.template(), plan);
             Map<Good, Map<Sector, Double>> goods = new EnumMap<>(Good.class);
             goods.putAll(reserved);
             plan.delivery().goods().values().forEach(purchase -> addPurchase(goods, purchase));
+            if (materialsAllowance != null) addPurchase(goods, materialsAllowance);
             if (paving != null) addPurchase(goods, paving);
             return new ProjectedCity(next, goods, deliveredTrucks + plan.deliveredTrucks());
         }

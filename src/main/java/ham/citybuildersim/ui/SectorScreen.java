@@ -67,6 +67,7 @@ final class SectorScreen {
         economy = false;
         fitRefusedKey = fitRefused = null;
         fitRefusedMonth = -1;
+        replacementFit = null;
         topPage = TOP_PAGES[1];
         listOrder = SectorsView.Order.FAMILY;
         chainView = CHAIN_VIEWS[0];
@@ -5112,6 +5113,7 @@ final class SectorScreen {
     /** The player's Fit last refused (R1b): the building and piece it was asked of ("template id:piece id"), the words, and the month, shown under its pill in that month only. */
     private String fitRefusedKey, fitRefused;
     private int fitRefusedMonth = -1;
+    private Game.CityRefit replacementFit;
 
     /**
      * The player's Fit (R1b): one small pill on a building's row, "Fit <piece> - <cost>" at the verdict's cost, for the first piece known to the city
@@ -5123,37 +5125,51 @@ final class SectorScreen {
      * and the refusal a field read by the draw, so a kept pill is the pill a page built new would draw.
      */
     private Node fitPill(BuildingsTemplate t) {
-        BuildingsStacks stack = ui.game.getBuildingManager().getStack(t);
-        if (stack == null || !stack.hasUnfitted()) return null;
-        // Known as the city knows it (R5, R2's star 8): history's month, or the month the city found the piece first (Equipment.knownAt(), as ResearchView reads it).
         int month = ui.game.getMonth();
+        String notice = fitRefusedMonth == month && fitRefusedKey != null && fitRefusedKey.startsWith(t.getId() + ":")
+                ? fitRefused : null;
+        BuildingsStacks stack = ui.game.getBuildingManager().getStack(t);
+        if (stack == null || !stack.hasUnfitted()) return notice == null ? null : caption(notice, Palette.WARN);
+        // Known as the city knows it (R5, R2's star 8): history's month, or the month the city found the piece first (Equipment.knownAt(), as ResearchView reads it).
         for (Equipment piece : t.getEquipment()) {
             if (!piece.knownAt(month, ui.game.getResearch()) || stack.getUnfitted(piece.getId()) - ui.game.getFittings().onSite(t.getId(), piece.getId()) <= 0) continue;
-            Game.CityRefit offer = ui.game.quoteCityRefit(t, piece.getId());
-            double cost = offer.cost();
             String key = t.getId() + ":" + piece.getId();
-            String refused = key.equals(fitRefusedKey) && fitRefusedMonth == ui.game.getMonth() ? fitRefused : null;
+            boolean confirming = notice != null && key.equals(fitRefusedKey) && replacementFit != null;
+            Game.CityRefit offer = confirming ? replacementFit : ui.game.quoteCityRefit(t, piece.getId());
+            double cost = offer.cost();
             return Kept.scope("fit:" + piece.getId(), () -> {
-                HBox pill = doorPill("Fit " + piece.getName() + (Double.isFinite(cost) ? " - " + m(cost) : ""), Icons.BUILD, Palette.BUILDING, () -> {
+                String label = (confirming ? "Confirm " : "Fit ") + piece.getName() + (Double.isFinite(cost) ? " - " + m(cost) : "");
+                HBox pill = doorPill(label, Icons.BUILD, Palette.BUILDING, () -> {
                     Game.CityRefitResult result = ui.game.placeCityRefit(offer);
                     String why = result.refusal();
-                    if (result.replacement() != null && why == null) {
-                        String supply = result.replacement().purchases().entrySet().stream()
-                                .map(entry -> BuildScreen.purchaseWords(entry.getKey(), entry.getValue()))
-                                .collect(java.util.stream.Collectors.joining(" · "));
-                        why = "The fitting offer changed. Press Fit again to confirm" + (supply.isEmpty() ? "." : " · " + supply);
-                    }
+                    replacementFit = why == null ? result.replacement() : null;
+                    if (replacementFit != null) why = "The fitting offer changed. Confirm the new offer.";
                     fitRefusedKey = why == null ? null : key;
                     fitRefused = why;
                     fitRefusedMonth = ui.game.getMonth();
                     showSectorMenu();
                 });
+                String terms = fittingTerms(offer);
+                if (!terms.isEmpty()) Kept.tip(pill, terms, 400);
                 VBox box = Kept.column(2, pill);
-                if (refused != null) box.getChildren().add(Kept.scope("refused", () -> caption(refused, Palette.WARN)));
+                if (notice != null) box.getChildren().add(Kept.scope("refused",
+                        () -> caption(confirming ? notice + "\n" + terms : notice, Palette.WARN)));
                 return box;
             });
         }
-        return null;
+        return notice == null ? null : caption(notice, Palette.WARN);
+    }
+
+    private String fittingTerms(Game.CityRefit offer) {
+        if (offer.plan() == null) return "";
+        List<String> terms = new ArrayList<>();
+        offer.purchases().forEach((good, draw) -> terms.add(BuildScreen.purchaseWords(good, draw)));
+        terms.add("Monthly gain " + m(offer.gain()));
+        for (JobType job : JobType.values()) {
+            long posts = offer.jobs().get(job.ordinal());
+            if (posts != 0) terms.add(ui.buildScreen.jobChangeWords(job, posts));
+        }
+        return String.join(" · ", terms);
     }
 
     /* =====================================================================

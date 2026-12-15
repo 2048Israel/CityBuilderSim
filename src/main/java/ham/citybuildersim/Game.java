@@ -10180,7 +10180,7 @@ public class Game {
         public final double total;
         private final double constructionTotal;
         private final FleetPlan plan;
-        private Markets.Purchase paving;
+        private Markets.Purchase materialsAllowance, paving;
         private BridgeSurvey.Result crossing;
         public final double landNeeded;
         public final double landFree;
@@ -10384,7 +10384,9 @@ public class Game {
             return this;
         }
 
-        private BuildQuote withSitePurchases(Markets.Purchase paving, BridgeSurvey.Result crossing) {
+        private BuildQuote withSitePurchases(Markets.Purchase materialsAllowance, Markets.Purchase paving,
+                                             BridgeSurvey.Result crossing) {
+            this.materialsAllowance = materialsAllowance;
             this.paving = paving;
             this.crossing = crossing;
             return this;
@@ -10402,7 +10404,12 @@ public class Game {
             return plan.sameCommitment(other.plan) && java.util.Arrays.equals(terms(), other.terms())
                     && java.util.Arrays.equals(worksMix, other.worksMix)
                     && sameCrossing(crossing, other.crossing)
-                    && (paving == null ? other.paving == null : other.paving != null && paving.samePurchase(other.paving));
+                    && samePurchase(materialsAllowance, other.materialsAllowance)
+                    && samePurchase(paving, other.paving);
+        }
+
+        private static boolean samePurchase(Markets.Purchase first, Markets.Purchase second) {
+            return first == null ? second == null : second != null && first.samePurchase(second);
         }
 
         private static boolean sameCrossing(BridgeSurvey.Result first, BridgeSurvey.Result second) {
@@ -10635,7 +10642,10 @@ public class Game {
         double needed = selected.constructionMaterials * (double) quantity;
         double yard = yardHolds;
         double beyondYard = Math.max(0, needed - yard);
-        Markets.Draw boughtIn = getMarkets().quote(Good.MATERIALS, beyondYard, getSectors());
+        // Reserve this plant stock in the basket's allowance estimates. Crews still purchase at use.
+        Markets.Purchase materials = beyondYard > 0 ? getMarkets().planPurchase(Good.MATERIALS, beyondYard,
+                getSectors(), ahead.projected().remaining(Good.MATERIALS)) : null;
+        Markets.Draw boughtIn = materials == null ? new Markets.Draw(0, 0, 0, 0, 0) : materials.quote();
         double tonnes = bitumenFor(selected) * (double) quantity;
         Markets.Purchase paving = tonnes > 0 ? getMarkets().planPurchase(Good.BITUMEN, tonnes, getSectors(),
                 ahead.projected().remaining(Good.BITUMEN)) : null;
@@ -10709,7 +10719,7 @@ public class Game {
                 .withAbroad(abroadWork(abroad, fit, quantity, prepPoints, worksPoints, bridgePoints, deepPoints,
                         (prepPoints > 0 ? preparationCost(prepPoints) : 0) + (need == null ? 0 : need.cost())
                                 + (span == null ? 0 : span.cost()) + (deep == null ? 0 : deep.cost())))
-                .withSitePurchases(paving, selected.isBridge() ? bridgeSurvey(selected) : null);
+                .withSitePurchases(materials, paving, selected.isBridge() ? bridgeSurvey(selected) : null);
     }
 
     /**
@@ -13347,7 +13357,7 @@ public class Game {
             requested.put(e.getKey(), e.getValue());
             if (crew) posts.add(businessInvestment.order(getSectors().byKey(e.getKey().getSector()), q).crew());
             total += q.total;
-            projected = projected.withOpening(q.plan(), q.paving);
+            projected = projected.withOpening(q.plan(), q.materialsAllowance, q.paving);
             // ...and the points the order puts on the queue, as bill() is handed them: the next is priced on the queue with them (FC1),
             // its fitout's points a building (R1e, REV-R1e), as processBuildOrder() bills them.
             queueAhead += pointsEach(e.getKey(), q) * (double) e.getValue() + q.prepPoints + q.worksPoints + q.bridgePoints + q.deepWaterPoints;
