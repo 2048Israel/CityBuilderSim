@@ -506,6 +506,21 @@ public class ReplayCheck {
         return files;
     }
 
+    /** Retain actual public native outputs without publishing the live source Session into the fixture's other folder. */
+    private static boolean copyNativeCheckpoint(GameFiles source, int from, GameFiles destination, int to) throws Exception {
+        Files.createDirectories(destination.savesDirectory());
+        List<Path> inputs = List.of(source.saveFile(from), source.historyFile(from), source.mapFile(from));
+        List<Path> outputs = List.of(destination.saveFile(to), destination.historyFile(to), destination.mapFile(to));
+        boolean exact = true;
+        for (int i = 0; i < inputs.size(); i++) {
+            byte[] before = Files.readAllBytes(inputs.get(i));
+            Files.copy(inputs.get(i), outputs.get(i));
+            exact &= Arrays.equals(before, Files.readAllBytes(outputs.get(i))) && Arrays.equals(before, Files.readAllBytes(inputs.get(i)));
+        }
+        SavedHistory.Metadata city = SavedHistory.read(destination.saveFile(to), false);
+        return exact && city.cityMonth != null && SavedHistory.verifiesWrittenPair(destination, to, city.cityMonth, city.cityId, city.pairToken);
+    }
+
     /** A12 -> B13-18, then A15 -> C16: prove the retained B15 against B's own checkpoint. */
     private static void r17OwnCheckpoint(GameFiles source, Recording original, int m0) throws Exception {
         Map<String, String> sourceBytes = hashes(original.folder());
@@ -799,20 +814,28 @@ public class ReplayCheck {
             if (i == 12) {
                 historyAt12 = g.getHistorySave().snapshot();
                 monthAt12 = g.getMonth();
-                g.saveGame(ReplayCity.SLOT, "replaycheck");
-                SaveWriter.Job nativeA12 = g.prepareSaveForChecks(0, "R17 actual A12 native checkpoint");
+                SavedTimeline.Context branch = g.savedTimeline();
+                GameFiles.Result nativeA12 = g.saveGame(ReplayCity.SLOT, "replaycheck");
                 helper("R17 reuses the actual A12 city, map and graphs before any recording rewind",
-                        new SaveWriter.Job(r17Files, 0, nativeA12.data(), nativeA12.history(), nativeA12.map()).write().whole());
+                        nativeA12.whole() && copyNativeCheckpoint(files, ReplayCity.SLOT, r17Files, 0)
+                                && java.util.Objects.equals(branch.timelineId(), g.savedTimeline().timelineId())
+                                && branch.ancestors().equals(g.savedTimeline().ancestors()));
             }
             if (i == 15) {
-                SaveWriter.Job nativeA15 = g.prepareSaveForChecks(10, "R17 actual A15 native checkpoint");
+                SavedTimeline.Context branch = g.savedTimeline();
+                GameFiles.Result nativeA15 = g.saveGame(GameFiles.AUTOSAVE_SLOT, "R17 actual A15 native checkpoint");
                 helper("R17 reuses the actual A15 city, map and graphs before any recording rewind",
-                        new SaveWriter.Job(r17Files, 10, nativeA15.data(), nativeA15.history(), nativeA15.map()).write().whole());
+                        nativeA15.whole() && copyNativeCheckpoint(files, GameFiles.AUTOSAVE_SLOT, r17Files, 10)
+                                && java.util.Objects.equals(branch.timelineId(), g.savedTimeline().timelineId())
+                                && branch.ancestors().equals(g.savedTimeline().ancestors()));
             }
             if (i == 19) {
-                SaveWriter.Job nativeA19 = g.prepareSaveForChecks(ReplayCity.SLOT, "R16 A19 native checkpoint");
+                SavedTimeline.Context branch = g.savedTimeline();
+                GameFiles.Result nativeA19 = g.saveGame(GameFiles.AUTOSAVE_SLOT, "R16 A19 native checkpoint");
                 helper("R16-3 saves the actual A19 city, map and complete graphs before any rewind",
-                        new SaveWriter.Job(r16Files, ReplayCity.SLOT, nativeA19.data(), nativeA19.history(), nativeA19.map()).write().whole());
+                        nativeA19.whole() && copyNativeCheckpoint(files, GameFiles.AUTOSAVE_SLOT, r16Files, ReplayCity.SLOT)
+                                && java.util.Objects.equals(branch.timelineId(), g.savedTimeline().timelineId())
+                                && branch.ancestors().equals(g.savedTimeline().ancestors()));
             }
         }
         helper("fixture: the clock turned the month 24 times", everyMonthTurned && g.getMonth() == m0 + 24 && monthAt12 == m0 + 12);

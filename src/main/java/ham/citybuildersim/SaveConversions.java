@@ -364,13 +364,21 @@ public final class SaveConversions {
                 && data.getSavePairToken().equals(winner.metadata.pairToken)
                 && SavedTimeline.same(data.getCityId(), data.getTimelineId(), data.getSavePairToken(),
                         winner.metadata.cityId, winner.metadata.timelineId, winner.metadata.pairToken);
-        boolean historyRepairFork = !verifiedNativePair && (history == null || !history.endsAt(data.getMonth())
+        // A native write may deliberately keep a complete earlier prefix without inventing a row at the city's month.
+        boolean verifiedNativePrefix = verifiedNativePair || from == r.current() && !legacy && winner != null && !winner.interpreted()
+                && !winner.metadata.aheadOf(data.getMonth()) && data.getSavePairToken() != null
+                && data.getSavePairToken().equals(winner.metadata.pairToken)
+                && SavedTimeline.same(data.getCityId(), data.getTimelineId(), data.getSavePairToken(),
+                        winner.metadata.cityId, winner.metadata.timelineId, winner.metadata.pairToken);
+        boolean historyRepairFork = !verifiedNativePrefix && (history == null || !history.endsAt(data.getMonth())
                 || existingOrigin == null || !existingOrigin.materialized() || existingOrigin.throughMonth < data.getMonth());
-        if (history != null && !verifiedNativePair) {
+        if (history != null && !verifiedNativePrefix) {
             SavedTimeline.Origin origin = SavedTimeline.Origin.capture(winner == null ? null : winner.hash, data, history);
             data.setHistoryOrigin(origin); validation.setHistoryOrigin(origin);
-        } else if (history != null && verifiedNativePair) {
-            data.setHistoryOrigin(null); validation.setHistoryOrigin(null);
+        } else if (history != null && verifiedNativePrefix) {
+            SavedTimeline.Origin retained = nativeOriginReference != null && existingOrigin != null && existingOrigin.materialized()
+                    ? existingOrigin : null;
+            data.setHistoryOrigin(retained); validation.setHistoryOrigin(retained);
         }
         Source map = strictMap;
         boolean unavailableMap = false;

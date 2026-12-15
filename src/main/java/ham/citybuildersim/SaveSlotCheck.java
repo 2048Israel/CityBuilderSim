@@ -907,14 +907,15 @@ public class SaveSlotCheck {
             GameFiles callbackFiles = GameFiles.scratch("saveslot-7f-callback");
             try {
                 SaveWriter.Job snapshot = city.prepareSaveForChecks(GameFiles.AUTOSAVE_SLOT, "7f callback current city");
-                assertTrue("fixture: the current native city and history seed the callback's scratch autosave", quietlyResult(() ->
-                        new SaveWriter.Job(callbackFiles, GameFiles.AUTOSAVE_SLOT, snapshot.data(), snapshot.history(), snapshot.map()).write()).whole());
+                Map<String, String> sourceBytes = hashed(files.savesDirectory());
+                SaveWriter.Job seed = new SaveWriter.Job(callbackFiles, GameFiles.AUTOSAVE_SLOT, snapshot.data(), snapshot.history(), snapshot.map());
+                assertTrue("fixture: the current native city and history seed the callback's scratch autosave", quietlyResult(seed::write).whole());
+                assertTrue("fixture: the callback seed leaves every source save byte unchanged", sourceBytes.equals(hashed(files.savesDirectory())));
                 Game callbackCity = new Game(callbackFiles);
                 quietly(() -> callbackCity.loadGameSave(GameFiles.AUTOSAVE_SLOT));
                 com.google.gson.Gson gson = new com.google.gson.GsonBuilder().create();
-                JsonObject expectedHistory = gson.toJsonTree(snapshot.history()).getAsJsonObject();
+                JsonObject expectedHistory = gson.toJsonTree(seed.history()).getAsJsonObject();
                 JsonObject copiedHistory = gson.toJsonTree(callbackCity.getHistorySave()).getAsJsonObject();
-                expectedHistory.remove("savePairToken"); copiedHistory.remove("savePairToken");
                 assertTrue("fixture: the callback copy has the current native month cash and every graph without playing a month",
                         callbackCity.getLoadFailure() == null && callbackCity.getMonth() == city.getMonth()
                                 && Double.compare(callbackCity.getCash(), city.getCash()) == 0 && expectedHistory.equals(copiedHistory));
