@@ -1392,6 +1392,11 @@ public class FirstHourCheck {
                 for (int i = 0; i < n && b.tourUp(); i++) {
                     FirstHourBench.Step st = b.step();
                     String where = at + ", automatic building " + (auto ? "on" : "off") + ", card " + (i + 1) + " " + st.stop();
+                    if (FirstHour.GO_CARD.equals(st.stop())) {
+                        FirstHourBench.Stand goal = b.stand();
+                        if (!FirstHour.GOAL_CONTROL.equals(goal.control()) || !goal.whole())
+                            faults.add(where + ": population goal outside the scene " + java.util.Arrays.toString(goal.controlBox()));
+                    }
                     String main = i + 1 == n ? FirstHour.lastButton(g) : FirstHour.AUTO_CARD.equals(st.stop()) && !g.getAutoBuilder().isOn() ? FirstHour.TURN_ON : FirstHour.NEXT;
                     double[] mainBox = null;
                     walked++;

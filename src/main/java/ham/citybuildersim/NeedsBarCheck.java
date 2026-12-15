@@ -590,7 +590,7 @@ public class NeedsBarCheck {
             double[] c = card.box();
             check("a card of the bar's width, " + (int) NeedsBench.goalGap() + " px under its foot, clear of the zoom and the console, in the window" + at,
                     c != null && bar != null && near(c[0], bar[0], PX) && near(c[2], bar[2], PX) && near(c[1], bar[1] + bar[3] + NeedsBench.goalGap(), PX)
-                            && clear(c, zoom) && (console == null || clear(c, console)) && c[1] + c[3] < win[1],
+                            && clear(c, zoom) && (console == null || clear(c, console)) && c[1] + c[3] < win[1] && c[0] >= 0 && c[0] + c[2] <= win[0],
                     box(c) + " bar " + box(bar) + " zoom " + box(zoom) + " console " + box(console));
             long people = OnFx.people(g);
             FirstGoal.Goal goal = FirstGoal.of(wm, people);
