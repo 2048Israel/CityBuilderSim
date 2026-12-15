@@ -619,7 +619,7 @@ public class PolicyPagesCheck {
         List<TileView> tiles = b.tiles();
         String[] want = {
                 Money.money(CityNeeds.taxRaised(g)),
-                Money.moneyFull(g.getLabourMarket().cashMinimumWage()),
+                Money.unitPrice(g.getLabourMarket().cashMinimumWage()),
                 Money.pct2(g.getBank().bindingMinimum()),
                 Money.money(PolicyPreview.promises(g).total()),
                 Money.people(ResearchView.overview(g).working())};
@@ -844,6 +844,90 @@ public class PolicyPagesCheck {
         return new double[] {na.getTaxBusiness() + na.getTaxIndustrial(), na.getTaxSales(), na.getTaxWage(), na.getPropertyTax()};
     }
 
+    /** What a row of YOUR TAXES reads, by its tax, or null when it is not drawn. */
+    static String readingOf(List<TaxRowView> rows, String tax) {
+        for (TaxRowView r : rows) if (tax.equals(r.tax())) return r.reading();
+        return null;
+    }
+
+    /** ...and that row itself. */
+    static TaxRowView rowOf(List<TaxRowView> rows, String tax) {
+        for (TaxRowView r : rows) if (tax.equals(r.tax())) return r;
+        return null;
+    }
+
+    /**
+     * WGB1, section 4 (Jerus, 2026-12-14, desk chat, three pictures: "see the bug where if you modify one then move all three?"): all three
+     * at one rate, Sales raised three steps, then + on the three together put all three a step over Profit, Sales cut, and the tray said one
+     * line. With the three apart, staged or applied, the together row's - and + move each a step on its own key and keep the gaps, the tray
+     * names each, and one of them at the end it steps toward holds the button so no gap is lost.
+     */
+    static void togetherKeepsGaps(String city, TaxPolicy policy) throws Exception {
+        double step = PolicyBench.STEP_INCOME, max = TaxPolicy.MAX_INCOME_TAX, r = policy.getProfitTaxRate();
+        check(city + ": fixture: the three rates are one, with room for four steps either side",
+                !policy.incomeRatesSplit() && r >= 4 * step && r <= max - 4 * step, Money.pct2(r) + " " + Money.pct2(policy.getSalesTaxRate()) + " " + Money.pct2(policy.getWageTaxRate()));
+        b.open("Taxes", null);
+        if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
+        String at = Money.pct2(r), up = Money.pct2(r + step), sales = Money.pct2(r + 4 * step);
+        // His pictures: Sales three steps up (15.00% to 15.75%), then + on the three together.
+        for (int i = 0; i < 3; i++) b.pressTaxStep("Sales", 1);
+        b.pressTaxStep(PolicyBench.TOGETHER, 1);
+        Map<String, Double> staged = b.stagedValues();
+        List<TaxRowView> rows = b.yourTaxes();
+        check(city + ": Sales three steps up, then + on the three together: each a step up and the gap kept, Profit and Wage " + up + ", Sales " + sales + " (WGB1: all three " + up + " until then)",
+                staged.size() == 3 && near(staged.getOrDefault("base:profit", 0.0), r + step) && near(staged.getOrDefault("base:sales", 0.0), r + 4 * step)
+                        && near(staged.getOrDefault("base:wage", 0.0), r + step) && up.equals(readingOf(rows, "Profit")) && sales.equals(readingOf(rows, "Sales"))
+                        && up.equals(readingOf(rows, "Wage")), staged + " " + rows);
+        List<String> tray = b.trayWords();
+        check(city + ": ...and the tray names each that moved, not one line for the three",
+                tray.size() == 3 && tray.contains("The profit rate " + at + " → " + up) && tray.contains("The sales rate " + at + " → " + sales)
+                        && tray.contains("The wage rate " + at + " → " + up) && tray.stream().noneMatch(t -> t.startsWith("Income taxes, together")), tray.toString());
+        TaxRowView together = rowOf(rows, PolicyBench.TOGETHER);
+        check(city + ": ...the together row reads \"three rates\" and says it moves each rate one step, keeping the gaps",
+                together != null && "three rates".equals(together.reading()) && "moves each rate one step, keeping the gaps".equals(together.words()), String.valueOf(together));
+        b.pressTaxStep(PolicyBench.TOGETHER, -1);
+        b.pressTaxStep(PolicyBench.TOGETHER, -1);
+        staged = b.stagedValues();
+        String down = Money.pct2(r - step), two = Money.pct2(r + 2 * step);
+        check(city + ": ...its − twice: each two steps down, Profit and Wage " + down + " (past the city's " + at + "), Sales " + two,
+                staged.size() == 3 && near(staged.getOrDefault("base:profit", 0.0), r - step) && near(staged.getOrDefault("base:sales", 0.0), r + 2 * step)
+                        && near(staged.getOrDefault("base:wage", 0.0), r - step), staged.toString());
+        b.pressTaxStep(PolicyBench.TOGETHER, 1);
+        staged = b.stagedValues();
+        check(city + ": ...and + back: Profit and Wage at the city's rate are unstaged, as their own rows' steps would leave them, and Sales three steps over",
+                staged.size() == 1 && near(staged.getOrDefault("base:sales", 0.0), r + 3 * step), staged.toString());
+        if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
+
+        // The ends: Sales applied at the top, the two at their rate; then Profit applied at nought.
+        change(() -> policy.setSalesTaxRate(max));
+        b.open("Taxes", null);
+        together = rowOf(b.yourTaxes(), PolicyBench.TOGETHER);
+        b.pressTaxStep(PolicyBench.TOGETHER, 1);
+        check(city + ": Sales applied at its top, " + Money.pct2(max) + ": the together row's + is off, and pressed it stages nothing, so no gap is lost",
+                together != null && !together.upOn() && together.downOn() && b.stagedValues().isEmpty(), together + " " + b.stagedValues());
+        b.pressTaxStep(PolicyBench.TOGETHER, -1);
+        staged = b.stagedValues();
+        check(city + ": ...its − moves each a step down from there, Sales " + Money.pct2(max - step) + " and the two " + down,
+                staged.size() == 3 && near(staged.getOrDefault("base:sales", 0.0), max - step) && near(staged.getOrDefault("base:profit", 0.0), r - step)
+                        && near(staged.getOrDefault("base:wage", 0.0), r - step), staged.toString());
+        if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
+        change(() -> { policy.setSalesTaxRate(r); policy.setProfitTaxRate(0); });
+        b.open("Taxes", null);
+        together = rowOf(b.yourTaxes(), PolicyBench.TOGETHER);
+        b.pressTaxStep(PolicyBench.TOGETHER, -1);
+        check(city + ": Profit applied at nought: the together row's − is off, and pressed it stages nothing",
+                together != null && !together.downOn() && together.upOn() && b.stagedValues().isEmpty(), together + " " + b.stagedValues());
+        b.pressTaxStep(PolicyBench.TOGETHER, 1);
+        staged = b.stagedValues();
+        check(city + ": ...its + moves each a step up from there, Profit " + Money.pct2(step) + ", Sales and Wage " + up,
+                staged.size() == 3 && near(staged.getOrDefault("base:profit", 0.0), step) && near(staged.getOrDefault("base:sales", 0.0), r + step)
+                        && near(staged.getOrDefault("base:wage", 0.0), r + step), staged.toString());
+        if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
+        change(() -> policy.setProfitTaxRate(r));
+        b.open("Taxes", null);
+        check(city + ": the rates are back as they were, nothing staged", !policy.incomeRatesSplit() && near(policy.getProfitTaxRate(), r) && b.stagedValues().isEmpty());
+    }
+
     static boolean near(double a, double c) { return Math.abs(a - c) <= 1e-6 * Math.max(1, Math.max(Math.abs(a), Math.abs(c))); }
 
     /** The sectors in refund on the sales tax, by the ledger. */
@@ -1038,6 +1122,7 @@ public class PolicyPagesCheck {
                 saying == 2, saying + " " + b.words().stream().filter(w -> w.contains("three") || w.equals(Money.pct2(policy.getProfitTaxRate()))).toList());
         b.openTaxRow(PolicyBench.TOGETHER);
         change(() -> policy.setProfitTaxRate(was));
+        togetherKeepsGaps(city, policy);
 
         // Property apart, on its own dial; Farmland's relief under it.
         LeverView property = b.lever("property");
@@ -1094,11 +1179,78 @@ public class PolicyPagesCheck {
         section(5, "Wages");
         fitsPanel("the young town", "Wages", "The floor");
         wagesPage("the young town");
+        namesApart();
         grow();
         fitsPanel("a city of millions", "Wages", "The floor");
         wagesPage("a city of millions");
         oldDoors();
+        narrowZones();
+        datedWages("a city of millions");
         out.printf("  section 5: %d assertions%n", asserted - was);
+    }
+
+    /** Each zone whose name is cut, drawn past its zone or hidden with no tooltip of it (REV-WGB1): empty when every name is whole or tipped. */
+    static List<String> zoneNameFaults(List<PolicyBench.ZoneView> zones) {
+        List<String> f = new ArrayList<>();
+        for (PolicyBench.ZoneView z : zones)
+            if (z.shown() ? z.tip() != null || z.nameWidth() > z.right() - z.left() - 3 + .5 : !z.name().equals(z.tip()))
+                f.add(z.name() + (z.shown() ? " drawn, " : " hidden, ") + Math.round(z.nameWidth()) + " px in " + Math.round(z.right() - z.left()) + ", tip " + z.tip());
+        return f;
+    }
+
+    /**
+     * A zone too narrow for its name (REV-WGB1): with the going rate the line's highest mark, the zone past it is a ninth of the line, under 60 px at
+     * 560, and "binds when hands are short" does not fit. Its name goes to the zone's tooltip; a zone with room draws its name and has none.
+     */
+    static void narrowZones() throws Exception {
+        double going = FloorView.of(g, g.getLabourMarket().getMinimumWage()).goingRate();
+        String[] names = {PolicyBench.wageZone(g, 0), PolicyBench.wageZone(g, (FloorView.NEVER_UNDER + FloorView.ALWAYS_OVER) / 2 * going),
+                PolicyBench.wageZone(g, 2 * FloorView.ALWAYS_OVER * going)};
+        double top = FloorView.ALWAYS_OVER / .893;
+        List<PolicyBench.ZoneView> z = PolicyBench.layZones(0, top, new double[] {0, FloorView.NEVER_UNDER, FloorView.ALWAYS_OVER}, names, 560);
+        List<String> cut = zoneNameFaults(z);
+        check("a line 560 px wide whose last zone is " + Money.pct2(1 - .893) + " of it: \"" + names[2] + "\" has no room, goes to the zone's tooltip and is not drawn cut;"
+                        + " the first zone draws its name and has no tooltip",
+                z.size() == 3 && cut.isEmpty() && !z.get(2).shown() && names[2].equals(z.get(2).tip()) && z.get(2).right() - z.get(2).left() < 60
+                        && z.get(0).shown() && z.get(0).tip() == null && !names[0].equals(names[2]), z.toString());
+    }
+
+    /**
+     * Wages drawn where the floor as set and the floor the month strikes read apart (REV-WGB1): the floor tied to the average wage and applied at it,
+     * so the month strikes it at most MAX_TIE_SHARE of the average. Each figure names its date as FloorFigures writes it, the knob is next month's
+     * floor, and the dated words fit the panel at both windows. The next section starts on a young town of its own.
+     */
+    static void datedWages(String city) throws Exception {
+        LabourMarket market = g.getLabourMarket();
+        double average = g.getPopulationManager().getAverageWage();
+        change(() -> {
+            g.setFloorTie(LabourMarket.FloorTie.AVERAGE_WAGE, LabourMarket.DEFAULT_TIE_SHARE);
+            g.setMinimumWage(market.floorForCash(average));
+        });
+        double floor = market.getMinimumWage();
+        FloorView view = FloorView.of(g, floor);
+        PolicyBench.FloorFigures f = PolicyBench.floorFigures(g, floor);
+        check(city + ", the floor tied to the average wage and set at it (" + Money.unitPrice(view.floor()) + "): next month's (" + Money.unitPrice(view.heldNow())
+                        + ") reads apart, so the page dates its figures: " + f.floor() + ", " + f.knob(),
+                PolicyBench.datesDiffer(g, view.floor(), view.heldNow()) && view.heldNow() < .8 * view.floor() && f.floor().endsWith(" set") && f.knob().endsWith(" from next month"),
+                f.toString());
+        for (double[] w : WINDOWS) {
+            b.frame.size(w[0], w[1]);
+            b.open("Wages", "The floor");
+            String mode = b.frame.mode();
+            List<String> words = b.words(), faults = b.faults(), missing = new ArrayList<>();
+            check(city + " at " + (int) w[0] + ", dated: in the panel, nothing past its side, cut short or over other words",
+                    "panel".equals(mode) && faults.isEmpty(), mode + " " + faults.size() + ": " + faults.subList(0, Math.min(SHOWN, faults.size())));
+            for (String s : new String[] {f.floor(), f.floorCaption(), f.going(), f.goingCaption(), f.paidCaption(), f.averageHead(), f.dialHead(), f.knob()})
+                if (!words.contains(s)) missing.add(s);
+            check(city + " at " + (int) w[0] + ", dated: every floor figure is on the page as FloorFigures writes it, each naming its date", missing.isEmpty(), missing + " in " + words);
+            PolicyBench.LineView line = lineOf(b.lines(), "floor");
+            List<String> cut = line == null ? List.of("no line") : zoneNameFaults(line.zones());
+            check(city + " at " + (int) w[0] + ", dated: the knob is next month's floor (" + Money.unitPrice(view.heldNow()) + ") on the line's scale, and every zone's name is whole or tipped",
+                    line != null && near(line.knob(), view.heldNow()) && Math.abs(line.knobX() - line.expectX(view.heldNow())) <= 1.01 && cut.isEmpty(),
+                    line == null ? "no line" : line.knob() + " at " + line.knobX() + " " + cut);
+        }
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
     }
 
     /**
@@ -1164,6 +1316,148 @@ public class PolicyPagesCheck {
         return false;
     }
 
+    /** Two names' boxes meet: they share some area (a row's foot touching the next row's head does not). */
+    static boolean meet(PolicyBench.MarkView a, PolicyBench.MarkView b) {
+        return Math.min(a.left() + a.width(), b.left() + b.width()) - Math.max(a.left(), b.left()) > 1e-6
+                && Math.min(a.top() + a.height(), b.top() + b.height()) - Math.max(a.top(), b.top()) > 1e-6;
+    }
+
+    /**
+     * What is wrong with a line's names as laid out (WGB1), empty when nothing: two drawn names whose boxes meet, two in one row nearer than the line's
+     * gap, more rows than the line holds, a name not drawn that its tick's tooltip does not carry, or a drawn one with a tooltip too.
+     */
+    static List<String> nameFaults(List<PolicyBench.MarkView> marks) {
+        List<String> faults = new ArrayList<>();
+        List<Double> tops = new ArrayList<>();
+        for (int i = 0; i < marks.size(); i++) {
+            PolicyBench.MarkView a = marks.get(i);
+            if (!a.shown()) {
+                if (a.tip() == null || !a.tip().startsWith(a.name())) faults.add(a.name() + " is neither drawn nor in its tick's tooltip");
+                continue;
+            }
+            if (a.tip() != null) faults.add(a.name() + " is drawn and in a tooltip too");
+            if (tops.stream().noneMatch(t -> Math.abs(t - a.top()) < .5)) tops.add(a.top());
+            for (int j = i + 1; j < marks.size(); j++) {
+                PolicyBench.MarkView b = marks.get(j);
+                if (!b.shown()) continue;
+                double apart = Math.max(b.left() - (a.left() + a.width()), a.left() - (b.left() + b.width()));
+                if (meet(a, b)) faults.add(a.name() + " meets " + b.name());
+                else if (Math.abs(a.top() - b.top()) < .5 && apart < PolicyBench.lineNameGap() - 1e-6) faults.add(a.name() + " is " + apart + " px from " + b.name());
+            }
+        }
+        if (tops.size() > PolicyBench.lineRows()) faults.add(tops.size() + " rows of names");
+        return faults;
+    }
+
+    /** Every order of 0..n-1. */
+    static List<int[]> orders(int n) {
+        List<int[]> out = new ArrayList<>();
+        permute(java.util.stream.IntStream.range(0, n).toArray(), 0, out);
+        return out;
+    }
+
+    static void permute(int[] a, int k, List<int[]> out) {
+        if (k == a.length) {
+            out.add(a.clone());
+            return;
+        }
+        for (int i = k; i < a.length; i++) {
+            int t = a[k]; a[k] = a[i]; a[i] = t;
+            permute(a, k + 1, out);
+            t = a[k]; a[k] = a[i]; a[i] = t;
+        }
+    }
+
+    /** The wage line's five names at these values, given in this order, laid on its own line at this width, the knob at the first given (REV-WGB1: as the page's lines carry one). */
+    static List<PolicyBench.MarkView> laid(String[] words, double[] at, int[] order, double max, double width) throws Exception {
+        double[] v = valuesIn(at, order);
+        return PolicyBench.layLine(0, max, v, namesIn(words, at, order), width, v[0]);
+    }
+
+    /** The values in this order, and the names the wage line gives them. */
+    static double[] valuesIn(double[] at, int[] order) {
+        double[] v = new double[order.length];
+        for (int i = 0; i < order.length; i++) v[i] = at[order[i]];
+        return v;
+    }
+
+    static String[] namesIn(String[] words, double[] at, int[] order) {
+        String[] n = new String[order.length];
+        for (int i = 0; i < order.length; i++) n[i] = words[order[i]] + Money.unitPrice(at[order[i]]);
+        return n;
+    }
+
+    /**
+     * THE LINE'S NAMES APART (WGB1, Jerus's screenshot 2026-12-14: "unskilled $20" and "going rate $22" on top of each other). The line gave a name the
+     * first row whose last name it cleared, in the order the marks came, and its last row with no test. Laid on a line of their own, at the panel's two
+     * widths and in every order they can be given: the five wages of his picture (month 38: one adult's cost $22, binds from the floor's share of a $22
+     * going rate, unskilled $20, the going rate, the average $41) are all drawn and none meets another; a young city's five within a few dollars, each
+     * meeting every other, keep the line's rows and send the last given, the least worth, to its tick's tooltip; five far apart share one row; and
+     * Credit's two, the bank and its target at one value, take a row each in either order.
+     */
+    static void namesApart() throws Exception {
+        String[] words = {"adult alone ", "binds from ", "unskilled ", "going rate ", "average "};
+        // The screenshot's dollars in model thousands, so the labels use the same precision as the wage line.
+        double going = .022, max = .041 * 1.12;
+        double[] picture = {.022, FloorView.NEVER_UNDER * going, .020, going, .041};
+        double[] young = {.0215, .019, .020, .021, .023}, spread = {.005, .014, .023, .032, .041};
+        List<int[]> every = orders(5);
+        boolean meetEach = true;
+        for (int i = 0; i < 5; i++) for (int j = i + 1; j < 5; j++) {
+            List<PolicyBench.MarkView> two = laid(words, young, new int[] {i, j}, max, 590);
+            meetEach &= two.get(0).shown() && two.get(1).shown() && Math.abs(two.get(0).top() - two.get(1).top()) >= 1;
+        }
+        check("fixture: the young city's five, laid two at a time at 590 px, each pair needs two rows: every name meets every other", meetEach);
+        for (double width : new double[] {480, 590}) {
+            int pictureBad = 0, youngBad = 0, spreadBad = 0;
+            String pictureSaid = "", youngSaid = "", spreadSaid = "";
+            for (int[] order : every) {
+                List<PolicyBench.MarkView> m = laid(words, picture, order, max, width);
+                List<String> f = nameFaults(m);
+                if (!f.isEmpty() || m.stream().anyMatch(x -> !x.shown())) { pictureBad++; pictureSaid = java.util.Arrays.toString(order) + " " + f; }
+                m = laid(words, young, order, max, width);
+                f = nameFaults(m);
+                long shown = m.stream().filter(PolicyBench.MarkView::shown).count();
+                if (!f.isEmpty() || shown != PolicyBench.lineRows() || m.get(4).shown()) { youngBad++; youngSaid = java.util.Arrays.toString(order) + " " + shown + " drawn " + f; }
+                List<PolicyBench.MarkView> far = laid(words, spread, order, max, width);
+                f = nameFaults(far);
+                if (!f.isEmpty() || far.stream().anyMatch(x -> !x.shown() || Math.abs(x.top() - far.get(0).top()) >= .5)) { spreadBad++; spreadSaid = java.util.Arrays.toString(order) + " " + f; }
+            }
+            check("at " + (int) width + " px, his picture's five wages in every order of the " + every.size() + ": every name drawn, none meeting another, each row's " + PolicyBench.lineNameGap() + " px apart",
+                    pictureBad == 0, pictureBad + " orders, e.g. " + pictureSaid);
+            check("...a young city's five within a few dollars in every order: " + PolicyBench.lineRows() + " rows drawn, none meeting, and the last given in its tick's tooltip",
+                    youngBad == 0, youngBad + " orders, e.g. " + youngSaid);
+            check("...five far apart in every order: all in one row", spreadBad == 0, spreadBad + " orders, e.g. " + spreadSaid);
+            // REV-WGB1: the knob is drawn over the ticks, 18 px over a 2 px tick; on the young city's line, the knob at the value whose name went to the
+            // tooltip, the mouse at that tick's middle must reach the tooltip, not the knob.
+            int unreached = 0;
+            String unreachedSaid = "";
+            for (int[] order : every) {
+                double[] v = valuesIn(young, order);
+                String[] n = namesIn(words, young, order);
+                PolicyBench.HoverView h = PolicyBench.hoverTick(0, max, v, n, width, v[4], 4);
+                if (!(Math.abs(h.knobX() - h.tickX()) <= 1) || !n[4].equals(h.tip())) {
+                    unreached++;
+                    unreachedSaid = java.util.Arrays.toString(order) + " knob " + h.knobX() + " tick " + h.tickX() + " reached " + h.tip();
+                }
+            }
+            check("...with the knob on the tick whose name is in its tooltip, in every order: the mouse over the tick reaches that name, the knob taking no mouse",
+                    unreached == 0, unreached + " orders, e.g. " + unreachedSaid);
+        }
+        BankRules.Dial cap = BankRules.Dial.CAPITAL_MINIMUM;
+        double at = (cap.min + cap.max) / 2;
+        boolean credit = true;
+        String said = "";
+        for (boolean bankFirst : new boolean[] {true, false}) {
+            String[] n = bankFirst ? new String[] {"the bank " + Money.pct2(at), "its target " + Money.pct2(at)} : new String[] {"its target " + Money.pct2(at), "the bank " + Money.pct2(at)};
+            List<PolicyBench.MarkView> m = PolicyBench.layLine(cap.min, cap.max, new double[] {at, at}, n, 300, at);
+            List<String> f = nameFaults(m);
+            credit &= f.isEmpty() && m.get(0).shown() && m.get(1).shown() && Math.abs(m.get(0).top() - m.get(1).top()) >= 1;
+            if (!f.isEmpty()) said = f.toString();
+        }
+        check("Credit's track: the bank and its target at one value, in either order, each drawn in a row of its own", credit, said);
+    }
+
     static void wagesPage(String city) throws Exception {
         LabourMarket market = g.getLabourMarket();
         double floor = market.getMinimumWage();
@@ -1173,11 +1467,16 @@ public class PolicyPagesCheck {
         List<String> words = b.words();
 
         // (1) Who the floor reaches first: FloorView's figures.
-        check(city + ": THE FLOOR, OF THE GOING RATE and PAID THE FLOOR are FloorView's", words.contains("THE FLOOR") && words.contains(Money.unitPrice(view.floor()))
-                && words.contains("OF THE GOING RATE") && words.contains(Formats.INSTANCE.pct(view.floorOverGoing())) && words.contains("PAID THE FLOOR") && words.contains(Money.people(view.paidTotal())),
-                Money.unitPrice(view.floor()) + " " + Formats.INSTANCE.pct(view.floorOverGoing()));
-        check(city + ": who sits within " + Money.pct2(LabourMarket.NEAR_FLOOR) + " above the floor is FloorView.nearTotal() (" + Money.people(view.nearTotal()) + ") and nearShare() (" + Formats.INSTANCE.pct(view.nearShare()) + ")",
-                words.contains(Money.people(view.nearTotal())) && words.stream().anyMatch(w -> w.contains(Formats.INSTANCE.pct(view.nearShare()) + " of the workforce sits within")),
+        String paidTitle = FloorView.PAID_LIMIT.toUpperCase(java.util.Locale.ROOT);
+        check(city + ": THE FLOOR, OF THE GOING RATE and " + paidTitle + " (REV-WGB1: one limit, the market's, in the tile, its caption and the sentence) are FloorView's",
+                words.contains("THE FLOOR") && words.contains(Money.unitPrice(view.floor()))
+                && words.contains("OF THE GOING RATE") && words.contains(Formats.INSTANCE.pct(view.floorOverGoing())) && words.contains(paidTitle) && words.contains(Money.people(view.paidTotal()))
+                && words.contains(PolicyBench.floorFigures(g, floor).paidCaption()),
+                Money.unitPrice(view.floor()) + " " + Formats.INSTANCE.pct(view.floorOverGoing()) + " " + PolicyBench.floorFigures(g, floor).paidCaption());
+        check(city + ": those " + FloorView.NEAR_LIMIT + " are FloorView.nearTotal() (" + Money.people(view.nearTotal()) + ") and nearShare() (" + Formats.INSTANCE.pct(view.nearShare())
+                        + "), and the sentence under them names the first count by the same limit",
+                words.contains(Money.people(view.nearTotal())) && words.contains("are " + FloorView.NEAR_LIMIT)
+                        && words.stream().anyMatch(w -> w.contains(FloorView.PAID_LIMIT + ". The " + Formats.INSTANCE.pct(view.nearShare()) + " of the workforce paid just above that come next")),
                 words.toString());
 
         // (2) The line: each mark where its getter puts it on the line's scale, the knob at the floor, the zones the model's thresholds.
@@ -1186,20 +1485,27 @@ public class PolicyPagesCheck {
         check(city + ": Wages draws one line, the floor's", line != null && lines.size() == 1, lines.size() + "");
         if (line != null) {
             double binds = FloorView.NEVER_UNDER * view.goingRate(), always = FloorView.ALWAYS_OVER * view.goingRate();
-            check(city + ": the line's marks are one adult's cost (" + Money.moneyFull(view.costSum()) + "), where the floor starts to bind (" + Money.pct2(FloorView.NEVER_UNDER) + " of the going rate), the unskilled wage, the going rate and the average, each at its getter's value on the line's scale",
+            check(city + ": the line's marks are one adult's cost (" + Money.unitPrice(view.costSum()) + "), where the floor starts to bind (" + Money.pct2(FloorView.NEVER_UNDER) + " of the going rate), the unskilled wage, the going rate and the average, each at its getter's value on the line's scale",
                     markIs(line, "adult alone", view.costSum()) && markIs(line, "binds from", binds) && markIs(line, "unskilled", view.unskilledWage())
                             && markIs(line, "going rate", view.goingRate()) && markIs(line, "average", view.averageWage()) && line.marks().size() == 5,
                     line.marks().toString() + " scale " + line.min() + " to " + line.max() + " at " + line.width());
+            List<String> apart = nameFaults(line.marks());
+            check(city + ": the line's names are apart (WGB1): none meets another, a row's names " + PolicyBench.lineNameGap() + " px apart, at most " + PolicyBench.lineRows()
+                    + " rows, a name with no room in its tick's tooltip", apart.isEmpty(), apart + " " + line.marks());
             boolean inside = line.min() == 0;
             for (PolicyBench.MarkView m : line.marks()) inside &= m.at() <= line.max();
             check(city + ": ...the scale starts at nothing and holds every mark", inside && line.max() > view.averageWage(), line.min() + " " + line.max());
-            check(city + ": the knob is at the floor (" + Money.unitPrice(view.floor()) + ") on that scale", near(line.knob(), view.floor()) && Math.abs(line.knobX() - line.expectX(view.floor())) <= 1.01,
-                    line.knob() + " at " + line.knobX() + " expected " + line.expectX(view.floor()));
+            // REV-WGB1: the knob is the floor the month will strike from the floor in force (FloorView.heldNow()), under a tie to prices the floor in force.
+            check(city + ": the knob is at the floor the month strikes (" + Money.unitPrice(view.heldNow()) + ", the floor in force " + Money.unitPrice(view.floor()) + ") on that scale",
+                    near(line.knob(), view.heldNow()) && Math.abs(line.knobX() - line.expectX(view.heldNow())) <= 1.01,
+                    line.knob() + " at " + line.knobX() + " expected " + line.expectX(view.heldNow()));
             List<PolicyBench.ZoneView> z = line.zones();
             check(city + ": the three zones are the model's: never under " + Money.pct2(FloorView.NEVER_UNDER) + " of the going rate, a glut to " + Money.pct2(FloorView.ALWAYS_OVER) + ", always over it, each ending where the next begins",
                     z.size() == 3 && near(z.get(0).to(), binds) && near(z.get(1).from(), binds) && near(z.get(1).to(), always) && near(z.get(2).from(), always)
                             && Math.abs(z.get(0).right() - line.expectX(binds)) <= 1.01 && Math.abs(z.get(1).right() - line.expectX(always)) <= 1.01 && Math.abs(z.get(0).right() - z.get(1).left()) <= 1.01,
                     z.toString());
+            List<String> cut = zoneNameFaults(z);
+            check(city + ": ...each zone's name drawn whole inside it, or given to the zone's tooltip where it has no room (REV-WGB1)", cut.isEmpty(), cut + " " + z);
         }
 
         // The floor's dial: one control, the Lever's ends, step and reading; staged it shows the staged value and the model keeps the floor until Apply.
@@ -1216,7 +1522,8 @@ public class PolicyPagesCheck {
         check(city + ": staged, the dial holds " + Money.unitPrice(staged.staged()) + " and the model still has " + Money.unitPrice(market.cashMinimumWage()), dial != null && dial.reading().equals(Money.unitPrice(staged.staged()))
                 && near(market.getMinimumWage(), floor) && b.staged("floor"), sliders.toString());
         line = lineOf(b.lines(), "floor");
-        check(city + ": ...and the knob moves with it to the staged floor on the same scale", line != null && near(line.knob(), staged.staged()) && Math.abs(line.knobX() - line.expectX(staged.staged())) <= 1.01,
+        check(city + ": ...and the knob moves with it to the floor the staged dial holds (FloorView.held(), REV-WGB1) on the same scale",
+                line != null && near(line.knob(), staged.held()) && Math.abs(line.knobX() - line.expectX(staged.held())) <= 1.01,
                 line == null ? "no line" : line.knob() + " at " + line.knobX());
         check(city + ": ...the page offers \"Set the floor to " + Money.unitPrice(staged.staged()) + "\"", b.words().contains("Set the floor to " + Money.unitPrice(staged.staged())), b.words().toString());
         b.pressAction("Set the floor to " + Money.unitPrice(staged.staged()));
@@ -1310,6 +1617,8 @@ public class PolicyPagesCheck {
             }
             check(city + ": " + d.label + "'s track has the bank today (" + Money.pct2(now) + ", green) and its own target (" + Money.pct2(target) + ", grey) at their getters' values on the dial's scale",
                     ok, line == null ? "no track" : line.marks().toString());
+            List<String> apart = line == null ? List.of("no track") : nameFaults(line.marks());
+            check(city + ": ...and its names are apart (WGB1)", apart.isEmpty(), apart.toString());
         }
         String binding = lev ? "LEVERAGE_MINIMUM" : "CAPITAL_MINIMUM";
         List<String> amber = new ArrayList<>();
@@ -1613,17 +1922,20 @@ public class PolicyPagesCheck {
                 rows.stream().filter(r -> !"Property".equals(r.tax())).allMatch(r -> r.reading().equals(three)) && b.stagedValues().size() == 1 && b.stagedValues().containsKey("income") && near(b.stagedValues().get("income"), profit0 + 3 * step),
                 rows + " " + b.stagedValues());
         if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
-        // ...and with Sales left a step above the two, the together row says so and steps from the staged Profit (REV-TXS1-B delta 2: from
-        // the live Profit, its + put all three at a step over the city's rate, under what was staged).
+        // ...and with Sales left a step above the two, the together row says so and steps each from where it stands staged (REV-TXS1-B
+        // delta 2: from the live Profit, its + put all three at a step over the city's rate, under what was staged; WGB1, Jerus 2026-12-14:
+        // from the staged Profit it put all three at one rate and the gap was lost, "if you modify one then move all three").
         b.pressTaxStep(PolicyBench.TOGETHER, 1);
         b.pressTaxStep(PolicyBench.TOGETHER, 1);
         b.pressTaxStep("Sales", 1);
         TaxRowView parted = b.yourTaxes().stream().filter(r -> PolicyBench.TOGETHER.equals(r.tax())).findFirst().orElse(null);
         b.pressTaxStep(PolicyBench.TOGETHER, 1);
         rows = b.yourTaxes();
-        check(city + ": the three together up twice, then Sales up alone: the together row reads \"three rates\", and its + puts all three at " + three + ", a step over the staged Profit",
-                parted != null && "three rates".equals(parted.reading()) && rows.stream().filter(r -> !"Property".equals(r.tax())).allMatch(r -> r.reading().equals(three))
-                        && b.stagedValues().size() == 1 && near(b.stagedValues().getOrDefault("income", 0.0), profit0 + 3 * step),
+        String four = Money.pct2(profit0 + 4 * step);
+        check(city + ": the three together up twice, then Sales up alone: the together row reads \"three rates\", and its + moves each a step, the gap kept: Profit and Wage "
+                        + three + ", Sales " + four + " (WGB1: all three " + three + " until then)",
+                parted != null && "three rates".equals(parted.reading()) && three.equals(readingOf(rows, "Profit")) && four.equals(readingOf(rows, "Sales"))
+                        && three.equals(readingOf(rows, "Wage")) && b.stagedValues().size() == 3 && near(b.stagedValues().getOrDefault("base:sales", 0.0), profit0 + 4 * step),
                 parted + " " + rows + " " + b.stagedValues());
         if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
 

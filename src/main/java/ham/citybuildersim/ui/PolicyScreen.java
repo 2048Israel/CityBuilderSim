@@ -578,8 +578,8 @@ final class PolicyScreen {
                 levelTone(needLevel(needs, CityNeeds.Kind.BUDGET)), "Taxes: where the money comes from"));
         double floor = labour.cashMinimumWage();
         double unskilled = labour.getWage(JobType.NO_DIPLOMA);
-        out.add(new Cell("THE FLOOR", moneyFull(floor), "a month · " + (unskilled <= floor * (1 + LabourMarket.PINNED_TOLERANCE)
-                        ? "the unskilled job is paid it" : "the unskilled job is paid " + moneyFull(unskilled)),
+        // REV-WGB1: always the unskilled wage itself; "paid it" said so of a job paid under the floor or up to 2% over it.
+        out.add(new Cell("THE FLOOR", moneyFull(floor), "a month · the unskilled job is paid " + moneyFull(unskilled),
                 levelTone(needLevel(needs, CityNeeds.Kind.WAGES)), "Wages: the floor"));
         String savers = "savers " + ratePct(ui.game.getBank().depositRate());
         out.add(new Cell("THE POLICY RATE", pct2(market.getPolicyRate()), px.hasRate()
@@ -1711,22 +1711,25 @@ final class PolicyScreen {
         FloorView view = FloorView.of(ui.game, floor);
         int pinned = pinnedBands();
         FloorView.Zone zone = view.floorZone();
+        // REV-WGB1: where the floor as set and the floor the month strikes from it print differently, the zone is next month's and says so.
+        boolean dated = datesDiffer(view, view.floor(), view.heldNow());
+        if (dated) zone = view.heldNowZone();
         String binds = zone == null ? "" : switch (zone) {
             case NEVER -> " · never binds here";
             case GLUT -> " · binds only in a glut";
             case ALWAYS -> " · binds even when hands are short";
-        };
+        } + (dated ? FROM_NEXT_MONTH + " at " + unitPrice(view.heldNow()) : "");
         List<Segment> zones = List.of(
                 new Segment(FloorView.NEVER_UNDER, Palette.CONTROL, false, null, null, ZONE_NEVER_WORDS, null),
                 new Segment(FloorView.ALWAYS_OVER - FloorView.NEVER_UNDER, Palette.HOVER, false, null, null, ZONE_GLUT_WORDS, null),
                 new Segment(FloorView.GAUGE_TOP - FloorView.ALWAYS_OVER, Palette.WARN + "33", false, null, null, ZONE_ALWAYS_WORDS, null));
         List<Tick> ticks = new ArrayList<>();
         ticks.add(new Tick(view.floorOverGoing(), Palette.TEXT_HEAD, 3, "the floor " + pct0(view.floorOverGoing()),
-                "The floor: " + moneyFull(view.floor()) + " a month, " + pct0(view.floorOverGoing()) + " of the going rate"));
+                "The floor: " + unitPrice(view.floor()) + " a month, " + pct0(view.floorOverGoing()) + " of the going rate"));
         ticks.add(new Tick(FloorView.NEVER_UNDER, Palette.TEXT_MUTED, 1, null, ZONE_NEVER_WORDS));
         ticks.add(new Tick(FloorView.ALWAYS_OVER, Palette.TEXT_MUTED, 1, null, ZONE_ALWAYS_WORDS));
-        return new Tile(WAGES, Icons.STAFF, WAGES, moneyFull(floor), "the floor, a month",
-                pct0(view.floorOverGoing()) + " of what unskilled work goes for, " + moneyFull(view.goingRate()) + binds,
+        return new Tile(WAGES, Icons.STAFF, WAGES, unitPrice(floor), dated ? "the floor as set, a month" : "the floor, a month",
+                pct0(view.floorOverGoing()) + " of what unskilled work goes for, " + unitPrice(view.goingRate()) + binds,
                 pinned == 0 ? "no band is pinned to the floor" : pinned + (pinned == 1 ? " band is" : " bands are") + " pinned to it",
                 // The three ends are the shortest words that name their zone: at the panel's width a half-column tile holds about 37 letters of them, and the zones' own words are on the track's tooltips.
                 new Gauge(zones, FloorView.GAUGE_TOP, apartNames(ticks, FloorView.GAUGE_TOP), "<" + pct0(FloorView.NEVER_UNDER) + ": never",
@@ -2682,7 +2685,47 @@ final class PolicyScreen {
         return false;
     }
 
-    /** The last row: the three income taxes together, its stepper staging the together key from the rate they hold staged; pressed, it opens its card under it. */
+    /*
+     * ----- THE TOGETHER ROW'S STEP ONCE THE THREE HAVE PARTED (WGB1, section 4) -----
+     *
+     * Jerus, 2026-12-14 (desk chat, three pictures): "see the bug where if you modify one then move all three?" All three at 15.00%, Sales
+     * raised to 15.75%, then + on "Profit, sales and wage together": all three went to 15.25%, Sales cut by the +, and the tray named one
+     * line, "Income taxes, together". The row stepped the together key from the staged Profit (TaxPolicy.getIncomeTaxRate()) and stage()
+     * dropped the three own keys. Once they have parted, applied or staged, its - and + move each of the three by one step on its own key,
+     * the gaps kept (15.25 / 16.00 / 15.25), and the tray names each; it is held when any of them is at the end it steps toward, so no gap is
+     * lost. One rate for all three stays the opened card's dial, its own choice.
+     */
+
+    /** The three rates as they stand staged, profit · sales · wage, when they have parted, applied or staged; null while they are one rate. */
+    double[] partedRates() {
+        TaxPolicy after = stagedPolicy();
+        return after.incomeRatesSplit() ? new double[] {after.getProfitTaxRate(), after.getSalesTaxRate(), after.getWageTaxRate()} : null;
+    }
+
+    /** Whether each of the parted three can take a step of `sign` and stay inside its ends: one at the end it steps toward holds them all. */
+    static boolean eachSteps(double[] rates, int sign) {
+        for (double r : rates) {
+            double to = r + sign * STEP_INCOME;
+            if (to < -1e-9 || to > TaxPolicy.MAX_INCOME_TAX + 1e-9) return false;
+        }
+        return true;
+    }
+
+    /** The parted three a step each from where they stand staged, each on its own key; one back at what the city charges is unstaged, as its own row's step would be. */
+    void stepEach(double[] rates, int sign) {
+        if (!eachSteps(rates, sign)) return;
+        TaxPolicy live = policy();
+        double[] now = {live.getProfitTaxRate(), live.getSalesTaxRate(), live.getWageTaxRate()};
+        for (int i = 0; i < INCOME_TAXES.length; i++) {
+            double to = rates[i] + sign * STEP_INCOME;
+            String key = baseKey(INCOME_TAXES[i]);
+            if (moved(to, now[i], STEP_INCOME)) stage(key, to);
+            else unstage(key);
+        }
+        showPolicyMenu();
+    }
+
+    /** The last row: the three income taxes together, its stepper staging the together key from the rate they hold staged, or each of them a step once they have parted; pressed, it opens its card under it. */
     HBox togetherRow(TaxPolicy live, boolean open) {
         Lever lever = togetherLever(live);
         policyLevers.put(lever.key(), lever);
@@ -2698,7 +2741,8 @@ final class PolicyScreen {
             room.setMaxWidth(TAX_DOOR);
             return room;
         });
-        return taxRowOf(TOGETHER_ROW, Icons.COIN, Palette.MONEY, "Profit, sales and wage together", "moves all three to one rate", lever, at, reading,
+        return taxRowOf(TOGETHER_ROW, Icons.COIN, Palette.MONEY, "Profit, sales and wage together",
+                after.incomeRatesSplit() ? "moves each rate one step, keeping the gaps" : "moves all three to one rate", lever, at, reading,
                 on, space, open, () -> {
                     if (!openLines.remove(TOGETHER)) openLines.add(TOGETHER);
                     showPolicyMenu();
@@ -2742,10 +2786,19 @@ final class PolicyScreen {
         return row;
     }
 
-    /** One of a row's two buttons: a step of the lever's from where the row reads, held inside its ends, the button off at the end it steps toward; the click stays its own, not the row's. */
+    /**
+     * One of a row's two buttons: a step of the lever's from where the row reads, held inside its ends, the button off at the end it steps
+     * toward; the click stays its own, not the row's. The together row's, once the three have parted, steps each of them (stepEach()).
+     */
     private Button taxStep(String glyph, int sign, Lever lever, double from) {
-        Button b = Pieces.stepper(glyph, 26, () -> propose(lever, from + sign * lever.step()));
-        Kept.give(b.disableProperty(), sign < 0 ? from <= lever.min() + 1e-9 : from >= lever.max() - 1e-9);
+        double[] parted = EVERY_TAX.equals(lever.key()) ? partedRates() : null;
+        Button b = Pieces.stepper(glyph, 26, () -> {
+            double[] now = EVERY_TAX.equals(lever.key()) ? partedRates() : null;
+            if (now != null) stepEach(now, sign);
+            else propose(lever, from + sign * lever.step());
+        });
+        Kept.give(b.disableProperty(), parted != null ? !eachSteps(parted, sign)
+                : sign < 0 ? from <= lever.min() + 1e-9 : from >= lever.max() - 1e-9);
         Kept.give(b.onMouseClickedProperty(), e -> e.consume());
         b.getProperties().put(TAX_ROW_STEP, sign);
         return b;
@@ -3681,10 +3734,10 @@ final class PolicyScreen {
             + "clearing on price alone and the minimum wage is not currently binding "
             + "on anybody.";
 
-    /** ...no band pinned, but some are paid the floor itself: how many, and that none is short of work at it. */
+    /** ...no band pinned, but some are paid the floor (workersPaidTheFloor(): at most PINNED_TOLERANCE over it): how many, and that none is short of work at it. */
     static String paidTheFloorWords(double workers) {
         long n = Math.round(workers);
-        return people(workers) + (n == 1 ? " worker is" : " workers are") + " paid the floor itself, and no skill level "
+        return people(workers) + (n == 1 ? " worker is " : " workers are ") + FloorView.PAID_LIMIT + ", and no skill level "
                 + "is short of work at it: the minimum wage is lifting their pay, and the labour market is still "
                 + "clearing on price.";
     }
@@ -3713,10 +3766,16 @@ final class PolicyScreen {
         };
     }
 
-    /** P24. */
-    static final String FLOOR_CAVEAT = "Once wages have walked there, which takes about a year. Only the floor's own move "
-            + "is counted: each wage's target at the floor as staged against its target now. The market's drift, where a "
-            + "wage is still walking to its target, is drawn apart on the ladder, never folded into this. Nothing about "
+    /** The line under the floor's effects (WGB1: it said only the year's, and the year's alone was counted). */
+    static final String FLOOR_CAVEAT_SHORT = "Next month: the pay the floor guarantees. In about a year: where wages settle.";
+
+    /** P24; WGB1 the next month's hold. */
+    static final String FLOOR_CAVEAT = "Next month: a wage under the floor as staged is paid at least the floor from next month. A wage the market "
+            + "was raising toward it gets the raise sooner; a wage rising past it next month on its own is paid what the market pays, at either floor, "
+            + "and is counted apart. Each job's wage next month at the floor as staged against at the floor in force, the market's own change the same "
+            + "in both. In about a year: once wages have settled, each wage's target at the floor as staged against its target now, so a wage whose "
+            + "target is over the floor is not moved. Only the floor's own effect is counted. "
+            + "The market's drift, where a wage is still walking to its target, is drawn apart on the ladder, never folded into this. Nothing about "
             + "this preview knows who leaves or who arrives because of it - a "
             + "higher floor is a bill AND a reason for skilled people to come.";
 
@@ -3792,14 +3851,24 @@ final class PolicyScreen {
     /** How much room the wage line keeps past its furthest mark, as a multiple of it: the marks stay in the line whatever floor is staged, and a floor past it is held at its end. */
     static final double LINE_ROOM = 1.12;
 
-    /** How far a line's names sit from each other along the line before one goes a row down, in pixels, and how many rows of names a line holds at most. */
+    /**
+     * How far a line's names sit from each other along the line before one goes a row down, in pixels, and how many rows of names a line holds at most
+     * (WGB1: four, from three, so the wage line's four wages that a young city crowds within a dollar or two each have a row of their own).
+     */
     static final double LINE_NAME_GAP = 6;
-    static final int LINE_ROWS = 3;
+    static final int LINE_ROWS = 4;
 
     /**
      * A line of a scale (UX23): a band of coloured zones (each named over it), ticks (each named under it, the names kept apart by rows), and
      * a knob at a value. A tick off the scale is held at its end and its name says so with a "›". It draws what it is told and computes none of
-     * it: every position is a value of the model on the scale it is given, which the check reads back (tickX, knobX, zoneX).
+     * it: every position is a value of the model on the scale it is given, which the check reads back (tickX, knobX, zoneX, nameBox).
+     *
+     * THE NAMES' ROWS (WGB1, Jerus's screenshot 2026-12-14: "unskilled $20" and "going rate $22" printed on top of each other). A name went
+     * to the first row whose LAST name it cleared, in the order the marks were given, so a name left of one already placed cleared a row it
+     * overlapped; and the last row took any name with no test. The names are now laid left to right, each in the first row where it starts
+     * LINE_NAME_GAP past the row's last name, so no two in a row meet; and the marks are taken in the order given, the order of their worth,
+     * each name kept only if the kept ones so laid still fit in LINE_ROWS rows. A name with none is not drawn, and its tick's tooltip carries
+     * it, as apartNames() does under a gauge.
      */
     static final class Line extends javafx.scene.layout.Pane {
         record Zone(double from, double to, String colour, String name) { }
@@ -3816,6 +3885,10 @@ final class PolicyScreen {
         private boolean amber;
         private final List<Region> zoneBars = new ArrayList<>(), ticks = new ArrayList<>();
         private final List<Label> zoneNames = new ArrayList<>(), names = new ArrayList<>();
+        /** Each tick's tooltip, null where its name is drawn. */
+        private final List<Tooltip> tips = new ArrayList<>();
+        /** Each zone's tooltip, null where its name is drawn (REV-WGB1: a zone too narrow for its name gives it to the tooltip, never cut). */
+        private final List<Tooltip> zoneTips = new ArrayList<>();
         private Region knobDot, band;
         private Label knobLabel;
 
@@ -3835,7 +3908,7 @@ final class PolicyScreen {
             boolean built = !sig.equals(signature);
             if (built) {
                 signature = sig;
-                zoneBars.clear(); zoneNames.clear(); ticks.clear(); names.clear();
+                zoneBars.clear(); zoneNames.clear(); zoneTips.clear(); ticks.clear(); names.clear(); tips.clear();
                 band = new Region();
                 band.setStyle("-fx-background-color: " + (amber ? Palette.WARN + "55" : Palette.CONTROL) + "; -fx-background-radius: 3;");
                 List<Node> all = new ArrayList<>();
@@ -3847,6 +3920,7 @@ final class PolicyScreen {
                     n.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
                     zoneBars.add(bar);
                     zoneNames.add(n);
+                    zoneTips.add(null);
                     all.add(bar);
                     all.add(n);
                 }
@@ -3857,6 +3931,7 @@ final class PolicyScreen {
                     n.setStyle(Palette.words(Palette.SIZE_CAPTION, m.colour()));
                     ticks.add(t);
                     names.add(n);
+                    tips.add(null);
                     all.add(t);
                     all.add(n);
                 }
@@ -3865,6 +3940,8 @@ final class PolicyScreen {
                 if (!Double.isNaN(knob)) {
                     knobDot = new Region();
                     knobDot.setStyle("-fx-background-color: " + Palette.ACCENT + "; -fx-background-radius: 9; -fx-border-color: " + Palette.TEXT_HEAD + "; -fx-border-radius: 9;");
+                    // REV-WGB1: the knob is drawn over the ticks and takes no mouse, so a tick under it keeps its hover and the name it carries.
+                    knobDot.setMouseTransparent(true);
                     knobLabel = new Label();
                     knobLabel.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_HEAD));
                     all.add(knobDot);
@@ -3900,24 +3977,79 @@ final class PolicyScreen {
 
         /** The centre of tick i as laid out (NaN before a layout), and of the knob, and the edges of zone i as laid out. */
         double tickX(int i) { return ticks.get(i).getLayoutX() + ticks.get(i).getWidth() / 2; }
+        /** The middle of tick i from top to bottom as laid out: where the bench points the mouse at it (REV-WGB1). */
+        double tickMidY(int i) { return ticks.get(i).getLayoutY() + ticks.get(i).getHeight() / 2; }
         double knobX() { return knobDot == null ? Double.NaN : knobDot.getLayoutX() + knobDot.getWidth() / 2; }
         double[] zoneX(int i) { Region z = zoneBars.get(i); return new double[] {z.getLayoutX(), z.getLayoutX() + z.getWidth()}; }
+        /** Whether zone i's name is drawn, its width as written, and its bar's tooltip (null: none; the name when it has no room). */
+        boolean zoneNameShown(int i) { return zoneNames.get(i).isVisible(); }
+        double zoneNameWidth(int i) { return zoneNames.get(i).prefWidth(-1); }
+        String zoneTip(int i) { return zoneTips.get(i) == null ? null : zoneTips.get(i).getText(); }
+
+        /** Mark i's name as laid out: its left, top, width and height; whether it is drawn (a name with no row is not); and its tick's tooltip, which carries a name not drawn (null: none). */
+        double[] nameBox(int i) { Label n = names.get(i); return new double[] {n.getLayoutX(), n.getLayoutY(), n.getWidth(), n.getHeight()}; }
+        boolean nameShown(int i) { return names.get(i).isVisible(); }
+        String tickTip(int i) { return tips.get(i) == null ? null : tips.get(i).getText(); }
 
         private double top() { return (knobLabel != null ? ROW : 0) + (zones.isEmpty() ? 0 : ROW); }
 
+        /** Each mark's row of names across a width, -1 where its name has none (see THE NAMES' ROWS above). */
         private int[] rows(double w) {
-            int[] row = new int[marks.size()];
+            int n = marks.size();
+            double[] left = new double[n], right = new double[n];
+            for (int i = 0; i < n; i++) {
+                double nw = names.get(i).prefWidth(-1);
+                left[i] = Math.max(0, Math.min(w - nw, x(marks.get(i).at(), w) - nw / 2));
+                right[i] = left[i] + nw;
+            }
+            int[] row = new int[n];
+            java.util.Arrays.fill(row, -1);
+            List<Integer> kept = new ArrayList<>();
+            for (int i = 0; i < n; i++) {
+                kept.add(i);
+                int[] laid = laidOut(kept, left, right);
+                if (laid == null) kept.remove(kept.size() - 1);
+                else row = laid;
+            }
+            return row;
+        }
+
+        /**
+         * The kept names laid left to right (by their left edge, then the order given), each in the first row where it starts LINE_NAME_GAP past the
+         * row's last name, which is then the row's rightmost; null when one finds no row in LINE_ROWS. Taken by their left edge, the rows this uses are
+         * the fewest any laying could (the most names one point of the line meets), so a name is cut only where no laying keeps it.
+         */
+        private static int[] laidOut(List<Integer> kept, double[] left, double[] right) {
+            List<Integer> order = new ArrayList<>(kept);
+            order.sort((a, b) -> left[a] != left[b] ? Double.compare(left[a], left[b]) : Integer.compare(a, b));
             double[] end = new double[LINE_ROWS];
             java.util.Arrays.fill(end, -1e9);
-            for (int i = 0; i < marks.size(); i++) {
-                double nw = names.get(i).prefWidth(-1);
-                double left = Math.max(0, Math.min(w - nw, x(marks.get(i).at(), w) - nw / 2));
+            int[] row = new int[left.length];
+            java.util.Arrays.fill(row, -1);
+            for (int i : order) {
                 int r = 0;
-                while (r < LINE_ROWS - 1 && left < end[r] + LINE_NAME_GAP) r++;
-                end[r] = left + nw;
+                while (r < LINE_ROWS && left[i] < end[r] + LINE_NAME_GAP) r++;
+                if (r == LINE_ROWS) return null;
+                end[r] = right[i];
                 row[i] = r;
             }
             return row;
+        }
+
+        /** A tick's tooltip, Pieces' segment bar's way: installed with its text, its text set when it moves, taken off when there is none. */
+        private static Tooltip tipped(Region on, Tooltip had, String text) {
+            if (text == null) {
+                if (had != null) Tooltip.uninstall(on, had);
+                return null;
+            }
+            if (had == null) {
+                had = new Tooltip(text);
+                had.setShowDelay(javafx.util.Duration.millis(200));
+                Tooltip.install(on, had);
+            } else if (!text.equals(had.getText())) {
+                had.setText(text);
+            }
+            return had;
         }
 
         @Override protected double computePrefHeight(double width) {
@@ -3939,14 +4071,22 @@ final class PolicyScreen {
                 double a = x(z.from(), w), b = x(z.to(), w);
                 zoneBars.get(i).resizeRelocate(a, bandTop, Math.max(0, b - a), BAND);
                 Label n = zoneNames.get(i);
-                n.resizeRelocate(a + 3, (knobLabel != null ? ROW : 0), Math.max(0, b - a - 3), ROW);
-                n.setMaxWidth(Math.max(0, b - a - 3));
+                double room = Math.max(0, b - a - 3);
+                boolean fits = n.prefWidth(-1) <= room;
+                if (n.isVisible() != fits) n.setVisible(fits);
+                zoneTips.set(i, tipped(zoneBars.get(i), zoneTips.get(i), fits ? null : z.name()));
+                n.resizeRelocate(a + 3, (knobLabel != null ? ROW : 0), room, ROW);
+                n.setMaxWidth(room);
             }
             int[] row = rows(w);
             for (int i = 0; i < marks.size(); i++) {
                 double tx = x(marks.get(i).at(), w);
                 ticks.get(i).resizeRelocate(Math.round(tx) - 1, bandTop - 2, 2, BAND + 4);
                 Label n = names.get(i);
+                boolean shown = row[i] >= 0;
+                if (n.isVisible() != shown) n.setVisible(shown);
+                tips.set(i, tipped(ticks.get(i), tips.get(i), shown ? null : n.getText()));
+                if (!shown) continue;
                 double nw = n.prefWidth(-1);
                 n.resizeRelocate(Math.max(0, Math.min(w - nw, tx - nw / 2)), bandTop + BAND + 3 + row[i] * ROW, nw, n.prefHeight(-1));
             }
@@ -3986,26 +4126,29 @@ final class PolicyScreen {
         page.getChildren().add(ladder);
     }
 
-    /** WHO THE FLOOR REACHES FIRST: the floor, its share of the going rate and who is paid it, then who sits within NEAR_FLOOR above it (FloorView's). */
+    /**
+     * WHO THE FLOOR REACHES FIRST: the floor, its share of the going rate and who is paid up to PINNED_TOLERANCE above it, then who is paid past that
+     * and up to NEAR_FLOOR above it (FloorView's, each named by its limit: FloorView.PAID_LIMIT, NEAR_LIMIT).
+     */
     VBox reachHead(LabourMarket market, FloorView view) {
-        String zone = switch (view.floorZone()) {
-            case NEVER -> LINE_NEVER;
-            case GLUT -> LINE_GLUT;
-            case ALWAYS -> LINE_ALWAYS;
-        };
+        FloorFigures f = floorFigures(view, false, market.getMinimumWage());
         boolean nobody = Math.round(view.paidTotal()) < 1;
         HBox tiles = statRow(
-                Kept.scope("floor", () -> stat("THE FLOOR", unitPrice(view.floor()), Palette.TEXT_HEAD, "a month · " + unitPrice(market.getMinimumWage()) + " at founding prices")),
-                Kept.scope("going", () -> stat("OF THE GOING RATE", FORMAT.pct(view.floorOverGoing()), Palette.TEXT_HEAD, zone)),
-                Kept.scope("paid", () -> stat("PAID THE FLOOR", people(view.paidTotal()), nobody ? Palette.TEXT_MUTED : Palette.WARN,
-                        nobody ? "nobody: unskilled work goes for " + moneyFull(view.unskilledWage()) : "workers, " + FORMAT.pct(view.paidShare()) + " of the workforce")));
+                Kept.scope("floor", () -> stat("THE FLOOR", f.floor(), Palette.TEXT_HEAD, f.floorCaption())),
+                Kept.scope("going", () -> stat("OF THE GOING RATE", f.going(), Palette.TEXT_HEAD, f.goingCaption())),
+                Kept.scope("paid", () -> {
+                    VBox cell = stat(PAID_TITLE, people(view.paidTotal()), nobody ? Palette.TEXT_MUTED : Palette.WARN, f.paidCaption());
+                    ((Label) cell.getChildren().get(0)).setWrapText(true);   // the limit is the title, whole at any width
+                    return cell;
+                }));
         Label big = figure(people(view.nearTotal()), Palette.SIZE_LEAD, Palette.WARN);
-        Label what = words("are paid within " + pct0(LabourMarket.NEAR_FLOOR) + " above the floor", Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
+        Label what = words("are " + FloorView.NEAR_LIMIT, Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
         HBox said = Kept.row(Palette.GAP, big, what);
         said.setAlignment(Pos.BASELINE_LEFT);
         String share = FORMAT.pct(view.nearShare()) + " of the workforce";
-        Label how = muted((nobody ? "Nobody is paid it, but " : people(view.paidTotal()) + " are paid it, and ") + share + " sits within "
-                + pct0(LabourMarket.NEAR_FLOOR) + " above it: a floor raised past what they are paid reaches them first.");
+        // REV-WGB1: each count says whom it counts, the same limit as the tile and the sentence under the knob (FloorView.PAID_LIMIT, NEAR_LIMIT).
+        Label how = muted((nobody ? "Nobody is " : people(view.paidTotal()) + " are ") + FloorView.PAID_LIMIT + ". The " + share
+                + " paid just above that come next: a floor raised past what they are paid reaches them first.");
         VBox text = Kept.column(2, said, how);
         text.setMinWidth(0);
         HBox.setHgrow(text, Priority.ALWAYS);
@@ -4019,26 +4162,110 @@ final class PolicyScreen {
     /**
      * THE WAGE LINE: every wage that judges the floor on one scale, in today's money: one adult's cost, where the floor starts to bind
      * (NEVER_UNDER of the going rate), the unskilled wage, the going rate and the average, over three zones (the model's: never, in a glut,
-     * always); the knob is the floor, the staged one while there is one. Nothing but FloorView's figures and its two thresholds.
+     * always); the knob is the floor the month will strike (wageKnob()), from the staged dial while there is one. Nothing but FloorView's figures and
+     * its two thresholds.
      */
     Line wageLine(FloorView view, boolean moved) {
         double binds = FloorView.NEVER_UNDER * view.goingRate(), always = FloorView.ALWAYS_OVER * view.goingRate();
         List<Line.Mark> marks = new ArrayList<>();
-        marks.add(new Line.Mark(view.costSum(), Palette.TEXT_MUTED, "adult alone " + moneyFull(view.costSum())));
-        marks.add(new Line.Mark(binds, Palette.WARN, "binds from " + moneyFull(binds)));
-        marks.add(new Line.Mark(view.unskilledWage(), Palette.GOOD, "unskilled " + moneyFull(view.unskilledWage())));
-        marks.add(new Line.Mark(view.goingRate(), Palette.ACCENT_LIGHT, "going rate " + moneyFull(view.goingRate())));
-        if (view.averageWage() > 0 && Double.isFinite(view.averageWage())) marks.add(new Line.Mark(view.averageWage(), Palette.PEOPLE, "average " + moneyFull(view.averageWage())));
+        marks.add(new Line.Mark(view.costSum(), Palette.TEXT_MUTED, "adult alone " + unitPrice(view.costSum())));
+        marks.add(new Line.Mark(binds, Palette.WARN, "binds from " + unitPrice(binds)));
+        marks.add(new Line.Mark(view.unskilledWage(), Palette.GOOD, "unskilled " + unitPrice(view.unskilledWage())));
+        marks.add(new Line.Mark(view.goingRate(), Palette.ACCENT_LIGHT, "going rate " + unitPrice(view.goingRate())));
+        if (view.averageWage() > 0 && Double.isFinite(view.averageWage())) marks.add(new Line.Mark(view.averageWage(), Palette.PEOPLE, "average " + unitPrice(view.averageWage())));
         double far = always;
         for (Line.Mark m : marks) far = Math.max(far, m.at());
         double top = far * LINE_ROOM;
-        List<Line.Zone> zones = List.of(new Line.Zone(0, binds, Palette.CONTROL, LINE_NEVER), new Line.Zone(binds, always, Palette.HOVER, LINE_GLUT),
-                new Line.Zone(always, top, Palette.WARN + "33", LINE_ALWAYS));
-        double knob = moved ? view.staged() : view.floor();
+        double knob = wageKnob(view, moved);
         Line line = Kept.of(Line.class, Line::new);
         line.getProperties().put("line", "floor");
-        line.set(0, top, zones, marks, knob, "the floor " + unitPrice(knob), false, Double.NaN);
+        line.set(0, top, wageZones(view, top), marks, knob, wageKnobWords(view, moved), false, Double.NaN);
         return line;
+    }
+
+    /**
+     * Where the wage line's knob stands (REV-WGB1): the floor the month will strike, never the dial's raw setting. While a floor is staged, the one the
+     * month strikes from it (FloorView.held(): under the tie to the average wage, at most 70% of the average, so a dial at $40 or $60 on a $40 average
+     * puts the knob at $28); else the one it strikes from the floor in force (heldNow()), which under the other ties is the floor in force.
+     */
+    static double wageKnob(FloorView view, boolean moved) {
+        return moved ? view.held() : view.heldNow();
+    }
+
+    /** The knob's words on the wage line: its floor, dated "from next month" where the setting prints otherwise (REV-WGB1). */
+    static String wageKnobWords(FloorView view, boolean moved) {
+        double knob = wageKnob(view, moved), setting = moved ? view.staged() : view.floor();
+        return "the floor " + unitPrice(knob) + (datesDiffer(view, setting, knob) ? FROM_NEXT_MONTH : "");
+    }
+
+    /** The wage line's three zones, the model's thresholds on the going rate (never binds, binds in a glut, binds when hands are short), the last to `top`. */
+    static List<Line.Zone> wageZones(FloorView view, double top) {
+        double binds = FloorView.NEVER_UNDER * view.goingRate(), always = FloorView.ALWAYS_OVER * view.goingRate();
+        return List.of(new Line.Zone(0, binds, Palette.CONTROL, LINE_NEVER), new Line.Zone(binds, always, Palette.HOVER, LINE_GLUT),
+                new Line.Zone(always, top, Palette.WARN + "33", LINE_ALWAYS));
+    }
+
+    /** The name of the wage line's zone a figure in today's money stands in: FloorView's one boundary (zoneAt(); a floor at the going rate binds in a glut). */
+    static String wageZone(FloorView view, double at) {
+        return zoneName(view.zoneAt(at));
+    }
+
+    /** A zone's name on the wage line and the reach head; "" for none. */
+    static String zoneName(FloorView.Zone zone) {
+        if (zone == null) return "";
+        return switch (zone) {
+            case NEVER -> LINE_NEVER;
+            case GLUT -> LINE_GLUT;
+            case ALWAYS -> LINE_ALWAYS;
+        };
+    }
+
+    /* ----- the floor's figures and their dates (WGB1, REV-WGB1) ----- */
+
+    /** A date on a floor figure: the setting, and the floor the month strikes from it. */
+    static final String SET = " set", FROM_NEXT_MONTH = " from next month";
+
+    /** The title over the count (REV-WGB1: it said PAID THE FLOOR, and counts those paid under it): FloorView.PAID_LIMIT, as the sentence under the knob says it. */
+    static final String PAID_TITLE = FloorView.PAID_LIMIT.toUpperCase(java.util.Locale.ROOT);
+
+    /**
+     * Whether a floor as set and the floor the month strikes from it read differently anywhere the page prints them (REV-WGB1): under the tie to the
+     * average wage, after Apply and before the month strikes it, or a dial past 70% of the average. Their money, their shares of the going rate and of
+     * the average wage as printed, or their zones. Even when two floors print the same money, they may fall on opposite sides of a zone boundary.
+     * Then each figure names its date.
+     */
+    static boolean datesDiffer(FloorView view, double set, double next) {
+        return !unitPrice(set).equals(unitPrice(next)) || view.zoneAt(set) != view.zoneAt(next)
+                || !FORMAT.pct(view.overGoing(set)).equals(FORMAT.pct(view.overGoing(next))) || !pct0(view.overGoing(set)).equals(pct0(view.overGoing(next)))
+                || !FORMAT.pct(view.overAverage(set)).equals(FORMAT.pct(view.overAverage(next)));
+    }
+
+    /**
+     * The Wages page's floor figures as it prints them (REV-WGB1), each naming its date where the floor in force as set and the floor the month strikes
+     * from it print differently: a $40 floor applied on a $40 average under the tie reads "$40 set" beside "$28 from next month". THE FLOOR, OF THE GOING
+     * RATE and the count's tile (figure, caption), the head of AGAINST THE AVERAGE WAGE, the dial card's head, the knob's words and, under the tie, the
+     * line on what the dial moves. Pure: PolicyBench.floorFigures() reads them.
+     */
+    record FloorFigures(String floor, String floorCaption, String going, String goingCaption, String paidCaption, String averageHead, String dialHead,
+            String knob, String moves) { }
+
+    /** ...for a view, whether a floor is staged, and the floor in force at founding prices (THE FLOOR's caption when no date is needed). */
+    static FloorFigures floorFigures(FloorView view, boolean moved, double foundingFloor) {
+        boolean dated = datesDiffer(view, view.floor(), view.heldNow());
+        String set = dated ? SET : "";
+        String floorCaption = "a month · " + (dated ? unitPrice(view.heldNow()) + FROM_NEXT_MONTH : unitPrice(foundingFloor) + " at founding prices");
+        String goingCaption = dated ? FORMAT.pct(view.heldNowOverGoing()) + FROM_NEXT_MONTH + ": " + zoneName(view.heldNowZone()) : zoneName(view.floorZone());
+        String paidCaption = Math.round(view.paidTotal()) < 1 ? "nobody: unskilled work goes for " + unitPrice(view.unskilledWage())
+                : "workers, " + unitPrice(view.paidUpTo()) + " a month or less: " + FORMAT.pct(view.paidShare()) + " of the workforce";
+        String averageHead = "AGAINST THE AVERAGE WAGE · " + FORMAT.pct(view.floorOverAverage())
+                + (dated ? SET + " · " + FORMAT.pct(view.heldNowOverAverage()) + FROM_NEXT_MONTH : "");
+        String dialHead = unitPrice(view.floor()) + " a month" + (dated ? SET + " · " + unitPrice(view.heldNow()) + FROM_NEXT_MONTH : "");
+        String moves = datesDiffer(view, view.staged(), view.held())
+                ? "The dial moves the share: set at " + unitPrice(view.staged()) + ", the floor is " + unitPrice(view.held()) + FROM_NEXT_MONTH + ", "
+                        + FORMAT.pct(view.stagedOverAverage()) + " of the average wage."
+                : "The dial moves the share: at " + unitPrice(view.held()) + " the floor is " + FORMAT.pct(view.stagedOverAverage()) + " of the average wage.";
+        return new FloorFigures(unitPrice(view.floor()) + set, floorCaption, FORMAT.pct(view.floorOverGoing()) + set, goingCaption, paidCaption, averageHead,
+                dialHead, wageKnobWords(view, moved), moves);
     }
 
     /** A sentence's first letter in capitals. */
@@ -4091,10 +4318,13 @@ final class PolicyScreen {
             parts.add(Segment.of(top, Palette.CONTROL));
         }
         List<Tick> ticks = new ArrayList<>();
-        ticks.add(new Tick(view.floorOverAverage(), Palette.TEXT_HEAD, 3, FORMAT.pct(view.floorOverAverage()),
-                "The floor: " + unitPrice(view.floor()) + " a month, " + FORMAT.pct(view.floorOverAverage()) + " of the average wage, " + moneyFull(view.averageWage())));
+        boolean dated = datesDiffer(view, view.floor(), view.heldNow()), stagedDated = datesDiffer(view, view.staged(), view.held());
+        ticks.add(new Tick(view.floorOverAverage(), Palette.TEXT_HEAD, 3, FORMAT.pct(view.floorOverAverage()) + (dated ? SET : ""),
+                "The floor" + (dated ? " as set" : "") + ": " + unitPrice(view.floor()) + " a month, " + FORMAT.pct(view.floorOverAverage()) + " of the average wage, "
+                        + unitPrice(view.averageWage()) + (dated ? "; " + unitPrice(view.heldNow()) + FROM_NEXT_MONTH : "")));
         if (moved) ticks.add(new Tick(view.stagedOverAverage(), Palette.ACCENT, 3, FORMAT.pct(view.stagedOverAverage()),
-                "The floor as staged: " + unitPrice(view.staged()) + " a month, " + FORMAT.pct(view.stagedOverAverage()) + " of the average wage"));
+                "The floor as staged: " + (stagedDated ? unitPrice(view.staged()) + SET + ", " + unitPrice(view.held()) + FROM_NEXT_MONTH : unitPrice(view.held()))
+                        + " a month, " + FORMAT.pct(view.stagedOverAverage()) + " of the average wage"));
         Set<String> shown = new HashSet<>();
         // The marked nations are named in the caption too, lowest first, so a name apartNames() cuts where it meets the floor's is never lost.
         List<String> marked = new ArrayList<>();
@@ -4107,7 +4337,7 @@ final class PolicyScreen {
             ticks.add(new Tick(n.kaitz(), Palette.TEXT_MUTED, 1, n.name() + " " + pct0(n.kaitz()),
                     n.name() + ": a minimum wage of " + pct0(n.kaitz()) + " of its average wage"));
         }
-        VBox c = card(cardHead(Icons.POPULATION, Palette.PEOPLE, "AGAINST THE AVERAGE WAGE · " + FORMAT.pct(view.floorOverAverage()), AVERAGE_INFO, null),
+        VBox c = card(cardHead(Icons.POPULATION, Palette.PEOPLE, floorFigures(view, moved, 0).averageHead(), AVERAGE_INFO, null),
                 segmentBar(parts, top, apartNames(ticks, top), 0, 10));
         if (low != null) {
             c.getChildren().add(Kept.scope("striped", () -> muted("Striped: " + view.nationsInBand() + " of the " + view.nations().size()
@@ -4252,7 +4482,7 @@ final class PolicyScreen {
         return bar;
     }
 
-    /** THE MINIMUM WAGE on its dial card: read in today's money, set in founding money (D6); the tie and who is paid it under the reading, the preview of the floor's own move beside the dial. */
+    /** THE MINIMUM WAGE on its dial card: read in today's money, set in founding money (D6); the tie and who is paid up to PINNED_TOLERANCE above it (FloorView.holdsWords()), the preview of the floor's own move beside the dial. */
     VBox floorCard(LabourMarket market, double floor, FloorView view, boolean moved) {
         Denomination denomination = ui.game.getDenomination();
         double unit = denomination.getUnit();
@@ -4270,32 +4500,66 @@ final class PolicyScreen {
         extras.add(Kept.scope("line", () -> wageLine(view, moved)));
         extras.add(Kept.scope("holds", () -> words(view.holdsWords(Money::unitPrice), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)));
         if (view.tie() == LabourMarket.FloorTie.AVERAGE_WAGE) {
-            extras.add(Kept.scope("moves", () -> muted("The dial moves the share: at " + unitPrice(view.staged()) + " the floor is "
-                    + FORMAT.pct(view.stagedOverAverage()) + " of the average wage.")));
+            extras.add(Kept.scope("moves", () -> muted(floorFigures(view, moved, floor).moves())));
         }
         return dialCard(new DialCard(Icons.STAFF, Palette.MONEY, "THE MINIMUM WAGE", info,
-                unitPrice(market.cashMinimumWage()) + " a month", sentence(floorTieWords(market)) + ".",
-                extras, ladder, want, floorEffects(), "Once wages have walked there, about a year.", FLOOR_CAVEAT,
+                floorFigures(view, moved, floor).dialHead(), sentence(floorTieWords(market)) + ".",
+                extras, ladder, want, floorEffects(), FLOOR_CAVEAT_SHORT, FLOOR_CAVEAT,
                 applyFoot("floor", "Set the floor to " + unitPrice(market.cashAt(want)), () -> ui.game.setMinimumWage(want))),
                 PANEL_DIAL, true);
     }
 
-    /** The floor's effects at any value of its thumb (pure: the probe reads them): the floor's own move only, each from FloorView at that value. */
+    /**
+     * The floor's effects at any value of its thumb (pure: the probe reads them): the floor's own move only, each from FloorView at that value. Next month first
+     * (WGB1, REV-WGB1): the floor as the month sets it when the tie to the average wage strikes another figure, the people paid under it today and what they
+     * are paid next month, FloorView's one line on those whose wages rise past it or toward it on their own, those paid over it today whose wages fall to it;
+     * then the payroll next month and in about a year, once wages have walked there.
+     */
     DoubleFunction<List<Effect>> floorEffects() {
-        double payroll = PolicyPreview.cityPayroll(ui.game);
+        return floorEffects(ui.game);
+    }
+
+    /** ...for any city (REV-WGB1: PolicyPreviewCheck reads the rows on its own fixtures, through PolicyBench.floorRows()). Pure. */
+    static DoubleFunction<List<Effect>> floorEffects(Game game) {
+        double payroll = PolicyPreview.cityPayroll(game);
         return v -> {
-            FloorView at = FloorView.of(ui.game, v);
-            return List.of(
-                    Effect.of("The floor, in today's money", at.floor(), at.staged(), Money::unitPrice).delta(PolicyScreen::unitPriceMove),
-                    Effect.of("Workers lifted", 0, at.lifted(), x -> x > 0 ? people(x) + " · " + FORMAT.pct(at.liftedShare()) : "0")
-                            .info("The people in the jobs whose wage heads for a different level at this floor: the wages under it. Everyone else's is unchanged."),
-                    Effect.of("Their pay", at.liftedPayNow(), at.liftedPayThen(), Money::unitPrice)
-                            .delta(PolicyScreen::unitPriceMove),
-                    Effect.of("The payroll, a month", at.payrollNow(), at.payrollThen(), PolicyScreen::amount)
-                            .delta(PolicyScreen::moneyMove).info("The city's wage bill a month once wages have walked to the floor as staged, less what it is at the floor in force."),
-                    Effect.of("Everyone above it", 0, 0, x -> "unchanged"),
-                    Effect.of("The city's own payroll", payroll, PolicyPreview.cityPayrollAt(ui.game, v), PolicyScreen::amount)
-                            .delta(PolicyScreen::moneyMove).info("The teachers, the doctors and nurses and the researchers in the posts its research grants buy."));
+            FloorView at = FloorView.of(game, v);
+            boolean raised = !(at.floorNextThen() < at.floorNextNow());
+            List<Effect> rows = new ArrayList<>();
+            // REV-WGB1: the floors as the dial holds them (FloorView.held(), heldNow()): under the tie a dial past 70% of the average reads 70% of it.
+            rows.add(Effect.of("The floor, in today's money", at.heldNow(), at.held(), Money::unitPrice).delta(PolicyScreen::unitPriceMove));
+            String tie = at.tieWords(Money::unitPrice);
+            if (tie != null) rows.add(Effect.of(tie, 0, 0, x -> ""));
+            // REV-WGB1: two settings the month strikes at the same floor (under the tie, a dial at $40 applied and $60 staged on a $40 average: $28 both)
+            // move nobody's pay, so the card says unchanged rather than a count of 0 of those paid under it.
+            boolean same = at.nextUnchanged();
+            if (same) {
+                rows.add(Effect.of("Workers paid under the floor", 0, 0, x -> "unchanged")
+                        .info("Both settings give the same floor next month, so the same people are paid under it today and their pay next month does not move."));
+            }
+            if (!same) rows.add(Effect.of(raised ? "Workers paid under the new floor today" : "Workers paid less next month", 0, at.liftedNext(),
+                            x -> x > 0 ? people(x) + " · " + FORMAT.pct(at.ofFilled(x)) : "0")
+                    .info(raised ? "The people paid less than the new floor today. From next month they are paid at least the floor; "
+                            + "those whose wages rise past it on their own are paid more."
+                            : "The people the floor in force keeps at the floor: next month, at the floor as staged, they are paid less."));
+            if (!same) rows.add(Effect.of("Their pay next month", at.liftedPayToday(), at.liftedPayNext(), Money::unitPrice)
+                    .delta(PolicyScreen::unitPriceMove).info("What they are paid today, and next month at the floor as staged."));
+            String anyway = at.anywayWords(Money::unitPrice);
+            if (anyway != null && !same) rows.add(Effect.of(anyway, 0, 0, x -> ""));
+            boolean falling = !same && Math.round(at.fallingNext()) >= 1;
+            if (falling) {
+                rows.add(Effect.of("Kept at the floor as their wages fall", 0, at.fallingNext(), x -> x > 0 ? people(x) + " · " + FORMAT.pct(at.ofFilled(x)) : "0")
+                        .info("People paid more than the new floor today whose wages are falling: from next month they are paid the floor, "
+                                + "where the market alone would pay them less."));
+            }
+            rows.add(Effect.of("The payroll, next month", at.payrollNextNow(), at.payrollNextThen(), PolicyScreen::amount)
+                    .delta(PolicyScreen::moneyMove).info("The city's wage bill next month at the floor as staged, against next month's at the floor in force."));
+            rows.add(Effect.of("The payroll, in about a year", at.payrollNow(), at.payrollThen(), PolicyScreen::amount)
+                    .delta(PolicyScreen::moneyMove).info("The city's wage bill a month once wages have settled at the floor as staged, less what it is at the floor in force."));
+            rows.add(Effect.of(falling ? "Everyone else above it" : "Everyone above it", 0, 0, x -> "unchanged"));
+            rows.add(Effect.of("The city's own payroll", payroll, PolicyPreview.cityPayrollAt(game, v), PolicyScreen::amount)
+                    .delta(PolicyScreen::moneyMove).info("The teachers, the doctors and nurses and the researchers in the posts its research grants buy."));
+            return rows;
         };
     }
 

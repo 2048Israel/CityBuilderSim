@@ -1090,6 +1090,15 @@ public class AuctionCheck {
         assertTrue("...still known to have come up short, and carrying the auction that would have been", tiny.isShort() && tiny.auction().ask().face() > 0);
         assertTrue("...with the reason in its summary", tiny.summary().contains("under the smallest deal worth arranging"));
         out.println("   " + tiny.summary().replace('\n', ' '));
+        // REV-WGB1: a tiny sale of paper that may be called keeps its call terms on the quote, so the offer card's credit line sets its stop against the
+        // same callable paper with nothing asked (Game.rateAskingNothing() adds the call); the quote dropped them, and the line set ordinary paper against a callable stop.
+        DebtQuote callTiny = city.quoteLongBond(huge, 20, 100 * PriceLevel.FACTOR, Auction.Cap.DEFAULT, true);
+        assertTrue("fixture: with the buyers drained, a callable 20-year bond asked for as much is a tiny sale too",
+                callTiny.isEmpty() && callTiny.auction() != null && callTiny.auction().sold() > 0);
+        Auction.Ask callAsk = callTiny.auction().ask();
+        assertTrue("...its quote keeps the call (callable, a first call month), and the credit line's baseline carries the call's cost over the same bullet's fair yield",
+                callTiny.callable() && callTiny.firstCallMonth() >= 0
+                        && city.rateAskingNothing(callTiny) > city.getDebtManager().fairYield(callAsk.kind(), callAsk.months(), 0));
         int debtsNow = ledger.getDebt().size(), salesNow = ledger.auctionSales();
         double cashNow = city.getCash();
         String said = city.handleTBillLogic(huge, 6, 100 * PriceLevel.FACTOR);
