@@ -276,11 +276,26 @@ final class ReformDials {
     }
 
     private static void checkUnitLimit(Game game, KeptBench bench, double factor, Grid fuel) {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 2; i++) {
             boolean reformed = game.reformCurrencyForTest(factor);
             check("the unit limit fixture completes reform " + (i + 2), reformed);
             if (!reformed) return;
         }
+        // The village has no settled CPI basket yet. Price a basket through its settling period.
+        PriceIndex cpi = game.getPriceIndex();
+        double price = game.getDenomination().money(1);
+        double spending = game.getDenomination().money(100);
+        for (int month = 0; month < PriceIndex.SETTLING_MONTHS; month++) {
+            cpi.takeMonth(price, price, spending, spending, month);
+        }
+        double raisedPrice = price * Denomination.UNLOCK_AT * 1.2;
+        cpi.takeMonth(raisedPrice, raisedPrice, spending, spending, PriceIndex.SETTLING_MONTHS);
+        check("high CPI unlocks reform below the unit limit",
+                cpi.isBased() && cpi.getIndex() >= Denomination.UNLOCK_AT && game.canReformCurrency(),
+                String.valueOf(cpi.getIndex()));
+        boolean reformed = game.reformCurrency(factor);
+        check("the regular reform reaches the last permitted unit", reformed);
+
         double unit = game.getDenomination().getUnit();
         check("the fixture reaches the currency unit limit", unit == Denomination.MAX_UNIT);
         if (unit != Denomination.MAX_UNIT) return;
@@ -331,16 +346,15 @@ final class ReformDials {
         checkHistory(history, count, DecisionLog.TAX,
                 "Fuel duty to " + formats.amount(limitFuel.at(3), own) + " a litre at founding prices");
 
-        PriceIndex cpi = game.getPriceIndex();
-        double[] prices = cpi.toSaveArray();
-        int seen = (int) Math.round(prices[MoneyPagesCheck.MONTHS_SEEN]);
-        prices[MoneyPagesCheck.YEAR + Math.floorMod(seen - 1, PriceIndex.WINDOW)] = Denomination.UNLOCK_AT * 1.2;
-        cpi.restore(prices);
+        check("prices remain above the reform threshold at the maximum unit",
+                cpi.getIndex() >= Denomination.UNLOCK_AT, String.valueOf(cpi.getIndex()));
+        check("the model refuses another reform at the maximum unit",
+                !game.canReformCurrency() && !game.reformCurrency(Denomination.FACTORS[0]));
         fresh(bench, bench.central("Currency reform", KeptBench.CENTRAL_DIALS));
-        check("with prices high enough, the unit limit blocks reform in the model and on the card",
-                cpi.getIndex() >= Denomination.UNLOCK_AT && !game.canReformCurrency()
-                        && !game.reformCurrency(Denomination.FACTORS[0])
-                        && MoneyWordsCheck.pageWords(bench).contains("The currency unit has reached its maximum. Further reform is unavailable."));
+        Set<String> words = MoneyWordsCheck.pageWords(bench);
+        check("the reform card gives the unit limit as the reason",
+                words.contains("The currency unit has reached its maximum. Further reform is unavailable."),
+                words.stream().filter(w -> w.startsWith("Not yet:") || w.startsWith("The currency unit")).toList().toString());
 
         double face = game.getDenomination().money(500_000);
         game.getDebtManager().getDebt().add(new LongTermBond(face, 120, game.getMonth(), .05));
