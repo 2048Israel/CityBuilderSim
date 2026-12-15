@@ -7,7 +7,7 @@
 
 **Uses:** [Currency](Currency.md) (3), [Formats](Formats.md) (2)
 
-**Used by (16):** [Agriculture](Agriculture.md), [AutoBuilder](AutoBuilder.md), [Bank](Bank.md), [BusinessInvestment](BusinessInvestment.md), [DataSave](DataSave.md), [DecisionLog](DecisionLog.md), [EquipmentFit](EquipmentFit.md), [FoodProcessing](FoodProcessing.md), [Game](Game.md), [Inbox](Inbox.md), [Manufacturing](Manufacturing.md), [Mortgage](Mortgage.md), [Notice](Notice.md), [ProcessingSector](ProcessingSector.md), [Refining](Refining.md), [SpreadPlanner](SpreadPlanner.md)
+**Used by (18):** [Agriculture](Agriculture.md), [AutoBuilder](AutoBuilder.md), [Bank](Bank.md), [BuildCardCheck](BuildCardCheck.md), [BusinessInvestment](BusinessInvestment.md), [DataSave](DataSave.md), [DecisionLog](DecisionLog.md), [EquipmentFit](EquipmentFit.md), [ExtractionSector](ExtractionSector.md), [FoodProcessing](FoodProcessing.md), [Game](Game.md), [Inbox](Inbox.md), [Manufacturing](Manufacturing.md), [Mortgage](Mortgage.md), [Notice](Notice.md), [ProcessingSector](ProcessingSector.md), [Refining](Refining.md), [SpreadPlanner](SpreadPlanner.md)
 
 ## Enum constants
 

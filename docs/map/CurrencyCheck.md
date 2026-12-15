@@ -1,4 +1,4 @@
-# CurrencyCheck.java - 1,436 lines · 34 methods · 10 constants · harnesses
+# CurrencyCheck.java - 1,611 lines · 45 methods · 10 constants · harnesses
 
 `ham/citybuildersim/CurrencyCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -62,9 +62,9 @@
 >      declares nothing for the defence, the remittance is the month's
 >      profit, and equity less the vault is what the bank owes; a save keeps
 >      the sale and the equity line. And every month Game hands the currency
-> ... (30 more lines in the source)
+> ... (31 more lines in the source)
 
-**Uses:** [ForeignAccounts](ForeignAccounts.md) (61), [Currency](Currency.md) (33), [Game](Game.md) (29), [DecisionLog](DecisionLog.md) (23), [DebtManager](DebtManager.md) (16), [ForeignCheck](ForeignCheck.md) (12), [Formats](Formats.md) (8), [KeptBench](KeptBench.md) (8), [CapitalFlows](CapitalFlows.md) (7), [CentralBank](CentralBank.md) (6), [GameFiles](GameFiles.md) (5), [Founding](Founding.md) (5), [PriceIndex](PriceIndex.md) (5), [MoneyAudit](MoneyAudit.md) (4), [PriceLevel](PriceLevel.md) (4), [TempDirs](TempDirs.md) (3), [Debt](Debt.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [PegAnchorCheck](PegAnchorCheck.md) (1), [TreasuryJournal](TreasuryJournal.md) (1), [Sector](Sector.md) (1), [JobType](JobType.md) (1), [Sectors](Sectors.md) (1)
+**Uses:** [ForeignAccounts](ForeignAccounts.md) (61), [Currency](Currency.md) (41), [Game](Game.md) (40), [DecisionLog](DecisionLog.md) (23), [DebtManager](DebtManager.md) (16), [ForeignCheck](ForeignCheck.md) (13), [SpreadPlanner](SpreadPlanner.md) (11), [Formats](Formats.md) (8), [KeptBench](KeptBench.md) (8), [CapitalFlows](CapitalFlows.md) (7), [Good](Good.md) (7), [CentralBank](CentralBank.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (6), [BusinessInvestment](BusinessInvestment.md) (6), [GameFiles](GameFiles.md) (5), [Founding](Founding.md) (5), [PriceIndex](PriceIndex.md) (5), [MoneyAudit](MoneyAudit.md) (4), [PriceLevel](PriceLevel.md) (4), [Forestry](Forestry.md) (4), [TempDirs](TempDirs.md) (3), [Resource](Resource.md) (3), [Debt](Debt.md) (2), [CoalMining](CoalMining.md) (2), [ExtractionSector](ExtractionSector.md) (2), [Refining](Refining.md) (2), [PegAnchorCheck](PegAnchorCheck.md) (1), [TreasuryJournal](TreasuryJournal.md) (1), [Sector](Sector.md) (1), [JobType](JobType.md) (1)... and 7 more
 
 **Used by (6):** [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [ExchangeRateCheck](ExchangeRateCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [ForeignCheck](ForeignCheck.md), [InterventionCheck](InterventionCheck.md), [VaultMoneysCheck](VaultMoneysCheck.md)
 
@@ -72,118 +72,130 @@
 
 | line | section |
 |---:|---|
-| 178 | 1. the real rate holds a level; inflation arrives through parity's trend |
-| 252 | 2. inflation moves the rate with parity's trend, and no further |
-| 294 | 3. the defence spends |
-| 515 | 4. the dollars it sells are capital, not money destroyed |
-| 819 | 5. the stops are gone |
-| 898 | 6. the currency's guards are a billion either way |
-| 1111 | 7. the city's one sign, and a foreign mark that is never it |
-| 1168 | 8. what a city keeps is written in its own money, whichever city the window shows (REV-UX8) |
+| 192 | 1. the real rate holds a level; inflation arrives through parity's trend |
+| 266 | 2. inflation moves the rate with parity's trend, and no further |
+| 308 | 3. the defence spends |
+| 529 | 4. the dollars it sells are capital, not money destroyed |
+| 833 | 5. the stops are gone |
+| 912 | 6. the currency's guards are a billion either way |
+| 1125 | 7. the city's one sign, and a foreign mark that is never it |
+| 1182 | 8. what a city keeps is written in its own money, whichever city the window shows (REV-UX8) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 123 | `CurrencyCheck.OLD_DIAL_STOP` | `.25` | The dial's stop until 0.7.2, for the assertion that it is gone. |
-| 126 | `CurrencyCheck.OLD_SPREAD_STOP` | `.06` | The hot money's old stop, likewise: six points. |
-| 129 | `CurrencyCheck.OLD_MAX_RATE` | `100` | The currency's guard above until 0.7.3, a hundred local dollars to one of theirs - for the assertions that a rate goes past it. |
-| 132 | `CurrencyCheck.OLD_MIN_RATE` | `.01` | ...and below, a hundredth. |
-| 145 | `CurrencyCheck.TRADING_MONTHS` | `24 + 12` | The months a fixture trades before its test month: 24, the currency's settling months until XR1, and a year more for the trailing figures to settle. |
-| 518 | `CurrencyCheck.WARM_MONTHS` | `12` | FS10: the months the real town of section 4 is played as it always was (its trade, its trailing output and its first year of a vault) before the month that is set up for the defence. |
-| 521 | `CurrencyCheck.FALL_PLACED` | `8 * ForeignAccounts.MARKET_SIGMA` | ...and how far under the rate the last reprice's shadow is put (logs): eight of the market's monthly swings, more than the float's news in one month can take back, so the fall the lean reads does not hang on the seede... |
-| 524 | `CurrencyCheck.SHADOW_SLOT` | `78, HELD_SLOT = 79` | ForeignAccounts.toSaveArray()'s slots for the log of the last reprice's shadow rate and whether that reprice held the rate away from it (restore() reads them so; ExchangeRateCheck's SHADOW_SLOT and HELD_SLOT). |
-| 779 | `CurrencyCheck.Before.broken` | `new int [ 5 ]` |  |
-| 954 | `CurrencyCheck.HISTORY_CENT` | `.006` | The history keeps a month's figure to the cent, so a sum of its months is read to within half a cent of each. |
+| 137 | `CurrencyCheck.OLD_DIAL_STOP` | `.25` | The dial's stop until 0.7.2, for the assertion that it is gone. |
+| 140 | `CurrencyCheck.OLD_SPREAD_STOP` | `.06` | The hot money's old stop, likewise: six points. |
+| 143 | `CurrencyCheck.OLD_MAX_RATE` | `100` | The currency's guard above until 0.7.3, a hundred local dollars to one of theirs - for the assertions that a rate goes past it. |
+| 146 | `CurrencyCheck.OLD_MIN_RATE` | `.01` | ...and below, a hundredth. |
+| 159 | `CurrencyCheck.TRADING_MONTHS` | `24 + 12` | The months a fixture trades before its test month: 24, the currency's settling months until XR1, and a year more for the trailing figures to settle. |
+| 532 | `CurrencyCheck.WARM_MONTHS` | `12` | FS10: the months the real town of section 4 is played as it always was (its trade, its trailing output and its first year of a vault) before the month that is set up for the defence. |
+| 535 | `CurrencyCheck.FALL_PLACED` | `8 * ForeignAccounts.MARKET_SIGMA` | ...and how far under the rate the last reprice's shadow is put (logs): eight of the market's monthly swings, more than the float's news in one month can take back, so the fall the lean reads does not hang on the seede... |
+| 538 | `CurrencyCheck.SHADOW_SLOT` | `78, HELD_SLOT = 79` | ForeignAccounts.toSaveArray()'s slots for the log of the last reprice's shadow rate and whether that reprice held the rate away from it (restore() reads them so; ExchangeRateCheck's SHADOW_SLOT and HELD_SLOT). |
+| 793 | `CurrencyCheck.Before.broken` | `new int [ 5 ]` |  |
+| 968 | `CurrencyCheck.HISTORY_CENT` | `.006` | The history keeps a month's figure to the cent, so a sum of its months is read to within half a cent of each. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 103 | `static int fails` |  |
-| 104 | `static PrintStream out` |  |
-| 105 | `static PrintStream quiet` |  |
-| 780 | `final double m0, equity, notVault, remittance, loss` |  |
+| 117 | `static int fails` |  |
+| 118 | `static PrintStream out` |  |
+| 119 | `static PrintStream quiet` |  |
+| 794 | `final double m0, equity, notVault, remittance, loss` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 101 | 1336 | **type** `public class CurrencyCheck` | Proves the currency under a central bank (0.7.2): the rate answers to the real rate, the vault is spent defending it, and the dial and the carry appetite have lost their stops. |
-| 107 | 4 | `static void assertTrue(String label, boolean ok)` |  |
-| 112 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
-| 135 | 8 | `static MoneyAudit.Result month(double exports, double imports, double capitalIn, double capitalOut)` | A synthetic month: the trade and the financial account are all takeMonth() reads. |
-| 148 | 7 | `static ForeignAccounts settled(double exports, double imports, double gdp)` | A currency that has traded the same month, over and over, for TRADING_MONTHS: its market quiet (a bare ForeignAccounts is unseeded) and not yet repriced. |
-| 157 | 3 | `static double lift(ForeignAccounts fx)` | What a sale of what the defence fetched lifts the D$ by, in logs (ForeignAccounts, THE FLOAT, step 7): the interventions' rule (INTERVENTION_IMPACT x the local money over a year of the GDP the model weighs it against,... |
-| 161 | 16 | `public static void main(String[] args) throws Exception` |  |
+| 115 | 1497 | **type** `public class CurrencyCheck` | Proves the currency under a central bank (0.7.2): the rate answers to the real rate, the vault is spent defending it, and the dial and the carry appetite have lost their stops. |
+| 121 | 4 | `static void assertTrue(String label, boolean ok)` |  |
+| 126 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
+| 149 | 8 | `static MoneyAudit.Result month(double exports, double imports, double capitalIn, double capitalOut)` | A synthetic month: the trade and the financial account are all takeMonth() reads. |
+| 162 | 7 | `static ForeignAccounts settled(double exports, double imports, double gdp)` | A currency that has traded the same month, over and over, for TRADING_MONTHS: its market quiet (a bare ForeignAccounts is unseeded) and not yet repriced. |
+| 171 | 3 | `static double lift(ForeignAccounts fx)` | What a sale of what the defence fetched lifts the D$ by, in logs (ForeignAccounts, THE FLOAT, step 7): the interventions' rule (INTERVENTION_IMPACT x the local money over a year of the GDP the model weighs it against,... |
+| 175 | 16 | `public static void main(String[] args) throws Exception` |  |
 
-### 1. the real rate holds a level; inflation arrives through parity's trend (lines 178-251)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 179 | 72 | `static void realRate()` |  |
-
-### 2. inflation moves the rate with parity's trend, and no further (lines 252-293)
+### 1. the real rate holds a level; inflation arrives through parity's trend (lines 192-265)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 253 | 40 | `static void spiral()` |  |
+| 193 | 72 | `static void realRate()` |  |
 
-### 3. the defence spends (lines 294-514)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 301 | 4 | `static ForeignAccounts defended(double exports, double imports, double gdp, double vaultUsd, double capitalOut)` | A currency past settling on a trailing deficit, a vault of this many dollars bought at 1.00, and then the month under test: the same trade and this much capital leaving. |
-| 307 | 14 | `static ForeignAccounts defended(double exports, double imports, double gdp, double vaultUsd, double capitalOut, double settling...` | ...and, when `settlingOut` is more than nothing, that much capital leaving every month of the settling too: a chronic deficit, so the trailing balance is the month's own. |
-| 323 | 3 | `static double need(double absorption, double fall, double gdpTrailing, double rate)` | The dollars it takes to take back `absorption` of a fall of `fall` (logs) at INTERVENTION_IMPACT, on a GDP and a rate (ForeignAccounts, THE FLOAT, step 7): the need. |
-| 328 | 4 | `static double expectedSale(double absorption, double fall, double gdpTrailing, double rate, double deficitUsd, double vaultUsd)` | What the lean sells in a month the D$ would fall by `fall`: the need, at most absorption() x the month's deficit, at most the vault; nothing on a rise or with no deficit. |
-| 340 | 7 | `static double firstFall(ForeignAccounts fx, double gap)` | The fall the FIRST reprice of a fixture from defended() makes, from its figures alone (the rate at 1.00, nothing repriced before, the market quiet, parity at 1): the gated gap, balance and cover levels reached in one ... |
-| 348 | 166 | `static void defence()` |  |
-
-### 4. the dollars it sells are capital, not money destroyed (lines 515-818)
+### 2. inflation moves the rate with parity's trend, and no further (lines 266-307)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 531 | 8 | `static void shadowUnder(ForeignAccounts fx, double gap)` | The last reprice's shadow put this log gap UNDER the rate, through the saved array put back with that slot changed (as ExchangeRateCheck.setTheShadowGap does for a peg's): the month's fall is struck from where the sha... |
-| 541 | 7 | `static void hotMoneyPlaced(Game g, double stock)` | The city's hot money placed by name up to this stock (CapitalFlows.placeArrivalForTest, as InterestAbroadCheck.setHotStock and CurrencyRegimeCheck.placeHotMoney place it), and the bank that funds it moved as Game move... |
-| 549 | 223 | `static void capital() throws Exception` |  |
-| 778 | 40 | **type** `static final class Before` | The central bank and the vault as a month opened, and the five claims section 4 holds each month against them. |
-| 782 | 7 | `Before(CentralBank cb)` _(in CurrencyCheck.Before)_ |  |
-| 790 | 27 | `void monthHeld(Game city, String named)` _(in CurrencyCheck.Before)_ |  |
+| 267 | 40 | `static void spiral()` |  |
 
-### 5. the stops are gone (lines 819-897)
+### 3. the defence spends (lines 308-528)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 820 | 77 | `static void uncapped() throws Exception` |  |
+| 315 | 4 | `static ForeignAccounts defended(double exports, double imports, double gdp, double vaultUsd, double capitalOut)` | A currency past settling on a trailing deficit, a vault of this many dollars bought at 1.00, and then the month under test: the same trade and this much capital leaving. |
+| 321 | 14 | `static ForeignAccounts defended(double exports, double imports, double gdp, double vaultUsd, double capitalOut, double settling...` | ...and, when `settlingOut` is more than nothing, that much capital leaving every month of the settling too: a chronic deficit, so the trailing balance is the month's own. |
+| 337 | 3 | `static double need(double absorption, double fall, double gdpTrailing, double rate)` | The dollars it takes to take back `absorption` of a fall of `fall` (logs) at INTERVENTION_IMPACT, on a GDP and a rate (ForeignAccounts, THE FLOAT, step 7): the need. |
+| 342 | 4 | `static double expectedSale(double absorption, double fall, double gdpTrailing, double rate, double deficitUsd, double vaultUsd)` | What the lean sells in a month the D$ would fall by `fall`: the need, at most absorption() x the month's deficit, at most the vault; nothing on a rise or with no deficit. |
+| 354 | 7 | `static double firstFall(ForeignAccounts fx, double gap)` | The fall the FIRST reprice of a fixture from defended() makes, from its figures alone (the rate at 1.00, nothing repriced before, the market quiet, parity at 1): the gated gap, balance and cover levels reached in one ... |
+| 362 | 166 | `static void defence()` |  |
 
-### 6. the currency's guards are a billion either way (lines 898-1110)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 901 | 7 | `static ForeignAccounts at(double rate)` | A settled currency, trade in balance and the vault empty, put at this rate the way a save would put it. |
-| 910 | 3 | `static void month(ForeignAccounts fx, double parityLevel, double realGap)` | One month of it: the same balanced trade, the city's price level at this (so parity at it, in founding money), and this real gap, repriced. |
-| 915 | 6 | `static void month(ForeignAccounts fx, double parityLevel, double realGap, double unit)` | ...in a unit this many of the founding's: the trade and the output are money, and a reform divides them. |
-| 923 | 5 | `static int foreignPieces(DebtManager books)` | How many pieces the ledger carries in a foreign money. |
-| 930 | 19 | `static Game dollarCity() throws Exception` | A real city (as section 4 builds one) that owes one US$ bond, sold through Game.handleForeignLogic() as the player's Borrow abroad sells it: its books opened on what the sale raised, the piece valued at the rate of th... |
-| 951 | 1 | **type** `record Month(double start, double end, double booked, double expected, double unlearned)` | One real month of a city's: the rate it began on, the rate it ended on, the line it booked, and the line the pieces say it should be. |
-| 962 | 19 | `static Month extremeMonth(Game city, double start)` | The city's currency put at {@code start} the way a save puts it (its debt told the same rate, as the load path does: the pieces were last valued where the currency stood), one whole month played, and then read: the bo... |
-| 982 | 128 | `static void unguarded() throws Exception` |  |
-
-### 7. the city's one sign, and a foreign mark that is never it (lines 1111-1167)
+### 4. the dollars it sells are capital, not money destroyed (lines 529-832)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1112 | 55 | `static void theSign()` |  |
+| 545 | 8 | `static void shadowUnder(ForeignAccounts fx, double gap)` | The last reprice's shadow put this log gap UNDER the rate, through the saved array put back with that slot changed (as ExchangeRateCheck.setTheShadowGap does for a peg's): the month's fall is struck from where the sha... |
+| 555 | 7 | `static void hotMoneyPlaced(Game g, double stock)` | The city's hot money placed by name up to this stock (CapitalFlows.placeArrivalForTest, as InterestAbroadCheck.setHotStock and CurrencyRegimeCheck.placeHotMoney place it), and the bank that funds it moved as Game move... |
+| 563 | 223 | `static void capital() throws Exception` |  |
+| 792 | 40 | **type** `static final class Before` | The central bank and the vault as a month opened, and the five claims section 4 holds each month against them. |
+| 796 | 7 | `Before(CentralBank cb)` _(in CurrencyCheck.Before)_ |  |
+| 804 | 27 | `void monthHeld(Game city, String named)` _(in CurrencyCheck.Before)_ |  |
 
-### 8. what a city keeps is written in its own money, whichever city the window shows (REV-UX8) (lines 1168-1436)
+### 5. the stops are gone (lines 833-911)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1171 | 10 | `static Game cityOf(String label, Currency money)` | A founded city of this money with the euro's rate this month, homes and shops, and cash for a plot. |
-| 1183 | 7 | `static java.util.List<String> keptBy(Game g)` | Every line the city keeps in words but a plot's receipt, whose sellers are paid in theirs: its decisions, its treasury's lines, its investors' words. |
-| 1192 | 5 | `static String lastOf(Game g, String kind, String words)` | The last decision of this kind in the city that holds these words; nothing when none does. |
-| 1199 | 15 | `static void decide(Game g, Currency shown)` | The player's decisions in one city with the other on the window, and a month of it. |
-| 1215 | 91 | `static void twoCities()` |  |
-| 1308 | 128 | `static void reformedDecisions(Game north, Game south)` | Reforms the city whose suffix money is off screen, and loads its actual decisions from slot 10. |
+| 834 | 77 | `static void uncapped() throws Exception` |  |
+
+### 6. the currency's guards are a billion either way (lines 912-1124)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 915 | 7 | `static ForeignAccounts at(double rate)` | A settled currency, trade in balance and the vault empty, put at this rate the way a save would put it. |
+| 924 | 3 | `static void month(ForeignAccounts fx, double parityLevel, double realGap)` | One month of it: the same balanced trade, the city's price level at this (so parity at it, in founding money), and this real gap, repriced. |
+| 929 | 6 | `static void month(ForeignAccounts fx, double parityLevel, double realGap, double unit)` | ...in a unit this many of the founding's: the trade and the output are money, and a reform divides them. |
+| 937 | 5 | `static int foreignPieces(DebtManager books)` | How many pieces the ledger carries in a foreign money. |
+| 944 | 19 | `static Game dollarCity() throws Exception` | A real city (as section 4 builds one) that owes one US$ bond, sold through Game.handleForeignLogic() as the player's Borrow abroad sells it: its books opened on what the sale raised, the piece valued at the rate of th... |
+| 965 | 1 | **type** `record Month(double start, double end, double booked, double expected, double unlearned)` | One real month of a city's: the rate it began on, the rate it ended on, the line it booked, and the line the pieces say it should be. |
+| 976 | 19 | `static Month extremeMonth(Game city, double start)` | The city's currency put at {@code start} the way a save puts it (its debt told the same rate, as the load path does: the pieces were last valued where the currency stood), one whole month played, and then read: the bo... |
+| 996 | 128 | `static void unguarded() throws Exception` |  |
+
+### 7. the city's one sign, and a foreign mark that is never it (lines 1125-1181)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1126 | 55 | `static void theSign()` |  |
+
+### 8. what a city keeps is written in its own money, whichever city the window shows (REV-UX8) (lines 1182-1611)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1185 | 10 | `static Game cityOf(String label, Currency money)` | A founded city of this money with the euro's rate this month, homes and shops, and cash for a plot. |
+| 1197 | 7 | `static java.util.List<String> keptBy(Game g)` | Every line the city keeps in words but a plot's receipt, whose sellers are paid in theirs: its decisions, its treasury's lines, its investors' words. |
+| 1206 | 5 | `static String lastOf(Game g, String kind, String words)` | The last decision of this kind in the city that holds these words; nothing when none does. |
+| 1213 | 15 | `static void decide(Game g, Currency shown)` | The player's decisions in one city with the other on the window, and a month of it. |
+| 1229 | 91 | `static void twoCities() throws ReflectiveOperationException, IOException` |  |
+| 1322 | 132 | `static void reformedDecisions(Game north, Game south) throws ReflectiveOperationException, IOException` | Reforms the city whose suffix money is off screen, and loads its actual decisions from slot 10. |
+| 1455 | 1 | **type** `private record InvestmentHold(String slot, String before, String after)` |  |
+| 1458 | 26 | `private static List<InvestmentHold> investmentHolds(Game city, double factor) throws ReflectiveOperationException` | File the planners' money refusals through the same path as the monthly investors. |
+| 1485 | 20 | `private static void extractionHolds(Game city, ExtractionSector sector, BuildingsTemplate building, Good product, double factor...` |  |
+| 1506 | 5 | `private static void setQuote(Game city, Good good, double quote)` |  |
+| 1512 | 13 | `private static InvestmentHold fileExtractionHold(Game city, ExtractionSector sector, SpreadPlanner.Candidate candidate, String ...` |  |
+| 1526 | 25 | `private static void nestedHolds(Game city, double factor, Method consider, List<InvestmentHold> holds) throws ReflectiveOperati...` |  |
+| 1552 | 17 | `private static void fileNestedLoss(Game city, Method consider, BusinessInvestment.Decision decision, SpreadPlanner.Candidate ca...` |  |
+| 1570 | 7 | `private static void fileHold(Game city, Method consider, BusinessInvestment.Decision decision, InvestmentHold hold, boolean mon...` |  |
+| 1578 | 11 | `private static String holdWords(SpreadPlanner.Candidate candidate, double hurdle, SpreadPlanner planner, Currency own, double f...` |  |
+| 1590 | 3 | `private static String lossWords(String name, double earns, Currency own, double factor)` |  |
+| 1594 | 7 | `private static void checkHolds(Game city, List<InvestmentHold> holds, String stage)` |  |
+| 1603 | 8 | `private static void checkSavedWords(Path file) throws IOException` | No rendered local amounts or MoneyText.Writer tokens belong in the saved JSON. |
 

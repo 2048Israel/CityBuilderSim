@@ -1,4 +1,4 @@
-# SpreadPlanner.java - 898 lines · 76 methods · 10 constants · sectors
+# SpreadPlanner.java - 892 lines · 75 methods · 10 constants · sectors
 
 `ham/citybuildersim/sectors/SpreadPlanner.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -64,9 +64,9 @@
 >      the last one standing earned below nothing in the month or over its
 > ... (10 more lines in the source)
 
-**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (29), [Good](Good.md) (14), [NewUnit](NewUnit.md) (12), [BusinessInvestment](BusinessInvestment.md) (9), [MoneyText](MoneyText.md) (9), [Sector](Sector.md) (7), [GoodsMarket](GoodsMarket.md) (6), [Game](Game.md) (6), [Refining](Refining.md) (2), [Freight](Freight.md) (1), [Markets](Markets.md) (1), [PowerDraw](PowerDraw.md) (1), [OldMetal](OldMetal.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1)
+**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (27), [Good](Good.md) (14), [NewUnit](NewUnit.md) (12), [BusinessInvestment](BusinessInvestment.md) (9), [MoneyText](MoneyText.md) (9), [Sector](Sector.md) (7), [GoodsMarket](GoodsMarket.md) (6), [Game](Game.md) (6), [Refining](Refining.md) (2), [Freight](Freight.md) (1), [Markets](Markets.md) (1), [PowerDraw](PowerDraw.md) (1), [OldMetal](OldMetal.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1)
 
-**Used by (49):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [Automotive](Automotive.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [CarCheck](CarCheck.md), [CementConcreteCheck](CementConcreteCheck.md), [CoalMining](CoalMining.md), [CoalMiningCheck](CoalMiningCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefining](CopperRefining.md), [CopperRefiningCheck](CopperRefiningCheck.md), [EquipmentCheck](EquipmentCheck.md), [EquipmentFit](EquipmentFit.md), [ExtractionSector](ExtractionSector.md), [FittingCheck](FittingCheck.md), [ForestryCheck](ForestryCheck.md), [Game](Game.md), [HaulageCheck](HaulageCheck.md), [HeavyIndustry](HeavyIndustry.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [IndustryPicture](IndustryPicture.md), [IndustryView](IndustryView.md), [IndustryViewCheck](IndustryViewCheck.md), [LicenceFees](LicenceFees.md), [LicenceFeesCheck](LicenceFeesCheck.md), [LongPlaytest](LongPlaytest.md), [Manufacturing](Manufacturing.md), [MaterialsCheck](MaterialsCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [NewUnitCheck](NewUnitCheck.md), [OilCheck](OilCheck.md), [OilView](OilView.md), [OilViewCheck](OilViewCheck.md), [OrderSearchCheck](OrderSearchCheck.md), [PortCheck](PortCheck.md), [ProcessingSector](ProcessingSector.md), [Quarrying](Quarrying.md), [QuarryingCheck](QuarryingCheck.md), [RecipeChanges](RecipeChanges.md), [Recipes](Recipes.md), [RefineryCheck](RefineryCheck.md), [RefineryView](RefineryView.md), [RefineryViewCheck](RefineryViewCheck.md), [Refining](Refining.md), [ResearchCheck](ResearchCheck.md), [SaveFileCheck](SaveFileCheck.md), [SulphideLeachCheck](SulphideLeachCheck.md), [WoodProductsCheck](WoodProductsCheck.md)
+**Used by (50):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [Automotive](Automotive.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [CarCheck](CarCheck.md), [CementConcreteCheck](CementConcreteCheck.md), [CoalMining](CoalMining.md), [CoalMiningCheck](CoalMiningCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefining](CopperRefining.md), [CopperRefiningCheck](CopperRefiningCheck.md), [CurrencyCheck](CurrencyCheck.md), [EquipmentCheck](EquipmentCheck.md), [EquipmentFit](EquipmentFit.md), [ExtractionSector](ExtractionSector.md), [FittingCheck](FittingCheck.md), [ForestryCheck](ForestryCheck.md), [Game](Game.md), [HaulageCheck](HaulageCheck.md), [HeavyIndustry](HeavyIndustry.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [IndustryPicture](IndustryPicture.md), [IndustryView](IndustryView.md), [IndustryViewCheck](IndustryViewCheck.md), [LicenceFees](LicenceFees.md), [LicenceFeesCheck](LicenceFeesCheck.md), [LongPlaytest](LongPlaytest.md), [Manufacturing](Manufacturing.md), [MaterialsCheck](MaterialsCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [NewUnitCheck](NewUnitCheck.md), [OilCheck](OilCheck.md), [OilView](OilView.md), [OilViewCheck](OilViewCheck.md), [OrderSearchCheck](OrderSearchCheck.md), [PortCheck](PortCheck.md), [ProcessingSector](ProcessingSector.md), [Quarrying](Quarrying.md), [QuarryingCheck](QuarryingCheck.md), [RecipeChanges](RecipeChanges.md), [Recipes](Recipes.md), [RefineryCheck](RefineryCheck.md), [RefineryView](RefineryView.md), [RefineryViewCheck](RefineryViewCheck.md), [Refining](Refining.md), [ResearchCheck](ResearchCheck.md), [SaveFileCheck](SaveFileCheck.md), [SulphideLeachCheck](SulphideLeachCheck.md), [WoodProductsCheck](WoodProductsCheck.md)
 
 ## Sections
 
@@ -75,10 +75,10 @@
 | 104 | · 1. the city's own price (spec-oil 2.4, cityValue) |
 | 300 | · the study's four cases (materials-chains-research.md 2.5) |
 | 354 | · 2. and 3. a candidate, and the gates |
-| 470 | · 5. the order |
-| 502 | · 4. the money gate, one replaceable piece |
-| 651 | · 6. idle, then shed |
-| 747 | · 7. over its year (CY1) |
+| 467 | · 5. the order |
+| 499 | · 4. the money gate, one replaceable piece |
+| 645 | · 6. idle, then shed |
+| 741 | · 7. over its year (CY1) |
 
 ## Enum constants
 
@@ -100,32 +100,32 @@
 | 96 | `SpreadPlanner.FEED_GATE` | `Freight.MIN_LINE_UTILISATION` | The least share of one building's feed the spare stream must cover for it to be weighed at all: the railway's MIN_LINE_UTILISATION, nothing built to stand idle (spec-oil 2.4). |
 | 99 | `SpreadPlanner.IDLE_MONTHS` | `BusinessInvestment.RETIREMENT_LOSS_MONTHS` | Months a kind must stand idle running before its sector may sell it back (spec-oil 2.4): six, RETIREMENT_LOSS_MONTHS - as long as the spare-capacity rule waits on losses. |
 | 102 | `SpreadPlanner.IDLE_KEY` | `"idleMonths."` | The prefix of each kind's idle months in a client's saved extras. |
-| 521 | `SpreadPlanner.ON_ITS_BORROWING` | `new MoneyGate() { @ Override public double testedOn(double cost, double cash)...` | THE RULE TO 0.7.111, KEPT AS A NAMED HISTORY: on what the order would borrow, its cost less the sector's cash - Game.consider()'s own test until 0.7.113, which asked nothing of an order the till paid; for the counterf... |
-| 536 | `SpreadPlanner.ON_ITS_WHOLE_COST` | `new MoneyGate() { @ Override public double testedOn(double cost, double cash)...` | THE RULE IN FORCE SINCE 0.7.112 (batch I2; Jerus's decision A, 2026-10-08: "test every order on its whole cost, whoever pays"): on the whole cost - its ground at its zone's price with it (BusinessInvestment.getCostOf(... |
-| 543 | `SpreadPlanner.DEFAULT_MONEY_GATE` | `ON_ITS_WHOLE_COST` | The money gate every SpreadPlanner tests its sector's orders by unless a check or a probe sets another: ON_ITS_WHOLE_COST since 0.7.112 (decision A). |
-| 765 | `SpreadPlanner.TRAILING_MONTHS` | `12` | Months of a kind's appraisals the planner reads its margin over (CY1): a year, which counts a one-month spike a twelfth and a three-month cycle of the tallies at its mean, and lags a city that grows into a works by ha... |
-| 768 | `SpreadPlanner.MARGIN_KEY` | `"margin."` | The prefix of each kind's appraisals of one more, newest first, in a client's saved extras ("margin.<KIND>.<age in months>"). |
-| 771 | `SpreadPlanner.LAST_KEY` | `"lastMargin."` | ...and of what its last one standing earned ("lastMargin.<KIND>.<age in months>"). |
-| 774 | `SpreadPlanner.HOLDING_KEY` | `"lastHolding."` | ...and the holding its last one's figures were noted at ("lastHolding.<KIND>"): a smaller one starts the year again. |
+| 518 | `SpreadPlanner.ON_ITS_BORROWING` | `new MoneyGate() { @ Override public double testedOn(double cost, double cash)...` | THE RULE TO 0.7.111, KEPT AS A NAMED HISTORY: on what the order would borrow, its cost less the sector's cash - Game.consider()'s own test until 0.7.113, which asked nothing of an order the till paid; for the counterf... |
+| 533 | `SpreadPlanner.ON_ITS_WHOLE_COST` | `new MoneyGate() { @ Override public double testedOn(double cost, double cash)...` | THE RULE IN FORCE SINCE 0.7.112 (batch I2; Jerus's decision A, 2026-10-08: "test every order on its whole cost, whoever pays"): on the whole cost - its ground at its zone's price with it (BusinessInvestment.getCostOf(... |
+| 540 | `SpreadPlanner.DEFAULT_MONEY_GATE` | `ON_ITS_WHOLE_COST` | The money gate every SpreadPlanner tests its sector's orders by unless a check or a probe sets another: ON_ITS_WHOLE_COST since 0.7.112 (decision A). |
+| 759 | `SpreadPlanner.TRAILING_MONTHS` | `12` | Months of a kind's appraisals the planner reads its margin over (CY1): a year, which counts a one-month spike a twelfth and a three-month cycle of the tallies at its mean, and lags a city that grows into a works by ha... |
+| 762 | `SpreadPlanner.MARGIN_KEY` | `"margin."` | The prefix of each kind's appraisals of one more, newest first, in a client's saved extras ("margin.<KIND>.<age in months>"). |
+| 765 | `SpreadPlanner.LAST_KEY` | `"lastMargin."` | ...and of what its last one standing earned ("lastMargin.<KIND>.<age in months>"). |
+| 768 | `SpreadPlanner.HOLDING_KEY` | `"lastHolding."` | ...and the holding its last one's figures were noted at ("lastHolding.<KIND>"): a smaller one starts the year again. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
 | 313 | `private final boolean feedAtImport, outputAtImport` |  |
-| 545 | `private MoneyGate moneyGate` |  |
-| 654 | `private final Map<String, Integer> idle` | Months each kind has stood idle running, by its name. |
-| 778 | `private final java.util.ArrayDeque<Double> figures` |  |
-| 779 | `private int month` |  |
-| 780 | `private double holding` |  |
-| 805 | `private final Map<String, Trail> margins` | What one more of each kind was appraised to earn, its last TRAILING_MONTHS. |
-| 808 | `private final Map<String, Trail> lasts` | What the last one of each kind standing earned, its last TRAILING_MONTHS. |
+| 542 | `private MoneyGate moneyGate` |  |
+| 648 | `private final Map<String, Integer> idle` | Months each kind has stood idle running, by its name. |
+| 772 | `private final java.util.ArrayDeque<Double> figures` |  |
+| 773 | `private int month` |  |
+| 774 | `private double holding` |  |
+| 799 | `private final Map<String, Trail> margins` | What one more of each kind was appraised to earn, its last TRAILING_MONTHS. |
+| 802 | `private final Map<String, Trail> lasts` | What the last one of each kind standing earned, its last TRAILING_MONTHS. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 93 | 806 | **type** `public final class SpreadPlanner` | The spread planner (0.7.82, batch O5; docs/studies/spec-oil.md 2.4, and docs/studies/spec-materials.md 2.6): what a processing sector orders - of the buildings that pass its gates, the one that earns most on its cost ... |
+| 93 | 800 | **type** `public final class SpreadPlanner` | The spread planner (0.7.82, batch O5; docs/studies/spec-oil.md 2.4, and docs/studies/spec-materials.md 2.6): what a processing sector orders - of the buildings that pass its gates, the one that earns most on its cost ... |
 
 ### 1. the city's own price (spec-oil 2.4, cityValue) (lines 104-299)
 
@@ -157,7 +157,7 @@
 | 323 | 1 | `public boolean outputAtImport()` _(in SpreadPlanner.Case)_ | Whether its output is priced at the import price (else the export price). |
 | 335 | 18 | `public static double caseEarns(BuildingsTemplate t, Case c, ToDoubleFunction<Good> importPrice, ToDoubleFunction<Good> exportPr...` | What a works earns a month at nameplate in one of the study's cases (pure; the study's 2.5, at parity with `factor` 1): each good it makes at the case's price for its output, less each it uses at the case's price for ... |
 
-### 2. and 3. a candidate, and the gates (lines 354-469)
+### 2. and 3. a candidate, and the gates (lines 354-466)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -168,7 +168,7 @@
 | 393 | 1 | `public boolean passes()` _(in SpreadPlanner.Candidate)_ | Whether it passes every gate. |
 | 396 | 1 | `public boolean onlyLand()` _(in SpreadPlanner.Candidate)_ | Whether ground is the one gate it fails - the refusal the player can clear, by buying ground. |
 | 399 | 1 | `public String refusal(Gate g)` _(in SpreadPlanner.Candidate)_ | A gate's refusal in words; null when it passes that gate. |
-| 403 | 35 | **type** `public interface City` | What the planner asks of the city about one building: its costs and its gates - the game's (city()) or a check's own frame. |
+| 403 | 32 | **type** `public interface City` | What the planner asks of the city about one building: its costs and its gates - the game's (city()) or a check's own frame. |
 | 405 | 1 | `double cost(BuildingsTemplate t)` _(in SpreadPlanner.City)_ | What one costs to order, its ground with it. |
 | 407 | 1 | `double running(BuildingsTemplate t)` _(in SpreadPlanner.City)_ | A month's wages, power and water for one, at today's prices. |
 | 409 | 1 | `default double running(NewUnit u)` _(in SpreadPlanner.City)_ | ...for one new building already resolved (QN1): a frame that knows no unit answers running() of its template. |
@@ -179,69 +179,68 @@
 | 419 | 1 | `String land(BuildingsTemplate t)` _(in SpreadPlanner.City)_ | Null when there is ground for one, else why not. |
 | 421 | 1 | `String staff(BuildingsTemplate t)` _(in SpreadPlanner.City)_ | Null when the city could staff one, else why not. |
 | 423 | 1 | `String money(double earns, double cost)` _(in SpreadPlanner.City)_ | Null when an order earning `earns` a month and costing `cost` passes the money gate, else why not. |
-| 430 | 1 | `default String money(BuildingsTemplate t, double earns, double cost)` _(in SpreadPlanner.City)_ | ...for an order of one `t` (BA1, 2026-11-02): the gate also strikes the interest on the wait for it, which depends on the building ordered (the points it owes the builders). |
-| 433 | 4 | `default MoneyText moneyText(BuildingsTemplate t, double earns, double cost)` _(in SpreadPlanner.City)_ | A refusal the investor can keep and read back in the city's current unit. |
-| 440 | 3 | `public static double earns(BuildingsTemplate t, double gross, City city)` | What one building's spread on its feed earns a month once running: `gross` (at nameplate) at the rate, less its running and standing costs. |
-| 445 | 3 | `public static double earns(NewUnit t, double gross, City city)` | ...for one new building already resolved (QN1): its own posts, draw and water in its running costs. |
-| 456 | 13 | `public static Candidate judge(BuildingsTemplate t, double earns, double cost, String feed, City city, List<BuildingsTemplate> w...` | Asks a building every gate (pure in `city`): its feed (`feed`, the client's refusal, or null when it has the feed), the ground and the staff for `t`, and the money for `earns` on `cost`. |
+| 430 | 4 | `default MoneyText moneyText(BuildingsTemplate t, double earns, double cost)` _(in SpreadPlanner.City)_ | The money gate's refusal of an order of one `t`, in a form the investor can keep. |
+| 437 | 3 | `public static double earns(BuildingsTemplate t, double gross, City city)` | What one building's spread on its feed earns a month once running: `gross` (at nameplate) at the rate, less its running and standing costs. |
+| 442 | 3 | `public static double earns(NewUnit t, double gross, City city)` | ...for one new building already resolved (QN1): its own posts, draw and water in its running costs. |
+| 453 | 13 | `public static Candidate judge(BuildingsTemplate t, double earns, double cost, String feed, City city, List<BuildingsTemplate> w...` | Asks a building every gate (pure in `city`): its feed (`feed`, the client's refusal, or null when it has the feed), the ground and the staff for `t`, and the money for `earns` on `cost`. |
 
-### 5. the order (lines 470-501)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 473 | 8 | `public static Candidate best(List<Candidate> all)` | The candidate that passes every gate and earns most on its cost (the first on a tie, in the order weighed); null for none. |
-| 483 | 8 | `public static Candidate bestBlockedByLand(List<Candidate> all)` | Of the candidates whose only refusal is the ground, the one that earns most on its cost; null for none - the land office's case. |
-| 493 | 8 | `public static Candidate bestFed(List<Candidate> all)` | Of the candidates that had their feed, the one that earns most on its cost, gates or not; null when none had - what a refusal is worded by. |
-
-### 4. the money gate, one replaceable piece (lines 502-650)
+### 5. the order (lines 467-498)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 513 | 6 | **type** `public interface MoneyGate` | What the money gate tests an order on (spec-materials A): the amount the interest is struck on. |
-| 515 | 1 | `double testedOn(double cost, double cash)` _(in SpreadPlanner.MoneyGate)_ | The amount the interest is struck on, for an order costing `cost` by a sector holding `cash`. |
-| 517 | 1 | `String words()` _(in SpreadPlanner.MoneyGate)_ | The rule in a phrase, for the words. |
-| 548 | 1 | `public MoneyGate moneyGate()` | The money gate this sector's orders are tested by: DEFAULT_MONEY_GATE unless a check or a probe set another. |
-| 551 | 1 | `public void setMoneyGate(MoneyGate gate)` | A check's or a probe's: tests this sector's orders by another rule (the counterfactual); null puts the default back. |
-| 559 | 3 | `public double hurdle(Sector sector, BusinessInvestment plans, Game game, double cost)` | What a month's earnings must reach for an order of `cost` by `sector` to pass the money gate: PROFIT_OVER_INTEREST times a month's interest at the real rate on what the gate tests, as servicesItsOwnDebt() strikes it; ... |
-| 569 | 6 | `public double hurdle(Sector sector, BusinessInvestment plans, Game game, BuildingsTemplate t, int n, double cost)` | ...for an order of `n` of `t` (BA1, 2026-11-02): what the gate tests carries the interest on the order's wait (BusinessInvestment.carryOf()), so an order years out must earn it. |
-| 577 | 3 | `public boolean passesMoney(Sector sector, BusinessInvestment plans, Game game, double earns, double cost)` | Whether an order earning `earns` a month and costing `cost` passes the money gate: it earns something, and servicesItsOwnDebt() on what the gate tests. |
-| 589 | 7 | `public boolean passesMoney(Sector sector, BusinessInvestment plans, Game game, BuildingsTemplate t, int n, double earns, double...` | ...for an order of `n` of `t` (BA1, 2026-11-02): servicesItsOwnDebt() on what the gate tests grown by the wait for the building (BusinessInvestment.carryOf(), >= 1) at the rate a loan of it would be written at - an or... |
-| 598 | 3 | `private static double carryOf(BusinessInvestment plans, BuildingsTemplate t, int n, double rate)` | The factor an order's cost grows by over its wait (BusinessInvestment.carryOf()); 1 for no building. |
-| 603 | 5 | `private static double rateFor(Sector sector, Game game, double amount)` | The rate a loan of `amount` would be written at for the sector (BusinessDebtManager.projectRate()); prime's placeholder 0 with no game. |
-| 610 | 40 | `public City city(Sector sector, BusinessInvestment plans, Game game)` | The game's answers for `sector`'s orders this month: BusinessInvestment's costs, ground and staffing, and this planner's money gate. |
+| 470 | 8 | `public static Candidate best(List<Candidate> all)` | The candidate that passes every gate and earns most on its cost (the first on a tie, in the order weighed); null for none. |
+| 480 | 8 | `public static Candidate bestBlockedByLand(List<Candidate> all)` | Of the candidates whose only refusal is the ground, the one that earns most on its cost; null for none - the land office's case. |
+| 490 | 8 | `public static Candidate bestFed(List<Candidate> all)` | Of the candidates that had their feed, the one that earns most on its cost, gates or not; null when none had - what a refusal is worded by. |
 
-### 6. idle, then shed (lines 651-746)
+### 4. the money gate, one replaceable piece (lines 499-644)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 657 | 4 | `public void noteMonth(String kind, boolean standing, boolean idleThisMonth)` | The month's end for one kind: none standing clears its count; standing and idle adds a month; standing and working starts it again. |
-| 673 | 16 | `public void noteMonth(String kind, double holding, int month, double lastEarns)` | ...with what the last one of `holding` standing earned in `month` (CY1): a kind counts a month idle when its last one earned below nothing in the month or over its year (OVER ITS YEAR), and starts again only when it e... |
-| 691 | 3 | `public void noteMonth(String kind, boolean standing, int month, double lastEarns)` | ...for a kind standing or not, its holding not compared. |
-| 696 | 1 | `public int idleMonths(String kind)` | Months a kind has stood idle running; 0 for one working or with none standing. |
-| 705 | 5 | `public boolean mayShed(String kind)` | Whether a kind has stood idle IDLE_MONTHS running and, where its last one's earnings are noted (CY1), lost in the last month noted and over its year: the one its sector may sell back. |
-| 712 | 3 | `public void setIdleMonthsForTest(String kind, int months)` | A fixture's: a kind's idle months as a save would give them. |
-| 717 | 3 | `public void saveIdle(Map<String, Double> extras, Iterable<String> kinds)` | Into a client's extras: each kind's idle months, every kind named (IDLE_KEY + its name). |
-| 722 | 7 | `public void restoreIdle(Map<String, Double> extras, Iterable<String> kinds)` | ...and back: a kind missing, or not a whole number of months, reads none (a save from before 0.7.82). |
-| 731 | 1 | `public java.util.Set<String> idleKinds()` | The kinds counting idle months now (0.7.112): what a client whose kinds are its templates' ids saves (ProcessingSector). |
-| 734 | 5 | `public void restoreIdle(Map<String, Double> extras)` | ...and back, every kind the extras name (0.7.112): for a client whose kinds are not known until its buildings are (ProcessingSector). |
-| 741 | 5 | `public void reset()` | A founding sector: no kind idle. |
+| 510 | 6 | **type** `public interface MoneyGate` | What the money gate tests an order on (spec-materials A): the amount the interest is struck on. |
+| 512 | 1 | `double testedOn(double cost, double cash)` _(in SpreadPlanner.MoneyGate)_ | The amount the interest is struck on, for an order costing `cost` by a sector holding `cash`. |
+| 514 | 1 | `String words()` _(in SpreadPlanner.MoneyGate)_ | The rule in a phrase, for the words. |
+| 545 | 1 | `public MoneyGate moneyGate()` | The money gate this sector's orders are tested by: DEFAULT_MONEY_GATE unless a check or a probe set another. |
+| 548 | 1 | `public void setMoneyGate(MoneyGate gate)` | A check's or a probe's: tests this sector's orders by another rule (the counterfactual); null puts the default back. |
+| 556 | 3 | `public double hurdle(Sector sector, BusinessInvestment plans, Game game, double cost)` | What a month's earnings must reach for an order of `cost` by `sector` to pass the money gate: PROFIT_OVER_INTEREST times a month's interest at the real rate on what the gate tests, as servicesItsOwnDebt() strikes it; ... |
+| 566 | 6 | `public double hurdle(Sector sector, BusinessInvestment plans, Game game, BuildingsTemplate t, int n, double cost)` | ...for an order of `n` of `t` (BA1, 2026-11-02): what the gate tests carries the interest on the order's wait (BusinessInvestment.carryOf()), so an order years out must earn it. |
+| 574 | 3 | `public boolean passesMoney(Sector sector, BusinessInvestment plans, Game game, double earns, double cost)` | Whether an order earning `earns` a month and costing `cost` passes the money gate: it earns something, and servicesItsOwnDebt() on what the gate tests. |
+| 586 | 7 | `public boolean passesMoney(Sector sector, BusinessInvestment plans, Game game, BuildingsTemplate t, int n, double earns, double...` | ...for an order of `n` of `t` (BA1, 2026-11-02): servicesItsOwnDebt() on what the gate tests grown by the wait for the building (BusinessInvestment.carryOf(), >= 1) at the rate a loan of it would be written at - an or... |
+| 595 | 3 | `private static double carryOf(BusinessInvestment plans, BuildingsTemplate t, int n, double rate)` | The factor an order's cost grows by over its wait (BusinessInvestment.carryOf()); 1 for no building. |
+| 600 | 5 | `private static double rateFor(Sector sector, Game game, double amount)` | The rate a loan of `amount` would be written at for the sector (BusinessDebtManager.projectRate()); prime's placeholder 0 with no game. |
+| 607 | 37 | `public City city(Sector sector, BusinessInvestment plans, Game game)` | The game's answers for `sector`'s orders this month: BusinessInvestment's costs, ground and staffing, and this planner's money gate. |
 
-### 7. over its year (CY1) (lines 747-898)
+### 6. idle, then shed (lines 645-740)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 777 | 26 | **type** `private static final class Trail` | One kind's figures over its year: the last TRAILING_MONTHS, newest first, the month the newest was noted, and the holding they were noted at (the last one's; NaN where none is known). |
-| 783 | 6 | `void note(int m, double x)` _(in SpreadPlanner.Trail)_ | The month's figure: a second in the same month replaces the first (a check that weighs twice, the planner asked again). |
-| 791 | 3 | `void scale(double k)` _(in SpreadPlanner.Trail)_ | Every figure times `k`, in its place. |
-| 796 | 6 | `double mean()` _(in SpreadPlanner.Trail)_ | Their mean; NaN with none. |
-| 811 | 3 | `public static double lesser(double month, double year)` | The lesser of a month's figure and its year's mean (pure): the month's where the year is not a number. |
-| 816 | 3 | `public void noteMargin(String kind, int month, double earns)` | Notes what one more of `kind` was appraised to earn in `month`; a second note in the same month replaces the first, and a figure that is not finite is not noted. |
-| 821 | 4 | `public double marginOverYear(String kind)` | The mean of what one more of `kind` was appraised to earn over its year, this month's with it; NaN with none noted. |
-| 827 | 4 | `public int marginMonths(String kind)` | The months of `kind`'s appraisals noted, at most TRAILING_MONTHS. |
-| 833 | 4 | `public double lastOverYear(String kind)` | The mean of what the last one of `kind` standing earned over its year; NaN with none standing or none noted. |
-| 844 | 4 | `public void redenominate(double scale)` | The years' figures in the new unit: money a month, all of them. |
-| 850 | 7 | `public void saveMargins(Map<String, Double> extras)` | Into a client's extras: each kind's year, newest first (MARGIN_KEY and LAST_KEY + its name + "." + the figure's age). |
-| 859 | 11 | `public void restoreMargins(Map<String, Double> extras)` | ...and back, every kind the extras name; a save from before CY1 reads none, and its planner reads the month alone until its year fills. |
-| 871 | 6 | `private static void save(Map<String, Double> extras, String prefix, Map<String, Trail> trails)` |  |
-| 878 | 20 | `private static void restore(Map<String, Double> extras, String prefix, Map<String, Trail> trails)` |  |
+| 651 | 4 | `public void noteMonth(String kind, boolean standing, boolean idleThisMonth)` | The month's end for one kind: none standing clears its count; standing and idle adds a month; standing and working starts it again. |
+| 667 | 16 | `public void noteMonth(String kind, double holding, int month, double lastEarns)` | ...with what the last one of `holding` standing earned in `month` (CY1): a kind counts a month idle when its last one earned below nothing in the month or over its year (OVER ITS YEAR), and starts again only when it e... |
+| 685 | 3 | `public void noteMonth(String kind, boolean standing, int month, double lastEarns)` | ...for a kind standing or not, its holding not compared. |
+| 690 | 1 | `public int idleMonths(String kind)` | Months a kind has stood idle running; 0 for one working or with none standing. |
+| 699 | 5 | `public boolean mayShed(String kind)` | Whether a kind has stood idle IDLE_MONTHS running and, where its last one's earnings are noted (CY1), lost in the last month noted and over its year: the one its sector may sell back. |
+| 706 | 3 | `public void setIdleMonthsForTest(String kind, int months)` | A fixture's: a kind's idle months as a save would give them. |
+| 711 | 3 | `public void saveIdle(Map<String, Double> extras, Iterable<String> kinds)` | Into a client's extras: each kind's idle months, every kind named (IDLE_KEY + its name). |
+| 716 | 7 | `public void restoreIdle(Map<String, Double> extras, Iterable<String> kinds)` | ...and back: a kind missing, or not a whole number of months, reads none (a save from before 0.7.82). |
+| 725 | 1 | `public java.util.Set<String> idleKinds()` | The kinds counting idle months now (0.7.112): what a client whose kinds are its templates' ids saves (ProcessingSector). |
+| 728 | 5 | `public void restoreIdle(Map<String, Double> extras)` | ...and back, every kind the extras name (0.7.112): for a client whose kinds are not known until its buildings are (ProcessingSector). |
+| 735 | 5 | `public void reset()` | A founding sector: no kind idle. |
+
+### 7. over its year (CY1) (lines 741-892)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 771 | 26 | **type** `private static final class Trail` | One kind's figures over its year: the last TRAILING_MONTHS, newest first, the month the newest was noted, and the holding they were noted at (the last one's; NaN where none is known). |
+| 777 | 6 | `void note(int m, double x)` _(in SpreadPlanner.Trail)_ | The month's figure: a second in the same month replaces the first (a check that weighs twice, the planner asked again). |
+| 785 | 3 | `void scale(double k)` _(in SpreadPlanner.Trail)_ | Every figure times `k`, in its place. |
+| 790 | 6 | `double mean()` _(in SpreadPlanner.Trail)_ | Their mean; NaN with none. |
+| 805 | 3 | `public static double lesser(double month, double year)` | The lesser of a month's figure and its year's mean (pure): the month's where the year is not a number. |
+| 810 | 3 | `public void noteMargin(String kind, int month, double earns)` | Notes what one more of `kind` was appraised to earn in `month`; a second note in the same month replaces the first, and a figure that is not finite is not noted. |
+| 815 | 4 | `public double marginOverYear(String kind)` | The mean of what one more of `kind` was appraised to earn over its year, this month's with it; NaN with none noted. |
+| 821 | 4 | `public int marginMonths(String kind)` | The months of `kind`'s appraisals noted, at most TRAILING_MONTHS. |
+| 827 | 4 | `public double lastOverYear(String kind)` | The mean of what the last one of `kind` standing earned over its year; NaN with none standing or none noted. |
+| 838 | 4 | `public void redenominate(double scale)` | The years' figures in the new unit: money a month, all of them. |
+| 844 | 7 | `public void saveMargins(Map<String, Double> extras)` | Into a client's extras: each kind's year, newest first (MARGIN_KEY and LAST_KEY + its name + "." + the figure's age). |
+| 853 | 11 | `public void restoreMargins(Map<String, Double> extras)` | ...and back, every kind the extras name; a save from before CY1 reads none, and its planner reads the month alone until its year fills. |
+| 865 | 6 | `private static void save(Map<String, Double> extras, String prefix, Map<String, Trail> trails)` |  |
+| 872 | 20 | `private static void restore(Map<String, Double> extras, String prefix, Map<String, Trail> trails)` |  |
 
