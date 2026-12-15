@@ -2,7 +2,9 @@ package ham.citybuildersim;
 
 import java.io.PrintStream;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -181,6 +183,7 @@ public class MoneyReformCheck {
         foreignAlone();
         modelGates();
         pressGates();
+        gateGuard();
 
         out.println();
         if (fails == 0) {
@@ -454,12 +457,12 @@ public class MoneyReformCheck {
             Borrowing.Booked booked = Borrowing.issue(g, old, new Borrowing.Ask("Term", null, 10, 1_000, Auction.Cap.DEFAULT, false, false), null);
             // ...and one of today's money that is not the sum its ask was quoted for, or one cleared to nothing (REV-CUR1 delta 5, 7).
             Borrowing.Ask asked = new Borrowing.Ask("Term", null, 10, 1_000, Auction.Cap.DEFAULT, false, false);
-            g.getInbox().reset();
+            // The inbox told of the reform once already: each refusal counts, and the one line stands (REV-CUR1 delta 7, 10).
+            long refusals = g.refusals();
             Borrowing.Booked other = Borrowing.issue(g, g.draft(2_000), asked, null);
-            boolean otherTold = g.getInbox().live(Inbox.MONEY_REFUSED) != null;
-            g.getInbox().reset();
+            boolean otherTold = g.refusals() == refusals + 1 && g.getInbox().live(Inbox.MONEY_REFUSED) != null;
             Borrowing.Booked cleared = Borrowing.issue(g, MoneyDraft.NONE, asked, null);
-            boolean clearedTold = g.getInbox().live(Inbox.MONEY_REFUSED) != null;
+            boolean clearedTold = g.refusals() == refusals + 2 && g.getInbox().live(Inbox.MONEY_REFUSED) != null;
             String issued = GapFunding.issue(g, bond, Auction.Cap.DEFAULT);
             boolean[] then = {false};
             boolean pair = GapFunding.issueThen(g, bond, Auction.Cap.DEFAULT, () -> then[0] = true);
@@ -579,6 +582,194 @@ public class MoneyReformCheck {
         } finally {
             System.setOut(was);
         }
+    }
+
+    /* ----- 15. the gate is the guarantee: every money-moving call a screen makes takes the epoch (REV-CUR1 delta 7, 2026-12-15) ----- */
+
+    /** The calls the review named, each to be gated: the registry (Game.Gated) must hold every one. */
+    static final List<String> REVIEWED = List.of("buyLandParcels", "handleForeignForCash", "paveRoads", "buildStack", "resolveBank", "defaultOnForeignDebt",
+            "fitForCity", "handSiteAbroad", "demolish", "buyOutAndDemolish", "restartShell", "demolishShell", "fundSellShares", "fundSellBond",
+            "fundBuyShares", "fundBuyBond", "acceptPreferredOffer", "fundPreferredOffer", "onTheOverdraft", "callLine", "reformCurrency");
+
+    static void gateGuard() throws Exception {
+        out.println("\n--- 15. the gate: every money-moving call is marked Gated and takes the epoch, the screens call none bare,"
+                + " and each refuses an epoch a reform has gone from, on its own (REV-CUR1 delta 7) ---");
+        List<java.lang.reflect.Method> gated = new ArrayList<>();
+        for (java.lang.reflect.Method m : Game.class.getDeclaredMethods()) if (m.isAnnotationPresent(Game.Gated.class)) gated.add(m);
+        java.util.Set<String> names = new java.util.TreeSet<>();
+        for (java.lang.reflect.Method m : gated) names.add(m.getName());
+        List<String> missing = new ArrayList<>(REVIEWED);
+        missing.removeAll(names);
+        assertTrue("the registry holds every call the review named (" + names.size() + " names; missing " + missing + ")", missing.isEmpty());
+        List<String> noEpoch = new ArrayList<>();
+        for (java.lang.reflect.Method m : gated) {
+            boolean takes = false;
+            for (Class<?> p : m.getParameterTypes()) takes |= p == int.class || p == MoneyDraft.class;
+            if (!takes || !java.lang.reflect.Modifier.isPublic(m.getModifiers())) noEpoch.add(m.getName());
+        }
+        assertTrue("every Gated call is public and takes the epoch, or its sums as drafts (" + noEpoch + ")", noEpoch.isEmpty());
+
+        // The screens: every call to a gated name, read off the interface's class files, is to a Gated form (the benches drive from code).
+        java.util.Map<String, java.lang.reflect.Method> byDescriptor = new java.util.HashMap<>();
+        for (java.lang.reflect.Method m : Game.class.getDeclaredMethods()) byDescriptor.put(m.getName() + ":" + descriptor(m), m);
+        List<String> bare = new ArrayList<>();
+        int read = 0, calls = 0;
+        for (java.util.Map.Entry<String, byte[]> c : uiClasses().entrySet()) {
+            read++;
+            for (String call : calls(c.getValue())) {
+                if (!call.startsWith("ham/citybuildersim/Game.")) continue;
+                String nameDesc = call.substring("ham/citybuildersim/Game.".length());
+                if (!names.contains(nameDesc.substring(0, nameDesc.indexOf(':')))) continue;
+                calls++;
+                java.lang.reflect.Method m = byDescriptor.get(nameDesc);
+                if (m == null || !m.isAnnotationPresent(Game.Gated.class)) bare.add(c.getKey() + " -> " + nameDesc);
+            }
+        }
+        assertTrue("fixture: the interface's class files are read (" + read + ") and call gated names (" + calls + ")", read > 100 && calls >= REVIEWED.size());
+        assertTrue("no screen calls a gated name in its bare form (" + bare + ")", bare.isEmpty());
+
+        // Each Gated call, handed an epoch a reform has gone from, is refused by the gate itself: nothing moves and the inbox says so.
+        Game g = new Game(GameFiles.scratch("money-reform-gate"));
+        PrintStream was = System.out;
+        System.setOut(new PrintStream(java.io.OutputStream.nullOutputStream()));
+        List<String> through = new ArrayList<>();
+        boolean told;
+        try {
+            g.run();
+            g.reformCurrencyForTest(10);
+            int now = g.moneyEpoch(), old = now - 1;
+            g.getInbox().reset();
+            for (java.lang.reflect.Method m : gated) {
+                double[] before = g.moneyPrint();
+                long refused = g.gatesRefused(), passed = g.gatesPassed();
+                String what = m.getName() + java.util.Arrays.toString(m.getParameterTypes());
+                try {
+                    m.invoke(g, staleArgs(m, old, now));
+                } catch (java.lang.reflect.InvocationTargetException e) {
+                    through.add(what + " threw " + e.getCause());
+                    continue;
+                }
+                if (g.gatesRefused() != refused + 1 || g.gatesPassed() != passed || !java.util.Arrays.equals(before, g.moneyPrint())) through.add(what);
+            }
+            told = g.getInbox().all().stream().filter(n -> n.getKey().equals(Inbox.MONEY_REFUSED)).count() == 1;
+            // ...and a press of the old money let go a month on, its line settled by then, is refused with no second line (REV-CUR1 delta 7, 10).
+            g.simulateMonths(1);
+            long refusals = g.refusals();
+            double late = g.resolveBank(old);
+            told &= late == 0 && g.refusals() == refusals + 1
+                    && g.getInbox().all().stream().filter(n -> n.getKey().equals(Inbox.MONEY_REFUSED)).count() == 1;
+        } finally {
+            System.setOut(was);
+        }
+        assertTrue("each of the " + gated.size() + " Gated calls, in an epoch a reform has gone from, is refused by the gate and moves no money (" + through + ")",
+                through.isEmpty() && gated.size() >= REVIEWED.size());
+        assertTrue("...and the inbox says the money was reformed, in one notice for them all, a month on too", told);
+    }
+
+    /** Arguments for a Gated call: its first int, the epoch, `stale` (else its draft's); the rest plain, never read by a gate that refuses. */
+    static Object[] staleArgs(java.lang.reflect.Method m, int stale, int now) {
+        Class<?>[] ps = m.getParameterTypes();
+        int epochAt = -1;
+        for (int i = 0; i < ps.length && epochAt < 0; i++) if (ps[i] == int.class) epochAt = i;
+        Object[] a = new Object[ps.length];
+        for (int i = 0; i < ps.length; i++) {
+            Class<?> p = ps[i];
+            if (i == epochAt) a[i] = stale;
+            else if (p == int.class) a[i] = 0;
+            else if (p == long.class) a[i] = 1L;
+            else if (p == double.class) a[i] = 1.0;
+            else if (p == boolean.class) a[i] = true;
+            else if (p == String.class) a[i] = "USD";
+            else if (p == MoneyDraft.class) a[i] = new MoneyDraft(1, epochAt < 0 ? stale : now);
+            else if (p == List.class) a[i] = List.of();
+            else if (p == java.util.function.Supplier.class) a[i] = (java.util.function.Supplier<Object>) () -> null;
+        }
+        return a;
+    }
+
+    /** A method's descriptor, as a class file names it. */
+    static String descriptor(java.lang.reflect.Method m) {
+        StringBuilder s = new StringBuilder("(");
+        for (Class<?> p : m.getParameterTypes()) s.append(descriptor(p));
+        return s.append(')').append(descriptor(m.getReturnType())).toString();
+    }
+
+    static String descriptor(Class<?> c) {
+        if (c.isArray()) return "[" + descriptor(c.getComponentType());
+        if (!c.isPrimitive()) return "L" + c.getName().replace('.', '/') + ";";
+        return switch (c.getName()) {
+            case "int" -> "I"; case "long" -> "J"; case "double" -> "D"; case "float" -> "F"; case "boolean" -> "Z";
+            case "byte" -> "B"; case "char" -> "C"; case "short" -> "S"; default -> "V";
+        };
+    }
+
+    /** The interface's class files by name, the benches aside (they drive the window from code): listed in the classes' folder or their jar, read as loaded. */
+    static java.util.Map<String, byte[]> uiClasses() throws Exception {
+        java.util.Map<String, byte[]> found = new java.util.TreeMap<>();
+        Path at = Path.of(MoneyReformCheck.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+        String dir = "ham/citybuildersim/ui/";
+        if (java.nio.file.Files.isDirectory(at)) {
+            try (java.util.stream.Stream<Path> files = java.nio.file.Files.list(at.resolve(dir))) {
+                for (Path f : (Iterable<Path>) files::iterator) {
+                    String n = f.getFileName().toString();
+                    if (n.endsWith(".class") && !bench(n)) found.put(n, loaded(dir + n));
+                }
+            }
+        } else {
+            try (java.util.jar.JarFile jar = new java.util.jar.JarFile(at.toFile())) {
+                for (java.util.jar.JarEntry e : java.util.Collections.list(jar.entries())) {
+                    String n = e.getName();
+                    if (n.startsWith(dir) && n.indexOf('/', dir.length()) < 0 && n.endsWith(".class") && !bench(n.substring(dir.length())))
+                        found.put(n.substring(dir.length()), loaded(n));
+                }
+            }
+        }
+        return found;
+    }
+
+    /** A class file as the class loader finds it, the first on the class path: what runs, not what sits beside this check. */
+    private static byte[] loaded(String resource) throws java.io.IOException {
+        try (java.io.InputStream in = MoneyReformCheck.class.getClassLoader().getResourceAsStream(resource)) {
+            if (in == null) throw new java.io.IOException("no " + resource);
+            return in.readAllBytes();
+        }
+    }
+
+    private static boolean bench(String classFile) {
+        String outer = classFile.replace(".class", "");
+        int inner = outer.indexOf('$');
+        return (inner < 0 ? outer : outer.substring(0, inner)).endsWith("Bench");
+    }
+
+    /** The methods a class file calls, owner.name:descriptor, read off its constant pool. */
+    static List<String> calls(byte[] classFile) throws java.io.IOException {
+        java.io.DataInputStream in = new java.io.DataInputStream(new java.io.ByteArrayInputStream(classFile));
+        in.readInt();
+        in.readUnsignedShort();
+        in.readUnsignedShort();
+        int n = in.readUnsignedShort();
+        Object[] pool = new Object[n];
+        int[] tag = new int[n];
+        for (int i = 1; i < n; i++) {
+            int t = in.readUnsignedByte();
+            tag[i] = t;
+            switch (t) {
+                case 1 -> pool[i] = in.readUTF();
+                case 3, 4 -> in.readInt();
+                case 5, 6 -> { in.readLong(); i++; }
+                case 7, 8, 16, 19, 20 -> pool[i] = new int[] { in.readUnsignedShort() };
+                case 9, 10, 11, 12, 17, 18 -> pool[i] = new int[] { in.readUnsignedShort(), in.readUnsignedShort() };
+                case 15 -> { in.readUnsignedByte(); pool[i] = new int[] { in.readUnsignedShort() }; }
+                default -> throw new java.io.IOException("a constant tagged " + t);
+            }
+        }
+        List<String> out = new ArrayList<>();
+        for (int i = 1; i < n; i++) {
+            if (tag[i] != 10 && tag[i] != 11) continue;
+            int[] ref = (int[]) pool[i], nameType = (int[]) pool[ref[1]];
+            out.add(pool[((int[]) pool[ref[0]])[0]] + "." + pool[nameType[0]] + ":" + pool[nameType[1]]);
+        }
+        return out;
     }
 
     static void twinWindow() {
