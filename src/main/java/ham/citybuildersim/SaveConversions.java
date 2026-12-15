@@ -366,10 +366,7 @@ public final class SaveConversions {
                         winner.metadata.cityId, winner.metadata.timelineId, winner.metadata.pairToken);
         // A native write may deliberately keep a complete earlier prefix without inventing a row at the city's month.
         boolean verifiedNativePrefix = verifiedNativePair || from == r.current() && !legacy && winner != null && !winner.interpreted()
-                && !winner.metadata.aheadOf(data.getMonth()) && data.getSavePairToken() != null
-                && data.getSavePairToken().equals(winner.metadata.pairToken)
-                && SavedTimeline.same(data.getCityId(), data.getTimelineId(), data.getSavePairToken(),
-                        winner.metadata.cityId, winner.metadata.timelineId, winner.metadata.pairToken);
+                && SavedHistory.nativePrefix(SavedTimeline.context(data), winner.metadata);
         boolean historyRepairFork = !verifiedNativePrefix && (history == null || !history.endsAt(data.getMonth())
                 || existingOrigin == null || !existingOrigin.materialized() || existingOrigin.throughMonth < data.getMonth());
         if (history != null && !verifiedNativePrefix) {

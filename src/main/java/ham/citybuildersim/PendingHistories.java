@@ -66,11 +66,9 @@ final class PendingHistories {
     private boolean matches(Binding bound, SavedHistory.Reference reference) {
         SavedTimeline.Context city = bound.city().city();
         SavedHistory.Metadata axis = reference.metadata;
-        return bound.history().hash().equals(reference.hash) && axis.axis && axis.ordered
+        return bound.history().hash().equals(reference.hash) && !reference.interpreted()
                 && city.pairToken() != null && city.pairToken().equals(bound.history().pairToken())
-                && city.pairToken().equals(axis.pairToken) && Objects.equals(city.cityId(), axis.cityId)
-                && Objects.equals(city.timelineId(), axis.timelineId) && city.ancestors().equals(axis.timelineAncestors)
-                && axis.endsAt(city.month()) && !axis.aheadOf(city.month());
+                && SavedHistory.nativePrefix(city, axis);
     }
 
     private SavedHistory.Reference verified(Binding bound) throws IOException {

@@ -147,10 +147,9 @@ final class SavedBackups {
                     .acceptedPendingHistory(city, context, saved.sourceHash);
             Path logicalHistory = pending == null ? history : pending.path();
             SavedHistory.Metadata graphs = SavedHistory.optional(logicalHistory, false);
-            boolean pair = graphs != null && graphs.axis && graphs.ordered && graphs.endsAt(saved.cityMonth)
-                    && !graphs.aheadOf(saved.cityMonth) && (saved.pairToken != null && saved.pairToken.equals(graphs.pairToken)
-                    && SavedTimeline.same(owner, saved.timelineId, saved.pairToken, graphs.cityId, graphs.timelineId, graphs.pairToken)
-                    || files.trustedLegacyBackup(slot, saved, graphs));
+            boolean pair = SavedHistory.nativePrefix(context, graphs)
+                    || graphs != null && graphs.axis && graphs.ordered && graphs.endsAt(saved.cityMonth)
+                    && !graphs.aheadOf(saved.cityMonth) && files.trustedLegacyBackup(slot, saved, graphs);
             if (!pair || saved.mapStamp != null && !matchesMap(map, saved.mapStamp, saved.cityMonth)) { state = null; return; }
             // A rotating backup may itself contain the last complete older branch or wider prefix.
             Path oldBackup = logical(files, slot, history);

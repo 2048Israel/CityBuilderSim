@@ -34,6 +34,16 @@ final class SavedHistory {
                 history.cityId, history.timelineId, history.pairToken);
     }
 
+    /** A native bundle may retain an exact earlier prefix without reconstructing its missing months. */
+    static boolean nativePrefix(SavedTimeline.Context city, Metadata history) {
+        return history != null && history.axis && history.ordered
+                && (history.lastMonth != null || city.month() == Game.FOUNDING_MONTH)
+                && !history.aheadOf(city.month()) && city.cityId() != null && city.cityId().equals(history.cityId)
+                && java.util.Objects.equals(city.timelineId(), history.timelineId)
+                && city.ancestors().equals(history.timelineAncestors)
+                && city.pairToken() != null && !city.pairToken().isBlank() && city.pairToken().equals(history.pairToken);
+    }
+
     static boolean needsPreservation(DataSave city, HistorySave history) {
         return history != null && (!owned(city, history) || !history.orderedAxis()
                 || aheadOf(city.getMonth(), history));
@@ -633,7 +643,8 @@ final class SavedHistory {
         var alternatives = new java.util.LinkedHashMap<String, Reference>();
         boolean futureOwn = false;
         Metadata useful = null;
-        boolean exactWinner = false;
+        int winnerRank = -1;
+        SavedTimeline.Context nativeCity = SavedTimeline.context(city);
         Path sourcePath = files.historyFile(slot).toAbsolutePath().normalize();
         var pendingReferences = new java.util.LinkedHashMap<Path, Reference>();
         boolean[] unavailable = new boolean[1];
@@ -671,6 +682,7 @@ final class SavedHistory {
                         axis.cityId, axis.timelineId, axis.pairToken) && axis.aheadOf(throughMonth);
                 boolean exact = city.getSavePairToken() != null && city.getSavePairToken().equals(axis.pairToken)
                         && acceptedThrough == throughMonth && axis.endsAt(throughMonth) && !axis.aheadOf(throughMonth);
+                boolean matchingPrefix = !reference.interpreted() && nativePrefix(nativeCity, axis);
                 SavedTimeline.Origin origin = city.getHistoryOrigin();
                 boolean boundOrigin = origin != null && origin.materialized()
                         && (reference.hash.equals(origin.snapshotHash)
@@ -678,11 +690,13 @@ final class SavedHistory {
                 boolean ancestor = own && !SavedTimeline.same(city.getCityId(), city.getTimelineId(), city.getSavePairToken(),
                         axis.cityId, axis.timelineId, axis.pairToken);
                 // Sharing an identity is not proof that another file's independently edited observations belong here.
-                boolean admitted = own && (exact || boundOrigin || ancestor || reference == source && acceptedSource);
+                boolean admitted = own && (exact || matchingPrefix || boundOrigin || ancestor || reference == source && acceptedSource);
                 if (admitted) {
                     Metadata cut = axis.through(acceptedThrough);
-                    if (exact && !exactWinner || exact == exactWinner && better(cut, useful)) {
-                        winner = reference; useful = cut; exactWinner = exact;
+                    // A complete pair wins; a matching native prefix precedes origin and ancestor recovery.
+                    int rank = exact ? 2 : matchingPrefix ? 1 : 0;
+                    if (rank > winnerRank || rank == winnerRank && better(cut, useful)) {
+                        winner = reference; useful = cut; winnerRank = rank;
                     }
                 }
                 String name = reference.path.getFileName().toString();
