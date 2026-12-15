@@ -209,6 +209,7 @@ final class FundScreen {
         drawnPage = null;
         drawnMonth = -1;
         shownWorth = Double.NaN;
+        shownWorthUnits = -1;
         landed = false;
         holdingAsked = "";
         searched = false;

@@ -176,6 +176,7 @@ final class HistoryScreen implements TimeChart.Source {
         bookFiles.clear();
         bookFailed.clear();
         shownBefore.clear();
+        shownBeforeUnits = -1;
         episodeSeen.clear();
         episodesSeenAt = -1;
         pressed = null;
