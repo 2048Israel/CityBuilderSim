@@ -1,6 +1,6 @@
 # The order the month runs in
 
-Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level statements of each method below, in order, with the comment above each and where each call goes. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-15 by `ham.citybuildersim.tools.MonthOrder` - the top-level statements of each method below, in order, with the comment above each and where each call goes. Do not edit; regenerate with `Regenerate maps.bat`.
 
 `Game.nextMonth()` is what the clock and the button call; it does the bookkeeping either side of `SimulationEngine.simulateMonth()`, which is the spine. Read the two together. A statement shown as `if (...) {` or `for (...) {` is a whole block; open the source at that line for its body.
 
@@ -21,13 +21,13 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 10. **L15119** `month++;`  
    _A TREASURY BELOW ZERO USED TO BORROW HERE, before the month began: an emergency note for the gap, six months, sold to the bank._
 11. **L15120** `monthsSinceAutosave++;`
-12. **L15127** `policyHearsTheMonth();` → [Game.policyHearsTheMonth](map/Game.md) (L1213)  
+12. **L15127** `policyHearsTheMonth();` → [Game.policyHearsTheMonth](map/Game.md) (L1215)  
    _THE CITY HEARS THE MONTH FIRST (R0): the dollar its gold years, the households the pension, the buildings their recipes and forms, before anything in this month is taxed or paid (every Policy lever..._
 13. **L15129** `basketHearsTheYear();` → [Game.basketHearsTheYear](map/Game.md) (L18576)  
    _...and the homes' lamp and stove shares of the year (R0e), in a city founded the 1900 way, before this month's fuel is struck (6d)._
 14. **L15135** `closeDemolished();` → [Game.closeDemolished](map/Game.md) (L11310)  
    _The buildings the player ordered demolished between the presses close now, as the month after the order starts - the first it is in force for - before anything in it reads the city (0.7.22; THE PLA..._
-15. **L15141** `strikeResearchPosts();` → [Game.strikeResearchPosts](map/Game.md) (L1496)  
+15. **L15141** `strikeResearchPosts();` → [Game.strikeResearchPosts](map/Game.md) (L1498)  
    _THE RESEARCH POSTS ARE STRUCK NEXT (R3), AFTER THE DEMOLITIONS (R3b): what the month's grants buy within the schools' room, at the wages the labour market has now._
 16. **L15145** `servicesManager.getUtilitiesHandler().strikeWiresShare();` → [ServicesManager.getUtilitiesHandler](map/ServicesManager.md) (L383)  
    _...and the grid units' posts beside them (ASH1, REV-ASH1 1): the share of the wires' carry they are offered at for the month, struck from the last dispatch before the posts are counted and held to ..._
@@ -60,7 +60,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
    _Its domestic twin, cleared in the same breath._
 38. **L15221** `economyManager.getBusinessDebtManager().startAuditMonth();` → [EconomyManager.getBusinessDebtManager](map/EconomyManager.md) (L53)
 39. **L15222** `sectorInvested.clear();`
-40. **L15223** `for (Sector sector : getSectors().all()) sector.clearSpendingResidue();` → [Game.getSectors](map/Game.md) (L3251)
+40. **L15223** `for (Sector sector : getSectors().all()) sector.clearSpendingResidue();` → [Game.getSectors](map/Game.md) (L3253)
 41. **L15224** `salvageThisMonth.clear();`
 42. **L15225** `salvageBySector.clear();`
 43. **L15226** `salvageUsedThisMonth = 0;`
@@ -105,7 +105,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
    _...AND EI, THE SAME WAY (0.7.3)._
 71. **L15386** `economyManager.setBankTax(bank.chargeTax(bankProfitTaxRate()));` → [EconomyManager.setBankTax](map/EconomyManager.md) (L2051), [Bank.chargeTax](map/Bank.md) (L4680), [Game.bankProfitTaxRate](map/Game.md) (L5219)  
    _THE BANK PAYS ITS PROFIT TAX, on the month that has just finished._
-72. **L15390** `getMarkets().startSellerPricedMonth();` → [Game.getMarkets](map/Game.md) (L3256)  
+72. **L15390** `getMarkets().startSellerPricedMonth();` → [Game.getMarkets](map/Game.md) (L3258)  
    _FB3 (FW6-C): the seller-priced goods' markets begin their month here, as the traded goods' do in their clearing: their trades and tally grew for the city's whole life._
 73. **L15391** `startOfMonthUpdate();` → [Game.startOfMonthUpdate](map/Game.md) (L16085)
 74. **L15392** `simulationEngine.simulateMonth(this);` → [SimulationEngine.simulateMonth](map/SimulationEngine.md) (L32)
@@ -137,7 +137,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
    _Settled: the bank has paid for the paper, so it owes nothing for it and MoneyAudit's closing pool is its cash._
 93. **L15451** `cityDiscountForBank = 0;`
 94. **L15453** `double sectorInterestPaid = 0;`
-95. **L15454** `for (Sector s : getSectors().all()) sectorInterestPaid += s.statement().interest;` → [Game.getSectors](map/Game.md) (L3251)
+95. **L15454** `for (Sector s : getSectors().all()) sectorInterestPaid += s.statement().interest;` → [Game.getSectors](map/Game.md) (L3253)
 96. **L15460** `double issuerCoupons = bondMarket.getCouponsStruck();` → [BondMarket.getCouponsStruck](map/BondMarket.md) (L1162)  
    _The city's coupons and the businesses' interest, kept by who paid them since 0.7.9 - the same cash and income as their sum, to the bit._
 97. **L15461** `bank.takeInterest(interestDue, sectorInterestPaid - issuerCoupons);` → [Bank.takeInterest](map/Bank.md) (L3100)
@@ -151,14 +151,14 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
    _...and what it sets aside against it, now every loan and write-off of the month is on the books (0.7.8)._
 105. **L15494** `bank.payRunning(economyManager.getBankPayroll(), bankMaintenanceDue,` → [Bank.payRunning](map/Bank.md) (L3571), [EconomyManager.getBankPayroll](map/EconomyManager.md) (L145), [EconomyManager.bankOperatingCost](map/EconomyManager.md) (L1506), [BuildingManager.countByName](map/BuildingManager.md) (L8527), [EconomyManager.bankOperatingCostPerLaterBranch](map/EconomyManager.md) (L1513)  
    _...and what its branches cost to run, the ones standing now (0.7.19), the charter exempt from the operating cost (revised), with what a later branch carries of it for the branch rule to read._
-106. **L15499** `getSectors().businessServices().sellBankUpkeep(bank.getOperatingCost());` → [Game.getSectors](map/Game.md) (L3251), [Bank.getOperatingCost](map/Bank.md) (L3619)  
+106. **L15499** `getSectors().businessServices().sellBankUpkeep(bank.getOperatingCost());` → [Game.getSectors](map/Game.md) (L3253), [Bank.getOperatingCost](map/Bank.md) (L3619)  
    _...and its running cost is bought of Business Services, as the city's upkeep is (HL1; buyUpkeep()): the bank paid it out of its own cash above._
 107. **L15500** `bankMaintenanceDue = 0;`
 108. **L15508** `capitaliseBank(bank.openBranches(buildingManager.countByName("Commercial Bank")));` → [Game.capitaliseBank](map/Game.md) (L5197), [Bank.openBranches](map/Bank.md) (L3038), [BuildingManager.countByName](map/BuildingManager.md) (L8527)  
    _Capital for whatever branches opened this month._
 109. **L15553** `double carryRate = bank.carryRate(debtManager.getPolicyRate());` → [Bank.carryRate](map/Bank.md) (L1462), [DebtManager.getPolicyRate](map/DebtManager.md) (L77)  
    _================================================================= AND THE MONEY THAT LEAVES BECAUSE THE RATE IS BAD._
-110. **L15555** `hotMoney.setRiskOff(worldRiskOffLevel());` → [CapitalFlows.setRiskOff](map/CapitalFlows.md) (L719), [Game.worldRiskOffLevel](map/Game.md) (L2409)  
+110. **L15555** `hotMoney.setRiskOff(worldRiskOffLevel());` → [CapitalFlows.setRiskOff](map/CapitalFlows.md) (L719), [Game.worldRiskOffLevel](map/Game.md) (L2411)  
    _The risk-off the world is in (XR4): handed once here, it holds for the hot money's month below as well._
 111. **L15556** `double carryMoved = hotMoney.carryTakeMonth(` → [CapitalFlows.carryTakeMonth](map/CapitalFlows.md) (L554), [DebtManager.worldRate](map/DebtManager.md) (L1030), [DebtManager.countryPremium](map/DebtManager.md) (L1356), [Bank.headroom](map/Bank.md) (L6394)
 112. **L15562** `if (carryMoved > 0)      bank.lendCarry(carryMoved);` → [Bank.lendCarry](map/Bank.md) (L787)
@@ -234,16 +234,16 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
    _THE CAPPED LEVEL, not the index (XR1, star 2: "Basket, rent capped")._
 160. **L15852** `foreign.setRealRateDifferential(realRateDifferential());` → [ForeignAccounts.setRealRateDifferential](map/ForeignAccounts.md) (L375), [Game.realRateDifferential](map/Game.md) (L14143)  
    _...AND WHAT THE CITY IS PAYING TO BORROW, AGAINST THE WORLD - IN REAL TERMS (0.7.2)._
-161. **L15858** `handTheWorldToTheD();` → [Game.handTheWorldToTheD](map/Game.md) (L2530)  
+161. **L15858** `handTheWorldToTheD();` → [Game.handTheWorldToTheD](map/Game.md) (L2532)  
    _The rate follows parity's trend, the real gap's level, the balance, the cover, the market and the interventions felt (ForeignAccounts, THE FLOAT), and since XR2 the regime holds it where it says (T..._
 162. **L15859** `double rateBeforeReprice = foreign.getRate();` → [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259)
 163. **L15860** `boolean onGoldBeforeReprice = foreign.getRegime() == ForeignAccounts.Regime.GOLD \|\| foreign.isCanadaGold();` → [ForeignAccounts.getRegime](map/ForeignAccounts.md) (L1724), [ForeignAccounts.isCanadaGold](map/ForeignAccounts.md) (L1534)
 164. **L15861** `foreign.setMoneyBase(centralBank.m0(), centralBank.goldRetirable());   // M0 is the gold cover's base, handed right b...` → [ForeignAccounts.setMoneyBase](map/ForeignAccounts.md) (L1621), [CentralBank.m0](map/CentralBank.md) (L1186), [CentralBank.goldRetirable](map/CentralBank.md) (L1196)
 165. **L15862** `foreign.repriceCurrency();` → [ForeignAccounts.repriceCurrency](map/ForeignAccounts.md) (L913)  
    _M0 is the gold cover's base, handed right before the reprice (GD3), and what a sale can retire of it (FB14)_
-166. **L15870** `if (foreign.brokeThisMonth()) {` → [ForeignAccounts.brokeThisMonth](map/ForeignAccounts.md) (L1840), [Expectations.pegBroke](map/Expectations.md) (L354), [GameLog.note](map/GameLog.md) (L206), [ForeignAccounts.getLastBreakCause](map/ForeignAccounts.md) (L1845), [Game.getCurrency](map/Game.md) (L2995), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259), [DebtManager.dropGoldAim](map/DebtManager.md) (L386)  
+166. **L15870** `if (foreign.brokeThisMonth()) {` → [ForeignAccounts.brokeThisMonth](map/ForeignAccounts.md) (L1840), [Expectations.pegBroke](map/Expectations.md) (L354), [GameLog.note](map/GameLog.md) (L206), [ForeignAccounts.getLastBreakCause](map/ForeignAccounts.md) (L1845), [Game.getCurrency](map/Game.md) (L2997), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259), [DebtManager.dropGoldAim](map/DebtManager.md) (L386)  
    _...AND A PEG THAT BROKE (XR2, star 4): credibility takes its dent, and the log says so - by the vault or by doubt, and where the D$ landed._
-167. **L15879** `noteTheWorldMoneys(rateBeforeReprice);` → [Game.noteTheWorldMoneys](map/Game.md) (L2538)  
+167. **L15879** `noteTheWorldMoneys(rateBeforeReprice);` → [Game.noteTheWorldMoneys](map/Game.md) (L2540)  
    _...AND THE WORLD'S NEWS (WN4): money that ran to safety abroad, a world peg that broke._
 168. **L15890** `if (foreign.getRegime() == ForeignAccounts.Regime.GOLD) centralBank.goldPaidOut(foreign.getDefenceLocal());` → [ForeignAccounts.getRegime](map/ForeignAccounts.md) (L1724), [CentralBank.goldPaidOut](map/CentralBank.md) (L1061), [ForeignAccounts.getDefenceLocal](map/ForeignAccounts.md) (L869)  
    _...and what the vault's dollars fetched, if the reprice defended the currency: the central bank's equity line, booked here, after the audit, because no pool moves on it - a capital transaction agai..._
@@ -289,16 +289,16 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
    _================================================================= NOTHING AFTER THE AUDIT MAY MOVE A POOL._
 198. **L16016** `if (lastMoneyAudit != null && lastMoneyAudit.poolsAtClose != null) {` → [MoneyAudit.pools](map/MoneyAudit.md) (L640)
 199. **L16035** `printEndOfTurn();` → [Game.printEndOfTurn](map/Game.md) (L22037)
-200. **L16037** `deferBorrowingCosts();` → [Game.deferBorrowingCosts](map/Game.md) (L4007)  
+200. **L16037** `deferBorrowingCosts();` → [Game.deferBorrowingCosts](map/Game.md) (L4009)  
    _What each business's borrowing cost it up front this month, deferred to be expensed (0.7.102, A16)._
-201. **L16039** `tallyThePartners();` → [Game.tallyThePartners](map/Game.md) (L2087)  
+201. **L16039** `tallyThePartners();` → [Game.tallyThePartners](map/Game.md) (L2089)  
    _The month's trade split to the world's nations (WN3; THE WORLD MARKET), after its last draw: before the history and the autosave._
 202. **L16040** `recordMonth();` → [Game.recordMonth](map/Game.md) (L18974)
 203. **L16042** `monthRun = true;`  
    _A month has run since the city was founded or loaded: its flows are this month's (0.7.102)._
-204. **L16044** `reconcileMap();` → [Game.reconcileMap](map/Game.md) (L2973)  
+204. **L16044** `reconcileMap();` → [Game.reconcileMap](map/Game.md) (L2975)  
    _The city map takes the month's buildings (0.7.60): THE CITY MAP._
-205. **L16050** `getMarkets().closeMonth();` → [Game.getMarkets](map/Game.md) (L3256)  
+205. **L16050** `getMarkets().closeMonth();` → [Game.getMarkets](map/Game.md) (L3258)  
    _The month's draws were shown with its fills; a draw from here on is the next month's (FW5, 2026-10-25)._
 206. **L16071** `reportSaves();` → [Game.reportSaves](map/Game.md) (L19157)  
    _THE AUTOSAVE HOLDS A WHOLE MONTH (0.7.52)._
@@ -309,13 +309,13 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 
 ## Game.startOfMonthUpdate() - Game.java lines 16085-16433 (349 lines)
 
-1. **L16137** `ensureWorldMarket();` → [Game.ensureWorldMarket](map/Game.md) (L1997)  
+1. **L16137** `ensureWorldMarket();` → [Game.ensureWorldMarket](map/Game.md) (L1999)  
    _THE RATE TIMES THE WORLD'S OWN PRICE LEVEL._
 2. **L16138** `world.advanceMonth(month);` → [WorldEconomy.advanceMonth](map/WorldEconomy.md) (L270)
 3. **L16139** `economyManager.strikeExchangeRate(foreign.getRate(), world.getPriceLevel());` → [EconomyManager.strikeExchangeRate](map/EconomyManager.md) (L395), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259), [WorldEconomy.getPriceLevel](map/WorldEconomy.md) (L315)
-4. **L16141** `strikeTheWorldMarket();` → [Game.strikeTheWorldMarket](map/Game.md) (L2050)  
+4. **L16141** `strikeTheWorldMarket();` → [Game.strikeTheWorldMarket](map/Game.md) (L2052)  
    _...AND THE WORLD'S BAND BEHIND IT (WN3): the January solve when the year has turned, then every good's floor and ceiling from last month's trade; before any market clears._
-5. **L16143** `double gold = goldUsdPerOunce(WorldMoneys.monthIndex(month));` → [Game.goldUsdPerOunce](map/Game.md) (L2383), [WorldMoneys.monthIndex](map/WorldMoneys.md) (L274)  
+5. **L16143** `double gold = goldUsdPerOunce(WorldMoneys.monthIndex(month));` → [Game.goldUsdPerOunce](map/Game.md) (L2385), [WorldMoneys.monthIndex](map/WorldMoneys.md) (L274)  
    _Bullion's nominal US$ path and spot exchange already include the dollar's price path (GD4)._
 6. **L16144** `if (Double.isFinite(gold) && gold > 0) {` → [EconomyManager.getMarkets](map/EconomyManager.md) (L51), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259)
 7. **L16163** `if (priceIndex.isBased()) {` → [PriceIndex.isBased](map/PriceIndex.md) (L583), [LabourMarket.updateCostOfLiving](map/LabourMarket.md) (L479), [PriceIndex.getIndex](map/PriceIndex.md) (L581), [Expectations.monthlyExpected](map/Expectations.md) (L181)  
@@ -353,20 +353,20 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
    _...and the freight bill on the month's trade, for exactly the same reason: an expense on eleven sets of books and revenue on a twelfth._
 27. **L16263** `outward.payCoupons(debtManager.worldRate(), foreign.getRate(), economyManager);` → [OutwardInvestment.payCoupons](map/OutwardInvestment.md) (L218), [DebtManager.worldRate](map/DebtManager.md) (L1030), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259)  
    _...and the coupon on the dollars its businesses hold abroad, struck as a line of their profit and kept abroad: the profit tax and the dividend see it, the till pays them (HD1, 2026-10-29; HD2, 2026..._
-28. **L16277** `ham.citybuildersim.sectors.Construction construction = getSectors().construction();` → [Game.getSectors](map/Game.md) (L3251)  
+28. **L16277** `ham.citybuildersim.sectors.Construction construction = getSectors().construction();` → [Game.getSectors](map/Game.md) (L3253)  
    _THE MONTH'S BUILDING WORK, AS THE STATEMENT WILL CARRY IT._
 29. **L16278** `double constructionWorkDone = construction.getRecognisedThisMonth();`
 30. **L16280** `if (construction.getFittingThisMonth() != 0) constructionWorkDone += construction.getFittingThisMonth();`  
    _...and the equipment the builders were paid to fit to standing buildings since the last strike banked its ledger (R1b): capital too, on the builders' side, once._
 31. **L16289** `economyManager.strikeSectors();` → [EconomyManager.strikeSectors](map/EconomyManager.md) (L1534)  
    _EVERY SECTOR'S STATEMENT, STRUCK AND BANKED, and the month's VAT settled from the same figures between the two halves._
-32. **L16291** `getMarkets().rowDrawsBeforeStrike(getSectors());` → [Game.getMarkets](map/Game.md) (L3256), [Game.getSectors](map/Game.md) (L3251)  
+32. **L16291** `getMarkets().rowDrawsBeforeStrike(getSectors());` → [Game.getMarkets](map/Game.md) (L3258), [Game.getSectors](map/Game.md) (L3253)  
    _...the month's draws before the strike - the railway's diesel, its trucks', bitumen ordered between the presses - back on their sellers' rows the strike just cleared (FW5, 2026-10-25)._
 33. **L16293** `settleReserve();` → [Game.settleReserve](map/Game.md) (L6966)  
    _...and the strategic reserve's month, beside the businesses it traded with (0.7.85)._
 34. **L16295** `settlePublicLicences();` → [Game.settlePublicLicences](map/Game.md) (L6983)  
    _...and the licences the city's own patented works accrued last month (R2c-P), paid abroad in the same strike._
-35. **L16299** `for (Sector s : getSectors().all()) {` → [Game.getSectors](map/Game.md) (L3251)  
+35. **L16299** `for (Sector s : getSectors().all()) {` → [Game.getSectors](map/Game.md) (L3253)  
    _...and the sales tax a business claimed back on the buildings it bought reached its till at the bank (Sector.bank()) as cash back on them, so the month's building spending is net of it (0.7.19)._
 36. **L16305** `economyManager.setCityCrude(reserve.getTonnes(), reserve.getSettledImports(), reserve.getSettledExports());` → [EconomyManager.setCityCrude](map/EconomyManager.md) (L97), [StrategicReserve.getTonnes](map/StrategicReserve.md) (L81), [StrategicReserve.getSettledImports](map/StrategicReserve.md) (L101), [StrategicReserve.getSettledExports](map/StrategicReserve.md) (L102)  
    _The reserve's crude among the goods held, and what it bought and shipped among the trade (0.7.85)._
@@ -377,13 +377,13 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 39. **L16373** `monthlyMaterialImports = 0;`  
    _THE CAPITAL AND LAND ACCUMULATORS ARE NOT CLEARED HERE ANY MORE._
 40. **L16374** `monthlyMaterialImportBill = 0;`
-41. **L16379** `updateHouseholdAccounts();` → [Game.updateHouseholdAccounts](map/Game.md) (L4397)  
+41. **L16379** `updateHouseholdAccounts();` → [Game.updateHouseholdAccounts](map/Game.md) (L4399)  
    _The households' month - and with it the bank's account fees and (0.7.19) its customers, the fees over the fee, which the branch rule in runPrivateInvestment() below reads._
 42. **L16381** `economyManager.bookHomesPower(householdBalance.getLastPowerBilled());` → [EconomyManager.bookHomesPower](map/EconomyManager.md) (L2821), [HouseholdBalance.getLastPowerBilled](map/HouseholdBalance.md) (L6028)  
    _PW8 (REV-PW8 P1-3): ...and the homes' power it billed into the month's C: the accounts were struck above, before the settlement._
 43. **L16389** `motoring.month(this);` → [Motoring.month](map/Motoring.md) (L342)  
    _...AND THEY SPEND SOME OF IT ON A CAR._
-44. **L16396** `getSectors().realEstate().homeMarket().month(this);` → [Game.getSectors](map/Game.md) (L3251)  
+44. **L16396** `getSectors().realEstate().homeMarket().month(this);` → [Game.getSectors](map/Game.md) (L3253)  
    _...AND THE HOMES CHANGE HANDS (HO1): what the month's estates, leavers and defaulters must sell, what Real Estate lists, who buys with what savings and a loan, and the charges struck for the next s..._
 45. **L16403** `bank.packages().month(this);` → [Bank.packages](map/Bank.md) (L732)  
    _...AND THE BANK PASSES ON WHAT ITS BUYERS ARE OWED, AND SELLS THE MONTH'S NEW LOANS (LP1): the packages' interest, principal and losses, and the loans' shares of the market's pool, read off the loa..._
@@ -393,28 +393,28 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
    _...AND THE KITCHENS, right after, because they are the same kind of purchase out of the same surplus._
 48. **L16424** `economyManager.settleBusinessCredit(month);` → [EconomyManager.settleBusinessCredit](map/EconomyManager.md) (L1765)  
    _Then advance the loans, take back matured principal, and lend to whichever sector the month left short._
-49. **L16430** `runPrivateInvestment();` → [Game.runPrivateInvestment](map/Game.md) (L4054)  
+49. **L16430** `runPrivateInvestment();` → [Game.runPrivateInvestment](map/Game.md) (L4056)  
    _Businesses get their turn: shrink first - where the bank's branches past what this month's fees cover at last month's cost close (0.7.19, runRetirement()) - then look at demand, forecast it forward..._
 50. **L16432** `printStartOfMonth();` → [Game.printStartOfMonth](map/Game.md) (L16434)
 
 ## SimulationEngine.simulateMonth() - SimulationEngine.java lines 32-166 (135 lines)
 
-1. **L33** `game.moneyHearsTheMonth();` → [Game.moneyHearsTheMonth](map/Game.md) (L1202)
-2. **L68** `int siteOutput = game.workTheFittings();` → [Game.workTheFittings](map/Game.md) (L1742)  
+1. **L33** `game.moneyHearsTheMonth();` → [Game.moneyHearsTheMonth](map/Game.md) (L1204)
+2. **L68** `int siteOutput = game.workTheFittings();` → [Game.workTheFittings](map/Game.md) (L1744)  
    _...less the fittings the crews work first (R1b; Game.workTheFittings()): after the repairs, before the sites, struck here once and used for the advance and for the work the sector is paid for below._
 3. **L73** `game.investorsHandAbroad();` → [Game.investorsHandAbroad](map/Game.md) (L9431)  
    _The foreign contractor's month beside the city's own (FC1; FC2): the queue at home past the threshold handed to him, and his month on his book - see Game, THE FOREIGN CREWS._
 4. **L74** `Game.ForeignOffer foreign = game.foreignCrewsOffer();` → [Game.foreignCrewsOffer](map/Game.md) (L9367)
-5. **L78** `game.getBusinessInvestment().beforeSitesAdvance();` → [Game.getBusinessInvestment](map/Game.md) (L3977)  
+5. **L78** `game.getBusinessInvestment().beforeSitesAdvance();` → [Game.getBusinessInvestment](map/Game.md) (L3979)  
    _His points are in the month the sites take, and not on a rushed site's overtime (FC1b): his crews are not the city's._
 6. **L79** `java.util.List<BuildingManager.Completion> opened = buildingManager.advanceConstruction(siteOutput + foreign.points()...` → [BuildingManager.advanceConstruction](map/BuildingManager.md) (L5927)
-7. **L80** `game.getBusinessInvestment().afterSitesAdvance();` → [Game.getBusinessInvestment](map/Game.md) (L3977)
+7. **L80** `game.getBusinessInvestment().afterSitesAdvance();` → [Game.getBusinessInvestment](map/Game.md) (L3979)
 8. **L81** `game.recordCompletions(opened);` → [Game.recordCompletions](map/Game.md) (L17886)
-9. **L84** `game.fitWhatFinished(opened);` → [Game.fitWhatFinished](map/Game.md) (L1398)  
+9. **L84** `game.fitWhatFinished(opened);` → [Game.fitWhatFinished](map/Game.md) (L1400)  
    _...and what the buildings that opened come with (R1b): in a city founded the 1900 way, only the equipment that pays for a new building; nothing in a city founded the default way, where every buildi..._
-10. **L100** `game.getRecipes().apply(game);   // the ways the buildings run, at the counts the month leaves (R1c): first, the stea...` → [Game.getRecipes](map/Game.md) (L1272)  
+10. **L100** `game.getRecipes().apply(game);   // the ways the buildings run, at the counts the month leaves (R1c): first, the stea...` → [Game.getRecipes](map/Game.md) (L1274)  
    _...AND THE 1900 FORMS AT REST (R1b; R1's stranger's review, 2026-11-05): the shares the counts set, said again now that the month has changed the counts' weights._
-11. **L101** `game.getEquipmentForms().apply(game);` → [Game.getEquipmentForms](map/Game.md) (L1278)  
+11. **L101** `game.getEquipmentForms().apply(game);` → [Game.getEquipmentForms](map/Game.md) (L1280)  
    _the ways the buildings run, at the counts the month leaves (R1c): first, the steam form below weighs each building by its electricity_
 12. **L109** `game.drawSiteMaterials(buildingManager.takeMaterialsDue());` → [Game.drawSiteMaterials](map/Game.md) (L10860), [BuildingManager.takeMaterialsDue](map/BuildingManager.md) (L6056)  
    _...and the material that work drew on, bought now, and the work itself recognised on the same figure the sites advanced by._
@@ -471,7 +471,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 13. **L17162** `generalCoverage   *= affordable[CareType.GENERAL.ordinal()];`
 14. **L17165** `healthcare.noteCoverage(childcareCoverage, generalCoverage, seniorCoverage);` → [Healthcare.noteCoverage](map/Healthcare.md) (L646)  
    _...and the service keeps the three, so a screen shows the coverage the month read rather than one it worked out from the beds._
-15. **L17177** `MedicalRows medicalRows = medicalRows();` → [Game.medicalRows](map/Game.md) (L1615)  
+15. **L17177** `MedicalRows medicalRows = medicalRows();` → [Game.medicalRows](map/Game.md) (L1617)  
    _...AND THE MEDICINE THE CITY KNOWS (R2f, research-design Q17)._
 16. **L17178** `sickness.setMedicine(medicalRows, month, generalCoverage);` → [Sickness.setMedicine](map/Sickness.md) (L241)
 17. **L17181** `double[] served = new double[CareType.values().length];`  
@@ -500,7 +500,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 33. **L17267** `violence[AgeBand.ADULT.ordinal()] = adultsBefore > 0` → [Crime.getKilled](map/Crime.md) (L430)
 34. **L17293** `double[] kidneyUnserved = causesOfDeath.isHeldOff() ? null` → [CausesOfDeath.isHeldOff](map/CausesOfDeath.md) (L1384), [KidneyPool.month](map/KidneyPool.md) (L318)  
    _...AND WHAT THEY DIE OF (R0b)._
-35. **L17295** `double[][] causeRates = causesOfDeath.rates(month, inBand, mortalityFactors,` → [CausesOfDeath.rates](map/CausesOfDeath.md) (L1409), [Game.getWaterRatio](map/Game.md) (L3242), [HouseholdBalance.getHungerRate](map/HouseholdBalance.md) (L6372), [Health.getOutbreakSeverity](map/Health.md) (L364), [PopulationCohorts.getLastBirths](map/PopulationCohorts.md) (L134)
+35. **L17295** `double[][] causeRates = causesOfDeath.rates(month, inBand, mortalityFactors,` → [CausesOfDeath.rates](map/CausesOfDeath.md) (L1409), [Game.getWaterRatio](map/Game.md) (L3244), [HouseholdBalance.getHungerRate](map/HouseholdBalance.md) (L6372), [Health.getOutbreakSeverity](map/Health.md) (L364), [PopulationCohorts.getLastBirths](map/PopulationCohorts.md) (L134)
 36. **L17298** `double[] causeTotals = CausesOfDeath.bandTotals(causeRates);` → [CausesOfDeath.bandTotals](map/CausesOfDeath.md) (L898)
 37. **L17301** `for (AgeBand b : AgeBand.values()) {` → [CausesOfDeath.isHeldOff](map/CausesOfDeath.md) (L1384), [CausesOfDeath.keptFactor](map/CausesOfDeath.md) (L854)  
    _...held off for a harness fixture (R0b call 7): no cause, and the swing whole._
@@ -530,15 +530,15 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 56. **L17364** `HouseholdBalance.BankruptcyDepartures discharged = householdBalance.prepareBankruptcyDepartures(cohorts);` → [HouseholdBalance.prepareBankruptcyDepartures](map/HouseholdBalance.md) (L6082)  
    _The families the bank discharged last month are leaving._
 57. **L17365** `migration.setBankruptcyDepartures(discharged.people());` → [Migration.setBankruptcyDepartures](map/Migration.md) (L1052)
-58. **L17375** `double askedBurden = getSectors().realEstate().housingMarket().askedBurden(this, households.getDisposableIncome());` → [Game.getSectors](map/Game.md) (L3251), [HouseholdAccounts.getDisposableIncome](map/HouseholdAccounts.md) (L478)  
+58. **L17375** `double askedBurden = getSectors().realEstate().housingMarket().askedBurden(this, households.getDisposableIncome());` → [Game.getSectors](map/Game.md) (L3253), [HouseholdAccounts.getDisposableIncome](map/HouseholdAccounts.md) (L478)  
    _...and what a flat costs here, which is a PULL rather than a push and so is set in the same place for a different reason._
 59. **L17376** `migration.setRentBurden(Double.isFinite(askedBurden) ? askedBurden : households.getRentBurden());` → [Migration.setRentBurden](map/Migration.md) (L325), [HouseholdAccounts.getRentBurden](map/HouseholdAccounts.md) (L534)
 60. **L17380** `migration.setCrimeVsCanada(crime.getRateVsCanada());` → [Migration.setCrimeVsCanada](map/Migration.md) (L368), [Crime.getRateVsCanada](map/Crime.md) (L453)  
    _...and what last month's crime says about living here._
 61. **L17385** `migration.setDoors(buildingManager.homesBySize());` → [Migration.setDoors](map/Migration.md) (L932), [BuildingManager.homesBySize](map/BuildingManager.md) (L9010)  
    _...and the doors standing today, which the room the placement has left is asked against (0.7.17): arrivals are bounded by it._
-62. **L17386** `getSectors().realEstate().housingMarket().prepareMigration(this);` → [Game.getSectors](map/Game.md) (L3251)
-63. **L17390** `migration.setYearMix(foundedUnfitted() ? ArrivalMix.at(month) : null);` → [Migration.setYearMix](map/Migration.md) (L1277), [Game.foundedUnfitted](map/Game.md) (L1288), [ArrivalMix.at](map/ArrivalMix.md) (L145)  
+62. **L17386** `getSectors().realEstate().housingMarket().prepareMigration(this);` → [Game.getSectors](map/Game.md) (L3253)
+63. **L17390** `migration.setYearMix(foundedUnfitted() ? ArrivalMix.at(month) : null);` → [Migration.setYearMix](map/Migration.md) (L1277), [Game.foundedUnfitted](map/Game.md) (L1290), [ArrivalMix.at](map/ArrivalMix.md) (L145)  
    _...and, in a city founded the 1900 way, what the world's movers hold this year (R0d; ArrivalMix): the skills the month's arrivals are drawn from._
 64. **L17392** `double netMigration = migration.monthlyNet(` → [Migration.monthlyNet](map/Migration.md) (L945), [PopulationManager.getTotalJobs](map/PopulationManager.md) (L137), [Game.getHouseholdCapacity](map/Game.md) (L16970), [BuildingManager.getTotalHomes](map/BuildingManager.md) (L8999), [PopulationCohorts.share](map/PopulationCohorts.md) (L169)
 65. **L17406** `discharged = householdBalance.limitBankruptcyDepartures(discharged, migration.getLastBankruptcyDepartures());` → [HouseholdBalance.limitBankruptcyDepartures](map/HouseholdBalance.md) (L6112), [Migration.getLastBankruptcyDepartures](map/Migration.md) (L1056)
@@ -600,7 +600,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 107. **L17602** `for (EducationType kind : EducationType.values()) {` → [Education.setCostOf](map/Education.md) (L1057), [BuildingManager.getSchoolPayroll](map/BuildingManager.md) (L9756), [PopulationManager.getWagesPerType](map/PopulationManager.md) (L238), [BuildingManager.getSchoolUpkeep](map/BuildingManager.md) (L9769)  
    _...AND WHAT EACH KIND OF SCHOOL COST (0.7.6), for the Schools page's row per kind: the same payroll and upkeep the total above was struck from, narrowed to the buildings teaching each course, at th..._
 108. **L17609** `populationManager.applyBandFlow(education.getGraduates());` → [PopulationManager.applyBandFlow](map/PopulationManager.md) (L1131), [Education.getGraduates](map/Education.md) (L923)
-109. **L17612** `if (foundedUnfitted()) populationManager.apprentice(cohorts.getPromoted(AgeBand.TEEN), ArrivalMix.tradeShareAt(getMon...` → [Game.foundedUnfitted](map/Game.md) (L1288), [PopulationManager.apprentice](map/PopulationManager.md) (L1165), [PopulationCohorts.getPromoted](map/PopulationCohorts.md) (L137), [ArrivalMix.tradeShareAt](map/ArrivalMix.md) (L170), [Game.getMonth](map/Game.md) (L1192), [Education.getNewDiplomas](map/Education.md) (L942)  
+109. **L17612** `if (foundedUnfitted()) populationManager.apprentice(cohorts.getPromoted(AgeBand.TEEN), ArrivalMix.tradeShareAt(getMon...` → [Game.foundedUnfitted](map/Game.md) (L1290), [PopulationManager.apprentice](map/PopulationManager.md) (L1165), [PopulationCohorts.getPromoted](map/PopulationCohorts.md) (L137), [ArrivalMix.tradeShareAt](map/ArrivalMix.md) (L170), [Game.getMonth](map/Game.md) (L1194), [Education.getNewDiplomas](map/Education.md) (L942)  
    _...and in a city founded the 1900 way the young who came of age learn the year's trade at work (R1g; PopulationManager, THE APPRENTICES)._
 110. **L17613** `populationManager.addLicences(education.getLicences());` → [PopulationManager.addLicences](map/PopulationManager.md) (L1057), [Education.getLicences](map/Education.md) (L939)
 111. **L17616** `populationManager.setStudying(education.getStudying());` → [PopulationManager.setStudying](map/PopulationManager.md) (L910), [Education.getStudying](map/Education.md) (L762)  
@@ -608,19 +608,19 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 112. **L17619** `populationManager.trimLicencesToBand();` → [PopulationManager.trimLicencesToBand](map/PopulationManager.md) (L1099)  
    _A licence holder is a graduate first, and the graduate count has just moved._
 113. **L17621** `economyManager.setEducation(education.getGrossCost(), education.getFees());` → [EconomyManager.setEducation](map/EconomyManager.md) (L2335), [Education.getGrossCost](map/Education.md) (L1023), [Education.getFees](map/Education.md) (L1031)
-114. **L17630** `settleResearchBill(fill);` → [Game.settleResearchBill](map/Game.md) (L1553)  
+114. **L17630** `settleResearchBill(fill);` → [Game.settleResearchBill](map/Game.md) (L1555)  
    _...AND THE RESEARCH (R3): beside the schools because their staff are its faculty and its room, at the same wages and fill they were paid at._
-115. **L17631** `workTheResearch(fill);` → [Game.workTheResearch](map/Game.md) (L1575)
+115. **L17631** `workTheResearch(fill);` → [Game.workTheResearch](map/Game.md) (L1577)
 116. **L17637** `crime.setCosts(` → [Crime.setCosts](map/Crime.md) (L362), [BuildingManager.getCategoryPayroll](map/BuildingManager.md) (L9705), [PopulationManager.getWagesPerType](map/PopulationManager.md) (L238), [BuildingManager.getUpkeepByCategory](map/BuildingManager.md) (L9794)  
    _6c._
 117. **L17641** `economyManager.setSafety(crime.getGrossCost());` → [EconomyManager.setSafety](map/EconomyManager.md) (L2348), [Crime.getGrossCost](map/Crime.md) (L469)
-118. **L17674** `getInfrastructureManager().setCommute(householdBalance.captiveShare(),` → [Game.getInfrastructureManager](map/Game.md) (L3261), [HouseholdBalance.captiveShare](map/HouseholdBalance.md) (L4041), [Motoring.journeyFuel](map/Motoring.md) (L264)  
+118. **L17674** `getInfrastructureManager().setCommute(householdBalance.captiveShare(),` → [Game.getInfrastructureManager](map/Game.md) (L3263), [HouseholdBalance.captiveShare](map/HouseholdBalance.md) (L4041), [Motoring.journeyFuel](map/Motoring.md) (L264)  
    _...AT THE PUMP SINCE 0.7.83 (batch O6): the forecourts' price on the sign, and the drivers' litres bought from them (sectors.Retail, THE FORECOURTS)._
 119. **L17676** `servicesManager.updateTransitFare(economyManager.getTaxPolicy().getTransitFare());` → [ServicesManager.updateTransitFare](map/ServicesManager.md) (L334), [EconomyManager.getTaxPolicy](map/EconomyManager.md) (L54)
-120. **L17677** `motoring.drawFuel(this, getInfrastructureManager().getDrivers() * TaxPolicy.JOURNEYS_A_MONTH);` → [Motoring.drawFuel](map/Motoring.md) (L289), [Game.getInfrastructureManager](map/Game.md) (L3261)
+120. **L17677** `motoring.drawFuel(this, getInfrastructureManager().getDrivers() * TaxPolicy.JOURNEYS_A_MONTH);` → [Motoring.drawFuel](map/Motoring.md) (L289), [Game.getInfrastructureManager](map/Game.md) (L3263)
 121. **L17682** `if (homeFuel.isOn() \|\| homeFuel.hasSale()) homeFuel.strike(this, homeFuelHomes());` → [HomeFuel.isOn](map/HomeFuel.md) (L79), [HomeFuel.hasSale](map/HomeFuel.md) (L82), [HomeFuel.strike](map/HomeFuel.md) (L99), [Game.homeFuelHomes](map/Game.md) (L5094)  
    _...and the homes' lamp oil and coal (R0c, the home form; HomeFuel): the homes that light with a lamp and heat with a stove ask Retail for their month's JET and THERMAL_COAL, drawn and sold at the p..._
-122. **L17686** `economyManager.setTransit(` → [EconomyManager.setTransit](map/EconomyManager.md) (L2401), [BuildingManager.getCategoryPayroll](map/BuildingManager.md) (L9705), [PopulationManager.getWagesPerType](map/PopulationManager.md) (L238), [BuildingManager.getUpkeepByCategory](map/BuildingManager.md) (L9794), [Game.portsBill](map/Game.md) (L9618), [Game.getInfrastructureManager](map/Game.md) (L3261), [EconomyManager.getTaxPolicy](map/EconomyManager.md) (L54)  
+122. **L17686** `economyManager.setTransit(` → [EconomyManager.setTransit](map/EconomyManager.md) (L2401), [BuildingManager.getCategoryPayroll](map/BuildingManager.md) (L9705), [PopulationManager.getWagesPerType](map/PopulationManager.md) (L238), [BuildingManager.getUpkeepByCategory](map/BuildingManager.md) (L9794), [Game.portsBill](map/Game.md) (L9618), [Game.getInfrastructureManager](map/Game.md) (L3263), [EconomyManager.getTaxPolicy](map/EconomyManager.md) (L54)  
    _...AND THE PORTS' REPAIRS (0.7.86, batch O9; the dockers left it in FR3 for Freight's payroll): a terminal's upkeep added to the bill, nothing with no terminal (star O9-2)._
 123. **L17694** `economyManager.setTransitUpkeep(buildingManager.getUpkeepByCategory(BuildingType.INFRASTRUCTURE) + portsBill());` → [EconomyManager.setTransitUpkeep](map/EconomyManager.md) (L2411), [BuildingManager.getUpkeepByCategory](map/BuildingManager.md) (L9794), [Game.portsBill](map/Game.md) (L9618)  
    _...and the upkeep part of that bill, which the treasury pays Business Services (HL1; buyUpkeep()), the rest being the crews' wages._
@@ -658,7 +658,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
    _...and the water's, its tariff and the works' power the same book struck (PW1-W): the sectors billed at the season, the planners at the mean (PW1-R)._
 18. **L230** `economyManager.setEnergyRatio(servicesManager.getEnergyRatio());` → [EconomyManager.setEnergyRatio](map/EconomyManager.md) (L200), [ServicesManager.getEnergyRatio](map/ServicesManager.md) (L391)
 19. **L231** `economyManager.setWaterRatio(servicesManager.getWaterRatio());` → [EconomyManager.setWaterRatio](map/EconomyManager.md) (L201), [ServicesManager.getWaterRatio](map/ServicesManager.md) (L395)
-20. **L246** `economyManager.setRoadRatio(game.getInfrastructureManager(), buildingManager);` → [EconomyManager.setRoadRatio](map/EconomyManager.md) (L203), [Game.getInfrastructureManager](map/Game.md) (L3261)  
+20. **L246** `economyManager.setRoadRatio(game.getInfrastructureManager(), buildingManager);` → [EconomyManager.setRoadRatio](map/EconomyManager.md) (L203), [Game.getInfrastructureManager](map/Game.md) (L3263)  
    _THE ROAD, PER SECTOR, AND IT HAS TO BE THE SAME CALL AS ON THE LOAD PATH._
 21. **L249** `economyManager.setHealthRatio(game.getHealth().getWorkRatio());` → [EconomyManager.setHealthRatio](map/EconomyManager.md) (L231), [Game.getHealth](map/Game.md) (L17091)  
    _The fourth ratio._
@@ -672,13 +672,13 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
    _must precede updateServices(): the residents' draw is part of the water demand the ratio is computed against_
 4. **L261** `servicesManager.updateServices();` → [ServicesManager.updateServices](map/ServicesManager.md) (L143)
 
-## Game.run() - Game.java lines 753-764 (12 lines)
+## Game.run() - Game.java lines 755-766 (12 lines)
 
-1. **L754** `boolean starting = !initialized;`
-2. **L755** `if (starting) {` → [Game.layTheLadder](map/Game.md) (L1358), [Game.basketHearsTheYear](map/Game.md) (L18576)
-3. **L759** `initialize();` → [Game.initialize](map/Game.md) (L766)
-4. **L760** `foundingBank();` → [Game.foundingBank](map/Game.md) (L910)
-5. **L761** `foundingYard();` → [Game.foundingYard](map/Game.md) (L996)
-6. **L762** `if (starting && founding.isUnfitted()) unfitTheFounding();` → [Founding.isUnfitted](map/Founding.md) (L480), [Game.unfitTheFounding](map/Game.md) (L1297)
-7. **L763** `if (starting) foundOnGold();` → [Game.foundOnGold](map/Game.md) (L1322)
+1. **L756** `boolean starting = !initialized;`
+2. **L757** `if (starting) {` → [Game.layTheLadder](map/Game.md) (L1360), [Game.basketHearsTheYear](map/Game.md) (L18576)
+3. **L761** `initialize();` → [Game.initialize](map/Game.md) (L768)
+4. **L762** `foundingBank();` → [Game.foundingBank](map/Game.md) (L912)
+5. **L763** `foundingYard();` → [Game.foundingYard](map/Game.md) (L998)
+6. **L764** `if (starting && founding.isUnfitted()) unfitTheFounding();` → [Founding.isUnfitted](map/Founding.md) (L480), [Game.unfitTheFounding](map/Game.md) (L1299)
+7. **L765** `if (starting) foundOnGold();` → [Game.foundOnGold](map/Game.md) (L1324)
 

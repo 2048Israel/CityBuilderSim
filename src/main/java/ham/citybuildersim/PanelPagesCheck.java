@@ -3255,6 +3255,7 @@ public class PanelPagesCheck {
         check("dock: Food, What they have and Cards show the sale, holdings and credit, leaving the ledger on Every number",
                 words.containsAll(List.of("Food", "What they have", "Cards"))
                         && dollars(own.assistance()).equals(after(words, "Food help paid"))
+                        && (own.assistance() <= 0 || words.contains("Food help"))
                         && dollars(bal.sharesValue(own)).equals(after(words, "Shares"))
                         && dollars(HouseholdBooks.paperAndAbroad(bal, own)).equals(after(words, "Bonds and money abroad"))
                         && dollars(own.creditRoom(own.disposable())).equals(after(words, "Could still borrow"))

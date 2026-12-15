@@ -4784,7 +4784,7 @@ final class PeopleScreen {
                 String got = String.format(java.util.Locale.ROOT, "%.2f", c.groceriesGot());
                 String need = String.format(java.util.Locale.ROOT, "%.2f", c.groceriesNeed());
                 boolean shortFood = HouseholdBooks.groceriesShort(c);
-                String count = shortFood && got.equals(need) ? "Got just under the " + need + " needed" : "Got " + got + " of " + need + " baskets needed";
+                String count = shortFood && got.equals(need) ? "Got just under " + need + " baskets" : "Got " + got + " of " + need + " baskets needed";
                 food.getChildren().add(dockNote(count, room));
                 food.getChildren().add(Pieces.bar(HouseholdBooks.basketsShare(c), shortFood ? Palette.WARN : Palette.GOOD, room, 7));
             });

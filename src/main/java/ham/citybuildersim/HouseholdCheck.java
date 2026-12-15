@@ -2003,7 +2003,6 @@ public class HouseholdCheck {
                 fees.cellStatement(feeTown, FamilyStructure.SINGLE_ADULT, former).equals(fees.statementFor(feeTown, FamilyStructure.SINGLE_ADULT, former)));
     }
 
-
     /** HHS2. One stage gets a voucher and the other none. The till pays less than the amount offered. */
     static void voucherBooks() {
         System.out.println("\n--- food help in one cell's books, through zero and through the pension slot ---");
@@ -2020,6 +2019,7 @@ public class HouseholdCheck {
         old.savings = 1;
         young.households = 50;
         retired.households = 10;
+        retired.savings = 1;
         for (Household c : new Household[]{young, retired}) {
             c.need = c.baskets();
             c.voucher = bal.foodAssistanceFor(c, price);

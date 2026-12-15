@@ -1,6 +1,6 @@
-# PanelPagesCheck.java - 4,434 lines · 119 methods · 30 constants · harnesses
+# PanelPagesCheck.java - 4,435 lines · 119 methods · 30 constants · harnesses
 
-`ham/citybuildersim/PanelPagesCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PanelPagesCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > People, Services, Infrastructure and the Land office hold in the panel: every page of the four opens beside the map at
 > the panel's width, keeps every word inside it and readable, and says the same of the city as the model does.
@@ -82,7 +82,7 @@
 | 1814 | 10. Infrastructure > Freight, Ports (slice B2; UX21 S6b: one Freight page and the Ports) |
 | 2115 | 11. People |
 | 2495 | 12. People > Household money |
-| 4085 | 13. The Land office |
+| 4086 | 13. The Land office |
 
 ## Constants
 
@@ -116,8 +116,8 @@
 | 2602 | `PanelPagesCheck.retiredShown` | `new java.util.HashMap<>()` | The retired rows' cells as matrixCells() last read them, by form and view ("panel:left", "wide:cover"...), for retiredViewsAgree(). |
 | 3077 | `PanelPagesCheck.DOCK_WINDOWS` | `{ { 1536, 958 }, { 1536, 864 } }` | The windows the docked books are measured in (HHS1): Jerus's own, the picture's (2026-12-13), and the laptop's. |
 | 3080 | `PanelPagesCheck.DOCK_SHORT` | `24` | How far short of the Needs column the docked books may end and still stand "from the panel to the Needs column" (px): the alert row's gap and the dock's room for its bar. |
-| 3509 | `PanelPagesCheck.NARROWED` | `1400` | The narrower window 12d narrows Jerus's to with the books open and no month drawn (REV-HHS1-c 4). |
-| 4095 | `PanelPagesCheck.GAP_CHARACTERS` | `14` | "short US$98.4k": the longest a row's gap is, in characters. |
+| 3510 | `PanelPagesCheck.NARROWED` | `1400` | The narrower window 12d narrows Jerus's to with the books open and no month drawn (REV-HHS1-c 4). |
+| 4096 | `PanelPagesCheck.GAP_CHARACTERS` | `14` | "short US$98.4k": the longest a row's gap is, in characters. |
 
 ## Fields (state)
 
@@ -127,13 +127,13 @@
 | 125 | `static PrintStream out` |  |
 | 162 | `static Game g` |  |
 | 163 | `static PanelBench b` |  |
-| 3318 | `private final java.util.ArrayDeque<Runnable> undo` |  |
+| 3319 | `private final java.util.ArrayDeque<Runnable> undo` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 122 | 4313 | **type** `public class PanelPagesCheck` | People, Services, Infrastructure and the Land office hold in the panel: every page of the four opens beside the map at the panel's width, keeps every word inside it and readable, and says the same of the city as the m... |
+| 122 | 4314 | **type** `public class PanelPagesCheck` | People, Services, Infrastructure and the Land office hold in the panel: every page of the four opens beside the map at the panel's width, keeps every word inside it and readable, and says the same of the city as the m... |
 | 127 | 1 | `static void check(String label, boolean ok)` |  |
 | 129 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 146 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -255,7 +255,7 @@
 | 2176 | 7 | `static boolean door(String form, boolean wide, String words, java.util.function.BooleanSupplier lands) throws Exception` | The page's door pressed, and where it landed read by `lands`; the page is opened again as it was. |
 | 2184 | 310 | `static void people() throws Exception` |  |
 
-### 12. People > Household money (lines 2495-4084)
+### 12. People > Household money (lines 2495-4085)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -277,36 +277,36 @@
 | 3098 | 4 | `static String styleAt(List<PanelBench.MatrixRow> rows, int[] at)` | The style of the matrix's cell at {line, column}, or "" for none. |
 | 3112 | 98 | `static void householdDock(List<String> famCells, List<String> retiredKeys, List<String> outsideKeys) throws Exception` | Section 12b (HHS1, docs/queue/HHS1.md; Jerus 2026-12-13: "a big sidebar such that all the info is in one frame without having to scroll"). |
 | 3215 | 24 | `static void dockHalves(String key) throws Exception` | The docked books of the family `key`, open as a flow: its nodes' labels (HouseholdFlow.of); then "Every number", every line of statementFor() and the fee parts with their figures, in two columns; each whole and readab... |
-| 3241 | 25 | `static void checkMonth(String key) throws Exception` | The four tiles, the three cards and the single fees band on The month. |
-| 3268 | 47 | `static void dockBasket(String key) throws Exception` | The basket's words in the docked books of the family `key`, open, true to their sources, and the four figures on top the model's (section 12b). |
-| 3317 | 38 | **type** `static final class Forced` | Fields of a fixture set by name and put back in the reverse order (section 12c): a field, an element of an array field, any other undo. |
-| 3320 | 6 | `void field(Object on, String name, Object value) throws Exception` _(in PanelPagesCheck.Forced)_ |  |
-| 3327 | 6 | `void element(Object on, String name, int i, double value) throws Exception` _(in PanelPagesCheck.Forced)_ |  |
-| 3334 | 1 | `static double get(Object on, String name) throws Exception` _(in PanelPagesCheck.Forced)_ |  |
-| 3336 | 1 | `static double at(Object on, String name, int i) throws Exception` _(in PanelPagesCheck.Forced)_ |  |
-| 3338 | 1 | `void then(Runnable back)` _(in PanelPagesCheck.Forced)_ |  |
-| 3340 | 1 | `void restore()` _(in PanelPagesCheck.Forced)_ |  |
-| 3342 | 12 | `static java.lang.reflect.Field find(Class<?> c, String name) throws NoSuchFieldException` _(in PanelPagesCheck.Forced)_ |  |
-| 3361 | 26 | `static List<String> forceFees(Forced f, HouseholdAccounts hh, FamilyStructure shape, PayTier tier, boolean parking) throws Exce...` | The fee parts of `tier` each under $10 a household raised past it (the statement draws a part of $5 or less as no line), the parking to nothing where `parking` is false; the statement and the flow read these rows (fee... |
-| 3397 | 110 | `static void dockFullest(String common) throws Exception` | Section 12c (REV-HHS1 1, 6 and 7): the fullest ledger the game makes, docked. |
-| 3512 | 3 | `static void oneFrame(String who) throws Exception` | One docked card on both halves at the window it stands in: one frame, no words over words, none past a column; ends on the flow. |
-| 3520 | 17 | `static void oneFrame(String who, boolean mayScroll) throws Exception` | ...or, `mayScroll`, at a window where the brief lets the dock scroll (docs/queue/HHS1.md: "At 1536 x 864 too if it fits; otherwise the dock scrolls there"): one frame, or the dock scrolls and stops above the console, ... |
-| 3550 | 214 | `static void dockOrdinary(String common) throws Exception` | Section 12d (REV-HHS1 delta 2's 3): an ordinary family, docked. |
-| 3769 | 193 | `static void householdLower(boolean wide) throws Exception` | Section 12, slice C2b: Household money's lower half in one form (the page is opened here): who goes short and why, the city's month, what they have put by, and the household debt with its filters. |
-| 3964 | 5 | `static List<String[]> concat(List<String[]> a, List<String[]> c)` |  |
-| 3971 | 113 | `static void peopleBelow(boolean wide) throws Exception` | Section 11, slice C1b, on the page of UX20 (slice H-A1): People's homes, outside, pool and work in one form, on the page on show. |
+| 3241 | 26 | `static void checkMonth(String key) throws Exception` | The four tiles, the three cards and the single fees band on The month. |
+| 3269 | 47 | `static void dockBasket(String key) throws Exception` | The basket's words in the docked books of the family `key`, open, true to their sources, and the four figures on top the model's (section 12b). |
+| 3318 | 38 | **type** `static final class Forced` | Fields of a fixture set by name and put back in the reverse order (section 12c): a field, an element of an array field, any other undo. |
+| 3321 | 6 | `void field(Object on, String name, Object value) throws Exception` _(in PanelPagesCheck.Forced)_ |  |
+| 3328 | 6 | `void element(Object on, String name, int i, double value) throws Exception` _(in PanelPagesCheck.Forced)_ |  |
+| 3335 | 1 | `static double get(Object on, String name) throws Exception` _(in PanelPagesCheck.Forced)_ |  |
+| 3337 | 1 | `static double at(Object on, String name, int i) throws Exception` _(in PanelPagesCheck.Forced)_ |  |
+| 3339 | 1 | `void then(Runnable back)` _(in PanelPagesCheck.Forced)_ |  |
+| 3341 | 1 | `void restore()` _(in PanelPagesCheck.Forced)_ |  |
+| 3343 | 12 | `static java.lang.reflect.Field find(Class<?> c, String name) throws NoSuchFieldException` _(in PanelPagesCheck.Forced)_ |  |
+| 3362 | 26 | `static List<String> forceFees(Forced f, HouseholdAccounts hh, FamilyStructure shape, PayTier tier, boolean parking) throws Exce...` | The fee parts of `tier` each under $10 a household raised past it (the statement draws a part of $5 or less as no line), the parking to nothing where `parking` is false; the statement and the flow read these rows (fee... |
+| 3398 | 110 | `static void dockFullest(String common) throws Exception` | Section 12c (REV-HHS1 1, 6 and 7): the fullest ledger the game makes, docked. |
+| 3513 | 3 | `static void oneFrame(String who) throws Exception` | One docked card on both halves at the window it stands in: one frame, no words over words, none past a column; ends on the flow. |
+| 3521 | 17 | `static void oneFrame(String who, boolean mayScroll) throws Exception` | ...or, `mayScroll`, at a window where the brief lets the dock scroll (docs/queue/HHS1.md: "At 1536 x 864 too if it fits; otherwise the dock scrolls there"): one frame, or the dock scrolls and stops above the console, ... |
+| 3551 | 214 | `static void dockOrdinary(String common) throws Exception` | Section 12d (REV-HHS1 delta 2's 3): an ordinary family, docked. |
+| 3770 | 193 | `static void householdLower(boolean wide) throws Exception` | Section 12, slice C2b: Household money's lower half in one form (the page is opened here): who goes short and why, the city's month, what they have put by, and the household debt with its filters. |
+| 3965 | 5 | `static List<String[]> concat(List<String[]> a, List<String[]> c)` |  |
+| 3972 | 113 | `static void peopleBelow(boolean wide) throws Exception` | Section 11, slice C1b, on the page of UX20 (slice H-A1): People's homes, outside, pool and work in one form, on the page on show. |
 
-### 13. The Land office (lines 4085-4434)
+### 13. The Land office (lines 4086-4435)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4088 | 5 | `static List<LandParcel> offers()` | The offers of every side, as the market lists them. |
-| 4097 | 283 | `static void land() throws Exception` |  |
-| 4382 | 8 | `static int heads(String page) throws Exception` | How many build buttons a page shows wide, in the head and in its cards; the page is left folded back to the panel. |
-| 4392 | 6 | `static Alerts.Reading reading(Alerts.Kind kind) throws Exception` | The Alerts model's reading of a kind now, or null. |
-| 4400 | 4 | `static String landAlarm() throws Exception` | The style of the Land office's alarm sentence, or "none". |
-| 4406 | 1 | `static String valueOf(String cell) throws Exception` | The style of a figures cell's figure, or "none". |
-| 4409 | 13 | `static String waits(boolean on) throws Exception` | The landlords are put on the month's list of who waits for ground (Game.getLandBlockedSectors(), which a month's plans fill), or the list is emptied, and the inbox takes the month: the name it is said by. |
-| 4424 | 6 | `static boolean alertHolds(Alerts.Kind kind) throws Exception` | Whether the Alerts model holds this kind of alert now. |
-| 4431 | 3 | `static String first(List<String> lines, int n)` |  |
+| 4089 | 5 | `static List<LandParcel> offers()` | The offers of every side, as the market lists them. |
+| 4098 | 283 | `static void land() throws Exception` |  |
+| 4383 | 8 | `static int heads(String page) throws Exception` | How many build buttons a page shows wide, in the head and in its cards; the page is left folded back to the panel. |
+| 4393 | 6 | `static Alerts.Reading reading(Alerts.Kind kind) throws Exception` | The Alerts model's reading of a kind now, or null. |
+| 4401 | 4 | `static String landAlarm() throws Exception` | The style of the Land office's alarm sentence, or "none". |
+| 4407 | 1 | `static String valueOf(String cell) throws Exception` | The style of a figures cell's figure, or "none". |
+| 4410 | 13 | `static String waits(boolean on) throws Exception` | The landlords are put on the month's list of who waits for ground (Game.getLandBlockedSectors(), which a month's plans fill), or the list is emptied, and the inbox takes the month: the name it is said by. |
+| 4425 | 6 | `static boolean alertHolds(Alerts.Kind kind) throws Exception` | Whether the Alerts model holds this kind of alert now. |
+| 4432 | 3 | `static String first(List<String> lines, int n)` |  |
 
