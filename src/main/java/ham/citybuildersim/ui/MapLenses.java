@@ -354,7 +354,7 @@ final class MapLenses {
     /** What goes out: all the businesses sell abroad, by the sectors that sell the most of it. */
     static Callout outOf(ChainView.Chain c) {
         List<ChainView.Link> selling = new ArrayList<>();
-        for (ChainView.Link l : c.links()) if (Money.toDollars(l.sold().abroad()) >= .5) selling.add(l);
+        for (ChainView.Link l : c.links()) if (l.sold().abroad() >= Money.foldAt(.0005)) selling.add(l);
         selling.sort(Comparator.comparingDouble((ChainView.Link l) -> l.sold().abroad()).reversed());
         List<String[]> rows = new ArrayList<>();
         for (int i = 0; i < Math.min(CALLOUT_LINES, selling.size()); i++) rows.add(new String[] { selling.get(i).sector().label(), SectorScreen.m(selling.get(i).sold().abroad()) });

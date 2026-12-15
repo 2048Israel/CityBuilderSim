@@ -4010,7 +4010,7 @@ final class PeopleScreen {
     /** Money on the waterfall, signed and compact: "−$36.8M". */
     static String signedMoney(double dollars) {
         String t = tightMoney(Math.abs(dollars));
-        return Math.abs(dollars) < .5 ? t : (dollars < 0 ? "−" : "+") + t;
+        return nothing(dollars) ? t : (dollars < 0 ? "−" : "+") + t;
     }
 
     /* =====================================================================
@@ -4590,10 +4590,11 @@ final class PeopleScreen {
         card.setStyle("-fx-padding: 8 " + (int) DOCK_PAD + " 8 " + (int) DOCK_PAD + ";" + Palette.block(Palette.PANEL, Palette.ACCENT));
         // The month's figures are the books' (HouseholdBooks, REV-HHS1 delta 3's 1): the screen formats them. A family's months of cover are
         // the matrix's (monthsOfCover()); a kind outside the families has its own (HouseholdBooks.outside(), REV-HHS1-c 1b).
+        double bookUnit = ui.game.getDenomination().getUnit();
         final HouseholdBooks books = ledger == null ? null : cell != null
                 ? HouseholdBooks.of(bal, st, ledger, payTier != null && !cell.shape().isRetired()
-                        ? bal.monthsOfCover(families, hh, cell.shape(), payTier, cell.stage()) : Double.NaN)
-                : HouseholdBooks.outside(bal, hh, families, ledger);
+                        ? bal.monthsOfCover(families, hh, cell.shape(), payTier, cell.stage()) : Double.NaN, bookUnit)
+                : HouseholdBooks.outside(bal, hh, families, ledger, bookUnit);
         // Where the ledger and the month derived from the tier's totals disagree, said so in the head under the who-line (REV-HHS1 delta 2's 3).
         final String gap = cell != null && ledger.households() >= .5 ? gapWords(books) : null;
         // The switch of the month's two halves stands in the head, on the title's line (REV-HHS1-c 2: a row of its own took 30 px of the frame).
@@ -4638,7 +4639,7 @@ final class PeopleScreen {
                 // the shares have no "They keep" here (NaN).
                 double bills = toDollars(ledger.bills());
                 month.add(lineRow("Rent, fees and interest", "Rent, fees, interest", costMoney(bills),
-                        bills > .005 ? Palette.WARN : Palette.TEXT_SPENT, bills));
+                        bills > toDollars(Money.foldAt(.000005)) ? Palette.WARN : Palette.TEXT_SPENT, bills));
                 ratio = ratioRows(books, "The bills take", PLAN_TAKES);
             }
             // The shares' basis named once, with its figure, at the head of their column (REV-HHS1 5): each share's "of take-home" is cut to
@@ -5200,8 +5201,8 @@ final class PeopleScreen {
         });
     }
 
-    /** What a figure of dollars is when the page would write it "$0": under half a dollar either way (signedMoney's own rule). */
-    static boolean nothing(double dollars) { return Math.abs(dollars) < .5; }
+    /** Under half a founding dollar either way, for the flow's optional rows and signs. */
+    static boolean nothing(double dollars) { return Math.abs(dollars) < toDollars(Money.foldAt(HouseholdBooks.HALF_DOLLAR)); }
 
     /** A line's name for the sentence that names the lines of nothing: its first letter small, unless it opens an acronym ("EI premiums"). */
     static String lower(String name) {
@@ -5715,11 +5716,11 @@ final class PeopleScreen {
     /**
      * The left-over scale: where a month that leaves `left` a household taking in `base` (both dollars) stands, -1 the deepest red, +1
      * the deepest green, exactly 0 for a month that leaves exactly nothing. The share of what it takes in, so that a city of $23 wages and
-     * one of $621k wages read alike; a household taking in nothing is measured against a dollar.
+     * one of $621k wages read alike; a household taking in nothing is measured against a founding dollar.
      */
     static double leftOverShade(double left, double base) {
-        if (Math.abs(left) < .005) return 0;
-        return Math.max(-1, Math.min(1, left / Math.max(Math.abs(base), 1) / LEFT_DEEPEST));
+        if (Math.abs(left) < toDollars(Money.foldAt(.000005))) return 0;
+        return Math.max(-1, Math.min(1, left / Math.max(Math.abs(base), toDollars(Money.foldAt(.001))) / LEFT_DEEPEST));
     }
 
     /** The cover scale: where `months` of cover stands, 0 months the deepest red, a year of it COVER_YEAR_SHADE, never short (infinity) +1. */
@@ -6126,7 +6127,7 @@ final class PeopleScreen {
     private VBox outsideTile(Other o) {
         Household own = o.own();
         double shown = o.perHousehold();
-        double base = Math.max(toDollars(own.subsistence()), Math.max(toDollars(own.disposable()), 1));
+        double base = Math.max(toDollars(own.subsistence()), Math.max(toDollars(own.disposable()), toDollars(Money.foldAt(.001))));
         double at = leftOverShade(shown, base);
         String key = "OUT:" + own.key();
         // Every word of a tile is the ink the scale's wash is read in (a verdict's colour on a verdict's wash would not read); a tile that is cut off or hungry is the wash's red.
@@ -6293,29 +6294,30 @@ final class PeopleScreen {
         List<BookRow> rows = new ArrayList<>();
         double wanted = toDollars(cell.want());
         double spent = toDollars(cell.planned());
-        if (wanted <= .5 && spent <= .5) return rows;
+        double fold = toDollars(Money.foldAt(HouseholdBooks.HALF_DOLLAR));
+        if (wanted <= fold && spent <= fold) return rows;
 
         rows.add(headRow("The shopping, and how it was paid for"));
 
         double basket = toDollars(cell.subsistence());
         rows.add(lineRow("The full basket", FULL_BASKET, tightMoney(basket), Palette.TEXT_MUTED, basket));
         rows.add(lineRow("What they wanted to spend", WANTED, tightMoney(wanted), Palette.TEXT_MUTED, wanted));
-        boolean capped = HouseholdBooks.planCapped(cell);
+        boolean capped = HouseholdBooks.planCapped(cell, ui.game.getDenomination().getUnit());
         rows.add(lineRow(capped ? "What they planned to spend, capped at what they could pay for" : "What they planned to spend",
                 capped ? CAPPED_PLAN : PLANNED, tightMoney(spent),
-                HouseholdBooks.planBelowWant(cell) ? Palette.BAD : Palette.GOOD, spent));
+                HouseholdBooks.planBelowWant(cell, ui.game.getDenomination().getUnit()) ? Palette.BAD : Palette.GOOD, spent));
         if (!Double.isNaN(shopping)) {
             rows.add(lineRow("Spent at the shops, a head's share of the city's", AT_THE_SHOPS, tightMoney(shopping), null, shopping));
             rows.add(noteRow(PLAN_AND_SHOPS));
         }
         // ...and the treasury's food voucher on it (0.7.45), into its savings at the till.
         double voucher = toDollars(cell.assistance());
-        if (voucher >= .005) {
+        if (cell.assistance() >= Money.foldAt(.000005)) {
             rows.add(lineRow("Food voucher, a household", "Food voucher", "+" + tightMoney(voucher), Palette.ACCENT, voucher));
         }
 
         double shortBy = toDollars(cell.unfunded());
-        if (shortBy > .5) {
+        if (shortBy > fold) {
             rows.add(lineRow("Could not fund", "Could not fund", tightMoney(shortBy), Palette.BAD, shortBy));
         }
         // What they got at the sale, the model's record of it (REV-HHS1 4): a plan below the want is not a basket not bought.
@@ -6328,13 +6330,13 @@ final class PeopleScreen {
         double drawn = toDollars(cell.drawn());
         double borrowed = toDollars(cell.borrowed());
         double banked = toDollars(cell.banked());
-        if (drawn > .5) {
+        if (drawn > fold) {
             rows.add(lineRow("Drawn from savings", "Drawn from savings", tightMoney(drawn), Palette.WARN, drawn));
         }
-        if (borrowed > .5) {
+        if (borrowed > fold) {
             rows.add(lineRow("Borrowed", "Borrowed", tightMoney(borrowed), Palette.BAD, borrowed));
         }
-        if (banked > .5) {
+        if (banked > fold) {
             rows.add(lineRow("Put by", "Put into savings", tightMoney(banked), Palette.GOOD, banked));
         }
         return rows;
@@ -6380,9 +6382,7 @@ final class PeopleScreen {
     }
 
     /**
-     * The money a line of two figures asks whether it is nothing (REV-HHS1 1): its value here, `value`, only when its other figure, `face`
-     * (a face, a sum in US dollars), is nothing as well; NaN otherwise, so the line is drawn and never named among the lines of nothing.
-     * WHY: US$2 at 0.20 is $0 here, and asked by its value alone the line went into the line of nothing and its US$2 with it.
+     * The line's local value when its local face is small enough to fold, or NaN so its face keeps the line visible (REV-HHS1 1).
      */
     private static double nothingIfBoth(double value, double face) {
         return nothing(face) ? value : Double.NaN;
@@ -6542,16 +6542,16 @@ final class PeopleScreen {
             double student = toDollars(own.studentDebt());
             rows.add(lineRow("Student loan outstanding", "Student loan",
                     costMoney(student), Palette.WARN, student));
-            if (own.studentBorrowed() > .005) {
+            if (own.studentBorrowed() > Money.foldAt(.005)) {
                 double drawn = toDollars(own.studentBorrowed());
                 rows.add(lineRow("...drawn this month", "Loan drawn", tightMoney(drawn), Palette.WARN, drawn));
             }
-            if (own.studentRepaid() > .005) {
+            if (own.studentRepaid() > Money.foldAt(.005)) {
                 double repaid = toDollars(own.studentRepaid());
                 rows.add(lineRow("...repaid this month", "Loan repaid", tightMoney(repaid), Palette.GOOD, repaid));
                 // ...and the interest on top of it (2026-09-21), when the
                 // treasury charges any: the Schools page's dial.
-                if (own.studentInterest() > .005) {
+                if (own.studentInterest() > Money.foldAt(.005)) {
                     double on = toDollars(own.studentInterest());
                     rows.add(lineRow("...and interest on it", "Loan interest", tightMoney(on), Palette.WARN, on));
                 }
@@ -6610,15 +6610,15 @@ final class PeopleScreen {
                     String.format("Interest at %.1f%%", own.rate() * 100),
                     costMoney(interest), null, interest));
         }
-        if (!docked && own.borrowed() > .005) {
+        if (!docked && own.borrowed() > Money.foldAt(.005)) {
             double borrowed = toDollars(own.borrowed());
             rows.add(lineRow("...borrowed this month", "Borrowed", tightMoney(borrowed), Palette.BAD, borrowed));
         }
-        if (own.repaid() > .005) {
+        if (own.repaid() > Money.foldAt(.005)) {
             double repaid = toDollars(own.repaid());
             rows.add(lineRow("...paid off this month", "Paid off", tightMoney(repaid), Palette.GOOD, repaid));
         }
-        if (own.cardWrittenOff() > .005) {
+        if (own.cardWrittenOff() > Money.foldAt(.005)) {
             double off = toDollars(own.cardWrittenOff());
             rows.add(lineRow("...written off this month", "Written off", tightMoney(off), Palette.BAD, off));
         }
@@ -6632,7 +6632,7 @@ final class PeopleScreen {
          */
         double room = toDollars(own.creditRoom(own.disposable()));
         rows.add(lineRow("Room still to borrow", "Could still borrow",
-                tightMoney(room), room > .5 ? null : Palette.WARN, room));
+                tightMoney(room), room > toDollars(Money.foldAt(HouseholdBooks.HALF_DOLLAR)) ? null : Palette.WARN, room));
 
         if (!docked) rows.addAll(studentRows(own));
 
@@ -6736,7 +6736,7 @@ final class PeopleScreen {
     /** The books' note of a month that leaves them short and the months of savings behind it (positionRows()); null where it does not. */
     static String shortNote(HouseholdBooks books) {
         double shortBy = toDollars(books.shortfall());
-        if (!(shortBy > .005) || !Double.isFinite(books.cover())) return null;
+        if (!(books.shortfall() > Money.foldAt(.000005)) || !Double.isFinite(books.cover())) return null;
         return books.cover() > 0
                 ? "Short " + tightMoney(shortBy) + " a month, with " + monthsRun(books.cover()) + " of savings behind it."
                 : "Short " + tightMoney(shortBy) + " a month, with nothing put by behind it.";
@@ -6755,10 +6755,11 @@ final class PeopleScreen {
         double away = 0;
         if (own.abroad() > 0) {
             away = toDollars(bal.abroadValue(own));
+            double usdFace = toDollars(own.abroad());
+            // The foreign face keeps the line visible from half a US dollar, even at a very low local value.
             rows.add(lineRow("Kept abroad", "Kept abroad",
-                    tightMoney(away)
-                            + " (US" + tightMoney(toDollars(own.abroad())) + ")",
-                    Palette.GOOD, nothingIfBoth(away, toDollars(own.abroad()))));
+                    tightMoney(away) + " (" + Money.marked(Currency.FOREIGN_SYMBOL, tightMoney(usdFace)) + ")",
+                    Palette.GOOD, usdFace < .5 ? away : Double.NaN));
             if (own.sentAbroad() > 0) {
                 double sent = toDollars(own.sentAbroad());
                 rows.add(lineRow("...sent out this month", "Sent abroad", tightMoney(sent), null, sent));
@@ -6841,10 +6842,10 @@ final class PeopleScreen {
      */
     List<BookRow> ratioRows(HouseholdBooks books, String billsLabel, String shopLabel) {
         List<BookRow> rows = new ArrayList<>();
-        if (toDollars(books.takeHome()) <= .005) return rows;
+        if (books.takeHome() <= Money.foldAt(.000005)) return rows;
 
         rows.add(headRow("Where the money goes"));
-        if (toDollars(books.tax()) > .005) {
+        if (books.tax() > Money.foldAt(.000005)) {
             rows.add(lineRow("Tax and contributions take", "Tax, of earnings",
                     pct(books.taxShare()) + " of what they earn", Palette.WARN));
         }
@@ -6852,7 +6853,7 @@ final class PeopleScreen {
         rows.add(lineRow(billsLabel, billsLabel.startsWith("Rent") ? "Rent" : "Bills",
                 pct(burden) + " of take-home",
                 burden > .35 ? Palette.BAD : burden > .25 ? Palette.WARN : null));
-        if (toDollars(books.fees()) > .005) {
+        if (books.fees() > Money.foldAt(.000005)) {
             rows.add(lineRow("Fees and interest take", "Fees and interest",
                     pct(books.feesShare()) + " of take-home", null));
         }
@@ -6908,14 +6909,15 @@ final class PeopleScreen {
         panel.getChildren().add(statementLine("Money to spend",
                 tightMoney(spend), spend > 0 ? null : Palette.TEXT_SPENT));
         panel.getChildren().add(statementLine("Rent, fees and interest",
-                costMoney(bills), bills > .005 ? Palette.WARN : Palette.TEXT_SPENT));
+                costMoney(bills), bills > toDollars(Money.foldAt(.000005)) ? Palette.WARN : Palette.TEXT_SPENT));
         panel.getChildren().add(statementTotal("Left for the shopping",
                 tightMoney(after), after < 0 ? Palette.BAD : null));
 
         // Kept (KP7): each block is a scope of its own, so one with more lines than last month shifts none of the others'.
         final Household ledger = cell;
         panel.getChildren().add(Kept.scope("basket", () -> basketBlock(ledger, Double.NaN)));
-        final HouseholdBooks books = HouseholdBooks.outside(bal, ui.game.getHouseholds(), ui.game.getFamilies(), ledger);
+        final HouseholdBooks books = HouseholdBooks.outside(bal, ui.game.getHouseholds(), ui.game.getFamilies(), ledger,
+                ui.game.getDenomination().getUnit());
         Kept.scope("position", () -> positionBlock(panel, bal, ledger, books));
         Kept.scope("ratio", () -> ratioBlock(panel, books, "The bills take", PLAN_TAKES));
         return panel;
@@ -7039,7 +7041,8 @@ final class PeopleScreen {
              * The house rule, from the reporting audit: a breakdown that
              * silently absorbs its own gap is worse than no breakdown.
              */
-            HouseholdBooks books = HouseholdBooks.of(bal, s, own, bal.monthsOfCover(families, hh, shape, tier, stage));
+            HouseholdBooks books = HouseholdBooks.of(bal, s, own, bal.monthsOfCover(families, hh, shape, tier, stage),
+                    ui.game.getDenomination().getUnit());
             String gapNote = gapWords(books);
             if (gapNote != null) panel.getChildren().add(note(gapNote));
             panel.getChildren().add(Kept.scope("basket", () -> basketBlock(own, toDollars(s.shopping()))));
@@ -7096,10 +7099,10 @@ final class PeopleScreen {
                             : shape.earners() + " wages, at " + hh.getRowLabel(tierIndex).toLowerCase(),
                     tightMoney(wages)));
         }
-        if (benefit > .005) {
+        if (in.benefit() > Money.foldAt(.000005)) {
             panel.getChildren().add(statementLine("EI, an adult at the table out of work", tightMoney(benefit), Palette.ACCENT));
         }
-        if (pension > .005) {
+        if (in.pension() > Money.foldAt(.000005)) {
             panel.getChildren().add(statementLine(
                     pensioners == 1 ? "A pension" : "Pensions",
                     tightMoney(pension), Palette.ACCENT));
@@ -7120,7 +7123,7 @@ final class PeopleScreen {
         panel.getChildren().add(statementLine(
                 String.format("Wage tax at %.0f%%", hh.rowWageTaxRate(tierIndex) * 100),
                 costMoney(wageTax), Palette.WARN));
-        if (contributions > .005) {
+        if (contributions > toDollars(Money.foldAt(.000005))) {
             panel.getChildren().add(statementLine(
                     String.format("Pension contributions at %.1f%%",
                             ui.game.getEconomyManager().getTaxPolicy().getContributionRate() * 100),
@@ -7158,28 +7161,28 @@ final class PeopleScreen {
         costs.getChildren().add(statementLine("Rent", costMoney(toDollars(s.rent()))));
         costs.getChildren().add(statementLine("The shopping basket",
                 costMoney(toDollars(s.shopping()))));
-        if (fee.fuel() > .005) {
+        if (fee.fuel() > Money.foldAt(.005)) {
             costs.getChildren().add(statementLine("Fuel for the drive to work", costMoney(toDollars(fee.fuel()))));
         }
-        if (fee.fares() > .005) {
+        if (fee.fares() > Money.foldAt(.005)) {
             costs.getChildren().add(statementLine("Transit fares", costMoney(toDollars(fee.fares()))));
         }
         costs.getChildren().add(statementLine("Healthcare and school fees", costMoney(toDollars(fee.careAndSchool()))));
-        if (fee.bankFees() > .005) {
+        if (fee.bankFees() > Money.foldAt(.005)) {
             costs.getChildren().add(statementLine("Bank fees", costMoney(toDollars(fee.bankFees()))));
         }
-        if (fee.interest() > .005) {
+        if (fee.interest() > Money.foldAt(.005)) {
             costs.getChildren().add(statementLine("Interest on what they owe",
                     costMoney(toDollars(fee.interest())), Palette.WARN));
         }
-        if (fee.homeFuel() > .005) {
+        if (fee.homeFuel() > Money.foldAt(.005)) {
             costs.getChildren().add(statementLine("Lamp oil and coal for the home", costMoney(toDollars(fee.homeFuel()))));
         }
-        if (fee.parking() > .005) {
+        if (fee.parking() > Money.foldAt(.005)) {
             costs.getChildren().add(statementLine("Parking bays they lease", costMoney(toDollars(fee.parking()))));
         }
         // PW8: ...and the power of the home, the household's own bill to the utility.
-        if (fee.power() > .005) {
+        if (fee.power() > Money.foldAt(.005)) {
             costs.getChildren().add(statementLine("Power for the home", costMoney(toDollars(fee.power()))));
         }
         costs.getChildren().add(statementTotal(left < 0 ? "Short by" : "Left over",
@@ -7368,7 +7371,7 @@ final class PeopleScreen {
     /** One line of a tier's statement, in the game's thousands made dollars: a cost printed negative, and none where it is nothing. */
     private void tierLine(VBox panel, String label, double thousands, boolean cost, String tone) {
         double dollars = toDollars(thousands);
-        if (Math.abs(dollars) < .005) return;
+        if (Math.abs(thousands) < Money.foldAt(.000005)) return;
         panel.getChildren().add(statementLine(label, cost ? costMoney(dollars) : tightMoney(dollars), tone));
     }
 

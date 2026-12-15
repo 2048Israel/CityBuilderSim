@@ -962,7 +962,7 @@ final class SummaryScreen {
                          * and the local one is what it fetches today; this is
                          * what the currency did to the second this month.
                          */
-                        if (Math.abs(fxPanel.getLastVaultRevaluation()) > .005) {
+                        if (Math.abs(fxPanel.getLastVaultRevaluation()) > Money.foldAt(.005)) {
                             b.getChildren().add(statLine("  currency did",
                                     (fxPanel.getLastVaultRevaluation() > 0 ? "+" : "−")
                                             + money(Math.abs(fxPanel.getLastVaultRevaluation())),
@@ -1025,7 +1025,7 @@ final class SummaryScreen {
                                 money(fxPanel.getForeignDebt()), PANEL_BAD));
                         // CD9 (CD8-R, 2026-11-08): the booked line (a gain positive, a loss BAD), not ForeignAccounts' second figure.
                         double exchangeGain = ui.game.getEconomyManager().getNationalAccounts().getDebtExchangeGain();
-                        if (Math.abs(exchangeGain) > .005) {
+                        if (Math.abs(exchangeGain) > Money.foldAt(.005)) {
                             b.getChildren().add(statLine("Currency did",
                                     money(exchangeGain),
                                     exchangeGain < 0 ? PANEL_BAD : PANEL_GOOD));

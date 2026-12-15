@@ -5221,7 +5221,7 @@ final class FinancesScreen {
 
         @Override void draw(double w) {
             double[] totals = new double[ROWS.length];
-            double max = Math.max(worth, 1);
+            double max = Math.max(worth, Money.foldAt(1));
             for (int r = 0; r < ROWS.length; r++) {
                 for (double v : byKind[r]) totals[r] += v;
                 max = Math.max(max, totals[r]);

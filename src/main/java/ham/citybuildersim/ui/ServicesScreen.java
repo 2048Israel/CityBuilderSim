@@ -4316,7 +4316,7 @@ final class ServicesScreen {
          * will go looking for the missing money.
          */
         double gap = service.getGrossCost() - namedCost;
-        if (Math.abs(toDollars(gap)) > 1) {
+        if (Math.abs(gap) > Money.foldAt(.001)) {
             column.getChildren().add(Kept.scope("gap", () -> sLine("Not in the table above", tightMoney(toDollars(gap)), Palette.TEXT_MUTED)));
             column.getChildren().add(Kept.scope("gap note", () -> sNote(
                     "Healthcare buildings that provide no care type of their own, and the "

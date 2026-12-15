@@ -31,12 +31,14 @@ public final class HouseholdBooks {
 
     private final Household ledger;
     private final boolean family;
+    private final double moneyUnit;
     private final double income, tax, takeHome, bills, fees, shopping, left, worth, shortfall, cover;
 
     private HouseholdBooks(Household ledger, boolean family, double income, double tax, double takeHome, double bills, double fees,
-                           double shopping, double left, double worth, double shortfall, double cover) {
+                           double shopping, double left, double worth, double shortfall, double cover, double moneyUnit) {
         this.ledger = ledger;
         this.family = family;
+        this.moneyUnit = moneyUnit;
         this.income = income;
         this.tax = tax;
         this.takeHome = takeHome;
@@ -53,9 +55,9 @@ public final class HouseholdBooks {
      * A family's books: the month is its statement (income, tax, rent, fees, shopping, left), the ledger its cell's, `cover` the model's
      * months of cover for the cell (HouseholdBalance.monthsOfCover(), the matrix's own), the shortfall what the statement leaves below nothing.
      */
-    public static HouseholdBooks of(HouseholdBalance bal, HouseholdAccounts.Statement s, Household ledger, double cover) {
+    public static HouseholdBooks of(HouseholdBalance bal, HouseholdAccounts.Statement s, Household ledger, double cover, double moneyUnit) {
         return new HouseholdBooks(ledger, true, s.income(), s.tax(), s.takeHome(), s.rent(), s.fees(), s.shopping(), s.left(),
-                worthOf(bal, ledger), Math.max(0, -s.left()), cover);
+                worthOf(bal, ledger), Math.max(0, -s.left()), cover, moneyUnit);
     }
 
     /**
@@ -66,7 +68,7 @@ public final class HouseholdBooks {
      * matrix's retired cell), everybody else against a full basket (afterFixed() less subsistence(), the grid's row), their savings over
      * the shortfall by monthsOfCover()'s own rule (coverOf()).
      */
-    public static HouseholdBooks outside(HouseholdBalance bal, HouseholdAccounts hh, FamilyModel families, Household ledger) {
+    public static HouseholdBooks outside(HouseholdBalance bal, HouseholdAccounts hh, FamilyModel families, Household ledger, double moneyUnit) {
         double short_, cover;
         FamilyStructure shape = ledger.shape();
         PayTier former = ledger instanceof RetiredHousehold r ? r.formerTier() : null;
@@ -79,7 +81,7 @@ public final class HouseholdBooks {
             cover = coverOf(ledger.savings(), month);
         }
         return new HouseholdBooks(ledger, false, ledger.disposable(), 0, ledger.disposable(), ledger.bills(), 0, ledger.planned(), Double.NaN,
-                worthOf(bal, ledger), short_, cover);
+                worthOf(bal, ledger), short_, cover, moneyUnit);
     }
 
     /** What one of them is worth with every debt off: financialAssets() less the cards (debt()) and the student loan (studentDebt()). */
@@ -116,7 +118,7 @@ public final class HouseholdBooks {
     /** How many months what they have put by carries that shortfall: infinite where never short, NaN where nobody lives (monthsOfCover()). */
     public double cover()      { return cover; }
 
-    private static double part(double part, double whole) { return Math.abs(whole) < NO_WHOLE ? Double.NaN : part / whole; }
+    private double part(double part, double whole) { return Math.abs(whole) < NO_WHOLE / moneyUnit ? Double.NaN : part / whole; }
 
     /** Tax and contributions over what they earn; NaN with nothing earned. */
     public double taxShare()      { return part(tax, income); }
@@ -134,12 +136,14 @@ public final class HouseholdBooks {
     /** How far the ledger's take-home is from the month's (either way): 0 outside the families, where the two are one. */
     public double ledgerApart()    { return family ? Math.abs(ledger.disposable() - takeHome) : 0; }
     /** True where the two differ by more than a rounding: a dollar, or GAP_SHARE of take-home if that is more. */
-    public boolean ledgerDiffers() { return ledgerApart() > Math.max(DOLLAR, Math.abs(takeHome) * GAP_SHARE); }
+    public boolean ledgerDiffers() { return ledgerApart() > Math.max(DOLLAR / moneyUnit, Math.abs(takeHome) * GAP_SHARE); }
 
     /** A ledger's plan held more than half a dollar below its want (Household.planned() against want()). */
-    public static boolean planBelowWant(Household c) { return c.planned() < c.want() - HALF_DOLLAR; }
+    public static boolean planBelowWant(Household c, double moneyUnit) { return c.planned() < c.want() - HALF_DOLLAR / moneyUnit; }
     /** A ledger's plan held below the want with no bill left unfunded: Household.plan() stopped it at what they could pay for. */
-    public static boolean planCapped(Household c)    { return planBelowWant(c) && c.unfunded() <= HALF_DOLLAR; }
+    public static boolean planCapped(Household c, double moneyUnit) {
+        return planBelowWant(c, moneyUnit) && c.unfunded() <= HALF_DOLLAR / moneyUnit;
+    }
     /** Fewer baskets got at the last sale than were needed (groceriesGot() under groceriesNeed()). */
     public static boolean groceriesShort(Household c) { return c.groceriesGot() < c.groceriesNeed() * (1 - 1e-9); }
 

@@ -57,6 +57,7 @@ import javafx.scene.text.Text;
  *   6. Build's automatic order, the land office receipt and retained demolition proceeds read in the new unit after reform.
  *   7. A refused fitting on Investors keeps its treasury balance and fitting price in the new unit after reform.
  *   8. The money dials step in the new unit after each currency reform.
+ *   9. The household books and Trade keep their small local-money details visible through a currency reform.
  *
  * The city is the playtest's village founded by hand with the money (LongPlaytest.founding() and its first builds) and played
  * MONTHS months, no more: the pages need figures, not a history.
@@ -412,6 +413,7 @@ public class MoneyWordsCheck {
             return null;
         });
         ReformDials.run();
+        fx(() -> { reformedDetails(krona); return null; });
     }
 
     /**
@@ -752,6 +754,75 @@ public class MoneyWordsCheck {
         Set<String> out = new LinkedHashSet<>();
         for (Node n : bench.pageTop()) words(n, out, new IdentityHashMap<>());
         return out;
+    }
+
+    /** Reuse the played city with a small funded shopping plan and a measured move in the vault's local value. */
+    static void reformedDetails(Game g) {
+        System.out.println("\n--- 9. Household money and Trade keep small local details through a reform ---");
+        Household students = g.getHouseholdBalance().students();
+        students.households = Math.max(1, students.households());
+        students.want = 3 * HouseholdBooks.HALF_DOLLAR;
+        students.planned = students.drawn = 1.5 * HouseholdBooks.HALF_DOLLAR;
+        students.unfunded = 0;
+        students.abroad = .003;
+
+        ForeignAccounts accounts = g.getForeignAccounts();
+        double localMove = .006;
+        if (accounts.getReservesUsd() <= 0) accounts.buyReserves(1, "USD");
+        double heldUsd = accounts.getReservesUsd();
+        accounts.revalueVault();
+        accounts.pinRate(accounts.getRate() + localMove / heldUsd);
+        accounts.revalueVault();
+        double[] external = new double[12];
+        external[6] = localMove;
+        accounts.takeMonth(new MoneyAudit.Result(g.getMonth(), 0, 0, 0, 0, 0, "", external), 0);
+        check("the fixture booked a vault revaluation and claims written off above five founding dollars",
+                accounts.getLastVaultRevaluation() > .005 && accounts.valuationChange() > .005);
+
+        KeptBench bench = new KeptBench(g);
+        try {
+            KeptBench.Page books = bench.householdMoney(), trade = bench.trade();
+            KeptBench.Page vault = bench.trade("The currency vault", "The vault and the $");
+            for (String stage : List.of("before reform", "after 100:1 reform")) {
+                bench.home(books);
+                bench.householdCell("OUT:" + students.key());
+                bench.drawKept(books);
+                Set<String> household = pageWords(bench);
+                check(stage + ": a plan of 75 founding cents still shows its capped row and savings draw",
+                        household.contains("Drawn from savings")
+                                && (household.contains("Planned, capped")
+                                    || household.contains("What they planned to spend, capped at what they could pay for")));
+
+                bench.home(trade);
+                bench.tradeLine("month:ledger", true);
+                bench.drawKept(trade);
+                Set<String> overview = pageWords(bench);
+                check(stage + ": Trade shows claims written off on the chip and the statement",
+                        overview.contains("Claims written off")
+                                && overview.stream().anyMatch(s -> s.startsWith("claims written off ")));
+                String usd = ham.citybuildersim.ui.Money.usd(g.getHouseholdBalance().totalAbroadUsd());
+                check(stage + ": the household holdings in the trade statement mark their foreign amount as US dollars",
+                        overview.stream().anyMatch(s -> s.endsWith("(" + usd + ")")));
+
+                bench.home(vault);
+                bench.drawKept(vault);
+                check(stage + ": the vault shows what the currency moved this month",
+                        pageWords(bench).contains("the currency moved it this month by"));
+                if (g.getDenomination().getUnit() != 1) break;
+                PrintStream real = System.out;
+                boolean reformed;
+                System.setOut(QUIET);
+                try {
+                    reformed = g.reformCurrencyForTest(100);
+                } finally {
+                    System.setOut(real);
+                }
+                check("the city reformed and its vault's dollars held steady", reformed && accounts.getReservesUsd() == heldUsd);
+                if (!reformed) break;
+            }
+        } finally {
+            bench.release();
+        }
     }
 
     /** MKT1: reuse the village after its other page checks, forcing a power shortage with no spare ground. */

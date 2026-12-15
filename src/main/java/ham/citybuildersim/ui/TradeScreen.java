@@ -1693,7 +1693,7 @@ final class TradeScreen {
         if (fx.getSoldThisMonth() > 0) {
             hand.add(Kept.scope("sold", () -> chipInfo("the treasury sold " + d(fx.getSoldThisMonth()) + " of foreign money", Palette.MONEY, HAND_INFO)));
         }
-        if (Math.abs(fx.valuationChange()) > .005) {
+        if (Math.abs(fx.valuationChange()) > Money.foldAt(.005)) {
             hand.add(Kept.scope("written off", () -> chipInfo(valuationChip(fx.valuationChange(), d(Math.abs(fx.valuationChange()))), Palette.TEXT_LABEL, valuationInfo(fx.valuationChange(), d(Math.abs(fx.valuationChange()))))));
         }
         if (!hand.isEmpty()) c.getChildren().add(Kept.scope("hand", () -> chips(hand.toArray(new Node[0]))));
@@ -1993,7 +1993,7 @@ final class TradeScreen {
 
         column.getChildren().add(statementHead("The two together"));
         column.getChildren().add(statementTotal("THE MONTH'S BALANCE", signedTight(fx.balance(), false), Palette.TEXT_HEAD));
-        if (Math.abs(fx.valuationChange()) > .005) {
+        if (Math.abs(fx.valuationChange()) > Money.foldAt(.005)) {
             column.getChildren().add(statementLine("Claims written off", signedTight(fx.valuationChange(), false),
                     Palette.TEXT_MUTED));
             column.getChildren().add(statementNote(valuationNote(fx.valuationChange())));
@@ -2005,9 +2005,9 @@ final class TradeScreen {
         if (sectorsAbroad.totalUsd() > 0 || savers.totalAbroadUsd() > 0 || sharesAbroad > 0) {
             column.getChildren().add(statementHead("What the city holds abroad, and what the world holds here"));
             column.getChildren().add(statementLine("The businesses' paper abroad",
-                    money(sectorsAbroad.totalLocalValue()) + " (US" + money(sectorsAbroad.totalUsd()) + ")", Palette.TEXT_HEAD));
+                    money(sectorsAbroad.totalLocalValue()) + " (" + usd(sectorsAbroad.totalUsd()) + ")", Palette.TEXT_HEAD));
             column.getChildren().add(statementLine("The households' paper abroad",
-                    money(savers.totalAbroadValue()) + " (US" + money(savers.totalAbroadUsd()) + ")", Palette.TEXT_HEAD));
+                    money(savers.totalAbroadValue()) + " (" + usd(savers.totalAbroadUsd()) + ")", Palette.TEXT_HEAD));
             column.getChildren().add(statementLine("The city's shares in foreign hands",
                     "−" + money(sharesAbroad), Palette.TEXT_HEAD));
             column.getChildren().add(statementNote(
@@ -3961,7 +3961,7 @@ final class TradeScreen {
         VBox c = card(cardHead(Icons.SAFE, Palette.MONEY, "THE VAULT", VAULT_MOVED_INFO, null),
                 cardLine("in the vault", usdFull(fx.getReservesUsd()), null),
                 cardLine("worth at home, at this rate", dFull(fx.getReserves()), null));
-        if (Math.abs(fx.getLastVaultRevaluation()) > .005) {
+        if (Math.abs(fx.getLastVaultRevaluation()) > Money.foldAt(.005)) {
             c.getChildren().add(cardLine("the currency moved it this month by", signedFull(fx.getLastVaultRevaluation()), null));
         }
         // XR4: the balances earn their central banks' rates; the yield, struck on the dollars the earning balances were worth.

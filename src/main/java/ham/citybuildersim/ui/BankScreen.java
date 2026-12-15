@@ -4511,7 +4511,7 @@ final class BankScreen {
             double ever = credit.getWrittenOffTotal(name) - credit.getInsuredWrittenOffTotal(name);
             boolean shut = credit.isBorrowingBlocked(name);
             int whole = credit.getRestructureCount(name);
-            if (toDollars(ever) < 1 && whole == 0 && !shut) continue;
+            if (ever < Money.foldAt(.001) && whole == 0 && !shut) continue;
             trouble.add(gridCell(name, shut ? Palette.BAD : Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, line);
             trouble.add(gridCell(month > 0 ? money(month) : "—",
                     credit.defaultsAreNews(name) ? Palette.BAD : month > 0 ? Palette.TEXT_MUTED : Palette.TEXT_SPENT,
