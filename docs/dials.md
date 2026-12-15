@@ -2,7 +2,7 @@
 
 Generated 2026-12-15 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**9,447 constants in 851 files.**
+**9,452 constants in 851 files.**
 
 ## model (3705 constants)
 
@@ -8198,7 +8198,7 @@ Generated 2026-12-15 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1033 | `ZoningScreen.PANEL_LADDER` | `PanelPieces.CARD_WIDE - 26` | A dial's ladder on a card in the panel (UX21): the panel card's width less its padding and edge, where the wide card's 520 runs past it. |
 | 1170 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (3257 constants)
+## harnesses (3262 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -11213,8 +11213,13 @@ Generated 2026-12-15 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 599 | `MoneyReformCheck.OWNERS` | `List.of(Game.class, Borrowing.class, GapFunding.class, Bank.class, Exchange.class, Orde...` | The money classes, and their nested ones: the city, Borrow's and the funding quote's issues, the bank, the exchange, the order book, the fund, an investor. |
-| 1074 | `MoneyReformCheck.EDGES` | `""" = door: a door(Game.Gated): takes the gesture's epoch, a draft or a quote, and the ...` | Every pinned edge, grouped by why: "= kind: why", then a door's or a read's signatures, or a bare form's "signature : its callers". |
+| 610 | `MoneyReformCheck.OWNERS` | `List.of(Game.class, Borrowing.class, GapFunding.class, Bank.class, Exchange.class, Orde...` | The money classes, and their nested ones: the city, Borrow's and the funding quote's issues, the bank, the exchange, the order book, the fund, an investor. |
+| 1107 | `MoneyReformCheck.Flow.PRINT` | `"ham/citybuildersim/Game.moneyPrint:()[D"` | The window's money print: the fields it reads, on any path, are the money. |
+| 1113 | `MoneyReformCheck.Flow.PRICES` | `java.util.Set.of("ham/citybuildersim/Game.bankVolatility:()D", "ham/citybuildersim/Exch...` | The market's prices the print values the holdings at, and their inputs, not followed: a bond's model price, the bank's share mark and volatility, the policy rate, a debt's sum in the local money, t... |
+| 1118 | `MoneyReformCheck.Flow.MONEY` | `1, FRESH = 2, FIELD = 4, MADE = 8, P = 4` | A value's marks: a money field's collection or array, made here, read off a field, a callback made here; its parameters' from bit P. |
+| 1120 | `MoneyReformCheck.Flow.LOW` | `0xffffffffL` | The marks' own half of a value; the half above is where it came from (Flow.originOf). |
+| 1122 | `MoneyReformCheck.Flow.MUTATE` | `java.util.regex.Pattern.compile("add\|addAll\|addFirst\|addLast\|offer\|offerFirst\|offerLast...` | The JDK's methods that write the collection, map, array or box they are called on (or, static, the one handed first; arraycopy's third). |
+| 1946 | `MoneyReformCheck.EDGES` | `""" = door: a door(Game.Gated): takes the gesture's epoch, a draft or a quote, and the ...` | Every pinned edge, grouped by why: "= kind: why", then a door's or a read's signatures, or a bare form's "signature : its callers". |
 
 ### MoneySignCheck.java ([map](map/MoneySignCheck.md))
 

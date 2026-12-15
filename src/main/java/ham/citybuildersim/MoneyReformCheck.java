@@ -2,10 +2,18 @@ package ham.citybuildersim;
 
 import java.io.PrintStream;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -49,10 +57,11 @@ import java.util.TreeMap;
  *      Borrow's issue refuses a draft that is not its ask's sum, or one cleared to nothing (REV-CUR1 delta 5, 7).
  *  14. the bank's offer (Issue and accept on the bond, on the bill, Accept with the cash), the overdraft and Call it take the
  *      money of their press (REV-CUR1 delta 6, B): each pressed before a reform moves nothing, and says why; each pressed now runs.
- *  15. the gate (REV-CUR1 delta 7 to 9): every call from outside the money classes (the city, Borrow, the funding quote, the bank, the
- *      exchange, the order book, the fund, an investor) into them pinned by its target, read off the class files: a door marked Gated,
- *      a read with why, or a bare form with why and the classes that call it; any other is red. Each door refuses a gesture, a draft
- *      or a quote a reform has gone from, and counts no gate passed; a funding quote for nothing too; no read moves the money's print.
+ *  15. the gate (REV-CUR1 delta 7 to 10): every call from outside the money classes (the city, Borrow, the funding quote, the bank, the
+ *      exchange, the order book, the fund, an investor) into them pinned by its target's owner, name and full descriptor, read off
+ *      the class files: a door marked Gated, a read with why, or a bare form with why and the classes that call it; any other is red.
+ *      Each door refuses a gesture, a draft or a quote a reform has gone from, and counts no gate passed; a funding quote for nothing
+ *      too. Each read is proved by its code: no path from it writes a field the money's print reads (delta 10).
  */
 public class MoneyReformCheck {
 
@@ -589,11 +598,13 @@ public class MoneyReformCheck {
         }
     }
 
-    /* ----- 15. the gate is the guarantee: every call into the money classes from outside them is pinned (REV-CUR1 delta 7 to 9, 2026-12-15) -----
+    /* ----- 15. the gate is the guarantee: every call into the money classes from outside them is pinned (REV-CUR1 delta 7 to 10, 2026-12-15) -----
        Since delta 9 the pins are edges, read off the class files: every call a class outside the money classes makes into them (the checks
        aside, which drive the model from code; the benches are read) is on EDGES, at the end of this file, by its target's signature: a door, a read
        with why, or a bare form with why and the classes that make it. A call not there is red, whatever its name or annotation, so a new
-       signature from a screen into the model is reviewed before it ships; so is a new class calling a bare form, or a screen calling one. */
+       signature from a screen into the model is reviewed before it ships; so is a new class calling a bare form, or a screen calling one.
+       Since delta 10 a pin is the owner, the name and the full descriptor, so a new overload is a new edge; and a read is proved by its
+       code (Flow): no path from it writes a field the window's money print reads. */
 
     /** The money classes, and their nested ones: the city, Borrow's and the funding quote's issues, the bank, the exchange, the order book, the fund, an investor. */
     static final List<Class<?>> OWNERS = List.of(Game.class, Borrowing.class, GapFunding.class, Bank.class, Exchange.class, OrderBook.class,
@@ -628,57 +639,81 @@ public class MoneyReformCheck {
         return all;
     }
 
-    /** Every method, constructor and field of the owners and their nested classes, inherited public ones too, by its signature as EDGES names it. */
-    static Map<String, java.lang.reflect.Member> members() {
+    /**
+     * Every method, constructor and field of the owners and their nested classes, inherited public ones too, by its pin: the owner, the
+     * name and the full descriptor. Two members on one pin go in `shared` (REV-CUR1 delta 10: a pin of simple names kept one overload of
+     * two, so a new Borrowing.quote(Game, Auction.Ask) would have passed as the pinned Borrowing.quote(Game, Borrowing.Ask)).
+     */
+    static Map<String, java.lang.reflect.Member> members(List<String> shared) {
         Map<String, java.lang.reflect.Member> all = new java.util.HashMap<>();
+        Map<String, String> whose = new java.util.HashMap<>();
         List<Class<?>> classes = new ArrayList<>(OWNERS);
         for (int i = 0; i < classes.size(); i++) classes.addAll(List.of(classes.get(i).getDeclaredClasses()));
         for (Class<?> c : classes) {
-            String owner = c.getName().substring(c.getPackageName().length() + 1).replace('$', '.');
-            List<java.lang.reflect.Method> ms = new ArrayList<>(List.of(c.getMethods()));
-            ms.addAll(List.of(c.getDeclaredMethods()));
-            for (java.lang.reflect.Method m : ms) all.putIfAbsent(owner + "." + m.getName() + params(m.getParameterTypes()), m);
-            for (java.lang.reflect.Constructor<?> k : c.getDeclaredConstructors()) all.put(owner + ".<init>" + params(k.getParameterTypes()), k);
-            for (java.lang.reflect.Field f : c.getDeclaredFields()) all.put(owner + "." + f.getName(), f);
+            String owner = c.getName().replace('.', '/');
+            List<java.lang.reflect.Executable> xs = new ArrayList<>(List.of(c.getDeclaredMethods()));
+            xs.addAll(List.of(c.getMethods()));
+            xs.addAll(List.of(c.getDeclaredConstructors()));
+            for (java.lang.reflect.Executable x : xs) {
+                String name = x instanceof java.lang.reflect.Constructor ? "<init>" : x.getName(), desc = descriptor(x);
+                pinOnce(all, whose, shared, pin(owner, name, desc), x, owner + "." + name + ":" + desc);
+            }
+            for (java.lang.reflect.Field f : c.getDeclaredFields()) {
+                String desc = descriptor(f.getType());
+                pinOnce(all, whose, shared, pin(owner, f.getName(), desc), f, owner + "." + f.getName() + "=" + desc);
+            }
         }
         return all;
     }
 
-    static String params(Class<?>[] ps) {
-        StringBuilder s = new StringBuilder("(");
-        for (int i = 0; i < ps.length; i++) s.append(i > 0 ? "," : "").append(ps[i].getSimpleName());
-        return s.append(')').toString();
+    /** A member on its pin; a second member, by another owner, name or descriptor, on the same pin is named in `shared`. */
+    private static void pinOnce(Map<String, java.lang.reflect.Member> all, Map<String, String> whose, List<String> shared, String pin,
+            java.lang.reflect.Member m, String exact) {
+        String was = whose.putIfAbsent(pin, exact);
+        if (was != null && !was.equals(exact)) shared.add(pin + " (" + was + ", " + exact + ")");
+        all.putIfAbsent(pin, m);
     }
 
-    /** A call read off a class file, owner/name:descriptor (a field's owner/name=descriptor), as EDGES names it. */
-    static String edgeSig(String ref) {
-        boolean field = ref.contains("=") && !ref.contains(":");
-        int dot = ref.lastIndexOf('.', field ? ref.indexOf('=') : ref.indexOf(':'));
-        String owner = ref.substring(0, dot);
-        owner = owner.substring(owner.lastIndexOf('/') + 1).replace('$', '.');
-        if (field) return owner + "." + ref.substring(dot + 1, ref.indexOf('='));
-        String desc = ref.substring(ref.indexOf(':') + 1);
-        StringBuilder s = new StringBuilder(owner).append('.').append(ref, dot + 1, ref.indexOf(':')).append('(');
+    /**
+     * A member's pin: its owner, its name and its full descriptor, the tree's types below the package and nested ones with their enclosing
+     * type, the JDK's qualified (Game.quote(Borrowing.Ask)DebtQuote, Bank.cash=double).
+     */
+    static String pin(String owner, String name, String desc) {
+        if (!desc.startsWith("(")) return typeName(owner) + "." + name + "=" + type(desc);
+        StringBuilder s = new StringBuilder(typeName(owner)).append('.').append(name).append('(');
         int i = 1;
         while (desc.charAt(i) != ')') {
-            int dims = 0;
-            while (desc.charAt(i) == '[') { dims++; i++; }
-            String t;
-            if (desc.charAt(i) == 'L') {
-                int e = desc.indexOf(';', i);
-                t = desc.substring(i + 1, e);
-                t = t.substring(Math.max(t.lastIndexOf('/'), t.lastIndexOf('$')) + 1);
-                i = e + 1;
-            } else {
-                t = switch (desc.charAt(i)) {
-                    case 'I' -> "int"; case 'J' -> "long"; case 'D' -> "double"; case 'F' -> "float"; case 'Z' -> "boolean";
-                    case 'B' -> "byte"; case 'C' -> "char"; default -> "short";
-                };
-                i++;
-            }
-            s.append(s.charAt(s.length() - 1) == '(' ? "" : ",").append(t).append("[]".repeat(dims));
+            int from = i;
+            while (desc.charAt(i) == '[') i++;
+            i = desc.charAt(i) == 'L' ? desc.indexOf(';', i) + 1 : i + 1;
+            s.append(s.charAt(s.length() - 1) == '(' ? "" : ",").append(type(desc.substring(from, i)));
         }
-        return s.append(')').toString();
+        return s.append(')').append(type(desc.substring(i + 1))).toString();
+    }
+
+    /** One type of a descriptor, as a pin names it. */
+    static String type(String d) {
+        int dims = 0;
+        while (d.charAt(dims) == '[') dims++;
+        String t = switch (d.charAt(dims)) {
+            case 'I' -> "int"; case 'J' -> "long"; case 'D' -> "double"; case 'F' -> "float"; case 'Z' -> "boolean";
+            case 'B' -> "byte"; case 'C' -> "char"; case 'S' -> "short"; case 'V' -> "void";
+            default -> typeName(d.substring(dims + 1, d.length() - 1));
+        };
+        return t + "[]".repeat(dims);
+    }
+
+    /** A class's name in a pin: the tree's below the package, sectors.Mining, Borrowing.Ask; the JDK's whole, java.util.List. */
+    static String typeName(String internal) {
+        String s = internal.startsWith("ham/citybuildersim/") ? internal.substring("ham/citybuildersim/".length()) : internal;
+        return s.replace('/', '.').replace('$', '.');
+    }
+
+    /** A call read off a class file, owner/name:descriptor (a field's owner/name=descriptor), by its pin. */
+    static String edgeSig(String ref) {
+        boolean field = ref.contains("=") && !ref.contains(":");
+        int mark = ref.indexOf(field ? '=' : ':'), dot = ref.lastIndexOf('.', mark);
+        return pin(ref.substring(0, dot), ref.substring(dot + 1, mark), ref.substring(mark + 1));
     }
 
     /** Whether a class file's path (below the package) is one of the money classes or nested in one. */
@@ -691,11 +726,12 @@ public class MoneyReformCheck {
 
     static void gateGuard() throws Exception {
         out.println("\n--- 15. the gate: every call from outside the money classes into them is pinned, a door marked Gated, a read with why or a"
-                + " bare form with why and its callers; each door refuses an epoch a reform has gone from, and no read moves money"
-                + " (REV-CUR1 delta 7, 8, 9) ---");
+                + " bare form with why and its callers, each by its owner, name and full descriptor; each door refuses an epoch a reform has"
+                + " gone from, and no read writes money on any path (REV-CUR1 delta 7 to 10) ---");
         List<String> twice = new ArrayList<>();
         Map<String, Edge> pinned = edges(twice);
-        Map<String, java.lang.reflect.Member> members = members();
+        List<String> shared = new ArrayList<>();
+        Map<String, java.lang.reflect.Member> members = members(shared);
         List<String> missing = new ArrayList<>(), unmarked = new ArrayList<>(), stray = new ArrayList<>();
         List<java.lang.reflect.Method> doors = new ArrayList<>();
         for (Edge e : pinned.values()) {
@@ -717,6 +753,8 @@ public class MoneyReformCheck {
             if (m.getValue() instanceof java.lang.reflect.Method x && x.isAnnotationPresent(Game.Gated.class) && pinned.get(m.getKey()) == null) stray.add(m.getKey() + " marked Gated, not pinned");
         }
         java.util.Collections.sort(stray);
+        assertTrue("every member of the money classes (" + members.size() + ") has its own pin, its owner, name and full descriptor: no two share"
+                + " one (" + shared + ")", shared.isEmpty() && members.size() > 4_000);
         assertTrue("every pinned edge is a member of its money class, each pinned once (" + pinned.size() + " pinned; missing " + missing
                 + ", twice " + twice + ")", missing.isEmpty() && twice.isEmpty() && pinned.size() > 1_000);
         assertTrue("every door of the " + doors.size() + " is marked Gated and takes the epoch, a draft or a quote: one unmarked is red here ("
@@ -763,9 +801,8 @@ public class MoneyReformCheck {
         Game g = new Game(GameFiles.scratch("money-reform-gate"));
         PrintStream was = System.out;
         System.setOut(new PrintStream(java.io.OutputStream.nullOutputStream()));
-        List<String> through = new ArrayList<>(), moved = new ArrayList<>();
+        List<String> through = new ArrayList<>();
         boolean told, wrappers, zero, seesBank;
-        int driven;
         try {
             g.run();
             GapFunding.Quote quote = GapFunding.paper(g, GapFunding.Way.BOND, 1_000, GapFunding.defaultTerm(GapFunding.Way.BOND), Auction.Cap.DEFAULT);
@@ -778,10 +815,10 @@ public class MoneyReformCheck {
                 try {
                     m.invoke(java.lang.reflect.Modifier.isStatic(m.getModifiers()) ? null : g, staleArgs(m, old, now, g, quote));
                 } catch (java.lang.reflect.InvocationTargetException e) {
-                    through.add(sig(m) + " threw " + e.getCause());
+                    through.add(pin(m) + " threw " + e.getCause());
                     continue;
                 }
-                if (g.gatesRefused() != refused + 1 || g.gatesPassed() != passed || !java.util.Arrays.equals(before, g.moneyPrint())) through.add(sig(m));
+                if (g.gatesRefused() != refused + 1 || g.gatesPassed() != passed || !java.util.Arrays.equals(before, g.moneyPrint())) through.add(pin(m));
             }
             told = g.getInbox().all().stream().filter(n -> n.getKey().equals(Inbox.MONEY_REFUSED)).count() == 1;
             // ...and a press of the old money let go a month on, its line settled by then, is refused with no second line (REV-CUR1 delta 7, 10).
@@ -802,9 +839,6 @@ public class MoneyReformCheck {
             zero = !GapFunding.issueThen(g, none, Auction.Cap.DEFAULT, () -> ran[0] = true) && !ran[0] && g.gatesRefused() == r0 + 1
                     && GapFunding.issueThen(g, new GapFunding.Quote(GapFunding.Way.OVERDRAFT, 0, 0, 0, 0, 0, null, now), Auction.Cap.DEFAULT,
                             () -> ran[1] = true) && ran[1];
-            // Every read on the city, the bank, the exchange, the fund and the government's investor, the settings last, driven with plain
-            // arguments: the window's money print does not move (what a read is pinned as, tried).
-            driven = driveReads(g, pinned, members, moved);
             // ...and the print sees the bank's cash: a payment the bank makes moves it (REV-CUR1 delta 9).
             double[] before = g.moneyPrint();
             g.getBank().payWindowInterest(1);
@@ -817,63 +851,54 @@ public class MoneyReformCheck {
         assertTrue("...and the inbox says the money was reformed, in one notice for them all, a month on too", told);
         assertTrue("the screens' checks and wrappers (current, inToday, inMoneyOf) count no gate, passed or refused: only a door does", wrappers);
         assertTrue("a funding quote for nothing, struck before a reform, runs no purchase and is counted refused; struck today, it runs", zero);
-        assertTrue("each of the " + driven + " reads, driven with plain arguments, leaves the window's money print as it was (" + moved + ")",
-                moved.isEmpty() && driven > 500);
         assertTrue("the window's money print sees the bank's cash: the bank paying its window's interest moves it", seesBank);
+        readsProved(pinned, members, doors);
     }
 
-    /** The pinned reads on the city, the bank, the exchange, the fund and the government's investor, run with plain arguments, the settings last; those that moved the print go in `moved`. How many ran. */
-    static int driveReads(Game g, Map<String, Edge> pinned, Map<String, java.lang.reflect.Member> members, List<String> moved) {
-        Map<Class<?>, Object> on = Map.of(Game.class, g, Bank.class, g.getBank(), Exchange.class, g.getExchange(), TreasuryFund.class, g.getFund(),
-                Investor.class, g.getGovernmentInvestor());
-        List<Edge> reads = new ArrayList<>();
-        for (Edge e : pinned.values()) if (e.kind().equals("read") && !e.why().startsWith("the gate's own")) reads.add(e);
-        reads.sort(java.util.Comparator.comparing(e -> e.why().startsWith("a setting")));
-        int driven = 0;
-        for (Edge e : reads) {
-            if (!(members.get(e.sig()) instanceof java.lang.reflect.Method m)) continue;
-            boolean statics = java.lang.reflect.Modifier.isStatic(m.getModifiers());
-            Object at = statics ? null : on.get(m.getDeclaringClass());
-            if (!statics && at == null) continue;
-            double[] before = g.moneyPrint();
-            try {
-                m.setAccessible(true);
-                m.invoke(at, plainArgs(m, g));
-            } catch (ReflectiveOperationException | RuntimeException ex) {
-                // a read refusing plain arguments moves nothing by refusing; the print says if it did
-            }
-            driven++;
-            if (!java.util.Arrays.equals(before, g.moneyPrint())) moved.add(e.sig());
+    /**
+     * Every pinned read proved by its code, not tried (REV-CUR1 delta 10): no path from it, through any override, callee or callback it may
+     * run, writes a field the window's money print reads (Flow). Delta 9 ran each read once with plain arguments and counted a throw as a
+     * try, so one that returned at a null on its first line passed whatever it did after: Game.homesDestroyed, pinned a read, spends the
+     * city's cash, and is a bare form now. The doors are the other side: the proof sees each move money, or run the order it is handed.
+     */
+    static void readsProved(Map<String, Edge> pinned, Map<String, java.lang.reflect.Member> members, List<java.lang.reflect.Method> doors) throws Exception {
+        Flow flow = new Flow(classes("ham/citybuildersim/", true));
+        flow.moneyFrom(Flow.PRINT, Flow.PRICES);
+        flow.solve();
+        flow.settle();
+        String h = "ham/citybuildersim/";
+        boolean holdings = flow.money.containsAll(List.of(h + "Game.cash=D", h + "Bank.cash=D", h + "TreasuryFund.cash=D", h + "ForeignAccounts.vault=[D",
+                h + "Debt.outstandingPrincipal=D", h + "Equity$Listing.cityShares=D", h + "LoanPackage$Sold.balance=D", h + "TreasuryFund$HandOrder.amount=D"));
+        Flow.Meth pays = flow.method(h + "Game.subtractCash:(D)V"), payIn = flow.method(h + "Game.fundPayIn:(D)D");
+        List<String> writes = new ArrayList<>(), blind = new ArrayList<>();
+        int proved = 0, jdk = 0;
+        for (Edge e : pinned.values()) {
+            if (!e.kind().equals("read") || !(members.get(e.sig()) instanceof java.lang.reflect.Executable x)) continue;
+            java.util.Set<Flow.Meth> runs = flow.implementations(x.getDeclaringClass().getName().replace('.', '/'),
+                    x instanceof java.lang.reflect.Constructor ? "<init>" : x.getName(), descriptor(x));
+            if (runs.isEmpty()) jdk++;
+            else proved++;
+            for (Flow.Meth m : runs) if (m.why != null) writes.add(e.sig() + ": " + flow.path(m));
         }
-        return driven;
-    }
-
-    /** Plain arguments for a read: nought, one, false, the US$, an enum's first, nothing empty, the city; null for the rest. */
-    static Object[] plainArgs(java.lang.reflect.Method m, Game g) {
-        Class<?>[] ps = m.getParameterTypes();
-        Object[] a = new Object[ps.length];
-        for (int i = 0; i < ps.length; i++) {
-            Class<?> p = ps[i];
-            if (p == int.class) a[i] = 0;
-            else if (p == long.class) a[i] = 1L;
-            else if (p == double.class) a[i] = 1.0;
-            else if (p == boolean.class) a[i] = false;
-            else if (p == String.class) a[i] = "USD";
-            else if (p.isEnum()) a[i] = p.getEnumConstants()[0];
-            else if (p == List.class) a[i] = List.of();
-            else if (p == Map.class) a[i] = Map.of();
-            else if (p.isArray()) a[i] = java.lang.reflect.Array.newInstance(p.getComponentType(), 0);
-            else if (p == Game.class) a[i] = g;
+        for (java.lang.reflect.Method d : doors) {
+            boolean moves = false;
+            for (Flow.Meth m : flow.implementations(d.getDeclaringClass().getName().replace('.', '/'), d.getName(), descriptor(d))) moves |= m.why != null || m.runs != 0;
+            if (!moves) blind.add(pin(d));
         }
-        return a;
+        assertTrue("fixture: the money is what the window's print reads, the market's prices aside (" + flow.money.size() + " fields): the city's,"
+                + " the bank's and the fund's cash, the vault, the debts' principal, the city's shares, its loans' and its orders among them",
+                holdings && flow.money.size() > 30);
+        assertTrue("fixture: the proof sees the city's cash written, by subtractCash through treasuryPays and by fundPayIn itself",
+                pays != null && payIn != null && flow.path(pays).endsWith("writes Game.cash=D") && flow.path(payIn).endsWith("writes Game.cash=D"));
+        assertTrue("every read of the " + (proved + jdk) + " (" + jdk + " the JDK's own, an enum's name or order) is proved by its code: no path from it, any"
+                + " override, callee or callback it may run, writes the money (" + writes + ")", writes.isEmpty() && proved > 1_000);
+        assertTrue("every door of the " + doors.size() + " is seen moving money, or running the order it is handed: the proof reaches the money"
+                + " through them (" + blind + ")", blind.isEmpty() && doors.size() > 30);
     }
 
-    /** A method as the pinned list names it: its owner's and its parameters' simple names. */
-    static String sig(java.lang.reflect.Method m) {
-        StringBuilder s = new StringBuilder(m.getDeclaringClass().getSimpleName()).append('.').append(m.getName()).append('(');
-        Class<?>[] ps = m.getParameterTypes();
-        for (int i = 0; i < ps.length; i++) s.append(i > 0 ? "," : "").append(ps[i].getSimpleName());
-        return s.append(')').toString();
+    /** A method or a constructor by its pin, as EDGES names it. */
+    static String pin(java.lang.reflect.Executable x) {
+        return pin(x.getDeclaringClass().getName().replace('.', '/'), x instanceof java.lang.reflect.Constructor ? "<init>" : x.getName(), descriptor(x));
     }
 
     /**
@@ -905,11 +930,11 @@ public class MoneyReformCheck {
         return a;
     }
 
-    /** A method's descriptor, as a class file names it. */
-    static String descriptor(java.lang.reflect.Method m) {
+    /** A method's or a constructor's descriptor, as a class file names it. */
+    static String descriptor(java.lang.reflect.Executable x) {
         StringBuilder s = new StringBuilder("(");
-        for (Class<?> p : m.getParameterTypes()) s.append(descriptor(p));
-        return s.append(')').append(descriptor(m.getReturnType())).toString();
+        for (Class<?> p : x.getParameterTypes()) s.append(descriptor(p));
+        return s.append(')').append(x instanceof java.lang.reflect.Method m ? descriptor(m.getReturnType()) : "V").toString();
     }
 
     static String descriptor(Class<?> c) {
@@ -1066,451 +1091,1404 @@ public class MoneyReformCheck {
         }
     }
 
-    /* ----- 15's list: every call from outside the money classes into them, by its target (REV-CUR1 delta 9, 2026-12-15) -----
-       Read off the class files and classed by hand. A door or a read is anyone's; a bare form's line names the classes that call it.
+    /* ----- 15's proof: what a method can write, read off the class files (REV-CUR1 delta 10, 2026-12-15) ----- */
+
+    /**
+     * What a method can write, read off the tree's class files: whether any path from it writes a field the window's money print reads.
+     * WHY: delta 9 tried each pinned read once with plain arguments and counted a throw as a try, so a read that returned at a null on its
+     * first line passed whatever it did after. Here every method's code is run over values marked by where they came from (a money
+     * field's collection or array, made here, read off a field and which, a callback made here, a parameter): a call takes its callee's
+     * summary, a virtual call in the tree reaches every override below its owner, a callback made on the path counts as run, one handed in
+     * is its caller's, and one read off a field may be any callback stored in the fields it came from. The harness's own code (the
+     * checks, benches, probes and fixtures, the long playtest, the tools) is left out: the game never runs it.
+     */
+    static final class Flow {
+        /** The window's money print: the fields it reads, on any path, are the money. */
+        static final String PRINT = "ham/citybuildersim/Game.moneyPrint:()[D";
+        /**
+         * The market's prices the print values the holdings at, and their inputs, not followed: a bond's model price, the bank's share
+         * mark and volatility, the policy rate, a debt's sum in the local money, the exchange rates. Writing one moves no holding, and
+         * the curve's cache and the debt market's inputs are written by many reads as they price.
+         */
+        static final java.util.Set<String> PRICES = java.util.Set.of("ham/citybuildersim/Game.bankVolatility:()D", "ham/citybuildersim/Exchange.cityMark:(I)D",
+                "ham/citybuildersim/BondMarket.modelPrice:(Lham/citybuildersim/CorporateBond;I)D", "ham/citybuildersim/DebtManager.getPolicyRate:()D",
+                "ham/citybuildersim/Debt.inLocal:(D)D", "ham/citybuildersim/ForeignAccounts.rate=D", "ham/citybuildersim/ForeignAccounts.usdPer=[D");
+
+        /** A value's marks: a money field's collection or array, made here, read off a field, a callback made here; its parameters' from bit P. */
+        static final int MONEY = 1, FRESH = 2, FIELD = 4, MADE = 8, P = 4;
+        /** The marks' own half of a value; the half above is where it came from (Flow.originOf). */
+        static final long LOW = 0xffffffffL;
+        /** The JDK's methods that write the collection, map, array or box they are called on (or, static, the one handed first; arraycopy's third). */
+        static final java.util.regex.Pattern MUTATE = java.util.regex.Pattern.compile("add|addAll|addFirst|addLast|offer|offerFirst|offerLast|push|put|putAll"
+                + "|putIfAbsent|putFirst|putLast|compute|computeIfAbsent|computeIfPresent|merge|remove|removeAll|removeIf|removeFirst|removeLast"
+                + "|removeFirstOccurrence|removeLastOccurrence|retainAll|clear|set|setAll|setValue|replace|replaceAll|sort|poll|pollFirst|pollLast"
+                + "|pollFirstEntry|pollLastEntry|pop|drainTo|getAndSet|getAndAdd|addAndGet|incrementAndGet|decrementAndGet|getAndIncrement"
+                + "|getAndDecrement|accumulateAndGet|getAndAccumulate|updateAndGet|getAndUpdate|lazySet|compareAndSet|weakCompareAndSet.*|setPlain"
+                + "|setOpaque|setRelease|flip|fill|shuffle|reverse|swap|rotate|copy|arraycopy|parallelSort|parallelSetAll|parallelPrefix");
+
+        static final class Cls {
+            String name, sup;
+            final List<String> ifaces = new ArrayList<>();
+            final Map<String, Integer> fields = new HashMap<>();
+            final Map<String, Meth> methods = new HashMap<>();
+            Object[] pool;
+            int[] tag;
+            final List<int[]> bsm = new ArrayList<>();
+        }
+
+        static final class Meth {
+            Cls cls;
+            String name, desc;
+            int flags, maxStack, maxLocals;
+            byte[] code;
+            int[] handlers = new int[0];
+            /** The summary: what it returns (marks), the parameters it writes or runs, the fields it may keep a parameter in or return. */
+            int ret, mutates, runs;
+            final Map<String, Integer> keeps = new HashMap<>();
+            final Set<String> retFields = new HashSet<>();
+            String why;
+            /** Read off its code once: the fields it reads, the methods it calls, the callbacks it makes. */
+            Set<String> reads;
+            Set<Meth> calls, made;
+            String id() { return cls.name + "." + name + ":" + desc; }
+        }
+
+        final Map<String, Cls> classes = new HashMap<>();
+        final Map<String, Set<String>> below = new HashMap<>();
+        final Map<String, Boolean> functional = new HashMap<>();
+        final Set<String> money = new HashSet<>();
+        /** The callbacks stored in a field, by the field, and each callback's types. */
+        final Map<String, Set<Meth>> held = new HashMap<>();
+        final Map<Meth, Set<String>> ifaceOf = new HashMap<>();
+        final Map<Meth, Set<Meth>> callers = new HashMap<>();
+        final Map<String, Set<Meth>> users = new HashMap<>(), sourcedBy = new HashMap<>();
+        final List<String> grown = new ArrayList<>(), grownHeld = new ArrayList<>();
+
+        Flow(Map<String, byte[]> files) throws java.io.IOException {
+            for (Map.Entry<String, byte[]> e : files.entrySet()) {
+                if (harness(e.getKey())) continue;
+                Cls c = parse(e.getValue());
+                classes.put(c.name, c);
+            }
+            for (Cls c : classes.values()) {
+                if (c.sup != null) below.computeIfAbsent(c.sup, k -> new HashSet<>()).add(c.name);
+                for (String i : c.ifaces) below.computeIfAbsent(i, k -> new HashSet<>()).add(c.name);
+            }
+            for (Cls c : classes.values()) for (Meth m : c.methods.values()) {
+                if (m.code == null) continue;
+                for (int pc = 0; pc < m.code.length; pc += length(m.code, pc)) {
+                    int op = m.code[pc] & 0xff;
+                    if (op >= 0xb2 && op <= 0xb5) {
+                        String f = field(c, u2(m.code, pc + 1));
+                        if (f != null) users.computeIfAbsent(f, k -> new HashSet<>()).add(m);
+                    }
+                }
+            }
+        }
+
+        void addMoney(String f) { if (!cursor(f) && holds(f.substring(f.indexOf('=') + 1)) && money.add(f)) grown.add(f); }
+
+        void hold(String f, Collection<Meth> ts) {
+            Set<Meth> h = held.computeIfAbsent(f, k -> new HashSet<>());
+            if (h.addAll(ts)) grownHeld.add(f);
+        }
+
+        /** An iterator's own fields are its place in a walk, not money. */
+        boolean cursor(String f) {
+            return below(f.substring(0, f.lastIndexOf('.', f.indexOf('='))), "java/util/Iterator");
+        }
+
+        /** Whether class `c` is `t` or below it in the tree. */
+        boolean below(String c, String t) {
+            Deque<String> up = new ArrayDeque<>(List.of(c));
+            Set<String> seen = new HashSet<>();
+            while (!up.isEmpty()) {
+                String x = up.poll();
+                if (x.equals(t)) return true;
+                Cls k = classes.get(x);
+                if (k == null || !seen.add(x)) continue;
+                if (k.sup != null) up.add(k.sup);
+                up.addAll(k.ifaces);
+            }
+            return false;
+        }
+
+        /** Whether a value of this type can be or hold a callback: a functional interface, or a collection, array or Object. */
+        boolean carries(String desc) {
+            return holds(desc) || desc.startsWith("L") && functional(desc.substring(1, desc.length() - 1));
+        }
+
+        /** Whether a field of this type holds values of its own: an array, the JDK's collections, maps and boxes, the tree's own collections. */
+        boolean holds(String desc) {
+            if (desc.startsWith("[")) return true;
+            if (!desc.startsWith("L")) return false;
+            String t = desc.substring(1, desc.length() - 1);
+            if (t.startsWith("java/")) return !t.startsWith("java/lang/") || t.equals("java/lang/Object");
+            for (String s : supertypes(t)) if (s.startsWith("java/util/")) return true;
+            return false;
+        }
+
+        Set<String> supertypes(String c) {
+            Set<String> out = new LinkedHashSet<>();
+            Deque<String> up = new ArrayDeque<>(List.of(c));
+            while (!up.isEmpty()) {
+                String x = up.poll();
+                if (!out.add(x)) continue;
+                Cls k = classes.get(x);
+                if (k == null) {
+                    try {
+                        Class<?> j = Class.forName(x.replace('/', '.'), false, Flow.class.getClassLoader());
+                        if (j.getSuperclass() != null) up.add(j.getSuperclass().getName().replace('.', '/'));
+                        for (Class<?> i : j.getInterfaces()) up.add(i.getName().replace('.', '/'));
+                    } catch (ClassNotFoundException | LinkageError e) {
+                        // not on the class path: nothing above it is followed
+                    }
+                    continue;
+                }
+                if (k.sup != null) up.add(k.sup);
+                up.addAll(k.ifaces);
+            }
+            return out;
+        }
+
+        /** An interface with one abstract method: a call on it runs a callback. */
+        boolean functional(String t) {
+            return functional.computeIfAbsent(t, k -> abstractMethod(k) != null);
+        }
+
+        /** A functional interface's one abstract method, name:descriptor, or null. */
+        static String abstractMethod(String t) {
+            try {
+                Class<?> c = Class.forName(t.replace('/', '.'), false, Flow.class.getClassLoader());
+                if (!c.isInterface()) return null;
+                String one = null;
+                for (java.lang.reflect.Method x : c.getMethods()) {
+                    if (!java.lang.reflect.Modifier.isAbstract(x.getModifiers())) continue;
+                    try {
+                        Object.class.getMethod(x.getName(), x.getParameterTypes());
+                        continue;
+                    } catch (NoSuchMethodException e) {
+                        // not one of Object's
+                    }
+                    if (one != null) return null;
+                    one = x.getName() + ":" + MoneyReformCheck.descriptor(x);
+                }
+                return one;
+            } catch (ClassNotFoundException | LinkageError e) {
+                return null;
+            }
+        }
+
+        /** The fields `root` reads on any path, its callbacks' too: the money. */
+        void moneyFrom(String root, Set<String> prices) {
+            Deque<Meth> work = new ArrayDeque<>(List.of(method(root)));
+            Set<Meth> seen = new HashSet<>(work);
+            for (String p : prices) { Meth x = p.contains(":") ? method(p) : null; if (x != null) seen.add(x); else if (p.contains(":")) throw new IllegalStateException("no " + p); }
+            while (!work.isEmpty()) {
+                Meth m = work.pop();
+                if (m.code == null) continue;
+                scan(m);
+                for (String f : m.reads) if (!cursor(f) && !prices.contains(f)) money.add(f);
+                List<Meth> next = new ArrayList<>(m.calls);
+                next.addAll(m.made);
+                for (Meth t : next) if (seen.add(t)) work.add(t);
+            }
+        }
+
+        /** The harness's own code, which the game never runs: the checks, benches, probes and fixtures, the long playtest, the tools. */
+        static boolean harness(String path) {
+            String base = path.replaceAll(".*/", "").replaceAll("[$.].*", "");
+            return path.startsWith("tools/") || base.equals("LongPlaytest") || base.endsWith("Check") || base.endsWith("Bench") || base.endsWith("Probe") || base.endsWith("Fixture");
+        }
+
+        /** The declared type of a method's i-th argument, `this` first for an instance method; null for a primitive. */
+        static String paramType(Meth t, int i) {
+            boolean stat = (t.flags & 0x0008) != 0;
+            if (!stat && i == 0) return t.cls.name;
+            List<String> ps = params(t.desc);
+            int k = i - (stat ? 0 : 1);
+            if (k < 0 || k >= ps.size() || !ps.get(k).startsWith("L")) return null;
+            return ps.get(k).substring(1, ps.get(k).length() - 1);
+        }
+
+        /** Set while settling: a call passes on no cause, so each method's cause is its own. */
+        boolean settling;
+
+        /** After the solve: each method's own writes in the settled state, then every caller of a writer, so no cycle of calls keeps a cause alive that has gone. */
+        void settle() {
+            settling = true;
+            for (Cls c : classes.values()) for (Meth m : c.methods.values()) run(m);
+            settling = false;
+            Deque<Meth> work = new ArrayDeque<>();
+            for (Cls c : classes.values()) for (Meth m : c.methods.values()) if (m.why != null) work.add(m);
+            while (!work.isEmpty()) {
+                Meth t = work.poll();
+                for (Meth c : callers.getOrDefault(t, Set.of())) if (c.why == null) { c.why = "via " + t.id(); work.add(c); }
+            }
+        }
+
+        /** Every method's summary, to a fixed point: a method runs again when a callee's summary, the money or a field's callbacks it reads grow. */
+        void solve() {
+            Deque<Meth> work = new ArrayDeque<>();
+            for (Cls c : classes.values()) work.addAll(c.methods.values());
+            Set<Meth> queued = new HashSet<>(work);
+            while (!work.isEmpty()) {
+                Meth m = work.pop();
+                queued.remove(m);
+                int ret = m.ret, mut = m.mutates, runs = m.runs, keeps = m.keeps.hashCode(), fields = m.retFields.size();
+                boolean was = m.why != null;
+                run(m);
+                for (String f : grown) for (Meth x : users.getOrDefault(f, Set.of())) if (queued.add(x)) work.add(x);
+                for (String f : grownHeld) for (Meth x : sourcedBy.getOrDefault(f, Set.of())) if (queued.add(x)) work.add(x);
+                grown.clear();
+                grownHeld.clear();
+                if (ret != m.ret || mut != m.mutates || runs != m.runs || keeps != m.keeps.hashCode() || fields != m.retFields.size() || was != (m.why != null)) {
+                    for (Meth c : callers.getOrDefault(m, Set.of())) if (queued.add(c)) work.add(c);
+                }
+            }
+        }
+
+        Meth method(String id) {
+            int dot = id.lastIndexOf('.', id.indexOf(':'));
+            Cls c = classes.get(id.substring(0, dot));
+            return c == null ? null : c.methods.get(id.substring(dot + 1, id.indexOf(':')) + ":" + id.substring(id.indexOf(':') + 1));
+        }
+
+        /** The chain from `m` to its first money write. */
+        String path(Meth m) {
+            StringBuilder s = new StringBuilder();
+            Set<Meth> seen = new HashSet<>();
+            while (m != null && m.why != null && seen.add(m)) {
+                s.append(s.length() > 0 ? " > " : "").append(m.cls.name.replace("ham/citybuildersim/", "")).append('.').append(m.name);
+                if (!m.why.startsWith("via ")) { s.append(": ").append(m.why); break; }
+                m = method(m.why.substring(4));
+            }
+            return s.toString();
+        }
+
+        // ----- the run of one method's code over marked values -----
+
+        /** Read off a method's code once: the fields it reads, the methods it calls, the callbacks it makes (lambdas, references, functional objects). */
+        void scan(Meth m) {
+            if (m.reads != null) return;
+            m.reads = new HashSet<>();
+            m.calls = new HashSet<>();
+            m.made = new HashSet<>();
+            if (m.code == null) return;
+            for (int pc = 0; pc < m.code.length; pc += length(m.code, pc)) {
+                int op = m.code[pc] & 0xff;
+                if (op == 0xb2 || op == 0xb4) { String f = field(m.cls, u2(m.code, pc + 1)); if (f != null) m.reads.add(f); }
+                if (op >= 0xb6 && op <= 0xb9) m.calls.addAll(targets(op, m.cls, u2(m.code, pc + 1)));
+                if (op == 0xba) {
+                    int[] indy = (int[]) m.cls.pool[u2(m.code, pc + 1)];
+                    String d = (String) m.cls.pool[((int[]) m.cls.pool[indy[1]])[1]];
+                    String rt = d.substring(d.indexOf(')') + 1);
+                    int[] b = m.cls.bsm.get(indy[0]);
+                    for (int i = 1; i < b.length; i++) {
+                        if (m.cls.tag[b[i]] != 15) continue;
+                        for (Meth t : handle(m.cls, b[i])) {
+                            m.made.add(t);
+                            if (rt.startsWith("L")) ifaceOf.computeIfAbsent(t, k -> new HashSet<>()).add(rt.substring(1, rt.length() - 1));
+                        }
+                    }
+                }
+                if (op == 0xbb) {
+                    String c = (String) m.cls.pool[((int[]) m.cls.pool[u2(m.code, pc + 1)])[0]];
+                    if (!classes.containsKey(c)) continue;
+                    for (String s : supertypes(c)) {
+                        if (s.equals(c) || !functional(s)) continue;
+                        String one = abstractMethod(s);
+                        Meth t = resolve(c, one.substring(0, one.indexOf(':')), one.substring(one.indexOf(':') + 1));
+                        if (t == null || t.code == null) continue;
+                        m.made.add(t);
+                        ifaceOf.computeIfAbsent(t, k -> new HashSet<>()).add(s);
+                    }
+                }
+            }
+        }
+
+        void bad(Meth m, String why) { if (m.why == null) m.why = why; }
+
+        void call(Meth m, Meth t) {
+            callers.computeIfAbsent(t, k -> new HashSet<>()).add(m);
+            if (!settling && t.why != null) bad(m, "via " + t.id());
+        }
+
+        /** The fields a callback `m` runs off a field may have come from: those it reads, and those its callees return. */
+        Set<String> sources(Meth m) {
+            Set<String> s = new HashSet<>();
+            for (String f : m.reads) if (carries(f.substring(f.indexOf('=') + 1))) s.add(f);
+            for (Meth t : m.calls) s.addAll(t.retFields);
+            return s;
+        }
+
+        /** A value stored in field `f` (or in a collection read off it): the callbacks it may be are held there. */
+        void storeInto(Meth m, String f, long v, Set<String> src) {
+            if (!carries(f.substring(f.indexOf('=') + 1))) return;
+            if ((v & ~(MONEY | FRESH)) != 0) pending.merge(f, v & ~(MONEY | FRESH), (x, y) -> x | y);
+        }
+
+        /** A parameter's bit in a mark, none past the 27th. */
+        static long param(int i) { return P + i < 32 ? 1L << (P + i) : 0; }
+
+        /** The parameters' bits of a mark, as a summary keeps them. */
+        static int params(long v) { return (int) ((v & LOW) >>> P << P); }
+
+        /** One call's effect on `m`: the callee's writes, the parameters it writes, keeps or runs, what it returns. */
+        long apply(Meth m, Meth t, long[] args, String[] types, Set<String> src) {
+            call(m, t);
+            long ret = 0;
+            for (int i = 0; i < args.length; i++) {
+                long b = param(i);
+                if (b == 0) break;
+                if ((t.mutates & b) != 0) {
+                    if ((args[i] & MONEY) != 0) bad(m, "hands a money collection to " + t.id().replace("ham/citybuildersim/", "") + ", which writes it");
+                    m.mutates |= params(args[i]);
+                }
+                if ((t.runs & b) != 0) runs(m, args[i], types.length > i && types[i] != null ? types[i] : paramType(t, i), src);
+                if ((t.ret & b) != 0) ret |= args[i];
+            }
+            for (Map.Entry<String, Integer> k : t.keeps.entrySet()) for (int i = 0; i < args.length; i++) {
+                if ((k.getValue() & param(i)) == 0) continue;
+                if ((args[i] & MONEY) != 0) addMoney(k.getKey());
+                storeInto(m, k.getKey(), args[i], src);
+            }
+            String rt = t.desc.substring(t.desc.indexOf(')') + 1);
+            // a view of one of the tree's own collections (its iterator, a sublist) holds what the collection holds
+            if ((t.flags & 0x0008) == 0 && args.length > 0 && (args[0] & MONEY) != 0 && holds("L" + t.cls.name + ";") && holds(rt)) ret |= MONEY;
+            long from = 0;
+            if ((t.ret & FIELD) != 0) for (String g : t.retFields) from |= originOf(g);
+            return ret | (t.ret & (MONEY | FRESH | FIELD | MADE)) | from;
+        }
+
+        /** `m` runs callback `v` of type `type`: one handed in is its caller's, one made here counts already, one read off a field may be any held in the fields it came from. */
+        void runs(Meth m, long v, String type, Set<String> src) {
+            m.runs |= params(v);
+            if ((v & FIELD) != 0) runOff.merge(type == null ? "java/lang/Object" : type, v & ~LOW, (x, y) -> x | y);
+        }
+
+        /** One run's stores of callbacks into fields, and the callbacks it runs off fields (by type, with the fields they came from): settled when the run ends. */
+        final Map<String, Long> pending = new HashMap<>();
+        final Map<String, Long> runOff = new HashMap<>();
+
+        /** The fields of the method being run that a value may have come from, each its bit above the marks (exact to 32 fields, shared past). */
+        final List<String> srcList = new ArrayList<>();
+        final Map<String, Integer> srcAt = new HashMap<>();
+
+        long originOf(String f) {
+            Integer i = f == null ? null : srcAt.get(f);
+            return i == null ? 0 : 1L << (32 + i % 32);
+        }
+
+        /** The fields a value may have come from. */
+        List<String> fieldsOf(long v) {
+            List<String> out = new ArrayList<>();
+            for (int i = 0; i < srcList.size(); i++) if ((v & (1L << (32 + i % 32))) != 0) out.add(srcList.get(i));
+            return out;
+        }
+
+        /** The callbacks held in the fields a value may have come from. */
+        Set<Meth> heldFrom(long v) {
+            Set<Meth> out = new HashSet<>();
+            for (String g : fieldsOf(v)) out.addAll(held.getOrDefault(g, Set.of()));
+            return out;
+        }
+
+        void run(Meth m) {
+            if (m.code == null) return;
+            scan(m);
+            Set<String> src = sources(m);
+            pending.clear();
+            runOff.clear();
+            srcList.clear();
+            srcAt.clear();
+            for (String f : src) { srcAt.put(f, srcList.size()); srcList.add(f); }
+            for (String f : src) sourcedBy.computeIfAbsent(f, k -> new HashSet<>()).add(m);
+            byte[] code = m.code;
+            int n = code.length, ns = m.maxStack + 2;
+            long[][] inL = new long[n][], inS = new long[n][];
+            int[] inSp = new int[n];
+            long[] l0 = new long[Math.max(m.maxLocals, 1)];
+            int slot = 0, p = 0;
+            if ((m.flags & 0x0008) == 0) { l0[0] = m.name.equals("<init>") ? FRESH : param(0); slot = 1; p = 1; }
+            for (String t : params(m.desc)) {
+                if (t.startsWith("L") || t.startsWith("[")) l0[slot] = param(p);
+                slot += t.equals("J") || t.equals("D") ? 2 : 1;
+                p++;
+            }
+            Deque<Integer> work = new ArrayDeque<>();
+            merge(inL, inS, inSp, 0, l0, new long[ns], 0, work);
+            m.ret = 0;
+            m.mutates = 0;
+            m.runs = 0;
+            m.why = null;
+            m.keeps.clear();
+            for (Meth t : m.made) call(m, t);
+            String rtype = m.desc.substring(m.desc.indexOf(')') + 1);
+            if (carries(rtype)) m.retFields.addAll(src);
+            while (!work.isEmpty()) {
+                int pc = work.pop();
+                long[] L = inL[pc].clone(), S = Arrays.copyOf(inS[pc], ns);
+                int sp = inSp[pc];
+                for (int h = 0; h < m.handlers.length; h += 3) if (pc >= m.handlers[h] && pc < m.handlers[h + 1]) merge(inL, inS, inSp, m.handlers[h + 2], L, new long[ns], 1, work);
+                int op = code[pc] & 0xff, len = length(code, pc);
+                List<Integer> next = new ArrayList<>(2);
+                next.add(pc + len);
+                switch (op) {
+                    case 0x01 -> S[sp++] = 0;
+                    case 0x12, 0x13 -> S[sp++] = FRESH;
+                    case 0x19 -> S[sp++] = L[code[pc + 1] & 0xff];
+                    case 0x2a, 0x2b, 0x2c, 0x2d -> S[sp++] = L[op - 0x2a];
+                    case 0x3a -> L[code[pc + 1] & 0xff] = S[--sp];
+                    case 0x4b, 0x4c, 0x4d, 0x4e -> L[op - 0x4b] = S[--sp];
+                    case 0x32 -> { long a = S[sp - 2]; sp -= 2; S[sp++] = a & ~FRESH; }
+                    case 0x4f, 0x51, 0x53, 0x54, 0x55, 0x56, 0x50, 0x52 -> {
+                        long a = S[sp - (op == 0x50 || op == 0x52 ? 4 : 3)];
+                        sp -= op == 0x50 || op == 0x52 ? 4 : 3;
+                        if ((a & MONEY) != 0) bad(m, "stores into a money array");
+                        m.mutates |= params(a);
+                    }
+                    case 0x59 -> { S[sp] = S[sp - 1]; sp++; }
+                    case 0x5a -> { long a = S[sp - 1], b = S[sp - 2]; S[sp - 2] = a; S[sp - 1] = b; S[sp++] = a; }
+                    case 0x5b -> { long a = S[sp - 1], b = S[sp - 2], c = S[sp - 3]; S[sp - 3] = a; S[sp - 2] = c; S[sp - 1] = b; S[sp++] = a; }
+                    case 0x5c -> { S[sp] = S[sp - 2]; S[sp + 1] = S[sp - 1]; sp += 2; }
+                    case 0x5d -> { long a = S[sp - 1], b = S[sp - 2], c = S[sp - 3]; S[sp - 3] = b; S[sp - 2] = a; S[sp - 1] = c; S[sp] = b; S[sp + 1] = a; sp += 2; }
+                    case 0x5e -> { long a = S[sp - 1], b = S[sp - 2], c = S[sp - 3], d = S[sp - 4]; S[sp - 4] = b; S[sp - 3] = a; S[sp - 2] = d; S[sp - 1] = c; S[sp] = b; S[sp + 1] = a; sp += 2; }
+                    case 0x5f -> { long a = S[sp - 1]; S[sp - 1] = S[sp - 2]; S[sp - 2] = a; }
+                    case 0xb0 -> { m.ret |= (int) (S[--sp] & LOW); next.clear(); }
+                    case 0xac, 0xad, 0xae, 0xaf, 0xb1, 0xbf, 0xa9 -> next.clear();
+                    case 0xa7 -> { next.clear(); next.add(pc + (short) u2(code, pc + 1)); }
+                    case 0xc8 -> { next.clear(); next.add(pc + s4(code, pc + 1)); }
+                    case 0x99, 0x9a, 0x9b, 0x9c, 0x9d, 0x9e, 0xc6, 0xc7 -> { sp--; next.add(pc + (short) u2(code, pc + 1)); }
+                    case 0x9f, 0xa0, 0xa1, 0xa2, 0xa3, 0xa4, 0xa5, 0xa6 -> { sp -= 2; next.add(pc + (short) u2(code, pc + 1)); }
+                    case 0xaa, 0xab -> {
+                        sp--;
+                        next.clear();
+                        int at = (pc + 4) & ~3;
+                        next.add(pc + s4(code, at));
+                        if (op == 0xaa) {
+                            int lo = s4(code, at + 4), hi = s4(code, at + 8);
+                            for (int i = 0; i <= hi - lo; i++) next.add(pc + s4(code, at + 12 + 4 * i));
+                        } else {
+                            int pairs = s4(code, at + 4);
+                            for (int i = 0; i < pairs; i++) next.add(pc + s4(code, at + 12 + 8 * i));
+                        }
+                    }
+                    case 0xb2, 0xb4 -> {
+                        String[] r = ref(m.cls, u2(code, pc + 1));
+                        if (op == 0xb4) sp--;
+                        String f = field(m.cls, u2(code, pc + 1));
+                        S[sp++] = FIELD | (f != null && money.contains(f) && holds(r[2]) ? MONEY : 0) | (carries(r[2]) ? originOf(f) : 0);
+                        if (size(r[2]) == 2) S[sp++] = 0;
+                    }
+                    case 0xb3, 0xb5 -> {
+                        String[] r = ref(m.cls, u2(code, pc + 1));
+                        long v = S[sp - size(r[2])];
+                        sp -= size(r[2]);
+                        long on = op == 0xb5 ? S[--sp] : 0;
+                        String f = field(m.cls, u2(code, pc + 1));
+                        if (f == null) break;
+                        boolean init = op == 0xb5 ? on != 0 && (on & ~(FRESH | MADE)) == 0 : m.name.equals("<clinit>") && f.startsWith(m.cls.name + ".");
+                        if (money.contains(f) && !init) bad(m, "writes " + f.replace("ham/citybuildersim/", ""));
+                        if ((v & MONEY) != 0) addMoney(f);
+                        storeInto(m, f, v, src);
+                    }
+                    case 0xb6, 0xb7, 0xb8, 0xb9 -> {
+                        String[] r = ref(m.cls, u2(code, pc + 1));
+                        List<String> ps = params(r[2]);
+                        boolean stat = op == 0xb8;
+                        int k = ps.size() + (stat ? 0 : 1);
+                        long[] args = new long[k];
+                        String[] types = new String[k];
+                        for (int i = ps.size() - 1; i >= 0; i--) {
+                            sp -= size(ps.get(i));
+                            args[i + (stat ? 0 : 1)] = S[sp];
+                            types[i + (stat ? 0 : 1)] = ps.get(i).startsWith("L") ? ps.get(i).substring(1, ps.get(i).length() - 1) : null;
+                        }
+                        if (!stat) { args[0] = S[--sp]; types[0] = r[0]; }
+                        long ret = 0;
+                        Set<Meth> ts = targets(op, m.cls, u2(code, pc + 1));
+                        for (Meth t : ts) ret |= apply(m, t, args, types, src);
+                        if (!stat && functional(r[0])) runs(m, args[0], r[0], src);
+                        if (ts.isEmpty() || !classes.containsKey(r[0])) {
+                            // the JDK's: a collection or array of money written, a callback stored or run, what it returns marked as what went in
+                            if (MUTATE.matcher(r[1]).matches()) {
+                                long target = stat ? (r[1].equals("arraycopy") ? args[2] : args.length > 0 ? args[0] : 0) : args[0];
+                                if ((target & MONEY) != 0) bad(m, "writes a money collection (" + r[0].replace("java/util/", "") + "." + r[1] + ")");
+                                m.mutates |= params(target);
+                                if ((target & FIELD) != 0) for (int i = 1; i < args.length; i++) for (String g : fieldsOf(target)) if (holds(g.substring(g.indexOf('=') + 1))) storeInto(m, g, args[i], src);
+                            }
+                            for (int i = stat ? 0 : 1; i < args.length; i++) if (types[i] != null && functional(types[i])) runs(m, args[i], types[i], src);
+                            if (!r[1].equals("<init>")) for (long a : args) ret |= a;
+                        }
+                        String rt = r[2].substring(r[2].indexOf(')') + 1);
+                        if (!rt.equals("V")) { S[sp++] = rt.startsWith("L") || rt.startsWith("[") ? (holds(rt) ? ret : ret & ~MONEY) : 0; if (size(rt) == 2) S[sp++] = 0; }
+                    }
+                    case 0xba -> {
+                        int[] indy = (int[]) m.cls.pool[u2(code, pc + 1)];
+                        String d = (String) m.cls.pool[((int[]) m.cls.pool[indy[1]])[1]];
+                        List<String> ps = params(d);
+                        long[] caught = new long[ps.size()];
+                        long got = FRESH | MADE;
+                        for (int i = ps.size() - 1; i >= 0; i--) { sp -= size(ps.get(i)); caught[i] = S[sp]; }
+                        int[] b = m.cls.bsm.get(indy[0]);
+                        for (int i = 1; i < b.length; i++) {
+                            if (m.cls.tag[b[i]] != 15) continue;
+                            for (Meth t : handle(m.cls, b[i])) apply(m, t, caught, new String[0], src);
+                            int[] h = (int[]) m.cls.pool[b[i]];
+                            String[] hr = h[0] == 5 || h[0] == 7 || h[0] == 9 ? ref(m.cls, h[1]) : null;
+                            // a method reference to the JDK's own writer bound to a money collection (moneyList::add)
+                            if (hr != null && !classes.containsKey(hr[0]) && MUTATE.matcher(hr[1]).matches() && caught.length > 0 && (caught[0] & MONEY) != 0)
+                                bad(m, "writes a money collection (" + hr[0].replace("java/util/", "") + "::" + hr[1] + ")");
+                        }
+                        S[sp++] = got;
+                    }
+                    case 0xbb -> {
+                        String c = (String) m.cls.pool[((int[]) m.cls.pool[u2(code, pc + 1)])[0]];
+                        boolean fn = false;
+                        if (classes.containsKey(c)) for (String s : supertypes(c)) fn |= !s.equals(c) && functional(s);
+                        S[sp++] = FRESH | (fn ? MADE : 0);
+                    }
+                    case 0xbc, 0xbd -> { sp--; S[sp++] = FRESH; }
+                    case 0xc5 -> { sp -= code[pc + 3] & 0xff; S[sp++] = FRESH; }
+                    case 0xc0, 0x84, 0x00 -> { }
+                    case 0xc4 -> {
+                        int w = code[pc + 1] & 0xff, idx = u2(code, pc + 2);
+                        if (w == 0x19) S[sp++] = L[idx];
+                        else if (w == 0x3a) L[idx] = S[--sp];
+                        else if (w >= 0x15 && w <= 0x18) { S[sp++] = 0; if (w == 0x16 || w == 0x18) S[sp++] = 0; }
+                        else if (w >= 0x36 && w <= 0x39) { sp -= w == 0x37 || w == 0x39 ? 2 : 1; L[idx] = 0; if (w == 0x37 || w == 0x39) L[idx + 1] = 0; }
+                    }
+                    default -> {
+                        int[] e = effect(op);
+                        sp -= e[0];
+                        for (int i = 0; i < e[1]; i++) S[sp++] = 0;
+                        if (op >= 0x36 && op <= 0x39) { int i = code[pc + 1] & 0xff; L[i] = 0; if (op == 0x37 || op == 0x39) L[i + 1] = 0; }
+                        if (op >= 0x3b && op <= 0x4a) { int base = op < 0x3f ? 0x3b : op < 0x43 ? 0x3f : op < 0x47 ? 0x43 : 0x47; int i = op - base; L[i] = 0; if (base == 0x3f || base == 0x47) L[i + 1] = 0; }
+                    }
+                }
+                for (int h = 0; h < m.handlers.length; h += 3) if (pc >= m.handlers[h] && pc < m.handlers[h + 1]) merge(inL, inS, inSp, m.handlers[h + 2], L, new long[ns], 1, work);
+                for (int t : next) if (t < n) merge(inL, inS, inSp, t, L, S, sp, work);
+            }
+            // the run's stores and runs of callbacks: one made here, one read off a field (any held in the fields it came from), a parameter
+            for (Map.Entry<String, Long> s : pending.entrySet()) {
+                long v = s.getValue();
+                if ((v & MADE) != 0) hold(s.getKey(), m.made);
+                if ((v & FIELD) != 0) hold(s.getKey(), heldFrom(v));
+                if (params(v) != 0) m.keeps.merge(s.getKey(), params(v), (x, y) -> x | y);
+            }
+            for (Map.Entry<String, Long> r : runOff.entrySet()) for (Meth t : heldFrom(r.getValue())) {
+                if (r.getKey().equals("java/lang/Object") || ifaceOf.getOrDefault(t, Set.of()).contains(r.getKey())) call(m, t);
+            }
+        }
+
+
+        /** Pops and pushes, in slots, of the instructions with no marks to carry. */
+        static int[] effect(int op) {
+            if (op <= 0x08) return new int[] {0, 1};
+            if (op <= 0x0a) return new int[] {0, 2};
+            if (op <= 0x0d) return new int[] {0, 1};
+            if (op <= 0x0f) return new int[] {0, 2};
+            if (op <= 0x11) return new int[] {0, 1};
+            if (op == 0x14) return new int[] {0, 2};
+            if (op == 0x15 || op == 0x17) return new int[] {0, 1};
+            if (op == 0x16 || op == 0x18) return new int[] {0, 2};
+            if (op >= 0x1a && op <= 0x29) return new int[] {0, (op >= 0x1e && op <= 0x21) || op >= 0x26 ? 2 : 1};
+            if (op >= 0x2e && op <= 0x35) return new int[] {2, op == 0x2f || op == 0x31 ? 2 : 1};
+            if (op >= 0x36 && op <= 0x39) return new int[] {op == 0x37 || op == 0x39 ? 2 : 1, 0};
+            if (op >= 0x3b && op <= 0x4a) return new int[] {(op >= 0x3f && op <= 0x42) || op >= 0x47 ? 2 : 1, 0};
+            if (op == 0x57) return new int[] {1, 0};
+            if (op == 0x58) return new int[] {2, 0};
+            if (op >= 0x60 && op <= 0x73) { int k = (op - 0x60) % 4; return k == 1 || k == 3 ? new int[] {4, 2} : new int[] {2, 1}; }
+            if (op >= 0x74 && op <= 0x77) { int k = op - 0x74; return k == 1 || k == 3 ? new int[] {2, 2} : new int[] {1, 1}; }
+            if (op >= 0x78 && op <= 0x7d) { int k = op - 0x78; return k % 2 == 1 ? new int[] {3, 2} : new int[] {2, 1}; }
+            if (op >= 0x7e && op <= 0x83) { int k = op - 0x7e; return k % 2 == 1 ? new int[] {4, 2} : new int[] {2, 1}; }
+            switch (op) {
+                case 0x85: return new int[] {1, 2};
+                case 0x86: return new int[] {1, 1};
+                case 0x87: return new int[] {1, 2};
+                case 0x88: return new int[] {2, 1};
+                case 0x89: return new int[] {2, 1};
+                case 0x8a: return new int[] {2, 2};
+                case 0x8b: return new int[] {1, 1};
+                case 0x8c: return new int[] {1, 2};
+                case 0x8d: return new int[] {1, 2};
+                case 0x8e: return new int[] {2, 1};
+                case 0x8f: return new int[] {2, 2};
+                case 0x90: return new int[] {2, 1};
+                case 0x91: case 0x92: case 0x93: return new int[] {1, 1};
+                case 0x94: return new int[] {4, 1};
+                case 0x95: case 0x96: return new int[] {2, 1};
+                case 0x97: case 0x98: return new int[] {4, 1};
+                case 0xbe: return new int[] {1, 1};
+                case 0xc1: return new int[] {1, 1};
+                case 0xc2: case 0xc3: return new int[] {1, 0};
+                default: throw new IllegalStateException("opcode " + op);
+            }
+        }
+
+        static void merge(long[][] inL, long[][] inS, int[] inSp, int at, long[] L, long[] S, int sp, Deque<Integer> work) {
+            if (inL[at] == null) {
+                inL[at] = L.clone();
+                inS[at] = S.clone();
+                inSp[at] = sp;
+                work.push(at);
+                return;
+            }
+            boolean changed = false;
+            for (int i = 0; i < L.length; i++) if ((inL[at][i] | L[i]) != inL[at][i]) { inL[at][i] |= L[i]; changed = true; }
+            for (int i = 0; i < sp; i++) if ((inS[at][i] | S[i]) != inS[at][i]) { inS[at][i] |= S[i]; changed = true; }
+            if (changed) work.push(at);
+        }
+
+        // ----- calls: what a call, a reference or a field names in the tree -----
+
+        /** A call's targets in the tree: the method it names, found up from its owner, and for a virtual call every override below it (a functional interface's call runs a callback: Flow.runs) */
+        Set<Meth> targets(int op, Cls in, int index) {
+            String[] r = ref(in, index);
+            Set<Meth> out = new HashSet<>();
+            Meth found = resolve(r[0], r[1], r[2]);
+            if (found != null) out.add(found);
+            if ((op == 0xb6 || op == 0xb9) && classes.containsKey(r[0]) && !functional(r[0])) for (String d : descendants(r[0])) {
+                Cls c = classes.get(d);
+                Meth x = c == null ? null : c.methods.get(r[1] + ":" + r[2]);
+                if (x != null && (x.flags & 0x0008) == 0) out.add(x);
+            }
+            return out;
+        }
+
+        /** What a call to owner.name:desc may run in the tree: the method found up from the owner, and every override below it. */
+        Set<Meth> implementations(String owner, String name, String desc) {
+            Set<Meth> out = new HashSet<>();
+            Meth found = resolve(owner, name, desc);
+            if (found != null) out.add(found);
+            if (!name.equals("<init>")) for (String d : descendants(owner)) {
+                Cls c = classes.get(d);
+                Meth x = c == null ? null : c.methods.get(name + ":" + desc);
+                if (x != null && (x.flags & 0x0008) == 0) out.add(x);
+            }
+            return out;
+        }
+
+        /** What a method handle runs: its method, and for a virtual one every override. */
+        Set<Meth> handle(Cls in, int index) {
+            int[] h = (int[]) in.pool[index];
+            if (h[0] < 5) return Set.of();
+            return targets(h[0] == 5 || h[0] == 9 ? 0xb6 : 0xb8, in, h[1]);
+        }
+
+        Meth resolve(String owner, String name, String desc) {
+            Deque<String> up = new ArrayDeque<>(List.of(owner));
+            Set<String> seen = new HashSet<>();
+            while (!up.isEmpty()) {
+                Cls c = classes.get(up.poll());
+                if (c == null || !seen.add(c.name)) continue;
+                Meth m = c.methods.get(name + ":" + desc);
+                if (m != null) return m;
+                if (c.sup != null) up.add(c.sup);
+                up.addAll(c.ifaces);
+            }
+            return null;
+        }
+
+        final Map<String, Set<String>> descendantsOf = new HashMap<>();
+
+        Set<String> descendants(String c) {
+            Set<String> d = descendantsOf.get(c);
+            if (d != null) return d;
+            d = new HashSet<>();
+            Deque<String> work = new ArrayDeque<>(below.getOrDefault(c, Set.of()));
+            while (!work.isEmpty()) {
+                String x = work.pop();
+                if (d.add(x)) work.addAll(below.getOrDefault(x, Set.of()));
+            }
+            descendantsOf.put(c, d);
+            return d;
+        }
+
+        /** A field reference as its declaring class names it, owner.name=desc, or null for the JDK's. */
+        String field(Cls in, int index) {
+            String[] r = ref(in, index);
+            Deque<String> up = new ArrayDeque<>(List.of(r[0]));
+            while (!up.isEmpty()) {
+                Cls c = classes.get(up.poll());
+                if (c == null) continue;
+                if (c.fields.containsKey(r[1] + "=" + r[2])) return c.name + "." + r[1] + "=" + r[2];
+                if (c.sup != null) up.add(c.sup);
+                up.addAll(c.ifaces);
+            }
+            return null;
+        }
+
+        /** A member reference's owner, name and descriptor. */
+        static String[] ref(Cls in, int index) {
+            int[] r = (int[]) in.pool[index];
+            int[] nt = (int[]) in.pool[r[1]];
+            return new String[] {(String) in.pool[((int[]) in.pool[r[0]])[0]], (String) in.pool[nt[0]], (String) in.pool[nt[1]]};
+        }
+
+        // ----- the class file -----
+
+        static Cls parse(byte[] b) throws java.io.IOException {
+            java.io.DataInputStream in = new java.io.DataInputStream(new java.io.ByteArrayInputStream(b));
+            in.readInt();
+            in.readUnsignedShort();
+            in.readUnsignedShort();
+            int n = in.readUnsignedShort();
+            Cls c = new Cls();
+            c.pool = new Object[n];
+            c.tag = new int[n];
+            for (int i = 1; i < n; i++) {
+                int t = in.readUnsignedByte();
+                c.tag[i] = t;
+                switch (t) {
+                    case 1 -> c.pool[i] = in.readUTF();
+                    case 3, 4 -> in.readInt();
+                    case 5, 6 -> { in.readLong(); i++; }
+                    case 7, 8, 16, 19, 20 -> c.pool[i] = new int[] { in.readUnsignedShort() };
+                    case 9, 10, 11, 12, 17, 18 -> c.pool[i] = new int[] { in.readUnsignedShort(), in.readUnsignedShort() };
+                    case 15 -> c.pool[i] = new int[] { in.readUnsignedByte(), in.readUnsignedShort() };
+                    default -> throw new java.io.IOException("a constant tagged " + t);
+                }
+            }
+            in.readUnsignedShort();
+            c.name = (String) c.pool[((int[]) c.pool[in.readUnsignedShort()])[0]];
+            int s = in.readUnsignedShort();
+            c.sup = s == 0 ? null : (String) c.pool[((int[]) c.pool[s])[0]];
+            for (int i = in.readUnsignedShort(); i > 0; i--) c.ifaces.add((String) c.pool[((int[]) c.pool[in.readUnsignedShort()])[0]]);
+            for (int i = in.readUnsignedShort(); i > 0; i--) {
+                int acc = in.readUnsignedShort();
+                c.fields.put(c.pool[in.readUnsignedShort()] + "=" + c.pool[in.readUnsignedShort()], acc);
+                for (int a = in.readUnsignedShort(); a > 0; a--) { in.readUnsignedShort(); in.skipNBytes(in.readInt()); }
+            }
+            for (int i = in.readUnsignedShort(); i > 0; i--) {
+                Meth m = new Meth();
+                m.cls = c;
+                m.flags = in.readUnsignedShort();
+                m.name = (String) c.pool[in.readUnsignedShort()];
+                m.desc = (String) c.pool[in.readUnsignedShort()];
+                for (int a = in.readUnsignedShort(); a > 0; a--) {
+                    String an = (String) c.pool[in.readUnsignedShort()];
+                    byte[] body = in.readNBytes(in.readInt());
+                    if (!an.equals("Code")) continue;
+                    java.io.DataInputStream code = new java.io.DataInputStream(new java.io.ByteArrayInputStream(body));
+                    m.maxStack = code.readUnsignedShort();
+                    m.maxLocals = code.readUnsignedShort();
+                    m.code = code.readNBytes(code.readInt());
+                    int h = code.readUnsignedShort();
+                    m.handlers = new int[3 * h];
+                    for (int k = 0; k < h; k++) {
+                        m.handlers[3 * k] = code.readUnsignedShort();
+                        m.handlers[3 * k + 1] = code.readUnsignedShort();
+                        m.handlers[3 * k + 2] = code.readUnsignedShort();
+                        code.readUnsignedShort();
+                    }
+                }
+                c.methods.put(m.name + ":" + m.desc, m);
+            }
+            for (int a = in.readUnsignedShort(); a > 0; a--) {
+                String an = (String) c.pool[in.readUnsignedShort()];
+                byte[] body = in.readNBytes(in.readInt());
+                if (!an.equals("BootstrapMethods")) continue;
+                java.io.DataInputStream bs = new java.io.DataInputStream(new java.io.ByteArrayInputStream(body));
+                for (int k = bs.readUnsignedShort(); k > 0; k--) {
+                    int ref = bs.readUnsignedShort(), na = bs.readUnsignedShort();
+                    int[] e = new int[na + 1];
+                    e[0] = ref;
+                    for (int j = 1; j <= na; j++) e[j] = bs.readUnsignedShort();
+                    c.bsm.add(e);
+                }
+            }
+            return c;
+        }
+
+        static List<String> params(String desc) {
+            List<String> out = new ArrayList<>();
+            int i = 1;
+            while (desc.charAt(i) != ')') {
+                int s = i;
+                while (desc.charAt(i) == '[') i++;
+                if (desc.charAt(i) == 'L') i = desc.indexOf(';', i);
+                i++;
+                out.add(desc.substring(s, i));
+            }
+            return out;
+        }
+
+        static int size(String t) { return t.equals("J") || t.equals("D") ? 2 : t.equals("V") ? 0 : 1; }
+
+        static int u2(byte[] b, int at) { return ((b[at] & 0xff) << 8) | (b[at + 1] & 0xff); }
+
+        static int s4(byte[] b, int at) { return ((b[at] & 0xff) << 24) | ((b[at + 1] & 0xff) << 16) | ((b[at + 2] & 0xff) << 8) | (b[at + 3] & 0xff); }
+
+        /** An instruction's length in bytes. */
+        static int length(byte[] code, int pc) {
+            int op = code[pc] & 0xff;
+            if (op == 0xaa) { int at = (pc + 4) & ~3; return at + 12 + 4 * (s4(code, at + 8) - s4(code, at + 4) + 1) - pc; }
+            if (op == 0xab) { int at = (pc + 4) & ~3; return at + 8 + 8 * s4(code, at + 4) - pc; }
+            if (op == 0xc4) return (code[pc + 1] & 0xff) == 0x84 ? 6 : 4;
+            if (op == 0x10 || op == 0x12 || (op >= 0x15 && op <= 0x19) || (op >= 0x36 && op <= 0x3a) || op == 0xa9 || op == 0xbc) return 2;
+            if (op == 0x11 || op == 0x13 || op == 0x14 || op == 0x84 || (op >= 0x99 && op <= 0xa8) || (op >= 0xb2 && op <= 0xb8)
+                    || op == 0xbb || op == 0xbd || op == 0xc0 || op == 0xc1 || op == 0xc6 || op == 0xc7) return 3;
+            if (op == 0xc5) return 4;
+            if (op == 0xb9 || op == 0xba || op == 0xc8 || op == 0xc9) return 5;
+            return 1;
+        }
+
+
+    }
+
+    /* ----- 15's list: every call from outside the money classes into them, by its target (REV-CUR1 delta 9, 10, 2026-12-15) -----
+       Read off the class files and classed by hand, each by its pin: the owner, the name and the full descriptor, so an overload is its own line. A door or a read is anyone's; a bare form's line names the classes that call it.
        A new call into the money classes from outside them is red in section 15 until it is here, with why. */
 
     /** Every pinned edge, grouped by why: "= kind: why", then a door's or a read's signatures, or a bare form's "signature : its callers". */
     static final String EDGES = """
             = door: a door (Game.Gated): takes the gesture's epoch, a draft or a quote, and the gate refuses one a reform has gone from; every method marked Gated is here, called from outside or not, so the stale drive reaches it
-            Game.handleForeignForCash(int,String,String,double,int,double,boolean)
-            Borrowing.issue(Game,MoneyDraft,Ask,DebtQuote) Game.acceptPreferredOffer(int)
-            Game.buildStack(int,BuildingsTemplate,long,boolean) Game.buyBack(Debt,MoneyDraft,double)
-            Game.buyForeignCurrency(MoneyDraft,String) Game.buyLandParcels(int,List) Game.buyOutAndDemolish(int,BuildingsTemplate,long)
-            Game.callLine(Debt,int) Game.defaultOnForeignDebt(int,String) Game.demolish(int,BuildingsTemplate,long)
-            Game.demolishShell(int,int) Game.fitForCity(int,BuildingsTemplate,String) Game.fundBuyBond(int,int,MoneyDraft,double)
-            Game.fundBuyPackages(Kind,MoneyDraft) Game.fundBuyShares(int,int,MoneyDraft,double) Game.fundCancelOrder(int,int)
-            Game.fundCancelPackages(int,Kind) Game.fundDrawOut(MoneyDraft) Game.fundPayIn(MoneyDraft) Game.fundPreferredOffer(int,boolean)
-            Game.fundSellBond(int,int,double,double) Game.fundSellShares(int,int,double,double) Game.handSiteAbroad(int,String)
-            Game.handleForeignForCash(int,String,double,int,double,boolean) Game.onTheOverdraft(int,double,Supplier,Object)
-            Game.paveRoads(int,long) Game.reformCurrency(double,int) Game.resolveBank(int) Game.restartShell(int,int)
-            Game.sellForeignCurrency(MoneyDraft,String) GapFunding.issue(Game,Quote,Cap) GapFunding.issueThen(Game,Quote,Cap,Runnable)
+            Borrowing.issue(Game,MoneyDraft,Borrowing.Ask,DebtQuote)Borrowing.Booked Game.acceptPreferredOffer(int)boolean
+            Game.buildStack(int,BuildingsTemplate,long,boolean)Game.BuildResult Game.buyBack(Debt,MoneyDraft,double)Buyback.Result
+            Game.buyForeignCurrency(MoneyDraft,java.lang.String)double Game.buyLandParcels(int,java.util.List)int
+            Game.buyOutAndDemolish(int,BuildingsTemplate,long)boolean Game.callLine(Debt,int)double
+            Game.defaultOnForeignDebt(int,java.lang.String)double Game.demolish(int,BuildingsTemplate,long)boolean
+            Game.demolishShell(int,int)boolean Game.fitForCity(int,BuildingsTemplate,java.lang.String)java.lang.String
+            Game.fundBuyBond(int,int,MoneyDraft,double)boolean Game.fundBuyPackages(LoanPackage.Kind,MoneyDraft)boolean
+            Game.fundBuyShares(int,int,MoneyDraft,double)boolean Game.fundCancelOrder(int,int)boolean
+            Game.fundCancelPackages(int,LoanPackage.Kind)boolean Game.fundDrawOut(MoneyDraft)double Game.fundPayIn(MoneyDraft)double
+            Game.fundPreferredOffer(int,boolean)boolean Game.fundSellBond(int,int,double,double)boolean
+            Game.fundSellShares(int,int,double,double)boolean Game.handSiteAbroad(int,java.lang.String)java.lang.String
+            Game.handleForeignForCash(int,java.lang.String,double,int,double,boolean)java.lang.String
+            Game.handleForeignForCash(int,java.lang.String,java.lang.String,double,int,double,boolean)java.lang.String
+            Game.onTheOverdraft(int,double,java.util.function.Supplier,java.lang.Object)java.lang.Object Game.paveRoads(int,long)boolean
+            Game.reformCurrency(double,int)boolean Game.resolveBank(int)double Game.restartShell(int,int)boolean
+            Game.sellForeignCurrency(MoneyDraft,java.lang.String)double GapFunding.issue(Game,GapFunding.Quote,Auction.Cap)java.lang.String
+            GapFunding.issueThen(Game,GapFunding.Quote,Auction.Cap,java.lang.Runnable)boolean
             = read: the gate's own checks, drafts and counts: they move nothing and count no gate (the wrappers' line below drives them)
-            Game.afterReform(double,double) Game.current(MoneyDraft[]) Game.draft(double) Game.gatesPassed() Game.inMoneyOf(int,Runnable)
-            Game.inToday(int) Game.moneyEpoch() Game.moneyPrint() Game.moneyRefused()
+            Game.afterReform(double,double)double Game.current(MoneyDraft[])boolean Game.draft(double)MoneyDraft Game.gatesPassed()long
+            Game.inMoneyOf(int,java.lang.Runnable)boolean Game.inToday(int)boolean Game.moneyEpoch()int Game.moneyPrint()double[]
+            Game.moneyRefused()void
             = read: a figure, a list or a part of the model, returned: nothing moves
-            Bank.stableDeskRoom() Game.operatingSurplusOverLastYear()
-            Bank.adequateCapitalMonths() Bank.bindingMinimum() Bank.bindingRatio() Bank.bindingTarget() Bank.bindingTop()
-            Bank.branchHoldReason(double) Bank.branchOpenReason(double) Bank.businessLoanToAssets() Bank.buybacksOverYear() Bank.capacity()
-            Bank.capitalBound() Bank.capitalCharge(double,int,double) Bank.capitalLimit() Bank.capitalMinimum()
-            Bank.capitalPerDollar(double,String) Bank.capitalRatio() Bank.capitalTarget() Bank.capitalTop()
-            Bank.cardAccess(double,PayTier,double,double) Bank.cardAllowance(double,double) Bank.cardRate(double)
-            Bank.cardRate(double,CreditRules) Bank.carryRate(double) Bank.cashReserves() Bank.concentrationCharge(double,int,String)
-            Bank.concentrationPerDollar(String) Bank.costShareOverYear() Bank.credit() Bank.customersForAnother(double)
-            Bank.customersPerBranch() Bank.depositFunding() Bank.depositInterest() Bank.depositRate() Bank.depositRateAt(double)
-            Bank.depositsGathered() Bank.dividendsOverYear() Bank.equity() Bank.equityMovement() Bank.equitySplitAddsUp()
-            Bank.equitySplitResidual() Bank.expectedLossRate() Bank.exposure() Bank.feeIncome() Bank.feesPerBranch()
-            Bank.feesPerBranchWithAnother(double) Bank.feesWouldCoverAnother(double) Bank.foreignShare() Bank.fundingLimit()
-            Bank.fundsTransferPrice(double,int) Bank.getAccountFees() Bank.getAllowance() Bank.getAllowanceUsed() Bank.getBailoutsLifetime()
-            Bank.getBondBook() Bank.getBondFace() Bank.getBondGains() Bank.getBook() Bank.getBooksWatched() Bank.getBranches()
-            Bank.getCapitalFromHome() Bank.getCapitalInjected() Bank.getCardBook() Bank.getCarryBook() Bank.getCarryInterest()
-            Bank.getCarryLent() Bank.getCarryRepaid() Bank.getCash() Bank.getCityBook() Bank.getConcentrationAddOn()
-            Bank.getConcentrationExposure() Bank.getConcentrationHerfindahl() Bank.getConcentrationWeighted() Bank.getCustomers()
-            Bank.getDepositInterestToForeign() Bank.getDepositInterestToHouseholds() Bank.getDepositInterestToSectors() Bank.getDeposits()
-            Bank.getDividendsPaid() Bank.getExposure(String) Bank.getFailures() Bank.getForeignDeposits() Bank.getForeignFundingCost()
-            Bank.getForeignWholesale() Bank.getForeignWholesaleIn() Bank.getForeignWholesaleOut() Bank.getFoundingSettlement()
-            Bank.getFundingCost() Bank.getHomeInterest() Bank.getHomeLent() Bank.getHomeMortgageBook() Bank.getHomeRepaid()
-            Bank.getHomeWrittenOff() Bank.getHotMoneyIn() Bank.getHotMoneyOut() Bank.getHouseholdAllowance() Bank.getHouseholdBook()
-            Bank.getHouseholdDeposits() Bank.getHouseholdStage() Bank.getHouseholdWatchedDebt() Bank.getInsuredHomeMortgageBook()
-            Bank.getInterestEarned() Bank.getInterestFromBonds() Bank.getInterestFromHouseholds() Bank.getInterimToSector(int)
-            Bank.getInternalInterest() Bank.getLentToHouseholds() Bank.getLoanFeesOwed() Bank.getLoansToSector(int) Bank.getMarkChange()
-            Bank.getMortgageBook() Bank.getNetIncome() Bank.getOpeningAllowance() Bank.getOpeningEquity() Bank.getOperatingCost()
-            Bank.getPackageGains() Bank.getPaidInPerBranch() Bank.getPaperBoughtFromHouseholds() Bank.getPaperGains()
-            Bank.getPassedInterest() Bank.getPassedLosses() Bank.getPayoutExcess() Bank.getPayoutOverTarget() Bank.getPayoutProfit()
-            Bank.getPayroll() Bank.getPlacementIncome() Bank.getPreferred() Bank.getPreferredArrears() Bank.getPreferredDividendsLifetime()
-            Bank.getPreferredRedeemedLifetime() Bank.getProfitLastMonth() Bank.getProvisionCharge() Bank.getRepaidByHouseholds()
-            Bank.getRepaymentRaisedLifetime() Bank.getRepaymentShortLifetime() Bank.getResolutionLoss() Bank.getResolutionLossThisMonth()
-            Bank.getSectorAllowance() Bank.getSectorAllowance(String) Bank.getSectorBook() Bank.getSectorDeposits() Bank.getSectorsWatched()
-            Bank.getSecurities() Bank.getServicingFees() Bank.getSharesBoughtBack() Bank.getSharesIssued() Bank.getShortfallLifetime()
-            Bank.getShortfallThisMonth() Bank.getStage(String) Bank.getStageTwoShare(String) Bank.getTaxPaid() Bank.getTradingIncome()
-            Bank.getUncoveredMonths() Bank.getUnderwritingFees() Bank.getUpkeep() Bank.getWarrantsBoughtBackLifetime()
-            Bank.getWeightedBook() Bank.getWindowFundingCost() Bank.getWindowOutstanding() Bank.getWorstLossRate() Bank.getWriteOffs()
-            Bank.getWriteOffsBeyondAllowance() Bank.getWrittenOff(String) Bank.headroom() Bank.homeMortgageRate(double,boolean)
-            Bank.homeRoom() Bank.hotFundingShare() Bank.householdRate(double) Bank.inConsentPeriod() Bank.insuredMortgageRate(double)
-            Bank.isDepositPayoutHeld() Bank.isInsolvent() Bank.isMonthKnown() Bank.isUnderMinimum() Bank.knowsEquitySplit()
-            Bank.knowsLastMonth() Bank.knowsYearAgo() Bank.ladder(double) Bank.largeExposures() Bank.lastMonth(Line) Bank.laterBranchCost()
-            Bank.lendingGrowthLimit() Bank.lendingLimit() Bank.lendingRate(double) Bank.lendingStance() Bank.lendsOnlyToKeepBorrowersGoing()
-            Bank.leverageBinds() Bank.leverageHeadroom() Bank.leverageMinimum() Bank.leverageRatio() Bank.leverageTarget()
-            Bank.leverageTop() Bank.liabilitiesAndEquity() Bank.loanRate(double,int,double) Bank.localDeposits() Bank.maturityWeight(double)
-            Bank.minimumEquity() Bank.minimumShare(double,double) Bank.monthsInYear() Bank.mortgageLoanToCost() Bank.netInterestIncome()
-            Bank.netInterestMargin() Bank.netInterestMarginOverYear() Bank.onCapitalPlan() Bank.operatingExpenses() Bank.overYear(Line)
-            Bank.packages() Bank.paidInCapital() Bank.payoutDecision() Bank.payoutStance() Bank.preferredOfferCapped()
-            Bank.preferredOfferShortOfTarget() Bank.preferredOutstanding() Bank.prime(double) Bank.projectHeadroom()
-            Bank.projectLeverageHeadroom() Bank.provisionRateOverYear() Bank.provisions() Bank.recapitalisationNeeded()
-            Bank.requiredReturn() Bank.resolutionExitEquity() Bank.retainedEarnings() Bank.returnOnEquity() Bank.returnOnEquityOverYear()
-            Bank.rules() Bank.runningCostRate() Bank.settledProjectHeadroom() Bank.sheet(Sheet) Bank.sheetAddsUp() Bank.sheetResidual()
-            Bank.spareCapital() Bank.status() Bank.strain() Bank.targetEquity() Bank.targetReason() Bank.thisMonth(Line) Bank.totalAssets()
-            Bank.trailingLossRate() Bank.wantsBranch() Bank.wantsBranch(double) Bank.warrantSharesOut() Bank.weightTable()
-            Bank.wholesaleFunding() Bank.wholesaleOffer() Bank.windowCollateral() Bank.windowShare() Bank.windowSpread() Bank.yearAgo(Sheet)
-            Bank.yearAgoInterimToSector(int) Bank.yearAgoLiabilitiesAndEquity() Bank.yearAgoLoansToSector(int) Bank.yearAgoResidual()
-            Bank.yearAgoSheetAddsUp() Exchange.bestAsk(int) Exchange.bestAskOf(int,String) Exchange.bestBid(int)
-            Exchange.bestBidOf(int,String) Exchange.bookOf(int) Exchange.cityMark(int) Exchange.deskBookShare(Equity)
-            Exchange.deskBoughtFromAbroad() Exchange.deskBoughtFromHouseholds() Exchange.deskExcessOnOffer() Exchange.deskExcessOnOffer(int)
-            Exchange.deskPositionShare(Equity,int) Exchange.deskResting(int,Side) Exchange.deskSoldAbroad() Exchange.deskSoldToHouseholds()
-            Exchange.expectedReturn(int,double) Exchange.fair(int) Exchange.fairPerFoundingShare(int) Exchange.fairSpare(int)
-            Exchange.fundCouldHold(Equity,TreasuryFund,int,double) Exchange.fundRoom(Equity,TreasuryFund,int) Exchange.getBoughtFromAbroad()
-            Exchange.getBoughtFromHouseholds() Exchange.getBuybackAbroad() Exchange.getBuybackBudget(int) Exchange.getBuybackToDesk()
-            Exchange.getBuybackToHouseholds() Exchange.getEmigrantsPaid() Exchange.getFundBoughtAbroad()
-            Exchange.getFundBoughtFromHouseholds() Exchange.getFundSoldAbroad() Exchange.getFundSoldToHouseholds()
-            Exchange.getHouseholdsBoughtAbroad() Exchange.getHouseholdsSoldAbroad() Exchange.getLastDeskBound(int)
-            Exchange.getLendingFeeToCells() Exchange.getLendingFeeToFund() Exchange.getLifeBetweenHouseholds()
-            Exchange.getLifeBetweenHouseholdsTrades() Exchange.getLifeDeskBound(int) Exchange.getLifeEmigrantsOffered()
-            Exchange.getLifeEmigrantsPaid() Exchange.getLifeExcessOffered() Exchange.getLifeExcessSold() Exchange.getLifeFilledSellBy(int)
-            Exchange.getLifeFilledValue() Exchange.getLifeLendingFees() Exchange.getLifeMarginCalls() Exchange.getLifePostedSellBy(int)
-            Exchange.getLifePostedSellValue() Exchange.getLifeRebalanceSold() Exchange.getLifeRecalls() Exchange.getLifeSellsPosted()
-            Exchange.getLifeSellsWaited() Exchange.getLifeShortAsks() Exchange.getLifeShortCovered() Exchange.getLifeShortCoveredValue()
-            Exchange.getLifeShortMonths() Exchange.getLifeShortSold() Exchange.getLifeShortSoldValue() Exchange.getLifeTrades()
-            Exchange.getLifeTurnover() Exchange.getShortClosedForNothing() Exchange.getSoldAbroad() Exchange.getSoldToHouseholds()
-            Exchange.getSplit(int) Exchange.getSplitFactor(int) Exchange.getVolume(int) Exchange.getWorldSharesWiped()
-            Exchange.hasTraded(int) Exchange.isFund(String) Exchange.isOpen() Exchange.lastTrade(int) Exchange.lendingRateOf(int)
-            Exchange.lentByCells(int) Exchange.lentByFund(int) Exchange.mark(int) Exchange.markedAtFair(int) Exchange.marketCap(Equity,int)
-            Exchange.marketValueOfHouseholds(Equity,HouseholdBalance) Exchange.price(int) Exchange.pricePerFoundingShare(int)
-            Exchange.shortInterest(int) Exchange.shortShares(int) Exchange.yieldAt(Equity,int,double) Game.auctionBidders()
-            Game.auctionBidders(int) Game.auctionBidders(int,double) Game.bankRecapitalisationNeeded() Game.bankResolutionAdvance()
-            Game.basketYear() Game.boats(List) Game.bookDesk() Game.bookLine(Debt) Game.bridgeChoices(BuildingsTemplate)
-            Game.bridgeLandmass(BuildingsTemplate) Game.bridgeSpan(BuildingsTemplate,int) Game.bridgeSurvey(BuildingsTemplate)
-            Game.buysOnMortgage(String,BuildingsTemplate) Game.canAffordLandParcels(List) Game.canAffordParcel(LandParcel)
-            Game.canCall(Debt) Game.canReformCurrency() Game.canResolveBank()
-            Game.carriesItsWholeCost(String,BuildingsTemplate,long,double,double) Game.cashShortfall() Game.cityBalance()
-            Game.cityStakeInBank() Game.claimsOn(Resource) Game.committedFor(BuildingsTemplate) Game.committedOn(Resource)
-            Game.committedOn(Resource,FieldType) Game.debtExchangeSinceFounding() Game.debtExchangeThisYearSoFar()
-            Game.demolishHeldBack(BuildingsTemplate) Game.demolishable(BuildingsTemplate) Game.discretionaryRoom() Game.dollarsPer2015Usd()
-            Game.financingOf(String,BuildingsTemplate) Game.foreignWindowOpen() Game.foreignWindowReason() Game.foundedUnfitted()
-            Game.foundingFaculty() Game.freeGroundFor(BuildingsTemplate) Game.fundBondsValue() Game.fundCashFree() Game.fundEquityShare()
-            Game.fundIdleCash() Game.fundMarketSharesValue() Game.fundPreferredValue() Game.fundRescueSharesValue() Game.fundRescueValue()
-            Game.fundReservation() Game.fundSharesValue() Game.fundTransferDue() Game.fundTransferFromIdleDue() Game.fundValue()
-            Game.fundWarrantsValue() Game.fundingLot(String) Game.getAlerts() Game.getArrearsByLine() Game.getArrearsPaidLifetime()
-            Game.getArrearsPaidTo(String) Game.getArrearsRefusedLifetime() Game.getArrearsTotal() Game.getAutoBuilder() Game.getBank()
-            Game.getBankBranchesStanding() Game.getBitumenCost() Game.getBitumenTonnes() Game.getBondMarket() Game.getBranchesClosed()
-            Game.getBridgePicture() Game.getBridges() Game.getBuildLog() Game.getBuildQuantity() Game.getBuildingManager()
-            Game.getBuildingName() Game.getBuildingOutput() Game.getBuildingOutputAtEveryPost() Game.getBusinessInvestment()
-            Game.getBuybackAbroad() Game.getBuybackToHouseholds() Game.getBuybackToHouseholdsUnsettled() Game.getBuybackUnsettled()
-            Game.getCapitalFlows() Game.getCash() Game.getCausesOfDeath() Game.getCentralBank() Game.getCityDebt() Game.getCityLand()
-            Game.getCityMap() Game.getCityName() Game.getCityPaperSettled() Game.getCityPaperUnsettled()
-            Game.getCityPrincipalRepaidThisMonth() Game.getCohorts() Game.getCompanyReserved(int) Game.getConstructionMaterials()
-            Game.getConstructionOutput() Game.getConstructionOutputAtEveryPost() Game.getConstructionShedPoints() Game.getConsumption()
-            Game.getControlThisMonth() Game.getCouponsToFirms() Game.getCouponsToHouseholds() Game.getCouponsToWorld() Game.getCredibility()
-            Game.getCreditRating() Game.getCrime() Game.getCurrency() Game.getDebtManager() Game.getDebtToGdp() Game.getDecisions()
-            Game.getDemolitionLog() Game.getDenomination() Game.getEarnedResidual() Game.getEarnedToBudget() Game.getEconomyManager()
-            Game.getEducation() Game.getEnergyRatio() Game.getEquipmentForms() Game.getEquity() Game.getEstateCustody() Game.getExchange()
-            Game.getExpectations() Game.getExpectedInflation() Game.getFamilies() Game.getFeesUnpaidToCity() Game.getFirmsBoughtPaper()
-            Game.getFittings() Game.getForeignAccounts() Game.getForeignDebtRaisedThisMonth() Game.getForeignInterestPaidThisMonth()
-            Game.getForeignPrincipalRepaidThisMonth() Game.getFounding() Game.getFoundingCash() Game.getFoundingReserveUsd()
-            Game.getFreeGoldUsd() Game.getFreshRights() Game.getFund() Game.getFundWithdrawal() Game.getFundWithdrawalRule()
-            Game.getGameFiles() Game.getGoldBase() Game.getGoldCover() Game.getGoldCoverAt(double) Game.getGoldEvent() Game.getGoldMove()
-            Game.getGovernmentInvestor() Game.getHandOnPensions() Game.getHandOnPublicPay() Game.getHandOnWageTax() Game.getHealth()
-            Game.getHealthcare() Game.getHeldAbroad() Game.getHeldAbroadPrivately() Game.getHeldHereByTheWorld() Game.getHistorySave()
-            Game.getHomeFuel() Game.getHomePower() Game.getHouseholdBalance() Game.getHouseholdCapacity() Game.getHouseholdCarCredit()
-            Game.getHouseholdCarImports() Game.getHouseholdCarSpend() Game.getHouseholdCarsBought() Game.getHouseholdDeposits()
-            Game.getHouseholdFuel() Game.getHouseholdFuelImports() Game.getHouseholds() Game.getHouseholdsBoughtPaper()
-            Game.getHouseholdsWantingAHome() Game.getInbox() Game.getIncome() Game.getInfrastructureManager() Game.getInterestRate()
-            Game.getInvestedThisMonth(String) Game.getJobs() Game.getLabourMarket() Game.getLandBlockedNeeds() Game.getLandBlockedSectors()
-            Game.getLandBoughtKm2(int) Game.getLandBoughtUsd(int) Game.getLandManager() Game.getLandSellers() Game.getLandmassPicture()
-            Game.getLastHandRefusal() Game.getLastHouseholdsAudit() Game.getLastInvestment(String) Game.getLastLandReceipt()
-            Game.getLastMoneyAudit() Game.getLastOrphanDeaths() Game.getLastParkingCommonReceived() Game.getLastResolution()
-            Game.getLastSaveResult() Game.getLastUnhousedDeaths() Game.getLicenceFee(int) Game.getLoadFailure() Game.getM2()
-            Game.getMaintenancePoints() Game.getMapCounts() Game.getMapFailures() Game.getMapTypes() Game.getMarkets() Game.getMigration()
-            Game.getMoneyReform() Game.getMonth() Game.getMonthsNotRecorded() Game.getMonthsToFloor() Game.getMotoring() Game.getNations()
-            Game.getNetPositionAtCarrying() Game.getOldMetal() Game.getOutwardInvestment() Game.getOwnReserves()
-            Game.getOwnersWipedAbroadThisMonth() Game.getPaperBoughtFromWorld() Game.getPartnerTrade() Game.getPolicyRates()
-            Game.getPopulationManager() Game.getPorts() Game.getPostAuditDrift() Game.getPostAuditDriftPool() Game.getPostAuditDriftWorst()
-            Game.getPriceIndex() Game.getPrincipalToHouseholds() Game.getPrincipalToWorld() Game.getPrizePaid() Game.getPrizePaidTo(String)
-            Game.getPublicIpPaid() Game.getPublicIpPending() Game.getReceiptSerial() Game.getRecipes() Game.getRecordingId()
-            Game.getRefusedOnPrice() Game.getRescueMode() Game.getResearch() Game.getResearchFill() Game.getReserve() Game.getRoadRatio()
-            Game.getRollover() Game.getRolloverCap() Game.getRolloverMode() Game.getRolloverShortNotes() Game.getRolloverTailNotes()
-            Game.getRowFeesSettled(int) Game.getSalvageThisMonth() Game.getSalvageThisMonth(String) Game.getSalvageUsedThisMonth()
-            Game.getSectorBooks() Game.getSectorDeposits() Game.getSectorInvestor(String) Game.getSectors() Game.getServicesManager()
-            Game.getSharesHeldAbroad() Game.getSickness() Game.getSkipReport() Game.getStudentLoanInterest() Game.getStudentLoansLent()
-            Game.getStudentLoansRepaid() Game.getStudentLoansWrittenOff() Game.getSubsidisedSectors() Game.getSubsidyPaid(Sector)
-            Game.getSubsidyPaid(String) Game.getTotalBuildingCost() Game.getTotalSubsidyPaid() Game.getTradeByGood() Game.getTradeFeed()
-            Game.getTreasuryCashSurplus() Game.getTreasuryChange() Game.getTreasuryClosing() Game.getTreasuryJournal()
-            Game.getTreasuryOpening() Game.getTreasuryRaised() Game.getTreasuryRepaid() Game.getTreasuryResidual() Game.getTreasurySurplus()
-            Game.getTreasuryUnexplained() Game.getUnemployment() Game.getUnskilledWage() Game.getUsedCarSpend() Game.getUsedCarsOffered()
-            Game.getUsedCarsTraded() Game.getVaultFloor() Game.getWantedPosts() Game.getWaterRatio() Game.getWellsWornOut() Game.getWorld()
-            Game.getWorldBoughtPaper() Game.getWorldEconomy() Game.getWorldMarket() Game.getWorldMoneys() Game.getWorldSeed()
-            Game.getZoning() Game.grantAmountAs(GrantBasis) Game.groundUse(BuildingsTemplate) Game.hasArrears()
-            Game.hasBridgeFor(BuildingsTemplate,long) Game.hasCityMap() Game.hasCoastFor(BuildingsTemplate,long)
-            Game.hasCoastFor(BuildingsTemplate,long,int) Game.hasCoolingFor(BuildingsTemplate) Game.hasDepositFor(BuildingsTemplate,long)
-            Game.hasLicencesFor(BuildingsTemplate,long) Game.hasMonthRun() Game.hasRiverFor(BuildingsTemplate,long) Game.hasTreasuryMonth()
-            Game.holdingsPlan() Game.homesDestroyed(BuildingsTemplate,long) Game.hydroSlots(BuildingsTemplate)
-            Game.hydroSlotsFree(BuildingsTemplate) Game.indexFeeSpends() Game.indexFees() Game.indexPrices() Game.indexSpends()
-            Game.isAutoSubsidised(Sector) Game.isAutoSubsidised(String) Game.isBuyOutable(BuildingsTemplate)
-            Game.isCitysToDemolish(BuildingsTemplate) Game.isConstructionShedding() Game.isGraphsEnabled()
-            Game.isIslandPortOrder(BuildingsTemplate) Game.isLandPaidFromVault() Game.isPavingSite(String) Game.isPreferredOfferPending()
-            Game.isPrivateInvestmentLandLocked() Game.isRecording() Game.isReplayCopy() Game.isReportsEnabled()
-            Game.isRun(BuildingsTemplate) Game.issueLot(String) Game.knows(BuildingsTemplate) Game.labsOnSite(Field)
-            Game.labsStanding(Field) Game.landCashFor(List) Game.landCovered(List) Game.landNeededFor(BuildingsTemplate,long)
-            Game.landNeedsFunding(List) Game.landPriceLocal(List) Game.landPriceUsd(List) Game.landShelf() Game.landTopUpLocal(List)
-            Game.landVaultGapUsd(List) Game.landWellsCommitted() Game.licencesNeededFor(BuildingsTemplate,long)
-            Game.licencesNeededFor(NewUnit,long) Game.localPer(String) Game.mapDraft() Game.minesCommitted() Game.minimumIssueSize()
-            Game.minimumIssueSizeIn(String) Game.monthOfSpending() Game.nextLandParcels(int) Game.onSitePaceMonths(BuildingsTemplate)
-            Game.onSitePaceMonths(BuildingsTemplate,Plan) Game.paveable() Game.pavingNow() Game.portLandmassChoices(BuildingsTemplate)
-            Game.preferredOfferSize() Game.preferredOfferStrike() Game.preferredOfferWarrantValue() Game.preparationMoneyBilled()
-            Game.preparationOrders() Game.preparationPointsBilled() Game.protectedConstructionCapacity() Game.realDepositRate()
-            Game.realEffectivePartners() Game.realEffectiveRate() Game.realGdp2015UsdYear() Game.realPolicyRate()
-            Game.realRateDifferential() Game.remainingFor(BuildingsTemplate) Game.repurchaseGain(Debt) Game.researchStaff(double[])
-            Game.reserveFillMost() Game.rolloverPlan() Game.runWorksMoneyBilled() Game.runWorksOrders() Game.runWorksPointsBilled()
-            Game.siteLeft(String,Plan) Game.siteOf(BuildingsTemplate) Game.sitePaceMonths(String,Plan) Game.sitesFor(BuildingsTemplate)
-            Game.sitesPlan() Game.spendFactor() Game.standingToDemolish(BuildingsTemplate) Game.standsAnywhere(BuildingsTemplate)
-            Game.struckFromRate() Game.surplusThisYearSoFar() Game.wellsCommitted() Game.zoneTaxRate(String,Tax) Investor.getCash()
-            OrderBook.asks() OrderBook.bestAsk() OrderBook.bestBid() OrderBook.bids() OrderBook.depth(Side,double) OrderBook.filledSell()
-            OrderBook.instrument() OrderBook.lastPrice() OrderBook.lastTradeMonth() OrderBook.levels(Side) OrderBook.postedBuy()
-            OrderBook.postedSell() OrderBook.sellQuantityWaited() OrderBook.sellsPosted() OrderBook.sellsWaited() OrderBook.trades()
-            OrderBook.volume() TreasuryFund.dueAt(int,double,double) TreasuryFund.earnedOwed() TreasuryFund.getBondFaceLost()
-            TreasuryFund.getBondsBought() TreasuryFund.getBondsSold() TreasuryFund.getCash() TreasuryFund.getCoupons()
-            TreasuryFund.getDial() TreasuryFund.getDividendsMarket() TreasuryFund.getDividendsRescue() TreasuryFund.getHandDrawnOut()
-            TreasuryFund.getHandOrders() TreasuryFund.getHandPaidIn() TreasuryFund.getLastPayInFromCash()
-            TreasuryFund.getLastPayInFromSurplus() TreasuryFund.getLastPayInMonth() TreasuryFund.getLedger() TreasuryFund.getLendingFees()
-            TreasuryFund.getMonthBought() TreasuryFund.getMonthCoupons() TreasuryFund.getMonthDividends() TreasuryFund.getMonthLendingFees()
-            TreasuryFund.getMonthPackageInterest() TreasuryFund.getMonthPrincipal() TreasuryFund.getMonthSold()
-            TreasuryFund.getOffersAccepted() TreasuryFund.getOffersDeclined() TreasuryFund.getOffersMade() TreasuryFund.getPackageInterest()
-            TreasuryFund.getPackageLosses() TreasuryFund.getPackageOrder() TreasuryFund.getPackageOrder(Kind)
-            TreasuryFund.getPackagePrincipal() TreasuryFund.getPackagesBought() TreasuryFund.getPaidInFromCash()
-            TreasuryFund.getPaidInFromSurplus() TreasuryFund.getPosted() TreasuryFund.getPreferredBought()
-            TreasuryFund.getPreferredDividends() TreasuryFund.getPreferredRedeemed() TreasuryFund.getPrincipal() TreasuryFund.getPutIn()
-            TreasuryFund.getRescueCost() TreasuryFund.getRescueMode() TreasuryFund.getRescueSold() TreasuryFund.getRescuesPaid()
-            TreasuryFund.getResolutions() TreasuryFund.getSharesBought() TreasuryFund.getSharesSold() TreasuryFund.getTakenOut()
-            TreasuryFund.getToRaise() TreasuryFund.getTransferDue() TreasuryFund.getTransferFromIdle() TreasuryFund.getTransferPaid()
-            TreasuryFund.getTransferPaidLate() TreasuryFund.getTransferShort() TreasuryFund.getTransferShortThisYear()
-            TreasuryFund.getTransfersPaid() TreasuryFund.getTransfersShort() TreasuryFund.getTransfersThisYear()
-            TreasuryFund.getWarrantSharesTaken() TreasuryFund.getWarrantsBoughtBack() TreasuryFund.getWithdrawal()
-            TreasuryFund.getWithdrawalSteps() TreasuryFund.handReserve() TreasuryFund.isOfferPending() TreasuryFund.paysWhatItEarns()
-            TreasuryFund.stepsFor(double)
+            Bank.adequateCapitalMonths()int Bank.bindingMinimum()double Bank.bindingRatio()double Bank.bindingTarget()double
+            Bank.bindingTop()double Bank.branchHoldReason(double)java.lang.String Bank.branchOpenReason(double)java.lang.String
+            Bank.businessLoanToAssets()double Bank.buybacksOverYear()double Bank.capacity()double Bank.capitalBound()boolean
+            Bank.capitalCharge(double,int,double)double Bank.capitalLimit()double Bank.capitalMinimum()double
+            Bank.capitalPerDollar(double,java.lang.String)double Bank.capitalRatio()double Bank.capitalTarget()double
+            Bank.capitalTop()double Bank.cardAccess(double,PayTier,double,double)double Bank.cardAllowance(double,double)double
+            Bank.cardRate(double)double Bank.cardRate(double,CreditRules)double Bank.carryRate(double)double Bank.cashReserves()double
+            Bank.concentrationCharge(double,int,java.lang.String)double Bank.concentrationPerDollar(java.lang.String)double
+            Bank.costShareOverYear()double Bank.credit()CreditRules Bank.customersForAnother(double)boolean Bank.customersPerBranch()double
+            Bank.depositFunding()double Bank.depositInterest()double Bank.depositRate()double Bank.depositRateAt(double)double
+            Bank.depositsGathered()double Bank.dividendsOverYear()double Bank.equity()double Bank.equityMovement()Bank.EquityMovement
+            Bank.equitySplitAddsUp()boolean Bank.equitySplitResidual()double Bank.expectedLossRate()double Bank.exposure()double
+            Bank.feeIncome()double Bank.feesPerBranch()double Bank.feesPerBranchWithAnother(double)double
+            Bank.feesWouldCoverAnother(double)boolean Bank.foreignShare()double Bank.fundingLimit()double
+            Bank.fundsTransferPrice(double,int)double Bank.getAccountFees()double Bank.getAllowance()double Bank.getAllowanceUsed()double
+            Bank.getBailoutsLifetime()double Bank.getBondBook()double Bank.getBondFace()double Bank.getBondGains()double
+            Bank.getBook()double Bank.getBooksWatched()int Bank.getBranches()double Bank.getCapitalFromHome()double
+            Bank.getCapitalInjected()double Bank.getCardBook()double Bank.getCarryBook()double Bank.getCarryInterest()double
+            Bank.getCarryLent()double Bank.getCarryRepaid()double Bank.getCash()double Bank.getCityBook()double
+            Bank.getConcentrationAddOn()double Bank.getConcentrationExposure()double Bank.getConcentrationHerfindahl()double
+            Bank.getConcentrationWeighted()double Bank.getCustomers()double Bank.getDepositInterestToForeign()double
+            Bank.getDepositInterestToHouseholds()double Bank.getDepositInterestToSectors()double Bank.getDeposits()double
+            Bank.getDividendsPaid()double Bank.getExposure(java.lang.String)Bank.Exposure Bank.getFailures()int
+            Bank.getForeignDeposits()double Bank.getForeignFundingCost()double Bank.getForeignWholesale()double
+            Bank.getForeignWholesaleIn()double Bank.getForeignWholesaleOut()double Bank.getFoundingSettlement()double
+            Bank.getFundingCost()double Bank.getHomeInterest()double Bank.getHomeLent()double Bank.getHomeMortgageBook()double
+            Bank.getHomeRepaid()double Bank.getHomeWrittenOff()double Bank.getHotMoneyIn()double Bank.getHotMoneyOut()double
+            Bank.getHouseholdAllowance()double Bank.getHouseholdBook()double Bank.getHouseholdDeposits()double Bank.getHouseholdStage()int
+            Bank.getHouseholdWatchedDebt()double Bank.getInsuredHomeMortgageBook()double Bank.getInterestEarned()double
+            Bank.getInterestFromBonds()double Bank.getInterestFromHouseholds()double Bank.getInterimToSector(int)double
+            Bank.getInternalInterest()double Bank.getLentToHouseholds()double Bank.getLoanFeesOwed()double Bank.getLoansToSector(int)double
+            Bank.getMarkChange()double Bank.getMortgageBook()double Bank.getNetIncome()double Bank.getOpeningAllowance()double
+            Bank.getOpeningEquity()double Bank.getOperatingCost()double Bank.getPackageGains()double Bank.getPaidInPerBranch()double
+            Bank.getPaperBoughtFromHouseholds()double Bank.getPaperGains()double Bank.getPassedInterest()double Bank.getPassedLosses()double
+            Bank.getPayoutExcess()double Bank.getPayoutOverTarget()double Bank.getPayoutProfit()double Bank.getPayroll()double
+            Bank.getPlacementIncome()double Bank.getPreferred()java.util.List Bank.getPreferredArrears()double
+            Bank.getPreferredDividendsLifetime()double Bank.getPreferredRedeemedLifetime()double Bank.getProfitLastMonth()double
+            Bank.getProvisionCharge()double Bank.getRepaidByHouseholds()double Bank.getRepaymentRaisedLifetime()double
+            Bank.getRepaymentShortLifetime()int Bank.getResolutionLoss()double Bank.getResolutionLossThisMonth()double
+            Bank.getSectorAllowance()double Bank.getSectorAllowance(java.lang.String)double Bank.getSectorBook()double
+            Bank.getSectorDeposits()double Bank.getSectorsWatched()java.util.Set Bank.getSecurities()double Bank.getServicingFees()double
+            Bank.getSharesBoughtBack()double Bank.getSharesIssued()double Bank.getShortfallLifetime()double
+            Bank.getShortfallThisMonth()double Bank.getStage(java.lang.String)int Bank.getStageTwoShare(java.lang.String)double
+            Bank.getTaxPaid()double Bank.getTradingIncome()double Bank.getUncoveredMonths()int Bank.getUnderwritingFees()double
+            Bank.getUpkeep()double Bank.getWarrantsBoughtBackLifetime()double Bank.getWeightedBook()double Bank.getWindowFundingCost()double
+            Bank.getWindowOutstanding()double Bank.getWorstLossRate()double Bank.getWriteOffs()double
+            Bank.getWriteOffsBeyondAllowance()double Bank.getWrittenOff(java.lang.String)double Bank.headroom()double
+            Bank.homeMortgageRate(double,boolean)double Bank.homeRoom()Bank.HomeRoom Bank.hotFundingShare()double
+            Bank.householdRate(double)double Bank.inConsentPeriod()boolean Bank.insuredMortgageRate(double)double
+            Bank.isDepositPayoutHeld()boolean Bank.isInsolvent()boolean Bank.isMonthKnown()boolean Bank.isUnderMinimum()boolean
+            Bank.knowsEquitySplit()boolean Bank.knowsLastMonth()boolean Bank.knowsYearAgo()boolean Bank.ladder(double)Bank.Ladder
+            Bank.largeExposures()LargeExposures Bank.lastMonth(Bank.Line)double Bank.laterBranchCost()double Bank.lendingGrowthLimit()double
+            Bank.lendingLimit()double Bank.lendingRate(double)double Bank.lendingStance()java.lang.String
+            Bank.lendsOnlyToKeepBorrowersGoing()boolean Bank.leverageBinds()boolean Bank.leverageHeadroom()double
+            Bank.leverageMinimum()double Bank.leverageRatio()double Bank.leverageTarget()double Bank.leverageTop()double
+            Bank.liabilitiesAndEquity()double Bank.loanRate(double,int,double)double Bank.localDeposits()double
+            Bank.maturityWeight(double)double Bank.minimumEquity()double Bank.minimumShare(double,double)double Bank.monthsInYear()int
+            Bank.mortgageLoanToCost()double Bank.netInterestIncome()double Bank.netInterestMargin()double
+            Bank.netInterestMarginOverYear()double Bank.onCapitalPlan()boolean Bank.operatingExpenses()double Bank.overYear(Bank.Line)double
+            Bank.packages()LoanPackage.Book Bank.paidInCapital()double Bank.payoutDecision()java.lang.String Bank.payoutStance()Bank.Payout
+            Bank.preferredOfferCapped()boolean Bank.preferredOfferShortOfTarget()double Bank.preferredOutstanding()double
+            Bank.prime(double)double Bank.projectHeadroom()double Bank.projectLeverageHeadroom()double Bank.provisionRateOverYear()double
+            Bank.provisions()double Bank.recapitalisationNeeded()double Bank.requiredReturn()double Bank.resolutionExitEquity()double
+            Bank.retainedEarnings()double Bank.returnOnEquity()double Bank.returnOnEquityOverYear()double Bank.rules()BankRules
+            Bank.runningCostRate()double Bank.settledProjectHeadroom()double Bank.sheet(Bank.Sheet)double Bank.sheetAddsUp()boolean
+            Bank.sheetResidual()double Bank.spareCapital()double Bank.stableDeskRoom()double Bank.status()java.lang.String
+            Bank.strain()double Bank.targetEquity()double Bank.targetReason()java.lang.String Bank.thisMonth(Bank.Line)double
+            Bank.totalAssets()double Bank.trailingLossRate()double Bank.wantsBranch()boolean Bank.wantsBranch(double)boolean
+            Bank.warrantSharesOut()double Bank.weightTable()java.util.List Bank.wholesaleFunding()double Bank.wholesaleOffer()double
+            Bank.windowCollateral()double Bank.windowShare()double Bank.windowSpread()double Bank.yearAgo(Bank.Sheet)double
+            Bank.yearAgoInterimToSector(int)double Bank.yearAgoLiabilitiesAndEquity()double Bank.yearAgoLoansToSector(int)double
+            Bank.yearAgoResidual()double Bank.yearAgoSheetAddsUp()boolean Exchange.bestAsk(int)double
+            Exchange.bestAskOf(int,java.lang.String)double Exchange.bestBid(int)double Exchange.bestBidOf(int,java.lang.String)double
+            Exchange.bookOf(int)OrderBook Exchange.cityMark(int)double Exchange.deskBookShare(Equity)double
+            Exchange.deskBoughtFromAbroad()double Exchange.deskBoughtFromHouseholds()double Exchange.deskExcessOnOffer()double
+            Exchange.deskExcessOnOffer(int)double Exchange.deskPositionShare(Equity,int)double
+            Exchange.deskResting(int,OrderBook.Side)double Exchange.deskSoldAbroad()double Exchange.deskSoldToHouseholds()double
+            Exchange.expectedReturn(int,double)double Exchange.fair(int)double Exchange.fairPerFoundingShare(int)double
+            Exchange.fairSpare(int)double Exchange.fundCouldHold(Equity,TreasuryFund,int,double)double
+            Exchange.fundRoom(Equity,TreasuryFund,int)double Exchange.getBoughtFromAbroad()double Exchange.getBoughtFromHouseholds()double
+            Exchange.getBuybackAbroad()double Exchange.getBuybackBudget(int)double Exchange.getBuybackToDesk()double
+            Exchange.getBuybackToHouseholds()double Exchange.getEmigrantsPaid()double Exchange.getFundBoughtAbroad()double
+            Exchange.getFundBoughtFromHouseholds()double Exchange.getFundSoldAbroad()double Exchange.getFundSoldToHouseholds()double
+            Exchange.getHouseholdsBoughtAbroad()double Exchange.getHouseholdsSoldAbroad()double Exchange.getLastDeskBound(int)int
+            Exchange.getLendingFeeToCells()double Exchange.getLendingFeeToFund()double Exchange.getLifeBetweenHouseholds()double
+            Exchange.getLifeBetweenHouseholdsTrades()int Exchange.getLifeDeskBound(int)int Exchange.getLifeEmigrantsOffered()double
+            Exchange.getLifeEmigrantsPaid()double Exchange.getLifeExcessOffered()double Exchange.getLifeExcessSold()double
+            Exchange.getLifeFilledSellBy(int)double Exchange.getLifeFilledValue()double Exchange.getLifeLendingFees()double
+            Exchange.getLifeMarginCalls()int Exchange.getLifePostedSellBy(int)double Exchange.getLifePostedSellValue()double
+            Exchange.getLifeRebalanceSold()double Exchange.getLifeRecalls()int Exchange.getLifeSellsPosted()int
+            Exchange.getLifeSellsWaited()int Exchange.getLifeShortAsks()int Exchange.getLifeShortCovered()double
+            Exchange.getLifeShortCoveredValue()double Exchange.getLifeShortMonths()int Exchange.getLifeShortSold()double
+            Exchange.getLifeShortSoldValue()double Exchange.getLifeTrades()int Exchange.getLifeTurnover()double
+            Exchange.getShortClosedForNothing()double Exchange.getSoldAbroad()double Exchange.getSoldToHouseholds()double
+            Exchange.getSplit(int)double Exchange.getSplitFactor(int)double Exchange.getVolume(int)double
+            Exchange.getWorldSharesWiped()double Exchange.hasTraded(int)boolean Exchange.isFund(java.lang.String)boolean
+            Exchange.isOpen()boolean Exchange.lastTrade(int)double Exchange.lendingRateOf(int)double Exchange.lentByCells(int)double
+            Exchange.lentByFund(int)double Exchange.mark(int)double Exchange.markedAtFair(int)boolean Exchange.marketCap(Equity,int)double
+            Exchange.marketValueOfHouseholds(Equity,HouseholdBalance)double Exchange.price(int)double
+            Exchange.pricePerFoundingShare(int)double Exchange.shortInterest(int)double Exchange.shortShares(int)double
+            Exchange.yieldAt(Equity,int,double)double Game.auctionBidders()Auction.Bidders Game.auctionBidders(int)Auction.Bidders
+            Game.auctionBidders(int,double)Auction.Bidders Game.bankRecapitalisationNeeded()double Game.bankResolutionAdvance()double
+            Game.basketYear()Consumption.YearPoint Game.boats(java.util.List)BoatSchedule Game.bookDesk()BookDesk
+            Game.bookLine(Debt)BookDesk.Line Game.bridgeChoices(BuildingsTemplate)java.util.List Game.bridgeLandmass(BuildingsTemplate)int
+            Game.bridgeSpan(BuildingsTemplate,int)Game.BridgeSpan Game.bridgeSurvey(BuildingsTemplate)BridgeSurvey.Result
+            Game.buysOnMortgage(java.lang.String,BuildingsTemplate)boolean Game.canAffordLandParcels(java.util.List)boolean
+            Game.canAffordParcel(LandParcel)boolean Game.canCall(Debt)boolean Game.canReformCurrency()boolean Game.canResolveBank()boolean
+            Game.carriesItsWholeCost(java.lang.String,BuildingsTemplate,long,double,double)boolean Game.cashShortfall()double
+            Game.cityBalance()CityBalance Game.cityStakeInBank()double Game.claimsOn(Resource)java.util.List
+            Game.committedFor(BuildingsTemplate)long Game.committedOn(Resource)long Game.committedOn(Resource,Deposit.FieldType)long
+            Game.debtExchangeSinceFounding()double Game.debtExchangeThisYearSoFar()double
+            Game.demolishHeldBack(BuildingsTemplate)java.lang.String Game.demolishable(BuildingsTemplate)long Game.discretionaryRoom()double
+            Game.dollarsPer2015Usd()double Game.financingOf(java.lang.String,BuildingsTemplate)double[] Game.foreignWindowOpen()boolean
+            Game.foreignWindowReason()java.lang.String Game.foundedUnfitted()boolean Game.foundingFaculty()java.util.EnumMap
+            Game.freeGroundFor(BuildingsTemplate)double Game.fundBondsValue()double Game.fundCashFree()double Game.fundEquityShare()double
+            Game.fundIdleCash()double Game.fundMarketSharesValue()double Game.fundPreferredValue()double Game.fundRescueSharesValue()double
+            Game.fundRescueValue()double Game.fundReservation()double Game.fundSharesValue()double Game.fundTransferDue()double
+            Game.fundTransferFromIdleDue()double Game.fundValue()double Game.fundWarrantsValue()double
+            Game.fundingLot(java.lang.String)double Game.getAlerts()Alerts Game.getArrearsByLine()java.util.Map
+            Game.getArrearsPaidLifetime()double Game.getArrearsPaidTo(java.lang.String)double Game.getArrearsRefusedLifetime()double
+            Game.getArrearsTotal()double Game.getAutoBuilder()AutoBuilder Game.getBank()Bank Game.getBankBranchesStanding()long
+            Game.getBitumenCost()double Game.getBitumenTonnes()double Game.getBondMarket()BondMarket Game.getBranchesClosed()long
+            Game.getBridgePicture()java.util.List Game.getBridges()Bridges Game.getBuildLog()BuildLog Game.getBuildQuantity()long
+            Game.getBuildingManager()BuildingManager Game.getBuildingName()java.lang.String Game.getBuildingOutput()int
+            Game.getBuildingOutputAtEveryPost()int Game.getBusinessInvestment()BusinessInvestment Game.getBuybackAbroad()double
+            Game.getBuybackToHouseholds()double Game.getBuybackToHouseholdsUnsettled()double Game.getBuybackUnsettled()double
+            Game.getCapitalFlows()CapitalFlows Game.getCash()double Game.getCausesOfDeath()CausesOfDeath Game.getCentralBank()CentralBank
+            Game.getCityDebt()double Game.getCityLand()CityLand Game.getCityMap()CityMap Game.getCityName()java.lang.String
+            Game.getCityPaperSettled()double Game.getCityPaperUnsettled()double Game.getCityPrincipalRepaidThisMonth()double
+            Game.getCohorts()PopulationCohorts Game.getCompanyReserved(int)double Game.getConstructionMaterials()long
+            Game.getConstructionOutput()int Game.getConstructionOutputAtEveryPost()int Game.getConstructionShedPoints()double
+            Game.getConsumption()Consumption Game.getControlThisMonth()ConstructionControl.Events Game.getCouponsToFirms()double
+            Game.getCouponsToHouseholds()double Game.getCouponsToWorld()double Game.getCredibility()double
+            Game.getCreditRating()java.lang.String Game.getCrime()Crime Game.getCurrency()Currency Game.getDebtManager()DebtManager
+            Game.getDebtToGdp()double Game.getDecisions()DecisionLog Game.getDemolitionLog()DemolitionLog Game.getDenomination()Denomination
+            Game.getEarnedResidual()double Game.getEarnedToBudget()java.util.List Game.getEconomyManager()EconomyManager
+            Game.getEducation()Education Game.getEnergyRatio()double Game.getEquipmentForms()EquipmentForms Game.getEquity()Equity
+            Game.getEstateCustody()EstateCustody Game.getExchange()Exchange Game.getExpectations()Expectations
+            Game.getExpectedInflation()double Game.getFamilies()FamilyModel Game.getFeesUnpaidToCity()double
+            Game.getFirmsBoughtPaper()double Game.getFittings()Fittings Game.getForeignAccounts()ForeignAccounts
+            Game.getForeignDebtRaisedThisMonth()double Game.getForeignInterestPaidThisMonth()double
+            Game.getForeignPrincipalRepaidThisMonth()double Game.getFounding()Founding Game.getFoundingCash()double
+            Game.getFoundingReserveUsd()double Game.getFreeGoldUsd()double Game.getFreshRights()double Game.getFund()TreasuryFund
+            Game.getFundWithdrawal()double Game.getFundWithdrawalRule()TreasuryFund.WithdrawalRule Game.getGameFiles()GameFiles
+            Game.getGoldBase()double Game.getGoldCover()double Game.getGoldCoverAt(double)double
+            Game.getGoldEvent()ForeignAccounts.GoldEvent Game.getGoldMove()double Game.getGovernmentInvestor()Investor
+            Game.getHandOnPensions()double Game.getHandOnPublicPay()double Game.getHandOnWageTax()double Game.getHealth()Health
+            Game.getHealthcare()Healthcare Game.getHeldAbroad()double Game.getHeldAbroadPrivately()double Game.getHeldHereByTheWorld()double
+            Game.getHistorySave()HistorySave Game.getHomeFuel()HomeFuel Game.getHomePower()HomePower
+            Game.getHouseholdBalance()HouseholdBalance Game.getHouseholdCapacity()long Game.getHouseholdCarCredit()double
+            Game.getHouseholdCarImports()double Game.getHouseholdCarSpend()double Game.getHouseholdCarsBought()double
+            Game.getHouseholdDeposits()double Game.getHouseholdFuel()double Game.getHouseholdFuelImports()double
+            Game.getHouseholds()HouseholdAccounts Game.getHouseholdsBoughtPaper()double Game.getHouseholdsWantingAHome()double
+            Game.getInbox()Inbox Game.getIncome()double Game.getInfrastructureManager()InfrastructureManager Game.getInterestRate()double
+            Game.getInvestedThisMonth(java.lang.String)double Game.getJobs()long[] Game.getLabourMarket()LabourMarket
+            Game.getLandBlockedNeeds()java.util.Map Game.getLandBlockedSectors()java.util.Set Game.getLandBoughtKm2(int)double
+            Game.getLandBoughtUsd(int)double Game.getLandManager()LandManager Game.getLandSellers()LandSellers
+            Game.getLandmassPicture()Landmasses.Picture Game.getLastHandRefusal()java.lang.String
+            Game.getLastHouseholdsAudit()MoneyAudit.Households Game.getLastInvestment(java.lang.String)java.lang.String
+            Game.getLastLandReceipt()java.lang.String Game.getLastMoneyAudit()MoneyAudit.Result Game.getLastOrphanDeaths()double
+            Game.getLastParkingCommonReceived()double Game.getLastResolution()TreasuryFund.Resolution
+            Game.getLastSaveResult()GameFiles.Result Game.getLastUnhousedDeaths()double Game.getLicenceFee(int)double
+            Game.getLoadFailure()java.lang.String Game.getM2()double Game.getMaintenancePoints()double Game.getMapCounts()long[]
+            Game.getMapFailures()int Game.getMapTypes()BuildingVisual.Type[] Game.getMarkets()Markets Game.getMigration()Migration
+            Game.getMoneyReform()MoneyReform Game.getMonth()int Game.getMonthsNotRecorded()int Game.getMonthsToFloor()double
+            Game.getMotoring()Motoring Game.getNations()Nations Game.getNetPositionAtCarrying()double Game.getOldMetal()OldMetal
+            Game.getOutwardInvestment()OutwardInvestment Game.getOwnReserves()double Game.getOwnersWipedAbroadThisMonth()double
+            Game.getPaperBoughtFromWorld()double Game.getPartnerTrade()PartnerTrade.Snapshot Game.getPolicyRates()PolicyRates
+            Game.getPopulationManager()PopulationManager Game.getPorts()Ports Game.getPostAuditDrift()double
+            Game.getPostAuditDriftPool()java.lang.String Game.getPostAuditDriftWorst()double Game.getPriceIndex()PriceIndex
+            Game.getPrincipalToHouseholds()double Game.getPrincipalToWorld()double Game.getPrizePaid()double
+            Game.getPrizePaidTo(java.lang.String)double Game.getPublicIpPaid()double Game.getPublicIpPending()double
+            Game.getReceiptSerial()int Game.getRecipes()Recipes Game.getRecordingId()java.lang.String Game.getRefusedOnPrice()java.util.Set
+            Game.getRescueMode()TreasuryFund.RescueMode Game.getResearch()Research Game.getResearchFill()double[]
+            Game.getReserve()StrategicReserve Game.getRoadRatio()double Game.getRollover()Rollover Game.getRolloverCap()Auction.Cap
+            Game.getRolloverMode()Rollover.Mode Game.getRolloverShortNotes()java.util.List Game.getRolloverTailNotes()java.util.List
+            Game.getRowFeesSettled(int)double Game.getSalvageThisMonth()java.util.List Game.getSalvageThisMonth(java.lang.String)double
+            Game.getSalvageUsedThisMonth()double Game.getSectorBooks()SectorBooks Game.getSectorDeposits()double
+            Game.getSectorInvestor(java.lang.String)Investor Game.getSectors()Sectors Game.getServicesManager()ServicesManager
+            Game.getSharesHeldAbroad()double Game.getSickness()Sickness Game.getSkipReport()TimeSkipReport
+            Game.getStudentLoanInterest()double Game.getStudentLoansLent()double Game.getStudentLoansRepaid()double
+            Game.getStudentLoansWrittenOff()double Game.getSubsidisedSectors()java.util.List Game.getSubsidyPaid(Sector)double
+            Game.getSubsidyPaid(java.lang.String)double Game.getTotalBuildingCost()double Game.getTotalSubsidyPaid()double
+            Game.getTradeByGood()Sectors.TradeByGood Game.getTradeFeed()TradeLanes.Feed Game.getTreasuryCashSurplus()double
+            Game.getTreasuryChange()double Game.getTreasuryClosing()double Game.getTreasuryJournal()java.util.List
+            Game.getTreasuryOpening()double Game.getTreasuryRaised()double Game.getTreasuryRepaid()double Game.getTreasuryResidual()double
+            Game.getTreasurySurplus()double Game.getTreasuryUnexplained()double Game.getUnemployment()Unemployment
+            Game.getUnskilledWage()double Game.getUsedCarSpend()double Game.getUsedCarsOffered()double Game.getUsedCarsTraded()double
+            Game.getVaultFloor()VaultFloor Game.getWantedPosts()WantedPosts Game.getWaterRatio()double Game.getWellsWornOut()long
+            Game.getWorld()World Game.getWorldBoughtPaper()double Game.getWorldEconomy()WorldEconomy Game.getWorldMarket()WorldMarket
+            Game.getWorldMoneys()WorldMoneys Game.getWorldSeed()long Game.getZoning()Zoning Game.grantAmountAs(TaxPolicy.GrantBasis)double
+            Game.groundUse(BuildingsTemplate)LandManager.Use Game.hasArrears()boolean Game.hasBridgeFor(BuildingsTemplate,long)boolean
+            Game.hasCityMap()boolean Game.hasCoastFor(BuildingsTemplate,long)boolean Game.hasCoastFor(BuildingsTemplate,long,int)boolean
+            Game.hasCoolingFor(BuildingsTemplate)boolean Game.hasDepositFor(BuildingsTemplate,long)boolean
+            Game.hasLicencesFor(BuildingsTemplate,long)boolean Game.hasMonthRun()boolean Game.hasRiverFor(BuildingsTemplate,long)boolean
+            Game.hasTreasuryMonth()boolean Game.holdingsPlan()Game.HoldingsPlan
+            Game.hydroSlots(BuildingsTemplate)long Game.hydroSlotsFree(BuildingsTemplate)long Game.indexFeeSpends()double[]
+            Game.indexFees()double[] Game.indexPrices()double[] Game.indexSpends()double[] Game.isAutoSubsidised(Sector)boolean
+            Game.isAutoSubsidised(java.lang.String)boolean Game.isBuyOutable(BuildingsTemplate)boolean
+            Game.isCitysToDemolish(BuildingsTemplate)boolean Game.isConstructionShedding()boolean Game.isGraphsEnabled()boolean
+            Game.isIslandPortOrder(BuildingsTemplate)boolean Game.isLandPaidFromVault()boolean Game.isPavingSite(java.lang.String)boolean
+            Game.isPreferredOfferPending()boolean Game.isPrivateInvestmentLandLocked()boolean Game.isRecording()boolean
+            Game.isReplayCopy()boolean Game.isReportsEnabled()boolean Game.isRun(BuildingsTemplate)boolean
+            Game.issueLot(java.lang.String)double Game.knows(BuildingsTemplate)boolean Game.labsOnSite(ResearchCatalog.Field)long
+            Game.labsStanding(ResearchCatalog.Field)long Game.landCashFor(java.util.List)double
+            Game.landCovered(java.util.List)java.util.List Game.landNeededFor(BuildingsTemplate,long)double
+            Game.landNeedsFunding(java.util.List)boolean Game.landPriceLocal(java.util.List)double Game.landPriceUsd(java.util.List)double
+            Game.landShelf()java.util.List Game.landTopUpLocal(java.util.List)double Game.landVaultGapUsd(java.util.List)double
+            Game.landWellsCommitted()long Game.licencesNeededFor(BuildingsTemplate,long)double Game.licencesNeededFor(NewUnit,long)double
+            Game.localPer(java.lang.String)double Game.mapDraft()Game.MapDraft Game.minesCommitted()long Game.minimumIssueSize()double
+            Game.minimumIssueSizeIn(java.lang.String)double Game.monthOfSpending()double Game.nextLandParcels(int)java.util.List
+            Game.onSitePaceMonths(BuildingsTemplate)double Game.onSitePaceMonths(BuildingsTemplate,BuildingManager.Plan)double
+            Game.operatingSurplusOverLastYear()double Game.paveable()long Game.pavingNow()long
+            Game.portLandmassChoices(BuildingsTemplate)java.util.List Game.preferredOfferSize()double Game.preferredOfferStrike()double
+            Game.preferredOfferWarrantValue()double Game.preparationMoneyBilled()double Game.preparationOrders()int
+            Game.preparationPointsBilled()double Game.protectedConstructionCapacity()double Game.realDepositRate()double
+            Game.realEffectivePartners()java.util.List Game.realEffectiveRate()double Game.realGdp2015UsdYear()double
+            Game.realPolicyRate()double Game.realRateDifferential()double Game.remainingFor(BuildingsTemplate)double
+            Game.repurchaseGain(Debt)double Game.researchStaff(double[])java.util.EnumMap Game.reserveFillMost()double
+            Game.rolloverPlan()Rollover.Plan Game.runWorksMoneyBilled()double Game.runWorksOrders()int Game.runWorksPointsBilled()double
+            Game.siteLeft(java.lang.String,BuildingManager.Plan)Game.SiteLeft Game.siteOf(BuildingsTemplate)Resource
+            Game.sitePaceMonths(java.lang.String,BuildingManager.Plan)double Game.sitesFor(BuildingsTemplate)long
+            Game.sitesPlan()BuildingManager.Plan Game.spendFactor()double Game.standingToDemolish(BuildingsTemplate)long
+            Game.standsAnywhere(BuildingsTemplate)boolean Game.struckFromRate()double Game.surplusThisYearSoFar()double
+            Game.wellsCommitted()long Game.zoneTaxRate(java.lang.String,Zoning.Tax)double Investor.getCash()double
+            OrderBook.asks()java.util.List OrderBook.bestAsk()double OrderBook.bestBid()double OrderBook.bids()java.util.List
+            OrderBook.depth(OrderBook.Side,double)double OrderBook.filledSell()double OrderBook.instrument()java.lang.String
+            OrderBook.lastPrice()double OrderBook.lastTradeMonth()int OrderBook.levels(OrderBook.Side)java.util.List
+            OrderBook.postedBuy()double OrderBook.postedSell()double OrderBook.sellQuantityWaited()double OrderBook.sellsPosted()int
+            OrderBook.sellsWaited()int OrderBook.trades()int OrderBook.volume()double TreasuryFund.dueAt(int,double,double)double
+            TreasuryFund.earnedOwed()double TreasuryFund.getBondFaceLost()double TreasuryFund.getBondsBought()double
+            TreasuryFund.getBondsSold()double TreasuryFund.getCash()double TreasuryFund.getCoupons()double TreasuryFund.getDial()double
+            TreasuryFund.getDividendsMarket()double TreasuryFund.getDividendsRescue()double TreasuryFund.getHandDrawnOut()double
+            TreasuryFund.getHandOrders()java.util.List TreasuryFund.getHandPaidIn()double TreasuryFund.getLastPayInFromCash()double
+            TreasuryFund.getLastPayInFromSurplus()double TreasuryFund.getLastPayInMonth()int TreasuryFund.getLedger()FundLedger
+            TreasuryFund.getLendingFees()double TreasuryFund.getMonthBought()double TreasuryFund.getMonthCoupons()double
+            TreasuryFund.getMonthDividends()double TreasuryFund.getMonthLendingFees()double TreasuryFund.getMonthPackageInterest()double
+            TreasuryFund.getMonthPrincipal()double TreasuryFund.getMonthSold()double TreasuryFund.getOffersAccepted()int
+            TreasuryFund.getOffersDeclined()int TreasuryFund.getOffersMade()int TreasuryFund.getPackageInterest()double
+            TreasuryFund.getPackageLosses()double TreasuryFund.getPackageOrder()double TreasuryFund.getPackageOrder(LoanPackage.Kind)double
+            TreasuryFund.getPackagePrincipal()double TreasuryFund.getPackagesBought()double TreasuryFund.getPaidInFromCash()double
+            TreasuryFund.getPaidInFromSurplus()double TreasuryFund.getPosted()java.util.List TreasuryFund.getPreferredBought()double
+            TreasuryFund.getPreferredDividends()double TreasuryFund.getPreferredRedeemed()double TreasuryFund.getPrincipal()double
+            TreasuryFund.getPutIn()double TreasuryFund.getRescueCost()double TreasuryFund.getRescueMode()TreasuryFund.RescueMode
+            TreasuryFund.getRescueSold()double TreasuryFund.getRescuesPaid()double TreasuryFund.getResolutions()java.util.List
+            TreasuryFund.getSharesBought()double TreasuryFund.getSharesSold()double TreasuryFund.getTakenOut()double
+            TreasuryFund.getToRaise()double TreasuryFund.getTransferDue()double TreasuryFund.getTransferFromIdle()double
+            TreasuryFund.getTransferPaid()double TreasuryFund.getTransferPaidLate()double TreasuryFund.getTransferShort()double
+            TreasuryFund.getTransferShortThisYear()double TreasuryFund.getTransfersPaid()double TreasuryFund.getTransfersShort()double
+            TreasuryFund.getTransfersThisYear()double TreasuryFund.getWarrantSharesTaken()double TreasuryFund.getWarrantsBoughtBack()double
+            TreasuryFund.getWithdrawal()double TreasuryFund.getWithdrawalSteps()int TreasuryFund.handReserve()double
+            TreasuryFund.isOfferPending()boolean TreasuryFund.paysWhatItEarns()boolean TreasuryFund.stepsFor(double)int
             = read: a quote, a preview or a test: what a press would raise, cost or do, worked out; nothing done
-            Borrowing.minimum(Game,Ask)
-            Bank.feeCover() Borrowing.abroad(Game) Borrowing.asking(Game,Ask,Preset) Borrowing.auctionKind(String) Borrowing.callable(Ask)
-            Borrowing.carried(Game,Ask,String) Borrowing.effect(Game,Ask,DebtQuote) Borrowing.fitted(Game,Ask) Borrowing.kinds(Ask)
-            Borrowing.lot(Game,Ask) Borrowing.margin(Ask) Borrowing.moneys(Game,Ask) Borrowing.nearestTerm(String,int)
-            Borrowing.presets(Game,Ask) Borrowing.quote(Game,Ask) Borrowing.raises(DebtQuote) Borrowing.real(Ask) Borrowing.sells(DebtQuote)
-            Borrowing.terms(Game,Ask,DebtQuote) Exchange.quoteIsLastTrade(int) Exchange.quoteSupportsIssue(int) Exchange.quoteWords(int)
-            Game.abroadOfOrder(BuildingsTemplate,long) Game.abroadPreview(String) Game.bankBuybackGain(Debt,Result)
-            Game.bankGainOnHoldingsMove(HoldingsPlan) Game.bankRatioAfterBuyback(Debt,Result) Game.bankRatioAfterHoldingsMove(HoldingsPlan)
-            Game.bankTaxUnder(TaxPolicy) Game.bestOffer(LandNeed) Game.bookCashCovers(Debt) Game.buildFundingGap(BuildingsTemplate,int)
-            Game.buildFundingGap(Map) Game.buildRunAhead(Map) Game.buildRunCovered(Map) Game.buildRunInvoice(Map) Game.buildRunStop(Map)
-            Game.buybackOfferable(Debt) Game.callCost(Debt) Game.callGain(Debt) Game.callSaving(Debt) Game.callSpread(DebtQuote)
-            Game.cancelRefundNow(String) Game.financingWords(Plan) Game.grantPerStudentUnder(GrantBasis,double) Game.honestLine(Debt,Result)
-            Game.interestTest(String,BuildingsTemplate,long,double,double) Game.landCashGap(List) Game.landTopUpCovers(List)
-            Game.lenderTest(String,BuildingsTemplate,double,Forecast) Game.preferredOfferShortBy() Game.quoteBuild(BuildingsTemplate,long)
-            Game.quoteBuildOn(BuildingsTemplate,long,int) Game.quoteBuyOut(BuildingsTemplate,long) Game.quoteBuyback(Debt,double,double)
-            Game.quoteBuybackAtRest(Debt,double,double) Game.quoteDemolition(BuildingsTemplate,long)
-            Game.quoteForeign(String,double,int,double) Game.quoteForeignForCash(String,double,int,double)
-            Game.quoteLongBondForCash(double,int,double) Game.quoteLongBondForCash(double,int,double,Cap) Game.quotePave(long)
-            Game.quoteRestart(Shell) Game.quoteShellDemolition(Shell) Game.quoteTBill(double,int,double)
-            Game.quoteTBill(double,int,double,Cap) Game.rushPreview(String) Game.studentGrantBillUnder(GrantBasis,double)
-            Game.vaultFloorWouldBuy() Game.worthCalling(Debt) GapFunding.defaultTerm(Way) GapFunding.moreAsk(Game,double,int,Cap)
-            GapFunding.name(Way,int) GapFunding.overdraft(Game,double) GapFunding.paper(Game,Way,double,int,Cap) GapFunding.terms(Way)
-            TreasuryFund.valueAfterToRaise(double)
+            Bank.feeCover()double Borrowing.abroad(Game)Borrowing.Choice Borrowing.asking(Game,Borrowing.Ask,Borrowing.Preset)double
+            Borrowing.auctionKind(java.lang.String)Auction.Kind Borrowing.callable(Borrowing.Ask)Borrowing.Choice
+            Borrowing.carried(Game,Borrowing.Ask,java.lang.String)double Borrowing.effect(Game,Borrowing.Ask,DebtQuote)Borrowing.Effect
+            Borrowing.fitted(Game,Borrowing.Ask)Borrowing.Ask Borrowing.kinds(Borrowing.Ask)java.util.List
+            Borrowing.lot(Game,Borrowing.Ask)double Borrowing.margin(Borrowing.Ask)boolean Borrowing.minimum(Game,Borrowing.Ask)double
+            Borrowing.moneys(Game,Borrowing.Ask)java.util.List Borrowing.nearestTerm(java.lang.String,int)int
+            Borrowing.presets(Game,Borrowing.Ask)java.util.List Borrowing.quote(Game,Borrowing.Ask)DebtQuote
+            Borrowing.raises(DebtQuote)boolean Borrowing.real(Borrowing.Ask)boolean Borrowing.sells(DebtQuote)boolean
+            Borrowing.terms(Game,Borrowing.Ask,DebtQuote)java.util.List Exchange.quoteIsLastTrade(int)boolean
+            Exchange.quoteSupportsIssue(int)boolean Exchange.quoteWords(int)java.lang.String
+            Game.abroadOfOrder(BuildingsTemplate,long)BuildingManager.OrderAbroad Game.abroadPreview(java.lang.String)Game.AbroadCard
+            Game.bankBuybackGain(Debt,Buyback.Result)double Game.bankGainOnHoldingsMove(Game.HoldingsPlan)double
+            Game.bankRatioAfterBuyback(Debt,Buyback.Result)double Game.bankRatioAfterHoldingsMove(Game.HoldingsPlan)double
+            Game.bankTaxUnder(TaxPolicy)double Game.bestOffer(Game.LandNeed)LandParcel Game.bookCashCovers(Debt)double
+            Game.buildFundingGap(BuildingsTemplate,int)double Game.buildFundingGap(java.util.Map)double Game.buildRunAhead(java.util.Map)int
+            Game.buildRunCovered(java.util.Map)java.util.LinkedHashMap Game.buildRunInvoice(java.util.Map)double
+            Game.buildRunStop(java.util.Map)Game.BuildResult Game.buybackOfferable(Debt)double Game.callCost(Debt)double
+            Game.callGain(Debt)double Game.callSaving(Debt)double Game.callSpread(DebtQuote)double
+            Game.cancelRefundNow(java.lang.String)double[] Game.financingWords(BusinessDebtManager.Plan)java.lang.String
+            Game.grantPerStudentUnder(TaxPolicy.GrantBasis,double)double Game.honestLine(Debt,Buyback.Result)Buyback.HonestLine
+            Game.interestTest(java.lang.String,BuildingsTemplate,long,double,double)Game.InterestTest Game.landCashGap(java.util.List)double
+            Game.landTopUpCovers(java.util.List)boolean
+            Game.lenderTest(java.lang.String,BuildingsTemplate,double,HousingMarket.Forecast)Game.LenderTest
+            Game.preferredOfferShortBy()double Game.quoteBuild(BuildingsTemplate,long)Game.BuildQuote
+            Game.quoteBuildOn(BuildingsTemplate,long,int)Game.BuildQuote Game.quoteBuyOut(BuildingsTemplate,long)Game.BuyOutQuote
+            Game.quoteBuyback(Debt,double,double)Buyback.Result Game.quoteBuybackAtRest(Debt,double,double)Buyback.Result
+            Game.quoteDemolition(BuildingsTemplate,long)Game.DemolitionQuote Game.quoteForeign(java.lang.String,double,int,double)DebtQuote
+            Game.quoteForeignForCash(java.lang.String,double,int,double)DebtQuote Game.quoteLongBondForCash(double,int,double)DebtQuote
+            Game.quoteLongBondForCash(double,int,double,Auction.Cap)DebtQuote Game.quotePave(long)Game.BuildQuote
+            Game.quoteRestart(ConstructionControl.Shell)Game.BuildQuote
+            Game.quoteShellDemolition(ConstructionControl.Shell)Game.DemolitionQuote Game.quoteTBill(double,int,double)DebtQuote
+            Game.quoteTBill(double,int,double,Auction.Cap)DebtQuote Game.rushPreview(java.lang.String)double[]
+            Game.studentGrantBillUnder(TaxPolicy.GrantBasis,double)double Game.vaultFloorWouldBuy()double Game.worthCalling(Debt)boolean
+            GapFunding.defaultTerm(GapFunding.Way)int GapFunding.moreAsk(Game,double,int,Auction.Cap)Borrowing.Ask
+            GapFunding.name(GapFunding.Way,int)java.lang.String GapFunding.overdraft(Game,double)GapFunding.Quote
+            GapFunding.paper(Game,GapFunding.Way,double,int,Auction.Cap)GapFunding.Quote GapFunding.terms(GapFunding.Way)int[]
+            TreasuryFund.valueAfterToRaise(double)double
             = read: a value's own parts: a record's, a quote's or a plan's fields and sums
-            Bank.EquityMovement.absorbed() Bank.EquityMovement.addsUp() Bank.EquityMovement.allowanceOpened()
-            Bank.EquityMovement.boughtBack() Bank.EquityMovement.closing() Bank.EquityMovement.discountRestruck()
-            Bank.EquityMovement.dividends() Bank.EquityMovement.founding() Bank.EquityMovement.fromCity()
-            Bank.EquityMovement.fromShareholders() Bank.EquityMovement.issued() Bank.EquityMovement.kept() Bank.EquityMovement.opening()
-            Bank.EquityMovement.preferredDividends() Bank.EquityMovement.preferredIn() Bank.EquityMovement.preferredOut()
-            Bank.EquityMovement.residual() Bank.EquityMovement.treasuryBuyback() Bank.EquityMovement.warrantsBoughtBack()
-            Bank.Exposure.amount() Bank.HomeRoom.shared() Bank.Ladder.capital() Bank.Ladder.carry() Bank.Ladder.fundingPosition()
-            Bank.Ladder.household() Bank.Ladder.loss() Bank.Ladder.mortgage() Bank.Ladder.mortgageCapital() Bank.Ladder.mortgageRunning()
-            Bank.Ladder.mortgageTransfer() Bank.Ladder.overPrime(double) Bank.Ladder.policy() Bank.Ladder.prime()
-            Bank.Ladder.primeOverTransfer() Bank.Ladder.running() Bank.Ladder.savers() Bank.Ladder.saversChose() Bank.Ladder.saversHeld()
-            Bank.Ladder.saversOverPolicy() Bank.Ladder.saversShare() Bank.Ladder.transfer() Bank.Ladder.transferOverPolicy()
-            Bank.Ladder.window() Bank.Preferred.issued() Bank.Preferred.par() Bank.Preferred.rate(int) Bank.Preferred.strike()
-            Bank.Preferred.warrantShares() Bank.Preferred.warrantsExpire() Bank.Preferred.warrantsOut() Bank.WeightRow.book()
-            Bank.WeightRow.face() Bank.WeightRow.risk() Bank.WeightRow.term() Bank.WeightRow.weighted()
-            Borrowing.Ask.<init>(String,String,int,double,Cap,boolean,boolean) Borrowing.Ask.abroad() Borrowing.Ask.amount()
-            Borrowing.Ask.callable() Borrowing.Ask.called() Borrowing.Ask.cap() Borrowing.Ask.equals(Object) Borrowing.Ask.hold()
-            Borrowing.Ask.kind() Borrowing.Ask.money() Borrowing.Ask.months() Borrowing.Ask.term() Borrowing.Ask.with(double)
-            Borrowing.Booked.issued() Borrowing.Booked.quote() Borrowing.Booked.stale() Borrowing.Booked.words() Borrowing.Choice.key()
-            Borrowing.Choice.offered() Borrowing.Choice.why() Borrowing.Effect.debtAfter() Borrowing.Effect.debtBefore()
-            Borrowing.Effect.gdp() Borrowing.Effect.measured() Borrowing.Effect.rateAfter() Borrowing.Effect.rateBefore()
-            Borrowing.Effect.ratingAfter() Borrowing.Effect.ratingBefore() Borrowing.Effect.ratioAfter() Borrowing.Effect.ratioBefore()
-            Borrowing.MoneyChoice.code() Borrowing.MoneyChoice.offered() Borrowing.MoneyChoice.rate() Borrowing.MoneyChoice.why()
-            Borrowing.Preset.amount() Borrowing.Preset.key() Borrowing.Preset.name() Borrowing.Preset.none() Borrowing.Preset.offered()
-            Borrowing.TermChoice.fair() Borrowing.TermChoice.inflation() Borrowing.TermChoice.months() Borrowing.TermChoice.reopens()
-            Borrowing.TermChoice.term() Game.AbroadCard.building() Game.AbroadCard.extra() Game.AbroadCard.interestSaved()
-            Game.AbroadCard.monthsAbroad() Game.AbroadCard.monthsHome() Game.AbroadCard.monthsSaved() Game.AbroadCard.open()
-            Game.AbroadCard.pace() Game.AbroadCard.pricePerPoint() Game.AbroadCard.why() Game.BridgeSpan.cost() Game.BridgeSpan.points()
-            Game.BuildQuote.boughtInCost() Game.BuildQuote.fitout() Game.BuyOutQuote.buildingValue() Game.BuyOutQuote.businessLoss()
-            Game.BuyOutQuote.compensation() Game.BuyOutQuote.demolition() Game.BuyOutQuote.ground() Game.BuyOutQuote.profitShare()
-            Game.BuyOutQuote.replacementMonths() Game.BuyOutQuote.sector() Game.BuyOutQuote.total() Game.DemolitionQuote.homes()
-            Game.DemolitionQuote.households() Game.DemolitionQuote.landSqFt() Game.DemolitionQuote.months() Game.DemolitionQuote.places()
-            Game.DemolitionQuote.points() Game.DemolitionQuote.posts() Game.DemolitionQuote.price() Game.DemolitionQuote.runningCost()
-            Game.DemolitionQuote.salvageAffordable() Game.DemolitionQuote.salvageProceeds() Game.DemolitionQuote.salvageUnits()
-            Game.ForeignOffer.points() Game.ForeignOffer.pricePerPoint() Game.HoldingsPlan.buyWords(String)
-            Game.HoldingsPlan.centralBankBuys() Game.HoldingsPlan.face() Game.HoldingsPlan.movesTheBank()
-            Game.HoldingsPlan.saleWords(String) Game.InterestTest.banned() Game.InterestTest.carries() Game.InterestTest.interest()
-            Game.InterestTest.needs() Game.InterestTest.real() Game.LandNeed.coast() Game.LandNeed.deposit(Resource) Game.LandNeed.room()
-            Game.LandNeed.shortfall(double) Game.LenderTest.asks() Game.LenderTest.cash() Game.LenderTest.coverage()
-            Game.LenderTest.decision() Game.LenderTest.down() Game.LenderTest.insured() Game.LenderTest.loan()
-            Game.LenderTest.maxLoanToCost() Game.LenderTest.noi() Game.LenderTest.passes() Game.LenderTest.payment()
-            Game.LenderTest.shortOfDown() Game.LenderTest.tested() Game.MapDraft.drawn() Game.MapDraft.game() Game.Salvage.building()
-            Game.Salvage.buildings() Game.Salvage.distress() Game.Salvage.paid() Game.Salvage.seller() Game.Salvage.units()
-            Game.Salvage.unitsBought() Game.SiteLeft.months() Game.SiteLeft.progress() GapFunding.Quote.covers() GapFunding.Quote.gap()
-            GapFunding.Quote.monthly() GapFunding.Quote.paper() GapFunding.Quote.pressedIn(int) GapFunding.Quote.rate()
-            GapFunding.Quote.room() OrderBook.Level.orders() OrderBook.Level.price() OrderBook.Level.quantity() OrderBook.Order.price()
-            OrderBook.Order.quantity() OrderBook.Order.who() TreasuryFund.HandOrder.amount() TreasuryFund.HandOrder.bond()
-            TreasuryFund.HandOrder.bondId() TreasuryFund.HandOrder.buy() TreasuryFund.HandOrder.company() TreasuryFund.HandOrder.filled()
-            TreasuryFund.HandOrder.limit() TreasuryFund.HandOrder.month() TreasuryFund.HandOrder.price() TreasuryFund.HandOrder.spent()
-            TreasuryFund.HandOrder.units() TreasuryFund.Resolution.advanced() TreasuryFund.Resolution.exitCapital()
-            TreasuryFund.Resolution.fromCash() TreasuryFund.Resolution.fundValue() TreasuryFund.Resolution.householdsValue()
-            TreasuryFund.Resolution.month() TreasuryFund.Resolution.ownersLost() TreasuryFund.Resolution.paid()
-            TreasuryFund.Resolution.preferredCancelled() TreasuryFund.Resolution.shares() TreasuryFund.Resolution.shortfall()
-            TreasuryFund.Resolution.worldValue()
+            Bank.EquityMovement.absorbed()double Bank.EquityMovement.addsUp()boolean Bank.EquityMovement.allowanceOpened()double
+            Bank.EquityMovement.boughtBack()double Bank.EquityMovement.closing()double Bank.EquityMovement.discountRestruck()double
+            Bank.EquityMovement.dividends()double Bank.EquityMovement.founding()double Bank.EquityMovement.fromCity()double
+            Bank.EquityMovement.fromShareholders()double Bank.EquityMovement.issued()double Bank.EquityMovement.kept()double
+            Bank.EquityMovement.opening()double Bank.EquityMovement.preferredDividends()double Bank.EquityMovement.preferredIn()double
+            Bank.EquityMovement.preferredOut()double Bank.EquityMovement.residual()double Bank.EquityMovement.treasuryBuyback()double
+            Bank.EquityMovement.warrantsBoughtBack()double Bank.Exposure.amount()double Bank.HomeRoom.shared()double
+            Bank.Ladder.capital()double Bank.Ladder.carry()double Bank.Ladder.fundingPosition()double Bank.Ladder.household()double
+            Bank.Ladder.loss()double Bank.Ladder.mortgage()double Bank.Ladder.mortgageCapital()double Bank.Ladder.mortgageRunning()double
+            Bank.Ladder.mortgageTransfer()double Bank.Ladder.overPrime(double)double Bank.Ladder.policy()double Bank.Ladder.prime()double
+            Bank.Ladder.primeOverTransfer()double Bank.Ladder.running()double Bank.Ladder.savers()double Bank.Ladder.saversChose()double
+            Bank.Ladder.saversHeld()boolean Bank.Ladder.saversOverPolicy()double Bank.Ladder.saversShare()double
+            Bank.Ladder.transfer()double Bank.Ladder.transferOverPolicy()double Bank.Ladder.window()double Bank.Preferred.issued()int
+            Bank.Preferred.par()double Bank.Preferred.rate(int)double Bank.Preferred.strike()double Bank.Preferred.warrantShares()double
+            Bank.Preferred.warrantsExpire()int Bank.Preferred.warrantsOut()boolean Bank.WeightRow.book()Bank.Book
+            Bank.WeightRow.face()double Bank.WeightRow.risk()double Bank.WeightRow.term()double Bank.WeightRow.weighted()double
+            Borrowing.Ask.<init>(java.lang.String,java.lang.String,int,double,Auction.Cap,boolean,boolean)void Borrowing.Ask.abroad()boolean
+            Borrowing.Ask.amount()double Borrowing.Ask.callable()boolean Borrowing.Ask.called()boolean Borrowing.Ask.cap()Auction.Cap
+            Borrowing.Ask.equals(java.lang.Object)boolean Borrowing.Ask.hold()boolean Borrowing.Ask.kind()java.lang.String
+            Borrowing.Ask.money()java.lang.String Borrowing.Ask.months()int Borrowing.Ask.term()int Borrowing.Ask.with(double)Borrowing.Ask
+            Borrowing.Booked.issued()boolean Borrowing.Booked.quote()DebtQuote Borrowing.Booked.stale()boolean
+            Borrowing.Booked.words()java.lang.String Borrowing.Choice.key()java.lang.String Borrowing.Choice.offered()boolean
+            Borrowing.Choice.why()java.lang.String Borrowing.Effect.debtAfter()double Borrowing.Effect.debtBefore()double
+            Borrowing.Effect.gdp()double Borrowing.Effect.measured()boolean Borrowing.Effect.rateAfter()double
+            Borrowing.Effect.rateBefore()double Borrowing.Effect.ratingAfter()java.lang.String
+            Borrowing.Effect.ratingBefore()java.lang.String Borrowing.Effect.ratioAfter()double Borrowing.Effect.ratioBefore()double
+            Borrowing.MoneyChoice.code()java.lang.String Borrowing.MoneyChoice.offered()boolean Borrowing.MoneyChoice.rate()double
+            Borrowing.MoneyChoice.why()java.lang.String Borrowing.Preset.amount()double Borrowing.Preset.key()java.lang.String
+            Borrowing.Preset.name()java.lang.String Borrowing.Preset.none()java.lang.String Borrowing.Preset.offered()boolean
+            Borrowing.TermChoice.fair()double Borrowing.TermChoice.inflation()double Borrowing.TermChoice.months()int
+            Borrowing.TermChoice.reopens()Debt Borrowing.TermChoice.term()int Game.AbroadCard.building()java.lang.String
+            Game.AbroadCard.extra()double Game.AbroadCard.interestSaved()double Game.AbroadCard.monthsAbroad()double
+            Game.AbroadCard.monthsHome()double Game.AbroadCard.monthsSaved()double Game.AbroadCard.open()boolean
+            Game.AbroadCard.pace()double Game.AbroadCard.pricePerPoint()double Game.AbroadCard.why()java.lang.String
+            Game.BridgeSpan.cost()double Game.BridgeSpan.points()double Game.BuildQuote.boughtInCost()double Game.BuildQuote.fitout()Fitout
+            Game.BuyOutQuote.buildingValue()double Game.BuyOutQuote.businessLoss()double Game.BuyOutQuote.compensation()double
+            Game.BuyOutQuote.demolition()Game.DemolitionQuote Game.BuyOutQuote.ground()double Game.BuyOutQuote.profitShare()double
+            Game.BuyOutQuote.replacementMonths()double Game.BuyOutQuote.sector()java.lang.String Game.BuyOutQuote.total()double
+            Game.DemolitionQuote.homes()long Game.DemolitionQuote.households()double Game.DemolitionQuote.landSqFt()double
+            Game.DemolitionQuote.months()double Game.DemolitionQuote.places()double Game.DemolitionQuote.points()double
+            Game.DemolitionQuote.posts()long Game.DemolitionQuote.price()Game.BuildQuote Game.DemolitionQuote.runningCost()double
+            Game.DemolitionQuote.salvageAffordable()double Game.DemolitionQuote.salvageProceeds()double
+            Game.DemolitionQuote.salvageUnits()double Game.ForeignOffer.points()int Game.ForeignOffer.pricePerPoint()double
+            Game.HoldingsPlan.buyWords(java.lang.String)java.lang.String Game.HoldingsPlan.centralBankBuys()boolean
+            Game.HoldingsPlan.face()double Game.HoldingsPlan.movesTheBank()boolean
+            Game.HoldingsPlan.saleWords(java.lang.String)java.lang.String Game.InterestTest.banned()boolean
+            Game.InterestTest.carries()boolean Game.InterestTest.interest()double Game.InterestTest.needs()double
+            Game.InterestTest.real()double Game.LandNeed.coast()Game.LandNeed Game.LandNeed.deposit(Resource)Game.LandNeed
+            Game.LandNeed.room()Game.LandNeed Game.LandNeed.shortfall(double)Game.LandNeed Game.LenderTest.asks()double
+            Game.LenderTest.cash()double Game.LenderTest.coverage()double Game.LenderTest.decision()Mortgage.Decision
+            Game.LenderTest.down()double Game.LenderTest.insured()double Game.LenderTest.loan()double Game.LenderTest.maxLoanToCost()double
+            Game.LenderTest.noi()double Game.LenderTest.passes()boolean Game.LenderTest.payment()double Game.LenderTest.shortOfDown()boolean
+            Game.LenderTest.tested()double Game.MapDraft.drawn()boolean Game.MapDraft.game()Game Game.Salvage.building()java.lang.String
+            Game.Salvage.buildings()long Game.Salvage.distress()boolean Game.Salvage.paid()double Game.Salvage.seller()java.lang.String
+            Game.Salvage.units()double Game.Salvage.unitsBought()double Game.SiteLeft.months()double
+            Game.SiteLeft.progress()Game.SiteProgress GapFunding.Quote.covers()boolean GapFunding.Quote.gap()double
+            GapFunding.Quote.monthly()double GapFunding.Quote.paper()DebtQuote GapFunding.Quote.pressedIn(int)GapFunding.Quote
+            GapFunding.Quote.rate()double GapFunding.Quote.room()double OrderBook.Level.orders()int OrderBook.Level.price()double
+            OrderBook.Level.quantity()double OrderBook.Order.price()double OrderBook.Order.quantity()double
+            OrderBook.Order.who()java.lang.String TreasuryFund.HandOrder.amount()double TreasuryFund.HandOrder.bond()boolean
+            TreasuryFund.HandOrder.bondId()int TreasuryFund.HandOrder.buy()boolean TreasuryFund.HandOrder.company()int
+            TreasuryFund.HandOrder.filled()double TreasuryFund.HandOrder.limit()double TreasuryFund.HandOrder.month()int
+            TreasuryFund.HandOrder.price()double TreasuryFund.HandOrder.spent()double TreasuryFund.HandOrder.units()double
+            TreasuryFund.Resolution.advanced()double TreasuryFund.Resolution.exitCapital()double TreasuryFund.Resolution.fromCash()double
+            TreasuryFund.Resolution.fundValue()double TreasuryFund.Resolution.householdsValue()double TreasuryFund.Resolution.month()int
+            TreasuryFund.Resolution.ownersLost()double TreasuryFund.Resolution.paid()double
+            TreasuryFund.Resolution.preferredCancelled()double TreasuryFund.Resolution.shares()double
+            TreasuryFund.Resolution.shortfall()double TreasuryFund.Resolution.worldValue()double
             = read: an enum's constants and order
-            GapFunding.Way.valueOf(String)
-            Bank.Book.ordinal() Bank.Book.values() Bank.Line.name() Bank.Line.values() Bank.Payout.ordinal() Bank.Payout.values()
-            Bank.Sheet.name() Bank.Sheet.ordinal() Bank.Sheet.values() Game.BuildResult.ordinal() Game.BuildResult.values()
-            Game.SiteProgress.ordinal() Game.SiteProgress.values() OrderBook.Side.values() TreasuryFund.RescueMode.ordinal()
-            TreasuryFund.RescueMode.values()
+            Bank.Book.ordinal()int Bank.Book.values()Bank.Book[] Bank.Line.name()java.lang.String Bank.Line.values()Bank.Line[]
+            Bank.Payout.ordinal()int Bank.Payout.values()Bank.Payout[] Bank.Sheet.name()java.lang.String Bank.Sheet.ordinal()int
+            Bank.Sheet.values()Bank.Sheet[] Game.BuildResult.ordinal()int Game.BuildResult.values()Game.BuildResult[]
+            Game.SiteProgress.ordinal()int Game.SiteProgress.values()Game.SiteProgress[]
+            GapFunding.Way.valueOf(java.lang.String)GapFunding.Way OrderBook.Side.values()OrderBook.Side[]
+            TreasuryFund.RescueMode.ordinal()int TreasuryFund.RescueMode.values()TreasuryFund.RescueMode[]
             = read: a setting or a choice: a dial, a rule, a zone, a regime, a site's order, a notice seen; no money moves when it is made, the month reads it
-            Exchange.setShortSelling(boolean) Game.MapDraft.draw() Game.acknowledgeConstructionShedding() Game.acknowledgeLandLock()
-            Game.adoptMap(MapDraft) Game.answerGoldEvent(GoldChoice) Game.cancelSite(String,boolean)
-            Game.chooseBridgeLandmass(BuildingsTemplate,int) Game.choosePortLandmass(BuildingsTemplate,int) Game.declinePreferredOffer()
-            Game.fillReserve(double) Game.moveSite(String,int) Game.releaseReserve(double) Game.removeZone(String) Game.repeg(double)
-            Game.resetSiteOrder() Game.rushSite(String,boolean) Game.setAutoSubsidised(Sector,boolean) Game.setBand(double,double,double)
-            Game.setCurrencyRegime(Regime) Game.setEdgePayer(EdgePayer) Game.setFarmlandReserve(boolean) Game.setFloorTie(FloorTie,double)
-            Game.setForestLaw(double,double) Game.setFundDial(double) Game.setFundWithdrawal(double)
-            Game.setFundWithdrawalRule(WithdrawalRule) Game.setLandPaidFromVault(boolean) Game.setMinimumWage(double)
-            Game.setMintPrice(double) Game.setPegAnchor(String) Game.setRecording(boolean) Game.setRescueMode(RescueMode)
-            Game.setRolloverCap(Cap) Game.setRolloverMode(Mode) Game.setVaultFloor(int,double) Game.setZone(String,Size,double,double)
-            Game.setZoneTax(String,Tax,double) Game.takeSkipFailure() Game.toggleGraphs() Game.toggleReports()
+            Exchange.setShortSelling(boolean)void Game.MapDraft.draw()void Game.acknowledgeConstructionShedding()void
+            Game.acknowledgeLandLock()void Game.adoptMap(Game.MapDraft)boolean Game.answerGoldEvent(ForeignAccounts.GoldChoice)void
+            Game.cancelSite(java.lang.String,boolean)boolean Game.chooseBridgeLandmass(BuildingsTemplate,int)void
+            Game.choosePortLandmass(BuildingsTemplate,int)void Game.declinePreferredOffer()void Game.fillReserve(double)double
+            Game.moveSite(java.lang.String,int)boolean Game.releaseReserve(double)double Game.removeZone(java.lang.String)void
+            Game.repeg(double)void Game.resetSiteOrder()void Game.rushSite(java.lang.String,boolean)boolean
+            Game.setAutoSubsidised(Sector,boolean)void Game.setBand(double,double,double)void
+            Game.setCurrencyRegime(ForeignAccounts.Regime)void Game.setEdgePayer(ForeignAccounts.EdgePayer)void
+            Game.setFarmlandReserve(boolean)void Game.setFloorTie(LabourMarket.FloorTie,double)boolean Game.setForestLaw(double,double)void
+            Game.setFundDial(double)void Game.setFundWithdrawal(double)void Game.setFundWithdrawalRule(TreasuryFund.WithdrawalRule)void
+            Game.setLandPaidFromVault(boolean)void Game.setMinimumWage(double)boolean Game.setMintPrice(double)void
+            Game.setPegAnchor(java.lang.String)void Game.setRecording(boolean)void Game.setRescueMode(TreasuryFund.RescueMode)void
+            Game.setRolloverCap(Auction.Cap)void Game.setRolloverMode(Rollover.Mode)void Game.setVaultFloor(int,double)void
+            Game.setZone(java.lang.String,Zoning.Size,double,double)void Game.setZoneTax(java.lang.String,Zoning.Tax,double)void
+            Game.takeSkipFailure()java.lang.String Game.toggleGraphs()void Game.toggleReports()void
             = bare: the city's life: made, founded, loaded, saved, replayed, run a month or paused, closed; no sum the player typed or saw in it
-            Bank.Preferred.copy() : DataSave
-            Exchange.State.copy() : DataSave
-            Game.<init>() : ui/UserInterface
-            Game.<init>(GameFiles) : CpiCoverageFinding CpiReferenceFinding KeptPaperFixture LongPlaytest ReplayCity ShadowBasket ui/PagePictures ui/UiProbe
-            Game.<init>(GameFiles,Founding) : LongPlaytest
-            Game.autosave(String) : ui/UiProbe
-            Game.autosaveStatus() : ui/UserInterface
-            Game.awaitSaves() : LongPlaytest ui/ReplayMoveProbe ui/UiProbe ui/UserInterface
-            Game.keepReplayMap() : ReplayCity
-            Game.licenceFeesForSave() : RecipeChanges
-            Game.loadGame(int) : LongPlaytest ui/PagePictures
-            Game.loadGameSave(int) : CpiCoverageFinding KeptPaperFixture LongPlaytest ReplayCity ui/UiProbe ui/UserInterface
-            Game.markReplayCopy() : ReplayCity
-            Game.newGame() : CpiCoverageFinding
-            Game.newGame(Founding) : CpiReferenceFinding ui/UserInterface
-            Game.prepareSaveForChecks(int,String) : KeptPaperFixture
-            Game.recordingFolder() : ui/InputRecorder ui/ReplayMode ui/ReplayMoveProbe ui/LaunchNoteBench ui/MapBench
-            Game.reformCurrencyForTest(double) : CpiCoverageFinding
-            Game.replayHistory(HistorySave) : ReplayCity
-            Game.replayMap(ReplayMap) : ReplayCity
-            Game.replayMap(byte[],int) : ReplayCity
-            Game.restoreLicenceFees(Map) : LicenceFees RecipeChanges
-            Game.resumeGame() : ui/UserInterface
-            Game.run() : LongPlaytest ShadowBasket
-            Game.saveForClose() : ui/UserInterface
-            Game.saveGame(int) : LongPlaytest
-            Game.saveGame(int,String) : CpiCoverageFinding LongPlaytest ui/KeptBench ui/UiProbe
-            Game.saveInBackground(int,String,Consumer) : ui/UserInterface
-            Game.simulateMonths(int) : CpiCoverageFinding CpiReferenceFinding LongPlaytest ShadowBasket ui/BorrowBench ui/UserInterface
-            Game.toggleNextMonth() : LongPlaytest ui/BooksBench ui/ConstructionBench ui/FirstHourBench ui/FrameBench ui/MapWaitBench ui/MoneyBench ui/OpeningBench ui/PagePictures ui/UiProbe ui/UserInterface ui/PolicyBench ui/SteadyBench
-            Game.toggleQuit() : ui/UserInterface
-            Game.writeBooks() : ui/HistoryScreen
-            TreasuryFund.State.copy() : DataSave
+            Bank.Preferred.copy()Bank.Preferred : DataSave
+            Exchange.State.copy()Exchange.State : DataSave
+            Game.<init>()void : ui/UserInterface
+            Game.<init>(GameFiles)void : CpiCoverageFinding CpiReferenceFinding KeptPaperFixture LongPlaytest ReplayCity ShadowBasket ui/PagePictures ui/UiProbe
+            Game.<init>(GameFiles,Founding)void : LongPlaytest
+            Game.autosave(java.lang.String)void : ui/UiProbe
+            Game.autosaveStatus()java.lang.String : ui/UserInterface
+            Game.awaitSaves()void : LongPlaytest ui/ReplayMoveProbe ui/UiProbe ui/UserInterface
+            Game.keepReplayMap()Game.ReplayMap : ReplayCity
+            Game.licenceFeesForSave()java.util.Map : RecipeChanges
+            Game.loadGame(int)void : LongPlaytest ui/PagePictures
+            Game.loadGameSave(int)void : CpiCoverageFinding KeptPaperFixture LongPlaytest ReplayCity ui/UiProbe ui/UserInterface
+            Game.markReplayCopy()void : ReplayCity
+            Game.newGame()void : CpiCoverageFinding
+            Game.newGame(Founding)void : CpiReferenceFinding ui/UserInterface
+            Game.prepareSaveForChecks(int,java.lang.String)SaveWriter.Job : KeptPaperFixture
+            Game.recordingFolder()java.nio.file.Path : ui/InputRecorder ui/LaunchNoteBench ui/MapBench ui/ReplayMode ui/ReplayMoveProbe
+            Game.reformCurrencyForTest(double)boolean : CpiCoverageFinding
+            Game.replayHistory(HistorySave)void : ReplayCity
+            Game.replayMap(Game.ReplayMap)boolean : ReplayCity
+            Game.replayMap(byte[],int)boolean : ReplayCity
+            Game.restoreLicenceFees(java.util.Map)void : LicenceFees RecipeChanges
+            Game.resumeGame()void : ui/UserInterface
+            Game.run()void : LongPlaytest ShadowBasket
+            Game.saveForClose()void : ui/UserInterface
+            Game.saveGame(int)GameFiles.Result : LongPlaytest
+            Game.saveGame(int,java.lang.String)GameFiles.Result : CpiCoverageFinding LongPlaytest ui/KeptBench ui/UiProbe
+            Game.saveInBackground(int,java.lang.String,java.util.function.Consumer)void : ui/UserInterface
+            Game.simulateMonths(int)int : CpiCoverageFinding CpiReferenceFinding LongPlaytest ShadowBasket ui/BorrowBench ui/UserInterface
+            Game.toggleNextMonth()void : LongPlaytest ui/BooksBench ui/ConstructionBench ui/FirstHourBench ui/FrameBench ui/MapWaitBench ui/MoneyBench ui/OpeningBench ui/PagePictures ui/PolicyBench ui/SteadyBench ui/UiProbe ui/UserInterface
+            Game.toggleQuit()void : ui/UserInterface
+            Game.writeBooks()GameFiles.Result[][] : ui/HistoryScreen
+            TreasuryFund.State.copy()TreasuryFund.State : DataSave
             = bare: the model's own: the month's machinery, the auto-builder and its advice, the checks' fixtures and benches; moves money or works out what the month moves, so only its callers make it
-            Bank.setDepositRate(double) : ui/KeptBench
-            Borrowing.issue(Game,Ask,DebtQuote) : ui/ConsoleBench ui/KeptBench
-            Game.buyLandParcels(List) : ui/KeptBench
-            Bank.HomeRoom.left(boolean,double,double) : HomeMarket
-            Bank.HomeRoom.refuses(boolean,double,double,double) : HomeMarket
-            Bank.bondsWrittenDown(double) : BondMarket
-            Bank.bookLoanFees(double) : Motoring
-            Bank.buyBond(double,double) : BondMarket
-            Bank.lendHomeMortgage(double,boolean) : HomeMarket
-            Bank.lendToHouseholds(double) : Motoring
-            Bank.passToHolders(double,double,double,double) : LoanPackage
-            Bank.receiveHotMoney(double) : KeptPaperFixture
-            Bank.receiveInsuranceClaim(double) : HomeMarket KeptPaperFixture
-            Bank.redeemBond(double,double) : BondMarket
-            Bank.returnHotMoney(double) : KeptPaperFixture
-            Bank.sellBond(double,double) : BondMarket
-            Bank.sellPackage(Kind,double,double) : LoanPackage
-            Bank.setForeignDeposits(double) : KeptPaperFixture
-            Bank.setNewBranchExtra(DoubleSupplier) : BusinessInvestment
-            Bank.takeHomeMortgage(double,double) : HomeMarket
-            Bank.takeUnderwriting(double) : BondMarket
-            Bank.writeOffHomeMortgages(double) : HomeMarket
-            Bank.writeOffSector(String,double) : KeptPaperFixture
-            Exchange.sellForHousehold(Equity,Bank,HouseholdBalance,Household,double) : HouseholdBalance
-            Game.acceptPreferredOffer() : LongPlaytest
-            Game.advanceDemographics() : SimulationEngine
-            Game.allowProceeds(double) : AutoBuilder
-            Game.blocker(BuildingsTemplate,long,int) : AutoBuilder
-            Game.buildFor(Investor,BuildingsTemplate,long) : sectors/Forestry
-            Game.buildStack(BuildingsTemplate,long,boolean) : AutoBuilder CpiReferenceFinding LongPlaytest
-            Game.buildStack(BuildingsTemplate,long,boolean,int) : AutoBuilder
-            Game.buyBack(Debt,double,double) : LongPlaytest
-            Game.buyForeignCurrency(double) : LongPlaytest
-            Game.buyLandParcel(int) : AutoBuilder LongPlaytest
-            Game.capitaliseBankForTest(double) : KeptBondMarket KeptPaperFixture
-            Game.drawSiteMaterials(double) : SimulationEngine
-            Game.fitWhatFinished(List) : SimulationEngine
-            Game.foreignCrewsOffer() : SimulationEngine
-            Game.fundPayIn(double) : LongPlaytest
-            Game.fundSellShares(int,double,double) : LongPlaytest
-            Game.handleForeignLogic(String,double,int,double,boolean) : LongPlaytest
-            Game.handleLongBondForCash(double,int,double) : LongPlaytest
-            Game.handleLongBondForCash(double,int,double,Cap) : AutoBuilder
-            Game.handleLongBondLogic(double,int,double) : LongPlaytest
-            Game.handleMediumBondLogic(double,int,double) : LongPlaytest
-            Game.handleTBillLogic(double,int,double) : LongPlaytest
-            Game.investorsHandAbroad() : SimulationEngine
-            Game.marginalHousingCost() : SimulationEngine
-            Game.moneyHearsTheMonth() : SimulationEngine
-            Game.noteAutoSale(AutoSale) : AutoBuilder
-            Game.orderGate() : EquipmentFit
-            Game.paveRoads(long) : AutoBuilder LongPlaytest
-            Game.payDomesticCoupon(Debt,double) : Debt
-            Game.payDomesticPrincipal(Debt,double) : Debt
-            Game.payForeignInterest(double,String) : Debt
-            Game.payHomeClaims(double) : HomeMarket
-            Game.priceTheDebtMarket() : BuildAdvice
-            Game.purchaseBudget(Sector) : Markets
-            Game.readPurchaseBudget(Sector) : Markets
-            Game.receiveHomeMarketCash(String,double) : HomeMarket
-            Game.recogniseSiteWork(double,double,double) : SimulationEngine
-            Game.recordCompletions(List) : SimulationEngine
-            Game.repayForeignPrincipal(double,String) : Debt
-            Game.repriceLabour() : SimulationEngine
-            Game.repurchaseDebt(Debt) : LongPlaytest
-            Game.resolveBank() : LongPlaytest
-            Game.setAutoSubsidised(String,boolean) : LongPlaytest
-            Game.setCashForTest(double) : CpiReferenceFinding KeptPaperFixture LongPlaytest
-            Game.settleConstructionControl(Events) : SimulationEngine
-            Game.settleCrewsOnSites() : SimulationEngine
-            Game.settleForeignCrews(ForeignOffer,double) : SimulationEngine
-            Game.settleSiteContracts(List) : SimulationEngine
-            Game.strikeBuildersCrews() : SimulationEngine
-            Game.treasuryPays(TreasuryLine,double) : KeptPaperFixture
-            Game.updatePopulation() : SimulationEngine
-            Game.workTheFittings() : SimulationEngine
-            Investor.spend(double) : LongPlaytest ShadowBasket
-            OrderBook.<init>(String) : BondMarket
-            OrderBook.clear() : BondMarket
-            OrderBook.copy() : BondMarket
-            OrderBook.redenominate(double,boolean) : BondMarket
-            OrderBook.setDust(double) : BondMarket
-            OrderBook.startMonth() : BondMarket
-            OrderBook.submit(String,Side,double,double,int,Clearing) : BondMarket
-            OrderBook.withdrawAll() : BondMarket
-            TreasuryFund.bondsOver(double,double,double) : BondMarket
-            TreasuryFund.buyPackages(double) : LoanPackage
-            TreasuryFund.cashForTheRule() : BondMarket LoanPackage
-            TreasuryFund.closePosted(boolean) : BondMarket
-            TreasuryFund.dropPackageOrder() : LoanPackage
-            TreasuryFund.handFilled(boolean,int,boolean,double,double) : BondMarket
-            TreasuryFund.noteBondLoss(double) : BondMarket
-            TreasuryFund.noteBought(double,boolean) : BondMarket
-            TreasuryFund.noteDropped(HandOrder,String,double,double,String,int) : BondMarket
-            TreasuryFund.notePosted(HandOrder,String,double,double,int) : BondMarket
-            TreasuryFund.noteSold(double,boolean) : BondMarket
-            TreasuryFund.receiveCoupon(double) : BondMarket
-            TreasuryFund.receivePackages(double,double,double) : LoanPackage
-            TreasuryFund.receivePrincipal(double) : BondMarket
-            TreasuryFund.sellsToPay() : BondMarket
-            TreasuryFund.takeHandOrders(boolean) : BondMarket
-            TreasuryFund.takePackageOrder(Kind,double) : LoanPackage
+            Bank.HomeRoom.left(boolean,double,double)double : HomeMarket
+            Bank.HomeRoom.refuses(boolean,double,double,double)boolean : HomeMarket
+            Bank.bondsWrittenDown(double)void : BondMarket
+            Bank.bookLoanFees(double)void : Motoring
+            Bank.buyBond(double,double)void : BondMarket
+            Bank.lendHomeMortgage(double,boolean)void : HomeMarket
+            Bank.lendToHouseholds(double)void : Motoring
+            Bank.passToHolders(double,double,double,double)void : LoanPackage
+            Bank.receiveHotMoney(double)void : KeptPaperFixture
+            Bank.receiveInsuranceClaim(double)void : HomeMarket KeptPaperFixture
+            Bank.redeemBond(double,double)void : BondMarket
+            Bank.returnHotMoney(double)void : KeptPaperFixture
+            Bank.sellBond(double,double)void : BondMarket
+            Bank.sellPackage(LoanPackage.Kind,double,double)void : LoanPackage
+            Bank.setDepositRate(double)void : ui/KeptBench
+            Bank.setForeignDeposits(double)void : KeptPaperFixture
+            Bank.setNewBranchExtra(java.util.function.DoubleSupplier)void : BusinessInvestment
+            Bank.takeHomeMortgage(double,double)void : HomeMarket
+            Bank.takeUnderwriting(double)void : BondMarket
+            Bank.writeOffHomeMortgages(double)void : HomeMarket
+            Bank.writeOffSector(java.lang.String,double)void : KeptPaperFixture
+            Borrowing.issue(Game,Borrowing.Ask,DebtQuote)Borrowing.Booked : ui/ConsoleBench ui/KeptBench
+            Exchange.sellForHousehold(Equity,Bank,HouseholdBalance,Household,double)double : HouseholdBalance
+            Game.acceptPreferredOffer()boolean : LongPlaytest
+            Game.advanceDemographics()void : SimulationEngine
+            Game.allowProceeds(double)void : AutoBuilder
+            Game.blocker(BuildingsTemplate,long,int)Game.BuildResult : AutoBuilder
+            Game.buildFor(Investor,BuildingsTemplate,long)boolean : sectors/Forestry
+            Game.buildStack(BuildingsTemplate,long,boolean)Game.BuildResult : AutoBuilder CpiReferenceFinding LongPlaytest
+            Game.buildStack(BuildingsTemplate,long,boolean,int)Game.BuildResult : AutoBuilder
+            Game.buyBack(Debt,double,double)Buyback.Result : LongPlaytest
+            Game.buyForeignCurrency(double)double : LongPlaytest
+            Game.buyLandParcel(int)boolean : AutoBuilder LongPlaytest
+            Game.buyLandParcels(java.util.List)int : ui/KeptBench
+            Game.capitaliseBankForTest(double)double : KeptBondMarket KeptPaperFixture
+            Game.drawSiteMaterials(double)void : SimulationEngine
+            Game.fitWhatFinished(java.util.List)void : SimulationEngine
+            Game.foreignCrewsOffer()Game.ForeignOffer : SimulationEngine
+            Game.fundPayIn(double)double : LongPlaytest
+            Game.fundSellShares(int,double,double)void : LongPlaytest
+            Game.handleForeignLogic(java.lang.String,double,int,double,boolean)java.lang.String : LongPlaytest
+            Game.handleLongBondForCash(double,int,double)java.lang.String : LongPlaytest
+            Game.handleLongBondForCash(double,int,double,Auction.Cap)java.lang.String : AutoBuilder
+            Game.handleLongBondLogic(double,int,double)java.lang.String : LongPlaytest
+            Game.handleMediumBondLogic(double,int,double)java.lang.String : LongPlaytest
+            Game.handleTBillLogic(double,int,double)java.lang.String : LongPlaytest
+            Game.homesDestroyed(BuildingsTemplate,long)long : LongPlaytest
+            Game.investorsHandAbroad()void : SimulationEngine
+            Game.marginalHousingCost()double : SimulationEngine
+            Game.moneyHearsTheMonth()void : SimulationEngine
+            Game.noteAutoSale(TimeSkipReport.AutoSale)void : AutoBuilder
+            Game.orderGate()sectors.SpreadPlanner.MoneyGate : EquipmentFit
+            Game.paveRoads(long)boolean : AutoBuilder LongPlaytest
+            Game.payDomesticCoupon(Debt,double)void : Debt
+            Game.payDomesticPrincipal(Debt,double)void : Debt
+            Game.payForeignInterest(double,java.lang.String)void : Debt
+            Game.payHomeClaims(double)double : HomeMarket
+            Game.priceTheDebtMarket()void : BuildAdvice
+            Game.purchaseBudget(Sector)double : Markets
+            Game.readPurchaseBudget(Sector)double : Markets
+            Game.receiveHomeMarketCash(java.lang.String,double)void : HomeMarket
+            Game.recogniseSiteWork(double,double,double)void : SimulationEngine
+            Game.recordCompletions(java.util.List)void : SimulationEngine
+            Game.repayForeignPrincipal(double,java.lang.String)void : Debt
+            Game.repriceLabour()void : SimulationEngine
+            Game.repurchaseDebt(Debt)double : LongPlaytest
+            Game.resolveBank()double : LongPlaytest
+            Game.setAutoSubsidised(java.lang.String,boolean)void : LongPlaytest
+            Game.setCashForTest(double)void : CpiReferenceFinding KeptPaperFixture LongPlaytest
+            Game.settleConstructionControl(ConstructionControl.Events)void : SimulationEngine
+            Game.settleCrewsOnSites()void : SimulationEngine
+            Game.settleForeignCrews(Game.ForeignOffer,double)void : SimulationEngine
+            Game.settleSiteContracts(java.util.List)void : SimulationEngine
+            Game.strikeBuildersCrews()void : SimulationEngine
+            Game.treasuryPays(TreasuryLine,double)double : KeptPaperFixture
+            Game.updatePopulation()void : SimulationEngine
+            Game.workTheFittings()int : SimulationEngine
+            Investor.spend(double)void : LongPlaytest ShadowBasket
+            OrderBook.<init>(java.lang.String)void : BondMarket
+            OrderBook.clear()void : BondMarket
+            OrderBook.copy()OrderBook : BondMarket
+            OrderBook.redenominate(double,boolean)void : BondMarket
+            OrderBook.setDust(double)void : BondMarket
+            OrderBook.startMonth()void : BondMarket
+            OrderBook.submit(java.lang.String,OrderBook.Side,double,double,int,OrderBook.Clearing)java.util.List : BondMarket
+            OrderBook.withdrawAll()void : BondMarket
+            TreasuryFund.bondsOver(double,double,double)double : BondMarket
+            TreasuryFund.buyPackages(double)void : LoanPackage
+            TreasuryFund.cashForTheRule()double : BondMarket LoanPackage
+            TreasuryFund.closePosted(boolean)void : BondMarket
+            TreasuryFund.dropPackageOrder()void : LoanPackage
+            TreasuryFund.handFilled(boolean,int,boolean,double,double)void : BondMarket
+            TreasuryFund.noteBondLoss(double)void : BondMarket
+            TreasuryFund.noteBought(double,boolean)void : BondMarket
+            TreasuryFund.noteDropped(TreasuryFund.HandOrder,java.lang.String,double,double,java.lang.String,int)void : BondMarket
+            TreasuryFund.notePosted(TreasuryFund.HandOrder,java.lang.String,double,double,int)void : BondMarket
+            TreasuryFund.noteSold(double,boolean)void : BondMarket
+            TreasuryFund.receiveCoupon(double)void : BondMarket
+            TreasuryFund.receivePackages(double,double,double)void : LoanPackage
+            TreasuryFund.receivePrincipal(double)void : BondMarket
+            TreasuryFund.sellsToPay()boolean : BondMarket
+            TreasuryFund.takeHandOrders(boolean)java.util.List : BondMarket
+            TreasuryFund.takePackageOrder(LoanPackage.Kind,double)double : LoanPackage
             = bare: a field that is not final: a check's probe, set by its fixture or handed on by the bond market
-            Game.settleProbeForTest : KeptPaperFixture
-            OrderBook.probe : BondMarket
+            Game.settleProbeForTest=java.util.function.Consumer : KeptPaperFixture
+            OrderBook.probe=OrderBook.Probe : BondMarket
             """;
 }
