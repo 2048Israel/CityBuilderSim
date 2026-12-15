@@ -2145,12 +2145,14 @@ public class SaveFileCheck {
         }
         same("...the orders resting on their books", backOrders, liveOrders);
         same("the households' bonds", back.getHouseholdBalance().totalBonds(), full.getHouseholdBalance().totalBonds());
-        var paidBills = full.getHouseholdBalance().allocations();
+        var paidBills = full.getHouseholds().journal(full.getFamilies());
         assertTrue("the per-cell payslip and fixed bills survive reload",
-                !paidBills.isEmpty() && back.getHouseholdBalance().allocations().equals(paidBills));
+                paidBills.cells().values().stream().anyMatch(a -> a.allocation() != null)
+                && paidBills.equals(back.getHouseholds().journal(back.getFamilies())));
         boolean cardsMatch = true;
         for (Household c : full.getHouseholdBalance().cells()) {
             Household t = back.getHouseholdBalance().cellByKey(c.key());
+            cardsMatch &= t != null && java.util.Objects.equals(c.allocation, t.allocation);
             cardsMatch &= t != null && c.revolving == t.revolving && c.lateDebt == t.lateDebt
                     && c.lateShare == t.lateShare && c.shutOut == t.shutOut
                     && c.minimumPaid == t.minimumPaid && c.minimumDue == t.minimumDue
@@ -4417,6 +4419,10 @@ public class SaveFileCheck {
         assertEquals("every job's wage, to the bit" + at, java.util.Arrays.toString(twin.getPopulationManager().getWagesPerType()),
                 java.util.Arrays.toString(live.getPopulationManager().getWagesPerType()));
         assertEquals("the month's fuel: the bill, the imports, the litres" + at, fuelOf(twin), fuelOf(live));
+        // A live city reads this from its active ledgers. A load reads the immutable closing copy.
+        var journal = live.getHouseholds().journal(live.getFamilies());
+        assertTrue("the complete household journal, every entry to the bit" + at,
+                journal != null && journal.equals(twin.getHouseholds().journal(twin.getFamilies())));
         if (live.getMonth() == Game.FOUNDING_MONTH && !drawn) {
             java.util.List<String> off = WholeState.off(live, twin, WholeState.NAMED.keySet());
             assertEquals("every field of the two games but the named" + at, firstOff(off), firstOff(java.util.List.of()));
@@ -4459,6 +4465,7 @@ public class SaveFileCheck {
                     "economyManager.sectors.oil.vintagesStamp", "economyManager.sectors.oil.offshoreStamp", "buildingManager.monthPosts", "buildingManager.housing.place",
                     "buildingManager.templates[].foundingCashCost", "buildingManager.templates[].foundingUpkeep", "world.head", "world.levels[]",
                     "worldMoneys.cacheYear", "goldPrice", "debtManager.curveCache", "debtManager.pathCache");
+            named("the loaded copy of the closing journal, compared in full against the live entries by handStandsAs", "households.reopened");
             named("what the load read off the save, for the first month to adopt", "carriedOccupiedHomes", "families.carriedUnplaced",
                     "families.carriedDoubledUp", "families.carriedSeekersDoubled");
             named("none at a founding, and restored as none", "populationManager.studying", "households.carePaid", "unemployment.lastFilled",
@@ -5573,7 +5580,8 @@ public class SaveFileCheck {
         quietly(() -> old.loadGameSave(11));
         HouseholdAccounts totals = old.getHouseholds();
         assertTrue(month + " an older save opens with detail explicitly missing", old.getLoadFailure() == null
-                && old.getMonth() == live.getMonth() && !totals.hasDetail() && totals.journal(old.getFamilies()) == null);
+                && old.getMonth() == live.getMonth() && !totals.hasDetail() && totals.journal(old.getFamilies()) == null
+                && totals.cityBooks() == null && totals.transfers(old.getFamilies()) == null);
         boolean agree = true;
         for (Household c : old.getHouseholdBalance().cells()) {
             var s = totals.statementFor(old.getFamilies(), c);
@@ -5591,6 +5599,14 @@ public class SaveFileCheck {
         quietly(() -> again.loadGameSave(11));
         assertTrue(month + " no detail manufactured", again.getLoadFailure() == null && !again.getHouseholds().hasDetail());
         sameHouseholdLines(month + " older", oldLines, again);
+
+        // The next settlement replaces the journal in both cities, with no earlier transactions fed back in.
+        quietly(() -> back.simulateMonths(1));
+        quietly(() -> old.simulateMonths(1));
+        assertTrue(month + " both cities settle a fresh month", back.getMonth() == live.getMonth() + 1
+                && old.getMonth() == back.getMonth() && old.getHouseholds().hasDetail()
+                && !journal.equals(back.getHouseholds().journal(back.getFamilies())));
+        sameHouseholdLines(month + " next settlement", householdLines(back), old);
     }
 
     static boolean sameTotals(HouseholdAccounts.Statement full, HouseholdAccounts.Statement old) {

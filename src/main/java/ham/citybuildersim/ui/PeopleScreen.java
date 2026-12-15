@@ -3957,6 +3957,7 @@ final class PeopleScreen {
     List<Pieces.Step> cityMonth() {
         HouseholdAccounts hh = ui.game.getHouseholds();
         var city = hh.cityBooks();
+        if (city == null) return List.of();
         List<Pieces.Step> s = new ArrayList<>();
         s.add(Pieces.Step.total("Wages", toDollars(hh.getWages()), Palette.PEOPLE).tip("Wages earned"));
         s.add(Pieces.Step.of("Wage tax", -toDollars(hh.getWageTax()), Palette.MONEY)
@@ -4104,7 +4105,7 @@ final class PeopleScreen {
     static final String BASKETS_GOT = "Baskets got", OF_TAKE_HOME = "Of take-home";
 
     /**
-     * The planned line's name where the plan was capped below the want with no bill unpaid (HouseholdBooks.planCapped(): Household.plan()
+     * The planned line's name where the plan was capped below the want with no bill unpaid (HouseholdJournal.Activity.planCapped(): Household.plan()
      * stopped it at what they could pay for). REV-HHS1 delta 3's 2: it was a sentence across the card, two lines an ordinary family's books
      * had no room for, and Jerus's rule (WRD1) is no long text where a label will do.
      */
@@ -5423,6 +5424,7 @@ final class PeopleScreen {
     /** The city's month as the statement it was, with the bank's account fees on a line of their own (0.7.7): every line, the zeros too, the net last. */
     List<MonthLine> monthLines(HouseholdAccounts hh) {
         var city = hh.cityBooks();
+        if (city == null) return List.of();
         List<MonthLine> out = new ArrayList<>();
         out.add(new MonthLine("Wages earned", "wages", toDollars(hh.getWages()), null, false));
         out.add(new MonthLine(String.format("Wage tax at %.0f%%", hh.getEffectiveTaxRate() * 100), "wage tax",

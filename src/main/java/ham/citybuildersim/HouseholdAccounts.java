@@ -173,6 +173,7 @@ public class HouseholdAccounts {
     }
 
     public HouseholdJournal.City cityBooks() {
+        if (missingDetail) return null;
         return reopened == null ? HouseholdJournal.City.of(this) : reopened.city();
     }
 

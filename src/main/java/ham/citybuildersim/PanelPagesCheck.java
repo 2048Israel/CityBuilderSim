@@ -3325,7 +3325,7 @@ public class PanelPagesCheck {
         check("dock: \"" + PanelBench.wantedToSpend() + "\" is want(), the basket and a share of income and wealth (" + bookDollars(own.want()) + "); \"" + PanelBench.plannedToSpend()
                 + "\" is planned(), what of it they could pay for (" + bookDollars(own.planned()) + ")",
                 bookDollars(own.want()).equals(after(words, PanelBench.wantedToSpend()))
-                        && bookDollars(own.planned()).equals(after(words, HouseholdBooks.planCapped(own) ? PanelBench.cappedPlan() : PanelBench.plannedToSpend())), words.toString());
+                        && bookDollars(own.planned()).equals(after(words, hh.activity(own).planCapped(own) ? PanelBench.cappedPlan() : PanelBench.plannedToSpend())), words.toString());
         check("dock: the shopping beside them is the statement's, a head's share of the city's (statementFor().shopping(), " + bookDollars(s.shopping()) + "), and a note in its column says it is the city's spending shared by head",
                 bookDollars(s.shopping()).equals(after(words, PanelBench.atTheShops())) && words.contains(PanelBench.planAndShops()), words.toString());
         check("dock: the four figures on top are the model's: take-home (disposable(), " + bookDollars(own.disposable()) + "), left over (the statement's, " + bookDollars(s.left())
@@ -3606,7 +3606,7 @@ public class PanelPagesCheck {
             List<String> feeNames = forceFees(f, hh, own, false);
             check("fixture: the ordinary family's tier has seven fee parts over $10 a household, all but the parking (" + feeNames.size() + "), and its family a student loan being repaid, shares, a plan capped below the want with no bill unpaid (REV-HHS1 delta 3's 2), and nothing abroad, no paper, no bonds",
                     feeNames.size() == 7 && !feeNames.contains(feeLines(hh.statementFor(g.getFamilies(), own).feeParts()).get(6)[0]) && own.studentDebt() > 0 && own.studentRepaid() > 0
-                            && bal.sharesValue(own) > 0 && HouseholdBooks.planCapped(own) && own.abroad() == 0 && own.paper() == 0 && own.bonds() == 0, feeNames.toString());
+                            && bal.sharesValue(own) > 0 && hh.activity(own).planCapped(own) && own.abroad() == 0 && own.paper() == 0 && own.bonds() == 0, feeNames.toString());
             check("holdings: with nothing abroad, no paper and no bonds, financialAssets() is the savings and sharesValue(), the books' shares, to the cent (REV-HHS1 delta 2's 1)",
                     Math.abs(bal.financialAssets(own) - Math.max(0, own.savings() + bal.sharesValue(own))) < 1e-9,
                     String.format(java.util.Locale.ROOT, "financialAssets %.9f, savings %.9f, shares %.9f", bal.financialAssets(own), own.savings(), bal.sharesValue(own)));

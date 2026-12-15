@@ -2180,11 +2180,15 @@ public class HouseholdCheck {
         close("the host receives board in the statement", hh.statementFor(town, host).comesIn(),
                 .1 + .009 + .002 + .001 + host.assistance(), 1e-12);
         close("5% health and 2% EI on $100 leave $93 of pay", hh.statementFor(town, host).takeHome(), .093, 1e-12);
-        var detail = bal.allocations();
-        bal.restoreAllocations(null);
+        var detail = hh.journal(town);
+        hh.restoreJournal(null);
         close("a save without detail still reads the paid bills and net credits", hh.statementFor(town, host).left(),
                 host.afterFixed() + .003 + host.assistance() - hh.shoppingPerHead(), 1e-12);
-        bal.restoreAllocations(detail);
+        var old = hh.statementFor(town, host);
+        var oldMonth = HouseholdFlow.month(HouseholdFlow.of(old, host.shape(), host.tier()));
+        assertTrue("a surplus on a net-only payslip still names net income", old.left() > 0
+                && oldMonth.node(HouseholdFlow.TAKE_HOME).note().startsWith("Net income"));
+        hh.restoreJournal(detail);
         // A billed instalment is still a charge if the household cannot clear the principal.
         host.studentDebt = .12;
         host.settle(.093 + .009, .004, .001, 0, .008, 0);

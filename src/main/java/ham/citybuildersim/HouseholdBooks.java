@@ -141,8 +141,6 @@ public final class HouseholdBooks {
 
     /** A ledger's plan held more than half a dollar below its want (Household.planned() against want()). */
     public static boolean planBelowWant(Household c) { return c.planned() < c.want() - HALF_DOLLAR; }
-    /** A ledger's plan held below the want with no bill left unfunded: Household.plan() stopped it at what they could pay for. */
-    public static boolean planCapped(Household c)    { return HouseholdJournal.Activity.of(c).planCapped(c); }
     /** Fewer baskets got at the last sale than were needed (groceriesGot() under groceriesNeed()). */
     public static boolean groceriesShort(Household c) { return c.groceriesGot() < c.groceriesNeed() * (1 - 1e-9); }
 

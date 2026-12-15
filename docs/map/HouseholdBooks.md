@@ -1,4 +1,4 @@
-# HouseholdBooks.java - 168 lines · 36 methods · 4 constants · model
+# HouseholdBooks.java - 166 lines · 35 methods · 4 constants · model
 
 `ham/citybuildersim/HouseholdBooks.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -16,7 +16,7 @@
 > 
 > Money is the model's, thousands a household. Pure: it reads the city and changes nothing.
 
-**Uses:** [Household](Household.md) (16), [HouseholdBalance](HouseholdBalance.md) (7), [HouseholdAccounts](HouseholdAccounts.md) (4), [Statement](Statement.md) (2), [FamilyModel](FamilyModel.md) (1), [PayTier](PayTier.md) (1), [HouseholdJournal](HouseholdJournal.md) (1)
+**Uses:** [Household](Household.md) (15), [HouseholdBalance](HouseholdBalance.md) (7), [HouseholdAccounts](HouseholdAccounts.md) (4), [Statement](Statement.md) (2), [FamilyModel](FamilyModel.md) (1), [PayTier](PayTier.md) (1)
 
 **Used by (8):** [GroceryCheck](GroceryCheck.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdJournal](HouseholdJournal.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
@@ -41,7 +41,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 18 | 151 | **type** `public final class HouseholdBooks` | The figures a household's books draw on People's Household money (HHS1), docked beside the panel and in Wide: the shares of take-home, the months owed, the ledger's gap from the month derived from the tier's totals, a... |
+| 18 | 149 | **type** `public final class HouseholdBooks` | The figures a household's books draw on People's Household money (HHS1), docked beside the panel and in Wide: the shares of take-home, the months owed, the ledger's gap from the month derived from the tier's totals, a... |
 | 36 | 15 | `private HouseholdBooks(Household ledger, boolean family, double income, double tax, double takeHome, double bills, double fees,...` |  |
 | 56 | 4 | `public static HouseholdBooks of(HouseholdBalance bal, HouseholdAccounts.Statement s, Household ledger, double cover)` | A family's books: the month is its statement (income, tax, rent, fees, shopping, left), the ledger its cell's, `cover` the model's months of cover for the cell (HouseholdBalance.monthsOfCover(), the matrix's own), the... |
 | 63 | 5 | `public static HouseholdBooks outside(HouseholdBalance bal, HouseholdAccounts hh, FamilyModel families, Household ledger)` | The pensioner's ledger against estimated shopping or an outside ledger against a full basket. |
@@ -73,9 +73,8 @@
 | 138 | 1 | `public double ledgerApart()` | How far the ledger's take-home is from the month's (either way): 0 outside the families, where the two are one. |
 | 140 | 1 | `public boolean ledgerDiffers()` | True where the two differ by more than a rounding: a dollar, or GAP_SHARE of take-home if that is more. |
 | 143 | 1 | `public static boolean planBelowWant(Household c)` | A ledger's plan held more than half a dollar below its want (Household.planned() against want()). |
-| 145 | 1 | `public static boolean planCapped(Household c)` | A ledger's plan held below the want with no bill left unfunded: Household.plan() stopped it at what they could pay for. |
-| 147 | 1 | `public static boolean groceriesShort(Household c)` | Fewer baskets got at the last sale than were needed (groceriesGot() under groceriesNeed()). |
-| 150 | 5 | `public static double householdsShare(HouseholdBalance bal, Household cell)` | A cell's households over every cell's; NaN in a city with none. |
-| 157 | 5 | `public static double peopleShare(HouseholdBalance bal, Household cell)` | A cell's people over every cell's; NaN in a city with none. |
-| 164 | 4 | `public static double tierTakeHome(HouseholdAccounts hh, int row)` | All of the tier's receipts after taxes, including board and food help. |
+| 145 | 1 | `public static boolean groceriesShort(Household c)` | Fewer baskets got at the last sale than were needed (groceriesGot() under groceriesNeed()). |
+| 148 | 5 | `public static double householdsShare(HouseholdBalance bal, Household cell)` | A cell's households over every cell's; NaN in a city with none. |
+| 155 | 5 | `public static double peopleShare(HouseholdBalance bal, Household cell)` | A cell's people over every cell's; NaN in a city with none. |
+| 162 | 4 | `public static double tierTakeHome(HouseholdAccounts hh, int row)` | All of the tier's receipts after taxes, including board and food help. |
 

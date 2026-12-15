@@ -1,4 +1,4 @@
-# HouseholdCheck.java - 2,206 lines · 22 methods · 11 constants · harnesses
+# HouseholdCheck.java - 2,210 lines · 22 methods · 11 constants · harnesses
 
 `ham/citybuildersim/HouseholdCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -16,7 +16,7 @@
 > rate on a founding handed the rate savers are paid (handSavingAReturn()),
 > and the commute on a bus town whose homes are handed cars (Household.cars).
 
-**Uses:** [PayTier](PayTier.md) (128), [HouseholdBalance](HouseholdBalance.md) (101), [FamilyStructure](FamilyStructure.md) (96), [Household](Household.md) (64), [HouseholdAccounts](HouseholdAccounts.md) (63), [HouseholdFlow](HouseholdFlow.md) (40), [FamilyModel](FamilyModel.md) (27), [SocialSecurity](SocialSecurity.md) (15), [UnemployedHousehold](UnemployedHousehold.md) (11), [AdultStage](AdultStage.md) (10), [DemolitionLog](DemolitionLog.md) (9), [Sankey](Sankey.md) (9), [TaxPolicy](TaxPolicy.md) (8), [BuildingsTemplate](BuildingsTemplate.md) (7), [PriceLevel](PriceLevel.md) (7), [Statement](Statement.md) (7), [HouseholdBooks](HouseholdBooks.md) (7), [RealEstate](RealEstate.md) (6), [Equity](Equity.md) (5), [RetiredHousehold](RetiredHousehold.md) (4), [WorkingHousehold](WorkingHousehold.md) (4), [Game](Game.md) (4), [WageBand](WageBand.md) (3), [BuildingManager](BuildingManager.md) (3), [StudentHousehold](StudentHousehold.md) (3), [BuildingType](BuildingType.md) (3), [MonetaryCheck](MonetaryCheck.md) (3), [NationalAccounts](NationalAccounts.md) (2), [Bank](Bank.md) (2), [Sectors](Sectors.md) (2)... and 6 more
+**Uses:** [PayTier](PayTier.md) (128), [HouseholdBalance](HouseholdBalance.md) (101), [FamilyStructure](FamilyStructure.md) (96), [Household](Household.md) (64), [HouseholdAccounts](HouseholdAccounts.md) (63), [HouseholdFlow](HouseholdFlow.md) (43), [FamilyModel](FamilyModel.md) (27), [SocialSecurity](SocialSecurity.md) (15), [UnemployedHousehold](UnemployedHousehold.md) (11), [AdultStage](AdultStage.md) (10), [DemolitionLog](DemolitionLog.md) (9), [Sankey](Sankey.md) (9), [TaxPolicy](TaxPolicy.md) (8), [BuildingsTemplate](BuildingsTemplate.md) (7), [PriceLevel](PriceLevel.md) (7), [Statement](Statement.md) (7), [HouseholdBooks](HouseholdBooks.md) (7), [RealEstate](RealEstate.md) (6), [Equity](Equity.md) (5), [RetiredHousehold](RetiredHousehold.md) (4), [WorkingHousehold](WorkingHousehold.md) (4), [Game](Game.md) (4), [WageBand](WageBand.md) (3), [BuildingManager](BuildingManager.md) (3), [StudentHousehold](StudentHousehold.md) (3), [BuildingType](BuildingType.md) (3), [MonetaryCheck](MonetaryCheck.md) (3), [NationalAccounts](NationalAccounts.md) (2), [Bank](Bank.md) (2), [Sectors](Sectors.md) (2)... and 6 more
 
 ## Sections
 
@@ -67,7 +67,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 18 | 2189 | **type** `public class HouseholdCheck` | Verifies the residents' books and the demolition log. |
+| 18 | 2193 | **type** `public class HouseholdCheck` | Verifies the residents' books and the demolition log. |
 | 22 | 6 | `static void check(String label, double actual, double expected)` |  |
 | 29 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 35 | 5 | `static double across(HouseholdBalance b, java.util.function.ToDoubleFunction<Household> perHousehold)` | One stock across every cell: per household times households. |
@@ -98,11 +98,11 @@
 | 1938 | 1 | `static double poorHomes(FamilyModel t)` |  |
 | 1940 | 5 | `static void close(String label, double actual, double expected, double within)` |  |
 
-### MONTHS OF COVER (UX20, docs/queue/UX20.md 7) (lines 1946-2206)
+### MONTHS OF COVER (UX20, docs/queue/UX20.md 7) (lines 1946-2210)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1949 | 57 | `static void monthsOfCover()` |  |
 | 2008 | 83 | `static void voucherBooks()` | HHS2. |
-| 2094 | 112 | `static void everyLedger()` | Every ledger is represented, even kinds that can be empty for the whole year of GroceryCheck. |
+| 2094 | 116 | `static void everyLedger()` | Every ledger is represented, even kinds that can be empty for the whole year of GroceryCheck. |
 

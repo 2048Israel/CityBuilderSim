@@ -718,17 +718,6 @@ public class HouseholdBalance {
     /** The board already settled on the ledgers. Never next month's bill. */
     BoardStrike settledBoard() { return boardStruck.get(); }
 
-    /** Optional per-cell statement detail. Keep the old cell array and its saved totals intact. */
-    java.util.Map<String, Household.Allocation> allocations() {
-        var out = new java.util.LinkedHashMap<String, Household.Allocation>();
-        for (Household c : cells) if (c.allocation != null) out.put(c.key(), c.allocation);
-        return out;
-    }
-
-    void restoreAllocations(java.util.Map<String, Household.Allocation> saved) {
-        for (Household c : cells) c.allocation = saved == null ? null : saved.get(c.key());
-    }
-
     /** The student's large finite treasury allowance is money too, and follows the city's unit. */
     public void setMoneyUnitSource(java.util.function.DoubleSupplier source){for(Household c:cells)if(c instanceof StudentHousehold s)s.setMoneyUnitSource(source);}
     private double rentBill(Household c,double pooled) {
