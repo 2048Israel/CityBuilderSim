@@ -1141,7 +1141,8 @@ public final class SaveCompatibilityCheck {
                 reopened.getLastSaveResult() != null && reopened.getLastSaveResult().whole()
                         && savedPairTokenMatches(files, 0) && liveAutosaveWords(reopened).isEmpty()
                         && rawHistoryKept(files, 0, history));
-        freshWriterHistoryChecks("ahead", save, history, map, reopened.prepareSaveForChecks(0, "SAVE1 clean ahead replacement"));
+        freshWriterHistoryChecks("ahead", save, history, map,
+                reopened.prepareSaveForChecks(0, "SAVE1 clean ahead replacement"), files);
     }
 
     /** Alternate timelines of one founding retain ownership while still requiring a complete matching pair. */
@@ -4078,24 +4079,144 @@ public final class SaveCompatibilityCheck {
 
     /** No load-time state may be needed to protect unsafe destination bytes at the first actual write. */
     private static void freshWriterHistoryChecks(String label, byte[] save, byte[] history, byte[] map, SaveWriter.Job clean) throws Exception {
+        freshWriterHistoryChecks(label, save, history, map, clean, null);
+    }
+
+    /** Only this explicit source witness permits an inherited origin to remain in its original authority. */
+    private static void freshWriterHistoryChecks(String label, byte[] save, byte[] history, byte[] map,
+                                                 SaveWriter.Job clean, GameFiles originSource) throws Exception {
+        Map<String, OriginWitness> inherited = new java.util.LinkedHashMap<>();
+        Map<Path, byte[]> sourceBytes = new java.util.LinkedHashMap<>();
+        Map<Path, String> sourceOriginals = originSource == null ? Map.of() : originalHashes(originSource);
+        SavedTimeline.Loaded loaded = clean.data().writeSession().loaded;
+        if (originSource != null) {
+            for (int slot : List.of(0, 10))
+                for (Path path : List.of(originSource.saveFile(slot), originSource.historyFile(slot), originSource.mapFile(slot)))
+                    sourceBytes.put(path, Files.readAllBytes(path));
+            for (Path path : sourceOriginals.keySet()) sourceBytes.put(path, Files.readAllBytes(path));
+            for (SavedTimeline.Origin origin : Arrays.asList(clean.data().writeSession().sourceOrigin(), clean.data().getHistoryOrigin())) {
+                if (origin == null || origin.inMemory() || !origin.materialized()) continue;
+                Path path = originSource.historyFile(0).resolveSibling(originSource.historyFile(0).getFileName()
+                        + ".history-origin." + origin.snapshotHash + ".original");
+                inherited.put(origin.snapshotHash, new OriginWitness(SavedHistory.Reference.capture(path, false), Files.readAllBytes(path)));
+            }
+            check(label + " inherited origin premise retains actual source originals and the exact loaded parent",
+                    loaded != null && loaded.cityHash() != null && !inherited.isEmpty()
+                            && originSourceUnchanged(originSource, sourceBytes, sourceOriginals));
+        }
         GameFiles files = GameFiles.scratch("SAVE1-fresh-writer-" + label);
         Files.createDirectories(files.savesDirectory());
         Files.write(files.saveFile(0), save); Files.write(files.historyFile(0), history); Files.write(files.mapFile(0), map);
         GameFiles fresh = new GameFiles(files.getDirectory(), files.getDirectory().resolveSibling("no-legacy"));
         SaveWriter.Job first = new SaveWriter.Job(fresh, 0, clean.data(), clean.history(), clean.map());
+        boolean firstWhole = quiet(first::write).whole();
+        boolean firstRaw = rawHistoryKept(files, 0, history) && rawOriginalCount(files) == 1;
+        boolean firstOrigins = nativeOriginalsExact(files, Map.of(), Map.of(0, first.data()),
+                originSource == null ? Map.of() : Map.of(0, first), inherited);
+        boolean firstBackup = noBackupBundle(files, 0), firstPair = savedPairTokenMatches(files, 0);
+        if (!(firstWhole && firstRaw && firstOrigins && firstBackup && firstPair))
+            System.out.println("     fresh writer first: whole=" + firstWhole + ", raw bytes/count=" + firstRaw
+                    + ", origin duty=" + firstOrigins + ", no backup=" + firstBackup + ", pair=" + firstPair);
         check(label + " first write through a fresh GameFiles preserves the exact raw history beside the slot before replacement",
-                quiet(first::write).whole() && rawHistoryKept(files, 0, history) && rawOriginalCount(files) == 1
-                        && nativeOriginalsExact(files, Map.of(0, first.data()))
-                        && noBackupBundle(files, 0) && savedPairTokenMatches(files, 0));
+                firstWhole && firstRaw && firstOrigins && firstBackup && firstPair);
+        if (originSource != null) {
+            check(label + " first publication and actual reopen retain every submitted figure, full history, map and loaded cutoff",
+                    freshWriterPair(files, first, loaded, inherited));
+            check(label + " first publication and reopen leave every source pair and original byte unchanged",
+                    originSourceUnchanged(originSource, sourceBytes, sourceOriginals));
+        }
         Map<Path, String> firstOriginals = originalHashes(files);
         GameFiles another = new GameFiles(files.getDirectory(), files.getDirectory().resolveSibling("no-legacy"));
         SaveWriter.Job second = new SaveWriter.Job(another, 0, clean.data(), clean.history(), clean.map());
+        boolean secondWhole = quiet(second::write).whole();
+        boolean secondRaw = rawHistoryKept(files, 0, history) && rawOriginalCount(files) == 1;
+        boolean immutableOriginals = firstOriginals.equals(originalHashes(files));
+        boolean secondOrigins = nativeOriginalsExact(files, Map.of(), Map.of(0, second.data()),
+                originSource == null ? Map.of() : Map.of(0, second), inherited);
+        boolean secondPair = !first.data().getSavePairToken().equals(second.data().getSavePairToken()) && savedPairTokenMatches(files, 0);
+        if (!(secondWhole && secondRaw && immutableOriginals && secondOrigins && secondPair))
+            System.out.println("     fresh writer later: whole=" + secondWhole + ", raw bytes/count=" + secondRaw
+                    + ", immutable originals=" + immutableOriginals + ", origin duty=" + secondOrigins + ", new pair=" + secondPair);
         check(label + " later writes through another fresh instance keep the one immutable raw history archive",
-                quiet(second::write).whole() && rawHistoryKept(files, 0, history) && rawOriginalCount(files) == 1
-                        && firstOriginals.equals(originalHashes(files))
-                        && nativeOriginalsExact(files, Map.of(0, first.data()))
-                        && !first.data().getSavePairToken().equals(second.data().getSavePairToken())
-                        && savedPairTokenMatches(files, 0));
+                secondWhole && secondRaw && immutableOriginals && secondOrigins && secondPair);
+        if (originSource != null) {
+            check(label + " later publication and actual reopen retain every submitted figure, full history, map and loaded cutoff",
+                    freshWriterPair(files, second, loaded, inherited)
+                            && first.data().getTimelineId().equals(second.data().getTimelineId())
+                            && first.data().getTimelineAncestors().equals(second.data().getTimelineAncestors()));
+            check(label + " later publication and reopen keep source bytes and the one destination raw archive immutable",
+                    originSourceUnchanged(originSource, sourceBytes, sourceOriginals)
+                            && firstOriginals.equals(originalHashes(files))
+                            && rawHistoryKept(files, 0, history) && rawOriginalCount(files) == 1);
+        }
+    }
+
+    private record OriginWitness(SavedHistory.Reference reference, byte[] bytes) {
+        boolean covers(SavedTimeline.Origin origin, SaveWriter.Job incoming) throws Exception {
+            if (origin == null || origin.inMemory() || !origin.materialized() || incoming.data().writeSession().loaded == null
+                    || !origin.snapshotHash.equals(reference.hash) || !origin.snapshotHash.equals(hash(bytes))
+                    || !exactFile(reference.path, bytes) || !reference.metadata.endsAt(origin.throughMonth)
+                    || !java.util.Objects.equals(origin.cityId, reference.metadata.cityId)
+                    || !java.util.Objects.equals(origin.timelineId, reference.metadata.timelineId)) return false;
+            origin.resolved(reference, incoming.data());
+            return origin.snapshotHash.equals(nativeHistoryHash(reference.load()))
+                    && new SavedHistory.Coverage(SavedTimeline.context(incoming.data()), incoming.history(),
+                            incoming.data().writeSession().loaded).covers(reference);
+        }
+    }
+
+    private static boolean originSourceUnchanged(GameFiles source, Map<Path, byte[]> bytes, Map<Path, String> originals) throws Exception {
+        if (!originals.equals(originalHashes(source))) return false;
+        for (var entry : bytes.entrySet()) if (!exactFile(entry.getKey(), entry.getValue())) return false;
+        return true;
+    }
+
+    /** Compare the complete payload; independently prove each write/load metadata adjustment. */
+    private static boolean freshWriterPair(GameFiles files, SaveWriter.Job submitted, SavedTimeline.Loaded parent,
+                                           Map<String, OriginWitness> inherited) throws Exception {
+        var gson = new com.google.gson.Gson();
+        byte[] cityBytes = Files.readAllBytes(files.saveFile(0)), historyBytes = Files.readAllBytes(files.historyFile(0));
+        byte[] mapBytes = Files.readAllBytes(files.mapFile(0));
+        DataSave city = gson.fromJson(new String(cityBytes, StandardCharsets.UTF_8), DataSave.class);
+        HistorySave history = gson.fromJson(new String(historyBytes, StandardCharsets.UTF_8), HistorySave.class);
+        boolean payload = object(cityBytes).equals(gson.toJsonTree(submitted.data()))
+                && nativeHistoryHash(history).equals(nativeHistoryHash(submitted.history())) && Arrays.equals(mapBytes, submitted.map());
+        boolean identity = parent != null && parent.equals(submitted.data().writeSession().loaded)
+                && SaveFileCheck.loadedChild(parent, city) && SavedTimeline.context(city).equals(SavedTimeline.context(submitted.data()))
+                && SavedHistory.owned(city, history) && city.getSavePairToken() != null
+                && city.getSavePairToken().equals(history.getSavePairToken())
+                && city.getTimelineAncestors().equals(history.getTimelineAncestors())
+                && history.writeProblem(city.getMonth()) == null && history.endsAt(city.getMonth())
+                && !SavedHistory.aheadOf(city.getMonth(), history);
+        Game reopened = new Game(new GameFiles(files.getDirectory(), files.getDirectory().resolveSibling("no-legacy")));
+        quiet(() -> { reopened.loadGameSave(0); return null; });
+        DataSave read = reopened.prepareSaveForChecks(0, city.getSlotName()).data();
+        SavedTimeline.Origin origin = city.getHistoryOrigin(), readOrigin = read.getHistoryOrigin();
+        boolean retained = gson.toJson(origin).equals(gson.toJson(readOrigin))
+                && (readOrigin == null || readOrigin.materialized() && readOrigin.snapshotHash.equals(nativeHistoryHash(readOrigin.load())));
+        OriginWitness witness = origin == null ? null : inherited.get(origin.snapshotHash);
+        boolean redundantCleared = origin != null && readOrigin == null && witness != null
+                && witness.covers(submitted.data().getHistoryOrigin(), submitted);
+        JsonObject readPayload = gson.toJsonTree(read).getAsJsonObject(), expected = object(cityBytes);
+        // Snapshot creation gives the check's Job a new timestamp/token; the physical load context is proved below.
+        readPayload.add("savedAt", expected.get("savedAt")); readPayload.add("savePairToken", expected.get("savePairToken"));
+        if (redundantCleared) readPayload.add("historyOrigin", expected.get("historyOrigin"));
+        SavedTimeline.Loaded loaded = read.writeSession().loaded;
+        boolean reload = reopened.getLoadFailure() == null && expected.equals(readPayload) && (retained || redundantCleared)
+                && SavedTimeline.context(city).equals(SavedTimeline.context(reopened.liveSaveForChecks()))
+                && loaded != null && loaded.city().equals(SavedTimeline.context(city)) && loaded.cityHash().equals(hash(cityBytes))
+                && nativeHistoryHash(history).equals(nativeHistoryHash(reopened.getHistorySave()))
+                && Arrays.equals(mapBytes, quiet(() -> reopened.getCityMap().writeSidecar(reopened.getMonth())));
+        boolean unchanged = exactFile(files.saveFile(0), cityBytes) && exactFile(files.historyFile(0), historyBytes)
+                && exactFile(files.mapFile(0), mapBytes);
+        if (!(payload && identity && reload && unchanged))
+            System.out.println("     fresh writer pair: submitted payload=" + payload + ", loaded child/cutoff=" + identity
+                    + ", actual reopen=" + reload + ", retained origin=" + retained + ", proved redundant origin=" + redundantCleared
+                    + ", read-only bytes=" + unchanged + ", full city=" + expected.equals(readPayload)
+                    + ", owner/token/context=" + SavedTimeline.context(city).equals(SavedTimeline.context(reopened.liveSaveForChecks()))
+                    + ", full history=" + nativeHistoryHash(history).equals(nativeHistoryHash(reopened.getHistorySave()))
+                    + ", load failure=" + reopened.getLoadFailure());
+        return payload && identity && reload && unchanged;
     }
 
     private static boolean rawHistoryKept(GameFiles files, int slot, byte[] history) throws Exception {
@@ -5229,6 +5350,12 @@ public final class SaveCompatibilityCheck {
     }
 
     private static boolean nativeOriginalsExact(GameFiles files, Map<Path, String> baseline, Map<Integer, DataSave> sources) throws Exception {
+        return nativeOriginalsExact(files, baseline, sources, Map.of(), Map.of());
+    }
+
+    /** An explicit actual-history witness can discharge only an inherited origin's redundant local-copy duty. */
+    private static boolean nativeOriginalsExact(GameFiles files, Map<Path, String> baseline, Map<Integer, DataSave> sources,
+                                                Map<Integer, SaveWriter.Job> continuations, Map<String, OriginWitness> inherited) throws Exception {
         Map<Path, String> expected = new java.util.LinkedHashMap<>();
         baseline.forEach((path, hash) -> {
             if (path.getFileName().toString().contains(".history-origin.")) expected.put(path, hash);
@@ -5238,6 +5365,9 @@ public final class SaveCompatibilityCheck {
             for (SavedTimeline.Origin origin : Arrays.asList(source.getValue().writeSession().sourceOrigin(), source.getValue().getHistoryOrigin())) {
                 if (origin == null) continue;
                 if (!origin.snapshotHash.equals(nativeHistoryHash(origin.load()))) return false;
+                SaveWriter.Job incoming = continuations.get(source.getKey());
+                OriginWitness witness = inherited.get(origin.snapshotHash);
+                if (incoming != null && incoming.data() == source.getValue() && witness != null && witness.covers(origin, incoming)) continue;
                 expected.put(history.resolveSibling(history.getFileName() + ".history-origin." + origin.snapshotHash + ".original"), origin.snapshotHash);
             }
             for (SavedHistory.Reference interpreted : source.getValue().interpretedHistorySources()) {
