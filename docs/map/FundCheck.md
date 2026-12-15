@@ -1,6 +1,6 @@
-# FundCheck.java - 2,469 lines · 47 methods · 4 constants · harnesses
+# FundCheck.java - 2,705 lines · 56 methods · 4 constants · harnesses
 
-`ham/citybuildersim/FundCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FundCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > Proves the city's fund, the bank's rescue for its shares, the preferred a standing bank asks for, and the Insane founding (0.7.14). Not part of the game.
 > 
@@ -64,7 +64,7 @@
 >      at the step, pro rata - since 0.7.102 asked at the desk's bid (A21),
 > ... (41 more lines in the source)
 
-**Uses:** [TreasuryFund](TreasuryFund.md) (150), [Equity](Equity.md) (111), [Game](Game.md) (100), [Bank](Bank.md) (57), [Exchange](Exchange.md) (53), [OrderBook](OrderBook.md) (31), [PriceLevel](PriceLevel.md) (22), [Household](Household.md) (18), [Founding](Founding.md) (17), [ShortSellingCheck](ShortSellingCheck.md) (12), [MoneyAudit](MoneyAudit.md) (11), [HouseholdBalance](HouseholdBalance.md) (11), [FundLedger](FundLedger.md) (9), [GameFiles](GameFiles.md) (6), [PolicyPreview](PolicyPreview.md) (6), [LongTermBond](LongTermBond.md) (5), [CityLand](CityLand.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (4), [CityCalendar](CityCalendar.md) (4), [Sectors](Sectors.md) (4), [LandMarket](LandMarket.md) (4), [CorporateBond](CorporateBond.md) (3), [BondMarket](BondMarket.md) (3), [LandManager](LandManager.md) (3), [TreasuryLine](TreasuryLine.md) (3), [CentralBank](CentralBank.md) (2), [JobType](JobType.md) (2), [FundView](FundView.md) (2), [NationalAccounts](NationalAccounts.md) (2), [WorldEconomy](WorldEconomy.md) (2)... and 6 more
+**Uses:** [TreasuryFund](TreasuryFund.md) (155), [Equity](Equity.md) (137), [Game](Game.md) (111), [Bank](Bank.md) (73), [Exchange](Exchange.md) (56), [OrderBook](OrderBook.md) (31), [PriceLevel](PriceLevel.md) (22), [Household](Household.md) (18), [Founding](Founding.md) (17), [MoneyAudit](MoneyAudit.md) (15), [ShortSellingCheck](ShortSellingCheck.md) (12), [HouseholdBalance](HouseholdBalance.md) (11), [FundLedger](FundLedger.md) (9), [GovernmentView](GovernmentView.md) (8), [Notice](Notice.md) (7), [GameFiles](GameFiles.md) (6), [CityCalendar](CityCalendar.md) (6), [LongTermBond](LongTermBond.md) (6), [PolicyPreview](PolicyPreview.md) (6), [Inbox](Inbox.md) (5), [CityLand](CityLand.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (4), [Sectors](Sectors.md) (4), [LandMarket](LandMarket.md) (4), [Alerts](Alerts.md) (3), [CorporateBond](CorporateBond.md) (3), [BondMarket](BondMarket.md) (3), [LandManager](LandManager.md) (3), [TreasuryLine](TreasuryLine.md) (3), [CentralBank](CentralBank.md) (2)... and 11 more
 
 **Used by (1):** [FundLedgerCheck](FundLedgerCheck.md)
 
@@ -76,31 +76,31 @@
 | 279 | 1. automatic |
 | 360 | 2. the button, and 3. dilution |
 | 484 | 4. the preferred |
-| 577 | 4b. what the city holds in its bank |
-| 735 | 5. the repayment |
-| 926 | 6. the offer |
-| 1024 | 7. the dial |
-| 1066 | 8. the rule |
-| 1235 | 8b. the city's mark (0.7.48, C4) |
-| 1301 | 9. the transfer |
-| 1344 | 9b. the withdrawal dial (0.7.48, C1) |
-| 1665 | 9c. the idle cash (RB1) |
-| 1775 | 9d. the idle cash after last month's toRaise (RB1-R) |
-| 1861 | 9e. a real run at the default dial (RB1-R) |
-| 2081 | 9f. the value after last month's toRaise (RB2) |
-| 2143 | 10. the hand |
-| 2276 | 11. the save |
-| 2333 | 12. Insane |
-| 2397 | 13. Insane, never borrowing (0.7.15) |
+| 594 | 4b. what the city holds in its bank |
+| 943 | 5. the repayment |
+| 1162 | 6. the offer |
+| 1260 | 7. the dial |
+| 1302 | 8. the rule |
+| 1471 | 8b. the city's mark (0.7.48, C4) |
+| 1537 | 9. the transfer |
+| 1580 | 9b. the withdrawal dial (0.7.48, C1) |
+| 1901 | 9c. the idle cash (RB1) |
+| 2011 | 9d. the idle cash after last month's toRaise (RB1-R) |
+| 2097 | 9e. a real run at the default dial (RB1-R) |
+| 2317 | 9f. the value after last month's toRaise (RB2) |
+| 2379 | 10. the hand |
+| 2512 | 11. the save |
+| 2569 | 12. Insane |
+| 2633 | 13. Insane, never borrowing (0.7.15) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
 | 154 | `FundCheck.FOUNDING_MONTHS` | `72` | The months the fixture town is played before it is saved: a stage of the founding, never a month picked because the town's path passes at it (PK1). |
-| 1778 | `FundCheck.BOND_ROOM_MARGIN` | `3` | How many times the bond room before the month 9d lifts the fund's first month's due (all of it short) to, so the room a month on, which may be over it by the month's new bonds, is still under the toRaise. |
-| 1869 | `FundCheck.MONTHS_9E` | `240` | How many months 9e plays: 240 is twenty years, 5 seconds; the counts (the cap sale in 230 months, the idle transfer in 90) would allow 120 with margin, and the longer run gives the fixed point more buybacks to be held... |
-| 1872 | `FundCheck.PROBE_MONTHS_9E` | `24` | How many months 9e's probe of a copy plays to see which company buys its own shares back (the one the fund is then placed in). |
+| 2014 | `FundCheck.BOND_ROOM_MARGIN` | `3` | How many times the bond room before the month 9d lifts the fund's first month's due (all of it short) to, so the room a month on, which may be over it by the month's new bonds, is still under the toRaise. |
+| 2105 | `FundCheck.MONTHS_9E` | `240` | How many months 9e plays: 240 is twenty years, 5 seconds; the counts (the cap sale in 230 months, the idle transfer in 90) would allow 120 with margin, and the longer run gives the fixed point more buybacks to be held... |
+| 2108 | `FundCheck.PROBE_MONTHS_9E` | `24` | How many months 9e's probe of a copy plays to see which company buys its own shares back (the one the fund is then placed in). |
 
 ## Fields (state)
 
@@ -116,7 +116,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 111 | 2359 | **type** `public class FundCheck` | Proves the city's fund, the bank's rescue for its shares, the preferred a standing bank asks for, and the Insane founding (0.7.14). |
+| 111 | 2595 | **type** `public class FundCheck` | Proves the city's fund, the bank's rescue for its shares, the preferred a standing bank asks for, and the Insane founding (0.7.14). |
 | 117 | 4 | `static void check(String label, boolean ok)` |  |
 | 122 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 132 | 4 | `static void quietly(Runnable r)` |  |
@@ -140,123 +140,132 @@
 |---:|---:|---|---|
 | 362 | 121 | `static void resolvedOnTheButton()` |  |
 
-### 4. the preferred (lines 484-576)
+### 4. the preferred (lines 484-593)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 486 | 90 | `static void thePreferred()` |  |
+| 486 | 107 | `static void thePreferred()` |  |
 
-### 4b. what the city holds in its bank (lines 577-734)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 580 | 5 | `static void quoteAt(Exchange x, double price)` | The bank's quote put at `price` between two presses: its book emptied, its last trade and its fair value there, so the quote and the city's mark are both `price` (FWR1). |
-| 587 | 6 | `static Game load(int slot)` | A loaded copy of a scratch slot, as the city is loaded (copy()). |
-| 604 | 130 | `static void theHoldingsInTheBank()` | 4b. |
-
-### 5. the repayment (lines 735-925)
+### 4b. what the city holds in its bank (lines 594-942)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 745 | 7 | `static void handSavingsToTake(Game g, double amount)` | HOUSEHOLDS THAT WOULD TAKE THE WHOLE OFFERING THEMSELVES (FS13, 2026-11-20; PK1). |
-| 759 | 166 | `static void theRepayment()` | THE PREFERRED REPAID AT ITS THIRD ANNIVERSARY (Jerus: "Sell new shares to repay"): whole, at par with its unpaid dividends, from the bank's capital over its target and then an offering of new common to the public; the... |
+| 597 | 5 | `static void quoteAt(Exchange x, double price)` | The bank's quote put at `price` between two presses: its book emptied, its last trade and its fair value there, so the quote and the city's mark are both `price` (FWR1). |
+| 604 | 6 | `static Game load(int slot)` | A loaded copy of a scratch slot, as the city is loaded (copy()). |
+| 615 | 5 | `static double warrantsByHand(Game g, double price)` | The city's warrants on its bank worked out here, apart from Bank's code (REV-FWR1 8): every block still out a Black-Scholes call on the share at `price`, no dearer than the share, and Hull's dilution over the shares t... |
+| 622 | 10 | `static double callsByHand(Game g, double price)` | ...the calls alone, undiluted: what main's code marked the warrants at before FWR1. |
+| 634 | 4 | `static double fundByHand(Game g)` | What the fund holds, its warrants worked here (warrantsByHand()) and the rest at the city's marks: the value its transfer is struck on. |
+| 640 | 5 | `static double dueByHand(Game g, double value)` | A month's transfer at the fund's dial on a fund of `value`, worked here from the dials: the dial's share of what is invested and the larger of the dial and IDLE_TRANSFER_SHARE of the idle cash. |
+| 653 | 13 | `static void hisTest(Game g, String event, java.util.List<String> broken)` | HIS TEST AT ONE EVENT (Jerus, 2026-12-14; REV-FWR1 8): on the register as it stands, everything the city holds in its bank, its shares at the city's mark, its preferred at par and its warrants at the fund's mark, is w... |
+| 679 | 253 | `static void theHoldingsInTheBank()` | 4b. |
+| 934 | 1 | `static double fair4b()` | The most of the other owners' shares the warrants could ever take: M / (N + M) at M = WARRANT_MAX_SHARE x N. |
+| 937 | 5 | `static Notice standingWealth(Game g)` | The government's standing wealth letter (Inbox's), or null. |
 
-### 6. the offer (lines 926-1023)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 929 | 3 | `static void takeToHalfItsMinimumPlus(Bank bank, double lower)` | The bank taken to half its own minimum, as the move leaves it, and `lower` more. |
-| 938 | 14 | `static double startThatLeavesUnder(Game g, double lower)` | The `lower`, from the guess given, that a month leaves the bank standing and under its minimum (FS13, 2026-11-20): tried on reloads of `g` saved as it stands, each one taken to half its minimum plus the guess and play... |
-| 953 | 70 | `static void theOffer()` |  |
-
-### 7. the dial (lines 1024-1065)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1026 | 39 | `static void theDial()` |  |
-
-### 8. the rule (lines 1066-1234)
+### 5. the repayment (lines 943-1161)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1075 | 9 | `static void emptyTheDesk(Game g)` | THE DESK HOLDS NOTHING, CAUSED (FS13, 2026-11-20; PK1). |
-| 1090 | 15 | `static boolean handTheHouseholds(Game g, int c, double share)` | THE HOUSEHOLDS HOLD AT LEAST `share` OF A COMPANY, CAUSED (FS13, 2026-11-20; PK1): what they lack is taken from the desk's inventory and then from the world's, as holdings handed over whole - the cells' count a househ... |
-| 1106 | 128 | `static void theRule()` |  |
+| 949 | 12 | `static Game repaymentFixture(double par, boolean cityFifth, double ofTarget)` | Section 5's city with the par issued at its third anniversary: the city given a fifth of the common after it when `cityFifth`, and the bank's equity taken to `ofTarget` of its target. |
+| 963 | 5 | `static double sharesAfterOffering(Game twin, double amount, double savings)` | The bank's shares in issue after `twin` offers `amount` of new common alone, its households handed savings to take `savings`. |
+| 977 | 7 | `static void handSavingsToTake(Game g, double amount)` | HOUSEHOLDS THAT WOULD TAKE THE WHOLE OFFERING THEMSELVES (FS13, 2026-11-20; PK1). |
+| 991 | 170 | `static void theRepayment()` | THE PREFERRED REPAID AT ITS THIRD ANNIVERSARY (Jerus: "Sell new shares to repay"): whole, at par with its unpaid dividends, from the bank's capital over its target and then an offering of new common to the public; the... |
 
-### 8b. the city's mark (0.7.48, C4) (lines 1235-1300)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1237 | 63 | `static void theStaleMark()` |  |
-
-### 9. the transfer (lines 1301-1343)
+### 6. the offer (lines 1162-1259)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1308 | 5 | `static double placeablePayIn(Game g, double wanted)` | A pay-in the rule can place (RB1): `wanted` when the fund's cash with it is within the room its share bids and its bond bids have left (Exchange.fundShareRoom() and BondMarket.fundBondRoom(): none of the cash is idle,... |
-| 1314 | 29 | `static void theTransfer()` |  |
+| 1165 | 3 | `static void takeToHalfItsMinimumPlus(Bank bank, double lower)` | The bank taken to half its own minimum, as the move leaves it, and `lower` more. |
+| 1174 | 14 | `static double startThatLeavesUnder(Game g, double lower)` | The `lower`, from the guess given, that a month leaves the bank standing and under its minimum (FS13, 2026-11-20): tried on reloads of `g` saved as it stands, each one taken to half its minimum plus the guess and play... |
+| 1189 | 70 | `static void theOffer()` |  |
 
-### 9b. the withdrawal dial (0.7.48, C1) (lines 1344-1664)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1356 | 18 | `static boolean giveTheDeskRoom(Game g, int[] companies)` | THE DESK'S ROOM TO BUY EVERY SHARE OF A COMPANY THAT IS NOT ITS OWN, CAUSED (FS13, 2026-11-20; PK1). |
-| 1383 | 33 | `static int[] holdTwoAndARescueBook(Game g)` | A FUND HOLDING TWO COMPANIES ON ITS MARKET BOOK AND A RESCUE BOOK SIX TIMES THAT, WITH NO CASH: each company's households hand it 5% of the company (a fixture of a holding, not a trade, as section 8's band) and the ba... |
-| 1418 | 7 | `static void withdrawalRoom(Game g, int[] companies, String when)` | Print the native gates, so a missing bid cannot be mistaken for a cash shortage. |
-| 1427 | 3 | `static double splitUnit(Game g, int c)` | The factor the step's split or consolidation left on a company's count of shares (Exchange.getSplit()), 1 when it had none: what a count read before the step is multiplied by to be read after it. |
-| 1432 | 3 | `static double soldOrAsked(Game g, int c, double before)` | What the rule has on a company's book or sold off it since `before` shares: the step's sale, filled or resting. |
-| 1444 | 61 | `static void whatItEarns()` | WHAT IT EARNS (UX22, docs/queue/UX22.md, "Two model changes"): the fund's second withdrawal rule pays the treasury the month's dividends and coupons, so it never draws down. |
-| 1506 | 158 | `static void theWithdrawal()` |  |
-
-### 9c. the idle cash (RB1) (lines 1665-1774)
+### 7. the dial (lines 1260-1301)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1673 | 101 | `static void theIdleCash()` | THE CASH PAST THE ROOM ITS CAPS LEAVE (RB1). |
+| 1262 | 39 | `static void theDial()` |  |
 
-### 9d. the idle cash after last month's toRaise (RB1-R) (lines 1775-1860)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1787 | 73 | `static void theIdleCashAfterToRaise()` | THE CASH THE TOP OF THE MONTH PAYS LAST MONTH'S toRaise FROM IS NOT IDLE (RB1-R). |
-
-### 9e. a real run at the default dial (RB1-R) (lines 1861-2080)
+### 8. the rule (lines 1302-1470)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1875 | 6 | `static double unencumberedShares(HouseholdBalance balance, int company)` | Actual free units: a cell's per-household shares less its tagged subset, times its positive count. |
-| 1883 | 25 | `static boolean causeFreeSecuredDonor(Game g, int company, double take)` | A paired opening secured claim, leaving enough genuinely free units for the measured gift. |
-| 1909 | 6 | `static boolean sameBits(double[] before, double[] after)` |  |
-| 1928 | 152 | `static void theRealRun()` | A REAL RUN AT THE DEFAULT DIAL: THE CAP SALE AND THE IDLE TRANSFER FIRE, AND NO HOLDING PASSES THE FIXED POINT (RB1-R). |
+| 1311 | 9 | `static void emptyTheDesk(Game g)` | THE DESK HOLDS NOTHING, CAUSED (FS13, 2026-11-20; PK1). |
+| 1326 | 15 | `static boolean handTheHouseholds(Game g, int c, double share)` | THE HOUSEHOLDS HOLD AT LEAST `share` OF A COMPANY, CAUSED (FS13, 2026-11-20; PK1): what they lack is taken from the desk's inventory and then from the world's, as holdings handed over whole - the cells' count a househ... |
+| 1342 | 128 | `static void theRule()` |  |
 
-### 9f. the value after last month's toRaise (RB2) (lines 2081-2142)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2083 | 59 | `static void theValueAfterToRaise()` |  |
-
-### 10. the hand (lines 2143-2275)
+### 8b. the city's mark (0.7.48, C4) (lines 1471-1536)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2146 | 21 | `static Game handCity(String label)` | A fixed issuer with opening capital, listed natively before the hand's interval (FS13H). |
-| 2168 | 107 | `static void theHand()` |  |
+| 1473 | 63 | `static void theStaleMark()` |  |
 
-### 11. the save (lines 2276-2332)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2278 | 54 | `static void theSave()` |  |
-
-### 12. Insane (lines 2333-2396)
+### 9. the transfer (lines 1537-1579)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2335 | 61 | `static void insane()` |  |
+| 1544 | 5 | `static double placeablePayIn(Game g, double wanted)` | A pay-in the rule can place (RB1): `wanted` when the fund's cash with it is within the room its share bids and its bond bids have left (Exchange.fundShareRoom() and BondMarket.fundBondRoom(): none of the cash is idle,... |
+| 1550 | 29 | `static void theTransfer()` |  |
 
-### 13. Insane, never borrowing (0.7.15) (lines 2397-2469)
+### 9b. the withdrawal dial (0.7.48, C1) (lines 1580-1900)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2407 | 62 | `static void insaneOnAdvances()` | Jerus, asked whether play should work before the city borrows: "Play works from day one. |
+| 1592 | 18 | `static boolean giveTheDeskRoom(Game g, int[] companies)` | THE DESK'S ROOM TO BUY EVERY SHARE OF A COMPANY THAT IS NOT ITS OWN, CAUSED (FS13, 2026-11-20; PK1). |
+| 1619 | 33 | `static int[] holdTwoAndARescueBook(Game g)` | A FUND HOLDING TWO COMPANIES ON ITS MARKET BOOK AND A RESCUE BOOK SIX TIMES THAT, WITH NO CASH: each company's households hand it 5% of the company (a fixture of a holding, not a trade, as section 8's band) and the ba... |
+| 1654 | 7 | `static void withdrawalRoom(Game g, int[] companies, String when)` | Print the native gates, so a missing bid cannot be mistaken for a cash shortage. |
+| 1663 | 3 | `static double splitUnit(Game g, int c)` | The factor the step's split or consolidation left on a company's count of shares (Exchange.getSplit()), 1 when it had none: what a count read before the step is multiplied by to be read after it. |
+| 1668 | 3 | `static double soldOrAsked(Game g, int c, double before)` | What the rule has on a company's book or sold off it since `before` shares: the step's sale, filled or resting. |
+| 1680 | 61 | `static void whatItEarns()` | WHAT IT EARNS (UX22, docs/queue/UX22.md, "Two model changes"): the fund's second withdrawal rule pays the treasury the month's dividends and coupons, so it never draws down. |
+| 1742 | 158 | `static void theWithdrawal()` |  |
+
+### 9c. the idle cash (RB1) (lines 1901-2010)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1909 | 101 | `static void theIdleCash()` | THE CASH PAST THE ROOM ITS CAPS LEAVE (RB1). |
+
+### 9d. the idle cash after last month's toRaise (RB1-R) (lines 2011-2096)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2023 | 73 | `static void theIdleCashAfterToRaise()` | THE CASH THE TOP OF THE MONTH PAYS LAST MONTH'S toRaise FROM IS NOT IDLE (RB1-R). |
+
+### 9e. a real run at the default dial (RB1-R) (lines 2097-2316)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2111 | 6 | `static double unencumberedShares(HouseholdBalance balance, int company)` | Actual free units: a cell's per-household shares less its tagged subset, times its positive count. |
+| 2119 | 25 | `static boolean causeFreeSecuredDonor(Game g, int company, double take)` | A paired opening secured claim, leaving enough genuinely free units for the measured gift. |
+| 2145 | 6 | `static boolean sameBits(double[] before, double[] after)` |  |
+| 2164 | 152 | `static void theRealRun()` | A REAL RUN AT THE DEFAULT DIAL: THE CAP SALE AND THE IDLE TRANSFER FIRE, AND NO HOLDING PASSES THE FIXED POINT (RB1-R). |
+
+### 9f. the value after last month's toRaise (RB2) (lines 2317-2378)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2319 | 59 | `static void theValueAfterToRaise()` |  |
+
+### 10. the hand (lines 2379-2511)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2382 | 21 | `static Game handCity(String label)` | A fixed issuer with opening capital, listed natively before the hand's interval (FS13H). |
+| 2404 | 107 | `static void theHand()` |  |
+
+### 11. the save (lines 2512-2568)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2514 | 54 | `static void theSave()` |  |
+
+### 12. Insane (lines 2569-2632)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2571 | 61 | `static void insane()` |  |
+
+### 13. Insane, never borrowing (0.7.15) (lines 2633-2705)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2643 | 62 | `static void insaneOnAdvances()` | Jerus, asked whether play should work before the city borrows: "Play works from day one. |
 

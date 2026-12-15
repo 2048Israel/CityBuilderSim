@@ -1,4 +1,4 @@
-# OrderBook.java - 552 lines · 58 methods · 1 constants · model
+# OrderBook.java - 568 lines · 60 methods · 1 constants · model
 
 `ham/citybuildersim/OrderBook.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -107,7 +107,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 57 | 496 | **type** `public class OrderBook implements Cloneable` | A limit-order book for one instrument: buy and sell orders from named participants, each a price and a quantity, matched by price-time priority. |
+| 57 | 512 | **type** `public class OrderBook implements Cloneable` | A limit-order book for one instrument: buy and sell orders from named participants, each a price and a quantity, matched by price-time priority. |
 | 60 | 1 | **type** `public enum Side` | Which side of the book an order is on. |
 | 79 | 1 | `public void setDust(double dust)` | Sets what this book reads as dust: see above. |
 | 82 | 1 | `public double getDust()` | What this book reads as dust. |
@@ -158,7 +158,7 @@
 | 427 | 4 | `public void clear()` | Drops every order, uncounted: an instrument that has gone. |
 | 433 | 5 | `public void startMonth()` | Opens the month's record. |
 
-### reading (lines 439-552)
+### reading (lines 439-568)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -172,19 +172,21 @@
 | 480 | 5 | `public double resting(String who, Side side)` | What this participant has resting on one side. |
 | 487 | 1 | `public double lastPrice()` | The price of the last trade, or NaN before the first. |
 | 489 | 1 | `public int lastTradeMonth()` | The month of the last trade, or -1 before the first. |
-| 492 | 1 | `public double postedBuy()` | This month: quantity posted to buy and to sell, and what of it filled. |
-| 493 | 1 | `public double postedSell()` |  |
-| 494 | 1 | `public double filledBuy()` |  |
-| 495 | 1 | `public double filledSell()` |  |
-| 497 | 1 | `public double volume()` | This month's volume in units and its value. |
-| 498 | 1 | `public double turnover()` |  |
-| 499 | 1 | `public int trades()` |  |
-| 501 | 1 | `public int sellsPosted()` | Sell orders posted this month, and those withdrawn at the close still unfilled in whole or part - the sellers who waited - with what they still had to sell. |
-| 502 | 1 | `public int sellsWaited()` |  |
-| 503 | 1 | `public double sellQuantityWaited()` |  |
-| 504 | 1 | `public int buysPosted()` |  |
-| 505 | 1 | `public int buysWaited()` |  |
-| 513 | 8 | `public void split(double k)` | A split (k > 1) or a consolidation (k < 1) of the instrument (0.7.12 round 2, the shares): every quantity resting and the month's in units times k, every price and the last one over it. |
-| 523 | 3 | `public void seedLastPrice(double price)` | Opens a book with a price already on it: a save from before the book, whose dealer's last quote is where the market opens (Exchange.restore()). |
-| 533 | 19 | `public void redenominate(double scale, boolean pricePerUnitOfMoney)` | The book in a reformed currency: for an instrument whose unit is money (a bond's face, pricePerUnitOfMoney) every quantity and the month's volumes times the scale and no price; for one whose unit is not (a share) ever... |
+| 492 | 1 | `void setLastTradeMonthForCheck(int month)` | The month of the last trade set by hand, for a harness: a quote that has grown stale (FundCheck 4b, REV-FWR1 1). |
+| 495 | 1 | `public double postedBuy()` | This month: quantity posted to buy and to sell, and what of it filled. |
+| 496 | 1 | `public double postedSell()` |  |
+| 497 | 1 | `public double filledBuy()` |  |
+| 498 | 1 | `public double filledSell()` |  |
+| 500 | 1 | `public double volume()` | This month's volume in units and its value. |
+| 501 | 1 | `public double turnover()` |  |
+| 502 | 1 | `public int trades()` |  |
+| 504 | 1 | `public int sellsPosted()` | Sell orders posted this month, and those withdrawn at the close still unfilled in whole or part - the sellers who waited - with what they still had to sell. |
+| 505 | 1 | `public int sellsWaited()` |  |
+| 506 | 1 | `public double sellQuantityWaited()` |  |
+| 507 | 1 | `public int buysPosted()` |  |
+| 508 | 1 | `public int buysWaited()` |  |
+| 516 | 8 | `public void split(double k)` | A split (k > 1) or a consolidation (k < 1) of the instrument (0.7.12 round 2, the shares): every quantity resting and the month's in units times k, every price and the last one over it. |
+| 531 | 6 | `public void reprice(double f)` | Every price on the book and the last one times `f`, the counts as they are: a share diluted by new shares issued for nothing in (Exchange.diluteFor(), REV-FWR1 3). |
+| 539 | 3 | `public void seedLastPrice(double price)` | Opens a book with a price already on it: a save from before the book, whose dealer's last quote is where the market opens (Exchange.restore()). |
+| 549 | 19 | `public void redenominate(double scale, boolean pricePerUnitOfMoney)` | The book in a reformed currency: for an instrument whose unit is money (a bond's face, pricePerUnitOfMoney) every quantity and the month's volumes times the scale and no price; for one whose unit is not (a share) ever... |
 

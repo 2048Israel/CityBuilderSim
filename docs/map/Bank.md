@@ -1,6 +1,6 @@
-# Bank.java - 7,836 lines · 573 methods · 85 constants · model
+# Bank.java - 7,875 lines · 574 methods · 85 constants · model
 
-`ham/citybuildersim/Bank.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Bank.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > The city's commercial bank: every loan in it, and every default.
 > 
@@ -88,123 +88,123 @@
 | 1743 | THE TRADING DESK |
 | 1821 | · the desk held to its capital (0.7.8) |
 | 2465 | THE CITY'S CAPITAL (0.7.14): A RESOLUTION, AND THE PREFERRED |
-| 3168 | · the flows |
-| 3310 | THE CITY'S PAPER CHANGES HANDS (0.7.1) |
-| 3695 | FEES (0.7.7) |
-| 3770 | THE FUNDING SIDE |
-| 4197 | · · SPLIT THREE WAYS, NOT TWO, AND IT USED TO LOSE MONEY. |
-| 4246 | WHAT TO PAY SAVERS: A DECISION, NOT A CONSTANT. |
-| 4396 | THE THREE STATEMENTS |
-| 4508 | · tax |
-| 4633 | · LAST MONTH, KEPT ON PURPOSE |
-| 4786 | THE BANK AS A BUSINESS WITH ITS CAPITAL (0.7.8) |
-| 4865 | · the allowance |
-| 5144 | · what it holds |
-| 5286 | · the leverage ratio (0.7.11, round 2) |
-| 5370 | · what it does with profit |
-| 5409 | · the capital plan (BKH1) |
-| 5574 | · its own shares |
-| 5740 | · what it lends |
-| 5899 | · the save |
-| 6114 | · reading |
-| 6141 | THE BRANCHES, BY THEIR CUSTOMERS (0.7.19) |
-| 6409 | · a branch whose fees do not cover it is closed (0.7.19) |
-| 6886 | WHAT THE BANK TAB READS (0.7.9) |
-| 6918 | · the interest, by who paid it |
-| 6955 | · what moved it between two presses |
-| 6992 | · its year of statements |
-| 7215 | · its balance sheet (0.7.13) |
-| 7310 | · when the lines do not add up (BI1, 2026-11-20) |
-| 7435 | · its rates, in a ladder |
-| 7488 | · in words |
-| 7560 | · what its book weighs |
-| 7603 | · its funding |
-| 7635 | · another branch |
-| 7649 | · how its equity moved |
-| 7718 | · its equity, in two parts |
+| 3207 | · the flows |
+| 3349 | THE CITY'S PAPER CHANGES HANDS (0.7.1) |
+| 3734 | FEES (0.7.7) |
+| 3809 | THE FUNDING SIDE |
+| 4236 | · · SPLIT THREE WAYS, NOT TWO, AND IT USED TO LOSE MONEY. |
+| 4285 | WHAT TO PAY SAVERS: A DECISION, NOT A CONSTANT. |
+| 4435 | THE THREE STATEMENTS |
+| 4547 | · tax |
+| 4672 | · LAST MONTH, KEPT ON PURPOSE |
+| 4825 | THE BANK AS A BUSINESS WITH ITS CAPITAL (0.7.8) |
+| 4904 | · the allowance |
+| 5183 | · what it holds |
+| 5325 | · the leverage ratio (0.7.11, round 2) |
+| 5409 | · what it does with profit |
+| 5448 | · the capital plan (BKH1) |
+| 5613 | · its own shares |
+| 5779 | · what it lends |
+| 5938 | · the save |
+| 6153 | · reading |
+| 6180 | THE BRANCHES, BY THEIR CUSTOMERS (0.7.19) |
+| 6448 | · a branch whose fees do not cover it is closed (0.7.19) |
+| 6925 | WHAT THE BANK TAB READS (0.7.9) |
+| 6957 | · the interest, by who paid it |
+| 6994 | · what moved it between two presses |
+| 7031 | · its year of statements |
+| 7254 | · its balance sheet (0.7.13) |
+| 7349 | · when the lines do not add up (BI1, 2026-11-20) |
+| 7474 | · its rates, in a ladder |
+| 7527 | · in words |
+| 7599 | · what its book weighs |
+| 7642 | · its funding |
+| 7674 | · another branch |
+| 7688 | · how its equity moved |
+| 7757 | · its equity, in two parts |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 5379 | `Bank.Payout.NO_BANK` |  |
-| 5379 | `Bank.Payout.FAILED` |  |
-| 5379 | `Bank.Payout.UNDER_MINIMUM` |  |
-| 5379 | `Bank.Payout.REBUILDING` |  |
-| 5379 | `Bank.Payout.PAYING` |  |
-| 5379 | `Bank.Payout.RETURNING` |  |
-| 7005 | `Bank.Line.INTEREST` |  |
-| 7005 | `Bank.Line.FROM_BUSINESSES` |  |
-| 7005 | `Bank.Line.FROM_HOUSEHOLDS` |  |
-| 7005 | `Bank.Line.FROM_CITY` |  |
-| 7005 | `Bank.Line.FROM_CARRY` |  |
-| 7005 | `Bank.Line.FROM_RESERVES` |  |
-| 7005 | `Bank.Line.DISCOUNT` |  |
-| 7006 | `Bank.Line.SAVERS` |  |
-| 7006 | `Bank.Line.WINDOW` |  |
-| 7006 | `Bank.Line.NET_INTEREST` |  |
-| 7007 | `Bank.Line.FEES` |  |
-| 7007 | `Bank.Line.ACCOUNT_FEES` |  |
-| 7007 | `Bank.Line.LOAN_FEES_PAID` |  |
-| 7007 | `Bank.Line.LOAN_FEES_OWED` |  |
-| 7008 | `Bank.Line.PROVISIONS` |  |
-| 7008 | `Bank.Line.WRITE_OFFS` |  |
-| 7008 | `Bank.Line.TRADING` |  |
-| 7008 | `Bank.Line.PAPER_GAINS` |  |
-| 7008 | `Bank.Line.REVENUE` |  |
-| 7009 | `Bank.Line.COSTS` |  |
-| 7009 | `Bank.Line.PAYROLL` |  |
-| 7009 | `Bank.Line.UPKEEP` |  |
-| 7009 | `Bank.Line.PRE_TAX` |  |
-| 7009 | `Bank.Line.TAX` |  |
-| 7009 | `Bank.Line.NET` |  |
-| 7010 | `Bank.Line.DIVIDENDS` |  |
-| 7010 | `Bank.Line.BUYBACKS` |  |
-| 7010 | `Bank.Line.ISSUED` |  |
-| 7010 | `Bank.Line.RETAINED` |  |
-| 7011 | `Bank.Line.BOOK` |  |
-| 7011 | `Bank.Line.EQUITY` |  |
-| 7013 | `Bank.Line.FROM_BONDS` | 0.7.12's: the coupons on its bonds, its underwriting fees and its gains on bonds. |
-| 7013 | `Bank.Line.UNDERWRITING` |  |
-| 7013 | `Bank.Line.BOND_GAINS` |  |
-| 7014 | `Bank.Line.WHOLESALE_ABROAD` |  |
-| 7016 | `Bank.Line.PACKAGE_GAINS` | LP1's: the gain on loans sold, the servicing it keeps of them, the interest it passes on and the losses their buyers bore. |
-| 7016 | `Bank.Line.SERVICING` |  |
-| 7016 | `Bank.Line.PASSED_INTEREST` |  |
-| 7016 | `Bank.Line.PASSED_LOSSES` |  |
-| 7231 | `Bank.Sheet.RESERVES` |  |
-| 7231 | `Bank.Sheet.BUSINESS_LOANS` |  |
-| 7231 | `Bank.Sheet.INTERIM` |  |
-| 7231 | `Bank.Sheet.MORTGAGES` |  |
-| 7231 | `Bank.Sheet.FAMILIES` |  |
-| 7231 | `Bank.Sheet.CARRY` |  |
-| 7231 | `Bank.Sheet.CITY_PAPER` |  |
-| 7231 | `Bank.Sheet.BONDS` |  |
-| 7231 | `Bank.Sheet.ALLOWANCE` |  |
-| 7231 | `Bank.Sheet.DESK` |  |
-| 7232 | `Bank.Sheet.ASSETS` |  |
-| 7233 | `Bank.Sheet.DEPOSIT_FUNDING` |  |
-| 7233 | `Bank.Sheet.WINDOW` |  |
-| 7233 | `Bank.Sheet.FOREIGN_DEPOSITS` |  |
-| 7233 | `Bank.Sheet.DESK_SHORT` |  |
-| 7233 | `Bank.Sheet.UNEARNED_DISCOUNT` |  |
-| 7234 | `Bank.Sheet.LIABILITIES` |  |
-| 7235 | `Bank.Sheet.EQUITY` |  |
-| 7236 | `Bank.Sheet.HOUSEHOLD_DEPOSITS` |  |
-| 7236 | `Bank.Sheet.SECTOR_DEPOSITS` |  |
-| 7237 | `Bank.Sheet.PAID_IN` |  |
-| 7237 | `Bank.Sheet.RETAINED` |  |
-| 7239 | `Bank.Sheet.PREFERRED` | The city's preferred at par (0.7.14): equity's third part, beside paid in and retained. |
-| 7240 | `Bank.Sheet.WHOLESALE_ABROAD` |  |
-| 7240 | `Bank.Sheet.WINDOW_INTEREST_DUE` |  |
-| 7563 | `Bank.Book.BUSINESSES` |  |
-| 7563 | `Bank.Book.CITY` |  |
-| 7563 | `Bank.Book.FAMILIES` |  |
-| 7563 | `Bank.Book.CARRY` |  |
-| 7563 | `Bank.Book.DESK` |  |
-| 7563 | `Bank.Book.MORTGAGES` |  |
-| 7563 | `Bank.Book.BONDS` |  |
-| 7563 | `Bank.Book.CONCENTRATION` |  |
+| 5418 | `Bank.Payout.NO_BANK` |  |
+| 5418 | `Bank.Payout.FAILED` |  |
+| 5418 | `Bank.Payout.UNDER_MINIMUM` |  |
+| 5418 | `Bank.Payout.REBUILDING` |  |
+| 5418 | `Bank.Payout.PAYING` |  |
+| 5418 | `Bank.Payout.RETURNING` |  |
+| 7044 | `Bank.Line.INTEREST` |  |
+| 7044 | `Bank.Line.FROM_BUSINESSES` |  |
+| 7044 | `Bank.Line.FROM_HOUSEHOLDS` |  |
+| 7044 | `Bank.Line.FROM_CITY` |  |
+| 7044 | `Bank.Line.FROM_CARRY` |  |
+| 7044 | `Bank.Line.FROM_RESERVES` |  |
+| 7044 | `Bank.Line.DISCOUNT` |  |
+| 7045 | `Bank.Line.SAVERS` |  |
+| 7045 | `Bank.Line.WINDOW` |  |
+| 7045 | `Bank.Line.NET_INTEREST` |  |
+| 7046 | `Bank.Line.FEES` |  |
+| 7046 | `Bank.Line.ACCOUNT_FEES` |  |
+| 7046 | `Bank.Line.LOAN_FEES_PAID` |  |
+| 7046 | `Bank.Line.LOAN_FEES_OWED` |  |
+| 7047 | `Bank.Line.PROVISIONS` |  |
+| 7047 | `Bank.Line.WRITE_OFFS` |  |
+| 7047 | `Bank.Line.TRADING` |  |
+| 7047 | `Bank.Line.PAPER_GAINS` |  |
+| 7047 | `Bank.Line.REVENUE` |  |
+| 7048 | `Bank.Line.COSTS` |  |
+| 7048 | `Bank.Line.PAYROLL` |  |
+| 7048 | `Bank.Line.UPKEEP` |  |
+| 7048 | `Bank.Line.PRE_TAX` |  |
+| 7048 | `Bank.Line.TAX` |  |
+| 7048 | `Bank.Line.NET` |  |
+| 7049 | `Bank.Line.DIVIDENDS` |  |
+| 7049 | `Bank.Line.BUYBACKS` |  |
+| 7049 | `Bank.Line.ISSUED` |  |
+| 7049 | `Bank.Line.RETAINED` |  |
+| 7050 | `Bank.Line.BOOK` |  |
+| 7050 | `Bank.Line.EQUITY` |  |
+| 7052 | `Bank.Line.FROM_BONDS` | 0.7.12's: the coupons on its bonds, its underwriting fees and its gains on bonds. |
+| 7052 | `Bank.Line.UNDERWRITING` |  |
+| 7052 | `Bank.Line.BOND_GAINS` |  |
+| 7053 | `Bank.Line.WHOLESALE_ABROAD` |  |
+| 7055 | `Bank.Line.PACKAGE_GAINS` | LP1's: the gain on loans sold, the servicing it keeps of them, the interest it passes on and the losses their buyers bore. |
+| 7055 | `Bank.Line.SERVICING` |  |
+| 7055 | `Bank.Line.PASSED_INTEREST` |  |
+| 7055 | `Bank.Line.PASSED_LOSSES` |  |
+| 7270 | `Bank.Sheet.RESERVES` |  |
+| 7270 | `Bank.Sheet.BUSINESS_LOANS` |  |
+| 7270 | `Bank.Sheet.INTERIM` |  |
+| 7270 | `Bank.Sheet.MORTGAGES` |  |
+| 7270 | `Bank.Sheet.FAMILIES` |  |
+| 7270 | `Bank.Sheet.CARRY` |  |
+| 7270 | `Bank.Sheet.CITY_PAPER` |  |
+| 7270 | `Bank.Sheet.BONDS` |  |
+| 7270 | `Bank.Sheet.ALLOWANCE` |  |
+| 7270 | `Bank.Sheet.DESK` |  |
+| 7271 | `Bank.Sheet.ASSETS` |  |
+| 7272 | `Bank.Sheet.DEPOSIT_FUNDING` |  |
+| 7272 | `Bank.Sheet.WINDOW` |  |
+| 7272 | `Bank.Sheet.FOREIGN_DEPOSITS` |  |
+| 7272 | `Bank.Sheet.DESK_SHORT` |  |
+| 7272 | `Bank.Sheet.UNEARNED_DISCOUNT` |  |
+| 7273 | `Bank.Sheet.LIABILITIES` |  |
+| 7274 | `Bank.Sheet.EQUITY` |  |
+| 7275 | `Bank.Sheet.HOUSEHOLD_DEPOSITS` |  |
+| 7275 | `Bank.Sheet.SECTOR_DEPOSITS` |  |
+| 7276 | `Bank.Sheet.PAID_IN` |  |
+| 7276 | `Bank.Sheet.RETAINED` |  |
+| 7278 | `Bank.Sheet.PREFERRED` | The city's preferred at par (0.7.14): equity's third part, beside paid in and retained. |
+| 7279 | `Bank.Sheet.WHOLESALE_ABROAD` |  |
+| 7279 | `Bank.Sheet.WINDOW_INTEREST_DUE` |  |
+| 7602 | `Bank.Book.BUSINESSES` |  |
+| 7602 | `Bank.Book.CITY` |  |
+| 7602 | `Bank.Book.FAMILIES` |  |
+| 7602 | `Bank.Book.CARRY` |  |
+| 7602 | `Bank.Book.DESK` |  |
+| 7602 | `Bank.Book.MORTGAGES` |  |
+| 7602 | `Bank.Book.BONDS` |  |
+| 7602 | `Bank.Book.CONCENTRATION` |  |
 
 ## Constants
 
@@ -253,48 +253,48 @@
 | 1759 | `Bank.RISK_EQUITY` | `1.50` | What a dollar of shares on the desk weighs against capital. |
 | 2119 | `Bank.RESOLUTION_EXIT_BUFFER` | `1.5` | How far above the required ratio a rescued bank comes out. |
 | 2324 | `Bank.DOMESTIC_CAPITAL_SCALE` | `400_000 * PriceLevel.FACTOR` | Deposits at which half of new bank capital is found at home. |
-| 2539 | `Bank.PREFERRED_MIN_SHARE` | `.01` | The least preferred the bank asks for, of its risk-weighted assets: 1%, TARP's "not less than 1% of its risk-weighted assets". |
-| 2542 | `Bank.PREFERRED_MAX_SHARE` | `.03` | ...and the most: 3%, TARP's "not more than ... |
-| 2545 | `Bank.PREFERRED_RATE` | `.05` | The preferred's dividend, a year, until its fifth anniversary: 5%, TARP's "cumulative dividends at a rate of 5% per annum until the fifth anniversary". |
-| 2548 | `Bank.PREFERRED_STEP_RATE` | `.09` | ...and after it: 9%, TARP's "thereafter at a rate of 9% per annum". |
-| 2551 | `Bank.PREFERRED_STEP_MONTHS` | `60` | The months to the step: the fifth anniversary. |
-| 2554 | `Bank.PREFERRED_CONSENT_MONTHS` | `36` | The months the city's consent binds - no buyback, no rise in the common dividend a share: three years, TARP's "until the third anniversary". |
-| 2557 | `Bank.PREFERRED_REDEEM_MONTHS` | `36` | When a block is redeemed whole: its third anniversary, the first TARP's term sheet allows it from anything but new common ("may not be redeemed for a period of three years ... |
-| 2560 | `Bank.WARRANT_SHARE` | `.15` | The warrants' reach, of the preferred's amount: 15%, TARP's "aggregate market price equal to 15% of the Senior Preferred amount". |
-| 2563 | `Bank.WARRANT_TERM_MONTHS` | `120` | The warrants' term, in months: ten years, TARP's. |
-| 2571 | `Bank.WARRANT_MAX_SHARE` | `.20` | The most of the bank's shares in issue the city's warrants may reach, every block together (FWR1): a fifth, the line past which the exchanges ask the shareholders to approve an issue below market (NYSE Listed Company ... |
-| 3724 | `Bank.ACCOUNT_FEE` | `.012 * PriceLevel.FACTOR` | A month's account fee on every housed household, in founding thousands: $12, the middle of what an everyday chequing account costs a month at Canada's big banks ($10-15, 2025). |
-| 3727 | `Bank.LOAN_FEE` | `.01` | The fee on new lending, a share of the principal: one per cent, a typical arrangement fee on a commercial loan. |
-| 3882 | `Bank.BUSINESS_COLLATERAL_HAIRCUT` | `.30` | Secured business/mortgage loan haircut: BoC SLF secured business loans; ELA mortgages (CBK3 notes). |
-| 3884 | `Bank.HOUSEHOLD_COLLATERAL_HAIRCUT` | `.85` | Unsecured household loan haircut: BoC SLF's unsecured consumer portfolio. |
-| 3886 | `Bank.GOVERNMENT_COLLATERAL_HAIRCUT` | `.05` | Government paper haircut: the Fed's conservative long-duration Treasury margin. |
-| 3888 | `Bank.WINDOW_COLLATERAL_SHARE` | `1` | The window's maximum share of collateral after haircuts. |
-| 3890 | `Bank.WHOLESALE_TERM_MONTHS` | `12` | Replacement wholesale funding has a one-year term, qualifying as stable funding under NSFR. |
-| 3892 | `Bank.WHOLESALE_CAPITAL_SPREAD` | `1.05` | What foreign lenders add to the bank's term quote for each point its capital ratio stands under its target: 1.05 points a point, the IMF's measure of how much a bank's funding cost falls per point of regulatory capita... |
-| 3895 | `Bank.LOAN_STABLE_SHARE` | `.85` | Basel NSFR required stable funding for ordinary performing long loans. |
-| 3897 | `Bank.MORTGAGE_STABLE_SHARE` | `.65` | Basel NSFR required stable funding for low-risk residential mortgages. |
-| 3899 | `Bank.GOVERNMENT_STABLE_SHARE` | `.05` | Basel NSFR required stable funding for Level 1 government paper. |
-| 3901 | `Bank.HOUSEHOLD_STABLE_SHARE` | `.95` | Basel NSFR available stable funding from stable retail deposits. |
-| 3903 | `Bank.BUSINESS_STABLE_SHARE` | `.50` | Basel NSFR available stable funding from short non-financial corporate deposits. |
-| 4303 | `Bank.DEPOSIT_SHARE_FLUSH` | `.35` | The share of the policy rate a bank flush with reserves passes to its savers: about a third, because its next deposit only earns the policy rate at the central bank less the cost of the account - set so that this bank... |
-| 4306 | `Bank.DEPOSIT_SHARE_AT_WINDOW` | `.90` | ...and the share a bank funding at the window passes on: nine-tenths, because every deposit it finds saves it the window's rate, so it pays close to the policy rate for one - the way banks short of funding bid for it ... |
-| 4309 | `Bank.DEPOSIT_RATE_SPEED` | `1.0 / 6` | How far from last month's rate toward the one its funding asks for the bank moves in a month: a sixth, so most of a move reaches savers inside a year and none of it in a single step. |
-| 4868 | `Bank.SECTOR_WATCH_LEVERAGE` | `BusinessDebtManager.MAX_LOAN_TO_ASSETS` | Risk-staging reference at the original 90% business loan/assets ceiling. |
-| 4872 | `Bank.HOUSEHOLD_BOOK` | `"Households"` | The key the families' book is saved and shown under, beside the sectors' names. |
-| 5147 | `Bank.CONSERVATION_BUFFER` | `.025` | The least buffer a bank holds over the minimum: the Basel III capital conservation buffer, 2.5% of risk-weighted assets (BCBS, December 2010). |
-| 5165 | `Bank.BUFFER_BEFORE_L8` | `0` | The least buffer a bank holds over the minimum before Basel III (L8): none was required, so its buffer is its worst year alone (BIS, 12 Sep 2010: the conservation buffer is Basel III's). |
-| 5181 | `Bank.MANAGEMENT_CUSHION` | `.025` | How far over its target a bank runs before it calls its capital surplus: 2.5 points, the gap between the ~13.5% Canada's big banks held and the 11% OSFI expected of them (June 2026). |
-| 5184 | `Bank.YEAR_MONTHS` | `12` | A year, in months: the loss record's window, the dividends' and buybacks' "over the year", and how long an excess takes to return. |
-| 5275 | `Bank.MAX_BUFFER` | `.085` | The most buffer a bank holds over the minimum, however bad a year it has seen: 8.5 points, the whole Basel III stack - the 2.5-point conservation buffer, a countercyclical buffer at its 2.5-point ceiling and the 3.5-p... |
-| 5373 | `Bank.PAYOUT_IN_BAND` | `.45` | The share of its profit after tax a bank inside its band pays its owners: 45%, inside the 40-50% payout range Canada's big banks target; RBC paid 43% of its 2025 earnings. |
-| 5376 | `Bank.EXCESS_PAYOUT_MONTHS` | `YEAR_MONTHS` | How many months a bank over the top of its band takes to return the excess: a year, the term of a normal-course issuer bid on the TSX. |
-| 5440 | `Bank.RESTORATION_MONTHS` | `12` | The monthly closes in a row at or over its minimum that end a bank's capital plan: a year, the four quarters a restoration plan is guaranteed over (12 USC 1831o(e)(2)(C)). |
-| 5662 | `Bank.OWN_ISSUE_DEAD_BAND` | `1e-9` | How far under its target, as a share of it, the bank must be before it issues its own shares: a billionth - rounding, not a rule - so a buyback that stopped exactly on the target does not turn into an issue on the las... |
-| 5743 | `Bank.RATIONED_GROWTH` | `.01` | A borrower's debt may grow this much a month halfway between the minimum and the target: 1%, the top of the 0-1% a month Jerus's brief gave a bank short of capital; nothing at the minimum, no limit at the target (lend... |
-| 5992 | `Bank.CAPITAL_RECORD` | `3 + 4 * YEAR_MONTHS` | The capital record's length before the capital plan's three (BKH1). |
-| 6234 | `Bank.CUSTOMERS_PER_BRANCH` | `16_000` | The customers one branch serves: 16,000, TD's clients per branch - "approximately 16 million clients in Canadian Personal and Business banking" through "more than 1,000 branches" (TD, corporate information, as of Apri... |
-| 7244 | `Bank.SHEET_ASSETS` | `{ Sheet.RESERVES, Sheet.BUSINESS_LOANS, Sheet.INTERIM, Sheet.MORTGAGES, Sheet...` | The asset lines, in the page's order: they sum to totalAssets(). |
-| 7248 | `Bank.SHEET_LIABILITIES` | `{ Sheet.DEPOSIT_FUNDING, Sheet.WINDOW, Sheet.FOREIGN_DEPOSITS, Sheet.DESK_SHO...` | ...and the liability lines: they sum to totalLiabilities(). |
+| 2540 | `Bank.PREFERRED_MIN_SHARE` | `.01` | The least preferred the bank asks for, of its risk-weighted assets: 1%, TARP's "not less than 1% of its risk-weighted assets". |
+| 2543 | `Bank.PREFERRED_MAX_SHARE` | `.03` | ...and the most: 3%, TARP's "not more than ... |
+| 2546 | `Bank.PREFERRED_RATE` | `.05` | The preferred's dividend, a year, until its fifth anniversary: 5%, TARP's "cumulative dividends at a rate of 5% per annum until the fifth anniversary". |
+| 2549 | `Bank.PREFERRED_STEP_RATE` | `.09` | ...and after it: 9%, TARP's "thereafter at a rate of 9% per annum". |
+| 2552 | `Bank.PREFERRED_STEP_MONTHS` | `60` | The months to the step: the fifth anniversary. |
+| 2555 | `Bank.PREFERRED_CONSENT_MONTHS` | `36` | The months the city's consent binds - no buyback, no rise in the common dividend a share: three years, TARP's "until the third anniversary". |
+| 2558 | `Bank.PREFERRED_REDEEM_MONTHS` | `36` | When a block is redeemed whole: its third anniversary, the first TARP's term sheet allows it from anything but new common ("may not be redeemed for a period of three years ... |
+| 2561 | `Bank.WARRANT_SHARE` | `.15` | The warrants' reach, of the preferred's amount: 15%, TARP's "aggregate market price equal to 15% of the Senior Preferred amount". |
+| 2564 | `Bank.WARRANT_TERM_MONTHS` | `120` | The warrants' term, in months: ten years, TARP's. |
+| 2574 | `Bank.WARRANT_MAX_SHARE` | `.20` | The most of the bank's shares in issue the city's warrants may reach, every block together (FWR1): a fifth, kept through every issue, split, retirement and exercise. |
+| 3763 | `Bank.ACCOUNT_FEE` | `.012 * PriceLevel.FACTOR` | A month's account fee on every housed household, in founding thousands: $12, the middle of what an everyday chequing account costs a month at Canada's big banks ($10-15, 2025). |
+| 3766 | `Bank.LOAN_FEE` | `.01` | The fee on new lending, a share of the principal: one per cent, a typical arrangement fee on a commercial loan. |
+| 3921 | `Bank.BUSINESS_COLLATERAL_HAIRCUT` | `.30` | Secured business/mortgage loan haircut: BoC SLF secured business loans; ELA mortgages (CBK3 notes). |
+| 3923 | `Bank.HOUSEHOLD_COLLATERAL_HAIRCUT` | `.85` | Unsecured household loan haircut: BoC SLF's unsecured consumer portfolio. |
+| 3925 | `Bank.GOVERNMENT_COLLATERAL_HAIRCUT` | `.05` | Government paper haircut: the Fed's conservative long-duration Treasury margin. |
+| 3927 | `Bank.WINDOW_COLLATERAL_SHARE` | `1` | The window's maximum share of collateral after haircuts. |
+| 3929 | `Bank.WHOLESALE_TERM_MONTHS` | `12` | Replacement wholesale funding has a one-year term, qualifying as stable funding under NSFR. |
+| 3931 | `Bank.WHOLESALE_CAPITAL_SPREAD` | `1.05` | What foreign lenders add to the bank's term quote for each point its capital ratio stands under its target: 1.05 points a point, the IMF's measure of how much a bank's funding cost falls per point of regulatory capita... |
+| 3934 | `Bank.LOAN_STABLE_SHARE` | `.85` | Basel NSFR required stable funding for ordinary performing long loans. |
+| 3936 | `Bank.MORTGAGE_STABLE_SHARE` | `.65` | Basel NSFR required stable funding for low-risk residential mortgages. |
+| 3938 | `Bank.GOVERNMENT_STABLE_SHARE` | `.05` | Basel NSFR required stable funding for Level 1 government paper. |
+| 3940 | `Bank.HOUSEHOLD_STABLE_SHARE` | `.95` | Basel NSFR available stable funding from stable retail deposits. |
+| 3942 | `Bank.BUSINESS_STABLE_SHARE` | `.50` | Basel NSFR available stable funding from short non-financial corporate deposits. |
+| 4342 | `Bank.DEPOSIT_SHARE_FLUSH` | `.35` | The share of the policy rate a bank flush with reserves passes to its savers: about a third, because its next deposit only earns the policy rate at the central bank less the cost of the account - set so that this bank... |
+| 4345 | `Bank.DEPOSIT_SHARE_AT_WINDOW` | `.90` | ...and the share a bank funding at the window passes on: nine-tenths, because every deposit it finds saves it the window's rate, so it pays close to the policy rate for one - the way banks short of funding bid for it ... |
+| 4348 | `Bank.DEPOSIT_RATE_SPEED` | `1.0 / 6` | How far from last month's rate toward the one its funding asks for the bank moves in a month: a sixth, so most of a move reaches savers inside a year and none of it in a single step. |
+| 4907 | `Bank.SECTOR_WATCH_LEVERAGE` | `BusinessDebtManager.MAX_LOAN_TO_ASSETS` | Risk-staging reference at the original 90% business loan/assets ceiling. |
+| 4911 | `Bank.HOUSEHOLD_BOOK` | `"Households"` | The key the families' book is saved and shown under, beside the sectors' names. |
+| 5186 | `Bank.CONSERVATION_BUFFER` | `.025` | The least buffer a bank holds over the minimum: the Basel III capital conservation buffer, 2.5% of risk-weighted assets (BCBS, December 2010). |
+| 5204 | `Bank.BUFFER_BEFORE_L8` | `0` | The least buffer a bank holds over the minimum before Basel III (L8): none was required, so its buffer is its worst year alone (BIS, 12 Sep 2010: the conservation buffer is Basel III's). |
+| 5220 | `Bank.MANAGEMENT_CUSHION` | `.025` | How far over its target a bank runs before it calls its capital surplus: 2.5 points, the gap between the ~13.5% Canada's big banks held and the 11% OSFI expected of them (June 2026). |
+| 5223 | `Bank.YEAR_MONTHS` | `12` | A year, in months: the loss record's window, the dividends' and buybacks' "over the year", and how long an excess takes to return. |
+| 5314 | `Bank.MAX_BUFFER` | `.085` | The most buffer a bank holds over the minimum, however bad a year it has seen: 8.5 points, the whole Basel III stack - the 2.5-point conservation buffer, a countercyclical buffer at its 2.5-point ceiling and the 3.5-p... |
+| 5412 | `Bank.PAYOUT_IN_BAND` | `.45` | The share of its profit after tax a bank inside its band pays its owners: 45%, inside the 40-50% payout range Canada's big banks target; RBC paid 43% of its 2025 earnings. |
+| 5415 | `Bank.EXCESS_PAYOUT_MONTHS` | `YEAR_MONTHS` | How many months a bank over the top of its band takes to return the excess: a year, the term of a normal-course issuer bid on the TSX. |
+| 5479 | `Bank.RESTORATION_MONTHS` | `12` | The monthly closes in a row at or over its minimum that end a bank's capital plan: a year, the four quarters a restoration plan is guaranteed over (12 USC 1831o(e)(2)(C)). |
+| 5701 | `Bank.OWN_ISSUE_DEAD_BAND` | `1e-9` | How far under its target, as a share of it, the bank must be before it issues its own shares: a billionth - rounding, not a rule - so a buyback that stopped exactly on the target does not turn into an issue on the las... |
+| 5782 | `Bank.RATIONED_GROWTH` | `.01` | A borrower's debt may grow this much a month halfway between the minimum and the target: 1%, the top of the 0-1% a month Jerus's brief gave a bank short of capital; nothing at the minimum, no limit at the target (lend... |
+| 6031 | `Bank.CAPITAL_RECORD` | `3 + 4 * YEAR_MONTHS` | The capital record's length before the capital plan's three (BKH1). |
+| 6273 | `Bank.CUSTOMERS_PER_BRANCH` | `16_000` | The customers one branch serves: 16,000, TD's clients per branch - "approximately 16 million clients in Canadian Personal and Business banking" through "more than 1,000 branches" (TD, corporate information, as of Apri... |
+| 7283 | `Bank.SHEET_ASSETS` | `{ Sheet.RESERVES, Sheet.BUSINESS_LOANS, Sheet.INTERIM, Sheet.MORTGAGES, Sheet...` | The asset lines, in the page's order: they sum to totalAssets(). |
+| 7287 | `Bank.SHEET_LIABILITIES` | `{ Sheet.DEPOSIT_FUNDING, Sheet.WINDOW, Sheet.FOREIGN_DEPOSITS, Sheet.DESK_SHO...` | ...and the liability lines: they sum to totalLiabilities(). |
 
 ## Fields (state)
 
@@ -363,107 +363,107 @@
 | 2098 | `private double resolutionLossLifetime` |  |
 | 2336 | `private double domesticCapitalScale` | The same, in today's money. |
 | 2414 | `private double dividendsPaid` |  |
-| 2583 | `double par` |  |
-| 2584 | `double arrears` |  |
-| 2585 | `int issued` |  |
-| 2586 | `double capPerShare` |  |
-| 2587 | `double warrantShares` |  |
-| 2588 | `double strike` |  |
-| 2589 | `int warrantsExpire` |  |
-| 2590 | `boolean warrantsOut` |  |
-| 2622 | `private final java.util.List<Preferred> preferred` |  |
-| 2626 | `private int month` | The city's month, for the preferred's anniversaries: set by Game at the top of each month and on load. |
-| 2629 | `private double preferredIn, preferredOut, preferredDividendsThisMonth, preferredAccruedThisMonth` | The month's causes (0.7.14), cleared at startMonth(), saved with the month's lines. |
-| 2630 | `private double warrantsBoughtBackThisMonth, ownersWiped, preferredCancelled` |  |
-| 2632 | `private double preferredDividendsLifetime, preferredRedeemedLifetime, warrantsBoughtBackLifetime` | ...and over its life. |
-| 2635 | `private double repaymentRaisedThisMonth, repaymentRaisedLifetime` | What its offerings of new common raised to repay the city, this month and over its life, and the months a repayment - a due block, or the warrants - was left part-paid because the public did not take the whole. |
-| 2636 | `private int repaymentShortLifetime` |  |
-| 3074 | `private double capitalInjected` |  |
-| 3075 | `private double capitalFromHome` |  |
-| 3076 | `private double bailoutReceived` |  |
-| 3077 | `private double foundingSettlement` |  |
-| 3149 | `private double branchesCapitalised` |  |
-| 3181 | `private double internalInterest` |  |
-| 3325 | `private double paperGains` | The gain or loss on the city's paper that changed hands this month. |
-| 3328 | `private double paperBoughtFromHouseholds` | What the desk paid households for their paper this month: money leaving the pools for a household, which MoneyAudit declares. |
-| 3335 | `private double paperBoughtFromFirms` | ...and what it paid the businesses for theirs (EM1): a company asks its till for the cushion and the buyback it bids for, and what its dollars abroad cannot cover it raises by selling the city's paper to the desk (Out... |
-| 3338 | `private double paperSoldToCentralBank, paperBoughtFromCentralBank` | What the central bank paid it for paper this month, and what it paid the central bank. |
-| 3352 | `private double unearnedDiscount` | THE UNEARNED DISCOUNT (0.7.1): the part of what the bank paid under face for the city's paper it has not yet accreted into income, carried as a liability against the book - so equity does not jump by the discount the ... |
-| 3523 | `private double discountRestruck` | The month's gain or loss from the pooled discount being re-struck: a cause of the equity's movement, routed to retained earnings and outside getPaperGains(). |
-| 3527 | `private double buybackGains` | Gains less losses on paper the treasury bought back, over the city's life. |
-| 3594 | `private double homeLent, homeRepaid, homeInterest, homeWrittenOff` | THE HOME MORTGAGES' MONTH (HO1): the families' home loans have their own counters beside the cards', because the money audit and the Bank tab read the cards' flows as the cards (getLentToHouseholds() and getRepaidByHo... |
-| 3662 | `private double upkeepPerLater` | This month's operating cost a later branch carries, and whether the month's operating cost left the charter out. |
-| 3663 | `private boolean charterExempt` |  |
-| 3692 | `private double operatingCost` | The branches' operating cost this month, inside getUpkeep(): what leaves the audited pools rather than reaching the builders. |
-| 3730 | `private double accountFeeBase` | ACCOUNT_FEE in today's unit - reseeded and reformed with the other money constants, and struck at the expected price level since 0.7.42. |
-| 3739 | `private double accountFees, loanFeesPaid, loanFeesOwed` | The month's fees: accounts, loans paid in cash (a business's), and loans added to what is owed (a household's). |
-| 3749 | `private double customers` | The households paying this month's account fee (0.7.19): the bank's customers, whom its branches share. |
-| 3793 | `private double depositRate` |  |
-| 3794 | `private double depositInterestToHouseholds` |  |
-| 3795 | `private double depositInterestToSectors` |  |
-| 3805 | `private double depositInterestToForeign` | ...and what the hot money is paid for parking here. |
-| 3813 | `private boolean depositPayoutHeld` |  |
-| 3863 | `private double fundingRate` | THE PRICE OF WHOLESALE MONEY WAS TWO DIALS until 0.7.0: FUNDING_SPREAD, two points over the risk-free rate "for being a bank rather than a treasury", and FUNDING_STRETCH, six points more at a reach of one deposit book... |
-| 3905 | `private java.util.function.DoubleSupplier settledWindow` |  |
-| 3910 | `private java.util.function.DoubleSupplier windowInterestDue` |  |
-| 3917 | `private double foreignWholesale, foreignWholesaleIn, foreignWholesaleOut` |  |
-| 3918 | `private double foreignFundingCost, windowFundingCost` |  |
-| 3920 | `private double foreignFundingRate` | BFW1: the rate the stock is locked at, its tranches' average, and the market's quote for new term money before the bank's own spread. |
-| 3922 | `private double foreignMaturing` | BFW1: the twelfth of the stock falling due this month, set at its start and rolled or repaid at its first settle; never saved, as no month ends with it owed. |
-| 3924 | `private double wholesaleRefused` | BFW1: the new money a closed market refused this month. |
-| 3925 | `private double lastForeignShare` |  |
-| 3927 | `private java.util.function.DoubleSupplier governmentCollateral` |  |
-| 4332 | `private double chosenDepositRate` | The rate the bank chose this month, before rule 2 asked whether its margin could pay it. |
-| 4384 | `private int monthsPayoutHeld` | HOW OFTEN RULE 2 HELD THE SAVERS UNDER THE CHOSEN RATE - counted for the run, not saved, for the reason the bid-up's counter was: a rule that never binds looks exactly like one that does not exist. |
-| 4535 | `private double taxPaid` | Jerus: "quick question banks are taxed right?" |
-| 4536 | `private double profitLastMonth` |  |
-| 4616 | `private double struckProfit, carriedLate, restoredLate` | PROFIT THAT LANDS AFTER THE CLOSE (0.7.7). |
-| 4617 | `private boolean closedThisMonth` |  |
-| 4652 | `private double lastPayroll, lastUpkeep, lastInterest, lastBook` |  |
-| 4655 | `private double lastOperating, lastUpkeepPerLater` | Last month's operating cost and what one later branch carried of it (revised 0.7.19): see laterBranchCost(). |
-| 4658 | `private double lastKept` | Last month's interest margin and fees - what its book KEPT, which the branch test asked of a counter from 0.7.7 to 0.7.18; still struck and saved, and read by no rule since. |
-| 4983 | `private final java.util.Map<String, Double> sectorAllowance` | Each sector's allowance by name, what each held when the month opened, and what each was written off by this month. |
-| 4984 | `private final java.util.Map<String, Double> openingSectorAllowance` |  |
-| 4985 | `private final java.util.Map<String, Double> writtenOffBySector` |  |
-| 4987 | `private final java.util.Set<String> sectorsWatched` | The sectors whose books are in stage 2, as the last provide() found them. |
-| 4989 | `private final java.util.Map<String, Double> stageTwoShares` | ...and the share of each sector's book in stage 2, firm by firm (0.7.8). |
-| 4992 | `private double householdAllowance, openingHouseholdAllowance, householdWrittenOff, householdWatchedDebt` | The families' allowance, the same three, and how much of their debt is in cells in trouble. |
-| 4995 | `private double openingAllowance, allowanceUsed` | The whole allowance as the month opened, and how much of the month's write-offs it covered. |
-| 5107 | `private final java.util.Map<String, double[]> allowanceReadings` |  |
-| 5168 | `private boolean conservationBufferRequired` | Whether the Basel III conservation buffer is the city's rule this month: true until Game says otherwise, as in every city that knows L8. |
-| 5187 | `private final double[] lossRing` | The last year's provisions and weighted book, a ring of the months the bank had a branch. |
-| 5188 | `private final double[] riskRing` |  |
-| 5189 | `private int lossMonths` |  |
-| 5191 | `private double worstLossRate` | The worst year's provisions over its average weighted book it has recorded: the loss the buffer is sized to take. |
-| 5443 | `private boolean restoring` | True from the first close under its minimum to the close that ends the plan; struck once a month (strikePayoutStance()), saved. |
-| 5445 | `private int adequateCapitalMonths` | The closes in a row at or over its minimum so far, on the plan. |
-| 5447 | `private int payoutStanceMonth` | The last month struck: a month's close counts once. |
-| 5449 | `private transient boolean payoutStanceMissing` | Between restoreCapitalRecord() and the end of the load: the save carried no plan. |
-| 5569 | `private double payoutProfit, payoutExcess, payoutOverTarget` | What the month's payout read: the profit after tax it was paid on, what the bank held over the top of its band, and over its target. |
-| 5605 | `private double sharesBoughtBack, sharesIssued` | THE DESK DEALS IN THE BANK'S OWN SHARES BY ITS CAPITAL RULE (0.7.8): it buys them back from whoever sells while the bank is at or over its own target (buysBackOwnShares()) and only with what it holds over it (buybackR... |
-| 5726 | `private final double[] dividendRing` | The owners' year: dividends and buybacks, a ring of months with this one in it. |
-| 5727 | `private final double[] buybackRing` |  |
-| 5728 | `private int payoutMonths` |  |
-| 5856 | `private double homeLentInsured, homeLentUninsured` | What the bank has lent on home mortgages, insured and not, since its book was last struck with them (setHomeMortgageBook()): the room those loans took, until the book shows them. |
-| 6326 | `private transient java.util.function.DoubleSupplier newBranchExtra` | THE NEW BRANCH'S OWN CREW (QN1, 2026-11-19; docs/queue/QN1.md, REV-R2e-6 finding 4). |
-| 6426 | `private int uncoveredMonths` | Closed months in a row the fees have not covered the branches past the first; struck at closeMonth(), carried in lastMonthToSave(). |
-| 6929 | `private double interestFromBusinesses, interestFromCity, interestFromHouseholds, discountAccreted` | The month's interest by who paid it: the businesses, the city's coupons, the families' credit lines, and the discount on the city's paper as it is earned. |
-| 6963 | `private double treasuryBuybackGain` | What the treasury buying its paper back gained the bank (negative: lost it) since the month opened. |
-| 6972 | `private double allowanceOpened` | The allowance a save from before 0.7.8 was given on load (openAllowance()): its equity fell by it between two presses. |
-| 6980 | `private double bailoutsLifetime` | What the city has put into it in rescues over its life - resolutions since 0.7.14 (takeResolutionCapital()), gifts before - carried in the solvency record since 0.7.9; a save from before counts from its load. |
-| 6989 | `private boolean monthKnown` | True once the month's lines are a month's: one played, or lines a save carried. |
-| 7084 | `private final double[][] statementRing` | The months before this one, a year of them less this one: each filed whole at the top of the month after (startMonth()), when everything booked after its close is in it. |
-| 7085 | `private int statementsFiled` |  |
-| 7365 | `private final double[][] sheetRing` | The sheet at the top of each of the last YEAR_MONTHS months - every line, then the loans and the interim financing by sector - filed at startMonth() before anything moves, so the oldest is the sheet exactly a year bef... |
-| 7366 | `private int sheetsFiled` |  |
-| 7762 | `private double paidInOpening, retainedOpening` | ITS EQUITY, IN TWO PARTS (0.7.13, round 2). |
-| 7763 | `private boolean splitKnown` |  |
+| 2586 | `double par` |  |
+| 2587 | `double arrears` |  |
+| 2588 | `int issued` |  |
+| 2589 | `double capPerShare` |  |
+| 2590 | `double warrantShares` |  |
+| 2591 | `double strike` |  |
+| 2592 | `int warrantsExpire` |  |
+| 2593 | `boolean warrantsOut` |  |
+| 2625 | `private final java.util.List<Preferred> preferred` |  |
+| 2629 | `private int month` | The city's month, for the preferred's anniversaries: set by Game at the top of each month and on load. |
+| 2632 | `private double preferredIn, preferredOut, preferredDividendsThisMonth, preferredAccruedThisMonth` | The month's causes (0.7.14), cleared at startMonth(), saved with the month's lines. |
+| 2633 | `private double warrantsBoughtBackThisMonth, ownersWiped, preferredCancelled` |  |
+| 2635 | `private double preferredDividendsLifetime, preferredRedeemedLifetime, warrantsBoughtBackLifetime` | ...and over its life. |
+| 2638 | `private double repaymentRaisedThisMonth, repaymentRaisedLifetime` | What its offerings of new common raised to repay the city, this month and over its life, and the months a repayment - a due block, or the warrants - was left part-paid because the public did not take the whole. |
+| 2639 | `private int repaymentShortLifetime` |  |
+| 3113 | `private double capitalInjected` |  |
+| 3114 | `private double capitalFromHome` |  |
+| 3115 | `private double bailoutReceived` |  |
+| 3116 | `private double foundingSettlement` |  |
+| 3188 | `private double branchesCapitalised` |  |
+| 3220 | `private double internalInterest` |  |
+| 3364 | `private double paperGains` | The gain or loss on the city's paper that changed hands this month. |
+| 3367 | `private double paperBoughtFromHouseholds` | What the desk paid households for their paper this month: money leaving the pools for a household, which MoneyAudit declares. |
+| 3374 | `private double paperBoughtFromFirms` | ...and what it paid the businesses for theirs (EM1): a company asks its till for the cushion and the buyback it bids for, and what its dollars abroad cannot cover it raises by selling the city's paper to the desk (Out... |
+| 3377 | `private double paperSoldToCentralBank, paperBoughtFromCentralBank` | What the central bank paid it for paper this month, and what it paid the central bank. |
+| 3391 | `private double unearnedDiscount` | THE UNEARNED DISCOUNT (0.7.1): the part of what the bank paid under face for the city's paper it has not yet accreted into income, carried as a liability against the book - so equity does not jump by the discount the ... |
+| 3562 | `private double discountRestruck` | The month's gain or loss from the pooled discount being re-struck: a cause of the equity's movement, routed to retained earnings and outside getPaperGains(). |
+| 3566 | `private double buybackGains` | Gains less losses on paper the treasury bought back, over the city's life. |
+| 3633 | `private double homeLent, homeRepaid, homeInterest, homeWrittenOff` | THE HOME MORTGAGES' MONTH (HO1): the families' home loans have their own counters beside the cards', because the money audit and the Bank tab read the cards' flows as the cards (getLentToHouseholds() and getRepaidByHo... |
+| 3701 | `private double upkeepPerLater` | This month's operating cost a later branch carries, and whether the month's operating cost left the charter out. |
+| 3702 | `private boolean charterExempt` |  |
+| 3731 | `private double operatingCost` | The branches' operating cost this month, inside getUpkeep(): what leaves the audited pools rather than reaching the builders. |
+| 3769 | `private double accountFeeBase` | ACCOUNT_FEE in today's unit - reseeded and reformed with the other money constants, and struck at the expected price level since 0.7.42. |
+| 3778 | `private double accountFees, loanFeesPaid, loanFeesOwed` | The month's fees: accounts, loans paid in cash (a business's), and loans added to what is owed (a household's). |
+| 3788 | `private double customers` | The households paying this month's account fee (0.7.19): the bank's customers, whom its branches share. |
+| 3832 | `private double depositRate` |  |
+| 3833 | `private double depositInterestToHouseholds` |  |
+| 3834 | `private double depositInterestToSectors` |  |
+| 3844 | `private double depositInterestToForeign` | ...and what the hot money is paid for parking here. |
+| 3852 | `private boolean depositPayoutHeld` |  |
+| 3902 | `private double fundingRate` | THE PRICE OF WHOLESALE MONEY WAS TWO DIALS until 0.7.0: FUNDING_SPREAD, two points over the risk-free rate "for being a bank rather than a treasury", and FUNDING_STRETCH, six points more at a reach of one deposit book... |
+| 3944 | `private java.util.function.DoubleSupplier settledWindow` |  |
+| 3949 | `private java.util.function.DoubleSupplier windowInterestDue` |  |
+| 3956 | `private double foreignWholesale, foreignWholesaleIn, foreignWholesaleOut` |  |
+| 3957 | `private double foreignFundingCost, windowFundingCost` |  |
+| 3959 | `private double foreignFundingRate` | BFW1: the rate the stock is locked at, its tranches' average, and the market's quote for new term money before the bank's own spread. |
+| 3961 | `private double foreignMaturing` | BFW1: the twelfth of the stock falling due this month, set at its start and rolled or repaid at its first settle; never saved, as no month ends with it owed. |
+| 3963 | `private double wholesaleRefused` | BFW1: the new money a closed market refused this month. |
+| 3964 | `private double lastForeignShare` |  |
+| 3966 | `private java.util.function.DoubleSupplier governmentCollateral` |  |
+| 4371 | `private double chosenDepositRate` | The rate the bank chose this month, before rule 2 asked whether its margin could pay it. |
+| 4423 | `private int monthsPayoutHeld` | HOW OFTEN RULE 2 HELD THE SAVERS UNDER THE CHOSEN RATE - counted for the run, not saved, for the reason the bid-up's counter was: a rule that never binds looks exactly like one that does not exist. |
+| 4574 | `private double taxPaid` | Jerus: "quick question banks are taxed right?" |
+| 4575 | `private double profitLastMonth` |  |
+| 4655 | `private double struckProfit, carriedLate, restoredLate` | PROFIT THAT LANDS AFTER THE CLOSE (0.7.7). |
+| 4656 | `private boolean closedThisMonth` |  |
+| 4691 | `private double lastPayroll, lastUpkeep, lastInterest, lastBook` |  |
+| 4694 | `private double lastOperating, lastUpkeepPerLater` | Last month's operating cost and what one later branch carried of it (revised 0.7.19): see laterBranchCost(). |
+| 4697 | `private double lastKept` | Last month's interest margin and fees - what its book KEPT, which the branch test asked of a counter from 0.7.7 to 0.7.18; still struck and saved, and read by no rule since. |
+| 5022 | `private final java.util.Map<String, Double> sectorAllowance` | Each sector's allowance by name, what each held when the month opened, and what each was written off by this month. |
+| 5023 | `private final java.util.Map<String, Double> openingSectorAllowance` |  |
+| 5024 | `private final java.util.Map<String, Double> writtenOffBySector` |  |
+| 5026 | `private final java.util.Set<String> sectorsWatched` | The sectors whose books are in stage 2, as the last provide() found them. |
+| 5028 | `private final java.util.Map<String, Double> stageTwoShares` | ...and the share of each sector's book in stage 2, firm by firm (0.7.8). |
+| 5031 | `private double householdAllowance, openingHouseholdAllowance, householdWrittenOff, householdWatchedDebt` | The families' allowance, the same three, and how much of their debt is in cells in trouble. |
+| 5034 | `private double openingAllowance, allowanceUsed` | The whole allowance as the month opened, and how much of the month's write-offs it covered. |
+| 5146 | `private final java.util.Map<String, double[]> allowanceReadings` |  |
+| 5207 | `private boolean conservationBufferRequired` | Whether the Basel III conservation buffer is the city's rule this month: true until Game says otherwise, as in every city that knows L8. |
+| 5226 | `private final double[] lossRing` | The last year's provisions and weighted book, a ring of the months the bank had a branch. |
+| 5227 | `private final double[] riskRing` |  |
+| 5228 | `private int lossMonths` |  |
+| 5230 | `private double worstLossRate` | The worst year's provisions over its average weighted book it has recorded: the loss the buffer is sized to take. |
+| 5482 | `private boolean restoring` | True from the first close under its minimum to the close that ends the plan; struck once a month (strikePayoutStance()), saved. |
+| 5484 | `private int adequateCapitalMonths` | The closes in a row at or over its minimum so far, on the plan. |
+| 5486 | `private int payoutStanceMonth` | The last month struck: a month's close counts once. |
+| 5488 | `private transient boolean payoutStanceMissing` | Between restoreCapitalRecord() and the end of the load: the save carried no plan. |
+| 5608 | `private double payoutProfit, payoutExcess, payoutOverTarget` | What the month's payout read: the profit after tax it was paid on, what the bank held over the top of its band, and over its target. |
+| 5644 | `private double sharesBoughtBack, sharesIssued` | THE DESK DEALS IN THE BANK'S OWN SHARES BY ITS CAPITAL RULE (0.7.8): it buys them back from whoever sells while the bank is at or over its own target (buysBackOwnShares()) and only with what it holds over it (buybackR... |
+| 5765 | `private final double[] dividendRing` | The owners' year: dividends and buybacks, a ring of months with this one in it. |
+| 5766 | `private final double[] buybackRing` |  |
+| 5767 | `private int payoutMonths` |  |
+| 5895 | `private double homeLentInsured, homeLentUninsured` | What the bank has lent on home mortgages, insured and not, since its book was last struck with them (setHomeMortgageBook()): the room those loans took, until the book shows them. |
+| 6365 | `private transient java.util.function.DoubleSupplier newBranchExtra` | THE NEW BRANCH'S OWN CREW (QN1, 2026-11-19; docs/queue/QN1.md, REV-R2e-6 finding 4). |
+| 6465 | `private int uncoveredMonths` | Closed months in a row the fees have not covered the branches past the first; struck at closeMonth(), carried in lastMonthToSave(). |
+| 6968 | `private double interestFromBusinesses, interestFromCity, interestFromHouseholds, discountAccreted` | The month's interest by who paid it: the businesses, the city's coupons, the families' credit lines, and the discount on the city's paper as it is earned. |
+| 7002 | `private double treasuryBuybackGain` | What the treasury buying its paper back gained the bank (negative: lost it) since the month opened. |
+| 7011 | `private double allowanceOpened` | The allowance a save from before 0.7.8 was given on load (openAllowance()): its equity fell by it between two presses. |
+| 7019 | `private double bailoutsLifetime` | What the city has put into it in rescues over its life - resolutions since 0.7.14 (takeResolutionCapital()), gifts before - carried in the solvency record since 0.7.9; a save from before counts from its load. |
+| 7028 | `private boolean monthKnown` | True once the month's lines are a month's: one played, or lines a save carried. |
+| 7123 | `private final double[][] statementRing` | The months before this one, a year of them less this one: each filed whole at the top of the month after (startMonth()), when everything booked after its close is in it. |
+| 7124 | `private int statementsFiled` |  |
+| 7404 | `private final double[][] sheetRing` | The sheet at the top of each of the last YEAR_MONTHS months - every line, then the loans and the interim financing by sector - filed at startMonth() before anything moves, so the oldest is the sheet exactly a year bef... |
+| 7405 | `private int sheetsFiled` |  |
+| 7801 | `private double paidInOpening, retainedOpening` | ITS EQUITY, IN TWO PARTS (0.7.13, round 2). |
+| 7802 | `private boolean splitKnown` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 73 | 7764 | **type** `public class Bank` | The city's commercial bank: every loan in it, and every default. |
+| 73 | 7803 | **type** `public class Bank` | The city's commercial bank: every loan in it, and every default. |
 | 76 | 1 | `public BankRules rules()` |  |
 | 80 | 1 | `public LargeExposures largeExposures()` |  |
 | 83 | 1 | `public CreditRules credit()` |  |
@@ -679,601 +679,602 @@
 | 2417 | 1 | `public double getDividendsPaid()` | What it paid its shareholders this month. |
 | 2454 | 10 | `public void takeResolutionCapital(double amount)` | The city's capital in a resolution (0.7.14): the treasury's money, for every common share (Game.resolveBank()). |
 
-### THE CITY'S CAPITAL (0.7.14): A RESOLUTION, AND THE PREFERRED (lines 2465-3167)
+### THE CITY'S CAPITAL (0.7.14): A RESOLUTION, AND THE PREFERRED (lines 2465-3206)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2582 | 39 | **type** `public static final class Preferred implements Cloneable` | One block of the city's senior preferred, as it was bought: what is outstanding at par, the dividends accrued on it and unpaid, the month it was issued, the common dividend a share a month it may not rise past while t... |
-| 2592 | 1 | `Preferred()` _(in Bank.Preferred)_ |  |
-| 2595 | 7 | `Preferred copy()` _(in Bank.Preferred)_ | A copy that shares nothing with this block (UP1, 2026-10-22): the autosave's, while the live block's arrears and par go on changing. |
-| 2603 | 1 | `public double par()` _(in Bank.Preferred)_ |  |
-| 2604 | 1 | `public double arrears()` _(in Bank.Preferred)_ |  |
-| 2605 | 1 | `public int issued()` _(in Bank.Preferred)_ |  |
-| 2606 | 1 | `public double capPerShare()` _(in Bank.Preferred)_ |  |
-| 2607 | 1 | `public double warrantShares()` _(in Bank.Preferred)_ |  |
-| 2608 | 1 | `public double strike()` _(in Bank.Preferred)_ |  |
-| 2609 | 1 | `public int warrantsExpire()` _(in Bank.Preferred)_ |  |
-| 2610 | 1 | `public boolean warrantsOut()` _(in Bank.Preferred)_ |  |
-| 2613 | 1 | `public double rate(int month)` _(in Bank.Preferred)_ | Its dividend rate this month: PREFERRED_RATE, PREFERRED_STEP_RATE from the fifth anniversary. |
-| 2616 | 1 | `public boolean inConsent(int month)` _(in Bank.Preferred)_ | True while the city's consent binds: outstanding, and under three years old. |
-| 2619 | 1 | `public boolean due(int month)` _(in Bank.Preferred)_ | True once it is due to be redeemed: outstanding, at or past its third anniversary. |
-| 2639 | 1 | `public void setMonth(int month)` | The city's month, for the preferred's anniversaries. |
-| 2640 | 1 | `public int getMonth()` |  |
-| 2643 | 5 | `public double preferredOutstanding()` | The city's preferred outstanding at par, every block: an equity line of its own ("Preferred shares (the city)"). |
-| 2650 | 1 | `public java.util.List<Preferred> getPreferred()` | Every block, oldest first. |
-| 2653 | 5 | `public double getPreferredArrears()` | The preferred dividends owed and unpaid, every block together: not a liability on the sheet until paid, as preferred arrears are not. |
-| 2660 | 4 | `public boolean inConsentPeriod()` | True while any block's consent binds: no buyback, no rise in the common dividend a share. |
-| 2666 | 1 | `public boolean wantsPreferred()` | True when a standing bank is under its minimum, or on the capital plan that began there (BKH1), and would ask the city for preferred. |
-| 2674 | 4 | `private double preferredNeed()` | What it takes back to its target: recapitalisationNeeded() for a standing bank under its minimum, and, while its capital plan holds over it (BKH1), what it is still short of that same target - which is the one reading... |
-| 2685 | 6 | `public double preferredOfferSize()` | WHAT IT ASKS THE CITY FOR: what takes it back to its target, held between PREFERRED_MIN_SHARE and PREFERRED_MAX_SHARE of its risk-weighted assets (getWeightedBook()). |
-| 2693 | 3 | `public boolean preferredOfferCapped()` | True when 3% of its risk-weighted assets does not reach its target: it asks for 3%, and the rest is left to its own share issues. |
-| 2698 | 3 | `public double preferredOfferShortOfTarget()` | ...and what the 3% leaves short of the target. |
-| 2715 | 17 | `public double issuePreferred(double par, double price, double capPerShare, double shares)` | THE CITY BUYS ITS PREFERRED: cash in at par, an equity line of its own, warrants on WARRANT_SHARE of the par at `price` - last month's price of a share, which is their strike - for WARRANT_TERM_MONTHS - and never on m... |
-| 2754 | 24 | `public double payPreferredDividends()` | THE MONTH'S PREFERRED DIVIDEND: every block accrues a twelfth of its rate on its par, into its own arrears, and the bank pays what it can of them, oldest block first - standing, and only from what it holds over its ta... |
-| 2811 | 33 | `public double[] redeemDuePreferred(java.util.function.DoubleUnaryOperator offering)` | THE BLOCKS AT THEIR THIRD ANNIVERSARY ARE REDEEMED WHOLE (0.7.14; Jerus: "Sell new shares to repay"), oldest first, at the term sheet's price - "All redemptions of the Senior Preferred shall be at 100% of its issue pr... |
-| 2864 | 33 | `public double repurchaseWarrants(double price, double sigma, double riskFree, double shares, double held, java.util.function.Do...` | THE CITY'S WARRANTS BOUGHT BACK, once no preferred is left: every warrant still out, at its fair value (warrantValue(), Black-Scholes) - the term sheet's "Following the redemption in whole of the Senior Preferred held... |
-| 2899 | 1 | `public double getRepaymentRaisedThisMonth()` | What the offerings to repay the city raised this month, and over the bank's life. |
-| 2900 | 1 | `public double getRepaymentRaisedLifetime()` |  |
-| 2902 | 1 | `public int getRepaymentShortLifetime()` | How often a repayment was left part-paid, the public not taking the whole offering: once a month for each due block short, and once for the warrants. |
-| 2913 | 12 | `public double exerciseExpiredWarrants(double price)` | WARRANTS AT THEIR EXPIRY, still out: exercised if in the money, cashless - the city takes new shares worth what the warrants are over the strike, warrantShares x (price - strike) / price - and gone if not. |
-| 2927 | 5 | `private double calls(Preferred p, double price, double sigma, double riskFree)` | One block's warrants as plain calls, undiluted: Black-Scholes on the shares they reach for the term they have left, no call worth more than the share. |
-| 2934 | 4 | `private double dilution(double shares, double held)` | What each call is worth to the city once every warrant out is exercised (FWR1): the other owners' shares over the shares in issue after it. |
-| 2958 | 7 | `public double warrantValue(double price, double sigma, double riskFree, double shares, double held)` | WHAT THE CITY'S WARRANTS ARE WORTH TO IT (FWR1): the fund's mark on them and the buyback's price. |
-| 2967 | 3 | `public double warrantRoom(double shares)` | The warrant shares a new block may still reach (FWR1): WARRANT_MAX_SHARE of the shares in issue, less the warrants already out. |
-| 2983 | 13 | `public double repairWarrants(double shares)` | A SAVE'S WARRANTS PUT RIGHT AT ITS LOAD (FWR1): a block written before WARRANT_MAX_SHARE - at a quote on the exchange's floor the rule put warrants on WARRANT_SHARE x par / price shares, 2.04 trillion on a bank with t... |
-| 2998 | 5 | `public double warrantSharesOut()` | How many shares the warrants still out reach. |
-| 3011 | 6 | `public double[] cancelPreferred()` | THE HOLE TOOK THEM: every block of preferred and its warrants cancelled at a failure - they were capital. |
-| 3025 | 5 | `public void wipeOwners()` | THE OLD OWNERS ARE WIPED OUT: their paid-in capital is written off against the losses, before the city's capital goes in - losses fall on common shareholders first (CDIC). |
-| 3032 | 8 | `public void splitShares(double k)` | A split or consolidation of its shares: the dividend cap a share and the warrants' strike by the inverse, their count by the factor. |
-| 3041 | 1 | `public double getPreferredIn()` |  |
-| 3042 | 1 | `public double getPreferredRedeemedThisMonth()` |  |
-| 3043 | 1 | `public double getPreferredDividendsThisMonth()` |  |
-| 3044 | 1 | `public double getPreferredAccruedThisMonth()` |  |
-| 3045 | 1 | `public double getWarrantsBoughtBackThisMonth()` |  |
-| 3046 | 1 | `public double getOwnersWipedThisMonth()` |  |
-| 3047 | 1 | `public double getPreferredCancelledThisMonth()` |  |
-| 3048 | 1 | `public double getPreferredDividendsLifetime()` |  |
-| 3049 | 1 | `public double getPreferredRedeemedLifetime()` |  |
-| 3050 | 1 | `public double getWarrantsBoughtBackLifetime()` |  |
-| 3053 | 4 | `public double[] preferredRecordToSave()` | The preferred's record, for the save: the arrears (the blocks carry their own; this is their sum, for reading), the three lifetime figures and what its offerings to repay raised. |
-| 3059 | 14 | `public void restorePreferred(java.util.List<Preferred> blocks, double[] record)` | ...and back, with the blocks. |
-| 3083 | 1 | `public double getFoundingSettlement()` | The one-off jump in the bank's cash when the city's first branch opens and it takes over the standing loan book. |
-| 3086 | 1 | `public double getCapitalInjected()` | Shareholders' money from OUTSIDE the city. |
-| 3095 | 1 | `public double getCapitalFromHome()` | ...and from the city's own savers. |
-| 3098 | 1 | `public double getBailoutReceived()` | The treasury's money - a resolution's since 0.7.14, a gift before - from inside it. |
-| 3112 | 36 | `public double openBranches(double nowStanding)` | Opens whatever branches have been built since last month, and says what capital they need. |
-| 3150 | 1 | `public double getBranchesCapitalised()` |  |
-| 3151 | 1 | `public void setBranchesCapitalised(double n)` |  |
-| 3162 | 5 | `public double strain()` | Book over capacity. |
+| 2585 | 39 | **type** `public static final class Preferred implements Cloneable` | One block of the city's senior preferred, as it was bought: what is outstanding at par, the dividends accrued on it and unpaid, the month it was issued, the common dividend a share a month it may not rise past while t... |
+| 2595 | 1 | `Preferred()` _(in Bank.Preferred)_ |  |
+| 2598 | 7 | `Preferred copy()` _(in Bank.Preferred)_ | A copy that shares nothing with this block (UP1, 2026-10-22): the autosave's, while the live block's arrears and par go on changing. |
+| 2606 | 1 | `public double par()` _(in Bank.Preferred)_ |  |
+| 2607 | 1 | `public double arrears()` _(in Bank.Preferred)_ |  |
+| 2608 | 1 | `public int issued()` _(in Bank.Preferred)_ |  |
+| 2609 | 1 | `public double capPerShare()` _(in Bank.Preferred)_ |  |
+| 2610 | 1 | `public double warrantShares()` _(in Bank.Preferred)_ |  |
+| 2611 | 1 | `public double strike()` _(in Bank.Preferred)_ |  |
+| 2612 | 1 | `public int warrantsExpire()` _(in Bank.Preferred)_ |  |
+| 2613 | 1 | `public boolean warrantsOut()` _(in Bank.Preferred)_ |  |
+| 2616 | 1 | `public double rate(int month)` _(in Bank.Preferred)_ | Its dividend rate this month: PREFERRED_RATE, PREFERRED_STEP_RATE from the fifth anniversary. |
+| 2619 | 1 | `public boolean inConsent(int month)` _(in Bank.Preferred)_ | True while the city's consent binds: outstanding, and under three years old. |
+| 2622 | 1 | `public boolean due(int month)` _(in Bank.Preferred)_ | True once it is due to be redeemed: outstanding, at or past its third anniversary. |
+| 2642 | 1 | `public void setMonth(int month)` | The city's month, for the preferred's anniversaries. |
+| 2643 | 1 | `public int getMonth()` |  |
+| 2646 | 5 | `public double preferredOutstanding()` | The city's preferred outstanding at par, every block: an equity line of its own ("Preferred shares (the city)"). |
+| 2653 | 1 | `public java.util.List<Preferred> getPreferred()` | Every block, oldest first. |
+| 2656 | 5 | `public double getPreferredArrears()` | The preferred dividends owed and unpaid, every block together: not a liability on the sheet until paid, as preferred arrears are not. |
+| 2663 | 4 | `public boolean inConsentPeriod()` | True while any block's consent binds: no buyback, no rise in the common dividend a share. |
+| 2669 | 1 | `public boolean wantsPreferred()` | True when a standing bank is under its minimum, or on the capital plan that began there (BKH1), and would ask the city for preferred. |
+| 2677 | 4 | `private double preferredNeed()` | What it takes back to its target: recapitalisationNeeded() for a standing bank under its minimum, and, while its capital plan holds over it (BKH1), what it is still short of that same target - which is the one reading... |
+| 2688 | 6 | `public double preferredOfferSize()` | WHAT IT ASKS THE CITY FOR: what takes it back to its target, held between PREFERRED_MIN_SHARE and PREFERRED_MAX_SHARE of its risk-weighted assets (getWeightedBook()). |
+| 2696 | 3 | `public boolean preferredOfferCapped()` | True when 3% of its risk-weighted assets does not reach its target: it asks for 3%, and the rest is left to its own share issues. |
+| 2701 | 3 | `public double preferredOfferShortOfTarget()` | ...and what the 3% leaves short of the target. |
+| 2718 | 17 | `public double issuePreferred(double par, double price, double capPerShare, double shares)` | THE CITY BUYS ITS PREFERRED: cash in at par, an equity line of its own, warrants on WARRANT_SHARE of the par at `price` - last month's price of a share, which is their strike - for WARRANT_TERM_MONTHS - and never on m... |
+| 2757 | 24 | `public double payPreferredDividends()` | THE MONTH'S PREFERRED DIVIDEND: every block accrues a twelfth of its rate on its par, into its own arrears, and the bank pays what it can of them, oldest block first - standing, and only from what it holds over its ta... |
+| 2814 | 33 | `public double[] redeemDuePreferred(java.util.function.DoubleUnaryOperator offering)` | THE BLOCKS AT THEIR THIRD ANNIVERSARY ARE REDEEMED WHOLE (0.7.14; Jerus: "Sell new shares to repay"), oldest first, at the term sheet's price - "All redemptions of the Senior Preferred shall be at 100% of its issue pr... |
+| 2874 | 37 | `public double repurchaseWarrants(double price, double sigma, double riskFree, java.util.function.DoubleSupplier shares, java.ut...` | THE CITY'S WARRANTS BOUGHT BACK, once no preferred is left: every warrant still out, at its fair value (warrantValue(), Black-Scholes) - the term sheet's "Following the redemption in whole of the Senior Preferred held... |
+| 2913 | 1 | `public double getRepaymentRaisedThisMonth()` | What the offerings to repay the city raised this month, and over the bank's life. |
+| 2914 | 1 | `public double getRepaymentRaisedLifetime()` |  |
+| 2916 | 1 | `public int getRepaymentShortLifetime()` | How often a repayment was left part-paid, the public not taking the whole offering: once a month for each due block short, and once for the warrants. |
+| 2938 | 12 | `public double exerciseExpiredWarrants(double price, double sigma, double riskFree, double shares, double held)` | WARRANTS AT THEIR EXPIRY, still out: exercised if in the money, cashless - and gone if not. |
+| 2952 | 5 | `private double calls(Preferred p, double price, double sigma, double riskFree)` | One block's warrants as plain calls, undiluted: Black-Scholes on the shares they reach for the term they have left, no call worth more than the share. |
+| 2959 | 4 | `private double dilution(double shares, double held)` | What each call is worth to the city once every warrant out is exercised (FWR1): the other owners' shares over the shares in issue after it. |
+| 2983 | 7 | `public double warrantValue(double price, double sigma, double riskFree, double shares, double held)` | WHAT THE CITY'S WARRANTS ARE WORTH TO IT (FWR1): the fund's mark on them and the buyback's price. |
+| 2992 | 3 | `public double warrantRoom(double shares)` | The warrant shares a new block may still reach (FWR1): WARRANT_MAX_SHARE of the shares in issue, less the warrants already out. |
+| 3001 | 3 | `public double retireRoom(double shares)` | The most of its own shares the bank may buy back and cancel (REV-FWR1 5): what leaves the warrants out on no more than WARRANT_MAX_SHARE of what remains in issue. |
+| 3022 | 13 | `public double repairWarrants(double shares)` | A SAVE'S WARRANTS PUT RIGHT AT ITS LOAD (FWR1): a block written before WARRANT_MAX_SHARE - at a quote on the exchange's floor the rule put warrants on WARRANT_SHARE x par / price shares, 2.04 trillion on a bank with t... |
+| 3037 | 5 | `public double warrantSharesOut()` | How many shares the warrants still out reach. |
+| 3050 | 6 | `public double[] cancelPreferred()` | THE HOLE TOOK THEM: every block of preferred and its warrants cancelled at a failure - they were capital. |
+| 3064 | 5 | `public void wipeOwners()` | THE OLD OWNERS ARE WIPED OUT: their paid-in capital is written off against the losses, before the city's capital goes in - losses fall on common shareholders first (CDIC). |
+| 3071 | 8 | `public void splitShares(double k)` | A split or consolidation of its shares: the dividend cap a share and the warrants' strike by the inverse, their count by the factor. |
+| 3080 | 1 | `public double getPreferredIn()` |  |
+| 3081 | 1 | `public double getPreferredRedeemedThisMonth()` |  |
+| 3082 | 1 | `public double getPreferredDividendsThisMonth()` |  |
+| 3083 | 1 | `public double getPreferredAccruedThisMonth()` |  |
+| 3084 | 1 | `public double getWarrantsBoughtBackThisMonth()` |  |
+| 3085 | 1 | `public double getOwnersWipedThisMonth()` |  |
+| 3086 | 1 | `public double getPreferredCancelledThisMonth()` |  |
+| 3087 | 1 | `public double getPreferredDividendsLifetime()` |  |
+| 3088 | 1 | `public double getPreferredRedeemedLifetime()` |  |
+| 3089 | 1 | `public double getWarrantsBoughtBackLifetime()` |  |
+| 3092 | 4 | `public double[] preferredRecordToSave()` | The preferred's record, for the save: the arrears (the blocks carry their own; this is their sum, for reading), the three lifetime figures and what its offerings to repay raised. |
+| 3098 | 14 | `public void restorePreferred(java.util.List<Preferred> blocks, double[] record)` | ...and back, with the blocks. |
+| 3122 | 1 | `public double getFoundingSettlement()` | The one-off jump in the bank's cash when the city's first branch opens and it takes over the standing loan book. |
+| 3125 | 1 | `public double getCapitalInjected()` | Shareholders' money from OUTSIDE the city. |
+| 3134 | 1 | `public double getCapitalFromHome()` | ...and from the city's own savers. |
+| 3137 | 1 | `public double getBailoutReceived()` | The treasury's money - a resolution's since 0.7.14, a gift before - from inside it. |
+| 3151 | 36 | `public double openBranches(double nowStanding)` | Opens whatever branches have been built since last month, and says what capital they need. |
+| 3189 | 1 | `public double getBranchesCapitalised()` |  |
+| 3190 | 1 | `public void setBranchesCapitalised(double n)` |  |
+| 3201 | 5 | `public double strain()` | Book over capacity. |
 
-### the flows (lines 3168-3309)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3174 | 6 | `public void takeInterest(double amount)` | Interest arriving from a SECTOR or the CITY - both inside the audit, so this is a transfer between pools and declares nothing. |
-| 3184 | 1 | `public double getInternalInterest()` | The part of the month's interest that came from inside the city's pools. |
-| 3195 | 6 | `public void takeDiscount(double amount)` | Paper bought below par: income the bank earns without any cash moving - and since BPM1 paper bought above it, signed: the month's premium amortised comes off the interest it earned, a yield adjustment over the paper's... |
-| 3220 | 3 | `public double sellPaperBack(double price, double principal)` | THE TREASURY BUYS ITS PAPER BACK FROM THE BANK (0.7.0), which is who holds it: the price arrives as cash, the book drops by the principal at once rather than at the next refresh, and the difference is the bank's gain ... |
-| 3231 | 13 | `public double sellPaperBack(double price, double principal, double unearned)` | ...and since 0.7.1 at amortised cost: the unearned discount riding on the face that leaves goes with it, so the gain is the price less what the book carried the paper at - face less the discount not yet earned. |
-| 3251 | 5 | `public double paperSaleGain(double price, double face, double unearned)` | What this sale would book, struck before it happens (ASH3, Jerus's Ashbourne finding 13: the player cannot see what a buyback or the holdings dial costs the bank): the price less what the book carries the paper at - t... |
-| 3264 | 3 | `private double unearnedLeaving(double unearned)` | BPM1: the unearned discount a sale of this paper takes off the book with its face: the slice's own, signed, so a premium the book carries leaves with it, and a discount whole. |
-| 3269 | 3 | `public static double cityPaperWeight(double face, double remainingMonths)` | What a face of the city's paper weighs against capital with this long left: the weight the refresh gives it (Game.refreshBank()), and so the weight that leaves the book with it. |
-| 3279 | 7 | `public double ratioAfterPaperSale(Debt d, double price, double face, double unearned)` | The ratio the Bank tab shows (bindingRatio(): the leverage ratio when that binds, the risk-based one otherwise) as it would stand when the bank has sold this face of this piece at this price, with this much unearned d... |
-| 3293 | 9 | `public double ratioAfterPaperTrade(double cashChange, double faceChange, double unearnedChange, double weightChange)` | ...and as it would stand after a trade of the city's paper of any direction (the holdings dial's): the cash, the face on the book, the unearned discount and the weight each change by what is given, signed - a sale's c... |
-| 3304 | 5 | `private double bindingRatioOf(double equity, double exposure, double weighted)` | The binding ratio of an equity over an exposure and a risk-weighted book: bindingRatio()'s own reading, given the three. |
-
-### THE CITY'S PAPER CHANGES HANDS (0.7.1) (lines 3310-3694)
+### the flows (lines 3207-3348)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3340 | 1 | `public double getPaperSoldToCentralBank()` |  |
-| 3341 | 1 | `public double getPaperBoughtFromCentralBank()` |  |
-| 3354 | 1 | `public void setUnearnedDiscount(double amount)` |  |
-| 3355 | 1 | `public double getUnearnedDiscount()` | BPM1: signed, a premium carried |
-| 3356 | 1 | `public double getPaperGains()` |  |
-| 3357 | 1 | `public double getPaperBoughtFromHouseholds()` |  |
-| 3358 | 1 | `public double getPaperBoughtFromFirms()` |  |
-| 3360 | 6 | `private void addToCityBook(double face)` |  |
-| 3368 | 5 | `public double buyPaperFromHouseholds(double price, double face, double unearned)` | A household sells this face to the desk for this price. |
-| 3381 | 5 | `public double buyPaperFromFirms(double price, double face, double unearned)` | A business sells this face to the desk for this price (CD2, slice 4): the households' trade, and the same book entry. |
-| 3395 | 4 | `public double buyPaperFromWorld(double price, double face, double unearned)` | The world sells this face to the desk for this price (CD2, slice 5): the households' trade, whatever the bank's room (as it buys theirs), and the same book entry. |
-| 3406 | 8 | `private double takePaperOntoTheBook(double price, double face, double unearned)` | The desk pays this price and the face joins its book with the unearned discount riding on it: the month's gain or loss is the difference. |
-| 3416 | 11 | `public double sellPaperToCentralBank(double price, double face, double unearned)` | The central bank buys this face from the bank's book, in money it made. |
-| 3429 | 4 | `public double paperSaleToCentralBankGain(double price, double face, double unearned)` | What selling the central bank this face at this price would book, struck before it happens (ASH3): the price less the face less the discount not yet earned on it. |
-| 3435 | 3 | `public double paperPurchaseFromCentralBankGain(double price, double face, double unearned)` | ...and what buying it back from the central bank would book: the face less its discount, less the price; nothing since BPM1, the discount handed in being the purchase's own (face less the price: Game.holdingsPlan()). |
-| 3440 | 10 | `public double buyPaperFromCentralBank(double price, double face, double unearned)` | ...and sells it back: the bank pays, and the face returns to its book. |
-| 3477 | 4 | `public void restrikeDiscount(double gain)` | THE DISCOUNT RE-STRUCK (BK1): the part of the month's gains on the city's paper that is the pooled discount re-blending at a reopening, not a trade. |
-| 3516 | 5 | `public void restrikeCarriedDiscount(double gain)` | THE DISCOUNT RE-STRUCK WHERE IT HAPPENS (BD1): the gain or loss from the pooled discount moving the book's figure for the bank (DebtManager.bankUnearnedDiscount()) by more or less than the trade that moved it carried,... |
-| 3524 | 1 | `public double getDiscountRestruck()` |  |
-| 3528 | 1 | `public double getBuybackGains()` |  |
-| 3531 | 4 | `public void takeRepayment(double amount)` | Principal coming back. |
-| 3537 | 4 | `public void lend(double amount)` | Money out the door. |
-| 3543 | 5 | `public void lendToHouseholds(double amount)` | Lending to a family, which crosses the audit's boundary and is counted. |
-| 3550 | 4 | `public void takeFromHouseholds(double principal, double interest)` | ...and from a household, which is outside, so both halves are declared. |
-| 3563 | 4 | `public void writeOff(double amount)` | A loan that will not be repaid. |
-| 3574 | 5 | `public void writeOffSector(String sector, double amount)` | ...on a business's book, by name (0.7.8), so the month's provide() can draw it against the allowance that sector's book opened the month holding. |
-| 3581 | 5 | `public void writeOffHouseholds(double amount)` | ...and on the families' book, the debts of those discharged this month. |
-| 3600 | 6 | `public void lendHomeMortgage(double amount, boolean insured)` | A home mortgage lent: the cash goes out to the seller (HO1), for the buyer, who owes it. |
-| 3612 | 9 | `public void takeHomeMortgage(double principal, double interest)` | ...and what the owners paid on their home mortgages: the principal and the interest, both cash in. |
-| 3629 | 5 | `public void writeOffHomeMortgages(double amount)` | ...and an UNINSURED home mortgage that will not be repaid, the loss recognised (HO1). |
-| 3636 | 1 | `public double getHomeLent()` | What it lent on home mortgages this month. |
-| 3638 | 1 | `public double getHomeRepaid()` | ...the principal the owners repaid on them. |
-| 3640 | 1 | `public double getHomeInterest()` | ...the interest they paid, inside getInterestFromHouseholds(). |
-| 3642 | 1 | `public double getHomeWrittenOff()` | ...and the uninsured loss it recognised on them, inside getWriteOffs(). |
-| 3645 | 3 | `public void payRunning(double payroll, double upkeep)` | Wages and running costs, which are real money leaving. |
-| 3655 | 5 | `public void payRunning(double payroll, double repairs, double operating, double operatingPerLaterBranch)` | ...and with the operating cost one LATER branch carries (0.7.19, revised: the charter is exempt from it - see THE BRANCHES, BY THEIR CUSTOMERS). |
-| 3684 | 6 | `public void payRunning(double payroll, double repairs, double operating)` | Wages, the branches' repairs and their operating costs (0.7.19): upkeep is the repairs and the running costs together, which is what every reader of it - the profit, the running-cost rate a loan is priced on, the bran... |
-| 3693 | 1 | `public double getOperatingCost()` |  |
+| 3213 | 6 | `public void takeInterest(double amount)` | Interest arriving from a SECTOR or the CITY - both inside the audit, so this is a transfer between pools and declares nothing. |
+| 3223 | 1 | `public double getInternalInterest()` | The part of the month's interest that came from inside the city's pools. |
+| 3234 | 6 | `public void takeDiscount(double amount)` | Paper bought below par: income the bank earns without any cash moving - and since BPM1 paper bought above it, signed: the month's premium amortised comes off the interest it earned, a yield adjustment over the paper's... |
+| 3259 | 3 | `public double sellPaperBack(double price, double principal)` | THE TREASURY BUYS ITS PAPER BACK FROM THE BANK (0.7.0), which is who holds it: the price arrives as cash, the book drops by the principal at once rather than at the next refresh, and the difference is the bank's gain ... |
+| 3270 | 13 | `public double sellPaperBack(double price, double principal, double unearned)` | ...and since 0.7.1 at amortised cost: the unearned discount riding on the face that leaves goes with it, so the gain is the price less what the book carried the paper at - face less the discount not yet earned. |
+| 3290 | 5 | `public double paperSaleGain(double price, double face, double unearned)` | What this sale would book, struck before it happens (ASH3, Jerus's Ashbourne finding 13: the player cannot see what a buyback or the holdings dial costs the bank): the price less what the book carries the paper at - t... |
+| 3303 | 3 | `private double unearnedLeaving(double unearned)` | BPM1: the unearned discount a sale of this paper takes off the book with its face: the slice's own, signed, so a premium the book carries leaves with it, and a discount whole. |
+| 3308 | 3 | `public static double cityPaperWeight(double face, double remainingMonths)` | What a face of the city's paper weighs against capital with this long left: the weight the refresh gives it (Game.refreshBank()), and so the weight that leaves the book with it. |
+| 3318 | 7 | `public double ratioAfterPaperSale(Debt d, double price, double face, double unearned)` | The ratio the Bank tab shows (bindingRatio(): the leverage ratio when that binds, the risk-based one otherwise) as it would stand when the bank has sold this face of this piece at this price, with this much unearned d... |
+| 3332 | 9 | `public double ratioAfterPaperTrade(double cashChange, double faceChange, double unearnedChange, double weightChange)` | ...and as it would stand after a trade of the city's paper of any direction (the holdings dial's): the cash, the face on the book, the unearned discount and the weight each change by what is given, signed - a sale's c... |
+| 3343 | 5 | `private double bindingRatioOf(double equity, double exposure, double weighted)` | The binding ratio of an equity over an exposure and a risk-weighted book: bindingRatio()'s own reading, given the three. |
 
-### FEES (0.7.7) (lines 3695-3769)
+### THE CITY'S PAPER CHANGES HANDS (0.7.1) (lines 3349-3733)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3733 | 4 | `public double accountFee(double priceIndex)` | A month's account fee per housed household, the base times this factor (Game passes 1 since 0.7.42: the base is struck at the expected price level; it passed the price index), in today's money - nothing in a city with... |
-| 3742 | 5 | `public void takeAccountFees(double amount)` | The households' account fees, in cash from outside the pools. |
-| 3750 | 1 | `public void setCustomers(double households)` |  |
-| 3751 | 1 | `public double getCustomers()` |  |
-| 3754 | 5 | `public void takeLoanFees(double amount)` | Loan fees a business paid out of its proceeds: cash from another pool. |
-| 3761 | 4 | `public void bookLoanFees(double amount)` | Loan fees added to what the households owe: income now, no cash until they repay, and the book carries them from the next refresh. |
-| 3766 | 1 | `public double getAccountFees()` |  |
-| 3767 | 1 | `public double getLoanFeesPaid()` |  |
-| 3768 | 1 | `public double getLoanFeesOwed()` |  |
+| 3379 | 1 | `public double getPaperSoldToCentralBank()` |  |
+| 3380 | 1 | `public double getPaperBoughtFromCentralBank()` |  |
+| 3393 | 1 | `public void setUnearnedDiscount(double amount)` |  |
+| 3394 | 1 | `public double getUnearnedDiscount()` | BPM1: signed, a premium carried |
+| 3395 | 1 | `public double getPaperGains()` |  |
+| 3396 | 1 | `public double getPaperBoughtFromHouseholds()` |  |
+| 3397 | 1 | `public double getPaperBoughtFromFirms()` |  |
+| 3399 | 6 | `private void addToCityBook(double face)` |  |
+| 3407 | 5 | `public double buyPaperFromHouseholds(double price, double face, double unearned)` | A household sells this face to the desk for this price. |
+| 3420 | 5 | `public double buyPaperFromFirms(double price, double face, double unearned)` | A business sells this face to the desk for this price (CD2, slice 4): the households' trade, and the same book entry. |
+| 3434 | 4 | `public double buyPaperFromWorld(double price, double face, double unearned)` | The world sells this face to the desk for this price (CD2, slice 5): the households' trade, whatever the bank's room (as it buys theirs), and the same book entry. |
+| 3445 | 8 | `private double takePaperOntoTheBook(double price, double face, double unearned)` | The desk pays this price and the face joins its book with the unearned discount riding on it: the month's gain or loss is the difference. |
+| 3455 | 11 | `public double sellPaperToCentralBank(double price, double face, double unearned)` | The central bank buys this face from the bank's book, in money it made. |
+| 3468 | 4 | `public double paperSaleToCentralBankGain(double price, double face, double unearned)` | What selling the central bank this face at this price would book, struck before it happens (ASH3): the price less the face less the discount not yet earned on it. |
+| 3474 | 3 | `public double paperPurchaseFromCentralBankGain(double price, double face, double unearned)` | ...and what buying it back from the central bank would book: the face less its discount, less the price; nothing since BPM1, the discount handed in being the purchase's own (face less the price: Game.holdingsPlan()). |
+| 3479 | 10 | `public double buyPaperFromCentralBank(double price, double face, double unearned)` | ...and sells it back: the bank pays, and the face returns to its book. |
+| 3516 | 4 | `public void restrikeDiscount(double gain)` | THE DISCOUNT RE-STRUCK (BK1): the part of the month's gains on the city's paper that is the pooled discount re-blending at a reopening, not a trade. |
+| 3555 | 5 | `public void restrikeCarriedDiscount(double gain)` | THE DISCOUNT RE-STRUCK WHERE IT HAPPENS (BD1): the gain or loss from the pooled discount moving the book's figure for the bank (DebtManager.bankUnearnedDiscount()) by more or less than the trade that moved it carried,... |
+| 3563 | 1 | `public double getDiscountRestruck()` |  |
+| 3567 | 1 | `public double getBuybackGains()` |  |
+| 3570 | 4 | `public void takeRepayment(double amount)` | Principal coming back. |
+| 3576 | 4 | `public void lend(double amount)` | Money out the door. |
+| 3582 | 5 | `public void lendToHouseholds(double amount)` | Lending to a family, which crosses the audit's boundary and is counted. |
+| 3589 | 4 | `public void takeFromHouseholds(double principal, double interest)` | ...and from a household, which is outside, so both halves are declared. |
+| 3602 | 4 | `public void writeOff(double amount)` | A loan that will not be repaid. |
+| 3613 | 5 | `public void writeOffSector(String sector, double amount)` | ...on a business's book, by name (0.7.8), so the month's provide() can draw it against the allowance that sector's book opened the month holding. |
+| 3620 | 5 | `public void writeOffHouseholds(double amount)` | ...and on the families' book, the debts of those discharged this month. |
+| 3639 | 6 | `public void lendHomeMortgage(double amount, boolean insured)` | A home mortgage lent: the cash goes out to the seller (HO1), for the buyer, who owes it. |
+| 3651 | 9 | `public void takeHomeMortgage(double principal, double interest)` | ...and what the owners paid on their home mortgages: the principal and the interest, both cash in. |
+| 3668 | 5 | `public void writeOffHomeMortgages(double amount)` | ...and an UNINSURED home mortgage that will not be repaid, the loss recognised (HO1). |
+| 3675 | 1 | `public double getHomeLent()` | What it lent on home mortgages this month. |
+| 3677 | 1 | `public double getHomeRepaid()` | ...the principal the owners repaid on them. |
+| 3679 | 1 | `public double getHomeInterest()` | ...the interest they paid, inside getInterestFromHouseholds(). |
+| 3681 | 1 | `public double getHomeWrittenOff()` | ...and the uninsured loss it recognised on them, inside getWriteOffs(). |
+| 3684 | 3 | `public void payRunning(double payroll, double upkeep)` | Wages and running costs, which are real money leaving. |
+| 3694 | 5 | `public void payRunning(double payroll, double repairs, double operating, double operatingPerLaterBranch)` | ...and with the operating cost one LATER branch carries (0.7.19, revised: the charter is exempt from it - see THE BRANCHES, BY THEIR CUSTOMERS). |
+| 3723 | 6 | `public void payRunning(double payroll, double repairs, double operating)` | Wages, the branches' repairs and their operating costs (0.7.19): upkeep is the repairs and the running costs together, which is what every reader of it - the profit, the running-cost rate a loan is priced on, the bran... |
+| 3732 | 1 | `public double getOperatingCost()` |  |
 
-### THE FUNDING SIDE (lines 3770-4245)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3808 | 1 | `public double depositRate()` | The rate savers are being paid, a year: the month's payout over the deposits - the rate the bank chose, unless its interest margin could not pay it (isDepositPayoutHeld()). |
-| 3811 | 1 | `public boolean isDepositPayoutHeld()` | True when rule 2 of WHAT TO PAY SAVERS held the savers under the rate the bank chose - its margin, after its running costs or at the savers' share, could not pay it. |
-| 3815 | 1 | `public double getDepositInterestToHouseholds()` |  |
-| 3816 | 1 | `public double getDepositInterestToSectors()` |  |
-| 3817 | 1 | `public double getDepositInterestToForeign()` |  |
-| 3818 | 4 | `public double depositInterest()` |  |
-| 3839 | 1 | `public double earningAssets()` | Everything that earns it interest, as it stands: its loans, the bonds and the city's paper it holds, the carry and the families' credit lines (getBook()), and its reserves at the central bank, which earn the policy ra... |
-| 3847 | 4 | `public double netInterestMargin()` | What it charges borrowers and earns on its reserves, less what it pays savers, the window and foreign wholesale creditors, at a yearly rate on the assets that earn it interest (earningAssets()): a bank's whole busines... |
-| 3866 | 1 | `public double borrowings()` | Everything it owes: the mirror of a negative cash position. |
-| 3876 | 1 | `public double depositFunding()` | The cheap tranche - the city's own money, lent back out. |
-| 3879 | 1 | `public double wholesaleFunding()` | Funding past deposits, split between the collateralised window and foreign wholesale. |
-| 3907 | 1 | `public void setSettledWindow(java.util.function.DoubleSupplier outstanding)` | The central bank's actual claim, including the inherited claim of a newly loaded city. |
-| 3908 | 1 | `public double getWindowOutstanding()` |  |
-| 3911 | 1 | `public void setWindowInterestDue(java.util.function.DoubleSupplier due)` |  |
-| 3912 | 1 | `public double getWindowInterestDue()` |  |
-| 3915 | 1 | `public void payWindowInterest(double paid)` | Cash collected by the window; its expense was already accrued by fundToCover(). |
-| 3928 | 1 | `public void setGovernmentCollateral(java.util.function.DoubleSupplier value)` |  |
-| 3931 | 10 | `public double windowCollateral()` | Eligible domestic loans net of allowances and government paper at market, after haircuts; no equity or carry. |
-| 3943 | 11 | `public double windowFunding()` | Window tranche: collateralised and with every dollar of equity inventory kept out of it. |
-| 3956 | 1 | `public double windowCreditLimit()` | The ceiling on total issued principal, separate from the current funding request. |
-| 3959 | 8 | `public double requiredStableFunding()` | NSFR approximation by book: the equity desk is wholly stable-funded, with no overnight allowance. |
-| 3969 | 4 | `public double coreStableFunding()` | Own capital and core deposits; hot money and overnight advances have no stable value. |
-| 3975 | 1 | `public double getForeignWholesale()` | The foreign wholesale liability actually settled, distinct from hot deposits. |
-| 3976 | 1 | `public double getForeignWholesaleIn()` |  |
-| 3977 | 1 | `public double getForeignWholesaleOut()` |  |
-| 3978 | 1 | `public double getForeignFundingCost()` |  |
-| 3980 | 1 | `public double getForeignFundingRate()` | The rate the foreign stock is locked at: its tranches' average, each struck at the offer of the month it was lent or rolled (BFW1). |
-| 3982 | 1 | `public double getForeignQuote()` | The foreign lenders' quote for new term money before the bank's own spread: the sovereign's local-money term rate (BFW1). |
-| 3984 | 1 | `public double getWholesaleRefused()` | The new money a closed market refused this month: what the bank asked of it while insolvent or in resolution (BFW1). |
-| 3985 | 1 | `public double foreignShare()` |  |
-| 3986 | 1 | `public double getWindowFundingCost()` |  |
-| 4009 | 1 | `public boolean wholesaleMarketOpen()` | True while foreign lenders will add money: a bank with branches that is neither insolvent nor in resolution. |
-| 4012 | 5 | `public double wholesaleSpread()` | What foreign lenders add to the sovereign's term quote for this bank's own credit: none at or over its capital target. |
-| 4019 | 1 | `public double wholesaleOffer()` | The annual rate new term money costs it this month: the quote and its own spread. |
-| 4022 | 20 | `public void settleForeignFunding(double window)` | Refinance the residual abroad; net cash already carries the borrowing, so only its gross pool moves. |
-| 4044 | 4 | `public double[] fundingToSave()` | Stocks and flows kept together so loading cannot reconstruct a month's financing. |
-| 4050 | 16 | `public void restoreFunding(double[] saved)` | ...and read back. |
-| 4068 | 1 | `public void setForeignFundingRate(double annual)` | Foreign lenders' term quote in local money, including the city's credit spread; the bank's own is added at the settle (wholesaleOffer()). |
-| 4075 | 1 | `public double fundingRate()` | The weighted annual price of its external funding: the collateralised window at policy plus its saved spread and foreign term money at its local-money quote. |
-| 4088 | 6 | `public void fundToCover(double policyAnnual)` | Settles the funding for the month: charge for what was borrowed, then borrow what is short or repay what is spare. |
-| 4103 | 142 | `public void fundToCover(double policyAnnual, double windowDeferred, double windowHeld)` | ...and the advance the window holds past that tranche, which the last settle asked back and the central bank's reserves could not take (CentralBank.getWindowDeferred()): owed all the same, and priced at the window's r... |
-
-### WHAT TO PAY SAVERS: A DECISION, NOT A CONSTANT. (lines 4246-4395)
+### FEES (0.7.7) (lines 3734-3808)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4317 | 7 | `public double fundingPosition()` | How the bank is funded, 0 to 1: 0 while it holds reserves (its cash is positive), 1 once it is borrowing at the window, and in between the share of what its branches gathered that it has lent out. |
-| 4326 | 4 | `public double depositShare()` | The share of the policy rate the bank's funding asks it to pass on: between DEPOSIT_SHARE_FLUSH and DEPOSIT_SHARE_AT_WINDOW, by fundingPosition(). |
-| 4333 | 1 | `public double getChosenDepositRate()` |  |
-| 4345 | 19 | `private double chooseDepositRate(double policyAnnual)` | The month's deposit interest, in money. |
-| 4375 | 7 | `public double depositRateAt(double policyAnnual)` | RULE 1 ON ITS OWN, at a policy rate of the caller's (0.7.36): the rate the bank would choose for its savers next month - the rate its funding asks for (depositShare() of the dial, under the window's), moved a sixth of... |
-| 4385 | 1 | `public int getMonthsPayoutHeld()` |  |
-| 4388 | 1 | `public double getFundingCost()` | What the window charged this month, paid to the central bank. |
-| 4390 | 1 | `public double getWindowOwedCost()` | ...of which on the advance the last settle left owed past the tranche, the central bank's reserves short of its repayment. |
-| 4392 | 1 | `public double getWindowPastDueCost()` | The month's past-due increment on that principal, OC10 4.2's 500bp, billed with the window's interest (BWP1). |
-| 4394 | 1 | `public double getPlacementIncome()` | What its reserves earned at the central bank this month, at the policy rate. |
+| 3772 | 4 | `public double accountFee(double priceIndex)` | A month's account fee per housed household, the base times this factor (Game passes 1 since 0.7.42: the base is struck at the expected price level; it passed the price index), in today's money - nothing in a city with... |
+| 3781 | 5 | `public void takeAccountFees(double amount)` | The households' account fees, in cash from outside the pools. |
+| 3789 | 1 | `public void setCustomers(double households)` |  |
+| 3790 | 1 | `public double getCustomers()` |  |
+| 3793 | 5 | `public void takeLoanFees(double amount)` | Loan fees a business paid out of its proceeds: cash from another pool. |
+| 3800 | 4 | `public void bookLoanFees(double amount)` | Loan fees added to what the households owe: income now, no cash until they repay, and the book carries them from the next refresh. |
+| 3805 | 1 | `public double getAccountFees()` |  |
+| 3806 | 1 | `public double getLoanFeesPaid()` |  |
+| 3807 | 1 | `public double getLoanFeesOwed()` |  |
 
-### THE THREE STATEMENTS (lines 4396-4507)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4419 | 1 | `public double cashReserves()` | Cash it is actually sitting on. |
-| 4426 | 1 | `public double totalAssets()` | Total assets: the loan book net of what it has set aside against it (netLoans(), since 0.7.8), whatever cash it has not lent, and what the desk holds. |
-| 4429 | 1 | `public double netLoans()` | The loans as the balance sheet carries them (0.7.8): what is owed, less the allowance for what will not come back. |
-| 4432 | 1 | `public double shortSecurities()` | ...and a desk that is short owes the shares: a liability at the mark. |
-| 4459 | 3 | `public double totalLiabilities()` | What the bank owes: what it borrowed to fund its book (past its deposits, at the central bank's window since 0.7.0), and the hot money. |
-| 4471 | 1 | `public double equity()` | The residual - and, once the two above are written out, simply the book plus the cash position. |
-| 4474 | 1 | `public double getOpeningEquity()` | Equity as it stood at the top of the month. |
-| 4479 | 1 | `public double interestIncome()` | What every borrower paid it this month. |
-| 4482 | 3 | `public double netInterestIncome()` | ...less what it paid savers and what it paid the window. |
-| 4487 | 1 | `public double feeIncome()` | ...plus its fees, since 0.7.7: the accounts, and the loans written. |
-| 4497 | 1 | `public double afterLosses()` | ...less the provision for the loans that will not come back (0.7.8): what the allowance rose by, and whatever the month wrote off that it had not already set aside - provisions(). |
-| 4500 | 1 | `public double operatingExpenses()` | ...less the tellers and the lights. |
-| 4503 | 1 | `public double afterTrading()` | ...plus what the desk made or lost. |
-| 4506 | 1 | `public double profitBeforeTax()` | What it made before the city took its share. |
-
-### tax (lines 4508-4632)
+### THE FUNDING SIDE (lines 3809-4284)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4551 | 1 | `public double getProfitLastMonth()` | Profit the tax is charged on: the month that has just finished - and, since 0.7.7, what the month before it earned after its own close (getCarriedLate(); see PROFIT THAT LANDS AFTER THE CLOSE). |
-| 4554 | 54 | `public void closeMonth()` | Called at the end of the month, once the profit is final. |
-| 4620 | 3 | `public double lateProfit()` | What this month earned after its close: the part of its profit next month's tax and dividend will carry. |
-| 4625 | 1 | `public double getCarriedLate()` | What last month earned after its close, inside getProfitLastMonth(). |
-| 4628 | 4 | `public void restoreLateProfit(double value)` | The load path: what the saved month earned after its close. |
+| 3847 | 1 | `public double depositRate()` | The rate savers are being paid, a year: the month's payout over the deposits - the rate the bank chose, unless its interest margin could not pay it (isDepositPayoutHeld()). |
+| 3850 | 1 | `public boolean isDepositPayoutHeld()` | True when rule 2 of WHAT TO PAY SAVERS held the savers under the rate the bank chose - its margin, after its running costs or at the savers' share, could not pay it. |
+| 3854 | 1 | `public double getDepositInterestToHouseholds()` |  |
+| 3855 | 1 | `public double getDepositInterestToSectors()` |  |
+| 3856 | 1 | `public double getDepositInterestToForeign()` |  |
+| 3857 | 4 | `public double depositInterest()` |  |
+| 3878 | 1 | `public double earningAssets()` | Everything that earns it interest, as it stands: its loans, the bonds and the city's paper it holds, the carry and the families' credit lines (getBook()), and its reserves at the central bank, which earn the policy ra... |
+| 3886 | 4 | `public double netInterestMargin()` | What it charges borrowers and earns on its reserves, less what it pays savers, the window and foreign wholesale creditors, at a yearly rate on the assets that earn it interest (earningAssets()): a bank's whole busines... |
+| 3905 | 1 | `public double borrowings()` | Everything it owes: the mirror of a negative cash position. |
+| 3915 | 1 | `public double depositFunding()` | The cheap tranche - the city's own money, lent back out. |
+| 3918 | 1 | `public double wholesaleFunding()` | Funding past deposits, split between the collateralised window and foreign wholesale. |
+| 3946 | 1 | `public void setSettledWindow(java.util.function.DoubleSupplier outstanding)` | The central bank's actual claim, including the inherited claim of a newly loaded city. |
+| 3947 | 1 | `public double getWindowOutstanding()` |  |
+| 3950 | 1 | `public void setWindowInterestDue(java.util.function.DoubleSupplier due)` |  |
+| 3951 | 1 | `public double getWindowInterestDue()` |  |
+| 3954 | 1 | `public void payWindowInterest(double paid)` | Cash collected by the window; its expense was already accrued by fundToCover(). |
+| 3967 | 1 | `public void setGovernmentCollateral(java.util.function.DoubleSupplier value)` |  |
+| 3970 | 10 | `public double windowCollateral()` | Eligible domestic loans net of allowances and government paper at market, after haircuts; no equity or carry. |
+| 3982 | 11 | `public double windowFunding()` | Window tranche: collateralised and with every dollar of equity inventory kept out of it. |
+| 3995 | 1 | `public double windowCreditLimit()` | The ceiling on total issued principal, separate from the current funding request. |
+| 3998 | 8 | `public double requiredStableFunding()` | NSFR approximation by book: the equity desk is wholly stable-funded, with no overnight allowance. |
+| 4008 | 4 | `public double coreStableFunding()` | Own capital and core deposits; hot money and overnight advances have no stable value. |
+| 4014 | 1 | `public double getForeignWholesale()` | The foreign wholesale liability actually settled, distinct from hot deposits. |
+| 4015 | 1 | `public double getForeignWholesaleIn()` |  |
+| 4016 | 1 | `public double getForeignWholesaleOut()` |  |
+| 4017 | 1 | `public double getForeignFundingCost()` |  |
+| 4019 | 1 | `public double getForeignFundingRate()` | The rate the foreign stock is locked at: its tranches' average, each struck at the offer of the month it was lent or rolled (BFW1). |
+| 4021 | 1 | `public double getForeignQuote()` | The foreign lenders' quote for new term money before the bank's own spread: the sovereign's local-money term rate (BFW1). |
+| 4023 | 1 | `public double getWholesaleRefused()` | The new money a closed market refused this month: what the bank asked of it while insolvent or in resolution (BFW1). |
+| 4024 | 1 | `public double foreignShare()` |  |
+| 4025 | 1 | `public double getWindowFundingCost()` |  |
+| 4048 | 1 | `public boolean wholesaleMarketOpen()` | True while foreign lenders will add money: a bank with branches that is neither insolvent nor in resolution. |
+| 4051 | 5 | `public double wholesaleSpread()` | What foreign lenders add to the sovereign's term quote for this bank's own credit: none at or over its capital target. |
+| 4058 | 1 | `public double wholesaleOffer()` | The annual rate new term money costs it this month: the quote and its own spread. |
+| 4061 | 20 | `public void settleForeignFunding(double window)` | Refinance the residual abroad; net cash already carries the borrowing, so only its gross pool moves. |
+| 4083 | 4 | `public double[] fundingToSave()` | Stocks and flows kept together so loading cannot reconstruct a month's financing. |
+| 4089 | 16 | `public void restoreFunding(double[] saved)` | ...and read back. |
+| 4107 | 1 | `public void setForeignFundingRate(double annual)` | Foreign lenders' term quote in local money, including the city's credit spread; the bank's own is added at the settle (wholesaleOffer()). |
+| 4114 | 1 | `public double fundingRate()` | The weighted annual price of its external funding: the collateralised window at policy plus its saved spread and foreign term money at its local-money quote. |
+| 4127 | 6 | `public void fundToCover(double policyAnnual)` | Settles the funding for the month: charge for what was borrowed, then borrow what is short or repay what is spare. |
+| 4142 | 142 | `public void fundToCover(double policyAnnual, double windowDeferred, double windowHeld)` | ...and the advance the window holds past that tranche, which the last settle asked back and the central bank's reserves could not take (CentralBank.getWindowDeferred()): owed all the same, and priced at the window's r... |
 
-### LAST MONTH, KEPT ON PURPOSE (lines 4633-4785)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4660 | 15 | `public double[] lastMonthToSave()` |  |
-| 4699 | 25 | `public void restoreLastMonth(double[] state)` | ...AND THE TWO PRICES THE MONTH CLOSED AT, added 2026-09-13 with the cost-of-funds floor. |
-| 4726 | 1 | `public void setProfitLastMonth(double value)` | Restored from the save, so next month taxes the right figure. |
-| 4738 | 1 | `public void setDepositRate(double rate)` | What savers were paid in the month this save was taken in. |
-| 4741 | 1 | `public double getTaxPaid()` | What the city took this month. |
-| 4754 | 5 | `public double chargeTax(double annualProfitRate)` | Hands the city its share of last month's profit. |
-| 4761 | 3 | `private static double taxOn(double profit, double profitTaxRate)` | The city's share of a month's profit at this rate: nothing on a loss. |
-| 4772 | 3 | `public double taxAt(double annualProfitRate)` | What chargeTax() would take at the top of next month at this rate (0.7.36): the profit the month just closed on, taxed at it. |
-| 4782 | 3 | `public double getProfitAfterTaxLastMonth(double profitTaxRate)` | Last month's profit AFTER the tax it will be charged at this rate: what the owners are paid a share of (Game.payDividends()) and what the register records (Equity.recordMonth()), as every sector's own net income is. |
-
-### THE BANK AS A BUSINESS WITH ITS CAPITAL (0.7.8) (lines 4786-4864)
-
-### the allowance (lines 4865-5143)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4875 | 3 | `public static double lossIfDefaulted(double principal, double assets)` | What the BACKSTOP would cost the bank on a business owing this against these assets (BusinessDebtManager.restructure()): everything owed past BusinessDebtManager.RESTRUCTURE_TARGET of its assets - all of it, for a sec... |
-| 4880 | 4 | `public static boolean sectorWatched(double principal, double assets)` | A business borrower in trouble: owing past SECTOR_WATCH_LEVERAGE of its assets, or anything at all against none. |
-| 4893 | 6 | `public static double stageTwoShare(double principal, double assets)` | The share of a sector's firms, by what they owe, past the watch line: the curve's spread of fortunes (BusinessDebtManager.ASSET_VOLATILITY) read at SECTOR_WATCH_LEVERAGE instead of the default point, N(ln(L / SECTOR_W... |
-| 4931 | 3 | `public static double sectorAllowance(double principal, double assets)` | The allowance a business's book holds, read off the curve its firms default on (0.7.8) - the same PD(L) that writes the month's slice off (BusinessDebtManager.defaultProbability()), so the allowance is what the slices... |
-| 4944 | 3 | `public static double sectorAllowance(double owed, double principal, double assets)` | ...ON WHAT IT OWES NOW, READ AT ITS QUARTER (0.7.8): the curve read at principal over assets - the averages of its last quarter's readings (BusinessDebtManager.quarterPrincipal(), quarterAssets()) - and the loss struc... |
-| 4957 | 13 | `public static double sectorAllowance(double owed, double principal, double assets, double lossGivenDefault)` | ...AT A LOSS GIVEN DEFAULT OF ITS OWN (0.7.12): a loan's for what the sector owes the bank, a bond's for the sector's bonds it holds (BusinessDebtManager, RECOVERIES BY INSTRUMENT, since round 2; round 1 read the two ... |
-| 4978 | 3 | `private static double floorAt(double lgd)` | THE FLOOR IS THE SOUND BOOK'S LOSS, at this loss given default (0.7.12): BASE_LOSS_RATE is a sound LOAN's loss, so at a loan's loss given default it is BASE_LOSS_RATE, and a dollar that loses more when it defaults - a... |
-| 5015 | 17 | `public void provide(java.util.Map<String, double[]> sectors, double households, double householdsWatched)` | THE MONTH'S PROVISION: sets every book's allowance from its borrowers as they stand now, and draws the month's write-offs against what each book held when the month opened. |
-| 5040 | 11 | `public void openAllowance(java.util.Map<String, double[]> sectors, double households, double householdsWatched)` | ...and a bank that has never held one: the allowance its borrowers call for, set up WITHOUT a provision - the month it opens on holds it from its start. |
-| 5052 | 27 | `private void strikeAllowance(java.util.Map<String, double[]> sectors, double households, double householdsWatched)` |  |
-| 5081 | 5 | `public double getAllowance()` | Everything set aside against the book. |
-| 5088 | 1 | `public double getSectorAllowance()` | ...against the businesses' book, all of it. |
-| 5090 | 1 | `public double getSectorAllowance(String sector)` | ...against one sector's. |
-| 5103 | 4 | `public double[] getAllowanceReading(String sector)` | What the allowance on a sector was struck on, as Game.bankReadings() handed it over at the month's provision: {the quarter's principal, its assets, what it owes that nobody insures, the loans' loss given default, the ... |
-| 5109 | 1 | `public double getWrittenOff(String sector)` | What this month wrote off one sector's book - its defaulted firms' slice, or the backstop (0.7.8: the Bank tab's "this month", beside the allowance). |
-| 5111 | 1 | `public double getHouseholdAllowance()` | ...against the families'. |
-| 5113 | 1 | `public int getStage(String sector)` | 2 when that sector's book is in trouble - most of its firms past the watch line - 1 when most are sound. |
-| 5115 | 1 | `public double getStageTwoShare(String sector)` | The share of that sector's book in stage 2, as the last provide() struck it (stageTwoShare()). |
-| 5117 | 1 | `public int getHouseholdStage()` | 2 when any family's line is in trouble, 1 when none is. |
-| 5119 | 1 | `public double getHouseholdWatchedDebt()` | The families' debt in the cells that are in trouble. |
-| 5121 | 1 | `public java.util.Set<String> getSectorsWatched()` | The sectors whose books are in stage 2. |
-| 5123 | 1 | `public int getBooksWatched()` | How many of its books are in stage 2: each sector's, and the families' as one (0.7.9, the Bank tab's count of borrowers in trouble). |
-| 5125 | 1 | `public double getOpeningAllowance()` | The allowance the month opened with. |
-| 5133 | 1 | `public double provisions()` | THE PROVISION, the income statement's line: what the allowance rose by this month and whatever was written off that it had not set aside - which is the allowance's move plus every write-off. |
-| 5136 | 1 | `public double getAllowanceUsed()` | The month's write-offs that the allowance had already set aside. |
-| 5139 | 1 | `public double getWriteOffsBeyondAllowance()` | ...and the part it had not, which reached the statement the month it was written off. |
-| 5142 | 1 | `public double getProvisionCharge()` | The part of the provision that went into the allowance: its rise less what the write-offs drew out of it. |
-
-### what it holds (lines 5144-5285)
+### WHAT TO PAY SAVERS: A DECISION, NOT A CONSTANT. (lines 4285-4434)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5171 | 1 | `public void hearCapitalRule(boolean basel3)` | Hears which capital rule stands this month: true from the month L8 is known (always, in a city founded the default way). |
-| 5174 | 1 | `public boolean conservationBufferRequired()` | Whether the Basel III conservation buffer is the rule this month (L8). |
-| 5177 | 2 | `public double bufferFloor()` | The least buffer the rule asks over the minimum this month: CONSERVATION_BUFFER once L8 is known, BUFFER_BEFORE_L8 before. |
-| 5194 | 10 | `private void recordLosses()` | Files the month that has just closed into the loss record. |
-| 5221 | 8 | `public double trailingLossRate()` | The last twelve recorded months' provisions over their average weighted book - or over what its branches' founding capital is built to carry at the minimum (branches x paidInPerBranch / CAPITAL_RATIO), whichever is la... |
-| 5231 | 1 | `public double getWorstLossRate()` | The worst year it has lived through, as the capital target reads it. |
-| 5278 | 1 | `public double capitalBuffer()` | Its buffer over the minimum: the worst year it has recorded, never less than the rule's floor (bufferFloor(): CONSERVATION_BUFFER from L8) nor more than MAX_BUFFER. |
-| 5281 | 1 | `public double capitalTarget()` | THE TARGET it chooses: the city's minimum and its own buffer. |
-| 5284 | 1 | `public double capitalTop()` | ...and the top of its band. |
+| 4356 | 7 | `public double fundingPosition()` | How the bank is funded, 0 to 1: 0 while it holds reserves (its cash is positive), 1 once it is borrowing at the window, and in between the share of what its branches gathered that it has lent out. |
+| 4365 | 4 | `public double depositShare()` | The share of the policy rate the bank's funding asks it to pass on: between DEPOSIT_SHARE_FLUSH and DEPOSIT_SHARE_AT_WINDOW, by fundingPosition(). |
+| 4372 | 1 | `public double getChosenDepositRate()` |  |
+| 4384 | 19 | `private double chooseDepositRate(double policyAnnual)` | The month's deposit interest, in money. |
+| 4414 | 7 | `public double depositRateAt(double policyAnnual)` | RULE 1 ON ITS OWN, at a policy rate of the caller's (0.7.36): the rate the bank would choose for its savers next month - the rate its funding asks for (depositShare() of the dial, under the window's), moved a sixth of... |
+| 4424 | 1 | `public int getMonthsPayoutHeld()` |  |
+| 4427 | 1 | `public double getFundingCost()` | What the window charged this month, paid to the central bank. |
+| 4429 | 1 | `public double getWindowOwedCost()` | ...of which on the advance the last settle left owed past the tranche, the central bank's reserves short of its repayment. |
+| 4431 | 1 | `public double getWindowPastDueCost()` | The month's past-due increment on that principal, OC10 4.2's 500bp, billed with the window's interest (BWP1). |
+| 4433 | 1 | `public double getPlacementIncome()` | What its reserves earned at the central bank this month, at the policy rate. |
 
-### the leverage ratio (0.7.11, round 2) (lines 5286-5369)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5308 | 1 | `public double exposure()` | THE EXPOSURE MEASURE the leverage ratio is struck on: everything on its balance sheet at the value the sheet carries it at, whatever it weighs - totalAssets(). |
-| 5311 | 4 | `public double leverageRatio()` | Equity over the exposure measure: the leverage ratio a regulator reads. |
-| 5323 | 4 | `public double leverageTarget()` | ITS OWN LEVERAGE TARGET: scale the leverage minimum by the risk target over the original CAPITAL_RATIO. |
-| 5329 | 4 | `public double leverageTop()` | ...and the top of its band, retaining its management cushion over that independent baseline. |
-| 5349 | 3 | `public double minimumEquity()` | THE MINIMUM THE CITY REQUIRES, IN MONEY: the larger of the risk-based one, CAPITAL_RATIO of the weighted book, and the leverage one, LEVERAGE_RATIO_MIN of the exposure. |
-| 5354 | 3 | `public boolean leverageBinds()` | True when the leverage requirement is the larger - when a bank's zero-weighted assets are what its capital is short against. |
-| 5359 | 1 | `public double bindingRatio()` | Its capital as a ratio on the measure that binds: the leverage ratio when leverageBinds(), the risk-based capitalRatio() otherwise - the figure the Bank tab's bar and status read. |
-| 5362 | 1 | `public double bindingMinimum()` | The minimum on the binding measure: LEVERAGE_RATIO_MIN or CAPITAL_RATIO. |
-| 5365 | 1 | `public double bindingTarget()` | Its target on the binding measure: leverageTarget() or capitalTarget(). |
-| 5368 | 1 | `public double bindingTop()` | ...and the top of its band on it: leverageTop() or capitalTop(). |
-
-### what it does with profit (lines 5370-5408)
+### THE THREE STATEMENTS (lines 4435-4546)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5379 | 1 | **type** `public enum Payout` | What the bank does with its profit, as its capital stands. |
-| 5386 | 3 | `public double targetEquity()` | The equity its target calls for on the book it has: the larger of its target on the weighted book and its leverage target on the exposure (0.7.11, round 2 - minimumEquity() says why). |
-| 5398 | 4 | `public double topEquity()` | The equity at the top of its band - and NEVER LESS THAN WHAT ITS STANDING BRANCHES WERE FOUNDED WITH, paidInPerBranch each: the capital a counter is opened with is what the running costs are already priced on (strikeP... |
-| 5404 | 4 | `public double excessCapital()` | What it holds past the top of its band: what it returns, a twelfth a month. |
+| 4458 | 1 | `public double cashReserves()` | Cash it is actually sitting on. |
+| 4465 | 1 | `public double totalAssets()` | Total assets: the loan book net of what it has set aside against it (netLoans(), since 0.7.8), whatever cash it has not lent, and what the desk holds. |
+| 4468 | 1 | `public double netLoans()` | The loans as the balance sheet carries them (0.7.8): what is owed, less the allowance for what will not come back. |
+| 4471 | 1 | `public double shortSecurities()` | ...and a desk that is short owes the shares: a liability at the mark. |
+| 4498 | 3 | `public double totalLiabilities()` | What the bank owes: what it borrowed to fund its book (past its deposits, at the central bank's window since 0.7.0), and the hot money. |
+| 4510 | 1 | `public double equity()` | The residual - and, once the two above are written out, simply the book plus the cash position. |
+| 4513 | 1 | `public double getOpeningEquity()` | Equity as it stood at the top of the month. |
+| 4518 | 1 | `public double interestIncome()` | What every borrower paid it this month. |
+| 4521 | 3 | `public double netInterestIncome()` | ...less what it paid savers and what it paid the window. |
+| 4526 | 1 | `public double feeIncome()` | ...plus its fees, since 0.7.7: the accounts, and the loans written. |
+| 4536 | 1 | `public double afterLosses()` | ...less the provision for the loans that will not come back (0.7.8): what the allowance rose by, and whatever the month wrote off that it had not already set aside - provisions(). |
+| 4539 | 1 | `public double operatingExpenses()` | ...less the tellers and the lights. |
+| 4542 | 1 | `public double afterTrading()` | ...plus what the desk made or lost. |
+| 4545 | 1 | `public double profitBeforeTax()` | What it made before the city took its share. |
 
-### the capital plan (BKH1) (lines 5409-5573)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5457 | 11 | `public void strikePayoutStance()` | THE MONTH'S CLOSE, read for the capital plan: once a month, when the last thing that moves its equity or its minimum has (Game.nextMonth(), before the audit). |
-| 5470 | 7 | `public void initializePayoutStance()` | An older save carries no plan: one is on it if its own restored books are under the minimum, its count at nothing. |
-| 5479 | 1 | `public boolean onCapitalPlan()` | True while a standing bank is on its capital plan: the last close struck was under its minimum, or within RESTORATION_MONTHS after one that was. |
-| 5482 | 1 | `public int adequateCapitalMonths()` | The closes in a row at or over its minimum so far, on its plan; nothing off it. |
-| 5485 | 1 | `public boolean isUnderMinimum()` | True when a standing bank's capital is under its minimum as its books are now, whatever the plan. |
-| 5488 | 1 | `public Payout payoutStance()` | Where its capital puts it, for the words and the rules: its books as they are, held under its minimum while its capital plan is (BKH1). |
-| 5491 | 9 | `Payout capitalStanceNow()` | ...and with no plan: what its equity says now. |
-| 5502 | 10 | `public String payoutDecision()` | ...in words, for the Bank tab. |
-| 5522 | 12 | `public double dividendDue(double profitAfterTax)` | WHAT IT PAYS ITS OWNERS this month, on last month's profit after tax. |
-| 5542 | 3 | `public double payOwners(double profitAfterTax)` | Pays its owners what dividendDue() says, and keeps what the rule read - the profit it was paid on, the excess over the top and the room over the target - so the month's decision can be read back. |
-| 5554 | 13 | `public double payOwners(double profitAfterTax, double sharesInIssue)` | ...and with the shares in issue, for the city's consent (0.7.14): while a block of its preferred is under three years old the common dividend a share does not rise past what it was the year before the city bought it (... |
-| 5570 | 1 | `public double getPayoutProfit()` |  |
-| 5571 | 1 | `public double getPayoutExcess()` |  |
-| 5572 | 1 | `public double getPayoutOverTarget()` |  |
-
-### its own shares (lines 5574-5739)
+### tax (lines 4547-4671)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5608 | 6 | `public void buyBackOwnShares(double paid)` | The desk bought the bank's own shares back and cancelled them: cash out, equity down, no income. |
-| 5616 | 5 | `public void issueOwnShares(double received)` | ...and issued new ones: cash in, equity up, no income. |
-| 5628 | 7 | `public boolean buysBackOwnShares()` | True when the desk buys the bank's own shares back from whoever sells: standing, off its capital plan (BKH1), and at or over its own capital target. |
-| 5656 | 4 | `public boolean issuesOwnShares()` | ...and when it issues new ones to whoever buys: standing, lending, and UNDER its own target - raising the capital its rule says it is short of, and never while it holds what it wants. |
-| 5674 | 3 | `public double spareCapital(double inventory)` | WHAT IT HOLDS OVER ITS TARGET: its equity less targetEquity(), with the desk's inventory carried at `inventory` rather than at the securities line's last mark - the line lags the desk's deals within a month until the ... |
-| 5679 | 6 | `private double spareOnRisk(double inventory)` | Its spare capital against its target on the weighted book, the inventory carried at `inventory`. |
-| 5691 | 6 | `private double spareOnLeverage(double inventory)` | ...and against its leverage target on the exposure (0.7.11, round 2). |
-| 5699 | 1 | `public double spareCapital()` | ...on the books as they stand: equity() less targetEquity(). |
-| 5718 | 3 | `public double buybackRoom(double inventory)` | THE MOST IT MAY SPEND BUYING ITS OWN SHARES BACK NOW: what it holds over its target, spareCapital(inventory), so that no purchase takes it under the target - a month's buybacks never exceed the capital over target at ... |
-| 5722 | 1 | `public double getSharesBoughtBack()` |  |
-| 5723 | 1 | `public double getSharesIssued()` |  |
-| 5731 | 1 | `public double dividendsOverYear()` | Dividends over the last twelve months, this one included. |
-| 5733 | 1 | `public double buybacksOverYear()` | ...and its own shares bought back. |
-| 5736 | 3 | `public double returnOnEquity()` | This month's net income over the equity it opened with, a year: the return a bank is read by. |
+| 4590 | 1 | `public double getProfitLastMonth()` | Profit the tax is charged on: the month that has just finished - and, since 0.7.7, what the month before it earned after its own close (getCarriedLate(); see PROFIT THAT LANDS AFTER THE CLOSE). |
+| 4593 | 54 | `public void closeMonth()` | Called at the end of the month, once the profit is final. |
+| 4659 | 3 | `public double lateProfit()` | What this month earned after its close: the part of its profit next month's tax and dividend will carry. |
+| 4664 | 1 | `public double getCarriedLate()` | What last month earned after its close, inside getProfitLastMonth(). |
+| 4667 | 4 | `public void restoreLateProfit(double value)` | The load path: what the saved month earned after its close. |
 
-### what it lends (lines 5740-5898)
+### LAST MONTH, KEPT ON PURPOSE (lines 4672-4824)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5754 | 5 | `public double lendingGrowthLimit()` | HOW FAST THE BANK LETS A BORROWER'S DEBT GROW THIS MONTH, on the capital it has: no limit at or over its target (and with no branch - a city with no bank is lent to from outside); none under the minimum or failed; in ... |
-| 5761 | 25 | `private double growthLimitOn(double equity)` | lendingGrowthLimit()'s curve on this much equity and the book as it stands: equity() for the month's rule, less the month's known losses for the band's share (MC2, bandShare()). |
-| 5788 | 7 | `public boolean lendsOnlyToKeepBorrowersGoing()` | True when it lends only what keeps its existing borrowers going: under the minimum, or failed. |
-| 5815 | 1 | `public double homeLendingRoom(boolean insured)` | WHAT IT WILL LEND ON HOME MORTGAGES, in principal, on the book as the last refresh left it (HO1; the caller lending several in a month takes what it has lent, getHomeLent(), off it). |
-| 5829 | 15 | **type** `public record HomeRoom(double funding, double capital, double growth, double exposure, double leverage)` | The bank's limits on the month's home loans TOGETHER (REV-HO1 2), read once for a month's closings: the funding is one pool both kinds draw on, an insured dollar and an uninsured one alike (fundingLimit() reads the de... |
-| 5831 | 6 | `public double left(boolean insured, double insuredLent, double uninsuredLent)` _(in Bank.HomeRoom)_ | The most a loan of this kind may be, with so much already accepted of each kind. |
-| 5838 | 1 | `public double shared()` _(in Bank.HomeRoom)_ | What the two kinds may come to together. |
-| 5840 | 3 | `public boolean refuses(boolean insured, double loan, double insuredLent, double uninsuredLent)` _(in Bank.HomeRoom)_ | Whether a loan is past the room its kind has left: by more than the rounding of the sums accepted before it. |
-| 5846 | 8 | `public HomeRoom homeRoom()` | ...as they stand now; none of either kind in resolution, or while it lends only to keep its borrowers going. |
-| 5859 | 1 | `public double getHomeLentUnbooked(boolean insured)` | ...the insured, and the uninsured. |
-| 5862 | 6 | `public double lendingLimit()` | The growth of the book the capital rule allows this month, in money: infinite when it lends freely. |
-| 5870 | 8 | `public String lendingStance()` | ...in words. |
+| 4699 | 15 | `public double[] lastMonthToSave()` |  |
+| 4738 | 25 | `public void restoreLastMonth(double[] state)` | ...AND THE TWO PRICES THE MONTH CLOSED AT, added 2026-09-13 with the cost-of-funds floor. |
+| 4765 | 1 | `public void setProfitLastMonth(double value)` | Restored from the save, so next month taxes the right figure. |
+| 4777 | 1 | `public void setDepositRate(double rate)` | What savers were paid in the month this save was taken in. |
+| 4780 | 1 | `public double getTaxPaid()` | What the city took this month. |
+| 4793 | 5 | `public double chargeTax(double annualProfitRate)` | Hands the city its share of last month's profit. |
+| 4800 | 3 | `private static double taxOn(double profit, double profitTaxRate)` | The city's share of a month's profit at this rate: nothing on a loss. |
+| 4811 | 3 | `public double taxAt(double annualProfitRate)` | What chargeTax() would take at the top of next month at this rate (0.7.36): the profit the month just closed on, taxed at it. |
+| 4821 | 3 | `public double getProfitAfterTaxLastMonth(double profitTaxRate)` | Last month's profit AFTER the tax it will be charged at this rate: what the owners are paid a share of (Game.payDividends()) and what the register records (Equity.recordMonth()), as every sector's own net income is. |
 
-### the save (lines 5899-6113)
+### THE BANK AS A BUSINESS WITH ITS CAPITAL (0.7.8) (lines 4825-4903)
 
-| line | len | member | says |
-|---:|---:|---|---|
-| 5910 | 18 | `public java.util.Map<String, double[]> allowanceToSave()` | The allowance, book by book (0.7.8): each sector's name, and HOUSEHOLD_BOOK for the families, to {the allowance, what it held when the month opened, what the month wrote off, and whether it is in trouble - 1 or 0 for ... |
-| 5930 | 29 | `public boolean restoreAllowance(java.util.Map<String, double[]> saved)` | ...and back. |
-| 5960 | 5 | `private static double sum(java.util.Map<String, Double> m)` |  |
-| 5975 | 15 | `public double[] capitalRecordToSave()` | The record the target and the owners' year are struck from (0.7.8): the months recorded, the worst year, the rings of provisions and of the weighted book, the owners' month count and the rings of dividends and buyback... |
-| 5994 | 19 | `public void restoreCapitalRecord(double[] in)` |  |
-| 6023 | 34 | `public double[] monthLinesToSave()` | THE MONTH'S STATEMENT LINES (0.7.8), for the save. |
-| 6059 | 54 | `public void restoreMonthLines(double[] v)` | ...and back. |
-
-### reading (lines 6114-6140)
+### the allowance (lines 4904-5182)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6116 | 1 | `public double getCash()` |  |
-| 6117 | 1 | `public double getDeposits()` |  |
-| 6118 | 1 | `public double getBranches()` |  |
-| 6119 | 1 | `public double getSectorBook()` |  |
-| 6120 | 1 | `public double getCityBook()` |  |
-| 6121 | 1 | `public double getHouseholdBook()` |  |
-| 6122 | 1 | `public double getInterestEarned()` |  |
-| 6123 | 1 | `public double getWriteOffs()` |  |
-| 6124 | 1 | `public double getPayroll()` |  |
-| 6125 | 1 | `public double getUpkeep()` |  |
-| 6126 | 1 | `public double getLentToHouseholds()` |  |
-| 6127 | 1 | `public double getRepaidByHouseholds()` |  |
-| 6137 | 3 | `public double getNetIncome()` | The month's profit: interest earned, less the cost of the money, less the loans that died, less the cost of running the place. |
+| 4914 | 3 | `public static double lossIfDefaulted(double principal, double assets)` | What the BACKSTOP would cost the bank on a business owing this against these assets (BusinessDebtManager.restructure()): everything owed past BusinessDebtManager.RESTRUCTURE_TARGET of its assets - all of it, for a sec... |
+| 4919 | 4 | `public static boolean sectorWatched(double principal, double assets)` | A business borrower in trouble: owing past SECTOR_WATCH_LEVERAGE of its assets, or anything at all against none. |
+| 4932 | 6 | `public static double stageTwoShare(double principal, double assets)` | The share of a sector's firms, by what they owe, past the watch line: the curve's spread of fortunes (BusinessDebtManager.ASSET_VOLATILITY) read at SECTOR_WATCH_LEVERAGE instead of the default point, N(ln(L / SECTOR_W... |
+| 4970 | 3 | `public static double sectorAllowance(double principal, double assets)` | The allowance a business's book holds, read off the curve its firms default on (0.7.8) - the same PD(L) that writes the month's slice off (BusinessDebtManager.defaultProbability()), so the allowance is what the slices... |
+| 4983 | 3 | `public static double sectorAllowance(double owed, double principal, double assets)` | ...ON WHAT IT OWES NOW, READ AT ITS QUARTER (0.7.8): the curve read at principal over assets - the averages of its last quarter's readings (BusinessDebtManager.quarterPrincipal(), quarterAssets()) - and the loss struc... |
+| 4996 | 13 | `public static double sectorAllowance(double owed, double principal, double assets, double lossGivenDefault)` | ...AT A LOSS GIVEN DEFAULT OF ITS OWN (0.7.12): a loan's for what the sector owes the bank, a bond's for the sector's bonds it holds (BusinessDebtManager, RECOVERIES BY INSTRUMENT, since round 2; round 1 read the two ... |
+| 5017 | 3 | `private static double floorAt(double lgd)` | THE FLOOR IS THE SOUND BOOK'S LOSS, at this loss given default (0.7.12): BASE_LOSS_RATE is a sound LOAN's loss, so at a loan's loss given default it is BASE_LOSS_RATE, and a dollar that loses more when it defaults - a... |
+| 5054 | 17 | `public void provide(java.util.Map<String, double[]> sectors, double households, double householdsWatched)` | THE MONTH'S PROVISION: sets every book's allowance from its borrowers as they stand now, and draws the month's write-offs against what each book held when the month opened. |
+| 5079 | 11 | `public void openAllowance(java.util.Map<String, double[]> sectors, double households, double householdsWatched)` | ...and a bank that has never held one: the allowance its borrowers call for, set up WITHOUT a provision - the month it opens on holds it from its start. |
+| 5091 | 27 | `private void strikeAllowance(java.util.Map<String, double[]> sectors, double households, double householdsWatched)` |  |
+| 5120 | 5 | `public double getAllowance()` | Everything set aside against the book. |
+| 5127 | 1 | `public double getSectorAllowance()` | ...against the businesses' book, all of it. |
+| 5129 | 1 | `public double getSectorAllowance(String sector)` | ...against one sector's. |
+| 5142 | 4 | `public double[] getAllowanceReading(String sector)` | What the allowance on a sector was struck on, as Game.bankReadings() handed it over at the month's provision: {the quarter's principal, its assets, what it owes that nobody insures, the loans' loss given default, the ... |
+| 5148 | 1 | `public double getWrittenOff(String sector)` | What this month wrote off one sector's book - its defaulted firms' slice, or the backstop (0.7.8: the Bank tab's "this month", beside the allowance). |
+| 5150 | 1 | `public double getHouseholdAllowance()` | ...against the families'. |
+| 5152 | 1 | `public int getStage(String sector)` | 2 when that sector's book is in trouble - most of its firms past the watch line - 1 when most are sound. |
+| 5154 | 1 | `public double getStageTwoShare(String sector)` | The share of that sector's book in stage 2, as the last provide() struck it (stageTwoShare()). |
+| 5156 | 1 | `public int getHouseholdStage()` | 2 when any family's line is in trouble, 1 when none is. |
+| 5158 | 1 | `public double getHouseholdWatchedDebt()` | The families' debt in the cells that are in trouble. |
+| 5160 | 1 | `public java.util.Set<String> getSectorsWatched()` | The sectors whose books are in stage 2. |
+| 5162 | 1 | `public int getBooksWatched()` | How many of its books are in stage 2: each sector's, and the families' as one (0.7.9, the Bank tab's count of borrowers in trouble). |
+| 5164 | 1 | `public double getOpeningAllowance()` | The allowance the month opened with. |
+| 5172 | 1 | `public double provisions()` | THE PROVISION, the income statement's line: what the allowance rose by this month and whatever was written off that it had not set aside - which is the allowance's move plus every write-off. |
+| 5175 | 1 | `public double getAllowanceUsed()` | The month's write-offs that the allowance had already set aside. |
+| 5178 | 1 | `public double getWriteOffsBeyondAllowance()` | ...and the part it had not, which reached the statement the month it was written off. |
+| 5181 | 1 | `public double getProvisionCharge()` | The part of the provision that went into the allowance: its rise less what the write-offs drew out of it. |
 
-### THE BRANCHES, BY THEIR CUSTOMERS (0.7.19) (lines 6141-6408)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6242 | 1 | `public boolean wantsBranch()` | True when the city should be opening another counter: a city with loans and no bank at all always wants its first, the charter; after that, only while there are customers for another and their fees would cover it - se... |
-| 6245 | 46 | `public boolean wantsBranch(double standing)` | ...counting these branches standing - see THE BRANCHES, BY THEIR CUSTOMERS. |
-| 6293 | 1 | `public boolean customersForAnother()` | Whether there are customers for another branch: more than CUSTOMERS_PER_BRANCH for every branch standing. |
-| 6294 | 3 | `public boolean customersForAnother(double standing)` |  |
-| 6305 | 1 | `public boolean feesWouldCoverAnother()` | Whether the month's fees would still cover every branch with one more, at what each carries (revised 0.7.19): the charter's cost and a later branch's for each of the rest - fees >= (branches + 1) x a later branch's co... |
-| 6306 | 4 | `public boolean feesWouldCoverAnother(double standing)` |  |
-| 6329 | 1 | `public void setNewBranchExtra(java.util.function.DoubleSupplier extra)` | The investors hand in C_new - C for the branch they would open (BusinessInvestment.newBranchExtra()); null for none. |
-| 6332 | 1 | `double newBranchExtra()` | C_new - C: what a new branch's own crew costs over a later branch's cached cost; 0 with none handed in. |
-| 6335 | 4 | `public double newBranchCost()` | C_new: what the branch opened next would cost a month, a later branch's cost and its own crew's difference; 0 with nothing known to cost. |
-| 6340 | 3 | `public double laterBranchCost()` |  |
-| 6345 | 1 | `public double feesPerBranch()` | What one branch takes in fees this month: the month's account fees over the branches standing. |
-| 6348 | 1 | `public double feesPerBranchWithAnother()` | ...and another branch would, with it standing: the fees over one more. |
-| 6349 | 1 | `public double feesPerBranchWithAnother(double standing)` |  |
-| 6352 | 1 | `public double customersPerBranch()` | The customers one branch serves this month: the customers over the branches standing. |
-| 6361 | 5 | `public double branchesTheFeesCover()` | The most branches the month's fees cover at what each cost last month: the charter at its cost, the rest at a later branch's (revised 0.7.19) - n of them cost n later branches less the charter's exempt operating cost ... |
-| 6372 | 1 | `public int branchesToClose()` | How many branches close this month (0.7.19): every one past what the month's fees cover, at once, and never the first. |
-| 6375 | 4 | `public int branchesToClose(double standing)` | ...counting these branches standing. |
-| 6384 | 1 | `public String branchHoldReason()` | Why no branch is opening, in the investment advisor's words (0.7.19), or null when one would. |
-| 6385 | 15 | `public String branchHoldReason(double standing)` |  |
-| 6402 | 6 | `public String branchOpenReason(double standing)` | ...and the case for one that would: its customers and its fees against its cost. |
-
-### a branch whose fees do not cover it is closed (0.7.19) (lines 6409-6885)
+### what it holds (lines 5183-5324)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6429 | 1 | `public boolean closesBranch()` | Whether any branch closes this month: see branchesToClose(). |
-| 6430 | 1 | `public boolean closesBranch(double standing)` |  |
-| 6433 | 1 | `public int getUncoveredMonths()` | Closed months in a row the fees have not covered the branches past the first. |
-| 6447 | 8 | `public double capacityWith(double branchCount)` | Capacity this bank would have with a given number of branches. |
-| 6468 | 10 | `public double headroom()` | How much more it could lend before it counts itself full (EASY_STRAIN): what the carry trade may take - and, since 0.7.8, no more than keeps the bank at its own capital target. |
-| 6512 | 1 | `public double projectHeadroom()` | Growth commitments fit the target even above it (BF1). |
-| 6515 | 1 | `public double settledProjectHeadroom()` | ...once the month's loan book has settled and its losses are on it: headroom() at or over the target, the band's share under it (MC2). |
-| 6517 | 9 | `private double growthHeadroom(double loss)` |  |
-| 6528 | 1 | `public double leverageHeadroom()` | Insured growth consumes exposure, with no risk weight or assumed business-loan mix: the room to the leverage target over it, the band's share under it (MC2, projectHeadroom()). |
-| 6531 | 1 | `public double projectLeverageHeadroom()` | The same leverage room before the month's known losses have reached the loan book. |
-| 6533 | 7 | `private double insuredHeadroom(double loss)` |  |
-| 6552 | 6 | `private double bandShare(double equityLeft, double toMinimum)` | THE BAND'S SHARE IN MONEY (MC2): the growth limit's share of the book the binding measure counts, as lendingLimit() takes it, on this much equity - RATIONED_GROWTH x x/(1-x) of the exposure while the leverage ratio bi... |
-| 6559 | 7 | `private double unsettledCreditLoss()` |  |
-| 6567 | 1 | `public void setCash(double value)` |  |
-| 6569 | 99 | `public void reset()` |  |
-| 6688 | 189 | `public void redenominate(double scale)` | Every figure on the bank's balance sheet, in the new unit. |
-| 6880 | 5 | `public void seedConstants(double unit)` | Re-seeds the money CONSTANTS at a given unit - since 0.7.42 the unit over the expected price level they are struck at, every month (Game.restrikeMoneyConstants()). |
+| 5210 | 1 | `public void hearCapitalRule(boolean basel3)` | Hears which capital rule stands this month: true from the month L8 is known (always, in a city founded the default way). |
+| 5213 | 1 | `public boolean conservationBufferRequired()` | Whether the Basel III conservation buffer is the rule this month (L8). |
+| 5216 | 2 | `public double bufferFloor()` | The least buffer the rule asks over the minimum this month: CONSERVATION_BUFFER once L8 is known, BUFFER_BEFORE_L8 before. |
+| 5233 | 10 | `private void recordLosses()` | Files the month that has just closed into the loss record. |
+| 5260 | 8 | `public double trailingLossRate()` | The last twelve recorded months' provisions over their average weighted book - or over what its branches' founding capital is built to carry at the minimum (branches x paidInPerBranch / CAPITAL_RATIO), whichever is la... |
+| 5270 | 1 | `public double getWorstLossRate()` | The worst year it has lived through, as the capital target reads it. |
+| 5317 | 1 | `public double capitalBuffer()` | Its buffer over the minimum: the worst year it has recorded, never less than the rule's floor (bufferFloor(): CONSERVATION_BUFFER from L8) nor more than MAX_BUFFER. |
+| 5320 | 1 | `public double capitalTarget()` | THE TARGET it chooses: the city's minimum and its own buffer. |
+| 5323 | 1 | `public double capitalTop()` | ...and the top of its band. |
 
-### WHAT THE BANK TAB READS (0.7.9) (lines 6886-6917)
-
-### the interest, by who paid it (lines 6918-6954)
+### the leverage ratio (0.7.11, round 2) (lines 5325-5408)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6936 | 9 | `public void takeInterest(double fromCity, double fromBusinesses)` | The businesses' interest and the city's coupons, settled together: the same cash and income as takeInterest() on their sum, to the bit, and each kept by who paid it. |
-| 6947 | 1 | `public double getInterestFromBusinesses()` | What the businesses paid it in interest this month. |
-| 6949 | 1 | `public double getInterestFromCity()` | ...the city, in coupons on the paper the bank holds. |
-| 6951 | 1 | `public double getInterestFromHouseholds()` | ...the families, on their credit lines. |
-| 6953 | 1 | `public double getDiscountAccreted()` | ...and the discount on the city's paper it earned this month, which no cash carries. |
+| 5347 | 1 | `public double exposure()` | THE EXPOSURE MEASURE the leverage ratio is struck on: everything on its balance sheet at the value the sheet carries it at, whatever it weighs - totalAssets(). |
+| 5350 | 4 | `public double leverageRatio()` | Equity over the exposure measure: the leverage ratio a regulator reads. |
+| 5362 | 4 | `public double leverageTarget()` | ITS OWN LEVERAGE TARGET: scale the leverage minimum by the risk target over the original CAPITAL_RATIO. |
+| 5368 | 4 | `public double leverageTop()` | ...and the top of its band, retaining its management cushion over that independent baseline. |
+| 5388 | 3 | `public double minimumEquity()` | THE MINIMUM THE CITY REQUIRES, IN MONEY: the larger of the risk-based one, CAPITAL_RATIO of the weighted book, and the leverage one, LEVERAGE_RATIO_MIN of the exposure. |
+| 5393 | 3 | `public boolean leverageBinds()` | True when the leverage requirement is the larger - when a bank's zero-weighted assets are what its capital is short against. |
+| 5398 | 1 | `public double bindingRatio()` | Its capital as a ratio on the measure that binds: the leverage ratio when leverageBinds(), the risk-based capitalRatio() otherwise - the figure the Bank tab's bar and status read. |
+| 5401 | 1 | `public double bindingMinimum()` | The minimum on the binding measure: LEVERAGE_RATIO_MIN or CAPITAL_RATIO. |
+| 5404 | 1 | `public double bindingTarget()` | Its target on the binding measure: leverageTarget() or capitalTarget(). |
+| 5407 | 1 | `public double bindingTop()` | ...and the top of its band on it: leverageTop() or capitalTop(). |
 
-### what moved it between two presses (lines 6955-6991)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6964 | 1 | `public double getTreasuryBuybackGain()` |  |
-| 6973 | 1 | `public double getAllowanceOpened()` |  |
-| 6981 | 1 | `public double getBailoutsLifetime()` |  |
-| 6990 | 1 | `public boolean isMonthKnown()` |  |
-
-### its year of statements (lines 6992-7214)
+### what it does with profit (lines 5409-5447)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7004 | 14 | **type** `public enum Line` | The lines of a month's statement the Bank tab sets beside last month's and adds up over a year, every one money: the interest and who paid it; what savers and the window were paid; fees and their three kinds; provisio... |
-| 7020 | 1 | `public double revenue()` | What it earned before provisions and costs: net interest, fees, the desk and the city's paper - what its costs are read against. |
-| 7031 | 1 | `public double getRetained()` | What it kept of the month's profit once its owners were paid: net income less the dividend and its own shares bought back. |
-| 7034 | 43 | `public double thisMonth(Line line)` | A line as this month stands. |
-| 7087 | 5 | `private void fileStatement()` |  |
-| 7094 | 1 | `public boolean knowsLastMonth()` | True when last month is on file: a month was played before this one, or a save carried it. |
-| 7097 | 4 | `public double lastMonth(Line line)` | A line as last month ended, everything booked after its close included. |
-| 7103 | 1 | `public int monthsInYear()` | How many months the year's figures cover: this one and those on file, YEAR_MONTHS at most. |
-| 7106 | 8 | `public double overYear(Line line)` | A line added up over monthsInYear(), this month included - for the flows; the two stocks want averageOverYear(). |
-| 7116 | 1 | `public double averageOverYear(Line line)` | ...and averaged over them: a month's worth. |
-| 7123 | 4 | `public double returnOnEquityOverYear()` | What it earned over the year, at a yearly rate, on the equity it held on average: the return a bank is read by, and steadier than a month's (returnOnEquity()). |
-| 7133 | 4 | `public double provisionRateOverYear()` | Provisions over the year, at a yearly rate, as a share of the book it held on average: its credit losses as a bank reports them - a sound book's is BASE_LOSS_RATE. |
-| 7144 | 4 | `public double netInterestMarginOverYear()` | Net interest income over the year, at a yearly rate, on the assets that earned it interest on average (averageEarningAssetsOverYear()): its net interest margin, steadier than a month's (netInterestMargin()). |
-| 7158 | 8 | `public double averageEarningAssetsOverYear()` | Its earning assets (earningAssets()) averaged over the months the year's flows cover (monthsInYear()): this month's, and those of the sheets filed at the close of the months before it, read from the year of balance sh... |
-| 7168 | 6 | `private static double earningLines(double[] filedSheet)` | The eight lines of one filed sheet that earn interest, added: what earningAssets() was when it was filed. |
-| 7180 | 4 | `public double costShareOverYear()` | Its staff and branches over the year as a share of what it earned before them (revenue()): the efficiency ratio, about 50-60% at a real bank. |
-| 7186 | 10 | `public double[] statementYearToSave()` | The year of statements, for the save: how many are filed, how many lines each, then the ring's months in slot order. |
-| 7203 | 11 | `public void restoreStatementYear(double[] in)` | ...and back. |
+| 5418 | 1 | **type** `public enum Payout` | What the bank does with its profit, as its capital stands. |
+| 5425 | 3 | `public double targetEquity()` | The equity its target calls for on the book it has: the larger of its target on the weighted book and its leverage target on the exposure (0.7.11, round 2 - minimumEquity() says why). |
+| 5437 | 4 | `public double topEquity()` | The equity at the top of its band - and NEVER LESS THAN WHAT ITS STANDING BRANCHES WERE FOUNDED WITH, paidInPerBranch each: the capital a counter is opened with is what the running costs are already priced on (strikeP... |
+| 5443 | 4 | `public double excessCapital()` | What it holds past the top of its band: what it returns, a twelfth a month. |
 
-### its balance sheet (0.7.13) (lines 7215-7309)
+### the capital plan (BKH1) (lines 5448-5612)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7230 | 12 | **type** `public enum Sheet` | THE LINES OF ITS BALANCE SHEET, as the model books it (THE THREE STATEMENTS): what totalAssets() and totalLiabilities() sum, line by line, the allowance negative, and equity() the residual; then the two deposits it co... |
-| 7268 | 30 | `public double sheet(Sheet line)` | A line of its balance sheet as it stands: its reserves at the central bank (the cash it is not borrowing; its placements abroad came home to the central bank in 0.7.0); what the businesses owe it outside the insured m... |
-| 7305 | 1 | `public double sheetResidual()` | What its lines leave unexplained: the asset lines, less the liability lines, less equity. |
-| 7308 | 1 | `public double yearAgoResidual()` | ...and the same of the sheet a year ago; nothing when none is on file. |
+| 5496 | 11 | `public void strikePayoutStance()` | THE MONTH'S CLOSE, read for the capital plan: once a month, when the last thing that moves its equity or its minimum has (Game.nextMonth(), before the audit). |
+| 5509 | 7 | `public void initializePayoutStance()` | An older save carries no plan: one is on it if its own restored books are under the minimum, its count at nothing. |
+| 5518 | 1 | `public boolean onCapitalPlan()` | True while a standing bank is on its capital plan: the last close struck was under its minimum, or within RESTORATION_MONTHS after one that was. |
+| 5521 | 1 | `public int adequateCapitalMonths()` | The closes in a row at or over its minimum so far, on its plan; nothing off it. |
+| 5524 | 1 | `public boolean isUnderMinimum()` | True when a standing bank's capital is under its minimum as its books are now, whatever the plan. |
+| 5527 | 1 | `public Payout payoutStance()` | Where its capital puts it, for the words and the rules: its books as they are, held under its minimum while its capital plan is (BKH1). |
+| 5530 | 9 | `Payout capitalStanceNow()` | ...and with no plan: what its equity says now. |
+| 5541 | 10 | `public String payoutDecision()` | ...in words, for the Bank tab. |
+| 5561 | 12 | `public double dividendDue(double profitAfterTax)` | WHAT IT PAYS ITS OWNERS this month, on last month's profit after tax. |
+| 5581 | 3 | `public double payOwners(double profitAfterTax)` | Pays its owners what dividendDue() says, and keeps what the rule read - the profit it was paid on, the excess over the top and the room over the target - so the month's decision can be read back. |
+| 5593 | 13 | `public double payOwners(double profitAfterTax, double sharesInIssue)` | ...and with the shares in issue, for the city's consent (0.7.14): while a block of its preferred is under three years old the common dividend a share does not rise past what it was the year before the city bought it (... |
+| 5609 | 1 | `public double getPayoutProfit()` |  |
+| 5610 | 1 | `public double getPayoutExcess()` |  |
+| 5611 | 1 | `public double getPayoutOverTarget()` |  |
 
-### when the lines do not add up (BI1, 2026-11-20) (lines 7310-7434)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 7322 | 3 | `public static boolean addsUp(double residual, double size)` | Whether a residual is within what MoneyAudit.tolerance() allows a book of this size; a residual or a size that is not a finite number is not, so the page says so rather than hiding it. |
-| 7327 | 1 | `public double sheetSize()` | The size of the sheet the lines are read against: every line's magnitude, each carrying its own rounding into the sum (the allowance is negative on the page). |
-| 7330 | 1 | `public double yearAgoSheetSize()` | ...the sheet a year ago; nothing when none is on file. |
-| 7333 | 1 | `public boolean sheetAddsUp()` | True when its lines add up within MoneyAudit.tolerance() of the sheet's size: the page's "Its lines do not add up" is its opposite. |
-| 7336 | 1 | `public boolean yearAgoSheetAddsUp()` | ...and the sheet a year ago; true when none is on file, which the page has nothing to say of. |
-| 7338 | 6 | `private static double sizeOf(java.util.function.ToDoubleFunction<Sheet> at)` |  |
-| 7346 | 1 | `public double liabilitiesAndEquity()` | The other side of the sheet: its liabilities and its equity together. |
-| 7349 | 1 | `public double yearAgoLiabilitiesAndEquity()` | ...and a year ago; nothing when none is on file. |
-| 7351 | 6 | `private static double residual(java.util.function.ToDoubleFunction<Sheet> at)` |  |
-| 7368 | 10 | `private void fileSheet()` |  |
-| 7380 | 1 | `public boolean knowsYearAgo()` | True when the sheet a year before this one is on file: a year played in this build, or a save that carried one. |
-| 7383 | 3 | `public double yearAgo(Sheet line)` | A line of the sheet a year before this one; nothing when none is on file. |
-| 7388 | 3 | `public double yearAgoLoansToSector(int sector)` | What the sector at this index of Sectors.KEYS owed it a year ago, outside its insured mortgages and interim financing. |
-| 7393 | 4 | `public double yearAgoInterimToSector(int sector)` | ...and its interim financing then. |
-| 7399 | 11 | `public double[] sheetYearToSave()` | The year of sheets, for the save: how many are filed, the lines and the sectors each holds, then the ring's months in slot order. |
-| 7417 | 17 | `public void restoreSheetYear(double[] in)` | ...and back. |
-
-### its rates, in a ladder (lines 7435-7487)
+### its own shares (lines 5613-5778)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7451 | 22 | **type** `public record Ladder(double policy, double savers, double saversChose, double saversShare, double fundingPo...` | THE LADDER OF ITS RATES at one policy rate, read at one moment: the policy rate; what savers were paid, the rate the bank chose, the share of the policy rate its funding asks it to pass on and the funding position tha... |
-| 7457 | 1 | `public double saversOverPolicy()` _(in Bank.Ladder)_ | Savers' rate less the policy rate: under it by the bank's margin on a deposit. |
-| 7459 | 1 | `public double transferOverPolicy()` _(in Bank.Ladder)_ | The funds-transfer price over the policy rate: the window's penalty on its share, and the term premium. |
-| 7461 | 1 | `public double primeOverTransfer()` _(in Bank.Ladder)_ | Prime over the funds-transfer price: the running costs, the expected loss and the capital charge. |
-| 7463 | 1 | `public double parts()` _(in Bank.Ladder)_ | The four parts added up in prime's own order - which is prime. |
-| 7465 | 1 | `public double overPrime(double rate)` _(in Bank.Ladder)_ | A borrower's rate over prime: the step each borrower's rung is labelled with - its own risk, or for the carry trade the costs it does not carry. |
-| 7467 | 1 | `public double mortgageTransferOverPolicy()` _(in Bank.Ladder)_ | An insured mortgage's money over the policy rate: the window's penalty on its share, and the ten-year term premium. |
-| 7469 | 1 | `public double mortgageOverTransfer()` _(in Bank.Ladder)_ | An insured mortgage's rate over its money: running the bank, and the capital its leverage requirement ties up (round 2). |
-| 7471 | 1 | `public double mortgageRunning()` _(in Bank.Ladder)_ | ...the first of those two: what running the bank adds to an insured mortgage (0.7.33; the Bank tab worked it out until then), so its money, this and mortgageCapital add up to mortgage. |
-| 7475 | 12 | `public Ladder ladder(double policyAnnual)` | The ladder at this policy rate. |
+| 5647 | 6 | `public void buyBackOwnShares(double paid)` | The desk bought the bank's own shares back and cancelled them: cash out, equity down, no income. |
+| 5655 | 5 | `public void issueOwnShares(double received)` | ...and issued new ones: cash in, equity up, no income. |
+| 5667 | 7 | `public boolean buysBackOwnShares()` | True when the desk buys the bank's own shares back from whoever sells: standing, off its capital plan (BKH1), and at or over its own capital target. |
+| 5695 | 4 | `public boolean issuesOwnShares()` | ...and when it issues new ones to whoever buys: standing, lending, and UNDER its own target - raising the capital its rule says it is short of, and never while it holds what it wants. |
+| 5713 | 3 | `public double spareCapital(double inventory)` | WHAT IT HOLDS OVER ITS TARGET: its equity less targetEquity(), with the desk's inventory carried at `inventory` rather than at the securities line's last mark - the line lags the desk's deals within a month until the ... |
+| 5718 | 6 | `private double spareOnRisk(double inventory)` | Its spare capital against its target on the weighted book, the inventory carried at `inventory`. |
+| 5730 | 6 | `private double spareOnLeverage(double inventory)` | ...and against its leverage target on the exposure (0.7.11, round 2). |
+| 5738 | 1 | `public double spareCapital()` | ...on the books as they stand: equity() less targetEquity(). |
+| 5757 | 3 | `public double buybackRoom(double inventory)` | THE MOST IT MAY SPEND BUYING ITS OWN SHARES BACK NOW: what it holds over its target, spareCapital(inventory), so that no purchase takes it under the target - a month's buybacks never exceed the capital over target at ... |
+| 5761 | 1 | `public double getSharesBoughtBack()` |  |
+| 5762 | 1 | `public double getSharesIssued()` |  |
+| 5770 | 1 | `public double dividendsOverYear()` | Dividends over the last twelve months, this one included. |
+| 5772 | 1 | `public double buybacksOverYear()` | ...and its own shares bought back. |
+| 5775 | 3 | `public double returnOnEquity()` | This month's net income over the equity it opened with, a year: the return a bank is read by. |
 
-### in words (lines 7488-7559)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 7503 | 32 | `public String status()` | THE BANK'S STATE IN ONE SENTENCE, with the figure that decides it: the first thing the Bank tab says. |
-| 7537 | 22 | `public String targetReason()` | Why its capital target is what it is, in words: the cap, its worst year, or the standard buffer and why. |
-
-### what its book weighs (lines 7560-7602)
+### what it lends (lines 5779-5937)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7563 | 1 | **type** `public enum Book` | The eight things on its books that capacity weighs: the four it lends on, the insured mortgages inside the businesses' (0.7.11), the desk's shares, and since 0.7.12 the businesses' bonds it holds and the weight the bo... |
-| 7571 | 1 | **type** `public record WeightRow(Book book, double face, double term, double risk, double weighted)` | One row of what the book weighs: its face; the share of it its remaining term counts for (maturityWeight(), on average over its loans - 1 where nothing runs off); its risk weight; and what it weighs, face x term x risk. |
-| 7580 | 17 | `public java.util.List<WeightRow> weightTable()` | Every row, the desk's shares included: the weighted column foots to getWeightedBook(). |
-| 7598 | 4 | `private static WeightRow weightRow(Book book, double face, double risk, double weighted)` |  |
+| 5793 | 5 | `public double lendingGrowthLimit()` | HOW FAST THE BANK LETS A BORROWER'S DEBT GROW THIS MONTH, on the capital it has: no limit at or over its target (and with no branch - a city with no bank is lent to from outside); none under the minimum or failed; in ... |
+| 5800 | 25 | `private double growthLimitOn(double equity)` | lendingGrowthLimit()'s curve on this much equity and the book as it stands: equity() for the month's rule, less the month's known losses for the band's share (MC2, bandShare()). |
+| 5827 | 7 | `public boolean lendsOnlyToKeepBorrowersGoing()` | True when it lends only what keeps its existing borrowers going: under the minimum, or failed. |
+| 5854 | 1 | `public double homeLendingRoom(boolean insured)` | WHAT IT WILL LEND ON HOME MORTGAGES, in principal, on the book as the last refresh left it (HO1; the caller lending several in a month takes what it has lent, getHomeLent(), off it). |
+| 5868 | 15 | **type** `public record HomeRoom(double funding, double capital, double growth, double exposure, double leverage)` | The bank's limits on the month's home loans TOGETHER (REV-HO1 2), read once for a month's closings: the funding is one pool both kinds draw on, an insured dollar and an uninsured one alike (fundingLimit() reads the de... |
+| 5870 | 6 | `public double left(boolean insured, double insuredLent, double uninsuredLent)` _(in Bank.HomeRoom)_ | The most a loan of this kind may be, with so much already accepted of each kind. |
+| 5877 | 1 | `public double shared()` _(in Bank.HomeRoom)_ | What the two kinds may come to together. |
+| 5879 | 3 | `public boolean refuses(boolean insured, double loan, double insuredLent, double uninsuredLent)` _(in Bank.HomeRoom)_ | Whether a loan is past the room its kind has left: by more than the rounding of the sums accepted before it. |
+| 5885 | 8 | `public HomeRoom homeRoom()` | ...as they stand now; none of either kind in resolution, or while it lends only to keep its borrowers going. |
+| 5898 | 1 | `public double getHomeLentUnbooked(boolean insured)` | ...the insured, and the uninsured. |
+| 5901 | 6 | `public double lendingLimit()` | The growth of the book the capital rule allows this month, in money: infinite when it lends freely. |
+| 5909 | 8 | `public String lendingStance()` | ...in words. |
 
-### its funding (lines 7603-7634)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 7606 | 1 | `public double getHouseholdDeposits()` | What the families have banked with it. |
-| 7608 | 1 | `public double getSectorDeposits()` | ...and what the businesses hold in credit. |
-| 7620 | 5 | `public void restoreDeposits(double household, double sector)` | The deposit book as the month last set it, put back by the load path (FW2, 2026-10-24; F-S1-1). |
-| 7627 | 1 | `public double getPaidInPerBranch()` | What its owners put up when a branch opens, in today's money: PAID_IN_PER_BRANCH, reformed, and struck at the expected price level since 0.7.42 (seedConstants()). |
-| 7630 | 1 | `public double localDeposits()` | The city's own savings with it: everything banked, less the world's - all of it gathered since 0.7.19 (depositsGathered()). |
-| 7633 | 1 | `public double fundingLimit()` | What its funding would carry: what it gathered, lent LEVERAGE times over - the second of capacity()'s two limits. |
-
-### another branch (lines 7635-7648)
+### the save (lines 5938-6152)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7638 | 1 | `public double capacityAnotherBranchWouldAdd()` | The capacity one more branch would add: the capital it would open with, since 0.7.19 - it brings no deposits the bank does not already reach. |
-| 7641 | 1 | `public double runningCostPerBranch()` | What a branch cost to run last month on average: the payroll, the repairs and (since 0.7.19) the operating cost the branches past the charter paid, over the branches standing. |
-| 7644 | 4 | `public double feeCover()` | This month's fees against this month's running costs, over every branch: what each branch past the first is held to (0.7.19). |
+| 5949 | 18 | `public java.util.Map<String, double[]> allowanceToSave()` | The allowance, book by book (0.7.8): each sector's name, and HOUSEHOLD_BOOK for the families, to {the allowance, what it held when the month opened, what the month wrote off, and whether it is in trouble - 1 or 0 for ... |
+| 5969 | 29 | `public boolean restoreAllowance(java.util.Map<String, double[]> saved)` | ...and back. |
+| 5999 | 5 | `private static double sum(java.util.Map<String, Double> m)` |  |
+| 6014 | 15 | `public double[] capitalRecordToSave()` | The record the target and the owners' year are struck from (0.7.8): the months recorded, the worst year, the rings of provisions and of the weighted book, the owners' month count and the rings of dividends and buyback... |
+| 6033 | 19 | `public void restoreCapitalRecord(double[] in)` |  |
+| 6062 | 34 | `public double[] monthLinesToSave()` | THE MONTH'S STATEMENT LINES (0.7.8), for the save. |
+| 6098 | 54 | `public void restoreMonthLines(double[] v)` | ...and back. |
 
-### how its equity moved (lines 7649-7717)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 7669 | 34 | **type** `public record EquityMovement(double opening, double kept, double fromShareholders, double fromCity, double ...` | HOW ITS EQUITY MOVED since the month opened, every cause named: what it kept (net income); capital put in by its shareholders at home and abroad, and by the city in a rescue; the founding settlement, the month the cit... |
-| 7675 | 6 | `public double residual()` _(in Bank.EquityMovement)_ | What none of the causes explains. |
-| 7683 | 8 | `public double scale()` _(in Bank.EquityMovement)_ | The size of the figures residual() is made of, each as a magnitude: what MoneyAudit.tolerance() reads it against (0.7.54). |
-| 7701 | 1 | `public boolean addsUp()` _(in Bank.EquityMovement)_ | True when the causes explain the month's change in equity within MoneyAudit.tolerance() of scale() - the rule of the sheet and its split (addsUp(), BI1) - and the page's "Something moved its equity without telling it"... |
-| 7710 | 7 | `public EquityMovement equityMovement()` | The month's movement, as it stands. |
-
-### its equity, in two parts (lines 7718-7836)
+### reading (lines 6153-6179)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7766 | 1 | `public boolean knowsEquitySplit()` | True when this bank has kept its equity in two parts since it was founded; false on a save from before 0.7.13's round 2. |
-| 7775 | 4 | `public double paidInThisMonth()` | What its owners and the city put in this month: its offerings at home and abroad, new shares, less shares bought back, and the city's capital in a resolution - and since 0.7.14, less the old owners' paid-in written of... |
-| 7792 | 6 | `public double retainedThisMonth()` | ...and everything else that moved its equity this month: its net income, less its dividend, the founding settlement, what its creditors absorbed (before 0.7.14), the treasury's buybacks, an older save's allowance - an... |
-| 7800 | 1 | `public double paidInCapital()` | Its paid-in capital as it stands. |
-| 7803 | 1 | `public double retainedEarnings()` | Its retained earnings as they stand - the Balance sheet page's, not getRetained()'s month's payout. |
-| 7806 | 3 | `public double equitySplitResidual()` | What the parts leave unexplained against equity() - paid in, retained and, since 0.7.14, the city's preferred: nothing when every cause is routed, and nothing when !knowsEquitySplit(). |
-| 7811 | 3 | `public double equitySplitSize()` | The size of what the split is read against: the magnitudes of its three parts and of equity, each carrying its own rounding into the sum; nothing when !knowsEquitySplit(). |
-| 7816 | 1 | `public boolean equitySplitAddsUp()` | True when the parts add up to equity within MoneyAudit.tolerance() of the split's size (see sheetAddsUp()); true when !knowsEquitySplit(), which the page has nothing to say of. |
-| 7819 | 1 | `public double paidInOpening()` | Its paid-in capital at the top of the month, for the save; nothing when !knowsEquitySplit(). |
-| 7822 | 1 | `public double retainedOpening()` | ...and its retained earnings. |
-| 7829 | 6 | `public void restoreEquitySplit(Double paidIn, Double retained)` | The load path: the two counters at the top of the saved month, after the month's lines are restored (restoreMonthLines()). |
+| 6155 | 1 | `public double getCash()` |  |
+| 6156 | 1 | `public double getDeposits()` |  |
+| 6157 | 1 | `public double getBranches()` |  |
+| 6158 | 1 | `public double getSectorBook()` |  |
+| 6159 | 1 | `public double getCityBook()` |  |
+| 6160 | 1 | `public double getHouseholdBook()` |  |
+| 6161 | 1 | `public double getInterestEarned()` |  |
+| 6162 | 1 | `public double getWriteOffs()` |  |
+| 6163 | 1 | `public double getPayroll()` |  |
+| 6164 | 1 | `public double getUpkeep()` |  |
+| 6165 | 1 | `public double getLentToHouseholds()` |  |
+| 6166 | 1 | `public double getRepaidByHouseholds()` |  |
+| 6176 | 3 | `public double getNetIncome()` | The month's profit: interest earned, less the cost of the money, less the loans that died, less the cost of running the place. |
+
+### THE BRANCHES, BY THEIR CUSTOMERS (0.7.19) (lines 6180-6447)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6281 | 1 | `public boolean wantsBranch()` | True when the city should be opening another counter: a city with loans and no bank at all always wants its first, the charter; after that, only while there are customers for another and their fees would cover it - se... |
+| 6284 | 46 | `public boolean wantsBranch(double standing)` | ...counting these branches standing - see THE BRANCHES, BY THEIR CUSTOMERS. |
+| 6332 | 1 | `public boolean customersForAnother()` | Whether there are customers for another branch: more than CUSTOMERS_PER_BRANCH for every branch standing. |
+| 6333 | 3 | `public boolean customersForAnother(double standing)` |  |
+| 6344 | 1 | `public boolean feesWouldCoverAnother()` | Whether the month's fees would still cover every branch with one more, at what each carries (revised 0.7.19): the charter's cost and a later branch's for each of the rest - fees >= (branches + 1) x a later branch's co... |
+| 6345 | 4 | `public boolean feesWouldCoverAnother(double standing)` |  |
+| 6368 | 1 | `public void setNewBranchExtra(java.util.function.DoubleSupplier extra)` | The investors hand in C_new - C for the branch they would open (BusinessInvestment.newBranchExtra()); null for none. |
+| 6371 | 1 | `double newBranchExtra()` | C_new - C: what a new branch's own crew costs over a later branch's cached cost; 0 with none handed in. |
+| 6374 | 4 | `public double newBranchCost()` | C_new: what the branch opened next would cost a month, a later branch's cost and its own crew's difference; 0 with nothing known to cost. |
+| 6379 | 3 | `public double laterBranchCost()` |  |
+| 6384 | 1 | `public double feesPerBranch()` | What one branch takes in fees this month: the month's account fees over the branches standing. |
+| 6387 | 1 | `public double feesPerBranchWithAnother()` | ...and another branch would, with it standing: the fees over one more. |
+| 6388 | 1 | `public double feesPerBranchWithAnother(double standing)` |  |
+| 6391 | 1 | `public double customersPerBranch()` | The customers one branch serves this month: the customers over the branches standing. |
+| 6400 | 5 | `public double branchesTheFeesCover()` | The most branches the month's fees cover at what each cost last month: the charter at its cost, the rest at a later branch's (revised 0.7.19) - n of them cost n later branches less the charter's exempt operating cost ... |
+| 6411 | 1 | `public int branchesToClose()` | How many branches close this month (0.7.19): every one past what the month's fees cover, at once, and never the first. |
+| 6414 | 4 | `public int branchesToClose(double standing)` | ...counting these branches standing. |
+| 6423 | 1 | `public String branchHoldReason()` | Why no branch is opening, in the investment advisor's words (0.7.19), or null when one would. |
+| 6424 | 15 | `public String branchHoldReason(double standing)` |  |
+| 6441 | 6 | `public String branchOpenReason(double standing)` | ...and the case for one that would: its customers and its fees against its cost. |
+
+### a branch whose fees do not cover it is closed (0.7.19) (lines 6448-6924)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6468 | 1 | `public boolean closesBranch()` | Whether any branch closes this month: see branchesToClose(). |
+| 6469 | 1 | `public boolean closesBranch(double standing)` |  |
+| 6472 | 1 | `public int getUncoveredMonths()` | Closed months in a row the fees have not covered the branches past the first. |
+| 6486 | 8 | `public double capacityWith(double branchCount)` | Capacity this bank would have with a given number of branches. |
+| 6507 | 10 | `public double headroom()` | How much more it could lend before it counts itself full (EASY_STRAIN): what the carry trade may take - and, since 0.7.8, no more than keeps the bank at its own capital target. |
+| 6551 | 1 | `public double projectHeadroom()` | Growth commitments fit the target even above it (BF1). |
+| 6554 | 1 | `public double settledProjectHeadroom()` | ...once the month's loan book has settled and its losses are on it: headroom() at or over the target, the band's share under it (MC2). |
+| 6556 | 9 | `private double growthHeadroom(double loss)` |  |
+| 6567 | 1 | `public double leverageHeadroom()` | Insured growth consumes exposure, with no risk weight or assumed business-loan mix: the room to the leverage target over it, the band's share under it (MC2, projectHeadroom()). |
+| 6570 | 1 | `public double projectLeverageHeadroom()` | The same leverage room before the month's known losses have reached the loan book. |
+| 6572 | 7 | `private double insuredHeadroom(double loss)` |  |
+| 6591 | 6 | `private double bandShare(double equityLeft, double toMinimum)` | THE BAND'S SHARE IN MONEY (MC2): the growth limit's share of the book the binding measure counts, as lendingLimit() takes it, on this much equity - RATIONED_GROWTH x x/(1-x) of the exposure while the leverage ratio bi... |
+| 6598 | 7 | `private double unsettledCreditLoss()` |  |
+| 6606 | 1 | `public void setCash(double value)` |  |
+| 6608 | 99 | `public void reset()` |  |
+| 6727 | 189 | `public void redenominate(double scale)` | Every figure on the bank's balance sheet, in the new unit. |
+| 6919 | 5 | `public void seedConstants(double unit)` | Re-seeds the money CONSTANTS at a given unit - since 0.7.42 the unit over the expected price level they are struck at, every month (Game.restrikeMoneyConstants()). |
+
+### WHAT THE BANK TAB READS (0.7.9) (lines 6925-6956)
+
+### the interest, by who paid it (lines 6957-6993)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6975 | 9 | `public void takeInterest(double fromCity, double fromBusinesses)` | The businesses' interest and the city's coupons, settled together: the same cash and income as takeInterest() on their sum, to the bit, and each kept by who paid it. |
+| 6986 | 1 | `public double getInterestFromBusinesses()` | What the businesses paid it in interest this month. |
+| 6988 | 1 | `public double getInterestFromCity()` | ...the city, in coupons on the paper the bank holds. |
+| 6990 | 1 | `public double getInterestFromHouseholds()` | ...the families, on their credit lines. |
+| 6992 | 1 | `public double getDiscountAccreted()` | ...and the discount on the city's paper it earned this month, which no cash carries. |
+
+### what moved it between two presses (lines 6994-7030)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7003 | 1 | `public double getTreasuryBuybackGain()` |  |
+| 7012 | 1 | `public double getAllowanceOpened()` |  |
+| 7020 | 1 | `public double getBailoutsLifetime()` |  |
+| 7029 | 1 | `public boolean isMonthKnown()` |  |
+
+### its year of statements (lines 7031-7253)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7043 | 14 | **type** `public enum Line` | The lines of a month's statement the Bank tab sets beside last month's and adds up over a year, every one money: the interest and who paid it; what savers and the window were paid; fees and their three kinds; provisio... |
+| 7059 | 1 | `public double revenue()` | What it earned before provisions and costs: net interest, fees, the desk and the city's paper - what its costs are read against. |
+| 7070 | 1 | `public double getRetained()` | What it kept of the month's profit once its owners were paid: net income less the dividend and its own shares bought back. |
+| 7073 | 43 | `public double thisMonth(Line line)` | A line as this month stands. |
+| 7126 | 5 | `private void fileStatement()` |  |
+| 7133 | 1 | `public boolean knowsLastMonth()` | True when last month is on file: a month was played before this one, or a save carried it. |
+| 7136 | 4 | `public double lastMonth(Line line)` | A line as last month ended, everything booked after its close included. |
+| 7142 | 1 | `public int monthsInYear()` | How many months the year's figures cover: this one and those on file, YEAR_MONTHS at most. |
+| 7145 | 8 | `public double overYear(Line line)` | A line added up over monthsInYear(), this month included - for the flows; the two stocks want averageOverYear(). |
+| 7155 | 1 | `public double averageOverYear(Line line)` | ...and averaged over them: a month's worth. |
+| 7162 | 4 | `public double returnOnEquityOverYear()` | What it earned over the year, at a yearly rate, on the equity it held on average: the return a bank is read by, and steadier than a month's (returnOnEquity()). |
+| 7172 | 4 | `public double provisionRateOverYear()` | Provisions over the year, at a yearly rate, as a share of the book it held on average: its credit losses as a bank reports them - a sound book's is BASE_LOSS_RATE. |
+| 7183 | 4 | `public double netInterestMarginOverYear()` | Net interest income over the year, at a yearly rate, on the assets that earned it interest on average (averageEarningAssetsOverYear()): its net interest margin, steadier than a month's (netInterestMargin()). |
+| 7197 | 8 | `public double averageEarningAssetsOverYear()` | Its earning assets (earningAssets()) averaged over the months the year's flows cover (monthsInYear()): this month's, and those of the sheets filed at the close of the months before it, read from the year of balance sh... |
+| 7207 | 6 | `private static double earningLines(double[] filedSheet)` | The eight lines of one filed sheet that earn interest, added: what earningAssets() was when it was filed. |
+| 7219 | 4 | `public double costShareOverYear()` | Its staff and branches over the year as a share of what it earned before them (revenue()): the efficiency ratio, about 50-60% at a real bank. |
+| 7225 | 10 | `public double[] statementYearToSave()` | The year of statements, for the save: how many are filed, how many lines each, then the ring's months in slot order. |
+| 7242 | 11 | `public void restoreStatementYear(double[] in)` | ...and back. |
+
+### its balance sheet (0.7.13) (lines 7254-7348)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7269 | 12 | **type** `public enum Sheet` | THE LINES OF ITS BALANCE SHEET, as the model books it (THE THREE STATEMENTS): what totalAssets() and totalLiabilities() sum, line by line, the allowance negative, and equity() the residual; then the two deposits it co... |
+| 7307 | 30 | `public double sheet(Sheet line)` | A line of its balance sheet as it stands: its reserves at the central bank (the cash it is not borrowing; its placements abroad came home to the central bank in 0.7.0); what the businesses owe it outside the insured m... |
+| 7344 | 1 | `public double sheetResidual()` | What its lines leave unexplained: the asset lines, less the liability lines, less equity. |
+| 7347 | 1 | `public double yearAgoResidual()` | ...and the same of the sheet a year ago; nothing when none is on file. |
+
+### when the lines do not add up (BI1, 2026-11-20) (lines 7349-7473)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7361 | 3 | `public static boolean addsUp(double residual, double size)` | Whether a residual is within what MoneyAudit.tolerance() allows a book of this size; a residual or a size that is not a finite number is not, so the page says so rather than hiding it. |
+| 7366 | 1 | `public double sheetSize()` | The size of the sheet the lines are read against: every line's magnitude, each carrying its own rounding into the sum (the allowance is negative on the page). |
+| 7369 | 1 | `public double yearAgoSheetSize()` | ...the sheet a year ago; nothing when none is on file. |
+| 7372 | 1 | `public boolean sheetAddsUp()` | True when its lines add up within MoneyAudit.tolerance() of the sheet's size: the page's "Its lines do not add up" is its opposite. |
+| 7375 | 1 | `public boolean yearAgoSheetAddsUp()` | ...and the sheet a year ago; true when none is on file, which the page has nothing to say of. |
+| 7377 | 6 | `private static double sizeOf(java.util.function.ToDoubleFunction<Sheet> at)` |  |
+| 7385 | 1 | `public double liabilitiesAndEquity()` | The other side of the sheet: its liabilities and its equity together. |
+| 7388 | 1 | `public double yearAgoLiabilitiesAndEquity()` | ...and a year ago; nothing when none is on file. |
+| 7390 | 6 | `private static double residual(java.util.function.ToDoubleFunction<Sheet> at)` |  |
+| 7407 | 10 | `private void fileSheet()` |  |
+| 7419 | 1 | `public boolean knowsYearAgo()` | True when the sheet a year before this one is on file: a year played in this build, or a save that carried one. |
+| 7422 | 3 | `public double yearAgo(Sheet line)` | A line of the sheet a year before this one; nothing when none is on file. |
+| 7427 | 3 | `public double yearAgoLoansToSector(int sector)` | What the sector at this index of Sectors.KEYS owed it a year ago, outside its insured mortgages and interim financing. |
+| 7432 | 4 | `public double yearAgoInterimToSector(int sector)` | ...and its interim financing then. |
+| 7438 | 11 | `public double[] sheetYearToSave()` | The year of sheets, for the save: how many are filed, the lines and the sectors each holds, then the ring's months in slot order. |
+| 7456 | 17 | `public void restoreSheetYear(double[] in)` | ...and back. |
+
+### its rates, in a ladder (lines 7474-7526)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7490 | 22 | **type** `public record Ladder(double policy, double savers, double saversChose, double saversShare, double fundingPo...` | THE LADDER OF ITS RATES at one policy rate, read at one moment: the policy rate; what savers were paid, the rate the bank chose, the share of the policy rate its funding asks it to pass on and the funding position tha... |
+| 7496 | 1 | `public double saversOverPolicy()` _(in Bank.Ladder)_ | Savers' rate less the policy rate: under it by the bank's margin on a deposit. |
+| 7498 | 1 | `public double transferOverPolicy()` _(in Bank.Ladder)_ | The funds-transfer price over the policy rate: the window's penalty on its share, and the term premium. |
+| 7500 | 1 | `public double primeOverTransfer()` _(in Bank.Ladder)_ | Prime over the funds-transfer price: the running costs, the expected loss and the capital charge. |
+| 7502 | 1 | `public double parts()` _(in Bank.Ladder)_ | The four parts added up in prime's own order - which is prime. |
+| 7504 | 1 | `public double overPrime(double rate)` _(in Bank.Ladder)_ | A borrower's rate over prime: the step each borrower's rung is labelled with - its own risk, or for the carry trade the costs it does not carry. |
+| 7506 | 1 | `public double mortgageTransferOverPolicy()` _(in Bank.Ladder)_ | An insured mortgage's money over the policy rate: the window's penalty on its share, and the ten-year term premium. |
+| 7508 | 1 | `public double mortgageOverTransfer()` _(in Bank.Ladder)_ | An insured mortgage's rate over its money: running the bank, and the capital its leverage requirement ties up (round 2). |
+| 7510 | 1 | `public double mortgageRunning()` _(in Bank.Ladder)_ | ...the first of those two: what running the bank adds to an insured mortgage (0.7.33; the Bank tab worked it out until then), so its money, this and mortgageCapital add up to mortgage. |
+| 7514 | 12 | `public Ladder ladder(double policyAnnual)` | The ladder at this policy rate. |
+
+### in words (lines 7527-7598)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7542 | 32 | `public String status()` | THE BANK'S STATE IN ONE SENTENCE, with the figure that decides it: the first thing the Bank tab says. |
+| 7576 | 22 | `public String targetReason()` | Why its capital target is what it is, in words: the cap, its worst year, or the standard buffer and why. |
+
+### what its book weighs (lines 7599-7641)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7602 | 1 | **type** `public enum Book` | The eight things on its books that capacity weighs: the four it lends on, the insured mortgages inside the businesses' (0.7.11), the desk's shares, and since 0.7.12 the businesses' bonds it holds and the weight the bo... |
+| 7610 | 1 | **type** `public record WeightRow(Book book, double face, double term, double risk, double weighted)` | One row of what the book weighs: its face; the share of it its remaining term counts for (maturityWeight(), on average over its loans - 1 where nothing runs off); its risk weight; and what it weighs, face x term x risk. |
+| 7619 | 17 | `public java.util.List<WeightRow> weightTable()` | Every row, the desk's shares included: the weighted column foots to getWeightedBook(). |
+| 7637 | 4 | `private static WeightRow weightRow(Book book, double face, double risk, double weighted)` |  |
+
+### its funding (lines 7642-7673)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7645 | 1 | `public double getHouseholdDeposits()` | What the families have banked with it. |
+| 7647 | 1 | `public double getSectorDeposits()` | ...and what the businesses hold in credit. |
+| 7659 | 5 | `public void restoreDeposits(double household, double sector)` | The deposit book as the month last set it, put back by the load path (FW2, 2026-10-24; F-S1-1). |
+| 7666 | 1 | `public double getPaidInPerBranch()` | What its owners put up when a branch opens, in today's money: PAID_IN_PER_BRANCH, reformed, and struck at the expected price level since 0.7.42 (seedConstants()). |
+| 7669 | 1 | `public double localDeposits()` | The city's own savings with it: everything banked, less the world's - all of it gathered since 0.7.19 (depositsGathered()). |
+| 7672 | 1 | `public double fundingLimit()` | What its funding would carry: what it gathered, lent LEVERAGE times over - the second of capacity()'s two limits. |
+
+### another branch (lines 7674-7687)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7677 | 1 | `public double capacityAnotherBranchWouldAdd()` | The capacity one more branch would add: the capital it would open with, since 0.7.19 - it brings no deposits the bank does not already reach. |
+| 7680 | 1 | `public double runningCostPerBranch()` | What a branch cost to run last month on average: the payroll, the repairs and (since 0.7.19) the operating cost the branches past the charter paid, over the branches standing. |
+| 7683 | 4 | `public double feeCover()` | This month's fees against this month's running costs, over every branch: what each branch past the first is held to (0.7.19). |
+
+### how its equity moved (lines 7688-7756)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7708 | 34 | **type** `public record EquityMovement(double opening, double kept, double fromShareholders, double fromCity, double ...` | HOW ITS EQUITY MOVED since the month opened, every cause named: what it kept (net income); capital put in by its shareholders at home and abroad, and by the city in a rescue; the founding settlement, the month the cit... |
+| 7714 | 6 | `public double residual()` _(in Bank.EquityMovement)_ | What none of the causes explains. |
+| 7722 | 8 | `public double scale()` _(in Bank.EquityMovement)_ | The size of the figures residual() is made of, each as a magnitude: what MoneyAudit.tolerance() reads it against (0.7.54). |
+| 7740 | 1 | `public boolean addsUp()` _(in Bank.EquityMovement)_ | True when the causes explain the month's change in equity within MoneyAudit.tolerance() of scale() - the rule of the sheet and its split (addsUp(), BI1) - and the page's "Something moved its equity without telling it"... |
+| 7749 | 7 | `public EquityMovement equityMovement()` | The month's movement, as it stands. |
+
+### its equity, in two parts (lines 7757-7875)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7805 | 1 | `public boolean knowsEquitySplit()` | True when this bank has kept its equity in two parts since it was founded; false on a save from before 0.7.13's round 2. |
+| 7814 | 4 | `public double paidInThisMonth()` | What its owners and the city put in this month: its offerings at home and abroad, new shares, less shares bought back, and the city's capital in a resolution - and since 0.7.14, less the old owners' paid-in written of... |
+| 7831 | 6 | `public double retainedThisMonth()` | ...and everything else that moved its equity this month: its net income, less its dividend, the founding settlement, what its creditors absorbed (before 0.7.14), the treasury's buybacks, an older save's allowance - an... |
+| 7839 | 1 | `public double paidInCapital()` | Its paid-in capital as it stands. |
+| 7842 | 1 | `public double retainedEarnings()` | Its retained earnings as they stand - the Balance sheet page's, not getRetained()'s month's payout. |
+| 7845 | 3 | `public double equitySplitResidual()` | What the parts leave unexplained against equity() - paid in, retained and, since 0.7.14, the city's preferred: nothing when every cause is routed, and nothing when !knowsEquitySplit(). |
+| 7850 | 3 | `public double equitySplitSize()` | The size of what the split is read against: the magnitudes of its three parts and of equity, each carrying its own rounding into the sum; nothing when !knowsEquitySplit(). |
+| 7855 | 1 | `public boolean equitySplitAddsUp()` | True when the parts add up to equity within MoneyAudit.tolerance() of the split's size (see sheetAddsUp()); true when !knowsEquitySplit(), which the page has nothing to say of. |
+| 7858 | 1 | `public double paidInOpening()` | Its paid-in capital at the top of the month, for the save; nothing when !knowsEquitySplit(). |
+| 7861 | 1 | `public double retainedOpening()` | ...and its retained earnings. |
+| 7868 | 6 | `public void restoreEquitySplit(Double paidIn, Double retained)` | The load path: the two counters at the top of the saved month, after the month's lines are restored (restoreMonthLines()). |
 

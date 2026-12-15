@@ -1,4 +1,4 @@
-# Alerts.java - 1,194 lines · 112 methods · 14 constants · model
+# Alerts.java - 1,211 lines · 114 methods · 14 constants · model
 
 `ham/citybuildersim/Alerts.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -36,9 +36,9 @@
 > building that opens is no worsening: the verdict is not eased while one is on site, so nothing turns red when it is done.
 > </ul>
 
-**Uses:** [CityNeeds](CityNeeds.md) (87), [GovernmentView](GovernmentView.md) (15), [Inbox](Inbox.md) (15), [Game](Game.md) (8), [Notice](Notice.md) (7), [Formats](Formats.md) (7), [BuildAdvice](BuildAdvice.md) (5), [CareType](CareType.md) (5), [ForeignAccounts](ForeignAccounts.md) (4), [YearBook](YearBook.md) (3), [Bank](Bank.md) (3), [CapitalFlows](CapitalFlows.md) (3), [LandmassView](LandmassView.md) (2), [HistorySave](HistorySave.md) (2), [LandManager](LandManager.md) (1), [Health](Health.md) (1), [PopulationManager](PopulationManager.md) (1), [Migration](Migration.md) (1), [PriceIndex](PriceIndex.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1)
+**Uses:** [CityNeeds](CityNeeds.md) (87), [GovernmentView](GovernmentView.md) (16), [Inbox](Inbox.md) (15), [Game](Game.md) (9), [Notice](Notice.md) (7), [Formats](Formats.md) (7), [BuildAdvice](BuildAdvice.md) (5), [CareType](CareType.md) (5), [ForeignAccounts](ForeignAccounts.md) (4), [YearBook](YearBook.md) (3), [Bank](Bank.md) (3), [CapitalFlows](CapitalFlows.md) (3), [LandmassView](LandmassView.md) (2), [HistorySave](HistorySave.md) (2), [LandManager](LandManager.md) (1), [Health](Health.md) (1), [PopulationManager](PopulationManager.md) (1), [Migration](Migration.md) (1), [PriceIndex](PriceIndex.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1)
 
-**Used by (25):** [AlertRow](AlertRow.md), [AlertsBench](AlertsBench.md), [AlertsCheck](AlertsCheck.md), [AlertsScreen](AlertsScreen.md), [DataSave](DataSave.md), [FirstHour](FirstHour.md), [FirstHourBench](FirstHourBench.md), [FirstHourCheck](FirstHourCheck.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [FrameCheck](FrameCheck.md), [Game](Game.md), [HeadlineTile](HeadlineTile.md), [Inbox](Inbox.md), [InboxCheck](InboxCheck.md), [KeptCheck](KeptCheck.md), [Money](Money.md), [MoneyBench](MoneyBench.md), [PanelPagesCheck](PanelPagesCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [SoundBench](SoundBench.md), [SoundCheck](SoundCheck.md), [Tour](Tour.md), [UserInterface](UserInterface.md), [WaterStaffCheck](WaterStaffCheck.md)
+**Used by (27):** [AlertRow](AlertRow.md), [AlertsBench](AlertsBench.md), [AlertsCheck](AlertsCheck.md), [AlertsScreen](AlertsScreen.md), [DataSave](DataSave.md), [FirstHour](FirstHour.md), [FirstHourBench](FirstHourBench.md), [FirstHourCheck](FirstHourCheck.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [FrameCheck](FrameCheck.md), [FundCheck](FundCheck.md), [Game](Game.md), [GovernmentViewCheck](GovernmentViewCheck.md), [HeadlineTile](HeadlineTile.md), [Inbox](Inbox.md), [InboxCheck](InboxCheck.md), [KeptCheck](KeptCheck.md), [Money](Money.md), [MoneyBench](MoneyBench.md), [PanelPagesCheck](PanelPagesCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [SoundBench](SoundBench.md), [SoundCheck](SoundCheck.md), [Tour](Tour.md), [UserInterface](UserInterface.md), [WaterStaffCheck](WaterStaffCheck.md)
 
 ## Sections
 
@@ -55,9 +55,9 @@
 | 791 | · the files |
 | 800 | · the steps |
 | 843 | THE STANDINGS: what is kept of each kind, and saved |
-| 1010 | THE VIEW: the row as it reads now |
-| 1124 | WHAT THE PLAYER DOES |
-| 1160 | SAVE AND LOAD |
+| 1027 | THE VIEW: the row as it reads now |
+| 1141 | WHAT THE PLAYER DOES |
+| 1177 | SAVE AND LOAD |
 
 ## Enum constants
 
@@ -177,7 +177,7 @@
 | 80 | `Alerts.NO_ROOM` | `1e6` | A bank's strain past this has no share to say: there is no room at all under what it has lent (Bank.strain()). |
 | 83 | `Alerts.SHARE_STEPS` | `{.40,.60,.80 }` | What a share that is worse as it rises worsens by past its red line. |
 | 234 | `Alerts.CONDITIONS` | `Map.ofEntries(Map.entry("shedding", List.of(Kind.BUILDERS)), Map.entry("landl...` | The inbox's conditions that are an alert's, and the kinds each is told by. |
-| 1173 | `Alerts.IN_MONEY` | `EnumSet.of(Kind.TREASURY)` | The kinds whose figure is the city's money, not a share, a count or months: what a currency reform divides. |
+| 1190 | `Alerts.IN_MONEY` | `EnumSet.of(Kind.TREASURY)` | The kinds whose figure is the city's money, not a share, a count or months: what a currency reform divides. |
 
 ## Fields (state)
 
@@ -205,7 +205,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 47 | 1148 | **type** `public final class Alerts` | Every open condition the game warns of, one entry a kind, and what the player has put away. |
+| 47 | 1165 | **type** `public final class Alerts` | Every open condition the game warns of, one entry a kind, and what the player has put away. |
 
 ### THE KINDS, AND THE PAGES THAT MEND THEM (lines 85-273)
 
@@ -281,7 +281,7 @@
 | 831 | 6 | `private static double[] joined(double first, double[] rest)` _(in Alerts.Measure)_ |  |
 | 838 | 3 | `private static double[] array(List<Double> s)` _(in Alerts.Measure)_ |  |
 
-### THE STANDINGS: what is kept of each kind, and saved (lines 843-1009)
+### THE STANDINGS: what is kept of each kind, and saved (lines 843-1026)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -306,58 +306,60 @@
 | 920 | 1 | **type** `private enum Move` | What a reading did to a standing. |
 | 928 | 27 | `private static Move move(Standing s, Reading r, int month)` | A standing moved on by a reading, and what moved it: the one place the rules are. |
 | 960 | 3 | `public void takeMonth(Game game)` | The month: every kind read, its standing moved on, its figure's month taken and its story told to the inbox. |
-| 965 | 20 | `void take(List<Reading> readings, int month, Inbox inbox)` | The same on readings already taken: what a harness gives it. |
-| 986 | 13 | `private static void tell(Inbox inbox, Reading r, Standing s, Move m, int month)` |  |
-| 1000 | 9 | `private static void note(Standing s, double value, boolean again)` |  |
+| 969 | 6 | `void retake(Game game, Kind kind)` | One kind read again on the month already taken (REV-FWR1 9): a load that cancelled the city's warrants mends the wealth the WEALTH card reads, and its month's figure is replaced with the mended one. |
+| 977 | 3 | `private static String capitalised(String words)` | "Owes 7.6 years of its revenue": GovernmentView.yearsWords() at the head of a line. |
+| 982 | 20 | `void take(List<Reading> readings, int month, Inbox inbox)` | The same on readings already taken: what a harness gives it. |
+| 1003 | 13 | `private static void tell(Inbox inbox, Reading r, Standing s, Move m, int month)` |  |
+| 1017 | 9 | `private static void note(Standing s, double value, boolean again)` |  |
 
-### THE VIEW: the row as it reads now (lines 1010-1123)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1015 | 9 | **type** `public record Alert(Reading reading, Standing standing)` | One alert as the row shows it: the reading and its standing. |
-| 1017 | 1 | `public Kind kind()` _(in Alerts.Alert)_ |  |
-| 1018 | 1 | `public boolean isBad()` _(in Alerts.Alert)_ |  |
-| 1019 | 1 | `public String title()` _(in Alerts.Alert)_ |  |
-| 1020 | 1 | `public String line()` _(in Alerts.Alert)_ |  |
-| 1021 | 1 | `public int count()` _(in Alerts.Alert)_ |  |
-| 1022 | 1 | `public int opened()` _(in Alerts.Alert)_ |  |
-| 1026 | 8 | **type** `public record Cluster(Group group, List<Alert> alerts)` | The alerts of one group, in the row's order. |
-| 1029 | 1 | `public int reds()` _(in Alerts.Cluster)_ | How many are red. |
-| 1032 | 1 | `public int ambers()` _(in Alerts.Cluster)_ | How many are amber. |
-| 1036 | 62 | **type** `public record View(List<Alert> row, List<Alert> dismissed)` | The row: what is on it, and what the player has put away, each bad first, then the newest. |
-| 1039 | 1 | `public List<Alert> marks()` _(in Alerts.View)_ | The marks shown: the first eight. |
-| 1042 | 1 | `public int folded()` _(in Alerts.View)_ | How many the "+N" mark stands for. |
-| 1045 | 1 | `public int reds()` _(in Alerts.View)_ | How many on the row are red: the city fails someone (the Alerts page's TO ACT ON). |
-| 1048 | 1 | `public int ambers()` _(in Alerts.View)_ | How many on the row are amber: a line is near (TO WATCH). |
-| 1051 | 1 | `public int openReds()` _(in Alerts.View)_ | How many open conditions are red, on the row or put away: the history's STILL OPEN. |
-| 1054 | 1 | `public int open()` _(in Alerts.View)_ | How many conditions are open, on the row or put away. |
-| 1057 | 1 | `public int openAmbers()` _(in Alerts.View)_ | How many open conditions are amber, on the row or put away. |
-| 1060 | 5 | `public Alert oldest()` _(in Alerts.View)_ | The alert on the row that opened longest ago, the first of them where two opened together; null for an empty row. |
-| 1067 | 9 | `public List<Cluster> groups()` _(in Alerts.View)_ | The row by the page that answers it: the groups in the needs' order, those with an alert only, each alert in the row's order (red before amber, the newest first). |
-| 1078 | 5 | `public List<Alert> byAge()` _(in Alerts.View)_ | The row by age: the oldest first, and of those that opened together the row's own order. |
-| 1085 | 5 | `public List<Alert> worstFirst()` _(in Alerts.View)_ | The row worst first: red before amber, then by how many of its steps the figure has crossed, and of the same the row's own order. |
-| 1092 | 5 | `public Alert of(Kind kind)` _(in Alerts.View)_ | The alert of a kind, on the row or put away, or null when its condition does not hold. |
-| 1100 | 3 | `public View view(Game game)` | The row as it reads now: the standings against a fresh reading, neither changed. |
-| 1104 | 12 | `View view(List<Reading> readings, int month)` |  |
-| 1118 | 5 | `private static int order(Alert a, Alert b)` | Bad before a warning; of the same, the one the row took last; of the same month, the order the kinds are in. |
-
-### WHAT THE PLAYER DOES (lines 1124-1159)
+### THE VIEW: the row as it reads now (lines 1027-1140)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1129 | 3 | `public void dismiss(Game game, Kind kind)` | Put away until it worsens a step, or for a year: the standing notices it is told by count as read, and its story says so. |
-| 1133 | 9 | `void dismiss(Reading r, int month, Inbox inbox)` |  |
-| 1144 | 6 | `public void undo(Game game, Kind kind)` | The dismissal taken back: the alert is on the row where it was. |
-| 1152 | 3 | `public void seen(Game game, Kind kind)` | The player has opened the alert: the standing notices it is told by are read, so the clock does not stop for them again. |
-| 1156 | 3 | `private static void seen(Inbox inbox, Kind kind, int month)` |  |
+| 1032 | 9 | **type** `public record Alert(Reading reading, Standing standing)` | One alert as the row shows it: the reading and its standing. |
+| 1034 | 1 | `public Kind kind()` _(in Alerts.Alert)_ |  |
+| 1035 | 1 | `public boolean isBad()` _(in Alerts.Alert)_ |  |
+| 1036 | 1 | `public String title()` _(in Alerts.Alert)_ |  |
+| 1037 | 1 | `public String line()` _(in Alerts.Alert)_ |  |
+| 1038 | 1 | `public int count()` _(in Alerts.Alert)_ |  |
+| 1039 | 1 | `public int opened()` _(in Alerts.Alert)_ |  |
+| 1043 | 8 | **type** `public record Cluster(Group group, List<Alert> alerts)` | The alerts of one group, in the row's order. |
+| 1046 | 1 | `public int reds()` _(in Alerts.Cluster)_ | How many are red. |
+| 1049 | 1 | `public int ambers()` _(in Alerts.Cluster)_ | How many are amber. |
+| 1053 | 62 | **type** `public record View(List<Alert> row, List<Alert> dismissed)` | The row: what is on it, and what the player has put away, each bad first, then the newest. |
+| 1056 | 1 | `public List<Alert> marks()` _(in Alerts.View)_ | The marks shown: the first eight. |
+| 1059 | 1 | `public int folded()` _(in Alerts.View)_ | How many the "+N" mark stands for. |
+| 1062 | 1 | `public int reds()` _(in Alerts.View)_ | How many on the row are red: the city fails someone (the Alerts page's TO ACT ON). |
+| 1065 | 1 | `public int ambers()` _(in Alerts.View)_ | How many on the row are amber: a line is near (TO WATCH). |
+| 1068 | 1 | `public int openReds()` _(in Alerts.View)_ | How many open conditions are red, on the row or put away: the history's STILL OPEN. |
+| 1071 | 1 | `public int open()` _(in Alerts.View)_ | How many conditions are open, on the row or put away. |
+| 1074 | 1 | `public int openAmbers()` _(in Alerts.View)_ | How many open conditions are amber, on the row or put away. |
+| 1077 | 5 | `public Alert oldest()` _(in Alerts.View)_ | The alert on the row that opened longest ago, the first of them where two opened together; null for an empty row. |
+| 1084 | 9 | `public List<Cluster> groups()` _(in Alerts.View)_ | The row by the page that answers it: the groups in the needs' order, those with an alert only, each alert in the row's order (red before amber, the newest first). |
+| 1095 | 5 | `public List<Alert> byAge()` _(in Alerts.View)_ | The row by age: the oldest first, and of those that opened together the row's own order. |
+| 1102 | 5 | `public List<Alert> worstFirst()` _(in Alerts.View)_ | The row worst first: red before amber, then by how many of its steps the figure has crossed, and of the same the row's own order. |
+| 1109 | 5 | `public Alert of(Kind kind)` _(in Alerts.View)_ | The alert of a kind, on the row or put away, or null when its condition does not hold. |
+| 1117 | 3 | `public View view(Game game)` | The row as it reads now: the standings against a fresh reading, neither changed. |
+| 1121 | 12 | `View view(List<Reading> readings, int month)` |  |
+| 1135 | 5 | `private static int order(Alert a, Alert b)` | Bad before a warning; of the same, the one the row took last; of the same month, the order the kinds are in. |
 
-### SAVE AND LOAD (lines 1160-1194)
+### WHAT THE PLAYER DOES (lines 1141-1176)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1165 | 3 | `public List<Standing> all()` | The standings, in the kinds' order: what a save keeps (DataSave.setAlerts copies them). |
-| 1170 | 1 | `public int takenMonth()` | The month the figures were last taken: 0 before the first. |
-| 1176 | 1 | `static boolean inMoney(Kind kind)` | Whether the kind's figure is money: its readings are in Unit.MONEY, and only theirs (AlertsCheck). |
-| 1179 | 3 | `public void redenominate(double scale)` | A currency reform: the months kept of a figure in money, in the new money (Game.reformCurrency()); a step counts thresholds and a dismissal is none, so neither moves. |
-| 1184 | 10 | `public void restoreFrom(List<Standing> loaded, int takenMonth)` | Takes over a loaded city's standings: none in a save from before the alert row (UX3), which is nothing dismissed and no month of any figure. |
+| 1146 | 3 | `public void dismiss(Game game, Kind kind)` | Put away until it worsens a step, or for a year: the standing notices it is told by count as read, and its story says so. |
+| 1150 | 9 | `void dismiss(Reading r, int month, Inbox inbox)` |  |
+| 1161 | 6 | `public void undo(Game game, Kind kind)` | The dismissal taken back: the alert is on the row where it was. |
+| 1169 | 3 | `public void seen(Game game, Kind kind)` | The player has opened the alert: the standing notices it is told by are read, so the clock does not stop for them again. |
+| 1173 | 3 | `private static void seen(Inbox inbox, Kind kind, int month)` |  |
+
+### SAVE AND LOAD (lines 1177-1211)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1182 | 3 | `public List<Standing> all()` | The standings, in the kinds' order: what a save keeps (DataSave.setAlerts copies them). |
+| 1187 | 1 | `public int takenMonth()` | The month the figures were last taken: 0 before the first. |
+| 1193 | 1 | `static boolean inMoney(Kind kind)` | Whether the kind's figure is money: its readings are in Unit.MONEY, and only theirs (AlertsCheck). |
+| 1196 | 3 | `public void redenominate(double scale)` | A currency reform: the months kept of a figure in money, in the new money (Game.reformCurrency()); a step counts thresholds and a dismissal is none, so neither moves. |
+| 1201 | 10 | `public void restoreFrom(List<Standing> loaded, int takenMonth)` | Takes over a loaded city's standings: none in a save from before the alert row (UX3), which is nothing dismissed and no month of any figure. |
 
