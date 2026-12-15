@@ -70,7 +70,9 @@ public final class SaveWriter {
         private final String pairToken = java.util.UUID.randomUUID().toString();
         private final SavedTimeline.Ticket ticket;
         private HistorySave preparedHistory;
-        transient Consumer<String> stageForChecks;
+        /** The public synchronous Save constructs its own Job; capture its calling thread's scoped fixture once. */
+        static final ThreadLocal<Consumer<String>> stagesForChecks = new ThreadLocal<>();
+        transient Consumer<String> stageForChecks = stagesForChecks.get();
 
         /** Copies both DTOs before stamping; {@code map} is the city map's sidecar bytes, or null when the city has none. */
         public Job(GameFiles files, int slot, DataSave data, HistorySave history, byte[] map) {

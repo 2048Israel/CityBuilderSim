@@ -735,7 +735,7 @@ public class SaveSlotCheck {
                 JsonObject bak = parsed(files.saveFile(6).resolveSibling(files.saveFile(6).getFileName() + ".bak"));
                 assertTrue("...and the save from before is kept beside it as the .bak",
                         bak != null && bak.has("slotName") && "7e before".equals(bak.get("slotName").getAsString()));
-                GameFiles.Result sync = failure.write(city.prepareSaveForChecks(6, "7e sync"));
+                GameFiles.Result sync = failure.sync(city, "7e sync");
                 assertTrue("the synchronous native writer says it too: ok, not whole, and why", sync.ok && !sync.whole() && sync.historyError != null
                         && failure.attempts() == 2 && java.util.Arrays.equals(oldHistory6, Files.readAllBytes(files.historyFile(6))));
                 SaveHeader syncHeader = files.readHeader(6);

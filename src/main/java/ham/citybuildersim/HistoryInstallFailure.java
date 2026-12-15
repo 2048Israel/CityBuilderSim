@@ -103,11 +103,23 @@ final class HistoryInstallFailure implements AutoCloseable, Consumer<String> {
         }
     }
 
-    /** The synchronous path uses the same real native Job as Game.save(). */
+    /** Obstruct an external job used by the undrained-result fixture, without reporting it through the live Game. */
     GameFiles.Result write(SaveWriter.Job job) throws IOException {
         attach(job);
         try { return job.write(); }
         finally { restore(); }
+    }
+
+    /** Obstruct the actual public synchronous Save after its city lands, retaining its reporting and live-history path. */
+    GameFiles.Result sync(Game game, String slotName) throws IOException {
+        Consumer<String> previous = SaveWriter.Job.stagesForChecks.get();
+        SaveWriter.Job.stagesForChecks.set(stage -> { if (previous != null) previous.accept(stage); accept(stage); });
+        try { return game.saveGame(slot, slotName); }
+        finally {
+            if (previous == null) SaveWriter.Job.stagesForChecks.remove();
+            else SaveWriter.Job.stagesForChecks.set(previous);
+            restore();
+        }
     }
 
     private void restore() throws IOException {

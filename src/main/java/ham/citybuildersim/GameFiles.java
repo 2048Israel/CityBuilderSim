@@ -579,11 +579,13 @@ public final class GameFiles {
             try {
                 if (city.getMonth() != month) throw new IOException("The recording rewind month does not match its city snapshot.");
                 List<CapturedHistory> captured = captureHistories(history, true);
+                TrimAuthority trim = trimAuthority(city, month - 1, month, captured);
+                // The first checkpoint after every load also comes here; an append displaces no recorded past.
+                if (trim == null && !Recording.hasMonthsFrom(folder, month)) return action.get();
                 List<TrimSource> originals = captured.stream().map(CapturedHistory::source).toList();
                 verifyTrimInputs(originals);
                 preserveTrimSources(originals);
                 verifyTrimInputs(originals);
-                TrimAuthority trim = trimAuthority(city, month - 1, month, captured);
                 Result written = action.get();
                 if (written.ok) {
                     if (trim == null) recordingTrims.remove(history);

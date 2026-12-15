@@ -30,7 +30,7 @@ import java.util.zip.GZIPOutputStream;
  * place that knows its files. A month is one file ({@code month-0000123.bin}: a head, the map's sidecar as the game made it,
  * then the save as compact JSON, gzipped), the history one more ({@code history.json.gz}), the meta
  * ({@code recording.json}) says whose it is, and each sitting's input is a log ({@code input-<epochMs>.bin.gz}, InputLog).
- * Reading is by month and cheap: the map comes first in the file, so a quick step reads only the head of it. Writing is two
+ * Reading is by month: the map comes first, and replay verifies its checkpoint's branch proof before showing its graphs. Writing is two
  * {@link SaveWriter.Task}s built on the FX thread from snapshots and run on the save writer's thread, so a month pays only
  * its fill. No JavaFX.
  *
@@ -311,18 +311,34 @@ public final class Recording {
         } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); return false; }
     }
 
-    /** Stream only the latest checkpoint's immutable owner and branch proof, verifying its exact recorded bytes. */
-    private SavedTimeline.Context latestCheckpoint(int month) {
+    /** A quick step's map and immutable branch proof come from the same verified checkpoint bytes. */
+    record Checkpoint(byte[] map, SavedTimeline.Context context) { }
+
+    Checkpoint quickCheckpoint(int month) { return readCheckpoint(month, true); }
+
+    /** Stream a recorded checkpoint's immutable owner and branch proof, verifying its exact recorded bytes. */
+    SavedTimeline.Context checkpoint(int month) {
+        Checkpoint saved = readCheckpoint(month, false);
+        return saved == null ? null : saved.context();
+    }
+
+    private Checkpoint readCheckpoint(int month, boolean keepMap) {
         Path file = monthFile(month);
         try {
             var digest = java.security.MessageDigest.getInstance("SHA-256");
             SavedHistory.Metadata city;
+            byte[] map = null;
             try (var raw = new java.security.DigestInputStream(Files.newInputStream(file), digest);
                  var in = new DataInputStream(new java.io.BufferedInputStream(raw))) {
                 int length = readHead(in, month);
                 if (length == -2) return null;
+                if (keepMap) {
+                    if (length < 0) return null;
+                    map = in.readNBytes(length);
+                    if (map.length != length) return null;
+                }
                 byte[] skipped = new byte[8192];
-                for (int remaining = Math.max(0, length); remaining > 0;) {
+                for (int remaining = keepMap ? 0 : Math.max(0, length); remaining > 0;) {
                     int read = in.read(skipped, 0, Math.min(remaining, skipped.length));
                     if (read < 0) return null;
                     remaining -= read;
@@ -335,7 +351,7 @@ public final class Recording {
             if (!java.util.HexFormat.of().formatHex(digest.digest()).equals(GameFiles.fileHash(file))) return null;
             String owner = city.cityId != null ? city.cityId : city.legacyCityId;
             if (owner == null || city.cityMonth == null || city.cityMonth != month) return null;
-            return new SavedTimeline.Context(owner, city.timelineId, city.pairToken, city.timelineAncestors, month);
+            return new Checkpoint(map, new SavedTimeline.Context(owner, city.timelineId, city.pairToken, city.timelineAncestors, month));
         } catch (java.security.NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
         catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); return null; }
     }
@@ -345,7 +361,7 @@ public final class Recording {
         try {
             int last = lastMonth();
             if (last < 0) return null;
-            SavedTimeline.Context latest = latestCheckpoint(last);
+            SavedTimeline.Context latest = checkpoint(last);
             java.util.function.Predicate<SavedTimeline.Context> admitsShown = anchor -> {
                 if (anchor == null || checkpoint.cityId() == null || !checkpoint.cityId().equals(anchor.cityId())) return false;
                 if (SavedTimeline.same(anchor.cityId(), anchor.timelineId(), anchor.pairToken(),
@@ -373,7 +389,7 @@ public final class Recording {
                     SavedTimeline.Context anchor = null;
                     int tipMonth = axis.lastMonth == null ? shownMonth : Math.min(last, axis.lastMonth);
                     for (int probe : new int[] { last, tipMonth, shownMonth }) {
-                        if (!tips.containsKey(probe)) tips.put(probe, latestCheckpoint(probe));
+                        if (!tips.containsKey(probe)) tips.put(probe, checkpoint(probe));
                         SavedTimeline.Context proof = tips.get(probe);
                         if (admitsShown.test(proof) && SavedTimeline.through(proof, axis, probe) == probe) {
                             anchor = proof;
@@ -607,6 +623,22 @@ public final class Recording {
         };
     }
 
+    private static boolean monthAtOrAfter(Path entry, int month) {
+        String name = entry.getFileName().toString();
+        if (name.length() < MONTH_PREFIX.length() + 7) return false;
+        String digits = name.substring(MONTH_PREFIX.length(), MONTH_PREFIX.length() + 7);
+        return digits.chars().allMatch(c -> c >= '0' && c <= '9') && Integer.parseInt(digits) >= month;
+    }
+
+    /** A first append after Load has no checkpoint, backup or temporary month to prune. Called under the recording locks. */
+    static boolean hasMonthsFrom(Path folder, int month) throws IOException {
+        if (Files.notExists(folder)) return false;
+        try (DirectoryStream<Path> entries = Files.newDirectoryStream(folder, MONTH_PREFIX + "*")) {
+            for (Path entry : entries) if (monthAtOrAfter(entry, month)) return true;
+        }
+        return false;
+    }
+
     /**
      * Deletes the month files numbered {@code month} or above (and a .bak or .tmp of one): the timeline last played is the one
      * kept, and the month about to be written is the new timeline's, so the old one's goes too. False when any could not be deleted
@@ -616,11 +648,7 @@ public final class Recording {
         boolean all = true;
         try (DirectoryStream<Path> entries = Files.newDirectoryStream(folder, MONTH_PREFIX + "*")) {
             for (Path entry : entries) {
-                String name = entry.getFileName().toString();
-                if (name.length() < MONTH_PREFIX.length() + 7) continue;
-                String digits = name.substring(MONTH_PREFIX.length(), MONTH_PREFIX.length() + 7);
-                boolean numbered = digits.chars().allMatch(c -> c >= '0' && c <= '9');
-                if (!numbered || Integer.parseInt(digits) < month) continue;
+                if (!monthAtOrAfter(entry, month)) continue;
                 try {
                     Files.deleteIfExists(entry);
                 } catch (IOException e) {
