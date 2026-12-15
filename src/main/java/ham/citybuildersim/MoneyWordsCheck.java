@@ -55,6 +55,7 @@ import javafx.scene.text.Text;
  *      "US$", is on the pages where two moneys meet (MEETS) and on no other.
  *
  *   6. Build's automatic order, the land office receipt and retained demolition proceeds read in the new unit after reform.
+ *   7. A refused fitting on Investors keeps its treasury balance and fitting price in the new unit after reform.
  *
  * The city is the playtest's village founded by hand with the money (LongPlaytest.founding() and its first builds) and played
  * MONTHS months, no more: the pages need figures, not a history.
@@ -278,21 +279,26 @@ public class MoneyWordsCheck {
         return (from > 0 ? "..." : "") + s.substring(from, to).replace("\n", "\\n") + (to < s.length() ? "..." : "");
     }
 
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) {
         System.out.println("=== MoneyWordsCheck: every word of every page, in a city whose money is written \"2.6M kr\" (FM1) ===");
         long started = System.currentTimeMillis();
-        String down = KeptCheck.startJavaFx();
-        if (down != null) {
-            System.out.println("skipped: the JavaFX toolkit cannot start here (" + down + "); the pages need it to be drawn");
-            System.exit(0);
-        }
+        int exit = 1;
         try {
-            run();
+            String down = KeptCheck.startJavaFx();
+            if (down != null) {
+                System.out.println("skipped: the JavaFX toolkit cannot start here (" + down + "); the pages need it to be drawn");
+                exit = 0;
+            } else {
+                run();
+                System.out.printf("%n%d assertions, %d failed, %.1f s%n", checks, fails, (System.currentTimeMillis() - started) / 1000.0);
+                exit = Math.min(fails, 100);
+            }
+        } catch (Exception | Error e) {
+            e.printStackTrace();
         } finally {
             Currency.use(Currency.DANZIK);
         }
-        System.out.printf("%n%d assertions, %d failed, %.1f s%n", checks, fails, (System.currentTimeMillis() - started) / 1000.0);
-        System.exit(Math.min(fails, 100));
+        System.exit(exit);
     }
 
     static void run() throws Exception {
@@ -341,6 +347,15 @@ public class MoneyWordsCheck {
         buildersShortTyped();
         oneWay(dollars, dollarPages, krona, kronaPages);
         fx(() -> { autoLandMoney(dollars); return null; });
+        fx(() -> {
+            Currency was = Currency.writing();
+            try {
+                fittingMoney();
+            } finally {
+                Currency.use(was);
+            }
+            return null;
+        });
     }
 
     /**
@@ -807,6 +822,101 @@ public class MoneyWordsCheck {
         String ground = " of ground bought for it first (" + order.landWhere() + ", ";
         check(when + ": that same order's tooltip shows " + price + " for the ground it bought",
                 tip.contains(ground + price + ")") && !tip.contains(ground + otherPrice + ")"), tip);
+    }
+
+    /** The Fit pill and the refusal under it on the same sector page, through a reform within its month. */
+    static void fittingMoney() {
+        System.out.println("\n--- 7. a treasury-short fitting on Investors through a 100:1 currency reform ---");
+        Game g;
+        BuildingsTemplate template;
+        Game.BuildResult built;
+        PrintStream real = System.out;
+        System.setOut(QUIET);
+        try {
+            g = new Game(GameFiles.scratch("moneywordscheck-fit"), Founding.defaults().withCurrency(krona()));
+            g.run();
+            template = g.getBuildingManager().getTemplateByName("Bakery");
+            LandManager land = g.getLandManager();
+            land.setOwnedSqFt(land.getOwnedSqFt() + template.getLandSqFt());
+            g.setCashForTest(Founding.WEALTHY_CASH);
+            built = g.buildStack(template, 1, true);
+            // Investors needs a recorded month before it draws the building rows.
+            g.simulateMonths(1);
+        } finally {
+            System.setOut(real);
+        }
+        BuildingsStacks bakery = g.getBuildingManager().getStack(template);
+        boolean standing = built == Game.BuildResult.SUCCESS && bakery != null && bakery.getQuantity() > 0;
+        check("fixture: a Bakery stands on the scratch city's ground", standing, built.toString());
+        if (!standing) return;
+        Equipment drive = template.getEquipment(EquipmentCheck.DRIVE);
+        bakery.setUnfitted(drive.getId(), 1);
+        double quote = g.quoteFitting(drive);
+        double cost = EquipmentFit.verdict(g, bakery, drive).cost();
+        // Keep a positive balance under one thousand so the refusal writes its price precision.
+        double cash = Math.min(0.75, quote / 2);
+        g.setCashForTest(cash);
+        int month = g.getMonth(), jobs = g.getFittings().view().size();
+        boolean affordableOnlyWithMoreCash = cash > 0 && cash < quote && Double.isFinite(quote) && Double.isFinite(cost);
+        check("fixture: the known drive has a price and the treasury has some of the cash it needs",
+                affordableOnlyWithMoreCash && drive.knownAt(month, g.getResearch()), cash + " / " + quote);
+        if (!affordableOnlyWithMoreCash) return;
+
+        double factor = 100;
+        Formats fmt = Formats.INSTANCE;
+        Currency own = g.getCurrency();
+        String pillHead = "Fit " + drive.getName() + " - ";
+        String oldPill = pillHead + fmt.sum(cost, own);
+        String oldRefusal = "the treasury holds " + fmt.amount(cash, own) + " and the fitting costs " + fmt.amount(quote, own);
+        KeptBench bench = new KeptBench(g);
+        try {
+            Currency.use(own);
+            bench.sectorsOpen(template.getSector(), "Investors", false);
+            bench.showSectors();
+            Labeled fit = fittingPill(bench, pillHead);
+            String shownFit = fit == null ? pageWords(bench).stream()
+                    .filter(word -> word.startsWith("Fit ") || word.startsWith("Nothing recorded"))
+                    .toList().toString() : fit.getText();
+            check("before reform the Fit pill shows " + oldPill, fit != null && oldPill.equals(fit.getText()), shownFit);
+            if (fit == null) return;
+            KeptBench.click(fit.getParent());
+            check("pressing Fit refused the order without taking cash or adding a fitting",
+                    g.getCash() == cash && g.getFittings().view().size() == jobs);
+            fit = fittingPill(bench, pillHead);
+            List<String> before = fit == null ? List.of() : KeptBench.wordsUnder(fit.getParent().getParent());
+            check("before reform the pill and its treasury refusal both show the old unit",
+                    before.contains(oldPill) && before.contains(oldRefusal), before.toString());
+
+            boolean reformed = g.reformCurrencyForTest(factor);
+            check("fixture: the 100:1 reform keeps the same month and scales the nonzero treasury balance",
+                    reformed && g.getMonth() == month && Math.abs(g.getCash() - cash / factor) <= 1e-12);
+            Currency newUnit = g.getCurrency();
+            String newPill = pillHead + fmt.sum(cost / factor, newUnit);
+            String newRefusal = "the treasury holds " + fmt.amount(cash / factor, newUnit)
+                    + " and the fitting costs " + fmt.amount(quote / factor, newUnit);
+            check("fixture: the old and new pill and refusal strings differ",
+                    !oldPill.equals(newPill) && !oldRefusal.equals(newRefusal));
+
+            Currency.use(newUnit);
+            bench.sectorsOpen(template.getSector(), "Investors", false);
+            bench.showSectors();
+            fit = fittingPill(bench, pillHead);
+            List<String> after = fit == null ? List.of() : KeptBench.wordsUnder(fit.getParent().getParent());
+            check("after reform the same sector page shows the new Fit pill price", after.contains(newPill), after.toString());
+            check("after reform the refusal gives the treasury balance and fitting price in the new unit",
+                    after.contains(newRefusal), after.toString());
+            Set<String> shown = pageWords(bench);
+            check("after reform the sector page has neither old-unit Fit string",
+                    !shown.contains(oldPill) && !shown.contains(oldRefusal), after.toString());
+        } finally {
+            bench.release();
+        }
+    }
+
+    static Labeled fittingPill(KeptBench bench, String head) {
+        for (Node n : bench.nodesOnPage())
+            if (n instanceof Labeled l && l.getText() != null && l.getText().startsWith(head)) return l;
+        return null;
     }
 
     /** A node and everything under it. */
