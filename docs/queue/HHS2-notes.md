@@ -473,6 +473,20 @@ figures in `target/reopen-red4`.
   family statement the missing-detail note sits below the receipts,
   and $35 left over and $1,375 net worth stand.
 
+### After SHIP on 4dcfa4275
+
+The reviewer found the header still described the previous shopping
+and rent assumptions. ★ In `cd35325b5` the Without enough help names
+estimated shopping and includes food help. The longer help explains
+the rent charged to each family or retiree, shopping at the previous
+sale's city average per person and a full basket outside the families.
+Only the help text changed in the game. PanelPagesCheck reads the
+tooltip and the longer help in both the panel and Wide, including the
+average from the model. All four new assertions and the full harness
+passed on the box. See `target/help-panel.log`, `target/helpcheck.log`
+and `target/helpfast.log` (0 firm, 265 soft). I refreshed the 18 after
+pictures at m49 and verified all 24 images are 1536 × 958.
+
 ## Pictures
 
 Local PNGs only under
@@ -483,7 +497,7 @@ and $1 of investment income. Net worth is $1,375. The young single
 parent's balance rounds to −$3 in both builds. The new books show
 357 months of cover.
 
-| Main 622b6b4ee | HHS2 726f5216a |
+| Main 622b6b4ee | HHS2 cd35325b5 |
 | --- | --- |
 | `main/032-people-household-family.png` | `after/032-people-household-family.png` |
 | `main/032-people-household-parent.png` | `after/032-people-household-parent.png` |
