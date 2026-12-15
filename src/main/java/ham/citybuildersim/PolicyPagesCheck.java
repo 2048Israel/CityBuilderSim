@@ -1302,15 +1302,23 @@ public class PolicyPagesCheck {
         }
     }
 
-    /** The wage line's five names at these values, given in this order, laid on its own line at this width. */
+    /** The wage line's five names at these values, given in this order, laid on its own line at this width, the knob at the first given (REV-WGB1: as the page's lines carry one). */
     static List<PolicyBench.MarkView> laid(String[] words, double[] at, int[] order, double max, double width) throws Exception {
+        double[] v = valuesIn(at, order);
+        return PolicyBench.layLine(0, max, v, namesIn(words, at, order), width, v[0]);
+    }
+
+    /** The values in this order, and the names the wage line gives them. */
+    static double[] valuesIn(double[] at, int[] order) {
         double[] v = new double[order.length];
+        for (int i = 0; i < order.length; i++) v[i] = at[order[i]];
+        return v;
+    }
+
+    static String[] namesIn(String[] words, double[] at, int[] order) {
         String[] n = new String[order.length];
-        for (int i = 0; i < order.length; i++) {
-            v[i] = at[order[i]];
-            n[i] = words[order[i]] + Money.moneyFull(at[order[i]]);
-        }
-        return PolicyBench.layLine(0, max, v, n, width);
+        for (int i = 0; i < order.length; i++) n[i] = words[order[i]] + Money.moneyFull(at[order[i]]);
+        return n;
     }
 
     /**
@@ -1352,6 +1360,21 @@ public class PolicyPagesCheck {
             check("...a young city's five within a few dollars in every order: " + PolicyBench.lineRows() + " rows drawn, none meeting, and the last given in its tick's tooltip",
                     youngBad == 0, youngBad + " orders, e.g. " + youngSaid);
             check("...five far apart in every order: all in one row", spreadBad == 0, spreadBad + " orders, e.g. " + spreadSaid);
+            // REV-WGB1: the knob is drawn over the ticks, 18 px over a 2 px tick; on the young city's line, the knob at the value whose name went to the
+            // tooltip, the mouse at that tick's middle must reach the tooltip, not the knob.
+            int unreached = 0;
+            String unreachedSaid = "";
+            for (int[] order : every) {
+                double[] v = valuesIn(young, order);
+                String[] n = namesIn(words, young, order);
+                PolicyBench.HoverView h = PolicyBench.hoverTick(0, max, v, n, width, v[4], 4);
+                if (!(Math.abs(h.knobX() - h.tickX()) <= 1) || !n[4].equals(h.tip())) {
+                    unreached++;
+                    unreachedSaid = java.util.Arrays.toString(order) + " knob " + h.knobX() + " tick " + h.tickX() + " reached " + h.tip();
+                }
+            }
+            check("...with the knob on the tick whose name is in its tooltip, in every order: the mouse over the tick reaches that name, the knob taking no mouse",
+                    unreached == 0, unreached + " orders, e.g. " + unreachedSaid);
         }
         BankRules.Dial cap = BankRules.Dial.CAPITAL_MINIMUM;
         double at = (cap.min + cap.max) / 2;
@@ -1359,7 +1382,7 @@ public class PolicyPagesCheck {
         String said = "";
         for (boolean bankFirst : new boolean[] {true, false}) {
             String[] n = bankFirst ? new String[] {"the bank " + Money.pct2(at), "its target " + Money.pct2(at)} : new String[] {"its target " + Money.pct2(at), "the bank " + Money.pct2(at)};
-            List<PolicyBench.MarkView> m = PolicyBench.layLine(cap.min, cap.max, new double[] {at, at}, n, 300);
+            List<PolicyBench.MarkView> m = PolicyBench.layLine(cap.min, cap.max, new double[] {at, at}, n, 300, at);
             List<String> f = nameFaults(m);
             credit &= f.isEmpty() && m.get(0).shown() && m.get(1).shown() && Math.abs(m.get(0).top() - m.get(1).top()) >= 1;
             if (!f.isEmpty()) said = f.toString();

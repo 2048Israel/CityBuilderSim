@@ -93,6 +93,7 @@ public final class FloorView {
 
     // ...and its hold next month (WGB1).
     private final double liftedNext, liftedNextShare, liftedPayToday, liftedPayNext, payrollNextNow, payrollNextThen, liftedAnyway, anywayTarget;
+    private final double floorNextNow, floorNextThen, passingNext, passingPay, fallingNext, fallingShare, stagedTieShare;
 
     // Per job, and the joined market.
     private final List<JobRow> jobs;
@@ -198,7 +199,7 @@ public final class FloorView {
         payrollThen = move.billThen();
         payrollMove = move.billThen() - move.billNow();
 
-        // ...and its hold next month: the wages under it held at it whether or not their targets were heading past it.
+        // ...and its hold next month: the floor as the month strikes it, today's group under it by band, and those falling to it (REV-WGB1).
         PolicyPreview.FloorHold hold = PolicyPreview.floorHoldAt(g, stagedFloor);
         liftedNext = hold.workers();
         liftedNextShare = over(hold.workers(), postsFilled);
@@ -208,6 +209,13 @@ public final class FloorView {
         payrollNextThen = hold.billThen();
         liftedAnyway = hold.anyway();
         anywayTarget = hold.anyway() > 0 ? hold.anywayTarget() / hold.anyway() : Double.NaN;
+        floorNextNow = hold.floorNow();
+        floorNextThen = hold.floorThen();
+        passingNext = hold.passing();
+        passingPay = hold.passing() > 0 ? hold.passingPay() / hold.passing() : Double.NaN;
+        fallingNext = hold.falling();
+        fallingShare = over(hold.falling(), postsFilled);
+        stagedTieShare = tie == LabourMarket.FloorTie.AVERAGE_WAGE ? market.tieShareSetAt(stagedFloor) : Double.NaN;
 
         joined = people.fillByBand().joinedAbove(lowestBand);
     }
@@ -350,22 +358,39 @@ public final class FloorView {
     /** The city's wage bill a month once wages have walked to the staged floor, less what it is at the floor in force. */
     public double payrollMove() { return payrollMove; }
 
-    /** The posts filled in the jobs the staged floor lifts next month: the wages under it, held at it by the month's max() (PolicyPreview.floorHoldAt()). */
+    /**
+     * Today's group (REV-WGB1): for a raised floor the posts filled paid under it today, as the month strikes it (floorNextThen()), whatever their wages
+     * do next month; for a lowered one the posts filled paid less next month (PolicyPreview.floorHoldAt()).
+     */
     public double liftedNext() { return liftedNext; }
     /** Those workers over the posts filled; NaN with none filled. */
     public double liftedNextShare() { return liftedNextShare; }
-    /** Their average monthly pay today; NaN with none lifted next month. */
+    /** Their average monthly pay today; NaN with none in the group. */
     public double liftedPayToday() { return liftedPayToday; }
-    /** Their average monthly pay next month at the staged floor; NaN with none lifted next month. */
+    /** Their average monthly pay next month at the staged floor; NaN with none in the group. */
     public double liftedPayNext() { return liftedPayNext; }
     /** The city's wage bill next month at the floor in force, the posts filled (FloorHold.billNow()). */
     public double payrollNextNow() { return payrollNextNow; }
     /** ...and at the staged floor (FloorHold.billThen()). */
     public double payrollNextThen() { return payrollNextThen; }
-    /** The posts filled among those lifted next month whose wages were heading past the staged floor anyway: their target is the same at both floors (FloorHold.anyway()). */
+    /** The posts filled among those a raised floor raises to it next month whose own targets are over it: rising there anyway (FloorHold.anyway()). */
     public double liftedAnyway() { return liftedAnyway; }
     /** Their average target, the same at both floors; NaN with none. */
     public double anywayTarget() { return anywayTarget; }
+    /** The floor in today's money next month at the floor in force, as the month strikes it (PolicyPreview.floorNextAt(): the tie to the average wage). */
+    public double floorNextNow() { return floorNextNow; }
+    /** ...and with the staged floor set today: under the tie it can differ from staged() (a share held at MAX_TIE_SHARE). */
+    public double floorNextThen() { return floorNextThen; }
+    /** Whether the staged floor, as the month strikes it, is over the floor in force's next month (the rows read "under the new floor today"). */
+    public boolean raisedNext() { return floorNextThen > floorNextNow && PolicyPreview.floorMoves(floorNextNow, floorNextThen); }
+    /** The posts filled in today's group whose wages pass the raised floor next month on their own (FloorHold.passing()). */
+    public double passingNext() { return passingNext; }
+    /** Their average pay next month, the same at both floors; NaN with none. */
+    public double passingPay() { return passingPay; }
+    /** The posts filled paid over the raised floor today whose wages fall under it next month, so it holds them at it (FloorHold.falling()). */
+    public double fallingNext() { return fallingNext; }
+    /** Those workers over the posts filled; NaN with none filled. */
+    public double fallingShare() { return fallingShare; }
 
     /* =====================================================================
        PER JOB, AND THE JOINED MARKET
@@ -392,16 +417,33 @@ public final class FloorView {
     }
 
     /**
-     * That the market was taking the workers a raised floor lifts next month there anyway (WGB1): every one of them, or how many, and the wage their targets
-     * head for at either floor, so the floor only brings the rise sooner. Null when the floor is not raised or none of them was heading past it.
+     * What today's group under a raised floor was doing without it (WGB1, REV-WGB1), one line: those whose wages pass it next month on their own (the
+     * same pay at either floor), and those it raises whose own targets are over it, so it brings the raise sooner. Null when the floor is not raised
+     * or neither is anyone.
      */
     public String anywayWords(DoubleFunction<String> money) {
-        long n = Math.round(liftedAnyway);
-        if (!(staged > floor) || n < 1) return null;
-        if (n >= Math.round(liftedNext)) {
+        long group = Math.round(liftedNext), pass = Math.round(passingNext), n = Math.round(liftedAnyway);
+        if (!raisedNext() || pass + n < 1) return null;
+        String passWords = pass < 1 ? null : pass >= group
+                ? "Their wages rise past it next month on their own: " + money.apply(passingPay) + " at either floor."
+                : FORMAT.count(pass) + " of them rise past it next month on their own: " + money.apply(passingPay) + " at either floor.";
+        if (n < 1) return passWords;
+        if (passWords == null && n >= group) {
             return "Their wages were rising to " + money.apply(anywayTarget) + " anyway, at either floor: the floor brings the raise sooner.";
         }
-        return FORMAT.count(n) + " of them were rising to " + money.apply(anywayTarget) + " anyway, at either floor.";
+        String anyway = FORMAT.count(n) + (passWords == null ? " of them were rising to " : " more were rising to ") + money.apply(anywayTarget) + " anyway, at either floor.";
+        return passWords == null ? anyway : passWords + " " + anyway;
+    }
+
+    /**
+     * That the tie to the average wage strikes the staged floor at another figure next month (REV-WGB1): a floor staged at the average wage holds the
+     * share at MAX_TIE_SHARE, and the month sets the floor at that share of the average before the wages are walked. Null when the month keeps it.
+     */
+    public String tieWords(DoubleFunction<String> money) {
+        if (tie != LabourMarket.FloorTie.AVERAGE_WAGE || !PolicyPreview.floorMoves(staged, floorNextThen)) return null;
+        String bound = stagedTieShare >= LabourMarket.MAX_TIE_SHARE ? "at most " + FORMAT.pct(LabourMarket.MAX_TIE_SHARE) + " of it"
+                : stagedTieShare <= LabourMarket.MIN_TIE_SHARE ? "at least " + FORMAT.pct(LabourMarket.MIN_TIE_SHARE) + " of it" : null;
+        return "Tied to the average wage, the floor " + (bound == null ? "is " : "can be " + bound + ": ") + money.apply(floorNextThen) + " from next month.";
     }
 
     /** That diploma holders fill the unskilled posts, so both bands pay the one wage; null when the bands are not one market. */

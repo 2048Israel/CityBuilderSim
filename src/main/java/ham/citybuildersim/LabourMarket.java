@@ -638,11 +638,9 @@ public class LabourMarket {
 
         for (JobType job : JobType.values()) {
             int i = job.ordinal();
-            double combined = Math.min(MAX_MULTIPLE,
-                    multiple[WageBand.of(job).ordinal()] * licenceMultiple[i]);
-            double target = baseWage(job) * combined;
-
-            wage[i] += (target - wage[i]) * ADJUST_RATE;
+            // The target and the step are marketTarget() and wageStep(), the functions the Policy tab's floor preview reads (WGB1): bandMultiple is
+            // this month's multiples from the copy above, so the target is the one this line computed before them.
+            double target = marketTarget(job);
 
             // Nobody is paid under the minimum, whatever the band's own floor
             // works out to. The unskilled band's own floor is .70 of the going
@@ -656,8 +654,28 @@ public class LabourMarket {
              * minimum that inflation quietly removes. See cashMinimumWage().
              */
             // ...where the floor binds: in every city since OP1 (from R0 to OP1, from the date the law existed); a fixture's market may have none.
-            if (floorBinding) wage[i] = Math.max(wage[i], cashMinimumWage());
+            // The walk a twelfth of the way to the target and this max() are wageStep(), one function.
+            wage[i] = wageStep(wage[i], target, cashMinimumWage());
         }
+    }
+
+    /**
+     * A job's own target at this month's band and licence multiples, under no floor (WGB1): its base times the two multiples, held to MAX_MULTIPLE. What
+     * advanceMonth() walks each wage toward, read after it has set the multiples; targetWageAt() is this with the floor's max(). Pure.
+     */
+    public double marketTarget(JobType job) {
+        double combined = Math.min(MAX_MULTIPLE,
+                bandMultiple[WageBand.of(job).ordinal()] * licenceMultiple[job.ordinal()]);
+        return baseWage(job) * combined;
+    }
+
+    /**
+     * A wage one month on (WGB1): `wage` walked ADJUST_RATE of the way to `target`, then held at `cashFloor`, a floor in today's money, where the floor
+     * binds. advanceMonth()'s step for every job, and the Policy tab's floor preview reads it at a staged floor (PolicyPreview.floorHoldAt()). Pure.
+     */
+    public double wageStep(double wage, double target, double cashFloor) {
+        double walked = wage + (target - wage) * ADJUST_RATE;
+        return floorBinding ? Math.max(walked, cashFloor) : walked;
     }
 
     /**
@@ -860,10 +878,8 @@ public class LabourMarket {
      */
     public void setMinimumWage(double value) {
         double was = minimumWage;
-        minimumWage = clamp(value, minSettable, maxSettable);
-        if (floorTie == FloorTie.AVERAGE_WAGE && Double.isFinite(lastAverageWage) && lastAverageWage > 0) {
-            tieShare = clamp(cashAt(minimumWage) / lastAverageWage, MIN_TIE_SHARE, MAX_TIE_SHARE);
-        }
+        tieShare = tieShareSetAt(value);
+        minimumWage = floorSetAt(value);
         if (DecisionLog.moved(was, minimumWage)) {
             decided(DecisionLog.PROMISE, "Wage floor to " + price(minimumWage) + " a month");
         }
@@ -985,9 +1001,41 @@ public class LabourMarket {
      */
     public void followAverageWage(double averageWage) {
         lastAverageWage = averageWage;
-        if (floorTie == FloorTie.AVERAGE_WAGE && Double.isFinite(averageWage) && averageWage > 0) {
-            minimumWage = clamp(floorForCash(tieShare * averageWage), minSettable, maxSettable);
+        minimumWage = floorStruck(minimumWage, tieShare, averageWage);
+    }
+
+    /* ----- the dial and the tie as functions (WGB1) -----
+     * setMinimumWage() and followAverageWage() through functions of their figures, so the Policy tab's floor preview reads next month's floor by the
+     * same rules in the month's order: the dial set today (floorSetAt(), tieShareSetAt()), then the tie struck as the month turns (floorStruck()),
+     * before advanceMonth() walks the wages (wageStep()). REV-WGB1: the preview read today's floor, and a floor staged at the average wage under the
+     * tie promised the average wage when the share holds at MAX_TIE_SHARE and the month strikes the floor at 70% of it.
+     */
+
+    /** The real floor the dial stores when set to `floor`, in founding money: held to the settable bounds (setMinimumWage()). Pure. */
+    public double floorSetAt(double floor) {
+        return clamp(floor, minSettable, maxSettable);
+    }
+
+    /**
+     * The tie's share once the dial is set to `floor` (setMinimumWage()): under AVERAGE_WAGE, with an average read, the floor in today's money over the
+     * average the tie last read, held to MIN_TIE_SHARE..MAX_TIE_SHARE; the share kept otherwise. Pure.
+     */
+    public double tieShareSetAt(double floor) {
+        if (floorTie == FloorTie.AVERAGE_WAGE && Double.isFinite(lastAverageWage) && lastAverageWage > 0) {
+            return clamp(cashAt(floorSetAt(floor)) / lastAverageWage, MIN_TIE_SHARE, MAX_TIE_SHARE);
         }
+        return tieShare;
+    }
+
+    /**
+     * The real floor the tie strikes as the month turns (followAverageWage()): under AVERAGE_WAGE, with a finite average over nothing, `share` of
+     * `averageWage` in founding money, held to the settable bounds; `floor` otherwise. Pure.
+     */
+    public double floorStruck(double floor, double share, double averageWage) {
+        if (floorTie == FloorTie.AVERAGE_WAGE && Double.isFinite(averageWage) && averageWage > 0) {
+            return clamp(floorForCash(share * averageWage), minSettable, maxSettable);
+        }
+        return floor;
     }
 
     /* ===================================================================

@@ -1145,17 +1145,62 @@ public final class PolicyBench {
      * own as the page lays a line, and its marks read back. The check gives it marks close together in every order.
      */
     public static List<MarkView> layLine(double min, double max, double[] at, String[] names, double width) throws Exception {
+        return layLine(min, max, at, names, width, Double.NaN);
+    }
+
+    /** ...with the knob at `knob` (NaN: none), as every line the page draws carries one (REV-WGB1: the bench laid its lines without). */
+    public static List<MarkView> layLine(double min, double max, double[] at, String[] names, double width, double knob) throws Exception {
+        return FollowBench.fx(() -> marksOf(lineOf(min, max, at, names, width, knob)));
+    }
+
+    /** Such a line built, in a scene of its own, its CSS applied and laid out. On the FX thread. */
+    private static PolicyScreen.Line lineOf(double min, double max, double[] at, String[] names, double width, double knob) {
+        List<PolicyScreen.Line.Mark> marks = new ArrayList<>();
+        for (int i = 0; i < at.length; i++) marks.add(new PolicyScreen.Line.Mark(at[i], Palette.TEXT_MUTED, names[i]));
+        PolicyScreen.Line line = new PolicyScreen.Line();
+        line.set(min, max, List.of(), marks, knob, Double.isNaN(knob) ? "" : "the knob", false, width);
+        javafx.scene.layout.Pane root = new javafx.scene.layout.Pane(line);
+        new javafx.scene.Scene(root, width + 20, 200);
+        root.applyCss();
+        root.layout();
+        return line;
+    }
+
+    /** Where the mouse was pointed on a line (the middle of a tick), where its knob stands, and the tooltip the mouse reaches there (null: none). */
+    public record HoverView(double tickX, double knobX, String tip) { }
+
+    /**
+     * The mouse over tick i of such a line (REV-WGB1): the tooltip of the node the scene picks at the tick's middle, or of the nearest parent carrying
+     * one up to the line. Picked as Parent picks: its children last drawn first, a hidden or mouse-transparent node passed over with all it holds, the
+     * deepest that holds the point. A knob drawn over the tick that took the mouse would keep the name the tick carries out of reach.
+     */
+    public static HoverView hoverTick(double min, double max, double[] at, String[] names, double width, double knob, int tick) throws Exception {
         return FollowBench.fx(() -> {
-            List<PolicyScreen.Line.Mark> marks = new ArrayList<>();
-            for (int i = 0; i < at.length; i++) marks.add(new PolicyScreen.Line.Mark(at[i], Palette.TEXT_MUTED, names[i]));
-            PolicyScreen.Line line = new PolicyScreen.Line();
-            line.set(min, max, List.of(), marks, Double.NaN, "", false, width);
-            javafx.scene.layout.Pane root = new javafx.scene.layout.Pane(line);
-            new javafx.scene.Scene(root, width + 20, 200);
-            root.applyCss();
-            root.layout();
-            return marksOf(line);
+            PolicyScreen.Line line = lineOf(min, max, at, names, width, knob);
+            Node hit = picked(line, line.tickX(tick), line.tickMidY(tick));
+            String tip = null;
+            for (Node n = hit; n != null && tip == null; n = n == line ? null : n.getParent()) {
+                javafx.scene.control.Tooltip t = Kept.tipOf(n);
+                if (t != null) tip = t.getText();
+            }
+            return new HoverView(line.tickX(tick), line.knobX(), tip);
         });
+    }
+
+    /** The node a parent picks at a point in its own coordinates (see hoverTick()); null when none of its children holds it. */
+    static Node picked(javafx.scene.Parent p, double x, double y) {
+        List<Node> kids = p.getChildrenUnmodifiable();
+        for (int i = kids.size() - 1; i >= 0; i--) {
+            Node c = kids.get(i);
+            if (!c.isVisible() || c.isMouseTransparent()) continue;
+            javafx.geometry.Point2D local = c.parentToLocal(x, y);
+            if (c instanceof javafx.scene.Parent cp) {
+                Node deeper = picked(cp, local.getX(), local.getY());
+                if (deeper != null) return deeper;
+            }
+            if (c.contains(local)) return c;
+        }
+        return null;
     }
 
     /** One zone of a line: its ends as values and as laid out (left and right edge). */

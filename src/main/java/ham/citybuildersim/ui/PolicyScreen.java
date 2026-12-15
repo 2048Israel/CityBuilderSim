@@ -3925,6 +3925,8 @@ final class PolicyScreen {
                 if (!Double.isNaN(knob)) {
                     knobDot = new Region();
                     knobDot.setStyle("-fx-background-color: " + Palette.ACCENT + "; -fx-background-radius: 9; -fx-border-color: " + Palette.TEXT_HEAD + "; -fx-border-radius: 9;");
+                    // REV-WGB1: the knob is drawn over the ticks and takes no mouse, so a tick under it keeps its hover and the name it carries.
+                    knobDot.setMouseTransparent(true);
                     knobLabel = new Label();
                     knobLabel.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_HEAD));
                     all.add(knobDot);
@@ -3960,6 +3962,8 @@ final class PolicyScreen {
 
         /** The centre of tick i as laid out (NaN before a layout), and of the knob, and the edges of zone i as laid out. */
         double tickX(int i) { return ticks.get(i).getLayoutX() + ticks.get(i).getWidth() / 2; }
+        /** The middle of tick i from top to bottom as laid out: where the bench points the mouse at it (REV-WGB1). */
+        double tickMidY(int i) { return ticks.get(i).getLayoutY() + ticks.get(i).getHeight() / 2; }
         double knobX() { return knobDot == null ? Double.NaN : knobDot.getLayoutX() + knobDot.getWidth() / 2; }
         double[] zoneX(int i) { Region z = zoneBars.get(i); return new double[] {z.getLayoutX(), z.getLayoutX() + z.getWidth()}; }
 
@@ -4392,30 +4396,39 @@ final class PolicyScreen {
 
     /**
      * The floor's effects at any value of its thumb (pure: the probe reads them): the floor's own move only, each from FloorView at that value. Next month first
-     * (WGB1): the workers paid under the floor as staged, held at it by the month's max(), what they are paid today and next month, and, where the market was
-     * taking them there anyway, FloorView's one line saying so; then the payroll next month and in about a year, once wages have walked there.
+     * (WGB1, REV-WGB1): the floor as the month sets it when the tie to the average wage strikes another figure, the people paid under it today and what they
+     * are paid next month, FloorView's one line on those whose wages rise past it or toward it on their own, those paid over it today whose wages fall to it;
+     * then the payroll next month and in about a year, once wages have walked there.
      */
     DoubleFunction<List<Effect>> floorEffects() {
         double payroll = PolicyPreview.cityPayroll(ui.game);
         return v -> {
             FloorView at = FloorView.of(ui.game, v);
-            boolean raised = !(at.staged() < at.floor());
+            boolean raised = !(at.floorNextThen() < at.floorNextNow());
             List<Effect> rows = new ArrayList<>();
             rows.add(Effect.of("The floor, in today's money", at.floor(), at.staged(), Money::moneyFull).delta(PolicyScreen::moneyMoveFull));
-            rows.add(Effect.of(raised ? "Workers raised to the floor next month" : "Workers paid less next month", 0, at.liftedNext(),
+            String tie = at.tieWords(Money::moneyFull);
+            if (tie != null) rows.add(Effect.of(tie, 0, 0, x -> ""));
+            rows.add(Effect.of(raised ? "Workers paid under the new floor today" : "Workers paid less next month", 0, at.liftedNext(),
                             x -> x > 0 ? people(x) + " · " + FORMAT.pct(at.liftedNextShare()) : "0")
-                    .info(raised ? "The people paid under the floor as staged: from next month they are paid the floor, where the market alone would pay them less. "
-                            + "Each job's wage next month at the floor as staged against at the floor in force, the market's own change the same in both."
+                    .info(raised ? "The people paid less than the new floor today. From next month they are paid at least the floor; "
+                            + "those whose wages rise past it on their own are paid more."
                             : "The people the floor in force keeps at the floor: next month, at the floor as staged, they are paid less."));
             rows.add(Effect.of("Their pay next month", at.liftedPayToday(), at.liftedPayNext(), x -> Double.isNaN(x) ? "—" : moneyFull(x))
                     .delta(PolicyScreen::moneyMoveFull).info("What they are paid today, and next month at the floor as staged."));
             String anyway = at.anywayWords(Money::moneyFull);
             if (anyway != null) rows.add(Effect.of(anyway, 0, 0, x -> ""));
+            boolean falling = Math.round(at.fallingNext()) >= 1;
+            if (falling) {
+                rows.add(Effect.of("Kept at the floor as their wages fall", 0, at.fallingNext(), x -> people(x) + " · " + FORMAT.pct(at.fallingShare()))
+                        .info("People paid more than the new floor today whose wages are falling: from next month they are paid the floor, "
+                                + "where the market alone would pay them less."));
+            }
             rows.add(Effect.of("The payroll, next month", at.payrollNextNow(), at.payrollNextThen(), PolicyScreen::amount)
                     .delta(PolicyScreen::moneyMove).info("The city's wage bill next month at the floor as staged, against next month's at the floor in force."));
             rows.add(Effect.of("The payroll, in about a year", at.payrollNow(), at.payrollThen(), PolicyScreen::amount)
                     .delta(PolicyScreen::moneyMove).info("The city's wage bill a month once wages have settled at the floor as staged, less what it is at the floor in force."));
-            rows.add(Effect.of("Everyone above it", 0, 0, x -> "unchanged"));
+            rows.add(Effect.of(falling ? "Everyone else above it" : "Everyone above it", 0, 0, x -> "unchanged"));
             rows.add(Effect.of("The city's own payroll", payroll, PolicyPreview.cityPayrollAt(ui.game, v), PolicyScreen::amount)
                     .delta(PolicyScreen::moneyMove).info("The teachers, the doctors and nurses and the researchers in the posts its research grants buy."));
             return rows;
