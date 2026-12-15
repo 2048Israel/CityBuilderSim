@@ -147,6 +147,28 @@ the actual crop brought the small settlement into view.
   format bump or dry run. No decision waits on Jerus. Stranger review
   requested on the UI, threading and saves including the optional picture.
 
+## REV-GLB1-A, first corrections
+
+- 6 and 7 reproduced on ce0533e18928. ReplayCheck's existing preferences
+  window has a live city when it enters the recording. Open People, press P
+  and fire Back to the replay, then call the bar's Leave handler. Both new
+  assertions failed. The first lost the panel. The second put the replay
+  under the real city's pause box. The menu now remembers the outgoing page
+  before replay takes the key. Leave restores the real resume target and
+  goes directly to the globe. The same ReplayCheck passed on the laptop
+  with the two corrections and a separate assertion that P offered Back.
+  No extra recording, city, stage or timed wait.
+- 8. Each older save's tooltip uses the header already on its slot, via the
+  same slotSummary overload as SAVE1. This removes up to ten JSON parses
+  from opening a pin.
+- 4. NightMap now queries the ownership quadtree only for the districts it
+  draws. It keeps full squares or the flags of mixed tiles, never the
+  purchase log. In a month-13 scratch city on Earth, 200 captures had a
+  median of 51.1 µs and p90 of 113.4 µs with 57 fills. Adding 16,384
+  single-plot fills far outside the picture gave 27.0 and 43.2 µs and
+  identical pixels (array hash 1524232264). The second run was warm. The
+  bound comes from 25 districts of at most 8 × 8 tiles each.
+
 ## For the manual
 
 Drag to turn Earth. Use the wheel to zoom. Pick a city's pin for Play or
