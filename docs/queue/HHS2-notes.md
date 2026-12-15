@@ -518,6 +518,38 @@ parent's balance rounds to −$3 in both builds. The new books show
 | | `after/122-people-household-wide-retired.png` |
 | | `after/122-people-household-wide-retired-statement.png` |
 
+## Picture approval and gate handoff
+
+Desk-chat approved the pictures on 15 December after REV-HHS2's SHIP on
+`4dcfa4275` and the header correction in `cd35325b5`. Three nonblocking
+observations remain for the desk. ★ Keep the approved display in this
+batch. Changing precision would affect the small credits the review
+asked to keep visible.
+
+- The large family's three independently rounded figures read $176 in,
+  $142 out and +$35 left. Subtracting the first two displayed values
+  gives $34. The unrounded balance is $34.5091.
+- Small dollar amounts such as $0.123 and $0.00768 can be hard to read
+  beside whole dollars. Desk-chat suggested cents or “under $1”.
+- Desk-chat suggested “months its savings cover the shortfall” for the
+  Months of cover legend.
+
+I merged `da2501283` in `353dc3d02` and regenerated the conflicting maps.
+The merged Java files kept both sides' changes. The fast check passed.
+SaveFileCheck, ReadPathCheck, HouseholdCheck, GroceryCheck and PanelPagesCheck
+passed on the laptop (`target/HHS2-ready-check.log`).
+WRD1-A1 shipped during the checks. I merged `9d1f2ccd8` in `6900fa864`
+and regenerated the maps again. It measures wrapping in the household
+dock. The fast check passed with zero firm and 264 soft findings. The
+box passed PanelPagesCheck and MoneyPagesCheck (`target/HHS2-ready-pages.log`).
+Both header checks passed in both forms. At 1536 × 958 the ordinary tabs
+still used 562 and 655 of 692 px.
+
+`sh tools/pick.sh origin/main HEAD` picked ALL 324 for the gate and named
+DataSave for review (`target/HHS2-ready-pick2.txt`). On the orchestrator's
+instruction after SHIP, the ready branch goes to the orchestrator for
+the dry run. No builder dry run or ensemble.
+
 ## For the manual
 
 In People > Household money, switch between Left over, Net worth and Months
