@@ -1984,21 +1984,10 @@ public final class BuildScreen {
     /** The caption under the grid that says the two keys; shown only while something on the page is pending. */
     private Label pendingHint;
 
-    /**
-     * Every pending order on the page, placed as its own Build button would
-     * place it, in the page's order.
-     *
-     * One run since 0.7.40 (placeRun()): funded whole when it is more than
-     * the cash, then placed one card at a time, so each order meets the city
-     * as the one before it left it - what the first spent is not there for
-     * the second. The first refusal stops the run - its screen explains it
-     * and offers the way out - and every order not placed stays on its card
-     * for when the player comes back (each card was emptied before it was
-     * placed until 0.7.40, so the refused one lost its count). True when
-     * there was anything to build, which is when the key is spent.
-     */
+    /** The order bar's displayed offer, also submitted by Enter for the same pending rows. */
     private Game.BuildRun pendingOffer;
 
+    /** Submit the pending rows in page order. Each unplaced row keeps its quantity. Return true to consume Enter. */
     boolean buildPending() {
         java.util.LinkedHashMap<BuildingsTemplate, Long> run = new java.util.LinkedHashMap<>();
         for (PageCard card : pageCards) {
@@ -2528,14 +2517,7 @@ public final class BuildScreen {
 
     /* ----------------------------- what would help most ----------------------------- */
 
-    /**
-     * "all three ≈ $X of your $Y", and the button that orders them ("Build
-     * all three", 0.7.34; a step chip, "Order all three", before). X is what
-     * placing the run charges (0.7.51, Game.buildRunInvoice() of the run
-     * orderAll() places, BuildAdvice.run()): each card's quote added up was
-     * $85.5M where the run charged $98.4M (the founded playtest city at
-     * month 24, 0.7.49).
-     */
+    /** The combined price for the suggested orders and the button that submits that same offer. */
     javafx.scene.Node adviceTotal(List<BuildAdvice.Suggestion> cards) {
         // ...of the build orders (0.7.70): a paving is not one, and has its card's own button.
         List<BuildAdvice.Suggestion> advice = BuildAdvice.builds(cards);
@@ -2611,7 +2593,7 @@ public final class BuildScreen {
         return new Pieces.Press(Pieces.Look.GO, all, null);
     }
 
-    /** The suggestions as one run (0.7.40, placeRun(); BuildAdvice.run() since 0.7.51): funded whole when it is more than the cash, each placed in turn by its own button's path; the first refusal stops the run, as Enter's does. */
+    /** Price and place the suggested orders as one run when no offer has been displayed. */
     void orderAll(List<BuildAdvice.Suggestion> advice) {
         placeRun(BuildAdvice.run(BuildAdvice.builds(advice)), new RunFrom(BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class), false));
     }
@@ -2840,13 +2822,7 @@ public final class BuildScreen {
     /** A share as a percentage to one place: .0135 reads "1.4%" (the card's growth line puts its own "+"). */
     static String pct1(double share) { return Formats.INSTANCE.percentage(share, "%.1f%%"); }
 
-    /**
-     * A suggestion's button (0.7.34): a card's words for its count, off the
-     * same verdict (orderPress()) - on credit as well when its quote is more
-     * than the cash the suggestions before it leave (Suggestion.needsCredit(),
-     * the old "Order on credit"; until 0.7.51 a card was cut to that cash
-     * first, and on credit only when it afforded none).
-     */
+    /** Show the verdict for the opening offer or for the Gravel Road card's paving command. */
     private Pieces.Press suggestionPress(BuildAdvice.Suggestion s, Game.BuildRun offer) {
         if (offer != null) return orderPress(BuildCard.verdict(ui.game, s.template(), offer), s.count(), s.template());
         BuildCard.Paving p = BuildCard.paving(ui.game, ui.game.getBuildingManager().getTemplateByName(ConstructionControl.PAVE_FROM));
@@ -6139,24 +6115,22 @@ public final class BuildScreen {
        that order alone; the loan built it and went back to the page, and
        the rest of the run never happened.
 
-       A RUN IS FUNDED WHOLE NOW. A press hands placeRun() its orders in the
-       page's order, and before anything is placed the model says how far
-       the run can go - the orders, from the first, that pass the checks
-       money cannot fix (Game.buildRunAhead()) - and what those are short of
-       (Game.buildFundingGap(run): their invoice, each order priced on the
-       yard the ones before it leave, less the cash). Short of nothing, the
-       run goes ahead as it always did. Short of something, this page comes
-       first, in the land office's shape (LandScreen.showLandFunding()):
+       A RUN IS FUNDED WHOLE NOW. A press hands placeRun() the displayed
+       offer. The offer gives the orders that pass the checks money cannot
+       fix and their total invoice, with each row priced after the earlier
+       rows. If cash falls short, the funding page comes first, in the land
+       office's shape (LandScreen.showLandFunding()):
        "Build › Funding", the run's price against the cash as a bar with
        what it is short by, and the two offers as cards side by side - the
        Game.BUILD_BOND_YEARS bond first, then the Game.BUILD_NOTE_MONTHS
        note, the old page's offers and calls, each on the gap and each
-       button saying the run. A press books exactly its card's quote and
-       places every order in turn (goAhead()). An order the city refuses on
+       button saying the run. The model validates the displayed terms before
+       issuing the loan or charging the accepted orders. A change calls for
+       confirmation of the replacement offer. An order the city refuses on
        the way shows its own page; a run that will stop at an order short of
        ore, licences or ground is funded only up to the order before it, and
        this page says so - the city is never sold a loan for a building it
-       has nowhere to put (buildStack()'s rule). If an order still comes up
+       has nowhere to put. If an order still comes up
        short of money after the loan - which the exact invoice should make
        impossible - a card in the same frame says what was built and what
        was not, and never offers a second loan (showBuildFellShort()). An
@@ -6205,17 +6179,12 @@ public final class BuildScreen {
         return names.toString();
     }
 
-    /**
-     * A run placed (0.7.40): funded first when the orders that can go ahead
-     * cost more than the cash (showBuildFunding()), otherwise placed in turn
-     * as they always were. True when every order was placed and the page is
-     * drawn again.
-     */
+    /** Price an unquoted run and redraw the originating menu on success. */
     boolean placeRun(java.util.Map<BuildingsTemplate, Long> run, RunFrom from) {
         return placeRun(run, from, () -> handleAllBuildingMenus(from.title(), from.categories()));
     }
 
-    /** ...drawing what is given once it is placed, in the place of the page it was ordered from (the console's quick-build tiles' order from the bare ground, UX14): a refusal and a gap in the money have their own pages either way. */
+    /** Price an unquoted run with a caller-supplied redraw on success. */
     boolean placeRun(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, Runnable then) {
         return placeRun(ui.game.quoteBuildRun(run), from, then);
     }
@@ -6224,6 +6193,7 @@ public final class BuildScreen {
         return placeRun(offer, from, () -> handleAllBuildingMenus(from.title(), from.categories()));
     }
 
+    /** Submit the displayed offer. Run the supplied redraw after every row succeeds. */
     boolean placeRun(Game.BuildRun offer, RunFrom from, Runnable then) {
         if (offer.requested().isEmpty()) return false;
         startFunding();
@@ -6231,26 +6201,13 @@ public final class BuildScreen {
     }
 
     /**
-     * Every order of the run in turn, through buildStack() - the path each
-     * card's Build always took - each placed one taken off its card. The
-     * first the city refuses stops the run and shows its own page; one short
-     * of money shows the funding page for what is left, or, with `paper`
-     * already issued for it, the fell-short card.
+     * Show the outcome of placing the offer. A replacement requires renewed
+     * consent. The first refusal has its own page. A cash shortfall opens the
+     * funding page, or the fell-short card if a loan has already been issued.
+     * The overdraft can wrap the placement callback alone so the outcome is
+     * drawn after the normal cash rules are restored.
      *
-     * THE RESULT IS LOOKED AT, AND A LOAN IS NEVER OFFERED TWICE - 0.7.10's
-     * rule, from the page this one replaced: a bare call threw the answer
-     * away, so a city could take on debt, build nothing and come back to a
-     * page that said nothing - Jerus: "the tbill is inacted but the roads
-     * are not built and you are just left with the cash unspent" - and going
-     * back to the funding page after a loan would loop the player through
-     * the same button for ever, borrowing every time.
-     *
-     * @param paper the loan just issued for the run, in words ("20-year bond"), or null for none
-     */
-    /**
-     * ...with the placing a parameter (UX16): the run's orders are placed by `placing` and nothing else of goAhead() is inside it, so a way to
-     * pay that lets the cash go under for the placing alone (the overdraft, Game.onTheOverdraft()) wraps only that; the page it draws after,
-     * the refusals' and the fell-short card, are drawn outside it.
+     * @param paper the name of the issued loan, or null when no loan was issued
      */
     private boolean goAhead(RunFrom from, String paper, Runnable then, java.util.function.Supplier<Placed> placing) {
         Placed p = placing.get();
@@ -6282,16 +6239,17 @@ public final class BuildScreen {
         return false;
     }
 
-    /** What placing a run in turn did: the orders placed, the orders left - the one that stopped it first - and buildStack()'s answer there, SUCCESS when nothing stopped it. */
+    /** What placing the offer did, including any replacement terms and whether funding was issued. */
     record Placed(java.util.LinkedHashMap<BuildingsTemplate, Long> built,
                   java.util.LinkedHashMap<BuildingsTemplate, Long> left, Game.BuildResult stop,
                   Game.BuildRun replacement, boolean issued) { }
 
-    /** goAhead()'s placing, without the page it then draws (a probe runs it): each order through buildStack() until one is not placed, each placed one's receipt noted and, from the cards, its card emptied. */
+    /** Price and place an unquoted run for the build screen probe. */
     Placed placeInTurn(java.util.Map<BuildingsTemplate, Long> run, RunFrom from) {
         return placeInTurn(ui.game.quoteBuildRun(run), from, null, null);
     }
 
+    /** Ask the model to settle the offer, then record each receipt and clear its card quantity. */
     private Placed placeInTurn(Game.BuildRun offer, RunFrom from, GapFunding.Quote funding, Auction.Cap cap) {
         Game.BuildRunResult result = ui.game.placeBuildRun(offer, funding, cap);
         var built = firstOf(offer.requested(), result.placed());

@@ -10595,7 +10595,6 @@ public class Game {
 
     private static final GroundAhead NO_GROUND_AHEAD = new GroundAhead(0, 0, 0, 0);
 
-    /** ...and with the ground the orders before it in a run take (ET2): the foothill it prepares is what placing it after them would ask. */
     /**
      * What an order for a landmass costs (ET5): the quote of a sea terminal ordered for `asked` - Landmasses.CHOSEN (the
      * card's pick, else the rule), RULE or an id - priced on that landmass's pad and the room it stands on, the landmass
@@ -10606,6 +10605,7 @@ public class Game {
         return quoteBuild(selected, quantity, buildingManager.getConstructionMaterials(), NO_GROUND_AHEAD, asked);
     }
 
+    /** Price the site and equipment after accounting for the earlier orders in the run. */
     private BuildQuote quoteBuild(BuildingsTemplate selected, long quantity, long yardHolds, GroundAhead ahead, int asked) {
         boolean ordinary = ahead == NO_GROUND_AHEAD && asked == Landmasses.CHOSEN;
         if (quantity > 0 && Fitout.choosesOpening(this, selected)
@@ -13475,13 +13475,14 @@ public class Game {
         }
     }
 
-    /** Validate before the lender is called, then consume the offered invoices without choosing again. */
+    /** The replacement offer, placed rows, first refusal and whether funding was issued. */
     public record BuildRunResult(BuildRun replacement, int placed, BuildResult stop, boolean issued) {}
 
     public BuildRunResult placeBuildRun(BuildRun offered) {
         return placeBuildRun(offered, null, null);
     }
 
+    /** Validate the offered terms before calling the lender, then settle the accepted orders at their offered terms. */
     public BuildRunResult placeBuildRun(BuildRun offered, GapFunding.Quote funding, Auction.Cap cap) {
         if (offered.game != this) return new BuildRunResult(null, 0, BuildResult.FAILED, false);
         Fitout explicit = offered.explicitFit;

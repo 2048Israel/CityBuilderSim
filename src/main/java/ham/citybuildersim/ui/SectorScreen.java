@@ -5110,16 +5110,15 @@ final class SectorScreen {
         return box;
     }
 
-    /** The player's Fit last refused (R1b): the building and piece it was asked of ("template id:piece id"), the words, and the month, shown under its pill in that month only. */
+    /** The last fitting refusal or replacement notice, keyed by building, piece and month. */
     private String fitRefusedKey, fitRefused;
     private int fitRefusedMonth = -1;
     private Game.CityRefit replacementFit;
 
     /**
-     * The player's Fit (R1b): one small pill on a building's row, "Fit <piece> - <cost>" at the verdict's cost, for the first piece known to the city
-     * (at its month, finds included: R5) with a building of the stack left to fit (unfitted, less the fittings on site). When none is left, this returns null.
-     * The city pays whatever the verdict says (Game.fitForCity()); the page is drawn again after the click, with a refusal
-     * written under the pill for the rest of that month.
+     * Show the fitting offer for the first known piece with a building left to fit. The model
+     * checks that offer before charging the city. A changed offer appears with its terms for
+     * confirmation. A refusal stays on the building's row for the rest of the month.
      *
      * Kept (KP4): a scope keyed by the piece, its words this draw's, its click set at every draw on this draw's template (doorPill() sets, never adds),
      * and the refusal a field read by the draw, so a kept pill is the pill a page built new would draw.
