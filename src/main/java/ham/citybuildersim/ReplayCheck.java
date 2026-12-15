@@ -587,8 +587,11 @@ public class ReplayCheck {
                             stepped && sameHistoryFigures(expected, accepted)
                                     && java.util.Objects.equals(expected.getTimelineId(), accepted.getTimelineId())
                                     && expected.getTimelineAncestors().equals(accepted.getTimelineAncestors()));
+                    boolean ownGraph = sameHistoryFigures(expected, replay.graphHistory());
+                    boolean drawnGraph = graphLayerMatches(replay, expected);
+                    helper("R18-4 " + mode + " step to " + month + " selects G's own shown-branch history", stepped && ownGraph);
                     helper("R18-4 " + mode + " step to " + month + " makes actual G population and output follow that shown branch",
-                            stepped && sameHistoryFigures(expected, replay.graphHistory()) && graphLayerMatches(replay, expected));
+                            stepped && drawnGraph);
                 }
             }
         } finally { replay.endMove(); }
@@ -620,18 +623,20 @@ public class ReplayCheck {
                             && city.getLastSaveResult().whole() && recording.lastMonth() == next
                             && recording.months().length == checkpoints.size() + 1
                             && sameHistoryFigures(city.getHistorySave(), recording.history()));
-            helper("R18-5 pure continuation to " + next + " keeps the exact branch, ancestry and native history origin",
+            helper("R18-5 pure continuation to " + next + " keeps the exact branch and ancestry",
                     java.util.Objects.equals(latest.getTimelineId(), checkpoint.getTimelineId())
                             && latest.getTimelineAncestors().equals(checkpoint.getTimelineAncestors())
                             && java.util.Objects.equals(latest.getTimelineId(), nativeSave.getTimelineId())
-                            && latest.getTimelineAncestors().equals(nativeSave.getTimelineAncestors())
-                            && continuedOrigin.equals(new Gson().toJson(checkpoint.getHistoryOrigin()))
+                            && latest.getTimelineAncestors().equals(nativeSave.getTimelineAncestors()));
+            helper("R18-5 pure continuation to " + next + " keeps the exact native history origin",
+                    continuedOrigin.equals(new Gson().toJson(checkpoint.getHistoryOrigin()))
                             && continuedOrigin.equals(new Gson().toJson(nativeSave.getHistoryOrigin())));
             boolean exact = true;
             for (var old : checkpoints.entrySet())
                 exact &= Arrays.equals(old.getValue(), Files.readAllBytes(recording.monthFile(old.getKey())));
-            helper("R18-5 pure continuation to " + next + " changes no existing checkpoint and adds zero immutable archives",
-                    exact && originals.equals(r18Originals(files.getDirectory())));
+            helper("R18-5 pure continuation to " + next + " changes no existing checkpoint", exact);
+            helper("R18-5 pure continuation to " + next + " adds zero immutable archives",
+                    originals.equals(r18Originals(files.getDirectory())));
         }
         helper("R18-5 continuation coverage reuses the actual C16 city for exactly two additional audited months",
                 advanced == 2 && city.getMonth() == m0 + 18 && sourceBytes.equals(hashes(original.folder())));
