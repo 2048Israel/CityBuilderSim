@@ -84,7 +84,7 @@ public final class Recording {
     private final Meta meta;
 
     private Recording(Path folder, Meta meta) {
-        this.folder = folder;
+        this.folder = SavePaths.canonical(folder);
         this.meta = meta;
     }
 
@@ -130,6 +130,7 @@ public final class Recording {
 
     /** The recording in a folder; its meta() is null when the folder holds none that can be read. */
     public static Recording at(Path folder) {
+        folder = SavePaths.canonical(folder);
         Meta meta = null;
         try {
             Path file = folder.resolve(META_FILE);
@@ -169,7 +170,7 @@ public final class Recording {
 
     /** The file a month is in; it may not exist. */
     public Path monthFile(int month) {
-        return folder.resolve(MONTH_PREFIX + String.format(Locale.ROOT, "%07d", month) + MONTH_SUFFIX);
+        return SavePaths.canonical(folder.resolve(MONTH_PREFIX + String.format(Locale.ROOT, "%07d", month) + MONTH_SUFFIX));
     }
 
     /** The months on disk, ascending, from the folder's listing (a .bak or .tmp beside a month is not one). */
@@ -372,7 +373,7 @@ public final class Recording {
             java.util.Map<Integer, SavedTimeline.Context> tips = new java.util.HashMap<>();
             tips.put(last, latest);
             tips.put(shownMonth, checkpoint);
-            Path current = folder.resolve(HISTORY_FILE).toAbsolutePath().normalize();
+            Path current = SavePaths.canonical(folder.resolve(HISTORY_FILE));
             record Candidate(SavedHistory.Reference source, int through) { }
             List<Candidate> readable = new ArrayList<>();
             for (Path candidate : SavedHistory.graphCandidates(folder, HISTORY_FILE)) {
@@ -477,7 +478,7 @@ public final class Recording {
         DataSave owned = snapshot.snapshot();
         return new SaveWriter.Task() {
             @Override public Path target() {
-                return folder.resolve(MONTH_PREFIX + String.format(Locale.ROOT, "%07d", month) + MONTH_SUFFIX);
+                return SavePaths.canonical(folder.resolve(MONTH_PREFIX + String.format(Locale.ROOT, "%07d", month) + MONTH_SUFFIX));
             }
 
             @Override public GameFiles.Result write() {
@@ -583,7 +584,7 @@ public final class Recording {
         HistorySave owned = snapshot.snapshot();
         return new SaveWriter.Task() {
             @Override public Path target() {
-                return folder.resolve(HISTORY_FILE);
+                return SavePaths.canonical(folder.resolve(HISTORY_FILE));
             }
 
             @Override public GameFiles.Result write() {

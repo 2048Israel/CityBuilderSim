@@ -24,14 +24,14 @@ final class SavedBackups {
 
     private static Path journal(GameFiles files, int slot) {
         Path city = files.saveFile(slot);
-        return city.resolveSibling(city.getFileName() + ".backup-pending.json");
+        return SavePaths.bounded(files.getDirectory(), city.resolveSibling(city.getFileName() + ".backup-pending.json"));
     }
 
     private static Path source(GameFiles files, Member member) throws IOException {
         Path relative = Path.of(member.source());
-        Path root = files.savesDirectory().toAbsolutePath().normalize();
-        Path path = root.resolve(relative).normalize();
-        if (relative.isAbsolute() || !path.startsWith(root.resolve(".backup-bundles")))
+        Path root = SavePaths.canonical(files.savesDirectory());
+        Path path = SavePaths.relative(root, member.source());
+        if (relative.isAbsolute() || !path.startsWith(SavePaths.canonical(root.resolve(".backup-bundles"))))
             throw new IOException("The backup bundle source is invalid.");
         if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) || !member.hash().equals(GameFiles.fileHash(path)))
             throw new IOException("The staged backup bundle changed.");
@@ -56,7 +56,7 @@ final class SavedBackups {
     /** Discovery follows the complete journal, never a partially installed set of .bak files. */
     static Path logical(GameFiles files, int slot, Path member) throws IOException {
         Journal state = read(files, slot);
-        if (state == null) return member.resolveSibling(member.getFileName() + ".bak");
+        if (state == null) return SavePaths.canonical(member.resolveSibling(member.getFileName() + ".bak"));
         String wanted = member.getFileName() + ".bak";
         for (Member next : state.members()) if (wanted.equals(next.target()))
             return next.source() == null ? null : source(files, next);
@@ -69,7 +69,7 @@ final class SavedBackups {
     }
 
     private static void discardUnpublished(GameFiles files, int slot) throws IOException {
-        Path root = files.savesDirectory().resolve(".backup-bundles");
+        Path root = SavePaths.within(files.getDirectory(), files.savesDirectory().resolve(".backup-bundles"));
         if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) return;
         try (var folders = Files.newDirectoryStream(root, files.saveFile(slot).getFileName() + "-*")) {
             for (Path folder : folders) if (Files.isDirectory(folder, LinkOption.NOFOLLOW_LINKS)) {
@@ -87,7 +87,7 @@ final class SavedBackups {
         List<Path> ready = new ArrayList<>();
         try {
             for (Member member : state.members()) {
-                Path target = root.resolve(member.target());
+                Path target = SavePaths.within(files.getDirectory(), root.resolve(member.target()));
                 if (Files.exists(target, LinkOption.NOFOLLOW_LINKS) && (!Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) || !Files.isWritable(target)))
                     throw new IOException("The backup destination cannot be replaced: " + target);
                 if (member.source() == null) { ready.add(null); continue; }
@@ -99,7 +99,7 @@ final class SavedBackups {
             }
             // Every copy and force has completed before a published backup changes.
             for (int i = 0; i < state.members().size(); i++) {
-                Path target = root.resolve(state.members().get(i).target());
+                Path target = SavePaths.within(files.getDirectory(), root.resolve(state.members().get(i).target()));
                 if (ready.get(i) == null) Files.deleteIfExists(target);
                 else GameFiles.moveOver(ready.get(i), target);
             }
@@ -114,8 +114,8 @@ final class SavedBackups {
         Path folder = null;
         for (Member member : state.members()) if (member.source() != null) {
             try {
-                Path path = files.savesDirectory().toAbsolutePath().normalize().resolve(member.source()).normalize();
-                if (!path.startsWith(files.savesDirectory().toAbsolutePath().normalize().resolve(".backup-bundles"))) continue;
+                Path path = SavePaths.relative(files.savesDirectory(), member.source());
+                if (!path.startsWith(SavePaths.canonical(files.savesDirectory().resolve(".backup-bundles")))) continue;
                 folder = path.getParent(); Files.deleteIfExists(path);
             } catch (IOException ignored) { }
         }
@@ -155,11 +155,13 @@ final class SavedBackups {
             Path oldBackup = logical(files, slot, history);
             SavedHistory.Metadata oldGraphs = oldBackup == null ? null : SavedHistory.optional(oldBackup, false);
             if (oldGraphs != null && (!SavedTimeline.same(graphs.cityId, graphs.timelineId, graphs.pairToken,
-                    oldGraphs.cityId, oldGraphs.timelineId, oldGraphs.pairToken) || !graphs.contains(oldGraphs)))
+                    oldGraphs.cityId, oldGraphs.timelineId, oldGraphs.pairToken) || !graphs.contains(oldGraphs))
+                    && (files.coverage() == null || !files.coverage().covers(oldBackup, false)))
                 files.preserveBackupHistory(slot, oldBackup, oldGraphs.sourceHash);
-            Path root = files.savesDirectory().toAbsolutePath().normalize();
-            Files.createDirectories(root.resolve(".backup-bundles"));
-            Path folder = Files.createDirectory(root.resolve(".backup-bundles").resolve(city.getFileName() + "-" + java.util.UUID.randomUUID()));
+            Path root = SavePaths.canonical(files.savesDirectory());
+            Path bundles = SavePaths.within(files.getDirectory(), root.resolve(".backup-bundles"));
+            Files.createDirectories(bundles);
+            Path folder = Files.createDirectory(bundles.resolve(city.getFileName() + "-" + java.util.UUID.randomUUID()));
             List<Member> members = new ArrayList<>();
             try {
                 for (Path original : List.of(city, map, history)) {
@@ -183,10 +185,10 @@ final class SavedBackups {
         }
 
         boolean handles(Path path) {
-            Path target = path.toAbsolutePath().normalize();
-            return target.equals(files.saveFile(slot).toAbsolutePath().normalize())
-                    || target.equals(files.mapFile(slot).toAbsolutePath().normalize())
-                    || target.equals(files.historyFile(slot).toAbsolutePath().normalize());
+            Path target = SavePaths.canonical(path);
+            return target.equals(SavePaths.canonical(files.saveFile(slot)))
+                    || target.equals(SavePaths.canonical(files.mapFile(slot)))
+                    || target.equals(SavePaths.canonical(files.historyFile(slot)));
         }
 
         void install() throws IOException {

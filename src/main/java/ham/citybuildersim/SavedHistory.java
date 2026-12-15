@@ -19,6 +19,39 @@ import java.nio.charset.StandardCharsets;
 final class SavedHistory {
     private SavedHistory() { }
 
+    /** One writer DTO proves covered ancestors by their actual observations, never merely their month numbers. */
+    static final class Coverage {
+        private final SavedTimeline.Context city;
+        private final HistorySave incoming;
+        private final SavedTimeline.Loaded loaded;
+        private final Metadata incomingMetadata;
+        private final java.util.Map<String, Boolean> checked = new java.util.HashMap<>();
+
+        Coverage(DataSave city, HistorySave incoming, SavedTimeline.Loaded loaded) {
+            this.city = SavedTimeline.context(city); this.incoming = incoming; this.loaded = loaded;
+            incomingMetadata = of(incoming);
+        }
+
+        boolean covers(Path path, boolean gzip) throws IOException {
+            return covers(Reference.capture(SavePaths.canonical(path), gzip));
+        }
+
+        boolean covers(Reference prior) throws IOException {
+            Metadata metadata = prior.metadata;
+            int cutoff = SavedTimeline.through(city, metadata, city.month());
+            if (cutoff == Integer.MIN_VALUE || metadata.aheadOf(cutoff) || !metadata.axis || !metadata.ordered
+                    || !incomingMetadata.contains(metadata) || prior.interpreted()) return false;
+            boolean own = SavedTimeline.same(city.cityId(), city.timelineId(), city.pairToken(),
+                    metadata.cityId, metadata.timelineId, metadata.pairToken);
+            if (!own && (loaded == null || loaded.cityHash() == null)) return false;
+            Boolean known = checked.get(prior.hash);
+            if (known != null) { prior.verify(); return known; }
+            boolean contained = incoming.containsRecordedPrefix(prior.load(), cutoff);
+            checked.put(prior.hash, contained);
+            return contained;
+        }
+    }
+
     static boolean owned(String cityId, String cityToken, String historyId, String historyToken) {
         if (cityId != null && historyId != null) return cityId.equals(historyId);
         return cityToken != null && cityToken.equals(historyToken);
@@ -383,8 +416,9 @@ final class SavedHistory {
         }
 
         static Reference converted(Path path, String hash, Metadata metadata, HistoryReader interpretation, ReaderPin readerPin) throws IOException {
+            path = SavePaths.canonical(path);
             if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
-                    || !Files.isDirectory(path.toAbsolutePath().getParent(), LinkOption.NOFOLLOW_LINKS))
+                    || !Files.isDirectory(SavePaths.canonical(path).getParent(), LinkOption.NOFOLLOW_LINKS))
                 throw new IOException("Not a history file: " + path);
             verifiedRead(path, false, hash, reader -> {
                 var json = new JsonReader(reader);
@@ -392,23 +426,25 @@ final class SavedHistory {
                 if (json.peek() != JsonToken.END_DOCUMENT) throw new IOException("Trailing content after retained history");
                 return null;
             });
-            return new Reference(path.toAbsolutePath().normalize(), hash, false, metadata, interpretation, readerPin, null, null);
+            return new Reference(SavePaths.canonical(path), hash, false, metadata, interpretation, readerPin, null, null);
         }
 
         static Reference capture(Path path, boolean gzip) throws IOException {
-            return capture(path, gzip, GameFiles.fileHash(path));
+            Path source = SavePaths.canonical(path);
+            return capture(source, gzip, GameFiles.fileHash(source));
         }
 
         private static Reference capture(Path path, boolean gzip, String hash) throws IOException {
+            path = SavePaths.canonical(path);
             if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)
-                    || !Files.isDirectory(path.toAbsolutePath().getParent(), LinkOption.NOFOLLOW_LINKS))
+                    || !Files.isDirectory(SavePaths.canonical(path).getParent(), LinkOption.NOFOLLOW_LINKS))
                 throw new IOException("Not a history file: " + path);
             String name = path.getFileName().toString();
             if (name.endsWith(".original") && !name.endsWith("." + hash + ".original"))
                 throw new IOException("The history original is damaged: " + path);
             Metadata metadata = verifiedRead(path, gzip, hash, reader -> read(reader, true));
             metadata.sourceHash = hash;
-            return new Reference(path.toAbsolutePath().normalize(), hash, gzip, metadata);
+            return new Reference(SavePaths.canonical(path), hash, gzip, metadata);
         }
 
         private Path resolve() throws IOException {
@@ -541,7 +577,7 @@ final class SavedHistory {
     private static List<Path> originals(Path folder, String stem) throws IOException {
         List<Path> found = new ArrayList<>();
         try (var entries = Files.newDirectoryStream(folder, stem + ".*.original")) {
-            for (Path entry : entries) if (originalName(stem, entry.getFileName().toString())) found.add(entry);
+            for (Path entry : entries) if (originalName(stem, entry.getFileName().toString())) found.add(SavePaths.canonical(entry));
         }
         found.sort(java.util.Comparator.naturalOrder());
         return found;
@@ -561,18 +597,18 @@ final class SavedHistory {
                                          java.util.Map<Path, Reference> pending, boolean[] unavailable) {
         var paths = new java.util.LinkedHashSet<Path>();
         paths.add(files.historyFile(slot));
-        Path recordings = files.recordingsDirectory().toAbsolutePath().normalize();
+        Path recordings = SavePaths.canonical(files.recordingsDirectory());
         if (Recording.isId(recordingId)) optionalGraphPaths(paths, recordings.resolve(recordingId), Recording.HISTORY_FILE, unavailable);
         for (int s = GameFiles.AUTOSAVE_SLOT; s <= GameFiles.SLOT_COUNT; s++) {
             Path history = files.historyFile(s);
-            optionalGraphPaths(paths, history.toAbsolutePath().getParent(), history.getFileName().toString(), unavailable);
+            optionalGraphPaths(paths, SavePaths.canonical(history).getParent(), history.getFileName().toString(), unavailable);
             try {
                 for (Reference reference : new PendingHistories(files.getDirectory(), files.saveFile(s)).candidates()) {
                     paths.add(reference.path);
                     if (pending != null) pending.put(reference.path, reference);
                 }
             } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); unavailable[0] = true; }
-            Path physical = history.toAbsolutePath().resolveSibling(history.getFileName() + ".bak");
+            Path physical = SavePaths.canonical(history.resolveSibling(history.getFileName() + ".bak"));
             Path logical;
             try { logical = SavedBackups.logical(files, s, history); }
             catch (IOException | RuntimeException damaged) {
@@ -580,13 +616,13 @@ final class SavedHistory {
                 unavailable[0] = true;
                 // A damaged journal leaves its physical backups potentially only partly installed.
                 paths.remove(physical);
-                paths.remove(history.resolveSibling(history.getFileName() + ".bak"));
+                paths.remove(SavePaths.canonical(history.resolveSibling(history.getFileName() + ".bak")));
                 continue;
             }
-            if (logical == null || !logical.toAbsolutePath().normalize().equals(physical.normalize())) {
+            if (logical == null || !SavePaths.canonical(logical).equals(physical)) {
                 paths.remove(physical);
-                paths.remove(history.resolveSibling(history.getFileName() + ".bak"));
-                if (logical != null) paths.add(logical);
+                paths.remove(SavePaths.canonical(history.resolveSibling(history.getFileName() + ".bak")));
+                if (logical != null) paths.add(SavePaths.canonical(logical));
             }
         }
         if (Files.isDirectory(recordings, LinkOption.NOFOLLOW_LINKS)) try (var folders = Files.list(recordings)) {
@@ -611,8 +647,9 @@ final class SavedHistory {
     }
 
     private static void addGraphPaths(java.util.Set<Path> paths, Path folder, String stem) throws IOException {
+        folder = SavePaths.canonical(folder);
         if (!Files.isDirectory(folder, LinkOption.NOFOLLOW_LINKS)) return;
-        paths.add(folder.resolve(stem)); paths.add(folder.resolve(stem + ".bak"));
+        paths.add(SavePaths.canonical(folder.resolve(stem))); paths.add(SavePaths.canonical(folder.resolve(stem + ".bak")));
         paths.addAll(originals(folder, stem));
     }
 
@@ -645,7 +682,7 @@ final class SavedHistory {
         Metadata useful = null;
         int winnerRank = -1;
         SavedTimeline.Context nativeCity = SavedTimeline.context(city);
-        Path sourcePath = files.historyFile(slot).toAbsolutePath().normalize();
+        Path sourcePath = SavePaths.canonical(files.historyFile(slot));
         var pendingReferences = new java.util.LinkedHashMap<Path, Reference>();
         boolean[] unavailable = new boolean[1];
         List<Path> candidates = new ArrayList<>(candidates(files, slot, city.getRecordingId(), pendingReferences, unavailable));
@@ -663,15 +700,15 @@ final class SavedHistory {
         }
         java.util.Set<String> oldSchemaHashes = oldSchemaHashes(candidates);
         for (Path candidate : candidates) {
-            if (excluded.contains(candidate.toAbsolutePath().normalize())) continue;
+            if (excluded.contains(SavePaths.canonical(candidate))) continue;
             if (!Files.isRegularFile(candidate, LinkOption.NOFOLLOW_LINKS)) {
                 if (!Files.notExists(candidate, LinkOption.NOFOLLOW_LINKS)) unavailable[0] = true;
                 continue;
             }
             try {
-                Reference reference = source != null && candidate.toAbsolutePath().normalize().equals(source.path) ? source
-                        : pendingSource != null && candidate.toAbsolutePath().normalize().equals(pendingSource.path) ? pendingSource
-                        : pendingReferences.containsKey(candidate.toAbsolutePath().normalize()) ? pendingReferences.get(candidate.toAbsolutePath().normalize())
+                Reference reference = source != null && SavePaths.canonical(candidate).equals(source.path) ? source
+                        : pendingSource != null && SavePaths.canonical(candidate).equals(pendingSource.path) ? pendingSource
+                        : pendingReferences.containsKey(SavePaths.canonical(candidate)) ? pendingReferences.get(SavePaths.canonical(candidate))
                         : nativeCandidate(candidate, oldSchemaHashes);
                 if (reference == null) continue;
                 Metadata axis = reference.metadata;

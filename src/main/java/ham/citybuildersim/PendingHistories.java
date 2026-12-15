@@ -19,14 +19,20 @@ final class PendingHistories {
     private final Path authority, target, folder, ledger;
     private final GameFiles files;
     private final int slot;
+    private final SavedHistory.Coverage coverage;
     private record Binding(SavedGenerations.Witness city, SavedGenerations.StagedHistory history) { }
     private record Ledger(Binding before, Binding after) { }
 
     PendingHistories(Path authority, Path target) {
-        this.authority = authority.toAbsolutePath().normalize();
-        this.target = target.toAbsolutePath().normalize();
-        folder = directory(this.authority);
-        ledger = folder.resolve(this.target.getFileName() + ".json");
+        this(authority, target, null);
+    }
+
+    PendingHistories(Path authority, Path target, SavedHistory.Coverage coverage) {
+        this.authority = SavePaths.canonical(authority);
+        this.target = SavePaths.canonical(target);
+        this.coverage = coverage;
+        folder = SavePaths.bounded(this.authority, directory(this.authority));
+        ledger = SavePaths.bounded(this.authority, folder.resolve(this.target.getFileName() + ".json"));
         files = new GameFiles(this.authority, this.authority.resolve("no-legacy"));
         int found = -1;
         for (int next = GameFiles.AUTOSAVE_SLOT; next <= GameFiles.SLOT_COUNT; next++)
@@ -36,7 +42,7 @@ final class PendingHistories {
     }
 
     static Path directory(Path authority) {
-        return SavedGenerations.savesDirectory(authority).resolve(".pending-histories");
+        return SavePaths.canonical(SavedGenerations.savesDirectory(authority).resolve(".pending-histories"));
     }
 
     private Ledger read() throws IOException {
@@ -56,7 +62,7 @@ final class PendingHistories {
 
     Path path(SavedGenerations.StagedHistory history) throws IOException {
         Path relative = Path.of(history.path());
-        Path path = authority.resolve(relative).normalize();
+        Path path = SavePaths.relative(authority, history.path());
         if (relative.isAbsolute() || !folder.equals(path.getParent())
                 || !path.getFileName().toString().startsWith(target.getFileName() + ".history-")
                 || !path.getFileName().toString().endsWith(".tmp")) throw new IOException("The pending native history path is invalid.");
@@ -178,7 +184,7 @@ final class PendingHistories {
                 if (prior != null && (continuing == null || !continuing.axis || !continuing.ordered
                         || !SavedTimeline.same(continuing.cityId, continuing.timelineId, continuing.pairToken,
                                 prior.metadata.cityId, prior.metadata.timelineId, prior.metadata.pairToken)
-                        || !continuing.contains(prior.metadata)))
+                        || !continuing.contains(prior.metadata)) && (coverage == null || !coverage.covers(prior)))
                     files.preserveBackupHistory(slot, prior.path, prior.hash);
             }
     }

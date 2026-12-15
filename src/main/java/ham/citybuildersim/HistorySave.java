@@ -1167,6 +1167,13 @@ public class HistorySave {
         int offset = axis - raw.size();
         int s = Math.max(0, from - offset), e = Math.min(raw.size(), to - offset);
         if (e <= s) return;
+        Number folded = foldedValue(name, raw, s, e);
+        List<Number> list = (List<Number>) raw;
+        list.subList(s, e).clear();
+        list.add(s, folded);
+    }
+
+    private static Number foldedValue(String name, List<? extends Number> raw, int s, int e) {
         YearBook.Kind kind = YearBook.kindOf(name);
         boolean whole = raw.get(s) instanceof Long;
         Number folded;
@@ -1194,9 +1201,84 @@ public class HistorySave {
         } else {
             folded = raw.get(e - 1);
         }
-        List<Number> list = (List<Number>) raw;
-        list.subList(s, e).clear();
-        list.add(s, folded);
+        return folded;
+    }
+
+    /** Exact stored observations, allowing only the same complete-year folding the model performs. */
+    boolean containsRecordedPrefix(HistorySave prior, int cutoff) {
+        if (untrusted || prior.untrusted || !orderedAxis() || !prior.orderedAxis()) return false;
+        Map<String, List<? extends Number>> into = seriesByName(), from = prior.seriesByName();
+        int at = 0;
+        for (int p = 0; p < prior.months();) {
+            int start = prior.firstMonthOf(p), end = prior.month.get(p);
+            if (end > cutoff) return false;
+            while (at < months() && month.get(at) < start) at++;
+            if (at >= months() || firstMonthOf(at) != start) return false;
+            int pe = p, ne = at;
+            end = Math.max(end, month.get(ne));
+            boolean grew;
+            do {
+                grew = false;
+                while (pe + 1 < prior.months() && prior.firstMonthOf(pe + 1) <= end) {
+                    if (prior.firstMonthOf(pe + 1) != prior.month.get(pe) + 1) return false;
+                    pe++; if (prior.month.get(pe) > end) { end = prior.month.get(pe); grew = true; }
+                }
+                while (ne + 1 < months() && firstMonthOf(ne + 1) <= end) {
+                    if (firstMonthOf(ne + 1) != month.get(ne) + 1) return false;
+                    ne++; if (month.get(ne) > end) { end = month.get(ne); grew = true; }
+                }
+            } while (grew);
+            if (end > cutoff || prior.month.get(pe) != end || month.get(ne) != end) return false;
+            for (var entry : from.entrySet()) {
+                List<? extends Number> old = entry.getValue();
+                if (old == null || old.isEmpty()) continue;
+                if (old.size() > prior.months()) return false;
+                int oldOffset = prior.months() - old.size();
+                int os = Math.max(p, oldOffset), oe = pe + 1;
+                if (os >= oe) continue;
+                List<? extends Number> next = into.get(entry.getKey());
+                if (next == null || next.size() > months()) return false;
+                int nextOffset = months() - next.size(), ns = Math.max(at, nextOffset), last = ne + 1;
+                if (ns >= last || prior.firstMonthOf(os) != firstMonthOf(ns)) return false;
+                if (oe - os > 1 && hasNull(old, os - oldOffset, oe - oldOffset)
+                        || last - ns > 1 && hasNull(next, ns - nextOffset, last - nextOffset)) return false;
+                Number a = prefixValue(entry.getKey(), old, os - oldOffset, oe - oldOffset);
+                Number b = prefixValue(entry.getKey(), next, ns - nextOffset, last - nextOffset);
+                if (!sameStoredNumber(a, b)) return false;
+            }
+            p = pe + 1; at = ne + 1;
+        }
+        Map<Integer, PartnerTrade.Table> tables = new java.util.HashMap<>();
+        if (tradeByPartner != null) for (PartnerTrade.Table table : tradeByPartner)
+            if (table == null || tables.put(table.year(), table) != null) return false;
+        if (prior.tradeByPartner != null) for (PartnerTrade.Table table : prior.tradeByPartner) {
+            if (table == null || table.year() >= CityCalendar.yearOf(cutoff)
+                    || !table.equals(tables.remove(table.year()))) return false;
+        }
+        Map<Integer, DebtStatistics.Survey> surveys = new java.util.HashMap<>();
+        if (debtSurveys != null) for (DebtStatistics.Survey survey : debtSurveys)
+            if (survey == null || surveys.put(survey.month(), survey) != null) return false;
+        if (prior.debtSurveys != null) for (DebtStatistics.Survey survey : prior.debtSurveys) {
+            if (survey == null || survey.month() > cutoff || !survey.equals(surveys.remove(survey.month()))) return false;
+        }
+        return true;
+    }
+
+    private static Number prefixValue(String name, List<? extends Number> values, int from, int to) {
+        if (to - from == 1) return values.get(from);
+        return foldedValue(name, values, from, to);
+    }
+
+    private static boolean hasNull(List<? extends Number> values, int from, int to) {
+        for (int i = from; i < to; i++) if (values.get(i) == null) return true;
+        return false;
+    }
+
+    private static boolean sameStoredNumber(Number first, Number second) {
+        if (first == null || second == null) return first == second;
+        if (first instanceof Long || second instanceof Long)
+            return first instanceof Long && second instanceof Long && first.longValue() == second.longValue();
+        return Double.doubleToLongBits(first.doubleValue()) == Double.doubleToLongBits(second.doubleValue());
     }
 
     /**

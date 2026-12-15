@@ -74,42 +74,39 @@ final class SavedTimeline {
         void authority(Path root, Path recording) {
             if (projection != null) throw new IllegalStateException("The write session has already begun.");
             authority = SavedGenerations.canonical(root);
-            recordingSource = recording;
+            recordingSource = recording == null ? null : SavePaths.canonical(recording);
         }
         Origin sourceOrigin() { return source.get().origin(); }
         private String sourceHash() { Origin accepted = sourceOrigin(); return accepted == null ? null : accepted.sourceHash; }
         boolean needsOrigin() { return !archiveReady; }
+        boolean requiresOrigin() {
+            Projection active = projection;
+            return historyRepairFork || active != null && active.originRequired();
+        }
 
         private Path recording(Path root) {
-            return Recording.isId(recordingId) ? root.resolve(GameFiles.RECORDINGS_FOLDER).resolve(recordingId) : null;
+            return Recording.isId(recordingId) ? SavePaths.canonical(root.resolve(GameFiles.RECORDINGS_FOLDER).resolve(recordingId)) : null;
         }
 
         private Projection activate(Ticket ticket, SavedGenerations heads, boolean archival) throws IOException {
             Projection active = projection;
             Context branch = active == null ? initial : active.city();
-            Path root = active == null ? authority : active.namespace();
-            SavedGenerations.Generation destination = heads.current(branch,
-                    active == null && (root == null || root.equals(heads.authority())) ? loaded : null, recording(heads.authority()));
-            SavedGenerations.Generation current = destination;
-            if (root != null && !root.equals(heads.authority())) {
-                SavedGenerations.Generation sourceHead = new SavedGenerations(root, true).current(branch,
-                        active == null ? loaded : null, recordingSource != null ? recordingSource : recording(root));
-                if (current == null) current = sourceHead;
-                // A stale source cannot regain authority merely by being copied into an empty or older destination.
-                if (active == null && loaded != null && sourceHead != null && !sourceHead.accepts(loaded)) current = sourceHead;
-            }
+            SavedGenerations.Generation current = heads.current(branch, active == null ? loaded : null, recording(heads.authority()));
+            if (current == null && authority != null)
+                current = new SavedGenerations(authority, true).current(branch, active == null ? loaded : null,
+                        recordingSource != null ? recordingSource : recording(authority));
             resolvedHead = current;
             if (active == null) {
                 source.updateAndGet(prior -> prior.frozen() ? prior : new Source(prior.origin(), true));
-                boolean continuation = !historyRepairFork && (root == null || root.equals(heads.authority())) && (loaded == null
-                        ? current == null || !current.unresolved() : current != null && current.accepts(loaded) && heads.committed(loaded));
+                // Complete copied folders and restored backups are indistinguishable from moves.
+                // Each loaded sitting therefore branches at its exact accepted month, wherever it writes.
+                boolean continuation = loaded == null && !historyRepairFork && (current == null || !current.unresolved());
                 branch = continuation ? initial : child(initial, initial.month());
-                Origin accepted = continuation ? sourceOrigin() : null;
+                Origin accepted = continuation || loaded != null && !historyRepairFork ? sourceOrigin() : null;
                 active = new Projection(branch, accepted, 0, initial, continuation ? current : null,
-                        !continuation || accepted != null, heads.authority());
+                        historyRepairFork || loaded == null && !continuation, heads.authority());
                 projection = active;
-            } else if (!active.namespace().equals(heads.authority()) ||
-                    (ticket.ordinal() > active.publishedOrdinal() || !archival && ticket.ordinal() == active.publishedOrdinal()) && current != null
+            } else if ((ticket.ordinal() > active.publishedOrdinal() || !archival && ticket.ordinal() == active.publishedOrdinal()) && current != null
                     && !writerId.equals(current.writer()) && !current.same(active.expected())) {
                 branch = child(active.city(), active.shared().month());
                 active = new Projection(branch, null, active.publishedOrdinal(), active.shared(), null, true, heads.authority());
@@ -193,8 +190,6 @@ final class SavedTimeline {
             Context identity = context(city);
             SavedGenerations.Generation prior = active != null && active.expected() != null
                     && java.util.Objects.equals(active.expected().city().timelineId(), identity.timelineId()) ? active.expected() : null;
-            if (prior != null && authority != null && !authority.equals(heads.authority()))
-                prior = new SavedGenerations.Generation(prior.writer(), prior.ordinal(), prior.witnesses());
             return heads.publication(identity, writerId, ticket.ordinal(), prior);
         }
 

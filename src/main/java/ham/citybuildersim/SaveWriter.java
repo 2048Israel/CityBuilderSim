@@ -132,6 +132,14 @@ public final class SaveWriter {
         @Override
         public GameFiles.Result write() {
 
+            try {
+                SavePaths.within(files.getDirectory(), target());
+                SavePaths.within(files.getDirectory(), files.historyFile(slot));
+                SavePaths.within(files.getDirectory(), files.mapFile(slot));
+            } catch (java.io.IOException | RuntimeException failure) {
+                return GameFiles.Result.refused(files.getDirectory(), failure.getMessage());
+            }
+
             // The history's copy first (GT1): the clock waits for it, if at all, only until the next month is recorded.
             HistorySave toWrite = history();
             return SavedGenerations.withLock(files.getDirectory(), target(), () -> files.withWriteLock(target(), () -> {
@@ -142,6 +150,9 @@ public final class SaveWriter {
                     try {
                         publication = ticket.session().nativeSnapshot(ticket, data, toWrite, new SavedGenerations(files.getDirectory()), slot);
                         publication.stageForChecks = stageForChecks;
+                        SavedHistory.Coverage coverage = new SavedHistory.Coverage(data, toWrite, ticket.session().loaded);
+                        pending = new PendingHistories(files.getDirectory(), target(), coverage);
+                        publication.coverage(coverage);
                         String historyProblem = toWrite.writeProblem(data.getMonth());
                         if (historyProblem == null) {
                             files.preflightHistory(slot, toWrite);
@@ -149,9 +160,11 @@ public final class SaveWriter {
                             publication.stagedHistory(staged);
                         } else files.protectPendingHistory(slot, null);
                         SavedGenerations.StagedHistory ready = staged;
-                        return files.withNativeBackups(slot, toWrite, () -> {
+                        PendingHistories prepared = pending;
+                        return files.withCoverage(ready == null ? null : coverage, () -> files.withNativeBackups(slot, toWrite, () -> {
                             GameFiles.Result result = data.saveGame(files, slot, stageForChecks, publication);
                             if (result.ok) ticket.session().cityPublished(ticket, data, publication);
+                            if (!result.ok && !publication.wasSwapped()) return result;
                             stage("afterCity");
 
                             if (map != null && result.ok) {
@@ -164,14 +177,14 @@ public final class SaveWriter {
                                     : GameFiles.Result.failed(files.historyFile(slot), historyProblem);
                             if (!historyResult.ok) System.out.println(historyResult.message());
                             if (result.ok || historyResult.ok) {
-                                try { pending.settle(files.historyFile(slot)); }
+                                try { prepared.settle(files.historyFile(slot)); }
                                 catch (java.io.IOException | RuntimeException cleanup) {
                                     System.out.println("The native history proof remains for recovery: " + cleanup);
                                 }
                             }
                             stage("afterHistory");
                             return result.withHistory(historyResult);
-                        });
+                        }));
                     } catch (java.io.IOException | RuntimeException failure) {
                         return GameFiles.Result.failed(target(), failure);
                     } finally {
@@ -232,7 +245,7 @@ public final class SaveWriter {
      */
     void submit(Task job, Consumer<GameFiles.Result> done) {
         synchronized (this) {
-            waiting.put(job.target(), new Waiting(job, done));
+            waiting.put(SavePaths.canonical(job.target()), new Waiting(job, done));
             startWorker();
             notifyAll();
         }
