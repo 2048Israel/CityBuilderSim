@@ -785,3 +785,20 @@ smallWindows is 7.9 s on the laptop, against 8.1 s at review 11.
    - Red by one site: cap taking the work area at the window's scale (the MIXED row and the step).
 2. [ ] Not mended (the reviewer's P2): on GTK, frameOf's left inset doubled and reused for the bottom can undercount
    decorations that are not symmetric. The game ships as a Windows exe; Linux decorations are outside this batch.
+
+## The whole-suite dry run (c47873d4e, /home/jerus/cbs/runs/cbs-gate-TOUR2-SxCL3iye): one NEW red, TOUR2's own
+
+ReplayCheck: "Esc with a mark's card open is kept and reaches the game's key handler, which puts the card away" FAIL. The
+cause is TOUR2's input fence, and it is real. Follow re-enacts a sitting's keys, and FollowRules judges a key's release as it
+judges its press. An Esc that folds a page onto the map comes up on the map, where the rules drop an Esc, so the window never
+heard it come up. The fence took the player's next Esc, the one that put a mark's card away, for the first still held, and
+held it back: the copy left the card open where the player's game closed it. The fixture played presses alone, as the
+recorder never logs them (it logs each key's release, InputRecorder); before the fence a missing release changed nothing.
+
+- Mend, Reenactor.key: a key whose press was fired is let go, whatever the rules say of its release, as its mouse presses
+  already are (a press fired is always let go, so no node stays armed). Nothing in the game acts on an Esc's release (the
+  key-release handlers are the pan keys, the founding canvas's keys and a ladder's commit).
+- The fixture plays each key's release after its press, as the recorder logs them, and one label more: an Esc whose press was
+  re-enacted is let go where the rules drop an Esc, one whose press was dropped is dropped.
+- Red by one site (Reenactor's let-go off, compiled apart): that label and the card's. On the box ReplayCheck is green; the pick
+  (43 harnesses) has KeptCheck's known red alone (Services in the panel, Health).
