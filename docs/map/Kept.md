@@ -1,4 +1,4 @@
-# Kept.java - 2,054 lines · 162 methods · 24 constants · interface
+# Kept.java - 2,319 lines · 180 methods · 32 constants · interface
 
 `ham/citybuildersim/ui/Kept.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -64,9 +64,9 @@
 > reaches the window through UserInterface.setPage(), not rootMenu.getChildren().add().
 > ... (12 more lines in the source)
 
-**Uses:** [UserInterface](UserInterface.md) (6)
+**Uses:** [UserInterface](UserInterface.md) (7), [MoneyDraft](MoneyDraft.md) (4), [Game](Game.md) (1)
 
-**Used by (80):** [AlertRow](AlertRow.md), [AlertsScreen](AlertsScreen.md), [BankPanel](BankPanel.md), [BankScreen](BankScreen.md), [BorrowScreen](BorrowScreen.md), [BorrowTicket](BorrowTicket.md), [BottomConsole](BottomConsole.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [CapChips](CapChips.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [ChainPane](ChainPane.md), [ChainPaneCheck](ChainPaneCheck.md), [ChartBench](ChartBench.md), [ConsoleBench](ConsoleBench.md), [ConstructionScreen](ConstructionScreen.md), [CreditRulesPane](CreditRulesPane.md), [DemoEndScreen](DemoEndScreen.md), [EarthMemory](EarthMemory.md), [EconomyPage](EconomyPage.md), [FinanceSheets](FinanceSheets.md), [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md), [FoundingScreen](FoundingScreen.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [FundScreen](FundScreen.md), [GoalCard](GoalCard.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HeadlineTile](HeadlineTile.md), [HistoryScreen](HistoryScreen.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptAnchorBench](KeptAnchorBench.md), [KeptBench](KeptBench.md), [KeptSizesBench](KeptSizesBench.md), [KeptTextBench](KeptTextBench.md), [Ladder](Ladder.md), [LandScreen](LandScreen.md), [Levers](Levers.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapTiles](MapTiles.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [NeedsBar](NeedsBar.md), [NeedsBench](NeedsBench.md), [OpeningPolicies](OpeningPolicies.md), [PageDock](PageDock.md), [PanelBench](PanelBench.md), [PanelPieces](PanelPieces.md), [PartnersPage](PartnersPage.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyBench](PolicyBench.md), [PolicyScreen](PolicyScreen.md), [RankingsScreen](RankingsScreen.md), [ReplayMode](ReplayMode.md), [ResearchScreen](ResearchScreen.md), [SankeyPane](SankeyPane.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [Settings](Settings.md), [SheetTable](SheetTable.md), [Statement](Statement.md), [StatementView](StatementView.md), [SummaryScreen](SummaryScreen.md), [TimeChart](TimeChart.md), [ToastRoom](ToastRoom.md), [TradePanel](TradePanel.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [WalkRows](WalkRows.md), [ZoningScreen](ZoningScreen.md)
+**Used by (84):** [AlertRow](AlertRow.md), [AlertsScreen](AlertsScreen.md), [BankPanel](BankPanel.md), [BankScreen](BankScreen.md), [BorrowBench](BorrowBench.md), [BorrowScreen](BorrowScreen.md), [BorrowScreenCheck](BorrowScreenCheck.md), [BorrowTicket](BorrowTicket.md), [BottomConsole](BottomConsole.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [CapChips](CapChips.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [ChainPane](ChainPane.md), [ChainPaneCheck](ChainPaneCheck.md), [ChartBench](ChartBench.md), [ConsoleBench](ConsoleBench.md), [ConstructionScreen](ConstructionScreen.md), [CreditRulesPane](CreditRulesPane.md), [DemoEndScreen](DemoEndScreen.md), [EarthMemory](EarthMemory.md), [EconomyPage](EconomyPage.md), [FinanceSheets](FinanceSheets.md), [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md), [FoundingScreen](FoundingScreen.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [FundScreen](FundScreen.md), [FundingPageCheck](FundingPageCheck.md), [GoalCard](GoalCard.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HeadlineTile](HeadlineTile.md), [HistoryScreen](HistoryScreen.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [InfrastructureScreen](InfrastructureScreen.md), [InputFence](InputFence.md), [KeptAnchorBench](KeptAnchorBench.md), [KeptBench](KeptBench.md), [KeptSizesBench](KeptSizesBench.md), [KeptTextBench](KeptTextBench.md), [Ladder](Ladder.md), [LandScreen](LandScreen.md), [Levers](Levers.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapTiles](MapTiles.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [NeedsBar](NeedsBar.md), [NeedsBench](NeedsBench.md), [OpeningPolicies](OpeningPolicies.md), [PageDock](PageDock.md), [PanelBench](PanelBench.md), [PanelPieces](PanelPieces.md), [PartnersPage](PartnersPage.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyBench](PolicyBench.md), [PolicyScreen](PolicyScreen.md), [RankingsScreen](RankingsScreen.md), [ReplayMode](ReplayMode.md), [ResearchScreen](ResearchScreen.md), [SankeyPane](SankeyPane.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [Settings](Settings.md), [SheetTable](SheetTable.md), [Statement](Statement.md), [StatementView](StatementView.md), [SummaryScreen](SummaryScreen.md), [TimeChart](TimeChart.md), [ToastRoom](ToastRoom.md), [TradePanel](TradePanel.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [WalkRows](WalkRows.md), [ZoningScreen](ZoningScreen.md)
 
 ## Sections
 
@@ -78,10 +78,11 @@
 | 880 | THE NODES, AS THE CODE ASKS FOR THEM |
 | 1018 | WHAT A NODE IS GIVEN THAT WOULD PILE UP ON A KEPT ONE |
 | 1067 | THE PLAYER'S HAND (KP2): a control on a kept page is not set under it |
-| 1138 | · THE UNITS MOVED: a focused box let go (REV-CUR1 delta 3, A, 2026-12-14) |
-| 1154 | · THE PRESS: the money's epoch belongs to a press, not to a control (REV-CUR1 delta 5, 2026-12-14) |
-| 1193 | · THE REFORM: a reform aborts all input in flight (REV-CUR1 delta 6, A, 2026-12-14) |
-| 1493 | · THE PLACE: a kept page holds the words in view across its draw (UX2, F3, 2026-11-29) |
+| 1146 | · THE UNITS MOVED: a focused box let go (REV-CUR1 delta 3, A, 2026-12-14) |
+| 1162 | · THE PRESS: the money's epoch belongs to a press, not to a control (REV-CUR1 delta 5, 2026-12-14) |
+| 1201 | · THE REFORM: a reform aborts all input in flight (REV-CUR1 delta 6, A, 2026-12-14) |
+| 1515 | · THE GESTURE: the money's epoch is taken as a gesture begins and carried to what it runs (REV-CUR1 delta 7, 2026-12-15) |
+| 1758 | · THE PLACE: a kept page holds the words in view across its draw (UX2, F3, 2026-11-29) |
 
 ## Constants
 
@@ -95,22 +96,30 @@
 | 1025 | `Kept.ANIMATION` | `"kept.animation"` | The key play() keeps a node's last animation under in its properties, to stop it before the next. |
 | 1072 | `Kept.HELD` | `"kept.held"` | The key grip() keeps a node's "held" flag under, and the marker that it has been gripped. |
 | 1073 | `Kept.GRIP` | `"kept.grip"` |  |
-| 1146 | `Kept.UNITS` | `"kept.units"` | The property a field keeps the count it was last drawn at. |
-| 1185 | `Kept.ARMED` | `"kept.armed", BY_MOUSE = "kept.byMouse", BY_KEY = "kept.byKey.", LET_GO = "ke...` | The properties an armed control keeps: that it is armed, the mouse's press, each key's press, and the press its last release let go of. |
-| 1203 | `Kept.ABORTED` | `Integer.MIN_VALUE` | What a press ended by the window's focus leaving keeps in place of its epoch: what is left of it does nothing. |
-| 1206 | `Kept.CLICK_OFF` | `"kept.clickOff", ACTION_OFF = "kept.actionOff", TYPED_OFF = "kept.typedOff"` | A release's click and a key release's action that do nothing (a press over without them), and what an aborted key's repeats type. |
-| 1209 | `Kept.live` | `java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>())` | The controls a press is on or a draw's handler waits on, held weakly: what a reform aborts and the window's focus leaving ends. |
-| 1321 | `Kept.FOCUS_WATCHED` | `"kept.focusWatched"` | A window's focus watched, once: leaving it ends every mouse press on record (focusLost()). |
-| 1410 | `Kept.WHEN_LET_GO` | `"kept.whenLetGo"` | What a draw gave a control the hand was on, by the property it sets: put in as the press ends (whenLetGo()). |
-| 1496 | `Kept.AT_END` | `1e-9` | A scroller's vvalue within this fraction of its span of an end is at that end: the end it was set to, to the float. |
-| 1499 | `Kept.QUIET_PULSES` | `2` | Frames in a row that move no held scroller's content or window before a kept draw's hold lets go: its layout has settled. |
-| 1502 | `Kept.MAX_PULSES` | `60` | The most frames a kept draw's hold lasts, settled or not (a second at sixty frames), so a page that never stops moving is let go. |
-| 1561 | `Kept.Places.PENDING` | `Collections.newSetFromMap(new java.util.WeakHashMap<>())` | The holds waiting for their layout to settle, on the FX thread: a kept draw's, and a toast's beside it where the draw's does not hold the page (across()). |
-| 1567 | `Kept.Places.KEPT` | `Collections.newSetFromMap(new java.util.WeakHashMap<>())` | Every scroller a kept page has made (Kept.of() files each, kept or new), held weakly: the ones a draw looks among for those under its page, so it never walks the page's nodes (12,725 on Build > Industry, 1.8 ms a month). |
-| 1570 | `Kept.Places.GRIPPED` | `Collections.newSetFromMap(new java.util.WeakHashMap<>())` | The scrollers whose bar a mouse button holds, or whose content where they pan: any button, from its press until no button is down (heed()). |
-| 1573 | `Kept.Places.GRIP` | `e -> { if(!(e.getSource() instanceof ScrollPane sp) \| \| ! grips(sp, e.getTarg...` | Hears a press that takes hold of a watched scroller. |
-| 1581 | `Kept.Places.LOOSE` | `e -> { if(! e.isPrimaryButtonDown() & & ! e.isSecondaryButtonDown() & & ! e.i...` | Hears a mouse event anywhere in the scene with no button down: nothing is held after all. |
-| 1587 | `Kept.Places.GONE` | `(o, was, now) -> { if(! Boolean.TRUE.equals(now)) GRIPPED.clear(); }` | Hears the window lose its focus, or a held scroller leave its scene: a release after either may never come. |
+| 1154 | `Kept.UNITS` | `"kept.units"` | The property a field keeps the count it was last drawn at. |
+| 1193 | `Kept.ARMED` | `"kept.armed", BY_MOUSE = "kept.byMouse", BY_KEY = "kept.byKey.", LET_GO = "ke...` | The properties an armed control keeps: that it is armed, the mouse's press, each key's press, and the press its last release let go of. |
+| 1211 | `Kept.ABORTED` | `Integer.MIN_VALUE` | What a press ended by the window's focus leaving keeps in place of its epoch: what is left of it does nothing. |
+| 1214 | `Kept.CLICK_OFF` | `"kept.clickOff", ACTION_OFF = "kept.actionOff", TYPED_OFF = "kept.typedOff"` | A release's click and a key release's action that do nothing (a press over without them), and what an aborted key's repeats type. |
+| 1217 | `Kept.live` | `java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>())` | The controls a press is on or a draw's handler waits on, held weakly: what a reform aborts and the window's focus leaving ends. |
+| 1341 | `Kept.FOCUS_WATCHED` | `"kept.focusWatched"` | A window's focus watched, once: leaving it ends every mouse press on record (focusLost()). |
+| 1430 | `Kept.WHEN_LET_GO` | `"kept.whenLetGo"` | What a draw gave a control the hand was on, by the property it sets: put in as the press ends (whenLetGo()). |
+| 1526 | `Kept.NONE` | `Integer.MAX_VALUE` | No gesture: an event from code. |
+| 1529 | `Kept.mouseIn` | `new java.util.EnumMap<>(MouseButton.class)` | The epoch each mouse button's last press began in, and the buttons down. |
+| 1530 | `Kept.mouseDown` | `java.util.EnumSet.noneOf(MouseButton.class)` |  |
+| 1536 | `Kept.keyIn` | `new java.util.EnumMap<>(javafx.scene.input.KeyCode.class)` | The epoch each key down began in: its first press; its repeats are the same gesture. |
+| 1539 | `Kept.shownIn` | `new java.util.WeakHashMap<>()` | The epoch a popup or a dialog on show was opened in. |
+| 1542 | `Kept.focusIn` | `new java.util.WeakHashMap<>(), typedIn = new java.util.WeakHashMap<>()` | The epoch a box took the focus in, and the epoch its digits were begun in: the older of each typed change since a draw set it. |
+| 1554 | `Kept.ungated` | `new ArrayList<>()` | What the watch saw: inputs that moved the city's money with no money-moving call passing the gate. |
+| 1685 | `Kept.BOXES_WATCHED` | `"kept.boxesWatched", TYPING_WATCHED = "kept.typingWatched", WINDOW_WATCHED = ...` |  |
+| 1761 | `Kept.AT_END` | `1e-9` | A scroller's vvalue within this fraction of its span of an end is at that end: the end it was set to, to the float. |
+| 1764 | `Kept.QUIET_PULSES` | `2` | Frames in a row that move no held scroller's content or window before a kept draw's hold lets go: its layout has settled. |
+| 1767 | `Kept.MAX_PULSES` | `60` | The most frames a kept draw's hold lasts, settled or not (a second at sixty frames), so a page that never stops moving is let go. |
+| 1826 | `Kept.Places.PENDING` | `Collections.newSetFromMap(new java.util.WeakHashMap<>())` | The holds waiting for their layout to settle, on the FX thread: a kept draw's, and a toast's beside it where the draw's does not hold the page (across()). |
+| 1832 | `Kept.Places.KEPT` | `Collections.newSetFromMap(new java.util.WeakHashMap<>())` | Every scroller a kept page has made (Kept.of() files each, kept or new), held weakly: the ones a draw looks among for those under its page, so it never walks the page's nodes (12,725 on Build > Industry, 1.8 ms a month). |
+| 1835 | `Kept.Places.GRIPPED` | `Collections.newSetFromMap(new java.util.WeakHashMap<>())` | The scrollers whose bar a mouse button holds, or whose content where they pan: any button, from its press until no button is down (heed()). |
+| 1838 | `Kept.Places.GRIP` | `e -> { if(!(e.getSource() instanceof ScrollPane sp) \| \| ! grips(sp, e.getTarg...` | Hears a press that takes hold of a watched scroller. |
+| 1846 | `Kept.Places.LOOSE` | `e -> { if(! e.isPrimaryButtonDown() & & ! e.isSecondaryButtonDown() & & ! e.i...` | Hears a mouse event anywhere in the scene with no button down: nothing is held after all. |
+| 1852 | `Kept.Places.GONE` | `(o, was, now) -> { if(! Boolean.TRUE.equals(now)) GRIPPED.clear(); }` | Hears the window lose its focus, or a held scroller leave its scene: a release after either may never come. |
 
 ## Fields (state)
 
@@ -149,41 +158,47 @@
 | 805 | `private ObservableList<Node> stage` |  |
 | 806 | `private ObservableList<ColumnConstraints> columns` |  |
 | 807 | `private ObservableList<RowConstraints> rows` |  |
-| 1143 | `private static int unitsMoved` | How many times the units have moved under the window's boxes. |
-| 1164 | `private static java.lang.ref.WeakReference<UserInterface> window` | The window whose money the presses read, held weakly: a window closed is let go, never kept by a static here. |
-| 1347 | `private static java.lang.ref.WeakReference<Object> seenGame` | The game and the money's epoch the window's input was last seen in: a reform since aborts what is in flight. |
-| 1348 | `private static int seenEpoch` |  |
-| 1351 | `private static boolean foundInFlight` | Whether the last reform found input in flight: a mouse press or a key held on a control. |
-| 1468 | `private static int lettingIn` | The press being let go while its action runs (letGo()): a draft set there is stamped with it. |
-| 1775 | `private final List<Place> places` |  |
-| 1776 | `private final Runnable pulse` |  |
-| 1777 | `private Scene scene` |  |
-| 1778 | `private boolean closed` |  |
-| 1780 | `private boolean stirred` | Whether a held scroller's content or window moved since the last frame; the frames in a row that moved none, and all of them. |
-| 1781 | `private int quiet, pulses` |  |
-| 1785 | `final ScrollPane at` |  |
-| 1786 | `final Node content` |  |
-| 1787 | `final double value, px` |  |
-| 1789 | `final int end` | -2: initially fitting top, -1: top, 0: middle, 1: foot. |
-| 1790 | `double tall, window` |  |
-| 1792 | `Object[] marks` | Visible word/row candidates nearest the window's top, checked for uniqueness in the final matching band. |
-| 1793 | `List<Object> beforeWords` |  |
-| 1794 | `List<Double> beforeTops` |  |
-| 1795 | `double[] under` |  |
-| 1796 | `double foot` |  |
-| 1797 | `double markWindow` |  |
-| 1798 | `final boolean followsEnd` |  |
-| 1800 | `double clearance` | Space a toast temporarily gives an already-at-foot reader, independent of content growth. |
-| 1801 | `boolean theirs, putting` |  |
-| 1802 | `javafx.beans.value.ChangeListener<Number> moved` |  |
-| 1804 | `javafx.beans.value.ChangeListener<Boolean> laid` | Hears the content laid out: words stand where layout put them only then, after the size it was given. |
-| 1805 | `javafx.beans.value.ChangeListener<javafx.geometry.Bounds> sized` |  |
+| 1151 | `private static int unitsMoved` | How many times the units have moved under the window's boxes. |
+| 1172 | `private static java.lang.ref.WeakReference<UserInterface> window` | The window whose money the presses read, held weakly: a window closed is let go, never kept by a static here. |
+| 1367 | `private static java.lang.ref.WeakReference<Object> seenGame` | The game and the money's epoch the window's input was last seen in: a reform since aborts what is in flight. |
+| 1368 | `private static int seenEpoch` |  |
+| 1371 | `private static boolean foundInFlight` | Whether the last reform found input in flight: a mouse press or a key held on a control. |
+| 1489 | `private static int lettingIn` | The press being let go while its action runs (letGo()): a draft set there is stamped with it. |
+| 1545 | `private static int[] delivering` | The gestures of the events being delivered, innermost last, the outermost event; and the one a deferred step carries. |
+| 1546 | `private static int depth` |  |
+| 1547 | `private static javafx.event.Event outermost` |  |
+| 1548 | `private static int carrying` |  |
+| 1551 | `private static boolean drawingBox` | True while a draw sets a box (text()): its digits are the draw's, in today's money. |
+| 1659 | `private static int lastKeyIn` | The epoch the last key down began in: what is typed is its. |
+| 2040 | `private final List<Place> places` |  |
+| 2041 | `private final Runnable pulse` |  |
+| 2042 | `private Scene scene` |  |
+| 2043 | `private boolean closed` |  |
+| 2045 | `private boolean stirred` | Whether a held scroller's content or window moved since the last frame; the frames in a row that moved none, and all of them. |
+| 2046 | `private int quiet, pulses` |  |
+| 2050 | `final ScrollPane at` |  |
+| 2051 | `final Node content` |  |
+| 2052 | `final double value, px` |  |
+| 2054 | `final int end` | -2: initially fitting top, -1: top, 0: middle, 1: foot. |
+| 2055 | `double tall, window` |  |
+| 2057 | `Object[] marks` | Visible word/row candidates nearest the window's top, checked for uniqueness in the final matching band. |
+| 2058 | `List<Object> beforeWords` |  |
+| 2059 | `List<Double> beforeTops` |  |
+| 2060 | `double[] under` |  |
+| 2061 | `double foot` |  |
+| 2062 | `double markWindow` |  |
+| 2063 | `final boolean followsEnd` |  |
+| 2065 | `double clearance` | Space a toast temporarily gives an already-at-foot reader, independent of content growth. |
+| 2066 | `boolean theirs, putting` |  |
+| 2067 | `javafx.beans.value.ChangeListener<Number> moved` |  |
+| 2069 | `javafx.beans.value.ChangeListener<Boolean> laid` | Hears the content laid out: words stand where layout put them only then, after the size it was given. |
+| 2070 | `javafx.beans.value.ChangeListener<javafx.geometry.Bounds> sized` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 119 | 1936 | **type** `public final class Kept` | A page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): the nodes a screen's code made at its last draw, handed back to the same code, in the order it asks for them, at the next - so a month th... |
+| 119 | 2201 | **type** `public final class Kept` | A page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): the nodes a screen's code made at its last draw, handed back to the same code, in the order it asks for them, at the next - so a month th... |
 | 121 | 1 | `private Kept()` |  |
 
 ### THE POOL, THE DRAW AND THE SCOPES (lines 123-478)
@@ -321,93 +336,116 @@
 | 1053 | 3 | `static Animation animationOf(Node n)` | The animation a node was last given through {@link #play}, or null. |
 | 1061 | 5 | `static void play(Node owner, Animation a)` | An animation on a node, played: the one this node was last given stopped first, so a month that lands while the last month's count-up still runs does not leave two counting one label. |
 
-### THE PLAYER'S HAND (KP2): a control on a kept page is not set under it (lines 1067-1137)
+### THE PLAYER'S HAND (KP2): a control on a kept page is not set under it (lines 1067-1145)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1084 | 23 | `static void grip(Node n)` | Makes {@link #held} true for this node between a primary-button press on it and the release that ends the press. |
 | 1108 | 4 | `private static void letGo(Node n)` |  |
 | 1118 | 4 | `static boolean held(Node n)` | Whether the player holds this node now (see {@link #grip}); a slider also counts as held while its value is changing. |
-| 1129 | 8 | `static void text(TextInputControl f, String text)` | A field's text set only where it differs and never while the field has the focus: a set marks the field edited and moves its caret, and the player typing owns it. |
+| 1129 | 16 | `static void text(TextInputControl f, String text)` | A field's text set only where it differs and never while the field has the focus: a set marks the field edited and moves its caret, and the player typing owns it. |
 
-### THE UNITS MOVED: a focused box let go (REV-CUR1 delta 3, A, 2026-12-14) (lines 1138-1153)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1149 | 1 | `static void unitsMoved()` | A reform has moved the units (UserInterface.dropDraftsIfUnitsMoved()): the next draw sets every box, focused ones too. |
-| 1152 | 1 | `public static int units()` | The count a live control (a step, a dial) takes when it is drawn: a press drawn at another count was drawn in the old money. |
-
-### THE PRESS: the money's epoch belongs to a press, not to a control (REV-CUR1 delta 5, 2026-12-14) (lines 1154-1192)
+### THE UNITS MOVED: a focused box let go (REV-CUR1 delta 3, A, 2026-12-14) (lines 1146-1161)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1167 | 3 | `static void money(UserInterface ui)` | The window on show (UserInterface, as it is made and at each draw): its city's epoch, and its gate that refuses another's. |
-| 1172 | 4 | `public static int epoch()` | The money's epoch now (Game.moneyEpoch()); none with no window. |
-| 1178 | 5 | `public static boolean current(int epoch)` | Whether a press taken in `epoch` is of today's money; where it is not, the inbox says so (Game.inMoneyOf()): a refused press is never silent. |
-| 1188 | 4 | `public static<T extends Node> T armed(T n)` | A control armed, once: the mouse's press and each key's press record the money's epoch they went down in, each ended by its own release. |
+| 1157 | 1 | `static void unitsMoved()` | A reform has moved the units (UserInterface.dropDraftsIfUnitsMoved()): the next draw sets every box, focused ones too. |
+| 1160 | 1 | `public static int units()` | The count a live control (a step, a dial) takes when it is drawn: a press drawn at another count was drawn in the old money. |
 
-### THE REFORM: a reform aborts all input in flight (REV-CUR1 delta 6, A, 2026-12-14) (lines 1193-1492)
+### THE PRESS: the money's epoch belongs to a press, not to a control (REV-CUR1 delta 5, 2026-12-14) (lines 1162-1200)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1212 | 6 | `private static boolean stale(Object in)` | Whether a press taken in `in` is over without its release counting: ended with the window's focus, or of a money a reform has gone from. |
-| 1223 | 4 | `static<T extends Node> T abortable(T n)` | A control whose presses a reform aborts (THE REFORM), and no more: what a draw gives it goes in at once. |
-| 1228 | 74 | `private static void listen(Node n)` |  |
-| 1304 | 4 | `private static void off(Node n, String what)` | What a release or a key's release does nothing more: its click or its action, the one the scene sends with it. |
-| 1310 | 3 | `private static void told(Object in)` | A press of a money gone, refused: the inbox's line (Game.inMoneyOf()). |
-| 1314 | 5 | `private static void letGoOf(Node n, Object pressedIn)` |  |
-| 1323 | 5 | `private static void watchFocus(Node n)` |  |
-| 1333 | 12 | `static void focusLost()` | The window's focus gone (REV-CUR1 delta 6, 2): a mouse press on record has lost its release. |
-| 1358 | 34 | `static boolean reformed()` | A reform since the window last looked (UserInterface.dropDraftsIfUnitsMoved(), as the month that brought it or the reform's button is drawn): every press in flight aborted - what is left of it is refused as it comes (... |
-| 1394 | 1 | `static boolean foundInFlight()` | Whether the last reform (reformed()) found input in flight: the window's one line says it was reset. |
-| 1397 | 5 | `private static void settled(Node n)` | `n` off the list of controls in flight once no press is on record on it and no handler waits on it. |
-| 1404 | 4 | `private static void putIn(Node n)` | What waited on `n` put in now. |
-| 1413 | 7 | `public static boolean pressOn(Node n)` | Whether a press is on armed `n` now: the mouse down on it, or a key down on it while it has the focus; one a reform aborted is over. |
-| 1425 | 12 | `public static void whenLetGo(Node n, Object what, Runnable apply)` | `apply`, what a draw sets on `n` under `what`, done now; while a press is on `n`, done as it ends instead, the latest for each `what`: a page drawn under the hand never hands a held control a fresh handler, fresh amou... |
-| 1439 | 11 | `private static void afterPress(Node n)` | With no press left on `n`, what waited on it put in once the release, and the click the scene makes of it, have been delivered. |
-| 1452 | 3 | `static Integer released(Node n)` | The epoch of the press the last release on `n` let go of, taken (its press ends here); null where the release had no press of its own. |
-| 1457 | 4 | `public static int pressedIn(Node n, int drawn)` | What a release runs on `n` is in the older of its press's epoch and `drawn`, the epoch its figures were drawn in; `drawn` alone where no press is on record (a press from code). |
-| 1463 | 3 | `public static int pressedIn(javafx.event.Event e, int drawn)` | ...for an action's event: its source's press. |
-| 1471 | 9 | `public static void letGo(Node n, Runnable action)` | `action` run as the release on `n` lets go of its press (a step chip's, an action button's): what it stamps is the older of its draw and that press. |
-| 1485 | 4 | `public static int pressedIn(int drawn)` | The epoch a sum worked out in `drawn` takes when a press lets it go: the older of the two; outside a press, `drawn`. |
-| 1491 | 1 | `public static int press()` | The epoch of the press being let go (letGo()); outside one, none older than any. |
+| 1175 | 3 | `static void money(UserInterface ui)` | The window on show (UserInterface, as it is made and at each draw): its city's epoch, and its gate that refuses another's. |
+| 1180 | 4 | `public static int epoch()` | The money's epoch now (Game.moneyEpoch()); none with no window. |
+| 1186 | 5 | `public static boolean current(int epoch)` | Whether a press taken in `epoch` is of today's money; where it is not, the inbox says so (Game.inMoneyOf()): a refused press is never silent. |
+| 1196 | 4 | `public static<T extends Node> T armed(T n)` | A control armed, once: the mouse's press and each key's press record the money's epoch they went down in, each ended by its own release. |
 
-### THE PLACE: a kept page holds the words in view across its draw (UX2, F3, 2026-11-29) (lines 1493-2054)
+### THE REFORM: a reform aborts all input in flight (REV-CUR1 delta 6, A, 2026-12-14) (lines 1201-1514)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1505 | 1 | `static void followEnd(ScrollPane log)` | Explicit end-following intent for a log: ordinary pages always hold the words being read (KAN1). |
-| 1508 | 4 | `static<T extends Node> T anchor(T word, Object row)` | A changing caption's stable row key: its words may move to another row as the clock ages the log. |
-| 1513 | 1 | **type** `private record Anchor(Object row)` |  |
-| 1557 | 497 | **type** `static final class Places` | The words in view before a kept draw, held as the draw's new content is laid out. |
-| 1592 | 3 | `static void watch(ScrollPane sp)` _(in Kept.Places)_ | A scroller's presses tracked from now on (once: the same filter given again is not added again). |
-| 1600 | 41 | `private static void words(Node n, double lo, double hi, List<Object> words, List<Double> tops, List<javafx.geometry.Bounds> areas)` _(in Kept.Places)_ | Intrinsically clipped words whose original tops reach [lo, hi], independent of the viewport. |
-| 1643 | 16 | `private static void wordsBranch(Node n, int parent, List<Node> nodes, List<Integer> parents)` _(in Kept.Places)_ | Snapshot ordered word branches for this walk; leave text-free artwork's geometry untouched. |
-| 1661 | 7 | `private static boolean textWords(javafx.scene.text.Text text)` _(in Kept.Places)_ | A Labeled owns its caption's skin text; text inside its graphic remains independent words. |
-| 1674 | 28 | `private static void mark(Place p)` _(in Kept.Places)_ | A page's marks: unique words in its window nearest the window's top, each with how far the content's foot lay under it. |
-| 1704 | 14 | `private static javafx.geometry.Bounds window(Place p)` _(in Kept.Places)_ | The real viewport and clips above the content apply only when taking initial candidates. |
-| 1724 | 38 | `private static double grownUnder(Place p)` _(in Kept.Places)_ | What grew under the first unambiguous surviving mark, or NaN when none survives. |
-| 1764 | 10 | `private static void heed(ScrollPane sp)` _(in Kept.Places)_ | What ends a press heard from its scene, its window and the scroller itself, so a release lost mid-press leaves nothing held. |
-| 1784 | 34 | **type** `private static final class Place` _(in Kept.Places)_ | One scroller's place: in pixels from its top, or at its top (-1) or foot (1); and the sizes it was last put against. |
-| 1807 | 10 | `Place(ScrollPane at, double value, double px, int end)` _(in Kept.Places.Place)_ |  |
-| 1820 | 3 | `static void letGo()` _(in Kept.Places)_ | The holds still waiting for their frame let go: another draw is starting, and it takes the places afresh. |
-| 1825 | 3 | `static void release(ScrollPane page)` _(in Kept.Places)_ | An explicit arrival owns this scroller's zero; sibling pages retain their pending places. |
-| 1835 | 3 | `static boolean across(ScrollPane page, Runnable change)` _(in Kept.Places)_ | A page whose own box changes height with no draw to hold its place across (a toast's corner given up or given back, ToastRoom): the change made under the same hold, for the page's scroller alone. |
-| 1840 | 3 | `static boolean clearance(ScrollPane page, double delta, Runnable change)` _(in Kept.Places)_ | A toast's temporary safe area: only its padding delta follows an already-at-foot place. |
-| 1844 | 21 | `private static boolean across(ScrollPane page, Runnable change, double clearance)` _(in Kept.Places)_ |  |
-| 1867 | 4 | `private Place place(ScrollPane sp)` _(in Kept.Places)_ | The place this hold took of a scroller, or none. |
-| 1873 | 4 | `private void taken(ScrollPane sp)` _(in Kept.Places)_ | The player has taken hold of a scroller: its place is theirs. |
-| 1879 | 6 | `static Places of(ScrollPane page, Node column)` _(in Kept.Places)_ | The places of a page's scroller and of every kept scroller under its column, as the last layout left them. |
-| 1887 | 5 | `static Places capture(ScrollPane page)` _(in Kept.Places)_ | One pane's actual input position, captured without retiring any sibling's pending hold. |
-| 1894 | 7 | `static Places within(Node column)` _(in Kept.Places)_ | A sibling panel redraw owns only its descendants; other pages' pending holds stay alive. |
-| 1903 | 4 | `private static boolean under(Node n, Node column)` _(in Kept.Places)_ | Whether a node is inside another: the other is one of its parents. |
-| 1909 | 4 | `static double run(ScrollPane sp)` _(in Kept.Places)_ | How far a scroller can travel: its content's height over its window's (px). |
-| 1914 | 14 | `private void take(ScrollPane sp)` _(in Kept.Places)_ |  |
-| 1930 | 32 | `boolean hold(Scene on)` _(in Kept.Places)_ | The draw is done: each place still ours is put back as the layout measures what the draw made. |
-| 1964 | 3 | `private static boolean resized(Place p)` _(in Kept.Places)_ | Whether the scroller's content or window is another height than the place was last put against: a layout's move. |
-| 1969 | 31 | `private static void put(Place p)` _(in Kept.Places)_ | One place put back against the scroller's sizes now: in pixels, clamped to the run, or at its end. |
-| 2005 | 12 | `private void pulsed()` _(in Kept.Places)_ | A frame after the draw laid out: every place still ours put back once more; the hold let go once QUIET_PULSES frames in a row have moved none of its scrollers' content or window, once no place is ours, or at MAX_PULSES. |
-| 2018 | 15 | `private void close()` _(in Kept.Places)_ |  |
-| 2035 | 8 | `private static boolean grips(ScrollPane sp, javafx.event.EventTarget target)` _(in Kept.Places)_ | Whether a press on this starts a drag of the scroller: its own vertical bar, with any button, or anything in it where it pans. |
-| 2045 | 8 | `private static boolean dragged(ScrollPane sp)` _(in Kept.Places)_ | Whether the player is dragging a scroller now: its own vertical bar held, with any button, or its content where it pans. |
+| 1220 | 6 | `private static boolean stale(Object in)` | Whether a press taken in `in` is over without its release counting: ended with the window's focus, or of a money a reform has gone from. |
+| 1231 | 4 | `static<T extends Node> T abortable(T n)` | A control whose presses a reform aborts (THE REFORM), and no more: what a draw gives it goes in at once. |
+| 1236 | 86 | `private static void listen(Node n)` |  |
+| 1324 | 4 | `private static void off(Node n, String what)` | What a release or a key's release does nothing more: its click or its action, the one the scene sends with it. |
+| 1330 | 3 | `private static void told(Object in)` | A press of a money gone, refused: the inbox's line (Game.inMoneyOf()). |
+| 1334 | 5 | `private static void letGoOf(Node n, Object pressedIn)` |  |
+| 1343 | 5 | `private static void watchFocus(Node n)` |  |
+| 1353 | 12 | `static void focusLost()` | The window's focus gone (REV-CUR1 delta 6, 2): a mouse press on record has lost its release. |
+| 1378 | 34 | `static boolean reformed()` | A reform since the window last looked (UserInterface.dropDraftsIfUnitsMoved(), as the month that brought it or the reform's button is drawn): every press in flight aborted - what is left of it is refused as it comes (... |
+| 1414 | 1 | `static boolean foundInFlight()` | Whether the last reform (reformed()) found input in flight: the window's one line says it was reset. |
+| 1417 | 5 | `private static void settled(Node n)` | `n` off the list of controls in flight once no press is on record on it and no handler waits on it. |
+| 1424 | 4 | `private static void putIn(Node n)` | What waited on `n` put in now. |
+| 1433 | 7 | `public static boolean pressOn(Node n)` | Whether a press is on armed `n` now: the mouse down on it, or a key down on it while it has the focus; one a reform aborted is over. |
+| 1445 | 12 | `public static void whenLetGo(Node n, Object what, Runnable apply)` | `apply`, what a draw sets on `n` under `what`, done now; while a press is on `n`, done as it ends instead, the latest for each `what`: a page drawn under the hand never hands a held control a fresh handler, fresh amou... |
+| 1459 | 11 | `private static void afterPress(Node n)` | With no press left on `n`, what waited on it put in once the release, and the click the scene makes of it, have been delivered. |
+| 1472 | 3 | `static Integer released(Node n)` | The epoch of the press the last release on `n` let go of, taken (its press ends here); null where the release had no press of its own. |
+| 1477 | 5 | `public static int pressedIn(Node n, int drawn)` | What a release runs on `n` is in the older of its press's epoch and `drawn`, the epoch its figures were drawn in; `drawn` alone where no press is on record (a press from code). |
+| 1484 | 3 | `public static int pressedIn(javafx.event.Event e, int drawn)` | ...for an action's event: its source's press. |
+| 1492 | 9 | `public static void letGo(Node n, Runnable action)` | `action` run as the release on `n` lets go of its press (a step chip's, an action button's): what it stamps is the older of its draw and that press. |
+| 1506 | 5 | `public static int pressedIn(int drawn)` | The epoch a sum worked out in `drawn` takes when a press lets it go: the older of the two; outside a press, `drawn`. |
+| 1513 | 1 | `public static int press()` | The epoch of the press being let go (letGo()), or of the gesture being delivered where older; outside both, today's. |
+
+### THE GESTURE: the money's epoch is taken as a gesture begins and carried to what it runs (REV-CUR1 delta 7, 2026-12-15) (lines 1515-1757)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1533 | 1 | `static java.util.Set<MouseButton> buttonsDown()` | The buttons the window holds down, for the benches. |
+| 1560 | 22 | `static javafx.event.Event during(javafx.event.Event e, javafx.stage.Window w, java.util.function.Supplier<javafx.event.Event> d...` | `deliver`, the window `w` handing `e` to its nodes, with the epoch of the gesture `e` belongs to on hand (gesture()). |
+| 1584 | 5 | `private static boolean acts(javafx.event.Event e)` | An event that can act: a press, a release, a click, a key, an action. |
+| 1591 | 40 | `private static int began(javafx.event.Event e, javafx.stage.Window w)` | The epoch the gesture `e` belongs to began in, its beginning taken here; NONE for an event no gesture made. |
+| 1633 | 5 | `private static int keysDown()` | The oldest key down but the modifiers: a Shift held is no part of what is typed. |
+| 1640 | 5 | `private static void ended(javafx.event.Event e)` | A gesture over as its event is delivered: a button's release, a key's; a move with no button down ends any press whose release was lost. |
+| 1647 | 10 | `private static boolean down(MouseEvent m, MouseButton b)` | Whether event `m` says button `b` is down. |
+| 1662 | 11 | `private static void watchWindow(javafx.stage.Window w)` | A window's focus watched, once: the game losing it to another program ends every key and button down, their releases going there. |
+| 1675 | 3 | `private static boolean owned(javafx.stage.Window w)` | A popup or a dialog: a window with an owner. |
+| 1680 | 4 | `private static void watchBoxes(Scene s)` | A scene's focus watched, once: a box taking it begins a gesture, and its digits are watched for what types them. |
+| 1688 | 12 | `private static TextInputControl watchTyping(TextInputControl t)` | A box's digits watched, once: a draw's set them in today's money; what is typed keeps the oldest epoch of what is left of them. |
+| 1702 | 4 | `public static int gesture()` | The epoch of the gesture whose event is being delivered, or that a deferred step carries; today's outside any. |
+| 1708 | 12 | `public static Runnable carried(Runnable r)` | `r` as a step deferred from the gesture now (a runLater, a timer's): it runs in that gesture's epoch, whenever it runs. |
+| 1722 | 3 | `public static ham.citybuildersim.MoneyDraft drafted(TextInputControl t, double amount)` | A sum read off box `t`: a draft in the epoch its digits were begun in, or the gesture's where that is older. |
+| 1727 | 1 | `public static int typedIn(TextInputControl t)` | The epoch the digits in box `t` were begun in, or the gesture's where that is older. |
+| 1730 | 1 | `public static ham.citybuildersim.MoneyDraft draft(double amount)` | A sum worked out in a gesture: a draft in its epoch. |
+| 1733 | 5 | `public static List<String> ungated()` | What the watch has seen since it was last read (inputs that moved the money ungated), and cleared. |
+| 1743 | 14 | `private static boolean gesturesInFlight()` | Whether input was in flight as a reform landed (the gesture being delivered aside: the reform's own press): a button or a key down, a menu open. |
+
+### THE PLACE: a kept page holds the words in view across its draw (UX2, F3, 2026-11-29) (lines 1758-2319)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1770 | 1 | `static void followEnd(ScrollPane log)` | Explicit end-following intent for a log: ordinary pages always hold the words being read (KAN1). |
+| 1773 | 4 | `static<T extends Node> T anchor(T word, Object row)` | A changing caption's stable row key: its words may move to another row as the clock ages the log. |
+| 1778 | 1 | **type** `private record Anchor(Object row)` |  |
+| 1822 | 497 | **type** `static final class Places` | The words in view before a kept draw, held as the draw's new content is laid out. |
+| 1857 | 3 | `static void watch(ScrollPane sp)` _(in Kept.Places)_ | A scroller's presses tracked from now on (once: the same filter given again is not added again). |
+| 1865 | 41 | `private static void words(Node n, double lo, double hi, List<Object> words, List<Double> tops, List<javafx.geometry.Bounds> areas)` _(in Kept.Places)_ | Intrinsically clipped words whose original tops reach [lo, hi], independent of the viewport. |
+| 1908 | 16 | `private static void wordsBranch(Node n, int parent, List<Node> nodes, List<Integer> parents)` _(in Kept.Places)_ | Snapshot ordered word branches for this walk; leave text-free artwork's geometry untouched. |
+| 1926 | 7 | `private static boolean textWords(javafx.scene.text.Text text)` _(in Kept.Places)_ | A Labeled owns its caption's skin text; text inside its graphic remains independent words. |
+| 1939 | 28 | `private static void mark(Place p)` _(in Kept.Places)_ | A page's marks: unique words in its window nearest the window's top, each with how far the content's foot lay under it. |
+| 1969 | 14 | `private static javafx.geometry.Bounds window(Place p)` _(in Kept.Places)_ | The real viewport and clips above the content apply only when taking initial candidates. |
+| 1989 | 38 | `private static double grownUnder(Place p)` _(in Kept.Places)_ | What grew under the first unambiguous surviving mark, or NaN when none survives. |
+| 2029 | 10 | `private static void heed(ScrollPane sp)` _(in Kept.Places)_ | What ends a press heard from its scene, its window and the scroller itself, so a release lost mid-press leaves nothing held. |
+| 2049 | 34 | **type** `private static final class Place` _(in Kept.Places)_ | One scroller's place: in pixels from its top, or at its top (-1) or foot (1); and the sizes it was last put against. |
+| 2072 | 10 | `Place(ScrollPane at, double value, double px, int end)` _(in Kept.Places.Place)_ |  |
+| 2085 | 3 | `static void letGo()` _(in Kept.Places)_ | The holds still waiting for their frame let go: another draw is starting, and it takes the places afresh. |
+| 2090 | 3 | `static void release(ScrollPane page)` _(in Kept.Places)_ | An explicit arrival owns this scroller's zero; sibling pages retain their pending places. |
+| 2100 | 3 | `static boolean across(ScrollPane page, Runnable change)` _(in Kept.Places)_ | A page whose own box changes height with no draw to hold its place across (a toast's corner given up or given back, ToastRoom): the change made under the same hold, for the page's scroller alone. |
+| 2105 | 3 | `static boolean clearance(ScrollPane page, double delta, Runnable change)` _(in Kept.Places)_ | A toast's temporary safe area: only its padding delta follows an already-at-foot place. |
+| 2109 | 21 | `private static boolean across(ScrollPane page, Runnable change, double clearance)` _(in Kept.Places)_ |  |
+| 2132 | 4 | `private Place place(ScrollPane sp)` _(in Kept.Places)_ | The place this hold took of a scroller, or none. |
+| 2138 | 4 | `private void taken(ScrollPane sp)` _(in Kept.Places)_ | The player has taken hold of a scroller: its place is theirs. |
+| 2144 | 6 | `static Places of(ScrollPane page, Node column)` _(in Kept.Places)_ | The places of a page's scroller and of every kept scroller under its column, as the last layout left them. |
+| 2152 | 5 | `static Places capture(ScrollPane page)` _(in Kept.Places)_ | One pane's actual input position, captured without retiring any sibling's pending hold. |
+| 2159 | 7 | `static Places within(Node column)` _(in Kept.Places)_ | A sibling panel redraw owns only its descendants; other pages' pending holds stay alive. |
+| 2168 | 4 | `private static boolean under(Node n, Node column)` _(in Kept.Places)_ | Whether a node is inside another: the other is one of its parents. |
+| 2174 | 4 | `static double run(ScrollPane sp)` _(in Kept.Places)_ | How far a scroller can travel: its content's height over its window's (px). |
+| 2179 | 14 | `private void take(ScrollPane sp)` _(in Kept.Places)_ |  |
+| 2195 | 32 | `boolean hold(Scene on)` _(in Kept.Places)_ | The draw is done: each place still ours is put back as the layout measures what the draw made. |
+| 2229 | 3 | `private static boolean resized(Place p)` _(in Kept.Places)_ | Whether the scroller's content or window is another height than the place was last put against: a layout's move. |
+| 2234 | 31 | `private static void put(Place p)` _(in Kept.Places)_ | One place put back against the scroller's sizes now: in pixels, clamped to the run, or at its end. |
+| 2270 | 12 | `private void pulsed()` _(in Kept.Places)_ | A frame after the draw laid out: every place still ours put back once more; the hold let go once QUIET_PULSES frames in a row have moved none of its scrollers' content or window, once no place is ours, or at MAX_PULSES. |
+| 2283 | 15 | `private void close()` _(in Kept.Places)_ |  |
+| 2300 | 8 | `private static boolean grips(ScrollPane sp, javafx.event.EventTarget target)` _(in Kept.Places)_ | Whether a press on this starts a drag of the scroller: its own vertical bar, with any button, or anything in it where it pans. |
+| 2310 | 8 | `private static boolean dragged(ScrollPane sp)` _(in Kept.Places)_ | Whether the player is dragging a scroller now: its own vertical bar held, with any button, or its content where it pans. |
 

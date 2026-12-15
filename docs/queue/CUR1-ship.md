@@ -27,3 +27,7 @@ offer, Fit and Back work after any reform; Borrow's issue refuses a sum that is 
 reform ends all input in flight (every press and held key, a box being edited, a second button pressed mid-hold, a press whose release
 was lost with the window's focus) and one line says the amounts were reset; the bank's offer, the overdraft and a line's call refuse a
 press from before it, and every draft left on a page, Policy's staged changes too, is reset and told, never spent in the new money.
+From its seventh: every model call that moves money takes the moment its gesture began (a press of any button, a key, a menu, a
+box focused) and refuses one from before a reform, whatever the input path, in one notice per reform; a check lists every such call
+and fails on one that takes no moment; the fund's worth shows in the new money at once, and the reform drops a staged rate and says so.
+A button or key whose release the game never heard (let go off the window, or in another program) no longer makes the presses after a reform look old.

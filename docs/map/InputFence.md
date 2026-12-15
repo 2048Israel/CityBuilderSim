@@ -1,4 +1,4 @@
-# InputFence.java - 273 lines · 16 methods · 0 constants · interface
+# InputFence.java - 274 lines · 16 methods · 0 constants · interface
 
 `ham/citybuildersim/ui/InputFence.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -26,6 +26,8 @@
 > window hands it to a popup (Window's dispatcher sends a key to the popups first, and a popup takes its Esc), and a press before
 > the window's filters. Every window the stage owns (a popover, a menu) is wrapped as it opens. It keeps no filter on any node.
 
+**Uses:** [Kept](Kept.md) (1)
+
 **Used by (1):** [UserInterface](UserInterface.md)
 
 ## Fields (state)
@@ -52,7 +54,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 56 | 218 | **type** `final class InputFence` | The window's input fence: a key held down acts once, and the second click of a double-click acts only on what the first press found, as it was then. |
+| 56 | 219 | **type** `final class InputFence` | The window's input fence: a key held down acts once, and the second click of a double-click acts only on what the first press found, as it was then. |
 | 62 | 5 | **type** `private static final class Hold` | A key down: the reading at its first press, and whether its repeats are held back from here on. |
 | 65 | 1 | `Hold(Object meaning)` _(in InputFence.Hold)_ |  |
 | 94 | 6 | `void install(Window stage, Supplier<Object> meaning)` | On this stage and every window it comes to own, before anything in them hears a key or the pointer. |
@@ -60,15 +62,15 @@
 | 105 | 1 | `Owned(InputFence fence, Window stage)` _(in InputFence.Owned)_ |  |
 | 106 | 6 | `public void onChanged(Change<? extends Window> c)` _(in InputFence.Owned)_ |  |
 | 114 | 5 | `private static boolean ownedBy(Window w, Window stage)` |  |
-| 120 | 9 | `private void guard(Window w)` |  |
-| 131 | 1 | `int heldBack()` | How many presses it has held back. |
-| 134 | 8 | `void forget()` | Everything down and the gesture forgotten, as if the fence had seen none of it: the mutation a harness plays a pair under to show it red without the fence. |
-| 143 | 5 | `private boolean holds(Event e, Window w)` |  |
-| 149 | 26 | `private boolean key(KeyEvent e)` |  |
-| 176 | 28 | `private boolean mouse(MouseEvent e, Window w)` |  |
-| 205 | 25 | `private boolean pressed(MouseEvent e, Window w)` |  |
-| 231 | 10 | `private static boolean down(MouseEvent e, MouseButton b)` |  |
-| 243 | 11 | `private static List<Object> chain(Object target, Window w)` | The target, the nodes it hangs from, its scene and window. |
-| 256 | 6 | `private static boolean shown(List<Object> chain)` | Every node of the chain still in the scene it was in, and shown. |
-| 264 | 9 | `private static List<String> look(List<Object> chain)` | How the chain's nodes are drawn: each one's own style and words. |
+| 120 | 10 | `private void guard(Window w)` |  |
+| 132 | 1 | `int heldBack()` | How many presses it has held back. |
+| 135 | 8 | `void forget()` | Everything down and the gesture forgotten, as if the fence had seen none of it: the mutation a harness plays a pair under to show it red without the fence. |
+| 144 | 5 | `private boolean holds(Event e, Window w)` |  |
+| 150 | 26 | `private boolean key(KeyEvent e)` |  |
+| 177 | 28 | `private boolean mouse(MouseEvent e, Window w)` |  |
+| 206 | 25 | `private boolean pressed(MouseEvent e, Window w)` |  |
+| 232 | 10 | `private static boolean down(MouseEvent e, MouseButton b)` |  |
+| 244 | 11 | `private static List<Object> chain(Object target, Window w)` | The target, the nodes it hangs from, its scene and window. |
+| 257 | 6 | `private static boolean shown(List<Object> chain)` | Every node of the chain still in the scene it was in, and shown. |
+| 265 | 9 | `private static List<String> look(List<Object> chain)` | How the chain's nodes are drawn: each one's own style and words. |
 

@@ -2,7 +2,7 @@
 
 Generated 2026-12-15 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**325 harness files, 41,262 labelled assertions.** AllChecks runs 325 of them.
+**325 harness files, 41,284 labelled assertions.** AllChecks runs 325 of them.
 
 ## Which harnesses read which class
 
@@ -266,7 +266,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [IslandRailRenders](map/IslandRailRenders.md) | **none** |
 | [JavaScan](map/JavaScan.md) | **none** |
 | [JobType](map/JobType.md) | AgricultureCheck, ArrivalMixCheck, AshbourneMendsCheck, BankCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, DriverlessTruckCheck, ER1Check, EducationCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FittingCheck, FoodProcessingCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, HaulageCheck, HealthCheck, HistoricalRecipeCheck, HomeMarketCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, HungerCheck, InvestCheck, LabourCheck, LandlordPortCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapHooksCheck, MaterialsCheck, MiningCheck, ModernRowsCheck, NewUnitCheck, OilCheck, OutsideCheck, OwnerCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, ResearchPreviewCheck, RestaurantsCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, SectorFlowCheck, SectorStatementCheck, StaffingDrawCheck, SubstationCheck, TownGridCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, YoungBankCheck |
-| [Kept](map/Kept.md) | **none** |
+| [Kept](map/Kept.md) | BorrowScreenCheck, FundingPageCheck |
 | [KeptAnchorBench](map/KeptAnchorBench.md) | KeptCheck |
 | [KeptBench](map/KeptBench.md) | CurrencyCheck, FinancesPanelCheck, FormatsCheck, HistoryCheck, KeptCheck, KeptTimingCheck, MoneyPagesCheck, MoneyWordsCheck, NewUnitCheck, SectorPictureCheck, ShortSellingCheck, StepsCheck |
 | [KeptBondMarket](map/KeptBondMarket.md) | KeptCheck |
@@ -3739,7 +3739,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L625 a year of tax is what the market prices the city on
   - L626 the minimum is the least the market arranges, at least a lot
 
-## BorrowScreenCheck.java - 101 labelled assertions
+## BorrowScreenCheck.java - 116 labelled assertions
 
 > The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the
 > game's own window (ui/BorrowScreen, ui/BorrowTicket).
@@ -3814,62 +3814,78 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L775 ...and the release applies the peg drawn
 - **L777 13. a reform under a held press refuses what was drawn in the old money**
 - **L787 15. the press sweep: every money control held across a reform - the mouse alone, Space under the hand, an arrow and Space, the other butt...**
-  - L900 fixture: a line the treasury can buy back
-  - L905 fixture: a line left to buy back for
-  - L911 fixture:
-  - L912 ...its release buys nothing back in the old money
-  - L913 ...and the inbox says the money was reformed
-  - L920 fixture: a security on the fund's ticket at its review,
-  - L923 fixture: the fund's Place it held down while a reform landed
-  - L924 ...its release places no order in the old money
-  - L925 ...and the inbox says the money was reformed
-  - L929 fixture: pressed in the money it was drawn in, Place it places its order
-  - L936 fixture: the peg's devalue step held down while a reform landed
-  - L937 ...its release stages no peg in the old money
-  - L940 fixture: pressed in the money it was drawn in, the step stages the peg
-  - L943 fixture: a line left to buy back for the focused box
-  - L946 fixture: the buyback's face typed in its box, and the box focused
-  - L950 fixture: a reform landed with the box focused
-  - L951 the focused box is let go: it holds none of the old digits, as the quote
-  - L966 fixture: Borrow's \"a month's spending\" pressed in the money it was drawn in asks it (
-  - L970 fixture: the preset held down while a reform landed
-  - L971 ...its release asks nothing in the old money (
-  - L972 ...and the inbox says the money was reformed
-  - L977 fixture: a security the fund can buy
-  - L982 fixture: \"by amount\" pressed in the money it was drawn in turns 10 units into their price (
-  - L986 fixture: \"by amount\" held down while a reform landed
-  - L987 ...its release puts back no sum in the old money (
-  - L988 ...and the inbox says the money was reformed
-  - L995 fixture: with no free cash in the fund, \"Pay in\" carries the shortfall to the transfer (
-  - L999 fixture: \"Pay in\" held down while a reform landed
-  - L1000 ...its release carries no shortfall in the old money (
-  - L1001 ...and the inbox says the money was reformed
-  - L1009 fixture: the reserves sold, the vault offers a step to cover
-  - L1012 fixture: the step pressed in the money it was drawn in opens the exchange at its sum (
-  - L1016 fixture: the vault's step held down while a reform landed
-  - L1017 ...its release opens the exchange at no sum in the old money (
-  - L1018 ...and the inbox says the money was reformed
-  - L1023 fixture: an order at its review
-  - L1029 fixture: a reform landed with the order at its review
-  - L1030 a reform clears the reviewed order's amount and its review
-  - L1034 fixture: an order at its review with no amount says \"Choose an amount\" (
-  - L1035 ...and the press chooses one without reviewing it (
-  - L1037 ...so the next press reviews the order and places nothing
-  - L1046 fixture: the wage floor's dial held while a reform landed, the page drawn again under the hand
-  - L1048 ...its release stages no floor in the old money
-  - L1049 ...and its thumb, dragged on after the reform, stands where the new money draws it
-  - L1372 the Issue held while the page is drawn again with a hundred staged: fixture, its button drawn again in place
-  - L1374 ...and the release issues the ten it was pressed for (
-  - L1385 a key pressed on the Issue and let go after the focus moved on leaves no press: the click issues the hundred staged since (
-  - L1460 a digit key held in Borrow's box: fixture, a reform landed under it
-  - L1461 ...its repeats type nothing into the box drawn again (
-  - L1462 ...and the inbox says the money was reformed
-  - L1481 End held on Policy's wage floor dial: fixture, a reform landed under it
-  - L1482 ...the inbox said so as the reform was drawn, the key still down
-  - L1483 ...its release stages no floor in the old money
-  - L1486 ...and the dial's next drag stages a floor
-  - L1492 fixture: no floor staged
-  - L1495 Policy's wage floor dial clicked with the other button alone on its track moves no thumb and stages nothing (
+- **L791 17. the watch: an input that moves money without passing the gate is set down, none of the above did; the one line counts a staged rate; ...**
+  - L806 no press, key or action in sections 1 to 16 moved the city's money without passing the gate (
+  - L809 fixture: an action that moves the cash bare is set down (
+  - L811 ...and one that pays the fund in through the gate, in its gesture's epoch, is not (
+  - L824 fixture: the reform's Issue on show, the policy rate staged beside it
+  - L829 the reform's Issue pressed with the policy rate staged: the money reformed (
+  - L830 ...the staged rate went with it, and the inbox's one line says so
+  - L839 fixture: the fund's worth across a month a reform landed in, its words moved
+  - L840 ...the page shows the worth in the new money at once, not the old figure a count would start from (
+  - L850 fixture: the other button put down off the controls, its release never reaching the window
+  - L859 ...the money reformed, a fresh press on Borrow's button borrows in the new money (refusals
+  - L867 fixture: a key down on the page as the game lost the focus to another program, and the focus back
+  - L872 ...the money reformed, the key pressed afresh begins in the new money (epoch
+  - L884 fixture: another city's window made since, its money's epoch apart from this one's (
+  - L895 ...this city's page drawn and an amount typed into it, the next draw keeps it (asked
+  - L1018 fixture: a line the treasury can buy back
+  - L1023 fixture: a line left to buy back for
+  - L1029 fixture:
+  - L1030 ...its release buys nothing back in the old money
+  - L1031 ...and the inbox says the money was reformed
+  - L1038 fixture: a security on the fund's ticket at its review,
+  - L1041 fixture: the fund's Place it held down while a reform landed
+  - L1042 ...its release places no order in the old money
+  - L1043 ...and the inbox says the money was reformed
+  - L1047 fixture: pressed in the money it was drawn in, Place it places its order
+  - L1054 fixture: the peg's devalue step held down while a reform landed
+  - L1055 ...its release stages no peg in the old money
+  - L1058 fixture: pressed in the money it was drawn in, the step stages the peg
+  - L1061 fixture: a line left to buy back for the focused box
+  - L1064 fixture: the buyback's face typed in its box, and the box focused
+  - L1068 fixture: a reform landed with the box focused
+  - L1069 the focused box is let go: it holds none of the old digits, as the quote
+  - L1084 fixture: Borrow's \"a month's spending\" pressed in the money it was drawn in asks it (
+  - L1088 fixture: the preset held down while a reform landed
+  - L1089 ...its release asks nothing in the old money (
+  - L1090 ...and the inbox says the money was reformed
+  - L1095 fixture: a security the fund can buy
+  - L1100 fixture: \"by amount\" pressed in the money it was drawn in turns 10 units into their price (
+  - L1104 fixture: \"by amount\" held down while a reform landed
+  - L1105 ...its release puts back no sum in the old money (
+  - L1106 ...and the inbox says the money was reformed
+  - L1113 fixture: with no free cash in the fund, \"Pay in\" carries the shortfall to the transfer (
+  - L1117 fixture: \"Pay in\" held down while a reform landed
+  - L1118 ...its release carries no shortfall in the old money (
+  - L1119 ...and the inbox says the money was reformed
+  - L1127 fixture: the reserves sold, the vault offers a step to cover
+  - L1130 fixture: the step pressed in the money it was drawn in opens the exchange at its sum (
+  - L1134 fixture: the vault's step held down while a reform landed
+  - L1135 ...its release opens the exchange at no sum in the old money (
+  - L1136 ...and the inbox says the money was reformed
+  - L1141 fixture: an order at its review
+  - L1147 fixture: a reform landed with the order at its review
+  - L1148 a reform clears the reviewed order's amount and its review
+  - L1152 fixture: an order at its review with no amount says \"Choose an amount\" (
+  - L1153 ...and the press chooses one without reviewing it (
+  - L1155 ...so the next press reviews the order and places nothing
+  - L1164 fixture: the wage floor's dial held while a reform landed, the page drawn again under the hand
+  - L1166 ...its release stages no floor in the old money
+  - L1167 ...and its thumb, dragged on after the reform, stands where the new money draws it
+  - L1424 fixture: the sweep holds each control that hears the other button (
+  - L1499 the Issue held while the page is drawn again with a hundred staged: fixture, its button drawn again in place
+  - L1501 ...and the release issues the ten it was pressed for (
+  - L1512 a key pressed on the Issue and let go after the focus moved on leaves no press: the click issues the hundred staged since (
+  - L1590 a digit key held in Borrow's box: fixture, a reform landed under it
+  - L1591 ...its repeats type nothing into the box drawn again (
+  - L1592 ...and the inbox says the money was reformed
+  - L1611 End held on Policy's wage floor dial: fixture, a reform landed under it
+  - L1612 ...the inbox said so as the reform was drawn, the key still down
+  - L1613 ...its release stages no floor in the old money
+  - L1616 ...and the dial's next drag stages a floor
+  - L1622 fixture: no floor staged
+  - L1625 Policy's wage floor dial clicked with the other button alone on its track moves no thumb and stages nothing (
 
 ## BrandingCheck.java - 13 labelled assertions
 
@@ -18064,7 +18080,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1226 ...the fund's other buys on it counted apart, the order waiting and the rule's bid, as a share of the company
   - L1228 ...and the rule's bid makes way for as much of the order as it would otherwise take
 
-## FundingPageCheck.java - 9 labelled assertions
+## FundingPageCheck.java - 10 labelled assertions
 
 > The two funding pages are wired to the model behind them: Build's page and the land office's, in the game's own window
 > (ui/BuildScreen, ui/LandScreen; ui/FundingBench).
@@ -18081,23 +18097,24 @@ _(this harness does not label its checks through a helper - it prints its findin
 > ...
 
 - **L113 FundingPageCheck: the two funding pages are wired to GapFunding (UX16)**
-- **L354 1. the press opens today's page: today's terms, the old page's quotes, nothing booked**
-  - L355 fp-today
-- **L388 2. the dropdown: each term picked quotes its card at that term, and the pick is kept**
-  - L389 fp-pick
-- **L476 3. each card's button books exactly its card's quote, at a term off the default, and places the order**
-- **L520 4. the overdraft: the card is the model's, its button books what it adds, and held it books nothing**
-  - L521 fp-overdraft
-  - L554 fp-overdraft-short
-- **L588 5. only what the cash covers: exactly what the model says it covers, nothing borrowed**
-- **L704 6. \"more ways to borrow\": the borrow screen's ask is GapFunding's, for the page's gap and the bond's term**
-  - L705 fp-more
-- **L747 7. the months after each press close in the money audit**
-  - L748 the month after closes in the money audit:
-  - L757 fixture:
-- **L771 8. a press drawn before a reform and let go after it issues nothing and places nothing; More ways carries no ask**
-  - L821 fp-reform-more
-  - L1007 fp-sweep-more
+- **L362 1. the press opens today's page: today's terms, the old page's quotes, nothing booked**
+  - L363 fp-today
+- **L396 2. the dropdown: each term picked quotes its card at that term, and the pick is kept**
+  - L397 fp-pick
+- **L484 3. each card's button books exactly its card's quote, at a term off the default, and places the order**
+- **L528 4. the overdraft: the card is the model's, its button books what it adds, and held it books nothing**
+  - L529 fp-overdraft
+  - L562 fp-overdraft-short
+- **L596 5. only what the cash covers: exactly what the model says it covers, nothing borrowed**
+- **L712 6. \"more ways to borrow\": the borrow screen's ask is GapFunding's, for the page's gap and the bond's term**
+  - L713 fp-more
+- **L755 7. the months after each press close in the money audit**
+  - L756 the month after closes in the money audit:
+  - L765 fixture:
+- **L779 8. a press drawn before a reform and let go after it issues nothing and places nothing; More ways carries no ask**
+  - L829 fp-reform-more
+  - L1050 fp-sweep-more
+  - L1059 no press, key or action so far moved the city's money without passing the gate (
 
 ## GapFundingCheck.java - 66 labelled assertions
 
@@ -34229,7 +34246,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L3060 what the fit is worth: with a figure of
   - L3063 a nation's page: its goods table, in the panel, has no column narrower than its widest figure either
 
-## MoneyReformCheck.java - 134 labelled assertions
+## MoneyReformCheck.java - 140 labelled assertions
 
 > The moneys reforming themselves (CUR1, MoneyReform): the rule, the units and
 > how often it fires on the real world, without a city. The city's half, that
@@ -34245,158 +34262,164 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      founding, at DATE_AT and past it at a date, at EARLY_AT between them;
 > ...
 
-- **L70 1. the dates**
-  - L73 the first date is January, 150 years after the founding's
-  - L76 ...for the 1900 city, January 2050
-  - L77 the month before it and the month after are not dates
-  - L79 the founding itself is not a date
-  - L80 the second date is 300 years on
-  - L83 four dates in 600 years
-  - L84 the next date after the founding is the first
-  - L85 ...after the month before it, the first; after it, the second
-- **L88 2. the count**
-  - L91 just under the date's threshold, nothing
-  - L92 at it, one zero
-  - L93 fifty times (the default city's prices at year 150), one
-  - L94 a hundred times, two
-  - L95 27,300 times (Random's worst at 150 years), four
-  - L96 a figure that is not one, nothing
-  - L98 prices that fell, nothing: a unit is never multiplied up
-  - L99 between the dates, just under the early threshold, nothing
-  - L100 ...and at it, all three zeros
-  - L108 at a date, the dollar up fifty times drops one zero
-  - L109 ...a money up nine times keeps its unit
-  - L110 ...a money up 27,300 times drops four in one step
-  - L111 ...and the record names the city's zeros and each money's
-  - L118 after it every money stands between one and ten times its founding
-  - L123 between dates, the dollar at 450 in its new unit waits
-  - L124 ...and the money past a thousand in its new unit drops early: 5,460 times, three more
-  - L126 a month where nothing drops leaves no record
-- **L129 3. off**
-  - L132 a new city has it on
-  - L134 off, a date drops nothing and records nothing
-- **L137 4. shown and typed**
-  - L142 the dollar's rate to itself stays one
-  - L143 a yen holding reads the same in US dollars
-  - L145 ...and in the city's money
-  - L147 a dollar holding reads the same in the city's money
-  - L149 a rate to the dollar and the dollars a unit are inverses
-  - L150 the yen's rate moves by the dollar's unit over its own
-  - L151 a typed dollar figure is the shown one undone
-  - L152 ...a typed yen figure
-  - L153 ...a typed rate in the city's money a dollar
-  - L154 ...and a typed rate in the city's money a yen
-- **L156 5. the real world**
-- **L159 6. the save**
-  - L163 the zeros come back
-  - L164 ...and the switch
-  - L166 a save from before it: on, every money in founding units
-  - L171 ...and a zero or a negative count is no unit
-- **L173 7. a page says today's units**
-- **L200 a page says today's units: the vault's page after the dollar drops two zeros**
-  - L212 fixture: the founded city has a vault in US$ and a rate
-  - L214 fixture: the dollar dropped two zeros
-  - L216 the vault in US$ is the model's over a hundred
-  - L217 ...the city's money a US$ a hundred times more
-  - L218 ...the vault in the city's money as it was
-  - L219 ...and on the page, the city's money is still US$ times the rate
-  - L220 the model's vault did not move
-  - L226 ...and every row's US$ is the model's over a hundred, its city money as it was
-  - L228 the land office's price in its parts: the founding's dollars in today's, the US index a ratio as it was (REV-CUR1 delta 2, 6)
-- **L237 the year book: a nation's rate moves when the dollar alone drops zeros, and the US price level never**
-  - L240 fixture: the dollar alone dropped two zeros
-  - L243 a nation's money to the dollar is a hundred times the founding's figure
-  - L244 the US price level is the same ratio
-  - L245 ...and the market's gap to fair and the months of cover are not moneys
-  - L247 ...while the dollars themselves are a hundredth
-- **L256 a rate in the history keeps its figures at any size, and never records as nought**
-  - L259 from a tenth up a rate is kept to four places, as before, to the bit
-  - L261 a rate of a few hundred-thousandths keeps its four figures, not nought
-  - L262 ...and a few hundredths keeps four figures, not two
-  - L263 the city's own rate on the founding grid, after a reform by a million, is its founding figure over the unit
-  - L265 ...and a rate of nought stays nought, a figure that is not a number is kept as nought
-- **L275 the playtest's floors and audit cents are founding money in every unit**
-  - L289 the households' chain flags a gap of ten founding cents at the founding unit
-  - L290 ...and the same real gap after a reform by a thousand
-  - L293 the playtest's minimum borrowing is the founding's sum in today's unit
-- **L303 the reform's own sites, each on a line of its own**
-  - L315 fixture: the floor under the smallest issue binds in the founded city
-  - L323 fixture: an action drawn in this money runs
-  - L324 fixture: the reform by a hundred goes through
-  - L325 the treasury's advances are a hundredth, which the port's freight reads
-  - L326 the smallest issue is the founding's floor in today's unit
-  - L327 ...and a burial's month of saving, so the same households afford it
-  - L328 the shed's points of capacity are points, and stay
-  - L329 the month's subsidy to a sector is a hundredth, as the accounts' total beside it
-  - L330 ...and the city's share of the repairs, as the budget's line
-  - L331 the auctions' faces sold and asked are a hundredth, so a later sale adds one money
-  - L332 ...and the last sale's, its yields as they were
-  - L337 an action drawn before the reform is refused, twice, and nothing is done
-  - L338 ...the inbox says to enter it again, in one notice
-  - L339 ...and one drawn after it runs
-  - L342 fixture: the dollar dropped two zeros
-  - L347 fixture: the loan abroad is quoted
-  - L356 a loan abroad is written in today's dollars, as its receipt is:
-- **L366 the playtest's own sites, each on a line of its own**
-  - L375 fixture: the reform by a thousand goes through
-  - L377 fixture: the rate to the dollar is under a flat cent and over the founding's cent in today's unit
-  - L379 a local sum in dollars is at the rate, never at a cent (the build's loan abroad, its quote, the cheap money's ask)
-  - L381 ...and dollars in local money at the rate (the cheap money at home)
-  - L382 the least borrowed for a build or the paving is the founding's in today's unit
-  - L384 ...the forgiven debt the defaults' run notes
-  - L385 ...and the central bank's audit cent
-  - L389 fixture: the rate pinned under the founding's cent in today's unit
-  - L390 a rate under the founding's cent in today's unit converts at the cent: the clamp, dollars
-  - L391 ...and local money
-- **L400 another nation's drop moves no sum the city typed; one of the eight's does**
-  - L401 the eight's zeros are what a sum was typed against, no other money's
-  - L403 ...a drop of another nation's money alone touches none the city deals in
-  - L405 ...one of the eight's does, and the city's own
-  - L420 fixture: another nation's money dropped four zeros
-  - L421 ...and the money's epoch stayed, so a press drawn before it goes through
-  - L422 fixture: the yen dropped four zeros
-  - L423 ...and the epoch rose by one, so a press drawn in the old yen is refused
-- **L430 13. every money-moving call a screen makes takes its sum as a draft: one drawn before a reform moves nothing (REV-CUR1 delta 4)**
-  - L431 a draft's step keeps the older epoch of the two; a step from nothing takes its own; a step of nothing keeps the draft's
-  - L433 ...and a draft stepped down to nothing is none
-  - L481 fixture: the reform raised the money's epoch
-  - L482 current() refuses a sum drawn in the old money
-  - L483 ...passes one drawn now, and nothing, which is nothing in every money
-  - L484 ...and the inbox says the money was reformed
-  - L485 the fund's pay in and draw out of an old sum move nothing (
-  - L486 ...nor do its share, bond and loan orders go in
-  - L487 the vault buys and sells nothing for an old sum (
-  - L488 Borrow's issue of an old sum books nothing, and says why
-  - L489 ...nor of today's money for another sum than its ask was quoted for (REV-CUR1 delta 5, 7)
-  - L490 ...nor of a draft cleared to nothing under an ask of a thousand
-  - L491 fixture: the same ask with its own sum, drawn now, is booked
-  - L492 the funding quote struck before the reform issues nothing
-  - L493 ...and the pair (issue, then build or buy) runs neither
-  - L494 ...and none of it moved the cash, the fund, the debt, the reserves or the orders
-  - L495 fixture: a line the treasury can buy back
-  - L496 a buyback of an old face takes nothing back
-  - L497 fixture: the same line, its face asked in today's money, is bought back
-- **L520 14. the bank's offer, the overdraft and the call take the money of their press: one taken before a reform moves nothing (REV-CUR1 delta 6...**
-  - L565 fixture: the bank asks for capital and the treasury is short of it
-  - L566 the offer's Issue and accept on the bond, pressed before the reform, does nothing
-  - L567 ...nor on the bill
-  - L568 ...and the inbox says the money was reformed
-  - L569 the offer's Accept with the cash, pressed before the reform, buys nothing
-  - L570 ...and none of the three moved the cash, the debt or the bank, or took the offer
-  - L571 the overdraft, pressed before the reform, orders nothing (
-  - L572 fixture: a line callable now
-  - L573 Call it, pressed before the reform, pays nothing (
-  - L574 fixture: pressed in today's money, the offer's Issue and accept runs, on the bond
-  - L575 fixture: ...on the bill
-  - L576 fixture: ...with the cash
-  - L577 fixture: ...the overdraft orders
-  - L578 fixture: ...and the call pays (
-- **L585 the twins' window: every month the playtest holds is flagged when they part**
-  - L593 fixture: the same city in both units parts in no month
-  - L596 twins parted by twice the billionth in the year's last month are flagged there, m
-  - L600 ...and by one person in the date's month, there
-- **L605 on the real world: how often, and every money under ten times its founding after a date**
-  - L655 Historical: the Zimbabwe dollar's hyperinflation reforms it early, as Zimbabwe did (2006, 2008, 2009)
+- **L72 1. the dates**
+  - L75 the first date is January, 150 years after the founding's
+  - L78 ...for the 1900 city, January 2050
+  - L79 the month before it and the month after are not dates
+  - L81 the founding itself is not a date
+  - L82 the second date is 300 years on
+  - L85 four dates in 600 years
+  - L86 the next date after the founding is the first
+  - L87 ...after the month before it, the first; after it, the second
+- **L90 2. the count**
+  - L93 just under the date's threshold, nothing
+  - L94 at it, one zero
+  - L95 fifty times (the default city's prices at year 150), one
+  - L96 a hundred times, two
+  - L97 27,300 times (Random's worst at 150 years), four
+  - L98 a figure that is not one, nothing
+  - L100 prices that fell, nothing: a unit is never multiplied up
+  - L101 between the dates, just under the early threshold, nothing
+  - L102 ...and at it, all three zeros
+  - L110 at a date, the dollar up fifty times drops one zero
+  - L111 ...a money up nine times keeps its unit
+  - L112 ...a money up 27,300 times drops four in one step
+  - L113 ...and the record names the city's zeros and each money's
+  - L120 after it every money stands between one and ten times its founding
+  - L125 between dates, the dollar at 450 in its new unit waits
+  - L126 ...and the money past a thousand in its new unit drops early: 5,460 times, three more
+  - L128 a month where nothing drops leaves no record
+- **L131 3. off**
+  - L134 a new city has it on
+  - L136 off, a date drops nothing and records nothing
+- **L139 4. shown and typed**
+  - L144 the dollar's rate to itself stays one
+  - L145 a yen holding reads the same in US dollars
+  - L147 ...and in the city's money
+  - L149 a dollar holding reads the same in the city's money
+  - L151 a rate to the dollar and the dollars a unit are inverses
+  - L152 the yen's rate moves by the dollar's unit over its own
+  - L153 a typed dollar figure is the shown one undone
+  - L154 ...a typed yen figure
+  - L155 ...a typed rate in the city's money a dollar
+  - L156 ...and a typed rate in the city's money a yen
+- **L158 5. the real world**
+- **L161 6. the save**
+  - L165 the zeros come back
+  - L166 ...and the switch
+  - L168 a save from before it: on, every money in founding units
+  - L173 ...and a zero or a negative count is no unit
+- **L175 7. a page says today's units**
+- **L203 a page says today's units: the vault's page after the dollar drops two zeros**
+  - L215 fixture: the founded city has a vault in US$ and a rate
+  - L217 fixture: the dollar dropped two zeros
+  - L219 the vault in US$ is the model's over a hundred
+  - L220 ...the city's money a US$ a hundred times more
+  - L221 ...the vault in the city's money as it was
+  - L222 ...and on the page, the city's money is still US$ times the rate
+  - L223 the model's vault did not move
+  - L229 ...and every row's US$ is the model's over a hundred, its city money as it was
+  - L231 the land office's price in its parts: the founding's dollars in today's, the US index a ratio as it was (REV-CUR1 delta 2, 6)
+- **L240 the year book: a nation's rate moves when the dollar alone drops zeros, and the US price level never**
+  - L243 fixture: the dollar alone dropped two zeros
+  - L246 a nation's money to the dollar is a hundred times the founding's figure
+  - L247 the US price level is the same ratio
+  - L248 ...and the market's gap to fair and the months of cover are not moneys
+  - L250 ...while the dollars themselves are a hundredth
+- **L259 a rate in the history keeps its figures at any size, and never records as nought**
+  - L262 from a tenth up a rate is kept to four places, as before, to the bit
+  - L264 a rate of a few hundred-thousandths keeps its four figures, not nought
+  - L265 ...and a few hundredths keeps four figures, not two
+  - L266 the city's own rate on the founding grid, after a reform by a million, is its founding figure over the unit
+  - L268 ...and a rate of nought stays nought, a figure that is not a number is kept as nought
+- **L278 the playtest's floors and audit cents are founding money in every unit**
+  - L292 the households' chain flags a gap of ten founding cents at the founding unit
+  - L293 ...and the same real gap after a reform by a thousand
+  - L296 the playtest's minimum borrowing is the founding's sum in today's unit
+- **L306 the reform's own sites, each on a line of its own**
+  - L318 fixture: the floor under the smallest issue binds in the founded city
+  - L326 fixture: an action drawn in this money runs
+  - L327 fixture: the reform by a hundred goes through
+  - L328 the treasury's advances are a hundredth, which the port's freight reads
+  - L329 the smallest issue is the founding's floor in today's unit
+  - L330 ...and a burial's month of saving, so the same households afford it
+  - L331 the shed's points of capacity are points, and stay
+  - L332 the month's subsidy to a sector is a hundredth, as the accounts' total beside it
+  - L333 ...and the city's share of the repairs, as the budget's line
+  - L334 the auctions' faces sold and asked are a hundredth, so a later sale adds one money
+  - L335 ...and the last sale's, its yields as they were
+  - L340 an action drawn before the reform is refused, twice, and nothing is done
+  - L341 ...the inbox says to enter it again, in one notice
+  - L342 ...and one drawn after it runs
+  - L345 fixture: the dollar dropped two zeros
+  - L350 fixture: the loan abroad is quoted
+  - L359 a loan abroad is written in today's dollars, as its receipt is:
+- **L369 the playtest's own sites, each on a line of its own**
+  - L378 fixture: the reform by a thousand goes through
+  - L380 fixture: the rate to the dollar is under a flat cent and over the founding's cent in today's unit
+  - L382 a local sum in dollars is at the rate, never at a cent (the build's loan abroad, its quote, the cheap money's ask)
+  - L384 ...and dollars in local money at the rate (the cheap money at home)
+  - L385 the least borrowed for a build or the paving is the founding's in today's unit
+  - L387 ...the forgiven debt the defaults' run notes
+  - L388 ...and the central bank's audit cent
+  - L392 fixture: the rate pinned under the founding's cent in today's unit
+  - L393 a rate under the founding's cent in today's unit converts at the cent: the clamp, dollars
+  - L394 ...and local money
+- **L403 another nation's drop moves no sum the city typed; one of the eight's does**
+  - L404 the eight's zeros are what a sum was typed against, no other money's
+  - L406 ...a drop of another nation's money alone touches none the city deals in
+  - L408 ...one of the eight's does, and the city's own
+  - L423 fixture: another nation's money dropped four zeros
+  - L424 ...and the money's epoch stayed, so a press drawn before it goes through
+  - L425 fixture: the yen dropped four zeros
+  - L426 ...and the epoch rose by one, so a press drawn in the old yen is refused
+- **L433 13. every money-moving call a screen makes takes its sum as a draft: one drawn before a reform moves nothing (REV-CUR1 delta 4)**
+  - L434 a draft's step keeps the older epoch of the two; a step from nothing takes its own; a step of nothing keeps the draft's
+  - L436 ...and a draft stepped down to nothing is none
+  - L484 fixture: the reform raised the money's epoch
+  - L485 current() refuses a sum drawn in the old money
+  - L486 ...passes one drawn now, and nothing, which is nothing in every money
+  - L487 ...and the inbox says the money was reformed
+  - L488 the fund's pay in and draw out of an old sum move nothing (
+  - L489 ...nor do its share, bond and loan orders go in
+  - L490 the vault buys and sells nothing for an old sum (
+  - L491 Borrow's issue of an old sum books nothing, and says why
+  - L492 ...nor of today's money for another sum than its ask was quoted for (REV-CUR1 delta 5, 7)
+  - L493 ...nor of a draft cleared to nothing under an ask of a thousand
+  - L494 fixture: the same ask with its own sum, drawn now, is booked
+  - L495 the funding quote struck before the reform issues nothing
+  - L496 ...and the pair (issue, then build or buy) runs neither
+  - L497 ...and none of it moved the cash, the fund, the debt, the reserves or the orders
+  - L498 fixture: a line the treasury can buy back
+  - L499 a buyback of an old face takes nothing back
+  - L500 fixture: the same line, its face asked in today's money, is bought back
+- **L523 14. the bank's offer, the overdraft and the call take the money of their press: one taken before a reform moves nothing (REV-CUR1 delta 6...**
+  - L568 fixture: the bank asks for capital and the treasury is short of it
+  - L569 the offer's Issue and accept on the bond, pressed before the reform, does nothing
+  - L570 ...nor on the bill
+  - L571 ...and the inbox says the money was reformed
+  - L572 the offer's Accept with the cash, pressed before the reform, buys nothing
+  - L573 ...and none of the three moved the cash, the debt or the bank, or took the offer
+  - L574 the overdraft, pressed before the reform, orders nothing (
+  - L575 fixture: a line callable now
+  - L576 Call it, pressed before the reform, pays nothing (
+  - L577 fixture: pressed in today's money, the offer's Issue and accept runs, on the bond
+  - L578 fixture: ...on the bill
+  - L579 fixture: ...with the cash
+  - L580 fixture: ...the overdraft orders
+  - L581 fixture: ...and the call pays (
+  - L603 the registry holds every call the review named (
+  - L610 every Gated call is public and takes the epoch, or its sums as drafts (
+  - L628 fixture: the interface's class files are read (
+  - L629 no screen calls a gated name in its bare form (
+  - L664 each of the
+  - L666 ...and the inbox says the money was reformed, in one notice for them all, a month on too
+- **L776 the twins' window: every month the playtest holds is flagged when they part**
+  - L784 fixture: the same city in both units parts in no month
+  - L787 twins parted by twice the billionth in the year's last month are flagged there, m
+  - L791 ...and by one person in the date's month, there
+- **L796 on the real world: how often, and every money under ten times its founding after a date**
+  - L846 Historical: the Zimbabwe dollar's hyperinflation reforms it early, as Zimbabwe did (2006, 2008, 2009)
 
 ## MoneySignCheck.java - 70 labelled assertions
 

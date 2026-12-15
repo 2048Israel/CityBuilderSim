@@ -1,4 +1,4 @@
-# FundingBench.java - 500 lines · 63 methods · 0 constants · interface
+# FundingBench.java - 522 lines · 65 methods · 0 constants · interface
 
 `ham/citybuildersim/ui/FundingBench.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > its card shows. This is FrameBench's window with the pages' own handles: what each screen computes for a card (BuildScreen.runOffers(),
 > LandScreen.offers() and cardOffers()), where it opens (placeRun(), buyOrFund()), the terms it holds, and the words of the sheet.
 
-**Uses:** [FrameBench](FrameBench.md) (16), [GapFunding](GapFunding.md) (11), [BuildingsTemplate](BuildingsTemplate.md) (10), [Pieces](Pieces.md) (9), [BorrowBench](BorrowBench.md) (9), [PagePictures](PagePictures.md) (7), [BuildScreen](BuildScreen.md) (4), [LandScreen](LandScreen.md) (4), [BuildAdvice](BuildAdvice.md) (3), [DebtQuote](DebtQuote.md) (2), [Money](Money.md) (2), [UserInterface](UserInterface.md) (1), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [BuildingType](BuildingType.md) (1), [Auction](Auction.md) (1), [MapView](MapView.md) (1), [MapFrame](MapFrame.md) (1), [Borrowing](Borrowing.md) (1)
+**Uses:** [BorrowBench](BorrowBench.md) (18), [FrameBench](FrameBench.md) (16), [GapFunding](GapFunding.md) (11), [BuildingsTemplate](BuildingsTemplate.md) (11), [Pieces](Pieces.md) (9), [PagePictures](PagePictures.md) (7), [BuildScreen](BuildScreen.md) (4), [BuildAdvice](BuildAdvice.md) (4), [LandScreen](LandScreen.md) (4), [DebtQuote](DebtQuote.md) (2), [Money](Money.md) (2), [UserInterface](UserInterface.md) (1), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [BuildingType](BuildingType.md) (1), [Auction](Auction.md) (1), [MapView](MapView.md) (1), [MapFrame](MapFrame.md) (1), [Borrowing](Borrowing.md) (1)
 
 **Used by (2):** [FundingPageCheck](FundingPageCheck.md), [SoundCheck](SoundCheck.md)
 
@@ -20,12 +20,12 @@
 |---:|---|
 | 74 | · the city, changed by the model's own hand |
 | 96 | · Build's page |
-| 145 | · the land office's page |
-| 179 | · what is on show |
-| 223 | · the hand |
-| 284 | · a press drawn before a reform (REV-CUR1 delta 4, 1 and 2) |
-| 330 | · a press held across a reform, and the map's own controls (REV-CUR1 delta 5) |
-| 480 | · Finances' Borrow page |
+| 153 | · the land office's page |
+| 187 | · what is on show |
+| 231 | · the hand |
+| 292 | · a press drawn before a reform (REV-CUR1 delta 4, 1 and 2) |
+| 338 | · a press held across a reform, and the map's own controls (REV-CUR1 delta 5) |
+| 502 | · Finances' Borrow page |
 
 ## Enum constants
 
@@ -47,7 +47,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 34 | 467 | **type** `public final class FundingBench` | The two funding pages in the game's own window, for FundingPageCheck (UX16): Build's page, which every short run opens, and the land office's, which every short purchase does - read as the player reads them (the words... |
+| 34 | 489 | **type** `public final class FundingBench` | The two funding pages in the game's own window, for FundingPageCheck (UX16): Build's page, which every short run opens, and the land office's, which every short purchase does - read as the player reads them (the words... |
 | 37 | 1 | **type** `public enum Press` | The buttons a funding page carries, in the order they stand on it: the bond's card, the bill's, the overdraft's, and "only what the cash covers". |
 | 40 | 1 | **type** `public record Card(GapFunding.Way way, int term, String name, DebtQuote quote, String rate, String ending, ...` | One paper card as its screen computes it: its way and term, its name, quote, rate line, ending and the button's words. |
 | 43 | 1 | **type** `public record Look(String main, String sub, boolean held)` | One action button as it stands on the page: its words, the line under them, and whether it is held (no press does anything). |
@@ -65,93 +65,95 @@
 | 91 | 1 | `public void redraw() throws Exception` | The page on show drawn again, as the clock does after a month. |
 | 94 | 1 | `public String screen() throws Exception` | The screen on show (UserInterface.currentScreen). |
 
-### Build's page (lines 96-144)
+### Build's page (lines 96-152)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 99 | 4 | `private static BuildScreen.RunFrom from(BuildingsTemplate t, boolean cards)` | Where a run of this building is placed from, as its card's Build places it (`cards`) or as the order bar and the console do (not). |
 | 105 | 5 | `public boolean place(Map<BuildingsTemplate, Long> run, BuildingsTemplate first, boolean cards) throws Exception` | A run placed as a press places it (BuildScreen.placeRun()): short, the funding page opens at today's terms and nothing is placed; true when every order was. |
-| 112 | 1 | `public void order(String name, long n) throws Exception` | The count typed on a building's card (BuildScreen.orderQty), as the player's stepper leaves it. |
-| 115 | 1 | `public long ordered(String name) throws Exception` | ...what it is now: 0 for none. |
-| 118 | 9 | `public List<Card> buildCards(Map<BuildingsTemplate, Long> run, BuildingsTemplate first) throws Exception` | The two paper cards the page offers for the run, as the screen computes them now (BuildScreen.runOffers()): the bond's first, then the bill's. |
-| 129 | 1 | `public GapFunding.Quote buildOverdraft(Map<BuildingsTemplate, Long> run) throws Exception` | The overdraft card's quote, as the screen computes it (BuildScreen.runOverdraft()). |
-| 132 | 3 | `public String coveredWords(Map<BuildingsTemplate, Long> run, Map<BuildingsTemplate, Long> covered) throws Exception` | What "only what the cash covers" says for the run cut to `covered` (BuildScreen.coveredWords()). |
-| 137 | 1 | `public Auction.Cap buildCap() throws Exception` | The cap the page's previews are quoted at (BuildScreen.fundingCap()). |
-| 140 | 1 | `public int[] buildTerms() throws Exception` | The terms the page holds: the bill's months and the bond's years. |
-| 143 | 1 | `public GapFunding.Way buildOpen() throws Exception` | Which paper card's dropdown is unfolded on Build's page; null for neither. |
+| 112 | 6 | `public void buildIdle(BuildingsTemplate t) throws Exception` | Build's page of `t`'s category with no card picked: its foot says what limits a build, and offers the best plot ("Buy the best: ...", BuildScreen.idle()). |
+| 120 | 1 | `public void order(String name, long n) throws Exception` | The count typed on a building's card (BuildScreen.orderQty), as the player's stepper leaves it. |
+| 123 | 1 | `public long ordered(String name) throws Exception` | ...what it is now: 0 for none. |
+| 126 | 9 | `public List<Card> buildCards(Map<BuildingsTemplate, Long> run, BuildingsTemplate first) throws Exception` | The two paper cards the page offers for the run, as the screen computes them now (BuildScreen.runOffers()): the bond's first, then the bill's. |
+| 137 | 1 | `public GapFunding.Quote buildOverdraft(Map<BuildingsTemplate, Long> run) throws Exception` | The overdraft card's quote, as the screen computes it (BuildScreen.runOverdraft()). |
+| 140 | 3 | `public String coveredWords(Map<BuildingsTemplate, Long> run, Map<BuildingsTemplate, Long> covered) throws Exception` | What "only what the cash covers" says for the run cut to `covered` (BuildScreen.coveredWords()). |
+| 145 | 1 | `public Auction.Cap buildCap() throws Exception` | The cap the page's previews are quoted at (BuildScreen.fundingCap()). |
+| 148 | 1 | `public int[] buildTerms() throws Exception` | The terms the page holds: the bill's months and the bond's years. |
+| 151 | 1 | `public GapFunding.Way buildOpen() throws Exception` | Which paper card's dropdown is unfolded on Build's page; null for neither. |
 
-### the land office's page (lines 145-178)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 148 | 6 | `public void openLand(List<Integer> ids) throws Exception` | The plots bought as the map's card's Buy buys them (LandScreen.buyOrFund()), from the land office: short, the funding page opens at today's terms and nothing is bought. |
-| 156 | 1 | `public List<Card> landCards(List<Integer> ids) throws Exception` | The loans the funding page offers for the plots, as the screen computes them now (LandScreen.offers()): the bond's first, then the bill's. |
-| 159 | 1 | `public List<Card> mapCards(List<Integer> ids) throws Exception` | The loans the map's card offers (LandScreen.cardOffers()): the same two, at today's terms whatever the page's dropdowns say. |
-| 161 | 5 | `private static List<Card> cards(List<LandScreen.Offer> offers)` |  |
-| 168 | 1 | `public GapFunding.Quote landOverdraft(List<Integer> ids) throws Exception` | The overdraft card's quote for the plots, as the screen computes it (LandScreen.overdraft()). |
-| 171 | 1 | `public int[] landTerms() throws Exception` | The terms the land page holds: the bill's months and the bond's years. |
-| 174 | 1 | `public GapFunding.Way landOpen() throws Exception` | Which paper card's dropdown is unfolded on the land page; null for neither. |
-| 177 | 1 | `public List<Integer> landFunding() throws Exception` | The plots whose funding is unfolded on the land office's page (LandScreen.fundingIds); null when none is. |
-
-### what is on show (lines 179-222)
+### the land office's page (lines 153-186)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 182 | 9 | `public List<String> says() throws Exception` | The words on the sheet, in order. |
-| 196 | 11 | `private Node fundingRoot()` | Where the funding's buttons stand: on Build's page the whole sheet, on the land office's the funding block unfolded in the plot's row (UX21 S7b: the office carries the Buy buttons of its rows too, which the funding pa... |
-| 208 | 5 | `private List<Pieces.ActionButton> actionButtons()` |  |
-| 215 | 7 | `public List<Look> buttons() throws Exception` | Every action button on the page, in the order they stand. |
+| 156 | 6 | `public void openLand(List<Integer> ids) throws Exception` | The plots bought as the map's card's Buy buys them (LandScreen.buyOrFund()), from the land office: short, the funding page opens at today's terms and nothing is bought. |
+| 164 | 1 | `public List<Card> landCards(List<Integer> ids) throws Exception` | The loans the funding page offers for the plots, as the screen computes them now (LandScreen.offers()): the bond's first, then the bill's. |
+| 167 | 1 | `public List<Card> mapCards(List<Integer> ids) throws Exception` | The loans the map's card offers (LandScreen.cardOffers()): the same two, at today's terms whatever the page's dropdowns say. |
+| 169 | 5 | `private static List<Card> cards(List<LandScreen.Offer> offers)` |  |
+| 176 | 1 | `public GapFunding.Quote landOverdraft(List<Integer> ids) throws Exception` | The overdraft card's quote for the plots, as the screen computes it (LandScreen.overdraft()). |
+| 179 | 1 | `public int[] landTerms() throws Exception` | The terms the land page holds: the bill's months and the bond's years. |
+| 182 | 1 | `public GapFunding.Way landOpen() throws Exception` | Which paper card's dropdown is unfolded on the land page; null for neither. |
+| 185 | 1 | `public List<Integer> landFunding() throws Exception` | The plots whose funding is unfolded on the land office's page (LandScreen.fundingIds); null when none is. |
 
-### the hand (lines 223-283)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 226 | 10 | `public void press(Press which) throws Exception` | A button pressed as a click presses it: the press and the release through the scene's filters, then the click. |
-| 238 | 13 | `public void door(String says) throws Exception` | What carries these words pressed as the mouse presses it: the node on the sheet that says them and has a hand, or stands on one. |
-| 252 | 7 | `private Button chip(Predicate<String> says)` |  |
-| 261 | 1 | `public static String termWords(GapFunding.Way way, int term)` | The dropdown on this card's chip: its caption, "6 months" or "20 years". |
-| 264 | 8 | `public void unfold(GapFunding.Way way) throws Exception` | The card's term dropdown unfolded, as a press on its chip unfolds it (a press on it folds it again). |
-| 274 | 9 | `public void pick(GapFunding.Way way, int term) throws Exception` | A term picked in the card's dropdown, through the chips the player presses: unfold it, then press the term. |
-
-### a press drawn before a reform (REV-CUR1 delta 4, 1 and 2) (lines 284-329)
+### what is on show (lines 187-230)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 287 | 6 | `public Runnable buildAction(Map<BuildingsTemplate, Long> run, BuildingsTemplate first, GapFunding.Way way) throws Exception` | What Build's card of that way runs when pressed, as the page works it out now (its issue, then the build), for a release later. |
-| 295 | 6 | `public Runnable landAction(List<Integer> ids, GapFunding.Way way, boolean map) throws Exception` | ...the land office's card of that way, or the map's (LandScreen.cardOffers(): what MapView's Buy on a loan runs). |
-| 303 | 6 | `public Runnable landDollarAction(List<Integer> ids, boolean bond) throws Exception` | The land office's dollar bond (or note) paid from the vault, as the page works it out now: what its press runs, or null where it is not offered. |
-| 311 | 15 | `public Runnable doorAction(String says) throws Exception` | What carries these words does when clicked, as drawn now: the handler itself, so a page drawn again before the release does not renew it. |
-| 328 | 1 | `public void letGo(Runnable press) throws Exception` | A press kept from an earlier draw let go now, as the hand lets go of it. |
+| 190 | 9 | `public List<String> says() throws Exception` | The words on the sheet, in order. |
+| 204 | 11 | `private Node fundingRoot()` | Where the funding's buttons stand: on Build's page the whole sheet, on the land office's the funding block unfolded in the plot's row (UX21 S7b: the office carries the Buy buttons of its rows too, which the funding pa... |
+| 216 | 5 | `private List<Pieces.ActionButton> actionButtons()` |  |
+| 223 | 7 | `public List<Look> buttons() throws Exception` | Every action button on the page, in the order they stand. |
 
-### a press held across a reform, and the map's own controls (REV-CUR1 delta 5) (lines 330-479)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 332 | 1 | `private MapView map()` |  |
-| 334 | 1 | `private Node root()` |  |
-| 337 | 5 | `private Node first(Predicate<Node> which)` | The first node on show in the window that answers. |
-| 344 | 4 | `public static Predicate<Node> paper(String...words)` | A live action button whose words carry each of these: a paper card's, as its card says them; the map card's bond, "Issue a" and "and buy". |
-| 350 | 3 | `public static Predicate<Node> chipSays(String start)` | A label with a hand on the map's head or its card whose words start so: "Select every offer", "Fit", "Back to the land office". |
-| 355 | 9 | `private void down(Node n, BorrowBench.Hold way)` | The node pressed as the pointer presses it, the focus to it where it takes focus (else off any box); in KEYS an arrow then pressed and let go at the focus. |
-| 365 | 5 | `private void key(javafx.event.EventType<javafx.scene.input.KeyEvent> type, javafx.scene.input.KeyCode code)` |  |
-| 377 | 35 | `public int[] hold(BorrowBench.Hold way, Predicate<Node> which, Runnable reform) throws Exception` | The first node on show that answers held while `reform` lands (the window drawn again after it, as a month draws it), then let go as holding says: the mouse alone; Space pressed and let go with the hand still down (th... |
-| 414 | 8 | `public Boolean passes(Predicate<Node> which) throws Exception` | The first node on show that answers pressed afresh (BorrowBench.passes()): whether its press, release and click reach it; null where none is on show. |
-| 424 | 12 | `public boolean click(Predicate<Node> which) throws Exception` | The first node on show that answers pressed as a click presses it, in the money it was drawn in: whether one was on show. |
-| 438 | 7 | `public boolean mapTools() throws Exception` | The land office's tools on the map, as its Expand opens them (MapView.expand()): whether they are on. |
-| 447 | 1 | `public boolean onMap() throws Exception` | Whether the land office's tools are on the map. |
-| 450 | 3 | `public List<Integer> mapPicks() throws Exception` | The offers on the map's buy card, none where it is put away. |
-| 455 | 13 | `public List<String> mapPresses(long waitMs) throws Exception` | What the buy card's buttons say, once its fields are read (MWT2: it may first say they are being read). |
-| 470 | 6 | `public double[] mapView() throws Exception` | The map's view on the plane, {x, y, scale}; null on the globe. |
-| 478 | 1 | `public void mapLookAt(double x, double y, double scale) throws Exception` | The map's view put on a point at a scale. |
-
-### Finances' Borrow page (lines 480-500)
+### the hand (lines 231-291)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 483 | 1 | `public String financesPage() throws Exception` | The page Finances shows: its area and page, "Borrow / At home". |
-| 486 | 1 | `public Borrowing.Ask borrowAsk() throws Exception` | The ask the borrow screen holds (BorrowScreen.ask()). |
-| 489 | 3 | `public DebtQuote borrowShown() throws Exception` | The quote the borrow screen showed at its last draw; null for none. |
-| 494 | 1 | `public static String money(double thousands)` | The window's money as the pages write it. |
-| 496 | 1 | `public static String pct2(double rate)` |  |
-| 499 | 1 | `public void shut() throws Exception` | Closes the window: its nodes leave the scene (FrameBench.shut()). |
+| 234 | 10 | `public void press(Press which) throws Exception` | A button pressed as a click presses it: the press and the release through the scene's filters, then the click. |
+| 246 | 13 | `public void door(String says) throws Exception` | What carries these words pressed as the mouse presses it: the node on the sheet that says them and has a hand, or stands on one. |
+| 260 | 7 | `private Button chip(Predicate<String> says)` |  |
+| 269 | 1 | `public static String termWords(GapFunding.Way way, int term)` | The dropdown on this card's chip: its caption, "6 months" or "20 years". |
+| 272 | 8 | `public void unfold(GapFunding.Way way) throws Exception` | The card's term dropdown unfolded, as a press on its chip unfolds it (a press on it folds it again). |
+| 282 | 9 | `public void pick(GapFunding.Way way, int term) throws Exception` | A term picked in the card's dropdown, through the chips the player presses: unfold it, then press the term. |
+
+### a press drawn before a reform (REV-CUR1 delta 4, 1 and 2) (lines 292-337)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 295 | 6 | `public Runnable buildAction(Map<BuildingsTemplate, Long> run, BuildingsTemplate first, GapFunding.Way way) throws Exception` | What Build's card of that way runs when pressed, as the page works it out now (its issue, then the build), for a release later. |
+| 303 | 6 | `public Runnable landAction(List<Integer> ids, GapFunding.Way way, boolean map) throws Exception` | ...the land office's card of that way, or the map's (LandScreen.cardOffers(): what MapView's Buy on a loan runs). |
+| 311 | 6 | `public Runnable landDollarAction(List<Integer> ids, boolean bond) throws Exception` | The land office's dollar bond (or note) paid from the vault, as the page works it out now: what its press runs, or null where it is not offered. |
+| 319 | 15 | `public Runnable doorAction(String says) throws Exception` | What carries these words does when clicked, as drawn now: the handler itself, so a page drawn again before the release does not renew it. |
+| 336 | 1 | `public void letGo(Runnable press) throws Exception` | A press kept from an earlier draw let go now, as the hand lets go of it. |
+
+### a press held across a reform, and the map's own controls (REV-CUR1 delta 5) (lines 338-501)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 340 | 1 | `private MapView map()` |  |
+| 342 | 1 | `private Node root()` |  |
+| 345 | 5 | `private Node first(Predicate<Node> which)` | The first node on show in the window that answers. |
+| 352 | 4 | `public static Predicate<Node> paper(String...words)` | A live action button whose words carry each of these: a paper card's, as its card says them; the map card's bond, "Issue a" and "and buy". |
+| 358 | 3 | `public static Predicate<Node> chipSays(String start)` | A label with a hand on the map's head or its card whose words start so: "Select every offer", "Fit", "Back to the land office". |
+| 363 | 14 | `private void down(Node n, BorrowBench.Hold way)` | The node pressed as the pointer presses it, the focus to it where it takes focus (else off any box); in KEYS an arrow then pressed and let go at the focus. |
+| 378 | 5 | `private void key(javafx.event.EventType<javafx.scene.input.KeyEvent> type, javafx.scene.input.KeyCode code)` |  |
+| 390 | 1 | `public int[] hold(BorrowBench.Hold way, Predicate<Node> which, Runnable reform) throws Exception` | The first node on show that answers held while `reform` lands (the window drawn again after it, as a month draws it), then let go as holding says: the mouse alone; Space pressed and let go with the hand still down (th... |
+| 393 | 41 | `public int[] hold(BorrowBench.Hold way, Predicate<Node> which, Runnable reform, Runnable whileHeld) throws Exception` | ...with `whileHeld` run on the FX thread as the hand is about to let go: what the page and the inbox say with the press still down. |
+| 436 | 8 | `public Boolean passes(Predicate<Node> which) throws Exception` | The first node on show that answers pressed afresh (BorrowBench.passes()): whether its press, release and click reach it; null where none is on show. |
+| 446 | 12 | `public boolean click(Predicate<Node> which) throws Exception` | The first node on show that answers pressed as a click presses it, in the money it was drawn in: whether one was on show. |
+| 460 | 7 | `public boolean mapTools() throws Exception` | The land office's tools on the map, as its Expand opens them (MapView.expand()): whether they are on. |
+| 469 | 1 | `public boolean onMap() throws Exception` | Whether the land office's tools are on the map. |
+| 472 | 3 | `public List<Integer> mapPicks() throws Exception` | The offers on the map's buy card, none where it is put away. |
+| 477 | 13 | `public List<String> mapPresses(long waitMs) throws Exception` | What the buy card's buttons say, once its fields are read (MWT2: it may first say they are being read). |
+| 492 | 6 | `public double[] mapView() throws Exception` | The map's view on the plane, {x, y, scale}; null on the globe. |
+| 500 | 1 | `public void mapLookAt(double x, double y, double scale) throws Exception` | The map's view put on a point at a scale. |
+
+### Finances' Borrow page (lines 502-522)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 505 | 1 | `public String financesPage() throws Exception` | The page Finances shows: its area and page, "Borrow / At home". |
+| 508 | 1 | `public Borrowing.Ask borrowAsk() throws Exception` | The ask the borrow screen holds (BorrowScreen.ask()). |
+| 511 | 3 | `public DebtQuote borrowShown() throws Exception` | The quote the borrow screen showed at its last draw; null for none. |
+| 516 | 1 | `public static String money(double thousands)` | The window's money as the pages write it. |
+| 518 | 1 | `public static String pct2(double rate)` |  |
+| 521 | 1 | `public void shut() throws Exception` | Closes the window: its nodes leave the scene (FrameBench.shut()). |
 

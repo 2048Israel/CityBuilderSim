@@ -1,4 +1,4 @@
-# BorrowScreen.java - 1,534 lines · 118 methods · 9 constants · interface
+# BorrowScreen.java - 1,541 lines · 119 methods · 9 constants · interface
 
 `ham/citybuildersim/ui/BorrowScreen.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -16,7 +16,7 @@
 > The page is the panel's narrow form, its quote docked at the panel's right over the map (Frame.borrowDock); wide, the quote is the
 > page's second column. What is rarely set - the highest yield, the finer steps, the bids, the ladder - is under More.
 
-**Uses:** [Palette](Palette.md) (210), [Kept](Kept.md) (190), [Borrowing](Borrowing.md) (124), [FinancesScreen](FinancesScreen.md) (89), [Money](Money.md) (21), [Icons](Icons.md) (15), [BuildScreen](BuildScreen.md) (12), [MoneyDraft](MoneyDraft.md) (11), [DebtQuote](DebtQuote.md) (10), [Auction](Auction.md) (9), [UserInterface](UserInterface.md) (6), [Currency](Currency.md) (5), [DebtManager](DebtManager.md) (5), [CityCalendar](CityCalendar.md) (5), [ForeignAccounts](ForeignAccounts.md) (5), [Game](Game.md) (3), [CallTree](CallTree.md) (3), [MagnitudeSteps](MagnitudeSteps.md) (2), [MoneyReform](MoneyReform.md) (1), [Sound](Sound.md) (1), [Pieces](Pieces.md) (1), [Debt](Debt.md) (1), [Ladder](Ladder.md) (1), [Formats](Formats.md) (1)
+**Uses:** [Palette](Palette.md) (210), [Kept](Kept.md) (191), [Borrowing](Borrowing.md) (124), [FinancesScreen](FinancesScreen.md) (89), [Money](Money.md) (21), [Icons](Icons.md) (15), [MoneyDraft](MoneyDraft.md) (12), [BuildScreen](BuildScreen.md) (12), [DebtQuote](DebtQuote.md) (10), [Auction](Auction.md) (9), [UserInterface](UserInterface.md) (6), [Currency](Currency.md) (5), [DebtManager](DebtManager.md) (5), [CityCalendar](CityCalendar.md) (5), [ForeignAccounts](ForeignAccounts.md) (5), [Game](Game.md) (3), [CallTree](CallTree.md) (3), [MagnitudeSteps](MagnitudeSteps.md) (2), [MoneyReform](MoneyReform.md) (1), [Sound](Sound.md) (1), [Pieces](Pieces.md) (1), [Debt](Debt.md) (1), [Ladder](Ladder.md) (1), [Formats](Formats.md) (1)
 
 **Used by (6):** [BorrowBench](BorrowBench.md), [BorrowTicket](BorrowTicket.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [PageDock](PageDock.md), [PanelPieces](PanelPieces.md)
 
@@ -25,16 +25,16 @@
 | line | section |
 |---:|---|
 | 75 | THE ASK, AND ONE LOOK AT IT |
-| 359 | THE PAGE (★A) |
-| 425 | · the strip: what the city has and owes |
-| 498 | · how much |
-| 672 | · for how long |
-| 745 | · what kind |
-| 860 | · where |
-| 963 | · more |
-| 1044 | THE QUOTE |
-| 1344 | · the quote in four lines, for the ticket |
-| 1422 | · the pieces |
+| 365 | THE PAGE (★A) |
+| 431 | · the strip: what the city has and owes |
+| 504 | · how much |
+| 679 | · for how long |
+| 752 | · what kind |
+| 867 | · where |
+| 970 | · more |
+| 1051 | THE QUOTE |
+| 1351 | · the quote in four lines, for the ticket |
+| 1429 | · the pieces |
 
 ## Constants
 
@@ -45,10 +45,10 @@
 | 62 | `BorrowScreen.BAR` | `34, BAR_LEAST = 6` | How tall a term's bar is drawn at the most and at the least. |
 | 65 | `BorrowScreen.MARGIN_SCALE` | `0.0025` | A floater's margins are drawn against no less than this (25 basis points), so a margin near nothing stays a low bar. |
 | 93 | `BorrowScreen.IDLE_MS` | `800` | How long the button is off after a press that booked nothing (ms): the second press of a hand already on its way books no quote unread. |
-| 352 | `BorrowScreen.TYPED` | `"What you typed is asked for now, and this is its quote: press again to borro...` | What a press says that took an amount typed and not yet set. |
-| 403 | `BorrowScreen.ROOM` | `new Insets(4, 18, UserInterface.PAGE_FOOT, 18)` | The room round the page: every wide page's (Pieces.widePage()), and a little over its first title. |
-| 458 | `BorrowScreen.OWED` | `"all that is owed"` | Which debt the strip's OWED is, and the quote's: all of it, where Finances' own OWED is the paper at face. |
-| 1331 | `BorrowScreen.REST` | `String.format("What is quoted is what is booked.If it moves as you press, tod...` | Under the button at rest: what it commits, and how far the quote may move under the press. |
+| 358 | `BorrowScreen.TYPED` | `"What you typed is asked for now, and this is its quote: press again to borro...` | What a press says that took an amount typed and not yet set. |
+| 409 | `BorrowScreen.ROOM` | `new Insets(4, 18, UserInterface.PAGE_FOOT, 18)` | The room round the page: every wide page's (Pieces.widePage()), and a little over its first title. |
+| 464 | `BorrowScreen.OWED` | `"all that is owed"` | Which debt the strip's OWED is, and the quote's: all of it, where Finances' own OWED is the paper at face. |
+| 1338 | `BorrowScreen.REST` | `String.format("What is quoted is what is booked.If it moves as you press, tod...` | Under the button at rest: what it commits, and how far the quote may move under the press. |
 
 ## Fields (state)
 
@@ -62,15 +62,16 @@
 | 88 | `private Borrowing.Ask saidOf` | The ask it was said of. |
 | 90 | `private long idleUntil` | The button is off until then (System.nanoTime()): a press that booked nothing has just put another quote under the pointer. |
 | 111 | `Look shown` | The look the last draw was made from, for the checks: what is on the screen. |
+| 215 | `private TextField askBox` | The box the ask is typed into, as last drawn. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 53 | 1482 | **type** `final class BorrowScreen` | The borrow screen (UX15): an amount, a term, a kind and one button, with the quote and what it does to the city beside them. |
+| 53 | 1489 | **type** `final class BorrowScreen` | The borrow screen (UX15): an amount, a term, a kind and one button, with the quote and what it does to the city beside them. |
 | 70 | 4 | `BorrowScreen(UserInterface ui, FinancesScreen fin)` |  |
 
-### THE ASK, AND ONE LOOK AT IT (lines 75-358)
+### THE ASK, AND ONE LOOK AT IT (lines 75-364)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -99,149 +100,150 @@
 | 200 | 5 | `private void say(String words, boolean refusal)` |  |
 | 207 | 4 | `void redraw()` | The surface on show drawn again: the ticket over the map, or the page. |
 | 212 | 1 | `private boolean onTicket()` |  |
-| 215 | 1 | `void setAmount(MoneyDraft amount)` | The amount set by a step, a preset or clear. |
-| 218 | 4 | `MoneyDraft base()` | What a step starts from: what is typed and not yet set, when it reads as an amount, else the ask. |
-| 224 | 1 | `private void scale(double by)` | The amount scaled, or moved by a step of its own size. |
-| 226 | 1 | `private void step(double by, int epoch)` | A step worked out in `epoch`: the draw that showed it, or now. |
-| 229 | 6 | `void press(Borrowing.Preset p, int epoch)` | A preset pressed: its ask set, and the preset lit while its figure stands. |
-| 236 | 3 | `private boolean lit(Borrowing.Preset p, Borrowing.Ask ask)` |  |
-| 241 | 6 | `void pickKind(String kind)` | A kind picked: its term the nearest to the one asked in years, a bill's six months and from a bill ten years. |
-| 248 | 3 | `void pickTerm(int term)` |  |
-| 252 | 3 | `void pickCallable(boolean on)` |  |
-| 256 | 3 | `void pickHold(boolean on)` |  |
-| 261 | 7 | `void pickMoney(String money)` | The money picked, null the city's own at home: the amount is carried across at the month's rates. |
-| 270 | 3 | `void pickWhere(boolean abroad)` | At home or abroad: abroad in the money last borrowed in there. |
-| 275 | 9 | `void arrive(boolean abroad)` | A door onto the page at home or abroad (FinancesScreen.open()): the amount, where the other was on show, is carried across. |
-| 286 | 19 | `void leaveCity()` | Another city opened (FinancesScreen.leaveCity()), not a replay's other month of one: nothing asked, nothing typed, nothing said, the choices the screen opens with. |
-| 307 | 1 | `private boolean idle()` | Whether the button is off for the beat after a press that booked nothing. |
-| 310 | 8 | `private void refuse(String words)` | A press that booked nothing: what it says, and the button off for a beat, then drawn on again. |
-| 325 | 25 | `void book(Look at, int press)` | Borrow pressed: the quote on show booked - or, where a month turned under the press, today's, when it is no worse for the city within a tolerance (Borrowing.issue()), and it says so. |
-| 355 | 3 | `static String movedWords(DebtQuote shown, DebtQuote now)` | What is said of a sale booked at today's quote and not the one pressed. |
+| 218 | 1 | `private MoneyDraft askDraft(double amount)` | A sum typed into the ask's box, in the money its digits were begun in (Kept.drafted(): REV-CUR1 delta 7). |
+| 221 | 1 | `void setAmount(MoneyDraft amount)` | The amount set by a step, a preset or clear. |
+| 224 | 4 | `MoneyDraft base()` | What a step starts from: what is typed and not yet set, when it reads as an amount, else the ask. |
+| 230 | 1 | `private void scale(double by)` | The amount scaled, or moved by a step of its own size. |
+| 232 | 1 | `private void step(double by, int epoch)` | A step worked out in `epoch`: the draw that showed it, or now. |
+| 235 | 6 | `void press(Borrowing.Preset p, int epoch)` | A preset pressed: its ask set, and the preset lit while its figure stands. |
+| 242 | 3 | `private boolean lit(Borrowing.Preset p, Borrowing.Ask ask)` |  |
+| 247 | 6 | `void pickKind(String kind)` | A kind picked: its term the nearest to the one asked in years, a bill's six months and from a bill ten years. |
+| 254 | 3 | `void pickTerm(int term)` |  |
+| 258 | 3 | `void pickCallable(boolean on)` |  |
+| 262 | 3 | `void pickHold(boolean on)` |  |
+| 267 | 7 | `void pickMoney(String money)` | The money picked, null the city's own at home: the amount is carried across at the month's rates. |
+| 276 | 3 | `void pickWhere(boolean abroad)` | At home or abroad: abroad in the money last borrowed in there. |
+| 281 | 9 | `void arrive(boolean abroad)` | A door onto the page at home or abroad (FinancesScreen.open()): the amount, where the other was on show, is carried across. |
+| 292 | 19 | `void leaveCity()` | Another city opened (FinancesScreen.leaveCity()), not a replay's other month of one: nothing asked, nothing typed, nothing said, the choices the screen opens with. |
+| 313 | 1 | `private boolean idle()` | Whether the button is off for the beat after a press that booked nothing. |
+| 316 | 8 | `private void refuse(String words)` | A press that booked nothing: what it says, and the button off for a beat, then drawn on again. |
+| 331 | 25 | `void book(Look at, int press)` | Borrow pressed: the quote on show booked - or, where a month turned under the press, today's, when it is no worse for the city within a tolerance (Borrowing.issue()), and it says so. |
+| 361 | 3 | `static String movedWords(DebtQuote shown, DebtQuote now)` | What is said of a sale booked at today's quote and not the one pressed. |
 
-### THE PAGE (★A) (lines 359-424)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 364 | 1 | `private boolean docked()` | Whether the page is drawn in the panel, its quote docked over the map: the frame's form for it. |
-| 367 | 34 | `void draw(boolean abroad)` | The page drawn: what FinancesScreen.drawPage() runs for Borrow, inside the page's own scope. |
-| 406 | 18 | `private void controls(VBox p, Look at)` | HOW MUCH, FOR HOW LONG, WHAT KIND and WHERE; with the window abroad shut, why it is and what is owed there. |
-
-### the strip: what the city has and owes (lines 425-497)
+### THE PAGE (★A) (lines 365-430)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 432 | 24 | `private Node strip(Look at)` | CASH, OWED, THE RATE and NEXT DUE, each with a line under it, and the coupon under the four; all but the cash open their pages. |
-| 461 | 16 | `private Node coupon()` | The coupon the city pays already, under the four: in cash next month, its share of a month's take, and what pays at maturity instead. |
-| 478 | 19 | `private Node cell(String name, String figure, String tone, String note, boolean edge, String tip, Runnable go)` |  |
+| 370 | 1 | `private boolean docked()` | Whether the page is drawn in the panel, its quote docked over the map: the frame's form for it. |
+| 373 | 34 | `void draw(boolean abroad)` | The page drawn: what FinancesScreen.drawPage() runs for Borrow, inside the page's own scope. |
+| 412 | 18 | `private void controls(VBox p, Look at)` | HOW MUCH, FOR HOW LONG, WHAT KIND and WHERE; with the window abroad shut, why it is and what is owed there. |
 
-### how much (lines 498-671)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 500 | 18 | `private Node howMuch(Look at)` |  |
-| 520 | 3 | `private double leadStep(Borrowing.Ask ask)` | One unit of the amount's leading digit, never under a lot (MagnitudeSteps): what − and + move it by. |
-| 524 | 9 | `private Node stepButton(String svg, String words, Runnable go)` |  |
-| 539 | 62 | `Node amountBox(Look at, boolean small)` | The amount's box: the money's mark, the field, and at its right the amount to the last unit (with nothing asked, how to type it). |
-| 608 | 7 | `private void commit(TextField field, boolean enter)` | What is in the field, set as the ask - or, when it cannot be read, said under it with the ask left as it was; emptied, nothing is asked. |
-| 617 | 20 | `private boolean takeTyped(String typed)` | What is typed taken as the ask, or refused; true when the ask or what the box says moved. |
-| 639 | 6 | `Node presets(Look at)` | The amounts worth asking for, each with its figure; one that is nothing today dashed, with why. |
-| 646 | 25 | `private Node presetChip(Borrowing.Preset p, Borrowing.Ask ask)` |  |
-
-### for how long (lines 672-744)
+### the strip: what the city has and owes (lines 431-503)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 674 | 17 | `private Node howLong(Look at)` |  |
-| 693 | 4 | `String termsSay(Borrowing.Ask ask)` | What the figures on the terms are: "each term's fair yield, with this ask on the books". |
-| 699 | 1 | `String refusal()` | What the box says of an entry it could not read; null for none. |
-| 702 | 3 | `static String termFigure(Borrowing.TermChoice t, Borrowing.Ask ask)` | A term's figure: a yield, a floater's margin over the dial, a linker's real coupon. |
-| 706 | 1 | `static String termName(Borrowing.Ask ask, int term)` |  |
-| 708 | 22 | `private Node termTile(Borrowing.TermChoice t, Borrowing.Ask ask, double most)` |  |
-| 732 | 12 | `String termWords(Borrowing.TermChoice t, Borrowing.Ask ask)` | A term in a sentence: what prices the paper there, the line it would reopen, the inflation a linker prices in, and what the central bank's holdings take off it. |
+| 438 | 24 | `private Node strip(Look at)` | CASH, OWED, THE RATE and NEXT DUE, each with a line under it, and the coupon under the four; all but the cash open their pages. |
+| 467 | 16 | `private Node coupon()` | The coupon the city pays already, under the four: in cash next month, its share of a month's take, and what pays at maturity instead. |
+| 484 | 19 | `private Node cell(String name, String figure, String tone, String note, boolean edge, String tip, Runnable go)` |  |
 
-### what kind (lines 745-859)
+### how much (lines 504-678)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 748 | 9 | `static String kindIcon(String kind)` | A kind's icon. |
-| 759 | 9 | `static String kindName(String kind)` | A kind's name, one of it. |
-| 770 | 10 | `static String kindLine(String kind, boolean abroad)` | What a kind is, after its terms: "1–12 months, at a discount". |
-| 781 | 15 | `private Node whatKind(Look at)` |  |
-| 797 | 15 | `private Node kindTile(Borrowing.Choice c, Borrowing.Ask ask)` |  |
-| 814 | 32 | `private Node callableRow(Look at)` | Callable: a switch, its icon and what it means - on, from when the call is and what it adds to the coupon. |
-| 848 | 11 | `String callWords(Look at)` | What the call is, in a line: the quote's own once there is one, why it cannot be, or what it would be. |
+| 506 | 18 | `private Node howMuch(Look at)` |  |
+| 526 | 3 | `private double leadStep(Borrowing.Ask ask)` | One unit of the amount's leading digit, never under a lot (MagnitudeSteps): what − and + move it by. |
+| 530 | 9 | `private Node stepButton(String svg, String words, Runnable go)` |  |
+| 545 | 63 | `Node amountBox(Look at, boolean small)` | The amount's box: the money's mark, the field, and at its right the amount to the last unit (with nothing asked, how to type it). |
+| 615 | 7 | `private void commit(TextField field, boolean enter)` | What is in the field, set as the ask - or, when it cannot be read, said under it with the ask left as it was; emptied, nothing is asked. |
+| 624 | 20 | `private boolean takeTyped(String typed)` | What is typed taken as the ask, or refused; true when the ask or what the box says moved. |
+| 646 | 6 | `Node presets(Look at)` | The amounts worth asking for, each with its figure; one that is nothing today dashed, with why. |
+| 653 | 25 | `private Node presetChip(Borrowing.Preset p, Borrowing.Ask ask)` |  |
 
-### where (lines 860-962)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 862 | 17 | `private Node where(Look at)` |  |
-| 880 | 13 | `private Node segment(String svg, String words, boolean on, boolean offered, Runnable go, String tip)` |  |
-| 895 | 7 | `Node moneys(Look at)` | The eight moneys with their rates at the term asked, the one borrowed in lit; at home they are quiet, and a press borrows abroad in that one. |
-| 903 | 27 | `private Node moneyChip(Borrowing.MoneyChoice m, Borrowing.Ask ask, boolean open)` |  |
-| 932 | 15 | `private Node risk(Borrowing.Ask ask)` | What owing in that money risks, in the model's figures: today's rate, what a fall of the city's money does, and what is already owed in it. |
-| 949 | 13 | `private Node hold(Borrowing.Ask ask)` | Spend what comes in, or keep it as reserves. |
-
-### more (lines 963-1043)
+### for how long (lines 679-751)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 966 | 21 | `private Node more(Look at, boolean narrow)` | The rarer settings, one press away: the row that opens them, and they under it. |
-| 988 | 7 | `static String capWords(Auction.Cap cap)` |  |
-| 996 | 29 | `private List<Node> inside(Look at, boolean narrow)` |  |
-| 1027 | 16 | `private Node steps(Borrowing.Ask ask)` | ÷10 and ×10, and one unit of the amount's leading digit and a tenth of it each way. |
+| 681 | 17 | `private Node howLong(Look at)` |  |
+| 700 | 4 | `String termsSay(Borrowing.Ask ask)` | What the figures on the terms are: "each term's fair yield, with this ask on the books". |
+| 706 | 1 | `String refusal()` | What the box says of an entry it could not read; null for none. |
+| 709 | 3 | `static String termFigure(Borrowing.TermChoice t, Borrowing.Ask ask)` | A term's figure: a yield, a floater's margin over the dial, a linker's real coupon. |
+| 713 | 1 | `static String termName(Borrowing.Ask ask, int term)` |  |
+| 715 | 22 | `private Node termTile(Borrowing.TermChoice t, Borrowing.Ask ask, double most)` |  |
+| 739 | 12 | `String termWords(Borrowing.TermChoice t, Borrowing.Ask ask)` | A term in a sentence: what prices the paper there, the line it would reopen, the inflation a linker prices in, and what the central bank's holdings take off it. |
 
-### THE QUOTE (lines 1044-1343)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1049 | 9 | `static String paperName(Borrowing.Ask ask)` | What the paper is called: "10-year bond", "6-month bill", "10-year callable bond". |
-| 1060 | 3 | `static String paperWords(Borrowing.Ask ask)` | ...and where: ", at home", ", in euros". |
-| 1065 | 3 | `static String termWords(Borrowing.Ask ask)` | "for 10 years", "for 6 months". |
-| 1070 | 3 | `static String span(Borrowing.Ask ask)` | "10 years", "1 month": the term asked. |
-| 1075 | 3 | `static String span(Look at)` | ...and what the paper quoted runs: a line reopened has its own months left, "9 years 4 months". |
-| 1080 | 5 | `static String span(Borrowing.Ask ask, int months)` | A bill's months are months, a bond's years and the months over them. |
-| 1087 | 3 | `private static String tone(Look at)` | The quote's colour: how the sale went - good at fair, amber with a tail, red short or at the highest yield; the world's price is good. |
-| 1095 | 58 | `private VBox quoteCard(Look at, boolean dock)` | THE QUOTE: the rate, what the treasury receives, each month's cost and the interest in all; what it does to the city; who buys it; and the button, which books exactly this. |
-| 1155 | 5 | **type** `static final class QuoteScroll extends ScrollPane` | The docked quote's body: as tall as its content at the dock's width while the window has the room, and scrolling where it has not. |
-| 1156 | 3 | `protected double computePrefHeight(double width)` _(in BorrowScreen.QuoteScroll)_ |  |
-| 1162 | 13 | `String nothing(Look at)` | Why there is no quote to press: nothing asked, the window abroad shut, no bid, a tiny sale; null where one sells. |
-| 1176 | 33 | `private void quoted(VBox b, Look at)` |  |
-| 1210 | 1 | `static String ratio(Borrowing.Effect e, double ratio)` |  |
-| 1213 | 5 | `private static String rateWords(Borrowing.Effect e)` | What the borrowing does to the standing rate, in basis points. |
-| 1220 | 10 | `private String howWords(Look at)` | How the sale went, and what the paper is: "Stops at fair, covered 1.58×. |
-| 1232 | 10 | `private String warning(Look at)` | A sale the bids do not cover, or one that raises nothing after its fee; null where neither. |
-| 1244 | 17 | `private String receiveWords(Look at)` | What the cash is for, and when it is owed back. |
-| 1262 | 10 | `private String monthWords(Look at)` |  |
-| 1273 | 10 | `private static String allWords(Look at)` |  |
-| 1285 | 15 | `private Node buyers(Look at)` | WHO BUYS IT: the sale's buyers on a bar with their shares; abroad, the world at its price. |
-| 1302 | 5 | `private String callLine(Look at)` | The call's line for the auction's card; null for paper that cannot be called. |
-| 1309 | 20 | `Button borrowButton(Look at)` | The button: "Borrow D$598.1B for 10 years", which books the quote on show. |
-| 1334 | 9 | `private Label footWords(Look at)` | Under the button: what the last press said, or what the button does. |
-
-### the quote in four lines, for the ticket (lines 1344-1421)
+### what kind (lines 752-866)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1347 | 43 | `VBox quoteShort(Look at)` | The ticket's quote: the rate and what is received, the month and the interest in all, debt to GDP and the rating, and the button. |
-| 1391 | 8 | `private static String shortMonth(Borrowing.Ask ask)` |  |
-| 1401 | 6 | `private HBox pairs(String...parts)` | Words and figures in a line: the second part is a figure. |
-| 1408 | 6 | `private static Label quiet(String words)` |  |
-| 1415 | 6 | `private static Label strongFigure(String text, String tone)` |  |
+| 755 | 9 | `static String kindIcon(String kind)` | A kind's icon. |
+| 766 | 9 | `static String kindName(String kind)` | A kind's name, one of it. |
+| 777 | 10 | `static String kindLine(String kind, boolean abroad)` | What a kind is, after its terms: "1–12 months, at a discount". |
+| 788 | 15 | `private Node whatKind(Look at)` |  |
+| 804 | 15 | `private Node kindTile(Borrowing.Choice c, Borrowing.Ask ask)` |  |
+| 821 | 32 | `private Node callableRow(Look at)` | Callable: a switch, its icon and what it means - on, from when the call is and what it adds to the coupon. |
+| 855 | 11 | `String callWords(Look at)` | What the call is, in a line: the quote's own once there is one, why it cannot be, or what it would be. |
 
-### the pieces (lines 1422-1534)
+### where (lines 867-969)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1425 | 17 | `private static Node head(String title, String info, String says, Node act)` | A part's title, its (i), and at the right what it says or an act. |
-| 1443 | 6 | `static Label caps(String words, String tone)` |  |
-| 1450 | 8 | `private static Region dot(String tone)` |  |
-| 1460 | 12 | `private static Node section(String title, String says)` | A title inside the quote, over a hairline, with what it says after it. |
-| 1474 | 6 | `private static Node line(String name, String figure, String tone, String under)` | A line of the quote: its name, its figure at the right, and what it means under them. |
-| 1482 | 11 | `private static Node move(String name, String was, String now, String tone, String under)` | ...that is a before and an after. |
-| 1494 | 13 | `private static Node row(String name, Node figure, String under)` |  |
-| 1509 | 4 | `static void choice(Region r, String padding, boolean on, Runnable go)` | A choice's ground: lit where it is the one chosen. |
-| 1515 | 3 | `static void spent(Region r, String padding)` | ...and one that is not on offer. |
-| 1520 | 8 | `static void press(Region r, String rest, String edge, String over, Runnable go)` | A press: its look at rest and under the pointer, and what it does. |
-| 1529 | 5 | `static void tip(Node n, String words)` |  |
+| 869 | 17 | `private Node where(Look at)` |  |
+| 887 | 13 | `private Node segment(String svg, String words, boolean on, boolean offered, Runnable go, String tip)` |  |
+| 902 | 7 | `Node moneys(Look at)` | The eight moneys with their rates at the term asked, the one borrowed in lit; at home they are quiet, and a press borrows abroad in that one. |
+| 910 | 27 | `private Node moneyChip(Borrowing.MoneyChoice m, Borrowing.Ask ask, boolean open)` |  |
+| 939 | 15 | `private Node risk(Borrowing.Ask ask)` | What owing in that money risks, in the model's figures: today's rate, what a fall of the city's money does, and what is already owed in it. |
+| 956 | 13 | `private Node hold(Borrowing.Ask ask)` | Spend what comes in, or keep it as reserves. |
+
+### more (lines 970-1050)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 973 | 21 | `private Node more(Look at, boolean narrow)` | The rarer settings, one press away: the row that opens them, and they under it. |
+| 995 | 7 | `static String capWords(Auction.Cap cap)` |  |
+| 1003 | 29 | `private List<Node> inside(Look at, boolean narrow)` |  |
+| 1034 | 16 | `private Node steps(Borrowing.Ask ask)` | ÷10 and ×10, and one unit of the amount's leading digit and a tenth of it each way. |
+
+### THE QUOTE (lines 1051-1350)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1056 | 9 | `static String paperName(Borrowing.Ask ask)` | What the paper is called: "10-year bond", "6-month bill", "10-year callable bond". |
+| 1067 | 3 | `static String paperWords(Borrowing.Ask ask)` | ...and where: ", at home", ", in euros". |
+| 1072 | 3 | `static String termWords(Borrowing.Ask ask)` | "for 10 years", "for 6 months". |
+| 1077 | 3 | `static String span(Borrowing.Ask ask)` | "10 years", "1 month": the term asked. |
+| 1082 | 3 | `static String span(Look at)` | ...and what the paper quoted runs: a line reopened has its own months left, "9 years 4 months". |
+| 1087 | 5 | `static String span(Borrowing.Ask ask, int months)` | A bill's months are months, a bond's years and the months over them. |
+| 1094 | 3 | `private static String tone(Look at)` | The quote's colour: how the sale went - good at fair, amber with a tail, red short or at the highest yield; the world's price is good. |
+| 1102 | 58 | `private VBox quoteCard(Look at, boolean dock)` | THE QUOTE: the rate, what the treasury receives, each month's cost and the interest in all; what it does to the city; who buys it; and the button, which books exactly this. |
+| 1162 | 5 | **type** `static final class QuoteScroll extends ScrollPane` | The docked quote's body: as tall as its content at the dock's width while the window has the room, and scrolling where it has not. |
+| 1163 | 3 | `protected double computePrefHeight(double width)` _(in BorrowScreen.QuoteScroll)_ |  |
+| 1169 | 13 | `String nothing(Look at)` | Why there is no quote to press: nothing asked, the window abroad shut, no bid, a tiny sale; null where one sells. |
+| 1183 | 33 | `private void quoted(VBox b, Look at)` |  |
+| 1217 | 1 | `static String ratio(Borrowing.Effect e, double ratio)` |  |
+| 1220 | 5 | `private static String rateWords(Borrowing.Effect e)` | What the borrowing does to the standing rate, in basis points. |
+| 1227 | 10 | `private String howWords(Look at)` | How the sale went, and what the paper is: "Stops at fair, covered 1.58×. |
+| 1239 | 10 | `private String warning(Look at)` | A sale the bids do not cover, or one that raises nothing after its fee; null where neither. |
+| 1251 | 17 | `private String receiveWords(Look at)` | What the cash is for, and when it is owed back. |
+| 1269 | 10 | `private String monthWords(Look at)` |  |
+| 1280 | 10 | `private static String allWords(Look at)` |  |
+| 1292 | 15 | `private Node buyers(Look at)` | WHO BUYS IT: the sale's buyers on a bar with their shares; abroad, the world at its price. |
+| 1309 | 5 | `private String callLine(Look at)` | The call's line for the auction's card; null for paper that cannot be called. |
+| 1316 | 20 | `Button borrowButton(Look at)` | The button: "Borrow D$598.1B for 10 years", which books the quote on show. |
+| 1341 | 9 | `private Label footWords(Look at)` | Under the button: what the last press said, or what the button does. |
+
+### the quote in four lines, for the ticket (lines 1351-1428)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1354 | 43 | `VBox quoteShort(Look at)` | The ticket's quote: the rate and what is received, the month and the interest in all, debt to GDP and the rating, and the button. |
+| 1398 | 8 | `private static String shortMonth(Borrowing.Ask ask)` |  |
+| 1408 | 6 | `private HBox pairs(String...parts)` | Words and figures in a line: the second part is a figure. |
+| 1415 | 6 | `private static Label quiet(String words)` |  |
+| 1422 | 6 | `private static Label strongFigure(String text, String tone)` |  |
+
+### the pieces (lines 1429-1541)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1432 | 17 | `private static Node head(String title, String info, String says, Node act)` | A part's title, its (i), and at the right what it says or an act. |
+| 1450 | 6 | `static Label caps(String words, String tone)` |  |
+| 1457 | 8 | `private static Region dot(String tone)` |  |
+| 1467 | 12 | `private static Node section(String title, String says)` | A title inside the quote, over a hairline, with what it says after it. |
+| 1481 | 6 | `private static Node line(String name, String figure, String tone, String under)` | A line of the quote: its name, its figure at the right, and what it means under them. |
+| 1489 | 11 | `private static Node move(String name, String was, String now, String tone, String under)` | ...that is a before and an after. |
+| 1501 | 13 | `private static Node row(String name, Node figure, String under)` |  |
+| 1516 | 4 | `static void choice(Region r, String padding, boolean on, Runnable go)` | A choice's ground: lit where it is the one chosen. |
+| 1522 | 3 | `static void spent(Region r, String padding)` | ...and one that is not on offer. |
+| 1527 | 8 | `static void press(Region r, String rest, String edge, String over, Runnable go)` | A press: its look at rest and under the pointer, and what it does. |
+| 1536 | 5 | `static void tip(Node n, String words)` |  |
 

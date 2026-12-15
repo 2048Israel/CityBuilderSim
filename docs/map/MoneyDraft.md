@@ -1,6 +1,6 @@
 # MoneyDraft.java - 37 lines · 4 methods · 1 constants · model
 
-`ham/citybuildersim/MoneyDraft.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MoneyDraft.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > A sum of money the player can release - typed, or put there by a preset, a step, a quote, a shortfall or a funding gap - with the
 > money's epoch (Game.moneyEpoch()) of the figures it was worked out from.
@@ -14,7 +14,7 @@
 > A sum worked out in a draw takes that draw's epoch; one read off the model at the moment it is set, or typed into a box on show,
 > today's. Two sums put together keep the older epoch, so a step drawn before a reform poisons the total it is added to.
 
-**Used by (13):** [BorrowBench](BorrowBench.md), [BorrowScreen](BorrowScreen.md), [Borrowing](Borrowing.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [Game](Game.md), [GapFunding](GapFunding.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [MoneyReformCheck](MoneyReformCheck.md), [PolicyScreen](PolicyScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md)
+**Used by (14):** [BorrowBench](BorrowBench.md), [BorrowScreen](BorrowScreen.md), [Borrowing](Borrowing.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [Game](Game.md), [GapFunding](GapFunding.md), [Kept](Kept.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [MoneyReformCheck](MoneyReformCheck.md), [PolicyScreen](PolicyScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md)
 
 ## Constants
 
