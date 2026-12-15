@@ -576,7 +576,7 @@ public class AlertsCheck {
                             + after.line() + (after.hasFigure() ? " | " + after.figure() + ", step " + after.step() : ""));
             assertTrue("   its title and line say something, its step is at least one, its page has a name",
                     !after.title().isEmpty() && !after.line().isEmpty() && after.step() >= 1 && !kind.label().isEmpty() && !kind.means().isEmpty()
-                            && after.pages().stream().allMatch(p -> !p.label().isEmpty()));
+                            && after.pages().stream().allMatch(p -> !p.label(city).isEmpty()));
             if (after.hasFigure() && !Double.isNaN(after.value())) {
                 boolean rising = true;
                 for (int i = 1; i < after.steps().length; i++) {
@@ -1052,6 +1052,18 @@ public class AlertsCheck {
         Alerts.Reading bank = marks(none).get(Alerts.Kind.BANK);
         report("a first bank on site: the mark still says there is none, and not that it has lent all it can", bank.holds() && bank.need().onSite() > 0 && bank.title().equals("There is no bank"),
                 bank.title() + ", " + bank.line());
+        assertTrue("fixture: no operating branch and an empty loan book still give zero strain",
+                none.getBank().getBranches() == 0 && none.getBank().getWeightedBook() == 0
+                && bank.value() == 0 && bank.valueWords().equals(Alerts.words(Alerts.Unit.SHARE, 0)));
+        bankWarning(bank, "There is no bank");
+        bankWarning(cause(founded("bank-failure"), Alerts.Kind.BANK), "The bank has failed");
+    }
+
+    private static void bankWarning(Alerts.Reading r, String warning) {
+        report("the bank warning takes priority on the map and card 6: " + warning,
+                r.holds() && r.title().equals(warning) && r.figure().isEmpty()
+                && AlertsBench.amberName(r).equals(warning) && AlertsBench.warning(r).equals(warning),
+                r.title() + " / " + r.valueWords() + " / " + AlertsBench.amberName(r) + " / " + AlertsBench.warning(r));
     }
 
     /* =====================================================================
@@ -1300,6 +1312,65 @@ public class AlertsCheck {
         Alerts.Reading defaulted = of(abroad, Alerts.Kind.MONEY_LEAVING);
         assertTrue("   stopped by anything else it has no fall to name, and prints the backing as before", Double.isNaN(hot.stopFall())
                 && defaulted.figure().equals(Alerts.words(defaulted.unit(), defaulted.value())));
+
+        assertTrue("card 6 distinguishes reserve coverage from currency depreciation even when the stop has another cause",
+                AlertsBench.warning(thin).equals(thin.figure() + " reserve coverage of short-term capital")
+                && AlertsBench.warning(ran).equals("29% currency depreciation")
+                && AlertsBench.warning(defaulted).equals(defaulted.figure() + " reserve coverage of short-term capital"));
+        Alerts.Reading lending = new Alerts.Reading(Alerts.Kind.BANK, true, false, .97, new double[0], true, 1,
+                Alerts.Unit.SHARE, "The bank has lent all it can", "", 1, List.of(Alerts.Page.BANK), null, List.of());
+        assertTrue("the amber bank name stands alone and the tutorial labels its share",
+                AlertsBench.amberName(lending).equals("bank lending capacity")
+                && AlertsBench.warning(lending).equals(lending.figure() + " of bank lending capacity used"));
+        String vault = "Trade > The vault and the " + Currency.writing().symbol();
+        assertTrue("the three Trade links name today's vault tab and identify their own cards",
+                Alerts.Page.RESERVES.destination(abroad).equals(vault + "\nBuy or sell foreign money")
+                && Alerts.Page.LEAVING.destination(abroad).equals(vault + "\nThe money that can leave")
+                && Alerts.Page.DOLLAR_DEBT.destination(abroad).equals(vault + "\nThe dollar debt"));
+        assertTrue("without an unresolved island the link opens Land office",
+                Alerts.Page.newestIsland(abroad) < 0 && Alerts.Page.LANDMASS.label(abroad).equals("Land office"));
+        assertTrue("the lowest wealth band includes positive net wealth",
+                AlertsBench.wealthBand(GovernmentView.bandFor(.05).label()).equals("low net wealth"));
+
+        assertTrue("net wealth includes the fund as well as cash",
+                AlertsBench.wealthBand(GovernmentView.Band.HOARDING.label()).equals("high net wealth"));
+        for (GovernmentView.Band band : List.of(GovernmentView.Band.BROKE, GovernmentView.Band.HOARDING)) {
+            Alerts.Reading wealth = new Alerts.Reading(Alerts.Kind.WEALTH, true, false, Double.NaN, new double[0], false, 1,
+                    Alerts.Unit.YEARS, "Government wealth: " + band.label(), "", 1, List.of(Alerts.Page.GOVERNMENT), null, List.of());
+            String words = FirstHour.warningWords(abroad, new Alerts.Alert(wealth, null), Alerts.Page.GOVERNMENT);
+            assertTrue("map advice names the same net wealth band as the alert chip",
+                    words.equals("Government · " + AlertsBench.wealthBand(band.label()) + " · " + Alerts.Page.GOVERNMENT.label(abroad)));
+        }
+        String deferred = Alerts.deferral("Power: the 20-year bond for 2 plants sold short at its cap of 7.50% (Fill it); "
+                + "$50 raised of the $80 the order costs, $30 still to raise. The order waits for the money and the ask is offered again every month.");
+        assertTrue("a partial sale preserves every figure and describes a conditional retry",
+                deferred.equals("Power: the 20-year bond for 2 plants raised less than required at the yield limit of 7.50% (Fill it) · "
+                        + "$50 raised of the $80 the order costs, $30 still to raise. The order needs more funding. "
+                        + "The city reviews it each month and may offer more bonds."));
+        String wires = "the plants standing and on site already serve all the load the wires will carry"
+                + " by its opening, and the wires to carry more could not be ordered with it.";
+        String grid = "Existing and planned generation would use all grid capacity at opening."
+                + " The city could not order a grid expansion with this project.";
+        assertTrue("the grid warning covers both an initial request and a retry with proceeds",
+                Alerts.deferral("Power: 2 plants wanted; " + wires).equals("Power: 2 plants requested. " + grid)
+                && Alerts.deferral("Power: the ask for 2 plants has $50 raised; " + wires)
+                        .equals("Power: the funding request for 2 plants has $50 in proceeds. " + grid));
+        for (double prevented : new double[] {0, 5}) {
+            var one = new AutoBuilder.Payback(100, 10, 2, 2, prevented);
+            String reason = Alerts.deferral("Care: 3 clinics wanted; " + AutoBuilder.paybackWords(one));
+            assertTrue("a multi-unit refusal reports the test of one building and preserves its monthly figures: " + reason,
+                    reason.startsWith("Care: 3 clinics requested. For one building,")
+                    && reason.contains("Residents served per month · 10 (weighted average over " + BuildAdvice.LIFE_YEARS + " years)")
+                    && reason.contains("Monthly revenue per resident · " + DecisionLog.money(2))
+                    && reason.contains("Monthly cost per resident · " + DecisionLog.money(2))
+                    && reason.contains(DecisionLog.money(100) + " in monthly operating costs.")
+                    && (prevented == 0 ? reason.contains("no net benefit") : reason.contains("5% of the")
+                        && reason.contains("Avoided output losses per month · " + DecisionLog.money(5))
+                        && reason.contains("Net monthly benefit · " + DecisionLog.money(5))));
+        }
+        assertTrue("an impossible island link is a deferral",
+                Alerts.deferral("Island links: North cannot be linked; no crossing.").equals("Island links: North cannot be connected · no crossing.")
+                && ham.citybuildersim.ui.FirstHourBench.shortName(Alerts.Kind.AUTO_BUILD).equals("automatic building deferrals"));
 
         Alerts.Reading plain = water(.3);
         assertTrue("every other kind prints its value in its unit", plain.figure().equals(Alerts.words(plain.unit(), plain.value())) && plain.headline().isEmpty());
@@ -1788,7 +1859,7 @@ public class AlertsCheck {
         report("...a small gap between the marks of a group and a larger one between groups", gaps && apart, "");
         report("no \"+N\": nothing on the row says one", drawn.stream().noneMatch(m -> m.words().stream().anyMatch(w -> w.startsWith("+"))), drawn.toString().length() + " chars");
 
-        // The ambers: one chip, "N to watch", over their short names.
+        // The ambers: one chip, "N alerts", over their short names.
         List<String> ambers = new ArrayList<>();
         for (Alerts.Alert a : view.row()) if (!a.isBad()) ambers.add(a.kind().name());
         List<String> chipKinds = kindsOf(bench.frame.chipSays());
@@ -1796,7 +1867,7 @@ public class AlertsCheck {
         AlertsBench.Chip chip = bench.chipDrawn();
         AlertsBench.Mark last = drawn.get(drawn.size() - 1);
         report("the ambers are one chip after the reds that names every amber and only the ambers", chipKinds.equals(ambers) && drawn.size() == reds.size() + 1
-                && last.words().contains(String.valueOf(ambers.size())) && last.words().contains("to watch"), chipKinds + " against " + ambers);
+                && last.words().contains(String.valueOf(ambers.size())) && last.words().contains(ambers.size() == 1 ? "alert" : "alerts"), chipKinds + " against " + ambers);
         report("...over their short names, one each", names.size() == ambers.size() && names.stream().noneMatch(String::isBlank) && chip != null
                 && chip.names().equals(String.join(", ", names)), names.toString());
         bench.frame.chipMark();
@@ -1806,7 +1877,7 @@ public class AlertsCheck {
         // A mark's card.
         Alerts.Alert a = reds.get(0);
         Alerts.Standing s = a.standing();
-        String page = a.reading().pages().isEmpty() ? "" : a.reading().pages().get(0).label() + " \u203a";
+        String page = a.reading().pages().isEmpty() ? "" : a.reading().pages().get(0).label(city) + " \u203a";
         bench.frame.mark(a.kind(), true);
         List<String> tip = bench.frame.tipWords();
         String since = "Open since " + CityCalendar.format(s.opened()) + (s.shown() > s.opened() ? ", back since " + CityCalendar.format(s.shown()) : "")
@@ -1929,7 +2000,7 @@ public class AlertsCheck {
         String state = "";
         for (Alerts.Alert x : view.row()) {
             if (!"TREASURY".equals(TILE_OF.get(x.kind()))) continue;
-            state = x.kind() == Alerts.Kind.WEALTH ? x.title().substring(x.title().indexOf(": ") + 2).toLowerCase() : x.kind() == Alerts.Kind.TREASURY ? "low" : "in deficit";
+            state = x.kind() == Alerts.Kind.WEALTH ? x.title().substring("Government · ".length()) : x.kind() == Alerts.Kind.TREASURY ? "low" : "in deficit";
             break;
         }
         report("the treasury's change is \"a month\", and its state word stands beside it where an alert is open about it (" + (state.isEmpty() ? "none open" : state) + ")",

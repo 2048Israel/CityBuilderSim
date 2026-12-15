@@ -201,7 +201,7 @@ final class Frame {
         this.alerts = new AlertRow(ui);
         this.cards = new MapCards(ui);
         this.needs = new NeedsBar(ui);
-        this.goal = new GoalCard(ui, needs);
+        this.goal = new GoalCard(ui, needs, zoom);
         this.ticket = new BorrowTicket(ui, this);
         this.console = new BottomConsole(ui, this);
         this.dock = new PageDock(ui);

@@ -1,6 +1,7 @@
 package ham.citybuildersim.ui;
 
 import ham.citybuildersim.Alerts;
+import ham.citybuildersim.BuildAdvice;
 import ham.citybuildersim.FirstHour;
 import ham.citybuildersim.Founding;
 import ham.citybuildersim.Game;
@@ -100,6 +101,14 @@ public final class FirstHourBench {
         });
     }
 
+    /** The same card supplies both the narrow button and the wide one. */
+    public record Order(String action, String shortfall, String words) {}
+
+    public static Order recommendation(Game game, BuildAdvice.Suggestion suggestion) {
+        var card = new UserInterface(game).buildScreen.cardWords(suggestion);
+        return new Order(card.press().look().name(), card.shortfall(), card.does());
+    }
+
     /* ----- the names the harness asserts against ----- */
 
     public static String noteScreen() { return LaunchNoteScreen.SCREEN; }
@@ -110,6 +119,8 @@ public final class FirstHourBench {
     public static String mapScreen() { return Frame.GROUND; }
 
     /** The screens the advice's steps open, by the names clearMenu() is given: Build's, Policy's, the Finances tab's (whose Borrow area is financeArea()) and City History's. */
+    public static String growthWords(double factor) { return BuildScreen.growthWords(factor); }
+
     public static String buildScreen() { return BuildScreen.SCREEN; }
     public static String policyScreen() { return "showPolicyMenu"; }
     public static String financesScreen() { return "showFinanceMenu"; }
@@ -828,7 +839,8 @@ public final class FirstHourBench {
             } else {
                 for (ham.citybuildersim.Alerts.Alert a : own) {
                     String figure = a.reading().figure();
-                    out.add(figure == null || figure.isBlank() ? AlertRow.shortName(a) : figure + " " + AlertRow.shortName(a));
+                    out.add(figure == null || figure.isBlank() ? AlertRow.shortName(a)
+                            : a.kind() == Alerts.Kind.BANK ? figure + " of bank lending capacity used" : figure + " " + AlertRow.shortName(a));
                 }
             }
             return out;
@@ -1831,6 +1843,7 @@ public final class FirstHourBench {
 
     /** What the alert chip calls an amber of this kind (AlertRow.shortName), and the four short names TOUR1 gave. */
     public static String shortName(Alerts.Kind kind) { return AlertRow.shortName(kind, ""); }
+    public static List<String> policyTabs() { return List.of(PolicyScreen.TAXES, PolicyScreen.WAGES, PolicyScreen.CREDIT, PolicyScreen.PROMISES); }
     public static String bankTrust() { return AlertRow.BANK_TRUST; }
     public static String bankCapital() { return AlertRow.BANK_CAPITAL; }
     public static String firmsBust() { return AlertRow.FIRMS_BUST; }

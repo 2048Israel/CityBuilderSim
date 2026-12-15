@@ -1,4 +1,4 @@
-# BuildCardCheck.java - 3,063 lines · 61 methods · 1 constants · harnesses
+# BuildCardCheck.java - 3,083 lines · 61 methods · 1 constants · harnesses
 
 `ham/citybuildersim/BuildCardCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >   11. THE INTEREST ON ITS WHOLE COST (0.7.122): the gate after the loss
 > ... (84 more lines in the source)
 
-**Uses:** [BuildCard](BuildCard.md) (507), [BuildAdvice](BuildAdvice.md) (138), [CityNeeds](CityNeeds.md) (133), [Game](Game.md) (81), [BuildingsTemplate](BuildingsTemplate.md) (71), [BuildTiles](BuildTiles.md) (55), [Good](Good.md) (34), [Resource](Resource.md) (31), [Formats](Formats.md) (29), [CareType](CareType.md) (29), [Deposit](Deposit.md) (27), [Sectors](Sectors.md) (21), [Sector](Sector.md) (18), [BusinessInvestment](BusinessInvestment.md) (18), [SpreadPlanner](SpreadPlanner.md) (13), [Forestry](Forestry.md) (12), [Ports](Ports.md) (12), [ExtractionSector](ExtractionSector.md) (11), [World](World.md) (11), [BuildingManager](BuildingManager.md) (10), [Mortgage](Mortgage.md) (10), [Mining](Mining.md) (9), [Founding](Founding.md) (8), [BuildAdviceCheck](BuildAdviceCheck.md) (7), [GameFiles](GameFiles.md) (6), [Refining](Refining.md) (6), [HeavyIndustry](HeavyIndustry.md) (6), [LandManager](LandManager.md) (5), [ProcessingSector](ProcessingSector.md) (5), [HousingMarket](HousingMarket.md) (5)... and 43 more
+**Uses:** [BuildCard](BuildCard.md) (510), [BuildAdvice](BuildAdvice.md) (139), [CityNeeds](CityNeeds.md) (133), [Game](Game.md) (81), [BuildingsTemplate](BuildingsTemplate.md) (71), [BuildTiles](BuildTiles.md) (56), [Good](Good.md) (34), [Resource](Resource.md) (31), [Formats](Formats.md) (29), [CareType](CareType.md) (29), [Deposit](Deposit.md) (27), [Sectors](Sectors.md) (21), [Sector](Sector.md) (18), [BusinessInvestment](BusinessInvestment.md) (18), [SpreadPlanner](SpreadPlanner.md) (13), [Forestry](Forestry.md) (12), [Ports](Ports.md) (12), [ExtractionSector](ExtractionSector.md) (11), [World](World.md) (11), [BuildingManager](BuildingManager.md) (10), [Mortgage](Mortgage.md) (10), [Mining](Mining.md) (9), [Founding](Founding.md) (8), [BuildAdviceCheck](BuildAdviceCheck.md) (7), [GameFiles](GameFiles.md) (6), [Refining](Refining.md) (6), [HeavyIndustry](HeavyIndustry.md) (6), [LandManager](LandManager.md) (5), [ProcessingSector](ProcessingSector.md) (5), [HousingMarket](HousingMarket.md) (5)... and 43 more
 
 **Used by (1):** [BuildingStackCheck](BuildingStackCheck.md)
 
@@ -107,7 +107,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 175 | 2889 | **type** `public class BuildCardCheck` | The build card (0.7.25): BuildCard's figures for every building in buildings.json (143 since FR3, the Bulk Berth) held to the model's own reads - the quote, the land, the staffing tests, the markets, the investors' wo... |
+| 175 | 2909 | **type** `public class BuildCardCheck` | The build card (0.7.25): BuildCard's figures for every building in buildings.json (143 since FR3, the Bulk Berth) held to the model's own reads - the quote, the land, the staffing tests, the markets, the investors' wo... |
 | 181 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 186 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 191 | 5 | `static void bits(String label, double actual, double expected)` |  |
@@ -240,7 +240,7 @@
 | 2668 | 12 | `static void homesMove(Game g, String what, Runnable move)` | One way the forecast's inputs move, between two readings of the homes: the first reads what stood before it, the second the bare figures after it. |
 | 2681 | 104 | `static void theHomesOnOneForecast(Game g)` |  |
 
-### 16. THE PAGE'S TILES (lines 2786-3063)
+### 16. THE PAGE'S TILES (lines 2786-3083)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -249,5 +249,5 @@
 | 2800 | 1 | `static boolean unjudged(BuildingsTemplate t)` | Whether its owner buys a kind for what the investors' estimate does not see: a research lab, a tank farm. |
 | 2802 | 4 | `static boolean ordered(List<Double> values)` |  |
 | 2808 | 5 | `static List<String> titles(BuildTiles.Page p)` | A page's groups' titles, in its order. |
-| 2814 | 249 | `static void theTiles(Game g)` |  |
+| 2814 | 269 | `static void theTiles(Game g)` |  |
 
