@@ -2361,6 +2361,8 @@ public final class SaveCompatibilityCheck {
         Game control = r20Native(files, early, 0);
         check("R20 backup premise uses a second complete actual native write at month19",
                 quiet(() -> control.saveGame(0, "R20 second actual A19")).whole());
+        check("R20 backup and current generation are two actual writes in the same loaded sitting and branch",
+                quiet(() -> control.saveGame(0, "R20 third actual A19")).whole());
         Path backup = backupOf(files.historyFile(0));
         JsonObject original = object(Files.readAllBytes(backup)), damaged = original.deepCopy();
         var revenue = r20Series(damaged.get("revenue"));
@@ -2482,7 +2484,12 @@ public final class SaveCompatibilityCheck {
         GameFiles files = GameFiles.scratch("SAVE1-R20-recordings-disconnected-" + recording);
         Game city = r20Native(files, early, 0);
         Path root = files.getDirectory().resolve("recordings");
-        if (recording) { quiet(() -> { city.setRecording(true); city.awaitSaves(); return null; }); }
+        if (recording) {
+            quiet(() -> { city.setRecording(true); return null; });
+            check("R20 recording premise records an actual audited close before the external drive disconnects",
+                    r16Months(city, city.getMonth() + 1));
+            quiet(() -> { city.awaitSaves(); return null; });
+        }
         Files.createDirectories(root);
         Path retained = files.getDirectory().resolve("recordings-retained");
         Files.move(root, retained);
