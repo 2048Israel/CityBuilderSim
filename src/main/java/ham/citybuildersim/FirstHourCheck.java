@@ -952,7 +952,7 @@ public class FirstHourCheck {
             FirstHour.WARNINGS_CARD, FirstHour.RAIL_CARD, FirstHour.GO_CARD);
 
     /** The building types each of the build card's chips names: together they must be every type the city builds itself (BuildAdvice's city categories). */
-    static final Map<String, Set<BuildingType>> BONE_TYPES = Map.of("power", EnumSet.of(BuildingType.ELECTRICITY), "water", EnumSet.of(BuildingType.WATER),
+    static final Map<String, Set<BuildingType>> SERVICE_TYPES = Map.of("power", EnumSet.of(BuildingType.ELECTRICITY, BuildingType.WATER),
             "roads", EnumSet.of(BuildingType.INFRASTRUCTURE, BuildingType.PORTS), "schools", EnumSet.of(BuildingType.EDUCATION),
             "care", EnumSet.of(BuildingType.HEALTHCARE), "police", EnumSet.of(BuildingType.SAFETY));
 
@@ -1017,15 +1017,17 @@ public class FirstHourCheck {
         // The build card's chips: every type the city builds and no other.
         Set<BuildingType> named = EnumSet.noneOf(BuildingType.class), cityBuilds = EnumSet.noneOf(BuildingType.class);
         boolean known = true;
-        for (FirstHour.Chip ch : FirstHour.BONES) {
-            Set<BuildingType> t = BONE_TYPES.get(ch.key());
+        for (FirstHour.Chip ch : build.chips()) {
+            Set<BuildingType> t = SERVICE_TYPES.get(ch.key());
             if (t == null) known = false;
             else named.addAll(t);
         }
         for (BuildAdvice.Category c : BuildAdvice.categories()) if (c.cityBuilds()) cityBuilds.addAll(c.types());
         check("the build card's chips name every building the city builds itself and no other (BuildAdvice's city categories: " + cityBuilds + ")",
                 known && named.equals(cityBuilds), named + " against " + cityBuilds);
-        check("...and automatic building's words name the same six", FirstHour.BONES.stream().allMatch(ch -> FirstHour.AUTO_OFF.toLowerCase().contains(ch.name().toLowerCase())
+        List<String> categories = BuildAdvice.categories().stream().filter(BuildAdvice.Category::cityBuilds).map(BuildAdvice.Category::name).toList();
+        check("...the chips use Build's category names in order", build.chips().stream().map(FirstHour.Chip::name).toList().equals(categories), build.chips().toString());
+        check("...and automatic building's words name the same services", build.chips().stream().allMatch(ch -> FirstHour.AUTO_OFF.toLowerCase().contains(ch.name().toLowerCase())
                 && FirstHour.AUTO_ON.toLowerCase().contains(ch.name().toLowerCase())));
 
         // The borrow card's letters: the ladder holds every letter the game gives, and the city's own is the one marked.

@@ -143,7 +143,7 @@ public final class FirstGoal {
      */
     public static String tourLine(Goal g) {
         if (g.pastTheTop()) return null;
-        return "First town to beat: " + g.next().name() + ", with " + count(g.next().people()) + " people.";
+        return "Exceed the population of " + g.next().name() + " (" + count(g.next().people()) + " people).";
     }
 
     /** The card's hover: the region, its nation, the figure's year and mark, the city's people and what is left, and the click. */

@@ -144,43 +144,43 @@ public final class FirstHour {
             DEBT_CONTROL = "tour-console-borrow", PLAY_CONTROL = "tour-clock-play", ALERTS_CONTROL = "tour-alert-row",
             RAIL_CONTROL = "tour-rail", GOAL_CONTROL = "tour-goal";
 
-    /* ----- 1. you build the bones ----- */
+    /* ----- 1. public services ----- */
 
-    public static final String BUILD_TITLE = "You build the bones";
-    public static final String BUILD_WORDS = "Pick what the town needs. The city finds the ground for it.";
+    public static final String BUILD_TITLE = "Public services";
+    public static final String BUILD_WORDS = "Choose a service to build. The city selects the site.";
 
-    /** What the city builds: BuildAdvice's five city categories, Utilities as its two (FirstHourCheck holds them to the categories). */
-    public static final List<Chip> BONES = List.of(new Chip("power", "Power"), new Chip("water", "Water"), new Chip("roads", "Roads"),
-            new Chip("schools", "Schools"), new Chip("care", "Care"), new Chip("police", "Police"));
+    /** What the city builds: BuildAdvice's five city categories in menu order (FirstHourCheck holds them to the categories). */
+    public static final List<Chip> SERVICES = List.of(new Chip("power", BuildAdvice.UTILITIES), new Chip("roads", BuildAdvice.ROADS),
+            new Chip("care", BuildAdvice.HEALTHCARE), new Chip("schools", BuildAdvice.EDUCATION), new Chip("police", BuildAdvice.SAFETY));
 
-    /* ----- 2. investors build the rest ----- */
+    /* ----- 2. private investment ----- */
 
-    public static final String INVESTORS_TITLE = "Investors build the rest";
-    public static final String INVESTORS = "Homes, shops, farms and factories go up by themselves, wherever there is money to be made.";
+    public static final String INVESTORS_TITLE = "Private investment";
+    public static final String INVESTORS = "Investors build where they expect a profit. You can build these too.";
 
     /** What the investors build, four of Build's THE MARKET BUILDS THESE (categories the city does not build). */
-    public static final List<Chip> MARKET = List.of(new Chip("homes", "Homes"), new Chip("shops", "Shops"), new Chip("farms", "Farms"),
-            new Chip("factories", "Factories"));
+    public static final List<Chip> MARKET = List.of(new Chip("homes", BuildAdvice.HOMES), new Chip("shops", BuildAdvice.SHOPS), new Chip("farms", BuildAdvice.FARMS),
+            new Chip("factories", BuildAdvice.INDUSTRY));
 
-    /* ----- 3. hand over the boring part: automatic building ----- */
+    /* ----- 3. automatic building ----- */
 
-    public static final String AUTO_TITLE = "Hand over the boring part";
+    public static final String AUTO_TITLE = "Automatic building";
 
     /** What automatic building orders (AutoBuilder: power, water, the roads and their lines, care, schools and safety), off and on. */
-    public static final String AUTO_OFF = "Power, water, roads, care, schools and police get built for you, with the city's money. "
-            + "Most towns grow faster with it on.";
-    public static final String AUTO_ON = "It is on: power, water, roads, care, schools and police get built for you, with the city's money.";
+    public static final String AUTO_OFF = "The city expands utilities, infrastructure, healthcare, education and safety using treasury funds or borrowing. "
+            + "Most cities grow faster with it on.";
+    public static final String AUTO_ON = "Automatic building is on. The city expands utilities, infrastructure, healthcare, education and safety using treasury funds or borrowing.";
 
     /** The switch's row on the card: its name, where it is in the game, and the recommendation. */
-    public static final String AUTO_SWITCH = "Automatic building", AUTO_WHERE = "On Build, any time", RECOMMENDED = "RECOMMENDED";
+    public static final String AUTO_SWITCH = "Automatic building", AUTO_WHERE = "Change in Build.", RECOMMENDED = "RECOMMENDED";
 
     /** The card's words for the switch as it stands. */
     public static String autoWords(boolean on) { return on ? AUTO_ON : AUTO_OFF; }
 
-    /* ----- 4. short of cash? borrow ----- */
+    /* ----- 4. borrowing ----- */
 
-    public static final String BORROW_TITLE = "Short of cash? Borrow";
-    public static final String BORROW = "You borrow in Finances: money today, paid back with interest. The letters show how much lenders trust you.";
+    public static final String BORROW_TITLE = "Borrowing";
+    public static final String BORROW = "Use Finances > Borrow to raise money and repay it with interest. Your credit rating reflects your borrowing rate.";
 
     /** Game.ratingOf()'s letters, best first (FirstHourCheck holds every letter it gives to this list). */
     public static final List<String> LADDER = List.of("AAA", "AA", "A", "BBB", "BB", "B", "CCC");
@@ -201,19 +201,19 @@ public final class FirstHour {
         return out;
     }
 
-    /* ----- 5. you set the rules ----- */
+    /* ----- 5. policy ----- */
 
-    public static final String RULES_TITLE = "You set the rules";
-    public static final String RULES = "They already work, so change one when you have a reason to.";
+    public static final String RULES_TITLE = "Policy";
+    public static final String RULES = "Keep the defaults or adjust these policies.";
 
     /** Four of Policy's areas, in plain words: Taxes, Wages' floor, Credit, Promises. */
     public static final List<Chip> RULE_CHIPS = List.of(new Chip("taxes", "Taxes"), new Chip("wage", "Lowest wage"),
             new Chip("lending", "Lending rules"), new Chip("promises", "Pensions, aid"));
 
-    /* ----- 6. the town will complain ----- */
+    /* ----- 6. alerts ----- */
 
-    public static final String WARNINGS_TITLE = "The town will complain";
-    public static final String WARNINGS = "Red can’t wait; yellow can, a little. Press one to see what fixes it.";
+    public static final String WARNINGS_TITLE = "Alerts";
+    public static final String WARNINGS = "Act on red alerts and monitor yellow ones. Select an alert for details.";
 
     /** How many of the city's own warnings the card draws, the row's first (the row's order: red first). */
     public static final int WARNINGS_SHOWN = 3;
@@ -226,7 +226,7 @@ public final class FirstHour {
      * CityNeeds.HUNGER_RED (a fifth, so 24% and not the picture's 6%, which is amber, REV-TOUR2 5), out of work amber past JOBLESS_HIGH.
      */
     public static final List<Example> EXAMPLES = List.of(new Example(Alerts.Kind.FOOD, true, "24% hungry"),
-            new Example(Alerts.Kind.OUT_OF_WORK, false, "11% idle"), new Example(Alerts.Kind.GENERAL_CARE, false, "care is short"));
+            new Example(Alerts.Kind.OUT_OF_WORK, false, "11% unemployed"), new Example(Alerts.Kind.GENERAL_CARE, false, "Healthcare shortage"));
     public static final String FOR_EXAMPLE = "For example";
 
     /** The city's own warnings the card draws: the row's first WARNINGS_SHOWN (none: the examples are drawn). */
@@ -237,8 +237,8 @@ public final class FirstHour {
 
     /* ----- 7. the rest of the rail ----- */
 
-    public static final String RAIL_TITLE = "Want to know more? It’s on the left";
-    public static final String RAIL_WORDS = "Open these when you get curious. Nothing here needs you yet.";
+    public static final String RAIL_TITLE = "Reports";
+    public static final String RAIL_WORDS = "Open reports from the left menu.";
 
     /** One rail entry on the card: the rail key (UserInterface's Tab key), its name on the rail, and what is there. */
     public record RailLine(String key, String name, String words) {}
@@ -248,25 +248,25 @@ public final class FirstHour {
 
     /** The rail in its order less OWN_CARDS, a line each. FirstHourCheck holds these keys and names equal to the rail's, in order. */
     public static final List<RailLine> RAIL = List.of(
-            new RailLine("land",           "Land office",    "buy ground"),
-            new RailLine("population",     "People",         "who lives here"),
-            new RailLine("services",       "Services",       "care, schools, power"),
+            new RailLine("land",           "Land office",    "land purchases"),
+            new RailLine("population",     "People",         "population"),
+            new RailLine("services",       "Services",       "public services"),
             new RailLine("infrastructure", "Infrastructure", "roads, ports"),
-            new RailLine("sector",         "Sectors",        "every business"),
-            new RailLine("government",     "Government",     "the budget"),
-            new RailLine("finances",       "Finances",       "your cash and debt"),
-            new RailLine("bank",           "Bank",           "rates and bonds"),
+            new RailLine("sector",         "Sectors",        "production"),
+            new RailLine("government",     "Government",     "budget"),
+            new RailLine("finances",       "Finances",       "cash and debt"),
+            new RailLine("bank",           "Bank",           "interest and bonds"),
             new RailLine("trade",          "Trade",          "imports, exports"),
-            new RailLine("reports",        "History",        "your charts"),
-            new RailLine("rankings",       "Rankings",       "who to beat"));
+            new RailLine("reports",        "History",        "charts"),
+            new RailLine("rankings",       "Rankings",       "city comparisons"));
 
     /* ----- 8. go ----- */
 
     /** The last card's title, in the city's own year. */
-    public static String goTitle(Game g) { return "It’s " + CityCalendar.yearOf(g.getMonth()) + ". Go"; }
+    public static String goTitle(Game g) { return "It’s " + CityCalendar.yearOf(g.getMonth()) + ". Your move."; }
 
     /** Where the goal card stands (GoalCard: under the needs bar, at the window's right). */
-    public static final String GOAL_WHERE = "Your score sits under Needs, on the right.";
+    public static final String GOAL_WHERE = "See your progress under Needs.";
 
     /** The clock's keys (UserInterface's key filter: Space runs and stops it, Left and Right step the speed ladder). */
     public static final List<Chip> KEYS = List.of(new Chip("space", "Space", "play and pause"), new Chip("speed", "← →", "slower, faster"));
@@ -286,7 +286,7 @@ public final class FirstHour {
     /** The tour, in its order: what you build, what investors build, automatic building, borrowing, the rules, the warnings, the rail, go. */
     public static List<Card> cards(Game g) {
         List<Card> out = new ArrayList<>();
-        out.add(new Card(BUILD_CARD, BUILD_CONTROL, "build", BUILD_TITLE, BUILD_WORDS, BONES, null));
+        out.add(new Card(BUILD_CARD, BUILD_CONTROL, "build", BUILD_TITLE, BUILD_WORDS, SERVICES, null));
         // The investors have no control of their own: the card stands in the middle, over the town they build.
         out.add(new Card(INVESTORS_CARD, null, null, INVESTORS_TITLE, INVESTORS, MARKET, null));
         out.add(new Card(AUTO_CARD, AUTO_CONTROL, "build", AUTO_TITLE, autoWords(g.getAutoBuilder().isOn()), List.of(), null));
