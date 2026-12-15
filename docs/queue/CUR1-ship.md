@@ -31,3 +31,4 @@ From its seventh: every model call that moves money takes the moment its gesture
 box focused) and refuses one from before a reform, whatever the input path, in one notice per reform; a check lists every such call
 and fails on one that takes no moment; the fund's worth shows in the new money at once, and the reform drops a staged rate and says so.
 A button or key whose release the game never heard (let go off the window, or in another program) no longer makes the presses after a reform look old.
+From its eighth: a building's receipt reads in today's money after a reform, and a fund order's Cancel pressed before one is refused like any other press.

@@ -1,4 +1,4 @@
-# Borrowing.java - 451 lines · 38 methods · 7 constants · model
+# Borrowing.java - 452 lines · 38 methods · 7 constants · model
 
 `ham/citybuildersim/Borrowing.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -44,13 +44,13 @@
 | 39 | `Borrowing.STALE` | `"The quote moved: nothing was borrowed.This is today's."` | What issue() says when the quote pressed is no longer the quote. |
 | 46 | `Borrowing.PRESS_TOLERANCE` | `0.0025` | How far the rate may have moved against the city between the quote shown and the press for today's to be booked all the same: a quarter of a point. |
 | 49 | `Borrowing.NOTHING_RAISED` | `"Nothing is raised after the fixed cost: nothing was borrowed."` | ...and what it says of a sale that does not cover its own fixed cost. |
-| 419 | `Borrowing.REFORMED` | `Inbox.REFORMED_TITLE + "."` | What a refused draft says on the page; the inbox says it too. |
+| 420 | `Borrowing.REFORMED` | `Inbox.REFORMED_TITLE + "."` | What a refused draft says on the page; the inbox says it too. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 25 | 427 | **type** `public final class Borrowing` | What the city may borrow, what it is quoted, what the quote does to the city, and the one door that books it: the model behind the borrow screen's page and its ticket. |
+| 25 | 428 | **type** `public final class Borrowing` | What the city may borrow, what it is quoted, what the quote does to the city, and the one door that books it: the model behind the borrow screen's page and its ticket. |
 | 27 | 1 | `private Borrowing()` |  |
 | 52 | 10 | `public static int[] terms(String kind)` | The terms a kind is sold at: months for a bill, years for the rest. |
 | 64 | 3 | `public static int months(String kind, int term)` | A term of a kind in months. |
@@ -113,12 +113,12 @@
 | 355 | 20 | `public static Effect effect(Game game, Ask ask, DebtQuote quote)` | The city now and the moment after this quote is booked. |
 | 377 | 8 | `public static boolean same(DebtQuote a, DebtQuote b)` | True when two quotes are the same sale: every figure the player was shown and every one that is booked, to the last bit. |
 
-### the one door (lines 386-451)
+### the one door (lines 386-452)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 389 | 3 | `static double toleranceInPrice(double rate, double years)` | What PRESS_TOLERANCE of rate is worth of a price: on a par bond of this rate and these years, as a share of it. |
 | 397 | 9 | `public static boolean within(Ask ask, DebtQuote now, DebtQuote shown)` | Whether a press on the quote shown may book today's: the same paper, and no figure the player read worse for the city than it was shown by more than PRESS_TOLERANCE of rate - the rate, what reaches the treasury, the f... |
-| 409 | 8 | `public static Booked issue(Game game, MoneyDraft sum, Ask ask, DebtQuote shown)` | issue() for an ask whose amount the screen drafted (REV-CUR1 delta 4): nothing, and the inbox's one line, when it is of another money, or when it is not the ask's own amount, a draft cleared or moved since the quote w... |
-| 427 | 24 | `public static Booked issue(Game game, Ask ask, DebtQuote shown)` | Books the ask as the player was shown it: the sale is struck again on the city as it is, and where it is not that quote to the last bit - a month turned under it, or the city moved - today's is booked if it is within(... |
+| 410 | 8 | `public static Booked issue(Game game, MoneyDraft sum, Ask ask, DebtQuote shown)` | issue() for an ask whose amount the screen drafted (REV-CUR1 delta 4): nothing, and the inbox's one line, when it is of another money, or when it is not the ask's own amount, a draft cleared or moved since the quote w... |
+| 428 | 24 | `public static Booked issue(Game game, Ask ask, DebtQuote shown)` | Books the ask as the player was shown it: the sale is struck again on the city as it is, and where it is not that quote to the last bit - a month turned under it, or the city moved - today's is booked if it is within(... |
 

@@ -1,4 +1,4 @@
-# BorrowScreenCheck.java - 1,629 lines · 68 methods · 7 constants · harnesses
+# BorrowScreenCheck.java - 1,658 lines · 68 methods · 7 constants · harnesses
 
 `ham/citybuildersim/BorrowScreenCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -60,7 +60,7 @@
 >      A button held while the page is drawn again, no reform between, runs at its release the go it was pressed with.
 >      A key let go after the focus moved on leaves no press behind: the next click runs the go the page shows.
 
-**Uses:** [BorrowBench](BorrowBench.md) (77), [Borrowing](Borrowing.md) (67), [BorrowCheck](BorrowCheck.md) (38), [Debt](Debt.md) (17), [DebtQuote](DebtQuote.md) (13), [FollowBench](FollowBench.md) (10), [ForeignAccounts](ForeignAccounts.md) (10), [Game](Game.md) (6), [Auction](Auction.md) (4), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Kept](Kept.md) (2), [BookDesk](BookDesk.md) (2), [Buyback](Buyback.md) (2), [PriceIndex](PriceIndex.md) (2), [DebtManager](DebtManager.md) (2), [FrameBench](FrameBench.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [DebtMoneysCheck](DebtMoneysCheck.md) (1), [Founding](Founding.md) (1), [EdgeBench](EdgeBench.md) (1), [FundLedger](FundLedger.md) (1), [Inbox](Inbox.md) (1), [Denomination](Denomination.md) (1), [MoneyReformCheck](MoneyReformCheck.md) (1)
+**Uses:** [BorrowBench](BorrowBench.md) (77), [Borrowing](Borrowing.md) (67), [BorrowCheck](BorrowCheck.md) (38), [Debt](Debt.md) (17), [DebtQuote](DebtQuote.md) (13), [FollowBench](FollowBench.md) (10), [ForeignAccounts](ForeignAccounts.md) (10), [Game](Game.md) (6), [Auction](Auction.md) (4), [Kept](Kept.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [BookDesk](BookDesk.md) (2), [Buyback](Buyback.md) (2), [PriceIndex](PriceIndex.md) (2), [DebtManager](DebtManager.md) (2), [FrameBench](FrameBench.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [DebtMoneysCheck](DebtMoneysCheck.md) (1), [Founding](Founding.md) (1), [EdgeBench](EdgeBench.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1), [GapFundingCheck](GapFundingCheck.md) (1), [FundLedger](FundLedger.md) (1), [Inbox](Inbox.md) (1), [Denomination](Denomination.md) (1), [MoneyReformCheck](MoneyReformCheck.md) (1)
 
 ## Sections
 
@@ -71,10 +71,10 @@
 | 345 | · the press at speed |
 | 386 | · what stands where |
 | 796 | · 17. the watch (REV-CUR1 delta 7, 2026-12-15) |
-| 900 | · 16. a draft left across a reform, its page opened again (MKT1's review on main's screens, 2026-12-14) |
-| 981 | · 13. a reform under a held press (REV-CUR1 delta 3, A) |
-| 1072 | · 14. a sum put back after a reform (REV-CUR1 delta 4, 3 to 6) |
-| 1170 | · 15. the press sweep (REV-CUR1 delta 5) |
+| 929 | · 16. a draft left across a reform, its page opened again (MKT1's review on main's screens, 2026-12-14) |
+| 1010 | · 13. a reform under a held press (REV-CUR1 delta 3, A) |
+| 1101 | · 14. a sum put back after a reform (REV-CUR1 delta 4, 3 to 6) |
+| 1199 | · 15. the press sweep (REV-CUR1 delta 5) |
 
 ## Constants
 
@@ -84,9 +84,9 @@
 | 81 | `BorrowScreenCheck.out` | `System.out` |  |
 | 348 | `BorrowScreenCheck.PRESSES` | `6` | Presses a speed is tried with on each surface, and how long the mouse is down for one (ms): longer than a month at the top speed. |
 | 349 | `BorrowScreenCheck.HELD_MS` | `150` |  |
-| 1204 | `BorrowScreenCheck.SWEEP_UNIT_LIMIT` | `1e4` | How far the sweep's reforms may take a town's money below its own: a real reform follows prices up and takes zeros off, the sweep's take them with no rise, so past this a wage or a peg is a few millionths and a dial's... |
-| 1279 | `BorrowScreenCheck.OFFER_BOND` | `BorrowBench.buttonSays("Issue the " + Game.BUILD_BOND_YEARS + "-year bond and...` | The bank's offer's three buttons, and a callable line's call (REV-CUR1 delta 6, 4 and 5). |
-| 1331 | `BorrowScreenCheck.RIGHT_HEARD` | `java.util.Set.of("Borrow's \"a month's spending\"", "the ticket's \"Pay in\""...` | The swept controls that hear the other button: a chip or a link, its click any button's. |
+| 1233 | `BorrowScreenCheck.SWEEP_UNIT_LIMIT` | `1e4` | How far the sweep's reforms may take a town's money below its own: a real reform follows prices up and takes zeros off, the sweep's take them with no rise, so past this a wage or a peg is a few millionths and a dial's... |
+| 1308 | `BorrowScreenCheck.OFFER_BOND` | `BorrowBench.buttonSays("Issue the " + Game.BUILD_BOND_YEARS + "-year bond and...` | The bank's offer's three buttons, and a callable line's call (REV-CUR1 delta 6, 4 and 5). |
+| 1360 | `BorrowScreenCheck.RIGHT_HEARD` | `java.util.Set.of("Borrow's \"a month's spending\"", "the ticket's \"Pay in\""...` | The swept controls that hear the other button: a chip or a link, its click any button's. |
 
 ## Fields (state)
 
@@ -97,14 +97,14 @@
 | 118 | `static BorrowBench b` |  |
 | 147 | `int options` |  |
 | 148 | `final List<String> wrong` |  |
-| 1185 | `static int sweepTowns` |  |
-| 1188 | `static String why` | What a fixture saw, said where it fails. |
+| 1214 | `static int sweepTowns` |  |
+| 1217 | `static String why` | What a fixture saw, said where it fails. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 75 | 1555 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
+| 75 | 1584 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
 | 83 | 4 | `static void check(String label, boolean ok)` |  |
 | 88 | 4 | `static void check(String label, boolean ok, String said)` |  |
 | 93 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -156,75 +156,75 @@
 | 398 | 33 | `static void stands(String at) throws Exception` |  |
 | 433 | 362 | `static void run() throws Exception` | Every check, in the order the header lists them. |
 
-### 17. the watch (REV-CUR1 delta 7, 2026-12-15) (lines 796-899)
+### 17. the watch (REV-CUR1 delta 7, 2026-12-15) (lines 796-928)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 804 | 95 | `static void watched() throws Exception` | The watch the window keeps round every input (Kept.ungated()): a press, a key or an action that moved the city's money with no money-moving call passing the gate is set down. |
+| 804 | 124 | `static void watched() throws Exception` | The watch the window keeps round every input (Kept.ungated()): a press, a key or an action that moved the city's money with no money-moving call passing the gate is set down. |
 
-### 16. a draft left across a reform, its page opened again (MKT1's review on main's screens, 2026-12-14) (lines 900-980)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 903 | 1 | **type** `interface Cleared` | What the page opened again shows of the old draft: true when none of it. |
-| 903 | 1 | `boolean of(BorrowBench.Drafts d) throws Exception` _(in BorrowScreenCheck.Cleared)_ |  |
-| 910 | 3 | **type** `record Left(String name, Shown set, Shown reopen, Cleared cleared, Shown press, Reading spent, boolean onShow)` | A draft as the player leaves it: typed on its page, the page left, then opened again and pressed; what the press spends. |
-| 911 | 1 | `Left(String name, Shown set, Shown reopen, Cleared cleared, Shown press, Reading spent)` _(in BorrowScreenCheck.Left)_ |  |
-| 915 | 65 | `static void draftsAcrossReform() throws Exception` | Each draft the screens keep, typed and left while the money reforms by its button or by the month: reset, told, and the press after spends none of it. |
-
-### 13. a reform under a held press (REV-CUR1 delta 3, A) (lines 981-1071)
+### 16. a draft left across a reform, its page opened again (MKT1's review on main's screens, 2026-12-14) (lines 929-1009)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 984 | 12 | `static Debt takable()` | The line the treasury could buy most of at rest, as FinancesPanelCheck picks it. |
-| 998 | 1 | `static long boughtBack()` | The buybacks the decision log holds. |
-| 1001 | 1 | `static boolean refused()` | Whether the inbox says the money was reformed under a press. |
-| 1003 | 1 | **type** `interface Held` |  |
-| 1003 | 1 | `int[] run() throws Exception` _(in BorrowScreenCheck.Held)_ |  |
-| 1006 | 6 | `static int[] across(Held press) throws Exception` | A press held while the next month's real reform lands (one zero off the city's money, Game.reformTheMoneysNextMonthForTest()). |
-| 1013 | 1 | `static boolean reformed(int[] held)` |  |
-| 1015 | 56 | `static void heldAcrossReform() throws Exception` |  |
+| 932 | 1 | **type** `interface Cleared` | What the page opened again shows of the old draft: true when none of it. |
+| 932 | 1 | `boolean of(BorrowBench.Drafts d) throws Exception` _(in BorrowScreenCheck.Cleared)_ |  |
+| 939 | 3 | **type** `record Left(String name, Shown set, Shown reopen, Cleared cleared, Shown press, Reading spent, boolean onShow)` | A draft as the player leaves it: typed on its page, the page left, then opened again and pressed; what the press spends. |
+| 940 | 1 | `Left(String name, Shown set, Shown reopen, Cleared cleared, Shown press, Reading spent)` _(in BorrowScreenCheck.Left)_ |  |
+| 944 | 65 | `static void draftsAcrossReform() throws Exception` | Each draft the screens keep, typed and left while the money reforms by its button or by the month: reset, told, and the press after spends none of it. |
 
-### 14. a sum put back after a reform (REV-CUR1 delta 4, 3 to 6) (lines 1072-1169)
+### 13. a reform under a held press (REV-CUR1 delta 3, A) (lines 1010-1100)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1075 | 1 | `static void drawn() throws Exception` | A draw of the page on show, as the next frame makes it: a draft stale by then is dropped and the inbox says why. |
-| 1077 | 92 | `static void putBackAcrossReform() throws Exception` |  |
+| 1013 | 12 | `static Debt takable()` | The line the treasury could buy most of at rest, as FinancesPanelCheck picks it. |
+| 1027 | 1 | `static long boughtBack()` | The buybacks the decision log holds. |
+| 1030 | 1 | `static boolean refused()` | Whether the inbox says the money was reformed under a press. |
+| 1032 | 1 | **type** `interface Held` |  |
+| 1032 | 1 | `int[] run() throws Exception` _(in BorrowScreenCheck.Held)_ |  |
+| 1035 | 6 | `static int[] across(Held press) throws Exception` | A press held while the next month's real reform lands (one zero off the city's money, Game.reformTheMoneysNextMonthForTest()). |
+| 1042 | 1 | `static boolean reformed(int[] held)` |  |
+| 1044 | 56 | `static void heldAcrossReform() throws Exception` |  |
 
-### 15. the press sweep (REV-CUR1 delta 5) (lines 1170-1629)
+### 14. a sum put back after a reform (REV-CUR1 delta 4, 3 to 6) (lines 1101-1198)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1172 | 1 | **type** `interface Shown` |  |
-| 1172 | 1 | `boolean put() throws Exception` _(in BorrowScreenCheck.Shown)_ |  |
-| 1173 | 1 | **type** `interface Reading` |  |
-| 1173 | 1 | `double read() throws Exception` _(in BorrowScreenCheck.Reading)_ |  |
-| 1181 | 3 | **type** `record Swept(String name, Shown show, Held hold, Reading reading, boolean draft, Runnable landed)` | One money control of the sweep: what it is, what puts it on show (false where this city cannot), its hold, and what it must leave as the reform left it: the city's money it moves, read straight off the model, or, for ... |
-| 1182 | 1 | `Swept(String name, Shown show, Held hold, Reading reading, boolean draft)` _(in BorrowScreenCheck.Swept)_ |  |
-| 1191 | 8 | `static void sweepTown() throws Exception` | A town of the sweep's own, fresh: ready, the fund with free cash, a line to buy back. |
-| 1210 | 4 | `static void roomForReforms() throws Exception` | This town while its money has room for two more reforms (Denomination.canLop(): the reform's, and the Issue's were it let through) and is within SWEEP_UNIT_LIMIT of its own, else a fresh one. |
-| 1216 | 4 | `static boolean fundCash() throws Exception` | The fund with free cash to order with. |
-| 1222 | 16 | `static Debt lineToBuy() throws Exception` | A line the treasury can buy back, ten-year paper issued first where the town has none, and the cash to pay for all of it. |
-| 1240 | 14 | `static Debt settled()` | The line a part of which the treasury can buy back now: holders offer it, and its buyers have paid for all of it. |
-| 1256 | 8 | `static boolean partBuyback(boolean console) throws Exception` | A buyback's ticket, the book's or the console's, with half the line asked by its own chip. |
-| 1266 | 1 | `static String fundKey() throws Exception` | A security the fund can buy, its ticket opened. |
-| 1269 | 8 | `static void pricesRisen()` | Prices put past where the reform unlocks (Denomination.UNLOCK_AT), as MoneyPagesCheck puts them: the reform's row has its button. |
-| 1288 | 5 | `static void offerThatSells(double share)` | The bank asking for capital with the treasury holding `share` of it, as MoneyReformCheck.offer() asks, and the paper that would pay for the rest selling: the households cover an issue only at a yield of 1 / HOUSEHOLD_... |
-| 1295 | 5 | `static boolean unsold()` | True while the bond or the bill that would cover the bank's ask comes up short at auction. |
-| 1302 | 9 | `static boolean bankOffer(double share, java.util.function.Predicate<javafx.scene.Node> which) throws Exception` | The bank asking the city for capital, the treasury holding `share` of it (MoneyReformCheck.offer()), and its Capital page open: whether `which` is on show. |
-| 1313 | 1 | `static double offerTaken()` | What taking the bank's offer moves: the preferred the city holds, and the paper it issued to pay for it. |
-| 1316 | 13 | `static boolean callable() throws Exception` | A callable line the treasury can call now, as MoneyReformCheck makes one, the cash to pay for it, and its book open on it: whether its Call it is on show. |
-| 1335 | 57 | `static List<Swept> swept()` | Each money control the screens arm, the city's money it moves or the sum it puts back. |
-| 1397 | 1 | `static boolean same(double a, double b)` | Whether two readings of the same figure agree, to a part in a billion of the larger: relative, since a peg after many reforms is a small fraction of a unit and a part of one would swallow its move. |
-| 1400 | 1 | `static String digits(String s)` | The digits of what a box or a draft says, its marks dropped: "1,234" is "1234". |
-| 1402 | 9 | `static String words(BorrowBench.Hold way)` |  |
-| 1419 | 14 | `static void pressSweep() throws Exception` | Every money control held while a reform lands, in each way a press can cross it (REV-CUR1 delta 5): the mouse alone, Space pressed with the hand still down (the clock stops and the page is drawn again under it), and a... |
-| 1435 | 51 | `static void sweepControls(List<Swept> controls, List<BorrowBench.Hold> ways) throws Exception` | Each of `controls` held across a reform in each of `ways`, as pressSweep() says. |
-| 1488 | 28 | `static void heldGo() throws Exception` | A held press's own go, the page drawn under the hand with no reform, and a key let go after the focus moved on. |
-| 1518 | 23 | `static void lostRelease() throws Exception` | Buy back after its release was lost, by the window or with its focus (REV-CUR1 delta 6, 2). |
-| 1543 | 36 | `static void boxesAcrossReform() throws Exception` | Borrow's amount box and the buyback's face box edited across a reform (REV-CUR1 delta 6, 3). |
-| 1581 | 14 | `static void heldKey() throws Exception` | A digit key held in a box across a reform (REV-CUR1 delta 6, A). |
-| 1597 | 21 | `static void keyOnDial() throws Exception` | A key held on the floor's dial across a reform (REV-CUR1 delta 6, A). |
-| 1620 | 8 | `static void otherButton() throws Exception` | The floor's dial clicked with the other button alone (REV-CUR1 delta 6, 1). |
+| 1104 | 1 | `static void drawn() throws Exception` | A draw of the page on show, as the next frame makes it: a draft stale by then is dropped and the inbox says why. |
+| 1106 | 92 | `static void putBackAcrossReform() throws Exception` |  |
+
+### 15. the press sweep (REV-CUR1 delta 5) (lines 1199-1658)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1201 | 1 | **type** `interface Shown` |  |
+| 1201 | 1 | `boolean put() throws Exception` _(in BorrowScreenCheck.Shown)_ |  |
+| 1202 | 1 | **type** `interface Reading` |  |
+| 1202 | 1 | `double read() throws Exception` _(in BorrowScreenCheck.Reading)_ |  |
+| 1210 | 3 | **type** `record Swept(String name, Shown show, Held hold, Reading reading, boolean draft, Runnable landed)` | One money control of the sweep: what it is, what puts it on show (false where this city cannot), its hold, and what it must leave as the reform left it: the city's money it moves, read straight off the model, or, for ... |
+| 1211 | 1 | `Swept(String name, Shown show, Held hold, Reading reading, boolean draft)` _(in BorrowScreenCheck.Swept)_ |  |
+| 1220 | 8 | `static void sweepTown() throws Exception` | A town of the sweep's own, fresh: ready, the fund with free cash, a line to buy back. |
+| 1239 | 4 | `static void roomForReforms() throws Exception` | This town while its money has room for two more reforms (Denomination.canLop(): the reform's, and the Issue's were it let through) and is within SWEEP_UNIT_LIMIT of its own, else a fresh one. |
+| 1245 | 4 | `static boolean fundCash() throws Exception` | The fund with free cash to order with. |
+| 1251 | 16 | `static Debt lineToBuy() throws Exception` | A line the treasury can buy back, ten-year paper issued first where the town has none, and the cash to pay for all of it. |
+| 1269 | 14 | `static Debt settled()` | The line a part of which the treasury can buy back now: holders offer it, and its buyers have paid for all of it. |
+| 1285 | 8 | `static boolean partBuyback(boolean console) throws Exception` | A buyback's ticket, the book's or the console's, with half the line asked by its own chip. |
+| 1295 | 1 | `static String fundKey() throws Exception` | A security the fund can buy, its ticket opened. |
+| 1298 | 8 | `static void pricesRisen()` | Prices put past where the reform unlocks (Denomination.UNLOCK_AT), as MoneyPagesCheck puts them: the reform's row has its button. |
+| 1317 | 5 | `static void offerThatSells(double share)` | The bank asking for capital with the treasury holding `share` of it, as MoneyReformCheck.offer() asks, and the paper that would pay for the rest selling: the households cover an issue only at a yield of 1 / HOUSEHOLD_... |
+| 1324 | 5 | `static boolean unsold()` | True while the bond or the bill that would cover the bank's ask comes up short at auction. |
+| 1331 | 9 | `static boolean bankOffer(double share, java.util.function.Predicate<javafx.scene.Node> which) throws Exception` | The bank asking the city for capital, the treasury holding `share` of it (MoneyReformCheck.offer()), and its Capital page open: whether `which` is on show. |
+| 1342 | 1 | `static double offerTaken()` | What taking the bank's offer moves: the preferred the city holds, and the paper it issued to pay for it. |
+| 1345 | 13 | `static boolean callable() throws Exception` | A callable line the treasury can call now, as MoneyReformCheck makes one, the cash to pay for it, and its book open on it: whether its Call it is on show. |
+| 1364 | 57 | `static List<Swept> swept()` | Each money control the screens arm, the city's money it moves or the sum it puts back. |
+| 1426 | 1 | `static boolean same(double a, double b)` | Whether two readings of the same figure agree, to a part in a billion of the larger: relative, since a peg after many reforms is a small fraction of a unit and a part of one would swallow its move. |
+| 1429 | 1 | `static String digits(String s)` | The digits of what a box or a draft says, its marks dropped: "1,234" is "1234". |
+| 1431 | 9 | `static String words(BorrowBench.Hold way)` |  |
+| 1448 | 14 | `static void pressSweep() throws Exception` | Every money control held while a reform lands, in each way a press can cross it (REV-CUR1 delta 5): the mouse alone, Space pressed with the hand still down (the clock stops and the page is drawn again under it), and a... |
+| 1464 | 51 | `static void sweepControls(List<Swept> controls, List<BorrowBench.Hold> ways) throws Exception` | Each of `controls` held across a reform in each of `ways`, as pressSweep() says. |
+| 1517 | 28 | `static void heldGo() throws Exception` | A held press's own go, the page drawn under the hand with no reform, and a key let go after the focus moved on. |
+| 1547 | 23 | `static void lostRelease() throws Exception` | Buy back after its release was lost, by the window or with its focus (REV-CUR1 delta 6, 2). |
+| 1572 | 36 | `static void boxesAcrossReform() throws Exception` | Borrow's amount box and the buyback's face box edited across a reform (REV-CUR1 delta 6, 3). |
+| 1610 | 14 | `static void heldKey() throws Exception` | A digit key held in a box across a reform (REV-CUR1 delta 6, A). |
+| 1626 | 21 | `static void keyOnDial() throws Exception` | A key held on the floor's dial across a reform (REV-CUR1 delta 6, A). |
+| 1649 | 8 | `static void otherButton() throws Exception` | The floor's dial clicked with the other button alone (REV-CUR1 delta 6, 1). |
 

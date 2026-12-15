@@ -1,4 +1,4 @@
-# GapFunding.java - 136 lines · 15 methods · 2 constants · model
+# GapFunding.java - 138 lines · 15 methods · 2 constants · model
 
 `ham/citybuildersim/GapFunding.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -35,7 +35,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 14 | 123 | **type** `public final class GapFunding` | How the gap past the cash is paid on the page every "on credit" button opens (UX16): on the overdraft, by a bill or a bond for the gap at the term the card's dropdown names, each quoted with its rate and what it costs... |
+| 14 | 125 | **type** `public final class GapFunding` | How the gap past the cash is paid on the page every "on credit" button opens (UX16): on the overdraft, by a bill or a bond for the gap at the term the card's dropdown names, each quoted with its rate and what it costs... |
 | 16 | 1 | `private GapFunding()` |  |
 | 25 | 1 | **type** `public enum Way` | The ways the page pays the gap that borrow: the overdraft and the two kinds of paper. |
 | 33 | 14 | **type** `public record Quote(Way way, int term, double gap, double rate, double monthly, double room, DebtQuote pape...` | One way to pay the gap, quoted. |
@@ -49,8 +49,8 @@
 | 78 | 4 | `public static Quote bill(Game g, double gap, int months, Auction.Cap cap)` | A bill for the gap at this term and cap: Game's own quote (quoteTBill(), the borrow screen's for a bill of this cash), the lot the page has always used. |
 | 84 | 4 | `public static Quote bond(Game g, double gap, int years, Auction.Cap cap)` | A bond for the gap at this term and cap: Game's own quote sized to raise it (quoteLongBondForCash()), the lot the page has always used. |
 | 90 | 3 | `public static Quote paper(Game g, Way way, double gap, int term, Auction.Cap cap)` | The paper at this term: a bill's months or a bond's years. |
-| 98 | 8 | `public static String issue(Game g, Quote q, Auction.Cap cap)` | Issues the paper a quote is of, for its gap, term and cap through Game's own door - the same call that struck the quote, so what is booked is what was quoted - and returns Game's receipt; the overdraft issues nothing ... |
-| 112 | 6 | `public static boolean issueThen(Game g, Quote q, Auction.Cap cap, Runnable then)` | The paper and what it pays for, as one (REV-CUR1 delta 4, 1 and 2): the quote's paper issued, then the order or the purchase run - or, when the quote was struck before a reform, neither, with the one line in the inbox. |
-| 120 | 7 | `public static String name(Way way, int term)` | "6-month bill", "20-year bond", "the overdraft". |
-| 132 | 4 | `public static Borrowing.Ask moreAsk(Game g, double gap, int years, Auction.Cap cap)` | The borrow screen's ask for the gap (UX16's "more…"): a bond at this term whose sale raises the gap, the ask the screen's own "cover the gap" sets (Borrowing.raising()), at this cap; the gap itself when nothing is short. |
+| 99 | 8 | `public static String issue(Game g, Quote q, Auction.Cap cap)` | Issues the paper a quote is of, for its gap, term and cap through Game's own door - the same call that struck the quote, so what is booked is what was quoted - and returns Game's receipt; the overdraft issues nothing ... |
+| 114 | 6 | `public static boolean issueThen(Game g, Quote q, Auction.Cap cap, Runnable then)` | The paper and what it pays for, as one (REV-CUR1 delta 4, 1 and 2): the quote's paper issued, then the order or the purchase run - or, when the quote was struck before a reform, neither, with the one line in the inbox. |
+| 122 | 7 | `public static String name(Way way, int term)` | "6-month bill", "20-year bond", "the overdraft". |
+| 134 | 4 | `public static Borrowing.Ask moreAsk(Game g, double gap, int years, Auction.Cap cap)` | The borrow screen's ask for the gap (UX16's "more…"): a bond at this term whose sale raises the gap, the ask the screen's own "cover the gap" sets (Borrowing.raising()), at this cap; the gap itself when nothing is short. |
 

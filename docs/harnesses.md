@@ -2,7 +2,7 @@
 
 Generated 2026-12-15 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**325 harness files, 41,284 labelled assertions.** AllChecks runs 325 of them.
+**325 harness files, 41,291 labelled assertions.** AllChecks runs 325 of them.
 
 ## Which harnesses read which class
 
@@ -63,7 +63,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BuildingType](map/BuildingType.md) | AuctionCheck, BooksCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, DrawnEdgeCheck, EssentialWorksCheck, FirstHourCheck, ForestryCheck, HaulageCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomePowerCheck, HouseholdCheck, HousingCheck, HousingInventoryCheck, HydroCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, JunctionCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MapCheck, MaterialsCheck, MiningCheck, NewUnitCheck, OilCheck, PanelPagesCheck, PlanCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailDepotCheck, RailDrawCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SubstationCheck, TownGridCheck, TruckRouteCheck, WaterPowerCheck, WoodProductsCheck, WorksFinanceCheck |
 | [BuildingVisual](map/BuildingVisual.md) | BridgeMapCheck, ChildcareCheck, CrossingCheck, EarthTerrainCheck, ForestryCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, PortCheck, RailDrawCheck, RunWorksCheck, SlopeCheck, TruckRouteCheck |
 | [BuildingsStacks](map/BuildingsStacks.md) | AlertsCheck, AshbourneMendsCheck, BooksPanelCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, ChainViewCheck, ChildcareCheck, ConstructionControlCheck, ConstructionPageCheck, DeathCareFirstCheck, DiscoveryCheck, DrawnEdgeCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, ForeignChoiceCheck, ForeignCrewsCheck, GovernmentViewCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeMarketCheck, HungerCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LabourCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyPagesCheck, NewUnitCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PlantFreightCheck, PolicyPagesCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PromisesFlowCheck, PublicLicenceCheck, RankingsCheck, RecipeCheck, RefineryCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SectorsViewCheck, SlopeCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, Village1900Check, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
-| [BuildingsTemplate](map/BuildingsTemplate.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChainViewCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapFundingCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlanCheck, PlantFreightCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SlopeCheck, SoundCheck, StaffingDrawCheck, StaffingTieCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMarketCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [BuildingsTemplate](map/BuildingsTemplate.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChainViewCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionPageCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DiscoveryCheck, DistressBleedCheck, DrawnEdgeCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapFundingCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlanCheck, PlantFreightCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerFloorCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PromisesFlowCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SchoolAttendanceCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SlopeCheck, SoundCheck, StaffingDrawCheck, StaffingTieCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMarketCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BusinessDebt](map/BusinessDebt.md) | BankCheck, BankFailureCheck, CreditCheck, HoldersCheck, LongPlaytest, MortgageCheck |
 | [BusinessDebtManager](map/BusinessDebtManager.md) | AlertsCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BooksCheck, BooksPanelCheck, BuildCardCheck, CardCheck, CreditCheck, CreditCrunchCheck, DistressBleedCheck, FittingCheck, ForeignChoiceCheck, FundLedgerCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HousingMarketCheck, InvestCheck, IssueCapCheck, LargeExposureCheck, LongPlaytest, MoneyPagesCheck, MortgageCheck, NewGameCheck, OrderDoorCheck, OrderSearchCheck, PolicyPagesCheck, RES5Check, ReadPathCheck, RefineryCheck, SaveFileCheck, SupplierCreditCheck, WantedPostsCheck, YoungBankCheck |
 | [BusinessInvestment](map/BusinessInvestment.md) | AgricultureCheck, AshbourneMendsCheck, BankCheck, BankFailureCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, CarCheck, CementConcreteCheck, CoalMiningCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForestryCheck, FoundingYardCheck, FreightViewCheck, GapOrderCheck, HaulageCheck, HomeMarketCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MortgageCheck, NewUnitCheck, OilCheck, OrderDoorCheck, OrderSearchCheck, PolicyCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RES5Check, RailDepotCheck, ReadPathCheck, RefineryCheck, ResearchCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, StaffingTieCheck, SulphideLeachCheck, TownGridCheck, WantedPostsCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
@@ -151,7 +151,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [EquipmentForms](map/EquipmentForms.md) | **none** |
 | [Equity](map/Equity.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BooksPanelCheck, BuildCardCheck, BusinessServicesCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CoalMiningCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, DenominationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForestryCheck, FundCheck, FundLedgerCheck, GovernmentViewCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HousingDoorCheck, HousingMarketCheck, InterestAbroadCheck, KeptCheck, LongPlaytest, ManufacturingCheck, MarketCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PanelPagesCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, WoodProductsCheck, YoungBankCheck |
 | [EstateCustody](map/EstateCustody.md) | CapitalGainsCheck |
-| [Exchange](map/Exchange.md) | BankCheck, BankFailureCheck, BankRulesCheck, BooksPanelCheck, CapitalGainsCheck, CreditCrunchCheck, DenominationCheck, EquityCheck, ExchangeCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, HistoryCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OwnerCheck, PrizeCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ShortSellingCheck |
+| [Exchange](map/Exchange.md) | BankCheck, BankFailureCheck, BankRulesCheck, BooksPanelCheck, CapitalGainsCheck, CreditCrunchCheck, DenominationCheck, EquityCheck, ExchangeCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, HistoryCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyReformCheck, MoneyWordsCheck, OwnerCheck, PrizeCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ShortSellingCheck |
 | [Expectations](map/Expectations.md) | CentralBankCheck, CentralBankPaceCheck, CurrencyRegimeCheck, CurveCheck, ExpectationsCheck, MoneyPagesCheck, RateRuleCheck |
 | [ExtractionSector](map/ExtractionSector.md) | BuildCardCheck, ChainViewCheck, CoalMiningCheck, CopperMiningCheck, ForestryCheck, IndustryViewCheck, MaterialsCheck, QuarryingCheck, RecipeCheck |
 | [FamilyModel](map/FamilyModel.md) | ArrivalMixCheck, AshbourneCheck, CreditCrunchCheck, CrimeCheck, DeathRecordCheck, DebtExchangeCheck, EducationCheck, HealthCheck, HomeMarketCheck, HouseholdCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, InvestCheck, KeptCheck, LabourCheck, LongPlaytest, MoneyWordsCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, ParkingCheck, PopulationCheck, SankeyCheck, SaveFileCheck, StaffingDrawCheck |
@@ -350,7 +350,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [OldMetal](map/OldMetal.md) | BankCheck, BuildCardCheck, BuildingStackCheck, CapitalFlowCheck, CopperBufferCheck, CopperRefiningCheck, DistressBleedCheck, IndustryViewCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, PowerDrawCheck, ReadPathCheck, SaveFileCheck, UndemandedFeedCheck |
 | [OpeningBench](map/OpeningBench.md) | OpeningPoliciesCheck |
 | [OpeningPolicies](map/OpeningPolicies.md) | **none** |
-| [OrderBook](map/OrderBook.md) | BankCheck, BankFailureCheck, BondCheck, BooksPanelCheck, CapitalGainsCheck, ExchangeCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, HistoryCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OrderBookCheck, OwnerCheck, PrizeCheck, ReadPathCheck, SaveFileCheck, ShortSellingCheck |
+| [OrderBook](map/OrderBook.md) | BankCheck, BankFailureCheck, BondCheck, BooksPanelCheck, CapitalGainsCheck, ExchangeCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, HistoryCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MarketCheck, MoneyReformCheck, MoneyWordsCheck, OrderBookCheck, OwnerCheck, PrizeCheck, ReadPathCheck, SaveFileCheck, ShortSellingCheck |
 | [OreView](map/OreView.md) | LandCheck |
 | [OrphanHousehold](map/OrphanHousehold.md) | OutsideCheck |
 | [OutwardInvestment](map/OutwardInvestment.md) | AuctionCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BuybackCheck, CapitalFlowCheck, ExchangeCheck, HoldersCheck, LongPlaytest, MarketCheck |
@@ -501,7 +501,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Traffic](map/Traffic.md) | CarCheck, CopperMiningCheck, EssentialWorksCheck, ForestryCheck, FreightViewCheck, HaulageCheck, HeldQuotesCheck, HistoricalRecipeCheck, HomeRailCheck, InfrastructureCheck, IslandLinkCheck, LandlordPortCheck, LongPlaytest, MaterialsCheck, OilCheck, PanelPagesCheck, PlantFreightCheck, PortCheck, PowerPlanCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, SaveFileCheck, TradeBandCheck, TradeCostCheck, TruckRouteCheck, VanCheck, WoodProductsCheck, WorksFinanceCheck |
 | [TrainSchedule](map/TrainSchedule.md) | GatewayCheck, MainLineCheck, MapCheck, PartnerCallsCheck, RailCheck, RailDrawCheck, ReadPathCheck, TruckRouteCheck |
 | [TrainShapes](map/TrainShapes.md) | ReadPathCheck |
-| [TreasuryFund](map/TreasuryFund.md) | AuctionCheck, AutoBuildCheck, BankFailureCheck, BankStanceCheck, BondPremiumCheck, CentralBankCheck, CentralBankStatementCheck, ChartCheck, CopperRefiningCheck, CreditCrunchCheck, ExchangeCheck, ExchangeRateCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, GovernmentPlayerCheck, HomeRailCheck, HousingDoorCheck, KeptCheck, LandmassCheck, LongPlaytest, MapCheck, OrderDoorCheck, OrderSearchCheck, OwnerCheck, PackageCheck, PlanCheck, PolicyPreviewCheck, PriceLevelCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, TreasuryCheck, Village1900Check, WholesaleFundingCheck, YoungBankCheck |
+| [TreasuryFund](map/TreasuryFund.md) | AuctionCheck, AutoBuildCheck, BankFailureCheck, BankStanceCheck, BondPremiumCheck, CentralBankCheck, CentralBankStatementCheck, ChartCheck, CopperRefiningCheck, CreditCrunchCheck, ExchangeCheck, ExchangeRateCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, GovernmentPlayerCheck, HomeRailCheck, HousingDoorCheck, KeptCheck, LandmassCheck, LongPlaytest, MapCheck, MoneyReformCheck, OrderDoorCheck, OrderSearchCheck, OwnerCheck, PackageCheck, PlanCheck, PolicyPreviewCheck, PriceLevelCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, TreasuryCheck, Village1900Check, WholesaleFundingCheck, YoungBankCheck |
 | [TreasuryJournal](map/TreasuryJournal.md) | CentralBankCheck, ConstructionControlCheck, CurrencyCheck, CurrencyRegimeCheck, DebtExchangeCheck, EducationCheck, FloatLinkCheck, FundCheck, HomeMarketCheck, LandCheck, OilCheck, PackageCheck, SaveFileCheck, TreasuryCheck |
 | [TreasuryLine](map/TreasuryLine.md) | BankCheck, CentralBankCheck, DiscoveryCheck, EducationCheck, FundCheck, GapFundingCheck, GroceryCheck, KeptCheck, LongPlaytest, PrizeCheck |
 | [TruckSchedule](map/TruckSchedule.md) | MapCheck, TruckRouteCheck |
@@ -3739,7 +3739,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L625 a year of tax is what the market prices the city on
   - L626 the minimum is the least the market arranges, at least a lot
 
-## BorrowScreenCheck.java - 116 labelled assertions
+## BorrowScreenCheck.java - 120 labelled assertions
 
 > The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the
 > game's own window (ui/BorrowScreen, ui/BorrowTicket).
@@ -3816,76 +3816,80 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 - **L787 15. the press sweep: every money control held across a reform - the mouse alone, Space under the hand, an arrow and Space, the other butt...**
 - **L791 17. the watch: an input that moves money without passing the gate is set down, none of the above did; the one line counts a staged rate; ...**
   - L806 no press, key or action in sections 1 to 16 moved the city's money without passing the gate (
-  - L809 fixture: an action that moves the cash bare is set down (
-  - L811 ...and one that pays the fund in through the gate, in its gesture's epoch, is not (
-  - L824 fixture: the reform's Issue on show, the policy rate staged beside it
-  - L829 the reform's Issue pressed with the policy rate staged: the money reformed (
-  - L830 ...the staged rate went with it, and the inbox's one line says so
-  - L839 fixture: the fund's worth across a month a reform landed in, its words moved
-  - L840 ...the page shows the worth in the new money at once, not the old figure a count would start from (
-  - L850 fixture: the other button put down off the controls, its release never reaching the window
-  - L859 ...the money reformed, a fresh press on Borrow's button borrows in the new money (refusals
-  - L867 fixture: a key down on the page as the game lost the focus to another program, and the focus back
-  - L872 ...the money reformed, the key pressed afresh begins in the new money (epoch
-  - L884 fixture: another city's window made since, its money's epoch apart from this one's (
-  - L895 ...this city's page drawn and an amount typed into it, the next draw keeps it (asked
-  - L1018 fixture: a line the treasury can buy back
-  - L1023 fixture: a line left to buy back for
-  - L1029 fixture:
-  - L1030 ...its release buys nothing back in the old money
-  - L1031 ...and the inbox says the money was reformed
-  - L1038 fixture: a security on the fund's ticket at its review,
-  - L1041 fixture: the fund's Place it held down while a reform landed
-  - L1042 ...its release places no order in the old money
-  - L1043 ...and the inbox says the money was reformed
-  - L1047 fixture: pressed in the money it was drawn in, Place it places its order
-  - L1054 fixture: the peg's devalue step held down while a reform landed
-  - L1055 ...its release stages no peg in the old money
-  - L1058 fixture: pressed in the money it was drawn in, the step stages the peg
-  - L1061 fixture: a line left to buy back for the focused box
-  - L1064 fixture: the buyback's face typed in its box, and the box focused
-  - L1068 fixture: a reform landed with the box focused
-  - L1069 the focused box is let go: it holds none of the old digits, as the quote
-  - L1084 fixture: Borrow's \"a month's spending\" pressed in the money it was drawn in asks it (
-  - L1088 fixture: the preset held down while a reform landed
-  - L1089 ...its release asks nothing in the old money (
-  - L1090 ...and the inbox says the money was reformed
-  - L1095 fixture: a security the fund can buy
-  - L1100 fixture: \"by amount\" pressed in the money it was drawn in turns 10 units into their price (
-  - L1104 fixture: \"by amount\" held down while a reform landed
-  - L1105 ...its release puts back no sum in the old money (
-  - L1106 ...and the inbox says the money was reformed
-  - L1113 fixture: with no free cash in the fund, \"Pay in\" carries the shortfall to the transfer (
-  - L1117 fixture: \"Pay in\" held down while a reform landed
-  - L1118 ...its release carries no shortfall in the old money (
+  - L813 fixture: an action that moves the cash bare, the window redrawn in it, is set down (
+  - L815 ...and one that pays the fund in through the gate, in its gesture's epoch, is not (
+  - L821 an action that puts in a fund order bare is set down (
+  - L824 ...and its cancellation through the gate is not (
+  - L836 fixture: the reform's Issue on show, the policy rate staged beside it
+  - L841 the reform's Issue pressed with the policy rate staged: the money reformed (
+  - L842 ...the staged rate went with it, and the inbox's one line says so
+  - L851 fixture: the fund's worth across a month a reform landed in, its words moved
+  - L852 ...the page shows the worth in the new money at once, not the old figure a count would start from (
+  - L862 fixture: the other button put down off the controls, its release never reaching the window
+  - L871 ...the money reformed, a fresh press on Borrow's button borrows in the new money (refusals
+  - L879 fixture: a key down on the page as the game lost the focus to another program, and the focus back
+  - L884 ...the money reformed, the key pressed afresh begins in the new money (epoch
+  - L898 fixture: a house bought before a reform of 10 and one after, each with its receipt (
+  - L900 ...the older receipt reads in today's money, a tenth of what it read (
+  - L913 fixture: another city's window made since, its money's epoch apart from this one's (
+  - L924 ...this city's page drawn and an amount typed into it, the next draw keeps it (asked
+  - L1047 fixture: a line the treasury can buy back
+  - L1052 fixture: a line left to buy back for
+  - L1058 fixture:
+  - L1059 ...its release buys nothing back in the old money
+  - L1060 ...and the inbox says the money was reformed
+  - L1067 fixture: a security on the fund's ticket at its review,
+  - L1070 fixture: the fund's Place it held down while a reform landed
+  - L1071 ...its release places no order in the old money
+  - L1072 ...and the inbox says the money was reformed
+  - L1076 fixture: pressed in the money it was drawn in, Place it places its order
+  - L1083 fixture: the peg's devalue step held down while a reform landed
+  - L1084 ...its release stages no peg in the old money
+  - L1087 fixture: pressed in the money it was drawn in, the step stages the peg
+  - L1090 fixture: a line left to buy back for the focused box
+  - L1093 fixture: the buyback's face typed in its box, and the box focused
+  - L1097 fixture: a reform landed with the box focused
+  - L1098 the focused box is let go: it holds none of the old digits, as the quote
+  - L1113 fixture: Borrow's \"a month's spending\" pressed in the money it was drawn in asks it (
+  - L1117 fixture: the preset held down while a reform landed
+  - L1118 ...its release asks nothing in the old money (
   - L1119 ...and the inbox says the money was reformed
-  - L1127 fixture: the reserves sold, the vault offers a step to cover
-  - L1130 fixture: the step pressed in the money it was drawn in opens the exchange at its sum (
-  - L1134 fixture: the vault's step held down while a reform landed
-  - L1135 ...its release opens the exchange at no sum in the old money (
-  - L1136 ...and the inbox says the money was reformed
-  - L1141 fixture: an order at its review
-  - L1147 fixture: a reform landed with the order at its review
-  - L1148 a reform clears the reviewed order's amount and its review
-  - L1152 fixture: an order at its review with no amount says \"Choose an amount\" (
-  - L1153 ...and the press chooses one without reviewing it (
-  - L1155 ...so the next press reviews the order and places nothing
-  - L1164 fixture: the wage floor's dial held while a reform landed, the page drawn again under the hand
-  - L1166 ...its release stages no floor in the old money
-  - L1167 ...and its thumb, dragged on after the reform, stands where the new money draws it
-  - L1424 fixture: the sweep holds each control that hears the other button (
-  - L1499 the Issue held while the page is drawn again with a hundred staged: fixture, its button drawn again in place
-  - L1501 ...and the release issues the ten it was pressed for (
-  - L1512 a key pressed on the Issue and let go after the focus moved on leaves no press: the click issues the hundred staged since (
-  - L1590 a digit key held in Borrow's box: fixture, a reform landed under it
-  - L1591 ...its repeats type nothing into the box drawn again (
-  - L1592 ...and the inbox says the money was reformed
-  - L1611 End held on Policy's wage floor dial: fixture, a reform landed under it
-  - L1612 ...the inbox said so as the reform was drawn, the key still down
-  - L1613 ...its release stages no floor in the old money
-  - L1616 ...and the dial's next drag stages a floor
-  - L1622 fixture: no floor staged
-  - L1625 Policy's wage floor dial clicked with the other button alone on its track moves no thumb and stages nothing (
+  - L1124 fixture: a security the fund can buy
+  - L1129 fixture: \"by amount\" pressed in the money it was drawn in turns 10 units into their price (
+  - L1133 fixture: \"by amount\" held down while a reform landed
+  - L1134 ...its release puts back no sum in the old money (
+  - L1135 ...and the inbox says the money was reformed
+  - L1142 fixture: with no free cash in the fund, \"Pay in\" carries the shortfall to the transfer (
+  - L1146 fixture: \"Pay in\" held down while a reform landed
+  - L1147 ...its release carries no shortfall in the old money (
+  - L1148 ...and the inbox says the money was reformed
+  - L1156 fixture: the reserves sold, the vault offers a step to cover
+  - L1159 fixture: the step pressed in the money it was drawn in opens the exchange at its sum (
+  - L1163 fixture: the vault's step held down while a reform landed
+  - L1164 ...its release opens the exchange at no sum in the old money (
+  - L1165 ...and the inbox says the money was reformed
+  - L1170 fixture: an order at its review
+  - L1176 fixture: a reform landed with the order at its review
+  - L1177 a reform clears the reviewed order's amount and its review
+  - L1181 fixture: an order at its review with no amount says \"Choose an amount\" (
+  - L1182 ...and the press chooses one without reviewing it (
+  - L1184 ...so the next press reviews the order and places nothing
+  - L1193 fixture: the wage floor's dial held while a reform landed, the page drawn again under the hand
+  - L1195 ...its release stages no floor in the old money
+  - L1196 ...and its thumb, dragged on after the reform, stands where the new money draws it
+  - L1453 fixture: the sweep holds each control that hears the other button (
+  - L1528 the Issue held while the page is drawn again with a hundred staged: fixture, its button drawn again in place
+  - L1530 ...and the release issues the ten it was pressed for (
+  - L1541 a key pressed on the Issue and let go after the focus moved on leaves no press: the click issues the hundred staged since (
+  - L1619 a digit key held in Borrow's box: fixture, a reform landed under it
+  - L1620 ...its repeats type nothing into the box drawn again (
+  - L1621 ...and the inbox says the money was reformed
+  - L1640 End held on Policy's wage floor dial: fixture, a reform landed under it
+  - L1641 ...the inbox said so as the reform was drawn, the key still down
+  - L1642 ...its release stages no floor in the old money
+  - L1645 ...and the dial's next drag stages a floor
+  - L1651 fixture: no floor staged
+  - L1654 Policy's wage floor dial clicked with the other button alone on its track moves no thumb and stages nothing (
 
 ## BrandingCheck.java - 13 labelled assertions
 
@@ -34246,7 +34250,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L3060 what the fit is worth: with a figure of
   - L3063 a nation's page: its goods table, in the panel, has no column narrower than its widest figure either
 
-## MoneyReformCheck.java - 140 labelled assertions
+## MoneyReformCheck.java - 143 labelled assertions
 
 > The moneys reforming themselves (CUR1, MoneyReform): the rule, the units and
 > how often it fires on the real world, without a city. The city's half, that
@@ -34262,164 +34266,167 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      founding, at DATE_AT and past it at a date, at EARLY_AT between them;
 > ...
 
-- **L72 1. the dates**
-  - L75 the first date is January, 150 years after the founding's
-  - L78 ...for the 1900 city, January 2050
-  - L79 the month before it and the month after are not dates
-  - L81 the founding itself is not a date
-  - L82 the second date is 300 years on
-  - L85 four dates in 600 years
-  - L86 the next date after the founding is the first
-  - L87 ...after the month before it, the first; after it, the second
-- **L90 2. the count**
-  - L93 just under the date's threshold, nothing
-  - L94 at it, one zero
-  - L95 fifty times (the default city's prices at year 150), one
-  - L96 a hundred times, two
-  - L97 27,300 times (Random's worst at 150 years), four
-  - L98 a figure that is not one, nothing
-  - L100 prices that fell, nothing: a unit is never multiplied up
-  - L101 between the dates, just under the early threshold, nothing
-  - L102 ...and at it, all three zeros
-  - L110 at a date, the dollar up fifty times drops one zero
-  - L111 ...a money up nine times keeps its unit
-  - L112 ...a money up 27,300 times drops four in one step
-  - L113 ...and the record names the city's zeros and each money's
-  - L120 after it every money stands between one and ten times its founding
-  - L125 between dates, the dollar at 450 in its new unit waits
-  - L126 ...and the money past a thousand in its new unit drops early: 5,460 times, three more
-  - L128 a month where nothing drops leaves no record
-- **L131 3. off**
-  - L134 a new city has it on
-  - L136 off, a date drops nothing and records nothing
-- **L139 4. shown and typed**
-  - L144 the dollar's rate to itself stays one
-  - L145 a yen holding reads the same in US dollars
-  - L147 ...and in the city's money
-  - L149 a dollar holding reads the same in the city's money
-  - L151 a rate to the dollar and the dollars a unit are inverses
-  - L152 the yen's rate moves by the dollar's unit over its own
-  - L153 a typed dollar figure is the shown one undone
-  - L154 ...a typed yen figure
-  - L155 ...a typed rate in the city's money a dollar
-  - L156 ...and a typed rate in the city's money a yen
-- **L158 5. the real world**
-- **L161 6. the save**
-  - L165 the zeros come back
-  - L166 ...and the switch
-  - L168 a save from before it: on, every money in founding units
-  - L173 ...and a zero or a negative count is no unit
-- **L175 7. a page says today's units**
-- **L203 a page says today's units: the vault's page after the dollar drops two zeros**
-  - L215 fixture: the founded city has a vault in US$ and a rate
-  - L217 fixture: the dollar dropped two zeros
-  - L219 the vault in US$ is the model's over a hundred
-  - L220 ...the city's money a US$ a hundred times more
-  - L221 ...the vault in the city's money as it was
-  - L222 ...and on the page, the city's money is still US$ times the rate
-  - L223 the model's vault did not move
-  - L229 ...and every row's US$ is the model's over a hundred, its city money as it was
-  - L231 the land office's price in its parts: the founding's dollars in today's, the US index a ratio as it was (REV-CUR1 delta 2, 6)
-- **L240 the year book: a nation's rate moves when the dollar alone drops zeros, and the US price level never**
-  - L243 fixture: the dollar alone dropped two zeros
-  - L246 a nation's money to the dollar is a hundred times the founding's figure
-  - L247 the US price level is the same ratio
-  - L248 ...and the market's gap to fair and the months of cover are not moneys
-  - L250 ...while the dollars themselves are a hundredth
-- **L259 a rate in the history keeps its figures at any size, and never records as nought**
-  - L262 from a tenth up a rate is kept to four places, as before, to the bit
-  - L264 a rate of a few hundred-thousandths keeps its four figures, not nought
-  - L265 ...and a few hundredths keeps four figures, not two
-  - L266 the city's own rate on the founding grid, after a reform by a million, is its founding figure over the unit
-  - L268 ...and a rate of nought stays nought, a figure that is not a number is kept as nought
-- **L278 the playtest's floors and audit cents are founding money in every unit**
-  - L292 the households' chain flags a gap of ten founding cents at the founding unit
-  - L293 ...and the same real gap after a reform by a thousand
-  - L296 the playtest's minimum borrowing is the founding's sum in today's unit
-- **L306 the reform's own sites, each on a line of its own**
-  - L318 fixture: the floor under the smallest issue binds in the founded city
-  - L326 fixture: an action drawn in this money runs
-  - L327 fixture: the reform by a hundred goes through
-  - L328 the treasury's advances are a hundredth, which the port's freight reads
-  - L329 the smallest issue is the founding's floor in today's unit
-  - L330 ...and a burial's month of saving, so the same households afford it
-  - L331 the shed's points of capacity are points, and stay
-  - L332 the month's subsidy to a sector is a hundredth, as the accounts' total beside it
-  - L333 ...and the city's share of the repairs, as the budget's line
-  - L334 the auctions' faces sold and asked are a hundredth, so a later sale adds one money
-  - L335 ...and the last sale's, its yields as they were
-  - L340 an action drawn before the reform is refused, twice, and nothing is done
-  - L341 ...the inbox says to enter it again, in one notice
-  - L342 ...and one drawn after it runs
-  - L345 fixture: the dollar dropped two zeros
-  - L350 fixture: the loan abroad is quoted
-  - L359 a loan abroad is written in today's dollars, as its receipt is:
-- **L369 the playtest's own sites, each on a line of its own**
-  - L378 fixture: the reform by a thousand goes through
-  - L380 fixture: the rate to the dollar is under a flat cent and over the founding's cent in today's unit
-  - L382 a local sum in dollars is at the rate, never at a cent (the build's loan abroad, its quote, the cheap money's ask)
-  - L384 ...and dollars in local money at the rate (the cheap money at home)
-  - L385 the least borrowed for a build or the paving is the founding's in today's unit
-  - L387 ...the forgiven debt the defaults' run notes
-  - L388 ...and the central bank's audit cent
-  - L392 fixture: the rate pinned under the founding's cent in today's unit
-  - L393 a rate under the founding's cent in today's unit converts at the cent: the clamp, dollars
-  - L394 ...and local money
-- **L403 another nation's drop moves no sum the city typed; one of the eight's does**
-  - L404 the eight's zeros are what a sum was typed against, no other money's
-  - L406 ...a drop of another nation's money alone touches none the city deals in
-  - L408 ...one of the eight's does, and the city's own
-  - L423 fixture: another nation's money dropped four zeros
-  - L424 ...and the money's epoch stayed, so a press drawn before it goes through
-  - L425 fixture: the yen dropped four zeros
-  - L426 ...and the epoch rose by one, so a press drawn in the old yen is refused
-- **L433 13. every money-moving call a screen makes takes its sum as a draft: one drawn before a reform moves nothing (REV-CUR1 delta 4)**
-  - L434 a draft's step keeps the older epoch of the two; a step from nothing takes its own; a step of nothing keeps the draft's
-  - L436 ...and a draft stepped down to nothing is none
-  - L484 fixture: the reform raised the money's epoch
-  - L485 current() refuses a sum drawn in the old money
-  - L486 ...passes one drawn now, and nothing, which is nothing in every money
-  - L487 ...and the inbox says the money was reformed
-  - L488 the fund's pay in and draw out of an old sum move nothing (
-  - L489 ...nor do its share, bond and loan orders go in
-  - L490 the vault buys and sells nothing for an old sum (
-  - L491 Borrow's issue of an old sum books nothing, and says why
-  - L492 ...nor of today's money for another sum than its ask was quoted for (REV-CUR1 delta 5, 7)
-  - L493 ...nor of a draft cleared to nothing under an ask of a thousand
-  - L494 fixture: the same ask with its own sum, drawn now, is booked
-  - L495 the funding quote struck before the reform issues nothing
-  - L496 ...and the pair (issue, then build or buy) runs neither
-  - L497 ...and none of it moved the cash, the fund, the debt, the reserves or the orders
-  - L498 fixture: a line the treasury can buy back
-  - L499 a buyback of an old face takes nothing back
-  - L500 fixture: the same line, its face asked in today's money, is bought back
-- **L523 14. the bank's offer, the overdraft and the call take the money of their press: one taken before a reform moves nothing (REV-CUR1 delta 6...**
-  - L568 fixture: the bank asks for capital and the treasury is short of it
-  - L569 the offer's Issue and accept on the bond, pressed before the reform, does nothing
-  - L570 ...nor on the bill
-  - L571 ...and the inbox says the money was reformed
-  - L572 the offer's Accept with the cash, pressed before the reform, buys nothing
-  - L573 ...and none of the three moved the cash, the debt or the bank, or took the offer
-  - L574 the overdraft, pressed before the reform, orders nothing (
-  - L575 fixture: a line callable now
-  - L576 Call it, pressed before the reform, pays nothing (
-  - L577 fixture: pressed in today's money, the offer's Issue and accept runs, on the bond
-  - L578 fixture: ...on the bill
-  - L579 fixture: ...with the cash
-  - L580 fixture: ...the overdraft orders
-  - L581 fixture: ...and the call pays (
-  - L603 the registry holds every call the review named (
-  - L610 every Gated call is public and takes the epoch, or its sums as drafts (
-  - L628 fixture: the interface's class files are read (
-  - L629 no screen calls a gated name in its bare form (
-  - L664 each of the
-  - L666 ...and the inbox says the money was reformed, in one notice for them all, a month on too
-- **L776 the twins' window: every month the playtest holds is flagged when they part**
-  - L784 fixture: the same city in both units parts in no month
-  - L787 twins parted by twice the billionth in the year's last month are flagged there, m
-  - L791 ...and by one person in the date's month, there
-- **L796 on the real world: how often, and every money under ten times its founding after a date**
-  - L846 Historical: the Zimbabwe dollar's hyperinflation reforms it early, as Zimbabwe did (2006, 2008, 2009)
+- **L75 1. the dates**
+  - L78 the first date is January, 150 years after the founding's
+  - L81 ...for the 1900 city, January 2050
+  - L82 the month before it and the month after are not dates
+  - L84 the founding itself is not a date
+  - L85 the second date is 300 years on
+  - L88 four dates in 600 years
+  - L89 the next date after the founding is the first
+  - L90 ...after the month before it, the first; after it, the second
+- **L93 2. the count**
+  - L96 just under the date's threshold, nothing
+  - L97 at it, one zero
+  - L98 fifty times (the default city's prices at year 150), one
+  - L99 a hundred times, two
+  - L100 27,300 times (Random's worst at 150 years), four
+  - L101 a figure that is not one, nothing
+  - L103 prices that fell, nothing: a unit is never multiplied up
+  - L104 between the dates, just under the early threshold, nothing
+  - L105 ...and at it, all three zeros
+  - L113 at a date, the dollar up fifty times drops one zero
+  - L114 ...a money up nine times keeps its unit
+  - L115 ...a money up 27,300 times drops four in one step
+  - L116 ...and the record names the city's zeros and each money's
+  - L123 after it every money stands between one and ten times its founding
+  - L128 between dates, the dollar at 450 in its new unit waits
+  - L129 ...and the money past a thousand in its new unit drops early: 5,460 times, three more
+  - L131 a month where nothing drops leaves no record
+- **L134 3. off**
+  - L137 a new city has it on
+  - L139 off, a date drops nothing and records nothing
+- **L142 4. shown and typed**
+  - L147 the dollar's rate to itself stays one
+  - L148 a yen holding reads the same in US dollars
+  - L150 ...and in the city's money
+  - L152 a dollar holding reads the same in the city's money
+  - L154 a rate to the dollar and the dollars a unit are inverses
+  - L155 the yen's rate moves by the dollar's unit over its own
+  - L156 a typed dollar figure is the shown one undone
+  - L157 ...a typed yen figure
+  - L158 ...a typed rate in the city's money a dollar
+  - L159 ...and a typed rate in the city's money a yen
+- **L161 5. the real world**
+- **L164 6. the save**
+  - L168 the zeros come back
+  - L169 ...and the switch
+  - L171 a save from before it: on, every money in founding units
+  - L176 ...and a zero or a negative count is no unit
+- **L178 7. a page says today's units**
+- **L206 a page says today's units: the vault's page after the dollar drops two zeros**
+  - L218 fixture: the founded city has a vault in US$ and a rate
+  - L220 fixture: the dollar dropped two zeros
+  - L222 the vault in US$ is the model's over a hundred
+  - L223 ...the city's money a US$ a hundred times more
+  - L224 ...the vault in the city's money as it was
+  - L225 ...and on the page, the city's money is still US$ times the rate
+  - L226 the model's vault did not move
+  - L232 ...and every row's US$ is the model's over a hundred, its city money as it was
+  - L234 the land office's price in its parts: the founding's dollars in today's, the US index a ratio as it was (REV-CUR1 delta 2, 6)
+- **L243 the year book: a nation's rate moves when the dollar alone drops zeros, and the US price level never**
+  - L246 fixture: the dollar alone dropped two zeros
+  - L249 a nation's money to the dollar is a hundred times the founding's figure
+  - L250 the US price level is the same ratio
+  - L251 ...and the market's gap to fair and the months of cover are not moneys
+  - L253 ...while the dollars themselves are a hundredth
+- **L262 a rate in the history keeps its figures at any size, and never records as nought**
+  - L265 from a tenth up a rate is kept to four places, as before, to the bit
+  - L267 a rate of a few hundred-thousandths keeps its four figures, not nought
+  - L268 ...and a few hundredths keeps four figures, not two
+  - L269 the city's own rate on the founding grid, after a reform by a million, is its founding figure over the unit
+  - L271 ...and a rate of nought stays nought, a figure that is not a number is kept as nought
+- **L281 the playtest's floors and audit cents are founding money in every unit**
+  - L295 the households' chain flags a gap of ten founding cents at the founding unit
+  - L296 ...and the same real gap after a reform by a thousand
+  - L299 the playtest's minimum borrowing is the founding's sum in today's unit
+- **L309 the reform's own sites, each on a line of its own**
+  - L321 fixture: the floor under the smallest issue binds in the founded city
+  - L329 fixture: an action drawn in this money runs
+  - L330 fixture: the reform by a hundred goes through
+  - L331 the treasury's advances are a hundredth, which the port's freight reads
+  - L332 the smallest issue is the founding's floor in today's unit
+  - L333 ...and a burial's month of saving, so the same households afford it
+  - L334 the shed's points of capacity are points, and stay
+  - L335 the month's subsidy to a sector is a hundredth, as the accounts' total beside it
+  - L336 ...and the city's share of the repairs, as the budget's line
+  - L337 the auctions' faces sold and asked are a hundredth, so a later sale adds one money
+  - L338 ...and the last sale's, its yields as they were
+  - L343 an action drawn before the reform is refused, twice, and nothing is done
+  - L344 ...the inbox says to enter it again, in one notice
+  - L345 ...and one drawn after it runs
+  - L348 fixture: the dollar dropped two zeros
+  - L353 fixture: the loan abroad is quoted
+  - L362 a loan abroad is written in today's dollars, as its receipt is:
+- **L372 the playtest's own sites, each on a line of its own**
+  - L381 fixture: the reform by a thousand goes through
+  - L383 fixture: the rate to the dollar is under a flat cent and over the founding's cent in today's unit
+  - L385 a local sum in dollars is at the rate, never at a cent (the build's loan abroad, its quote, the cheap money's ask)
+  - L387 ...and dollars in local money at the rate (the cheap money at home)
+  - L388 the least borrowed for a build or the paving is the founding's in today's unit
+  - L390 ...the forgiven debt the defaults' run notes
+  - L391 ...and the central bank's audit cent
+  - L395 fixture: the rate pinned under the founding's cent in today's unit
+  - L396 a rate under the founding's cent in today's unit converts at the cent: the clamp, dollars
+  - L397 ...and local money
+- **L406 another nation's drop moves no sum the city typed; one of the eight's does**
+  - L407 the eight's zeros are what a sum was typed against, no other money's
+  - L409 ...a drop of another nation's money alone touches none the city deals in
+  - L411 ...one of the eight's does, and the city's own
+  - L426 fixture: another nation's money dropped four zeros
+  - L427 ...and the money's epoch stayed, so a press drawn before it goes through
+  - L428 fixture: the yen dropped four zeros
+  - L429 ...and the epoch rose by one, so a press drawn in the old yen is refused
+- **L436 13. every money-moving call a screen makes takes its sum as a draft: one drawn before a reform moves nothing (REV-CUR1 delta 4)**
+  - L437 a draft's step keeps the older epoch of the two; a step from nothing takes its own; a step of nothing keeps the draft's
+  - L439 ...and a draft stepped down to nothing is none
+  - L488 fixture: the reform raised the money's epoch
+  - L489 current() refuses a sum drawn in the old money
+  - L490 ...passes one drawn now, and nothing, which is nothing in every money
+  - L491 ...and the inbox says the money was reformed
+  - L492 the fund's pay in and draw out of an old sum move nothing (
+  - L493 ...nor do its share, bond and loan orders go in
+  - L494 the vault buys and sells nothing for an old sum (
+  - L495 Borrow's issue of an old sum books nothing, and says why
+  - L496 ...nor of today's money for another sum than its ask was quoted for (REV-CUR1 delta 5, 7)
+  - L497 ...nor of a draft cleared to nothing under an ask of a thousand
+  - L498 fixture: the same ask with its own sum, drawn now, is booked
+  - L499 the funding quote struck before the reform issues nothing
+  - L500 ...and the pair (issue, then build or buy) runs neither
+  - L501 ...and none of it moved the cash, the fund, the debt, the reserves or the orders
+  - L502 fixture: a line the treasury can buy back
+  - L503 a buyback of an old face takes nothing back
+  - L504 fixture: the same line, its face asked in today's money, is bought back
+- **L527 14. the bank's offer, the overdraft and the call take the money of their press: one taken before a reform moves nothing (REV-CUR1 delta 6...**
+  - L572 fixture: the bank asks for capital and the treasury is short of it
+  - L573 the offer's Issue and accept on the bond, pressed before the reform, does nothing
+  - L574 ...nor on the bill
+  - L575 ...and the inbox says the money was reformed
+  - L576 the offer's Accept with the cash, pressed before the reform, buys nothing
+  - L577 ...and none of the three moved the cash, the debt or the bank, or took the offer
+  - L578 the overdraft, pressed before the reform, orders nothing (
+  - L579 fixture: a line callable now
+  - L580 Call it, pressed before the reform, pays nothing (
+  - L581 fixture: pressed in today's money, the offer's Issue and accept runs, on the bond
+  - L582 fixture: ...on the bill
+  - L583 fixture: ...with the cash
+  - L584 fixture: ...the overdraft orders
+  - L585 fixture: ...and the call pays (
+  - L734 every pinned call is a public method of its owner (
+  - L735 every door of the
+  - L744 every Gated call on the owners is a door here, and every public overload of a pinned name is pinned (
+  - L768 fixture: the tree's class files are read (
+  - L770 no screen calls a money-moving call but through its door (
+  - L771 no other class calls a bare form but those its line names (
+  - L812 each of the
+  - L814 ...and the inbox says the money was reformed, in one notice for them all, a month on too
+  - L815 the screens' checks and wrappers (current, inToday, inMoneyOf) count no gate, passed or refused: only a door does
+- **L940 the twins' window: every month the playtest holds is flagged when they part**
+  - L948 fixture: the same city in both units parts in no month
+  - L951 twins parted by twice the billionth in the year's last month are flagged there, m
+  - L955 ...and by one person in the date's month, there
+- **L960 on the real world: how often, and every money under ten times its founding after a date**
+  - L1010 Historical: the Zimbabwe dollar's hyperinflation reforms it early, as Zimbabwe did (2006, 2008, 2009)
 
 ## MoneySignCheck.java - 70 labelled assertions
 

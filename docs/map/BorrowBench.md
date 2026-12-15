@@ -1,4 +1,4 @@
-# BorrowBench.java - 1,593 lines · 202 methods · 1 constants · interface
+# BorrowBench.java - 1,617 lines · 205 methods · 1 constants · interface
 
 `ham/citybuildersim/ui/BorrowBench.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > that finds a word and clicks what it stands on, and the words a quote must be written with, made from a quote the harness strikes
 > itself.
 
-**Uses:** [FrameBench](FrameBench.md) (26), [BorrowScreen](BorrowScreen.md) (22), [PagePictures](PagePictures.md) (18), [PolicyScreen](PolicyScreen.md) (17), [FundScreen](FundScreen.md) (12), [Borrowing](Borrowing.md) (11), [Pieces](Pieces.md) (11), [Money](Money.md) (8), [DebtQuote](DebtQuote.md) (7), [FinancesScreen](FinancesScreen.md) (6), [TradeScreen](TradeScreen.md) (6), [UserInterface](UserInterface.md) (5), [Debt](Debt.md) (4), [Kept](Kept.md) (4), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [MoneyDraft](MoneyDraft.md) (1), [Auction](Auction.md) (1), [BankScreen](BankScreen.md) (1), [FundLedger](FundLedger.md) (1), [CentralBankScreen](CentralBankScreen.md) (1), [KeptBench](KeptBench.md) (1)
+**Uses:** [FrameBench](FrameBench.md) (26), [BorrowScreen](BorrowScreen.md) (22), [PagePictures](PagePictures.md) (18), [PolicyScreen](PolicyScreen.md) (17), [FundScreen](FundScreen.md) (12), [Borrowing](Borrowing.md) (11), [Pieces](Pieces.md) (11), [Money](Money.md) (8), [DebtQuote](DebtQuote.md) (7), [FinancesScreen](FinancesScreen.md) (6), [TradeScreen](TradeScreen.md) (6), [UserInterface](UserInterface.md) (5), [Debt](Debt.md) (4), [Kept](Kept.md) (4), [BuildScreen](BuildScreen.md) (2), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [MoneyDraft](MoneyDraft.md) (1), [Auction](Auction.md) (1), [BankScreen](BankScreen.md) (1), [FundLedger](FundLedger.md) (1), [CentralBankScreen](CentralBankScreen.md) (1), [KeptBench](KeptBench.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1), [BuildingType](BuildingType.md) (1)
 
 **Used by (6):** [BorrowScreenCheck](BorrowScreenCheck.md), [ConsoleBench](ConsoleBench.md), [FundingBench](FundingBench.md), [FundingPageCheck](FundingPageCheck.md), [SingleEdgesBench](SingleEdgesBench.md), [SoundCheck](SoundCheck.md)
 
@@ -26,8 +26,8 @@
 | 854 | · the press sweep (REV-CUR1 delta 5): every money control held across a reform, in each of holding()'s ways |
 | 948 | · a draft kept across a reform, the page opened again (MKT1's review, delta 6) |
 | 961 | · the bank's offer and the call (REV-CUR1 delta 6, 4 and 5) |
-| 1106 | · a press whose release was lost, and a box edited across a reform (REV-CUR1 delta 6, 2 and 3) |
-| 1544 | · what a choice is called, and what a quote must be written with |
+| 1109 | · a press whose release was lost, and a box edited across a reform (REV-CUR1 delta 6, 2 and 3) |
+| 1547 | · what a choice is called, and what a quote must be written with |
 
 ## Enum constants
 
@@ -66,7 +66,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 28 | 1566 | **type** `public final class BorrowBench` | The borrow screen in the game's own window, for BorrowScreenCheck (UX15): its page in the panel and wide, the ticket over the map, read as the player reads them - the words on show - and pressed as the player presses ... |
+| 28 | 1590 | **type** `public final class BorrowBench` | The borrow screen in the game's own window, for BorrowScreenCheck (UX15): its page in the panel and wide, the ticket over the map, read as the player reads them - the words on show - and pressed as the player presses ... |
 | 31 | 1 | **type** `public enum On` | Where a quote is read and a choice pressed: the page in the panel (its quote docked over the map), the page wide, the ticket. |
 | 37 | 4 | `public BorrowBench(Game g) throws Exception` |  |
 | 42 | 1 | `private static<T> T fx(Callable<T> c) throws Exception` |  |
@@ -241,7 +241,7 @@
 | 958 | 1 | `public boolean pressBookBuyBack() throws Exception` | The book's Buy back, and a go button by its words, pressed as a click presses them: whether one was on show. |
 | 959 | 1 | `public boolean pressGo(String start) throws Exception` |  |
 
-### the bank's offer and the call (REV-CUR1 delta 6, 4 and 5) (lines 961-1105)
+### the bank's offer and the call (REV-CUR1 delta 6, 4 and 5) (lines 961-1108)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -250,76 +250,79 @@
 | 970 | 1 | `public int[] holdAny(java.util.function.Predicate<Node> which) throws Exception` | The first node on show answering `which` held across a reform, as the holds above. |
 | 973 | 10 | `public List<String> buttonsSaying(String start) throws Exception` | What every button whose words start so says, "(held)" where it is disabled, "(not on show)" where it is not: what a fixture saw. |
 | 985 | 3 | `public static java.util.function.Predicate<Node> buttonSays(String start)` | A live button whose words start so: the offer's "Accept", a callable line's "Call it". |
-| 993 | 16 | `public List<String> watched(Runnable moves) throws Exception` | `moves` run by an action fired on the window's page, as a key fires a button (REV-CUR1 delta 7): what the watch set down for it (Kept.ungated()), what it had seen before cleared first. |
-| 1014 | 14 | `public boolean loseRelease(javafx.scene.input.MouseButton button) throws Exception` | Button `button` put down on the page's root and let go off the window, so its release never reaches it (REV-CUR1 delta 7's gesture): whether the window holds the button down after. |
-| 1033 | 18 | `public boolean loseKeyRelease(javafx.scene.input.KeyCode code) throws Exception` | Key `code` put down on the page as the game loses the focus to another program, which takes its release, and the focus back (REV-CUR1 delta 7's gesture): whether the window took the focus both ways. |
-| 1053 | 15 | `public int keyGesture(javafx.scene.input.KeyCode code) throws Exception` | Key `code` pressed and let go on the page: the epoch of the gesture its press is delivered in (Kept.gesture()). |
-| 1075 | 19 | `public boolean[] fundWorthAcrossMonth() throws Exception` | The fund's page on show, wide, and drawn with the clock stopped (a month a figure can follow), then a month run and the page drawn again, the reform the harness armed landing in it (REV-CUR1 delta 7, 12), read in the ... |
-| 1096 | 6 | `public void stagePolicyRate() throws Exception` | The policy rate staged on the central bank's dials, a step up, beside whatever else is staged (REV-CUR1 delta 7, 11). |
-| 1104 | 1 | `public boolean staged(String key) throws Exception` | Whether Policy holds `key` staged. |
+| 990 | 1 | `public void redrawHere()` | The window drawn again in place, on the FX thread: inside an action (watched()), as a handler that redraws its page. |
+| 996 | 16 | `public List<String> watched(Runnable moves) throws Exception` | `moves` run by an action fired on the window's page, as a key fires a button (REV-CUR1 delta 7): what the watch set down for it (Kept.ungated()), what it had seen before cleared first. |
+| 1017 | 14 | `public boolean loseRelease(javafx.scene.input.MouseButton button) throws Exception` | Button `button` put down on the page's root and let go off the window, so its release never reaches it (REV-CUR1 delta 7's gesture): whether the window holds the button down after. |
+| 1036 | 18 | `public boolean loseKeyRelease(javafx.scene.input.KeyCode code) throws Exception` | Key `code` put down on the page as the game loses the focus to another program, which takes its release, and the focus back (REV-CUR1 delta 7's gesture): whether the window took the focus both ways. |
+| 1056 | 15 | `public int keyGesture(javafx.scene.input.KeyCode code) throws Exception` | Key `code` pressed and let go on the page: the epoch of the gesture its press is delivered in (Kept.gesture()). |
+| 1078 | 19 | `public boolean[] fundWorthAcrossMonth() throws Exception` | The fund's page on show, wide, and drawn with the clock stopped (a month a figure can follow), then a month run and the page drawn again, the reform the harness armed landing in it (REV-CUR1 delta 7, 12), read in the ... |
+| 1099 | 6 | `public void stagePolicyRate() throws Exception` | The policy rate staged on the central bank's dials, a step up, beside whatever else is staged (REV-CUR1 delta 7, 11). |
+| 1107 | 1 | `public boolean staged(String key) throws Exception` | Whether Policy holds `key` staged. |
 
-### a press whose release was lost, and a box edited across a reform (REV-CUR1 delta 6, 2 and 3) (lines 1106-1543)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1108 | 1 | `private static boolean quarter(Node n)` |  |
-| 1115 | 1 | `public boolean buyBackAfterLostRelease(ham.citybuildersim.Debt line, boolean focusLeaves) throws Exception` | The book's Buy back on a line, all of it asked, pressed and its release lost - heard by the window, not the button; where `focusLeaves`, the window's focus gone mid-press and back, the release never heard at all - the... |
-| 1118 | 33 | `public boolean buyBackAfterLostRelease(ham.citybuildersim.Debt line, boolean focusLeaves, boolean fired) throws Exception` | ...Buy back pressed again by a real click, or, where `fired`, its action fired as a key fires it (REV-CUR1 delta 7, 3: the focus kept, the release lost). |
-| 1153 | 8 | `private void focused(boolean on)` | The window's focus set, as the system sets it moving to another window and back. |
-| 1166 | 33 | `public String[] editAcrossReform(java.util.function.Supplier<TextField> box) throws Exception` | A box held down with the mouse while the next month's reform lands (REV-CUR1 delta 6, 3), a digit typed before the release, then let go and Enter pressed: what the box says once the digit is in, and what it says after... |
-| 1201 | 10 | `public String put(java.util.function.Supplier<TextField> box, String words) throws Exception` | `words` put in a box as typing puts them, the focus on it, no Enter: what it says then. |
-| 1212 | 5 | `private static void digit(Node at, javafx.event.EventType<javafx.scene.input.KeyEvent> type)` |  |
-| 1222 | 28 | `public String[] heldKeyAcrossReform(java.util.function.Supplier<TextField> box) throws Exception` | A digit key pressed in a box and held while the next month's reform lands, its repeats coming after, then let go (REV-CUR1 delta 6, A): what the box says as the reform drew it, and after the repeats. |
-| 1255 | 23 | `public boolean[] rightClickFloor() throws Exception` | Policy's wage floor dial clicked with the other button alone on its track, far from its thumb (REV-CUR1 delta 6, 1): whether a floor stands staged after, and whether the thumb moved; null with no dial. |
-| 1280 | 1 | `public TextField borrowBox()` | Borrow's amount box on the page, and the buyback's face box. |
-| 1281 | 1 | `public TextField faceField()` |  |
-| 1284 | 9 | `public java.util.List<String> buyBackSays() throws Exception` | What every Buy back on show says, and "(held)" where it is disabled: what a fixture saw. |
-| 1295 | 9 | `public java.util.List<String> goWords() throws Exception` | What every action button on show says, its look first: what a fixture saw. |
-| 1306 | 1 | `public boolean goShown(String start) throws Exception` | Whether a live action button on show begins with these words. |
-| 1308 | 3 | `private static boolean borrowButton(Node n)` |  |
-| 1311 | 3 | `private static boolean goSays(Node n, String start)` |  |
-| 1314 | 3 | `private static boolean ticketStep(Node n)` |  |
-| 1319 | 7 | `public void fundTransfer(double ask) throws Exception` | The fund's transfer ("Rules & cash") with this much asked: its Pay in and Draw out on show. |
-| 1328 | 8 | `public void fundLoans(double amount) throws Exception` | The fund's loans from the bank, this much on the ticket. |
-| 1338 | 10 | `public void exchange(double amount) throws Exception` | Trade's exchange buying this much of the vault's money. |
-| 1350 | 7 | `public void reformPicked(double factor) throws Exception` | The central bank's dials, the currency reform's factor picked. |
-| 1359 | 1 | `public boolean floorStaged() throws Exception` | Whether a wage floor stands staged on Policy. |
-| 1362 | 8 | `public void pegFoot() throws Exception` | Policy's currency page with the peg staged a step weaker than it stands: the foot's apply button on show. |
-| 1372 | 1 | `public void fundTicketAt(String key, double figure) throws Exception` | The fund's order ticket on a security, buying by amount, with this much asked. |
-| 1375 | 1 | `public boolean vaultStepShown() throws Exception` | Whether the vault's step to cover is on show. |
-| 1378 | 1 | `public void vaultPage() throws Exception` | Trade's vault page, where the steps to cover are. |
-| 1381 | 13 | `public boolean fundTicket(String key, double figure, boolean byAmount, boolean review) throws Exception` | The fund's ticket on a security, buying by amount, by amount or by quantity, at its first press or at its review: whether its button is on show. |
-| 1396 | 1 | `public boolean pressTicket() throws Exception` | The fund ticket's button pressed as a click presses it, whatever it says: whether it was on show. |
-| 1399 | 3 | `public String ticketSays() throws Exception` | What the fund ticket's button says now, or null. |
-| 1403 | 5 | `private static boolean ticketPress(Node n)` |  |
-| 1410 | 1 | `public boolean fundReview() throws Exception` | Whether the fund's order is at its review. |
-| 1413 | 1 | `public void floorPage() throws Exception` | Policy's wage floor page opened and drawn. |
-| 1416 | 5 | `private Node firstDial()` | The first dial on show: on the floor's page, its dial. |
-| 1423 | 5 | `public boolean stageFloor() throws Exception` | The floor's dial dragged two steps and let go as the hand does, no reform under it (pressAfresh()): whether a floor stands staged. |
-| 1434 | 16 | `public int[] keyHeldOnFloorAcrossReform(javafx.scene.input.KeyCode code) throws Exception` | The floor's dial given the focus, `code` pressed on it and held while the next month's reform lands, then let go (REV-CUR1 delta 6, A: a key held on a control is input in flight): the epochs at the press and once the ... |
-| 1457 | 52 | `public int[] holdFloorAcrossReform() throws Exception` | Policy's wage floor dial pressed, dragged two steps and held while the next month's reform lands, then let go in the way holding() says (REV-CUR1 delta 4, 6; delta 5, 6: in KEYS the clock's speed changed mid-drag, its... |
-| 1511 | 3 | `public List<String> setsAgain(On on) throws Exception` | What one more draw in the same month sets again on the docked quote, or on the ticket (KeptBench.redrawSets()): a line each, none where it sets nothing. |
-| 1516 | 9 | `public void closeTicket() throws Exception` | The close mark at the ticket's head pressed. |
-| 1527 | 8 | `public void anotherCity() throws Exception` | The window on another city, as a load lands: what the screens keep of the last one put back. |
-| 1537 | 6 | `public void replayMonth() throws Exception` | A replay's other month of the city on show (UserInterface.replayAnotherMonth()): the frame's nodes let go, and the window drawn. |
-
-### what a choice is called, and what a quote must be written with (lines 1544-1593)
+### a press whose release was lost, and a box edited across a reform (REV-CUR1 delta 6, 2 and 3) (lines 1109-1546)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1546 | 1 | `public static String kindTile(String kind)` |  |
-| 1547 | 1 | `public static String termTile(Borrowing.Ask ask, int term)` |  |
-| 1548 | 1 | `public static String termFigure(Borrowing.TermChoice t, Borrowing.Ask ask)` |  |
-| 1549 | 1 | `public static String moneyChip(String code)` |  |
-| 1550 | 1 | `public static String homeSegment()` |  |
-| 1551 | 1 | `public static String homeTile()` |  |
-| 1552 | 1 | `public static String percent(double rate)` |  |
-| 1553 | 1 | `public static String in(Borrowing.Ask ask, double thousands)` |  |
-| 1554 | 1 | `public static String amountText(double amount)` |  |
-| 1555 | 1 | `public static String noAsk()` |  |
-| 1556 | 1 | `public static String refusal(String typed)` |  |
-| 1559 | 6 | `public static String runs(Borrowing.Ask a, DebtQuote q)` | What the paper of a quote runs, in words: the months its sale says - a line reopened, those it has left -, a bill's in months. |
-| 1567 | 12 | `public static List<List<String>> pageLines(Borrowing.Ask a, DebtQuote q, Borrowing.Effect e)` | The quote's lines on the page, each its name and what stands beside it, from a quote and what it does to the city as the harness struck them. |
-| 1581 | 9 | `public static List<List<String>> ticketLines(Borrowing.Ask a, DebtQuote q, Borrowing.Effect e)` | ...and on the ticket. |
-| 1592 | 1 | `public void shut() throws Exception` | The stage put away. |
+| 1111 | 1 | `private static boolean quarter(Node n)` |  |
+| 1118 | 1 | `public boolean buyBackAfterLostRelease(ham.citybuildersim.Debt line, boolean focusLeaves) throws Exception` | The book's Buy back on a line, all of it asked, pressed and its release lost - heard by the window, not the button; where `focusLeaves`, the window's focus gone mid-press and back, the release never heard at all - the... |
+| 1121 | 33 | `public boolean buyBackAfterLostRelease(ham.citybuildersim.Debt line, boolean focusLeaves, boolean fired) throws Exception` | ...Buy back pressed again by a real click, or, where `fired`, its action fired as a key fires it (REV-CUR1 delta 7, 3: the focus kept, the release lost). |
+| 1156 | 8 | `private void focused(boolean on)` | The window's focus set, as the system sets it moving to another window and back. |
+| 1169 | 33 | `public String[] editAcrossReform(java.util.function.Supplier<TextField> box) throws Exception` | A box held down with the mouse while the next month's reform lands (REV-CUR1 delta 6, 3), a digit typed before the release, then let go and Enter pressed: what the box says once the digit is in, and what it says after... |
+| 1204 | 10 | `public String put(java.util.function.Supplier<TextField> box, String words) throws Exception` | `words` put in a box as typing puts them, the focus on it, no Enter: what it says then. |
+| 1215 | 5 | `private static void digit(Node at, javafx.event.EventType<javafx.scene.input.KeyEvent> type)` |  |
+| 1225 | 28 | `public String[] heldKeyAcrossReform(java.util.function.Supplier<TextField> box) throws Exception` | A digit key pressed in a box and held while the next month's reform lands, its repeats coming after, then let go (REV-CUR1 delta 6, A): what the box says as the reform drew it, and after the repeats. |
+| 1258 | 23 | `public boolean[] rightClickFloor() throws Exception` | Policy's wage floor dial clicked with the other button alone on its track, far from its thumb (REV-CUR1 delta 6, 1): whether a floor stands staged after, and whether the thumb moved; null with no dial. |
+| 1283 | 1 | `public TextField borrowBox()` | Borrow's amount box on the page, and the buyback's face box. |
+| 1284 | 1 | `public TextField faceField()` |  |
+| 1287 | 9 | `public java.util.List<String> buyBackSays() throws Exception` | What every Buy back on show says, and "(held)" where it is disabled: what a fixture saw. |
+| 1298 | 9 | `public java.util.List<String> goWords() throws Exception` | What every action button on show says, its look first: what a fixture saw. |
+| 1309 | 1 | `public boolean goShown(String start) throws Exception` | Whether a live action button on show begins with these words. |
+| 1311 | 3 | `private static boolean borrowButton(Node n)` |  |
+| 1314 | 3 | `private static boolean goSays(Node n, String start)` |  |
+| 1317 | 3 | `private static boolean ticketStep(Node n)` |  |
+| 1322 | 7 | `public void fundTransfer(double ask) throws Exception` | The fund's transfer ("Rules & cash") with this much asked: its Pay in and Draw out on show. |
+| 1331 | 8 | `public void fundLoans(double amount) throws Exception` | The fund's loans from the bank, this much on the ticket. |
+| 1341 | 10 | `public void exchange(double amount) throws Exception` | Trade's exchange buying this much of the vault's money. |
+| 1353 | 7 | `public void reformPicked(double factor) throws Exception` | The central bank's dials, the currency reform's factor picked. |
+| 1362 | 1 | `public boolean floorStaged() throws Exception` | Whether a wage floor stands staged on Policy. |
+| 1365 | 8 | `public void pegFoot() throws Exception` | Policy's currency page with the peg staged a step weaker than it stands: the foot's apply button on show. |
+| 1375 | 1 | `public void fundTicketAt(String key, double figure) throws Exception` | The fund's order ticket on a security, buying by amount, with this much asked. |
+| 1378 | 1 | `public boolean vaultStepShown() throws Exception` | Whether the vault's step to cover is on show. |
+| 1381 | 1 | `public void vaultPage() throws Exception` | Trade's vault page, where the steps to cover are. |
+| 1384 | 13 | `public boolean fundTicket(String key, double figure, boolean byAmount, boolean review) throws Exception` | The fund's ticket on a security, buying by amount, by amount or by quantity, at its first press or at its review: whether its button is on show. |
+| 1399 | 1 | `public boolean pressTicket() throws Exception` | The fund ticket's button pressed as a click presses it, whatever it says: whether it was on show. |
+| 1402 | 3 | `public String ticketSays() throws Exception` | What the fund ticket's button says now, or null. |
+| 1406 | 5 | `private static boolean ticketPress(Node n)` |  |
+| 1413 | 1 | `public boolean fundReview() throws Exception` | Whether the fund's order is at its review. |
+| 1416 | 1 | `public void floorPage() throws Exception` | Policy's wage floor page opened and drawn. |
+| 1419 | 5 | `private Node firstDial()` | The first dial on show: on the floor's page, its dial. |
+| 1426 | 5 | `public boolean stageFloor() throws Exception` | The floor's dial dragged two steps and let go as the hand does, no reform under it (pressAfresh()): whether a floor stands staged. |
+| 1437 | 16 | `public int[] keyHeldOnFloorAcrossReform(javafx.scene.input.KeyCode code) throws Exception` | The floor's dial given the focus, `code` pressed on it and held while the next month's reform lands, then let go (REV-CUR1 delta 6, A: a key held on a control is input in flight): the epochs at the press and once the ... |
+| 1460 | 52 | `public int[] holdFloorAcrossReform() throws Exception` | Policy's wage floor dial pressed, dragged two steps and held while the next month's reform lands, then let go in the way holding() says (REV-CUR1 delta 4, 6; delta 5, 6: in KEYS the clock's speed changed mid-drag, its... |
+| 1514 | 3 | `public List<String> setsAgain(On on) throws Exception` | What one more draw in the same month sets again on the docked quote, or on the ticket (KeptBench.redrawSets()): a line each, none where it sets nothing. |
+| 1519 | 9 | `public void closeTicket() throws Exception` | The close mark at the ticket's head pressed. |
+| 1530 | 8 | `public void anotherCity() throws Exception` | The window on another city, as a load lands: what the screens keep of the last one put back. |
+| 1540 | 6 | `public void replayMonth() throws Exception` | A replay's other month of the city on show (UserInterface.replayAnotherMonth()): the frame's nodes let go, and the window drawn. |
+
+### what a choice is called, and what a quote must be written with (lines 1547-1617)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1549 | 1 | `public static String kindTile(String kind)` |  |
+| 1550 | 1 | `public static String termTile(Borrowing.Ask ask, int term)` |  |
+| 1551 | 1 | `public static String termFigure(Borrowing.TermChoice t, Borrowing.Ask ask)` |  |
+| 1552 | 1 | `public static String moneyChip(String code)` |  |
+| 1553 | 1 | `public static String homeSegment()` |  |
+| 1554 | 1 | `public static String homeTile()` |  |
+| 1555 | 1 | `public static String percent(double rate)` |  |
+| 1556 | 1 | `public static String in(Borrowing.Ask ask, double thousands)` |  |
+| 1557 | 1 | `public static String amountText(double amount)` |  |
+| 1558 | 1 | `public static String noAsk()` |  |
+| 1559 | 1 | `public static String refusal(String typed)` |  |
+| 1562 | 6 | `public static String runs(Borrowing.Ask a, DebtQuote q)` | What the paper of a quote runs, in words: the months its sale says - a line reopened, those it has left -, a bill's in months. |
+| 1570 | 12 | `public static List<List<String>> pageLines(Borrowing.Ask a, DebtQuote q, Borrowing.Effect e)` | The quote's lines on the page, each its name and what stands beside it, from a quote and what it does to the city as the harness struck them. |
+| 1584 | 9 | `public static List<List<String>> ticketLines(Borrowing.Ask a, DebtQuote q, Borrowing.Effect e)` | ...and on the ticket. |
+| 1598 | 7 | `public List<Double> buyWithReceipt(ham.citybuildersim.BuildingsTemplate t, long n) throws Exception` | `n` of `t` bought as the Build page's go places a run (BuildScreen.placeInTurn(), its receipt noted), in the gesture's money: each receipt's total in today's money as the card reads it, newest first. |
+| 1607 | 7 | `public List<Double> receiptTotals() throws Exception` | The receipts' totals in today's money, newest first, as the card reads them. |
+| 1616 | 1 | `public void shut() throws Exception` | The stage put away. |
 
