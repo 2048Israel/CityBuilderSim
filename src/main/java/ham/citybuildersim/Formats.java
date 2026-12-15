@@ -183,6 +183,9 @@ public final class Formats {
      */
     public String amount(double thousands) { return amount(thousands, Currency.writing()); }
 
+    /** An amount in prose, keeping cents under CENTS_UNTIL and compact units for larger totals. */
+    public String reported(double thousands) { return reported(thousands, Currency.writing()); }
+
     /** What this many of a thing cost, in thousands: one's is its price, several's a total. */
     public String paid(double thousands, long n) { return n == 1 ? amount(thousands) : sum(thousands); }
 
@@ -202,6 +205,11 @@ public final class Formats {
     /** amount() in this money. */
     public String amount(double thousands, Currency own) {
         return Double.isFinite(thousands) ? signed(thousands, priceFigure(thousands * 1000), own) : "—";
+    }
+
+    /** reported() in this money. */
+    public String reported(double thousands, Currency own) {
+        return Math.abs(thousands) * 1000 < CENTS_UNTIL ? amount(thousands, own) : sum(thousands, own);
     }
 
     /** paid() in this money. */
@@ -275,11 +283,8 @@ public final class Formats {
      * writes it, and a minus the model put after the sign moved before it.
      * "would lose $14,155,161.0k a month" reads "would lose $14.2B a month".
      *
-     * WHY a sentence is read and not only written: an investor's word for the
-     * month is also the trace's (LongPlaytest, -house.csv and -bank.csv), which
-     * is compared with main's byte for byte, and it is in the save. So the
-     * planners keep the model's own thousands and whole dollars, and the pages
-     * that print the word pass it through here.
+     * WHY: pages also read literal planner sentences with amounts already in
+     * them. MoneyText formats recorded numbers when the page reads them.
      */
     public String read(String sentence) {
         if (sentence == null) return null;
@@ -347,15 +352,21 @@ public final class Formats {
      * (Money.fxRate() is this since 0.7.26, so the land office's receipt,
      * written in the model, reads as the screens do): four decimals where
      * every rate has lived, grouped two past a thousand, whole past a
-     * million, and three significant figures under a ten-thousandth.
+     * million, and at least three significant figures under one hundredth.
      */
-    public String rate(double rate) {
+    public String rate(double rate) { return rate(rate, .01); }
+
+    /** The exchange-rate precision used by the existing LongPlaytest trace. */
+    String rateForTrace(double rate) { return rate(rate, .0001); }
+
+    private String rate(double rate, double preciseBelow) {
         if (!Double.isFinite(rate)) return "–";
         double a = Math.abs(rate);
         if (a >= 1e6) return String.format("%,.0f", rate);
         if (a >= 1e3) return String.format("%,.2f", rate);
-        if (a >= 1e-4 || a == 0) return String.format("%.4f", rate);
-        return new java.math.BigDecimal(rate).round(new java.math.MathContext(3)).toPlainString();
+        if (a >= preciseBelow || a == 0) return String.format("%.4f", rate);
+        java.math.BigDecimal shown = new java.math.BigDecimal(rate).round(new java.math.MathContext(3));
+        return (shown.scale() < 4 ? shown.setScale(4) : shown).toPlainString();
     }
 
     public String pct(double share) {

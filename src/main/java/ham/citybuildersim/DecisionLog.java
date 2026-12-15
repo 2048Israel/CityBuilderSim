@@ -139,8 +139,8 @@ public final class DecisionLog {
         this.ours = ours;
     }
 
-    /** Money in the model's thousands as this city's decisions write it, in the city's own money and not the one on show: "$58.7M", "$1,850", "$2.75". */
-    public String amount(double thousands) { return amount(thousands, ours.get()); }
+    /** A recorded amount in this city's money, in model thousands: "$58.7M", "$1,850.00", "$2.75". */
+    public String amount(double thousands) { return Formats.INSTANCE.reported(thousands, ours.get()); }
 
     /** ...a price, as a page writes one: every dollar under a million, so two prices somebody set are two labels ("$10,001", "$10,049"). */
     public String price(double thousands) { return Formats.INSTANCE.amount(thousands, ours.get()); }
@@ -261,14 +261,7 @@ public final class DecisionLog {
     }
 
     /** Money, in the model's thousands, as the screens print it: "$58.7M". For a page; what a city keeps is amount()'s. */
-    public static String money(double thousands) {
-        return amount(thousands, Currency.writing());
-    }
-
-    /** A decision's amount may be a fare or the treasury: its cents are kept under a thousand dollars, as they always were here. */
-    private static String amount(double thousands, Currency own) {
-        return Math.abs(thousands) < 1 ? Formats.INSTANCE.amount(thousands, own) : Formats.INSTANCE.sum(thousands, own);
-    }
+    public static String money(double thousands) { return Formats.INSTANCE.reported(thousands); }
 
     /** Whether two dial readings differ by more than a rounding hair. */
     public static boolean moved(double was, double now) {

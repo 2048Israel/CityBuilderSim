@@ -286,7 +286,7 @@ public final class FoodProcessing extends Sector {
                     return BusinessInvestment.Decision.no(sector, w.keep(String.format(
                             "the city eats what a %s makes, but at %s a kilo "
                                     + "for meat there is nothing left in it after the wages",
-                            unprofitable, w.cash(getMeatPrice()))));
+                            unprofitable, w.price(getMeatPrice()))));
                 }
                 return BusinessInvestment.Decision.no(sector, String.format(
                         "a %s would not clear its own costs at the price it would get for what it makes", unprofitable));

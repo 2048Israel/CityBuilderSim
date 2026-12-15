@@ -4025,6 +4025,12 @@ public class Game {
         return line == null ? "" : line.render(getCurrency());
     }
 
+    /** Investment wording for LongPlaytest's bank and housing CSV comparisons. */
+    String getLastInvestmentForTrace(String sector) {
+        MoneyText line = lastInvestment.get(sector);
+        return line == null ? "" : line.renderForTrace(getCurrency());
+    }
+
     /**
      * WHAT EACH BUSINESS'S BORROWING COST IT UP FRONT THIS MONTH (0.7.102,
      * Jerus's A16): the fees the bank kept out of its loans, its mortgages'

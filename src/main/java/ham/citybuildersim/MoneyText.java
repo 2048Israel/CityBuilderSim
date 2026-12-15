@@ -19,10 +19,21 @@ public final class MoneyText {
         String render(double value, Currency own) {
             Formats formats = Formats.INSTANCE;
             return switch (this) {
+                case SUM, AMOUNT, WHOLE_THOUSANDS, TENTH_THOUSANDS, CASH -> formats.reported(value, own);
+                case PRICE, CENTS -> formats.amount(value, own);
+                case RATE, FOUR_PLACES -> own.write(formats.rate(value));
+                case EXCHANGE_RATE -> formats.rate(value) + " " + own.symbol();
+            };
+        }
+
+        /** The historical formatting of amounts in the bank and housing traces. */
+        String renderForTrace(double value, Currency own) {
+            Formats formats = Formats.INSTANCE;
+            return switch (this) {
                 case SUM -> formats.sum(value, own);
                 case AMOUNT -> Math.abs(value) < 1 ? formats.amount(value, own) : formats.sum(value, own);
                 case PRICE -> formats.amount(value, own);
-                case RATE -> own.write(formats.rate(value));
+                case RATE -> own.write(formats.rateForTrace(value));
                 case CENTS -> own.write(String.format(Locale.ROOT, "%.2f", value * 1000));
                 case FOUR_PLACES -> own.write(String.format(Locale.ROOT, "%.4f", value));
                 case EXCHANGE_RATE -> String.format(Locale.ROOT, "%.4f %s", value, own.symbol());
@@ -73,13 +84,21 @@ public final class MoneyText {
 
     public String render() { return render(Currency.writing()); }
 
-    public String render(Currency own) {
+    public String render(Currency own) { return render(own, false); }
+
+    String renderForTrace(Currency own) { return render(own, true); }
+
+    private String render(Currency own, boolean trace) {
         if (parts == null || parts.length == 0) return literal(tail);
         StringBuilder line = new StringBuilder();
         for (Part part : parts) {
             if (part == null) continue;
             line.append(literal(part.before));
-            line.append(part.value == null || part.style == null ? "—" : part.style.render(part.value, own));
+            if (part.value == null || part.style == null) {
+                line.append("—");
+            } else {
+                line.append(trace ? part.style.renderForTrace(part.value, own) : part.style.render(part.value, own));
+            }
         }
         return line.append(literal(tail)).toString();
     }

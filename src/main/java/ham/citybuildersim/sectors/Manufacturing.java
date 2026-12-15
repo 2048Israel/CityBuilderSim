@@ -352,7 +352,7 @@ public final class Manufacturing extends Sector {
             }
             MoneyText.Writer w = new MoneyText.Writer();
             return BusinessInvestment.Decision.no(sector, w.keep(String.format(
-                    "steel at %s a tonne and the wage bill leave nothing in it", w.cash(getSteelPrice()))));
+                    "steel at %s a tonne and the wage bill leave nothing in it", w.price(getSteelPrice()))));
         }
         if (plans.plotsAvailableFor(best) < 1) {
             return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));

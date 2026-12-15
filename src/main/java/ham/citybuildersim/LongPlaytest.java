@@ -558,7 +558,7 @@ public class LongPlaytest {
                     g.getCentralBank().getAdvancesToBank(),
                     // ...and (revised) what a branch past the charter cost last month, which the rule reads.
                     bk.laterBranchCost(),
-                    String.valueOf(g.getLastInvestment("Bank")).replace(',', ';'));
+                    String.valueOf(g.getLastInvestmentForTrace("Bank")).replace(',', ';'));
         }
     }
 
@@ -3603,7 +3603,7 @@ public class LongPlaytest {
         long jobs = g.getPopulationManager().getTotalJobs();
         long capacity = g.getHouseholdCapacity();
         double mortgages = cr.getMortgagePrincipal(key);
-        String why = String.valueOf(g.getLastInvestment(key)).replace(',', ';');
+        String why = String.valueOf(g.getLastInvestmentForTrace(key)).replace(',', ';');
         traceHouse.printf(java.util.Locale.ROOT,
                 "%d,%d,%d,%.1f,%d,%d,%.4f,%.4f,%.5f,%.5f,%.5f,%.5f,%.5f,%.3f,%.3f,%.3f,%d,%.3f,%.3f,"
                         + "%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.3f,%.3f,%.3f,%d,%d,%.3f,%.3f,%.3f,%s%n",
