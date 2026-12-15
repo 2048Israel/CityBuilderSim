@@ -25,7 +25,7 @@ import ham.citybuildersim.ui.ReplayMoveProbe;
  *
  * What it has to prove (the numbers are the brief's section 7, docs/queue/TR1.md):
  *   1. a recording writes one month each, and a rewind rewrites from the next: a grown city, "Record this city" on, played 24
- *      months, has 24 month files, the meta and the history, and only its native save files plus empty backup staging under
+ *      months, has 24 month files, the meta and the history, and only its native save files plus bounded verified metadata under
  *      saves/; loaded back at month 12 (the save carries the switch and the id) and played 3 months with the property tax moved (R0: the income tax is shut until 1917, so the open dial),
  *      the months past 15 are gone, 13 to 15 are rewritten (13's save carries the new rate) and 1 to 12 are byte for byte what
  *      they were; a city founded after that records nothing; and a writer held behind by the backlog never holds the clock;
@@ -281,6 +281,87 @@ public class ReplayCheck {
         MoneyAudit.Result audit = city.getLastMoneyAudit();
         return audit.month == city.getMonth() && Double.isFinite(audit.residual)
                 && Math.abs(audit.residual) <= MoneyAudit.tolerance(Math.max(Math.abs(audit.before), Math.abs(audit.after)));
+    }
+
+    /** Whole writes may leave only their small native authorities, independently tied to this fixture's actual cities. */
+    private static boolean r17NativeMetadata(Path path, GameFiles files, Recording recording,
+                                              List<SavedTimeline.Context> nativeCities) throws IOException {
+        String name = path.getFileName().toString();
+        if (name.equals(".timeline-write.lock"))
+            return Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS) && Files.size(path) == 0;
+        if (!Files.isDirectory(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+        Gson gson = new Gson();
+        Set<String> timelines = new TreeSet<>();
+        for (SavedTimeline.Context city : nativeCities) timelines.add(city.cityId() + "/" + city.timelineId());
+        List<Path> entries;
+        try (var listed = Files.list(path)) { entries = listed.toList(); }
+        if (entries.size() > (name.equals(".timeline-heads") ? timelines.size() : 2)) return false;
+        try {
+            for (Path member : entries) {
+                if (!Files.isRegularFile(member, java.nio.file.LinkOption.NOFOLLOW_LINKS) || Files.size(member) > 65_536) return false;
+                var json = gson.fromJson(Files.readString(member), com.google.gson.JsonObject.class);
+                if (name.equals(".timeline-heads")) {
+                    if (!member.getFileName().toString().matches("[0-9a-f]{64}\\.json") || !json.has("current")
+                            || json.has("pending") && !json.get("pending").isJsonNull()) return false;
+                    SavedGenerations.Generation head = gson.fromJson(json.get("current"), SavedGenerations.Generation.class);
+                    if (head == null || head.unresolved() || head.witnesses().isEmpty() || head.witnesses().size() > nativeCities.size()) return false;
+                    for (SavedGenerations.Witness witness : head.witnesses()) if (!r17NativeWitness(witness, nativeCities)) return false;
+                    if (!head.equals(new SavedGenerations(files.getDirectory(), true).current(head.city(), null, recording.folder()))) return false;
+                } else {
+                    String target = null;
+                    for (int slot : new int[] { 0, 10 }) if (member.getFileName().toString().equals(files.saveFile(slot).getFileName() + ".json"))
+                        target = files.saveFile(slot).getFileName().toString();
+                    if (target == null || !json.keySet().stream().allMatch(key -> key.equals("before") || key.equals("after"))) return false;
+                    for (String key : List.of("before", "after")) if (json.has(key) && !json.get(key).isJsonNull()) {
+                        var binding = json.getAsJsonObject(key);
+                        SavedGenerations.Witness city = gson.fromJson(binding.get("city"), SavedGenerations.Witness.class);
+                        SavedGenerations.StagedHistory history = gson.fromJson(binding.get("history"), SavedGenerations.StagedHistory.class);
+                        if (!r17NativeWitness(city, nativeCities) || history == null || history.hash() == null
+                                || !history.hash().matches("[0-9a-f]{64}") || !java.util.Objects.equals(city.city().pairToken(), history.pairToken())) return false;
+                        Path staged = files.getDirectory().resolve(history.path()).normalize();
+                        if (!path.toAbsolutePath().normalize().equals(staged.toAbsolutePath().getParent())
+                                || !staged.getFileName().toString().startsWith(target + ".history-")
+                                || !staged.getFileName().toString().endsWith(".tmp") || Files.exists(staged)) return false;
+                    }
+                }
+            }
+            return !name.equals(".timeline-heads") || !entries.isEmpty();
+        } catch (IOException | RuntimeException damaged) {
+            SaveConversions.rethrowResourceFailure(damaged);
+            return false;
+        }
+    }
+
+    private static boolean r17NativeWitness(SavedGenerations.Witness witness, List<SavedTimeline.Context> nativeCities) {
+        return witness != null && witness.city() != null && witness.cityHash() != null && witness.cityHash().matches("[0-9a-f]{64}")
+                && nativeCities.stream().anyMatch(actual -> java.util.Objects.equals(actual.cityId(), witness.city().cityId())
+                        && java.util.Objects.equals(actual.timelineId(), witness.city().timelineId()) && actual.month() == witness.city().month());
+    }
+
+    private static boolean r17NativeSaveMember(Path path, GameFiles files, List<SavedTimeline.Context> nativeCities) throws IOException {
+        if (!Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
+        String name = path.getFileName().toString();
+        for (int slot : new int[] { 0, 10 }) {
+            for (Path member : List.of(files.saveFile(slot), files.historyFile(slot), files.mapFile(slot)))
+                if (name.equals(member.getFileName().toString()) || name.equals(member.getFileName() + ".bak")) return true;
+            String stem = files.saveFile(slot).getFileName().toString().replaceFirst("\\.json$", "");
+            if (name.equals(stem + ".write.lock")) return Files.size(path) == 0;
+            for (String kind : List.of(".history-origin.", ".unreadable-history.")) {
+                String prefix = files.historyFile(slot).getFileName() + kind;
+                if (!name.startsWith(prefix) || !name.endsWith(".original")) continue;
+                String hash = name.substring(prefix.length(), name.length() - ".original".length());
+                if (!hash.matches("[0-9a-f]{64}")) return false;
+                try {
+                    SavedHistory.Metadata graphs = SavedHistory.read(path, true);
+                    return hash.equals(graphs.sourceHash) && graphs.axis && graphs.ordered && graphs.lastMonth != null
+                            && nativeCities.stream().anyMatch(city -> java.util.Objects.equals(city.cityId(), graphs.cityId)
+                                    && java.util.Objects.equals(city.timelineId(), graphs.timelineId) && city.month() >= graphs.lastMonth);
+                } catch (IOException | RuntimeException damaged) {
+                    SaveConversions.rethrowResourceFailure(damaged); return false;
+                }
+            }
+        }
+        return false;
     }
 
     /** A19 is a native save captured before the real A24 -> A12 -> B15 rewind above. */
@@ -675,18 +756,33 @@ public class ReplayCheck {
                 autosaved != null && autosaved.getMonth().get(autosaved.months() - 1) == m0 + 24);
 
         Set<String> strays = new TreeSet<>();
+        Set<String> metadata = new TreeSet<>();
+        List<SavedTimeline.Context> nativeCities = new ArrayList<>();
+        for (int slot : new int[] { 0, 10 }) if (Files.isRegularFile(files.saveFile(slot))) {
+            SavedHistory.Metadata city = SavedHistory.read(files.saveFile(slot), false);
+            nativeCities.add(new SavedTimeline.Context(city.cityId != null ? city.cityId : city.legacyCityId,
+                    city.timelineId, city.pairToken, city.timelineAncestors, city.cityMonth));
+        }
+        for (int month : rec.months()) {
+            SavedGenerations.Witness checkpoint = Recording.generation(rec.monthFile(month), month);
+            if (checkpoint != null) nativeCities.add(checkpoint.city());
+        }
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(files.savesDirectory())) {
             for (Path p : ds) {
                 String name = p.getFileName().toString();
+                if (Set.of(".timeline-heads", ".timeline-write.lock", ".pending-histories").contains(name)
+                        && r17NativeMetadata(p, files, rec, nativeCities)) {
+                    metadata.add(name); continue;
+                }
                 if (name.equals(".backup-bundles") && Files.isDirectory(p, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
                     // Every job here completed whole: no full staged backup or unpublished journal may remain.
                     try (var members = Files.list(p)) { if (members.findAny().isEmpty()) continue; }
                 }
-                if (!name.startsWith("autosave") && !name.startsWith("slot-10")) strays.add(name);
+                if (!r17NativeSaveMember(p, files, nativeCities)) strays.add(name);
             }
         }
-        helper("nothing under saves/ but the autosave's files, slot 10 and an empty bounded backup staging folder" + (strays.isEmpty() ? "" : " " + strays),
-                strays.isEmpty() && !rec.folder().startsWith(files.savesDirectory()));
+        helper("nothing under saves/ but native autosave/slot 10, verified bounded heads and pending metadata, one empty lock and empty backup staging" + (strays.isEmpty() ? "" : " " + strays),
+                strays.isEmpty() && metadata.size() == 3 && !rec.folder().startsWith(files.savesDirectory()));
 
         r17OwnCheckpoint(r17Files, rec, m0);
         r17FirstOriginFailure(r17Files, rec, m0);

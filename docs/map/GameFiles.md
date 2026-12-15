@@ -1,4 +1,4 @@
-# GameFiles.java - 1,309 lines · 101 methods · 15 constants · model
+# GameFiles.java - 1,310 lines · 101 methods · 15 constants · model
 
 `ham/citybuildersim/GameFiles.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -53,7 +53,7 @@
 | 186 | · locations |
 | 300 | · migration |
 | 358 | · reading |
-| 944 | · writing |
+| 945 | · writing |
 
 ## Constants
 
@@ -71,9 +71,9 @@
 | 112 | `GameFiles.WRITE_LOCKS` | `new ConcurrentHashMap<>()` | Acquire this before opening a lock channel: closing another channel can release a process's OS lock. |
 | 115 | `GameFiles.RECORDING_HISTORY_LOCK` | `new ReentrantLock()` | Graph checkpoints alone share this bounded mutex; monthly recording files add no locks or cached entries. |
 | 118 | `GameFiles.WRITE_LOCK_WAIT_MILLIS` | `1_000` | Maximum shared wait for contended JVM and OS locks, in milliseconds; free locks are always tried. |
-| 1199 | `GameFiles.SWAP_RETRIES` | `10` | Times a swap is tried again when Windows refuses it because another handle has the file open: a reader, an antivirus scan, the indexer (LB3's gate review). |
-| 1202 | `GameFiles.SWAP_RETRY_MS` | `50` | The wait before each of those tries, in milliseconds: the ten cover half a second, long enough for a reader or a scan to let go, short enough that a write that cannot land says so. |
-| 1205 | `GameFiles.WAITED` | `new java.util.concurrent.atomic.AtomicInteger()` | Swaps refused at first that landed on a later try, since the program started; each is in the log too (SaveSlotCheck 7d counts them). |
+| 1200 | `GameFiles.SWAP_RETRIES` | `10` | Times a swap is tried again when Windows refuses it because another handle has the file open: a reader, an antivirus scan, the indexer (LB3's gate review). |
+| 1203 | `GameFiles.SWAP_RETRY_MS` | `50` | The wait before each of those tries, in milliseconds: the ten cover half a second, long enough for a reader or a scan to let go, short enough that a write that cannot land says so. |
+| 1206 | `GameFiles.WAITED` | `new java.util.concurrent.atomic.AtomicInteger()` | Swaps refused at first that landed on a later try, since the program started; each is in the log too (SaveSlotCheck 7d counts them). |
 
 ## Fields (state)
 
@@ -94,18 +94,18 @@
 | 150 | `final Path file` |  |
 | 151 | `Path original` |  |
 | 152 | `String originalHash` |  |
-| 954 | `public final boolean ok` |  |
-| 955 | `public final Path file` |  |
-| 956 | `public final String error` |  |
-| 962 | `public final String historyError` | Why the history beside this save could not be written (UP6, LB3-S), or null when it was or none was written. |
-| 965 | `public final boolean unchanged` | This attempt was refused before its write action began; it changed no save files. |
-| 1219 | `static volatile java.util.function.IntConsumer onSwapRefused` | A test seam in the swap's retry (SS2): called on the swap's own thread after each refused try that will be tried again, with the number of tries made so far, before the wait. |
+| 955 | `public final boolean ok` |  |
+| 956 | `public final Path file` |  |
+| 957 | `public final String error` |  |
+| 963 | `public final String historyError` | Why the history beside this save could not be written (UP6, LB3-S), or null when it was or none was written. |
+| 966 | `public final boolean unchanged` | This attempt was refused before its write action began; it changed no save files. |
+| 1220 | `static volatile java.util.function.IntConsumer onSwapRefused` | A test seam in the swap's retry (SS2): called on the swap's own thread after each refused try that will be tried again, with the number of tries made so far, before the wait. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 62 | 1248 | **type** `public final class GameFiles` | Where the game keeps its files, and how it writes them. |
+| 62 | 1249 | **type** `public final class GameFiles` | Where the game keeps its files, and how it writes them. |
 
 ### slots (lines 69-185)
 
@@ -159,7 +159,7 @@
 | 310 | 30 | `public List<String> migrateLegacy()` | Brings saves over from the old folder. |
 | 341 | 16 | `private void copyIfAbsent(Path from, Path to, String description, List<String> copied)` |  |
 
-### reading (lines 358-943)
+### reading (lines 358-944)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -192,56 +192,56 @@
 | 678 | 19 | `void preserveOrigin(Path history, SavedTimeline.Origin origin) throws IOException` | Native branch proof is installed in each slot or recording namespace before its city lands. |
 | 699 | 4 | `void preflightHistory(int slot, HistorySave history) throws IOException` | Refuse a destructive same-branch axis replacement before its city can land. |
 | 704 | 16 | `void protectPendingHistory(int slot, SavedHistory.Metadata next) throws IOException` |  |
-| 721 | 4 | `void preserveBackupHistory(int slot, Path source, String hash) throws IOException` |  |
-| 726 | 8 | `boolean trustedLegacyBackup(int slot, SavedHistory.Metadata city, SavedHistory.Metadata history)` |  |
-| 735 | 6 | `Result withNativeBackups(int slot, HistorySave incoming, java.util.function.Supplier<Result> action)` |  |
-| 742 | 11 | `Result installNativeHistory(int slot, SavedGenerations.StagedHistory staged)` |  |
-| 755 | 31 | `private void preserveInterpretedHistory(int slot, SavedHistory.Reference source) throws IOException` | A full converted alternative needs a current-schema immutable interpretation before its raw source can be displaced. |
-| 787 | 10 | `private void preserveDisplacedHistory(Path history, boolean gzip, String cityId, String timelineId, String token) throws IOExce...` |  |
-| 799 | 19 | `private void discoverHistoryProtection(Path target) throws IOException` | Rediscover quarantined native history after a restart or a write through another GameFiles instance. |
-| 820 | 27 | `private void discoverConversionProtection(Path target) throws IOException` | A fresh GameFiles must protect an old destination even if this city was loaded or saved elsewhere. |
-| 849 | 15 | `private static int rawSourceFormat(Path city) throws IOException` | Read only the raw source format, stopping as soon as it is found; a malformed slot may still be explicitly replaced. |
-| 865 | 17 | `private void preserveConversionOriginals(ConversionProtection protection) throws IOException` |  |
-| 884 | 10 | `private void verifyConversionInputs(ConversionProtection protection) throws IOException` | An accepted bundle must still be exact before even its first native origin is materialized. |
-| 896 | 20 | `private void preserveUnreadableHistory(HistoryProtection protection) throws IOException` | Graph recovery must keep its damaged input before any city or history overwrite. |
-| 918 | 25 | `void preserveConversionOriginal(Path file, int format, byte[] bytes) throws IOException` | Complete a permanent backup before a converted city can reach any of the writer entry points. |
+| 721 | 5 | `void preserveBackupHistory(int slot, Path source, String hash) throws IOException` |  |
+| 727 | 8 | `boolean trustedLegacyBackup(int slot, SavedHistory.Metadata city, SavedHistory.Metadata history)` |  |
+| 736 | 6 | `Result withNativeBackups(int slot, HistorySave incoming, java.util.function.Supplier<Result> action)` |  |
+| 743 | 11 | `Result installNativeHistory(int slot, SavedGenerations.StagedHistory staged)` |  |
+| 756 | 31 | `private void preserveInterpretedHistory(int slot, SavedHistory.Reference source) throws IOException` | A full converted alternative needs a current-schema immutable interpretation before its raw source can be displaced. |
+| 788 | 10 | `private void preserveDisplacedHistory(Path history, boolean gzip, String cityId, String timelineId, String token) throws IOExce...` |  |
+| 800 | 19 | `private void discoverHistoryProtection(Path target) throws IOException` | Rediscover quarantined native history after a restart or a write through another GameFiles instance. |
+| 821 | 27 | `private void discoverConversionProtection(Path target) throws IOException` | A fresh GameFiles must protect an old destination even if this city was loaded or saved elsewhere. |
+| 850 | 15 | `private static int rawSourceFormat(Path city) throws IOException` | Read only the raw source format, stopping as soon as it is found; a malformed slot may still be explicitly replaced. |
+| 866 | 17 | `private void preserveConversionOriginals(ConversionProtection protection) throws IOException` |  |
+| 885 | 10 | `private void verifyConversionInputs(ConversionProtection protection) throws IOException` | An accepted bundle must still be exact before even its first native origin is materialized. |
+| 897 | 20 | `private void preserveUnreadableHistory(HistoryProtection protection) throws IOException` | Graph recovery must keep its damaged input before any city or history overwrite. |
+| 919 | 25 | `void preserveConversionOriginal(Path file, int format, byte[] bytes) throws IOException` | Complete a permanent backup before a converted city can reach any of the writer entry points. |
 
-### writing (lines 944-1309)
+### writing (lines 945-1310)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 952 | 68 | **type** `public static final class Result` | What a write attempt did. |
-| 967 | 3 | `private Result(boolean ok, Path file, String error, String historyError)` _(in GameFiles.Result)_ |  |
-| 971 | 7 | `private Result(boolean ok, Path file, String error, String historyError, boolean unchanged)` _(in GameFiles.Result)_ |  |
-| 979 | 1 | `static Result succeeded(Path file)` _(in GameFiles.Result)_ |  |
-| 982 | 3 | `static Result failed(Path file, String reason)` _(in GameFiles.Result)_ | For a failure that is not an exception - see DataSave.saveGame(). |
-| 986 | 1 | `static Result refused(Path file, String reason)` _(in GameFiles.Result)_ |  |
-| 988 | 6 | `static Result failed(Path file, Throwable cause)` _(in GameFiles.Result)_ |  |
-| 996 | 4 | `Result withHistory(Result history)` _(in GameFiles.Result)_ | This save's result with its history's beside it (UP6); an attempted history can change the bundle. |
-| 1002 | 3 | `public boolean whole()` _(in GameFiles.Result)_ | The save landed, and so did its history (or none was written). |
-| 1007 | 5 | `public String message()` _(in GameFiles.Result)_ | One line, fit to show a player. |
-| 1014 | 5 | `public String outcome()` _(in GameFiles.Result)_ | The player's headline on the Save page (UP6): the screen reads it, never builds it. |
-| 1022 | 13 | `private Path writeLockFile(Path file)` | A numbered slot's three files and direct history backup writes share its one persistent lock. |
-| 1037 | 3 | **type** `private interface LockedAction<T>` |  |
-| 1038 | 1 | `T run() throws IOException` _(in GameFiles.LockedAction)_ |  |
-| 1042 | 41 | `private<T> T underWriteLock(Path file, LockedAction<T> action) throws IOException` | The JVM mutex precedes the channel and keeps nested writes on the outer OS lock. |
-| 1085 | 18 | `Result withWriteLock(Path file, java.util.function.Supplier<Result> action)` | A whole save job holds this boundary through its city, map and history writes. |
-| 1105 | 3 | **type** `private interface TemporaryBody` |  |
-| 1106 | 1 | `void writeTo(Path tmp) throws IOException` _(in GameFiles.TemporaryBody)_ |  |
-| 1110 | 7 | `private Result writeTemporary(Path file, TemporaryBody body)` | Discovery, preservation, the temporary body and the final backup/swap all share the same lock. |
-| 1118 | 13 | `private Result withRecordingHistoryLock(Path file, java.util.function.Supplier<Result> action)` |  |
-| 1132 | 3 | `private Result writeTemporaryLocked(Path file, TemporaryBody body)` |  |
-| 1136 | 14 | `private Result writeTemporaryLocked(Path file, TemporaryBody body, SavedGenerations.Publication publication, String cityHash)` |  |
-| 1151 | 3 | `public Result write(Path file, String contents)` |  |
-| 1156 | 3 | `public Result write(Path file, byte[] contents)` | The same, for bytes (0.7.60: the city map's sidecar): the .tmp, the .bak, then the swap. |
-| 1160 | 3 | `Result write(Path file, byte[] contents, SavedGenerations.Publication publication, String cityHash)` |  |
-| 1165 | 3 | `public Result copy(Path file, Path source)` | Copies an optional binary sidecar through the same temporary file and backup boundary, without a byte-array snapshot. |
-| 1171 | 3 | **type** `public interface Body` | What a streamed write puts in the file, written to {@code out} (which the caller closes). |
-| 1172 | 1 | `void writeTo(java.io.Writer out) throws IOException` _(in GameFiles.Body)_ |  |
-| 1184 | 3 | `public Result write(Path file, Body body)` | The same, streamed (UP1, 2026-10-22): the body writes straight into the .tmp through a buffered UTF-8 writer instead of being built whole as a String first - a 13 MB history was a String of 13 MB on the FX thread, and... |
-| 1188 | 9 | `private Result write(Path file, Body body, SavedGenerations.Publication publication)` |  |
-| 1208 | 3 | `static int swapsThatWaited()` | How many swaps had to wait for a file another handle held open, and landed. |
-| 1233 | 54 | `private Result swapIn(Path file, Path tmp, SavedGenerations.Publication publication, String cityHash) throws IOException` | The tail both writes share: the existing file copied to .bak, then the finished .tmp moved over it. |
-| 1289 | 12 | `static void moveOver(Path tmp, Path file) throws IOException` | The finished .tmp moved over the file, atomically where the filesystem can. |
-| 1302 | 7 | `private static void deleteQuietly(Path path)` |  |
+| 953 | 68 | **type** `public static final class Result` | What a write attempt did. |
+| 968 | 3 | `private Result(boolean ok, Path file, String error, String historyError)` _(in GameFiles.Result)_ |  |
+| 972 | 7 | `private Result(boolean ok, Path file, String error, String historyError, boolean unchanged)` _(in GameFiles.Result)_ |  |
+| 980 | 1 | `static Result succeeded(Path file)` _(in GameFiles.Result)_ |  |
+| 983 | 3 | `static Result failed(Path file, String reason)` _(in GameFiles.Result)_ | For a failure that is not an exception - see DataSave.saveGame(). |
+| 987 | 1 | `static Result refused(Path file, String reason)` _(in GameFiles.Result)_ |  |
+| 989 | 6 | `static Result failed(Path file, Throwable cause)` _(in GameFiles.Result)_ |  |
+| 997 | 4 | `Result withHistory(Result history)` _(in GameFiles.Result)_ | This save's result with its history's beside it (UP6); an attempted history can change the bundle. |
+| 1003 | 3 | `public boolean whole()` _(in GameFiles.Result)_ | The save landed, and so did its history (or none was written). |
+| 1008 | 5 | `public String message()` _(in GameFiles.Result)_ | One line, fit to show a player. |
+| 1015 | 5 | `public String outcome()` _(in GameFiles.Result)_ | The player's headline on the Save page (UP6): the screen reads it, never builds it. |
+| 1023 | 13 | `private Path writeLockFile(Path file)` | A numbered slot's three files and direct history backup writes share its one persistent lock. |
+| 1038 | 3 | **type** `private interface LockedAction<T>` |  |
+| 1039 | 1 | `T run() throws IOException` _(in GameFiles.LockedAction)_ |  |
+| 1043 | 41 | `private<T> T underWriteLock(Path file, LockedAction<T> action) throws IOException` | The JVM mutex precedes the channel and keeps nested writes on the outer OS lock. |
+| 1086 | 18 | `Result withWriteLock(Path file, java.util.function.Supplier<Result> action)` | A whole save job holds this boundary through its city, map and history writes. |
+| 1106 | 3 | **type** `private interface TemporaryBody` |  |
+| 1107 | 1 | `void writeTo(Path tmp) throws IOException` _(in GameFiles.TemporaryBody)_ |  |
+| 1111 | 7 | `private Result writeTemporary(Path file, TemporaryBody body)` | Discovery, preservation, the temporary body and the final backup/swap all share the same lock. |
+| 1119 | 13 | `private Result withRecordingHistoryLock(Path file, java.util.function.Supplier<Result> action)` |  |
+| 1133 | 3 | `private Result writeTemporaryLocked(Path file, TemporaryBody body)` |  |
+| 1137 | 14 | `private Result writeTemporaryLocked(Path file, TemporaryBody body, SavedGenerations.Publication publication, String cityHash)` |  |
+| 1152 | 3 | `public Result write(Path file, String contents)` |  |
+| 1157 | 3 | `public Result write(Path file, byte[] contents)` | The same, for bytes (0.7.60: the city map's sidecar): the .tmp, the .bak, then the swap. |
+| 1161 | 3 | `Result write(Path file, byte[] contents, SavedGenerations.Publication publication, String cityHash)` |  |
+| 1166 | 3 | `public Result copy(Path file, Path source)` | Copies an optional binary sidecar through the same temporary file and backup boundary, without a byte-array snapshot. |
+| 1172 | 3 | **type** `public interface Body` | What a streamed write puts in the file, written to {@code out} (which the caller closes). |
+| 1173 | 1 | `void writeTo(java.io.Writer out) throws IOException` _(in GameFiles.Body)_ |  |
+| 1185 | 3 | `public Result write(Path file, Body body)` | The same, streamed (UP1, 2026-10-22): the body writes straight into the .tmp through a buffered UTF-8 writer instead of being built whole as a String first - a 13 MB history was a String of 13 MB on the FX thread, and... |
+| 1189 | 9 | `private Result write(Path file, Body body, SavedGenerations.Publication publication)` |  |
+| 1209 | 3 | `static int swapsThatWaited()` | How many swaps had to wait for a file another handle held open, and landed. |
+| 1234 | 54 | `private Result swapIn(Path file, Path tmp, SavedGenerations.Publication publication, String cityHash) throws IOException` | The tail both writes share: the existing file copied to .bak, then the finished .tmp moved over it. |
+| 1290 | 12 | `static void moveOver(Path tmp, Path file) throws IOException` | The finished .tmp moved over the file, atomically where the filesystem can. |
+| 1303 | 7 | `private static void deleteQuietly(Path path)` |  |
 

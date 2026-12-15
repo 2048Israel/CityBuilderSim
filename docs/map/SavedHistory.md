@@ -1,4 +1,4 @@
-# SavedHistory.java - 770 lines · 63 methods · 1 constants · model
+# SavedHistory.java - 778 lines · 63 methods · 1 constants · model
 
 `ham/citybuildersim/SavedHistory.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -6,7 +6,7 @@
 > WHY: matching month numbers cannot identify a city, and a fresh writer must rediscover
 > unsafe destination history without loading its hundreds of series into the live model.
 
-**Uses:** [GameFiles](GameFiles.md) (23), [HistorySave](HistorySave.md) (16), [DataSave](DataSave.md) (8), [SavedTimeline](SavedTimeline.md) (8), [SaveConversions](SaveConversions.md) (8), [Recording](Recording.md) (5), [CityCalendar](CityCalendar.md) (3), [SavedGenerations](SavedGenerations.md) (2), [Game](Game.md) (1), [TempDirs](TempDirs.md) (1), [SavedBackups](SavedBackups.md) (1)
+**Uses:** [GameFiles](GameFiles.md) (23), [HistorySave](HistorySave.md) (16), [SaveConversions](SaveConversions.md) (9), [DataSave](DataSave.md) (8), [SavedTimeline](SavedTimeline.md) (8), [Recording](Recording.md) (5), [CityCalendar](CityCalendar.md) (3), [SavedGenerations](SavedGenerations.md) (2), [Game](Game.md) (1), [TempDirs](TempDirs.md) (1), [SavedBackups](SavedBackups.md) (1)
 
 **Used by (12):** [DataSave](DataSave.md), [Game](Game.md), [GameFiles](GameFiles.md), [Inbox](Inbox.md), [PendingHistories](PendingHistories.md), [Recording](Recording.md), [ReplayCheck](ReplayCheck.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveConversions](SaveConversions.md), [SavedBackups](SavedBackups.md), [SavedGenerations](SavedGenerations.md), [SavedTimeline](SavedTimeline.md)
 
@@ -43,7 +43,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 19 | 752 | **type** `final class SavedHistory` | Ownership and time bounds of a saved history, independently of a successful pair write. |
+| 19 | 760 | **type** `final class SavedHistory` | Ownership and time bounds of a saved history, independently of a successful pair write. |
 | 20 | 1 | `private SavedHistory()` |  |
 | 22 | 4 | `static boolean owned(String cityId, String cityToken, String historyId, String historyToken)` |  |
 | 27 | 4 | `static boolean owned(DataSave city, HistorySave history)` |  |
@@ -93,28 +93,28 @@
 | 489 | 9 | `static List<Reference> pinAlternatives(List<Reference> alternatives) throws IOException` |  |
 | 499 | 7 | `private static boolean originalName(String stem, String name)` |  |
 | 507 | 8 | `private static List<Path> originals(Path folder, String stem) throws IOException` |  |
-| 517 | 23 | `static List<Path> candidates(GameFiles files, int slot, String recordingId) throws IOException` | Only this namespace's fixed graph names are visited: never month files or arbitrary descendants. |
-| 541 | 5 | `private static void addGraphPaths(java.util.Set<Path> paths, Path folder, String stem) throws IOException` |  |
-| 547 | 5 | `static List<Path> graphCandidates(Path folder, String stem) throws IOException` |  |
-| 553 | 3 | **type** `record Selection(Reference winner, List<Reference> alternatives, boolean futureOwn)` |  |
-| 554 | 1 | `Reference earlier()` _(in SavedHistory.Selection)_ |  |
-| 556 | 3 | **type** `record Recovery(Reference winner, List<Reference> alternatives, HistorySave history, Exception sourceProble...` |  |
-| 557 | 1 | `Reference earlier()` _(in SavedHistory.Recovery)_ |  |
-| 560 | 3 | `static Selection select(GameFiles files, int slot, DataSave city, Reference source) throws IOException` |  |
-| 564 | 3 | `static Selection select(GameFiles files, int slot, DataSave city, Reference source, int throughMonth) throws IOException` |  |
-| 568 | 61 | `private static Selection select(GameFiles files, int slot, DataSave city, Reference source, int throughMonth, java.util.Set<Pat...` |  |
-| 631 | 5 | `private static List<Reference> orderedAlternatives(java.util.Collection<Reference> references)` | Keep every exact byte generation, with the most complete graph first for the singular compatibility door. |
-| 638 | 13 | `private static java.util.Set<String> oldSchemaHashes(List<Path> candidates) throws IOException` | Index exact old-schema raw digests once; a generation scan must not rescan its directory for every candidate. |
-| 652 | 9 | `private static Reference nativeCandidate(Path candidate, java.util.Set<String> oldSchemaHashes) throws IOException` |  |
-| 663 | 4 | `static Recovery recover(GameFiles files, int slot, DataSave city, Reference source, HistorySave parsedSource, int throughMonth)...` | A readable axis can still hide a bad observation type; try the next proven generation. |
-| 668 | 28 | `static Recovery recover(GameFiles files, int slot, DataSave city, Reference source, HistorySave parsedSource, int throughMonth,...` |  |
-| 697 | 10 | `static boolean better(Metadata candidate, Metadata current)` |  |
-| 709 | 3 | `static boolean checkReplacement(Path file, Path incoming, boolean gzip) throws IOException` | Refuse loss before rotating either generation; a short current must never erase a longer backup. |
-| 713 | 3 | **type** `interface TrimPermission` |  |
-| 714 | 1 | `boolean allows(Path priorFile, Metadata next, Metadata prior) throws IOException` _(in SavedHistory.TrimPermission)_ |  |
-| 717 | 3 | `static boolean checkReplacement(Path file, Path incoming, boolean gzip, TrimPermission trim) throws IOException` |  |
-| 722 | 3 | `static boolean checkReplacement(Path file, Metadata next, boolean gzip, TrimPermission trim) throws IOException` | The native bundle checks the exact owned history metadata before replacing its city. |
-| 726 | 21 | `private static boolean checkReplacement(Path file, Metadata next, Path incoming, boolean gzip, TrimPermission trim) throws IOEx...` |  |
-| 748 | 6 | `static Metadata optional(Path file, boolean gzip) throws IOException` |  |
-| 756 | 14 | `static boolean destinationNeedsPreservation(Path city, Path history) throws IOException` | The destination's old bytes, never a Save As job's incoming identity, decide preservation. |
+| 517 | 31 | `static List<Path> candidates(GameFiles files, int slot, String recordingId) throws IOException` | Only this namespace's fixed graph names are visited: never month files or arbitrary descendants. |
+| 549 | 5 | `private static void addGraphPaths(java.util.Set<Path> paths, Path folder, String stem) throws IOException` |  |
+| 555 | 5 | `static List<Path> graphCandidates(Path folder, String stem) throws IOException` |  |
+| 561 | 3 | **type** `record Selection(Reference winner, List<Reference> alternatives, boolean futureOwn)` |  |
+| 562 | 1 | `Reference earlier()` _(in SavedHistory.Selection)_ |  |
+| 564 | 3 | **type** `record Recovery(Reference winner, List<Reference> alternatives, HistorySave history, Exception sourceProble...` |  |
+| 565 | 1 | `Reference earlier()` _(in SavedHistory.Recovery)_ |  |
+| 568 | 3 | `static Selection select(GameFiles files, int slot, DataSave city, Reference source) throws IOException` |  |
+| 572 | 3 | `static Selection select(GameFiles files, int slot, DataSave city, Reference source, int throughMonth) throws IOException` |  |
+| 576 | 61 | `private static Selection select(GameFiles files, int slot, DataSave city, Reference source, int throughMonth, java.util.Set<Pat...` |  |
+| 639 | 5 | `private static List<Reference> orderedAlternatives(java.util.Collection<Reference> references)` | Keep every exact byte generation, with the most complete graph first for the singular compatibility door. |
+| 646 | 13 | `private static java.util.Set<String> oldSchemaHashes(List<Path> candidates) throws IOException` | Index exact old-schema raw digests once; a generation scan must not rescan its directory for every candidate. |
+| 660 | 9 | `private static Reference nativeCandidate(Path candidate, java.util.Set<String> oldSchemaHashes) throws IOException` |  |
+| 671 | 4 | `static Recovery recover(GameFiles files, int slot, DataSave city, Reference source, HistorySave parsedSource, int throughMonth)...` | A readable axis can still hide a bad observation type; try the next proven generation. |
+| 676 | 28 | `static Recovery recover(GameFiles files, int slot, DataSave city, Reference source, HistorySave parsedSource, int throughMonth,...` |  |
+| 705 | 10 | `static boolean better(Metadata candidate, Metadata current)` |  |
+| 717 | 3 | `static boolean checkReplacement(Path file, Path incoming, boolean gzip) throws IOException` | Refuse loss before rotating either generation; a short current must never erase a longer backup. |
+| 721 | 3 | **type** `interface TrimPermission` |  |
+| 722 | 1 | `boolean allows(Path priorFile, Metadata next, Metadata prior) throws IOException` _(in SavedHistory.TrimPermission)_ |  |
+| 725 | 3 | `static boolean checkReplacement(Path file, Path incoming, boolean gzip, TrimPermission trim) throws IOException` |  |
+| 730 | 3 | `static boolean checkReplacement(Path file, Metadata next, boolean gzip, TrimPermission trim) throws IOException` | The native bundle checks the exact owned history metadata before replacing its city. |
+| 734 | 21 | `private static boolean checkReplacement(Path file, Metadata next, Path incoming, boolean gzip, TrimPermission trim) throws IOEx...` |  |
+| 756 | 6 | `static Metadata optional(Path file, boolean gzip) throws IOException` |  |
+| 764 | 14 | `static boolean destinationNeedsPreservation(Path city, Path history) throws IOException` | The destination's old bytes, never a Save As job's incoming identity, decide preservation. |
 
