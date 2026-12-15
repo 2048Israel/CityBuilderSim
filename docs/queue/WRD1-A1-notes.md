@@ -1,4 +1,9 @@
-# WRD1-A · Plain words on the opening screens
+# WRD1-A1 · Plain words on the opening screens
+
+This first part of [WRD1-A](WRD1-A.md) covers the eight tutorial cards,
+the launch note, the map's advice, alerts and goal, and Build. WRD1-A keeps
+Finances, Bank and Policy until CUR1 and WGB1 ship. The tutorial's wage
+label will change with Policy > Wages then.
 
 ## What a new player sees
 
@@ -10,7 +15,7 @@ symbols and punctuation do not count. The probe reads JavaFX Text nodes
 that intersect the scene and their scroll clips, including partially visible
 lines. It ignores hidden text, hovers and unopened folds.
 
-The first comparison used main `5e9310975` and the same quick start on the
+The comparison used main `5e9310975` and the same quick start on the
 branch. The bench opened a fresh profile in scratch, pressed New city and
 accepted the first Earth site, Ravenna (44.4204, 12.22, world 562393446,
 random path 871218370). It replayed those founding choices with the default
