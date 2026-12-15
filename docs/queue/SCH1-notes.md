@@ -949,3 +949,26 @@ Work resumed from 5298597ee under the December 14 20:54 instruction. Main was me
 Two physical distinctions guide this review. A works that uses a steam engine to drive the machines must buy the fuel it burns. A grid bill describes the electric drive when fitted. The National Park Service documents a coal-fired mill engine transmitting power directly to the machines by shafts and belts. [National Historic Landmark nomination, Cannelton Cotton Mill](https://npgallery.nps.gov/NRHP/GetAsset/NHLS/75000011_text#page=7)
 
 A working freight depot produces a transport service. The Bureau of Transportation Statistics measures truck output by freight actually moved. The simulation already records the freight bill and the trucks' share, so an equipment royalty can follow the service performed, including months with no service. [Bureau of Transportation Statistics, freight activity and the Transportation Services Index](https://www.bts.gov/archive/publications/special_reports_and_issue_briefs/special_report/2014_12_10/entire)
+
+### The price carried through a city order
+
+A city now keeps each row of a construction order, including its chosen equipment, workforce change, foothill preparation and delivery from each supplier. The next row sees the farms, workers, yard and stocks already promised to earlier rows. Borrowing and payment use the accepted rows in order. If the funding terms or a supplier changes, the first click leaves the treasury and the site untouched.
+
+On the reviewer's empty farmland, ordering one Mixed Farm and two Livestock Farms without tractors or milkers now shows 92 ordinary jobs. The same farms offered 92 jobs when built. Before the change the two lines showed 93. In the supplier fixture the Mixed and Grain Farms shared 0.4 of locally made machinery. The order used that local stock once and settled the quoted 316.340234885k total. A separate refit fixture switched supplier at an unchanged 0.235294118k price. The old offer drew no money and the newly accepted offer drew the new supplier's stock. BuildCardCheck also rejected the old uphill financing estimate when the preparation was part of the construction invoice. Evidence for 573d024b0 is under `target/SCH1-R9-basket`.
+
+### Main's 1900 towns on the same seeds
+
+Main's latest published 80 is 0.9.325, run SCW1 on e1e82f2c7. These are the 16 AUTO2 seeds. Population, unemployment and share of peak are medians of the individual cities. The last column counts individual cities below 95% of their own high-water mark. The source is the published run's `AUTO2-0.csv` through `AUTO2-15.csv` in `/home/jerus/cbs/tools/e1e82f2c7a64cbd4cc6cbc4c43ad685eadef3d31/target/ensemble/SCW1` on the box.
+
+| Month | People | Out of work | People as a share of peak | Below 95% of peak |
+| ---: | ---: | ---: | ---: | ---: |
+| 60 | 1,155 | 10.613% | 100% | 0 |
+| 240 | 4,543.5 | 17.743% | 96.757% | 6 |
+| 325 | 4,120.5 | 10.819% | 88.372% | 13 |
+| 480 | 6,993 | 1.484% | 100% | 0 |
+| 600 | 16,796.5 | 0.010% | 100% | 0 |
+| 720 | 34,920.5 | 0% | 100% | 0 |
+| 840 | 55,808 | 0.073% | 100% | 0 |
+| 960 | 91,680.5 | 0.110% | 100% | 0 |
+
+Only two of the 16 main cities grew from month 240 to 325. The lowest median share of peak during this interval was 87.292% in month 311. Main's saved CSVs report the unemployment rate. They omit counts of offered and occupied jobs and of jobseekers, both in total and by qualification. Month 1 is January 1900, so months 480 through 960 in this table are December 1939 through December 1979.
