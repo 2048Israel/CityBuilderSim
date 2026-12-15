@@ -2,6 +2,7 @@ package ham.citybuildersim;
 
 import ham.citybuildersim.ui.FirstHourBench;
 import ham.citybuildersim.ui.Palette;
+import ham.citybuildersim.ui.LeastWindow;
 
 import javafx.scene.input.KeyCode;
 
@@ -17,13 +18,15 @@ import java.util.Set;
 
 /**
  * TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the
- * opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a founding, its stops
- * on the real controls and what it leaves behind (FirstHour is the one source of their words).
+ * opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a founding, its eight
+ * cards on the real controls and what it leaves behind (FirstHour is the one source of their words).
  *
  * What it has to prove:
- *   1. The quick start: a fresh profile's New city opens the founding screen with a spot chosen on the real Earth and
- *      the city named for its place, and once the spot's card is measured one press of Found the city founds the city
- *      and the opening policies come up; every choice is still there (Random spot, the search, the name field, the
+ *   1. The quick start: a fresh profile's launch reaches a new player's start screen (Start with the tutorial, then New
+ *      city, no Continue); its New city, or at 1920 x 1080 its Start with the tutorial, opens the founding screen with a
+ *      spot chosen on the real Earth and the city named for its place, and once the spot's card is measured one press of
+ *      Found the city founds the city and the opening policies come up (the tutorial's: the tour on its first card, no
+ *      offer, no popup, nothing put on the city); every choice is still there (Random spot, the search, the name field, the
  *      presets, the generated world), a name the player typed stays, and the page fits at 1536 x 864 and 1920 x 1080.
  *      A window made as every bench makes it opens the page as it was, so no bench waits on a globe measure it did not
  *      ask for.
@@ -40,19 +43,40 @@ import java.util.Set;
  *      click on them does the step's own action (the clock runs; Build, Borrow and Policy open and the box moves on; an
  *      alert's page opens as its card opens it).
  *   4. The tutorial is offered when a city is founded in a player's window, once the opening policies close and the city is
- *      open (FirstHour.OFFER, its two buttons, the clock standing; Enter takes it, Esc skips it); Skip is one press and
- *      the city is the city a twin founded without the offer has (month, money, buildings, the same save); it is asked at
- *      every founding; a save loaded through the Load page's own load, or by Continue, is never offered it, nor is a
+ *      open (FirstHour.OFFER_TITLE and OFFER, its two buttons, the clock standing, whole in a window narrower than its row;
+ *      Enter takes it and Esc skips it, section 8's); Skip is one
+ *      press and the city is the city a twin founded without the offer has (month, money, buildings, the same save); it is
+ *      asked at every founding; a save loaded through the Load page's own load, or by Continue, is never offered it, nor is a
  *      window made as every bench makes it.
- *   5. Every stop stands on a real control, on show: at 1536 x 864 and 1920 x 1080, walked by Next on a founded city, the
- *      stop's page is the one on show, its control is found by its id, shown and whole inside the window, the ring is round
- *      it, the card shows the stop's words whole inside the window and covers no part of the control, and neither Space nor
- *      a press or the wheel on the page beneath changes anything; the card is placed again when the window is resized.
- *      FirstHour.RAIL's keys are the rail's own, in its order, and the stops are in Jerus's order: build, auto, debt,
- *      policies, the rail, play.
- *   6. Skipping or finishing leaves the city untouched and the clock as it was: the same month, money, buildings and save,
- *      the screen that was on show, the clock running at its speed or paused as it was; the menu's Tutorial opens the tour
- *      again in a city and is not there with no city open, and the menu with it fits at both sizes.
+ *   5. Eight cards (TOUR2, Jerus's picture of 2026-12-13), each on its own control where it has one: build, investors,
+ *      automatic building, borrow, rules, warnings, the rest of the rail, go, each a title and at most two short sentences.
+ *      The build card's chips are every building the city builds; the borrow card's ladder is every letter the game gives,
+ *      the city's own marked; the rail card is the rail's own entries in its order less Build and Policy, Finances among
+ *      them; the warnings are the city's own first three, as their readings word them and in their tones, or examples said
+ *      to be, each in the tone the game gives its figure; the last card's words are FirstGoal's goal, live. At 1536 x 864 and
+ *      1920 x 1080, walked on a founded city, each card's page is the one on show, its control is found by its id, shown and
+ *      whole, the ring is round it over the shade's hole and the card covers none of it (a card with no control, or one the
+ *      window cannot show, stands in the middle with no ring; the last card points at the goal card, with the goal aside under
+ *      the map's key at the clock's play, back at the goal once the window lets it show), its title, words, chips, dots and buttons are drawn whole
+ *      inside the window, and neither Space nor a press or the wheel on the page beneath changes anything; the card is placed
+ *      again when the window is resized, automatic building's control scrolled in where a short window over a long advice
+ *      list leaves it wholly below the page's view; the tour can always go on: in the least window (960 x 540 seen, no smaller, on any screen and scale) and windows of
+ *      1024 x 640, 1280 x 720 and an odd 1100 x 620, with automatic building off and on, every card's controls lie wholly in
+ *      the window under their own middles, a ring's opening has its middle off the card, and a press by
+ *      coordinates there or on the main button moves the tour on (REV-TOUR2 deltas 9 and 10). Automatic building's card carries the real switch, off by default: Turn it on (and Enter, section 8's)
+ *      turns it on through AutoBuilder.setOn with its decision, I'll build it myself (and Right, section 8's) leaves it off,
+ *      the switch turns it either way and a right-click neither way (a double-click once, section 8's), a city with it on already is told so, and nothing else
+ *      of the city changes.
+ *   6. Skipping leaves the city untouched and the clock as it was: the same month, money, buildings and save, the screen
+ *      that was on show with the area the player had open (Build > Education, whose cards still find Build's Overview,
+ *      Finances > Borrow, Policy > Taxes), the clock running at its speed or paused as it was; the last card's button (Start
+ *      the city at the founding, Run the city later, on a city in its second year and off AAA, whose letter and year the
+ *      cards show) starts the clock at the speed it had, the city otherwise untouched. The menu's Tutorial is a row of its
+ *      column, never at the top right (TOUR2): on an empty folder's start screen it is first, big, filled and focused, with
+ *      no Continue; with an autosave it is third, under Continue and New city; with only a save that cannot be read there
+ *      is no new player's button and no dead Continue (New city first); pressed with no city open it opens the founding
+ *      page, and the menu again leaves that; in a city it is under New city, starts the tour there, and the column fits at
+ *      1536 x 864 and at 1280 x 720 with Record and Replay (the start screen's column at both sizes is section 1's).
  *   7. The first hour's labels say it plainly (the relabels): on a city founded as a player founds one and on a played one
  *      (a second year, in debt, its wealth past five years of revenue), in the window at both sizes, each relabelled label the
  *      city shows is on show and is its constant (the INFLATION tile's first rate, the OUT OF WORK tile's line, the GDP tile's
@@ -60,14 +84,36 @@ import java.util.Set;
  *      wealth bands), and none of the old words is on show anywhere in the window; where a label cannot be caused on the
  *      bench it is held through the model or the screen's own builder, and the label says so. The strip, the console and the
  *      page still fit.
- *   Where cbs.tour.pictures names a folder, section 5 writes a PNG of every stop, section 4 one of the offer, and sections 1 to 3
+ *   8. The input fence (REV-TOUR2 delta 3): every change of screen on the tutorial's path (the start screen to the founding page,
+ *      the founding to the first card, a card to the next, the switch's card drawn again, the last card to the running city, a
+ *      card skipped, the city menu's Tutorial, New city's founding to the opening policies, the policies to the offer, the offer
+ *      taken and declined) against a held Enter, a held Esc, a held Right and a double-click: the key's repeats, or the second
+ *      click, act on nothing the change brought (the screen, the tour, the clock and its speed, automatic building, the
+ *      decisions, the preset, the orders on Build, what is built). Each pair is named; a pair no hands carry across says why.
+ *   9. The fence reads the window (REV-TOUR2 delta 4): Enter held on the founding search's hit founds nothing once Enter is
+ *      Found's; Esc held closes the borrow ticket, the console's card or the wide sheet and nothing more; a release the window
+ *      is never sent (the last ring's layer gone in its own press) leaves nothing that holds a fresh key, nor the clock's
+ *      redraw (deltas 6 and 7); every point of the ring's box lands in the tour's layer, and a click on its line or in its
+ *      corners leaves the card and the clock as they were (delta 8); a press of another button while one from before is
+ *      down is held back.
+ *  10. The fence's two rules, where no list of what a key means would look (REV-TOUR2 delta 5): Esc held on Build's category
+ *      steps up once and on a popover closes it alone; Enter held while the land office prices a pick, or while Random spot
+ *      measures, buys and founds nothing when the answer lands; a double-click on "+ 13 more", a letter's head, the console's
+ *      knob or the map key's head acts once, its second click landing on nothing the first one showed; presses on the tour's
+ *      shade leave no filter on it; and the bench routes the pointer and the keyboard as JavaFX does: a click to what the
+ *      pointer was on before its release and the press's node (what it hung from, where the release took it out: delta 6),
+ *      a second button's press to the first's node, the search typed a key at a time, and a node taken out and put back after
+ *      its press never given the gesture back (delta 7); a release and a second press in one turn leave the second held; a
+ *      press whose consuming layer goes in it is let go at its release, and the window hidden lets a press go (delta 8).
+ *   Where cbs.tour.pictures names a folder, section 5 writes a PNG of every card, section 4 one of the offer, and sections 1 to 3
  *   the first five minutes: the founding page as it opens, the opening policies with the defaults button, the advice box at
  *   the founding month and on the played city.
  *
  * WHY THIS EXISTS. A release-plan session went through Jerus's 0.9.312 screenshots of a new player's first five minutes
  * and found a name and a globe pick before Found would light, and a wall of promises before the city appeared. TOUR1
  * (Jerus, 2026-12-11, "Yes, send it") widened the tour into the first hour; each of its changes is held here in the
- * window a player has, never in a model alone.
+ * window a player has, never in a model alone. TOUR2 (Jerus, 2026-12-13, his picture) cut the tour's 18 stops to eight
+ * cards, with automatic building recommended on its own.
  */
 public class FirstHourCheck {
 
@@ -83,6 +129,46 @@ public class FirstHourCheck {
 
     /** How long a bench's founding page is left to show it opens as it was (ms): long enough for the quick start's worker to have answered, were it to run. */
     static final long BENCH_QUIET_MS = 3_000;
+
+    /** A window too short for automatic building's card to show at the top of Build, as short as the window is let be: its control lies wholly below the page's view until the tour scrolls it in (REV-TOUR2 2; 460 tall until the window had a least). */
+    static final double[] SHORT = {1536, LeastWindow.HIGH};
+
+    /** The least window the game is let be (UserInterface's: 1080p at 200%), where the page is wider than the window and its sides out of it. */
+    static final double[] LEAST = {LeastWindow.WIDE, LeastWindow.HIGH};
+
+    /** Screens the window's least is checked on, {wide, high, scale} in physical px: 1366 x 768 at 100%, 1920 x 1080 at 100, 150 and 200%, 3840 x 2160 at 200 and 300% (REV-TOUR2 delta 11). */
+    static final double[][] SCREENS = {{1366, 768, 1}, {1920, 1080, 1}, {1920, 1080, 1.5}, {1920, 1080, 2}, {3840, 2160, 2}, {3840, 2160, 3}};
+
+    /** The taskbar a screen's visual bounds leave out (logical px): Windows 11's. */
+    static final double TASKBAR = 48;
+
+    /** A window's frame round its scene, {wide, high} in logical px: Windows' edges and title bar, about. */
+    static final double[] FRAME = {16, 39};
+
+    /** A work area of 1366 x 820 px at 150%, {wide, high (physical px), scale, visual wide, high (logical px), the window's scale}: as Windows JavaFX gives it, in whole logical px (547 high, which is 821 px again), and as its fractions, which Stage rounds up before scaling (REV-TOUR2 delta 12). */
+    static final double[][] ROUNDED = {{1366, 820, 1.5, 911, 547, 1.5}, {1366, 820, 1.5, 1366 / 1.5, 820 / 1.5, 1.5}};
+
+    /** A 1366 x 768 screen at 100% under a window still at 200%, as ROUNDED's and the window's scale last: Windows JavaFX rescales a window dragged onto another screen only once more than 60% of it is there (REV-TOUR2 delta 13). */
+    static final double[] MIXED = {1366, 768 - TASKBAR, 1, 1366, 768 - TASKBAR, 2};
+
+    /** Windows a player may shrink the game to above the least, the last an odd one: the tour walked in each and in LEAST by presses alone (REV-TOUR2 delta 10). */
+    static final double[][] SMALL = {{1024, 640}, {1280, 720}, {1100, 620}};
+
+    /** The least window the main menu's column must fit in a city, with Record and Replay and the tutorial's row (TOUR2). */
+    static final double[] MENU_LEAST = {1280, 720};
+
+    /** How long the city in that window has stood unbuilt (months): its advice list long enough to put automatic building's card under the fold (REV-TOUR2 2). */
+    static final int FOLD_MONTHS = 36;
+
+
+    /** How many presses a held key sends before it is let go, in the fixtures for a key held down (the keyboard's repeat, REV-TOUR2 4). */
+    static final int HELD_PRESSES = 3;
+
+    /** The most borrowings the fixtures make to bring a city's rating off AAA (REV-TOUR2 12), each four times the last: a bound, the fixture stopping once it is off. */
+    static final int MOST_BORROWINGS = 8;
+
+    /** The longest the ring is given to go back to the goal card once it is on show again (ms): a bound, the wait ending once it has. */
+    static final long GOAL_BACK_MS = 3_000;
 
     /** The rows of the opening policies' page by whom, in the order drawn (OpeningPoliciesCheck's). */
     static final List<String> ROWS = List.of("Seniors", "The out of work", "The hungry", "Sectors");
@@ -102,9 +188,11 @@ public class FirstHourCheck {
             defaultsButton();
             nextStep();
             offered();
-            stops();
+            cards();
             leavesNothing();
             labels();
+            theFence();
+            theFenceReads();
         } catch (Throwable t) {
             t.printStackTrace(out);
             out.println("FAIL: " + t);
@@ -120,12 +208,17 @@ public class FirstHourCheck {
         out.println("--- 1. the quick start: a fresh profile founds a city in one click ---");
         for (double[] size : WINDOWS) {
             String at = (int) size[0] + " x " + (int) size[1];
+            // (TOUR2) At the larger size the fresh profile takes the start screen's first button, the tutorial's; at the other, New city.
+            boolean tutorial = size == WINDOWS[1];
             Game g = game("quick");
             FirstHourBench b = bench(g, true, size);
             b.toMenu();
-            check(at + ": a fresh profile's launch reaches the main menu, which has New city", b.hasButton("New city"), b.screen());
-            b.press("New city");
-            check(at + ": New city opens the founding screen", b.screen().equals(FirstHourBench.foundingScreen()), b.screen());
+            List<String> column = b.menuColumn();
+            check(at + ": a fresh profile's launch reaches a new player's start screen: " + FirstHour.MENU_FIRST + " first, New city second, no Continue",
+                    column.size() > 2 && column.subList(0, 2).equals(List.of(FirstHour.MENU_FIRST, "New city")) && !column.contains("Continue"), column.toString());
+            String first = tutorial ? FirstHour.MENU_FIRST : "New city";
+            b.press(first);
+            check(at + ": " + first + " opens the founding screen", b.screen().equals(FirstHourBench.foundingScreen()), b.screen());
             check(at + ": the Earth's data is here, so the page stands on the real Earth", b.until(WAIT_MS, b::earthKnown) && b.onEarth());
             boolean chosen = b.until(WAIT_MS, () -> b.spotChosen() && !b.nameShown().isBlank());
             check(at + ": the page opens with a spot chosen and a name in its field, no press made", chosen, "spot " + b.spotChosen() + ", name \"" + b.nameShown() + "\"");
@@ -146,8 +239,20 @@ public class FirstHourCheck {
             List<String> faults = b.faults();
             check(at + ": the page fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
             check(at + ": Found the city stands inside the window, over no other button and no word", b.over("Found the city").isEmpty(), b.over("Found the city").toString());
-            quietly(() -> { b.press("Found the city"); return null; });
-            check(at + ": one press of Found the city opens the opening policies", b.screen().equals(FirstHourBench.popup()), b.screen());
+            // (REV-TOUR2 delta 2, 1) The tutorial's founding by Enter held down, as a player's hands found from the name field: its repeats
+            // reach the tour it opens. New city's by a press of Found (OpeningPoliciesCheck holds Enter on the popup).
+            if (tutorial) quietly(() -> { b.keyHeld(KeyCode.ENTER, HELD_PRESSES); return null; });
+            else quietly(() -> { b.press("Found the city"); return null; });
+            if (tutorial) {
+                check(at + ": Enter held down on the page founds the city with the tour on its first card, the tutorial's: the key's repeats skip no card; no offer, no opening policies' popup",
+                        b.tourUp() && !b.offerUp() && b.tourIndex() == 0 && !b.screen().equals(FirstHourBench.popup()), "up " + b.tourUp() + ", offer " + b.offerUp() + ", card " + b.tourIndex() + ", " + b.screen());
+                check(at + ": ...the opening policies at their defaults, as their Use the defaults leaves them: nothing put on the city, no decision",
+                        g.getDecisions().size() == 0, "decisions " + g.getDecisions().size());
+                quietly(() -> { b.key(KeyCode.ENTER); return null; });
+                check(at + ": ...and Enter, let go and pressed again, is the card's main button: the second card", b.tourUp() && b.tourIndex() == 1, "card " + b.tourIndex());
+            } else {
+                check(at + ": one press of Found the city opens the opening policies", b.screen().equals(FirstHourBench.popup()), b.screen());
+            }
             check(at + ": ...on a city that exists: " + g.getCityName() + ", at its founding month", g.getCityName().equals(name) && g.getMonth() == Game.FOUNDING_MONTH,
                     g.getCityName() + " at month " + g.getMonth());
             double lat = g.getFounding().getEarthLat();
@@ -378,9 +483,12 @@ public class FirstHourCheck {
     }
 
     /** A real borrowing through the model's own issue path (Borrowing.issue, as the Borrow page's button books it): whether the paper was issued. */
-    static boolean borrowed(Game g) throws Exception {
+    static boolean borrowed(Game g) throws Exception { return borrowed(g, 4); }
+
+    /** A real borrowing of so many times the least the Borrow page takes, through the same issue path: whether the paper was issued. */
+    static boolean borrowed(Game g, double times) throws Exception {
         Borrowing.Ask none = new Borrowing.Ask("Term", null, 10, 0, Auction.Cap.DEFAULT, false, false);
-        Borrowing.Ask ask = none.with(4 * Borrowing.minimum(g, none));
+        Borrowing.Ask ask = none.with(times * Borrowing.minimum(g, none));
         DebtQuote shown = quietly(() -> Borrowing.quote(g, ask));
         Borrowing.Booked booked = quietly(() -> Borrowing.issue(g, ask, shown));
         return booked.issued();
@@ -756,14 +864,27 @@ public class FirstHourCheck {
                     b.screen() + ", up " + b.tourUp() + ", offer " + b.offerUp());
             FirstHourBench.Stand st = b.stand();
             double[] win = b.windowSize();
-            check(at + ": it says FirstHour.OFFER, with its two buttons " + FirstHour.TAKE + " and " + FirstHour.SKIP, FirstHour.OFFER.equals(st.words()) && st.buttons().size() == 2
-                    && st.buttons().containsAll(List.of(FirstHour.TAKE, FirstHour.SKIP)), st.words() + " " + st.buttons());
+            check(at + ": it says FirstHour.OFFER_TITLE and FirstHour.OFFER, with its two buttons " + FirstHour.SKIP + " and " + FirstHour.TAKE,
+                    FirstHour.OFFER_TITLE.equals(st.title()) && FirstHour.OFFER.equals(st.words()) && st.buttons().equals(List.of(FirstHour.SKIP, FirstHour.TAKE)),
+                    st.title() + " / " + st.words() + " " + st.buttons());
             check(at + ": the card stands inside the window, nothing cut short or over other words, and the layer is the last over the whole window",
                     inside(st.card(), win, FirstHourBench.cardMargin()) && st.faults().isEmpty() && st.topmost() && st.covers(), st.faults() + " card " + java.util.Arrays.toString(st.card()));
             check(at + ": the clock stands while it is up, at the founding month", !b.running() && g.getMonth() == Game.FOUNDING_MONTH, "running " + b.running() + ", month " + g.getMonth());
             quietly(() -> { b.key(KeyCode.SPACE); return null; });
             check(at + ": Space under the offer runs no clock", !b.running() && b.offerUp() && g.getMonth() == Game.FOUNDING_MONTH);
             picture(b, "offer", size);
+            if (size == WINDOWS[0]) {
+                // The least window: the offer stands inside it, its buttons whole (REV-TOUR2 6; at 600 x 760 until the window had a least).
+                quietly(() -> { b.resize(LEAST[0], LEAST[1]); return null; });
+                b.until(10_000, () -> b.windowSize()[0] == LEAST[0] && b.windowSize()[1] == LEAST[1]);
+                FirstHourBench.Stand thin = b.stand();
+                double[] small = b.windowSize();
+                check((int) LEAST[0] + " x " + (int) LEAST[1] + ", the least window: the offer stands inside the window, its two buttons whole and nothing cut short",
+                        inside(thin.card(), small, FirstHourBench.cardMargin()) && thin.faults().isEmpty() && thin.buttons().equals(List.of(FirstHour.SKIP, FirstHour.TAKE)),
+                        "card " + java.util.Arrays.toString(thin.card()) + " in " + java.util.Arrays.toString(small) + ", " + thin.buttons() + ", " + thin.faults());
+                quietly(() -> { b.resize(size[0], size[1]); return null; });
+                b.until(10_000, () -> b.windowSize()[0] == size[0] && b.windowSize()[1] == size[1]);
+            }
 
             // The city the offer's Skip leaves is the city a twin has that was founded the same way in a window that is no player's.
             Game twin = game("offer-twin");
@@ -783,7 +904,6 @@ public class FirstHourCheck {
             t.close();
             b.close();
         }
-        keysOfTheOffer(f);
         savesAreNotOffered(f);
     }
 
@@ -796,32 +916,6 @@ public class FirstHourCheck {
                 b.screen() + ", offer " + b.offerUp());
         quietly(() -> { b.tourPress(FirstHour.SKIP); return null; });
         check("...and its Skip leaves it on its map with no tour up", !b.tourUp() && b.screen().equals(FirstHourBench.mapScreen()));
-    }
-
-    /** Enter takes the offer, Esc skips it. */
-    static void keysOfTheOffer(Founding f) throws Exception {
-        Game g = game("offer-keys");
-        FirstHourBench b = bench(g, true, WINDOWS[0]);
-        b.toMenu();
-        foundAndStart(b, f);
-        check("Enter takes the offer: the tour is on its first stop (" + FirstHour.stops(g).get(0).id() + "), the offer gone, Build's page open", offerEnter(b, g));
-        quietly(() -> { b.key(KeyCode.ESCAPE); return null; });
-        check("...and Esc at a stop is Skip tour: nothing is up, the map is back, and Esc opened no menu", !b.tourUp() && b.screen().equals(FirstHourBench.mapScreen()), b.screen());
-        b.close();
-
-        Game h = game("offer-esc");
-        FirstHourBench c = bench(h, true, WINDOWS[0]);
-        c.toMenu();
-        foundAndStart(c, f);
-        check("fixture: the offer is up before Esc", c.offerUp());
-        quietly(() -> { c.key(KeyCode.ESCAPE); return null; });
-        check("Esc skips the offer: nothing is up, the map is on show, and Esc opened no menu", !c.tourUp() && c.screen().equals(FirstHourBench.mapScreen()), c.screen());
-        c.close();
-    }
-
-    static boolean offerEnter(FirstHourBench b, Game g) throws Exception {
-        quietly(() -> { b.key(KeyCode.ENTER); return null; });
-        return b.tourUp() && !b.offerUp() && b.tourIndex() == 0 && FirstHour.stops(g).get(0).id().equals(b.stand().stop()) && b.screen().equals(FirstHourBench.buildScreen());
     }
 
     /** A save loaded (the Load page's own load, and Continue) is never offered the tutorial. */
@@ -849,9 +943,24 @@ public class FirstHourCheck {
 
     /* ----- 5 ----- */
 
-    /** The central points of the controls pressed beneath the layer, one of which is out of the card and the ring at every stop. */
-    static final List<String> BENEATH = List.of(FirstHour.PLAY_CONTROL, FirstHour.railControl("land"), FirstHour.railControl("rankings"), FirstHour.railControl("policy"),
-            FirstHour.railControl("build"));
+    /** The central points of the controls pressed beneath the layer, one of which is out of the card and the ring at every card. */
+    static final List<String> BENEATH = List.of(FirstHour.PLAY_CONTROL, FirstHour.GOAL_CONTROL, FirstHour.railControl("land"), FirstHour.railControl("rankings"),
+            FirstHour.railControl("policy"), FirstHour.railControl("build"));
+
+    /** The cards in Jerus's order (his picture, 2026-12-13): build, investors, automatic building, borrow, rules, warnings, the rest of the rail, go. */
+    static final List<String> ORDER = List.of(FirstHour.BUILD_CARD, FirstHour.INVESTORS_CARD, FirstHour.AUTO_CARD, FirstHour.BORROW_CARD, FirstHour.RULES_CARD,
+            FirstHour.WARNINGS_CARD, FirstHour.RAIL_CARD, FirstHour.GO_CARD);
+
+    /** The building types each of the build card's chips names: together they must be every type the city builds itself (BuildAdvice's city categories). */
+    static final Map<String, Set<BuildingType>> BONE_TYPES = Map.of("power", EnumSet.of(BuildingType.ELECTRICITY), "water", EnumSet.of(BuildingType.WATER),
+            "roads", EnumSet.of(BuildingType.INFRASTRUCTURE, BuildingType.PORTS), "schools", EnumSet.of(BuildingType.EDUCATION),
+            "care", EnumSet.of(BuildingType.HEALTHCARE), "police", EnumSet.of(BuildingType.SAFETY));
+
+    /** The most months the window plays a founded city for its alert row to carry an alert (the warnings card on the row). */
+    static final int MOST_MONTHS_TO_AN_ALERT = 48;
+
+    /** The most a card's words may run to (Jerus: one or two sentences, short). */
+    static final int MOST_SENTENCES = 2, MOST_WORDS = 25;
 
     static boolean inside(double[] box, double[] win, double margin) {
         return box != null && box[0] >= margin - .5 && box[1] >= margin - .5 && box[0] + box[2] <= win[0] - margin + .5 && box[1] + box[3] <= win[1] - margin + .5;
@@ -870,119 +979,284 @@ public class FirstHourCheck {
                 && outer[0] + outer[2] >= inner[0] + inner[2] + pad - .5 && outer[1] + outer[3] >= inner[1] + inner[3] + pad - .5;
     }
 
-    static void stops() throws Exception {
-        out.println("--- 5. every stop stands on a real control, on show ---");
-        Game model = founded("stops-model", 0);
-        List<FirstHour.Stop> stops = FirstHour.stops(model);
-        List<String> want = new ArrayList<>(List.of("build", "auto", "debt", "policies"));
-        for (FirstHour.RailLine r : FirstHour.RAIL) want.add("rail-" + r.key());
-        want.add("play");
-        List<String> ids = stops.stream().map(FirstHour.Stop::id).toList();
-        check("the stops are in Jerus's order: build, auto, debt, policies, the rail entry by entry, play (" + stops.size() + " stops)", ids.equals(want), ids.toString());
-        check("...each stop has its own id, its words and its control", new java.util.HashSet<>(ids).size() == ids.size()
-                && stops.stream().allMatch(s -> s.words() != null && !s.words().isBlank() && s.control() != null && !s.control().isBlank()));
-        String play = stops.getLast().words();
-        check("the final stop tells the player to click Done before Space, and says how to change speed",
-                play.startsWith("Click Done, then press Space") && play.contains("speed arrows") && play.contains("5×"), play);
-        check("...build points at the city's categories, auto at the automatic building card, debt at the console's Borrow (no page of its own), policies at the rail's Policy, play at the clock's button",
-                stops.get(0).control().equals(FirstHour.BUILD_CONTROL) && stops.get(0).page().equals("build") && stops.get(1).control().equals(FirstHour.AUTO_CONTROL) && stops.get(1).page().equals("build")
-                        && stops.get(2).control().equals(FirstHour.DEBT_CONTROL) && stops.get(2).page() == null && stops.get(3).control().equals(FirstHour.railControl("policy"))
-                        && stops.get(3).page().equals("policy") && stops.get(stops.size() - 1).control().equals(FirstHour.PLAY_CONTROL) && stops.get(stops.size() - 1).page() == null);
-        boolean railOk = true;
-        for (FirstHour.RailLine r : FirstHour.RAIL) {
-            FirstHour.Stop s = stops.stream().filter(k -> k.id().equals("rail-" + r.key())).findFirst().orElse(null);
-            railOk &= s != null && s.page().equals(r.key()) && s.control().equals(FirstHour.railControl(r.key())) && s.words().equals(r.words());
-        }
-        check("...every rail entry's stop opens its own page, points at its own button and says its own line", railOk);
-        for (double[] size : WINDOWS) walkTheStops(size);
-        resizedWalk();
-        missingControl();
+    /** Whether the card stands in the middle of the window. */
+    static boolean centred(double[] card, double[] win) {
+        return card != null && Math.abs(card[0] + card[2] / 2 - win[0] / 2) < 2 && Math.abs(card[1] + card[3] / 2 - win[1] / 2) < 2;
     }
 
-    /** A control the window cannot show: the card stands in the middle with the stop's words, and Next goes on, so a player is never stuck. */
+    /** How many sentences: each ends at a full stop, a question or an exclamation mark followed by a space or the end. */
+    static int sentences(String s) { return s.strip().split("[.!?](\\s+|$)").length; }
+
+    static int wordCount(String s) { return s.strip().split("\\s+").length; }
+
+    static void cards() throws Exception {
+        out.println("--- 5. eight cards, each on its own control where it has one ---");
+        Game model = founded("cards-model", 0);
+        List<FirstHour.Card> cards = FirstHour.cards(model);
+        List<String> ids = cards.stream().map(FirstHour.Card::id).toList();
+        check("the cards are Jerus's eight, in his order: build, investors, automatic building, borrow, rules, warnings, the rest of the rail, go", ids.equals(ORDER), ids.toString());
+        boolean short_ = true;
+        String longest = "";
+        for (FirstHour.Card c : cards) {
+            String w = FirstHour.GO_CARD.equals(c.id()) ? FirstHour.GOAL_WHERE : c.words();
+            if (sentences(w) > MOST_SENTENCES || wordCount(w) > MOST_WORDS) { short_ = false; longest = c.id() + ": " + w; }
+        }
+        check("...each has a title and its words, " + MOST_SENTENCES + " sentences of at most " + MOST_WORDS + " words between them (the last card's goal line is FirstGoal's)",
+                short_ && cards.stream().allMatch(c -> c.title() != null && !c.title().isBlank() && c.words() != null && !c.words().isBlank()), longest);
+        FirstHour.Card build = cards.get(0), investors = cards.get(1), auto = cards.get(2), borrow = cards.get(3), rules = cards.get(4), warnings = cards.get(5),
+                rail = cards.get(6), go = cards.get(7);
+        check("...build points at the city's categories on Build, automatic building at its card on Build, borrow at the rail's Finances and opens it,"
+                + " the rules at the rail's Policy and open it, the warnings at the alert row, the rest of the rail at the rail, go at the goal card (the clock's play its fallback)",
+                build.control().equals(FirstHour.BUILD_CONTROL) && "build".equals(build.page()) && auto.control().equals(FirstHour.AUTO_CONTROL) && "build".equals(auto.page())
+                        && borrow.control().equals(FirstHour.railControl("finances")) && "finances".equals(borrow.page())
+                        && rules.control().equals(FirstHour.railControl("policy")) && "policy".equals(rules.page())
+                        && warnings.control().equals(FirstHour.ALERTS_CONTROL) && warnings.page() == null && rail.control().equals(FirstHour.RAIL_CONTROL) && rail.page() == null
+                        && go.control().equals(FirstHour.GOAL_CONTROL) && FirstHour.PLAY_CONTROL.equals(go.fallback()) && go.page() == null);
+        check("...the investors card points at nothing and opens nothing: the market has no control of its own, so it stands in the middle", investors.control() == null && investors.page() == null);
+
+        // The build card's chips: every type the city builds and no other.
+        Set<BuildingType> named = EnumSet.noneOf(BuildingType.class), cityBuilds = EnumSet.noneOf(BuildingType.class);
+        boolean known = true;
+        for (FirstHour.Chip ch : FirstHour.BONES) {
+            Set<BuildingType> t = BONE_TYPES.get(ch.key());
+            if (t == null) known = false;
+            else named.addAll(t);
+        }
+        for (BuildAdvice.Category c : BuildAdvice.categories()) if (c.cityBuilds()) cityBuilds.addAll(c.types());
+        check("the build card's chips name every building the city builds itself and no other (BuildAdvice's city categories: " + cityBuilds + ")",
+                known && named.equals(cityBuilds), named + " against " + cityBuilds);
+        check("...and automatic building's words name the same six", FirstHour.BONES.stream().allMatch(ch -> FirstHour.AUTO_OFF.toLowerCase().contains(ch.name().toLowerCase())
+                && FirstHour.AUTO_ON.toLowerCase().contains(ch.name().toLowerCase())));
+
+        // The borrow card's letters: the ladder holds every letter the game gives, and the city's own is the one marked.
+        Set<String> given = new java.util.LinkedHashSet<>();
+        for (int i = 0; i <= 100; i++) given.add(Game.ratingOf(i / 100.0, 0, 1));
+        check("the borrow card's ladder is every letter Game.ratingOf gives, best to worst: " + FirstHour.LADDER, FirstHour.LADDER.equals(List.copyOf(given)), given.toString());
+        boolean marked = true;
+        for (String own : FirstHour.LADDER) {
+            List<FirstHour.Chip> chips = FirstHour.ratingChips(own);
+            List<String> names = chips.stream().map(FirstHour.Chip::name).toList();
+            List<String> mine = chips.stream().filter(ch -> ch.words() != null).map(FirstHour.Chip::name).toList();
+            List<String> want = FirstHour.LADDER.stream().filter(r -> FirstHour.ANCHORS.contains(r) || r.equals(own)).toList();
+            marked &= mine.equals(List.of(own)) && names.equals(want) && chips.stream().filter(ch -> ch.words() != null).allMatch(ch -> FirstHour.YOURS.equals(ch.words()));
+        }
+        check("...at every rating, the card shows AAA, BBB and CCC with the city's own among them in the ladder's order, and only the city's own is marked \"" + FirstHour.YOURS + "\"", marked);
+        check("...and on a founded city the letter marked is the city's own, Game.getCreditRating() (" + model.getCreditRating() + ")",
+                borrow.chips().stream().filter(ch -> ch.words() != null).map(FirstHour.Chip::name).toList().equals(List.of(model.getCreditRating())), borrow.chips().toString());
+
+        // The rest of the rail: the rail's own entries in its order, less the two with cards of their own.
+        List<String> railKeys = FirstHour.RAIL.stream().map(FirstHour.RailLine::key).toList();
+        check("the rail card's entries are the rail less " + FirstHour.OWN_CARDS + ", which have cards of their own, and say each entry's line",
+                rail.chips().stream().map(FirstHour.Chip::key).toList().equals(railKeys)
+                        && rail.chips().stream().map(FirstHour.Chip::words).toList().equals(FirstHour.RAIL.stream().map(FirstHour.RailLine::words).toList()));
+        check("...Finances is among them (Jerus, 12-13), and neither Build nor Policy is", railKeys.contains("finances") && !railKeys.contains("build") && !railKeys.contains("policy"));
+
+        // The warnings card: the city's own first three where the row has any, none else.
+        check("the warnings card shows none of the city's own where its row is empty (the examples instead)", FirstHour.warningsShown(null).isEmpty());
+        Game played = founded("cards-played", 48);
+        Alerts.View view = played.getAlerts().view(played);
+        List<Alerts.Alert> shown = FirstHour.warningsShown(view);
+        check("...and where it has some, its first " + FirstHour.WARNINGS_SHOWN + " in the row's order (a city played four years: " + view.row().size() + " alerts)",
+                shown.equals(view.row().subList(0, Math.min(FirstHour.WARNINGS_SHOWN, view.row().size()))) && (view.row().isEmpty() || !shown.isEmpty()), shown.toString());
+
+        // The examples: each in the tone the game gives its figure (REV-TOUR2 5: the picture's 6% hungry is amber in the game, red from a fifth).
+        boolean toned = true;
+        String offTone = "";
+        for (FirstHour.Example x : FirstHour.EXAMPLES) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(\\d+(?:\\.\\d+)?)%").matcher(x.words());
+            if (!m.find()) continue;
+            double share = Double.parseDouble(m.group(1)) / 100;
+            int level = switch (x.kind()) {
+                case FOOD -> CityNeeds.level(share, CityNeeds.HUNGER_YELLOW, CityNeeds.HUNGER_RED, true);
+                case OUT_OF_WORK -> CityNeeds.joblessLevel(share);
+                default -> -1;
+            };
+            if (level < 1 || (level == 2) != x.red()) {
+                toned = false;
+                offTone = x.words() + " drawn " + (x.red() ? "red" : "amber") + ", the game's level " + level;
+            }
+        }
+        check("the warnings card's examples are each in the tone the game gives its figure: hunger red from CityNeeds.HUNGER_RED, out of work amber past JOBLESS_HIGH",
+                toned, offTone);
+
+        // The last card: the goal live, and the button by the city's age.
+        String goal = FirstGoal.tourLine(FirstGoal.of(model));
+        check("the last card's words are the city's goal, FirstGoal's, and where its card stands: " + go.words(), go.words().equals(goal == null ? FirstHour.GOAL_WHERE : goal + " " + FirstHour.GOAL_WHERE));
+        check("...its title is the city's own year (" + go.title() + "), and its button " + FirstHour.START + " at the founding, " + FirstHour.RUN + " later",
+                go.title().contains(String.valueOf(CityCalendar.yearOf(model.getMonth()))) && FirstHour.START.equals(FirstHour.lastButton(model))
+                        && FirstHour.RUN.equals(FirstHour.lastButton(played)), go.title());
+
+        for (double[] size : WINDOWS) walkTheCards(size);
+        warningsOfAPlayedCity();
+        resizedWalk();
+        belowTheFold();
+        missingControl();
+        theSwitch();
+    }
+
+    /**
+     * Automatic building's control wholly below Build's view when its card comes up: a short window over a city whose advice list is
+     * long, its unbuilt years asking for every work. The tour scrolls it in, ringed and whole over the shade's hole (REV-TOUR2 2).
+     */
+    static void belowTheFold() throws Exception {
+        Game g = founded("fold", FOLD_MONTHS);
+        FirstHourBench b = bench(g, false, WINDOWS[0]);
+        quietly(() -> { b.openCity(); return null; });
+        quietly(() -> { b.clock(false, 0); return null; });
+        b.menu();
+        quietly(() -> { b.press(FirstHour.MENU); return null; });
+        List<FirstHour.Card> cards = FirstHour.cards(g);
+        FirstHour.Card auto = cards.get(2);
+        quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
+        quietly(() -> { b.resize(SHORT[0], SHORT[1]); return null; });
+        b.until(10_000, () -> b.windowSize()[0] == SHORT[0] && b.windowSize()[1] == SHORT[1]);
+        check("fixture: at " + (int) SHORT[0] + " x " + (int) SHORT[1] + ", on card 2 of a city " + FOLD_MONTHS + " months unbuilt, automatic building's control (" + auto.control()
+                + ") lies wholly below Build's view", b.tourIndex() == 1 && b.belowView(auto.control()), "control and view (top, foot) " + java.util.Arrays.toString(b.inView(auto.control())));
+        quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
+        FirstHourBench.Stand st = cardStands("below the fold", b, g, 2, cards.size(), auto, cards.get(0).page());
+        check("below the fold: ...the tour scrolled it into Build's view, so its ring stands over the control and the shade's hole", !b.belowView(auto.control()) && st.ring() != null && st.holed(),
+                "control and view " + java.util.Arrays.toString(b.inView(auto.control())) + ", ring " + java.util.Arrays.toString(st.ring()));
+        b.close();
+    }
+
+    /** A control the window cannot show: the card stands in the middle with its words, and Next goes on, so a player is never stuck. */
     static void missingControl() throws Exception {
         Game g = game("missing");
         FirstHourBench b = bench(g, false, WINDOWS[0]);
         foundAndStart(b, Founding.defaults());
+        // The map's key put out before the tour, as a player leaves it: at this size it reaches the goal card's place (GoalCard.cover).
+        quietly(() -> { b.mapKey(); return null; });
         b.menu();
         quietly(() -> { b.press(FirstHour.MENU); return null; });
-        List<FirstHour.Stop> stops = FirstHour.stops(g);
-        // The second stop's control is a card on the page the first stop has open: with its id off it, the page is as a screen that sets no id leaves it.
-        FirstHour.Stop s = stops.get(1);
+        List<FirstHour.Card> cards = FirstHour.cards(g);
+        // Automatic building's control is a card on the page the first card has open: with its id off it, the page is as a screen that sets no id leaves it.
+        FirstHour.Card s = cards.get(2);
         quietly(() -> { b.dropId(s.control()); return null; });
+        quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
         quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
         FirstHourBench.Stand st = b.stand();
         double[] win = b.windowSize();
-        boolean centred = st.card() != null && Math.abs(st.card()[0] + st.card()[2] / 2 - win[0] / 2) < 2 && Math.abs(st.card()[1] + st.card()[3] / 2 - win[1] / 2) < 2;
-        check("a stop whose control the window cannot show (" + s.control() + " is on no node): the card stands in the middle with the stop's words whole, with no ring",
-                b.tourIndex() == 1 && st.carriers() == 0 && st.ring() == null && s.words().equals(st.words()) && centred && inside(st.card(), win, FirstHourBench.cardMargin()) && st.faults().isEmpty(),
-                "stop " + b.tourIndex() + ", carriers " + st.carriers() + ", ring " + java.util.Arrays.toString(st.ring()) + ", card " + java.util.Arrays.toString(st.card()));
-        check("...with its buttons, so the player is not stuck: " + st.buttons(), st.buttons().equals(List.of(FirstHour.SKIP_TOUR, FirstHour.NEXT)), st.buttons().toString());
-        quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
+        check("a card whose control the window cannot show (" + s.control() + " is on no node): the card stands in the middle with its words whole, with no ring",
+                b.tourIndex() == 2 && st.carriers() == 0 && st.ring() == null && s.words().equals(st.words()) && centred(st.card(), win) && inside(st.card(), win, FirstHourBench.cardMargin())
+                        && st.faults().isEmpty(),
+                "card " + b.tourIndex() + ", carriers " + st.carriers() + ", ring " + java.util.Arrays.toString(st.ring()) + ", card " + java.util.Arrays.toString(st.card()));
+        check("...with its buttons, so the player is not stuck: " + st.buttons(), st.buttons().equals(List.of(FirstHour.SKIP_TOUR, FirstHour.MYSELF, FirstHour.TURN_ON)), st.buttons().toString());
+        quietly(() -> { b.tourPress(FirstHour.MYSELF); return null; });
         FirstHourBench.Stand after = b.stand();
-        check("...and Next goes on: the third stop is up, with its own control ringed and whole", b.tourIndex() == 2 && after.ring() != null && after.whole() && after.same(), "stop " + b.tourIndex());
-        // The console folded under the debt stop (REV-TOUR1 5): its Borrow is off show, so the stop points at its fallback, the Finances rail entry.
-        quietly(() -> { b.foldConsole(); return null; });
-        FirstHourBench.Stand folded = b.stand();
-        FirstHour.Stop debt = stops.get(2);
-        check("...and with the console folded under it, the debt stop's card points at its fallback " + debt.fallback() + ", ringed and whole",
-                debt.fallback() != null && debt.fallback().equals(folded.control()) && folded.ring() != null && folded.whole() && folded.same(),
-                "control " + folded.control() + ", ring " + java.util.Arrays.toString(folded.ring()) + ", whole " + folded.whole() + ", same " + folded.same());
+        check("...and " + FirstHour.MYSELF + " goes on: the borrow card is up, with its own control ringed and whole", b.tourIndex() == 3 && after.ring() != null && after.whole() && after.same(),
+                "card " + b.tourIndex());
+        // The goal card stood aside under the map's key, out since before the tour: the last card points at its fallback, the clock's play.
+        for (int i = 3; i < cards.size() - 1; i++) quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
+        FirstHourBench.Stand last = b.stand();
+        FirstHour.Card go = cards.getLast();
+        check("fixture: the map's key, out since before the tour, covers the goal card's place at " + (int) win[0] + " x " + (int) win[1] + ", so the card stands aside", b.goalAside());
+        check("...and with the goal card aside, the last card points at its fallback " + go.fallback() + ", ringed and whole",
+                b.tourIndex() == cards.size() - 1 && go.fallback().equals(last.control()) && last.ring() != null && last.whole() && last.same(),
+                "control " + last.control() + ", ring " + java.util.Arrays.toString(last.ring()) + ", whole " + last.whole() + ", same " + last.same());
+        // ...and the window made larger, where the key no longer reaches the card's place: the card is back, and the ring goes back to it (REV-TOUR2 7).
+        b.resize(WINDOWS[1][0], WINDOWS[1][1]);
+        b.until(GOAL_BACK_MS, () -> FirstHour.GOAL_CONTROL.equals(b.stand().control()) && b.stand().same());
+        FirstHourBench.Stand back = b.stand();
+        check("fixture: at " + (int) WINDOWS[1][0] + " x " + (int) WINDOWS[1][1] + " the key, still out, no longer covers the card's place, so it is back", !b.goalAside());
+        check("...and with the goal card back, the ring goes back to it from the clock's play, over the shade's hole",
+                FirstHour.GOAL_CONTROL.equals(back.control()) && back.same() && back.ring() != null && holds(back.ring(), back.controlBox(), FirstHourBench.ringPad()) && back.holed(),
+                "control " + back.control() + ", same " + back.same() + ", ring " + java.util.Arrays.toString(back.ring()));
         b.close();
     }
 
-    /** Every stop of the tour, by Next, on a city founded in a window of this size. */
-    static void walkTheStops(double[] size) throws Exception {
+    /** Every card of the tour, by its main button, on a city founded in a window of this size. */
+    static void walkTheCards(double[] size) throws Exception {
         String at = (int) size[0] + " x " + (int) size[1];
-        Game g = game("stops");
+        Game g = game("cards");
         FirstHourBench b = bench(g, false, size);
         foundAndStart(b, Founding.defaults());
+        check(at + ": automatic building is off on a city founded as a player founds one (the tour recommends it, and never turns it on unasked)", !g.getAutoBuilder().isOn());
+        List<String> want = new ArrayList<>(), wantNames = new ArrayList<>();
+        List<String> keys = b.railKeys(), labels = b.railLabels();
+        for (int i = 0; i < keys.size(); i++) if (!FirstHour.OWN_CARDS.contains(keys.get(i))) { want.add(keys.get(i)); wantNames.add(labels.get(i)); }
         List<String> railKeys = FirstHour.RAIL.stream().map(FirstHour.RailLine::key).toList();
-        check(at + ": FirstHour.RAIL's keys are the rail's own, in its order: " + b.railKeys(), b.railKeys().equals(railKeys), b.railKeys().toString() + " against " + railKeys);
-        check(at + ": every button the rail draws carries its stable id, FirstHour.railControl(key), in the same order", b.railIds().equals(railKeys.stream().map(FirstHour::railControl).toList()),
+        check(at + ": FirstHour.RAIL's keys are the rail's own, in its order, less " + FirstHour.OWN_CARDS + ": " + want, railKeys.equals(want), railKeys + " against " + want);
+        check(at + ": ...and its names are the rail's own words for them", FirstHour.RAIL.stream().map(FirstHour.RailLine::name).toList().equals(wantNames),
+                FirstHour.RAIL.stream().map(FirstHour.RailLine::name).toList() + " against " + wantNames);
+        check(at + ": every button the rail draws carries its stable id, FirstHour.railControl(key), in the same order", b.railIds().equals(keys.stream().map(FirstHour::railControl).toList()),
                 b.railIds().toString());
         b.menu();
         quietly(() -> { b.press(FirstHour.MENU); return null; });
-        List<FirstHour.Stop> stops = FirstHour.stops(g);
-        check(at + ": the menu's " + FirstHour.MENU + " starts the tour at its first stop of " + stops.size(), b.tourUp() && !b.offerUp() && b.tourIndex() == 0 && b.tourCount() == stops.size(),
-                "up " + b.tourUp() + ", stop " + b.tourIndex() + " of " + b.tourCount());
+        List<FirstHour.Card> cards = FirstHour.cards(g);
+        check(at + ": the menu's " + FirstHour.MENU + " starts the tour at its first card of " + cards.size(), b.tourUp() && !b.offerUp() && b.tourIndex() == 0 && b.tourCount() == cards.size(),
+                "up " + b.tourUp() + ", card " + b.tourIndex() + " of " + b.tourCount());
         String page = null;
-        for (int i = 0; i < stops.size(); i++) {
-            FirstHour.Stop s = stops.get(i);
+        for (int i = 0; i < cards.size(); i++) {
+            FirstHour.Card s = cards.get(i);
             if (s.page() != null) page = s.page();
-            FirstHourBench.Stand st = stopStands(at, b, i, stops.size(), s, page);
-            nothingBeneath(at + ": stop " + (i + 1) + " (" + s.id() + ")", b, g, st, page);
-            picture(b, String.format("stop-%02d-%s", i + 1, s.id()), size);
-            String button = i + 1 < stops.size() ? FirstHour.NEXT : FirstHour.DONE;
+            FirstHourBench.Stand st = cardStands(at, b, g, i, cards.size(), s, page);
+            if (FirstHour.GO_CARD.equals(s.id()))
+                check(at + ": the last card points at the goal card itself, on show at this size, not at its fallback (REV-TOUR2 10)",
+                        FirstHour.GOAL_CONTROL.equals(st.control()) && st.same(), "control " + st.control() + ", same " + st.same());
+            nothingBeneath(at + ": card " + (i + 1) + " (" + s.id() + ")", b, g, st, page);
+            picture(b, String.format("card-%d-%s", i + 1, s.id()), size);
+            // Automatic building's card moves on by "I'll build it myself", which leaves the switch as it is; every other by its main button.
+            String button = i + 1 == cards.size() ? FirstHour.lastButton(g) : FirstHour.AUTO_CARD.equals(s.id()) ? FirstHour.MYSELF : FirstHour.NEXT;
+            if (i + 1 == cards.size()) quietly(() -> { b.clock(false, 0); return null; });   // the slowest step: the clock the last button starts lands no month while the check reads it
             quietly(() -> { b.tourPress(button); return null; });
         }
-        check(at + ": " + FirstHour.DONE + " at the last stop ends the tour: nothing is up and the map is back", !b.tourUp() && b.screen().equals(FirstHourBench.mapScreen()), b.screen());
+        check(at + ": " + FirstHour.lastButton(g) + " at the last card ends the tour and starts the clock: nothing is up and the map, the screen from before the tour, is back",
+                !b.tourUp() && b.running() && b.screen().equals(FirstHourBench.mapScreen()), "up " + b.tourUp() + ", running " + b.running() + ", " + b.screen());
+        check(at + ": ...and the walk left automatic building off", !g.getAutoBuilder().isOn());
         b.close();
     }
 
-    /** What the stop on show stands on, as the window draws it. */
-    static FirstHourBench.Stand stopStands(String at, FirstHourBench b, int i, int n, FirstHour.Stop s, String page) throws Exception {
-        String who = at + ": stop " + (i + 1) + " of " + n + " (" + s.id() + ")";
+    /** What the card on show stands on, as the window draws it. */
+    static FirstHourBench.Stand cardStands(String at, FirstHourBench b, Game g, int i, int n, FirstHour.Card s, String page) throws Exception {
+        String who = at + ": card " + (i + 1) + " of " + n + " (" + s.id() + ")";
         FirstHourBench.Stand st = b.stand();
         double[] win = b.windowSize();
         String counter = (i + 1) + " of " + n;
-        check(who + ": it is the stop on show, counted \"" + counter + "\"", s.id().equals(st.stop()) && counter.equals(st.counter()), st.stop() + " / " + st.counter());
-        check(who + ": its page is the one on show (" + page + ")", page.equals(st.page()), "page " + st.page());
-        check(who + ": its control " + s.control() + " is found by its id, on show and whole inside the window", st.carriers() > 0 && st.shown() && st.whole(),
-                "carriers " + st.carriers() + ", shown " + st.shown() + ", whole " + st.whole() + ", box " + java.util.Arrays.toString(st.controlBox()));
-        check(who + ": the tour points at that control and the ring is round it, " + FirstHourBench.ringPad() + " px clear", st.same() && holds(st.ring(), st.controlBox(), FirstHourBench.ringPad()),
-                "same " + st.same() + ", ring " + java.util.Arrays.toString(st.ring()) + ", control " + java.util.Arrays.toString(st.controlBox()));
-        String button = i + 1 < n ? FirstHour.NEXT : FirstHour.DONE;
-        check(who + ": the card shows its words whole, its counter, " + button + " and " + FirstHour.SKIP_TOUR + ", inside the window", s.words().equals(st.words())
-                && st.buttons().equals(List.of(FirstHour.SKIP_TOUR, button)) && inside(st.card(), win, FirstHourBench.cardMargin()) && st.faults().isEmpty(),
-                "words " + st.words() + ", buttons " + st.buttons() + ", card " + java.util.Arrays.toString(st.card()) + ", " + st.faults());
-        check(who + ": the card covers no part of the control, and stands clear of its ring", st.controlBox() != null && st.card() != null && !overlap(st.card(), st.controlBox()) && !overlap(st.card(), st.ring()),
-                "card " + java.util.Arrays.toString(st.card()) + ", control " + java.util.Arrays.toString(st.controlBox()));
+        check(who + ": it is the card on show, its dots saying \"" + counter + "\"", s.id().equals(st.stop()) && counter.equals(st.counter()), st.stop() + " / " + st.counter());
+        if (page != null) check(who + ": its page is the one on show (" + page + ")", page.equals(st.page()), "page " + st.page());
+        boolean warnings = FirstHour.WARNINGS_CARD.equals(s.id());
+        if (s.control() == null || warnings && b.alertCount() == 0 && !st.shown()) {
+            check(who + ": it has " + (s.control() == null ? "no control of its own" : "an empty alert row to point at") + ", so it stands in the middle of the window with no ring",
+                    st.ring() == null && centred(st.card(), win), "ring " + java.util.Arrays.toString(st.ring()) + ", card " + java.util.Arrays.toString(st.card()));
+        } else {
+            String pointed = st.control();
+            check(who + ": its control " + pointed + (pointed != null && pointed.equals(s.fallback()) ? " (its fallback: " + s.control() + " is off show here)" : "")
+                    + " is found by its id, on show and whole inside the window", st.carriers() > 0 && st.shown() && st.whole(),
+                    "carriers " + st.carriers() + ", shown " + st.shown() + ", whole " + st.whole() + ", box " + java.util.Arrays.toString(st.controlBox()));
+            check(who + ": the tour points at that control and the ring is round it, " + FirstHourBench.ringPad() + " px clear, over the shade's hole",
+                    st.same() && holds(st.ring(), st.controlBox(), FirstHourBench.ringPad()) && st.holed(),
+                    "same " + st.same() + ", ring " + java.util.Arrays.toString(st.ring()) + ", control " + java.util.Arrays.toString(st.controlBox()) + ", holed " + st.holed());
+            check(who + ": the card covers no part of the control, and stands clear of its ring", st.controlBox() != null && st.card() != null && !overlap(st.card(), st.controlBox()) && !overlap(st.card(), st.ring()),
+                    "card " + java.util.Arrays.toString(st.card()) + ", control " + java.util.Arrays.toString(st.controlBox()));
+        }
+        boolean autoOff = FirstHour.AUTO_CARD.equals(s.id()) && !g.getAutoBuilder().isOn();
+        List<String> buttons = i + 1 == n ? List.of(FirstHour.SKIP_TOUR, FirstHour.lastButton(g))
+                : autoOff ? List.of(FirstHour.SKIP_TOUR, FirstHour.MYSELF, FirstHour.TURN_ON) : List.of(FirstHour.SKIP_TOUR, FirstHour.NEXT);
+        check(who + ": the card shows its title and words whole, its dots, " + buttons + ", inside the window and nothing cut short",
+                s.title().equals(st.title()) && s.words().equals(st.words()) && st.buttons().equals(buttons) && inside(st.card(), win, FirstHourBench.cardMargin()) && st.faults().isEmpty(),
+                "title " + st.title() + ", words " + st.words() + ", buttons " + st.buttons() + ", card " + java.util.Arrays.toString(st.card()) + ", " + st.faults());
+        List<String> body = bodyOf(b, s);
+        check(who + ": its chips say what the card says: " + body, st.body().equals(body), st.body() + " against " + body);
+        if (warnings) check(who + ": its warnings are drawn in their tones, red for a red one, amber for an amber: " + b.warningTonesExpected(),
+                b.warningTones().equals(b.warningTonesExpected()), b.warningTones().toString());
         check(who + ": the tour's layer is the last of the window's layers and covers it", st.topmost() && st.covers());
         return st;
     }
 
-    /** Space, a press on a control of the page beneath and the wheel over it, with the stop on show: nothing changes. */
+    /** The words a card's body must show, one to a label, in the order drawn. */
+    static List<String> bodyOf(FirstHourBench b, FirstHour.Card s) throws Exception {
+        List<String> out = new ArrayList<>();
+        switch (s.id()) {
+            case FirstHour.AUTO_CARD -> out.addAll(List.of(FirstHour.AUTO_SWITCH, FirstHour.AUTO_WHERE, FirstHour.RECOMMENDED));
+            case FirstHour.WARNINGS_CARD -> out.addAll(b.warningsExpected());
+            case FirstHour.RAIL_CARD -> s.chips().forEach(ch -> { out.add(ch.name()); out.add(ch.words()); });
+            case FirstHour.GO_CARD -> s.chips().forEach(ch -> { out.addAll(List.of(ch.name().split(" "))); out.add(ch.words()); });
+            default -> s.chips().forEach(ch -> { out.add(ch.name()); if (ch.words() != null) out.add(ch.words()); });
+        }
+        return out;
+    }
+
+    /** Space, a press on a control of the page beneath and the wheel over it, with the card on show: nothing changes. */
     static void nothingBeneath(String who, FirstHourBench b, Game g, FirstHourBench.Stand st, String page) throws Exception {
         int index = b.tourIndex(), month = g.getMonth();
         String screen = b.screen();
@@ -1004,9 +1278,10 @@ public class FirstHourCheck {
         double[] at = point;
         quietly(() -> { b.pressAt(at[0], at[1]); return null; });
         quietly(() -> { b.scrollAt(at[0], at[1]); return null; });
-        check(who + ": Space, a press on " + under + " beneath and the wheel change nothing: no clock, the same stop, page, screen, month and money",
-                !b.running() && b.tourIndex() == index && b.screen().equals(screen) && b.railPage().equals(page) && g.getMonth() == month && g.getCash() == cash && b.pageScroll() == scroll,
-                "running " + b.running() + ", stop " + b.tourIndex() + " (was " + index + "), " + b.screen() + " (was " + screen + "), page " + b.railPage() + ", month " + g.getMonth() + ", scroll " + b.pageScroll() + " (was " + scroll + ")");
+        check(who + ": Space, a press on " + under + " beneath and the wheel change nothing: no clock, the same card, page, screen, month and money",
+                !b.running() && b.tourIndex() == index && b.screen().equals(screen) && (page == null || b.railPage().equals(page)) && g.getMonth() == month && g.getCash() == cash
+                        && b.pageScroll() == scroll,
+                "running " + b.running() + ", card " + b.tourIndex() + " (was " + index + "), " + b.screen() + " (was " + screen + "), page " + b.railPage() + ", month " + g.getMonth() + ", scroll " + b.pageScroll() + " (was " + scroll + ")");
     }
 
     private static boolean inCard(FirstHourBench.Stand st, double[] point) {
@@ -1014,60 +1289,328 @@ public class FirstHourCheck {
                 || st.ring() != null && point[0] >= st.ring()[0] && point[0] <= st.ring()[0] + st.ring()[2] && point[1] >= st.ring()[1] && point[1] <= st.ring()[1] + st.ring()[3];
     }
 
-    /** A press on the highlighted control moves on as Next does, and the control is not pressed; and a resize puts the card again, wherever the window goes. */
+    /** The warnings card on a city whose alert row has alerts: it stands on the row, and shows the city's own first three as the row words them. */
+    static void warningsOfAPlayedCity() throws Exception {
+        Game played = game("cards-played-window");
+        FirstHourBench b = bench(played, false, WINDOWS[0]);
+        foundAndStart(b, Founding.defaults());
+        for (int m = 0; m < MOST_MONTHS_TO_AN_ALERT && b.alertCount() == 0; m++) quietly(() -> { b.stepMonth(); return null; });
+        check("fixture: the city played month by month in the window until its alert row has alerts (month " + played.getMonth() + ", " + b.alertCount() + " alerts)", b.alertCount() > 0);
+        b.menu();
+        quietly(() -> { b.press(FirstHour.MENU); return null; });
+        List<FirstHour.Card> cards = FirstHour.cards(played);
+        String page = null;
+        for (int i = 0; i < 5; i++) {
+            if (cards.get(i).page() != null) page = cards.get(i).page();
+            String button = FirstHour.AUTO_CARD.equals(cards.get(i).id()) ? FirstHour.MYSELF : FirstHour.NEXT;
+            quietly(() -> { b.tourPress(button); return null; });
+        }
+        FirstHourBench.Stand st = cardStands("a played city", b, played, 5, cards.size(), cards.get(5), page);
+        check("...the warnings card stands on the alert row, and its chips are the city's own, not the examples: " + st.body(),
+                FirstHour.ALERTS_CONTROL.equals(st.control()) && st.ring() != null && !st.body().contains(FirstHour.FOR_EXAMPLE) && !st.body().isEmpty(), st.control() + " / " + st.body());
+        check("...and the ring goes round the row's chips, not the strip the row may fill", st.ring() != null && st.controlBox() != null
+                && st.ring()[2] <= st.controlBox()[2] + 2 * FirstHourBench.ringPad() + 1, "ring " + java.util.Arrays.toString(st.ring()) + ", chips " + java.util.Arrays.toString(st.controlBox()));
+        picture(b, "card-6-warnings-played", WINDOWS[0]);
+        b.close();
+    }
+
+    /** A press on the highlighted control does what the main button does, and the control is not pressed; and a resize puts the card again, wherever the window goes. */
     static void resizedWalk() throws Exception {
         Game g = game("resize");
         FirstHourBench b = bench(g, false, WINDOWS[0]);
         foundAndStart(b, Founding.defaults());
+        quietly(() -> { b.clock(false, 0); return null; });   // the slowest step: the clock the last card starts lands no month while the check reads it
         b.menu();
         quietly(() -> { b.press(FirstHour.MENU); return null; });
-        List<FirstHour.Stop> stops = FirstHour.stops(g);
+        List<FirstHour.Card> cards = FirstHour.cards(g);
         String page = null;
-        for (int i = 0; i < stops.size(); i++) {
-            FirstHour.Stop s = stops.get(i);
+        for (int i = 0; i < cards.size(); i++) {
+            FirstHour.Card s = cards.get(i);
             if (s.page() != null) page = s.page();
-            if (i == 2 || i == 3 || i == 8 || i == stops.size() - 1) {
+            if (i == 2 || i == 3 || i == 6 || i == cards.size() - 1) {
                 for (double[] size : List.of(WINDOWS[1], WINDOWS[0])) {
                     String at = "resized to " + (int) size[0] + " x " + (int) size[1];
                     quietly(() -> { b.resize(size[0], size[1]); return null; });
                     b.until(10_000, () -> b.windowSize()[0] == size[0] && b.windowSize()[1] == size[1]);
-                    stopStands(at, b, i, stops.size(), s, page);
+                    cardStands(at, b, g, i, cards.size(), s, page);
                 }
             }
-            if (i == 0 || i == stops.size() - 1) {
-                // The press on the highlighted control moves on as Next does (at the last stop, as Done does), and the control itself is not pressed.
-                double[] c = b.centreOf(s.control());
-                boolean clock = b.running();
+            if (i == 0 || i == cards.size() - 1) {
+                // The press on the highlighted control does what the main button does (at the last card, starts the city), and the control itself is not pressed.
+                FirstHourBench.Stand st = b.stand();
+                double[] c = b.centreOf(st.control());
+                String screen = b.screen();
                 quietly(() -> { b.pressAt(c[0], c[1]); return null; });
+                String map = FirstHourBench.mapScreen();
                 if (i == 0) {
-                    check("a press on the highlighted control (" + s.control() + ") moves on as Next does: stop 2 is up", b.tourIndex() == 1 && stops.get(1).id().equals(b.stand().stop()), "stop " + b.tourIndex());
+                    check("a press on the highlighted control (" + st.control() + ") moves on as Next does: card 2 is up, and Build is still the page on show",
+                            b.tourIndex() == 1 && cards.get(1).id().equals(b.stand().stop()) && b.screen().equals(screen), "card " + b.tourIndex() + ", " + b.screen());
                 } else {
-                    check("...and a press on the last stop's control, " + FirstHour.PLAY_CONTROL + ", is Done: the tour is over and the clock it points at was not pressed",
-                            !b.tourUp() && b.running() == clock && g.getMonth() == Game.FOUNDING_MONTH, "up " + b.tourUp() + ", running " + b.running());
+                    check("...and a press on the last card's control (" + st.control() + ") is " + FirstHour.lastButton(g) + ": the tour is over, the clock runs, the screen from before"
+                            + " the tour is back (the map), and what it points at was not pressed (no Rankings)",
+                            !b.tourUp() && b.running() && b.screen().equals(map) && g.getMonth() == Game.FOUNDING_MONTH,
+                            "up " + b.tourUp() + ", running " + b.running() + ", " + b.screen() + " (under the card " + screen + ")");
                 }
             } else {
-                quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
+                String button = FirstHour.AUTO_CARD.equals(s.id()) ? FirstHour.MYSELF : FirstHour.NEXT;
+                quietly(() -> { b.tourPress(button); return null; });
             }
         }
+        smallWindows(b, g);
         b.close();
+    }
+
+    /**
+     * The tour can always go on, the check of REV-TOUR2 delta 10: walked by presses alone in LEAST and each of SMALL's windows, from its
+     * first card in both of automatic building's states, set afresh for each. At every card every control lies wholly in the window,
+     * under its own middle by the scene's picking, and nothing on the card runs past the window or is cut short; the middle of a ring's
+     * opening is off the card and a press there lands in it; and a press by coordinates, there or on the card's main button where it
+     * has no ring, moves the tour on. Nothing is pressed by Button.fire(). First, leastWindow.
+     */
+    static void smallWindows(FirstHourBench b, Game g) throws Exception {
+        List<double[]> sizes = new ArrayList<>(List.of(LEAST));
+        sizes.addAll(List.of(SMALL));
+        leastWindow(b);
+        List<String> faults = new ArrayList<>(), walkedAt = new ArrayList<>();
+        int walked = 0, ringed = 0;
+        for (double[] size : sizes) {
+            String at = (int) size[0] + " x " + (int) size[1];
+            walkedAt.add(at);
+            quietly(() -> { b.clock(false, 0); b.resize(size[0], size[1]); return null; });
+            b.until(10_000, () -> b.windowSize()[0] == size[0] && b.windowSize()[1] == size[1]);
+            for (boolean auto : new boolean[] {false, true}) {
+                quietly(() -> { b.tourFromStart(auto); return null; });
+                int n = b.tourCount();
+                for (int i = 0; i < n && b.tourUp(); i++) {
+                    FirstHourBench.Step st = b.step();
+                    String where = at + ", automatic building " + (auto ? "on" : "off") + ", card " + (i + 1) + " " + st.stop();
+                    String main = i + 1 == n ? FirstHour.lastButton(g) : FirstHour.AUTO_CARD.equals(st.stop()) && !g.getAutoBuilder().isOn() ? FirstHour.TURN_ON : FirstHour.NEXT;
+                    double[] mainBox = null;
+                    walked++;
+                    for (int c = 0; c < st.controls().size(); c++) {
+                        String name = st.controls().get(c).name();
+                        double[] x = st.controls().get(c).box();
+                        if (!(x[0] >= -.5 && x[1] >= -.5 && x[0] + x[2] <= size[0] + .5 && x[1] + x[3] <= size[1] + .5)) faults.add(where + ": " + name + " past the window " + java.util.Arrays.toString(x));
+                        else if (!name.equals(st.underMiddles().get(c))) faults.add(where + ": " + name + " not under its own middle (" + st.underMiddles().get(c) + ")");
+                        if (name.equals(main)) mainBox = x;
+                    }
+                    if (!st.faults().isEmpty()) faults.add(where + ": " + st.faults());
+                    double[] r = st.ring(), press;
+                    if (r != null) {
+                        ringed++;
+                        press = new double[] {r[0] + r[2] / 2, r[1] + r[3] / 2};
+                        String lands = st.ringLands();
+                        if (!FirstHourBench.tourLayerId().equals(lands) || coversMiddle(st.card(), r))
+                            faults.add(where + ": a press at the ring's middle lands on " + lands + (coversMiddle(st.card(), r) ? ", the card over it" : "") + " " + java.util.Arrays.toString(r));
+                    } else if (mainBox != null) {
+                        press = new double[] {mainBox[0] + mainBox[2] / 2, mainBox[1] + mainBox[3] / 2};
+                    } else {
+                        faults.add(where + ": no ring and no " + main + " on the card");
+                        break;
+                    }
+                    quietly(() -> { b.pressOnce(press[0], press[1]); return null; });     // at the last card, the clock it starts at its slowest step lands no month before the next start stops it
+                    if (!(i + 1 == n ? !b.tourUp() : b.tourUp() && b.tourIndex() == i + 1)) {
+                        faults.add(where + ": a press at " + (int) press[0] + "," + (int) press[1] + (r != null ? " in the ring" : " on " + main) + " did not move the tour on");
+                        break;
+                    }
+                }
+            }
+        }
+        check("the tour can always go on: in " + walkedAt + ", with automatic building off and on, at every card (" + walked + ", " + ringed + " ringed) every control lies wholly in the window under"
+                        + " its own middle, nothing runs past the window or is cut short, a ring's opening has its middle off the card, and a press"
+                        + " by coordinates in that middle, or on the main button where there is no ring, moves the tour on",
+                faults.isEmpty() && walked == walkedAt.size() * 2 * FirstHour.cards(g).size() && ringed > 0,
+                faults.size() + " faults: " + faults.subList(0, Math.min(6, faults.size())));
+    }
+
+    /**
+     * The window's least (REV-TOUR2 delta 11, 12): LeastWindow.least over SCREENS and ROUNDED, the scene LEAST with the frame
+     * round it where a screen's work area holds it, else nearly all that area, never past it in logical px or in the physical px
+     * Stage sends; LeastWindow following its stage onto another screen and scale, a clamped window with a frame grown once, and
+     * a room read mid-change read a bounded number of times (FirstHourBench.leastFollows); and the game's window, asked for a
+     * smaller scene, held at LEAST, measured on the scene, which is what the player sees.
+     */
+    static void leastWindow(FirstHourBench b) throws Exception {
+        List<double[]> rooms = new ArrayList<>();
+        for (double[] sc : SCREENS) rooms.add(new double[] {sc[0], sc[1] - TASKBAR * sc[2], sc[2], sc[0] / sc[2], sc[1] / sc[2] - TASKBAR, sc[2]});
+        rooms.addAll(List.of(ROUNDED));
+        rooms.add(MIXED);
+        List<String> table = new ArrayList<>(), wrong = new ArrayList<>();
+        boolean clamped = false;
+        for (double[] rm : rooms) {
+            double[] l = LeastWindow.least(new LeastWindow.Room(new javafx.geometry.Rectangle2D(0, 0, rm[3], rm[4]), rm[2], rm[2], rm[5], rm[5], FRAME[0], FRAME[1]));
+            double pw = Math.ceil(Math.ceil(l[0]) * rm[5]), ph = Math.ceil(Math.ceil(l[1]) * rm[5]);
+            clamped |= rm[3] < LEAST[0] + FRAME[0] || rm[4] < LEAST[1] + FRAME[1];
+            String at = (int) rm[0] + " x " + (int) rm[1] + " px at " + Math.round(rm[2] * 100) + "% as " + fmt(rm[3]) + " x " + fmt(rm[4]) + (rm[5] == rm[2] ? "" : ", the window at " + Math.round(rm[5] * 100) + "%");
+            table.add(at + ": " + fmt(l[0]) + " x " + fmt(l[1]) + " (" + (int) pw + " x " + (int) ph + " px)");
+            boolean fits = l[0] <= rm[3] + 1e-9 && l[1] <= rm[4] + 1e-9 && pw <= rm[0] && ph <= rm[1];
+            boolean right = l[0] >= Math.min(LEAST[0] + FRAME[0], rm[0] / rm[5] - 2) - 1e-9 && l[0] <= LEAST[0] + FRAME[0] + 1e-9
+                    && l[1] >= Math.min(LEAST[1] + FRAME[1], rm[1] / rm[5] - 2) - 1e-9 && l[1] <= LEAST[1] + FRAME[1] + 1e-9;
+            if (!fits || !right) wrong.add(at + (fits ? "" : ", past the work area") + (right ? "" : ", not the least the work area holds"));
+        }
+        check("fixture: one of the screens leaves less than the least and its frame (1920 x 1080 at 200%, under its taskbar)", clamped);
+        check("fixture: the work area of 820 px at 150%, given as 547, or as its fraction rounded up, is " + (int) Math.ceil(547 * 1.5) + " px again, a px past it",
+                Math.ceil(ROUNDED[0][4] * ROUNDED[0][2]) > ROUNDED[0][1] && Math.ceil(Math.ceil(ROUNDED[1][4]) * ROUNDED[1][2]) > ROUNDED[1][1]);
+        check("fixture: on " + (int) MIXED[0] + " x " + (int) (MIXED[1] + TASKBAR) + " at 100%, a window still at 200% asking the scene and its frame asks for "
+                + (int) ((LEAST[0] + FRAME[0]) * MIXED[5]) + " x " + (int) ((LEAST[1] + FRAME[1]) * MIXED[5]) + " px, past the work area",
+                (LEAST[0] + FRAME[0]) * MIXED[5] > MIXED[0] && (LEAST[1] + FRAME[1]) * MIXED[5] > MIXED[1]);
+        check("the window's least on each screen, its taskbar left out and a window's frame round the scene: the scene " + (int) LEAST[0] + " x " + (int) LEAST[1]
+                + " and the frame where the work area holds them, else within 2 px of that area, never past it in logical px or in the physical px Stage sends: " + table, wrong.isEmpty(), wrong.toString());
+
+        List<javafx.geometry.Rectangle2D> pair = List.of(new javafx.geometry.Rectangle2D(0, 0, 1920, 1080), new javafx.geometry.Rectangle2D(1920, 0, 1366, 768));
+        int[] on = {LeastWindow.holding(pair, 2000, 100, 1000, 600), LeastWindow.holding(pair, 1000, 100, 1000, 600), LeastWindow.holding(pair, 1500, 100, 1000, 600), LeastWindow.holding(pair, -5000, 0, 1000, 600)};
+        check("the screen a 1000 px window is on, of a 1920 x 1080 screen and a 1366 x 768 one at its right, is the one holding the most of it: wholly on the second, the second;"
+                + " across both, more on the first, the first, and more on the second, the second; on neither, none (the primary's room)", java.util.Arrays.equals(on, new int[] {1, 0, 1, -1}), java.util.Arrays.toString(on));
+
+        double[][] visuals = {{1366, 768 - TASKBAR, 1}, {960, 540 - TASKBAR, 1}, {1920, 1080 - TASKBAR, 2}};
+        double[][] r = FirstHourBench.leastFollows(visuals, FRAME);
+        int[] in = {0, 1, 0, 1, 2, 2, 1, 0, 2};
+        java.util.function.IntFunction<Boolean> least = i -> Math.abs(r[i][0] - Math.min(LEAST[0] + FRAME[0], visuals[in[i]][0])) < 1e-9 && Math.abs(r[i][1] - Math.min(LEAST[1] + FRAME[1], visuals[in[i]][1])) < 1e-9;
+        java.util.function.IntFunction<Boolean> agreed = i -> r[i][5] == r[i][0] && r[i][6] == r[i][1];
+        String readings = java.util.Arrays.deepToString(r);
+        String full = (int) (LEAST[0] + FRAME[0]) + " x " + (int) (LEAST[1] + FRAME[1]);
+        check("a stage LeastWindow keeps, its scale set to 100% and a frame of " + (int) FRAME[0] + " x " + (int) FRAME[1] + " round its scene, shown on 1366 x 768: its least is the scene "
+                + (int) LEAST[0] + " x " + (int) LEAST[1] + " and the frame, " + full, least.apply(0) && r[0][3] == 1, readings);
+        check("...moved onto a 960 x 540 screen, its least follows, " + (int) visuals[1][0] + " x " + (int) visuals[1][1] + " under the taskbar, and the window shrunk to it, its scene with it (fixture)",
+                least.apply(1) && agreed.apply(1) && least.apply(3) && agreed.apply(3) && least.apply(6) && agreed.apply(6), readings);
+        check("...moved back onto 1366 x 768, the window grows once, to " + full + ": the frame is not read from a stage grown before its scene (REV-TOUR2 delta 12)", least.apply(2), readings);
+        check("...shrunk again and rescaled to 200% onto 3840 x 2160, from the 100% set at the start, it follows: " + full, least.apply(4) && r[4][3] == 2, readings);
+        check("...and rescaled to 100% there, the least the same in logical px, it is sent again (JavaFX sends a least only as it changes, in the scale of that moment)",
+                least.apply(5) && r[5][3] == 1 && r[5][2] > r[4][2], readings);
+        check("...shrunk again and moved back with its room read mid-change, the frame the stage less its scene: the room is read twice at most and the least stops short of"
+                + " the screen's edge, not raised a frame at a time up to it", r[7][4] <= 2 && r[7][0] < visuals[0][0], readings);
+        double pw = visuals[0][0] * visuals[0][2], ph = visuals[0][1] * visuals[0][2];
+        check("...back at 200% on 3840 x 2160 and moved onto 1366 x 768, its scale left at 200% as Windows leaves it until most of the window is there: its least is what"
+                + " that screen's " + (int) pw + " x " + (int) ph + " px hold at 200%, never past them (REV-TOUR2 delta 13)",
+                least.apply(8) && r[8][3] == 2 && r[9][3] == 2 && Math.ceil(Math.ceil(r[9][0]) * 2) <= pw && Math.ceil(Math.ceil(r[9][1]) * 2) <= ph
+                        && r[9][0] > pw / 2 - 2 && r[9][1] > ph / 2 - 2, readings);
+
+        double[] room = b.leastRoom();
+        check("fixture: the screen the game's window is on holds the least and the window's frame (" + java.util.Arrays.toString(room) + ")", room[0] >= LEAST[0] + room[2] && room[1] >= LEAST[1] + room[3]);
+        quietly(() -> { b.resize(LEAST[0] - 160, LEAST[1] - 90); return null; });
+        double[] got = b.windowSize();
+        check("the game's window goes no smaller than its least: asked for a scene of " + (int) (LEAST[0] - 160) + " x " + (int) (LEAST[1] - 90) + ", the scene, what the player sees, is "
+                + (int) LEAST[0] + " x " + (int) LEAST[1], Math.abs(got[0] - LEAST[0]) < .5 && Math.abs(got[1] - LEAST[1]) < .5, java.util.Arrays.toString(got));
+    }
+
+    /** A length as it reads: whole where it is whole, else to two places. */
+    static String fmt(double v) {
+        return Math.abs(v - Math.rint(v)) < 1e-9 ? String.valueOf((long) Math.rint(v)) : String.format("%.2f", v);
+    }
+
+    /** The middle of a ring's opening a card never covers where a place leaves it free: FirstHourBench.pressRoom() square round its centre, or the opening where smaller. */
+    static double[] middleOf(double[] ring) {
+        double side = FirstHourBench.pressRoom(), line = FirstHourBench.ringWidth(), w = Math.min(side, ring[2] - line), h = Math.min(side, ring[3] - line);
+        return new double[] {ring[0] + (ring[2] - w) / 2, ring[1] + (ring[3] - h) / 2, w, h};
+    }
+
+    /** Whether a card's box covers any of the middle of a ring's opening (FirstHourBench.pressRoom() square, or the opening where smaller). */
+    static boolean coversMiddle(double[] card, double[] ring) {
+        if (card == null) return false;
+        double[] m = middleOf(ring);
+        return card[0] < m[0] + m[2] && card[0] + card[2] > m[0] && card[1] < m[1] + m[3] && card[1] + card[3] > m[1];
+    }
+
+    /**
+     * Automatic building's card carries the real switch: "Turn it on" turns it on as Build's switch does (AutoBuilder.setOn, a decision in
+     * the log) and moves on; "I'll build it myself" and Right move on and leave it off; the switch itself turns it either way and the card
+     * says so; a city that already has it on is told so, with Next alone; and nothing else of the city changes.
+     */
+    static void theSwitch() throws Exception {
+        // One window, the tour replayed from the menu for each way of meeting the card (TOUR2 review 3: four windows were one).
+        Game g = game("switch");
+        FirstHourBench b = bench(g, false, WINDOWS[0]);
+        foundAndStart(b, Founding.defaults());
+
+        // I'll build it myself (Right, and Enter as Turn it on, held down, are section 8's).
+        List<String> mine = decisions(g);
+        toTheSwitch(b);
+        FirstHourBench.Stand st = b.stand();
+        check("the automatic building card, the switch off: it says so, recommends it, and offers " + FirstHour.TURN_ON + " and " + FirstHour.MYSELF,
+                FirstHour.AUTO_OFF.equals(st.words()) && st.body().contains(FirstHour.RECOMMENDED) && (FirstHour.AUTO_SWITCH + ": off").equals(b.tourSwitchWords())
+                        && st.buttons().equals(List.of(FirstHour.SKIP_TOUR, FirstHour.MYSELF, FirstHour.TURN_ON)), st.words() + " / " + b.tourSwitchWords() + " / " + st.buttons());
+        quietly(() -> { b.tourPress(FirstHour.MYSELF); return null; });
+        check(FirstHour.MYSELF + " at the automatic building card moves on to the borrow card and leaves the switch off, no decision made",
+                b.tourIndex() == 3 && !g.getAutoBuilder().isOn() && decisions(g).equals(mine), "card " + b.tourIndex() + ", on " + g.getAutoBuilder().isOn());
+        quietly(() -> { b.tourPress(FirstHour.SKIP_TOUR); return null; });
+
+        // The switch itself, both ways.
+        List<String> was = decisions(g);
+        toTheSwitch(b);
+        // A right-click is no press: in the ring and on the switch, automatic building stays off and the card where it is (REV-TOUR2 3).
+        FirstHourBench.Stand atSwitch = b.stand();
+        double[] mid = atSwitch.ring() == null ? new double[] {0, 0} : new double[] {atSwitch.ring()[0] + atSwitch.ring()[2] / 2, atSwitch.ring()[1] + atSwitch.ring()[3] / 2};
+        quietly(() -> { b.pressAt(mid[0], mid[1], javafx.scene.input.MouseButton.SECONDARY); return null; });
+        boolean rightOnSwitch = b.tourSwitch(javafx.scene.input.MouseButton.SECONDARY);
+        check("a right-click in the ring and on the card's switch is no press: automatic building stays off, no decision made, the same card up",
+                atSwitch.ring() != null && rightOnSwitch && !g.getAutoBuilder().isOn() && decisions(g).equals(was) && b.tourIndex() == 2,
+                "on " + g.getAutoBuilder().isOn() + ", card " + b.tourIndex() + ", decisions " + decisions(g).size() + " (were " + was.size() + ")");
+        boolean hit = b.tourSwitch();
+        FirstHourBench.Stand on = b.stand();
+        check("the card's switch pressed turns automatic building on, a decision in the log, and the card says it is on, with Next alone",
+                hit && g.getAutoBuilder().isOn() && decisions(g).size() == was.size() + 1 && FirstHour.AUTO_ON.equals(on.words()) && (FirstHour.AUTO_SWITCH + ": on").equals(b.tourSwitchWords())
+                        && on.buttons().equals(List.of(FirstHour.SKIP_TOUR, FirstHour.NEXT)) && b.tourIndex() == 2 && on.faults().isEmpty() && on.same(),
+                "on " + g.getAutoBuilder().isOn() + ", " + on.words() + ", " + on.buttons() + ", " + on.faults());
+        b.tourSwitch();
+        FirstHourBench.Stand off = b.stand();
+        check("...and pressed again turns it off, a second decision, the card as it was",
+                !g.getAutoBuilder().isOn() && decisions(g).size() == was.size() + 2 && FirstHour.AUTO_OFF.equals(off.words())
+                        && off.buttons().equals(List.of(FirstHour.SKIP_TOUR, FirstHour.MYSELF, FirstHour.TURN_ON)) && b.tourIndex() == 2 && off.same(),
+                "on " + g.getAutoBuilder().isOn() + ", " + off.words() + ", " + off.buttons());
+        // A double-click on it is section 8's (the input fence holds its second click).
+
+        // Turn it on, the switch off again on the same card.
+        Books before = books(g);
+        List<String> decided = decisions(g);
+        quietly(() -> { b.tourPress(FirstHour.TURN_ON); return null; });
+        List<String> now = decisions(g);
+        check(FirstHour.TURN_ON + " turns automatic building on, through AutoBuilder.setOn: one decision in the log, automatic building's, and the borrow card is up",
+                g.getAutoBuilder().isOn() && now.size() == decided.size() + 1 && now.subList(0, decided.size()).equals(decided) && now.getLast().contains(DecisionLog.CONSTRUCTION)
+                        && now.getLast().contains("Automatic building on") && b.tourIndex() == 3, now.toString());
+        check("...and nothing else of the city changes: the same month, money and buildings", books(g).equals(before), books(g) + " against " + before);
+        quietly(() -> { b.tourPress(FirstHour.SKIP_TOUR); return null; });
+        check("...and it stays on once the tour is skipped", !b.tourUp() && g.getAutoBuilder().isOn());
+
+        // Already on.
+        List<String> had = decisions(g);
+        toTheSwitch(b);
+        FirstHourBench.Stand al = b.stand();
+        check("a city with automatic building on already is told so: " + FirstHour.AUTO_ON + ", with Next alone",
+                FirstHour.AUTO_ON.equals(al.words()) && al.buttons().equals(List.of(FirstHour.SKIP_TOUR, FirstHour.NEXT)), al.words() + " / " + al.buttons());
+        quietly(() -> { b.key(KeyCode.ENTER); return null; });
+        check("...and its Enter moves on and leaves it on, no decision made", g.getAutoBuilder().isOn() && b.tourIndex() == 3 && decisions(g).equals(had));
+        b.close();
+    }
+
+    /** The tour from the menu, on to automatic building's card. */
+    static void toTheSwitch(FirstHourBench b) throws Exception {
+        b.menu();
+        quietly(() -> { b.press(FirstHour.MENU); return null; });
+        quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
+        quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
+        check("fixture: the automatic building card is up", b.tourIndex() == 2 && FirstHour.AUTO_CARD.equals(b.stand().stop()), "card " + b.tourIndex());
     }
 
     /* ----- 6 ----- */
 
     static void leavesNothing() throws Exception {
-        out.println("--- 6. skipping or finishing leaves the city untouched and the clock as it was ---");
+        out.println("--- 6. skipping leaves the city untouched and the clock as it was; the last card starts it ---");
         for (boolean finish : List.of(true, false)) leaves(finish);
-        startedOverAPage();
+        startedOverPages();
         theClock();
         theMenu();
     }
 
-    /** The tour over a city founded and paused: finished at the last stop, or skipped at a middle one. */
+    /**
+     * The tour over a city founded and paused: finished by the last card's button, or skipped at a middle card by the ×. The clock is
+     * set to its slowest step first, so the clock the last button starts lands no month while the check reads the city.
+     */
     static void leaves(boolean finish) throws Exception {
-        String how = finish ? "finished" : "skipped at a middle stop";
+        String how = finish ? "finished" : "skipped at a middle card";
         Game g = game("untouched");
         FirstHourBench b = bench(g, false, WINDOWS[0]);
         foundAndStart(b, Founding.defaults());
+        quietly(() -> { b.clock(false, 0); return null; });
         Books before = books(g);
         com.google.gson.JsonElement saved = SaveFileCheck.handSave(g);
         String screen = b.screen();
@@ -1075,41 +1618,77 @@ public class FirstHourCheck {
         b.menu();
         quietly(() -> { b.press(FirstHour.MENU); return null; });
         int n = b.tourCount(), middle = n / 2;
-        check(how + ": the tour is up on its first stop and the clock stands", b.tourUp() && b.tourIndex() == 0 && !b.running());
-        for (int i = 0; i < (finish ? n - 1 : middle); i++) quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
+        check(how + ": the tour is up on its first card and the clock stands", b.tourUp() && b.tourIndex() == 0 && !b.running());
+        for (int i = 0; i < (finish ? n - 1 : middle); i++) {
+            String button = i == 2 ? FirstHour.MYSELF : FirstHour.NEXT;
+            quietly(() -> { b.tourPress(button); return null; });
+        }
         if (finish) {
-            check(how + ": the last stop (" + (b.tourIndex() + 1) + " of " + n + ") has " + FirstHour.DONE, b.tourIndex() == n - 1 && b.stand().buttons().contains(FirstHour.DONE), b.stand().buttons().toString());
-            quietly(() -> { b.tourPress(FirstHour.DONE); return null; });
+            String last = FirstHour.lastButton(g);
+            check(how + ": the last card (" + (b.tourIndex() + 1) + " of " + n + ") has " + last, b.tourIndex() == n - 1 && b.stand().buttons().contains(last), b.stand().buttons().toString());
+            quietly(() -> { b.tourPress(last); return null; });
+            check(how + ": " + last + " starts the clock, at the step it had", !b.tourUp() && b.running() && b.speed() == 0, "running " + b.running() + ", speed " + b.speed());
+            quietly(() -> { b.clock(false, 0); return null; });
         } else {
-            check(how + ": the stop is the middle one (" + (b.tourIndex() + 1) + " of " + n + "), the rail's " + b.stand().stop(), b.tourIndex() == middle);
+            check(how + ": the card is the middle one (" + (b.tourIndex() + 1) + " of " + n + "), " + b.stand().stop(), b.tourIndex() == middle);
             quietly(() -> { b.tourPress(FirstHour.SKIP_TOUR); return null; });
+            check(how + ": the clock is as it was: paused", !b.running());
         }
         check(how + ": nothing is up, in one press, and the screen on show is the one that was: the map", !b.tourUp() && b.screen().equals(screen), "up " + b.tourUp() + ", " + b.screen());
         check(how + ": the same month, money and buildings as before it started", books(g).equals(before), books(g) + " against " + before);
         sameSave(how + ": the city saves to the same file it did before the tour", saved, g);
-        check(how + ": the clock is as it was: paused", !b.running());
         check(how + ": the first hour's seen steps are as they were (the advice box has what it had in hand)", b.seen().equals(seen), b.seen() + " against " + seen);
         b.close();
     }
 
-    /** The tour begun over a page: skipped, it puts that page back. */
-    static void startedOverAPage() throws Exception {
+    /**
+     * The tour begun over a page the player chose (REV-TOUR2 1, 8): over Build > Education its cards open Build on its Overview, where
+     * their controls are, and ring them, and Skip tour puts Build back on Education; over Finances > Borrow and over Policy > Taxes, left
+     * after the rules card (which opened Policy at its hub, and the borrow card Finances at its), the page comes back on the player's area.
+     */
+    static void startedOverPages() throws Exception {
         Game g = game("untouched-page");
         FirstHourBench b = bench(g, false, WINDOWS[0]);
         foundAndStart(b, Founding.defaults());
-        quietly(() -> { b.rail("policy"); return null; });
+        quietly(() -> { b.openBuild(BuildAdvice.EDUCATION); return null; });
         String screen = b.screen();
-        check("fixture: Policy is on show", screen.equals(FirstHourBench.policyScreen()), screen);
+        check("fixture: Build is on show on " + BuildAdvice.EDUCATION + ", the category the rail keeps", screen.equals(FirstHourBench.buildScreen()) && BuildAdvice.EDUCATION.equals(b.buildCategory()),
+                screen + " / " + b.buildCategory());
         b.menu();
         quietly(() -> { b.press(FirstHour.MENU); return null; });
-        for (int i = 0; i < 6; i++) quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
-        check("fixture: started over Policy, six stops on, the tour is up on another page (the rail stops opened theirs)", b.tourUp() && !b.screen().equals(screen), b.screen());
+        FirstHourBench.Stand one = b.stand();
+        check("started over Build > " + BuildAdvice.EDUCATION + ": the build card opens Build on its Overview, its control ringed and whole",
+                b.tourIndex() == 0 && BuildAdvice.OVERVIEW.equals(b.buildCategory()) && one.ring() != null && one.same() && one.whole(),
+                "category " + b.buildCategory() + ", control " + one.control() + ", ring " + java.util.Arrays.toString(one.ring()));
+        quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
+        quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
+        FirstHourBench.Stand three = b.stand();
+        check("...and automatic building's card stands on its own control there, ringed and whole", b.tourIndex() == 2 && three.ring() != null && three.same() && three.whole(),
+                "card " + b.tourIndex() + ", control " + three.control() + ", ring " + java.util.Arrays.toString(three.ring()));
         quietly(() -> { b.tourPress(FirstHour.SKIP_TOUR); return null; });
-        check("...and Skip tour puts back the page that was on show: Policy again", !b.tourUp() && b.screen().equals(screen), b.screen());
+        check("...and Skip tour puts back Build on " + BuildAdvice.EDUCATION, !b.tourUp() && b.screen().equals(screen) && BuildAdvice.EDUCATION.equals(b.buildCategory()),
+                b.screen() + " / " + b.buildCategory());
+        for (String key : List.of("finances", "policy")) {
+            boolean finances = key.equals("finances");
+            String area = finances ? "Borrow" : "Taxes";
+            quietly(() -> { if (finances) b.openFinances(area); else b.openPolicy(area); return null; });
+            String over = b.screen();
+            check("fixture: " + key + " is on show on " + area, area.equals(finances ? b.financeArea() : b.policyArea()), over);
+            b.menu();
+            quietly(() -> { b.press(FirstHour.MENU); return null; });
+            for (int i = 0; i < 5; i++) {
+                String button = i == 2 ? FirstHour.MYSELF : FirstHour.NEXT;
+                quietly(() -> { b.tourPress(button); return null; });
+            }
+            check("fixture: started over " + key + " > " + area + ", the tour is past the rules card (card " + (b.tourIndex() + 1) + ")", b.tourIndex() == 5);
+            quietly(() -> { b.tourPress(FirstHour.SKIP_TOUR); return null; });
+            String now = finances ? b.financeArea() : b.policyArea();
+            check("...and left there, " + key + " is back on " + area + ", not its hub", !b.tourUp() && b.screen().equals(over) && area.equals(now), b.screen() + " / " + now);
+        }
         b.close();
     }
 
-    /** The clock as it was: running at a speed other than 1x runs again at it, paused stays paused. */
+    /** The clock: skipped, running at a speed other than 1x runs again at it and paused stays paused; finished, it runs at the speed it had. */
     static void theClock() throws Exception {
         for (boolean running : List.of(true, false)) for (boolean finish : List.of(true, false)) {
             String was = (running ? "running" : "paused") + ", " + (finish ? "finished" : "skipped");
@@ -1124,42 +1703,130 @@ public class FirstHourCheck {
             quietly(() -> { b.press(FirstHour.MENU); return null; });
             check("(" + was + "): while the tour is up the clock stands, the speed as it was", b.tourUp() && !b.running() && b.speed() == speed, "running " + b.running() + ", speed " + b.speed());
             int n = b.tourCount();
-            for (int i = 0; i < (finish ? n - 1 : 3); i++) quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
-            check("(" + was + "): the clock still stands at the last stop too (" + (b.tourIndex() + 1) + " of " + n + ")", !b.running());
-            if (finish) {
-                String play = b.stand().words();
-                check("(" + was + "): the final stop says what Done does and how to set the speed",
-                        (running ? play.startsWith("Click Done to resume the city.") && !play.contains("press Space")
-                                : play.startsWith("Click Done, then press Space to start the city."))
-                                && play.contains("speed arrows") && play.contains("5×"), play);
+            for (int i = 0; i < (finish ? n - 1 : 3); i++) {
+                String button = i == 2 ? FirstHour.MYSELF : FirstHour.NEXT;
+                quietly(() -> { b.tourPress(button); return null; });
             }
-            quietly(() -> { b.tourPress(finish ? FirstHour.DONE : FirstHour.SKIP_TOUR); return null; });
-            check("(" + was + "): after the tour the clock is " + (running ? "running again at the same speed" : "paused") + ", at month " + g.getMonth(),
-                    !b.tourUp() && b.running() == running && b.speed() == speed && g.getMonth() == Game.FOUNDING_MONTH, "running " + b.running() + ", speed " + b.speed() + ", month " + g.getMonth());
+            check("(" + was + "): the clock still stands at card " + (b.tourIndex() + 1) + " of " + n, !b.running());
+            if (finish) {
+                FirstHourBench.Stand st = b.stand();
+                check("(" + was + "): the last card's button is " + FirstHour.START + " at the founding month, its keys Space and the arrows",
+                        st.buttons().contains(FirstHour.START) && st.body().containsAll(List.of("Space", "←", "→")), st.buttons() + " / " + st.body());
+            }
+            quietly(() -> { b.tourPress(finish ? FirstHour.START : FirstHour.SKIP_TOUR); return null; });
+            boolean after = finish || running;
+            check("(" + was + "): after the tour the clock is " + (after ? "running at the same speed" : "paused") + ", at month " + g.getMonth(),
+                    !b.tourUp() && b.running() == after && b.speed() == speed && g.getMonth() == Game.FOUNDING_MONTH, "running " + b.running() + ", speed " + b.speed() + ", month " + g.getMonth());
             b.close();
         }
+        // A city in its second year that has borrowed until its rating is off AAA, opened in the window as a load opens it: the borrow card
+        // marks its own letter, the last card says its own year, and its button runs it, by its other name (REV-TOUR2 12).
+        Game g = founded("clock-later", 14);
+        for (int k = 1; k <= MOST_BORROWINGS && "AAA".equals(g.getCreditRating()); k++) borrowed(g, Math.pow(4, k));
+        FirstHourBench b = bench(g, false, WINDOWS[0]);
+        quietly(() -> { b.openCity(); return null; });
+        quietly(() -> { b.clock(false, 0); return null; });
+        int month = g.getMonth();
+        String rating = g.getCreditRating();
+        check("fixture: the city is in its second year (" + CityCalendar.format(month) + ") and has borrowed until its rating is off AAA (" + rating + ")",
+                CityCalendar.yearOf(month) > CityCalendar.yearOf(Game.FOUNDING_MONTH) && !"AAA".equals(rating));
+        b.menu();
+        quietly(() -> { b.press(FirstHour.MENU); return null; });
+        for (int i = 0; i < 3; i++) {
+            String button = i == 2 ? FirstHour.MYSELF : FirstHour.NEXT;
+            quietly(() -> { b.tourPress(button); return null; });
+        }
+        List<String> letters = b.stand().body();
+        int yours = letters.indexOf(FirstHour.YOURS);
+        check("its borrow card marks the city's own letter, " + rating + ": the letter drawn over \"" + FirstHour.YOURS + "\"",
+                b.tourIndex() == 3 && yours > 0 && letters.get(yours - 1).equals(rating), letters.toString());
+        for (int i = 3; i < b.tourCount() - 1; i++) quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
+        FirstHourBench.Stand st = b.stand();
+        check("...and its last card's button is " + FirstHour.RUN + ", its title the city's own year, " + CityCalendar.yearOf(month),
+                st.buttons().contains(FirstHour.RUN) && st.title() != null && st.title().contains(String.valueOf(CityCalendar.yearOf(month))), st.title() + " / " + st.buttons());
+        quietly(() -> { b.tourPress(FirstHour.RUN); return null; });
+        check("...and " + FirstHour.RUN + " starts its clock", !b.tourUp() && b.running(), "running " + b.running());
+        b.close();
     }
 
-    /** The main menu's Tutorial: there in a city, not with none open, fits at both sizes, and opens the tour. */
+    /** The main menu's Tutorial, a row of its column (TOUR2): a new player's first button, a row under New city with saves and in a city; it fits, and opens the tour. */
     static void theMenu() throws Exception {
+        // A new player (TOUR2): an empty scratch folder, no city open.
         Game cold = game("menu-cold");
         FirstHourBench c = bench(cold, true, WINDOWS[0]);
         c.toMenu();
-        check("with no city open the main menu has no " + FirstHour.MENU + " button (and has New city)", !c.hasButton(FirstHour.MENU) && c.hasButton("New city"), c.words().toString());
+        List<String> column = c.menuColumn();
+        check("an empty folder, no city open (a new player): the column opens on " + FirstHour.MENU_FIRST + ", then New city, no Continue: " + column,
+                column.size() > 2 && column.subList(0, 2).equals(List.of(FirstHour.MENU_FIRST, "New city")) && !column.contains("Continue"), column.toString());
+        check("...it is the filled one, with the focus, its words \"" + FirstHour.MENU_FIRST_UNDER + "\", taller than New city and at least " + (int) FirstHourBench.menuFaceBig() + " px",
+                c.menuFilled(FirstHour.MENU_FIRST) && FirstHour.MENU_FIRST.equals(c.focusedButton()) && FirstHour.MENU_FIRST_UNDER.equals(c.menuUnder(FirstHour.MENU_FIRST))
+                        && c.buttonHeight(FirstHour.MENU_FIRST) > c.buttonHeight("New city") + 1 && c.buttonHeight(FirstHour.MENU_FIRST) >= FirstHourBench.menuFaceBig() - .5,
+                "focus " + c.focusedButton() + ", under " + c.menuUnder(FirstHour.MENU_FIRST) + ", heights " + c.buttonHeight(FirstHour.MENU_FIRST) + " / " + c.buttonHeight("New city"));
+        check("...New city's words are \"" + FirstHour.MENU_OWN_UNDER + "\"; no other Tutorial anywhere, Send feedback alone at the top right",
+                FirstHour.MENU_OWN_UNDER.equals(c.menuUnder("New city")) && c.buttonCount(FirstHour.MENU) == 0 && c.hasButton("Send feedback"), String.valueOf(c.menuUnder("New city")));
+        // (REV-TOUR2 delta 2, 3) Its founding still offers the tour (section 4), so its words promise nothing of it: they say what comes.
+        String ownWords = String.valueOf(c.menuUnder("New city")).toLowerCase();
+        check("...they promise nothing of the tutorial, which a city founded through New city is still offered, and name what comes: the opening policies",
+                !ownWords.contains("tutorial") && ownWords.contains("opening policies"), ownWords);
+        check("...the steps it promises are the tour's cards", FirstHour.cardIds().equals(FirstHour.cards(cold).stream().map(FirstHour.Card::id).toList()),
+                FirstHour.cardIds().toString());
+        List<String> faults = c.faults();
+        check("...and the start screen fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
+        picture(c, "start-screen-new", WINDOWS[0]);
+        // A save in the folder: the autosave of a city founded there, the window still with no city open.
+        quietly(() -> { cold.newGame(Founding.defaults()); cold.saveGame(GameFiles.AUTOSAVE_SLOT); return null; });
+        c.menu();
+        column = c.menuColumn();
+        check("an autosave in the folder, no city open: Continue, New city, " + FirstHour.MENU + ", Load a city, Continue the filled one with the focus: " + column,
+                column.size() > 4 && column.subList(0, 4).equals(List.of("Continue", "New city", FirstHour.MENU, "Load a city")) && c.menuFilled("Continue") && "Continue".equals(c.focusedButton()),
+                column + ", focus " + c.focusedButton());
+        check("..." + FirstHour.MENU + "'s words are \"" + FirstHour.MENU_NEW_UNDER + "\", New city has none, and there is no new player's button",
+                FirstHour.MENU_NEW_UNDER.equals(c.menuUnder(FirstHour.MENU)) && c.menuUnder("New city") == null && !c.hasButton(FirstHour.MENU_FIRST), c.menuUnder(FirstHour.MENU));
+        picture(c, "start-screen-saves", WINDOWS[0]);
+        // A save that cannot be read, and no autosave: a player who has been here, with nothing to continue.
+        java.nio.file.Files.delete(cold.getGameFiles().saveFile(GameFiles.AUTOSAVE_SLOT));
+        java.nio.file.Files.writeString(cold.getGameFiles().saveFile(3), "not a city");
+        c.menu();
+        column = c.menuColumn();
+        check("a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then " + FirstHour.MENU + ": " + column,
+                column.size() > 2 && column.subList(0, 2).equals(List.of("New city", FirstHour.MENU)) && !column.contains("Continue") && !column.contains(FirstHour.MENU_FIRST)
+                        && c.menuFilled("New city") && "New city".equals(c.focusedButton()), column + ", focus " + c.focusedButton());
+        // Pressed with no city open it opens the founding page (section 1 founds through it, into the tour); the menu again leaves that,
+        // so the next founding opens the opening policies as ever.
+        c.press(FirstHour.MENU);
+        check("...a press opens the founding page", c.screen().equals(FirstHourBench.foundingScreen()), c.screen());
+        c.menu();
+        quietly(() -> { c.found(Founding.defaults()); return null; });
+        check("...and the menu again leaves it: the next founding opens the opening policies, not the tour", c.screen().equals(FirstHourBench.popup()) && !c.tourUp(), c.screen());
         c.close();
-        for (double[] size : WINDOWS) {
+        // In a city: at the smaller of the two sizes, then at 1280 x 720; the larger only has more room (TOUR2: it paid for the folders).
+        {
+            double[] size = WINDOWS[0];
             String at = (int) size[0] + " x " + (int) size[1];
             Game g = game("menu");
             FirstHourBench b = bench(g, false, size);
             foundAndStart(b, Founding.defaults());
             b.menu();
-            check(at + ": in a city the main menu has the " + FirstHour.MENU + " button beside Send feedback", b.hasButton(FirstHour.MENU) && b.hasButton("Send feedback"));
-            List<String> faults = b.faults();
+            column = b.menuColumn();
+            int row = column.indexOf(FirstHour.MENU);
+            check(at + ": in a city " + FirstHour.MENU + " is a row of the column, under New city, the word alone, and nowhere else: " + column,
+                    row > 0 && column.get(row - 1).equals("New city") && b.menuUnder(FirstHour.MENU) == null && b.buttonCount(FirstHour.MENU) == 1
+                            && b.hasButton("Send feedback"), column.toString());
+            faults = b.faults();
             check(at + ": the menu with it fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
-            check(at + ": " + FirstHour.MENU + " stands inside the window, over no other button and no word, and on Send feedback's line", b.over(FirstHour.MENU).isEmpty()
-                    && b.over("Send feedback").isEmpty() && Math.abs(b.top(FirstHour.MENU) - b.top("Send feedback")) < 1, b.over(FirstHour.MENU) + " / " + b.over("Send feedback"));
+            {
+                // The city's column, one row longer, at 1280 x 720 with Record and Replay showing.
+                quietly(() -> { b.resize(MENU_LEAST[0], MENU_LEAST[1]); return null; });
+                b.until(10_000, () -> b.windowSize()[0] == MENU_LEAST[0] && b.windowSize()[1] == MENU_LEAST[1]);
+                List<String> least = b.menuColumn();
+                check("fixture: at " + (int) MENU_LEAST[0] + " x " + (int) MENU_LEAST[1] + " the city's column has Record and Replay: " + least,
+                        least.stream().anyMatch(w -> w.startsWith("Record this city")) && least.contains("Replay a recording"), least.toString());
+                faults = b.faults();
+                check("...and with the tutorial's row it fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
+                picture(b, "city-menu", MENU_LEAST);
+            }
             quietly(() -> { b.press(FirstHour.MENU); return null; });
-            check(at + ": a press closes the menu and starts the tour at its first stop, on Build's page", b.tourUp() && b.tourIndex() == 0 && b.screen().equals(FirstHourBench.buildScreen()),
+            check(at + ": a press closes the menu and starts the tour at its first card, on Build's page", b.tourUp() && b.tourIndex() == 0 && b.screen().equals(FirstHourBench.buildScreen()),
                     "up " + b.tourUp() + ", " + b.screen());
             b.close();
         }
@@ -1387,6 +2054,612 @@ public class FirstHourCheck {
     static String firstOff(List<String> a, List<String> b) {
         for (int i = 0; i < Math.min(a.size(), b.size()); i++) if (!a.get(i).equals(b.get(i))) return a.get(i) + " against " + b.get(i);
         return a.size() + " words against " + b.size();
+    }
+
+    /* ----- 8 ----- */
+
+    /** What carries across a change of screen (REV-TOUR2 delta 3): a key held down, whose repeats come after the change, and a double-click, whose second click does. */
+    enum Held {
+        ENTER("a held Enter", KeyCode.ENTER), ESC("a held Esc", KeyCode.ESCAPE), RIGHT("a held Right", KeyCode.RIGHT), DOUBLE("a double-click", null);
+        final String words;
+        final KeyCode key;
+        Held(String words, KeyCode key) { this.words = words; this.key = key; }
+    }
+
+    /** Every change of screen on the tutorial's path, in its order: the start screen's, the founding page's, the cards', the city menu's, and New city's. */
+    enum Change {
+        START("the start screen to the founding page"),
+        FOUND("the tutorial's founding page to its first card"),
+        CARD("a card to the next"),
+        SWITCH("automatic building's card drawn again by its switch"),
+        LAST("the last card to the city, its clock running"),
+        SKIP("a card to the city, the tour skipped"),
+        MENU("the city's menu to the first card"),
+        NEW_CITY("New city's founding page to the opening policies"),
+        POLICIES("the opening policies to the offer"),
+        TAKE("the offer to the first card"),
+        DECLINE("the offer to the city");
+        final String words;
+        Change(String words) { this.words = words; }
+    }
+
+    /**
+     * The pairs of the table no player's hands carry across, and why: the key is the change's other way, or does nothing where it
+     * would land. Every other pair of Change by Held, 28 of the 44, theFence() plays: 21 were red before the fence, the other 7 are
+     * INERT (the notes, Review 3).
+     */
+    static final Map<String, String> NOT_A_PAIR = Map.ofEntries(
+            Map.entry("START/ENTER", "Enter presses the start screen's button at its release, so nothing of it is down on the founding page"),
+            Map.entry("START/RIGHT", "Right does nothing on the founding page"),
+            Map.entry("FOUND/ESC", "Esc on the founding page is its way back"),
+            Map.entry("CARD/ESC", "Esc at a card is Skip tour: SKIP's"),
+            Map.entry("SWITCH/ENTER", "Enter at the card is Turn it on and Next: CARD's"),
+            Map.entry("SWITCH/ESC", "Esc at a card is Skip tour: SKIP's"),
+            Map.entry("SWITCH/RIGHT", "Right at a card is Next: CARD's"),
+            Map.entry("LAST/ESC", "Esc at the last card is Skip tour: SKIP's"),
+            Map.entry("SKIP/ENTER", "Enter at a card is its main button: CARD's and LAST's"),
+            Map.entry("SKIP/RIGHT", "Right at a card is Next: CARD's and LAST's"),
+            Map.entry("MENU/ESC", "Esc on the menu closes it"),
+            Map.entry("NEW_CITY/ESC", "Esc on the founding page is its way back"),
+            Map.entry("NEW_CITY/RIGHT", "Right does nothing on the opening policies"),
+            Map.entry("POLICIES/RIGHT", "Right does nothing on the offer"),
+            Map.entry("TAKE/ESC", "Esc on the offer is " + FirstHour.SKIP + ": DECLINE's"),
+            Map.entry("DECLINE/ENTER", "Enter on the offer is " + FirstHour.TAKE + ": TAKE's"));
+
+    /**
+     * The pairs played whose second half lands, at 1536 x 864, on nothing that takes it, so they are not red without the fence: where
+     * the second click lands. Each is played all the same, and the fence must hold it back, as for every pair.
+     */
+    static final Map<String, String> INERT = Map.of(
+            "FOUND/DOUBLE", "the tour's shade", "CARD/DOUBLE", "the tour's shade", "TAKE/DOUBLE", "the tour's shade",
+            "POLICIES/DOUBLE", "the offer's shade", "SKIP/DOUBLE", "the map", "DECLINE/DOUBLE", "the map",
+            "NEW_CITY/DOUBLE", "a row of the opening policies");
+
+    /** The pairs played, each once, in the order played. */
+    static final Set<String> PLAYED = new java.util.LinkedHashSet<>();
+
+    /**
+     * The pair played with the fence let down before its second half, its walk ending there: the mutation that shows each pair red
+     * before the fence. cbs.fence.down names the pairs ("CARD/ENTER,LAST/RIGHT"), or "all" for each in turn; null in the suite.
+     */
+    static String unfenced;
+
+    /** Whether the pair played unfenced went red. */
+    static boolean redUnfenced;
+
+    /** Thrown once the unfenced pair is played: its walk goes no further. */
+    static final class Unfenced extends RuntimeException {
+        Unfenced() { super(null, null, false, false); }
+    }
+
+    /** A window walking part of the tutorial's path, its pairs in order. */
+    interface Walk { void run() throws Exception; }
+
+    static final List<Walk> WALKS = List.of(FirstHourCheck::clicksWalk, FirstHourCheck::keysWalk, FirstHourCheck::newCityWalk);
+
+    /** Where a change's own control is in the scene, for its click: null where it is not on show. */
+    interface Target { double[] at(FirstHourBench b) throws Exception; }
+
+    /** What the window has once the change is made, and must: the founding page lit, the tour up on its card, the popup, the map. */
+    interface Ready { boolean now(FirstHourBench b) throws Exception; }
+
+    static Target button(String... words) {
+        return b -> {
+            for (String w : words) { double[] at = b.buttonAt(w); if (at != null) return at; }
+            return null;
+        };
+    }
+
+    static final String FOUND_IT = "Found the city", AS_IT_STANDS = "Start as it stands";
+    static final Target RING = b -> { double[] r = b.stand().ring(); return r == null ? null : new double[] {r[0] + r[2] / 2, r[1] + r[3] / 2}; };
+
+    /** A ring's box (x, y, width, height, as stand().ring() gives it) at nine points: its middle, its four sides 1 px in, on the line, and its four corners 2 px in. */
+    static double[][] ringPoints(double[] r) {
+        double x = r[0], y = r[1], w = r[2], h = r[3];
+        return new double[][] {{x + w / 2, y + h / 2}, {x + w / 2, y + 1}, {x + w / 2, y + h - 1}, {x + 1, y + h / 2}, {x + w - 1, y + h / 2},
+                {x + 2, y + 2}, {x + w - 2, y + 2}, {x + 2, y + h - 2}, {x + w - 2, y + h - 2}};
+    }
+    static final Ready LIT = b -> b.enabled(FOUND_IT);
+    static final Ready TOUR_ON = b -> b.tourUp() && !b.offerUp();
+    static final Ready POPUP_ON = b -> b.screen().equals(FirstHourBench.popup());
+    static final Ready AT_THE_MAP = b -> !b.tourUp() && b.screen().equals(FirstHourBench.mapScreen()) && !b.running();
+
+    /**
+     * The input fence (REV-TOUR2 delta 3): every change of screen on the tutorial's path against a held Enter, a held Esc, a held Right
+     * and a double-click, on three windows that walk the path. A pair is the change made by the input's first half (the key's press,
+     * where it is the change's own key; else the key pressed where it does nothing and held through a click on the change's button;
+     * the first click), then its second half on what came: the key's repeats and release, or the second click, a count of two at the
+     * same point, on what is there now. Nothing a stray press could change does (FirstHourBench.mark()). Where the change is the key's
+     * own, it is the change it should be: Enter takes the offer to the first card on Build, Esc skips a card or the offer onto the map,
+     * Enter at automatic building's card turns it on and Right leaves it off, no decision made (section 4's and 5's). With cbs.fence.down, each
+     * pair named is played again with the fence let down before its second half, and goes red.
+     */
+    static void theFence() throws Exception {
+        out.println("--- 8. the input fence: a key held or a double-click begun before a change of screen acts on nothing after it ---");
+        Map<String, Integer> walkOf = new java.util.LinkedHashMap<>();
+        for (int w = 0; w < WALKS.size(); w++) {
+            WALKS.get(w).run();
+            for (String key : PLAYED) walkOf.putIfAbsent(key, w);
+        }
+        // The table whole: each pair played once or said to be none, with why.
+        List<String> missing = new ArrayList<>();
+        for (Change ch : Change.values()) for (Held in : Held.values()) {
+            String key = ch.name() + "/" + in.name();
+            if (NOT_A_PAIR.containsKey(key)) out.println("    no pair: " + ch.words + ", " + in.words + ": " + NOT_A_PAIR.get(key));
+            else if (!PLAYED.contains(key)) missing.add(key);
+        }
+        check("the table is whole: every change by every input is played or is no pair, with why (" + PLAYED.size() + " played, " + NOT_A_PAIR.size() + " none)",
+                missing.isEmpty() && PLAYED.size() + NOT_A_PAIR.size() == Change.values().length * Held.values().length, missing.toString());
+        String down = System.getProperty("cbs.fence.down");
+        if (down == null) return;
+        out.println("(cbs.fence.down) each pair again, the fence let down before its second half:");
+        for (String key : walkOf.keySet()) {
+            if (!down.equals("all") && !List.of(down.split(",")).contains(key)) continue;
+            if (INERT.containsKey(key)) { out.println("    " + key + ": inert, its second click on " + INERT.get(key)); continue; }
+            PLAYED.clear();
+            unfenced = key;
+            redUnfenced = false;
+            try { WALKS.get(walkOf.get(key)).run(); } catch (Unfenced u) { }
+            check(key + ": red with the fence let down", redUnfenced);
+        }
+        unfenced = null;
+    }
+
+    /** The tutorial from the start screen by double-clicks and Enter, the switch, and Right off the last card. */
+    static void clicksWalk() throws Exception {
+        Game g = game("fence-clicks");
+        FirstHourBench b = bench(g, true, WINDOWS[0]);
+        try {
+            b.toMenu();
+            pair(b, Change.START, Held.DOUBLE, button(FirstHour.MENU_FIRST), LIT);
+            pair(b, Change.FOUND, Held.ENTER, null, TOUR_ON);
+            quietly(() -> { b.tourPress(FirstHour.NEXT); b.tourPress(FirstHour.NEXT); return null; });
+            pair(b, Change.SWITCH, Held.DOUBLE, FirstHourBench::switchAt, null);
+            quietly(b::tourSwitch);
+            // Enter at automatic building's card, the switch off, is its main button, Turn it on: on, and the borrow card up, the clock standing.
+            pair(b, Change.CARD, Held.ENTER, null, x -> g.getAutoBuilder().isOn() && x.tourIndex() == 3 && !x.running());
+            toLastCard(b, g);
+            quietly(() -> { b.clock(false, 0); return null; });
+            pair(b, Change.LAST, Held.RIGHT, null, null);
+        } finally { b.close(); }
+    }
+
+    /**
+     * Keys held through clicks: Esc through the start screen's button, Right through Found and the menu's Tutorial, Enter through it;
+     * Esc off a card, a double-click on Skip tour and on Tutorial over Build's panel; Enter off the last card over Build with an order
+     * pending.
+     */
+    static void keysWalk() throws Exception {
+        Game h = game("fence-keys");
+        FirstHourBench c = bench(h, true, WINDOWS[0]);
+        try {
+            c.toMenu();
+            pair(c, Change.START, Held.ESC, button(FirstHour.MENU_FIRST), LIT);
+            pair(c, Change.FOUND, Held.RIGHT, button(FOUND_IT), TOUR_ON);
+            pair(c, Change.SKIP, Held.ESC, null, AT_THE_MAP);
+            c.menu();
+            pair(c, Change.MENU, Held.RIGHT, button(FirstHour.MENU), null);
+            pair(c, Change.SKIP, Held.DOUBLE, button(FirstHour.SKIP_TOUR), null);
+            c.menu();
+            pair(c, Change.MENU, Held.ENTER, button(FirstHour.MENU), null);
+            quietly(() -> { c.tourPress(FirstHour.SKIP_TOUR); return null; });
+            quietly(() -> { c.openBuild(BuildAdvice.EDUCATION); return null; });
+            String kind = c.firstKind();
+            quietly(() -> { c.order(kind, 1); return null; });
+            c.menu();
+            pair(c, Change.MENU, Held.DOUBLE, button(FirstHour.MENU), null);
+            // Right at automatic building's card moves on to the borrow card and leaves it off, no decision made.
+            quietly(() -> { c.tourPress(FirstHour.NEXT); c.tourPress(FirstHour.NEXT); return null; });
+            int had = h.getDecisions().size();
+            pair(c, Change.CARD, Held.RIGHT, null, x -> x.tourIndex() == 3 && !h.getAutoBuilder().isOn() && h.getDecisions().size() == had);
+            toLastCard(c, h);
+            quietly(() -> { c.clock(false, 0); return null; });
+            pair(c, Change.LAST, Held.ENTER, null, null);
+        } finally { c.close(); }
+    }
+
+    /** Double-clicks on Found and Next, and on the last ring's Play; then New city, its opening policies and the offer, by every input. */
+    static void newCityWalk() throws Exception {
+        Game k = game("fence-new-city");
+        FirstHourBench d = bench(k, true, WINDOWS[0]);
+        try {
+            d.toMenu();
+            quietly(() -> { d.press(FirstHour.MENU_FIRST); return null; });
+            d.until(WAIT_MS, () -> LIT.now(d));
+            pair(d, Change.FOUND, Held.DOUBLE, button(FOUND_IT), TOUR_ON);
+            pair(d, Change.CARD, Held.DOUBLE, button(FirstHour.NEXT), null);
+            toLastCard(d, k);
+            quietly(() -> { d.clock(false, 0); d.mapKey(); return null; });
+            d.until(GOAL_BACK_MS, () -> FirstHour.PLAY_CONTROL.equals(d.stand().control()));
+            pair(d, Change.LAST, Held.DOUBLE, RING, null);
+            toFounding(d);
+            pair(d, Change.NEW_CITY, Held.ENTER, null, POPUP_ON);
+            pair(d, Change.POLICIES, Held.ENTER, null, null);
+            pair(d, Change.TAKE, Held.ENTER, null, x -> TOUR_ON.now(x) && x.tourIndex() == 0 && x.screen().equals(FirstHourBench.buildScreen()) && !x.running());
+            quietly(() -> { d.tourPress(FirstHour.SKIP_TOUR); d.found(Founding.defaults()); return null; });
+            pair(d, Change.POLICIES, Held.ESC, null, null);
+            pair(d, Change.DECLINE, Held.ESC, null, AT_THE_MAP);
+            quietly(() -> { d.found(Founding.defaults()); return null; });
+            pair(d, Change.POLICIES, Held.DOUBLE, button(FirstHour.DEFAULTS, AS_IT_STANDS), null);
+            pair(d, Change.TAKE, Held.DOUBLE, button(FirstHour.TAKE), null);
+            toOffer(d, true);
+            pair(d, Change.TAKE, Held.RIGHT, button(FirstHour.TAKE), null);
+            toOffer(d, true);
+            pair(d, Change.DECLINE, Held.RIGHT, button(FirstHour.SKIP), null);
+            toOffer(d, false);
+            pair(d, Change.DECLINE, Held.DOUBLE, button(FirstHour.SKIP), null);
+            toFounding(d);
+            pair(d, Change.NEW_CITY, Held.DOUBLE, button(FOUND_IT), POPUP_ON);
+        } finally { d.close(); }
+    }
+
+    /**
+     * One pair: the change made by the input's first half, then its second half on what came; the window as the change left it. Where a
+     * key is held through the change's click it changes nothing before it (a fixture, in the detail where it fails). The pair played
+     * unfenced (cbs.fence.down) has the fence let down before its second half, says whether it went red, and ends its walk; the others
+     * of its walk are played quietly.
+     */
+    static void pair(FirstHourBench b, Change change, Held in, Target target, Ready ready) throws Exception {
+        String key = change.name() + "/" + in.name(), label = change.words + ", " + in.words;
+        boolean down = key.equals(unfenced), quietPair = unfenced != null && !down;
+        if (NOT_A_PAIR.containsKey(key) || !PLAYED.add(key)) { check(label + ": the table plays it once, and it is a pair", false); return; }
+        String before = b.mark();
+        double[] at = target == null ? null : target.at(b);
+        if (target != null && at == null) { check(label + ": fixture: the change's control is on show", false, before); return; }
+        if (in.key != null) quietly(() -> { b.keyDown(in.key); return null; });
+        String quiet = target != null && in.key != null ? b.mark() : before;
+        if (target != null) quietly(() -> b.clickAt(at[0], at[1], 1));
+        if (ready != null) b.until(WAIT_MS, () -> ready.now(b));
+        String after = b.mark(), lands = at == null ? null : b.landsOn(at[0], at[1]);
+        boolean should = ready == null || ready.now(b);
+        int held = b.heldBack();
+        if (down) b.letFenceDown();
+        if (in == Held.DOUBLE) quietly(() -> b.clickAt(at[0], at[1], 2));
+        else quietly(() -> { b.keyRepeatsThenUp(in.key, HELD_PRESSES - 1); return null; });
+        String now = b.mark();
+        boolean made = !after.equals(before) && quiet.equals(before) && should, ok = made && now.equals(after);
+        String detail = (quiet.equals(before) ? "" : "the key changed the page before the click: " + quiet + "; ") + (after.equals(before) ? "no change made; " : should ? "" : "not the change it should be; ")
+                + "now " + now + ", against " + after + (lands == null ? "" : "; the second click on " + lands) + "; held back " + (b.heldBack() - held);
+        if (down) {
+            redUnfenced = made && !ok;
+            out.println("    " + key + (redUnfenced ? " red" : " not red") + ": " + detail);
+            throw new Unfenced();
+        }
+        // The fence held it: the window's own count of presses held back, so no control's guard of its own did.
+        boolean fenced = b.heldBack() > held;
+        if (!quietPair) check(label + ": " + (in == Held.DOUBLE ? "its second click" + (INERT.containsKey(key) ? ", on " + INERT.get(key) + "," : "") : "its repeats")
+                + " held back by the fence, acting on nothing the change brought", ok && fenced, detail);
+    }
+
+    /** The tour walked on to its last card, past automatic building's by I'll build it myself where it is off. */
+    static void toLastCard(FirstHourBench b, Game g) throws Exception {
+        while (b.tourUp() && b.tourIndex() < b.tourCount() - 1) {
+            int i = b.tourIndex();
+            String button = i == 2 && !g.getAutoBuilder().isOn() ? FirstHour.MYSELF : FirstHour.NEXT;
+            quietly(() -> { b.tourPress(button); return null; });
+            if (b.tourIndex() == i) break;
+        }
+    }
+
+    /* ----- 9 ----- */
+
+    /** A place the founding search finds on the real Earth. */
+    static final String PLACE = "Lon";
+
+    /** A key held down: pressed, its repeats, then let go. */
+    static void held(FirstHourBench b, KeyCode k) throws Exception {
+        b.keyDown(k);
+        b.keyRepeatsThenUp(k, HELD_PRESSES - 1);
+    }
+
+    /** The tutorial on its first card: through Found where the founding page is lit, else skipped and replayed from the menu. */
+    static void toFirstCard(FirstHourBench b) throws Exception {
+        if (LIT.now(b)) {
+            quietly(() -> { b.press(FOUND_IT); return null; });
+            b.until(WAIT_MS, () -> TOUR_ON.now(b));
+        }
+        if (TOUR_ON.now(b) && b.tourIndex() == 0) return;
+        if (b.tourUp()) quietly(() -> { b.tourPress(b.offerUp() ? FirstHour.SKIP : FirstHour.SKIP_TOUR); return null; });
+        b.menu();
+        quietly(() -> { b.press(FirstHour.MENU); return null; });
+        b.until(WAIT_MS, () -> TOUR_ON.now(b));
+    }
+
+    /** One window walked through each change no screen announces, and each button the window's account of the pointer could get wrong (REV-TOUR2 delta 4). */
+    static void theFenceReads() throws Exception {
+        out.println("--- 9. the fence reads the window: what a key or a click means, and what is down ---");
+        Game g = game("fence-reads");
+        FirstHourBench b = bench(g, true, WINDOWS[0]);
+        try {
+            // The founding search: Enter on a hit picks it and clears the search, after which Enter is Found's (finding 3).
+            b.toMenu();
+            quietly(() -> { b.press(FirstHour.MENU_FIRST); return null; });
+            b.until(WAIT_MS, () -> LIT.now(b));
+            int picks = b.placesPicked();
+            String page = b.screen();
+            b.searchFor(PLACE);
+            b.keyDown(KeyCode.ENTER);
+            b.until(WAIT_MS, b::readyToFound);
+            check("fixture: Enter on the founding search for \"" + PLACE + "\" picks its first hit, and the site is measured, Found ready",
+                    b.placesPicked() == picks + 1 && b.readyToFound() && b.screen().equals(page), "picked " + (b.placesPicked() - picks) + ", ready " + b.readyToFound());
+            int was = b.heldBack();
+            b.keyRepeatsThenUp(KeyCode.ENTER, HELD_PRESSES - 1);
+            check("Enter held on the founding search: its repeats, Enter now Found's, found no city: the founding page stands, the repeats held back by the fence",
+                    b.screen().equals(page) && !b.tourUp() && b.heldBack() > was, b.screen() + ", tour " + b.tourUp() + ", held back " + (b.heldBack() - was));
+            quietly(() -> { b.key(KeyCode.ENTER); return null; });
+            b.until(WAIT_MS, () -> TOUR_ON.now(b));
+            check("...and a fresh Enter founds it, into the first card", TOUR_ON.now(b) && b.tourIndex() == 0, "tour " + b.tourUp() + ", card " + b.tourIndex());
+
+            // Another button pressed while one pressed before the change is still down (finding 5).
+            toFirstCard(b);
+            double[] ring = RING.at(b);
+            if (ring == null) ring = new double[] {0, 0};
+            b.pressOnly(ring[0], ring[1], javafx.scene.input.MouseButton.PRIMARY);
+            check("fixture: a press in the first card's ring, its button held, moves on to the second card", b.tourIndex() == 1, "card " + b.tourIndex());
+            was = b.heldBack();
+            b.pressOnly(ring[0], ring[1], javafx.scene.input.MouseButton.SECONDARY, javafx.scene.input.MouseButton.PRIMARY);
+            check("a press of the other button while the first, pressed before the card changed, is still down is held back",
+                    b.heldBack() == was + 1 && b.tourIndex() == 1, "held back " + (b.heldBack() - was) + ", card " + b.tourIndex());
+            b.moveTo(ring[0], ring[1]);
+
+            // The last ring's layer goes in its own press: the release goes to it apart from the window (finding 1's and 2's).
+            toLastCard(b, g);
+            quietly(() -> { b.clock(false, 0); b.mapKey(); return null; });
+            b.until(GOAL_BACK_MS, () -> FirstHour.PLAY_CONTROL.equals(b.stand().control()));
+            double[] last = RING.at(b);
+            if (last == null) last = new double[] {0, 0};
+            // Every point of the ring's box lands in the tour's layer: its middle and its line on the layer, its corners on the shade's rounded edge (delta 7).
+            double[] box = b.stand().ring();
+            List<String> lands = new ArrayList<>();
+            if (box != null) for (double[] p : ringPoints(box)) lands.add(b.landsOn(p[0], p[1]));
+            check("every point of the last ring's box, its middle, its line and its corners, lands in the tour's layer: on the layer, or on its shade at the corners",
+                    lands.size() == 9 && lands.stream().allMatch(l -> l != null && l.startsWith(FirstHourBench.tourLayerId())), lands.toString());
+            // Only the ring's opening is the card's button: a click on its line or in its corners does nothing (delta 8).
+            int lastCard = b.tourIndex();
+            List<String> moved = new ArrayList<>();
+            double[][] points = box == null ? new double[0][] : ringPoints(box);
+            for (int i = 1; i < points.length; i++) {
+                double[] p = points[i];
+                b.clickAt(p[0], p[1], 1);
+                if (!b.tourUp() || b.tourIndex() != lastCard || b.running() || b.pressHeld()) moved.add((int) (p[0] - box[0]) + "," + (int) (p[1] - box[1]));
+            }
+            check("a click on the last ring's line or in its corners, at the eight points off its middle, leaves the card and the clock as they were",
+                    box != null && moved.isEmpty() && b.tourUp() && b.tourIndex() == lastCard, "moved at " + moved + ", card " + b.tourIndex() + " of " + lastCard);
+            b.clickAt(last[0], last[1], 1);
+            boolean held = b.pressHeld();
+            quietly(() -> { b.clock(false, 0); return null; });
+            String s0 = b.screen();
+            quietly(() -> { b.key(KeyCode.DIGIT1); return null; });
+            String s1 = b.screen();
+            quietly(() -> { b.key(KeyCode.DIGIT2); return null; });
+            String s2 = b.screen();
+            check("fixture: a click in the last card's ring ends the tour, and the rail's 1 opens its first page", !b.tourUp() && !s1.equals(s0), s0 + " -> " + s1);
+            check("the last ring's release, sent to its layer out of the window, lets the window's press go before the pointer moves: the clock draws the months",
+                    !held, "press held " + held);
+            check("after the last ring's layer went in its own press, no button counts as down: the next fresh key, 2, opens the rail's second page",
+                    !s2.equals(s1), s1 + " -> " + s2);
+            b.pressOnly(ring[0], ring[1], javafx.scene.input.MouseButton.PRIMARY);
+            String s3a = b.screen();
+            quietly(() -> { b.key(KeyCode.DIGIT3); return null; });
+            String s3 = b.screen();
+            b.moveTo(ring[0], ring[1]);
+            quietly(() -> { b.key(KeyCode.DIGIT4); return null; });
+            String s4 = b.screen();
+            check("fixture: a press whose release the window never hears, its button held, then the rail's 3 opens its third page", s3a.equals(s2) && !s3.equals(s2), s2 + " -> " + s3);
+            check("...and once the pointer moves with no button down, the next fresh key, 4, opens the rail's fourth page", !s4.equals(s3), s3 + " -> " + s4);
+
+            // Esc held on a popup or a sheet the screen's name does not change for (finding 4), the hand let go first, so nothing is down.
+            b.releaseAt(ring[0], ring[1], javafx.scene.input.MouseButton.PRIMARY);
+            b.toGround();
+            String ground = b.screen();
+            String[] popups = {"the borrow ticket", "the console's card"};
+            for (int i = 0; i < popups.length; i++) {
+                int which = i;
+                quietly(() -> { if (which == 0) b.openTicket(); else b.openConsoleCard("debt"); return null; });
+                boolean open = which == 0 ? b.ticketShowing() : b.consoleCardShowing();
+                check("fixture: " + popups[i] + " opens on the ground", open && b.screen().equals(ground), "open " + open + ", " + b.screen());
+                was = b.heldBack();
+                held(b, KeyCode.ESCAPE);
+                boolean still = which == 0 ? b.ticketShowing() : b.consoleCardShowing();
+                check("Esc held on " + popups[i] + ": it closes, and its repeats open no menu: the ground stands, the repeats held back",
+                        !still && b.screen().equals(ground) && b.heldBack() > was, "open " + still + ", " + b.screen() + ", held back " + (b.heldBack() - was));
+            }
+            quietly(() -> { b.openBuild(BuildAdvice.EDUCATION); b.openWide(); return null; });
+            String build = b.screen();
+            check("fixture: Build opened wide", !b.inPanel() && b.screen().equals(build), b.screen());
+            was = b.heldBack();
+            held(b, KeyCode.ESCAPE);
+            check("Esc held on the wide sheet: it folds into the panel, and its repeats step nothing up: Build stands in the panel, the repeats held back",
+                    b.inPanel() && b.screen().equals(build) && b.heldBack() > was, "panel " + b.inPanel() + ", " + b.screen() + ", held back " + (b.heldBack() - was));
+            theTwoRules(b, g);
+        } finally { b.close(); }
+    }
+
+    /* ----- 10 ----- */
+
+    /** The letter section 10 folds open and shut. */
+    static final String LETTER = "A letter to fold";
+
+    /** Section 10 on section 9's window, its city founded and its tour done (REV-TOUR2 delta 5: one fixture to a finding, each red on ce3ffed01). */
+    static void theTwoRules(FirstHourBench b, Game g) throws Exception {
+        out.println("--- 10. the fence's two rules: a held key acts once, a second click only where the first landed ---");
+        // 2. Build's category and its overview are one screen in one form: the first Esc steps up, its repeats close nothing.
+        quietly(() -> { b.openBuild(BuildAdvice.EDUCATION); return null; });
+        String build = b.screen();
+        check("fixture: Build opened on its Education category, in the panel", b.inPanel() && BuildAdvice.EDUCATION.equals(b.buildCategory()), b.buildCategory());
+        int was = b.heldBack();
+        held(b, KeyCode.ESCAPE);
+        check("Esc held on Build's category: it steps up to Build's overview once, Build stands in the panel, the repeats held back",
+                b.screen().equals(build) && b.inPanel() && !BuildAdvice.EDUCATION.equals(b.buildCategory()) && b.heldBack() > was,
+                b.screen() + ", panel " + b.inPanel() + ", " + b.buildCategory() + ", held back " + (b.heldBack() - was));
+
+        // 5. A popover takes the first Esc before the window's filters hear it (Window's dispatcher hands a key to its popups first).
+        quietly(() -> { b.openPopover(); return null; });
+        check("fixture: a popover opens over Build", b.popoverShowing());
+        was = b.heldBack();
+        held(b, KeyCode.ESCAPE);
+        check("Esc held on a popover: it closes, and its repeats close nothing behind it: Build stands in the panel, the repeats held back",
+                !b.popoverShowing() && b.screen().equals(build) && b.inPanel() && b.heldBack() > was,
+                "popover " + b.popoverShowing() + ", " + b.screen() + ", panel " + b.inPanel() + ", held back " + (b.heldBack() - was));
+
+        // 6. Three folds a double-click turns: the console's knob, the map key's head, a letter's head.
+        b.toGround();
+        double[] knob = b.knobAt();
+        check("fixture: the console's knob on the ground, unfolded", knob != null && !b.consoleFolded(), knob == null ? "none" : b.landsOn(knob[0], knob[1]) + " in " + b.pickedAt(knob[0], knob[1]));
+        if (knob != null) {
+            String before = b.mark();
+            was = b.heldBack();
+            b.clickAt(knob[0], knob[1], 1);
+            boolean folded = b.consoleFolded();
+            b.clickAt(knob[0], knob[1], 2);
+            check("a double-click on the console's knob folds it once: its second click unfolds nothing and lands on nothing under it, held back",
+                    folded && b.consoleFolded() && b.mark().equals(before) && b.heldBack() == was + 1,
+                    "folded " + folded + " then " + b.consoleFolded() + ", held back " + (b.heldBack() - was) + ", on " + b.landsOn(knob[0], knob[1]) + " in " + b.pickedAt(knob[0], knob[1]));
+            double[] again = b.knobAt();
+            if (b.consoleFolded() && again != null) b.clickAt(again[0], again[1], 1);
+        }
+        double[] key = b.legendHeadAt();
+        check("fixture: the map's key out on the ground", key != null && b.legendShown(), key == null ? "none" : b.landsOn(key[0], key[1]) + " in " + b.pickedAt(key[0], key[1]));
+        if (key != null) {
+            String before = b.mark();
+            was = b.heldBack();
+            b.clickAt(key[0], key[1], 1);
+            boolean folded = !b.legendShown();
+            b.clickAt(key[0], key[1], 2);
+            check("a double-click on the map key's head folds it once: its second click, on the map under it, held back",
+                    folded && !b.legendShown() && b.mark().equals(before) && b.heldBack() == was + 1,
+                    "folded " + folded + ", out " + b.legendShown() + ", held back " + (b.heldBack() - was) + ", on " + b.landsOn(key[0], key[1]) + " in " + b.pickedAt(key[0], key[1]));
+        }
+        Notice letter = new Notice("tour2-fence-letter", LETTER, List.of("A line to unfold."), g.getMonth());
+        double[] head = b.letterAt(letter);
+        check("fixture: a letter folded on the Letters tab", head != null && b.letterOpen().isEmpty());
+        if (head != null) {
+            was = b.heldBack();
+            b.clickAt(head[0], head[1], 1);
+            String open = b.letterOpen();
+            b.clickAt(head[0], head[1], 2);
+            check("a double-click on a letter's head unfolds it once: its second click, on the head drawn open, folds nothing, held back",
+                    letter.getKey().equals(open) && letter.getKey().equals(b.letterOpen()) && b.heldBack() == was + 1,
+                    "open " + open + " then " + b.letterOpen() + ", held back " + (b.heldBack() - was));
+        }
+
+        // 3. The land office's buy box: Enter goes down while a pick is priced, the quote lands, the repeats buy nothing.
+        b.toGround();
+        double owned = b.landOwned(), debt = b.cityDebt();
+        was = b.heldBack();
+        boolean pricing = b.pickLandEnterDown();
+        check("fixture: a block of an offer picked on the land office's map, Enter down while it is priced", pricing);
+        String office = b.screen();
+        b.until(WAIT_MS, b::quoteReady);
+        check("fixture: the price lands, the offer is read, and the buy box holds a quote Enter would act on", b.quoteReady());
+        b.keyRepeatsThenUp(KeyCode.ENTER, HELD_PRESSES - 1);
+        check("Enter held through the land office's pricing: its repeats, once the quote is in, buy nothing and borrow nothing, held back",
+                b.landOwned() == owned && b.cityDebt() == debt && b.screen().equals(office) && b.heldBack() > was,
+                "owned " + owned + " -> " + b.landOwned() + ", debt " + debt + " -> " + b.cityDebt() + ", " + office + " -> " + b.screen()
+                        + ", held back " + (b.heldBack() - was));
+
+        toFounding(b);
+        // 8. The search typed a key at a time: every character a KEY_TYPED, as a keyboard sends it.
+        b.listen();
+        b.searchFor(PLACE);
+        long typed = b.heard().stream().filter(h -> h.startsWith("KEY_TYPED")).count();
+        check("the bench types the founding search a key at a time: the window hears " + PLACE.length() + " characters typed, and the search holds them",
+                typed == PLACE.length() && PLACE.equals(b.searchWords()), typed + " typed, \"" + b.searchWords() + "\"");
+
+        b.clearSearch();
+        // 4. Random spot measures its spot; Enter down meanwhile; its repeats, once the spot qualifies, found nothing.
+        String page = b.screen();
+        was = b.heldBack();
+        boolean measuring = b.enterWhileMeasuring();
+        check("fixture: Random spot pressed, Enter down while it measures", measuring);
+        b.until(WAIT_MS, b::readyToFound);
+        check("fixture: the spot measured, Found ready", b.readyToFound());
+        b.keyRepeatsThenUp(KeyCode.ENTER, HELD_PRESSES - 1);
+        check("Enter held through Random spot's measuring: its repeats, once Found is ready, found no city: the founding page stands, held back",
+                b.screen().equals(page) && !b.tourUp() && b.heldBack() > was, b.screen() + ", tour " + b.tourUp() + ", held back " + (b.heldBack() - was));
+
+        // 8. Found the city's page goes in its own release: the scene hands the press to what the page hung from, so the click goes to the scene.
+        double[] found = POPUP_ON.now(b) ? null : b.buttonAt(FOUND_IT);
+        if (found != null) {
+            b.listen();
+            quietly(() -> { b.clickAt(found[0], found[1], 1); return null; });
+            b.until(WAIT_MS, () -> POPUP_ON.now(b));
+            List<String> heard = b.heard();
+            check("the bench sends a click as the scene does: Found the city clicked, its page gone with its release, the press goes to what the page "
+                    + "hung from, and the click to the scene", POPUP_ON.now(b) && heard.stream().filter(h -> h.startsWith("MOUSE_CLICKED")).toList()
+                    .equals(List.of("MOUSE_CLICKED the scene")), b.screen() + ", " + heard);
+        }
+
+        // 1. and 8. "+ 13 more" on the opening policies opens the rest of the sectors under the pointer.
+        double[] more = b.buttonMatching("\\+ \\d+ more");
+        check("fixture: the opening policies, \"+ more\" on show", POPUP_ON.now(b) && more != null, b.screen() + ", " + b.buttonsMatching(".*more.*|.*fewer.*"));
+        if (more != null) {
+            int staged = b.subsidiesStaged();
+            was = b.heldBack();
+            b.clickAt(more[0], more[1], 1);
+            String under = b.landsOn(more[0], more[1]);
+            check("fixture: \"+ more\" clicked opens the rest of the sectors, a sector's chip now under the pointer",
+                    under != null && under.startsWith("button ") && !under.matches("button (\\+ \\d+ more|fewer)"), under);
+            b.clickAt(more[0], more[1], 2);
+            check("a double-click on \"+ more\": its second click, on the sector's chip the first one showed, stages no subsidy, held back",
+                    b.subsidiesStaged() == staged && b.heldBack() == was + 1, "staged " + staged + " -> " + b.subsidiesStaged() + ", held back " + (b.heldBack() - was));
+            double[] other = b.buttonMatching(java.util.regex.Pattern.quote(g.getSectors().all().get(0).label()));
+            String there = other == null ? null : b.landsOn(other[0], other[1]);
+            check("fixture: another sector's chip on show, not the one under \"+ more\"", there != null && !there.equals(under), there);
+            if (there != null && under != null) {
+                b.pressOnly(more[0], more[1], javafx.scene.input.MouseButton.PRIMARY);
+                b.listen();
+                b.pressOnly(other[0], other[1], javafx.scene.input.MouseButton.SECONDARY, javafx.scene.input.MouseButton.PRIMARY);
+                List<String> heard = b.heard();
+                check("the bench sends a second button's press to the node the first press went to, as the scene does: " + under + ", not " + there,
+                        heard.contains("MOUSE_PRESSED " + under), String.valueOf(heard));
+                b.moveTo(more[0], more[1]);
+            }
+        }
+
+        // 7. Presses on the tour's shade, whose layer takes their releases before the shade could hear them.
+        quietly(() -> { b.key(KeyCode.ENTER); return null; });
+        toFirstCard(b);
+        double[] shade = b.shadeAt();
+        check("fixture: the tour's first card, a point of its shade off the card and the ring", TOUR_ON.now(b) && shade != null);
+        if (shade != null) {
+            int card = b.tourIndex();
+            for (int i = 0; i < HELD_PRESSES; i++) b.clickAt(shade[0], shade[1], 1);
+            check("presses on the tour's shade leave no filter on it: the window keeps none on a node once the button is up", b.shadeReleaseFilters() == 0 && b.tourIndex() == card,
+                    b.shadeReleaseFilters() + " release filters, card " + b.tourIndex());
+        }
+
+        // Delta 7: a release and a fresh press of the same button before the release's runLater; a node taken out and put back while pressed.
+        boolean stillDown = b.heldThroughQuickRepress();
+        check("a press, its release and a second press in one turn: the window still counts the second down when the release's runLater has run", stillDown);
+        List<String> went = b.pressPutBackRelease();
+        check("the bench sends a release as the scene does: a node taken out and put back after its press does not get the gesture back, the release goes to what it hung from",
+                went.equals(List.of("MOUSE_PRESSED bench-spot", "MOUSE_RELEASED bench-scratch")), went.toString());
+
+        // Delta 8: a layer that consumes every pointer event, as the tour's does, taken out in a press on it; the window hidden with a button down.
+        boolean takenHeld = b.heldAfterPressTakesItsLayer();
+        check("a press whose consuming layer goes in it is let go at its release, sent out of the window: no button counts as down after", !takenHeld);
+        int[] hidden = b.pressThenHidden();
+        check("the window hidden with a button down, as closing it does, lets the press go and takes its release filters off the pressed node",
+                hidden[0] > 0 && hidden[1] == 0 && hidden[2] == 0, hidden[0] + " filters while down, held " + hidden[1] + ", " + hidden[2] + " filters after");
+    }
+
+    /** The tour left (skipped, where it is up), the menu opened and New city pressed: the founding page, lit. */
+    static void toFounding(FirstHourBench b) throws Exception {
+        if (b.tourUp()) quietly(() -> { b.tourPress(b.offerUp() ? FirstHour.SKIP : FirstHour.SKIP_TOUR); return null; });
+        b.menu();
+        quietly(() -> { b.press("New city"); return null; });
+        b.until(WAIT_MS, () -> LIT.now(b));
+    }
+
+    /** A city founded through the popup's start, so the offer is up; the tour on show left first (skipped) where told. */
+    static void toOffer(FirstHourBench b, boolean leaveTour) throws Exception {
+        if (leaveTour && b.tourUp()) quietly(() -> { b.tourPress(FirstHour.SKIP_TOUR); return null; });
+        quietly(() -> {
+            b.found(Founding.defaults());
+            b.press(b.hasButton(FirstHour.DEFAULTS) ? FirstHour.DEFAULTS : AS_IT_STANDS);
+            return null;
+        });
     }
 
     /* ----- the fixtures ----- */

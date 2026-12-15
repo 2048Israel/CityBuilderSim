@@ -1,6 +1,6 @@
 # SectorState.java - 337 lines · 6 methods · 0 constants · model
 
-`ham/citybuildersim/SectorState.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SectorState.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > One sector, as a save carries it.
 > 

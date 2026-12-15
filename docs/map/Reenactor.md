@@ -1,6 +1,6 @@
-# Reenactor.java - 463 lines · 33 methods · 5 constants · interface
+# Reenactor.java - 466 lines · 33 methods · 5 constants · interface
 
-`ham/citybuildersim/ui/Reenactor.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Reenactor.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > Re-enacts one logged input event in the window (TR2, 2026-11-09): the mouse moved over the copy's real nodes, pressed,
 > dragged, released and clicked on them, the wheel turned over them, the keys pressed into the focused control - as events
@@ -14,7 +14,7 @@
 > top layer first, the last child first, invisible, disabled and mouse-transparent nodes and clipped-out points skipped) and
 > builds the events the scene's own handler would. Everything runs on the FX thread.
 
-**Uses:** [InputLog](InputLog.md) (32), [FollowRules](FollowRules.md) (3), [UserInterface](UserInterface.md) (2)
+**Uses:** [InputLog](InputLog.md) (33), [FollowRules](FollowRules.md) (3), [UserInterface](UserInterface.md) (2)
 
 **Used by (2):** [FollowBench](FollowBench.md), [UserInterface](UserInterface.md)
 
@@ -26,7 +26,7 @@
 | 296 | · the hover |
 | 337 | · the pick |
 | 402 | · the keys |
-| 431 | · the firing |
+| 434 | · the firing |
 
 ## Constants
 
@@ -59,7 +59,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 41 | 423 | **type** `final class Reenactor` | Re-enacts one logged input event in the window (TR2, 2026-11-09): the mouse moved over the copy's real nodes, pressed, dragged, released and clicked on them, the wheel turned over them, the keys pressed into the focus... |
+| 41 | 426 | **type** `final class Reenactor` | Re-enacts one logged input event in the window (TR2, 2026-11-09): the mouse moved over the copy's real nodes, pressed, dragged, released and clicked on them, the wheel turned over them, the keys pressed into the focus... |
 | 58 | 3 | `static { ... }` |  |
 | 83 | 3 | `Reenactor(UserInterface ui)` |  |
 | 88 | 3 | `boolean isFiring()` | Whether a synthesized event is being dispatched now: the window's key handler then lets the replay's own keys alone. |
@@ -105,18 +105,18 @@
 | 388 | 6 | `static boolean onDropNode(Node n)` | Whether the node, or any ancestor of it, is marked {@link FollowRules#DROP}. |
 | 395 | 6 | `private void relayout()` |  |
 
-### the keys (lines 402-430)
+### the keys (lines 402-433)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 404 | 20 | `private Verdict key(InputLog.Event e, String loggedScreen)` |  |
-| 426 | 4 | `private static Node target(Scene scene)` | Where a key goes: the focused control, or the scene's root where nothing has the focus (or the owner is one a redraw took out of the scene and no pulse has cleared yet). |
+| 404 | 23 | `private Verdict key(InputLog.Event e, String loggedScreen)` |  |
+| 429 | 4 | `private static Node target(Scene scene)` | Where a key goes: the focused control, or the scene's root where nothing has the focus (or the owner is one a redraw took out of the scene and no pulse has cleared yet). |
 
-### the firing (lines 431-463)
+### the firing (lines 434-466)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 434 | 10 | `private void fire(Node target, Event ev)` | Dispatches the event through the node's chain (the scene's filters and handlers included), counted as firing. |
-| 445 | 9 | `private static Method nodeSetter(String name)` |  |
-| 455 | 8 | `private static void setFlag(Method setter, Node n, boolean on)` |  |
+| 437 | 10 | `private void fire(Node target, Event ev)` | Dispatches the event through the node's chain (the scene's filters and handlers included), counted as firing. |
+| 448 | 9 | `private static Method nodeSetter(String name)` |  |
+| 458 | 8 | `private static void setFlag(Method setter, Node n, boolean on)` |  |
 
