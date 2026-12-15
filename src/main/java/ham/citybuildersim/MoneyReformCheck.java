@@ -193,6 +193,8 @@ public class MoneyReformCheck {
         reformSites();
         playtestSites();
         playtestWindow();
+        playtestWindowCents();
+        quotesInTheirOwnUnit();
         twinWindow();
         foreignAlone();
         modelGates();
@@ -459,6 +461,119 @@ public class MoneyReformCheck {
         double window = cb.getAdvancesToBank() - cb.getWindowDeferred();
         close("the window after the advance answers to the collateral it was lent under, not a hundredth of it",
                 watch.answersTo(window, under), under, MoneyAudit.CENT / 100);
+    }
+
+    /**
+     * The playtest's window audit reads every cent in founding money, in the unit its figures were read in (REV-CUR1 delta 12, 2: a
+     * write-off of ten cents flagged before a reform by a hundred and passed after it). Ten cents moved with no line, read at the audit
+     * and in a settle, and a settle ten cents past its collateral, each flag on both sides of the reform.
+     */
+    static void playtestWindowCents() {
+        out.println("\n--- the playtest's window audit flags ten cents moved or lent past on both sides of a reform ---");
+        Game g = new Game(GameFiles.scratch("money-reform-window-cents"));
+        PrintStream was = System.out;
+        System.setOut(new PrintStream(java.io.OutputStream.nullOutputStream()));
+        try {
+            g.run();
+        } finally {
+            System.setOut(was);
+        }
+        CentralBank cb = g.getCentralBank();
+        cb.setWindowCapacity(() -> 1e12);
+        cb.advanceToBank(5_000_000);
+        cb.startMonth();
+        LongPlaytest.WindowWatch watch = LongPlaytest.WindowWatch.on(g);
+        double[] government = new double[1];
+        g.getBank().setGovernmentCollateral(() -> government[0]);
+        for (boolean reformed : new boolean[] { false, true }) {
+            String side = reformed ? "after the reform: " : "before a reform: ";
+            if (reformed) assertTrue("fixture: the reform by a hundred goes through", g.reformCurrencyForTest(100));
+            double tenCents = LongPlaytest.founding(g, 10 * MoneyAudit.CENT);
+            // Collateral a thousand over the principal, so a step's own ten cents are all the audit reads.
+            government[0] = 1;
+            double perUnit = LongPlaytest.WindowWatch.cap(g.getBank());
+            government[0] = (cb.getAdvancesToBank() + LongPlaytest.founding(g, 1_000)) / perUnit;
+            double cap = LongPlaytest.WindowWatch.cap(g.getBank());
+            // Each step opens a month of its own, read clean: the probe's months never turn, so the last step's lines would read as drift.
+            cleanMonth(cb, watch);
+            assertTrue(side + "fixture: a month read clean flags no write-off and nothing lent past", perUnit > 0
+                    && !windowSays(g, LongPlaytest.WINDOW_WRITTEN_OFF) && !windowSays(g, LongPlaytest.WINDOW_LENT_PAST));
+            // Ten cents lent and the month's lines cleared: the principal moved with no line to show for it.
+            cb.advanceToBank(tenCents);
+            cb.startMonth();
+            assertTrue(side + "ten cents moved with no advance and no repayment flag at the audit", windowSays(g, LongPlaytest.WINDOW_WRITTEN_OFF));
+            cleanMonth(cb, watch);
+            cb.advanceToBank(tenCents);
+            cb.startMonth();
+            cb.settleWindow(cb.getAdvancesToBank());
+            assertTrue(side + "...and in the settle that reads them", windowSays(g, LongPlaytest.WINDOW_WRITTEN_OFF));
+            // A settle that lends ten cents past the collateral.
+            cleanMonth(cb, watch);
+            cb.settleWindow(cap + tenCents);
+            assertTrue(side + "fixture: the settle lends to ten cents past the collateral",
+                    Math.abs(cb.getAdvancesToBank() - cb.getWindowDeferred() - cap - tenCents) < tenCents / 1e3);
+            assertTrue(side + "a settle ten cents past its collateral flags", windowSays(g, LongPlaytest.WINDOW_LENT_PAST));
+        }
+    }
+
+    /** A month's lines cleared and the watch reading the window afresh, as a turned month leaves them. */
+    static void cleanMonth(CentralBank cb, LongPlaytest.WindowWatch watch) {
+        cb.startMonth();
+        watch.forget();
+    }
+
+    /** Whether the playtest's audit of the bank's funding says this of the city now. */
+    static boolean windowSays(Game g, String finding) {
+        LongPlaytest.findings.clear();
+        LongPlaytest.auditBankFunding(g);
+        boolean said = LongPlaytest.findings.containsKey(finding);
+        LongPlaytest.findings.clear();
+        return said;
+    }
+
+    /**
+     * A sale's proceeds round in its own money's unit, at any unit permitted (REV-CUR1 delta 12, 1): the city's at the city's cent, a
+     * foreign sale's at its founding unit's, where the model keeps it whatever the city's reforms. The trading town's quotes, a bill
+     * at home and a dollar note and bond abroad, against the same town's before a city-only reform to a unit of a thousand and of
+     * Denomination.MAX_UNIT; and a sum past a long's granules, which Math.round saturated. The bill's whole quote is compared at a
+     * thousand: at the largest unit its sizing stops a lot short on Game.solveForCash's absolute 1e-9 of money, which MKT1's
+     * proceeds dust replaces, so there its own proceeds are rounded at the city's cent instead.
+     */
+    static void quotesInTheirOwnUnit() {
+        out.println("\n--- a sale's proceeds round in its own money's unit, up to the largest unit ---");
+        // The town's months print to the debt check's sink, which its own main sets.
+        if (DebtMoneysCheck.quiet == null) DebtMoneysCheck.quiet = new PrintStream(java.io.OutputStream.nullOutputStream());
+        Game g = DebtMoneysCheck.town("money-reform-quotes", false);
+        double lot = g.fundingLot("Note"), ask = 1_000 * lot;
+        DebtQuote home = g.quoteTBill(ask, 6, lot), abroad = g.quoteForeign("Note", DebtMoneysCheck.USD_ASK, 6, 100),
+                bond = g.quoteForeign("Term", DebtMoneysCheck.USD_ASK, 10, 100);
+        assertTrue("fixture: the bill, the dollar note and the dollar bond each raise money",
+                home.cashReceived() > 0 && abroad.cashReceived() > 0 && bond.cashReceived() > 0);
+        double unit = 1;
+        for (double by : new double[] { 1e3, Denomination.MAX_UNIT / 1e3 }) {
+            assertTrue("fixture: a city-only reform by " + by + " goes through", g.reformCurrencyForTest(by));
+            unit *= by;
+            String at = String.format(java.util.Locale.ROOT, "at a unit of %.0e: ", unit);
+            DebtQuote abroadNow = g.quoteForeign("Note", DebtMoneysCheck.USD_ASK, 6, 100);
+            DebtQuote bondNow = g.quoteForeign("Term", DebtMoneysCheck.USD_ASK, 10, 100);
+            if (unit == 1e3) sameCash(at + "the bill raises what it raised before the reforms, in the new money",
+                    g.quoteTBill(ask / unit, 6, g.fundingLot("Note")).cashReceived() * unit, home.cashReceived());
+            sameCash(at + "the bill's proceeds, in the new money, round to the cash it booked before the reforms",
+                    g.cents(home.auction().proceeds() / unit) * unit, home.cashReceived());
+            sameCash(at + "...and the dollar note the same dollars, its cent its own money's",
+                    abroadNow.cashReceived(), abroad.cashReceived());
+            sameCash(at + "...and the dollar bond", bondNow.cashReceived(), bond.cashReceived());
+        }
+        double past = 1e16;
+        sameCash("a sum of more granules than a long holds rounds to itself, not to the long's end", Game.cents(past, 1), past);
+    }
+
+    /** Two sums of cash agree to a millionth of a millionth of their size; the line prints what parts them. */
+    static void sameCash(String label, double now, double before) {
+        double gap = now - before;
+        boolean ok = Math.abs(gap) <= 1e-12 * Math.abs(before);
+        if (!ok) fails++;
+        out.printf("%-72s %s  %.6g, %.3g from %.6g%n", label, ok ? "OK" : "FAIL", now, gap, before);
     }
 
     /**

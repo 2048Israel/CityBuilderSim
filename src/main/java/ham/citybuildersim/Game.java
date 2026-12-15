@@ -13598,8 +13598,25 @@ public class Game {
      * LongPlaytest seed 1, m1802).
      */
     double cents(double v) {
-        double per = CENTS_PER_UNIT * denomination.getUnit();
-        return Math.round(v * per) / per;
+        return cents(v, denomination.getUnit());
+    }
+
+    /**
+     * ...in a money whose unit is this. The nearest granule, as Math.round, and past 2^52 granules the figure itself, where every double is
+     * whole: a long's rounding saturated at 2^63 granules, and at the largest unit permitted (Denomination.MAX_UNIT) booked a foreign sale of
+     * 5,000 as 2,387 (REV-CUR1 delta 12).
+     */
+    static double cents(double v, double unit) {
+        double per = CENTS_PER_UNIT * unit, granules = v * per;
+        return (Math.abs(granules) >= 0x1p52 ? granules : Math.round(granules)) / per;
+    }
+
+    /**
+     * A foreign sale's proceeds to the cent, in its own money's unit: the model keeps a foreign figure in founding units whatever the city's
+     * reforms (MoneyReform), so a city-only reform leaves its cent where it was (REV-CUR1 delta 12).
+     */
+    static double foreignCents(double v) {
+        return cents(v, 1);
     }
 
     /**
@@ -14374,7 +14391,7 @@ public class Game {
                 YieldCurve world = selfPricedWorldCurve(code, face, duration, c ->
                         inMoney(new ShortTermTBill(face, duration, month, true), code));
                 double gross = face * world.factor(duration);
-                double received = cents(gross - issueCostIn(code, face));
+                double received = foreignCents(gross - issueCostIn(code, face));
                 yield new DebtQuote("Note", duration, requested, world.zero(duration), before,
                         face, received, 0, face - received, null, 0);
             }
@@ -14392,7 +14409,7 @@ public class Game {
                 double coupon = dollarCoupon(world, n);
                 double gross = face * world.pv(Auction.bulletPer100(coupon, n)) / 100;
                 double rate = new LongTermBond(face, n, month, coupon).getYieldToMaturity(gross);
-                double received = cents(gross - issueCostIn(code, face));
+                double received = foreignCents(gross - issueCostIn(code, face));
                 double monthly = (face * coupon) / 12;
                 yield new DebtQuote("Term", duration, requested, rate, before,
                         face, received, monthly,
