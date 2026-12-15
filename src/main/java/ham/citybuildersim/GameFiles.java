@@ -1082,14 +1082,16 @@ public final class GameFiles {
     /** A numbered slot's three files and direct history backup writes share its one persistent lock. */
     private Path writeLockFile(Path file) {
         Path target = SavePaths.canonical(file);
-        if (!SavePaths.canonical(savesDirectory()).equals(target.getParent())) return null;
+        Path saves = savesDirectory();
+        if (!saves.equals(target.getParent())) return null;
         String name = target.getFileName().toString();
         if (name.endsWith("-history.json.bak")) target = target.resolveSibling(name.substring(0, name.length() - 4));
         for (int slot = AUTOSAVE_SLOT; slot <= SLOT_COUNT; slot++) {
-            if (target.equals(SavePaths.canonical(saveFile(slot)))
-                    || target.equals(SavePaths.canonical(historyFile(slot)))
-                    || target.equals(SavePaths.canonical(mapFile(slot))))
-                return SavePaths.canonical(savesDirectory().resolve(stem(slot) + ".write.lock"));
+            String nativeStem = stem(slot);
+            if (target.equals(SavePaths.canonical(saves.resolve(nativeStem + ".json")))
+                    || target.equals(SavePaths.canonical(saves.resolve(nativeStem + "-history.json")))
+                    || target.equals(SavePaths.canonical(saves.resolve(nativeStem + "-map.bin"))))
+                return SavePaths.canonical(saves.resolve(nativeStem + ".write.lock"));
         }
         return null;
     }

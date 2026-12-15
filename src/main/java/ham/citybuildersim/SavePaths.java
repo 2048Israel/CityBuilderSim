@@ -15,28 +15,49 @@ final class SavePaths {
     static Path canonical(Path path) {
         Path absolute = path.toAbsolutePath();
         try {
-            try { return absolute.toRealPath(); }
-            catch (NoSuchFileException missing) { /* Resolve the real existing prefix component by component. */ }
-            Path resolved = absolute.getRoot().toRealPath();
+            boolean ordered = false;
+            for (Path component : absolute) {
+                String name = component.toString();
+                if (name.equals(".") || name.equals("..")) { ordered = true; break; }
+            }
+            if (!ordered) return nearestExisting(absolute);
+            Path resolved = absolute.getRoot();
             for (Path component : absolute) {
                 String name = component.toString();
                 if (name.equals(".")) continue;
                 if (name.equals("..")) {
+                    // Resolve a link before its following parent component, including an absent suffix.
+                    resolved = nearestExisting(resolved);
                     if (resolved.getParent() != null) resolved = resolved.getParent();
                     continue;
                 }
-                Path next = resolved.resolve(component);
-                try { resolved = next.toRealPath(); }
-                catch (NoSuchFileException missing) {
-                    // A dangling link or junction is not an ordinary missing suffix.
-                    try {
-                        Files.readAttributes(next, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-                        throw new IOException("The save path contains an unresolved link: " + next, missing);
-                    } catch (NoSuchFileException absent) { resolved = next; }
-                }
+                resolved = resolved.resolve(component);
             }
-            return resolved;
+            return nearestExisting(resolved);
         } catch (IOException failure) { throw new UncheckedIOException("Could not resolve the save path: " + path, failure); }
+    }
+
+    /** Resolve the nearest existing physical ancestor once, without replaying its whole drive-root prefix. */
+    private static Path nearestExisting(Path path) throws IOException {
+        Path ancestor = path;
+        var suffix = new java.util.ArrayDeque<Path>();
+        while (true) {
+            try {
+                Path physical = ancestor.toRealPath();
+                for (Path component : suffix) physical = physical.resolve(component);
+                return physical;
+            } catch (NoSuchFileException missing) {
+                // Only a failed NOFOLLOW stat proves absence; a dangling link/junction must still fail.
+                try { Files.readAttributes(ancestor, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS); }
+                catch (NoSuchFileException absent) {
+                    if (ancestor.getParent() == null) throw missing;
+                    suffix.addFirst(ancestor.getFileName());
+                    ancestor = ancestor.getParent();
+                    continue;
+                }
+                throw new IOException("The save path contains an unresolved link: " + ancestor, missing);
+            }
+        }
     }
 
     static Path within(Path root, Path path) throws IOException {

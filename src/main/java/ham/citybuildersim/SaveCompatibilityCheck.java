@@ -1907,12 +1907,30 @@ public final class SaveCompatibilityCheck {
     /** Exercise an actual linked app-data parent, including a live save whose entire target suffix is missing. */
     private static void r19PhysicalAliases(SaveWriter.Job early) throws Exception {
         for (boolean missing : List.of(false, true)) {
-            Path root = TempDirs.create("SAVE1-R19-real-save-alias"), real = Files.createDirectory(root.resolve("physical"));
+            Path root = TempDirs.create("SAVE1-R19-real-save-alias"), real = Files.createDirectories(root.resolve("physical-parent/physical"));
             Path alias = root.resolve("alias");
             if (!r19DirectoryAlias(alias, real)) {
                 System.out.println("SAVE1 R19 physical alias SKIP: this OS could not create a symbolic link or junction");
                 return;
             }
+            Path physicalRoot = real.toRealPath();
+            Path nested = Path.of("missing-parent", "missing-child", "new.json");
+            check("R19 missing nested target has the same physical spelling through its actual OS alias",
+                    SavePaths.canonical(alias.resolve(nested)).equals(physicalRoot.resolve(nested))
+                            && SavePaths.canonical(real.resolve(nested)).equals(physicalRoot.resolve(nested))
+                            && Files.notExists(real.resolve("missing-parent")));
+            Path physicalMarker = physicalRoot.getParent().resolve("parent-marker.txt"), lexicalMarker = root.resolve("parent-marker.txt");
+            Files.writeString(physicalMarker, "physical parent");
+            Files.writeString(lexicalMarker, "different lexical parent");
+            check("R19 an existing alias followed by dotdot selects its physical parent even when both spellings exist",
+                    !physicalMarker.toRealPath().equals(lexicalMarker.toRealPath())
+                            && SavePaths.canonical(alias.resolve("../parent-marker.txt")).equals(physicalMarker.toRealPath()));
+            check("R19 missing components and dotdot retain alias-before-parent order without creating the suffix",
+                    SavePaths.canonical(alias.resolve("../missing-parent/one/../two/new.json"))
+                            .equals(physicalRoot.getParent().resolve("missing-parent/two/new.json"))
+                            && SavePaths.canonical(alias.resolve("missing-parent/../missing-child/new.json"))
+                                    .equals(physicalRoot.resolve("missing-child/new.json"))
+                            && Files.notExists(physicalRoot.getParent().resolve("missing-parent")));
             Path actual = GameFiles.resolveDirectory("Linux", null, real.toString(), root.resolve("unused-home").toString());
             Path linked = GameFiles.resolveDirectory("Linux", null, alias.toString(), root.resolve("unused-home").toString());
             GameFiles physical = new GameFiles(actual, root.resolve("no-legacy"));
