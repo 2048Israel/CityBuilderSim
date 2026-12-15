@@ -537,3 +537,30 @@ below-cap offer and WEALTH refresh, and ReadPathCheck.
 - FundCheck, SaveFileCheck, InboxCheck, AlertsCheck, GovernmentPlayerCheck,
   GovernmentViewCheck, ReloadCheck on the box: green. His slot 2 on scratch:
   the letter above, the wealth letter and card "Owes 7.6 years".
+
+## REV-FWR1 delta 5 on dd58a6b01: FIX (2026-12-15 05:24), delta 6
+
+The three of delta 4 confirmed fixed. One sentence was wrong about when
+the money moves, and only it changes:
+
+- **The carry, as the next month treats it** (P1, `Inbox.repairedAtLoad()`):
+  the letter said the unpaid part would be raised next month by selling the
+  fund's shares and bonds. The month saved has already offered them
+  (Game's fund orders on the exchange and the bond market), and the
+  proceeds are in cash before the save; the next month's
+  `TreasuryFund.payTransfer()` pays min(toRaise, cash) and clears the carry
+  before it trades. Read against that order, the reviewer's words stand
+  as given: "We reduced the unpaid amount carried into next month from $X
+  to $Y. The fund will pay as much of that amount as its available cash
+  allows." Cut to nothing: "No unpaid amount carries over."
+- Nothing else moves: no payment, no save format, no other line.
+
+## Delta 6 checks
+
+- FundCheck pins the sentence: his letter carries it exactly, with the
+  figures the cut took (from hisCut[2] to hisCut[3], both above zero in his
+  city), and nothing of "next month by selling"; bought back and turned
+  carry both its sentences; a direct letter with the carry cut to nothing
+  (due $500k to $40k, what was paid) says "No unpaid amount carries over."
+  and nothing of a payment to come.
+- FundCheck, AlertsCheck, InboxCheck, SaveFileCheck and the rest of the pick (19 harnesses) on the box: green.
