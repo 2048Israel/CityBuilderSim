@@ -634,7 +634,7 @@ public class PolicyPagesCheck {
         List<String> wages = b.tileWords("Wages");
         String low = Formats.INSTANCE.pct(FloorView.NEVER_UNDER), high = Formats.INSTANCE.pct(FloorView.ALWAYS_OVER);
         check(state + ": the wage tile counts bands with surplus workers near minimum pay and explains all three ranges",
-                wages.contains(pinned + (pinned == 1 ? " wage band" : " wage bands") + " with surplus workers near minimum pay")
+                wages.contains(pinned + (pinned == 1 ? " wage band" : " wage bands") + " near minimum with excess labour")
                         && wages.contains("<" + low + "\nNever binds") && wages.contains(low + "–" + high + "\nOnly in surplus")
                         && wages.contains(">" + high + "\nEven in shortage"), wages.toString());
     }
@@ -1407,7 +1407,7 @@ public class PolicyPagesCheck {
      * Credit's two, the bank and its target at one value, take a row each in either order.
      */
     static void namesApart() throws Exception {
-        String[] words = {"Living alone ", "Market min. ", "Unskilled ", "Base pay ", "Average "};
+        String[] words = {"Expenses ", "Market min. ", "Unskilled ", "Base pay ", "Average "};
         double going = 22, max = 41 * 1.12;
         double[] picture = {22, FloorView.NEVER_UNDER * going, 20, going, 41}, young = {21.5, 19, 20, 21, 23}, spread = {5, 14, 23, 32, 41};
         List<int[]> every = orders(5);
@@ -1495,7 +1495,7 @@ public class PolicyPagesCheck {
         if (line != null) {
             double binds = FloorView.NEVER_UNDER * view.goingRate(), always = FloorView.ALWAYS_OVER * view.goingRate();
             check(city + ": the line's marks are one adult's cost (" + Money.moneyFull(view.costSum()) + "), where the floor starts to bind (" + Money.pct2(FloorView.NEVER_UNDER) + " of the going rate), the unskilled wage, the going rate and the average, each at its getter's value on the line's scale",
-                    markIs(line, "Living alone", view.costSum()) && markIs(line, "Market min.", binds) && markIs(line, "Unskilled", view.unskilledWage())
+                    markIs(line, "Expenses", view.costSum()) && markIs(line, "Market min.", binds) && markIs(line, "Unskilled", view.unskilledWage())
                             && markIs(line, "Base pay", view.goingRate()) && markIs(line, "Average", view.averageWage()) && line.marks().size() == 5,
                     line.marks().toString() + " scale " + line.min() + " to " + line.max() + " at " + line.width());
             List<String> apart = nameFaults(line.marks());

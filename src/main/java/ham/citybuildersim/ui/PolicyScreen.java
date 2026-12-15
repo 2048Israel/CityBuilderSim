@@ -1757,7 +1757,12 @@ final class PolicyScreen {
         // REV-WGB1: where the floor as set and the floor the month strikes from it print differently, the zone is next month's and says so.
         boolean dated = datesDiffer(view, view.floor(), view.heldNow());
         if (dated) zone = view.heldNowZone();
-        String binds = zone == null ? "" : " · " + (dated ? moneyFull(view.heldNow()) + FROM_NEXT_MONTH + " · " : "") + zoneName(zone);
+        String binds = zone == null ? "" : dated ? " · " + moneyFull(view.heldNow()) + FROM_NEXT_MONTH + " · " + zoneName(zone)
+                : switch (zone) {
+                    case NEVER -> " · Never binds";
+                    case GLUT -> " · Surplus only";
+                    case ALWAYS -> " · Even in shortage";
+                };
         List<Segment> zones = List.of(
                 new Segment(FloorView.NEVER_UNDER, Palette.CONTROL, false, null, null, ZONE_NEVER_WORDS, null),
                 new Segment(FloorView.ALWAYS_OVER - FloorView.NEVER_UNDER, Palette.HOVER, false, null, null, ZONE_GLUT_WORDS, null),
@@ -1768,8 +1773,8 @@ final class PolicyScreen {
         ticks.add(new Tick(FloorView.NEVER_UNDER, Palette.TEXT_MUTED, 1, null, ZONE_NEVER_WORDS));
         ticks.add(new Tick(FloorView.ALWAYS_OVER, Palette.TEXT_MUTED, 1, null, ZONE_ALWAYS_WORDS));
         return new Tile(WAGES, Icons.STAFF, WAGES, moneyFull(floor), dated ? "minimum wage set/month" : "minimum wage/month",
-                pct0(view.floorOverGoing()) + " of unskilled base pay " + moneyFull(view.goingRate()) + binds,
-                pinned + (pinned == 1 ? " wage band" : " wage bands") + " with surplus workers near minimum pay",
+                pct0(view.floorOverGoing()) + " of " + moneyFull(view.goingRate()) + " base pay" + binds,
+                pinned + (pinned == 1 ? " wage band" : " wage bands") + " near minimum with excess labour",
                 new Gauge(zones, FloorView.GAUGE_TOP, apartNames(ticks, FloorView.GAUGE_TOP), "<" + pct0(FloorView.NEVER_UNDER) + "\nNever binds",
                         pct0(FloorView.NEVER_UNDER) + "–" + pct0(FloorView.ALWAYS_OVER) + "\nOnly in surplus",
                         ">" + pct0(FloorView.ALWAYS_OVER) + "\nEven in shortage"), 0, null);
@@ -3746,7 +3751,7 @@ final class PolicyScreen {
 
     /** P22, the floor's (i). */
     static final String FLOOR_INFO = "The monthly minimum wage applies to public and private jobs. "
-            + "Base pay is the unskilled wage when labour supply matches demand. A higher minimum can raise pay and increase unemployment. "
+            + "Expenses are for one adult living alone. Base pay is the unskilled wage when labour supply matches demand. A higher minimum can raise pay and increase unemployment. "
             + "Wages adjust gradually, subject to the minimum each month.";
 
     /** P23, three forms (WG1): a band pinned with people spare AND paid the floor itself - the binding minimum wage. */
@@ -3830,7 +3835,7 @@ final class PolicyScreen {
 
     /** The gauge against the average wage, behind its (i). */
     static final String AVERAGE_INFO = "The Kaitz index compares the minimum wage with average pay. "
-            + "The shaded range excludes the lowest and highest tenths of countries with data. Markers show the extremes and Canada when available.";
+            + "The shaded range runs from the 10th to the 90th percentile of countries with data. Markers show the extremes and Canada when available.";
 
     /** The card of what a full-time floor job pays for, behind its (i). */
     static final String JOB_PAYS_INFO = "Take-home pay uses the set minimum wage and the lowest wage band’s deductions. "
@@ -4187,7 +4192,7 @@ final class PolicyScreen {
     Line wageLine(FloorView view, boolean moved) {
         double binds = FloorView.NEVER_UNDER * view.goingRate(), always = FloorView.ALWAYS_OVER * view.goingRate();
         List<Line.Mark> marks = new ArrayList<>();
-        marks.add(new Line.Mark(view.costSum(), Palette.TEXT_MUTED, "Living alone " + moneyFull(view.costSum())));
+        marks.add(new Line.Mark(view.costSum(), Palette.TEXT_MUTED, "Expenses " + moneyFull(view.costSum())));
         marks.add(new Line.Mark(binds, Palette.WARN, "Market min. " + moneyFull(binds)));
         marks.add(new Line.Mark(view.unskilledWage(), Palette.GOOD, "Unskilled " + moneyFull(view.unskilledWage())));
         marks.add(new Line.Mark(view.goingRate(), Palette.ACCENT_LIGHT, "Base pay " + moneyFull(view.goingRate())));
@@ -4552,7 +4557,7 @@ final class PolicyScreen {
             }
             if (!same) rows.add(Effect.of(raised ? "Below proposed minimum today" : "Workers paid less next month", 0, at.liftedNext(),
                             x -> x > 0 ? people(x) + " · " + FORMAT.pct(at.ofFilled(x)) : "0")
-                    .info(raised ? "Workers earning less today than next month’s proposed minimum wage. Some would earn more anyway."
+                    .info(raised ? "Workers earning less today than next month’s proposed minimum wage. Some may reach it without a policy change."
                             : "Workers who would earn less next month under the proposed setting than under the current one."));
             if (!same) rows.add(Effect.of("Their average pay next month", at.liftedPayToday(), at.liftedPayNext(), x -> Double.isNaN(x) ? "—" : moneyFull(x))
                     .delta(PolicyScreen::moneyMoveFull).info("Average pay today and next month under the proposal."));
@@ -4567,7 +4572,8 @@ final class PolicyScreen {
                     .delta(PolicyScreen::moneyMove).info("Total pay for current jobs next month under each setting."));
             rows.add(Effect.of("Monthly payroll in about a year", at.payrollNow(), at.payrollThen(), PolicyScreen::amount)
                     .delta(PolicyScreen::moneyMove).info("Estimated monthly payroll once wages reach their targets, at current employment."));
-            rows.add(Effect.of(falling ? "Other wages above the minimum" : "Wages above the minimum", 0, 0, x -> "unchanged"));
+            rows.add(Effect.of("Pay above both minimums", 0, 0, x -> "unchanged")
+                    .info("If pay next month exceeds both minimum wages, it is the same under either setting."));
             rows.add(Effect.of("Public payroll", payroll, PolicyPreview.cityPayrollAt(game, v), PolicyScreen::amount)
                     .delta(PolicyScreen::moneyMove).info("Monthly pay for education, healthcare and city-funded research jobs, adjusted for the change in target wages."));
             return rows;
