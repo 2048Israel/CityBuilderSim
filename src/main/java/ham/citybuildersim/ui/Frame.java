@@ -69,13 +69,17 @@ final class Frame {
                 game.setMinHeight(Region.USE_COMPUTED_SIZE);
                 return;
             }
-            var scale = javafx.beans.binding.Bindings.createDoubleBinding(() ->
+            var widthScale = javafx.beans.binding.Bindings.createDoubleBinding(() ->
                     game.getWidth() > window.getWidth() && window.getWidth() > 0
                             ? window.getWidth() / game.getWidth() : 1.0,
                     game.widthProperty(), window.widthProperty());
             game.minHeightProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(() ->
-                    scale.get() < 1 ? window.getHeight() / scale.get() : Region.USE_COMPUTED_SIZE,
-                    scale, window.heightProperty()));
+                    widthScale.get() < 1 ? window.getHeight() / widthScale.get() : Region.USE_COMPUTED_SIZE,
+                    widthScale, window.heightProperty()));
+            var scale = javafx.beans.binding.Bindings.createDoubleBinding(() ->
+                    game.getHeight() > window.getHeight() && window.getHeight() > 0
+                            ? Math.min(widthScale.get(), window.getHeight() / game.getHeight()) : widthScale.get(),
+                    widthScale, game.heightProperty(), window.heightProperty());
             game.scaleXProperty().bind(scale);
             game.scaleYProperty().bind(scale);
         });

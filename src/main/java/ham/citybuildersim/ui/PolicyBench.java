@@ -940,7 +940,7 @@ public final class PolicyBench {
     /** One row of YOUR TAXES: its tax ("together" for the first), the words under its name, the rate it reads, whether it is marked open, and whether its − and its + are on. */
     public record TaxRowView(String tax, String words, String reading, boolean open, boolean downOn, boolean upOn) { }
 
-    /** The rows of YOUR TAXES as drawn, top to bottom: Profit, Sales, Wage, Property, then the three together. */
+    /** The rows of YOUR TAXES as drawn, top to bottom: All three, Profit, Sales, Wage, Property. */
     public List<TaxRowView> yourTaxes() throws Exception {
         return FollowBench.fx(() -> {
             List<TaxRowView> out = new ArrayList<>();
@@ -1128,26 +1128,6 @@ public final class PolicyBench {
             return true;
         });
     }
-
-    /** The path of the icon beside these words: the first icon on the label itself (a chip's graphic) or in the nearest rows round it. */
-    public String iconBeside(String words) throws Exception {
-        return FollowBench.fx(() -> {
-            String[] at = {null};
-            walkPage(n -> {
-                if (at[0] != null || !(n instanceof Labeled l) || !words.equals(l.getText()) || !PagePictures.shown(n)) return;
-                Node up = l;
-                for (int i = 0; i < 4 && up != null && at[0] == null; i++, up = up.getParent()) {
-                    String[] found = {null};
-                    FrameBench.walk(up, m -> {
-                        if (found[0] == null && m instanceof javafx.scene.shape.SVGPath path && PagePictures.shown(m)) found[0] = path.getContent();
-                    });
-                    at[0] = found[0];
-                }
-            });
-            return at[0];
-        });
-    }
-
 
     /* ----- Wages and Credit (UX23): the lines and the sliders as the page draws them ----- */
 

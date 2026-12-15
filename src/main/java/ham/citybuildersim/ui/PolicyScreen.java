@@ -340,7 +340,7 @@ final class PolicyScreen {
             // ...the page itself in a scope of its own, so what its sections make shifts none of the frame's nodes.
             VBox page = Kept.scope("page", () -> {
                 VBox p = widePage();
-            if (TAXES.equals(policyArea) && ui.frame != null) ui.frame.fitWindowWhileShown(p);
+                if (TAXES.equals(policyArea) && ui.frame != null) ui.frame.fitWindowWhileShown(p);
                 // UX23, slice 18: Who pays and a promise's page dock beside the panel while it is the panel; any other page docks nothing, and leaves none docked.
                 String beside = dockedPage();
                 if (beside == null && ui.frame != null) ui.frame.dock.hide();
@@ -539,9 +539,8 @@ final class PolicyScreen {
                     + "will not let fail: what the city has promised, what it collects for it and what it costs.";
             case ZONING -> ZoningScreen.AREA_INFO;
             case RESEARCH -> ResearchScreen.AREA_INFO;
-            default -> "Each tax's own rate, and the moves off it by band and by sector. Profit, sales and wage tax "
-                    + "each move off a base of their own; property is charged on what things are worth rather "
-                    + "than on anything anybody earned.";
+            default -> "Set the city rate for each tax. All three changes profit, sales and wage tax by the same number "
+                    + "of percentage points. Select All three to set a single rate.";
         };
     }
 
@@ -1081,7 +1080,7 @@ final class PolicyScreen {
         return stagedTray(chips, budget, apply, discard, researchGrants ? ResearchScreen.TRAY_INFO : TRAY_INFO);
     }
 
-    /** One staged change as the tray lists it: its key, and "The wage rate 15.00% → 16.00%". */
+    /** One staged change as the tray lists it: its key, and "Wage tax 15.00% → 16.00%". */
     record TrayItem(String key, String words) { }
 
     /** Each staged change the tray lists, in the order moved (pure: the probe reads them). */
@@ -2467,7 +2466,7 @@ final class PolicyScreen {
     /** What is kept open on Taxes while the game runs (openLines): the optional single-rate control under All three. */
     static final String TOGETHER = "taxes:together";
 
-    /** The keys in a tax row's nodes' properties (the bench reads and presses by them): the row's tax, and on it the open mark, the words, the reading, the steps' sign and the door to who pays. */
+    /** The bench reads the tax, open mark, words, reading and door to Who pays. */
     static final String TAX_ROW_OF = "policy.tax.row", TAX_ROW_OPEN = "policy.tax.row.open", TAX_ROW_WORDS = "policy.tax.words",
             TAX_ROW_READING = "policy.tax.reading", TAX_ROW_BY = "policy.tax.by";
 
@@ -2537,9 +2536,11 @@ final class PolicyScreen {
         rows.getChildren().add(Kept.scope("other", () -> taxFold(OTHER_TAXES, OTHER_LABEL, null)));
         if (openLines.contains(OTHER_TAXES)) {
             rows.getChildren().add(Kept.scope("duties", () -> dutiesSection(live)));
-            VBox farm = Kept.scope("farmland", () -> farmlandCard(live));
+            VBox farm = Kept.scope("farmland", () -> farmlandRow(live));
             if (farm != null) rows.getChildren().add(farm);
         }
+        rows.getChildren().add(words("Select a tax name to see its estimate. Select All three to set one rate.",
+                Palette.SIZE_LABEL, Palette.TEXT_MUTED, " -fx-padding: 10 6 4 6;"));
     }
 
     /** THE TAKE (what the taxes took last month, and its share of a year's output), THE BUDGET (after every promise, PolicyPreview's) and OFF A PAYSLIP (what a wage loses to the wage tax and the premiums). */
@@ -2554,7 +2555,7 @@ final class PolicyScreen {
         if (live.getEiPremiumRate() > 0) premiums.add("EI " + pct2(live.getEiPremiumRate()));
         if (live.getHealthPremiumRate() > 0) premiums.add("health " + pct2(live.getHealthPremiumRate()));
         String slip = premiums.isEmpty() ? "Wage tax only. No premiums." : "Wage tax and " + String.join(", ", premiums);
-        return statRow(
+        return Kept.row(0,
                 Kept.scope("take", () -> stat("Monthly tax revenue", money(all), Palette.TEXT_HEAD, share)),
                 Kept.scope("budget", () -> stat("Monthly budget balance", signedTight(budget.before(), false), budget.before() < 0 ? Palette.BAD : Palette.GOOD, "After spending")),
                 Kept.scope("payslip", () -> stat("Payroll deductions", pct2(live.payslipShare(null)), Palette.TEXT_HEAD, slip)));
@@ -2595,8 +2596,8 @@ final class PolicyScreen {
 
     /** The revenue summary's note. */
     static final String TAKE_INFO = "The four taxes raised this amount last month. Sales tax is net of refunds. "
-            + "Property tax is an annual rate on assessed value. Select a tax name for its estimate, "
-            + "or By sector or By pay band to set individual rates.";
+            + "The percentage beside each amount is its share of that revenue. Property tax is an annual rate on "
+            + "assessed value. Select By sector or By pay band to set individual rates.";
 
     /** Which other taxes and which rate estimates the player left open. */
     static final String OTHER_TAXES = "taxes:other", OTHER_LABEL = "Fuel duty, port dues, capital gains and farmland";
@@ -2671,8 +2672,7 @@ final class PolicyScreen {
     String takeWords(int i, double[] booked, double[] shares) {
         if (Math.abs(booked[i]) < .0005) return "nothing last month";
         return money(booked[i]) + " a month" + ("Sales".equals(TAX_NAMES[i]) ? ", net" : "")
-                + (Double.isNaN(shares[i]) ? "" : " · " + pct0(shares[i]))
-                + ("Property".equals(TAX_NAMES[i]) ? " · annual rate" : "");
+                + (Double.isNaN(shares[i]) ? "" : " · " + pct0(shares[i]));
     }
 
     /** The city's lever appears both here and on Everyone. Both stage the same key, including
@@ -2682,7 +2682,8 @@ final class PolicyScreen {
         String key = (inside ? "everyone:" : "estimate:") + tax;
         boolean open = openLines.contains(key);
         boolean selected = !inside && WHO_PAYS_PAGE.equals(dockedPage()) && tax.equals(whoTax);
-        Label name = words(inside ? "Everyone" : tax + " tax", Palette.SIZE_SECTION, Palette.TEXT_HEAD);
+        String label = inside ? "Everyone" : tax + ("Property".equals(tax) ? " tax (annual)" : " tax");
+        Label name = words(label, Palette.SIZE_SECTION, Palette.TEXT_HEAD);
         Label paid = words(amount, Palette.SIZE_LABEL, Palette.TEXT_LABEL);
         paid.getProperties().put(TAX_ROW_WORDS, true);
         VBox title = taxName(Kept.column(2, name, paid));
@@ -2722,7 +2723,7 @@ final class PolicyScreen {
         button.setPrefWidth(width);
         button.setAlignment(Pos.CENTER_RIGHT);
         button.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.ACCENT)
-                + " -fx-background-color: transparent; -fx-padding: 6 0; -fx-cursor: hand;");
+            + " -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 6 0; -fx-cursor: hand;");
         Kept.give(button.onActionProperty(), e -> go.run());
         return button;
     }
@@ -2764,7 +2765,9 @@ final class PolicyScreen {
         notes.setStyle("-fx-padding: 6 8 12 8;");
         notes.getChildren().add(infoLine(sales ? "Sales tax is an estimate based on last month’s net payments."
                 : "Based on the latest accounts, before any change in behaviour.",
-                (sales ? SALES_SCALED + " " : "") + CAVEAT, true, Palette.SIZE_LABEL, Palette.TEXT_MUTED, docking ? DOCK_DIAL : PANEL_DIAL));
+                (sales ? SALES_SCALED + " " : "") + "This estimate assumes the same activity at the new rate. "
+                        + "Businesses and households may change how much they earn or spend.",
+                true, Palette.SIZE_LABEL, Palette.TEXT_MUTED, docking ? DOCK_DIAL : PANEL_DIAL));
         return notes;
     }
 
@@ -2901,7 +2904,7 @@ final class PolicyScreen {
 
     /** The together dial's lever: the income rate, the three's one number. */
     Lever togetherLever(TaxPolicy live) {
-        return new Lever(EVERY_TAX, "Income taxes, together", live.getIncomeTaxRate(), 0, TaxPolicy.MAX_INCOME_TAX,
+        return new Lever(EVERY_TAX, "All three", live.getIncomeTaxRate(), 0, TaxPolicy.MAX_INCOME_TAX,
                 STEP_INCOME, Money::pct2, live::setIncomeTaxRate);
     }
 
@@ -2947,7 +2950,7 @@ final class PolicyScreen {
     /** P5: every tax at once, its (i). */
     static final String EVERY_TAX_INFO = "The plus and minus buttons on All three change each rate by one step. "
             + "Use this slider to set a single rate instead. When the rates differ, the slider starts at the profit tax rate. "
-            + "Sector and pay band differences from the city rate remain in effect. " + PolicyScreen.PROPERTY_NOT;
+            + "Sectors and pay bands keep their differences from the city rate. Property tax has its own rate on assessed value.";
 
     /* ------------------------------ FUEL (0.7.103) ------------------------------ */
 
@@ -3082,10 +3085,7 @@ final class PolicyScreen {
         };
     }
 
-    /** P6. */
-    static final String PROPERTY_NOT = "Property is not on this dial: it is charged on value rather than on income, "
-            + "and this dial does not reach it.";
-
+    /** The common rate applied to each of the three taxes. */
     DoubleFunction<List<Effect>> everyTaxEffects(TaxPolicy live) {
         PolicyPreview.TaxTake now = PolicyPreview.taxTake(ui.game, live);
         return v -> {
@@ -3102,59 +3102,32 @@ final class PolicyScreen {
 
     /* ---------------------------- PROFIT, SALES, WAGE, PROPERTY ---------------------------- */
 
-    /** P8, the profit tax's head. */
-    static final String PROFIT_INFO = "Charged on what each sector earned before tax. A sector that lost money "
-            + "pays nothing, so this is the half of the city's revenue that falls "
-            + "exactly when the city needs it most.";
+    static final String PROFIT_INFO = "Sectors pay tax on profits. A sector that makes a loss pays no profit tax, "
+            + "so revenue can fall even when the rate stays the same.";
 
-    /** P4. */
-    static final String LOSS_INFO = "A sector that lost money paid no profit tax at all, which is why the "
-            + "first line falls in a bad month with nobody having touched a rate.";
+    static final String SALES_INFO = "Sectors charge sales tax on what they sell and deduct the tax they paid on purchases. "
+            + "This taxes the value each sector adds, so an assembler gets credit for the tax on parts.";
 
-    /** P10, the sales tax's head. */
-    static final String SALES_INFO = "Charged on VALUE ADDED - what a sector sells, less the tax it already "
-            + "paid on what it bought. A sector that only assembles somebody else's "
-            + "parts pays on the assembly, which is why this raises money from a "
-            + "chain without charging the same dollar twice.";
+    static final String WAGE_INFO = "Employers deduct wage tax from pay. Jobs are grouped into pay bands by the education they require.";
 
-    /** P12, the wage tax's head. */
-    static final String WAGE_INFO = "Taken off every payroll in the city before the household sees it. The "
-            + "jobs are grouped by the education they need, which is the only "
-            + "grouping the labour market itself uses.";
+    static final String PROPERTY_INFO = "Owners pay annual property tax on the assessed value of land and buildings "
+            + "even when they earn no income.";
 
-    /** P14, the property tax's head. */
-    static final String PROPERTY_INFO = "Charged on what land and buildings are assessed at, whether or not the "
-            + "owner earned anything. That is what makes it the steady half of the "
-            + "city's revenue and the unpopular half.";
+    static final String PROPERTY_STEP_INFO = "One step is 0.05 percentage points. The other taxes use 0.25 points. "
+            + "Raising a rate from 1% to 1.25% would increase the bill by a quarter.";
 
-    /** P15. */
-    static final String PROPERTY_STEP_INFO = "A twentieth of a point a step rather than the quarter the other three "
-            + "get, because the same step is a very different change: a quarter point "
-            + "on a rate of one is a quarter of the tax.";
+    static final String REFUND_INFO = "The city refunds the difference when tax credits on purchases exceed tax on sales. "
+            + "This can happen when a business builds a plant or adds to its inventory.";
 
-    /** P11. */
-    static final String REFUND_INFO = "\"In refund\" means a sector's credits on what it bought exceed the tax "
-            + "on what it sold, so the city owes it rather than the other way round. "
-            + "That is the mechanism working, not a fault - it happens to anybody "
-            + "building stock or plant faster than they are selling.";
+    static final String ROLL_INFO = "City power and water plants are exempt. Higher land prices can raise assessments "
+            + "and tax bills even if the rate stays the same.";
 
-    /** P16. */
-    static final String ROLL_INFO = "The power and water plants are the city's own and exempt. Raising what "
-            + "land sells for raises what every existing owner is assessed at, so the "
-            + "Land Office moves this line without anybody touching this rate.";
+    static final String SALES_SCALED = "The estimate scales each sector’s net payment in proportion to its rate. "
+            + "It is exact when all rates change in the same proportion. Otherwise credits may differ because "
+            + "suppliers charge their own rates.";
 
-    /** The sales tax's preview, scaled (the spec's D11, B6). */
-    static final String SALES_SCALED = "Scaled, not recomputed: each sector's net remittance moves by the ratio of its "
-            + "new rate to its old. Exact while every sector's sales rate moves together - a move of the sales base with "
-            + "no offset moved beside it - because its credits are what its suppliers charged it, at their own rates; "
-            + "an estimate when only some move.";
-
-    /** P7, a base rate's (i): what moves off it. */
-    static String baseInfo(String offsets) {
-        return offsets + " moves off this number, so this one dial moves every one of them "
-                + "at once - and only them: the other two income taxes have rates of their "
-                + "own. \"Every tax at once\", on the Everything page, sets all three.";
-    }
+    static final String BASE_INFO = "This changes the city rate for this tax alone. Sectors and pay bands keep "
+            + "their differences from the city rate. Use All three to change profit, sales and wage tax together.";
 
     /** The accepted inclusion dial: the fraction of a net gain, at the holder's wage-tax rate. */
     VBox gainsInclusionCard(TaxPolicy live) {
@@ -3171,11 +3144,11 @@ final class PolicyScreen {
     }
 
     /** P9, the offsets' note. */
-    static final String OFFSET_INFO = "The dial reads the rate a row pays; what it keeps is a move in POINTS off the "
-            + "city's rate, so a row at the city's rate follows it. A wage, profit or sales move is capped at "
-            + String.format("%.0f", TaxPolicy.MAX_OFFSET * 100) + " points either way, a property move at "
-            + String.format("%.0f", TaxPolicy.MAX_PROPERTY_TAX * 100) + ": the property rate itself is held between 0 and "
-            + String.format("%.0f", TaxPolicy.MAX_PROPERTY_TAX * 100) + "%. No rate goes under 0%.";
+    static final String OFFSET_INFO = "The dial shows the rate paid. The city keeps the difference in percentage points "
+            + "when the city rate changes. Reset removes that difference. The limit in either direction is "
+            + String.format("%.0f", TaxPolicy.MAX_OFFSET * 100) + " points for wage, profit and sales tax and "
+            + String.format("%.0f", TaxPolicy.MAX_PROPERTY_TAX * 100) + " for property tax. The property tax rate cannot exceed "
+            + String.format("%.0f", TaxPolicy.MAX_PROPERTY_TAX * 100) + "%. No rate can fall below 0%.";
 
     /** The lever of a tax's own rate (Profit, Sales, Wage, Property): its key, its ends and its step, and the city's setter - a row's stepper and Who pays' card stage through the same one. */
     Lever baseLever(String which, TaxPolicy live) {
@@ -3193,23 +3166,23 @@ final class PolicyScreen {
             case "Wage" -> live::setWageTaxRate;
             default -> live::setPropertyTaxRate;
         };
-        return new Lever(key, "The " + which.toLowerCase() + " rate", current, 0,
+        return new Lever(key, which + " tax", current, 0,
                 property ? TaxPolicy.MAX_PROPERTY_TAX : TaxPolicy.MAX_INCOME_TAX, property ? STEP_PROPERTY : STEP_INCOME, Money::pct2, apply);
     }
 
     /** How the tax applies, beside its estimate. */
     VBox cityNotes(String which, TaxPolicy live) {
         String status = switch (which) {
-            case "Profit" -> "Moves every sector's profit tax, and only those.";
-            case "Sales" -> "Moves every sector's sales tax, and only those.";
-            case "Wage" -> "Moves every band's wage tax, and only those.";
-            default -> "Billed " + String.format("%.4f%%", live.getMonthlyPropertyTaxRate() * 100)
-                    + " of assessed value a month, on land and buildings, earning or not.";
+            case "Profit" -> "The city rate applies to each sector’s taxable profit.";
+            case "Sales" -> "The city rate applies to each sector’s sales, with credit for tax paid on purchases.";
+            case "Wage" -> "The city rate applies to each pay band.";
+            default -> "The current monthly rate is " + String.format("%.4f%%", live.getMonthlyPropertyTaxRate() * 100)
+                    + " of the assessed value of land and buildings.";
         };
         String info = switch (which) {
-            case "Profit" -> PROFIT_INFO + " " + LOSS_INFO + " " + baseInfo("Every sector's profit tax");
-            case "Sales" -> SALES_INFO + " " + baseInfo("Every sector's sales tax");
-            case "Wage" -> WAGE_INFO + " " + baseInfo("Every band's wage tax");
+            case "Profit" -> PROFIT_INFO + " " + BASE_INFO;
+            case "Sales" -> SALES_INFO + " " + BASE_INFO;
+            case "Wage" -> WAGE_INFO + " " + BASE_INFO;
             default -> PROPERTY_INFO + " " + PROPERTY_STEP_INFO + " " + ROLL_INFO;
         };
         boolean sales = "Sales".equals(which);
@@ -3242,10 +3215,8 @@ final class PolicyScreen {
     }
 
     /** The bank's line (B5, D12). */
-    static final String BANK_INFO = "The commercial bank's profit is taxed at Retail's rate - a Commercial Bank is a "
-            + "commercial building - so Retail's offset moves it, and it has no dial of its own. It pays in arrears: "
-            + "the bill at the top of next month is struck on the month just closed, so this line is next month's, not "
-            + "the one last month booked.";
+    static final String BANK_INFO = "The commercial bank pays profit tax at Retail’s rate. Set it under Retail. "
+            + "The bank pays a month in arrears. This estimate shows next month’s bill on the profit just reported.";
 
     /** One payer of a tax: its row's key and lever (null: no dial - the bank), its name, what it paid last month, what it is taxed on in words ("on $2.98B"; a sector in refund, its credit against what it owes), its rate now and staged, its offset, a chip (null: none), and its line of the take at the city's dials and the staged ones. */
     record Payer(String key, Lever lever, String name, double paid, String base,
@@ -3306,7 +3277,7 @@ final class PolicyScreen {
                     Lever lever = ownLever(key, ZoningScreen.possessive(s.label()) + " profit tax", live.getProfitOffset(s), TaxPolicy.MAX_OFFSET,
                             TaxPolicy.MAX_INCOME_TAX, STEP_INCOME, staged.getProfitTaxRate(), v -> live.setProfitOffset(s, v));
                     out.add(new Payer(key, lever, s.label(), m.tax(),
-                            bearing > 0 ? "on " + money(bearing) : "made nothing to be taxed on",
+                            bearing > 0 ? "on " + money(bearing) : "no taxable profit",
                             live.effectiveProfitRate(s), staged.effectiveProfitRate(s), live.getProfitOffset(s), null,
                             now.profit(sk), then.profit(sk), percent, PolicyScreen::pointsOff));
                 }
@@ -3498,7 +3469,7 @@ final class PolicyScreen {
         double in = sales ? vat.totalPaidIn() : booked, back = sales ? vat.totalRefunded() : 0, net = sales ? vat.getTotalRemitted() : booked;
         String unit = "Wage".equals(tax) ? (paying == 1 ? "band" : "bands") : (paying == 1 ? "sector" : "sectors");
         // NET says no rate: the city's rate card stands over it (REV-TXS1-B-c: "a month at 15.00%" said its 15.00% again).
-        return statRow(
+        return Kept.row(0,
                 Kept.scope("paid", () -> stat("PAID", money(in), Palette.TEXT_HEAD, "by " + paying + " " + unit)),
                 Kept.scope("refunded", () -> stat("REFUNDED", back > 0 ? money(back) : "none", back > 0 ? Palette.WARN : Palette.TEXT_MUTED,
                         back > 0 ? "to " + refunded + " in credit" : "nothing refunded")),
@@ -3600,16 +3571,10 @@ final class PolicyScreen {
         };
     }
 
-    /** P17. */
-    static final String FARMLAND_INFO = "A field is worth what a developer would pay for it and grows what a "
-            + "farmer can grow on it. Tax the first and you lose the second, which is "
-            + "what happened to every market garden that was ever within a cart ride "
-            + "of a growing town. Relieving the land half is what real jurisdictions "
-            + "do; the cost is the tax you do not collect.";
+    static final String FARMLAND_INFO = "Relief reduces the share of farmland value subject to property tax. "
+            + "As land prices rise, it can keep farms profitable. The city gives up the tax shown below.";
 
-    /** P19. */
-    static final String FARMLAND_CAVEAT = "Exact against today's land price. What it actually decides is whether "
-            + "the next field is worth sinking, which shows up years later.";
+    static final String FARMLAND_CAVEAT = "The estimate uses today’s land price. It excludes future changes in farming.";
 
     /**
      * The one dial that decides whether the city keeps its fields (T15).
@@ -3624,23 +3589,26 @@ final class PolicyScreen {
      * dollars a month of tax the city is choosing not to collect, against the
      * fields it would otherwise lose.
      */
-    VBox farmlandCard(TaxPolicy live) {
+    VBox farmlandRow(TaxPolicy live) {
         Sector fields = ui.game.getSectors().byKey(Sectors.AGRICULTURE);
         if (fields == null) return null;
         double relief = live.getFarmlandRelief();
         double ground = ui.game.getEconomyManager().landValueOf(fields);
         Lever lever = farmlandLever(live);
-        Ladder ladder = ladderOf(lever).stepReads(PolicyScreen::stepWord);
-        DoubleFunction<List<Effect>> effects = farmlandEffects(live);
-        return dialIn(new DialCard(Icons.FARMS, Palette.MONEY, "FARMLAND, AND WHAT IT IS ASSESSED AT", FARMLAND_INFO,
-                pct0(relief) + " relieved", ground > 0 ? "The ground under the fields " + money(ground) + " at today's land price."
-                        : "Nothing under cultivation, so the dial costs nothing today. It decides "
-                          + "whether a field sunk now survives the city reaching it.",
-                null, ladder, staged("farmland", relief), effects, FARMLAND_CAVEAT, FARMLAND_CAVEAT + " " + CAVEAT, null));
+        VBox notes = taxNotes(lever.name(), FARMLAND_INFO, ground > 0
+                ? "Farmland at today’s land price is worth " + money(ground) + "."
+                : "No land is under cultivation. Relief costs nothing this month.", false);
+        notes.getChildren().add(muted(FARMLAND_CAVEAT));
+        String old = moved(staged(lever.key(), relief), relief, lever.step()) ? pct0(relief) : null;
+        VBox dial = inlineDial(lever, TAX_DIAL, old, Double.NaN, notes, farmlandEffects(live), null);
+        HBox row = Kept.row(6, taxName(muted("Current relief " + pct0(relief))), dial);
+        row.setAlignment(Pos.CENTER_LEFT);
+        notes.getChildren().add(1, row);
+        return notes;
     }
 
     Lever farmlandLever(TaxPolicy live) {
-        return new Lever("farmland", "Farmland relieved", live.getFarmlandRelief(), 0, 1, .05, PolicyScreen::pct0, live::setFarmlandRelief);
+        return new Lever("farmland", "Farmland tax relief", live.getFarmlandRelief(), 0, 1, .05, PolicyScreen::pct0, live::setFarmlandRelief);
     }
 
     /** The farmland relief's effects at any value of its thumb (pure: the probe reads them). */
