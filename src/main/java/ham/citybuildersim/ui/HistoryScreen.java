@@ -1078,7 +1078,7 @@ final class HistoryScreen implements TimeChart.Source {
         double contentH = scroller.getContent().getBoundsInLocal().getHeight();
         double viewH = scroller.getViewportBounds().getHeight();
         if (contentH <= viewH) return;
-        double y = scroller.getContent().sceneToLocal(target.localToScene(0, 0)).getY();
+        double y = Pieces.scrollY(scroller.getContent(), target, 0);
         scroller.setVvalue(Math.max(0, Math.min(1, (y - 6) / (contentH - viewH))));
     }
 
@@ -1477,7 +1477,7 @@ final class HistoryScreen implements TimeChart.Source {
         named.put(name, chip);
         Kept.give(chip.onMouseClickedProperty(), e -> {
             pressed = name;
-            pressedAt = chip.localToScene(0, 0).getY();
+            pressedAt = page == null ? Double.NaN : Pieces.scrollY(page, chip, 0);
             act.run();
         });
         return chip;
@@ -1534,7 +1534,7 @@ final class HistoryScreen implements TimeChart.Source {
             if (view == null || content == null) return;
             double span = content.getLayoutBounds().getHeight() - view.getHeight();
             if (span <= 1) return;
-            double drifted = node.localToScene(0, 0).getY() - wasAt;
+            double drifted = Pieces.scrollY(scroller, node, 0) - wasAt;
             if (Math.abs(drifted) < 0.5) return;
             scroller.setVvalue(Math.max(0, Math.min(1, scroller.getVvalue() + drifted / span)));
         });
@@ -3082,7 +3082,7 @@ final class HistoryScreen implements TimeChart.Source {
             named.put("fold:" + key, toggle);
             Kept.give(toggle.onMouseClickedProperty(), e -> {
                 pressed = "fold:" + key;
-                pressedAt = toggle.localToScene(0, 0).getY();
+                pressedAt = page == null ? Double.NaN : Pieces.scrollY(page, toggle, 0);
                 if (!folds.remove(key)) folds.add(key);
                 showHistoryMenu();
             });

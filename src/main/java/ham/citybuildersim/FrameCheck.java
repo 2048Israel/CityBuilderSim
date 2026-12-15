@@ -1019,7 +1019,8 @@ public class FrameCheck {
         b.key(KeyCode.ESCAPE);
         check("Esc steps up to the list (" + b.crumbs() + ")", List.of("Alerts").equals(b.crumbs()) && "panel".equals(b.mode()));
         b.pageButton(b.pageWords().stream().filter(s -> s.startsWith("Dismissed")).findFirst().orElse("Dismissed"));
-        check("...where the one put away is listed with when it is back (" + b.crumbs() + ")", b.pageWords().stream().anyMatch(s -> s.startsWith(crumbs.get(1))) && b.pageWords().stream().anyMatch(s -> s.contains("comes back")));
+        check("...where the one put away is listed with when it is back (" + b.crumbs() + ")", b.pageWords().stream().anyMatch(s -> s.startsWith(crumbs.get(1))) && b.pageWords().stream().anyMatch(s -> s.contains("The alert returns ")
+                && s.contains(CityCalendar.format(g.getMonth() + Alerts.RETURN_MONTHS))));
         b.key(KeyCode.ESCAPE);
         b.key(KeyCode.ESCAPE);
         check("...and Esc twice, the dismissed and then the list, puts the panel away (" + b.mode() + ")", "ground".equals(b.mode()));

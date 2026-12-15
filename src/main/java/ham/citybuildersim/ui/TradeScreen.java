@@ -145,7 +145,7 @@ final class TradeScreen {
      * and the kr" where the money is the Krona), the rest as they are. WHY (UX22's dry run, MoneyWordsCheck 2): VAULT is the page's
      * key as well, and as words it wrote "$" in every city.
      */
-    static String pageWords(String page) { return VAULT.equals(page) ? "The vault and the " + Money.ours() : page; }
+    static String pageWords(String page) { return VAULT.equals(page) ? Alerts.Page.vaultTab() : page; }
 
     /** ...and back: the page a strip's words name (the words themselves where none does). */
     static String pageOfWords(String words) {
@@ -463,15 +463,7 @@ final class TradeScreen {
 
     /** Scroll the page to a node on it (InfrastructureScreen's). */
     void scrollTo(Node target) {
-        if (body == null || target == null || body.getContent() == null) return;
-        double contentH = body.getContent().getBoundsInLocal().getHeight();
-        double viewH = body.getViewportBounds().getHeight();
-        if (contentH <= viewH) return;
-        javafx.geometry.Bounds at = target.localToScene(target.getBoundsInLocal());
-        javafx.geometry.Bounds top = body.getContent().localToScene(body.getContent().getBoundsInLocal());
-        if (at == null || top == null) return;
-        double y = at.getMinY() - top.getMinY() - 12;
-        body.setVvalue(Math.max(0, Math.min(1, y / (contentH - viewH))));
+        Pieces.scrollTo(body, target, 12);
     }
 
     /** The tab's (i): the landing's lead (the spec's L2), and what the Overview shows. */

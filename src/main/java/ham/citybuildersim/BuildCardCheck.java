@@ -2530,9 +2530,9 @@ public class BuildCardCheck {
             String words = gate == null ? "" : lenderWords(gate);
             out.println("      the card says: " + words);
             assertTrue("...in the lender's words, with what it lends, the payment and the cover against what it asks",
-                    words.startsWith("the lender would lend $") && words.contains(", a payment of $") && words.contains(" a month at the insured "
+                    words.startsWith("Mortgage · $") && words.contains(" · Monthly payment $") && words.contains(" · Insured rate "
                             + String.format("%.2f%%", refused.insured() * 100))
-                    && words.contains(String.format("covers it %.2f× - the lender asks %.2f×", refused.coverage(), refused.asks())));
+                    && words.contains(String.format("Debt service coverage %.2f× · Minimum %.2f×", refused.coverage(), refused.asks())));
             long before = g.getBuildingManager().getQuantity(house.getId()) + g.getBuildingManager().underConstructionByName("House");
             landlordsOrder(g, house, refused.cash(), refused.rent());
             String said = g.getLastInvestment(slot);
@@ -2554,7 +2554,7 @@ public class BuildCardCheck {
             words = gate == null ? "" : lenderWords(gate);
             out.println("      the card says: " + words);
             assertTrue("...in the lender's words: what it wants of its own and what it would put in",
-                    words.startsWith("the lender wants $") && words.contains(String.format(" of its own for the %.0f%% down payment, and it would put in $",
+                    words.startsWith("Required down payment · $") && words.contains(String.format(" (%.0f%%) · Available cash $",
                             (1 - Mortgage.MORTGAGE_MAX_LOAN_TO_COST) * 100)));
             landlordsOrder(g, house, shortOf.cash(), shortOf.rent());
             said = g.getLastInvestment(slot);
@@ -2991,6 +2991,26 @@ public class BuildCardCheck {
         int needed = 0, unneeded = 0, staffed = 0, unstaffed = 0, mine = 0, others = 0;
         for (BuildAdvice.Category c : BuildAdvice.categories()) {
             BuildTiles.Page p = tilesOf(g, c);
+            if (c.name().equals(BuildAdvice.ROADS)) {
+                var road = p.tile("Gravel Road");
+                var berth = p.tile("Bulk Berth");
+                assertTrue("Infrastructure names both tests even when all visible tiles pass",
+                        road != null && berth != null && road.figures().kind() == BuildCard.Kind.CITY
+                        && berth.figures().kind() == BuildCard.Kind.BERTHS
+                        && road.infrastructureTest().startsWith("Output ")
+                        && berth.infrastructureTest().startsWith("Staffing ")
+                        && berth.infrastructureTest().contains("99.5% of jobs, including arrivals"));
+                for (BuildTiles.Tile t : p.tiles()) {
+                    var f = t.figures();
+                    String tip = t.infrastructureTest();
+                    boolean output = f.kind() == BuildCard.Kind.CITY;
+                    boolean noJobs = !output && t.posts() == 0;
+                    assertTrue(t.name() + " names the filter it passes or fails: " + tip,
+                            output ? tip.contains("Output") && (!(f.built() > 0) || tip.contains(f.unit() >= .995 * f.built() ? "at least" : "below"))
+                            : noJobs ? t.staffed() && tip.equals("Staffing is not required.")
+                            : tip.startsWith("Staffing ") && tip.contains(f.staffableWithArrivals() >= .995 ? "at least" : "less than"));
+                }
+            }
             for (BuildTiles.Tile t : p.tiles()) {
                 BuildCard.Figures f = t.figures();
                 boolean posts = f.kind() == BuildCard.Kind.CITY ? !(f.built() > 0) || f.unit() >= .995 * f.built()

@@ -104,7 +104,7 @@ public final class FirstGoal {
     /* ===== THE WORDS (the card's and the tour's) ===== */
 
     /** The card's head while there is a region to pass. */
-    public static final String HEAD = "NEXT TO PASS";
+    public static final String HEAD = "GOAL";
 
     /** ...and past the top. */
     public static final String HEAD_TOP = "CITY REGIONS";
@@ -116,25 +116,26 @@ public final class FirstGoal {
 
     /** The card's name line: the region to pass, or past the top how many were passed. */
     public static String name(Goal g) {
-        return g.pastTheTop() ? "All " + g.of() + " passed" : g.next().name();
+        if (!g.pastTheTop()) return g.next().name();
+        return g.top() == null ? "With data · " + g.of() : "All " + g.of() + " are smaller.";
     }
 
     /** The card's figure line: the region's people, or past the top the largest region's name. */
     public static String figure(Goal g) {
         if (!g.pastTheTop()) return count(g.next().people()) + " people";
-        return g.top() == null ? "" : "largest " + g.top().name();
+        return g.top() == null ? "" : "Largest · " + g.top().name();
     }
 
     /** The card's foot: the city's own people, beside the bar. */
     public static String yours(Goal g) {
-        return "you " + count(g.people());
+        return "City " + count(g.people());
     }
 
-    /** The goal in a line: "Next to pass: Hobart at 60,001 people." */
+    /** The goal in a line: "Exceed the population of Hobart (60,001 people)." */
     public static String line(Goal g) {
-        if (g.pastTheTop()) return g.top() == null ? "" : "Every city region on the Rankings passed: the largest, " + g.top().name()
+        if (g.pastTheTop()) return g.top() == null ? "" : "Your city has more residents than any region in Rankings. The largest, " + g.top().name()
                 + ", has " + count(g.top().people()) + " people.";
-        return "Next to pass: " + g.next().name() + " at " + count(g.next().people()) + " people.";
+        return tourLine(g);
     }
 
     /**
@@ -143,25 +144,25 @@ public final class FirstGoal {
      */
     public static String tourLine(Goal g) {
         if (g.pastTheTop()) return null;
-        return "First town to beat: " + g.next().name() + ", with " + count(g.next().people()) + " people.";
+        return "Exceed the population of " + g.next().name() + " (" + count(g.next().people()) + " people).";
     }
 
     /** The card's hover: the region, its nation, the figure's year and mark, the city's people and what is left, and the click. */
     public static String tip(WorldMeasures wm, Goal g) {
         StringBuilder s = new StringBuilder();
         Rung r = g.pastTheTop() ? g.top() : g.next();
-        if (r == null) return "No city region on the Rankings has a figure for its people.";
+        if (r == null) return "No city region in Rankings has population data.";
         WorldMeasures.Place nation = r.place().nation() == null ? null : wm.place(r.place().nation());
         WorldMeasures.Mark mark = wm.marks().get(r.figure().mark());
         String of = r.name() + (nation == null ? "" : ", " + nation.name()) + ": " + count(r.people()) + " people in " + r.figure().year()
-                + (mark == null ? "" : " (" + mark.name() + ")") + ", on the Rankings' Real world " + wm.year() + " board.";
+                + (mark == null ? "" : " (" + mark.name() + ")") + ". Rankings · Real world " + wm.year();
         if (g.pastTheTop()) {
-            s.append("Your city has more people than every city region on the Rankings. The largest is ").append(of);
+            s.append("Your city has the largest population. Next largest · ").append(of);
         } else {
-            s.append(of).append("\nYour city: ").append(count(g.people())).append(" people, ").append(count(g.toGo())).append(" to go.");
-            s.append("\nPassed ").append(g.passed()).append(" of ").append(g.of()).append(" city regions; each one passed names the next.");
+            s.append(of).append("\nYour city · ").append(count(g.people())).append(" people\nAdditional residents needed · ").append(count(g.toGo()));
+            s.append("\nRegions with fewer residents · ").append(g.passed()).append(" of ").append(g.of());
         }
-        s.append("\nClick: Rankings, with ").append(r.name()).append(" open.");
+        s.append("\nSelect to view ").append(r.name()).append(" in Rankings.");
         return s.toString();
     }
 }

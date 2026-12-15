@@ -894,7 +894,8 @@ public class UserInterface extends Application {
            ===================================================================== */
         stageColumn.addEventHandler(javafx.scene.input.ScrollEvent.SCROLL, this::wheelToPage);
 
-        BorderPane root = new BorderPane();
+        BorderPane root = new CityPane();
+        StackPane.setAlignment(root, Pos.TOP_LEFT);
         // The stage, and deliberately DARKER than the strips around it (the
         // header, the rail and the construction tab; four, with the debt bar
         // along the foot, until 0.7.24).
@@ -2141,9 +2142,56 @@ public class UserInterface extends Application {
         return box;
     }
 
+    /**
+     * Leave room for a panel, the console and the map controls beside it. On short screens
+     * only the rail sets the height needed here. Keep scrolling within the actual height of
+     * a wide window. The tour and dialogs stay at scene size. Figures changing in the header
+     * must never change the map's scale.
+     */
+    private static final class CityPane extends BorderPane {
+        private final javafx.scene.transform.Scale fit = new javafx.scene.transform.Scale();
+
+        CityPane() {
+            setMinSize(0, 0);
+            getTransforms().add(fit);
+        }
+
+        @Override public void resize(double w, double h) {
+            boolean city = getLeft() != null && getLeft().isManaged();
+            double scale = 1;
+            if (city && w > 0 && h > 0) {
+                double rail = Math.ceil(getLeft().minHeight(-1)) + Palette.HEADER;
+                scale = Math.min(1, Math.min(w / 1280, h / rail));
+            }
+            fit.setX(scale);
+            fit.setY(scale);
+            super.resize(w / scale, h / scale);
+        }
+    }
+
+    /** When the order count or the treasury grows, fit the strip alone. Its minimum used
+     * to push both the clock and the right side of the map outside the scene (WRD1-A1). */
+    private static final class CityHeader extends HBox {
+        private final javafx.scene.transform.Scale fit = new javafx.scene.transform.Scale();
+
+        CityHeader() {
+            super(10);
+            setMinWidth(0);
+            getTransforms().add(fit);
+        }
+
+        @Override public void resize(double w, double h) {
+            double needed = Math.ceil(super.computeMinWidth(h));
+            double scale = w > 0 && w < needed ? w / needed : 1;
+            fit.setX(scale);
+            fit.setY(scale);
+            super.resize(w / scale, h / scale);
+        }
+    }
+
     /** The header's box, empty and styled: start() puts it across the window's top and KeptBench in a scene of its own. */
     static HBox headerBox() {
-        HBox box = new HBox(10);
+        HBox box = new CityHeader();
         box.setAlignment(Pos.CENTER_LEFT);
         box.setPrefHeight(Palette.HEADER);
         box.setMinHeight(Palette.HEADER);
@@ -5397,10 +5445,8 @@ public class UserInterface extends Application {
                 double tall = content.getBoundsInLocal().getHeight();
                 double view = scrollPane.getViewportBounds().getHeight();
                 if (tall <= view) return;
-                double base = content.localToScene(0, 0).getY();
-                double topY = first.localToScene(0, 0).getY() - base - 8;
-                double botY = last.localToScene(0, 0).getY() - base
-                        + last.getBoundsInLocal().getHeight() + 8;
+                double topY = Pieces.scrollY(content, first, 0) - 8;
+                double botY = Pieces.scrollY(content, last, last.getBoundsInLocal().getHeight()) + 8;
                 double want = Math.max(topY, botY - view);
                 scrollPane.setVvalue(Math.max(0, Math.min(1, want / (tall - view))));
             });
