@@ -108,6 +108,14 @@ public final class FundingBench {
         return placed[0];
     }
 
+    /** Build's page of `t`'s category with no card picked: its foot says what limits a build, and offers the best plot ("Buy the best: ...", BuildScreen.idle()). */
+    public void buildIdle(BuildingsTemplate t) throws Exception {
+        act(() -> {
+            ui.buildScreen.panel.picked = null;
+            ui.buildScreen.openCategory(BuildAdvice.categoryOf(t).name());
+        });
+    }
+
     /** The count typed on a building's card (BuildScreen.orderQty), as the player's stepper leaves it. */
     public void order(String name, long n) throws Exception { act(() -> ui.buildScreen.orderQty.put(name, n)); }
 
@@ -353,7 +361,12 @@ public final class FundingBench {
 
     /** The node pressed as the pointer presses it, the focus to it where it takes focus (else off any box); in KEYS an arrow then pressed and let go at the focus. */
     private void down(Node n, BorrowBench.Hold way) {
-        Event.fireEvent(n, FrameBench.mouse(n, MouseEvent.MOUSE_PRESSED, true));
+        if (way == BorrowBench.Hold.RIGHT) {   // the other button alone (REV-CUR1 delta 7, 1)
+            BorrowBench.handButton = javafx.scene.input.MouseButton.SECONDARY;
+            try { Event.fireEvent(n, BorrowBench.hand(n, MouseEvent.MOUSE_PRESSED, true)); } finally { BorrowBench.handButton = javafx.scene.input.MouseButton.PRIMARY; }
+        } else {
+            Event.fireEvent(n, FrameBench.mouse(n, MouseEvent.MOUSE_PRESSED, true));
+        }
         if (n.isFocusTraversable()) n.requestFocus();
         else root().requestFocus();
         if (way == BorrowBench.Hold.KEYS) {
@@ -374,7 +387,10 @@ public final class FundingBench {
      * it); an arrow pressed and let go mid-hold, then Space. Null where nothing answers, else the money's epoch at the press, once the reform
      * landed under the hand, and at the release.
      */
-    public int[] hold(BorrowBench.Hold way, Predicate<Node> which, Runnable reform) throws Exception {
+    public int[] hold(BorrowBench.Hold way, Predicate<Node> which, Runnable reform) throws Exception { return hold(way, which, reform, null); }
+
+    /** ...with `whileHeld` run on the FX thread as the hand is about to let go: what the page and the inbox say with the press still down. */
+    public int[] hold(BorrowBench.Hold way, Predicate<Node> which, Runnable reform, Runnable whileHeld) throws Exception {
         Node[] at = {null};
         List<Node> stood = new ArrayList<>();
         int from = fx(() -> {
@@ -392,7 +408,7 @@ public final class FundingBench {
         });
         int crossed = fx(() -> ui.game.moneyEpoch());   // the reform's, not the release's: a press that runs moves the epoch itself
         fx(() -> {
-            if (way != BorrowBench.Hold.MOUSE) {
+            if (way != BorrowBench.Hold.MOUSE && way != BorrowBench.Hold.RIGHT) {
                 ui.clockRunning = true;   // as it ran when the month's reform landed: Space stops it
                 key(javafx.scene.input.KeyEvent.KEY_PRESSED, javafx.scene.input.KeyCode.SPACE);
                 key(javafx.scene.input.KeyEvent.KEY_RELEASED, javafx.scene.input.KeyCode.SPACE);
@@ -402,7 +418,13 @@ public final class FundingBench {
         });
         settle();   // the hand lets go a moment after its other gestures: what they queued has run by then (Kept.off()'s marks)
         int to = fx(() -> {
-            BorrowBench.release(at[0], stood, true);   // where JavaFX sends it: the nearest node still on show, if the press's was taken off
+            if (whileHeld != null) whileHeld.run();
+            if (way == BorrowBench.Hold.RIGHT) BorrowBench.handButton = javafx.scene.input.MouseButton.SECONDARY;
+            try {
+                BorrowBench.release(at[0], stood, true);   // where JavaFX sends it: the nearest node still on show, if the press's was taken off
+            } finally {
+                BorrowBench.handButton = javafx.scene.input.MouseButton.PRIMARY;
+            }
             ui.clockRunning = false;
             return ui.game.moneyEpoch();
         });

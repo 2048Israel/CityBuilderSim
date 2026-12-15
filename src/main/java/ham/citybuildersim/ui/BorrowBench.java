@@ -281,10 +281,14 @@ public final class BorrowBench {
     /** A speed as the harness writes it, "50x". */
     public static String speed(double speed) { return (int) speed + "x"; }
 
-    private static javafx.scene.input.MouseEvent hand(Node n, javafx.event.EventType<javafx.scene.input.MouseEvent> type, boolean down) {
+    /** The button the hand presses: the primary, the other alone while a RIGHT hold is under way (REV-CUR1 delta 7, 1). */
+    static javafx.scene.input.MouseButton handButton = javafx.scene.input.MouseButton.PRIMARY;
+
+    static javafx.scene.input.MouseEvent hand(Node n, javafx.event.EventType<javafx.scene.input.MouseEvent> type, boolean down) {
         javafx.geometry.Bounds b = n.getLayoutBounds();
-        return new javafx.scene.input.MouseEvent(type, b.getCenterX(), b.getCenterY(), 0, 0, javafx.scene.input.MouseButton.PRIMARY, 1,
-                false, false, false, false, down, false, false, true, false, true, null);
+        boolean right = handButton == javafx.scene.input.MouseButton.SECONDARY;
+        return new javafx.scene.input.MouseEvent(type, b.getCenterX(), b.getCenterY(), 0, 0, handButton, 1,
+                false, false, false, false, down && !right, false, down && right, true, false, true, null);
     }
 
     /** Every node a surface's quote - and the ticket whole - is drawn on, as they stand. */
@@ -575,9 +579,13 @@ public final class BorrowBench {
      * How a held press crosses its reform (REV-CUR1 delta 5): the mouse alone; Space pressed and let go with the hand still down, the clock
      * stopped and the page drawn again under it; and an arrow pressed and let go mid-hold, its press taken by the clock's speed and its
      * release on the focus, then Space. SECOND (delta 6, 1): Space, then the other button pressed, let go and clicked with the first
-     * still down.
+     * still down. RIGHT (REV-CUR1 delta 7, 1): the other button alone, pressed and held across the reform, let go and clicked after it.
      */
-    public enum Hold { MOUSE, SPACE, KEYS, SECOND }
+    public enum Hold {
+        MOUSE, SPACE, KEYS, SECOND, RIGHT;
+        /** The ways a press of the hand's own button crosses a reform: RIGHT is swept apart, on what hears the other button. */
+        public static final List<Hold> CROSSING = List.of(MOUSE, SPACE, KEYS, SECOND);
+    }
 
     private Hold holding = Hold.MOUSE;
     private Runnable reformNow, between;
@@ -618,7 +626,8 @@ public final class BorrowBench {
             if (at[0] != null) {
                 holdingDown = at[0];
                 holds[0] = holdsClock(at[0]);
-                down(at[0]);
+                if (holding == Hold.RIGHT) handButton = javafx.scene.input.MouseButton.SECONDARY;
+                try { down(at[0]); } finally { handButton = javafx.scene.input.MouseButton.PRIMARY; }
                 stood.addAll(stoodIn(at[0]));
             }
             return ui.game.moneyEpoch();
@@ -628,7 +637,8 @@ public final class BorrowBench {
         // The hand lets go a moment after its other gestures, not in the same turn: what they queued has run by then (Kept.off()'s marks).
         act(() -> beforeRelease(at[0], stood));
         int to = fx(() -> {
-            release(at[0], stood, true);
+            if (holding == Hold.RIGHT) handButton = javafx.scene.input.MouseButton.SECONDARY;
+            try { release(at[0], stood, true); } finally { handButton = javafx.scene.input.MouseButton.PRIMARY; }
             ui.clockRunning = false;
             return ui.game.moneyEpoch();
         });
@@ -679,11 +689,11 @@ public final class BorrowBench {
     }
 
     /**
-     * Just before the release, the hand still down: MOUSE stops the clock; SPACE, KEYS and SECOND press and let go Space at the focus (the
+     * Just before the release, the hand still down: MOUSE and RIGHT stop the clock; SPACE, KEYS and SECOND press and let go Space at the focus (the
      * clock stops, the page is drawn again under the hand); SECOND then clicks the other button on what was pressed.
      */
     private void beforeRelease(Node at, List<Node> stood) {
-        if (holding == Hold.MOUSE) {
+        if (holding == Hold.MOUSE || holding == Hold.RIGHT) {
             ui.clockRunning = false;
             return;
         }
@@ -976,6 +986,64 @@ public final class BorrowBench {
         return n -> n instanceof Button b && b.getText() != null && b.getText().startsWith(start) && !b.isDisabled();
     }
 
+    /**
+     * `moves` run by an action fired on the window's page, as a key fires a button (REV-CUR1 delta 7): what the watch set down for it
+     * (Kept.ungated()), what it had seen before cleared first.
+     */
+    public List<String> watched(Runnable moves) throws Exception {
+        List<String> seen = fx(() -> {
+            Kept.ungated();
+            Node root = scene();
+            javafx.event.EventHandler<javafx.event.ActionEvent> run = e -> moves.run();
+            root.addEventHandler(javafx.event.ActionEvent.ACTION, run);
+            try {
+                javafx.event.Event.fireEvent(root, new javafx.event.ActionEvent());
+            } finally {
+                root.removeEventHandler(javafx.event.ActionEvent.ACTION, run);
+            }
+            return Kept.ungated();
+        });
+        settle();
+        return seen;
+    }
+
+    /**
+     * The fund's page on show, wide, and drawn with the clock stopped (a month a figure can follow), then a month run and the page drawn again,
+     * the reform the harness armed landing in it (REV-CUR1 delta 7, 12), read in the same turn, before any count ticks: whether the
+     * worth's words differ across the month, whether the worth before it is on show (a count from the old figure starts there), and
+     * whether the worth now is.
+     */
+    public boolean[] fundWorthAcrossMonth() throws Exception {
+        act(() -> {
+            ui.clockRunning = false;
+            ui.financesScreen.open(FundScreen.AREA, null, null);
+            ui.frame.widen(true);   // the worth's own figure, the one that counts up, is the wide page's
+            ui.redraw();
+        });
+        frame.arrive();
+        settle();
+        return fx(() -> {
+            String before = FundScreen.d(ui.game, ui.game.fundValue());
+            ui.game.simulateMonths(1);
+            ui.redraw();
+            String now = FundScreen.d(ui.game, ui.game.fundValue());
+            java.util.Set<String> shown = new java.util.HashSet<>();
+            FrameBench.walk(scene(), n -> { if (n instanceof Labeled l && l.getText() != null) shown.add(l.getText()); });
+            return new boolean[] { !before.equals(now), shown.contains(before), shown.contains(now) };
+        });
+    }
+
+    /** The policy rate staged on the central bank's dials, a step up, beside whatever else is staged (REV-CUR1 delta 7, 11). */
+    public void stagePolicyRate() throws Exception {
+        act(() -> {
+            ui.policyScreen.stage("policy", ui.game.getDebtManager().getPolicyRate() + .0025);
+            ui.redraw();
+        });
+    }
+
+    /** Whether Policy holds `key` staged. */
+    public boolean staged(String key) throws Exception { return fx(() -> ui.policyScreen.isStaged(key)); }
+
     /* ----- a press whose release was lost, and a box edited across a reform (REV-CUR1 delta 6, 2 and 3) ----- */
 
     private static boolean quarter(Node n) { return n instanceof Labeled l && "a quarter".equals(l.getText()) && n.getOnMouseClicked() != null; }
@@ -985,7 +1053,10 @@ public final class BorrowBench {
      * `focusLeaves`, the window's focus gone mid-press and back, the release never heard at all - then "a quarter" chosen and Buy back
      * pressed again: a real click, or, where the focus left, its action fired as a key fires it. Whether each was on show.
      */
-    public boolean buyBackAfterLostRelease(ham.citybuildersim.Debt line, boolean focusLeaves) throws Exception {
+    public boolean buyBackAfterLostRelease(ham.citybuildersim.Debt line, boolean focusLeaves) throws Exception { return buyBackAfterLostRelease(line, focusLeaves, focusLeaves); }
+
+    /** ...Buy back pressed again by a real click, or, where `fired`, its action fired as a key fires it (REV-CUR1 delta 7, 3: the focus kept, the release lost). */
+    public boolean buyBackAfterLostRelease(ham.citybuildersim.Debt line, boolean focusLeaves, boolean fired) throws Exception {
         bookBuyback(line);
         boolean pressed = fx(() -> {
             Node n = first(this::book, BorrowBench::buyBack);
@@ -1006,7 +1077,7 @@ public final class BorrowBench {
         boolean again = fx(() -> {
             Node n = first(this::book, BorrowBench::buyBack);
             if (n == null) return false;
-            if (focusLeaves) {
+            if (fired) {
                 ((Button) n).fire();
             } else {
                 javafx.event.Event.fireEvent(n, hand(n, javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));

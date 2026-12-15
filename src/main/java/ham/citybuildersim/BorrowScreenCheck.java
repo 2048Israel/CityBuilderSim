@@ -788,7 +788,57 @@ public class BorrowScreenCheck {
         pressSweep();
         out.println("--- 16. a draft left across a reform, by its button or the month, its page opened again: the press spends none of it, and the inbox says so ---");
         draftsAcrossReform();
+        out.println("--- 17. the watch: an input that moves money without passing the gate is set down, none of the above did; the one line counts a staged rate; no count from the old money ---");
+        watched();
         b.shut();
+    }
+
+    /* ----- 17. the watch (REV-CUR1 delta 7, 2026-12-15) ----- */
+
+    /**
+     * The watch the window keeps round every input (Kept.ungated()): a press, a key or an action that moved the city's money with no
+     * money-moving call passing the gate is set down. None of sections 1 to 16 was; a handler moving money bare is, and one moving it
+     * through a Gated call in its gesture's epoch is not. Then the one line counts a rate staged beside the reform's own Issue, and
+     * the fund's worth is drawn in the new money at once, never counted up from the old figure.
+     */
+    static void watched() throws Exception {
+        List<String> seen = ham.citybuildersim.ui.Kept.ungated();
+        check("no press, key or action in sections 1 to 16 moved the city's money without passing the gate (" + seen + ")", seen.isEmpty());
+        double free = g.fundCashFree();
+        List<String> bare = b.watched(() -> g.setCashForTest(g.getCash() + 1_000));
+        check("fixture: an action that moves the cash bare is set down (" + bare + ")", bare.size() == 1 && bare.get(0).startsWith("ACTION"));
+        List<String> gated = b.watched(() -> g.fundPayIn(ham.citybuildersim.ui.Kept.draft(1_000)));
+        check("...and one that pays the fund in through the gate, in its gesture's epoch, is not (" + gated + ", the fund's cash " + free + " then " + g.fundCashFree() + ")",
+                gated.isEmpty() && g.fundCashFree() > free);
+
+        // The reform's own Issue pressed with the policy rate staged beside it (REV-CUR1 delta 7, 11): the rate goes, and the one line says so.
+        roomForReforms();
+        why = "";
+        boolean[] shown = {false};
+        quietly(() -> {
+            b.change(BorrowScreenCheck::pricesRisen);
+            b.reformPicked(10);
+            b.stagePolicyRate();
+            shown[0] = b.goShown("Issue the new ");
+        });
+        check("fixture: the reform's Issue on show, the policy rate staged beside it", shown[0] && b.staged("policy"));
+        g.getInbox().reset();
+        int from = g.moneyEpoch();
+        boolean[] issued = {false};
+        quietly(() -> issued[0] = b.pressIssueCurrency());
+        check("the reform's Issue pressed with the policy rate staged: the money reformed (" + from + " to " + g.moneyEpoch() + ")", issued[0] && g.moneyEpoch() > from);
+        check("...the staged rate went with it, and the inbox's one line says so", !b.staged("policy") && refused());
+
+        // The fund's worth across a month a reform lands in (REV-CUR1 delta 7, 12): drawn in the new money at once, never counted from the old.
+        roomForReforms();
+        quietly(() -> b.change(() -> g.fundPayIn(Math.max(1_000, g.getCash() / 20))));
+        g.reformTheMoneysNextMonthForTest(1);
+        int was = g.moneyEpoch();
+        boolean[][] worth = {null};
+        quietly(() -> worth[0] = b.fundWorthAcrossMonth());
+        check("fixture: the fund's worth across a month a reform landed in, its words moved", worth[0] != null && g.moneyEpoch() > was && worth[0][0]);
+        check("...the page shows the worth in the new money at once, not the old figure a count would start from (" + Arrays.toString(worth[0]) + ")",
+                worth[0] != null && !worth[0][1] && worth[0][2]);
     }
 
     /* ----- 16. a draft left across a reform, its page opened again (MKT1's review on main's screens, 2026-12-14) ----- */
@@ -798,8 +848,8 @@ public class BorrowScreenCheck {
 
     /**
      * A draft as the player leaves it: typed on its page, the page left, then opened again and pressed; what the press spends. A buyback's
-     * press has none to read: an empty face is all on offer, the page as it opens fresh, and its button says so (`spent` null). Policy's
-     * staged changes go with any other page opened (PolicyScreen.open()), so they meet a reform on their own page (`onShow`).
+     * press has none to read: an empty face is all on offer, the page as it opens fresh, and its button says so (`spent` null); it buys
+     * that, in the new money. Policy's staged changes go with any other page opened (PolicyScreen.open()), so they meet a reform on their own page (`onShow`).
      */
     record Left(String name, Shown set, Shown reopen, Cleared cleared, Shown press, Reading spent, boolean onShow) {
         Left(String name, Shown set, Shown reopen, Cleared cleared, Shown press, Reading spent) { this(name, set, reopen, cleared, press, spent, false); }
@@ -854,6 +904,18 @@ public class BorrowScreenCheck {
                     quietly(() -> d.press().put());
                     double after = d.spent().read();
                     check(on + "...its press spends nothing (" + before + " then " + after + ")", same(before, after));
+                } else if (line[0] != null) {
+                    // A blank face is all on offer, as its button now says: the press after the reform buys that in the new money, more than
+                    // the half typed before it (REV-CUR1 delta 7: the reviewer's blank buyback).
+                    quietly(() -> b.change(() -> g.setCashForTest(Math.max(g.getCash(), 1e12))));
+                    quietly(() -> b.bookBuyback(line[0]));
+                    double offered = g.buybackOfferable(line[0]), owed = g.getDebtManager().getAllPrincipal();   // a line bought whole leaves the book
+                    List<String> says = b.buyBackSays();
+                    boolean[] pressed = {false};
+                    quietly(() -> pressed[0] = b.pressBookBuyBack());
+                    double taken = owed - g.getDebtManager().getAllPrincipal();
+                    check(on + "...its press buys what its button now says, all on offer in the new money, more than the half typed (" + taken + " of " + offered + "; " + says + ")",
+                            pressed[0] && taken > .5 * offered && taken <= offered * (1 + 1e-9));
                 }
                 check(on + "...and the inbox says the amounts were reset", refused());
             }
@@ -1210,6 +1272,10 @@ public class BorrowScreenCheck {
     }
 
     /** Each money control the screens arm, the city's money it moves or the sum it puts back. */
+    /** The swept controls that hear the other button: a chip or a link, its click any button's. */
+    static final java.util.Set<String> RIGHT_HEARD = java.util.Set.of("Borrow's \"a month's spending\"", "the ticket's \"Pay in\"", "the vault's step to cover",
+            "a buyback's \"a quarter\"");
+
     static List<Swept> swept() {
         return List.of(
                 new Swept("Borrow's button", () -> { b.open(On.PANEL); b.amount(Math.max(1_000, g.getCash() / 20)); return b.canBorrow(On.PANEL); },
@@ -1283,6 +1349,7 @@ public class BorrowScreenCheck {
             case SPACE -> "Space pressed under the hand";
             case KEYS -> "an arrow let go mid-hold, then Space";
             case SECOND -> "Space, then the other button clicked mid-hold";
+            case RIGHT -> "the other button alone, held";
         };
     }
 
@@ -1295,7 +1362,11 @@ public class BorrowScreenCheck {
      */
     static void pressSweep() throws Exception {
         sweepTown();
-        sweepControls(swept(), List.of(BorrowBench.Hold.values()));
+        sweepControls(swept(), BorrowBench.Hold.CROSSING);
+        // The chips and links that hear either button, held with the other alone (REV-CUR1 delta 7, 1): the press's epoch is the other button's.
+        List<Swept> heard = swept().stream().filter(s -> RIGHT_HEARD.contains(s.name())).toList();
+        check("fixture: the sweep holds each control that hears the other button (" + heard.size() + ")", heard.size() == RIGHT_HEARD.size());
+        sweepControls(heard, List.of(BorrowBench.Hold.RIGHT));
         heldGo();
         lostRelease();
         boxesAcrossReform();
@@ -1392,16 +1463,19 @@ public class BorrowScreenCheck {
         sweepTown();   // a town of its own: the sweep's reforms have taken its lines to the last cent
         // A press whose release was lost - heard by the window and not the button, or never, the window's focus gone - is over: the
         // handler the next draw gave the button is the one its next press runs (REV-CUR1 delta 6, 2).
-        for (boolean focus : new boolean[] {false, true}) {
-            String on = focus ? "Buy back held as the window's focus went and came back" : "Buy back let go off it, its release lost";
-            String then = ", then \"a quarter\" chosen and Buy back " + (focus ? "fired" : "clicked");
+        // ...and one let go off it with the focus kept, Buy back then fired by its action as a key fires it (REV-CUR1 delta 7, 3).
+        for (int way = 0; way < 3; way++) {
+            boolean focus = way == 1, fired = way > 0;
+            String on = focus ? "Buy back held as the window's focus went and came back"
+                    : "Buy back let go off it, its release lost" + (fired ? ", the focus kept" : "");
+            String then = ", then \"a quarter\" chosen and Buy back " + (fired ? "fired" : "clicked");
             ready();
             Debt line = lineToBuy();
             check(on + ": fixture, a line to buy back", line != null);
             if (line == null) continue;
             double offered = g.buybackOfferable(line), face = line.getOustandingPrincipal();
             boolean[] ran = {false};
-            quietly(() -> ran[0] = b.buyBackAfterLostRelease(line, focus));
+            quietly(() -> ran[0] = b.buyBackAfterLostRelease(line, focus, fired));
             double taken = face - line.getOustandingPrincipal();
             check(on + then + ": fixture, each on show", ran[0], b.buyBackSays().toString());
             check(on + then + ": a quarter is bought, not all (" + taken + " of " + offered + ")", taken > 0 && taken < .5 * offered);
