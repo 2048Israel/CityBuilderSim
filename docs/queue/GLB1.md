@@ -91,8 +91,12 @@ wage than Lean), is desk-chat's, not his.
   the pins, the night pictures and the Esc box. GLB1-B is founding and the
   starting policies on the globe. If B would miss the 19 January freeze, A
   ships with today's founding screens.
-- **No Quit in the Esc box**, as he approved it. Main menu must keep the city
-  exactly as Quit does today, so leaving takes two presses and loses nothing.
+- **Quit to desktop in the Esc box** (Jerus, 2026-12-14, desk chat, told that
+  quitting from a city would take two presses: "ya add a "quit to desktop or
+  something""). It is the box's last row, under Main menu, and opens today's
+  question (showQuitDialog: "Quit to the desktop?", the autosave's status,
+  Cancel and Quit), unchanged. Main menu keeps the city exactly as Quit does
+  today. The mock-up: `10-esc-menu-quit.png`.
 - **Fit:** every step at the stage minimum TOUR2 sets (960x540 logical) and
   up. Today's founding panel at 960x540 has no horizontal scroll and Random
   spot can start off its right edge (REV-TOUR2 delta 11): B's screen replaces
