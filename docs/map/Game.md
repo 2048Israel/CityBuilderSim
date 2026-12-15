@@ -1,4 +1,4 @@
-# Game.java - 25,630 lines · 1186 methods · 41 constants · model
+# Game.java - 25,635 lines · 1186 methods · 41 constants · model
 
 `ham/citybuildersim/Game.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -112,7 +112,7 @@
 | 22891 | WHY LAND IS NOT IN THE RENT FLOOR |
 | 22980 | THE FOUNDING MONTH (HBS1, 2026-11-29) |
 | 23337 | · · the three the monthly path sets and this did not |
-| 25307 | THE CURRENCY REFORM |
+| 25312 | THE CURRENCY REFORM |
 
 ## Enum constants
 
@@ -494,17 +494,17 @@
 | 22155 | `private double arrearsRefusedLifetime, arrearsPaidLifetime` | Refused and paid down since founding, for the playtest's record. |
 | 22163 | `private java.util.Map<String, Double> arrearsPaidTo` | This month's arrears paid down, by the sector whose till they reached (0.7.55): what its statement's arrears line reads (SectorBooks, arrearsPaid), struck at the settle and read when the month is recorded, both inside... |
 | 22889 | `private long pendingWorkforce` | Set by loadGame() from the save, consumed by the next rebuildSimulationState(). |
-| 25217 | `private double warrantsCutAtLoad` | The warrant shares the last load cancelled (Bank.repairWarrants()): 0 for a city saved under Bank.WARRANT_MAX_SHARE. |
-| 25223 | `private double[] transferCutAtLoad` | The fund's pending transfer the last load held to what it could owe (TreasuryFund.capPendingTransfer()): {due, due', toRaise, toRaise', most}, or null. |
-| 25259 | `private boolean bankAllowanceToOpen` | True between reading a save from before 0.7.8 and the end of its load: its bank's allowance is set up there. |
-| 25311 | `private Denomination denomination` |  |
-| 25623 | `private boolean forcedReform` |  |
+| 25219 | `private double warrantsCutAtLoad` | The warrant shares the last load cancelled (Bank.repairWarrants()): 0 for a city saved under Bank.WARRANT_MAX_SHARE. |
+| 25225 | `private double[] transferCutAtLoad` | The fund's pending transfer the last load held to what it could owe (TreasuryFund.capPendingTransfer()): {due, due', toRaise, toRaise', most, base, paid}, or null. |
+| 25264 | `private boolean bankAllowanceToOpen` | True between reading a save from before 0.7.8 and the end of its load: its bank's allowance is set up there. |
+| 25316 | `private Denomination denomination` |  |
+| 25628 | `private boolean forcedReform` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 20 | 25606 | **type** `public class Game` |  |
+| 20 | 25611 | **type** `public class Game` |  |
 | 72 | 1 | `public DecisionLog getDecisions()` | The player's decisions, oldest first (0.7.23): what the chart's flags are drawn from. |
 | 83 | 1 | `public AutoBuilder getAutoBuilder()` | Automatic building (0.7.73): its settings, its log and its last pass. |
 | 95 | 1 | `public StrategicReserve getReserve()` | The city's strategic reserve (0.7.85). |
@@ -2162,7 +2162,7 @@
 |---:|---:|---|---|
 | 22959 | 20 | `public double marginalHousingCost()` | What it costs to supply one more person of dwelling capacity, today. |
 
-### THE FOUNDING MONTH (HBS1, 2026-11-29) (lines 22980-25306)
+### THE FOUNDING MONTH (HBS1, 2026-11-29) (lines 22980-25311)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -2174,21 +2174,21 @@
 | 23527 | 22 | `private void readTheMap(int slot, Long stamp)` | THE CITY MAP, READ BACK (0.7.60): from the slot's sidecar when the save's stamp is its stamp and it was drawn on this land in this month (CityMap.readSidecar()); a save that had a map whose sidecar is missing or stale... |
 | 23559 | 11 | `private void restoreOilPools(DataSave loaded)` | THE TWO OIL POOLS ON A LOAD (0.7.93, batch O10b; LandManager's THE TWO OIL POOLS): once the land is in place, the offshore pool's E as saved - or, on a save from before SAVE_FORMAT 35, the one pool's E charged to the ... |
 | 23571 | 35 | `private void restoreLandOnTheWorld(DataSave loaded, double owned)` |  |
-| 23608 | 1607 | `private void readTheSave(int slot)` | The load itself; see loadGame(). |
-| 25220 | 1 | `double warrantsCutAtLoadForCheck()` | ...for a harness: what the load in hand cancelled. |
-| 25226 | 1 | `double[] transferCutAtLoadForCheck()` | ...for a harness: what the load in hand cut, or null. |
-| 25240 | 6 | `private void afterTheRepair(double cut, double[] transfer)` | WHAT A SAVE FROM BEFORE THE RULE CARRIED, PUT RIGHT AT ITS LOAD (REV-FWR1 2, 6, 9; delta 3): run when the load cancelled warrants past Bank.WARRANT_MAX_SHARE or held the fund's pending transfer to what it could owe (T... |
-| 25253 | 4 | `void seedFundLedger()` | THE FUND'S COST BASIS FOR A SAVE FROM BEFORE IT (0.7.39; the project's spec-fund-0739.md, 3.5): each market lot and bond at its market value this month, flagged as such, the rescue lot exact from the counters, one TRA... |
-| 25262 | 44 | `public void loadHistory(int slot)` |  |
+| 23608 | 1609 | `private void readTheSave(int slot)` | The load itself; see loadGame(). |
+| 25222 | 1 | `double warrantsCutAtLoadForCheck()` | ...for a harness: what the load in hand cancelled. |
+| 25228 | 1 | `double[] transferCutAtLoadForCheck()` | ...for a harness: what the load in hand cut, or null. |
+| 25245 | 6 | `private void afterTheRepair(double cut, double[] transfer)` | WHAT A SAVE FROM BEFORE THE RULE CARRIED, PUT RIGHT AT ITS LOAD (REV-FWR1 2, 6, 9; delta 3; delta 4 2): run once, at the load of a save that did not record what its transfer was struck on, whatever was cut (TreasuryFu... |
+| 25258 | 4 | `void seedFundLedger()` | THE FUND'S COST BASIS FOR A SAVE FROM BEFORE IT (0.7.39; the project's spec-fund-0739.md, 3.5): each market lot and bond at its market value this month, flagged as such, the rescue lot exact from the counters, one TRA... |
+| 25267 | 44 | `public void loadHistory(int slot)` |  |
 
-### THE CURRENCY REFORM (lines 25307-25630)
+### THE CURRENCY REFORM (lines 25312-25635)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 25317 | 18 | `private void seedMoneyConstants(double unit)` | Seeds every money constant struck in founding dollars at a unit: the load path's list since the reform. |
-| 25336 | 1 | `public Denomination getDenomination()` |  |
-| 25339 | 3 | `public boolean canReformCurrency()` | Whether the reform button should be showing. |
-| 25348 | 5 | `public static double afterReform(double figure, double factor)` | The reform's preview (UX22, the dials' reform row): what a figure in the city's money would read after reformCurrency(factor), struck as the reform strikes it (times 1 / factor), so the dials do not divide; the figure... |
-| 25381 | 226 | `public boolean reformCurrency(double factor)` | Lops zeros off the currency: one new dollar for `factor` old ones. |
-| 25618 | 4 | `boolean reformCurrencyForTest(double factor)` | The reform without the player's eligibility gates (price level and dated Bank of Canada), for a harness. |
+| 25322 | 18 | `private void seedMoneyConstants(double unit)` | Seeds every money constant struck in founding dollars at a unit: the load path's list since the reform. |
+| 25341 | 1 | `public Denomination getDenomination()` |  |
+| 25344 | 3 | `public boolean canReformCurrency()` | Whether the reform button should be showing. |
+| 25353 | 5 | `public static double afterReform(double figure, double factor)` | The reform's preview (UX22, the dials' reform row): what a figure in the city's money would read after reformCurrency(factor), struck as the reform strikes it (times 1 / factor), so the dials do not divide; the figure... |
+| 25386 | 226 | `public boolean reformCurrency(double factor)` | Lops zeros off the currency: one new dollar for `factor` old ones. |
+| 25623 | 4 | `boolean reformCurrencyForTest(double factor)` | The reform without the player's eligibility gates (price level and dated Bank of Canada), for a harness. |
 

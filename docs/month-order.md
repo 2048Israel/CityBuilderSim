@@ -33,7 +33,7 @@ Generated 2026-12-15 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
    _...and the grid units' posts beside them (ASH1, REV-ASH1 1): the share of the wires' carry they are offered at for the month, struck from the last dispatch before the posts are counted and held to ..._
 17. **L15215** `bank.setMonth(month);` → [Bank.setMonth](map/Bank.md) (L2642)  
    _The bank's clock, for its preferred's anniversaries, and the fund's month (0.7.14)._
-18. **L15216** `fund.startMonth();` → [TreasuryFund.startMonth](map/TreasuryFund.md) (L928)
+18. **L15216** `fund.startMonth();` → [TreasuryFund.startMonth](map/TreasuryFund.md) (L940)
 19. **L15219** `equity.startMonth();` → [Equity.startMonth](map/Equity.md) (L420)  
    _The register's month: nothing offered, nothing paid, until it is._
 20. **L15220** `exchange.startMonth(month);` → [Exchange.startMonth](map/Exchange.md) (L535)
