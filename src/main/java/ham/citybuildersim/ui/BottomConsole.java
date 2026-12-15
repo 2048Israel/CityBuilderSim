@@ -72,7 +72,7 @@ final class BottomConsole {
     static final double TILE = 32, TILE_WIDTH = 70;
     /** More ›'s tile, narrower than a pick's: its name is one short word. */
     static final double MORE_WIDTH = TILE_WIDTH - 16;
-    /** The divider between the advice and YOUR LAST: a hairline with this much room either side, so the row gives it 1 + 2 x this. */
+    /** The divider between the advice and REORDER: a hairline with this much room either side, so the row gives it 1 + 2 x this. */
     static final double DIVIDER_SIDE = 8;
     /** A tile's name: two lines of 9.5 px, whole (twoLines drops a generic last word before it would cut one). */
     static final double NAME_TALL = 23;
@@ -148,10 +148,10 @@ final class BottomConsole {
     private double adviceInvoice;
     private boolean buildsRead;
     private final Map<String, BuildTiles.Page> tiles = new HashMap<>();
-    /** DrawnEdgeCheck's fixture (UXE1, quickAs()): these kinds as the advice's picks and as YOUR LAST, in place of the city's (null: its own). */
+    /** DrawnEdgeCheck's fixture (UXE1, quickAs()): these kinds as the advice's picks and as REORDER, in place of the city's (null: its own). */
     private List<BuildingsTemplate> adviceAs;
     private List<BuildingsTemplate> lastAs;
-    /** What quick build's wing showed at its last draw: the advice's tiles and YOUR LAST's (quickShown(), for DrawnEdgeCheck). */
+    /** What quick build's wing showed at its last draw: the advice's tiles and REORDER's (quickShown(), for DrawnEdgeCheck). */
     private int shownAdvice, shownLast;
 
     BottomConsole(UserInterface ui, Frame frame) {
@@ -666,20 +666,20 @@ final class BottomConsole {
 
     /**
      * One pick of quick build: its template, its count (the advice's, or what is on site), what the count means, and where one of
-     * YOUR LAST comes from ("ordered", "on site", "built most"; null for the advice's).
+     * REORDER comes from ("ordered", "on site", "built most"; null for the advice's).
      */
     private record Pick(BuildingsTemplate template, long count, String why, String from) {
         boolean last() { return from != null; }
     }
 
-    /** DrawnEdgeCheck's fixture (UXE1): `advice` as the advice's picks, one each, and `last` as YOUR LAST (null: the city's own), drawn again. */
+    /** DrawnEdgeCheck's fixture (UXE1): `advice` as the advice's picks, one each, and `last` as REORDER (null: the city's own), drawn again. */
     void quickAs(List<BuildingsTemplate> advice, List<BuildingsTemplate> last) {
         adviceAs = advice;
         lastAs = last;
         draw();
     }
 
-    /** What quick build's wing showed at its last draw: {the advice's tiles, YOUR LAST's tiles}. */
+    /** What quick build's wing showed at its last draw: {the advice's tiles, REORDER's tiles}. */
     int[] quickShown() { return new int[] {shownAdvice, shownLast}; }
 
     /** What placing one of each of these kinds charges as one run (Game.buildRunInvoice()): the fixture's advice priced as the city's is. */
@@ -691,7 +691,7 @@ final class BottomConsole {
     }
 
     /**
-     * Quick build (UX14's mock-01): THE ADVICE's picks, a divider and YOUR LAST, then More: the player's last orders this
+     * Quick build (UX14's mock-01): ADVICE's picks, a divider and REORDER, then More: the player's last orders this
      * session, else the city's own orders on site and then, where the wing still has room (the young town has few sites),
      * the kinds the city has built most: a click orders one more, so the wing is never left half empty.
      */
@@ -705,9 +705,9 @@ final class BottomConsole {
         int limit = Math.max(1, (int) ((room - shell.snapSizeX(MORE_WIDTH)) / shell.snapSizeX(TILE_WIDTH)));
         LinkedHashMap<String, Pick> picked = new LinkedHashMap<>();
         for (BuildAdvice.Suggestion s : advice) if (picked.size() < Math.min(3, limit)) picked.put(s.template().getName(),
-                new Pick(s.template(), s.count(), "The advice: " + s.count() + " × " + s.template().getName() + " · " + Money.money(s.price()) + " all in", null));
+                new Pick(s.template(), s.count(), "Advice · " + s.count() + " × " + s.template().getName() + " · " + Money.money(s.price()) + " total", null));
         if (adviceAs != null) for (BuildingsTemplate t : adviceAs) if (picked.size() < Math.min(3, limit) && !picked.containsKey(t.getName()))
-            picked.put(t.getName(), new Pick(t, 1, "The advice: 1 × " + t.getName(), null));
+            picked.put(t.getName(), new Pick(t, 1, "Advice · 1 × " + t.getName(), null));
         if (lastAs != null) {
             for (BuildingsTemplate t : lastAs) if (picked.size() < limit && !picked.containsKey(t.getName()))
                 picked.put(t.getName(), new Pick(t, 1, "Your last order: 1 × " + t.getName(), "ordered"));
@@ -735,7 +735,7 @@ final class BottomConsole {
                 }
                 built.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).forEach(e -> {
                     if (picked.size() < limit && !picked.containsKey(e.getKey().getName()))
-                        picked.put(e.getKey().getName(), new Pick(e.getKey(), 0, "The city's own: " + e.getValue() + " standing", "built most"));
+                        picked.put(e.getKey().getName(), new Pick(e.getKey(), 0, "City buildings · " + e.getValue(), "built most"));
                 });
             }
         }
@@ -752,9 +752,9 @@ final class BottomConsole {
         // The chooser stands at the wing's inner end: over More on the left, before the first group on the right.
         boolean leads = inWing && !left;
         double from = inWing && left ? HEAD_EASE : (TILE_WIDTH - TILE) / 2;   // the left wing's outer end is under the shoulder
-        // The row fitted to its room (UXE1; Jerus's 1928 city: the advice empty and three of YOUR LAST put More and its chooser over
+        // The row fitted to its room (UXE1; Jerus's 1928 city: the advice empty and three of REORDER put More and its chooser over
         // the money wing's figures). A group is as wide as the wider of its caption and its tiles. The advice first, as it is
-        // picked first: as many of its tiles as fit, with its words where they fit too; then YOUR LAST in what is left, a tile
+        // picked first: as many of its tiles as fit, with its words where they fit too; then REORDER in what is left, a tile
         // before its words.
         int a = advised.size(), l = last.size();
         double[] invoices = new double[a + 1];
@@ -762,7 +762,7 @@ final class BottomConsole {
         while (a > 0 && quickWidth(leads, from, adviceWords(advised, a, invoices), a, null, 0) > room
                 && quickWidth(leads, from, null, a, null, 0) > room) a--;
         // Where the advice has no tile at all, the city's next step stands under its caption in its place, in lines NEXT_WIDTH wide or
-        // as wide as the row's room leaves (TOUR1): YOUR LAST and More keep their places, and the words keep every word whole.
+        // as wide as the row's room leaves (TOUR1): REORDER and More keep their places, and the words keep every word whole.
         FirstHour.Next step = advised.isEmpty() ? FirstHour.next(g, frame.alerts.view(), ui.clockRunning, ui.seenSteps) : null;
         String said = step == null ? adviceWords(advised, a, invoices) : step.words() + NEXT_ARROW;
         double under = captionWidth(ADVICE_HEAD);
@@ -806,17 +806,17 @@ final class BottomConsole {
     /** What the pointer says of the next step's link: where its click goes, in the game's own words for it. */
     private static String nextTip(FirstHour.Next next) {
         return switch (next.step()) {
-            case PLAY -> "Run the clock  (Space)";
+            case PLAY -> "Play (Space)";
             case WARNING -> "Open " + next.page().label();
             case BUILD -> "Open Build";
             case DEBT -> "Open Borrow";
             case POLICIES -> "Open Policy";
-            case QUIET -> "Open City History";
+            case QUIET -> "Open History";
         };
     }
 
     /** The two groups' captions. */
-    static final String ADVICE_HEAD = "THE ADVICE", LAST_HEAD = "YOUR LAST";
+    static final String ADVICE_HEAD = "ADVICE", LAST_HEAD = "REORDER";
 
     /** The advice's next step (FirstHour.next) is broken into lines this wide under its caption, about three tiles, less where the row's room is short (nextFloor() is the least). */
     static final double NEXT_WIDTH = 3 * TILE_WIDTH;
@@ -835,7 +835,7 @@ final class BottomConsole {
     }
 
     /**
-     * The advice's words for its first `a` picks: "· all three ≈ $3.4M", priced as placing those shown (the first three's invoice
+     * The advice's words for its first `a` picks: "· Total ≈ $3.4M", priced as placing those shown (the first three's invoice
      * is readBuilds()'s; fewer are priced here, once each in `invoices`, NaN until then); null where the row shows none of its
      * picks, and where it has none the city's next step stands in its place (quick(): FirstHour.next, never "nothing to suggest").
      */
@@ -847,17 +847,17 @@ final class BottomConsole {
             for (Pick p : advised.subList(0, a)) run.merge(p.template(), p.count(), Long::sum);
             invoices[a] = ui.game.buildRunInvoice(run);
         }
-        return "· " + (a == 3 ? "all three" : a == 2 ? "both" : "it") + " ≈ " + Money.money(invoices[a]);
+        return "· Total ≈ " + Money.money(invoices[a]);
     }
 
-    /** YOUR LAST's words for its first `l` picks: where they come from, in order ("· ordered", "· on site, built most"). */
+    /** REORDER's words for its first `l` picks: where they come from, in order ("· ordered", "· on site, built most"). */
     private static String lastWords(List<Pick> last, int l) {
         LinkedHashSet<String> from = new LinkedHashSet<>();
         for (Pick p : last.subList(0, l)) from.add(p.from());
         return "· " + String.join(", ", from);
     }
 
-    /** The quick row's width as quick() lays it: the advice's group, the divider and YOUR LAST's group where it has tiles, and More. */
+    /** The quick row's width as quick() lays it: the advice's group, the divider and REORDER's group where it has tiles, and More. */
     private double quickWidth(boolean leads, double from, String adviceSub, int advised, String lastSub, int last) {
         return quickWidth(leads, from, adviceSub, advised, lastSub, last, captionWidth(ADVICE_HEAD));
     }
@@ -867,7 +867,7 @@ final class BottomConsole {
         return groupWidth(leads, from, ADVICE_HEAD, adviceSub, advised, under) + lastWidth(lastSub, last);
     }
 
-    /** What the row takes past the advice's group: the divider and YOUR LAST's group where it has tiles, and More. */
+    /** What the row takes past the advice's group: the divider and REORDER's group where it has tiles, and More. */
     private double lastWidth(String lastSub, int last) {
         double w = last > 0 ? shell.snapSizeX(1) + 2 * shell.snapSpaceX(DIVIDER_SIDE)
                 + groupWidth(false, (TILE_WIDTH - TILE) / 2, LAST_HEAD, lastSub, last) : 0;
@@ -941,10 +941,10 @@ final class BottomConsole {
     }
 
     /**
-     * A group of tiles under its caption: "THE ADVICE · all three ≈ $3.4T", the caption from in from the group's start (over its
+     * A group of tiles under its caption: "ADVICE · Total ≈ $3.4T", the caption from in from the group's start (over its
      * first square's edge, or HEAD_EASE under the left wing's shoulder), and on the right wing the chooser before it (lead, or null);
      * its words (sub) left off where null. A group with no tiles says its words under its caption, where its tiles would stand,
-     * broken into lines as wide as the caption (UXE1: on one line "THE ADVICE · nothing to suggest" took the room of two of YOUR LAST's).
+     * broken into lines as wide as the caption (UXE1: on one line "ADVICE · nothing to suggest" took the room of two of REORDER's).
      */
     private VBox group(Node lead, double from, String name, String sub, String tone, List<Node> members) {
         return group(lead, from, name, sub, tone, members, captionWidth(name), null);

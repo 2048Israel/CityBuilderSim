@@ -49,26 +49,26 @@ public final class FirstHour {
     /* ===== THE ADVICE BOX'S WORDS (each a next step: short, and true of the game) ===== */
 
     /** The clock's step: the city founded paused, nothing runs until play. */
-    public static final String PLAY = "Press play (Space) to run the months.";
+    public static final String PLAY = "Press Space to start.";
 
     /** Where the city builds, and automatic building recommended (Jerus, TOUR2: "say that recommend turning it on"). */
-    public static final String BUILD = "Open Build: order what the town needs, or turn on automatic building (recommended).";
+    public static final String BUILD = "Open Build to order projects or enable automatic building (recommended).";
 
     /** Where the city borrows: the console's Borrow, the Finances tab's Borrow page. */
-    static final String TRY_BORROW = "If a project needs funding, open Borrow to see what it would cost.";
+    static final String TRY_BORROW = "Open Borrow to check borrowing costs.";
 
     /**
      * Where the policies are: Policy's areas (PolicyScreen.AREAS: Taxes, Wages, Credit, Promises, Research). The policy rate is
      * not one of them since UX22 (the Bank's dials), so TOUR1's "the rate" left. The defaults are what the 80 plays (AUTO2).
      */
-    public static final String POLICIES = "Policy sets the taxes, the lowest wage, the lending rules and the promises. The defaults already work.";
+    public static final String POLICIES = "Review taxes, wages, credit and pensions in Policy.";
 
     /**
      * The row empty, the clock running: the step is the city's year, where History draws it. It says only what the row
      * shows: an alert the player put away stays open while its condition holds (Alerts' return rule), so "nothing is
      * short" would be the invented advice this class must never give (REV-TOUR1, 2026-12-12).
      */
-    public static final String QUIET = "No warning is up. History shows how the city's year went.";
+    public static final String QUIET = "No alerts are visible. Review the year in History.";
 
     /* ===== THE OFFER, AND THE BUTTONS ===== */
 

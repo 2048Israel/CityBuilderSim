@@ -333,7 +333,7 @@ public final class ConsoleBench {
                 checks.that("a door's words pushed " + (int) BottomConsole.PAD + " px down onto the foot are found past the inset, and found clean again",
                         bench.read(() -> pushed(console(bench), "Borrow", BottomConsole.PAD)));
                 checks.that("a caption pushed " + (int) BottomConsole.PAD + " px up into the crown's edge is found past the inset, and found clean again",
-                        bench.read(() -> pushed(console(bench), "THE ADVICE", -BottomConsole.PAD)));
+                        bench.read(() -> pushed(console(bench), "ADVICE", -BottomConsole.PAD)));
             }
             click(bench, () -> console(bench).knob);
             clean(bench, checks, width + ", folded");

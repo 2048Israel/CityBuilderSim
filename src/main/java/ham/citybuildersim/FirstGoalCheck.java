@@ -123,11 +123,11 @@ public class FirstGoalCheck {
         FirstGoal.Goal g = FirstGoal.of(wm, people);
         check("the goal is " + upper.name() + ", the region above, at its figure", g.next() != null && g.next().place() == upper.place()
                 && g.next().people() == upper.people(), String.valueOf(g.next()));
-        String line = "Next to pass: " + upper.name() + " at " + FirstGoal.count(upper.people()) + " people.";
+        String line = "Exceed the population of " + upper.name() + " (" + FirstGoal.count(upper.people()) + " people).";
         check("...in a line: \"" + line + "\"", line.equals(FirstGoal.line(g)), FirstGoal.line(g));
         check("...the card's words: its name and \"" + FirstGoal.count(upper.people()) + " people\", the city's own beside the bar",
                 upper.name().equals(FirstGoal.name(g)) && (FirstGoal.count(upper.people()) + " people").equals(FirstGoal.figure(g))
-                        && ("you " + FirstGoal.count(people)).equals(FirstGoal.yours(g)),
+                        && ("City " + FirstGoal.count(people)).equals(FirstGoal.yours(g)),
                 FirstGoal.name(g) + " | " + FirstGoal.figure(g) + " | " + FirstGoal.yours(g));
         check("...the regions passed counted: " + (k + 1) + " of " + ladder.size(), g.passed() == k + 1 && g.of() == ladder.size(), g.passed() + " of " + g.of());
         check("...to go: one past its figure, less the city's", g.toGo() == floor(upper) + 1 - people && g.toGo() >= 1, String.valueOf(g.toGo()));

@@ -478,13 +478,13 @@ final class AlertRow {
     /* ----- the ambers' short names ----- */
 
     /** What the chip calls the prices amber, the bank's credit with the people (TOUR1: it said "trust"). */
-    static final String BANK_TRUST = "bank trust";
+    static final String BANK_TRUST = "central bank credibility";
 
     /** ...the bank's minimum capital (TOUR1: "capital"). */
     static final String BANK_CAPITAL = "bank capital";
 
     /** ...the firms that went bust (TOUR1: "busts"). */
-    static final String FIRMS_BUST = "firms bust";
+    static final String FIRMS_BUST = "business failures";
 
     /** ...the city's debt in US dollars (TOUR1: "owed"). */
     static final String DOLLAR_DEBT_NAME = "dollar debt";
@@ -505,12 +505,12 @@ final class AlertRow {
             case POWER -> "power";
             case WATER -> "water";
             case STREETS -> "streets";
-            case HIGHWAYS -> "the highway";
-            case GENERAL_CARE -> "care";
+            case HIGHWAYS -> "highways";
+            case GENERAL_CARE -> "healthcare";
             case CHILDCARE -> "childcare";
             case SENIOR_CARE -> "senior care";
-            case DEAD -> "the dead";
-            case PLOTS -> "plots";
+            case DEAD -> "burial backlog";
+            case PLOTS -> "burial plots";
             case DISEASE -> "disease";
             case SCHOOLS -> "schools";
             case COLLEGES -> "college";
@@ -522,12 +522,12 @@ final class AlertRow {
             case ISLANDS -> "islands";
             case BUILDERS -> "builders";
             case OVERTIME -> "overtime";
-            case AUTO_BUILD -> "auto-build";
-            case TREASURY -> "cash";
-            case BANK -> "the bank";
+            case AUTO_BUILD -> "automatic building";
+            case TREASURY -> "treasury";
+            case BANK -> "bank";
             case BANK_MINIMUM -> BANK_CAPITAL;
             case BORROWING -> "borrowing";
-            case FALLS_DUE -> "falls due";
+            case FALLS_DUE -> "debt due";
             case PENSIONS -> "pensions";
             case WAGES -> "wages";
             case BUDGET -> "budget";
@@ -535,11 +535,11 @@ final class AlertRow {
             case DEFLATION -> "deflation";
             case BUSTS -> FIRMS_BUST;
             case WEALTH -> colon > 0 ? title.substring(colon + 2).toLowerCase() : "wealth";
-            case OUT_OF_WORK -> "idle";
-            case POPULATION -> "people";
+            case OUT_OF_WORK -> "unemployment";
+            case POPULATION -> "population";
             case OUTPUT -> "output";
-            case IMPORT_COVER -> "imports";
-            case MONEY_LEAVING -> "money leaving";
+            case IMPORT_COVER -> "import cover";
+            case MONEY_LEAVING -> "short-term capital";
             case DOLLAR_DEBT -> DOLLAR_DEBT_NAME;
             case AUTOSAVE -> "autosave";
         };
