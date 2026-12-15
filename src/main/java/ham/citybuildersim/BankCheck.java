@@ -3446,6 +3446,16 @@ public class BankCheck {
         Bank own = lentOut(target * B + spare, B);
         close("fixture: a bank a little over its target", own.spareCapital(), spare, 1e-6);
         assertTrue("fixture: ...which by its own rule buys its shares back", own.buysBackOwnShares());
+        // ON its target to the last bit, under it or over it, a bank buys back and issues none: the two tests are each other's
+        // opposite at OWN_ISSUE_DEAD_BAND, so the sign of a residue decides neither (CUR1: the moneys' own reform's twins parted on it).
+        for (double residue : new double[] {-1e-12, 1e-12}) {
+            Bank at = lentOut(target * B * (1 + residue), B);
+            assertTrue(String.format("a bank on its target to the last bit (%+.0e of it) buys its shares back and issues none", residue),
+                    at.buysBackOwnShares() && !at.issuesOwnShares());
+        }
+        Bank under = lentOut(target * B * (1 - 10 * Bank.OWN_ISSUE_DEAD_BAND), B);
+        assertTrue("...and one under it by more than OWN_ISSUE_DEAD_BAND issues its shares and buys none back",
+                !under.buysBackOwnShares() && under.issuesOwnShares());
         HouseholdBalance town = ExchangeCheck.savers(0, 4.0);
         Equity reg = ExchangeCheck.withRecord(BANK, ExchangeCheck.months(100));
         reg.listIfUnlisted(BANK, own.equity(), town);
