@@ -1,6 +1,6 @@
 # GoalCard.java - 198 lines · 9 methods · 3 constants · interface
 
-`ham/citybuildersim/ui/GoalCard.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/GoalCard.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > The city's first goal on the map (FG1, Jerus 2026-12-11): a card under the needs sidebar, its width, naming the next
 > city region of the Rankings to pass in people - "NEXT TO PASS · Hobart · 60,001 people" - with a bar of how far the

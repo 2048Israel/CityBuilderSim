@@ -1,6 +1,6 @@
 # HouseholdBooks.java - 167 lines · 33 methods · 4 constants · model
 
-`ham/citybuildersim/HouseholdBooks.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HouseholdBooks.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > The figures a household's books draw on People's Household money (HHS1), docked beside the panel and in Wide: the shares of
 > take-home, the months owed, the ledger's gap from the month derived from the tier's totals, a tier's take-home, the plan held

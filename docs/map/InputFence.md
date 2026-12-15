@@ -1,6 +1,6 @@
 # InputFence.java - 273 lines · 16 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/InputFence.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/InputFence.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > The window's input fence: a key held down acts once, and the second click of a double-click acts only on what the first press
 > found, as it was then.
