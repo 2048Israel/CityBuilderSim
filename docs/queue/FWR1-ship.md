@@ -5,18 +5,24 @@
 Jerus's city said "The government holds 194329910.9 years of its
 revenue": the warrants that came with the bank's preferred were written
 at the floor quote on trillions of shares of a bank with thousands, and
-the buyback, the fund's transfer and the exercise moved that money. They
-now reach at most a fifth of the bank's shares, the exchanges' line for an
-issue below market, and are valued diluted: all the city holds in its
-bank is worth no more than the bank, at any price and through any split.
-A save past every share has them cut to the fifth at load; his slot 2
-now reads "owes 7.6 years of its revenue", never "holds -". An offer with
-no warrants says so. The government player reads the fund as shown.
+the buyback, the fund's transfer and the exercise moved that money. Now
+one figure values them everywhere: diluted, on the bank's shares as they
+stand, at the city's mark. They reach at most a fifth of the bank's
+shares, kept through every split, retirement and exercise, so all the city
+holds in its bank is worth no more than the bank, at any price. The
+buyback pays at most that figure, never a stale quote; an exercise issues
+shares worth what the warrants were, and the share price falls to match.
+A save past the fifth has them cut at load, with a letter in the inbox,
+and the month's transfer struck again; his slot 2 now reads "Owes 7.6
+years of its revenue". An offer with no warrants says why.
 
 ## cost
 Month: the same work; the warrants' value adds a dilution factor to the
-loop over the blocks it already ran. Suite: FundCheck's new 4b, Jerus's
-test, costs 2.9 s of its 100 s on the laptop (about 1 s on the box); it
+loop over the blocks it already ran, the desk's own-share bid one sum over
+them a fill, an exercise once at expiry. Suite: FundCheck's 4b, Jerus's
+test after every event with its loads, re-save and four plays, costs 3.2 s
+of FundCheck's 58 s on the laptop, timed alone (2.9 s at delta 1; about a
+second on the box); section 5's two twin cities about half a second. It
 replaces nothing, 9e's 240 months being RB1's fixed point. No new harness
 or timing allowance.
 

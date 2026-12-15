@@ -180,3 +180,139 @@ next month to the cent; the notes say why a fifth and not TARP's 15%.
 8. P1 FundCheck 636-661, 688-699: only three recovery prices after two forward splits; transfer compared with its own preview; repaired city never re-saved.
 9. Game 23997, Alerts 743-754: load restores the old idle-cash letter and band beside corrected wealth; Alerts render negative years.
 10. Inbox 960-962, BankScreen 5982-5985, Game 6081: zero value said as "already reach 20%" even for an unlisted bank with no warrants.
+
+## Delta 2: what changed for REV-FWR1
+
+The class mended at its root: one diluted mark, `Game.fundWarrantsValue()`,
+Bank.warrantValue() at `Exchange.cityMark(BANK)` on the register as it stands,
+and the cap a kept invariant, not a check at the issue.
+
+1. **The buyback** (finding 1, 4): `settleThePreferred()` reads the city's mark
+   (fair value once the last trade is a year old), never the raw quote, and
+   `Bank.repurchaseWarrants()` reads the register live (DoubleSupplier): the
+   value after the redemption's offering, and a short buyback's cut struck on
+   the register after its own: k = R N / ((N - H) C - R M), C the undiluted
+   calls, R what is left unpaid. It pays at most the mark it found.
+2. **The exercise** (finding 3): `Bank.exerciseExpiredWarrants(price, sigma, r,
+   shares, held)` issues q = W N / (S (N - H) - W), W the expiring blocks'
+   part of the mark; `Exchange.diluteFor()` moves the book's prices, the last
+   trade, fair value and the register's last price by N / (N + q). The bank is
+   worth what it was across the new shares, and the city's holding after is
+   worth what its shares and those warrants were before: the review's bank
+   (100 shares, 25 the city's, 20 warrants, strike 1, price 2) now nets 9.09
+   shares and a share falls to 1.83, 62.50 before and after. It is the same
+   q as a cash exercise at the strike with the bank buying back at the price
+   after what it was paid, M (1 - K (N + M) / (N S + K M)), which FundCheck
+   uses as the independent figure. Strike and count of a new block also read
+   the city's mark (`preferredOfferStrike()`).
+3. **Retirement** (finding 5): `Bank.retireRoom(shares)` = shares - M / a fifth;
+   `Exchange.deskCapacity()` holds the desk's own-share bid to it, read at
+   every fill, so a resting bid cannot pass it either. No other path lowers
+   the bank's count (company buybacks skip the bank; a bail-in keeps the
+   count; splits move count and warrants alike).
+4. **The repair** (finding 6): every count past a fifth of the shares (1e-9
+   over is float), 50 on 100 included, cut oldest block first. Then, last in
+   the load (`Game.afterWarrantsCut()`), only when something was cut:
+   `TreasuryFund.restrikeTransfer()` strikes the month's due again on the
+   mended fund value plus what the month paid (the value the month's top
+   read, as near as a load can know it), never under what was paid; the
+   excess comes off the shorts, and toRaise keeps only what is still owed of
+   the new due (real arrears stay); `Inbox.warrantsCancelled()` writes the
+   letter "Warrants on the bank cancelled" in plain words (it stands its
+   month, then settles); `Inbox.rebandWealth()` strikes the wealth letter
+   again from the mended wealth, not held from the old band; and
+   `Alerts.retake()` re-reads the WEALTH card's month.
+5. **The words** (finding 9, 10): the WEALTH card's line is "Owes 7.6 years of
+   its revenue" (`GovernmentView.yearsWords()`, capitalised); an offer with no
+   warrants says why, by cause (`Game.preferredOfferNoWarrants()`): the bank
+   has no shares in issue, its shares have no price, or the city's already
+   reach 20% - one rule for the inbox, the Bank tab and the log.
+
+## Delta 2 calls
+
+- ★ Why a fifth and not TARP's 15% of the preferred's value (finding 7):
+  TARP's 15% is kept, as the count's first term (WARRANT_SHARE x par at the
+  strike); it bounds the warrants in money at the strike and says nothing of
+  the share of the bank they take once the price recovers, which is what ran
+  to trillions. Reality: TARP's CPP term sheet for public banks wrote
+  warrants for 15% of the preferred at the 20-day average price, and where
+  that needed a shareholder vote under the exchanges' 20% rule (NYSE 312.03(c),
+  Nasdaq 5635(d): issues below market of 20% or more), the bank had to call
+  the meeting; real CPP warrants were small (Citigroup's, for $25 billion of
+  preferred, 210 million shares at $17.85 of about 5.5 billion, under 4%). A cap on the share of the bank is
+  the only bound that holds at any price, and the exchanges' line is the one
+  real rules draw. The rules ask the vote at 20% or more, so the most without
+  one is just under a fifth; the game allows the fifth itself, a game choice
+  no figure the player sees can tell apart.
+- ★ The exercise moves the exchange's price, not only the register: with the
+  price unmoved the bank's worth rose by the new shares for nothing in, the
+  false-figure class again. The next step strikes fair value on the new count
+  anyway; this makes the mark true the month it happens.
+- ★ The restrike runs only when the load cut something: a city saved under
+  the rule loads exactly as it was saved (SaveFileCheck's round trip). It
+  never raises a due, and money that moved stays moved.
+- ★ The re-banded wealth letter is marked read; the cancellation letter is
+  the news, so the player gets one unread letter, not two.
+- ★ The alert's past months (its trend line) keep what the game showed; only
+  the load's month is re-read, as the history series keep their past points.
+
+## Delta 2: his city again
+
+The same copy of his slot 2, loaded on scratch on the delta-2 tree: the load
+cut 204,126,939,199,834 warrant shares, leaving 723,821 of 3,619,107 (a
+fifth), worth $895k; and now, after it, the inbox's unread letter "Warrants
+on the bank cancelled" in plain words (the count, the rule, what is left and
+its worth); the month's transfer struck again on the mended fund (due and
+paid $93.9k, nothing left to raise); the standing wealth letter "The
+government owes 7.6 years of its revenue. Its wealth band is broke." (read,
+the old idle-cash letter settled); the WEALTH card "Owes 7.6 years of its
+revenue". Two old letters his game wrote before stay in the inbox, settled:
+"holds -6.5 years" and "holds 162173264.5 years". They are the record of
+what the game said, as a history series keeps its past points.
+
+## Delta 2 checks
+
+- FundCheck 4b, his test after EVERY event, each a line "his test, <event>":
+  what the fund holds in the bank no more than the bank, the warrants no
+  more than a fifth and no more than the part of the bank they claim, and
+  the mark equal to a figure worked in the harness from the register
+  (warrantsByHand()). Events: five purchases at the floor (the first takes
+  the fifth, the four after get none, and the offer says why in words); two
+  ten-for-one splits; recovery from 2.8e-11 to 0.028 by tens, then his
+  city's 8.6e-05, 0.00086 and 0.086; a one-for-100 consolidation and four
+  prices after it; three loads (an old save, the rule's, his month as main
+  wrote it); the exercise at expiry; an offering and the desk's retirement;
+  the buyback. At every price the transfer's preview equals dueByHand(),
+  the dials worked in the harness on fundByHand(); a real payTransfer pays
+  that figure.
+- His month as main wrote it (an old count on 50 times the fifth, main's
+  undiluted transfer and toRaise, an idle-cash letter, a debt): loaded, the
+  letter stands unread, transferDue and toRaise are the dials' on the mended
+  value plus what was paid, toRaise falls to under a thousandth, the band's
+  letter is the mended band's and says "owes", the card says "Owes". Saved
+  again and loaded: nothing cut, the same toRaise, and all four cities
+  played a month land on each other to the cent.
+- The exercise against an independent figure, the cash exercise
+  M (1 - K (N + M) / (N S + K M)); the price after it S N / (N + q); the
+  city's holding as much after as before. The review's bank (100 shares,
+  25 the city's, 20 warrants, strike 1, price 2): 9.09 shares, 1.83 a share,
+  62.50 before and after.
+- Retirement: the desk's bid for its own shares is nil at the fifth and
+  open with the warrants off; retired, the count stays above M / a fifth.
+- A stale quote of 0.8631 a year and a half old, fair value 0.08631: the
+  buyback pays $460k, the hand figure at the mark, not ten times it.
+- Section 5 (b) and (b2): the buyback's figure on the register the par's
+  offering left, read from a twin city that offers the par alone and worked
+  by hand on its count (the offering prices on book, not the exchange's
+  quote, so the count cannot be had from the quote); (d) the short
+  buyback's register grows by each offering's shares.
+- GovernmentPlayerCheck (c): "no shares in issue" on a bank with none, and
+  "already reach 20%" once a block holds the fifth. GovernmentViewCheck 2:
+  a government in debt reads "Owes ... years of its revenue" on the card.
+- The pick is ALL: the whole suite on the gate box on the delta-2 tree,
+  exit 3: 13 red, every one main's recorded known reds (PowerPlan,
+  HousingDoor, CreditCrunch, OrderDoor, Road, Denomination, Kept,
+  SectorStatement, Oil, Village1900, GroundSkip, HomePower, CopperRefining),
+  none new.
+- Suite budget: 4b 3.2 s of FundCheck's 58 s on the laptop, timed alone
+  (2.9 s at delta 1); section 5's twins about half a second.
