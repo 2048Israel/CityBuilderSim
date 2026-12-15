@@ -236,7 +236,7 @@ public class Inbox {
      * settles (takeMonth()).
      *
      * @param cancelled the warrant shares cut, `left` those still out, `shares` the bank's in issue, `worth` what those left are worth to the city
-     * @param transfer  {due, due', toRaise, toRaise', the most it could owe} as the load cut them, or null
+     * @param transfer  {due, due', toRaise, toRaise', the most it could owe, the base it was worked on, what the month paid} as the load cut them, or null
      */
     public void repairedAtLoad(int month, double cancelled, double left, double shares, double worth, double[] transfer) {
         boolean warrants = cancelled > 0;
@@ -255,12 +255,19 @@ public class Inbox {
                     + " it to the most the fund could owe."
                     : ", which could strike the fund's transfer to the treasury on warrants valued at more than the bank was worth. Its"
                     + " save does not say what this month's transfer was struck on, so the load holds it to the most the fund could owe.");
+            // ...the line on the base the cut took, said as it is worked (REV-FWR1 delta 4 3): what the fund holds now and what it
+            // paid this month, what it held when the transfer was struck as near as the save tells.
             double share = Math.max(TreasuryFund.MAX_WITHDRAWAL_STEPS * TreasuryFund.WITHDRAWAL_STEP, TreasuryFund.IDLE_TRANSFER_SHARE);
+            double base = transfer[5], paid = transfer[6];
+            String on = paid > 0
+                    ? String.format("%s, what the fund held when the transfer was struck: the %s it holds now and the %s it paid this month",
+                            money(base), money(Math.max(0, base - paid)), money(paid))
+                    : String.format("%s, what the fund holds", money(base));
             if (transfer[0] > transfer[1]) {
                 text.append(transfer[1] > transfer[4]
                         ? String.format(" The transfer had been %s; it is now %s, what the fund had already paid.", money(transfer[0]), money(transfer[1]))
-                        : String.format(" The transfer had been %s; it is now %s: %.0f%% of what the fund holds, the withdrawal dial at its"
-                        + " highest.", money(transfer[0]), money(transfer[1]), share * 100));
+                        : String.format(" The transfer had been %s; it is now %s: %.0f%% of %s. %.0f%% a month is the most any setting"
+                        + " of the withdrawal dial takes.", money(transfer[0]), money(transfer[1]), share * 100, on, share * 100));
             }
             if (transfer[2] > transfer[3]) {
                 text.append(String.format(" Of it, %s was still to be paid next month by selling the fund's shares and bonds; now %s.",
@@ -284,14 +291,15 @@ public class Inbox {
     }
 
     /**
-     * ...again at a load that cancelled warrants (REV-FWR1 delta 3 6): the letter the save carried was written on the room the old
-     * count left, and may promise warrants the rule no longer has room for. Restated on the offer as it now stands.
+     * ...again at an older save's load (REV-FWR1 delta 3 6, delta 4 2): the letter the save carried was written on main's count
+     * and price, and may promise warrants the room no longer has, below the cap as well as past it. Restated on the offer as it
+     * now stands, or settled if none waits.
      */
     void retakePreferred(Game game, int month) { takePreferred(game, month); }
 
     /**
-     * The government's wealth letter struck again on mended wealth (REV-FWR1 9): a load that cancelled warrants leaves the standing
-     * letter's band the one the old count made ("idle cash" on a government in debt). The band is read afresh, not held from that
+     * The government's wealth letter struck again on mended wealth (REV-FWR1 9, delta 4 2): an older save's standing letter was
+     * struck on main's undiluted warrants ("idle cash" on a government in debt). The band is read afresh, not held from that
      * letter (GovernmentView.bandFrom() holds a band only near its bound, and the old one was never near), and the new letter is
      * marked read: the cancellation's letter is the news. No standing letter, nothing: the next month sets the first.
      */
@@ -306,7 +314,8 @@ public class Inbox {
                 break;
             }
         }
-        if (previous == null || previous.getKey().equals(WEALTH_BAND_PREFIX + view.band().name())) {
+        if (previous == null) return;
+        if (previous.getKey().equals(WEALTH_BAND_PREFIX + view.band().name())) {
             takeWealth(game, month);
             return;
         }

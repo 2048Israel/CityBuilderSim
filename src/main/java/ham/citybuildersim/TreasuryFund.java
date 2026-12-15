@@ -406,8 +406,8 @@ public final class TreasuryFund {
     private double toRaise, transferPaidLate;
     /**
      * The value the month's due was struck on: payTransfer()'s, after last month's toRaise is reserved (REV-FWR1 delta 3). Saved,
-     * so a load reads the flow as it happened and never reconstructs it from the state the month ended in; NaN after an older
-     * save's load, which did not record it (capPendingTransfer()).
+     * so a load reads the flow as it happened and never reconstructs it from the state the month ended in. NaN as an older
+     * save is read, which did not record it, until the load's one assessment records the base it took (capPendingTransfer()).
      */
     private double transferBase;
 
@@ -745,19 +745,31 @@ public final class TreasuryFund {
      * For it the value is the fund at the corrected mark, `value`, plus what
      * the month paid (the value its top read, as near as a load can know).
      * Real arrears under that line cannot be told from false ones and are
-     * kept; over it none can be real, so the line holds whatever the dial
-     * and whatever the warrants. A save that records its base was struck on
+     * kept. Over it a demand may still have been real, struck on a fund
+     * worth more at the month's top than at the save (a quote that fell
+     * between), but an older save cannot tell it from main's inflated one,
+     * and the costs are not alike: a real demand cut leaves the city's money
+     * in its fund, where an inflated one paid sells its holdings for a figure
+     * that never existed. So the line holds whatever the dial and whatever
+     * the warrants. A save that records its base was struck on
      * the city's one mark, at the dial or on What it earns, and its demand
      * stands as saved: SaveFileCheck crosses the legitimate case a load's
      * value would cut, earnings that fell between the transfer and the sale,
      * the due past the whole of what the fund then held; and under What it
      * earns a fund holding little but last month's income owes most of it.
      *
-     * @return the due and the toRaise before and after and the line, {due, due', toRaise, toRaise', most}, or null when nothing came off
+     * The assessment is made once (REV-FWR1 delta 4 1): the base it took is
+     * recorded as the one the due was struck on, so the city carries it from
+     * then on, and a draw or a sale before the next month, then a save, never
+     * cuts the demand again: the next month pays late what this line left.
+     *
+     * @return the due and the toRaise before and after, the line, the base and what the month paid,
+     *         {due, due', toRaise, toRaise', most, base, paid}, or null when nothing came off
      */
     double[] capPendingTransfer(double value) {
         if (Double.isFinite(transferBase)) return null;
         double base = Math.max(0, value) + Math.max(0, transferPaid);
+        transferBase = base;
         double most = dueAt(MAX_WITHDRAWAL_STEPS, base, base);
         double due = Math.min(transferDue, Math.max(transferPaid, most));
         double raise = Math.max(0, Math.min(toRaise, due - transferPaid));
@@ -765,7 +777,7 @@ public final class TreasuryFund {
         // ...1e-9 of the line over it is the arithmetic's rounding, not a demand (a due at the top step is that line, summed in parts).
         double slack = 1e-9 * Math.max(most, Double.MIN_NORMAL);
         if (!(off > slack) && !(toRaise - raise > slack)) return null;
-        double[] cut = { transferDue, due, toRaise, raise, most };
+        double[] cut = { transferDue, due, toRaise, raise, most, base, Math.max(0, transferPaid) };
         transferDue = due;
         toRaise = raise;
         transferShortThisYear = Math.max(0, transferShortThisYear - off);
@@ -773,7 +785,7 @@ public final class TreasuryFund {
         return cut;
     }
 
-    /** The value the month's due was struck on (transferBase): NaN after an older save's load, which did not record it. */
+    /** The value the month's due was struck on (transferBase), or the one an older save's load assessed it on: NaN only between that load's read and its assessment. */
     public double getTransferBase()         { return transferBase; }
 
     /** ...forgotten, as a save from before the rule wrote none (FundCheck's old cities, REV-FWR1 delta 3). */

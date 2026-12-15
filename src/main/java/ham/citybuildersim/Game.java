@@ -25207,10 +25207,12 @@ public class Game {
             contractsToInfer = false;
             buildingManager.inferContracts(this::ownerOfOrder, this::recoveredOnOldContract);
         }
-        // ...and last of all the fund's pending transfer held to what it could owe, and after that or warrants cancelled, every
-        // figure back (REV-FWR1 2, 6, 9; delta 3 1, 2, 6): see afterTheRepair().
+        // ...and last of all, for a save from before the rule (no base recorded for its transfer), the fund's pending transfer held
+        // to what it could owe and every letter on the mark put right, cut or not (REV-FWR1 2, 6, 9; delta 3 1, 2, 6; delta 4 2):
+        // see afterTheRepair().
+        boolean older = !Double.isFinite(fund.getTransferBase());
         transferCutAtLoad = fund.capPendingTransfer(fundValue());
-        if (warrantsCutAtLoad > 0 || transferCutAtLoad != null) afterTheRepair(warrantsCutAtLoad, transferCutAtLoad);
+        if (older || warrantsCutAtLoad > 0) afterTheRepair(warrantsCutAtLoad, transferCutAtLoad);
     }
 
     /** The warrant shares the last load cancelled (Bank.repairWarrants()): 0 for a city saved under Bank.WARRANT_MAX_SHARE. */
@@ -25219,7 +25221,7 @@ public class Game {
     /** ...for a harness: what the load in hand cancelled. */
     double warrantsCutAtLoadForCheck() { return warrantsCutAtLoad; }
 
-    /** The fund's pending transfer the last load held to what it could owe (TreasuryFund.capPendingTransfer()): {due, due', toRaise, toRaise', most}, or null. */
+    /** The fund's pending transfer the last load held to what it could owe (TreasuryFund.capPendingTransfer()): {due, due', toRaise, toRaise', most, base, paid}, or null. */
     private double[] transferCutAtLoad;
 
     /** ...for a harness: what the load in hand cut, or null. */
@@ -25227,19 +25229,22 @@ public class Game {
 
     /**
      * WHAT A SAVE FROM BEFORE THE RULE CARRIED, PUT RIGHT AT ITS LOAD
-     * (REV-FWR1 2, 6, 9; delta 3): run when the load cancelled warrants past
-     * Bank.WARRANT_MAX_SHARE or held the fund's pending transfer to what it
-     * could owe (TreasuryFund.capPendingTransfer(), which runs at every load
-     * and cuts only a save that did not record what its due was struck on).
-     * A letter that says what was done and nothing else; the bank's offer of
-     * preferred, if it waits, restated on the room the warrants now leave;
-     * the government's wealth letter and its alert struck again on the
-     * mended wealth. Nothing runs for a city saved under the rule, which
+     * (REV-FWR1 2, 6, 9; delta 3; delta 4 2): run once, at the load of a
+     * save that did not record what its transfer was struck on, whatever
+     * was cut (TreasuryFund.capPendingTransfer() records the base it takes,
+     * so a city saved after it loads as a recorded one). A letter that says
+     * what was done and nothing else, only when something was; and, cut or
+     * not, every letter the city's mark writes, read again on it: the bank's
+     * offer of preferred, if it waits, restated on the room the warrants
+     * leave (a letter written on main's count promised warrants the room
+     * below the cap no longer has: 15 on 19 of 100 out, where an acceptance
+     * grants 1), and the government's wealth letter and its alert struck on
+     * the mended wealth. Nothing runs for a city saved under the rule, which
      * loads exactly as it was saved.
      */
     private void afterTheRepair(double cut, double[] transfer) {
         inbox.repairedAtLoad(month, cut, bank.warrantSharesOut(), equity.getShares(Equity.BANK), fundWarrantsValue(), transfer);
-        if (cut > 0) inbox.retakePreferred(this, month);
+        inbox.retakePreferred(this, month);
         inbox.rebandWealth(this, month);
         alerts.retake(this, Alerts.Kind.WEALTH);
     }
