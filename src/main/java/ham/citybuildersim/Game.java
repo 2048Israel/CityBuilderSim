@@ -6768,7 +6768,7 @@ public class Game {
     public void setMintPrice(double price) {
         double was = foreign.getMintPrice();
         foreign.setMintPrice(price);
-        if (DecisionLog.moved(was, foreign.getMintPrice())) {
+        if (DecisionLog.movedMoney(was, foreign.getMintPrice(), denomination.getUnit())) {
             decisions.recordWords(DecisionLog.CURRENCY, w -> "Mint price to " + w.fourPlaces(foreign.getMintPrice()) + " an ounce");
         }
     }
@@ -6817,7 +6817,7 @@ public class Game {
     public void repeg(double rate) {
         double was = foreign.getPegPerAnchor();
         foreign.repeg(rate);
-        if (DecisionLog.moved(was, foreign.getPegPerAnchor())) {
+        if (DecisionLog.movedMoney(was, foreign.getPegPerAnchor(), denomination.getUnit())) {
             decisions.recordWords(DecisionLog.CURRENCY, w -> (foreign.getPegPerAnchor() > was ? "Devalued" : "Revalued")
                     + " the peg to " + w.exchangeRate(foreign.getPegPerAnchor()) + " per " + anchorMark());
         }
@@ -6852,7 +6852,8 @@ public class Game {
     public void setBand(double centre, double slopeAYear, double width) {
         double c = foreign.getBandCentre(), s = foreign.getBandSlope(), w = foreign.getBandWidth();
         foreign.setBand(centre, slopeAYear, width);
-        if (DecisionLog.moved(c, foreign.getBandCentre()) || DecisionLog.moved(s, foreign.getBandSlope())
+        if (DecisionLog.movedMoney(c, foreign.getBandCentre(), denomination.getUnit())
+                || DecisionLog.moved(s, foreign.getBandSlope())
                 || DecisionLog.moved(w, foreign.getBandWidth())) {
             decisions.recordWords(DecisionLog.CURRENCY, words -> "Band to " + words.exchangeRate(foreign.getBandCentre())
                     + " per US$, " + DecisionLog.pct(foreign.getBandWidth()) + " either side, crawling "

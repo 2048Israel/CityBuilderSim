@@ -862,7 +862,7 @@ public class LabourMarket {
             tieShare = clamp(cashAt(minimumWage) / lastAverageWage, MIN_TIE_SHARE, MAX_TIE_SHARE);
         }
         double unit = highestSettable() / maxSettable;
-        if (decisions != null && DecisionLog.moved(was * unit, minimumWage * unit)) {
+        if (decisions != null && DecisionLog.movedMoney(was, minimumWage, unit)) {
             decisions.recordWords(DecisionLog.PROMISE, w -> "Wage floor to " + w.price(minimumWage) + " a month");
         }
     }

@@ -11979,7 +11979,7 @@ public class KeptCheck {
             if (KeptBench.researchDrawsLevers(row, fu)) {
                 ok &= has(sig, label("Prize, a find")) && has(sig, label("Grant, a month"))
                         && has(sig, label(fu.roomPosts() > 0 ? KeptBench.researchGrantSub(fu) : "a grant buys nothing until a school hosts the field"))
-                        && (Double.isNaN(fu.labThreshold()) ? has(sig, label(KeptBench.researchPrizeSub(fu, true))) : has(sig, "labs come at " + Money.money(fu.labThreshold())));
+                        && (Double.isNaN(fu.labThreshold()) ? has(sig, label(KeptBench.researchPrizeSub(fu, true))) : has(sig, "labs come at " + Money.unitPrice(fu.labThreshold())));
             }
             if (!ok) off += f + "; ";
             cards &= ok;
@@ -12028,7 +12028,7 @@ public class KeptCheck {
         @SuppressWarnings("unchecked") List<String> chips = (List<String>) one[2];
         double[] oneAt = (double[]) one[5];
         check("a grant staged three posts up on engineering: the tray with its chip (\"" + chips + "\"), and THE BUDGET beside it", (boolean) one[1] && chips.size() == 1
-                && chips.get(0).equals("Engineering grant " + Money.money(engFu.grant()) + " → " + Money.money(more)) && has(sigOne, "THE BUDGET, a month"));
+                && chips.get(0).equals("Engineering grant " + Money.unitPrice(engFu.grant()) + " → " + Money.unitPrice(more)) && has(sigOne, "THE BUDGET, a month"));
         ResearchView.Budget budget = ResearchView.budget(town, s1);
         check("...THE BUDGET is the balance with the posts' bill (" + Money.signedTight(budget.before(), false) + " → " + Money.signedTight(budget.after(), false) + ")",
                 has(sigOne, label(Money.signedTight(budget.before(), false))) && has(sigOne, label(Money.signedTight(budget.after(), false))) && budget.after() < budget.before());
@@ -12050,8 +12050,8 @@ public class KeptCheck {
         });
         ResearchView.Staged s3 = ResearchView.Staged.none().withPrize(eng, lowPrize);
         ResearchView.Card c3 = ResearchView.card(town, eng, s3, ov.fields().get(0), asIs, ResearchView.preview(town, s3));
-        check("a prize under what a lab needs: the model reads it moved, the dial stands at it (" + Money.money(lowPrize) + ") and the mark \"labs come at " + Money.money(engFu.labThreshold()) + "\" stays on the dial",
-                c3.prizeMoved() && lowAt != null && Math.abs(lowAt[0] - lowPrize) <= lowAt[1] + 1e-9 && has(lowSig, "labs come at " + Money.money(engFu.labThreshold())));
+        check("a prize under what a lab needs: the model reads it moved, the dial stands at it (" + Money.money(lowPrize) + ") and the mark \"labs come at " + Money.unitPrice(engFu.labThreshold()) + "\" stays on the dial",
+                c3.prizeMoved() && lowAt != null && Math.abs(lowAt[0] - lowPrize) <= lowAt[1] + 1e-9 && has(lowSig, "labs come at " + Money.unitPrice(engFu.labThreshold())));
 
         // What reshapes the page: each stage, the discard, two dials at once, a month after each.
         pageReshapedCaused(town, bench, page, 100, List.of(

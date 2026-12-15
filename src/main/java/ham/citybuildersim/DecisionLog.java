@@ -268,6 +268,11 @@ public final class DecisionLog {
         return Math.abs(was - now) > 1e-12;
     }
 
+    /** Whether two money readings differ by more than a rounding hair in founding units. */
+    public static boolean movedMoney(double was, double now, double unit) {
+        return moved(was * unit, now * unit);
+    }
+
     private static String trim(String s) {
         if (s.indexOf('.') < 0) return s;
         s = s.replaceAll("0+$", "");
