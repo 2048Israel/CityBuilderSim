@@ -2,7 +2,9 @@ package ham.citybuildersim;
 
 import ham.citybuildersim.sectors.CoalMining;
 import ham.citybuildersim.sectors.ExtractionSector;
+import ham.citybuildersim.sectors.FoodProcessing;
 import ham.citybuildersim.sectors.Forestry;
+import ham.citybuildersim.sectors.Manufacturing;
 import ham.citybuildersim.sectors.Refining;
 import ham.citybuildersim.sectors.SpreadPlanner;
 import ham.citybuildersim.sectors.WoodProducts;
@@ -13,6 +15,7 @@ import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -1476,10 +1479,102 @@ public class CurrencyCheck {
             extractionHolds(city, coal, mine, Good.THERMAL_COAL, factor, consider, holds);
             extractionHolds(city, forestry, camp, Good.SAWLOGS, factor, consider, holds);
             nestedHolds(city, factor, consider, holds);
+            holds.add(branchFeeHold(city, factor, consider));
+            holds.add(steelPriceHold(city, factor, consider));
+            holds.add(meatPriceHold(city, factor, consider));
         } finally {
             Currency.use(shown);
         }
         return holds;
+    }
+
+    private static InvestmentHold branchFeeHold(Game city, double factor, Method consider) throws ReflectiveOperationException {
+        Bank bank = city.getBank();
+        long standing = city.getBankBranchesStanding();
+        double customers = bank.getCustomers();
+        try {
+            bank.setCustomers((standing + 1) * Bank.CUSTOMERS_PER_BRANCH);
+            BusinessInvestment.Decision decision = NewUnit.heldWhile(city, city.getBusinessInvestment()::planBank);
+            double fees = bank.feesPerBranchWithAnother(standing);
+            double cost = bank.newBranchCost();
+            Currency own = city.getCurrency();
+            InvestmentHold hold = new InvestmentHold("Bank", branchFeeWords(fees, cost, own, 1),
+                    branchFeeWords(fees, cost, own, factor));
+            fileHold(city, consider, decision, hold, standing > 0 && cost > 0
+                    && bank.customersForAnother(standing) && !bank.feesWouldCoverAnother(standing));
+            return hold;
+        } finally {
+            bank.setCustomers(customers);
+        }
+    }
+
+    private static String branchFeeWords(double fees, double cost, Currency own, double factor) {
+        return "Holding: another branch's customers would pay " + own.write(String.format("%,.1fk", fees / factor))
+                + " a month in fees against the " + own.write(String.format("%,.1fk", cost / factor)) + " a branch costs";
+    }
+
+    private static InvestmentHold steelPriceHold(Game city, double factor, Method consider) throws ReflectiveOperationException {
+        Manufacturing works = city.getSectors().manufacturing();
+        BusinessInvestment plans = city.getBusinessInvestment();
+        GoodsMarket steel = city.getMarkets().get(Good.STEEL);
+        GoodsMarket rod = city.getMarkets().get(Good.COPPER_ROD);
+        double oldSteel = steel.getLocalPrice(), oldRod = rod.getLocalPrice();
+        double dearSteel = 100 * Math.max(oldSteel, Good.STEEL.worldImportPrice());
+        try {
+            steel.setLocalPrice(dearSteel);
+            rod.setLocalPrice(100 * Math.max(oldRod, Good.COPPER_ROD.worldImportPrice()));
+            List<BuildingsTemplate> templates = city.getBuildingManager().getTemplatesBySector(works.key());
+            boolean eachLoses = !templates.isEmpty() && templates.stream().allMatch(t -> works.staffing(t).passes()
+                    && works.estimatedMonthlyProfit(plans.newUnit(t), plans) < 0);
+            String head = "Holding: steel at ";
+            String tail = " a tonne and the wage bill leave nothing in it";
+            Currency own = city.getCurrency();
+            InvestmentHold hold = new InvestmentHold(works.key(),
+                    head + Formats.INSTANCE.cash(dearSteel, own) + tail,
+                    head + Formats.INSTANCE.cash(dearSteel / factor, own) + tail);
+            fileHold(city, consider, works.plan(plans, city), hold, eachLoses);
+            return hold;
+        } finally {
+            steel.setLocalPrice(oldSteel);
+            rod.setLocalPrice(oldRod);
+        }
+    }
+
+    private static InvestmentHold meatPriceHold(Game city, double factor, Method consider) throws ReflectiveOperationException {
+        FoodProcessing food = city.getSectors().foodProcessing();
+        BusinessInvestment plans = city.getBusinessInvestment();
+        BuildingsTemplate works = ForeignCheck.template(city, "Meat Works");
+        NewUnit unit = plans.newUnit(works);
+        GoodsMarket meat = city.getMarkets().get(Good.MEAT);
+        double oldMeat = meat.getLocalPrice();
+        double dearMeat = 4 * Math.max(oldMeat, Good.MEAT.worldImportPrice());
+        EnumMap<Good, Double> oldDemand = new EnumMap<>(Good.class);
+        try {
+            meat.setLocalPrice(dearMeat);
+            // Give Meat Works a buyer for all it would make, while the other plants have no orders.
+            for (Good good : food.goodsMade()) {
+                GoodsMarket market = city.getMarkets().get(good);
+                oldDemand.put(good, market.getDemand());
+                double made = unit.makes(good);
+                double demand = made > 0 ? food.getCapacity(good) + food.getPipeline(good) + made : 0;
+                market.restoreStrike(market.getSupplyFlow(), market.getSupplyStock(), demand);
+            }
+            String head = "Holding: the city eats what a " + works.getName() + " makes, but at ";
+            String tail = " a kilo for meat there is nothing left in it after the wages";
+            Currency own = city.getCurrency();
+            InvestmentHold hold = new InvestmentHold(food.key(),
+                    head + Formats.INSTANCE.cash(dearMeat, own) + tail,
+                    head + Formats.INSTANCE.cash(dearMeat / factor, own) + tail);
+            fileHold(city, consider, food.plan(plans, city), hold, food.fillFor(unit) >= FoodProcessing.FILLED
+                    && food.staffing(works).passes() && food.estimatedMonthlyProfit(unit, plans) < 0);
+            return hold;
+        } finally {
+            meat.setLocalPrice(oldMeat);
+            oldDemand.forEach((good, demand) -> {
+                GoodsMarket market = city.getMarkets().get(good);
+                market.restoreStrike(market.getSupplyFlow(), market.getSupplyStock(), demand);
+            });
+        }
     }
 
     private static void extractionHolds(Game city, ExtractionSector sector, BuildingsTemplate building, Good product,
