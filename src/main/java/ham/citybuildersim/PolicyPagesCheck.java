@@ -590,7 +590,7 @@ public class PolicyPagesCheck {
         List<NeedView> needs = b.needs();
         EconomyManager em = g.getEconomyManager();
         CityNeeds.Need food = CityNeeds.food(g);
-        NeedView f = find(needs, "Promises", "ate less than a basket");
+        NeedView f = find(needs, "Promises", "of residents measured lacked food");
         check(state + ": the food row is there when CityNeeds.food says some go short (level " + food.level() + "), a crisis row from level 2, and not else",
                 (f != null) == food.level() > 0 && (f == null || f.row() == food.level() >= 2), f == null ? "no row" : f.row() + " " + f.tone());
         if (f != null) {
@@ -601,7 +601,7 @@ public class PolicyPagesCheck {
         if (p != null) check(state + ": the pensions row's figure is the seniors, " + Money.people(em.getSeniors()), p.figure().equals(Money.people(em.getSeniors())), p.figure());
         else out.println("  (" + state + ": no pensions row)");
         ResearchView.Overview ov = ResearchView.overview(g);
-        NeedView r = find(needs, "Research", "researchers, in any field");
+        NeedView r = find(needs, "Research", "active researchers");
         check(state + ": the research row is there when nobody is at work (" + Money.people(ov.working()) + " are), and not else", (r != null) == ov.working() < .5);
         if (r != null) check(state + ": ...its figure is the researchers at work, " + Money.people(ov.working()), r.figure().equals(Money.people(ov.working())), r.figure());
         List<NeedView> credit = needs.stream().filter(n -> n.area().equals("Credit")).toList();
@@ -652,7 +652,7 @@ public class PolicyPagesCheck {
         Retail shop = g.getSectors().retail();
         TaxPolicy policy = g.getEconomyManager().getTaxPolicy();
         double price = shop.getStoreSellPrice();
-        NeedView as = find(b.needs(), "Promises", "ate less than a basket");
+        NeedView as = find(b.needs(), "Promises", "of residents measured lacked food");
         out.println("    as the town stands: " + (as == null ? "no food row" : (as.row() ? "a row " : "a line ") + as.figure()));
         change(() -> {
             policy.setFoodAssistance(0);
@@ -664,9 +664,9 @@ public class PolicyPagesCheck {
         check("fixture: food help is " + policy.getFoodAssistance() + " and the town goes hungry (" + Pieces.smallShare(g.getHouseholdBalance().getHungerRate()) + "), FOOD at level 2",
                 policy.getFoodAssistance() == 0 && level.level() >= 2, level.level() + " " + level.reading());
         List<NeedView> needs = b.needs();
-        NeedView hungry = find(needs, "Promises", "ate less than a basket");
+        NeedView hungry = find(needs, "Promises", "of residents measured lacked food");
         check("hungry with no food help: a food row, a crisis in red, on the hub", hungry != null && hungry.row() && MoneyBench.BAD.equals(hungry.tone()), String.valueOf(hungry));
-        check("...its dial says the food help in force and opens Promises > Food", hungry != null && hungry.dial().equals("Food help 0%")
+        check("...its dial says the food help in force and opens Promises > Food", hungry != null && hungry.dial().equals("Food assistance 0%")
                 && hungry.doorArea().equals("Promises") && "Food".equals(hungry.doorPage()), String.valueOf(hungry));
         order("hungry", needs);
         boolean bad = needs.stream().anyMatch(n -> MoneyBench.BAD.equals(n.tone())), amber = needs.stream().anyMatch(n -> MoneyBench.WARN.equals(n.tone()));
@@ -674,7 +674,7 @@ public class PolicyPagesCheck {
         figures("hungry");
         tileFigures("hungry");
         badges("hungry");
-        String land = land(() -> b.press(hungry == null ? "Food help 0%" : hungry.dial()));
+        String land = land(() -> b.press(hungry == null ? "Food assistance 0%" : hungry.dial()));
         check("...pressing the dial's button lands on Promises > Food", "Promises/Food".equals(land), land);
         b.openHub();
 
@@ -689,7 +689,7 @@ public class PolicyPagesCheck {
         }
         check("fixture: the shelf's price is back, food help is " + policy.getFoodAssistance() + " and nobody goes short (" + months + " months on): FOOD at level 0",
                 policy.getFoodAssistance() == 1 && CityNeeds.food(g).level() == 0, String.valueOf(CityNeeds.food(g).level()));
-        check("fed: the food row is gone from the hub", find(b.needs(), "Promises", "ate less than a basket") == null);
+        check("fed: the food row is gone from the hub", find(b.needs(), "Promises", "of residents measured lacked food") == null);
         figures("fed");
         badges("fed");
     }
@@ -1396,7 +1396,7 @@ public class PolicyPagesCheck {
      * Credit's two, the bank and its target at one value, take a row each in either order.
      */
     static void namesApart() throws Exception {
-        String[] words = {"adult alone ", "binds from ", "unskilled ", "going rate ", "average "};
+        String[] words = {"Living alone ", "Market min. ", "Unskilled ", "Base pay ", "Average "};
         double going = 22, max = 41 * 1.12;
         double[] picture = {22, FloorView.NEVER_UNDER * going, 20, going, 41}, young = {21.5, 19, 20, 21, 23}, spread = {5, 14, 23, 32, 41};
         List<int[]> every = orders(5);
@@ -1466,15 +1466,15 @@ public class PolicyPagesCheck {
 
         // (1) Who the floor reaches first: FloorView's figures.
         String paidTitle = FloorView.PAID_LIMIT.toUpperCase(java.util.Locale.ROOT);
-        check(city + ": THE FLOOR, OF THE GOING RATE and " + paidTitle + " (REV-WGB1: one limit, the market's, in the tile, its caption and the sentence) are FloorView's",
-                words.contains("THE FLOOR") && words.contains(Money.moneyFull(view.floor()))
-                && words.contains("OF THE GOING RATE") && words.contains(Formats.INSTANCE.pct(view.floorOverGoing())) && words.contains(paidTitle) && words.contains(Money.people(view.paidTotal()))
+        check(city + ": MINIMUM WAGE, OF BASE PAY and " + paidTitle + " (REV-WGB1: one limit, the market's, in the tile, its caption and the sentence) are FloorView's",
+                words.contains("MINIMUM WAGE") && words.contains(Money.moneyFull(view.floor()))
+                && words.contains("OF BASE PAY") && words.contains(Formats.INSTANCE.pct(view.floorOverGoing())) && words.contains(paidTitle) && words.contains(Money.people(view.paidTotal()))
                 && words.contains(PolicyBench.floorFigures(g, floor).paidCaption()),
                 Money.moneyFull(view.floor()) + " " + Formats.INSTANCE.pct(view.floorOverGoing()) + " " + PolicyBench.floorFigures(g, floor).paidCaption());
         check(city + ": those " + FloorView.NEAR_LIMIT + " are FloorView.nearTotal() (" + Money.people(view.nearTotal()) + ") and nearShare() (" + Formats.INSTANCE.pct(view.nearShare())
                         + "), and the sentence under them names the first count by the same limit",
-                words.contains(Money.people(view.nearTotal())) && words.contains("are " + FloorView.NEAR_LIMIT)
-                        && words.stream().anyMatch(w -> w.contains(FloorView.PAID_LIMIT + ". The " + Formats.INSTANCE.pct(view.nearShare()) + " of the workforce paid just above that come next")),
+                words.contains(Money.people(view.nearTotal())) && words.contains(FloorView.NEAR_LIMIT)
+                        && words.contains("This group · " + Formats.INSTANCE.pct(view.nearShare()) + " of filled jobs\n" + Money.people(view.paidTotal()) + " " + FloorView.PAID_LIMIT),
                 words.toString());
 
         // (2) The line: each mark where its getter puts it on the line's scale, the knob at the floor, the zones the model's thresholds.
@@ -1484,8 +1484,8 @@ public class PolicyPagesCheck {
         if (line != null) {
             double binds = FloorView.NEVER_UNDER * view.goingRate(), always = FloorView.ALWAYS_OVER * view.goingRate();
             check(city + ": the line's marks are one adult's cost (" + Money.moneyFull(view.costSum()) + "), where the floor starts to bind (" + Money.pct2(FloorView.NEVER_UNDER) + " of the going rate), the unskilled wage, the going rate and the average, each at its getter's value on the line's scale",
-                    markIs(line, "adult alone", view.costSum()) && markIs(line, "binds from", binds) && markIs(line, "unskilled", view.unskilledWage())
-                            && markIs(line, "going rate", view.goingRate()) && markIs(line, "average", view.averageWage()) && line.marks().size() == 5,
+                    markIs(line, "Living alone", view.costSum()) && markIs(line, "Market min.", binds) && markIs(line, "Unskilled", view.unskilledWage())
+                            && markIs(line, "Base pay", view.goingRate()) && markIs(line, "Average", view.averageWage()) && line.marks().size() == 5,
                     line.marks().toString() + " scale " + line.min() + " to " + line.max() + " at " + line.width());
             List<String> apart = nameFaults(line.marks());
             check(city + ": the line's names are apart (WGB1): none meets another, a row's names " + PolicyBench.lineNameGap() + " px apart, at most " + PolicyBench.lineRows()
@@ -1523,8 +1523,8 @@ public class PolicyPagesCheck {
         check(city + ": ...and the knob moves with it to the floor the staged dial holds (FloorView.held(), REV-WGB1) on the same scale",
                 line != null && near(line.knob(), staged.held()) && Math.abs(line.knobX() - line.expectX(staged.held())) <= 1.01,
                 line == null ? "no line" : line.knob() + " at " + line.knobX());
-        check(city + ": ...the page offers \"Set the floor to " + Money.moneyFull(staged.staged()) + "\"", b.words().contains("Set the floor to " + Money.moneyFull(staged.staged())), b.words().toString());
-        b.pressAction("Set the floor to " + Money.moneyFull(staged.staged()));
+        check(city + ": ...the page offers \"Set minimum wage to " + Money.moneyFull(staged.staged()) + "\"", b.words().contains("Set minimum wage to " + Money.moneyFull(staged.staged())), b.words().toString());
+        b.pressAction("Set minimum wage to " + Money.moneyFull(staged.staged()));
         check(city + ": ...applied, the model has the floor and nothing is staged", near(market.getMinimumWage(), to) && !b.staged("floor"), market.getMinimumWage() + " " + b.staged("floor"));
         // A floor past the line's end is held at its end, and the line's marks do not move.
         FloorView top = FloorView.of(g, max);
@@ -1540,13 +1540,17 @@ public class PolicyPagesCheck {
         // (3) What it pays for, (4) the nations, (5) the tie.
         FloorView pay = FloorView.of(g, market.getMinimumWage());
         words = b.words();
-        check(city + ": WHAT A FULL-TIME MINIMUM JOB PAYS FOR is FloorView's (take-home " + Money.moneyFull(pay.takeHome()) + ", against " + Money.moneyFull(pay.costSum()) + "), covering " + Formats.INSTANCE.pct(pay.cover()),
-                words.contains("WHAT A FULL-TIME MINIMUM JOB PAYS FOR") && words.stream().anyMatch(w -> w.startsWith("Take-home " + Money.moneyFull(pay.takeHome()))) && words.contains("Covers " + Formats.INSTANCE.pct(pay.cover()) + "."),
+        check(city + ": FULL-TIME MINIMUM WAGE is FloorView's (take-home " + Money.moneyFull(pay.takeHome()) + ", against " + Money.moneyFull(pay.costSum()) + "), covering " + Formats.INSTANCE.pct(pay.cover()),
+                words.contains("FULL-TIME MINIMUM WAGE") && words.contains("Monthly take-home pay " + Money.moneyFull(pay.takeHome())
+                        + " · Deductions " + Money.share1(pay.payslipShare()) + " · Living alone " + Money.moneyFull(pay.costSum()))
+                        && words.contains("Coverage " + Formats.INSTANCE.pct(pay.cover()))
+                        && words.contains(pay.costSum() > 0 ? "Below 100%, take-home pay falls short of living costs."
+                                : "No living costs recorded. Coverage defaults to 0%."),
                 words.toString());
-        check(city + ": AGAINST THE AVERAGE WAGE, the nations, is under it, at " + Formats.INSTANCE.pct(pay.floorOverAverage()), words.contains("AGAINST THE AVERAGE WAGE · " + Formats.INSTANCE.pct(pay.floorOverAverage())));
-        check(city + ": the tie is three choices, one in force", words.contains("TIE IT TO") && words.stream().filter("in force"::equals).count() == 1, words.toString());
-        String went = land(() -> b.press("The ladder ›"));
-        check(city + ": the ladder is a line with a door to its page, Services > Education > After school (UX20)", words.contains("The ladder ›")
+        check(city + ": MINIMUM / AVERAGE WAGE, the nations, is under it, at " + Formats.INSTANCE.pct(pay.floorOverAverage()), words.contains("MINIMUM / AVERAGE WAGE · " + Formats.INSTANCE.pct(pay.floorOverAverage())));
+        check(city + ": the tie is three choices, one in force", words.contains("WAGE INDEXATION") && words.stream().filter("in force"::equals).count() == 1, words.toString());
+        String went = land(() -> b.press("After school ›"));
+        check(city + ": the ladder is a line with a door to its page, Services > Education > After school (UX20)", words.contains("After school ›")
                 && "(showServicesStatsMenu)".equals(went) && "Education/After school".equals(b.servicesAt()), went + " " + b.servicesAt());
         b.open("Wages", "The floor");
     }
@@ -2107,7 +2111,7 @@ public class PolicyPagesCheck {
         switch (key) {
             case PromisesFlow.HUNGRY: {
                 // The hub's own row: red a crisis, amber a line, none no row.
-                NeedView n = find(b.needs(), "Promises", "ate less than a basket");
+                NeedView n = find(b.needs(), "Promises", "of residents measured lacked food");
                 int hub = n == null ? 0 : MoneyBench.BAD.equals(n.tone()) ? 2 : 1;
                 return hub == CityNeeds.food(g).level() ? hub : -1;
             }
@@ -2708,14 +2712,14 @@ public class PolicyPagesCheck {
             PolicyBench.Way school = page.ways().stream().filter(w -> "A school".equals(w.words())).findFirst().orElse(null);
             String hub = b.needsLink("Research");
             check(city + ": the alarm offers a school - Build > Education, the door the hub's row has beside it (" + hub + ")",
-                    school != null && hub != null && hub.equals("A school -> " + school.door()) && "Build/Education".equals(school.door()), ways + " " + hub);
+                    school != null && hub != null && hub.equals("Education -> " + school.door()) && "Build/Education".equals(school.door()), ways + " " + hub);
             check(city + ": ...and a prize wherever a prize line is drawn (" + prizeLines + ")", prizeLines == ways.contains("Post a prize") && ways.size() == (prizeLines ? 2 : 1), ways.toString());
             String viaSchool = land(() -> b.press("A school"));
             PolicyBench.NeedView need = b.needs().stream().filter(n -> "Research".equals(n.area())).findFirst().orElse(null);
             check(city + ": pressing the alarm's \"A school\" opens Build (" + viaSchool + ")", viaSchool.startsWith("(") && !viaSchool.startsWith("(showPolicyMenu"), viaSchool);
             if (need != null && need.row()) {
                 b.openHub();
-                String viaHub = land(() -> b.press("A school"));
+                String viaHub = land(() -> b.press("Education"));
                 check(city + ": ...where the hub's row (a crisis, so it has its button) goes (" + viaHub + ")", viaSchool.equals(viaHub), viaSchool + " against " + viaHub);
             }
             b.open("Research", "Research");

@@ -11616,6 +11616,13 @@ public class KeptCheck {
         return n.charAt(0) + n.substring(1).toLowerCase(java.util.Locale.ROOT);
     }
 
+    private static String hubDiscoveries(ResearchView.Overview ov) {
+        List<String> projects = new ArrayList<>();
+        for (var field : ov.fields()) projects.add(fieldWord(field.field()) + " " + field.inReach());
+        return "Discoveries · Local " + ov.foundHere() + " · Abroad " + ov.fromAbroad()
+                + " · Available projects · " + String.join(" · ", projects);
+    }
+
     /** "412 researchers", "1 researcher". */
     static String researchersWord(double n) {
         return Math.round(n) == 1 ? "1 researcher" : Money.people(n) + " researchers";
@@ -11866,9 +11873,9 @@ public class KeptCheck {
         KeptBench.Page hub = fx(() -> defaultBench.policy("the Policy hub in a default city", null, null));
         List<String> hubSig = shownWith(defaultBench, hub, null);
         check("the hub has a Research card: its title, the researchers at work (" + researchersWord(ov.working()) + "), what was found and is in reach, and the month's bill",
-                has(hubSig, label("Research")) && has(hubSig, label(Money.people(ov.working()))) && has(hubSig, label("at work"))
-                        && has(hubSig, label(ov.foundHere() + " found here · " + ov.fromAbroad() + " from abroad · " + ResearchView.reachByFieldWords(ov.fields())))
-                        && has(hubSig, label(ov.researchBill() > 0 ? Money.money(ov.researchBill()) + " a month" : "nothing spent")));
+                has(hubSig, label("Research")) && has(hubSig, label(Money.people(ov.working()))) && has(hubSig, label("active researchers"))
+                        && has(hubSig, label(hubDiscoveries(ov)))
+                        && has(hubSig, label(ov.researchBill() > 0 ? "Public operating cost " + Money.money(ov.researchBill()) : "No public operating costs")));
     }
 
     /** Section 99, the second part: the Research page's figures and field cards, and the hub's Research card, in the 1900 town (UX23: the Overview is the one Research page). */
@@ -11908,9 +11915,9 @@ public class KeptCheck {
         List<String> hubSig = shownWith(bench, hub, null);
         ResearchView.Overview now = fx(() -> ResearchView.overview(town));
         check("the hub's Research card: its title, " + Money.people(now.working()) + " at work, what was found and is in reach, and the month's bill",
-                has(hubSig, label("Research")) && has(hubSig, label(Money.people(now.working()))) && has(hubSig, label("at work"))
-                        && has(hubSig, label(now.foundHere() + " found here · " + now.fromAbroad() + " from abroad · " + ResearchView.reachByFieldWords(now.fields())))
-                        && has(hubSig, label(now.researchBill() > 0 ? Money.money(now.researchBill()) + " a month" : "nothing spent")));
+                has(hubSig, label("Research")) && has(hubSig, label(Money.people(now.working()))) && has(hubSig, label("active researchers"))
+                        && has(hubSig, label(hubDiscoveries(now)))
+                        && has(hubSig, label(now.researchBill() > 0 ? "Public operating cost " + Money.money(now.researchBill()) : "No public operating costs")));
         boolean clicked = fx(() -> bench.policyDoorClick("Research"));
         check("...a door: a press on the card opens the Research area on its one page (" + fx(bench::policyWhere) + ")", clicked && "Research/Research".equals(fx(bench::policyWhere)));
         nothingSet(bench, hub, "the Policy hub in the research town (its Research card)");
