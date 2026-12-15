@@ -29,3 +29,128 @@ CPU, not a measurement on a second machine.
 
 ★ Draw fewer pixels while turning. Even before lighting and upload a full
 frame at 1080p can take longer than 1/30 s. Keep the pins at display resolution.
+
+## The two menus
+
+★ MenuGlobe uses the founding globe's Earth data, projection, rotation and
+wheel zoom. It lights the globe on a worker. At most one frame is being
+painted per view, then it takes the latest camera. Motion gets 640 × 360
+pixels' worth at the window's aspect ratio. After 145 ms still it sharpens
+up to four million pixels. The buttons land on the projection just drawn.
+A hidden hemisphere has no buttons. Drag to bring a city round.
+
+★ On a cold start Continue still loads the autosave. A first visit still
+starts with the tutorial. New city and the tutorial use TOUR2's existing
+founding paths, including the tutorial's chosen spot and skipped policies.
+The start screen's Tutorial follows Load a city. The footer has the version,
+Credits, Recordings when there is one and Send feedback. The launch note
+stays. FoundingScreen and OpeningPolicies belong to B.
+
+★ Keep the live city behind Main menu. Leaving the pause box that way calls
+Game.saveForQuit and waits just as Quit does. Even a failed write leaves
+Continue able to resume. Esc over a city takes its picture for the dimmed
+background. Resume and Esc go back to the page where the city paused.
+Quit to desktop opens showQuitDialog unchanged. ReplayMode draws the film
+button, its two tooltips and the size beside the red stop square. There is
+no recorder control on the playing surface.
+
+## Pins and pictures
+
+★ Keep all of A outside SAVE1's files. The header still decides readability.
+SavedPlaces reads extra fields by name on a worker from the matching slot
+and date. Earth requires the world kind, Earth data and both coordinates.
+Save order is newest first. A city ID, where present, distinguishes cities.
+Before IDs, use the name, founding cash, seed and site. Two separate older
+foundings identical on all those fields can share a pin. Every save remains
+selectable. A missing seed keeps its own slot. A generated city stays in
+Load a city. No change to Game, DataSave, SaveHeader, GameFiles, SaveWriter
+or the save format.
+
+★ Play takes the latest slot, with a vertical list for older saves. Picking
+a pin flies towards the site. A matching picture fades in. Without one the
+globe stays in view. No city or map is loaded for a preview.
+
+★ NightMap takes the city's existing district pictures or the far map's
+shares for as yet undrawn neighbourhoods. It keeps the holdings and up to
+25 districts round the site. A worker reads terrain, frames a busy cluster
+on one shore even in a small settlement and draws the lights. These are
+illustrative windows. The colours follow land use. A 1440 × 810 PNG with
+a short identity header goes beside the JSON as .json.night by atomic
+rename. A missing, unreadable, oversized or stale photo is disposable.
+
+★ The map is copied on the screen thread. Nothing in the save writer or
+Game.toggleNextMonth asks for a picture. A clock save hands off on the next
+FX turn or between two months in the same frame. A reset inside the 30 s
+floor can have no write. The picture worker waits at most eight seconds for
+a matching file notification, checking the date interval, month, site, seed,
+name and map stamp before drawing. A late file can miss a preview. A manual
+save captures before submission and queues only on success, even if the
+player changes cities before it finishes. Quit and window close keep a
+bounded shutdown wait for the last image and use an in-memory PNG stream.
+A city without a map yet has the globe fallback.
+
+The first draft read the live city on the numbered save's return and could
+miss an autosave that landed late or lose its month on a fast frame. The
+save-path review led to the earlier manual snapshot, the file notification,
+the time and stamp checks, the between-month handoff and the shutdown test.
+The first village framing centred on open water. Measuring density within
+the actual crop brought the small settlement into view.
+
+## Checks on 67478b546 with main 5e9310975
+
+- The first laptop run of FirstHourCheck and LaunchNoteCheck passed. Stale
+  found CLAUDE.md's old count of 129 interface files. Corrected to 133.
+  Final --fast compiled, regenerated the maps and had zero firm findings.
+- On gatebox, 8/8 named passed, 267 s. EarthFoundingCheck, FoundingSchoolsCheck,
+  FoundingYardCheck, OpeningPoliciesCheck and GlobeCheck covered founding,
+  starting policies and the globe. ReplayCheck and SaveSlotCheck covered
+  replay and slots. FirstHourCheck covered the tutorial, the pin, the photo,
+  older saves, Back, generated and unreadable saves, the pause rows and film
+  toggle. Three Monocle checks ran. SaveSlotCheck's five measured autosaving
+  months had a 44.7 ms median against 25 ms, ordinary months 40.1 ms. Each
+  due month wrote once. This advisory time measures Game.toggleNextMonth
+  alone. No UI or photo code runs inside it.
+- The final --pick passed 14/14 in 291 s on gatebox. Its 12 names were
+  BondPremiumCheck, BuildMenuCheck, ClockCheck, DemoCapCheck, FirstHourCheck,
+  LandCheck, LaunchNoteCheck, MapCheck, MapHooksCheck, NewGameCheck,
+  TimingCheck and ZoningViewCheck. Substring selection also ran BridgeMapCheck
+  and KeptTimingCheck. All six display harnesses started. Soft timing mode
+  skips KeptTimingCheck's timed sections and MapCheck's rendering. MapHooksCheck
+  lacked a standing city-owned nonbridge type with zero demolishable units for
+  one card case. MapCheck at ten billion had two advisory times, sidecar read
+  1,030 ms against 500 and reconcile 5.24 ms CPU against 5. The 29,601-district
+  sidecar round-tripped byte for byte. Both timings are in unchanged CityMap.
+- The old checks asked for the version to the left and the replay rows in
+  the column. LaunchNoteBench now checks the whole version below it.
+  LaunchNoteCheck includes 960 × 540. FirstHourCheck checks the new order
+  and recording control down to 1280 × 720, with a separate scratch run
+  at 960 × 540. Reused its cold window and scratch saves. Synchronous menu
+  opens drop the extra 50 ms arrival wait each time and keep all three
+  layout pulses. No new harness, no change to a save or conservation law.
+- Scratch game, Windows JavaFX software rendering. Ashbourne
+  loaded via Play without a photo. After Main menu, its pin showed the
+  picture and Play reopened month 85, 655 people. No edge faults at
+  1920 × 1080 or 960 × 540. Both sizes of main, esc, night and closer (the
+  tighter village view) went to desk-chat under target/GLB1-A-pictures,
+  outside git.
+- Danzik on a generated world opened through Continue with zero pins.
+  The real CRL2 format-67 fixture stayed unreadable at the format-68 floor.
+  An Earth format-68 scratch save labelled 0.9.337 (version field changed
+  for this probe) with a corrupt picture still opened Pictou via Play.
+- Scratch Danzik on Earth, 120 map handoffs, median 37 µs, p90 71 µs on
+  the founding map. Slot 10 at month 1 and the skip's autosave at month 13
+  had matching images of 29,873 and 77,933 bytes. The temporary directory
+  cleanup removed the first exit fixture during shutdown. Repeated in a
+  persistent scratch directory under target. A fresh JVM's first picture
+  on Game.toggleQuit matched the exit save's savedAt 1797302363857.
+- The pick says the simulation is untouched. No playtest change, ensemble,
+  format bump or dry run. No decision waits on Jerus. Stranger review
+  requested on the UI, threading and saves including the optional picture.
+
+## For the manual
+
+Drag to turn Earth. Use the wheel to zoom. Pick a city's pin for Play or
+an older save. Load a city also lists cities on generated worlds. Esc pauses
+over your city. The film button starts recording. Press the red square to
+stop. Open Recordings at the foot of the main screen. Main menu keeps your
+city. Quit to desktop asks before closing.
