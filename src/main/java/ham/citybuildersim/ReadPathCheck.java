@@ -739,7 +739,11 @@ public class ReadPathCheck {
         fund.getRescuesPaid(); fund.getPutIn(); fund.getTakenOut(); fund.handReserve(); fund.getPosted();
         fund.needsLedgerSeed(); g.fundCashFree();
         for (FundLedger.Lot lot : fund.getLedger().getLots()) { lot.acb(); lot.realized(); lot.income(); lot.isClosed(); }
-        for (FundLedger.Activity row : fund.getLedger().getActivity()) { row.average(); row.lapsed(); }
+        for (FundLedger.Activity row : fund.getLedger().getActivity()) {
+            boolean bond = row.key() != null && row.key().startsWith("B:");
+            row.average(fund.getLedger().quantityDust(bond));
+            row.lapsed();
+        }
         java.util.List<FundView.Position> held = FundView.positions(g);
         FundView.portfolio(g);
         FundView.closedLots(g);
