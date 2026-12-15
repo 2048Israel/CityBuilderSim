@@ -34,7 +34,9 @@ final class NightMap {
     private final World.Key key;
     private final long west, north;
     private final int siteX, siteY;
-    private final long[][] owned;
+    /** An owned district, an owned tile or the flags of a partially owned tile. */
+    private record Patch(int x, int y, int size, boolean[] flags) { }
+    private final List<Patch> owned = new ArrayList<>();
     private final List<Area> areas;
 
     /** Between frames. Never ask for a map, a plan or a picture to be made for a save. */
@@ -52,8 +54,6 @@ final class NightMap {
         siteX = (int) (x - west);
         siteY = (int) (y - north);
         LandGrid grid = map.land().grid();
-        owned = new long[grid.fills()][];
-        for (int i = 0; i < owned.length; i++) owned[i] = grid.fillRect(i);
 
         List<Area> near = new ArrayList<>();
         for (int dy = -2; dy <= 2; dy++) for (int dx = -2; dx <= 2; dx++) {
@@ -67,18 +67,43 @@ final class NightMap {
             int step = Math.clamp((int) (Math.sqrt(d.usedCells()) / 10), 1, DistrictPicture.PLOTS_A_PIXEL);
             double[] shares = picture == null || (step < DistrictPicture.PLOTS_A_PIXEL && d.usedCells() > 0)
                     ? DistrictPicture.shares(d, map.types()) : null;
-            near.add(new Area((int) (origin[0] - west), (int) (origin[1] - north), picture, shares, step));
+            int left = (int) (origin[0] - west), top = (int) (origin[1] - north);
+            holdings(grid, left, top, World.DISTRICT);
+            near.add(new Area(left, top, picture, shares, step));
         }
         areas = List.copyOf(near);
+    }
+
+    // The quadtree answers only for the district being drawn. At most 25 districts of
+    // 8 by 8 tiles, even when the purchase log spans thousands of distant districts.
+    private void holdings(LandGrid grid, int x, int y, int size) {
+        int level = Integer.numberOfTrailingZeros(size);
+        long bx = (west + x) >> level, by = (north + y) >> level;
+        int cover = grid.cover(level, bx, by);
+        if (cover == LandGrid.NONE) return;
+        if (cover == LandGrid.ALL) {
+            owned.add(new Patch(x, y, size, null));
+        } else if (size == World.TILE) {
+            boolean[] flags = new boolean[size * size];
+            grid.tileFlags(bx, by, flags);
+            owned.add(new Patch(x, y, size, flags));
+        } else {
+            for (int dy = 0; dy < size; dy += World.TILE)
+                for (int dx = 0; dx < size; dx += World.TILE)
+                    holdings(grid, x + dx, y + dy, World.TILE);
+        }
     }
 
     /** The worker. All scratch belongs to this one exposure. */
     BufferedImage paint() {
         byte[] plots = new byte[FIELD * FIELD];
-        for (long[] r : owned) {
-            int x0 = Math.clamp(r[0] - west, 0, FIELD), x1 = Math.clamp(r[2] - west, 0, FIELD);
-            int y0 = Math.clamp(r[1] - north, 0, FIELD), y1 = Math.clamp(r[3] - north, 0, FIELD);
-            for (int y = y0; y < y1; y++) Arrays.fill(plots, y * FIELD + x0, y * FIELD + x1, (byte) -1);
+        for (Patch patch : owned) {
+            for (int y = 0; y < patch.size; y++) {
+                int at = (patch.y + y) * FIELD + patch.x;
+                if (patch.flags == null) Arrays.fill(plots, at, at + patch.size, (byte) -1);
+                else for (int x = 0; x < patch.size; x++)
+                    if (patch.flags[y * patch.size + x]) plots[at + x] = -1;
+            }
         }
         for (Area a : areas) blocks(plots, a);
 
