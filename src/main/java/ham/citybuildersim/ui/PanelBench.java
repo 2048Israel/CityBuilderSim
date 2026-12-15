@@ -1957,7 +1957,7 @@ public final class PanelBench {
         GridPane[] found = {null};
         FrameBench.walk(frame.ui.rootMenu, n -> {
             if (!(n instanceof GridPane grid) || !PagePictures.shown(n)) return;
-            FrameBench.walk(grid, k -> { if (k instanceof Labeled l && "every household".equals(l.getText())) found[0] = grid; });
+            FrameBench.walk(grid, k -> { if (k instanceof Labeled l && "Every household".equals(l.getText())) found[0] = grid; });
         });
         return found[0];
     }
@@ -2017,12 +2017,13 @@ public final class PanelBench {
     }
 
     /** Whether the matrix shows its months of cover, and the words a cell says of a number of months (null for none: blank). */
-    public boolean coverView() throws Exception { return frame.read(() -> frame.ui.peopleScreen.coverView); }
+    public String matrixView() throws Exception { return frame.read(() -> frame.ui.peopleScreen.matrixView); }
+    public boolean coverView() throws Exception { return PeopleScreen.COVER_VIEW.equals(matrixView()); }
 
     public static String coverWords(double months) { return PeopleScreen.coverWords(months); }
 
     /** A shape's name as the matrix's rows say it: whole in Wide, short in the panel. */
-    public static String matrixShapeName(ham.citybuildersim.FamilyStructure shape, boolean wide) { return wide ? shape.getLabel() : PeopleScreen.shortShape(shape); }
+    public static String matrixShapeName(ham.citybuildersim.FamilyStructure shape, boolean wide) { return wide ? shape.getLabel() : PeopleScreen.matrixShape(shape); }
 
     /** The start of the wash's rgba for the verdict's red, or its green: a cell's style holds it when the cell is on that side of the scale. */
     public static String washOf(boolean red) {
@@ -2072,7 +2073,8 @@ public final class PanelBench {
         return false;
     }
 
-    /** The matrix's two views and the books' two halves, as the switches name them. */
+    /** The matrix's three views and the books' two halves, as the switches name them. */
+    public static String worthViewName() { return PeopleScreen.WORTH_VIEW; }
     public static String coverViewName() { return PeopleScreen.COVER_VIEW; }
     public static String leftViewName() { return PeopleScreen.LEFT_VIEW; }
     public static String flowHalf() { return PeopleScreen.FLOW_HALF; }

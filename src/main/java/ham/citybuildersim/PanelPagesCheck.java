@@ -2671,19 +2671,23 @@ public class PanelPagesCheck {
 
     /** The families' cells and the retired's of the matrix against the model, in the view the page is in (left over, or months of cover). */
     static void matrixCells(String form, boolean wide, boolean cover) throws Exception {
+        matrixCells(form, wide, cover, false);
+    }
+
+    static void matrixCells(String form, boolean wide, boolean cover, boolean worth) throws Exception {
         HouseholdAccounts hh = g.getHouseholds();
         HouseholdBalance bal = g.getHouseholdBalance();
         FamilyModel families = g.getFamilies();
         List<Integer> tiers = matrixTiers();
         List<PanelBench.MatrixRow> rows = b.matrixRows();
-        String view = cover ? "months of cover (HouseholdBalance.monthsOfCover(...stage))" : "the month left over (HouseholdAccounts.statementFor(...stage).left())";
+        String view = worth ? "net worth (HouseholdBooks.worthOf)" : cover ? "months of cover (HouseholdBalance.monthsOfCover(...stage))" : "the month left over (HouseholdAccounts.statementFor(...stage).left())";
         // The rows by band, in the page's order.
         java.util.Map<String, List<PanelBench.MatrixRow>> bands = new java.util.LinkedHashMap<>();
         PanelBench.MatrixRow foot = null;
         String band = "";
         for (PanelBench.MatrixRow r : rows) {
             if (r.band()) { band = r.name().toUpperCase(); bands.put(band, new ArrayList<>()); continue; }
-            if (r.name().equals("every household")) { foot = r; band = ""; continue; }
+            if (r.name().equals("Every household")) { foot = r; band = ""; continue; }
             bands.computeIfAbsent(band, k -> new ArrayList<>()).add(r);
         }
         for (AdultStage stage : AdultStage.values()) {
@@ -2711,9 +2715,10 @@ public class PanelPagesCheck {
                             double months = bal.monthsOfCover(families, hh, shape, tier, stage);
                             want = Double.isNaN(months) ? "" : Double.isInfinite(months) ? "never short" : PanelBench.coverWords(months);
                         } else {
-                            want = Money.tightMoney(Money.toDollars(s.left()));
-                            red = Money.toDollars(s.left()) <= -.005;
-                            green = Money.toDollars(s.left()) >= .005;
+                            double value = Money.toDollars(worth ? HouseholdBooks.worthOf(bal, bal.cell(shape, tier, stage)) : s.left());
+                            want = Money.tightMoney(value);
+                            red = worth ? value < 0 : value <= -.005;
+                            green = worth ? value > 0 : value >= .005;
                         }
                     }
                     String style = r.styles().get(c);
@@ -2734,10 +2739,18 @@ public class PanelPagesCheck {
             boolean earns = hh.wagePerEarner(families, PayTier.values()[t]) > 0;
             if (!earns) noEarners++;
             String want = cover || homes < .5 || !earns ? "" : Money.tightMoney(Money.toDollars(hh.getRowLeftOver(t)) / homes);
+            if (worth) {
+                double sum = 0, count = 0;
+                for (Household own : bal.cells()) if (own instanceof WorkingHousehold w && w.tier().ordinal() == t) {
+                    count += w.households();
+                    sum += w.households() * HouseholdBooks.worthOf(bal, w);
+                }
+                want = count > 0 ? dollars(sum / count) : "";
+            }
             if (!want.equals(foot.cells().get(c))) footWrong.append(hh.getRowLabel(t)).append(" \"").append(foot.cells().get(c)).append("\" not \"").append(want).append("\"; ");
         }
-        check(form + ": the \"every household\" row, with its icon, " + (cover ? "says nothing in the cover view" : "foots each column as the model's tier row says (HouseholdAccounts.getRowLeftOver over getRowHouseholds, which the page reads as getRowLeftOverPerHousehold)")
-                + ", and nothing, never $0, under a tier with no earners (" + noEarners + " here)", foot != null && foot.icons().contains(Icons.POPULATION) && footWrong.length() == 0, footWrong.toString());
+        check(form + ": the \"every household\" row, with its icon, " + (worth ? "shows mean net worth by household" : cover ? "says nothing in the cover view" : "foots each column as the model's tier row says (HouseholdAccounts.getRowLeftOver over getRowHouseholds, which the page reads as getRowLeftOverPerHousehold)")
+                + ", blank for empty tiers (tiers without earners: " + noEarners + " here)", foot != null && foot.icons().contains(Icons.POPULATION) && footWrong.length() == 0, footWrong.toString());
 
         // The retired, by the tier they retired from: cell(retiredShape, tier), the pension's month, with their count in the cell's tooltip.
         List<FamilyStructure> retired = new ArrayList<>();
@@ -2749,7 +2762,7 @@ public class PanelPagesCheck {
             }
         }
         List<PanelBench.MatrixRow> got = bands.getOrDefault("THE RETIRED", List.of());
-        retiredShown.put((wide ? "wide" : "panel") + (cover ? ":cover" : ":left"), got.stream().map(r -> List.copyOf(r.cells())).toList());
+        retiredShown.put((wide ? "wide" : "panel") + (worth ? ":worth" : cover ? ":cover" : ":left"), got.stream().map(r -> List.copyOf(r.cells())).toList());
         StringBuilder rWrong = new StringBuilder();
         boolean rOk = got.size() == retired.size() && !retired.isEmpty();
         for (int i = 0; rOk && i < retired.size(); i++) {
@@ -2763,13 +2776,14 @@ public class PanelPagesCheck {
                 if (own != null && own.households() >= .5) {
                     double months = bal.monthsOfCover(families, hh, shape, tier);
                     String words = Double.isInfinite(months) ? "never short" : PanelBench.coverWords(months);
-                    want = cover ? (words == null ? "" : words) : Money.tightMoney(Money.toDollars(hh.statementFor(families, shape, PayTier.values()[0]).left()));
+                    want = worth ? dollars(HouseholdBooks.worthOf(bal, own))
+                            : cover ? (words == null ? "" : words) : dollars(hh.cellStatement(families, shape, tier).left());
                     tip = PanelBench.people(own.households()) + " of them";
                 }
                 if (!want.equals(r.cells().get(c)) || !r.tips().get(c).contains(tip)) { rOk = false; rWrong.append(shape).append("/").append(tier).append(" \"").append(r.cells().get(c)).append("\" not \"").append(want).append("\"; "); }
             }
         }
-        check(form + ": the retired are one row to a shape, each cell cell(retiredShape, tier) with " + (cover ? "its months of cover" : "the pension's month (statementFor(shape, the first tier).left())")
+        check(form + ": the retired are one row to a shape, each cell cell(retiredShape, tier) with " + (worth ? "its worth" : cover ? "its months of cover" : "the pension slot and its own food help")
                 + " and its count in the tooltip, blank where none retired from that tier", rOk, rWrong + " " + got.size() + " rows for " + retired.size());
     }
 
@@ -2871,6 +2885,10 @@ public class PanelPagesCheck {
             check(form + ": a tier with no column is named once, in \"" + note + "\"", note == null ? !b.says(" earns here") : java.util.Collections.frequency(words, note) == 1, words.toString());
             matrixCells(form, wide, false);
 
+            b.chip(PanelBench.worthViewName());
+            check(form + ": the switch is on Net worth", PanelBench.worthViewName().equals(b.matrixView()));
+            matrixCells(form + ", Net worth", wide, false, true);
+
             // The switch to Months of cover: each cell is monthsOfCover(...stage), and it stays across a month.
             b.chip(PanelBench.coverViewName());
             check(form + ": the switch is on Months of cover", b.coverView());
@@ -2879,7 +2897,7 @@ public class PanelPagesCheck {
             check(form + ": ...it stays Months of cover across a month, the cells the new month's", b.coverView());
             matrixCells(form + ", Months of cover after a month", wide, true);
             b.chip(PanelBench.leftViewName());
-            check(form + ": ...and the switch back to Left over", !b.coverView());
+            check(form + ": ...and the switch back to Left over", PanelBench.leftViewName().equals(b.matrixView()));
             matrixCells(form + ", Left over again", wide, false);
             retiredViewsAgree(form, wide);
             // The month played changed who is outside the families and who is hungry: the lists the checks below read are the page's now.

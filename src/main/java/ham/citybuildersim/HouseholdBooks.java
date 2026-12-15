@@ -87,6 +87,17 @@ public final class HouseholdBooks {
         return bal.financialAssets(c) - c.debt() - c.studentDebt();
     }
 
+    /** The working tier's mean, each stage and shape counted by households, including those with negative worth. */
+    public static double meanWorth(HouseholdBalance bal, PayTier tier) {
+        double homes = 0, worth = 0;
+        for (Household c : bal.cells()) {
+            if (c.tier() != tier || !(c.households() > 0)) continue;
+            homes += c.households();
+            worth += c.households() * worthOf(bal, c);
+        }
+        return homes > 0 ? worth / homes : Double.NaN;
+    }
+
     /**
      * Months of cover by HouseholdBalance.monthsOfCover()'s own rule, for a ledger with no matrix cell: what they have put by over what the
      * month leaves below nothing; infinite where it leaves nothing short, 0 short with nothing put by.

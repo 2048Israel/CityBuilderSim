@@ -2053,5 +2053,15 @@ public class HouseholdCheck {
                 hh.cellStatement(town, retired.shape(), tier).left() + retired.assistance(), 1e-9);
         close("the retired cell's cover uses it too", bal.monthsOfCover(town, hh, retired.shape(), PayTier.SKILLED),
                 retired.savings() / -hh.cellStatement(town, retired.shape(), PayTier.SKILLED).left(), 1e-12);
+
+        old.savings = 0;
+        old.debt = 2;
+        young.savings = 1;
+        retired.savings = 100;
+        assertTrue("the two working cells stand on opposite sides of zero",
+                HouseholdBooks.worthOf(bal, old) < 0 && HouseholdBooks.worthOf(bal, young) > 0);
+        close("Every household weights the two stages by homes, with the retired outside the working tier",
+                HouseholdBooks.meanWorth(bal, tier), (young.households() - 2 * old.households()) / (young.households() + old.households()), 1e-12);
+        assertTrue("an empty working tier has no worth figure", Double.isNaN(HouseholdBooks.meanWorth(bal, PayTier.SKILLED)));
     }
 }

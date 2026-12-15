@@ -3924,8 +3924,8 @@ final class PeopleScreen {
      * they had put by, what they sold or what they borrowed paid for it.
      */
     double rowLeft(Household own) {
-        if (own.shape() != null && own.shape().isRetired()) {
-            return ui.game.getHouseholds().statementFor(ui.game.getFamilies(), own.shape(), PayTier.values()[0]).left();
+        if (own instanceof RetiredHousehold r) {
+            return ui.game.getHouseholds().cellStatement(ui.game.getFamilies(), own.shape(), r.formerTier()).left();
         }
         return leftAgainstBasket(own);
     }
@@ -4357,14 +4357,14 @@ final class PeopleScreen {
         shownCell = openCell;
 
         VBox column = PanelPieces.column();
-        column.getChildren().add(Kept.scope("head card", this::moneyHead));
+        column.getChildren().add(Kept.scope("grid", () -> householdMatrix(hh, bal, families)));
 
         // The open household's books stand docked beside the panel (HHS1), so the list stays where it was scrolled; the column keeps one line,
         // open or not, that says where they stand, so the list never shifts.
         column.getChildren().add(Kept.scope("quiet books", () -> PanelPieces.note(
-                "Click a household below to open its books beside this list; click it again or the × to close them", Palette.TEXT_MUTED)));
+                "Click a household to open its books beside this list. Click it again or the × to close them.", Palette.TEXT_MUTED)));
 
-        column.getChildren().add(Kept.scope("grid", () -> householdMatrix(hh, bal, families)));
+        column.getChildren().add(Kept.scope("head card", this::moneyHead));
         Consumption.YearPoint basket = ui.game.basketYear();
         if (basket != null) column.getChildren().add(Kept.scope("year basket", () -> PanelPieces.sentence(yearBasket(basket), Palette.TEXT_MUTED)));
 
@@ -4618,7 +4618,7 @@ final class PeopleScreen {
             if (statementView) {
                 card.getChildren().add(Kept.scope("statement", () -> dockStatement(key, hh, families, cell, payTier, st, row, inner)));
             } else {
-                Sankey flow = cell != null ? HouseholdFlow.of(hh, families, cell.shape(), payTier) : HouseholdFlow.ofTier(hh, row);
+                Sankey flow = cell != null ? HouseholdFlow.of(hh, families, cell.shape(), payTier, cell.stage()) : HouseholdFlow.ofTier(hh, row);
                 card.getChildren().add(Kept.scope("flow", () -> dockFlow(flow, key, payTier, inner)));
             }
         }
@@ -5678,22 +5678,22 @@ final class PeopleScreen {
     private static final double PANEL_TIER_LEAST = 62, HEAD_CHAR = 6;
 
     /** The gap between the matrix's columns, and the height of a cell (px). */
-    private static final double MATRIX_GAP = 2, MATRIX_ROW = 18;
+    private static final double MATRIX_GAP = 2, MATRIX_ROW = 21;
 
-    /** The room the matrix's two-way switch takes before its chips wrap: the rest of the line is its heading's. */
-    private static final double MATRIX_SWITCH = 240;
+    /** The room the matrix's three-way switch takes before its chips wrap: the rest of the line is its heading's. */
+    private static final double MATRIX_SWITCH = 300;
 
-    /** The matrix's two views, as the switch names them: the month left over, and the months a shortfall is carried by what a household has put by. */
-    static final String LEFT_VIEW = "Left over", COVER_VIEW = "Months of cover";
+    /** The matrix's views in the switch's order. */
+    static final String LEFT_VIEW = "Left over", WORTH_VIEW = "Net worth", COVER_VIEW = "Months of cover";
 
     /** What a cell says of a household that is never short: its month leaves it nothing below nothing, so there is no end to its cover. */
     static final String NEVER_SHORT = "never short";
 
     /**
-     * Which view the matrix shows (UX20): left over, or months of cover. Kept across a month and from one visit to the next, a field of
+     * Which view the matrix shows, including net worth (HHS2). Kept across a month and from one visit to the next, a field of
      * the screen as statementView is: the clock's redraw draws what was chosen, and the switch's chips are made once.
      */
-    boolean coverView = false;
+    String matrixView = LEFT_VIEW;
 
     /** How much of what a household takes in, kept or lacking, the left-over scale's deepest green or red stands for: a month short by half its pay is as red as it goes. */
     static final double LEFT_DEEPEST = .5;
@@ -5718,6 +5718,18 @@ final class PeopleScreen {
     static double leftOverShade(double left, double base) {
         if (Math.abs(left) < .005) return 0;
         return Math.max(-1, Math.min(1, left / Math.max(Math.abs(base), 1) / LEFT_DEEPEST));
+    }
+
+    /** One scale across tiers. A year's average wages is halfway to the deepest shade, on either side of zero. */
+    private double worthShade(double dollars) {
+        double scale = Math.max(1, 12 * toDollars(ui.game.getHouseholds().getAverageWage()));
+        return dollars / (Math.abs(dollars) + scale);
+    }
+
+    private Label worthCell(double worth, String key, String tip) {
+        if (Double.isNaN(worth)) return matrixCell(null, 0, null, null, false, "");
+        double dollars = toDollars(worth);
+        return matrixCell(tightMoney(dollars), worthShade(dollars), key, tip, false, "");
     }
 
     /** The cover scale: where `months` of cover stands, 0 months the deepest red, a year of it COVER_YEAR_SHADE, never short (infinity) +1. */
@@ -5784,9 +5796,11 @@ final class PeopleScreen {
         return out;
     }
 
-    /** The matrix's heading (i): what a cell is, and what the two views say. */
+    /** The matrix's heading (i): what a cell is, and what the three views say. */
     private static final String MATRIX_INFO = "Every cell is one kind of household - a family shape at a pay tier, in a stage of adult life - and what its month "
             + "leaves it after the tax, the rent, the fees and the shopping: red where it ends short, green where something is left, deeper the more of its pay. "
+            + "Left over estimates shopping at the city's rate per head and includes the cell's latest food help. "
+            + "Net worth counts savings and financial holdings less card and student debt. Every household is the tier average. "
             + "Months of cover says how long what it has put by carries that shortfall. A click on a cell opens that household's books.";
 
     /**
@@ -5800,7 +5814,7 @@ final class PeopleScreen {
         boolean narrow = narrow();
         List<Integer> tiers = matrixTiers(hh, bal, families);
         double nameWidth = narrow ? MATRIX_NAME_PANEL : MATRIX_NAME_WIDE;
-        // Wide: a tier is TIER_COL across. The panel: each tier's column is its head's longest word, whole, and what room is left is shared out (to TIER_COL at most).
+        // Give long heads their minimum first, then share the full panel. In Wide the books need the remaining room.
         double[] tierWidths = new double[tiers.size()];
         double used = nameWidth + MATRIX_GAP * tiers.size();
         for (int i = 0; i < tierWidths.length; i++) {
@@ -5809,9 +5823,9 @@ final class PeopleScreen {
             tierWidths[i] = narrow ? Math.max(PANEL_TIER_LEAST, Math.ceil(longest * HEAD_CHAR) + 6) : TIER_COL;
             used += tierWidths[i];
         }
-        if (narrow) {
-            double extra = Math.max(0, PanelPieces.WIDE - used) / tierWidths.length;
-            for (int i = 0; i < tierWidths.length; i++) tierWidths[i] = Math.min(TIER_COL, Math.floor(tierWidths[i] + extra));
+        if (narrow && tierWidths.length > 0) {
+            int extra = (int) Math.max(0, PanelPieces.WIDE - used);
+            for (int i = 0; i < tierWidths.length; i++) tierWidths[i] += extra / tierWidths.length + (i < extra % tierWidths.length ? 1 : 0);
         }
         double width = nameWidth + MATRIX_GAP * tiers.size();
         for (double w : tierWidths) width += w;
@@ -5865,7 +5879,7 @@ final class PeopleScreen {
         // old page led with, ringed under where the tier is going short.
         final int footAt = line;
         Kept.scope("foot", () -> {
-            grid.add(matrixName(Icons.POPULATION, "every household", Palette.TEXT_HEAD, null), 0, footAt);
+            grid.add(matrixName(Icons.POPULATION, "Every household", Palette.TEXT_HEAD, null), 0, footAt);
             for (int c = 0; c < tiers.size(); c++) {
                 final int tier = tiers.get(c);
                 grid.add(Kept.scope(tier, () -> footCell(hh, bal, families, tier)), c + 1, footAt);
@@ -5911,7 +5925,7 @@ final class PeopleScreen {
         for (Other o : others(hh, bal, families)) if ("outside".equals(o.section())) outside.add(o);
         if (!outside.isEmpty()) {
             box.getChildren().add(Kept.scope("outside head", () -> bandHead("Outside the families",
-                    "no tier, no wage" + (coverView ? " · their month left over, in both views" : ""), BELOW_THE_RULE)));
+                    "no tier, no wage" + (COVER_VIEW.equals(matrixView) ? " · showing their month left over" : ""), BELOW_THE_RULE)));
             box.getChildren().add(Kept.scope("outside", () -> outsideTiles(outside)));
         }
         box.getChildren().add(Kept.scope("click", () -> words("A click on a cell opens that household's books. Every cell is one kind of household, nothing folded away.",
@@ -5925,11 +5939,11 @@ final class PeopleScreen {
     /** What an adult stage's band says (i): each keeps its own households and books. */
     private static final String STAGE_INFO = "Each adult stage keeps its own households and books. The columns are their pay tiers; click a cell for that stage's month and wealth.";
 
-    /** The matrix's heading with the two-way switch at its right: Left over, Months of cover. */
+    /** The matrix's heading with one switch for all three views. */
     private HBox matrixHead() {
-        javafx.scene.layout.FlowPane view = chipStrip(new String[] {LEFT_VIEW, COVER_VIEW}, coverView ? COVER_VIEW : LEFT_VIEW,
+        javafx.scene.layout.FlowPane view = chipStrip(new String[] {LEFT_VIEW, WORTH_VIEW, COVER_VIEW}, matrixView,
                 Palette.SIZE_LABEL, name -> {
-                    coverView = COVER_VIEW.equals(name);
+                    matrixView = name;
                     showHouseholdMenu();
                 });
         view.setAlignment(Pos.CENTER_RIGHT);
@@ -5942,7 +5956,8 @@ final class PeopleScreen {
     private HBox matrixLegend() {
         HBox legend = Kept.row(3);
         legend.setAlignment(Pos.CENTER_LEFT);
-        Label low = hint(coverView ? "0 months" : "short");
+        boolean worth = WORTH_VIEW.equals(matrixView);
+        Label low = hint(worth ? "in debt" : COVER_VIEW.equals(matrixView) ? "0 months" : "short");
         low.setMinWidth(Region.USE_PREF_SIZE);
         legend.getChildren().add(low);
         for (double at : LEGEND_AT) {
@@ -5953,10 +5968,10 @@ final class PeopleScreen {
             swatch.setStyle("-fx-background-color: " + matrixWash(at) + "; -fx-background-radius: 2;");
             legend.getChildren().add(swatch);
         }
-        Label high = hint(coverView ? NEVER_SHORT : "left over");
+        Label high = hint(worth ? "ahead" : COVER_VIEW.equals(matrixView) ? NEVER_SHORT : "left over");
         high.setMinWidth(Region.USE_PREF_SIZE);
         legend.getChildren().add(high);
-        Label what = hint(coverView ? "how long what a household has put by carries its shortfall" : "one household's month, deeper the more of its pay");
+        Label what = hint(worth ? "savings and investments less card and student debt" : COVER_VIEW.equals(matrixView) ? "how long what a household has put by carries its shortfall" : "one household's month, deeper the more of its pay");
         what.setWrapText(true);
         what.setMinWidth(0);
         HBox.setHgrow(what, Priority.ALWAYS);
@@ -6004,8 +6019,25 @@ final class PeopleScreen {
     }
 
     /** A family shape's row name: its icon (Icons.ofShape) and its name, whole in Wide and short in the panel (shortShape), the whole one in its tooltip. */
+    static String matrixShape(FamilyStructure shape) {
+        return switch (shape) {
+            case COUPLE -> "Couple";
+            case SINGLE_PARENT -> "Single parent";
+            case COUPLE_BABY -> "With a baby";
+            case COUPLE_CHILD -> "With a child";
+            case COUPLE_TEEN -> "With a teen";
+            case COUPLE_BABY_CHILD -> "Baby and child";
+            case COUPLE_CHILD_TEEN -> "Child and teen";
+            case COUPLE_TWO_CHILDREN -> "Two children";
+            case SENIOR_ALONE -> "Senior alone";
+            case ELDER_ALONE -> "Elder alone";
+            case SHARED_ADULTS -> "Five sharing";
+            default -> shape.getLabel();
+        };
+    }
+
     private HBox shapeName(FamilyStructure shape, boolean narrow) {
-        return matrixName(Icons.ofShape(shape), narrow ? shortShape(shape) : shape.getLabel(), Palette.TEXT_BODY, shape.getLabel());
+        return matrixName(Icons.ofShape(shape), narrow ? matrixShape(shape) : shape.getLabel(), Palette.TEXT_BODY, shape.getLabel());
     }
 
     /**
@@ -6018,6 +6050,8 @@ final class PeopleScreen {
         cell.setMaxWidth(Double.MAX_VALUE);
         cell.setAlignment(Pos.CENTER_RIGHT);
         cell.setMinHeight(MATRIX_ROW);
+        cell.setPrefHeight(MATRIX_ROW);
+        cell.setMaxHeight(MATRIX_ROW);
         if (text == null) {
             cell.setStyle("-fx-padding: 2 3 2 3;" + more);
             return cell;
@@ -6042,7 +6076,8 @@ final class PeopleScreen {
         String tip = shape.getLabel() + ", " + hh.getRowLabel(tierIndex) + ", " + stage.getLabel() + " " + stage.getAges()
                 + "\n" + formatter.format(Math.round(s.households())) + " of them\nclick for the month";
         String key = tierIndex + ":" + shape.name() + stage.keySuffix();
-        if (coverView) {
+        if (WORTH_VIEW.equals(matrixView)) return worthCell(HouseholdBooks.worthOf(bal, bal.cell(shape, tier, stage)), key, tip);
+        if (COVER_VIEW.equals(matrixView)) {
             double months = bal.monthsOfCover(families, hh, shape, tier, stage);
             String words = coverWords(months);
             return matrixCell(words, coverShade(months), key, tip, NEVER_SHORT.equals(words), "");
@@ -6060,7 +6095,8 @@ final class PeopleScreen {
         HouseholdAccounts.Statement s = hh.cellStatement(families, shape, tier);
         String key = "OUT:" + own.key();
         String tip = otherTip(own);
-        if (coverView) {
+        if (WORTH_VIEW.equals(matrixView)) return worthCell(HouseholdBooks.worthOf(bal, own), key, tip);
+        if (COVER_VIEW.equals(matrixView)) {
             double months = bal.monthsOfCover(families, hh, shape, tier);
             String words = coverWords(months);
             return matrixCell(words, coverShade(months), key, tip, NEVER_SHORT.equals(words), "");
@@ -6075,9 +6111,11 @@ final class PeopleScreen {
      * "every household" (its stages and its shapes are not one cell), so it says nothing there.
      */
     private Label footCell(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families, int tierIndex) {
+        if (WORTH_VIEW.equals(matrixView)) return worthCell(HouseholdBooks.meanWorth(bal, PayTier.values()[tierIndex]), null,
+                "Mean net worth of the working households in this tier");
         double homes = hh.getRowHouseholds(tierIndex);
         // A tier nobody earns in (its column is there for the retired) has no household to foot: blank, as its head says "no earners", never "$0".
-        if (coverView || homes < .5 || hh.wagePerEarner(families, PayTier.values()[tierIndex]) <= 0) return matrixCell(null, 0, null, null, false, "");
+        if (COVER_VIEW.equals(matrixView) || homes < .5 || hh.wagePerEarner(families, PayTier.values()[tierIndex]) <= 0) return matrixCell(null, 0, null, null, false, "");
         double left = toDollars(hh.getRowLeftOverPerHousehold(tierIndex));
         return matrixCell(tightMoney(left), leftOverShade(left, toDollars(hh.getRowWages(tierIndex)) / homes), null,
                 hh.getRowLabel(tierIndex) + ": every household of the tier",
@@ -6123,9 +6161,10 @@ final class PeopleScreen {
     /** One outside tile: tinted by the same scale, against a full basket as the verdict measures them, and opening what its old row opened. */
     private VBox outsideTile(Other o) {
         Household own = o.own();
-        double shown = o.perHousehold();
+        boolean worth = WORTH_VIEW.equals(matrixView);
+        double shown = worth ? toDollars(HouseholdBooks.worthOf(ui.game.getHouseholdBalance(), own)) : o.perHousehold();
         double base = Math.max(toDollars(own.subsistence()), Math.max(toDollars(own.disposable()), 1));
-        double at = leftOverShade(shown, base);
+        double at = worth ? worthShade(shown) : leftOverShade(shown, base);
         String key = "OUT:" + own.key();
         // Every word of a tile is the ink the scale's wash is read in (a verdict's colour on a verdict's wash would not read); a tile that is cut off or hungry is the wash's red.
         String ink = at == 0 ? Palette.TEXT_BODY : Palette.TEXT_HEAD;
@@ -6203,7 +6242,7 @@ final class PeopleScreen {
             // A row a former tier (HS1): the shape's statement - one pension a head - on each tier's own ledger and count.
             for (Household cell : bal.cells(shape)) {
                 if (cell.households() < .5) continue;
-                out.add(new Other("retired", retired, cell.label(), cell, toDollars(s.left())));
+                out.add(new Other("retired", retired, cell.label(), cell, toDollars(rowLeft(cell))));
             }
         }
 
@@ -7017,7 +7056,7 @@ final class PeopleScreen {
         if (statementView) {
             statementLines(panel, panel, panel, booksBar(), hh, families, shape, tier, s);
         } else {
-            Sankey flow = HouseholdFlow.of(hh, families, shape, tier);
+            Sankey flow = HouseholdFlow.of(hh, families, shape, tier, stage);
             panel.getChildren().add(Kept.scope("flow", () -> booksFlow(flow, cellKey, tier)));
         }
 
@@ -7129,6 +7168,9 @@ final class PeopleScreen {
         }
         panel.getChildren().add(statementTotal("Take-home",
                 tightMoney(toDollars(s.takeHome())), null));
+        if (s.foodHelp() > 0) {
+            panel.getChildren().add(statementLine("Food help", tightMoney(toDollars(s.foodHelp())), Palette.ACCENT));
+        }
 
         /*
          * WHAT THE MONTH COSTS. The fees line was one figure covering unlike
@@ -7340,12 +7382,12 @@ final class PeopleScreen {
         panel.getChildren().add(statementLine("Wages, at " + hh.getRowLabel(row).toLowerCase(), tightMoney(toDollars(hh.getRowWages(row)))));
         tierLine(panel, "Pensions", hh.getRowPensions(row), false, Palette.ACCENT);
         tierLine(panel, "EI and grants", hh.getRowBenefits(row), false, Palette.ACCENT);
-        tierLine(panel, "Food vouchers", hh.getRowFoodAssistance(row), false, Palette.ACCENT);
+        tierLine(panel, "Food vouchers", hh.rowFoodHelp(row), false, Palette.ACCENT);
         tierLine(panel, "Wage tax", hh.getRowTax(row), true, Palette.WARN);
         tierLine(panel, "Pension contributions", hh.getRowContributions(row), true, Palette.WARN);
         tierLine(panel, "EI premiums", hh.getRowEiPremiums(row), true, Palette.WARN);
         tierLine(panel, "Health premiums", hh.getRowHealthPremiums(row), true, Palette.WARN);
-        // The accounts have the row's take-home before the food vouchers (getRowDisposable()) and the vouchers (getRowFoodAssistance()), and no
+        // The accounts have the row's take-home before the food vouchers (getRowDisposable()) and the vouchers (rowFoodHelp()), and no
         // total of the two: their sum is the flow's take-home band, which the flow node cannot give (a short month's closing band joins it).
         panel.getChildren().add(statementTotal("Take-home",
                 tightMoney(toDollars(HouseholdBooks.tierTakeHome(hh, row))), null));
