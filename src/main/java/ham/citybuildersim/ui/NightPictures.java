@@ -12,13 +12,16 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardWatchEventKinds;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import javafx.application.Platform;
 import javafx.scene.image.Image;
 import javax.imageio.ImageIO;
+import javax.imageio.stream.MemoryCacheImageOutputStream;
 
 /**
  * A picture beside the save. The slot owns one file, the save itself owns no picture bytes.
@@ -33,27 +36,68 @@ final class NightPictures {
     private static final ExecutorService PHOTOS = Executors.newSingleThreadExecutor(
             Thread.ofPlatform().daemon().name("Night pictures").factory());
 
-    private record Photo(GameFiles files, int slot, World.Key key, String name, int month, NightMap map) {
+    private record Photo(GameFiles files, int slot, World.Key key, String name, int month,
+                         long from, long until, Long stamp, NightMap map) {
+        // The save writer stamps the JSON between the request and its return. Even a failed save
+        // of this same city in this same month must never put new lights on the previous save.
+        private SavedPlaces.City landed() {
+            SaveHeader header = files.readHeader(slot);
+            if (header == null || !header.isReadableHere() || header.getMonth() != month
+                    || header.getSavedAt() < from || header.getSavedAt() > until
+                    || !name.equals(header.getCityName()) || !Long.valueOf(key.seed()).equals(header.getWorldSeed())) return null;
+            var entries = SavedPlaces.read(files, List.of(new SavedPlaces.Slot(slot, header)));
+            if (entries.isEmpty()) return null;
+            var place = entries.getFirst();
+            if (stamp != null && !stamp.equals(place.latest().stamp())) return null;
+            return place.latitude() == key.lat() && place.longitude() == key.lon() ? place : null;
+        }
+
+        // Clock saves are still in flight. Subscribe before checking so a rename cannot be missed.
+        // The clock also resets its count inside the autosave floor. No new file means no drawing.
+        void afterAutosave() {
+            Path json = files.saveFile(slot);
+            try (var changes = json.getFileSystem().newWatchService()) {
+                json.getParent().register(changes, StandardWatchEventKinds.ENTRY_CREATE, StandardWatchEventKinds.ENTRY_MODIFY);
+                long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(8);
+                while (landed() == null) {
+                    var change = changes.poll(end - System.nanoTime(), TimeUnit.NANOSECONDS);
+                    if (change == null) return;
+                    change.pollEvents();
+                    if (!change.reset()) return;
+                }
+                PHOTOS.execute(this::write);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (IOException | RuntimeException e) {
+                // Some file systems have no notifications. Try the file once.
+                PHOTOS.execute(this::write);
+            }
+        }
+
         void write() {
             Path target = path(files, slot);
             Path part = target.resolveSibling(target.getFileName() + ".tmp");
             try {
+                var place = landed();
+                if (place == null) return;
                 var picture = map.paint();
-                SaveHeader header = files.readHeader(slot);
-                if (header == null || !header.isReadableHere() || header.getMonth() != month
-                        || !name.equals(header.getCityName()) || !Long.valueOf(key.seed()).equals(header.getWorldSeed())) return;
-                var entries = SavedPlaces.read(files, List.of(new SavedPlaces.Slot(slot, header)));
-                if (entries.isEmpty()) return;
-                var place = entries.getFirst();
-                if (place.latitude() != key.lat() || place.longitude() != key.lon()) return;
                 ByteArrayOutputStream bytes = new ByteArrayOutputStream();
                 try (DataOutputStream out = new DataOutputStream(bytes)) {
                     out.writeInt(MAGIC);
                     out.writeUTF(identity(place));
-                    if (!ImageIO.write(picture, "png", out)) return;
+                    // No disk cache or new file-cleanup hook on the way out of the application.
+                    try (var image = new MemoryCacheImageOutputStream(out)) {
+                        if (!ImageIO.write(picture, "png", image)) return;
+                    }
                 }
                 Files.write(part, bytes.toByteArray());
-                Files.move(part, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                try {
+                    var now = landed();
+                    if (now != null && identity(now).equals(identity(place)))
+                        Files.move(part, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                } finally {
+                    Files.deleteIfExists(part);
+                }
             } catch (IOException | RuntimeException e) {
                 System.out.println("No night picture for " + target + ": " + e);
             }
@@ -71,29 +115,41 @@ final class NightPictures {
                 city.latitude(), city.longitude(), String.valueOf(city.latest().stamp())).toString();
     }
 
-    private static Photo capture(Game g, int slot) {
+    private static Photo capture(Game g, int slot, long from, long until, boolean stamped) {
         try {
             if (g == null || g.isReplayCopy() || !g.getFounding().getWorldKey().earth()) return null;
             NightMap map = NightMap.capture(g);
             return map == null ? null : new Photo(g.getGameFiles(), slot, g.getFounding().getWorldKey(),
-                    g.getCityName(), g.getMonth(), map);
+                    g.getCityName(), g.getMonth(), from, until, stamped ? g.getCityMap().lastStamp() : null, map);
         } catch (RuntimeException e) {
             System.out.println("Could not take a night picture: " + e);
             return null;
         }
     }
 
-    static void saved(Game g, int slot) {
-        Photo photo = capture(g, slot);
+    /** The slot can finish after the player has loaded a different city. Only carry the frozen map across. */
+    static Runnable manual(Game g, int slot) {
+        Photo photo = capture(g, slot, System.currentTimeMillis(), Long.MAX_VALUE, false);
+        return () -> { if (photo != null) PHOTOS.execute(photo::write); };
+    }
+
+    /** The month has given the screen back. Neither the file wait nor drawing runs on the clock. */
+    static void autosave(Game g, long from, long until) {
+        Photo photo = capture(g, GameFiles.AUTOSAVE_SLOT, from, until, true);
+        if (photo != null) Thread.ofVirtual().name("Wait for autosave").start(photo::afterAutosave);
+    }
+
+    static void saved(Game g, long from) {
+        Photo photo = capture(g, GameFiles.AUTOSAVE_SLOT, from, System.currentTimeMillis(), true);
         if (photo != null) PHOTOS.execute(photo::write);
     }
 
     /** The dialog calls Game.toggleQuit, which saves, waits and exits. By shutdown its autosave has landed. */
     static void quitting(Game g) {
-        Photo last = capture(g, GameFiles.AUTOSAVE_SLOT);
-        if (last != null) Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+        Photo last = capture(g, GameFiles.AUTOSAVE_SLOT, System.currentTimeMillis(), Long.MAX_VALUE, false);
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             try {
-                PHOTOS.submit(last::write).get(8, java.util.concurrent.TimeUnit.SECONDS);
+                PHOTOS.submit(() -> { if (last != null) last.write(); }).get(8, TimeUnit.SECONDS);
             } catch (Exception e) {
                 System.out.println("Could not finish the night picture: " + e);
             }

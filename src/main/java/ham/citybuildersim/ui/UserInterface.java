@@ -3495,8 +3495,9 @@ public class UserInterface extends Application {
         Button home = menuButton("Main menu", null, false);
         home.setOnAction(e -> {
             // The same autosave and wait as Quit. Keep the live city for Continue, including after a failed save.
+            long from = System.currentTimeMillis();
             game.saveForQuit();
-            NightPictures.saved(game, GameFiles.AUTOSAVE_SLOT);
+            NightPictures.saved(game, from);
             pausedCity = null;
             showMainMenu();
         });
@@ -4202,11 +4203,11 @@ public class UserInterface extends Application {
         int ticket = ++savesAsked;
         savingFile = game.getGameFiles().saveFile(slot);
         saveLanded = null;
-        game.saveInBackground(slot, slotName,
-                result -> javafx.application.Platform.runLater(() -> {
-                    if (result.ok) NightPictures.saved(game, slot);
-                    saveLanded(ticket, result);
-                }));
+        Runnable picture = NightPictures.manual(game, slot);
+        game.saveInBackground(slot, slotName, result -> {
+            if (result.ok) picture.run();
+            javafx.application.Platform.runLater(() -> saveLanded(ticket, result));
+        });
         showSaveResult();
     }
 
@@ -4942,8 +4943,9 @@ public class UserInterface extends Application {
         run.setStyle("-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;");
         Kept.give(run.onActionProperty(), e -> {
             if (months[0] > 0) {
+                long from = System.currentTimeMillis();
                 int completed = game.simulateMonths(months[0]);
-                pictureAfterAutosave();
+                NightPictures.autosave(game, from, System.currentTimeMillis());
                 showSimulateResultMenu(months[0], completed);
             }
         });
@@ -6899,6 +6901,15 @@ public class UserInterface extends Application {
         // handle runs inside the pulse, before its CSS and layout). Added once.
         scene.addPostLayoutPulseListener(() -> pace.redrawEnded());    // not pace::redrawEnded: that binds the pace of this call, and the field is not final (UP7b)
         clock = new javafx.animation.AnimationTimer() {
+            // Usually the next FX turn takes the picture. A fast clock can start another month in
+            // this very frame. In that case hand off the finished month's map before it changes.
+            private Runnable betweenMonths;
+            private void takePicture() {
+                Runnable take = betweenMonths;
+                betweenMonths = null;
+                if (take != null) take.run();
+            }
+
             @Override public void handle(long now) {
                 // A disposed window no longer owns this scene; a harness may close it while the toolkit serves another window.
                 if (stage == null || stage.getScene() != scene) {
@@ -6933,8 +6944,18 @@ public class UserInterface extends Application {
                 // The frame clamp, and why it is there, are ClockPace.FRAME_CLAMP's now.
                 int landed = pace.frame(dt, SPEEDS[speedIndex], SECONDS_PER_MONTH, () -> {
                     if (stopAtTheCap()) return true;        // (CAP1) the demo build plays no month at its cap
+                    takePicture();
+                    long from = System.currentTimeMillis();
                     game.toggleNextMonth();
-                    pictureAfterAutosave();
+                    if (game.getMonthsUntilAutosave() == Game.AUTOSAVE_MONTHS) {
+                        Game saved = game;
+                        int month = game.getMonth();
+                        long until = System.currentTimeMillis();
+                        betweenMonths = () -> {
+                            if (game == saved && saved.getMonth() == month) NightPictures.autosave(saved, from, until);
+                        };
+                        javafx.application.Platform.runLater(this::takePicture);
+                    }
                     return stopIfSomethingHappened() | stopAtTheCap();
                 });
                 if (landed > 0) redrawPending = true;
@@ -6955,16 +6976,6 @@ public class UserInterface extends Application {
             }
         };
         clock.start();
-    }
-
-    /** GLB1-A: the autosave resets its count only when submitted. Wait until the month has given the screen back. */
-    private void pictureAfterAutosave() {
-        if (game.getMonthsUntilAutosave() != Game.AUTOSAVE_MONTHS) return;
-        int month = game.getMonth();
-        Game saved = game;
-        javafx.application.Platform.runLater(() -> {
-            if (game == saved && game.getMonth() == month) NightPictures.saved(saved, GameFiles.AUTOSAVE_SLOT);
-        });
     }
 
     /**

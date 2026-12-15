@@ -154,7 +154,7 @@ public class FirstHourCheck {
     /** Windows a player may shrink the game to above the least, the last an odd one: the tour walked in each and in LEAST by presses alone (REV-TOUR2 delta 10). */
     static final double[][] SMALL = {{1024, 640}, {1280, 720}, {1100, 620}};
 
-    /** The least window the main menu's column must fit in a city, with Record and Replay and the tutorial's row (TOUR2). */
+    /** The least window the pause box must fit, with the film control and the tutorial's row. */
     static final double[] MENU_LEAST = {1280, 720};
 
     /** How long the city in that window has stood unbuilt (months): its advice list long enough to put automatic building's card under the fold (REV-TOUR2 2). */
@@ -1784,15 +1784,21 @@ public class FirstHourCheck {
                 FirstHour.MENU_NEW_UNDER.equals(c.menuUnder(FirstHour.MENU)) && c.menuUnder("New city") == null && !c.hasButton(FirstHour.MENU_FIRST), c.menuUnder(FirstHour.MENU));
         picture(c, "start-screen-saves", WINDOWS[0]);
         check("a generated city stays under Load a city and has no Earth pin", c.until(WAIT_MS, () -> c.pinCount() == 0) && c.hasButton("Load a city"));
-        // Same two scratch slots for a real Earth founding. No picture or new saved field needed for its pin.
+        // Two scratch saves of the same Earth founding. Only the latest gets a picture.
         Founding earth = Founding.defaults().onEarth(44.65, -63.6);
-        quietly(() -> { cold.newGame(earth); cold.saveGame(10); cold.saveGame(GameFiles.AUTOSAVE_SLOT); return null; });
+        long from = System.currentTimeMillis();
+        quietly(() -> { cold.newGame(earth); cold.getCityMap(); cold.saveGame(10); cold.saveGame(GameFiles.AUTOSAVE_SLOT); return null; });
+        c.photograph(cold, from);
         c.menu();
         check("one pin for the Earth city in both slots", c.until(WAIT_MS, () -> c.buttonCount(earth.getCityName()) == 1)
                 && c.pinCount() == 1);
+        var autosave = cold.getGameFiles().saveFile(GameFiles.AUTOSAVE_SLOT);
+        check("a separate picture lands beside the autosave", c.until(WAIT_MS,
+                () -> java.nio.file.Files.isRegularFile(autosave.resolveSibling(autosave.getFileName() + ".night"))));
         c.press(earth.getCityName());
         check("the pin opens Play and the older save without loading a city", c.until(WAIT_MS, () -> c.hasButton("Play"))
                 && c.words().contains("Older saves") && c.screen().equals("showMainMenu") && !c.tourUp());
+        check("the pin shows the latest save's night picture", c.until(WAIT_MS, c::nightShown));
         c.press("‹ Back to the globe");
         check("Back restores the globe", c.hasButton("Continue") && c.until(WAIT_MS, () -> c.pinCount() == 1));
         // A save that cannot be read, and no autosave: a player who has been here, with nothing to continue.

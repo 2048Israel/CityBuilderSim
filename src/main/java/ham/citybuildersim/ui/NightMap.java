@@ -56,8 +56,9 @@ final class NightMap {
         for (int i = 0; i < owned.length; i++) owned[i] = grid.fillRect(i);
 
         List<Area> near = new ArrayList<>();
-        for (CityMap.District d : map.districts()) {
-            if (Math.abs(d.dx) > 2 || Math.abs(d.dy) > 2) continue;
+        for (int dy = -2; dy <= 2; dy++) for (int dx = -2; dx <= 2; dx++) {
+            CityMap.District d = map.district(dx, dy);
+            if (d == null) continue;
             DistrictPicture picture = map.pictureIfCurrent(d);
             if (picture == null && d.usedCells() == 0) continue;
             long[] origin = map.originOf(d);
@@ -83,16 +84,19 @@ final class NightMap {
 
         // Centre the built plots in the space beside the menu. A new
         // settlement gets a closer view, an empty site its surrounding coast.
-        int tile = World.TILE, side = FIELD / tile;
-        int[] neighbourhood = new int[side * side];
         int count = 0;
+        for (byte plot : plots) if (plot > 0) count++;
+        int unit = count == 0 ? 22 : Math.clamp(Math.round(Math.sqrt(count) / 12), 2, 46);
+        // A wide river or harbour may cross the founding district. Centre on one shore,
+        // measuring density inside the photograph's field of view even for a tiny village.
+        int tile = Math.min(World.TILE, Integer.highestOneBit(unit * 2)), side = FIELD / tile;
+        int[] neighbourhood = new int[side * side];
         for (int i = 0; i < plots.length; i++) {
             if (plots[i] <= 0) continue;
             int x = i % FIELD / tile, y = i / FIELD / tile;
             for (int row = Math.max(y - 1, 0); row <= Math.min(side - 1, y + 1); row++) {
                 for (int col = Math.max(x - 1, 0); col <= Math.min(side - 1, x + 1); col++) neighbourhood[row * side + col]++;
             }
-            count++;
         }
         // Two separate villages can average to open sea. Frame the busiest neighbourhood.
         int centre = 0;
@@ -107,7 +111,6 @@ final class NightMap {
         }
         cx = near == 0 ? siteX : (int) (sx / near);
         cy = near == 0 ? siteY : (int) (sy / near);
-        int unit = count == 0 ? 22 : Math.clamp(Math.round(Math.sqrt(count) / 9), 6, 46);
         int w = unit * 16, h = unit * 9;
         int left = Math.clamp(cx - w * 65 / 100, 0, FIELD - w);
         int top = Math.clamp(cy - h / 2, 0, FIELD - h);

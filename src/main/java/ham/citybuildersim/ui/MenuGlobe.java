@@ -294,9 +294,11 @@ final class MenuGlobe extends Pane {
             boolean on = p != null && left + p[0] >= margin && left + p[0] < getWidth() - 10
                     && p[1] >= 10 && p[1] <= getHeight() - 10;
             dot.setVisible(on);
-            stem.setVisible(false);
-            name.setVisible(false);
-            if (!on) return;
+            if (!on) {
+                stem.setVisible(false);
+                name.setVisible(false);
+                return;
+            }
             double x = left + p[0], y = p[1];
             dot.setCenterX(x);
             dot.setCenterY(y);
@@ -322,6 +324,8 @@ final class MenuGlobe extends Pane {
                     return;
                 }
             }
+            stem.setVisible(false);
+            name.setVisible(false);
         }
     }
 }

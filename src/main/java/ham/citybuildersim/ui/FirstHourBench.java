@@ -171,6 +171,20 @@ public final class FirstHourBench {
                         .mapToInt(n -> ((MenuGlobe) n).pinCount()).findFirst().orElse(-1) : -1);
     }
 
+    /** Take the same picture as the pause box's Main menu after a scratch save. */
+    public void photograph(Game city, long from) throws Exception {
+        FollowBench.fx(() -> {
+            NightPictures.saved(city, from);
+            return null;
+        });
+    }
+
+    /** The night layer is a sibling of the globe. Its own day image cannot count. */
+    public boolean nightShown() throws Exception {
+        return read(() -> page() instanceof Parent root && root.getChildrenUnmodifiable().stream()
+                .anyMatch(n -> n instanceof javafx.scene.image.ImageView image && image.getImage() != null && image.isVisible()));
+    }
+
     /** The film control has no word on its face. Its tooltip and accessible name both say what pressing it does. */
     public boolean film(String action, boolean press) throws Exception {
         return read(() -> {
@@ -616,7 +630,10 @@ public final class FirstHourBench {
     public int speed() throws Exception { return read(() -> ui.speedIndex); }
 
     /** The main menu opened as Esc opens it, over the city. */
-    public void menu() throws Exception { act(() -> ui.showMainMenu()); }
+    public void menu() throws Exception {
+        // Both menus install their controls synchronously. Wait for layout, and for pins separately when needed.
+        actNow(() -> ui.showMainMenu());
+    }
 
     /** A saved city loaded as the Load page's rows load it (UserInterface.loadSlot). */
     public void loadSlot(int slot) throws Exception {
