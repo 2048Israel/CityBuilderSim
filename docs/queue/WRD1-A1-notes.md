@@ -24,7 +24,7 @@ accepted the first Earth site, Ravenna (44.4204, 12.22, world 562393446,
 random path 871218370). It replayed those founding choices with the default
 opening policies. The table uses the paused January 1900 city at 1280 × 720
 unless stated otherwise. The capture names are in
-`target/WRD1-A-pictures/{main340,delta4}/` in cl-WRD1-A, outside Git.
+`target/WRD1-A-pictures/{main340,delta5}/` in cl-WRD1-A, outside Git.
 
 | Visible words | Before | After |
 | --- | ---: | ---: |
@@ -42,8 +42,8 @@ unless stated otherwise. The capture names are in
 | Same panels in March with an alert | 15 | 13 |
 | Build overview | 112 | 61 |
 | Build scrolled to Automatic building | 183 | 149 |
-| Build > Infrastructure | 130 | 105 |
-| Same list with Gravel Road selected | 136 | 113 |
+| Build > Infrastructure | 130 | 107 |
+| Same list with Gravel Road selected | 136 | 115 |
 
 ★ I used Infrastructure and Gravel Road because the March recommendation
 names Gravel Road. The list stays visible above the card, so both count in
@@ -427,7 +427,7 @@ and the four at 100% in a 1920 × 1080 window.
 
 ### Pictures and checks
 
-* The count table at the top uses the fresh captures in
+* The fourth submission used the captures in
   `target/WRD1-A-pictures/{main340,delta4}`. The matching minimum-window
   pictures are in `{main340-960,delta4-960}`. Desk-chat received the paths
   in `20261215-112206-866-WRD1-A-b5a9`. All 25 comparisons in the smaller capture set
@@ -464,6 +464,71 @@ and the four at 100% in a 1920 × 1080 window.
   2,405, including 3,381,568 people, $4.9T cash and $226.1B monthly GDP.
   No trace moved. No ensemble, dry run, gate or save-slot write was made
   by the builder.
+
+## Fifth review submission after `d88feab12`
+
+### Reproduction and changes
+
+* **4.** Before the fix, `AlertsCheck.oneVerdict` retired the operating
+  bank and left a first branch under construction. With zero branches,
+  zero weighted loans and zero capacity, `Bank.strain` gave 0. A second
+  fixture put a bank into resolution. Both cases showed “bank lending
+  capacity” on the map and “0% of bank lending capacity used” on card 6.
+  Both failed `AlertsCheck.bankWarning` on the reviewed code.
+* ★ `7e13cf467` gives the existing failure or absence warning priority
+  over a headline percentage. The recorded share, history and dismissal
+  thresholds stay intact. The same two checks now see “There is no bank”
+  and “The bank has failed” respectively on both surfaces. The separate
+  check with a 97% reading still requires the percentage on card 6.
+* **8.** On the reviewed code `BuildMenuCheck` failed because the public
+  Infrastructure filter said only “Output”. Gravel Road uses output.
+  Bulk Berth has 27 jobs and uses staffing. `Ports.berths` counts the
+  rated monthly tonnage independently of how many jobs can be filled.
+* ★ `24887869d` names both tests on Infrastructure. The player can see
+  which test applies even when a building passes or requires no staff.
+  `BuildMenuCheck` checks the label in every category and the messages
+  for empty lists. `BuildCardCheck` checks each Infrastructure tile against
+  the underlying figures. Gravel Road passed on output. Bulk Berth, Bulk
+  Terminal and Container Terminal fell below 99.5% staffing. Tanker Terminal
+  and General Cargo Terminal met the threshold. All three bridges and the
+  Strategic Reserve had no jobs. The ordering and filter rules are unchanged.
+* **Sources.** I checked both order references below against
+  `BuildScreen.cardWords`, `orderPress` and `pavePress`. Construction uses
+  the selected quantity’s verdict. Paving requires completed roads and cash.
+
+### Pictures and checks
+
+* The table at the top now compares `main340` with `delta5`. The minimum
+  window pairs use `main340-960` and `delta5-960`. Only `list.png`,
+  `card.png` and `offer.png` differed from the fourth submission at
+  either size. I inspected all six. The filter and its count fit and
+  “or staffing” adds two words to each Infrastructure count. The quick
+  start has a bank. The missing and failed bank checks use separate cities.
+  Desk-chat received the pictures in `20261215-123457-370-WRD1-A-a8a0`.
+* On `da2501283` plus the branch changes, `./batch-check.sh --fast`
+  compiled. `AlertsCheck`, `BuildMenuCheck` and `BuildCardCheck` passed
+  together. The maps in `85a9bc8e6` stayed current. Stale found zero firm
+  issues and 261 soft. The initial red and final pick both logged a
+  `BufferOverflowException` on the JavaFX thread in Monocle’s
+  `Framebuffer.composePixels` during `AlertsCheck`. The bank assertions
+  ran before it. The flu detail check passed afterwards. PPF1 and WGB1
+  describe this renderer issue. No display check was skipped or changed
+  to suppress it.
+* `sh tools/pick.sh origin/main HEAD` selected 73 of 324. As in the
+  fourth submission the box also ran `CentralBankCheck`, `YoungBankCheck`,
+  `BridgeMapCheck` and `InterestAbroadCheck`. `./batch-check.sh --pick`
+  returned 3 in 1,235 seconds of suite time. All 30 display checks started.
+  Of 77 checks, 75 passed. `RoadCheck` saw zero of five roads paved and
+  zero ordered (FS12). `KeptCheck` retained 25 of 26 General care rows
+  (CKP1). The diagnostics match WGB1 and the existing register at lines
+  25, 26 and 68. The only soft timing was `SaveSlotCheck` at 26.2 ms
+  against 25 ms. No new exemption is needed.
+* Against WGB1 on the same main, 743 of 750 `LongPlaytest.log` lines
+  matched byte for byte. JVM options, timing, cost measurements and
+  timestamps account for the seven differences. All eleven snapshots,
+  audits and reloads matched through month 2,405 with 3,381,568 people,
+  1,454,662 jobs, $4.9T cash and $226.1B monthly GDP. No trace moved.
+  No ensemble, dry run or gate was started.
 
 ## Words and their sources
 
@@ -523,7 +588,8 @@ The figure can come from the reading's headline in place of its raw value.
 | General care coverage · burial backlog · burial plot supply | `Alerts.services` uses the general care share, the count still awaiting burial or cremation, and `Healthcare.monthsOfPlotsLeft` respectively. | Insufficient general care uses coverage. Pending burials or cremations use a count, while a dwindling supply of plots uses months remaining. |
 | Automatic building deferrals | `Alerts.ground` reads the size of `AutoBuilder.held` when the automatic building notice is active. | An active automatic building notice identifies deferred orders or connections. The count comes from entries the city put on hold. |
 | Treasury · … to debt maturity | `Alerts.money` reads `CityNeeds.measure`'s treasury balance and months until the debt falls due. | Low or negative cash shows the treasury balance. Principal due within three months shows the time until the first maturity. |
-| bank lending capacity · … of bank lending capacity used · bank | `Alerts.money` reads `Bank.strain` as lending relative to capacity. `AlertRow.names` uses `shortName` on its own. `Tour.warningWords` checks `Reading.figure` before printing a percentage. | The amber list has no percentage, so the name stands alone. Card 6 adds the percentage only for a numeric reading. With no usable figure both say “bank”. |
+| There is no bank · The bank has failed | `Alerts.money` checks `Bank.isInsolvent` first and then the open need with zero branches. `Reading.bankUnavailable` identifies these warnings. `Reading.figure` leaves the headline number blank. `AlertRow.shortName` and `Tour.warningWords` use the warning itself. | Insolvency takes precedence. Without an operating branch the player sees the missing bank warning even with the first branch under construction. `Bank.strain` can be zero for an empty loan book and zero capacity. Neither warning reports that as a percentage of capacity. |
+| bank lending capacity · … of bank lending capacity used · bank | `Bank.strain` divides the weighted loan book by lending capacity when positive. `Alerts.money` suppresses a strain at or above `NO_ROOM`. `AlertRow.names` uses `shortName` alone. `Tour.warningWords` prefixes a share only when `Reading.figure` supplies one. | With an operating bank and a usable share the amber chip names the bank measure and card 6 gives the percentage. With no usable share and an operating bank both use “bank”. The expanded alert gives the capacity warning. |
 | Central bank credibility · sectors with defaults or restructuring | `Alerts.money` uses the PRICES credibility reading. For BUSTS it counts sectors for which `BusinessDebtManager.defaultsAreNews` holds in the month. | Falling credibility shows the central bank’s score. The business alert counts sectors with a qualifying default or restructuring once each for that month. |
 | Low net wealth · Limited net wealth · High net wealth · Net wealth | `GovernmentView.of` expresses wealth in years of revenue. `bandFrom` retains the previous band near a threshold. The lowest band can include positive wealth below one tenth of annual revenue. `AlertRow.shortName` recognises its label without changing the stored band or other notices. | An open wealth notice supplies the band, which can persist near a threshold. Low wealth can still be positive. An unknown band gets the general name. |
 | Unemployment · population change | `Alerts.people` reads `PopulationManager.getUnemploymentRate` and `Alerts.yearOf` for population relative to a year ago. | Unemployment above 7% uses the workforce share. A population decline over 0.5% uses the signed change from the same month last year. |
@@ -542,7 +608,7 @@ The figure can come from the reading's headline in place of its raw value.
 | No expected profit · The owner expects a loss. The owner expects to break even. | `BuildCard.loses` includes zero. `BuildPanel.tipWords` distinguishes a negative `BuildCard.Investors.estimate` from zero, as does `BuildScreen.losesLine`. | For types evaluated on expected earnings, a nonpositive forecast earns the warning. The detail distinguishes a loss from exactly breaking even. |
 | Best value per … in this group · profitable only · among profitable options in this group | `BuildTiles.cluster` and `BuildCard.bestThatPays` choose the lowest eligible finite cost within the group. In a market group the loss flag also excludes break-even options. The comparison excludes labs and tank farms. | In a group with alternatives, the star marks the lowest eligible finite cost. Private types must show a profit. If all eligible costs tie, no star appears. |
 | Listed under Needed now. | `BuildCard.needed` is the filter itself. It includes amber warnings from `BuildAdvice.shown`, housing gaps and other requirements. `CityNeeds.servedLines` can already flag water at 80% use, with 20% spare. | The tip appears when the type passes Needed now. An early capacity warning can qualify even while supply still exceeds demand. |
-| Expected output is below capacity. The forecast includes arrivals and still shows a staff shortage. | `BuildCard.staffed` compares effective and full output for city types. For market types it checks `Sector.staffing` including potential arrivals. Both tests use 99.5%. The threshold for placing an order can be lower. | Below 99.5%, public types fail the output test and private types fail the staffing forecast including arrivals. These filters use a separate threshold from order approval. |
+| Expected output is below capacity. The forecast includes arrivals and still shows a staff shortage. | Outside Infrastructure, `BuildPanel.tipWords` reports a failed `BuildCard.staffed` test. For `Kind.CITY` this compares effective output with capacity. Other types use the share of jobs that can be filled including arrivals. | The applicable warning appears below 99.5%. Infrastructure names its own test on each tile, including tiles that pass. The threshold for approving an order can differ. |
 | View traffic in Infrastructure. View ridership in Infrastructure. View details in Services. | `BuildPanel.whyDoor` calls `BuildScreen.why`. Road and transit measures lead to the matching Infrastructure pages. Other services use `ServicesScreen.pageFor`. | For a measure with a details link, roads open traffic and transit opens ridership. Other service measures open the corresponding Services page. |
 
 ### Build overview, recommendations and automatic building
@@ -716,7 +782,7 @@ that already appeared on these screens before WRD1-A1.
 | … cash and borrowing room are kept for … · … over your limit of … · Use available cash · For one building, estimated benefits fall short of operating costs. Residents served per month · … (weighted average over … years) · … raised less than required at the yield limit … · … raised of … · … still to raise · The funding request expires after … months | `AutoBuilder.debtWords` and `firstWords` compare borrowing limits and cash with one unit plus any land. `AutoBuilder.step` records `payback` for one unit when even one fails. `Alerts.deferral` keeps the figures in `paybackWords`, including years, monthly revenue and costs and any avoided losses. `askWords` identifies the order, bond term, cap, proceeds, outstanding amount or cash left and retry or expiry terms. | The original requested count may exceed one. The failed calculation is for one building. A nonpositive margin with no avoided losses gives no net benefit. Otherwise the message retains the amount and percentage covered. A separate funding refusal preserves the applicable cap, proceeds or expiry. |
 | … requested · … in proceeds. Existing and planned generation would use all grid capacity at opening. The city could not order a grid expansion with this project. No suitable land is available today. The order needs more funding. The city reviews it each month and may offer more bonds. | `Alerts.deferral` preserves the amounts and specific conditions from the saved decision. `AutoBuilder.step` checks whether the grid can carry more generation by opening and whether an upgrade can be ordered. `AutoBuilder.place` distinguishes a blocked order, unavailable land, a shortfall in available proceeds and a bond sale below the needed amount. `AutoBuilder.reoffer` checks the project again before making another offer. | An initial request records the number wanted. A retry records proceeds already raised. Either can fail the grid test, and both state why a grid expansion could not be ordered. Land and funding refusals retain their own explanations. |
 | Treasury · The treasury is low · The treasury is overdrawn · … below the monthly revenue threshold | `CityNeeds.measure` compares `Game.getCash` with the greater of one model currency unit and `CityNeeds.taxRaised`. It treats negative cash separately. `Alerts.money` displays the balance and retains the comparison amount for low cash. | Cash below the greater of one model currency unit and monthly revenue triggers the low balance warning. A negative balance changes it to overdrawn. |
-| Bank · The bank has failed · There is no bank · The city has no operating bank. · No remaining lending capacity · The bank has no lending capacity left. · … of lending capacity used | `CityNeeds.measure` checks insolvency, branches already standing and `Bank.strain`. `Alerts.money` distinguishes a missing or failed bank from a loan book above capacity. It suppresses the ratio when there is no meaningful denominator. | Insolvency, no bank or lending above capacity triggers the warning. A branch awaiting its first month counts as present. The percentage requires a usable capacity figure. |
+| Bank · The bank has failed · There is no bank · The city has no operating bank. · No remaining lending capacity · The bank has no lending capacity left. · … of lending capacity used | `CityNeeds.measure` checks insolvency, branches already standing and `Bank.strain`. `Alerts.money` distinguishes a missing or failed bank from a loan book above capacity. `Reading.figure` and `AlertRow.shortName` give the warning priority. | Failure and a missing bank suppress the headline share even with an empty loan book. A first branch under construction can reduce the severity while the warning stays open. Only an operating bank with a numeric reading gets a percentage. |
 | Bank capital · Bank capital below minimum · Bank capital recovery plan · Required minimum · Leverage ratio | `Alerts.money` uses `Bank.payoutStance` for the ongoing plan and `Bank.isUnderMinimum` for current severity. `bindingRatio` and `bindingMinimum` identify the applicable percentages. `leverageBinds` distinguishes leverage from the risk-based requirement. | A recovery plan keeps the alert open. A current breach turns it red, and the binding capital requirement supplies both the measured ratio and minimum. |
 | Borrowing · The borrowing rate is at its maximum. · The quoted interest rate has reached its upper limit. | `CityNeeds.measure` checks `DebtManager.atCeiling`. The test compares `DebtManager.getRate` with `ceilingRate`. | When the current quote reaches the city’s borrowing rate ceiling, the alert identifies that limit without implying that borrowing has stopped. |
 | … to debt maturity · City debt due soon · Principal due within … months · Next maturity · Manual rollover · Automatic rollover | `CityNeeds.fallsDue` sums outstanding principal through `FALLS_DUE_MONTHS` in `Need.a`. `Need.value` gives the first maturity in months. `Rollover.getMode` selects the repayment setting. `Alerts.Alert.line` shows both periods separately. | Principal due within three months triggers the alert. It totals that period’s principal, shows the earliest maturity separately and names the current rollover setting. |
@@ -746,14 +812,14 @@ that already appeared on these screens before WRD1-A1.
 | No current warnings · None under construction · … built · … on site · Select to view buildings. | `BuildScreen.jobTile` and `onSiteLine` use `tileNeed` and `onSiteIn`. `BuildPanel.category` reads the same category and current warning. | A public tile shows the active warning or confirms that none applies. The construction count includes unfinished units, even when no warning is active. |
 | Capacity vs. demand · …% of demand · …× demand · before → after · … flow | `CityNeeds.servedShare` uses supply divided by demand without a ceiling. `servedPct` switches to a multiple from five times demand. `BuildAdvice.verdictAfter` includes the planned additions. `BuildScreen.suggestionLine`, `suggestionCard`, `doesWhat` and `gaugeText` keep the two readings. `InfrastructureManager.getThroughputRatio` gives flow. | Service recommendations compare coverage before and after construction. Supply can exceed demand, so ratios from five times demand use multiples. Road flow measures throughput separately. |
 | Burial plot supply · … mo · Projected backlog · … unburied | `BuildAdvice.needFor` allows PLOTS for DEATH. `BuildScreen.plotsAndBacklog` separates the units on both cards. `beforeFigure` uses `BuildAdvice.measureOf` for the warning. `BuildAdvice.figure` reads `Healthcare.monthsOfPlotsLeft` or `unburiedNext` according to measure. | A plot shortage can prompt a burial project. The warning measures months of supply while the projected backlog counts people, so each has its own label. |
-| Select to review the order. Quantity · … · Show · Open … · Order … × … · Pave … × … | `BuildScreen.showSuggestion` opens the category at `Suggestion.count` or the paving control. `placeSuggestion` orders or paves that quantity. `suggestionPress` checks the quote before the action. | Show opens the selected quantity. A purchase uses the current quote. A refusal keeps the specific blocker, a credit offer shows the cash gap and paving stays a separate cash action. |
+| Select to review the order. Quantity · … · Show · Open … · Order … × … · Pave … × … | `BuildScreen.showSuggestion` opens the category at `Suggestion.count` or the paving control. `placeSuggestion` orders or paves that quantity. `BuildScreen.cardWords` uses `BuildCard.verdict` and `orderPress` for construction, or `BuildCard.paving` and `pavePress` for paving. A missing paving quote holds the action. | Show opens the selected quantity. A purchase uses the current quote. A refusal keeps the specific blocker, a credit offer shows the cash gap and paving stays a separate cash action. |
 | Blocked project · … · No available … deposit · No coastal land · No cooling water on city land · Not enough suitable river sites · No suitable crossing · Not enough licensed staff · Insufficient land. Buy land in Land office. | `BuildScreen.allPress` finds the blocked entry with `Game.buildRunStop` and the matching building, retaining each paving card in the displayed index. `Game.siteOf`, `BuildCard.depositWord`, `noCoastWhy` and `noBridgeWhy` supply the specific constraint. | Order all stops at the first failed site, staffing or land check. Its number identifies the displayed card even when paving occupies an earlier position. |
 | Shortfall · … Review Treasury bill and bond options. | `BuildScreen.allPress` uses `Game.buildFundingGap` across the eligible run. `Game.buildRunInvoice` prices the orders in sequence. The funding gap deducts the actual cash balance once. The funding page quotes both instruments. | Order all can require financing even when each order is affordable separately. With $100 for $60 and $80, the combined gap is $40. A negative balance increases the gap. Paving is excluded. |
 | Population growth +…% · Forecast … mo | `BuildScreen.cardWords` reads `BuildAdvice.Ahead.k` as a population factor. `growthWords` displays 100 × (factor − 1). `FirstHourCheck` tests 13.9 as +1290.0%. The percentage describes the increase alone. | A population factor above one shows the increase over today’s population at the forecast date. Subtracting one excludes the existing population. |
 | Present value over … years · Order · Land · Additional buildings · Cost including land · Financing · Operating costs | `BuildScreen.planWords` reads `WorksValue.Value`. `WorksValue.of` and `relief` include later units and land, financing and running costs. `BuildAdvice.LIFE_MONTHS` supplies the horizon. | When a plan has a present value estimate, it includes the initial order, later additions, land, financing and discounted operating costs. |
 | Avoided output losses · Payroll taxes and contributions · Net cost · Average reduction in monthly shortage · Initial jobs · Vacancies · Initial monthly payroll · Time to open | `WorksValue.Value.net` deducts avoided output losses and payroll receipts. `TaxPolicy.payslipShare` includes wage taxes and contributions. `WorksValue.relief` computes the weighted shortage reduction. `WorksValue.of` uses the quote’s lead, posts, wages and current fill rates. | The estimate credits prevented losses and payroll receipts against costs. Opening jobs and pay use current staffing, while shortage relief averages the planning period. |
 | Automatic building deferred this project. For one building, estimated benefits fall short of operating costs. Residents served per month (weighted average over … years) · Monthly revenue per resident · Monthly cost per resident · Avoided output losses per month · Net monthly benefit · Monthly operating costs · Share covered | `BuildScreen.deferralWords` reads `AutoBuilder.heldForPayback`. `step` stores `payback(game, m, s, 1)`. `coveredOverLife` weights estimated people at each year’s midpoint and divides by the sum of weights. `payback` converts avoided losses to a monthly equivalent. `Payback.net` adds those losses avoided to residents times the per-person margin. `share` floors negative coverage at zero. | Funding and crew holds take priority. Otherwise, matching the service and template can show a one-building calculation for a multi-building recommendation. Residents are an average per month across the forecast. The figure never adds up a lifetime count. |
-| Essential services have priority. For other projects, automatic building can count avoided output losses towards operating costs. You can still order this project. Check the inbox for details. | `AutoBuilder.step` and `payback` test nonessential work. `BuildScreen.suggestionPress` still offers the player’s order subject to the ordinary site, staffing and payment checks. | A nonessential project can fail the automatic benefit test and still be ordered manually if it passes the usual order checks. |
+| Essential services have priority. For other projects, automatic building can count avoided output losses towards operating costs. You can still order this project. Check the inbox for details. | `AutoBuilder.step` and `payback` test nonessential work. `BuildScreen.cardWords` uses `orderPress` for the player’s order, subject to the ordinary site, staffing and payment checks. Paving has its own `pavePress` cash check. | A nonessential project can fail the automatic benefit test and still be ordered manually if it passes the usual order checks. |
 | This month · Last month · … months ago · Land · Borrowed | `BuildScreen.autoStatusWords` reads `AutoBuilder.latest(3)`, including order month, count, building, price, land and debt when present. `Entry.why` retains the recorded explanation. | The latest three orders use elapsed months since purchase. Land and borrowing appear on entries that incurred those amounts. |
 | Over the limit · Pause new orders · Use available cash | `BuildScreen.autoCashWords` and `autoMarginCard` show the selection. `AutoBuilder.canPay` uses `cashAnyway` when the debt ratio is over the limit. | The selected option governs new orders above the debt limit. The city either pauses them or uses spendable cash without further borrowing. |
 | Pending bond sales · Pending orders · Total raised · Order · Raised so far · Still to raise · Time open · This month · … months | `BuildScreen.autoAsks` and `askWords` read `AutoBuilder.asks`, `askedRaised` and `OpenAsk`. The remaining amount is `toRaise` at the last assessment. `monthsOpen` supplies elapsed months. | Each pending order shows its last assessed gap and elapsed months. The total tracks proceeds raised, which bills can spend before the order is placed. |
@@ -771,10 +837,13 @@ that already appeared on these screens before WRD1-A1.
 | Words on screen | Source | When shown and why it holds |
 | --- | --- | --- |
 | Utilities · Infrastructure · Healthcare · Education · Safety · Homes · Shops · Industry · Offices · Farms · Freight · Vehicles · Luxury shops · Restaurants | `BuildPanel.categories` and `category` use `BuildAdvice.categories` and `Category.name`. The first five are public categories. `BuildTiles.of` groups the known templates in each category. | The category selector opens groups of known buildings for the chosen service or market. The first five categories contain public services. |
-| All · Needed now · Output · Staffing · City orders · Find a building | `BuildPanel.filters` and `segment` show `BuildTiles.Page.count` by `Show` and optional city order, before text search. `Page.shown` searches building names without regard to case in the wide layout. `Tile.mine` checks unfinished city orders on a private type. | Counts precede the wide view’s case-insensitive search. The City orders filter includes private types with unfinished city contracts. |
-| Output must reach 99.5% of capacity where capacity is positive. Staffing and site conditions can limit output. Staffing must reach 99.5% of jobs including arrivals. Buildings without a staffing estimate also appear. | `BuildTiles.Show.label` and `BuildPanel.filters` use the category. `BuildCard.staffed` tests `unit` against `built × STAFFED` for the city, or `staffableWithArrivals` against `STAFFED` for private buildings. `BuildAdvice.unit` checks cooling, hydro slots and fresh water. | Public output can fail with enough workers if a site limits production. Nonpositive capacity passes. Private staffing includes arrivals, and an unknown estimate passes. Exactly 99.5% passes either test. |
+| All · Needed now · Output · Staffing · Output or staffing · City orders · Find a building | `BuildPanel.filters` and `segment` show `BuildTiles.Page.count` by `Show` and optional city order, before text search. `Page.shown` searches building names without regard to case in the wide layout. `Tile.mine` checks unfinished city orders on a private type. | Counts precede the wide view’s case-insensitive search. The City orders filter includes private types with unfinished city contracts. |
+| Output must reach 99.5% of capacity where capacity is positive. Staffing and site conditions can limit output. Staffing must reach 99.5% of jobs including arrivals. Buildings without a staffing estimate also appear. | `BuildTiles.Show.label` and `BuildTiles.staffTip` supply the single-test categories in `BuildPanel.filters`. `BuildCard.staffed` tests `unit` against `built × STAFFED` for `Kind.CITY` or `staffableWithArrivals` against `STAFFED` for other types. `BuildAdvice.unit` checks cooling, hydro slots and fresh water. | Outside Infrastructure, public output can fail with enough workers if a site limits production. Nonpositive capacity passes. Private staffing includes arrivals, and an unknown estimate passes. Exactly 99.5% passes either test. |
+| Output or staffing · Output must reach 99.5% of capacity for streets, highways and transit. Staffing estimates include arrivals and must cover at least 99.5% of port jobs. Bridges and the Strategic Reserve need no staff. | `BuildAdvice.Category.holds` places all these types in Infrastructure. `BuildCard.kindOf` assigns `CITY` to streets, highways and transit, `BERTHS` to ports, `BRIDGE` to bridges and `TANKS` to the reserve. `BuildTiles.Show.label` and `staffTip` supply the filter in `BuildPanel.filters`. | The category contains both tests. Each building passes or fails just its own test, even when the search hides all examples of the other test. `BuildTiles.cluster` keeps the `BuildCard.staffed` result for `Tile.shown` and the displayed count. |
+| Output reaches at least 99.5% of capacity. Output is below 99.5% of capacity. The Output filter has no capacity to test. | `BuildPanel.tipWords` calls `BuildTiles.Tile.infrastructureTest` for each Infrastructure building. `BuildCard.of` supplies the effective output and capacity. `BuildCard.staffed` compares them. | Streets, highways and transit show the first line at or above the threshold, the second below it. A missing or nonpositive capacity bypasses the comparison and gives the third line. |
+| Staffing covers at least 99.5% of jobs, including arrivals. Staffing covers less than 99.5% of jobs, including arrivals. Staffing is not required. No staffing estimate is available. | `BuildCard.of` supplies `staffableWithArrivals` separately from rated tonnage. `Ports.berths` uses rated monthly capacity. `Tile.infrastructureTest` uses `Tile.posts` and `BuildCard.staffed`. | A port meets the threshold if it can fill at least 99.5% of jobs including arrivals. A port below it fails even at full rated tonnage. Bridges and the Strategic Reserve have zero jobs and pass. A missing estimate with jobs passes and has its own message. |
 | Sort · By default order · By price · By shortfall · By building count | `BuildPanel.sorts` and `BuildTiles.Sort.PANEL` give the narrow menu. `Page.shown` sorts by descending `Cluster.lack` or descending completed count by group and type. `BuildTiles.price` sorts the first comparison value ascending within each group. `Sort.on` resets a wide-only sort when necessary. | The panel offers four orders. Price ranks the comparison value lowest first, while shortfall and completed count put the largest first. |
-| No buildings match these filters · … The city has no orders in this category. No building name contains “…”. No buildings in this category are listed under Needed now. No buildings in this category pass the Output filter. No buildings in this category pass the Staffing filter. No buildings are available in this category. | `BuildPanel.noneShown` calls `BuildTiles.noneShown`. More than one active filter lists all names and the search term. A single active filter names just that condition. | An empty list names the active restriction or all combined filters. With no filters it means the category has no available buildings. |
+| No buildings match these filters · … The city has no orders in this category. No building name contains “…”. No buildings in this category are listed under Needed now. No buildings in this category pass the Output filter. No buildings in this category pass the Staffing filter. No buildings in this category pass the Output or staffing filter. No buildings are available in this category. | `BuildPanel.noneShown` calls `BuildTiles.noneShown`. More than one active filter lists all names and the search term. A single active filter names just that condition. | An empty list names the active restriction or all combined filters. With no filters it means the category has no available buildings. |
 | GROUP · BUILDING · PUBLIC · PRIVATE · CAPACITY · TOTAL · PRICE · UNIT COST · PROFIT · STAFF | `BuildCatalogue.columns` and `row` show `Cluster.title`, `Tile.name`, `citysStanding` and `marketsStanding` with contract counts, `Figures.figure` and its unit, `Figures.price`, `BuildScreen.barWords`, `Investors.estimate` only for `buysByEstimate`, and `Tile.posts`. Public pages omit private counts and profit headings. | Wide rows distinguish completed units from orders. Public pages omit the private and profit columns. A profit figure appears when the owner uses that estimate to decide. |
 | Show the groups with the largest shortfalls first. Sort by building name. Show the most common completed buildings first. Show the highest total price first. | `BuildCatalogue.column` sets or clears the selected sort. `BuildTiles.Cluster.lack` uses service severity or the share of demand above capacity. `Page.shown` orders within families. `Sort.tiles` uses name, completed count or quoted price. | A heading click applies its ordering within families and groups. Largest shortfall, count or total price comes first, and a second click restores the default. |
 | Sort by unit cost or months of value added, lowest first. Show the lowest cost per unit first. Show the highest estimated monthly profit per building first. Show the largest staffing requirement first. | `BuildTiles.Sort.tiles` orders by `Figures.bar1`, `Investors.estimate` or `Tile.posts`. `BuildCatalogue.column` binds each sortable heading and its tip. Non-comparable profit rows sort last. | Comparison costs sort from lowest, profit and posts from highest. Rows without comparable profit follow the ranked estimates. |
@@ -876,14 +945,17 @@ leaves cash and outstanding bonds unchanged.
 
 Each recommended order uses the current treasury balance when selected.
 “Order all” prices the eligible projects in sequence. An overdraft increases
-the shortfall in both cases. “Output” filters public projects by effective
-output. “Staffing” filters private projects by expected employment,
-including arrivals. The operating cost comparison for a deferred project
+the shortfall in both cases. Infrastructure uses “Output or staffing”.
+Streets, highways and transit must reach 99.5% of capacity. Ports must
+expect to fill at least 99.5% of jobs including arrivals. Bridges and the
+Strategic Reserve require no staff. Other public categories use Output.
+Private categories use Staffing. The operating cost comparison for a deferred project
 reports one building’s weighted monthly average of residents served.
 
 Finances > Borrow issues debt. Scheduled repayments are automatic.
 The book offers early buybacks. The credit rating reflects the city's
 borrowing rate. Government net wealth includes investments and debt.
+When the bank is missing or has failed, the map and tutorial say so.
 The alert for automatic building counts deferrals, including blocked
 connections. The goal below Needs compares population with the next
 region in Rankings.
