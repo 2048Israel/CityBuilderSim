@@ -2,7 +2,7 @@
 
 Generated 2026-12-15 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 41,200 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 41,203 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -49,7 +49,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Bridges](map/Bridges.md) | BridgeCheck, FB13Check, IslandLinkCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck |
 | [BudgetLines](map/BudgetLines.md) | BooksPanelCheck, GovernmentViewCheck, PolicyPagesCheck, SankeyCheck |
 | [BuildAdvice](map/BuildAdvice.md) | AlertsCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, ChainViewCheck, ChildcareCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, FirstHourCheck, ForeignChoiceCheck, GroundSkipCheck, HeldQuotesCheck, HistoricalLicenceCheck, HomePowerCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LandCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NeedsBarCheck, NewUnitCheck, PanelPagesCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, ResearchCheck, RoadCheck, SchoolAttendanceCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WorksFinanceCheck |
-| [BuildCard](map/BuildCard.md) | BooksPanelCheck, BridgeCheck, BuildCardCheck, BuildingDataCheck, BuildingStackCheck, ChainViewCheck, ChildcareCheck, ConstructionControlCheck, EssentialWorksCheck, HeldQuotesCheck, HistoricalRecipeCheck, HomePowerCheck, HousingCheck, HydroCheck, KeptCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MoneyWordsCheck, NewUnitCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, ReadPathCheck, RoadCheck, RunWorksCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, StaffingDrawCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
+| [BuildCard](map/BuildCard.md) | BooksPanelCheck, BridgeCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, BuildingStackCheck, ChainViewCheck, ChildcareCheck, ConstructionControlCheck, EssentialWorksCheck, HeldQuotesCheck, HistoricalRecipeCheck, HomePowerCheck, HousingCheck, HydroCheck, KeptCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MoneyWordsCheck, NewUnitCheck, OilCheck, PanelPagesCheck, PortCheck, PowerPlantsCheck, ReadPathCheck, RoadCheck, RunWorksCheck, SectorFlowCheck, SectorPictureCheck, SectorStatementCheck, SectorsViewCheck, StaffingDrawCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
 | [BuildCatalogue](map/BuildCatalogue.md) | **none** |
 | [BuildLog](map/BuildLog.md) | CalendarCheck, SaveSlotCheck |
 | [BuildPanel](map/BuildPanel.md) | **none** |
@@ -605,7 +605,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L435 ...so, losing money RETIREMENT_LOSS_MONTHS months with nothing used, the rule sells the most-held kind of farm
   - L439 ...at the founding's price level, where a money-per-tonne quotient sold nothing (PriceLevel.FACTOR below 1)
 
-## AlertsCheck.java - 200 labelled assertions
+## AlertsCheck.java - 202 labelled assertions
 
 > The alert row's model: one mark a kind, in order, put away and back by the rules, and every warning of the game a kind.
 > 
@@ -737,106 +737,108 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L1039 ...its circle is red, and so is its mark
   - L1045 out of work past
   - L1053 a first bank on site: the mark still says there is none, and not that it has lent all it can
-- **L1259 14. the figure that heads an alert is the one its line is about**
-  - L1265 HIGHWAYS: the figure is the share of through trips on highways, the words its line opens with
-  - L1267 and what a month reads is the fill it was: its value and steps are the fill's, whatever is printed
-  - L1272 PENSIONS: the figure is what is short a month, in money, the words its line opens with
-  - L1278 BUDGET: the figure is what the budget is short a month, in money, the words its line opens with
-  - L1283 DOLLAR_DEBT: the figure is what is owed, the sum its line opens with, not the share the reserves hold of it
-  - L1294 MONEY_LEAVING stopped by the currency's fall: the figure is that fall, which its line says
-  - L1296 the backing it was is still its value, and its steps, red and standing are as they were
-  - L1301 stopped by anything else it has no fall to name, and prints the backing as before
-  - L1304 card 6 distinguishes reserve coverage from currency depreciation even when the stop has another cause
-  - L1310 the amber bank name stands alone and the tutorial labels its share
-  - L1314 the three Trade links name today's vault tab and identify their own cards
-  - L1318 without an unresolved island the link opens Land office
-  - L1320 the lowest wealth band includes positive net wealth
-  - L1323 net wealth includes the fund as well as cash
-  - L1329 map advice names the same net wealth band as the alert chip
-  - L1334 a partial sale preserves every figure and describes a conditional retry
-  - L1342 the grid warning covers both an initial request and a retry with proceeds
-  - L1349 a multi-unit refusal reports the test of one building and preserves its monthly figures:
-  - L1359 an impossible island link is a deferral
-  - L1364 every other kind prints its value in its unit
-- **L1372 15. the open alerts by the page that answers them, by age and worst first**
-  - L1385 there are alerts of more than one colour and group to put in order
-  - L1397 every alert of the row is in a group once, the group its kind is in
-  - L1398 the groups are in the needs' order, people, services, the ground, the money, the business, the game
-  - L1399 within a group the alerts keep the row's order: red before amber, the newest first
-  - L1400 a group's red and amber are counted by the model
-  - L1405 by age: every alert once, the oldest first
-  - L1413 worst: red before amber, then by how many steps past
-  - L1415 the oldest is the one that opened first, and the reds and ambers are the row's
-  - L1420 every group has a kind, and a page to link to
-- **L1428 16. the record of alerts: counts the inbox gives**
-  - L1430 an empty record has none, and no first month
-  - L1436 three in the record, two still open, the first opened in month 10
-  - L1438 a story's opened and settled months are its first line's and its last
-  - L1439 settled since a month counts those whose settling is at or after it
-  - L1440 open before a month counts the open ones that opened before it, never the settled
-  - L1541 the flu detail labels the wave and puts the all-cause rate beside its own thresholds and trend
-  - L1555 the page is Alerts on its Open tab, with alerts to show
-  - L1577 every open alert is on the page once, under the head of the group its page is, with the head's counts and its link
-  - L1580 the head: TO ACT ON the reds, TO WATCH the ambers, THE OLDEST how long the oldest has stood with its title and year
-  - L1591 TO ACT ON pressed filters the list to the reds, and pressed again to all
-  - L1596 TO WATCH pressed filters it to the ambers
-  - L1602 openWatch opens the page on the Open tab filtered to the ambers
-  - L1623 the order
-  - L1628 the order chosen is kept for the session
-  - L1631 a row pressed opens in place, with its page and Dismiss
-  - L1634 a second press closes it
-  - L1636 the row's title opens the alert's own view
-  - L1640 the cross puts the alert away: off the row, dismissed, off the page
-  - L1649 fit at
-  - L1673 a month passing keeps each row that is still open: the same node, drawn again
-  - L1677 ...and the visible words hold their place (
-  - L1692 the mail chip counts the letters not yet read
-  - L1698 the chip opens Alerts on Letters: the letters and only the letters, each once
-  - L1702 a letter opened is read, its body shown, and the chip counts one fewer
-  - L1709 the head: in the record, still open with its reds and ambers, settled this year
-  - L1729 History from
-  - L1733 one sentence the record earns, from the inbox's counts
-  - L1741 a bar pressed opens its card under the line: title, opened, settled and how long it ran
-  - L1743 ...and pressed again closes it
-  - L1748 fit at
-  - L1819 fixture: the city has red alerts and ambers to show
-  - L1820 every red alert is a mark, once, in the needs' order, the newest first inside a group
-  - L1826 ...which is the groups' order, then newest first (
-  - L1839 each mark carries its figure() under its icon
-  - L1847 ...a small gap between the marks of a group and a larger one between groups
-  - L1848 no \"+N\": nothing on the row says one
-  - L1857 the ambers are one chip after the reds that names every amber and only the ambers
-  - L1859 ...over their short names, one each
-  - L1862 ...and it opens Alerts on its watch list, the ambers only
-  - L1873 a mark's click opens its card in place: its figure and title, its line, since when, the page that answers it and Dismiss
-  - L1877 a second click closes it
-  - L1883 Esc closes it, and so does a click on the map
-  - L1886 the card's title opens the one-alert view on Alerts, and the card goes
-  - L1892 the page button lands on the alert's page, and the card goes
-  - L1929 the marks fit the room at
-  - L1931 ...the marks are
-  - L1932 ...no mark cut, no words over words, the chip's names given way first, whole names only (
-  - L1934 fixture: the 1536x864 city of millions has compact marks beside the panel
-  - L1939 unchanged compact redraw
-  - L1952 a label whose top is
-  - L1957 no place label of the map (
-  - L1961 a right click puts the alert away by the model's rule, and its mark goes
-  - L1968 the card's Dismiss does the same: away by the model's rule, the mark gone and the card with it
-  - L1984 the strip has its six figures in order
-  - L1994 the treasury's change is \"a month\", and its state word stands beside it where an alert is open about it (
-  - L1999 population says \"N this month\" from the migration's and the cohorts' getters (
-  - L2002 GDP says \"a year\", and \"N% real\" once two years are recorded
-  - L2008 inflation says \"a year\", \"expected N%\" and \"trust N%\", the expectation's and the credibility's getters
-  - L2011 CHECK 5(a): the strip's trust and the alert's figure are the same string (
-  - L2013 ...and it is the floored whole per cent, not words()'s rounding, where they differ
-  - L2016 out of work says the number out of work, \"N people\", in place of \"high\"
-  - L2018 the policy rate has the currency's price beside it
-  - L2023 the strip's one static map (kind to tile) is the one this check holds,
-  - L2038 each tile's foot is the colour of the open alert about it (red over amber), and none where none is open
-  - L2039 fixture: a tile with an alert and one without
-  - L2043 the mail chip is the letters not yet read (
-  - L2049 the Building chip says the queue in months beside the site count, BuildingManager.monthsQueued()'s (
-  - L2051 fixture: orders put on site gave the chip a queue to say
+  - L1055 fixture: no operating branch and an empty loan book still give zero strain
+  - L1063 the bank warning takes priority on the map and card 6:
+- **L1271 14. the figure that heads an alert is the one its line is about**
+  - L1277 HIGHWAYS: the figure is the share of through trips on highways, the words its line opens with
+  - L1279 and what a month reads is the fill it was: its value and steps are the fill's, whatever is printed
+  - L1284 PENSIONS: the figure is what is short a month, in money, the words its line opens with
+  - L1290 BUDGET: the figure is what the budget is short a month, in money, the words its line opens with
+  - L1295 DOLLAR_DEBT: the figure is what is owed, the sum its line opens with, not the share the reserves hold of it
+  - L1306 MONEY_LEAVING stopped by the currency's fall: the figure is that fall, which its line says
+  - L1308 the backing it was is still its value, and its steps, red and standing are as they were
+  - L1313 stopped by anything else it has no fall to name, and prints the backing as before
+  - L1316 card 6 distinguishes reserve coverage from currency depreciation even when the stop has another cause
+  - L1322 the amber bank name stands alone and the tutorial labels its share
+  - L1326 the three Trade links name today's vault tab and identify their own cards
+  - L1330 without an unresolved island the link opens Land office
+  - L1332 the lowest wealth band includes positive net wealth
+  - L1335 net wealth includes the fund as well as cash
+  - L1341 map advice names the same net wealth band as the alert chip
+  - L1346 a partial sale preserves every figure and describes a conditional retry
+  - L1354 the grid warning covers both an initial request and a retry with proceeds
+  - L1361 a multi-unit refusal reports the test of one building and preserves its monthly figures:
+  - L1371 an impossible island link is a deferral
+  - L1376 every other kind prints its value in its unit
+- **L1384 15. the open alerts by the page that answers them, by age and worst first**
+  - L1397 there are alerts of more than one colour and group to put in order
+  - L1409 every alert of the row is in a group once, the group its kind is in
+  - L1410 the groups are in the needs' order, people, services, the ground, the money, the business, the game
+  - L1411 within a group the alerts keep the row's order: red before amber, the newest first
+  - L1412 a group's red and amber are counted by the model
+  - L1417 by age: every alert once, the oldest first
+  - L1425 worst: red before amber, then by how many steps past
+  - L1427 the oldest is the one that opened first, and the reds and ambers are the row's
+  - L1432 every group has a kind, and a page to link to
+- **L1440 16. the record of alerts: counts the inbox gives**
+  - L1442 an empty record has none, and no first month
+  - L1448 three in the record, two still open, the first opened in month 10
+  - L1450 a story's opened and settled months are its first line's and its last
+  - L1451 settled since a month counts those whose settling is at or after it
+  - L1452 open before a month counts the open ones that opened before it, never the settled
+  - L1553 the flu detail labels the wave and puts the all-cause rate beside its own thresholds and trend
+  - L1567 the page is Alerts on its Open tab, with alerts to show
+  - L1589 every open alert is on the page once, under the head of the group its page is, with the head's counts and its link
+  - L1592 the head: TO ACT ON the reds, TO WATCH the ambers, THE OLDEST how long the oldest has stood with its title and year
+  - L1603 TO ACT ON pressed filters the list to the reds, and pressed again to all
+  - L1608 TO WATCH pressed filters it to the ambers
+  - L1614 openWatch opens the page on the Open tab filtered to the ambers
+  - L1635 the order
+  - L1640 the order chosen is kept for the session
+  - L1643 a row pressed opens in place, with its page and Dismiss
+  - L1646 a second press closes it
+  - L1648 the row's title opens the alert's own view
+  - L1652 the cross puts the alert away: off the row, dismissed, off the page
+  - L1661 fit at
+  - L1685 a month passing keeps each row that is still open: the same node, drawn again
+  - L1689 ...and the visible words hold their place (
+  - L1704 the mail chip counts the letters not yet read
+  - L1710 the chip opens Alerts on Letters: the letters and only the letters, each once
+  - L1714 a letter opened is read, its body shown, and the chip counts one fewer
+  - L1721 the head: in the record, still open with its reds and ambers, settled this year
+  - L1741 History from
+  - L1745 one sentence the record earns, from the inbox's counts
+  - L1753 a bar pressed opens its card under the line: title, opened, settled and how long it ran
+  - L1755 ...and pressed again closes it
+  - L1760 fit at
+  - L1831 fixture: the city has red alerts and ambers to show
+  - L1832 every red alert is a mark, once, in the needs' order, the newest first inside a group
+  - L1838 ...which is the groups' order, then newest first (
+  - L1851 each mark carries its figure() under its icon
+  - L1859 ...a small gap between the marks of a group and a larger one between groups
+  - L1860 no \"+N\": nothing on the row says one
+  - L1869 the ambers are one chip after the reds that names every amber and only the ambers
+  - L1871 ...over their short names, one each
+  - L1874 ...and it opens Alerts on its watch list, the ambers only
+  - L1885 a mark's click opens its card in place: its figure and title, its line, since when, the page that answers it and Dismiss
+  - L1889 a second click closes it
+  - L1895 Esc closes it, and so does a click on the map
+  - L1898 the card's title opens the one-alert view on Alerts, and the card goes
+  - L1904 the page button lands on the alert's page, and the card goes
+  - L1941 the marks fit the room at
+  - L1943 ...the marks are
+  - L1944 ...no mark cut, no words over words, the chip's names given way first, whole names only (
+  - L1946 fixture: the 1536x864 city of millions has compact marks beside the panel
+  - L1951 unchanged compact redraw
+  - L1964 a label whose top is
+  - L1969 no place label of the map (
+  - L1973 a right click puts the alert away by the model's rule, and its mark goes
+  - L1980 the card's Dismiss does the same: away by the model's rule, the mark gone and the card with it
+  - L1996 the strip has its six figures in order
+  - L2006 the treasury's change is \"a month\", and its state word stands beside it where an alert is open about it (
+  - L2011 population says \"N this month\" from the migration's and the cohorts' getters (
+  - L2014 GDP says \"a year\", and \"N% real\" once two years are recorded
+  - L2020 inflation says \"a year\", \"expected N%\" and \"trust N%\", the expectation's and the credibility's getters
+  - L2023 CHECK 5(a): the strip's trust and the alert's figure are the same string (
+  - L2025 ...and it is the floored whole per cent, not words()'s rounding, where they differ
+  - L2028 out of work says the number out of work, \"N people\", in place of \"high\"
+  - L2030 the policy rate has the currency's price beside it
+  - L2035 the strip's one static map (kind to tile) is the one this check holds,
+  - L2050 each tile's foot is the colour of the open alert about it (red over amber), and none where none is open
+  - L2051 fixture: a tile with an alert and one without
+  - L2055 the mail chip is the letters not yet read (
+  - L2061 the Building chip says the queue in months beside the site count, BuildingManager.monthsQueued()'s (
+  - L2063 fixture: orders put on site gave the chip a queue to say
 
 ## ArrivalMixCheck.java - 47 labelled assertions
 
@@ -4267,7 +4269,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L2323 fixture: the queue ahead moves the multiple, some orders past the threshold and some not (
   - L2326 every reading read again the same to the bit, and its multiple the quote's to the bit:
 
-## BuildCardCheck.java - 254 labelled assertions
+## BuildCardCheck.java - 255 labelled assertions
 
 > The build card (0.7.25): BuildCard's figures for every building in
 > buildings.json (143 since FR3, the Bulk Berth) held to
@@ -4548,11 +4550,12 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L2982 A SHORTFALL OF LESS THAN HALF A UNIT OR A TWENTIETH OF A PERCENT IS NONE: 99.9999 made of 100 used, and none of three tenths of one
   - L2985 ...99 of 100 is, none of one, and 999 million of a billion
   - L2986 a group's supply line is its note's two figures (
-  - L3056 fixture:
-  - L3058 EACH FILTER SHOWS EXACTLY ITS OWN, and says how many: needed by the ring, the good or the doors, staffed by its posts, the city's own
-  - L3059 each sort orders the tiles in their groups, and the shortfall and what stands the groups in their families
-  - L3060 ...losing none, and the families in their own order
-  - L3061 the words looked for narrow a page to the kinds whose names hold them
+  - L2997 Infrastructure names both tests even when all visible tiles pass
+  - L3076 fixture:
+  - L3078 EACH FILTER SHOWS EXACTLY ITS OWN, and says how many: needed by the ring, the good or the doors, staffed by its posts, the city's own
+  - L3079 each sort orders the tiles in their groups, and the shortfall and what stands the groups in their families
+  - L3080 ...losing none, and the families in their own order
+  - L3081 the words looked for narrow a page to the kinds whose names hold them
 
 ## BuildMenuCheck.java - 0 labelled assertions
 
@@ -4573,18 +4576,18 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 _(this harness does not label its checks through a helper - it prints its findings; read its header and its sections)_
 
 - **L104 WHAT THE CARD SAYS**
-- **L175 A BROKEN DESCRIPTION IS A FAULT (BMD1)**
-- **L181 A BROKEN DESCRIPTION**
-- **L195 WHAT A LAB SAYS (BMD1)**
-- **L206 THE LABS**
-- **L228 EVERY JOB TYPE HAS A NAME**
-- **L237 JOB LABELS**
-- **L257 THE TWO PRICES AGREE WITH THE TILL**
-- **L299 THE PRICE COLUMN**
-- **L337 THE RECEIPT SERIAL COUNTS**
-- **L346 THE RECEIPT SERIAL**
-- **L378 THE BUILD TAB'S PAGES (0.7.24)**
-- **L389 THE BUILD TAB'S PAGES**
+- **L187 A BROKEN DESCRIPTION IS A FAULT (BMD1)**
+- **L193 A BROKEN DESCRIPTION**
+- **L207 WHAT A LAB SAYS (BMD1)**
+- **L218 THE LABS**
+- **L240 EVERY JOB TYPE HAS A NAME**
+- **L249 JOB LABELS**
+- **L269 THE TWO PRICES AGREE WITH THE TILL**
+- **L311 THE PRICE COLUMN**
+- **L349 THE RECEIPT SERIAL COUNTS**
+- **L358 THE RECEIPT SERIAL**
+- **L390 THE BUILD TAB'S PAGES (0.7.24)**
+- **L401 THE BUILD TAB'S PAGES**
 
 ## BuildersFirstCheck.java - 76 labelled assertions
 

@@ -1,4 +1,4 @@
-# BuildMenuCheck.java - 418 lines · 4 methods · 2 constants · harnesses
+# BuildMenuCheck.java - 430 lines · 4 methods · 2 constants · harnesses
 
 `ham/citybuildersim/BuildMenuCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -29,18 +29,18 @@
 > failed" for the Research Labs' empty cards and ended 0, so the suite, the
 > gate and the judge all read it green.
 
-**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (8), [BuildAdvice](BuildAdvice.md) (8), [Game](Game.md) (5), [Currency](Currency.md) (5), [UserInterface](UserInterface.md) (4), [BridgeWorks](BridgeWorks.md) (4), [TaxPolicy](TaxPolicy.md) (4), [BuildTiles](BuildTiles.md) (3), [PowerDispatch](PowerDispatch.md) (3), [ResearchCatalog](ResearchCatalog.md) (3), [GameFiles](GameFiles.md) (2), [CareType](CareType.md) (2), [Money](Money.md) (2), [BuildingType](BuildingType.md) (2), [JobType](JobType.md) (2), [Markets](Markets.md) (2), [Good](Good.md) (2), [Research](Research.md) (1), [BuildingManager](BuildingManager.md) (1), [NewUnit](NewUnit.md) (1), [Founding](Founding.md) (1)
+**Uses:** [BuildAdvice](BuildAdvice.md) (14), [BuildingsTemplate](BuildingsTemplate.md) (9), [BuildTiles](BuildTiles.md) (7), [Game](Game.md) (5), [Currency](Currency.md) (5), [UserInterface](UserInterface.md) (4), [BuildCard](BuildCard.md) (4), [BridgeWorks](BridgeWorks.md) (4), [TaxPolicy](TaxPolicy.md) (4), [PowerDispatch](PowerDispatch.md) (3), [ResearchCatalog](ResearchCatalog.md) (3), [GameFiles](GameFiles.md) (2), [CareType](CareType.md) (2), [Money](Money.md) (2), [BuildingType](BuildingType.md) (2), [JobType](JobType.md) (2), [Markets](Markets.md) (2), [Good](Good.md) (2), [Research](Research.md) (1), [BuildingManager](BuildingManager.md) (1), [NewUnit](NewUnit.md) (1), [Founding](Founding.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 175 | · · A BROKEN DESCRIPTION IS A FAULT (BMD1) |
-| 195 | · · WHAT A LAB SAYS (BMD1) |
-| 228 | · · EVERY JOB TYPE HAS A NAME |
-| 257 | · · THE TWO PRICES AGREE WITH THE TILL |
-| 337 | · · THE RECEIPT SERIAL COUNTS |
-| 378 | · · THE BUILD TAB'S PAGES (0.7.24) |
+| 187 | · · A BROKEN DESCRIPTION IS A FAULT (BMD1) |
+| 207 | · · WHAT A LAB SAYS (BMD1) |
+| 240 | · · EVERY JOB TYPE HAS A NAME |
+| 269 | · · THE TWO PRICES AGREE WITH THE TILL |
+| 349 | · · THE RECEIPT SERIAL COUNTS |
+| 390 | · · THE BUILD TAB'S PAGES (0.7.24) |
 
 ## Constants
 
@@ -59,9 +59,9 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 38 | 381 | **type** `public class BuildMenuCheck` | Verifies that every building in the game can describe itself. |
+| 38 | 393 | **type** `public class BuildMenuCheck` | Verifies that every building in the game can describe itself. |
 | 42 | 6 | `private static void check(boolean condition, String what)` |  |
 | 68 | 13 | `static List<String> faults(BuildingsTemplate t, List<String> lines)` | What is wrong with one building's sentences, empty for none. |
 | 83 | 11 | `private static void lab(Game game, BuildingsTemplate t, String state, String says)` | A Research Lab's card in one state of its field's prize: its posts, its field, its owner and the prize, and the state's own sentence. |
-| 95 | 323 | `public static void main(String[] args)` |  |
+| 95 | 335 | `public static void main(String[] args)` |  |
 
