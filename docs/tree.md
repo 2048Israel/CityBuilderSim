@@ -399,6 +399,10 @@ adds its line here, not in `CLAUDE.md`.
                                    parking out; what is left over, or the short the savings or a loan
                                    cover, its closing band - for a shape and band, or a pay tier's row;
                                    pure, People > Household money draws it, SankeyCheck holds it
+        HouseholdBooks.java        a household's books' figures (HHS1, REV-HHS1 delta 3): the shares of
+                                   take-home, the months owed, the ledger's gap, a tier's take-home, the
+                                   plan held below the want, a cell's part of the city; the model's getters
+                                   put together, pure, PeopleScreen formats them, PanelPagesCheck 12d holds it
         GovernmentFlow.java, BudgetLines.java
                                    Government's month as a Sankey (UX20, mockup 14): each tax and income
                                    in, each line of spending out, the surplus or the deficit its closing
