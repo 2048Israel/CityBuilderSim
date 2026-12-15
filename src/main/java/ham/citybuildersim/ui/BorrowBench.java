@@ -516,11 +516,36 @@ public final class BorrowBench {
     public boolean placeIt() throws Exception { return pressOn(null, BorrowBench::placeIt); }
     public boolean pegStep() throws Exception { return pressOn(null, BorrowBench::pegStep); }
 
+    /**
+     * The clock run at its top speed until the money's epoch moves from `from` (a reform the harness armed), `tries` looks of 25 ms at
+     * most, and stopped in the pulse the reform's month lands in: a timer started after the window's own runs after it in each pulse, so
+     * no second month lands behind the reform (its end would settle the reform's line, Inbox.takeMonth()) before the harness looks.
+     */
+    private void untilReformed(int from, int tries) throws Exception {
+        javafx.animation.AnimationTimer[] stop = {null};
+        fx(() -> {
+            stop[0] = new javafx.animation.AnimationTimer() {
+                @Override public void handle(long now) {
+                    if (ui.game.moneyEpoch() == from) return;
+                    ui.clockRunning = false;
+                    stop();
+                }
+            };
+            stop[0].start();
+            return null;
+        });
+        try {
+            clock(topSpeed());
+            for (int k = 0; k < tries && fx(() -> ui.game.moneyEpoch()) == from; k++) Thread.sleep(25);
+        } finally {
+            fx(() -> { stop[0].stop(); return null; });
+        }
+    }
+
     /** The clock run at its top speed until the money's epoch moves (a reform the harness armed), and stopped: the epoch before and after. */
     public int[] runToReform() throws Exception {
         int from = fx(() -> ui.game.moneyEpoch());
-        clock(topSpeed());
-        for (int k = 0; k < 400 && fx(() -> ui.game.moneyEpoch()) == from; k++) Thread.sleep(25);
+        untilReformed(from, 400);
         clock(0);
         return new int[] { from, fx(() -> ui.game.moneyEpoch()) };
     }
@@ -558,6 +583,15 @@ public final class BorrowBench {
     private Runnable reformNow, between;
     /** What finds the control the last hold pressed, on the page as it stands (freshPressPasses()). */
     private java.util.function.Supplier<Node> lastFind;
+    /** The node the hand is on in the hold under way (crossReform()), and whether, a button, it stood armed once the reform had landed. */
+    private Node holdingDown;
+    private Boolean armedAtReform;
+
+    /**
+     * Whether the button the last hold pressed stood armed once the reform had landed under the hand, before the release (REV-CUR1 delta 6,
+     * A: a reform cancels every live press, and a button let go stands up); null where it was no button, or the page took it away.
+     */
+    public Boolean armedAtReform() { return armedAtReform; }
 
     /**
      * The way the holds that follow cross their reform; `reformNow`, run where the press holds the clock (HOLDS_CLOCK: no month lands under
@@ -582,6 +616,7 @@ public final class BorrowBench {
         int from = fx(() -> {
             at[0] = first(root, which);
             if (at[0] != null) {
+                holdingDown = at[0];
                 holds[0] = holdsClock(at[0]);
                 down(at[0]);
                 stood.addAll(stoodIn(at[0]));
@@ -590,8 +625,9 @@ public final class BorrowBench {
         });
         if (at[0] == null) return null;
         int crossed = crossReform(from, holds[0]);
+        // The hand lets go a moment after its other gestures, not in the same turn: what they queued has run by then (Kept.off()'s marks).
+        act(() -> beforeRelease(at[0], stood));
         int to = fx(() -> {
-            beforeRelease(at[0], stood);
             release(at[0], stood, true);
             ui.clockRunning = false;
             return ui.game.moneyEpoch();
@@ -622,16 +658,21 @@ public final class BorrowBench {
 
     /** The reform landed with the hand down: at once where the press holds the clock, else the clock at its top speed until the money's epoch moves. */
     private int crossReform(int from, boolean holds) throws Exception {
+        armedAtReform = null;
         if (holds && reformNow != null) {
-            act(reformNow);
+            act(() -> {   // the window drawn after it, as a month draws it
+                reformNow.run();
+                ui.redraw();
+            });
         } else {
-            clock(topSpeed());
-            for (int k = 0; k < 2400 && fx(() -> ui.game.moneyEpoch()) == from; k++) Thread.sleep(25);   // a minute: a month under load
+            untilReformed(from, 2400);   // a minute: a month under load
         }
         // The clock stopped with the reform, and what the harness reads between taken in the same frame: no month lands before the release.
         return fx(() -> {
             ui.clockRunning = false;
             int crossed = ui.game.moneyEpoch();   // the reform's, not the release's: a press that runs moves the epoch itself
+            armedAtReform = holdingDown instanceof javafx.scene.control.ButtonBase k && k.getScene() != null ? k.isArmed() : null;
+            holdingDown = null;
             if (between != null) between.run();
             return crossed;
         });
@@ -705,6 +746,38 @@ public final class BorrowBench {
         });
         settle();
         return ok;
+    }
+
+    /**
+     * The control the last hold pressed, found again on the page as it stands, pressed afresh by the mouse and let go on it a moment later
+     * (a dial's thumb dragged two steps between): what a press does once a reform is over (REV-CUR1 delta 6: every control works normally
+     * afterwards); false where it is not on show.
+     */
+    public boolean pressAfresh() throws Exception {
+        Node[] at = {null};
+        List<Node> stood = new ArrayList<>();
+        boolean on = fx(() -> {
+            at[0] = lastFind == null ? null : lastFind.get();
+            if (at[0] == null) return false;
+            javafx.event.Event.fireEvent(at[0], hand(at[0], javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
+            if (at[0].isFocusTraversable()) at[0].requestFocus();
+            else scene().requestFocus();
+            stood.addAll(stoodIn(at[0]));
+            if (at[0] instanceof javafx.scene.control.Slider s) {
+                double by = 2 * s.getBlockIncrement();
+                s.setValueChanging(true);
+                s.setValue(s.getValue() + by <= s.getMax() ? s.getValue() + by : s.getValue() - by);
+            }
+            return true;
+        });
+        if (!on) return false;
+        settle();
+        act(() -> {
+            boolean dial = at[0] instanceof javafx.scene.control.Slider;
+            if (dial) ((javafx.scene.control.Slider) at[0]).setValueChanging(false);
+            release(at[0], stood, !dial);
+        });
+        return true;
     }
 
     /**
@@ -1206,6 +1279,45 @@ public final class BorrowBench {
     /** Whether the fund's order is at its review. */
     public boolean fundReview() throws Exception { return fx(() -> ui.financesScreen.fundScreen.review); }
 
+    /** Policy's wage floor page opened and drawn. */
+    public void floorPage() throws Exception { act(() -> { ui.policyScreen.open(PolicyScreen.WAGES, PolicyScreen.FLOOR_PAGE); ui.redraw(); }); }
+
+    /** The first dial on show: on the floor's page, its dial. */
+    private Node firstDial() {
+        Node[] s = {null};
+        FrameBench.walk(scene(), n -> { if (s[0] == null && n instanceof javafx.scene.control.Slider && PagePictures.shown(n)) s[0] = n; });
+        return s[0];
+    }
+
+    /** The floor's dial dragged two steps and let go as the hand does, no reform under it (pressAfresh()): whether a floor stands staged. */
+    public boolean stageFloor() throws Exception {
+        floorPage();
+        lastFind = this::firstDial;
+        return pressAfresh() && floorStaged();
+    }
+
+    /**
+     * The floor's dial given the focus, `code` pressed on it and held while the next month's reform lands, then let go (REV-CUR1 delta 6,
+     * A: a key held on a control is input in flight): the epochs at the press and once the reform crossed under it, and 1 if a floor
+     * stands staged after the release; null with no dial.
+     */
+    public int[] keyHeldOnFloorAcrossReform(javafx.scene.input.KeyCode code) throws Exception {
+        floorPage();
+        lastFind = this::firstDial;
+        Node[] at = {null};
+        int from = fx(() -> {
+            at[0] = firstDial();
+            if (at[0] == null) return -1;
+            at[0].requestFocus();
+            javafx.event.Event.fireEvent(at[0], new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_PRESSED, "", "", code, false, false, false, false));
+            return ui.game.moneyEpoch();
+        });
+        if (at[0] == null) return null;
+        int crossed = crossReform(from, false);
+        act(() -> javafx.event.Event.fireEvent(at[0], new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_RELEASED, "", "", code, false, false, false, false)));
+        return new int[] { from, crossed, floorStaged() ? 1 : 0 };
+    }
+
     /**
      * Policy's wage floor dial pressed, dragged two steps and held while the next month's reform lands, then let go in the way holding()
      * says (REV-CUR1 delta 4, 6; delta 5, 6: in KEYS the clock's speed changed mid-drag, its arrow let go on the dial; in SPACE and KEYS
@@ -1236,7 +1348,7 @@ public final class BorrowBench {
         });
         if (at[0] == null) return null;
         int crossed = crossReform(from, false);
-        int to = fx(() -> {
+        fx(() -> {
             // The hand drags on across the track after the reform: a press taken before it moves no thumb (Kept, THE REFORM).
             Node track = at[0].lookup(".track");
             if (track != null) {
@@ -1247,6 +1359,10 @@ public final class BorrowBench {
                         javafx.scene.input.MouseButton.PRIMARY, 1, false, false, false, false, true, false, false, true, false, true, null));
             }
             beforeRelease(at[0], stood);
+            return null;
+        });
+        settle();   // the hand lets go a moment later
+        int to = fx(() -> {
             ui.clockRunning = false;
             at[0].setValueChanging(false);
             release(at[0], stood, false);

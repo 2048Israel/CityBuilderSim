@@ -391,13 +391,17 @@ public final class FundingBench {
             ui.redraw();
         });
         int crossed = fx(() -> ui.game.moneyEpoch());   // the reform's, not the release's: a press that runs moves the epoch itself
-        int to = fx(() -> {
+        fx(() -> {
             if (way != BorrowBench.Hold.MOUSE) {
                 ui.clockRunning = true;   // as it ran when the month's reform landed: Space stops it
                 key(javafx.scene.input.KeyEvent.KEY_PRESSED, javafx.scene.input.KeyCode.SPACE);
                 key(javafx.scene.input.KeyEvent.KEY_RELEASED, javafx.scene.input.KeyCode.SPACE);
                 if (way == BorrowBench.Hold.SECOND) BorrowBench.second(at[0], stood);
             }
+            return null;
+        });
+        settle();   // the hand lets go a moment after its other gestures: what they queued has run by then (Kept.off()'s marks)
+        int to = fx(() -> {
             BorrowBench.release(at[0], stood, true);   // where JavaFX sends it: the nearest node still on show, if the press's was taken off
             ui.clockRunning = false;
             return ui.game.moneyEpoch();
