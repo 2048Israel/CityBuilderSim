@@ -33,7 +33,7 @@
 | line | constant | value | says |
 |---:|---|---|---|
 | 29 | `FirstGoal.MEASURE` | `"people"` | The measure the goal climbs: the Rankings' people (everyone alive; each region's latest figure in the file's window). |
-| 107 | `FirstGoal.HEAD` | `"NEXT TO PASS"` | The card's head while there is a region to pass. |
+| 107 | `FirstGoal.HEAD` | `"GOAL"` | The card's head while there is a region to pass. |
 | 110 | `FirstGoal.HEAD_TOP` | `"CITY REGIONS"` | ...and past the top. |
 
 ## Fields (state)
@@ -69,7 +69,7 @@
 | 118 | 3 | `public static String name(Goal g)` | The card's name line: the region to pass, or past the top how many were passed. |
 | 123 | 4 | `public static String figure(Goal g)` | The card's figure line: the region's people, or past the top the largest region's name. |
 | 129 | 3 | `public static String yours(Goal g)` | The card's foot: the city's own people, beside the bar. |
-| 134 | 5 | `public static String line(Goal g)` | The goal in a line: "Next to pass: Hobart at 60,001 people." |
+| 134 | 5 | `public static String line(Goal g)` | The goal in a line: "Exceed the population of Hobart (60,001 people)." |
 | 144 | 4 | `public static String tourLine(Goal g)` | The tour's last card's sentence (FirstHour.goalLine()), null past the top: the card under Needs names it from then on. |
 | 150 | 17 | `public static String tip(WorldMeasures wm, Goal g)` | The card's hover: the region, its nation, the figure's year and mark, the city's people and what is left, and the click. |
 

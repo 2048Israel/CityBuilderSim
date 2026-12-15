@@ -51,9 +51,9 @@
 | 75 | `AlertRow.WARN_GROUND` | `"#2c2614", WARN_EDGE = "#8a6d1f"` | A warning's ground, edge and icon; a bad one's are the alert grounds and BAD_SOFT (Palette). |
 | 104 | `AlertRow.FULL_PADDING` | `5, FULL_ICON = 19, FULL_FIGURE = 11` |  |
 | 105 | `AlertRow.WATCH_COUNT` | `16, WATCH_WORDS = 13, WATCH_GAP = 8, WATCH_HEAD_GAP = 5` |  |
-| 481 | `AlertRow.BANK_TRUST` | `"bank trust"` | What the chip calls the prices amber, the bank's credit with the people (TOUR1: it said "trust"). |
+| 481 | `AlertRow.BANK_TRUST` | `"central bank credibility"` | What the chip calls the prices amber, the bank's credit with the people (TOUR1: it said "trust"). |
 | 484 | `AlertRow.BANK_CAPITAL` | `"bank capital"` | ...the bank's minimum capital (TOUR1: "capital"). |
-| 487 | `AlertRow.FIRMS_BUST` | `"firms bust"` | ...the firms that went bust (TOUR1: "busts"). |
+| 487 | `AlertRow.FIRMS_BUST` | `"business failures"` | ...the firms that went bust (TOUR1: "busts"). |
 | 490 | `AlertRow.DOLLAR_DEBT_NAME` | `"dollar debt"` | ...the city's debt in US dollars (TOUR1: "owed"). |
 
 ## Fields (state)

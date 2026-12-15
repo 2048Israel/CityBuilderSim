@@ -45,7 +45,7 @@
 | 70 | `BottomConsole.CARD_HEIGHT` | `474` | Cards take their content's height, up to this much, leaving the map around a short list. |
 | 72 | `BottomConsole.TILE` | `32, TILE_WIDTH = 70` | A quick-build tile's square, and the width the tile takes with its name: one size for every tile (UX27). |
 | 74 | `BottomConsole.MORE_WIDTH` | `TILE_WIDTH - 16` | More ›'s tile, narrower than a pick's: its name is one short word. |
-| 76 | `BottomConsole.DIVIDER_SIDE` | `8` | The divider between the advice and YOUR LAST: a hairline with this much room either side, so the row gives it 1 + 2 x this. |
+| 76 | `BottomConsole.DIVIDER_SIDE` | `8` | The divider between the advice and REORDER: a hairline with this much room either side, so the row gives it 1 + 2 x this. |
 | 78 | `BottomConsole.NAME_TALL` | `23` | A tile's name: two lines of 9.5 px, whole (twoLines drops a generic last word before it would cut one). |
 | 80 | `BottomConsole.BUTTON_TALL` | `20, BUTTON_ICON = 13` | Every console button is this tall, and its icon this size: one size, one shape, one icon style (UX27). |
 | 82 | `BottomConsole.CAPTION_TALL` | `12, CHOOSER = 16` | A wing's caption line, where the wing's chooser stands at CHOOSER square. |
@@ -65,7 +65,7 @@
 | 616 | `BottomConsole.DEBTS` | `"debts: "` | What the console's debt link says ahead of how many the city owes (TOUR1: it said "the book: 2 pieces"): "debts: 2". |
 | 619 | `BottomConsole.NO_DEBTS` | `"no debts"` | ...and what it says while the city owes none (TOUR1: it said "no city paper"). |
 | 622 | `BottomConsole.OWED_NOTE` | `"to repay"` | What the OWED figure's note says under the sum (TOUR1: "at face"; the full pages keep theirs): the sum is what is to be repaid. |
-| 819 | `BottomConsole.ADVICE_HEAD` | `"THE ADVICE", LAST_HEAD = "YOUR LAST"` | The two groups' captions. |
+| 819 | `BottomConsole.ADVICE_HEAD` | `"ADVICE", LAST_HEAD = "REORDER"` | The two groups' captions. |
 | 822 | `BottomConsole.NEXT_WIDTH` | `3 * TILE_WIDTH` | The advice's next step (FirstHour.next) is broken into lines this wide under its caption, about three tiles, less where the row's room is short (nextFloor() is the least). |
 | 825 | `BottomConsole.NEXT_LINES` | `4` | The most lines the next step takes under the caption: what the wing holds at 9.5 px (WING_TALL less the caption's line and its gap), so the words stand whole in the console. |
 | 828 | `BottomConsole.NEXT_ARROW` | `"\u00A0›"` | What ends the next step's words, the link's arrow, held to the word before it so a line never begins with it. |
@@ -108,9 +108,9 @@
 | 148 | `private double adviceInvoice` |  |
 | 149 | `private boolean buildsRead` |  |
 | 150 | `private final Map<String, BuildTiles.Page> tiles` |  |
-| 152 | `private List<BuildingsTemplate> adviceAs` | DrawnEdgeCheck's fixture (UXE1, quickAs()): these kinds as the advice's picks and as YOUR LAST, in place of the city's (null: its own). |
+| 152 | `private List<BuildingsTemplate> adviceAs` | DrawnEdgeCheck's fixture (UXE1, quickAs()): these kinds as the advice's picks and as REORDER, in place of the city's (null: its own). |
 | 153 | `private List<BuildingsTemplate> lastAs` |  |
-| 155 | `private int shownAdvice, shownLast` | What quick build's wing showed at its last draw: the advice's tiles and YOUR LAST's (quickShown(), for DrawnEdgeCheck). |
+| 155 | `private int shownAdvice, shownLast` | What quick build's wing showed at its last draw: the advice's tiles and REORDER's (quickShown(), for DrawnEdgeCheck). |
 | 1579 | `private double[] baselines` |  |
 | 1608 | `private final Arc track` |  |
 
@@ -160,19 +160,19 @@
 | 631 | 3 | `static String rollsWords(Game g)` | How what falls due rolls now, in the rollover chips' own words: "like for like". |
 | 636 | 18 | `private StackPane foldIcon(boolean left)` | Folded, one wing's icon: a click unfolds the console. |
 | 655 | 11 | `private void readBuilds()` |  |
-| 671 | 3 | **type** `private record Pick(BuildingsTemplate template, long count, String why, String from)` | One pick of quick build: its template, its count (the advice's, or what is on site), what the count means, and where one of YOUR LAST comes from ("ordered", "on site", "built most"; null for the advice's). |
+| 671 | 3 | **type** `private record Pick(BuildingsTemplate template, long count, String why, String from)` | One pick of quick build: its template, its count (the advice's, or what is on site), what the count means, and where one of REORDER comes from ("ordered", "on site", "built most"; null for the advice's). |
 | 672 | 1 | `boolean last()` _(in BottomConsole.Pick)_ |  |
-| 676 | 5 | `void quickAs(List<BuildingsTemplate> advice, List<BuildingsTemplate> last)` | DrawnEdgeCheck's fixture (UXE1): `advice` as the advice's picks, one each, and `last` as YOUR LAST (null: the city's own), drawn again. |
-| 683 | 1 | `int[] quickShown()` | What quick build's wing showed at its last draw: {the advice's tiles, YOUR LAST's tiles}. |
+| 676 | 5 | `void quickAs(List<BuildingsTemplate> advice, List<BuildingsTemplate> last)` | DrawnEdgeCheck's fixture (UXE1): `advice` as the advice's picks, one each, and `last` as REORDER (null: the city's own), drawn again. |
+| 683 | 1 | `int[] quickShown()` | What quick build's wing showed at its last draw: {the advice's tiles, REORDER's tiles}. |
 | 686 | 6 | `private double invoiceOf(List<BuildingsTemplate> kinds)` | What placing one of each of these kinds charges as one run (Game.buildRunInvoice()): the fixture's advice priced as the city's is. |
-| 698 | 107 | `private HBox quick(boolean inWing, boolean left)` | Quick build (UX14's mock-01): THE ADVICE's picks, a divider and YOUR LAST, then More: the player's last orders this session, else the city's own orders on site and then, where the wing still has room (the young town h... |
+| 698 | 107 | `private HBox quick(boolean inWing, boolean left)` | Quick build (UX14's mock-01): ADVICE's picks, a divider and REORDER, then More: the player's last orders this session, else the city's own orders on site and then, where the wing still has room (the young town has few... |
 | 807 | 10 | `private static String nextTip(FirstHour.Next next)` | What the pointer says of the next step's link: where its click goes, in the game's own words for it. |
 | 831 | 5 | `private Node quickTile(Pick p, BuildTiles.Tile tile)` | A pick's tile, kept by its name: a click orders one, the map choosing its site. |
-| 842 | 10 | `private String adviceWords(List<Pick> advised, int a, double[] invoices)` | The advice's words for its first `a` picks: "· all three ≈ $3.4M", priced as placing those shown (the first three's invoice is readBuilds()'s; fewer are priced here, once each in `invoices`, NaN until then); null wher... |
-| 854 | 5 | `private static String lastWords(List<Pick> last, int l)` | YOUR LAST's words for its first `l` picks: where they come from, in order ("· ordered", "· on site, built most"). |
-| 861 | 3 | `private double quickWidth(boolean leads, double from, String adviceSub, int advised, String lastSub, int last)` | The quick row's width as quick() lays it: the advice's group, the divider and YOUR LAST's group where it has tiles, and More. |
+| 842 | 10 | `private String adviceWords(List<Pick> advised, int a, double[] invoices)` | The advice's words for its first `a` picks: "· Total ≈ $3.4M", priced as placing those shown (the first three's invoice is readBuilds()'s; fewer are priced here, once each in `invoices`, NaN until then); null where th... |
+| 854 | 5 | `private static String lastWords(List<Pick> last, int l)` | REORDER's words for its first `l` picks: where they come from, in order ("· ordered", "· on site, built most"). |
+| 861 | 3 | `private double quickWidth(boolean leads, double from, String adviceSub, int advised, String lastSub, int last)` | The quick row's width as quick() lays it: the advice's group, the divider and REORDER's group where it has tiles, and More. |
 | 866 | 3 | `private double quickWidth(boolean leads, double from, String adviceSub, int advised, String lastSub, int last, double under)` | ...with the advice's words, where it has no tiles, in lines no wider than `under` (the caption's, or the next step's). |
-| 871 | 5 | `private double lastWidth(String lastSub, int last)` | What the row takes past the advice's group: the divider and YOUR LAST's group where it has tiles, and More. |
+| 871 | 5 | `private double lastWidth(String lastSub, int last)` | What the row takes past the advice's group: the divider and REORDER's group where it has tiles, and More. |
 | 881 | 11 | `static double nextFloor(String words)` | The least width the next step's words (with their arrow) are broken at: each word whole, and in no more than NEXT_LINES lines so they stand whole in the wing's height. |
 | 898 | 3 | `double groupWidth(boolean leads, double from, String name, String sub, int tiles)` | A group's width as group() lays it: the widest of its tiles, its caption line, which stands `from` in, after the chooser and its 4 px margin where it leads, with 4 px between its pieces: the caption (9 px semibold) an... |
 | 903 | 9 | `double groupWidth(boolean leads, double from, String name, String sub, int tiles, double under)` | ...with the words of a group that has no tiles broken at `under` (the caption's width, or the advice's next step's). |
@@ -180,7 +180,7 @@
 | 917 | 1 | `static double wordsWidth(String words)` | Words' width as a group's words draw them (9.5 px). |
 | 920 | 5 | `static double linesWidth(String lines)` | The widest of these lines (9.5 px). |
 | 927 | 15 | `static String underCaption(String sub, double width)` | A group's words where it has no tiles, without their "· ", broken into lines no wider than this (a word wider stands alone). |
-| 949 | 3 | `private VBox group(Node lead, double from, String name, String sub, String tone, List<Node> members)` | A group of tiles under its caption: "THE ADVICE · all three ≈ $3.4T", the caption from in from the group's start (over its first square's edge, or HEAD_EASE under the left wing's shoulder), and on the right wing the c... |
+| 949 | 3 | `private VBox group(Node lead, double from, String name, String sub, String tone, List<Node> members)` | A group of tiles under its caption: "ADVICE · Total ≈ $3.4T", the caption from in from the group's start (over its first square's edge, or HEAD_EASE under the left wing's shoulder), and on the right wing the chooser b... |
 | 957 | 24 | `private VBox group(Node lead, double from, String name, String sub, String tone, List<Node> members, double width, FirstHour.Ne...` | ...where a group with no tiles breaks its words at `width` instead, and as a link where it names the city's next step (`step`, or null): hand under the pointer, lit and underlined as a door is, a click doing the step'... |
 | 982 | 9 | `private static Region divider()` |  |
 | 997 | 42 | `private VBox tile(BuildTiles.Tile t, Pick p, Runnable order)` | One pick as a tile (UX7's, at the console's one size): the kind's icon in a square of its colour, the count in the corner - the advice's in the building colour, what is on site in a plain one - and its name, whole on ... |
