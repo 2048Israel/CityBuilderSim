@@ -27,6 +27,9 @@ final class ReformDials {
     /** The peg, band centre and mint each advertise a one-percent step. */
     private static final double EXCHANGE_STEP = .01;
 
+    /** The fixture's exchange rate in founding currency per US dollar. */
+    private static final double FIXTURE_RATE = 20;
+
     private record Grid(double min, double max, double step) {
         Grid dividedBy(double factor) { return new Grid(min / factor, max / factor, step / factor); }
         double at(int steps) { return min + steps * step; }
@@ -97,13 +100,8 @@ final class ReformDials {
 
             ForeignAccounts exchange = game.getForeignAccounts();
             // Keep one-percent moves visible even when the quote is divided by a thousand.
-            exchange.pinRate(20);
-            if (!exchange.hasRate(ForeignAccounts.GOLD)) {
-                double[] quotes = new double[ForeignAccounts.MONEYS];
-                for (int i = 0; i < quotes.length; i++) quotes[i] = exchange.getMoneyUsd(i);
-                quotes[ForeignAccounts.GOLD] = 1;
-                exchange.setMoneyRates(quotes);
-            }
+            exchange.pinRate(FIXTURE_RATE);
+            if (!exchange.hasRate(ForeignAccounts.GOLD)) quoteGoldAtOneDollar(exchange);
             game.setCurrencyRegime(ForeignAccounts.Regime.GOLD);
             double foundingRate = exchange.getRate(), foundingMint = exchange.getMintPrice();
             boolean reformed = game.reformCurrencyForTest(factor) && game.getDenomination().getUnit() == factor;
@@ -126,9 +124,82 @@ final class ReformDials {
             checkExchange(bench, currency, when, "Peg", "xr:peg", exchange.getPegPerAnchor(), foundingRate / factor, " · revalue", " · devalue");
             game.setCurrencyRegime(ForeignAccounts.Regime.BAND);
             checkExchange(bench, currency, when, "Band centre", "xr:centre", exchange.getBandCentre(), foundingRate / factor, "", "");
+            if (factor == 1000) checkUnitLimit(game, factor, fuel);
         } finally {
             bench.release();
         }
+    }
+
+    private static void quoteGoldAtOneDollar(ForeignAccounts exchange) {
+        double[] quotes = new double[ForeignAccounts.MONEYS];
+        for (int i = 0; i < quotes.length; i++) quotes[i] = exchange.getMoneyUsd(i);
+        quotes[ForeignAccounts.GOLD] = 1;
+        exchange.setMoneyRates(quotes);
+    }
+
+    private static void checkUnitLimit(Game game, double factor, Grid fuel) {
+        for (int i = 0; i < 3; i++) {
+            boolean reformed = game.reformCurrencyForTest(factor);
+            check("the unit limit fixture completes reform " + (i + 2), reformed);
+            if (!reformed) return;
+        }
+        double unit = game.getDenomination().getUnit();
+        check("the fixture reaches the currency unit limit", unit == Denomination.MAX_UNIT);
+        if (unit != Denomination.MAX_UNIT) return;
+
+        ForeignAccounts exchange = game.getForeignAccounts();
+        DecisionLog history = game.getDecisions();
+        Currency own = game.getCurrency();
+        Formats formats = Formats.INSTANCE;
+        // At 20 / MAX_UNIT these one-percent moves are below the old absolute tolerance.
+        double base = FIXTURE_RATE / unit;
+        double next = base * (1 + EXCHANGE_STEP);
+        String rate = formats.rate(next);
+        String perDollar = rate + " " + own.symbol() + " per US$";
+
+        quoteGoldAtOneDollar(exchange);
+        game.setCurrencyRegime(ForeignAccounts.Regime.GOLD);
+        int count = history.size();
+        double was = exchange.getMintPrice();
+        game.setMintPrice(next);
+        check("at the unit limit the mint price moves one percent", close(was, base) && close(exchange.getMintPrice(), next));
+        checkHistory(history, count, DecisionLog.CURRENCY, "Mint price to " + own.write(rate) + " an ounce");
+
+        game.setCurrencyRegime(ForeignAccounts.Regime.PEG);
+        count = history.size();
+        was = exchange.getPegPerAnchor();
+        game.repeg(next);
+        check("at the unit limit the peg moves one percent", close(was, base) && close(exchange.getPegPerAnchor(), next));
+        checkHistory(history, count, DecisionLog.CURRENCY, "Devalued the peg to " + perDollar);
+
+        game.setCurrencyRegime(ForeignAccounts.Regime.BAND);
+        count = history.size();
+        was = exchange.getBandCentre();
+        double slope = exchange.getBandSlope(), width = exchange.getBandWidth();
+        game.setBand(next, slope, width);
+        check("at the unit limit the band centre moves one percent",
+                close(was, base) && close(exchange.getBandCentre(), next)
+                        && exchange.getBandSlope() == slope && exchange.getBandWidth() == width);
+        checkHistory(history, count, DecisionLog.CURRENCY, "Band to " + perDollar + ", "
+                + DecisionLog.pct(width) + " either side, crawling " + DecisionLog.pct(slope) + " a year");
+
+        TaxPolicy tax = game.getEconomyManager().getTaxPolicy();
+        Grid limitFuel = fuel.dividedBy(unit);
+        count = history.size();
+        was = tax.getFuelDuty();
+        tax.setFuelDuty(limitFuel.at(3));
+        check("at the unit limit the fuel duty moves one step",
+                close(was, limitFuel.at(2)) && close(tax.getFuelDuty(), limitFuel.at(3)));
+        checkHistory(history, count, DecisionLog.TAX,
+                "Fuel duty to " + formats.amount(limitFuel.at(3), own) + " a litre at founding prices");
+    }
+
+    private static void checkHistory(DecisionLog history, int before, String kind, String expected) {
+        DecisionLog.Entry entry = history.last();
+        String label = entry == null ? "" : entry.label();
+        check("at the unit limit History adds " + expected,
+                history.size() == before + 1 && entry != null && entry.kind().equals(kind)
+                        && label.equals(expected) && positive(label), label);
     }
 
     private static Grid grid(double min, double max, int steps) { return new Grid(min, max, (max - min) / steps); }
