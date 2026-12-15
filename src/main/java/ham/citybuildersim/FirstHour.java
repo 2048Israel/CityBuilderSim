@@ -55,7 +55,7 @@ public final class FirstHour {
     public static final String BUILD = "Open Build to order projects or enable automatic building (recommended).";
 
     /** Where the city borrows: the console's Borrow, the Finances tab's Borrow page. */
-    static final String TRY_BORROW = "Open Borrow to check borrowing costs.";
+    static final String TRY_BORROW = "If a project needs funding, check costs in Borrow.";
 
     /**
      * Where the policies are: Policy's areas (PolicyScreen.AREAS: Taxes, Wages, Credit, Promises, Research). The policy rate is

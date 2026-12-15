@@ -528,7 +528,7 @@ public class FirstHourCheck {
                     String.valueOf(next(g, NO_ALERT, running)));
             check("...Build seen: Borrow is suggested only if a project needs funding, " + clock,
                     names(next(g, NO_ALERT, running, FirstHour.Step.BUILD), FirstHour.Step.DEBT,
-                            "If a project needs funding, open Borrow to see what it would cost."));
+                            "If a project needs funding, check costs in Borrow."));
             check("...Build and Borrow seen: POLICIES, " + clock, names(next(g, NO_ALERT, running, FirstHour.Step.BUILD, FirstHour.Step.DEBT), FirstHour.Step.POLICIES, FirstHour.POLICIES));
         }
         check("...Build, Borrow and Policy seen, the clock paused: PLAY again", names(next(g, NO_ALERT, false, FirstHour.Step.BUILD, FirstHour.Step.DEBT, FirstHour.Step.POLICIES),
