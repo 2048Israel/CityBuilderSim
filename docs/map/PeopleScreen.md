@@ -1,4 +1,4 @@
-# PeopleScreen.java - 7,575 lines · 352 methods · 95 constants · interface
+# PeopleScreen.java - 7,571 lines · 352 methods · 95 constants · interface
 
 `ham/citybuildersim/ui/PeopleScreen.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -68,26 +68,26 @@
 | 3092 | · work |
 | 3366 | THE TABLES BEHIND "details", and the pieces they share with the |
 | 3717 | HOUSEHOLD MONEY: CAN THE PEOPLE OF THIS CITY AFFORD TO LIVE IN IT? |
-| 4004 | HOUSEHOLD MONEY, DRAWN |
-| 4327 | · THE PANEL'S FORM OF THE PAGE (UX9, 2026-12-01) |
-| 4726 | THE MONTH (HHS2). A family's estimate and the three short cards. Every number keeps the complete ledger. |
-| 5349 | HOUSEHOLD MONEY BY LIFE STAGE (HS3): the month's transfers and taxes. |
-| 5529 | THEIR HOMES (HO5; docs/studies/spec-credit-housing.md 7, HO3's row): who owns, what a home costs against what a house... |
-| 6338 | · · the retired |
-| 6352 | · · and outside the families |
-| 6544 | THE MONEY BLOCKS BOTH PANELS SHARE |
-| 7062 | · · the month |
-| 7465 | THE TIER TABLE, AS A TABLE. |
-| 7571 | · Small helpers so the report screens stay readable. Shared by the sector |
+| 4000 | HOUSEHOLD MONEY, DRAWN |
+| 4323 | · THE PANEL'S FORM OF THE PAGE (UX9, 2026-12-01) |
+| 4722 | THE MONTH (HHS2). A family's estimate and the three short cards. Every number keeps the complete ledger. |
+| 5345 | HOUSEHOLD MONEY BY LIFE STAGE (HS3): the month's transfers and taxes. |
+| 5525 | THEIR HOMES (HO5; docs/studies/spec-credit-housing.md 7, HO3's row): who owns, what a home costs against what a house... |
+| 6334 | · · the retired |
+| 6348 | · · and outside the families |
+| 6540 | THE MONEY BLOCKS BOTH PANELS SHARE |
+| 7058 | · · the month |
+| 7461 | THE TIER TABLE, AS A TABLE. |
+| 7567 | · Small helpers so the report screens stay readable. Shared by the sector |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 4163 | `PeopleScreen.BookRow.Kind.HEAD` |  |
-| 4163 | `PeopleScreen.BookRow.Kind.LINE` |  |
-| 4163 | `PeopleScreen.BookRow.Kind.TOTAL` |  |
-| 4163 | `PeopleScreen.BookRow.Kind.NOTE` |  |
+| 4159 | `PeopleScreen.BookRow.Kind.HEAD` |  |
+| 4159 | `PeopleScreen.BookRow.Kind.LINE` |  |
+| 4159 | `PeopleScreen.BookRow.Kind.TOTAL` |  |
+| 4159 | `PeopleScreen.BookRow.Kind.NOTE` |  |
 
 ## Constants
 
@@ -125,69 +125,69 @@
 | 3245 | `PeopleScreen.LADDER_INFO` | `"open = posts this band can be put into(licensed posts are on the " + "chips ...` | The ladder's (i): the old legend. |
 | 3784 | `PeopleScreen.IN_DOLLARS` | `"Every figure on this page is in dollars, not the thousands the rest of the "...` | The page's (i): what its money is counted in. |
 | 3789 | `PeopleScreen.PAID_IN_ORDER` | `"The order is fixed: the payslip first, then rent, then the fees and the card...` | The order a household pays in, and what happens when it comes up short: the verdict's (i). |
-| 3796 | `PeopleScreen.WITHOUT_ENOUGH` | `"Kinds of working household: a family shape at a pay tier and an adult stage,...` | WITHOUT ENOUGH's tooltip: what a kind of working household is, and what short of enough means. |
-| 4009 | `PeopleScreen.BESIDE` | `1200` | The narrowest page that sets the open cell's books beside the grid; under it they stack. |
-| 4071 | `PeopleScreen.COMMON_HOUSEHOLD` | `"The most common household; click a cell for another"` | What stands over the books of the household shown with no cell open: said so, with where to go for another. |
-| 4077 | `PeopleScreen.TIER_KEY` | `"tier:"` | The key a tier's books open under, with the tier's row after it ("tier:0"): a column head's click, where a cell's key is "row:SHAPE" (UX20). |
-| 4080 | `PeopleScreen.FLOW_HALF` | `"The month", STATEMENT_HALF = "Every number"` | The two halves of an open household's books, as the switch names them (UX20, mockup 13). |
-| 4092 | `PeopleScreen.BOOKS_SWITCH` | `200` | The room the books' two-way switch takes before its chips wrap (the flow's and the statement's, and the gap between): the rest of the line is its caption's. |
-| 4095 | `PeopleScreen.BOOKS_DOCK` | `"household books"` | The dock's page key for a household's books docked beside the panel (HHS1): the cards PageDock holds are drawn and kept under it. |
-| 4098 | `PeopleScreen.CLOSE_BOOKS` | `"Close the books"` | The accessible text of the docked books' x (HHS1), which closes them. |
-| 4101 | `PeopleScreen.FULL_BASKET` | `"Full basket", WANTED = "Wanted to spend", PLANNED = "Planned to spend", AT_T...` | The basket's rows as the docked books name them (HHS1): the full basket, what they wanted to spend, what they planned to spend, and the shops' figure. |
-| 4105 | `PeopleScreen.BASKETS_GOT` | `"Baskets got", OF_TAKE_HOME = "Of take-home"` | The docked books' name of the sale's baskets (groceriesGot() of groceriesNeed(), REV-HHS1 4) and of the shares' basis at the head of their column (REV-HHS1 5). |
-| 4112 | `PeopleScreen.CAPPED_PLAN` | `"Planned, capped"` | The planned line's name where the plan was capped below the want with no bill unpaid (HouseholdJournal.Activity.planCapped(): Household.plan() stopped it at what they could pay for). |
-| 4115 | `PeopleScreen.PLAN_AND_SHOPS` | `"Shopping uses the city's spending per head from the previous sale.Food help ...` | What the books say under the shops' figure (HHS1): that it is a head's share of everyone's spending there. |
-| 4118 | `PeopleScreen.OWED_ON_CARDS` | `"Owed on cards"` | Household.debt()'s one name, on the tile and in the column (REV-HHS1-c 3); Wide's long label is "Owed on their cards". |
-| 4125 | `PeopleScreen.MISSING_DETAIL` | `"This save has only the totals for this month."` | The four figures over the docked books of a household (HHS1), the captions: take-home, what is left of it, savings, and what is owed on the cards (Household.debt(), the revolving credit alone: REV-HHS1-c 3, "Owed to l... |
-| 4126 | `PeopleScreen.DOCK_TILES` | `{ "They take home", "Left over this month", "Savings", OWED_ON_CARDS }` |  |
-| 4129 | `PeopleScreen.HOLD_A_CARD` | `"Hold a card balance"` | The share of a cell's households carrying a card balance, as its line is named (REV-HHS1-c 3: "Card balance 51.16%" read as a balance). |
-| 4132 | `PeopleScreen.WORTH` | `"Worth, all debts off"` | What one of them is worth with every debt off, the student loan's too (HouseholdBooks.worth(), REV-HHS1-c 1a), as its line is named. |
-| 4135 | `PeopleScreen.PAPER_HEAD` | `"BONDS AND MONEY ABROAD"` | The head of the docked books' block of money abroad, the city's paper and the businesses' bonds, under the shortest column (REV-HHS1-c 2). |
-| 4138 | `PeopleScreen.BOOKS_MOST` | `760` | The widest the docked books are drawn (HHS1): the picture's width at 1536, since wider would only spread the same lines. |
-| 4141 | `PeopleScreen.DOCK_FLOW_TALL` | `205` | The height of the flow's drawing in the docked books (HHS1): chosen so a family's card, with its three columns under it, is in one frame at 1536 x 958. |
-| 4147 | `PeopleScreen.DOCK_FLOW_LEAST` | `110` | The least the flow's drawing gives way to keep the card in one frame (REV-HHS1-c 4: at 1536 x 864 the card stood 28 px over its room on the flow alone). |
-| 4150 | `PeopleScreen.DOCK_PAD` | `14, DOCK_GAP = 4, DOCK_COLUMN_GAP = 12` | The docked card's padding and the gap between its blocks and between its three columns (HHS1). |
-| 4152 | `PeopleScreen.DOCK_ROW_SLACK` | `8` | The pixels a docked row keeps free before its figure goes under its name (REV-HHS1 7): the measure is a canvas's, and a row's three nodes each snap to whole pixels, which drew up to 5 px wider at a 113 px column. |
-| 4155 | `PeopleScreen.DOCK_ROW` | `Palette.SIZE_LABEL` | The type of the docked books' rows (HHS1): a label's size, the floor outside the flow. |
-| 4167 | `PeopleScreen.TAX_DOOR` | `HouseholdFlow.TAX_DOOR, HOMES_DOOR = HouseholdFlow.HOMES_DOOR` | The doors of the books' flow, as HouseholdFlow names them: the tax's and the rent's. |
-| 4251 | `PeopleScreen.VERDICT_WIDE` | `900` | How wide the verdict's sentence runs in Wide before it wraps. |
-| 4254 | `PeopleScreen.KEEP_AT` | `0, RENT_AT = 1, SHORT_AT = 2, WITHOUT_AT = 4` | The indexes in moneyCells() of the four the head keeps and the hero it leads with (mockup 11's head has these, and not the income per resident). |
-| 4257 | `PeopleScreen.RETIRED_PAY` | `"What the pension pays one retired person in a month.Every retired household ...` | What the retired companion's tooltip says: the pension is the model's (HouseholdAccounts.getPensionPerSenior()), the retired's cells are under the matrix. |
-| 4436 | `PeopleScreen.MONTH_WIDE` | `"The month as a chart, from the wages to what was saved"` | What stands for the two things of the lower half that keep their wide form in the panel: each one line and Open wide. |
-| 4437 | `PeopleScreen.DEBT_WIDE` | `"Debt by kind, with the income and payment burdens, is a table of eight columns"` |  |
-| 4440 | `PeopleScreen.SHORT_NAME` | `110` | The room a kind's name keeps in a row of the panel's one-line form, so it wraps at words and is never crushed by the figures beside it. |
-| 4729 | `PeopleScreen.MONTH_TILES` | `{ "Comes in", "Goes out", "Left over", "Net worth" }` | Captions for the estimate above the flow. |
-| 4845 | `PeopleScreen.LINE_ROOM` | `"-fx-padding: 3 0 3 0;", TIGHT_LINE_ROOM = "-fx-padding: 1 0 1 0;", HEAD_ROOM...` | Wide's room about a statement line and over a head (Statement.statementLine(), panelBlockHead()), and the docked statement's (tight()). |
-| 4849 | `PeopleScreen.STUDENT_HEAD` | `"STUDENT LOAN"` | The docked books' head over a student loan's lines, under whichever column stands shortest (REV-HHS1 delta 2's 3, REV-HHS1-c 2). |
-| 5125 | `PeopleScreen.QUIET_BOOKS` | `"Click a cell to open its books"` | The quiet card's first line. |
-| 5374 | `PeopleScreen.LIFE_NOTE` | `"Estates transfer existing wealth.Investment taxes are paid from investment r...` | What stands under the estates and taxes in both forms. |
-| 5475 | `PeopleScreen.CARS_INFO` | `"Bought out of savings past the same cushion a share is, so income " + "decid...` | The cars' (i): the old note. |
-| 5534 | `PeopleScreen.OWN_INFO` | `"The households that own the home they live in, over every household in the c...` | The (i) of OWN THEIR HOME: who is counted, and the rest. |
-| 5538 | `PeopleScreen.HOME_COST_INFO` | `"The mean quote of the homes standing, each class's price weighted by the hom...` | The (i) of A HOME COSTS: how the price is struck. |
-| 5542 | `PeopleScreen.PRICE_OVER_PAY_INFO` | `"The years of a household's wages and pensions a home costs: the mean home's ...` | The (i) of PRICE OVER PAY: the years of a household's pay a home costs. |
-| 5546 | `PeopleScreen.HOMES_SOLD_INFO` | `"Homes sold this month by every seller: owners moving on, estates, leavers, d...` | The (i) of HOMES SOLD: what counts as a sale, and months' supply. |
-| 5550 | `PeopleScreen.HOME_STAGES_INFO` | `"The share of each stage's households that own their home, as the bar.The mar...` | The (i) of the stage rows: the bar, and its mark. |
-| 5732 | `PeopleScreen.BAR_ROOM` | `new javafx.geometry.Insets(8, 0, 0, 0)` | The room over the flow bar in a cell's statement: one object (KP2b), set where it is not that already (Pieces.vMargin). |
-| 5734 | `PeopleScreen.TIER_COL` | `96` | How wide a tier column is, and the household's name column: wide enough for a cell and a head at the label's size (UX9; the page is 1,440 across). |
-| 5735 | `PeopleScreen.SHAPE_COL` | `244` |  |
-| 5738 | `PeopleScreen.MATRIX_COLUMNS` | `"people.matrixColumns"` | The key a matrix grid keeps its columns under, then the count of tiers and the form: one list for each, made once in the grid's life (KP2b). |
-| 5764 | `PeopleScreen.MATRIX_NAME_WIDE` | `190, MATRIX_NAME_PANEL = 104` | How wide the matrix's name column is: in Wide an icon and a shape's whole name; in the panel an icon and its short name (shortShape), so that six tiers keep their columns at the panel's 560 px. |
-| 5770 | `PeopleScreen.PANEL_TIER_LEAST` | `62, HEAD_CHAR = 6` | The least a tier's column is in the panel (a cell's widest word, "never short", and its room), and what a character of a tier's head takes at the label's size: a head's longest word, whole, sets its column, the six of... |
-| 5773 | `PeopleScreen.MATRIX_GAP` | `2, MATRIX_ROW = 21` | The gap between the matrix's columns, and the height of a cell (px). |
-| 5776 | `PeopleScreen.MATRIX_SWITCH` | `300` | The room the matrix's three-way switch takes before its chips wrap: the rest of the line is its heading's. |
-| 5779 | `PeopleScreen.LEFT_VIEW` | `"Left over", WORTH_VIEW = "Net worth", COVER_VIEW = "Months of cover"` | The matrix's views in the switch's order. |
-| 5782 | `PeopleScreen.NEVER_SHORT` | `"never short"` | What a cell says of a household that is never short: its month leaves it nothing below nothing, so there is no end to its cover. |
-| 5791 | `PeopleScreen.LEFT_DEEPEST` | `.5` | How much of what a household takes in, kept or lacking, the left-over scale's deepest green or red stands for: a month short by half its pay is as red as it goes. |
-| 5794 | `PeopleScreen.COVER_YEAR` | `12` | How many months of cover the cover scale takes for a household that is carried a full year; never short is above it. |
-| 5797 | `PeopleScreen.COVER_YEAR_SHADE` | `.6` | Where on the cover scale a year of cover stands (0 months is -1, never short +1): below never short, so that a cell short for a year and one never short differ. |
-| 5800 | `PeopleScreen.WASH_FAINTEST` | `.2, WASH_DEEPEST =.58` | How much of the verdict's colour the scale lets through over the ground at its faintest and at its deepest (an opacity). |
-| 5803 | `PeopleScreen.LEGEND_AT` | `{ - 1, -.5,.25,.6, 1 }` | The scale's places the legend draws, from the deepest red to the deepest green. |
-| 5901 | `PeopleScreen.MATRIX_INFO` | `"Every cell is one kind of household - a family shape at a pay tier, in a sta...` | The matrix's heading (i): what a cell is, and what the three views say. |
-| 6041 | `PeopleScreen.STAGE_INFO` | `"Each adult stage keeps its own households and books.The columns are their pa...` | What an adult stage's band says (i): each keeps its own households and books. |
-| 6308 | `PeopleScreen.BELOW_THE_RULE` | `"Below the rule: the retired, on a pension and no wage; the out of work, " + ...` | The section captions' (i): who is below the rule, and what their one cell says. |
-| 6385 | `PeopleScreen.WORTH_TIP` | `"\nNet worth per household, savings and investments less card and student debt"` |  |
-| 6563 | `PeopleScreen.NOTE_LONG` | `200` | The length past which Wide's note is body size (HHS1): at Statement's width it is a paragraph of three lines or more, which is body size and no less. |
-| 6985 | `PeopleScreen.SHOPPING_TAKES` | `"The shopping takes", PLAN_TAKES = "Planned spending takes", SHOPPING_SHARE =...` | What the shares' shopping line says: a family's shopping, the statement's; the plan, for the people outside the families and the retired, whose ledger keeps what they planned to spend and no shopping bill (REV-HHS1 de... |
+| 3796 | `PeopleScreen.WITHOUT_ENOUGH` | `"We group working households by family type, pay tier and age group." + "A gr...` | WITHOUT ENOUGH's tooltip: what a kind of working household is, and what short of enough means. |
+| 4005 | `PeopleScreen.BESIDE` | `1200` | The narrowest page that sets the open cell's books beside the grid; under it they stack. |
+| 4067 | `PeopleScreen.COMMON_HOUSEHOLD` | `"The most common household; click a cell for another"` | What stands over the books of the household shown with no cell open: said so, with where to go for another. |
+| 4073 | `PeopleScreen.TIER_KEY` | `"tier:"` | The key a tier's books open under, with the tier's row after it ("tier:0"): a column head's click, where a cell's key is "row:SHAPE" (UX20). |
+| 4076 | `PeopleScreen.FLOW_HALF` | `"The month", STATEMENT_HALF = "Every number"` | The two halves of an open household's books, as the switch names them (UX20, mockup 13). |
+| 4088 | `PeopleScreen.BOOKS_SWITCH` | `200` | The room the books' two-way switch takes before its chips wrap (the flow's and the statement's, and the gap between): the rest of the line is its caption's. |
+| 4091 | `PeopleScreen.BOOKS_DOCK` | `"household books"` | The dock's page key for a household's books docked beside the panel (HHS1): the cards PageDock holds are drawn and kept under it. |
+| 4094 | `PeopleScreen.CLOSE_BOOKS` | `"Close the books"` | The accessible text of the docked books' x (HHS1), which closes them. |
+| 4097 | `PeopleScreen.FULL_BASKET` | `"Full basket", WANTED = "Wanted to spend", PLANNED = "Planned to spend", AT_T...` | The basket's rows as the docked books name them (HHS1): the full basket, what they wanted to spend, what they planned to spend, and the shops' figure. |
+| 4101 | `PeopleScreen.BASKETS_GOT` | `"Baskets got", OF_TAKE_HOME = "Of take-home"` | The docked books' name of the sale's baskets (groceriesGot() of groceriesNeed(), REV-HHS1 4) and of the shares' basis at the head of their column (REV-HHS1 5). |
+| 4108 | `PeopleScreen.CAPPED_PLAN` | `"Planned, capped"` | The planned line's name where the plan was capped below the want with no bill unpaid (HouseholdJournal.Activity.planCapped(): Household.plan() stopped it at what they could pay for). |
+| 4111 | `PeopleScreen.PLAN_AND_SHOPS` | `"Shopping uses the city's spending per head from the previous sale.Food help ...` | What the books say under the shops' figure (HHS1): that it is a head's share of everyone's spending there. |
+| 4114 | `PeopleScreen.OWED_ON_CARDS` | `"Owed on cards"` | Household.debt()'s one name, on the tile and in the column (REV-HHS1-c 3); Wide's long label is "Owed on their cards". |
+| 4121 | `PeopleScreen.MISSING_DETAIL` | `"This save has only the totals for this month."` | The four figures over the docked books of a household (HHS1), the captions: take-home, what is left of it, savings, and what is owed on the cards (Household.debt(), the revolving credit alone: REV-HHS1-c 3, "Owed to l... |
+| 4122 | `PeopleScreen.DOCK_TILES` | `{ "They take home", "Left over this month", "Savings", OWED_ON_CARDS }` |  |
+| 4125 | `PeopleScreen.HOLD_A_CARD` | `"Hold a card balance"` | The share of a cell's households carrying a card balance, as its line is named (REV-HHS1-c 3: "Card balance 51.16%" read as a balance). |
+| 4128 | `PeopleScreen.WORTH` | `"Worth, all debts off"` | What one of them is worth with every debt off, the student loan's too (HouseholdBooks.worth(), REV-HHS1-c 1a), as its line is named. |
+| 4131 | `PeopleScreen.PAPER_HEAD` | `"BONDS AND MONEY ABROAD"` | The head of the docked books' block of money abroad, the city's paper and the businesses' bonds, under the shortest column (REV-HHS1-c 2). |
+| 4134 | `PeopleScreen.BOOKS_MOST` | `760` | The widest the docked books are drawn (HHS1): the picture's width at 1536, since wider would only spread the same lines. |
+| 4137 | `PeopleScreen.DOCK_FLOW_TALL` | `205` | The height of the flow's drawing in the docked books (HHS1): chosen so a family's card, with its three columns under it, is in one frame at 1536 x 958. |
+| 4143 | `PeopleScreen.DOCK_FLOW_LEAST` | `110` | The least the flow's drawing gives way to keep the card in one frame (REV-HHS1-c 4: at 1536 x 864 the card stood 28 px over its room on the flow alone). |
+| 4146 | `PeopleScreen.DOCK_PAD` | `14, DOCK_GAP = 4, DOCK_COLUMN_GAP = 12` | The docked card's padding and the gap between its blocks and between its three columns (HHS1). |
+| 4148 | `PeopleScreen.DOCK_ROW_SLACK` | `8` | The pixels a docked row keeps free before its figure goes under its name (REV-HHS1 7): the measure is a canvas's, and a row's three nodes each snap to whole pixels, which drew up to 5 px wider at a 113 px column. |
+| 4151 | `PeopleScreen.DOCK_ROW` | `Palette.SIZE_LABEL` | The type of the docked books' rows (HHS1): a label's size, the floor outside the flow. |
+| 4163 | `PeopleScreen.TAX_DOOR` | `HouseholdFlow.TAX_DOOR, HOMES_DOOR = HouseholdFlow.HOMES_DOOR` | The doors of the books' flow, as HouseholdFlow names them: the tax's and the rent's. |
+| 4247 | `PeopleScreen.VERDICT_WIDE` | `900` | How wide the verdict's sentence runs in Wide before it wraps. |
+| 4250 | `PeopleScreen.KEEP_AT` | `0, RENT_AT = 1, SHORT_AT = 2, WITHOUT_AT = 4` | The indexes in moneyCells() of the four the head keeps and the hero it leads with (mockup 11's head has these, and not the income per resident). |
+| 4253 | `PeopleScreen.RETIRED_PAY` | `"What the pension pays one retired person in a month.Every retired household ...` | What the retired companion's tooltip says: the pension is the model's (HouseholdAccounts.getPensionPerSenior()), the retired's cells are under the matrix. |
+| 4432 | `PeopleScreen.MONTH_WIDE` | `"The month as a chart, from the wages to what was saved"` | What stands for the two things of the lower half that keep their wide form in the panel: each one line and Open wide. |
+| 4433 | `PeopleScreen.DEBT_WIDE` | `"Debt by kind, with the income and payment burdens, is a table of eight columns"` |  |
+| 4436 | `PeopleScreen.SHORT_NAME` | `110` | The room a kind's name keeps in a row of the panel's one-line form, so it wraps at words and is never crushed by the figures beside it. |
+| 4725 | `PeopleScreen.MONTH_TILES` | `{ "Comes in", "Goes out", "Left over", "Net worth" }` | Captions for the estimate above the flow. |
+| 4841 | `PeopleScreen.LINE_ROOM` | `"-fx-padding: 3 0 3 0;", TIGHT_LINE_ROOM = "-fx-padding: 1 0 1 0;", HEAD_ROOM...` | Wide's room about a statement line and over a head (Statement.statementLine(), panelBlockHead()), and the docked statement's (tight()). |
+| 4845 | `PeopleScreen.STUDENT_HEAD` | `"STUDENT LOAN"` | The docked books' head over a student loan's lines, under whichever column stands shortest (REV-HHS1 delta 2's 3, REV-HHS1-c 2). |
+| 5121 | `PeopleScreen.QUIET_BOOKS` | `"Click a cell to open its books"` | The quiet card's first line. |
+| 5370 | `PeopleScreen.LIFE_NOTE` | `"Estates transfer existing wealth.Investment taxes are paid from investment r...` | What stands under the estates and taxes in both forms. |
+| 5471 | `PeopleScreen.CARS_INFO` | `"Bought out of savings past the same cushion a share is, so income " + "decid...` | The cars' (i): the old note. |
+| 5530 | `PeopleScreen.OWN_INFO` | `"The households that own the home they live in, over every household in the c...` | The (i) of OWN THEIR HOME: who is counted, and the rest. |
+| 5534 | `PeopleScreen.HOME_COST_INFO` | `"The mean quote of the homes standing, each class's price weighted by the hom...` | The (i) of A HOME COSTS: how the price is struck. |
+| 5538 | `PeopleScreen.PRICE_OVER_PAY_INFO` | `"The years of a household's wages and pensions a home costs: the mean home's ...` | The (i) of PRICE OVER PAY: the years of a household's pay a home costs. |
+| 5542 | `PeopleScreen.HOMES_SOLD_INFO` | `"Homes sold this month by every seller: owners moving on, estates, leavers, d...` | The (i) of HOMES SOLD: what counts as a sale, and months' supply. |
+| 5546 | `PeopleScreen.HOME_STAGES_INFO` | `"The share of each stage's households that own their home, as the bar.The mar...` | The (i) of the stage rows: the bar, and its mark. |
+| 5728 | `PeopleScreen.BAR_ROOM` | `new javafx.geometry.Insets(8, 0, 0, 0)` | The room over the flow bar in a cell's statement: one object (KP2b), set where it is not that already (Pieces.vMargin). |
+| 5730 | `PeopleScreen.TIER_COL` | `96` | How wide a tier column is, and the household's name column: wide enough for a cell and a head at the label's size (UX9; the page is 1,440 across). |
+| 5731 | `PeopleScreen.SHAPE_COL` | `244` |  |
+| 5734 | `PeopleScreen.MATRIX_COLUMNS` | `"people.matrixColumns"` | The key a matrix grid keeps its columns under, then the count of tiers and the form: one list for each, made once in the grid's life (KP2b). |
+| 5760 | `PeopleScreen.MATRIX_NAME_WIDE` | `190, MATRIX_NAME_PANEL = 104` | How wide the matrix's name column is: in Wide an icon and a shape's whole name; in the panel an icon and its short name (shortShape), so that six tiers keep their columns at the panel's 560 px. |
+| 5766 | `PeopleScreen.PANEL_TIER_LEAST` | `62, HEAD_CHAR = 6` | The least a tier's column is in the panel (a cell's widest word, "never short", and its room), and what a character of a tier's head takes at the label's size: a head's longest word, whole, sets its column, the six of... |
+| 5769 | `PeopleScreen.MATRIX_GAP` | `2, MATRIX_ROW = 21` | The gap between the matrix's columns, and the height of a cell (px). |
+| 5772 | `PeopleScreen.MATRIX_SWITCH` | `300` | The room the matrix's three-way switch takes before its chips wrap: the rest of the line is its heading's. |
+| 5775 | `PeopleScreen.LEFT_VIEW` | `"Left over", WORTH_VIEW = "Net worth", COVER_VIEW = "Months of cover"` | The matrix's views in the switch's order. |
+| 5778 | `PeopleScreen.NEVER_SHORT` | `"never short"` | What a cell says of a household that is never short: its month leaves it nothing below nothing, so there is no end to its cover. |
+| 5787 | `PeopleScreen.LEFT_DEEPEST` | `.5` | How much of what a household takes in, kept or lacking, the left-over scale's deepest green or red stands for: a month short by half its pay is as red as it goes. |
+| 5790 | `PeopleScreen.COVER_YEAR` | `12` | How many months of cover the cover scale takes for a household that is carried a full year; never short is above it. |
+| 5793 | `PeopleScreen.COVER_YEAR_SHADE` | `.6` | Where on the cover scale a year of cover stands (0 months is -1, never short +1): below never short, so that a cell short for a year and one never short differ. |
+| 5796 | `PeopleScreen.WASH_FAINTEST` | `.2, WASH_DEEPEST =.58` | How much of the verdict's colour the scale lets through over the ground at its faintest and at its deepest (an opacity). |
+| 5799 | `PeopleScreen.LEGEND_AT` | `{ - 1, -.5,.25,.6, 1 }` | The scale's places the legend draws, from the deepest red to the deepest green. |
+| 5897 | `PeopleScreen.MATRIX_INFO` | `"Every cell is one kind of household - a family shape at a pay tier, in a sta...` | The matrix's heading (i): what a cell is, and what the three views say. |
+| 6037 | `PeopleScreen.STAGE_INFO` | `"Each adult stage keeps its own households and books.The columns are their pa...` | What an adult stage's band says (i): each keeps its own households and books. |
+| 6304 | `PeopleScreen.BELOW_THE_RULE` | `"Below the rule: the retired, on a pension and no wage; the out of work, " + ...` | The section captions' (i): who is below the rule, and what their one cell says. |
+| 6381 | `PeopleScreen.WORTH_TIP` | `"\nNet worth per household, savings and investments less card and student debt"` |  |
+| 6559 | `PeopleScreen.NOTE_LONG` | `200` | The length past which Wide's note is body size (HHS1): at Statement's width it is a paragraph of three lines or more, which is body size and no less. |
+| 6981 | `PeopleScreen.SHOPPING_TAKES` | `"The shopping takes", PLAN_TAKES = "Planned spending takes", SHOPPING_SHARE =...` | What the shares' shopping line says: a family's shopping, the statement's; the plan, for the people outside the families and the retired, whose ledger keeps what they planned to spend and no shopping bill (REV-HHS1 de... |
 
 ## Fields (state)
 
@@ -223,24 +223,24 @@
 | 3777 | `boolean revealOpened` | Set by a click that opens a cell, so the panel it opened is brought into view. |
 | 3780 | `javafx.scene.Node revealTop` | What this draw should bring into view, once, when the books stack under the grid: the grid's top and the panel's foot. |
 | 3781 | `javafx.scene.Node revealBottom` |  |
-| 4012 | `private Books books` | The books' pane as last drawn, for the scroll to hold the panel at the top of the view. |
-| 4015 | `final HouseholdDebtPanel debtPanel` | HC2's survey filters persist with this page, independently of the open household. |
-| 4018 | `private boolean booksHooked` | Whether the scroll listener is on the menu's scroller yet: once, for the window's life. |
-| 4074 | `private String shownCell` | The key whose books this draw shows: the cell open, or with none open the most common household's (never kept in openCell). |
-| 4086 | `boolean statementView` | Which half of the books shows: false the month as a flow, which opens first, true its statement. |
-| 4089 | `final SankeyPane.Camera booksCamera` | Where the books' flow is looked at from: the clock's redraw never moves it, and a household another opened starts at fit (Camera.on). |
-| 4403 | `private double booksFlowTall` | The flow's drawing height in the docked books now: DOCK_FLOW_TALL, or less where the room is short of the card (dockOpen()). |
-| 4929 | `private String placedFor` | The books whose blocks are placed (their key, "" with none open), and the column each block of them was given (dockColumns()). |
-| 4930 | `private final java.util.Map<String, Integer> placed` |  |
-| 5143 | `private VBox grid` |  |
-| 5144 | `private javafx.scene.Node panel` |  |
-| 5788 | `String matrixView` | Which view the matrix shows, including net worth (HHS2). |
+| 4008 | `private Books books` | The books' pane as last drawn, for the scroll to hold the panel at the top of the view. |
+| 4011 | `final HouseholdDebtPanel debtPanel` | HC2's survey filters persist with this page, independently of the open household. |
+| 4014 | `private boolean booksHooked` | Whether the scroll listener is on the menu's scroller yet: once, for the window's life. |
+| 4070 | `private String shownCell` | The key whose books this draw shows: the cell open, or with none open the most common household's (never kept in openCell). |
+| 4082 | `boolean statementView` | Which half of the books shows: false the month as a flow, which opens first, true its statement. |
+| 4085 | `final SankeyPane.Camera booksCamera` | Where the books' flow is looked at from: the clock's redraw never moves it, and a household another opened starts at fit (Camera.on). |
+| 4399 | `private double booksFlowTall` | The flow's drawing height in the docked books now: DOCK_FLOW_TALL, or less where the room is short of the card (dockOpen()). |
+| 4925 | `private String placedFor` | The books whose blocks are placed (their key, "" with none open), and the column each block of them was given (dockColumns()). |
+| 4926 | `private final java.util.Map<String, Integer> placed` |  |
+| 5139 | `private VBox grid` |  |
+| 5140 | `private javafx.scene.Node panel` |  |
+| 5784 | `String matrixView` | Which view the matrix shows, including net worth (HHS2). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 57 | 7519 | **type** `final class PeopleScreen` | The People tab and its second page, Household money. |
+| 57 | 7515 | **type** `final class PeopleScreen` | The People tab and its second page, Household money. |
 | 62 | 1 | `PeopleScreen(UserInterface ui)` |  |
 
 ### PEOPLE (0.7.27) (lines 64-144)
@@ -532,7 +532,7 @@
 | 3613 | 58 | `javafx.scene.layout.GridPane professionTable(PopulationManager pm, LabourMarket market)` | The posts only a licence can fill. |
 | 3673 | 32 | `javafx.scene.layout.GridPane jobTable(long[] jobs, long[] vacancies, double[] fillRates, double[] jobWage)` | Every kind of post the city has built, and how well it is staffed. |
 
-### HOUSEHOLD MONEY: CAN THE PEOPLE OF THIS CITY AFFORD TO LIVE IN IT? (lines 3717-4003)
+### HOUSEHOLD MONEY: CAN THE PEOPLE OF THIS CITY AFFORD TO LIVE IN IT? (lines 3717-3999)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -541,230 +541,230 @@
 | 3842 | 2 | **type** `record Verdict(String tone, String word, String words, String whole, int kinds, int shortKinds, List<Kind> ...` | The verdict over the grid (0.7.27), counting every row drawn: the working households' cells by what their month leaves; the rows below the rule - the retired, the out of work, the students, the orphans, the prison, th... |
 | 3846 | 4 | **type** `record Kind(String label, double people, double households, String key)` | A kind of household below the rule that goes hungry or lives on savings: the ledger's label, its people and its households, and the key its cell opens under. |
 | 3848 | 1 | `String words()` _(in PeopleScreen.Kind)_ | The kind and its count, as the fold of "who they are" lists it. |
-| 3851 | 48 | `Verdict verdict()` |  |
-| 3910 | 4 | `static boolean hungry(Household own)` | Going hungry, for a row below the rule: the baskets it asked for at the price were fewer than it needs - the money half of the hunger, as getHungryAtFullShelves() counts it, but for the meals eaten out, which that fig... |
-| 3916 | 3 | `double rowLeft(Household own)` | The same estimate as the cell's books, against a full basket outside the families. |
-| 3921 | 21 | `List<Household> belowTheRule(HouseholdBalance bal, FamilyModel families)` | The rows below the rule, in the grid's order: the retired, then everybody outside the families. |
-| 3944 | 5 | `static String gridKey(Household c)` | A family's stage key (the young append ":YOUNG"), or "OUT:" and the ledger's key for the rest. |
-| 3957 | 40 | `List<Pieces.Step> cityMonth()` | The city's month, as the waterfall's steps, in dollars: the wages, what comes off them and what is added, take-home, what it is spent on - the bank's account fees a step of their own (0.7.27; the statement left them o... |
-| 3999 | 4 | `static String signedMoney(double dollars)` | Money on the waterfall, signed and compact: "−$36.8M". |
+| 3851 | 44 | `Verdict verdict()` |  |
+| 3906 | 4 | `static boolean hungry(Household own)` | Going hungry, for a row below the rule: the baskets it asked for at the price were fewer than it needs - the money half of the hunger, as getHungryAtFullShelves() counts it, but for the meals eaten out, which that fig... |
+| 3912 | 3 | `double rowLeft(Household own)` | The same estimate as the cell's books, against a full basket outside the families. |
+| 3917 | 21 | `List<Household> belowTheRule(HouseholdBalance bal, FamilyModel families)` | The rows below the rule, in the grid's order: the retired, then everybody outside the families. |
+| 3940 | 5 | `static String gridKey(Household c)` | A family's stage key (the young append ":YOUNG"), or "OUT:" and the ledger's key for the rest. |
+| 3953 | 40 | `List<Pieces.Step> cityMonth()` | The city's month, as the waterfall's steps, in dollars: the wages, what comes off them and what is added, take-home, what it is spent on - the bank's account fees a step of their own (0.7.27; the statement left them o... |
+| 3995 | 4 | `static String signedMoney(double dollars)` | Money on the waterfall, signed and compact: "−$36.8M". |
 
-### HOUSEHOLD MONEY, DRAWN (lines 4004-4326)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4029 | 6 | `void showHouseholdMenu()` | The residents' own books - the last participant in this economy that did not have any. |
-| 4041 | 5 | `void drawHousehold()` | The Household money page itself, put in the window through setPage(): what keepMenu runs as a kept draw from the moneyPool, and what KeptBench runs kept and built new for KeptCheck. |
-| 4048 | 21 | `String commonCell(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families)` | The key of the most numerous kind of working household (or, with no family, of the most numerous row below the rule); empty for none. |
-| 4161 | 4 | **type** `record BookRow(Kind kind, String label, String brief, String figure, String tone, double dollars)` | One line of the money blocks as the model has it, written once and drawn twice (HHS1): by the old blocks, call for call, and by the docked books with the brief name. |
-| 4163 | 1 | **type** `enum Kind` _(in PeopleScreen.BookRow)_ | What a row is: a block's head, a line, the total a block adds up to, or a note under the lines. |
-| 4170 | 69 | `private void drawWideHousehold()` | The page in Wide: the head with its chips and the money head, the matrix beside the books of a household, then the lower half. |
-| 4241 | 8 | `VBox debtCard()` | HC2: the current month or latest annual survey, by tier, stage and counting unit. |
-| 4264 | 48 | `VBox moneyHead()` | The page's head (UX20, mockup 11): the share going short as the hero with its note, the verdict's one sentence under it, and beside the hero four companions - the kinds in the red, the retired's pension, what they kee... |
-| 4314 | 12 | `private VBox moneyCompanion(Cell c)` | One of the head's companions: its small caps name, its figure in its own tone and its note; the cell's words in its tooltip. |
-
-### THE PANEL'S FORM OF THE PAGE (UX9, 2026-12-01) (lines 4327-4725)
+### HOUSEHOLD MONEY, DRAWN (lines 4000-4322)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4342 | 59 | `private void drawPanelHousehold()` | The page in the panel (UX20): the head, one line saying where the open household's books stand (docked beside the panel, HHS1), the matrix as the body - the families in their two bands, the retired, those outside the ... |
-| 4412 | 16 | `private void dockOpen(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families)` | Docks the open household's books at the width the stage gives them, and asks the dock to call again when the stage changes size (REV-HHS1-c 4: the width was the stage's at a draw alone, so a window resized while pause... |
-| 4430 | 4 | `private void redock()` | The open books docked again at the stage's new size (PageDock's resized): their width and their flow's height follow it, the month unchanged. |
-| 4447 | 21 | `VBox panelShortRows(List<ShortRow> rows)` | WHO GOES SHORT's rows in the panel: each kind of household's name and its voucher on one line, a bar of the baskets it got under it with the words for them at its end; every row, as Wide has them. |
-| 4470 | 10 | `private VBox shortBar(ShortRow r, double scale)` | One kind's row with its bar: name and voucher over the bar and the baskets it got. |
-| 4482 | 5 | `private VBox shortLine(ShortRow r)` | One kind's row on a line: the name, the baskets it got, and its voucher. |
-| 4488 | 8 | `private Label shortName(ShortRow r)` |  |
-| 4497 | 5 | `private Label shortGot(ShortRow r)` |  |
-| 4503 | 7 | `private Label shortChip(ShortRow r)` |  |
-| 4511 | 5 | `private static VBox shortRow(javafx.scene.Node...lines)` |  |
-| 4518 | 5 | `private VBox panelDebt()` | HOUSEHOLD DEBT in the panel: the filters, the three figures and the month's line; its table by kind is Open wide. |
-| 4525 | 4 | `javafx.scene.Node booksAt(double width)` | The open cell's books as dockBooks() draws them at `width`, inside the caller's draw (PanelBench's test of the dock's least width, REV-HHS1 7); null with none open. |
-| 4538 | 108 | `private javafx.scene.Node dockBooks(String key, HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families, double width)` | The open household's books as one card docked beside the panel (HHS1; Jerus 2026-12-13: "a big sidebar such that all the info is in one frame without having to scroll"), `width` wide, for a family, the retired, a kind... |
-| 4652 | 44 | `private HBox dockHead(String title, String who, String[] icons, String gap, double inner)` | The docked books' head: the pictograms, the title over the who-line, and the × that closes them, with the switch of the month's flow and statement on the title's line before the × (REV-HHS1-c 2); and `gap`, where ther... |
-| 4698 | 27 | `private HBox dockTiles(String[] captions, double[] thousands, String[] tones, double inner)` | Four figures in a row of equal tiles: a caption over the figure, the figure in the model's dollars at the headings' size. |
+| 4025 | 6 | `void showHouseholdMenu()` | The residents' own books - the last participant in this economy that did not have any. |
+| 4037 | 5 | `void drawHousehold()` | The Household money page itself, put in the window through setPage(): what keepMenu runs as a kept draw from the moneyPool, and what KeptBench runs kept and built new for KeptCheck. |
+| 4044 | 21 | `String commonCell(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families)` | The key of the most numerous kind of working household (or, with no family, of the most numerous row below the rule); empty for none. |
+| 4157 | 4 | **type** `record BookRow(Kind kind, String label, String brief, String figure, String tone, double dollars)` | One line of the money blocks as the model has it, written once and drawn twice (HHS1): by the old blocks, call for call, and by the docked books with the brief name. |
+| 4159 | 1 | **type** `enum Kind` _(in PeopleScreen.BookRow)_ | What a row is: a block's head, a line, the total a block adds up to, or a note under the lines. |
+| 4166 | 69 | `private void drawWideHousehold()` | The page in Wide: the head with its chips and the money head, the matrix beside the books of a household, then the lower half. |
+| 4237 | 8 | `VBox debtCard()` | HC2: the current month or latest annual survey, by tier, stage and counting unit. |
+| 4260 | 48 | `VBox moneyHead()` | The page's head (UX20, mockup 11): the share going short as the hero with its note, the verdict's one sentence under it, and beside the hero four companions - the kinds in the red, the retired's pension, what they kee... |
+| 4310 | 12 | `private VBox moneyCompanion(Cell c)` | One of the head's companions: its small caps name, its figure in its own tone and its note; the cell's words in its tooltip. |
 
-### THE MONTH (HHS2). A family's estimate and the three short cards. Every number keeps the complete ledger. (lines 4726-5348)
+### THE PANEL'S FORM OF THE PAGE (UX9, 2026-12-01) (lines 4323-4721)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4732 | 14 | `private void addMonth(VBox into, String key, HouseholdBalance bal, Household ledger, PayTier tier, HouseholdAccounts.Statement ...` | Draw the same month in Wide and beside the panel, including a retired household at its former tier. |
-| 4748 | 12 | `private VBox monthCard(String title, double width)` | A column can stack a long label above its value just as it does on Every number. |
-| 4761 | 3 | `private void cardLine(VBox box, String label, String value, String tone, double width)` |  |
-| 4765 | 35 | `private HBox monthCards(HouseholdBalance bal, Household c, double worth, double inner)` |  |
-| 4802 | 4 | `private javafx.scene.Node dockFlow(Sankey flow, String key, PayTier tier, double inner)` | The month's flow at the docked books' width and DOCK_FLOW_TALL; a household with nothing in or out says so, no drawing. |
-| 4812 | 17 | `private VBox dockStatement(HouseholdAccounts hh, Household ledger, PayTier tier, HouseholdAccounts.Statement s, int tierRow, do...` | The statement in two columns side by side, split at the take-home: what comes in and comes off it on the left, the flow's bar and its key under the take-home (a family's), what the month costs and what is left on the ... |
-| 4835 | 8 | `private static void tight(VBox side)` | A docked statement's half at the columns' pitch (REV-HHS1 delta 2's 3): Wide's lines keep 3 px above and below and its heads 12 px over them, which at seven fee parts made an ordinary family's statement taller than th... |
-| 4859 | 68 | `private VBox dockColumns(String key, List<BookRow> month, List<BookRow> position, List<BookRow> ratio, List<DockBlock> more, do...` | The three columns of the ledger's books: this month's basket, what they have and owe, where the money goes; then the blocks of `more` (a student loan, the holdings in paper and abroad), the tallest first, each under w... |
-| 4933 | 1 | **type** `private record DockBlock(String key, String head, String icon, List<BookRow> rows)` | A block of the docked books' columns: its scope's key, its head, the head's pictogram, its rows. |
-| 4936 | 3 | `private static boolean shows(List<BookRow> rows)` | Whether rows have a line with something in it (a block of only lines of nothing is not drawn). |
-| 4945 | 16 | `static double tallOf(List<BookRow> rows, double wide)` | How tall a docked column of these rows stands, in px, before it is drawn (dockColumn()'s parts, measured as dockRow() and dockNote() measure their words): the head, a line for each row with something in it (two where ... |
-| 4963 | 5 | `private static double lineTall()` | The height of a line of the docked books' words at their size. |
-| 4970 | 7 | `private static String dockFigure(BookRow r)` | A docked row's figure as it is drawn: a share's basis cut, the column names it once at its head (REV-HHS1 5). |
-| 4979 | 6 | `private static boolean stacks(BookRow r, double wide)` | Whether a docked row's figure goes under its name: where the two side by side would not keep DOCK_ROW_SLACK of the column free. |
-| 4991 | 3 | `static boolean inColumn(String text, double wide)` | Whether a note stands in its column `wide` px across, under its lines: where its words come to two widths of the column or less, so wrapped they keep to three lines at the label's size (REV-HHS1 delta 2's 3: across th... |
-| 4999 | 27 | `private VBox dockColumn(String head, String icon, List<BookRow> rows, double wide)` | One column: its head with a pictogram, a row for each line with something in it, and a note that fits it (inColumn()) under the lines it speaks of, wrapped at the column. |
-| 5028 | 3 | `private static boolean isNothing(BookRow r)` | Whether a line's figure is nothing, which the page would write "$0" (a share or a rate has no money to ask): it is named in the line of nothing, not drawn. |
-| 5038 | 30 | `private VBox dockRow(BookRow r, double wide)` | One line of a column `wide` px across: its brief name at the left, its figure at the right, on one line where the two fit; where they do not (a narrow window's column, a figure with its face), the name over the figure... |
-| 5070 | 8 | `private Label dockNote(String text, double wide)` | A sentence of the docked books, muted, label size, wrapped at `wide`: the notes and the lines of nothing. |
-| 5080 | 4 | `private static String yearBasket(Consumption.YearPoint basket)` | The year's basket, in one sentence (both forms). |
-| 5086 | 1 | **type** `record ShortRow(int row, String name, double got, String gotWords, String chip)` | One kind of household's groceries at the last sale, worked out without drawing it (pure: the probe reads them). |
-| 5089 | 17 | `List<ShortRow> shortRows()` | Every kind of household with anybody in it, the hungriest first: its baskets got per basket needed, and how many hold a food voucher (0.7.45). |
-| 5108 | 15 | `VBox goesShortRows()` | ...as ranked bars: a row a kind, its bar the baskets it got per basket needed. |
-| 5128 | 7 | `VBox quietBooks()` | With no cell open, the books' place says what goes there. |
-| 5142 | 76 | **type** `static final class Books extends javafx.scene.layout.Pane` | The grid and the open cell's books: side by side at BESIDE and wider - the grid at its own width, the books in the rest, held at the top of the view while the grid scrolls past - and the books under the grid below that. |
-| 5147 | 1 | `Books()` _(in PeopleScreen.Books)_ | A picture on a kept page (KP7): made empty through Kept.of, and told its two children by set(). |
-| 5153 | 5 | `void set(VBox grid, javafx.scene.Node panel)` _(in PeopleScreen.Books)_ | The grid and the books it is told to lay out, put in as its children only where they differ (a layout is asked for then; a month that changes neither the nodes nor which are there lays out as its parts ask). |
-| 5159 | 1 | `boolean beside(double w)` _(in PeopleScreen.Books)_ |  |
-| 5162 | 3 | `public javafx.geometry.Orientation getContentBias()` _(in PeopleScreen.Books)_ | Its height follows its width: beside or stacked. |
-| 5166 | 8 | `protected double computePrefHeight(double width)` _(in PeopleScreen.Books)_ |  |
-| 5175 | 1 | `protected double computeMinHeight(double width)` _(in PeopleScreen.Books)_ |  |
-| 5177 | 1 | `protected double computePrefWidth(double height)` _(in PeopleScreen.Books)_ |  |
-| 5179 | 15 | `protected void layoutChildren()` _(in PeopleScreen.Books)_ |  |
-| 5196 | 13 | `private double held(double panelHeight)` _(in PeopleScreen.Books)_ | How far down the books sit so their top stays at the top of the view, within the grid's height. |
-| 5211 | 6 | `static javafx.scene.control.ScrollPane scrollerOf(javafx.scene.Node n)` _(in PeopleScreen.Books)_ | The scroll pane this sits in - up through its skin's viewport - or null. |
-| 5220 | 11 | `void hookBooks()` | The menu's scroll moves the books with it: one listener, for the window's life, laying the books out again. |
-| 5240 | 35 | `void reveal()` | THE GRID AND ITS BOOKS ARE WHAT GETS REVEALED, when they stack: the top of the grid to the top of the view and the panel landing under it, both on screen at once - or, when they do not both fit, the panel's foot, whic... |
-| 5277 | 1 | `static boolean nothing(double dollars)` | What a figure of dollars is when the page would write it "$0": under half a dollar either way (signedMoney's own rule). |
-| 5280 | 4 | `static String lower(String name)` | A line's name for the sentence that names the lines of nothing: its first letter small, unless it opens an acronym ("EI premiums"). |
-| 5286 | 1 | `static String nothingWords(List<String> names)` | The one line that names what is $0 this month, in both forms: the statement's, the chart's and the estates'. |
-| 5289 | 1 | **type** `record ChartMonth(List<Pieces.Step> drawn, List<String> nothing)` | The city's month as the chart draws it: the steps with something in them, and the names of the steps with nothing, in the chart's order. |
-| 5292 | 9 | `ChartMonth chartMonth()` | cityMonth() without its $0 steps (a total is always drawn), which are named in a line under the chart instead. |
-| 5303 | 20 | `VBox cityMonthCard(HouseholdAccounts hh)` | THE CITY'S MONTH in Wide: the chart without its $0 steps, what was saved since the founding, the estates and taxes, and the statement behind details. |
-| 5325 | 23 | `private List<javafx.scene.Node> panelMonth(HouseholdAccounts hh)` | THE CITY'S MONTH in the panel: the month's net first, then the statement's lines with something in them, the lines of nothing named in one, and the chart behind Open wide. |
+| 4338 | 59 | `private void drawPanelHousehold()` | The page in the panel (UX20): the head, one line saying where the open household's books stand (docked beside the panel, HHS1), the matrix as the body - the families in their two bands, the retired, those outside the ... |
+| 4408 | 16 | `private void dockOpen(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families)` | Docks the open household's books at the width the stage gives them, and asks the dock to call again when the stage changes size (REV-HHS1-c 4: the width was the stage's at a draw alone, so a window resized while pause... |
+| 4426 | 4 | `private void redock()` | The open books docked again at the stage's new size (PageDock's resized): their width and their flow's height follow it, the month unchanged. |
+| 4443 | 21 | `VBox panelShortRows(List<ShortRow> rows)` | WHO GOES SHORT's rows in the panel: each kind of household's name and its voucher on one line, a bar of the baskets it got under it with the words for them at its end; every row, as Wide has them. |
+| 4466 | 10 | `private VBox shortBar(ShortRow r, double scale)` | One kind's row with its bar: name and voucher over the bar and the baskets it got. |
+| 4478 | 5 | `private VBox shortLine(ShortRow r)` | One kind's row on a line: the name, the baskets it got, and its voucher. |
+| 4484 | 8 | `private Label shortName(ShortRow r)` |  |
+| 4493 | 5 | `private Label shortGot(ShortRow r)` |  |
+| 4499 | 7 | `private Label shortChip(ShortRow r)` |  |
+| 4507 | 5 | `private static VBox shortRow(javafx.scene.Node...lines)` |  |
+| 4514 | 5 | `private VBox panelDebt()` | HOUSEHOLD DEBT in the panel: the filters, the three figures and the month's line; its table by kind is Open wide. |
+| 4521 | 4 | `javafx.scene.Node booksAt(double width)` | The open cell's books as dockBooks() draws them at `width`, inside the caller's draw (PanelBench's test of the dock's least width, REV-HHS1 7); null with none open. |
+| 4534 | 108 | `private javafx.scene.Node dockBooks(String key, HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families, double width)` | The open household's books as one card docked beside the panel (HHS1; Jerus 2026-12-13: "a big sidebar such that all the info is in one frame without having to scroll"), `width` wide, for a family, the retired, a kind... |
+| 4648 | 44 | `private HBox dockHead(String title, String who, String[] icons, String gap, double inner)` | The docked books' head: the pictograms, the title over the who-line, and the × that closes them, with the switch of the month's flow and statement on the title's line before the × (REV-HHS1-c 2); and `gap`, where ther... |
+| 4694 | 27 | `private HBox dockTiles(String[] captions, double[] thousands, String[] tones, double inner)` | Four figures in a row of equal tiles: a caption over the figure, the figure in the model's dollars at the headings' size. |
 
-### HOUSEHOLD MONEY BY LIFE STAGE (HS3): the month's transfers and taxes. (lines 5349-5528)
+### THE MONTH (HHS2). A family's estimate and the three short cards. Every number keeps the complete ledger. (lines 4722-5344)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5357 | 1 | **type** `record MoneyLine(String label, double amount)` | The model's month, in dollars; every amount comes from its owning ledger. |
-| 5359 | 13 | `List<MoneyLine> lifeMoney()` |  |
-| 5378 | 19 | `VBox lifeMoneyLines()` | The estates and investment taxes in Wide: the lines with something in them, the lines of nothing named in one. |
-| 5399 | 15 | `VBox lifeMoneyPanel()` | ...and in the panel, as the statement's lines are. |
-| 5419 | 4 | **type** `record MonthLine(String label, String shortName, double dollars, String tone, boolean total)` | One line of the city's month as the statement says it: its words, the short name the line for what is nothing uses (and a scope's key), its dollars, the tone of its figure (null: plain) and whether it is a total. |
-| 5421 | 1 | `boolean nothing()` _(in PeopleScreen.MonthLine)_ | Whether the page would write it "$0": a total never is left out. |
-| 5425 | 38 | `List<MonthLine> monthLines(HouseholdAccounts hh)` | The city's month as the statement it was, with the bank's account fees on a line of their own (0.7.7): every line, the zeros too, the net last. |
-| 5465 | 8 | `VBox cityStatement(HouseholdAccounts hh)` | The statement in Wide, whole: every line of monthLines(), the zeros too. |
-| 5481 | 6 | `static VBox statCard(String caption, String value, String tone, String line, String info)` | A small figure card: a caption, the figure, a line, and its (i). |
-| 5489 | 1 | **type** `record PutBy(String label, String value, String tone, String note, String info)` | One of WHAT THEY HAVE PUT BY's four figures as both forms say it: its label, the figure, its tone, the line under it and its (i) (null for none). |
-| 5492 | 18 | `List<PutBy> putBy(HouseholdBalance bal)` | The four figures, from the model's own sums: saved, owed, the month's dividends and the cars. |
-| 5512 | 9 | `javafx.scene.layout.GridPane putByCards(HouseholdBalance bal)` | WHAT THEY HAVE PUT BY: saved, owed, the month's dividends, and the cars. |
-| 5523 | 5 | `private javafx.scene.layout.GridPane putByFigures(HouseholdBalance bal)` | ...as the panel's figures in one row, with the cars' (i) as the tooltip. |
+| 4728 | 14 | `private void addMonth(VBox into, String key, HouseholdBalance bal, Household ledger, PayTier tier, HouseholdAccounts.Statement ...` | Draw the same month in Wide and beside the panel, including a retired household at its former tier. |
+| 4744 | 12 | `private VBox monthCard(String title, double width)` | A column can stack a long label above its value just as it does on Every number. |
+| 4757 | 3 | `private void cardLine(VBox box, String label, String value, String tone, double width)` |  |
+| 4761 | 35 | `private HBox monthCards(HouseholdBalance bal, Household c, double worth, double inner)` |  |
+| 4798 | 4 | `private javafx.scene.Node dockFlow(Sankey flow, String key, PayTier tier, double inner)` | The month's flow at the docked books' width and DOCK_FLOW_TALL; a household with nothing in or out says so, no drawing. |
+| 4808 | 17 | `private VBox dockStatement(HouseholdAccounts hh, Household ledger, PayTier tier, HouseholdAccounts.Statement s, int tierRow, do...` | The statement in two columns side by side, split at the take-home: what comes in and comes off it on the left, the flow's bar and its key under the take-home (a family's), what the month costs and what is left on the ... |
+| 4831 | 8 | `private static void tight(VBox side)` | A docked statement's half at the columns' pitch (REV-HHS1 delta 2's 3): Wide's lines keep 3 px above and below and its heads 12 px over them, which at seven fee parts made an ordinary family's statement taller than th... |
+| 4855 | 68 | `private VBox dockColumns(String key, List<BookRow> month, List<BookRow> position, List<BookRow> ratio, List<DockBlock> more, do...` | The three columns of the ledger's books: this month's basket, what they have and owe, where the money goes; then the blocks of `more` (a student loan, the holdings in paper and abroad), the tallest first, each under w... |
+| 4929 | 1 | **type** `private record DockBlock(String key, String head, String icon, List<BookRow> rows)` | A block of the docked books' columns: its scope's key, its head, the head's pictogram, its rows. |
+| 4932 | 3 | `private static boolean shows(List<BookRow> rows)` | Whether rows have a line with something in it (a block of only lines of nothing is not drawn). |
+| 4941 | 16 | `static double tallOf(List<BookRow> rows, double wide)` | How tall a docked column of these rows stands, in px, before it is drawn (dockColumn()'s parts, measured as dockRow() and dockNote() measure their words): the head, a line for each row with something in it (two where ... |
+| 4959 | 5 | `private static double lineTall()` | The height of a line of the docked books' words at their size. |
+| 4966 | 7 | `private static String dockFigure(BookRow r)` | A docked row's figure as it is drawn: a share's basis cut, the column names it once at its head (REV-HHS1 5). |
+| 4975 | 6 | `private static boolean stacks(BookRow r, double wide)` | Whether a docked row's figure goes under its name: where the two side by side would not keep DOCK_ROW_SLACK of the column free. |
+| 4987 | 3 | `static boolean inColumn(String text, double wide)` | Whether a note stands in its column `wide` px across, under its lines: where its words come to two widths of the column or less, so wrapped they keep to three lines at the label's size (REV-HHS1 delta 2's 3: across th... |
+| 4995 | 27 | `private VBox dockColumn(String head, String icon, List<BookRow> rows, double wide)` | One column: its head with a pictogram, a row for each line with something in it, and a note that fits it (inColumn()) under the lines it speaks of, wrapped at the column. |
+| 5024 | 3 | `private static boolean isNothing(BookRow r)` | Whether a line's figure is nothing, which the page would write "$0" (a share or a rate has no money to ask): it is named in the line of nothing, not drawn. |
+| 5034 | 30 | `private VBox dockRow(BookRow r, double wide)` | One line of a column `wide` px across: its brief name at the left, its figure at the right, on one line where the two fit; where they do not (a narrow window's column, a figure with its face), the name over the figure... |
+| 5066 | 8 | `private Label dockNote(String text, double wide)` | A sentence of the docked books, muted, label size, wrapped at `wide`: the notes and the lines of nothing. |
+| 5076 | 4 | `private static String yearBasket(Consumption.YearPoint basket)` | The year's basket, in one sentence (both forms). |
+| 5082 | 1 | **type** `record ShortRow(int row, String name, double got, String gotWords, String chip)` | One kind of household's groceries at the last sale, worked out without drawing it (pure: the probe reads them). |
+| 5085 | 17 | `List<ShortRow> shortRows()` | Every kind of household with anybody in it, the hungriest first: its baskets got per basket needed, and how many hold a food voucher (0.7.45). |
+| 5104 | 15 | `VBox goesShortRows()` | ...as ranked bars: a row a kind, its bar the baskets it got per basket needed. |
+| 5124 | 7 | `VBox quietBooks()` | With no cell open, the books' place says what goes there. |
+| 5138 | 76 | **type** `static final class Books extends javafx.scene.layout.Pane` | The grid and the open cell's books: side by side at BESIDE and wider - the grid at its own width, the books in the rest, held at the top of the view while the grid scrolls past - and the books under the grid below that. |
+| 5143 | 1 | `Books()` _(in PeopleScreen.Books)_ | A picture on a kept page (KP7): made empty through Kept.of, and told its two children by set(). |
+| 5149 | 5 | `void set(VBox grid, javafx.scene.Node panel)` _(in PeopleScreen.Books)_ | The grid and the books it is told to lay out, put in as its children only where they differ (a layout is asked for then; a month that changes neither the nodes nor which are there lays out as its parts ask). |
+| 5155 | 1 | `boolean beside(double w)` _(in PeopleScreen.Books)_ |  |
+| 5158 | 3 | `public javafx.geometry.Orientation getContentBias()` _(in PeopleScreen.Books)_ | Its height follows its width: beside or stacked. |
+| 5162 | 8 | `protected double computePrefHeight(double width)` _(in PeopleScreen.Books)_ |  |
+| 5171 | 1 | `protected double computeMinHeight(double width)` _(in PeopleScreen.Books)_ |  |
+| 5173 | 1 | `protected double computePrefWidth(double height)` _(in PeopleScreen.Books)_ |  |
+| 5175 | 15 | `protected void layoutChildren()` _(in PeopleScreen.Books)_ |  |
+| 5192 | 13 | `private double held(double panelHeight)` _(in PeopleScreen.Books)_ | How far down the books sit so their top stays at the top of the view, within the grid's height. |
+| 5207 | 6 | `static javafx.scene.control.ScrollPane scrollerOf(javafx.scene.Node n)` _(in PeopleScreen.Books)_ | The scroll pane this sits in - up through its skin's viewport - or null. |
+| 5216 | 11 | `void hookBooks()` | The menu's scroll moves the books with it: one listener, for the window's life, laying the books out again. |
+| 5236 | 35 | `void reveal()` | THE GRID AND ITS BOOKS ARE WHAT GETS REVEALED, when they stack: the top of the grid to the top of the view and the panel landing under it, both on screen at once - or, when they do not both fit, the panel's foot, whic... |
+| 5273 | 1 | `static boolean nothing(double dollars)` | What a figure of dollars is when the page would write it "$0": under half a dollar either way (signedMoney's own rule). |
+| 5276 | 4 | `static String lower(String name)` | A line's name for the sentence that names the lines of nothing: its first letter small, unless it opens an acronym ("EI premiums"). |
+| 5282 | 1 | `static String nothingWords(List<String> names)` | The one line that names what is $0 this month, in both forms: the statement's, the chart's and the estates'. |
+| 5285 | 1 | **type** `record ChartMonth(List<Pieces.Step> drawn, List<String> nothing)` | The city's month as the chart draws it: the steps with something in them, and the names of the steps with nothing, in the chart's order. |
+| 5288 | 9 | `ChartMonth chartMonth()` | cityMonth() without its $0 steps (a total is always drawn), which are named in a line under the chart instead. |
+| 5299 | 20 | `VBox cityMonthCard(HouseholdAccounts hh)` | THE CITY'S MONTH in Wide: the chart without its $0 steps, what was saved since the founding, the estates and taxes, and the statement behind details. |
+| 5321 | 23 | `private List<javafx.scene.Node> panelMonth(HouseholdAccounts hh)` | THE CITY'S MONTH in the panel: the month's net first, then the statement's lines with something in them, the lines of nothing named in one, and the chart behind Open wide. |
 
-### THEIR HOMES (HO5; docs/studies/spec-credit-housing.md 7, HO3's row): who owns, what a home costs against what a house... (lines 5529-6543)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5554 | 3 | `static String homeCount(double n)` | A count of homes or households, which the model holds as numbers that need not be whole: under 10 with one decimal, else whole with grouping. |
-| 5559 | 3 | `private static String noteCount(double n)` | A count in a figure's note, which has one line of a panel's width: from 100,000 short ("1.2M"), else as homeCount. |
-| 5564 | 4 | `private static String homeShare(double share)` | A share as a percent: under 10 with one decimal, else whole. |
-| 5570 | 3 | `private static String homeMoney(double model)` | Model money as the page writes it. |
-| 5575 | 14 | `List<PutBy> homeFigures(HousingView.Homes h)` | The four figures of THEIR HOMES, from the model's own sums: who owns, what a home costs, the years of pay it takes, and the month's sales. |
-| 5591 | 1 | **type** `record HomeStage(String name, double households, double owners, double share, double wanted)` | One stage's row: its name, the households and owners in it, the share of them that own, and the share the market's buyers would take it to. |
-| 5594 | 7 | `List<HomeStage> homeStages(HousingView.Homes h)` | The three stages the market's buyers go by - the young, the established, the retired - with who owns in each and the share wanted. |
-| 5603 | 3 | `String stageWords(HomeStage s)` | What a stage row says at its right: the share that own, and the share that would. |
-| 5608 | 4 | `String stageTip(HomeStage s)` | What the mark and the bar of a stage row say when the pointer rests on them. |
-| 5614 | 13 | `String ownersBook(HousingView.Homes h)` | What the owners owe on their homes: the book, its rate, the homes behind, what the homes are worth - one sentence; with no owner, nobody. |
-| 5629 | 7 | `String movingOn(HousingView.Homes h)` | The month's stage traders: the owners whose stage moved them on, and what became of the homes they sought. |
-| 5638 | 9 | `javafx.scene.layout.GridPane homeCards(HousingView.Homes h)` | THEIR HOMES' figures: who owns, what a home costs, the years of pay, the month's sales. |
-| 5649 | 5 | `private javafx.scene.layout.GridPane homeFigureRow(HousingView.Homes h)` | ...as the panel's figures in one row, with each (i) as the tooltip. |
-| 5656 | 5 | `private VBox homeStageRows(HousingView.Homes h)` | The three stage rows, each a scope: a name and what it says over a bar of the share that own, with a mark at the share that would. |
-| 5662 | 17 | `private VBox homeStageRow(HomeStage s)` |  |
-| 5681 | 5 | `private VBox homeStagesCard(HousingView.Homes h)` | THEIR HOMES' stage rows in Wide: a card of its own, with the bar's and the mark's (i). |
-| 5691 | 39 | `List<javafx.scene.Node> putByChips(HouseholdBalance bal, FamilyModel families, boolean lines)` | The two chips under the figures: who is at the credit ceiling, and who flatshares because one wage won't cover a home - each opens the cell. |
-| 5741 | 8 | `List<Integer> earningTiers(HouseholdAccounts hh, FamilyModel families)` | The pay tiers drawn as columns, by index: those with earners in some family, or with households; every tier when none has (a column of dashes is worse than none). |
-| 5751 | 8 | `String noEarnersWords(HouseholdAccounts hh, List<Integer> shown)` | The tiers that have no column or row, said once: "No senior professional, professional or elite earns here", or null when every tier earns. |
-| 5810 | 4 | `static double leftOverShade(double left, double base)` | The left-over scale: where a month that leaves `left` a household taking in `base` (both dollars) stands, -1 the deepest red, +1 the deepest green, exactly 0 for a month that leaves exactly nothing. |
-| 5816 | 4 | `private double worthShade(double dollars)` | One scale across tiers. |
-| 5821 | 5 | `private Label worthCell(double worth, String key, String tip)` |  |
-| 5828 | 4 | `static double coverShade(double months)` | The cover scale: where `months` of cover stands, 0 months the deepest red, a year of it COVER_YEAR_SHADE, never short (infinity) +1. |
-| 5837 | 7 | `static String matrixWash(double at)` | The one function for the matrix's colour: the wash behind a cell at a place on either scale - the verdict's red (Palette.BAD) below nothing and its green (Palette.GOOD) above, the deeper the further from the middle; n... |
-| 5849 | 9 | `static String coverWords(double months)` | A cell's months of cover in words: "never short", "0.4 mo" to a decimal under ten months, "12 mo" from ten, "3 mo" where the decimal is a nought; null for NaN, a cell nobody lives in, which is blank. |
-| 5860 | 12 | `private static List<javafx.scene.layout.ColumnConstraints> matrixColumns(double name, double[] tiers)` | The matrix's columns: the household's name, then the tiers shown, each at its width (made once for each set of widths in a grid's life, KP2b). |
-| 5874 | 16 | `private List<Integer> matrixTiers(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families)` | The pay tiers drawn as columns, by index: those with earners or households, and any a retired household retired from (no household is left without its cell). |
-| 5892 | 7 | `private String theftNote()` | Theft moves savings before the census. |
-| 5914 | 125 | `VBox householdMatrix(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families)` | Everyone's month (UX20, mockup 11): the page's body in both forms. |
-| 6044 | 11 | `private HBox matrixHead()` | The matrix's heading with one switch for all three views. |
-| 6057 | 25 | `private HBox matrixLegend()` | The scale's key under the heading: its two ends in words and its steps in colour, from the one function. |
-| 6084 | 15 | `private HBox bandHead(String caption, String note, String info)` | A band's head: its name in small capitals, what it holds in quiet words, and the (i) that says who is in it. |
-| 6101 | 8 | `private int bandRow(javafx.scene.layout.GridPane grid, String key, String caption, String note, String info, int span, int line)` | A band's head as a line of the grid, across every column; the next line's number. |
-| 6111 | 10 | `private HBox matrixName(String icon, String text, String tone, String tip)` | A row's name: its icon and its words, whole (the column is made to take them). |
-| 6123 | 16 | `static String matrixShape(FamilyStructure shape)` | A family shape's row name: its icon (Icons.ofShape) and its name, whole in Wide and short in the panel (shortShape), the whole one in its tooltip. |
-| 6140 | 3 | `private HBox shapeName(FamilyStructure shape, boolean narrow)` |  |
-| 6149 | 22 | `private Label matrixCell(String text, double at, String key, String tip, boolean word, String more)` | One cell of the matrix: its words on the wash of its place on the scale, clickable to its books where it has a key and ringed when those are the books on show; blank, with no wash and no click, where `text` is null (n... |
-| 6173 | 16 | `private Label familyCell(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families, FamilyStructure shape, int tierIndex...` | A family cell: what one household of that shape, tier and stage has left (or its months of cover); blank where none lives there. |
-| 6191 | 17 | `private Label retiredCell(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families, FamilyStructure shape, int tierIndex)` | A retired cell: what the pension leaves one household that retired from this tier (or its months of cover); blank where none did. |
-| 6214 | 11 | `private Label footCell(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families, int tierIndex)` | The foot of a tier's column, "every household of that tier": one household of it, the model's rows (HouseholdAccounts.getRowLeftOverPerHousehold, the tier's flow's left over a household, against what its wages were), ... |
-| 6230 | 20 | `private VBox tierHead(HouseholdAccounts hh, FamilyModel families, int t, boolean narrow)` | A tier's head over its column: its icon (Icons.ofTier), its name, and under it what one earner of the tier was paid. |
-| 6252 | 9 | `private javafx.scene.Node outsideTiles(List<Other> outside)` | The people outside the families as tiles, a few across: each its icon and name, how many of them, and the month one of them is left. |
-| 6263 | 34 | `private VBox outsideTile(Other o)` | One outside tile: tinted by the same scale, against a full basket as the verdict measures them, and opening what its old row opened. |
-| 6299 | 7 | `private static String outsideIcon(Household own)` | The icon of a household outside the families: the out of work the worker's, the students the school's, the orphans the child's, the prison the guard's, the owners the banknote. |
-| 6322 | 1 | **type** `record Other(String section, String caption, String label, Household own, double perHousehold)` | One row below the rule: the section it is under (its key and its caption), the ledger, and what a month leaves one household of it, in dollars. |
-| 6334 | 50 | `List<Other> others(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families)` | The retired, the out of work, the students, the orphans, the prison and the owner families, as rows of the same matrix. |
-| 6387 | 7 | `private String otherTip(Household own)` |  |
-| 6396 | 5 | `private void toggleCell(String key)` | A cell clicked: its books open, or close when they are the ones open; the page is drawn again and brings them into view. |
-| 6403 | 1 | `private static String ofThem(double homes)` | What "N of them" says of a row's households. |
-| 6420 | 6 | `VBox basketBlock(Household cell, double shopping)` | What a full basket would have been, what they planned to spend, and where the difference came from. |
-| 6432 | 53 | `List<BookRow> basketRows(Household cell, double shopping)` | The basket's lines as the model has them, in the order the books draw them (HHS1: written once, drawn twice - by basketBlock() in Wide and by the docked books, with their brief names): the full basket, what they wante... |
-| 6490 | 19 | `private void drawRows(VBox into, List<BookRow> rows, boolean basket)` | A list of rows drawn in the old blocks' way (HHS1), call for call as each block drew its own before the rows were a list: a head by panelBlockHead() (the basket's by its own label, `basket`), a line by statementLine()... |
-| 6511 | 3 | `private static BookRow headRow(String text)` | A block's head as a row (HHS1). |
-| 6516 | 3 | `private static BookRow lineRow(String label, String brief, String figure, String tone, double dollars)` | A line as a row: its words, its brief name in the docked books, its figure, the figure's tone, and the figure's money (NaN where it is a share or a rate). |
-| 6521 | 3 | `private static BookRow lineRow(String label, String brief, String figure, String tone)` | A line of a share or a rate: no money to ask whether it is nothing. |
-| 6530 | 3 | `private static double nothingIfBoth(double value, double face)` | The money a line of two figures asks whether it is nothing (REV-HHS1 1): its value here, `value`, only when its other figure, `face` (a face, a sum in US dollars), is nothing as well; NaN otherwise, so the line is dra... |
-| 6535 | 3 | `private static BookRow totalRow(String label, String brief, String figure, String tone, double dollars)` | The line a block adds up to, as a row. |
-| 6540 | 3 | `private static BookRow noteRow(String text)` | A note under a block's lines, as a row: the sentence is its label. |
-
-### THE MONEY BLOCKS BOTH PANELS SHARE (lines 6544-7464)
+### HOUSEHOLD MONEY BY LIFE STAGE (HS3): the month's transfers and taxes. (lines 5345-5524)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6569 | 19 | `private Label note(String text)` | A statement's note under a line, in a scope of its own (Kept, KP7): a note that comes and goes in a panel shifts no other label, and the notes are one kind, so any of them may be handed to any. |
-| 6590 | 1 | `double booksWidth()` | How wide the open household's books are drawn: Statement's column, or the panel's own width in the panel (UX9). |
-| 6593 | 1 | `double booksBar()` | How wide the flow bar is: the books' inside, less their padding. |
-| 6597 | 3 | `static String bookMoney(double dollars)` | The books show amounts below the whole-dollar cut at the price formatter's precision. |
-| 6602 | 4 | `String costMoney(double dollars)` | A cost, printed negative - but a cost of nothing reads "$0", never "-$0". |
-| 6608 | 7 | `static String stakePct(double share)` | A stake, with enough decimals left on it to still say something. |
-| 6624 | 7 | `static String pct(double share)` | A share the model gives (HouseholdBooks' shares), as the page says one: a dash for NaN, where there is no whole to be part of. |
-| 6633 | 6 | `static String monthsRun(double months)` | A run of months, said the way a person would say it. |
-| 6641 | 9 | `Label panelBlockHead(String text)` | The small heading that divides a statement panel into blocks. |
-| 6652 | 7 | `String whoWords(HouseholdBalance bal, Household cell)` | How many of them there are, how big each one is, and how much of the city that is, in words (HHS1: the docked books' who-line says the same). |
-| 6661 | 11 | `Label panelWho(HouseholdBalance bal, Household cell)` | How many of them there are, how big each one is, and how much of the city that is. |
-| 6682 | 3 | `void positionBlock(VBox panel, HouseholdBalance bal, Household own, HouseholdBooks books)` | What one of these households HAS, what it OWES, what it OWNS and what all of that leaves it worth. |
-| 6691 | 22 | `List<BookRow> studentRows(Household own)` | A student loan's lines, as rows: what is outstanding, what was drawn and repaid this month with the interest on it, and how long it has to run; none without a loan. |
-| 6719 | 1 | `List<BookRow> positionRows(HouseholdBalance bal, Household own, HouseholdBooks books)` | What one of these households has, owes and owns, as rows (HHS1: written once, drawn twice - by positionBlock() in Wide and by the docked books, with their brief names), each from its getter; what one of them is worth ... |
-| 6726 | 159 | `List<BookRow> positionRows(HouseholdBalance bal, Household own, HouseholdBooks books, boolean docked)` | ...and `docked`, the docked books' (REV-HHS1 delta 2's 3): no "Borrowed", which their first column's basket already says, no student loan, which stands in a block of its own (studentRows()), and no holdings in paper o... |
-| 6887 | 7 | `static String shortNote(HouseholdBooks books)` | The books' note of a month that leaves them short and the months of savings behind it (positionRows()); null where it does not. |
-| 6900 | 68 | `List<BookRow> paperRows(HouseholdBalance bal, Household own)` | What one of these households keeps abroad, in the city's paper and in the businesses' bonds, each at this month's value with its face, and what each paid, sent or sold this month (REV-HHS1-c 2): under "What one of the... |
-| 6977 | 3 | `void ratioBlock(VBox panel, HouseholdBooks books, String billsLabel, String shopLabel)` | The same month again, as shares rather than figures. |
-| 6993 | 31 | `List<BookRow> ratioRows(HouseholdBooks books, String billsLabel, String shopLabel)` | The same month as shares, as rows (HHS1: written once, drawn twice - by ratioBlock() in Wide and by the docked books, with their brief names); none where there is no take-home to share. |
-| 7034 | 49 | `VBox outsideStatement(HouseholdBalance bal, String cellKey)` | One of the people outside the families, and what a month does to them. |
-| 7089 | 3 | `private void closeGone(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families)` | The open cell's key put away where its households have gone, before a page is drawn: the page is then the one with no cell open, at once. |
-| 7094 | 14 | `private static boolean stands(String cellKey, HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families)` | Whether the cell under `cellKey` has households now, so books to show: statementOf() draws them where this says so. |
-| 7110 | 17 | **type** `private record FamilyCell(int row, FamilyStructure shape, AdultStage stage)` | A cell of the grid as its key names it ("tier:SHAPE" or "tier:SHAPE:STAGE"). |
-| 7112 | 1 | `PayTier tier()` _(in PeopleScreen.FamilyCell)_ |  |
-| 7115 | 11 | `static FamilyCell of(String cellKey)` _(in PeopleScreen.FamilyCell)_ | ...null for a key that names none. |
-| 7136 | 60 | `VBox statementOf(String cellKey, HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families)` | The month of the cell under `cellKey` (the one open, or the default the page shows with none open), in full; null where it has no households. |
-| 7198 | 6 | `private static String gapWords(HouseholdBooks books)` | Board received is already in the cash tile. |
-| 7206 | 19 | `private void incomeLines(VBox panel, HouseholdAccounts.Statement s, FamilyStructure shape, String tier, boolean supplements)` | The same receipts as the flow. |
-| 7227 | 44 | `private void statementLines(VBox panel, VBox costs, VBox foot, double barWidth, HouseholdAccounts hh, FamilyStructure shape, Pa...` | Every number, in two columns in the dock and one in Wide. |
-| 7273 | 18 | `private void costLines(VBox costs, HouseholdAccounts.Statement s)` | Each charge of the fees band in the same order as HouseholdFlow.FEE_PARTS, including for pensioners. |
-| 7292 | 5 | `private void leftLine(VBox costs, HouseholdAccounts.Statement s)` |  |
-| 7299 | 11 | `private javafx.scene.layout.FlowPane booksToggle()` | The two chips of the books' halves, the flow and the statement: Wide's switch row's (dockSwitch()) and the docked head's. |
-| 7312 | 1 | `private HBox booksSwitch()` | Wide's switch (dockSwitch() with no gap note): what each half says of itself on its right. |
-| 7315 | 17 | `private HBox dockSwitch(String gap, double inner)` | The switch of the books' two halves, and what each says of itself on its right (UX20, mockup 13); or there, `gap`, the books' note that the ledger and the statement disagree (gapWords(), null where they agree). |
-| 7338 | 5 | `private javafx.scene.Node booksFlow(Sankey flow, String key, PayTier tier)` | A household's month, or a tier's, as the books draw it: its flow at the books' width, every label with its pictogram, the tax's door to Government and the rent's to the homes. |
-| 7345 | 4 | `private void flowDoor(String door)` | Where a node's door of the books' flow goes: the tax to Government's overview, the rent to the homes on People. |
-| 7351 | 11 | `void openHomes()` | People's homes group, scrolled to once the page is laid out: in the panel and in Wide, its "details" open or shut (REV-UX20: the card behind the fold is not there while it is shut). |
-| 7367 | 23 | `static String flowIcon(String key, PayTier tier)` | The pictogram a node of a household's flow wears (HouseholdFlow's keys): the pay the pay tier's, the tax Government's, the rent the homes', the basket the shops', the fees each part's own; null for a key it does not k... |
-| 7392 | 9 | `static int tierRowOf(String cellKey)` | The row a tier's key names ("tier:2" is 2), or -1 for a key that names none. |
-| 7406 | 30 | `private VBox tierBooks(String cellKey, HouseholdAccounts hh)` | A pay tier's books, opened by its column head (UX20): its month as a flow, every household of the tier, from the accounts' rows, and the statement of the same rows one click away. |
-| 7438 | 21 | `private void tierStatement(VBox panel, VBox costs, HouseholdAccounts hh, int row)` | Every household of this tier together. |
-| 7460 | 4 | `private void charge(VBox panel, String label, double thousands, String tone)` |  |
+| 5353 | 1 | **type** `record MoneyLine(String label, double amount)` | The model's month, in dollars; every amount comes from its owning ledger. |
+| 5355 | 13 | `List<MoneyLine> lifeMoney()` |  |
+| 5374 | 19 | `VBox lifeMoneyLines()` | The estates and investment taxes in Wide: the lines with something in them, the lines of nothing named in one. |
+| 5395 | 15 | `VBox lifeMoneyPanel()` | ...and in the panel, as the statement's lines are. |
+| 5415 | 4 | **type** `record MonthLine(String label, String shortName, double dollars, String tone, boolean total)` | One line of the city's month as the statement says it: its words, the short name the line for what is nothing uses (and a scope's key), its dollars, the tone of its figure (null: plain) and whether it is a total. |
+| 5417 | 1 | `boolean nothing()` _(in PeopleScreen.MonthLine)_ | Whether the page would write it "$0": a total never is left out. |
+| 5421 | 38 | `List<MonthLine> monthLines(HouseholdAccounts hh)` | The city's month as the statement it was, with the bank's account fees on a line of their own (0.7.7): every line, the zeros too, the net last. |
+| 5461 | 8 | `VBox cityStatement(HouseholdAccounts hh)` | The statement in Wide, whole: every line of monthLines(), the zeros too. |
+| 5477 | 6 | `static VBox statCard(String caption, String value, String tone, String line, String info)` | A small figure card: a caption, the figure, a line, and its (i). |
+| 5485 | 1 | **type** `record PutBy(String label, String value, String tone, String note, String info)` | One of WHAT THEY HAVE PUT BY's four figures as both forms say it: its label, the figure, its tone, the line under it and its (i) (null for none). |
+| 5488 | 18 | `List<PutBy> putBy(HouseholdBalance bal)` | The four figures, from the model's own sums: saved, owed, the month's dividends and the cars. |
+| 5508 | 9 | `javafx.scene.layout.GridPane putByCards(HouseholdBalance bal)` | WHAT THEY HAVE PUT BY: saved, owed, the month's dividends, and the cars. |
+| 5519 | 5 | `private javafx.scene.layout.GridPane putByFigures(HouseholdBalance bal)` | ...as the panel's figures in one row, with the cars' (i) as the tooltip. |
 
-### THE TIER TABLE, AS A TABLE. (lines 7465-7570)
+### THEIR HOMES (HO5; docs/studies/spec-credit-housing.md 7, HO3's row): who owns, what a home costs against what a house... (lines 5525-6539)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7508 | 26 | `HBox flowBar(double tax, double rent, double fees, double shops, double left, double width)` | Where a household's month went, as one bar. |
-| 7536 | 11 | `Region barPart(double width, String colour, String what)` | One segment. |
-| 7549 | 21 | `javafx.scene.layout.FlowPane flowKey()` | The key under the bar, so the colours mean something the first time; it wraps where its box is narrower than its five parts (the docked statement's half, REV-HHS1 delta 2's 3). |
+| 5550 | 3 | `static String homeCount(double n)` | A count of homes or households, which the model holds as numbers that need not be whole: under 10 with one decimal, else whole with grouping. |
+| 5555 | 3 | `private static String noteCount(double n)` | A count in a figure's note, which has one line of a panel's width: from 100,000 short ("1.2M"), else as homeCount. |
+| 5560 | 4 | `private static String homeShare(double share)` | A share as a percent: under 10 with one decimal, else whole. |
+| 5566 | 3 | `private static String homeMoney(double model)` | Model money as the page writes it. |
+| 5571 | 14 | `List<PutBy> homeFigures(HousingView.Homes h)` | The four figures of THEIR HOMES, from the model's own sums: who owns, what a home costs, the years of pay it takes, and the month's sales. |
+| 5587 | 1 | **type** `record HomeStage(String name, double households, double owners, double share, double wanted)` | One stage's row: its name, the households and owners in it, the share of them that own, and the share the market's buyers would take it to. |
+| 5590 | 7 | `List<HomeStage> homeStages(HousingView.Homes h)` | The three stages the market's buyers go by - the young, the established, the retired - with who owns in each and the share wanted. |
+| 5599 | 3 | `String stageWords(HomeStage s)` | What a stage row says at its right: the share that own, and the share that would. |
+| 5604 | 4 | `String stageTip(HomeStage s)` | What the mark and the bar of a stage row say when the pointer rests on them. |
+| 5610 | 13 | `String ownersBook(HousingView.Homes h)` | What the owners owe on their homes: the book, its rate, the homes behind, what the homes are worth - one sentence; with no owner, nobody. |
+| 5625 | 7 | `String movingOn(HousingView.Homes h)` | The month's stage traders: the owners whose stage moved them on, and what became of the homes they sought. |
+| 5634 | 9 | `javafx.scene.layout.GridPane homeCards(HousingView.Homes h)` | THEIR HOMES' figures: who owns, what a home costs, the years of pay, the month's sales. |
+| 5645 | 5 | `private javafx.scene.layout.GridPane homeFigureRow(HousingView.Homes h)` | ...as the panel's figures in one row, with each (i) as the tooltip. |
+| 5652 | 5 | `private VBox homeStageRows(HousingView.Homes h)` | The three stage rows, each a scope: a name and what it says over a bar of the share that own, with a mark at the share that would. |
+| 5658 | 17 | `private VBox homeStageRow(HomeStage s)` |  |
+| 5677 | 5 | `private VBox homeStagesCard(HousingView.Homes h)` | THEIR HOMES' stage rows in Wide: a card of its own, with the bar's and the mark's (i). |
+| 5687 | 39 | `List<javafx.scene.Node> putByChips(HouseholdBalance bal, FamilyModel families, boolean lines)` | The two chips under the figures: who is at the credit ceiling, and who flatshares because one wage won't cover a home - each opens the cell. |
+| 5737 | 8 | `List<Integer> earningTiers(HouseholdAccounts hh, FamilyModel families)` | The pay tiers drawn as columns, by index: those with earners in some family, or with households; every tier when none has (a column of dashes is worse than none). |
+| 5747 | 8 | `String noEarnersWords(HouseholdAccounts hh, List<Integer> shown)` | The tiers that have no column or row, said once: "No senior professional, professional or elite earns here", or null when every tier earns. |
+| 5806 | 4 | `static double leftOverShade(double left, double base)` | The left-over scale: where a month that leaves `left` a household taking in `base` (both dollars) stands, -1 the deepest red, +1 the deepest green, exactly 0 for a month that leaves exactly nothing. |
+| 5812 | 4 | `private double worthShade(double dollars)` | One scale across tiers. |
+| 5817 | 5 | `private Label worthCell(double worth, String key, String tip)` |  |
+| 5824 | 4 | `static double coverShade(double months)` | The cover scale: where `months` of cover stands, 0 months the deepest red, a year of it COVER_YEAR_SHADE, never short (infinity) +1. |
+| 5833 | 7 | `static String matrixWash(double at)` | The one function for the matrix's colour: the wash behind a cell at a place on either scale - the verdict's red (Palette.BAD) below nothing and its green (Palette.GOOD) above, the deeper the further from the middle; n... |
+| 5845 | 9 | `static String coverWords(double months)` | A cell's months of cover in words: "never short", "0.4 mo" to a decimal under ten months, "12 mo" from ten, "3 mo" where the decimal is a nought; null for NaN, a cell nobody lives in, which is blank. |
+| 5856 | 12 | `private static List<javafx.scene.layout.ColumnConstraints> matrixColumns(double name, double[] tiers)` | The matrix's columns: the household's name, then the tiers shown, each at its width (made once for each set of widths in a grid's life, KP2b). |
+| 5870 | 16 | `private List<Integer> matrixTiers(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families)` | The pay tiers drawn as columns, by index: those with earners or households, and any a retired household retired from (no household is left without its cell). |
+| 5888 | 7 | `private String theftNote()` | Theft moves savings before the census. |
+| 5910 | 125 | `VBox householdMatrix(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families)` | Everyone's month (UX20, mockup 11): the page's body in both forms. |
+| 6040 | 11 | `private HBox matrixHead()` | The matrix's heading with one switch for all three views. |
+| 6053 | 25 | `private HBox matrixLegend()` | The scale's key under the heading: its two ends in words and its steps in colour, from the one function. |
+| 6080 | 15 | `private HBox bandHead(String caption, String note, String info)` | A band's head: its name in small capitals, what it holds in quiet words, and the (i) that says who is in it. |
+| 6097 | 8 | `private int bandRow(javafx.scene.layout.GridPane grid, String key, String caption, String note, String info, int span, int line)` | A band's head as a line of the grid, across every column; the next line's number. |
+| 6107 | 10 | `private HBox matrixName(String icon, String text, String tone, String tip)` | A row's name: its icon and its words, whole (the column is made to take them). |
+| 6119 | 16 | `static String matrixShape(FamilyStructure shape)` | A family shape's row name: its icon (Icons.ofShape) and its name, whole in Wide and short in the panel (shortShape), the whole one in its tooltip. |
+| 6136 | 3 | `private HBox shapeName(FamilyStructure shape, boolean narrow)` |  |
+| 6145 | 22 | `private Label matrixCell(String text, double at, String key, String tip, boolean word, String more)` | One cell of the matrix: its words on the wash of its place on the scale, clickable to its books where it has a key and ringed when those are the books on show; blank, with no wash and no click, where `text` is null (n... |
+| 6169 | 16 | `private Label familyCell(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families, FamilyStructure shape, int tierIndex...` | A family cell: what one household of that shape, tier and stage has left (or its months of cover); blank where none lives there. |
+| 6187 | 17 | `private Label retiredCell(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families, FamilyStructure shape, int tierIndex)` | A retired cell: what the pension leaves one household that retired from this tier (or its months of cover); blank where none did. |
+| 6210 | 11 | `private Label footCell(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families, int tierIndex)` | The foot of a tier's column, "every household of that tier": one household of it, the model's rows (HouseholdAccounts.getRowLeftOverPerHousehold, the tier's flow's left over a household, against what its wages were), ... |
+| 6226 | 20 | `private VBox tierHead(HouseholdAccounts hh, FamilyModel families, int t, boolean narrow)` | A tier's head over its column: its icon (Icons.ofTier), its name, and under it what one earner of the tier was paid. |
+| 6248 | 9 | `private javafx.scene.Node outsideTiles(List<Other> outside)` | The people outside the families as tiles, a few across: each its icon and name, how many of them, and the month one of them is left. |
+| 6259 | 34 | `private VBox outsideTile(Other o)` | One outside tile: tinted by the same scale, against a full basket as the verdict measures them, and opening what its old row opened. |
+| 6295 | 7 | `private static String outsideIcon(Household own)` | The icon of a household outside the families: the out of work the worker's, the students the school's, the orphans the child's, the prison the guard's, the owners the banknote. |
+| 6318 | 1 | **type** `record Other(String section, String caption, String label, Household own, double perHousehold)` | One row below the rule: the section it is under (its key and its caption), the ledger, and what a month leaves one household of it, in dollars. |
+| 6330 | 50 | `List<Other> others(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families)` | The retired, the out of work, the students, the orphans, the prison and the owner families, as rows of the same matrix. |
+| 6383 | 7 | `private String otherTip(Household own)` |  |
+| 6392 | 5 | `private void toggleCell(String key)` | A cell clicked: its books open, or close when they are the ones open; the page is drawn again and brings them into view. |
+| 6399 | 1 | `private static String ofThem(double homes)` | What "N of them" says of a row's households. |
+| 6416 | 6 | `VBox basketBlock(Household cell, double shopping)` | What a full basket would have been, what they planned to spend, and where the difference came from. |
+| 6428 | 53 | `List<BookRow> basketRows(Household cell, double shopping)` | The basket's lines as the model has them, in the order the books draw them (HHS1: written once, drawn twice - by basketBlock() in Wide and by the docked books, with their brief names): the full basket, what they wante... |
+| 6486 | 19 | `private void drawRows(VBox into, List<BookRow> rows, boolean basket)` | A list of rows drawn in the old blocks' way (HHS1), call for call as each block drew its own before the rows were a list: a head by panelBlockHead() (the basket's by its own label, `basket`), a line by statementLine()... |
+| 6507 | 3 | `private static BookRow headRow(String text)` | A block's head as a row (HHS1). |
+| 6512 | 3 | `private static BookRow lineRow(String label, String brief, String figure, String tone, double dollars)` | A line as a row: its words, its brief name in the docked books, its figure, the figure's tone, and the figure's money (NaN where it is a share or a rate). |
+| 6517 | 3 | `private static BookRow lineRow(String label, String brief, String figure, String tone)` | A line of a share or a rate: no money to ask whether it is nothing. |
+| 6526 | 3 | `private static double nothingIfBoth(double value, double face)` | The money a line of two figures asks whether it is nothing (REV-HHS1 1): its value here, `value`, only when its other figure, `face` (a face, a sum in US dollars), is nothing as well; NaN otherwise, so the line is dra... |
+| 6531 | 3 | `private static BookRow totalRow(String label, String brief, String figure, String tone, double dollars)` | The line a block adds up to, as a row. |
+| 6536 | 3 | `private static BookRow noteRow(String text)` | A note under a block's lines, as a row: the sentence is its label. |
+
+### THE MONEY BLOCKS BOTH PANELS SHARE (lines 6540-7460)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6565 | 19 | `private Label note(String text)` | A statement's note under a line, in a scope of its own (Kept, KP7): a note that comes and goes in a panel shifts no other label, and the notes are one kind, so any of them may be handed to any. |
+| 6586 | 1 | `double booksWidth()` | How wide the open household's books are drawn: Statement's column, or the panel's own width in the panel (UX9). |
+| 6589 | 1 | `double booksBar()` | How wide the flow bar is: the books' inside, less their padding. |
+| 6593 | 3 | `static String bookMoney(double dollars)` | The books show amounts below the whole-dollar cut at the price formatter's precision. |
+| 6598 | 4 | `String costMoney(double dollars)` | A cost, printed negative - but a cost of nothing reads "$0", never "-$0". |
+| 6604 | 7 | `static String stakePct(double share)` | A stake, with enough decimals left on it to still say something. |
+| 6620 | 7 | `static String pct(double share)` | A share the model gives (HouseholdBooks' shares), as the page says one: a dash for NaN, where there is no whole to be part of. |
+| 6629 | 6 | `static String monthsRun(double months)` | A run of months, said the way a person would say it. |
+| 6637 | 9 | `Label panelBlockHead(String text)` | The small heading that divides a statement panel into blocks. |
+| 6648 | 7 | `String whoWords(HouseholdBalance bal, Household cell)` | How many of them there are, how big each one is, and how much of the city that is, in words (HHS1: the docked books' who-line says the same). |
+| 6657 | 11 | `Label panelWho(HouseholdBalance bal, Household cell)` | How many of them there are, how big each one is, and how much of the city that is. |
+| 6678 | 3 | `void positionBlock(VBox panel, HouseholdBalance bal, Household own, HouseholdBooks books)` | What one of these households HAS, what it OWES, what it OWNS and what all of that leaves it worth. |
+| 6687 | 22 | `List<BookRow> studentRows(Household own)` | A student loan's lines, as rows: what is outstanding, what was drawn and repaid this month with the interest on it, and how long it has to run; none without a loan. |
+| 6715 | 1 | `List<BookRow> positionRows(HouseholdBalance bal, Household own, HouseholdBooks books)` | What one of these households has, owes and owns, as rows (HHS1: written once, drawn twice - by positionBlock() in Wide and by the docked books, with their brief names), each from its getter; what one of them is worth ... |
+| 6722 | 159 | `List<BookRow> positionRows(HouseholdBalance bal, Household own, HouseholdBooks books, boolean docked)` | ...and `docked`, the docked books' (REV-HHS1 delta 2's 3): no "Borrowed", which their first column's basket already says, no student loan, which stands in a block of its own (studentRows()), and no holdings in paper o... |
+| 6883 | 7 | `static String shortNote(HouseholdBooks books)` | The books' note of a month that leaves them short and the months of savings behind it (positionRows()); null where it does not. |
+| 6896 | 68 | `List<BookRow> paperRows(HouseholdBalance bal, Household own)` | What one of these households keeps abroad, in the city's paper and in the businesses' bonds, each at this month's value with its face, and what each paid, sent or sold this month (REV-HHS1-c 2): under "What one of the... |
+| 6973 | 3 | `void ratioBlock(VBox panel, HouseholdBooks books, String billsLabel, String shopLabel)` | The same month again, as shares rather than figures. |
+| 6989 | 31 | `List<BookRow> ratioRows(HouseholdBooks books, String billsLabel, String shopLabel)` | The same month as shares, as rows (HHS1: written once, drawn twice - by ratioBlock() in Wide and by the docked books, with their brief names); none where there is no take-home to share. |
+| 7030 | 49 | `VBox outsideStatement(HouseholdBalance bal, String cellKey)` | One of the people outside the families, and what a month does to them. |
+| 7085 | 3 | `private void closeGone(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families)` | The open cell's key put away where its households have gone, before a page is drawn: the page is then the one with no cell open, at once. |
+| 7090 | 14 | `private static boolean stands(String cellKey, HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families)` | Whether the cell under `cellKey` has households now, so books to show: statementOf() draws them where this says so. |
+| 7106 | 17 | **type** `private record FamilyCell(int row, FamilyStructure shape, AdultStage stage)` | A cell of the grid as its key names it ("tier:SHAPE" or "tier:SHAPE:STAGE"). |
+| 7108 | 1 | `PayTier tier()` _(in PeopleScreen.FamilyCell)_ |  |
+| 7111 | 11 | `static FamilyCell of(String cellKey)` _(in PeopleScreen.FamilyCell)_ | ...null for a key that names none. |
+| 7132 | 60 | `VBox statementOf(String cellKey, HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families)` | The month of the cell under `cellKey` (the one open, or the default the page shows with none open), in full; null where it has no households. |
+| 7194 | 6 | `private static String gapWords(HouseholdBooks books)` | Board received is already in the cash tile. |
+| 7202 | 19 | `private void incomeLines(VBox panel, HouseholdAccounts.Statement s, FamilyStructure shape, String tier, boolean supplements)` | The same receipts as the flow. |
+| 7223 | 44 | `private void statementLines(VBox panel, VBox costs, VBox foot, double barWidth, HouseholdAccounts hh, FamilyStructure shape, Pa...` | Every number, in two columns in the dock and one in Wide. |
+| 7269 | 18 | `private void costLines(VBox costs, HouseholdAccounts.Statement s)` | Each charge of the fees band in the same order as HouseholdFlow.FEE_PARTS, including for pensioners. |
+| 7288 | 5 | `private void leftLine(VBox costs, HouseholdAccounts.Statement s)` |  |
+| 7295 | 11 | `private javafx.scene.layout.FlowPane booksToggle()` | The two chips of the books' halves, the flow and the statement: Wide's switch row's (dockSwitch()) and the docked head's. |
+| 7308 | 1 | `private HBox booksSwitch()` | Wide's switch (dockSwitch() with no gap note): what each half says of itself on its right. |
+| 7311 | 17 | `private HBox dockSwitch(String gap, double inner)` | The switch of the books' two halves, and what each says of itself on its right (UX20, mockup 13); or there, `gap`, the books' note that the ledger and the statement disagree (gapWords(), null where they agree). |
+| 7334 | 5 | `private javafx.scene.Node booksFlow(Sankey flow, String key, PayTier tier)` | A household's month, or a tier's, as the books draw it: its flow at the books' width, every label with its pictogram, the tax's door to Government and the rent's to the homes. |
+| 7341 | 4 | `private void flowDoor(String door)` | Where a node's door of the books' flow goes: the tax to Government's overview, the rent to the homes on People. |
+| 7347 | 11 | `void openHomes()` | People's homes group, scrolled to once the page is laid out: in the panel and in Wide, its "details" open or shut (REV-UX20: the card behind the fold is not there while it is shut). |
+| 7363 | 23 | `static String flowIcon(String key, PayTier tier)` | The pictogram a node of a household's flow wears (HouseholdFlow's keys): the pay the pay tier's, the tax Government's, the rent the homes', the basket the shops', the fees each part's own; null for a key it does not k... |
+| 7388 | 9 | `static int tierRowOf(String cellKey)` | The row a tier's key names ("tier:2" is 2), or -1 for a key that names none. |
+| 7402 | 30 | `private VBox tierBooks(String cellKey, HouseholdAccounts hh)` | A pay tier's books, opened by its column head (UX20): its month as a flow, every household of the tier, from the accounts' rows, and the statement of the same rows one click away. |
+| 7434 | 21 | `private void tierStatement(VBox panel, VBox costs, HouseholdAccounts hh, int row)` | Every household of this tier together. |
+| 7456 | 4 | `private void charge(VBox panel, String label, double thousands, String tone)` |  |
+
+### THE TIER TABLE, AS A TABLE. (lines 7461-7566)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7504 | 26 | `HBox flowBar(double tax, double rent, double fees, double shops, double left, double width)` | Where a household's month went, as one bar. |
+| 7532 | 11 | `Region barPart(double width, String colour, String what)` | One segment. |
+| 7545 | 21 | `javafx.scene.layout.FlowPane flowKey()` | The key under the bar, so the colours mean something the first time; it wraps where its box is narrower than its five parts (the docked statement's half, REV-HHS1 delta 2's 3). |
 

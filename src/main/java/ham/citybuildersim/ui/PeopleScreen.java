@@ -3793,8 +3793,8 @@ final class PeopleScreen {
             + "That last step is a health problem: hunger is in the sick rate.";
 
     /** WITHOUT ENOUGH's tooltip: what a kind of working household is, and what short of enough means. */
-    static final String WITHOUT_ENOUGH = "Kinds of working household: a family shape at a pay tier and an adult stage, each kind with"
-            + " households in it. One is without enough when its month, after the shopping it did, leaves it less than nothing.";
+    static final String WITHOUT_ENOUGH = "We group working households by family type, pay tier and age group. "
+            + "A group is short if its bills and estimated shopping cost more than it receives, including food help.";
 
     /** The five money vitals: what they keep, what rent takes, who goes short, the income behind it, and how many kinds of working household end the month short. */
     Cell[] moneyCells() {
@@ -3869,8 +3869,7 @@ final class PeopleScreen {
             if (hungry(own)) hungry.add(who);
             else savings.add(who);
         }
-        // ONE sentence, money and food together (UX9): a kind's month is counted after the shopping it did, which in a city whose
-        // shops hand over a fraction of a basket is a fraction of one, so "all cover their month" stood over 85.9% eating less.
+        // The shopping estimate can leave a surplus even when the shops supplied too little food.
         String words = kinds == 0 ? "No working household yet"
                 : shortKinds == 0 ? String.format("All %d kinds of working household have money left after shopping", kinds)
                 : String.format("%d of %d kinds of working household end the month in the red", shortKinds, kinds);
@@ -3882,13 +3881,10 @@ final class PeopleScreen {
         }
         if (!beyond.isEmpty()) words += "; " + String.join(", ", beyond);
         words += " · " + Pieces.hunger(ui.game).figure();
-        String whole = String.format("Rent is %s a home whoever lives in it and the basket is %s a head, so what "
-                + "separates one kind of household from another is earners against mouths.\n\n"
-                + "What a kind has left is counted after the shopping it did, not after a full basket: when the shops hand over "
-                + "less than a basket a head, the shopping is smaller, so a kind can keep money and its people still eat less. "
-                + "The other kinds are the retired and everybody outside the families: for them the month is measured against a full "
-                + "basket, and the page lists each by name.\n\n%s",
-                tightMoney(toDollars(hh.rentPerHousehold())),
+        String whole = String.format("For families and retirees, the books use the rent and other bills each household was charged. "
+                + "Shopping is estimated at the city average of %s per person at the previous sale. "
+                + "A household can have money left over and still go short of food.\n\n"
+                + "For people outside the families, the books use the cost of a full basket.\n\n%s",
                 tightMoney(toDollars(hh.shoppingPerHead())), PAID_IN_ORDER);
         String tone = shortKinds > 0 || !hungry.isEmpty() ? Palette.BAD
                 : !savings.isEmpty() ? Palette.WARN : Palette.GOOD;

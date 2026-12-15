@@ -36833,172 +36833,172 @@ _(no printed sections or labelled assertions found)_
   - L2835 fixture: some kind outside the families goes hungry or lives on savings, and a pay tier has no earners
   - L2842 icons: every FamilyStructure value has a non-null, non-empty icon from Icons.ofShape
   - L2843 icons: every PayTier value has a non-null, non-empty icon from Icons.ofTier
-  - L2986 fixture: the matrix has a retired cell to click
-  - L3016 fixture: the town charges the care and school fees, and these parts as well:
-  - L3102 fixture: taxes at their highest leave a kind of working household in the red
-- **L3155 12b. A household's books docked beside the panel (HHS1)**
-  - L3165 fixture: the most common household (
-  - L3176 dock: a click on
-  - L3178 dock: ...the list stays where it was scrolled, a third of its way down: the words in its window stand where they stood on screen
-  - L3180 dock: ...and the open cell is outlined
-  - L3182 dock: another cell,
-  - L3185 dock: the same cell clicked again closes them: nothing docked, the list where it was
-  - L3203 dock at
-  - L3208 dock at
-  - L3209 dock at
-  - L3210 dock at
-  - L3214 dock at
-  - L3221 dock: the books of
-  - L3222 household money with a tier's books open in the dock
-  - L3233 dock: the books of
-  - L3237 dock: the books of
-  - L3240 household money with
-  - L3244 dock at
-  - L3251 dock: the books' × (\"
-  - L3263 dock: the books of
-  - L3264 household money with
-  - L3266 dock: ...the books' type is
-  - L3273 dock: \"Every number\" of
-  - L3274 household money with
-  - L3276 dock: ...and on \"Every number\" too the books are in one frame, no scrolling (REV-HHS1 6: the half switched to, not the flow alone)
-  - L3280 dock: ...the statement's two columns: no words over words, none cut, none past the dock's sides, none under
-  - L3296 dock: the four tiles include the paid help once and value all holdings less both debts
-  - L3300 dock: Food, What they have and Cards show the sale, holdings and credit, leaving the ledger on Every number
-  - L3308 dock: one band for all fees and no more than two steps
-  - L3323 dock: the basket is the basket: \"
-  - L3325 dock: \"
-  - L3329 dock: the shopping beside them is the statement's, a head's share of the city's (statementFor().shopping(),
-  - L3331 dock: the four figures on top are the model's: take-home (disposable(),
-  - L3336 dock: no line nets what was put in and drawn out: no \"Added this month\" or \"Drawn this month\" (REV-HHS1 2)
-  - L3340 dock: what one of them is worth is a line, \"
-  - L3344 dock: \"
-  - L3347 dock: no note says nothing funds a plan below the want, or that the basket was not bought (REV-HHS1 4)
-  - L3349 dock: the shares name their basis once, with its figure: \"
-  - L3356 accounts: the four payroll deductions are this family's settled share of the tier's charges, and the bills are its own
-- **L3436 12c. The fullest ledger, docked (REV-HHS1 1, 6, 7)**
-  - L3467 fixture: the fullest ledger's tier has all eight fee parts over $10 a household (
-  - L3477 holdings: paperValue() and bondsValue() are a fifth of the face at a ratio of a fifth, sharesValue() each company's shareValue() summed, stakeIn() the shares...
-  - L3484 fixture: ...and its month cost more than came in: the flow draws the short band (HouseholdFlow.SHORT)
-  - L3496 fullest at
-  - L3498 fullest at
-  - L3501 fullest at
-  - L3503 fullest at
-  - L3511 fullest drawn at the dock's least width (
-  - L3518 fullest at
-  - L3519 fullest at
-  - L3521 fullest at
-  - L3523 fullest at
-  - L3524 fullest at
-- **L3585 12d. An ordinary family, docked: one frame (REV-HHS1 delta 2's 3)**
-  - L3607 fixture: the ordinary family's tier has seven fee parts over $10 a household, all but the parking (
-  - L3610 holdings: with nothing abroad, no paper and no bonds, financialAssets() is the savings and sharesValue(), the books' shares, to the cent (REV-HHS1 delta 2's 1)
-  - L3621 ordinary at
-  - L3623 ordinary at
-  - L3625 ordinary at
-  - L3626 ordinary at
-  - L3629 ordinary at
-  - L3631 ordinary at
+  - L2995 fixture: the matrix has a retired cell to click
+  - L3025 fixture: the town charges the care and school fees, and these parts as well:
+  - L3111 fixture: taxes at their highest leave a kind of working household in the red
+- **L3164 12b. A household's books docked beside the panel (HHS1)**
+  - L3174 fixture: the most common household (
+  - L3185 dock: a click on
+  - L3187 dock: ...the list stays where it was scrolled, a third of its way down: the words in its window stand where they stood on screen
+  - L3189 dock: ...and the open cell is outlined
+  - L3191 dock: another cell,
+  - L3194 dock: the same cell clicked again closes them: nothing docked, the list where it was
+  - L3212 dock at
+  - L3217 dock at
+  - L3218 dock at
+  - L3219 dock at
+  - L3223 dock at
+  - L3230 dock: the books of
+  - L3231 household money with a tier's books open in the dock
+  - L3242 dock: the books of
+  - L3246 dock: the books of
+  - L3249 household money with
+  - L3253 dock at
+  - L3260 dock: the books' × (\"
+  - L3272 dock: the books of
+  - L3273 household money with
+  - L3275 dock: ...the books' type is
+  - L3282 dock: \"Every number\" of
+  - L3283 household money with
+  - L3285 dock: ...and on \"Every number\" too the books are in one frame, no scrolling (REV-HHS1 6: the half switched to, not the flow alone)
+  - L3289 dock: ...the statement's two columns: no words over words, none cut, none past the dock's sides, none under
+  - L3305 dock: the four tiles include the paid help once and value all holdings less both debts
+  - L3309 dock: Food, What they have and Cards show the sale, holdings and credit, leaving the ledger on Every number
+  - L3317 dock: one band for all fees and no more than two steps
+  - L3332 dock: the basket is the basket: \"
+  - L3334 dock: \"
+  - L3338 dock: the shopping beside them is the statement's, a head's share of the city's (statementFor().shopping(),
+  - L3340 dock: the four figures on top are the model's: take-home (disposable(),
+  - L3345 dock: no line nets what was put in and drawn out: no \"Added this month\" or \"Drawn this month\" (REV-HHS1 2)
+  - L3349 dock: what one of them is worth is a line, \"
+  - L3353 dock: \"
+  - L3356 dock: no note says nothing funds a plan below the want, or that the basket was not bought (REV-HHS1 4)
+  - L3358 dock: the shares name their basis once, with its figure: \"
+  - L3365 accounts: the four payroll deductions are this family's settled share of the tier's charges, and the bills are its own
+- **L3445 12c. The fullest ledger, docked (REV-HHS1 1, 6, 7)**
+  - L3476 fixture: the fullest ledger's tier has all eight fee parts over $10 a household (
+  - L3486 holdings: paperValue() and bondsValue() are a fifth of the face at a ratio of a fifth, sharesValue() each company's shareValue() summed, stakeIn() the shares...
+  - L3493 fixture: ...and its month cost more than came in: the flow draws the short band (HouseholdFlow.SHORT)
+  - L3505 fullest at
+  - L3507 fullest at
+  - L3510 fullest at
+  - L3512 fullest at
+  - L3520 fullest drawn at the dock's least width (
+  - L3527 fullest at
+  - L3528 fullest at
+  - L3530 fullest at
+  - L3532 fullest at
+  - L3533 fullest at
+- **L3594 12d. An ordinary family, docked: one frame (REV-HHS1 delta 2's 3)**
+  - L3616 fixture: the ordinary family's tier has seven fee parts over $10 a household, all but the parking (
+  - L3619 holdings: with nothing abroad, no paper and no bonds, financialAssets() is the savings and sharesValue(), the books' shares, to the cent (REV-HHS1 delta 2's 1)
+  - L3630 ordinary at
+  - L3632 ordinary at
   - L3634 ordinary at
-  - L3645 ordinary at
-  - L3661 a window narrowed from
-  - L3672 fixture: the well-off family holds money abroad, the city's paper and the businesses' bonds, each paying this month, a small card balance, the student loan a...
-  - L3680 well-off at
-  - L3684 well-off at
-  - L3705 well-off at
-  - L3708 well-off at
-  - L3712 ...the money abroad is HouseholdBalance.abroadValue(), at the closing rate (
-  - L3727 fixture: the books open with \"
-  - L3736 fixture: the next month's THIS MONTH has all five rows (Food voucher, Could not fund, Drawn from savings, Borrowed, Put into savings)
-  - L3737 well-off at
-  - L3761 Every number shows the small repayment, dividend and interest at their price precision
-  - L3769 the repayment remains visible when it clears the loan
-  - L3781 fixture: a retired cell with households
-  - L3793 the retired (OUT:
-  - L3810 ordinary at
-  - L3812 ordinary at
-  - L3818 outside: a $50 voucher is a band beside the student grant and leaves $250 short
-  - L3823 outside: Every number shows the voucher and the six months that savings now cover
-  - L4071 fixture: the town has people outside the families
-  - L4113 fixture: the town has households of several shapes
-- **L4167 13. the Land office**
-  - L4173 fixture: the town has offers on the market to read
-  - L4176 land: in the panel the map is on the ground and no canvas is in the page
-  - L4184 land: the figures row holds the ground free first (
-  - L4187 land: the cheapest says how many plots are offered (
-  - L4191 land: four sides, a tab each
-  - L4199 land
-  - L4202 land
-  - L4204 land
-  - L4205 land
+  - L3635 ordinary at
+  - L3638 ordinary at
+  - L3640 ordinary at
+  - L3643 ordinary at
+  - L3654 ordinary at
+  - L3670 a window narrowed from
+  - L3681 fixture: the well-off family holds money abroad, the city's paper and the businesses' bonds, each paying this month, a small card balance, the student loan a...
+  - L3689 well-off at
+  - L3693 well-off at
+  - L3714 well-off at
+  - L3717 well-off at
+  - L3721 ...the money abroad is HouseholdBalance.abroadValue(), at the closing rate (
+  - L3736 fixture: the books open with \"
+  - L3745 fixture: the next month's THIS MONTH has all five rows (Food voucher, Could not fund, Drawn from savings, Borrowed, Put into savings)
+  - L3746 well-off at
+  - L3770 Every number shows the small repayment, dividend and interest at their price precision
+  - L3778 the repayment remains visible when it clears the loan
+  - L3790 fixture: a retired cell with households
+  - L3802 the retired (OUT:
+  - L3819 ordinary at
+  - L3821 ordinary at
+  - L3827 outside: a $50 voucher is a band beside the student grant and leaves $250 short
+  - L3832 outside: Every number shows the voucher and the six months that savings now cover
+  - L4080 fixture: the town has people outside the families
+  - L4122 fixture: the town has households of several shapes
+- **L4176 13. the Land office**
+  - L4182 fixture: the town has offers on the market to read
+  - L4185 land: in the panel the map is on the ground and no canvas is in the page
+  - L4193 land: the figures row holds the ground free first (
+  - L4196 land: the cheapest says how many plots are offered (
+  - L4200 land: four sides, a tab each
+  - L4208 land
   - L4211 land
   - L4213 land
-  - L4219 land: THE BEST OFFERS is a heading, the count (
-  - L4221 ...and the button says
-  - L4223 land: the stepper's buttons are bordered buttons 26 px or more each way
-  - L4228 land: + moves the best N to
-  - L4232 land: − brings it back to
-  - L4237 land: the ground says
-  - L4240 land: the strip's other figures are a second row:
-  - L4243 land: the worth cards' figures are on the page:
-  - L4245 land:
-  - L4247 land:
-  - L4249 land: Margin and On top of the build are cards of the page
-  - L4259 land: the shares in words of a row add to 100%
-  - L4260 land (the best offers, the ground, what it is worth)
-  - L4264 land: nobody waits, and the line on top says it with what the best offers add to the room (the head's, above the pay toggle)
-  - L4270 land: the best buy is a card of its own, \"
-  - L4273 land: the ground the best offers add is their bar, inside them: the ground's words come after THE BEST OFFERS and before the sides
-  - L4288 land
-  - L4290 land: the best plot's row is green (its number), as its card is
-  - L4300 fixture: an offer to click
-  - L4305 land: a click on offer
-  - L4306 ...its row is lit (its number in the building pink)
-  - L4307 ...and the panel is still the panel, the map on the ground
-  - L4311 land: the pointer on offer
-  - L4314 land: ...and the next page has no offer lit
-  - L4317 land: ...nor the office opened again, the pointer on no row
-  - L4319 land: a click on the city's own ground picks no offer
-  - L4327 fixture: the treasury is empty and an offer needs funding
-  - L4332 land: an offer the city cannot pay says
-  - L4333 land: its price is red and says why, the money held being
-  - L4337 fixture: the vault is empty and the offer needs funding from it
-  - L4340 land: from the vault the figure is the vault's, in dollars (
-  - L4346 fixture: a row of the wide table is short of the vault by a figure as long as they are (
-  - L4347 land wide, from the vault
-  - L4354 fixture: the best five need funding
-  - L4357 land funding: the door opens the office itself, drawn in the panel, the map on the ground
-  - L4359 land funding: it says the gap,
-  - L4362 land funding: every offer's name is on it (
-  - L4363 land funding: no page of its own (no Funding in the path line), and Cancel is on it, under THE BEST OFFERS and over the sides
-  - L4365 land funding: the office says it is unfolded and the best offers keep their stepper and button
-  - L4366 land funding
-  - L4368 land funding: Cancel folds it, the office stays in the panel, the map on the ground
-  - L4372 fixture: the best plot needs funding
-  - L4377 land funding: one plot's funding is in its own row - its side and place picked, the gap
-  - L4380 land funding: the row's offer
-  - L4382 land funding: Cancel folds the row's funding
-  - L4388 land short: the old door shows the office with the red line - the same words, 2 of 5 plots bought - and no page of its own
-  - L4391 land short: it is under THE BEST OFFERS, over the sides
-  - L4393 land short: a draw again keeps it
-  - L4395 land short: let go, it is gone
-  - L4399 land wide: the hero holds the map and nothing is on the ground
-  - L4400 land wide
-  - L4402 land: Esc folds it to the panel, the map on the ground again
-  - L4406 land: Pick on the map lays the map's buying tools over the ground
-  - L4408 land: Esc takes the tools away, to the office in the panel with the map on the ground
-  - L4411 land: the next page has the map on the ground
-  - L4415 land zoning: the tab opens in the office, the strip of the two tabs over it
-  - L4418 land zoning: a zone's page is the same tab with its way back (‹ Zoning), the strip still over it
-  - L4420 land zoning: Buy ground draws the page again, its best offers and its sides
-  - L4424 fixture: no ground is free
-  - L4426 land: with no ground free the figure is bad and the alarm is a sentence
-  - L4428 ...and it stands above the pay toggle
-  - L4429 land: the alarm is the ground's own verdict, red, as its circle and the Land alert are
-  - L4432 land:
-  - L4433 land: nobody waits, and the alarm names nobody
-  - L4440 fixture: ground is free, the Land circle is green and
-  - L4443 land: the alarm that it waits is amber, as its mark is
-  - L4444 land: ...and the figure that counts it, its row and its card's mark
+  - L4214 land
+  - L4220 land
+  - L4222 land
+  - L4228 land: THE BEST OFFERS is a heading, the count (
+  - L4230 ...and the button says
+  - L4232 land: the stepper's buttons are bordered buttons 26 px or more each way
+  - L4237 land: + moves the best N to
+  - L4241 land: − brings it back to
+  - L4246 land: the ground says
+  - L4249 land: the strip's other figures are a second row:
+  - L4252 land: the worth cards' figures are on the page:
+  - L4254 land:
+  - L4256 land:
+  - L4258 land: Margin and On top of the build are cards of the page
+  - L4268 land: the shares in words of a row add to 100%
+  - L4269 land (the best offers, the ground, what it is worth)
+  - L4273 land: nobody waits, and the line on top says it with what the best offers add to the room (the head's, above the pay toggle)
+  - L4279 land: the best buy is a card of its own, \"
+  - L4282 land: the ground the best offers add is their bar, inside them: the ground's words come after THE BEST OFFERS and before the sides
+  - L4297 land
+  - L4299 land: the best plot's row is green (its number), as its card is
+  - L4309 fixture: an offer to click
+  - L4314 land: a click on offer
+  - L4315 ...its row is lit (its number in the building pink)
+  - L4316 ...and the panel is still the panel, the map on the ground
+  - L4320 land: the pointer on offer
+  - L4323 land: ...and the next page has no offer lit
+  - L4326 land: ...nor the office opened again, the pointer on no row
+  - L4328 land: a click on the city's own ground picks no offer
+  - L4336 fixture: the treasury is empty and an offer needs funding
+  - L4341 land: an offer the city cannot pay says
+  - L4342 land: its price is red and says why, the money held being
+  - L4346 fixture: the vault is empty and the offer needs funding from it
+  - L4349 land: from the vault the figure is the vault's, in dollars (
+  - L4355 fixture: a row of the wide table is short of the vault by a figure as long as they are (
+  - L4356 land wide, from the vault
+  - L4363 fixture: the best five need funding
+  - L4366 land funding: the door opens the office itself, drawn in the panel, the map on the ground
+  - L4368 land funding: it says the gap,
+  - L4371 land funding: every offer's name is on it (
+  - L4372 land funding: no page of its own (no Funding in the path line), and Cancel is on it, under THE BEST OFFERS and over the sides
+  - L4374 land funding: the office says it is unfolded and the best offers keep their stepper and button
+  - L4375 land funding
+  - L4377 land funding: Cancel folds it, the office stays in the panel, the map on the ground
+  - L4381 fixture: the best plot needs funding
+  - L4386 land funding: one plot's funding is in its own row - its side and place picked, the gap
+  - L4389 land funding: the row's offer
+  - L4391 land funding: Cancel folds the row's funding
+  - L4397 land short: the old door shows the office with the red line - the same words, 2 of 5 plots bought - and no page of its own
+  - L4400 land short: it is under THE BEST OFFERS, over the sides
+  - L4402 land short: a draw again keeps it
+  - L4404 land short: let go, it is gone
+  - L4408 land wide: the hero holds the map and nothing is on the ground
+  - L4409 land wide
+  - L4411 land: Esc folds it to the panel, the map on the ground again
+  - L4415 land: Pick on the map lays the map's buying tools over the ground
+  - L4417 land: Esc takes the tools away, to the office in the panel with the map on the ground
+  - L4420 land: the next page has the map on the ground
+  - L4424 land zoning: the tab opens in the office, the strip of the two tabs over it
+  - L4427 land zoning: a zone's page is the same tab with its way back (‹ Zoning), the strip still over it
+  - L4429 land zoning: Buy ground draws the page again, its best offers and its sides
+  - L4433 fixture: no ground is free
+  - L4435 land: with no ground free the figure is bad and the alarm is a sentence
+  - L4437 ...and it stands above the pay toggle
+  - L4438 land: the alarm is the ground's own verdict, red, as its circle and the Land alert are
+  - L4441 land:
+  - L4442 land: nobody waits, and the alarm names nobody
+  - L4449 fixture: ground is free, the Land circle is green and
+  - L4452 land: the alarm that it waits is amber, as its mark is
+  - L4453 land: ...and the figure that counts it, its row and its card's mark
 
 ## ParkingCheck.java - 270 labelled assertions
 

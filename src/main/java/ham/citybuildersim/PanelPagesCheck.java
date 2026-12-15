@@ -2889,6 +2889,15 @@ public class PanelPagesCheck {
 
             // The verdict: one sentence, the hunger figure last, no list of kinds.
             said = b.said();
+            String shortHelp = b.tipNear("WITHOUT ENOUGH");
+            check(form + " header help counts bills and estimated shopping against receipts including food help",
+                    without.tip().equals(shortHelp) && shortHelp.contains("bills and estimated shopping")
+                    && shortHelp.contains("including food help"), String.valueOf(shortHelp));
+            String average = Money.tightMoney(Money.toDollars(hh.shoppingPerHead()));
+            check(form + " header help uses each household's rent, average shopping for families and retirees, and a full basket outside",
+                    said.whole().contains("For families and retirees, the books use the rent and other bills each household was charged.")
+                    && said.whole().contains("Shopping is estimated at the city average of " + average + " per person at the previous sale.")
+                    && said.whole().contains("For people outside the families, the books use the cost of a full basket."), said.whole());
             boolean list = false;
             for (String[] k : said.hungry()) list |= said.words().contains(k[0]);
             for (String[] k : said.savings()) list |= said.words().contains(k[0]);
