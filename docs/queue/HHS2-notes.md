@@ -309,7 +309,7 @@ wrong and the same $95 as the row.
   `HouseholdBalance.splitIncome` keeps the original order of operations.
   It records the share and EI as it goes. The working census can change
   before the screen opens.
-- ★ Save the missing detail as an optional `householdAllocations` map
+- ★ In the third build I saved the detail in a `householdAllocations` map
   keyed by ledger. It holds the pay share, EI, rent including board, shared
   charges, account fee, parking, power, ownership and loan charges.
   Currency changes scale the money and leave the share alone. An older
@@ -377,6 +377,102 @@ check also forces interest of $0.002 and repayment of the last principal.
   again, with both hashes above. The pick is ALL and requests a saves
   review. No ensemble or dry run has started.
 
+## REV-HHS2 · fourth review build
+
+### What changed when the player reopened the city on 2408220b7
+
+I reproduced the losses before editing. I took the books just before saving
+and immediately after loading into a fresh game. Scratch only, with no month
+between the reads. The probe is in `target/probe/Reopen.java` and its first
+figures in `target/reopen-red4`.
+
+- In BasketYearCheck's 1900 village at m8, $397.66695 of home fuel vanished.
+  For an unskilled single adult, home fuel went from $0.37542 to zero and
+  care and school from $0.73747 to $1.11290. The city's saving changed
+  from $6,485.79780 to $6,883.46475. 97 ledgers and six tier statements
+  changed. The city had charged $1,143.21 on $22,864.28 of pay at 5%.
+  Changing the contribution dial to 2.1% while paused changed the caption
+  on that same payment.
+- In the pictures' m49 city, 105 ledgers changed and 80 credit limits moved.
+  OFF_EI still had $4.23185 investment income, but lost a $0.13831 dividend,
+  $4.07963 foreign interest, $0.01390 bond income, $0.24663 of bonds sold,
+  $10.41502 sent abroad and $0.23297 brought home. The $12.96454 savings
+  draw and $0.07493 repayment disappeared too.
+
+### The closing record
+
+- ★ Keep a single optional `householdJournal` beside the existing settled
+  totals. It replaces the third build's unshipped `householdAllocations`.
+  Each ledger entry includes that allocation, its trades, borrowing, payments,
+  savings movements and credit room at close. The tier charges keep the
+  split used to allocate home fuel, motor fuel, fares, care and school.
+  The city keeps the settled contribution and premium rates, pension per
+  senior, voucher, power, home fuel, saving, dividends, estates and number
+  sharing a home for cost. The city chart and statement now both show the
+  home fuel, power and vouchers counted in saving.
+- ★ Capture the record when saving, after trading. Read the loaded record
+  through the same statement accessors until the next settlement.
+  Reopening never repopulates the transaction counters used by the next
+  month. A currency change scales amounts, leaving counts and rates alone.
+  The existing financial arrays, format and oldest readable version stand.
+- ★ For a save without the record, say “This save has only the totals for
+  this month.” Keep the household's net income, total bills, shopping,
+  balance, cover and holdings. Leave missing transactions and rates out.
+  Saving again before the next settlement keeps detail unavailable.
+  The compact flow describes net income where net cash was supplied and
+  pay before tax where a wage entered the books. The contribution rate
+  is the fraction of wages actually paid into pensions.
+
+### Verification at the fourth mends
+
+- `SaveFileCheck.householdJournalCrossesASave` now settles both cities.
+  The 1900 fixture asserts fuel bought, the tier fuel sum and the 5%
+  pension rate after the dial moves. The other forces m49 OFF_EI's
+  draw, dividend, interest and repayment. It compares 897 entries in
+  each city's screen model to the bit on load, covering 141 cells, all
+  tiers, both flows including their notes, the footer, positions, plan,
+  activity and city entries. The test then removes the journal key only,
+  verifies the settled totals and net-income caption, and re-saves.
+  All 895 older entries match. The next settlements in both versions
+  agree on all 897 entries. `HouseholdCheck` also tests a surplus without
+  a payslip split. `ReadPathCheck` walks the journal, city, all cells
+  and tiers and their flows.
+- The first named run (`target/d4set.log`) reported 25 HBS1 differences
+  at founding. Each was the loaded journal cache, empty in a live game
+  that reads directly from its ledgers. ★ Name only `households.reopened`
+  in that field walk and require equality of the entire non-null live
+  journal and loaded journal at every hand check. All 48 passed.
+  The save byte comparisons, continued play and field checks remain.
+  The full-city check also compares the allocations on the restored
+  ledgers individually.
+- `target/d4fast2.log` passed, Stale 0 firm and 265 soft. FWR1's ensemble
+  took the box and the 14 named checks finished serially on the laptop
+  in 6,267 s, exit 3 (`target/d4last.log`, `target/d4last-suite.txt`).
+  SaveFileCheck, ReadPathCheck, HouseholdCheck, GroceryCheck, NewGameCheck,
+  OutsideCheck, MoneyPagesCheck, SankeyCheck, DeterminismCheck,
+  PanelPagesCheck, DebtStatisticsCheck and BasketYearCheck passed.
+  Only the existing CKP1 (KeptCheck, General care 27/28) and BTL1
+  (HomePowerCheck, month 362, Houses 704 to 704) failed. The household
+  dock kept 257/257 nodes and its 115 px scroll. At 1536 × 958, the
+  ordinary tabs used 562 and 655 of 692 px in the 744 px dock. The
+  fullest 741 px statement scrolled. Both retired tabs fit.
+- The m38–49 sale probe passed 162/162. `target/delta4.dat` matches
+  `target/main.dat` byte for byte for month, cash, existing cell and
+  household arrays and statement state, excluding the new detail.
+  SHA-256 `506242951066e98287804ec71019cae00e8fac31df46a2b531a76f90d0ddf8e6`.
+  All eight playtest CSV pairs through m91 match again, 494 lines,
+  SHA-256 `d0df33917c05154a2ba08cb4b2e933618b3f9e3df8d9084e2e2b57cbc885236a`
+  together. The comparison is with the main used for this review.
+  No ensemble or dry run. The pick is ALL 324, saves review needed.
+- I recaptured all 18 after views on `726f5216a` and repeated them after
+  saving and loading m49. No pixels changed in the two sampled regions
+  (x 82–631, y 64–929 and x 660–1379, y 158–549) in any of the pairs.
+  `target/d4visual/pixels.txt` has the counts. The extra diagnostic
+  captures in `target/d4visual/reopened/` and `target/d4visual/legacy/`
+  have the same filenames as the after set below. In the older large
+  family statement the missing-detail note sits below the receipts,
+  and $35 left over and $1,375 net worth stand.
+
 ## Pictures
 
 Local PNGs only under
@@ -387,7 +483,7 @@ and $1 of investment income. Net worth is $1,375. The young single
 parent's balance rounds to −$3 in both builds. The new books show
 357 months of cover.
 
-| Main 622b6b4ee | HHS2 ce8f1e914 |
+| Main 622b6b4ee | HHS2 726f5216a |
 | --- | --- |
 | `main/032-people-household-family.png` | `after/032-people-household-family.png` |
 | `main/032-people-household-parent.png` | `after/032-people-household-parent.png` |
@@ -419,6 +515,8 @@ retired, shopping uses the previous city average per person. Outside the
 families, the comparison uses a full basket. Select a tier to see the whole
 tier's figures. Open Every number for the full statement, including
 payroll premiums, bills, baskets delivered, savings transactions,
-holdings and debts. Older saves show net pay and total bills until the
-first new settlement.
+holdings and debts. The books keep the rate charged that month even if
+you change the pension contribution rate while paused. Older saves show
+net pay and total bills with a note about missing detail until the first
+new settlement.
 The Net worth column average weights each working household equally.
