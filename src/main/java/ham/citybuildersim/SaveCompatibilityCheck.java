@@ -2235,6 +2235,8 @@ public final class SaveCompatibilityCheck {
                 city.getLoadFailure() == null && city.getMonth() == 22 && !prefix.isEmpty()
                         && prefix.get(prefix.size() - 1) == 19 && !prefix.contains(20) && !prefix.contains(21) && !prefix.contains(22)
                         && savedRing != null && ring.equals(city.getEconomyManager().getNationalAccounts().getHistory()));
+        check("R19 idle city22 with H19 keeps its actual calendar anchor rather than the history endpoint",
+                r19VolatilityAnchor(city) == 22);
         city.useSaveClockForChecks(() -> 0L);
         city.getAutoBuilder().setOn(false, city.getDecisions());
         city.setFundDial(.5);
@@ -5586,7 +5588,8 @@ public final class SaveCompatibilityCheck {
         check("post-fold load preserves the frozen native source bytes", originalSave.equals(fileHash(files.saveFile(10)))
                 && originalHistory.equals(fileHash(files.historyFile(10))));
         if (!intact) return; // Do not erase the reproduction by resaving an incorrectly restored history.
-        quiet(() -> { loaded.toggleNextMonth(); return null; });
+        r19VolatilityFailure(files);
+        r19VolatilityClose(loaded);
         check("post-fold native continuation reaches month 6026 with its money audit", loaded.getMonth() == 6026 && audited(loaded));
         JsonObject expected = figures(loaded);
         int rows = loaded.getHistorySave().months(), years = loaded.getHistorySave().yearlyPoints();
@@ -5606,6 +5609,96 @@ public final class SaveCompatibilityCheck {
                         && adoptedIdentity.equals(loaded.getHistorySave().getCityId()));
         check("post-fold continuation never changes the frozen source archives",
                 fixtureArchiveMatches(saveArchive, save) && fixtureArchiveMatches(historyArchive, history));
+    }
+
+    private static int r19VolatilityAnchor(Game city) {
+        try {
+            var method = Game.class.getDeclaredMethod("volatilityThroughMonth");
+            method.setAccessible(true);
+            return (int) method.invoke(city);
+        } catch (ReflectiveOperationException failure) {
+            throw new AssertionError(failure);
+        }
+    }
+
+    /** Counts actual adjacent observations by the estimators' existing admission rules. */
+    private static int r19VolatilityChanges(double[] values, boolean positive) {
+        int count = 0;
+        for (int i = 1; i < values.length; i++)
+            if (Double.isFinite(values[i - 1]) && Double.isFinite(values[i])
+                    && (!positive || values[i - 1] > 0 && values[i] > 0)) count++;
+        return count;
+    }
+
+    /** Observe the existing genuine 6025-to-6026 close; this adds no model month. */
+    private static void r19VolatilityClose(Game city) throws Exception {
+        int previous = city.getMonth();
+        String digest = historyDigest(city.getHistorySave());
+        String bankPrice = HistorySave.priceKey(Equity.COMPANIES[Equity.BANK]);
+        int[] seen = new int[3];
+        boolean[] exact = {true, true, true};
+        city.historyRecordProbeForTest = stage -> {
+            if (stage < 0 || stage >= seen.length) throw new AssertionError("unknown history-record stage " + stage);
+            seen[stage]++;
+            HistorySave history = city.getHistorySave();
+            int through = stage == 0 ? previous : previous + 1;
+            double[] prices = r19Calendar(history, bankPrice, through, TreasuryFund.VOLATILITY_MONTHS + 1);
+            double[] rates = r19Calendar(history, "interestRate", through, CallTree.VOL_MONTHS + 1);
+            exact[stage] &= city.getMonth() == previous + 1 && r19VolatilityAnchor(city) == through
+                    && history.getMonth().get(history.months() - 1) == through
+                    && r19VolatilityChanges(prices, true) == TreasuryFund.VOLATILITY_MONTHS
+                    && r19VolatilityChanges(rates, false) == CallTree.VOL_MONTHS
+                    && r19Same(city.bankVolatility(), TreasuryFund.annualVolatility(prices))
+                    && r19Same(city.rateVolatility(), CallTree.volatility(rates));
+            if (stage == 0) {
+                try { exact[stage] &= digest.equals(historyDigest(history)); }
+                catch (Exception failure) { throw new AssertionError(failure); }
+            }
+        };
+        try {
+            quiet(() -> { city.toggleNextMonth(); return null; });
+        } finally {
+            city.historyRecordProbeForTest = null;
+        }
+        check("R19 contiguous pre-record close retains all twelve bank returns and sixty rate changes through the previous completed month",
+                seen[0] == 1 && exact[0]);
+        check("R19 recording includes the genuine current interest and share-price samples before valuing the fund",
+                seen[1] == 1 && exact[1]);
+        check("R19 completed close keeps the current calendar anchor and the same genuine estimator observations",
+                seen[2] == 1 && exact[2] && r19VolatilityAnchor(city) == city.getMonth());
+    }
+
+    /** One failed attempted close on a disposable native copy, with no additional completed month. */
+    private static void r19VolatilityFailure(GameFiles source) throws Exception {
+        Map<String, String> sourceBytes = ReplayCheck.hashes(source.getDirectory());
+        GameFiles files = GameFiles.scratch("SAVE1-R19-volatility-failure");
+        r18CopyFolder(source, files);
+        Game city = new Game(files);
+        quiet(() -> { city.loadGameSave(10); return null; });
+        int previous = city.getMonth();
+        String digest = historyDigest(city.getHistorySave());
+        RuntimeException fault = new IllegalStateException("R19 pre-record phase fault");
+        boolean[] pending = {false}, escaped = {false};
+        city.historyRecordProbeForTest = stage -> {
+            if (stage == 0) {
+                pending[0] = r19VolatilityAnchor(city) == previous && city.getMonth() == previous + 1;
+                throw fault;
+            }
+        };
+        try {
+            quiet(() -> {
+                try { city.toggleNextMonth(); }
+                catch (RuntimeException failure) { escaped[0] = failure == fault; }
+                return null;
+            });
+        } finally {
+            city.historyRecordProbeForTest = null;
+        }
+        check("R19 a failed attempted close clears the transient volatility phase without adding history or changing the frozen source",
+                city.getLoadFailure() == null && previous == 6025 && pending[0] && escaped[0]
+                        && city.getMonth() == previous + 1 && r19VolatilityAnchor(city) == city.getMonth()
+                        && digest.equals(historyDigest(city.getHistorySave()))
+                        && sourceBytes.equals(ReplayCheck.hashes(source.getDirectory())));
     }
 
     /** Independent calendar controls on the real frozen 6003-row history; no fixture observations are invented. */

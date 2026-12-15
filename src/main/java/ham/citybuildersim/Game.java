@@ -135,6 +135,9 @@ public class Game {
     /** A harness's look at the city either side of automatic building's pass (AutoBuildCheck): false before, true after. Null in play. */
     @OutlivesTheCity("a harness's look, hung on the game before a city is founded in it")
     java.util.function.Consumer<Boolean> autoBuildProbeForTest;
+    /** A scoped check's look before recording (0), after current prices/rates (1), and after recording (2). Null in play. */
+    transient java.util.function.IntConsumer historyRecordProbeForTest;
+    private transient boolean volatilityHistoryPending;
 
     /**
      * Where saves live and how they are written. One instance for the whole
@@ -1204,8 +1207,12 @@ public class Game {
     private void ourMonth() {
         if (DemoCap.stops(month)) return;
         Currency.using(getCurrency(), () -> {
-            nextMonth();
-            return null;
+            try {
+                nextMonth();
+                return null;
+            } finally {
+                volatilityHistoryPending = false;
+            }
         });
     }
 
@@ -6215,7 +6222,12 @@ public class Game {
     /** The bank share's volatility a year, off the history's monthly prices (TreasuryFund.annualVolatility()): the warrants' value reads it. */
     public double bankVolatility() {
         return TreasuryFund.annualVolatility(historySave.monthlyWindow(HistorySave.priceKey(Equity.COMPANIES[Equity.BANK]),
-                month, TreasuryFund.VOLATILITY_MONTHS + 1));
+                volatilityThroughMonth(), TreasuryFund.VOLATILITY_MONTHS + 1));
+    }
+
+    /** During a close, prices and rates still end at the previous completed month until recording starts. */
+    private int volatilityThroughMonth() {
+        return month - (volatilityHistoryPending ? 1 : 0);
     }
 
     /* ------------------------------ what the fund is worth ------------------------------ */
@@ -15212,6 +15224,7 @@ public class Game {
          * AND THE TREASURY, which keeps the note's history.
          */
         month++;
+        volatilityHistoryPending = true;
         monthsSinceAutosave++;
         /*
          * THE CITY HEARS THE MONTH FIRST (R0): the dollar its gold years, the households the pension, the buildings their
@@ -16132,7 +16145,10 @@ public class Game {
         deferBorrowingCosts();
         // The month's trade split to the world's nations (WN3; THE WORLD MARKET), after its last draw: before the history and the autosave. Moves no pool.
         tallyThePartners();
+        if (historyRecordProbeForTest != null) historyRecordProbeForTest.accept(0);
+        volatilityHistoryPending = false;
         recordMonth();
+        if (historyRecordProbeForTest != null) historyRecordProbeForTest.accept(2);
         // A month has run since the city was founded or loaded: its flows are this month's (0.7.102).
         monthRun = true;
         // The city map takes the month's buildings (0.7.60): THE CITY MAP. Moves no pool.
@@ -22883,7 +22899,7 @@ public class Game {
      * (DebtManager.marketValue()).
      */
     public double rateVolatility() {
-        return CallTree.volatility(historySave.monthlyWindow("interestRate", month, CallTree.VOL_MONTHS + 1));
+        return CallTree.volatility(historySave.monthlyWindow("interestRate", volatilityThroughMonth(), CallTree.VOL_MONTHS + 1));
     }
 
     /**

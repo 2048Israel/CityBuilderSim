@@ -1101,6 +1101,7 @@ public class HistorySave {
            Last, after the share prices: the warrants' value in fundValue()
            reads the bank's price history (Game.bankVolatility()), which has
            this month in it only from here. */
+        if (game.historyRecordProbeForTest != null) game.historyRecordProbeForTest.accept(1);
         fundValue.add(round2(game.fundValue()));
         fundPutIn.add(round2(game.getFund().getPutIn()));
         fundTakenOut.add(round2(game.getFund().getTakenOut()));
