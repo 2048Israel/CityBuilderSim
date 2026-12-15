@@ -5,14 +5,14 @@ Cities from launch carry forward through explicit converters, with originals kep
 Restoration validates the active catalogue before changing the city; repeated loads replace stacks.
 Read-only copies open for Save As. Streamed loads and headers use less memory; fixtures stay out of player jars.
 Whole save jobs serialize, and factual partial-write warnings stay separate from refused attempts.
-Each folder owns its generation chain; older and partial restores or a shorter Save As branch before writing.
+Redirected folders and aliases work; saved content identifies generations and divergent play branches before writing.
 Complete matching pairs take priority, and honest old saves retain their earlier graphs.
-Proven prefixes stay exact without inventing missing monthly flows; optional graphs never refuse an intact city.
-City, map and history retain one recoverable backup generation; queued snapshots keep their own figures.
+Proven prefixes stay exact without inventing missing flows; financial years count the actual recorded dates.
+City, map and history retain one recoverable backup generation; unavailable backups stay untouched while the city saves.
 Earlier unproven graphs stay separately labelled and reachable, outside live graphs and economic decisions.
-Replay follows each shown checkpoint; pure continuation keeps its origin and creates no full-history archives.
+Replay follows each shown checkpoint; pure continuation creates no redundant full-history archive.
 Warnings settle only after the full disk pair proves repair; other pairs retain their warnings.
-Maps retain dated layouts; optional sidecars past 16 MiB redraw without their old journal.
+Maps retain dated layouts and queued snapshots their matching bytes; sidecars past 16 MiB redraw without their old journal.
 
 ## pending
 
@@ -21,6 +21,8 @@ Maps retain dated layouts; optional sidecars past 16 MiB redraw without their ol
 ## known-reds
 
 ## cost
-Loaded-history recovery can change economic decisions, so no untouched-model exemption is claimed. Fast and thirteen distinct named harnesses pass 9,905 assertion executions, with one separately reported SOFT SaveSlot timing. All 113 path-table groups, six actual quick/prepared G checks, repeated full/prefix continuation and the six caused R18 regressions pass. OldTown keeps all 6,003 observations and continues through audited month 6026. The three named box dispatches total 1,392.6 harness seconds, not a whole-suite verdict. Notes retain each red-before checkpoint, source commits, process IDs, resource admissions, per-harness logs and the fixture-law restatements. Production is identical across the final dispatches; only SaveFileCheck's stricter retained-origin assertion changes for its green rerun.
+Loaded-history recovery and calendar-bounded money can change economic decisions, so no untouched-model exemption is claimed. Fast and twenty-six distinct named harnesses pass 15,921 assertion executions. All 119 documented path-table groups retain their fixtures; the seventy R18 assertions and one hundred causal assertions for the five R19 findings pass. The optional-read AST inventory and actual production bypass controls run inside SaveCompatibilityCheck. OldTown retains all 6,003 observations and continues through audited month 6026. The final named evidence totals 2,627.5 summed box seconds, not a whole-suite verdict; unchanged results are reused across five dispatches. Notes identify each source commit, red-before cause, harness result, process ID, native resource admission and fixture-law restatement.
 
-R18 adds ten real audited closes to R17's 26, with no old conservation or monthly coverage retired. Prior retirement of 172.04 seconds of repeated laptop setup remains recorded; no safe further replacement preserves the required real filesystem cuts, copied folders, divergent policies and exact reopens. Those laptop seconds and these box seconds are not a matched budget comparison; this is the brief's gate explanation. The full gate still owes the 3,600 summed-second suite budget and matched five-percent monthly check. Publisher freezing and jar exclusion retain prior reviewed evidence; full publisher self-tests belong to that gate. Frozen fixtures are unchanged and their policy check passes. Pick is ALL 325, simulation scope; review covers saves, threading and UI-wide Load. No ensemble or dry-run result is claimed. The provisional marker stays for delta eighteen and the authorized whole-suite branch-gate turn.
+R19 adds sixteen real audited closes while keeping the earlier R18 and R17 months. Exact extra reopens and fixture repairs add no played month; volatility cleanup adds no completed observation. Prior retirement of 172.04 seconds of repeated laptop setup remains recorded. Those laptop seconds and these loaded box seconds are not a matched replacement. No safe further retirement preserves the required copied folders, divergent policies, real I/O failures, interrupted writes, calendar-gap year and exact reopens; this is the brief's gate explanation. The whole-suite branch gate still owes the 3,600 summed-second budget and matched five-percent monthly comparison.
+
+Publisher freezing and jar exclusion retain their reviewed evidence; full publisher self-tests belong to the authorized box gate. Frozen fixtures are unchanged and their policy check passes. Main da2501283 is merged, version 0.9.340, format/floor 68 and launch pin zero; WD1's announced 69 is not on main. The distributed-demo record determines the launch floor and owed chain. Dormant truncated optional-history conversion is recorded for the first post-launch bump. Pick is ALL 325, simulation scope; review covers money, saves/floor, threading and shared UI-wide Load. No new ensemble, whole-suite or dry-run result is claimed. The provisional marker stays for delta nineteen and the authorized whole-suite branch-gate turn.
