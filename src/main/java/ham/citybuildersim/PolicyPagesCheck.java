@@ -986,7 +986,7 @@ public class PolicyPagesCheck {
             for (BuildingsStacks stack : List.copyOf(bm.getStacksView())) bm.addStack(stack.getBuilding(), stack.getQuantity() * (MoneyPagesCheck.TIMES - 1), true);
         }));
         grown = true;
-        month();
+        holdBandAcrossMonth();
         out.printf("the city of millions at month %d: %,d people%n", g.getMonth(), (long) g.getCohorts().total());
         fitsTaxes("a city of millions");
         taxesPage("a city of millions");
@@ -2107,6 +2107,59 @@ public class PolicyPagesCheck {
                     && near(booked()[2], booked) && (when.equals("staged") ? near(live.getWageTaxRate(), rate) : live.getWageTaxRate() == 0));
         }
         change(() -> live.setWageTaxRate(rate));
+    }
+
+    /** Use the existing growth month. Only releasing the thumb stages its offset, only Apply changes the rate. */
+    static void holdBandAcrossMonth() throws Exception {
+        WageBand band = WageBand.DIPLOMA;
+        String key = "wage:" + band.name();
+        TaxPolicy live = policy();
+        double original = live.getWageOffset(band), zero = -live.getWageTaxRate();
+        b.open("Taxes", "Wage");
+        b.press(band.label());
+        var thumb = b.payerDial(key, true);
+        check("positive band dragged to zero before release", g.getEconomyManager().wageTaxUnder(band, live) > 0
+                && b.dragHeld(key, thumb, zero));
+        checkBand("held", band, zero, true);
+        month();
+        check("the band still has taxable pay after the redraw", g.getEconomyManager().wageTaxUnder(band, live) > 0);
+        checkBand("held across the month", band, zero, true);
+        check("the same thumb still moves with no proposal", b.dragHeld(key, thumb, zero + PolicyBench.STEP_INCOME)
+                && b.stagedValues().isEmpty() && near(live.getWageOffset(band), original));
+        checkBand("held one step above zero", band, zero + PolicyBench.STEP_INCOME, true);
+        check("release stages the zero rate", b.dragHeld(key, thumb, zero) && b.releaseHeld(key, thumb, zero)
+                && near(b.stagedValues().getOrDefault(key, 0.0), zero) && near(live.getWageOffset(band), original));
+        checkBand("staged", band, zero, true);
+        b.apply(1);
+        check("Apply sets the band's rate", near(live.effectiveWageRate(band), 0) && b.stagedValues().isEmpty());
+        checkBand("applied", band, zero, true);
+        b.press(band.label());
+        var back = b.payerDial(key, true);
+        check("drag back out of the zero group with the estimate closed", b.dragHeld(key, back, original));
+        checkBand("held with the estimate closed", band, original, false);
+        check("release to restore the band", b.releaseHeld(key, back, original));
+        b.apply(1);
+        check("original offset restored", near(live.getWageOffset(band), original) && b.stagedValues().isEmpty());
+    }
+
+    static void checkBand(String when, WageBand band, double offset, boolean open) throws Exception {
+        TaxPolicy shown = policy().copy();
+        shown.setWageOffset(band, offset);
+        PolicyPreview.TaxTake take = PolicyPreview.taxTake(g, shown);
+        int paying = 0;
+        for (WageBand other : WageBand.values()) if (take.wage(other) >= .0005) paying++;
+        String where = "m" + g.getMonth() + " " + band.label() + " " + when;
+        String rate = Money.pct2(shown.effectiveWageRate(band)), amount = Money.money(take.wage(band));
+        RowView row = b.payerRows().stream().filter(r -> r.name().equals(band.label())).findFirst().orElse(null);
+        check(where + " shows " + rate + " and " + amount, row != null && row.open() == open
+                && row.rate().equals(rate) && row.figure().equals(amount), String.valueOf(row));
+        String count = paying + (paying == 1 ? " band" : " bands") + " with tax";
+        String none = (WageBand.values().length - paying) + " with no estimated tax";
+        List<String> words = b.words();
+        check(where + " counts " + count, words.contains("Estimated monthly tax at the rates shown · " + count)
+                && words.stream().filter(w -> w.endsWith(" with no estimated tax")).allMatch(none::equals),
+                words.stream().filter(w -> w.endsWith("with tax") || w.endsWith("no estimated tax")).toList().toString());
+        if (open) checkEffect(where, band.label() + "'s wage tax, a month", take.wage(band));
     }
 
     /** A new ledger month puts one open row into refunds and a different, held dial into zero payments. */

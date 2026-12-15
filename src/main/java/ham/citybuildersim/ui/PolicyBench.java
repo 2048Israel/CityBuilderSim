@@ -1141,6 +1141,15 @@ public final class PolicyBench {
         });
     }
 
+    /** Move the same pressed slider, without sending a release or redrawing the page. */
+    public boolean dragHeld(String key, Slider original, double thumb) throws Exception {
+        return FollowBench.fx(() -> {
+            if (original == null || original != payerDial(key) || !Kept.held(original)) return false;
+            original.setValue(thumb);
+            return Math.abs(original.getValue() - thumb) < 1e-9;
+        });
+    }
+
     public boolean releaseHeld(String key, Slider original, double thumb) throws Exception {
         return FollowBench.fx(() -> {
             boolean same = original != null && original == payerDial(key) && Kept.held(original)
