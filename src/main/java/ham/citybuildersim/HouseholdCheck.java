@@ -2036,10 +2036,10 @@ public class HouseholdCheck {
         for (Household c : new Household[]{young, old}) {
             c.disposable = FLATSHARE_RENT + FLATSHARE_BASKET - gap;
             c.afterFixed = c.disposable - FLATSHARE_RENT;
-            c.allocation = new Household.Allocation(1 / hh.getRowHouseholds(tier.ordinal()), 0, FLATSHARE_RENT, 0, 0, 0, 0, 0);
+            c.allocation = new Household.Allocation(1 / hh.getRowHouseholds(tier.ordinal()), 0, FLATSHARE_RENT, 0, 0, 0, 0, 0, 0);
         }
         retired.afterFixed = -FLATSHARE_RENT;
-        retired.allocation = new Household.Allocation(0, 0, FLATSHARE_RENT, 0, 0, 0, 0, 0);
+        retired.allocation = new Household.Allocation(0, 0, FLATSHARE_RENT, 0, 0, 0, 0, 0, 0);
         Household unaided = bal.cell(retired.shape(), tier);
         unaided.households = retired.households;
         unaided.afterFixed = retired.afterFixed;
@@ -2065,13 +2065,13 @@ public class HouseholdCheck {
         close("a tier reads the same sale, including a voucher paid since the last settlement",
                 HouseholdFlow.ofTier(hh, tier.ordinal()).out(HouseholdFlow.FOOD_AID), paid * young.households(), 1e-9);
         int row = tier.ordinal();
-        double expected = hh.getRowDisposable(row) + paid * young.households() - hh.getRowSpending(row)
-                - hh.getRowFuel(row) - hh.getRowFares(row) - hh.getRowHomeFuel(row) - hh.getRowParking(row) - hh.getRowPower(row);
+        double expected = old.households() * old.afterFixed() + young.households() * (young.afterFixed() + paid)
+                - hh.getRowShopping(row);
         assertTrue("the latest sale differs from the settled voucher and the footer has households",
                 hh.getRowFoodAssistance(row) == 0 && paid * young.households() > 0 && hh.getRowHouseholds(row) > 0);
         close("the row reads the aided sale before settlement", hh.getRowLeftOver(row), expected, 1e-9);
         close("the footer divides that balance by the tier's households", hh.getRowLeftOverPerHousehold(row),
-                expected / hh.getRowHouseholds(row), 1e-9);
+                expected / (young.households() + old.households()), 1e-9);
         close("the retired read their former tier's voucher on the pension slot's costs",
                 hh.cellStatement(town, retired.shape(), PayTier.SKILLED).left(),
                 hh.cellStatement(town, retired.shape(), tier).left() + retired.assistance(), 1e-9);
@@ -2131,7 +2131,7 @@ public class HouseholdCheck {
                     : onEi ? .021 : c == student ? .015 : c instanceof OwnerHousehold ? .006 : 0;
             double rent = .004 + board.out(c);
             c.settle(net + board.in(c), rent, .001, 0, .008, 0);
-            c.allocation = new Household.Allocation(share, 0, rent, 0, .001, 0, 0, 0);
+            c.allocation = new Household.Allocation(share, 0, rent, 0, .001, 0, 0, 0, 0);
             c.assistance = c.baskets() > 0 ? .004 : 0;
             c.investmentIncome = .002;
             c.depositIncome = .001;
@@ -2185,6 +2185,22 @@ public class HouseholdCheck {
         close("a save without detail still reads the paid bills and net credits", hh.statementFor(town, host).left(),
                 host.afterFixed() + .003 + host.assistance() - hh.shoppingPerHead(), 1e-12);
         bal.restoreAllocations(detail);
+        // A billed instalment is still a charge if the household cannot clear the principal.
+        host.studentDebt = .12;
+        host.settle(.093 + .009, .004, .001, 0, .008, 0);
+        double due = host.studentRepaid();
+        double charges = due + host.studentInterest() + host.minimumPaid();
+        host.allocation = new Household.Allocation(host.allocation.payShare(), 0, .004, 0, .001, 0, 0, 0, charges);
+        host.keepOwed(0, due);
+        HouseholdAccounts.Statement arrears = hh.statementFor(town, host);
+        assertTrue("the loan kept the unpaid principal", due > 0 && host.studentRepaid() == 0);
+        close("the statement keeps the instalment billed", arrears.payments(), charges, 1e-12);
+        close("the fee band still closes", HouseholdFlow.of(arrears, host.shape(), host.tier()).out(HouseholdFlow.FEES),
+                host.bills() - .004, 1e-12);
+        double total = -hh.getRowShopping(host.row());
+        for (Household c : bal.cells()) if (c.row() == host.row())
+            total += c.households() * (c.afterFixed() + c.assistance() + c.investmentIncome + c.depositIncome);
+        close("the tier includes premiums, board and each family's own bills", hh.getRowLeftOver(host.row()), total, 1e-10);
         close("the tier's flow includes the same board", HouseholdFlow.ofTier(hh, host.row()).out(HouseholdFlow.BOARD), .009, 1e-12);
     }
 }

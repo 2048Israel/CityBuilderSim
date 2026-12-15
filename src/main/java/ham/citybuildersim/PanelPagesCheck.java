@@ -2586,7 +2586,7 @@ public class PanelPagesCheck {
             double part = (double) line[1];
             if (part > 0 || (boolean) line[2]) out.addAll(List.of((String) line[0], b.costWords(Money.toDollars(part))));
         }
-        if (s.payments() > 0) out.addAll(List.of("Card and student loan payments", b.costWords(Money.toDollars(s.payments()))));
+        if (s.payments() > 0) out.addAll(List.of("Card and student loan charges", b.costWords(Money.toDollars(s.payments()))));
         if (s.ownership() > 0) out.addAll(List.of("Mortgage and other ownership costs", b.costWords(Money.toDollars(s.ownership()))));
         out.addAll(List.of(s.left() < 0 ? "Short by" : "Left over", bookDollars(s.left())));
         return out;
@@ -2747,7 +2747,7 @@ public class PanelPagesCheck {
                             want = Double.isNaN(months) ? "" : Double.isInfinite(months) ? "never short" : PanelBench.coverWords(months);
                         } else {
                             double value = Money.toDollars(worth ? HouseholdBooks.worthOf(bal, bal.cell(shape, tier, stage)) : s.left());
-                            want = Money.tightMoney(value);
+                            want = value != 0 && Math.abs(value) < .5 ? Money.unitPrice(value / 1000) : Money.tightMoney(value);
                             red = worth ? value < 0 : value <= -.005;
                             green = worth ? value > 0 : value >= .005;
                         }
@@ -2761,7 +2761,7 @@ public class PanelPagesCheck {
                     + (cover ? "" : "'s sign"), ok, wrong + " " + got.size() + " rows for " + expected.size());
         }
 
-        // The "every household" row foots each column as the model's tier row says (getRowLeftOver over getRowHouseholds, the tier's flow's left over), blank under a tier nobody earns in and in the cover view.
+        // The "every household" row foots each column as the model's tier row says (getRowLeftOver over the tier’s settled households, the tier's flow's left over), blank under a tier nobody earns in and in the cover view.
         StringBuilder footWrong = new StringBuilder();
         int noEarners = 0;
         for (int c = 0; foot != null && c < tiers.size(); c++) {
@@ -2769,18 +2769,18 @@ public class PanelPagesCheck {
             double homes = hh.getRowHouseholds(t);
             boolean earns = hh.wagePerEarner(families, PayTier.values()[t]) > 0;
             if (!earns) noEarners++;
-            String want = cover || homes < .5 || !earns ? "" : Money.tightMoney(Money.toDollars(hh.getRowLeftOver(t)) / homes);
+            String want = cover || homes < .5 || !earns ? "" : bookDollars(hh.getRowLeftOver(t) / hh.tierStatement(t).households());
             if (worth) {
                 double sum = 0, count = 0;
                 for (Household own : bal.cells()) if (own instanceof WorkingHousehold w && w.tier().ordinal() == t) {
                     count += w.households();
                     sum += w.households() * HouseholdBooks.worthOf(bal, w);
                 }
-                want = count > 0 ? dollars(sum / count) : "";
+                want = count > 0 ? bookDollars(sum / count) : "";
             }
             if (!want.equals(foot.cells().get(c))) footWrong.append(hh.getRowLabel(t)).append(" \"").append(foot.cells().get(c)).append("\" not \"").append(want).append("\"; ");
         }
-        check(form + ": the \"every household\" row, with its icon, " + (worth ? "shows mean net worth by household" : cover ? "says nothing in the cover view" : "foots each column as the model's tier row says (HouseholdAccounts.getRowLeftOver over getRowHouseholds, which the page reads as getRowLeftOverPerHousehold)")
+        check(form + ": the \"every household\" row, with its icon, " + (worth ? "shows mean net worth by household" : cover ? "says nothing in the cover view" : "foots each column as the model's tier row says (HouseholdAccounts.getRowLeftOver over the tier’s settled households, which the page reads as getRowLeftOverPerHousehold)")
                 + ", blank for empty tiers (tiers without earners: " + noEarners + " here)", foot != null && foot.icons().contains(Icons.POPULATION) && footWrong.length() == 0, footWrong.toString());
 
         // The retired, by the tier they retired from: cell(retiredShape, tier), the pension's month, with their count in the cell's tooltip.
@@ -2807,8 +2807,8 @@ public class PanelPagesCheck {
                 if (own != null && own.households() >= .5) {
                     double months = bal.monthsOfCover(families, hh, shape, tier);
                     String words = Double.isInfinite(months) ? "never short" : PanelBench.coverWords(months);
-                    want = worth ? dollars(HouseholdBooks.worthOf(bal, own))
-                            : cover ? (words == null ? "" : words) : dollars(hh.cellStatement(families, shape, tier).left());
+                    want = worth ? bookDollars(HouseholdBooks.worthOf(bal, own))
+                            : cover ? (words == null ? "" : words) : bookDollars(hh.cellStatement(families, shape, tier).left());
                     tip = PanelBench.people(own.households()) + " of them"
                             + (worth ? "\nNet worth per household" : cover ? "\nMonths of savings" : "\nLeft over per household");
                 }
@@ -3292,18 +3292,18 @@ public class PanelPagesCheck {
         Household own = bal.cell(shape, tier, stage);
         HouseholdAccounts.Statement s = g.getHouseholds().statementFor(g.getFamilies(), shape, tier, stage);
         List<String> words = b.dockWords();
-        String left = (s.left() >= HouseholdBooks.HALF_DOLLAR ? "+" : "") + dollars(s.left());
+        String left = (s.left() >= HouseholdBooks.HALF_DOLLAR ? "+" : "") + bookDollars(s.left());
         check("dock: the four tiles include the paid help once and value all holdings less both debts",
-                dollars(s.comesIn()).equals(after(words, "Comes in")) && dollars(s.goesOut()).equals(after(words, "Goes out"))
-                        && left.equals(after(words, "Left over")) && dollars(HouseholdBooks.worthOf(bal, own)).equals(after(words, "Net worth")),
+                bookDollars(s.comesIn()).equals(after(words, "Comes in")) && bookDollars(s.goesOut()).equals(after(words, "Goes out"))
+                        && left.equals(after(words, "Left over")) && bookDollars(HouseholdBooks.worthOf(bal, own)).equals(after(words, "Net worth")),
                 words.toString());
         check("dock: Food, What they have and Cards show the sale, holdings and credit, leaving the ledger on Every number",
                 words.containsAll(List.of("Food", "What they have", "Cards"))
-                        && dollars(own.assistance()).equals(after(words, "Food help paid"))
+                        && bookDollars(own.assistance()).equals(after(words, "Food help paid"))
                         && (own.assistance() <= 0 || words.contains("Food help"))
-                        && dollars(bal.sharesValue(own)).equals(after(words, "Shares"))
-                        && dollars(HouseholdBooks.paperAndAbroad(bal, own)).equals(after(words, "Bonds and money abroad"))
-                        && dollars(own.creditRoom(own.disposable())).equals(after(words, "Could still borrow"))
+                        && bookDollars(bal.sharesValue(own)).equals(after(words, "Shares"))
+                        && bookDollars(HouseholdBooks.paperAndAbroad(bal, own)).equals(after(words, "Bonds and money abroad"))
+                        && bookDollars(own.creditRoom(own.disposable())).equals(after(words, "Could still borrow"))
                         && !words.contains(PanelBench.wantedToSpend()) && !words.contains(PanelBench.worth()), words.toString());
         check("dock: one band for all fees and no more than two steps",
                 flowOf(key).nodes().stream().allMatch(n -> n.column() <= 2 && !HouseholdFlow.FEE_PARTS.contains(n.key()))
@@ -3320,25 +3320,25 @@ public class PanelPagesCheck {
         Household own = g.getHouseholdBalance().cell(shape, tier, stage);
         HouseholdAccounts.Statement s = hh.statementFor(g.getFamilies(), shape, tier, stage);
         List<String> words = b.dockWords();
-        check("dock: the basket is the basket: \"" + PanelBench.fullBasket() + "\" says Household.subsistence() (" + dollars(own.subsistence()) + "), and nothing says want() is a full basket",
-                dollars(own.subsistence()).equals(after(words, PanelBench.fullBasket())) && words.stream().noneMatch(x -> x.contains("A full basket would be")), words.toString());
-        check("dock: \"" + PanelBench.wantedToSpend() + "\" is want(), the basket and a share of income and wealth (" + dollars(own.want()) + "); \"" + PanelBench.plannedToSpend()
-                + "\" is planned(), what of it they could pay for (" + dollars(own.planned()) + ")",
-                dollars(own.want()).equals(after(words, PanelBench.wantedToSpend()))
-                        && dollars(own.planned()).equals(after(words, HouseholdBooks.planCapped(own) ? PanelBench.cappedPlan() : PanelBench.plannedToSpend())), words.toString());
-        check("dock: the shopping beside them is the statement's, a head's share of the city's (statementFor().shopping(), " + dollars(s.shopping()) + "), and a note in its column says it is the city's spending shared by head",
-                dollars(s.shopping()).equals(after(words, PanelBench.atTheShops())) && words.contains(PanelBench.planAndShops()), words.toString());
-        check("dock: the four figures on top are the model's: take-home (disposable(), " + dollars(own.disposable()) + "), left over (the statement's, " + dollars(s.left())
-                        + "), savings (" + dollars(own.savings()) + ") and owed on cards (debt(), " + dollars(own.debt()) + ")",
-                dollars(own.disposable()).equals(after(words, PanelBench.tile(0))) && dollars(s.left()).equals(after(words, PanelBench.tile(1)))
-                        && dollars(own.savings()).equals(after(words, PanelBench.tile(2))) && dollars(own.debt()).equals(after(words, PanelBench.tile(3))), words.toString());
+        check("dock: the basket is the basket: \"" + PanelBench.fullBasket() + "\" says Household.subsistence() (" + bookDollars(own.subsistence()) + "), and nothing says want() is a full basket",
+                bookDollars(own.subsistence()).equals(after(words, PanelBench.fullBasket())) && words.stream().noneMatch(x -> x.contains("A full basket would be")), words.toString());
+        check("dock: \"" + PanelBench.wantedToSpend() + "\" is want(), the basket and a share of income and wealth (" + bookDollars(own.want()) + "); \"" + PanelBench.plannedToSpend()
+                + "\" is planned(), what of it they could pay for (" + bookDollars(own.planned()) + ")",
+                bookDollars(own.want()).equals(after(words, PanelBench.wantedToSpend()))
+                        && bookDollars(own.planned()).equals(after(words, HouseholdBooks.planCapped(own) ? PanelBench.cappedPlan() : PanelBench.plannedToSpend())), words.toString());
+        check("dock: the shopping beside them is the statement's, a head's share of the city's (statementFor().shopping(), " + bookDollars(s.shopping()) + "), and a note in its column says it is the city's spending shared by head",
+                bookDollars(s.shopping()).equals(after(words, PanelBench.atTheShops())) && words.contains(PanelBench.planAndShops()), words.toString());
+        check("dock: the four figures on top are the model's: take-home (disposable(), " + bookDollars(own.disposable()) + "), left over (the statement's, " + bookDollars(s.left())
+                        + "), savings (" + bookDollars(own.savings()) + ") and owed on cards (debt(), " + bookDollars(own.debt()) + ")",
+                bookDollars(own.disposable()).equals(after(words, PanelBench.tile(0))) && bookDollars(s.left()).equals(after(words, PanelBench.tile(1)))
+                        && bookDollars(own.savings()).equals(after(words, PanelBench.tile(2))) && bookDollars(own.debt()).equals(after(words, PanelBench.tile(3))), words.toString());
         // REV-HHS1 2, 4 and 5: no figure the model does not keep, the sale's own record, and the shares' basis named.
         check("dock: no line nets what was put in and drawn out: no \"Added this month\" or \"Drawn this month\" (REV-HHS1 2)",
                 words.stream().noneMatch(x -> x.equals("Added this month") || x.equals("Drawn this month")), words.toString());
         // REV-HHS1-c 1a, restating REV-HHS1 2's "no Worth": the model keeps the sum, financialAssets(), and a player had the line.
         double worth = HouseholdBooks.worthOf(g.getHouseholdBalance(), own);
         check("dock: what one of them is worth is a line, \"" + PanelBench.worth() + "\", the books' (financialAssets() less the cards and the student loan, "
-                        + dollars(worth) + ") (REV-HHS1-c 1a)", dollars(worth).equals(after(words, PanelBench.worth())), words.toString());
+                        + bookDollars(worth) + ") (REV-HHS1-c 1a)", bookDollars(worth).equals(after(words, PanelBench.worth())), words.toString());
         if (own.groceriesNeed() > 0) {
             String got = String.format(java.util.Locale.ROOT, "%.2f of %.2f", own.groceriesGot(), own.groceriesNeed());
             check("dock: \"" + PanelBench.basketsGot() + "\" is the sale's record, groceriesGot() of groceriesNeed() (" + got + ") (REV-HHS1 4)",
@@ -3346,8 +3346,8 @@ public class PanelPagesCheck {
         }
         check("dock: no note says nothing funds a plan below the want, or that the basket was not bought (REV-HHS1 4)",
                 words.stream().noneMatch(x -> x.contains("Nothing funds") || x.contains("not bought")), words.toString());
-        check("dock: the shares name their basis once, with its figure: \"" + PanelBench.ofTakeHome() + "\" " + dollars(s.takeHome())
-                + ", the statement's take-home, Statement.takeHome() (REV-HHS1 5; delta 2's 1)", dollars(s.takeHome()).equals(after(words, PanelBench.ofTakeHome())), words.toString());
+        check("dock: the shares name their basis once, with its figure: \"" + PanelBench.ofTakeHome() + "\" " + bookDollars(s.takeHome())
+                + ", the statement's take-home, Statement.takeHome() (REV-HHS1 5; delta 2's 1)", bookDollars(s.takeHome()).equals(after(words, PanelBench.ofTakeHome())), words.toString());
         // The getters the screen prints through (REV-HHS1 delta 2's 1), held to what they stand for.
         double rowTax = hh.getRowTax(tier.ordinal()), rowCont = hh.getRowContributions(tier.ordinal());
         double wageTax = hh.wageTaxOf(s, tier), contributions = hh.contributionsOf(s, tier);
@@ -3414,7 +3414,7 @@ public class PanelPagesCheck {
         f.element(hh, "rowTuition", t, 0);
         double rent = Math.max(.02, own.disposable() + own.investmentIncome + own.depositIncome + own.assistance() + .02);
         Household.Allocation a = new Household.Allocation(own.allocation.payShare(), own.allocation.ei(), rent,
-                .08, .02, parking ? .02 : 0, .02, 0);
+                .08, .02, parking ? .02 : 0, .02, 0, own.studentRepaid() + own.studentInterest() + own.minimumPaid());
         f.field(own, "allocation", a);
         f.field(own, "afterFixed", own.disposable() - rent - a.sharedFees() - a.account() - a.parking() - a.power()
                 - own.interest() - own.studentRepaid() - own.studentInterest() - own.minimumPaid());
@@ -3751,6 +3751,9 @@ public class PanelPagesCheck {
             // a final payment can be swept under Nothing this month.
             f.field(own, "afterFixed", own.afterFixed() + own.studentRepaid() - .00025446);
             f.field(own, "studentRepaid", .00025446);
+            Household.Allocation was = own.allocation;
+            f.field(own, "allocation", new Household.Allocation(was.payShare(), was.ei(), was.rent(), was.sharedFees(), was.account(),
+                    was.parking(), was.power(), was.ownership(), own.studentRepaid() + own.studentInterest() + own.minimumPaid()));
             f.field(own, "dividends", .00013831);
             f.field(own, "foreignInterest", .000002);
             b.redraw();

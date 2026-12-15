@@ -5521,13 +5521,18 @@ public class SaveFileCheck {
                 payer.allocation.parking());
         FamilyStructure shape = FamilyStructure.values()[0];
         PayTier pay = PayTier.values()[tier];
-        double withLine = loaded.tierStatement(tier).fees();
-        double projected = loaded.feePartsFor(shape, pay).total();
+        double settled = loaded.tierStatement(tier).fees();
+        double withLine = loaded.getRowParking(tier);
+        loaded.setStatementLedgers(null); // quote a household without a settled ledger
+        double projected = loaded.statementFor(back.getFamilies(), shape, pay).fees();
         loaded.setTypedParking(r -> 0);
-        double without = loaded.tierStatement(tier).fees();
-        same("(b) ...the loaded statement's fees carry the parking line, the row's bills over its households",
+        double without = loaded.getRowParking(tier);
+        double noParking = loaded.statementFor(back.getFamilies(), shape, pay).fees();
+        loaded.setStatementLedgers(back.getHouseholdBalance());
+        same("(b) nor can it rewrite the whole tier's settled fees", loaded.tierStatement(tier).fees(), settled);
+        same("(b) ...the loaded row carries the parking line, the row's bills over its households",
                 (withLine - without) / loaded.getRowHouseholds(tier), line[tier]);
-        same("(b) ...as does a projection for a household at that tier", projected - loaded.feePartsFor(shape, pay).total(), line[tier]);
+        same("(b) ...as does a projection for a household at that tier", projected - noParking, line[tier]);
         assertTrue("(b) ...a line that is not nothing (" + line[tier] + ")", withLine - without > 0);
         same("(b) changing the quote cannot rewrite that family's settled bill",
                 loaded.statementFor(back.getFamilies(), cell).feeParts().parking(), payer.allocation.parking());

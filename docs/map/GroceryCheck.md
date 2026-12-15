@@ -1,4 +1,4 @@
-# GroceryCheck.java - 490 lines · 10 methods · 0 constants · harnesses
+# GroceryCheck.java - 492 lines · 10 methods · 0 constants · harnesses
 
 `ham/citybuildersim/GroceryCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -70,7 +70,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 51 | 440 | **type** `public class GroceryCheck` | Groceries at a price, the shelf cleared stickily, and food assistance (0.7.43): the households' demand curve, the clearing price, who is handed the baskets a shortage leaves, the shelf's step toward its target, and th... |
+| 51 | 442 | **type** `public class GroceryCheck` | Groceries at a price, the shelf cleared stickily, and food assistance (0.7.43): the households' demand curve, the clearing price, who is handed the baskets a shortage leaves, the shelf's step toward its target, and th... |
 | 57 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 62 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 69 | 8 | `static Household cell(HouseholdBalance hb, FamilyStructure shape, PayTier tier, double households, double foodMoney)` | A bench of the household ledger: one cell of each kind the sections need, by hand. |
@@ -78,12 +78,12 @@
 | 231 | 10 | `static double aidedWithIncome(double pSat, double floor)` | A household whose investment income lifts its means past twice its baskets holds no voucher. |
 | 243 | 10 | `static double aidedWithACoupon(double pSat, double floor)` | ...and one that had the same income in one month only - a coupon - which the year's average holds a twelfth of: still a voucher. |
 
-### 9. IN A CITY: THE TREASURY PAYS, TO THE CENT (lines 254-490)
+### 9. IN A CITY: THE TREASURY PAYS, TO THE CENT (lines 254-492)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 267 | 23 | `static Game founding(Path root, String label)` |  |
 | 292 | 9 | `static boolean underTheCap(Game g, double share)` | Whether somebody's voucher at this dial is above nothing and under what their baskets cost at the last sale - the voucher's cap (0.7.62). |
-| 302 | 183 | `static void inACity(Path root)` |  |
-| 486 | 4 | `static Household byKey(HouseholdBalance hb, String key)` |  |
+| 302 | 185 | `static void inACity(Path root)` |  |
+| 488 | 4 | `static Household byKey(HouseholdBalance hb, String key)` |  |
 

@@ -1279,10 +1279,10 @@ public abstract class Household {
     /** Details of the last settlement that the next census and lease book cannot reproduce.
      * Pay share is the fraction of the tier's payslip allocated to one household. The rest are money. */
     public record Allocation(double payShare, double ei, double rent, double sharedFees, double account,
-                             double parking, double power, double ownership) {
+                             double parking, double power, double ownership, double loanCharges) {
         Allocation scaled(double factor) {
             return new Allocation(payShare, ei * factor, rent * factor, sharedFees * factor, account * factor,
-                    parking * factor, power * factor, ownership * factor);
+                    parking * factor, power * factor, ownership * factor, loanCharges * factor);
         }
     }
     Allocation allocation;

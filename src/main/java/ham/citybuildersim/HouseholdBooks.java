@@ -58,7 +58,7 @@ public final class HouseholdBooks {
                 worthOf(bal, ledger), Math.max(0, -s.left()), cover);
     }
 
-    /** The former tier's pension estimate or an outside ledger against a full basket. The ratios
+    /** The pensioner's ledger against estimated shopping or an outside ledger against a full basket. The ratios
      * still describe the actual ledger and its plan, separately from that estimate. */
     public static HouseholdBooks outside(HouseholdBalance bal, HouseholdAccounts hh, FamilyModel families, Household ledger) {
         double left = hh.statementFor(families, ledger).left();

@@ -44,7 +44,7 @@
 | 18 | 151 | **type** `public final class HouseholdBooks` | The figures a household's books draw on People's Household money (HHS1), docked beside the panel and in Wide: the shares of take-home, the months owed, the ledger's gap from the month derived from the tier's totals, a... |
 | 36 | 15 | `private HouseholdBooks(Household ledger, boolean family, double income, double tax, double takeHome, double bills, double fees,...` |  |
 | 56 | 4 | `public static HouseholdBooks of(HouseholdBalance bal, HouseholdAccounts.Statement s, Household ledger, double cover)` | A family's books: the month is its statement (income, tax, rent, fees, shopping, left), the ledger its cell's, `cover` the model's months of cover for the cell (HouseholdBalance.monthsOfCover(), the matrix's own), the... |
-| 63 | 5 | `public static HouseholdBooks outside(HouseholdBalance bal, HouseholdAccounts hh, FamilyModel families, Household ledger)` | The former tier's pension estimate or an outside ledger against a full basket. |
+| 63 | 5 | `public static HouseholdBooks outside(HouseholdBalance bal, HouseholdAccounts hh, FamilyModel families, Household ledger)` | The pensioner's ledger against estimated shopping or an outside ledger against a full basket. |
 | 70 | 3 | `public static double worthOf(HouseholdBalance bal, Household c)` | What one of them is worth with every debt off: financialAssets() less the cards (debt()) and the student loan (studentDebt()). |
 | 75 | 3 | `public static double paperAndAbroad(HouseholdBalance bal, Household cell)` | The other financial holdings at the same marks as financialAssets(). |
 | 80 | 1 | `public static double basketsShare(Household c)` | Share of the baskets needed at the last sale that the household got. |

@@ -4582,7 +4582,7 @@ final class PeopleScreen {
                 ? HouseholdBooks.of(bal, st, ledger, payTier != null && !cell.shape().isRetired()
                         ? bal.monthsOfCover(families, hh, cell.shape(), payTier, cell.stage()) : Double.NaN)
                 : HouseholdBooks.outside(bal, hh, families, ledger);
-        // Where the ledger and the month derived from the tier's totals disagree, said so in the head under the who-line (REV-HHS1 delta 2's 3).
+        // Board on top of the payslip, explained in the head under the who-line (REV-HHS1 delta 2's 3).
         final String gap = statementView && cell != null && ledger.households() >= .5 ? gapWords(books) : null;
         // The switch of the month's two halves stands in the head, on the title's line (REV-HHS1-c 2: a row of its own took 30 px of the frame).
         card.getChildren().add(Kept.scope("head", () -> dockHead(name, line,
@@ -4619,7 +4619,7 @@ final class PeopleScreen {
             double shopping = Double.NaN;
             if (cell != null) {
                 shopping = toDollars(st.shopping());
-                ratio = ratioRows(books, "Rent takes", SHOPPING_TAKES);
+                ratio = ratioRows(books, st.basis() == HouseholdAccounts.Basis.UNSPLIT ? "The bills take" : "Rent takes", SHOPPING_TAKES);
             } else {
                 // The month's bills are Household.bills(), the model's (REV-HHS1 2); what is left after the plan is no figure it keeps, so
                 // the shares have no "They keep" here.
@@ -4773,22 +4773,22 @@ final class PeopleScreen {
             food.getChildren().add(Kept.scope("no sale", () -> dockNote("No baskets recorded", room)));
         }
         cardLine(food, "Food help paid", bookMoney(toDollars(c.assistance())), null, room);
-        cardLine(food, "A full month costs", tightMoney(toDollars(c.subsistence())), null, room);
+        cardLine(food, "A full month costs", bookMoney(toDollars(c.subsistence())), null, room);
 
         VBox assets = monthCard("What they have", width);
         cardLine(assets, "Savings", bookMoney(toDollars(c.savings())), null, room);
         Kept.tip(assets, "Savings and holdings at the end of the month." + theftNote(), 310);
-        cardLine(assets, "Shares", tightMoney(toDollars(bal.sharesValue(c))), null, room);
-        cardLine(assets, "Bonds and money abroad", tightMoney(toDollars(HouseholdBooks.paperAndAbroad(bal, c))), null, room);
+        cardLine(assets, "Shares", bookMoney(toDollars(bal.sharesValue(c))), null, room);
+        cardLine(assets, "Bonds and money abroad", bookMoney(toDollars(HouseholdBooks.paperAndAbroad(bal, c))), null, room);
         cardLine(assets, "Card debt", costMoney(toDollars(c.debt())), c.debt() > 0 ? Palette.BAD : null, room);
         if (c.studentDebt() > 0) cardLine(assets, "Student debt", costMoney(toDollars(c.studentDebt())), Palette.BAD, room);
         assets.getChildren().add(Kept.scope("net", () -> dockRow(totalRow("Net worth", "Net worth",
-                tightMoney(toDollars(worth)), worth < 0 ? Palette.BAD : null, toDollars(worth)), room)));
+                bookMoney(toDollars(worth)), worth < 0 ? Palette.BAD : null, toDollars(worth)), room)));
 
         VBox cards = monthCard("Cards", width);
         cardLine(cards, "With card debt", pct(c.revolving()), null, room);
         cardLine(cards, "Behind on payments", pct(c.lateShare()), null, room);
-        cardLine(cards, "Could still borrow", tightMoney(toDollars(c.creditRoom(c.disposable()))), null, room);
+        cardLine(cards, "Could still borrow", bookMoney(toDollars(c.creditRoom(c.disposable()))), null, room);
         return Kept.row(DOCK_COLUMN_GAP, food, assets, cards);
     }
 
@@ -5798,7 +5798,7 @@ final class PeopleScreen {
     private Label worthCell(double worth, String key, String tip) {
         if (Double.isNaN(worth)) return matrixCell(null, 0, null, null, false, "");
         double dollars = toDollars(worth);
-        return matrixCell(tightMoney(dollars), worthShade(dollars), key, tip, false, "");
+        return matrixCell(bookMoney(dollars), worthShade(dollars), key, tip, false, "");
     }
 
     /** The cover scale: where `months` of cover stands, 0 months the deepest red, a year of it COVER_YEAR_SHADE, never short (infinity) +1. */
@@ -6161,7 +6161,7 @@ final class PeopleScreen {
             return matrixCell(words, coverShade(months), key, tip, NEVER_SHORT.equals(words), "");
         }
         double left = toDollars(s.left());
-        return matrixCell(tightMoney(left), leftOverShade(left, toDollars(s.income())), key, tip, false, "");
+        return matrixCell(bookMoney(left), leftOverShade(left, toDollars(s.income())), key, tip, false, "");
     }
 
     /** A retired cell: what the pension leaves one household that retired from this tier (or its months of cover); blank where none did. */
@@ -6180,7 +6180,7 @@ final class PeopleScreen {
             return matrixCell(words, coverShade(months), key, tip, NEVER_SHORT.equals(words), "");
         }
         double left = toDollars(s.left());
-        return matrixCell(tightMoney(left), leftOverShade(left, toDollars(s.income())), key, tip, false, "");
+        return matrixCell(bookMoney(left), leftOverShade(left, toDollars(s.income())), key, tip, false, "");
     }
 
     /**
@@ -6195,7 +6195,7 @@ final class PeopleScreen {
         // A tier nobody earns in (its column is there for the retired) has no household to foot: blank, as its head says "no earners", never "$0".
         if (COVER_VIEW.equals(matrixView) || homes < .5 || hh.wagePerEarner(families, PayTier.values()[tierIndex]) <= 0) return matrixCell(null, 0, null, null, false, "");
         double left = toDollars(hh.getRowLeftOverPerHousehold(tierIndex));
-        return matrixCell(tightMoney(left), leftOverShade(left, toDollars(hh.getRowWages(tierIndex)) / homes), null,
+        return matrixCell(bookMoney(left), leftOverShade(left, toDollars(hh.getRowWages(tierIndex)) / homes), null,
                 hh.getRowLabel(tierIndex) + ": every household of the tier",
                 false, bal.isGoingShort(tierIndex) ? " -fx-border-color: " + Palette.ALERT_EDGE + "; -fx-border-width: 0 0 2 0;" : "");
     }
@@ -6257,7 +6257,7 @@ final class PeopleScreen {
         Label many = Kept.label(ofThem(own.households()));
         many.setStyle(Palette.words(Palette.SIZE_LABEL, ink));
         many.setMinWidth(Region.USE_PREF_SIZE);
-        Label figure = Kept.label(cover ? coverWords(months) : tightMoney(shown));
+        Label figure = Kept.label(cover ? coverWords(months) : bookMoney(shown));
         figure.setStyle(Palette.figure(Palette.SIZE_LABEL, ink));
         figure.setMinWidth(Region.USE_PREF_SIZE);
 
@@ -6565,7 +6565,7 @@ final class PeopleScreen {
     /** How wide the flow bar is: the books' inside, less their padding. */
     double booksBar() { return narrow() ? PanelPieces.CARD_WIDE : STATEMENT - 28; }
 
-    /** The books show positive amounts below the whole-dollar cut at the price formatter's precision.
+    /** The books show amounts below the whole-dollar cut at the price formatter's precision.
      * Only zero belongs under Nothing this month. Arguments here and in BookRow are dollars. */
     static String bookMoney(double dollars) {
         return dollars != 0 && Math.abs(dollars) < .5 ? Money.unitPrice(dollars / 1000) : tightMoney(dollars);
@@ -7144,31 +7144,14 @@ final class PeopleScreen {
             addMonth(panel, cellKey, bal, own, tier, s, booksBar(), false);
         }
 
-        /*
-         * ...AND THE HOUSEHOLD'S OWN BOOKS, which are its own since 2026-09-10.
-         * Everything above is a flow the accounts derive; everything below is
-         * the cell's own ledger, written by the month as it happened.
-         */
+        // The statement estimates shopping. The ledger below gives the actual plan and its funding.
         if (statementView && own.households() >= .5) {
-            /*
-             * AND WHERE THE TWO DISAGREE, SAY SO. The month above is DERIVED -
-             * a wage per earner off the tier's totals, a rent per door, a
-             * basket per head. The ledger below was WRITTEN, by the month, as
-             * it happened. On most cells the two land within a rounding of each
-             * other and on some they do not, and a panel that quietly showed a
-             * derived month above a written position would be inventing a
-             * household that is the top half of one and the bottom half of
-             * another.
-             *
-             * The house rule, from the reporting audit: a breakdown that
-             * silently absorbs its own gap is worse than no breakdown.
-             */
             HouseholdBooks books = HouseholdBooks.of(bal, s, own, bal.monthsOfCover(families, hh, shape, tier, stage));
             String gapNote = gapWords(books);
             if (gapNote != null) panel.getChildren().add(note(gapNote));
             panel.getChildren().add(Kept.scope("basket", () -> basketBlock(own, toDollars(s.shopping()))));
             Kept.scope("position", () -> positionBlock(panel, bal, own, books));
-            Kept.scope("ratio", () -> ratioBlock(panel, books, "Rent takes", SHOPPING_TAKES));
+            Kept.scope("ratio", () -> ratioBlock(panel, books, s.basis() == HouseholdAccounts.Basis.UNSPLIT ? "The bills take" : "Rent takes", SHOPPING_TAKES));
         }
 
         VBox holder = Kept.column(0, panel);
@@ -7267,7 +7250,7 @@ final class PeopleScreen {
         charge(costs, tier ? "Lamp oil and coal for the homes" : "Lamp oil and coal for the home", fee.homeFuel(), null);
         charge(costs, "Parking bays they lease", fee.parking(), null);
         charge(costs, tier ? "Power for the homes" : "Power for the home", fee.power(), null);
-        charge(costs, "Card and student loan payments", s.payments(), null);
+        charge(costs, "Card and student loan charges", s.payments(), null);
         charge(costs, "Mortgage and other ownership costs", s.ownership(), null);
         leftLine(costs, s);
     }
@@ -7421,11 +7404,19 @@ final class PeopleScreen {
         String name = hh.getRowLabel(row).toLowerCase();
         incomeLines(panel, s, null, name, false);
         incomeLines(panel, s, null, name, true);
-        charge(panel, "Wage tax", hh.getRowTax(row), Palette.WARN);
-        charge(panel, "Pension contributions", hh.getRowContributions(row), Palette.WARN);
-        charge(panel, "EI premiums", hh.getRowEiPremiums(row), Palette.WARN);
-        charge(panel, "Health premiums", hh.getRowHealthPremiums(row), Palette.WARN);
-        panel.getChildren().add(statementTotal("Available", tightMoney(toDollars(HouseholdBooks.tierTakeHome(hh, row))), null));
+        if (s.basis() == HouseholdAccounts.Basis.UNSPLIT) {
+            panel.getChildren().add(note("This save has net income and total bills. The next month will show the breakdown."));
+            costs.getChildren().add(panelBlockHead("What the month costs"));
+            costs.getChildren().add(statementLine("Fixed bills", costMoney(toDollars(s.fixed()))));
+            costs.getChildren().add(statementLine("The shopping basket", costMoney(toDollars(s.shopping()))));
+            leftLine(costs, s);
+            return;
+        }
+        charge(panel, "Wage tax", s.deductions().wageTax(), Palette.WARN);
+        charge(panel, "Pension contributions", s.deductions().contributions(), Palette.WARN);
+        charge(panel, "EI premiums", s.deductions().ei(), Palette.WARN);
+        charge(panel, "Health premiums", s.deductions().health(), Palette.WARN);
+        panel.getChildren().add(statementTotal("Available", bookMoney(toDollars(HouseholdBooks.tierTakeHome(hh, row))), null));
         costLines(costs, s);
     }
 

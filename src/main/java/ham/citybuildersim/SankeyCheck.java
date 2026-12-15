@@ -575,19 +575,23 @@ public class SankeyCheck {
             String shop = HouseholdFlow.month(f).node(HouseholdFlow.SHOP).note();
             if (!shop.contains("tier's total") || !shop.contains("share of planned spending") || shop.contains("per person"))
                 t.note(t.tierLeft, m + ": shopping basis " + shop);
-            HouseholdBalance.BoardStrike board = g.getSectors().realEstate().housingMarket().boardStruck();
-            double transfers = 0;
-            for (Household c : g.getHouseholdBalance().cells()) if (c.row() == row && c.households() > 0)
-                transfers += board.received().getOrDefault(c.key(), 0.0) - board.billed().getOrDefault(c.key(), 0.0)
-                        + c.households() * (c.investmentIncome + c.depositIncome);
-            double want = hh.getRowDisposable(row) + transfers + g.getHouseholdBalance().foodAssistanceByRow()[row] - hh.getRowSpending(row)
-                    - hh.getRowFuel(row) - hh.getRowFares(row) - hh.getRowHomeFuel(row) - hh.getRowParking(row)
-                    - hh.getRowPower(row);   // PW8 2026-12-08: the homes' power is a charge on the row's statement
+            double want = -hh.getRowShopping(row), interest = 0, account = 0, parking = 0, loans = 0, ownership = 0;
+            for (Household c : g.getHouseholdBalance().cells()) if (c.row() == row && c.households() > 0) {
+                double n = c.households();
+                want += n * (c.afterFixed() + c.assistance() + c.investmentIncome + c.depositIncome);
+                interest += n * c.interest();
+                account += n * c.allocation.account();
+                parking += n * c.allocation.parking();
+                loans += n * c.allocation.loanCharges();
+                ownership += n * c.allocation.ownership();
+            }
             if (Math.abs(HouseholdFlow.left(f) - want) > CENT) t.note(t.tierLeft, m + ": flow " + HouseholdFlow.left(f) + " vs rows " + want);
             if (Math.abs(hh.getRowLeftOver(row) - want) > CENT) t.note(t.tierLeft, m + ": getRowLeftOver() " + hh.getRowLeftOver(row) + " vs rows " + want);
-            double[] parts = { hh.getRowFuel(row), hh.getRowFares(row), hh.getRowHealthcare(row) + hh.getRowTuition(row), hh.getRowAccountFees(row),
-                    hh.getRowInterest(row), hh.getRowHomeFuel(row), hh.getRowParking(row), hh.getRowPower(row) };   // PW8: the power, the eighth part
-            double drawn = 0;
+            double[] parts = { hh.getRowFuel(row), hh.getRowFares(row), hh.getRowHealthcare(row) + hh.getRowTuition(row), account,
+                    interest, hh.getRowHomeFuel(row), parking, hh.getRowPower(row) };   // PW8: the power, the eighth part
+            double drawn = f.in(HouseholdFlow.PAYMENTS) + f.in(HouseholdFlow.OWNERSHIP);
+            if (Math.abs(f.in(HouseholdFlow.PAYMENTS) - loans) > CENT || Math.abs(f.in(HouseholdFlow.OWNERSHIP) - ownership) > CENT)
+                t.note(t.tierFees, m + ": missing loan or ownership charge");
             for (int i = 0; i < parts.length; i++) {
                 String key = HouseholdFlow.FEE_PARTS.get(i);
                 drawn += f.in(key);

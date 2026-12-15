@@ -36,9 +36,8 @@ public final class HouseholdFlow {
     /** The doors the flow's nodes carry: the tax to the city's budget, the rent to the homes (the screen says where each goes). */
     public static final String TAX_DOOR = "Taxes", HOMES_DOOR = "Homes";
     /**
-     * The short band's words: short enough to stand whole in the first column's label room at the panel's width (PanelPagesCheck 12). What the
-     * band is and no more: the month's costs past what came in (REV-HHS1 3). It said "savings or loans", which the statement cannot know: it is
-     * derived from the tier's totals, its shopping a head's share of the city's, and what funded a household is its ledger's, not this band's.
+     * Shopping is an estimate. A shortfall says how far the cost exceeds receipts.
+     * The actual draw from savings or credit is a separate entry in Every number (REV-HHS1 3).
      */
     static final String SHORT_WORDS = "Cost more than came in";
 
@@ -69,7 +68,6 @@ public final class HouseholdFlow {
 
     /** The complete flow, including for a ledger that budgets against a full basket. */
     public static Sankey of(HouseholdAccounts.Statement s, FamilyStructure shape, PayTier tier) {
-        boolean whole = s.basis() == HouseholdAccounts.Basis.TIER;
         boolean basket = s.basis() == HouseholdAccounts.Basis.BASKET;
         boolean fixed = basket || s.basis() == HouseholdAccounts.Basis.UNSPLIT;
         Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY).style(Sankey.Style.PANEL.withHeads(HEADS));
@@ -87,11 +85,9 @@ public final class HouseholdFlow {
             b.flow(r.key(), TAKE_HOME, wage ? r.amount() - s.tax() : r.amount());
             if (r.supplement() && r.amount() > 0) b.relabel(TAKE_HOME, "Available", "take-home plus other receipts");
         }
-        String shopping = switch (s.basis()) {
-            case HOUSEHOLD, UNSPLIT -> "Estimated at the city's spending per person at the previous sale.";
-            case TIER -> "The tier's total purchases, allocated by its share of planned spending.";
-            case BASKET -> "The cost of a full basket for this household.";
-        };
+        String shopping = basket ? "The cost of a full basket for this household."
+                : shape == null ? "The tier's total purchases, allocated by its share of planned spending."
+                : "Estimated at the city's spending per person at the previous sale.";
         b.node(RENT, fixed ? "Fixed bills" : s.boardPaid() > 0 ? "Rent and board" : "Rent", 2, "BUILDING",
                 Sankey.Icon.HOUSEHOLDS, fixed ? null : HOMES_DOOR, false, fixed ? "All fixed charges before shopping" : null);
         b.node(SHOP, basket ? "Full basket" : "Shopping", 2, "PEOPLE", Sankey.Icon.GOOD, null, false, shopping);
@@ -105,7 +101,7 @@ public final class HouseholdFlow {
         if (b.out(SHORT) > 0) b.relabel(TAKE_HOME, COST_WORDS, "including the shortfall");
         HouseholdAccounts.FeeParts f = s.feeParts();
         parts(b, f.fuel(), f.fares(), f.careAndSchool(), f.bankFees(), f.interest(), f.homeFuel(), f.parking(), f.power());
-        b.node(PAYMENTS, "Loan payments", 3, "MONEY", Sankey.Icon.COIN, null, false, "Card minimum principal and student loan payments");
+        b.node(PAYMENTS, "Loan charges", 3, "MONEY", Sankey.Icon.COIN, null, false, "Card minimum principal paid and the student instalment billed");
         b.flow(FEES, PAYMENTS, s.payments());
         b.node(OWNERSHIP, "Home ownership", 3, "BUILDING", Sankey.Icon.HOUSEHOLDS, null, false, "Mortgage and other costs of owning a home");
         b.flow(FEES, OWNERSHIP, s.ownership());

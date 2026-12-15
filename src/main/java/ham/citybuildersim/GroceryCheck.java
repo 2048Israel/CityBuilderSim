@@ -368,6 +368,8 @@ public class GroceryCheck {
                         throw new AssertionError("month " + with.getMonth() + " " + c.key() + " cover " + actual + " vs " + cover);
                     worstBooks = Math.max(worstBooks, Math.abs(s.fixed() - c.bills())
                             + Math.abs(s.takeHome() + hb.settledBoard().in(c) - c.disposable()));
+                    if (family) worstBooks = Math.max(worstBooks, Math.abs(s.rent() + s.feeParts().total()
+                            + s.payments() + s.ownership() - c.bills()));
                     Sankey flow = HouseholdFlow.of(s, c.shape(), c.tier());
                     worstBooks = Math.max(worstBooks, Math.abs(s.left() - want) + Math.abs(HouseholdFlow.left(flow) - want)
                             + Math.abs(flow.out(HouseholdFlow.FOOD_AID) - c.assistance()));

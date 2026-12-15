@@ -1792,7 +1792,10 @@ public class HouseholdBalance {
             // ...its hole past its shopping only (REV-HL2 r3): the shops go unpaid first, then the mortgage, the first of the priority debts.
             if (ownerDue > 0) payOwnerBills(c, ownerLines, ownerDue, spentPer);
             c.accountFee = accountDue;
-            c.allocation = new Household.Allocation(payShare[i], ei[i], rentDue, feesPer[i], accountDue, parkingDue, powerDue, ownerDue);
+            // Capture the instalment charged here. keepOwed can return unpaid principal to the loan
+            // below, reducing studentRepaid without reducing the bill that came off afterFixed.
+            c.allocation = new Household.Allocation(payShare[i], ei[i], rentDue, feesPer[i], accountDue, parkingDue,
+                    powerDue, ownerDue, c.minimumPaid() + c.studentRepaid() + c.studentInterest());
             // HL1 (2026-11-11): the bills a household could not fund (the sellers booked them in full), and what this cell was handed of the rows' totals.
             // ...less what of it stays owed, the card's interest and the student instalment (REV-HL2 r2): no seller's sale went unpaid, and
             // spreadUnfunded() takes both off the cell's unfunded (REV-HL2 r3), owed and not gone without, so the eviction and isCutOff() read the rest.
@@ -6308,7 +6311,8 @@ public class HouseholdBalance {
             double account = accountFeeFor(c, c.households), parking = parkingBill(c), power = powerBill(c);
             c.restrike(disposablePer[i] + boarded.in(c), rent, feesPer[i] + account + parking + power,
                     foodPricePerHead, riskFreeAnnual);
-            c.allocation = new Household.Allocation(payShare[i], ei[i], rent, feesPer[i], account, parking, power, 0);
+            c.allocation = new Household.Allocation(payShare[i], ei[i], rent, feesPer[i], account, parking, power, 0,
+                    c.minimumPrincipal() + c.studentRepaid() + c.studentInterest());
             c.voucher = foodAssistanceFor(c, foodPricePerHead);
             plannedSpend += c.plan(localPerUsd, paperRatio, spendFactor, bondRatio) * c.households;
         }
