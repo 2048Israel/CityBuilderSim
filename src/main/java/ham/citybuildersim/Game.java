@@ -1685,7 +1685,7 @@ public class Game {
             return MoneyText.text("the " + piece.getName().toLowerCase(Locale.ROOT) + " cannot be priced");
         }
         double short_ = quoted - payer.getCash();
-        if (short_ > SHORTFALL_DUST * Math.max(1, quoted) && !payer.canBorrow(short_)) {
+        if (needsInvoiceFunding(quoted, short_) && !payer.canBorrow(short_)) {
             MoneyText.Writer w = new MoneyText.Writer();
             return w.keep(payer == government
                     ? "the treasury holds " + w.amount(payer.getCash()) + " and the fitting costs " + w.price(quoted)
@@ -1701,7 +1701,7 @@ public class Game {
         }
         double total = (goods + work) / (1 - buildersSalesRate());
         double over = total - payer.getCash();
-        boolean fundsShortfall = over > SHORTFALL_DUST * Math.max(1, total);
+        boolean fundsShortfall = needsInvoiceFunding(total, over);
         if (fundsShortfall) payer.borrow(over, month);
         if (payer == government) {
             // The city's own money goes out through its journal, as the player's buildings do (processBuildOrder()): a capital line.
@@ -2571,9 +2571,10 @@ public class Game {
                     100 * valueMove(rateBeforeReprice, foreign.getRate())));
             worldRiskOffStarted = false;
         }
-        // ...and the money that ran home in it (XR4): the hot money that left and the carry that was repaid, this month's, while the risk-off is felt (the figures are in thousands, so a cent is 1e-5).
+        // ...and the money that ran home in it (XR4): the hot money that left and the carry that was repaid, above a founding cent in today's money.
         double ranHome = hotMoney.getRiskOffDeparted(), repaid = hotMoney.getCarryRiskRepaid();
-        if ((ranHome > 1e-5 || repaid > 1e-5) && worldRiskOffLevel() >= CapitalFlows.RISK_OFF_FELT) {
+        double foundingCent = denomination.money(1e-5);
+        if ((ranHome > foundingCent || repaid > foundingCent) && worldRiskOffLevel() >= CapitalFlows.RISK_OFF_FELT) {
             GameLog.note(String.format("Money ran home: %s of hot money left and %s of the carry was repaid.", cityK("%,.1fM", ranHome / 1000), cityK("%,.1fM", repaid / 1000)));
         }
         for (String line : worldPegBreaks) GameLog.note(line);
@@ -9510,7 +9511,7 @@ public class Game {
                         terms.monthsAbroad(), terms.monthsHome());
                 if (!(cost < saving)) continue;
                 double short_ = gross - inv.getCash();
-                if (short_ > SHORTFALL_DUST * Math.max(1, gross)) {
+                if (needsInvoiceFunding(gross, short_)) {
                     if (!inv.canBorrow(short_)) continue;
                     inv.borrow(short_, month);
                 }
@@ -9594,7 +9595,7 @@ public class Game {
         if (!card.open()) return card.why();
         // The treasury is asked before the rush is touched: a refusal leaves the site as it was.
         double short_ = card.extra() - government.getCash();
-        boolean borrows = short_ > SHORTFALL_DUST * Math.max(1, card.extra());
+        boolean borrows = needsInvoiceFunding(card.extra(), short_);
         if (borrows && !government.canBorrow(short_)) {
             return "the treasury holds " + decisions.amount(government.getCash()) + " and the crews' extra costs " + decisions.amount(card.extra());
         }
@@ -12812,10 +12813,10 @@ public class Game {
          * subtraction leaves nothing - or, in another unit, a rounding error:
          * after a hundredfold reform a Diner's order left 2.84e-14, which was
          * borrowed, a bank loan of nothing that forked the reformed city from
-         * its twin eight months on. A shortfall under a billionth of the cost
-         * is the arithmetic's, not the payer's, and is not borrowed.
+         * its twin eight months on. Use the same allowance in every unit
+         * while requiring funding for a positive invoice when the till is empty.
          */
-        if (shortfall > SHORTFALL_DUST * Math.max(1, totalCost)) {
+        if (needsInvoiceFunding(totalCost, shortfall)) {
             if (!payer.canBorrow(shortfall)) {
                 return false;
             }
@@ -13517,6 +13518,11 @@ public class Game {
         return Math.round(v * CENTS_PER_UNIT) / CENTS_PER_UNIT;
     }
 
+    /** A requested lot, with one thousand in the paper's base unit as the fallback. */
+    private static double issueGranule(double rounding, double proceedsScale) {
+        return rounding > 0 ? rounding : proceedsScale;
+    }
+
     /**
      * The smallest face whose proceeds cover `cash`: a first face at par and
      * the fee, then as many granules more as the shortfall needs at what a
@@ -13532,10 +13538,13 @@ public class Game {
      * cannot raise what the bids at the ceiling do not cover, so the quote
      * that raised most comes back, short.
      *
+     * @param proceedsScale the value of a founding thousand in today's money, or 1 for foreign proceeds
      * @param at the quote for a face
      */
-    private DebtQuote solveForCash(double cash, double rounding, java.util.function.DoubleFunction<DebtQuote> at) {
-        double granule = rounding > 0 ? rounding : 1;
+    private DebtQuote solveForCash(double cash, double rounding, double proceedsScale,
+                                   java.util.function.DoubleFunction<DebtQuote> at) {
+        double granule = issueGranule(rounding, proceedsScale);
+        double proceedsDust = SHORTFALL_DUST * proceedsScale;
         double face = Math.ceil((cash + issuanceFee()) / granule) * granule;
         DebtQuote quote = at.apply(face);
         double notCovering = 0;     // the largest face known not to cover; 0 for none yet
@@ -13545,7 +13554,7 @@ public class Game {
             double perFace = Math.max(.05, (quote.cashReceived() + issuanceFee()) / quote.faceValue());
             face += granule * Math.max(1, Math.ceil((cash - quote.cashReceived()) / (granule * perFace)));
             DebtQuote more = at.apply(face);
-            if (more.isEmpty() || more.cashReceived() <= quote.cashReceived() + 1e-9) {
+            if (more.isEmpty() || more.cashReceived() <= quote.cashReceived() + proceedsDust) {
                 return more.cashReceived() > quote.cashReceived() ? more : quote;
             }
             quote = more;
@@ -13594,7 +13603,7 @@ public class Game {
 
         if (amount <= 0 || duration <= 0) return emptyQuote("Note", duration, before);
 
-        return solveForCash(amount, rounding, face -> billQuote(amount, duration, face, before, cap));
+        return solveForCash(amount, rounding, denomination.money(1), face -> billQuote(amount, duration, face, before, cap));
     }
 
     /** The bill's quote at a face: the auction run on it, what it sold and raised. */
@@ -13687,7 +13696,8 @@ public class Game {
 
         if (requestedAmount <= 0 || duration <= 0) return emptyQuote("Serial", duration, before);
 
-        double face = Math.ceil(requestedAmount / (rounding > 0 ? rounding : 1)) * (rounding > 0 ? rounding : 1);
+        double granule = issueGranule(rounding, denomination.money(1));
+        double face = Math.ceil(requestedAmount / granule) * granule;
         return mediumQuote(requestedAmount, face, duration, before, cap);
     }
 
@@ -13771,7 +13781,7 @@ public class Game {
         if (amount <= 0 || !LongTermBond.isIssuable(duration)) return emptyQuote("Term", duration, before);
         if (callable && !CallTree.canBeCallable(duration)) return emptyQuote("Term", duration, before);
 
-        double granule = rounding > 0 ? rounding : 1;
+        double granule = issueGranule(rounding, denomination.money(1));
         return bondQuote(amount, Math.ceil(amount / granule) * granule, duration, before, cap, callable);
     }
 
@@ -13908,7 +13918,7 @@ public class Game {
 
         if (cashNeeded <= 0 || !LongTermBond.isIssuable(duration)) return emptyQuote("Term", duration, before);
 
-        return solveForCash(cashNeeded, rounding, face -> bondQuote(cashNeeded, face, duration, before, cap));
+        return solveForCash(cashNeeded, rounding, denomination.money(1), face -> bondQuote(cashNeeded, face, duration, before, cap));
     }
 
     /** Books a bond sized to the cash, on exactly the terms quoted - the build screen's bond. */
@@ -13959,7 +13969,7 @@ public class Game {
 
         if (amount <= 0 || !FloatingRateNote.isIssuable(duration)) return emptyQuote("Float", duration, before);
 
-        double granule = rounding > 0 ? rounding : 1;
+        double granule = issueGranule(rounding, denomination.money(1));
         return floatingQuote(amount, Math.ceil(amount / granule) * granule, duration, before, cap);
     }
 
@@ -14012,7 +14022,7 @@ public class Game {
 
         if (cashNeeded <= 0 || !FloatingRateNote.isIssuable(duration)) return emptyQuote("Float", duration, before);
 
-        return solveForCash(cashNeeded, rounding, face -> floatingQuote(cashNeeded, face, duration, before, cap));
+        return solveForCash(cashNeeded, rounding, denomination.money(1), face -> floatingQuote(cashNeeded, face, duration, before, cap));
     }
 
     /** What an inflation-linked bond, sold at auction for this face, would cost. Books nothing. The ask is the face, in lots of `rounding`; the coupon field of the quote is the real coupon, and its monthly figure is at an index ratio of 1. */
@@ -14027,7 +14037,7 @@ public class Game {
 
         if (amount <= 0 || !InflationLinkedBond.isIssuable(duration)) return emptyQuote("Linked", duration, before);
 
-        double granule = rounding > 0 ? rounding : 1;
+        double granule = issueGranule(rounding, denomination.money(1));
         return linkedQuote(amount, Math.ceil(amount / granule) * granule, duration, before, cap);
     }
 
@@ -14080,7 +14090,7 @@ public class Game {
 
         if (cashNeeded <= 0 || !InflationLinkedBond.isIssuable(duration)) return emptyQuote("Linked", duration, before);
 
-        return solveForCash(cashNeeded, rounding, face -> linkedQuote(cashNeeded, face, duration, before, cap));
+        return solveForCash(cashNeeded, rounding, denomination.money(1), face -> linkedQuote(cashNeeded, face, duration, before, cap));
     }
 
     /* =======================================================================
@@ -14537,7 +14547,7 @@ public class Game {
 
         if (!(cashNeeded > 0) || !(rounding > 0) || duration <= 0) return emptyQuote("Serial", duration, before);
 
-        return solveForCash(cashNeeded, rounding, face -> mediumQuote(cashNeeded, face, duration, before, cap));
+        return solveForCash(cashNeeded, rounding, denomination.money(1), face -> mediumQuote(cashNeeded, face, duration, before, cap));
     }
 
     /**
@@ -14552,7 +14562,7 @@ public class Game {
     /** ...in any money of the eight (CD8): the cash needed and the face are in that money's units, the quote on its curve (quoteForeign(type, money, ...)). */
     public DebtQuote quoteForeignForCash(String type, String money, double cashNeeded, int duration, double rounding) {
         if (!(cashNeeded > 0) || !(rounding > 0)) return quoteForeign(type, money, 0, duration, rounding);
-        return solveForCash(cashNeeded, rounding, face -> quoteForeign(type, money, face, duration, rounding));
+        return solveForCash(cashNeeded, rounding, 1, face -> quoteForeign(type, money, face, duration, rounding));
     }
 
     /** Books the dollar paper quoteForeignForCash() quotes, on exactly its terms - the land office's dollar offers. */
@@ -16639,10 +16649,10 @@ public class Game {
      */
     public double minimumIssueSize() {
         double annualRevenue = economyManager.getTaxIncomeNow() * 12;
-        return Math.max(MINIMUM_ISSUE_FLOOR, annualRevenue * .05);
+        return Math.max(MINIMUM_ISSUE_FLOOR / denomination.getUnit(), annualRevenue * .05);
     }
 
-    /** The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. Today's figure, priced at the founding's level (times PriceLevel.FACTOR, EP1): a flat $50k at 1900's prices would be most of a young city's year. */
+    /** The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. Today's figure, priced at the founding's level (times PriceLevel.FACTOR, EP1): a flat $50k at 1900's prices would be most of a young city's year. In founding money: minimumIssueSize() reads it in today's unit (REV-CUR1 delta 2, 3). */
     public static final double MINIMUM_ISSUE_FLOOR = 50 * PriceLevel.FACTOR;
 
     /** ...in US dollars at today's rate (0.7.40): Finances' "the minimum" on the ask abroad, which is asked in dollars. */
@@ -18695,8 +18705,17 @@ public class Game {
     private double[] rateHistory = new double[12];
     private int rateHistoryFilled;
 
-    /** A shortfall smaller than this share of an order's cost is rounding, not a want of cash: buildFor() borrows nothing for it. */
+    /** Monetary rounding, as a share of the amount or of one founding thousand, whichever is larger. */
     static final double SHORTFALL_DUST = 1e-9;
+
+    private double localMoneyDust(double amount) {
+        return SHORTFALL_DUST * Math.max(denomination.money(1), amount);
+    }
+
+    /** A positive bill needs funding when the till is empty, even below the arithmetic tolerance. */
+    private boolean needsInvoiceFunding(double invoice, double shortfall) {
+        return (invoice > 0 && shortfall >= invoice) || shortfall > localMoneyDust(invoice);
+    }
 
     /**
      * The ring and how full it is, for the save (XR1, found by AutoBuildCheck's
@@ -21058,7 +21077,7 @@ public class Game {
         HoldingsRules rules = centralBank.holdingsRules();
         double sellStep = rules.runoffOnly() ? 0 : rules.pace() > 0 ? Math.max(0, step - ranOff) : step;
         double move = Math.max(-sellStep, Math.min(step, target - held));
-        if (Math.abs(move) <= 1e-9 * Math.max(1, term)) return HoldingsPlan.NONE;
+        if (Math.abs(move) <= localMoneyDust(term)) return HoldingsPlan.NONE;
         java.util.List<Debt> pieces = new java.util.ArrayList<>();
         double pool = 0;
         for (Debt d : debtManager.getDebt()) {
@@ -21472,7 +21491,7 @@ public class Game {
     public double centralBankOverItsDial() {
         double term = debtManager.termPrincipal();
         double over = centralBank.getPaperHeld() - centralBank.getTargetShare() * term;
-        return over > 1e-9 * Math.max(1, term) ? over : 0;
+        return over > localMoneyDust(term) ? over : 0;
     }
 
     /**
@@ -21661,7 +21680,7 @@ public class Game {
         }
         double held = centralBank.getPaperHeld() - dueHeld + rolled, book = term - dueTerm + rolled;
         double room = (dial * book - held) / (1 - dial);
-        return room > 1e-9 * Math.max(1, term) ? Math.min(wanted, room) : 0;
+        return room > localMoneyDust(term) ? Math.min(wanted, room) : 0;
     }
 
     /* ----------------------- a buyback's holders outside the pools ----------------------- */
@@ -22344,7 +22363,7 @@ public class Game {
             arrearsPaidThisMonth += paid;
             arrearsPaidLifetime += paid;
             // A budget line since 0.7.102 (A15), "Arrears paid down": journalled "Paid down arrears" until then.
-            if (owed.getValue() - paid <= 1e-9) it.remove();
+            if (owed.getValue() - paid <= localMoneyDust(0)) it.remove();
             else owed.setValue(owed.getValue() - paid);
         }
     }
@@ -22365,7 +22384,7 @@ public class Game {
         // paid to the students' row with nobody in it, HouseholdBalance booked it as UnsettledIncome. The arrears stay owed meanwhile.
         if (owed > 0 && families.getSeekers(FamilyModel.Seeker.STUDENT) > 0) {
             backPay = treasuryPays(TreasuryLine.STUDENT_GRANTS, Math.min(owed, Math.max(0, cash)));
-            if (owed - backPay <= 1e-9) arrears.remove(key);
+            if (owed - backPay <= localMoneyDust(0)) arrears.remove(key);
             else arrears.put(key, owed - backPay);
             arrearsPaidThisMonth += backPay;
             arrearsPaidLifetime += backPay;
@@ -22627,7 +22646,7 @@ public class Game {
 
     /** True when this much face is the whole of a piece's principal: all of it but the dust that slices of a holding leave. */
     private static boolean takesTheWholePiece(double taken, double principal) {
-        return taken >= principal - 1e-9 * Math.max(1, principal);
+        return taken >= principal * (1 - 1e-9);
     }
 
     /**
