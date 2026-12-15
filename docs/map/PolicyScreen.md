@@ -1,6 +1,6 @@
 # PolicyScreen.java - 7,844 lines · 443 methods · 156 constants · interface
 
-`ham/citybuildersim/ui/PolicyScreen.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/PolicyScreen.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > The Policy tab: every number the city sets for itself - the taxes, the
 > wage floor, the price of money and the promises - each a dial with what
@@ -221,8 +221,8 @@
 | 3713 | `PolicyScreen.PINNED_WORDS` | `"At least one skill level is oversupplied AND cannot get any cheaper, so " + ...` | P23, three forms (WG1): a band pinned with people spare AND paid the floor itself - the binding minimum wage. |
 | 3718 | `PolicyScreen.PINNED_ABOVE_WORDS` | `"At least one skill level is oversupplied and paid as little as the market " ...` | ...a band pinned with people spare at the market's own bottom, above the floor: the floor is under them. |
 | 3722 | `PolicyScreen.FREE_WORDS` | `"No skill level is pinned against the floor, so the labour market is " + "cle...` | ...no band pinned and nobody paid the floor. |
-| 3759 | `PolicyScreen.FLOOR_CAVEAT_SHORT` | `"Next month: the floor's hold.In about a year: where wages walk to."` | The line under the floor's effects (WGB1: it said only the year's, and the year's alone was counted). |
-| 3762 | `PolicyScreen.FLOOR_CAVEAT` | `"Next month: a wage under the floor as staged is held at it from the next mon...` | P24; WGB1 the next month's hold. |
+| 3759 | `PolicyScreen.FLOOR_CAVEAT_SHORT` | `"Next month: the pay the floor guarantees.In about a year: where wages settle."` | The line under the floor's effects (WGB1: it said only the year's, and the year's alone was counted). |
+| 3762 | `PolicyScreen.FLOOR_CAVEAT` | `"Next month: a wage under the floor as staged is paid the floor from next mon...` | P24; WGB1 the next month's hold. |
 | 3771 | `PolicyScreen.FLOOR_DIAL_SHARE` | `.45` | The dial's column takes this share of the page beside the gauges' column. |
 | 3774 | `PolicyScreen.FLOOR_DIAL_LEAST` | `450` | The dial's column is not let shrink under this: its 380 px dial, or its Apply bar (240 px and 170 and the gap between), and the card's padding. |
 | 3777 | `PolicyScreen.ABOVE_GOING_NOTE` | `"What a floor above the going rate cost, measured: raising it 20% at month 24...` | What the study measured of a floor over the going rate, said under the dial while the floor it shows is over it. |

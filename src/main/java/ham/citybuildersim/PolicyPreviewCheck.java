@@ -1211,7 +1211,7 @@ public class PolicyPreviewCheck {
                 same(v.liftedPayToday(), wage) && same(v.liftedPayNext(), lm.cashAt(staged)));
         assertTrue("...every one of them was heading there anyway, to the unskilled target at either floor, and the words say so with the screen's money writer",
                 same(v.liftedAnyway(), v.liftedNext()) && same(v.anywayTarget(), target)
-                && ("The market was taking them there anyway: their wages head for " + money.apply(target) + " at either floor, so the floor brings the rise sooner.").equals(v.anywayWords(money)));
+                && ("Their wages were rising to " + money.apply(target) + " anyway, at either floor: the floor brings the raise sooner.").equals(v.anywayWords(money)));
 
         // The labour market's own month on the same figures, at the floor in force and then at the staged floor, from the same wages.
         double[] wagesWere = lm.getWages().clone();

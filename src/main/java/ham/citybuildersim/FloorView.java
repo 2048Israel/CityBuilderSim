@@ -399,9 +399,9 @@ public final class FloorView {
         long n = Math.round(liftedAnyway);
         if (!(staged > floor) || n < 1) return null;
         if (n >= Math.round(liftedNext)) {
-            return "The market was taking them there anyway: their wages head for " + money.apply(anywayTarget) + " at either floor, so the floor brings the rise sooner.";
+            return "Their wages were rising to " + money.apply(anywayTarget) + " anyway, at either floor: the floor brings the raise sooner.";
         }
-        return FORMAT.count(n) + " of them were heading there anyway, for " + money.apply(anywayTarget) + " at either floor.";
+        return FORMAT.count(n) + " of them were rising to " + money.apply(anywayTarget) + " anyway, at either floor.";
     }
 
     /** That diploma holders fill the unskilled posts, so both bands pay the one wage; null when the bands are not one market. */

@@ -883,8 +883,8 @@ public class PolicyPagesCheck {
                 tray.size() == 3 && tray.contains("The profit rate " + at + " → " + up) && tray.contains("The sales rate " + at + " → " + sales)
                         && tray.contains("The wage rate " + at + " → " + up) && tray.stream().noneMatch(t -> t.startsWith("Income taxes, together")), tray.toString());
         TaxRowView together = rowOf(rows, PolicyBench.TOGETHER);
-        check(city + ": ...the together row reads \"three rates\" and says it moves each a step, the gaps kept",
-                together != null && "three rates".equals(together.reading()) && "moves each a step, the gaps kept".equals(together.words()), String.valueOf(together));
+        check(city + ": ...the together row reads \"three rates\" and says it moves each rate one step, keeping the gaps",
+                together != null && "three rates".equals(together.reading()) && "moves each rate one step, keeping the gaps".equals(together.words()), String.valueOf(together));
         b.pressTaxStep(PolicyBench.TOGETHER, -1);
         b.pressTaxStep(PolicyBench.TOGETHER, -1);
         staged = b.stagedValues();

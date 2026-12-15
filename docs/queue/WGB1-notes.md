@@ -36,7 +36,7 @@ read it); a new figure carries the comparison.
 - **The floor's hold** (`PolicyPreview.floorHoldAt`, `wageNextAt`; `FloorView`): next month's wage per job at a
   floor is `advanceMonth`'s two lines (the walk a twelfth of the way, then the floor's hold), held to the month by the
   check; the people paid under the staged floor today, their pay today and next month, the payroll next month at both
-  floors, and those the market was taking there anyway. The Wages rows: "Workers lifted next month" ("let fall" for a
+  floors, and those the market was taking there anyway. The Wages rows: "Workers raised to the floor next month" ("paid less" for a
   lowered floor), "Their pay next month", the anyway line, "The payroll, next month", then the year rows as before.
 - **The credit line** (`Game.rateAskingNothing`, `DebtQuote.creditImpact(double)`, `askPoints`, `termPoints`,
   `ASK_NOTICED_POINTS`, `ASK_DEAR_POINTS`; `Pieces.offerCard`, `Pieces.askColour`): the stop against the same paper at
@@ -45,8 +45,8 @@ read it); a new figure carries the comparison.
   month and in every advice reading, and one more curve each would cost the month.
 - **The together row** (`PolicyScreen.partedRates`, `eachSteps`, `stepEach`): once the three have parted, staged or
   applied, its - and + step each on its own key from where it stands staged; held when any is at the end it steps
-  toward; one back at the city's rate is unstaged, as its own row's step leaves it. Its words say "moves each a step,
-  the gaps kept" while they are apart.
+  toward; one back at the city's rate is unstaged, as its own row's step leaves it. Its words say "moves each rate
+  one step, keeping the gaps" while they are apart.
 
 ## Calls taken (★ design)
 
@@ -57,7 +57,9 @@ read it); a new figure carries the comparison.
 - ★ A cut name lives in its tick's tooltip, as the young-town cluster's fifth name does at 480 px.
 - ★ Next-month rows above the year rows, not instead of them: the floor's hold is what the player sees first; where
   wages walk to in a year still matters for a floor that binds.
-- ★ "Workers let fall next month" for a staged floor under the floor in force (the same figure, its true name).
+- ★ "Workers paid less next month" for a staged floor under the floor in force (the same figure, its true name).
+- ★ Plain words (the contract's new rule, 12-14, merged before mends): this batch's new lines say "paid the floor",
+  "settle", "rising to", not "held", "walk", "taking them there"; main's older sentences are left to WRD1-A.
 - ★ The anyway line is a words-only row of the effects list, shown only when the staged floor is over the floor in
   force and some of those lifted were heading there anyway.
 - ★ "The city's own payroll" keeps its label (KeptCheck reads it).
@@ -95,8 +97,8 @@ read it); a new figure carries the comparison.
 ## For the manual
 
 - Policy > Wages: the line under the dial now never draws one name over another; a name with no room is in its tick's
-  tooltip. The floor's card gives the floor's hold next month (workers lifted, their pay today and next month, the
-  payroll next month) above where wages walk to in about a year, and says when the market was taking them there anyway.
+  tooltip. The floor's card gives what the floor does next month (workers raised to it, their pay today and next month,
+  the payroll next month) above where wages settle in about a year, and says when their wages were rising there anyway.
 - Build > Funding, the land office and the Bank's preferred offer: the line under each card sets the yield struck
   against the same paper at the same term with nothing asked, so its points are what the size of the ask costs; it
   says when a shorter term would save more, or when to ask for less, and its colour follows the ask's cost.

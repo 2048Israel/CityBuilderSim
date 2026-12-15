@@ -2737,7 +2737,7 @@ final class PolicyScreen {
             return room;
         });
         return taxRowOf(TOGETHER_ROW, Icons.COIN, Palette.MONEY, "Profit, sales and wage together",
-                after.incomeRatesSplit() ? "moves each a step, the gaps kept" : "moves all three to one rate", lever, at, reading,
+                after.incomeRatesSplit() ? "moves each rate one step, keeping the gaps" : "moves all three to one rate", lever, at, reading,
                 on, space, open, () -> {
                     if (!openLines.remove(TOGETHER)) openLines.add(TOGETHER);
                     showPolicyMenu();
@@ -3756,13 +3756,13 @@ final class PolicyScreen {
     }
 
     /** The line under the floor's effects (WGB1: it said only the year's, and the year's alone was counted). */
-    static final String FLOOR_CAVEAT_SHORT = "Next month: the floor's hold. In about a year: where wages walk to.";
+    static final String FLOOR_CAVEAT_SHORT = "Next month: the pay the floor guarantees. In about a year: where wages settle.";
 
     /** P24; WGB1 the next month's hold. */
-    static final String FLOOR_CAVEAT = "Next month: a wage under the floor as staged is held at it from the next month, whether or not the market was "
-            + "taking it there anyway - each job's wage next month at the floor as staged against at the floor in force, the market's walk the "
-            + "same in both. In about a year: once wages have walked there, each wage's target at the floor as staged against its target now, "
-            + "so a wage that was heading past the floor anyway is not moved, only brought there sooner. Only the floor's own move is counted. "
+    static final String FLOOR_CAVEAT = "Next month: a wage under the floor as staged is paid the floor from next month, whether or not the market was "
+            + "raising it there anyway - each job's wage next month at the floor as staged against at the floor in force, the market's own "
+            + "change the same in both. In about a year: once wages have settled, each wage's target at the floor as staged against its target now, "
+            + "so a wage that was rising past the floor anyway is not moved, only brought there sooner. Only the floor's own effect is counted. "
             + "The market's drift, where a wage is still walking to its target, is drawn apart on the ladder, never folded into this. Nothing about "
             + "this preview knows who leaves or who arrives because of it - a "
             + "higher floor is a bill AND a reason for skilled people to come.";
@@ -4402,11 +4402,11 @@ final class PolicyScreen {
             boolean raised = !(at.staged() < at.floor());
             List<Effect> rows = new ArrayList<>();
             rows.add(Effect.of("The floor, in today's money", at.floor(), at.staged(), Money::moneyFull).delta(PolicyScreen::moneyMoveFull));
-            rows.add(Effect.of(raised ? "Workers lifted next month" : "Workers let fall next month", 0, at.liftedNext(),
+            rows.add(Effect.of(raised ? "Workers raised to the floor next month" : "Workers paid less next month", 0, at.liftedNext(),
                             x -> x > 0 ? people(x) + " · " + FORMAT.pct(at.liftedNextShare()) : "0")
-                    .info(raised ? "The people paid under the floor as staged: from the next month it holds them at it, where the market alone would pay them less. "
-                            + "Each job's wage next month at the floor as staged against at the floor in force, the market's walk the same in both."
-                            : "The people the floor in force holds up: next month, at the floor as staged, they are paid less."));
+                    .info(raised ? "The people paid under the floor as staged: from next month they are paid the floor, where the market alone would pay them less. "
+                            + "Each job's wage next month at the floor as staged against at the floor in force, the market's own change the same in both."
+                            : "The people the floor in force keeps at the floor: next month, at the floor as staged, they are paid less."));
             rows.add(Effect.of("Their pay next month", at.liftedPayToday(), at.liftedPayNext(), x -> Double.isNaN(x) ? "—" : moneyFull(x))
                     .delta(PolicyScreen::moneyMoveFull).info("What they are paid today, and next month at the floor as staged."));
             String anyway = at.anywayWords(Money::moneyFull);
@@ -4414,7 +4414,7 @@ final class PolicyScreen {
             rows.add(Effect.of("The payroll, next month", at.payrollNextNow(), at.payrollNextThen(), PolicyScreen::amount)
                     .delta(PolicyScreen::moneyMove).info("The city's wage bill next month at the floor as staged, against next month's at the floor in force."));
             rows.add(Effect.of("The payroll, in about a year", at.payrollNow(), at.payrollThen(), PolicyScreen::amount)
-                    .delta(PolicyScreen::moneyMove).info("The city's wage bill a month once wages have walked to the floor as staged, less what it is at the floor in force."));
+                    .delta(PolicyScreen::moneyMove).info("The city's wage bill a month once wages have settled at the floor as staged, less what it is at the floor in force."));
             rows.add(Effect.of("Everyone above it", 0, 0, x -> "unchanged"));
             rows.add(Effect.of("The city's own payroll", payroll, PolicyPreview.cityPayrollAt(ui.game, v), PolicyScreen::amount)
                     .delta(PolicyScreen::moneyMove).info("The teachers, the doctors and nurses and the researchers in the posts its research grants buy."));
