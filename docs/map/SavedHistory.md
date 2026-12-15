@@ -8,7 +8,7 @@
 
 **Uses:** [GameFiles](GameFiles.md) (24), [HistorySave](HistorySave.md) (16), [SaveConversions](SaveConversions.md) (10), [DataSave](DataSave.md) (8), [SavedTimeline](SavedTimeline.md) (8), [Recording](Recording.md) (5), [CityCalendar](CityCalendar.md) (3), [SavedGenerations](SavedGenerations.md) (2), [Game](Game.md) (1), [TempDirs](TempDirs.md) (1), [PendingHistories](PendingHistories.md) (1), [SavedBackups](SavedBackups.md) (1)
 
-**Used by (12):** [DataSave](DataSave.md), [Game](Game.md), [GameFiles](GameFiles.md), [Inbox](Inbox.md), [PendingHistories](PendingHistories.md), [Recording](Recording.md), [ReplayCheck](ReplayCheck.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveConversions](SaveConversions.md), [SavedBackups](SavedBackups.md), [SavedGenerations](SavedGenerations.md), [SavedTimeline](SavedTimeline.md)
+**Used by (13):** [DataSave](DataSave.md), [Game](Game.md), [GameFiles](GameFiles.md), [Inbox](Inbox.md), [NewGameCheck](NewGameCheck.md), [PendingHistories](PendingHistories.md), [Recording](Recording.md), [ReplayCheck](ReplayCheck.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveConversions](SaveConversions.md), [SavedBackups](SavedBackups.md), [SavedGenerations](SavedGenerations.md), [SavedTimeline](SavedTimeline.md)
 
 ## Constants
 
