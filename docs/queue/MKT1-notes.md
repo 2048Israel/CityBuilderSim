@@ -229,6 +229,12 @@ A new currency keeps the price index. Once the cumulative unit
 reaches a trillion founding units, the bank offers no further
 reform.
 
+History records the cash wage shown when setting the floor, including
+the current cost of living and adjustment. A currency reform changes
+the unit on amounts in the history and on new domestic issues. If a
+rollover cannot raise cash, the report says how the city paid the
+maturity. No replacement debt is issued for that failed sale.
+
 ## REV-MKT1 review 1 on dbe43ba96
 
 **The next payroll settlement.** The same scratch probe on unmodified
@@ -1180,3 +1186,41 @@ widths, statement residuals and government deficit are compared
 in ReformFlowTwin. With the earlier thresholds restored in a
 scratch copy, 63 checks failed. All 151 passed at c938e6f6b
 (target/mkt/d9/flows, red and green).
+
+### Money on the other pages
+
+The commercial bank uses BankView for the gains lines, business
+and interim loans by sector, and the relative sizes of the bars.
+The central bank passes the unit to the same residual calculation
+as the sector statements. Housing separates the cutoff for a
+cash balance from that for a count of homes or parking spaces.
+Services scales its bar for each qualification against the
+highest pay in the same money.
+
+ReformPanelTwin tests the calculations used on those pages. It
+gives the bank a business loan of 500 founding thousands, actual
+gains on two kinds of paper, and fees and costs. It sets up
+reported owner bills with only part paid, an outstanding common
+charge, unpaid parking dues and a difference in the central
+bank's opening balance. The housing strip must retain the row
+and the warning colour. Reinstating the old cutoffs caused 28
+failures. All 175 assertions passed with the fixes in 2714f6664
+(target/mkt/d9/panels).
+
+The search also found comparisons in the household ledger,
+the household spending plan, business accounts, the debt chart,
+export map, trade ledger and reserve valuation. During review
+we kept the original thresholds in founding money. In particular
+a row shown at half a dollar still appears at half a founding
+dollar. The general screen cutoff is larger and would have lost
+that row. The business debt schedule now adds every balance to
+the total before deciding which individual rows warrant detail.
+A holding quoted in US dollars keeps the US mark and its own
+threshold.
+
+MoneyWordsCheck reuses its Krona city for a 75-cent spending
+plan and movements in claims and the vault. The old classes
+missed five checks, including the US mark. The changed pages
+passed all five in target/mkt/d9/details. Both scratch runs
+also identified the new twin's deliberate founding issue floor
+as a production reference in the previous source guard.
