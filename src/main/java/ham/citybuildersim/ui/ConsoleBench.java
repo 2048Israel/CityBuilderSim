@@ -979,7 +979,10 @@ public final class ConsoleBench {
                 return new Node[]{logWord(pane, "in 4 months"), logWord(pane, title), logWord(pane, "in 5 months"), logWord(pane, next)};
             });
             bench.read(() -> {
-                double px = Frame.scrollPx(pane) + wordTop(reading[0]) - wordTop(pane.lookup(".viewport")) - 2;
+                // The target is two scene pixels in from the edge. Scroll travel is in the pane's units.
+                double edge = wordTop(pane.lookup(".viewport")) + 2;
+                double px = Frame.scrollPx(pane) + pane.sceneToLocal(0, wordTop(reading[0])).getY()
+                        - pane.sceneToLocal(0, edge).getY();
                 pane.setVvalue(pane.getVmin() + px / Frame.run(pane) * (pane.getVmax() - pane.getVmin()));
                 return null;
             });
