@@ -2140,6 +2140,14 @@ public class PolicyPagesCheck {
         check("release to restore the band", b.releaseHeld(key, back, original));
         b.apply(1);
         check("original offset restored", near(live.getWageOffset(band), original) && b.stagedValues().isEmpty());
+        // The estimate opened the zero group on arrival. Leave it closed for the next visit.
+        String none = b.words().stream().filter(w -> w.endsWith(" with no estimated tax")).findFirst().orElse(null);
+        if (none != null) {
+            check("every band is visible in the open list", b.payerRows().size() == WageBand.values().length);
+            b.press(none);
+            check("closing the zero group keeps the restored band visible", b.payerRows().size() < WageBand.values().length
+                    && b.payerDial(key, false) != null);
+        }
     }
 
     static void checkBand(String when, WageBand band, double offset, boolean open) throws Exception {
