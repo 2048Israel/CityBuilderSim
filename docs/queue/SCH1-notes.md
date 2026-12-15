@@ -1023,7 +1023,7 @@ The final ABBA pairs were −0.69% and −7.63% at matched load. The two trials 
 
 ### The final 80
 
-Run SCH1-R9 on 6f46e8475 used the gate box's Earth and world files and the 0.9.325 reference. All five policies and all 16 seeds finished 2,400 months. M1 passed with zero failed or unread money audits and F1 passed with zero LongPlaytest findings across all 80 cities. The score passed 20 of 25 scored criteria. Three informational results changed from pass to fail. AUTO2 inflation was in band for 10 of 16 seeds, SHOCK inflation in the first window reached 3.39%, and HIGH unemployment differed from its twin by −0.02 percentage points. All 16 AUTO2 cities reached 40,000 people, at median month 573 compared with 758 on main. Final median population was 6,187,664 versus 6,397,245. [Complete ensemble](../ensemble/SCH1.md)
+Run SCH1-R9 on 6f46e8475 used the gate box's Earth and world files and the 0.9.325 reference. All 16 seeds completed the prescribed horizon for each policy: AUTO2 2,400 months, ZERO_SLACK 2,040, ZERO_HOT 402, SHOCK 840 and HIGH 720. M1 passed with zero failed or unread money audits and F1 passed with zero LongPlaytest findings across all 80 cities. The score passed 20 of 25 scored criteria. Three informational results changed from pass to fail. AUTO2 inflation was in band for 10 of 16 seeds, SHOCK inflation in the first window reached 3.39%, and HIGH unemployment differed from its twin by −0.02 percentage points. All 16 AUTO2 cities reached 40,000 people, at median month 573 compared with 758 on main. Final median population was 6,187,664 versus 6,397,245. [Complete ensemble](../ensemble/SCH1.md)
 
 | AUTO2 median | Month 240 | Month 325 | Month 480 |
 | --- | ---: | ---: | ---: |
