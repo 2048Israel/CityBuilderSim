@@ -2733,6 +2733,25 @@ public final class SaveCompatibilityCheck {
         GameFiles files = GameFiles.scratch("SAVE1-R15-verified-zero-broken-numbered");
         r15Write(files, 10, later);
         r15Write(files, 0, later);
+        List<Path> numbered = List.of(files.saveFile(10), files.historyFile(10), files.mapFile(10));
+        List<byte[]> complete = new ArrayList<>();
+        for (Path member : numbered) {
+            byte[] bytes = Files.readAllBytes(member);
+            complete.add(bytes);
+            Files.write(backupOf(member), bytes);
+        }
+        JsonObject retainedCity = object(Files.readAllBytes(backupOf(files.saveFile(10))));
+        JsonObject retainedHistory = object(Files.readAllBytes(backupOf(files.historyFile(10))));
+        check("R15-5 numbered backup retains all three exact native T10 members and its complete independently proven month24 history",
+                exactFile(backupOf(files.saveFile(10)), complete.get(0))
+                        && exactFile(backupOf(files.historyFile(10)), complete.get(1))
+                        && exactFile(backupOf(files.mapFile(10)), complete.get(2))
+                        && retainedCity.get("savePairToken").equals(retainedHistory.get("savePairToken"))
+                        && retainedCity.get("month").getAsInt() == 24 && lastHistoryMonth(retainedHistory) == 24
+                        && strictlyOrdered(retainedHistory)
+                        && historyDigest(later.history()).equals(historyDigest(new com.google.gson.Gson().fromJson(retainedHistory, HistorySave.class)))
+                        && SavedHistory.verifiesWrittenPair(files, 10, 24, retainedCity.get("cityId").getAsString(),
+                                retainedCity.get("savePairToken").getAsString()));
         Files.write(files.historyFile(10), new GsonBuilder().create().toJson(early.history()).getBytes(StandardCharsets.UTF_8));
         byte[] broken = Files.readAllBytes(files.historyFile(10));
         Game city = new Game(files);
