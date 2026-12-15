@@ -4,7 +4,7 @@ The loader currently refuses below the prelaunch floor and deserializes before a
 
 ★ Before launch the existing format/floor rule stays. `LAUNCH_SAVE_FORMAT = 0` means the launch has not happened; the launch release pins it to the last default demo format recorded by the publisher. The floor and this pin cannot change afterward. WD1 format 69 is prelaunch, so format 68 is not owed if 69 is the last demo; merge WD1 before final review.
 
-The simulation is untouched. No ensemble is owed unless native fixture loads expose a changed model figure. The default release keeps one immutable young/grown pair per released format; another build of the same format reuses that pair.
+That was the initial scope. The later history findings below can change the economic inputs restored by a load; the final batch claims no untouched-model exemption and still owes the authorized whole-suite branch gate. The default release keeps one immutable young/grown pair per released format; another build of the same format reuses that pair.
 
 ## Checks and review
 
@@ -857,3 +857,13 @@ OldTown's honest format-68 history retains all 6,003 observations, its stable ad
 For the manual: reopening the newest complete generation continues its timeline. Restoring an older generation, repairing a proven abandoned future or resolving an uncertain origin starts a branch before the next write. Earlier graphs remain separately labelled and reachable; their future observations do not enter the live graphs or economic decisions.
 
 This is a core checkpoint before merging newly shipped TOUR2 (0.9.338). The final mends record states the merged source and its focused checks separately. No ensemble or dry-run result is claimed here.
+
+### Seventeenth-review merge and founding laws
+
+e3aba5f18 merges TOUR2 and the plain-words rule from main 5e9310975, version 0.9.338, onto core-green 9de564626. The source merge is automatic, including UserInterface's SAVE1 shared-header reads and TOUR2 input/tutorial paths. Conflicts are generated indexes and the contract: regeneration resolves the indexes; the contract retains this batch's explicitly required launch-save rule alongside main's new plain-words rule. All persistence core files and the eleven core harnesses are byte-identical to 9de564626. A read-only helper verified those boundaries. FirstHour and NewGame additionally exercise the new menu/founding paths, and Replay exercises TOUR2's changed key releases.
+
+The focused merge run is retained as red: target/SAVE1-r17-merged-evidence, PID 18428, wrapper 1878.0370 seconds, 22:36:06-23:07:25 on 2026-12-14. The occupied box dispatched it to guarded laptop serial. Fast passes (198-second compile, zero firm Stale findings, 262 soft). Compatibility passes all 1,315 assertions in 814.5 seconds and Replay passes in 163.5 seconds. NewGame's eleven failures contain precisely two differences each: independent foundings' dataSave.timelineId and historySave.timelineId. All 22 later exact saved-figure comparisons pass. FirstHour's four failures differ only by timelineId. No product failure is hidden as an unrelated red.
+
+The founding comparison law was incomplete: separate founders must have distinct identities, not identical UUIDs. Game already creates one new UUID shared by the city's initial timeline and history. The check now proves valid distinct UUIDs, city/history agreement, empty initial ancestry and origin, no retained pair token or write session, and replacement of both prior DTOs and identities on every refounding. Its existing actual saves also prove fresh matching disk pair tokens and the exact original root identity. Only then do independent-founder comparisons exempt their two timeline fields. Every other whole-state field and bit-exact economic comparison remains; FirstHour's same-city before/after comparison is unchanged. These stronger assertions add no simulated months or writes.
+
+The core run's caught JavaFX CSS warnings are platform stylesheet conversion messages, not failed assertions. InboxCheck's post-success scratch-write warning is traced: its simulateMonths call at line 651 queues the skip-end autosave, then its cleanup at line 386 deletes that scratch root without awaiting the writer. All 90 assertions passed before that cleanup race; no surviving player destination failed. FirstHour's malformed Slot 3 log is an intentional invalid-JSON fixture, followed by a passing disabled-load assertion. These observations are recorded, not suppressed or entered as unrelated player defects.

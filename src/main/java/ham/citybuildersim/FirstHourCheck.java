@@ -900,7 +900,7 @@ public class FirstHourCheck {
             check(at + ": ...the same month, money and buildings as the twin", books(g).equals(books(twin)), books(g) + " against " + books(twin));
             sameBooks(at + ": the skipped city and the twin founded without the offer", g, twin);
             sameCity(at + ": the skipped city and the twin founded without the offer are the same save", g, twin);
-            if (size == WINDOWS[0]) againAtEveryFounding(f, b);
+            if (size == WINDOWS[0]) againAtEveryFounding(f, b, g);
             t.close();
             b.close();
         }
@@ -908,9 +908,13 @@ public class FirstHourCheck {
     }
 
     /** A second city founded in the same player's window is offered it again: asked at every founding. */
-    static void againAtEveryFounding(Founding f, FirstHourBench b) throws Exception {
+    static void againAtEveryFounding(Founding f, FirstHourBench b, Game game) throws Exception {
         // The first city has left a save in the folder, so this one is a later city: its popup has no defaults button, and "Start as it stands" opens it.
+        NewGameCheck.FoundingIdentity previous = NewGameCheck.foundingIdentity(game);
         quietly(() -> { b.found(f); return null; });
+        NewGameCheck.FoundingIdentity next = NewGameCheck.foundingIdentity(game);
+        check("asked at every founding: the new city and history share a fresh root identity, with no prior pair, origin or session",
+                next.unwritten() && next.replaces(previous));
         quietly(() -> { b.press("Start as it stands"); return null; });
         check("asked at every founding: a second city founded in the same window is offered the tutorial again", b.offerUp() && b.screen().equals(FirstHourBench.mapScreen()),
                 b.screen() + ", offer " + b.offerUp());
@@ -2046,8 +2050,19 @@ public class FirstHourCheck {
 
     /** Independent foundings' saves, apart from their identities and each write's metadata. */
     static void sameCity(String label, Game one, Game two) throws Exception {
+        NewGameCheck.FoundingIdentity first = NewGameCheck.foundingIdentity(one), second = NewGameCheck.foundingIdentity(two);
+        check(label + ": separate foundings have distinct valid city/history root identities and no inherited origin or ancestors",
+                first.root() && second.root() && first.replaces(second)
+                        && (first.session() != null || first.unwritten()) && (second.session() != null || second.unwritten()));
+        String previousOne = NewGameCheck.writtenToken(one, SaveFileCheck.HAND_SLOT);
+        String previousTwo = NewGameCheck.writtenToken(two, SaveFileCheck.HAND_SLOT);
         com.google.gson.JsonElement a = SaveFileCheck.handSave(one), b = SaveFileCheck.handSave(two);
-        List<String> off = SaveFileCheck.jsonDiff(a.getAsJsonObject(), b.getAsJsonObject(), Set.of("savedAt", "slotName", "mapStamp", "savePairToken", "cityId"));
+        check(label + ": the first actual native save proves its own root identity and fresh matching city/history pair",
+                NewGameCheck.nativeFoundingPair(one, SaveFileCheck.HAND_SLOT, first, previousOne, a.getAsJsonObject()));
+        check(label + ": the second actual native save proves its own root identity and fresh matching city/history pair",
+                NewGameCheck.nativeFoundingPair(two, SaveFileCheck.HAND_SLOT, second, previousTwo, b.getAsJsonObject())
+                        && !a.getAsJsonObject().get("savePairToken").equals(b.getAsJsonObject().get("savePairToken")));
+        List<String> off = SaveFileCheck.jsonDiff(a.getAsJsonObject(), b.getAsJsonObject(), Set.of("savedAt", "slotName", "mapStamp", "savePairToken", "cityId", "timelineId"));
         check(label + ", at month " + one.getMonth(), off.isEmpty() && one.getMonth() == two.getMonth(), off.toString());
     }
 
