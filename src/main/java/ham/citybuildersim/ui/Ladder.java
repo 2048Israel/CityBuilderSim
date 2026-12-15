@@ -167,6 +167,16 @@ public final class Ladder {
 
     /** The dial: the row of −, slider, + and reading over the ends line. */
     public VBox build() {
+        return build(false, null, Double.NaN, null);
+    }
+
+    /** A dial in a table (TXS2). The same slider, steps, reading and hand, with its range in the
+     * row's optional details. A reference tick is in slider units (zero for a tax offset). */
+    VBox inline(String previous, double reference, VBox details) {
+        return build(true, previous, reference, details);
+    }
+
+    private VBox build(boolean inline, String previous, double reference, VBox details) {
 
         if ((stage == null) == (apply == null)) {
             throw new IllegalStateException("a ladder either stages or applies at once - exactly one callback");
@@ -184,7 +194,8 @@ public final class Ladder {
         bar.setMajorTickUnit(Math.max(step, 1e-9));
         bar.setMinorTickCount(0);
         bar.setSnapToTicks(true);
-        double slider = Math.max(60, wide - READING - 2 * BUTTON - 3 * GAP);
+        double readingWidth = inline ? 58 : READING;
+        double slider = Math.max(60, wide - readingWidth - 2 * BUTTON - 3 * GAP);
         bar.setPrefWidth(slider);
         bar.setMaxWidth(slider);
         Kept.give(bar.disableProperty(), greyed);
@@ -198,8 +209,8 @@ public final class Ladder {
         Said says = said(thumb, held ? moved(thumb, current, step) : off);
         Label reading = Kept.label(says.text());
         reading.setStyle(says.style());
-        reading.setPrefWidth(READING);
-        reading.setMinWidth(READING);
+        reading.setPrefWidth(readingWidth);
+        reading.setMinWidth(readingWidth);
         reading.setAlignment(Pos.CENTER_RIGHT);
         reading.setWrapText(true);
         bar.getProperties().put(READING_LABEL, reading);
@@ -219,13 +230,34 @@ public final class Ladder {
         Kept.give(bar.onMouseReleasedProperty(), e -> commit.run());
         bar.setOnKeyReleased(e -> commit.run());
 
+        javafx.scene.Node rate = reading;
+        if (previous != null) rate = Kept.scope("previous", () -> {
+            javafx.scene.text.Text was = Kept.text();
+            was.setText(previous);
+            was.setStrikethrough(true);
+            was.setStyle(Palette.figure(Palette.SIZE_LABEL, Palette.TEXT_MUTED) + " -fx-fill: " + Palette.TEXT_MUTED + ";");
+            VBox pair = Kept.column(0, was, reading);
+            pair.setAlignment(Pos.CENTER_RIGHT);
+            return pair;
+        });
         HBox row = Kept.row(GAP,
                 stepButton("−", !greyed && at - step >= min - 1e-12, () -> hand(at - step)),
                 bar,
                 stepButton("+", !greyed && at + step <= max + 1e-12, () -> hand(at + step)),
-                reading);
+                rate);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMaxWidth(wide);
+        if (reference >= min && reference <= max && max > min) {
+            // Leave the thumb clear, including when it sits on the reference itself.
+            javafx.scene.layout.Region tick = Kept.region();
+            tick.setManaged(false);
+            tick.setMouseTransparent(true);
+            tick.setStyle("-fx-border-color: " + Palette.TEXT_LABEL + "; -fx-border-width: 5 0 5 0;");
+            tick.resize(2, BUTTON);
+            tick.relocate(BUTTON + GAP + Marks.INSET - 1 + (slider - 2 * Marks.INSET) * (reference - min) / (max - min), 0);
+            row.getChildren().add(tick);
+        }
+        if (inline && details == null) return Kept.column(0, row);
 
         Label ends = Kept.label(reads.apply(min) + " to " + reads.apply(max)
                 + "   ·   one step is " + stepReads.apply(step)
@@ -233,6 +265,11 @@ public final class Ladder {
                 + (apply != null ? "   ·   set at once" : ""));
         ends.setStyle(Palette.words(Palette.SIZE_CAPTION,
                 greyed ? Palette.TEXT_SPENT : off ? Palette.ACCENT : Palette.TEXT_SPENT));
+        if (inline) {
+            ends.setWrapText(true);
+            details.getChildren().add(ends);
+            return Kept.column(0, row);
+        }
 
         VBox box = Kept.column(1, row);
         if (markAt.length > 0) {

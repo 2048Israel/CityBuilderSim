@@ -49,6 +49,38 @@ import java.util.Set;
  */
 final class Frame {
 
+    /**
+     * Opt in while this page is mounted (TXS2). The header and rail can give the game's
+     * BorderPane a larger minimum than the window. StackPane centres it, cropping both
+     * edges, including the panel's controls. Fit that layer as a unit, keeping the dock,
+     * panel and input coordinates together. Release it on leaving the page.
+     */
+    void fitWindowWhileShown(Node page) {
+        if (ui.windowStack == null || !Kept.isNew(page)) return;
+        StackPane window = ui.windowStack;
+        if (!(window.getChildren().get(0) instanceof javafx.scene.layout.BorderPane game)) return;
+        page.sceneProperty().addListener((o, was, now) -> {
+            if (now == null) {
+                game.scaleXProperty().unbind();
+                game.scaleYProperty().unbind();
+                game.minHeightProperty().unbind();
+                game.setScaleX(1);
+                game.setScaleY(1);
+                game.setMinHeight(Region.USE_COMPUTED_SIZE);
+                return;
+            }
+            var scale = javafx.beans.binding.Bindings.createDoubleBinding(() ->
+                    game.getWidth() > window.getWidth() && window.getWidth() > 0
+                            ? window.getWidth() / game.getWidth() : 1.0,
+                    game.widthProperty(), window.widthProperty());
+            game.minHeightProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(() ->
+                    scale.get() < 1 ? window.getHeight() / scale.get() : Region.USE_COMPUTED_SIZE,
+                    scale, window.heightProperty()));
+            game.scaleXProperty().bind(scale);
+            game.scaleYProperty().bind(scale);
+        });
+    }
+
     /** The screen with no page on show: the map alone, under the strip and beside the rail. */
     static final String GROUND = "showGround";
 
