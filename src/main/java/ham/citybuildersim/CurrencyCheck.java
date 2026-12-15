@@ -1,8 +1,21 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.sectors.CoalMining;
+import ham.citybuildersim.sectors.ExtractionSector;
+import ham.citybuildersim.sectors.Forestry;
+import ham.citybuildersim.sectors.Refining;
+import ham.citybuildersim.sectors.SpreadPlanner;
+import ham.citybuildersim.sectors.WoodProducts;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
+import java.lang.reflect.Method;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Proves the currency under a central bank (0.7.2): the rate answers to the
@@ -92,7 +105,8 @@ import java.nio.file.Path;
  *      with the other's money on the window: the peg's anchor is marked, and a
  *      decision, a plot's receipt, the treasury's lines and the investors'
  *      words are written, in the money of the city that keeps them. A reform
- *      converts the decisions' local amounts and rates, through the save.
+ *      converts the decisions' local amounts and rates, through the save,
+ *      including the loss and below-hurdle refusals of a mine and a logging camp.
  *
  * Numbering is the running order. Money is in thousands, as everywhere.
  *
@@ -1212,7 +1226,7 @@ public class CurrencyCheck {
         }
     }
 
-    static void twoCities() {
+    static void twoCities() throws ReflectiveOperationException, IOException {
         out.println("--- 8. two cities in one program: each keeps its lines in its own money, whichever the window shows ---");
         Currency was = Currency.writing();
         try {
@@ -1305,7 +1319,7 @@ public class CurrencyCheck {
     }
 
     /** Reforms the city whose suffix money is off screen, and loads its actual decisions from slot 10. */
-    static void reformedDecisions(Game north, Game south) {
+    static void reformedDecisions(Game north, Game south) throws ReflectiveOperationException, IOException {
         Currency own = north.getCurrency(), shown = south.getCurrency();
         Currency.use(shown);
         double factor = 100;
@@ -1385,7 +1399,9 @@ public class CurrencyCheck {
 
         java.util.List<DecisionLog.Entry> snapshot = north.getDecisions().toState();
         java.util.List<String> otherCity = south.getDecisions().entries().stream().map(DecisionLog.Entry::label).toList();
+        List<InvestmentHold> holds = investmentHolds(north, factor);
         assertTrue("the Krona is reformed", north.reformCurrencyForTest(factor));
+        checkHolds(north, holds, "after reform");
         String reformedWord = north.getLastInvestment(retailer);
         String reformedDecision = lastOf(north, DecisionLog.CONSTRUCTION, buyOutPrefix);
         assertTrue("the investors' line and buyout decision keep the building count and divide the compensation by 100: "
@@ -1432,5 +1448,164 @@ public class CurrencyCheck {
                         + loadedWord + " / " + loadedBuyOut,
                 saved && afterInvestment.equals(loadedWord) && afterBuyOut.equals(loadedBuyOut)
                 && back.getLastInvestments().equals(north.getLastInvestments()));
+        checkHolds(back, holds, "after loading slot 10");
+        if (saved) checkSavedWords(north.getGameFiles().saveFile(10));
+    }
+
+    private record InvestmentHold(String slot, String before, String after) {}
+
+    /** File the planners' money refusals through the same path as the monthly investors. */
+    private static List<InvestmentHold> investmentHolds(Game city, double factor) throws ReflectiveOperationException {
+        Method consider = Game.class.getDeclaredMethod("consider", BusinessInvestment.Decision.class, Investor.class, String.class);
+        consider.setAccessible(true);
+        CoalMining coal = city.getSectors().coalMining();
+        Forestry forestry = city.getSectors().forestry();
+        BuildingsTemplate mine = city.getBuildingManager().getTemplate(CoalMining.SURFACE_MINE);
+        BuildingsTemplate camp = city.getBuildingManager().getTemplate(Forestry.LOGGING_CAMP);
+        LandManager land = city.getLandManager();
+        // One thermal site and just enough forest for one camp give each planner a single candidate.
+        land.restoreSites(Resource.COAL, mine.site().sites(), mine.site().sites() * Resource.COAL.amountPerSite());
+        land.restoreSites(Resource.FOREST, 0, Forestry.FOREST_CREW_MONTHS * (forestry.crewsCut(true) + Forestry.cutOf(camp)) + 1);
+        MaterialsCheck.handWorkers(city);
+
+        List<InvestmentHold> holds = new ArrayList<>();
+        Currency shown = Currency.writing();
+        Currency.use(city.getCurrency());
+        try {
+            setQuote(city, Good.PULPWOOD, 0);
+            extractionHolds(city, coal, mine, Good.THERMAL_COAL, factor, consider, holds);
+            extractionHolds(city, forestry, camp, Good.SAWLOGS, factor, consider, holds);
+            nestedHolds(city, factor, consider, holds);
+        } finally {
+            Currency.use(shown);
+        }
+        return holds;
+    }
+
+    private static void extractionHolds(Game city, ExtractionSector sector, BuildingsTemplate building, Good product,
+                                        double factor, Method consider, List<InvestmentHold> holds)
+            throws ReflectiveOperationException {
+        BusinessInvestment plans = city.getBusinessInvestment();
+        setQuote(city, product, 0);
+        SpreadPlanner.Candidate loss = sector.appraise(building, plans);
+        holds.add(fileExtractionHold(city, sector, loss, sector.key() + " (loss)", factor, consider, true));
+
+        // Find a quote at which the actual building earns half its hurdle.
+        double target = sector.planner().hurdle(sector, plans, city, building, 1, loss.cost()) / 2;
+        NewUnit unit = plans.newUnit(building);
+        double low = 0, high = 1;
+        for (int i = 0; i < 30; i++) {
+            double quote = (low + high) / 2;
+            setQuote(city, product, quote);
+            if (sector.estimatedMonthlyProfit(unit, plans) < target) low = quote;
+            else high = quote;
+        }
+        holds.add(fileExtractionHold(city, sector, sector.appraise(building, plans), sector.key(), factor, consider, false));
+    }
+
+    private static void setQuote(Game city, Good good, double quote) {
+        GoodsMarket market = city.getMarkets().get(good);
+        market.setLocalPrice(quote);
+        market.setWorldPrices(quote, quote);
+    }
+
+    private static InvestmentHold fileExtractionHold(Game city, ExtractionSector sector, SpreadPlanner.Candidate candidate,
+                                                     String slot, double factor, Method consider, boolean losing)
+            throws ReflectiveOperationException {
+        BusinessInvestment plans = city.getBusinessInvestment();
+        double hurdle = sector.planner().hurdle(sector, plans, city, candidate.template(), 1, candidate.cost());
+        Currency own = city.getCurrency();
+        InvestmentHold hold = new InvestmentHold(slot, holdWords(candidate, hurdle, sector.planner(), own, 1),
+                holdWords(candidate, hurdle, sector.planner(), own, factor));
+        boolean moneyRefusal = candidate.refusal(SpreadPlanner.Gate.MONEY) != null
+                && (losing ? candidate.earns() < 0 : candidate.earns() > 0 && candidate.earns() < hurdle);
+        fileHold(city, consider, sector.plan(plans, city), hold, moneyRefusal);
+        return hold;
+    }
+
+    private static void nestedHolds(Game city, double factor, Method consider, List<InvestmentHold> holds)
+            throws ReflectiveOperationException {
+        BusinessInvestment plans = city.getBusinessInvestment();
+        WoodProducts mills = city.getSectors().woodProducts();
+        for (Good good : mills.goodsMade()) setQuote(city, good, 0);
+        SpreadPlanner.Candidate mill = SpreadPlanner.bestFed(mills.appraise(plans, city));
+        fileNestedLoss(city, consider, mills.plan(plans, city), mill, factor, holds);
+
+        // A standing refinery feeds its conversion units even when their products have no sale value.
+        Game.BuildResult built;
+        System.setOut(quiet);
+        try {
+            built = city.buildStack(ForeignCheck.template(city, "Oil Refinery"), 1, true);
+        } finally {
+            System.setOut(out);
+        }
+        assertTrue("fixture: a refinery stands to feed its conversion units (" + built + ")",
+                built == Game.BuildResult.SUCCESS);
+        Refining refining = city.getSectors().refining();
+        for (Good good : refining.goodsMade()) setQuote(city, good, 0);
+        List<BuildingsTemplate> units = city.getBuildingManager().getTemplatesBySector(refining.key());
+        SpreadPlanner.Candidate unit = SpreadPlanner.bestFed(Refining.appraise(refining.outlook(plans), units,
+                refining.planner().city(refining, plans, city)));
+        fileNestedLoss(city, consider, refining.plan(plans, city), unit, factor, holds);
+    }
+
+    private static void fileNestedLoss(Game city, Method consider, BusinessInvestment.Decision decision,
+                                       SpreadPlanner.Candidate candidate, double factor, List<InvestmentHold> holds)
+            throws ReflectiveOperationException {
+        if (candidate == null) {
+            assertTrue("fixture: " + decision.sector + " has a candidate with feed (" + decision.reason + ")", false);
+            return;
+        }
+        Currency own = city.getCurrency();
+        String name = candidate.template().getName();
+        String head = "Holding: " + ("AEIOU".indexOf(name.charAt(0)) >= 0 ? "an " : "a ") + name;
+        String tail = ": it does not pay";
+        InvestmentHold hold = new InvestmentHold(decision.sector,
+                lossWords(head, candidate.earns(), own, 1) + tail, lossWords(head, candidate.earns(), own, factor) + tail);
+        fileHold(city, consider, decision, hold, candidate.earns() < 0 && candidate.with().isEmpty()
+                && candidate.refusal(SpreadPlanner.Gate.MONEY) != null);
+        holds.add(hold);
+    }
+
+    private static void fileHold(Game city, Method consider, BusinessInvestment.Decision decision,
+                                 InvestmentHold hold, boolean moneyRefusal) throws ReflectiveOperationException {
+        if (!decision.build) consider.invoke(city, decision, city.getSectorInvestor(decision.sector), hold.slot());
+        String original = city.getLastInvestment(hold.slot());
+        assertTrue("fixture: " + hold.slot() + " files " + hold.before() + " (got " + original + ")",
+                !decision.build && moneyRefusal && hold.before().equals(original) && !hold.before().equals(hold.after()));
+    }
+
+    private static String holdWords(SpreadPlanner.Candidate candidate, double hurdle, SpreadPlanner planner,
+                                    Currency own, double factor) {
+        String name = "Holding: a " + candidate.template().getName();
+        double earns = candidate.earns();
+        if (earns < 0) return lossWords(name, earns, own, factor);
+        String profit = own.write(String.format("%,.1fk", earns / factor));
+        String cost = own.write(String.format("%,.0fk", candidate.cost() / factor));
+        String interest = own.write(String.format("%,.1fk", hurdle / factor));
+        return name + " would earn " + profit + " a month on " + cost + ", which would not clear "
+                + planner.moneyGate().words() + " (" + interest + ")";
+    }
+
+    private static String lossWords(String name, double earns, Currency own, double factor) {
+        return name + " would lose " + own.write(String.format("%,.1fk", -earns / factor)) + " a month on it";
+    }
+
+    private static void checkHolds(Game city, List<InvestmentHold> holds, String stage) {
+        for (InvestmentHold hold : holds) {
+            String actual = city.getLastInvestment(hold.slot());
+            assertTrue(hold.slot() + " " + stage + " keeps \"" + hold.after() + "\" (got \"" + actual + "\")",
+                    hold.after().equals(actual));
+        }
+    }
+
+    /** No rendered local amounts or MoneyText.Writer tokens belong in the saved JSON. */
+    private static void checkSavedWords(Path file) throws IOException {
+        String json = Files.readString(file);
+        Matcher literals = Pattern.compile("[0-9][kMBTQ]? kr(?![a-z])|[\\uE000\\uE001]|\\\\u[eE]00[01]").matcher(json);
+        boolean found = literals.find();
+        String context = found ? " near " + json.substring(Math.max(0, literals.start() - 80),
+                Math.min(json.length(), literals.end() + 40)) : "";
+        assertTrue("slot 10 has no formatted Krona amounts or unfinished money tokens" + context, !found);
     }
 }
