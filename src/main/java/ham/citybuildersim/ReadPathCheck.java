@@ -185,6 +185,8 @@ public class ReadPathCheck {
         // ...and RB1's: the part of the month's due struck on the idle cash, and the life of it.
         into.put("fund.transferFromIdle", fund.getTransferFromIdle());
         into.put("fund.transfersFromIdle", fund.getTransfersFromIdle());
+        // ...and FWR1's: the value the month's due was struck on, which a load reads to tell a recorded demand from an older save's.
+        into.put("fund.transferBase", fund.getTransferBase());
         for (int c = 0; c < Equity.COMPANIES.length; c++) {
             into.put("fund.shares" + c, g.getEquity().getCityShares(c));
             into.put("fund.rescueShares" + c, g.getEquity().getCityRescueShares(c));
@@ -723,7 +725,7 @@ public class ReadPathCheck {
         TreasuryFund fund = g.getFund();
         fund.getCash(); fund.getDial(); fund.getRescueMode(); fund.getTransferDue(); fund.getTransferPaid();
         fund.getWithdrawal(); fund.getWithdrawalSteps(); fund.withdrawalOn(g.fundValue()); fund.sellsToPay();
-        fund.getToRaise(); fund.getTransferPaidLate(); fund.getTransferFromIdle(); fund.getTransfersFromIdle();
+        fund.getToRaise(); fund.getTransferPaidLate(); fund.getTransferFromIdle(); fund.getTransfersFromIdle(); fund.getTransferBase();
         fund.getTransferShort(); fund.getTransfersThisYear(); fund.getTransferShortThisYear(); fund.getRescueCost();
         fund.isOfferPending(); fund.getOfferMonth(); fund.getDeclinedMonth(); fund.getAcceptedMonth();
         fund.mayOffer(g.getMonth()); fund.getOffersMade(); fund.getOffersAccepted(); fund.getOffersDeclined();
@@ -779,7 +781,7 @@ public class ReadPathCheck {
         bk.preferredOutstanding(); bk.getPreferred(); bk.getPreferredArrears(); bk.inConsentPeriod();
         bk.onCapitalPlan(); bk.isUnderMinimum(); bk.adequateCapitalMonths();
         bk.wantsPreferred(); bk.preferredOfferSize(); bk.preferredOfferCapped(); bk.preferredOfferShortOfTarget();
-        bk.warrantSharesOut(); bk.warrantValue(1, .3, .02); bk.getPreferredIn(); bk.getPreferredRedeemedThisMonth();
+        bk.warrantSharesOut(); bk.warrantValue(1, .3, .02, 1, 0); bk.getPreferredIn(); bk.getPreferredRedeemedThisMonth();
         bk.getPreferredDividendsThisMonth(); bk.getPreferredAccruedThisMonth(); bk.getOwnersWipedThisMonth();
         bk.getPreferredCancelledThisMonth(); bk.getPreferredDividendsLifetime(); bk.getPreferredRedeemedLifetime();
         bk.getWarrantsBoughtBackLifetime(); bk.sheet(Bank.Sheet.PREFERRED); bk.yearAgo(Bank.Sheet.PREFERRED);

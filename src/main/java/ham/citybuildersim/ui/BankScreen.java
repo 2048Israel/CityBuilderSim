@@ -5983,9 +5983,11 @@ final class BankScreen {
         java.util.function.DoubleFunction<String> written = Money::money;
 
         String terms = String.format("%s of preferred shares: %.0f%% a year for five years, then %.0f%%, repayable at par "
-                        + "after three years; with warrants on %s of its shares at %s.", money(size),
-                Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100,
-                money(game.preferredOfferWarrantValue()), unitPrice(game.preferredOfferStrike()));
+                        + "after three years; %s.", money(size), Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100,
+                game.preferredOfferWarrantValue() > 0
+                        ? String.format("with warrants on %s of its shares at %s", money(game.preferredOfferWarrantValue()),
+                                unitPrice(game.preferredOfferStrike()))
+                        : game.preferredOfferNoWarrants());
         VBox c = actionCard(Icons.BANK, Palette.WARN, ASKS,
                 asks ? "It fell under its minimum capital and asks the city to buy " + terms
                         : "Its capital is back at its target and it asks for nothing this month. The offer stands until its capital plan ends: "

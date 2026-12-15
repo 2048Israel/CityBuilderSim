@@ -2520,17 +2520,20 @@ public class Bank {
                      (redeemDuePreferred()).
          WARRANTS    on common shares worth WARRANT_SHARE of the preferred at
                      last month's price, struck at it (TARP's 20-trading-day
-                     average is about a month), for WARRANT_TERM_MONTHS. Once no
+                     average is about a month), for WARRANT_TERM_MONTHS, every
+                     block together on no more than WARRANT_MAX_SHARE of the
+                     shares in issue (FWR1). Once no
                      preferred is left, the bank buys back every warrant the
                      city holds at its fair value (TreasuryFund.callValue(),
-                     Black-Scholes) - "Following the redemption in whole of the
+                     Black-Scholes, diluted: warrantValue()) - "Following the redemption in whole of the
                      Senior Preferred held by the UST, the QFI shall have the
                      right to repurchase any other equity security of the QFI
                      held by the UST at fair market value" - paid the same way,
                      spare capital first, then an offering
                      (repurchaseWarrants()). Unrepurchased at expiry, they are
-                     exercised if in the money, cashless - the city takes new
-                     shares worth what they are over the strike.
+                     exercised if in the money, cashless - the city takes the
+                     new shares a cash exercise at the strike nets, every block
+                     due together (exerciseExpiredWarrants(), REV-FWR1).
          CAPITAL     it counts in equity for every ratio (TARP's counted as
                      Tier 1) and ranks ahead of common: its dividend first, its
                      loss at a failure first with the owners'.
@@ -2562,6 +2565,16 @@ public class Bank {
 
     /** The warrants' term, in months: ten years, TARP's. */
     public static final int WARRANT_TERM_MONTHS = 120;
+
+    /**
+     * The most of the bank's shares in issue the city's warrants may reach, every block together (FWR1): a fifth, kept through every
+     * issue, split, retirement and exercise. TARP's 15% (WARRANT_SHARE) bounds the warrants in money at the strike, not the share of
+     * the bank they take once the price recovers: struck at the exchange's floor it wrote warrants on 2.04 trillion shares of a bank
+     * with thousands in issue in Jerus's city (2026-12-14). A fifth is the exchanges' line for an issue below market (NYSE Listed
+     * Company Manual 312.03(c), Nasdaq Rule 5635(d)), where they ask the shareholders' vote at 20% or more; TARP's term sheet asked a
+     * bank past it to call that meeting, and this city's bank has none. The fifth itself is allowed: a game choice a hair over the rule.
+     */
+    public static final double WARRANT_MAX_SHARE = .20;
 
     /**
      * One block of the city's senior preferred, as it was bought: what is
@@ -2695,21 +2708,25 @@ public class Bank {
     /**
      * THE CITY BUYS ITS PREFERRED: cash in at par, an equity line of its own,
      * warrants on WARRANT_SHARE of the par at `price` - last month's price of
-     * a share, which is their strike - for WARRANT_TERM_MONTHS.
+     * a share, which is their strike - for WARRANT_TERM_MONTHS - and never on
+     * more than the room left under WARRANT_MAX_SHARE of the shares in issue
+     * (warrantRoom(); FWR1: a quote at the floor wrote them on trillions).
      *
      * @param capPerShare the common dividend a share a month it may not rise
      *                    past while the consent binds: the year before this
      *                    month's, a month's worth (Game)
+     * @param shares      the bank's shares in issue (Equity.getShares())
      * @return the number of shares its warrants are on
      */
-    public double issuePreferred(double par, double price, double capPerShare) {
+    public double issuePreferred(double par, double price, double capPerShare, double shares) {
         if (!(par > 0)) return 0;
         Preferred p = new Preferred();
         p.par = par;
         p.issued = month;
         p.capPerShare = Math.max(0, capPerShare);
         p.strike = price > 0 ? price : 0;
-        p.warrantShares = price > 0 ? WARRANT_SHARE * par / price : 0;
+        // ...on no more than the room WARRANT_MAX_SHARE of the shares in issue leaves past the warrants already out (FWR1).
+        p.warrantShares = price > 0 ? Math.min(WARRANT_SHARE * par / price, warrantRoom(shares)) : 0;
         p.warrantsExpire = month + WARRANT_TERM_MONTHS;
         p.warrantsOut = p.warrantShares > 0;
         preferred.add(p);
@@ -2847,15 +2864,23 @@ public class Bank {
      * shares' is (warrantsBoughtBackThisMonth). Nothing while any preferred is
      * outstanding, or while the bank is not standing.
      *
-     * @return what it paid, to the city's fund
+     * THE REGISTER AS IT STANDS (REV-FWR1 1, 4): `price` is the city's
+     * mark on a share (Exchange.cityMark(), fair value once the last trade is
+     * a year old, never a stale quote), and the shares in issue are read
+     * live, so the value is the fund's own mark after any offering the
+     * month's redemption made, and a short buyback's cut is struck on the
+     * register after its own offering.
+     *
+     * @param shares the bank's shares in issue, and `held` the city's, as warrantValue() reads them, read when used
+     * @return what it paid, to the city's fund: never more than warrantValue() at `price` on the register it found
      */
-    public double repurchaseWarrants(double price, double sigma, double riskFree,
-                                     java.util.function.DoubleUnaryOperator offering) {
+    public double repurchaseWarrants(double price, double sigma, double riskFree, java.util.function.DoubleSupplier shares,
+                                     java.util.function.DoubleSupplier held, java.util.function.DoubleUnaryOperator offering) {
         if (branches <= 0 || isInsolvent() || onCapitalPlan() || preferredOutstanding() > 0) return 0;
         boolean any = false;
         for (Preferred p : preferred) any |= p.warrantsOut;
         if (!any) return 0;
-        double value = Math.max(0, warrantValue(price, sigma, riskFree));
+        double value = Math.max(0, warrantValue(price, sigma, riskFree, shares.getAsDouble(), held.getAsDouble()));
         double spare = Math.max(0, equity() - targetEquity());
         double raised = 0;
         if (value > spare && offering != null) {
@@ -2865,9 +2890,15 @@ public class Bank {
         }
         double pay = Math.min(value, spare + raised);
         if (pay + 1e-9 * moneyScale < value) {
-            // Short: the share it can pay for, of every block alike.
+            // Short: every block cut by the same fraction, the one that leaves them worth exactly what was not paid, on the register
+            // after the offering (REV-FWR1 4). Diluted, a fraction k of them is worth k C (N - H) / (N + k M) (warrantValue(), C the
+            // undiluted calls), so with R = V - pay left, k = R N / ((N - H) C - R M); on an unmoved register R N / (V N + M pay),
+            // and with no dilution to speak of 1 - pay / V, as before FWR1.
             if (!(pay > 0)) return 0;
-            double keep = 1 - pay / value;
+            double n = shares.getAsDouble(), h = Math.max(0, held.getAsDouble()), calls = 0, rest = value - pay;
+            for (Preferred p : preferred) calls += calls(p, price, sigma, riskFree);
+            double room = (n - h) * calls - rest * warrantSharesOut();
+            double keep = room > 0 ? Math.max(0, Math.min(1, rest * n / room)) : 0;
             for (Preferred p : preferred) if (p.warrantsOut) p.warrantShares *= keep;
             repaymentShortLifetime++;
         } else {
@@ -2889,38 +2920,139 @@ public class Bank {
 
     /**
      * WARRANTS AT THEIR EXPIRY, still out: exercised if in the money,
-     * cashless - the city takes new shares worth what the warrants are over
-     * the strike, warrantShares x (price - strike) / price - and gone if not.
-     * No cash moves, so equity does not; the register issues the shares
-     * (Equity.issueToCityRescue()).
+     * cashless - and gone if not. No cash moves, so equity does not; the
+     * register issues the shares (Equity.issueToCityRescue()) and the
+     * exchange moves the price for them (Exchange.diluteFor()).
      *
+     * THE SHARES A CASH EXERCISE NETS (REV-FWR1 delta 3): every block due
+     * this month solved together against the register as it stands. Paid at
+     * its strike, a block of m warrants would bring the bank m K and take m
+     * new shares; the bank is then worth N S + sum m K across N + sum m
+     * shares, a share S' = (N S + sum m K) / (N + sum m), and handing back
+     * shares worth what was paid at S' nets the city q = sum m - sum m K / S'
+     * new shares - the same register, so the same value, as the cash route.
+     * A block whose strike is at or over S' is let lapse, as nobody pays more
+     * for a share than it is worth, and S' is struck again on the blocks
+     * left. The survivors, warrants not yet due, stay out and are marked on
+     * the register after it. The first reading of delta 2 discounted the
+     * blocks due by every warrant out, the survivors too: 100 shares, two
+     * blocks of 10 at a strike of 1 and a price of 2, only the first due,
+     * took 100/23 shares where a cash exercise nets 100/21. One block alone
+     * is delta 2's q = W N / (S (N - H) - W) exactly, H cancelling.
+     *
+     * @param price  the city's mark on a share (Exchange.cityMark())
+     * @param shares the bank's shares in issue before the exercise
      * @return the new shares the city takes
      */
-    public double exerciseExpiredWarrants(double price) {
-        double shares = 0;
-        java.util.Iterator<Preferred> it = preferred.iterator();
-        while (it.hasNext()) {
-            Preferred p = it.next();
-            if (!p.warrantsOut || month < p.warrantsExpire) continue;
-            if (price > p.strike && p.warrantShares > 0) shares += p.warrantShares * (price - p.strike) / price;
-            p.warrantsOut = false;
-            if (!(p.par > 0)) it.remove();
+    public double exerciseExpiredWarrants(double price, double shares) {
+        java.util.List<Preferred> due = new java.util.ArrayList<>();
+        for (Preferred p : preferred) if (p.warrantsOut && month >= p.warrantsExpire) due.add(p);
+        double q = 0;
+        if (price > 0 && shares > 0 && Double.isFinite(price)) {
+            java.util.List<Preferred> in = new java.util.ArrayList<>();
+            for (Preferred p : due) if (p.warrantShares > 0 && p.strike < price) in.add(p);
+            while (!in.isEmpty()) {
+                double m = 0, paid = 0;
+                for (Preferred p : in) { m += p.warrantShares; paid += p.warrantShares * p.strike; }
+                double after = (shares * price + paid) / (shares + m);
+                if (in.removeIf(p -> !(p.strike < after))) continue;
+                q = m - paid / after;
+                break;
+            }
         }
-        return shares;
+        for (Preferred p : due) p.warrantsOut = false;
+        preferred.removeIf(p -> !(p.par > 0) && !p.warrantsOut);
+        return Math.max(0, q);
     }
 
-    /** What one block's warrants are worth: Black-Scholes on the shares they reach, for the term they have left. */
-    private double warrantValue(Preferred p, double price, double sigma, double riskFree) {
-        if (!p.warrantsOut || !(p.warrantShares > 0)) return 0;
+    /** One block's warrants as plain calls, undiluted: Black-Scholes on the shares they reach for the term they have left, no call worth more than the share. Never a value on its own (warrantValue()). */
+    private double calls(Preferred p, double price, double sigma, double riskFree) {
+        if (!p.warrantsOut || !(p.warrantShares > 0) || !(price > 0)) return 0;
         double years = Math.max(0, p.warrantsExpire - month) / 12.0;
-        return p.warrantShares * TreasuryFund.callValue(price, p.strike, riskFree, sigma, years);
+        return p.warrantShares * Math.min(price, TreasuryFund.callValue(price, p.strike, riskFree, sigma, years));
     }
 
-    /** Every block's warrants still out, at their value: the city's fund's mark on them. */
-    public double warrantValue(double price, double sigma, double riskFree) {
+    /** What each call is worth to the city once every warrant out is exercised (FWR1): the other owners' shares over the shares in issue after it. */
+    private double dilution(double shares, double held) {
+        double others = shares - Math.max(0, held), after = shares + warrantSharesOut();
+        return others > 0 && after > 0 ? others / after : 0;
+    }
+
+    /**
+     * WHAT THE CITY'S WARRANTS ARE WORTH TO IT (FWR1): the fund's mark on
+     * them and the buyback's price. Black-Scholes on the shares they reach,
+     * diluted: exercised, warrants on M shares of a bank with N in issue make
+     * M new shares, so each is worth N/(N+M) of a call on a share (Hull,
+     * Options, Futures, and Other Derivatives, "Warrants, employee stock
+     * options, and convertibles"; Galai and Schneller, Journal of Finance,
+     * 1978). The N on top counts only the shares the city does not hold: what
+     * it gains by exercising comes from the bank's other owners, and it gains
+     * nothing by diluting itself. So they are never worth more than M/(N+M)
+     * of the other owners' shares at the price - a sixth of them at most,
+     * under WARRANT_MAX_SHARE - and all the city holds in its bank, its shares
+     * at the price, its preferred at par and these, never more than every
+     * share at the price and the preferred. Undiluted, five blocks struck at
+     * the floor on trillions of shares read $220 trillion in Jerus's city.
+     *
+     * @param shares the bank's shares in issue (Equity.getShares())
+     * @param held   the city's, both books (Equity.getCityShares())
+     */
+    public double warrantValue(double price, double sigma, double riskFree, double shares, double held) {
+        double d = dilution(shares, held);
+        if (!(d > 0)) return 0;
         double t = 0;
-        for (Preferred p : preferred) t += warrantValue(p, price, sigma, riskFree);
-        return t;
+        for (Preferred p : preferred) t += calls(p, price, sigma, riskFree);
+        return d * t;
+    }
+
+    /**
+     * The warrant shares a new block may still reach (FWR1): WARRANT_MAX_SHARE of the shares in issue, less the warrants already out;
+     * none when what is left is 1e-9 of that line or less, the rounding of a count cut to it (repairWarrants()), not room for a block
+     * (REV-FWR1 delta 3 6: room of that size would offer warrants on nothing worth naming, and not say the cap).
+     */
+    public double warrantRoom(double shares) {
+        double line = WARRANT_MAX_SHARE * Math.max(0, shares), room = line - warrantSharesOut();
+        return room > 1e-9 * line ? room : 0;
+    }
+
+    /**
+     * The most of its own shares the bank may buy back and cancel (REV-FWR1 5): what leaves the warrants out on no more than
+     * WARRANT_MAX_SHARE of what remains in issue. The cap is kept, not checked at the issue alone: once the consent lapses the
+     * desk retires common (Exchange.deskCapacity()), and half a share of 100 retired took warrants on 20 past the fifth.
+     */
+    public double retireRoom(double shares) {
+        return Math.max(0, Math.max(0, shares) - warrantSharesOut() / WARRANT_MAX_SHARE);
+    }
+
+    /**
+     * A SAVE'S WARRANTS PUT RIGHT AT ITS LOAD (FWR1): a block written before
+     * WARRANT_MAX_SHARE - at a quote on the exchange's floor the rule put
+     * warrants on WARRANT_SHARE x par / price shares, 2.04 trillion on a bank
+     * with thousands in issue in Jerus's city - is held to the room the rule
+     * leaves, oldest block first, as issuePreferred() fills it. Every count
+     * past the fifth (REV-FWR1 6: warrants on 50 of 100 shares too, not only
+     * those past every share); a count within it is untouched, and the rule
+     * keeps every count within it (warrantRoom(), retireRoom(), splitShares()
+     * moving count and shares alike), so a city saved under the rule loads
+     * exactly as it was saved. The fund's transfer struck on the old count,
+     * the government's wealth letter and its alert are the load's to strike
+     * again (Game's load path).
+     *
+     * @param shares the bank's shares in issue, as loaded
+     * @return the warrant shares cancelled
+     */
+    public double repairWarrants(double shares) {
+        double out = warrantSharesOut(), room = WARRANT_MAX_SHARE * Math.max(0, shares);
+        // ...a hair over it is the floating point of splits and fills, not a block to cut.
+        if (!(out > room * (1 + 1e-9))) return 0;
+        for (Preferred p : preferred) {
+            if (!p.warrantsOut) continue;
+            p.warrantShares = Math.min(p.warrantShares, room);
+            p.warrantsOut = p.warrantShares > 0;
+            room -= p.warrantShares;
+        }
+        preferred.removeIf(p -> !(p.par > 0) && !p.warrantsOut);
+        return out - warrantSharesOut();
     }
 
     /** How many shares the warrants still out reach. */

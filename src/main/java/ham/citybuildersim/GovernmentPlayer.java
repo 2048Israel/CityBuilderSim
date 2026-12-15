@@ -17,8 +17,9 @@ import java.util.WeakHashMap;
  * taxes were 0 and the pensions and EI at their caps, with the treasury's cash at -17 to -145. Seed 10's fund marked its rescue
  * warrants at 3.8e11. With those taxes gone, the playtest's ground rule (a quarter of the tax income) refused every ground bond, the
  * land ran out, and the city held at 5,000 to 8,000 people for a hundred years. A finance ministry gives back only what it holds: this
- * player reads positionYears(), with the vault left out and the fund at book, and gives nothing back while the cash is under
- * CASH_MONTHS of spending.
+ * player reads positionYears(), with the vault left out, and gives nothing back while the cash is under CASH_MONTHS of spending.
+ * Until FWR1 (2026-12-14) it read the fund at book, its warrants at nothing, round the spike; the warrants are diluted and capped
+ * now (Bank.warrantValue()), so it reads the fund as Government > Overview shows it (GovernmentView.fundHoldings()).
  */
 public final class GovernmentPlayer {
 
@@ -85,37 +86,14 @@ public final class GovernmentPlayer {
 
     /**
      * The treasury's own position in years of revenue, as this player reads it (YTR1): the treasury's cash, plus the fund's cash and its
-     * holdings at book (fundHoldingsAtBook()), less the debt GovernmentView counts, over the year's revenue. The vault's foreign reserves are
-     * left out: they are the reserves, not money the treasury can spend. NaN when the year's revenue is not yet measured or is none.
+     * holdings as Government > Overview counts them (GovernmentView.fundHoldings()), less the debt it counts, over the year's revenue. The
+     * vault's foreign reserves are left out: they are the reserves, not money the treasury can spend. NaN when the year's revenue is not
+     * yet measured or is none.
      */
     public static double positionYears(Game g) {
         GovernmentView v = GovernmentView.of(g);
         double revenue = v.annualRevenue();
-        double position = v.treasury() + v.fundCash() + fundHoldingsAtBook(g) - v.debt();
+        double position = v.treasury() + v.fundCash() + v.fundHoldings() - v.debt();
         return revenue > 0 && Double.isFinite(revenue) && Double.isFinite(position) ? position / revenue : Double.NaN;
-    }
-
-    /**
-     * The fund's holdings past its cash, at a value that cannot spike (YTR1): each company's shares at the lower of the register's fair
-     * value and the fund's mark, its bonds as held, its preferred at par, and the bank's warrants at what they cost, nothing.
-     *
-     * WHY. The fund keeps no cost for its shares. The register's fair value (Exchange.fair(): a company's money past its cushion at face,
-     * and its earnings capitalised) is the nearest it has to a book, and the lower of book and market is the prudent count. The warrants
-     * came free with the preferred, and their mark is what spiked: Game.fundWarrantsValue() read 2.4e9 to 2.2e11 in seed 10 over
-     * m270-m414, while its shares were worth 1,000 to 10,000. A rescue puts its warrants on WARRANT_SHARE x par / last month's price
-     * shares (Bank.issuePreferred()), marked undiluted at the quote, so a rescue bought at a price near the bank's floor carries a count
-     * out of all proportion to the bank's shares.
-     */
-    public static double fundHoldingsAtBook(Game g) {
-        Exchange x = g.getExchange();
-        Equity e = g.getEquity();
-        double shares = 0;
-        for (int c = 0; c < Equity.COMPANIES.length; c++) {
-            double held = e.getCityShares(c);
-            if (!(held > 0)) continue;
-            double fair = x.fair(c), mark = x.cityMark(c);
-            shares += held * (Double.isFinite(fair) ? Math.min(fair, mark) : mark);
-        }
-        return shares + g.fundBondsValue() + g.fundPreferredValue();
     }
 }

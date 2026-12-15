@@ -172,6 +172,14 @@ public class SaveFileCheck {
                         && carried.getFund().getTransferPaidLate() == fund.getTransferPaidLate()
                         && carried.getFund().getTransferFromIdle() == fund.getTransferFromIdle()
                         && carried.getFund().getTransfersFromIdle() == fund.getTransfersFromIdle());
+        // REV-FWR1 delta 3: the value the due was struck on crosses with it, so the load reads the flow as it happened. A load's own
+        // value would cut this carried withdrawal: the earnings fell after it was struck, and it now exceeds what the fund holds.
+        double loadLine = TreasuryFund.dueAt(TreasuryFund.MAX_WITHDRAWAL_STEPS,
+                carried.fundValue() + carried.getFund().getTransferPaid(), carried.fundValue() + carried.getFund().getTransferPaid());
+        assertTrue("fixture: the carried withdrawal is past the most any dial could strike on what the loaded fund holds", owed > loadLine);
+        assertTrue("the value its due was struck on crosses the save, and the load cuts nothing of a demand it records",
+                Double.isFinite(fund.getTransferBase()) && carried.getFund().getTransferBase() == fund.getTransferBase()
+                        && carried.transferCutAtLoadForCheck() == null);
         double nextDue = TreasuryFund.dueAt(fund.getWithdrawalSteps(),
                 drawing.fundValue() - Math.max(0, owed), drawing.fundIdleCash());
         same("fixture: reserving the old withdrawal exhausts the remaining value for a new due", nextDue, 0);

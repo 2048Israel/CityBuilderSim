@@ -1,4 +1,4 @@
-# BankScreen.java - 6,281 lines · 267 methods · 61 constants · interface
+# BankScreen.java - 6,283 lines · 267 methods · 61 constants · interface
 
 `ham/citybuildersim/ui/BankScreen.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -142,7 +142,7 @@
 | 5874 | · · the city's preferred |
 | 5897 | THE RESCUE, WHEREVER THE PLAYER IS LOOKING. |
 | 5961 | THE BANK ASKS FOR PREFERRED (0.7.14) |
-| 6075 | HISTORY |
+| 6077 | HISTORY |
 
 ## Constants
 
@@ -208,7 +208,7 @@
 | 5616 | `BankScreen.COLUMNS_FIT` | `5` | The most steps of how its equity moved the panel draws as columns (the card's 494 px): more are a row each. |
 | 5644 | `BankScreen.RESCUES_INFO` | `"When a bank loses more than it owns, the city resolves it: the old owners lo...` | The rescues' note (Capital 2027). |
 | 5916 | `BankScreen.RESCUE_INFO` | `"Its owners lose everything: the households' shares and the world's pass to t...` | The rescue's note (Rescue 2119). |
-| 6106 | `BankScreen.RATES_TALL` | `200` | How tall the rates chart is drawn in the panel (px). |
+| 6108 | `BankScreen.RATES_TALL` | `200` | How tall the rates chart is drawn in the panel (px). |
 
 ## Fields (state)
 
@@ -238,7 +238,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 97 | 6185 | **type** `final class BankScreen` | The bank tab: whether the city's bank is healthy and what it charges, on an Overview - its state in a sentence, its capital in its band, eight figures and the ladder of its rates drawn in their parts - with its profit... |
+| 97 | 6187 | **type** `final class BankScreen` | The bank tab: whether the city's bank is healthy and what it charges, on an Overview - its state in a sentence, its capital in its band, eight figures and the ladder of its rates drawn in their parts - with its profit... |
 | 102 | 4 | `BankScreen(UserInterface ui)` |  |
 | 117 | 3 | `void forget()` | Every node is made new at the next draw - the History charts with them: another city opened (UserInterface.anotherCity()). |
 | 122 | 8 | `void leaveCity()` | Another city opened (UserInterface.leaveTheLastCity()): no month of it has been drawn, the charts are back on their range and the sheet's Sankey at fit. |
@@ -720,20 +720,20 @@
 | 5922 | 33 | `VBox bankRescue()` |  |
 | 5957 | 3 | `static VBox rescueFigure(String caption, String value, String tone)` | One of the rescue's four figures: its caption over it. |
 
-### THE BANK ASKS FOR PREFERRED (0.7.14) (lines 5961-6074)
+### THE BANK ASKS FOR PREFERRED (0.7.14) (lines 5961-6076)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5977 | 97 | `VBox preferredOffer()` |  |
+| 5977 | 99 | `VBox preferredOffer()` |  |
 
-### HISTORY (lines 6075-6281)
+### HISTORY (lines 6077-6283)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6108 | 117 | `void historyPage(VBox page)` |  |
-| 6227 | 4 | `TimeChart.Line percentLine(HistorySave h, String key, String name, String colour)` | A line of a History series in per cent, read out as a rate. |
-| 6233 | 4 | `TimeChart.Line moneyLine(HistorySave h, String key, String name, String colour)` | ...in money. |
-| 6239 | 6 | `static TimeChart.Line flatLine(HistorySave h, String key, String name, double level, String colour, String unit)` | A reference line at one level for every month: what its owners want, the 100% line. |
-| 6251 | 9 | `TimeChart chart(HistorySave h, List<TimeChart.Line> lines, String unit, List<YearBook.Band> bands, List<ChartModel.Flag> flags,...` | One of the charts, on the tab's window (it follows `leader` when there is one), without controls. |
-| 6262 | 18 | `VBox smallCard(String title, String info, String unit, TimeChart leader, HistorySave h, List<YearBook.Band> bands, List<TimeCha...` | A small chart's card: its title and (i), the chart following the rates' window, its key, and its statistics as chips - made in the card's own scope, which is keyed by its title. |
+| 6110 | 117 | `void historyPage(VBox page)` |  |
+| 6229 | 4 | `TimeChart.Line percentLine(HistorySave h, String key, String name, String colour)` | A line of a History series in per cent, read out as a rate. |
+| 6235 | 4 | `TimeChart.Line moneyLine(HistorySave h, String key, String name, String colour)` | ...in money. |
+| 6241 | 6 | `static TimeChart.Line flatLine(HistorySave h, String key, String name, double level, String colour, String unit)` | A reference line at one level for every month: what its owners want, the 100% line. |
+| 6253 | 9 | `TimeChart chart(HistorySave h, List<TimeChart.Line> lines, String unit, List<YearBook.Band> bands, List<ChartModel.Flag> flags,...` | One of the charts, on the tab's window (it follows `leader` when there is one), without controls. |
+| 6264 | 18 | `VBox smallCard(String title, String info, String unit, TimeChart leader, HistorySave h, List<YearBook.Band> bands, List<TimeCha...` | A small chart's card: its title and (i), the chart following the rates' window, its key, and its statistics as chips - made in the card's own scope, which is keyed by its title. |
 

@@ -1033,7 +1033,8 @@ public class Exchange {
             // Own-share buybacks also subtract capital requirements from equity: no dust print at target (RS1).
             double room = resolvedSpare(markToMarket(register));
             if (!(room > 0)) return 0;
-            return Math.min(pace, room / price);
+            // ...and never so many that the city's warrants pass Bank.WARRANT_MAX_SHARE of what is left (REV-FWR1 5): read at every fill.
+            return Math.min(Math.min(pace, room / price), dealer.retireRoom(register.getShares(c)));
         }
         double[] limits = deskLimits(register, c, price);
         double most = limits[0];
@@ -2426,6 +2427,24 @@ public class Exchange {
             // with the count (0.7.39): a row on its record.
             if (fund != null) fund.noteSplit(c, k, month);
         }
+    }
+
+    /**
+     * New shares issued for nothing in (REV-FWR1 3: the city's warrants
+     * exercised cashless at their expiry): the company is worth what it was
+     * across more shares, so its last trade and its fair value move by `f`,
+     * the shares before over the shares after, and the register's last price
+     * with them. The orders resting on its book stay as they were placed
+     * (OrderBook.diluteLast(), REV-FWR1 delta 3): the quote, which they bound,
+     * settles at the next trades. A split's price half without its counts:
+     * nobody's holding moves. The next step strikes fair value afresh on the
+     * new count, as this does.
+     */
+    void diluteFor(int c, double f) {
+        if (!(f > 0) || f >= 1 || !Double.isFinite(f)) return;
+        books[c].diluteLast(f);
+        fair[c] *= f;
+        register.reprice(c, f);
     }
 
     /* ------------------------------- reading ------------------------------- */
