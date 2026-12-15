@@ -1,4 +1,4 @@
-# SaveWriter.java - 341 lines · 22 methods · 3 constants · model
+# SaveWriter.java - 343 lines · 22 methods · 4 constants · model
 
 `ham/citybuildersim/SaveWriter.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -27,7 +27,7 @@
 > so a JVM that ends by itself waits for a write in flight (System.exit does
 > not, which is why Game.saveForQuit() waits for it).
 
-**Uses:** [GameFiles](GameFiles.md) (16), [HistorySave](HistorySave.md) (7), [DataSave](DataSave.md) (5), [SavedGenerations](SavedGenerations.md) (5), [SavedTimeline](SavedTimeline.md) (3), [PendingHistories](PendingHistories.md) (2)
+**Uses:** [GameFiles](GameFiles.md) (16), [HistorySave](HistorySave.md) (7), [DataSave](DataSave.md) (5), [SavedGenerations](SavedGenerations.md) (5), [SavedTimeline](SavedTimeline.md) (3), [PendingHistories](PendingHistories.md) (2), [SavedHistory](SavedHistory.md) (1)
 
 **Used by (12):** [Game](Game.md), [HistoryInstallFailure](HistoryInstallFailure.md), [KeptPaperFixture](KeptPaperFixture.md), [LicenceFeesCheck](LicenceFeesCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [Recording](Recording.md), [ReloadCheck](ReloadCheck.md), [ReplayCheck](ReplayCheck.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [UiProbe](UiProbe.md)
 
@@ -37,7 +37,8 @@
 |---:|---|---|---|
 | 38 | `SaveWriter.CLOCK_MS` | `25` | The most the month that autosaves may hold the clock, in milliseconds: the fill of the save and the snapshot of the history. |
 | 41 | `SaveWriter.FLOOR_SECONDS` | `30` | The least real time, in seconds, between two autosaves (Jerus, 2026-10-22: "At most every 30 s"); a month due inside it waits for the next due month past it. |
-| 200 | `SaveWriter.SHARED` | `new SaveWriter()` | The one writer every city in the JVM shares: what shared() hands out. |
+| 74 | `SaveWriter.Job.stagesForChecks` | `new ThreadLocal<>()` | The public synchronous Save constructs its own Job; capture its calling thread's scoped fixture once. |
+| 202 | `SaveWriter.SHARED` | `new SaveWriter()` | The one writer every city in the JVM shares: what shared() hands out. |
 
 ## Fields (state)
 
@@ -52,44 +53,44 @@
 | 70 | `private final String pairToken` |  |
 | 71 | `private final SavedTimeline.Ticket ticket` |  |
 | 72 | `private HistorySave preparedHistory` |  |
-| 73 | `transient Consumer<String> stageForChecks` |  |
-| 190 | `final Task job` |  |
-| 191 | `final Consumer<GameFiles.Result> done` |  |
-| 211 | `private final Map<Path, Waiting> waiting` | Waiting jobs by file, in the order they were first asked for; a newer job for a file replaces the older in its place. |
-| 214 | `private Thread worker` | The thread writing, or null when none is running. |
-| 217 | `private int beingWritten` | How many jobs are out of the map and being written right now: 1 while the writer writes, never more. |
-| 219 | `private boolean held` |  |
-| 220 | `private int writes` |  |
-| 221 | `private int mostAtOnce` |  |
+| 75 | `transient Consumer<String> stageForChecks` |  |
+| 192 | `final Task job` |  |
+| 193 | `final Consumer<GameFiles.Result> done` |  |
+| 213 | `private final Map<Path, Waiting> waiting` | Waiting jobs by file, in the order they were first asked for; a newer job for a file replaces the older in its place. |
+| 216 | `private Thread worker` | The thread writing, or null when none is running. |
+| 219 | `private int beingWritten` | How many jobs are out of the map and being written right now: 1 while the writer writes, never more. |
+| 221 | `private boolean held` |  |
+| 222 | `private int writes` |  |
+| 223 | `private int mostAtOnce` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 35 | 307 | **type** `public final class SaveWriter` | The one thread saves are written on, for the whole JVM: it takes a finished snapshot of a city and turns it into the save, the map and the history files, one file at a time, off the game's clock. |
+| 35 | 309 | **type** `public final class SaveWriter` | The one thread saves are written on, for the whole JVM: it takes a finished snapshot of a city and turns it into the save, the map and the history files, one file at a time, off the game's clock. |
 | 48 | 8 | **type** `public interface Task` | Anything the one writer writes (TR1, 2026-10-31): the autosave's Job, and a recording's month or history (Recording). |
 | 51 | 1 | `Path target()` _(in SaveWriter.Task)_ | The file this task is for: tasks with the same target replace one another while they wait. |
 | 54 | 1 | `GameFiles.Result write()` _(in SaveWriter.Task)_ | Writes it, on the writer's thread; the outcome is returned, not thrown. |
-| 62 | 125 | **type** `public static final class Job implements Task` | One city to put on disk: the three things a save is, already taken off the live model on the FX thread. |
-| 76 | 10 | `public Job(GameFiles files, int slot, DataSave data, HistorySave history, byte[] map)` _(in SaveWriter.Job)_ | Copies both DTOs before stamping; {@code map} is the city map's sidecar bytes, or null when the city has none. |
-| 91 | 10 | `public Job(GameFiles files, int slot, DataSave data, HistorySave.Later history, byte[] map)` _(in SaveWriter.Job)_ | An autosave's job (GT1): its own history snapshot is still owed, copied by the first of this job's write() and the history's next change to ask for it - see HistorySave.snapshotLater(). |
-| 103 | 1 | `DataSave data()` _(in SaveWriter.Job)_ | For SaveSlotCheck: the save this job writes. |
-| 104 | 1 | `SavedTimeline.Ticket ticket()` _(in SaveWriter.Job)_ |  |
-| 107 | 8 | `synchronized HistorySave history()` _(in SaveWriter.Job)_ | For SaveSlotCheck: the history this job writes (copied now, on the calling thread, if the writer has not yet). |
-| 117 | 1 | `byte[] map()` _(in SaveWriter.Job)_ | For SaveSlotCheck: the map's bytes, or null when the city has none. |
-| 121 | 3 | `public Path target()` _(in SaveWriter.Job)_ | The file this job is for: the save's; two jobs with the same target never run beside each other. |
-| 131 | 53 | `public GameFiles.Result write()` _(in SaveWriter.Job)_ | Writes all three files and returns the save's outcome with the history's beside it (UP6, LB3-S): a history that could not be written is printed and carried in the result's historyError, so a new save beside an old his... |
-| 185 | 1 | `private void stage(String name)` _(in SaveWriter.Job)_ |  |
-| 189 | 9 | **type** `private static final class Waiting` | A task waiting its turn, and who to tell when it has been written. |
-| 193 | 4 | `Waiting(Task job, Consumer<GameFiles.Result> done)` _(in SaveWriter.Waiting)_ |  |
-| 203 | 3 | `static SaveWriter shared()` | The writer every save in this JVM goes through. |
-| 223 | 1 | `SaveWriter()` |  |
-| 231 | 7 | `void submit(Task job, Consumer<GameFiles.Result> done)` | Hands a job to the writer and returns at once. |
-| 240 | 13 | `void awaitIdle()` | Blocks until nothing is waiting and nothing is being written. |
-| 255 | 3 | `synchronized void hold()` | For checks: while held the writer starts no new job; one already writing finishes. |
-| 260 | 4 | `synchronized void release()` | For checks: lets a held writer go on. |
-| 266 | 3 | `synchronized int writes()` | For checks: how many jobs have been written since the JVM started. |
-| 271 | 3 | `synchronized int mostAtOnce()` | For checks: the most jobs ever being written at the same moment; it must stay 1. |
-| 276 | 7 | `private void startWorker()` | Starts the writer if none is running. |
-| 284 | 57 | `private void run()` |  |
+| 62 | 127 | **type** `public static final class Job implements Task` | One city to put on disk: the three things a save is, already taken off the live model on the FX thread. |
+| 78 | 10 | `public Job(GameFiles files, int slot, DataSave data, HistorySave history, byte[] map)` _(in SaveWriter.Job)_ | Copies both DTOs before stamping; {@code map} is the city map's sidecar bytes, or null when the city has none. |
+| 93 | 10 | `public Job(GameFiles files, int slot, DataSave data, HistorySave.Later history, byte[] map)` _(in SaveWriter.Job)_ | An autosave's job (GT1): its own history snapshot is still owed, copied by the first of this job's write() and the history's next change to ask for it - see HistorySave.snapshotLater(). |
+| 105 | 1 | `DataSave data()` _(in SaveWriter.Job)_ | For SaveSlotCheck: the save this job writes. |
+| 106 | 1 | `SavedTimeline.Ticket ticket()` _(in SaveWriter.Job)_ |  |
+| 109 | 8 | `synchronized HistorySave history()` _(in SaveWriter.Job)_ | For SaveSlotCheck: the history this job writes (copied now, on the calling thread, if the writer has not yet). |
+| 119 | 1 | `byte[] map()` _(in SaveWriter.Job)_ | For SaveSlotCheck: the map's bytes, or null when the city has none. |
+| 123 | 3 | `public Path target()` _(in SaveWriter.Job)_ | The file this job is for: the save's; two jobs with the same target never run beside each other. |
+| 133 | 53 | `public GameFiles.Result write()` _(in SaveWriter.Job)_ | Writes all three files and returns the save's outcome with the history's beside it (UP6, LB3-S): a history that could not be written is printed and carried in the result's historyError, so a new save beside an old his... |
+| 187 | 1 | `private void stage(String name)` _(in SaveWriter.Job)_ |  |
+| 191 | 9 | **type** `private static final class Waiting` | A task waiting its turn, and who to tell when it has been written. |
+| 195 | 4 | `Waiting(Task job, Consumer<GameFiles.Result> done)` _(in SaveWriter.Waiting)_ |  |
+| 205 | 3 | `static SaveWriter shared()` | The writer every save in this JVM goes through. |
+| 225 | 1 | `SaveWriter()` |  |
+| 233 | 7 | `void submit(Task job, Consumer<GameFiles.Result> done)` | Hands a job to the writer and returns at once. |
+| 242 | 13 | `void awaitIdle()` | Blocks until nothing is waiting and nothing is being written. |
+| 257 | 3 | `synchronized void hold()` | For checks: while held the writer starts no new job; one already writing finishes. |
+| 262 | 4 | `synchronized void release()` | For checks: lets a held writer go on. |
+| 268 | 3 | `synchronized int writes()` | For checks: how many jobs have been written since the JVM started. |
+| 273 | 3 | `synchronized int mostAtOnce()` | For checks: the most jobs ever being written at the same moment; it must stay 1. |
+| 278 | 7 | `private void startWorker()` | Starts the writer if none is running. |
+| 286 | 57 | `private void run()` |  |
 

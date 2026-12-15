@@ -1,11 +1,11 @@
-# SavedBackups.java - 216 lines · 13 methods · 1 constants · model
+# SavedBackups.java - 215 lines · 13 methods · 1 constants · model
 
-`ham/citybuildersim/SavedBackups.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SavedBackups.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > One recoverable rolling backup generation for a native target's city, map and history.
 > WHY: independently rotating three backups can manufacture a city/history pair that never existed.
 
-**Uses:** [GameFiles](GameFiles.md) (16), [SavedHistory](SavedHistory.md) (6), [SavedTimeline](SavedTimeline.md) (4), [SavedGenerations](SavedGenerations.md) (2), [HistorySave](HistorySave.md) (1), [SaveConversions](SaveConversions.md) (1), [CityMap](CityMap.md) (1)
+**Uses:** [GameFiles](GameFiles.md) (16), [SavedHistory](SavedHistory.md) (7), [SavedTimeline](SavedTimeline.md) (3), [SavedGenerations](SavedGenerations.md) (2), [HistorySave](HistorySave.md) (1), [SaveConversions](SaveConversions.md) (1), [CityMap](CityMap.md) (1)
 
 **Used by (3):** [GameFiles](GameFiles.md), [SavedGenerations](SavedGenerations.md), [SavedHistory](SavedHistory.md)
 
@@ -28,7 +28,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 20 | 197 | **type** `final class SavedBackups` | One recoverable rolling backup generation for a native target's city, map and history. |
+| 20 | 196 | **type** `final class SavedBackups` | One recoverable rolling backup generation for a native target's city, map and history. |
 | 22 | 1 | **type** `private record Member(String target, String source, String hash)` |  |
 | 23 | 1 | **type** `private record Journal(List<Member> members)` |  |
 | 25 | 4 | `private static Path journal(GameFiles files, int slot)` |  |
@@ -39,10 +39,10 @@
 | 71 | 11 | `private static void discardUnpublished(GameFiles files, int slot) throws IOException` |  |
 | 83 | 29 | `private static void install(GameFiles files, int slot, Journal state) throws IOException` |  |
 | 113 | 11 | `private static void cleanup(GameFiles files, Journal state)` |  |
-| 125 | 84 | **type** `static final class Plan implements AutoCloseable` |  |
-| 131 | 54 | `Plan(GameFiles files, int slot, HistorySave incoming) throws IOException` _(in SavedBackups.Plan)_ |  |
-| 186 | 6 | `boolean handles(Path path)` _(in SavedBackups.Plan)_ |  |
-| 193 | 11 | `void install() throws IOException` _(in SavedBackups.Plan)_ |  |
-| 205 | 3 | `public void close()` _(in SavedBackups.Plan)_ |  |
-| 210 | 6 | `private static boolean matchesMap(Path path, long expected, int month)` |  |
+| 125 | 83 | **type** `static final class Plan implements AutoCloseable` |  |
+| 131 | 53 | `Plan(GameFiles files, int slot, HistorySave incoming) throws IOException` _(in SavedBackups.Plan)_ |  |
+| 185 | 6 | `boolean handles(Path path)` _(in SavedBackups.Plan)_ |  |
+| 192 | 11 | `void install() throws IOException` _(in SavedBackups.Plan)_ |  |
+| 204 | 3 | `public void close()` _(in SavedBackups.Plan)_ |  |
+| 209 | 6 | `private static boolean matchesMap(Path path, long expected, int month)` |  |
 

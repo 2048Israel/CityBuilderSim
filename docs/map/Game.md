@@ -1,4 +1,4 @@
-# Game.java - 25,780 lines · 1195 methods · 42 constants · model
+# Game.java - 25,788 lines · 1195 methods · 42 constants · model
 
 `ham/citybuildersim/Game.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -112,7 +112,7 @@
 | 22998 | WHY LAND IS NOT IN THE RENT FLOOR |
 | 23087 | THE FOUNDING MONTH (HBS1, 2026-11-29) |
 | 23444 | · · the three the monthly path sets and this did not |
-| 25457 | THE CURRENCY REFORM |
+| 25465 | THE CURRENCY REFORM |
 
 ## Enum constants
 
@@ -502,14 +502,14 @@
 | 22270 | `private java.util.Map<String, Double> arrearsPaidTo` | This month's arrears paid down, by the sector whose till they reached (0.7.55): what its statement's arrears line reads (SectorBooks, arrearsPaid), struck at the settle and read when the month is recorded, both inside... |
 | 22996 | `private long pendingWorkforce` | Set by loadGame() from the save, consumed by the next rebuildSimulationState(). |
 | 25343 | `private boolean bankAllowanceToOpen` | True between reading a save from before 0.7.8 and the end of its load: its bank's allowance is set up there. |
-| 25461 | `private Denomination denomination` |  |
-| 25773 | `private boolean forcedReform` |  |
+| 25469 | `private Denomination denomination` |  |
+| 25781 | `private boolean forcedReform` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 21 | 25755 | **type** `public class Game` |  |
+| 21 | 25763 | **type** `public class Game` |  |
 | 74 | 1 | `public DecisionLog getDecisions()` | The player's decisions, oldest first (0.7.23): what the chart's flags are drawn from. |
 | 85 | 1 | `public AutoBuilder getAutoBuilder()` | Automatic building (0.7.73): its settings, its log and its last pass. |
 | 97 | 1 | `public StrategicReserve getReserve()` | The city's strategic reserve (0.7.85). |
@@ -2175,7 +2175,7 @@
 |---:|---:|---|---|
 | 23066 | 20 | `public double marginalHousingCost()` | What it costs to supply one more person of dwelling capacity, today. |
 
-### THE FOUNDING MONTH (HBS1, 2026-11-29) (lines 23087-25456)
+### THE FOUNDING MONTH (HBS1, 2026-11-29) (lines 23087-25464)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -2191,20 +2191,20 @@
 | 23714 | 35 | `private void restoreLandOnTheWorld(DataSave loaded, double owned)` |  |
 | 23751 | 1579 | `private void readTheSave(int slot, SaveConversions.Prepared prepared)` | The load itself; see loadGame(). |
 | 25337 | 4 | `void seedFundLedger()` | THE FUND'S COST BASIS FOR A SAVE FROM BEFORE IT (0.7.39; the project's spec-fund-0739.md, 3.5): each market lot and bond at its market value this month, flagged as such, the rescue lot exact from the counters, one TRA... |
-| 25347 | 21 | `private boolean loadHistory(int slot, SaveConversions.Prepared prepared)` | The history already parsed and converted before the world was rebuilt. |
-| 25370 | 8 | `private void clearLoadedHistory()` | An optional history that cannot be read starts empty, including the partner years already in memory. |
-| 25380 | 3 | `private boolean restoreOwnedHistory(HistorySave loaded)` | Only observations proven to belong to this city reach model readers or the partner record. |
-| 25384 | 16 | `private boolean restoreOwnedHistory(HistorySave loaded, int throughMonth)` |  |
-| 25401 | 55 | `public void loadHistory(int slot)` |  |
+| 25347 | 28 | `private boolean loadHistory(int slot, SaveConversions.Prepared prepared)` | The history already parsed and converted before the world was rebuilt. |
+| 25377 | 8 | `private void clearLoadedHistory()` | An optional history that cannot be read starts empty, including the partner years already in memory. |
+| 25387 | 3 | `private boolean restoreOwnedHistory(HistorySave loaded)` | Only observations proven to belong to this city reach model readers or the partner record. |
+| 25391 | 17 | `private boolean restoreOwnedHistory(HistorySave loaded, int throughMonth)` |  |
+| 25409 | 55 | `public void loadHistory(int slot)` |  |
 
-### THE CURRENCY REFORM (lines 25457-25780)
+### THE CURRENCY REFORM (lines 25465-25788)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 25467 | 18 | `private void seedMoneyConstants(double unit)` | Seeds every money constant struck in founding dollars at a unit: the load path's list since the reform. |
-| 25486 | 1 | `public Denomination getDenomination()` |  |
-| 25489 | 3 | `public boolean canReformCurrency()` | Whether the reform button should be showing. |
-| 25498 | 5 | `public static double afterReform(double figure, double factor)` | The reform's preview (UX22, the dials' reform row): what a figure in the city's money would read after reformCurrency(factor), struck as the reform strikes it (times 1 / factor), so the dials do not divide; the figure... |
-| 25531 | 226 | `public boolean reformCurrency(double factor)` | Lops zeros off the currency: one new dollar for `factor` old ones. |
-| 25768 | 4 | `boolean reformCurrencyForTest(double factor)` | The reform without the player's eligibility gates (price level and dated Bank of Canada), for a harness. |
+| 25475 | 18 | `private void seedMoneyConstants(double unit)` | Seeds every money constant struck in founding dollars at a unit: the load path's list since the reform. |
+| 25494 | 1 | `public Denomination getDenomination()` |  |
+| 25497 | 3 | `public boolean canReformCurrency()` | Whether the reform button should be showing. |
+| 25506 | 5 | `public static double afterReform(double figure, double factor)` | The reform's preview (UX22, the dials' reform row): what a figure in the city's money would read after reformCurrency(factor), struck as the reform strikes it (times 1 / factor), so the dials do not divide; the figure... |
+| 25539 | 226 | `public boolean reformCurrency(double factor)` | Lops zeros off the currency: one new dollar for `factor` old ones. |
+| 25776 | 4 | `boolean reformCurrencyForTest(double factor)` | The reform without the player's eligibility gates (price level and dated Bank of Canada), for a harness. |
 
