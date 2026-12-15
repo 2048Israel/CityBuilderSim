@@ -82,7 +82,7 @@ public class UserInterface extends Application {
     final LaunchNoteScreen launchNoteScreen = new LaunchNoteScreen(this); // the launch note (LN1): a player's window opens on it while LaunchNote.SHOWN
     final FeedbackScreen   feedbackScreen   = new FeedbackScreen(this);   // Send feedback's box (LN1), from the note and the main menu
     final DemoEndScreen    demoEndScreen    = new DemoEndScreen(this);    // the demo's closing screen (CAP1): its clock stopped at January 1950
-    final Tour             tour             = new Tour(this);             // the tutorial over the window (TOUR1): the offer at a founding, the stops, the menu's Tutorial
+    final Tour             tour             = new Tour(this);             // the tutorial over the window (TOUR1): the offer at a founding, the eight cards (TOUR2), the menu's Tutorial
     final ConstructionScreen constructionScreen = new ConstructionScreen(this);  // the construction page (0.7.22), the Build tab's
 
     /* ---------------------------------------------------------------------
@@ -214,6 +214,10 @@ public class UserInterface extends Application {
     }
 
     private Stage stage;
+
+    /** The window's input fence (TOUR2, InputFence): raised by every change of what the window shows, so no press begun before it acts after. */
+    final InputFence fence = new InputFence();
+
     VBox rootMenu;
 
     /** The navigation rail down the window's left edge (0.7.21; it was the panel's right edge); see start(). */
@@ -919,6 +923,8 @@ public class UserInterface extends Application {
         // The icon on the title bar, the taskbar and Alt+Tab (BR1); the exe's own is Build EXE.bat's.
         Branding.dress(stage);
         stage.setMaximized(true);
+        // The least the window shrinks to, or the screen where that is smaller, on whichever screen it is (TOUR2): below it the tour's cards and the pages had no room.
+        LeastWindow.keep(stage);
 
         /* =================================================================
            FULL SCREEN, AND THE TWO THINGS JAVAFX DOES ABOUT IT THAT WE DO NOT
@@ -1105,10 +1111,7 @@ public class UserInterface extends Application {
                  * main menu from anywhere, and the main menu is where this
                  * screen came from.
                  */
-                if (foundingScreen.foundIfReady()) {
-                    openingPolicies.heldEnter();        // (FO2) this Enter, still down, starts nothing on the popup it opened
-                    e.consume();
-                }
+                if (foundingScreen.foundIfReady()) e.consume();    // this Enter, still down, acts on nothing it opened: the fence (TOUR2)
             } else if (!typing && e.getCode() == javafx.scene.input.KeyCode.SPACE
                     && !isGameMenu(currentScreen)) {
                 /*
@@ -1195,7 +1198,6 @@ public class UserInterface extends Application {
         scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_RELEASED, e -> {
             // A pan key let go (0.7.135): heard even while typing, so none is left held.
             if (panKeys != null && panKeys.panKey(e.getCode(), false)) e.consume();
-            openingPolicies.released(e.getCode());
         });
 
         // THE SCROLL UNDER A CRUMB (UX2; Frame.file()): the page's place filed at every press and Esc, before the click's hand
@@ -1210,6 +1212,15 @@ public class UserInterface extends Application {
             if (frame != null && e.getCode() == javafx.scene.input.KeyCode.ESCAPE) frame.file();
         });
         holdPresses();
+        /* ===== THE INPUT FENCE (TOUR2, 2026-12-13; REV-TOUR2 deltas 4 and 5, 12-14) =====
+         * The window's dispatcher, before its popups and the scene's filters above: Enter,
+         * Esc and Space act on their first press only, and a double-click's second click
+         * only on what its first press landed on, as it was then (InputFence). It names no
+         * screen; inputMeaning() below is read only for a held arrow and a second click on
+         * a button that stayed put. The tour's held keys, the opening policies' held Enter
+         * and the card switch's click count were each a guard of one control.
+         */
+        fence.install(stage, this::inputMeaning);
 
         // button actions
         opening(LaunchNote.SHOWN);
@@ -2152,6 +2163,7 @@ public class UserInterface extends Application {
         box.setStyle(
                 "-fx-padding: 6 0 0 0; -fx-background-color: " + Palette.PANEL + ";"
                 + " -fx-border-color: " + Palette.EDGE + "; -fx-border-width: 0 1 0 0;");
+        box.setId(FirstHour.RAIL_CONTROL);      // the rail whole: what the tour's rail card points at (TOUR2)
         return box;
     }
 
@@ -2876,7 +2888,7 @@ public class UserInterface extends Application {
             redrawScreen.run();
         });
         Kept.give(play.visibleProperty(), inCity);
-        Kept.give(play.idProperty(), FirstHour.PLAY_CONTROL);       // the tour's last stop points at it (TOUR1)
+        Kept.give(play.idProperty(), FirstHour.PLAY_CONTROL);       // the tour's last card falls back to it, its goal off show (TOUR1, TOUR2)
 
         /*
          * THE DAY, which is the only thing in the header that moves between
@@ -3441,6 +3453,7 @@ public class UserInterface extends Application {
                 && !isGameMenu(currentScreen)) {
             resumeTo = redrawScreen;
         }
+        tourAfterFounding = false;      // (TOUR2) the menu drawn again: the founding the start screen's Tutorial opened was left
         if (replayMenu()) return;       // (TR1) in a replay the menu is the replay's own
         clearMenu("showMainMenu", () -> showMainMenu());
         StackPane layer = titleContent();
@@ -3490,6 +3503,15 @@ public class UserInterface extends Application {
                 : "nothing to continue yet";
         Button resume = menuButton("Continue", where, true);
         Kept.give(resume.disableProperty(), !cityOpen && !autosaveWaiting);
+        /*
+         * A NEW PLAYER'S START SCREEN (TOUR2, Jerus 2026-12-13: "in the start screen is where the tutorial option appears, not in an
+         * obscure corner on the menu, also have it so the game, if it sees there are no saves, the tutorial button is really visible").
+         * With no city open and no save file in the folder at all - the autosave included, readable or not, so a save too old to load
+         * still means a player who has been here - the first button is the tutorial's, big and blue with the focus, and Continue, with
+         * nothing to continue, is not drawn. With saves but nothing to continue it is not drawn either: New city takes its blue place.
+         */
+        boolean newPlayer = !cityOpen && !anySaveFile();
+        boolean continued = cityOpen || autosaveWaiting;
         Kept.give(resume.onActionProperty(), e -> {
             if (cityOpen) {
                 game.resumeGame();
@@ -3510,8 +3532,26 @@ public class UserInterface extends Application {
          * newGame(); it is one of the founding's choices now, applied inside
          * it (Game.buildWorld()).
          */
-        Button found = menuButton("New city", null, false);
+        Button found = menuButton("New city", newPlayer ? FirstHour.MENU_OWN_UNDER : null, !newPlayer && !continued);
         Kept.give(found.onActionProperty(), e -> foundingScreen.show());
+        /*
+         * THE TUTORIAL, a row of the column (TOUR2; TOUR1 had it at the top right beside Send feedback, in a city only): with no city
+         * open it opens the founding page as New city does, and the city founded there opens with the tour on its first card - no
+         * offer, the opening policies at their defaults with no popup (foundCity()); in a city it starts the tour there, the clock as
+         * it was before the menu (the tour pauses it and puts it back).
+         */
+        Button tutorial = newPlayer ? menuButton(FirstHour.MENU_FIRST, FirstHour.MENU_FIRST_UNDER, true, true)
+                : menuButton(FirstHour.MENU, cityOpen ? null : FirstHour.MENU_NEW_UNDER, false);
+        Kept.give(tutorial.onActionProperty(), e -> {
+            if (cityOpen) {
+                game.resumeGame();
+                if (resumeTo != null) resumeTo.run(); else openCity();
+                tour.start();
+            } else {
+                foundingScreen.show();
+                tourAfterFounding = true;
+            }
+        });
         Button load = menuButton("Load a city", null, false);
         Kept.give(load.onActionProperty(), e -> showLoadMenu());
         Button settings = menuButton("Settings", null, false);
@@ -3522,15 +3562,21 @@ public class UserInterface extends Application {
         // Asks first (0.7.20); see showQuitDialog.
         Kept.give(quit.onActionProperty(), e -> showQuitDialog());
 
-        VBox column = new VBox(MENU_GAP, name, line, resume);
-        // A city in play still needs saving to a slot: Save keeps its place,
-        // under Continue, and is not there when there is nothing to save.
-        if (cityOpen) {
-            Button save = menuButton("Save", null, false);
-            Kept.give(save.onActionProperty(), e -> showSavingMenu());
-            column.getChildren().add(save);
+        VBox column = new VBox(MENU_GAP, name, line);
+        if (newPlayer) column.getChildren().addAll(tutorial, found);
+        else {
+            if (continued) column.getChildren().add(resume);
+            // A city in play still needs saving to a slot: Save keeps its place,
+            // under Continue, and is not there when there is nothing to save.
+            if (cityOpen) {
+                Button save = menuButton("Save", null, false);
+                Kept.give(save.onActionProperty(), e -> showSavingMenu());
+                column.getChildren().add(save);
+            }
+            column.getChildren().add(found);
+            if (!replayOn()) column.getChildren().add(tutorial);
         }
-        column.getChildren().addAll(found, load, settings, credits, quit);
+        column.getChildren().addAll(load, settings, credits, quit);
         addReplayEntries(column);       // (TR1) "Record this city" and "Replay a recording", above Quit
         column.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         StackPane.setAlignment(column, Pos.TOP_LEFT);
@@ -3548,27 +3594,12 @@ public class UserInterface extends Application {
         /*
          * SEND FEEDBACK (LN1), at the top right: on every main menu, a city open or not, and the words
          * go to Jerus (LaunchNote.FEEDBACK_ADDRESS). Not in the column, nor at its foot: in a city the
-         * column is Continue, Save, Record and Replay over the five. The top right has room for both shortcuts.
+         * column is Continue, Save, the tutorial, Record and Replay over the five. Alone there since
+         * TOUR2: the tutorial is a row of the column.
          */
         Button feedback = FeedbackScreen.quietButton("Send feedback");
         Kept.give(feedback.onActionProperty(), e -> feedbackScreen.show());
-        /*
-         * THE TUTORIAL (TOUR1), beside Send feedback and in its style: with a city open, a button that closes the menu and starts the
-         * tour at its first stop (the clock is as it was before the menu was opened; the tour pauses it and puts it back). Not with no
-         * city open, nor in a replay. Beside the feedback button, above the city cards.
-         */
         javafx.scene.Node corner = feedback;
-        if (cityOpen && !replayOn()) {
-            Button tutorial = FeedbackScreen.quietButton(FirstHour.MENU);
-            Kept.give(tutorial.onActionProperty(), e -> {
-                game.resumeGame();
-                if (resumeTo != null) resumeTo.run(); else openCity();
-                tour.start();
-            });
-            HBox pair = new HBox(10, tutorial, feedback);
-            pair.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
-            corner = pair;
-        }
         StackPane.setAlignment(corner, Pos.TOP_RIGHT);
         StackPane.setMargin(corner, new javafx.geometry.Insets(32, 40, 0, 0));
 
@@ -3581,6 +3612,7 @@ public class UserInterface extends Application {
             version.applyCss();
             double tall = layer.getHeight() > 0 ? layer.getHeight() : stage.getHeight();
             double bottom = tall - MENU_EDGE;
+            bareMenu(column, false);
             tightenMenu(column, line, 0, 0);
             double h = column.prefHeight(-1);
             double top = Math.max(MENU_TOP_LEAST, Math.min(110, (tall - h) / 2.4));
@@ -3591,6 +3623,9 @@ public class UserInterface extends Application {
                 double closed = h - column.prefHeight(-1);
                 if (need <= closed) tightenMenu(column, line, need / closed, 0);
                 else tightenMenu(column, line, 1, 1);
+                // (TOUR2) Past the foot still, every face at its least (a city's column, a row longer for the tutorial, on a short
+                // window): the words under the buttons go, so Quit stays in the window.
+                if (top + column.prefHeight(-1) > bottom) bareMenu(column, true);
             }
             double versionTop = tall - MENU_FOOT - version.prefHeight(-1);
             double versionLeft = top + column.prefHeight(-1) + MENU_CLEAR <= versionTop
@@ -3607,7 +3642,21 @@ public class UserInterface extends Application {
             StackPane.setMargin(cities, new javafx.geometry.Insets(0, 56, 40, 0));
             layer.getChildren().add(cities);
         }
-        resume.requestFocus();
+        (newPlayer ? tutorial : continued ? resume : found).requestFocus();
+    }
+
+    /**
+     * Set by the start screen's Tutorial with no city open (TOUR2): the city the founding page founds next opens as founded, its
+     * opening policies at their defaults with no popup, and the tour starts on it with no offer first. The menu drawn again clears it,
+     * and so does any city opening (anotherCity).
+     */
+    private boolean tourAfterFounding;
+
+    /** Whether the save folder holds a save file in any slot, the autosave included, readable here or not (TOUR2): a player with one, even one too old to load, is not new. */
+    boolean anySaveFile() {
+        for (int slot = GameFiles.AUTOSAVE_SLOT; slot <= GameFiles.SLOT_COUNT; slot++)
+            if (java.nio.file.Files.isRegularFile(game.getGameFiles().saveFile(slot))) return true;
+        return false;
     }
 
     /** How far in from the window's left the menu's column and version sit. */
@@ -3656,34 +3705,45 @@ public class UserInterface extends Application {
         double padding = MENU_BUTTON_PAD - (MENU_BUTTON_PAD - MENU_BUTTON_PAD_LEAST) * faces;
         for (javafx.scene.Node n : column.getChildren()) {
             if (n instanceof MenuButton b) {
-                b.setMinHeight(MENU_FACE * (1 - faces));
+                b.setMinHeight(b.face * (1 - faces));
                 b.setVerticalPadding(padding);
             }
         }
     }
 
+    /** The menu's buttons with the words under them, or bare, the word alone: the last room a short window's column gives (TOUR2). */
+    static void bareMenu(VBox column, boolean bare) {
+        for (javafx.scene.Node n : column.getChildren()) if (n instanceof MenuButton b) b.bare(bare);
+    }
+
     /** The menu's buttons' width, as the mockups draw them. */
     static final double MENU_BUTTON = 360;
 
+    /** A new player's first button (TOUR2): its least height where the window has room, as start-screen-new.png draws it, and its words' size and the line's under them. */
+    static final double MENU_FACE_BIG = 96, MENU_WORD_BIG = 22, MENU_UNDER_BIG = 13;
+
     /** One of the menu's buttons: a word, and under the primary one what it goes back to. */
-    private Button menuButton(String text, String under, boolean primary) {
+    private Button menuButton(String text, String under, boolean primary) { return menuButton(text, under, primary, false); }
+
+    /** ...or, big, a new player's first button: the tutorial's, really visible (TOUR2). */
+    private Button menuButton(String text, String under, boolean primary, boolean big) {
         Label word = new Label(text);
-        word.setStyle(Fonts.sansSemiBold() + " -fx-font-size: 17px; -fx-text-fill: "
+        word.setStyle(Fonts.sansSemiBold() + " -fx-font-size: " + (big ? MENU_WORD_BIG : 17) + "px; -fx-text-fill: "
                 + (primary ? Palette.ON_FILL : Palette.TEXT_HEAD) + ";");
-        VBox face = new VBox(2, word);
+        VBox face = new VBox(big ? 4 : 2, word);
         if (under != null) {
             Label sub = new Label(under);
-            sub.setStyle(Fonts.sansMedium() + " -fx-font-size: 12px; -fx-text-fill: "
+            sub.setStyle(Fonts.sansMedium() + " -fx-font-size: " + (big ? MENU_UNDER_BIG : 12) + "px; -fx-text-fill: "
                     + (primary ? Palette.ON_FILL : Palette.TEXT_MUTED) + ";");
             Kept.give(sub.opacityProperty(), primary ? .8 : 1);
             face.getChildren().add(sub);
         }
-        Button button = new MenuButton(primary);
+        MenuButton button = new MenuButton(primary, big ? MENU_FACE_BIG : MENU_FACE);
         button.setGraphic(face);
         button.setAlignment(Pos.CENTER_LEFT);
         button.setPrefWidth(MENU_BUTTON);
         button.setMinWidth(MENU_BUTTON);
-        button.setMinHeight(MENU_FACE);
+        button.setMinHeight(button.face);
         return button;
     }
 
@@ -3692,10 +3752,23 @@ public class UserInterface extends Application {
         private final boolean primary;
         private double padding = MENU_BUTTON_PAD;
 
-        MenuButton(boolean primary) {
+        /** Its least height where the window has room: MENU_FACE, or MENU_FACE_BIG for a new player's first button. */
+        final double face;
+
+        MenuButton(boolean primary, double face) {
             this.primary = primary;
+            this.face = face;
             paint();
             hoverProperty().addListener((o, was, now) -> paint());
+        }
+
+        /** The words under its word shown, or not (bareMenu). */
+        void bare(boolean bare) {
+            if (getGraphic() instanceof VBox face && face.getChildren().size() > 1) {
+                javafx.scene.Node under = face.getChildren().get(1);
+                Kept.give(under.managedProperty(), !bare);
+                Kept.give(under.visibleProperty(), !bare);
+            }
         }
 
         void setVerticalPadding(double value) {
@@ -4078,6 +4151,7 @@ public class UserInterface extends Application {
      */
     private void anotherCity() {
         cityOpen = true;
+        tourAfterFounding = false;      // (TOUR2) the menu's ask was for one founding; foundCity read it before this
         pace.restart();     // the speed's window is the old city's (UP2)
         sound.forget();     // (SND1) the last city's alerts and milestones are not this one's news
         toasted.clear();
@@ -4170,10 +4244,19 @@ public class UserInterface extends Application {
 
     /** The founding screen's last step: found the city as chosen, and offer its opening policies (FO2), whose Start or Skip opens it. */
     void foundCity(Founding choices) {
+        boolean intoTour = tourAfterFounding;   // anotherCity() puts the flag back
         game.newGame(choices);
         Currency.use(game.getCurrency());   // FM1: the founded city's sign
         leaveTheLastCity();
         anotherCity();
+        if (intoTour) {
+            // (TOUR2) The start screen's Tutorial opened the founding: the city opens as founded - the opening policies at their
+            // defaults, no popup, as their "Use the defaults" leaves them - and the tour starts on it, with no offer first.
+            policyScreen.dropProposal();
+            openCity();
+            tour.start();
+            return;
+        }
         openingPolicies.show();
     }
 
@@ -5396,6 +5479,18 @@ public class UserInterface extends Application {
     /** Whether the page on show is drawn in its narrow form, in the panel beside the map (UX10; Frame.inPanel()); a window with no frame, a bench's, draws the form its bench asks for. */
     boolean narrowNow() { return frame == null ? benchNarrow : frame.inPanel(); }
 
+    /**
+     * What a held arrow or a second click on the same node means now, as one reading the input fence compares (InputFence, TOUR2):
+     * where it reads differently, the arrow's repeats, or the second click, act on nothing. Enter, Esc and Space never need it (the
+     * fence holds their repeats), nor a second click on a node the first one showed (the fence holds that too); what is left is a
+     * button that stays where it was while the window changes round it - the tutorial's Next from card to card, a rail button whose
+     * page opened - and Right, which steps the cards, then the clock's speed off the menus. So its parts are a dialog, the tutorial,
+     * the screen and whether a city is open.
+     */
+    Object inputMeaning() {
+        return String.join("|", String.valueOf(quitDialog != null), tour.inputMeaning(), String.valueOf(currentScreen), String.valueOf(cityOpen));
+    }
+
     /** The form a window with no frame draws its pages in (KeptBench). */
     boolean benchNarrow;
 
@@ -6239,6 +6334,52 @@ public class UserInterface extends Application {
     }
 
     /**
+     * Every selection resetSection forgets, and Build's category, which the rail keeps, as they stand now: run, it puts them back
+     * (TOUR2, REV-TOUR2 1 and 8). The tour opens its pages at their homes; a player who began it on Finances > Borrow, Policy > Taxes
+     * or Build > Education is back there when it ends. The same fields as resetSection's, one for one.
+     */
+    Runnable sectionsAgain() {
+        Sector openSector = sectorScreen.openSector;
+        String sectorPage = sectorScreen.sectorPage, topPage = sectorScreen.topPage;
+        boolean economy = sectorScreen.economy;
+        String financeArea = financesScreen.financeArea, financePage = financesScreen.financePage;
+        String bankArea = bankScreen.bankArea, bankPage = bankScreen.bankPage, side = bankScreen.side, central = bankScreen.central.page;
+        String tradeArea = tradeScreen.tradeArea, tradePage = tradeScreen.tradePage;
+        String policyArea = policyScreen.policyArea, policyPage = policyScreen.policyPage;
+        String serviceArea = servicesScreen.serviceArea, servicePage = servicesScreen.servicePage;
+        boolean zoningTab = landScreen.zoningTab;
+        String zoningPage = landScreen.zoningPage;
+        String buildCategory = buildScreen.buildCategory;
+        return () -> {
+            sectorScreen.openSector = openSector;
+            sectorScreen.sectorPage = sectorPage;
+            sectorScreen.topPage = topPage;
+            sectorScreen.economy = economy;
+            financesScreen.financeArea = financeArea;
+            financesScreen.financePage = financePage;
+            bankScreen.bankArea = bankArea;
+            bankScreen.bankPage = bankPage;
+            bankScreen.side = side;
+            bankScreen.central.page = central;
+            tradeScreen.tradeArea = tradeArea;
+            tradeScreen.tradePage = tradePage;
+            policyScreen.policyArea = policyArea;
+            policyScreen.policyPage = policyPage;
+            servicesScreen.serviceArea = serviceArea;
+            servicesScreen.servicePage = servicePage;
+            landScreen.zoningTab = zoningTab;
+            landScreen.zoningPage = zoningPage;
+            buildScreen.buildCategory = buildCategory;
+        };
+    }
+
+    /** A rail page opened at its home, Build on its Overview though the rail keeps Build's category: the tour's cards (TOUR2, REV-TOUR2 1). */
+    void openHome(String key) {
+        if ("build".equals(key)) buildScreen.buildCategory = BuildScreen.BUILD_HOME;
+        openRail(key);
+    }
+
+    /**
      * Set for exactly one clearMenu, by goHome().
      *
      * The scroll-keeping rule is "the same screen redrawn keeps its position",
@@ -6927,30 +7068,65 @@ public class UserInterface extends Application {
      * anywhere in the window holds the clock's redraw, and the release lets
      * it go once the release - and the click the scene makes of it - has
      * been delivered (a runLater, after both). Filters, so a node that
-     * consumes the event still counts. A move with no button down, or the
-     * window losing the focus, lets go as well, so a release the window
-     * never saw cannot hold the screen still for ever.
+     * consumes the event still counts. A move with no button down, the
+     * window losing the focus, or the window hidden, lets go as well, so a
+     * release the window never saw cannot hold the screen still for ever.
+     *
+     * A press that takes its own node out of the window (the tour's last ring: its layer goes in the press) has its release sent
+     * to that node apart from the window (Scene.MouseHandler, JavaFX 21: the gesture keeps the press's node, and retargets only a
+     * node removed after its press), so the scene's filter never hears it. The press's node and every node it hangs from keep a
+     * filter of their own for it, which lets go only on a node out of the scene: the release's way runs down from the top of
+     * what was taken out, and every filter on that node hears it, whatever a filter beside it consumes - the tour's layer
+     * consumes every release, and a press on its shade went to the shade beneath it (REV-TOUR2 deltas 6 and 7).
      */
     private void holdPresses() {
         scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> {
             buttonsDown.add(e.getButton());
             clockHeld |= holdsClock(e.getTarget());
             setPressHeld(true);
+            watchPressed(e.getTarget());
         });
-        scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, e -> {
-            javafx.scene.input.MouseButton up = e.getButton();
-            javafx.application.Platform.runLater(() -> {
-                buttonsDown.remove(up);
-                if (buttonsDown.isEmpty()) setPressHeld(false);
-            });
-        });
+        scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, this::released);
         scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_MOVED, e -> letAllGo());
         stage.focusedProperty().addListener((o, was, now) -> { if (!now) letAllGo(); });
+        stage.addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, e -> letAllGo());     // closed with a button down and the focus already gone (REV-TOUR2 delta 8)
+    }
+
+    /**
+     * A release heard: its button up at once, and the hold let go once the release, and the click the scene makes of it, are
+     * delivered (a runLater, after both) - if no button is down by then: a fresh press before it keeps its own hold.
+     */
+    private void released(javafx.scene.input.MouseEvent e) {
+        buttonsDown.remove(e.getButton());
+        javafx.application.Platform.runLater(() -> {
+            if (buttonsDown.isEmpty()) {
+                setPressHeld(false);
+                watchPressed(null);
+            }
+        });
+    }
+
+    /** The node the gesture's press went to and the nodes it hung from then, while a button is down, each with a filter for a release sent to it out of the window. */
+    private final List<javafx.scene.Node> pressedChain = new ArrayList<>();
+    private final javafx.event.EventHandler<javafx.scene.input.MouseEvent> releasedApart = e -> {
+        if (e.getSource() instanceof javafx.scene.Node n && n.getScene() != scene) released(e);
+    };
+
+    private void watchPressed(Object target) {
+        javafx.scene.Node n = target instanceof javafx.scene.Node at ? at : null;
+        if (!pressedChain.isEmpty() && pressedChain.get(0) == n) return;
+        for (javafx.scene.Node at : pressedChain) at.removeEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, releasedApart);
+        pressedChain.clear();
+        for (javafx.scene.Node at = n; at != null; at = at.getParent()) {
+            pressedChain.add(at);
+            at.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, releasedApart);
+        }
     }
 
     /** No button is down after all: a move without one, or the window gone from under the pointer. */
     private void letAllGo() {
         buttonsDown.clear();
+        watchPressed(null);
         if (pressHeld) setPressHeld(false);
     }
 
@@ -7599,6 +7775,10 @@ public class UserInterface extends Application {
         return keys;
     }
 
+    /** A rail entry's icon and its name on the rail, by its key (null for no such entry): the tour's rail card draws the rail's own (TOUR2). */
+    String railIcon(String key) { for (Tab t : tabs()) if (t.key().equals(key)) return t.svg(); return null; }
+    String railLabel(String key) { for (Tab t : tabs()) if (t.key().equals(key)) return t.label(); return null; }
+
     /**
      * A rail button pressed (UX2): its page again closes onto the map; any other opens it, the land office's map head
      * put away first. The walk's pressRail() below opens without the toggle.
@@ -7645,7 +7825,7 @@ public class UserInterface extends Application {
     }
 
     /** A rail page opened as its button opens it, the land office's map head put away first (railPress() without its toggle). */
-    void openRail(String key) {     // package-private since TOUR1: the tour's stops open their page as the rail does
+    void openRail(String key) {     // package-private since TOUR1: the tour's cards open their page as the rail does
         if (frame != null) frame.leaveMapTools();
         pressRail(key);
     }

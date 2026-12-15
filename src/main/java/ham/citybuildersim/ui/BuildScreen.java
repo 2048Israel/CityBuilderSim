@@ -2163,7 +2163,7 @@ public final class BuildScreen {
         page.setMinWidth(BuildPanel.INNER);
         page.setMaxWidth(BuildPanel.INNER);
         page.getChildren().add(Kept.scope("job head", () -> sectionHead(BuildPanel.CITYS_JOB, null)));
-        // The city's categories as one column (TOUR1): the one control the tour's build stop points at, the lines laid as they were (the page's own gap between them).
+        // The city's categories as one column (TOUR1): the one control the tour's build card points at (TOUR2), the lines laid as they were (the page's own gap between them).
         page.getChildren().add(Kept.scope("jobs", () -> {
             VBox jobs = Kept.column(6);
             jobs.setFillWidth(true);
@@ -2315,7 +2315,7 @@ public final class BuildScreen {
             BuildAdvice.Category c = mine.get(i);
             grid.add(Kept.scope(c.name(), () -> jobTile(c, all)), i, 0);
         }
-        Kept.give(grid.idProperty(), FirstHour.BUILD_CONTROL);      // the row the tour's build stop points at (TOUR1)
+        Kept.give(grid.idProperty(), FirstHour.BUILD_CONTROL);      // the row the tour's build card points at (TOUR1, TOUR2)
         return grid;
     }
 
@@ -3296,7 +3296,7 @@ public final class BuildScreen {
         card.setStyle("-fx-padding: 10 12 10 12; -fx-background-color: " + Palette.RAISED + ";"
                 + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: "
                 + (ab.isOn() ? Palette.GOOD : Palette.EDGE) + ";");
-        Kept.give(card.idProperty(), FirstHour.AUTO_CONTROL);       // the card with the switch: where the tour's automatic building stop points (TOUR1)
+        Kept.give(card.idProperty(), FirstHour.AUTO_CONTROL);       // the card with the switch: where the tour's automatic building card points (TOUR1, TOUR2)
         return card;
     }
 

@@ -1,6 +1,6 @@
 # PeopleScreen.java - 7,486 lines · 341 methods · 92 constants · interface
 
-`ham/citybuildersim/ui/PeopleScreen.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/PeopleScreen.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > The People tab and its second page, Household money.
 > 

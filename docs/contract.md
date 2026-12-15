@@ -98,6 +98,22 @@ own words, and it is the requirement.
   history and map before any overwrite. Each default release keeps native
   young and grown fixtures for its format; the compatibility check loads old
   formats and continues the newest cities. Never replace historical fixtures.
+- **Plain words** (2026-12-14, Jerus: "isnt clear professional terminology
+  with a super tiny amount of personality rather than metaphors everywhere?
+  ... and not just the tutorial, like the text everywhere"; why: "its like
+  calling corporate bonds "promises of merchants" and interest rates "the
+  price of tomorrow" normal people are confused, and people who really know
+  are even more confused"). Every word a player reads uses the standard term
+  an economist or a city planner would use (treasury, revenue, credit rating,
+  minimum wage, utilities), never a metaphor in a label, an instruction or an
+  explanation. One thing has one name everywhere: the name on the screen it
+  points at. Write whole sentences, or a label and a figure. A screen or card
+  has at most one light line of personality, never in a label, a figure or an
+  instruction ("Your town is waiting, Mayor." is the size). A word change
+  never moves or drops a figure, a warning or a cost. The test: if a player
+  who knows the subject has to wonder whether a word means the thing they
+  know, it is the wrong word. Plain terms also translate (Spanish comes first
+  after the launch).
 - **Every `println` is the log.** There is no separate logging call.
 - **Line endings: the repository stores LF** (`.gitattributes`), the `.bat`
   files CRLF. Never convert a file wholesale; `git ls-files --eol` shows no

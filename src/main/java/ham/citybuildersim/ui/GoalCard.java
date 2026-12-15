@@ -62,6 +62,7 @@ final class GoalCard {
         // It stands under the bar whatever the bar's height: a bar that grows a row moves the card with it.
         box.translateYProperty().bind(needs.box.heightProperty().add(GAP));
         box.setVisible(false);
+        box.setId(ham.citybuildersim.FirstHour.GOAL_CONTROL);      // the card the tour's last card points at (TOUR2)
         box.boundsInParentProperty().addListener(keyMoved);
     }
 

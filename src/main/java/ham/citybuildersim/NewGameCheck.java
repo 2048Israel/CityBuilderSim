@@ -1767,6 +1767,9 @@ public class NewGameCheck {
         // FRZ2: the count of plays a track's end is matched to plays on with the music.
         windows("the window's sound, kept with the game: its volumes, its music playing on, its last line said (SND1)", "Sound.effectGain", "Sound.musicGain",
                 "Sound.musicStarted", "Sound.musicGone", "Sound.lastSaid", "Sound.plays");
+        // TOUR2: the fence over the window's input; a key or the mouse held down is the player's hand on the window, not the city's.
+        windows("the window's input fence: its count of presses held back, whether a held key's character goes with it, and its count of releases (TOUR2)",
+                "InputFence.heldBack", "InputFence.typedHeld", "InputFence.releases");
         windows("the saved cities' board, made again for the city in play", "RankingsScreen.leftOut", "RankingsScreen.notAtAge", "RankingsScreen.onBoardAtAge",
                 "RankingsScreen.onBoardMonth", "RankingsScreen.overKey", "RankingsScreen.readAgain", "RankingsScreen.reading", "RankingsScreen.savedReadable");
     }
