@@ -1614,12 +1614,7 @@ final class PeopleScreen {
     void scrollTo(javafx.scene.Node target) {
         javafx.scene.control.ScrollPane scroller = scroller();
         if (scroller == null || target == null || target.getScene() == null) return;
-        javafx.scene.Node content = scroller.getContent();
-        if (content == null) return;
-        javafx.geometry.Bounds at = content.sceneToLocal(target.localToScene(target.getBoundsInLocal()));
-        double span = content.getBoundsInLocal().getHeight() - scroller.getViewportBounds().getHeight();
-        if (at == null || span <= 0) return;
-        scroller.setVvalue(Math.max(0, Math.min(1, (at.getMinY() - 12) / span)));
+        Pieces.scrollTo(scroller, target, 12);
     }
 
     /** Services on one of its pages: an area and a page of it, as its strips name them. */

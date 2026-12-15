@@ -391,11 +391,7 @@ public final class BuildScreen {
         if (!(up instanceof javafx.scene.control.ScrollPane scroller) || target.getScene() == null || scroller.getContent() == null) return;
         scroller.applyCss();
         scroller.layout();
-        javafx.scene.Node content = scroller.getContent();
-        javafx.geometry.Bounds at = content.sceneToLocal(target.localToScene(target.getBoundsInLocal()));
-        double span = content.getBoundsInLocal().getHeight() - scroller.getViewportBounds().getHeight();
-        if (at == null || span <= 0) return;
-        scroller.setVvalue(Math.max(0, Math.min(1, (at.getMinY() - LAND_ABOVE) / span)));
+        Pieces.scrollTo(scroller, target, LAND_ABOVE);
     }
 
     /**

@@ -5428,10 +5428,8 @@ public class UserInterface extends Application {
                 double tall = content.getBoundsInLocal().getHeight();
                 double view = scrollPane.getViewportBounds().getHeight();
                 if (tall <= view) return;
-                double base = content.localToScene(0, 0).getY();
-                double topY = first.localToScene(0, 0).getY() - base - 8;
-                double botY = last.localToScene(0, 0).getY() - base
-                        + last.getBoundsInLocal().getHeight() + 8;
+                double topY = Pieces.scrollY(content, first, 0) - 8;
+                double botY = Pieces.scrollY(content, last, last.getBoundsInLocal().getHeight()) + 8;
                 double want = Math.max(topY, botY - view);
                 scrollPane.setVvalue(Math.max(0, Math.min(1, want / (tall - view))));
             });

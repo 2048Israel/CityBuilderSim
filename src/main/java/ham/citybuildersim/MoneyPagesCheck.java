@@ -5,6 +5,7 @@ import ham.citybuildersim.ui.FinancesBench;
 import ham.citybuildersim.ui.FollowBench;
 import ham.citybuildersim.ui.FrameBench;
 import ham.citybuildersim.ui.KeptBench;
+import ham.citybuildersim.ui.LeastWindow;
 import ham.citybuildersim.ui.Money;
 import ham.citybuildersim.ui.MoneyBench;
 import ham.citybuildersim.ui.MoneyBench.Dial;
@@ -1445,6 +1446,7 @@ public class MoneyPagesCheck {
         Bank bank = g.getBank();
         if (!b.inPanel()) b.panel();
         List<String> pages = b.pages();
+        jumpSizes();
         check("Its books is one page of the Bank, in both views, and Profit, Balance sheet and Capital & owners are none", pages.contains("bank/Its books") && pages.contains("bank/Its books/statement")
                 && pages.stream().noneMatch(p -> p.equals("bank/Profit") || p.equals("bank/Balance sheet") || p.equals("bank/Capital & owners")), pages.toString());
         check("fixture: the bank has a month behind it and a year of sheets, so both comparisons are on file", bank.knowsLastMonth() && bank.knowsYearAgo(),
@@ -1464,6 +1466,40 @@ public class MoneyPagesCheck {
         b.panel();
         kept(bank);
         month();
+    }
+
+    /** A chip must still put the same card under the top inset when the city is scaled. */
+    static void jumpSizes() throws Exception {
+        double[] old = b.frame.window();
+        FinancesBench desk = b.desk();
+        for (double[] size : new double[][] {{LeastWindow.WIDE, LeastWindow.HIGH}, WINDOWS[0]}) {
+            b.frame.size(size[0], size[1]);
+            double[] actual = b.frame.window();
+            String at = " at " + (int) size[0] + " x " + (int) size[1];
+            check("fixture: window" + at, actual[0] == size[0] && actual[1] == size[1], java.util.Arrays.toString(actual));
+            double scale = size[0] == LeastWindow.WIDE ? .75 : 1;
+            desk.open("finances-the-position-overview");
+            for (int i : new int[] {1, 2}) {
+                desk.scrollPage(0);
+                String chip = FinancesBench.POSITION_CHIPS.get(i);
+                check("Finances presses " + chip + at, desk.pressButton(chip));
+                landing(false, FinancesBench.POSITION_CARDS.get(i), scale, at);
+            }
+            b.open("bank/Its books");
+            for (int i : new int[] {1, 2}) {
+                String chip = MoneyBench.PICTURE_JUMPS.get(i);
+                check("Bank presses " + chip + at, b.pageChip(chip));
+                landing(true, i == 1 ? MoneyBench.SHEET_PART : MoneyBench.CAPITAL_PART, scale, at);
+            }
+        }
+        b.frame.size(old[0], old[1]);
+    }
+
+    static void landing(boolean bank, String part, double scale, String at) throws Exception {
+        MoneyBench.Landing p = b.landing(bank, part);
+        check((bank ? "Bank " : "Finances ") + part + " lands in view at its inset or the page limit" + at,
+                Math.abs(p.scale() - scale) < .001 && p.offset() >= -1 && p.offset() < p.height()
+                && Math.abs(p.offset() - p.expected()) < 2, p.toString());
     }
 
     /** Each old name lands on Its books at its part, from the Overview's doors and from a name opened by the screen's own door; each jump chip does too. */
