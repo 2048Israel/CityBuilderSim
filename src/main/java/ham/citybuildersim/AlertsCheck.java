@@ -1317,6 +1317,16 @@ public class AlertsCheck {
             assertTrue("map advice names the same net wealth band as the alert chip",
                     words.equals("Government · " + AlertsBench.wealthBand(band.label()) + " · " + Alerts.Page.GOVERNMENT.label()));
         }
+        String deferred = Alerts.deferral("Power: the 20-year bond for 2 plants sold short at its cap of 7.50% (Fill it); "
+                + "$50 raised of the $80 the order costs, $30 still to raise. The order waits for the money and the ask is offered again every month.");
+        assertTrue("a partial sale preserves every figure and describes a conditional retry",
+                deferred.equals("Power: the 20-year bond for 2 plants raised less than required at the yield limit of 7.50% (Fill it) · "
+                        + "$50 raised of the $80 the order costs, $30 still to raise. The order needs more funding. "
+                        + "The city reviews it each month and may offer more bonds."));
+        assertTrue("an impossible island link is a deferral",
+                Alerts.deferral("Island links: North cannot be linked; no crossing.").equals("Island links: North cannot be connected · no crossing.")
+                && ham.citybuildersim.ui.FirstHourBench.shortName(Alerts.Kind.AUTO_BUILD).equals("automatic building deferrals"));
+
         Alerts.Reading plain = water(.3);
         assertTrue("every other kind prints its value in its unit", plain.figure().equals(Alerts.words(plain.unit(), plain.value())) && plain.headline().isEmpty());
     }

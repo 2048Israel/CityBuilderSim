@@ -461,9 +461,9 @@ final class AlertsScreen {
         String at = a.reading().pastWords(away ? s.dismissedStep() : a.reading().step());
         if (!at.isEmpty() && a.kind() == Alerts.Kind.DISEASE) at += " of the workforce off sick from all causes";
         boolean turns = away ? !s.dismissedBad() : !a.reading().bad();
-        return "It comes back " + (at.isEmpty() ? "" : "at " + at + ", ") + (turns ? "if it turns bad, " : "")
+        return "The alert returns " + (at.isEmpty() ? "" : "at " + at + ", ") + (turns ? "if it turns red, " : "")
                 + (at.isEmpty() && !turns ? "" : "or ") + "in " + CityCalendar.format(away ? s.returnMonth() : now + Alerts.RETURN_MONTHS)
-                + " if it still holds, and goes by itself once it clears.";
+                + " if the problem persists. It disappears when the problem is resolved.";
     }
 
     /** An alert whose condition has cleared while it was open in the panel. */

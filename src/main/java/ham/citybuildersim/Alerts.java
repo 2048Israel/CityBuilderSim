@@ -78,6 +78,7 @@ public final class Alerts {
 
     /** A bank's strain past this has no share to say: there is no room at all under what it has lent (Bank.strain()). */
     private static final double NO_ROOM = 1e6;
+    private static final String LENDING_LIMIT = "The bank has lent all it can";
     private static final String CAPITAL_STOP = "The money is leaving";
 
     /** What a share that is worse as it rises worsens by past its red line. */
@@ -113,7 +114,7 @@ public final class Alerts {
     public enum Page {
         UTILITIES("Build > Utilities"), ROADS("Build > Infrastructure"), HEALTHCARE("Build > Healthcare"), HEALTH("Services > Health"), EDUCATION("Build > Education"),
         SAFETY("Build > Safety"), HOMES("Build > Homes"), SHOPS("Build > Shops"), FOOD_PROMISE("Policy > Promises > Food"),
-        LAND("Land office"), LANDMASS("Land office"), BUILDERS("Construction > Investors"), CONSTRUCTION("Construction"),
+        LAND("Land office"), LANDMASS("Land connections"), BUILDERS("Construction > Investors"), CONSTRUCTION("Construction"),
         AUTO_BUILD("Build > Overview"), FINANCES("Finances"), RATE("Finances > Your rate"),
         LADDER("Finances"), BANK("Bank"), BANK_CAPITAL("Bank > Capital & owners"), LENDING("Bank > Lending"),
         PENSIONS("Policy > Promises > Pensions"), WAGES("Policy > Wages"), TAXES("Policy > Taxes"), MONEY("Bank > The dials"),
@@ -654,7 +655,7 @@ public final class Alerts {
             List<String> held = game.getAutoBuilder().held();
             boolean back = stands("autobuild");
             put(Kind.AUTO_BUILD, back, false, back ? held.size() : 0, counts(1, 2), true, Unit.COUNT, title("autobuild", "Automatic building is held back"),
-                    held.size() == 1 ? held.get(0) : "Automatic building deferrals · " + held.size(), Math.max(1, held.size()), null, body("autobuild"), Page.AUTO_BUILD);
+                    held.size() == 1 ? deferral(held.get(0)) : "Automatic building deferrals · " + held.size(), Math.max(1, held.size()), null, body("autobuild"), Page.AUTO_BUILD);
         }
 
         /* ----- the money ----- */
@@ -679,7 +680,7 @@ public final class Alerts {
                 // Failed, or not there at all, is past any figure, and no room is past every share: a dismissed "has lent all it can" comes back as either.
                 int atLeast = failed || noBank ? lent.length + 1 : noRoom ? lent.length : 1;
                 out.put(Kind.BANK, new Reading(Kind.BANK, open(need), red(need), strain, lent, true, atLeast, Unit.SHARE,
-                        failed ? "The bank has failed" : noBank ? "There is no bank" : "The bank has lent all it can",
+                        failed ? "The bank has failed" : noBank ? "There is no bank" : LENDING_LIMIT,
                         failed || noBank ? need.reading() : noRoom ? "The bank has no lending capacity left." : words(Unit.SHARE, strain) + " of lending capacity used",
                         1, List.of(Page.BANK), need, body("bank")));
             }
@@ -773,7 +774,7 @@ public final class Alerts {
             boolean thin = backing < CapitalFlows.PANIC_BACKING;
             int left = stopped ? hot.stopMonthsLeft() : 0;
             String backingAmounts = "Short-term capital · " + f.sum(hot.getStock()) + " · Reserves · " + f.sum(fx.getReserves());
-            String gone = !stopped ? "" : hot.getStopReason() + " · Months until capital inflows can resume · " + left;
+            String gone = !stopped ? "" : hot.getStopReason() + " · Months remaining in current stop · " + left;
             put(Kind.MONEY_LEAVING, stopped || thin, true, backing, new double[] {CapitalFlows.PANIC_BACKING, .15, .10, .05}, false, Unit.SHARE,
                     stopped ? CAPITAL_STOP : "The hot money is barely backed", stopped ? gone : backingAmounts, stopped && thin ? 2 : 1, null,
                     stopped && thin ? List.of(backingAmounts + ".") : List.of(), Page.LEAVING, Page.RESERVES);
@@ -1012,9 +1013,43 @@ public final class Alerts {
        THE VIEW: the row as it reads now
        ===================================================================== */
 
+    /** A deferral may come from a saved decision. Keep all the recorded figures and specific blockers.
+     * Only translate fixed parts of AutoBuilder's reasons here, never rewrite the decision or its inbox entry. */
+    public static String deferral(String reason) {
+        return reason.replace("The order waits for the money and the ask is offered again every month.",
+                        "The order needs more funding. The city reviews it each month and may offer more bonds.")
+                .replace(" sold short at its cap", " raised less than required at the yield limit")
+                .replace("); ", ") · ")
+                .replace(" the month's bills have drawn the rest, and the central bank advances no more:"
+                                + " nothing more is borrowed for it, and the order waits for the treasury to pay it, and the ask is"
+                                + " withdrawn once it has been open ",
+                        " bills used the balance. The central bank will make no more advances. The city must pay without further borrowing."
+                                + " The funding request expires after ")
+                .replace("Build from cash anyway", "Use available cash")
+                .replace("the builders have no site output", "no construction capacity is available")
+                .replace("no bond can be had", "no bond is available")
+                .replace("the highest yield the builder takes", "the yield limit")
+                .replace("a first one where there is none is built from the cash, never on a bond, and the cash over a month's tax is ",
+                        "the first unit requires cash. Cash above one month of tax revenue is ")
+                .replace("the cash over a month's tax", "cash above one month of tax revenue")
+                .replace("the ground for ", "the land for ")
+                .replace("the wires can carry", "the grid can carry")
+                .replace("the ask for ", "the funding request for ")
+                .replace(" raised; the plants standing and on site already serve all the load the wires"
+                                + " will carry by its opening, and the wires to carry more could not be ordered with it.",
+                        " in proceeds. Existing and planned generation would use all grid capacity at opening."
+                                + " The city could not order a grid expansion with this project.")
+                .replace(" raised, and no ground can be had for it today.", " in proceeds. No suitable land is available today.")
+                .replace("it would not pay back: the ", "estimated benefits fall short of operating costs. The ")
+                .replace("of prevented output loss", "in avoided output losses")
+                .replace(" it runs at.", " in operating costs.")
+                .replace(" wanted; ", " requested. ")
+                .replace(" cannot be linked; ", " cannot be connected · ");
+    }
+
     /** Preserve the amounts and qualifications from the need when it appears on Build or the map. */
     public static String needLine(CityNeeds.Need need) {
-        String line = need.reading();
+        String line = siteTime(need.reading());
         return switch (need.kind()) {
             case CELLS -> line.replace(" caught, not held", " arrested but not held").replace("enough for the caught", "Sufficient cells");
             case GROUND -> line.replace("none - nobody can break ground", "No land available for construction");
@@ -1029,6 +1064,10 @@ public final class Alerts {
                             "of capacity unused. Buy lake or river land or build a desalination plant.");
             default -> line;
         };
+    }
+
+    private static String siteTime(String line) {
+        return line.replace(" on the way, ", " under construction · Earliest estimate · ");
     }
 
     private static String capacityLine(String line) {
@@ -1075,6 +1114,7 @@ public final class Alerts {
                 case OVERTIME -> "Excessive overtime";
                 case AUTO_BUILD -> "Automatic building deferrals";
                 case BUILDERS -> reading.line().equals("Being laid off") ? "Construction layoffs" : "Construction capacity warning";
+                case BANK -> reading.title().equals(LENDING_LIMIT) ? "No remaining lending capacity" : reading.title();
                 case BANK_MINIMUM -> isBad() ? "Bank capital below minimum" : "Bank capital recovery plan";
                 case BORROWING -> "The borrowing rate is at its maximum.";
                 case FALLS_DUE -> "City debt due soon";
@@ -1092,10 +1132,10 @@ public final class Alerts {
         }
 
         private String capacity(String service) {
-            return service + (reading.value() >= 1 ? " capacity warning" : " shortage");
+            return service + (reading.value() < 1 ? " shortage" : " capacity warning");
         }
         public String line() {
-            String line = reading.line();
+            String line = siteTime(reading.line());
             return switch (kind()) {
                 case WAGES -> "Wage bands at minimum wage with surplus workers · " + reading.figure();
                 case BORROWING -> "The quoted interest rate has reached its upper limit.";
@@ -1103,16 +1143,16 @@ public final class Alerts {
                         : "Principal due within " + CityNeeds.FALLS_DUE_MONTHS + " months · " + words(Unit.MONEY, reading.need().a())
                         + " · Next maturity · " + reading.figure()
                         + (line.endsWith("by hand") ? " · Manual rollover" : " · Automatic rollover");
-                case PRICES -> line.replace("Trust falling:", "Inflation ·").replace("the dial", "policy rate")
+                case PRICES -> line.replace("Trust falling:", "Smoothed inflation ·").replace("the dial", "policy rate")
                         .replace("under half, what people expect follows prices more than the bank",
                                 "Credibility is below 50%. Prices influence expectations more than the central bank does.");
                 case BUILDERS -> line.replace("All on repairs: foreign crews at", "All local crews are on repairs. Foreign crews ·")
-                        .replace("Overflow abroad:", "Foreign crews ·").replace("Short:", "Local construction surcharge ·")
+                        .replace("Overflow abroad:", "Foreign crews ·").replace(" a point", " per construction point").replace("Short:", "Local construction surcharge ·")
                         .replace("Being laid off", "Construction workers are losing jobs.");
                 case TREASURY -> line.replace("under a month's tax", "below the monthly revenue threshold");
                 case HOMES -> line.replace(" with nowhere to live", " households without housing")
                         .replace(" overcrowded", " households needing housing");
-                case BANK -> line.equals("There is none") ? "The city has no operating bank." : line;
+                case BANK -> line.replace("There is none", "The city has no operating bank.");
                 case PENSIONS, BUDGET -> line.replace(" short a month", " monthly shortfall");
                 case LAND, CELLS, POWER, WATER, STREETS, FOOD, CRIME, SCHOOLS -> reading.need() == null ? line : needLine(reading.need());
                 default -> line;

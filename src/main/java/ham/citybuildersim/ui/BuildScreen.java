@@ -2864,7 +2864,9 @@ public final class BuildScreen {
         return s.paving() ? ConstructionControl.PAVE_FROM + ", paved" : s.template().getName();
     }
 
-    /** A share as a percentage to one place: .0135 reads "1.4%" (the card's growth line puts its own "+"). */
+    /** A share in the usual short format, also used by Trade. */
+    static String pct1(double share) { return Formats.INSTANCE.percentage(share, "%.1f%%"); }
+
     static String growthWords(double factor) {
         // A percentage increase always uses the current population as its base, even above 1,000%.
         return String.format("Population growth +%.1f%%", (factor - 1) * 100);
@@ -3005,7 +3007,7 @@ public final class BuildScreen {
             List<String> names = new ArrayList<>();
             for (String h : held) names.add(h.substring(0, Math.max(0, h.indexOf(':'))));
             w.add("Deferred · " + String.join(", ", names) + "\nCheck the inbox for details.");
-            w.add(String.join("\n", held));
+            w.add(String.join("\n", held.stream().map(Alerts::deferral).toList()));
         } else {
             w.add(null);
             w.add(null);
@@ -3013,8 +3015,8 @@ public final class BuildScreen {
         for (AutoBuilder.Entry e : ab.latest(3)) {
             int ago = Math.max(0, month - e.month());
             String when = ago == 0 ? "This month" : ago == 1 ? "Last month" : ago + " months ago";
-            w.add(when + ": " + formatter.format(e.count()) + " × " + e.building() + ", " + paid(e.cost(), e.count())
-                    + (e.landCost() > 0 ? " + " + money(e.landCost()) + " of land" : "")
+            w.add(when + " · " + formatter.format(e.count()) + " × " + e.building() + ", " + paid(e.cost(), e.count())
+                    + (e.landCost() > 0 ? " · Land " + money(e.landCost()) : "")
                     + (e.borrowed() > 0 ? " (" + money(e.borrowed()) + " borrowed)" : ""));
             w.add(e.why());
         }
@@ -3102,7 +3104,7 @@ public final class BuildScreen {
     static final String AUTO_CAP_TITLE = "MAXIMUM BOND YIELD";
     static final String AUTO_CAP_INFO = "Automatic building issues " + Game.BUILD_BOND_YEARS
             + "-year bonds. The default limit is fair yield plus one percentage point. "
-            + "Enter a yield or choose Fill it to use the market limit. The limit cannot fall below fair yield. "
+            + "Select “at …” to enter a yield. Fill it uses the market limit. The limit cannot fall below fair yield. "
             + "All buyers receive the lowest yield that sells the issue. If bids fall short, the city sells only the amount bid at the limit. "
             + "Borrow and rollover have separate settings.";
 

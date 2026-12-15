@@ -498,7 +498,7 @@ final class AlertRow {
         // Alerts.abroad replaces the reserve ratio with the fall only when the fall caused the stop.
         if (a.kind() == Alerts.Kind.MONEY_LEAVING && !a.reading().headline().isEmpty()) return "currency depreciation";
         if (a.kind() == Alerts.Kind.BANK && !a.reading().figure().isBlank()) return "of lending capacity used";
-        if (a.kind() == Alerts.Kind.HIGHWAYS && a.reading().headline().isEmpty()) return "highway load";
+        if (a.kind() == Alerts.Kind.HIGHWAYS && a.reading().headline().isEmpty()) return "unserved traffic in highway equivalents";
         return shortName(a.kind(), a.reading().title());
     }
 
@@ -517,12 +517,12 @@ final class AlertRow {
             case DISEASE -> "of workers off sick";
             case SCHOOLS -> "school capacity vs. demand";
             case COLLEGES -> "higher education capacity vs. demand";
-            case CRIME -> "crime";
+            case CRIME -> "crime relative to Canada";
             case CELLS -> "arrested but not held";
             case HOMES -> "households needing housing";
             case FOOD -> "hungry";
             case LAND -> "land";
-            case ISLANDS -> "islands";
+            case ISLANDS -> "unconnected landmasses";
             case BUILDERS -> "builders";
             case OVERTIME -> "overtime";
             case AUTO_BUILD -> "automatic building deferrals";
@@ -535,7 +535,7 @@ final class AlertRow {
             case WAGES -> "wage bands at minimum wage";
             case BUDGET -> "monthly budget deficit";
             case PRICES -> BANK_TRUST;
-            case DEFLATION -> "deflation";
+            case DEFLATION -> "annual inflation";
             case BUSTS -> FIRMS_BUST;
             case WEALTH -> Alerts.wealthWords(title);
             case OUT_OF_WORK -> "unemployment";
