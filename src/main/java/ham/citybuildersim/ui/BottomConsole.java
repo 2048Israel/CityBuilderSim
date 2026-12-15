@@ -666,7 +666,7 @@ final class BottomConsole {
 
     /**
      * One pick of quick build: its template, its count (the advice's, or what is on site), what the count means, and where one of
-     * REORDER comes from ("ordered", "on site", "built most"; null for the advice's).
+     * REORDER comes from ("recent", "on site", "most common"; null for the advice's).
      */
     private record Pick(BuildingsTemplate template, long count, String why, String from) {
         boolean last() { return from != null; }
@@ -710,18 +710,18 @@ final class BottomConsole {
             picked.put(t.getName(), new Pick(t, 1, "Advice · 1 × " + t.getName(), null));
         if (lastAs != null) {
             for (BuildingsTemplate t : lastAs) if (picked.size() < limit && !picked.containsKey(t.getName()))
-                picked.put(t.getName(), new Pick(t, 1, "Your last order: 1 × " + t.getName(), "ordered"));
+                picked.put(t.getName(), new Pick(t, 1, "Recent order · 1 × " + t.getName(), "recent"));
         }
         // The session already keeps the last player orders. Before there are any, show the city's own sites, then what it has built most.
         else for (BuildScreen.Receipt r : ui.buildScreen.receipts) if (picked.size() < limit && !picked.containsKey(r.name())) {
             BuildingsTemplate t = g.getBuildingManager().getTemplateByName(r.name());
-            if (t != null) picked.put(r.name(), new Pick(t, r.quantity(), "Your last order: " + r.quantity() + " × " + r.name(), "ordered"));
+            if (t != null) picked.put(r.name(), new Pick(t, r.quantity(), "Recent order · " + r.quantity() + " × " + r.name(), "recent"));
         }
         if (lastAs == null && ui.buildScreen.receipts.isEmpty()) {
             for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
                 if (picked.size() >= limit) break;
                 long site = BuildCard.onSite(g, t).citys();
-                if (site > 0 && !picked.containsKey(t.getName())) picked.put(t.getName(), new Pick(t, site, "Your orders on site: " + site + " × " + t.getName(), "on site"));
+                if (site > 0 && !picked.containsKey(t.getName())) picked.put(t.getName(), new Pick(t, site, "City orders under construction · " + site + " × " + t.getName(), "on site"));
             }
             // The young town has few sites: what is left of the wing shows the kinds the city has built most.
             if (picked.size() < limit) {
@@ -735,7 +735,7 @@ final class BottomConsole {
                 }
                 built.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).forEach(e -> {
                     if (picked.size() < limit && !picked.containsKey(e.getKey().getName()))
-                        picked.put(e.getKey().getName(), new Pick(e.getKey(), 0, "City buildings · " + e.getValue(), "built most"));
+                        picked.put(e.getKey().getName(), new Pick(e.getKey(), 0, "City buildings · " + e.getValue(), "most common"));
                 });
             }
         }
@@ -850,7 +850,7 @@ final class BottomConsole {
         return "· Total ≈ " + Money.money(invoices[a]);
     }
 
-    /** REORDER's words for its first `l` picks: where they come from, in order ("· ordered", "· on site, built most"). */
+    /** REORDER's words for its first `l` picks: where they come from, in order ("· recent", "· on site, most common"). */
     private static String lastWords(List<Pick> last, int l) {
         LinkedHashSet<String> from = new LinkedHashSet<>();
         for (Pick p : last.subList(0, l)) from.add(p.from());
@@ -1032,7 +1032,7 @@ final class BottomConsole {
             tile.hoverProperty().addListener((o, was, is) -> dressTile(tile, square, name));
             tile.pressedProperty().addListener((o, was, is) -> dressTile(tile, square, name));
         }
-        Kept.tip(tile, p.why() + "\n" + ui.buildScreen.panel.tipWords(t) + "\nClick to build one: the map chooses its site.", 300);
+        Kept.tip(tile, p.why() + "\n" + ui.buildScreen.panel.tipWords(t) + "\nClick to order one. The city selects the site.", 300);
         Kept.give(tile.onMouseClickedProperty(), e -> { e.consume(); if (e.getClickCount() == 1) order.run(); });
         return tile;
     }
@@ -1465,10 +1465,10 @@ final class BottomConsole {
     }
 
     /** The chooser's words, which its tip and its accessible text say. */
-    static final String CHOOSE = "Choose this wing and its figures";
+    static final String CHOOSE = "Panel settings";
 
     /** A card's close, which its tip and its accessible text say. */
-    static final String CLOSE = "Close onto the map";
+    static final String CLOSE = "Close panel";
 
     /** A door in words, the accent's ("debts: 1 ›"), underlined under the pointer. */
     static Label link(String text, String tip, Runnable run) {

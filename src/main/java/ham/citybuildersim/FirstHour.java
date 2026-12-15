@@ -49,7 +49,7 @@ public final class FirstHour {
     /* ===== THE ADVICE BOX'S WORDS (each a next step: short, and true of the game) ===== */
 
     /** The clock's step: the city founded paused, nothing runs until play. */
-    public static final String PLAY = "Press Space to start.";
+    public static final String PLAY = "Press Space to play.";
 
     /** Where the city builds, and automatic building recommended (Jerus, TOUR2: "say that recommend turning it on"). */
     public static final String BUILD = "Open Build to order projects or enable automatic building (recommended).";
@@ -68,7 +68,7 @@ public final class FirstHour {
      * shows: an alert the player put away stays open while its condition holds (Alerts' return rule), so "nothing is
      * short" would be the invented advice this class must never give (REV-TOUR1, 2026-12-12).
      */
-    public static final String QUIET = "No alerts are visible. Review the year in History.";
+    public static final String QUIET = "No alerts are visible. Review charts in History.";
 
     /* ===== THE OFFER, AND THE BUTTONS ===== */
 
@@ -76,19 +76,19 @@ public final class FirstHour {
     public static final boolean OFFERED = true;
 
     /** The offer, when a city is founded: its title and its line (Jerus's picture, TOUR2). */
-    public static final String OFFER_TITLE = "Your town is waiting, Mayor.", OFFER = "Want the one-minute tour?";
+    public static final String OFFER_TITLE = "Your town is waiting, Mayor.", OFFER = "Would you like a tutorial?";
 
     /** The offer's two buttons: the tour, and none. */
-    public static final String TAKE = "Show me", SKIP = "I’ll find my way";
+    public static final String TAKE = "Start tutorial", SKIP = "Skip";
 
     /** A card's button on to the next, and the card's quiet way out (its × in the corner, and Esc). */
-    public static final String NEXT = "Next", SKIP_TOUR = "Skip tour";
+    public static final String NEXT = "Next", SKIP_TOUR = "Skip tutorial";
 
     /** The last card's button, which starts the clock: on a city that has not run a month, and on one that has. */
-    public static final String START = "Start the city", RUN = "Run the city";
+    public static final String START = "Start the city", RUN = "Play";
 
     /** Automatic building's card's two buttons while it is off: on, through the switch's own path; and on, leaving it off. */
-    public static final String TURN_ON = "Turn it on", MYSELF = "I’ll build it myself";
+    public static final String TURN_ON = "Turn on", MYSELF = "Keep off";
 
     /** The menu's row that opens the tour: on the start screen (a new town founded for it) and in a city (that city). */
     public static final String MENU = "Tutorial";
@@ -167,12 +167,12 @@ public final class FirstHour {
     public static final String AUTO_TITLE = "Automatic building";
 
     /** What automatic building orders (AutoBuilder: power, water, the roads and their lines, care, schools and safety), off and on. */
-    public static final String AUTO_OFF = "The city expands utilities, infrastructure, healthcare, education and safety using treasury funds or borrowing. "
+    public static final String AUTO_OFF = "Enable automatic building to expand utilities, infrastructure, healthcare, education and safety using treasury funds or borrowing. "
             + "Most cities grow faster with it on.";
     public static final String AUTO_ON = "Automatic building is on. The city expands utilities, infrastructure, healthcare, education and safety using treasury funds or borrowing.";
 
     /** The switch's row on the card: its name, where it is in the game, and the recommendation. */
-    public static final String AUTO_SWITCH = "Automatic building", AUTO_WHERE = "Change in Build.", RECOMMENDED = "RECOMMENDED";
+    public static final String AUTO_SWITCH = "Automatic building", AUTO_WHERE = "Change this in Build.", RECOMMENDED = "RECOMMENDED";
 
     /** The card's words for the switch as it stands. */
     public static String autoWords(boolean on) { return on ? AUTO_ON : AUTO_OFF; }
@@ -189,7 +189,7 @@ public final class FirstHour {
     public static final List<String> ANCHORS = List.of("AAA", "BBB", "CCC");
 
     /** The word under the city's own letter. */
-    public static final String YOURS = "yours";
+    public static final String YOURS = "Your rating";
 
     /** The card's letters: the anchors, with the city's own (Game.getCreditRating()) in its place among them where it is not one; its chip's words say whose. */
     public static List<Chip> ratingChips(String own) {
@@ -226,7 +226,7 @@ public final class FirstHour {
      * CityNeeds.HUNGER_RED (a fifth, so 24% and not the picture's 6%, which is amber, REV-TOUR2 5), out of work amber past JOBLESS_HIGH.
      */
     public static final List<Example> EXAMPLES = List.of(new Example(Alerts.Kind.FOOD, true, "24% hungry"),
-            new Example(Alerts.Kind.OUT_OF_WORK, false, "11% unemployed"), new Example(Alerts.Kind.GENERAL_CARE, false, "Healthcare shortage"));
+            new Example(Alerts.Kind.OUT_OF_WORK, false, "11% unemployment"), new Example(Alerts.Kind.GENERAL_CARE, false, "General care shortage"));
     public static final String FOR_EXAMPLE = "For example";
 
     /** The city's own warnings the card draws: the row's first WARNINGS_SHOWN (none: the examples are drawn). */
@@ -266,7 +266,7 @@ public final class FirstHour {
     public static String goTitle(Game g) { return "It’s " + CityCalendar.yearOf(g.getMonth()) + ". Your move."; }
 
     /** Where the goal card stands (GoalCard: under the needs bar, at the window's right). */
-    public static final String GOAL_WHERE = "See your progress under Needs.";
+    public static final String GOAL_WHERE = "Check your progress in Rankings or below Needs on the map.";
 
     /** The clock's keys (UserInterface's key filter: Space runs and stops it, Left and Right step the speed ladder). */
     public static final List<Chip> KEYS = List.of(new Chip("space", "Space", "play and pause"), new Chip("speed", "← →", "slower, faster"));

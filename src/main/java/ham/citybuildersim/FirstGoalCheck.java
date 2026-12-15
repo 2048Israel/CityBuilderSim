@@ -137,7 +137,7 @@ public class FirstGoalCheck {
         WorldMeasures.Place nation = wm.place(upper.place().nation());
         check("...the hover names the region, its nation, the figure's year, the city's people and what is left", tip.startsWith(upper.name()
                 + (nation == null ? "" : ", " + nation.name()) + ": " + FirstGoal.count(upper.people()) + " people in " + upper.figure().year())
-                && tip.contains("Your city: " + FirstGoal.count(people) + " people, " + FirstGoal.count(g.toGo()) + " to go."), tip);
+                && tip.contains("Your city · " + FirstGoal.count(people) + " people\nAdditional residents needed · " + FirstGoal.count(g.toGo()) + "\n"), tip);
         FirstGoal.Goal founded = FirstGoal.of(wm, 0);
         check("a founded city of no one names the smallest region, " + ladder.get(0).name() + ", the bar empty",
                 founded.next() != null && founded.next().place() == ladder.get(0).place() && founded.passed() == 0 && founded.share() == 0,
@@ -190,7 +190,7 @@ public class FirstGoalCheck {
                     g.pastTheTop() && g.passed() == ladder.size() && g.toGo() == 0 && g.share() == 1 && g.top().place() == top.place());
             List<String> words = List.of(FirstGoal.name(g), FirstGoal.figure(g), FirstGoal.line(g), FirstGoal.tip(wm, g));
             check("...the words name the largest region and say none is left, with no null or NaN in them" + at,
-                    FirstGoal.name(g).equals("All " + ladder.size() + " passed") && FirstGoal.figure(g).equals("largest " + top.name())
+                    FirstGoal.name(g).equals("All " + ladder.size() + " are smaller.") && FirstGoal.figure(g).equals("Largest · " + top.name())
                             && FirstGoal.line(g).contains(top.name()) && words.stream().noneMatch(w -> w.contains("null") || w.contains("NaN")),
                     words.toString());
             check("...and the tour's last stop takes no goal line" + at, FirstGoal.tourLine(g) == null);

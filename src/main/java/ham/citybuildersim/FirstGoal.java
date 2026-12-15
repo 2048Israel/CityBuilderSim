@@ -116,13 +116,14 @@ public final class FirstGoal {
 
     /** The card's name line: the region to pass, or past the top how many were passed. */
     public static String name(Goal g) {
-        return g.pastTheTop() ? "All " + g.of() + " passed" : g.next().name();
+        if (!g.pastTheTop()) return g.next().name();
+        return g.top() == null ? "With data · " + g.of() : "All " + g.of() + " are smaller.";
     }
 
     /** The card's figure line: the region's people, or past the top the largest region's name. */
     public static String figure(Goal g) {
         if (!g.pastTheTop()) return count(g.next().people()) + " people";
-        return g.top() == null ? "" : "largest " + g.top().name();
+        return g.top() == null ? "" : "Largest · " + g.top().name();
     }
 
     /** The card's foot: the city's own people, beside the bar. */
@@ -150,7 +151,7 @@ public final class FirstGoal {
     public static String tip(WorldMeasures wm, Goal g) {
         StringBuilder s = new StringBuilder();
         Rung r = g.pastTheTop() ? g.top() : g.next();
-        if (r == null) return "No city region on the Rankings has a figure for its people.";
+        if (r == null) return "No city region in Rankings has population data.";
         WorldMeasures.Place nation = r.place().nation() == null ? null : wm.place(r.place().nation());
         WorldMeasures.Mark mark = wm.marks().get(r.figure().mark());
         String of = r.name() + (nation == null ? "" : ", " + nation.name()) + ": " + count(r.people()) + " people in " + r.figure().year()
@@ -158,7 +159,7 @@ public final class FirstGoal {
         if (g.pastTheTop()) {
             s.append("Your city has the largest population. Next largest · ").append(of);
         } else {
-            s.append(of).append("\nYour city: ").append(count(g.people())).append(" people, ").append(count(g.toGo())).append(" to go.");
+            s.append(of).append("\nYour city · ").append(count(g.people())).append(" people\nAdditional residents needed · ").append(count(g.toGo()));
             s.append("\nRegions with fewer residents · ").append(g.passed()).append(" of ").append(g.of());
         }
         s.append("\nSelect to view ").append(r.name()).append(" in Rankings.");
