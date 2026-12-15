@@ -1445,9 +1445,10 @@ public class AuctionCheck {
         String note2 = s2.getRolloverShortNotes().size() == 1 ? s2.getRolloverShortNotes().get(0) : "";
         assertTrue("the maturity is paid in full here too: all that fell due is repaid",
                 Math.abs(s2.getTreasuryRepaid() - due2) < 1e-6);
+        String advancePayment = expectedSaleAmount(shortfall - treasury, s2.getCurrency());
         assertTrue(String.format("the log names the advances' part - the sale's shortfall, %,.0fk, less the D$300k the cash held - and not the cash's",
                         (shortfall - treasury) / PriceLevel.FACTOR),
-                note2.contains(String.format("%,.0fk of ", shortfall - treasury)) && note2.contains("was paid by the central bank's advances")
+                note2.contains(advancePayment + " of " + CityCalendar.monthName(s2.getMonth()) + "'s maturity was paid by the central bank's advances")
                         && !note2.contains("paid from the treasury's cash") && log2.contains(note2));
         assertTrue("...and the inbox says it", s2.getInbox().live("rolloverShort") != null
                 && String.join(" ", s2.getInbox().live("rolloverShort").getBody()).contains("central bank's advances"));
@@ -1505,7 +1506,7 @@ public class AuctionCheck {
                         && inbox1.getBody().equals(List.of(cashNotice)));
 
         assertTrue("a filled sale's tail report can be reformed", f.reformCurrencyForTest(factor));
-        String face = f.getCurrency().write(String.format("%,.0fk", fq.auction().sold() / factor));
+        String face = expectedSaleAmount(fq.auction().sold() / factor, f.getCurrency());
         assertTrue("the held tail report and open notice both show the divided face at the same yield",
                 f.getRolloverTailNotes().size() == 1
                         && f.getRolloverTailNotes().get(0).contains("(" + face + " of face)")
@@ -1533,10 +1534,16 @@ public class AuctionCheck {
                                          String funding, double factor, int maturity) {
         Currency own = city.getCurrency();
         return String.format("The rollover's 3-month bill sale covered %s of the %s it needed, at its cap of %.2f%%; %s of %s's maturity was paid %s.",
-                own.write(String.format("%,.0fk", quote.cashReceived() / factor)),
-                own.write(String.format("%,.0fk", scene.issue().cash() / factor)), quote.auction().ceiling() * 100,
-                own.write(String.format("%,.0fk", payment)), CityCalendar.monthName(maturity),
+                expectedSaleAmount(quote.cashReceived() / factor, own),
+                expectedSaleAmount(scene.issue().cash() / factor, own), quote.auction().ceiling() * 100,
+                expectedSaleAmount(payment, own), CityCalendar.monthName(maturity),
                 funding);
+    }
+
+    /** The expected precision of a sale total in the city's displayed units. */
+    private static String expectedSaleAmount(double thousands, Currency own) {
+        Formats formats = Formats.INSTANCE;
+        return Math.abs(thousands) * 1000 < Formats.CENTS_UNTIL ? formats.amount(thousands, own) : formats.sum(thousands, own);
     }
 
     /* ============== 10. automatic building: its own cap, and the ask a short sale keeps open ============== */
