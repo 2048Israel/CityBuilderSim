@@ -59,14 +59,14 @@ import java.util.function.Consumer;
  * window cannot show (an id nobody sets) leaves the card standing in the middle with its words, so a player is never stuck:
  * FirstHourCheck is what goes red.
  *
- * AUTOMATIC BUILDING'S SWITCH is the real one: the card's switch and its "Turn it on" go through AutoBuilder.setOn with the decision log,
+ * AUTOMATIC BUILDING'S SWITCH is the real one: the card's switch and its "Turn on" go through AutoBuilder.setOn with the decision log,
  * as Build's own switch does (BuildScreen.autoStatusCard), and the page beneath is drawn again so its switch says so. Off by default
  * still: the card recommends it, the player turns it on.
  *
  * THE LAYER TAKES EVERYTHING. Every press, scroll and context click lands on it, so nothing beneath can be ordered or changed while it is
  * up; a press of the pointer's main button on the highlighted control does what the card's main button does, and the control is not
  * pressed (a right-click does nothing, as Build takes none). Keys: Enter is the card's main button, Right is Next (on the last card, its
- * main button), Esc is Skip tour, every other key is swallowed (UserInterface's key filter hands them here first: Space runs no clock),
+ * main button), Esc is Skip tutorial, every other key is swallowed (UserInterface's key filter hands them here first: Space runs no clock),
  * typed characters and releases with them. F11 stays the window's own. A key held down acts once, and a double-click once: each card,
  * the offer and the tour's end raise the window's input fence (UserInterface.fence, InputFence), which holds back every press begun
  * before them; the tour keeps no guard of its own.
@@ -75,7 +75,7 @@ import java.util.function.Consumer;
  * had, or paused); finished, the last card's button starts it at the speed it had. The first hour's seen steps are put back too, so a tour
  * changes nothing of what the advice box has in hand; and when a card has opened a page, the screen on show when it began is drawn again
  * (the way Continue goes back), with the selections its pages had (UserInterface.sectionsAgain). The screen comes back before the clock
- * starts, so a demo at its cap stands its closing screen over it. The offer's "I'll find my way", that has opened nothing, leaves the
+ * starts, so a demo at its cap stands its closing screen over it. The offer's "Skip", that has opened nothing, leaves the
  * screen alone. Nothing here is saved, but the switch the player turns.
  */
 final class Tour {
@@ -219,14 +219,14 @@ final class Tour {
         take();
     }
 
-    /** The offer's Show me: the first card. */
+    /** Start tutorial opens the first card. */
     private void take() {
         cards = FirstHour.cards(ui.game);
         mode = Mode.STOP;
         show(0);
     }
 
-    /** Next: the offer's Show me, a card's Next (automatic building's "I'll build it myself" with it), and past the last card its button. */
+    /** Start the tutorial, advance a card or finish. Keep off also advances without changing the switch. */
     void next() {
         switch (mode) {
             case OFFER -> take();
@@ -235,7 +235,7 @@ final class Tour {
         }
     }
 
-    /** The main button of what is up: Show me, Next, Turn it on, or the last card's Start the city. */
+    /** Activate the main button for the offer or the current card. */
     void press() {
         switch (mode) {
             case OFFER -> take();
@@ -248,13 +248,13 @@ final class Tour {
         }
     }
 
-    /** Skip, one press: the offer's "I'll find my way", or a card's × (Skip tour). */
+    /** Skip, one press: the offer's "Skip", or a card's × (Skip tutorial). */
     void skip() {
         if (up()) end(false);
     }
 
     /**
-     * A key pressed while the tour is up: Enter is the main button, Right at a card is Next, Esc is Skip tour, every other is swallowed
+     * A key pressed while the tour is up: Enter is the main button, Right at a card is Next, Esc is Skip tutorial, every other is swallowed
      * (the caller consumes it). Its repeats never come: the card it opened raised the window's fence (REV-TOUR2 4, delta 3).
      */
     void key(KeyCode code) {
@@ -594,7 +594,7 @@ final class Tour {
         return sq;
     }
 
-    /** The card's × in its corner: the quiet way out, Skip tour by its name. */
+    /** The card's × in its corner: the quiet way out, Skip tutorial by its name. */
     private Button closeButton() {
         Button b = new Button();
         b.setGraphic(Pieces.makeIcon(Icons.CLOSE, Palette.TEXT_MUTED, 14, false));
@@ -654,7 +654,7 @@ final class Tour {
         return row;
     }
 
-    /** The rating's letters with a line between each, the city's own filled in its tone and "yours" under it. */
+    /** The rating's letters with a line between each, the city's own filled in its tone and "Your rating" under it. */
     private static HBox letters(List<FirstHour.Chip> list) {
         HBox row = new HBox(0);
         row.setId(CHIPS_ID);
@@ -705,7 +705,9 @@ final class Tour {
     /** A warning of the city's in the card's words: its figure where it has one, and the chip's short name for it. */
     static String warningWords(Alerts.Alert a) {
         String figure = a.reading().figure();
-        return (figure == null || figure.isBlank() ? "" : figure + " ") + AlertRow.shortName(a);
+        if (figure == null || figure.isBlank()) return AlertRow.shortName(a);
+        if (a.kind() == Alerts.Kind.BANK) return figure + " of bank lending capacity used";
+        return figure + " " + AlertRow.shortName(a);
     }
 
     private static HBox warning(Alerts.Kind kind, boolean red, String text) {

@@ -18,6 +18,19 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.341 — WRD1-A1, plain words on the opening screens — 2026-12-15, ready, see docs/queue/WRD1-A1-notes.md
+The eight tutorial cards use 200 words, down from 252. They name the
+Build and Policy controls and explain automatic repayments. The launch
+note keeps the demo limit and save warning. Alerts name their figures
+and destinations. The map and tutorial say when the bank is missing or
+has failed. Build shows the selected order’s cash shortfall and explains
+how bills can use bond proceeds. Infrastructure’s “Output or staffing”
+filter explains which test applies to each building. The map fits at
+960 × 540 and the Finances and Bank links reach their cards at that size.
+Long labels fit on the private building card, the Borrow ticket and
+Household money. WRD1-A continues with Finances, Bank and Policy.
+Cost at the gate: on box: month 13.87 yardsticks (main 13.68, +1.4%), -2.9% at matched load (main scaled to 14.28, the yardstick 7.16 ms against 6.26), 99.3 ms (main 85.6, +16.0%), at 3381568 people, 25 sectors, 558 home-market rows; 309 harnesses, 27.9 s a harness (main 27.8, +0.4%), 8613 s summed, 2175 s wall. The gate counts Alerts, FirstHour and FirstGoal as simulation files. They supply the displayed words. The monthly decisions, transactions and save format are unchanged. The checks also press the Finances and Bank controls at two window sizes.
+
 ### 0.9.340 — WGB1, Policy > Wages, the borrowing card's credit line and the taxes' together row — 2026-12-14, ready, see docs/queue/WGB1-notes.md
 The names under the wage line and Credit's bank rules never overlap: a name with no room goes in its
 tick's or its zone's tooltip, which the mouse reaches under the dial's knob. The floor's card shows

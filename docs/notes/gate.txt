@@ -1,10 +1,10 @@
-# gate of Merge batch/WGB1: policy > Wages, two faults in his screenshot (Jerus, 2026-12-14, desk chat: "also another bug"; his own, no place taken): the names under the wage line printed on top of each other (Line.rows() by insertion order, its last row with no test for room; Credit's bank rules share it), and "workers lifted 0" when a staged floor lifts everyone paid under it next month (the preview reads where wages head, not the floor's hold); display and preview only, 0.9.340
+# gate of Merge batch/WRD1-A1: plain words on the opening screens, 0.9.341
 # date: 2026-12-15
 # earth-2.bin: named
-# selection: the whole suite - the simulation: DebtQuote.java, FloorView.java, Game.java, +3 more
+# selection: the whole suite - the simulation: Alerts.java, FirstGoal.java, FirstHour.java
 # nightly: 2026-12-15 03:03 0.9.338 5e9310975 4,000 months: OK in 536 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 1 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-15-5e9310975-HbtvJsF7
-# suite: 313 harnesses run in 2082s: 301 passed, 12 failed
-# cost: on box: month 13.68 yardsticks (main 13.61, +0.5%), +1.8% at matched load (main scaled to 13.43, the yardstick 6.26 ms against 6.52), 85.6 ms (main 88.7, -3.5%), at 3381568 people, 25 sectors, 558 home-market rows; 309 harnesses, 27.8 s a harness (main 28.0, -0.7%), 8581 s summed, 2082 s wall
+# suite: 313 harnesses run in 2175s: 301 passed, 12 failed
+# cost: on box: month 13.87 yardsticks (main 13.68, +1.4%), -2.9% at matched load (main scaled to 14.28, the yardstick 7.16 ms against 6.26), 99.3 ms (main 85.6, +16.0%), at 3381568 people, 25 sectors, 558 home-market rows; 309 harnesses, 27.9 s a harness (main 27.8, +0.4%), 8613 s summed, 2175 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED

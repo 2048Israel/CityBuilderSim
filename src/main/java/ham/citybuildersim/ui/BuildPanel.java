@@ -1,5 +1,6 @@
 package ham.citybuildersim.ui;
 
+import ham.citybuildersim.Alerts;
 import ham.citybuildersim.BuildAdvice;
 import ham.citybuildersim.BuildCard;
 import ham.citybuildersim.BuildingsTemplate;
@@ -79,6 +80,7 @@ final class BuildPanel {
 
     private final UserInterface ui;
     private final BuildScreen build;
+    private final BuildAdvice.Category infrastructure = BuildAdvice.category(BuildAdvice.ROADS);
 
     BuildPanel(UserInterface ui, BuildScreen build) {
         this.ui = ui;
@@ -197,7 +199,7 @@ final class BuildPanel {
     static final String CATEGORY = "build.category", TILE = "build.tile", MEASURE = "build.measure", FAMILY = "build.family";
 
     /** The two sets' labels. */
-    static final String CITYS_JOB = "THE CITY'S JOB", MARKETS = "THE MARKET'S";
+    static final String CITYS_JOB = "PUBLIC SERVICES", MARKETS = "PRIVATE INVESTMENT";
 
     private Region categories(String current, List<CityNeeds.Need> needs, boolean narrow) {
         // R5: the buildings that show NEW, once for the sets (none in a city founded the default way): a category holding one carries a dot.
@@ -214,10 +216,10 @@ final class BuildPanel {
         Label market = Kept.label(MARKETS);
         market.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.BUSINESS));
         market.setMinWidth(Region.USE_PREF_SIZE);
-        Label may = Kept.label("· you may add");
+        Label may = Kept.label("· You can also build.");
         may.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         may.setMinWidth(Region.USE_PREF_SIZE);
-        whose(job, "Nobody builds these but the city.");
+        whose(job, "Only the city builds public services.");
         whose(market, INVESTORS_BUILD);
         whose(may, INVESTORS_BUILD);
         Region gap = Kept.region();
@@ -241,8 +243,8 @@ final class BuildPanel {
     }
 
     /** What building one of a market's kinds is, for the city: under its set's label. */
-    static final String INVESTORS_BUILD = "Investors put these up whenever they pay. Building one yourself spends the city's cash and land"
-            + " on a business someone else runs and keeps the earnings from. Worth it when investors are too broke, too cautious or short of land.";
+    static final String INVESTORS_BUILD = "Investors build when they expect a profit. If you build instead, the city pays and provides land. "
+            + "The business keeps the earnings.";
 
     private static void whose(Label set, String words) {
         javafx.scene.control.Tooltip tip = Kept.tip(set, words, 300);
@@ -282,9 +284,9 @@ final class BuildPanel {
         Kept.give(b.onMouseExitedProperty(), e -> b.setStyle(rest + edge + ";"));
         b.getProperties().put(CATEGORY, name);
         b.setAccessibleText(name);
-        Kept.tip(b, name + (market ? "\nInvestors build these themselves; you may add to them."
-                : worst == null ? "\nNobody builds these but the city. Nothing near its line."
-                : "\nNobody builds these but the city. " + worst.label() + ": " + worst.reading())
+        Kept.tip(b, name + (market ? "\nInvestors and the city can both build these."
+                : worst == null ? "\nOnly the city builds public services. No current warnings."
+                : "\nOnly the city builds public services. " + worst.label() + " · " + Alerts.needLine(worst))
                 + (fresh.isEmpty() ? "" : BuildScreen.newWords(fresh)), 250);
         Kept.give(b.onMouseClickedProperty(), e -> build.openCategory(name));
         return b;
@@ -311,10 +313,14 @@ final class BuildPanel {
         seg.setAlignment(Pos.CENTER_LEFT);
         seg.setStyle("-fx-background-color: " + Palette.PINNED + "; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: " + Palette.EDGE + ";");
         for (BuildTiles.Show s : SHOWS) {
-            seg.getChildren().add(Kept.scope(s, () -> segment(s.label(), whole.count(s, own), s == show, () -> {
-                show = s;
-                build.again();
-            })));
+            seg.getChildren().add(Kept.scope(s, () -> {
+                Label option = segment(s.label(c), whole.count(s, own), s == show, () -> {
+                    show = s;
+                    build.again();
+                });
+                if (s == BuildTiles.Show.STAFF) Kept.tip(option, BuildTiles.staffTip(c), 300);
+                return option;
+            }));
         }
         HBox row = Kept.row(6, seg);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -324,7 +330,7 @@ final class BuildPanel {
                     mine = !mine;
                     build.again();
                 });
-                Kept.tip(l, "Only the kinds the city has ordered some of", 300);
+                Kept.tip(l, "Show types with city orders under construction.", 300);
                 return l;
             }));
         }
@@ -344,7 +350,7 @@ final class BuildPanel {
             l.setMinWidth(Region.USE_PREF_SIZE);
             l.setStyle(Palette.words(Palette.SIZE_LABEL, by == BuildTiles.Sort.ORDER ? Palette.TEXT_LABEL : Palette.TEXT_HEAD)
                     + " -fx-padding: 4 8 4 8; -fx-cursor: hand; -fx-background-radius: 5; -fx-background-color: " + Palette.CONTROL + ";");
-            Kept.tip(l, "Order the tiles by the game's order, their price in months of what they add, what the city is shortest of, or how many stand", 400);
+            Kept.tip(l, "Sort by default order, price, shortfall or building count. Price compares cost per unit or months of value added.", 400);
             Kept.give(l.onMouseClickedProperty(), e -> Pieces.openPopover(l, sorts(by)));
             return l;
         }));
@@ -384,14 +390,14 @@ final class BuildPanel {
         key.setAlignment(Pos.CENTER_LEFT);
         key.setPrefWrapLength(INNER);
         boolean market = !c.cityBuilds();
-        key.getChildren().add(Kept.scope("ours", () -> market ? keyed(plus("n", Palette.BUILDING), "ordered by the city") : keyed(pill("n", Palette.BUILDING, true), "the city's")));
+        key.getChildren().add(Kept.scope("ours", () -> market ? keyed(plus("n", Palette.BUILDING), "City orders") : keyed(pill("n", Palette.BUILDING, true), "Public")));
         if (market) {
-            key.getChildren().addAll(Kept.scope("theirs", () -> keyed(pill("n", Palette.BUSINESS, true), "the market's")),
-                    Kept.scope("loses", () -> keyed(mark(TRIANGLE, Palette.WARN, 10, 9), "its owner would lose")));
+            key.getChildren().addAll(Kept.scope("theirs", () -> keyed(pill("n", Palette.BUSINESS, true), "Private")),
+                    Kept.scope("loses", () -> keyed(mark(TRIANGLE, Palette.WARN, 10, 9), "No expected profit")));
         }
-        key.getChildren().addAll(Kept.scope("best", () -> keyed(mark(STAR, Palette.GOOD, 11, 11), "most per " + Money.sign() + (market ? " of those that pay" : ""))),
+        key.getChildren().addAll(Kept.scope("best", () -> keyed(mark(STAR, Palette.GOOD, 11, 11), "Best value per " + Money.sign() + (market ? " (profitable only)" : ""))),
                 Kept.scope("none", () -> {
-                    Label l = Kept.label("dashed: none");
+                    Label l = Kept.label("Dashed · None built");
                     l.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
                     return l;
                 }));
@@ -433,7 +439,7 @@ final class BuildPanel {
 
     /** What a page says with every tile filtered out (BuildTiles.noneShown()): the city's own is a market page's filter, the search the catalogue's. */
     Label noneShown(BuildAdvice.Category c, boolean narrow) {
-        Label none = Kept.label(BuildTiles.noneShown(show, mine && !c.cityBuilds(), narrow ? "" : find));
+        Label none = Kept.label(BuildTiles.noneShown(show, mine && !c.cityBuilds(), narrow ? "" : find, c));
         none.setWrapText(true);
         none.setMinHeight(Region.USE_PREF_SIZE);
         none.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_MUTED) + " -fx-padding: 20 0 20 0;");
@@ -455,7 +461,7 @@ final class BuildPanel {
         Label name = Kept.label(f.label());
         name.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
         name.setMinWidth(Region.USE_PREF_SIZE);
-        Label of = Kept.label(counted(fold.clusters().size(), "group") + " · " + counted(fold.kinds(), "kind"));
+        Label of = Kept.label(counted(fold.clusters().size(), "group") + " · " + counted(fold.kinds(), "type"));
         of.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         of.setMinWidth(Region.USE_PREF_SIZE);
         Label caret = Kept.label(open ? "▾" : "▸");
@@ -607,16 +613,16 @@ final class BuildPanel {
         String made = BuildScreen.shortOrWhole(s.made()), used = BuildScreen.shortOrWhole(s.used());
         if (s.good() != null) {
             String what = BuildCard.goodWords(s.good());
-            if (s.used() < .5) return s.made() < .5 ? "none made, none used" : made + what + " made, none used";
-            return s.isShort() ? made + " made of " + used + what + " used" : made + " made, " + used + what + " used";
+            if (s.used() < .5) return s.made() < .5 ? "Capacity 0 · Demand 0" : "Capacity " + made + what + " · Demand 0";
+            return "Capacity " + made + " · Demand " + used + what;
         }
         switch (n.kind()) {
-            case RAIL:   return "carries " + made + " of " + used + " t traded";
-            case SHOPS:  return "serve " + made + " of " + used + " people";
-            case LUXURY: return "serve " + made + " of " + used + " customers";
-            case MEALS:  return "cook " + made + " of " + used + " meals wanted";
-            case PUMP:   return "sell " + made + " of " + used + " L bought";
-            default:     return "room for " + made + " of " + used + " trucks";
+            case RAIL:   return "Rail capacity " + made + " · Trade " + used + " t";
+            case SHOPS:  return "Capacity " + made + " · Population " + used;
+            case LUXURY: return "Capacity " + made + " · Demand " + used + " customers";
+            case MEALS:  return "Capacity " + made + " · Demand " + used + " meals";
+            case PUMP:   return "Capacity " + made + " · Purchases " + used + " L";
+            default:     return "Depot spaces " + made + " · Trucks " + used;
         }
     }
 
@@ -640,7 +646,7 @@ final class BuildPanel {
         line.setAlignment(Pos.CENTER_LEFT);
         VBox head = Kept.column(2, top, line);
         head.setStyle("-fx-cursor: hand;");
-        Kept.tip(head, m.label() + ": " + build.measureSubtitle(m) + (w.need() != null ? "\nNEEDS YOU: " + w.need().label().toLowerCase() + " · " + w.need().reading() : "")
+        Kept.tip(head, m.label() + ": " + build.measureSubtitle(m) + (w.need() != null ? "\nNeeds · " + w.need().label() + " · " + Alerts.needLine(w.need()) : "")
                 + "\n" + build.scarceOf(k), 400);
         Kept.give(head.onMouseClickedProperty(), e -> {
             build.measurePicked.put(c.name(), m);
@@ -653,8 +659,8 @@ final class BuildPanel {
     /** The way to the why of a ring's reading. */
     Label whyDoor(BuildAdvice.Measure m) {
         Label why = Pieces.door("why", Palette.PEOPLE, () -> build.why(m));
-        Kept.tip(why, BuildAdvice.roadKind(m) ? "What is on the road: Infrastructure" : m.kind() == BuildAdvice.Kind.TRANSIT ? "Who rides: Infrastructure"
-                : "The Services page behind this reading", 300);
+        Kept.tip(why, BuildAdvice.roadKind(m) ? "View traffic in Infrastructure." : m.kind() == BuildAdvice.Kind.TRANSIT ? "View ridership in Infrastructure."
+                : "View details in Services.", 300);
         return why;
     }
 
@@ -784,20 +790,25 @@ final class BuildPanel {
         });
     }
 
+    static String bestWords(BuildTiles.Tile t) {
+        return "★ Best value per " + Money.sign() + (t.citys() ? " in this group." : " among profitable options in this group.");
+    }
+
     /** What a tile says to the pointer: its name, what stands and is on site, and its marks in words. */
     String tipWords(BuildTiles.Tile t) {
         StringBuilder s = new StringBuilder(t.name());
         s.append('\n').append(countWords(t));
-        if (t.loses()) s.append("\n▲ Its owner would lose on it.");
-        if (t.best()) s.append("\n★ The most per ").append(Money.sign()).append(" of its group").append(t.citys() ? "." : ", of those that pay.");
-        if (t.needed()) s.append("\nThe city is short of what it makes.");
-        if (!t.staffed()) s.append("\nThe city cannot staff one now.");
+        if (t.loses()) s.append(t.investors().estimate() < 0 ? "\n▲ The owner expects a loss." : "\n▲ The owner expects to break even.");
+        if (t.best()) s.append("\n").append(bestWords(t));
+        if (t.needed()) s.append("\nListed under Needed now.");
+        if (infrastructure.holds(t.template())) s.append('\n').append(t.infrastructureTest());
+        else if (!t.staffed()) s.append(t.figures().kind() == BuildCard.Kind.CITY ? "\nExpected output is below capacity." : "\nThe forecast includes arrivals and still shows a staff shortage.");
         return s.toString();
     }
 
     /** "9 standing, the market's · 2 on site, 1 yours". */
     static String countWords(BuildTiles.Tile t) {
-        String s = t.none() ? "None standing" : formatter.format(t.figures().owned()) + " standing, " + (t.citys() ? "the city's" : "the market's");
+        String s = t.none() ? "None built" : (t.citys() ? "Public · " : "Private · ") + formatter.format(t.figures().owned());
         return t.onSite().all() > 0 ? s + " · " + siteWords(t) : s;
     }
 
@@ -805,7 +816,7 @@ final class BuildPanel {
     static String siteWords(BuildTiles.Tile t) {
         BuildCard.OnSite site = t.onSite();
         String n = formatter.format(site.all()) + " on site";
-        return t.citys() || site.citys() == 0 ? n : site.markets() == 0 ? n + ", yours" : n + ", " + formatter.format(site.citys()) + " yours";
+        return t.citys() || site.citys() == 0 ? n : site.markets() == 0 ? n + " · City orders" : n + " · City orders " + formatter.format(site.citys());
     }
 
     /** A tile clicked: its building's card at the foot, and its group's measure the order bar's. */

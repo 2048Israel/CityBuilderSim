@@ -1,4 +1,4 @@
-# RunWorksCheck.java - 1,310 lines · 40 methods · 8 constants · harnesses
+# RunWorksCheck.java - 1,311 lines · 40 methods · 8 constants · harnesses
 
 `ham/citybuildersim/RunWorksCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -80,7 +80,7 @@
 | 889 | 10. BUILDERS' WORK IN THE BOOKS |
 | 987 | 11. A FLAT CITY TO THE BIT |
 | 1045 | 12. THE SCREEN'S WORDS |
-| 1106 | 13. ON THE MAP, AND 14. THE STREETS' RULE (slice C; spec-earth2-terrain 4.3: "a run on very steep ground is drawn as a |
+| 1107 | 13. ON THE MAP, AND 14. THE STREETS' RULE (slice C; spec-earth2-terrain 4.3: "a run on very steep ground is drawn as a |
 
 ## Constants
 
@@ -92,8 +92,8 @@
 | 122 | `RunWorksCheck.HOUSE` | `"House", HIGHWAY = "Elevated Highway", SPUR = "Rail Spur", LINE = "Freight Line"` |  |
 | 652 | `RunWorksCheck.BUSINESS_CASH` | `4e6` | The cash a business is given to pay a run's order from by fiat, thousands: the Freight Line's price and more, in a figure small enough for the sectors' statements to be exact to the cent. |
 | 894 | `RunWorksCheck.HIGHWAY_DEPOTS` | `20, FREIGHT_DEPOTS = 100` | The depots a fixture's builders are given for 10: enough that a few highways (a Freight Line) take them some years, not centuries. |
-| 1111 | `RunWorksCheck.T` | `TilePainter.TILE` |  |
-| 1114 | `RunWorksCheck.HY` | `6, HX0 = 8, TX = 4, BARE = 20` | The fixture's rows and columns: the highway along row HY from column HX0, the track down column TX, and row BARE with no run. |
+| 1112 | `RunWorksCheck.T` | `TilePainter.TILE` |  |
+| 1115 | `RunWorksCheck.HY` | `6, HX0 = 8, TX = 4, BARE = 20` | The fixture's rows and columns: the highway along row HY from column HX0, the track down column TX, and row BARE with no run. |
 
 ## Fields (state)
 
@@ -108,7 +108,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 69 | 1242 | **type** `public class RunWorksCheck` | Highways and rail on the slopes (ET4, slices A and B; docs/studies/spec-earth2-terrain.md 4.3, decision D10): a highway's or a railway line's ground comes from every class of ground in the city's proportions, not from... |
+| 69 | 1243 | **type** `public class RunWorksCheck` | Highways and rail on the slopes (ET4, slices A and B; docs/studies/spec-earth2-terrain.md 4.3, decision D10): a highway's or a railway line's ground comes from every class of ground in the city's proportions, not from... |
 | 75 | 4 | `static void check(String label, boolean ok)` |  |
 | 80 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 85 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
@@ -204,24 +204,24 @@
 |---:|---:|---|---|
 | 991 | 53 | `static void aFlatCityPaysNoWorks()` |  |
 
-### 12. THE SCREEN'S WORDS (lines 1045-1105)
+### 12. THE SCREEN'S WORDS (lines 1045-1106)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1050 | 10 | `static String worksWords(Game.BuildQuote q)` | BuildScreen.worksWords(), a package-private static of the build screen, read through reflection: it must not need a toolkit. |
-| 1061 | 44 | `static void theScreensWords()` |  |
+| 1061 | 45 | `static void theScreensWords()` |  |
 
-### 13. ON THE MAP, AND 14. THE STREETS' RULE (slice C; spec-earth2-terrain 4.3: "a run on very steep ground is drawn as a (lines 1106-1310)
+### 13. ON THE MAP, AND 14. THE STREETS' RULE (slice C; spec-earth2-terrain 4.3: "a run on very steep ground is drawn as a (lines 1107-1311)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1117 | 3 | `static byte band(int k)` | A fixture's relief at k along an axis: flat to 9, steep 10 to 15, very steep 16 to 23, flat from 24. |
-| 1122 | 8 | `public static TilePainter.Input mapTile()` | One owned tile of dry grass: relief in bands along x (and, down the track's column, along y), an east-west highway on row HY and a north-south track on column TX. |
-| 1131 | 5 | `static TilePainter.Painted paintTile(TilePainter.Input in)` |  |
-| 1137 | 5 | `static int[] rasterAt(TilePainter.Input in, TilePainter.Painted p, int px)` |  |
-| 1144 | 3 | `static int pixel(int[] img, int px, int plotX, int plotY, int dx, int dy)` | One pixel of plot (plotX, plotY), local (dx, dy), at px pixels a plot. |
-| 1149 | 5 | `static int portals(int[] img, int px, int plotX, int plotY)` | How many pixels of plot (plotX, plotY) are TUNNEL_PORTAL. |
-| 1156 | 5 | `static int portals(int[] img)` | How many pixels of the whole image are TUNNEL_PORTAL. |
-| 1162 | 113 | `static void onTheMap()` |  |
-| 1276 | 34 | `static void theStreetsRuleDidNotMove()` |  |
+| 1118 | 3 | `static byte band(int k)` | A fixture's relief at k along an axis: flat to 9, steep 10 to 15, very steep 16 to 23, flat from 24. |
+| 1123 | 8 | `public static TilePainter.Input mapTile()` | One owned tile of dry grass: relief in bands along x (and, down the track's column, along y), an east-west highway on row HY and a north-south track on column TX. |
+| 1132 | 5 | `static TilePainter.Painted paintTile(TilePainter.Input in)` |  |
+| 1138 | 5 | `static int[] rasterAt(TilePainter.Input in, TilePainter.Painted p, int px)` |  |
+| 1145 | 3 | `static int pixel(int[] img, int px, int plotX, int plotY, int dx, int dy)` | One pixel of plot (plotX, plotY), local (dx, dy), at px pixels a plot. |
+| 1150 | 5 | `static int portals(int[] img, int px, int plotX, int plotY)` | How many pixels of plot (plotX, plotY) are TUNNEL_PORTAL. |
+| 1157 | 5 | `static int portals(int[] img)` | How many pixels of the whole image are TUNNEL_PORTAL. |
+| 1163 | 113 | `static void onTheMap()` |  |
+| 1277 | 34 | `static void theStreetsRuleDidNotMove()` |  |
 
