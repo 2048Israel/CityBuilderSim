@@ -1,4 +1,4 @@
-# HouseholdFlow.java - 162 lines · 8 methods · 6 constants · model
+# HouseholdFlow.java - 165 lines · 8 methods · 6 constants · model
 
 `ham/citybuildersim/HouseholdFlow.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -22,7 +22,7 @@
 
 **Uses:** [Sankey](Sankey.md) (34), [HouseholdAccounts](HouseholdAccounts.md) (10), [FamilyStructure](FamilyStructure.md) (3), [PayTier](PayTier.md) (3), [FamilyModel](FamilyModel.md) (2), [Statement](Statement.md) (2), [AdultStage](AdultStage.md) (1)
 
-**Used by (9):** [GroceryCheck](GroceryCheck.md), [HomePowerCheck](HomePowerCheck.md), [HouseholdAccounts](HouseholdAccounts.md), [HouseholdCheck](HouseholdCheck.md), [KeptCheck](KeptCheck.md), [OutsideCheck](OutsideCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [SankeyCheck](SankeyCheck.md)
+**Used by (11):** [GroceryCheck](GroceryCheck.md), [HomePowerCheck](HomePowerCheck.md), [HouseholdAccounts](HouseholdAccounts.md), [HouseholdCheck](HouseholdCheck.md), [KeptCheck](KeptCheck.md), [OutsideCheck](OutsideCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [ReadPathCheck](ReadPathCheck.md), [SankeyCheck](SankeyCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Constants
 
@@ -39,13 +39,13 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 24 | 139 | **type** `public final class HouseholdFlow` | A household's month as a Sankey (UX20, docs/queue/UX20.md 8, study UX19A mockup 13): the wages, the EI of an adult out of work at its table (HF1) and a pension where the household has one, into the tax and the take-ho... |
+| 24 | 142 | **type** `public final class HouseholdFlow` | A household's month as a Sankey (UX20, docs/queue/UX20.md 8, study UX19A mockup 13): the wages, the EI of an adult out of work at its table (HF1) and a pension where the household has one, into the tax and the take-ho... |
 | 25 | 1 | `private HouseholdFlow()` |  |
 | 53 | 3 | `public static Sankey of(HouseholdAccounts hh, FamilyModel families, FamilyStructure shape, PayTier tier)` | One household of a shape at a tier (the two stages together). |
 | 58 | 5 | `public static Sankey of(HouseholdAccounts hh, FamilyModel families, FamilyStructure shape, PayTier tier, AdultStage stage)` | The chosen stage's paid voucher is a source of its own. |
 | 65 | 3 | `public static Sankey ofTier(HouseholdAccounts hh, int row)` | The whole tier, including its own share of the sale and the board paid between households. |
 | 70 | 40 | `public static Sankey of(HouseholdAccounts.Statement s, FamilyStructure shape, PayTier tier)` | The complete flow, including for a ledger that budgets against a full basket. |
-| 115 | 26 | `public static Sankey month(Sankey detail)` | The month (HHS2), from the same bands as the full breakdown. |
-| 142 | 13 | `private static void parts(Sankey.Builder b, double fuel, double fares, double care, double bank, double interest, double homeFu...` |  |
-| 157 | 5 | `public static double left(Sankey s)` | The left over as the flow draws it: the closing band's figure, below nothing where the month was short; statementFor()'s left() within a cent. |
+| 115 | 29 | `public static Sankey month(Sankey detail)` | The month (HHS2), from the same bands as the full breakdown. |
+| 145 | 13 | `private static void parts(Sankey.Builder b, double fuel, double fares, double care, double bank, double interest, double homeFu...` |  |
+| 160 | 5 | `public static double left(Sankey s)` | The left over as the flow draws it: the closing band's figure, below nothing where the month was short; statementFor()'s left() within a cent. |
 

@@ -115,8 +115,11 @@ public final class HouseholdFlow {
     public static Sankey month(Sankey detail) {
         Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY);
         boolean shortMonth = detail.node(SHORT) != null;
+        // A legacy ledger and an outside household supply net cash. Only a gross wage
+        // band puts pay deductions on the uses side of the compact flow.
+        String basis = detail.out(WAGES) > 0 ? "Pay before tax and other receipts" : "Net income and other receipts";
         b.node(TAKE_HOME, shortMonth ? COST_WORDS : "Comes in", 1, "TEXT_LABEL", Sankey.Icon.HOUSEHOLDS,
-                null, false, shortMonth ? "including the shortfall" : "before tax, including food help");
+                null, false, shortMonth ? basis + " plus the shortfall" : basis);
         for (Sankey.Node n : detail.nodes()) {
             if (n.column() != 0 || n.closing()) continue;
             b.node(n);

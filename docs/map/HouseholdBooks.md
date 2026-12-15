@@ -16,9 +16,9 @@
 > 
 > Money is the model's, thousands a household. Pure: it reads the city and changes nothing.
 
-**Uses:** [Household](Household.md) (16), [HouseholdBalance](HouseholdBalance.md) (7), [HouseholdAccounts](HouseholdAccounts.md) (4), [Statement](Statement.md) (2), [FamilyModel](FamilyModel.md) (1), [PayTier](PayTier.md) (1)
+**Uses:** [Household](Household.md) (16), [HouseholdBalance](HouseholdBalance.md) (7), [HouseholdAccounts](HouseholdAccounts.md) (4), [Statement](Statement.md) (2), [FamilyModel](FamilyModel.md) (1), [PayTier](PayTier.md) (1), [HouseholdJournal](HouseholdJournal.md) (1)
 
-**Used by (5):** [GroceryCheck](GroceryCheck.md), [HouseholdCheck](HouseholdCheck.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md)
+**Used by (8):** [GroceryCheck](GroceryCheck.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdJournal](HouseholdJournal.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Constants
 

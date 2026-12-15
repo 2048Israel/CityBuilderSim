@@ -161,6 +161,56 @@ public class HouseholdAccounts {
 
     void setStatementLedgers(HouseholdBalance balance) { ledgers = balance; }
 
+    // Only the display reads the reopened journal. The simulation keeps its own working fields.
+    private HouseholdJournal reopened;
+    private boolean missingDetail;
+
+    public boolean hasDetail() { return !missingDetail; }
+
+    public HouseholdJournal.Activity activity(Household c) {
+        if (missingDetail) return null;
+        return reopened == null ? HouseholdJournal.Activity.of(c) : reopened.cells().get(c.key());
+    }
+
+    public HouseholdJournal.City cityBooks() {
+        return reopened == null ? HouseholdJournal.City.of(this) : reopened.city();
+    }
+
+    public HouseholdJournal.Transfers transfers(FamilyModel families) {
+        if (missingDetail || ledgers == null) return null;
+        return reopened == null ? HouseholdJournal.Transfers.of(ledgers, families) : reopened.transfers();
+    }
+
+    private FeeParts charges(int row) {
+        if (reopened != null) return reopened.rows().get(row);
+        return new FeeParts(getRowHealthcare(row) + getRowTuition(row), getRowFares(row), getRowFuel(row),
+                getRowInterest(row), getRowAccountFees(row), getRowHomeFuel(row), getRowParking(row), getRowPower(row));
+    }
+
+    HouseholdJournal journal(FamilyModel families) {
+        if (missingDetail || ledgers == null) return null;
+        if (reopened != null) return reopened;
+        var cells = new java.util.LinkedHashMap<String, HouseholdJournal.Activity>();
+        for (Household c : ledgers.cells()) cells.put(c.key(), activity(c));
+        var rows = new java.util.ArrayList<FeeParts>();
+        for (int r = 0; r < ROWS; r++) rows.add(charges(r));
+        return new HouseholdJournal(cells, rows, cityBooks(), transfers(families));
+    }
+
+    void restoreJournal(HouseholdJournal saved) {
+        reopened = saved;
+        missingDetail = saved == null;
+        for (Household c : ledgers.cells()) {
+            HouseholdJournal.Activity entry = activity(c);
+            c.allocation = entry == null ? null : entry.allocation();
+        }
+    }
+
+    private void beginStatement() {
+        reopened = null;
+        missingDetail = false;
+    }
+
     /** What the treasury paid toward the households' groceries at the sale these books settle. */
     public double getFoodAssistance() { return foodAssistance; }
 
@@ -745,7 +795,7 @@ public class HouseholdAccounts {
                              double[] peoplePerRow, double[] housePerRow,
                              double[] spendShare, double[] interestPerRow,
                              double[] doorsPerRow) {
-
+        beginStatement();
         java.util.Arrays.fill(rowWages, 0);
         java.util.Arrays.fill(rowTax, 0);
         java.util.Arrays.fill(rowRent, 0);
@@ -1308,11 +1358,11 @@ public class HouseholdAccounts {
                 : new IncomeParts(0, row == UNEMPLOYED || row == STUDENTS ? cash : 0, row == RETIRED ? cash : 0);
         double other = row > RETIRED && row != UNEMPLOYED && row != STUDENTS ? cash : 0;
         // Game hands the sum of these five charges to advanceMonth. All five have the same head weight.
-        double care = getRowHealthcare(row) + getRowTuition(row);
-        double shared = care + rowFares[row] + rowFuel[row] + rowHomeFuel[row];
+        FeeParts parts = charges(row);
+        double shared = parts.careAndSchool() + parts.fares() + parts.fuel() + parts.homeFuel();
         double share = shared > 0 ? l.sharedFees / shared : 0;
-        FeeParts fees = new FeeParts(care * share, rowFares[row] * share, rowFuel[row] * share, l.interest,
-                l.account, rowHomeFuel[row] * share, l.parking, l.power);
+        FeeParts fees = new FeeParts(parts.careAndSchool() * share, parts.fares() * share, parts.fuel() * share, l.interest,
+                l.account, parts.homeFuel() * share, l.parking, l.power);
         return new Statement(l.homes, people, receipts(in, row, other, l), paid, l.fixed, l.rent, l.paid,
                 fees, l.payments, l.ownership, shopping, tier ? Basis.TIER : Basis.HOUSEHOLD);
     }
@@ -1344,8 +1394,7 @@ public class HouseholdAccounts {
         // Project only where there are no settled households, just as for an unoccupied shape.
         IncomeParts pay = new IncomeParts(getRowWages(row), getRowBenefits(row), getRowPensions(row));
         double rent = getRowRent(row) + ledger.paid;
-        FeeParts fees = new FeeParts(getRowHealthcare(row) + getRowTuition(row), getRowFares(row), getRowFuel(row),
-                getRowInterest(row), getRowAccountFees(row), getRowHomeFuel(row), getRowParking(row), getRowPower(row));
+        FeeParts fees = charges(row);
         return new Statement(getRowHouseholds(row), getRowPeople(row), receipts(pay, row, 0, ledger),
                 deductions(row, 1), rent + fees.total(), rent, ledger.paid, fees, 0, 0, getRowShopping(row), Basis.TIER);
     }
@@ -1412,7 +1461,7 @@ public class HouseholdAccounts {
         double people = shape.size();
         int t = tier.ordinal();
         double homes = rowHouseholds[t];
-        double homeFuel = rowHomeFuel[t] > 0 ? rowHomeFuelPerDoor(t) : 0;
+        double homeFuel = rowDoors[t] > 0 ? charges(t).homeFuel() / rowDoors[t] : 0;
         double parking = rowHouseholds[t] > 0 ? typedParking.applyAsDouble(t) / rowHouseholds[t] : 0;
         double power = rowHouseholds[t] > 0 ? getRowPower(t) / rowHouseholds[t] : 0;
         return new FeeParts(people * careAndSchoolPerHead(), people * rowFaresPerHead(t), people * rowFuelPerHead(t),
@@ -1608,7 +1657,7 @@ public class HouseholdAccounts {
         }
         // Imported, until the load re-tells the month (0.7.62): see fuelImports.
         fuelImports = fuel;
-        // ...and the homes' lamp oil and coal are not saved (R0c): nothing sets them in a played city yet.
+        // The working fields restart empty. HouseholdJournal keeps the closing split for the books.
         homeFuel = 0;
         homeFuelImports = 0;
         java.util.Arrays.fill(rowHomeFuel, 0);
@@ -1721,6 +1770,7 @@ public class HouseholdAccounts {
     }
 
     public void reset() {
+        beginStatement();
         wages = 0;
         wageTax = 0;
         rent = 0;
@@ -1776,6 +1826,7 @@ public class HouseholdAccounts {
 
     /** The households' income statement, in the new unit. Headcounts and the shares who paid do not move. */
     public void redenominate(double scale) {
+        if (reopened != null) reopened = reopened.scaled(scale);
         wages *= scale;  wageTax *= scale;  rent *= scale;  shopping *= scale;
         contributions *= scale;  pensions *= scale;
         eiPremiums *= scale;  eiBenefits *= scale;  studentGrants *= scale;

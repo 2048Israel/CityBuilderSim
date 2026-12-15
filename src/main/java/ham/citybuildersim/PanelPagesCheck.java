@@ -3869,12 +3869,12 @@ public class PanelPagesCheck {
         // THE CITY'S MONTH: the model's figures, the net first, the lines of nothing named once.
         List<PanelBench.MonthFact> facts = b.monthLines();
         double[] want = {hh.getWages(), -hh.getWageTax(), -hh.getContributions(), hh.getPensions(), -hh.getEiPremiums(), -hh.getHealthPremiums(), hh.getEiBenefits(),
-            hh.getStudentGrants(), hh.getDisposableIncome(), -hh.getRent(), -hh.getHealthcare(), -hh.getTuition(), -hh.getFares(), -hh.getFuel(), -hh.getInterest(),
-            -hh.getAccountFees(), -hh.getShopping(), hh.getNetSaving()};
+            hh.getStudentGrants(), hh.getDisposableIncome(), -hh.getRent(), -hh.getHealthcare(), -hh.getTuition(), -hh.getFares(), -hh.getFuel(), -hh.getHomeFuel(),
+            -hh.getPower(), -hh.getInterest(), -hh.getAccountFees(), -hh.getShopping(), hh.getFoodAssistance(), hh.getNetSaving()};
         boolean model = facts.size() == want.length;
         for (int i = 0; model && i < want.length; i++) {
             double dollars = Money.toDollars(want[i]);
-            model &= Math.abs(facts.get(i).dollars() - dollars) <= 1e-6 * Math.max(1, Math.abs(dollars)) && facts.get(i).total() == (i == 8 || i == 17);
+            model &= Math.abs(facts.get(i).dollars() - dollars) <= 1e-6 * Math.max(1, Math.abs(dollars)) && facts.get(i).total() == (i == 8 || i == want.length - 1);
         }
         check(form + ": the city's month has the model's " + want.length + " lines, wages to saved, with take-home and saved the totals", model, facts.toString());
         List<String> month = b.wordsBetween("THE CITY'S MONTH", "WHAT THEY HAVE PUT BY");

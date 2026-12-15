@@ -342,7 +342,7 @@
 | 3162 | `private java.util.Map<String, String> lastInvestment` | THE INVESTORS' LAST WORD ON EACH SECTOR (0.7.102, Jerus's A22): what the month's investment pass decided for it and why - "Built 2 ...", "Holding: ...", a refusal - as Game.getLastInvestment() reads it, the Sectors sc... |
 | 3179 | `private java.util.Map<String, Double> subsidyPaid` | What each protected sector was paid last month. |
 | 3190 | `private double[] householdStatement` | The residents' month: twelve scalars and eleven per-tier arrays. |
-| 3195 | `private java.util.Map<String, Household.Allocation> householdAllocations` | HHS2. |
+| 3195 | `private HouseholdJournal householdJournal` | Older saves have the household totals but no transaction journal. |
 
 ## Methods, in file order, under their sections
 
@@ -892,8 +892,8 @@
 | 3181 | 1 | `public java.util.Map<String, Double> getSubsidyPaid()` |  |
 | 3191 | 1 | `public void setHouseholdStatement(double[] v)` |  |
 | 3192 | 1 | `public double[] getHouseholdStatement()` |  |
-| 3196 | 1 | `public void setHouseholdAllocations(java.util.Map<String, Household.Allocation> v)` |  |
-| 3197 | 1 | `public java.util.Map<String, Household.Allocation> getHouseholdAllocations()` |  |
+| 3196 | 1 | `public void setHouseholdJournal(HouseholdJournal value)` |  |
+| 3197 | 1 | `public HouseholdJournal getHouseholdJournal()` |  |
 | 3199 | 4 | `public void setBuilds(java.util.List<BuildLog.Entry> entries)` |  |
 | 3203 | 1 | `public java.util.List<BuildLog.Entry> getBuilds()` |  |
 | 3205 | 3 | `public void setWriteOffTotals(java.util.Map<String, Double> totals)` |  |
