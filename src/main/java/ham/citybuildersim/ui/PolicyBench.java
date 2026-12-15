@@ -1,6 +1,7 @@
 package ham.citybuildersim.ui;
 
 import ham.citybuildersim.ChartModel;
+import ham.citybuildersim.FloorView;
 import ham.citybuildersim.Game;
 
 import java.util.ArrayList;
@@ -1119,11 +1120,165 @@ public final class PolicyBench {
     /** Whether the page reached by these names is an old door's, drawn wide (PolicyScreen.oldDoorPage). */
     public static boolean oldDoorPage(String area, String page) { return PolicyScreen.oldDoorPage(area, page); }
 
-    /** One mark of a line: its value, the colour it is drawn in, its name, and where it stands (the centre of its tick as laid out). */
-    public record MarkView(double at, String colour, String name, double x) { }
+    /**
+     * One mark of a line: its value, the colour it is drawn in, its name, and where it stands (the centre of its tick as laid out); its name's box as laid
+     * out (left, top, width, height), whether the name is drawn, and its tick's tooltip, which carries a name with no room (null: none). WGB1.
+     */
+    public record MarkView(double at, String colour, String name, double x, double left, double top, double width, double height, boolean shown, String tip) { }
+
+    /**
+     * The minimum wage's effect rows at a real floor `floor` in a city, as the card draws them (REV-WGB1): each row's label, its figure before and after as
+     * the row's own writer prints them, and whether it is drawn moved. Pure: no JavaFX.
+     */
+    public static List<String[]> floorRows(Game g, double floor) {
+        List<String[]> rows = new ArrayList<>();
+        for (Pieces.Effect e : PolicyScreen.floorEffects(g).apply(floor)) {
+            rows.add(new String[] {e.label(), e.fmt().apply(e.before()), e.fmt().apply(e.after()), String.valueOf(e.moved())});
+        }
+        return rows;
+    }
+
+    /** The floor card's caveat, as its (i) says it (PolicyScreen.FLOOR_CAVEAT). */
+    public static String floorCaveat() { return PolicyScreen.FLOOR_CAVEAT; }
+
+    /** The Wages page's floor figures as printed (PolicyScreen.FloorFigures, REV-WGB1): each names its date where the setting and next month's floor differ. */
+    public record FloorFigures(String floor, String floorCaption, String going, String goingCaption, String paidCaption, String averageHead, String dialHead,
+            String knob, String moves) { }
+
+    /** ...in a city with the floor dial at a real floor `floor` (the floor in force: nothing staged). Pure: no JavaFX. */
+    public static FloorFigures floorFigures(Game g, double floor) {
+        FloorView view = FloorView.of(g, floor);
+        PolicyScreen.FloorFigures f = PolicyScreen.floorFigures(view, floor != g.getLabourMarket().getMinimumWage(), g.getLabourMarket().getMinimumWage());
+        return new FloorFigures(f.floor(), f.floorCaption(), f.going(), f.goingCaption(), f.paidCaption(), f.averageHead(), f.dialHead(), f.knob(), f.moves());
+    }
+
+    /** Whether the page dates a floor set at `set` against `next` in today's money, in a city (PolicyScreen.datesDiffer(): money, shares and zones). */
+    public static boolean datesDiffer(Game g, double set, double next) {
+        return PolicyScreen.datesDiffer(FloorView.of(g, g.getLabourMarket().getMinimumWage()), set, next);
+    }
+
+    /**
+     * A line with these zones (each from its edge to the next, the last to `max`) and names, laid out alone at `width` (REV-WGB1): each zone's edges,
+     * whether its name is drawn, its width as written and its bar's tooltip. On the FX thread.
+     */
+    public static List<ZoneView> layZones(double min, double max, double[] edges, String[] names, double width) throws Exception {
+        return FollowBench.fx(() -> {
+            List<PolicyScreen.Line.Zone> zones = new ArrayList<>();
+            for (int i = 0; i < edges.length; i++) zones.add(new PolicyScreen.Line.Zone(edges[i], i + 1 < edges.length ? edges[i + 1] : max, Palette.CONTROL, names[i]));
+            PolicyScreen.Line line = new PolicyScreen.Line();
+            line.set(min, max, zones, List.of(), Double.NaN, "", false, width);
+            javafx.scene.layout.Pane root = new javafx.scene.layout.Pane(line);
+            new javafx.scene.Scene(root, width + 20, 200);
+            root.applyCss();
+            root.layout();
+            List<ZoneView> out = new ArrayList<>();
+            for (int i = 0; i < zones.size(); i++) {
+                double[] x = line.zoneX(i);
+                out.add(new ZoneView(zones.get(i).from(), zones.get(i).to(), zones.get(i).name(), x[0], x[1], line.zoneNameShown(i), line.zoneNameWidth(i), line.zoneTip(i)));
+            }
+            return out;
+        });
+    }
+
+    /** The name of the wage line's zone a figure in today's money stands in, in a city (PolicyScreen.wageZone(): FloorView's one boundary). */
+    public static String wageZone(Game g, double at) {
+        return PolicyScreen.wageZone(FloorView.of(g, g.getLabourMarket().getMinimumWage()), at);
+    }
+
+    /** The Wages page's knob on its wage line: where it stands, its words, and the name of the zone it stands in (REV-WGB1). */
+    public record KnobView(double at, String words, String zone) { }
+
+    /**
+     * The wage line's knob in a city with the floor dial at a real floor `floor` (the floor in force: nothing staged), as the page places it
+     * (PolicyScreen.wageKnob(), wageZones()): the floor the month will strike, never the raw setting. Pure: no JavaFX.
+     */
+    public static KnobView wageKnob(Game g, double floor) {
+        FloorView view = FloorView.of(g, floor);
+        double at = PolicyScreen.wageKnob(view, floor != g.getLabourMarket().getMinimumWage());
+        boolean moved = floor != g.getLabourMarket().getMinimumWage();
+        return new KnobView(at, PolicyScreen.wageKnobWords(view, moved), PolicyScreen.wageZone(view, at));
+    }
+
+    /** The room a line keeps between two names in a row, and the most rows of names it holds (PolicyScreen.LINE_NAME_GAP, LINE_ROWS). */
+    public static double lineNameGap() { return PolicyScreen.LINE_NAME_GAP; }
+    public static int lineRows() { return PolicyScreen.LINE_ROWS; }
+
+    /** Line i's marks as laid out. */
+    private static List<MarkView> marksOf(PolicyScreen.Line l) {
+        List<MarkView> marks = new ArrayList<>();
+        for (int i = 0; i < l.marks().size(); i++) {
+            double[] box = l.nameBox(i);
+            marks.add(new MarkView(l.marks().get(i).at(), l.marks().get(i).colour(), l.marks().get(i).name(), l.tickX(i), box[0], box[1], box[2], box[3],
+                    l.nameShown(i), l.tickTip(i)));
+        }
+        return marks;
+    }
+
+    /**
+     * A line on its own (WGB1): marks at these values with these names, in this order, on a scale from min to max, laid out at this width in a scene of its
+     * own as the page lays a line, and its marks read back. The check gives it marks close together in every order.
+     */
+    public static List<MarkView> layLine(double min, double max, double[] at, String[] names, double width) throws Exception {
+        return layLine(min, max, at, names, width, Double.NaN);
+    }
+
+    /** ...with the knob at `knob` (NaN: none), as every line the page draws carries one (REV-WGB1: the bench laid its lines without). */
+    public static List<MarkView> layLine(double min, double max, double[] at, String[] names, double width, double knob) throws Exception {
+        return FollowBench.fx(() -> marksOf(lineOf(min, max, at, names, width, knob)));
+    }
+
+    /** Such a line built, in a scene of its own, its CSS applied and laid out. On the FX thread. */
+    private static PolicyScreen.Line lineOf(double min, double max, double[] at, String[] names, double width, double knob) {
+        List<PolicyScreen.Line.Mark> marks = new ArrayList<>();
+        for (int i = 0; i < at.length; i++) marks.add(new PolicyScreen.Line.Mark(at[i], Palette.TEXT_MUTED, names[i]));
+        PolicyScreen.Line line = new PolicyScreen.Line();
+        line.set(min, max, List.of(), marks, knob, Double.isNaN(knob) ? "" : "the knob", false, width);
+        javafx.scene.layout.Pane root = new javafx.scene.layout.Pane(line);
+        new javafx.scene.Scene(root, width + 20, 200);
+        root.applyCss();
+        root.layout();
+        return line;
+    }
+
+    /** Where the mouse was pointed on a line (the middle of a tick), where its knob stands, and the tooltip the mouse reaches there (null: none). */
+    public record HoverView(double tickX, double knobX, String tip) { }
+
+    /**
+     * The mouse over tick i of such a line (REV-WGB1): the tooltip of the node the scene picks at the tick's middle, or of the nearest parent carrying
+     * one up to the line. Picked as Parent picks: its children last drawn first, a hidden or mouse-transparent node passed over with all it holds, the
+     * deepest that holds the point. A knob drawn over the tick that took the mouse would keep the name the tick carries out of reach.
+     */
+    public static HoverView hoverTick(double min, double max, double[] at, String[] names, double width, double knob, int tick) throws Exception {
+        return FollowBench.fx(() -> {
+            PolicyScreen.Line line = lineOf(min, max, at, names, width, knob);
+            Node hit = picked(line, line.tickX(tick), line.tickMidY(tick));
+            String tip = null;
+            for (Node n = hit; n != null && tip == null; n = n == line ? null : n.getParent()) {
+                javafx.scene.control.Tooltip t = Kept.tipOf(n);
+                if (t != null) tip = t.getText();
+            }
+            return new HoverView(line.tickX(tick), line.knobX(), tip);
+        });
+    }
+
+    /** The node a parent picks at a point in its own coordinates (see hoverTick()); null when none of its children holds it. */
+    static Node picked(javafx.scene.Parent p, double x, double y) {
+        List<Node> kids = p.getChildrenUnmodifiable();
+        for (int i = kids.size() - 1; i >= 0; i--) {
+            Node c = kids.get(i);
+            if (!c.isVisible() || c.isMouseTransparent()) continue;
+            javafx.geometry.Point2D local = c.parentToLocal(x, y);
+            if (c instanceof javafx.scene.Parent cp) {
+                Node deeper = picked(cp, local.getX(), local.getY());
+                if (deeper != null) return deeper;
+            }
+            if (c.contains(local)) return c;
+        }
+        return null;
+    }
 
     /** One zone of a line: its ends as values and as laid out (left and right edge). */
-    public record ZoneView(double from, double to, String name, double left, double right) { }
+    public record ZoneView(double from, double to, String name, double left, double right, boolean shown, double nameWidth, String tip) { }
 
     /** A line as drawn: whose it is ("floor" or the bank rule's name), its scale, its width, the knob (value and where it stands), its marks and zones, and whether its track is amber. */
     public record LineView(String id, double min, double max, double width, double knob, double knobX, List<MarkView> marks, List<ZoneView> zones, boolean amber) {
@@ -1140,12 +1295,12 @@ public final class PolicyBench {
             List<LineView> out = new ArrayList<>();
             walkPage(n -> {
                 if (!(n instanceof PolicyScreen.Line l) || !PagePictures.shown(n)) return;
-                List<MarkView> marks = new ArrayList<>();
-                for (int i = 0; i < l.marks().size(); i++) marks.add(new MarkView(l.marks().get(i).at(), l.marks().get(i).colour(), l.marks().get(i).name(), l.tickX(i)));
+                List<MarkView> marks = marksOf(l);
                 List<ZoneView> zones = new ArrayList<>();
                 for (int i = 0; i < l.zones().size(); i++) {
                     double[] x = l.zoneX(i);
-                    zones.add(new ZoneView(l.zones().get(i).from(), l.zones().get(i).to(), l.zones().get(i).name(), x[0], x[1]));
+                    zones.add(new ZoneView(l.zones().get(i).from(), l.zones().get(i).to(), l.zones().get(i).name(), x[0], x[1], l.zoneNameShown(i), l.zoneNameWidth(i),
+                            l.zoneTip(i)));
                 }
                 out.add(new LineView(String.valueOf(l.getProperties().get(l.getProperties().containsKey("rule") ? "rule" : "line")), l.min(), l.max(), l.getWidth(),
                         l.knob(), l.knobX(), marks, zones, l.amber()));
