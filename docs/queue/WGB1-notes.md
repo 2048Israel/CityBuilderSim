@@ -234,3 +234,44 @@ Checks (delta 3):
   - M16, `FloorView.held()` as the uncapped dial: 2 reds.
 - The trace does not move. The month calls the same expressions in the same order: `strikeTheFloor` is an extraction,
   and the new functions return what the old lines assigned. No ensemble.
+
+## Delta 4: REV-WGB1 delta 3 on 3836c2aa0, its three mended
+
+One rule covers them: the page shows the floor the month will strike, never the raw setting.
+
+1. **The knob and its zone** (P1). `PolicyScreen.wageKnob(view, moved)`: while a floor is staged, `FloorView.held()`; otherwise
+   `heldNow()`, which under the tie to prices is the floor in force exactly. `wageZones(view, top)` gives the line's zones and
+   `zoneOf(zones, at)` the one a figure stands in. `PolicyBench.wageKnob(g, floor)` reads where the knob stands, its words and
+   its zone. Example: the played city tied to its $86 average with a $95 going rate. The dial at the average or at 1.5 averages
+   puts the knob at $60, in "never binds"; the raw settings would stand in "binds in a glut" and "binds when hands are short".
+2. **Equal floors read unchanged** (P1). `FloorView.nextUnchanged()` is true when the staged dial and the floor in force give
+   the same floor next month (`PolicyPreview.floorMoves()`). The card then has one row, "Workers paid under the floor:
+   unchanged", with no count, pay, "anyway" or falling row; the payroll rows read the same before and after.
+3. **"At least the floor"** (P2). `FLOOR_CAVEAT`: "a wage under the floor as staged is paid at least the floor from next
+   month. A wage the market was raising toward it gets the raise sooner; a wage rising past it next month on its own is paid
+   what the market pays, at either floor, and is counted apart." The year's sentence now reads "a wage whose target is over
+   the floor is not moved".
+
+Calls (★):
+
+- ★ With nothing staged, the knob is at `heldNow()`, not at the floor in force. After Apply under the tie, the floor in force
+  keeps the raw setting until the month strikes it, so the knob shows the floor that will be paid. The "THE FLOOR" tile and
+  the card's head still give the floor in force, which is the model's figure today.
+- ★ Equal floors read "unchanged" (the review's first choice), rather than counting the group apart from the payroll's
+  change. The group is the people whose pay the floor moves, and two equal floors move nobody's.
+
+Checks (delta 4):
+
+- PolicyPreviewCheck, green on the laptop (35 s):
+  - at both dials the knob is at $60, the same as `held()`, with the same words, in "never binds";
+  - fixture: the raw settings stand in other zones;
+  - applied at the average and staged at 1.5 averages, both strike the same floor; the card says unchanged, with no count,
+    pay or falling row; the knob is the same staged and unstaged, and not at the average the floor in force reads;
+  - the caveat's words.
+- PolicyPagesCheck, green (311 s): on the drawn line the knob is at `heldNow()`, and when staged at `held()`.
+- Each new check turns red under its own one-site mutation; the red counts are PolicyPreviewCheck's.
+  - M17, the knob at the raw setting again (`staged()`, `floor()`): 2 reds.
+  - M18, `nextUnchanged()` always false: 1 red.
+  - M19, the caveat's old words: 1 red. PolicyBench is compiled with it, because the caveat is a constant and is inlined
+    where it is read.
+- Nothing in the month changed (display only). No ensemble.
