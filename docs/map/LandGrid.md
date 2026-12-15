@@ -1,6 +1,6 @@
 # LandGrid.java - 439 lines · 35 methods · 12 constants · model
 
-`ham/citybuildersim/LandGrid.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LandGrid.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > The ground a city owns, as a region quadtree over the world's plots: which holding owns each plot, and how much of any block or rectangle of plots is owned.
 > 
@@ -38,7 +38,7 @@
 
 **Uses:** [World](World.md) (12)
 
-**Used by (24):** [BridgeGround](BridgeGround.md), [CityLand](CityLand.md), [CityMap](CityMap.md), [EarthTerrainCheck](EarthTerrainCheck.md), [GatewayCheck](GatewayCheck.md), [GlobeFrame](GlobeFrame.md), [GridCheck](GridCheck.md), [GridOffers](GridOffers.md), [HydroCheck](HydroCheck.md), [HydroSites](HydroSites.md), [LandCheck](LandCheck.md), [LandDrawing](LandDrawing.md), [LandMap](LandMap.md), [LandMarket](LandMarket.md), [LandNationsCheck](LandNationsCheck.md), [LandReads](LandReads.md), [LandScreen](LandScreen.md), [LandSellers](LandSellers.md), [LandmassCheck](LandmassCheck.md), [Landmasses](Landmasses.md), [MapCheck](MapCheck.md), [MapTiles](MapTiles.md), [MapView](MapView.md), [MiniMapFrame](MiniMapFrame.md)
+**Used by (25):** [BridgeGround](BridgeGround.md), [CityLand](CityLand.md), [CityMap](CityMap.md), [EarthTerrainCheck](EarthTerrainCheck.md), [GatewayCheck](GatewayCheck.md), [GlobeFrame](GlobeFrame.md), [GridCheck](GridCheck.md), [GridOffers](GridOffers.md), [HydroCheck](HydroCheck.md), [HydroSites](HydroSites.md), [LandCheck](LandCheck.md), [LandDrawing](LandDrawing.md), [LandMap](LandMap.md), [LandMarket](LandMarket.md), [LandNationsCheck](LandNationsCheck.md), [LandReads](LandReads.md), [LandScreen](LandScreen.md), [LandSellers](LandSellers.md), [LandmassCheck](LandmassCheck.md), [Landmasses](Landmasses.md), [MapCheck](MapCheck.md), [MapTiles](MapTiles.md), [MapView](MapView.md), [MiniMapFrame](MiniMapFrame.md), [NightMap](NightMap.md)
 
 ## Sections
 
