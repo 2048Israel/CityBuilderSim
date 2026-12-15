@@ -1235,10 +1235,7 @@ public final class Kept {
             }
             // A press still on record lost its release (JavaFX sent it elsewhere): over, and what the latest draw gave waits no longer (delta 6, 2).
             Object lost = p.remove(BY_MOUSE);
-            if (lost != null && !pressOn(n)) {
-                if (stale(lost)) p.remove(WHEN_LET_GO);
-                else putIn(n);
-            }
+            if (lost != null && !pressOn(n) && !stale(lost)) putIn(n);   // a reform since, or the focus gone, already dropped or put it in
             // A press begins afresh: a release that ran nothing (the hand let go off the control) leaves no press for the next action.
             p.remove(LET_GO);
             p.remove(CLICK_OFF);
@@ -1350,7 +1347,7 @@ public final class Kept {
     private static java.lang.ref.WeakReference<Object> seenGame = new java.lang.ref.WeakReference<>(null);
     private static int seenEpoch;
 
-    /** Whether the last reform found input in flight: a press, a handler waiting on one, a box with the focus. */
+    /** Whether the last reform found input in flight: a mouse press or a key held on a control. */
     private static boolean foundInFlight;
 
     /**
@@ -1376,7 +1373,7 @@ public final class Kept {
         boolean any = false;
         for (Node n : new ArrayList<>(live)) {
             java.util.Map<Object, Object> p = n.getProperties();
-            if (p.remove(WHEN_LET_GO) != null) any = true;
+            p.remove(WHEN_LET_GO);   // it waited on a press counted here, the mouse down or a key; one lost long since left nothing to see
             p.remove(LET_GO);
             if (p.containsKey(BY_MOUSE)) {
                 if (held) any = true;
@@ -1387,9 +1384,8 @@ public final class Kept {
             letGo(n);
             settled(n);
         }
-        // A box with the focus is a box being edited.
-        Node focus = ground == null || ground.getScene() == null ? null : ground.getScene().getFocusOwner();
-        if (focus instanceof TextInputControl t && t.hasProperties() && t.getProperties().containsKey(UNITS)) any = true;
+        // A box's digits are its screen's draft, which the window counts (UserInterface.dropDraftsIfUnitsMoved()); a box with the focus and
+        // none, or a count or a search, has nothing reset.
         foundInFlight = any;
         return true;
     }

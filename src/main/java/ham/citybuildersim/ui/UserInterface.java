@@ -1577,14 +1577,14 @@ public class UserInterface extends Application {
         String units = unitsOf(game);
         boolean moved = draftUnits != null && !units.equals(draftUnits);
         draftUnits = units;
-        if (!moved) {
+        if (!moved) {   // a reform always moves the units: the city's unit, or a dealt-in money's zeros (MoneyReform.touchesTheCity())
             dropStaleDrafts();
-            if (reformed && Kept.foundInFlight()) game.moneyRefused();
             return reformed;
         }
         FinancesScreen f = financesScreen;
         boolean typed = f.borrowAsk.amount() != 0 || f.askTyped != null && !f.askTyped.isBlank() || f.fundAsk.amount() != 0 || !f.closeFace.text().isBlank()
-                || !f.closeMaxText.isBlank() || f.fundScreen.amount.amount() != 0 || f.fundScreen.loansAmount.amount() != 0 || tradeScreen.tradeExchange.amount() != 0;
+                || !f.closeMaxText.isBlank() || f.fundScreen.amount.amount() != 0 || f.fundScreen.loansAmount.amount() != 0 || tradeScreen.tradeExchange.amount() != 0
+                || !policyScreen.policyStaged.isEmpty();   // Policy's proposal, its review in the tray, goes with them
         financesScreen.borrowAsk = ham.citybuildersim.MoneyDraft.NONE;
         financesScreen.askTyped = null;
         financesScreen.askRefused = null;
