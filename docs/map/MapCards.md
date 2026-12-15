@@ -1,4 +1,4 @@
-# MapCards.java - 805 lines · 46 methods · 5 constants · interface
+# MapCards.java - 806 lines · 46 methods · 5 constants · interface
 
 `ham/citybuildersim/ui/MapCards.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -25,7 +25,7 @@
 > the map, so a page with a set has "On the map" on its path line: the map comes forward with the set lit and the legend leads
 > back to the page. Esc, the legend's × or another page puts it away.
 
-**Uses:** [Kept](Kept.md) (99), [Palette](Palette.md) (91), [MapBuildings](MapBuildings.md) (45), [BuildAdvice](BuildAdvice.md) (15), [Money](Money.md) (13), [Pieces](Pieces.md) (13), [BuildingsTemplate](BuildingsTemplate.md) (8), [BuildScreen](BuildScreen.md) (6), [ServicesScreen](ServicesScreen.md) (5), [BuildCard](BuildCard.md) (5), [AlertRow](AlertRow.md) (4), [CityMap](CityMap.md) (4), [MapView](MapView.md) (4), [Sector](Sector.md) (4), [SectorScreen](SectorScreen.md) (4), [UserInterface](UserInterface.md) (3), [SectorFlow](SectorFlow.md) (3), [Icons](Icons.md) (3), [CityNeeds](CityNeeds.md) (2), [Ports](Ports.md) (2), [Frame](Frame.md) (2), [BuildingLook](BuildingLook.md) (2), [ConstructionScreen](ConstructionScreen.md) (2), [Game](Game.md) (1), [MapFrame](MapFrame.md) (1), [MapLit](MapLit.md) (1), [Retail](Retail.md) (1), [SectorsView](SectorsView.md) (1), [SummaryScreen](SummaryScreen.md) (1), [SectorBooks](SectorBooks.md) (1)... and 2 more
+**Uses:** [Kept](Kept.md) (98), [Palette](Palette.md) (91), [MapBuildings](MapBuildings.md) (45), [BuildAdvice](BuildAdvice.md) (15), [Money](Money.md) (13), [Pieces](Pieces.md) (13), [BuildingsTemplate](BuildingsTemplate.md) (8), [BuildScreen](BuildScreen.md) (6), [ServicesScreen](ServicesScreen.md) (5), [BuildCard](BuildCard.md) (5), [AlertRow](AlertRow.md) (4), [CityMap](CityMap.md) (4), [MapView](MapView.md) (4), [Sector](Sector.md) (4), [SectorScreen](SectorScreen.md) (4), [UserInterface](UserInterface.md) (3), [SectorFlow](SectorFlow.md) (3), [Icons](Icons.md) (3), [CityNeeds](CityNeeds.md) (2), [Ports](Ports.md) (2), [Frame](Frame.md) (2), [BuildingLook](BuildingLook.md) (2), [ConstructionScreen](ConstructionScreen.md) (2), [Game](Game.md) (1), [MapFrame](MapFrame.md) (1), [MapLit](MapLit.md) (1), [Retail](Retail.md) (1), [SectorsView](SectorsView.md) (1), [SummaryScreen](SummaryScreen.md) (1), [SectorBooks](SectorBooks.md) (1)... and 2 more
 
 **Used by (3):** [Frame](Frame.md), [MapBench](MapBench.md), [MapLenses](MapLenses.md)
 
@@ -70,7 +70,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 55 | 751 | **type** `final class MapCards` | What stands over the map on the ground (UX5): the small card of the building clicked, beside it, and the legend of the buildings a page has lit, at the map's top left under the alert row. |
+| 55 | 752 | **type** `final class MapCards` | What stands over the map on the ground (UX5): the small card of the building clicked, beside it, and the legend of the buildings a page has lit, at the map's top left under the alert row. |
 | 100 | 13 | `MapCards(UserInterface ui)` |  |
 | 114 | 5 | `private static void width(Region r, double w)` |  |
 
@@ -134,14 +134,14 @@
 | 628 | 1 | **type** `record Door(String words, Runnable go)` | A card's link: its words and what it opens. |
 | 631 | 18 | `Door doorOf(MapBuildings.Card c)` | The page a building's card opens: its sector's books, the bank, the system that a city's building is of - or, where no page is about it, its card on Build. |
 
-### THE LIT SET'S LEGEND (lines 650-805)
+### THE LIT SET'S LEGEND (lines 650-806)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 654 | 62 | `private List<Node> legendKids()` |  |
-| 718 | 16 | `private List<Node> toneLines(MapBuildings.Lit set)` | The key of a set lit in a tone of the page's (UX22): the lines the page says (BankScreen.creditLegend()), the first in the tone, which sectors are lit and that the rest are not. |
-| 736 | 29 | `private HBox kindRow(MapBuildings.Lit set, MapBuildings.Kind k)` | A kind's row: its box (lights it alone), its owner's colour, its name, how many stand and its share of the set as a bar. |
-| 767 | 20 | `private HBox siteRow(long onSite)` | The sites still building: a row of their own, its box lighting nothing (they have no place on the map until they open), with the queue's months where the model has them. |
-| 789 | 10 | `private static Label tickBox(boolean on, boolean lights)` | A box: ticked where its kind is lit; the pointer a hand only where it lights something. |
-| 800 | 5 | `private static Label muted(String words)` |  |
+| 654 | 63 | `private List<Node> legendKids()` |  |
+| 719 | 16 | `private List<Node> toneLines(MapBuildings.Lit set)` | The key of a set lit in a tone of the page's (UX22): the lines the page says (BankScreen.creditLegend()), the first in the tone, which sectors are lit and that the rest are not. |
+| 737 | 29 | `private HBox kindRow(MapBuildings.Lit set, MapBuildings.Kind k)` | A kind's row: its box (lights it alone), its owner's colour, its name, how many stand and its share of the set as a bar. |
+| 768 | 20 | `private HBox siteRow(long onSite)` | The sites still building: a row of their own, its box lighting nothing (they have no place on the map until they open), with the queue's months where the model has them. |
+| 790 | 10 | `private static Label tickBox(boolean on, boolean lights)` | A box: ticked where its kind is lit; the pointer a hand only where it lights something. |
+| 801 | 5 | `private static Label muted(String words)` |  |
 

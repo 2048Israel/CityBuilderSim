@@ -528,7 +528,7 @@ public class FirstHourCheck {
                     String.valueOf(next(g, NO_ALERT, running)));
             check("...Build seen: Borrow is suggested only if a project needs funding, " + clock,
                     names(next(g, NO_ALERT, running, FirstHour.Step.BUILD), FirstHour.Step.DEBT,
-                            "If a project needs funding, open Borrow to see what it would cost."));
+                            "If a project needs funding, check costs in Borrow."));
             check("...Build and Borrow seen: POLICIES, " + clock, names(next(g, NO_ALERT, running, FirstHour.Step.BUILD, FirstHour.Step.DEBT), FirstHour.Step.POLICIES, FirstHour.POLICIES));
         }
         check("...Build, Borrow and Policy seen, the clock paused: PLAY again", names(next(g, NO_ALERT, false, FirstHour.Step.BUILD, FirstHour.Step.DEBT, FirstHour.Step.POLICIES),
@@ -666,9 +666,9 @@ public class FirstHourCheck {
                 continue;
             }
             Alerts.Page page = first.reading().pages().get(0);
-            boolean ok = n.step() == FirstHour.Step.WARNING && n.alert() == first && n.page() == page && n.words().equals(FirstHour.warningWords(first, page))
-                    && n.words().contains(first.title()) && n.words().contains(page.label());
-            if (!ok) wrong.add(when + ": " + n.step() + " \"" + n.words() + "\" against " + first.kind() + " \"" + FirstHour.warningWords(first, page) + "\"");
+            boolean ok = n.step() == FirstHour.Step.WARNING && n.alert() == first && n.page() == page && n.words().equals(FirstHour.warningWords(g, first, page))
+                    && n.words().contains(first.title()) && n.words().contains(page.label(g));
+            if (!ok) wrong.add(when + ": " + n.step() + " \"" + n.words() + "\" against " + first.kind() + " \"" + FirstHour.warningWords(g, first, page) + "\"");
         }
     }
 
@@ -725,6 +725,9 @@ public class FirstHourCheck {
 
         quietly(() -> { b.clickAdvice(); return null; });
         check(at + ": a click on BUILD opens Build's screen, and Build is seen", b.screen().equals(FirstHourBench.buildScreen()) && b.seen().contains(FirstHour.Step.BUILD), b.screen() + " " + b.seen());
+        String margin = Formats.INSTANCE.percentage(g.getAutoBuilder().getSlack(), "%.0f%%");
+        check(at + ": Build explains its current spare margin against forecast demand",
+                b.words().contains("Automatic building targets capacity " + margin + " above forecast demand for essential services."), margin);
         b.toGround();
         check(at + ": ...back on the map the box has moved on to DEBT", b.expectedNext().step() == FirstHour.Step.DEBT && (FirstHour.TRY_BORROW + " ›").equals(b.adviceWords()), b.adviceWords());
         adviceNow(b, t, "debt");
@@ -781,7 +784,7 @@ public class FirstHourCheck {
             b.toGround();
             quietly(() -> { b.openAlertPage(want.page(), want.alert().kind()); return null; });
             String byCard = b.screen();
-            check(at + ": a click on the warning opens the page the alert's card button opens (" + want.page().label() + "): " + byLink,
+            check(at + ": a click on the warning opens the page the alert's card button opens (" + want.page().label(played) + "): " + byLink,
                     !byLink.equals(FirstHourBench.mapScreen()) && byLink.equals(byCard), byLink + " against " + byCard);
         }
         b.close();
@@ -952,7 +955,7 @@ public class FirstHourCheck {
             FirstHour.WARNINGS_CARD, FirstHour.RAIL_CARD, FirstHour.GO_CARD);
 
     /** The building types each of the build card's chips names: together they must be every type the city builds itself (BuildAdvice's city categories). */
-    static final Map<String, Set<BuildingType>> BONE_TYPES = Map.of("power", EnumSet.of(BuildingType.ELECTRICITY), "water", EnumSet.of(BuildingType.WATER),
+    static final Map<String, Set<BuildingType>> SERVICE_TYPES = Map.of("power", EnumSet.of(BuildingType.ELECTRICITY, BuildingType.WATER),
             "roads", EnumSet.of(BuildingType.INFRASTRUCTURE, BuildingType.PORTS), "schools", EnumSet.of(BuildingType.EDUCATION),
             "care", EnumSet.of(BuildingType.HEALTHCARE), "police", EnumSet.of(BuildingType.SAFETY));
 
@@ -1017,15 +1020,17 @@ public class FirstHourCheck {
         // The build card's chips: every type the city builds and no other.
         Set<BuildingType> named = EnumSet.noneOf(BuildingType.class), cityBuilds = EnumSet.noneOf(BuildingType.class);
         boolean known = true;
-        for (FirstHour.Chip ch : FirstHour.BONES) {
-            Set<BuildingType> t = BONE_TYPES.get(ch.key());
+        for (FirstHour.Chip ch : build.chips()) {
+            Set<BuildingType> t = SERVICE_TYPES.get(ch.key());
             if (t == null) known = false;
             else named.addAll(t);
         }
         for (BuildAdvice.Category c : BuildAdvice.categories()) if (c.cityBuilds()) cityBuilds.addAll(c.types());
         check("the build card's chips name every building the city builds itself and no other (BuildAdvice's city categories: " + cityBuilds + ")",
                 known && named.equals(cityBuilds), named + " against " + cityBuilds);
-        check("...and automatic building's words name the same six", FirstHour.BONES.stream().allMatch(ch -> FirstHour.AUTO_OFF.toLowerCase().contains(ch.name().toLowerCase())
+        List<String> categories = BuildAdvice.categories().stream().filter(BuildAdvice.Category::cityBuilds).map(BuildAdvice.Category::name).toList();
+        check("...the chips use Build's category names in order", build.chips().stream().map(FirstHour.Chip::name).toList().equals(categories), build.chips().toString());
+        check("...and automatic building's words name the same services", build.chips().stream().allMatch(ch -> FirstHour.AUTO_OFF.toLowerCase().contains(ch.name().toLowerCase())
                 && FirstHour.AUTO_ON.toLowerCase().contains(ch.name().toLowerCase())));
 
         // The borrow card's letters: the ladder holds every letter the game gives, and the city's own is the one marked.
@@ -1043,6 +1048,9 @@ public class FirstHourCheck {
         check("...at every rating, the card shows AAA, BBB and CCC with the city's own among them in the ladder's order, and only the city's own is marked \"" + FirstHour.YOURS + "\"", marked);
         check("...and on a founded city the letter marked is the city's own, Game.getCreditRating() (" + model.getCreditRating() + ")",
                 borrow.chips().stream().filter(ch -> ch.words() != null).map(FirstHour.Chip::name).toList().equals(List.of(model.getCreditRating())), borrow.chips().toString());
+
+        check("the four policy chips use the names of the corresponding Policy tabs",
+                rules.chips().stream().map(FirstHour.Chip::name).toList().equals(FirstHourBench.policyTabs()), rules.chips().toString());
 
         // The rest of the rail: the rail's own entries in its order, less the two with cards of their own.
         List<String> railKeys = FirstHour.RAIL.stream().map(FirstHour.RailLine::key).toList();
@@ -1384,6 +1392,11 @@ public class FirstHourCheck {
                 for (int i = 0; i < n && b.tourUp(); i++) {
                     FirstHourBench.Step st = b.step();
                     String where = at + ", automatic building " + (auto ? "on" : "off") + ", card " + (i + 1) + " " + st.stop();
+                    if (FirstHour.GO_CARD.equals(st.stop())) {
+                        FirstHourBench.Stand goal = b.stand();
+                        if (!FirstHour.GOAL_CONTROL.equals(goal.control()) || !goal.whole())
+                            faults.add(where + ": population goal outside the scene " + java.util.Arrays.toString(goal.controlBox()));
+                    }
                     String main = i + 1 == n ? FirstHour.lastButton(g) : FirstHour.AUTO_CARD.equals(st.stop()) && !g.getAutoBuilder().isOn() ? FirstHour.TURN_ON : FirstHour.NEXT;
                     double[] mainBox = null;
                     walked++;
@@ -1900,6 +1913,8 @@ public class FirstHourCheck {
                 FirstHourBench.shortName(Alerts.Kind.PRICES).equals(FirstHourBench.bankTrust()) && FirstHourBench.shortName(Alerts.Kind.BANK_MINIMUM).equals(FirstHourBench.bankCapital())
                 && FirstHourBench.shortName(Alerts.Kind.BUSTS).equals(FirstHourBench.firmsBust()) && FirstHourBench.shortName(Alerts.Kind.DOLLAR_DEBT).equals(FirstHourBench.dollarDebt()),
                 FirstHourBench.shortName(Alerts.Kind.PRICES) + ", " + FirstHourBench.shortName(Alerts.Kind.BANK_MINIMUM) + ", " + FirstHourBench.shortName(Alerts.Kind.BUSTS) + ", " + FirstHourBench.shortName(Alerts.Kind.DOLLAR_DEBT));
+        check("forecast factor 13.9 means an increase of 1,290%, without a second multiplier",
+                FirstHourBench.growthWords(13.9).equals(String.format("Population growth +%.1f%%", 1290.0)));
         check("the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names",
                 GovernmentView.Band.THIN.label().equals(GovernmentView.THIN_WORDS) && GovernmentView.Band.HOARDING.label().equals(GovernmentView.HOARDING_WORDS)
                 && (Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.THIN.name()).equals("wealth-band:THIN") && (Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.HOARDING.name()).equals("wealth-band:HOARDING"),
@@ -1993,9 +2008,9 @@ public class FirstHourCheck {
         check(at + ": fixture: its wealth reads past HOARDING_MIN, in the HOARDING band, a notice of it live", GovernmentView.of(g).band() == GovernmentView.Band.HOARDING
                 && g.getInbox().live(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.HOARDING.name()) != null, String.valueOf(GovernmentView.of(g).band()));
         words = b.windowWords();
-        check(at + ": the alert chip names the band by HOARDING_WORDS", b.chipNames().contains(GovernmentView.HOARDING_WORDS) && words.stream().anyMatch(w -> w.contains(GovernmentView.HOARDING_WORDS)), b.chipNames().toString());
+        check(at + ": the alert chip names high net wealth", b.chipNames().contains("high net wealth") && words.stream().anyMatch(w -> w.contains("high net wealth")), b.chipNames().toString());
         String state = FirstHourBench.treasuryState(g);
-        check(at + ": ...the strip's treasury block names the first alert about it (" + state + "), and says HOARDING_WORDS where that is the band's", state.isEmpty() || words.contains("· " + state), words.toString());
+        check(at + ": ...the strip's treasury block names the first alert about it (" + state + "), including its net wealth band", state.isEmpty() || words.contains("· " + state), words.toString());
         labelsFit(at, b);
         quietly(() -> { b.rail("government"); return null; });
         List<String> page = b.words();

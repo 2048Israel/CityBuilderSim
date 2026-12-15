@@ -53,14 +53,28 @@ final class GoalCard {
     /** The bar's fill as it was last drawn, for the checks. */
     Region fill;
 
-    GoalCard(UserInterface ui, NeedsBar needs) {
+    GoalCard(UserInterface ui, NeedsBar needs, Region zoom) {
         this.ui = ui;
         box.setMinSize(0, 0);
         box.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         box.setPrefWidth(NeedsBar.WIDTH);
         StackPane.setAlignment(box, Pos.TOP_RIGHT);
-        // It stands under the bar whatever the bar's height: a bar that grows a row moves the card with it.
-        box.translateYProperty().bind(needs.box.heightProperty().add(GAP));
+        // Fit both right-aligned cards above the zoom on a short screen. Their layout bounds
+        // stay at natural size, so a resize back up always restores the full labels.
+        var fit = javafx.beans.binding.Bindings.createDoubleBinding(() -> {
+            double room = zoom.getLayoutY() - needs.box.getLayoutY() - GAP;
+            double height = needs.box.getHeight() + (box.isManaged() ? GAP + box.getHeight() : 0);
+            return zoom.isManaged() && room > 0 && room < height ? room / height : 1.0;
+        }, zoom.layoutYProperty(), zoom.managedProperty(), needs.box.layoutYProperty(), needs.box.heightProperty(),
+                box.heightProperty(), box.managedProperty());
+        for (VBox card : java.util.List.of(needs.box, box)) {
+            var scale = new javafx.scene.transform.Scale();
+            scale.pivotXProperty().bind(card.widthProperty());
+            scale.xProperty().bind(fit);
+            scale.yProperty().bind(fit);
+            card.getTransforms().add(scale);
+        }
+        box.translateYProperty().bind(needs.box.heightProperty().multiply(fit).add(GAP));
         box.setVisible(false);
         box.setId(ham.citybuildersim.FirstHour.GOAL_CONTROL);      // the card the tour's last card points at (TOUR2)
         box.boundsInParentProperty().addListener(keyMoved);

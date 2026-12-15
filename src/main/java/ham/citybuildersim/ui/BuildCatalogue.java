@@ -107,15 +107,15 @@ final class BuildCatalogue {
     private HBox columns(BuildAdvice.Category c) {
         boolean market = !c.cityBuilds();
         HBox row = Kept.row(0,
-                column("GROUP", GROUP, Pos.CENTER_LEFT, BuildTiles.Sort.SHORTFALL, "The groups the city is shortest of first"),
-                column("BUILDING", NAME, Pos.CENTER_LEFT, BuildTiles.Sort.NAME, "By name"),
-                column("CITY'S", COUNT, Pos.CENTER_RIGHT, market ? null : BuildTiles.Sort.STANDING, "The most standing first"),
-                column(market ? "MARKET'S" : "", COUNT, Pos.CENTER_RIGHT, market ? BuildTiles.Sort.STANDING : null, "The most standing first"),
-                column("GIVES", MAKES, Pos.CENTER_RIGHT, null, null),
-                column("ALL IN", COST, Pos.CENTER_RIGHT, BuildTiles.Sort.COST, "The dearest first"),
-                column(market ? "ITS PRICE" : "ITS COST", PRICE, Pos.CENTER_RIGHT, BuildTiles.Sort.PRICE, market ? "In months of what it adds, the least first" : "Per unit of what it gives, the least first"),
-                column(market ? "ITS OWNER" : " ", OWNER, Pos.CENTER_RIGHT, market ? BuildTiles.Sort.OWNER : null, "What its owner would make on one a month, the most first"),
-                column("STAFF", POSTS, Pos.CENTER_RIGHT, BuildTiles.Sort.POSTS, "The most posts first"));
+                column("GROUP", GROUP, Pos.CENTER_LEFT, BuildTiles.Sort.SHORTFALL, "Show the groups with the largest shortfalls first."),
+                column("BUILDING", NAME, Pos.CENTER_LEFT, BuildTiles.Sort.NAME, "Sort by building name."),
+                column("PUBLIC", COUNT, Pos.CENTER_RIGHT, market ? null : BuildTiles.Sort.STANDING, "Show the most common completed buildings first."),
+                column(market ? "PRIVATE" : "", COUNT, Pos.CENTER_RIGHT, market ? BuildTiles.Sort.STANDING : null, "Show the most common completed buildings first."),
+                column("CAPACITY", MAKES, Pos.CENTER_RIGHT, null, null),
+                column("TOTAL", COST, Pos.CENTER_RIGHT, BuildTiles.Sort.COST, "Show the highest total price first."),
+                column(market ? "PRICE" : "UNIT COST", PRICE, Pos.CENTER_RIGHT, BuildTiles.Sort.PRICE, market ? "Sort by unit cost or months of value added, lowest first." : "Show the lowest cost per unit first."),
+                column(market ? "PROFIT" : " ", OWNER, Pos.CENTER_RIGHT, market ? BuildTiles.Sort.OWNER : null, "Show the highest estimated monthly profit per building first."),
+                column("STAFF", POSTS, Pos.CENTER_RIGHT, BuildTiles.Sort.POSTS, "Show the largest staffing requirement first."));
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMinHeight(ROW + 2);
         return row;
