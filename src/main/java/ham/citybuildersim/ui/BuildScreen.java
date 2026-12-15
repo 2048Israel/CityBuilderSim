@@ -2672,7 +2672,7 @@ public final class BuildScreen {
             default -> m.label();
         };
         String line = m.kind() == BuildAdvice.Kind.CELLS ? label + " · " + people(s.before()) + " → " + people(s.after())
-                : label + " · " + from + " → " + to + (served ? " of demand" : "");
+                : label + " · " + from + " → " + to + (served ? demandLabel(to) : "");
         if (plotsAndBacklog(s)) line = PLOT_SUPPLY + from + " · " + PROJECTED_BACKLOG + to;
         if (s.onSite() > 0) line += " · Already under construction " + formatter.format(s.onSite());
         return line;
@@ -2693,6 +2693,10 @@ public final class BuildScreen {
         return s.need().kind() == CityNeeds.Kind.PLOTS && s.measure().kind() == BuildAdvice.Kind.DEATH;
     }
 
+    private static String demandLabel(String ratio) {
+        return ratio.endsWith("×") ? " demand" : " of demand";
+    }
+
     private String beforeFigure(BuildAdvice.Suggestion s) {
         BuildAdvice.Measure measure = s.need().kind() == CityNeeds.Kind.PLOTS ? BuildAdvice.measureOf(s.need()) : s.measure();
         return figureText(measure, s.before());
@@ -2707,7 +2711,7 @@ public final class BuildScreen {
         String now = afterServed != null ? CityNeeds.servedPct(need.served().share()) : beforeFigure(s);
         String tone = verdict(need.verdictLevel());
         Label chip = Kept.label(need.label().charAt(0) + need.label().substring(1).toLowerCase() + " "
-                + now + (afterServed != null ? " of demand" : ""));
+                + now + (afterServed != null ? demandLabel(now) : ""));
         chip.setStyle(Palette.words(Palette.SIZE_LABEL, tone) + " -fx-padding: 1 7 1 7; -fx-border-color: " + tone + ";"
                 + " -fx-border-radius: 9; -fx-background-radius: 9; -fx-background-color: " + tone + "22;");
         boolean mixed = plotsAndBacklog(s);

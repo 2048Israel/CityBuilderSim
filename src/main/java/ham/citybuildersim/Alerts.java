@@ -1055,6 +1055,7 @@ public final class Alerts {
             case GROUND -> line.replace("none - nobody can break ground", "No land available for construction");
             case POWER -> capacityLine(line).replace("nothing supplying it", "No electricity supply").replace(" by the wires", " · Grid constraint");
             case ROADS, BASIC_SCHOOLS -> capacityLine(line);
+            case CARE -> capacityLine(line).replace(" priced out", " unable to afford care");
             case HIGHER_SCHOOL -> line.replace("would come and be hired", "expected enrolments (limited by graduate jobs)");
             case CRIME -> line.replace("x Canada's", "× Canada’s crime rate");
             case FOOD -> line.replace("go hungry, the shops cannot serve them", "hungry · Main constraint · Food supply")
@@ -1071,7 +1072,7 @@ public final class Alerts {
     }
 
     private static String capacityLine(String line) {
-        return line.replace(" " + CityNeeds.SERVED, " of demand");
+        return line.replace("× " + CityNeeds.SERVED, "× demand").replace(" " + CityNeeds.SERVED, " of demand");
     }
 
     /** The band names in the inbox refer to net wealth, including investments and debt. */
@@ -1154,7 +1155,8 @@ public final class Alerts {
                         .replace(" overcrowded", " households needing housing");
                 case BANK -> line.replace("There is none", "The city has no operating bank.");
                 case PENSIONS, BUDGET -> line.replace(" short a month", " monthly shortfall");
-                case LAND, CELLS, POWER, WATER, STREETS, FOOD, CRIME, SCHOOLS -> reading.need() == null ? line : needLine(reading.need());
+                case LAND, CELLS, POWER, WATER, STREETS, FOOD, CRIME, SCHOOLS, GENERAL_CARE, CHILDCARE, SENIOR_CARE ->
+                        reading.need() == null ? line : needLine(reading.need());
                 default -> line;
             };
         }
