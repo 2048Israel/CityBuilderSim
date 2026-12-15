@@ -5578,6 +5578,13 @@ public class SaveFileCheck {
         assertTrue(month + " loads", back.getLoadFailure() == null && back.getMonth() == live.getMonth());
         assertTrue(month + " the settled split and all transactions reload", journal.equals(back.getHouseholds().journal(back.getFamilies())));
         sameHouseholdLines(month, before, back);
+        // Saving again before the first press used to return the same journal on both calls.
+        var first = SaveSlotCheck.Walk.of(back.getHouseholds().journal(back.getFamilies()), "first");
+        var second = SaveSlotCheck.Walk.of(back.getHouseholds().journal(back.getFamilies()), "second");
+        assertTrue(month + " both reopened journals are fully visible to the save walk",
+                first.opaque.isEmpty() && second.opaque.isEmpty());
+        assertTrue(month + " repeated saves after loading share no mutable journal entry",
+                SaveSlotCheck.Walk.shared(first, second).isEmpty());
 
         // Remove just this optional key. A second save of that earlier format must not invent transactions.
         var json = com.google.gson.JsonParser.parseString(Files.readString(files.saveFile(10))).getAsJsonObject();

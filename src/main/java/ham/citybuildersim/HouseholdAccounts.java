@@ -169,7 +169,7 @@ public class HouseholdAccounts {
 
     public HouseholdJournal.Activity activity(Household c) {
         if (missingDetail) return null;
-        return reopened == null ? HouseholdJournal.Activity.of(c) : reopened.cells().get(c.key());
+        return reopened == null ? HouseholdJournal.Activity.of(c) : reopened.activity(c.key());
     }
 
     public HouseholdJournal.City cityBooks() {
@@ -190,7 +190,7 @@ public class HouseholdAccounts {
 
     HouseholdJournal journal(FamilyModel families) {
         if (missingDetail || ledgers == null) return null;
-        if (reopened != null) return reopened;
+        // Even two saves straight after a load get separate maps of the same closing entries.
         var cells = new java.util.LinkedHashMap<String, HouseholdJournal.Activity>();
         for (Household c : ledgers.cells()) cells.put(c.key(), activity(c));
         var rows = new java.util.ArrayList<FeeParts>();

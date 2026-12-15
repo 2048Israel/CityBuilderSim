@@ -11,9 +11,15 @@ import java.util.Map;
  */
 public record HouseholdJournal(Map<String, Activity> cells, List<HouseholdAccounts.FeeParts> rows, City city, Transfers transfers) {
     public HouseholdJournal {
-        cells = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(cells));
+        // Keep the ledger order on disk. The snapshot walk must see the owned map itself.
+        cells = new LinkedHashMap<>(cells);
         rows = List.copyOf(rows);
     }
+
+    /** Restrict the caller's view only. Each snapshot owns its backing map. */
+    @Override public Map<String, Activity> cells() { return java.util.Collections.unmodifiableMap(cells); }
+
+    Activity activity(String key) { return cells.get(key); }
 
     /** Flows on the statement plus the amount the bank would still lend at the close. */
     public record Activity(Household.Allocation allocation, double drawn, double borrowed, double repaid,
