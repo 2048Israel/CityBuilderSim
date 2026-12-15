@@ -1985,10 +1985,15 @@ public class PolicyPagesCheck {
                 parted != null && "three rates".equals(parted.reading()) && three.equals(readingOf(rows, "Profit")) && four.equals(readingOf(rows, "Sales"))
                         && three.equals(readingOf(rows, "Wage")) && b.stagedValues().size() == 3 && near(b.stagedValues().getOrDefault("base:sales", 0.0), profit0 + 4 * step),
                 parted + " " + rows + " " + b.stagedValues());
-        if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
+        b.openTaxRow(PolicyBench.TOGETHER);
+        b.apply(3);
+        check(city + ": Apply with All three open keeps each distinct staged rate",
+                near(policy.getProfitTaxRate(), profit0 + 3 * step) && near(policy.getSalesTaxRate(), profit0 + 4 * step)
+                && near(policy.getWageTaxRate(), profit0 + 3 * step) && b.stagedValues().isEmpty());
+        b.openTaxRow(PolicyBench.TOGETHER);
 
         // 4. A sector's move kept at the city's rate under it: its dial stops at 0%, and a move held there by a lower city rate says its points.
-        change(() -> policy.setProfitOffset(sector.key(), -profit0));
+        change(() -> { policy.setIncomeTaxRate(profit0); policy.setProfitOffset(sector.key(), -profit0); });
         b.open("Taxes", "Profit");
         openOwn(s);
         LeverView dial = b.lever(key);
@@ -2079,9 +2084,14 @@ public class PolicyPagesCheck {
         b.press("The bank");
         List<String> words = b.words();
         check(city + ": the bank names last month’s bill beside next month’s estimate",
-                words.contains("Last month’s bill at Retail’s rate") && b.payerRows().stream().anyMatch(r ->
+                words.contains("Last month’s bill") && b.payerRows().stream().anyMatch(r ->
                         "The bank".equals(r.name()) && Money.money(g.getEconomyManager().getBankTax()).equals(r.figure())));
         checkEffect(city, "Estimated bill next month", PolicyPreview.taxTake(g, live).bank());
+        b.pressTaxStep("Profit", 1);
+        TaxPolicy staged = live.copy();
+        staged.setProfitTaxRate(live.getProfitTaxRate() + PolicyBench.STEP_INCOME);
+        checkEffect(city + " after a step on Profit", "Estimated bill next month", PolicyPreview.taxTake(g, staged).bank());
+        b.pressAction("Discard");
         b.press("The bank");
         double rate = live.getWageTaxRate(), booked = booked()[2];
         check(city + ": positive wage receipts and a positive wage rate", booked > 0 && rate > 0);
@@ -2092,7 +2102,7 @@ public class PolicyPagesCheck {
             words = b.words();
             check(city + ": zero wage rate " + when + ", last month’s payment stays separate from the band estimates",
                     words.contains("Last month") && words.contains(Money.money(booked)) && !words.contains("by 0 bands")
-                    && words.contains("Estimated tax by pay band at the rates shown")
+                    && words.contains("Estimated monthly tax at the rates shown · 0 bands with tax")
                     && words.contains(WageBand.values().length + " with no estimated tax")
                     && near(booked()[2], booked) && (when.equals("staged") ? near(live.getWageTaxRate(), rate) : live.getWageTaxRate() == 0));
         }
@@ -2128,8 +2138,10 @@ public class PolicyPagesCheck {
                 vat.isInRefund(first) && open != null && open == b.payerDial("sales:" + first, false)
                 && rows.stream().anyMatch(r -> name.equals(r.name()) && r.open() && r.refund())
                 && b.words().stream().anyMatch(w -> w.contains(name.toUpperCase()) && w.endsWith(" OWN RATE")));
-        check(city + ": the same thumb is still held one step up under paid nothing",
-                b.stillHeld("sales:" + second, held, PolicyBench.STEP_INCOME) && vat.getNet(second) == 0);
+        check(city + ": the same thumb is still held one step up under paid nothing and stages on release",
+                b.releaseHeld("sales:" + second, held, PolicyBench.STEP_INCOME) && vat.getNet(second) == 0
+                && near(b.stagedValues().getOrDefault("sales:" + second, 0.0), PolicyBench.STEP_INCOME));
+        if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
         checkRefundAmounts(city, rows, inRefund());
         double rate = policy.getSalesTaxRate();
         change(() -> policy.setSalesTaxRate(0));

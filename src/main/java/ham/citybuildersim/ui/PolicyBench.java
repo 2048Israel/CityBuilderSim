@@ -1134,18 +1134,18 @@ public final class PolicyBench {
         return FollowBench.fx(() -> {
             Slider s = payerDial(key);
             if (hold && s != null) {
-                s.setValueChanging(true);
+                javafx.event.Event.fireEvent(s, FrameBench.mouse(s, javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
                 s.setValue(s.getValue() + s.getBlockIncrement());
             }
             return s;
         });
     }
 
-    public boolean stillHeld(String key, Slider original, double thumb) throws Exception {
+    public boolean releaseHeld(String key, Slider original, double thumb) throws Exception {
         return FollowBench.fx(() -> {
             boolean same = original != null && original == payerDial(key) && Kept.held(original)
                     && Math.abs(original.getValue() - thumb) < 1e-9;
-            if (original != null) original.setValueChanging(false);
+            if (same) javafx.event.Event.fireEvent(original, FrameBench.mouse(original, javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
             return same;
         });
     }

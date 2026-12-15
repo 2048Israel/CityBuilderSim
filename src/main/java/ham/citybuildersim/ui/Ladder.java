@@ -98,6 +98,8 @@ public final class Ladder {
     private String[] markNames = new String[0];
     private DoubleConsumer track;
     private String idle;
+    private String resting;
+    private Slider control;
 
     private Ladder(double min, double max, double step, DoubleFunction<String> reads) {
         this.min = min;
@@ -162,6 +164,12 @@ public final class Ladder {
     /** What the reading says, in grey, while the thumb sits on the current value and nothing is staged (0.7.36): "three rates" for a dial whose current is one of several. */
     public Ladder idle(String words) { idle = words; return this; }
 
+    /** The thumb represents just one of several different rates until the player moves it. */
+    Ladder resting(String words) { resting = words; return this; }
+
+    /** The actual slider after build, for pages that follow a held thumb through a redraw. */
+    Slider control() { return control; }
+
     /** The keys a slider keeps the latest build's ladder and reading label under, for the listener added once to read. */
     private static final String LADDER = "kept.ladder", READING_LABEL = "kept.reading";
 
@@ -188,6 +196,7 @@ public final class Ladder {
         // on it left alone: while it is held (a month landed mid-drag) neither its range nor its thumb
         // is set, and the reading says what the listener would for the thumb's own snapped value.
         Slider bar = Kept.of(Slider.class, () -> new Slider(min, max, at));
+        control = bar;
         Kept.grip(bar);
         bar.getProperties().put(LADDER, this);
         bar.setBlockIncrement(step);
@@ -206,7 +215,8 @@ public final class Ladder {
 
         // The reading's words and style are worked out first and set once each (KP2b): a label made empty and then told its words is two
         // changes of its text a draw, and the CSS and layout they ask for run every month.
-        Said says = said(thumb, held ? moved(thumb, current, step) : off);
+        Said says = !held && resting != null ? new Said(resting, Palette.words(Palette.SIZE_BODY, Palette.TEXT_MUTED))
+                : said(thumb, held ? moved(thumb, current, step) : off);
         Label reading = Kept.label(says.text());
         reading.setStyle(says.style());
         reading.setPrefWidth(readingWidth);
