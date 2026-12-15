@@ -1052,6 +1052,18 @@ public class AlertsCheck {
         Alerts.Reading bank = marks(none).get(Alerts.Kind.BANK);
         report("a first bank on site: the mark still says there is none, and not that it has lent all it can", bank.holds() && bank.need().onSite() > 0 && bank.title().equals("There is no bank"),
                 bank.title() + ", " + bank.line());
+        assertTrue("fixture: no operating branch and an empty loan book still give zero strain",
+                none.getBank().getBranches() == 0 && none.getBank().getWeightedBook() == 0
+                && bank.value() == 0 && bank.valueWords().equals(Alerts.words(Alerts.Unit.SHARE, 0)));
+        bankWarning(bank, "There is no bank");
+        bankWarning(cause(founded("bank-failure"), Alerts.Kind.BANK), "The bank has failed");
+    }
+
+    private static void bankWarning(Alerts.Reading r, String warning) {
+        report("the bank warning takes priority on the map and card 6: " + warning,
+                r.holds() && r.title().equals(warning) && r.figure().isEmpty()
+                && AlertsBench.amberName(r).equals(warning) && AlertsBench.warning(r).equals(warning),
+                r.title() + " / " + r.valueWords() + " / " + AlertsBench.amberName(r) + " / " + AlertsBench.warning(r));
     }
 
     /* =====================================================================

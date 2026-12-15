@@ -497,6 +497,7 @@ final class AlertRow {
     static String shortName(Alerts.Alert a) {
         // Alerts.abroad replaces the reserve ratio with the fall only when the fall caused the stop.
         if (a.kind() == Alerts.Kind.MONEY_LEAVING && !a.reading().headline().isEmpty()) return "currency depreciation";
+        if (a.reading().bankUnavailable()) return a.title();
         if (a.kind() == Alerts.Kind.BANK && !a.reading().figure().isBlank()) return "bank lending capacity";
         if (a.kind() == Alerts.Kind.HIGHWAYS && a.reading().headline().isEmpty()) return "unserved traffic in highway equivalents";
         return shortName(a.kind(), a.reading().title());

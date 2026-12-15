@@ -78,6 +78,7 @@ public final class Alerts {
 
     /** A bank's strain past this has no share to say: there is no room at all under what it has lent (Bank.strain()). */
     private static final double NO_ROOM = 1e6;
+    private static final String NO_BANK = "There is no bank", FAILED_BANK = "The bank has failed";
     private static final String LENDING_LIMIT = "The bank has lent all it can";
     private static final String CAPITAL_STOP = "The money is leaving";
 
@@ -364,8 +365,15 @@ public final class Alerts {
             return n;
         }
 
+        /** An empty book can give zero strain even when no bank can lend.
+         * Keep the measured value and dismissal steps, but lead with the actual warning. */
+        public boolean bankUnavailable() {
+            return kind == Kind.BANK && (NO_BANK.equals(title) || FAILED_BANK.equals(title));
+        }
+
         /** The figure in words, or "" where there is none. */
         public String figure() {
+            if (bankUnavailable()) return "";
             return headline.isEmpty() ? valueWords() : headline;
         }
 
@@ -718,7 +726,7 @@ public final class Alerts {
                 // Failed, or not there at all, is past any figure, and no room is past every share: a dismissed "has lent all it can" comes back as either.
                 int atLeast = failed || noBank ? lent.length + 1 : noRoom ? lent.length : 1;
                 out.put(Kind.BANK, new Reading(Kind.BANK, open(need), red(need), strain, lent, true, atLeast, Unit.SHARE,
-                        failed ? "The bank has failed" : noBank ? "There is no bank" : LENDING_LIMIT,
+                        failed ? FAILED_BANK : noBank ? NO_BANK : LENDING_LIMIT,
                         failed || noBank ? need.reading() : noRoom ? "The bank has no lending capacity left." : words(Unit.SHARE, strain) + " of lending capacity used",
                         1, List.of(Page.BANK), need, body("bank")));
             }
