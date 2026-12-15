@@ -314,10 +314,14 @@ public final class PolicyPreview {
         return Math.abs(then - now) > 1e-9 * Math.max(Math.abs(then), Math.abs(now));
     }
 
-    /** The floor's own move at a staged real floor: see FloorMove. The jobs whose target at it parts from their target at the floor in force (floorMoves()) are the ones it moves. */
+    /**
+     * The floor's own move at a staged real floor: see FloorMove. The jobs whose target at it parts from their target at the floor in force (floorMoves())
+     * are the ones it moves. Both floors as the dial holds them (floorCappedAt(): under the tie to the average wage, the share held to its bounds), so two
+     * settings the month gives the same floor move the same (REV-WGB1).
+     */
     public static FloorMove floorMoveAt(Game g, double floor) {
-        double[] now = targetsAt(g, g.getLabourMarket().getMinimumWage());
-        double[] then = targetsAt(g, floor);
+        double[] now = targetsAt(g, floorCappedAt(g, g.getLabourMarket().getMinimumWage()));
+        double[] then = targetsAt(g, floorCappedAt(g, floor));
         long[] posts = g.getPopulationManager().getJobs();
         double[] fill = g.getPopulationManager().getJobFillRate();
         double workers = 0, payNow = 0, payThen = 0, billNow = 0, billThen = 0;
@@ -355,32 +359,52 @@ public final class PolicyPreview {
                             double anyway, double anywayTarget, double falling, double billNow, double billThen) { }
 
     /**
-     * The floor in today's money next month with the dial set to the real floor `floor` today (WGB1): the month's own functions in the month's order, the
-     * dial set (LabourMarket.floorSetAt(), tieShareSetAt(): setMinimumWage()), then the tie struck on the average wage as the month turns
-     * (floorStruck(): followAverageWage(), Game's monthly word before the wages are walked), in today's money. At the floor in force, the tie struck
-     * from the share it holds. Today's cost of living: the month moves it before the tie, by a few hundredths of a percent.
+     * The floor in next month's money with the dial set to the real floor `floor` today (WGB1): the month's own functions in the month's order
+     * (Game.strikeTheFloor() between the dial and the wages' walk). The dial set at today's cost of living (LabourMarket.floorSetAt(), tieShareSetAt():
+     * setMinimumWage()); the cost of living moved (Game.costOfLivingNext(): updateCostOfLiving()), a floor tied to nothing keeping its cash
+     * (floorIndexedAt()); the tie struck on the average wage at the new cost of living (floorStruck(): followAverageWage()); the floor's cash at it
+     * (cashAt(): cashMinimumWage(), what advanceMonth() holds the wages at). At the floor in force, the tie struck from the share it holds.
+     * REV-WGB1: the first mend read today's cost of living, so a $21 floor indexed to $21.02 left out everyone paid $21.01.
      */
     public static double floorNextAt(Game g, double floor) {
         LabourMarket m = g.getLabourMarket();
         double average = g.getPopulationManager().getAverageWage(), inForce = m.getMinimumWage();
-        double struck = floor == inForce ? m.floorStruck(inForce, m.getTieShare(), average)
-                : m.floorStruck(m.floorSetAt(floor), m.tieShareSetAt(floor), average);
-        return m.cashAt(struck);
+        double today = m.getCostOfLiving(), next = g.costOfLivingNext();
+        boolean kept = floor == inForce;
+        double set = kept ? inForce : m.floorSetAt(floor), share = kept ? m.getTieShare() : m.tieShareSetAt(floor);
+        double indexed = m.floorIndexedAt(set, m.cashAt(set, today), next);
+        return m.cashAt(m.floorStruck(indexed, share, average, next), next);
     }
 
     /**
      * A job's wage next month with the dial set to the real floor `floor` today (WGB1): advanceMonth()'s step (LabourMarket.wageStep()) from its wage,
-     * toward its own target at this month's multiples (marketTarget()), held at floorNextAt(). PolicyPreviewCheck holds it to the month Game runs.
+     * toward its own target (marketTarget()) at next month's cost of living (Game.costOfLivingNext()) and this month's multiples, held at floorNextAt().
+     * The multiples are the one figure the month refreshes that this cannot know: next month's posts, supply and licences (repriceLabour()).
+     * PolicyPreviewCheck holds it to the month on fixed figures exactly, and to the month played within what the refreshed multiples move.
      */
     public static double wageNextAt(Game g, JobType job, double floor) {
         LabourMarket m = g.getLabourMarket();
-        return m.wageStep(m.getWage(job), m.marketTarget(job), floorNextAt(g, floor));
+        return m.wageStep(m.getWage(job), m.marketTarget(job, g.costOfLivingNext()), floorNextAt(g, floor));
+    }
+
+    /**
+     * The real floor a dial at `floor` holds, in founding money at today's cost of living (REV-WGB1): under the tie to the average wage, the floor the
+     * tie strikes from it (LabourMarket.floorSetAt(), tieShareSetAt(), floorStruck(), at the floor in force from the share it holds), so a dial past
+     * MAX_TIE_SHARE of the average holds the floor at that share; under the other ties the dial itself, the figure the month keeps. What the page's
+     * share of the average wage, the payroll in about a year and the city's own payroll read: two settings the month gives the same floor read the same.
+     */
+    public static double floorCappedAt(Game g, double floor) {
+        LabourMarket m = g.getLabourMarket();
+        if (m.getFloorTie() != LabourMarket.FloorTie.AVERAGE_WAGE) return floor;
+        double average = g.getPopulationManager().getAverageWage(), inForce = m.getMinimumWage();
+        return floor == inForce ? m.floorStruck(inForce, m.getTieShare(), average)
+                : m.floorStruck(m.floorSetAt(floor), m.tieShareSetAt(floor), average);
     }
 
     /** The floor's hold next month at a staged real floor: see FloorHold. */
     public static FloorHold floorHoldAt(Game g, double floor) {
         LabourMarket m = g.getLabourMarket();
-        double floorNow = floorNextAt(g, m.getMinimumWage()), floorThen = floorNextAt(g, floor);
+        double floorNow = floorNextAt(g, m.getMinimumWage()), floorThen = floorNextAt(g, floor), living = g.costOfLivingNext();
         boolean raised = floorThen > floorNow && floorMoves(floorNow, floorThen), lowered = floorThen < floorNow && floorMoves(floorNow, floorThen);
         long[] posts = g.getPopulationManager().getJobs();
         double[] fill = g.getPopulationManager().getJobFillRate();
@@ -389,7 +413,7 @@ public final class PolicyPreview {
             int i = job.ordinal();
             if (i >= posts.length) break;
             double filled = posts[i] * fill[i];
-            double today = m.getWage(job), target = m.marketTarget(job);
+            double today = m.getWage(job), target = m.marketTarget(job, living);
             double now = m.wageStep(today, target, floorNow), then = m.wageStep(today, target, floorThen);
             billNow += filled * now;
             billThen += filled * then;
@@ -445,11 +469,11 @@ public final class PolicyPreview {
      * floor at `floor` (WG1): cityPayroll() plus what the staff's pay moves by, job by job - the three sums the month makes (BuildingManager.getCategoryPayroll() for
      * EDUCATION and HEALTHCARE as Game's care and schools steps call it, Research.payroll() for each field with posts as settleResearchBill() does) taken at every job's
      * target at `floor`, less the same at every job's target at the floor in force. So at the floor in force it is cityPayroll() exactly, and a floor that reaches none
-     * of the staff's jobs (it lifts only the wages under it) moves it by nothing.
+     * of the staff's jobs (it lifts only the wages under it) moves it by nothing. Both floors as the dial holds them (floorCappedAt(), REV-WGB1).
      */
     public static double cityPayrollAt(Game g, double floor) {
-        double[] now = targetsAt(g, g.getLabourMarket().getMinimumWage());
-        double[] then = targetsAt(g, floor);
+        double[] now = targetsAt(g, floorCappedAt(g, g.getLabourMarket().getMinimumWage()));
+        double[] then = targetsAt(g, floorCappedAt(g, floor));
         return cityPayroll(g) + (staffPay(g, then) - staffPay(g, now));
     }
 

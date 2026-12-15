@@ -16218,14 +16218,9 @@ public class Game {
          * ...half of it from what people expect, once the basket is based
          * (0.7.42): see LabourMarket, HALF WHAT PEOPLE EXPECT, HALF THE CHASE.
          */
-        if (priceIndex.isBased()) {
-            labourMarket.updateCostOfLiving(priceIndex.getIndex(), expectations.monthlyExpected());
-        } else {
-            labourMarket.updateCostOfLiving(priceIndex.getIndex());
-        }
         // The floor's tie to the average wage (WG1) is struck once a month from last month's wages, before repriceLabour() walks them.
         // A floor tied to prices or to nothing ignores the word; the market keeps the figure for the dial to read the share off.
-        labourMarket.followAverageWage(populationManager.getAverageWage());
+        strikeTheFloor();
         /*
          * ...AND THE FLOOR HOLDS ITS WORTH. The minimum wage is a standard of
          * living now, so the cash figure is restruck from the index every month
@@ -18919,6 +18914,32 @@ public class Game {
     public LabourMarket getLabourMarket() { return labourMarket; }
     public WantedPosts getWantedPosts() { return wantedPosts; }
     public Education getEducation() { return education; }
+
+    /**
+     * The top of the labour market's month (startOfMonthUpdate(); WGB1 drew it out unchanged): the cost of living moved on the price index, and on
+     * expected inflation once the basket is based (LabourMarket, HALF WHAT PEOPLE EXPECT, HALF THE CHASE), a floor tied to nothing keeping its cash;
+     * then the tie to the average wage struck from last month's wages. Before repriceLabour() walks the wages. PolicyPreviewCheck runs it on a copy of
+     * a city to hold the floor's preview to the month on fixed figures.
+     */
+    void strikeTheFloor() {
+        if (priceIndex.isBased()) {
+            labourMarket.updateCostOfLiving(priceIndex.getIndex(), expectations.monthlyExpected());
+        } else {
+            labourMarket.updateCostOfLiving(priceIndex.getIndex());
+        }
+        labourMarket.followAverageWage(populationManager.getAverageWage());
+    }
+
+    /**
+     * The cost of living strikeTheFloor() moves the labour market to, read today (WGB1, REV-WGB1): LabourMarket.costOfLivingNext() on the price index and
+     * expected inflation as they stand, the same branch on whether the basket is based. Nothing in the month moves either before strikeTheFloor() reads
+     * them (the index and expectations take their month after the wages walk), so this is next month's figure, not an estimate. The floor's preview reads
+     * it (PolicyPreview.floorNextAt()) for the floor's cash and every wage's base.
+     */
+    public double costOfLivingNext() {
+        return priceIndex.isBased() ? labourMarket.costOfLivingNext(priceIndex.getIndex(), expectations.monthlyExpected())
+                : labourMarket.costOfLivingNext(priceIndex.getIndex());
+    }
 
     /**
      * Re-prices labour, then hands the new wages to everyone who pays them.
