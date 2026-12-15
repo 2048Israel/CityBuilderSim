@@ -983,3 +983,27 @@ The early treasury comparison uses the same source and seeds. Cash per resident 
 | 48 | 975 | 1.537475 | 0 | 4 | 25.8914% |
 | 60 | 1,155 | 0.628847 | 0 | 4 | 10.6127% |
 | 120 | 2,156.5 | 0.833319 | 32.876638 | 9 | 17.1085% |
+
+### What the completed sites hired and consumed
+
+Two Grain Farms placed ahead of one Livestock Farm changed the final farm's decision to buy a milking machine. The funded basket installed that machine. Both advice buttons, the bottom console's quick-build tile, the order bar, funding page and the sector's Fit button now retain the offer they showed. A changed refit lists its new supplier, gains and jobs before confirmation. Resurfacing an existing Gravel Road still uses its separate paving command.
+
+A two-site control exposed a second claim on scarce building materials. The two offers previously allowed 17 and 4 units of local materials from stock of 17. They now allow 17 local units and four imports. The signed contract records that allowance. The stock stays at the plant until the crews use it. Removing the plant's stock between placement and completion made the city pay its actual import bill less the allowance already paid. See `target/SCH1-R9-basket/s-door-check-red.stdout` and the final OpeningOrderCheck log there.
+
+| Paid order | Before the correction | What the city's own operating books showed |
+| --- | --- | --- |
+| Caster in the standing furnace | The next order could claim all ten diploma workers again. | The fit released 15 ordinary posts and added ten diploma posts. Spare diploma staff for the next furnace went from +2 to −8 at booking and stayed at −8 on completion. |
+| Tractor in a Grain Farm after a Mixed Farm tractor | The Grain Farm expected to release 125.18 tonnes of captive feed and four ordinary posts. | The first tractor left 80% of the farmland on horses. The second released the remaining 100.144 tonnes of feed, four ordinary posts and one diploma post. |
+| Drive-less Meat Works and Bottling Plant | The order assumed eight and four units of bought electricity. | The Meat Works used 10.368 tonnes of thermal coal and the Bottling Plant 5.184 tonnes at the fixture's operating rate. Both drew zero from the grid. The market filled both fuel orders. |
+| Motor depot and driverless kit for an empty fleet | The quote valued driverless work on zero trucks, giving a zero fee. | Payment of 769.345237k delivered 100 trucks. At the same capacity the kit changed driver posts from 122 to 32. The opening and standing quotes both valued the full-rate patent fee at 45k. |
+| FE1 freight service | The fee strike found no physical good produced at a depot and accrued zero. | Hauling 300,000 tonnes against capacity of 600,000 incurred 22.5k. The expense, import and audit entries agreed. Idle and unfitted fleets each paid zero. |
+
+The FIFO fitting and licence reservations are in 204832608. The physical fuel and FE1 changes are in 5e8bfb22e. Fuel use follows the equipment-weighted steam share over the sector's whole fleet. The freight goods month captures its eligible depots, full-rate fee and capacity before expiry, refitting or redenomination. The service invoice uses the tonnes the city trucks actually hauled. Optional freight save fields preserve an outstanding entry across a load. A save from before this entry existed carries no prior FE1 liability. See `target/SCH1-committed-r3`.
+
+### Proof through payment and completion
+
+At f3b9987c4 all 84 forecast lots went through a funded order door and reached operation. The sweep compares offered jobs by grade in the employer and the entire city, household wage receipts and the employer's payroll. It also checks site land, debt issued, the construction and equipment receipts, all supplier stocks and all traded goods. Money differences must be within one cent. The twelve orders denied a mineral site left the city untouched, then bought and built on legal ground with the required deposit. The nine fixed-fit controls paid for their deliveries. Three Engineering Services Office controls failed without licences and hired the offered grades after a qualified purchase. The changed explicit supplier and the changed bond-funded order both required renewed consent.
+
+OrderSettlementCases measures the incumbent milker's patent against two separately bought farm fleets, the forecourt's receipts at actual demand, and the crops released from the horses. The sweep uses the native builders and contract settlement for domestic and foreign work. See `target/SCH1-R9-sweep-final.out` (84 cases, 0 failed, 0 blocked) and `target/SCH1-R9-opening.out`.
+
+The gate box ran 20 named harnesses in 108 seconds on the post-sweep tree. Eighteen passed, including the old-save, fitting, 84-order, school, haulage and scale checks. The OrderDoorCheck landlord fixture retained its recorded CKP1 result. Village1900Check still reported the existing rent row and the three played outcomes identified above, for the single fixture round after the 80. See `target/SCH1-R9-lead/named-suite.txt`.
