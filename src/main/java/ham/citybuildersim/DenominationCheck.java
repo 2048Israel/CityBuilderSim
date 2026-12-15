@@ -725,6 +725,7 @@ public class DenominationCheck {
 
         ReformFields.city(plain);
         ReformFields.nextBills(buses);
+        ReformPayments.check();
 
         /* ============ 7. THE TRADE BY PARTNER (DZ1, 2026-11-02) ============
 
