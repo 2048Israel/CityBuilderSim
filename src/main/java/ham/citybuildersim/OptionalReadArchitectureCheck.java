@@ -59,7 +59,7 @@ final class OptionalReadArchitectureCheck {
             "GameFiles.yearBookFile", "GameFiles.decadeBookFile", "GameFiles.yearBookCsv", "GameFiles.yearBookWithinCsv",
             "GameFiles.decadeBookCsv", "GameFiles.decadeBookWithinCsv", "GameFiles.ConversionOriginal.<init>",
             "GameFiles.requiredCityTarget", "GameFiles.rawSourceFormat", "GameFiles.permitsFutureTrim",
-            "GameFiles.preserveConversionOriginal", "GameFiles.preserveTrimSources",
+            "GameFiles.preserveConversionOriginal", "GameFiles.preserveTrimSources", "GameFiles.preserveTrimAuthority",
             "PendingHistories.referenced", "PendingHistories.preserveDiscarded", "PendingHistories.discard",
             "SavePaths.nearestExisting",
             "SavedTimeline.Session.requiredAuthority", "GameFiles.<init>", "SavedGenerations.<init>",
@@ -201,6 +201,36 @@ final class OptionalReadArchitectureCheck {
         if (parse(Map.of("Probe", overridden)).inspectOptional().isEmpty()
                 || !parse(Map.of("Probe", overridden.replace("return first.equals(second);", "return OptionalReads.read(\"override\", null, () -> first.equals(second));"))).inspectOptional().isEmpty())
             throw new IOException("Optional guard exempted an explicit record override or rejected its boundary.");
+        String sortedMembers = "package ham.citybuildersim; class Probe { record Holder(long key) { } record Member(Holder d) { }"
+                + " @OptionalReads.Entry Object probe(java.util.List<Member> members) {"
+                + " members.sort((p, q) -> Long.compare(p.d().key, q.d().key));"
+                + " members.sort(java.util.Comparator.comparingLong(p -> p.d().key)); return null; } }";
+        if (!parse(Map.of("Probe", sortedMembers)).inspectOptional().isEmpty())
+            throw new IOException("Optional guard lost a known collection element through a comparator's local field receiver.");
+        String readingComparator = sortedMembers.replace("record Member(Holder d) { }", "record Member(Holder d) { public Holder d() {"
+                + " java.nio.file.Files.isRegularFile(java.nio.file.Path.of(\"x\")); return d; } }");
+        String wrappedComparator = readingComparator.replace(" members.sort((p, q)", " return OptionalReads.read(\"sort\", null, () -> { members.sort((p, q)")
+                .replace("return null; } }", "return null; }); } }");
+        if (parse(Map.of("Probe", readingComparator)).inspectOptional().isEmpty()
+                || !parse(Map.of("Probe", wrappedComparator)).inspectOptional().isEmpty())
+            throw new IOException("Optional guard exempted a comparator receiver's explicit physical-read accessor or rejected its boundary.");
+        String commonReturn = "package ham.citybuildersim; class Probe { record Member(int score) { }"
+                + " Member choose(int a, int b) { return null; } Member choose(String a, Member b) { return null; }"
+                + " @OptionalReads.Entry Object probe() { return choose(null, null).score(); } }";
+        if (!parse(Map.of("Probe", commonReturn)).inspectOptional().isEmpty())
+            throw new IOException("Optional guard lost the agreed result type of all candidate overloads.");
+        String readingReturn = commonReturn.replace("record Member(int score) { }", "record Member(int score) { public int score() {"
+                + " return java.nio.file.Files.isRegularFile(java.nio.file.Path.of(\"x\")) ? 1 : 0; } }");
+        if (parse(Map.of("Probe", readingReturn)).inspectOptional().isEmpty()
+                || !parse(Map.of("Probe", readingReturn.replace("return choose(null, null).score();",
+                        "return OptionalReads.read(\"overloads\", null, () -> choose(null, null).score());"))).inspectOptional().isEmpty())
+            throw new IOException("Optional guard lost a physical effect behind overloaded methods with one result type.");
+        String readingOverload = commonReturn.replace("Member choose(int a, int b) { return null; }", "Member choose(int a, int b) {"
+                + " java.nio.file.Files.isRegularFile(java.nio.file.Path.of(\"x\")); return null; }");
+        if (parse(Map.of("Probe", readingOverload)).inspectOptional().isEmpty()
+                || !parse(Map.of("Probe", readingOverload.replace("return choose(null, null).score();",
+                        "return OptionalReads.read(\"overload body\", null, () -> choose(null, null).score());"))).inspectOptional().isEmpty())
+            throw new IOException("Optional guard skipped a candidate overload body's physical effect while refining its return receiver.");
         try { parse(Map.of()).inspect(); throw new IOException("Optional guard accepted an empty scan."); }
         catch (IllegalArgumentException expected) { }
         Method node = model.methods.values().stream().filter(method -> method.key.equals("SavedHistory.optional")
@@ -318,6 +348,8 @@ final class OptionalReadArchitectureCheck {
                 "java.nio.file.Files.readAllBytes(gameFiles.historyFile(slot));");
         strictIncomingControl(actual, "GameFiles", "r19ConservationInputControl", "java.nio.file.Path path, String hash",
                 "preserveConversionOriginal(path, 0, hash);");
+        strictIncomingControl(actual, "GameFiles", "r19TrimConservationInputControl", "TrimAuthority trim",
+                "preserveTrimAuthority(trim);");
         strictIncomingControl(actual, "PendingHistories", "r19PendingPathInputControl", "Ledger state, java.nio.file.Path path",
                 "referenced(state, path);");
         strictIncomingControl(actual, "SavePaths", "r19PhysicalAncestorInputControl", "java.nio.file.Path path",
@@ -467,6 +499,18 @@ final class OptionalReadArchitectureCheck {
                     new TreeScanner<Void, Void>() {
                         Binding scope = initial;
                         ExpressionTree lambdaSource;
+                        boolean comparatorParameters;
+                        boolean comparatorSource(ExpressionTree expression) {
+                            if (expression instanceof IdentifierTree identifier) {
+                                Binding local = scope == null ? null : scope.find(identifier.getName().toString());
+                                String declared = local == null ? "" : local.type;
+                                if (declared.equals("var") && local.initializer instanceof NewClassTree created) declared = created.getIdentifier().toString();
+                                return Set.of("List", "ArrayList", "LinkedList", "Collection", "Stream").contains(simple(declared));
+                            }
+                            if (expression instanceof MethodInvocationTree invocation && invocation.getMethodSelect() instanceof MemberSelectTree select
+                                    && Set.of("stream", "parallelStream").contains(select.getIdentifier().toString())) return comparatorSource(select.getExpression());
+                            return false;
+                        }
                         @Override public Void scan(Tree node, Void unused) {
                             if (node != null) bindings.put(node, scope);
                             return super.scan(node, unused);
@@ -496,15 +540,24 @@ final class OptionalReadArchitectureCheck {
                             Binding enclosing = scope;
                             for (VariableTree parameter : lambda.getParameters())
                                 scope = new Binding(parameter.getName().toString(), declared(parameter.getType()),
-                                        lambda.getParameters().size() == 1 ? lambdaSource : null, true, scope);
+                                        lambda.getParameters().size() == 1 || comparatorParameters && lambda.getParameters().size() == 2 ? lambdaSource : null, true, scope);
                             scan(lambda.getBody(), unused); scope = enclosing; return null;
                         }
                         @Override public Void visitMethodInvocation(MethodInvocationTree invocation, Void unused) {
                             scan(invocation.getMethodSelect(), unused);
                             for (ExpressionTree argument : invocation.getArguments()) {
                                 ExpressionTree previous = lambdaSource;
-                                lambdaSource = invocation.getMethodSelect() instanceof MemberSelectTree select ? select.getExpression() : null;
-                                scan(argument, unused); lambdaSource = previous;
+                                boolean previousComparator = comparatorParameters;
+                                if (invocation.getMethodSelect() instanceof MemberSelectTree select) {
+                                    String receiver = select.getExpression().toString(), name = select.getIdentifier().toString();
+                                    boolean factory = Set.of("Comparator", "java.util.Comparator").contains(receiver)
+                                            && Set.of("comparing", "comparingInt", "comparingLong", "comparingDouble", "thenComparing",
+                                                    "thenComparingInt", "thenComparingLong", "thenComparingDouble").contains(name);
+                                    if (!factory) lambdaSource = select.getExpression();
+                                    else if (!previousComparator) lambdaSource = null;
+                                    comparatorParameters = Set.of("sort", "sorted").contains(name) && comparatorSource(select.getExpression()) || factory && previousComparator;
+                                } else { lambdaSource = null; comparatorParameters = false; }
+                                scan(argument, unused); lambdaSource = previous; comparatorParameters = previousComparator;
                             }
                             return null;
                         }
@@ -648,7 +701,15 @@ final class OptionalReadArchitectureCheck {
                     String owned = internal(returned, target);
                     return owned.isEmpty() ? returned : owned;
                 }
-                if (targets.size() > 1) return "?";
+                if (targets.size() > 1) {
+                    Set<String> returns = new HashSet<>();
+                    for (Method target : targets) {
+                        String returned = declared(target.tree.getReturnType()), owned = internal(returned, target);
+                        returns.add(owned.isEmpty() ? returned : owned);
+                    }
+                    // All overload bodies are still followed by Calls; this refines only their common result receiver.
+                    return returns.size() == 1 ? returns.iterator().next() : "?";
+                }
                 if (invocation.getMethodSelect() instanceof MemberSelectTree select) {
                     String receiver = receiver(select.getExpression(), method);
                     String property = properties.get(receiver + "." + select.getIdentifier());
