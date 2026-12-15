@@ -3023,7 +3023,7 @@ public final class SaveCompatibilityCheck {
         if (expected.isEmpty()) return false;
         for (var head : expected.entrySet()) {
             Path kept = head.getKey().resolveSibling(head.getKey().getFileName() + ".pending." + head.getValue() + ".original");
-            if (!Files.isRegularFile(kept) || !head.getValue().equals(fileHash(kept))) return false;
+            if (!Files.isRegularFile(kept) || !head.getValue().equals(GameFiles.fileHash(kept))) return false;
         }
         return true;
     }
