@@ -1583,6 +1583,9 @@ public class UserInterface extends Application {
 
     /** Money typed and not yet sent (Borrow, Trade, Policy, the fund's transfer, ticket and loans, a buyback's face) is cleared when a reform has moved the units under it, never to be sent in the new one (REV-CUR1 13, delta 2 4); true when it was. A reform aborts all input in flight first (Kept, THE REFORM; delta 6, A), and one line says what was reset; true after any reform too. */
     boolean dropDraftsIfUnitsMoved() {
+        // Every draw passes here: the presses read this window's city from now on, not the last window made (another city's
+        // epoch stamped this one's drafts, and the next draw dropped them: KeptCheck's benches, delta 7).
+        Kept.money(this);
         if (game == null) return false;
         boolean reformed = Kept.reformed();
         String units = unitsOf(game);

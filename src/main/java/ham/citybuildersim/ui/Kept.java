@@ -1529,6 +1529,9 @@ public final class Kept {
     private static final Map<MouseButton, Integer> mouseIn = new java.util.EnumMap<>(MouseButton.class);
     private static final java.util.Set<MouseButton> mouseDown = java.util.EnumSet.noneOf(MouseButton.class);
 
+    /** The buttons the window holds down, for the benches. */
+    static java.util.Set<MouseButton> buttonsDown() { return java.util.EnumSet.copyOf(mouseDown); }
+
     /** The epoch each key down began in: its first press; its repeats are the same gesture. */
     private static final Map<javafx.scene.input.KeyCode, Integer> keyIn = new java.util.EnumMap<>(javafx.scene.input.KeyCode.class);
 
@@ -1591,19 +1594,31 @@ public final class Kept {
             shownIn.put(w, Math.min(now, Math.min(depth > 0 ? delivering[depth - 1] : NONE, carrying)));
         if (e.getEventType() == javafx.stage.WindowEvent.WINDOW_HIDDEN) shownIn.remove(w);
         if (w.getScene() != null) watchBoxes(w.getScene());
+        watchWindow(w);
         int g = shownIn.getOrDefault(w, NONE);
         if (e instanceof MouseEvent m) {
             MouseButton b = m.getButton();
-            if (m.getEventType() == MouseEvent.MOUSE_PRESSED && b != MouseButton.NONE) {
+            javafx.event.EventType<? extends MouseEvent> t = m.getEventType();
+            if (t == MouseEvent.MOUSE_PRESSED && b != MouseButton.NONE) {
+                // A press begins a gesture of its own. A button the event says is up lost its release (off the window, or to a node gone):
+                // a stale epoch kept for it made every press after the next reform stale.
+                if (down(m, b)) mouseDown.removeIf(d -> !down(m, d));
                 mouseIn.put(b, now);
                 mouseDown.add(b);
+                g = Math.min(g, now);
+            } else if ((t == MouseEvent.MOUSE_RELEASED || t == MouseEvent.MOUSE_CLICKED) && b != MouseButton.NONE) {
+                g = Math.min(g, mouseIn.getOrDefault(b, NONE));   // its own press's
+            } else {   // a drag, a move: the buttons it is made with
+                boolean says = false;
+                for (MouseButton d : MouseButton.values()) says |= down(m, d);
+                for (MouseButton d : mouseDown) if (!says || down(m, d)) g = Math.min(g, mouseIn.get(d));
             }
-            boolean ending = m.getEventType() == MouseEvent.MOUSE_RELEASED || m.getEventType() == MouseEvent.MOUSE_CLICKED;
-            for (MouseButton d : mouseDown) g = Math.min(g, mouseIn.get(d));
-            if (ending && mouseIn.containsKey(b)) g = Math.min(g, mouseIn.get(b));
         } else if (e instanceof javafx.scene.input.KeyEvent k) {
-            if (k.getEventType() == javafx.scene.input.KeyEvent.KEY_PRESSED) keyIn.putIfAbsent(k.getCode(), now);
-            if (k.getEventType() == javafx.scene.input.KeyEvent.KEY_TYPED) g = Math.min(g, keysDown());
+            if (k.getEventType() == javafx.scene.input.KeyEvent.KEY_PRESSED) {
+                keyIn.putIfAbsent(k.getCode(), now);
+                lastKeyIn = keyIn.get(k.getCode());
+            }
+            if (k.getEventType() == javafx.scene.input.KeyEvent.KEY_TYPED) g = Math.min(g, lastKeyIn);   // what the last key down types
             else g = Math.min(g, keyIn.getOrDefault(k.getCode(), NONE));
             if (k.getTarget() instanceof TextInputControl t) g = Math.min(g, focusIn.getOrDefault(t, NONE));
         } else if (e instanceof javafx.scene.input.InputEvent) {   // a menu asked for, a scroll, a drop, a typed composition: what is down
@@ -1628,6 +1643,34 @@ public final class Kept {
         else if (e.getEventType() == javafx.scene.input.KeyEvent.KEY_RELEASED) keyIn.remove(((javafx.scene.input.KeyEvent) e).getCode());
     }
 
+    /** Whether event `m` says button `b` is down. */
+    private static boolean down(MouseEvent m, MouseButton b) {
+        return switch (b) {
+            case PRIMARY -> m.isPrimaryButtonDown();
+            case SECONDARY -> m.isSecondaryButtonDown();
+            case MIDDLE -> m.isMiddleButtonDown();
+            case BACK -> m.isBackButtonDown();
+            case FORWARD -> m.isForwardButtonDown();
+            default -> false;
+        };
+    }
+
+    /** The epoch the last key down began in: what is typed is its. */
+    private static int lastKeyIn = NONE;
+
+    /** A window's focus watched, once: the game losing it to another program ends every key and button down, their releases going there. */
+    private static void watchWindow(javafx.stage.Window w) {
+        if (w.getProperties().putIfAbsent(WINDOW_WATCHED, Boolean.TRUE) != null) return;
+        w.focusedProperty().addListener((o, was, is) -> {
+            if (!is) javafx.application.Platform.runLater(() -> {
+                for (javafx.stage.Window any : javafx.stage.Window.getWindows()) if (any.isFocused()) return;   // a dialog of its own took it
+                keyIn.clear();
+                mouseDown.clear();
+                lastKeyIn = NONE;
+            });
+        });
+    }
+
     /** A popup or a dialog: a window with an owner. The stage itself opens no gesture. */
     private static boolean owned(javafx.stage.Window w) {
         return w instanceof javafx.stage.PopupWindow || w instanceof javafx.stage.Stage s && s.getOwner() != null;
@@ -1639,7 +1682,7 @@ public final class Kept {
         s.focusOwnerProperty().addListener((o, was, is) -> { if (is instanceof TextInputControl t) focusIn.put(watchTyping(t), gesture()); });
     }
 
-    private static final String BOXES_WATCHED = "kept.boxesWatched", TYPING_WATCHED = "kept.typingWatched";
+    private static final String BOXES_WATCHED = "kept.boxesWatched", TYPING_WATCHED = "kept.typingWatched", WINDOW_WATCHED = "kept.windowWatched";
 
     /** A box's digits watched, once: a draw's set them in today's money; what is typed keeps the oldest epoch of what is left of them. */
     private static TextInputControl watchTyping(TextInputControl t) {

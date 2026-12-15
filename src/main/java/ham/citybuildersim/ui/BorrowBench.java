@@ -1008,6 +1008,65 @@ public final class BorrowBench {
     }
 
     /**
+     * Button `button` put down on the page's root and let go off the window, so its release never reaches it (REV-CUR1 delta 7's
+     * gesture): whether the window holds the button down after.
+     */
+    public boolean loseRelease(javafx.scene.input.MouseButton button) throws Exception {
+        boolean held = fx(() -> {
+            Node root = scene();
+            handButton = button;
+            try {
+                javafx.event.Event.fireEvent(root, hand(root, javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
+            } finally {
+                handButton = javafx.scene.input.MouseButton.PRIMARY;
+            }
+            return Kept.buttonsDown().contains(button);
+        });
+        settle();
+        return held;
+    }
+
+    /**
+     * Key `code` put down on the page as the game loses the focus to another program, which takes its release, and the focus back
+     * (REV-CUR1 delta 7's gesture): whether the window took the focus both ways.
+     */
+    public boolean loseKeyRelease(javafx.scene.input.KeyCode code) throws Exception {
+        java.lang.reflect.Method focus = javafx.stage.Window.class.getDeclaredMethod("setFocused", boolean.class);
+        focus.setAccessible(true);
+        boolean lost = fx(() -> {
+            javafx.stage.Window w = scene().getScene().getWindow();
+            focus.invoke(w, true);
+            javafx.event.Event.fireEvent(scene(), new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_PRESSED, "", "", code, false, false, false, false));
+            focus.invoke(w, false);
+            return !w.isFocused();
+        });
+        settle();
+        boolean back = fx(() -> {
+            focus.invoke(scene().getScene().getWindow(), true);
+            return scene().getScene().getWindow().isFocused();
+        });
+        settle();
+        return lost && back;
+    }
+
+    /** Key `code` pressed and let go on the page: the epoch of the gesture its press is delivered in (Kept.gesture()). */
+    public int keyGesture(javafx.scene.input.KeyCode code) throws Exception {
+        return fx(() -> {
+            int[] seen = {Integer.MIN_VALUE};
+            javafx.event.EventHandler<javafx.scene.input.KeyEvent> look = e -> { if (e.getCode() == code) seen[0] = Kept.gesture(); };
+            Node root = scene();
+            root.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, look);
+            try {
+                javafx.event.Event.fireEvent(root, new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_PRESSED, "", "", code, false, false, false, false));
+                javafx.event.Event.fireEvent(root, new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_RELEASED, "", "", code, false, false, false, false));
+            } finally {
+                root.removeEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, look);
+            }
+            return seen[0];
+        });
+    }
+
+    /**
      * The fund's page on show, wide, and drawn with the clock stopped (a month a figure can follow), then a month run and the page drawn again,
      * the reform the harness armed landing in it (REV-CUR1 delta 7, 12), read in the same turn, before any count ticks: whether the
      * worth's words differ across the month, whether the worth before it is on show (a count from the old figure starts there), and

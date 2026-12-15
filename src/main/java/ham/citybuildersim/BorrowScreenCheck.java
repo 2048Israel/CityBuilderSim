@@ -788,7 +788,7 @@ public class BorrowScreenCheck {
         pressSweep();
         out.println("--- 16. a draft left across a reform, by its button or the month, its page opened again: the press spends none of it, and the inbox says so ---");
         draftsAcrossReform();
-        out.println("--- 17. the watch: an input that moves money without passing the gate is set down, none of the above did; the one line counts a staged rate; no count from the old money ---");
+        out.println("--- 17. the watch: an input that moves money without passing the gate is set down, none of the above did; the one line counts a staged rate; no count from the old money; a release lost leaves no press after a reform stale; another city's window leaves this one's drafts ---");
         watched();
         b.shut();
     }
@@ -839,6 +839,62 @@ public class BorrowScreenCheck {
         check("fixture: the fund's worth across a month a reform landed in, its words moved", worth[0] != null && g.moneyEpoch() > was && worth[0][0]);
         check("...the page shows the worth in the new money at once, not the old figure a count would start from (" + Arrays.toString(worth[0]) + ")",
                 worth[0] != null && !worth[0][1] && worth[0][2]);
+
+        // A button whose release the window never heard (let go off it), then a reform: a press begun after it borrows in the new money.
+        // The oldest button down once set every press's epoch, so a lost release refused every press after the next reform (KeptCheck, delta 7).
+        roomForReforms();
+        why = "";
+        quietly(() -> { b.open(On.PANEL); b.amount(Math.max(1_000, g.getCash() / 20)); });
+        boolean[] lost = {false};
+        quietly(() -> lost[0] = b.loseRelease(javafx.scene.input.MouseButton.SECONDARY));
+        check("fixture: the other button put down off the controls, its release never reaching the window", lost[0]);
+        g.reformCurrencyForTest(10);
+        drawn();
+        g.getInbox().reset();
+        quietly(() -> { b.open(On.PANEL); b.amount(Math.max(1_000, g.getCash() / 20)); });
+        long refusals = g.refusals();
+        double owed = g.getDebtManager().getAllPrincipal();
+        boolean[] pressed = {false};
+        quietly(() -> pressed[0] = b.pressBorrow());
+        check("...the money reformed, a fresh press on Borrow's button borrows in the new money (refusals " + (g.refusals() - refusals) + ", owed "
+                + owed + " then " + g.getDebtManager().getAllPrincipal() + ")", pressed[0] && g.refusals() == refusals && g.getDebtManager().getAllPrincipal() > owed, why);
+
+        // A key whose release went to another program (the game lost the focus with it down), then a reform: that key pressed after it
+        // begins in the new money. Kept as down, its first press's epoch stood for every press of it after (the window's focus, delta 7).
+        roomForReforms();
+        boolean[] keyLost = {false};
+        quietly(() -> keyLost[0] = b.loseKeyRelease(javafx.scene.input.KeyCode.F7));
+        check("fixture: a key down on the page as the game lost the focus to another program, and the focus back", keyLost[0]);
+        g.reformCurrencyForTest(10);
+        drawn();
+        int[] began = {Integer.MIN_VALUE};
+        quietly(() -> began[0] = b.keyGesture(javafx.scene.input.KeyCode.F7));
+        check("...the money reformed, the key pressed afresh begins in the new money (epoch " + began[0] + " of " + g.moneyEpoch() + ")", began[0] == g.moneyEpoch());
+
+        // Another city's window made since, its money reformed apart: this city's page drawn, an amount typed into it is in this city's money.
+        // The presses read the last window made, so a draft typed here took the other city's epoch and the next draw dropped it (KeptCheck, delta 7).
+        Game[] other = {null};
+        BorrowBench[] ob = {null};
+        quietly(() -> {
+            other[0] = FollowBench.fx(() -> BorrowCheck.town("borrow-screen-17-other"));
+            ob[0] = new BorrowBench(other[0]);
+        });
+        other[0].reformCurrencyForTest(10);
+        if (other[0].moneyEpoch() == g.moneyEpoch()) other[0].reformCurrencyForTest(10);
+        check("fixture: another city's window made since, its money's epoch apart from this one's (" + other[0].moneyEpoch() + " and " + g.moneyEpoch() + ")",
+                other[0].moneyEpoch() != g.moneyEpoch());
+        long refusedBefore = g.refusals();
+        BorrowBench.Drafts[] kept = {null};
+        quietly(() -> {
+            ob[0].open(On.PANEL);   // the other city's page drawn last
+            b.openBare();           // this one's drawn by its own screen, no redraw of the window round it (KeptCheck's benches draw so)
+            b.type(On.PANEL, "2.5M");
+            b.change(() -> { });
+            kept[0] = b.drafts();
+        });
+        check("...this city's page drawn and an amount typed into it, the next draw keeps it (asked " + (kept[0] == null ? "nothing" : kept[0].ask())
+                + ", refusals " + (g.refusals() - refusedBefore) + ")", kept[0] != null && kept[0].ask() == 2_500 && g.refusals() == refusedBefore, why);
+        quietly(() -> ob[0].shut());
     }
 
     /* ----- 16. a draft left across a reform, its page opened again (MKT1's review on main's screens, 2026-12-14) ----- */
@@ -1271,11 +1327,11 @@ public class BorrowScreenCheck {
         return b.shown(CALL);
     }
 
-    /** Each money control the screens arm, the city's money it moves or the sum it puts back. */
     /** The swept controls that hear the other button: a chip or a link, its click any button's. */
     static final java.util.Set<String> RIGHT_HEARD = java.util.Set.of("Borrow's \"a month's spending\"", "the ticket's \"Pay in\"", "the vault's step to cover",
             "a buyback's \"a quarter\"");
 
+    /** Each money control the screens arm, the city's money it moves or the sum it puts back. */
     static List<Swept> swept() {
         return List.of(
                 new Swept("Borrow's button", () -> { b.open(On.PANEL); b.amount(Math.max(1_000, g.getCash() / 20)); return b.canBorrow(On.PANEL); },
