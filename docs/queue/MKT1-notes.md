@@ -217,6 +217,9 @@ would pay. The equipment card estimates the investment for the
 business. If the city cannot afford the order, the message gives
 the balance and cost at that press. Currency reform converts both
 figures even when you reopen the page in the same month.
+The city saves the latest monthly investment report. Small prices
+keep their significant digits after reform. The fuel duty has
+100 steps across its range in the current unit.
 
 ## REV-MKT1 review 1 on dbe43ba96
 
@@ -795,3 +798,116 @@ are in %TEMP%/cbs-MKT1-evidence/trace/delta6. The fast build on
 that commit left the tree clean with zero firm and 262 soft Stale
 findings. The pick is ALL 324. The 80 and the dry run wait for
 review.
+
+## REV-MKT1 review 6 on 64f09fb47
+
+### What the city shows and what it pays
+
+The first run used 64f09fb47 with the new fixtures. CurrencyCheck
+reported 73 failures and MoneyWordsCheck 36. The Bakery offered a
+fitting for 5 kr and refused it at 5.44 kr. The Logging Camp cost
+1,302.61 kr after a 100-to-1 reform. The investment report printed
+1,000 kr. After a 1,000-to-1 reform the same report printed zero.
+History lost both a small fuel duty and the yen peg.
+
+★ Keep the recorded numbers and the save tags. MoneyText asks
+Formats for a price, a total or a rate each time it displays one.
+Below 10,000 displayed units, a reported total keeps cents, with
+three significant digits below one unit. From that threshold it
+uses the usual compact total. A single price keeps each whole
+unit up to a million. Rates below 0.01 keep three significant
+digits, with at least four decimal places. Foreign faces keep
+their original unit. The bank and housing CSV writers request
+the old trace spelling explicitly. No trace number changed.
+
+BuildCard and the sector, oil and land pages now take the
+investment report directly. Parsing its prices again as totals
+could turn 10,049 into 10.0k. The empty Investors page explains
+that the report is saved. The Fit button and the refusal both
+use the city's single fitting price. The branch test, the Build
+cost comparison, automatic land orders, funding gaps, construction
+quotes and confirmations use the same precision as the corresponding
+decisions. Investment gains are monthly totals. A fitting, a tonne
+of steel and a kilo of meat each have a unit price.
+
+CurrencyCheck now compares ten investment refusals with figures
+from the original decisions, divided by 10, 100 and 1,000, both
+before and after loading scratch slot 10. It reads the coal mine
+and Logging Camp through the actual Build card. At 100 to 1 the
+camp now shows earnings of 3.63 kr on 1,302.61 kr against 7.25 kr
+of required earnings. At 1,000 to 1 the cost is 130.26 kr. The
+0.01 kr fuel duty reads 0.00001 kr and the peg 0.00000712 kr
+per yen in the reloaded History.
+
+The JSON scan still detects a number followed by kr on paths
+this city exercises. Bare figures, other currency formats and
+screen caches escape it. MoneyWordsCheck reads the actual Fit
+button and refusal in the same month and after a reload. The
+544.40 kr fitting becomes 54.44, 5.44 and 0.544 kr respectively.
+A failed press leaves the balance and order book untouched. With
+exactly the unrounded quote in cash, pressing the button pays
+that amount once, leaves zero, books one fitting and clears the
+refusal.
+
+### The money controls
+
+★ The fuel duty step is one hundredth of the live ceiling, the
+same fraction as the fixed student grant. The old cent step
+exceeded the whole range after even one 10-to-1 reform. The
+slider, buttons and preview now use the same step. A positive
+step remains valid however small it becomes. The end tests on
+the buttons and scale marks now use a fraction of that step.
+The wage and research controls show the price, including on the
+staged change. Research still uses the cost of a post when
+available and scales its fallback ranges by the currency unit.
+
+ReformDials runs inside MoneyWordsCheck. It presses both directions
+on fuel duty, student grant, minimum wage, bus fare, research grant,
+research prize, mint price, peg and band centre after each reform.
+It checks the staged values and the changed readings. The six
+sliders also have to keep the scaled ends, increment and ticks.
+A wage step and a research grant step that previously looked
+unchanged now give distinct readings.
+
+At the maximum cumulative reform of 10^12, three more assertions
+failed on fd77928f8. The mint, peg and band each moved by one
+percent with no entry in History. The difference of 2 × 10^-13
+was below the absolute tolerance of 10^-12. DecisionLog now
+compares monetary changes in founding units. All three entries
+and the fuel step appear at the limit. Rates expressed as shares
+retain the original test.
+
+### Proof for review 6
+
+The final MoneyWordsCheck passed all 329 assertions. CurrencyCheck,
+FittingCheck, MortgageCheck, BuildCardCheck, ResearchViewCheck,
+FormatsCheck, MoneySignCheck, PegAnchorCheck, PolicyPagesCheck,
+PolicyPreviewCheck, LabourCheck, WageLadderCheck and
+ConstructionControlCheck passed. The exact price expectations in
+the fitting, down payment, Build, Policy and kept Research tests
+use the same underlying amounts as before.
+
+The wider run found seven old expectations in AuctionCheck and
+MaterialsCheck. They required thousands even for small sums. The
+tests now calculate the displayed amounts from the actual auction
+figures and the mill's yearly and monthly earnings. The mill loss
+must match the entire refusal. The advances must name the amount,
+maturity month and payer together. Both harnesses passed on rerun.
+
+SaveFileCheck, SaveSlotCheck, NewGameCheck, ReadPathCheck,
+BorrowCheck, ForestryCheck, CoalMiningCheck, RefineryCheck,
+LandCheck, AutoBuildCheck and ChartCheck passed. SaveSlotCheck
+reported one soft timing result. AutoBuildCheck did not reach the
+sea terminal payback example. DenominationCheck had the seven
+known decade differences. KeptCheck had only the known Government
+Overview, Household money and The chain pixel differences and
+the General care node count, 25 of 26. No limit or known-red row
+changed.
+
+Windows LongPlaytest passed on 4f3817cea. All eight CSV files
+matched review 6 by MD5 and byte comparison. The trace directory
+is %TEMP%/cbs-MKT1-evidence/trace/delta7. The remaining changes
+were to AuctionCheck and MaterialsCheck, generated maps and notes.
+The fast build on 26a7f6611 left a clean tree with 0 firm and
+262 soft Stale findings. The pick against 5e9310975 is ALL 324.
+The 80 runs alone after review, then the whole-suite dry.
