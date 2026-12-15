@@ -90,6 +90,9 @@ public final class SaveCompatibilityCheck {
                         && historyDigest(nativeCity.getHistorySave()).equals(historyDigest(earlyControls.history())));
         r17ExactShortPair(earlyControls); // R18-3 needs the original native A19, before any legacy adoption.
         r18CopiedFolderRestore(earlyControls);
+        r19Case("physical save aliases", () -> r19PhysicalAliases(earlyControls));
+        r19Case("full same-path restore", () -> r19SamePathRestore(earlyControls));
+        r19Case("moved sole native origin", () -> r19MovedOrigin(earlyControls));
         r17UnrelatedJournalFailure(earlyControls);
         r17UnreadableSourceHead(earlyControls);
         r17RootLockObstruction(earlyControls);
@@ -1785,6 +1788,427 @@ public final class SaveCompatibilityCheck {
                                 && seedBytes.equals(ReplayCheck.hashes(seed.getDirectory())));
             }
         }
+        r19Case("calendar money after the actual R18 gap", () -> r19GapMoney(cFiles, savedB.getGdpRolling()));
+    }
+
+    /** An expected red in one real OS condition must not prevent the other conditions from running. */
+    private static void r19Case(String label, Run action) {
+        try { action.run(); }
+        catch (Exception failure) {
+            System.out.println("SAVE1 R19 " + label + " exception: " + failure);
+            check("R19 " + label + " completes its fixture actions", false);
+        }
+    }
+
+    /** Exercise an actual linked app-data parent, including a live save whose entire target suffix is missing. */
+    private static void r19PhysicalAliases(SaveWriter.Job early) throws Exception {
+        for (boolean missing : List.of(false, true)) {
+            Path root = TempDirs.create("SAVE1-R19-real-save-alias"), real = Files.createDirectory(root.resolve("physical"));
+            Path alias = root.resolve("alias");
+            if (!r19DirectoryAlias(alias, real)) {
+                System.out.println("SAVE1 R19 physical alias SKIP: this OS could not create a symbolic link or junction");
+                return;
+            }
+            Path actual = GameFiles.resolveDirectory("Linux", null, real.toString(), root.resolve("unused-home").toString());
+            Path linked = GameFiles.resolveDirectory("Linux", null, alias.toString(), root.resolve("unused-home").toString());
+            GameFiles physical = new GameFiles(actual, root.resolve("no-legacy"));
+            GameFiles files = new GameFiles(linked, root.resolve("no-legacy"));
+            check("R19 alias is an actual OS directory alias outside every personal save path", Files.isSameFile(alias, real));
+            r15Write(physical, 0, early);
+            Game city = new Game(files);
+            quiet(() -> { city.loadGameSave(0); city.resumeGame(); return null; });
+            JsonObject expected = r18CityFigures(city);
+            String history = historyDigest(city.getHistorySave());
+            byte[] map = Files.readAllBytes(physical.mapFile(0));
+            Path moved = TempDirs.create("SAVE1-R19-alias-original").resolve("whole-app-folder");
+            Map<String, String> original = ReplayCheck.hashes(actual);
+            if (missing) Files.move(actual, moved);
+            check("R19 alias " + (missing ? "missing" : "existing") + " suffix has the intended real filesystem premise",
+                    city.getLoadFailure() == null && city.getMonth() == 19
+                            && (missing ? Files.notExists(linked) && original.equals(ReplayCheck.hashes(moved))
+                            : Files.isSameFile(linked, actual) && savedPairTokenMatches(files, 0)));
+            GameFiles.Result result = quiet(() -> city.saveGame(0, "R19 public save through actual OS alias"));
+            boolean pair = Files.isRegularFile(files.saveFile(0)) && Files.isRegularFile(files.historyFile(0))
+                    && savedPairTokenMatches(files, 0);
+            check("R19 alias " + (missing ? "missing" : "existing") + " target saves a whole native pair without an orphan history",
+                    result.whole() && pair && exactFile(files.mapFile(0), map));
+            if (pair) {
+                Game reopened = new Game(new GameFiles(actual, root.resolve("other-no-legacy")));
+                quiet(() -> { reopened.loadGameSave(0); reopened.resumeGame(); return null; });
+                check("R19 alias save reopens exact city and every graph observation through the physical spelling",
+                        reopened.getLoadFailure() == null && expected.equals(r18CityFigures(reopened))
+                                && history.equals(historyDigest(reopened.getHistorySave())) && !hasFutureHistory(reopened));
+            }
+            check("R19 alias missing-suffix publication leaves its moved original folder byte-exact",
+                    !missing || original.equals(ReplayCheck.hashes(moved)));
+        }
+    }
+
+    private static boolean r19DirectoryAlias(Path alias, Path real) throws Exception {
+        try { Files.createSymbolicLink(alias, real); return Files.isSameFile(alias, real); }
+        catch (IOException | UnsupportedOperationException | SecurityException unavailable) {
+            if (!System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win")) return false;
+            Process junction = new ProcessBuilder("cmd.exe", "/d", "/c", "mklink", "/J", alias.toString(), real.toString())
+                    .redirectErrorStream(true).start();
+            long junctionPid = junction.pid();
+            String detail;
+            try (var out = junction.getInputStream()) { detail = new String(out.readAllBytes(), StandardCharsets.UTF_8); }
+            int exit = junction.waitFor();
+            if (exit != 0) System.out.println("SAVE1 R19 junction process " + junctionPid + " exited " + exit + ": " + detail.strip());
+            return exit == 0 && Files.isSameFile(alias, real);
+        }
+    }
+
+    /** Restoring every local marker at the same pathname cannot certify continuation of a different played future. */
+    private static void r19SamePathRestore(SaveWriter.Job early) throws Exception {
+        GameFiles p = GameFiles.scratch("SAVE1-R19-exact-path-P"), old = GameFiles.scratch("SAVE1-R19-full-A19-backup");
+        r15Write(p, 0, early);
+        r18CopyFolder(p, old);
+        Map<String, String> aBytes = ReplayCheck.hashes(old.getDirectory());
+        DataSave a = new com.google.gson.Gson().fromJson(Files.readString(p.saveFile(0)), DataSave.class);
+        check("R19 full A19 backup includes all actual native heads and every folder byte",
+                aBytes.equals(ReplayCheck.hashes(p.getDirectory())) && !r17HeadFiles(old).isEmpty() && savedPairTokenMatches(old, 0));
+        Game b = new Game(p);
+        quiet(() -> { b.loadGameSave(0); b.resumeGame(); return null; });
+        b.useSaveClockForChecks(() -> 0L);
+        r16Diverge(b);
+        boolean conserved = r16Months(b, 22);
+        HistorySave ownB = b.getHistorySave().snapshot();
+        quiet(() -> { b.saveForQuit(); return null; });
+        DataSave firstB = new com.google.gson.Gson().fromJson(Files.readString(p.saveFile(0)), DataSave.class);
+        Map<String, String> wholeB = ReplayCheck.hashes(p.getDirectory());
+        GameFiles q = GameFiles.scratch("SAVE1-R19-moved-complete-B22");
+        Files.move(p.getDirectory(), q.getDirectory());
+        check("R19 complete B22 folder really moves away before the full A19 backup returns at exactly P",
+                Files.notExists(p.getDirectory()) && wholeB.equals(ReplayCheck.hashes(q.getDirectory())));
+        r18CopyFolder(old, p);
+        check("R19 restored A19 at exactly P includes its old native heads and all original metadata",
+                aBytes.equals(ReplayCheck.hashes(p.getDirectory())));
+        Game c = new Game(p);
+        quiet(() -> { c.loadGameSave(0); c.resumeGame(); return null; });
+        c.useSaveClockForChecks(() -> 0L);
+        c.getEconomyManager().getTaxPolicy().setPropertyTaxRate(0);
+        c.getEconomyManager().getTaxPolicy().setIncomeTaxRate(TaxPolicy.MAX_INCOME_TAX);
+        conserved &= r16Months(c, 24);
+        HistorySave ownC = c.getHistorySave().snapshot();
+        quiet(() -> { c.saveForQuit(); return null; });
+        DataSave firstC = new com.google.gson.Gson().fromJson(Files.readString(p.saveFile(0)), DataSave.class);
+        boolean different = true;
+        for (int month = 20; month <= 22; month++) {
+            int bi = ownB.getMonth().indexOf(month), ci = ownC.getMonth().indexOf(month);
+            different &= bi >= 0 && ci >= 0 && Double.compare(ownB.aligned("cash")[bi], ownC.aligned("cash")[ci]) != 0;
+        }
+        check("R19 same-path restore plays all eight real audited B20-22 and C20-24 closes with different overlapping cash",
+                conserved && different && b.getLastSaveResult().whole() && c.getLastSaveResult().whole()
+                        && savedPairTokenMatches(q, 0) && savedPairTokenMatches(p, 0));
+        check("R19 first B and restored C writes are distinct children of the exact loaded A19 generation",
+                r16ForkedAt(a.getTimelineId(), 19, firstB) && r16ForkedAt(a.getTimelineId(), 19, firstC)
+                        && !java.util.Objects.equals(firstB.getTimelineId(), firstC.getTimelineId()));
+        Game movedB = new Game(q);
+        quiet(() -> { movedB.loadGameSave(0); movedB.resumeGame(); movedB.saveForQuit(); return null; });
+        check("R19 relocated whole B22 loads and completes an actual Quit with every exact B observation",
+                movedB.getLoadFailure() == null && movedB.getLastSaveResult() != null && movedB.getLastSaveResult().whole()
+                        && historyDigest(ownB).equals(historyDigest(movedB.getHistorySave())) && savedPairTokenMatches(q, 0));
+        JsonObject bCity = r18CityFigures(movedB);
+        Map<String, String> bBytes = ReplayCheck.hashes(q.getDirectory());
+        byte[] cHistory = Files.readAllBytes(p.historyFile(0));
+        Files.copy(q.saveFile(0), p.saveFile(0), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Files.copy(q.mapFile(0), p.mapFile(0), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Map<String, String> partial = ReplayCheck.hashes(p.getDirectory());
+        Game restored = new Game(p);
+        withReadOnlySource(p, 0, () -> { quiet(() -> { restored.loadGameSave(0); restored.resumeGame(); return null; }); });
+        check("R19 partial restore really combines moved B22 city/map with unchanged distinct C24 graphs",
+                exactFile(p.saveFile(0), Files.readAllBytes(q.saveFile(0))) && exactFile(p.mapFile(0), Files.readAllBytes(q.mapFile(0)))
+                        && exactFile(p.historyFile(0), cHistory) && partial.equals(ReplayCheck.hashes(p.getDirectory())));
+        r19RestoredPrefix("initial", restored, bCity, ownB.cutAt(19));
+        quiet(() -> { restored.saveForQuit(); return null; });
+        check("R19 partial same-path restore publishes its exact B city and honest proven prefix as a whole native result",
+                restored.getLastSaveResult() != null && restored.getLastSaveResult().whole());
+        Game reopened = new Game(new GameFiles(p.getDirectory(), p.getDirectory().resolveSibling("no-legacy-reopen")));
+        quiet(() -> { reopened.loadGameSave(0); reopened.resumeGame(); return null; });
+        r19RestoredPrefix("Quit reopen", reopened, bCity, ownB.cutAt(19));
+        check("R19 C24 remains separately labelled and byte-reachable while moved B and full A19 backup stay exact",
+                r15BytesReachable(p, cHistory) && r15EarlierDigests(reopened).contains(historyDigest(ownC))
+                        && bBytes.equals(ReplayCheck.hashes(q.getDirectory())) && aBytes.equals(ReplayCheck.hashes(old.getDirectory())));
+    }
+
+    private static void r19RestoredPrefix(String phase, Game city, JsonObject expectedCity, HistorySave prefix) throws Exception {
+        Notice notice = city.getInbox().live("saved-history-unavailable");
+        check("R19 same-path " + phase + " keeps exact B22 figures, only proven A<=19 rows and no C20-22 observations",
+                city.getLoadFailure() == null && city.getMonth() == 22 && expectedCity.equals(r18CityFigures(city))
+                        && prefix.getMonth().equals(city.getHistorySave().getMonth())
+                        && historyDigest(prefix).equals(historyDigest(city.getHistorySave()))
+                        && !hasFutureHistory(city) && strictlyOrdered(city.getHistorySave()));
+        check("R19 same-path " + phase + " explains the factual unavailable branch history",
+                notice != null && notice.getBody().stream().anyMatch(line -> line.contains("not available")));
+    }
+
+    /** An exact owned live native pair survives loss of its one old origin file, for both public write actions. */
+    private static void r19MovedOrigin(SaveWriter.Job early) throws Exception {
+        GameFiles seed = GameFiles.scratch("SAVE1-R19-origin-fork-seed");
+        r15Write(seed, 10, early);
+        Game fork = new Game(seed);
+        quiet(() -> { fork.loadGameSave(10); fork.resumeGame(); return fork.saveGame(0, "R19 complete native fork"); });
+        check("R19 origin fixture first completes an actual native fork pair", fork.getLastSaveResult() != null
+                && fork.getLastSaveResult().whole() && savedPairTokenMatches(seed, 0));
+        Path oldSeed = TempDirs.create("SAVE1-R19-origin-seed-outside-candidates");
+        try (var paths = Files.list(seed.savesDirectory())) {
+            for (Path path : paths.filter(path -> path.getFileName().toString().startsWith(seed.saveFile(10).getFileName().toString().replace(".json", ""))).toList())
+                Files.move(path, oldSeed.resolve(path.getFileName()));
+        }
+        Map<String, String> seedBytes = ReplayCheck.hashes(oldSeed);
+        for (String action : List.of("Save As", "Quit")) {
+            GameFiles files = GameFiles.scratch("SAVE1-R19-live-origin-" + action.replace(' ', '-'));
+            r18CopyFolder(seed, files);
+            Game city = new Game(files);
+            quiet(() -> { city.loadGameSave(0); city.resumeGame(); return null; });
+            HistorySave prefix = city.getHistorySave().snapshot();
+            Map<String, String> origins = r15OriginHashes(files);
+            DataSave nativeFork = new com.google.gson.Gson().fromJson(Files.readString(files.saveFile(0)), DataSave.class);
+            check("R19 " + action + " loads a complete native pair with exactly one resolved physical origin",
+                    city.getLoadFailure() == null && savedPairTokenMatches(files, 0)
+                            && historyDigest(fork.getHistorySave()).equals(historyDigest(prefix)) && origins.size() == 1
+                            && r16OwnOrigin(files, nativeFork, prefix));
+            if (origins.size() != 1) throw new IOException("R19 needs exactly one physical native origin, found " + origins.keySet());
+            Path origin = Path.of(origins.keySet().iterator().next());
+            Path moved = TempDirs.create("SAVE1-R19-sole-origin-moved-out").resolve(origin.getFileName());
+            Files.move(origin, moved);
+            String movedHash = fileHash(moved);
+            check("R19 " + action + " actually moves its sole origin outside every candidate namespace during play",
+                    Files.notExists(origin) && r15OriginHashes(files).isEmpty() && origins.get(origin.toString()).equals(movedHash)
+                            && Files.notExists(files.saveFile(10)));
+            Map<String, String> source = ReplayCheck.hashes(files.getDirectory());
+            city.useSaveClockForChecks(() -> 0L);
+            r16Diverge(city);
+            boolean conserved = r16Months(city, 20);
+            HistorySave expected = prefix.snapshot(); expected.recordMonth(city);
+            JsonObject figures = r18CityFigures(city);
+            if (action.equals("Save As")) quiet(() -> city.saveGame(10, "R19 live graphs with old origin moved away"));
+            else quiet(() -> { city.saveForQuit(); return null; });
+            int target = action.equals("Save As") ? 10 : 0;
+            check("R19 " + action + " publishes a whole exact live pair despite the missing old physical origin",
+                    conserved && city.getLastSaveResult() != null && city.getLastSaveResult().whole()
+                            && Files.isRegularFile(files.saveFile(target)) && savedPairTokenMatches(files, target));
+            if (Files.isRegularFile(files.saveFile(target))) {
+                Game reopened = new Game(new GameFiles(files.getDirectory(), files.getDirectory().resolveSibling("other-no-legacy")));
+                quiet(() -> { reopened.loadGameSave(target); reopened.resumeGame(); return null; });
+                check("R19 " + action + " reopens every exact live graph and city figure without losing the owned prefix",
+                        reopened.getLoadFailure() == null && figures.equals(r18CityFigures(reopened))
+                                && expected.getMonth().equals(reopened.getHistorySave().getMonth())
+                                && historyDigest(expected).equals(historyDigest(reopened.getHistorySave())) && !hasFutureHistory(reopened));
+            }
+            boolean originalSource = true;
+            if (action.equals("Save As")) for (Path member : List.of(files.saveFile(0), files.historyFile(0), files.mapFile(0))) {
+                String relative = files.getDirectory().relativize(member).toString().replace('\\', '/');
+                originalSource &= java.util.Objects.equals(source.get(relative), Files.size(member) + ":" + fileHash(member));
+            }
+            check("R19 " + action + " retains moved origin, unused source and frozen seed bytes exactly",
+                    movedHash.equals(fileHash(moved)) && seedBytes.equals(ReplayCheck.hashes(oldSeed)) && originalSource);
+        }
+    }
+
+    /** Freeze all three optional backup members and every journal/bundle while the kernel denies history reads. */
+    private static void r19UnreadableBackup(GameFiles healthy) throws Exception {
+        GameFiles copy = GameFiles.scratch("SAVE1-R19-optional-backup-read-denied");
+        r18CopyFolder(healthy, copy);
+        Map<String, String> healthyBytes = ReplayCheck.hashes(healthy.getDirectory());
+        Path backup = backupOf(copy.historyFile(0));
+        Map<String, String> retained = r19BackupInventory(copy);
+        check("R19 backup denial begins with a healthy latest native autosave and a genuinely different complete backup generation",
+                savedPairTokenMatches(copy, 0) && Files.isRegularFile(backup)
+                        && !fileHash(backup).equals(fileHash(copy.historyFile(0)))
+                        && Files.isRegularFile(backupOf(copy.saveFile(0))) && Files.isRegularFile(backupOf(copy.mapFile(0))));
+        for (int attempt = 1; attempt <= 2; attempt++) {
+            GameFiles files = new GameFiles(copy.getDirectory(), copy.getDirectory().resolveSibling("fresh-no-legacy-" + attempt));
+            Game city = new Game(files);
+            DataSave current = new com.google.gson.Gson().fromJson(Files.readString(files.saveFile(0)), DataSave.class);
+            String label = "R19 unreadable backup fresh instance " + attempt;
+            try { withUnreadableFile(backup, () -> {
+                check(label + " is a regular history backup whose bytes the OS actually refuses to read",
+                        Files.isRegularFile(backup) && fileReadFails(backup));
+                quiet(() -> { city.loadGameSave(0); city.resumeGame(); return null; });
+                check(label + " resumes the exact healthy latest city while only the old history backup is denied",
+                        city.getLoadFailure() == null && city.getMonth() == current.getMonth()
+                                && Double.compare(city.getCash(), current.getCash()) == 0 && !hasFutureHistory(city));
+                city.useSaveClockForChecks(() -> 0L);
+                boolean conserved = r16Months(city, current.getMonth() + 1);
+                JsonObject expected = r18CityFigures(city);
+                HistorySave expectedHistory = city.getHistorySave().snapshot();
+                quiet(() -> { city.saveForQuit(); return null; });
+                check(label + " plays an audited month and public Quit writes the whole current native pair",
+                        conserved && city.getLastSaveResult() != null && city.getLastSaveResult().whole() && savedPairTokenMatches(files, 0));
+                Game reopened = new Game(new GameFiles(files.getDirectory(), files.getDirectory().resolveSibling("reopen-no-legacy")));
+                quiet(() -> { reopened.loadGameSave(0); reopened.resumeGame(); return null; });
+                check(label + " reopens exact current figures and every actual observation",
+                        reopened.getLoadFailure() == null && expected.equals(r18CityFigures(reopened))
+                                && expectedHistory.getMonth().equals(reopened.getHistorySave().getMonth())
+                                && historyDigest(expectedHistory).equals(historyDigest(reopened.getHistorySave())) && !hasFutureHistory(reopened));
+                check(label + " gives a plain notice that the unavailable backup was left unchanged",
+                        city.getInbox().all().stream().flatMap(notice -> notice.getBody().stream())
+                                .map(line -> line.toLowerCase(java.util.Locale.ROOT)).anyMatch(line -> line.contains("backup")
+                                        && (line.contains("could not") || line.contains("unavailable") || line.contains("not available"))
+                                        && (line.contains("unchanged") || line.contains("kept"))));
+            }); } catch (Exception failure) {
+                System.out.println("SAVE1 " + label + " exception: " + failure);
+                check(label + " completes the actual denied-backup public actions", false);
+            }
+            check(label + " leaves all three backup members and every journal/bundle byte and directory unchanged after unlock",
+                    retained.equals(r19BackupInventory(copy)) && healthyBytes.equals(ReplayCheck.hashes(healthy.getDirectory())));
+        }
+    }
+
+    private static Map<String, String> r19BackupInventory(GameFiles files) throws Exception {
+        Map<String, String> out = new java.util.TreeMap<>();
+        try (var paths = Files.walk(files.savesDirectory())) {
+            for (Path path : paths.toList()) {
+                String name = files.savesDirectory().relativize(path).toString().replace('\\', '/');
+                if (name.endsWith(".bak") || name.endsWith(".backup-pending.json") || name.contains(".backup-bundles"))
+                    out.put(name, Files.isDirectory(path) ? "directory" : fileHash(path));
+            }
+        }
+        return out;
+    }
+
+    /** The real R18 restored B22/H19 gap reaches December and January without inventing its missing closes. */
+    private static void r19GapMoney(GameFiles source, List<Double> savedRing) throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-R19-real-R18-gap-money");
+        r18CopyFolder(source, files);
+        Map<String, String> sourceBytes = ReplayCheck.hashes(source.getDirectory());
+        Game city = new Game(files);
+        quiet(() -> { city.loadGameSave(0); city.resumeGame(); return null; });
+        List<Integer> prefix = List.copyOf(city.getHistorySave().getMonth());
+        List<Double> ring = savedRing == null ? new ArrayList<>() : new ArrayList<>(savedRing);
+        check("R19 money starts at the actual restored city22 with its legitimate H19 prefix and exact saved GDP ring",
+                city.getLoadFailure() == null && city.getMonth() == 22 && !prefix.isEmpty()
+                        && prefix.get(prefix.size() - 1) == 19 && !prefix.contains(20) && !prefix.contains(21) && !prefix.contains(22)
+                        && savedRing != null && ring.equals(city.getEconomyManager().getNationalAccounts().getHistory()));
+        city.useSaveClockForChecks(() -> 0L);
+        city.getAutoBuilder().setOn(false, city.getDecisions());
+        city.setFundDial(.5);
+        city.setRolloverMode(Rollover.Mode.TWELVE_MONTH_BILL);
+        r19MoneyReaders(city);
+        for (int through = 23; through <= 24; through++) {
+            check("R19 gap actual month " + through + " closes with the unchanged money audit", r16Months(city, through));
+            ring.add(city.getEconomyManager().getNationalAccounts().getGdp());
+            r19MoneyReaders(city);
+        }
+        List<Integer> expectedAxis = new ArrayList<>(prefix); expectedAxis.add(23); expectedAxis.add(24);
+        check("R19 gap December axis appends only the two actual B23/B24 observations and preserves every prefix row",
+                expectedAxis.equals(city.getHistorySave().getMonth()) && strictlyOrdered(city.getHistorySave())
+                        && ring.equals(city.getEconomyManager().getNationalAccounts().getHistory()));
+        HistorySave history = city.getHistorySave();
+        double year = r19CashSurplus(history, 24, Rollover.NETTING_MONTHS, false);
+        double operating = r19CashSurplus(history, 24, Rollover.NETTING_MONTHS, true);
+        double floor = r19Spending(history, 24);
+        double issue = Math.max(10 * city.fundingLot("Note"), 4 * Math.max(0, operating) + 4 * floor);
+        quiet(() -> city.handleTBillLogic(issue, 1, city.fundingLot("Note"), Auction.Cap.FILL));
+        Rollover.Plan plan = city.rolloverPlan();
+        double cash = city.getCash(), used = city.getRollover().usedInYear(24);
+        double[] payment = TreasuryFund.payIn(city.getFundDial(), year, year - used, cash, floor);
+        double afterPayCash = cash - payment[0] - payment[1];
+        double actualNetting = Rollover.netting(operating, used + payment[0], afterPayCash, plan.due());
+        System.out.printf("SAVE1 R19 December calendar evidence: budget %.9g reader %.9g, operating %.9g plan %.9g, spending %.9g reader %.9g, cash %.9g due %.9g, expected fund %.9g+%.9g netted %.9g%n",
+                year, city.surplusOverLastYear(), operating, plan.surplus(), floor, city.monthOfSpending(), cash, plan.due(), payment[0], payment[1], actualNetting);
+        check("R19 real native bill creates a positive operating rollover controlled by surplus rather than due or cash caps",
+                operating > 0 && plan.due() > operating && cash > operating + floor
+                        && actualNetting > 0 && actualNetting < plan.due() && actualNetting < afterPayCash);
+        check("R19 actual pre-December rollover plan reads the calendar year and the fund's calendar reservation",
+                r19Same(plan.surplus(), operating)
+                        && r19Same(plan.used(), used + TreasuryFund.reservedFor(city.getFundDial(), year))
+                        && r19Same(plan.netted(), Rollover.netting(operating,
+                                used + TreasuryFund.reservedFor(city.getFundDial(), year), cash, plan.due())));
+        check("R19 actual December-to-January press conserves every monetary account", r16Months(city, 25));
+        ring.add(city.getEconomyManager().getNationalAccounts().getGdp());
+        TreasuryFund fund = city.getFund();
+        System.out.printf("SAVE1 R19 January actual evidence: fund booked %d year %.9g paid %.9g+%.9g; rollover booked %d due %.9g netted %.9g%n",
+                fund.getLastPayInMonth(), fund.getLastPayInYearSurplus(), fund.getLastPayInFromSurplus(), fund.getLastPayInFromCash(),
+                city.getRollover().getLastMonth(), city.getRollover().getLastDue(), city.getRollover().getLastNetted());
+        check("R19 actual fund year-end records only available cash flows in calendar13-24, even when that year saves zero",
+                fund.getLastPayInMonth() == 24 && r19Same(fund.getLastPayInYearSurplus(), year)
+                        && r19Same(fund.getLastPayInFromSurplus(), payment[0]) && r19Same(fund.getLastPayInFromCash(), payment[1])
+                        && (year > 0 ? payment[0] + payment[1] > 0 : payment[0] + payment[1] == 0));
+        check("R19 actual rollover uses the same calendar operating flows after the fund takes its share exactly once",
+                city.getRollover().getLastMonth() == 24 && r19Same(city.getRollover().getLastDue(), plan.due())
+                        && r19Same(city.getRollover().getLastNetted(), actualNetting));
+        r19MoneyReaders(city);
+        double paidSurplus = fund.getPaidInFromSurplus(), paidCash = fund.getPaidInFromCash();
+        check("R19 actual second January press remains audited", r16Months(city, 26));
+        ring.add(city.getEconomyManager().getNationalAccounts().getGdp());
+        r19MoneyReaders(city);
+        check("R19 January does not repeat December's fund payment or erase the exact independent native GDP ring",
+                fund.getLastPayInMonth() == 24 && r19Same(fund.getPaidInFromSurplus(), paidSurplus)
+                        && r19Same(fund.getPaidInFromCash(), paidCash)
+                        && ring.equals(city.getEconomyManager().getNationalAccounts().getHistory())
+                        && sourceBytes.equals(ReplayCheck.hashes(source.getDirectory())));
+    }
+
+    /** Independent fixture oracle: actual axis intervals, never the last N stored rows or a new production API. */
+    private static double[] r19Calendar(HistorySave history, String key, int through, int count) {
+        double[] values = history.aligned(key), out = new double[count];
+        Arrays.fill(out, Double.NaN);
+        int first = through - count + 1;
+        for (int i = 0; i < history.getMonth().size(); i++) {
+            int end = Math.min(through, history.getMonth().get(i));
+            int start = Math.max(first, history.firstMonthOf(i));
+            for (int month = start; month <= end; month++) out[month - first] = values[i];
+        }
+        return out;
+    }
+
+    private static double r19CashSurplus(HistorySave history, int through, int count, boolean operating) {
+        double[] surplus = r19Calendar(history, "surplus", through, count);
+        double[] exchange = r19Calendar(history, "debtExchange", through, count);
+        double[] capital = r19Calendar(history, "cityCapital", through, count);
+        double sum = 0;
+        for (int i = 0; i < surplus.length; i++) if (!Double.isNaN(surplus[i]))
+            sum += surplus[i] - r19Recorded(exchange[i]) + (operating ? r19Recorded(capital[i]) : 0);
+        return sum;
+    }
+
+    private static double r19Spending(HistorySave history, int through) {
+        double[] revenue = r19Calendar(history, "revenue", through, Rollover.NETTING_MONTHS);
+        double[] surplus = r19Calendar(history, "surplus", through, Rollover.NETTING_MONTHS);
+        double[] gain = r19Calendar(history, "retiredGain", through, Rollover.NETTING_MONTHS);
+        double[] exchange = r19Calendar(history, "debtExchange", through, Rollover.NETTING_MONTHS);
+        double sum = 0; int observed = 0;
+        for (int i = 0; i < revenue.length; i++) if (!Double.isNaN(revenue[i]) && !Double.isNaN(surplus[i])) {
+            sum += revenue[i] - surplus[i] + r19Recorded(gain[i]) + r19Recorded(exchange[i]); observed++;
+        }
+        return observed > 0 ? Math.max(0, sum / observed) : 0;
+    }
+
+    private static double r19Recorded(double value) { return Double.isNaN(value) ? 0 : value; }
+
+    private static boolean r19Same(double actual, double expected) {
+        return Double.isNaN(expected) ? Double.isNaN(actual) : Double.isFinite(actual)
+                && Math.abs(actual - expected) <= 1e-9 * Math.max(1, Math.abs(expected));
+    }
+
+    private static void r19MoneyReaders(Game city) {
+        HistorySave h = city.getHistorySave(); int month = city.getMonth(), ytd = CityCalendar.monthOfYear(month);
+        double year = r19CashSurplus(h, month, Rollover.NETTING_MONTHS, false);
+        double operating = r19CashSurplus(h, month, Rollover.NETTING_MONTHS, true);
+        double[] s = r19Calendar(h, "surplus", month, ytd), x = r19Calendar(h, "debtExchange", month, ytd);
+        double exchange = 0, revenue = 0;
+        for (int i = 0; i < s.length; i++) if (!Double.isNaN(s[i])) exchange += r19Recorded(x[i]);
+        for (double value : r19Calendar(h, "revenue", month, GovernmentView.REVENUE_MONTHS)) revenue += r19Recorded(value);
+        check("R19 calendar money readers at actual month " + month + " select only exact available calendar months",
+                r19Same(city.surplusOverLastYear(), year) && r19Same(city.operatingSurplusOverLastYear(), operating)
+                        && r19Same(city.deficitOverLastYear(), Math.max(0, -operating))
+                        && r19Same(city.monthOfSpending(), r19Spending(h, month))
+                        && r19Same(city.surplusThisYearSoFar(), r19CashSurplus(h, month, ytd, false))
+                        && r19Same(city.debtExchangeThisYearSoFar(), exchange)
+                        && r19Same(city.fundReservation(), city.getFund().getLastPayInMonth() == month ? 0
+                                : TreasuryFund.reservedFor(city.getFundDial(), r19CashSurplus(h, month, ytd, false)))
+                        && r19Same(GovernmentView.of(city).annualRevenue(), revenue));
+        int last = h.getMonth().get(h.getMonth().size() - 1);
+        double total = 0;
+        for (double value : r19Calendar(h, "revenue", last, Rollover.NETTING_MONTHS)) total += r19Recorded(value);
+        check("R19 history recent-total and live financial volatilities respect calendar gaps at month " + month,
+                r19Same(h.recentTotal("revenue", Rollover.NETTING_MONTHS), total)
+                        && r19Same(city.bankVolatility(), TreasuryFund.annualVolatility(r19Calendar(h,
+                                HistorySave.priceKey(Equity.COMPANIES[Equity.BANK]), month, TreasuryFund.VOLATILITY_MONTHS + 1)))
+                        && r19Same(city.rateVolatility(), CallTree.volatility(r19Calendar(h, "interestRate", month, CallTree.VOL_MONTHS + 1))));
     }
 
     private static void r18CopyFolder(GameFiles source, GameFiles destination) throws IOException {
@@ -2491,6 +2915,7 @@ public final class SaveCompatibilityCheck {
                 conserved && city.getLastSaveResult() != null && city.getLastSaveResult().whole()
                         && savedPairTokenMatches(files, 0) && Files.isRegularFile(backupOf(files.historyFile(0)))
                         && exactFile(backupOf(files.historyFile(0)), history21));
+        r19Case("OS-unreadable optional backup", () -> r19UnreadableBackup(files));
         r18OptionalGraphsWithoutTemp(files, early.history(), history22, history21);
         Game ordinary = new Game(files);
         quiet(() -> { ordinary.loadGameSave(0); ordinary.resumeGame(); return null; });
