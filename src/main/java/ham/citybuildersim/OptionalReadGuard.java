@@ -44,8 +44,8 @@ import javax.tools.SimpleJavaFileObject;
 import javax.tools.ToolProvider;
 
 /** Parse-only check of SAVE1's finite optional-input boundary, without loading model classes. */
-final class OptionalReadArchitectureCheck {
-    private OptionalReadArchitectureCheck() { }
+final class OptionalReadGuard {
+    private OptionalReadGuard() { }
     private static final List<String> SOURCES = List.of("OptionalReads", "SavedHistory", "SaveConversions",
             "SavedTimeline", "SavedBackups", "GameFiles", "PendingHistories", "Recording",
             "SavedGenerations", "SaveWriter", "SavePaths", "Game", "CityMap");

@@ -66,7 +66,7 @@ public final class SaveCompatibilityCheck {
             SaveConversions.checkRegistry();
             check("every loadable format has its complete converter chain", true);
             r19Case("optional source boundary", () -> {
-                OptionalReadArchitectureCheck.check(Path.of("."));
+                OptionalReadGuard.check(Path.of("."));
                 check("R19 optional read AST inventory and its real production mutation controls pass", true);
             });
             r19Case("optional read runtime boundary", SaveCompatibilityCheck::r19OptionalReadBoundary);
