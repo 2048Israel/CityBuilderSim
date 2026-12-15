@@ -26,6 +26,7 @@ import java.util.Map;
  * Arguments are POLICY (AUTO2, ZERO_SLACK, ZERO_HOT, SHOCK, HIGH), seed and CSV.
  * Properties ensemble.months, ensemble.hotStart and ensemble.slackStart
  * override duration and switch months. ensemble.extra adds named getter paths.
+ * ensemble.schoolJobs=true adds ordinary and diploma posts and vacancies.
  * ensemble.initial=true records the founding state in a separate .initial.tsv.
  * ensemble.waterTrace=true records passive .water.tsv rows for ZERO_HOT seeds 9 and 15 through month 402.
  */
@@ -145,6 +146,7 @@ public class Ensemble {
     }
 
     static double peakPop;
+    private static final boolean SCHOOL_JOBS = Boolean.getBoolean("ensemble.schoolJobs");
 
     static LinkedHashMap<String, Object> columns(Game g, String phase, int flagsNew, String newNames) {
         LinkedHashMap<String, Object> c = new LinkedHashMap<>();
@@ -173,6 +175,17 @@ public class Ensemble {
         // work
         c.put("avg_wage", Adapter.num(g, "getHouseholds.getAverageWage"));
         c.put("unemployment", Adapter.num(g, "getPopulationManager.getUnemploymentRate"));
+        if (SCHOOL_JOBS) {
+            PopulationManager people = g.getPopulationManager();
+            long[] posts = people.getJobs();
+            long[] vacancies = people.getJobVacancy();
+            int ordinary = JobType.NO_DIPLOMA.ordinal();
+            int diploma = JobType.DIPLOMA.ordinal();
+            c.put("ordinary_posts", (double) posts[ordinary]);
+            c.put("ordinary_vacancies", (double) vacancies[ordinary]);
+            c.put("diploma_posts", (double) posts[diploma]);
+            c.put("diploma_vacancies", (double) vacancies[diploma]);
+        }
         // money and output
         c.put("m0", Adapter.num(g, "getCentralBank.m0"));
         c.put("m2", Adapter.num(g, "getM2"));
