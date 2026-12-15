@@ -38534,63 +38534,63 @@ _(no printed sections or labelled assertions found)_
   - L814 ...and the one that is not Policy's is not among them
   - L822 fixture: History's chart shows months
   - L827 pressing \"
-  - L1217 a line 560 px wide whose last zone is
-  - L1268 the old-door pages (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage) are Money > The currency alone (Zoning left for the Land office with UX21: n...
-  - L1274 open(Wages, The ladder) lands on the floor, whose line sends the ladder to Education's After school (UX20)
-  - L1277 open(Money, Bank rules) lands on Credit's page
-  - L1278 the names set on The dials are Money's policy rate, its reform and Money with no page; its currency page and Bank rules are Policy's
-  - L1285 open(Money,
-  - L1290 open(Money, The currency) lands on Policy's Money > The currency
-  - L1299 open(Zoning,
-  - L1301 ...and the office's strip puts it back on Buy ground
-  - L1413 fixture: the young city's five, laid two at a time at 590 px, each pair needs two rows: every name meets every other
-  - L1429 at
-  - L1431 ...a young city's five within a few dollars in every order:
-  - L1433 ...five far apart in every order: all in one row
-  - L1447 ...with the knob on the tick whose name is in its tooltip, in every order: the mouse over the tick reaches that name, the knob taking no mouse
-  - L1461 Credit's track: the bank and its target at one value, in either order, each drawn in a row of its own
-  - L1638 fixture: the city of millions has a bank with a book (a rule binds only against one)
-  - L1647 the leverage floor at its lowest and the capital minimum at its highest: capital binds (
-  - L1654 the other way, the leverage floor at its highest and the capital minimum at its lowest: leverage binds (
-  - L2301 fixture: a positive EI promise stages without changing the current rate or the books
-  - L2304 fixture: the native Apply sets the model's default EI replacement and records the promise
-  - L2310 fixture: native insured job loss has a positive cheque at the town's wage
-  - L2317 fixture: closing insured posts causes eligible claimants through the native EI month
-  - L2319 fixture: today's native claim differs from the unchanged last-month books
-  - L2326 fixture: the young town has claimants (
-  - L2329 the EI dial says what its figure is: \"now\", the claimants as they stand at today's cheque (
-  - L2332 ...and the cover says last month's books, the EI paid (
-  - L2335 ...and the row says last month's books with the same figure
-  - L2349 the EI words fixture restores the native ring, dial and entire proposal without changing the books
-  - L2357 only native Apply decisions remain: the temporary promise and its restoration, with their native kind, month and labels
-  - L2446 fixture: food help is
-  - L2455 hungry with no food help: the hungry row's level is the alarm's (
-  - L2459 ...and its figure is the hunger the hub's row names (
-  - L2474 fixture: the shelf's price is back, food help is
-  - L2476 fed: the hungry row's level falls to the alarm's (0), from
-  - L2477 ...the order moved with it (
-  - L2499 fixture: the premiums were at $0 and named a zero (
-  - L2501 the premiums are a node of the drawn flow now, and no zero names them
-  - L2503 the head's raised() is
-  - L2551 fixture:
-  - L2652 Research is ONE page, Policy > Research: the three tabs are gone from the area's pages
-  - L2654 fixture: the young town is founded the default way: every discovery known, none in reach
-  - L2663 fixture: the 1900 town is founded the 1900 way, so problems are in reach (
-  - L2821 fixture: the 1900 town has nobody at research (
-  - L2822 the alarm is up on the 1900 town, and the hub's row with it
-  - L2828 CAUSED: a business grant is set where no school hosts the field (room
-  - L2837 CAUSED: a Business School stands (room for
-  - L2848 fixture: somebody is at work on a problem now (
-  - L2851 fixture: no find in medicine yet, so no lane for it
-  - L2853 fixture: the find stands (
-  - L2856 the medicine lane is drawn now
-  - L2859 ...and gone with it
-  - L2861 Research, the 1900 town
-  - L2881 fixture: the town has a zone (
-  - L2883 Taxes
-  - L2884 Taxes
-  - L2885 Promises > Schools
-  - L2886 Zoning, a zone's page
+  - L1250 a line 560 px wide whose last zone is
+  - L1301 the old-door pages (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage) are Money > The currency alone (Zoning left for the Land office with UX21: n...
+  - L1307 open(Wages, The ladder) lands on the floor, whose line sends the ladder to Education's After school (UX20)
+  - L1310 open(Money, Bank rules) lands on Credit's page
+  - L1311 the names set on The dials are Money's policy rate, its reform and Money with no page; its currency page and Bank rules are Policy's
+  - L1318 open(Money,
+  - L1323 open(Money, The currency) lands on Policy's Money > The currency
+  - L1332 open(Zoning,
+  - L1334 ...and the office's strip puts it back on Buy ground
+  - L1446 fixture: the young city's five, laid two at a time at 590 px, each pair needs two rows: every name meets every other
+  - L1462 at
+  - L1464 ...a young city's five within a few dollars in every order:
+  - L1466 ...five far apart in every order: all in one row
+  - L1480 ...with the knob on the tick whose name is in its tooltip, in every order: the mouse over the tick reaches that name, the knob taking no mouse
+  - L1494 Credit's track: the bank and its target at one value, in either order, each drawn in a row of its own
+  - L1671 fixture: the city of millions has a bank with a book (a rule binds only against one)
+  - L1680 the leverage floor at its lowest and the capital minimum at its highest: capital binds (
+  - L1687 the other way, the leverage floor at its highest and the capital minimum at its lowest: leverage binds (
+  - L2437 fixture: a positive EI promise stages without changing the current rate or the books
+  - L2440 fixture: the native Apply sets the model's default EI replacement and records the promise
+  - L2446 fixture: native insured job loss has a positive cheque at the town's wage
+  - L2453 fixture: closing insured posts causes eligible claimants through the native EI month
+  - L2455 fixture: today's native claim differs from the unchanged last-month books
+  - L2462 fixture: the young town has claimants (
+  - L2465 the EI dial says what its figure is: \"now\", the claimants as they stand at today's cheque (
+  - L2468 ...and the cover says last month's books, the EI paid (
+  - L2471 ...and the row says last month's books with the same figure
+  - L2485 the EI words fixture restores the native ring, dial and entire proposal without changing the books
+  - L2493 only native Apply decisions remain: the temporary promise and its restoration, with their native kind, month and labels
+  - L2582 fixture: food help is
+  - L2591 hungry with no food help: the hungry row's level is the alarm's (
+  - L2595 ...and its figure is the hunger the hub's row names (
+  - L2610 fixture: the shelf's price is back, food help is
+  - L2612 fed: the hungry row's level falls to the alarm's (0), from
+  - L2613 ...the order moved with it (
+  - L2635 fixture: the premiums were at $0 and named a zero (
+  - L2637 the premiums are a node of the drawn flow now, and no zero names them
+  - L2639 the head's raised() is
+  - L2687 fixture:
+  - L2788 Research is ONE page, Policy > Research: the three tabs are gone from the area's pages
+  - L2790 fixture: the young town is founded the default way: every discovery known, none in reach
+  - L2799 fixture: the 1900 town is founded the 1900 way, so problems are in reach (
+  - L2957 fixture: the 1900 town has nobody at research (
+  - L2958 the alarm is up on the 1900 town, and the hub's row with it
+  - L2964 CAUSED: a business grant is set where no school hosts the field (room
+  - L2973 CAUSED: a Business School stands (room for
+  - L2984 fixture: somebody is at work on a problem now (
+  - L2987 fixture: no find in medicine yet, so no lane for it
+  - L2989 fixture: the find stands (
+  - L2992 the medicine lane is drawn now
+  - L2995 ...and gone with it
+  - L2997 Research, the 1900 town
+  - L3017 fixture: the town has a zone (
+  - L3019 Taxes
+  - L3020 Taxes
+  - L3021 Promises > Schools
+  - L3022 Zoning, a zone's page
 
 ## PolicyPreviewCheck.java - 256 labelled assertions
 
