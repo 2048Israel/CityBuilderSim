@@ -40,3 +40,28 @@ name, and a stranger's review on saves. The old-saves rule holds
 (`docs/contract.md`): from the launch build a save never breaks. No ensemble
 unless the month's own path changes (finding 8's mend may touch the month's
 end: if the default trace moves, the 80).
+
+## From SAVE1's review (REV-SAVE1-r3, delta 16, 2026-12-14)
+
+Three findings on two games or two processes writing one save folder, ruled
+SVS1's ("two writers on one slot") unless SAVE1's notes say its own change made
+one worse than main. Line numbers are SAVE1's 61fd707d2; re-find them after it
+ships.
+
+- (P1) With the shared writer busy, two games ask for a manual Save to the same
+  slot: B replaces A by path before either session or slot lock runs; A loses
+  its save, its completion callback and its counter decrement. The same
+  collision can silently discard another game's queued Quit (SaveWriter, the
+  writer's per-path replacement; Game's save request).
+- (P2) Window B loads numbered A19 while A's autosave is at 22 with backup 21:
+  B offers 21 as a future graph, and A's next same-branch autosave rotates 21
+  away without an original, breaking B's selection (SavedHistory's offers,
+  GameFiles' rotation).
+- (P2) Separate processes share the recording's .tmp names and rewind
+  deletions with only a JVM mutex: two instances continuing one recording can
+  truncate, delete or publish each other's checkpoint (GameFiles, Recording).
+
+The class, one way to close all three: one game owns a save folder at a time
+(an OS lock taken at start, held to exit); a second instance says so plainly
+and opens nothing for writing. Inside one JVM, writes to one slot queue whole,
+callbacks kept, never replaced by path.
