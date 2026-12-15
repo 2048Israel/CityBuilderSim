@@ -1098,3 +1098,7 @@ delta8final (90ead8263), including the receipt fixes, matches all
 eight merged files by MD5 and byte comparison. The month 78
 overdraft is 3640.314, the closing rate 6.0657%. The merged city
 ends at month 2405 with 4,613,920 people.
+
+The fast build at 649a07ee0 left a clean tree, 0 firm and 262
+soft Stale findings. The pick against da2501283 is ALL 324.
+After review, the 80 runs alone, then the whole-suite dry.
