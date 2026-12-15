@@ -523,15 +523,19 @@ public class OrderBook implements Cloneable {
     }
 
     /**
-     * Every price on the book and the last one times `f`, the counts as they
-     * are: a share diluted by new shares issued for nothing in
-     * (Exchange.diluteFor(), REV-FWR1 3). What the month traded stays at the
-     * prices it traded at.
+     * The last trade times `f`, the counts as they are: a share diluted by
+     * new shares issued for nothing in (Exchange.diluteFor(), REV-FWR1 3).
+     * The orders resting on the book stay as they were placed, the player's
+     * above all (REV-FWR1 delta 3): who posted them chose the price and
+     * reserved for it, and nothing in the real rules adjusts an open order
+     * for an exercise (FINRA 5330 adjusts open orders only on an ex-date, for
+     * a dividend, a split or a distribution, and a cash dividend leaves open
+     * sell limits as they are). What the month traded stays at the
+     * prices it traded at; the quote, bounded by what rests, settles at the
+     * next trades.
      */
-    public void reprice(double f) {
+    public void diluteLast(double f) {
         if (!(f > 0) || f == 1) return;
-        for (Order o : bids) o.price *= f;
-        for (Order o : asks) o.price *= f;
         lastPrice *= f;
     }
 

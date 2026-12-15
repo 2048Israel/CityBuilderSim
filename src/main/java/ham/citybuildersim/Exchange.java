@@ -2425,14 +2425,17 @@ public class Exchange {
     /**
      * New shares issued for nothing in (REV-FWR1 3: the city's warrants
      * exercised cashless at their expiry): the company is worth what it was
-     * across more shares, so every price of a share on its book, its last
-     * trade and its fair value move by `f`, the shares before over the shares
-     * after. A split's price half without its counts: nobody's holding moves.
-     * The next step strikes fair value afresh on the new count, as this does.
+     * across more shares, so its last trade and its fair value move by `f`,
+     * the shares before over the shares after, and the register's last price
+     * with them. The orders resting on its book stay as they were placed
+     * (OrderBook.diluteLast(), REV-FWR1 delta 3): the quote, which they bound,
+     * settles at the next trades. A split's price half without its counts:
+     * nobody's holding moves. The next step strikes fair value afresh on the
+     * new count, as this does.
      */
     void diluteFor(int c, double f) {
         if (!(f > 0) || f >= 1 || !Double.isFinite(f)) return;
-        books[c].reprice(f);
+        books[c].diluteLast(f);
         fair[c] *= f;
         register.reprice(c, f);
     }

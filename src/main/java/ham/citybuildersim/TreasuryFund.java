@@ -404,6 +404,12 @@ public final class TreasuryFund {
     // sold from the market book at the step and paid at the next month's top -
     // carried, so not cleared with the month - and what that payment was.
     private double toRaise, transferPaidLate;
+    /**
+     * The value the month's due was struck on: payTransfer()'s, after last month's toRaise is reserved (REV-FWR1 delta 3). Saved,
+     * so a load reads the flow as it happened and never reconstructs it from the state the month ended in; NaN after an older
+     * save's load, which did not record it (capPendingTransfer()).
+     */
+    private double transferBase;
 
     /* ============================== the money ============================== */
 
@@ -676,6 +682,7 @@ public final class TreasuryFund {
     double payTransfer(double value, double idle, int year) {
         // Reserve the carried withdrawal before paying it and clearing toRaise; the preview uses the same base (RB2).
         value = valueAfterToRaise(value);
+        transferBase = Math.max(0, value);
         if (year != transferYear) {
             transferYear = year;
             transfersThisYear = 0;
@@ -722,31 +729,55 @@ public final class TreasuryFund {
     }
 
     /**
-     * THE MONTH'S TRANSFER STRUCK AGAIN at a load that cancelled the city's
-     * warrants on the bank (REV-FWR1 2): the due was struck on the fund's
-     * value with the old count in it, and over the default what the cash
-     * could not cover became toRaise, which the next step sells the market
-     * book for. Struck again on `value`, the fund as the load mends it, with
-     * what this month paid added back (the value the month's top read, as
-     * near as the load can know it), and never under what was paid: money
-     * that moved stays moved. What comes off the due comes off the shorts it
-     * was counted in, and toRaise keeps only what is still owed of the new
-     * due - real arrears stay. Under What it earns the due never read the
-     * value, so nothing moves.
+     * WHAT THE FUND COULD OWE, AT A LOAD (REV-FWR1 delta 3): the pending
+     * demand - the month's due and the toRaise it left, which the next month
+     * pays first, whatever the dial then - held to the most any setting of
+     * the dial could strike on what the fund holds, dueAt() at
+     * MAX_WITHDRAWAL_STEPS with all of it idle, never under what the month
+     * paid: money that moved stays moved. What comes off the due comes off
+     * the shorts it was counted in.
      *
-     * @return what came off the due
+     * The value is the one the due was struck on (transferBase), saved since
+     * this rule. An older save did not record it, and a flow cannot be read
+     * back from the state a month ended in: its demand may have been struck
+     * on warrants valued at trillions, then the warrants bought back or the
+     * dial turned before the save, and nothing left in the save tells which.
+     * For it the value is the fund at the corrected mark, `value`, plus what
+     * the month paid (the value its top read, as near as a load can know).
+     * Real arrears under that line cannot be told from false ones and are
+     * kept; over it none can be real, so the line holds whatever the dial
+     * and whatever the warrants. A save that records its base was struck on
+     * the city's one mark, at the dial or on What it earns, and its demand
+     * stands as saved: SaveFileCheck crosses the legitimate case a load's
+     * value would cut, earnings that fell between the transfer and the sale,
+     * the due past the whole of what the fund then held; and under What it
+     * earns a fund holding little but last month's income owes most of it.
+     *
+     * @return the due and the toRaise before and after and the line, {due, due', toRaise, toRaise', most}, or null when nothing came off
      */
-    double restrikeTransfer(double value, double idle) {
-        if (paysWhatItEarns()) return 0;
-        double due = Math.max(transferPaid, dueOn(value + transferPaid, idle));
+    double[] capPendingTransfer(double value) {
+        if (Double.isFinite(transferBase)) return null;
+        double base = Math.max(0, value) + Math.max(0, transferPaid);
+        double most = dueAt(MAX_WITHDRAWAL_STEPS, base, base);
+        double due = Math.min(transferDue, Math.max(transferPaid, most));
+        double raise = Math.max(0, Math.min(toRaise, due - transferPaid));
         double off = transferDue - due;
-        if (!(off > 0)) return 0;
+        // ...1e-9 of the line over it is the arithmetic's rounding, not a demand (a due at the top step is that line, summed in parts).
+        double slack = 1e-9 * Math.max(most, Double.MIN_NORMAL);
+        if (!(off > slack) && !(toRaise - raise > slack)) return null;
+        double[] cut = { transferDue, due, toRaise, raise, most };
         transferDue = due;
+        toRaise = raise;
         transferShortThisYear = Math.max(0, transferShortThisYear - off);
         transfersShort = Math.max(0, transfersShort - off);
-        toRaise = Math.max(0, Math.min(toRaise, transferDue - transferPaid));
-        return off;
+        return cut;
     }
+
+    /** The value the month's due was struck on (transferBase): NaN after an older save's load, which did not record it. */
+    public double getTransferBase()         { return transferBase; }
+
+    /** ...forgotten, as a save from before the rule wrote none (FundCheck's old cities, REV-FWR1 delta 3). */
+    void forgetTransferBaseForCheck()       { transferBase = Double.NaN; }
 
     /** The same with no idle cash: the dial's share of the whole value (fixtures; the city's step passes the idle cash). */
     double payTransfer(double value, int year) {
@@ -1307,6 +1338,11 @@ public final class TreasuryFund {
         s.month = new double[] { transferDue, transferPaid, monthDividends, monthCoupons, monthPrincipal,
                 monthBought, monthSold, toRaise, transferPaidLate, monthLendingFees, transferFromIdle,
                 monthPackagesBought, monthPackageInterest, monthPackagePrincipal, monthPackageLosses };   // LP1
+        // ...and the value the due was struck on (REV-FWR1 delta 3): slot 15, written only when known, as the save writes no NaN.
+        if (Double.isFinite(transferBase)) {
+            s.month = java.util.Arrays.copyOf(s.month, 16);
+            s.month[15] = transferBase;
+        }
         return s;
     }
 
@@ -1388,6 +1424,8 @@ public final class TreasuryFund {
                 monthPackagePrincipal = savedSum(m[13]); monthPackageLosses = savedSum(m[14]);
             }
         }
+        // ...and the value the due was struck on (REV-FWR1 delta 3): slot 15; unknown in an older save, whose load caps the demand.
+        transferBase = m != null && m.length >= 16 && Double.isFinite(m[15]) && m[15] >= 0 ? m[15] : Double.NaN;
     }
 
     /** A saved sum of money: itself, or 0 if it is not a number or is below zero. */
@@ -1401,6 +1439,7 @@ public final class TreasuryFund {
         withdrawalRule = WithdrawalRule.SHARE_OF_WORTH;
         earnedDue = 0;
         toRaise = 0;
+        transferBase = 0;
         rescue = RescueMode.BUTTON;
         offerPending = false;
         offerMonth = declinedMonth = acceptedMonth = -1;
@@ -1452,7 +1491,7 @@ public final class TreasuryFund {
         dividendsMarket *= scale; dividendsRescue *= scale; coupons *= scale; principal *= scale; bondFaceLost *= scale;
         preferredBought *= scale; preferredDividends *= scale; preferredRedeemed *= scale; warrantsBoughtBack *= scale;
         sharesBought *= scale; sharesSold *= scale; bondsBought *= scale; bondsSold *= scale; rescueSold *= scale;
-        transferDue *= scale; transferPaid *= scale; toRaise *= scale; transferPaidLate *= scale; transferFromIdle *= scale;
+        transferDue *= scale; transferPaid *= scale; toRaise *= scale; transferPaidLate *= scale; transferFromIdle *= scale; transferBase *= scale;
         monthDividends *= scale; monthCoupons *= scale; monthPrincipal *= scale; monthBought *= scale; monthSold *= scale; monthLendingFees *= scale;
         lendingFees *= scale;
         // LP1: the packages' sums and the order, each scaled once (the review's P1-6: they were scaled here and again at the top, a reform by the square).

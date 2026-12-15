@@ -110,10 +110,7 @@ public class Inbox {
 
         // ...and a standing bank on its capital plan asks for preferred: the
         // popup Jerus asked for, answered on the Bank tab.
-        take(game, month, "preferred",
-                game.isPreferredOfferPending(),
-                "The bank asks the city to buy its preferred shares",
-                preferredBody(game));
+        takePreferred(game, month);
 
         // The rollover's sale that came up short at its cap (CD2): the maturity is
         // paid in full all the same, from the cash and the central bank's advances.
@@ -219,38 +216,78 @@ public class Inbox {
         takeWealth(game, month);
 
         // ...a load's letter on cancelled warrants (REV-FWR1 6) stands its month, then joins the settled ones.
-        take(game, month, WARRANTS_CANCELLED, false, "", List.of());
+        take(game, month, REPAIRED_AT_LOAD, false, "", List.of());
 
         cull(month);
     }
 
-    /** The key of the letter a load writes when it cancels the city's warrants on the bank (warrantsCancelled()). */
-    public static final String WARRANTS_CANCELLED = "warrants-cancelled";
+    /** The key of the letter a load writes when it puts right what an older version's save carried (repairedAtLoad()). */
+    public static final String REPAIRED_AT_LOAD = "repaired-at-load";
 
     /**
-     * THE LOAD CANCELLED WARRANTS (REV-FWR1 6): a city saved by an older
-     * version held warrants on the bank past Bank.WARRANT_MAX_SHARE of its
-     * shares, which the load cut back (Bank.repairWarrants()). The player
-     * hears it here, in plain words, not only in the log; the letter stands
-     * the month it was loaded in and then settles (takeMonth()).
+     * WHAT THE LOAD PUT RIGHT (REV-FWR1 6; delta 3 6): a city saved by an
+     * older version held warrants on the bank past Bank.WARRANT_MAX_SHARE of
+     * its shares, which the load cut back (Bank.repairWarrants()), or a
+     * transfer from the fund struck on a value that could not be, which the
+     * load held to what the fund could owe (TreasuryFund.capPendingTransfer()),
+     * or both. The player hears it here, in plain words, not only in the log,
+     * and only what was done: a figure the load left as it was is not
+     * mentioned. The letter stands the month it was loaded in and then
+     * settles (takeMonth()).
      *
-     * @param left   the warrant shares still out, `shares` the bank's in issue, `worth` what those left are worth to the city
+     * @param cancelled the warrant shares cut, `left` those still out, `shares` the bank's in issue, `worth` what those left are worth to the city
+     * @param transfer  {due, due', toRaise, toRaise', the most it could owe} as the load cut them, or null
      */
-    public void warrantsCancelled(int month, double cancelled, double left, double shares, double worth) {
-        if (!(cancelled > 0)) return;
-        String kept = left > 0
-                ? String.format("The city keeps warrants on %,.0f shares, worth %s.", left, money(worth))
-                : "The city has no warrants left.";
-        List<String> body = wrapped(String.format("This city was saved by an older version of the game, which gave the city"
-                        + " warrants on more of the bank's shares than the rules allow. Warrants may cover at most %.0f%% of"
-                        + " the bank's shares, and it has %,.0f. So %,.0f warrant shares were cancelled. %s"
-                        + " The fund's value, its transfer to the treasury this month and the government's wealth now count"
-                        + " the warrants at what they are worth.",
-                Bank.WARRANT_MAX_SHARE * 100, shares, cancelled, kept), BODY_COLUMNS);
-        Notice live = live(WARRANTS_CANCELLED);
-        if (live != null) live.refresh("Warrants on the bank cancelled", body);
-        else notices.add(new Notice(WARRANTS_CANCELLED, "Warrants on the bank cancelled", body, month));
+    public void repairedAtLoad(int month, double cancelled, double left, double shares, double worth, double[] transfer) {
+        boolean warrants = cancelled > 0;
+        if (!warrants && transfer == null) return;
+        StringBuilder text = new StringBuilder("This city was saved by an older version of the game");
+        if (warrants) {
+            text.append(String.format(", which gave the city warrants on more of the bank's shares than the rules allow. Warrants may"
+                    + " cover at most %.0f%% of the bank's shares, and it has %,.0f. So %,.0f warrant shares were cancelled. ",
+                    Bank.WARRANT_MAX_SHARE * 100, shares, cancelled));
+            text.append(left > 0 ? String.format("The city keeps warrants on %,.0f shares, worth %s.", left, money(worth))
+                    : "The city has no warrants left.");
+        }
+        if (transfer != null) {
+            // ...what the load knows, and no more: an older save does not say what its transfer was struck on.
+            text.append(warrants ? " Its save does not say what this month's transfer from the fund was struck on, so the load holds"
+                    + " it to the most the fund could owe."
+                    : ", which could strike the fund's transfer to the treasury on warrants valued at more than the bank was worth. Its"
+                    + " save does not say what this month's transfer was struck on, so the load holds it to the most the fund could owe.");
+            double share = Math.max(TreasuryFund.MAX_WITHDRAWAL_STEPS * TreasuryFund.WITHDRAWAL_STEP, TreasuryFund.IDLE_TRANSFER_SHARE);
+            if (transfer[0] > transfer[1]) {
+                text.append(transfer[1] > transfer[4]
+                        ? String.format(" The transfer had been %s; it is now %s, what the fund had already paid.", money(transfer[0]), money(transfer[1]))
+                        : String.format(" The transfer had been %s; it is now %s: %.0f%% of what the fund holds, the withdrawal dial at its"
+                        + " highest.", money(transfer[0]), money(transfer[1]), share * 100));
+            }
+            if (transfer[2] > transfer[3]) {
+                text.append(String.format(" Of it, %s was still to be paid next month by selling the fund's shares and bonds; now %s.",
+                        money(transfer[2]), transfer[3] > 0 ? money(transfer[3]) + " is" : "nothing is"));
+            }
+            text.append(" What the fund already paid this month stands.");
+        }
+        String title = warrants ? "Warrants on the bank cancelled" : "The fund's transfer cut to what it could owe";
+        List<String> body = wrapped(text.toString(), BODY_COLUMNS);
+        Notice live = live(REPAIRED_AT_LOAD);
+        if (live != null) live.refresh(title, body);
+        else notices.add(new Notice(REPAIRED_AT_LOAD, title, body, month));
     }
+
+    /** The bank's offer of preferred, its letter taken on the offer as it stands: raised, restated, or settled once it no longer waits. */
+    private void takePreferred(Game game, int month) {
+        take(game, month, "preferred",
+                game.isPreferredOfferPending(),
+                "The bank asks the city to buy its preferred shares",
+                preferredBody(game));
+    }
+
+    /**
+     * ...again at a load that cancelled warrants (REV-FWR1 delta 3 6): the letter the save carried was written on the room the old
+     * count left, and may promise warrants the rule no longer has room for. Restated on the offer as it now stands.
+     */
+    void retakePreferred(Game game, int month) { takePreferred(game, month); }
 
     /**
      * The government's wealth letter struck again on mended wealth (REV-FWR1 9): a load that cancelled warrants leaves the standing
