@@ -1727,10 +1727,16 @@ public class Game {
      * cannot pay the whole cost (the city does not borrow for it).
      */
     public String fitForCity(BuildingsTemplate t, String pieceId) {
+        MoneyText refused = fitForCityWords(t, pieceId);
+        return refused == null ? null : refused.render(getCurrency());
+    }
+
+    /** Orders the same fitting and returns any refusal with its monetary amounts intact. */
+    public MoneyText fitForCityWords(BuildingsTemplate t, String pieceId) {
         BuildingsStacks stack = t == null ? null : buildingManager.getStack(t);
         Equipment piece = t == null ? null : t.getEquipment(pieceId);
-        if (stack == null || piece == null) return "nothing like that stands to be fitted";
-        String refused = fit(government, stack, piece);
+        if (stack == null || piece == null) return MoneyText.text("nothing like that stands to be fitted");
+        MoneyText refused = fitWithReason(government, stack, piece);
         if (refused == null) {
             System.out.println("The city ordered the " + piece.getName().toLowerCase(Locale.ROOT) + " fitted to a " + t.getName() + ".");
         }

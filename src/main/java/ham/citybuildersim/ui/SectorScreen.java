@@ -65,7 +65,9 @@ final class SectorScreen {
     void leaveCity() {
         // (UX20) ...and the tab lands on its list again, not on The economy.
         economy = false;
-        fitRefusedKey = fitRefused = null;
+        fitRefusedKey = null;
+        fitRefused = null;
+        fitRefusedUnit = 0;
         fitRefusedMonth = -1;
         topPage = TOP_PAGES[1];
         listOrder = SectorsView.Order.FAMILY;
@@ -5109,8 +5111,10 @@ final class SectorScreen {
         return box;
     }
 
-    /** The player's Fit last refused (R1b): the building and piece it was asked of ("template id:piece id"), the words, and the month, shown under its pill in that month only. */
-    private String fitRefusedKey, fitRefused;
+    /** The last refusal (R1b) is shown under its building and piece for the rest of that month. */
+    private String fitRefusedKey;
+    private MoneyText fitRefused;
+    private double fitRefusedUnit;
     private int fitRefusedMonth = -1;
 
     /**
@@ -5131,17 +5135,22 @@ final class SectorScreen {
             if (!piece.knownAt(month, ui.game.getResearch()) || stack.getUnfitted(piece.getId()) - ui.game.getFittings().onSite(t.getId(), piece.getId()) <= 0) continue;
             double cost = EquipmentFit.verdict(ui.game, stack, piece).cost();
             String key = t.getId() + ":" + piece.getId();
-            String refused = key.equals(fitRefusedKey) && fitRefusedMonth == ui.game.getMonth() ? fitRefused : null;
+            MoneyText refused = key.equals(fitRefusedKey) && fitRefusedMonth == month ? fitRefused : null;
             return Kept.scope("fit:" + piece.getId(), () -> {
                 HBox pill = doorPill("Fit " + piece.getName() + (Double.isFinite(cost) ? " - " + m(cost) : ""), Icons.BUILD, Palette.BUILDING, () -> {
-                    String why = ui.game.fitForCity(t, piece.getId());
+                    MoneyText why = ui.game.fitForCityWords(t, piece.getId());
                     fitRefusedKey = why == null ? null : key;
                     fitRefused = why;
+                    fitRefusedUnit = ui.game.getDenomination().getUnit();
                     fitRefusedMonth = ui.game.getMonth();
                     showSectorMenu();
                 });
                 VBox box = Kept.column(2, pill);
-                if (refused != null) box.getChildren().add(Kept.scope("refused", () -> caption(refused, Palette.WARN)));
+                if (refused != null) {
+                    double unit = ui.game.getDenomination().getUnit();
+                    MoneyText words = fitRefusedUnit == unit ? refused : refused.scaled(fitRefusedUnit / unit);
+                    box.getChildren().add(Kept.scope("refused", () -> caption(words.render(ui.game.getCurrency()), Palette.WARN)));
+                }
                 return box;
             });
         }
