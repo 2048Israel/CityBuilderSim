@@ -1,4 +1,4 @@
-# OrderBook.java - 568 lines · 60 methods · 1 constants · model
+# OrderBook.java - 572 lines · 60 methods · 1 constants · model
 
 `ham/citybuildersim/OrderBook.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -107,7 +107,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 57 | 512 | **type** `public class OrderBook implements Cloneable` | A limit-order book for one instrument: buy and sell orders from named participants, each a price and a quantity, matched by price-time priority. |
+| 57 | 516 | **type** `public class OrderBook implements Cloneable` | A limit-order book for one instrument: buy and sell orders from named participants, each a price and a quantity, matched by price-time priority. |
 | 60 | 1 | **type** `public enum Side` | Which side of the book an order is on. |
 | 79 | 1 | `public void setDust(double dust)` | Sets what this book reads as dust: see above. |
 | 82 | 1 | `public double getDust()` | What this book reads as dust. |
@@ -158,7 +158,7 @@
 | 427 | 4 | `public void clear()` | Drops every order, uncounted: an instrument that has gone. |
 | 433 | 5 | `public void startMonth()` | Opens the month's record. |
 
-### reading (lines 439-568)
+### reading (lines 439-572)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -186,7 +186,7 @@
 | 507 | 1 | `public int buysPosted()` |  |
 | 508 | 1 | `public int buysWaited()` |  |
 | 516 | 8 | `public void split(double k)` | A split (k > 1) or a consolidation (k < 1) of the instrument (0.7.12 round 2, the shares): every quantity resting and the month's in units times k, every price and the last one over it. |
-| 531 | 6 | `public void reprice(double f)` | Every price on the book and the last one times `f`, the counts as they are: a share diluted by new shares issued for nothing in (Exchange.diluteFor(), REV-FWR1 3). |
-| 539 | 3 | `public void seedLastPrice(double price)` | Opens a book with a price already on it: a save from before the book, whose dealer's last quote is where the market opens (Exchange.restore()). |
-| 549 | 19 | `public void redenominate(double scale, boolean pricePerUnitOfMoney)` | The book in a reformed currency: for an instrument whose unit is money (a bond's face, pricePerUnitOfMoney) every quantity and the month's volumes times the scale and no price; for one whose unit is not (a share) ever... |
+| 537 | 4 | `public void diluteLast(double f)` | The last trade times `f`, the counts as they are: a share diluted by new shares issued for nothing in (Exchange.diluteFor(), REV-FWR1 3). |
+| 543 | 3 | `public void seedLastPrice(double price)` | Opens a book with a price already on it: a save from before the book, whose dealer's last quote is where the market opens (Exchange.restore()). |
+| 553 | 19 | `public void redenominate(double scale, boolean pricePerUnitOfMoney)` | The book in a reformed currency: for an instrument whose unit is money (a bond's face, pricePerUnitOfMoney) every quantity and the month's volumes times the scale and no price; for one whose unit is not (a share) ever... |
 
