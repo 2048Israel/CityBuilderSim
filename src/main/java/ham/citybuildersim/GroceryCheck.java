@@ -311,7 +311,7 @@ public class GroceryCheck {
 
         double paidTotal = 0, worstBudget = 0, worstAudit = 0, worstCells = 0;
         double worstAtRest = 0, worstRowsGot = 0, worstRowsAided = 0, worstHunger = 0;
-        int closed = 0, months = 12, aidedFamilies = 0;
+        int closed = 0, months = 12, aidedFamilies = 0, aidedOutside = 0, aidedRetired = 0;
         double worstBooks = 0;
         double gotWith = 0, needWith = 0, gotWithout = 0, needWithout = 0;
         java.util.Set<String> held = new java.util.HashSet<>();
@@ -351,12 +351,24 @@ public class GroceryCheck {
                 if (!(c.assistance() > 0)) continue;
                 held.add(c.key());
                 // Read the real books after the sale, including the first one before any voucher has settled.
-                if (c instanceof WorkingHousehold w && c.households() >= .5) {
-                    aidedFamilies++;
+                if (c.households() >= .5) {
                     HouseholdAccounts hh = with.getHouseholds();
-                    HouseholdAccounts.Statement s = hh.statementFor(with.getFamilies(), w.shape(), w.tier(), w.stage());
-                    double want = s.takeHome() + c.assistance() - s.rent() - s.fees() - s.shopping();
-                    Sankey flow = HouseholdFlow.of(hh, with.getFamilies(), w.shape(), w.tier(), w.stage());
+                    HouseholdAccounts.Statement s = hh.statementFor(with.getFamilies(), c);
+                    double want, credited = c.investmentIncome + c.depositIncome;
+                    if (c instanceof WorkingHousehold || c instanceof RetiredHousehold) {
+                        if (c instanceof WorkingHousehold) aidedFamilies++;
+                        else aidedRetired++;
+                        want = s.takeHome() + credited + hb.settledBoard().in(c) + c.assistance() - s.rent() - s.fees() - s.shopping();
+                    } else {
+                        aidedOutside++;
+                        want = c.afterFixed() + credited + c.assistance() - c.subsistence();
+                        HouseholdBooks books = HouseholdBooks.outside(hb, hh, with.getFamilies(), c);
+                        double cover = want < 0 ? c.savings() / -want : Double.POSITIVE_INFINITY;
+                        if (Math.abs(books.left() - want) > 1e-9 || !(books.cover() == cover || Math.abs(books.cover() - cover) < 1e-7))
+                            throw new AssertionError("month " + with.getMonth() + " " + c.key() + " left " + books.left() + " vs " + want
+                                    + ", cover " + books.cover() + " vs " + cover);
+                    }
+                    Sankey flow = HouseholdFlow.of(s, c.shape(), c.tier());
                     worstBooks = Math.max(worstBooks, Math.abs(s.left() - want) + Math.abs(HouseholdFlow.left(flow) - want)
                             + Math.abs(flow.out(HouseholdFlow.FOOD_AID) - c.assistance()));
                 }
@@ -381,6 +393,8 @@ public class GroceryCheck {
                 || with.getArrearsByLine().get(TreasuryLine.FOOD_ASSISTANCE) == 0);
         assertTrue("every month's audit closes", closed == months);
         out.printf("   %d aided family cells over the year, worst error in the books %.2e%n", aidedFamilies, worstBooks);
+        out.printf("   %d aided outside and %d retired cells over the year%n", aidedOutside, aidedRetired);
+        assertTrue("the paid vouchers also reach cells outside the families", aidedOutside > 0);
         assertTrue("the paid vouchers reach working families, and foot in the statement and flow", aidedFamilies > 0 && worstBooks < 1e-9);
         assertTrue("the households who held a voucher were handed more of what they need than their twins without",
                 needWith > 0 && needWithout > 0 && gotWith / needWith > gotWithout / needWithout);

@@ -568,7 +568,12 @@ public class SankeyCheck {
             String m = "month " + g.getMonth() + " tier " + hh.getRowLabel(row);
             Sankey f = HouseholdFlow.ofTier(hh, row);
             common(f, m + " tier", t);
-            double want = hh.getRowDisposable(row) + g.getHouseholdBalance().foodAssistanceByRow()[row] - hh.getRowSpending(row)
+            HouseholdBalance.BoardStrike board = g.getSectors().realEstate().housingMarket().boardStruck();
+            double transfers = 0;
+            for (Household c : g.getHouseholdBalance().cells()) if (c.row() == row && c.households() > 0)
+                transfers += board.received().getOrDefault(c.key(), 0.0) - board.billed().getOrDefault(c.key(), 0.0)
+                        + c.households() * (c.investmentIncome + c.depositIncome);
+            double want = hh.getRowDisposable(row) + transfers + g.getHouseholdBalance().foodAssistanceByRow()[row] - hh.getRowSpending(row)
                     - hh.getRowFuel(row) - hh.getRowFares(row) - hh.getRowHomeFuel(row) - hh.getRowParking(row)
                     - hh.getRowPower(row);   // PW8 2026-12-08: the homes' power is a charge on the row's statement
             if (Math.abs(HouseholdFlow.left(f) - want) > CENT) t.note(t.tierLeft, m + ": flow " + HouseholdFlow.left(f) + " vs rows " + want);

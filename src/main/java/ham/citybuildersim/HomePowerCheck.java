@@ -243,10 +243,16 @@ public class HomePowerCheck {
         s.paid = g.getHouseholdBalance().getLastPowerPaid();
         s.creditInAudit = s.money.figures.getOrDefault("+ utilities HomePower", 0.0);
         s.accountsPower = books.getPower();
+        HouseholdBalance.BoardStrike board = g.getSectors().realEstate().housingMarket().boardStruck();
+        double[] aid = g.getHouseholdBalance().foodAssistanceByRow();
         for (int r = 0; r < books.getRowCount(); r++) {
             s.rowsPower += books.getRowPower(r);
             if (books.getRowPower(r) > 0) s.powerOnARow = true;
-            double want = books.getRowSaving(r) - books.getRowFuel(r) - books.getRowFares(r) - books.getRowHomeFuel(r)
+            double transfers = aid[r] - books.getRowFoodAssistance(r);
+            for (Household c : g.getHouseholdBalance().cells()) if (c.row() == r && c.households() > 0)
+                transfers += board.received().getOrDefault(c.key(), 0.0) - board.billed().getOrDefault(c.key(), 0.0)
+                        + c.households() * (c.investmentIncome + c.depositIncome);
+            double want = books.getRowSaving(r) + transfers - books.getRowFuel(r) - books.getRowFares(r) - books.getRowHomeFuel(r)
                     - books.getRowParking(r) - books.getRowPower(r);
             s.leftOverGap = Math.max(s.leftOverGap, Math.abs(books.getRowLeftOver(r) - want) / Math.max(1, Math.abs(want)));
             if (books.getRowHouseholds(r) > 0 && books.getRowPower(r) > 0) {
@@ -747,7 +753,7 @@ public class HomePowerCheck {
         check("every month of every fixture the households' identity closes", householdsOpen == 0, householdsOpen + " open, first " + firstHouseholds);
         check("the audit's + utilities HomePower credit is what the households paid, getLastPowerPaid(), in every month (HL2: billed less HouseholdBalance.Unpaid.POWER)", creditOff == 0, creditOff + " off, worst " + worstCredit);
         check("the rows' getRowPower() add to getPower(), which is getLastPowerBilled(), in every month", rowsOff == 0, rowsOff + " off, worst " + worstRows);
-        check("getRowLeftOver(r) is getRowSaving(r) less the row's fuel, fares, home fuel, bays and power, for every row, in every month", leftOff == 0,
+        check("getRowLeftOver(r) is getRowSaving(r) adjusted for ledger receipts and board, less the row's fuel, fares, home fuel, bays and power, for every row, in every month", leftOff == 0,
                 leftOff + " off, worst " + worstLeft);
         check("the tier's flow (HouseholdFlow.ofTier) ends in the row's left over in every month a row pays power", flowOff == 0,
                 flowOff + " months off (" + flowIsThePower + " of them by exactly the row's power), worst gap " + f(worstFlow) + "; first " + firstFlow);

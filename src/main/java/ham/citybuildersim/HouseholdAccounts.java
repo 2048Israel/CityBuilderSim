@@ -155,19 +155,11 @@ public class HouseholdAccounts {
         }
     }
 
-    /* HHS2. The estimate in Household money uses the last till receipt, already saved on each cell.
-       The settlement above is one sale earlier. Keep it for getRowSaving() and the decisions that read it. */
-    private HouseholdBalance foodLedgers;
+    /* The display reads the last sale and settled board. The decisions that read getRowSaving()
+       continue to use the earlier settlement, including its own voucher. */
+    private HouseholdBalance ledgers;
 
-    void setFoodLedgers(HouseholdBalance ledgers) { foodLedgers = ledgers; }
-
-    /** Food help on the same basis as the cells on screen, even between a sale and its settlement. */
-    public double rowFoodHelp(int row) {
-        if (foodLedgers == null) return getRowFoodAssistance(row);
-        double total = 0;
-        for (Household c : foodLedgers.cells()) if (c.row() == row) total += c.assistance() * c.households();
-        return total;
-    }
+    void setStatementLedgers(HouseholdBalance balance) { ledgers = balance; }
 
     /** What the treasury paid toward the households' groceries at the sale these books settle. */
     public double getFoodAssistance() { return foodAssistance; }
@@ -987,18 +979,71 @@ public class HouseholdAccounts {
        here invents an allocation.
        ===================================================================== */
 
-    /** One household's month. All figures in the game's thousands. */
-    public record Statement(double households, double people,
-                            double income, double tax, double rent,
-                            double fees, double shopping, double foodHelp) {
-        /** The payslip and transfers, with the last sale's food help, before tax. */
-        public double comesIn() { return income + foodHelp; }
-        public double goesOut() { return tax + rent + fees + shopping; }
-        /** A month's estimate at the city's shopping per head. A draw from savings is a separate ledger entry. */
-        public double left() { return takeHome() + foodHelp - rent - fees - shopping; }
+    /** A receipt on the statement. Supplements are shown separately below the payslip. */
+    public record Receipt(String key, String label, double amount, boolean supplement) { }
 
-        /** What came in less the tax and contributions on it: the statement's "Take-home", and what its shares are of (REV-HHS1 delta 2's 1: the screen took one from the other itself). */
-        public double takeHome() { return income - tax; }
+    /** One cell, a weighted mean across stages or a row total. Use the same saved receipts as DebtStatistics.
+     * Investment income already includes the dividends and coupons. Bond redemptions include principal. */
+    private static final class LedgerTotals {
+        double homes, board, paid, food, investments, deposits;
+
+        void add(Household c, HouseholdBalance.BoardStrike strike) {
+            double n = c.households();
+            if (!(n > 0)) return;
+            homes += n;
+            board += n * strike.in(c);
+            paid += n * strike.out(c);
+            food += n * c.assistance();
+            investments += n * c.investmentIncome;
+            deposits += n * c.depositIncome;
+        }
+
+        void perHousehold() {
+            if (homes <= 0) return;
+            board /= homes;
+            paid /= homes;
+            food /= homes;
+            investments /= homes;
+            deposits /= homes;
+        }
+    }
+
+    /** The single list for all statements, both flows and the balance used for cover. All figures in thousands. */
+    private static java.util.List<Receipt> receipts(IncomeParts pay, int row, double other, LedgerTotals ledger) {
+        return java.util.List.of(
+                new Receipt(HouseholdFlow.WAGES, "Wages", pay.wages(), false),
+                new Receipt(HouseholdFlow.PENSION, "Pension", pay.pension(), false),
+                new Receipt(HouseholdFlow.BENEFITS, row == STUDENTS ? "Student grant" : "EI", pay.benefit(), false),
+                new Receipt(HouseholdFlow.OTHER, "Other income", other, false),
+                new Receipt(HouseholdFlow.BOARD, "Board received", ledger.board, true),
+                new Receipt(HouseholdFlow.INVESTMENTS, "Investment income", ledger.investments, true),
+                new Receipt(HouseholdFlow.DEPOSITS, "Deposit interest", ledger.deposits, true),
+                new Receipt(HouseholdFlow.FOOD_AID, "Food help", ledger.food, true));
+    }
+
+    public enum Basis { HOUSEHOLD, TIER, BASKET }
+
+    public record Statement(double households, double people, java.util.List<Receipt> receipts, double tax,
+                            double rent, double boardPaid, FeeParts feeParts, double shopping, Basis basis) {
+        /** Income on the payslip, before the separate receipts on the ledger. */
+        public double income() {
+            double sum = 0;
+            for (Receipt r : receipts) if (!r.supplement()) sum += r.amount();
+            return sum;
+        }
+        public double takeHome() { return income() - tax; }
+        public double comesIn() {
+            double sum = 0;
+            for (Receipt r : receipts) sum += r.amount();
+            return sum;
+        }
+        public double foodHelp() {
+            for (Receipt r : receipts) if (r.key().equals(HouseholdFlow.FOOD_AID)) return r.amount();
+            return 0;
+        }
+        public double fees() { return feeParts.total(); }
+        public double goesOut() { return tax + rent + fees() + shopping; }
+        public double left() { return comesIn() - goesOut(); }
     }
 
     /**
@@ -1205,47 +1250,52 @@ public class HouseholdAccounts {
 
         // An out-of-work adult at the table is no earner, and brings the benefit (HF1): incomePartsFor()'s three.
         IncomeParts in = incomeParts(families, shape, tier, wagePerEarner);
-        double wages = in.wages();
-        double income = in.total();
-        double tax = wages * taxRate;
-        double rentDue = rentPerHousehold();
-
-        // Healthcare and tuition follow heads, like the shop; the interest a
-        // household pays follows its OWN tier's debt, which is the one figure
-        // here that is not a per-head share of a city total - and the bank's
-        // account fee, a household's, is its tier's per household (0.7.7).
-        // The fares and the fuel are the tier's own per head since 0.7.49 (THE
-        // COMMUTE, BY ROW): with neither, this is the old sum to the bit.
-        int t = tier.ordinal();
-        double feesDue = people * (careAndSchoolPerHead() + rowFaresPerHead(t) + rowFuelPerHead(t))
-                + (rowHouseholds[tier.ordinal()] > 0
-                        ? (rowInterest[tier.ordinal()] + rowAccountFees[tier.ordinal()])
-                                / rowHouseholds[tier.ordinal()] : 0);
-        // ...and the homes' lamp oil and coal, one door's share of the row's (R0c), only when the row paid any.
-        if (rowHomeFuel[t] > 0) feesDue += rowHomeFuelPerDoor(t);
-        // ...and the bays its households lease (RES4), one household's share of the row's, only when the row paid any: the old sum to the bit otherwise.
-        double parking = rowHouseholds[t] > 0 ? typedParking.applyAsDouble(t) / rowHouseholds[t] : 0;
-        if (parking > 0) feesDue += parking;
-        // ...and the homes' power (PW8), one household's share of the row's bill to the utility, only when the row paid any: the old sum to the bit otherwise.
-        double power = rowHouseholds[t] > 0 ? getRowPower(t) / rowHouseholds[t] : 0;
-        if (power > 0) feesDue += power;
-        double shop = people * shoppingPerHead();
-
-        return new Statement(homes, people, income, tax, rentDue, feesDue, shop, foodHelp(shape, former, stage));
+        LedgerTotals ledger = new LedgerTotals();
+        double rent = rentPerHousehold();
+        if (ledgers != null) {
+            HouseholdBalance.BoardStrike board = ledgers.settledBoard();
+            double leases = 0;
+            for (Household c : ledgers.stagesOf(shape, former)) {
+                if (stage != null && c instanceof WorkingHousehold w && w.stage() != stage) continue;
+                ledger.add(c, board);
+                leases += (board.out(c) > 0 ? ledgers.leaseForStatement(c, rent) : rent) * c.households();
+            }
+            if (ledger.paid > 0) rent = (leases + ledger.paid) / ledger.homes;
+            ledger.perHousehold();
+        }
+        return new Statement(homes, people, receipts(in, tier.ordinal(), 0, ledger), in.wages() * taxRate,
+                rent, ledger.paid, feePartsFor(shape, tier), people * shoppingPerHead(), Basis.HOUSEHOLD);
     }
 
-    private double foodHelp(FamilyStructure shape, PayTier tier, AdultStage stage) {
-        if (foodLedgers == null) return 0;
-        if (stage != null || shape.isRetired()) {
-            Household cell = shape.isRetired() ? foodLedgers.cell(shape, tier) : foodLedgers.cell(shape, tier, stage);
-            return cell == null || cell.households() <= 0 ? 0 : cell.assistance();
+    /** The same statement for every selectable ledger. Outside, cash already contains any board received,
+     * and fixed bills include board paid. The comparison is with a full basket, separate from planned spending. */
+    public Statement statementFor(FamilyModel families, Household c) {
+        if (c instanceof WorkingHousehold w) return statementFor(families, c.shape(), c.tier(), w.stage());
+        if (c instanceof RetiredHousehold r) return cellStatement(families, c.shape(), r.formerTier());
+        LedgerTotals ledger = new LedgerTotals();
+        ledger.add(c, ledgers == null ? HouseholdBalance.BoardStrike.NONE : ledgers.settledBoard());
+        ledger.perHousehold();
+        double cash = c.disposable() - ledger.board;
+        boolean benefit = c instanceof StudentHousehold || c instanceof UnemployedHousehold u && u.status() == UnemployedHousehold.Status.ON_EI;
+        IncomeParts pay = new IncomeParts(0, benefit ? cash : 0, 0);
+        return new Statement(c.households(), c.size(), receipts(pay, c.row(), benefit ? 0 : cash, ledger),
+                0, c.bills(), 0, FeeParts.NONE, c.subsistence(), Basis.BASKET);
+    }
+
+    /** A whole row. Shopping is allocated by the tier's share of planned spending. */
+    public Statement tierStatement(int row) {
+        LedgerTotals ledger = new LedgerTotals();
+        if (ledgers == null) ledger.food = getRowFoodAssistance(row);
+        else {
+            HouseholdBalance.BoardStrike board = ledgers.settledBoard();
+            for (Household c : ledgers.cells()) if (c.row() == row) ledger.add(c, board);
         }
-        double n = 0, paid = 0;
-        for (Household cell : foodLedgers.stagesOf(shape, tier)) {
-            n += cell.households();
-            paid += cell.households() * cell.assistance();
-        }
-        return n > 0 ? paid / n : 0;
+        IncomeParts pay = new IncomeParts(getRowWages(row), getRowBenefits(row), getRowPensions(row));
+        double levies = getRowTax(row) + getRowContributions(row) + getRowEiPremiums(row) + getRowHealthPremiums(row);
+        FeeParts fees = new FeeParts(getRowHealthcare(row) + getRowTuition(row), getRowFares(row), getRowFuel(row),
+                getRowInterest(row), getRowAccountFees(row), getRowHomeFuel(row), getRowParking(row), getRowPower(row));
+        return new Statement(getRowHouseholds(row), getRowPeople(row), receipts(pay, row, 0, ledger),
+                levies, getRowRent(row) + ledger.paid, ledger.paid, fees, getRowShopping(row), Basis.TIER);
     }
 
     /**
@@ -1308,6 +1358,7 @@ public class HouseholdAccounts {
      */
     public record FeeParts(double careAndSchool, double fares, double fuel, double interest, double bankFees,
                            double homeFuel, double parking, double power) {
+        static final FeeParts NONE = new FeeParts(0, 0, 0, 0, 0, 0, 0, 0);
         /** The parts together: statementFor()'s fees, within the rounding of adding them in another order. */
         public double total() { return careAndSchool + fares + fuel + interest + bankFees + homeFuel + parking + power; }
     }
@@ -1600,12 +1651,11 @@ public class HouseholdAccounts {
 
     /**
      * What a tier row has left after every charge a household's statement makes (statementFor()'s fees, UX20):
-     * disposable plus the cells’ latest help less spending, the fuel to work, the fares, the homes' fuel, the parking bays and the homes' power (PW8), which getRowSpending()
-     * was written before. Household money's "every household" row and the tier's flow (HouseholdFlow.ofTier) read
-     * it; the month does not (Game.burialShare() reads getRowSaving()). Reads; changes nothing.
+     * including the latest receipts and settled board. Only the display reads this balance.
+     * Game.burialShare() reads getRowSaving(), the settled row.
      */
     public double getRowLeftOver(int row) {
-        return getRowDisposable(row) + rowFoodHelp(row) - getRowSpending(row) - rowFuel[row] - rowFares[row] - rowHomeFuel[row] - getRowParking(row) - getRowPower(row);
+        return tierStatement(row).left();
     }
 
     /** One household's share of getRowLeftOver(): the row's left over over its households, 0 for a row with none (UX20: the "every household" row's cell). Reads; changes nothing. */

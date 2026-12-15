@@ -7478,7 +7478,7 @@ final class PeopleScreen {
         panel.getChildren().add(statementLine("Wages, at " + hh.getRowLabel(row).toLowerCase(), tightMoney(toDollars(hh.getRowWages(row)))));
         tierLine(panel, "Pensions", hh.getRowPensions(row), false, Palette.ACCENT);
         tierLine(panel, "EI and grants", hh.getRowBenefits(row), false, Palette.ACCENT);
-        tierLine(panel, "Food vouchers", hh.rowFoodHelp(row), false, Palette.ACCENT);
+        tierLine(panel, "Food vouchers", hh.tierStatement(row).foodHelp(), false, Palette.ACCENT);
         tierLine(panel, "Wage tax", hh.getRowTax(row), true, Palette.WARN);
         tierLine(panel, "Pension contributions", hh.getRowContributions(row), true, Palette.WARN);
         tierLine(panel, "EI premiums", hh.getRowEiPremiums(row), true, Palette.WARN);

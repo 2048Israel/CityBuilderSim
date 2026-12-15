@@ -715,6 +715,12 @@ public class HouseholdBalance {
     public void setBoard(java.util.function.Function<HouseholdBalance,BoardStrike> strike, java.util.function.Supplier<BoardStrike> struck) {
         this.board=strike; this.boardStruck=struck;
     }
+    /** The board already settled on the ledgers. Never next month's bill. */
+    BoardStrike settledBoard() { return boardStruck.get(); }
+
+    /** A boarder can have both a partial lease and board. Use that lease instead of a full average rent. */
+    double leaseForStatement(Household c, double pooled) { return rentBill(c, pooled); }
+
     /** The student's large finite treasury allowance is money too, and follows the city's unit. */
     public void setMoneyUnitSource(java.util.function.DoubleSupplier source){for(Household c:cells)if(c instanceof StudentHousehold s)s.setMoneyUnitSource(source);}
     private double rentBill(Household c,double pooled) {

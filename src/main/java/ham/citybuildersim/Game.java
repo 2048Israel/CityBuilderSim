@@ -602,7 +602,7 @@ public class Game {
         skipReport = new TimeSkipReport();
         households = new HouseholdAccounts();
         // HHS2: the display reads the last sale's paid voucher on each ledger, including immediately after load.
-        households.setFoodLedgers(householdBalance);
+        households.setStatementLedgers(householdBalance);
         bank.reset();
         economyManager.getBusinessDebtManager().setRules(bank.rules());
         // ...and its borrowers (LE1): the ledger reads each industry's exposure across the bank's instruments, and the lenders ask it first.

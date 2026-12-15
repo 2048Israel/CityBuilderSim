@@ -1511,6 +1511,7 @@ public class HouseholdCheck {
         theFeesByPart();
         monthsOfCover();
         voucherBooks();
+        everyLedger();
 
         System.out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -2030,7 +2031,7 @@ public class HouseholdCheck {
         assertTrue("a sale pays half the offered voucher, only in the young and retired cells",
                 paid > gap && paid == price / 2 && paid < young.voucher() && old.assistance() == 0 && retired.assistance() == paid);
         HouseholdAccounts hh = flatshareBooks(town, FLATSHARE_RENT + FLATSHARE_BASKET - gap);
-        hh.setFoodLedgers(bal);
+        hh.setStatementLedgers(bal);
         double base = hh.statementFor(town, shape, tier, AdultStage.ESTABLISHED).left();
         close("the established adult stays short by the full gap", base, -gap, 1e-9);
         HouseholdAccounts.Statement s = hh.statementFor(town, shape, tier, AdultStage.YOUNG);
@@ -2051,6 +2052,14 @@ public class HouseholdCheck {
         close("the unstaged shape counts the voucher by households", hh.statementFor(town, shape, tier).left(), mean - gap, 1e-9);
         close("a tier reads the same sale, including a voucher paid since the last settlement",
                 HouseholdFlow.ofTier(hh, tier.ordinal()).out(HouseholdFlow.FOOD_AID), paid * young.households(), 1e-9);
+        int row = tier.ordinal();
+        double expected = hh.getRowDisposable(row) + paid * young.households() - hh.getRowSpending(row)
+                - hh.getRowFuel(row) - hh.getRowFares(row) - hh.getRowHomeFuel(row) - hh.getRowParking(row) - hh.getRowPower(row);
+        assertTrue("the latest sale differs from the settled voucher and the footer has households",
+                hh.getRowFoodAssistance(row) == 0 && paid * young.households() > 0 && hh.getRowHouseholds(row) > 0);
+        close("the row reads the aided sale before settlement", hh.getRowLeftOver(row), expected, 1e-9);
+        close("the footer divides that balance by the tier's households", hh.getRowLeftOverPerHousehold(row),
+                expected / hh.getRowHouseholds(row), 1e-9);
         close("the retired read their former tier's voucher on the pension slot's costs",
                 hh.cellStatement(town, retired.shape(), PayTier.SKILLED).left(),
                 hh.cellStatement(town, retired.shape(), tier).left() + retired.assistance(), 1e-9);
@@ -2066,5 +2075,73 @@ public class HouseholdCheck {
         close("Every household weights the two stages by homes, with the retired outside the working tier",
                 HouseholdBooks.meanWorth(bal, tier), (young.households() - 2 * old.households()) / (young.households() + old.households()), 1e-12);
         assertTrue("an empty working tier has no worth figure", Double.isNaN(HouseholdBooks.meanWorth(bal, PayTier.SKILLED)));
+    }
+
+    /** Every ledger is represented, even kinds that can be empty for the whole year of GroceryCheck.
+     * Force receipts at the boundary between the ledger and its readers. GroceryCheck causes the real sales. */
+    static void everyLedger() {
+        FamilyModel town = flatshareTown();
+        HouseholdBalance bal = new HouseholdBalance();
+        HouseholdAccounts hh = flatshareBooks(town, .1);
+        hh.setPensionPerSenior(.035);
+        hh.setStatementLedgers(bal);
+        Household host = bal.cell(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED);
+        Household student = bal.students();
+        HouseholdBalance.BoardStrike board = new HouseholdBalance.BoardStrike(java.util.Map.of(student.key(), .009),
+                java.util.Map.of(host.key(), .009), 0);
+        bal.setBoard(b -> board, () -> board);
+        int counted = 0;
+        boolean wages = false, pension = false, ei = false, grant = false, transfer = false, ranOut = false;
+        for (Household c : bal.cells()) {
+            c.households = 1;
+            c.savings = .5;
+            c.assistance = c.baskets() > 0 ? .004 : 0;
+            c.investmentIncome = .002;
+            c.depositIncome = .001;
+            boolean onEi = c instanceof UnemployedHousehold u && u.status() == UnemployedHousehold.Status.ON_EI;
+            boolean offEi = c instanceof UnemployedHousehold u && u.status() == UnemployedHousehold.Status.OFF_EI;
+            c.disposable = onEi ? .021 : c == student ? .015 : c instanceof OwnerHousehold ? .006 : 0;
+            c.afterFixed = c.disposable - .005 - board.out(c);
+            c.subsistence = .008 * c.baskets();
+            HouseholdAccounts.Statement s = hh.statementFor(town, c);
+            Sankey flow = HouseholdFlow.of(s, c.shape(), c.tier());
+            Sankey month = HouseholdFlow.month(flow);
+            boolean outside = !(c instanceof WorkingHousehold) && !(c instanceof RetiredHousehold);
+            double cash, spending;
+            if (outside) {
+                cash = c.disposable();
+                spending = c.bills() + c.subsistence();
+            } else {
+                PayTier slot = c instanceof RetiredHousehold ? PayTier.values()[0] : c.tier();
+                HouseholdAccounts.IncomeParts pay = hh.incomePartsFor(town, c.shape(), slot);
+                cash = pay.total() + board.in(c);
+                spending = s.tax() + hh.rentPerHousehold() + hh.feePartsFor(c.shape(), slot).total() + c.size() * hh.shoppingPerHead();
+                wages |= pay.wages() > 0 && flow.out(HouseholdFlow.WAGES) > 0;
+                pension |= c instanceof RetiredHousehold && flow.out(HouseholdFlow.PENSION) > 0;
+            }
+            cash += c.investmentIncome + c.depositIncome;
+            double want = cash + c.assistance() - spending;
+            double actualCover = c instanceof WorkingHousehold w
+                    ? bal.monthsOfCover(town, hh, c.shape(), c.tier(), w.stage()) : HouseholdBooks.outside(bal, hh, town, c).cover();
+            double wantCover = want < 0 ? c.savings() / -want : Double.POSITIVE_INFINITY;
+            if (Math.abs(s.comesIn() - cash - c.assistance()) < 1e-10 && Math.abs(s.goesOut() - spending) < 1e-10
+                    && Math.abs(s.left() - want) < 1e-10 && Math.abs(HouseholdFlow.left(flow) - want) <= Sankey.Unit.MONEY.tolerance
+                    && Math.abs(HouseholdFlow.left(month) - want) <= Sankey.Unit.MONEY.tolerance
+                    && Math.abs(month.out(HouseholdFlow.INVESTMENTS) - .002) < 1e-12
+                    && Math.abs(month.out(HouseholdFlow.DEPOSITS) - .001) < 1e-12
+                    && Math.abs(month.out(HouseholdFlow.FOOD_AID) - c.assistance()) < 1e-10
+                    && (actualCover == wantCover || Math.abs(actualCover - wantCover) < 1e-7)
+                    && flow.refused().isEmpty() && month.refused().isEmpty() && flow.foot().isEmpty() && month.foot().isEmpty()) counted++;
+            else System.out.println("  " + c.key() + " expected " + want + " got " + s.left() + ", cover " + actualCover + " vs " + wantCover);
+            ei |= onEi && flow.out(HouseholdFlow.BENEFITS) == .021;
+            ranOut |= offEi && flow.out(HouseholdFlow.BENEFITS) == 0 && Math.abs(want + .006) < 1e-12;
+            grant |= c == student && month.node(HouseholdFlow.BENEFITS).label().equals("Student grant") && month.out(HouseholdFlow.BENEFITS) == .015;
+            transfer |= month.out(HouseholdFlow.OTHER) == .006;
+        }
+        assertTrue("every cell's statement, two flows and cover use all receipts less model costs (" + counted + "/" + bal.cells().size() + ")",
+                counted == bal.cells().size() && wages && pension && ei && grant && transfer && ranOut);
+        close("the host receives board in the statement", hh.statementFor(town, host).comesIn(),
+                hh.incomePartsFor(town, host.shape(), host.tier()).total() + .009 + .002 + .001 + host.assistance(), 1e-12);
+        close("the tier's flow includes the same board", HouseholdFlow.ofTier(hh, host.row()).out(HouseholdFlow.BOARD), .009, 1e-12);
     }
 }

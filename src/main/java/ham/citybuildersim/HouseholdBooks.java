@@ -58,28 +58,12 @@ public final class HouseholdBooks {
                 worthOf(bal, ledger), Math.max(0, -s.left()), cover);
     }
 
-    /**
-     * The books of a kind outside the families: no statement, so the month is the ledger's own. Its money to spend is both what comes
-     * in and take-home (no tax is drawn off it here), its bills are Household.bills(), its spending the plan; it keeps no figure for
-     * what is left after the plan, so left() is NaN. Its shortfall and months of cover are the matrix's and the grid's: the retired
-     * through their statement at the tier they left (HouseholdAccounts.cellStatement(), HouseholdBalance.monthsOfCover(), as the
-     * matrix's retired cell), everybody else against a full basket (afterFixed() less subsistence(), the grid's row), their savings over
-     * the shortfall by monthsOfCover()'s own rule (coverOf()).
-     */
+    /** The former tier's pension estimate or an outside ledger against a full basket. The ratios
+     * still describe the actual ledger and its plan, separately from that estimate. */
     public static HouseholdBooks outside(HouseholdBalance bal, HouseholdAccounts hh, FamilyModel families, Household ledger) {
-        double short_, cover;
-        FamilyStructure shape = ledger.shape();
-        PayTier former = ledger instanceof RetiredHousehold r ? r.formerTier() : null;
-        if (former != null && hh != null && families != null) {
-            short_ = Math.max(0, -hh.cellStatement(families, shape, former).left());
-            cover = bal.monthsOfCover(families, hh, shape, former);
-        } else {
-            double month = ledger.afterFixed() - ledger.subsistence();
-            short_ = Math.max(0, -month);
-            cover = coverOf(ledger.savings(), month);
-        }
-        return new HouseholdBooks(ledger, false, ledger.disposable(), 0, ledger.disposable(), ledger.bills(), 0, ledger.planned(), Double.NaN,
-                worthOf(bal, ledger), short_, cover);
+        double left = hh.statementFor(families, ledger).left();
+        return new HouseholdBooks(ledger, false, ledger.disposable(), 0, ledger.disposable(), ledger.bills(), 0, ledger.planned(),
+                left, worthOf(bal, ledger), Math.max(0, -left), coverOf(ledger.savings(), left));
     }
 
     /** What one of them is worth with every debt off: financialAssets() less the cards (debt()) and the student loan (studentDebt()). */
@@ -126,7 +110,7 @@ public final class HouseholdBooks {
     public double fees()       { return fees; }
     /** The statement's shopping for a family; the plan (Household.planned()) outside the families. */
     public double shopping()   { return shopping; }
-    /** What the month leaves; NaN outside the families. */
+    /** What the month leaves, measured against a full basket outside the families. */
     public double left()       { return left; }
     /** What one of them is worth, every debt off (worthOf()): the savings and holdings at their marks, less the cards and the student loan. */
     public double worth()      { return worth; }
@@ -176,11 +160,9 @@ public final class HouseholdBooks {
         return all < 1e-9 ? Double.NaN : cell.people() / all;
     }
 
-    /**
-     * A pay tier's take-home: the row's take-home before the food vouchers (getRowDisposable()) and the vouchers (rowFoodHelp()),
-     * which the accounts keep apart; the flow's take-home band is the same sum.
-     */
+    /** All of the tier's receipts after taxes, including board and food help. */
     public static double tierTakeHome(HouseholdAccounts hh, int row) {
-        return hh.getRowDisposable(row) + hh.rowFoodHelp(row);
+        HouseholdAccounts.Statement s = hh.tierStatement(row);
+        return s.comesIn() - s.tax();
     }
 }
