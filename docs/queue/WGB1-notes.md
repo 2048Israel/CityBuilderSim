@@ -76,7 +76,21 @@ read it); a new figure carries the comparison.
 
 ## Checks
 
-(filled at the end)
+- PolicyPreviewCheck and PolicyPagesCheck green on the laptop at 563365466 (parts 1 and 2); FundingPageCheck green on the
+  box, 302 assertions (part 3); PolicyPagesCheck green on the box, 1394 assertions, 270 s (part 4).
+- Each new check red under its own one-site mutation, in a scratch worktree, one box run (the tree and target/ untouched):
+  M1, no row test in the names' layout: 6 reds, PolicyPagesCheck (Wages > The floor in both towns, Credit > Bank rules,
+  both sizes). M2, `wageNextAt` without the floor's hold: 7 reds, PolicyPreviewCheck. M3, `askPoints` against the short
+  end: 7 reds, FundingPageCheck section 8. M4, the together row never parted: 5 reds, PolicyPagesCheck (and a Discard
+  with nothing staged stopped the section: those presses now discard only what is staged, e7d9f8d28).
+- FundingPageCheck prints `java.nio.BufferOverflowException` on the JavaFX thread 12 times on the box, in sections 1 to
+  3, from Monocle's headless framebuffer (`Framebuffer.composePixels`), on the clean tree as on the mutated one; no
+  assertion reads it and the harness is green. Not this batch's: noted for whoever owns the box display.
+- The pick is ALL (Game.java, 275 readers): the whole suite comes at the dry run on the box. Before mends, the 26
+  harnesses that read the classes changed (PolicyScreen, PolicyPreview, FloorView, PolicyBench, FundingBench, Pieces,
+  BuildScreen, the land office): known reds only, run on the box and then the laptop when TOUR2's dry run took the box:
+  25 green; KeptCheck's three reds are known-reds rows (CKP1, Services > Health; UIW1, "the same picture at 3 months" on
+  Household money and Sectors > The chain), new-reds empty.
 
 ## For the manual
 
