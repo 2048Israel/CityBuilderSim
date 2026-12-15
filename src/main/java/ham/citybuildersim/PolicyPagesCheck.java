@@ -896,7 +896,7 @@ public class PolicyPagesCheck {
         staged = b.stagedValues();
         check(city + ": ...and + back: Profit and Wage at the city's rate are unstaged, as their own rows' steps would leave them, and Sales three steps over",
                 staged.size() == 1 && near(staged.getOrDefault("base:sales", 0.0), r + 3 * step), staged.toString());
-        b.pressAction("Discard");
+        if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
 
         // The ends: Sales applied at the top, the two at their rate; then Profit applied at nought.
         change(() -> policy.setSalesTaxRate(max));
@@ -910,7 +910,7 @@ public class PolicyPagesCheck {
         check(city + ": ...its − moves each a step down from there, Sales " + Money.pct2(max - step) + " and the two " + down,
                 staged.size() == 3 && near(staged.getOrDefault("base:sales", 0.0), max - step) && near(staged.getOrDefault("base:profit", 0.0), r - step)
                         && near(staged.getOrDefault("base:wage", 0.0), r - step), staged.toString());
-        b.pressAction("Discard");
+        if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
         change(() -> { policy.setSalesTaxRate(r); policy.setProfitTaxRate(0); });
         b.open("Taxes", null);
         together = rowOf(b.yourTaxes(), PolicyBench.TOGETHER);
@@ -922,7 +922,7 @@ public class PolicyPagesCheck {
         check(city + ": ...its + moves each a step up from there, Profit " + Money.pct2(step) + ", Sales and Wage " + up,
                 staged.size() == 3 && near(staged.getOrDefault("base:profit", 0.0), step) && near(staged.getOrDefault("base:sales", 0.0), r + step)
                         && near(staged.getOrDefault("base:wage", 0.0), r + step), staged.toString());
-        b.pressAction("Discard");
+        if (!b.stagedValues().isEmpty()) b.pressAction("Discard");
         change(() -> policy.setProfitTaxRate(r));
         b.open("Taxes", null);
         check(city + ": the rates are back as they were, nothing staged", !policy.incomeRatesSplit() && near(policy.getProfitTaxRate(), r) && b.stagedValues().isEmpty());
