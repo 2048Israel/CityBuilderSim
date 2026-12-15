@@ -591,7 +591,7 @@ public final class BuildScreen {
 
     /** The shortcut's words: "Buy the best: North 3 · 0.0288 km² · US$12.1M ›" - the offer's place (0.7.69, spec-grid 2.5), its size and its listed price. */
     static String bestLandWords(LandParcel p) {
-        return "Buy the best: " + p.where() + " · " + LandMap.area(p.getKm2()) + " · " + usdPrice(p.getPriceUsd()) + " ›";
+        return "Buy land · " + p.where() + " · " + LandMap.area(p.getKm2()) + " · " + usdPrice(p.getPriceUsd()) + " ›";
     }
 
     /** ...and its tooltip: which offer, why it is the best, and what a short city's click opens. */
@@ -1197,7 +1197,9 @@ public final class BuildScreen {
             label1 = f.kind() == BuildCard.Kind.OFFICE ? "its price, in months of its exports" : "its price, in months of what it adds";
             value1 = Double.isFinite(f.bar1()) ? String.format("%.1f mo", f.bar1()) : "—";
         } else {
-            label1 = "cost per " + f.per();
+            label1 = BuildCard.ROAD_PER.equals(f.per())
+                    ? "cost per trip · " + BuildAdvice.LIFE_MONTHS / 12 + " years including land"
+                    : "cost per " + f.per();
             value1 = Double.isFinite(f.bar1()) ? money(f.bar1()) : "—";
         }
         switch (f.bar2Kind()) {
@@ -1933,14 +1935,14 @@ public final class BuildScreen {
     String[] quoteVerdict(BuildCard.Verdict v, BuildingsTemplate t) {
         switch (v.kind()) {
             case NO_DEPOSIT: return new String[] {"no " + BuildCard.depositWord(v.site()) + " deposit", Palette.BAD};
-            case NO_COAST:   return new String[] {noCoastWhy(t, "no sea owned"), Palette.BAD};
-            case NO_RIVER:   return new String[] {"no river with a drop owned", Palette.BAD};
-            case NO_WATER:   return new String[] {"no water owned to cool it", Palette.BAD};
-            case NO_BRIDGE:  return new String[] {noBridgeWhy(t, "no way across the water"), Palette.BAD};
-            case NO_LICENCE: return new String[] {"nobody licensed", Palette.BAD};
-            case NO_LAND:    return new String[] {"short " + LandManager.areaWords(v.figure()) + " of land", Palette.BAD};
-            case BILL:       return new String[] {"short " + money(v.figure()) + " — you will be offered a bill", Palette.WARN};
-            default:         return new String[] {atTodaysQueue(v.figure()), Palette.GOOD};
+            case NO_COAST:   return new String[] {noCoastWhy(t, "No coastal land"), Palette.BAD};
+            case NO_RIVER:   return new String[] {"No river with a drop on city land", Palette.BAD};
+            case NO_WATER:   return new String[] {"No cooling water on city land", Palette.BAD};
+            case NO_BRIDGE:  return new String[] {noBridgeWhy(t, "No suitable crossing"), Palette.BAD};
+            case NO_LICENCE: return new String[] {"No licensed operator", Palette.BAD};
+            case NO_LAND:    return new String[] {"Land shortage · " + LandManager.areaWords(v.figure()), Palette.BAD};
+            case BILL:       return new String[] {"Shortfall · " + money(v.figure()) + ". You will be offered a Treasury bill.", Palette.WARN};
+            default:         return new String[] {"Current queue · " + monthsWait(v.figure()), Palette.GOOD};
         }
     }
 
@@ -2133,9 +2135,9 @@ public final class BuildScreen {
                     return head;
                 }));
                 page.getChildren().addAll(Kept.scope("lead", this::overviewLead),
-                        Kept.scope("job head", () -> sectionHead("THE CITY'S JOB", hint("tap one to build for it"))),
+                        Kept.scope("job head", () -> sectionHead(BuildPanel.CITYS_JOB, hint("Select a service."))),
                         Kept.scope("job", () -> cityJob(all)),
-                        Kept.scope("advice head", () -> sectionHead("WHAT WOULD HELP MOST",
+                        Kept.scope("advice head", () -> sectionHead("RECOMMENDED PROJECTS",
                                 Kept.scope("total", () -> adviceTotal(advice)))),
                         Kept.scope("advice", () -> adviceRow(advice)));
                 // AN ISLAND TO LINK (FB13, AL1-W): the card for the link the rule would order, only while it has an island to link - with none, nothing.
@@ -2173,7 +2175,7 @@ public final class BuildScreen {
             Kept.give(jobs.idProperty(), FirstHour.BUILD_CONTROL);
             return jobs;
         }));
-        page.getChildren().add(Kept.scope("advice head", () -> sectionHead("WHAT WOULD HELP MOST", null)));
+        page.getChildren().add(Kept.scope("advice head", () -> sectionHead("RECOMMENDED PROJECTS", null)));
         if (advice.isEmpty()) page.getChildren().add(Kept.scope("advice", () -> adviceRow(advice)));
         for (BuildAdvice.Suggestion s : advice) page.getChildren().add(Kept.scope(List.of("advice", s.measure(), suggestionName(s)), () -> suggestionLine(s)));
         if (!BuildAdvice.builds(advice).isEmpty()) page.getChildren().add(Kept.scope("total", () -> adviceTotal(advice)));
@@ -2370,41 +2372,41 @@ public final class BuildScreen {
                 // The road's pair (0.7.29), served since 0.7.41: "62%" "road capacity served, short · 56% flow".
                 return new Shown(CityNeeds.servedPct(s.share()), arc(s),
                         said + " · " + pct(ui.game.getInfrastructureManager().getThroughputRatio()) + " flow",
-                        shortNumber(sd[1]) + " trips on " + shortNumber(sd[0]) + " of road");
+                        shortNumber(sd[1]) + " trips · Road capacity " + shortNumber(sd[0]));
             case HIGHWAYS:
                 // The through need's (FR7): the share of the through trips the highways carry, a whole ring when they all do.
                 return new Shown(s.figure(), arc(s), said,
-                        shortNumber(sd[1]) + " through trips on " + shortNumber(sd[0]) + " of highway");
+                        shortNumber(sd[1]) + " through trips · Highway capacity " + shortNumber(sd[0]));
             case CARE: {
                 // The places are the beds less the priced out since 0.7.106 (Jerus's A20): say how many of
                 // those without are the fee's.
                 // Those without are the people less the treated (UX4): a spare bed is nobody's who cannot pay.
                 double without = n.b() - n.a(), fee = Math.min(without, ui.game.getHealthcare().getPricedOut(n.care()));
                 return new Shown(CityNeeds.servedPct(s.share()), arc(s), said,
-                        without >= .5 ? people(without) + " people without" + (fee >= .5 ? ", " + people(fee) + " priced out" : "")
-                                : "everyone has a place");
+                        without >= .5 ? people(without) + " without care" + (fee >= .5 ? " · " + people(fee) + " cannot afford care" : "")
+                                : "Sufficient places");
             }
             case DEAD:
-                return new Shown(people(v), arc(s), v > 0 ? "dead with nowhere to go" : "every funeral has a place",
-                        people(ui.game.getHealthcare().getDeaths()) + " die a month");
+                return new Shown(people(v), arc(s), v > 0 ? "Awaiting burial" : "Sufficient capacity",
+                        people(ui.game.getHealthcare().getDeaths()) + " deaths/month");
             case PLOTS:
-                return new Shown(String.format("%.0f mo", v), arc(s), "of burial plots left",
+                return new Shown(String.format("%.0f mo", v), arc(s), "Burial plot supply",
                         shortNumber(Healthcare.plotsRemaining(ui.game.getBuildingManager().getCareCapacity(CareType.BURIAL),
                                 ui.game.getHealthcare().getPlotsUsed())) + " plots free");
             case BASIC_SCHOOLS:
                 return new Shown(CityNeeds.servedPct(s.share()), arc(s), said,
-                        sd[1] - sd[0] >= .5 ? "short " + people(sd[1] - sd[0]) + " places" : "a place for every child");
+                        sd[1] - sd[0] >= .5 ? "short " + people(sd[1] - sd[0]) + " places" : "Sufficient places");
             case HIGHER_SCHOOL:
                 // Seats over who would come, served (0.7.41): it read "of would-be students seated", held to 100%.
                 // ...and be hired (0.7.51): the row's second number is CityNeeds.wanted() now.
                 return new Shown(CityNeeds.servedPct(s.share()), arc(s), said,
-                        people(sd[0]) + " seats · " + people(sd[1]) + " would come and be hired");
+                        people(sd[0]) + " seats · " + people(sd[1]) + " prospective students with jobs");
             case CRIME:
                 return new Shown(String.format("%.1f×", v), arc(s), "Canada's crime rate",
-                        String.format("police at %.0f%% of full cover", share * 100));
+                        String.format("Police coverage %.0f%%", share * 100));
             case CELLS:
                 // The caught who were held, of the caught (UX4): the row's own pair. It read the cells over the caught at full sentences, and a full ring sat over people not held.
-                return new Shown(s.enough() ? "100%" : CityNeeds.servedPct(s.share()), arc(s), "of the caught held", n.reading());
+                return new Shown(s.enough() ? "100%" : CityNeeds.servedPct(s.share()), arc(s), "Arrests leading to detention", n.reading());
             default:
                 return new Shown("", 1, n.label().toLowerCase(), n.reading());
         }
@@ -2433,11 +2435,11 @@ public final class BuildScreen {
         }
         String caption;
         switch (category) {
-            case BuildAdvice.UTILITIES:  caption = "power and water reach everyone"; break;
-            case BuildAdvice.ROADS:      caption = "the roads flow"; break;
-            case BuildAdvice.HEALTHCARE: caption = "care for everyone who needs it"; break;
-            case BuildAdvice.EDUCATION:  caption = "every school has room"; break;
-            default:                     caption = "crime is in hand"; break;
+            case BuildAdvice.UTILITIES:  caption = "Power and water available"; break;
+            case BuildAdvice.ROADS:      caption = "Adequate road capacity"; break;
+            case BuildAdvice.HEALTHCARE: caption = "Adequate capacity"; break;
+            case BuildAdvice.EDUCATION:  caption = "Seats available"; break;
+            default:                     caption = "Crime under control"; break;
         }
         return new Shown(null, 1, caption,
                 nearest == null ? "" : nearest.label().toLowerCase() + " · " + nearest.reading());
@@ -2545,12 +2547,11 @@ public final class BuildScreen {
         List<BuildAdvice.Suggestion> advice = BuildAdvice.builds(cards);
         if (advice.isEmpty()) return null;
         double sum = ui.game.buildRunInvoice(BuildAdvice.run(advice));
-        String all = advice.size() == 3 ? "all three" : advice.size() == 2 ? "both" : "it";
-        Label what = Kept.label(all + " ≈ ");
+        Label what = Kept.label("Total ≈ ");
         what.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         Label total = Kept.label(money(sum));
         total.setStyle(Palette.figure(Palette.SIZE_BODY, sum > ui.game.getCash() ? Palette.WARN : Palette.TEXT_HEAD));
-        Label of = Kept.label(" of your ");
+        Label of = Kept.label("  ·  Treasury ");
         of.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         Label cash = Kept.label(money(ui.game.getCash()));
         cash.setStyle(Palette.figure(Palette.SIZE_BODY, ui.game.getCash() < 0 ? Palette.BAD : Palette.TEXT_HEAD));
@@ -2566,8 +2567,7 @@ public final class BuildScreen {
                 return order;
             }));
         }
-        Kept.tip(row, "What placing them in this order charges now, each on the yard the ones "
-                + "before it leave. Land is not in it: the city builds on its own ground.", 1000);
+        Kept.tip(row, "The total uses available materials in order. It excludes land purchases.", 1000);
         return row;
     }
 
@@ -2599,7 +2599,7 @@ public final class BuildScreen {
                         : "no " + ham.citybuildersim.sectors.ExtractionSector.oreWords(Game.siteOf(stopAt), null) + " left to dig";
                 case NO_COAST   -> noCoastWhy(stopAt, "no sea owned for it");
                 case NO_RIVER   -> "no river with a drop owned for it";
-                case NO_WATER   -> "no water owned to cool it";
+                case NO_WATER   -> "No cooling water on city land";
                 case NO_BRIDGE  -> noBridgeWhy(stopAt, "no way across the water for it");
                 case NO_LICENCE -> "nobody licensed to practise";
                 default         -> "short of land - buy it at the land office first";
@@ -2620,7 +2620,7 @@ public final class BuildScreen {
     /** Up to three cards, or a line saying there is nothing to suggest. */
     javafx.scene.Node adviceRow(List<BuildAdvice.Suggestion> advice) {
         if (advice.isEmpty()) {
-            Label none = Kept.label("Nothing the city builds is past its line, or what is on site already answers it, or no building can move it: nothing to suggest.");
+            Label none = Kept.label("There are no current recommendations.");
             none.setWrapText(true);
             none.setStyle(Palette.words(12, Palette.TEXT_LABEL) + " -fx-padding: 4 0 4 0;");
             return none;
@@ -2891,19 +2891,15 @@ public final class BuildScreen {
     static final String AUTO_CHIP = "Automatic building on ›";
 
     /** The section's (i). */
-    static final String AUTO_INFO = "Turned on, it orders every month what this page advises for the city's works - "
-            + "power, water, roads and transit, care, schools, police, cells - kept ahead of demand with the spare margin "
-            + "on top - a first school, station or prison where there is none, from the cash alone. It pays from the cash "
-            + "over a month's tax, then borrows on Build's 20-year bond while all the city owes stays under the limit, a "
-            + "share of what it produced in the last year; over it, it builds nothing, or only from cash. It buys only its "
-            + "orders' own land and orders what the builders open in a year. Power, water, care and death care it builds "
-            + "whatever they cost to run; a school, station, prison or line only where it pays back - its running against "
-            + "what the residents it covers pay the city over its life, past what each already costs it. Where the money or "
-            + "the payback will not run to the first choice, it takes the next.";
+    static final String AUTO_INFO = "Each month the city orders public services and buys the land they need. "
+            + "It reserves one month of tax revenue and can issue " + Game.BUILD_BOND_YEARS + "-year bonds within the debt limit. "
+            + "Essential services include utilities, roads, healthcare, funeral services, schools, police and prisons. "
+            + "Other projects face a one-year construction limit and may need to cover operating costs through additional net tax revenue. "
+            + "If a project fails the funding or cost test, the city considers alternatives.";
 
     /** The heading's quiet words: on or off. */
     static String autoHint(AutoBuilder ab) {
-        return ab.isOn() ? "on: it builds the city's works every month" : "off: you build them";
+        return ab.isOn() ? "Monthly orders" : "Manual orders";
     }
 
     /** The two dials and what it has done, a card each: abreast, or in the panel one over another, what it has done first. */
@@ -2931,8 +2927,7 @@ public final class BuildScreen {
     /** The spare margin's card's two lines: its title and what it means. */
     static String[] autoMarginWords(double slack) {
         return new String[] { "Spare margin",
-                "Every service it keeps is built ahead of " + pct(slack) + " more than the city asks of it today, and "
-                        + "off Needs you. A network keeps the quarter in hand Needs you asks of it as well." };
+                "Automatic building targets capacity " + pct(slack) + " above forecast demand for essential services." };
     }
 
     /** The debt limit's card's two lines, and the mark under its slider: where the city stands now (0.7.81: its debt over a year of GDP; since 0.7.101 all it owes over the output of its last twelve months). */
@@ -2940,21 +2935,20 @@ public final class BuildScreen {
         double now = AutoBuilder.ratio(g);
         // Each debt-to-GDP figure named for what it counts (0.7.129, Jerus's call 6):
         // this one all the city owes; the left panel's Debt/GDP its bonds and bills.
-        String stands = Double.isFinite(now) ? "All it owes is now " + AutoBuilder.gdpShare(now) + " of GDP"
-                + (ab.within(g) ? "" : ", over it") + "; the left panel's Debt/GDP counts its bonds and bills alone."
-                : "No GDP recorded yet to set its debt against.";
+        String stands = Double.isFinite(now) ? "Current debt · " + AutoBuilder.gdpShare(now) + " of GDP"
+                + (ab.within(g) ? "" : " (over limit)") : "GDP is unavailable.";
         return new String[] { "Debt limit",
-                "All the city owes - bonds and bills, its overdraft, its central bank's advances - at most "
-                        + AutoBuilder.gdpShare(ab.getDebtLimit()) + " of what it produced in the last year; over it, it builds"
-                        + " nothing. " + stands,
-                Double.isFinite(now) ? "all it owes, now " + AutoBuilder.gdpShare(now) : null };
+                "Debt limit · " + AutoBuilder.gdpShare(ab.getDebtLimit()) + " of GDP over the last year or since founding, whichever is shorter. "
+                        + "Above the limit, automatic building stops borrowing. Debt includes bonds, bills, overdrafts and central bank advances. " + stands
+                        + "\nDebt/GDP in the summary includes only bonds and bills.",
+                Double.isFinite(now) ? "Total debt/GDP " + AutoBuilder.gdpShare(now) : null };
     }
 
     /** "Build from cash anyway" (0.7.81): the lead, the two chips, and each chip's tooltip. */
     static String[] autoCashWords() {
         return new String[] { "Over the limit", "Build nothing", "Build from cash anyway",
-                "Over the limit it builds nothing and borrows nothing.",
-                "Over the limit it builds what the cash over a month's tax pays for, and never borrows." };
+                "Pause new orders and borrowing above the limit.",
+                "Use only cash above one month of tax revenue. The city stops borrowing for construction." };
     }
 
     /**
@@ -2965,19 +2959,19 @@ public final class BuildScreen {
     static List<String> autoStatusWords(AutoBuilder ab, int month) {
         List<String> w = new ArrayList<>();
         w.add(ab.isOn() ? "On" : "Off");
-        w.add(ab.isOn() ? "Every month it orders what this page advises for the city's works."
-                : "Turn it on and every month it orders what this page advises for the city's works, within the two dials.");
-        w.add(ab.getOrders() == 0 ? "Nothing ordered yet."
-                : formatter.format(ab.getOrders()) + (ab.getOrders() == 1 ? " order, " : " orders, ")
-                + formatter.format(ab.getBuildings()) + (ab.getBuildings() == 1 ? " building, " : " buildings, ")
+        w.add(ab.isOn() ? "The city checks demand monthly."
+                : "The city can order public services monthly.");
+        w.add(ab.getOrders() == 0 ? "No orders yet."
+                : formatter.format(ab.getOrders()) + (ab.getOrders() == 1 ? " order · " : " orders · ")
+                + formatter.format(ab.getBuildings()) + (ab.getBuildings() == 1 ? " building · " : " buildings · ")
                 + money(ab.getSpent())
-                + (ab.getLandOffers() > 0 ? " and " + money(ab.getLandSpent()) + " for land" : "")
-                + (ab.getBorrowed() > 0 ? ", " + money(ab.getBorrowed()) + " of it borrowed" : "") + " so far.");
+                + (ab.getLandOffers() > 0 ? " · Land " + money(ab.getLandSpent()) : "")
+                + (ab.getBorrowed() > 0 ? " · Borrowed " + money(ab.getBorrowed()) : ""));
         List<String> held = ab.held();
         if (ab.isOn() && !held.isEmpty()) {
             List<String> names = new ArrayList<>();
             for (String h : held) names.add(h.substring(0, Math.max(0, h.indexOf(':'))));
-            w.add("Held back: " + String.join(", ", names) + ". The inbox says why.");
+            w.add("Deferred · " + String.join(", ", names) + "\nCheck the inbox for details.");
             w.add(String.join("\n", held));
         } else {
             w.add(null);
@@ -2996,8 +2990,8 @@ public final class BuildScreen {
 
     /** The switch, as its button says it. */
     static Pieces.Press autoPress(boolean on) {
-        return on ? new Pieces.Press(Pieces.Look.HELD, "Turn automatic building off", "you build the city's works again")
-                : new Pieces.Press(Pieces.Look.GO, "Turn automatic building on", "every month, within the two dials");
+        return on ? new Pieces.Press(Pieces.Look.HELD, "Turn automatic building off", "Resume manual orders.")
+                : new Pieces.Press(Pieces.Look.GO, "Turn automatic building on", "Use these settings.");
     }
 
     /** A card in the row: its title, a dial and its words. */
@@ -3072,19 +3066,15 @@ public final class BuildScreen {
     }
 
     /** The cap block's caption and (i) on automatic building's debt card (CD2, D28 and D30). */
-    static final String AUTO_CAP_TITLE = "THE HIGHEST YIELD ITS BOND WILL TAKE";
-    static final String AUTO_CAP_INFO = "The most automatic building will pay to sell the " + Game.BUILD_BOND_YEARS
-            + "-year bond that funds an order: fair plus a point (the default), a yield you name, or Fill it, which "
-            + "names none. The sale clears at one yield, the lowest at which the bids cover it, so the limit only costs "
-            + "anything if the bids need it.\n\n"
-            + "If they do not cover the sale at your limit it sells what was bid and keeps the rest of the ask open: "
-            + "each month it offers it again at this cap, and places the order once what it has raised plus the cash "
-            + "over its reserve covers the cost. Fill it lets the yield rise until the bidders' own rules cover the "
-            + "sale. It is automatic building's own setting; the rollover and the Borrow page have theirs.";
+    static final String AUTO_CAP_TITLE = "MAXIMUM BOND YIELD";
+    static final String AUTO_CAP_INFO = "Set the maximum yield on " + Game.BUILD_BOND_YEARS
+            + "-year bonds for automatic building. The default is fair yield plus one percentage point. "
+            + "Enter a yield or select Fill it to remove the limit. All accepted bids receive the lowest yield that covers the sale, "
+            + "subject to your limit. Borrow and rollover have separate settings.";
 
     /** The line under the chips: what a short sale does here (D30). */
-    static final String AUTO_CAP_LINE = "A sale that falls short at the cap keeps its ask open, offered again every month; "
-            + "the order is placed once what it has raised plus the spare cash pays for it.";
+    static final String AUTO_CAP_LINE = "The city offers unsold bonds again each month at the same limit. "
+            + "Construction orders wait until proceeds and available cash cover the cost.";
 
     /** THE OPEN ASKS' heading (i). */
     static final String ASKS_INFO = "An order whose bond sold short at the cap waits here for its money, and the rest "
@@ -3538,15 +3528,15 @@ public final class BuildScreen {
                 arc = arc(served);
                 // ...with the flow beside it (0.7.29): the ring is what it serves, the flow what it costs.
                 shortLine = says + pct(game.getInfrastructureManager().getThroughputRatio()) + " flow · "
-                        + (gap > 0 ? shortNumber(gap) + " trips over capacity" : shortNumber(-gap) + " trips spare");
+                        + (gap > 0 ? shortNumber(gap) + " trips over capacity" : shortNumber(Math.abs(gap)) + " spare trips");
                 break;
             }
             case HIGHWAYS: {
                 // The through need (FR7): the share of the through trips the highways carry, a whole ring when they all do.
                 figure = served.figure();
                 arc = arc(served);
-                shortLine = says + (gap > 0 ? shortNumber(gap) + " through trips on the streets"
-                        : shortNumber(-gap) + " trips of highway spare");
+                shortLine = says + (gap > 0 ? shortNumber(gap) + " through trips on local roads"
+                        : shortNumber(Math.abs(gap)) + " spare trips");
                 break;
             }
             case TRANSIT:
@@ -3558,18 +3548,18 @@ public final class BuildScreen {
                 // Transit draws them by reason).
                 shortLine = sd[0] > 0 ? says + "room for " + shortNumber(Math.min(sd[0], sd[1])) + " of " + shortNumber(sd[1])
                         + " · " + shortNumber(game.getInfrastructureManager().getTransitRiders()) + " ride"
-                        : "no transit yet";
+                        : "No transit";
                 break;
             case DEATH:
                 if (need != null && need.kind() == CityNeeds.Kind.PLOTS) {
                     figure = String.format("%.0f mo", need.value());
                     arc = arc(served);
-                    shortLine = "of burial plots left";
+                    shortLine = "Burial plot supply";
                 } else {
                     double waiting = game.getHealthcare().getUnburied();
                     arc = served != null ? arc(served) : game.getHealthcare().getDeathCareRatio();
                     figure = served != null && !served.enough() ? CityNeeds.servedPct(served.share()) : pct(arc);
-                    shortLine = waiting >= .5 ? people(waiting) + " unburied" : "every funeral has a place";
+                    shortLine = waiting >= .5 ? people(waiting) + " unburied" : "Sufficient capacity";
                 }
                 break;
             case SCHOOL:
@@ -3583,31 +3573,31 @@ public final class BuildScreen {
                 arc = arc(served);
                 figure = CityNeeds.servedPct(served.share());
                 shortLine = m.school().isBasic()
-                        ? (under ? shortBy(people(Math.max(1, lacks)) + " places") : says + "a place for every child")
+                        ? (under ? shortBy(people(Math.max(1, lacks)) + " places") : says + "Sufficient places")
                         : says + (sd[1] < CityNeeds.SEATS_FLOOR ? people(sd[1]) + " would come and be hired"
-                        : people(sd[0]) + " seats · " + people(sd[1]) + " would come and be hired");
+                        : people(sd[0]) + " seats · " + people(sd[1]) + " prospective students with jobs");
                 break;
             case POLICE: {
                 double vs = need != null ? need.value() : BuildAdvice.figure(game, m, java.util.Map.of());
                 figure = String.format("%.1f×", vs);
                 // The crime row's verdict (UX4): a full ring is crime in hand, and says so over the officers full cover would still take ("71 officers short" until then).
                 arc = served != null ? arc(served) : 1;
-                shortLine = (served == null ? "" : (served.enough() ? "in hand" : served.word()) + " · ")
-                        + (gap >= .5 ? people(gap) + " more officers for full cover" : "full cover");
+                shortLine = (served == null ? "" : (served.enough() ? "Crime under control" : served.word()) + " · ")
+                        + (gap >= .5 ? people(gap) + " additional officers needed for full coverage" : "Full coverage");
                 break;
             }
             case CELLS: {
                 arc = served != null ? arc(served) : BuildAdvice.cover(game, m, java.util.Map.of());
                 figure = served != null && !served.enough() ? CityNeeds.servedPct(served.share()) : pct(arc);
                 double unheld = game.getCrime().getNotHeld();
-                shortLine = unheld >= 1 ? people(unheld) + " caught, not held" : "a cell for everyone caught";
+                shortLine = unheld >= 1 ? people(unheld) + " detainees without cells" : "Sufficient cells";
                 break;
             }
             case PORT: {
                 // A berth (FR3): the share of the tonnes that could go by sea that a berth takes (supplyDemand()'s pair), not a place for everyone.
                 arc = sd[1] > 0 ? Math.max(0, Math.min(1, sd[0] / sd[1])) : 1;
                 figure = pct(arc);
-                shortLine = gap >= .5 ? people(gap) + " t a month no berth takes" : "a berth for every tonne";
+                shortLine = gap >= .5 ? people(gap) + " t/month above berth capacity" : "Sufficient berth capacity";
                 break;
             }
             default: {
@@ -3617,7 +3607,7 @@ public final class BuildScreen {
                 double without = under ? Math.max(lacks, (1 - served.share()) * sd[1]) : 0;
                 double fee = m.kind() == BuildAdvice.Kind.CARE ? Math.min(without, game.getHealthcare().getPricedOut(m.care())) : 0;
                 shortLine = under ? shortBy(people(Math.max(1, without)) + " " + unitWords(m)) + (fee >= .5 ? ", " + people(fee) + " priced out" : "")
-                        : says + "everyone has a place";
+                        : says + "Sufficient places";
             }
         }
         java.util.Map<BuildingsTemplate, Long> site = BuildAdvice.onSite(game, m);
@@ -4038,7 +4028,7 @@ public final class BuildScreen {
 
     /** With no tile picked: what a click does, and the four limits every order meets - the ground, the yard, the import price, the builders. */
     private VBox idle(boolean narrow) {
-        Label say = Kept.label("Pick a building for its price, its staff and what its owner would make.");
+        Label say = Kept.label("Select a building for costs, staffing and earnings.");
         say.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         LandManager land = ui.game.getLandManager();
         int level = CityNeeds.ground(ui.game, SummaryScreen.WORDS).level();
@@ -4048,9 +4038,9 @@ public final class BuildScreen {
         limits.setAlignment(Pos.CENTER_LEFT);
         limits.setPrefWrapLength(narrow ? BuildPanel.INNER : 1200);
         limits.getChildren().add(Kept.scope("land", () -> {
-            HBox l = limit("Ground free", LandManager.areaWords(land.getAvailableSqFt()), groundTone(level));
+            HBox l = limit("Available land", LandManager.areaWords(land.getAvailableSqFt()), groundTone(level));
             l.setStyle("-fx-cursor: hand;");
-            Kept.tip(l, "Go to the land office and buy more", 300);
+            Kept.tip(l, "Buy land in Land office.", 300);
             Kept.give(l.onMouseClickedProperty(), e -> ui.landScreen.showLandMenu());
             return l;
         }));
@@ -4061,14 +4051,14 @@ public final class BuildScreen {
                 door.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.ACCENT) + " -fx-cursor: hand;");
                 String at = zonedAt();
                 Kept.give(door.onMouseClickedProperty(), e -> ui.landScreen.openZoning(at));
-                Kept.tip(door, "Ground the zones hold for their sectors: no other business may take it.\nClick for Land office › Zoning.", 250);
+                Kept.tip(door, "Zoning reserves this land for specific sectors.\nOpen Land office > Zoning.", 250);
                 return door;
             }));
         }
         limits.getChildren().addAll(
-                Kept.scope("yard", () -> limit("Materials", formatter.format(yard) + " in the yard", yard <= 0 ? Palette.WARN : Palette.TEXT_HEAD)),
-                Kept.scope("import", () -> limit("to import", unitPrice(ui.game.getBuildingManager().getConstructionMaterialPrice()), Palette.TEXT_HEAD)),
-                Kept.scope("builders", () -> limit("Builders", formatter.format(points) + " pts a month", points <= 0 ? Palette.BAD : Palette.TEXT_HEAD)));
+                Kept.scope("yard", () -> limit("Materials", formatter.format(yard) + " in stock", yard <= 0 ? Palette.WARN : Palette.TEXT_HEAD)),
+                Kept.scope("import", () -> limit("Import price", unitPrice(ui.game.getBuildingManager().getConstructionMaterialPrice()), Palette.TEXT_HEAD)),
+                Kept.scope("builders", () -> limit("Builders", formatter.format(points) + " pts/month", points <= 0 ? Palette.BAD : Palette.TEXT_HEAD)));
         LandParcel best = ui.game.bestOffer(Game.LandNeed.room());
         if (best != null) {
             boolean funding = ui.game.landNeedsFunding(List.of(best.getId()));
@@ -4250,7 +4240,7 @@ public final class BuildScreen {
         title.getChildren().add(crumbs);
 
         String whose = tile.citys() ? Palette.BUILDING : Palette.BUSINESS;
-        javafx.scene.text.Text have = textRun(tile.none() ? "none standing" : formatter.format(f.owned()) + (tile.citys() ? " the city's" : " the market's"),
+        javafx.scene.text.Text have = textRun(tile.none() ? "None built" : formatter.format(f.owned()) + (tile.citys() ? " public" : " private"),
                 null, Palette.SIZE_LABEL, tile.none() ? Palette.TEXT_LABEL : whose);
         javafx.scene.text.TextFlow line = Kept.of(javafx.scene.text.TextFlow.class, javafx.scene.text.TextFlow::new);
         if (tile.onSite().all() > 0) {
@@ -4273,7 +4263,7 @@ public final class BuildScreen {
         if (owner != null) {
             top.getChildren().add(Kept.scope("page", () -> {
                 Label page = stepChip(owner.key() + " ›", () -> ui.sectorScreen.openSectorBooks(owner, SectorScreen.SECTOR_HOME), true);
-                Kept.tip(page, "Its owner's page", 300);
+                Kept.tip(page, "View owner.", 300);
                 return page;
             }));
         } else if (k.measure() != null) {
@@ -4284,7 +4274,7 @@ public final class BuildScreen {
             x.setAlignment(Pos.CENTER);
             x.setMinSize(18, 18);
             x.setStyle(Palette.words(15, Palette.TEXT_MUTED) + " -fx-cursor: hand;");
-            Kept.tip(x, "Put the card away", 300);
+            Kept.tip(x, "Close card.", 300);
             Kept.give(x.onMouseClickedProperty(), e -> {
                 panel.picked = null;
                 again();
@@ -4328,23 +4318,23 @@ public final class BuildScreen {
         boolean afford = f.price() <= ui.game.getCash();
         double ground = tile.template().getLandSqFt();
         grid.add(Kept.scope("price", () -> {
-            VBox box = figure("all in", unitPrice(f.price()), afford ? Palette.GOOD : Palette.BAD,
-                    "sticker " + unitPrice(f.sticker()) + (ground > 0 ? " · " + LandManager.areaWords(ground) : ""), Palette.TEXT_MUTED, null);
-            Kept.tip(box, (ground > 0 ? "It stands on " + LandManager.areaWords(ground) + " of the " + LandManager.areaWords(ui.game.getLandManager().getAvailableSqFt()) + " free.\n" : "") + limitsWords(), 300);
+            VBox box = figure("Total price", unitPrice(f.price()), afford ? Palette.GOOD : Palette.BAD,
+                    "Base " + unitPrice(f.sticker()) + (ground > 0 ? " · " + LandManager.areaWords(ground) : ""), Palette.TEXT_MUTED, null);
+            Kept.tip(box, (ground > 0 ? "Land required · " + LandManager.areaWords(ground) + " of " + LandManager.areaWords(ui.game.getLandManager().getAvailableSqFt()) + " available\n" : "") + limitsWords(), 300);
             return box;
         }), 1, 0);
         String[] bars = barWords(f, k.measure());
-        String of = f.kind() == BuildCard.Kind.OFFICE ? "of its exports" : "of what it adds";
+        String of = f.kind() == BuildCard.Kind.OFFICE ? "of exports" : "of added output";
         grid.add(Kept.scope("months", () -> {
-            VBox box = f.inMonths() ? figure("its price", bars[1], Palette.TEXT_HEAD, of, Palette.TEXT_MUTED, tile.best() ? "star" : null)
-                    : figure("its cost", bars[1], Palette.TEXT_HEAD, bars[0].replaceFirst("^cost ", ""), Palette.TEXT_MUTED, tile.best() ? "star" : null);
+            VBox box = f.inMonths() ? figure("Price", bars[1], Palette.TEXT_HEAD, of, Palette.TEXT_MUTED, tile.best() ? "star" : null)
+                    : figure("Cost", bars[1], Palette.TEXT_HEAD, bars[0].replaceFirst("^cost ", ""), Palette.TEXT_MUTED, tile.best() ? "star" : null);
             Kept.tip(box, bars[0] + (tile.best() ? "\n★ The most per " + Money.sign() + " of its group" + (tile.citys() ? "." : ", of those that pay.") : ""), 300);
             return box;
         }), 2, 0);
         long posts = tile.posts();
         grid.add(Kept.scope("staff", () -> {
             VBox box = figure("staff", posts == 0 ? "none" : formatter.format(posts), tile.staffed() ? Palette.TEXT_HEAD : Palette.WARN,
-                    posts == 0 ? "needs no staff" : tile.staffed() ? staffWords(f, narrow ? 2 : 4) : "the city cannot staff it", tile.staffed() ? Palette.TEXT_MUTED : Palette.WARN, null);
+                    posts == 0 ? "" : tile.staffed() ? staffWords(f, narrow ? 2 : 4) : "Insufficient staff", tile.staffed() ? Palette.TEXT_MUTED : Palette.WARN, null);
             Kept.tip(box, needsWords(f), 300);
             return box;
         }), 3, 0);
@@ -4534,8 +4524,8 @@ public final class BuildScreen {
             String works = worksWords(v.quote());
             String span = bridgeSpanWords(v.quote());
             String deep = deepWaterWords(v.quote());
-            quoted.setText(money(v.quote().total) + " with " + money(v.quote().salesTax)
-                    + " sales tax, back to the treasury as it is built  ·  " + said[0]
+            quoted.setText(money(v.quote().total) + " includes " + money(v.quote().salesTax)
+                    + " sales tax returned to the treasury during construction.  ·  " + said[0]
                     + (prep == null ? "" : "\n" + prep)
                     + (works == null ? "" : "\n" + works)
                     + (span == null ? "" : "\n" + span)
@@ -4625,21 +4615,21 @@ public final class BuildScreen {
     String groupSubtitle(BuildCard.Group group) {
         BuildCard.Figures first = group.cards().get(0);
         switch (first.kind()) {
-            case HOMES:     return "a door for every household";
+            case HOMES:     return "Housing";
             case CUSTOMERS: return first.template().makes(Good.LUXURY_TRADE) > 0
-                                   ? "somewhere for the well-off to spend" : "food for every household";
-            case MEALS:     return "the city's food, cooked";
-            case BRANCH:    return "the city's bank, a counter at a time";
-            case RAIL:      return "freight across the city's boundary";
-            case DEPOT:     return "where the city's trucks are kept";
-            case POINTS:    return "the crews every site waits on";
-            case PUMP:      return "the drivers' petrol, at the pump";
-            case TANKS:     return StrategicReserve.isReserve(first.template()) ? "the city's crude, in store" : "crude and products in store";
-            case BERTHS:    return "the city's trade by sea";
-            case BRIDGE:    return "a way across the water to another landmass";
-            case SLOTS:     return "the slots a platform's wells stand in";
-            case PIPE:      return "the sea's crude, ashore by pipe";
-            case OFFICE:    return "work the world buys";
+                                   ? "Luxury retail" : "Food retail";
+            case MEALS:     return "Food service";
+            case BRANCH:    return "Bank branches";
+            case RAIL:      return "Intercity freight";
+            case DEPOT:     return "Truck storage";
+            case POINTS:    return "Construction capacity";
+            case PUMP:      return "Petrol sales";
+            case TANKS:     return StrategicReserve.isReserve(first.template()) ? "Crude oil storage" : "Oil and fuel storage";
+            case BERTHS:    return "Maritime trade";
+            case BRIDGE:    return "Landmass connections";
+            case SLOTS:     return "Offshore well capacity";
+            case PIPE:      return "Offshore oil transport";
+            case OFFICE:    return "Service exports";
             default: {
                 java.util.Set<String> made = new java.util.LinkedHashSet<>(), used = new java.util.LinkedHashSet<>();
                 for (BuildCard.Figures f : group.cards()) {
