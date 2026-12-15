@@ -97,14 +97,71 @@ read it); a new figure carries the comparison.
 ## For the manual
 
 - Policy > Wages: the line under the dial now never draws one name over another; a name with no room is in its tick's
-  tooltip. The floor's card gives what the floor does next month (workers raised to it, their pay today and next month,
-  the payroll next month) above where wages settle in about a year, and says when their wages were rising there anyway.
+  tooltip. The floor's card gives what the floor does next month (the workers paid under it today, their pay next month,
+  those whose wages rise past it on their own, those it keeps up as their wages fall, the payroll next month) above where
+  wages settle in about a year. Under the tie to the average wage it gives the floor the month will strike (at most 70%
+  of the average).
 - Build > Funding, the land office and the Bank's preferred offer: the line under each card sets the yield struck
-  against the same paper at the same term with nothing asked, so its points are what the size of the ask costs; it
-  says when a shorter term would save more, or when to ask for less, and its colour follows the ask's cost.
+  against the same paper at the same months left with nothing asked, so its points are what the size of the ask costs;
+  it gives what the term adds over the short rate, names a shorter term only when the card offers one that costs less,
+  says when to ask for less, and its colour follows the ask's cost.
 - Policy > Taxes: with the three income rates apart, - and + on "Profit, sales and wage together" move each a step and
   keep the gaps; they stop when one reaches its end. The card opened under the row still sets one rate for all three.
 
 ## Left for Jerus
 
 Nothing waits on him. The manual is not this batch's.
+
+## Delta 2: REV-WGB1 on 4da24d3b1, its six mended
+
+The review's class behind 1 and 2: the preview re-implemented next month instead of asking the month. Mended at the root.
+
+1. **Today's group, by band** (P1). `PolicyPreview.floorHoldAt` counted the jobs whose wage next month differed at the two floors, so a wage
+   under the staged floor walking past it ($20 heading to $30, $21 staged: $21.20 unaided) left the count and the words, and one over it falling
+   toward it ($22 toward $12: $21) was counted as raised. Now `FloorHold` carries today's group (the posts filled paid under the staged floor today,
+   as the month strikes it), split into those passing it on their own (`passing`), those it raises whose targets are over it (`anyway`) and the rest;
+   those paid over it today falling under it (`falling`) are apart from the group, in the payroll's change. Wages: "Workers paid under the new floor
+   today", "Their pay next month", one line ("rise past it next month on their own: $X at either floor" / "were rising to $X anyway"), "Kept at the
+   floor as their wages fall" when anyone does, then "Everyone else above it".
+2. **The tie's reset** (P1). `LabourMarket`'s month through functions of its figures: `marketTarget`, `wageStep` (advanceMonth's walk and max()),
+   `floorSetAt`, `tieShareSetAt` (setMinimumWage's), `floorStruck` (followAverageWage's, the 70% cap); the three methods call them, the same
+   expressions in the same order (behaviour unchanged). `PolicyPreview.floorNextAt` and `wageNextAt` read them in the month's order: the dial set,
+   the tie struck on the average wage, the step. A floor staged at a $40 average under the tie now previews $28; `FloorView.tieWords`: "Tied to the
+   average wage, the floor can be at most 70% of it: $28.00 from next month."
+3. **Remaining months** (P2). `DebtQuote.termMonths()` is the auction's months (a reopened 20-year line with 216 left reads "18 years").
+4. **A cheaper term only among the real choices** (P2). `DebtQuote.Baseline` (nothing asked, and the cheapest shorter choice), `Game.askBaseline(q,
+   choices)`, `GapFunding.termsInMonths(way)`: Build and the land office pass the card's dropdown terms, the Bank's preferred offer none. The line
+   gives the measured spread ("20 years add 2.40 pts over the short rate") and names a term only where one is cheaper: ": 5 years cost 1.51 pts less".
+5. **The callable spread kept** (P2). `Game.tinySaleQuote` keeps a callable sale's call terms (callable, the first call month): an empty quote
+   books nothing, so only the baseline and `callSpread()` read them.
+6. **The knob** (P2). `PolicyScreen.Line`'s knob is mouse-transparent. `PolicyBench.layLine` takes a knob, and `hoverTick` picks as a Parent picks
+   (the last child first, the mouse-transparent passed over with all it holds) and reads the tooltip reached.
+
+Calls (★):
+
+- ★ The month Game plays is the reference: `PolicyPreviewCheck.theMonthHolds` plays `Game.simulateMonths(1)` on fresh copies of the played city
+  (slot 14 of the scratch folder), three wages set by hand around a staged floor half-way between the targets; within `HOLD_TOLERANCE` (1%) where
+  the month's own moves enter (the cost of living and the bands' tightness move before the wages walk; the preview reads today's).
+- ★ The preview uses today's cost of living for next month's floor under a tie to prices: the month's move is a few hundredths of a percent.
+- ★ No shorter term named for callable paper: its call at another term is not the card's to quote. A shorter bond choice is priced at its
+  benchmark line's months left, and named by the card's term.
+- ★ Months in words: whole years as years, else months ("213 months").
+- ★ The falling row and the tie line appear only when they say something.
+
+Checks (delta 2):
+
+- Green: PolicyPreviewCheck on the box (all passed); FundingPageCheck, 309 assertions; PolicyPagesCheck, 1396 (the knob's
+  hover at both widths); AuctionCheck (the tiny callable sale). Stale: no firm findings.
+- The month against the preview (`theMonthHolds`): the floor and every job's wage within `HOLD_TOLERANCE`, the furthest
+  0.059% apart at F and 0.095% at the floor in force; the payroll's move 299.04 previewed, 300.78 played. The tie: one
+  job (2,383 filled) paid half the average under a floor at 40% of it, the dial staged at the average: the month struck
+  0.06009 at a share of 0.700 where the preview put it, every wage within 0.155%, the group that job and nobody else.
+- Each new check red under its own one-site mutation, its classes compiled apart and first on the classpath (the tree
+  and target/classes untouched), on the laptop: M5, the group by the two futures again: 2 reds, PolicyPreviewCheck (the
+  wage passing F left the group; the falling one counted as raised). M6, `floorNextAt` without the tie: 4 reds,
+  PolicyPreviewCheck (the struck floor, its line, the wages, the group's pay). M7, `termMonths` without the auction's
+  months: 1 red, FundingPageCheck (the reopened line's 18 years). M8, a shorter term always named: 4 reds,
+  FundingPageCheck. M9, `tinySaleQuote` without the call terms: 1 red, AuctionCheck. M10, the knob taking the mouse:
+  2 reds, PolicyPagesCheck (both widths).
+- The trace does not move: LabourMarket's month calls the same expressions in the same order, and nothing else in the
+  month changed. No ensemble.

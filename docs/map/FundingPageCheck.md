@@ -1,4 +1,4 @@
-# FundingPageCheck.java - 839 lines · 74 methods · 8 constants · harnesses
+# FundingPageCheck.java - 866 lines · 74 methods · 8 constants · harnesses
 
 `ham/citybuildersim/FundingPageCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -35,7 +35,7 @@
 >      same term with nothing asked - Borrow's fair yield for the term at no face, to the bit - so the points it lays on the ask are the
 >      ask's and not the term's; it says when a shorter term is the saving, or when to ask for less, and its colour is the ask's cost.
 
-**Uses:** [GapFunding](GapFunding.md) (50), [FundingBench](FundingBench.md) (43), [GapFundingCheck](GapFundingCheck.md) (24), [DebtQuote](DebtQuote.md) (19), [Borrowing](Borrowing.md) (13), [BuildingsTemplate](BuildingsTemplate.md) (12), [Game](Game.md) (9), [Auction](Auction.md) (7), [BorrowCheck](BorrowCheck.md) (6), [Palette](Palette.md) (6), [CentralBank](CentralBank.md) (5), [Pieces](Pieces.md) (4), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [LandMap](LandMap.md) (2), [FrameBench](FrameBench.md) (1), [FollowBench](FollowBench.md) (1), [BuildingManager](BuildingManager.md) (1), [TreasuryCheck](TreasuryCheck.md) (1)
+**Uses:** [GapFunding](GapFunding.md) (53), [FundingBench](FundingBench.md) (43), [DebtQuote](DebtQuote.md) (36), [GapFundingCheck](GapFundingCheck.md) (24), [Borrowing](Borrowing.md) (13), [BuildingsTemplate](BuildingsTemplate.md) (12), [Auction](Auction.md) (12), [Game](Game.md) (9), [BorrowCheck](BorrowCheck.md) (6), [Palette](Palette.md) (6), [CentralBank](CentralBank.md) (5), [Pieces](Pieces.md) (4), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [LandMap](LandMap.md) (2), [FrameBench](FrameBench.md) (1), [FollowBench](FollowBench.md) (1), [BuildingManager](BuildingManager.md) (1), [TreasuryCheck](TreasuryCheck.md) (1)
 
 **Used by (1):** [SoundCheck](SoundCheck.md)
 
@@ -88,7 +88,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 54 | 786 | **type** `public final class FundingPageCheck` | The two funding pages are wired to the model behind them: Build's page and the land office's, in the game's own window (ui/BuildScreen, ui/LandScreen; ui/FundingBench). |
+| 54 | 813 | **type** `public final class FundingPageCheck` | The two funding pages are wired to the model behind them: Build's page and the land office's, in the game's own window (ui/BuildScreen, ui/LandScreen; ui/FundingBench). |
 | 74 | 5 | `static void check(String label, boolean ok)` |  |
 | 80 | 6 | `static void cent(String label, double actual, double expected)` |  |
 | 87 | 6 | `static void bit(String label, double actual, double expected)` |  |
@@ -211,12 +211,12 @@
 | 735 | 6 | `static void played(Page p, String kind) throws Exception` | Months played on the town after a press of this kind, each audited, filed for section 7. |
 | 742 | 16 | `static Void audit()` |  |
 
-### 8. the credit line under each card (WGB1) (lines 759-839)
+### 8. the credit line under each card (WGB1) (lines 759-866)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 762 | 4 | `static double askedOf(String line)` | A credit line's "+X pts for asking this much", read back off the page: 0 for "unchanged by this ask", NaN when it says neither. |
 | 768 | 3 | `static String askVerdict(double askedPoints)` | The colour a credit line should be in, by what the size of the ask costs: DebtQuote's two dials, Palette's three verdicts. |
-| 776 | 34 | `static void fileAskLines(Page p, List<FundingBench.Card> cards, List<String> says) throws Exception` | Files section 8's verdicts on the page open now: each paper card's credit line against the same paper at the same term with nothing asked. |
-| 811 | 28 | `static Void askLine() throws Exception` |  |
+| 776 | 47 | `static void fileAskLines(Page p, List<FundingBench.Card> cards, List<String> says) throws Exception` | Files section 8's verdicts on the page open now: each paper card's credit line against the same paper at the same term with nothing asked. |
+| 824 | 42 | `static Void askLine() throws Exception` |  |
 

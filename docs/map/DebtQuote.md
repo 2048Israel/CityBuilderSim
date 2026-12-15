@@ -1,4 +1,4 @@
-# DebtQuote.java - 338 lines · 14 methods · 3 constants · model
+# DebtQuote.java - 373 lines · 17 methods · 4 constants · model
 
 `ham/citybuildersim/DebtQuote.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -58,26 +58,31 @@
 |---:|---|---|---|
 | 95 | `DebtQuote.ASK_NOTICED_POINTS` | `0.05` | Points the size of an ask adds to the yield, past which the offer card's line is coloured as a cost worth weighing (WGB1). |
 | 98 | `DebtQuote.ASK_DEAR_POINTS` | `0.25` | Points the size of an ask adds to the yield, past which the line tells the player to ask for less, in the bad colour (WGB1). |
-| 332 | `DebtQuote.FORMAT` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
+| 117 | `DebtQuote.Baseline.NONE` | `new Baseline(Double.NaN, 0, Double.NaN)` | No baseline: dollar paper, no auction. |
+| 367 | `DebtQuote.FORMAT` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 66 | 273 | **type** `public record DebtQuote(String instrument, int duration, double requested, double marketRate, double rateBe...` | What a loan would cost, worked out BEFORE the player agrees to it. |
+| 66 | 308 | **type** `public record DebtQuote(String instrument, int duration, double requested, double marketRate, double rateBe...` | What a loan would cost, worked out BEFORE the player agrees to it. |
 | 82 | 6 | `public DebtQuote(String instrument, int duration, double requested, double marketRate, double rateBefore, double faceValue, dou...` | A quote of paper that cannot be called: every sale before CD4, and every one that does not ask for the option. |
 | 90 | 3 | `public String timeUnit()` | Years for a bond, months for a bill - the unit the duration is in. |
 | 101 | 3 | `public double askPoints(double askingNothing)` | Points the size of the ask adds: the stop less the same paper at the same term with nothing asked (Game.rateAskingNothing()). |
 | 106 | 3 | `public double termPoints(double askingNothing)` | Points the term adds, whatever is asked: the same paper with nothing asked less the short end this quote stood on (rateBefore). |
-| 125 | 16 | `public String creditImpact(double askingNothing)` | What the borrowing does to the city's credit, as a sentence: the stop set against the same paper at the same term with nothing asked (Game.rateAskingNothing()), so the gap is the price of the size of the ask and nothi... |
-| 151 | 64 | `public String summary()` | The terms, in the vocabulary a bond is actually described in. |
-| 222 | 19 | `private String saleLines()` | What the auction did, for a sale at home: the stop and the tail over fair, the cover, the coupon and the price per 100, and "sold X of Y" when the bids did not reach the issue at the highest yield the city took. |
-| 243 | 3 | `public double pricePerPar()` | Where it was issued against par, the way bonds are quoted. |
-| 248 | 3 | `public boolean isDiscount()` | True when the city receives less than it will repay. |
-| 257 | 4 | `public double couponRate()` | The annual coupon the paper carries: the one the sale set, no longer backed out of the monthly bill (CD2). |
-| 263 | 3 | `public boolean isShort()` | True when this was sold at auction and the bids did not reach the issue at the highest yield the city took: the quote is what it sold. |
-| 268 | 3 | `public boolean isEmpty()` | True if the city is receiving nothing worth booking. |
-| 286 | 32 | `public double[] schedule(double toLocal)` | Every payment this paper would ask, month by month, index i paid i + 1 months after it is issued, times `toLocal` (1 for the city's own paper; the exchange rate, for a dollar quote's figures into local money): a bill'... |
-| 328 | 3 | `private static String f(double v)` | A figure on this quote, in the city's money, with its sign (Currency.writing()), not in dollars. |
-| 334 | 4 | `static { ... }` |  |
+| 115 | 7 | **type** `public record Baseline(double nothing, int shorterTerm, double shorter)` | What the credit line sets a quote against (WGB1, REV-WGB1): `nothing`, the same paper at the same months with nothing asked (Game.rateAskingNothing()); `shorterTerm`, the cheapest shorter term among the card's own cho... |
+| 120 | 1 | `public static Baseline of(double nothing)` _(in DebtQuote.Baseline)_ | The same paper with nothing asked, and no cheaper shorter choice. |
+| 124 | 4 | `public int termMonths()` | The months the quote's paper runs: the auction's (a reopened line's months left, REV-WGB1), else the term asked in months. |
+| 130 | 4 | `static String lengthWords(int months)` | A number of months in words: whole years as years ("18 years"), else months ("6 months"). |
+| 153 | 23 | `public String creditImpact(Baseline baseline)` | What the borrowing does to the city's credit, as a sentence: the stop set against the same paper at the same months with nothing asked (Game.rateAskingNothing()), so the gap is the price of the size of the ask and not... |
+| 186 | 64 | `public String summary()` | The terms, in the vocabulary a bond is actually described in. |
+| 257 | 19 | `private String saleLines()` | What the auction did, for a sale at home: the stop and the tail over fair, the cover, the coupon and the price per 100, and "sold X of Y" when the bids did not reach the issue at the highest yield the city took. |
+| 278 | 3 | `public double pricePerPar()` | Where it was issued against par, the way bonds are quoted. |
+| 283 | 3 | `public boolean isDiscount()` | True when the city receives less than it will repay. |
+| 292 | 4 | `public double couponRate()` | The annual coupon the paper carries: the one the sale set, no longer backed out of the monthly bill (CD2). |
+| 298 | 3 | `public boolean isShort()` | True when this was sold at auction and the bids did not reach the issue at the highest yield the city took: the quote is what it sold. |
+| 303 | 3 | `public boolean isEmpty()` | True if the city is receiving nothing worth booking. |
+| 321 | 32 | `public double[] schedule(double toLocal)` | Every payment this paper would ask, month by month, index i paid i + 1 months after it is issued, times `toLocal` (1 for the city's own paper; the exchange rate, for a dollar quote's figures into local money): a bill'... |
+| 363 | 3 | `private static String f(double v)` | A figure on this quote, in the city's money, with its sign (Currency.writing()), not in dollars. |
+| 369 | 4 | `static { ... }` |  |
 
