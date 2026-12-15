@@ -530,6 +530,39 @@ and the four at 100% in a 1920 × 1080 window.
   1,454,662 jobs, $4.9T cash and $226.1B monthly GDP. No trace moved.
   No ensemble, dry run or gate was started.
 
+## First whole-suite dry run and the highway quote
+
+The orchestrator’s dry run `cbs-gate-WRD1-A1-6XGSkhtX` tested
+`9f271ea01` on main `da2501283`. Its only new failure was
+`RunWorksCheck.theScreensWords` in section 12. A separate run on
+`9f271ea01` reproduced it (exit 4). The order for five highways showed
+0.0293 km², 20,745.9 construction points and $515k. The terrain check
+passed at 40% foothill, 25% steep and 5% very steep. The other assertion
+still expected the old words before the area and around the points.
+
+★ In `bc2ce01b0` the check compares the entire displayed line with the
+area, three slope shares, points and cost from the same `Game.BuildQuote`.
+It also requires positive area, points and cost. The independent checks
+for the three percentages, the omitted flat share, flat land, buildings,
+a missing quote and shares below half a percent all remain. No production
+code changed.
+
+The earlier pick missed the reflective call to `BuildScreen.worksWords`.
+I searched the checks and their helpers for direct and indirect class
+lookups on the changed screens. The other `Class.forName` paths reached
+Build and Sectors in `BuildCardCheck`, History in `HistoryCheck` and
+Finances in `KeptCheck`. I also included related source and UI checks.
+
+`./batch-check.sh --fast` passed. The named run took 757 seconds on the
+box and returned 3. `RunWorksCheck`, `BuildCardCheck`, `HistoryCheck`,
+`BondPremiumCheck`, `UiSteadyCheck`, `FirstHourCheck`, `LaunchNoteCheck`,
+`DrawnEdgeCheck`, `FB13Check`, `MapWaitCheck`, `OpeningPoliciesCheck` and
+`ReplayCheck` passed. The only failure was the existing CKP1 in
+`KeptCheck` with 25 of 26 General care rows retained. All eight display
+checks started. Stale reported zero firm findings and 261 soft.
+The revised pick added `RunWorksCheck` and `BuildersFirstCheck` to the
+previous 73. A separate run of `BuildersFirstCheck` also passed.
+
 ## Words and their sources
 
 The tables group variants of the same label, including tooltips.
