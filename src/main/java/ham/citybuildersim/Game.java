@@ -13430,6 +13430,37 @@ public class Game {
         return fair;
     }
 
+    /**
+     * The credit line's baseline for a quote (REV-WGB1): rateAskingNothing(), and the cheapest of the card's own shorter terms (`choices`, in months
+     * as the card offers them) for the same paper with nothing asked, a bond's at the months its benchmark line has left (the term it reopens), when it
+     * costs less by half a hundredth of a point or more: the one term the line may name as cheaper. None for paper that may be called (its call at
+     * another term is not the card's to quote) or with no auction. Display only.
+     */
+    public DebtQuote.Baseline askBaseline(DebtQuote q, int... choices) {
+        double nothing = rateAskingNothing(q);
+        if (!Double.isFinite(nothing)) return DebtQuote.Baseline.NONE;
+        if (q.callable() || choices == null) return DebtQuote.Baseline.of(nothing);
+        Auction.Ask ask = q.auction().ask();
+        int asked = "Note".equals(q.instrument()) ? q.duration() : q.duration() * 12;
+        YieldCurve curve = debtManager.quoteCurve(0);
+        int best = 0;
+        double bestRate = nothing;
+        for (int m : choices) {
+            if (m <= 0 || m >= asked) continue;
+            int months = m;
+            if (ask.kind() == Auction.Kind.BOND) {
+                Debt line = debtManager.benchmarkLine(m / 12, false);
+                if (line != null) months = line.getRemainingMonths();
+            }
+            double rate = DebtManager.fairYieldOn(curve, ask.kind(), months);
+            if (rate < bestRate) {
+                best = m;
+                bestRate = rate;
+            }
+        }
+        return best > 0 && (nothing - bestRate) * 100 >= 0.005 ? new DebtQuote.Baseline(nothing, best, bestRate) : DebtQuote.Baseline.of(nothing);
+    }
+
     /** A harness's look at every auction the city runs, a sale or only a quote, with the bidders it ran on (IssueCapCheck, ASH4-A). Null in play. */
     @OutlivesTheCity("a harness's look, hung on the game")
     java.util.function.BiConsumer<Auction.Bidders, Auction.Result> auctionProbeForTest;
@@ -13458,6 +13489,11 @@ public class Game {
      */
     private static DebtQuote tinySaleQuote(String instrument, int duration, double requested, double before, Auction.Result r) {
         return new DebtQuote(instrument, duration, requested, r.stop(), before, 0, 0, 0, 0, r, 0);
+    }
+
+    /** ...of paper that may be called (REV-WGB1): its call terms kept, so the credit line prices the same callable paper against its stop, and callSpread() reads the call the auction priced. */
+    private static DebtQuote tinySaleQuote(String instrument, int duration, double requested, double before, Auction.Result r, boolean callable, int firstCallMonth) {
+        return new DebtQuote(instrument, duration, requested, r.stop(), before, 0, 0, 0, 0, r, 0, callable, firstCallMonth);
     }
 
     /** A quote of nothing: the standing rate before and after, no face. */
@@ -13777,7 +13813,7 @@ public class Game {
             }
         }
         Auction.Result r = runAuction(Auction.Kind.BOND, months, face, lineCoupon, cap, firstCallAhead);
-        if (isTinySale(r)) return tinySaleQuote("Term", years, requested, before, r);
+        if (isTinySale(r)) return tinySaleQuote("Term", years, requested, before, r, callable, firstCallMonth);
         double sold = r.sold();
         double received = cents(r.proceeds());
         double monthly = sold * (r.coupon() / 12.0);

@@ -784,9 +784,10 @@ public final class FundingPageCheck {
             DebtQuote q = c.quote();
             String drawn = lines.get(i), at = on + c.name() + ": ";
             Auction.Ask ask = q.auction().ask();
-            double nothing = p.g.rateAskingNothing(q), asked = q.askPoints(nothing), term = q.termPoints(nothing);
-            askLines.put(at + "the same paper with nothing asked is Borrow's fair yield for its term at no face, to the bit",
-                    Double.compare(nothing, p.g.getDebtManager().fairYield(ask.kind(), ask.months(), 0)) == 0);
+            DebtQuote.Baseline base = p.g.askBaseline(q, GapFunding.termsInMonths(c.way()));
+            double nothing = base.nothing(), asked = q.askPoints(nothing), term = q.termPoints(nothing);
+            askLines.put(at + "the same paper with nothing asked is Borrow's fair yield for its months at no face, to the bit",
+                    Double.compare(nothing, p.g.getDebtManager().fairYield(ask.kind(), ask.months(), 0)) == 0 && Double.compare(nothing, p.g.rateAskingNothing(q)) == 0);
             askLines.put(at + "...and the stop less the short end is the ask's cost and the term's, nothing else",
                     Math.abs((q.marketRate() - q.rateBefore()) * 100 - asked - term) < 1e-9);
             if (c.way() == Way.BOND) {
@@ -796,12 +797,24 @@ public final class FundingPageCheck {
                     + String.format("%.2f", (q.marketRate() - q.rateBefore()) * 100) + " until WGB1)", Math.abs(askedOf(drawn) - (asked < 0.005 ? 0 : asked)) < 0.0051);
             boolean apart = !String.format("%.2f", nothing * 100).equals(String.format("%.2f", q.rateBefore() * 100));
             askLines.put(at + "...and the line does not set the stop against the short end", !apart || !drawn.startsWith(String.format("Market rate: %.2f%% →", q.rateBefore() * 100)));
-            askLines.put(at + "the line drawn is the quote's own, DebtQuote.creditImpact() at the same paper with nothing asked", drawn.equals(q.creditImpact(nothing)));
+            askLines.put(at + "the line drawn is the quote's own, DebtQuote.creditImpact() at the card's baseline (Game.askBaseline())", drawn.equals(q.creditImpact(base)));
+            // REV-WGB1: a shorter term is named only where the card offers one that costs less, and it is the cheapest of them.
+            int shortest = Integer.MAX_VALUE;
+            for (int m : GapFunding.termsInMonths(c.way())) shortest = Math.min(shortest, m);
+            int askedMonths = "Note".equals(q.instrument()) ? q.duration() : q.duration() * 12;
+            askLines.put(at + "the cheaper term the line may name is one of the card's own and shorter than this one, or none",
+                    base.shorterTerm() == 0 || (base.shorterTerm() < askedMonths && java.util.Arrays.stream(GapFunding.termsInMonths(c.way())).anyMatch(m -> m == base.shorterTerm())
+                            && base.shorter() < nothing));
+            if (askedMonths <= shortest) {
+                askLines.put(at + "the card's shortest term: no cheaper term to name", base.shorterTerm() == 0 && !drawn.contains(" pts less"));
+            }
             if (asked >= DebtQuote.ASK_DEAR_POINTS) {
                 askLines.put(at + "the ask is dear, and the line says to ask for less", drawn.contains("ask for less"));
             } else if (term >= 0.005 && term > asked) {
-                askLines.put(at + "the term costs more than the ask, and the line says a shorter term costs less, and how much the term adds",
-                        drawn.contains("a shorter term costs less") && drawn.contains(String.format("%.2f pts over the short rate", term)) && !drawn.contains("ask for less"));
+                askLines.put(at + "the term costs more than the ask: the line gives what its months add over the short rate (" + DebtQuote.lengthWords(ask.months())
+                                + ", the auction's months), and names a cheaper term only where the card has one",
+                        drawn.contains(DebtQuote.lengthWords(ask.months()) + " ") && drawn.contains(String.format("%.2f pts over the short rate", term)) && !drawn.contains("ask for less")
+                                && drawn.contains(" pts less") == (base.shorterTerm() > 0));
             }
             String style = p.b.styleOf(drawn);
             askLines.put(at + "its colour is what the size of the ask costs (" + askVerdict(asked) + "), not the rate's", style != null && style.contains(askVerdict(asked)));
@@ -816,24 +829,38 @@ public final class FundingPageCheck {
 
         out.println("  (the line's words, on quotes made up for them)");
         DebtQuote bond = new DebtQuote("Term", 20, 1_000, .0854, .0611, 1_000, 990, 7, 500, null, .085);
-        check("the screenshot's bond: 8.51% with nothing asked, the ask 0.03, the term the rest - and the line says so",
-                bond.creditImpact(.0851).equals("Market rate: 8.51% → 8.54%  (+0.03 pts for asking this much; 20 years add 2.40 pts over the short rate: a shorter term costs less)"));
+        DebtQuote.Baseline screenshot = DebtQuote.Baseline.of(.0851);
+        check("the screenshot's bond: 8.51% with nothing asked, the ask 0.03, the term the rest - and the line says so, with no shorter term to name",
+                bond.creditImpact(screenshot).equals("Market rate: 8.51% → 8.54%  (+0.03 pts for asking this much; 20 years add 2.40 pts over the short rate)"));
         check("...in the good colour: the ask costs under the noticed points", Pieces.askColour(bond, .0851, null).equals(Palette.GOOD));
+        check("...and where the card offers 5 years at 7.00% with nothing asked, the line names it and what it saves (REV-WGB1)",
+                bond.creditImpact(new DebtQuote.Baseline(.0851, 60, .0700)).equals(
+                        "Market rate: 8.51% → 8.54%  (+0.03 pts for asking this much; 20 years add 2.40 pts over the short rate: 5 years cost 1.51 pts less)"));
+        Auction.Ask reopened = new Auction.Ask(Auction.Kind.BOND, 216, 1_000, .0851, .085, 0, null);
+        DebtQuote line = new DebtQuote("Term", 20, 1_000, .0854, .0611, 1_000, 990, 7, 500,
+                new Auction.Result(reopened, Auction.Cap.DEFAULT, Double.NaN, .0854, 0, 1, 1_000, false, .085, 99, 990, null), .085);
+        check("a 20-year line reopened with 216 months left: the line names the auction's 18 years, not the card's 20 (REV-WGB1)",
+                line.termMonths() == 216 && line.creditImpact(screenshot).equals("Market rate: 8.51% → 8.54%  (+0.03 pts for asking this much; 18 years add 2.40 pts over the short rate)"));
         double dear = bond.marketRate() - (DebtQuote.ASK_DEAR_POINTS + .01) / 100;
         check("an ask past the dear points: the line tells the player to ask for less, and the term's words give way",
-                bond.creditImpact(dear).endsWith("for asking this much: ask for less and it falls)") && !bond.creditImpact(dear).contains("shorter term"));
+                bond.creditImpact(new DebtQuote.Baseline(dear, 60, .0700)).endsWith("for asking this much: ask for less and it falls)")
+                        && !bond.creditImpact(new DebtQuote.Baseline(dear, 60, .0700)).contains("pts less"));
         check("...in the bad colour", Pieces.askColour(bond, dear, null).equals(Palette.BAD));
         double noticed = bond.marketRate() - (DebtQuote.ASK_NOTICED_POINTS + .01) / 100;
         check("an ask between the noticed and the dear points is in the warning colour", Pieces.askColour(bond, noticed, null).equals(Palette.WARN));
         check("an ask that moves nothing: unchanged by this ask, and the term's cost",
-                bond.creditImpact(.0854).equals("Market rate: 8.54%, unchanged by this ask (20 years add 2.43 pts over the short rate: a shorter term costs less)"));
+                bond.creditImpact(DebtQuote.Baseline.of(.0854)).equals("Market rate: 8.54%, unchanged by this ask (20 years add 2.43 pts over the short rate)"));
         DebtQuote bill = new DebtQuote("Note", 6, 1_000, .0640, .0611, 1_000, 970, 0, 30, null, 0);
         check("a 6-month bill whose ask costs more than its term: the ask's points, no word of the term",
-                bill.creditImpact(.0625).equals("Market rate: 6.25% → 6.40%  (+0.15 pts for asking this much)"));
+                bill.creditImpact(DebtQuote.Baseline.of(.0625)).equals("Market rate: 6.25% → 6.40%  (+0.15 pts for asking this much)"));
+        DebtQuote three = new DebtQuote("Note", 3, 1_000, .0630, .0611, 1_000, 985, 0, 15, null, 0);
+        check("a 3-month bill whose term costs more than its ask, the shortest the card offers: what 3 months add, and no shorter term named",
+                three.creditImpact(DebtQuote.Baseline.of(.0629)).equals("Market rate: 6.29% → 6.30%  (+0.01 pts for asking this much; 3 months add 0.18 pts over the short rate)"));
         DebtQuote flat = new DebtQuote("Note", 1, 1_000, .0611, .0611, 1_000, 995, 0, 5, null, 0);
-        check("a month's bill on a flat end: unchanged, and nothing said of a term", flat.creditImpact(.0611).equals("Market rate: 6.11%, unchanged by this ask"));
+        check("a month's bill on a flat end: unchanged, and nothing said of a term", flat.creditImpact(DebtQuote.Baseline.of(.0611)).equals("Market rate: 6.11%, unchanged by this ask"));
         check("dollar paper, with no auction to ask nothing of: the rate alone, in the rate's colour",
-                bond.creditImpact(Double.NaN).equals("Market rate: 8.54%") && "tone".equals(Pieces.askColour(bond, Double.NaN, "tone")));
+                bond.creditImpact(DebtQuote.Baseline.NONE).equals("Market rate: 8.54%") && bond.creditImpact(null).equals("Market rate: 8.54%")
+                        && "tone".equals(Pieces.askColour(bond, Double.NaN, "tone")));
         return null;
     }
 }

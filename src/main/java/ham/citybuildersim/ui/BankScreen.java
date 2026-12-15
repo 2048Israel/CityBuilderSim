@@ -6009,7 +6009,7 @@ final class BankScreen {
                 DebtQuote bond = game.quoteLongBondForCash(shortBy, Game.BUILD_BOND_YEARS, game.issueLot("Term"));
                 DebtQuote note = game.quoteTBill(shortBy, Game.BUILD_NOTE_MONTHS, game.issueLot("Note"));
                 DebtManager market = game.getDebtManager();
-                VBox bondCard = coverCash(offerCard(Game.BUILD_BOND_YEARS + "-year bond", null, bond, game.rateAskingNothing(bond),
+                VBox bondCard = coverCash(offerCard(Game.BUILD_BOND_YEARS + "-year bond", null, bond, game.askBaseline(bond),
                         pct2(bond.marketRate()) + " yield  ·  " + pct2(bond.couponRate()) + " coupon",
                         rateColour(bond, market),
                         String.format("Paid over %d years: the coupon every month, then the whole %s at the end.",
@@ -6021,7 +6021,7 @@ final class BankScreen {
                             game.acceptPreferredOffer();
                             showBankMenu();
                         }, written), bond);
-                VBox noteCard = coverCash(offerCard(Game.BUILD_NOTE_MONTHS + "-month bill", null, note, game.rateAskingNothing(note),
+                VBox noteCard = coverCash(offerCard(Game.BUILD_NOTE_MONTHS + "-month bill", null, note, game.askBaseline(note),
                         pct2(note.marketRate()) + " a year, taken as a discount", rateColour(note, market),
                         String.format(game.getRollover().getMode() == Rollover.Mode.MANUAL
                                         ? "Falls due in %d months: the whole %s at once, out of the treasury."
