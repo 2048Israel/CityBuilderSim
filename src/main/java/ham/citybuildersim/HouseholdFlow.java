@@ -50,12 +50,16 @@ public final class HouseholdFlow {
 
     /** One household of a shape at a tier (statementFor()'s, the stage changing only how many there are). */
     public static Sankey of(HouseholdAccounts hh, FamilyModel families, FamilyStructure shape, PayTier tier) {
+        return of(hh, families, shape, tier, 1);
+    }
+
+    public static Sankey of(HouseholdAccounts hh, FamilyModel families, FamilyStructure shape, PayTier tier, double moneyUnit) {
         HouseholdAccounts.Statement s = hh.statementFor(families, shape, tier);
         HouseholdAccounts.FeeParts f = hh.feePartsFor(shape, tier);
         // The income by kind, statementFor()'s own three (HF1): the wages its earners at work bring, the EI of an
         // out-of-work adult at its table, the pensions; never the income less a wage for every grown-up.
         HouseholdAccounts.IncomeParts in = hh.incomePartsFor(families, shape, tier);
-        Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY).style(Sankey.Style.PANEL.withHeads(HEADS));
+        Sankey.Builder b = Sankey.money(moneyUnit).style(Sankey.Style.PANEL.withHeads(HEADS));
         b.node(TAKE_HOME, "Take-home", 1, "TEXT_LABEL", Sankey.Icon.HOUSEHOLDS, null, false, "what is left of the pay after the tax");
         b.node(WAGES, shape.earners() == 1 ? "One wage" : shape.earners() + " wages", 0, "MONEY", Sankey.Icon.WORK, null, false, tier.getLabel());
         b.node(PENSION, "Pension", 0, "MONEY_LIGHT", Sankey.Icon.COIN, null, false, null);
@@ -79,8 +83,10 @@ public final class HouseholdFlow {
      * pensions and the benefits in; the tax and the levies on pay; the rent, the basket, the food vouchers' part of
      * it, and the fees by the same eight parts, the row's own; and what is left, the closing band.
      */
-    public static Sankey ofTier(HouseholdAccounts hh, int row) {
-        Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY).style(Sankey.Style.PANEL.withHeads(HEADS));
+    public static Sankey ofTier(HouseholdAccounts hh, int row) { return ofTier(hh, row, 1); }
+
+    public static Sankey ofTier(HouseholdAccounts hh, int row, double moneyUnit) {
+        Sankey.Builder b = Sankey.money(moneyUnit).style(Sankey.Style.PANEL.withHeads(HEADS));
         double wages = hh.getRowWages(row);
         double levies = hh.getRowTax(row) + hh.getRowContributions(row) + hh.getRowEiPremiums(row) + hh.getRowHealthPremiums(row);
         b.node(TAKE_HOME, "Take-home", 1, "TEXT_LABEL", Sankey.Icon.HOUSEHOLDS, null, false, "every household of the tier");

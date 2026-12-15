@@ -15,6 +15,7 @@ final class ReformTwin {
     static void check() {
         DenominationCheck.out.println("\n--- domestic issues in reformed currency ---");
         checkDomesticIssues();
+        ReformFlowTwin.check();
     }
 
     private static final double[] UNITS = { 1e3, 1e9, Denomination.MAX_UNIT };

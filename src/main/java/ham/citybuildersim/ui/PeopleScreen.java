@@ -4618,7 +4618,9 @@ final class PeopleScreen {
             if (statementView) {
                 card.getChildren().add(Kept.scope("statement", () -> dockStatement(key, hh, families, cell, payTier, st, row, inner)));
             } else {
-                Sankey flow = cell != null ? HouseholdFlow.of(hh, families, cell.shape(), payTier) : HouseholdFlow.ofTier(hh, row);
+                double moneyUnit = ui.game.getDenomination().getUnit();
+                Sankey flow = cell != null ? HouseholdFlow.of(hh, families, cell.shape(), payTier, moneyUnit)
+                        : HouseholdFlow.ofTier(hh, row, moneyUnit);
                 card.getChildren().add(Kept.scope("flow", () -> dockFlow(flow, key, payTier, inner)));
             }
         }
@@ -4744,7 +4746,7 @@ final class PeopleScreen {
             side.setMaxWidth(half);
         }
         if (cell != null) statementLines(in, costs, in, half, hh, families, cell.shape(), tier, s);
-        else tierStatement(in, costs, hh, tierRow, HouseholdFlow.ofTier(hh, tierRow));
+        else tierStatement(in, costs, hh, tierRow, HouseholdFlow.ofTier(hh, tierRow, ui.game.getDenomination().getUnit()));
         tight(in);
         tight(costs);
         HBox two = Kept.row(DOCK_COLUMN_GAP, in, costs);
@@ -7014,7 +7016,7 @@ final class PeopleScreen {
         if (statementView) {
             statementLines(panel, panel, panel, booksBar(), hh, families, shape, tier, s);
         } else {
-            Sankey flow = HouseholdFlow.of(hh, families, shape, tier);
+            Sankey flow = HouseholdFlow.of(hh, families, shape, tier, ui.game.getDenomination().getUnit());
             panel.getChildren().add(Kept.scope("flow", () -> booksFlow(flow, cellKey, tier)));
         }
 
@@ -7317,7 +7319,7 @@ final class PeopleScreen {
         }));
         panel.getChildren().add(Kept.scope("half", this::booksSwitch));
 
-        Sankey flow = HouseholdFlow.ofTier(hh, row);
+        Sankey flow = HouseholdFlow.ofTier(hh, row, ui.game.getDenomination().getUnit());
         if (statementView) tierStatement(panel, panel, hh, row, flow);
         else panel.getChildren().add(Kept.scope("flow", () -> booksFlow(flow, cellKey, tier)));
 

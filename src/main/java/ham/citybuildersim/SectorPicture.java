@@ -83,8 +83,8 @@ public final class SectorPicture {
     /** The block of the kinds past WORKS_MOST, and the one block of a sector with flows and no template. */
     public static final String MORE = "more", SECTOR = "sector";
 
-    /** The least a ribbon is worth drawing: a kilogram, and a cent (rounding dust is not a part). */
-    static final double DUST_TONNES = 1e-3, DUST_MONEY = SectorView.CENT;
+    /** The least a ribbon is worth drawing: a kilogram for goods (rounding dust is not a part). */
+    static final double DUST_TONNES = 1e-3;
 
     /** The gap between the sources and between the takers (labels are spread apart over it), and over a small node: its name and its figure. */
     static final double PARTY_GAP = 12, SMALL_GAP = 32;
@@ -213,8 +213,8 @@ public final class SectorPicture {
 
     /** Adds one ribbon if it is more than dust. */
     private static void add(List<Flow> out, String from, String to, Good g, String what, double units, double drawn, double money, Style style,
-                            String colour, boolean goods) {
-        if (!(drawn > (goods ? DUST_TONNES : DUST_MONEY))) return;
+                            String colour, double dust) {
+        if (!(drawn > dust)) return;
         out.add(new Flow(from, to, g, what, units, drawn, money, style, colour));
     }
 
@@ -257,12 +257,12 @@ public final class SectorPicture {
                 if (!(d > 0)) continue;
                 String who = partyOf(p);
                 if (!(total > 0)) {
-                    add(out, "source:" + who, INTO_STORE, g, lower(g), p.units(), d, f.moneyOf(p), styleOf(who), colourOf(g), true);
+                    add(out, "source:" + who, INTO_STORE, g, lower(g), p.units(), d, f.moneyOf(p), styleOf(who), colourOf(g), DUST_TONNES);
                     continue;
                 }
                 for (Map.Entry<String, Double> e : dest.entrySet()) {
                     double share = e.getValue() / total;
-                    add(out, "source:" + who, e.getKey(), g, lower(g), p.units() * share, d * share, f.moneyOf(p) * share, styleOf(who), colourOf(g), true);
+                    add(out, "source:" + who, e.getKey(), g, lower(g), p.units() * share, d * share, f.moneyOf(p) * share, styleOf(who), colourOf(g), DUST_TONNES);
                 }
             }
         }
@@ -271,8 +271,8 @@ public final class SectorPicture {
             if (b.kind() != Kind.RECIPE || b.works() == null) continue;
             String key = blockOf(blocks, b.works());
             if (key == null) continue;
-            if (b.in()) add(out, "source:" + GAIN, key, null, b.label(), b.amount(), b.amount(), 0, Style.OUTLINED, NEUTRAL, true);
-            else add(out, key, "band:" + LOSS, null, b.label(), b.amount(), b.amount(), 0, Style.OUTLINED, NEUTRAL, true);
+            if (b.in()) add(out, "source:" + GAIN, key, null, b.label(), b.amount(), b.amount(), 0, Style.OUTLINED, NEUTRAL, DUST_TONNES);
+            else add(out, key, "band:" + LOSS, null, b.label(), b.amount(), b.amount(), 0, Style.OUTLINED, NEUTRAL, DUST_TONNES);
         }
         // The products: each kind's make into its band (less the idle), the store's, and the band's takers.
         for (Product pr : v.products()) {
@@ -292,8 +292,8 @@ public final class SectorPicture {
                 for (Works w : b.kinds()) m += w.makes().getOrDefault(g, 0.0) * tpu;
                 if (!(m > 0)) continue;
                 double idle = makes > 0 ? idleOut * m / makes : 0;
-                add(out, b.key(), band, g, lower(g), (m - idle) / tpu, m - idle, 0, Style.SOLID, colourOf(g), true);
-                add(out, b.key(), "band:" + IDLE, g, "idle " + lower(g), idle / tpu, idle, 0, Style.OUTLINED, NEUTRAL, true);
+                add(out, b.key(), band, g, lower(g), (m - idle) / tpu, m - idle, 0, Style.SOLID, colourOf(g), DUST_TONNES);
+                add(out, b.key(), "band:" + IDLE, g, "idle " + lower(g), idle / tpu, idle, 0, Style.OUTLINED, NEUTRAL, DUST_TONNES);
             }
             if (idleIn > 0) {
                 // What was made past the recipe came out of the kinds that make it, by what each makes, else by what stands.
@@ -303,19 +303,19 @@ public final class SectorPicture {
                     double w = makes > 0 ? kindsMake(b, g) : b.standing();
                     if (!(w > 0) || !(weight > 0)) continue;
                     double a = idleIn * w / weight;
-                    add(out, "source:" + GAIN, b.key(), g, "made past the recipe", a / tpu, a, 0, Style.OUTLINED, NEUTRAL, true);
-                    add(out, b.key(), band, g, lower(g), a / tpu, a, 0, Style.SOLID, colourOf(g), true);
+                    add(out, "source:" + GAIN, b.key(), g, "made past the recipe", a / tpu, a, 0, Style.OUTLINED, NEUTRAL, DUST_TONNES);
+                    add(out, b.key(), band, g, lower(g), a / tpu, a, 0, Style.SOLID, colourOf(g), DUST_TONNES);
                 }
             }
             for (Band b : v.bandsOf(g)) {
-                if (b.kind() == Kind.STORE && b.in()) add(out, FROM_STORE, band, g, lower(g), b.amount() / tpu, b.amount(), 0, Style.STORED, colourOf(g), true);
+                if (b.kind() == Kind.STORE && b.in()) add(out, FROM_STORE, band, g, lower(g), b.amount() / tpu, b.amount(), 0, Style.STORED, colourOf(g), DUST_TONNES);
             }
             for (Part t : pr.takers()) {
                 String who = partyOf(t);
-                add(out, band, "taker:" + who, g, lower(g), t.units(), v.takerDrawn(pr, t), pr.moneyOf(t), styleOf(who), colourOf(g), true);
+                add(out, band, "taker:" + who, g, lower(g), t.units(), v.takerDrawn(pr, t), pr.moneyOf(t), styleOf(who), colourOf(g), DUST_TONNES);
             }
             Band into = productStore(v, g);
-            if (into != null) add(out, band, "taker:" + STORE, g, lower(g), into.amount() / tpu, into.amount(), 0, Style.STORED, colourOf(g), true);
+            if (into != null) add(out, band, "taker:" + STORE, g, lower(g), into.amount() / tpu, into.amount(), 0, Style.STORED, colourOf(g), DUST_TONNES);
         }
     }
 
@@ -328,6 +328,7 @@ public final class SectorPicture {
 
     /** The money picture: each kind carries SectorView.share() of every feed and every product; the added value closes each kind. */
     private static void moneyFlows(View v, List<Block> blocks, List<Flow> out) {
+        double cent = v.cent();
         double[] share = new double[blocks.size()];
         for (int i = 0; i < share.length; i++) {
             for (Works w : blocks.get(i).kinds()) share[i] += v.share(w);
@@ -340,12 +341,12 @@ public final class SectorPicture {
                 for (int i = 0; i < share.length; i++) {
                     double s = Math.abs(d) * share[i];
                     String what = g == null ? f.name() : lower(g);
-                    if (d > 0) add(out, "source:" + who, blocks.get(i).key(), g, what, p.units() * share[i], s, s, styleOf(who), colourOf(g), false);
-                    else if (d < 0) add(out, blocks.get(i).key(), "band:" + BACK, g, what, p.units() * share[i], s, s, Style.OUTLINED, NEUTRAL, false);
+                    if (d > 0) add(out, "source:" + who, blocks.get(i).key(), g, what, p.units() * share[i], s, s, styleOf(who), colourOf(g), cent);
+                    else if (d < 0) add(out, blocks.get(i).key(), "band:" + BACK, g, what, p.units() * share[i], s, s, Style.OUTLINED, NEUTRAL, cent);
                 }
                 if (d < 0) {
                     double s = -d;
-                    add(out, "band:" + BACK, "taker:" + who, g, g == null ? f.name() : lower(g), p.units(), s, s, styleOf(who), colourOf(g), false);
+                    add(out, "band:" + BACK, "taker:" + who, g, g == null ? f.name() : lower(g), p.units(), s, s, styleOf(who), colourOf(g), cent);
                 }
             }
         }
@@ -359,30 +360,30 @@ public final class SectorPicture {
                 else if (d < 0) {
                     for (int i = 0; i < share.length; i++) {
                         double s = -d * share[i];
-                        add(out, "source:" + partyOf(t), blocks.get(i).key(), g, what, t.units() * share[i], s, s, Style.OUTLINED, NEUTRAL, false);
+                        add(out, "source:" + partyOf(t), blocks.get(i).key(), g, what, t.units() * share[i], s, s, Style.OUTLINED, NEUTRAL, cent);
                     }
                 }
             }
             for (int i = 0; i < share.length; i++) {
-                add(out, blocks.get(i).key(), band, g, what, pr.units() * share[i], positive * share[i], positive * share[i], Style.SOLID, colourOf(g), false);
+                add(out, blocks.get(i).key(), band, g, what, pr.units() * share[i], positive * share[i], positive * share[i], Style.SOLID, colourOf(g), cent);
             }
             for (Part t : pr.takers()) {
                 String who = partyOf(t);
                 double d = v.takerDrawn(pr, t);
-                add(out, band, "taker:" + who, g, what, t.units(), d, d, styleOf(who), colourOf(g), false);
+                add(out, band, "taker:" + who, g, what, t.units(), d, d, styleOf(who), colourOf(g), cent);
             }
         }
         for (Band b : v.closing()) {
             if (b.kind() != Kind.ADDED || b.works() == null) continue;
             String key = blockOf(blocks, b.works());
             if (key == null) continue;
-            if (b.in()) add(out, "source:" + ADDED, key, null, "Added here", b.amount(), b.amount(), b.amount(), Style.OUTLINED, NEUTRAL, false);
-            else add(out, key, "band:" + SHORT, null, SectorFlow.SHORTFALL, b.amount(), b.amount(), b.amount(), Style.OUTLINED, NEUTRAL, false);
+            if (b.in()) add(out, "source:" + ADDED, key, null, "Added here", b.amount(), b.amount(), b.amount(), Style.OUTLINED, NEUTRAL, cent);
+            else add(out, key, "band:" + SHORT, null, SectorFlow.SHORTFALL, b.amount(), b.amount(), b.amount(), Style.OUTLINED, NEUTRAL, cent);
         }
         // What the inputs came to past the sales runs on through the tank to its taker.
         double short_ = 0;
         for (Flow f : out) if (f.to().equals("band:" + SHORT)) short_ += f.drawn();
-        add(out, "band:" + SHORT, "taker:" + SHORT, null, SectorFlow.SHORTFALL, short_, short_, short_, Style.OUTLINED, NEUTRAL, false);
+        add(out, "band:" + SHORT, "taker:" + SHORT, null, SectorFlow.SHORTFALL, short_, short_, short_, Style.OUTLINED, NEUTRAL, cent);
     }
 
     /* =====================================================================
@@ -544,8 +545,9 @@ public final class SectorPicture {
         double usable = hgt - IndustryPicture.TOP - 2 * IndustryPicture.PAD;
         List<List<N>> columns = List.of(sources, works, tank, takers);
         double[] rooms = { usable, usable, usable - IndustryPicture.ROOF_ROOM - IndustryPicture.FOOT_ROOM, usable };
-        double lo = 0, hi = 1e-9;
-        while (fits(columns, rooms, hi) && hi < 1e15) {
+        double scaleUnit = goods ? 1 : v.moneyUnit();
+        double lo = 0, hi = 1e-9 * scaleUnit;
+        while (fits(columns, rooms, hi) && hi < 1e15 * scaleUnit) {
             lo = hi;
             hi *= 2;
         }
@@ -1359,7 +1361,7 @@ public final class SectorPicture {
             for (SectorView.Feed f : v.feeds()) {
                 if (f.good() == null) continue;
                 for (Part q : f.parts()) {
-                    if (q.origin() == Origin.HOME && q.party() == null && q.units() == 0 && f.moneyOf(q) > SectorView.CENT) {
+                    if (q.origin() == Origin.HOME && q.party() == null && q.units() == 0 && f.moneyOf(q) > v.cent()) {
                         paid.add(f.good().label().toLowerCase(Locale.ROOT));
                         break;
                     }

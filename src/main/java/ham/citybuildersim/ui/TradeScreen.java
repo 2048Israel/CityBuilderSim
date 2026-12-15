@@ -1667,7 +1667,7 @@ final class TradeScreen {
         }
         // Kept (KP6): the steps and the river are scopes of their own, so the toggle shifts no node of the page.
         if (showRiver) {
-            Sankey r = TradeRiver.of(fx, ui.game.getTradeByGood());
+            Sankey r = TradeRiver.of(fx, ui.game.getTradeByGood(), ui.game.getDenomination().getUnit());
             if (r.empty()) {
                 c.getChildren().add(Kept.scope("nothing crossed", () -> said("Nothing crossed the city's edge this month.", NOTHING_CROSSED)));
                 return c;
@@ -2178,7 +2178,8 @@ final class TradeScreen {
         right.setAlignment(narrow ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
         VBox c = narrow ? card(cardHead(Icons.GLOBE, Palette.BUSINESS, "GOODS ACROSS THE EDGE, BY PARTNER", BY_PARTNER_INFO, null), right)
                 : card(cardHead(Icons.GLOBE, Palette.BUSINESS, "GOODS ACROSS THE EDGE, BY PARTNER", BY_PARTNER_INFO, right));
-        Sankey flow = sums == null ? null : month ? TradeFlow.byPartnerMonth(snap) : TradeFlow.byPartner(snap);
+        double moneyUnit = ui.game.getDenomination().getUnit();
+        Sankey flow = sums == null ? null : month ? TradeFlow.byPartnerMonth(snap, moneyUnit) : TradeFlow.byPartner(snap, moneyUnit);
         if (flow == null || flow.empty()) {
             String none = sums == null ? "The world market is not built yet, so there are no partners to name."
                     : month ? "Nothing crossed the city's edge to a nation in the month last counted." : "Nothing has crossed the city's edge to a nation yet this year.";
@@ -2255,7 +2256,7 @@ final class TradeScreen {
             changed = true;
             nodes.add(new Sankey.Node(n.key(), name, n.column(), n.tone(), n.icon(), n.door(), n.closing(), n.note() == null ? n.label() : n.label() + ": " + n.note()));
         }
-        return changed ? new Sankey(flow.unit(), nodes, flow.links(), flow.refused(), narrow ? flow.style().withHeads(PANEL_HEADS) : flow.style()) : flow;
+        return changed ? flow.withNodes(nodes).withStyle(narrow ? flow.style().withHeads(PANEL_HEADS) : flow.style()) : flow;
     }
 
     /** THE MONTH ACROSS THE EDGE beside the goods: UX24's river as the Overview draws it, at the width the page leaves it wide. */
@@ -2270,7 +2271,7 @@ final class TradeScreen {
                     + "has ended since the city was founded or loaded from a save before 0.7.46.", NOT_SAVED_INFO)));
             return c;
         }
-        Sankey r = TradeRiver.of(fx, ui.game.getTradeByGood());
+        Sankey r = TradeRiver.of(fx, ui.game.getTradeByGood(), ui.game.getDenomination().getUnit());
         if (r.empty()) {
             c.getChildren().add(Kept.scope("nothing crossed", () -> said("Nothing crossed the city's edge this month.", NOTHING_CROSSED)));
             return c;

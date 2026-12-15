@@ -1479,7 +1479,7 @@ final class SectorScreen {
     private VBox moneyCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
         SectorBooks books = ui.game.getSectorBooks();
         SectorStatements.Table inc = incomeTable(sector, now, then);
-        Sankey s = SectorStatements.sankey(sector.statementFormat(), now, then, books.debt(sector.key()), SectorFlow.of(ui.game, sector));
+        Sankey s = SectorStatements.sankey(sector.statementFormat(), now, then, books.debt(sector.key()), SectorFlow.of(ui.game, sector), ui.game.getDenomination().getUnit());
         double profit = SectorStatements.of(inc.now(SectorStatements.PROFIT), now.revenue());
         String kept = CityCalendar.format(now.month()) + (Double.isFinite(profit) && now.revenue() > 0
                 ? String.format(" · it %s %.1f¢ of each dollar it took", profit >= 0 ? "kept" : "lost", Math.abs(profit) * 100) : "");
@@ -1569,7 +1569,7 @@ final class SectorScreen {
 
     /** CASH: WHERE IT WENT: the month's cash as a bridge in the cash flows' three sections, and free cash flow, what its owners took of it, and its cash in days. */
     private VBox cashBridgeCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, boolean animate) {
-        SectorStatements.Table cash = SectorStatements.cashFlow(now, then);
+        SectorStatements.Table cash = SectorStatements.cashFlow(now, then, ui.game.getDenomination().getUnit());
         List<Step> steps = cashSteps(cash);
         Node bridge = Kept.scope(steps.isEmpty() ? "nothing" : "steps", () -> {
             if (steps.isEmpty()) return caption("Nothing moved its cash this month.", Palette.TEXT_MUTED);
@@ -1684,7 +1684,7 @@ final class SectorScreen {
         Node profit = booksNode(STATEMENTS[0], Kept.scope("profit", () -> profitCard(sector, now, then)));
         Node position = booksNode(STATEMENTS[1], Kept.scope("position", () -> positionCard(sector, now, then)));
         Node cash = booksNode(STATEMENTS[2], Kept.scope("cash flows", () -> cashFlowsCard(sector, now, then)));
-        SectorStatements.Table eq = SectorStatements.equity(now, then);
+        SectorStatements.Table eq = SectorStatements.equity(now, then, ui.game.getDenomination().getUnit());
         Node equity = booksNode(CHANGES, eq == null
                 ? Kept.scope("equity waits", () -> caption("How its equity moved needs last month's sheet: a month on, it is here.", Palette.TEXT_MUTED))
                 : Kept.scope("equity", () -> equityCard(sector, now, eq)));
@@ -1782,7 +1782,7 @@ final class SectorScreen {
 
     /** The statement of cash flows: folded to its bottom lines, open in place. */
     private VBox cashFlowsCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
-        SectorStatements.Table full = SectorStatements.cashFlow(now, then);
+        SectorStatements.Table full = SectorStatements.cashFlow(now, then, ui.game.getDenomination().getUnit());
         java.util.Set<String> open = linesOpen(sector);
         String fold = foldKey(sector, CASH);
         boolean opened = detailsOpen.contains(fold);
@@ -1816,7 +1816,7 @@ final class SectorScreen {
     private VBox notesPart(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
         BusinessDebtManager credit = ui.game.getEconomyManager().getBusinessDebtManager();
         String key = sector.key();
-        SectorStatements.Table inc = incomeTable(sector, now, then), cash = SectorStatements.cashFlow(now, then), sheet = sheetTable(sector, now, then);
+        SectorStatements.Table inc = incomeTable(sector, now, then), cash = SectorStatements.cashFlow(now, then, ui.game.getDenomination().getUnit()), sheet = sheetTable(sector, now, then);
         VBox part = Kept.column(StatementView.narrow() ? PanelPieces.GAP : Palette.GAP_LOOSE);
         part.setFillWidth(true);
         part.setId("sector.books.notes");

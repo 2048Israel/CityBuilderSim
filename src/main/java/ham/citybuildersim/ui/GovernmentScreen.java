@@ -1023,7 +1023,7 @@ final class GovernmentScreen {
      * Revenue or Spending. The panel's width in the panel, the page's own in Wide; the camera is the screen's, so a month never moves it.
      */
     VBox flowCard(NationalAccounts na) {
-        Sankey flow = GovernmentFlow.of(na);
+        Sankey flow = GovernmentFlow.of(na, ui.game.getDenomination().getUnit());
         boolean narrow = ui.narrowNow();
         VBox card = card(titled(Icons.GOVERNMENT, Palette.MONEY, "THE MONTH, AS A FLOW", m(na.getTotalRevenue()) + " in, " + m(na.getTotalExpenses()) + " out"));
         if (flow.empty()) {

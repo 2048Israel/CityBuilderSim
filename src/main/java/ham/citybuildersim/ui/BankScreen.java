@@ -523,8 +523,9 @@ final class BankScreen {
 
     /** THE SHEET AS ONE FLOW (mockup 18): where its money comes from and where it is, one band a line of bankSheet; a kind of loan opens Lending. */
     VBox sheetCard(Bank bank) {
-        SectorStatements.Table t = SectorStatements.bankSheet(bank);
-        Sankey flow = shortened(BankSheetFlow.of(t));
+        double moneyUnit = ui.game.getDenomination().getUnit();
+        SectorStatements.Table t = SectorStatements.bankSheet(bank, moneyUnit);
+        Sankey flow = shortened(BankSheetFlow.of(t, moneyUnit));
         boolean narrow = ui.narrowNow();
         String as = "as " + CityCalendar.format(ui.game.getMonth()) + " closed";
         VBox c = card(cardHead(Icons.FINANCES, Palette.MONEY, "WHERE ITS MONEY COMES FROM, AND WHERE IT IS", SHEET_INFO, narrow ? null : quiet(as)));
@@ -564,7 +565,7 @@ final class BankScreen {
             nodes.add(shorter == null ? n : new Sankey.Node(n.key(), shorter, n.column(), n.tone(), n.icon(), n.door(), n.closing(),
                     n.note() == null ? n.label() : n.label() + ": " + n.note()));
         }
-        return new Sankey(flow.unit(), nodes, flow.links(), flow.refused(), flow.style());
+        return flow.withNodes(nodes);
     }
 
     /** A node of the sheet's flow tapped: a kind of loan opens Lending. */
@@ -577,8 +578,9 @@ final class BankScreen {
      * where the year ago is not on file yet it says so.
      */
     VBox yearAgoCard(Bank bank, boolean docked) {
-        SectorStatements.Table t = SectorStatements.bankSheet(bank);
-        Sankey then = shortened(BankSheetFlow.yearAgo(t));
+        double moneyUnit = ui.game.getDenomination().getUnit();
+        SectorStatements.Table t = SectorStatements.bankSheet(bank, moneyUnit);
+        Sankey then = shortened(BankSheetFlow.yearAgo(t, moneyUnit));
         List<Node> body = new ArrayList<>();
         if (then.empty()) {
             body.add(Kept.scope("unknown", () -> PanelPieces.note("A year ago is kept from the first month played in this build, so it reads "
@@ -627,7 +629,8 @@ final class BankScreen {
      * the income statement's is last month, the sheet's a year ago (the bank files no income a year back, nor a sheet for last month).
      */
     private VBox statementBlock(Bank bank, boolean income) {
-        SectorStatements.Table t = income ? SectorStatements.bankIncome(bank) : SectorStatements.bankSheet(bank);
+        double moneyUnit = ui.game.getDenomination().getUnit();
+        SectorStatements.Table t = income ? SectorStatements.bankIncome(bank, moneyUnit) : SectorStatements.bankSheet(bank, moneyUnit);
         SectorScreen sectors = ui.sectorScreen;
         Formats.Unit unit = SectorStatements.unit(t);
         boolean narrow = StatementView.narrow();
