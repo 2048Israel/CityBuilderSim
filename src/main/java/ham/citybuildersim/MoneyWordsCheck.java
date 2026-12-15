@@ -56,6 +56,7 @@ import javafx.scene.text.Text;
  *
  *   6. Build's automatic order, the land office receipt and retained demolition proceeds read in the new unit after reform.
  *   7. A refused fitting on Investors keeps its treasury balance and fitting price in the new unit after reform.
+ *   8. The money dials step in the new unit after each currency reform.
  *
  * The city is the playtest's village founded by hand with the money (LongPlaytest.founding() and its first builds) and played
  * MONTHS months, no more: the pages need figures, not a history.
@@ -356,6 +357,7 @@ public class MoneyWordsCheck {
             }
             return null;
         });
+        ReformDials.run();
     }
 
     /**
@@ -826,7 +828,12 @@ public class MoneyWordsCheck {
 
     /** The Fit pill and the refusal under it on the same sector page, through a reform within its month. */
     static void fittingMoney() {
-        System.out.println("\n--- 7. a treasury-short fitting on Investors through a 100:1 currency reform ---");
+        System.out.println("\n--- 7. a treasury-short fitting on Investors through currency reform and reload ---");
+        for (int factor : new int[] {10, 100, 1000}) fittingMoney(factor);
+    }
+
+    static void fittingMoney(int factor) {
+        String reform = factor + ":1 ";
         Game g;
         BuildingsTemplate template;
         Game.BuildResult built;
@@ -862,16 +869,16 @@ public class MoneyWordsCheck {
                 affordableOnlyWithMoreCash && drive.knownAt(month, g.getResearch()), cash + " / " + quote);
         if (!affordableOnlyWithMoreCash) return;
 
-        double factor = 100;
         Formats fmt = Formats.INSTANCE;
         Currency own = g.getCurrency();
-        String quotedPrice = fmt.sum(quote, own);
-        String privatePrice = fmt.sum(privateEstimate, own);
+        String unitPrice = fmt.amount(quote, own);
+        String privatePrice = fmt.amount(privateEstimate, own);
         check("fixture: the city's fitting quote and the private verdict round to different prices",
-                !quotedPrice.equals(privatePrice), quotedPrice + " / " + privatePrice);
+                !unitPrice.equals(privatePrice), unitPrice + " / " + privatePrice);
         String pillHead = "Fit " + drive.getName() + " - ";
-        String oldPill = pillHead + quotedPrice;
-        String oldRefusal = "the treasury holds " + fmt.amount(cash, own) + " and the fitting costs " + fmt.amount(quote, own);
+        String oldPill = pillHead + unitPrice;
+        String oldRefusal = "the treasury holds " + fmt.amount(cash, own) + " and the fitting costs " + unitPrice;
+        double newCash = cash / factor, newQuote = quote / factor;
         KeptBench bench = new KeptBench(g);
         try {
             Currency.use(own);
@@ -887,34 +894,91 @@ public class MoneyWordsCheck {
             check("pressing Fit refused the order without taking cash or adding a fitting",
                     g.getCash() == cash && g.getFittings().view().size() == jobs);
             fit = fittingPill(bench, pillHead);
-            List<String> before = fit == null ? List.of() : KeptBench.wordsUnder(fit.getParent().getParent());
+            List<String> before = fittingWords(fit);
             check("before reform the pill and its treasury refusal both show the old unit",
                     before.contains(oldPill) && before.contains(oldRefusal), before.toString());
 
             boolean reformed = g.reformCurrencyForTest(factor);
-            check("fixture: the 100:1 reform keeps the same month and scales the nonzero treasury balance",
-                    reformed && g.getMonth() == month && Math.abs(g.getCash() - cash / factor) <= 1e-12);
+            check("fixture: the " + reform + "reform keeps the same month and scales the nonzero treasury balance",
+                    reformed && g.getMonth() == month && Math.abs(g.getCash() - newCash) <= 1e-12);
             Currency newUnit = g.getCurrency();
-            String newPill = pillHead + fmt.sum(quote / factor, newUnit);
-            String newRefusal = "the treasury holds " + fmt.amount(cash / factor, newUnit)
-                    + " and the fitting costs " + fmt.amount(quote / factor, newUnit);
+            String newPrice = fmt.amount(newQuote, newUnit);
+            String newPill = pillHead + newPrice;
+            String newRefusal = "the treasury holds " + fmt.amount(newCash, newUnit) + " and the fitting costs " + newPrice;
             check("fixture: the old and new pill and refusal strings differ",
                     !oldPill.equals(newPill) && !oldRefusal.equals(newRefusal));
+            check("fixture: the " + reform + "price differs from a rounded total and the balance displays above zero",
+                    !newPrice.equals(fmt.sum(newQuote, newUnit))
+                    && !fmt.amount(newCash, newUnit).equals(fmt.amount(0, newUnit)));
 
             Currency.use(newUnit);
             bench.sectorsOpen(template.getSector(), "Investors", false);
             bench.showSectors();
             fit = fittingPill(bench, pillHead);
-            List<String> after = fit == null ? List.of() : KeptBench.wordsUnder(fit.getParent().getParent());
-            check("after reform the same sector page shows the new Fit pill price", after.contains(newPill), after.toString());
-            check("after reform the refusal gives the treasury balance and fitting price in the new unit",
+            List<String> after = fittingWords(fit);
+            check("after " + reform + "reform the same sector page shows " + newPill, after.contains(newPill), after.toString());
+            check("after " + reform + "reform the refusal gives the treasury balance and fitting price in the new unit",
                     after.contains(newRefusal), after.toString());
             Set<String> shown = pageWords(bench);
             check("after reform the sector page has neither old-unit Fit string",
                     !shown.contains(oldPill) && !shown.contains(oldRefusal), after.toString());
+
+            Game back = new Game(g.getGameFiles());
+            GameFiles.Result saved;
+            System.setOut(QUIET);
+            try {
+                saved = g.saveGame(10);
+                if (saved.ok) back.loadGameSave(10);
+            } finally {
+                System.setOut(real);
+            }
+            boolean loaded = saved.ok && back.getLoadFailure() == null && back.getMonth() == month;
+            check("the " + reform + "city reloads from scratch slot 10 in the same month", loaded,
+                    saved.ok ? back.getLoadFailure() : saved.error);
+            if (!loaded) return;
+
+            Currency.use(back.getCurrency());
+            KeptBench loadedBench = new KeptBench(back);
+            try {
+                loadedBench.sectorsOpen(template.getSector(), "Investors", false);
+                loadedBench.showSectors();
+                Labeled loadedFit = fittingPill(loadedBench, pillHead);
+                List<String> words = fittingWords(loadedFit);
+                check("after " + reform + "reload the Fit pill shows " + newPill, words.contains(newPill), words.toString());
+                check("the refusal is absent on reload", !words.contains(newRefusal), words.toString());
+                if (loadedFit == null) return;
+
+                KeptBench.click(loadedFit.getParent());
+                loadedFit = fittingPill(loadedBench, pillHead);
+                words = fittingWords(loadedFit);
+                check("pressing Fit after " + reform + "reload shows " + newRefusal, words.contains(newRefusal), words.toString());
+                check("the reloaded refusal leaves cash and fittings intact",
+                        Math.abs(back.getCash() - newCash) <= 1e-12 && back.getFittings().view().size() == jobs);
+                if (loadedFit == null) return;
+
+                BuildingsTemplate loadedTemplate = back.getBuildingManager().getTemplateByName(template.getName());
+                double fullQuote = back.quoteFitting(loadedTemplate.getEquipment(drive.getId()));
+                check("the reloaded quote retains its full precision", Math.abs(fullQuote - newQuote) <= 1e-12,
+                        fullQuote + " / " + newQuote);
+                back.setCashForTest(fullQuote);
+                KeptBench.click(loadedFit.getParent());
+                check("the funded " + reform + "press debits the full quote and books one fitting in the same month",
+                        Math.abs(back.getCash()) <= 1e-12 && back.getMonth() == month
+                        && back.getFittings().view().size() == jobs + 1
+                        && back.getFittings().onSite(loadedTemplate.getId(), drive.getId()) == 1,
+                        "treasury " + back.getCash() + ", fittings " + back.getFittings().view().size());
+                check("after the funded press the refusal clears and no Fit pill offers a second booking",
+                        !pageWords(loadedBench).contains(newRefusal) && fittingPill(loadedBench, pillHead) == null);
+            } finally {
+                loadedBench.release();
+            }
         } finally {
             bench.release();
         }
+    }
+
+    static List<String> fittingWords(Labeled fit) {
+        return fit == null ? List.of() : KeptBench.wordsUnder(fit.getParent().getParent());
     }
 
     static Labeled fittingPill(KeptBench bench, String head) {

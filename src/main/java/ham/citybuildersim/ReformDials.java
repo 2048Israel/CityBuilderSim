@@ -1,0 +1,242 @@
+package ham.citybuildersim;
+
+import ham.citybuildersim.ResearchCatalog.Field;
+import ham.citybuildersim.ui.KeptBench;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.Slider;
+
+import java.io.OutputStream;
+import java.io.PrintStream;
+import java.util.List;
+import java.util.function.Supplier;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static ham.citybuildersim.MoneyWordsCheck.check;
+
+/** The paths a policy amount takes from a real step button to the proposed value in the new currency. */
+final class ReformDials {
+    private ReformDials() { }
+
+    private static final Field FIELD = Field.ENGINEERING;
+    private static final Pattern KRONA = Pattern.compile("([−-]?)([0-9][0-9,.]*)(?:[kMBT])? kr\\b");
+    private static final PrintStream QUIET = new PrintStream(OutputStream.nullOutputStream());
+
+    /** The peg, band centre and mint each advertise a one-percent step. */
+    private static final double EXCHANGE_STEP = .01;
+
+    private record Grid(double min, double max, double step) {
+        Grid dividedBy(double factor) { return new Grid(min / factor, max / factor, step / factor); }
+        double at(int steps) { return min + steps * step; }
+    }
+
+    private record Dial(String name, String key, KeptBench.Page page, Supplier<Slider> slider, Grid founding) { }
+
+    static void run() throws Exception {
+        System.out.println("\n--- 8. the money dials step in the new unit after currency reform ---");
+        MoneyWordsCheck.fx(() -> {
+            Currency was = Currency.writing();
+            try {
+                for (double factor : Denomination.FACTORS) checkReform(factor);
+            } finally {
+                Currency.use(was);
+            }
+            return null;
+        });
+    }
+
+    private static Game city() {
+        PrintStream out = System.out;
+        System.setOut(QUIET);
+        try {
+            Game game = new Game(GameFiles.scratch("moneywordscheck-dials"),
+                    Founding.defaults().withCurrency(MoneyWordsCheck.krona()));
+            game.run();
+            game.setCashForTest(Founding.WEALTHY_CASH);
+            for (String name : List.of("Bus Network", "University")) {
+                BuildingsTemplate template = game.getBuildingManager().getTemplateByName(name);
+                LandManager land = game.getLandManager();
+                land.setOwnedSqFt(land.getOwnedSqFt() + template.getLandSqFt());
+                if (game.buildStack(template, 1, true) != Game.BuildResult.SUCCESS) return null;
+            }
+            game.simulateMonths(1);
+            return game;
+        } finally {
+            System.setOut(out);
+        }
+    }
+
+    private static void checkReform(double factor) {
+        String when = (int) factor + ":1 ";
+        Game game = city();
+        check(when + "fixture: the bus network and university were built in a new scratch city", game != null);
+        if (game == null) return;
+        Currency.use(game.getCurrency());
+        KeptBench bench = new KeptBench(game);
+        TaxPolicy tax = game.getEconomyManager().getTaxPolicy();
+        LabourMarket labour = game.getLabourMarket();
+        ResearchView.Funding funding = ResearchView.funding(game, FIELD);
+        boolean hosted = funding.roomPosts() > 0 && funding.postCost() > 0;
+        check(when + "fixture: engineering has school room and a positive post cost", hosted, funding.toString());
+
+        Grid fuel = grid(0, tax.maxFuelDuty(), 100);
+        Grid student = grid(0, tax.maxGrantAmount(TaxPolicy.GrantBasis.FIXED), 100);
+        Grid wage = grid(labour.getMinSettable(), labour.getMaxSettable(), 200);
+        Grid fare = grid(0, tax.maxTransitFare(), 20);
+        Grid grant = grid(ResearchView.grantDial(funding));
+        Grid prize = grid(ResearchView.prizeDial(funding));
+        tax.setFuelDuty(fuel.at(2));
+        tax.setGrant(TaxPolicy.GrantBasis.FIXED, student.at(2));
+        game.setMinimumWage(wage.at(2));
+        tax.setTransitFare(fare.at(2));
+        game.getResearch().setGrant(FIELD, grant.at(2));
+        game.getResearch().setPrize(FIELD, prize.at(2));
+
+        ForeignAccounts exchange = game.getForeignAccounts();
+        // Keep one-percent moves visible even when the quote is divided by a thousand.
+        exchange.pinRate(20);
+        if (!exchange.hasRate(ForeignAccounts.GOLD)) {
+            double[] quotes = new double[ForeignAccounts.MONEYS];
+            for (int i = 0; i < quotes.length; i++) quotes[i] = exchange.getMoneyUsd(i);
+            quotes[ForeignAccounts.GOLD] = 1;
+            exchange.setMoneyRates(quotes);
+        }
+        game.setCurrencyRegime(ForeignAccounts.Regime.GOLD);
+        double foundingRate = exchange.getRate(), foundingMint = exchange.getMintPrice();
+        boolean reformed = game.reformCurrencyForTest(factor) && game.getDenomination().getUnit() == factor;
+        check(when + "fixture: the city reformed directly from the founding unit", reformed);
+        if (!reformed) return;
+
+        checkDial(bench, when, factor, policyDial(bench, "Fuel duty", "fuelDuty", "Taxes", "Fuel duty", "THE FUEL DUTY", fuel));
+        checkDial(bench, when, factor, policyDial(bench, "Fixed student grant", "grantAmount", "Promises", "Schools", "WHAT A STUDENT IS GRANTED", student));
+        checkDial(bench, when, factor, policyDial(bench, "Minimum wage", "floor", "Wages", "The floor", "THE MINIMUM WAGE", wage));
+        checkDial(bench, when, factor, new Dial("Transit fare", "fare", bench.infrastructureAt("Transit"), bench::slider, fare));
+        if (hosted) {
+            KeptBench.Page research = bench.policy("Research funding", "Research", "Research");
+            String grantKey = KeptBench.researchGrantKey(FIELD), prizeKey = KeptBench.researchPrizeKey(FIELD);
+            checkDial(bench, when, factor, new Dial("Research grant", grantKey, research, () -> bench.researchSlider(grantKey), grant));
+            checkDial(bench, when, factor, new Dial("Research prize", prizeKey, research, () -> bench.researchSlider(prizeKey), prize));
+        }
+        KeptBench.Page currency = bench.policy("The currency", "Money", "The currency");
+        checkExchange(bench, currency, when, "Mint price", "xr:mint", exchange.getMintPrice(), foundingMint / factor, " · revalue", " · devalue");
+        game.setCurrencyRegime(ForeignAccounts.Regime.PEG);
+        checkExchange(bench, currency, when, "Peg", "xr:peg", exchange.getPegPerAnchor(), foundingRate / factor, " · revalue", " · devalue");
+        game.setCurrencyRegime(ForeignAccounts.Regime.BAND);
+        checkExchange(bench, currency, when, "Band centre", "xr:centre", exchange.getBandCentre(), foundingRate / factor, "", "");
+    }
+
+    private static Grid grid(double min, double max, int steps) { return new Grid(min, max, (max - min) / steps); }
+    private static Grid grid(ResearchView.Dial dial) { return new Grid(dial.min(), dial.max(), dial.step()); }
+
+    private static Dial policyDial(KeptBench bench, String name, String key, String area, String page, String title, Grid grid) {
+        return new Dial(name, key, bench.policy(name, area, page), () -> {
+            for (Node card = bench.labelOf(title); card != null; card = card.getParent()) {
+                for (Node node : KeptBench.nodesUnder(card)) if (node instanceof Slider slider) return slider;
+            }
+            return null;
+        }, grid);
+    }
+
+    private static void fresh(KeptBench bench, KeptBench.Page page) {
+        bench.policyDrop();
+        bench.home(page);
+        bench.drawKept(page);
+    }
+
+    private static void checkDial(KeptBench bench, String when, double factor, Dial dial) {
+        String name = when + dial.name();
+        Grid grid = dial.founding().dividedBy(factor);
+        fresh(bench, dial.page());
+        Slider bar = dial.slider().get();
+        check(name + " has a slider", bar != null);
+        if (bar == null) return;
+        check(name + " range and step are in the new unit",
+                close(bar.getMin(), grid.min()) && close(bar.getMax(), grid.max())
+                        && close(bar.getBlockIncrement(), grid.step()) && close(bar.getMajorTickUnit(), grid.step()),
+                bar.getMin() + " to " + bar.getMax() + " by " + bar.getBlockIncrement()
+                        + " with ticks of " + bar.getMajorTickUnit() + ", expected " + grid);
+        check(name + " starts at the reformed amount and reads a positive step beside it", close(bar.getValue(), grid.at(2))
+                && positive(reading(bar)) && positiveStep(bar), reading(bar));
+        for (int direction : new int[] {1, -1}) {
+            fresh(bench, dial.page());
+            bar = dial.slider().get();
+            String glyph = direction > 0 ? "+" : "−";
+            Button step = button(bar, glyph);
+            boolean pressed = step != null && !step.isDisabled();
+            String before = reading(bar);
+            if (pressed) step.fire();
+            bench.drawKept(dial.page());
+            bar = dial.slider().get();
+            double staged = bench.policyStaged().getOrDefault(dial.key(), Double.NaN);
+            double expected = grid.at(2 + direction);
+            check(name + " " + glyph + " moves the slider and stages one step",
+                    pressed && bar != null && close(bar.getValue(), expected) && close(staged, expected), staged + ", expected " + expected);
+            check(name + " " + glyph + " reads the changed positive amount", positive(reading(bar)) && !reading(bar).equals(before), before + " → " + reading(bar));
+        }
+    }
+
+    private static Button button(Slider bar, String text) {
+        if (bar == null) return null;
+        for (Node node : bar.getParent().getChildrenUnmodifiable()) {
+            if (node instanceof Button button && text.equals(button.getText())) return button;
+        }
+        return null;
+    }
+
+    private static String reading(Slider bar) {
+        Label label = bar == null ? null : KeptBench.readingOf(bar);
+        return label == null ? "" : label.getText();
+    }
+
+    private static boolean positiveStep(Slider bar) {
+        String lead = "one step is ";
+        for (String words : KeptBench.wordsUnder(bar.getParent().getParent())) {
+            int at = words.indexOf(lead);
+            if (at >= 0) {
+                String step = words.substring(at + lead.length());
+                int end = step.indexOf('·');
+                return positive(end < 0 ? step : step.substring(0, end));
+            }
+        }
+        return false;
+    }
+
+    private static void checkExchange(KeptBench bench, KeptBench.Page page, String when, String name,
+                                      String key, double current, double expected, String down, String up) {
+        check(when + name + " starts at the reformed amount", expected > 0 && close(current, expected), current + ", expected " + expected);
+        for (int direction : new int[] {1, -1}) {
+            fresh(bench, page);
+            String chip = direction > 0 ? "+ 1%" + up : "− 1%" + down;
+            String before = exchangeReading(bench, chip);
+            boolean pressed = bench.pressChip(chip);
+            bench.drawKept(page);
+            String after = exchangeReading(bench, chip);
+            double wanted = expected * (1 + direction * EXCHANGE_STEP);
+            double staged = bench.policyStaged().getOrDefault(key, Double.NaN);
+            check(when + name + " " + chip + " stages one percent in the new unit",
+                    pressed && close(staged, wanted), staged + ", expected " + wanted);
+            check(when + name + " " + chip + " reads the changed positive amount",
+                    positive(before) && positive(after) && !before.equals(after), before + " → " + after);
+        }
+    }
+
+    private static String exchangeReading(KeptBench bench, String chip) {
+        Label label = bench.labelOf(chip);
+        if (label != null) for (String words : KeptBench.wordsUnder(label.getParent().getParent())) {
+            Matcher amount = KRONA.matcher(words);
+            if (amount.find()) return amount.group();
+        }
+        return "";
+    }
+
+    private static boolean positive(String words) {
+        Matcher amount = KRONA.matcher(words);
+        return amount.find() && amount.group(1).isEmpty() && amount.group(2).chars().anyMatch(c -> c >= '1' && c <= '9');
+    }
+
+    private static boolean close(double actual, double expected) {
+        return Double.isFinite(actual) && Math.abs(actual - expected) <= Math.abs(expected) * 1e-9;
+    }
+}
