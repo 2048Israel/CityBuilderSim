@@ -738,6 +738,13 @@ public class SaveSlotCheck {
                 GameFiles.Result sync = failure.write(city.prepareSaveForChecks(6, "7e sync"));
                 assertTrue("the synchronous native writer says it too: ok, not whole, and why", sync.ok && !sync.whole() && sync.historyError != null
                         && failure.attempts() == 2 && java.util.Arrays.equals(oldHistory6, Files.readAllBytes(files.historyFile(6))));
+                SaveHeader syncHeader = files.readHeader(6);
+                GameFiles.Result reportedSync = city.getLastSaveResult();
+                assertTrue("R18-6 the public synchronous Save reports this exact partial result beside its current named city",
+                        sync == reportedSync && syncHeader != null && "7e sync".equals(syncHeader.getSlotName())
+                                && syncHeader.getMonth() == city.getMonth() && reportedSync.historyError != null
+                                && reportedSync.outcome().endsWith(reportedSync.historyError)
+                                && reportedSync.message().contains("but its history could not be written: " + reportedSync.historyError));
             }
 
             Path autosaveFile = files.saveFile(GameFiles.AUTOSAVE_SLOT);

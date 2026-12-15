@@ -529,6 +529,11 @@ public class ReplayCheck {
         printed(city::saveForQuit);
         byte[] checkpoint15 = Files.readAllBytes(recording.monthFile(m0 + 15));
         byte[] master18 = Files.readAllBytes(recording.folder().resolve(Recording.HISTORY_FILE));
+        byte[] backup18 = Files.readAllBytes(recording.folder().resolve(Recording.HISTORY_FILE + ".bak"));
+        Path keptMaster18 = recording.folder().resolve(Recording.HISTORY_FILE + ".unreadable-history."
+                + GameFiles.fileHash(recording.folder().resolve(Recording.HISTORY_FILE)) + ".original");
+        Path keptBackup18 = recording.folder().resolve(Recording.HISTORY_FILE + ".unreadable-history."
+                + GameFiles.fileHash(recording.folder().resolve(Recording.HISTORY_FILE + ".bak")) + ".original");
         helper("R17-4 B13-18 are six uninterrupted audited recording turns with a complete B18 master and native Quit",
                 conserved && city.getLastSaveResult() != null && city.getLastSaveResult().whole()
                         && recording.lastMonth() == m0 + 18 && recording.history() != null
@@ -547,6 +552,10 @@ public class ReplayCheck {
                 city.getMonth() == m0 + 16 && r16Audited(city) && city.getLastSaveResult() != null
                         && city.getLastSaveResult().whole() && recording.lastMonth() == m0 + 16
                         && Arrays.equals(checkpoint15, Files.readAllBytes(recording.monthFile(m0 + 15))));
+        helper("R18-5 the actual C16 rewind preserves both complete displaced graph generations as exact originals",
+                Files.isRegularFile(keptMaster18) && Arrays.equals(master18, Files.readAllBytes(keptMaster18))
+                        && Files.isRegularFile(keptBackup18) && Arrays.equals(backup18, Files.readAllBytes(keptBackup18)));
+        HistorySave expected16 = city.getHistorySave().snapshot();
         Map<String, String> beforeReplay = hashes(recording.folder());
         ReplayCity replay = new ReplayCity(recording);
         boolean loaded = replay.loadWhole(m0 + 15) == null;
@@ -557,12 +566,85 @@ public class ReplayCheck {
                         && replay.graphHistory().getMonth().containsAll(List.of(m0 + 14, m0 + 15)));
         helper("R17-4 actual G population and output retain B14-15 independently of C16's branch proof",
                 loaded && graphLayerMatches(replay, expected15));
+        boolean loaded16 = replay.loadWhole(m0 + 16) == null;
+        Game loadedGame = replay.game();
+        helper("R18-4 the starting full C16 load has its own complete proven graph figures",
+                loaded16 && sameHistoryFigures(expected16, replay.historyAt(m0 + 16))
+                        && graphLayerMatches(replay, expected16));
+        try {
+            for (String mode : List.of("quick", "prepare", "prepared")) {
+                if (mode.equals("prepare")) replay.beginMove();
+                if (mode.equals("prepared")) helper("R18-4 both same-land maps are retained before prepared steps",
+                        replay.preparedMonths() == 2 && replay.preparedContexts() == 1);
+                for (int month : new int[] {m0 + 15, m0 + 16}) {
+                    HistorySave expected = month == m0 + 15 ? expected15 : expected16;
+                    boolean stepped = replay.stepQuick(month);
+                    helper("R18-4 " + mode + " step to " + month + " moves only the map, leaving the loaded model at C16",
+                            loaded16 && stepped && replay.game() == loadedGame && replay.game().getMonth() == m0 + 16
+                                    && replay.shown() == month && !replay.wholeMonth());
+                    HistorySave accepted = replay.historyAt(month);
+                    helper("R18-4 " + mode + " step to " + month + " reads the shown checkpoint's own prefix and branch proof",
+                            stepped && sameHistoryFigures(expected, accepted)
+                                    && java.util.Objects.equals(expected.getTimelineId(), accepted.getTimelineId())
+                                    && expected.getTimelineAncestors().equals(accepted.getTimelineAncestors()));
+                    helper("R18-4 " + mode + " step to " + month + " makes actual G population and output follow that shown branch",
+                            stepped && sameHistoryFigures(expected, replay.graphHistory()) && graphLayerMatches(replay, expected));
+                }
+            }
+        } finally { replay.endMove(); }
         boolean retainedMaster = false;
         for (Path candidate : SavedHistory.graphCandidates(recording.folder(), Recording.HISTORY_FILE))
             if (Files.isRegularFile(candidate)) retainedMaster |= Arrays.equals(master18, Files.readAllBytes(candidate));
         helper("R17-4 replay changes no source bytes, and B15 plus B18's complete master remain exact after C16",
                 retainedMaster && Arrays.equals(checkpoint15, Files.readAllBytes(recording.monthFile(m0 + 15)))
                         && beforeReplay.equals(hashes(recording.folder())) && sourceBytes.equals(hashes(original.folder())));
+        DataSave latest = new Gson().fromJson(recording.saveJsonOf(m0 + 16), DataSave.class);
+        String continuedOrigin = new Gson().toJson(latest.getHistoryOrigin());
+        Map<String, String> originals = r18Originals(files.getDirectory());
+        int advanced = 0;
+        for (int next = m0 + 17; next <= m0 + 18; next++) {
+            int prior = next - 1;
+            HistorySave prefix = city.getHistorySave().snapshot();
+            Map<Integer, byte[]> checkpoints = monthBytes(recording);
+            printed(() -> { city.loadGameSave(0); city.resumeGame(); });
+            helper("R18-5 latest native Resume starts at " + prior + " with the same complete accepted graphs",
+                    city.getLoadFailure() == null && city.getMonth() == prior && city.isRecording()
+                            && recording.lastMonth() == prior && sameHistoryFigures(prefix, city.getHistorySave()));
+            clockMonth(city); city.awaitSaves();
+            advanced++;
+            printed(city::saveForQuit);
+            DataSave checkpoint = new Gson().fromJson(recording.saveJsonOf(next), DataSave.class);
+            DataSave nativeSave = new Gson().fromJson(Files.readString(files.saveFile(0)), DataSave.class);
+            helper("R18-5 latest Resume advances one actual audited month to " + next + " and Quit writes it whole",
+                    city.getMonth() == next && r16Audited(city) && city.getLastSaveResult() != null
+                            && city.getLastSaveResult().whole() && recording.lastMonth() == next
+                            && recording.months().length == checkpoints.size() + 1
+                            && sameHistoryFigures(city.getHistorySave(), recording.history()));
+            helper("R18-5 pure continuation to " + next + " keeps the exact branch, ancestry and native history origin",
+                    java.util.Objects.equals(latest.getTimelineId(), checkpoint.getTimelineId())
+                            && latest.getTimelineAncestors().equals(checkpoint.getTimelineAncestors())
+                            && java.util.Objects.equals(latest.getTimelineId(), nativeSave.getTimelineId())
+                            && latest.getTimelineAncestors().equals(nativeSave.getTimelineAncestors())
+                            && continuedOrigin.equals(new Gson().toJson(checkpoint.getHistoryOrigin()))
+                            && continuedOrigin.equals(new Gson().toJson(nativeSave.getHistoryOrigin())));
+            boolean exact = true;
+            for (var old : checkpoints.entrySet())
+                exact &= Arrays.equals(old.getValue(), Files.readAllBytes(recording.monthFile(old.getKey())));
+            helper("R18-5 pure continuation to " + next + " changes no existing checkpoint and adds zero immutable archives",
+                    exact && originals.equals(r18Originals(files.getDirectory())));
+        }
+        helper("R18-5 continuation coverage reuses the actual C16 city for exactly two additional audited months",
+                advanced == 2 && city.getMonth() == m0 + 18 && sourceBytes.equals(hashes(original.folder())));
+    }
+
+    /** Only immutable full originals: bounded heads and rolling backups may change during ordinary continuation. */
+    private static Map<String, String> r18Originals(Path directory) throws Exception {
+        Map<String, String> originals = new TreeMap<>();
+        try (var paths = Files.walk(directory)) {
+            for (Path path : paths.filter(Files::isRegularFile).filter(p -> p.getFileName().toString().endsWith(".original")).toList())
+                originals.put(directory.relativize(path).toString(), Files.size(path) + ":" + GameFiles.fileHash(path));
+        }
+        return originals;
     }
 
     /** Origin preservation really fails in the OS; queued successors encounter a repaired target. */
