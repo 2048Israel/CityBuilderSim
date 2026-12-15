@@ -2652,7 +2652,7 @@ final class LandScreen {
                     Label row = Kept.label(name + "  ›");
                     row.setWrapText(true);
                     row.setStyle(Palette.words(Palette.SIZE_BODY, waitingTone()) + " -fx-cursor: hand;");
-                    String word = Formats.INSTANCE.read(ui.game.getLastInvestment(key));
+                    String word = ui.game.getLastInvestment(key);
                     Kept.tip(row, (word == null || word.isEmpty() ? "No word recorded" : word)
                             + "\nClick for its investors.", 250);
                     Sector sector = ui.game.getSectors().byKey(key);
@@ -2715,8 +2715,8 @@ final class LandScreen {
             double cash = g.getCash();
             return new Funding(
                     String.format("%s cost%s %s at today's rate", what, s, paid(g.landPriceLocal(ids), ids.size())),
-                    "the treasury holds " + money(cash),
-                    money(gap),
+                    "the treasury holds " + Formats.INSTANCE.reported(cash),
+                    Formats.INSTANCE.reported(gap),
                     Math.max(0, Math.min(cash, g.landPriceLocal(ids))), gap);
         }
         double gapUsd = g.landVaultGapUsd(ids);
@@ -3268,10 +3268,11 @@ final class LandScreen {
         String ground = chipped && !draftPicks.isEmpty() && !offerPicks.isEmpty()
                 ? LandMap.groundTitle(blocks) + ": " + LandMap.kindWords(dKm2, dDry, dFresh, dSea) + " · " + inToggle(dUsd) : null;
         double km2 = c.km2();
-        String price = one ? row.price() : vault ? usd(c.usd()) : money(c.local());
-        String other = (vault ? money(c.local()) + " at today's rate" : usd(c.usd()) + " listed")
+        String localPrice = paid(c.local(), parcels.size());
+        String price = one ? row.price() : vault ? usd(c.usd()) : localPrice;
+        String other = (vault ? localPrice + " at today's rate" : usd(c.usd()) + " listed")
                 + (c.drySqFt() > 0 ? " · " + dollars(c.usd() / c.drySqFt()) + "/m² dry" : "");
-        java.util.function.DoubleFunction<String> inMoney = v -> vault ? usd(v) : money(v);
+        java.util.function.DoubleFunction<String> inMoney = v -> vault ? usd(v) : Formats.INSTANCE.reported(v);
         String cash = (vault ? "vault " : "cash ") + inMoney.apply(c.before())
                 + (c.funding() ? " · short " + inMoney.apply(c.gap()) : " → " + inMoney.apply(c.after()));
         // The room the picks add is their dry ground less what lies on a landmass no port links (ET5): c.drySqFt() to the bit where none does,

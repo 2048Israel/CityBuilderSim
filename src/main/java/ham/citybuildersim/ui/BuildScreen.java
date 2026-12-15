@@ -1718,17 +1718,18 @@ public final class BuildScreen {
 
     /** How its sector weighs one: "its whole cost $268.6M, its ground and 2,538 lorries ($173.0M) with it · it would earn $1.2M a month on it, 0.45% a month · the money gate asks $1.5M". */
     static String weighedWords(BuildCard.Weighed w) {
-        StringBuilder s = new StringBuilder("its whole cost ").append(money(w.cost()));
+        Formats formats = Formats.INSTANCE;
+        StringBuilder s = new StringBuilder("its whole cost ").append(formats.reported(w.cost()));
         if (w.vans() > 0) {
             s.append(", its ground and ").append(formatter.format(Math.round(w.vans())))
-                    .append(Math.round(w.vans()) == 1 ? " lorry (" : " lorries (").append(money(w.fleet())).append(") with it");
+                    .append(Math.round(w.vans()) == 1 ? " lorry (" : " lorries (").append(formats.reported(w.fleet())).append(") with it");
         } else {
             s.append(", its ground with it");
         }
-        s.append(" · it would ").append(w.earns() >= 0 ? "earn " + money(w.earns()) : "lose " + money(-w.earns()))
-                .append(" a month on it");
+        s.append(" · it would ").append(w.earns() >= 0 ? "earn " : "lose ")
+                .append(formats.reported(Math.abs(w.earns()))).append(" a month on it");
         if (w.earns() > 0) s.append(String.format(", %.2f%% a month", 100 * w.score()));
-        if (w.hurdle() > 0) s.append(" · the money gate asks ").append(money(w.hurdle()));
+        if (w.hurdle() > 0) s.append(" · the money gate asks ").append(formats.reported(w.hurdle()));
         return s.toString();
     }
 
@@ -2987,8 +2988,8 @@ public final class BuildScreen {
             int ago = Math.max(0, month - e.month());
             String when = ago == 0 ? "This month" : ago == 1 ? "Last month" : ago + " months ago";
             w.add(when + ": " + formatter.format(e.count()) + " × " + e.building() + ", " + paid(e.cost(), e.count())
-                    + (e.landCost() > 0 ? " + " + money(e.landCost()) + " of land" : "")
-                    + (e.borrowed() > 0 ? " (" + money(e.borrowed()) + " borrowed)" : ""));
+                    + (e.landCost() > 0 ? " + " + Formats.INSTANCE.reported(e.landCost()) + " of land" : "")
+                    + (e.borrowed() > 0 ? " (" + Formats.INSTANCE.reported(e.borrowed()) + " borrowed)" : ""));
             w.add(e.why());
         }
         return w;

@@ -5094,12 +5094,13 @@ final class BankScreen {
 
         double fees = bank.feesPerBranch(), cost = bank.laterBranchCost();
         double scale = Math.max(Math.max(fees, cost), 1e-9) * 1.05;
+        String feesWords = Formats.INSTANCE.reported(fees), costWords = Formats.INSTANCE.reported(cost);
         VBox money = Kept.column(6,
-                line("a branch's fees this month " + mFull(fees)),
-                segmentBar(List.of(seg(Math.max(0, fees), Palette.MONEY, "a branch's fees\n" + mFull(fees))), scale,
+                line("a branch's fees this month " + feesWords),
+                segmentBar(List.of(seg(Math.max(0, fees), Palette.MONEY, "a branch's fees\n" + feesWords)), scale,
                         List.of(), 0, 10),
-                line("what a branch past the first cost last month " + mFull(cost)),
-                segmentBar(List.of(seg(Math.max(0, cost), Palette.MONEY_DARK, "a branch's cost\n" + mFull(cost))), scale,
+                line("what a branch past the first cost last month " + costWords),
+                segmentBar(List.of(seg(Math.max(0, cost), Palette.MONEY_DARK, "a branch's cost\n" + costWords)), scale,
                         List.of(), 0, 10),
                 muted(formatter.format(Math.round(bank.getCustomers())) + " customers pay its fee, at "
                         + standing + (standing == 1 ? " branch" : " branches")));
@@ -5110,14 +5111,14 @@ final class BankScreen {
         boolean customers = bank.customersForAnother(standing), cover = bank.feesWouldCoverAnother(standing);
         VBox answer = Kept.column(4,
                 question("Are there customers for another?", customers),
-                question("Would its share of the fees cover it? " + m(bank.feesPerBranchWithAnother(standing)) + " a branch",
+                question("Would its share of the fees cover it? " + Formats.INSTANCE.reported(bank.feesPerBranchWithAnother(standing)) + " a branch",
                         cover),
                 words(v.words(), Palette.SIZE_LABEL + 1, v.tone()),
                 question(bank.getUncoveredMonths() == 0 ? "Have its fees covered its branches? Yes, last month"
                         : String.format("Have its fees covered its branches? Not for %d month%s", bank.getUncoveredMonths(),
                         bank.getUncoveredMonths() == 1 ? "" : "s"), bank.getUncoveredMonths() == 0),
-                muted((branch != null ? "another costs " + m(ui.game.quoteBuild(branch, 1).total) + " · " : "")
-                        + "its owners put in " + m(bank.getPaidInPerBranch())));
+                muted((branch != null ? "another costs " + unitPrice(ui.game.quoteBuild(branch, 1).total) + " · " : "")
+                        + "its owners put in " + Formats.INSTANCE.reported(bank.getPaidInPerBranch())));
         HBox build = doorPill("Build a Commercial Bank", Icons.BUILD, Palette.BUILDING,
                 () -> ui.buildScreen.openOnBuilding(BuildAdvice.SHOPS, "Commercial Bank"));
         answer.getChildren().add(build);
@@ -5261,21 +5262,20 @@ final class BankScreen {
                 formatter.format(Math.round(bank.getCustomers()))));
         column.getChildren().add(statementLine("...a branch", formatter.format(Math.round(bank.customersPerBranch()))
                 + ", against the " + formatter.format(Math.round(Bank.CUSTOMERS_PER_BRANCH)) + " one serves"));
-        column.getChildren().add(statementLine("A branch's fees this month", moneyFull(bank.feesPerBranch())));
+        column.getChildren().add(statementLine("A branch's fees this month", Formats.INSTANCE.reported(bank.feesPerBranch())));
         column.getChildren().add(statementLine("...against what a branch past the first cost to run last month",
-                moneyFull(bank.laterBranchCost())));
+                Formats.INSTANCE.reported(bank.laterBranchCost())));
         if (branch != null) {
-            column.getChildren().add(statementLine("Another costs to build", moneyFull(ui.game.quoteBuild(branch, 1).total)));
+            column.getChildren().add(statementLine("Another costs to build", unitPrice(ui.game.quoteBuild(branch, 1).total)));
         }
-        column.getChildren().add(statementLine("...and its owners put in", moneyFull(bank.getPaidInPerBranch())));
+        column.getChildren().add(statementLine("...and its owners put in", Formats.INSTANCE.reported(bank.getPaidInPerBranch())));
         column.getChildren().add(subHead("Would another one pay?"));
         column.getChildren().add(statementLine("Are there customers for it?",
                 bank.customersForAnother(standing) ? "yes" : "no",
                 bank.customersForAnother(standing) ? Palette.GOOD : Palette.TEXT_MUTED));
         column.getChildren().add(statementLine("Would its share of the fees cover it?",
-                bank.feesWouldCoverAnother(standing)
-                        ? "yes - " + money(bank.feesPerBranchWithAnother(standing)) + " a branch"
-                        : "no - " + money(bank.feesPerBranchWithAnother(standing)) + " a branch",
+                (bank.feesWouldCoverAnother(standing) ? "yes - " : "no - ")
+                        + Formats.INSTANCE.reported(bank.feesPerBranchWithAnother(standing)) + " a branch",
                 bank.feesWouldCoverAnother(standing) ? Palette.GOOD : Palette.TEXT_MUTED));
         Verdict v = branchVerdict();
         column.getChildren().add(sentence(v.words(), v.tone()));

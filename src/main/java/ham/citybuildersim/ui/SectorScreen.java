@@ -1233,7 +1233,7 @@ final class SectorScreen {
         if (door != null) first.getChildren().add(door);
         VBox lines = Kept.column(4, first);
         if (si.owner() == ui.game.getSectors().retail()) {
-            String bank = Formats.INSTANCE.read(ui.game.getLastInvestment("Bank"));
+            String bank = ui.game.getLastInvestment("Bank");
             if (bank != null && !bank.isEmpty()) {
                 lines.getChildren().add(Kept.scope("bank", () -> {
                     BuildCard.WordKind bk = BuildCard.wordKind(bank);
@@ -5000,8 +5000,8 @@ final class SectorScreen {
         card.setMinHeight(56);
         if (si.word().isEmpty()) {
             // Kept (KP4): a note that comes and goes is a scope of its own.
-            card.getChildren().add(Kept.scope("no word", () -> caption("Every month each business decides whether to expand; the word is filed when a "
-                    + "month runs, and is not saved.", Palette.TEXT_MUTED)));
+            card.getChildren().add(Kept.scope("no word", () -> caption("The latest investment decision appears here after a month runs and is saved with the city.",
+                    Palette.TEXT_MUTED)));
         }
         return card;
     }
@@ -5136,7 +5136,7 @@ final class SectorScreen {
             String key = t.getId() + ":" + piece.getId();
             MoneyText refused = key.equals(fitRefusedKey) && fitRefusedMonth == month ? fitRefused : null;
             return Kept.scope("fit:" + piece.getId(), () -> {
-                HBox pill = doorPill("Fit " + piece.getName() + (Double.isFinite(cost) ? " - " + m(cost) : ""), Icons.BUILD, Palette.BUILDING, () -> {
+                HBox pill = doorPill("Fit " + piece.getName() + (Double.isFinite(cost) ? " - " + unitPrice(cost) : ""), Icons.BUILD, Palette.BUILDING, () -> {
                     MoneyText why = ui.game.fitForCityWords(t, piece.getId());
                     fitRefusedKey = why == null ? null : key;
                     fitRefused = why;

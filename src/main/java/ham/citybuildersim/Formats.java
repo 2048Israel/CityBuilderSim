@@ -187,7 +187,7 @@ public final class Formats {
     public String reported(double thousands) { return reported(thousands, Currency.writing()); }
 
     /** What this many of a thing cost, in thousands: one's is its price, several's a total. */
-    public String paid(double thousands, long n) { return n == 1 ? amount(thousands) : sum(thousands); }
+    public String paid(double thousands, long n) { return n == 1 ? amount(thousands) : reported(thousands); }
 
     /** A sum in the world's money: "US$12.1M", "−US$5.0M" (Currency.marked()). */
     public String usd(double thousands) { return usd(thousands, Currency.writing()); }
@@ -213,7 +213,7 @@ public final class Formats {
     }
 
     /** paid() in this money. */
-    public String paid(double thousands, long n, Currency own) { return n == 1 ? amount(thousands, own) : sum(thousands, own); }
+    public String paid(double thousands, long n, Currency own) { return n == 1 ? amount(thousands, own) : reported(thousands, own); }
 
     /** A price in the world's money as a city of this money writes it: "US$948,454". */
     public String usdPrice(double thousands, Currency own) {

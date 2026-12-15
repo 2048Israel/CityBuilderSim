@@ -730,8 +730,8 @@ public class MoneyWordsCheck {
         double proceeds = order.landCost();
         g.getDemolitionLog().record("Warehouse", 2, "Retail", g.getMonth(), proceeds);
         DemolitionLog.Entry demolition = g.getDemolitionLog().recent(g.getMonth()).getFirst();
-        String before = ham.citybuildersim.ui.Money.money(order.landCost());
-        String after = ham.citybuildersim.ui.Money.money(order.landCost() / factor);
+        String before = Formats.INSTANCE.amount(order.landCost());
+        String after = Formats.INSTANCE.amount(order.landCost() / factor);
         check("fixture: the two prices are distinct in the displayed units", !before.equals(after), before + " / " + after);
         KeptBench bench = new KeptBench(g);
         KeptBench.Page page = bench.build("Build", BuildAdvice.OVERVIEW, Map.of());

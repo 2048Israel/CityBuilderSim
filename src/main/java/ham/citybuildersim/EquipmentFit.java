@@ -402,7 +402,7 @@ public final class EquipmentFit {
                 "the %s on %s %s earns %s a month on %s at the city's prices, %.2f%% a month",
                 what.isEmpty() ? what : Character.toLowerCase(what.charAt(0)) + what.substring(1),
                 "AEIOUaeiou".indexOf(name.isEmpty() ? 'x' : name.charAt(0)) >= 0 ? "an" : "a", name,
-                w.tenthThousands(best.gain()), w.tenthThousands(best.cost()),
+                w.tenthThousands(best.gain()), w.price(best.cost()),
                 best.earningsOnCost() * 100)));
     }
 }

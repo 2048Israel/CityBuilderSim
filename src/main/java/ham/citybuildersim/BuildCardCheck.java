@@ -787,14 +787,14 @@ public class BuildCardCheck {
                     // ...a market card's: the city's own Strategic Reserve (0.7.85) has no investors.
                     if (!f.market()) continue;
                     BuildCard.Investors i = BuildCard.investors(g, f.template());
-                    words &= i.word().equals(Formats.INSTANCE.read(g.getLastInvestment(i.slot())))
+                    words &= i.word().equals(g.getLastInvestment(i.slot()))
                             && i.slot().equals(ham.citybuildersim.sectors.Retail.isStation(f.template()) ? Game.STATIONS_SLOT
                                     : f.template().isOwnedBySector() ? f.template().getSector() : "Bank");
                     if (!i.word().isEmpty()) said++;
                 }
             }
         }
-        assertTrue("every market card's word is Game.getLastInvestment(), its money as a page reads it (UX8), under its sector, the branch's under"
+        assertTrue("every market card shows the report from Game.getLastInvestment() under its sector, the branch's under"
                 + " \"Bank\" and a filling station's under the forecourts' own (0.7.83; " + said
                 + " of them with a word, the month after the load)", words && said > 0);
         assertTrue("...and the bank has a word of its own, filed under \"Bank\": "
@@ -1165,7 +1165,7 @@ public class BuildCardCheck {
             }
             List<BuildCard.Investors> weighed = BuildCard.sectorBuildings(g, s);
             weighsEach &= BuildCard.weighings == before + mine;
-            own &= si.word().equals(Formats.INSTANCE.read(g.getLastInvestment(s.key()))) && weighed.size() == mine
+            own &= si.word().equals(g.getLastInvestment(s.key())) && weighed.size() == mine
                     && si.landBlocked() == g.getLandBlockedSectors().contains(s.key());
             for (BuildCard.Investors i : weighed) own &= i.owner() == s;
             same &= saysWhatTheyWeigh(si, weighed);

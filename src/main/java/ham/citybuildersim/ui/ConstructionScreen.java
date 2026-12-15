@@ -967,7 +967,7 @@ final class ConstructionScreen {
             }
             if (handable) {
                 box.getChildren().add(Kept.scope("abroad numbers", () -> caption(String.format("abroad: %s, %s, %s interest saved",
-                        plusMoney(abroadCard.extra()), soonerWords(abroadCard.monthsSaved()), money(abroadCard.interestSaved())))));
+                        plusMoney(abroadCard.extra()), soonerWords(abroadCard.monthsSaved()), Formats.INSTANCE.reported(abroadCard.interestSaved())))));
             }
             if (abroad != null) {
                 box.getChildren().add(Kept.scope("crews", () -> caption(String.format("foreign crews: %,.0f of %,.0f points left at %,.0f a month, %s; paid %s",
@@ -1046,7 +1046,7 @@ final class ConstructionScreen {
                     // (after the docs pass: it spent the quote at a click).
                     Button again = action("Restart", Palette.TEXT_BODY, () -> confirmRestart(shell));
                     tip(again, String.format("Back on site for its remaining work at today's quote: %s - the work at today's "
-                            + "wages, the %,.0f units of material it still has to draw, and the tax.", money(restart.total),
+                            + "wages, the %,.0f units of material it still has to draw, and the tax.", Formats.INSTANCE.paid(restart.total, shell.buildings),
                             restart.materialsNeeded));
                     return again;
                 }));
@@ -1302,13 +1302,13 @@ final class ConstructionScreen {
         }
 
         if (b != null) {
-            out.add(effect("The owner is paid", money(b.compensation()),
+            out.add(effect("The owner is paid", Formats.INSTANCE.paid(b.compensation(), n),
                     payerLabel(g, b.sector()) + " keep their debts; the cash is theirs", Palette.TEXT_HEAD));
-            out.add(effect("   the building, at its value to them", money(b.buildingValue()),
+            out.add(effect("   the building, at its value to them", Formats.INSTANCE.reported(b.buildingValue()),
                     "its cost and its material at today's price", Palette.TEXT_LABEL));
-            out.add(effect("   its ground, at the land market's price", money(b.ground()),
+            out.add(effect("   its ground, at the land market's price", Formats.INSTANCE.reported(b.ground()),
                     LandManager.areaWords(q.landSqFt()), Palette.TEXT_LABEL));
-            out.add(effect("   their business loss", money(b.businessLoss()),
+            out.add(effect("   their business loss", Formats.INSTANCE.reported(b.businessLoss()),
                     String.format("%.1f%% of their operating profit, for the %s a replacement would take",
                             b.profitShare() * 100, monthsWait(b.replacementMonths())), Palette.TEXT_LABEL));
         }
@@ -1336,10 +1336,11 @@ final class ConstructionScreen {
         out.add(effect("Material back", String.format("%,.0f units", q.salvageUnits()),
                 q.salvageAffordable() + 1e-9 < q.salvageUnits()
                         ? String.format("%s; the builders could pay for %,.0f units today, %s", recovered,
-                                q.salvageAffordable(), money(q.salvageProceeds()))
-                        : recovered + "; the builders would pay " + money(q.salvageProceeds()) + " today, to the treasury",
+                                q.salvageAffordable(), Formats.INSTANCE.reported(q.salvageProceeds()))
+                        : recovered + "; the builders would pay " + Formats.INSTANCE.reported(q.salvageProceeds()) + " today, to the treasury",
                 Palette.TEXT_HEAD));
-        out.add(effect("Cost to clear the site", money(q.price().total),
+        String clearCost = pickShell ? unitPrice(q.price().total) : Formats.INSTANCE.paid(q.price().total, n);
+        out.add(effect("Cost to clear the site", clearCost,
                 String.format("%,.0f pts of work, 5%% of %s, with the builders' tax", q.points(),
                         pickShell ? "the work it holds" : "what it took to build"), Palette.WARN));
         out.add(effect("Takes", atTodaysQueue(q.months()),
@@ -1364,7 +1365,7 @@ final class ConstructionScreen {
             discard.setText("Discard");
             Kept.give(discard.onActionProperty(), e -> { pick = null; count = 1; draw(); });
             Label sure = caption(total > g.getCash()
-                    ? "The treasury is short of " + money(total - g.getCash()) + "."
+                    ? "The treasury is short of " + Formats.INSTANCE.reported(total - g.getCash()) + "."
                     : "Nothing happens until you press it.");
             // The words under the buttons, not beside them: the panel is no wider than the two buttons and the line together.
             HBox buttons = Kept.row(Palette.GAP, go, discard);
@@ -1461,12 +1462,12 @@ final class ConstructionScreen {
         Game.AbroadCard card = g.abroadPreview(key);
         if (!card.open()) { refused(card.why()); return; }
         List<String[]> lines = new ArrayList<>();
-        lines.add(new String[] { "Their price a point", money(card.pricePerPoint()) });
+        lines.add(new String[] { "Their price a point", unitPrice(card.pricePerPoint()) });
         lines.add(new String[] { "The extra, paid now", plusMoney(card.extra()) });
         lines.add(new String[] { "Finished in", wholeMonths(card.monthsAbroad()) });
         lines.add(new String[] { "At home", wholeMonths(card.monthsHome()) });
         lines.add(new String[] { "Months saved", Double.isFinite(card.monthsSaved()) ? wholeMonths(card.monthsSaved()) : "it never finishes at home" });
-        lines.add(new String[] { "Interest saved", money(card.interestSaved()) });
+        lines.add(new String[] { "Interest saved", Formats.INSTANCE.reported(card.interestSaved()) });
         ui.confirm(String.format("Hand %s to the foreign crews?", card.building()),
                 String.format("The foreign crews build the rest of this site at their own pace, %,.0f points a month. "
                         + "The site's other work stays with the city's crews. %sIt cannot be taken back.",
@@ -1482,7 +1483,7 @@ final class ConstructionScreen {
     private static String abroadTip(Game.AbroadCard card) {
         return String.format("The foreign crews build the rest of this site at their own pace, %,.0f points a month, and price, %s a point. "
                 + "The city pays %s over the home price, the builders' tax in it. %s. That saves %s of interest on its cost, at the city's long rate.",
-                card.pace(), money(card.pricePerPoint()), plusMoney(card.extra()), againstHome(card), money(card.interestSaved()));
+                card.pace(), unitPrice(card.pricePerPoint()), plusMoney(card.extra()), againstHome(card), Formats.INSTANCE.reported(card.interestSaved()));
     }
 
     /** The months abroad against the months at home, and the months saved (FC2b): "3 months against 10 months at home, 7 months sooner", or where home never finishes, that. */
@@ -1504,16 +1505,16 @@ final class ConstructionScreen {
         return Double.isFinite(monthsSaved) ? wholeMonths(monthsSaved) + " sooner" : "never done at home";
     }
 
-    /** A sum the city pays over, with its plus (thousands, as money() takes them): "+$1.2M", and "-$40K" when it is a saving. */
+    /** A sum the city pays over, with its plus (in thousands): "+$1.2M", and "-$40K" when it is a saving. */
     private static String plusMoney(double thousands) {
-        return (thousands > 0 ? "+" : "") + money(thousands);
+        return (thousands > 0 ? "+" : "") + Formats.INSTANCE.reported(thousands);
     }
 
     private void confirmDemolition(BuildingsTemplate t, long n, Game.DemolitionQuote q) {
         Game g = ui.game;
         List<String[]> lines = new ArrayList<>();
-        lines.add(new String[] { "Cost to clear", money(q.price().total) });
-        lines.add(new String[] { "Material back, at today's price", money(q.salvageProceeds()) });
+        lines.add(new String[] { "Cost to clear", Formats.INSTANCE.paid(q.price().total, n) });
+        lines.add(new String[] { "Material back, at today's price", Formats.INSTANCE.reported(q.salvageProceeds()) });
         lines.add(new String[] { "Ground freed", LandManager.areaWords(q.landSqFt()) });
         ui.confirm(String.format("Demolish %,d %s?", n, t.getName()),
                 "They close as the month starts. This cannot be undone.",
@@ -1528,12 +1529,12 @@ final class ConstructionScreen {
     private void confirmBuyOut(BuildingsTemplate t, long n, Game.BuyOutQuote q) {
         Game g = ui.game;
         List<String[]> lines = new ArrayList<>();
-        lines.add(new String[] { "To " + payerLabel(g, q.sector()), money(q.compensation()) });
-        lines.add(new String[] { "   building", money(q.buildingValue()) });
-        lines.add(new String[] { "   ground", money(q.ground()) });
-        lines.add(new String[] { "   business loss", money(q.businessLoss()) });
-        lines.add(new String[] { "Cost to clear", money(q.demolition().price().total) });
-        lines.add(new String[] { "Altogether", money(q.total()) });
+        lines.add(new String[] { "To " + payerLabel(g, q.sector()), Formats.INSTANCE.paid(q.compensation(), n) });
+        lines.add(new String[] { "   building", Formats.INSTANCE.reported(q.buildingValue()) });
+        lines.add(new String[] { "   ground", Formats.INSTANCE.reported(q.ground()) });
+        lines.add(new String[] { "   business loss", Formats.INSTANCE.reported(q.businessLoss()) });
+        lines.add(new String[] { "Cost to clear", Formats.INSTANCE.paid(q.demolition().price().total, n) });
+        lines.add(new String[] { "Altogether", Formats.INSTANCE.reported(q.total()) });
         ui.confirm(String.format("Buy out and demolish %,d %s?", n, t.getName()),
                 "A compulsory purchase at market value and the business loss, then the demolition. "
                 + "This cannot be undone.",
@@ -1550,11 +1551,11 @@ final class ConstructionScreen {
         Game.BuildQuote q = g.quoteRestart(shell);
         if (q == null) return;
         List<String[]> lines = new ArrayList<>();
-        lines.add(new String[] { "Today's quote", money(q.total) });
-        lines.add(new String[] { "   the work left, at today's wages", money(q.sticker) });
-        lines.add(new String[] { "   its material, at today's price", money(q.boughtInCost())
+        lines.add(new String[] { "Today's quote", Formats.INSTANCE.paid(q.total, shell.buildings) });
+        lines.add(new String[] { "   the work left, at today's wages", Formats.INSTANCE.reported(q.sticker) });
+        lines.add(new String[] { "   its material, at today's price", Formats.INSTANCE.reported(q.boughtInCost())
                 + (q.materialsInStock > 0 ? String.format(" (+%,.0f units from the yard)", q.materialsInStock) : "") });
-        lines.add(new String[] { "   the builders' sales tax", money(q.salesTax) });
+        lines.add(new String[] { "   the builders' sales tax", Formats.INSTANCE.reported(q.salesTax) });
         lines.add(new String[] { "Takes", atTodaysQueue(q.months) });
         ui.confirm(String.format("Restart %,d %s?", shell.buildings, shell.building),
                 "Back on site for its remaining work at today's quote, paid now as any order is.",
@@ -1569,8 +1570,8 @@ final class ConstructionScreen {
         Game.DemolitionQuote q = g.quoteShellDemolition(shell);
         if (q == null) return;
         List<String[]> lines = new ArrayList<>();
-        lines.add(new String[] { "Cost to clear", money(q.price().total) });
-        lines.add(new String[] { "Material back, at today's price", money(q.salvageProceeds()) });
+        lines.add(new String[] { "Cost to clear", unitPrice(q.price().total) });
+        lines.add(new String[] { "Material back, at today's price", Formats.INSTANCE.reported(q.salvageProceeds()) });
         lines.add(new String[] { "Ground freed", LandManager.areaWords(q.landSqFt()) });
         ui.confirm(String.format("Demolish the shell of %,d %s?", shell.buildings, shell.building),
                 "Its work is lost; its material and its ground come back when the demolition is done.",
