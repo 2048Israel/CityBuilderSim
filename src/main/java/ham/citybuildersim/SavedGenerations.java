@@ -334,7 +334,7 @@ final class SavedGenerations {
                 if (!OptionalReads.absent(ledger) && Files.size(ledger) > MAX_HEAD_BYTES)
                     throw new IOException("The saved timeline head is too large.");
                 Generation recovered = recoverFile(ledger, null);
-                preservePendingHead(ledger);
+                preservePendingHead(ledger, recovered);
                 return recovered;
             });
         }
@@ -384,7 +384,7 @@ final class SavedGenerations {
     }
 
     /** Keep the old interrupted witness before reusing the mutable target ledger; never copy full history here. */
-    private void preservePendingHead(Path ledger) throws IOException {
+    private void preservePendingHead(Path ledger, Generation recovered) throws IOException {
         if (OptionalReads.absent(ledger)) return;
         if (Files.size(ledger) > MAX_HEAD_BYTES) throw new IOException("The saved timeline head is too large.");
         byte[] bytes;
@@ -395,6 +395,15 @@ final class SavedGenerations {
         if (previous.pending() == null) return;
         String hash = GameFiles.byteHash(bytes);
         if (!hash.equals(GameFiles.fileHash(ledger))) throw new IOException("The saved timeline head changed while reading.");
+        Pending pending = previous.pending();
+        String actual = hashAt(SavePaths.relative(authority, pending.target()));
+        if (Objects.equals(actual, pending.newHash()) && pending.after() != null && pending.after().equals(recovered)) {
+            // The exact after-city witness already landed. This drops no history binding:
+            // Publication.prepare still verifies/preserves the independent PendingHistories proof before the next swap.
+            return;
+        }
+        if (!Objects.equals(actual, pending.oldHash()))
+            throw new IOException("The interrupted timeline witness changed before conservation.");
         Path kept = SavePaths.within(authority, ledger.resolveSibling(ledger.getFileName() + ".pending." + hash + ".original"));
         if (OptionalReads.absent(kept)) {
             Path tmp = SavePaths.within(authority, kept.resolveSibling(kept.getFileName() + ".tmp"));

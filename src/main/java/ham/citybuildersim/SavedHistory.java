@@ -351,7 +351,7 @@ final class SavedHistory {
             if (month == null) { result.ordered = false; continue; }
             result.months.add(month); result.widths.add(history.monthsIn(i)); result.lastMonth = month;
         }
-        if (history.getTradeByPartner() != null) for (var table : history.getTradeByPartner())
+        if (history.getTradeByPartner() != null) for (PartnerTrade.Table table : history.getTradeByPartner())
             if (table != null && (result.latestYear == null || table.year() > result.latestYear)) result.latestYear = table.year();
         result.finish();
         return result;
@@ -371,20 +371,20 @@ final class SavedHistory {
         var ancestry = history.get("timelineAncestors");
         if (ancestry != null && ancestry.isJsonObject()) {
             var bounded = new java.util.TreeMap<String, Integer>();
-            ancestry.getAsJsonObject().entrySet().forEach(e -> bounded.put(e.getKey(), e.getValue().getAsInt()));
+            ancestry.getAsJsonObject().entrySet().forEach((java.util.Map.Entry<String, com.google.gson.JsonElement> e) -> bounded.put(e.getKey(), e.getValue().getAsInt()));
             result.timelineAncestors = java.util.Collections.unmodifiableMap(bounded);
         }
         var axis = history.get("month");
         result.axis = axis != null && !axis.isJsonNull() && axis.isJsonArray();
-        if (result.axis) for (var month : axis.getAsJsonArray()) {
+        if (result.axis) for (com.google.gson.JsonElement month : axis.getAsJsonArray()) {
             if (month.isJsonNull()) { result.ordered = false; continue; }
             result.lastMonth = month.getAsBigDecimal().intValueExact(); result.months.add(result.lastMonth);
         }
         var folded = history.get("foldedMonths");
-        if (folded != null && !folded.isJsonNull()) for (var width : folded.getAsJsonArray())
+        if (folded != null && !folded.isJsonNull()) for (com.google.gson.JsonElement width : folded.getAsJsonArray())
             result.widths.add(width.isJsonNull() ? 0 : width.getAsBigDecimal().intValueExact());
         var tables = history.get("tradeByPartner");
-        if (tables != null && !tables.isJsonNull()) for (var table : tables.getAsJsonArray()) {
+        if (tables != null && !tables.isJsonNull()) for (com.google.gson.JsonElement table : tables.getAsJsonArray()) {
             if (table.isJsonNull()) continue;
             var year = table.getAsJsonObject().get("year");
             if (year != null && !year.isJsonNull()) {

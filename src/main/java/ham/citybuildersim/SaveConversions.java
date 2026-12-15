@@ -330,7 +330,7 @@ public final class SaveConversions {
         boolean legacy = sourceMetadata != null && data.getCityId() == null && data.getSavePairToken() == null
                 && sourceMetadata.cityId == null && sourceMetadata.pairToken == null
                 && sourceMetadata.endsAt(data.getMonth()) && !sourceMetadata.aheadOf(data.getMonth())
-                && !data.hasRecordedSaveFailure(files.saveFile(slot), slot);
+                && !data.hasRecordedSaveFailure(source.path(), slot);
         if (legacy) {
             // A complete clean pair is the only legacy adoption boundary. Standalone files never inherit this identity.
             try {

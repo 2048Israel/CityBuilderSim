@@ -73,9 +73,11 @@ final class SavedTimeline {
         Object writer() { return writer; }
         void authority(Path root, Path recording) {
             if (projection != null) throw new IllegalStateException("The write session has already begun.");
-            authority = SavedGenerations.canonical(root);
-            recordingSource = recording == null ? null : SavePaths.canonical(recording);
+            authority = requiredAuthority(root);
+            recordingSource = recording == null ? null : OptionalReads.read("recording namespace", recording,
+                    () -> SavePaths.canonical(recording)).value();
         }
+        private Path requiredAuthority(Path root) { return SavedGenerations.canonical(root); }
         Origin sourceOrigin() { return source.get().origin(); }
         private String sourceHash() { Origin accepted = sourceOrigin(); return accepted == null ? null : accepted.sourceHash; }
         boolean needsOrigin() { return !archiveReady; }
@@ -94,9 +96,13 @@ final class SavedTimeline {
             Projection active = projection;
             Context branch = active == null ? initial : active.city();
             SavedGenerations.Generation current = heads.current(branch, active == null ? loaded : null, recording(heads.authority()));
-            if (current == null && authority != null)
-                current = new SavedGenerations(authority, true).current(branch, active == null ? loaded : null,
-                        recordingSource != null ? recordingSource : recording(authority));
+            if (current == null && authority != null) {
+                Context sourceBranch = branch;
+                Loaded accepted = active == null ? loaded : null;
+                current = OptionalReads.read("saved source generation", authority, () ->
+                        new SavedGenerations(authority, true).current(sourceBranch, accepted,
+                                recordingSource != null ? recordingSource : recording(authority))).value();
+            }
             resolvedHead = current;
             if (active == null) {
                 source.updateAndGet(prior -> prior.frozen() ? prior : new Source(prior.origin(), true));
@@ -122,11 +128,14 @@ final class SavedTimeline {
         SavedGenerations.Publication nativeSnapshot(Ticket ticket, DataSave city, HistorySave history,
                                                    SavedGenerations heads, int slot) throws IOException {
             Projection active = activate(ticket, heads, false);
-            GameFiles destination = new GameFiles(heads.authority(), heads.authority().resolve("no-legacy"));
+            Context writtenBranch = active.city();
             if (ticket.ordinal() >= active.publishedOrdinal()
                     && (active.publishedOrdinal() > 0 || same(initial.cityId(), initial.timelineId(), initial.pairToken(),
                             active.city().cityId(), active.city().timelineId(), active.city().pairToken()))
-                    && SavedHistory.shorterAtDestination(destination.historyFile(slot), ofBranch(history, active.city()))) {
+                    && Boolean.TRUE.equals(OptionalReads.read("destination saved graphs", heads.authority(), () -> {
+                        GameFiles destination = new GameFiles(heads.authority(), heads.authority().resolve("no-legacy"));
+                        return SavedHistory.shorterAtDestination(destination.historyFile(slot), ofBranch(history, writtenBranch));
+                    }).value())) {
                 Context branch = child(active.city(), city.getMonth());
                 active = new Projection(branch, null, active.publishedOrdinal(), active.shared(), null, true, heads.authority());
                 projection = active;

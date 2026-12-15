@@ -785,7 +785,7 @@ public final class GameFiles {
         try (SavedBackups.Plan plan = new SavedBackups.Plan(this, slot, incoming)) {
             nativeBackups.set(plan);
             try { return action.get(); } finally { nativeBackups.remove(); }
-        } catch (IOException | RuntimeException failure) { return Result.failed(saveFile(slot), failure); }
+        } catch (IOException | RuntimeException failure) { return Result.failed(requiredCityTarget(slot), failure); }
     }
 
     Result installNativeHistory(int slot, SavedGenerations.StagedHistory staged) {
@@ -1333,6 +1333,7 @@ public final class GameFiles {
 
             if (publication != null) publication.prepare(file, tmp, cityHash);
         } catch (IOException | RuntimeException failure) {
+            SaveConversions.rethrowResourceFailure(failure);
             deleteQuietly(tmp);
             return Result.refused(file, Result.failed(file, failure).error);
         }

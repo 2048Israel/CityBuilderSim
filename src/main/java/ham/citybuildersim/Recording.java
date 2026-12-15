@@ -535,7 +535,7 @@ public final class Recording {
         DataSave owned = snapshot.snapshot();
         return new SaveWriter.Task() {
             @Override public Path target() {
-                return SavePaths.canonical(folder.resolve(MONTH_PREFIX + String.format(Locale.ROOT, "%07d", month) + MONTH_SUFFIX));
+                return requiredMonthTarget(folder, month);
             }
 
             @Override public GameFiles.Result write() {
@@ -641,7 +641,7 @@ public final class Recording {
         HistorySave owned = snapshot.snapshot();
         return new SaveWriter.Task() {
             @Override public Path target() {
-                return SavePaths.canonical(folder.resolve(HISTORY_FILE));
+                return requiredHistoryTarget(folder);
             }
 
             @Override public GameFiles.Result write() {
@@ -685,6 +685,15 @@ public final class Recording {
                 }
             }
         };
+    }
+
+    /** Recording tasks resolve these required output identities before joining the writer queue. */
+    private static Path requiredMonthTarget(Path folder, int month) {
+        return SavePaths.canonical(folder.resolve(MONTH_PREFIX + String.format(Locale.ROOT, "%07d", month) + MONTH_SUFFIX));
+    }
+
+    private static Path requiredHistoryTarget(Path folder) {
+        return SavePaths.canonical(folder.resolve(HISTORY_FILE));
     }
 
     private static boolean monthAtOrAfter(Path entry, int month) {

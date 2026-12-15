@@ -137,6 +137,7 @@ public final class SaveCompatibilityCheck {
         Path target = files.saveFile(10);
         Files.createDirectories(target.getParent());
         for (boolean wrapped : new boolean[] {false, true}) {
+            boolean[] checks = quiet(() -> {
             SaveWriter writer = new SaveWriter();
             OutOfMemoryError resource = new OutOfMemoryError("R19 raw writer resource exhaustion");
             AtomicReference<GameFiles.Result> result = new AtomicReference<>();
@@ -156,10 +157,9 @@ public final class SaveCompatibilityCheck {
             boolean reported = finished.await(10, TimeUnit.SECONDS);
             writer.awaitIdle();
             GameFiles.Result outcome = result.get();
-            check("R19 writer " + (wrapped ? "wrapped" : "raw") + " OOME produces exactly one failed result before idle",
-                    reported && callbacks.get() == 1 && writer.writes() == 1 && outcome != null && !outcome.ok
+            boolean initial = reported && callbacks.get() == 1 && writer.writes() == 1 && outcome != null && !outcome.ok
                             && target.equals(outcome.file) && outcome.error.contains("resource exhaustion")
-                            && outcome.historyError == null && outcome.optionalIssues.isEmpty());
+                            && outcome.historyError == null && outcome.optionalIssues.isEmpty();
             AtomicLong sentinelCallbacks = new AtomicLong();
             CountDownLatch sentinel = new CountDownLatch(1);
             writer.submit(new SaveWriter.Task() {
@@ -171,9 +171,11 @@ public final class SaveCompatibilityCheck {
             });
             boolean continued = sentinel.await(10, TimeUnit.SECONDS);
             writer.awaitIdle();
-            check("R19 writer continues after " + (wrapped ? "wrapped" : "raw") + " OOME with one successful sentinel callback",
-                    continued && sentinelCallbacks.get() == 1 && callbacks.get() == 1 && writer.writes() == 2
-                            && Files.notExists(target));
+            return new boolean[] { initial, continued && sentinelCallbacks.get() == 1 && callbacks.get() == 1 && writer.writes() == 2
+                            && Files.notExists(target) };
+            });
+            check("R19 writer " + (wrapped ? "wrapped" : "raw") + " OOME produces exactly one failed result before idle", checks[0]);
+            check("R19 writer continues after " + (wrapped ? "wrapped" : "raw") + " OOME with one successful sentinel callback", checks[1]);
         }
     }
 
@@ -3010,7 +3012,8 @@ public final class SaveCompatibilityCheck {
         check("R17-pending-restore Quit conserves every old uncertain head byte in an immutable hash archive and commits an exact new city witness; both source namespaces remain byte-exact",
                 r17ConservedHeads(oldHeads) && committedWitness && sourceBefore.equals(ReplayCheck.hashes(source.getDirectory()))
                         && pubBefore.equals(ReplayCheck.hashes(pubSource.getDirectory())));
-        r19PendingMetadataCopyFailure(source, local19);
+        r19PendingMetadataCopyFailure(source, local19, true);
+        r19PendingMetadataCopyFailure(source, local19, false);
     }
 
     private static boolean r17ExactHeads(Map<Path, String> expected) throws IOException {
@@ -3029,8 +3032,9 @@ public final class SaveCompatibilityCheck {
     }
 
     /** An actual directory obstruction refuses the optional metadata copy, not the independent native pair. */
-    private static void r19PendingMetadataCopyFailure(GameFiles source, SaveWriter.Job early) throws Exception {
-        GameFiles files = GameFiles.scratch("SAVE1-R19-pending-metadata-copy-failure");
+    private static void r19PendingMetadataCopyFailure(GameFiles source, SaveWriter.Job early, boolean restored) throws Exception {
+        String label = restored ? "restored-before" : "resolved-after";
+        GameFiles files = GameFiles.scratch("SAVE1-R19-pending-metadata-" + label);
         Map<String, String> sourceBefore = ReplayCheck.hashes(source.getDirectory());
         try (var paths = Files.walk(source.savesDirectory())) {
             for (Path member : paths.toList()) {
@@ -3048,16 +3052,28 @@ public final class SaveCompatibilityCheck {
             Files.createDirectory(kept);
             Path marker = kept.resolve("keep"); Files.writeString(marker, "the old pending metadata cannot be copied here"); blockers.add(marker);
         }
-        Files.copy(backupOf(files.saveFile(0)), files.saveFile(0), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        Files.copy(backupOf(files.mapFile(0)), files.mapFile(0), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        check("R19 pending metadata copy fixture has an actual old pending ledger and nonempty archive obstruction",
-                !heads.isEmpty() && pending && !blockers.isEmpty());
+        if (restored) {
+            Files.copy(backupOf(files.saveFile(0)), files.saveFile(0), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(backupOf(files.mapFile(0)), files.mapFile(0), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
+        boolean exactSelection = true;
+        for (Path head : heads.keySet()) {
+            JsonObject publication = object(Files.readAllBytes(head)).getAsJsonObject("pending");
+            Path target = files.getDirectory().resolve(publication.get("target").getAsString());
+            exactSelection &= fileHash(target).equals(publication.get(restored ? "oldHash" : "newHash").getAsString());
+        }
+        check("R19 " + label + " pending metadata fixture has its exact physical city hash and a nonempty archive obstruction",
+                !heads.isEmpty() && pending && !blockers.isEmpty() && exactSelection);
         GameFiles.Result result = quiet(() -> r17IndependentPair(files, 0, early).write());
         boolean markersKept = true;
         for (Path marker : blockers) markersKept &= Files.readString(marker).equals("the old pending metadata cannot be copied here");
-        check("R19 unavailable optional pending metadata copy leaves every old head byte and obstruction unchanged while the exact current city/history pair publishes",
-                result.whole() && savedPairTokenMatches(files, 0) && r17ExactHeads(heads) && markersKept
-                        && result.optionalIssues.stream().anyMatch(issue -> issue.purpose().equals("saved timeline head"))
+        DataSave written = new com.google.gson.Gson().fromJson(Files.readString(files.saveFile(0)), DataSave.class);
+        boolean committed = new SavedGenerations(files.getDirectory(), true).committed(
+                new SavedTimeline.Loaded(SavedTimeline.context(written), fileHash(files.saveFile(0))));
+        boolean unavailable = result.optionalIssues.stream().anyMatch(issue -> issue.purpose().equals("saved timeline head"));
+        check("R19 " + label + " pending metadata preserves its obstruction and publishes the exact current pair with the required conservation decision",
+                result.whole() && savedPairTokenMatches(files, 0) && markersKept
+                        && (restored ? r17ExactHeads(heads) && unavailable : !r17ExactHeads(heads) && committed && !unavailable)
                         && historyDigest(early.history()).equals(historyDigest(new com.google.gson.Gson().fromJson(Files.readString(files.historyFile(0)), HistorySave.class)))
                         && sourceBefore.equals(ReplayCheck.hashes(source.getDirectory())));
     }
@@ -3295,7 +3311,7 @@ public final class SaveCompatibilityCheck {
                 boolean unavailable = false;
                 try { TempDirs.create("SAVE1-R18-this-real-creation-must-fail"); }
                 catch (IOException expectedFailure) { unavailable = true; }
-                check("R18-1 actual TempDirs creation fails with an OS IOException before the protected city load", unavailable);
+                check("R18-1 actual TempDirs creation is refused by the OS before the protected city load", unavailable);
                 quiet(() -> { blocked.loadGameSave(10); blocked.resumeGame(); return null; });
                 check("R18-1 optional graph-pin temp failure still loads every exact A19 city figure from the OS read-only source",
                         blocked.getLoadFailure() == null && expected.equals(r18CityFigures(blocked))
@@ -4362,6 +4378,10 @@ public final class SaveCompatibilityCheck {
         JsonObject oldSave = object(save), oldHistory = object(history);
         oldSave.remove("savePairToken"); oldHistory.remove("savePairToken");
         oldSave.remove("historyOrigin");
+        // This legacy shape predates pair and branch proof; a retained modern ancestor would legitimately prove a prefix.
+        for (JsonObject old : List.of(oldSave, oldHistory)) {
+            old.remove("timelineId"); old.remove("timelineAncestors");
+        }
         if (!ownerPresent) {
             for (JsonObject old : List.of(oldSave, oldHistory))
                 for (String field : List.of("cityId", "timelineId", "timelineAncestors", "historyOrigin")) old.remove(field);
@@ -4369,6 +4389,10 @@ public final class SaveCompatibilityCheck {
             if (oldSave.has("notices")) for (var entry : oldSave.getAsJsonArray("notices"))
                 entry.getAsJsonObject().remove("saveContext");
         }
+        check("legacy tokenless " + label + (ownerPresent ? " same-ID" : " unmarked") + " premise has no pair token, timeline or ancestor proof",
+                List.of(oldSave, oldHistory).stream().allMatch(old -> !old.has("savePairToken") && !old.has("timelineId") && !old.has("timelineAncestors"))
+                        && (ownerPresent ? oldSave.has("cityId") && oldSave.get("cityId").equals(oldHistory.get("cityId"))
+                                : !oldSave.has("cityId") && !oldHistory.has("cityId")));
         byte[] cityBytes = bytes(oldSave), historyBytes = bytes(oldHistory);
         Files.write(files.saveFile(0), cityBytes); Files.write(files.historyFile(0), historyBytes); Files.write(files.mapFile(0), map);
         Game loaded = new Game(files);

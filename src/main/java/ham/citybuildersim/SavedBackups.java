@@ -259,7 +259,7 @@ final class SavedBackups {
         }
 
         void install() throws IOException {
-            if (installed || state == null || OptionalReads.frozen(files.saveFile(slot))) return;
+            if (installed || state == null) return;
             installed = SavedBackups.optionalInstall(files, slot, state, true);
         }
 

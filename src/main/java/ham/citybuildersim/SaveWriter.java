@@ -124,6 +124,16 @@ public final class SaveWriter {
             return files.saveFile(slot);
         }
 
+        private record OutputPaths(Path city, Path history, Path map) { }
+
+        /** These paths name the required current outputs, rather than optional graph candidates. */
+        private OutputPaths requiredOutputs() throws java.io.IOException {
+            Path city = SavePaths.within(files.getDirectory(), target());
+            Path history = SavePaths.within(files.getDirectory(), files.historyFile(slot));
+            Path map = SavePaths.within(files.getDirectory(), files.mapFile(slot));
+            return new OutputPaths(city, history, map);
+        }
+
         /**
          * Writes all three files and returns the save's outcome with the history's beside it (UP6, LB3-S): a history that could
          * not be written is printed and carried in the result's historyError, so a new save beside an old history is never told
@@ -133,12 +143,11 @@ public final class SaveWriter {
         public GameFiles.Result write() {
             Path requestedTarget = null;
             final Path resolvedTarget;
+            final OutputPaths outputs;
             try {
                 requestedTarget = files.requestedSaveFile(slot);
-                resolvedTarget = target();
-                SavePaths.within(files.getDirectory(), resolvedTarget);
-                SavePaths.within(files.getDirectory(), files.historyFile(slot));
-                SavePaths.within(files.getDirectory(), files.mapFile(slot));
+                outputs = requiredOutputs();
+                resolvedTarget = outputs.city();
             } catch (java.io.IOException | RuntimeException failure) {
                 return GameFiles.Result.refused(requestedTarget, failure.getMessage());
             }
@@ -174,16 +183,16 @@ public final class SaveWriter {
                                 stage("afterCity");
 
                                 if (map != null && result.ok) {
-                                    GameFiles.Result mapResult = files.write(files.mapFile(slot), map);
+                                    GameFiles.Result mapResult = files.write(outputs.map(), map);
                                     if (!mapResult.ok) System.out.println(mapResult.message());
                                 }
                                 stage("afterMap");
 
                                 GameFiles.Result historyResult = ready != null ? files.installNativeHistory(slot, ready)
-                                        : GameFiles.Result.failed(files.historyFile(slot), historyProblem);
+                                        : GameFiles.Result.failed(outputs.history(), historyProblem);
                                 if (!historyResult.ok) System.out.println(historyResult.message());
                                 if (result.ok || historyResult.ok) {
-                                    try { prepared.settle(files.historyFile(slot)); }
+                                    try { prepared.settle(outputs.history()); }
                                     catch (java.io.IOException | RuntimeException cleanup) {
                                         System.out.println("The native history proof remains for recovery: " + cleanup);
                                     }
@@ -259,7 +268,7 @@ public final class SaveWriter {
         Path target;
         try {
             if (job instanceof Job nativeJob) label = nativeJob.files.requestedSaveFile(nativeJob.slot);
-            target = SavePaths.canonical(job.target());
+            target = requiredTarget(job);
         }
         catch (Throwable failure) {
             report(done, GameFiles.Result.refused(label, GameFiles.Result.failed(label, failure).error));
@@ -270,6 +279,11 @@ public final class SaveWriter {
             startWorker();
             notifyAll();
         }
+    }
+
+    /** Queue identity is the required destination supplied by the task. */
+    private static Path requiredTarget(Task job) {
+        return SavePaths.canonical(job.target());
     }
 
     /** Blocks until nothing is waiting and nothing is being written. If interrupted it keeps the flag and returns. */
