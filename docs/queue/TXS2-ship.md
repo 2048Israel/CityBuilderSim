@@ -8,6 +8,7 @@ open the individual dials. Everyone sets the city rate, marked by a tick
 on each dial. Reset returns a payer to that rate. Select a name or amount
 for the estimated tax and budget changes. Sales shows refunds on its row.
 The page separates last month's receipts from estimates at the rates shown.
+Pay band amounts and the count of bands with tax change as you drag.
 The tax note explains how the four taxes add up with the others on Revenue.
 Fuel duty, port dues, capital gains and farmland share one expandable row.
 The panel and its dock fit at 960 × 540. Tax rules are unchanged.
@@ -20,7 +21,8 @@ The minimum window shares the dock checks. Reusing the Sales page removes
 repeat opens for the fit and breadcrumb assertions. KeptCheck uses the
 same months for held controls and checks an insertion on the existing
 Taxes page. The review checks change rates and ledger entries in the
-same fixture. No new harness, town or month.
+same fixture. A band slider stays held across the existing growth month.
+No new harness, town or month.
 ## pending
 ## queued
 ## known-reds
