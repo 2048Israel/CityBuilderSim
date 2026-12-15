@@ -2221,7 +2221,7 @@ public final class BuildScreen {
     private HBox suggestionLine(BuildAdvice.Suggestion s) {
         CityNeeds.Need need = s.need();
         CityNeeds.Served afterServed = BuildAdvice.verdictAfter(ui.game, s);
-        String now = afterServed != null ? CityNeeds.servedPct(need.served().share()) : figureText(s.measure(), s.before());
+        String now = afterServed != null ? CityNeeds.servedPct(need.served().share()) : beforeFigure(s);
         BuildingLook.Look look = BuildingLook.of(s.template());
         Label name = Kept.label(formatter.format(s.count()) + " × " + suggestionName(s));
         name.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
@@ -2376,7 +2376,7 @@ public final class BuildScreen {
             case HIGHWAYS:
                 // The through need's (FR7): the share of the through trips the highways carry, a whole ring when they all do.
                 return new Shown(s.figure(), arc(s), said,
-                        shortNumber(sd[1]) + " through trips · Highway capacity " + shortNumber(sd[0]));
+                        shortNumber(sd[1]) + " through trips · Free-flow capacity " + shortNumber(sd[0]));
             case CARE: {
                 // The places are the beds less the priced out since 0.7.106 (Jerus's A20): say how many of
                 // those without are the fee's.
@@ -2435,11 +2435,11 @@ public final class BuildScreen {
         }
         String caption;
         switch (category) {
-            case BuildAdvice.UTILITIES:  caption = "Power and water available"; break;
-            case BuildAdvice.ROADS:      caption = "Adequate road capacity"; break;
-            case BuildAdvice.HEALTHCARE: caption = "Adequate capacity"; break;
-            case BuildAdvice.EDUCATION:  caption = "Seats available"; break;
-            default:                     caption = "Crime under control"; break;
+            case BuildAdvice.UTILITIES:  caption = "No utility warnings"; break;
+            case BuildAdvice.ROADS:      caption = "No infrastructure warnings"; break;
+            case BuildAdvice.HEALTHCARE: caption = "No healthcare warnings"; break;
+            case BuildAdvice.EDUCATION:  caption = "No education warnings"; break;
+            default:                     caption = "No safety warnings"; break;
         }
         return new Shown(null, 1, caption,
                 nearest == null ? "" : nearest.label().toLowerCase() + " · " + nearest.reading());
@@ -2667,7 +2667,7 @@ public final class BuildScreen {
     String doesWhat(BuildAdvice.Suggestion s) {
         BuildAdvice.Measure m = s.measure();
         boolean served = BuildAdvice.isServed(m);
-        String from = served ? CityNeeds.servedPct(s.need().served().share()) : figureText(m, s.before());
+        String from = served ? CityNeeds.servedPct(s.need().served().share()) : beforeFigure(s);
         String to = served ? CityNeeds.servedPct(BuildAdvice.verdictAfter(ui.game, s).share()) : figureText(m, s.after());
         String label = switch (m.kind()) {
             case POWER -> "Power";
@@ -2685,6 +2685,8 @@ public final class BuildScreen {
         };
         String line = m.kind() == BuildAdvice.Kind.CELLS ? label + " · " + people(s.before()) + " → " + people(s.after())
                 : label + " · " + from + " → " + to + (served ? " " + CityNeeds.SERVED : "");
+        if (s.need().kind() == CityNeeds.Kind.PLOTS && m.kind() == BuildAdvice.Kind.DEATH)
+            line = "Burial plot supply · " + from + " · Projected backlog · " + to;
         if (s.onSite() > 0) line += " · Already under construction " + formatter.format(s.onSite());
         return line;
     }
@@ -2697,13 +2699,19 @@ public final class BuildScreen {
         return m;
     }
 
+    /** A plot warning can prompt a death care project. The warning measures months, the project people. */
+    private String beforeFigure(BuildAdvice.Suggestion s) {
+        BuildAdvice.Measure measure = s.need().kind() == CityNeeds.Kind.PLOTS ? BuildAdvice.measureOf(s.need()) : s.measure();
+        return figureText(measure, s.before());
+    }
+
     /** One suggested order: the need, before and after, the count and the building, its three lines (cardWords(), 0.7.51), its price, Show, and its Build button. */
     VBox suggestionCard(BuildAdvice.Suggestion s) {
         CityNeeds.Need need = s.need();
         // SERVED (0.7.41): a served need's chip, its before and its after read what it serves, each in
         // the one verdict's colour - an order that stops at NEEDS YOU's line short of 100% reads amber.
         CityNeeds.Served afterServed = BuildAdvice.verdictAfter(ui.game, s);
-        String now = afterServed != null ? CityNeeds.servedPct(need.served().share()) : figureText(s.measure(), s.before());
+        String now = afterServed != null ? CityNeeds.servedPct(need.served().share()) : beforeFigure(s);
         String tone = verdict(need.verdictLevel());
         Label chip = Kept.label(need.label().charAt(0) + need.label().substring(1).toLowerCase() + " "
                 + now + (afterServed != null ? " " + CityNeeds.SERVED : ""));
@@ -2823,12 +2831,12 @@ public final class BuildScreen {
                 ? "Land released · " + LandManager.areaWords(-s.landSqFt()) + " ≈ " + money(-s.landValue())
                 : "Land · " + LandManager.areaWords(s.landSqFt()) + " ≈ " + money(s.landValue())
                 + (s.landShort() > 0 ? " · Buy another " + LandManager.areaWords(s.landShort()) + " first." : "");
-        if (s.value() != null && s.count() > 1) land += (s.closes() ? "\nLowest net cost to meet the target · " : "\nLowest available net cost · ")
+        if (s.value() != null && s.count() > 1) land += (s.closes() ? "\nRecommended order · " : "\nRecommended partial order · ")
                 + formatter.format(s.count()) + " × " + s.template().getName();
         String next = s.runnerUpValue() == null ? "" : "\nNext best · " + s.runnerUp().getName()
-                + " · Net plan value " + money(s.runnerUpValue().net());
+                + " · Net cost " + money(s.runnerUpValue().net());
         String tip = s.value() == null ? "Order total · " + paid(s.price(), s.count())
-                : s.value().words() + "\nNet value determines the ranking. Spare capacity affects order size and does not count as lost output." + next;
+                : s.value().words() + "\nSpare capacity affects order size and does not count as lost output." + next;
         return new CardWords(does, sized, land, tip, ui.game.getAutoBuilder().heldBackWords(s));
     }
 
@@ -2894,11 +2902,11 @@ public final class BuildScreen {
     static final String AUTO_CHIP = "Automatic building on ›";
 
     /** The section's (i). */
-    static final String AUTO_INFO = "Each month the city orders public services and buys the land they need. "
+    static final String AUTO_INFO = "Each month the city checks public services and can order projects and buy land. "
             + "It reserves one month of tax revenue and can issue " + Game.BUILD_BOND_YEARS + "-year bonds within the debt limit. "
             + "Essential services include utilities, roads, healthcare, funeral services, schools, police and prisons. "
-            + "Other projects face a one-year construction limit and may need to cover operating costs through additional net tax revenue. "
-            + "If a project fails the funding or cost test, the city considers alternatives.";
+            + "For other projects, the city targets one year of construction and may compare operating costs with net revenue and avoided output losses. "
+            + "If funding or benefits fall short, the city may consider alternatives.";
 
     /** The heading's quiet words: on or off. */
     static String autoHint(AutoBuilder ab) {
@@ -2993,7 +3001,7 @@ public final class BuildScreen {
 
     /** The switch, as its button says it. */
     static Pieces.Press autoPress(boolean on) {
-        return on ? new Pieces.Press(Pieces.Look.HELD, "Turn automatic building off", "Resume manual orders.")
+        return on ? new Pieces.Press(Pieces.Look.HELD, "Turn automatic building off", "Use manual orders only.")
                 : new Pieces.Press(Pieces.Look.GO, "Turn automatic building on", "Use these settings.");
     }
 
@@ -3586,7 +3594,7 @@ public final class BuildScreen {
                 figure = String.format("%.1f×", vs);
                 // The crime row's verdict (UX4): a full ring is crime in hand, and says so over the officers full cover would still take ("71 officers short" until then).
                 arc = served != null ? arc(served) : 1;
-                shortLine = (served == null ? "" : (served.enough() ? "Crime under control" : served.word()) + " · ")
+                shortLine = (served == null ? "" : (served.enough() ? "At or below Canada’s rate" : served.word()) + " · ")
                         + (gap >= .5 ? people(gap) + " additional officers needed for full coverage" : "Full coverage");
                 break;
             }
