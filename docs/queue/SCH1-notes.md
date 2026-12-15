@@ -1007,3 +1007,53 @@ At f3b9987c4 all 84 forecast lots went through a funded order door and reached o
 OrderSettlementCases measures the incumbent milker's patent against two separately bought farm fleets, the forecourt's receipts at actual demand, and the crops released from the horses. The sweep uses the native builders and contract settlement for domestic and foreign work. See `target/SCH1-R9-sweep-final.out` (84 cases, 0 failed, 0 blocked) and `target/SCH1-R9-opening.out`.
 
 The gate box ran 20 named harnesses in 108 seconds on the post-sweep tree. Eighteen passed, including the old-save, fitting, 84-order, school, haulage and scale checks. The OrderDoorCheck landlord fixture retained its recorded CKP1 result. Village1900Check still reported the existing rent row and the three played outcomes identified above, for the single fixture round after the 80. See `target/SCH1-R9-lead/named-suite.txt`.
+
+### Native month cost
+
+The three large Pirgos starts were the same 12 hashed scratch input files on both trees, at months 2,494, 2,494 and 2,495. Each fresh JVM loaded its own copies, warmed up a fourth city, then ran the real monthly planner, staffing predicate, financing and construction orders. The four arms ran main, SCH1, SCH1, main, reversing town order in the second pair. Main was 4ac5de891. Its subsequent merge through 5e9310975 changed records only.
+
+| SCH1 commit | Mean thread CPU, main → SCH1 | CPU yardstick, main → SCH1 | Load-matched cost |
+| --- | ---: | ---: | ---: |
+| f415bebfa | 10.271 → 7.120 s | 14.893 → 9.440 ms | +26.54% |
+| b259df91b | 13.393 → 13.339 s | 19.287 → 19.857 ms | −4.16% |
+
+The first comparison exceeded the 5% limit even though raw CPU time fell. A profile showed that a fitting choice could construct a complete payable invoice during comparison and construct the winning invoice a second time. The decision now retains that complete invoice for its own quantity, site, yard and earlier basket rows. A cash or supplier change at a later decision still requires a new quote. On the same 30,000-store Pirgos month, this removed all 18 exact repeated invoices (7,776 to 7,758). All 39 native decision and physical-stock records matched. One-, two-, and three-store checks also matched every invoice term against a fresh quote and selected the same scanner fits.
+
+The final ABBA pairs were −0.69% and −7.63% at matched load. The two trials ran under different machine loads. Only the 18 eliminated invoices are directly attributed to the change. The original run, final ABBA and separate native-count comparison are in `target/SCH1-R9-cost/abba-score-f415bebfa794.txt`, `target/SCH1-final-invoices/abba-score-b259df91b5f3.txt` and `target/SCH1-final-invoices/invoice-comparison.txt`.
+
+### The final 80
+
+Run SCH1-R9 on 6f46e8475 used the gate box's Earth and world files and the 0.9.325 reference. All five policies and all 16 seeds finished 2,400 months. M1 passed with zero failed or unread money audits and F1 passed with zero LongPlaytest findings across all 80 cities. The score passed 20 of 25 scored criteria. Three informational results changed from pass to fail. AUTO2 inflation was in band for 10 of 16 seeds, SHOCK inflation in the first window reached 3.39%, and HIGH unemployment differed from its twin by −0.02 percentage points. All 16 AUTO2 cities reached 40,000 people, at median month 573 compared with 758 on main. Final median population was 6,187,664 versus 6,397,245. [Complete ensemble](../ensemble/SCH1.md)
+
+| AUTO2 median | Month 240 | Month 325 | Month 480 |
+| --- | ---: | ---: | ---: |
+| Main population | 4,543.5 | 4,120.5 | 6,993 |
+| SCH1 population | 9,007.5 | 12,440 | 27,100 |
+| SCH1 jobs offered | 5,306.5 | 7,056 | 15,030.5 |
+| SCH1 jobs occupied | 4,913 | 6,414 | 14,900 |
+| SCH1 people out of work | 3 | 0 | 0 |
+| SCH1 unemployment | 0.073% | 0% | 0% |
+| Main unemployment | 17.743% | 10.819% | 1.484% |
+
+Each figure is a median over the 16 seeds. Fourteen SCH1 cities grew between months 240 and 325, compared with two on main. At month 325, one SCH1 city was below 95% of its peak, compared with 13 on main. Twelve SCH1 seeds had a bank failure by month 480. Main recorded no headcounts by job or grade in this reference run.
+
+| First years | SCH1 people | Main people | SCH1 out of work | Main out of work | SCH1 cash per resident, $k | SCH1 outstanding principal, $k |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Month 12 | 203 | 225.5 | 21.50% | 0% | 8.3405 | 0 |
+| Month 24 | 348 | 342.5 | 0% | 11.69% | 4.7356 | 0 |
+| Month 36 | 691.5 | 601.5 | 10.35% | 9.13% | 2.1800 | 0 |
+| Month 48 | 1,046 | 975 | 1.85% | 25.89% | 1.1241 | 0 |
+| Month 60 | 1,445 | 1,155 | 0.12% | 10.61% | 0.4999 | 0 |
+| Month 120 | 3,739 | 2,156.5 | 0.03% | 17.11% | 0.1216 | 2,086.47 |
+
+The first year was worse on both population and unemployment. At month 60 the median city had one person unemployed, and none of the 16 had experienced a bank failure. Three had public debt. The contraction seen in the separate five-year village fixture did not describe the median AUTO2 city. By month 120 the growing cities were using more public credit. At month 960 median principal was 828,083.81k against 57,549.62k on main and median unemployment was 1.23% against 0.11%.
+
+| January of year | SCH1 people | Ordinary posts | Diploma posts | Ordinary vacancies | Diploma vacancies | Out of work |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1940 | 27,211 | 10,146.5 | 3,786 | 104 | 0 | 0.01% |
+| 1950 | 43,653.5 | 15,434 | 6,887.5 | 56 | 0 | 0% |
+| 1960 | 70,434 | 23,165.5 | 12,034.5 | 1.5 | 0 | 0.05% |
+| 1970 | 113,432 | 35,712.5 | 20,154.5 | 228.5 | 0 | 0% |
+| 1980 | 173,416.5 | 51,941.5 | 29,962 | 0 | 0 | 0.90% |
+
+January 1940 through January 1980 covers months 481–961 inclusive. Across all 7,696 seed-months in that interval, no DIPLOMA post was vacant. Other bands had vacancies, and people could still be unemployed. The simulation's change in qualifications did not postpone the early village's growth stall into these decades on these seeds. The optional job observation reads the offered jobs and vacancies by grade in the current hiring pass. The per-seed files are in `target/ensemble/SCH1-R9`.
