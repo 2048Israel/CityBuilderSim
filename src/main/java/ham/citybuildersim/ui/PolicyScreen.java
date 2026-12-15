@@ -4211,7 +4211,7 @@ final class PolicyScreen {
         ticks.add(new Tick(view.floorOverAverage(), Palette.TEXT_HEAD, 3, FORMAT.pct(view.floorOverAverage()),
                 "The floor: " + moneyFull(view.floor()) + " a month, " + FORMAT.pct(view.floorOverAverage()) + " of the average wage, " + moneyFull(view.averageWage())));
         if (moved) ticks.add(new Tick(view.stagedOverAverage(), Palette.ACCENT, 3, FORMAT.pct(view.stagedOverAverage()),
-                "The floor as staged: " + moneyFull(view.staged()) + " a month, " + FORMAT.pct(view.stagedOverAverage()) + " of the average wage"));
+                "The floor as staged: " + moneyFull(view.held()) + " a month, " + FORMAT.pct(view.stagedOverAverage()) + " of the average wage"));
         Set<String> shown = new HashSet<>();
         // The marked nations are named in the caption too, lowest first, so a name apartNames() cuts where it meets the floor's is never lost.
         List<String> marked = new ArrayList<>();
@@ -4384,7 +4384,7 @@ final class PolicyScreen {
         extras.add(Kept.scope("line", () -> wageLine(view, moved)));
         extras.add(Kept.scope("holds", () -> words(view.holdsWords(Money::moneyFull), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)));
         if (view.tie() == LabourMarket.FloorTie.AVERAGE_WAGE) {
-            extras.add(Kept.scope("moves", () -> muted("The dial moves the share: at " + moneyFull(view.staged()) + " the floor is "
+            extras.add(Kept.scope("moves", () -> muted("The dial moves the share: at " + moneyFull(view.held()) + " the floor is "
                     + FORMAT.pct(view.stagedOverAverage()) + " of the average wage.")));
         }
         return dialCard(new DialCard(Icons.STAFF, Palette.MONEY, "THE MINIMUM WAGE", info,
@@ -4401,16 +4401,22 @@ final class PolicyScreen {
      * then the payroll next month and in about a year, once wages have walked there.
      */
     DoubleFunction<List<Effect>> floorEffects() {
-        double payroll = PolicyPreview.cityPayroll(ui.game);
+        return floorEffects(ui.game);
+    }
+
+    /** ...for any city (REV-WGB1: PolicyPreviewCheck reads the rows on its own fixtures, through PolicyBench.floorRows()). Pure. */
+    static DoubleFunction<List<Effect>> floorEffects(Game game) {
+        double payroll = PolicyPreview.cityPayroll(game);
         return v -> {
-            FloorView at = FloorView.of(ui.game, v);
+            FloorView at = FloorView.of(game, v);
             boolean raised = !(at.floorNextThen() < at.floorNextNow());
             List<Effect> rows = new ArrayList<>();
-            rows.add(Effect.of("The floor, in today's money", at.floor(), at.staged(), Money::moneyFull).delta(PolicyScreen::moneyMoveFull));
+            // REV-WGB1: the floors as the dial holds them (FloorView.held(), heldNow()): under the tie a dial past 70% of the average reads 70% of it.
+            rows.add(Effect.of("The floor, in today's money", at.heldNow(), at.held(), Money::moneyFull).delta(PolicyScreen::moneyMoveFull));
             String tie = at.tieWords(Money::moneyFull);
             if (tie != null) rows.add(Effect.of(tie, 0, 0, x -> ""));
             rows.add(Effect.of(raised ? "Workers paid under the new floor today" : "Workers paid less next month", 0, at.liftedNext(),
-                            x -> x > 0 ? people(x) + " · " + FORMAT.pct(at.liftedNextShare()) : "0")
+                            x -> x > 0 ? people(x) + " · " + FORMAT.pct(at.ofFilled(x)) : "0")
                     .info(raised ? "The people paid less than the new floor today. From next month they are paid at least the floor; "
                             + "those whose wages rise past it on their own are paid more."
                             : "The people the floor in force keeps at the floor: next month, at the floor as staged, they are paid less."));
@@ -4420,7 +4426,7 @@ final class PolicyScreen {
             if (anyway != null) rows.add(Effect.of(anyway, 0, 0, x -> ""));
             boolean falling = Math.round(at.fallingNext()) >= 1;
             if (falling) {
-                rows.add(Effect.of("Kept at the floor as their wages fall", 0, at.fallingNext(), x -> people(x) + " · " + FORMAT.pct(at.fallingShare()))
+                rows.add(Effect.of("Kept at the floor as their wages fall", 0, at.fallingNext(), x -> x > 0 ? people(x) + " · " + FORMAT.pct(at.ofFilled(x)) : "0")
                         .info("People paid more than the new floor today whose wages are falling: from next month they are paid the floor, "
                                 + "where the market alone would pay them less."));
             }
@@ -4429,7 +4435,7 @@ final class PolicyScreen {
             rows.add(Effect.of("The payroll, in about a year", at.payrollNow(), at.payrollThen(), PolicyScreen::amount)
                     .delta(PolicyScreen::moneyMove).info("The city's wage bill a month once wages have settled at the floor as staged, less what it is at the floor in force."));
             rows.add(Effect.of(falling ? "Everyone else above it" : "Everyone above it", 0, 0, x -> "unchanged"));
-            rows.add(Effect.of("The city's own payroll", payroll, PolicyPreview.cityPayrollAt(ui.game, v), PolicyScreen::amount)
+            rows.add(Effect.of("The city's own payroll", payroll, PolicyPreview.cityPayrollAt(game, v), PolicyScreen::amount)
                     .delta(PolicyScreen::moneyMove).info("The teachers, the doctors and nurses and the researchers in the posts its research grants buy."));
             return rows;
         };

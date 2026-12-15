@@ -1125,6 +1125,18 @@ public final class PolicyBench {
      */
     public record MarkView(double at, String colour, String name, double x, double left, double top, double width, double height, boolean shown, String tip) { }
 
+    /**
+     * The minimum wage's effect rows at a real floor `floor` in a city, as the card draws them (REV-WGB1): each row's label, its figure before and after as
+     * the row's own writer prints them, and whether it is drawn moved. Pure: no JavaFX.
+     */
+    public static List<String[]> floorRows(Game g, double floor) {
+        List<String[]> rows = new ArrayList<>();
+        for (Pieces.Effect e : PolicyScreen.floorEffects(g).apply(floor)) {
+            rows.add(new String[] {e.label(), e.fmt().apply(e.before()), e.fmt().apply(e.after()), String.valueOf(e.moved())});
+        }
+        return rows;
+    }
+
     /** The room a line keeps between two names in a row, and the most rows of names it holds (PolicyScreen.LINE_NAME_GAP, LINE_ROWS). */
     public static double lineNameGap() { return PolicyScreen.LINE_NAME_GAP; }
     public static int lineRows() { return PolicyScreen.LINE_ROWS; }

@@ -68,7 +68,7 @@ public final class FloorView {
     private final double stagedFloor;
 
     // Against the going rate.
-    private final double goingRate, floor, staged, unskilledWage;
+    private final double goingRate, floor, staged, unskilledWage, held, heldNow;
     private final double floorOverGoing, stagedOverGoing, unskilledOverGoing;
 
     // Against the average wage, the nations.
@@ -112,9 +112,14 @@ public final class FloorView {
         goingRate = market.cashGoingRate();
         floor = market.cashMinimumWage();
         staged = market.cashAt(stagedFloor);
+        // The floors as the dial holds them (REV-WGB1): under the tie to the average wage the share is held to its bounds, so a dial past 70% of the
+        // average holds the floor at 70% of it; the dial itself under the other ties. What the shares, the zones, the rows and the year read.
+        double cappedNow = PolicyPreview.floorCappedAt(g, market.getMinimumWage()), cappedThen = PolicyPreview.floorCappedAt(g, stagedFloor);
+        held = market.cashAt(cappedThen);
+        heldNow = market.cashAt(cappedNow);
         unskilledWage = market.getWage(JobType.NO_DIPLOMA);
         floorOverGoing = over(floor, goingRate);
-        stagedOverGoing = over(staged, goingRate);
+        stagedOverGoing = over(held, goingRate);
         unskilledOverGoing = over(unskilledWage, goingRate);
 
         // Every job: posts and the posts filled as getJobsFilled() counts them (posts x fill rate, unrounded).
@@ -126,8 +131,8 @@ public final class FloorView {
             int i = job.ordinal();
             long n = i < posts.length ? posts[i] : 0;
             double filled = i < posts.length && i < fill.length ? posts[i] * fill[i] : 0;
-            double now = market.targetWageAt(job, market.getMinimumWage());
-            double then = market.targetWageAt(job, stagedFloor);
+            double now = market.targetWageAt(job, cappedNow);
+            double then = market.targetWageAt(job, cappedThen);
             rows.add(new JobRow(job, n, filled, market.getWage(job), now, then, PolicyPreview.floorMoves(now, then), n == 0));
             filledTotal += filled;
             if (WageBand.of(job).ordinal() < 2) lowBandsFilled += filled;
@@ -140,7 +145,7 @@ public final class FloorView {
         averageWage = people.getAverageWage();
         boolean employed = averageWage > 0 && Double.isFinite(averageWage);
         floorOverAverage = employed ? floor / averageWage : Double.NaN;
-        stagedOverAverage = employed ? staged / averageWage : Double.NaN;
+        stagedOverAverage = employed ? held / averageWage : Double.NaN;
 
         // The nations: every one with a finite ratio, lowest first.
         List<Nation> found = new ArrayList<>();
@@ -240,19 +245,26 @@ public final class FloorView {
     public double goingRate() { return goingRate; }
     /** The floor in force in today's money: LabourMarket.cashMinimumWage(). */
     public double floor() { return floor; }
-    /** The staged floor in today's money: LabourMarket.cashAt(stagedFloor). */
+    /** The staged floor in today's money, the dial's reading: LabourMarket.cashAt(stagedFloor). */
     public double staged() { return staged; }
+    /**
+     * The floor the staged dial holds, in today's money (REV-WGB1): LabourMarket.cashAt(PolicyPreview.floorCappedAt()). Under the tie to the average wage
+     * the share held to its bounds (a dial at 150% of the average holds the floor at 70% of it); staged() exactly under the other ties.
+     */
+    public double held() { return held; }
+    /** ...and the floor in force as the tie holds it next month (cashAt(floorCappedAt()) at the floor in force); floor() exactly under the other ties. */
+    public double heldNow() { return heldNow; }
     /** What the unskilled job is paid now: the lowest band's job, LabourMarket.getWage(NO_DIPLOMA). */
     public double unskilledWage() { return unskilledWage; }
     /** The floor over the going rate; NaN when the going rate is nothing. */
     public double floorOverGoing() { return floorOverGoing; }
-    /** The staged floor over the going rate. */
+    /** The floor the staged dial holds over the going rate (held()). */
     public double stagedOverGoing() { return stagedOverGoing; }
     /** The unskilled wage over the going rate. */
     public double unskilledOverGoing() { return unskilledOverGoing; }
     /** The zone the floor in force falls in; null when its share is not a number. */
     public Zone floorZone() { return zoneOf(floorOverGoing); }
-    /** The zone the staged floor falls in. */
+    /** The zone the floor the staged dial holds falls in. */
     public Zone stagedZone() { return zoneOf(stagedOverGoing); }
 
     /* =====================================================================
@@ -263,7 +275,7 @@ public final class FloorView {
     public double averageWage() { return averageWage; }
     /** The floor's share of the average wage; NaN with nobody employed. */
     public double floorOverAverage() { return floorOverAverage; }
-    /** The staged floor's share of the average wage; NaN with nobody employed. */
+    /** The share of the average wage the staged dial holds the floor at (held(): under the tie, within its bounds); NaN with nobody employed. */
     public double stagedOverAverage() { return stagedOverAverage; }
     /** The share of the posts filled that are in the two lowest wage bands (why a city reads high against the average wage); NaN with none filled. */
     public double lowBandsShare() { return lowBandsShare; }
@@ -391,6 +403,8 @@ public final class FloorView {
     public double fallingNext() { return fallingNext; }
     /** Those workers over the posts filled; NaN with none filled. */
     public double fallingShare() { return fallingShare; }
+    /** A count of people over the posts filled (REV-WGB1: each row's count with its own share, so a row reading 0 before reads 0, not the share after); NaN with none filled. */
+    public double ofFilled(double count) { return over(count, postsFilled); }
 
     /* =====================================================================
        PER JOB, AND THE JOINED MARKET
