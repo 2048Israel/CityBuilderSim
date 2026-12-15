@@ -847,6 +847,7 @@ public final class FundingPageCheck {
             case MOUSE -> "the mouse alone";
             case SPACE -> "Space pressed under the hand";
             case KEYS -> "an arrow let go mid-hold, then Space";
+            case SECOND -> "Space, then the other button clicked mid-hold";
         };
     }
 
@@ -858,10 +859,22 @@ public final class FundingPageCheck {
         p.opens();
     }
 
-    /** One press of the sweep held across a reform and let go: it books nothing, places nothing, and the inbox says why. */
-    static void heldRefused(String on, Page p, BorrowBench.Hold way, java.util.function.Predicate<javafx.scene.Node> which, java.util.function.LongSupplier placed)
-            throws Exception {
-        // The reform lands under the hand: one zero off, the inbox cleared of its own lines, the books read as it left them.
+    /** The order short again (shortAgain()), and the words of `way`'s button: a paper card's, or the overdraft's with its room set to hold the order. */
+    static String buttonOf(Page p, Way way) throws Exception {
+        shortAgain(p);
+        if (way != Way.OVERDRAFT) return cardOf(p.cards(), way).button();
+        roomFor(p, p.invoice());
+        p.opens();
+        return p.b.buttons().get(Press.OVERDRAFT.ordinal()).main();
+    }
+
+    /**
+     * One press of the sweep held across a reform and let go: it books nothing, places nothing, and the inbox says the money was reformed;
+     * then the control, found again by `afresh` on the page as it stands, takes a fresh press (REV-CUR1 delta 6: it works normally after).
+     */
+    static void heldRefused(String on, Page p, BorrowBench.Hold way, java.util.function.Predicate<javafx.scene.Node> which, java.util.function.LongSupplier placed,
+            java.util.concurrent.Callable<java.util.function.Predicate<javafx.scene.Node>> afresh) throws Exception {
+        // The reform lands under the hand: one zero off, its own lines cleared (the window says it was reformed as it draws it), the books read as it left them.
         GapFundingCheck.Books[] mid = {null};
         long was = placed.getAsLong();
         int[] held = p.b.hold(way, which, () -> {
@@ -874,21 +887,22 @@ public final class FundingPageCheck {
         check(on + "its release issues nothing in the old money: the books as the reform left them", mid[0] != null && p.w.books().same(mid[0]));
         check(on + "...and places nothing", placed.getAsLong() == was);
         check(on + "...and the inbox says the money was reformed", refusedIn(p.g));
+        java.util.function.Predicate<javafx.scene.Node> again = afresh.call();
+        Boolean passes = again == null ? null : p.b.passes(again);
+        check(on + "...and afterwards a fresh press on it goes through (" + passes + ")", Boolean.TRUE.equals(passes));
     }
 
     static Void sweep() throws Exception {
-        out.println("--- 9. the press sweep: each funding press held across a reform - the mouse alone, Space under the hand, an arrow and Space -"
-                + " refuses, tells, books nothing; the map's own controls work after one ---");
+        out.println("--- 9. the press sweep: each funding press held across a reform - the mouse alone, Space under the hand, an arrow and Space,"
+                + " the other button mid-hold - refuses, tells, books nothing, and takes a fresh press after; the map's own controls work after one ---");
         // Build's and the office's paper cards, held through their real buttons.
         for (boolean land : new boolean[] {false, true}) {
-            for (Way way : List.of(Way.BOND, Way.BILL)) {
+            for (Way way : List.of(Way.BOND, Way.BILL, Way.OVERDRAFT)) {
                 Page p = page(land, "fp-sweep-" + way + (land ? "-land" : "-build"), .5);
                 try {
                     for (BorrowBench.Hold hold : BorrowBench.Hold.values()) {
                         String on = p.name + ", the " + way.name().toLowerCase(java.util.Locale.ROOT) + "'s card, " + words(hold) + ": ";
-                        shortAgain(p);
-                        String says = cardOf(p.cards(), way).button();
-                        heldRefused(on, p, hold, FundingBench.paper(says), p::placed);
+                        heldRefused(on, p, hold, FundingBench.paper(buttonOf(p, way)), p::placed, () -> FundingBench.paper(buttonOf(p, way)));
                     }
                 } finally {
                     p.close();
@@ -910,7 +924,11 @@ public final class FundingPageCheck {
                     String says = null;
                     for (FundingBench.Card c : p.cards()) if (c.way() == null && c.name().contains(bond ? "dollar bond" : "dollar note")) says = c.button();
                     check(on + "fixture: the loan is offered", says != null);
-                    if (says != null) heldRefused(on, p, hold, FundingBench.paper(says), p::placed);
+                    if (says != null) heldRefused(on, p, hold, FundingBench.paper(says), p::placed, () -> {
+                        p.opens();
+                        for (FundingBench.Card c : p.cards()) if (c.way() == null && c.name().contains(bond ? "dollar bond" : "dollar note")) return FundingBench.paper(c.button());
+                        return null;
+                    });
                 }
             } finally {
                 p.close();
@@ -935,7 +953,11 @@ public final class FundingPageCheck {
                     String noteName = note ? loans.get(1).name() + " · " : null;
                     java.util.function.Predicate<javafx.scene.Node> which = note ? FundingBench.chipSays(noteName)
                             : FundingBench.paper("Issue a ", " and buy");
-                    heldRefused(on, p, hold, which, () -> picks.stream().filter(id -> bought(p.g, id)).count());
+                    heldRefused(on, p, hold, which, () -> picks.stream().filter(id -> bought(p.g, id)).count(), () -> {
+                        p.b.mapPresses(4_000);
+                        List<FundingBench.Card> now = p.b.mapCards(picks);
+                        return !note ? FundingBench.paper("Issue a ", " and buy") : now.size() > 1 ? FundingBench.chipSays(now.get(1).name() + " · ") : null;
+                    });
                     p.b.click(FundingBench.chipSays("Back to the land office"));
                 }
             } finally {
@@ -966,6 +988,18 @@ public final class FundingPageCheck {
                 check(on + "fixture: the land office's tools are on the map again", p.b.mapTools());
                 boolean back = p.b.click(FundingBench.chipSays("Back to the land office"));
                 check(on + "\"Back to the land office\" puts the map away", back && !p.b.onMap());
+            }
+            // A press on Back held across a reform is aborted with every other (REV-CUR1 delta 6, A): its release does nothing, the inbox
+            // says so, and the next click on it works.
+            for (BorrowBench.Hold hold : BorrowBench.Hold.values()) {
+                String on = "\"Back to the land office\" held across a reform, " + words(hold) + ": ";
+                check(on + "fixture: the land office's tools are on the map", p.b.mapTools());
+                p.g.getInbox().reset();
+                int[] held = p.b.hold(hold, FundingBench.chipSays("Back to the land office"), () -> p.g.reformCurrencyForTest(10));
+                check(on + "fixture: held while a reform landed", held != null && held[1] > held[0]);
+                check(on + "its release does nothing: the map stays", p.b.onMap());
+                check(on + "...and the inbox says the money was reformed", refusedIn(p.g));
+                check(on + "...and a click after puts the map away", p.b.click(FundingBench.chipSays("Back to the land office")) && !p.b.onMap());
             }
         } finally {
             p.close();

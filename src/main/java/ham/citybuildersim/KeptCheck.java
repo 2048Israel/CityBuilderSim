@@ -2624,7 +2624,9 @@ public class KeptCheck {
             });
             Map<String, javafx.scene.Node> first = fx(bench::shownParts);
             int toggles0 = fx(() -> bench.foldToggles().size());
-            int had = 0, same = 0, held = 0, togglesSame = 0, toggleHad = 0, toggleKeys = 0, openKept = 0, owed = 0, proven = 0, expected = 0;
+            // The folds that are not the claims fold keep the floor they always had: half the first page's, every month (REV-CUR1 delta 6, 6).
+            int others0 = toggles0 - (fx(() -> ux20Toggles(bench).byTitle().containsKey(CLAIMS_TITLE)) ? 1 : 0);
+            int had = 0, same = 0, held = 0, togglesSame = 0, toggleHad = 0, othersHad = 0, toggleKeys = 0, openKept = 0, owed = 0, proven = 0;
             List<String> remade = new ArrayList<>(), differ = new ArrayList<>(), moves = new ArrayList<>(), titlesSeen = new ArrayList<>(), claimsWrong = new ArrayList<>();
             // Revenue draws the claims fold in exactly the months the accounts owe or hold something (claimsDue()); a toggle gone is excused only
             // when it is that fold and the accounts prove the month has none (REV-CUR1 delta 5, 4: check-reality restates, it never waives).
@@ -2656,11 +2658,12 @@ public class KeptCheck {
                     if (setMoved) ux20ToggleChanges++;
                     boolean unique = toggleWas.unique() && toggles.unique();
                     boolean same_ = unique;
-                    int shared = 0;
+                    int shared = 0, others = 0;
                     for (var e : toggles.byTitle().entrySet()) {
                         Ux20Toggle previous = toggleWas.byTitle().get(e.getKey());
                         if (previous == null) continue;
                         shared++;
+                        if (!CLAIMS_TITLE.equals(e.getKey())) others++;
                         same_ &= previous.node() == e.getValue().node() && previous.open() == e.getValue().open();
                     }
                     long open = toggles.byTitle().values().stream().filter(Ux20Toggle::open).count();
@@ -2674,13 +2677,13 @@ public class KeptCheck {
                         titlesSeen.add(toggles.byTitle().keySet().toString());
                     }
                     return new Object[]{h, s, made, lost[0] == null, same_, open == (opened ? toggles.count() : 0), difference, lost[0], shared, unique,
-                            due, shown, dueWas, shownWas, toggleWas.byTitle().size() - (provenGone ? 1 : 0), provenGone};
+                            due, shown, dueWas, shownWas, others, provenGone};
                 });
                 if (firstMonth && (boolean) r[12] == (boolean) r[13]) owed++;
                 else if (firstMonth) claimsWrong.add("month " + (g.getMonth() - 1) + ": owed " + r[12] + ", the fold " + (boolean) r[13]);
                 if ((boolean) r[10] == (boolean) r[11]) owed++;
                 else if (claimsWrong.size() < 4) claimsWrong.add("month " + g.getMonth() + ": owed " + r[10] + ", the fold " + (boolean) r[11]);
-                expected += (int) r[14];
+                othersHad += (int) r[14];
                 if ((boolean) r[15]) proven++;
                 had += (int) r[0];
                 same += (int) r[1];
@@ -2708,11 +2711,11 @@ public class KeptCheck {
                 check(label + ": ...each fold toggle on the page both months is the same node with its prior open state (" + togglesSame + " of " + UX20_MONTHS
                         + ", " + toggleHad + " shared toggles), and all folds stay " + (opened ? "open" : "shut") + " (" + openKept + " of " + UX20_MONTHS + ")"
                         + (proven > 0 ? ", " + proven + " gone in a month the accounts prove empty" : "")
-                        + (toggleHad * 2 < expected ? "; the toggles month by month " + titlesSeen : ""),
-                        // Half of every month's toggles carried over, each month counting the toggles it had before, less only a claims fold
-                        // the accounts prove empty (claimsFold() draws none then); a page whose folds stand still keeps half the months as ever.
+                        + (othersHad * 2 < UX20_MONTHS * others0 ? "; " + othersHad + " not the claims fold, against " + others0 + " on the first page; the toggles month by month " + titlesSeen : ""),
+                        // The folds that are not the claims fold: half the first page's carried over every month, the floor they always had. The claims
+                        // fold is held to the accounts instead, on the page in exactly the months they owe or hold something (below).
                         togglesSame == UX20_MONTHS && openKept == UX20_MONTHS
-                                && (expected == 0 || toggleHad > 0 && toggleHad * 2 >= expected));
+                                && (others0 == 0 || othersHad > 0 && othersHad * 2 >= UX20_MONTHS * others0));
             }
             if (claimsPage) {
                 check(label + ": ...the claims fold is on the page in exactly the months the accounts owe or hold something (" + owed + " of " + (UX20_MONTHS + 1)
@@ -10929,7 +10932,9 @@ public class KeptCheck {
         if (h.firstHeard != null && h.heardText + h.heardStyle > 0) System.out.println("  the first change heard was set by: " + h.firstHeard);
         check("...and the counter hears a text set by hand (" + h.control + ")", h.control == 1);
         check("a slider pressed is held", h.heldPressed);
-        check("a month landing on a held slider leaves the same slider node, still held", h.sameBar && h.heldStill);
+        // A month that reforms the money ends every press in flight (REV-CUR1 delta 6, A): the thumb is let go, the same node.
+        check(h.reformed ? "a month landing on a held slider, the money reformed with it, leaves the same slider node, let go"
+                : "a month landing on a held slider leaves the same slider node, still held", h.sameBar && h.heldStill != h.reformed);
         if (reformUnderHand) check("fixture: the money reformed under the held thumb, the page drawn again while it was held (epoch " + h.epochAt + ")", h.reformed);
         if (!h.reformed) {   // the thumb's figure under a reform is the old money's, let go at the release (below)
             check("...its value still the thumb's (" + h.valueNow + ")", Math.abs(h.valueNow - h.thumb) < 1e-9);

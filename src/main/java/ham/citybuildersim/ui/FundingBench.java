@@ -396,6 +396,7 @@ public final class FundingBench {
                 ui.clockRunning = true;   // as it ran when the month's reform landed: Space stops it
                 key(javafx.scene.input.KeyEvent.KEY_PRESSED, javafx.scene.input.KeyCode.SPACE);
                 key(javafx.scene.input.KeyEvent.KEY_RELEASED, javafx.scene.input.KeyCode.SPACE);
+                if (way == BorrowBench.Hold.SECOND) BorrowBench.second(at[0], stood);
             }
             BorrowBench.release(at[0], stood, true);   // where JavaFX sends it: the nearest node still on show, if the press's was taken off
             ui.clockRunning = false;
@@ -403,6 +404,16 @@ public final class FundingBench {
         });
         settle();
         return new int[] { from, crossed, to };
+    }
+
+    /** The first node on show that answers pressed afresh (BorrowBench.passes()): whether its press, release and click reach it; null where none is on show. */
+    public Boolean passes(Predicate<Node> which) throws Exception {
+        Boolean ok = fx(() -> {
+            Node n = first(which);
+            return n == null ? null : BorrowBench.passes(n);
+        });
+        settle();
+        return ok;
     }
 
     /** The first node on show that answers pressed as a click presses it, in the money it was drawn in: whether one was on show. */

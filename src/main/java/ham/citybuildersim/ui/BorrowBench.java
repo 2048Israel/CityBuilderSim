@@ -549,12 +549,15 @@ public final class BorrowBench {
     /**
      * How a held press crosses its reform (REV-CUR1 delta 5): the mouse alone; Space pressed and let go with the hand still down, the clock
      * stopped and the page drawn again under it; and an arrow pressed and let go mid-hold, its press taken by the clock's speed and its
-     * release on the focus, then Space.
+     * release on the focus, then Space. SECOND (delta 6, 1): Space, then the other button pressed, let go and clicked with the first
+     * still down.
      */
-    public enum Hold { MOUSE, SPACE, KEYS }
+    public enum Hold { MOUSE, SPACE, KEYS, SECOND }
 
     private Hold holding = Hold.MOUSE;
     private Runnable reformNow, between;
+    /** What finds the control the last hold pressed, on the page as it stands (freshPressPasses()). */
+    private java.util.function.Supplier<Node> lastFind;
 
     /**
      * The way the holds that follow cross their reform; `reformNow`, run where the press holds the clock (HOLDS_CLOCK: no month lands under
@@ -575,6 +578,7 @@ public final class BorrowBench {
         Node[] at = {null};
         List<Node> stood = new ArrayList<>();
         boolean[] holds = {false};
+        lastFind = () -> first(root, which);
         int from = fx(() -> {
             at[0] = first(root, which);
             if (at[0] != null) {
@@ -587,7 +591,7 @@ public final class BorrowBench {
         if (at[0] == null) return null;
         int crossed = crossReform(from, holds[0]);
         int to = fx(() -> {
-            beforeRelease();
+            beforeRelease(at[0], stood);
             release(at[0], stood, true);
             ui.clockRunning = false;
             return ui.game.moneyEpoch();
@@ -633,8 +637,11 @@ public final class BorrowBench {
         });
     }
 
-    /** Just before the release, the hand still down: MOUSE stops the clock; SPACE and KEYS press and let go Space at the focus (the clock stops, the page is drawn again under the hand). */
-    private void beforeRelease() {
+    /**
+     * Just before the release, the hand still down: MOUSE stops the clock; SPACE, KEYS and SECOND press and let go Space at the focus (the
+     * clock stops, the page is drawn again under the hand); SECOND then clicks the other button on what was pressed.
+     */
+    private void beforeRelease(Node at, List<Node> stood) {
         if (holding == Hold.MOUSE) {
             ui.clockRunning = false;
             return;
@@ -642,6 +649,62 @@ public final class BorrowBench {
         ui.clockRunning = true;   // as it ran when the reform landed: Space stops it
         key(javafx.scene.input.KeyEvent.KEY_PRESSED, javafx.scene.input.KeyCode.SPACE);
         key(javafx.scene.input.KeyEvent.KEY_RELEASED, javafx.scene.input.KeyCode.SPACE);
+        if (holding == Hold.SECOND) second(at, stood);
+    }
+
+    /**
+     * The other button pressed, let go and clicked with the first still down (REV-CUR1 delta 6, 1), where JavaFX sends them while a press
+     * is in progress: to the node pressed while it is on show, else to the nearest it stood in that still is.
+     */
+    static void second(Node pressed, List<Node> stoodIn) {
+        Node to = pressed;
+        if (pressed.getScene() == null) {
+            to = null;
+            for (Node a : stoodIn) if (a.getScene() != null) { to = a; break; }
+            if (to == null) return;
+        }
+        javafx.geometry.Bounds b = to.getLayoutBounds();
+        for (javafx.event.EventType<javafx.scene.input.MouseEvent> t : List.of(javafx.scene.input.MouseEvent.MOUSE_PRESSED,
+                javafx.scene.input.MouseEvent.MOUSE_RELEASED, javafx.scene.input.MouseEvent.MOUSE_CLICKED)) {
+            javafx.event.Event.fireEvent(to, new javafx.scene.input.MouseEvent(t, b.getCenterX(), b.getCenterY(), 0, 0, javafx.scene.input.MouseButton.SECONDARY, 1,
+                    false, false, false, false, true, false, t == javafx.scene.input.MouseEvent.MOUSE_PRESSED, true, t == javafx.scene.input.MouseEvent.MOUSE_RELEASED, true, null));
+        }
+    }
+
+    /**
+     * `n` pressed afresh as the pointer presses it (pressed, released, clicked), a bench filter on it - added after the page's own, it hears
+     * them last - taking each there so that nothing runs: whether all three reached it unswallowed.
+     */
+    static boolean passes(Node n) {
+        int[] heard = {0};
+        javafx.event.EventHandler<javafx.scene.input.MouseEvent> last = e -> {
+            javafx.event.EventType<? extends javafx.scene.input.MouseEvent> t = e.getEventType();
+            if (t != javafx.scene.input.MouseEvent.MOUSE_PRESSED && t != javafx.scene.input.MouseEvent.MOUSE_RELEASED && t != javafx.scene.input.MouseEvent.MOUSE_CLICKED) return;
+            if (!e.isConsumed()) heard[0]++;
+            e.consume();
+        };
+        n.addEventFilter(javafx.scene.input.MouseEvent.ANY, last);
+        try {
+            javafx.event.Event.fireEvent(n, hand(n, javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
+            javafx.event.Event.fireEvent(n, hand(n, javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
+            javafx.event.Event.fireEvent(n, hand(n, javafx.scene.input.MouseEvent.MOUSE_CLICKED, false));
+        } finally {
+            n.removeEventFilter(javafx.scene.input.MouseEvent.ANY, last);
+        }
+        return heard[0] == 3;
+    }
+
+    /**
+     * The control the last hold pressed, found again on the page as it stands, pressed afresh (passes()): whether the press, its release and
+     * its click reach it (REV-CUR1 delta 6: every control works normally after a reform); null where it is not on show.
+     */
+    public Boolean freshPressPasses() throws Exception {
+        Boolean ok = fx(() -> {
+            Node n = lastFind == null ? null : lastFind.get();
+            return n == null ? null : passes(n);
+        });
+        settle();
+        return ok;
     }
 
     /**
@@ -799,6 +862,221 @@ public final class BorrowBench {
     /** A buyback's "a half" pressed in its own money: part of the line asked. */
     public boolean pressHalf() throws Exception { return pressOn(null, n -> n instanceof Labeled l && "a half".equals(l.getText()) && n.getOnMouseClicked() != null); }
 
+    /* ----- a draft kept across a reform, the page opened again (MKT1's review, delta 6) ----- */
+
+    /** The pages a draft is typed on, opened again with nothing typed: Trade's exchange, the fund's transfer, a security's ticket or the loans. */
+    public void exchangePage() throws Exception { act(() -> { ui.tradeScreen.open(TradeScreen.VAULT, TradeScreen.EXCHANGE_CARD); ui.redraw(); }); }
+    public void fundRules() throws Exception { act(() -> { ui.financesScreen.fundScreen.go("Rules & cash"); ui.redraw(); }); }
+    public void fundSecurity(String key) throws Exception {
+        act(() -> { ui.financesScreen.open(FundScreen.AREA, null, null); ui.financesScreen.fundScreen.openSecurity(key); ui.redraw(); });
+    }
+
+    /** The book's Buy back, and a go button by its words, pressed as a click presses them: whether one was on show. */
+    public boolean pressBookBuyBack() throws Exception { return pressOn(this::book, BorrowBench::buyBack); }
+    public boolean pressGo(String start) throws Exception { return pressOn(null, n -> goSays(n, start)); }
+
+    /* ----- the bank's offer and the call (REV-CUR1 delta 6, 4 and 5) ----- */
+
+    /** The commercial bank's Capital page, where its offer to the city stands. */
+    public void bankCapital() throws Exception { act(() -> { ui.bankScreen.openPage(BankScreen.CAPITAL); ui.redraw(); }); }
+
+    /** Whether a node answering `which` is on show. */
+    public boolean shown(java.util.function.Predicate<Node> which) throws Exception { return fx(() -> first(null, which) != null); }
+
+    /** The first node on show answering `which` held across a reform, as the holds above. */
+    public int[] holdAny(java.util.function.Predicate<Node> which) throws Exception { return holdAcrossReform(null, which); }
+
+    /** What every button whose words start so says, "(held)" where it is disabled, "(not on show)" where it is not: what a fixture saw. */
+    public List<String> buttonsSaying(String start) throws Exception {
+        return fx(() -> {
+            List<String> out = new ArrayList<>();
+            for (Node r : roots()) if (r != null) FrameBench.walk(r, n -> {
+                if (n instanceof Button b && b.getText() != null && b.getText().startsWith(start))
+                    out.add(b.getText() + (b.isDisabled() ? " (held)" : "") + (PagePictures.shown(n) ? "" : " (not on show)"));
+            });
+            return out;
+        });
+    }
+
+    /** A live button whose words start so: the offer's "Accept", a callable line's "Call it". */
+    public static java.util.function.Predicate<Node> buttonSays(String start) {
+        return n -> n instanceof Button b && b.getText() != null && b.getText().startsWith(start) && !b.isDisabled();
+    }
+
+    /* ----- a press whose release was lost, and a box edited across a reform (REV-CUR1 delta 6, 2 and 3) ----- */
+
+    private static boolean quarter(Node n) { return n instanceof Labeled l && "a quarter".equals(l.getText()) && n.getOnMouseClicked() != null; }
+
+    /**
+     * The book's Buy back on a line, all of it asked, pressed and its release lost - heard by the window, not the button; where
+     * `focusLeaves`, the window's focus gone mid-press and back, the release never heard at all - then "a quarter" chosen and Buy back
+     * pressed again: a real click, or, where the focus left, its action fired as a key fires it. Whether each was on show.
+     */
+    public boolean buyBackAfterLostRelease(ham.citybuildersim.Debt line, boolean focusLeaves) throws Exception {
+        bookBuyback(line);
+        boolean pressed = fx(() -> {
+            Node n = first(this::book, BorrowBench::buyBack);
+            if (n == null) return false;
+            javafx.event.Event.fireEvent(n, hand(n, javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
+            if (focusLeaves) {
+                focused(true);
+                focused(false);
+                focused(true);
+            } else {
+                Node r = scene();
+                javafx.event.Event.fireEvent(r, hand(r, javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
+            }
+            return true;
+        });
+        settle();
+        if (!pressed || !pressOn(this::book, BorrowBench::quarter)) return false;
+        boolean again = fx(() -> {
+            Node n = first(this::book, BorrowBench::buyBack);
+            if (n == null) return false;
+            if (focusLeaves) {
+                ((Button) n).fire();
+            } else {
+                javafx.event.Event.fireEvent(n, hand(n, javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
+                javafx.event.Event.fireEvent(n, hand(n, javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
+                javafx.event.Event.fireEvent(n, hand(n, javafx.scene.input.MouseEvent.MOUSE_CLICKED, false));
+            }
+            return true;
+        });
+        settle();
+        return again;
+    }
+
+    /** The window's focus set, as the system sets it moving to another window and back. */
+    private void focused(boolean on) {
+        try {
+            Class.forName("com.sun.javafx.stage.WindowHelper").getMethod("setFocused", javafx.stage.Window.class, boolean.class)
+                    .invoke(null, ui.frame.ground.getScene().getWindow(), on);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * A box held down with the mouse while the next month's reform lands (REV-CUR1 delta 6, 3), a digit typed before the release, then
+     * let go and Enter pressed: what the box says once the digit is in, and what it says after Enter. Null with no box.
+     */
+    public String[] editAcrossReform(java.util.function.Supplier<TextField> box) throws Exception {
+        TextField[] at = {null};
+        List<Node> stood = new ArrayList<>();
+        boolean[] holds = {false};
+        int from = fx(() -> {
+            at[0] = box.get();
+            if (at[0] != null) {
+                holds[0] = holdsClock(at[0]);
+                javafx.event.Event.fireEvent(at[0], hand(at[0], javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
+                at[0].requestFocus();
+                at[0].end();
+                stood.addAll(stoodIn(at[0]));
+            }
+            return ui.game.moneyEpoch();
+        });
+        if (at[0] == null) return null;
+        crossReform(from, holds[0]);
+        String typed = fx(() -> {
+            Node f = ui.frame.ground.getScene().getFocusOwner();
+            Node to = f != null ? f : scene();
+            javafx.event.Event.fireEvent(to, new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_PRESSED, "5", "5", javafx.scene.input.KeyCode.DIGIT5, false, false, false, false));
+            javafx.event.Event.fireEvent(to, new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_TYPED, "5", "", javafx.scene.input.KeyCode.UNDEFINED, false, false, false, false));
+            javafx.event.Event.fireEvent(to, new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_RELEASED, "5", "5", javafx.scene.input.KeyCode.DIGIT5, false, false, false, false));
+            String now = box.get() == null ? null : box.get().getText();
+            release(at[0], stood, true);
+            key(javafx.scene.input.KeyEvent.KEY_PRESSED, javafx.scene.input.KeyCode.ENTER);
+            key(javafx.scene.input.KeyEvent.KEY_RELEASED, javafx.scene.input.KeyCode.ENTER);
+            ui.clockRunning = false;
+            return now;
+        });
+        settle();
+        return new String[] { typed, fx(() -> box.get() == null ? null : box.get().getText()) };
+    }
+
+    /** `words` put in a box as typing puts them, the focus on it, no Enter: what it says then. */
+    public String put(java.util.function.Supplier<TextField> box, String words) throws Exception {
+        return fx(() -> {
+            TextField f = box.get();
+            if (f == null) return null;
+            f.requestFocus();
+            f.setText(words);
+            f.end();
+            return f.getText();
+        });
+    }
+
+    private static void digit(Node at, javafx.event.EventType<javafx.scene.input.KeyEvent> type) {
+        boolean typed = type == javafx.scene.input.KeyEvent.KEY_TYPED;
+        javafx.event.Event.fireEvent(at, new javafx.scene.input.KeyEvent(type, "5", typed ? "" : "5",
+                typed ? javafx.scene.input.KeyCode.UNDEFINED : javafx.scene.input.KeyCode.DIGIT5, false, false, false, false));
+    }
+
+    /**
+     * A digit key pressed in a box and held while the next month's reform lands, its repeats coming after, then let go (REV-CUR1 delta
+     * 6, A): what the box says as the reform drew it, and after the repeats. Null with no box.
+     */
+    public String[] heldKeyAcrossReform(java.util.function.Supplier<TextField> box) throws Exception {
+        TextField[] at = {null};
+        int from = fx(() -> {
+            at[0] = box.get();
+            if (at[0] == null) return -1;
+            at[0].requestFocus();
+            at[0].end();
+            digit(at[0], javafx.scene.input.KeyEvent.KEY_PRESSED);
+            digit(at[0], javafx.scene.input.KeyEvent.KEY_TYPED);
+            return ui.game.moneyEpoch();
+        });
+        if (at[0] == null) return null;
+        crossReform(from, false);
+        String[] out = fx(() -> {
+            Node f = ui.frame.ground.getScene().getFocusOwner();
+            Node to = f != null ? f : at[0];
+            String drawn = box.get() == null ? null : box.get().getText();
+            for (int i = 0; i < 2; i++) {
+                digit(to, javafx.scene.input.KeyEvent.KEY_PRESSED);
+                digit(to, javafx.scene.input.KeyEvent.KEY_TYPED);
+            }
+            digit(to, javafx.scene.input.KeyEvent.KEY_RELEASED);
+            ui.clockRunning = false;
+            return new String[] { drawn, box.get() == null ? null : box.get().getText() };
+        });
+        settle();
+        return out;
+    }
+
+    /**
+     * Policy's wage floor dial clicked with the other button alone on its track, far from its thumb (REV-CUR1 delta 6, 1): whether a
+     * floor stands staged after, and whether the thumb moved; null with no dial.
+     */
+    public boolean[] rightClickFloor() throws Exception {
+        act(() -> { ui.policyScreen.open(PolicyScreen.WAGES, PolicyScreen.FLOOR_PAGE); ui.redraw(); });
+        boolean[] out = fx(() -> {
+            javafx.scene.control.Slider[] s = {null};
+            FrameBench.walk(scene(), n -> { if (s[0] == null && n instanceof javafx.scene.control.Slider k && PagePictures.shown(k)) s[0] = k; });
+            if (s[0] == null) return null;
+            Node track = s[0].lookup(".track");
+            Node to = track != null ? track : s[0];
+            double was = s[0].getValue();
+            javafx.geometry.Bounds b = to.getLayoutBounds();
+            boolean low = s[0].getValue() - s[0].getMin() < (s[0].getMax() - s[0].getMin()) / 2;
+            javafx.geometry.Point2D at = to.localToScene(b.getMinX() + (low ? .9 : .1) * b.getWidth(), b.getCenterY());
+            for (javafx.event.EventType<javafx.scene.input.MouseEvent> t : List.of(javafx.scene.input.MouseEvent.MOUSE_PRESSED,
+                    javafx.scene.input.MouseEvent.MOUSE_RELEASED, javafx.scene.input.MouseEvent.MOUSE_CLICKED)) {
+                javafx.event.Event.fireEvent(to, new javafx.scene.input.MouseEvent(t, at.getX(), at.getY(), 0, 0, javafx.scene.input.MouseButton.SECONDARY, 1,
+                        false, false, false, false, false, false, t == javafx.scene.input.MouseEvent.MOUSE_PRESSED, true, t == javafx.scene.input.MouseEvent.MOUSE_RELEASED, true, null));
+            }
+            return new boolean[] { false, s[0].getValue() != was };
+        });
+        settle();
+        if (out != null) out[0] = fx(() -> ui.policyScreen.isStaged("floor"));
+        return out;
+    }
+
+    /** Borrow's amount box on the page, and the buyback's face box. */
+    public TextField borrowBox() { return field(On.PANEL); }
+    public TextField faceField() { return ui.financesScreen.closeFaceField; }
+
     /** What every Buy back on show says, and "(held)" where it is disabled: what a fixture saw. */
     public java.util.List<String> buyBackSays() throws Exception {
         return fx(() -> {
@@ -938,8 +1216,13 @@ public final class BorrowBench {
         javafx.scene.control.Slider[] at = {null};
         act(() -> { ui.policyScreen.open(PolicyScreen.WAGES, PolicyScreen.FLOOR_PAGE); ui.redraw(); });
         List<Node> stood = new ArrayList<>();
+        lastFind = () -> {
+            Node[] s = {null};
+            FrameBench.walk(scene(), n -> { if (s[0] == null && n instanceof javafx.scene.control.Slider && PagePictures.shown(n)) s[0] = n; });
+            return s[0];
+        };
         int from = fx(() -> {
-            FrameBench.walk(scene(), n -> { if (at[0] == null && n instanceof javafx.scene.control.Slider s && PagePictures.shown(s)) at[0] = s; });
+            at[0] = (javafx.scene.control.Slider) lastFind.get();
             if (at[0] == null) return -1;
             javafx.scene.control.Slider s = at[0];
             javafx.event.Event.fireEvent(s, hand(s, javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
@@ -954,14 +1237,28 @@ public final class BorrowBench {
         if (at[0] == null) return null;
         int crossed = crossReform(from, false);
         int to = fx(() -> {
-            beforeRelease();
+            // The hand drags on across the track after the reform: a press taken before it moves no thumb (Kept, THE REFORM).
+            Node track = at[0].lookup(".track");
+            if (track != null) {
+                javafx.geometry.Bounds tb = track.getLayoutBounds();
+                boolean low = at[0].getValue() - at[0].getMin() < (at[0].getMax() - at[0].getMin()) / 2;
+                javafx.geometry.Point2D far = track.localToScene(tb.getMinX() + (low ? .95 : .05) * tb.getWidth(), tb.getCenterY());
+                javafx.event.Event.fireEvent(track, new javafx.scene.input.MouseEvent(javafx.scene.input.MouseEvent.MOUSE_DRAGGED, far.getX(), far.getY(), 0, 0,
+                        javafx.scene.input.MouseButton.PRIMARY, 1, false, false, false, false, true, false, false, true, false, true, null));
+            }
+            beforeRelease(at[0], stood);
             ui.clockRunning = false;
             at[0].setValueChanging(false);
             release(at[0], stood, false);
             return ui.game.moneyEpoch();
         });
         settle();
-        return new int[] { from, crossed, fx(() -> ui.policyScreen.isStaged("floor") ? 1 : 0) };
+        int staged = fx(() -> ui.policyScreen.isStaged("floor") ? 1 : 0);
+        // Where the thumb stands once let go, and where a page drawn afresh puts it: one, where they agree.
+        double shown = fx(() -> at[0].getValue());
+        act(() -> ui.redraw());
+        double drawn = fx(() -> lastFind.get() instanceof javafx.scene.control.Slider s ? s.getValue() : Double.NaN);
+        return new int[] { from, crossed, staged, Math.abs(shown - drawn) <= 1e-9 * Math.max(1, Math.abs(drawn)) ? 1 : 0 };
     }
 
     /** What one more draw in the same month sets again on the docked quote, or on the ticket (KeptBench.redrawSets()): a line each, none where it sets nothing. */

@@ -503,8 +503,11 @@ public class MoneyReformCheck {
     /** The bank asking the treasury for capital, under its minimum and on its plan, with the treasury holding `share` of what it asks. */
     static double offer(Game g, double share) {
         Bank bank = g.getBank();
-        if (bank.getWeightedBook() <= 0) bank.refresh(g.getMonth(), 150_000, 0, 100_000, 0, 0);   // a loan book to ask capital against
-        bank.setCash(bank.getCash() + bank.minimumEquity() * .99 - bank.equity());
+        // A branch and a loan book to ask capital against, where the town has neither (no branch is no bank: it asks nothing), or so small a
+        // book that what it asks buys no lot of paper.
+        if (bank.getBranches() <= 0 || bank.getWeightedBook() < 50_000) bank.refresh(Math.max(1, bank.getBranches()), 150_000, 0, 100_000, 0, 0);
+        // A hair under its minimum by a liability it carries: its assets, and the minimum they set, as they stand.
+        bank.setUnearnedDiscount(bank.getUnearnedDiscount() + bank.equity() - bank.minimumEquity() * .99);
         bank.setMonth(g.getMonth());
         bank.strikePayoutStance();
         g.getFund().noteOffered(g.getMonth());
