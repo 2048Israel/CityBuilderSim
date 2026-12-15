@@ -190,6 +190,65 @@ passed the Taxes redraw, hover, drag and reuse checks. See
 `target/delta-policy-suite.txt` and `target/delta-pick-suite.txt`.
 The fixes are still display only. No new city, simulated month or harness.
 
+## Review delta 2
+
+The eight cases above passed review on `fb242776b`. One more case of
+different rates on the same page remained. Before release, only a band's
+dial and open estimate followed the thumb. Its amount, bar and the number
+of bands with tax still described the last proposal.
+
+* ★ Keep the rows under the pointer while dragging. `Ladder.alsoTrack`
+  lets the Wage list follow the same snapped value as the estimate. On a
+  clock redraw it reads the held value again once all rows are present.
+  `BandEstimates` uses wageTaxUnder with that offset on the staged policy
+  for the amounts, both counts and the bars. This includes folded bands.
+  Release still stages the change and regroups the rows. Apply still sets
+  the rate. Last month's receipts stay on the books.
+* The new PolicyPagesCheck case presses the actual Diploma slider and
+  holds it across the existing growth month. I first tried No diploma.
+  Its payroll fell to zero in month 48, so that case could not detect a
+  stale positive amount after the redraw. Diploma has taxable pay on
+  both sides and the check requires it. The test reads the row, count,
+  dial and expanded estimate before release, after the clock turns,
+  after another step, on release and after Apply. It also moves the
+  thumb back with the estimate closed and restores the original rate.
+* In the month 47 scratch city the reviewed page showed $3,710 and four
+  bands with tax while Diploma read 0.00% and the estimate was $0. In
+  month 48 it showed $14.7k and three bands. The correct counts were
+  three and two. Seven of 25 checks failed in `target/d2-prior.txt`.
+  Using the applied amounts even after staging failed nine in
+  `target/d2-unapplied.txt`. Removing just the held value on redraw
+  failed the month 48 amount and count in `target/d2-redraw.txt`.
+  One step up was $246 at 0.25%. The final scratch run passed 27 of 27
+  in `target/d2-final.txt`.
+* In the full fixture, months 56 and 57, the same counts passed. One
+  step up was $300 and restoring 15.25% showed $18.3k. The first run
+  left the zero group open after the estimate moved there. The next
+  visit closed it when trying to inspect all four bands
+  (`target/d2-fold-red.log`). The new case now checks the open list
+  and closes it before leaving. The existing four-band check stands.
+
+The fix is `c3b7c2163`, the completed checks `c4e2a73b3` and the maps
+`3220746f3`. The final fast check passed with zero firm and 262 soft
+Stale findings. PolicyPagesCheck, PolicyPreviewCheck, PolicyCheck and
+PolicyOpenCheck passed on the box in 266 seconds.
+
+CUR1's ensemble interrupted the first pick. The script restarted it on
+the laptop. SankeyCheck failed its exact pixel comparison on the synthetic
+refund tag in section 5. The same pane, graphic ownership and signatures
+passed. The fixture draws its own Scene without Policy or its window fit.
+[KAN1](KAN1-notes.md) records the same failure on pristine main
+`f643b8b1`. The underlying Windows raster difference is unresolved. The
+strict check stands with no new exception. KeptCheck also matched the
+existing CKP1 and UIW1 entries. See `target/d2-laptop`.
+
+The same pick on the box returned 3 in 846 seconds. All 38 ran, including
+20 display harnesses. SankeyCheck passed the exact comparison.
+PolicyPagesCheck passed all 1,528 assertions, 303 on Taxes. One MapCheck
+timing was soft. Only the known CKP1 General care failure remained.
+See `target/d2-final-policy-suite.txt` and `target/d2-repick-suite.txt`.
+No change to the simulation or save path. No extra city or month.
+
 ## Pictures
 
 The local folder is `C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\cl-TXS2\target\TXS2-pictures`.
@@ -203,7 +262,9 @@ Compare the `before-` and `after-` PNGs with each of these endings.
 The first rendering went to desk-chat before the stage fit correction.
 I rendered the after pictures again with the review fixes. The scene
 checks passed. `after-common.png` shows the three different staged rates
-and `after-wage-zero.png` shows the zero rate after Apply. The extra
+and `after-wage-zero.png` shows the zero rate after Apply.
+`after-wage-held.png` shows Diploma at 0% before release, with its
+estimated bill down from $3,710 to $0 and three bands with tax. The extra
 common slider and Construction pictures show the tray clear of the
 scroll viewport despite the same full-bounds overlap report described
 above. Neither the pictures nor the source drawing is part of the branch.
@@ -221,4 +282,5 @@ rate follow it again. Select a name or figure for the estimate and its
 assumptions. Open Refunds or paid nothing to see those payers. Review the
 changes and the monthly budget in the tray, then apply or discard them.
 Last month's receipts stay visible when you change rates. Pay band
-estimates use the rates shown. Select The bank for next month's estimate.
+estimates and the number of bands with tax change as you drag. Select
+The bank for next month's estimate.
