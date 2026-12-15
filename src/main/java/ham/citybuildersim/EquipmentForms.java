@@ -36,9 +36,10 @@ public final class EquipmentForms {
 
     /** The shares driven by the last apply(), each as the form's name and the sector's key ("STEAM:Industry"; "FARM_HORSES:Agriculture"; "CART_HORSES:Freight"): the ones a count that is gone still has to set back to 0. */
     private final Set<String> driven = new HashSet<>();
+    private Set<String> steamSectors;
 
     /** What a form scales over a set of stacks: the whole, and the part of it that lacks the equipment. */
-    private static final class Weight {
+    static final class Weight {
         double total, off;
 
         void add(double scale, long quantity, long unfitted) {
@@ -81,6 +82,39 @@ public final class EquipmentForms {
         return now.off > 0 || was.off > 0 || driven.contains(key) ? now.share(0) : manual;
     }
 
+    static void weighSteam(Weight weight, BuildingsTemplate t, long quantity, double draw, ToLongFunction<String> missing) {
+        weight.add(draw, quantity, unfitted(t, quantity, missing, Equipment.Form.STEAM));
+    }
+
+    double steamShare(String sector, Weight current, Weight before, double live) {
+        return current.off > 0 || before.off > 0 || driven.contains(Equipment.Form.STEAM + ":" + sector)
+                ? current.share(0) : live;
+    }
+
+    boolean canUseSteam(Game game, BuildingsTemplate t) {
+        if (!BuildingsTemplate.isBilledForUtilities(t)) return false;
+        Sector owner = game.getSectors().ownerOf(t);
+        if (owner == null) return false;
+        if (owner.getSteamShare() > 0) return true;
+        if (!game.foundedUnfitted()) return false;
+        if (steamSectors == null) {
+            steamSectors = new HashSet<>();
+            for (BuildingsTemplate template : game.getBuildingManager().getTemplates())
+                for (Equipment piece : template.getEquipment())
+                    if (piece.getEnds() == Equipment.Form.STEAM) steamSectors.add(template.getSector());
+        }
+        return steamSectors.contains(owner.key());
+    }
+
+    static double gridDraw(double draw, double steamShare) {
+        return steamShare > 0 ? draw * (1 - steamShare) : draw;
+    }
+
+    static double steamCoal(double draw, double steamShare) {
+        double tonnesPerKw = steamShare * HydroSites.KWH_PER_UNIT * Sector.STEAM_COAL_KG_A_KWH / 1000;
+        return draw * tonnesPerKw;
+    }
+
     /**
      * Sets every form's share from the counts, and Freight's driven share of the depots (R6b) from them whatever they are. Does nothing else, and
      * touches nothing else, in a city with no building unfitted that has never had one.
@@ -108,10 +142,8 @@ public final class EquipmentForms {
             long quantity = stack.getQuantity();
             String owner = t.getSector();
             if (!owner.isEmpty()) {
-                double draw = t.getElectricityConsumption();
                 Weight w = steam.computeIfAbsent(owner, k -> new Weight());
-                w.total += quantity * draw;
-                w.off += unfitted(stack, Equipment.Form.STEAM) * draw;
+                weighSteam(w, t, quantity, t.getElectricityConsumption(), stack::getUnfitted);
             }
         }
 
@@ -197,6 +229,7 @@ public final class EquipmentForms {
     /** Forgets which shares were driven: for a harness. A city founded or loaded has forms of its own (Game.forgetTheCity(), NGR1). */
     public void clear() {
         driven.clear();
+        steamSectors = null;
     }
 
     /** The shares this has set and not yet set back to 0, as "FORM:sector key", sorted: for the harnesses. */

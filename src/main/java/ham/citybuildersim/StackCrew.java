@@ -166,8 +166,9 @@ final class StackCrew {
         }
 
         FleetEconomics economics(long count, double deliveredTrucks) {
+            double held = FleetEconomics.currentTrucks(game, template) + trucksAhead;
             return fleet == null ? null : new FleetEconomics(game, template, fleet, fleet.withOpening(offTheOrder, count),
-                    before, surroundings, trucksAhead, trucksAhead + deliveredTrucks);
+                    before, surroundings, held, held + deliveredTrucks);
         }
 
         double equipmentRoyaltyBefore(double rate) {
@@ -262,9 +263,10 @@ final class StackCrew {
             FleetEconomics.State old = stateFor(game, t, stack, unit, loose, standing, Math.max(0, standing - closing + Math.min(0, before)), before, pending);
             FleetEconomics.State next = stateFor(game, t, stack, unit, loose, standing, Math.max(0, standing - closing + Math.min(0, after)), after, pending);
             Map<String, Long> off = unit == null || unit.fitted() == null ? null : RecipeChanges.counts(t, unit.fitted());
+            double held = FleetEconomics.currentTrucks(game, t);
             return new FleetEconomics(game, t, old, next, null, null,
-                    FleetEconomics.openingTrucks(t, off, Math.max(0, before - pending)),
-                    FleetEconomics.openingTrucks(t, off, Math.max(0, after - pending))).crew();
+                    held + FleetEconomics.openingTrucks(t, off, Math.max(0, before - pending)),
+                    held + FleetEconomics.openingTrucks(t, off, Math.max(0, after - pending))).crew();
         }
         return subtract(project(game, t, stack, unit, after, pending), project(game, t, stack, unit, before, pending));
     }

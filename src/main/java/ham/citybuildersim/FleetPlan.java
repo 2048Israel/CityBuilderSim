@@ -18,6 +18,8 @@ public final class FleetPlan {
     private final ProjectedCity ahead;
     private StackCrew.Opening opening;
     private FleetEconomics economics;
+    private FleetEconomics.PowerChange power;
+    private boolean powerPriced;
 
     FleetPlan(Game game, Fitout fit, long count, int landmass, double landCost, ProjectedCity ahead) {
         this(game, fit.template(), fit, null, count, landmass, landCost, openingDelivery(game, fit, count, ahead), ahead);
@@ -91,7 +93,9 @@ public final class FleetPlan {
                 var surroundings = FleetEconomics.hasSectorForms(template)
                         ? ahead.surroundings(game, template.getOperator(), template, true, false) : null;
                 // Earlier paid jobs already delivered their trucks into the freight fleet.
-                economics = new FleetEconomics(game, template, before, after, null, surroundings, 0, fits ? deliveredTrucks() : 0);
+                double held = FleetEconomics.currentTrucks(game, template);
+                economics = new FleetEconomics(game, template, before, after, null, surroundings,
+                        held, held + (fits ? deliveredTrucks() : 0));
             }
         }
         return economics;
@@ -100,6 +104,21 @@ public final class FleetPlan {
     StackCrew.Opening opening(NewUnit unit) {
         if (opening == null) opening = new StackCrew.Opening(game, unit, ahead);
         return opening;
+    }
+
+    FleetEconomics.PowerChange power(NewUnit unit) {
+        if (!powerPriced) {
+            if (game.getEquipmentForms().canUseSteam(game, template)) {
+                FleetEconomics projected = economics(unit);
+                if (projected == null) {
+                    var before = StackCrew.committed(game, template, null, 0, template.runningRecipeIds());
+                    projected = new FleetEconomics(game, template, before, before.withOpening(Map.of(), count));
+                }
+                power = projected.openingPower(ahead);
+            }
+            powerPriced = true;
+        }
+        return power;
     }
 
     static Delivery openingDelivery(Game game, Fitout fit, long count, ProjectedCity ahead) {
@@ -142,6 +161,7 @@ public final class FleetPlan {
 
         Map<Sector, Double> remaining(Good good) { return reserved.getOrDefault(good, Map.of()); }
         double deliveredTrucks() { return deliveredTrucks; }
+        boolean hasOpenings() { return !openings.isEmpty(); }
 
         Map<BuildingsTemplate, FleetEconomics.State> surroundings(Game game, String sector,
                 BuildingsTemplate excluded, boolean sites, boolean frozenOnly) {

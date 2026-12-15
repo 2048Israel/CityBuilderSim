@@ -364,14 +364,14 @@ public final class RecipeChanges {
 
     /** The benefit on which the whole fitted cohort's patent is struck. */
     static double fleetGain(Game game, BuildingsTemplate t, Equipment piece, FleetEconomics.State with, Recipes.Prices prices) {
-        return fleetGain(game, t, piece, with, prices, null);
+        return fleetGain(game, t, piece, with, prices, null, FleetEconomics.currentTrucks(game, t));
     }
 
     static double fleetGain(Game game, BuildingsTemplate t, Equipment piece, FleetEconomics.State with, Recipes.Prices prices,
-                            Map<BuildingsTemplate, FleetEconomics.State> surroundings) {
+                            Map<BuildingsTemplate, FleetEconomics.State> surroundings, double trucks) {
         if (with.missing(piece.getId()) == with.quantity()) return 0;
         FleetEconomics.State without = with.withMissing(piece.getId(), with.quantity());
-        FleetEconomics change = new FleetEconomics(game, t, without, with, null, surroundings);
+        FleetEconomics change = new FleetEconomics(game, t, without, with, null, surroundings, trucks, trucks);
         return fittingGross(t, piece, change, prices, without, with, 1);
     }
 
@@ -416,7 +416,7 @@ public final class RecipeChanges {
         FleetEconomics.State after = committed.withOpening(offAfter, count);
         Map<BuildingsTemplate, FleetEconomics.State> surroundings = sector
                 ? ahead.surroundings(game, t.getOperator(), t, true, legacy) : null;
-        double trucks = ahead.deliveredTrucks();
+        double trucks = FleetEconomics.currentTrucks(game, t) + ahead.deliveredTrucks();
         FleetEconomics change = new FleetEconomics(game, t, before, after, null, surroundings,
                 trucks + (legacy ? 0 : FleetEconomics.openingTrucks(t, offBefore, count)),
                 trucks + (legacy ? 0 : FleetEconomics.openingTrucks(t, offAfter, count)));
@@ -531,6 +531,12 @@ public final class RecipeChanges {
         return recipeAt(t, counts, quantity, chosen, absencesAt(game, t, counts, quantity, chosen)).getElectricity();
     }
 
+    static Recipe physicalRecipe(Game game, BuildingsTemplate t, FleetEconomics.State state) {
+        String[] ids = state.recipes();
+        var missing = state.unfitted();
+        return recipeAt(t, missing, state.quantity(), ids, absencesAt(game, t, missing, state.quantity(), ids));
+    }
+
     static double valueBeforePayroll(Game game, BuildingsTemplate t, FleetEconomics.State state, Recipes.Prices prices, double rate) {
         long quantity = state.quantity();
         if (quantity == 0) return 0;
@@ -618,7 +624,7 @@ public final class RecipeChanges {
 
     /** Every royalty on the same rounded physical state used to judge a fitting. */
     static double feesAt(Game game, BuildingsTemplate t, FleetEconomics.State state,
-                         Map<BuildingsTemplate, FleetEconomics.State> surroundings) {
+                         Map<BuildingsTemplate, FleetEconomics.State> surroundings, double trucks) {
         long quantity = state.quantity();
         if (quantity == 0) return 0;
         Map<String, Long> counts = state.unfitted();
@@ -656,10 +662,10 @@ public final class RecipeChanges {
             if (!piece.getId().equals(t.recipePieceId()) || state.missing(piece.getId()) >= quantity || !piece.knownAt(game.getMonth(), game.getResearch())
                     || !charged.add(piece.getSince())
                     || !LicenceFees.payable(piece.getSince(), game.getMonth(), game.getResearch())) continue;
-            double benefit = fleetGain(game, t, piece, state, prices, surroundings);
+            double benefit = fleetGain(game, t, piece, state, prices, surroundings, trucks);
             bill += LicenceFees.onGain(piece.getSince(), game.getMonth(), game.getResearch(), benefit);
         }
-        return bill + LicenceFees.fleetEquipmentBill(game, t, state, 1, null, true, surroundings);
+        return bill + LicenceFees.fleetEquipmentBill(game, t, state, 1, null, true, surroundings, trucks);
     }
 
     /** The benefit of removing this undo at the stated prices, without mutating a template. */
@@ -785,11 +791,11 @@ public final class RecipeChanges {
         game.restoreLicenceFees(memo);
     }
 
-    /** The earlier rail invoice's saved cost survives the later goods-production capture. */
+    /** Earlier service invoices survive the later goods-production capture. */
     static Map<Integer, Double> serviceFeeMemo(Game game) {
         Map<Integer, Double> memo = new TreeMap<>();
         for (BuildingsTemplate t : game.getBuildingManager().getTemplates()) {
-            double fee = t.getRailCapacity() > 0 ? game.getLicenceFee(t.getId()) : 0;
+            double fee = t.getRailCapacity() > 0 || t.getTruckRoom() > 0 ? game.getLicenceFee(t.getId()) : 0;
             if (fee > 0) memo.put(t.getId(), fee);
         }
         return memo;

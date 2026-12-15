@@ -9357,13 +9357,13 @@ public class BuildingManager {
     /** Committed crew change since the last hiring pass, with any site in the request omitted. */
     double[] siteJobArray(String sector, BuildingsTemplate excluded) {
         double[] posts = new double[JobType.values().length];
-        boolean pendingFit = newUnitGame != null && !newUnitGame.getFittings().isEmpty();
+        var paidFits = newUnitGame == null ? java.util.Set.<Integer>of() : newUnitGame.getFittings().templatesOnSite();
         if (newUnitGame != null && FleetEconomics.hasSectorForms(sector)) {
             boolean hasCommitment = false;
             for (BuildingsStacks stack : stacks) {
                 BuildingsTemplate t = stack.getBuilding();
                 if (!FleetEconomics.covers(t, sector)) continue;
-                if (pendingFit && stack.hasUnfitted() || stack.getUnderConstruction() > 0 && t != excluded
+                if (paidFits.contains(t.getId()) || stack.getUnderConstruction() > 0 && t != excluded
                         && !getControl().isCancelling(ConstructionControl.keyOf(t))) {
                     hasCommitment = true;
                     break;
@@ -9387,7 +9387,7 @@ public class BuildingManager {
             BuildingsTemplate t = stack.getBuilding();
             if (!t.getSector().equals(sector)) continue;
             long count = t == excluded ? 0 : stack.getUnderConstruction();
-            if (count == 0 && !(pendingFit && stack.hasUnfitted())) continue;
+            if (count == 0 && !paidFits.contains(t.getId())) continue;
             if (newUnitGame == null) {
                 for (JobType job : JobType.values()) posts[job.ordinal()] += count * (double) t.getJobs(job);
             } else {

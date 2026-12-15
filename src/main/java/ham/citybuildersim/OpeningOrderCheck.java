@@ -42,6 +42,7 @@ public final class OpeningOrderCheck {
             carriedTrucks();
             mixedDeliveryRun();
         }
+        if (selected.isEmpty() || selected.contains("fe1")) driverlessOpening();
         if (selected.isEmpty() || selected.contains("refit")) {
             pendingDepotRefit();
             selectedRefit();
@@ -250,18 +251,22 @@ public final class OpeningOrderCheck {
     }
 
     private static void openingDrive() throws Exception {
-        Game city = town("opening-drive", 1);
-        city.getEconomyManager().setPricePerWatt(10);
-        HistoricalRecipeCheck.priceForBothReaders(city, Good.THERMAL_COAL, .000001);
-        Sector owner = city.getSectors().byKey(Sectors.FOOD_PROCESSING);
-        city.getEconomyManager().setSectorCash(owner.key(), 10_000_000);
         var build = Game.class.getDeclaredMethod("buildFor", Investor.class, BuildingsTemplate.class, long.class,
                 BusinessInvestment.OpeningOrder.class);
         build.setAccessible(true);
-        for (String name : Set.of("Meat Works", "Bottling Plant")) {
+        for (String name : new String[] { "Meat Works", "Bottling Plant" }) {
+            Game city = town("opening-drive-" + name, 1);
+            city.getEconomyManager().setPricePerWatt(10);
+            HistoricalRecipeCheck.priceForBothReaders(city, Good.THERMAL_COAL, .000001);
+            Sector owner = city.getSectors().byKey(Sectors.FOOD_PROCESSING);
+            city.getEconomyManager().setSectorCash(owner.key(), 10_000_000);
             BuildingsTemplate works = standing(city, name, 0, Set.of());
             Game.BuildQuote quote = city.quoteBuild(works, 1);
             BusinessInvestment.OpeningOrder order = city.getBusinessInvestment().order(works, 1);
+            BuildCard.Figures card = BuildCard.of(city, works, null);
+            double energyCost = order.runningCosts() - order.payroll() - LicenceFees.forNew(city, order.unit())
+                    - order.unit().getWaterConsumption() * city.getEconomyManager().getPricePerWaterUnit();
+            double oldCoal = owner.getSteamCoalAtCapacity();
             Investor payer = city.getSectorInvestor(owner.key());
             boolean built = (boolean) build.invoke(city, payer, works, 1L, order);
             BuildingsStacks stack = city.getBuildingManager().getStack(works);
@@ -271,7 +276,31 @@ public final class OpeningOrderCheck {
                     built && !quote.fitout().comesWith("electric-drive") && quote.fitout().points() < works.getConstructionPoints()
                             && near(points, quote.fitout().points()) && stack.getUnfitted("electric-drive") == 1,
                     "chosen " + quote.fitout() + ", site points " + points + ", absent " + stack.getUnfitted("electric-drive"));
+            fullRun(city, owner);
+            city.getEconomyManager().setElectricityConsumption();
+            double coal = owner.getSteamCoalAtCapacity() - oldCoal;
+            double coalPrice = Recipes.pricesOf(city, works).good().applyAsDouble(Good.THERMAL_COAL);
+            check(name + " offers the same steam coal and grid draw on the build card, loan and works",
+                    coal > 0 && coalPrice > 0 && near(coal, card.steamCoal()) && near(owner.getGridDraw(), card.drawWhenOpen())
+                            && near(energyCost, coal * coalPrice + owner.getElectricityCost()),
+                    "grid " + card.drawWhenOpen() + "/" + owner.getGridDraw() + ", coal " + card.steamCoal() + "/" + coal
+                            + " t, energy bill " + energyCost + " vs " + coal * coalPrice);
+            HistoricalRecipeCheck.silent(() -> city.getMarkets().clearMonth(city.getSectors(), city));
+            Sector.Input coalTaken = owner.inputRow(Good.THERMAL_COAL);
+            check(name + " draws thermal coal during native market production",
+                    coalTaken != null && coalTaken.needed > 0 && coalTaken.needed <= coal + 1e-9
+                            && coalTaken.imported + coalTaken.boughtLocal > 0,
+                    coalTaken == null ? "no coal row" : "needed " + coalTaken.needed + ", bought " + (coalTaken.imported + coalTaken.boughtLocal));
         }
+    }
+
+    private static void fullRun(Game city, Sector owner) {
+        owner.setEnergyRatio(1);
+        owner.setWaterRatio(1);
+        owner.setRoadRatio(1);
+        owner.setHealthRatio(1);
+        owner.updateJobFillRate(city.getPopulationManager().getJobFillRate());
+        owner.updateWages(city.getEconomyManager().getWageRates(), owner.postsPerTier());
     }
 
     private static void carriedMachinery() throws Exception {
@@ -349,6 +378,55 @@ public final class OpeningOrderCheck {
                         && Arrays.equals(quoted, hired),
                 "trucks " + haulage.trucks() + ", paid " + (cash - freight.getCash()) + ", billed " + opening.cashCost()
                         + ", crew " + grades(quoted) + " vs " + grades(hired));
+    }
+
+    private static void driverlessOpening() throws Exception {
+        Game city = town("driverless-opening", ResearchCatalog.knownFrom("FE1"));
+        HistoricalRecipeCheck.allExcept(city, "FE1");
+        var freight = city.getSectors().freight();
+        var haul = freight.haulage();
+        BuildingsTemplate depot = standing(city, "Truck Depot", 0, Set.of());
+        freight.setPantry(Good.TRUCKS, 0);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.TRUCKS, .001);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.MACHINERY, .001);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.CROPS, 10);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.DIESEL, .001);
+        SectorState previousHaul = freight.toState();
+        previousHaul.extras.put("haul.need", depot.getTruckRoom() * ham.citybuildersim.sectors.Haulage.TONNES_A_TRUCK_MONTH / 2);
+        previousHaul.extras.put("haul.quote", 1.0);
+        previousHaul.extras.put("haul.quoteKnown", 1.0);
+        freight.restore(previousHaul);
+        wages(city, 1, 2);
+        fullRun(city, freight);
+        city.getEconomyManager().setSectorCash(freight.key(), 10_000_000);
+
+        var order = city.getBusinessInvestment().order(depot, 1);
+        double rate = freight.getOperatingRate();
+        double quote = LicenceFees.forNew(city, order.unit());
+        double card = LicenceFees.rentOnNew(city, depot).perMonth();
+        var build = Game.class.getDeclaredMethod("buildFor", Investor.class, BuildingsTemplate.class, long.class,
+                BusinessInvestment.OpeningOrder.class);
+        build.setAccessible(true);
+        double cash = freight.getCash();
+        boolean paid = (boolean) build.invoke(city, city.getSectorInvestor(freight.key()), depot, 1L, order);
+        finish(city, depot);
+        double delivered = haul.trucks();
+        BuildingsStacks stack = city.getBuildingManager().getStack(depot);
+        haul.strikeDrivers();
+        long withoutDrivers = freightPosts(city)[WATCH];
+        stack.setUnfitted("driverless-kit", 1);
+        ready(city);
+        haul.strikeDrivers();
+        long withDrivers = freightPosts(city)[WATCH];
+        stack.setUnfitted("driverless-kit", 0);
+        ready(city);
+        double expected = LicenceFees.SHARE * (withDrivers - withoutDrivers) * 2 * rate;
+        check("the paid depot's 100 arriving trucks earn the FE1 royalty in both opening quotes",
+                paid && order.fit().comesWith("motor-truck") && order.fit().comesWith("driverless-kit")
+                        && near(delivered, depot.getTruckRoom()) && near(order.cashCost(), cash - freight.getCash())
+                        && expected > 0 && near(expected, quote) && near(expected, card),
+                "fit " + order.fit() + ", paid " + (cash - freight.getCash()) + ", trucks " + delivered + ", drivers " + withDrivers + "/" + withoutDrivers
+                        + ", rate " + rate + ", royalty " + quote + "/" + card + " vs " + expected);
     }
 
     private static long[] freightPosts(Game city) {

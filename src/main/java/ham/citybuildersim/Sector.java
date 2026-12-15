@@ -1169,14 +1169,14 @@ public abstract class Sector implements Shipper {
     /** Its draw, off its own buildings at the activity the month settled (PL1). Set by EconomyManager each month; the draw its line is costed at is the same one until setElectricityAtRun(). */
     public void setElectricityConsumption(double kw)  {
         electricityBeforeSteam = kw;
-        electricity = steamShare > 0 ? kw * (1 - steamShare) : kw;
+        electricity = EquipmentForms.gridDraw(kw, steamShare);
         setElectricityAtRun(kw);
     }
 
     /** What its buildings would draw at the run a unit is costed at, no order cutting it (PL1, THE POWER IT DRAWS FOLLOWS WHAT IT DOES): set by EconomyManager beside the draw. */
     public void setElectricityAtRun(double kw) {
         electricityAtRunBeforeSteam = kw;
-        electricityAtRun = steamShare > 0 ? kw * (1 - steamShare) : kw;
+        electricityAtRun = EquipmentForms.gridDraw(kw, steamShare);
     }
     public void setWaterConsumption(double units)     { water = units; }
 
@@ -1392,8 +1392,8 @@ public abstract class Sector implements Shipper {
         steamShare = Double.isFinite(s) ? Math.min(1, Math.max(0, s)) : 0;
         if (steamShare > 0) uses(Good.THERMAL_COAL);
         if (was > 0 || steamShare > 0) {
-            electricity = steamShare > 0 ? electricityBeforeSteam * (1 - steamShare) : electricityBeforeSteam;
-            electricityAtRun = steamShare > 0 ? electricityAtRunBeforeSteam * (1 - steamShare) : electricityAtRunBeforeSteam;
+            electricity = EquipmentForms.gridDraw(electricityBeforeSteam, steamShare);
+            electricityAtRun = EquipmentForms.gridDraw(electricityAtRunBeforeSteam, steamShare);
         }
     }
 
@@ -1411,10 +1411,9 @@ public abstract class Sector implements Shipper {
     /** The steam coal of its buildings, each at the share its inputs are ordered for when `order` says (THE ORDER), else at nameplate. */
     private double steamCoal(java.util.function.ToDoubleFunction<BuildingsTemplate> order) {
         if (buildings == null) return 0;
-        final double perUnit = steamShare * HydroSites.KWH_PER_UNIT * STEAM_COAL_KG_A_KWH / 1000;
         return buildings.totalBySector(key, t -> {
             if (!BuildingsTemplate.isBilledForUtilities(t)) return 0;
-            double coal = t.powerBought() * perUnit;
+            double coal = EquipmentForms.steamCoal(t.powerBought(), steamShare);
             return order == null ? coal : coal * order.applyAsDouble(t);
         });
     }

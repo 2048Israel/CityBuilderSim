@@ -339,8 +339,51 @@ public final class LicenceFees {
             }
             game.restoreLicenceFees(memo);
             processingRates.forEach(ProcessingSector::recordFittingRuns);
-            game.getSectors().freight().captureRailServiceForInvoice();
+            var freight = game.getSectors().freight();
+            freight.captureRailServiceForInvoice();
+            freight.captureTruckServiceForInvoice(truckServices(game, owned.getOrDefault(freight, List.of())));
         }
+    }
+
+    /** The fitted trucks' technical gain in the goods month, before later demolition, research or wear. */
+    public record TruckService(long depots, double fullBill) {
+        public TruckService scale(double factor) { return new TruckService(depots, fullBill * factor); }
+    }
+
+    private static Map<Integer, TruckService> truckServices(Game game, List<BuildingsStacks> stacks) {
+        if (!payable("FE1", game.getMonth(), game.getResearch())) return Map.of();
+        double trucks = game.getSectors().freight().haulage().trucks();
+        if (!(trucks > 0)) return Map.of();
+        Map<Integer, TruckService> captured = new HashMap<>();
+        for (BuildingsStacks stack : stacks) {
+            BuildingsTemplate t = stack.getBuilding();
+            if (!(t.getTruckRoom() > 0)) continue;
+            for (Equipment piece : t.getEquipment()) {
+                if (piece.getEnds() != Equipment.Form.CAB_DRIVERS || !independentlyPayable(game, t, piece, false)) continue;
+                var state = FleetEconomics.installed(stack, t.runningRecipeIds());
+                double gross = RecipeChanges.fleetGain(game, t, piece, state, Recipes.pricesOf(game, t), null, trucks);
+                double bill = onGain(piece.getSince(), game.getMonth(), game.getResearch(), gross);
+                if (bill > 0) captured.merge(t.getId(), new TruckService(stack.getQuantity(), bill),
+                        (first, next) -> new TruckService(first.depots(), first.fullBill() + next.fullBill()));
+            }
+        }
+        return captured;
+    }
+
+    /** Book the goods month's truck technology on the city legs actually carried. */
+    public static void truckService(Game game, Sector owner, Map<Integer, TruckService> captured, double use) {
+        if (game == null || !game.foundedUnfitted()) return;
+        Map<Integer, Double> memo = game.licenceFeesForSave();
+        for (BuildingsTemplate t : game.getBuildingManager().getTemplates())
+            if (t.getTruckRoom() > 0) memo.remove(t.getId());
+        for (var e : captured.entrySet()) {
+            TruckService service = e.getValue();
+            double bill = service.fullBill() * use;
+            if (!(bill > 0) || service.depots() <= 0) continue;
+            owner.bookLicenceFee(bill);
+            memo.put(e.getKey(), bill / service.depots());
+        }
+        game.restoreLicenceFees(memo);
     }
 
     private static double stackBill(Game game, BuildingsStacks stack, Sector owner, double rate) {
@@ -367,13 +410,15 @@ public final class LicenceFees {
             double bill = one(game, t, null, owner, recipe, fitted, true, rate) * count;
             if (bill > 0) total += bill;
         }
-        return total + fleetEquipmentBill(game, t, FleetEconomics.installed(stack, ids), rate, null, false, null);
+        return total + fleetEquipmentBill(game, t, FleetEconomics.installed(stack, ids), rate, null, false, null,
+                FleetEconomics.currentTrucks(game, t));
     }
 
     /** The same independent fitted cohorts for accrual, opening quotes and refits. */
     static double fleetEquipmentBill(Game game, BuildingsTemplate t, FleetEconomics.State state, double rate,
-                                     Set<String> charged, boolean fitting, Map<BuildingsTemplate, FleetEconomics.State> surroundings) {
-        return fleetEquipmentBill(game, t, state, rate, charged, fitting, surroundings, false);
+                                     Set<String> charged, boolean fitting, Map<BuildingsTemplate, FleetEconomics.State> surroundings,
+                                     double trucks) {
+        return fleetEquipmentBill(game, t, state, rate, charged, fitting, surroundings, trucks, false);
     }
 
     /** An incumbent's independent equipment whose benefit can change when a neighbor changes the sector forms. */
@@ -386,8 +431,8 @@ public final class LicenceFees {
     }
 
     static double sharedFormEquipmentBill(Game game, BuildingsTemplate t, FleetEconomics.State state, double rate,
-                                          Map<BuildingsTemplate, FleetEconomics.State> surroundings) {
-        return fleetEquipmentBill(game, t, state, rate, null, false, surroundings, true);
+                                          Map<BuildingsTemplate, FleetEconomics.State> surroundings, double trucks) {
+        return fleetEquipmentBill(game, t, state, rate, null, false, surroundings, trucks, true);
     }
 
     private static boolean formDependent(BuildingsTemplate t, Equipment piece) {
@@ -403,7 +448,7 @@ public final class LicenceFees {
 
     private static double fleetEquipmentBill(Game game, BuildingsTemplate t, FleetEconomics.State state, double rate,
                                             Set<String> charged, boolean fitting, Map<BuildingsTemplate, FleetEconomics.State> surroundings,
-                                            boolean sharedFormsOnly) {
+                                            double trucks, boolean sharedFormsOnly) {
         double total = 0;
         Recipes.Prices prices = null;
         for (Equipment piece : t.getEquipment()) {
@@ -415,7 +460,7 @@ public final class LicenceFees {
             double gain;
             if (sharedForms) {
                 if (prices == null) prices = Recipes.pricesOf(game, t);
-                gain = RecipeChanges.fleetGain(game, t, piece, state, prices, surroundings);
+                gain = RecipeChanges.fleetGain(game, t, piece, state, prices, surroundings, trucks);
             } else {
                 gain = EquipmentFit.grossGainOf(game, t, piece) * count;
             }

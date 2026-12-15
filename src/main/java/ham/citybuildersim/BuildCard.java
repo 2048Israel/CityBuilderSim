@@ -118,7 +118,7 @@ public final class BuildCard {
                           double bar1, double bar2, Bar2 bar2Kind,
                           String per, String perTag,
                           double staffable, double staffableWithArrivals, double running, double[] detail,
-                          long owned, long onSite, double siteMonths, double landFree, NewUnit newUnit, double draw,
+                          long owned, long onSite, double siteMonths, double landFree, NewUnit newUnit, double draw, double steamCoal,
                           long[] crew) {
 
         @Override public long[] crew() { return crew.clone(); }
@@ -449,7 +449,8 @@ public final class BuildCard {
 
     /** ...of one new building already resolved (QN1): what its own recipe makes and uses. */
     public static double valueAdded(Game game, NewUnit u) {
-        return u.proposed() && Sectors.AGRICULTURE.equals(u.template().getSector())
+        return u.proposed() && (Sectors.AGRICULTURE.equals(u.template().getSector())
+                || game.getEquipmentForms().canUseSteam(game, u.template()))
                 ? valueAdded(game, game.getBusinessInvestment().order(u, 1)) : valueOfUnit(game, u);
     }
 
@@ -462,6 +463,11 @@ public final class BuildCard {
             if (Double.isFinite(price)) {
                 total += (opening.marketable(Good.CROPS) - opening.count() * unit.makes(Good.CROPS)) * price;
             }
+        }
+        FleetEconomics.PowerChange power = opening.power();
+        if (power != null) {
+            double price = priceOf(game, Good.THERMAL_COAL);
+            if (Double.isFinite(price)) total -= power.steamCoal() * price;
         }
         return total;
     }
@@ -631,6 +637,11 @@ public final class BuildCard {
         double price = one.total, sticker = one.sticker;
         // PW8: the draw it will be billed, a new one's in the month the quote opens it (the forecasts' NewUnit.drawIn()), a standing one's now.
         double draw = nu.drawIn(game, stands || !(one.months > 0) || !Double.isFinite(one.months) ? 0 : one.months);
+        FleetEconomics.PowerChange projectedPower = stands ? null : opening.power();
+        Sector powerOwner = stands ? game.getSectors().ownerOf(t) : null;
+        double steam = powerOwner != null ? powerOwner.getSteamShare() : projectedPower == null ? 0 : projectedPower.steamShare();
+        double coal = EquipmentForms.steamCoal(nu.powerBought(), steam);
+        draw = EquipmentForms.gridDraw(draw, steam);
         long[] crew = stands ? StackCrew.opening(game, nu, 1) : opening.crew();
         double running = stands ? standingRunningCost(game, t) : t.getUpkeep() + payroll(game, crew);
         double land = t.getLandSqFt();
@@ -662,7 +673,7 @@ public final class BuildCard {
                 return new Figures(t, kind, on.label(), does[0], served, does[1], served,
                         BuildAdvice.built(game, on, nu), Double.NaN, null, price, sticker,
                         bar1, bar2, Bar2.LAND, ROAD_PER, perWords(on),
-                        Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu, draw, crew);
+                        Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu, draw, coal, crew);
             }
             // The cost per unit served at today's staffing, and the posts the
             // city likely cannot fill per 10,000 of it (0.7.24, Jerus's pick):
@@ -673,7 +684,7 @@ public final class BuildCard {
             return new Figures(t, kind, on.label(), does[0], served, does[1], served,
                     BuildAdvice.built(game, on, nu), Double.NaN, null, price, sticker,
                     bar1, bar2, posts ? Bar2.UNFILLED : Bar2.NONE, perWords(on), perWords(on),
-                    Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu, draw, crew);
+                    Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu, draw, coal, crew);
         }
 
         if (kind == Kind.BRIDGE) {
@@ -681,7 +692,7 @@ public final class BuildCard {
             // landings', per metre of it; the span is billed per order (Game.bridgeSpan()), not on the card's price.
             double deck = BridgeWorks.deckWidthM(t.bridgeKind());
             return new Figures(t, kind, group(t), "carries a deck ", deck, " m wide", deck, Double.NaN, Double.NaN, null, price, sticker,
-                    price / deck, land / deck, Bar2.LAND, "m of deck", "m of deck", Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu, draw, crew);
+                    price / deck, land / deck, Bar2.LAND, "m of deck", "m of deck", Double.NaN, Double.NaN, running, new double[0], owned, onSite, siteMonths, free, nu, draw, coal, crew);
         }
         Sector builder = ownerOf(game, t);
         // ...a landlord's block is not held to its posts being staffable (Sector.ordersOnlyWhatItCanStaff()): 1, no "could staff" words.
@@ -818,7 +829,12 @@ public final class BuildCard {
                 if (ham.citybuildersim.sectors.Forestry.isStand(t)) {
                     verb = "grows "; words = " m³ of wood a month"; figure = ham.citybuildersim.sectors.Forestry.growthOf(t);
                 }
-                va = opening == null ? valueAdded(game, nu) : valueAdded(game, opening); unit = va;
+                va = opening == null ? valueOfUnit(game, nu) : valueAdded(game, opening);
+                if (opening == null && coal > 0) {
+                    double coalPrice = priceOf(game, Good.THERMAL_COAL);
+                    if (Double.isFinite(coalPrice)) va -= coal * coalPrice;
+                }
+                unit = va;
                 Resource site = Game.siteOf(t);
                 if (site != null) {
                     // ...the sites of its own resource (0.7.62): an Oil Well's oil, a mine's iron - a land well's dry ones (0.7.84,
@@ -848,7 +864,7 @@ public final class BuildCard {
             kind2 = Bar2.LAND;
         }
         return new Figures(t, kind, group, verb, figure, words, unit, Double.NaN, va, good, price, sticker,
-                bar1, bar2, kind2, per, perTag, staffable, staffableWithArrivals, running, detail, owned, onSite, siteMonths, free, nu, draw, crew);
+                bar1, bar2, kind2, per, perTag, staffable, staffableWithArrivals, running, detail, owned, onSite, siteMonths, free, nu, draw, coal, crew);
     }
 
     /* =====================================================================

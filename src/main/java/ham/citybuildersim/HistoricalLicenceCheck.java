@@ -590,14 +590,16 @@ public final class HistoricalLicenceCheck {
             Game invoice = g;
             HistoricalRecipeCheck.silent(() -> invoice.simulateMonths(1));
             double paid = rail.statement().otherInputs.getOrDefault(LicenceFees.IP_CHARGES, 0.0);
+            double audited = g.getLastMoneyAudit().figure("- " + rail.key() + " IP charges");
             if (!lateFind) check("the last period's real haul is invoiced after patent expiry",
                     g.getMonth() == end && !LicenceFees.payable("PE21", g.getMonth(), g.getResearch())
                     && rail.getHauledTonnes() > 0 && rail.getFuelLitres() > 0, "");
             check("the already-produced " + (lateFind ? "pre-find" : "last-patent-month") + " service still pays its earned bill",
-                    paid > 0 && LicenceFeesCheck.near(paid, g.getLastMoneyAudit().figure("- " + rail.key() + " IP charges")), "paid " + paid);
+                    paid > 0 && LicenceFeesCheck.near(paid, audited), "paid " + paid + ", audited " + audited);
             HistoricalRecipeCheck.silent(() -> invoice.simulateMonths(1));
+            double nextFees = rail.statement().otherInputs.getOrDefault(LicenceFees.IP_CHARGES, 0.0);
             check("the following " + (lateFind ? "locally known" : "post-expiry") + " service has no new royalty",
-                    rail.getHauledTonnes() > 0 && rail.statement().otherInputs.getOrDefault(LicenceFees.IP_CHARGES, 0.0) == 0, "");
+                    rail.getHauledTonnes() > 0 && nextFees == 0, "hauled " + rail.getHauledTonnes() + ", fee " + nextFees);
         }
     }
 
@@ -800,12 +802,71 @@ public final class HistoricalLicenceCheck {
         return kept;
     }
 
+    static void truckService() throws Exception {
+        System.out.println("--- FE1 city haulage earns a service royalty only while fitted trucks carry cargo ---");
+        for (String condition : new String[] { "active", "unfitted", "idle" }) {
+            Game g = RecipeCheck.town("sch1-truck-royalty-" + condition, true);
+            HistoricalRecipeCheck.allExcept(g, "FE1");
+            ResearchCheck.atMonth(g, ResearchCatalog.knownFrom("FE1"));
+            BuildingsTemplate depot = stand(g, "Truck Depot", 1);
+            BuildingsStacks stack = g.getBuildingManager().getStack(depot);
+            long depots = stack.getQuantity();
+            if (condition.equals("unfitted")) stack.setUnfitted("driverless-kit", depots);
+            var freight = g.getSectors().freight();
+            var haul = freight.haulage();
+            freight.setPantry(Good.TRUCKS, depot.getTruckRoom());
+            HistoricalRecipeCheck.run(g);
+            double[] wages = g.getEconomyManager().getWageRates();
+            wages[JobType.DIPLOMA.ordinal()] = 2;
+            g.getEconomyManager().updateWages(wages, new long[wages.length]);
+            g.getEquipmentForms().apply(g);
+            haul.strikeDrivers();
+            double capacity = haul.trucks() * haul.tonnesATruck();
+            double fullFee = LicenceFees.SHARE * RecipeChanges.gainForStanding(g, depot, depot.getEquipment("driverless-kit"));
+            new LicenceFees.Production(g).finish();
+            if (!condition.equals("idle")) {
+                Sector seller = g.getSectors().agriculture(), buyer = g.getSectors().byKey(Sectors.FOOD_PROCESSING);
+                Trade crop = new Trade(Good.CROPS, seller.key(), buyer.key(), capacity / (2 * Good.CROPS.tonnesPerUnit()), 1);
+                seller.bookSale(crop);
+                buyer.bookPurchase(crop);
+            }
+            if (condition.equals("active")) {
+                Gson gson = new Gson();
+                freight.restore(gson.fromJson(gson.toJson(freight.toState()), SectorState.class));
+                HistoricalRecipeCheck.silent(() -> g.simulateMonths(1));
+                double paid = freight.statement().otherInputs.getOrDefault(LicenceFees.IP_CHARGES, 0.0);
+                double expected = fullFee * Math.min(1, haul.getTruckTonnes() / capacity);
+                MoneyAudit.Result audit = g.getLastMoneyAudit();
+                check("FE1 charges the goods month's fitted fleet on its actual truck tonnes, through save and strike",
+                        fullFee > 0 && expected > 0 && near(paid, expected) && near(paid, depots * g.getLicenceFee(depot.getId())),
+                        "tonnes " + haul.getTruckTonnes() + "/" + capacity + ", full fee " + fullFee + ", paid " + paid + "/" + expected
+                                + ", saved memo " + g.getLicenceFee(depot.getId()) + " per depot");
+                check("the FE1 payment is in imported royalties, the current account and the closed audit",
+                        paid > 0 && near(paid, audit.figure("- " + freight.key() + " IP charges"))
+                                && near(g.getForeignAccounts().currentAccount(), audit.currentAccount())
+                                && Math.abs(audit.residual) <= MoneyAudit.tolerance(audit.moved()) && LicenceFees.accrued(g) == 0,
+                        "royalty " + paid + ", audit " + audit.figure("- " + freight.key() + " IP charges") + ", residual " + audit.residual);
+            } else {
+                HistoricalRecipeCheck.silent(() -> freight.haul(g.getSectors()));
+                double accrued = freight.pending().otherInputs.getOrDefault(LicenceFees.IP_CHARGES, 0.0);
+                check("FE1 charges no royalty to an " + condition + " held fleet",
+                        capacity > 0 && (condition.equals("idle") ? fullFee > 0 && haul.getTruckTonnes() == 0
+                                : haul.getTruckTonnes() > 0) && accrued == 0 && g.getLicenceFee(depot.getId()) == 0,
+                        "tonnes " + haul.getTruckTonnes() + "/" + capacity + ", full fee " + fullFee + ", accrued " + accrued);
+            }
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         RecipeCheck.out = System.out; RecipeCheck.quiet = HistoricalRecipeCheck.quiet;
         FittingCheck.out = System.out; FittingCheck.quiet = HistoricalRecipeCheck.quiet;
         EquipmentCheck.out = System.out; EquipmentCheck.quiet = HistoricalRecipeCheck.quiet;
         Forms1900Check.out = System.out; Forms1900Check.quiet = HistoricalRecipeCheck.quiet;
-        tools(); casterOpenings(); copper(); cracker(false, false); cracker(true, false); cracker(true, true); rail(); publicPieces(); demolishedRail(); lastRailClosed(); lastUnfittedRailClosed(); railEligibility();
+        if (args.length != 1 || !args[0].equals("fe1")) {
+            tools(); casterOpenings(); copper(); cracker(false, false); cracker(true, false); cracker(true, true);
+            rail(); publicPieces(); demolishedRail(); lastRailClosed(); lastUnfittedRailClosed(); railEligibility();
+        }
+        truckService();
         System.out.println("HistoricalLicenceCheck: " + (fails == 0 ? "all " + checks + " passed" : fails + " FAILED of " + checks));
         if (fails != 0) System.exit(1);
     }

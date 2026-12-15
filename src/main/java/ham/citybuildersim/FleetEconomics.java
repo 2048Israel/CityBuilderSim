@@ -55,20 +55,23 @@ final class FleetEconomics {
 
     FleetEconomics(Game game, BuildingsTemplate template, State before, State after, long[] beforeCrew,
                    Map<BuildingsTemplate, State> surroundings) {
-        this(game, template, before, after, beforeCrew, surroundings, 0, 0);
+        this(game, template, before, after, beforeCrew, surroundings, currentTrucks(game, template), currentTrucks(game, template));
     }
 
     FleetEconomics(Game game, BuildingsTemplate template, State before, State after, long[] beforeCrew,
-                   Map<BuildingsTemplate, State> surroundings, double beforeDelivery, double afterDelivery) {
+                   Map<BuildingsTemplate, State> surroundings, double beforeTrucks, double afterTrucks) {
         this.game = game;
         this.template = template;
         this.before = before;
         this.after = after;
         this.beforeCrew = beforeCrew;
         this.surroundings = surroundings;
-        double held = Sectors.FREIGHT.equals(template.getOperator()) ? game.getSectors().freight().haulage().trucks() : 0;
-        this.beforeTrucks = held + beforeDelivery;
-        this.afterTrucks = held + afterDelivery;
+        this.beforeTrucks = beforeTrucks;
+        this.afterTrucks = afterTrucks;
+    }
+
+    static double currentTrucks(Game game, BuildingsTemplate t) {
+        return Sectors.FREIGHT.equals(t.getOperator()) ? game.getSectors().freight().haulage().trucks() : 0;
     }
 
     State before() { return before; }
@@ -349,19 +352,76 @@ final class FleetEconomics {
         return oldSector.feed();
     }
 
+    /** The order's grid and steam cost change, with the share its new plant will run under. */
+    record PowerChange(double gridCost, double steamCoal, double steamShare) {
+        double cost(double coalPrice) { return gridCost + steamCoal * coalPrice; }
+    }
+
+    PowerChange openingPower(FleetPlan.ProjectedCity ahead) {
+        if (!game.getEquipmentForms().canUseSteam(game, template)) return null;
+        String sector = template.getSector();
+        Sector owner = game.getSectors().byKey(sector);
+        double live = owner.getSteamShare();
+        if (live == 0 && (!hasSteam(template, before) && !hasSteam(template, after)
+                && !ahead.hasOpenings() && game.getBuildingManager().getUnderConstructionBySector(sector) == 0)) return null;
+
+        var peers = ahead.surroundings(game, sector, template, true, false);
+        SteamTotals old = new SteamTotals(), next = new SteamTotals();
+        peers.forEach(old::add);
+        next.weight.total = old.weight.total;
+        next.weight.off = old.weight.off;
+        next.bought = old.bought;
+        next.bill = old.bill;
+        old.add(template, before);
+        next.add(template, after);
+        EquipmentForms forms = game.getEquipmentForms();
+        double from = forms.steamShare(sector, old.weight, old.weight, live);
+        double to = forms.steamShare(sector, next.weight, old.weight, live);
+        if (from == 0 && to == 0) return null;
+        return new PowerChange(EquipmentForms.gridDraw(next.bill, to) - EquipmentForms.gridDraw(old.bill, from),
+                EquipmentForms.steamCoal(next.bought, to) - EquipmentForms.steamCoal(old.bought, from), to);
+    }
+
+    private static boolean hasSteam(BuildingsTemplate t, State state) {
+        for (Equipment piece : t.getEquipment()) {
+            if (piece.getEnds() == Equipment.Form.STEAM && state.missing(piece.getId()) > 0) return true;
+        }
+        return false;
+    }
+
+    private final class SteamTotals {
+        private final EquipmentForms.Weight weight = new EquipmentForms.Weight();
+        private double bought, bill;
+
+        void add(BuildingsTemplate t, State state) {
+            if (state.quantity() <= 0 || !t.getSector().equals(template.getSector())) return;
+            double draw = t.getElectricityConsumption(), power = t.powerBought();
+            if (game.foundedUnfitted() && t.hasRecipeChoice()) {
+                Recipe recipe = RecipeChanges.physicalRecipe(game, t, state);
+                draw = recipe.getElectricity();
+                power = Math.max(0, draw - recipe.getGen());
+            }
+            EquipmentForms.weighSteam(weight, t, state.quantity(), draw, state::missing);
+            if (!BuildingsTemplate.isBilledForUtilities(t)) return;
+            double raw = power * state.quantity();
+            bought += raw;
+            bill += raw * game.getEconomyManager().getPowerPriceFor(t);
+        }
+    }
+
     double royalty() {
-        return RecipeChanges.feesAt(game, template, after, surroundings)
-                - RecipeChanges.feesAt(game, template, before, surroundings) + sharedFormRoyalty(1, true);
+        return RecipeChanges.feesAt(game, template, after, surroundings, afterTrucks)
+                - RecipeChanges.feesAt(game, template, before, surroundings, beforeTrucks) + sharedFormRoyalty(1, true);
     }
 
     double equipmentRoyalty(double rate, java.util.Set<String> charged) {
-        return LicenceFees.fleetEquipmentBill(game, template, after, rate, charged, false, surroundings)
-                - LicenceFees.fleetEquipmentBill(game, template, before, rate, charged, false, surroundings)
+        return LicenceFees.fleetEquipmentBill(game, template, after, rate, charged, false, surroundings, afterTrucks)
+                - LicenceFees.fleetEquipmentBill(game, template, before, rate, charged, false, surroundings, beforeTrucks)
                 + sharedFormRoyalty(rate, true);
     }
 
     double equipmentRoyaltyBefore(double rate) {
-        return LicenceFees.fleetEquipmentBill(game, template, before, rate, null, false, surroundings)
+        return LicenceFees.fleetEquipmentBill(game, template, before, rate, null, false, surroundings, beforeTrucks)
                 + sharedFormRoyalty(rate, false);
     }
 
@@ -380,10 +440,10 @@ final class FleetEconomics {
             if (context == null) context = new LinkedHashMap<>(peers);
             context.remove(incumbent);
             context.put(template, before);
-            double old = LicenceFees.sharedFormEquipmentBill(game, incumbent, fleet, rate, context);
+            double old = LicenceFees.sharedFormEquipmentBill(game, incumbent, fleet, rate, context, beforeTrucks);
             if (change) {
                 context.put(template, after);
-                bill += LicenceFees.sharedFormEquipmentBill(game, incumbent, fleet, rate, context) - old;
+                bill += LicenceFees.sharedFormEquipmentBill(game, incumbent, fleet, rate, context, afterTrucks) - old;
             } else {
                 bill += old;
             }

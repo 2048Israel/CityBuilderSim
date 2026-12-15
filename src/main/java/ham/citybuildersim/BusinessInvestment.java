@@ -1863,6 +1863,8 @@ public class BusinessInvestment {
             return running;
         }
 
+        FleetEconomics.PowerChange power() { return projectedPower(unit); }
+
         public double goodsUsed(Good good) { return count * unit.uses(good); }
 
         public double marketable(Good good) {
@@ -2381,9 +2383,28 @@ public class BusinessInvestment {
 
     private double runningCostOf(NewUnit t, double payroll, double fee) {
         if (fee != 0) payroll += fee;
-        return payroll
-                + t.getElectricityConsumption() * economyManager.getPowerPriceFor(t.template())
-                + t.getWaterConsumption() * economyManager.getPricePerWaterUnit();
+        double power = t.getElectricityConsumption() * economyManager.getPowerPriceFor(t.template());
+        FleetEconomics.PowerChange change = projectedPower(t);
+        if (change != null) {
+            power = change.cost(coalPrice()) / t.openingCount();
+        } else if (!t.proposed() && t.quote() == null && newUnitGame != null) {
+            Sector owner = economyManager.getSectors().ownerOf(t.template());
+            if (owner != null && owner.getSteamShare() > 0) {
+                double raw = t.powerBought(), steam = owner.getSteamShare();
+                power = EquipmentForms.gridDraw(raw, steam) * economyManager.getPowerPriceFor(t.template())
+                        + EquipmentForms.steamCoal(raw, steam) * coalPrice();
+            }
+        }
+        return payroll + power + t.getWaterConsumption() * economyManager.getPricePerWaterUnit();
+    }
+
+    private double coalPrice() { return Recipes.pricesOf(newUnitGame).good().applyAsDouble(Good.THERMAL_COAL); }
+
+    private static FleetEconomics.PowerChange projectedPower(NewUnit unit) {
+        if (unit.quote() instanceof OpeningCrew opening && opening.plan != null) return opening.plan.power(unit);
+        if (unit.quote() instanceof SiteCrew site && site.economics() != null)
+            return site.economics().openingPower(FleetPlan.ProjectedCity.EMPTY);
+        return null;
     }
 
     /**

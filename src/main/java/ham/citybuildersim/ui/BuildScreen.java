@@ -1799,6 +1799,8 @@ public final class BuildScreen {
      */
     static String electricityWords(BuildCard.Figures f) {
         double nameplate = f.newUnit().getElectricityConsumption(), draw = f.drawWhenOpen();
+        if (f.steamCoal() > 0)
+            return power(draw) + String.format(" from grid, %.2f t steam coal/mo", f.steamCoal());
         if (!(draw < nameplate - 1e-9)) return power(nameplate);
         return (draw > 0 && draw < 1 ? Math.round(draw * 1000) + " W" : power(draw)) + ", of its " + power(nameplate);
     }
