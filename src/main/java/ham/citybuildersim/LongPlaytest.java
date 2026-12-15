@@ -1832,10 +1832,27 @@ public class LongPlaytest {
         private boolean settling;
         private double opened, cap, openedFlow, since, lastHeld, lastFlow;
         private int lastMonth;
+        /** The city's money unit the watch's figures are in (Denomination.getUnit()). */
+        private double unit;
 
         WindowWatch(Game city) {
             this.city = city;
+            this.unit = city.getDenomination().getUnit();
             reread();
+        }
+
+        /**
+         * The watch's figures restated in the city's unit as it stands. When the money is reformed, the central bank restates the
+         * principal and the month's lines in the new unit; a figure the watch kept from before is restated the same way, not read as
+         * principal written off (CUR1: the 80's seeds 3, 5, 11 and 13, at the reform's month, m1801).
+         */
+        private void restate() {
+            double now = city.getDenomination().getUnit();
+            if (now == unit) return;
+            double by = unit / now;
+            lastHeld *= by;  lastFlow *= by;  struck *= by;  struckCap *= by;
+            opened *= by;  cap *= by;  openedFlow *= by;  since *= by;
+            unit = now;
         }
 
         /** The month's principal lent less repaid, the central bank's own two lines: cleared at the top of a month. */
@@ -1843,11 +1860,13 @@ public class LongPlaytest {
 
         /** What the principal has moved by since it was last read with no line to show for it: the same month's lines have gone on counting, a new month's began at nothing. */
         double drift() {
+            restate();
             return city.getCentralBank().getAdvancesToBank() - lastHeld - (flow() - (city.getMonth() == lastMonth ? lastFlow : 0));
         }
 
         /** Reads the principal and its lines as they stand. */
         void reread() {
+            restate();
             lastHeld = city.getCentralBank().getAdvancesToBank();
             lastFlow = flow();
             lastMonth = city.getMonth();
@@ -1891,13 +1910,17 @@ public class LongPlaytest {
         }
 
         /** Whether the last settle or advance was itself past its cap, which its own judgement has said. */
-        boolean struckPast() { return struck > struckCap + MoneyAudit.CENT; }
+        boolean struckPast() {
+            restate();
+            return struck > struckCap + MoneyAudit.CENT;
+        }
 
         /**
          * The cap the window answers to: the one it was last struck under while it stands as that left it, and the collateral as it
          * stands too once it has grown with no advance to show for it, by a cent whatever its size (REV-WM1).
          */
         double answersTo(double window, double repriced) {
+            restate();
             boolean grown = window > struck + MoneyAudit.CENT, writtenUp = drift() > MoneyAudit.CENT;
             return grown || writtenUp ? Math.min(struckCap, repriced) : struckCap;
         }

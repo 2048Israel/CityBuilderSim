@@ -192,6 +192,7 @@ public class MoneyReformCheck {
         ratesNeverNought();
         reformSites();
         playtestSites();
+        playtestWindow();
         twinWindow();
         foreignAlone();
         modelGates();
@@ -412,6 +413,33 @@ public class MoneyReformCheck {
         assertTrue("fixture: the rate pinned under the founding's cent in today's unit", LongPlaytest.fxRate(g) < cent);
         close("a rate under the founding's cent in today's unit converts at the cent: the clamp, dollars", LongPlaytest.usdFor(g, 100), 100 / cent, 1e-12);
         close("...and local money", LongPlaytest.localFor(g, 100), 100 * cent, 1e-12);
+    }
+
+    /**
+     * The playtest's watch on the window across a reform (CUR1: the 80's seeds 3, 5, 11 and 13 at m1801). The reform restates the
+     * principal lent to the bank a hundredth; the watch restates what it read before the same way, so it sees nothing written off.
+     */
+    static void playtestWindow() {
+        out.println("\n--- the playtest's watch on the window reads a reform as no principal written off ---");
+        Game g = new Game(GameFiles.scratch("money-reform-window"));
+        PrintStream was = System.out;
+        System.setOut(new PrintStream(java.io.OutputStream.nullOutputStream()));
+        try {
+            g.run();
+        } finally {
+            System.setOut(was);
+        }
+        CentralBank cb = g.getCentralBank();
+        cb.setWindowCapacity(() -> 1e9);
+        double lent = cb.advanceToBank(5_000_000), held = cb.getAdvancesToBank();
+        // The reform is a month's first act, so the month's lines are cleared and the principal stands from the months before.
+        cb.startMonth();
+        LongPlaytest.WindowWatch watch = LongPlaytest.WindowWatch.on(g);
+        assertTrue("fixture: the bank owes the window five million or more, from before this month, and the watch reads it",
+                lent == 5_000_000 && held >= lent && cb.getAdvancedToBank() == 0 && cb.getRepaidByBank() == 0);
+        assertTrue("fixture: the reform by a hundred goes through", g.reformCurrencyForTest(100));
+        close("fixture: the principal is restated a hundredth", cb.getAdvancesToBank() * 100, held, 1e-6);
+        close("the watch sees no principal moved without an advance or a repayment", watch.drift(), 0, MoneyAudit.CENT / 100);
     }
 
     /**
