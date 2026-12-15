@@ -154,3 +154,29 @@ bank's shares and the Overview then says what the debt says.
   everything the city holds in its bank is worth no more than the bank.
 - The Overview says "owes N years of its revenue" when the government is in
   debt.
+
+## REV-FWR1 on b0ea0b9b4: FIX (2026-12-14 23:32), the work for delta 2
+
+The class: more than one figure for a warrant, and the cap checked at issue,
+not kept. Wanted: ONE diluted mark from the register as it stands (after
+every offering, retirement, split, exercise) read by every path; a buyback
+pays at most it, never a stale raw quote; an exercise moves the register so
+the mark is true after it; the cap an invariant on every share-count event,
+retirement included; the load repair the same rule for every legacy count
+(50 on 100 too), recomputing toRaise (keeping real arrears), the idle-cash
+letter and band; an inbox letter for a cancellation; Alerts say "owes";
+zero value said truly; his test after EVERY event (forward and reverse
+splits, intermediate prices, recoveries), the transfer against an
+independent figure, the repaired city re-saved and reloaded to the same
+next month to the cent; the notes say why a fifth and not TARP's 15%.
+
+1. P1 buyback at the raw quote (Game 6115, 6159; Exchange 643-647): after 12 months the fund marks at fair value; a stale high trade drains capital. FundCheck 580 forces both prices equal.
+2. P1 TreasuryFund 1353, 685-693, Game 23895: a pre-fix withdrawal carries the inflated mark into saved toRaise; repair must recompute it, keeping arrears (SaveFileCheck 156-171).
+3. P1 exercise (Bank 2919, Game 6127-6131): 100 shares, 25 city's, 20 warrants, price 2, strike 1: mark 12.50, exercise credits 10 shares worth 20 at the unchanged mark. FundCheck 706-710 checks quantity only.
+4. partial buyback values on the count before both offerings (Game 6110-6116, Bank 2884); FundCheck 902-908 injects cash without issuing shares.
+5. P1 retirement (Exchange 2316, Bank 2616, 2967): once consent lapses the desk retires common; 0.5 of 100 retired takes 20 warrants past 20%.
+6. P1 load repair (Bank 2985): 50 on 100 survives; any count past 100 cut regardless; Game 23896 reports only in the log.
+7. a fifth is a game choice: TARP used 15% of the preferred's value; Nasdaq 5635(d) includes exactly 20%.
+8. P1 FundCheck 636-661, 688-699: only three recovery prices after two forward splits; transfer compared with its own preview; repaired city never re-saved.
+9. Game 23997, Alerts 743-754: load restores the old idle-cash letter and band beside corrected wealth; Alerts render negative years.
+10. Inbox 960-962, BankScreen 5982-5985, Game 6081: zero value said as "already reach 20%" even for an unlisted bank with no warrants.
