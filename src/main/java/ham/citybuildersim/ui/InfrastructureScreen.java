@@ -1358,8 +1358,8 @@ final class InfrastructureScreen {
         double level = policy.getExpectedLevel();
         java.util.function.DoubleFunction<String> reads = r -> r <= 0 ? "free" : unitPrice(r * level);
         // ...to the cap in today's unit (B6, 0.7.47), as TaxPolicy.setTransitFare() holds it.
-        Ladder ladder = ui.policyScreen.ownLadder("fare", fare, 0,
-                policy.maxTransitFare(), policy.maxTransitFare() / 20, reads);
+        Ladder ladder = ui.policyScreen.ownLadder("fare", fare,
+                Ladder.money(0, TaxPolicy.MAX_TRANSIT_FARE, TaxPolicy.MAX_TRANSIT_FARE / 20, ui.game.getDenomination()), reads);
         /*
          * ...AND THE ANCHOR ON THE CARD (0.7.49): the dial's founding price
          * and the level it is charged at, which the (i) alone carried; and a

@@ -29,7 +29,7 @@ final class CreditRulesPane {
                 page.getChildren().add(Kept.scope("head:sold", () -> PolicyScreen.words("LOANS THE BANK SELLS · set at once",
                         Palette.SIZE_LABEL + 2, Palette.TEXT)));
             page.getChildren().add(Kept.scope(dial, () -> {
-                Ladder ladder = Ladder.of(dial.min, dial.max, dial.step, v -> CreditRules.reading(dial, v))
+                Ladder ladder = Ladder.dimensionless(dial.min, dial.max, dial.step).readBy(v -> CreditRules.reading(dial, v))
                         .current(rules.get(dial))
                         .appliesAtOnce(v -> { rules.set(dial, v); redraw.run(); })
                         .wide(420);
@@ -69,7 +69,7 @@ final class CreditRulesPane {
 
     /** One rule's Ladder as build() makes it, set at once, its ends, step and reading the dial's (UX23: Credit draws each rule on a track, and the Ladder is the knob). */
     static Ladder ladder(CreditRules rules, CreditRules.Dial dial, Runnable redraw, double wide) {
-        return Ladder.of(dial.min, dial.max, dial.step, v -> CreditRules.reading(dial, v))
+        return Ladder.dimensionless(dial.min, dial.max, dial.step).readBy(v -> CreditRules.reading(dial, v))
                 .current(rules.get(dial))
                 .appliesAtOnce(v -> { rules.set(dial, v); redraw.run(); })
                 .wide(wide);

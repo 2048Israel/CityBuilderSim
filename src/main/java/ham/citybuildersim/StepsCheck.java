@@ -2,11 +2,14 @@ package ham.citybuildersim;
 
 import ham.citybuildersim.ui.BuildTiles;
 import ham.citybuildersim.ui.KeptBench;
+import ham.citybuildersim.ui.Ladder;
 import javafx.application.Platform;
 import java.io.OutputStream;
 import java.io.PrintStream;
+import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 
@@ -66,6 +69,45 @@ public final class StepsCheck {
             check("a reach below the scaled minimum stays in today's money at " + factor,
                     Arrays.equals(MagnitudeSteps.money(0, foundingMinimum, denomination, reach), new double[] {reach}));
             countSteps("the count keeps the same steps at " + factor, quantity, 10_000, 1_000);
+        }
+    }
+
+    /** The slider and button-only paths both require a grid with an explicit unit. */
+    static void ladderGrids() throws ClassNotFoundException {
+        check("closed Ladder and Grid constructors prevent raw numeric construction",
+                Arrays.stream(Ladder.class.getDeclaredConstructors()).allMatch(c -> Modifier.isPrivate(c.getModifiers())
+                        && Arrays.asList(c.getParameterTypes()).contains(Ladder.Grid.class))
+                && Arrays.stream(Ladder.Grid.class.getDeclaredConstructors()).allMatch(c -> Modifier.isPrivate(c.getModifiers())));
+        check("the only Ladder factories are the dimensionless and denomination-aware grids",
+                Arrays.stream(Ladder.class.getDeclaredMethods())
+                        .filter(m -> Modifier.isStatic(m.getModifiers()))
+                        .filter(m -> m.getReturnType() == Ladder.class || m.getReturnType() == Ladder.Grid.class)
+                        .allMatch(m -> m.getReturnType() == Ladder.Grid.class && switch (m.getName()) {
+                            case "dimensionless" -> Arrays.equals(m.getParameterTypes(),
+                                    new Class<?>[] {double.class, double.class, double.class});
+                            case "money" -> Arrays.equals(m.getParameterTypes(),
+                                    new Class<?>[] {double.class, double.class, double.class, Denomination.class});
+                            default -> false;
+                        }));
+        String policy = "ham.citybuildersim.ui.PolicyScreen";
+        ClassLoader loader = StepsCheck.class.getClassLoader();
+        Class<?> lever = Class.forName(policy + "$Lever", false, loader);
+        check("every policy lever, staged slider and currency stepper accepts a typed grid",
+                Arrays.stream(lever.getDeclaredConstructors())
+                        .allMatch(c -> Arrays.asList(c.getParameterTypes()).contains(Ladder.Grid.class))
+                && Arrays.stream(Class.forName(policy, false, loader).getDeclaredMethods())
+                        .filter(m -> Set.of("ownLadder", "stepper").contains(m.getName()))
+                        .allMatch(m -> Arrays.asList(m.getParameterTypes()).contains(Ladder.Grid.class)));
+
+        for (double unit : new double[] {1, 40, 1000, Denomination.MAX_UNIT}) {
+            Denomination denomination = new Denomination();
+            if (unit > 1) denomination.lop(unit);
+            Ladder.Grid money = Ladder.money(5, 5000, 5, denomination);
+            Ladder.Grid count = Ladder.dimensionless(5, 5000, 5);
+            check("a money grid scales each bound and step once at " + unit,
+                    money.min() == 5 / unit && money.max() == 5000 / unit && money.step() == 5 / unit);
+            check("a dimensionless grid preserves its numbers at " + unit,
+                    count.min() == 5 && count.max() == 5000 && count.step() == 5);
         }
     }
 
@@ -251,6 +293,7 @@ public final class StepsCheck {
         countSteps("3.4 billion steps by a billion and a tenth of one", 3.4e9, 1e9, 1e8);
         countSteps("just below a decade keeps the lower leading unit", Math.nextDown(1e15), 1e14, 1e13);
         moneySteps();
+        ladderGrids();
         close("a count cannot wrap negative when increased", MagnitudeSteps.count(Long.MAX_VALUE, 1e18), Long.MAX_VALUE);
         close("a count cannot step below zero", MagnitudeSteps.count(7, -10), 0);
 

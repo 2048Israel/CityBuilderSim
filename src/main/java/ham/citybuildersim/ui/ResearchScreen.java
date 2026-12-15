@@ -2,6 +2,7 @@ package ham.citybuildersim.ui;
 
 import ham.citybuildersim.CityCalendar;
 import ham.citybuildersim.DecisionLog;
+import ham.citybuildersim.Denomination;
 import ham.citybuildersim.BuildAdvice;
 import ham.citybuildersim.EquipmentFit;
 import ham.citybuildersim.Game;
@@ -285,12 +286,13 @@ final class ResearchScreen {
         for (Entry e : problems) card.getChildren().add(Kept.scope("problem:" + e.code(), () -> problemRow(e)));
         if (!drawsLevers(r, fu)) return card;
 
-        double moneyUnit = g.getDenomination().getUnit();
-        ResearchView.Dial gd = ResearchView.grantDial(fu, moneyUnit), pd = ResearchView.prizeDial(fu, moneyUnit);
-        PolicyScreen.Lever grant = new PolicyScreen.Lever(grantKey(f), fieldName(f) + " grant", fu.grant(), gd.min(), gd.max(), gd.step(),
-                Money::unitPrice, v -> setGrant(f, v));
-        PolicyScreen.Lever prize = new PolicyScreen.Lever(prizeKey(f), fieldName(f) + " prize", fu.prize(), pd.min(), pd.max(), pd.step(),
-                Money::unitPrice, v -> setPrize(f, v));
+        Denomination denomination = g.getDenomination();
+        ResearchView.Dial gd = ResearchView.foundingGrantDial(fu, denomination);
+        ResearchView.Dial pd = ResearchView.foundingPrizeDial(fu, denomination);
+        PolicyScreen.Lever grant = new PolicyScreen.Lever(grantKey(f), fieldName(f) + " grant", fu.grant(),
+                Ladder.money(gd.min(), gd.max(), gd.step(), denomination), Money::unitPrice, v -> setGrant(f, v));
+        PolicyScreen.Lever prize = new PolicyScreen.Lever(prizeKey(f), fieldName(f) + " prize", fu.prize(),
+                Ladder.money(pd.min(), pd.max(), pd.step(), denomination), Money::unitPrice, v -> setPrize(f, v));
         boolean hosted = fu.roomPosts() > 0;
         Ladder grantLadder = policy.ladderOf(grant).greyed(!hosted);
         if (hosted) grantLadder.marks(new double[] {fu.grantToFillRoom()}, new String[] {"room"});

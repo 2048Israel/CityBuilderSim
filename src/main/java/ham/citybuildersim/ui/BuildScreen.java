@@ -3019,7 +3019,8 @@ public final class BuildScreen {
     // as it stands when they fire, never the one the draw held, and a redraw does not set a slider the player is holding.
     VBox autoMarginCard(AutoBuilder ab) {
         String[] w = autoMarginWords(ab.getSlack());
-        VBox dial = Ladder.of(0, AutoBuilder.SLACK_MOST * 100, AutoBuilder.STEP * 100, v -> String.format("%.0f%%", v))
+        VBox dial = Ladder.dimensionless(0, AutoBuilder.SLACK_MOST * 100, AutoBuilder.STEP * 100)
+                .readBy(v -> String.format("%.0f%%", v))
                 .current(ab.getSlack() * 100)
                 .appliesAtOnce(v -> { ui.game.getAutoBuilder().setSlack(v / 100, ui.game.getDecisions()); showOverview(); })
                 .wide(AUTO_DIAL).build();
@@ -3029,7 +3030,8 @@ public final class BuildScreen {
     VBox autoLimitCard(AutoBuilder ab) {
         String[] w = autoLimitWords(ab, ui.game);
         double now = AutoBuilder.ratio(ui.game);
-        Ladder ladder = Ladder.of(0, AutoBuilder.DEBT_LIMIT_MOST * 100, AutoBuilder.DEBT_STEP * 100, v -> String.format("%.0f%%", v))
+        Ladder ladder = Ladder.dimensionless(0, AutoBuilder.DEBT_LIMIT_MOST * 100, AutoBuilder.DEBT_STEP * 100)
+                .readBy(v -> String.format("%.0f%%", v))
                 .current(ab.getDebtLimit() * 100)
                 .appliesAtOnce(v -> { ui.game.getAutoBuilder().setDebtLimit(v / 100, ui.game.getDecisions()); showOverview(); })
                 .wide(AUTO_DIAL);

@@ -1,5 +1,6 @@
 package ham.citybuildersim.ui;
 
+import ham.citybuildersim.Denomination;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
 import javafx.geometry.Pos;
@@ -28,7 +29,7 @@ import static ham.citybuildersim.ui.Levers.*;
  * one of them with an ad-hoc pair of buttons of its own. Three shapes of one
  * control, each with its own idea of how wide the reading was and whether
  * the ends were said. This replaced all three: every dial on the policy tab,
- * and the fare on Services, is Ladder.of(...).build().
+ * and the fare on Services, uses the same Ladder with a grid in its own units.
  *
  * THE SENSITIVITY IS THE STEP, AND NOTHING ELSE. The buttons move one step,
  * the slider snaps to it, and the ends line says what it is. There is no
@@ -99,22 +100,41 @@ public final class Ladder {
     private DoubleConsumer track;
     private String idle;
 
-    private Ladder(double min, double max, double step, DoubleFunction<String> reads) {
-        this.min = min;
-        this.max = Math.max(min, max);
-        this.step = step;
+    private Ladder(Grid grid, DoubleFunction<String> reads) {
+        this.min = grid.min();
+        this.max = grid.max();
+        this.step = grid.step();
         this.reads = reads;
         this.stepReads = reads;
         this.current = min;
     }
 
-    /**
-     * A dial from min to max in steps of step, read by reads - the same
-     * formatter for the reading, the ends and, unless stepReads() says
-     * otherwise, the step.
-     */
-    public static Ladder of(double min, double max, double step, DoubleFunction<String> reads) {
-        return new Ladder(min, max, step, reads);
+    /** A control's bounds and step in the units its callbacks take. */
+    public static final class Grid {
+        private final double min, max, step;
+
+        private Grid(double min, double max, double step) {
+            this.min = min;
+            this.max = Math.max(min, max);
+            this.step = step;
+        }
+
+        public double min() { return min; }
+        public double max() { return max; }
+        public double step() { return step; }
+
+        /** Reads the thumb, bounds and step using one formatter by default. */
+        public Ladder readBy(DoubleFunction<String> reads) { return new Ladder(this, reads); }
+    }
+
+    /** A grid for counts, physical quantities, ratios or other values outside the local currency. */
+    public static Grid dimensionless(double min, double max, double step) {
+        return new Grid(min, max, step);
+    }
+
+    /** A grid in founding money, converted to the city's current unit. */
+    public static Grid money(double min, double max, double step, Denomination denomination) {
+        return new Grid(denomination.money(min), denomination.money(max), denomination.money(step));
     }
 
     /** What the city is charging now: the reading is in accent when the thumb is off it. */

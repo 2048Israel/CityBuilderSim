@@ -678,10 +678,13 @@ final class PolicyScreen {
             new java.util.LinkedHashMap<>();
 
     /** One dial: what it is, where it can go, how to read it, how to set it. */
-    record Lever(String key, String name, double current,
-                         double min, double max, double step,
+    record Lever(String key, String name, double current, Ladder.Grid grid,
                          java.util.function.DoubleFunction<String> read,
-                         java.util.function.DoubleConsumer apply) { }
+                         java.util.function.DoubleConsumer apply) {
+        double min() { return grid.min(); }
+        double max() { return grid.max(); }
+        double step() { return grid.step(); }
+    }
 
     boolean isStaged(String key) { return policyStaged.containsKey(key); }
 
@@ -793,7 +796,7 @@ final class PolicyScreen {
      */
     Ladder ladderOf(Lever lever) {
         policyLevers.put(lever.key(), lever);
-        return Ladder.of(lever.min(), lever.max(), lever.step(), lever.read())
+        return lever.grid().readBy(lever.read())
                 .current(lever.current())
                 .showing(bounded(baseAt(lever), lever))
                 .offAtCurrent(isStaged(lever.key()) && changesAtCurrent(lever))
@@ -1133,13 +1136,12 @@ final class PolicyScreen {
      * carried to a tab the dial is not on. ui.redraw() draws whatever screen
      * registered itself last, which on this tab is showPolicyMenu().
      */
-    Ladder ownLadder(String key, double current, double min, double max,
-                     double step, java.util.function.DoubleFunction<String> label) {
-        return Ladder.of(min, max, step, label)
+    Ladder ownLadder(String key, double current, Ladder.Grid grid, DoubleFunction<String> label) {
+        return grid.readBy(label)
                 .current(current)
                 .showing(staged(key, current))
                 .stages(v -> {
-                    if (moved(v, current, step)) stage(key, v); else unstage(key);
+                    if (moved(v, current, grid.step())) stage(key, v); else unstage(key);
                     ui.redraw();   // whichever screen the dial is on - the fare dial lives on Infrastructure
                 });
     }
@@ -2773,8 +2775,8 @@ final class PolicyScreen {
 
     /** The together dial's lever: the income rate, the three's one number. */
     Lever togetherLever(TaxPolicy live) {
-        return new Lever(EVERY_TAX, "Income taxes, together", live.getIncomeTaxRate(), 0, TaxPolicy.MAX_INCOME_TAX,
-                STEP_INCOME, Money::pct2, live::setIncomeTaxRate);
+        return new Lever(EVERY_TAX, "Income taxes, together", live.getIncomeTaxRate(),
+                Ladder.dimensionless(0, TaxPolicy.MAX_INCOME_TAX, STEP_INCOME), Money::pct2, live::setIncomeTaxRate);
     }
 
     /** OTHER DUTIES: the fuel duty, the port dues and the capital gains, each a row with its figure that opens its own page. */
@@ -2860,8 +2862,7 @@ final class PolicyScreen {
     VBox fuelDutyCard(TaxPolicy live) {
         double current = live.getFuelDuty(), level = live.getExpectedLevel();
         java.util.function.DoubleFunction<String> reads = v -> v <= 0 ? "none" : unitPrice(v * level) + " a litre";
-        Lever lever = new Lever(FUEL_DUTY, "The fuel duty", current, 0, live.maxFuelDuty(), live.maxFuelDuty() / FUEL_DUTY_STEPS, reads,
-                live::setFuelDuty);
+        Lever lever = new Lever(FUEL_DUTY, "The fuel duty", current, fuelDutyGrid(), reads, live::setFuelDuty);
         Ladder ladder = ladderOf(lever);
         DoubleFunction<List<Effect>> effects = fuelDutyEffects(live);
         String status = current <= 0 ? "None: the pump's price is the grocers' and their sales tax."
@@ -2871,9 +2872,14 @@ final class PolicyScreen {
                 staged(FUEL_DUTY, current), effects, CAVEAT_LINE, FUEL_CAVEAT + " " + CAVEAT, null));
     }
 
+    /** The fuel duty's founding cap divided into the same steps for both the dial and its preview. */
+    private Ladder.Grid fuelDutyGrid() {
+        return Ladder.money(0, TaxPolicy.MAX_FUEL_DUTY, TaxPolicy.MAX_FUEL_DUTY / FUEL_DUTY_STEPS, ui.game.getDenomination());
+    }
+
     /** The fuel duty's effects at any value of its thumb (pure: the probe reads them): the duty a month, a litre at the pump, THE BUDGET. */
     DoubleFunction<List<Effect>> fuelDutyEffects(TaxPolicy live) {
-        double current = live.getFuelDuty(), step = live.maxFuelDuty() / FUEL_DUTY_STEPS;
+        double current = live.getFuelDuty(), step = fuelDutyGrid().step();
         return v -> {
             TaxPolicy after = previewFor(FUEL_DUTY, v, current, step);
             return List.of(
@@ -2926,8 +2932,8 @@ final class PolicyScreen {
     VBox portDuesCard(TaxPolicy live) {
         double current = live.getPortDues();
         java.util.function.DoubleFunction<String> reads = v -> v <= 0 ? "none" : times(v) + " the default due";
-        Lever lever = new Lever(PORT_DUES, "The port dues", current, 0, TaxPolicy.MAX_PORT_DUES, PORT_DUES_STEP, reads,
-                live::setPortDues);
+        Lever lever = new Lever(PORT_DUES, "The port dues", current,
+                Ladder.dimensionless(0, TaxPolicy.MAX_PORT_DUES, PORT_DUES_STEP), reads, live::setPortDues);
         Ladder ladder = ladderOf(lever).marks(new double[] {TaxPolicy.DEFAULT_PORT_DUES}, new String[] {"the default"});
         DoubleFunction<List<Effect>> effects = portDuesEffects(live);
         String status = current <= 0 ? "None: cargo crosses the berths free of dues, and their cost falls on the treasury alone."
@@ -3038,7 +3044,7 @@ final class PolicyScreen {
     /** The accepted inclusion dial: the fraction of a net gain, at the holder's wage-tax rate. */
     VBox gainsInclusionCard(TaxPolicy live) {
         double current = live.getCapitalGainsInclusion();
-        Lever lever = new Lever("gainsInclusion", "Capital gains inclusion", current, 0, 1, .05,
+        Lever lever = new Lever("gainsInclusion", "Capital gains inclusion", current, Ladder.dimensionless(0, 1, .05),
                 PolicyScreen::pct0, live::setCapitalGainsInclusion);
         Ladder ladder = ladderOf(lever).marks(new double[] {TaxPolicy.DEFAULT_CAPITAL_GAINS_INCLUSION}, new String[] {"the default"});
         String info = "This share of realised net gains is taxed at the holder's wage-tax rate. Unused losses carry forward. "
@@ -3072,8 +3078,9 @@ final class PolicyScreen {
             case "Wage" -> live::setWageTaxRate;
             default -> live::setPropertyTaxRate;
         };
-        return new Lever(key, "The " + which.toLowerCase() + " rate", current, 0,
-                property ? TaxPolicy.MAX_PROPERTY_TAX : TaxPolicy.MAX_INCOME_TAX, property ? STEP_PROPERTY : STEP_INCOME, Money::pct2, apply);
+        return new Lever(key, "The " + which.toLowerCase() + " rate", current,
+                Ladder.dimensionless(0, property ? TaxPolicy.MAX_PROPERTY_TAX : TaxPolicy.MAX_INCOME_TAX,
+                        property ? STEP_PROPERTY : STEP_INCOME), Money::pct2, apply);
     }
 
     /** A tax's base on a dial card: what it raises and THE BUDGET before and after (and, for profit, the bank at Retail's rate - B5); on Who pays, "THE CITY'S <TAX> RATE". */
@@ -3146,7 +3153,7 @@ final class PolicyScreen {
     Lever ownLever(String key, String name, double current, double limit, double cap, double step, double city,
                    java.util.function.DoubleConsumer apply) {
         double[] ends = ownEnds(current, staged(key, current), limit, cap, step, city);
-        return new Lever(key, name, current, ends[0], ends[1], step, o -> offsetReads(key, o), apply);
+        return new Lever(key, name, current, Ladder.dimensionless(ends[0], ends[1], step), o -> offsetReads(key, o), apply);
     }
 
     /** ...its two ends (pure): the lowest and highest moves, a step apart from -limit, whose rate stays within 0 and the cap, widened to the move kept and the one staged. */
@@ -3584,7 +3591,8 @@ final class PolicyScreen {
         if (fields == null) return null;
         double relief = live.getFarmlandRelief();
         double ground = ui.game.getEconomyManager().landValueOf(fields);
-        Lever lever = new Lever("farmland", "Farmland relieved", relief, 0, 1, .05, PolicyScreen::pct0, live::setFarmlandRelief);
+        Lever lever = new Lever("farmland", "Farmland relieved", relief, Ladder.dimensionless(0, 1, .05),
+                PolicyScreen::pct0, live::setFarmlandRelief);
         Ladder ladder = ladderOf(lever).stepReads(PolicyScreen::stepWord);
         DoubleFunction<List<Effect>> effects = farmlandEffects(live);
         return dialIn(new DialCard(Icons.FARMS, Palette.MONEY, "FARMLAND, AND WHAT IT IS ASSESSED AT", FARMLAND_INFO,
@@ -4249,9 +4257,12 @@ final class PolicyScreen {
 
     /** THE MINIMUM WAGE on its dial card: read in today's money, set in founding money (D6); the tie and who is paid it under the reading, the preview of the floor's own move beside the dial. */
     VBox floorCard(LabourMarket market, double floor, FloorView view, boolean moved) {
-        double min = market.getMinSettable(), max = market.getMaxSettable(), step = (max - min) / 200;
+        Denomination denomination = ui.game.getDenomination();
+        double unit = denomination.getUnit();
+        double min = market.getMinSettable() * unit, max = market.getMaxSettable() * unit;
+        Ladder.Grid grid = Ladder.money(min, max, (max - min) / 200, denomination);
         DoubleFunction<String> today = v -> unitPrice(market.cashAt(v));
-        Ladder ladder = ownLadder("floor", floor, min, max, step, today).stepReads(v -> today.apply(v) + " a month");
+        Ladder ladder = ownLadder("floor", floor, grid, today).stepReads(v -> today.apply(v) + " a month");
         double want = staged("floor", floor);
         String info = FLOOR_INFO + " The floor is tied to " + market.getFloorTie().label() + ": " + floorTieWords(market)
                 + ". The dial is set in founding money - " + unitPrice(floor) + " a month at founding "
@@ -4544,7 +4555,7 @@ final class PolicyScreen {
             cb.setTargetShare(Integer.parseInt(picked.replace("%", "")) / 100.0);
             again.run();
         });
-        Ladder ladder = Ladder.of(0, CentralBank.MAX_QE_SHARE, HOLDINGS_STEP, PolicyScreen::pct0)
+        Ladder ladder = Ladder.dimensionless(0, CentralBank.MAX_QE_SHARE, HOLDINGS_STEP).readBy(PolicyScreen::pct0)
                 .current(cb.getTargetShare())
                 .appliesAtOnce(v -> { cb.setTargetShare(Math.round(v * 100) / 100.0); again.run(); });
         DoubleFunction<List<Effect>> effects = holdingsEffects();
@@ -4910,20 +4921,27 @@ final class PolicyScreen {
     }
 
     /** A figure's − and + steps, staged under `key` against what it is now; `down` and `up` say what each does. */
-    private HBox stepper(String key, double now, double step, double lo, double hi, String down, String up) {
+    private HBox stepper(String key, double now, Ladder.Grid grid, String down, String up) {
         double want = staged(key, now);
         HBox row = Kept.row(6,
-                stepChip("− " + down, () -> restage(key, now, want - step, step, lo, hi), false),
-                stepChip("+ " + up, () -> restage(key, now, want + step, step, lo, hi), false));
+                stepChip("− " + down, () -> restage(key, now, want - grid.step(), grid), false),
+                stepChip("+ " + up, () -> restage(key, now, want + grid.step(), grid), false));
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
     }
 
     /** A stepped value staged on the grid of its steps from what it is now, held between its limits, or put back when it is where it started. */
-    private void restage(String key, double now, double to, double step, double lo, double hi) {
-        double next = snapped(Math.max(lo, Math.min(hi, to)), now, step);
-        if (moved(next, now, step)) stage(key, next); else unstage(key);
+    private void restage(String key, double now, double to, Ladder.Grid grid) {
+        double next = snapped(Math.max(grid.min(), Math.min(grid.max(), to)), now, grid.step());
+        if (moved(next, now, grid.step())) stage(key, next); else unstage(key);
         showPolicyMenu();
+    }
+
+    /** A step is a share of the live exchange quote, with a minimum of one step. */
+    private Ladder.Grid quoteGrid(double quote, double share) {
+        Denomination denomination = ui.game.getDenomination();
+        double foundingStep = quote * denomination.getUnit() * share;
+        return Ladder.money(foundingStep, Double.POSITIVE_INFINITY, foundingStep, denomination);
     }
 
     /**
@@ -5279,7 +5297,7 @@ final class PolicyScreen {
         // The peg is in its anchor's money (WN4b): the figure and its steps are D$ per unit of it; the rate it holds against the US$ is the cells' (and the shadow's).
         int kept = fx.getPegAnchor(), to = stagedAnchor(fx);
         boolean reanchor = to != kept;
-        double held = fx.getPegRate(), peg = fx.getPegPerAnchor(), want = staged(XR_PEG, peg), step = peg * PEG_STEP;
+        double held = fx.getPegRate(), peg = fx.getPegPerAnchor(), want = staged(XR_PEG, peg);
         String per = kept == 0 ? "" : " per " + anchorMark(kept);
         HBox big;
         if (reanchor) {
@@ -5290,7 +5308,7 @@ final class PolicyScreen {
             big = Kept.row(8, figure(curRate(want), Palette.SIZE_LEAD, Palette.TEXT_HEAD),
                     words("per " + anchorMark(kept), Palette.SIZE_BODY, Palette.TEXT_LABEL),
                     // Kept (KP6): the steps come and go with a re-peg staged, so they are a scope of their own, and the cards under them keep their nodes.
-                    Kept.scope("steps", () -> stepper(XR_PEG, peg, step, step, Double.MAX_VALUE, pct0(PEG_STEP) + " · revalue", pct0(PEG_STEP) + " · devalue")));
+                    Kept.scope("steps", () -> stepper(XR_PEG, peg, quoteGrid(peg, PEG_STEP), pct0(PEG_STEP) + " · revalue", pct0(PEG_STEP) + " · devalue")));
         }
         big.setAlignment(Pos.CENTER_LEFT);
         VBox c = card(cardHead(Icons.EXCHANGE, Palette.MONEY, "THE PEG", pegInfo(),
@@ -5436,13 +5454,14 @@ final class PolicyScreen {
         double centre = fx.getBandCentre(), slope = fx.getBandSlope(), width = fx.getBandWidth();
         double wc = staged(XR_CENTRE, centre), ws = staged(XR_SLOPE, slope), ww = staged(XR_WIDTH, width);
         VBox cCentre = fxCell("CENTRE", curRate(wc), "per " + Currency.FOREIGN_SYMBOL + (isStaged(XR_CENTRE) ? " · staged" : ""), null);
-        cCentre.getChildren().add(stepper(XR_CENTRE, centre, centre * CENTRE_STEP, centre * CENTRE_STEP, Double.MAX_VALUE,
+        cCentre.getChildren().add(stepper(XR_CENTRE, centre, quoteGrid(centre, CENTRE_STEP),
                 pct0(CENTRE_STEP), pct0(CENTRE_STEP)));
         VBox cSlope = fxCell("SLOPE", signedPct1(ws) + " a year", "the centre crawls" + (isStaged(XR_SLOPE) ? " · staged" : ""), null);
-        cSlope.getChildren().add(stepper(XR_SLOPE, slope, SLOPE_STEP, -ForeignAccounts.MAX_BAND_SLOPE,
-                ForeignAccounts.MAX_BAND_SLOPE, pointsOf(SLOPE_STEP * 100), pointsOf(SLOPE_STEP * 100)));
+        cSlope.getChildren().add(stepper(XR_SLOPE, slope,
+                Ladder.dimensionless(-ForeignAccounts.MAX_BAND_SLOPE, ForeignAccounts.MAX_BAND_SLOPE, SLOPE_STEP),
+                pointsOf(SLOPE_STEP * 100), pointsOf(SLOPE_STEP * 100)));
         VBox cWidth = fxCell("WIDTH", "±" + share1(ww), "either side of the centre" + (isStaged(XR_WIDTH) ? " · staged" : ""), null);
-        cWidth.getChildren().add(stepper(XR_WIDTH, width, WIDTH_STEP, 0, ForeignAccounts.MAX_BAND_WIDTH,
+        cWidth.getChildren().add(stepper(XR_WIDTH, width, Ladder.dimensionless(0, ForeignAccounts.MAX_BAND_WIDTH, WIDTH_STEP),
                 pointsOf(WIDTH_STEP * 100), pointsOf(WIDTH_STEP * 100)));
         VBox weak = fxCell("THE WEAK EDGE", curRate(fx.bandWeakEdge()), "the vault sells " + Currency.FOREIGN_SYMBOL + " here", null);
         VBox strong = fxCell("THE STRONG EDGE", curRate(fx.bandStrongEdge()), "the vault buys " + Currency.FOREIGN_SYMBOL + " here", null);
@@ -5586,11 +5605,11 @@ final class PolicyScreen {
      */
     VBox goldCard(ForeignAccounts fx, ForeignAccounts.Regime now) {
         if (now != ForeignAccounts.Regime.GOLD) return goldNote(fx);
-        double mint = fx.getMintPrice(), want = staged(XR_MINT, mint), step = mint * MINT_STEP;
+        double mint = fx.getMintPrice(), want = staged(XR_MINT, mint);
         double m0 = ui.game.getGoldBase(), cover = ui.game.getGoldCover(), free = ui.game.getFreeGoldUsd();   // M0 as the cover reads it (FB14: the last sale retired)
         boolean under = cover < ForeignAccounts.COVER_RATIO;
         VBox cMint = fxCell("THE MINT PRICE", mintWords(want), "an ounce" + (isStaged(XR_MINT) ? " · staged" : ""), null);
-        cMint.getChildren().add(stepper(XR_MINT, mint, step, step, Double.MAX_VALUE, pct0(MINT_STEP) + " · revalue", pct0(MINT_STEP) + " · devalue"));
+        cMint.getChildren().add(stepper(XR_MINT, mint, quoteGrid(mint, MINT_STEP), pct0(MINT_STEP) + " · revalue", pct0(MINT_STEP) + " · devalue"));
         VBox cCentre = fxCell("THE CENTRE", curRate(fx.goldCentre()), "per " + Currency.FOREIGN_SYMBOL + ": the mint price over gold's", null);
         VBox cWeak = fxCell("THE WEAK POINT", curRate(fx.goldWeakEdge()), "the vault sells gold here", null);
         VBox cStrong = fxCell("THE STRONG POINT", curRate(fx.goldStrongEdge()), "the vault buys gold here", null);
@@ -5637,13 +5656,14 @@ final class PolicyScreen {
             note.getChildren().add(line(goldEntering(fx), null));
             return note;
         }
-        double price = fx.getMoneyUsd(ForeignAccounts.GOLD), day = fx.mintAtToday(), par = goldPar(fx), old = fx.getMintPrice(), step = day * MINT_STEP;
+        double price = fx.getMoneyUsd(ForeignAccounts.GOLD), day = fx.mintAtToday(), par = goldPar(fx), old = fx.getMintPrice();
+        Ladder.Grid grid = quoteGrid(day, MINT_STEP);
         HBox big = Kept.row(8, figure(mintWords(par), Palette.SIZE_LEAD, Palette.TEXT_HEAD), words("an ounce", Palette.SIZE_BODY, Palette.TEXT_LABEL),
-                Kept.scope("steps", () -> stepper(XR_MINT, day, step, step, Double.MAX_VALUE, pct0(MINT_STEP) + " · revalue", pct0(MINT_STEP) + " · devalue")));
+                Kept.scope("steps", () -> stepper(XR_MINT, day, grid, pct0(MINT_STEP) + " · revalue", pct0(MINT_STEP) + " · devalue")));
         big.setAlignment(Pos.CENTER_LEFT);
         note.getChildren().add(big);
         // A mint price kept from an earlier time on gold is the old par (Britain's 1925): a chip stages it.
-        if (old > 0 && moved(old, day, step)) {
+        if (old > 0 && moved(old, day, grid.step())) {
             note.getChildren().add(Kept.scope("oldPar", () -> flowOf(6, 4, stepChip("the old par, " + mintWords(old), () -> {
                 stage(XR_MINT, old);
                 showPolicyMenu();
@@ -5913,8 +5933,8 @@ final class PolicyScreen {
                 double want = staged(XR_SPREAD, spread);
                 List<Node> out = new ArrayList<>();
                 out.add(cardLine("The spread over " + tieOwner(fx) + " rate", points(want) + (isStaged(XR_SPREAD) ? " · staged" : ""), null));
-                out.add(stepper(XR_SPREAD, spread, SPREAD_STEP, DebtManager.MIN_POLICY_RATE - market.tieRate(),
-                        DebtManager.MAX_POLICY_RATE - market.tieRate(),
+                out.add(stepper(XR_SPREAD, spread, Ladder.dimensionless(DebtManager.MIN_POLICY_RATE - market.tieRate(),
+                        DebtManager.MAX_POLICY_RATE - market.tieRate(), SPREAD_STEP),
                         pointsOf(SPREAD_STEP * 100), pointsOf(SPREAD_STEP * 100)));
                 out.add(muted("Raise it against money leaving, lower it against money arriving."));
                 out.addAll(currencyFoot("Set the spread to " + points(want), () -> market.setPegSpread(want), XR_SPREAD));
@@ -6495,7 +6515,7 @@ final class PolicyScreen {
     /** WHAT WORKERS PAY IN (P-4): the contribution, its own Apply; collected, covered, out of the treasury and a payslip before and after (M3: struck on the wage bill, so a dial at nothing previews something - B9). */
     VBox contributionCard(EconomyManager em, TaxPolicy policy) {
         double contribution = policy.getContributionRate();
-        Ladder ladder = ownLadder("contrib", contribution, 0, TaxPolicy.MAX_CONTRIBUTION, .0025, Money::pct2);
+        Ladder ladder = ownLadder("contrib", contribution, Ladder.dimensionless(0, TaxPolicy.MAX_CONTRIBUTION, .0025), Money::pct2);
         double want = staged("contrib", contribution);
         DoubleFunction<List<Effect>> effects = contributionEffects(policy);
         return dialCard(new DialCard(Icons.STAFF, Palette.MONEY, "WHAT WORKERS PAY IN",
@@ -6530,7 +6550,7 @@ final class PolicyScreen {
     /** WHAT SENIORS RECEIVE (P-5): the pension, of the FOUNDING unskilled wage (B10, D9), its own Apply; each senior, paid, out of the treasury and what one pensioner household would have. */
     VBox pensionDialCard(EconomyManager em, TaxPolicy policy, HouseholdBalance bal) {
         double replacement = policy.getPensionReplacement();
-        Ladder ladder = ownLadder("pension", replacement, 0, TaxPolicy.MAX_REPLACEMENT, .01, PolicyScreen::pct0);
+        Ladder ladder = ownLadder("pension", replacement, Ladder.dimensionless(0, TaxPolicy.MAX_REPLACEMENT, .01), PolicyScreen::pct0);
         double want = staged("pension", replacement);
         DoubleFunction<List<Effect>> effects = pensionEffects(policy);
         // The wage base is struck at the expected price level since 0.7.42 (the UI spec's B10, D13): it keeps up
@@ -6701,7 +6721,7 @@ final class PolicyScreen {
      */
     VBox foodAssistanceCard(TaxPolicy policy) {
         double share = policy.getFoodAssistance();
-        Ladder ladder = ownLadder("foodAssistance", share, 0, TaxPolicy.MAX_FOOD_ASSISTANCE, .05, PolicyScreen::pct0);
+        Ladder ladder = ownLadder("foodAssistance", share, Ladder.dimensionless(0, TaxPolicy.MAX_FOOD_ASSISTANCE, .05), PolicyScreen::pct0);
         double want = staged("foodAssistance", share);
         DoubleFunction<List<Effect>> effects = foodEffects(policy);
         String status = foodStatus(share);
@@ -6786,7 +6806,7 @@ final class PolicyScreen {
     /** What workers pay for EI (E-3), its own Apply: raised, and what EI and the grants take from the treasury. */
     VBox eiPremiumCard(EconomyManager em, TaxPolicy policy) {
         double premium = policy.getEiPremiumRate(), benefit = policy.getEiBenefitRate();
-        Ladder ladder = ownLadder("eiPremium", premium, 0, TaxPolicy.MAX_EI_PREMIUM, .0005, Money::pct2);
+        Ladder ladder = ownLadder("eiPremium", premium, Ladder.dimensionless(0, TaxPolicy.MAX_EI_PREMIUM, .0005), Money::pct2);
         double want = staged("eiPremium", premium);
         DoubleFunction<List<Effect>> effects = eiPremiumEffects(policy);
         return dialCard(new DialCard(Icons.COIN, Palette.MONEY, "WHAT WORKERS PAY FOR EI",
@@ -6809,7 +6829,7 @@ final class PolicyScreen {
     /** What EI replaces (E-3), its own Apply: the pool's bill, a claimant's cheque and the treasury's share, struck on the pool (M5). */
     VBox eiBenefitCard(EconomyManager em, TaxPolicy policy, Unemployment u) {
         double premium = policy.getEiPremiumRate(), benefit = policy.getEiBenefitRate();
-        Ladder ladder = ownLadder("eiBenefit", benefit, 0, TaxPolicy.MAX_EI_BENEFIT, .01, PolicyScreen::pct0);
+        Ladder ladder = ownLadder("eiBenefit", benefit, Ladder.dimensionless(0, TaxPolicy.MAX_EI_BENEFIT, .01), PolicyScreen::pct0);
         double want = staged("eiBenefit", benefit);
         DoubleFunction<List<Effect>> effects = eiBenefitEffects(policy);
         String status = "Of the wage a claimant lost, up to the insured maximum of " + moneyFull(insuredMaximum(u)) + " a month"
@@ -6972,7 +6992,7 @@ final class PolicyScreen {
         double breakEven = care.breakEvenScale();
         // A tenth of the founding fee a step: 150 steps from 0 to 15, few enough for the keys to walk, fine
         // enough to land on a break-even quoted to a tenth.
-        Ladder ladder = ownLadder("healthFee", scale, 0, TaxPolicy.MAX_HEALTH_FEE_SCALE, .1, PolicyScreen::times);
+        Ladder ladder = ownLadder("healthFee", scale, Ladder.dimensionless(0, TaxPolicy.MAX_HEALTH_FEE_SCALE, .1), PolicyScreen::times);
         if (breakEven > 0 && breakEven <= TaxPolicy.MAX_HEALTH_FEE_SCALE) {
             ladder.marks(new double[] {breakEven}, new String[] {"break-even " + times(breakEven)});
         }
@@ -7018,7 +7038,7 @@ final class PolicyScreen {
     VBox healthPremiumCard(EconomyManager em, Healthcare care, TaxPolicy policy) {
         double scale = policy.getHealthFeeScale(), premium = policy.getHealthPremiumRate();
         double wages = em.getWageBill(), gross = care.getGrossCost();
-        Ladder ladder = ownLadder("healthPremium", premium, 0, TaxPolicy.MAX_HEALTH_PREMIUM, .0005, Money::pct2);
+        Ladder ladder = ownLadder("healthPremium", premium, Ladder.dimensionless(0, TaxPolicy.MAX_HEALTH_PREMIUM, .0005), Money::pct2);
         double want = staged("healthPremium", premium);
         DoubleFunction<List<Effect>> effects = healthPremiumEffects(policy);
         String status = "Off every wage in the city, employee side, beside the EI premium - into the "
@@ -7177,13 +7197,13 @@ final class PolicyScreen {
         boolean foundingOnly = founded;
 
         // Every dial on the page registered first, open or not, so the tray can name and apply them all.
-        Lever shareLever = register(new Lever("tuition", "The city's share of tuition", share, 0, 1, .01,
+        Lever shareLever = register(new Lever("tuition", "The city's share of tuition", share, Ladder.dimensionless(0, 1, .01),
                 PolicyScreen::pct0, schools::setTuitionSubsidy));
         Lever everySchool = register(new Lever(EVERY_SCHOOL, "The price of a place, every school", policy.getTuitionScale(),
-                0, TaxPolicy.MAX_TUITION_SCALE, TUITION_STEP, PolicyScreen::scaleWords, policy::setTuitionScale));
+                Ladder.dimensionless(0, TaxPolicy.MAX_TUITION_SCALE, TUITION_STEP), PolicyScreen::scaleWords, policy::setTuitionScale));
         for (EducationType kind : schoolKinds()) register(kindLever(kind, policy));
         Lever loanLever = register(new Lever("loanRate", "Interest on student loans", policy.getStudentLoanRate(),
-                0, TaxPolicy.MAX_STUDENT_LOAN_RATE, .0025, Money::pct2, policy::setStudentLoanRate));
+                Ladder.dimensionless(0, TaxPolicy.MAX_STUDENT_LOAN_RATE, .0025), Money::pct2, policy::setStudentLoanRate));
 
         // Kept (KP6): every card is a scope of its own; the banner comes and goes.
         if (!anyStanding) {
@@ -7226,8 +7246,8 @@ final class PolicyScreen {
 
     /** One kind's own price, as a lever. */
     Lever kindLever(EducationType kind, TaxPolicy policy) {
-        return new Lever(schoolKey(kind), "The price of a place, " + kind.getLabel(), policy.tuitionScaleOf(kind), 0,
-                TaxPolicy.MAX_TUITION_SCALE, TUITION_STEP, PolicyScreen::scaleWords, v -> policy.setTuitionScaleOf(kind, v));
+        return new Lever(schoolKey(kind), "The price of a place, " + kind.getLabel(), policy.tuitionScaleOf(kind),
+                Ladder.dimensionless(0, TaxPolicy.MAX_TUITION_SCALE, TUITION_STEP), PolicyScreen::scaleWords, v -> policy.setTuitionScaleOf(kind, v));
     }
 
     /** One course's row, worked out without drawing it: its burden now and staged, whether a school of it stands, and its four figures. */
@@ -7494,7 +7514,7 @@ final class PolicyScreen {
         // The basis alone only when the amount is not staged with it (0.7.23, after the docs pass): a basis chip
         // stages both, and the amount's lever applies the pair in one setGrant() - one decision in the log, at
         // the figure the player chose.
-        register(new Lever("grantBasis", "The grant is", basis.ordinal(), 0, TaxPolicy.GrantBasis.values().length - 1, 1,
+        register(new Lever("grantBasis", "The grant is", basis.ordinal(), Ladder.dimensionless(0, TaxPolicy.GrantBasis.values().length - 1, 1),
                 v -> basisName(TaxPolicy.GrantBasis.values()[(int) Math.round(v)]),
                 v -> { if (!isStaged("grantAmount")) policy.setGrantBasis(TaxPolicy.GrantBasis.values()[(int) Math.round(v)]); }));
         FlowPane pick = Kept.flow(6, 6);
@@ -7513,8 +7533,12 @@ final class PolicyScreen {
         // in that unit, so a thumb put back is a grant unchanged; applied WITH the basis it was read in.
         double amountNow = wantBasis == basis ? amount : ui.game.grantAmountAs(wantBasis);
         double amountMax = policy.maxGrantAmount(wantBasis);
-        double amountStep = wantBasis == TaxPolicy.GrantBasis.FIXED ? amountMax / 100 : .01;
-        Lever amountLever = new Lever("grantAmount", "...at", amountNow, 0, amountMax, amountStep,
+        Denomination denomination = ui.game.getDenomination();
+        double foundingMax = amountMax * denomination.getUnit();
+        Ladder.Grid amountGrid = wantBasis == TaxPolicy.GrantBasis.FIXED
+                ? Ladder.money(0, foundingMax, foundingMax / 100, denomination)
+                : Ladder.dimensionless(0, amountMax, .01);
+        Lever amountLever = new Lever("grantAmount", "...at", amountNow, amountGrid,
                 v -> docking && wantBasis == TaxPolicy.GrantBasis.FIXED ? unitPrice(v * ui.game.getExpectations().getExpectedLevel()) : amountWords(wantBasis, v, ui.game.getExpectations().getExpectedLevel()), v -> policy.setGrant(wantBasis, v));
         Ladder ladder = ladderOf(amountLever);
         double each = ui.game.grantPerStudentUnder(basis, amount);

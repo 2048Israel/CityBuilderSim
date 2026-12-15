@@ -494,7 +494,8 @@ final class CentralDials {
                             () -> bank.openCentral(CentralBankScreen.DIALS, CURRENCY)))));
         }
         double want = policy.staged("policy", rate);
-        Ladder ladder = policy.ownLadder("policy", rate, DebtManager.MIN_POLICY_RATE, DebtManager.MAX_POLICY_RATE, RATE_STEP, Money::pct2);
+        Ladder ladder = policy.ownLadder("policy", rate,
+                Ladder.dimensionless(DebtManager.MIN_POLICY_RATE, DebtManager.MAX_POLICY_RATE, RATE_STEP), Money::pct2);
         // REV-UX12A: the mark is what the rule in force wants (wanted()), where the dial stops it, as the figures above say it.
         double wants = wanted(market, px.hasRate());
         if (!Double.isNaN(wants)) ladder.marks(new double[] {Math.max(DebtManager.MIN_POLICY_RATE, Math.min(DebtManager.MAX_POLICY_RATE, wants))}, new String[] {"rule"});
@@ -519,7 +520,8 @@ final class CentralDials {
         double target = market.getInflationTarget();
         boolean known = px.hasRate();
         double core = px.ruleInflation();
-        Ladder ladder = Ladder.of(DebtManager.MIN_INFLATION_TARGET, DebtManager.MAX_INFLATION_TARGET, PolicyScreen.TARGET_STEP, DebtManager::targetWords)
+        Ladder ladder = Ladder.dimensionless(DebtManager.MIN_INFLATION_TARGET, DebtManager.MAX_INFLATION_TARGET, PolicyScreen.TARGET_STEP)
+                .readBy(DebtManager::targetWords)
                 .current(target)
                 .appliesAtOnce(v -> {
                     market.setInflationTarget(PolicyScreen.halfPoint(v));
@@ -559,7 +561,7 @@ final class CentralDials {
         DebtManager market = ui.game.getDebtManager();
         CentralBank cb = ui.game.getCentralBank();
         PolicyScreen policy = ui.policyScreen;
-        Ladder ladder = Ladder.of(0, CentralBank.MAX_QE_SHARE, PolicyScreen.HOLDINGS_STEP, CentralDials::exactShare)
+        Ladder ladder = Ladder.dimensionless(0, CentralBank.MAX_QE_SHARE, PolicyScreen.HOLDINGS_STEP).readBy(CentralDials::exactShare)
                 .current(cb.getTargetShare())
                 .appliesAtOnce(v -> {
                     cb.setTargetShare(Math.round(v * 100) / 100.0);
@@ -576,7 +578,7 @@ final class CentralDials {
     /** How far it advances the treasury: a slider by months. At the ceiling the next advance is refused, in red. */
     VBox advancesCard() {
         CentralBank cb = ui.game.getCentralBank();
-        Ladder ladder = Ladder.of(0, CentralBank.MAX_ADVANCES_CEILING, PolicyScreen.CEILING_STEP, CentralDials::exactMonths)
+        Ladder ladder = Ladder.dimensionless(0, CentralBank.MAX_ADVANCES_CEILING, PolicyScreen.CEILING_STEP).readBy(CentralDials::exactMonths)
                 .current(cb.getAdvancesCeilingMonths())
                 .appliesAtOnce(v -> {
                     cb.setAdvancesCeilingMonths(v);
@@ -644,7 +646,8 @@ final class CentralDials {
                             }, null), null);
                 }
                 boolean shut = d == HoldingsRules.Dial.AUCTION_SHARE && !rules.directPurchasesAllowed();
-                return rule(d.label, d.explanation, Ladder.of(d.min, d.max, d.step, v -> HoldingsRules.reading(d, v)).stepReads(Money::pct2)
+                return rule(d.label, d.explanation, Ladder.dimensionless(d.min, d.max, d.step)
+                        .readBy(v -> HoldingsRules.reading(d, v)).stepReads(Money::pct2)
                         .current(rules.get(d)).greyed(shut)
                         .appliesAtOnce(v -> {
                             rules.set(d, v);
@@ -665,7 +668,8 @@ final class CentralDials {
         BankRules rules = ui.game.getBank().rules();
         List<Node> rows = new ArrayList<>();
         for (BankRules.Dial d : BankRules.Dial.values()) {
-            rows.add(Kept.scope(d, () -> rule(d.label, d.explanation, Ladder.of(d.min, d.max, d.step, v -> BankRules.reading(d, v))
+            rows.add(Kept.scope(d, () -> rule(d.label, d.explanation, Ladder.dimensionless(d.min, d.max, d.step)
+                    .readBy(v -> BankRules.reading(d, v))
                     .current(rules.get(d))
                     .appliesAtOnce(v -> {
                         rules.set(d, v);

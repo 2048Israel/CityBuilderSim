@@ -2984,8 +2984,8 @@ final class FundScreen {
     VBox withdrawalCard(Game g, double ladderWidth, boolean stacked) {
         double rate = g.getFundWithdrawal();
         double want = ui.policyScreen.staged("fundWithdrawal", rate);
-        Ladder ladder = ui.policyScreen.ownLadder("fundWithdrawal", rate, 0,
-                TreasuryFund.MAX_WITHDRAWAL_STEPS * TreasuryFund.WITHDRAWAL_STEP, TreasuryFund.WITHDRAWAL_STEP,
+        Ladder ladder = ui.policyScreen.ownLadder("fundWithdrawal", rate,
+                Ladder.dimensionless(0, TreasuryFund.MAX_WITHDRAWAL_STEPS * TreasuryFund.WITHDRAWAL_STEP, TreasuryFund.WITHDRAWAL_STEP),
                 v -> pct2(v) + " a month");
         return Levers.dialCard(new Levers.DialCard(Icons.SAFE, Palette.MONEY, "THE WITHDRAWAL", withdrawalInfo(),
                         pct2(rate) + " a month", withdrawalWords(rate), null, ladder, want, withdrawalEffects(g),

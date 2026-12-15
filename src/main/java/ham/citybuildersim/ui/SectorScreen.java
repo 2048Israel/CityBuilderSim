@@ -7741,7 +7741,7 @@ final class SectorScreen {
         // no range this month (the reserve full, or empty) has no ladder, and its card is a scope of its own for that, since a
         // card with a dial and one without are not the same nodes (Levers.dialCard's ladder makes a column and a row of its own).
         double fillMost = Math.max(r.fillMost(), r.fill());
-        Ladder fill = fillMost > 0 ? ui.policyScreen.ownLadder("reserveFill", r.fill(), 0, fillMost, OilView.step(fillMost),
+        Ladder fill = fillMost > 0 ? ui.policyScreen.ownLadder("reserveFill", r.fill(), Ladder.dimensionless(0, fillMost, OilView.step(fillMost)),
                 RefineryView::tonnes) : null;
         double fillWant = ui.policyScreen.staged("reserveFill", r.fill());
         VBox fillCard = Kept.scope(fill != null ? "fill: a dial" : "fill: no dial", () -> Levers.dialCard(new Levers.DialCard(
@@ -7752,8 +7752,8 @@ final class SectorScreen {
                 RESERVE_LADDER, false));
 
         double releaseMost = r.releaseMost();
-        Ladder release = releaseMost > 0 ? ui.policyScreen.ownLadder("reserveRelease", r.release(), 0, releaseMost,
-                OilView.step(releaseMost), t -> RefineryView.tonnes(t) + " a month") : null;
+        Ladder release = releaseMost > 0 ? ui.policyScreen.ownLadder("reserveRelease", r.release(),
+                Ladder.dimensionless(0, releaseMost, OilView.step(releaseMost)), t -> RefineryView.tonnes(t) + " a month") : null;
         double releaseWant = ui.policyScreen.staged("reserveRelease", r.release());
         VBox releaseCard = Kept.scope(release != null ? "release: a dial" : "release: no dial", () -> Levers.dialCard(new Levers.DialCard(
                 Icons.DROP, Palette.ORE, "RELEASE", OIL_RESERVE_INFO, OilView.releaseReading(r), OilView.releaseStatus(r), null,
