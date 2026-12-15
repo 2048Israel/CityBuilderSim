@@ -1,6 +1,6 @@
-# ConstructionScreen.java - 1,677 lines · 77 methods · 12 constants · interface
+# ConstructionScreen.java - 1,678 lines · 77 methods · 12 constants · interface
 
-`ham/citybuildersim/ui/ConstructionScreen.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/ConstructionScreen.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > The construction page (0.7.22; one page in the panel since UX23): the builders in four figures, the queue on a
 > gauge of its own, every site once in one list with its order, its crews, its finish on a time line the sites
@@ -37,7 +37,7 @@
 > site. The cancel, the demolition and the buy-out ask first, with the
 > money in the dialog (UserInterface.confirm()).
 
-**Uses:** [Palette](Palette.md) (189), [Kept](Kept.md) (166), [Game](Game.md) (35), [ConstructionControl](ConstructionControl.md) (22), [BuildingsTemplate](BuildingsTemplate.md) (19), [BuildingManager](BuildingManager.md) (17), [PanelPieces](PanelPieces.md) (8), [BuildingsStacks](BuildingsStacks.md) (4), [BuildersShort](BuildersShort.md) (4), [BuildingLook](BuildingLook.md) (4), [LandManager](LandManager.md) (4), [UserInterface](UserInterface.md) (3), [Sectors](Sectors.md) (2), [Icons](Icons.md) (2), [Pieces](Pieces.md) (2), [SafetyType](SafetyType.md) (2), [BuildScreen](BuildScreen.md) (1), [BusinessInvestment](BusinessInvestment.md) (1), [PageDock](PageDock.md) (1), [EducationType](EducationType.md) (1), [CareType](CareType.md) (1), [Sector](Sector.md) (1)
+**Uses:** [Palette](Palette.md) (189), [Kept](Kept.md) (166), [Game](Game.md) (35), [Formats](Formats.md) (26), [ConstructionControl](ConstructionControl.md) (22), [BuildingsTemplate](BuildingsTemplate.md) (19), [BuildingManager](BuildingManager.md) (17), [PanelPieces](PanelPieces.md) (8), [BuildingsStacks](BuildingsStacks.md) (4), [BuildersShort](BuildersShort.md) (4), [BuildingLook](BuildingLook.md) (4), [LandManager](LandManager.md) (4), [UserInterface](UserInterface.md) (3), [Sectors](Sectors.md) (2), [Icons](Icons.md) (2), [Pieces](Pieces.md) (2), [SafetyType](SafetyType.md) (2), [BuildScreen](BuildScreen.md) (1), [BusinessInvestment](BusinessInvestment.md) (1), [PageDock](PageDock.md) (1), [EducationType](EducationType.md) (1), [CareType](CareType.md) (1), [Sector](Sector.md) (1)
 
 **Used by (9):** [AlertsBench](AlertsBench.md), [ConsoleBench](ConsoleBench.md), [ConstructionBench](ConstructionBench.md), [Frame](Frame.md), [KeptBench](KeptBench.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [PagePictures](PagePictures.md), [UserInterface](UserInterface.md)
 
@@ -49,8 +49,8 @@
 | 246 | THE QUEUE: its own gauge - one bar from nothing, the queue now marked |
 | 429 | THE SITES |
 | 1077 | PULL DOWN: the city's buildings by kind, the businesses' and the |
-| 1430 | THE CONFIRMATIONS, with the money in them (UserInterface.confirm()). |
-| 1589 | THE PIECES this page is drawn with. |
+| 1431 | THE CONFIRMATIONS, with the money in them (UserInterface.confirm()). |
+| 1590 | THE PIECES this page is drawn with. |
 
 ## Constants
 
@@ -66,8 +66,8 @@
 | 337 | `ConstructionScreen.Gauge.TOP` | `18, ROW = 14, GAP_BELOW = 6, APART = 6` |  |
 | 442 | `ConstructionScreen.FINISH_W` | `150, MONEY_W = 92, ICON = 32` | The widths, in pixels: a site's finish bar on the shared time line, its money, and the building's icon. |
 | 445 | `ConstructionScreen.TIMELINE_MAX` | `600` | The longest the time line runs, in months: fifty years; a site later than that runs off its end. |
-| 1435 | `ConstructionScreen.PAVING_WORDS` | `"%,d paving · no stop"` | The Paved Road site's words while it paves gravel roads (0.7.70), where Cancel would be: how many, and that it runs on. |
-| 1438 | `ConstructionScreen.PAVING_TIP` | `"Some of these Paved Roads pave gravel roads, which carry their traffic until...` | ...and why. |
+| 1436 | `ConstructionScreen.PAVING_WORDS` | `"%,d paving · no stop"` | The Paved Road site's words while it paves gravel roads (0.7.70), where Cancel would be: how many, and that it runs on. |
+| 1439 | `ConstructionScreen.PAVING_TIP` | `"Some of these Paved Roads pave gravel roads, which carry their traffic until...` | ...and why. |
 
 ## Fields (state)
 
@@ -96,7 +96,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 59 | 1619 | **type** `final class ConstructionScreen` | The construction page (0.7.22; one page in the panel since UX23): the builders in four figures, the queue on a gauge of its own, every site once in one list with its order, its crews, its finish on a time line the sit... |
+| 59 | 1620 | **type** `final class ConstructionScreen` | The construction page (0.7.22; one page in the panel since UX23): the builders in four figures, the queue on a gauge of its own, every site once in one list with its order, its crews, its finish on a time line the sit... |
 | 74 | 3 | `static String homeOf(String tab)` | Where a name of the page's old tabs lands (UX23): Demolish on Pull down, and Timeline, Sites and any other on the list. |
 | 85 | 1 | `ConstructionScreen(UserInterface ui)` |  |
 | 100 | 4 | `void show()` | The page, on the level it was left on. |
@@ -159,7 +159,7 @@
 | 999 | 5 | `private Label tag(String words, String colour)` | A payer's tag: its words in the group's colour, and the words the bench reads it by. |
 | 1006 | 70 | `private Node shellRow(ConstructionControl.Shell shell)` | A stopped shell: what it holds, and Restart or Demolish. |
 
-### PULL DOWN: the city's buildings by kind, the businesses' and the (lines 1077-1429)
+### PULL DOWN: the city's buildings by kind, the businesses' and the (lines 1077-1430)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -172,40 +172,40 @@
 | 1198 | 1 | `private Node pickRow(BuildingsTemplate t, long n, boolean shell)` |  |
 | 1200 | 40 | `private Node pickRow(BuildingsTemplate t, long n, boolean shell, String name)` |  |
 | 1241 | 13 | `private VBox stagingCard()` |  |
-| 1256 | 123 | `private List<Node> pickedParts(BuildingsTemplate t, ConstructionControl.Shell shell)` | The staging card's parts for a pick: its head with the count, what it would do, the buttons, the rules. |
-| 1381 | 20 | `private HBox rulesLine()` | The rules behind the card, a line and an (i). |
-| 1402 | 7 | `private static String placesWord(BuildingsTemplate t)` |  |
-| 1411 | 18 | `private HBox effect(String label, String value, String note, String tone)` | One line of the staging card: what, its figure, and a note under it. |
+| 1256 | 124 | `private List<Node> pickedParts(BuildingsTemplate t, ConstructionControl.Shell shell)` | The staging card's parts for a pick: its head with the count, what it would do, the buttons, the rules. |
+| 1382 | 20 | `private HBox rulesLine()` | The rules behind the card, a line and an (i). |
+| 1403 | 7 | `private static String placesWord(BuildingsTemplate t)` |  |
+| 1412 | 18 | `private HBox effect(String label, String value, String note, String tone)` | One line of the staging card: what, its figure, and a note under it. |
 
-### THE CONFIRMATIONS, with the money in them (UserInterface.confirm()). (lines 1430-1588)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1441 | 13 | `private void confirmCancel(String key)` |  |
-| 1459 | 21 | `private void confirmAbroad(String key)` | The city hands one of its sites to the foreign crews (FC2b): the card as the model strikes it now, said before it is paid. |
-| 1482 | 5 | `private static String abroadTip(Game.AbroadCard card)` | What the Foreign crews button says it does (FC2b), from the card's own getters. |
-| 1489 | 5 | `private static String againstHome(Game.AbroadCard card)` | The months abroad against the months at home, and the months saved (FC2b): "3 months against 10 months at home, 7 months sooner", or where home never finishes, that. |
-| 1496 | 5 | `private static String wholeMonths(double months)` | The months the foreign crews' figures are worded in (FC2b): "1 month", "3 months", "never" for endless. |
-| 1503 | 3 | `private static String soonerWords(double monthsSaved)` | The months a handover saves, as the card's caption says them: "3 months sooner", or "never done at home" where the wait at home is endless. |
-| 1508 | 3 | `private static String plusMoney(double thousands)` | A sum the city pays over, with its plus (thousands, as money() takes them): "+$1.2M", and "-$40K" when it is a saving. |
-| 1512 | 15 | `private void confirmDemolition(BuildingsTemplate t, long n, Game.DemolitionQuote q)` |  |
-| 1528 | 19 | `private void confirmBuyOut(BuildingsTemplate t, long n, Game.BuyOutQuote q)` |  |
-| 1548 | 18 | `private void confirmRestart(ConstructionControl.Shell shell)` |  |
-| 1567 | 16 | `private void confirmShellDemolition(ConstructionControl.Shell shell)` |  |
-| 1585 | 3 | `private void refused(String why)` | A hand the model refused, said where the player is looking. |
-
-### THE PIECES this page is drawn with. (lines 1589-1677)
+### THE CONFIRMATIONS, with the money in them (UserInterface.confirm()). (lines 1431-1589)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1594 | 6 | `static String payerLabel(Game g, String payer)` | Who placed an order, in the player's words: the city, the landlords, or the business by its name. |
-| 1604 | 6 | `private static Label sectionCaption(String text)` | Kept (KP3): every node of the page comes through Kept (new outside a draw), and each helper sets what it sets on both sides of its conditions, so a label or a button handed back from another place is made what a new o... |
-| 1611 | 6 | `private static Label head(String text)` |  |
-| 1618 | 6 | `private static Label caption(String text)` |  |
-| 1625 | 6 | `private static Label figureLabel(String text, String tone)` |  |
-| 1634 | 9 | `private static Button action(String text, String tone, Runnable act)` | The chip and its tint are Pieces.chip() and Pieces.tint() since 0.7.27. |
-| 1644 | 8 | `private static Label arrow(String glyph, boolean live, Runnable act)` |  |
-| 1653 | 3 | `private static void tip(Node node, String text)` |  |
-| 1657 | 10 | `private static Region cell(Node content, double width)` |  |
-| 1668 | 9 | `private static Region grow(Node content)` |  |
+| 1442 | 13 | `private void confirmCancel(String key)` |  |
+| 1460 | 21 | `private void confirmAbroad(String key)` | The city hands one of its sites to the foreign crews (FC2b): the card as the model strikes it now, said before it is paid. |
+| 1483 | 5 | `private static String abroadTip(Game.AbroadCard card)` | What the Foreign crews button says it does (FC2b), from the card's own getters. |
+| 1490 | 5 | `private static String againstHome(Game.AbroadCard card)` | The months abroad against the months at home, and the months saved (FC2b): "3 months against 10 months at home, 7 months sooner", or where home never finishes, that. |
+| 1497 | 5 | `private static String wholeMonths(double months)` | The months the foreign crews' figures are worded in (FC2b): "1 month", "3 months", "never" for endless. |
+| 1504 | 3 | `private static String soonerWords(double monthsSaved)` | The months a handover saves, as the card's caption says them: "3 months sooner", or "never done at home" where the wait at home is endless. |
+| 1509 | 3 | `private static String plusMoney(double thousands)` | A sum the city pays over, with its plus (in thousands): "+$1.2M", and "-$40K" when it is a saving. |
+| 1513 | 15 | `private void confirmDemolition(BuildingsTemplate t, long n, Game.DemolitionQuote q)` |  |
+| 1529 | 19 | `private void confirmBuyOut(BuildingsTemplate t, long n, Game.BuyOutQuote q)` |  |
+| 1549 | 18 | `private void confirmRestart(ConstructionControl.Shell shell)` |  |
+| 1568 | 16 | `private void confirmShellDemolition(ConstructionControl.Shell shell)` |  |
+| 1586 | 3 | `private void refused(String why)` | A hand the model refused, said where the player is looking. |
+
+### THE PIECES this page is drawn with. (lines 1590-1678)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1595 | 6 | `static String payerLabel(Game g, String payer)` | Who placed an order, in the player's words: the city, the landlords, or the business by its name. |
+| 1605 | 6 | `private static Label sectionCaption(String text)` | Kept (KP3): every node of the page comes through Kept (new outside a draw), and each helper sets what it sets on both sides of its conditions, so a label or a button handed back from another place is made what a new o... |
+| 1612 | 6 | `private static Label head(String text)` |  |
+| 1619 | 6 | `private static Label caption(String text)` |  |
+| 1626 | 6 | `private static Label figureLabel(String text, String tone)` |  |
+| 1635 | 9 | `private static Button action(String text, String tone, Runnable act)` | The chip and its tint are Pieces.chip() and Pieces.tint() since 0.7.27. |
+| 1645 | 8 | `private static Label arrow(String glyph, boolean live, Runnable act)` |  |
+| 1654 | 3 | `private static void tip(Node node, String text)` |  |
+| 1658 | 10 | `private static Region cell(Node content, double width)` |  |
+| 1669 | 9 | `private static Region grow(Node content)` |  |
 

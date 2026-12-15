@@ -1,6 +1,6 @@
 # BankScreen.java - 6,276 lines · 267 methods · 61 constants · interface
 
-`ham/citybuildersim/ui/BankScreen.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BankScreen.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > The bank tab: whether the city's bank is healthy and what it charges, on
 > an Overview - its state in a sentence, its capital in its band, eight
@@ -64,7 +64,7 @@
 > pages are CentralBankScreen's, behind "Bank › The central bank". SINCE UX22
 > ... (4 more lines in the source)
 
-**Uses:** [Palette](Palette.md) (753), [Bank](Bank.md) (455), [Kept](Kept.md) (366), [Icons](Icons.md) (100), [PanelPieces](PanelPieces.md) (71), [Formats](Formats.md) (40), [BusinessDebtManager](BusinessDebtManager.md) (29), [SectorStatements](SectorStatements.md) (27), [Equity](Equity.md) (26), [Exchange](Exchange.md) (25), [TimeChart](TimeChart.md) (20), [SectorScreen](SectorScreen.md) (16), [Danger](Danger.md) (14), [Ladder](Ladder.md) (14), [CityCalendar](CityCalendar.md) (13), [HistorySave](HistorySave.md) (13), [StatementView](StatementView.md) (11), [Pieces](Pieces.md) (11), [Sectors](Sectors.md) (11), [HousingView](HousingView.md) (11), [LoanPackage](LoanPackage.md) (11), [CityNeeds](CityNeeds.md) (10), [Game](Game.md) (9), [Sankey](Sankey.md) (8), [CentralBankScreen](CentralBankScreen.md) (7), [SankeyPane](SankeyPane.md) (7), [BuildScreen](BuildScreen.md) (7), [Mortgage](Mortgage.md) (7), [ChartModel](ChartModel.md) (6), [TreasuryFund](TreasuryFund.md) (6)... and 30 more
+**Uses:** [Palette](Palette.md) (753), [Bank](Bank.md) (455), [Kept](Kept.md) (366), [Icons](Icons.md) (100), [PanelPieces](PanelPieces.md) (71), [Formats](Formats.md) (48), [BusinessDebtManager](BusinessDebtManager.md) (29), [SectorStatements](SectorStatements.md) (27), [Equity](Equity.md) (26), [Exchange](Exchange.md) (25), [TimeChart](TimeChart.md) (20), [SectorScreen](SectorScreen.md) (16), [Danger](Danger.md) (14), [Ladder](Ladder.md) (14), [CityCalendar](CityCalendar.md) (13), [HistorySave](HistorySave.md) (13), [StatementView](StatementView.md) (11), [Pieces](Pieces.md) (11), [Sectors](Sectors.md) (11), [HousingView](HousingView.md) (11), [LoanPackage](LoanPackage.md) (11), [CityNeeds](CityNeeds.md) (10), [Game](Game.md) (9), [Sankey](Sankey.md) (8), [CentralBankScreen](CentralBankScreen.md) (7), [SankeyPane](SankeyPane.md) (7), [BuildScreen](BuildScreen.md) (7), [Mortgage](Mortgage.md) (7), [ChartModel](ChartModel.md) (6), [TreasuryFund](TreasuryFund.md) (6)... and 30 more
 
 **Used by (12):** [BankPanel](BankPanel.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [KeptBench](KeptBench.md), [MapCards](MapCards.md), [MoneyBench](MoneyBench.md), [SectorScreen](SectorScreen.md), [SheetTable](SheetTable.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md)
 
@@ -121,14 +121,14 @@
 | 4724 | FUNDING |
 | 4890 | · the three cards |
 | 5028 | · the branches |
-| 5165 | · the lines, under details |
-| 5171 | · · what is banked |
-| 5180 | · · what it can lend against (0.7.19) |
-| 5188 | · · what it pays savers |
-| 5206 | · · its account at the central bank |
-| 5222 | · · how it is funded |
-| 5233 | · · what it can carry |
-| 5255 | · · its branches |
+| 5166 | · the lines, under details |
+| 5172 | · · what is banked |
+| 5181 | · · what it can lend against (0.7.19) |
+| 5189 | · · what it pays savers |
+| 5207 | · · its account at the central bank |
+| 5223 | · · how it is funded |
+| 5234 | · · what it can carry |
+| 5256 | · · its branches |
 | 5292 | CAPITAL & OWNERS |
 | 5541 | · payout, and how its equity moved |
 | 5636 | · rescues, and the city's preferred |
@@ -656,21 +656,21 @@
 | 4986 | 32 | `VBox canCarryCard(Bank bank)` | WHAT IT CAN CARRY: what its capital carries and what its deposits carry on one scale, the tighter marked BINDS, its weighed book against them, and how full that is. |
 | 5020 | 7 | `static VBox carryLine(String words, double amount, double scale, boolean binds, List<Tick> ticks)` | One of what it can carry's two bars: its words, the bar on the card's scale with the book's weight ticked, and BINDS on the tighter. |
 
-### the branches (lines 5028-5164)
+### the branches (lines 5028-5165)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 5031 | 1 | **type** `record Verdict(String words, String tone, boolean build)` | The branch verdict worked out without drawing it (pure: the probe reads it, BankCheck asserts the planner it reads). |
 | 5040 | 8 | `Verdict branchVerdict()` | WOULD ANOTHER ONE PAY? |
 | 5050 | 14 | `String branchesInfo()` | The branches' notes (Funding 1801, 1848): a branch's cost, and the test run the other way. |
-| 5072 | 82 | `VBox branchesCard(Bank bank)` | ITS BRANCHES, BY THEIR CUSTOMERS (0.7.19) as a card: the customers a branch against what one serves as a ring; a branch's fees against what one past the first costs; the two questions, the investors' verdict, whether ... |
-| 5156 | 8 | `static HBox question(String words, boolean yes)` | One of the branch questions: a tick or a cross, and the words. |
+| 5072 | 83 | `VBox branchesCard(Bank bank)` | ITS BRANCHES, BY THEIR CUSTOMERS (0.7.19) as a card: the customers a branch against what one serves as a ring; a branch's fees against what one past the first costs; the two questions, the investors' verdict, whether ... |
+| 5157 | 8 | `static HBox question(String words, boolean yes)` | One of the branch questions: a tick or a cross, and the words. |
 
-### the lines, under details (lines 5165-5291)
+### the lines, under details (lines 5166-5291)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5168 | 123 | `VBox fundingLines(Bank bank, Bank.Ladder l)` | The Funding page's lines as it printed them until 0.7.33, verbatim (the spec's F1-F7), with B2's colours and B6's verdict. |
+| 5169 | 122 | `VBox fundingLines(Bank bank, Bank.Ladder l)` | The Funding page's lines as it printed them until 0.7.33, verbatim (the spec's F1-F7), with B2's colours and B6's verdict. |
 
 ### CAPITAL & OWNERS (lines 5292-5540)
 

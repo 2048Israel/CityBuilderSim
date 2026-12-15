@@ -1,6 +1,6 @@
-# LabourMarket.java - 1,127 lines · 67 methods · 19 constants · model
+# LabourMarket.java - 1,128 lines · 67 methods · 19 constants · model
 
-`ham/citybuildersim/LabourMarket.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LabourMarket.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > What labour costs, and why it costs that.
 > 
@@ -66,7 +66,7 @@
 
 **Uses:** [JobType](JobType.md) (31), [WageBand](WageBand.md) (22), [DecisionLog](DecisionLog.md) (9), [WageLadder](WageLadder.md) (7), [PayTier](PayTier.md) (3), [EducationType](EducationType.md) (2)
 
-**Used by (32):** [ArrivalMixCheck](ArrivalMixCheck.md), [BuildAdviceCheck](BuildAdviceCheck.md), [CityNeeds](CityNeeds.md), [DiscoveryCheck](DiscoveryCheck.md), [Education](Education.md), [EducationCheck](EducationCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [FloorView](FloorView.md), [Game](Game.md), [HistorySave](HistorySave.md), [LabourCheck](LabourCheck.md), [LongPlaytest](LongPlaytest.md), [Migration](Migration.md), [PeopleScreen](PeopleScreen.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [PopulationCheck](PopulationCheck.md), [PopulationManager](PopulationManager.md), [PriceLevelCheck](PriceLevelCheck.md), [Recipes](Recipes.md), [SaveFileCheck](SaveFileCheck.md), [SchoolingLadder](SchoolingLadder.md), [SchoolingLadderCheck](SchoolingLadderCheck.md), [SchoolingPageCheck](SchoolingPageCheck.md), [ServicesScreen](ServicesScreen.md), [StaffingDrawCheck](StaffingDrawCheck.md), [SummaryScreen](SummaryScreen.md), [WageLadderCheck](WageLadderCheck.md), [WantedPosts](WantedPosts.md), [WantedPostsCheck](WantedPostsCheck.md)
+**Used by (33):** [ArrivalMixCheck](ArrivalMixCheck.md), [BuildAdviceCheck](BuildAdviceCheck.md), [CityNeeds](CityNeeds.md), [DiscoveryCheck](DiscoveryCheck.md), [Education](Education.md), [EducationCheck](EducationCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [FloorView](FloorView.md), [Game](Game.md), [HistorySave](HistorySave.md), [LabourCheck](LabourCheck.md), [LongPlaytest](LongPlaytest.md), [Migration](Migration.md), [PeopleScreen](PeopleScreen.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [PopulationCheck](PopulationCheck.md), [PopulationManager](PopulationManager.md), [PriceLevelCheck](PriceLevelCheck.md), [Recipes](Recipes.md), [ReformDials](ReformDials.md), [SaveFileCheck](SaveFileCheck.md), [SchoolingLadder](SchoolingLadder.md), [SchoolingLadderCheck](SchoolingLadderCheck.md), [SchoolingPageCheck](SchoolingPageCheck.md), [ServicesScreen](ServicesScreen.md), [StaffingDrawCheck](StaffingDrawCheck.md), [SummaryScreen](SummaryScreen.md), [WageLadderCheck](WageLadderCheck.md), [WantedPosts](WantedPosts.md), [WantedPostsCheck](WantedPostsCheck.md)
 
 ## Sections
 
@@ -81,17 +81,17 @@
 | 576 | THE MONTH |
 | 721 | READING AND SETTING |
 | 773 | THE MINIMUM WAGE IS A STANDARD OF LIVING, NOT A NUMBER OF DOLLARS. |
-| 869 | · WHAT THE POLICY TAB ASKS (0.7.36) |
-| 919 | THE FLOOR'S TIE (WG1, 2026-11-10; spec-wages 3.2) |
-| 990 | SAVE AND RESTORE |
+| 870 | · WHAT THE POLICY TAB ASKS (0.7.36) |
+| 920 | THE FLOOR'S TIE (WG1, 2026-11-10; spec-wages 3.2) |
+| 991 | SAVE AND RESTORE |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 933 | `LabourMarket.FloorTie.PRICES` |  |
-| 933 | `LabourMarket.FloorTie.AVERAGE_WAGE` |  |
-| 933 | `LabourMarket.FloorTie.NOTHING` |  |
+| 934 | `LabourMarket.FloorTie.PRICES` |  |
+| 934 | `LabourMarket.FloorTie.AVERAGE_WAGE` |  |
+| 934 | `LabourMarket.FloorTie.NOTHING` |  |
 
 ## Constants
 
@@ -136,16 +136,16 @@
 | 464 | `private double costOfLiving` |  |
 | 465 | `private double livingTarget` |  |
 | 799 | `private double minimumWageAdjustment` | What the player has added to or taken off the floor, as a share. |
-| 935 | `private final String label` |  |
-| 942 | `private FloorTie floorTie` |  |
-| 945 | `private double tieShare` | The floor's share of the average wage when it is tied to it (AVERAGE_WAGE); kept, unused, under another tie. |
-| 951 | `private double lastAverageWage` | The average wage the tie last read, in today's money (0 before any month has said one, and for a nobody-employed month). |
+| 936 | `private final String label` |  |
+| 943 | `private FloorTie floorTie` |  |
+| 946 | `private double tieShare` | The floor's share of the average wage when it is tied to it (AVERAGE_WAGE); kept, unused, under another tie. |
+| 952 | `private double lastAverageWage` | The average wage the tie last read, in today's money (0 before any month has said one, and for a nobody-employed month). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 69 | 1059 | **type** `public class LabourMarket` | What labour costs, and why it costs that. |
+| 69 | 1060 | **type** `public class LabourMarket` | What labour costs, and why it costs that. |
 | 75 | 1 | `public void recordTo(DecisionLog log)` | Wires this to its city's decision log (Game.buildWorld()). |
 | 77 | 3 | `private void decided(String kind, String label)` |  |
 
@@ -226,7 +226,7 @@
 | 751 | 5 | `public double licencePremium(JobType job)` | What a licensed profession is paid OVER ITS OWN BAND, as actually paid. |
 | 764 | 9 | `public double bandPremium(WageBand band)` | The premium the BAND is paying, read off an ungated job in it. |
 
-### THE MINIMUM WAGE IS A STANDARD OF LIVING, NOT A NUMBER OF DOLLARS. (lines 773-868)
+### THE MINIMUM WAGE IS A STANDARD OF LIVING, NOT A NUMBER OF DOLLARS. (lines 773-869)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -236,39 +236,39 @@
 | 821 | 3 | `public double cashMinimumWage()` | The floor in TODAY'S money: the real floor, lifted by the cost of living. |
 | 826 | 3 | `public void setMinimumWageAdjustment(double share)` | Moves the percentage. |
 | 831 | 4 | `public double premium(JobType job)` | How far above its base a job is paying - 1.00 is the going rate. |
-| 858 | 10 | `public void setMinimumWage(double value)` | Moves the dial. |
+| 858 | 11 | `public void setMinimumWage(double value)` | Moves the dial. |
 
-### WHAT THE POLICY TAB ASKS (0.7.36) (lines 869-918)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 876 | 3 | `public double cashAt(double floor)` | What a real floor of `floor`, in founding money, comes to in today's money: cashMinimumWage()'s rule at another setting. |
-| 881 | 4 | `public double floorForCash(double cash)` | ...and back: the founding figure whose cash floor is `cash` today - what the Policy tab's dial, read in today's money, sets. |
-| 897 | 7 | `public double targetWageAt(JobType job, double floor)` | Where a job's wage heads with the real floor at `floor`: advanceMonth()'s target - its base times this month's band and licence multiples, held to MAX_MULTIPLE - and never under the floor in today's money at that sett... |
-| 906 | 7 | `public double bestWageIn(WageBand band)` | The best-paid job somebody in this band can hold (0.7.36; the Policy tab's own until then): what a course's fee is weighed against. |
-| 915 | 3 | `public void setMinimumWageBase(double value)` | Sets the real floor, in founding money. |
-
-### THE FLOOR'S TIE (WG1, 2026-11-10; spec-wages 3.2) (lines 919-989)
+### WHAT THE POLICY TAB ASKS (0.7.36) (lines 870-919)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 932 | 9 | **type** `public enum FloorTie` | What the floor keeps pace with. |
-| 936 | 1 | `FloorTie(String label)` _(in LabourMarket.FloorTie)_ |  |
-| 939 | 1 | `public String label()` _(in LabourMarket.FloorTie)_ | The tie in words, as the Policy tab and the decision log name it. |
-| 954 | 1 | `public FloorTie getFloorTie()` | What the floor keeps pace with. |
-| 957 | 1 | `public double getTieShare()` | The floor's share of the average wage when it is tied to it. |
-| 964 | 13 | `public void setFloorTie(FloorTie tie, double share)` | Ties the floor (WG1): the tie, and its share of the average wage (held to MIN_TIE_SHARE..MAX_TIE_SHARE; the share means something under AVERAGE_WAGE only). |
-| 983 | 6 | `public void followAverageWage(double averageWage)` | Game's monthly word on the average wage (WG1), the wage bill over the posts filled, before the wages are walked. |
+| 877 | 3 | `public double cashAt(double floor)` | What a real floor of `floor`, in founding money, comes to in today's money: cashMinimumWage()'s rule at another setting. |
+| 882 | 4 | `public double floorForCash(double cash)` | ...and back: the founding figure whose cash floor is `cash` today - what the Policy tab's dial, read in today's money, sets. |
+| 898 | 7 | `public double targetWageAt(JobType job, double floor)` | Where a job's wage heads with the real floor at `floor`: advanceMonth()'s target - its base times this month's band and licence multiples, held to MAX_MULTIPLE - and never under the floor in today's money at that sett... |
+| 907 | 7 | `public double bestWageIn(WageBand band)` | The best-paid job somebody in this band can hold (0.7.36; the Policy tab's own until then): what a course's fee is weighed against. |
+| 916 | 3 | `public void setMinimumWageBase(double value)` | Sets the real floor, in founding money. |
 
-### SAVE AND RESTORE (lines 990-1127)
+### THE FLOOR'S TIE (WG1, 2026-11-10; spec-wages 3.2) (lines 920-990)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1000 | 35 | `public double[] state()` |  |
-| 1036 | 3 | `private int diagnosticsLength()` |  |
-| 1041 | 1 | `int tieStateOffset()` | Stable tail positions for native-format fixtures, independent of later appended state. |
-| 1042 | 1 | `int averageStateOffset()` |  |
-| 1052 | 47 | `public void restore(double[] saved)` | Refused whole on a length mismatch, never padded - the same rule the health and healthcare arrays follow. |
-| 1110 | 8 | `public void redenominate(double scale)` | Wages and the floor, in the new unit. |
-| 1121 | 5 | `public void seedConstants(double unit)` | Re-seeds the money CONSTANTS at a given unit. |
+| 933 | 9 | **type** `public enum FloorTie` | What the floor keeps pace with. |
+| 937 | 1 | `FloorTie(String label)` _(in LabourMarket.FloorTie)_ |  |
+| 940 | 1 | `public String label()` _(in LabourMarket.FloorTie)_ | The tie in words, as the Policy tab and the decision log name it. |
+| 955 | 1 | `public FloorTie getFloorTie()` | What the floor keeps pace with. |
+| 958 | 1 | `public double getTieShare()` | The floor's share of the average wage when it is tied to it. |
+| 965 | 13 | `public void setFloorTie(FloorTie tie, double share)` | Ties the floor (WG1): the tie, and its share of the average wage (held to MIN_TIE_SHARE..MAX_TIE_SHARE; the share means something under AVERAGE_WAGE only). |
+| 984 | 6 | `public void followAverageWage(double averageWage)` | Game's monthly word on the average wage (WG1), the wage bill over the posts filled, before the wages are walked. |
+
+### SAVE AND RESTORE (lines 991-1128)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1001 | 35 | `public double[] state()` |  |
+| 1037 | 3 | `private int diagnosticsLength()` |  |
+| 1042 | 1 | `int tieStateOffset()` | Stable tail positions for native-format fixtures, independent of later appended state. |
+| 1043 | 1 | `int averageStateOffset()` |  |
+| 1053 | 47 | `public void restore(double[] saved)` | Refused whole on a length mismatch, never padded - the same rule the health and healthcare arrays follow. |
+| 1111 | 8 | `public void redenominate(double scale)` | Wages and the floor, in the new unit. |
+| 1122 | 5 | `public void seedConstants(double unit)` | Re-seeds the money CONSTANTS at a given unit. |
 

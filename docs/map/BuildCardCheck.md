@@ -1,6 +1,6 @@
 # BuildCardCheck.java - 3,065 lines · 61 methods · 1 constants · harnesses
 
-`ham/citybuildersim/BuildCardCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BuildCardCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > The build card (0.7.25): BuildCard's figures for every building in
 > buildings.json (143 since FR3, the Bulk Berth) held to
@@ -64,7 +64,7 @@
 >   11. THE INTEREST ON ITS WHOLE COST (0.7.122): the gate after the loss
 > ... (84 more lines in the source)
 
-**Uses:** [BuildCard](BuildCard.md) (507), [BuildAdvice](BuildAdvice.md) (138), [CityNeeds](CityNeeds.md) (133), [Game](Game.md) (81), [BuildingsTemplate](BuildingsTemplate.md) (71), [BuildTiles](BuildTiles.md) (55), [Good](Good.md) (34), [Resource](Resource.md) (31), [Formats](Formats.md) (29), [CareType](CareType.md) (29), [Deposit](Deposit.md) (27), [Sectors](Sectors.md) (21), [Sector](Sector.md) (18), [BusinessInvestment](BusinessInvestment.md) (18), [SpreadPlanner](SpreadPlanner.md) (13), [Forestry](Forestry.md) (12), [Ports](Ports.md) (12), [ExtractionSector](ExtractionSector.md) (11), [World](World.md) (11), [BuildingManager](BuildingManager.md) (10), [Mortgage](Mortgage.md) (10), [Mining](Mining.md) (9), [Founding](Founding.md) (8), [BuildAdviceCheck](BuildAdviceCheck.md) (7), [GameFiles](GameFiles.md) (6), [Refining](Refining.md) (6), [HeavyIndustry](HeavyIndustry.md) (6), [LandManager](LandManager.md) (5), [ProcessingSector](ProcessingSector.md) (5), [HousingMarket](HousingMarket.md) (5)... and 44 more
+**Uses:** [BuildCard](BuildCard.md) (507), [BuildAdvice](BuildAdvice.md) (138), [CityNeeds](CityNeeds.md) (133), [Game](Game.md) (81), [BuildingsTemplate](BuildingsTemplate.md) (71), [BuildTiles](BuildTiles.md) (55), [Good](Good.md) (34), [Resource](Resource.md) (31), [CareType](CareType.md) (29), [Formats](Formats.md) (27), [Deposit](Deposit.md) (27), [Sectors](Sectors.md) (21), [Sector](Sector.md) (18), [BusinessInvestment](BusinessInvestment.md) (18), [SpreadPlanner](SpreadPlanner.md) (13), [Forestry](Forestry.md) (12), [Ports](Ports.md) (12), [ExtractionSector](ExtractionSector.md) (11), [World](World.md) (11), [BuildingManager](BuildingManager.md) (10), [Mortgage](Mortgage.md) (10), [Mining](Mining.md) (9), [Founding](Founding.md) (8), [BuildAdviceCheck](BuildAdviceCheck.md) (7), [GameFiles](GameFiles.md) (6), [Refining](Refining.md) (6), [HeavyIndustry](HeavyIndustry.md) (6), [LandManager](LandManager.md) (5), [ProcessingSector](ProcessingSector.md) (5), [HousingMarket](HousingMarket.md) (5)... and 44 more
 
 **Used by (1):** [BuildingStackCheck](BuildingStackCheck.md)
 

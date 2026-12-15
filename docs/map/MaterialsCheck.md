@@ -1,6 +1,6 @@
-# MaterialsCheck.java - 2,404 lines · 48 methods · 32 constants · harnesses
+# MaterialsCheck.java - 2,411 lines · 49 methods · 32 constants · harnesses
 
-`ham/citybuildersim/MaterialsCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MaterialsCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > The materials chains, checked: the shared machinery every chain stands on
 > (0.7.112, batch I2; docs/studies/spec-materials.md 2.1, 2.5-2.8 and 4), and
@@ -92,10 +92,10 @@
 | 1594 | 18. a kind's year (CY1) |
 | 1830 | the copper town the next sections play |
 | 1895 | 19. a one-month spike orders no works (CY1) |
-| 2008 | 20. a three-month cycle whose year does not pay builds nothing at its peaks (CY1) |
-| 2072 | 21. a feed-short works orders no mill (CY1) |
-| 2151 | 22. an idle works is shed over its year (CY1) |
-| 2317 | 23. the planner weighs a works' own power as it is paid |
+| 2015 | 20. a three-month cycle whose year does not pay builds nothing at its peaks (CY1) |
+| 2079 | 21. a feed-short works orders no mill (CY1) |
+| 2158 | 22. an idle works is shed over its year (CY1) |
+| 2324 | 23. the planner weighs a works' own power as it is paid |
 
 ## Constants
 
@@ -131,8 +131,8 @@
 | 1597 | `MaterialsCheck.FC2_CYCLE` | `{ 54, - 83, - 33 }` | What FC2's seed 1 appraised one more Rod Mill at, a month at a time (D$k): +54k, -83k and -33k, over and over, against a hurdle of 45k. |
 | 1850 | `MaterialsCheck.CYCLE_PEAK` | `1.5` | What a paying month of section 20's cycle sells rod at, of its literals (rodPays() sells at 2). |
 | 1877 | `MaterialsCheck.BANK_CAPITAL` | `3_000` | What roomyBank() adds to the bank's capital, thousands: two Rod Mills' whole price. |
-| 2160 | `MaterialsCheck.TROUGH_SCALE` | `.5` | Rod's prices in the trough of the cycle of section 22: half the literal, so the last Rod Mill loses money on every tonne of its feed. |
-| 2163 | `MaterialsCheck.PEAK_SCALE` | `1.3` | ...and in its peak: 1.3 times the literal, which pays the last Rod Mill a little. |
+| 2167 | `MaterialsCheck.TROUGH_SCALE` | `.5` | Rod's prices in the trough of the cycle of section 22: half the literal, so the last Rod Mill loses money on every tonne of its feed. |
+| 2170 | `MaterialsCheck.PEAK_SCALE` | `1.3` | ...and in its peak: 1.3 times the literal, which pays the last Rod Mill a little. |
 
 ## Fields (state)
 
@@ -146,7 +146,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 170 | 2235 | **type** `public class MaterialsCheck` | The materials chains, checked: the shared machinery every chain stands on (0.7.112, batch I2; docs/studies/spec-materials.md 2.1, 2.5-2.8 and 4), and iron's sections as its batches came (I3 to I5) - coal, stone and co... |
+| 170 | 2242 | **type** `public class MaterialsCheck` | The materials chains, checked: the shared machinery every chain stands on (0.7.112, batch I2; docs/studies/spec-materials.md 2.1, 2.5-2.8 and 4), and iron's sections as its batches came (I3 to I5) - coal, stone and co... |
 | 178 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 183 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 188 | 5 | `static void quietly(Runnable r)` |  |
@@ -285,35 +285,36 @@
 | 1885 | 3 | `static double refiningDebt(Game g)` | What Copper Refining owes, loans and bonds. |
 | 1890 | 4 | `static SpreadPlanner.Candidate candidate(List<SpreadPlanner.Candidate> all, BuildingsTemplate t)` | The candidate for one template in an appraisal; null for none. |
 
-### 19. a one-month spike orders no works (CY1) (lines 1895-2007)
+### 19. a one-month spike orders no works (CY1) (lines 1895-2014)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1897 | 110 | `static void spikeMonth()` |  |
+| 1897 | 111 | `static void spikeMonth()` |  |
+| 2010 | 4 | `private static String expectedEarnings(double thousands)` | The expected precision of a monthly earnings total in the planner's words. |
 
-### 20. a three-month cycle whose year does not pay builds nothing at its peaks (CY1) (lines 2008-2071)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2010 | 61 | `static void threeMonthCycle()` |  |
-
-### 21. a feed-short works orders no mill (CY1) (lines 2072-2150)
+### 20. a three-month cycle whose year does not pay builds nothing at its peaks (CY1) (lines 2015-2078)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2074 | 76 | `static void feedShortWorks()` |  |
+| 2017 | 61 | `static void threeMonthCycle()` |  |
 
-### 22. an idle works is shed over its year (CY1) (lines 2151-2316)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2154 | 4 | `static void rodAt(Game g, double scale)` | Rod's world prices, import and export, at `scale` times the literal: a month that pays the last Rod Mill something or loses it more. |
-| 2165 | 82 | `static void idleOverYear()` |  |
-| 2254 | 62 | `static void idleLagsItsYear(int idleMonths)` | REV-CY1: the month a kind's last works PAID while its year's mean still lagged below nothing. |
-
-### 23. the planner weighs a works' own power as it is paid (lines 2317-2404)
+### 21. a feed-short works orders no mill (CY1) (lines 2079-2157)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2319 | 85 | `static void ownPowerPlanned()` |  |
+| 2081 | 76 | `static void feedShortWorks()` |  |
+
+### 22. an idle works is shed over its year (CY1) (lines 2158-2323)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2161 | 4 | `static void rodAt(Game g, double scale)` | Rod's world prices, import and export, at `scale` times the literal: a month that pays the last Rod Mill something or loses it more. |
+| 2172 | 82 | `static void idleOverYear()` |  |
+| 2261 | 62 | `static void idleLagsItsYear(int idleMonths)` | REV-CY1: the month a kind's last works PAID while its year's mean still lagged below nothing. |
+
+### 23. the planner weighs a works' own power as it is paid (lines 2324-2411)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2326 | 85 | `static void ownPowerPlanned()` |  |
 

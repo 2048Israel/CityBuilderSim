@@ -1,6 +1,6 @@
 # PolicySaveInventory.java - 368 lines · 20 methods · 0 constants · model
 
-`ham/citybuildersim/PolicySaveInventory.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PolicySaveInventory.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > Classifies the keys declared by DataSave and the leaves of its policy carriers.
 > A new field or mixed-array slot needs a replay or an explicit reason to exclude it.

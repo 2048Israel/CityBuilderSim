@@ -1,6 +1,6 @@
 # Denomination.java - 194 lines · 11 methods · 3 constants · model
 
-`ham/citybuildersim/Denomination.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Denomination.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > The currency's unit, and the power to lop zeros off it.
 > 
@@ -66,7 +66,7 @@
 
 **Uses:** [Currency](Currency.md) (2)
 
-**Used by (10):** [CentralDials](CentralDials.md), [DenominationCheck](DenominationCheck.md), [FinancialOwnerFinding](FinancialOwnerFinding.md), [Game](Game.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NewGameCheck](NewGameCheck.md), [PolicyScreen](PolicyScreen.md), [SaveFileCheck](SaveFileCheck.md), [SavedCities](SavedCities.md), [VaultMoneysCheck](VaultMoneysCheck.md)
+**Used by (11):** [CentralDials](CentralDials.md), [DenominationCheck](DenominationCheck.md), [FinancialOwnerFinding](FinancialOwnerFinding.md), [Game](Game.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NewGameCheck](NewGameCheck.md), [PolicyScreen](PolicyScreen.md), [ReformDials](ReformDials.md), [SaveFileCheck](SaveFileCheck.md), [SavedCities](SavedCities.md), [VaultMoneysCheck](VaultMoneysCheck.md)
 
 ## Sections
 

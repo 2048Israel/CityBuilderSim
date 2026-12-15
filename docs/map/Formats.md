@@ -1,6 +1,6 @@
-# Formats.java - 422 lines · 43 methods · 9 constants · model
+# Formats.java - 433 lines · 47 methods · 9 constants · model
 
-`ham/citybuildersim/Formats.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Formats.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > The formats the game's figures are written in, without the toolkit: money,
 > a percentage, a count with its unit, an axis's tick, a factor.
@@ -10,17 +10,17 @@
 > and ui.Money, the screens' names for it, calls this (UX8; until then it
 > held shapes of its own, and five more classes theirs).
 
-**Uses:** [Currency](Currency.md) (17), [Good](Good.md) (1)
+**Uses:** [Currency](Currency.md) (19), [Good](Good.md) (1)
 
-**Used by (102):** [Agriculture](Agriculture.md), [AgricultureCheck](AgricultureCheck.md), [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [AutoBuilder](AutoBuilder.md), [Automotive](Automotive.md), [BankScreen](BankScreen.md), [BankSheetFlow](BankSheetFlow.md), [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [BorrowScreen](BorrowScreen.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BusinessInvestment](BusinessInvestment.md), [BusinessServices](BusinessServices.md), [CarCheck](CarCheck.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [ChainPane](ChainPane.md), [ChainView](ChainView.md), [CityNeeds](CityNeeds.md), [CoalMining](CoalMining.md), [Construction](Construction.md), [CopperMining](CopperMining.md), [CopperRefining](CopperRefining.md), [CurrencyCheck](CurrencyCheck.md), [DecisionLog](DecisionLog.md), [EconomyPage](EconomyPage.md), [ExtractionSector](ExtractionSector.md), [FarmlandReserveCheck](FarmlandReserveCheck.md), [FinanceSheets](FinanceSheets.md), [FinancesScreen](FinancesScreen.md), [FloorView](FloorView.md), [FoodProcessing](FoodProcessing.md), [FoodProcessingCheck](FoodProcessingCheck.md), [Forestry](Forestry.md), [FormatsCheck](FormatsCheck.md), [Founding](Founding.md), [Freight](Freight.md), [FreightViewCheck](FreightViewCheck.md), [FundScreen](FundScreen.md), [Game](Game.md), [HeavyIndustry](HeavyIndustry.md), [HistoryScreen](HistoryScreen.md), [IndustryView](IndustryView.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LandCheck](LandCheck.md), [LandClassView](LandClassView.md), [LandMap](LandMap.md), [LandScreen](LandScreen.md), [LuxuryRetail](LuxuryRetail.md), [Manufacturing](Manufacturing.md), [Money](Money.md), [MoneyBench](MoneyBench.md), [MoneySignCheck](MoneySignCheck.md), [MoneyText](MoneyText.md), [MoneyWordsCheck](MoneyWordsCheck.md), [MortgageCheck](MortgageCheck.md), [NationsMap](NationsMap.md), [Oil](Oil.md), [OilView](OilView.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [PromisesFlow](PromisesFlow.md), [Quarrying](Quarrying.md), [RankingsScreen](RankingsScreen.md), [RealEstate](RealEstate.md), [RefineryView](RefineryView.md), [Refining](Refining.md), [Restaurants](Restaurants.md), [Retail](Retail.md), [SankeyPane](SankeyPane.md), [ScaleCheck](ScaleCheck.md), [Sector](Sector.md), [SectorFlow](SectorFlow.md), [SectorFlowCheck](SectorFlowCheck.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorStatements](SectorStatements.md), [SectorsView](SectorsView.md), [ServicesScreen](ServicesScreen.md), [Statement](Statement.md), [StatementView](StatementView.md), [SulphideLeachCheck](SulphideLeachCheck.md), [TimeChart](TimeChart.md), [TradeCostCheck](TradeCostCheck.md), [TradeRiver](TradeRiver.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [WellCheck](WellCheck.md), [YearBook](YearBook.md), [ZoningCheck](ZoningCheck.md), [ZoningScreen](ZoningScreen.md)
+**Used by (107):** [Agriculture](Agriculture.md), [AgricultureCheck](AgricultureCheck.md), [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [AuctionCheck](AuctionCheck.md), [AutoBuilder](AutoBuilder.md), [Automotive](Automotive.md), [BankScreen](BankScreen.md), [BankSheetFlow](BankSheetFlow.md), [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [BorrowScreen](BorrowScreen.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BusinessInvestment](BusinessInvestment.md), [BusinessServices](BusinessServices.md), [CarCheck](CarCheck.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [ChainPane](ChainPane.md), [ChainView](ChainView.md), [CityNeeds](CityNeeds.md), [CoalMining](CoalMining.md), [Construction](Construction.md), [ConstructionScreen](ConstructionScreen.md), [CopperMining](CopperMining.md), [CopperRefining](CopperRefining.md), [CurrencyCheck](CurrencyCheck.md), [DecisionLog](DecisionLog.md), [EconomyPage](EconomyPage.md), [ExtractionSector](ExtractionSector.md), [FarmlandReserveCheck](FarmlandReserveCheck.md), [FinanceSheets](FinanceSheets.md), [FinancesScreen](FinancesScreen.md), [FittingCheck](FittingCheck.md), [FloorView](FloorView.md), [FoodProcessing](FoodProcessing.md), [FoodProcessingCheck](FoodProcessingCheck.md), [Forestry](Forestry.md), [FormatsCheck](FormatsCheck.md), [Founding](Founding.md), [Freight](Freight.md), [FreightViewCheck](FreightViewCheck.md), [FundScreen](FundScreen.md), [Game](Game.md), [HeavyIndustry](HeavyIndustry.md), [HistoryScreen](HistoryScreen.md), [IndustryView](IndustryView.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LandCheck](LandCheck.md), [LandClassView](LandClassView.md), [LandMap](LandMap.md), [LandScreen](LandScreen.md), [LuxuryRetail](LuxuryRetail.md), [Manufacturing](Manufacturing.md), [MaterialsCheck](MaterialsCheck.md), [Money](Money.md), [MoneyBench](MoneyBench.md), [MoneySignCheck](MoneySignCheck.md), [MoneyText](MoneyText.md), [MoneyWordsCheck](MoneyWordsCheck.md), [MortgageCheck](MortgageCheck.md), [NationsMap](NationsMap.md), [Oil](Oil.md), [OilView](OilView.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [PromisesFlow](PromisesFlow.md), [Quarrying](Quarrying.md), [RankingsScreen](RankingsScreen.md), [RealEstate](RealEstate.md), [RefineryView](RefineryView.md), [Refining](Refining.md), [ReformDials](ReformDials.md), [Restaurants](Restaurants.md), [Retail](Retail.md), [SankeyPane](SankeyPane.md), [ScaleCheck](ScaleCheck.md), [Sector](Sector.md), [SectorFlow](SectorFlow.md), [SectorFlowCheck](SectorFlowCheck.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorStatements](SectorStatements.md), [SectorsView](SectorsView.md), [ServicesScreen](ServicesScreen.md), [Statement](Statement.md), [StatementView](StatementView.md), [SulphideLeachCheck](SulphideLeachCheck.md), [TimeChart](TimeChart.md), [TradeCostCheck](TradeCostCheck.md), [TradeRiver](TradeRiver.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [WellCheck](WellCheck.md), [YearBook](YearBook.md), [ZoningCheck](ZoningCheck.md), [ZoningScreen](ZoningScreen.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 30 | THE FIGURES READ ONE WAY (UX8) |
-| 192 | · in a city's own money, for what is kept |
-| 365 | · readable percentages and changes (SX1) |
+| 195 | · in a city's own money, for what is kept |
+| 376 | · readable percentages and changes (SX1) |
 
 ## Enum constants
 
@@ -43,8 +43,8 @@
 | 70 | `Formats.PRICE_WHOLE_UNTIL` | `1_000_000` | A price takes a unit from this many dollars and never under it: one share, bond, unit or building is sold for "$10,001" or "$10,049", and "$10.0k" would be both. |
 | 73 | `Formats.HALF_A_CENT` | `.005` | Money under this many dollars is none: half a cent, the arithmetic's dust and not an entry. |
 | 76 | `Formats.COLUMN_MOST` | `100_000` | The most of its unit a column's largest figure may be, so that it and its tenth fit eight characters: "99,999.9". |
-| 235 | `Formats.MOST_PLACES` | `15` | The most decimals a gridline prints: a dollar on an axis of trillions needs twelve. |
-| 325 | `Formats.WHOLE_DOLLARS_MOST` | `0x1p53` | The most dollars cash() prints whole (0.7.54): 2^53, about nine quadrillion, the last whole number a double holds exactly. |
+| 243 | `Formats.MOST_PLACES` | `15` | The most decimals a gridline prints: a dollar on an axis of trillions needs twelve. |
+| 330 | `Formats.WHOLE_DOLLARS_MOST` | `0x1p53` | The most dollars cash() prints whole (0.7.54): 2^53, about nine quadrillion, the last whole number a double holds exactly. |
 
 ## Fields (state)
 
@@ -54,16 +54,16 @@
 | 23 | `private final NumberFormat money` |  |
 | 84 | `public final double size` | Its size, its letter after a figure ("k"), and its word in a header ("thousands", nothing for the dollar itself). |
 | 85 | `public final String letter, words` |  |
-| 316 | `private static volatile Figures figures` |  |
+| 321 | `private static volatile Figures figures` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 15 | 408 | **type** `public final class Formats` | The formats the game's figures are written in, without the toolkit: money, a percentage, a count with its unit, an axis's tick, a factor. |
+| 15 | 419 | **type** `public final class Formats` | The formats the game's figures are written in, without the toolkit: money, a percentage, a count with its unit, an axis's tick, a factor. |
 | 25 | 4 | `private Formats()` |  |
 
-### THE FIGURES READ ONE WAY (UX8) (lines 30-191)
+### THE FIGURES READ ONE WAY (UX8) (lines 30-194)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -86,39 +86,43 @@
 | 172 | 1 | `public String sum(double thousands)` | A sum of money, in thousands as the model counts: "$412", "$8,736", "−$98.4k", "$1.02T"; "—" for one that is not a number. |
 | 175 | 3 | `public String dollars(double dollars)` | ...of a figure that is in dollars already. |
 | 184 | 1 | `public String amount(double thousands)` | A price, in thousands: a sum()'s shape from PRICE_WHOLE_UNTIL, under it every dollar, "$10,049", its cents under CENTS_UNTIL, "$41.20", and its three figures under a dollar, "$0.0238" (a pump price of 1900). |
-| 187 | 1 | `public String paid(double thousands, long n)` | What this many of a thing cost, in thousands: one's is its price, several's a total. |
-| 190 | 1 | `public String usd(double thousands)` | A sum in the world's money: "US$12.1M", "−US$5.0M" (Currency.marked()). |
+| 187 | 1 | `public String reported(double thousands)` | An amount in prose, keeping cents under CENTS_UNTIL and compact units for larger totals. |
+| 190 | 1 | `public String paid(double thousands, long n)` | What this many of a thing cost, in thousands: one's is its price, several's a total. |
+| 193 | 1 | `public String usd(double thousands)` | A sum in the world's money: "US$12.1M", "−US$5.0M" (Currency.marked()). |
 
-### in a city's own money, for what is kept (lines 192-364)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 198 | 3 | `public String sum(double thousands, Currency own)` | sum() in this money. |
-| 203 | 3 | `public String amount(double thousands, Currency own)` | amount() in this money. |
-| 208 | 1 | `public String paid(double thousands, long n, Currency own)` | paid() in this money. |
-| 211 | 3 | `public String usdPrice(double thousands, Currency own)` | A price in the world's money as a city of this money writes it: "US$948,454". |
-| 216 | 3 | `public String usd(double thousands, Currency own)` | usd() as a city of this money writes it: the mark takes the place of the city's sign. |
-| 226 | 7 | `public static String cell(double thousands, Unit u)` | A column's figure in the column's unit, with no sign of a money (its header has it): "16,765.3", "−52.0", "94,855" in the dollar itself. |
-| 242 | 10 | `public static String tick(double size, double step, double top)` | A gridline's figure, with no sign: in the unit `top`, the axis's largest tick, is written in, to the places the step between two gridlines needs and no more - "0", "0.5T", "1T"; "15k"; "1.24". |
-| 254 | 3 | `public static String factor(double ratio)` | A factor to three significant figures: "×0.0004", "×0.025", "×1.25", "×36.5", "×341k"; "—" for one that is not a number. |
-| 259 | 3 | `public static String times(double ratio)` | ...as a sentence that says how many times reads it: "1.25×", "341k×". |
-| 263 | 8 | `private static String ratio(double ratio)` |  |
-| 284 | 16 | `public String read(String sentence)` | A sentence the model wrote, as a page prints it: each figure of the city's money in it of CENTS_UNTIL dollars or more rewritten as sum() writes it, and a minus the model put after the sign moved before it. |
-| 302 | 12 | `private static java.util.regex.Pattern money(Currency w)` | read()'s pattern of a figure of this money, kept for the last sign it was asked for: the minus before, the minus after, the number, its letter. |
-| 315 | 1 | **type** `private record Figures(String of, java.util.regex.Pattern pattern)` |  |
-| 334 | 1 | `public String cash(double thousands)` | A field in thousands, every dollar of it and its cents under a million: "$502,055.54". |
-| 336 | 7 | `public String cash(double thousands, Currency own)` |  |
-| 352 | 8 | `public String rate(double rate)` | An exchange rate - local money per US dollar, a ratio and not money, so it is never read as thousands - written as every screen writes one (Money.fxRate() is this since 0.7.26, so the land office's receipt, written in... |
-| 361 | 3 | `public String pct(double share)` |  |
-
-### readable percentages and changes (SX1) (lines 365-422)
+### in a city's own money, for what is kept (lines 195-375)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 368 | 4 | `public String percentage(double share, String pattern)` | A proportion, with the caller's ordinary precision; large ratios are multiples of the base. |
-| 379 | 10 | `public String change(double gain, int months, String pattern)` | A relative change: a multiple includes the starting value (a 1,100% gain is ×12). |
-| 391 | 13 | `private String multiple(double ratio)` | A dimensionless multiple with three significant figures and a named scale, never a wall of digits. |
-| 405 | 4 | `public String count(double n)` |  |
-| 411 | 5 | `public String units(double n, Good g)` | "1,200 tonnes", "1 unit". |
-| 418 | 4 | `public static String plural(String unit)` | "tonnes", "units" - and "kg", which is its own plural (0.7.20). |
+| 201 | 3 | `public String sum(double thousands, Currency own)` | sum() in this money. |
+| 206 | 3 | `public String amount(double thousands, Currency own)` | amount() in this money. |
+| 211 | 3 | `public String reported(double thousands, Currency own)` | reported() in this money. |
+| 216 | 1 | `public String paid(double thousands, long n, Currency own)` | paid() in this money. |
+| 219 | 3 | `public String usdPrice(double thousands, Currency own)` | A price in the world's money as a city of this money writes it: "US$948,454". |
+| 224 | 3 | `public String usd(double thousands, Currency own)` | usd() as a city of this money writes it: the mark takes the place of the city's sign. |
+| 234 | 7 | `public static String cell(double thousands, Unit u)` | A column's figure in the column's unit, with no sign of a money (its header has it): "16,765.3", "−52.0", "94,855" in the dollar itself. |
+| 250 | 10 | `public static String tick(double size, double step, double top)` | A gridline's figure, with no sign: in the unit `top`, the axis's largest tick, is written in, to the places the step between two gridlines needs and no more - "0", "0.5T", "1T"; "15k"; "1.24". |
+| 262 | 3 | `public static String factor(double ratio)` | A factor to three significant figures: "×0.0004", "×0.025", "×1.25", "×36.5", "×341k"; "—" for one that is not a number. |
+| 267 | 3 | `public static String times(double ratio)` | ...as a sentence that says how many times reads it: "1.25×", "341k×". |
+| 271 | 8 | `private static String ratio(double ratio)` |  |
+| 289 | 16 | `public String read(String sentence)` | A sentence the model wrote, as a page prints it: each figure of the city's money in it of CENTS_UNTIL dollars or more rewritten as sum() writes it, and a minus the model put after the sign moved before it. |
+| 307 | 12 | `private static java.util.regex.Pattern money(Currency w)` | read()'s pattern of a figure of this money, kept for the last sign it was asked for: the minus before, the minus after, the number, its letter. |
+| 320 | 1 | **type** `private record Figures(String of, java.util.regex.Pattern pattern)` |  |
+| 339 | 1 | `public String cash(double thousands)` | A field in thousands, every dollar of it and its cents under a million: "$502,055.54". |
+| 341 | 7 | `public String cash(double thousands, Currency own)` |  |
+| 357 | 1 | `public String rate(double rate)` | An exchange rate - local money per US dollar, a ratio and not money, so it is never read as thousands - written as every screen writes one (Money.fxRate() is this since 0.7.26, so the land office's receipt, written in... |
+| 360 | 1 | `String rateForTrace(double rate)` | The exchange-rate precision used by the existing LongPlaytest trace. |
+| 362 | 9 | `private String rate(double rate, double preciseBelow)` |  |
+| 372 | 3 | `public String pct(double share)` |  |
+
+### readable percentages and changes (SX1) (lines 376-433)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 379 | 4 | `public String percentage(double share, String pattern)` | A proportion, with the caller's ordinary precision; large ratios are multiples of the base. |
+| 390 | 10 | `public String change(double gain, int months, String pattern)` | A relative change: a multiple includes the starting value (a 1,100% gain is ×12). |
+| 402 | 13 | `private String multiple(double ratio)` | A dimensionless multiple with three significant figures and a named scale, never a wall of digits. |
+| 416 | 4 | `public String count(double n)` |  |
+| 422 | 5 | `public String units(double n, Good g)` | "1,200 tonnes", "1 unit". |
+| 429 | 4 | `public static String plural(String unit)` | "tonnes", "units" - and "kg", which is its own plural (0.7.20). |
 

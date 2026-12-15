@@ -1,6 +1,6 @@
-# BuildCard.java - 2,234 lines · 127 methods · 17 constants · model
+# BuildCard.java - 2,235 lines · 127 methods · 17 constants · model
 
-`ham/citybuildersim/BuildCard.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BuildCard.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > One build card's figures, for every one of the buildings in buildings.json
 > (0.7.25; 143 of them since FR3, the Bulk Berth): what
@@ -30,9 +30,9 @@
 > Pure: it reads the city and changes nothing. Every figure is a model read,
 > or a ratio of two, and each is named where it is made below.
 
-**Uses:** [Game](Game.md) (84), [BuildingsTemplate](BuildingsTemplate.md) (82), [BuildAdvice](BuildAdvice.md) (64), [Sector](Sector.md) (49), [Good](Good.md) (36), [NewUnit](NewUnit.md) (32), [Sectors](Sectors.md) (19), [Forestry](Forestry.md) (12), [HousingMarket](HousingMarket.md) (11), [Refining](Refining.md) (10), [JobType](JobType.md) (9), [Resource](Resource.md) (9), [StrategicReserve](StrategicReserve.md) (8), [CareType](CareType.md) (7), [Ports](Ports.md) (7), [BuildingType](BuildingType.md) (7), [Formats](Formats.md) (7), [BuildingsStacks](BuildingsStacks.md) (6), [BuildingManager](BuildingManager.md) (5), [Oil](Oil.md) (5), [LandManager](LandManager.md) (5), [ProcessingSector](ProcessingSector.md) (5), [SpreadPlanner](SpreadPlanner.md) (5), [Retail](Retail.md) (4), [CityNeeds](CityNeeds.md) (3), [ExtractionSector](ExtractionSector.md) (3), [ConstructionControl](ConstructionControl.md) (2), [WorksValue](WorksValue.md) (2), [Bank](Bank.md) (2), [Haulage](Haulage.md) (2)... and 16 more
+**Uses:** [Game](Game.md) (84), [BuildingsTemplate](BuildingsTemplate.md) (82), [BuildAdvice](BuildAdvice.md) (64), [Sector](Sector.md) (49), [Good](Good.md) (36), [NewUnit](NewUnit.md) (32), [Sectors](Sectors.md) (19), [Forestry](Forestry.md) (12), [HousingMarket](HousingMarket.md) (11), [Refining](Refining.md) (10), [JobType](JobType.md) (9), [Resource](Resource.md) (9), [StrategicReserve](StrategicReserve.md) (8), [CareType](CareType.md) (7), [Ports](Ports.md) (7), [BuildingType](BuildingType.md) (7), [BuildingsStacks](BuildingsStacks.md) (6), [Formats](Formats.md) (5), [BuildingManager](BuildingManager.md) (5), [Oil](Oil.md) (5), [LandManager](LandManager.md) (5), [ProcessingSector](ProcessingSector.md) (5), [SpreadPlanner](SpreadPlanner.md) (5), [Retail](Retail.md) (4), [CityNeeds](CityNeeds.md) (3), [ExtractionSector](ExtractionSector.md) (3), [ConstructionControl](ConstructionControl.md) (2), [WorksValue](WorksValue.md) (2), [Bank](Bank.md) (2), [Haulage](Haulage.md) (2)... and 16 more
 
-**Used by (72):** [AdviceValueOracle](AdviceValueOracle.md), [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [BottomConsole](BottomConsole.md), [BridgeCheck](BridgeCheck.md), [BuildAdvice](BuildAdvice.md), [BuildCardCheck](BuildCardCheck.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [BuildTiles](BuildTiles.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingLook](BuildingLook.md), [BuildingStackCheck](BuildingStackCheck.md), [CementConcrete](CementConcrete.md), [ChainView](ChainView.md), [ChainViewCheck](ChainViewCheck.md), [ChildcareCheck](ChildcareCheck.md), [CoalMining](CoalMining.md), [ConsoleBench](ConsoleBench.md), [ConstructionControlCheck](ConstructionControlCheck.md), [CopperMining](CopperMining.md), [CopperRefining](CopperRefining.md), [EssentialWorksCheck](EssentialWorksCheck.md), [Forestry](Forestry.md), [GoldMining](GoldMining.md), [HeavyIndustry](HeavyIndustry.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HomePowerCheck](HomePowerCheck.md), [HousingCheck](HousingCheck.md), [HydroCheck](HydroCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LandmassCheck](LandmassCheck.md), [LongPlaytest](LongPlaytest.md), [MapBench](MapBench.md), [MapBuildings](MapBuildings.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md), [Mining](Mining.md), [MoneyWordsCheck](MoneyWordsCheck.md), [NewUnitCheck](NewUnitCheck.md), [OilCheck](OilCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [PortCheck](PortCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [Quarrying](Quarrying.md), [ReadPathCheck](ReadPathCheck.md), [RoadCheck](RoadCheck.md), [RunWorksCheck](RunWorksCheck.md), [SectorFlow](SectorFlow.md), [SectorFlowCheck](SectorFlowCheck.md), [SectorPanel](SectorPanel.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorStatementCheck](SectorStatementCheck.md), [SectorView](SectorView.md), [SectorsView](SectorsView.md), [SectorsViewCheck](SectorsViewCheck.md), [StaffingDrawCheck](StaffingDrawCheck.md), [StepsCheck](StepsCheck.md), [SubstationCheck](SubstationCheck.md), [TownGridCheck](TownGridCheck.md), [WaterCheck](WaterCheck.md), [WellCheck](WellCheck.md), [WoodProducts](WoodProducts.md), [WorksFinanceCheck](WorksFinanceCheck.md), [ZoningScreen](ZoningScreen.md), [ZoningViewCheck](ZoningViewCheck.md)
+**Used by (73):** [AdviceValueOracle](AdviceValueOracle.md), [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [BottomConsole](BottomConsole.md), [BridgeCheck](BridgeCheck.md), [BuildAdvice](BuildAdvice.md), [BuildCardCheck](BuildCardCheck.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [BuildTiles](BuildTiles.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingLook](BuildingLook.md), [BuildingStackCheck](BuildingStackCheck.md), [CementConcrete](CementConcrete.md), [ChainView](ChainView.md), [ChainViewCheck](ChainViewCheck.md), [ChildcareCheck](ChildcareCheck.md), [CoalMining](CoalMining.md), [ConsoleBench](ConsoleBench.md), [ConstructionControlCheck](ConstructionControlCheck.md), [CopperMining](CopperMining.md), [CopperRefining](CopperRefining.md), [CurrencyCheck](CurrencyCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [Forestry](Forestry.md), [GoldMining](GoldMining.md), [HeavyIndustry](HeavyIndustry.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HomePowerCheck](HomePowerCheck.md), [HousingCheck](HousingCheck.md), [HydroCheck](HydroCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LandmassCheck](LandmassCheck.md), [LongPlaytest](LongPlaytest.md), [MapBench](MapBench.md), [MapBuildings](MapBuildings.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md), [Mining](Mining.md), [MoneyWordsCheck](MoneyWordsCheck.md), [NewUnitCheck](NewUnitCheck.md), [OilCheck](OilCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [PortCheck](PortCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [Quarrying](Quarrying.md), [ReadPathCheck](ReadPathCheck.md), [RoadCheck](RoadCheck.md), [RunWorksCheck](RunWorksCheck.md), [SectorFlow](SectorFlow.md), [SectorFlowCheck](SectorFlowCheck.md), [SectorPanel](SectorPanel.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorStatementCheck](SectorStatementCheck.md), [SectorView](SectorView.md), [SectorsView](SectorsView.md), [SectorsViewCheck](SectorsViewCheck.md), [StaffingDrawCheck](StaffingDrawCheck.md), [StepsCheck](StepsCheck.md), [SubstationCheck](SubstationCheck.md), [TownGridCheck](TownGridCheck.md), [WaterCheck](WaterCheck.md), [WellCheck](WellCheck.md), [WoodProducts](WoodProducts.md), [WorksFinanceCheck](WorksFinanceCheck.md), [ZoningScreen](ZoningScreen.md), [ZoningViewCheck](ZoningViewCheck.md)
 
 ## Sections
 
@@ -50,7 +50,7 @@
 | 1623 | THE MATERIALS' CARDS (0.7.142, batch I13; docs/studies/spec-materials.md |
 | 2040 | THE WORD'S KIND (0.7.30) |
 | 2132 | ONE SECTOR'S INVESTORS (0.7.30) |
-| 2205 | THE VERDICT ON AN ORDER |
+| 2206 | THE VERDICT ON AN ORDER |
 
 ## Enum constants
 
@@ -106,15 +106,15 @@
 | 2072 | `BuildCard.WordKind.ENOUGH` |  |
 | 2072 | `BuildCard.WordKind.NONE` |  |
 | 2072 | `BuildCard.WordKind.OTHER` |  |
-| 2214 | `BuildCard.VerdictKind.NO_DEPOSIT` |  |
-| 2214 | `BuildCard.VerdictKind.NO_LICENCE` |  |
-| 2214 | `BuildCard.VerdictKind.NO_LAND` |  |
-| 2214 | `BuildCard.VerdictKind.BILL` |  |
-| 2214 | `BuildCard.VerdictKind.MONTHS` |  |
-| 2214 | `BuildCard.VerdictKind.NO_COAST` |  |
-| 2214 | `BuildCard.VerdictKind.NO_RIVER` |  |
-| 2214 | `BuildCard.VerdictKind.NO_BRIDGE` |  |
-| 2214 | `BuildCard.VerdictKind.NO_WATER` |  |
+| 2215 | `BuildCard.VerdictKind.NO_DEPOSIT` |  |
+| 2215 | `BuildCard.VerdictKind.NO_LICENCE` |  |
+| 2215 | `BuildCard.VerdictKind.NO_LAND` |  |
+| 2215 | `BuildCard.VerdictKind.BILL` |  |
+| 2215 | `BuildCard.VerdictKind.MONTHS` |  |
+| 2215 | `BuildCard.VerdictKind.NO_COAST` |  |
+| 2215 | `BuildCard.VerdictKind.NO_RIVER` |  |
+| 2215 | `BuildCard.VerdictKind.NO_BRIDGE` |  |
+| 2215 | `BuildCard.VerdictKind.NO_WATER` |  |
 
 ## Constants
 
@@ -148,7 +148,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 2198 | **type** `public final class BuildCard` | One build card's figures, for every one of the buildings in buildings.json (0.7.25; 143 of them since FR3, the Bulk Berth): what it gives the city and in what unit, its price per unit of that, the scarce resource it t... |
+| 37 | 2199 | **type** `public final class BuildCard` | One build card's figures, for every one of the buildings in buildings.json (0.7.25; 143 of them since FR3, the Bulk Berth): what it gives the city and in what unit, its price per unit of that, the scarce resource it t... |
 | 39 | 1 | `private BuildCard()` |  |
 
 ### WHAT KIND OF CARD (lines 41-135)
@@ -353,22 +353,22 @@
 | 2103 | 15 | `public static WordKind wordKind(String word, boolean building, boolean landBlocked)` | ...with what the text cannot say: whether investors have an order on site of one of the sector's buildings (`building`), and whether the month put it on Game.getLandBlockedSectors() (`landBlocked`). |
 | 2120 | 11 | `static boolean says(String text, String[] phrases)` | Whether any of the phrases is in the text as whole words: no letter or digit either side of it. |
 
-### ONE SECTOR'S INVESTORS (0.7.30) (lines 2132-2204)
+### ONE SECTOR'S INVESTORS (0.7.30) (lines 2132-2205)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2160 | 8 | **type** `public record SectorInvestors(Sector owner, String word, WordKind kind, boolean theirs, boolean yoursToo, l...` | One sector's investors, nothing weighed: what it filed, and what is on its sites. |
-| 2164 | 3 | `public Investors line()` _(in BuildCard.SectorInvestors)_ | The sector's line as a build card's line is worded: its own name, its word, no gate of its own. |
-| 2170 | 3 | `private static boolean investedBy(Game game, Sector sector, BuildingsTemplate t)` | Whether a building is one the sector's investors put up: a market building it owns, Retail's bank branch among them (ownerOf()). |
-| 2175 | 8 | `public static List<Investors> sectorBuildings(Game game, Sector sector)` | Each market building a sector's investors put up, weighed, with its own line (investors()), in the catalogue's order: its Investors page's list. |
-| 2184 | 20 | `public static SectorInvestors sectorInvestors(Game game, Sector sector)` |  |
+| 2161 | 8 | **type** `public record SectorInvestors(Sector owner, String word, WordKind kind, boolean theirs, boolean yoursToo, l...` | One sector's investors, nothing weighed: what it filed, and what is on its sites. |
+| 2165 | 3 | `public Investors line()` _(in BuildCard.SectorInvestors)_ | The sector's line as a build card's line is worded: its own name, its word, no gate of its own. |
+| 2171 | 3 | `private static boolean investedBy(Game game, Sector sector, BuildingsTemplate t)` | Whether a building is one the sector's investors put up: a market building it owns, Retail's bank branch among them (ownerOf()). |
+| 2176 | 8 | `public static List<Investors> sectorBuildings(Game game, Sector sector)` | Each market building a sector's investors put up, weighed, with its own line (investors()), in the catalogue's order: its Investors page's list. |
+| 2185 | 20 | `public static SectorInvestors sectorInvestors(Game game, Sector sector)` |  |
 
-### THE VERDICT ON AN ORDER (lines 2205-2234)
+### THE VERDICT ON AN ORDER (lines 2206-2235)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2214 | 1 | **type** `public enum VerdictKind` |  |
-| 2217 | 3 | **type** `public record Verdict(VerdictKind kind, Game.BuildQuote quote, double figure, Resource site)` | The verdict, the quote it is on, and how short: sq ft of land, cash, or the months to wait - and, refused for a deposit, whose sites it needs (0.7.62; null otherwise). |
-| 2218 | 1 | `public Verdict(VerdictKind kind, Game.BuildQuote quote, double figure)` _(in BuildCard.Verdict)_ |  |
-| 2221 | 13 | `public static Verdict verdict(Game game, BuildingsTemplate t, long n)` |  |
+| 2215 | 1 | **type** `public enum VerdictKind` |  |
+| 2218 | 3 | **type** `public record Verdict(VerdictKind kind, Game.BuildQuote quote, double figure, Resource site)` | The verdict, the quote it is on, and how short: sq ft of land, cash, or the months to wait - and, refused for a deposit, whose sites it needs (0.7.62; null otherwise). |
+| 2219 | 1 | `public Verdict(VerdictKind kind, Game.BuildQuote quote, double figure)` _(in BuildCard.Verdict)_ |  |
+| 2222 | 13 | `public static Verdict verdict(Game game, BuildingsTemplate t, long n)` |  |
 
