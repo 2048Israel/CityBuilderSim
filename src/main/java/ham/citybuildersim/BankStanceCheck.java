@@ -208,10 +208,10 @@ public final class BankStanceCheck {
         equityAt(warrants, warrants.minimumEquity() * .99);
         strike(warrants, 2 + Bank.PREFERRED_REDEEM_MONTHS);
         equityAt(warrants, warrants.targetEquity() * 2);
-        check("no warrant bought back on the plan", warrants.onCapitalPlan() && warrants.repurchaseWarrants(2, .3, .02, SHARES, 0, null) == 0
+        check("no warrant bought back on the plan", warrants.onCapitalPlan() && warrants.repurchaseWarrants(2, .3, .02, () -> SHARES, () -> 0, null) == 0
                 && warrants.warrantSharesOut() > 0);
         for (int closes = 1; closes <= Bank.RESTORATION_MONTHS; closes++) strike(warrants, 2 + Bank.PREFERRED_REDEEM_MONTHS + closes);
-        check("...and all of them off it", !warrants.onCapitalPlan() && warrants.repurchaseWarrants(2, .3, .02, SHARES, 0, null) > 0
+        check("...and all of them off it", !warrants.onCapitalPlan() && warrants.repurchaseWarrants(2, .3, .02, () -> SHARES, () -> 0, null) > 0
                 && warrants.warrantSharesOut() == 0);
     }
 

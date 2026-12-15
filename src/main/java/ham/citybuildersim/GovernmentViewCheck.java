@@ -148,6 +148,16 @@ public final class GovernmentViewCheck {
                 + g.getForeignAccounts().getReserves() - (g.getDebtManager().getAllPrincipal()
                 + g.getCentralBank().getAdvancesToTreasury() + g.getDebtManager().getIndexationOwed()));
         near("years uses the recorded revenue", v.wealthYears(), v.netWealth() / v.annualRevenue());
+        // REV-FWR1 9: the alert row's wealth card says a debt the same way: "Owes 840.2 years of its revenue", never "-840.2 years".
+        LongTermBond deep = new LongTermBond(10 * (Math.abs(v.netWealth()) + v.annualRevenue()), 120, g.getMonth(), .04);
+        g.getDebtManager().getDebt().add(deep);
+        double owes = GovernmentView.of(g).wealthYears();
+        String line = "";
+        for (Alerts.Reading r : Alerts.measure(g)) if (r.kind() == Alerts.Kind.WEALTH) line = r.line();
+        check("fixture: a government deep in debt", owes < -1);
+        check("the alert row's wealth card says it owes its years: \"" + line + "\"",
+                line.equals("Owes " + String.format("%.1f", -owes) + " years of its revenue"));
+        g.getDebtManager().getDebt().remove(deep);
         double oldNet = v.netWealth();
         quiet(() -> g.fundPayIn(500));
         near("a treasury-to-fund transfer does not make government wealth", GovernmentView.of(g).netWealth(), oldNet);
