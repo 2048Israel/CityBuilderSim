@@ -831,7 +831,8 @@ public class NeedsBarCheck {
             NeedsBench.Seen ring = b.build(m), service = b.care(care);
             check("...its rings, Build's and Services', open, in the verdict's colour, and the line says who is priced out" + at,
                     ring.arc() < 1 && same("", service, ring).isEmpty() && ring.colour().equals(NeedsBench.colour(row.met().level())) && row.met().level() > 0
-                            && ring.words().contains("priced out") && !ring.words().contains(CityNeeds.SERVED), ring + " " + service);
+                            && ring.words().contains(ham.citybuildersim.ui.Money.people(hc.getPricedOut(care)) + " cannot afford care")
+                            && !ring.words().contains(CityNeeds.SERVED), ring + " " + service);
             CityNeeds.Ring health = null;
             for (CityNeeds.Ring r : b.rings()) if (r.circle() == CityNeeds.Circle.HEALTH) health = r;
             check("...and the sidebar's Health is no better" + at, health.met().level() >= row.met().level() && health.met().share() < 1, String.valueOf(health));
