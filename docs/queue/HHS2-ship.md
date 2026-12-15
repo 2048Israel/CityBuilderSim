@@ -7,7 +7,10 @@ EI. The books also count board received, investment income and deposit
 interest. Each household and its tier now use the pay and bills settled
 for those households, including payroll premiums, loans and ownership
 costs. Every number shows small repayments and credits even below $0.50.
-Older saves show net income and total bills until the next settlement.
+Saving keeps the breakdown of bills, investment returns and savings
+movements. Pension contributions show the rate charged that month.
+Older saves show net income and total bills and flag the missing detail
+until the next settlement.
 Switch the table to Net worth to compare savings and investments
 after card and student debt. Every household shows the weighted average
 for that pay tier. Select a household to see income, costs, the balance
