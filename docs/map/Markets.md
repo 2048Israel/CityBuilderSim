@@ -1,6 +1,6 @@
 # Markets.java - 789 lines · 42 methods · 0 constants · model
 
-`ham/citybuildersim/Markets.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Markets.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > Every goods market in the city, and the month they clear in.
 > 

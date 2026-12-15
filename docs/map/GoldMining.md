@@ -1,6 +1,6 @@
 # GoldMining.java - 172 lines · 16 methods · 2 constants · sectors
 
-`ham/citybuildersim/sectors/GoldMining.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/GoldMining.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > Gold mines and their mills recover fine ounces at a geology-dependent grade.
 > 

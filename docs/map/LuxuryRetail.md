@@ -1,6 +1,6 @@
 # LuxuryRetail.java - 594 lines · 24 methods · 6 constants · sectors
 
-`ham/citybuildersim/sectors/LuxuryRetail.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/LuxuryRetail.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > The luxury shops. THE FOURTEENTH SECTOR (2026-09-17, Jerus's call).
 > 

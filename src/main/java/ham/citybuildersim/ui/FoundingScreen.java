@@ -179,6 +179,10 @@ public final class FoundingScreen {
     /** The search as typed. */
     private String searchText = "";
 
+    /** How many places the search has picked: after one, its Enter is Found's (FirstHourCheck 9). */
+    private int picked;
+    int picked() { return picked; }
+
     /* ------------------------------------------------ what a keystroke refreshes */
 
     private Label currencyLine, whyNot, boundsLine, goldLine;
@@ -638,6 +642,7 @@ public final class FoundingScreen {
 
     /** A place picked from the search: the spot, the view on it, the search cleared, the card measured, and (FN1) the city named for it unless the player has named it. */
     private void pickPlace(EarthData.Place p) {
+        picked++;
         spotPlace = p.name().trim();
         namedFor(spotPlace);
         searchText = "";
@@ -1215,12 +1220,16 @@ public final class FoundingScreen {
         return earth && !Double.isNaN(spotLat) ? f.onEarth(spotLat, spotLon) : f;
     }
 
+    /** Whether Found would found a city now: nothing typed wrong, the site measured (FirstHourCheck 9's founding search). */
+    boolean readyToFound() { return problem() == null && choices().problem() == null; }
+
     /**
      * Found it if it can be - Found's button and the Enter key. True when it
      * was, or (0.7.121) when Enter in the search picked its first hit instead.
      */
     boolean foundIfReady() {
-        if (earth && searchField != null && searchField.isFocused() && !searchText.isBlank()) {
+        // The search's own Enter where it has the focus in its window (the owner, as a window not in front has it too).
+        if (earth && searchField != null && searchField.getScene() != null && searchField.getScene().getFocusOwner() == searchField && !searchText.isBlank()) {
             List<EarthData.Place> hits = hits();
             if (!hits.isEmpty()) pickPlace(hits.get(0));
             return true;

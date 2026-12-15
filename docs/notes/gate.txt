@@ -1,10 +1,10 @@
-# gate of Merge batch/HHS1: a household's books in a side screen (Jerus, 2026-12-13, desk chat, of People > Household money, shown the picture, "Yes do it": "what if that is a sidebar instead? ... a big sidebar such that all the info is in one frame without having to scroll"): the cell's books docked beside the panel, all in one frame at 1536 x 958, every line kept, the basket's words true to their source; display only, 0.9.337
-# date: 2026-12-14
+# gate of Merge batch/TOUR2: the tutorial in eight cards (Jerus, 2026-12-13, desk chat, shown the picture, "Yes do it": "tutorial refernces policy twice ... when mentioning auto construction say that recommend turning it on ... the tutorial is worded in a way that makes the player not want to read it, fix it, perhaps adding icons reducing repitition so much or being more creative"): 8 cards for the 18 stops, the 13 rail stops as one, automatic building's card carrying the real switch marked RECOMMENDED (off by default still); display only, 0.9.338
+# date: 2026-12-15
 # earth-2.bin: named
-# selection: the whole suite - the simulation: HouseholdAccounts.java, HouseholdBalance.java, HouseholdBooks.java, +2 more
+# selection: the whole suite - the simulation: FirstGoal.java, FirstHour.java
 # nightly: 2026-12-14 03:38 0.9.334 62ae0bda8 4,000 months: OK in 539 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 1 standing miss(es), 1 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-14-62ae0bda8-OJ3xukc7
-# suite: 311 harnesses run in 2070s: 299 passed, 12 failed
-# cost: on box: month 13.14 yardsticks (main 13.15, -0.1%), -0.5% at matched load (main scaled to 13.20, the yardstick 6.24 ms against 6.16), 82.0 ms (main 81.0, +1.2%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 27.9 s a harness (main 28.0, -0.3%), 8619 s summed, 2070 s wall
+# suite: 310 harnesses run in 2061s: 298 passed, 12 failed
+# cost: on box: month 13.52 yardsticks (main 13.14, +2.9%), +2.2% at matched load (main scaled to 13.23, the yardstick 6.37 ms against 6.24), 86.1 ms (main 82.0, +5.0%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 28.1 s a harness (main 27.9, +0.9%), 8694 s summed, 2061 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED

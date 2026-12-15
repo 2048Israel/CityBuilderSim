@@ -1,6 +1,6 @@
 # BuildingCatalog.java - 896 lines · 30 methods · 1 constants · model
 
-`ham/citybuildersim/BuildingCatalog.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BuildingCatalog.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > Reads the building definitions out of buildings.json.
 > 

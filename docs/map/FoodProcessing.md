@@ -1,6 +1,6 @@
 # FoodProcessing.java - 663 lines · 22 methods · 2 constants · sectors
 
-`ham/citybuildersim/sectors/FoodProcessing.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/FoodProcessing.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > The plants between the farm and the shelf.
 > 
