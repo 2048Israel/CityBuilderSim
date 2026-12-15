@@ -340,7 +340,9 @@ public class MoneyReformCheck {
         g.drawBitumen(10);
         double bitumenCost = g.getBitumenCost(), bitumenImported = g.getBitumenImported();
         assertTrue("fixture: the builders bought bitumen, some of it abroad", bitumenCost > 0 && bitumenImported > 0);
+        double sale = 8_813_900.945420664, saleCents = g.cents(sale);   // the auction of LongPlaytest's seed 1, m1802, in the old money
         assertTrue("fixture: the reform by a hundred goes through", g.reformCurrencyForTest(100));
+        close("a sale's proceeds round to the old cent over a hundred (CUR1)", g.cents(sale / 100), saleCents / 100, 1e-13);
         close("the roads' bitumen bought since the founding is a hundredth (CUR1)", g.getBitumenCost(), bitumenCost / 100, 1e-12);
         close("...and the part of it bought abroad", g.getBitumenImported(), bitumenImported / 100, 1e-12);
         close("the treasury's advances are a hundredth, which the port's freight reads", g.getDebtManager().getAdvances(), 10, 1e-12);

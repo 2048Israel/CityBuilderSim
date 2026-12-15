@@ -13591,9 +13591,15 @@ public class Game {
      */
     private static final double CENTS_PER_UNIT = 100 / PriceLevel.FACTOR;
 
-    /** Money to the cent, as every proceeds figure has been (the cent of today's money, at the founding's price level). */
-    private static double cents(double v) {
-        return Math.round(v * CENTS_PER_UNIT) / CENTS_PER_UNIT;
+    /**
+     * Money to the cent, as every proceeds figure has been (the cent of today's money, at the founding's price level), in the city's unit:
+     * after a reform by a hundred the cent is a hundredth of the old one, as MINIMUM_ISSUE_FLOOR is (CUR1: a granule left in the old money
+     * rounded the reformed city's sale a hundred times coarser, and the moneys' own reform's twins booked other cash from the same auction,
+     * LongPlaytest seed 1, m1802).
+     */
+    double cents(double v) {
+        double per = CENTS_PER_UNIT * denomination.getUnit();
+        return Math.round(v * per) / per;
     }
 
     /**
