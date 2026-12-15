@@ -255,10 +255,10 @@ public class Inbox {
         String key = WEALTH_BAND_PREFIX + band.name();
         String title = "Government wealth: " + band.label();
         List<String> body = wrapped(band == view.band()
-                ? String.format("The government holds %.1f years of its revenue. Its wealth band is %s.",
-                        view.wealthYears(), band.label())
-                : String.format("The government holds %.1f years of its revenue, %s by the bands. Its notice stays at %s until the wealth is %.0f%% past that band's bound.",
-                        view.wealthYears(), view.band().label(), band.label(), GovernmentView.BAND_MARGIN * 100),
+                ? String.format("The government %s. Its wealth band is %s.",
+                        GovernmentView.yearsWords(view.wealthYears()), band.label())
+                : String.format("The government %s, %s by the bands. Its notice stays at %s until the wealth is %.0f%% past that band's bound.",
+                        GovernmentView.yearsWords(view.wealthYears()), view.band().label(), band.label(), GovernmentView.BAND_MARGIN * 100),
                 BODY_COLUMNS);
         if (previous != null && previous.getKey().equals(key)) {
             previous.refresh(title, body);
@@ -957,8 +957,9 @@ public class Inbox {
                 Bank.PREFERRED_RATE * 100));
         lines.add(String.format("years, then %.0f%%, repayable at par after three years;",
                 Bank.PREFERRED_STEP_RATE * 100));
-        lines.add(String.format("with warrants on %s of its shares at %s.",
-                money(game.preferredOfferWarrantValue()), money(game.preferredOfferStrike())));
+        lines.add(game.preferredOfferWarrantValue() > 0
+                ? String.format("with warrants on %s of its shares at %s.", money(game.preferredOfferWarrantValue()), money(game.preferredOfferStrike()))
+                : String.format("no warrants: the city's already reach %.0f%% of its shares.", Bank.WARRANT_MAX_SHARE * 100));
         if (bank.preferredOfferCapped()) {
             lines.add("");
             lines.add("That is 3% of its risk-weighted assets, the most it may ask;");

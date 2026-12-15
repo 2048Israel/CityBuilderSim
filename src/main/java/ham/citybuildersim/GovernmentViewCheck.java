@@ -99,6 +99,12 @@ public final class GovernmentViewCheck {
         check("NaN and infinity are not a wealth band", GovernmentView.bandFor(Double.NaN) == null
                 && GovernmentView.bandFor(Double.POSITIVE_INFINITY) == null);
         bandMargin();
+        // FWR1 (Jerus, 2026-12-14): a government in debt owes its years; it does not hold a negative number of them.
+        check("a government in debt reads \"owes 12.6 years of its revenue\", not \"holds -12.6\"",
+                GovernmentView.yearsWords(-12.6).equals("owes " + String.format("%.1f", 12.6) + " years of its revenue"));
+        check("...one with wealth \"holds 3.2 years\", and one at nothing holds it",
+                GovernmentView.yearsWords(3.2).equals("holds " + String.format("%.1f", 3.2) + " years of its revenue")
+                        && GovernmentView.yearsWords(-.01).startsWith("holds ") && GovernmentView.yearsWords(0).startsWith("holds "));
         GameFiles files = GameFiles.scratch("governmentviewcheck");
         Game g = new Game(files);
         quiet(g::run);
