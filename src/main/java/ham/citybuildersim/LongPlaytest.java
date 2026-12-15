@@ -1879,7 +1879,10 @@ public class LongPlaytest {
             reread();
         }
 
+        // A settle or an advance reads the city in its unit as it stands, so what the watch kept from before is restated first, not
+        // after the new figures are read beside it (CUR1: the 80 after 851e119c1, the reform month m1801, five seeds of two scenarios).
         @Override public void settle(boolean closed) {
+            restate();
             CentralBank cb = city.getCentralBank();
             settling = !closed;
             if (settling) {
@@ -1898,6 +1901,7 @@ public class LongPlaytest {
 
         /** A settle's own advance is judged with its settle, on the cap that read as it opened. */
         @Override public void advanced(double x) {
+            restate();
             if (settling) return;
             double under = cap(city.getBank());
             advances.add(new Advance(city.getMonth(), x, city.getCentralBank().getAdvancesToBank(), under));

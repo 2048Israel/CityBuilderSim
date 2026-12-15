@@ -417,7 +417,8 @@ public class MoneyReformCheck {
 
     /**
      * The playtest's watch on the window across a reform (CUR1: the 80's seeds 3, 5, 11 and 13 at m1801). The reform restates the
-     * principal lent to the bank a hundredth; the watch restates what it read before the same way, so it sees nothing written off.
+     * principal lent to the bank a hundredth; the watch restates what it read before the same way, so it sees nothing written off;
+     * and restates it before a settle or an advance reads the city beside it (the 80 after 851e119c1: five seeds, m1801).
      */
     static void playtestWindow() {
         out.println("\n--- the playtest's watch on the window reads a reform as no principal written off ---");
@@ -439,7 +440,25 @@ public class MoneyReformCheck {
                 lent == 5_000_000 && held >= lent && cb.getAdvancedToBank() == 0 && cb.getRepaidByBank() == 0);
         assertTrue("fixture: the reform by a hundred goes through", g.reformCurrencyForTest(100));
         close("fixture: the principal is restated a hundredth", cb.getAdvancesToBank() * 100, held, 1e-6);
+        // The month's settle is the first the watch hears of the reform, as in the 80's cities after 851e119c1: owed what stands, it
+        // lends and repays nothing.
+        double owed = cb.getAdvancesToBank();
+        cb.settleWindow(owed);
+        LongPlaytest.WindowWatch.Settle s = watch.last();
+        assertTrue("fixture: the settle in the reform's month lends and repays nothing", s != null && cb.getAdvancesToBank() == owed);
+        close("the settle in the reform's month opens on the principal as it stands", s.opened(), owed, MoneyAudit.CENT / 100);
+        close("...and sees no principal moved in it or since it was last read",
+                Math.abs(s.driftIn()) + Math.abs(s.driftSince()), 0, MoneyAudit.CENT / 100);
         close("the watch sees no principal moved without an advance or a repayment", watch.drift(), 0, MoneyAudit.CENT / 100);
+
+        // ...and a second reform whose first word to the watch is an advance outside a settle, under collateral in the unit as it stands.
+        g.getBank().setGovernmentCollateral(() -> 1e9 / g.getDenomination().getUnit());
+        assertTrue("fixture: a second reform by a hundred goes through", g.reformCurrencyForTest(100));
+        double under = LongPlaytest.WindowWatch.cap(g.getBank());
+        assertTrue("fixture: the advance after it is lent", under > 0 && cb.advanceToBank(1_000) == 1_000);
+        double window = cb.getAdvancesToBank() - cb.getWindowDeferred();
+        close("the window after the advance answers to the collateral it was lent under, not a hundredth of it",
+                watch.answersTo(window, under), under, MoneyAudit.CENT / 100);
     }
 
     /**
