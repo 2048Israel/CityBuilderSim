@@ -324,7 +324,7 @@ final class BuildPanel {
                     mine = !mine;
                     build.again();
                 });
-                Kept.tip(l, "Show only building types the city has ordered.", 300);
+                Kept.tip(l, "Show types with city orders under construction.", 300);
                 return l;
             }));
         }
@@ -784,12 +784,16 @@ final class BuildPanel {
         });
     }
 
+    static String bestWords(BuildTiles.Tile t) {
+        return "★ Best value per " + Money.sign() + (t.citys() ? " in this group." : " among profitable options in this group.");
+    }
+
     /** What a tile says to the pointer: its name, what stands and is on site, and its marks in words. */
     String tipWords(BuildTiles.Tile t) {
         StringBuilder s = new StringBuilder(t.name());
         s.append('\n').append(countWords(t));
         if (t.loses()) s.append(t.investors().estimate() < 0 ? "\n▲ The owner expects a loss." : "\n▲ The owner expects to break even.");
-        if (t.best()) s.append("\n★ Best value per ").append(Money.sign()).append(t.citys() ? " in this group." : " among profitable options in this group.");
+        if (t.best()) s.append("\n").append(bestWords(t));
         if (t.needed()) s.append("\nListed under Needed now.");
         if (!t.staffed()) s.append(t.figures().kind() == BuildCard.Kind.CITY ? "\nExpected output is below capacity." : "\nThe forecast includes arrivals and still shows a staff shortage.");
         return s.toString();

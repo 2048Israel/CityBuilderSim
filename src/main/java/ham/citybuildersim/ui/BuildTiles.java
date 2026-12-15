@@ -246,8 +246,8 @@ public final class BuildTiles {
         }
     }
 
-    /** "The city's own", the toggle's name. */
-    public static final String OWN = "The city's own";
+    /** "City orders", the toggle's name. */
+    public static final String OWN = "City orders";
 
     /** A tile's first bar, for the sort: nothing that cannot be priced comes before what can. */
     private static double price(Tile t) {
