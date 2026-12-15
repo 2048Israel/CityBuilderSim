@@ -78,7 +78,7 @@
 | 52 | `FirstHour.PLAY` | `"Press Space to start."` | The clock's step: the city founded paused, nothing runs until play. |
 | 55 | `FirstHour.BUILD` | `"Open Build to order projects or enable automatic building(recommended)."` | Where the city builds, and automatic building recommended (Jerus, TOUR2: "say that recommend turning it on"). |
 | 58 | `FirstHour.TRY_BORROW` | `"If a project needs funding, check costs in Borrow."` | Where the city borrows: the console's Borrow, the Finances tab's Borrow page. |
-| 64 | `FirstHour.POLICIES` | `"Review taxes, wages, credit and pensions in Policy."` | Where the policies are: Policy's areas (PolicyScreen.AREAS: Taxes, Wages, Credit, Promises, Research). |
+| 64 | `FirstHour.POLICIES` | `"Open Policy to review Taxes, Wages, Credit and Promises."` | Where the policies are: Policy's areas (PolicyScreen.AREAS: Taxes, Wages, Credit, Promises, Research). |
 | 71 | `FirstHour.QUIET` | `"No alerts are visible.Review the year in History."` | The row empty, the clock running: the step is the city's year, where History draws it. |
 | 76 | `FirstHour.OFFERED` | `true` | Whether a city founded in a player's window is offered the tutorial: the one switch (LN1's way); a bench's window never is. |
 | 79 | `FirstHour.OFFER_TITLE` | `"Your town is waiting, Mayor.", OFFER = "Want the one-minute tour?"` | The offer, when a city is founded: its title and its line (Jerus's picture, TOUR2). |
@@ -105,13 +105,13 @@
 | 172 | `FirstHour.AUTO_ON` | `"Automatic building is on.The city expands utilities, infrastructure, healthc...` |  |
 | 175 | `FirstHour.AUTO_SWITCH` | `"Automatic building", AUTO_WHERE = "Change in Build.", RECOMMENDED = "RECOMME...` | The switch's row on the card: its name, where it is in the game, and the recommendation. |
 | 182 | `FirstHour.BORROW_TITLE` | `"Borrowing"` |  |
-| 183 | `FirstHour.BORROW` | `"Use Finances> Borrow to raise money and repay it with interest.Your credit r...` |  |
+| 183 | `FirstHour.BORROW` | `"Finances> Borrow raises funds with automatic repayments plus interest.Your c...` |  |
 | 186 | `FirstHour.LADDER` | `List.of("AAA", "AA", "A", "BBB", "BB", "B", "CCC")` | Game.ratingOf()'s letters, best first (FirstHourCheck holds every letter it gives to this list). |
 | 189 | `FirstHour.ANCHORS` | `List.of("AAA", "BBB", "CCC")` | The letters the card always draws: the top, the last called investment grade, and the bottom. |
 | 192 | `FirstHour.YOURS` | `"yours"` | The word under the city's own letter. |
 | 206 | `FirstHour.RULES_TITLE` | `"Policy"` |  |
 | 207 | `FirstHour.RULES` | `"Keep the defaults or adjust these policies."` |  |
-| 210 | `FirstHour.RULE_CHIPS` | `List.of(new Chip("taxes", "Taxes"), new Chip("wage", "Lowest wage"), new Chip...` | Four of Policy's areas, in plain words: Taxes, Wages' floor, Credit, Promises. |
+| 210 | `FirstHour.RULE_CHIPS` | `List.of(new Chip("taxes", "Taxes"), new Chip("wage", "Wages"), new Chip("lend...` | Four of Policy's areas, in plain words: Taxes, Wages' floor, Credit, Promises. |
 | 215 | `FirstHour.WARNINGS_TITLE` | `"Alerts"` |  |
 | 216 | `FirstHour.WARNINGS` | `"Act on red alerts and monitor yellow ones.Select an alert for details."` |  |
 | 219 | `FirstHour.WARNINGS_SHOWN` | `3` | How many of the city's own warnings the card draws, the row's first (the row's order: red first). |

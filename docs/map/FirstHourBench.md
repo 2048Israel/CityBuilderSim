@@ -1,4 +1,4 @@
-# FirstHourBench.java - 2,013 lines · 261 methods · 3 constants · interface
+# FirstHourBench.java - 2,014 lines · 262 methods · 3 constants · interface
 
 `ham/citybuildersim/ui/FirstHourBench.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -15,7 +15,7 @@
 > the advice box's readings to this class. A text in a scroller is measured as far as the scroller shows it: a page
 > that scrolls by design (the founding page in a short window) is not faulted for the part it scrolls away.
 
-**Uses:** [Tour](Tour.md) (31), [FollowBench](FollowBench.md) (19), [UserInterface](UserInterface.md) (15), [FirstHour](FirstHour.md) (14), [BottomConsole](BottomConsole.md) (9), [Alerts](Alerts.md) (8), [AlertRow](AlertRow.md) (7), [Game](Game.md) (6), [FoundingScreen](FoundingScreen.md) (6), [MapView](MapView.md) (6), [LeastWindow](LeastWindow.md) (6), [OpeningPolicies](OpeningPolicies.md) (5), [LandMap](LandMap.md) (5), [PagePictures](PagePictures.md) (4), [Palette](Palette.md) (3), [GamePrefs](GamePrefs.md) (3), [HeadlineTile](HeadlineTile.md) (3), [EarthSite](EarthSite.md) (2), [FrameBench](FrameBench.md) (2), [HeadlineRow](HeadlineRow.md) (2), [LaunchNoteScreen](LaunchNoteScreen.md) (1), [Frame](Frame.md) (1), [BuildScreen](BuildScreen.md) (1), [TaxPolicy](TaxPolicy.md) (1), [Founding](Founding.md) (1), [Sector](Sector.md) (1), [PolicyScreen](PolicyScreen.md) (1), [LandMarket](LandMarket.md) (1), [LandParcel](LandParcel.md) (1), [LandReads](LandReads.md) (1)... and 4 more
+**Uses:** [Tour](Tour.md) (31), [FollowBench](FollowBench.md) (19), [UserInterface](UserInterface.md) (15), [FirstHour](FirstHour.md) (14), [BottomConsole](BottomConsole.md) (9), [Alerts](Alerts.md) (8), [AlertRow](AlertRow.md) (7), [Game](Game.md) (6), [FoundingScreen](FoundingScreen.md) (6), [MapView](MapView.md) (6), [LeastWindow](LeastWindow.md) (6), [OpeningPolicies](OpeningPolicies.md) (5), [PolicyScreen](PolicyScreen.md) (5), [LandMap](LandMap.md) (5), [PagePictures](PagePictures.md) (4), [Palette](Palette.md) (3), [GamePrefs](GamePrefs.md) (3), [HeadlineTile](HeadlineTile.md) (3), [EarthSite](EarthSite.md) (2), [FrameBench](FrameBench.md) (2), [HeadlineRow](HeadlineRow.md) (2), [LaunchNoteScreen](LaunchNoteScreen.md) (1), [Frame](Frame.md) (1), [BuildScreen](BuildScreen.md) (1), [TaxPolicy](TaxPolicy.md) (1), [Founding](Founding.md) (1), [Sector](Sector.md) (1), [LandMarket](LandMarket.md) (1), [LandParcel](LandParcel.md) (1), [LandReads](LandReads.md) (1)... and 4 more
 
 **Used by (1):** [FirstHourCheck](FirstHourCheck.md)
 
@@ -34,8 +34,8 @@
 | 949 | · what the fence's two rules are shown on (REV-TOUR2 delta 5) |
 | 1201 | · the pointer, as the scene routes it (REV-TOUR2 delta 5) |
 | 1755 | · the first hour's plain labels, found by their ids (TOUR1, section 7) |
-| 1839 | · what is wrong with the page |
-| 1927 | · the machinery |
+| 1840 | · what is wrong with the page |
+| 1928 | · the machinery |
 
 ## Constants
 
@@ -64,7 +64,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 51 | 1963 | **type** `public final class FirstHourBench` | The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a scratch city; the main menu's New city, the founding page's spot, name and card, and the opening policie... |
+| 51 | 1964 | **type** `public final class FirstHourBench` | The real window for FirstHourCheck (TOUR1): made as a player's launch makes it, or as every bench makes it, on a scratch city; the main menu's New city, the founding page's spot, name and card, and the opening policie... |
 | 63 | 18 | `public FirstHourBench(Game g, boolean launched, double width, double height) throws Exception` | The window at this size: launched, as JavaFX makes a player's; otherwise as every bench makes its own. |
 | 83 | 3 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 | 88 | 14 | `public void close() throws Exception` | The window put away, its timers stopped and its screens let go (OpeningBench.close's reasons). |
@@ -336,7 +336,7 @@
 | 1740 | 4 | `public void tourPicture(File folder, String name) throws Exception` | The window as it stands, as a PNG named for the card, into this folder (the notes' pictures). |
 | 1746 | 8 | `public static String buildings(Game g)` | A buildings summary of the city for the harness's "untouched" comparison: every template's name and how many stand. |
 
-### the first hour's plain labels, found by their ids (TOUR1, section 7) (lines 1755-1838)
+### the first hour's plain labels, found by their ids (TOUR1, section 7) (lines 1755-1839)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -363,36 +363,37 @@
 | 1827 | 1 | `public static String outOfWorkNote(double jobless, double unemployed, long unfilled)` | The People page's note for the OUT OF WORK figure, as the page builds it (PeopleScreen.outOfWorkNote). |
 | 1830 | 1 | `public static List<String> rolloverChips()` | The rollover chips' words on the Finances page (FinancesScreen.ROLLOVER_CHIPS). |
 | 1833 | 1 | `public static String shortName(Alerts.Kind kind)` | What the alert chip calls an amber of this kind (AlertRow.shortName), and the four short names TOUR1 gave. |
-| 1834 | 1 | `public static String bankTrust()` |  |
-| 1835 | 1 | `public static String bankCapital()` |  |
-| 1836 | 1 | `public static String firmsBust()` |  |
-| 1837 | 1 | `public static String dollarDebt()` |  |
+| 1834 | 1 | `public static List<String> policyTabs()` |  |
+| 1835 | 1 | `public static String bankTrust()` |  |
+| 1836 | 1 | `public static String bankCapital()` |  |
+| 1837 | 1 | `public static String firmsBust()` |  |
+| 1838 | 1 | `public static String dollarDebt()` |  |
 
-### what is wrong with the page (lines 1839-1926)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1846 | 3 | `public List<String> faults() throws Exception` | What is wrong with the page in the window it has: words past the window's side or foot, words cut short, words over words (OpeningBench.faults' rules for the whole page on show). |
-| 1851 | 35 | `private List<String> faultsOn(Node root)` | faults()' rules for whatever is under this node, on the screen's thread. |
-| 1892 | 21 | `public List<String> over(String words) throws Exception` | What the button with these words stands over: every other button whose face it overlaps, and every word outside it that it covers, and whether it is inside the window. |
-| 1915 | 4 | `public void picture(File file) throws Exception` | The window as it stands, as a PNG (the notes' pictures). |
-| 1921 | 5 | `public boolean fxFree(long ms) throws Exception` | Whether the screen's thread is free: a task put on it now runs within so many milliseconds. |
-
-### the machinery (lines 1927-2013)
+### what is wrong with the page (lines 1840-1927)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1930 | 3 | `private Node page()` | The page on show: the title layer's content while it is over the window, else the middle column. |
-| 1934 | 7 | `private Button find(String words)` |  |
-| 1943 | 6 | `private static String buttonWords(Button b)` | A button's words: its own, or the first label of its graphic (the main menu's buttons). |
-| 1951 | 13 | `private static Bounds shown(Node n)` | A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. |
-| 1965 | 4 | `private static boolean isIn(Node n, Node in)` |  |
-| 1970 | 4 | `private static boolean visible(Node n)` |  |
-| 1975 | 4 | `private static boolean inTextBox(Node n)` |  |
-| 1980 | 1 | **type** `private interface Act` |  |
-| 1980 | 1 | `void run() throws Exception` _(in FirstHourBench.Act)_ |  |
-| 1982 | 5 | `private void act(Act a) throws Exception` |  |
-| 1989 | 4 | `private void actNow(Act a) throws Exception` | As act(), with no wait for what comes later: the input fence's table, whose pairs wait on what a change brings (FirstHourCheck.pair). |
-| 1994 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
-| 2000 | 13 | `private void settle() throws Exception` | Pulses and their layout, as the other benches settle. |
+| 1847 | 3 | `public List<String> faults() throws Exception` | What is wrong with the page in the window it has: words past the window's side or foot, words cut short, words over words (OpeningBench.faults' rules for the whole page on show). |
+| 1852 | 35 | `private List<String> faultsOn(Node root)` | faults()' rules for whatever is under this node, on the screen's thread. |
+| 1893 | 21 | `public List<String> over(String words) throws Exception` | What the button with these words stands over: every other button whose face it overlaps, and every word outside it that it covers, and whether it is inside the window. |
+| 1916 | 4 | `public void picture(File file) throws Exception` | The window as it stands, as a PNG (the notes' pictures). |
+| 1922 | 5 | `public boolean fxFree(long ms) throws Exception` | Whether the screen's thread is free: a task put on it now runs within so many milliseconds. |
+
+### the machinery (lines 1928-2014)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1931 | 3 | `private Node page()` | The page on show: the title layer's content while it is over the window, else the middle column. |
+| 1935 | 7 | `private Button find(String words)` |  |
+| 1944 | 6 | `private static String buttonWords(Button b)` | A button's words: its own, or the first label of its graphic (the main menu's buttons). |
+| 1952 | 13 | `private static Bounds shown(Node n)` | A node's box in the scene as far as the scrollers it stands in show it; null where they show none of it. |
+| 1966 | 4 | `private static boolean isIn(Node n, Node in)` |  |
+| 1971 | 4 | `private static boolean visible(Node n)` |  |
+| 1976 | 4 | `private static boolean inTextBox(Node n)` |  |
+| 1981 | 1 | **type** `private interface Act` |  |
+| 1981 | 1 | `void run() throws Exception` _(in FirstHourBench.Act)_ |  |
+| 1983 | 5 | `private void act(Act a) throws Exception` |  |
+| 1990 | 4 | `private void actNow(Act a) throws Exception` | As act(), with no wait for what comes later: the input fence's table, whose pairs wait on what a change brings (FirstHourCheck.pair). |
+| 1995 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
+| 2001 | 13 | `private void settle() throws Exception` | Pulses and their layout, as the other benches settle. |
 

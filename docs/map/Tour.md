@@ -41,7 +41,7 @@
 
 **Uses:** [Palette](Palette.md) (73), [FirstHour](FirstHour.md) (60), [Icons](Icons.md) (24), [Pieces](Pieces.md) (5), [Alerts](Alerts.md) (4), [UserInterface](UserInterface.md) (3), [AutoBuilder](AutoBuilder.md) (2), [AlertRow](AlertRow.md) (2)
 
-**Used by (2):** [FirstHourBench](FirstHourBench.md), [UserInterface](UserInterface.md)
+**Used by (3):** [AlertsBench](AlertsBench.md), [FirstHourBench](FirstHourBench.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

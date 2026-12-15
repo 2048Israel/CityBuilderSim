@@ -21,7 +21,7 @@
 > Laid out as a head that stays, the tiles in a scroller of their own, and the foot under it: in the panel, and the same over
 > the map with the catalogue (BuildCatalogue) in the tiles' place. Drawn kept (Kept), every tile a scope keyed by its building.
 
-**Uses:** [Kept](Kept.md) (125), [Palette](Palette.md) (99), [BuildTiles](BuildTiles.md) (43), [BuildScreen](BuildScreen.md) (18), [BuildAdvice](BuildAdvice.md) (17), [Pieces](Pieces.md) (11), [BuildingLook](BuildingLook.md) (9), [CityNeeds](CityNeeds.md) (8), [BuildCard](BuildCard.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (3), [UserInterface](UserInterface.md) (2), [Money](Money.md) (2), [Icons](Icons.md) (1)
+**Uses:** [Kept](Kept.md) (125), [Palette](Palette.md) (99), [BuildTiles](BuildTiles.md) (43), [BuildScreen](BuildScreen.md) (18), [BuildAdvice](BuildAdvice.md) (17), [Pieces](Pieces.md) (11), [BuildingLook](BuildingLook.md) (9), [CityNeeds](CityNeeds.md) (8), [BuildCard](BuildCard.md) (8), [BuildingsTemplate](BuildingsTemplate.md) (3), [UserInterface](UserInterface.md) (2), [Money](Money.md) (2), [Icons](Icons.md) (1)
 
 **Used by (4):** [BottomConsole](BottomConsole.md), [BuildCatalogue](BuildCatalogue.md), [BuildScreen](BuildScreen.md), [KeptBench](KeptBench.md)
 
