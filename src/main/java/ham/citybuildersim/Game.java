@@ -13024,12 +13024,13 @@ public class Game {
         return landManager.priceFor(template.getLandSqFt() * quantity, template.getSector(), groundUse(template));
     }
 
-    private boolean buildFor(Investor payer, BuildingsTemplate template, long quantity, BusinessInvestment.OpeningOrder order) {
+    boolean buildFor(Investor payer, BuildingsTemplate template, long quantity, BusinessInvestment.OpeningOrder order) {
 
-        if (!buildingManager.isTemplateKnown(template)) return false;
+        if (payer == null || !buildingManager.isTemplateKnown(template)
+                || order != null && !order.matchesPayer(this, payer)) return false;
         BuildQuote quote = order == null ? quoteBuild(template, quantity) : order.invoice();
         FleetPlan plan = quote.plan();
-        if (plan.template() != template || plan.count() != quantity) return false;
+        if (!plan.matchesOpening(this, template, quantity)) return false;
 
         double landNeeded = template.getLandSqFt() * quantity;
 
@@ -13340,6 +13341,25 @@ public class Game {
         return quoteRun(run, true);
     }
 
+    /** A single order where the buyer has already chosen its equipment. */
+    BuildRun quoteBuildRun(Fitout fit, long quantity) {
+        BuildingsTemplate template = fit.template();
+        if (quantity <= 0 || buildingManager.getTemplate(template.getId()) != template)
+            throw new IllegalArgumentException("an explicit order needs a building in this city and a positive quantity");
+        BuildQuote quote = quoteBuildWithFitout(fit, quantity);
+        var request = java.util.Map.of(template, quantity);
+        var rows = java.util.Map.of(template, quote);
+        var posts = java.util.List.of(businessInvestment.order(getSectors().byKey(template.getSector()), quote).crew());
+        BuildResult[] stop = {BuildResult.SUCCESS};
+        int ready = runAhead(request, rows, stop);
+        if (ready > 0 && template.getEquipment().stream()
+                .anyMatch(piece -> fit.comesWith(piece.getId()) && !piece.knownAt(month, research))) {
+            ready = 0;
+            stop[0] = BuildResult.NOT_KNOWN;
+        }
+        return new BuildRun(this, request, rows, posts, ready, stop[0], quote.total, fit);
+    }
+
     private BuildRun quoteRun(java.util.Map<BuildingsTemplate, Long> run, boolean crew) {
         long yard = buildingManager.getConstructionMaterials();
         var rows = new java.util.LinkedHashMap<BuildingsTemplate, BuildQuote>();
@@ -13391,7 +13411,7 @@ public class Game {
         }
         BuildResult[] stop = {BuildResult.SUCCESS};
         int ready = crew ? runAhead(requested, rows, stop) : rows.size();
-        return new BuildRun(this, requested, rows, posts, ready, stop[0], total);
+        return new BuildRun(this, requested, rows, posts, ready, stop[0], total, null);
     }
 
     public static final class BuildRun {
@@ -13402,10 +13422,11 @@ public class Game {
         private final int ready;
         private final BuildResult stop;
         private final double total;
+        private final Fitout explicitFit;
 
         private BuildRun(Game game, java.util.Map<BuildingsTemplate, Long> requested,
                          java.util.Map<BuildingsTemplate, BuildQuote> rows, java.util.List<long[]> posts,
-                         int ready, BuildResult stop, double total) {
+                         int ready, BuildResult stop, double total, Fitout explicitFit) {
             this.game = game;
             this.requested = java.util.Collections.unmodifiableMap(requested);
             this.rows = java.util.Collections.unmodifiableMap(rows);
@@ -13413,6 +13434,7 @@ public class Game {
             this.ready = ready;
             this.stop = stop;
             this.total = total;
+            this.explicitFit = explicitFit;
         }
 
         public java.util.Map<BuildingsTemplate, Long> requested() { return requested; }
@@ -13440,6 +13462,7 @@ public class Game {
 
         public boolean sameTerms(BuildRun other) {
             if (game != other.game || stop != other.stop || ready != other.ready
+                    || !java.util.Objects.equals(explicitFit, other.explicitFit)
                     || !java.util.List.copyOf(requested.entrySet()).equals(java.util.List.copyOf(other.requested.entrySet()))
                     || posts.size() != other.posts.size()) return false;
             for (var row : rows.entrySet()) if (!row.getValue().sameTerms(other.rows.get(row.getKey()))) return false;
@@ -13456,7 +13479,10 @@ public class Game {
     }
 
     public BuildRunResult placeBuildRun(BuildRun offered, GapFunding.Quote funding, Auction.Cap cap) {
-        BuildRun current = quoteBuildRun(offered.requested());
+        if (offered.game != this) return new BuildRunResult(null, 0, BuildResult.FAILED, false);
+        Fitout explicit = offered.explicitFit;
+        BuildRun current = explicit == null ? quoteBuildRun(offered.requested())
+                : quoteBuildRun(explicit, offered.requested().get(explicit.template()));
         if (!offered.sameTerms(current)) return new BuildRunResult(current, 0, current.stop(), false);
         if (offered.ready() == 0) return new BuildRunResult(null, 0, offered.stop(), false);
         double due = offered.readyInvoice();

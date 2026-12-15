@@ -1845,6 +1845,10 @@ public class BusinessInvestment {
         public FleetPlan plan() { return physicalPlan; }
         FleetEconomics economics() { return unit.quote() == null ? null : unit.quote().economics(); }
 
+        boolean matchesPayer(Game game, Investor payer) {
+            return newUnitGame == game && owner != null && owner == game.getSectors().byKey(payer.getName());
+        }
+
         public long[] crew() {
             return unit.quote() == null ? StackCrew.linear(template(), count) : unit.quote().crew().clone();
         }

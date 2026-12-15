@@ -73,6 +73,10 @@ public final class FleetPlan {
         return this.game == game && this.template == template && refit == piece;
     }
 
+    boolean matchesOpening(Game game, BuildingsTemplate template, long count) {
+        return this.game == game && this.template == template && this.count == count && refit == null;
+    }
+
     boolean sameCommitment(FleetPlan other) {
         return other != null && game == other.game && template == other.template && count == other.count
                 && java.util.Objects.equals(fit, other.fit) && refit == other.refit && landmass == other.landmass

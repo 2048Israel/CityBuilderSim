@@ -64,21 +64,23 @@ final class OrderSettlementCases {
         return Fitout.without(t, Set.of(ids));
     }
 
-    private static void deliver(Game city, BuildingsTemplate t, int count, Fitout fit) {
-        BuildingManager manager = city.getBuildingManager();
-        long before = manager.getQuantity(t.getId());
-        manager.addStack(t, count, false, fit);
-        complete(city, t);
-        check("construction delivered the " + t.getName() + " lot",
-                manager.getQuantity(t.getId()) == before + count, Long.toString(manager.getQuantity(t.getId())));
+    private static void deliver(Game city, Game.BuildQuote invoice) {
+        Sector owner = city.getSectors().byKey(invoice.plan().template().getSector());
+        deliver(city, city.getBusinessInvestment().order(owner, invoice));
     }
 
-    private static void complete(Game city, BuildingsTemplate t) {
+    private static void deliver(Game city, BusinessInvestment.OpeningOrder opening) {
         BuildingManager manager = city.getBuildingManager();
-        BuildingsStacks stack = manager.getStack(t);
-        for (int month = 0; month < 24 && stack.getUnderConstruction() > 0; month++) {
-            HistoricalRecipeCheck.silent(() -> city.fitWhatFinished(manager.advanceConstruction(1_000_000)));
-        }
+        BuildingsTemplate t = opening.template();
+        long before = manager.getQuantity(t.getId());
+        FleetOrderSweepCheck.deliver(city, opening, city.getSectors().byKey(t.getSector()));
+        tune(city);
+        check("construction delivered the " + t.getName() + " lot",
+                manager.getQuantity(t.getId()) == before + opening.count(), Long.toString(manager.getQuantity(t.getId())));
+    }
+
+    private static void complete(Game city, Game.BuildQuote pending) {
+        FleetOrderSweepCheck.finish(city, pending, city.getSectors().byKey(pending.plan().template().getSector()));
         tune(city);
     }
 
@@ -119,8 +121,9 @@ final class OrderSettlementCases {
         retail.setPopulation(0); // Flat demand, with no population horizon effect.
         BuildingsTemplate station = template(city, "Filling Station");
         Fitout plain = without(station, "barcode-scanner");
-        deliver(city, station, 1, plain);
-        city.getBuildingManager().addStack(station, 1, false, plain);
+        deliver(city, city.quoteBuildWithFitout(plain, 1));
+        Game.BuildQuote pending = city.quoteBuildWithFitout(plain, 1);
+        FleetOrderSweepCheck.queue(city, pending, retail);
         BusinessInvestment plans = city.getBusinessInvestment();
         double gap = 400_000;
         double demand = 2 * station.pumpLitres() + gap;
@@ -136,10 +139,10 @@ final class OrderSettlementCases {
         double capital = two.cashCost();
 
         // At the same unchanged demand, first deliver the already-committed station.
-        complete(city, station);
+        complete(city, pending);
         Petrol before = petrol(city, demand);
         double payrollBeforePair = retail.getPayroll();
-        deliver(city, station, 2, plain);
+        deliver(city, two);
         Petrol after = petrol(city, demand);
         check("the delivered pair sells 400,000 additional pump litres", after.pump() - before.pump() == gap,
                 before.pump() + " to " + after.pump());
@@ -154,15 +157,17 @@ final class OrderSettlementCases {
                 "cleared " + clearedProfit + ", quoted " + two.profit() + ", hurdle " + plans.interestHurdle(capital, annualRate));
 
         // Another order faces a partially filled final station after a pending site.
-        city.getBuildingManager().addStack(station, 1, false, plain);
+        pending = city.quoteBuildWithFitout(plain, 1);
+        FleetOrderSweepCheck.queue(city, pending, retail);
         double partial = 50_000;
         demand = 5 * station.pumpLitres() + partial;
         petrol(city, demand);
         double quote = BuildCard.investors(city, station).estimate();
-        complete(city, station);
+        Game.BuildQuote one = city.quoteBuild(station, 1);
+        complete(city, pending);
         before = petrol(city, demand);
         double payroll = retail.getPayroll();
-        deliver(city, station, 1, city.quoteBuild(station, 1).fitout());
+        deliver(city, one);
         after = petrol(city, demand);
         check("the one-station card faces just 50,000 unserved litres after its site",
                 after.pump() - before.pump() == partial, before.pump() + " to " + after.pump());
@@ -187,29 +192,31 @@ final class OrderSettlementCases {
         return accrued;
     }
 
-    private static long posts(Game city, BuildingsTemplate mixed, int missing) {
-        BuildingsStacks stack = city.getBuildingManager().getStack(mixed);
-        stack.setUnfitted(MILKER, missing);
-        tune(city);
+    private static long posts(Game city) {
         return city.getSectors().agriculture().postsPerTier()[HANDS];
     }
 
     private static void royalty() throws Exception {
         Game city = town("patent", "PE18");
+        Game withoutMilker = town("patent-unfitted", "PE18");
         BuildingsTemplate mixed = template(city, "Mixed Farm");
+        BuildingsTemplate bareMixed = template(withoutMilker, "Mixed Farm");
         BuildingsTemplate grain = template(city, "Grain Farm");
-        deliver(city, mixed, 1, without(mixed, "tractor", "autonomy-kit"));
+        deliver(city, city.quoteBuildWithFitout(without(mixed, "tractor", "autonomy-kit"), 1));
+        deliver(withoutMilker, withoutMilker.quoteBuildWithFitout(without(bareMixed, "tractor", "autonomy-kit", MILKER), 1));
         Sector farms = city.getSectors().agriculture();
 
-        long unfitted = posts(city, mixed, 1);
-        long fitted = posts(city, mixed, 0);
+        long unfitted = posts(withoutMilker);
+        long fitted = posts(city);
         double billBefore = capturedPatent(city, mixed);
         Fitout tractor = without(grain, "autonomy-kit");
         BusinessInvestment.OpeningOrder order = city.getBusinessInvestment().order(farms, city.quoteBuildWithFitout(tractor, 1));
         double quote = LicenceFees.forNew(city, order.unit());
-        deliver(city, grain, 1, tractor);
-        long afterUnfitted = posts(city, mixed, 1);
-        long afterFitted = posts(city, mixed, 0);
+        deliver(city, order);
+        BuildingsTemplate bareGrain = template(withoutMilker, "Grain Farm");
+        deliver(withoutMilker, withoutMilker.quoteBuildWithFitout(without(bareGrain, "autonomy-kit"), 1));
+        long afterUnfitted = posts(withoutMilker);
+        long afterFitted = posts(city);
         double billAfter = capturedPatent(city, mixed);
         check("adding the mechanised Grain Farm reduces incumbent milker savings from six posts to five",
                 unfitted - fitted == 6 && afterUnfitted - afterFitted == 5,
@@ -252,7 +259,7 @@ final class OrderSettlementCases {
         Game city = town("crops-" + count, "");
         BuildingsTemplate mixed = template(city, "Mixed Farm");
         BuildingsTemplate livestock = template(city, "Livestock Farm");
-        deliver(city, mixed, 1, without(mixed, "tractor", "autonomy-kit"));
+        deliver(city, city.quoteBuildWithFitout(without(mixed, "tractor", "autonomy-kit"), 1));
         Sector farms = city.getSectors().agriculture();
         double low = 2, high = 3;
         mark(city, Good.CROPS, low);
@@ -268,8 +275,9 @@ final class OrderSettlementCases {
 
         mark(city, Good.CROPS, high);
         Crops highBefore = settleCrops(city);
-        CropOrders highQuote = quoteCrops(city, livestock, plans.order(farms, invoice));
-        deliver(city, livestock, count, fit);
+        BusinessInvestment.OpeningOrder held = plans.order(farms, invoice);
+        CropOrders highQuote = quoteCrops(city, livestock, held);
+        deliver(city, held);
         Crops highAfter = settleCrops(city);
         mark(city, Good.CROPS, low);
         Crops lowAfter = settleCrops(city);
