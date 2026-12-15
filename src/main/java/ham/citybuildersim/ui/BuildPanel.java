@@ -324,7 +324,7 @@ final class BuildPanel {
                     mine = !mine;
                     build.again();
                 });
-                Kept.tip(l, "Only the kinds the city has ordered some of", 300);
+                Kept.tip(l, "Show only building types the city has ordered.", 300);
                 return l;
             }));
         }
@@ -344,7 +344,7 @@ final class BuildPanel {
             l.setMinWidth(Region.USE_PREF_SIZE);
             l.setStyle(Palette.words(Palette.SIZE_LABEL, by == BuildTiles.Sort.ORDER ? Palette.TEXT_LABEL : Palette.TEXT_HEAD)
                     + " -fx-padding: 4 8 4 8; -fx-cursor: hand; -fx-background-radius: 5; -fx-background-color: " + Palette.CONTROL + ";");
-            Kept.tip(l, "Sort by default order, months of output, shortage or building count.", 400);
+            Kept.tip(l, "Sort by default order, price, shortfall or building count. Price compares cost per unit or months of value added.", 400);
             Kept.give(l.onMouseClickedProperty(), e -> Pieces.openPopover(l, sorts(by)));
             return l;
         }));
@@ -387,7 +387,7 @@ final class BuildPanel {
         key.getChildren().add(Kept.scope("ours", () -> market ? keyed(plus("n", Palette.BUILDING), "City orders") : keyed(pill("n", Palette.BUILDING, true), "Public")));
         if (market) {
             key.getChildren().addAll(Kept.scope("theirs", () -> keyed(pill("n", Palette.BUSINESS, true), "Private")),
-                    Kept.scope("loses", () -> keyed(mark(TRIANGLE, Palette.WARN, 10, 9), "Expected loss")));
+                    Kept.scope("loses", () -> keyed(mark(TRIANGLE, Palette.WARN, 10, 9), "No expected profit")));
         }
         key.getChildren().addAll(Kept.scope("best", () -> keyed(mark(STAR, Palette.GOOD, 11, 11), "Best value per " + Money.sign() + (market ? " (profitable only)" : ""))),
                 Kept.scope("none", () -> {
@@ -788,10 +788,10 @@ final class BuildPanel {
     String tipWords(BuildTiles.Tile t) {
         StringBuilder s = new StringBuilder(t.name());
         s.append('\n').append(countWords(t));
-        if (t.loses()) s.append("\n▲ The owner expects a loss.");
-        if (t.best()) s.append("\n★ The most per ").append(Money.sign()).append(" of its group").append(t.citys() ? "." : ", of those that pay.");
-        if (t.needed()) s.append("\nDemand exceeds supply.");
-        if (!t.staffed()) s.append("\nInsufficient staff available.");
+        if (t.loses()) s.append(t.investors().estimate() < 0 ? "\n▲ The owner expects a loss." : "\n▲ The owner expects to break even.");
+        if (t.best()) s.append("\n★ Best value per ").append(Money.sign()).append(t.citys() ? " in this group." : " among profitable options in this group.");
+        if (t.needed()) s.append("\nListed under Needed now.");
+        if (!t.staffed()) s.append(t.figures().kind() == BuildCard.Kind.CITY ? "\nExpected output is below capacity." : "\nThe forecast includes arrivals and still shows a staff shortage.");
         return s.toString();
     }
 
