@@ -22,7 +22,7 @@ button on both runs. No player save was opened.
   this display. Centring it put the panel's left edge at −136 and the bottom
   at 559.2. The row checks alone passed because the rows fit their parent.
   The new check measures the sheet and the dock against the scene too.
-* Last month's taxes were $44.4k, 18.3% of annual GDP at that pace. The
+* Last month's four taxes were $44.4k, 18.3% of annual GDP at that pace. The
   monthly budget balance was +$81.1k and payroll deductions were 15.00%.
   Profit brought in $12.6k, Sales $14.3k net, Wage $11.6k and Property
   $5,851. Four sectors received $3,165 in refunds, led by Restaurants
@@ -39,7 +39,7 @@ button on both runs. No player save was opened.
 | On the old page | On this page |
 | --- | --- |
 | The title, five area buttons and the tax help | The breadcrumb gives the title. The five text tabs share one row with the information button. It explains the city rates, net revenue, shares and annual assessment. |
-| THE TAKE, THE BUDGET and OFF A PAYSLIP | Monthly tax revenue with its share of GDP, monthly budget balance after spending, and payroll deductions. The last figure still lists pension, EI and health premiums when set, or says there are none. |
+| THE TAKE, THE BUDGET and OFF A PAYSLIP | Four taxes last month with their share of GDP, monthly budget balance after spending, and payroll deductions. The information button reconciles the four with Revenue. Payroll deductions still list pension, EI and health premiums when set, or say there are none. |
 | Each tax's revenue and percentage of the total | Beside its name, including negative shares and net sales tax. Property says the rate is annual. Its estimate gives the current monthly rate to four decimal places. |
 | The sales refund warning | The Sales row gives the total and number of sectors in amber. Select the name for the largest refunds and the remaining count. By sector shows paid, refunded and net. Open Refunds for every signed amount, credit, tax due and comparison bar. The note explains why credits may exceed tax due. |
 | Sectors paying no profit tax | Inside Profit below the list, including whether all reported no profit. The paid nothing line opens the individual zero payments and their controls. |
@@ -75,10 +75,10 @@ button on both runs. No player save was opened.
   scale is 1. Leaving Taxes releases the bindings and restores the normal
   sizing. No change to Pieces or to the game's stage minimum.
 
-## Checks
+## Checks before review
 
 * On `da2501283`, the scratch control and pictures above were taken before
-  the redraw. The final source is `335d30de9`, with generated maps at
+  the redraw. The first review used source `335d30de9`, with generated maps at
   `eede23649`. The scratch control is in `target/mainPics.txt`, with
   readings in `target/before.txt` and `target/after.txt`.
 * `./batch-check.sh --fast` passed. Maps regenerated. Stale reported zero
@@ -125,6 +125,71 @@ button on both runs. No player save was opened.
   I did not run an 80-city ensemble. The pick is smaller than ALL and no
   publisher code changed, so there is no dry run or kept gate directory.
 
+## Review delta 1
+
+REV-TXS2 reviewed `64946bee1`. I committed the new checks at `81941d5cd`,
+the fixes at `234deb012` and the maps at `e28537658`. I used the same
+month 47 city and changed the displayed proposals or the scratch sales
+ledger without advancing the city.
+
+* ★ **Staged rates (2).** Opening All three leaves the proposals alone.
+  The readings, estimates and budget use the full staged policy at rest.
+  Only moving the common slider previews one rate. The check compares
+  each amount with PolicyPreview and checks the tray and Apply. At
+  15.25%, 16.00% and 15.25% the estimates are $9,621, $15.3k and $11.8k.
+  The reviewed page showed $14.6k for Sales. Dragging back through 15.00%
+  now gives $9,463, $14.3k and $11.6k, including while held across a redraw.
+* ★ **Changing groups (1).** The retained list remembers the last visible
+  group and slider for each payer. If the payer changes groups with an
+  estimate open or the thumb held, open the destination before drawing
+  the rows. This keeps the same dial attached and still lets the player
+  close the group. In one ledger change Retail moved into Refunds with
+  its estimate open and another sector moved into paid nothing with the
+  thumb held one step up. The original thumb staged 0.25 points on release.
+* ★ **Bills and estimates (3, 4).** The bank shows last month's bill.
+  Open it for next month's estimate at the current and proposed rates
+  ($1,851 to $1,882 after one Profit step). The bank follows Retail in
+  arrears. Wage receipts come from the accounts. The pay bands have
+  payroll and rates, so their amounts and counts are labelled estimates
+  at the rates shown. At 0% staged and again after Apply, last month's
+  $11.6k stays visible beside zero bands with estimated tax. The count of
+  sectors paying profit tax excludes the bank.
+* ★ **What the rates and totals cover (5–7).** Each city rate is a base.
+  Sector and band adjustments still apply within the limits. The sales
+  note explains that the estimate scales net tax at a positive current
+  rate. At a current 0% it uses taxable sales alone, even when the rate
+  stays at zero. A booked supplier credit can still give a refund. The
+  $44.4k covers four taxes. The page note gives the balance of the taxes
+  and the total on Revenue from BudgetLines, including pension, EI,
+  health premiums, fuel duty, port dues, capital gains and dividend tax.
+* **Visible refunds (8).** PolicyBench reads the credit and tax due on
+  the expanded rows. The private refund flag is gone. PolicyPagesCheck
+  compares those amounts and the signed net with the ledger's getCredit,
+  getPayable and getNet. Retail had a $5.0M credit, first with $0 due,
+  then with $750k due and a net refund of $4.25M.
+
+Before the fixes the scratch run failed 16 of 40 checks on the reviewed
+page. Removing the credit and amount due while leaving the flag in place
+failed 18. A separate mutation across all four classes forced a common
+rate, closed an incoming group, misstated the subtotal and base and swapped
+the two visible amounts. It failed 14. See `target/delta-red.txt`,
+`target/delta-mut-red.txt` and `target/delta-classes-red.txt`. The fixed
+page passed all 41 in `target/delta-fix2.txt`. Reintroducing faults across
+the four classes, including dropping held controls and using live rates
+for staged bands, failed 10 of 41 in `target/d1-negative.txt`. All
+mutations stayed in scratch copies.
+
+`--fast` passed with zero firm and 262 soft Stale findings.
+PolicyPagesCheck, PolicyPreviewCheck, PolicyCheck and PolicyOpenCheck
+passed together in 261 seconds. The box pick returned 3 in 1,060 seconds,
+35 names matching 38 checks, 37 passed and only the same CKP1 failure on
+Health > General care. No new reds. Four MapCheck timings were soft.
+PolicyPagesCheck passed 276 Taxes assertions across both cities in its
+310.4 second run. PolicyPreviewCheck passed in 17.9 seconds. KeptCheck
+passed the Taxes redraw, hover, drag and reuse checks. See
+`target/delta-policy-suite.txt` and `target/delta-pick-suite.txt`.
+The fixes are still display only. No new city, simulated month or harness.
+
 ## Pictures
 
 The local folder is `C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\cl-TXS2\target\TXS2-pictures`.
@@ -136,8 +201,12 @@ Compare the `before-` and `after-` PNGs with each of these endings.
   `detail.png` shows the Construction example and Reset.
 
 The first rendering went to desk-chat before the stage fit correction.
-The final pictures use the corrected fit. Neither the pictures nor the
-source drawing is part of the branch.
+I rendered the after pictures again with the review fixes. The scene
+checks passed. `after-common.png` shows the three different staged rates
+and `after-wage-zero.png` shows the zero rate after Apply. The extra
+common slider and Construction pictures show the tray clear of the
+scroll viewport despite the same full-bounds overlap report described
+above. Neither the pictures nor the source drawing is part of the branch.
 
 ## For the manual
 
@@ -151,3 +220,5 @@ rate. The tick on each slider marks that rate. Reset makes the individual
 rate follow it again. Select a name or figure for the estimate and its
 assumptions. Open Refunds or paid nothing to see those payers. Review the
 changes and the monthly budget in the tray, then apply or discard them.
+Last month's receipts stay visible when you change rates. Pay band
+estimates use the rates shown. Select The bank for next month's estimate.
