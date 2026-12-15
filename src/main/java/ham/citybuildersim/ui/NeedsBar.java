@@ -234,7 +234,7 @@ final class NeedsBar {
             case SAFETY -> "Build › " + BuildAdvice.SAFETY;
             case HOMES -> "Build › " + BuildAdvice.HOMES;
             case SHOPS -> "Build › " + BuildAdvice.SHOPS;
-            case FOOD_PROMISE -> "Policy › Promises › Food";
+            case FOOD_PROMISE -> "Policy › " + PolicyScreen.PROMISES + " › Food";
             case JOBS -> "People";
             case FREIGHT -> "Infrastructure › Freight";
             case LAND -> "Land office";

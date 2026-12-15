@@ -134,7 +134,7 @@ final class PolicyScreen {
      * (the policy rate, the currency, currency reform) and Zoning (the ground, the forest law; ZoningScreen draws them) have no tile and no
      * chip any more: they are the OLD DOORS below, until UX22 and UX21 draw them in the central bank's dials and the Land office.
      */
-    static final String TAXES = "Taxes", WAGES = "Wages", CREDIT = "Credit", PROMISES = "Promises", RESEARCH = "Research",
+    static final String TAXES = "Taxes", WAGES = "Wages", CREDIT = "Credit", PROMISES = "Transfers", RESEARCH = "Research",
             MONEY = "Money", ZONING = "Zoning";
 
     /** Policy ends with these five areas, in this order: the hub's tiles and the head's chips. */
@@ -169,6 +169,7 @@ final class PolicyScreen {
      * have not moved come back as they were.
      */
     static String[] homeOf(String area, String page) {
+        if ("Promises".equals(area)) area = PROMISES;   // legacy links before WRD1-A
         if (MONEY.equals(area) && BANK_RULES_PAGE.equals(page)) return new String[] {CREDIT, BANK_RULES_PAGE};
         if (TAXES.equals(area) && page != null) {
             // Taxes' seven pages are one: Everything is the page, each tax's is Who pays on that tax (the tax is the third word), Fuel and Port dues are duties' pages.
@@ -228,7 +229,7 @@ final class PolicyScreen {
     static final String BANK_RULES_PAGE = "Bank rules";
     static final String[] POLICY_CREDIT_PAGES  = {BANK_RULES_PAGE};
     /** Promises (UX23): the one page, Policy > Promises, a list by whom and the flow of its money; the six sub-pages are today's six pages, each opened from a row (or a node of the flow). */
-    static final String PROMISES_HOME = "Promises";
+    static final String PROMISES_HOME = PROMISES;
     static final String[] POLICY_PROMISE_PAGES = {PROMISES_HOME, "Pensions", "Out of work", "Food", "Health", "Schools", "Subsidies"};
 
     /** Each page's icon on its tab, in the pages' order (the crane for the port dues, FR4). */
@@ -528,8 +529,8 @@ final class PolicyScreen {
                     + "rate in the city, the rule beside it, what people expect prices to do and how far they trust "
                     + "the bank, the central bank's holdings and its ceiling, how the currency is held - floating, leaning, in a "
                     + "band or at a peg - and what the dial aims at, and the currency reform.";
-            case PROMISES -> "Pensions, EI, food assistance, the clinic's price, school fees, and the sectors the city "
-                    + "will not let fail: what the city has promised, what it collects for it and what it costs.";
+            case PROMISES -> "Review pensions, employment insurance, food assistance, healthcare, education and industry subsidies. "
+                    + "Compare spending with fees and contributions.";
             case ZONING -> ZoningScreen.AREA_INFO;
             case RESEARCH -> ResearchScreen.AREA_INFO;
             default -> "Each tax's own rate, and the moves off it by band and by sector. Profit, sales and wage tax "
@@ -580,9 +581,9 @@ final class PolicyScreen {
                         ? "the rule says " + pct2(market.advisedPolicyRate(px.ruleInflation())) + " · " + savers : savers,
                 Palette.TEXT_HEAD, "The dials, on Bank: the rate line and the rule"));
         PolicyPreview.Promises p = PolicyPreview.promises(ui.game);
-        out.add(new Cell("PROMISES", money(p.total()), p.pensionGap() > 0
-                        ? money(p.pensionGap()) + " of it the pension gap" : "a month, out of the treasury",
-                levelTone(needLevel(needs, CityNeeds.Kind.PENSIONS)), "Promises: pensions, EI, care, schools, subsidies"));
+        out.add(new Cell("TRANSFERS", money(p.total()), p.pensionGap() > 0
+                        ? "Pension shortfall " + money(p.pensionGap()) : "Net transfers last month",
+                levelTone(needLevel(needs, CityNeeds.Kind.PENSIONS)), "Transfers · Pensions, EI, food, healthcare, schools and subsidies"));
         return out;
     }
 
@@ -6576,7 +6577,7 @@ final class PolicyScreen {
         VBox box = Kept.column(Palette.GAP);
         PromisesFlow.Source treasury = flow.source(PromisesFlow.TREASURY);
         box.getChildren().add(Kept.scope("head", () -> statRow(
-                Kept.scope("total", () -> stat("THE PROMISES, A MONTH", money(flow.total()), Palette.TEXT_HEAD, "paid out, the six together")),
+                Kept.scope("total", () -> stat("MONTHLY TRANSFERS", money(flow.total()), Palette.TEXT_HEAD, "Gross spending on six programmes")),
                 Kept.scope("treasury", () -> stat("OUT OF THE TREASURY", money(flow.treasuryShare()), Palette.TEXT_HEAD, treasury == null ? "" : treasury.words())),
                 Kept.scope("raised", () -> stat("RAISED FOR THEM", money(flow.raised()), Palette.TEXT_HEAD, "care's fees, tuition and the premiums")))));
         Sankey sankey = flow.sankey();
@@ -6904,7 +6905,7 @@ final class PolicyScreen {
         page.getChildren().add(cover);
         page.getChildren().add(side(Kept.scope("eiPremium", () -> eiPremiumCard(em, policy)), Kept.scope("eiBenefit", () -> eiBenefitCard(em, policy, u))));
         // Food assistance has its own tab since 0.7.45 (the UI spec's D6): a door to it stays here.
-        page.getChildren().add(doorPill("Food assistance " + pct0(policy.getFoodAssistance()) + " · Promises › Food",
+        page.getChildren().add(doorPill("Food assistance " + pct0(policy.getFoodAssistance()) + " · " + PROMISES + " › Food",
                 Icons.FOOD, Palette.MONEY, () -> open(PROMISES, "Food")));
     }
 
@@ -7112,8 +7113,7 @@ final class PolicyScreen {
     }
 
     /** The EI dial's "now", said whole: against the books the cover and the list print. */
-    static final String EI_NOW_INFO = "That is today's claimants at today's cheque, what the treasury pays at the top of next month; the cover above and the "
-            + "Promises list say last month's books, what was paid.";
+    static final String EI_NOW_INFO = "This estimate uses current claimants and benefits. The summary above and the Transfers list show last month’s payments.";
 
     /** The EI benefit's effects at any value of its thumb (pure: the probe reads them). */
     DoubleFunction<List<Effect>> eiBenefitEffects(TaxPolicy policy) {

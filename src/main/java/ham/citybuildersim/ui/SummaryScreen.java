@@ -593,7 +593,7 @@ final class SummaryScreen {
             case FINANCES:   return () -> ui.financesScreen.open(null, null, null);
             case BANK:       return ui.bankScreen::showBankMenu;
             case PENSIONS:   return () -> {
-                ui.policyScreen.policyArea = "Promises";
+                ui.policyScreen.policyArea = PolicyScreen.PROMISES;
                 ui.policyScreen.policyPage = "Pensions";
                 ui.policyScreen.dropProposal();
                 ui.policyScreen.showPolicyMenu();

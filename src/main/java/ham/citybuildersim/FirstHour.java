@@ -58,10 +58,10 @@ public final class FirstHour {
     static final String TRY_BORROW = "If a project needs funding, check costs in Borrow.";
 
     /**
-     * Where the policies are: Policy's areas (PolicyScreen.AREAS: Taxes, Wages, Credit, Promises, Research). The policy rate is
+     * Where the policies are: Policy's areas (PolicyScreen.AREAS: Taxes, Wages, Credit, Transfers, Research). The policy rate is
      * not one of them since UX22 (the Bank's dials), so TOUR1's "the rate" left. The defaults are what the 80 plays (AUTO2).
      */
-    public static final String POLICIES = "Open Policy to review Taxes, Wages, Credit and Promises.";
+    public static final String POLICIES = "Open Policy to review Taxes, Wages, Credit and Transfers.";
 
     /**
      * The row empty, the clock running: the step is the city's year, where History draws it. It says only what the row
@@ -107,7 +107,7 @@ public final class FirstHour {
     public static final String MENU_NEW_UNDER = "a new town, with a guide";
 
     /** The opening policies' one button on a first city: the city as founded, nothing staged, with where the promises are set later. */
-    public static final String DEFAULTS = "Use the defaults (change later in Policy > Promises)";
+    public static final String DEFAULTS = "Use the defaults (change later in Policy > Transfers)";
 
     /* ===== THE CARDS ===== */
 
@@ -206,9 +206,9 @@ public final class FirstHour {
     public static final String RULES_TITLE = "Policy";
     public static final String RULES = "Keep the defaults or adjust these policies.";
 
-    /** Four of Policy's areas, in plain words: Taxes, Wages' floor, Credit, Promises. */
+    /** Four of Policy's areas, in plain words: Taxes, Wages' floor, Credit, Transfers. */
     public static final List<Chip> RULE_CHIPS = List.of(new Chip("taxes", "Taxes"), new Chip("wage", "Wages"),
-            new Chip("lending", "Credit"), new Chip("promises", "Promises"));
+            new Chip("lending", "Credit"), new Chip("promises", "Transfers"));
 
     /* ----- 6. alerts ----- */
 
