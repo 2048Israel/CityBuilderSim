@@ -4154,7 +4154,7 @@ public final class BuildScreen {
         Runnable[] repriced = new Runnable[1];
         Runnable after = () -> { if (repriced[0] != null) repriced[0].run(); };
 
-        VBox said = Kept.column(6, Kept.scope("who", () -> chosenHead(c, k, tile)));
+        VBox said = Kept.column(6, Kept.scope("who", () -> chosenHead(narrow, k, tile)));
         List<javafx.scene.Node> figures = new ArrayList<>();
         figures.add(Kept.scope("figures", () -> chosenFigures(k, tile, narrow)));
         HBox used = Kept.scope("used", () -> chosenUsed(k, tile));
@@ -4261,13 +4261,15 @@ public final class BuildScreen {
     }
 
     /** The card's head: the building's own icon and colour, its name, whose it is and what is on site of it, the way to its page, the (i) and the ×. */
-    private HBox chosenHead(BuildAdvice.Category c, BuildTiles.Cluster k, BuildTiles.Tile tile) {
+    private HBox chosenHead(boolean narrow, BuildTiles.Cluster k, BuildTiles.Tile tile) {
         BuildCard.Figures f = tile.figures();
         BuildingsTemplate t = tile.template();
         BuildingLook.Look look = BuildingLook.of(t);
         Label name = Kept.label(t.getName());
         name.setStyle(Palette.strong(Palette.SIZE_HEADING + 1, f.price() <= ui.game.getCash() ? Palette.TEXT_HEAD : Palette.TEXT_FAINT));
         name.setMinWidth(0);
+        name.setWrapText(true);
+        name.setMinHeight(Region.USE_PREF_SIZE);
         HBox title = Kept.row(6, name);
         title.setAlignment(Pos.CENTER_LEFT);
         if (showsNew(t)) title.getChildren().add(Kept.scope("new", () -> tag("NEW", Palette.DISCOVERY)));
@@ -4275,7 +4277,10 @@ public final class BuildScreen {
                 ? k.title() : (BuildingLook.family(t) == BuildingLook.Family.MARKET ? "Private investment" : BuildingLook.family(t).label()) + " · " + k.title());
         crumbs.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         crumbs.setMinWidth(0);
-        title.getChildren().add(crumbs);
+        crumbs.setWrapText(true);
+        crumbs.setMinHeight(Region.USE_PREF_SIZE);
+        // In Wide the name shares the row with the figures and the order. Give the category its own line.
+        if (narrow) title.getChildren().add(crumbs);
 
         String whose = tile.citys() ? Palette.BUILDING : Palette.BUSINESS;
         javafx.scene.text.Text have = textRun(tile.none() ? "None built" : formatter.format(f.owned()) + (tile.citys() ? " public" : " private"),
@@ -4292,7 +4297,7 @@ public final class BuildScreen {
             Kept.set(line.getChildren(), List.of(have));
         }
         line.setMinWidth(0);
-        VBox who = Kept.column(1, title, line);
+        VBox who = narrow ? Kept.column(1, title, line) : Kept.column(1, title, crumbs, line);
         HBox.setHgrow(who, Priority.ALWAYS);
         who.setMinWidth(0);
         HBox top = Kept.row(8, iconSquare(look.icon(), look.colour(), 36, 20), who);
@@ -4301,6 +4306,8 @@ public final class BuildScreen {
         if (owner != null) {
             top.getChildren().add(Kept.scope("page", () -> {
                 Label page = stepChip(owner.key() + " ›", () -> ui.sectorScreen.openSectorBooks(owner, SectorScreen.SECTOR_HOME), true);
+                page.setWrapText(true);
+                page.setMinHeight(Region.USE_PREF_SIZE);
                 Kept.tip(page, "View owner.", 300);
                 return page;
             }));

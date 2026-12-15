@@ -4,7 +4,7 @@ Generated 2026-12-15 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 848 files, 917,028 lines, 42,846 methods, 9,409 constants. `GameVersion.VERSION` is "0.9.338", `SAVE_FORMAT` 68.
+**The tree:** 848 files, 917,036 lines, 42,846 methods, 9,409 constants. `GameVersion.VERSION` is "0.9.338", `SAVE_FORMAT` 68.
 
 ## model (340 files)
 
@@ -406,7 +406,7 @@ Generated 2026-12-15 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [Branding.java](Branding.md) | 124 | 4 | The game's identity on screen: its icon on the window (every size of resources/icons/ handed to the stage, so Windows takes the one it needs for th... | 3 |
 | [BuildCatalogue.java](BuildCatalogue.md) | 279 | 12 | What Wide opens on a Build category: every kind at once in a table, by family and group, in the same columns, and sorted by any of them (UX7; UX1's... | 1 |
 | [BuildPanel.java](BuildPanel.md) | 828 | 45 | A Build category's page: its head - the fourteen categories as icons in two labelled sets, the filters and the sort - its tiles, a building each, u... | 4 |
-| [BuildScreen.java](BuildScreen.md) | 6,734 | 292 | The build tab: the Overview it opens on and the fourteen categories' pages (A CATEGORY'S PAGE, UX7: a tile a building, BuildPanel's, and the card o... | 34 |
+| [BuildScreen.java](BuildScreen.md) | 6,741 | 292 | The build tab: the Overview it opens on and the fourteen categories' pages (A CATEGORY'S PAGE, UX7: a tile a building, BuildPanel's, and the card o... | 34 |
 | [BuildTiles.java](BuildTiles.md) | 306 | 35 | What a Build page lays out, worked out without drawing it: the category's families, their groups and a tile a building, each tile with the city's c... | 8 |
 | [BuildingLook.java](BuildingLook.md) | 309 | 22 | What a building looks like wherever it is named: its icon and its colour, asked in one place. | 13 |
 | [CapChips.java](CapChips.md) | 228 | 11 | The highest yield a sale will take, as three chips and a yield box: fair plus a point (the default), a yield the player names, or Fill it (CD2, D28). | 4 |
@@ -465,7 +465,7 @@ Generated 2026-12-15 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [LeastWindow.java](LeastWindow.md) | 171 | 11 | The least the game's window is let be: the scene, what the player sees, at least WIDE x HIGH logical px, or what the visual bounds of the screen th... | 4 |
 | [Levers.java](Levers.md) | 182 | 5 | The pieces a policy lever is drawn with: the dial card (dialCard(), 0.7.36) - the dial on a card with what it does beside it, which every dial on t... | 4 |
 | [MapBench.java](MapBench.md) | 1,301 | 168 | The map's hooks in the real window, for MapHooksCheck, UiSteadyCheck and the pictures (UX5): the view put on a building, the canvas clicked where i... | 2 |
-| [MapCards.java](MapCards.md) | 805 | 46 | What stands over the map on the ground (UX5): the small card of the building clicked, beside it, and the legend of the buildings a page has lit, at... | 3 |
+| [MapCards.java](MapCards.md) | 806 | 46 | What stands over the map on the ground (UX5): the small card of the building clicked, beside it, and the legend of the buildings a page has lit, at... | 3 |
 | [MapLenses.java](MapLenses.md) | 490 | 38 | What the plain ground draws over the city for a lens or a page, besides the buildings a page lights (UXM1): the traffic lens - every street tinted ... | 2 |
 | [MapLit.java](MapLit.md) | 433 | 33 | The buildings lit on the map (UX5): a set a page asked for, outlined over the map's own picture - the city's in Building pink, the market's in Busi... | 3 |
 | [MapRead.java](MapRead.md) | 104 | 8 | One current map input's complete answer, handed from a worker to the screen (MWT2). | 2 |

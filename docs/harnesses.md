@@ -32144,7 +32144,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1454 fixture: a works' card is open again
   - L1456 Light all
   - L1463 fixture: sites of the works are building, and two or more kinds of it stand
-  - L1469 the lit card's head says what is lit and how many stand, the rest dimming: Lit:
+  - L1469 the lit card's head says what is lit and how many stand, the rest dimming: Selection ·
   - L1473 ...and every word on the lit card is whole, its line and its door's name too, none cut short
   - L1478 ...each kind a row with its name and count, the most standing first
   - L1487 ...each kind's share of the standing is its count over the whole, adding to one (
