@@ -14,7 +14,7 @@
 > <p>THE NAMES. YOUR RATE is what the city borrows at; the POLICY RATE is the central bank's, and "the dial" is that
 > rate and nothing else on these pages.
 
-**Uses:** [Palette](Palette.md) (17), [Money](Money.md) (16), [Game](Game.md) (11), [FinancesScreen](FinancesScreen.md) (9), [FundView](FundView.md) (6), [FundScreen](FundScreen.md) (6), [FinanceSheets](FinanceSheets.md) (5), [CityCalendar](CityCalendar.md) (4), [DebtManager](DebtManager.md) (3), [NationalAccounts](NationalAccounts.md) (3), [CityNeeds](CityNeeds.md) (3), [Debt](Debt.md) (2), [BookDesk](BookDesk.md) (2), [BondMarket](BondMarket.md) (2), [BuildScreen](BuildScreen.md) (1), [InflationLinkedBond](InflationLinkedBond.md) (1), [FloatingRateNote](FloatingRateNote.md) (1), [CorporateBond](CorporateBond.md) (1)
+**Uses:** [Palette](Palette.md) (17), [Money](Money.md) (14), [Game](Game.md) (11), [FinancesScreen](FinancesScreen.md) (9), [FundView](FundView.md) (6), [FundScreen](FundScreen.md) (6), [FinanceSheets](FinanceSheets.md) (5), [CityCalendar](CityCalendar.md) (4), [DebtManager](DebtManager.md) (3), [NationalAccounts](NationalAccounts.md) (3), [CityNeeds](CityNeeds.md) (3), [Debt](Debt.md) (2), [BookDesk](BookDesk.md) (2), [BondMarket](BondMarket.md) (2), [BuildScreen](BuildScreen.md) (1), [InflationLinkedBond](InflationLinkedBond.md) (1), [FloatingRateNote](FloatingRateNote.md) (1), [CorporateBond](CorporateBond.md) (1)
 
 **Used by (6):** [BankScreen](BankScreen.md), [BottomConsole](BottomConsole.md), [ConsoleBench](ConsoleBench.md), [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md)
 

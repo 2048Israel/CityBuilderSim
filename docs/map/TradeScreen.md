@@ -1,4 +1,4 @@
-# TradeScreen.java - 4,621 lines · 204 methods · 80 constants · interface
+# TradeScreen.java - 4,622 lines · 204 methods · 80 constants · interface
 
 `ham/citybuildersim/ui/TradeScreen.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -48,7 +48,7 @@
 > the folds, the river's toggle, the goods' toggle and the exchange's ask
 > all survive a redraw.
 
-**Uses:** [Palette](Palette.md) (471), [Kept](Kept.md) (297), [ForeignAccounts](ForeignAccounts.md) (198), [Money](Money.md) (61), [Icons](Icons.md) (54), [TradeBand](TradeBand.md) (25), [Currency](Currency.md) (22), [VaultFloor](VaultFloor.md) (20), [Sectors](Sectors.md) (18), [PanelPieces](PanelPieces.md) (17), [TimeChart](TimeChart.md) (16), [SankeyPane](SankeyPane.md) (16), [Sankey](Sankey.md) (15), [CapitalFlows](CapitalFlows.md) (12), [SectorScreen](SectorScreen.md) (10), [BuildScreen](BuildScreen.md) (9), [PartnersView](PartnersView.md) (9), [Good](Good.md) (8), [Pieces](Pieces.md) (7), [HistoryScreen](HistoryScreen.md) (7), [ChartModel](ChartModel.md) (6), [HistorySave](HistorySave.md) (6), [Sector](Sector.md) (5), [TradeRiver](TradeRiver.md) (5), [TradeFlow](TradeFlow.md) (5), [FreightView](FreightView.md) (4), [EconomyManager](EconomyManager.md) (3), [UserInterface](UserInterface.md) (2), [PartnersPage](PartnersPage.md) (2), [VaultTable](VaultTable.md) (2)... and 24 more
+**Uses:** [Palette](Palette.md) (471), [Kept](Kept.md) (297), [ForeignAccounts](ForeignAccounts.md) (198), [Money](Money.md) (60), [Icons](Icons.md) (54), [TradeBand](TradeBand.md) (25), [Currency](Currency.md) (22), [VaultFloor](VaultFloor.md) (20), [Sectors](Sectors.md) (18), [PanelPieces](PanelPieces.md) (17), [TimeChart](TimeChart.md) (16), [SankeyPane](SankeyPane.md) (16), [Sankey](Sankey.md) (15), [CapitalFlows](CapitalFlows.md) (12), [SectorScreen](SectorScreen.md) (10), [BuildScreen](BuildScreen.md) (9), [PartnersView](PartnersView.md) (9), [Good](Good.md) (8), [Pieces](Pieces.md) (7), [HistoryScreen](HistoryScreen.md) (7), [ChartModel](ChartModel.md) (6), [HistorySave](HistorySave.md) (6), [Sector](Sector.md) (5), [TradeRiver](TradeRiver.md) (5), [TradeFlow](TradeFlow.md) (5), [FreightView](FreightView.md) (4), [EconomyManager](EconomyManager.md) (3), [UserInterface](UserInterface.md) (2), [PartnersPage](PartnersPage.md) (2), [VaultTable](VaultTable.md) (2)... and 25 more
 
 **Used by (13):** [AlertsScreen](AlertsScreen.md), [BankScreen](BankScreen.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [PagePictures](PagePictures.md), [PartnersPage](PartnersPage.md), [PolicyScreen](PolicyScreen.md), [SummaryScreen](SummaryScreen.md), [TradePanel](TradePanel.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md)
 
@@ -77,7 +77,7 @@
 | 3693 | · where the fundamentals hold it |
 | 3912 | · what the rate is doing |
 | 3980 | UX22: The reserves is no page either: whoseCard, leaveCard, movedCard and the exchange are the vault page's (vaultPag... |
-| 4238 | · the exchange |
+| 4239 | · the exchange |
 
 ## Constants
 
@@ -162,7 +162,7 @@
 | 3887 | `TradeScreen.RULE` | `String.format("The rate is parity's trend, times where the fundamentals put t...` | THE RULE, folded at the page's foot: the board's paragraph in the model's words and dials. |
 | 3975 | `TradeScreen.VAULT_MOVED_INFO` | `"The vault is kept in dollars, so its dollar figure stays put and its local f...` | What the currency does to the vault (the spec's E2 note, both ways). |
 | 4047 | `TradeScreen.ONE_POT_INFO` | `"The vault is one pot — the game does not tag a dollar as borrowed or earned,...` | WHOSE IT IS's (i) (the spec's R4, and B11: the method's name is out of it). |
-| 4321 | `TradeScreen.MONEY_CHIP` | `{ "US$", "Euro", "Yen", "Pound", "Yuan", "C$", "A$", "Franc", "Gold" }` | The names on the exchange's chips (WN4), in ForeignAccounts' order: WorldMoneys.EIGHT's, then gold's (GD2, the ninth, in ounces). |
+| 4322 | `TradeScreen.MONEY_CHIP` | `{ "US$", "Euro", "Yen", "Pound", "Yuan", "C$", "A$", "Franc", "Gold" }` | The names on the exchange's chips (WN4), in ForeignAccounts' order: WorldMoneys.EIGHT's, then gold's (GD2, the ninth, in ounces). |
 
 ## Fields (state)
 
@@ -205,7 +205,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 76 | 4546 | **type** `final class TradeScreen` | The Trade & the world tab: how the city stands against the world this month - what it sells and buys abroad, the month's balance of payments, what a US dollar costs and which way it is going, and the vault - on an Ove... |
+| 76 | 4547 | **type** `final class TradeScreen` | The Trade & the world tab: how the city stands against the world this month - what it sells and buys abroad, the month's balance of payments, what a US dollar costs and which way it is going, and the vault - on an Ove... |
 | 87 | 5 | `TradeScreen(UserInterface ui)` |  |
 | 97 | 3 | `void forget()` | Every node is made new at the next draw: another city opened (UserInterface.anotherCity()). |
 | 102 | 16 | `void leaveCity()` | Another city opened (UserInterface.leaveTheLastCity()): nothing is asked at the exchange, no nation is open - a number names another there - no month drawn, the charts back on their range, and the river at fit (UX24). |
@@ -503,7 +503,7 @@
 | 3915 | 36 | `VBox dollarDebtCard()` | THE DOLLAR DEBT (the spec's Q4): owed abroad in US$, what that is at this rate, and what the currency did to it - or one line when nothing is owed. |
 | 3953 | 20 | `VBox vaultCard()` | THE VAULT (E2): its dollars, what they are worth at this rate, and what the currency did to them - a door to The reserves. |
 
-### UX22: The reserves is no page either: whoseCard, leaveCard, movedCard and the exchange are the vault page's (vaultPag... (lines 3980-4237)
+### UX22: The reserves is no page either: whoseCard, leaveCard, movedCard and the exchange are the vault page's (vaultPag... (lines 3980-4238)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -512,21 +512,21 @@
 | 4080 | 33 | `VBox leaveCard()` | THE MONEY THAT CAN LEAVE (the spec's C2): what is parked here, what pulls it, and what it has done before. |
 | 4118 | 15 | `List<Node> riskOffLines(CapitalFlows hot)` | ...and what the risk-offs did to it (XR4; pure): when one has ever sent the hot money or the carry home, a line of the local money it took, the months counted, and this month's share of it where this month was one. |
 | 4135 | 1 | **type** `record Moved(String words, String tone, String info)` | One of WHAT ELSE MOVED THE VAULT's chips, worked out without drawing it (pure): its words, its colour, its (i). |
-| 4143 | 78 | `List<Moved> moved()` | WHAT ELSE MOVED THE VAULT (pure; the spec's E2-E5): the currency's move on its dollars, the central bank's defence - amber the month it sold, an event (section 5) - the land office's dollars out of it, and on a young ... |
-| 4222 | 15 | `VBox movedCard()` |  |
+| 4143 | 79 | `List<Moved> moved()` | WHAT ELSE MOVED THE VAULT (pure; the spec's E2-E5): the currency's move on its dollars, the central bank's defence - amber the month it sold, an event (section 5) - the land office's dollars out of it, and on a young ... |
+| 4223 | 15 | `VBox movedCard()` |  |
 
-### the exchange (lines 4238-4621)
+### the exchange (lines 4239-4622)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4241 | 1 | **type** `record PastBound(String title, String line, String whole)` | The warning past the bound (XI2): its title, its line and what sits behind its (i). |
-| 4250 | 50 | `PastBound pastBound()` | The warning for an ask that takes the month's dealing past INTERVENTION_LINEAR of a year's output, or null (pure: the model's figures only). |
-| 4302 | 15 | `Press exchangePress()` | What a press on the exchange's button says (pure: the probe reads it): GO with the amount; CHOOSE with nothing asked yet - a press asks the smallest step and prices it, and never trades. |
-| 4327 | 3 | `static String ownMoney(int k, double thousands)` | A balance of one of the nine in its own money, abbreviated and marked: "€3.4M". |
-| 4332 | 3 | `static String goldPrice(double usdPerOunce, String unit)` | Gold's price this month, US$ an ounce (ForeignAccounts.getMoneyUsd(GOLD)), as the screens say it: "US$20.67 an ounce", or with the unit "oz", "US$20.67 an oz". |
-| 4341 | 15 | `FlowPane moneyPicker(ForeignAccounts fx)` | THE MONEY PICKER (WN4, under the toggle): "By the mix" when buying and "The largest" when selling, then the eight that have a rate this month (just the US$ with no world file), and Gold last when it has a price (GD2: ... |
-| 4363 | 42 | `VBox reserveMix(ForeignAccounts fx)` | THE RESERVE MIX (WN4, D20): where a purchase of the treasury's, the strong edge's or a peg's goes - All US$ (the default), Match our trade, or Choose - read from and written to ForeignAccounts; under Choose nine rows ... |
-| 4407 | 10 | `List<double[]> exchangeSteps(double ceiling)` | The exchange's "to N months" steps (pure, D12): buying and short, each cover line the cash can reach, as {months, local money}; the shares, all of it and clear are the card's own. |
-| 4426 | 161 | `VBox exchangeCard()` | BUY OR SELL FOREIGN MONEY (the Exchange page until 0.7.35): the toggle, the first sentence with the rest behind the (i), what can be spent or sold, the ask and its steps, what it would do - before and after, the cover... |
-| 4589 | 32 | `Node claimsGrid()` | The two claims, side by side (the spec's R5, under "details"), and what was walked away from (R6). |
+| 4242 | 1 | **type** `record PastBound(String title, String line, String whole)` | The warning past the bound (XI2): its title, its line and what sits behind its (i). |
+| 4251 | 50 | `PastBound pastBound()` | The warning for an ask that takes the month's dealing past INTERVENTION_LINEAR of a year's output, or null (pure: the model's figures only). |
+| 4303 | 15 | `Press exchangePress()` | What a press on the exchange's button says (pure: the probe reads it): GO with the amount; CHOOSE with nothing asked yet - a press asks the smallest step and prices it, and never trades. |
+| 4328 | 3 | `static String ownMoney(int k, double thousands)` | A balance of one of the nine in its own money, abbreviated and marked: "€3.4M". |
+| 4333 | 3 | `static String goldPrice(double usdPerOunce, String unit)` | Gold's price this month, US$ an ounce (ForeignAccounts.getMoneyUsd(GOLD)), as the screens say it: "US$20.67 an ounce", or with the unit "oz", "US$20.67 an oz". |
+| 4342 | 15 | `FlowPane moneyPicker(ForeignAccounts fx)` | THE MONEY PICKER (WN4, under the toggle): "By the mix" when buying and "The largest" when selling, then the eight that have a rate this month (just the US$ with no world file), and Gold last when it has a price (GD2: ... |
+| 4364 | 42 | `VBox reserveMix(ForeignAccounts fx)` | THE RESERVE MIX (WN4, D20): where a purchase of the treasury's, the strong edge's or a peg's goes - All US$ (the default), Match our trade, or Choose - read from and written to ForeignAccounts; under Choose nine rows ... |
+| 4408 | 10 | `List<double[]> exchangeSteps(double ceiling)` | The exchange's "to N months" steps (pure, D12): buying and short, each cover line the cash can reach, as {months, local money}; the shares, all of it and clear are the card's own. |
+| 4427 | 161 | `VBox exchangeCard()` | BUY OR SELL FOREIGN MONEY (the Exchange page until 0.7.35): the toggle, the first sentence with the rest behind the (i), what can be spent or sold, the ask and its steps, what it would do - before and after, the cover... |
+| 4590 | 32 | `Node claimsGrid()` | The two claims, side by side (the spec's R5, under "details"), and what was walked away from (R6). |
 

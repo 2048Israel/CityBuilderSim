@@ -1,4 +1,4 @@
-# FundView.java - 1,015 lines · 46 methods · 8 constants · model
+# FundView.java - 1,017 lines · 46 methods · 8 constants · model
 
 `ham/citybuildersim/FundView.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -22,7 +22,7 @@
 > whatever the ledger knows. Nothing here writes anything: BuildCard's shape,
 > so a probe reads every figure a page draws.
 
-**Uses:** [FundLedger](FundLedger.md) (66), [Game](Game.md) (21), [Equity](Equity.md) (21), [HistorySave](HistorySave.md) (14), [LoanPackage](LoanPackage.md) (12), [Exchange](Exchange.md) (11), [TreasuryFund](TreasuryFund.md) (11), [BondMarket](BondMarket.md) (10), [OrderBook](OrderBook.md) (10), [ChartModel](ChartModel.md) (9), [CorporateBond](CorporateBond.md) (7), [DecisionLog](DecisionLog.md) (7), [CityCalendar](CityCalendar.md) (4), [Bank](Bank.md) (3), [PriceLevel](PriceLevel.md) (2)
+**Uses:** [FundLedger](FundLedger.md) (55), [Game](Game.md) (21), [Equity](Equity.md) (21), [HistorySave](HistorySave.md) (14), [LoanPackage](LoanPackage.md) (12), [Exchange](Exchange.md) (11), [TreasuryFund](TreasuryFund.md) (11), [BondMarket](BondMarket.md) (10), [OrderBook](OrderBook.md) (10), [ChartModel](ChartModel.md) (9), [CorporateBond](CorporateBond.md) (7), [DecisionLog](DecisionLog.md) (7), [CityCalendar](CityCalendar.md) (4), [Bank](Bank.md) (3), [PriceLevel](PriceLevel.md) (2)
 
 **Used by (14):** [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesBench](FinancesBench.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FundCheck](FundCheck.md), [FundLedgerCheck](FundLedgerCheck.md), [FundScreen](FundScreen.md), [KeptBondMarket](KeptBondMarket.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [PackageCheck](PackageCheck.md), [PriceLevelCheck](PriceLevelCheck.md), [ReadPathCheck](ReadPathCheck.md), [ShortSellingCheck](ShortSellingCheck.md)
 
@@ -37,8 +37,8 @@
 | 339 | the return over a window |
 | 413 | a security's history |
 | 486 | search |
-| 681 | the quote |
-| 893 | the record |
+| 682 | the quote |
+| 895 | the record |
 
 ## Constants
 
@@ -51,13 +51,13 @@
 | 48 | `FundView.SHARE` | `"share", RESCUE = "rescue", BOND = "bond", PREFERRED = "preferred", WARRANTS ...` | What a holding is. |
 | 51 | `FundView.CLOSED` | `"closed"` | A search hit that is a lot the fund closed on a bond no longer on any book: found only when named (the spec's D1). |
 | 489 | `FundView.HELD` | `"YOUR HOLDINGS", SHARES_SECTION = "SHARES", BONDS_SECTION = "BONDS"` | What a search hit is for: the market's sections when the box is empty. |
-| 896 | `FundView.TRADES` | `"Trades", INCOME = "Income", MONEY = "Money in and out", EVENTS = "Events"` | The activity page's chips: what each kind of row is filed under. |
+| 898 | `FundView.TRADES` | `"Trades", INCOME = "Income", MONEY = "Money in and out", EVENTS = "Events"` | The activity page's chips: what each kind of row is filed under. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 29 | 987 | **type** `public final class FundView` | The city's fund as the screens read it (0.7.39): every holding with its average cost and P&L, what the fund has made since it began and by kind, its return over a chart's window, the market to search, a hand order's q... |
+| 29 | 989 | **type** `public final class FundView` | The city's fund as the screens read it (0.7.39): every holding with its average cost and P&L, what the fund has made since it began and by kind, its return over a chart's window, the market to search, a hand order's q... |
 | 31 | 1 | `private FundView()` |  |
 
 ### the dials (lines 33-52)
@@ -123,7 +123,7 @@
 | 453 | 19 | `public static List<YearFlow> bondCashFlows(Game g, CorporateBond b)` | WHAT A BOND STILL PAYS, a calendar year at a time (the spec's D9: no bond's price is kept month by month, so its chart is its cash): a twelfth of its coupon on its face every month it has left, and the face in its las... |
 | 474 | 11 | `public static List<ChartModel.Flag> flagsFor(Game g, String words)` | The FUND decisions that name a company or a bond - its own orders - as flags on its chart; the founding month's on the axis. |
 
-### search (lines 486-680)
+### search (lines 486-681)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -132,33 +132,33 @@
 | 582 | 4 | `private static Hit withSection(Hit h, String section)` |  |
 | 587 | 5 | `private static boolean startsWith(Hit h, String q)` |  |
 | 594 | 17 | `static boolean matches(Hit h, String q)` | Whether a hit answers a query: its name or issuer, "#id", a coupon, a maturity year, or a kind word. |
-| 613 | 32 | `public static List<Hit> market(Game g)` | Every instrument the fund could look at: the listed companies, the bonds outstanding, and its own preferred and warrants while it holds them. |
-| 652 | 7 | `public static double move(HistorySave h, String company, int months)` | A share's move over the last `months` months, per founding share (the history's), so a split is no move: NaN when either end was not recorded or was recorded under MIN_RECORDED_PRICE (four places of a consolidated sha... |
-| 667 | 6 | `public static boolean recordShort(HistorySave h, String company, int months)` | ...and why there is none, when the reason is that the record does not reach back `months` months: a city younger than that (its history has fewer months), or a price whose series began since (an end not recorded at all). |
-| 675 | 5 | `public static double[] spark(HistorySave h, String company, int months)` | ...and its last `months` + 1 recorded prices, for a sparkline (NaN where not recorded). |
+| 613 | 33 | `public static List<Hit> market(Game g)` | Every instrument the fund could look at: the listed companies, the bonds outstanding, and its own preferred and warrants while it holds them. |
+| 653 | 7 | `private static double move(HistorySave h, String company, int months, double minimumPrice)` | A share's move over the last `months` months, per founding share (the history's), so a split is no move: NaN when either end was not recorded or was recorded under MIN_RECORDED_PRICE (four places of a consolidated sha... |
+| 668 | 6 | `public static boolean recordShort(HistorySave h, String company, int months)` | ...and why there is none, when the reason is that the record does not reach back `months` months: a city younger than that (its history has fewer months), or a price whose series began since (an end not recorded at all). |
+| 676 | 5 | `public static double[] spark(HistorySave h, String company, int months)` | ...and its last `months` + 1 recorded prices, for a sparkline (NaN where not recorded). |
 
-### the quote (lines 681-892)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 689 | 1 | **type** `public record Order(String key, boolean buy, boolean byAmount, double figure, double limit)` | An order the ticket would place: the lot's key, buy or sell, the figure - money on a buy by amount, units (shares or face) otherwise - and the price a unit it is to post at (0: fair value, what the rule asks at; a bon... |
-| 718 | 7 | **type** `public record Quote(boolean buy, double price, double fair, double units, double money, double offeredUnits...` | WHAT THE ORDER WOULD DO, NOW, ON TODAY'S BOOK (the spec's 4.4). |
-| 726 | 92 | `public static Quote quote(Game g, Order o)` |  |
-| 820 | 72 | `static Quote bondQuote(Game g, Order o)` | ...a bond's: at its value a unit of face, or the price named; no cap (the rule's 30% is of its book, not of the bond). |
-
-### the record (lines 893-1015)
+### the quote (lines 682-894)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 903 | 4 | **type** `public record Line(int month, String kind, String group, FundLedger.Activity row, DecisionLog.Entry entry, ...` | One line of the record, newest first: a ledger row, or before the ledger began one of the save's own dated records - a resolution, a FUND or BANK decision - marked `fromLog`. |
-| 905 | 1 | `public boolean fromLog()` _(in FundView.Line)_ |  |
-| 909 | 8 | `public static String groupOf(String kind)` | The group a ledger row is filed under. |
-| 924 | 28 | `public static List<Line> activity(Game g, String group, String key)` | The record, newest first, filtered by group ("All" for every one) and, when `key` is not null, to one lot's rows (a share's market and rescue books together). |
-| 954 | 1 | **type** `public record ActivityYear(int year, int months, double net, List<Line> lines)` | An older calendar year's recorded months and their realized gains plus income, under the selected Activity chip. |
-| 957 | 1 | **type** `public record ActivityRecord(List<Line> recent, List<ActivityYear> years)` | Activity's latest months and older calendar years, newest first, with each line in exactly one period. |
-| 960 | 1 | **type** `public record ActivityTotals(int lines, double units, double money, double realized)` | How many lines one Activity line opens to - the rule's trades on one side of one market, a sector's write-downs - and the ledger's units, money and realized result over them. |
-| 963 | 10 | `public static ActivityTotals activityTotals(List<Line> lines)` | The figures on a grouped Activity row, read from its own ledger rows. |
-| 975 | 6 | `public static String writtenDownSector(Game g, Line line)` | The sector whose bond a write-down's row took face from, by the lot's own record (a closed lot still says it); null for any other line, a company's shares gone with it among them. |
-| 983 | 24 | `public static ActivityRecord activityRecord(Game g, String group, int recentMonths)` | The periods Activity draws, with counts and net figures worked out here before any screen is drawn. |
-| 1009 | 6 | `public static boolean sameLot(String key, String rowKey)` | Whether a row's key is the lot a security page shows: a share's books together. |
+| 690 | 1 | **type** `public record Order(String key, boolean buy, boolean byAmount, double figure, double limit)` | An order the ticket would place: the lot's key, buy or sell, the figure - money on a buy by amount, units (shares or face) otherwise - and the price a unit it is to post at (0: fair value, what the rule asks at; a bon... |
+| 719 | 7 | **type** `public record Quote(boolean buy, double price, double fair, double units, double money, double offeredUnits...` | WHAT THE ORDER WOULD DO, NOW, ON TODAY'S BOOK (the spec's 4.4). |
+| 727 | 92 | `public static Quote quote(Game g, Order o)` |  |
+| 821 | 73 | `static Quote bondQuote(Game g, Order o)` | ...a bond's: at its value a unit of face, or the price named; no cap (the rule's 30% is of its book, not of the bond). |
+
+### the record (lines 895-1017)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 905 | 4 | **type** `public record Line(int month, String kind, String group, FundLedger.Activity row, DecisionLog.Entry entry, ...` | One line of the record, newest first: a ledger row, or before the ledger began one of the save's own dated records - a resolution, a FUND or BANK decision - marked `fromLog`. |
+| 907 | 1 | `public boolean fromLog()` _(in FundView.Line)_ |  |
+| 911 | 8 | `public static String groupOf(String kind)` | The group a ledger row is filed under. |
+| 926 | 28 | `public static List<Line> activity(Game g, String group, String key)` | The record, newest first, filtered by group ("All" for every one) and, when `key` is not null, to one lot's rows (a share's market and rescue books together). |
+| 956 | 1 | **type** `public record ActivityYear(int year, int months, double net, List<Line> lines)` | An older calendar year's recorded months and their realized gains plus income, under the selected Activity chip. |
+| 959 | 1 | **type** `public record ActivityRecord(List<Line> recent, List<ActivityYear> years)` | Activity's latest months and older calendar years, newest first, with each line in exactly one period. |
+| 962 | 1 | **type** `public record ActivityTotals(int lines, double units, double money, double realized)` | How many lines one Activity line opens to - the rule's trades on one side of one market, a sector's write-downs - and the ledger's units, money and realized result over them. |
+| 965 | 10 | `public static ActivityTotals activityTotals(List<Line> lines)` | The figures on a grouped Activity row, read from its own ledger rows. |
+| 977 | 6 | `public static String writtenDownSector(Game g, Line line)` | The sector whose bond a write-down's row took face from, by the lot's own record (a closed lot still says it); null for any other line, a company's shares gone with it among them. |
+| 985 | 24 | `public static ActivityRecord activityRecord(Game g, String group, int recentMonths)` | The periods Activity draws, with counts and net figures worked out here before any screen is drawn. |
+| 1011 | 6 | `public static boolean sameLot(String key, String rowKey)` | Whether a row's key is the lot a security page shows: a share's books together. |
 

@@ -66,7 +66,7 @@
 
 **Uses:** [Auction](Auction.md) (135), [Game](Game.md) (53), [AutoBuilder](AutoBuilder.md) (53), [PriceLevel](PriceLevel.md) (32), [LongPlaytest](LongPlaytest.md) (26), [DebtQuote](DebtQuote.md) (24), [CapSetting](CapSetting.md) (13), [BuildAdvice](BuildAdvice.md) (12), [OutwardInvestment](OutwardInvestment.md) (11), [Debt](Debt.md) (11), [TimeSkipReport](TimeSkipReport.md) (10), [LongTermBond](LongTermBond.md) (8), [HouseholdBalance](HouseholdBalance.md) (7), [CapitalFlows](CapitalFlows.md) (7), [Notice](Notice.md) (7), [Bank](Bank.md) (6), [ChildcareCheck](ChildcareCheck.md) (6), [DebtManager](DebtManager.md) (5), [GameFiles](GameFiles.md) (5), [MediumTermBond](MediumTermBond.md) (5), [Currency](Currency.md) (5), [CityNeeds](CityNeeds.md) (5), [YieldCurve](YieldCurve.md) (4), [MoneyAudit](MoneyAudit.md) (4), [Founding](Founding.md) (4), [ShortTermTBill](ShortTermTBill.md) (4), [Rollover](Rollover.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [AuctionTally](AuctionTally.md) (3), [CityCalendar](CityCalendar.md) (3)... and 8 more
 
-**Used by (2):** [AskProceedsCheck](AskProceedsCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md)
+**Used by (3):** [AskProceedsCheck](AskProceedsCheck.md), [ReformPayments](ReformPayments.md), [WorksFinanceCheck](WorksFinanceCheck.md)
 
 ## Sections
 

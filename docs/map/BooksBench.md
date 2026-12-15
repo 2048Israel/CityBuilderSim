@@ -15,7 +15,7 @@
 
 **Uses:** [FollowBench](FollowBench.md) (36), [SectorScreen](SectorScreen.md) (29), [GovernmentScreen](GovernmentScreen.md) (15), [PagePictures](PagePictures.md) (7), [Palette](Palette.md) (7), [Pieces](Pieces.md) (5), [StatementView](StatementView.md) (5), [FrameBench](FrameBench.md) (4), [SectorBooks](SectorBooks.md) (4), [Money](Money.md) (3), [Sector](Sector.md) (3), [SectorStatements](SectorStatements.md) (3), [Sankey](Sankey.md) (3), [Game](Game.md) (2), [UserInterface](UserInterface.md) (2), [FreightView](FreightView.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [BuildCard](BuildCard.md) (2), [PolicyScreen](PolicyScreen.md) (2), [CityNeeds](CityNeeds.md) (2), [SectorPanel](SectorPanel.md) (2), [SectorsView](SectorsView.md) (1), [EconomyPage](EconomyPage.md) (1), [ChainPane](ChainPane.md) (1), [Formats](Formats.md) (1), [SankeyPane](SankeyPane.md) (1), [SectorFlow](SectorFlow.md) (1)
 
-**Used by (3):** [BooksPanelCheck](BooksPanelCheck.md), [KeptCheck](KeptCheck.md), [SankeyCheck](SankeyCheck.md)
+**Used by (4):** [BooksPanelCheck](BooksPanelCheck.md), [KeptCheck](KeptCheck.md), [ReformDials](ReformDials.md), [SankeyCheck](SankeyCheck.md)
 
 ## Sections
 
