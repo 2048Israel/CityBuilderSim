@@ -14,9 +14,10 @@ buyback pays at most that figure, never a stale quote, and its offering
 sells at the same mark; an exercise issues the shares a cash exercise at
 the strike nets, every block due together, the share price falls to
 match, and resting orders stay as placed. An older save, once, at its
-load: warrants past the fifth cut, the fund's pending transfer held to the
-most it could owe (10% of what it held), one letter saying what was done
-and on what, and every letter on the bank's price written again; his slot
+load: warrants past the fifth cut, the fund's pending transfer reduced to
+10% of what it held at load and had paid, one letter saying what was done
+and on what figures, and every letter on the bank's price written again,
+a wealth band near its bound kept; his slot
 2 now reads "Owes 7.6 years of its revenue". An offer with no warrants
 says why.
 

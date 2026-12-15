@@ -493,3 +493,47 @@ joint exercise, resting limits and the buyback at the mark.
   NewGameCheck on the box: green. FundCheck 24 s there (19 s at delta 3).
 - His slot 2 on scratch again: the same cut and the letter above, its base
   recorded ($1.26M), so a save and load after it cut nothing more.
+
+## REV-FWR1 delta 4 on 026c5be7f: FIX (2026-12-15 04:49), delta 5
+
+Three findings, mended; the review confirmed the repeated cut fixed, the
+below-cap offer and WEALTH refresh, and ReadPathCheck.
+
+1. **The letter says only what happened** (P1): it had admitted the value
+   was unknown, then called the estimate what the fund held when the
+   transfer was struck and the most it could owe; a fall in price can leave
+   real arrears over the line. Now, in the reviewer's words: "The old save
+   did not record the fund's value when the transfer was calculated. We
+   reduced the amount due from $862B to $126k, 10% of $1.26M, the
+   withdrawal dial's highest setting. We used the $1.17M held at load plus
+   the $93.9k already paid. What the fund already paid this month stands."
+   The title without warrants: "The fund's transfer reduced". Code comments
+   and FundCheck's labels no longer call the line the most it could owe.
+2. **A held wealth band is kept** (`Inbox.rebandWealth()`): the standing
+   letter is taken again as a month takes it, through
+   GovernmentView.bandFrom() with the band it holds, so a SOUND letter at
+   0.475 years stays SOUND, refreshed; main's idle cash on a government in
+   debt is far from its bound and gives way, as before. A new band's letter
+   is marked read.
+3. **Fractional counts** (`Inbox.shareCount()`): whole from a thousand up
+   or when whole, two decimals under it, two significant figures under a
+   hundredth; the load's log line too. 20.25 warrant shares on 100: "So
+   0.25 warrant shares were cancelled. The city keeps warrants on 20
+   shares".
+
+## Delta 5 checks
+
+- FundCheck: his letter, bought back and turned carry "did not record the
+  fund's value when the transfer was calculated" and "We reduced the amount
+  due from", and his "We used the $X held at load plus the $Y already
+  paid", the figures the cut took.
+- An older save with nothing to cut (the rule's city, its transfer struck
+  again, in debt to 0.4750 years, thin by the bands) and a standing sound
+  letter: loaded, nothing cut, the letter stays sound, refreshed ("The
+  government holds 0.5 years of its revenue, running low by the bands. Its
+  notice stays at sound until..."), no thin letter raised.
+- The reviewer's bank, warrants on 20.25 of 100 shares: repairWarrants()
+  cuts 0.25, and the letter says 0.25 and 20.
+- FundCheck, SaveFileCheck, InboxCheck, AlertsCheck, GovernmentPlayerCheck,
+  GovernmentViewCheck, ReloadCheck on the box: green. His slot 2 on scratch:
+  the letter above, the wealth letter and card "Owes 7.6 years".
