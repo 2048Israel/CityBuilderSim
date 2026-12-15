@@ -2169,7 +2169,7 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
         List<Issuer> out = new ArrayList<>();
         for (Map.Entry<String, List<CorporateBond>> e : of.entrySet()) {
             int n = 0, nearest = Integer.MAX_VALUE, largest = -1;
-            double face = 0, low = Double.POSITIVE_INFINITY, high = 0, most = -1;
+            double face = 0, low = Double.POSITIVE_INFINITY, high = 0, most = Double.NEGATIVE_INFINITY;
             double hh = 0, bk = 0, co = 0, wo = 0, ci = 0, cu = 0;
             for (CorporateBond b : e.getValue()) {
                 n++;

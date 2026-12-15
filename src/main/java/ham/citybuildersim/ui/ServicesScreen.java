@@ -2814,8 +2814,9 @@ final class ServicesScreen {
 
     /** The net as a phrase worded by its sign (UX20: the tile and the books printed -getNetCost() under a cost label, so a surplus stood under "cost"). */
     private static String netPhrase(double net) {
-        double dollars = toDollars(net);
-        return dollars >= 1 ? "net cost " + tightMoney(dollars) + " a month" : dollars <= -1 ? "net surplus " + tightMoney(-dollars) + " a month" : "net nothing a month";
+        double dollar = Money.foldAt(.001);
+        return net >= dollar ? "net cost " + tightMoney(toDollars(net)) + " a month"
+                : net <= -dollar ? "net surplus " + tightMoney(toDollars(-net)) + " a month" : "net nothing a month";
     }
 
     /**

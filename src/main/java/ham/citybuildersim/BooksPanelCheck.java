@@ -413,7 +413,7 @@ public class BooksPanelCheck {
         double sum = 0;
         for (SectorsView.Row r : all) sum += r.kept();
         check(when + ": KEPT is what every business kept, summed", BooksBench.sectorMoney(sum).equals(after("KEPT")), after("KEPT") + " for " + BooksBench.sectorMoney(sum));
-        SectorsView.Figures figures = SectorsView.figures(g.getSectorBooks(), SectorsView.marketOrder(g));
+        SectorsView.Figures figures = SectorsView.figures(g.getSectorBooks(), SectorsView.marketOrder(g), g.getDenomination());
         String losing = String.valueOf(figures.losing().size());
         check(when + ": KEPT is what the businesses kept", after("KEPT").startsWith(BooksBench.sectorMoney(figures.kept())), after("KEPT") + " for " + BooksBench.sectorMoney(figures.kept()));
         check(when + ": LOSING is how many lost", after("LOSING").equals(losing) || after("LOSING").equals(losing + " of " + SectorsView.marketOrder(g).size()), after("LOSING") + " for " + losing);

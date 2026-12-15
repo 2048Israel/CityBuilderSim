@@ -954,22 +954,25 @@ public final class ResearchView {
      * grant that fills the room (GRANT_REACH) - and past the grant in force, whatever the room has become. A step of a post's cost itself would have been
      * a post a step, but the cost walks with the wages and a month landing under a held thumb would move every step of the dial under it; a round step
      * stays put until the cost passes one. Where a post has no cost (no wages to read) a plain dial of a hundred steps.
+     * The funding figures are in founding money.
      */
-    public static Dial grantDial(Funding f) { return grantDial(f.roomPosts(), f.postCost(), f.grant()); }
+    public static Dial grantDial(Funding foundingFunding) {
+        return foundingGrantDial(foundingFunding.roomPosts(), foundingFunding.postCost(), foundingFunding.grant());
+    }
 
     /** The grant dial's round step and reach calculated in founding money. */
     public static Dial foundingGrantDial(Funding f, Denomination denomination) {
         double unit = denomination.getUnit();
-        return grantDial(f.roomPosts(), f.postCost() * unit, f.grant() * unit);
+        return foundingGrantDial(f.roomPosts(), f.postCost() * unit, f.grant() * unit);
     }
 
-    private static Dial grantDial(int room, double cost, double grant) {
-        if (!(cost > 0) || !Double.isFinite(cost)) {
-            return new Dial(0, Math.max(100, Math.ceil(grant)), 1);
+    private static Dial foundingGrantDial(int room, double foundingCost, double foundingGrant) {
+        if (!(foundingCost > 0) || !Double.isFinite(foundingCost)) {
+            return new Dial(0, Math.max(100, Math.ceil(foundingGrant)), 1);
         }
-        double posts = Math.max(Math.max(room + GRANT_REACH_POSTS, Math.ceil(room * GRANT_REACH)), Math.ceil(grant / cost));
-        double step = niceFloor(cost);
-        return new Dial(0, Math.ceil(posts * cost / step - 1e-9) * step, step);
+        double posts = Math.max(Math.max(room + GRANT_REACH_POSTS, Math.ceil(room * GRANT_REACH)), Math.ceil(foundingGrant / foundingCost));
+        double foundingStep = niceFloor(foundingCost);
+        return new Dial(0, Math.ceil(posts * foundingCost / foundingStep - 1e-9) * foundingStep, foundingStep);
     }
 
     /** The greatest of 1, 2 and 5 times a power of ten that is not above `x` (0 for x not above nothing). */
@@ -1000,20 +1003,23 @@ public final class ResearchView {
     /**
      * The prize dial of a field: from nothing to a round number (1, 2 or 5 times a power of ten) that reaches PRIZE_DIAL_YEARS researcher-years of a post's
      * cost, twice the least prize that brings a lab (PRIZE_REACH) and the prize in force; in PRIZE_STEPS steps. Where a post has no cost a plain dial.
+     * The funding figures are in founding money.
      */
-    public static Dial prizeDial(Funding f) { return prizeDial(f.postCost(), f.labThreshold(), f.prize()); }
+    public static Dial prizeDial(Funding foundingFunding) {
+        return foundingPrizeDial(foundingFunding.postCost(), foundingFunding.labThreshold(), foundingFunding.prize());
+    }
 
     /** The prize dial's round reach calculated in founding money. */
     public static Dial foundingPrizeDial(Funding f, Denomination denomination) {
         double unit = denomination.getUnit();
-        return prizeDial(f.postCost() * unit, f.labThreshold() * unit, f.prize() * unit);
+        return foundingPrizeDial(f.postCost() * unit, f.labThreshold() * unit, f.prize() * unit);
     }
 
-    private static Dial prizeDial(double cost, double labThreshold, double prize) {
-        double base = cost > 0 && Double.isFinite(cost) ? PRIZE_DIAL_YEARS * Research.MONTHS_A_YEAR * cost : 1000;
-        double lab = Double.isNaN(labThreshold) ? 0 : PRIZE_REACH * labThreshold;
-        double max = niceCeil(Math.max(Math.max(base, lab), prize));
-        return new Dial(0, max, max / PRIZE_STEPS);
+    private static Dial foundingPrizeDial(double foundingCost, double foundingLabThreshold, double foundingPrize) {
+        double foundingBase = foundingCost > 0 && Double.isFinite(foundingCost) ? PRIZE_DIAL_YEARS * Research.MONTHS_A_YEAR * foundingCost : 1000;
+        double foundingLab = Double.isNaN(foundingLabThreshold) ? 0 : PRIZE_REACH * foundingLabThreshold;
+        double foundingMax = niceCeil(Math.max(Math.max(foundingBase, foundingLab), foundingPrize));
+        return new Dial(0, foundingMax, foundingMax / PRIZE_STEPS);
     }
 
     /** The researchers that `labs` Research Labs give once they are staffed: Research.LAB_POSTS posts each. */

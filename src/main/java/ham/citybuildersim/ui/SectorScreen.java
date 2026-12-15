@@ -1069,7 +1069,7 @@ final class SectorScreen {
      * to the Build category that relieves the thinnest (D13).
      */
     HBox listVitals(SectorBooks books, List<Sector> order, boolean animate) {
-        SectorsView.Figures l = SectorsView.figures(books, order);
+        SectorsView.Figures l = SectorsView.figures(books, order, ui.game.getDenomination());
         VBox keptCell = keptCell(l, animate), losingCell = losingCell(l, order.size());
 
         VBox workCell = kpi("WORKERS", people(l.workers()), String.format("of %,d posts", l.posts()), Palette.TEXT_HEAD,
@@ -8495,7 +8495,7 @@ final class SectorScreen {
         // The level this month's constants are struck at (B2, 0.7.47): Retail's
         // expected level is the one the next month strikes at, a month ahead.
         double struck = ui.game.getExpectations().getStruckLevel();
-        String floorLine = Math.abs(floor - opening) <= 1e-12 * Math.max(1e-12, opening)
+        String floorLine = Math.abs(floor - opening) <= 1e-12 * Math.max(ui.game.getDenomination().money(1e-12), opening)
                 ? String.format("the floor is the opening price struck at %s this month", Formats.factor(struck))
                 : String.format("the floor is its stock's cost × %.1f - over the opening price, %s struck at %s",
                         Retail.RETAIL_MARKUP, unitPrice(opening), Formats.factor(struck));

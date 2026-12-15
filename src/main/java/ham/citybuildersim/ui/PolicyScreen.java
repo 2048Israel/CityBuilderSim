@@ -7751,7 +7751,7 @@ final class PolicyScreen {
                 + "can be a share of is " + moneyFull(ui.game.getUnskilledWage())
                 + " a month; last month's surplus was " + signedTight(ui.game.getTreasurySurplus(), false)
                 // SG1: a surplus share is a share of the cash part; name it when the paper gains in the balance make them differ.
-                + (Math.abs(ui.game.getTreasuryCashSurplus() - ui.game.getTreasurySurplus()) > .05
+                + (Math.abs(ui.game.getTreasuryCashSurplus() - ui.game.getTreasurySurplus()) > Money.foldAt(.05)
                         ? " (" + signedTight(ui.game.getTreasuryCashSurplus(), false) + " of it cash, which a surplus share is a share of)" : "")
                 + "."
                 + (policy.getGrantBasis() == TaxPolicy.GrantBasis.FIXED

@@ -9,11 +9,14 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.EnumSet;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
@@ -43,6 +46,22 @@ final class MoneyRules {
             + "(%%|x\\b|\\s+(?:times|points|months?|years?|of par|for each 100)\\b)?");
     private static final Set<String> LOCAL_FORMATS = Set.of(
             "money", "moneyFull", "tightMoney", "unitPrice", "cash", "signed", "signedTight", "groundPrice", "input");
+    private static final Pattern FOREIGN = Pattern.compile("\\b(?:usd|us|foreign|abroad|world|real|founding)\\b");
+    private static final Pattern DIMENSIONLESS = Pattern.compile(
+            "\\b(?:ratio|scale|rate|pct|percent|fraction|multiple|spread|yield|count|quantities|quantity|number|points?|months?|years?|per100|percentile|index|width|height|size|capacity|par|idle|factor|slots?|lines?|posts?|adjustment|level|burden|persistence|laxity|appetite|recover(y|ed)|margin|limit|top|length|relative|gain factor|posts|priced out|hungry|pixels?|taps?|padding|gap|span|column|kind|door|place|inclusion|parts?|digits?|spacings?|spacing|weight)\\b|\\bshares?$|\\b(?:share of|share for|share left|all in|to gdp|to income|to cost|to assets|demand at price|per face|living cost|cost of living|cost of funds)\\b");
+    private static final Pattern LOCAL = Pattern.compile(
+            "\\b(?:money|cash|dollars?|thousands|price|costs?|invoices?|face|principal|proceeds|arrears|wages?|payroll|revenue|balance|receipts?|fares?|grants?|prize|loans?|"
+            + "offerable|sales?|tax|gains?|rents?|mortgages?|debt|income|pay|payments?|fees?|deposits?|spending|savings?|expenses?|payout|profit|treasury|gdp|amount|paid|due|upkeep|bills?|payable)\\b");
+    private static final Set<String> FIXED_ROUND = Set.of(
+            "cents", "round1", "round2", "round3", "round4", "roundCents", "roundToCent", "roundToCents", "roundToDollar");
+    private static final Set<String> NATIVE_MONEY = Set.of(
+            "amountInLocal", "acbHeld", "foldAt", "fromDollars", "getCash", "governmentSpending", "netExports",
+            "taxRaised", "toDollars", "outlay", "spendable", "remittance", "valuationChange", "writtenOff",
+            "getM0", "getM1", "getM2");
+    private static final Set<String> RELATIVE_RESULTS = Set.of(
+            "cashCovers", "cashShareLeftOff", "costOfFunds", "goldShareOfTreasury", "loanAllIn",
+            "mortgageLoanToCost", "steamShareForInvoice", "toleranceInPrice");
+    private static final Pattern VALUE = Pattern.compile("\\b(?:book|market|appraised|assessed|housing|house|home|building|asset|land|parcel|liquidation) value\\b");
     private static final Set<String> ROUND = Set.of("round", "rint", "floor", "ceil");
 
     private MoneyRules() { }
@@ -63,7 +82,10 @@ final class MoneyRules {
     private static boolean productionFile(Path path) {
         String name = path.getFileName().toString();
         return name.endsWith(".java") && !name.matches(".*(?:Check|Bench|Probe|Playtest)\\.java")
-                && !name.equals("ReformPayments.java") && !path.startsWith(ROOT.resolve("tools"));
+                && !Set.of("ReformPayments.java", "ReformTwin.java", "ReformFlowTwin.java", "ReformPanelTwin.java",
+                           "ReformDials.java", "FinancialOwnerFinding.java", "KeptPaperFixture.java",
+                           "CpiCoverageFinding.java").contains(name)
+                && !path.startsWith(ROOT.resolve("tools"));
     }
 
     /** Each old bypass is reintroduced alone, so another rule cannot make the fixture pass. */
@@ -82,9 +104,13 @@ final class MoneyRules {
                 null, null, diagnostics, List.of("-proc:none"), null, sources);
         Trees trees = Trees.instance(task);
         List<Finding> findings = new ArrayList<>();
+        List<CompilationUnitTree> units = new ArrayList<>();
+        var names = new NumericNames();
         for (CompilationUnitTree source : task.parse()) {
-            new Audit(source, trees, findings).scan(source, null);
+            units.add(source);
+            for (Tree tree : source.getTypeDecls()) if (tree instanceof ClassTree type) names.index(type);
         }
+        for (CompilationUnitTree source : units) new Audit(source, trees, findings, names).scan(source, null);
         for (var diagnostic : diagnostics.getDiagnostics()) {
             if (diagnostic.getKind() == Diagnostic.Kind.ERROR) throw new IOException(diagnostic.toString());
         }
@@ -97,23 +123,102 @@ final class MoneyRules {
         private final List<Finding> findings;
         private final String file;
         private final boolean ui;
-        private final Set<String> epsilonNames = new HashSet<>();
+        private final NumericNames names;
+        private final Deque<String> types = new ArrayDeque<>();
+        private final Deque<Map<String, Binding>> scope = new ArrayDeque<>();
 
-        Audit(CompilationUnitTree source, Trees trees, List<Finding> findings) {
+        Audit(CompilationUnitTree source, Trees trees, List<Finding> findings, NumericNames names) {
             this.source = source;
             this.trees = trees;
             this.findings = findings;
+            this.names = names;
             String path = source.getSourceFile().toUri().getPath();
             this.file = path.substring(path.lastIndexOf('/') + 1);
-            this.ui = path.contains("/ui/");
+            this.ui = path.contains("/ham/citybuildersim/ui/") || path.startsWith("/ui/");
         }
 
         @Override public Void visitClass(ClassTree type, Void unused) {
-            if (!ui) for (Tree member : type.getMembers()) {
-                if (member instanceof VariableTree field && field.getInitializer() instanceof LiteralTree l
-                        && epsilonLiteral(l)) epsilonNames.add(field.getName().toString());
+            types.push(type.getSimpleName().toString());
+            scope.push(new HashMap<>());
+            Void result = super.visitClass(type, unused);
+            scope.pop();
+            types.pop();
+            return result;
+        }
+
+        @Override public Void visitMethod(MethodTree method, Void unused) {
+            scope.push(new HashMap<>());
+            Void result = super.visitMethod(method, unused);
+            scope.pop();
+            return result;
+        }
+
+        @Override public Void visitBlock(BlockTree block, Void unused) {
+            scope.push(new HashMap<>());
+            Void result = super.visitBlock(block, unused);
+            scope.pop();
+            return result;
+        }
+
+        @Override public Void visitVariable(VariableTree variable, Void unused) {
+            Void result = super.visitVariable(variable, unused);
+            if (!scope.isEmpty()) {
+                String name = variable.getName().toString();
+                Numeric value = numeric(variable.getInitializer());
+                Dimension named = declaredDimension(name);
+                if (named == Dimension.SCALAR || named == Dimension.NONLOCAL || value.dimension == Dimension.UNKNOWN) {
+                    value = new Numeric(named, value.fixed);
+                }
+                Dimension typed = declaredType(variable.getType());
+                if (typed != Dimension.UNKNOWN) value = new Numeric(typed, value.fixed);
+                if (getCurrentPath().getParentPath().getLeaf() instanceof ClassTree) {
+                    boolean immutable = variable.getModifiers().getFlags().contains(javax.lang.model.element.Modifier.FINAL);
+                    if (immutable && value.fixed != null && value.dimension != Dimension.NONLOCAL) {
+                        value = new Numeric(Dimension.UNKNOWN, value.fixed);
+                    }
+                    if (!immutable) value = new Numeric(value.dimension, null);
+                } else if (value.dimension == Dimension.LOCAL) {
+                    value = new Numeric(Dimension.LOCAL, null);
+                }
+                Tree type = variable.getType();
+                scope.peek().put(name, new Binding(value, type == null ? "" : lastName(type.toString()),
+                        variable.getModifiers().getFlags().contains(javax.lang.model.element.Modifier.FINAL)));
             }
-            return super.visitClass(type, unused);
+            return result;
+        }
+
+        @Override public Void visitAssignment(AssignmentTree assignment, Void unused) {
+            Void result = super.visitAssignment(assignment, unused);
+            if (assignment.getVariable() instanceof IdentifierTree id) reassign(id, numeric(assignment.getExpression()));
+            return result;
+        }
+
+        private void reassign(IdentifierTree id, Numeric value) {
+            String name = id.getName().toString();
+            for (var bindings : scope) {
+                Binding found = bindings.get(name);
+                if (found == null) continue;
+                Dimension prior = found.numeric.dimension;
+                Dimension next = value.dimension;
+                if (prior == Dimension.SCALAR || prior == Dimension.NONLOCAL || prior == Dimension.TEXT
+                        || next == Dimension.UNKNOWN) next = prior;
+                bindings.put(name, new Binding(new Numeric(next, found.immutable ? value.fixed : null),
+                        found.type, found.immutable));
+                break;
+            }
+        }
+
+        private Binding binding(String name) {
+            for (var bindings : scope) {
+                Binding value = bindings.get(name);
+                if (value != null) return value;
+            }
+            return null;
+        }
+
+        private String ownerType(String owner) {
+            Binding value = binding(owner);
+            return value == null || value.type.isEmpty() ? lastName(owner) : value.type;
         }
 
         private void flag(Rule rule, Tree tree, String message) {
@@ -155,6 +260,20 @@ final class MoneyRules {
                     || factory(method, "Ladder.money") && args.size() != 4
                     || factory(method, "MagnitudeSteps.money") && args.size() != 3 && args.size() != 4) {
                 flag(Rule.STEP_OR_FLOOR, call, "construct money steps with an explicit denomination");
+            }
+            if (isMath(call)) {
+                if ((name.equals("max") || name.equals("min")) && args.size() == 2) {
+                    fixedAgainstMoney(call, numeric(args.get(0)), numeric(args.get(1)));
+                }
+                if (name.equals("clamp") && args.size() == 3) {
+                    Numeric value = numeric(args.getFirst());
+                    fixedAgainstMoney(call, value, numeric(args.get(1)));
+                    fixedAgainstMoney(call, value, numeric(args.get(2)));
+                }
+            }
+            if (args.size() == 1 && (isMath(call) && ROUND.contains(name) || fixedRound(call, name))
+                    && numeric(args.getFirst()).dimension == Dimension.LOCAL && !displayPrecision()) {
+                flag(Rule.STEP_OR_FLOOR, call, "round money on a grid derived from the denomination");
             }
             return super.visitMethodInvocation(call, unused);
         }
@@ -234,12 +353,168 @@ final class MoneyRules {
                     || localSign(right) && bareNumber(left))) {
                 flag(Rule.FORMAT, binary, "keep the number and sign together in MoneyText");
             }
-            if (!ui && COMPARISONS.contains(binary.getKind())
-                    && (absoluteEpsilon(left, epsilonNames) || absoluteEpsilon(right, epsilonNames))
-                    && (money(left, true) || money(right, true))) {
-                flag(Rule.TOLERANCE, binary, "scale the cash comparison tolerance to the denomination");
+            if (COMPARISONS.contains(binary.getKind()) || binary.getKind() == Tree.Kind.PLUS || binary.getKind() == Tree.Kind.MINUS) {
+                fixedAgainstMoney(binary, numeric(left), numeric(right));
             }
             return super.visitBinary(binary, unused);
+        }
+
+        @Override public Void visitCompoundAssignment(CompoundAssignmentTree assignment, Void unused) {
+            if (assignment.getKind() == Tree.Kind.PLUS_ASSIGNMENT || assignment.getKind() == Tree.Kind.MINUS_ASSIGNMENT) {
+                fixedAgainstMoney(assignment, numeric(assignment.getVariable()), numeric(assignment.getExpression()));
+            }
+            Void result = super.visitCompoundAssignment(assignment, unused);
+            if (assignment.getVariable() instanceof IdentifierTree id) reassign(id, Numeric.UNKNOWN);
+            return result;
+        }
+
+        private void fixedAgainstMoney(Tree site, Numeric left, Numeric right) {
+            if ((left.dimension == Dimension.LOCAL && right.nonzeroFixed()
+                    || right.dimension == Dimension.LOCAL && left.nonzeroFixed()) && !displayPrecision()) {
+                flag(Rule.TOLERANCE, site, "derive the money threshold or offset from the denomination");
+            }
+        }
+
+        // These are the terminal formatters. Their precision is defined in displayed currency units.
+        private boolean displayPrecision() {
+            return (file.equals("Formats.java") && methodName().equals("priceFigure"))
+                    || file.equals("MoneyText.java") && Set.of("dollars", "quoteAmount", "cashForTrace").contains(methodName());
+        }
+
+        private Dimension declaredDimension(String name) {
+            if (name.equals("scale") && file.equals("Sankey.java") && methodName().equals("thickness")) {
+                return Dimension.DISPLAY_SCALE;
+            }
+            Dimension specific = names.dimension(name);
+            if (specific != Dimension.LOCAL) return specific;
+            // Per-face quotes, price-chart coordinates, growth rates and route costs have no currency dimension.
+            if (name.equals("price") && (file.equals("BondMarket.java") && methodName().equals("submit")
+                    || types.contains("PathChart"))
+                    || name.equals("deposit") && file.equals("BondMarket.java") && types.contains("Demand")
+                    || name.equals("income") && file.equals("HomeLoan.java") && types.contains("Walk")
+                    || name.equals("CALL_PRICE") && file.equals("CallTree.java")
+                    || name.equals("principal") && file.equals("DebtManager.java") && methodName().equals("fairRealCoupon")
+                    || file.equals("LoanPackage.java") && (name.equals("priceFund")
+                       || methodName().equals("cashFlows") && Set.of("balance", "cash", "principal").contains(name))
+                    || name.equals("gain") && (file.equals("Formats.java") && methodName().equals("change")
+                       || file.equals("SchoolingLadder.java"))
+                    || name.equals("cost") && types.contains("Router")
+                    || name.equals("SPHERE_GAIN") && file.equals("EarthTerrain.java")
+                    || name.equals("amount") && file.equals("Deposit.java")
+                    || name.equals("carePaid") && file.equals("HouseholdAccounts.java")
+                    || name.equals("pay") && file.equals("WantedPosts.java")) return Dimension.SCALAR;
+            if (name.equals("PRICE_FLOOR") && file.equals("WorldMarket.java")) return Dimension.NONLOCAL;
+            return specific;
+        }
+
+        private Numeric numeric(ExpressionTree tree) {
+            return switch (tree) {
+                case null -> Numeric.UNKNOWN;
+                case LiteralTree literal -> switch (literal.getValue()) {
+                    case Number n -> new Numeric(Dimension.UNKNOWN, n.doubleValue());
+                    case String ignored -> new Numeric(Dimension.TEXT, null);
+                    case null -> Numeric.UNKNOWN;
+                    default -> Numeric.UNKNOWN;
+                };
+                case IdentifierTree id -> nameValue("", id.getName().toString());
+                case MemberSelectTree field -> nameValue(field.getExpression().toString(), field.getIdentifier().toString());
+                case ParenthesizedTree group -> numeric(group.getExpression());
+                case TypeCastTree cast -> numeric(cast.getExpression());
+                case UnaryTree unary -> numeric(unary.getExpression()).unary(unary.getKind());
+                case BinaryTree binary -> numeric(binary.getLeftOperand()).combine(binary.getKind(), numeric(binary.getRightOperand()));
+                case ConditionalExpressionTree conditional -> numeric(conditional.getTrueExpression()).merge(numeric(conditional.getFalseExpression()));
+                case ArrayAccessTree access -> numeric(access.getExpression());
+                case MethodInvocationTree call -> numericCall(call);
+                default -> Numeric.UNKNOWN;
+            };
+        }
+
+        private Numeric nameValue(String owner, String name) {
+            Binding value = owner.isEmpty() ? binding(name) : null;
+            if (value != null) return value.numeric;
+            Dimension dimension = declaredDimension(name);
+            Double fixed = names.constant(ownerType(owner), name, types);
+            if (fixed != null) return new Numeric(dimension == Dimension.NONLOCAL ? dimension : Dimension.UNKNOWN, fixed);
+            if (!owner.isEmpty()) {
+                Dimension known = names.fieldType(ownerType(owner), name);
+                if (known != Dimension.UNKNOWN) dimension = known;
+                if (names.dimension(lastName(owner)) == Dimension.NONLOCAL && dimension == Dimension.LOCAL) {
+                    dimension = Dimension.NONLOCAL;
+                }
+            }
+            return new Numeric(dimension, null);
+        }
+
+        private Numeric numericCall(MethodInvocationTree call) {
+            String name = callName(call);
+            String owner = call.getMethodSelect() instanceof MemberSelectTree select ? select.getExpression().toString() : "";
+            var args = call.getArguments();
+            if (isMath(call)) {
+                if (args.size() == 1 && (Set.of("abs", "ulp", "nextUp", "nextDown", "round", "rint", "floor", "ceil").contains(name))) {
+                    Numeric value = numeric(args.getFirst());
+                    Double fixed = value.fixed;
+                    if (fixed != null) {
+                        fixed = switch (name) {
+                            case "abs" -> Math.abs(fixed);
+                            case "ulp" -> Math.ulp(fixed);
+                            case "nextUp" -> Math.nextUp(fixed);
+                            case "nextDown" -> Math.nextDown(fixed);
+                            case "round" -> (double) Math.round(fixed);
+                            case "rint" -> Math.rint(fixed);
+                            case "floor" -> Math.floor(fixed);
+                            case "ceil" -> Math.ceil(fixed);
+                            default -> fixed;
+                        };
+                    }
+                    return new Numeric(value.dimension, fixed);
+                }
+                if (args.size() == 2 && (name.equals("max") || name.equals("min"))) {
+                    Numeric a = numeric(args.get(0)), b = numeric(args.get(1));
+                    Double fixed = a.fixed == null || b.fixed == null ? null
+                            : name.equals("min") ? Math.min(a.fixed, b.fixed) : Math.max(a.fixed, b.fixed);
+                    return new Numeric(a.merge(b).dimension, fixed);
+                }
+                return Numeric.UNKNOWN;
+            }
+            if (name.equals("getUnit") && (owner.isEmpty() || ownerType(owner).equals("Denomination")
+                    || owner.toLowerCase(Locale.ROOT).contains("denom"))) {
+                return new Numeric(Dimension.UNIT, null);
+            }
+            if (isUnitConversion(call.getMethodSelect().toString())) return new Numeric(Dimension.LOCAL, null);
+            if (args.size() == 1 && fixedRound(call, name)) return numeric(args.getFirst());
+            Dimension known = names.methodType(ownerType(owner), name, types);
+            if (known != Dimension.UNKNOWN) return new Numeric(known, null);
+            if (name.equals("amount")) return Numeric.UNKNOWN; // Goods bands also have amount().
+            if ((name.equals("thisMonth") || name.equals("lastMonth")) && args.size() == 1
+                    && (ownerType(owner).equals("Bank") || owner.equals("bank") || owner.endsWith(".getBank()")
+                       || args.getFirst().toString().startsWith("Bank.Line."))) {
+                return new Numeric(Dimension.LOCAL, null);
+            }
+            if (name.equals("stickyPrice") && owner.equals("Retail") && args.size() == 4) {
+                return numeric(args.get(0)).merge(numeric(args.get(1)));
+            }
+            if (names.dimension(lastName(owner)) == Dimension.NONLOCAL) return new Numeric(Dimension.NONLOCAL, null);
+            if (name.equals("priceAt") && file.equals("Auction.java") || name.equals("price") && file.equals("CallTree.java")
+                    || RELATIVE_RESULTS.contains(name)) {
+                return new Numeric(Dimension.SCALAR, null);
+            }
+            if (name.equals("issueCostIn") && args.size() == 2) return new Numeric(Dimension.NONLOCAL, null);
+            if (name.equals("getPricedOut") || name.equals("paidTotal") || name.equals("amountPerSite")) {
+                return new Numeric(Dimension.SCALAR, null);
+            }
+            if (Set.of("m0", "m1", "m2").contains(name)) return new Numeric(Dimension.LOCAL, null);
+            return new Numeric(declaredDimension(name), null);
+        }
+
+        private boolean fixedRound(MethodInvocationTree call, String name) {
+            if (!FIXED_ROUND.contains(name)) return false;
+            if (call.getMethodSelect() instanceof IdentifierTree) return true;
+            if (call.getMethodSelect() instanceof MemberSelectTree select) {
+                String owner = select.getExpression().toString();
+                return names.methodType(ownerType(owner), name, types) != Dimension.TEXT
+                        && (name.startsWith("round") || owner.equals("this") || owner.equals("Game"));
+            }
+            return false;
         }
 
         @Override public Void visitIdentifier(IdentifierTree id, Void unused) {
@@ -308,10 +583,6 @@ final class MoneyRules {
     }
 
     private static boolean money(ExpressionTree tree) {
-        return money(tree, false);
-    }
-
-    private static boolean money(ExpressionTree tree, boolean comparison) {
         return any(tree, e -> {
             String id = switch (e) {
                 case IdentifierTree name -> name.getName().toString();
@@ -319,8 +590,6 @@ final class MoneyRules {
                 case MethodInvocationTree call -> lastName(call.getMethodSelect().toString());
                 default -> "";
             };
-            // An unspecified amount() is also used for the tonnes in a goods band.
-            if (comparison && e instanceof MethodInvocationTree && id.equals("amount")) return false;
             String words = words(id);
             return MONEY.matcher(words).find() && !OTHER.matcher(words).find();
         });
@@ -418,35 +687,192 @@ final class MoneyRules {
                 && LOCAL_FORMATS.contains(lastName(call.getMethodSelect().toString()));
     }
 
-    private static boolean epsilonLiteral(LiteralTree l) {
-        return l.getValue() instanceof Number n && n.doubleValue() == 1e-9;
-    }
-
     private static boolean positiveLiteral(ExpressionTree tree) {
         if (tree instanceof ParenthesizedTree p) return positiveLiteral(p.getExpression());
         return tree instanceof LiteralTree l && l.getValue() instanceof Number n && n.doubleValue() > 0;
     }
 
-    private static boolean fixedFloor(ExpressionTree scale) {
-        if (scale instanceof ParenthesizedTree p) return fixedFloor(p.getExpression());
-        return scale instanceof MethodInvocationTree call && call.getMethodSelect().toString().equals("Math.max")
-                && call.getArguments().stream().anyMatch(MoneyRules::positiveLiteral);
+    private static String callName(MethodInvocationTree call) {
+        return call.getMethodSelect() instanceof MemberSelectTree select ? select.getIdentifier().toString()
+                : call.getMethodSelect().toString();
     }
 
-    private static boolean absoluteEpsilon(ExpressionTree tree, Set<String> constants) {
+    private static boolean isMath(MethodInvocationTree call) {
+        return call.getMethodSelect() instanceof MemberSelectTree select
+                && select.getExpression() instanceof IdentifierTree id
+                && (id.getName().contentEquals("Math") || id.getName().contentEquals("StrictMath"));
+    }
+
+    private static Dimension declaredType(Tree tree) {
         return switch (tree) {
-            case LiteralTree l -> epsilonLiteral(l);
-            case IdentifierTree name -> constants.contains(name.getName().toString());
-            case ParenthesizedTree p -> absoluteEpsilon(p.getExpression(), constants);
-            case UnaryTree u -> absoluteEpsilon(u.getExpression(), constants);
-            case MethodInvocationTree call when call.getMethodSelect().toString().matches("Math\\.(?:min|max|abs)") ->
-                    call.getArguments().stream().anyMatch(e -> absoluteEpsilon(e, constants));
-            case BinaryTree b when b.getKind() == Tree.Kind.PLUS || b.getKind() == Tree.Kind.MINUS ->
-                    absoluteEpsilon(b.getLeftOperand(), constants) || absoluteEpsilon(b.getRightOperand(), constants);
-            case BinaryTree b when b.getKind() == Tree.Kind.MULTIPLY ->
-                    fixedFloor(b.getLeftOperand()) && absoluteEpsilon(b.getRightOperand(), constants)
-                    || fixedFloor(b.getRightOperand()) && absoluteEpsilon(b.getLeftOperand(), constants);
-            default -> false;
+            case null -> Dimension.UNKNOWN;
+            case PrimitiveTypeTree primitive -> switch (primitive.getPrimitiveTypeKind()) {
+                case INT, LONG, SHORT, BYTE, BOOLEAN, CHAR -> Dimension.SCALAR;
+                default -> Dimension.UNKNOWN;
+            };
+            case ArrayTypeTree array -> declaredType(array.getType());
+            case IdentifierTree id when id.getName().contentEquals("String") -> Dimension.TEXT;
+            default -> Dimension.UNKNOWN;
+        };
+    }
+
+    private enum Dimension { UNKNOWN, SCALAR, LOCAL, NONLOCAL, UNIT, TEXT, DISPLAY_SCALE }
+    private record Binding(Numeric numeric, String type, boolean immutable) { }
+
+    private record Numeric(Dimension dimension, Double fixed) {
+        static final Numeric UNKNOWN = new Numeric(Dimension.UNKNOWN, null);
+
+        boolean nonzeroFixed() {
+            return dimension != Dimension.NONLOCAL && fixed != null && fixed != 0 && Double.isFinite(fixed);
+        }
+
+        Numeric unary(Tree.Kind operation) {
+            Double number = fixed;
+            if (fixed != null && operation == Tree.Kind.UNARY_MINUS) number = -fixed;
+            return new Numeric(dimension, number);
+        }
+
+        Numeric merge(Numeric other) {
+            Dimension combined = dimension == Dimension.UNKNOWN ? other.dimension
+                    : other.dimension == Dimension.UNKNOWN || dimension == other.dimension ? dimension : Dimension.UNKNOWN;
+            return new Numeric(combined, null);
+        }
+
+        Numeric combine(Tree.Kind operation, Numeric other) {
+            Dimension combined = switch (operation) {
+                case PLUS, MINUS -> dimension == Dimension.TEXT || other.dimension == Dimension.TEXT
+                        ? Dimension.TEXT : merge(other).dimension;
+                case MULTIPLY -> {
+                    if (dimension == Dimension.DISPLAY_SCALE || other.dimension == Dimension.DISPLAY_SCALE) yield Dimension.SCALAR;
+                    if (dimension == Dimension.UNIT && other.dimension == Dimension.LOCAL
+                            || dimension == Dimension.LOCAL && other.dimension == Dimension.UNIT) yield Dimension.NONLOCAL;
+                    if (dimension == Dimension.LOCAL && other.dimension == Dimension.LOCAL) yield Dimension.UNKNOWN;
+                    if (dimension == Dimension.LOCAL || other.dimension == Dimension.LOCAL) yield Dimension.LOCAL;
+                    if (dimension == Dimension.NONLOCAL || other.dimension == Dimension.NONLOCAL) yield Dimension.NONLOCAL;
+                    yield merge(other).dimension;
+                }
+                case DIVIDE -> {
+                    if (other.dimension == Dimension.LOCAL || other.dimension == Dimension.NONLOCAL) yield Dimension.SCALAR;
+                    if (other.dimension == Dimension.UNIT && (dimension == Dimension.NONLOCAL || fixed != null)) yield Dimension.LOCAL;
+                    if (other.fixed != null) yield dimension;
+                    if (dimension == Dimension.TEXT) yield Dimension.TEXT;
+                    yield Dimension.SCALAR;
+                }
+                default -> Dimension.UNKNOWN;
+            };
+            Double number = fixed == null || other.fixed == null ? null : constantOperation(operation, fixed, other.fixed);
+            return new Numeric(combined, number);
+        }
+    }
+
+    /** Names and simple numeric constants from the parsed declarations. No attribution or class loading. */
+    private static final class NumericNames {
+        private final Map<String, Dimension> dimensions = new HashMap<>();
+        private final Map<String, Map<String, VariableTree>> constants = new HashMap<>();
+        private final Map<String, Map<String, Dimension>> fields = new HashMap<>();
+        private final Map<String, Map<String, Dimension>> methods = new HashMap<>();
+        private final Map<String, Dimension> commonReturns = new HashMap<>();
+
+        Dimension dimension(String name) {
+            return dimensions.computeIfAbsent(name, key -> {
+                if (Set.of("moneyUnit", "denomUnit", "denominationUnit").contains(key)) return Dimension.UNIT;
+                if (key.equals("id") || key.equals("length") || key.equals("len") || key.equals("paidTotal")) return Dimension.SCALAR;
+                if (NATIVE_MONEY.contains(key)) return Dimension.LOCAL;
+                String words = words(key);
+                if (DIMENSIONLESS.matcher(words).find() || words.matches(".*\\b(?:price|carried) [xy]\\b")) return Dimension.SCALAR;
+                if (FOREIGN.matcher(words).find()) return Dimension.NONLOCAL;
+                if (LOCAL.matcher(words).find() || VALUE.matcher(words).find()) return Dimension.LOCAL;
+                return Dimension.UNKNOWN;
+            });
+        }
+
+        void index(ClassTree type) {
+            String name = type.getSimpleName().toString();
+            var fixedFields = new HashMap<String, VariableTree>();
+            var fieldTypes = new HashMap<String, Dimension>();
+            var methodTypes = new HashMap<String, Dimension>();
+            for (Tree member : type.getMembers()) {
+                if (member instanceof ClassTree nested) index(nested);
+                if (member instanceof VariableTree var) {
+                    String field = var.getName().toString();
+                    if (var.getModifiers().getFlags().contains(javax.lang.model.element.Modifier.FINAL)
+                            && var.getInitializer() != null) fixedFields.put(field, var);
+                    fieldTypes.put(field, declaredType(var.getType()));
+                }
+                if (member instanceof MethodTree method) {
+                    String called = method.getName().toString();
+                    Dimension value = declaredType(method.getReturnType());
+                    methodTypes.merge(called, value, NumericNames::sameType);
+                    commonReturns.merge(called, value, NumericNames::sameType);
+                }
+            }
+            if (!fixedFields.isEmpty()) constants.putIfAbsent(name, fixedFields);
+            if (!fieldTypes.isEmpty()) fields.putIfAbsent(name, fieldTypes);
+            if (!methodTypes.isEmpty()) methods.putIfAbsent(name, methodTypes);
+        }
+
+        private static Dimension sameType(Dimension left, Dimension right) {
+            return left == right ? left : Dimension.UNKNOWN;
+        }
+
+        Dimension fieldType(String owner, String name) {
+            return fields.getOrDefault(owner, Map.of()).getOrDefault(name, Dimension.UNKNOWN);
+        }
+
+        Dimension methodType(String owner, String name, Deque<String> types) {
+            if (owner.isEmpty() || owner.equals("this")) {
+                for (String type : types) {
+                    var members = methods.getOrDefault(type, Map.of());
+                    if (members.containsKey(name)) return members.get(name);
+                }
+            }
+            return methods.getOrDefault(owner, Map.of()).getOrDefault(name,
+                    fields.getOrDefault(owner, Map.of()).getOrDefault(name, commonReturns.getOrDefault(name, Dimension.UNKNOWN)));
+        }
+
+        Double constant(String owner, String name, Deque<String> types) {
+            if (!owner.isEmpty() && !owner.equals("this")) return constant(lastName(owner), name, 0);
+            for (String type : types) {
+                Double result = constant(type, name, 0);
+                if (result != null) return result;
+            }
+            return null;
+        }
+
+        private Double constant(String type, String name, int depth) {
+            var field = constants.getOrDefault(type, Map.of()).get(name);
+            return field == null || depth > 8 ? null : constantExpression(type, field.getInitializer(), depth + 1);
+        }
+
+        private Double constantExpression(String type, ExpressionTree tree, int depth) {
+            return switch (tree) {
+                case LiteralTree l when l.getValue() instanceof Number n -> n.doubleValue();
+                case IdentifierTree id -> constant(type, id.getName().toString(), depth);
+                case MemberSelectTree field -> constant(lastName(field.getExpression().toString()), field.getIdentifier().toString(), depth);
+                case ParenthesizedTree p -> constantExpression(type, p.getExpression(), depth);
+                case TypeCastTree c -> constantExpression(type, c.getExpression(), depth);
+                case UnaryTree u -> {
+                    Double child = constantExpression(type, u.getExpression(), depth);
+                    yield child == null || u.getKind() != Tree.Kind.UNARY_MINUS ? child : Double.valueOf(-child);
+                }
+                case BinaryTree b -> {
+                    Double left = constantExpression(type, b.getLeftOperand(), depth);
+                    Double right = constantExpression(type, b.getRightOperand(), depth);
+                    yield left == null || right == null ? null : constantOperation(b.getKind(), left, right);
+                }
+                default -> null;
+            };
+        }
+    }
+
+    private static Double constantOperation(Tree.Kind operation, double left, double right) {
+        return switch (operation) {
+            case PLUS -> left + right;
+            case MINUS -> left - right;
+            case MULTIPLY -> left * right;
+            case DIVIDE -> left / right;
+            case REMAINDER -> left % right;
+            default -> null;
         };
     }
 }

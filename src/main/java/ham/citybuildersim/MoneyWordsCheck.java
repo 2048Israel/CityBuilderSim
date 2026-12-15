@@ -315,7 +315,10 @@ public class MoneyWordsCheck {
         sourceMutation(MoneyRules.Rule.FORMAT, true, "String draw(double cost) { return Currency.writing().write(String.format(\"%.0f\", cost)); }");
         sourceMutation(MoneyRules.Rule.FORMAT, true, "String draw(double invoice) { return String.format(\"%,.0f\", toDollars(invoice)); }");
         sourceMutation(MoneyRules.Rule.FORMAT, true, "String draw(double cash) { return \"$\" + cash; }");
-        sourceMutation(MoneyRules.Rule.FORMAT, true, "String draw(double invoice) { return Money.money(Math.round(invoice)); }");
+        var preRounded = MoneyRules.mutation("String draw(double invoice) { return Money.money(Math.round(invoice)); }", true);
+        check("formatting and rounding rules both reject an invoice rounded before display",
+                preRounded.stream().anyMatch(f -> f.rule() == MoneyRules.Rule.FORMAT)
+                && preRounded.stream().anyMatch(f -> f.rule() == MoneyRules.Rule.STEP_OR_FLOOR), preRounded.toString());
         sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "Object grid() { return Ladder.of(0, 100, 10); }");
         sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "Object grid(double cash) { return new javafx.scene.control.Slider(0, 1000, cash); }");
         sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "Object grid(double cash) { return Ladder.dimensionless(0, cash, 1); }");
@@ -330,6 +333,36 @@ public class MoneyWordsCheck {
                 static final double SHORTFALL_DUST = 1e-9;
                 boolean funds(double shortfall, double invoice) { return shortfall > SHORTFALL_DUST * Math.max(1, invoice); }
                 """);
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, false,
+                "double domesticProceeds(double proceeds) { return cents(proceeds); }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false,
+                "double budget(Game game) { return Math.max(1, CityNeeds.taxRaised(game)); }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, true,
+                "boolean nothing(double dollars) { return Math.abs(dollars) < .5; }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false, """
+                static class Cutoff { static final double PENNY = .01 / 2; }
+                boolean worthKeeping(Home home) {
+                    double x = home.getCapitalGains();
+                    return x >= Cutoff.PENNY;
+                }
+                """);
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false,
+                "double pay(double rent) { double extra = .25; return rent + extra; }");
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, false, """
+                double settle(Shop shop) {
+                    final double ticks = 100;
+                    double x = shop.sales();
+                    return Math.round(x * ticks) / ticks;
+                }
+                """);
+        sourceMutation(MoneyRules.Rule.TOLERANCE, true,
+                "double low(Home home) { return Math.clamp(home.housingCost(), 0, 5); }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false,
+                "boolean paid(double pay) { final double dust; dust = .2; return pay > dust; }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false,
+                "boolean due(Bank bank) { return bank.thisMonth(Bank.Line.PAPER_GAINS) > .05; }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, true,
+                "boolean paid(double amount) { return Math.abs(amount) < .005; }");
         check("the source rules allow money formatting, foreign figures, ratios, and typed steps",
                 MoneyRules.mutation("""
                         String local(double cash) { return MoneyText.write(MoneyText.input(cash)); }
@@ -339,16 +372,27 @@ public class MoneyWordsCheck {
                         Object count(long parcels) { return MagnitudeSteps.count(parcels); }
                         Object steps(double cash, Denomination unit) { return MagnitudeSteps.money(cash, 1000, unit); }
                         """, true).isEmpty());
-        check("the source rules allow scaled floors and relative cash tolerances",
-                MoneyRules.mutation("""
-                        static final double MINIMUM_ISSUE_FLOOR = 50;
-                        double floor(Denomination unit) { return unit.money(MINIMUM_ISSUE_FLOOR); }
-                        boolean paid(double cash, double face) { return cash >= face * (1 - 1e-9); }
-                        boolean funds(double shortfall, double invoice, Denomination unit) {
-                            return shortfall > 1e-9 * Math.max(unit.money(1), invoice);
-                        }
-                        boolean tonnes(Band b, double want) { return Math.abs(b.amount() - want) <= 1e-9 * Math.max(1, want); }
-                        """, false).isEmpty());
+        var allowed = MoneyRules.mutation("""
+                static final double MINIMUM_ISSUE_FLOOR = 50;
+                double floor(Denomination unit) { return unit.money(MINIMUM_ISSUE_FLOOR); }
+                boolean paid(double cash, double face) { return cash >= face * (1 - 1e-9); }
+                boolean funds(double shortfall, double invoice, Denomination unit) {
+                    return shortfall > 1e-9 * Math.max(unit.money(1), invoice);
+                }
+                boolean fraction(double cash, double revenue) { return cash / revenue < .5; }
+                boolean foreign(double worldPrice) { return worldPrice < .5; }
+                boolean shares(double salesShare) { return salesShare < .5; }
+                boolean count(int deposits) { return deposits < 2; }
+                double round(double proceeds, Denomination denomination) {
+                    double step = denomination.money(.5);
+                    return Math.round(proceeds / step) * step;
+                }
+                double rebased(double proceeds, Denomination denomination) {
+                    return denomination.money(cents(proceeds * denomination.getUnit()));
+                }
+                boolean tonnes(Band b, double want) { return Math.abs(b.amount() - want) <= 1e-9 * Math.max(1, want); }
+                """, false);
+        check("the source rules allow scaled floors and relative cash tolerances", allowed.isEmpty(), allowed.toString());
     }
 
     private static void sourceMutation(MoneyRules.Rule rule, boolean ui, String member) throws java.io.IOException {
