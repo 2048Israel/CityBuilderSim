@@ -1,0 +1,153 @@
+# TXS2 — Policy > Taxes
+
+Jerus approved desk-chat’s second drawing on 14 December. This is the display
+part of [TXS2](TXS2.md). The All three fix shipped with WGB1 in 0.9.340.
+
+## What I found on main
+
+I used `PolicyPagesCheck.found(MONTHS)` in a scratch city on `da2501283`.
+It asks for month 14, then plays until the price index has a rate or the
+fixture reaches month 60. Both sets of pictures are 1 November 1903, month
+47, with 1,176 people. I used the same city, window sizes, panel and Profit
+button on both runs. No player save was opened.
+
+* The four city sliders check failed on main. The panel had **0 of 4**.
+  Its one slider controlled farmland. Opening Profit added one city slider
+  in the dock. You had to open another row to set an individual rate. The
+  breadcrumb and title repeated Taxes, the tabs took two lines, and the
+  refund button had two arrows. On TXS2 the same check counts **4 of 4**.
+  Opening Profit draws six sliders in the dock, Everyone and five sectors.
+  The bank follows Retail.
+* At 960 × 540 the game's main pane needed 1384.8 × 578.4 logical pixels on
+  this display. Centring it put the panel's left edge at −136 and the bottom
+  at 559.2. The row checks alone passed because the rows fit their parent.
+  The new check measures the sheet and the dock against the scene too.
+* Last month's taxes were $44.4k, 18.3% of annual GDP at that pace. The
+  monthly budget balance was +$81.1k and payroll deductions were 15.00%.
+  Profit brought in $12.6k, Sales $14.3k net, Wage $11.6k and Property
+  $5,851. Four sectors received $3,165 in refunds, led by Restaurants
+  (−$1,797) and Real Estate (−$1,072). Twenty sectors paid no profit tax.
+  Those are the city's figures, independent of the examples in the drawing.
+* I also repeated the original presses. Starting at 15.00% on all three,
+  raising Sales to 15.75% and pressing + on All three gave Profit 15.25%,
+  Sales 16.00% and Wage 15.25%, with three separate tray entries **on both
+  builds**. WGB1 already fixed the fault. Its checks for both directions,
+  keeping the gaps and stopping all three at either end still apply.
+
+## Where things went
+
+| On the old page | On this page |
+| --- | --- |
+| The title, five area buttons and the tax help | The breadcrumb gives the title. The five text tabs share one row with the information button. It explains the city rates, net revenue, shares and annual assessment. |
+| THE TAKE, THE BUDGET and OFF A PAYSLIP | Monthly tax revenue with its share of GDP, monthly budget balance after spending, and payroll deductions. The last figure still lists pension, EI and health premiums when set, or says there are none. |
+| Each tax's revenue and percentage of the total | Beside its name, including negative shares and net sales tax. Property says the rate is annual. Its estimate gives the current monthly rate to four decimal places. |
+| The sales refund warning | The Sales row gives the total and number of sectors in amber. Select the name for the largest refunds and the remaining count. By sector shows paid, refunded and net. Open Refunds for every signed amount, credit, tax due and comparison bar. The note explains why credits may exceed tax due. |
+| Sectors paying no profit tax | Inside Profit below the list, including whether all reported no profit. The paid nothing line opens the individual zero payments and their controls. |
+| The three rates together | All three comes first. Its two buttons step the rates. Selecting its name opens One rate for all three with the three readings, common slider, effect on each tax and effect on the budget. It says when the common slider starts at Profit. |
+| The four city rates and Who pays | Each row has the Policy dial and an explicit By sector or By pay band button. The selected row stays highlighted. The dock has four tabs, Everyone, payments, refunds, net, counts, and the payers with their amounts, rates and bars. The bank shows the linked rate and explains the month's delay. |
+| Tax bases, rates and estimates | Select a name or amount for the taxable profit, taxable sales, payroll or assessment, step and range, rate difference, information buttons, monthly effects, budget, deltas and bars. These follow the thumb. Profit and Retail retain the bank estimate. The notes cover losses, credits, payroll, property steps and exemptions, land prices, limits, behaviour and the approximation when sales rates change in different proportions. |
+| Fuel duty, port dues, capital gains and farmland | One line opens the rates, litres and fuel receipts, cargo tonnes and port receipts or no cargo, and the taxable share of gains and default indication. Each of the three links still opens its full page. Farmland shows current relief, the dial, land value or no cultivation, assessed value, Agriculture's monthly tax, tax forgone, budget and the caveat about future farming. |
+| Staged changes | The previous rate appears struck through above the new one. The tray names the taxes as on the rows. Individual changes, earlier entries, removal, budget comparison, Apply and Discard use the existing tray. |
+
+## Decisions
+
+* ★ Keep the individual rate visible. Select a name or amount for the
+  estimate, use the labelled button for the breakdown. This keeps the
+  navigation Jerus asked for in TXS1 and prevents a dial press from opening
+  another page. Hairlines separate rows. No second header, tax icons or
+  nested cards.
+* ★ Use `Ladder.inline` with the same step, slider, reading, drag and release
+  code as the other Policy controls. Only the layout changes. Its range
+  moves to the details. The tick is zero on the individual difference scale
+  and follows the staged city rate. Reset stages zero through the usual
+  lever. With no difference there is nothing to reset. The bank has no
+  independent lever. I kept the tax and payer keys and the existing calls
+  to propose, stage, unstage and apply. The staged entries survive folding
+  the list, switching tax, closing the dock and going Wide.
+* ★ Use one line in the 560 panel. In the 392 dock the name, amount and
+  comparison bar go above the dial so the whole name and Reset have room.
+  Refund and zero rows stay grouped until opened. Their controls and the
+  farmland lever remain registered while folded.
+* ★ Add `Frame.fitWindowWhileShown` beside the existing methods. Only Taxes
+  opts in. When the game's minimum size exceeds the window, fit its main
+  pane as one unit so the panel, dock, chrome and pointer coordinates agree.
+  This makes the type smaller at the stage minimum. At 1536 × 864 the
+  scale is 1. Leaving Taxes releases the bindings and restores the normal
+  sizing. No change to Pieces or to the game's stage minimum.
+
+## Checks
+
+* On `da2501283`, the scratch control and pictures above were taken before
+  the redraw. The final source is `335d30de9`, with generated maps at
+  `eede23649`. The scratch control is in `target/mainPics.txt`, with
+  readings in `target/before.txt` and `target/after.txt`.
+* `./batch-check.sh --fast` passed. Maps regenerated. Stale reported zero
+  firm findings and 262 soft. The separate `PolicyCheck PolicyOpenCheck`
+  run passed both on the box in 6 seconds.
+* `./batch-check.sh --pick` on the box returned 3, known red only. The
+  pick named 35 of 324. The runner matched 38 with its name filters and
+  took 1,349 seconds. No new reds. Standard soft timing applied, including
+  the time-only KeptTimingCheck skip and MapCheck's timing exclusions.
+  Logs are in `target/final-pick.txt` and `target/pick-suite.txt`.
+* PolicyPagesCheck passed 1,459 assertions in 346.4 seconds, including 234
+  on Taxes, 184 on docking and 51 on the tray. PolicyPreviewCheck passed
+  279 in 28.3 seconds. I replaced the old icon, card and refund banner
+  expectations with checks of the drawn controls, their readings and
+  placement. The same towns, rates, ceilings and accounting identities
+  apply. The dock pass now reuses the last Sales drawing for the edge
+  and breadcrumb checks and covers 960 × 540, 1536 × 864 and 1920 × 1080.
+  The first run exposed a tick losing its unmanaged state on reuse and a
+  selection mark surviving a change of row. The tick now goes through
+  Kept.give and every row writes its selection on each draw.
+* KeptCheck's tax redraws, held dials and pixel comparisons passed. A
+  payer's dial now exists from the start. The insertion test opens the
+  first payer's estimate ahead of the held dial across the same month.
+  Opening All three inserts a new slider ahead of the held Property dial
+  without an extra month. Schools still inserts a dial across a month.
+  The sole failure was Services > Health > General care, 25 of 26 parts
+  retained, Row after the top. All three diagnostic lines match WGB1's
+  `docs/notes/gate.txt` lines 33–35. Main already names CKP1 in
+  `docs/notes/known-reds.txt` line 68. The benchmark uses the same key for
+  outbreak news and running costs. No new exception or queue row.
+* I also staged Construction at 17.50% with its estimate, the Sales
+  estimate and the tray open. The scene bounds check passed at both
+  requested sizes plus 1170 × 700 and 1536 × 540. In that extra probe
+  the generic overlap scan counted text outside the scroll viewport as
+  overlapping the tray. The screenshot shows it clipped at the viewport,
+  with the tray clear. MoneyBench.over compares full bounds. I left
+  that check intact. Returning to the hub released the fit and reopening
+  Taxes with the other taxes expanded fit again.
+* The default simulation trace is unchanged by construction. No file
+  the month runs changed. The runtime diff is confined to ui/PolicyScreen,
+  ui/Ladder and ui/Frame. There is no rule, persistence, data or format
+  change. LongPlaytest passed in 376.8 seconds with every month audited
+  and every reload matched. The pick does not produce paired trace hashes.
+  I did not run an 80-city ensemble. The pick is smaller than ALL and no
+  publisher code changed, so there is no dry run or kept gate directory.
+
+## Pictures
+
+The local folder is `C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\cl-TXS2\target\TXS2-pictures`.
+Compare the `before-` and `after-` PNGs with each of these endings.
+
+* `1536x864-closed.png` and `1536x864-profit.png`
+* `960x540-closed.png` and `960x540-profit.png`
+* `960x540-staged.png` shows the three rates after the steps.
+  `detail.png` shows the Construction example and Reset.
+
+The first rendering went to desk-chat before the stage fit correction.
+The final pictures use the corrected fit. Neither the pictures nor the
+source drawing is part of the branch.
+
+## For the manual
+
+Go to Policy > Taxes. Use −, the slider or + to change a city rate.
+All three moves profit, sales and wage tax by one step and keeps their
+differences. It stops when any of them reaches the limit in that direction.
+Select All three to give them a single rate.
+
+Choose By sector or By pay band for individual rates. Everyone sets the city
+rate. The tick on each slider marks that rate. Reset makes the individual
+rate follow it again. Select a name or figure for the estimate and its
+assumptions. Open Refunds or paid nothing to see those payers. Review the
+changes and the monthly budget in the tray, then apply or discard them.
