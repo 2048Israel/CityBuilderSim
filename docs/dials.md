@@ -1,10 +1,10 @@
 # The dials
 
-Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-15 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**9,338 constants in 848 files.**
+**9,434 constants in 851 files.**
 
-## model (3669 constants)
+## model (3704 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -1802,25 +1802,55 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 40 | `FirstHour.PLAY` | `"Press play(Space) to run the months."` | The clock's step: the city founded paused, nothing runs until play. |
-| 43 | `FirstHour.PLAY_MORE` | `"At 1× a month takes five seconds; the arrows beside it change the speed."` | ...and the tour's last stop says how fast, past the shared line. |
-| 44 | `FirstHour.TOUR_SPEED` | `"Use the speed arrows to choose 5× for about one month a second."` |  |
-| 45 | `FirstHour.TOUR_PLAY` | `"Click Done, then press Space to start the city." + TOUR_SPEED` |  |
-| 48 | `FirstHour.BUILD` | `"Build is where the city orders its works: power, water, roads, care, schools and polic...` | Where the city builds: the five categories the city builds (BuildAdvice.Category.cityBuilds()), and how an order finds its ground. |
-| 52 | `FirstHour.AUTO` | `"Automatic building orders those works for you as the city grows." + "Investors build t...` | Automatic building, and the investors (Build's THE MARKET BUILDS THESE: the categories the city does not build). |
-| 56 | `FirstHour.DEBT` | `"Borrow issues the city's bonds: cash now for what it builds, repaid with interest."` | Where the city borrows: the console's Borrow, the Finances tab's Borrow page. |
-| 57 | `FirstHour.TRY_BORROW` | `"If a project needs funding, open Borrow to see what it would cost."` |  |
-| 60 | `FirstHour.POLICIES` | `"Policy holds every number the city sets: taxes, the wage floor, the rate and the promi...` | Where the policies are, briefly: PolicyScreen's dials. |
-| 68 | `FirstHour.QUIET` | `"No warning is up.History shows how the city's year went."` | The row empty, the clock running: the step is the city's year, where History draws it. |
-| 71 | `FirstHour.OFFERED` | `true` | Whether a city founded in a player's window is offered the tutorial: the one switch (LN1's way); a bench's window never is. |
-| 74 | `FirstHour.OFFER` | `"New to " + GameVersion.NAME + "? A short tutorial shows where things are."` | The offer, when a city is founded: its words. |
-| 77 | `FirstHour.TAKE` | `"Tutorial", SKIP = "Skip"` | The offer's two buttons. |
-| 80 | `FirstHour.NEXT` | `"Next", SKIP_TOUR = "Skip tour", DONE = "Done"` | A stop's two buttons, and the last stop's. |
-| 83 | `FirstHour.MENU` | `"Tutorial"` | The menu's button that opens the tour again, in a city. |
-| 86 | `FirstHour.DEFAULTS` | `"Use the defaults(change later in Policy> Promises)"` | The opening policies' one button on a first city: the city as founded, nothing staged, with where the promises are set later. |
-| 94 | `FirstHour.RAIL` | `List.of(new RailLine("build", "This is where the city orders its works, and where the a...` | The rail in its order, a line each. |
-| 124 | `FirstHour.BUILD_CONTROL` | `"tour-build-categories", AUTO_CONTROL = "tour-build-auto", DEBT_CONTROL = "tour-console...` | The control ids the interface sets, beside the rail's: Build's Overview categories, its automatic building, the console's Borrow, the clock's play. |
-| 205 | `FirstHour.POLICY_KINDS` | `Set.of(DecisionLog.TAX, DecisionLog.PROMISE)` | The decisions that stand for Policy seen: the taxes, and the promises with the wage floor and the standing subsidies (DecisionLog's kinds). |
+| 52 | `FirstHour.PLAY` | `"Press play(Space) to run the months."` | The clock's step: the city founded paused, nothing runs until play. |
+| 55 | `FirstHour.BUILD` | `"Open Build: order what the town needs, or turn on automatic building(recommended)."` | Where the city builds, and automatic building recommended (Jerus, TOUR2: "say that recommend turning it on"). |
+| 58 | `FirstHour.TRY_BORROW` | `"If a project needs funding, open Borrow to see what it would cost."` | Where the city borrows: the console's Borrow, the Finances tab's Borrow page. |
+| 64 | `FirstHour.POLICIES` | `"Policy sets the taxes, the lowest wage, the lending rules and the promises.The default...` | Where the policies are: Policy's areas (PolicyScreen.AREAS: Taxes, Wages, Credit, Promises, Research). |
+| 71 | `FirstHour.QUIET` | `"No warning is up.History shows how the city's year went."` | The row empty, the clock running: the step is the city's year, where History draws it. |
+| 76 | `FirstHour.OFFERED` | `true` | Whether a city founded in a player's window is offered the tutorial: the one switch (LN1's way); a bench's window never is. |
+| 79 | `FirstHour.OFFER_TITLE` | `"Your town is waiting, Mayor.", OFFER = "Want the one-minute tour?"` | The offer, when a city is founded: its title and its line (Jerus's picture, TOUR2). |
+| 82 | `FirstHour.TAKE` | `"Show me", SKIP = "I’ll find my way"` | The offer's two buttons: the tour, and none. |
+| 85 | `FirstHour.NEXT` | `"Next", SKIP_TOUR = "Skip tour"` | A card's button on to the next, and the card's quiet way out (its × in the corner, and Esc). |
+| 88 | `FirstHour.START` | `"Start the city", RUN = "Run the city"` | The last card's button, which starts the clock: on a city that has not run a month, and on one that has. |
+| 91 | `FirstHour.TURN_ON` | `"Turn it on", MYSELF = "I’ll build it myself"` | Automatic building's card's two buttons while it is off: on, through the switch's own path; and on, leaving it off. |
+| 94 | `FirstHour.MENU` | `"Tutorial"` | The menu's row that opens the tour: on the start screen (a new town founded for it) and in a city (that city). |
+| 100 | `FirstHour.MENU_FIRST` | `"Start with the tutorial"` | The start screen's first button for a new player, with no save file in the folder (TOUR2, Jerus 2026-12-13: "if it sees there are no saves, the tutorial button is really visible"), and the words un... |
+| 101 | `FirstHour.MENU_FIRST_UNDER` | `"New here? Your first city, in " + cardIds().size() + " short steps."` |  |
+| 104 | `FirstHour.MENU_OWN_UNDER` | `"Found your own and choose its opening policies."` | New city's words under it on that screen: what comes, the opening policies; the tour is still offered once it is founded. |
+| 107 | `FirstHour.MENU_NEW_UNDER` | `"a new town, with a guide"` | The Tutorial row's words under it with saves and no city open (a new town, founded for it); in a city it has none. |
+| 110 | `FirstHour.DEFAULTS` | `"Use the defaults(change later in Policy> Promises)"` | The opening policies' one button on a first city: the city as founded, nothing staged, with where the promises are set later. |
+| 127 | `FirstHour.BUILD_CARD` | `"build", INVESTORS_CARD = "investors", AUTO_CARD = "auto", BORROW_CARD = "borrow", RULE...` | The cards' ids, in their order. |
+| 143 | `FirstHour.BUILD_CONTROL` | `"tour-build-categories", AUTO_CONTROL = "tour-build-auto", DEBT_CONTROL = "tour-console...` | The control ids the interface sets, beside the rail entries': Build's Overview categories and its automatic building card, the alert row, the rail itself, the goal card under Needs and the clock's ... |
+| 149 | `FirstHour.BUILD_TITLE` | `"You build the bones"` |  |
+| 150 | `FirstHour.BUILD_WORDS` | `"Pick what the town needs.The city finds the ground for it."` |  |
+| 153 | `FirstHour.BONES` | `List.of(new Chip("power", "Power"), new Chip("water", "Water"), new Chip("roads", "Road...` | What the city builds: BuildAdvice's five city categories, Utilities as its two (FirstHourCheck holds them to the categories). |
+| 158 | `FirstHour.INVESTORS_TITLE` | `"Investors build the rest"` |  |
+| 159 | `FirstHour.INVESTORS` | `"Homes, shops, farms and factories go up by themselves, wherever there is money to be m...` |  |
+| 162 | `FirstHour.MARKET` | `List.of(new Chip("homes", "Homes"), new Chip("shops", "Shops"), new Chip("farms", "Farm...` | What the investors build, four of Build's THE MARKET BUILDS THESE (categories the city does not build). |
+| 167 | `FirstHour.AUTO_TITLE` | `"Hand over the boring part"` |  |
+| 170 | `FirstHour.AUTO_OFF` | `"Power, water, roads, care, schools and police get built for you, with the city's money...` | What automatic building orders (AutoBuilder: power, water, the roads and their lines, care, schools and safety), off and on. |
+| 172 | `FirstHour.AUTO_ON` | `"It is on: power, water, roads, care, schools and police get built for you, with the ci...` |  |
+| 175 | `FirstHour.AUTO_SWITCH` | `"Automatic building", AUTO_WHERE = "On Build, any time", RECOMMENDED = "RECOMMENDED"` | The switch's row on the card: its name, where it is in the game, and the recommendation. |
+| 182 | `FirstHour.BORROW_TITLE` | `"Short of cash? Borrow"` |  |
+| 183 | `FirstHour.BORROW` | `"You borrow in Finances: money today, paid back with interest.The letters show how much...` |  |
+| 186 | `FirstHour.LADDER` | `List.of("AAA", "AA", "A", "BBB", "BB", "B", "CCC")` | Game.ratingOf()'s letters, best first (FirstHourCheck holds every letter it gives to this list). |
+| 189 | `FirstHour.ANCHORS` | `List.of("AAA", "BBB", "CCC")` | The letters the card always draws: the top, the last called investment grade, and the bottom. |
+| 192 | `FirstHour.YOURS` | `"yours"` | The word under the city's own letter. |
+| 206 | `FirstHour.RULES_TITLE` | `"You set the rules"` |  |
+| 207 | `FirstHour.RULES` | `"They already work, so change one when you have a reason to."` |  |
+| 210 | `FirstHour.RULE_CHIPS` | `List.of(new Chip("taxes", "Taxes"), new Chip("wage", "Lowest wage"), new Chip("lending"...` | Four of Policy's areas, in plain words: Taxes, Wages' floor, Credit, Promises. |
+| 215 | `FirstHour.WARNINGS_TITLE` | `"The town will complain"` |  |
+| 216 | `FirstHour.WARNINGS` | `"Red can’t wait; yellow can, a little.Press one to see what fixes it."` |  |
+| 219 | `FirstHour.WARNINGS_SHOWN` | `3` | How many of the city's own warnings the card draws, the row's first (the row's order: red first). |
+| 228 | `FirstHour.EXAMPLES` | `List.of(new Example(Alerts.Kind.FOOD, true, "24% hungry"), new Example(Alerts.Kind.OUT_...` | The examples, drawn after FOR_EXAMPLE so nobody reads them as the city's, each in the tone the game would give it: hunger red from CityNeeds.HUNGER_RED (a fifth, so 24% and not the picture's 6%, wh... |
+| 230 | `FirstHour.FOR_EXAMPLE` | `"For example"` |  |
+| 240 | `FirstHour.RAIL_TITLE` | `"Want to know more? It’s on the left"` |  |
+| 241 | `FirstHour.RAIL_WORDS` | `"Open these when you get curious.Nothing here needs you yet."` |  |
+| 247 | `FirstHour.OWN_CARDS` | `List.of("build", "policy")` | The rail entries with cards of their own, not on the rail's card again (Jerus: "references policy twice"). |
+| 250 | `FirstHour.RAIL` | `List.of(new RailLine("land", "Land office", "buy ground"), new RailLine("population", "...` | The rail in its order less OWN_CARDS, a line each. |
+| 269 | `FirstHour.GOAL_WHERE` | `"Your score sits under Needs, on the right."` | Where the goal card stands (GoalCard: under the needs bar, at the window's right). |
+| 272 | `FirstHour.KEYS` | `List.of(new Chip("space", "Space", "play and pause"), new Chip("speed", "← →", "slower,...` | The clock's keys (UserInterface's key filter: Space runs and stops it, Left and Right step the speed ladder). |
+| 356 | `FirstHour.POLICY_KINDS` | `Set.of(DecisionLog.TAX, DecisionLog.PROMISE)` | The decisions that stand for Policy seen: the taxes, and the promises with the wage floor and the standing subsidies (DecisionLog's kinds). |
 
 ### FloatingRateNote.java ([map](map/FloatingRateNote.md))
 
@@ -2088,7 +2118,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 7372 | `GameVersion.VERSION` | `"0.9.336"` | Bump on release. |
+| 7372 | `GameVersion.VERSION` | `"0.9.338"` | Bump on release. |
 | 8403 | `GameVersion.SAVE_FORMAT` | `68` | CRL2: removing the unlicensed world-reserve preset changes Mix's saved ordinals: old WORLD_MIX would become CHOSEN and old CHOSEN would become ALL_USD. |
 | 8474 | `GameVersion.OLDEST_LOADABLE_FORMAT` | `68` | The oldest save format this build loads: a batch that bumps SAVE_FORMAT because an older save would load wrongly raises this to the new format in the same batch, so that save is refused cleanly (is... |
 | 8482 | `GameVersion.NAME` | `"Civic Ledger"` | The game's name, on the title screen and in the window's title (BR1, 2026-10-27: Jerus chose Civic Ledger, the name itch.io and the releases already wore). |
@@ -2484,11 +2514,11 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 583 | `HouseholdAccounts.OWNERS` | `Household.OWNER_ROW` | ...and the owner families, one two-adult household a company that has listed (BO1). |
 | 584 | `HouseholdAccounts.ROWS` | `Household.ROWS` |  |
 | 587 | `HouseholdAccounts.ROWS_BEFORE_OUTSIDE` | `RETIRED + 1` | The rows a save from before 2026-09-11 carries: the tiers and the retired. |
-| 1345 | `HouseholdAccounts.STATE_SCALARS` | `19, STATE_ROWS = 20` | Scalars and row arrays in the statement's state since 0.7.49. |
-| 1348 | `HouseholdAccounts.SCALARS_BEFORE_FUEL` | `18, ROWS_BEFORE_FUEL = 19` | ...and the shape before the households' fuel was a line on it (0.7.7 to 0.7.48). |
-| 1351 | `HouseholdAccounts.SCALARS_BEFORE_ACCOUNT_FEES` | `17, ROWS_BEFORE_ACCOUNT_FEES = 18` | ...and the shape before the bank's account fee was a line on it (0.7.7). |
-| 1354 | `HouseholdAccounts.SCALARS_BEFORE_HEALTH` | `16, ROWS_BEFORE_HEALTH = 15` | ...and the shape before the health premium was a line on it (2026-09-19). |
-| 1357 | `HouseholdAccounts.SCALARS_BEFORE_FARES` | `15, ROWS_BEFORE_FARES = 14` | ...and the shape before the transit fare was a line on it (2026-09-16). |
+| 1365 | `HouseholdAccounts.STATE_SCALARS` | `19, STATE_ROWS = 20` | Scalars and row arrays in the statement's state since 0.7.49. |
+| 1368 | `HouseholdAccounts.SCALARS_BEFORE_FUEL` | `18, ROWS_BEFORE_FUEL = 19` | ...and the shape before the households' fuel was a line on it (0.7.7 to 0.7.48). |
+| 1371 | `HouseholdAccounts.SCALARS_BEFORE_ACCOUNT_FEES` | `17, ROWS_BEFORE_ACCOUNT_FEES = 18` | ...and the shape before the bank's account fee was a line on it (0.7.7). |
+| 1374 | `HouseholdAccounts.SCALARS_BEFORE_HEALTH` | `16, ROWS_BEFORE_HEALTH = 15` | ...and the shape before the health premium was a line on it (2026-09-19). |
+| 1377 | `HouseholdAccounts.SCALARS_BEFORE_FARES` | `15, ROWS_BEFORE_FARES = 14` | ...and the shape before the transit fare was a line on it (2026-09-16). |
 
 ### HouseholdBalance.java ([map](map/HouseholdBalance.md))
 
@@ -2552,7 +2582,16 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 7032 | `HouseholdBalance.CELL_SLOTS_BEFORE_CARDS` | `CELL_SLOTS_BEFORE_SECURED_TAX + 2 * Equity.COMPANIES.length` | The tagged units and limited claims, appended after the basis checkpoint. |
 | 7034 | `HouseholdBalance.CELL_SLOTS_BEFORE_EVERYDAY` | `CELL_SLOTS_BEFORE_CARDS + 16` | Four card stocks, ten settled figures and two pending departure positions (HC1). |
 | 7036 | `HouseholdBalance.CELL_SLOTS` | `CELL_SLOTS_BEFORE_EVERYDAY + 1` | The plan's everyday spending, the cushion's measure of spending (ASH4); an older save reads it as nothing until the month plans. |
-| 7551 | `HouseholdBalance.HOME_DUST` | `1e-9` | How far, relative to the figure, a total taken apart into households and put back may differ before addHomes() or a restore calls it more than there is. |
+| 7589 | `HouseholdBalance.HOME_DUST` | `1e-9` | How far, relative to the figure, a total taken apart into households and put back may differ before addHomes() or a restore calls it more than there is. |
+
+### HouseholdBooks.java ([map](map/HouseholdBooks.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 21 | `HouseholdBooks.HALF_DOLLAR` | `.0005` | Half a dollar, in the model's thousands: a plan this much below the want, or a bill this much unfunded, is not a rounding. |
+| 24 | `HouseholdBooks.DOLLAR` | `.001` | A dollar, in the model's thousands: the least two take-homes may differ by and be two figures (the gap's rule, with GAP_SHARE). |
+| 27 | `HouseholdBooks.GAP_SHARE` | `.01` | The part of take-home two take-homes may differ by and still be one figure, read with DOLLAR (whichever is larger). |
+| 30 | `HouseholdBooks.NO_WHOLE` | `1e-12` | A whole below this has nothing to be a part of: the share is NaN (the screen's dash). |
 
 ### HouseholdFlow.java ([map](map/HouseholdFlow.md))
 
@@ -2561,8 +2600,9 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 28 | `HouseholdFlow.WAGES` | `"wages", PENSION = "pension", BENEFITS = "benefits", TAX = "tax", TAKE_HOME = "take-hom...` | The nodes' keys. |
 | 33 | `HouseholdFlow.FEE_PARTS` | `List.of(FUEL, FARES, CARE, BANK, INTEREST, HOME_FUEL, PARKING, POWER)` | The fee parts' keys, in the order the flow stacks them and the statement prints them. |
 | 35 | `HouseholdFlow.TAX_DOOR` | `"Taxes", HOMES_DOOR = "Homes"` | The doors the flow's nodes carry: the tax to the city's budget, the rent to the homes (the screen says where each goes). |
-| 37 | `HouseholdFlow.SHORT_WORDS` | `"Short: savings or loans"` | The short band's words: short enough to stand whole in the first column's label room at the panel's width (PanelPagesCheck 12). |
-| 39 | `HouseholdFlow.HEADS` | `List.of("COMES IN", "", "GOES OUT", "THE FEES")` | The heads over its four columns. |
+| 41 | `HouseholdFlow.SHORT_WORDS` | `"Cost more than came in"` | The short band's words: short enough to stand whole in the first column's label room at the panel's width (PanelPagesCheck 12). |
+| 47 | `HouseholdFlow.COST_WORDS` | `"What the month cost"` | The take-home node's words when the month cost more than came in: it then carries the short band as well as the take-home, so its figure is the month's cost, and "Take-home" over it said a take-hom... |
+| 49 | `HouseholdFlow.HEADS` | `List.of("COMES IN", "", "GOES OUT", "THE FEES")` | The heads over its four columns. |
 
 ### HousingChoice.java ([map](map/HousingChoice.md))
 
@@ -3986,9 +4026,9 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 303 | `Sankey.MIN_PX` | `2` | The thinnest a band is drawn, px: a band thinner at the scale is drawn this thick and the sums are untouched (its count is {@link Layout#hairline()}). |
-| 329 | `Sankey.Style.PANEL` | `new Style(List.of(), List.of(), 11, 3, 4, 4, 136, 28, 120)` | The panel's: the river's label room in the panel (what TradeScreen's RIVER_LABEL was, UX12). |
-| 332 | `Sankey.Style.WIDE` | `new Style(List.of(), List.of(), 11, 3, 4, 4, 160, 28, 140)` | Wide's: the river's 160 px of words. |
+| 313 | `Sankey.MIN_PX` | `2` | The thinnest a band is drawn, px: a band thinner at the scale is drawn this thick and the sums are untouched (its count is {@link Layout#hairline()}). |
+| 339 | `Sankey.Style.PANEL` | `new Style(List.of(), List.of(), 11, 3, 4, 4, 136, 28, 120)` | The panel's: the river's label room in the panel (what TradeScreen's RIVER_LABEL was, UX12). |
+| 342 | `Sankey.Style.WIDE` | `new Style(List.of(), List.of(), 11, 3, 4, 4, 160, 28, 140)` | Wide's: the river's 160 px of words. |
 
 ### SankeyPaneSections.java ([map](map/SankeyPaneSections.md))
 
@@ -5422,7 +5462,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 77 | `WoodProducts.PAPER_MILL` | `137` | The Paper Mill's (0.7.140): 5,500 t of paper a month from 5,775 t of pulp and 850,000 litres of fuel oil. |
 | 80 | `WoodProducts.PELLET_MILL` | `138` | The Wood Pellet Mill's (0.7.140): 6,000 t of pellets a month from 13,200 m3 of residues. |
 
-## interface (2140 constants)
+## interface (2169 constants)
 
 ### AlertRow.java ([map](map/AlertRow.md))
 
@@ -5440,10 +5480,10 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 75 | `AlertRow.WARN_GROUND` | `"#2c2614", WARN_EDGE = "#8a6d1f"` | A warning's ground, edge and icon; a bad one's are the alert grounds and BAD_SOFT (Palette). |
 | 104 | `AlertRow.FULL_PADDING` | `5, FULL_ICON = 19, FULL_FIGURE = 11` |  |
 | 105 | `AlertRow.WATCH_COUNT` | `16, WATCH_WORDS = 13, WATCH_GAP = 8, WATCH_HEAD_GAP = 5` |  |
-| 480 | `AlertRow.BANK_TRUST` | `"bank trust"` | What the chip calls the prices amber, the bank's credit with the people (TOUR1: it said "trust"). |
-| 483 | `AlertRow.BANK_CAPITAL` | `"bank capital"` | ...the bank's minimum capital (TOUR1: "capital"). |
-| 486 | `AlertRow.FIRMS_BUST` | `"firms bust"` | ...the firms that went bust (TOUR1: "busts"). |
-| 489 | `AlertRow.DOLLAR_DEBT_NAME` | `"dollar debt"` | ...the city's debt in US dollars (TOUR1: "owed"). |
+| 481 | `AlertRow.BANK_TRUST` | `"bank trust"` | What the chip calls the prices amber, the bank's credit with the people (TOUR1: it said "trust"). |
+| 484 | `AlertRow.BANK_CAPITAL` | `"bank capital"` | ...the bank's minimum capital (TOUR1: "capital"). |
+| 487 | `AlertRow.FIRMS_BUST` | `"firms bust"` | ...the firms that went bust (TOUR1: "busts"). |
+| 490 | `AlertRow.DOLLAR_DEBT_NAME` | `"dollar debt"` | ...the city's debt in US dollars (TOUR1: "owed"). |
 
 ### AlertsBench.java ([map](map/AlertsBench.md))
 
@@ -6026,8 +6066,9 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 54 | `FirstHourBench.ARRIVE_MS` | `150` | How long a press is left before the window is read (ms). |
+| 54 | `FirstHourBench.ARRIVE_MS` | `50` | How long a press is left before the window is read (ms). |
 | 57 | `FirstHourBench.POLL_MS` | `50` | How long the screen's thread is polled between readings of a wait (ms). |
+| 1424 | `FirstHourBench.SPOT` | `55` | The middle of the scratch spot, in the scene. |
 
 ### FollowBench.java ([map](map/FollowBench.md))
 
@@ -6036,17 +6077,17 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 65 | `FollowBench.WIDTH` | `1600` | The window's width the bench lays the scene out at. |
 | 68 | `FollowBench.HEIGHT` | `900` | The window's height the bench lays the scene out at. |
 | 101 | `FollowBench.DISPLAY_PROPERTY` | `"cbs.display"` | GB5: set on the runs of a machine with no screen (the gate box's, tools/gate-box.sh), it names the display they draw on. |
-| 469 | `FollowBench.RAIL_WORDS` | `{ "People", "Policy", "Services", "Bank", "Trade", "Finances", "Sectors" }` | The rail's words the sitting clicks, in the order tried: the first few the window has, whose clicks open different screens. |
-| 472 | `FollowBench.LOGGED_MONTHS` | `4` | How many of the recording's months the sitting logs, one after the other from its fourth. |
-| 475 | `FollowBench.MONTH_MS` | `2_400` | How long a month lasts in the sitting's own time, ms. |
-| 478 | `FollowBench.MENU_MONTH` | `1` | The month of the sitting (counting from 0) in which the player also clicked the rail's Menu. |
-| 481 | `FollowBench.REJOIN_MONTH` | `2` | The month of the sitting (counting from 0) in which Follow is stopped and joined again. |
-| 484 | `FollowBench.REJOIN_STOP_FRAMES` | `30` | The frames of the rejoin's first stretch: 990 ms into the month, after the click (560 ms) and its SCREEN marker (760 ms). |
-| 487 | `FollowBench.REJOIN_END_FRAMES` | `60` | The frames from the month's start to where the rejoin and the run without a stop are compared: 1,980 ms, after the month's last move (1,800 ms). |
-| 490 | `FollowBench.FRAME_MS` | `33` | One Follow frame, in ms of the player's time (about 30 a second); the window check steps by it. |
-| 493 | `FollowBench.MAX_FRAMES` | `3_000` | The most frames one stretch of stepping may take: a Follow that never gets going ends the check rather than hangs it. |
-| 496 | `FollowBench.SITTING_AT` | `1_790_000_000_000L` | The epoch of the sitting's start in its file's name: any, but one no real sitting has. |
-| 499 | `FollowBench.GHOST_PX` | `2` | How near, in pixels, the ghost's tip has to be to the logged pointer. |
+| 474 | `FollowBench.RAIL_WORDS` | `{ "People", "Policy", "Services", "Bank", "Trade", "Finances", "Sectors" }` | The rail's words the sitting clicks, in the order tried: the first few the window has, whose clicks open different screens. |
+| 477 | `FollowBench.LOGGED_MONTHS` | `4` | How many of the recording's months the sitting logs, one after the other from its fourth. |
+| 480 | `FollowBench.MONTH_MS` | `2_400` | How long a month lasts in the sitting's own time, ms. |
+| 483 | `FollowBench.MENU_MONTH` | `1` | The month of the sitting (counting from 0) in which the player also clicked the rail's Menu. |
+| 486 | `FollowBench.REJOIN_MONTH` | `2` | The month of the sitting (counting from 0) in which Follow is stopped and joined again. |
+| 489 | `FollowBench.REJOIN_STOP_FRAMES` | `30` | The frames of the rejoin's first stretch: 990 ms into the month, after the click (560 ms) and its SCREEN marker (760 ms). |
+| 492 | `FollowBench.REJOIN_END_FRAMES` | `60` | The frames from the month's start to where the rejoin and the run without a stop are compared: 1,980 ms, after the month's last move (1,800 ms). |
+| 495 | `FollowBench.FRAME_MS` | `33` | One Follow frame, in ms of the player's time (about 30 a second); the window check steps by it. |
+| 498 | `FollowBench.MAX_FRAMES` | `3_000` | The most frames one stretch of stepping may take: a Follow that never gets going ends the check rather than hangs it. |
+| 501 | `FollowBench.SITTING_AT` | `1_790_000_000_000L` | The epoch of the sitting's start in its file's name: any, but one no real sitting has. |
+| 504 | `FollowBench.GHOST_PX` | `2` | How near, in pixels, the ghost's tip has to be to the logged pointer. |
 
 ### FollowRules.java ([map](map/FollowRules.md))
 
@@ -6065,26 +6106,26 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 139 | `FoundingScreen.SCREEN` | `"showFoundingScreen"` | This screen's name for clearMenu(), the key filter and isGameMenu(). |
-| 198 | `FoundingScreen.CARDS` | `MapView.Worker.named("founding-card", Thread.NORM_PRIORITY, false)` | The worker the card is measured on, one at a time. |
-| 255 | `FoundingScreen.PANEL` | `760` | The panel's width, as the mockups draw it. |
-| 258 | `FoundingScreen.PANEL_PAD` | `40` | The panel's padding, left and right: what the cards and fields share is the rest. |
-| 261 | `FoundingScreen.SEED_FIELD` | `200` | The World's field: room for a seed of nineteen digits and a sign in the figures' face at 14 px (0.7.56). |
-| 264 | `FoundingScreen.PATH_SEED_FIELD` | `130` | The path's seed field (WN1): 130 px, room for a rolled seed's nine digits in the figures' face at 14 px, so the row of chips, field and dice fits the Earth's left column (LEFT). |
-| 267 | `FoundingScreen.EARTH_PANEL` | `1200` | The panel on Earth (0.7.121): two columns, the city's and the world's, 40 apart - 1,200 px, inside a 1,280 window with the page's margins. |
-| 270 | `FoundingScreen.COLUMN_GAP` | `40` | Between the two columns on Earth. |
-| 273 | `FoundingScreen.GLOBE_W` | `GlobeFrame.FOUNDING_W` | The globe's width, the right column's: 560 px (GlobeFrame.FOUNDING_W since 0.7.135, so a harness draws what it draws). |
-| 276 | `FoundingScreen.GLOBE_H` | `GlobeFrame.FOUNDING_H` | The globe's height: 270 px, so the page still fits an 868-pixel window with the longest card under it (the words probe's, 0.7.121; GlobeFrame.FOUNDING_H since 0.7.135). |
-| 279 | `FoundingScreen.LEFT` | `EARTH_PANEL - 2 * PANEL_PAD - COLUMN_GAP - GLOBE_W` | The left column's width on Earth: what the panel leaves. |
-| 682 | `FoundingScreen.QUICK_TRIES` | `8` | How many places the quick start draws at most for a good first spot (goodStart): past them it takes the last a city may be founded on. |
-| 840 | `FoundingScreen.NO_SPOT_WORDS` | `"None yet.Drag the globe or hold W, A, S and D to turn it, zoom with the wheel or - and...` | The card's line before a spot is picked; how the globe is used. |
-| 1159 | `FoundingScreen.SIGN_EXAMPLE` | `"2.6M"` | The figure the place chips show the sign beside. |
-| 1298 | `FoundingScreen.Globe.MOST_KM_PX` | `2 * EarthProj.RADIUS_M / 1000 /(GlobeFrame.FIT_SHARE * GLOBE_H)` | The widest view: the whole planet, 12,742 km, across GlobeFrame.FIT_SHARE (nine tenths) of the globe's height. |
-| 1301 | `FoundingScreen.Globe.GROUND_KM_PX` | `GlobeFrame.FOUNDING_HANDOFF_KM` | From here closer the ground is drawn round the view's centre, not through the globe: GlobeFrame.FOUNDING_HANDOFF_KM, 2.32 km a pixel (★E9; 4 until 0.7.135). |
-| 1304 | `FoundingScreen.Globe.LEAST_KM_PX` | `5 * World.PLOT_M / 1000.0` | The closest view: 150 m a pixel, five plots (spec-earth 2's 150 m view). |
-| 1307 | `FoundingScreen.Globe.PICK_KM_PX` | `0.3` | How close a pick from the search or Random spot opens: 0.3 km a pixel, the 5 km round the site 33 pixels across. |
-| 1310 | `FoundingScreen.Globe.STEP` | `MapFrame.ZOOM_STEP` | A wheel notch's zoom, the map's: MapFrame.ZOOM_STEP. |
-| 1313 | `FoundingScreen.Globe.SPACE` | `0xff0b1118` | Space round the globe: the page's stage. |
-| 1316 | `FoundingScreen.Globe.COLOURS` | `GlobePicture.colours(false)` | The ground's colours, as the map draws them where the city owns it (GlobePicture.colours()): the founding globe dims nothing. |
+| 202 | `FoundingScreen.CARDS` | `MapView.Worker.named("founding-card", Thread.NORM_PRIORITY, false)` | The worker the card is measured on, one at a time. |
+| 259 | `FoundingScreen.PANEL` | `760` | The panel's width, as the mockups draw it. |
+| 262 | `FoundingScreen.PANEL_PAD` | `40` | The panel's padding, left and right: what the cards and fields share is the rest. |
+| 265 | `FoundingScreen.SEED_FIELD` | `200` | The World's field: room for a seed of nineteen digits and a sign in the figures' face at 14 px (0.7.56). |
+| 268 | `FoundingScreen.PATH_SEED_FIELD` | `130` | The path's seed field (WN1): 130 px, room for a rolled seed's nine digits in the figures' face at 14 px, so the row of chips, field and dice fits the Earth's left column (LEFT). |
+| 271 | `FoundingScreen.EARTH_PANEL` | `1200` | The panel on Earth (0.7.121): two columns, the city's and the world's, 40 apart - 1,200 px, inside a 1,280 window with the page's margins. |
+| 274 | `FoundingScreen.COLUMN_GAP` | `40` | Between the two columns on Earth. |
+| 277 | `FoundingScreen.GLOBE_W` | `GlobeFrame.FOUNDING_W` | The globe's width, the right column's: 560 px (GlobeFrame.FOUNDING_W since 0.7.135, so a harness draws what it draws). |
+| 280 | `FoundingScreen.GLOBE_H` | `GlobeFrame.FOUNDING_H` | The globe's height: 270 px, so the page still fits an 868-pixel window with the longest card under it (the words probe's, 0.7.121; GlobeFrame.FOUNDING_H since 0.7.135). |
+| 283 | `FoundingScreen.LEFT` | `EARTH_PANEL - 2 * PANEL_PAD - COLUMN_GAP - GLOBE_W` | The left column's width on Earth: what the panel leaves. |
+| 687 | `FoundingScreen.QUICK_TRIES` | `8` | How many places the quick start draws at most for a good first spot (goodStart): past them it takes the last a city may be founded on. |
+| 845 | `FoundingScreen.NO_SPOT_WORDS` | `"None yet.Drag the globe or hold W, A, S and D to turn it, zoom with the wheel or - and...` | The card's line before a spot is picked; how the globe is used. |
+| 1164 | `FoundingScreen.SIGN_EXAMPLE` | `"2.6M"` | The figure the place chips show the sign beside. |
+| 1307 | `FoundingScreen.Globe.MOST_KM_PX` | `2 * EarthProj.RADIUS_M / 1000 /(GlobeFrame.FIT_SHARE * GLOBE_H)` | The widest view: the whole planet, 12,742 km, across GlobeFrame.FIT_SHARE (nine tenths) of the globe's height. |
+| 1310 | `FoundingScreen.Globe.GROUND_KM_PX` | `GlobeFrame.FOUNDING_HANDOFF_KM` | From here closer the ground is drawn round the view's centre, not through the globe: GlobeFrame.FOUNDING_HANDOFF_KM, 2.32 km a pixel (★E9; 4 until 0.7.135). |
+| 1313 | `FoundingScreen.Globe.LEAST_KM_PX` | `5 * World.PLOT_M / 1000.0` | The closest view: 150 m a pixel, five plots (spec-earth 2's 150 m view). |
+| 1316 | `FoundingScreen.Globe.PICK_KM_PX` | `0.3` | How close a pick from the search or Random spot opens: 0.3 km a pixel, the 5 km round the site 33 pixels across. |
+| 1319 | `FoundingScreen.Globe.STEP` | `MapFrame.ZOOM_STEP` | A wheel notch's zoom, the map's: MapFrame.ZOOM_STEP. |
+| 1322 | `FoundingScreen.Globe.SPACE` | `0xff0b1118` | Space round the globe: the page's stage. |
+| 1325 | `FoundingScreen.Globe.COLOURS` | `GlobePicture.colours(false)` | The ground's colours, as the map draws them where the city owns it (GlobePicture.colours()): the founding globe dims nothing. |
 
 ### Frame.java ([map](map/Frame.md))
 
@@ -6725,6 +6766,12 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 24 | `LaunchNoteScreen.SCREEN` | `"showLaunchNote"` | This screen's name for clearMenu(), isGameMenu() and coldMenu(). |
 | 27 | `LaunchNoteScreen.WORDS` | `520` | How wide the note's words run, so a line reads in one look at 1536 wide and at 1920. |
 
+### LeastWindow.java ([map](map/LeastWindow.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 27 | `LeastWindow.WIDE` | `960, HIGH = 540` | The least the scene is let be, in logical px: a 1080p screen at 200% scaling (REV-TOUR2 delta 10, as revised). |
+
 ### Levers.java ([map](map/Levers.md))
 
 | line | constant | value | says |
@@ -6955,7 +7002,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 97 | `OpeningPolicies.ROW` | `"opening.row"` | The property a row of the page carries its name under, for a harness to find it by. |
 | 100 | `OpeningPolicies.DIAL_KEY` | `"opening.dial"` | The property a dial carries its key under, for a harness to find it by. |
 | 103 | `OpeningPolicies.HEAD` | `"opening.head"` | The property the head carries, for a harness to find it by. |
-| 212 | `OpeningPolicies.DIALS` | `List.of(new Dial("contrib", "What workers pay in", "Pension contribution", "of every wa...` | The dials, in the order of their rows. |
+| 204 | `OpeningPolicies.DIALS` | `List.of(new Dial("contrib", "What workers pay in", "Pension contribution", "of every wa...` | The dials, in the order of their rows. |
 
 ### PageDock.java ([map](map/PageDock.md))
 
@@ -6970,13 +7017,13 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 67 | `PagePictures.WIDTH` | `Integer.getInteger("pictures.width", 1920), HEIGHT = Integer.getInteger("pictures.heigh...` | The window's size every picture is drawn at: the full-HD screen most players have (UX1's brief), or the laptop's by -Dpictures.width and -Dpictures.height (UX3). |
-| 70 | `PagePictures.SETTLE_MS` | `400` | How long a page is left after it opens before it is drawn: the layout's pulses, and any fade (ms). |
-| 73 | `PagePictures.MAP_SETTLE_MS` | `4000` | ...and a page with the map on it - the city's since UX2, its map the ground - : MapView paints its tiles a few a frame, from the middle out (ms). |
-| 80 | `PagePictures.MAP_WAIT_MS` | `180_000` | ...and then, at most, until the map's work is done (ms): its one worker idle and no frame drawn, MAP_STILL_POLLS looks running. |
-| 83 | `PagePictures.MAP_POLL_MS` | `250` | How often the map's work is looked at while a picture waits for it (ms). |
-| 86 | `PagePictures.MAP_STILL_POLLS` | `4` | The looks in a row that find the map's worker idle and its frames unmoved before its picture is drawn. |
-| 342 | `PagePictures.PANEL_PAGES` | `List.of("people", "services", "infrastructure", "land", "sectors", "government", "finan...` | The walk's tabs whose pages have a narrow form for the panel (Frame.NARROW's screens), by the names' first words. |
+| 68 | `PagePictures.WIDTH` | `Integer.getInteger("pictures.width", 1920), HEIGHT = Integer.getInteger("pictures.heigh...` | The window's size every picture is drawn at: the full-HD screen most players have (UX1's brief), or the laptop's by -Dpictures.width and -Dpictures.height (UX3). |
+| 71 | `PagePictures.SETTLE_MS` | `400` | How long a page is left after it opens before it is drawn: the layout's pulses, and any fade (ms). |
+| 74 | `PagePictures.MAP_SETTLE_MS` | `4000` | ...and a page with the map on it - the city's since UX2, its map the ground - : MapView paints its tiles a few a frame, from the middle out (ms). |
+| 81 | `PagePictures.MAP_WAIT_MS` | `180_000` | ...and then, at most, until the map's work is done (ms): its one worker idle and no frame drawn, MAP_STILL_POLLS looks running. |
+| 84 | `PagePictures.MAP_POLL_MS` | `250` | How often the map's work is looked at while a picture waits for it (ms). |
+| 87 | `PagePictures.MAP_STILL_POLLS` | `4` | The looks in a row that find the map's worker idle and its frames unmoved before its picture is drawn. |
+| 343 | `PagePictures.PANEL_PAGES` | `List.of("people", "services", "infrastructure", "land", "sectors", "government", "finan...` | The walk's tabs whose pages have a narrow form for the panel (Frame.NARROW's screens), by the names' first words. |
 
 ### Palette.java ([map](map/Palette.md))
 
@@ -7077,7 +7124,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 39 | `PanelBench.LEAST_CELL` | `Palette.SIZE_LABEL, LEAST_PARAGRAPH = Palette.SIZE_BODY` | The least type in a table's cells, and in a paragraph of three lines or more (px): the palette's label and its body. |
 | 42 | `PanelBench.PARAGRAPH_LINES` | `3` | The lines that make words a paragraph. |
 | 45 | `PanelBench.TABLE_COLUMNS` | `4` | The columns that make a grid of words a table. |
-| 151 | `PanelBench.NARROWED` | `30` | The width faultsNarrowed() holds words to: the ellipsis and a letter. |
+| 168 | `PanelBench.NARROWED` | `30` | The width faultsNarrowed() holds words to: the ellipsis and a letter. |
 
 ### PanelPieces.java ([map](map/PanelPieces.md))
 
@@ -7128,74 +7175,95 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 124 | `PeopleScreen.OUT_OF_WORK_SHORT` | `CityNeeds.JOBLESS_SHORT` | Under this share out of work, nobody is spare: amber, "jobs going unfilled". |
 | 127 | `PeopleScreen.OUT_OF_WORK_HIGH` | `CityNeeds.JOBLESS_HIGH` | Over this share out of work, high: amber (Toronto runs 8.0% and Madrid 9.0%, the high end of the big rich-country cities). |
 | 130 | `PeopleScreen.OUT_OF_WORK_FAR` | `CityNeeds.JOBLESS_FAR` | Over this, a city in trouble: red, and the share at which nobody moves here for work (Migration.ARRIVALS_STOP_OUT_OF_WORK). |
-| 214 | `PeopleScreen.PANEL_PAGES` | `{ "People", "Household money" }` | The two pages of People, as the panel's tabs and the wide head's chips: the page itself, then Household money. |
-| 312 | `PeopleScreen.COUNT_MILLIS` | `600` | How long the headcount counts and the month's bars grow when a month lands (Jerus's "fun": the number moves). |
-| 335 | `PeopleScreen.STILL_FAKED` | `"What this model does not do yet:\n" + "· Nobody has an age.Each band holds a mean, so ...` | What the model does not do yet: the four lines of the old page's eight that are still true (0.7.27). |
-| 549 | `PeopleScreen.SHADES` | `{ Palette.PEOPLE_DARK, Palette.PEOPLE, Palette.PEOPLE_LIGHT }` | The households bar's three teals, taken in turn so neighbours differ. |
-| 552 | `PeopleScreen.SHAPES_NAMED` | `6` | How many shapes of household the households' chips name before "+n more". |
-| 555 | `PeopleScreen.HOMES_FOLD` | `"today-homes"` | The fold of Wide's households card that "every shape, wide" opens. |
-| 558 | `PeopleScreen.HEAD_COUNT` | `"people.head.count"` | The key in the head's properties that marks the headcount's label, for the count-up. |
-| 1220 | `PeopleScreen.BORN` | `Palette.PEOPLE_LIGHT, MOVED_IN = Palette.PEOPLE` | The born and the arrived: the people teal's light step and the teal. |
-| 1227 | `PeopleScreen.DIED_OF_AGE` | `Palette.PEOPLE_DARK, DIED_OF_ILLNESS = Palette.BUSINESS, DIED_KILLED = Palette.BUILDING...` | The dead by cause: of age the dark teal, of illness the violet, the killed the pink, the aged out a light blue, and since R0b the causes of 1900 (typhoid, TB, childbirth and the rest) CATEGORIES' s... |
-| 1231 | `PeopleScreen.LEFT_WORK` | `Palette.PEOPLE_DARK, LEFT_BROKE = Palette.MONEY, LEFT_CRIME = Palette.BUILDING` | The leavers by why: for want of work the dark teal, broke the blue, driven out by crime the pink. |
-| 1553 | `PeopleScreen.CARD` | `"-fx-padding: 10 12 10 12; -fx-background-color: " + Palette.RAISED + ";" + " -fx-backg...` | The Build card ground every card on both pages stands on. |
-| 1703 | `PeopleScreen.PYRAMID_HALF` | `200` | How wide half of the widest band is drawn, at most. |
-| 2044 | `PeopleScreen.WHY_INFO` | `"The city draws people the way Migration strikes it each month: every post " + "support...` | WHY PEOPLE COME's (i): what the bridge is. |
-| 2084 | `PeopleScreen.JOBS_PULL_TIP` | `"What the rent and the crime make of the jobs' draw, never above ×1: a dear or an unsaf...` | What the rent and the crime make of the jobs' draw, never above ×1: the chip's tip, the panel line's. |
-| 2088 | `PeopleScreen.SENIOR_TIP` | `"Good senior care lifts the homes' draw only - a quarter of what brings people here - "...` | Good senior care lifts the homes' draw only: its chip's tip, the panel line's. |
-| 2100 | `PeopleScreen.ROOM_TIP` | `"The people the city's homes comfortably hold - people, not homes - weighted one part i...` | The homes' box's tip. |
-| 2409 | `PeopleScreen.TILE_MIN` | `64` | The narrowest a tile is drawn; anything smaller folds into "+n more". |
-| 2412 | `PeopleScreen.TILE_TEXT` | `TILE_MIN - 13` | The room a tile has for words at its narrowest: TILE_MIN less its padding and the gap between tiles; a short name wraps to two lines in it. |
-| 2415 | `PeopleScreen.STRIPS` | `{ "retired", "families", "outside" }` | The mosaic's three strips' names, in the order mosaic() returns them. |
-| 2418 | `PeopleScreen.HOUSEHOLDS_WIDE` | `"The treemap and every household by shape and pay tier"` | What the matrix's line says in the panel, where the treemap and the table are Wide's (UX9). |
-| 2480 | `PeopleScreen.SHAPES_ACROSS` | `2` | The shape rows a panel strip has across. |
-| 2510 | `PeopleScreen.DOTS_WIDE` | `6 * 11` | The width the members' dots are given in a panel row, so the names stand in a line: six dots and their gaps. |
-| 2614 | `PeopleScreen.Strip.UNUSED` | `" "` | What the "+n more" label says while nothing folds: a space, never nothing (PT1-M4). |
-| 2685 | `PeopleScreen.Strip.TILE_TALL` | `66` | How tall a strip is. |
-| 2864 | `PeopleScreen.OUTSIDE_INFO` | `"Families are built from the adults who work, and their children." + "Everybody else is...` | OUTSIDE THE FAMILIES' (i): who they are, the old page's words. |
-| 3206 | `PeopleScreen.WORK_WIDE` | `"The skill ladder, the licensed professions and every post in the city are tables"` | What the panel's one line says for the work's three tables (UX9). |
-| 3241 | `PeopleScreen.LADDER_INFO` | `"open = posts this band can be put into(licensed posts are on the " + "chips under the ...` | The ladder's (i): the old legend. |
-| 3780 | `PeopleScreen.IN_DOLLARS` | `"Every figure on this page is in dollars, not the thousands the rest of the " + "game c...` | The page's (i): what its money is counted in. |
-| 3785 | `PeopleScreen.PAID_IN_ORDER` | `"The order is fixed: the payslip first, then rent, then the fees and the card minimum, ...` | The order a household pays in, and what happens when it comes up short: the verdict's (i). |
-| 3792 | `PeopleScreen.WITHOUT_ENOUGH` | `"Kinds of working household: a family shape at a pay tier and an adult stage, each kind...` | WITHOUT ENOUGH's tooltip: what a kind of working household is, and what short of enough means. |
-| 4017 | `PeopleScreen.BESIDE` | `1200` | The narrowest page that sets the open cell's books beside the grid; under it they stack. |
-| 4079 | `PeopleScreen.COMMON_HOUSEHOLD` | `"The most common household; click a cell for another"` | What stands over the books of the household shown with no cell open: said so, with where to go for another. |
-| 4085 | `PeopleScreen.TIER_KEY` | `"tier:"` | The key a tier's books open under, with the tier's row after it ("tier:0"): a column head's click, where a cell's key is "row:SHAPE" (UX20). |
-| 4088 | `PeopleScreen.FLOW_HALF` | `"The flow", STATEMENT_HALF = "The statement"` | The two halves of an open household's books, as the switch names them (UX20, mockup 13). |
-| 4100 | `PeopleScreen.BOOKS_SWITCH` | `180` | The room the books' two-way switch takes before its chips wrap (the flow's and the statement's, and the gap between): the rest of the line is its caption's. |
-| 4103 | `PeopleScreen.TAX_DOOR` | `HouseholdFlow.TAX_DOOR, HOMES_DOOR = HouseholdFlow.HOMES_DOOR` | The doors of the books' flow, as HouseholdFlow names them: the tax's and the rent's. |
-| 4185 | `PeopleScreen.VERDICT_WIDE` | `900` | How wide the verdict's sentence runs in Wide before it wraps. |
-| 4188 | `PeopleScreen.KEEP_AT` | `0, RENT_AT = 1, SHORT_AT = 2, WITHOUT_AT = 4` | The indexes in moneyCells() of the four the head keeps and the hero it leads with (mockup 11's head has these, and not the income per resident). |
-| 4191 | `PeopleScreen.RETIRED_PAY` | `"What the pension pays one retired person in a month.Every retired household is a cell ...` | What the retired companion's tooltip says: the pension is the model's (HouseholdAccounts.getPensionPerSenior()), the retired's cells are under the matrix. |
-| 4332 | `PeopleScreen.MONTH_WIDE` | `"The month as a chart, from the wages to what was saved"` | What stands for the two things of the lower half that keep their wide form in the panel: each one line and Open wide. |
-| 4333 | `PeopleScreen.DEBT_WIDE` | `"Debt by kind, with the income and payment burdens, is a table of eight columns"` |  |
-| 4336 | `PeopleScreen.SHORT_NAME` | `110` | The room a kind's name keeps in a row of the panel's one-line form, so it wraps at words and is never crushed by the figures beside it. |
-| 4482 | `PeopleScreen.QUIET_BOOKS` | `"Click a cell to open its books"` | The quiet card's first line. |
-| 4724 | `PeopleScreen.LIFE_NOTE` | `"Estates transfer existing wealth.Investment taxes are paid from investment returns; " ...` | What stands under the estates and taxes in both forms. |
-| 4821 | `PeopleScreen.CARS_INFO` | `"Bought out of savings past the same cushion a share is, so income " + "decides who can...` | The cars' (i): the old note. |
-| 4878 | `PeopleScreen.OWN_INFO` | `"The households that own the home they live in, over every household in the city; the r...` | The (i) of OWN THEIR HOME: who is counted, and the rest. |
-| 4882 | `PeopleScreen.HOME_COST_INFO` | `"The mean quote of the homes standing, each class's price weighted by the homes of that...` | The (i) of A HOME COSTS: how the price is struck. |
-| 4886 | `PeopleScreen.PRICE_OVER_PAY_INFO` | `"The years of a household's wages and pensions a home costs: the mean home's price over...` | The (i) of PRICE OVER PAY: the years of a household's pay a home costs. |
-| 4890 | `PeopleScreen.HOMES_SOLD_INFO` | `"Homes sold this month by every seller: owners moving on, estates, leavers, defaulters ...` | The (i) of HOMES SOLD: what counts as a sale, and months' supply. |
-| 4894 | `PeopleScreen.HOME_STAGES_INFO` | `"The share of each stage's households that own their home, as the bar.The mark is the s...` | The (i) of the stage rows: the bar, and its mark. |
-| 5072 | `PeopleScreen.BAR_ROOM` | `new javafx.geometry.Insets(8, 0, 0, 0)` | The room over the flow bar in a cell's statement: one object (KP2b), set where it is not that already (Pieces.vMargin). |
-| 5074 | `PeopleScreen.TIER_COL` | `96` | How wide a tier column is, and the household's name column: wide enough for a cell and a head at the label's size (UX9; the page is 1,440 across). |
-| 5075 | `PeopleScreen.SHAPE_COL` | `244` |  |
-| 5078 | `PeopleScreen.MATRIX_COLUMNS` | `"people.matrixColumns"` | The key a matrix grid keeps its columns under, then the count of tiers and the form: one list for each, made once in the grid's life (KP2b). |
-| 5104 | `PeopleScreen.MATRIX_NAME_WIDE` | `190, MATRIX_NAME_PANEL = 104` | How wide the matrix's name column is: in Wide an icon and a shape's whole name; in the panel an icon and its short name (shortShape), so that six tiers keep their columns at the panel's 560 px. |
-| 5110 | `PeopleScreen.PANEL_TIER_LEAST` | `62, HEAD_CHAR = 6` | The least a tier's column is in the panel (a cell's widest word, "never short", and its room), and what a character of a tier's head takes at the label's size: a head's longest word, whole, sets it... |
-| 5113 | `PeopleScreen.MATRIX_GAP` | `2, MATRIX_ROW = 18` | The gap between the matrix's columns, and the height of a cell (px). |
-| 5116 | `PeopleScreen.MATRIX_SWITCH` | `240` | The room the matrix's two-way switch takes before its chips wrap: the rest of the line is its heading's. |
-| 5119 | `PeopleScreen.LEFT_VIEW` | `"Left over", COVER_VIEW = "Months of cover"` | The matrix's two views, as the switch names them: the month left over, and the months a shortfall is carried by what a household has put by. |
-| 5122 | `PeopleScreen.NEVER_SHORT` | `"never short"` | What a cell says of a household that is never short: its month leaves it nothing below nothing, so there is no end to its cover. |
-| 5131 | `PeopleScreen.LEFT_DEEPEST` | `.5` | How much of what a household takes in, kept or lacking, the left-over scale's deepest green or red stands for: a month short by half its pay is as red as it goes. |
-| 5134 | `PeopleScreen.COVER_YEAR` | `12` | How many months of cover the cover scale takes for a household that is carried a full year; never short is above it. |
-| 5137 | `PeopleScreen.COVER_YEAR_SHADE` | `.6` | Where on the cover scale a year of cover stands (0 months is -1, never short +1): below never short, so that a cell short for a year and one never short differ. |
-| 5140 | `PeopleScreen.WASH_FAINTEST` | `.2, WASH_DEEPEST =.58` | How much of the verdict's colour the scale lets through over the ground at its faintest and at its deepest (an opacity). |
-| 5143 | `PeopleScreen.LEGEND_AT` | `{ - 1, -.5,.25,.6, 1 }` | The scale's places the legend draws, from the deepest red to the deepest green. |
-| 5220 | `PeopleScreen.MATRIX_INFO` | `"Every cell is one kind of household - a family shape at a pay tier, in a stage of adul...` | The matrix's heading (i): what a cell is, and what the two views say. |
-| 5358 | `PeopleScreen.STAGE_INFO` | `"Each adult stage keeps its own households and books.The columns are their pay tiers; c...` | What an adult stage's band says (i): each keeps its own households and books. |
-| 5598 | `PeopleScreen.BELOW_THE_RULE` | `"Below the rule: the retired, on a pension and no wage; the out of work, " + "on EI for...` | The section captions' (i): who is below the rule, and what their one cell says. |
+| 218 | `PeopleScreen.PANEL_PAGES` | `{ "People", "Household money" }` | The two pages of People, as the panel's tabs and the wide head's chips: the page itself, then Household money. |
+| 316 | `PeopleScreen.COUNT_MILLIS` | `600` | How long the headcount counts and the month's bars grow when a month lands (Jerus's "fun": the number moves). |
+| 339 | `PeopleScreen.STILL_FAKED` | `"What this model does not do yet:\n" + "· Nobody has an age.Each band holds a mean, so ...` | What the model does not do yet: the four lines of the old page's eight that are still true (0.7.27). |
+| 553 | `PeopleScreen.SHADES` | `{ Palette.PEOPLE_DARK, Palette.PEOPLE, Palette.PEOPLE_LIGHT }` | The households bar's three teals, taken in turn so neighbours differ. |
+| 556 | `PeopleScreen.SHAPES_NAMED` | `6` | How many shapes of household the households' chips name before "+n more". |
+| 559 | `PeopleScreen.HOMES_FOLD` | `"today-homes"` | The fold of Wide's households card that "every shape, wide" opens. |
+| 562 | `PeopleScreen.HEAD_COUNT` | `"people.head.count"` | The key in the head's properties that marks the headcount's label, for the count-up. |
+| 1224 | `PeopleScreen.BORN` | `Palette.PEOPLE_LIGHT, MOVED_IN = Palette.PEOPLE` | The born and the arrived: the people teal's light step and the teal. |
+| 1231 | `PeopleScreen.DIED_OF_AGE` | `Palette.PEOPLE_DARK, DIED_OF_ILLNESS = Palette.BUSINESS, DIED_KILLED = Palette.BUILDING...` | The dead by cause: of age the dark teal, of illness the violet, the killed the pink, the aged out a light blue, and since R0b the causes of 1900 (typhoid, TB, childbirth and the rest) CATEGORIES' s... |
+| 1235 | `PeopleScreen.LEFT_WORK` | `Palette.PEOPLE_DARK, LEFT_BROKE = Palette.MONEY, LEFT_CRIME = Palette.BUILDING` | The leavers by why: for want of work the dark teal, broke the blue, driven out by crime the pink. |
+| 1557 | `PeopleScreen.CARD` | `"-fx-padding: 10 12 10 12; -fx-background-color: " + Palette.RAISED + ";" + " -fx-backg...` | The Build card ground every card on both pages stands on. |
+| 1707 | `PeopleScreen.PYRAMID_HALF` | `200` | How wide half of the widest band is drawn, at most. |
+| 2048 | `PeopleScreen.WHY_INFO` | `"The city draws people the way Migration strikes it each month: every post " + "support...` | WHY PEOPLE COME's (i): what the bridge is. |
+| 2088 | `PeopleScreen.JOBS_PULL_TIP` | `"What the rent and the crime make of the jobs' draw, never above ×1: a dear or an unsaf...` | What the rent and the crime make of the jobs' draw, never above ×1: the chip's tip, the panel line's. |
+| 2092 | `PeopleScreen.SENIOR_TIP` | `"Good senior care lifts the homes' draw only - a quarter of what brings people here - "...` | Good senior care lifts the homes' draw only: its chip's tip, the panel line's. |
+| 2104 | `PeopleScreen.ROOM_TIP` | `"The people the city's homes comfortably hold - people, not homes - weighted one part i...` | The homes' box's tip. |
+| 2413 | `PeopleScreen.TILE_MIN` | `64` | The narrowest a tile is drawn; anything smaller folds into "+n more". |
+| 2416 | `PeopleScreen.TILE_TEXT` | `TILE_MIN - 13` | The room a tile has for words at its narrowest: TILE_MIN less its padding and the gap between tiles; a short name wraps to two lines in it. |
+| 2419 | `PeopleScreen.STRIPS` | `{ "retired", "families", "outside" }` | The mosaic's three strips' names, in the order mosaic() returns them. |
+| 2422 | `PeopleScreen.HOUSEHOLDS_WIDE` | `"The treemap and every household by shape and pay tier"` | What the matrix's line says in the panel, where the treemap and the table are Wide's (UX9). |
+| 2484 | `PeopleScreen.SHAPES_ACROSS` | `2` | The shape rows a panel strip has across. |
+| 2514 | `PeopleScreen.DOTS_WIDE` | `6 * 11` | The width the members' dots are given in a panel row, so the names stand in a line: six dots and their gaps. |
+| 2618 | `PeopleScreen.Strip.UNUSED` | `" "` | What the "+n more" label says while nothing folds: a space, never nothing (PT1-M4). |
+| 2689 | `PeopleScreen.Strip.TILE_TALL` | `66` | How tall a strip is. |
+| 2868 | `PeopleScreen.OUTSIDE_INFO` | `"Families are built from the adults who work, and their children." + "Everybody else is...` | OUTSIDE THE FAMILIES' (i): who they are, the old page's words. |
+| 3210 | `PeopleScreen.WORK_WIDE` | `"The skill ladder, the licensed professions and every post in the city are tables"` | What the panel's one line says for the work's three tables (UX9). |
+| 3245 | `PeopleScreen.LADDER_INFO` | `"open = posts this band can be put into(licensed posts are on the " + "chips under the ...` | The ladder's (i): the old legend. |
+| 3784 | `PeopleScreen.IN_DOLLARS` | `"Every figure on this page is in dollars, not the thousands the rest of the " + "game c...` | The page's (i): what its money is counted in. |
+| 3789 | `PeopleScreen.PAID_IN_ORDER` | `"The order is fixed: the payslip first, then rent, then the fees and the card minimum, ...` | The order a household pays in, and what happens when it comes up short: the verdict's (i). |
+| 3796 | `PeopleScreen.WITHOUT_ENOUGH` | `"Kinds of working household: a family shape at a pay tier and an adult stage, each kind...` | WITHOUT ENOUGH's tooltip: what a kind of working household is, and what short of enough means. |
+| 4021 | `PeopleScreen.BESIDE` | `1200` | The narrowest page that sets the open cell's books beside the grid; under it they stack. |
+| 4083 | `PeopleScreen.COMMON_HOUSEHOLD` | `"The most common household; click a cell for another"` | What stands over the books of the household shown with no cell open: said so, with where to go for another. |
+| 4089 | `PeopleScreen.TIER_KEY` | `"tier:"` | The key a tier's books open under, with the tier's row after it ("tier:0"): a column head's click, where a cell's key is "row:SHAPE" (UX20). |
+| 4092 | `PeopleScreen.FLOW_HALF` | `"The flow", STATEMENT_HALF = "The statement"` | The two halves of an open household's books, as the switch names them (UX20, mockup 13). |
+| 4104 | `PeopleScreen.BOOKS_SWITCH` | `180` | The room the books' two-way switch takes before its chips wrap (the flow's and the statement's, and the gap between): the rest of the line is its caption's. |
+| 4107 | `PeopleScreen.BOOKS_DOCK` | `"household books"` | The dock's page key for a household's books docked beside the panel (HHS1): the cards PageDock holds are drawn and kept under it. |
+| 4110 | `PeopleScreen.CLOSE_BOOKS` | `"Close the books"` | The accessible text of the docked books' x (HHS1), which closes them. |
+| 4113 | `PeopleScreen.FULL_BASKET` | `"Full basket", WANTED = "Wanted to spend", PLANNED = "Planned to spend", AT_THE_SHOPS =...` | The basket's rows as the docked books name them (HHS1): the full basket, what they wanted to spend, what they planned to spend, and the shops' figure. |
+| 4117 | `PeopleScreen.BASKETS_GOT` | `"Baskets got", OF_TAKE_HOME = "Of take-home"` | The docked books' name of the sale's baskets (groceriesGot() of groceriesNeed(), REV-HHS1 4) and of the shares' basis at the head of their column (REV-HHS1 5). |
+| 4124 | `PeopleScreen.CAPPED_PLAN` | `"Planned, capped"` | The planned line's name where the plan was capped below the want with no bill unpaid (HouseholdBooks.planCapped(): Household.plan() stopped it at what they could pay for). |
+| 4127 | `PeopleScreen.PLAN_AND_SHOPS` | `"The shops' line is the city's spending shared by head, not theirs alone."` | What the books say under the shops' figure (HHS1): that it is a head's share of everyone's spending there. |
+| 4130 | `PeopleScreen.OWED_ON_CARDS` | `"Owed on cards"` | Household.debt()'s one name, on the tile and in the column (REV-HHS1-c 3); Wide's long label is "Owed on their cards". |
+| 4137 | `PeopleScreen.DOCK_TILES` | `{ "They take home", "Left over this month", "Savings", OWED_ON_CARDS }` | The four figures over the docked books of a household (HHS1), the captions: take-home, what is left of it, savings, and what is owed on the cards (Household.debt(), the revolving credit alone: REV-... |
+| 4140 | `PeopleScreen.HOLD_A_CARD` | `"Hold a card balance"` | The share of a cell's households carrying a card balance, as its line is named (REV-HHS1-c 3: "Card balance 51.16%" read as a balance). |
+| 4143 | `PeopleScreen.WORTH` | `"Worth, all debts off"` | What one of them is worth with every debt off, the student loan's too (HouseholdBooks.worth(), REV-HHS1-c 1a), as its line is named. |
+| 4146 | `PeopleScreen.PAPER_HEAD` | `"BONDS AND MONEY ABROAD"` | The head of the docked books' block of money abroad, the city's paper and the businesses' bonds, under the shortest column (REV-HHS1-c 2). |
+| 4149 | `PeopleScreen.BOOKS_MOST` | `760` | The widest the docked books are drawn (HHS1): the picture's width at 1536, since wider would only spread the same lines. |
+| 4152 | `PeopleScreen.DOCK_FLOW_TALL` | `170` | The height of the flow's drawing in the docked books (HHS1): chosen so a family's card, with its three columns under it, is in one frame at 1536 x 958. |
+| 4158 | `PeopleScreen.DOCK_FLOW_LEAST` | `110` | The least the flow's drawing gives way to keep the card in one frame (REV-HHS1-c 4: at 1536 x 864 the card stood 28 px over its room on the flow alone). |
+| 4161 | `PeopleScreen.DOCK_PAD` | `14, DOCK_GAP = 4, DOCK_COLUMN_GAP = 12` | The docked card's padding and the gap between its blocks and between its three columns (HHS1). |
+| 4163 | `PeopleScreen.DOCK_ROW_SLACK` | `8` | The pixels a docked row keeps free before its figure goes under its name (REV-HHS1 7): the measure is a canvas's, and a row's three nodes each snap to whole pixels, which drew up to 5 px wider at a... |
+| 4166 | `PeopleScreen.DOCK_ROW` | `Palette.SIZE_LABEL` | The type of the docked books' rows (HHS1): a label's size, the floor outside the flow. |
+| 4178 | `PeopleScreen.TAX_DOOR` | `HouseholdFlow.TAX_DOOR, HOMES_DOOR = HouseholdFlow.HOMES_DOOR` | The doors of the books' flow, as HouseholdFlow names them: the tax's and the rent's. |
+| 4262 | `PeopleScreen.VERDICT_WIDE` | `900` | How wide the verdict's sentence runs in Wide before it wraps. |
+| 4265 | `PeopleScreen.KEEP_AT` | `0, RENT_AT = 1, SHORT_AT = 2, WITHOUT_AT = 4` | The indexes in moneyCells() of the four the head keeps and the hero it leads with (mockup 11's head has these, and not the income per resident). |
+| 4268 | `PeopleScreen.RETIRED_PAY` | `"What the pension pays one retired person in a month.Every retired household is a cell ...` | What the retired companion's tooltip says: the pension is the model's (HouseholdAccounts.getPensionPerSenior()), the retired's cells are under the matrix. |
+| 4446 | `PeopleScreen.MONTH_WIDE` | `"The month as a chart, from the wages to what was saved"` | What stands for the two things of the lower half that keep their wide form in the panel: each one line and Open wide. |
+| 4447 | `PeopleScreen.DEBT_WIDE` | `"Debt by kind, with the income and payment burdens, is a table of eight columns"` |  |
+| 4450 | `PeopleScreen.SHORT_NAME` | `110` | The room a kind's name keeps in a row of the panel's one-line form, so it wraps at words and is never crushed by the figures beside it. |
+| 4770 | `PeopleScreen.LINE_ROOM` | `"-fx-padding: 3 0 3 0;", TIGHT_LINE_ROOM = "-fx-padding: 1 0 1 0;", HEAD_ROOM = "-fx-pa...` | Wide's room about a statement line and over a head (Statement.statementLine(), panelBlockHead()), and the docked statement's (tight()). |
+| 4774 | `PeopleScreen.STUDENT_HEAD` | `"STUDENT LOAN"` | The docked books' head over a student loan's lines, under whichever column stands shortest (REV-HHS1 delta 2's 3, REV-HHS1-c 2). |
+| 5050 | `PeopleScreen.QUIET_BOOKS` | `"Click a cell to open its books"` | The quiet card's first line. |
+| 5292 | `PeopleScreen.LIFE_NOTE` | `"Estates transfer existing wealth.Investment taxes are paid from investment returns; " ...` | What stands under the estates and taxes in both forms. |
+| 5389 | `PeopleScreen.CARS_INFO` | `"Bought out of savings past the same cushion a share is, so income " + "decides who can...` | The cars' (i): the old note. |
+| 5446 | `PeopleScreen.OWN_INFO` | `"The households that own the home they live in, over every household in the city; the r...` | The (i) of OWN THEIR HOME: who is counted, and the rest. |
+| 5450 | `PeopleScreen.HOME_COST_INFO` | `"The mean quote of the homes standing, each class's price weighted by the homes of that...` | The (i) of A HOME COSTS: how the price is struck. |
+| 5454 | `PeopleScreen.PRICE_OVER_PAY_INFO` | `"The years of a household's wages and pensions a home costs: the mean home's price over...` | The (i) of PRICE OVER PAY: the years of a household's pay a home costs. |
+| 5458 | `PeopleScreen.HOMES_SOLD_INFO` | `"Homes sold this month by every seller: owners moving on, estates, leavers, defaulters ...` | The (i) of HOMES SOLD: what counts as a sale, and months' supply. |
+| 5462 | `PeopleScreen.HOME_STAGES_INFO` | `"The share of each stage's households that own their home, as the bar.The mark is the s...` | The (i) of the stage rows: the bar, and its mark. |
+| 5640 | `PeopleScreen.BAR_ROOM` | `new javafx.geometry.Insets(8, 0, 0, 0)` | The room over the flow bar in a cell's statement: one object (KP2b), set where it is not that already (Pieces.vMargin). |
+| 5642 | `PeopleScreen.TIER_COL` | `96` | How wide a tier column is, and the household's name column: wide enough for a cell and a head at the label's size (UX9; the page is 1,440 across). |
+| 5643 | `PeopleScreen.SHAPE_COL` | `244` |  |
+| 5646 | `PeopleScreen.MATRIX_COLUMNS` | `"people.matrixColumns"` | The key a matrix grid keeps its columns under, then the count of tiers and the form: one list for each, made once in the grid's life (KP2b). |
+| 5672 | `PeopleScreen.MATRIX_NAME_WIDE` | `190, MATRIX_NAME_PANEL = 104` | How wide the matrix's name column is: in Wide an icon and a shape's whole name; in the panel an icon and its short name (shortShape), so that six tiers keep their columns at the panel's 560 px. |
+| 5678 | `PeopleScreen.PANEL_TIER_LEAST` | `62, HEAD_CHAR = 6` | The least a tier's column is in the panel (a cell's widest word, "never short", and its room), and what a character of a tier's head takes at the label's size: a head's longest word, whole, sets it... |
+| 5681 | `PeopleScreen.MATRIX_GAP` | `2, MATRIX_ROW = 18` | The gap between the matrix's columns, and the height of a cell (px). |
+| 5684 | `PeopleScreen.MATRIX_SWITCH` | `240` | The room the matrix's two-way switch takes before its chips wrap: the rest of the line is its heading's. |
+| 5687 | `PeopleScreen.LEFT_VIEW` | `"Left over", COVER_VIEW = "Months of cover"` | The matrix's two views, as the switch names them: the month left over, and the months a shortfall is carried by what a household has put by. |
+| 5690 | `PeopleScreen.NEVER_SHORT` | `"never short"` | What a cell says of a household that is never short: its month leaves it nothing below nothing, so there is no end to its cover. |
+| 5699 | `PeopleScreen.LEFT_DEEPEST` | `.5` | How much of what a household takes in, kept or lacking, the left-over scale's deepest green or red stands for: a month short by half its pay is as red as it goes. |
+| 5702 | `PeopleScreen.COVER_YEAR` | `12` | How many months of cover the cover scale takes for a household that is carried a full year; never short is above it. |
+| 5705 | `PeopleScreen.COVER_YEAR_SHADE` | `.6` | Where on the cover scale a year of cover stands (0 months is -1, never short +1): below never short, so that a cell short for a year and one never short differ. |
+| 5708 | `PeopleScreen.WASH_FAINTEST` | `.2, WASH_DEEPEST =.58` | How much of the verdict's colour the scale lets through over the ground at its faintest and at its deepest (an opacity). |
+| 5711 | `PeopleScreen.LEGEND_AT` | `{ - 1, -.5,.25,.6, 1 }` | The scale's places the legend draws, from the deepest red to the deepest green. |
+| 5788 | `PeopleScreen.MATRIX_INFO` | `"Every cell is one kind of household - a family shape at a pay tier, in a stage of adul...` | The matrix's heading (i): what a cell is, and what the two views say. |
+| 5926 | `PeopleScreen.STAGE_INFO` | `"Each adult stage keeps its own households and books.The columns are their pay tiers; c...` | What an adult stage's band says (i): each keeps its own households and books. |
+| 6166 | `PeopleScreen.BELOW_THE_RULE` | `"Below the rule: the retired, on a pension and no wage; the out of work, " + "on EI for...` | The section captions' (i): who is below the rule, and what their one cell says. |
+| 6418 | `PeopleScreen.NOTE_LONG` | `200` | The length past which Wide's note is body size (HHS1): at Statement's width it is a paragraph of three lines or more, which is body size and no less. |
+| 6835 | `PeopleScreen.SHOPPING_TAKES` | `"The shopping takes", PLAN_TAKES = "Planned spending takes", SHOPPING_SHARE = "Shopping...` | What the shares' shopping line says: a family's shopping, the statement's; the plan, for the people outside the families and the retired, whose ledger keeps what they planned to spend and no shoppi... |
 
 ### Pieces.java ([map](map/Pieces.md))
 
@@ -7879,14 +7947,19 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 58 | `Tour.LAYER_ID` | `"tour-layer", CARD_ID = "tour-card", RING_ID = "tour-ring", WORDS_ID = "tour-words", CO...` | The ids of the tour's own nodes, for FirstHourCheck. |
-| 62 | `Tour.CARD_WIDTH` | `320` | How wide a stop's card stands (px): three lines for a rail entry's line, and room beside them for its two buttons. |
-| 65 | `Tour.OFFER_WIDTH` | `380` | How wide the offer's card stands (px): its sentence is a line longer than a stop's. |
-| 68 | `Tour.CARD_NARROWEST` | `240` | The narrowest the card is let be, beside a control that leaves too little room at the full width (px). |
-| 71 | `Tour.MARGIN` | `12` | The least distance from the card to the window's edge (px). |
-| 74 | `Tour.GAP` | `14` | The distance from the ring to the card standing beside it (px). |
-| 77 | `Tour.RING_PAD` | `5, RING_RADIUS = 9, RING_WIDTH = 2.5` | How far the ring stands outside its control, how round its corners are, and how thick its line is (px). |
-| 80 | `Tour.SHADE` | `.66` | How dark the window is shaded round the hole (the founding screen's dimmer is .72 on its backdrop). |
+| 84 | `Tour.LAYER_ID` | `"tour-layer", CARD_ID = "tour-card", RING_ID = "tour-ring", WORDS_ID = "tour-words", CO...` | The ids of the tour's own nodes, for FirstHourCheck. |
+| 89 | `Tour.CARD_WIDTH` | `400` | How wide a card stands (px): its title on a line, its chips two rows at most. |
+| 92 | `Tour.RAIL_WIDTH` | `500` | How wide the rail's card stands (px): its eleven entries in two columns, each name with its few words on one line. |
+| 95 | `Tour.OFFER_WIDTH` | `640` | How wide the offer's card stands (px): its icon, its two lines and its two buttons on one row. |
+| 98 | `Tour.CARD_NARROWEST` | `340` | The narrowest a card is let be, beside a control that leaves too little room at its full width (px): the switch's row whole. |
+| 101 | `Tour.NARROWER` | `40` | How much narrower each try is than the last, beside a control (px). |
+| 104 | `Tour.MARGIN` | `12` | The least distance from the card to the window's edge (px). |
+| 107 | `Tour.GAP` | `14` | The distance from the ring to the card standing beside it (px). |
+| 110 | `Tour.RING_PAD` | `5, RING_RADIUS = 9, RING_WIDTH = 2.5` | How far the ring stands outside its control, how round its corners are, and how thick its line is (px). |
+| 113 | `Tour.PRESS_ROOM` | `24` | The middle of a ring's opening that a card laid over the ring never covers, a square this wide, or the opening where it is smaller (px). |
+| 116 | `Tour.SHADE` | `.66` | How dark the window is shaded round the hole (the founding screen's dimmer is .72 on its backdrop). |
+| 119 | `Tour.ICON_BOX` | `42, ICON = 22, CHIP_ICON = 16, RAIL_ICON = 16` | The card's icon square and its icon, a chip's icon, and a rail entry's (px). |
+| 122 | `Tour.LETTER_HEIGHT` | `30` | A rating letter's chip height: the line between two letters stands at its middle (px). |
 
 ### TradeScreen.java ([map](map/TradeScreen.md))
 
@@ -7988,78 +8061,79 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 326 | `UserInterface.STAGE` | `Palette.STAGE` | The middle of the window: the blackish blue everything else sits on (Palette.STAGE since 0.7.21). |
-| 503 | `UserInterface.SECONDS_PER_MONTH` | `5.0` | Real seconds a month takes at 1x. |
-| 506 | `UserInterface.SPEED_TOP` | `50` | The clock's top speed, the ladder's last rung: 50x, a month in a fiftieth of SECONDS_PER_MONTH (SL1, 2026-10-28: what a month's new routes must be found within, MapCheck's ROUTES_MONTH_MS). |
-| 518 | `UserInterface.SPEEDS` | `{ 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, SPEED_TOP }` | The ladder the speed steps along: a rung a click on the clock's two arrows since 0.7.21, and the stops the speed slider stuck to before. |
-| 519 | `UserInterface.NORMAL_SPEED` | `3` | 1x (package-private since TOUR1: FirstHourBench starts a clock at another speed) |
-| 528 | `UserInterface.COUNT_UP_TOP` | `10` | The fastest speed a figure still counts up at when a month lands (Jerus, 2026-10-23, the study's UP4 star 4: "Count up at 1x-10x only"); above it the figure is set at once. |
-| 591 | `UserInterface.PRESS_HELD` | `"UserInterface.pressHeld"` | The scene property that says a button is down (0.7.40), for what waits on a timer outside this class (TimeChart's settle). |
-| 598 | `UserInterface.HOLDS_CLOCK` | `"UserInterface.holdsClock"` | The property on a node whose press books the figures on it (UX15: Borrow): no month lands between the press and the release, as none does under a confirmation (0.7.22). |
-| 1545 | `UserInterface.WHEEL_STEP` | `48` | The least the first wheel event of a gesture may move the page, in pixels (since 2026-09-18 the first only; see scrollPageBy). |
-| 1648 | `UserInterface.GAME_MENUS` | `List.of("showMainMenu", "showSavingMenu", "showSaveSlotConfirm", "showLoadMenu", "loadS...` | The screens isGameMenu() names, in one list so a check can walk them (TR2's review: ReplayCheck kept a copy of it). |
-| 2044 | `UserInterface.WHEEL_GESTURE_GAP_NANOS` | `150_000_000L` | A wheel event this long after the last one starts a new gesture; a burst is closer than this. |
-| 2119 | `UserInterface.STRIP_INFLATION_QUIET` | `.03` | Inflation within this many points of the player's target (DebtManager.getInflationTarget()), either side, reads as on target. |
-| 2122 | `UserInterface.STRIP_INFLATION_OVER_TARGET` | `.05` | Inflation more than this many points over the player's target reads red: prices running away from what the player asked for. |
-| 2125 | `UserInterface.STRIP_DEFLATION_ALARM` | `Alerts.DEFLATION` | Deflation past this reads red, whatever the target: prices collapsing. |
-| 2137 | `UserInterface.DATE_WIDTH` | `164` | How wide the clock's date is held, so the tiles do not move as the day's name changes width: "28 September 2151" at the date's size, and a little over (0.7.24: at 17 px, so the money block and five... |
-| 2140 | `UserInterface.DATE_SIZE` | `17` | The date's size in the clock (0.7.24; it was 19). |
-| 2143 | `UserInterface.SPARK_MONTHS` | `120` | How many months a tile's sparkline draws: ten years, or everything recorded if less. |
-| 2146 | `UserInterface.SPARK_WIDTH` | `72` | A tile's sparkline at full size: on the label's row since 0.7.24, as the mockups draw it (it was 84 by 30, beside the words). |
-| 2148 | `UserInterface.SPARK_HEIGHT` | `16` | ...and its height, the label's row (0.7.24; it was 30). |
-| 2151 | `UserInterface.TILE_FIGURE` | `15` | The size of a tile's figure (0.7.24: 15, so the money block and five tiles fit a 1,280 window whole; it was 17). |
-| 2153 | `UserInterface.TILE_LABEL` | `10.5` | The size of a tile's label, and of the money block's. |
-| 2155 | `UserInterface.TILE_CHANGE` | `10.5` | The size of a tile's change line (0.7.24; it was 11). |
-| 2157 | `UserInterface.TILE_GAP` | `6` | The gap between a figure and its change line beside it, in the strip (UX2). |
-| 2343 | `UserInterface.FIRST_RATE` | `"first rate in "` | What the INFLATION tile's figure says ahead of the months before the first rate (TOUR1: it said "rate in ~37 mo"): "first rate in ~37 months". |
-| 2346 | `UserInterface.FIRST_RATE_NARROW` | `"in "` | ...and the same in fewer words, drawn where the tile has not the room for the longer beside its shortest line (Headline.shorter): "in ~37 months". |
-| 2354 | `UserInterface.NONE_FREE` | `"none free"` | What the OUT OF WORK tile's line says where the jobs have no one left to fill them, in its narrow form (TOUR1: "none spare"); the wide form is CityNeeds.NO_WORKERS_FREE. |
-| 2357 | `UserInterface.JOBLESS_NORMAL` | `"normal"` | What the OUT OF WORK tile's line says where the share out of work is between the two lines (TOUR1: "healthy slack" and "slack"). |
-| 2360 | `UserInterface.GROWTH_AT_24` | `"growth at month 24"` | What the GDP tile's line says in the year after the first, until two years of output give a growth to read (TOUR1: "growth from month 24"). |
-| 2363 | `UserInterface.GROWTH_AT_24_NARROW` | `"growth at m24"` | ...and the same in the narrow form (TOUR1: "growth from m24"). |
-| 2690 | `UserInterface.MONEY_FIGURE` | `17` | The cash in the money block: 17 px in the 52 px strip (UX2; the mockups' 28 px in the 84 px header until then), a size over the tiles' figures. |
-| 2778 | `UserInterface.GDP` | `"GDP"` | The tile of the city's output. |
-| 3288 | `UserInterface.BACKDROP_BLOCK` | `"#121c28"` | The building blocks' fill and edge, and an unlit window, on the backdrop: the skyline's own darks, under the panels' ground. |
-| 3289 | `UserInterface.BACKDROP_EDGE` | `"#1d2b3c"` |  |
-| 3290 | `UserInterface.BACKDROP_WINDOW` | `"#22344a"` |  |
-| 3293 | `UserInterface.FOUNDING_DIM` | `.72` | How dark the founding screen dims the backdrop under its panel: the mockups' 0.72. |
-| 3296 | `UserInterface.MENU_CITIES` | `3` | Up to this many of the cities saved last, as cards at the menu's bottom right. |
-| 3688 | `UserInterface.MENU_LEFT` | `96` | How far in from the window's left the menu's column and version sit. |
-| 3691 | `UserInterface.MENU_FOOT` | `36` | How far above the window's foot the menu's version line sits. |
-| 3694 | `UserInterface.MENU_EDGE` | `8` | The least inset of the column or version from the nearest window edge on a short window. |
-| 3697 | `UserInterface.MENU_CLEAR` | `12` | The room the menu keeps between its column's last button and the version line's top (SCW1, MFT1). |
-| 3700 | `UserInterface.MENU_TOP_LEAST` | `24` | The least distance from the window's top to the menu's column, on a short window. |
-| 3703 | `UserInterface.MENU_GAP` | `12` | The gap between the menu column's rows where the window has room: the mockups' 12. |
-| 3706 | `UserInterface.MENU_GAP_LEAST` | `4` | The least that gap closes to on a short window, so the column clears the version line (SCW1, MFT1). |
-| 3709 | `UserInterface.MENU_HEAD_FOOT` | `30` | The room under the strapline, over Continue, where the window has room: the mockups' 30. |
-| 3712 | `UserInterface.MENU_HEAD_FOOT_LEAST` | `8` | The least that room closes to on a short window (SCW1, MFT1). |
-| 3715 | `UserInterface.MENU_FACE` | `56` | A menu button's least height where the window has room, the mockups' 56. |
-| 3718 | `UserInterface.MENU_BUTTON_PAD` | `12` | The vertical padding on a menu button where the window has room. |
-| 3721 | `UserInterface.MENU_BUTTON_PAD_LEAST` | `7` | The least vertical padding on the button when the column needs to shrink (SCW1, MFT1). |
-| 3740 | `UserInterface.MENU_BUTTON` | `360` | The menu's buttons' width, as the mockups draw them. |
-| 3852 | `UserInterface.CITY_CARD` | `250` | A city card's width, as the mockups draw it. |
-| 3901 | `UserInterface.SAVED_AT` | `java.time.format.DateTimeFormatter.ofPattern("d MMM HH:mm")` |  |
-| 4549 | `UserInterface.TIP_WIDTH` | `420` | The width a tooltip's text wraps at, unless it asked for its own. |
-| 4739 | `UserInterface.VOLUME_WIDTH` | `220` | How wide a volume's slider is on Settings (SND1). |
-| 4742 | `UserInterface.VOLUME_STEP` | `5` | A volume's step on its slider, in points of 0 to 100. |
-| 4874 | `UserInterface.PAGE_FOOT` | `24` | Room left under the end of every scrolled page: a margin, since nothing floats over the stage's foot (0.7.21; it was 90, the dome's 74 and a margin). |
-| 4876 | `UserInterface.PAGE_FOOT_ROOM` | `new javafx.geometry.Insets(0, 0, PAGE_FOOT, 0)` | One bottom margin for every kept scrolling page; the dimensions follow PAGE_FOOT. |
-| 4946 | `UserInterface.SCROLLED_CHROME` | `"scrolled.chrome"` | The key in a scroller's properties for the chrome its height is bound to (scrolled()). |
-| 5510 | `UserInterface.MONTHS_LEAST` | `52` | The least width of the Building chip's months, "\u00b7 99 mo" at 11 px mono, so a month that changes a digit moves nothing at the strip's right. |
-| 5793 | `UserInterface.PANEL_TEXT` | `256` | How wide the construction panel's lines wrap: the panel less its padding. |
-| 5954 | `UserInterface.RAIL_WIDTH` | `Palette.RAIL` | The rail's width: an icon over its name, as the mockups draw it (0.7.21; it was 46). |
-| 5957 | `UserInterface.RAIL_BUTTON` | `54` | A rail button's height, and the least it may shrink to on a short window. |
-| 5958 | `UserInterface.RAIL_BUTTON_MIN` | `40` |  |
-| 5961 | `UserInterface.RAIL_ICON` | `20` | How big a rail icon is drawn: its 24-unit grid at 20 pixels. |
-| 6432 | `UserInterface.INBOX_WIDTH` | `530` | See noticeRow: sized to the notice bodies, which are hand-wrapped at about 62 characters. |
-| 6794 | `UserInterface.TOAST_SECONDS` | `8` | How long a toast stays before it fades, in seconds. |
-| 6797 | `UserInterface.TOAST_MAX` | `3` | How many toasts at once. |
-| 6800 | `UserInterface.TOAST_WIDTH` | `340` | How wide a toast's text wraps. |
-| 6803 | `UserInterface.TOAST_RIGHT` | `Frame.GUTTER + 8, TOAST_FOOT = 16` | The toasts' corner: this far in from the stage's right edge, left of the map's zoom in the gutter (UX2), and this far up from its foot. |
-| 6806 | `UserInterface.DISMISSED_SECONDS` | `6` | How long "Dismissed" stays, with its Undo, in seconds. |
-| 6809 | `UserInterface.TOAST_LOOK` | `"-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 6;" + " -fx-borde...` | A toast's look: the panels' ground and edge, quiet beside the marks. |
-| 6844 | `UserInterface.TOAST_LIFE` | `"cbs.toast.life"` | The property a toast carries its timer under, for the bench that runs it to its end (FrameBench.toastLeaves). |
-| 7106 | `UserInterface.SPEED_MIN_WIDTH` | `34` | The least the reading is wide, in pixels: the width it held before UP7, so that at pace it sits where it did. |
+| 330 | `UserInterface.STAGE` | `Palette.STAGE` | The middle of the window: the blackish blue everything else sits on (Palette.STAGE since 0.7.21). |
+| 507 | `UserInterface.SECONDS_PER_MONTH` | `5.0` | Real seconds a month takes at 1x. |
+| 510 | `UserInterface.SPEED_TOP` | `50` | The clock's top speed, the ladder's last rung: 50x, a month in a fiftieth of SECONDS_PER_MONTH (SL1, 2026-10-28: what a month's new routes must be found within, MapCheck's ROUTES_MONTH_MS). |
+| 522 | `UserInterface.SPEEDS` | `{ 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, SPEED_TOP }` | The ladder the speed steps along: a rung a click on the clock's two arrows since 0.7.21, and the stops the speed slider stuck to before. |
+| 523 | `UserInterface.NORMAL_SPEED` | `3` | 1x (package-private since TOUR1: FirstHourBench starts a clock at another speed) |
+| 532 | `UserInterface.COUNT_UP_TOP` | `10` | The fastest speed a figure still counts up at when a month lands (Jerus, 2026-10-23, the study's UP4 star 4: "Count up at 1x-10x only"); above it the figure is set at once. |
+| 595 | `UserInterface.PRESS_HELD` | `"UserInterface.pressHeld"` | The scene property that says a button is down (0.7.40), for what waits on a timer outside this class (TimeChart's settle). |
+| 602 | `UserInterface.HOLDS_CLOCK` | `"UserInterface.holdsClock"` | The property on a node whose press books the figures on it (UX15: Borrow): no month lands between the press and the release, as none does under a confirmation (0.7.22). |
+| 1556 | `UserInterface.WHEEL_STEP` | `48` | The least the first wheel event of a gesture may move the page, in pixels (since 2026-09-18 the first only; see scrollPageBy). |
+| 1659 | `UserInterface.GAME_MENUS` | `List.of("showMainMenu", "showSavingMenu", "showSaveSlotConfirm", "showLoadMenu", "loadS...` | The screens isGameMenu() names, in one list so a check can walk them (TR2's review: ReplayCheck kept a copy of it). |
+| 2055 | `UserInterface.WHEEL_GESTURE_GAP_NANOS` | `150_000_000L` | A wheel event this long after the last one starts a new gesture; a burst is closer than this. |
+| 2130 | `UserInterface.STRIP_INFLATION_QUIET` | `.03` | Inflation within this many points of the player's target (DebtManager.getInflationTarget()), either side, reads as on target. |
+| 2133 | `UserInterface.STRIP_INFLATION_OVER_TARGET` | `.05` | Inflation more than this many points over the player's target reads red: prices running away from what the player asked for. |
+| 2136 | `UserInterface.STRIP_DEFLATION_ALARM` | `Alerts.DEFLATION` | Deflation past this reads red, whatever the target: prices collapsing. |
+| 2148 | `UserInterface.DATE_WIDTH` | `164` | How wide the clock's date is held, so the tiles do not move as the day's name changes width: "28 September 2151" at the date's size, and a little over (0.7.24: at 17 px, so the money block and five... |
+| 2151 | `UserInterface.DATE_SIZE` | `17` | The date's size in the clock (0.7.24; it was 19). |
+| 2154 | `UserInterface.SPARK_MONTHS` | `120` | How many months a tile's sparkline draws: ten years, or everything recorded if less. |
+| 2157 | `UserInterface.SPARK_WIDTH` | `72` | A tile's sparkline at full size: on the label's row since 0.7.24, as the mockups draw it (it was 84 by 30, beside the words). |
+| 2159 | `UserInterface.SPARK_HEIGHT` | `16` | ...and its height, the label's row (0.7.24; it was 30). |
+| 2162 | `UserInterface.TILE_FIGURE` | `15` | The size of a tile's figure (0.7.24: 15, so the money block and five tiles fit a 1,280 window whole; it was 17). |
+| 2164 | `UserInterface.TILE_LABEL` | `10.5` | The size of a tile's label, and of the money block's. |
+| 2166 | `UserInterface.TILE_CHANGE` | `10.5` | The size of a tile's change line (0.7.24; it was 11). |
+| 2168 | `UserInterface.TILE_GAP` | `6` | The gap between a figure and its change line beside it, in the strip (UX2). |
+| 2355 | `UserInterface.FIRST_RATE` | `"first rate in "` | What the INFLATION tile's figure says ahead of the months before the first rate (TOUR1: it said "rate in ~37 mo"): "first rate in ~37 months". |
+| 2358 | `UserInterface.FIRST_RATE_NARROW` | `"in "` | ...and the same in fewer words, drawn where the tile has not the room for the longer beside its shortest line (Headline.shorter): "in ~37 months". |
+| 2366 | `UserInterface.NONE_FREE` | `"none free"` | What the OUT OF WORK tile's line says where the jobs have no one left to fill them, in its narrow form (TOUR1: "none spare"); the wide form is CityNeeds.NO_WORKERS_FREE. |
+| 2369 | `UserInterface.JOBLESS_NORMAL` | `"normal"` | What the OUT OF WORK tile's line says where the share out of work is between the two lines (TOUR1: "healthy slack" and "slack"). |
+| 2372 | `UserInterface.GROWTH_AT_24` | `"growth at month 24"` | What the GDP tile's line says in the year after the first, until two years of output give a growth to read (TOUR1: "growth from month 24"). |
+| 2375 | `UserInterface.GROWTH_AT_24_NARROW` | `"growth at m24"` | ...and the same in the narrow form (TOUR1: "growth from m24"). |
+| 2702 | `UserInterface.MONEY_FIGURE` | `17` | The cash in the money block: 17 px in the 52 px strip (UX2; the mockups' 28 px in the 84 px header until then), a size over the tiles' figures. |
+| 2790 | `UserInterface.GDP` | `"GDP"` | The tile of the city's output. |
+| 3300 | `UserInterface.BACKDROP_BLOCK` | `"#121c28"` | The building blocks' fill and edge, and an unlit window, on the backdrop: the skyline's own darks, under the panels' ground. |
+| 3301 | `UserInterface.BACKDROP_EDGE` | `"#1d2b3c"` |  |
+| 3302 | `UserInterface.BACKDROP_WINDOW` | `"#22344a"` |  |
+| 3305 | `UserInterface.FOUNDING_DIM` | `.72` | How dark the founding screen dims the backdrop under its panel: the mockups' 0.72. |
+| 3308 | `UserInterface.MENU_CITIES` | `3` | Up to this many of the cities saved last, as cards at the menu's bottom right. |
+| 3737 | `UserInterface.MENU_LEFT` | `96` | How far in from the window's left the menu's column and version sit. |
+| 3740 | `UserInterface.MENU_FOOT` | `36` | How far above the window's foot the menu's version line sits. |
+| 3743 | `UserInterface.MENU_EDGE` | `8` | The least inset of the column or version from the nearest window edge on a short window. |
+| 3746 | `UserInterface.MENU_CLEAR` | `12` | The room the menu keeps between its column's last button and the version line's top (SCW1, MFT1). |
+| 3749 | `UserInterface.MENU_TOP_LEAST` | `24` | The least distance from the window's top to the menu's column, on a short window. |
+| 3752 | `UserInterface.MENU_GAP` | `12` | The gap between the menu column's rows where the window has room: the mockups' 12. |
+| 3755 | `UserInterface.MENU_GAP_LEAST` | `4` | The least that gap closes to on a short window, so the column clears the version line (SCW1, MFT1). |
+| 3758 | `UserInterface.MENU_HEAD_FOOT` | `30` | The room under the strapline, over Continue, where the window has room: the mockups' 30. |
+| 3761 | `UserInterface.MENU_HEAD_FOOT_LEAST` | `8` | The least that room closes to on a short window (SCW1, MFT1). |
+| 3764 | `UserInterface.MENU_FACE` | `56` | A menu button's least height where the window has room, the mockups' 56. |
+| 3767 | `UserInterface.MENU_BUTTON_PAD` | `12` | The vertical padding on a menu button where the window has room. |
+| 3770 | `UserInterface.MENU_BUTTON_PAD_LEAST` | `7` | The least vertical padding on the button when the column needs to shrink (SCW1, MFT1). |
+| 3794 | `UserInterface.MENU_BUTTON` | `360` | The menu's buttons' width, as the mockups draw them. |
+| 3797 | `UserInterface.MENU_FACE_BIG` | `96, MENU_WORD_BIG = 22, MENU_UNDER_BIG = 13` | A new player's first button (TOUR2): its least height where the window has room, as start-screen-new.png draws it, and its words' size and the line's under them. |
+| 3925 | `UserInterface.CITY_CARD` | `250` | A city card's width, as the mockups draw it. |
+| 3974 | `UserInterface.SAVED_AT` | `java.time.format.DateTimeFormatter.ofPattern("d MMM HH:mm")` |  |
+| 4632 | `UserInterface.TIP_WIDTH` | `420` | The width a tooltip's text wraps at, unless it asked for its own. |
+| 4822 | `UserInterface.VOLUME_WIDTH` | `220` | How wide a volume's slider is on Settings (SND1). |
+| 4825 | `UserInterface.VOLUME_STEP` | `5` | A volume's step on its slider, in points of 0 to 100. |
+| 4957 | `UserInterface.PAGE_FOOT` | `24` | Room left under the end of every scrolled page: a margin, since nothing floats over the stage's foot (0.7.21; it was 90, the dome's 74 and a margin). |
+| 4959 | `UserInterface.PAGE_FOOT_ROOM` | `new javafx.geometry.Insets(0, 0, PAGE_FOOT, 0)` | One bottom margin for every kept scrolling page; the dimensions follow PAGE_FOOT. |
+| 5029 | `UserInterface.SCROLLED_CHROME` | `"scrolled.chrome"` | The key in a scroller's properties for the chrome its height is bound to (scrolled()). |
+| 5605 | `UserInterface.MONTHS_LEAST` | `52` | The least width of the Building chip's months, "\u00b7 99 mo" at 11 px mono, so a month that changes a digit moves nothing at the strip's right. |
+| 5888 | `UserInterface.PANEL_TEXT` | `256` | How wide the construction panel's lines wrap: the panel less its padding. |
+| 6049 | `UserInterface.RAIL_WIDTH` | `Palette.RAIL` | The rail's width: an icon over its name, as the mockups draw it (0.7.21; it was 46). |
+| 6052 | `UserInterface.RAIL_BUTTON` | `54` | A rail button's height, and the least it may shrink to on a short window. |
+| 6053 | `UserInterface.RAIL_BUTTON_MIN` | `40` |  |
+| 6056 | `UserInterface.RAIL_ICON` | `20` | How big a rail icon is drawn: its 24-unit grid at 20 pixels. |
+| 6573 | `UserInterface.INBOX_WIDTH` | `530` | See noticeRow: sized to the notice bodies, which are hand-wrapped at about 62 characters. |
+| 6935 | `UserInterface.TOAST_SECONDS` | `8` | How long a toast stays before it fades, in seconds. |
+| 6938 | `UserInterface.TOAST_MAX` | `3` | How many toasts at once. |
+| 6941 | `UserInterface.TOAST_WIDTH` | `340` | How wide a toast's text wraps. |
+| 6944 | `UserInterface.TOAST_RIGHT` | `Frame.GUTTER + 8, TOAST_FOOT = 16` | The toasts' corner: this far in from the stage's right edge, left of the map's zoom in the gutter (UX2), and this far up from its foot. |
+| 6947 | `UserInterface.DISMISSED_SECONDS` | `6` | How long "Dismissed" stays, with its Undo, in seconds. |
+| 6950 | `UserInterface.TOAST_LOOK` | `"-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 6;" + " -fx-borde...` | A toast's look: the panels' ground and edge, quiet beside the marks. |
+| 6985 | `UserInterface.TOAST_LIFE` | `"cbs.toast.life"` | The property a toast carries its timer under, for the bench that runs it to its end (FrameBench.toastLeaves). |
+| 7282 | `UserInterface.SPEED_MIN_WIDTH` | `34` | The least the reading is wide, in pixels: the width it held before UP7, so that at pace it sits where it did. |
 
 ### VaultTable.java ([map](map/VaultTable.md))
 
@@ -8109,7 +8183,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1033 | `ZoningScreen.PANEL_LADDER` | `PanelPieces.CARD_WIDE - 26` | A dial's ladder on a card in the panel (UX21): the panel card's width less its padding and edge, where the wide card's 520 runs past it. |
 | 1170 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (3222 constants)
+## harnesses (3254 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -8992,11 +9066,11 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 49 | `DemoCapCheck.out` | `System.out` |  |
-| 52 | `DemoCapCheck.WINDOWS` | `{ { 1536, 864 }, { 1920, 1080 } }` | The two windows the closing screen must fit (LaunchNoteCheck's). |
-| 55 | `DemoCapCheck.LEAD` | `12` | How many months before the cap the played city is handed to the window's clock. |
-| 58 | `DemoCapCheck.SLOT` | `10` | The scratch slot the cap's save goes to: the harnesses' slot, never one of 1-9. |
-| 61 | `DemoCapCheck.CLOCK_MS` | `180_000` | How long the window's clock may take to reach the cap from the played city (ms): twelve months at the top rung. |
+| 51 | `DemoCapCheck.out` | `System.out` |  |
+| 54 | `DemoCapCheck.WINDOWS` | `{ { 1536, 864 }, { 1920, 1080 } }` | The two windows the closing screen must fit (LaunchNoteCheck's). |
+| 57 | `DemoCapCheck.LEAD` | `12` | How many months before the cap the played city is handed to the window's clock. |
+| 60 | `DemoCapCheck.SLOT` | `10` | The scratch slot the cap's save goes to: the harnesses' slot, never one of 1-9. |
+| 63 | `DemoCapCheck.CLOCK_MS` | `180_000` | How long the window's clock may take to reach the cap from the played city (ms): twelve months at the top rung. |
 
 ### DenominationCheck.java ([map](map/DenominationCheck.md))
 
@@ -9380,23 +9454,52 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 76 | `FirstHourCheck.out` | `System.out` |  |
-| 79 | `FirstHourCheck.WINDOWS` | `{ { 1536, 864 }, { 1920, 1080 } }` | The two windows every page must fit (FinancesPanelCheck's). |
-| 82 | `FirstHourCheck.WAIT_MS` | `120_000` | The longest a wait for the Earth's data, a spot or a card is given (ms): a bound, never a pause, since each wait ends the moment its condition holds. |
-| 85 | `FirstHourCheck.BENCH_QUIET_MS` | `3_000` | How long a bench's founding page is left to show it opens as it was (ms): long enough for the quick start's worker to have answered, were it to run. |
-| 88 | `FirstHourCheck.ROWS` | `List.of("Seniors", "The out of work", "The hungry", "Sectors")` | The rows of the opening policies' page by whom, in the order drawn (OpeningPoliciesCheck's). |
-| 346 | `FirstHourCheck.NO_ALERT` | `new Alerts.View(List.of(), List.of())` | The row with nothing on it: an input of next(), for the steps that stand where no alert does. |
-| 349 | `FirstHourCheck.ROW_MONTHS` | `400` | The most months section 3's played city is given for its row to carry SEVERAL_KINDS kinds (the 80's default city, automatic building on, carries fifteen in four hundred). |
-| 352 | `FirstHourCheck.SEVERAL_KINDS` | `8` | How many distinct kinds the played city's row must have carried before it is let go: several, so the box names more than one page. |
-| 355 | `FirstHourCheck.ROW_LEAST` | `200` | ...and the least months it is played, so the row's kinds change under the box and the player has dismissed the box's warning at least once (every hundred months). |
-| 358 | `FirstHourCheck.NEXT_WIDTH` | `FirstHourBench.nextWidth()` | The next step's width the console draws it at (BottomConsole.NEXT_WIDTH), for what the log prints. |
-| 361 | `FirstHourCheck.BENCH_MONTHS` | `24` | The months of the real window stepped by hand, a city each. |
-| 364 | `FirstHourCheck.PLAYED_MONTHS` | `120` | The months the bench's played city has run before its window opens (it is auto-built: its row carries warnings). |
-| 725 | `FirstHourCheck.PICTURES` | `System.getProperty("cbs.tour.pictures")` | Where the pictures go: the folder cbs.tour.pictures names (none: no pictures are written). |
-| 853 | `FirstHourCheck.BENEATH` | `List.of(FirstHour.PLAY_CONTROL, FirstHour.railControl("land"), FirstHour.railControl("r...` | The central points of the controls pressed beneath the layer, one of which is out of the card and the ring at every stop. |
-| 1171 | `FirstHourCheck.OLD_PHRASES` | `List.of("nobody spare", "none spare", "same structure", "the book:", "no city paper", "...` | The phrases TOUR1 took off the screen, found in any label on show (lower-cased). |
-| 1174 | `FirstHourCheck.OLD_WORDS` | `List.of("slack", "hoarding", "thin")` | ...the single words, found whole in a label on show (a page's prose may say "nothing" and "something"). |
-| 1177 | `FirstHourCheck.OLD_LONE` | `List.of("trust", "capital", "busts", "owed")` | ...and the alert chip's four lone names, found as a whole name in a label of the chip's list. |
+| 122 | `FirstHourCheck.out` | `System.out` |  |
+| 125 | `FirstHourCheck.WINDOWS` | `{ { 1536, 864 }, { 1920, 1080 } }` | The two windows every page must fit (FinancesPanelCheck's). |
+| 128 | `FirstHourCheck.WAIT_MS` | `120_000` | The longest a wait for the Earth's data, a spot or a card is given (ms): a bound, never a pause, since each wait ends the moment its condition holds. |
+| 131 | `FirstHourCheck.BENCH_QUIET_MS` | `3_000` | How long a bench's founding page is left to show it opens as it was (ms): long enough for the quick start's worker to have answered, were it to run. |
+| 134 | `FirstHourCheck.SHORT` | `{ 1536, LeastWindow.HIGH }` | A window too short for automatic building's card to show at the top of Build, as short as the window is let be: its control lies wholly below the page's view until the tour scrolls it in (REV-TOUR2... |
+| 137 | `FirstHourCheck.LEAST` | `{ LeastWindow.WIDE, LeastWindow.HIGH }` | The least window the game is let be (UserInterface's: 1080p at 200%), where the page is wider than the window and its sides out of it. |
+| 140 | `FirstHourCheck.SCREENS` | `{ { 1366, 768, 1 }, { 1920, 1080, 1 }, { 1920, 1080, 1.5 }, { 1920, 1080, 2 }, { 3840, ...` | Screens the window's least is checked on, {wide, high, scale} in physical px: 1366 x 768 at 100%, 1920 x 1080 at 100, 150 and 200%, 3840 x 2160 at 200 and 300% (REV-TOUR2 delta 11). |
+| 143 | `FirstHourCheck.TASKBAR` | `48` | The taskbar a screen's visual bounds leave out (logical px): Windows 11's. |
+| 146 | `FirstHourCheck.FRAME` | `{ 16, 39 }` | A window's frame round its scene, {wide, high} in logical px: Windows' edges and title bar, about. |
+| 149 | `FirstHourCheck.ROUNDED` | `{ { 1366, 820, 1.5, 911, 547, 1.5 }, { 1366, 820, 1.5, 1366 / 1.5, 820 / 1.5, 1.5 } }` | A work area of 1366 x 820 px at 150%, {wide, high (physical px), scale, visual wide, high (logical px), the window's scale}: as Windows JavaFX gives it, in whole logical px (547 high, which is 821 ... |
+| 152 | `FirstHourCheck.MIXED` | `{ 1366, 768 - TASKBAR, 1, 1366, 768 - TASKBAR, 2 }` | A 1366 x 768 screen at 100% under a window still at 200%, as ROUNDED's and the window's scale last: Windows JavaFX rescales a window dragged onto another screen only once more than 60% of it is the... |
+| 155 | `FirstHourCheck.SMALL` | `{ { 1024, 640 }, { 1280, 720 }, { 1100, 620 } }` | Windows a player may shrink the game to above the least, the last an odd one: the tour walked in each and in LEAST by presses alone (REV-TOUR2 delta 10). |
+| 158 | `FirstHourCheck.MENU_LEAST` | `{ 1280, 720 }` | The least window the main menu's column must fit in a city, with Record and Replay and the tutorial's row (TOUR2). |
+| 161 | `FirstHourCheck.FOLD_MONTHS` | `36` | How long the city in that window has stood unbuilt (months): its advice list long enough to put automatic building's card under the fold (REV-TOUR2 2). |
+| 165 | `FirstHourCheck.HELD_PRESSES` | `3` | How many presses a held key sends before it is let go, in the fixtures for a key held down (the keyboard's repeat, REV-TOUR2 4). |
+| 168 | `FirstHourCheck.MOST_BORROWINGS` | `8` | The most borrowings the fixtures make to bring a city's rating off AAA (REV-TOUR2 12), each four times the last: a bound, the fixture stopping once it is off. |
+| 171 | `FirstHourCheck.GOAL_BACK_MS` | `3_000` | The longest the ring is given to go back to the goal card once it is on show again (ms): a bound, the wait ending once it has. |
+| 174 | `FirstHourCheck.ROWS` | `List.of("Seniors", "The out of work", "The hungry", "Sectors")` | The rows of the opening policies' page by whom, in the order drawn (OpeningPoliciesCheck's). |
+| 451 | `FirstHourCheck.NO_ALERT` | `new Alerts.View(List.of(), List.of())` | The row with nothing on it: an input of next(), for the steps that stand where no alert does. |
+| 454 | `FirstHourCheck.ROW_MONTHS` | `400` | The most months section 3's played city is given for its row to carry SEVERAL_KINDS kinds (the 80's default city, automatic building on, carries fifteen in four hundred). |
+| 457 | `FirstHourCheck.SEVERAL_KINDS` | `8` | How many distinct kinds the played city's row must have carried before it is let go: several, so the box names more than one page. |
+| 460 | `FirstHourCheck.ROW_LEAST` | `200` | ...and the least months it is played, so the row's kinds change under the box and the player has dismissed the box's warning at least once (every hundred months). |
+| 463 | `FirstHourCheck.NEXT_WIDTH` | `FirstHourBench.nextWidth()` | The next step's width the console draws it at (BottomConsole.NEXT_WIDTH), for what the log prints. |
+| 466 | `FirstHourCheck.BENCH_MONTHS` | `24` | The months of the real window stepped by hand, a city each. |
+| 469 | `FirstHourCheck.PLAYED_MONTHS` | `120` | The months the bench's played city has run before its window opens (it is auto-built: its row carries warnings). |
+| 833 | `FirstHourCheck.PICTURES` | `System.getProperty("cbs.tour.pictures")` | Where the pictures go: the folder cbs.tour.pictures names (none: no pictures are written). |
+| 947 | `FirstHourCheck.BENEATH` | `List.of(FirstHour.PLAY_CONTROL, FirstHour.GOAL_CONTROL, FirstHour.railControl("land"), ...` | The central points of the controls pressed beneath the layer, one of which is out of the card and the ring at every card. |
+| 951 | `FirstHourCheck.ORDER` | `List.of(FirstHour.BUILD_CARD, FirstHour.INVESTORS_CARD, FirstHour.AUTO_CARD, FirstHour....` | The cards in Jerus's order (his picture, 2026-12-13): build, investors, automatic building, borrow, rules, warnings, the rest of the rail, go. |
+| 955 | `FirstHourCheck.BONE_TYPES` | `Map.of("power", EnumSet.of(BuildingType.ELECTRICITY), "water", EnumSet.of(BuildingType....` | The building types each of the build card's chips names: together they must be every type the city builds itself (BuildAdvice's city categories). |
+| 960 | `FirstHourCheck.MOST_MONTHS_TO_AN_ALERT` | `48` | The most months the window plays a founded city for its alert row to carry an alert (the warnings card on the row). |
+| 963 | `FirstHourCheck.MOST_SENTENCES` | `2, MOST_WORDS = 25` | The most a card's words may run to (Jerus: one or two sentences, short). |
+| 1838 | `FirstHourCheck.OLD_PHRASES` | `List.of("nobody spare", "none spare", "same structure", "the book:", "no city paper", "...` | The phrases TOUR1 took off the screen, found in any label on show (lower-cased). |
+| 1841 | `FirstHourCheck.OLD_WORDS` | `List.of("slack", "hoarding", "thin")` | ...the single words, found whole in a label on show (a page's prose may say "nothing" and "something"). |
+| 1844 | `FirstHourCheck.OLD_LONE` | `List.of("trust", "capital", "busts", "owed")` | ...and the alert chip's four lone names, found as a whole name in a label of the chip's list. |
+| 2091 | `FirstHourCheck.NOT_A_PAIR` | `Map.ofEntries(Map.entry("START/ENTER", "Enter presses the start screen's button at its ...` | The pairs of the table no player's hands carry across, and why: the key is the change's other way, or does nothing where it would land. |
+| 2113 | `FirstHourCheck.INERT` | `Map.of("FOUND/DOUBLE", "the tour's shade", "CARD/DOUBLE", "the tour's shade", "TAKE/DOU...` | The pairs played whose second half lands, at 1536 x 864, on nothing that takes it, so they are not red without the fence: where the second click lands. |
+| 2119 | `FirstHourCheck.PLAYED` | `new java.util.LinkedHashSet<>()` | The pairs played, each once, in the order played. |
+| 2138 | `FirstHourCheck.WALKS` | `List.of(FirstHourCheck : : clicksWalk, FirstHourCheck : : keysWalk, FirstHourCheck : : ...` |  |
+| 2153 | `FirstHourCheck.FOUND_IT` | `"Found the city", AS_IT_STANDS = "Start as it stands"` |  |
+| 2154 | `FirstHourCheck.RING` | `b -> { double[] r = b.stand().ring(); return r = = null ? null : new double[] { r [ 0 ]...` |  |
+| 2162 | `FirstHourCheck.LIT` | `b -> b.enabled(FOUND_IT)` |  |
+| 2163 | `FirstHourCheck.TOUR_ON` | `b -> b.tourUp() & & ! b.offerUp()` |  |
+| 2164 | `FirstHourCheck.POPUP_ON` | `b -> b.screen().equals(FirstHourBench.popup())` |  |
+| 2165 | `FirstHourCheck.AT_THE_MAP` | `b -> ! b.tourUp() & & b.screen().equals(FirstHourBench.mapScreen()) & & ! b.running()` |  |
+| 2347 | `FirstHourCheck.PLACE` | `"Lon"` | A place the founding search finds on the real Earth. |
+| 2481 | `FirstHourCheck.LETTER` | `"A letter to fold"` | The letter section 10 folds open and shut. |
 
 ### FitoutCheck.java ([map](map/FitoutCheck.md))
 
@@ -10256,41 +10359,41 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 2004 | `KeptCheck.UX20_MONTHS` | `4` | Months each UX20 sequence below is held through: enough for a figure to move and for a page to be handed back more than once. |
 | 2262 | `KeptCheck.GSS1_HEAD_PX` | `9` | How much taller a fixture makes the head over a page's scroller, as a figure's note that wraps to another line makes it (Lending wide, 4 px at PW8's month 7384). |
 | 2586 | `KeptCheck.CLAIMS_TITLE` | `"gains tax and unclaimed property: owed and held, not revenue"` | The claims fold's title on Revenue (GovernmentScreen.claimsFold()). |
-| 3722 | `KeptCheck.SITE_ROWS` | `6` | The rows the Sites tab and the timeline are kept at while Build and the construction page are watched: a site each. |
-| 3725 | `KeptCheck.SITE_ORDER` | `{ "Gravel Road", "Walk-in Clinic", "Paved Road", "Bus Network", "Elementary School", "P...` | What is ordered, in turn, to put a site on: the cheap, quick works first. |
-| 4072 | `KeptCheck.FUNDING_SHORT_BY` | `4` | How many times over the funding page's run is short of what the market lends: each offer's bids reach at most this part of the gap (KBF1). |
-| 4204 | `KeptCheck.RANKINGS_WORKER` | `"rankings-saved-cities"` | The name of the Rankings tab's one thread for the saved cities (RankingsScreen's WORKER). |
-| 4524 | `KeptCheck.PICTURE_MONTHS` | `6` | The months the pictures are watched through (section 50): each month a repaint or not, and a page built new beside it. |
-| 4530 | `KeptCheck.NOT_PLAIN` | `java.util.Set.of(Sectors.RETAIL, Sectors.RESTAURANTS, Sectors.LUXURY_RETAIL, Sectors.RE...` | The keys a plain business is not taken from: the shops, the kitchens, the counters, the landlords, the haulier and the fuel's two. |
-| 4603 | `KeptCheck.R5_MONTHS` | `6` | The months each of the research sections plays on its page, kept over last month's nodes against a page built new. |
-| 5339 | `KeptCheck.SWING_STEPS` | `3` | How many of its printed steps the swing moves the business's net income by each month (KS2): past a rounding with room to spare. |
-| 5681 | `KeptCheck.BANK_FOLDS` | `{ { "Profit", "profit:statement", "Interest earned", "Fees", "Provisions for loans expe...` | What the Bank's folds hold, by page: the fold's key, then the lines a player opens inside it (each a key the page's own bookLine opens by). |
-| 6140 | `KeptCheck.PAPER` | `{ { "Note", "12", "" }, { "Float", "5", "" }, { "Serial", "10", "" }, { "Term", "10", "...` | The paper the money sections sell, one of each kind the Borrow page offers (and a callable bond too): {kind, term, "callable" or ""}. |
-| 6148 | `KeptCheck.SELL_ORDER` | `{ 4, 0, 1, 2, 3, 5 }` | The order sellPaper sells PAPER in: the 20-year bond first, the piece that falls due last, which sections 64, 66 and 67 draw for dozens of months, then the rest as PAPER has them. |
-| 6423 | `KeptCheck.IN_THE_PANEL` | `2` | How many of the book's kinds of line, and of the market's bonds, are opened in the panel: the ones that run longest. |
-| 6972 | `KeptCheck.SETTLED_WATCH` | `3` | The months a lot the let-go month settled is watched through in 63: its page and its two reviews, a month landing after each. |
-| 6976 | `KeptCheck.FUND_PAY_IN_ISSUES` | `200` | What 61 pays into a fund that holds nothing, in the city's smallest bond issues: a fund with something to buy whatever the treasury holds (FS5). |
-| 6979 | `KeptCheck.FUND_HELD_DUES` | `3` | How many months of the fund's transfer its cash is kept over while 63's choices are watched: the transfer is paid from cash, and nothing is sold for it (KF63). |
-| 7720 | `KeptCheck.SHOW_MORE_PRESSES` | `2, SHOW_MORE_MONTHS = 3` | The Show more presses and then the months section 63 watches the longest issuer's expanded search over (RES3). |
-| 8052 | `KeptCheck.DOWN_LOTS` | `40` | The lots of the sector in default section 63 writes down in a month: more than the fund's page shows at once, as the nightly's city had (31 to 70 a month). |
-| 8228 | `KeptCheck.MOST_TO_PAY` | `{ "98.5", "101.5" }` | The most to pay typed on Close it now in the odd months of the watch, by turns (Spot's month hand). |
-| 8231 | `KeptCheck.LADDER_MONTHS` | `(b, m) -> { if(m % 2 = = 1) b.financesTyped(2, MOST_TO_PAY [ m / 2 % 2 ]); }` | Close it now's month hand: the most to pay typed in the odd months, left in the even (the ladder's offers can stand still for months). |
-| 8241 | `KeptCheck.PAPER_LASTS` | `60` | The months a piece of paper 66's boxes and 67's book row are drawn on must still run: 66 lands a dozen months, 67 fewer. |
-| 8244 | `KeptCheck.PRICED_CLOSES` | `2` | The month-closes of prices a line's page needs before it draws its PathChart (FinancesScreen.linePage(): two points make a line). |
-| 8429 | `KeptCheck.DESK_KINDS` | `java.util.Set.of("CurveChart", "DeskCurve", "DeskBars", "PathChart", "BuybackLadder")` | The kinds of picture the bond desk draws, from the curve and the book (WG1-R). |
-| 9401 | `KeptCheck.TRADE_FOLDS_THAT_ADD` | `java.util.Set.of("month:ledger", "reserves:eight")` | The folds the Trade sections open that have to add to their page in any city that trades: the month's ledger and the eight moneys over the years. |
-| 9625 | `KeptCheck.PIN_CITY_MONTHS` | `12` | The most months the empty-book city is played, before it prices a GDP and a tax revenue, a few. |
-| 9628 | `KeptCheck.PIN_BISECTED_TO` | `4` | The overdraft the market's pin is bisected to, in dollars: a few. |
-| 9631 | `KeptCheck.PINNED_BAND` | `"Your rate is pinned at the top of the curve"` | The words of the band the ledger's pin raises (FinancesScreen.alertBands). |
-| 10153 | `KeptCheck.TRADE_FOLDS_IN_PANEL` | `java.util.Set.of("goods:all", "band:all", "partners:all", "partners:goods")` | The Trade folds the panel draws: where the wide page folds a table or a chart, the panel has the door to the wide page (UX12). |
-| 10436 | `KeptCheck.DIALS` | `KeptBench.CENTRAL_DIALS` | The central bank's The dials page (UX22): where the policy rate, the target, how strictly and the currency's reform are set. |
-| 12425 | `KeptCheck.CLOCK_MONTHS` | `3` | The months landed, each followed by the clock's redraw, on every screen in section 88. |
-| 12992 | `KeptCheck.PAPER_WAIT_MONTHS` | `CapitalFlows.PANIC_MONTHS + 6` | The months section 92 waits, at most, for a market that will take a piece: a world panic's length (PANIC_MONTHS) and half a year. |
-| 13230 | `KeptCheck.RANKINGS_READ_GUARD_MS` | `600_000` | How long a read of the saved cities is waited on before it is called hung (KRW1, FS5, the study's FS1-C): ten minutes, ten times the minute it had to land in. |
-| 13342 | `KeptCheck.SITE_COUNTS` | `{ 0, 1, 3 }` | The sites a state puts the city in: none, one (the tab says "1 site"), three (it says "3 sites"). |
-| 13920 | `KeptCheck.KEPT_HEAP_SHARE` | `.75` | A full KeptCheck's objects leave at least a quarter of its suite heap for the next pages (KP2c): the live heap after release, less the render targets the software renderer keeps on it (FS5, GB5's s... |
-| 14236 | `KeptCheck.FAMILIES_CARDS` | `"THE FAMILIES' CARDS", FAMILIES_MORTGAGES = "THE FAMILIES' MORTGAGES"` | Lending's two cards of the families, by their titles (BankScreen.cardBookCard(), mortgageBookCard()). |
-| 14665 | `KeptCheck.BOOKS_MONTHS` | `3` | The months section 113 steps a page that has to stay the same node through: three, the brief's least. |
+| 3746 | `KeptCheck.SITE_ROWS` | `6` | The rows the Sites tab and the timeline are kept at while Build and the construction page are watched: a site each. |
+| 3749 | `KeptCheck.SITE_ORDER` | `{ "Gravel Road", "Walk-in Clinic", "Paved Road", "Bus Network", "Elementary School", "P...` | What is ordered, in turn, to put a site on: the cheap, quick works first. |
+| 4096 | `KeptCheck.FUNDING_SHORT_BY` | `4` | How many times over the funding page's run is short of what the market lends: each offer's bids reach at most this part of the gap (KBF1). |
+| 4228 | `KeptCheck.RANKINGS_WORKER` | `"rankings-saved-cities"` | The name of the Rankings tab's one thread for the saved cities (RankingsScreen's WORKER). |
+| 4548 | `KeptCheck.PICTURE_MONTHS` | `6` | The months the pictures are watched through (section 50): each month a repaint or not, and a page built new beside it. |
+| 4554 | `KeptCheck.NOT_PLAIN` | `java.util.Set.of(Sectors.RETAIL, Sectors.RESTAURANTS, Sectors.LUXURY_RETAIL, Sectors.RE...` | The keys a plain business is not taken from: the shops, the kitchens, the counters, the landlords, the haulier and the fuel's two. |
+| 4627 | `KeptCheck.R5_MONTHS` | `6` | The months each of the research sections plays on its page, kept over last month's nodes against a page built new. |
+| 5363 | `KeptCheck.SWING_STEPS` | `3` | How many of its printed steps the swing moves the business's net income by each month (KS2): past a rounding with room to spare. |
+| 5705 | `KeptCheck.BANK_FOLDS` | `{ { "Profit", "profit:statement", "Interest earned", "Fees", "Provisions for loans expe...` | What the Bank's folds hold, by page: the fold's key, then the lines a player opens inside it (each a key the page's own bookLine opens by). |
+| 6164 | `KeptCheck.PAPER` | `{ { "Note", "12", "" }, { "Float", "5", "" }, { "Serial", "10", "" }, { "Term", "10", "...` | The paper the money sections sell, one of each kind the Borrow page offers (and a callable bond too): {kind, term, "callable" or ""}. |
+| 6172 | `KeptCheck.SELL_ORDER` | `{ 4, 0, 1, 2, 3, 5 }` | The order sellPaper sells PAPER in: the 20-year bond first, the piece that falls due last, which sections 64, 66 and 67 draw for dozens of months, then the rest as PAPER has them. |
+| 6447 | `KeptCheck.IN_THE_PANEL` | `2` | How many of the book's kinds of line, and of the market's bonds, are opened in the panel: the ones that run longest. |
+| 6996 | `KeptCheck.SETTLED_WATCH` | `3` | The months a lot the let-go month settled is watched through in 63: its page and its two reviews, a month landing after each. |
+| 7000 | `KeptCheck.FUND_PAY_IN_ISSUES` | `200` | What 61 pays into a fund that holds nothing, in the city's smallest bond issues: a fund with something to buy whatever the treasury holds (FS5). |
+| 7003 | `KeptCheck.FUND_HELD_DUES` | `3` | How many months of the fund's transfer its cash is kept over while 63's choices are watched: the transfer is paid from cash, and nothing is sold for it (KF63). |
+| 7744 | `KeptCheck.SHOW_MORE_PRESSES` | `2, SHOW_MORE_MONTHS = 3` | The Show more presses and then the months section 63 watches the longest issuer's expanded search over (RES3). |
+| 8076 | `KeptCheck.DOWN_LOTS` | `40` | The lots of the sector in default section 63 writes down in a month: more than the fund's page shows at once, as the nightly's city had (31 to 70 a month). |
+| 8252 | `KeptCheck.MOST_TO_PAY` | `{ "98.5", "101.5" }` | The most to pay typed on Close it now in the odd months of the watch, by turns (Spot's month hand). |
+| 8255 | `KeptCheck.LADDER_MONTHS` | `(b, m) -> { if(m % 2 = = 1) b.financesTyped(2, MOST_TO_PAY [ m / 2 % 2 ]); }` | Close it now's month hand: the most to pay typed in the odd months, left in the even (the ladder's offers can stand still for months). |
+| 8265 | `KeptCheck.PAPER_LASTS` | `60` | The months a piece of paper 66's boxes and 67's book row are drawn on must still run: 66 lands a dozen months, 67 fewer. |
+| 8268 | `KeptCheck.PRICED_CLOSES` | `2` | The month-closes of prices a line's page needs before it draws its PathChart (FinancesScreen.linePage(): two points make a line). |
+| 8453 | `KeptCheck.DESK_KINDS` | `java.util.Set.of("CurveChart", "DeskCurve", "DeskBars", "PathChart", "BuybackLadder")` | The kinds of picture the bond desk draws, from the curve and the book (WG1-R). |
+| 9425 | `KeptCheck.TRADE_FOLDS_THAT_ADD` | `java.util.Set.of("month:ledger", "reserves:eight")` | The folds the Trade sections open that have to add to their page in any city that trades: the month's ledger and the eight moneys over the years. |
+| 9649 | `KeptCheck.PIN_CITY_MONTHS` | `12` | The most months the empty-book city is played, before it prices a GDP and a tax revenue, a few. |
+| 9652 | `KeptCheck.PIN_BISECTED_TO` | `4` | The overdraft the market's pin is bisected to, in dollars: a few. |
+| 9655 | `KeptCheck.PINNED_BAND` | `"Your rate is pinned at the top of the curve"` | The words of the band the ledger's pin raises (FinancesScreen.alertBands). |
+| 10177 | `KeptCheck.TRADE_FOLDS_IN_PANEL` | `java.util.Set.of("goods:all", "band:all", "partners:all", "partners:goods")` | The Trade folds the panel draws: where the wide page folds a table or a chart, the panel has the door to the wide page (UX12). |
+| 10460 | `KeptCheck.DIALS` | `KeptBench.CENTRAL_DIALS` | The central bank's The dials page (UX22): where the policy rate, the target, how strictly and the currency's reform are set. |
+| 12449 | `KeptCheck.CLOCK_MONTHS` | `3` | The months landed, each followed by the clock's redraw, on every screen in section 88. |
+| 13016 | `KeptCheck.PAPER_WAIT_MONTHS` | `CapitalFlows.PANIC_MONTHS + 6` | The months section 92 waits, at most, for a market that will take a piece: a world panic's length (PANIC_MONTHS) and half a year. |
+| 13254 | `KeptCheck.RANKINGS_READ_GUARD_MS` | `600_000` | How long a read of the saved cities is waited on before it is called hung (KRW1, FS5, the study's FS1-C): ten minutes, ten times the minute it had to land in. |
+| 13366 | `KeptCheck.SITE_COUNTS` | `{ 0, 1, 3 }` | The sites a state puts the city in: none, one (the tab says "1 site"), three (it says "3 sites"). |
+| 13944 | `KeptCheck.KEPT_HEAP_SHARE` | `.75` | A full KeptCheck's objects leave at least a quarter of its suite heap for the next pages (KP2c): the live heap after release, less the render targets the software renderer keeps on it (FS5, GB5's s... |
+| 14260 | `KeptCheck.FAMILIES_CARDS` | `"THE FAMILIES' CARDS", FAMILIES_MORTGAGES = "THE FAMILIES' MORTGAGES"` | Lending's two cards of the families, by their titles (BankScreen.cardBookCard(), mortgageBookCard()). |
+| 14790 | `KeptCheck.BOOKS_MONTHS` | `3` | The months section 113 steps a page that has to stay the same node through: three, the brief's least. |
 
 ### KeptSizesCheck.java ([map](map/KeptSizesCheck.md))
 
@@ -10499,7 +10602,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 78 | `LaunchNoteCheck.INSIDE_DIAL` | `2_000` | How far inside the dial 6's slow site answers (ms): heard, so the wait is not shorter than the dial. |
 | 81 | `LaunchNoteCheck.PAST_DIAL` | `5_000` | How far past the dial 6's silent site answers (ms): not heard, so the wait is not longer. |
 | 88 | `LaunchNoteCheck.NOWHERE` | `URI.create("http://feedback.invalid/api/feedback")` | Where 4's and 7's proofs of the machine rule aim: off this machine, and a name that never resolves (RFC 2606), so a broken rule fails there on DNS and nothing leaves (REV-LN1 r2: aimed at the live ... |
-| 509 | `LaunchNoteCheck.IN_THE_BOX` | `"fury", BEFORE = "hjk", AFTER = "gnm"` | The letters the box gets, none of them the window's keys, and the menu's before and after it. |
+| 511 | `LaunchNoteCheck.IN_THE_BOX` | `"fury", BEFORE = "hjk", AFTER = "gnm"` | The letters the box gets, none of them the window's keys, and the menu's before and after it. |
 
 ### LongPlaytest.java ([map](map/LongPlaytest.md))
 
@@ -11157,7 +11260,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1503 | `NewGameCheck.FIVE_YEARS` | `60, A_YEAR_ON = 13` | How long section 17's longest life is, months; and the short ones, which is past a year's close. |
 | 1699 | `NewGameCheck.POISON` | `77` |  |
 | 1727 | `NewGameCheck.WINDOWS` | `new LinkedHashMap<>()` | The window's own, each by who holds it and its name; the first word says which kind. |
-| 1769 | `NewGameCheck.SHOWN` | `new LinkedHashMap<>()` | The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map, its card and lit set (UX2-UX5, MWT1) - which MapHooksCheck 10 reads in one. |
+| 1772 | `NewGameCheck.SHOWN` | `new LinkedHashMap<>()` | The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map, its card and lit set (UX2-UX5, MWT1) - which MapHooksCheck 10 reads in one. |
 
 ### NewUnitCheck.java ([map](map/NewUnitCheck.md))
 
@@ -11312,22 +11415,25 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 367 | `PanelPagesCheck.OVERVIEW` | `"services-health-overview", GENERAL = "services-health-general-care", CHILDCARE = "serv...` |  |
 | 371 | `PanelPagesCheck.HEALTH_PAGES` | `{ { OVERVIEW, "Overview" }, { GENERAL, "General care" }, { CHILDCARE, "Childcare" }, { ...` | Health's pages: the walk's name and the page the system's own strip names. |
 | 400 | `PanelPagesCheck.DEAD` | `9` | The dead of the fixtures' months under a full ground. |
-| 713 | `PanelPagesCheck.E_OVERVIEW` | `"services-education-overview", E_SCHOOLS = "services-education-schools", E_AFTER = "ser...` |  |
-| 716 | `PanelPagesCheck.EDUCATION_PAGES` | `{ { E_OVERVIEW, "Overview" }, { E_SCHOOLS, "Schools" }, { E_AFTER, "After school" } }` | Education's pages: the walk's name and the page the system's own strip names. |
-| 1099 | `PanelPagesCheck.U_OVERVIEW` | `"services-utilities-overview", U_POWER = "services-utilities-power", U_WATER = "service...` |  |
-| 1102 | `PanelPagesCheck.U_BOOKS` | `"services-utilities-books"` | The sheet's name in a label: Utilities has no Books page of the walk, it is opened by the money line's "The books, wide" (booksOf). |
-| 1148 | `PanelPagesCheck.UTILITIES_PAGES` | `{ { U_OVERVIEW, "Overview" }, { U_POWER, "Power" }, { U_WATER, "Water" } }` | Utilities' pages: the walk's name and the page the system's own strip names. |
-| 1358 | `PanelPagesCheck.S_OVERVIEW` | `"services-safety-overview"` |  |
-| 1361 | `PanelPagesCheck.S_POLICE` | `"services-safety-police", S_PRISONS = "services-safety-prisons", S_BOOKS = "services-sa...` | Safety is one page (UX20): the names of its old Police, Prisons and Books pages stand for their old doors, which open the overview and the sheet. |
-| 1364 | `PanelPagesCheck.SAFETY_PAGES` | `{ { S_OVERVIEW, "Overview" } }` | Safety's pages: the walk's name and the page the system's own strip names. |
-| 1556 | `PanelPagesCheck.I_ROADS` | `"infrastructure-roads", I_TRANSIT = "infrastructure-transit"` |  |
-| 1803 | `PanelPagesCheck.I_FREIGHT` | `"infrastructure-freight", I_PORTS = "infrastructure-ports"` |  |
-| 2116 | `PanelPagesCheck.TEENS_AN_ADULT` | `2` | Teens to each adult of the town the orphan fixture puts in it: more than its families' shapes hold. |
-| 2129 | `PanelPagesCheck.GROUND_ALERT` | `"Every burial plot is taken: the ground is full"` | The head of People's alert on a full ground. |
-| 2150 | `PanelPagesCheck.GROUPS` | `{ { "WHO LIVES HERE", Icons.POPULATION }, { "THIS MONTH", Icons.ARRIVE }, { "WHY THEY C...` | The groups' heads in the page's order, each with the icon the page gives it. |
-| 2154 | `PanelPagesCheck.NOTHING_NEEDS` | `"Nothing needs you here"` | The line People draws when no alarm stands. |
-| 2569 | `PanelPagesCheck.retiredShown` | `new java.util.HashMap<>()` | The retired rows' cells as matrixCells() last read them, by form and view ("panel:left", "wide:cover"...), for retiredViewsAgree(). |
-| 3345 | `PanelPagesCheck.GAP_CHARACTERS` | `14` | "short US$98.4k": the longest a row's gap is, in characters. |
+| 726 | `PanelPagesCheck.E_OVERVIEW` | `"services-education-overview", E_SCHOOLS = "services-education-schools", E_AFTER = "ser...` |  |
+| 729 | `PanelPagesCheck.EDUCATION_PAGES` | `{ { E_OVERVIEW, "Overview" }, { E_SCHOOLS, "Schools" }, { E_AFTER, "After school" } }` | Education's pages: the walk's name and the page the system's own strip names. |
+| 1112 | `PanelPagesCheck.U_OVERVIEW` | `"services-utilities-overview", U_POWER = "services-utilities-power", U_WATER = "service...` |  |
+| 1115 | `PanelPagesCheck.U_BOOKS` | `"services-utilities-books"` | The sheet's name in a label: Utilities has no Books page of the walk, it is opened by the money line's "The books, wide" (booksOf). |
+| 1161 | `PanelPagesCheck.UTILITIES_PAGES` | `{ { U_OVERVIEW, "Overview" }, { U_POWER, "Power" }, { U_WATER, "Water" } }` | Utilities' pages: the walk's name and the page the system's own strip names. |
+| 1371 | `PanelPagesCheck.S_OVERVIEW` | `"services-safety-overview"` |  |
+| 1374 | `PanelPagesCheck.S_POLICE` | `"services-safety-police", S_PRISONS = "services-safety-prisons", S_BOOKS = "services-sa...` | Safety is one page (UX20): the names of its old Police, Prisons and Books pages stand for their old doors, which open the overview and the sheet. |
+| 1377 | `PanelPagesCheck.SAFETY_PAGES` | `{ { S_OVERVIEW, "Overview" } }` | Safety's pages: the walk's name and the page the system's own strip names. |
+| 1569 | `PanelPagesCheck.I_ROADS` | `"infrastructure-roads", I_TRANSIT = "infrastructure-transit"` |  |
+| 1816 | `PanelPagesCheck.I_FREIGHT` | `"infrastructure-freight", I_PORTS = "infrastructure-ports"` |  |
+| 2129 | `PanelPagesCheck.TEENS_AN_ADULT` | `2` | Teens to each adult of the town the orphan fixture puts in it: more than its families' shapes hold. |
+| 2142 | `PanelPagesCheck.GROUND_ALERT` | `"Every burial plot is taken: the ground is full"` | The head of People's alert on a full ground. |
+| 2169 | `PanelPagesCheck.GROUPS` | `{ { "WHO LIVES HERE", Icons.POPULATION }, { "THIS MONTH", Icons.ARRIVE }, { "WHY THEY C...` | The groups' heads in the page's order, each with the icon the page gives it. |
+| 2173 | `PanelPagesCheck.NOTHING_NEEDS` | `"Nothing needs you here"` | The line People draws when no alarm stands. |
+| 2605 | `PanelPagesCheck.retiredShown` | `new java.util.HashMap<>()` | The retired rows' cells as matrixCells() last read them, by form and view ("panel:left", "wide:cover"...), for retiredViewsAgree(). |
+| 3058 | `PanelPagesCheck.DOCK_WINDOWS` | `{ { 1536, 958 }, { 1536, 864 } }` | The windows the docked books are measured in (HHS1): Jerus's own, the picture's (2026-12-13), and the laptop's. |
+| 3061 | `PanelPagesCheck.DOCK_SHORT` | `24` | How far short of the Needs column the docked books may end and still stand "from the panel to the Needs column" (px): the alert row's gap and the dock's room for its bar. |
+| 3455 | `PanelPagesCheck.NARROWED` | `1400` | The narrower window 12d narrows Jerus's to with the books open and no month drawn (REV-HHS1-c 4). |
+| 4035 | `PanelPagesCheck.GAP_CHARACTERS` | `14` | "short US$98.4k": the longest a row's gap is, in characters. |
 
 ### ParkingCheck.java ([map](map/ParkingCheck.md))
 

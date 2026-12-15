@@ -260,11 +260,15 @@ public final class FollowBench {
                 frameTakes && folds == Verdict.KEEP && ham.citybuildersim.ui.Frame.GROUND.equals(ui.currentScreen));
         layout(ui);
         String onMap = ui.currentScreen;
+        // Each key comes up after it goes down, as the recorder logs them. That Esc comes up on the map, where the rules drop an Esc.
+        Verdict foldUp = re.play(key(ms += 10, false, KeyCode.ESCAPE, null), onMap);
         boolean opens = ui.escapeOpensMenu();
-        Verdict esc = re.play(key(ms += 10, true, KeyCode.ESCAPE, null), onMap);
-        Verdict p = re.play(key(ms += 10, true, KeyCode.P, "p"), onMap);
+        Verdict esc = re.play(key(ms += 10, true, KeyCode.ESCAPE, null), onMap), escUp = re.play(key(ms += 10, false, KeyCode.ESCAPE, null), onMap);
+        Verdict p = re.play(key(ms += 10, true, KeyCode.P, "p"), onMap), pUp = re.play(key(ms += 10, false, KeyCode.P, null), onMap);
+        add(out, "an Esc whose press was re-enacted is let go where the rules would drop an Esc (TOUR2: the window's input fence took the next Esc for it held), and one whose press was dropped is dropped",
+                foldUp == Verdict.KEEP && escUp == Verdict.DROP_MENU_KEY);
         add(out, "Esc and P are dropped while they would open the game menu, and the screen does not change",
-                opens && esc == Verdict.DROP_MENU_KEY && p == Verdict.DROP_MENU_KEY && onMap.equals(ui.currentScreen));
+                opens && esc == Verdict.DROP_MENU_KEY && p == Verdict.DROP_MENU_KEY && pUp == Verdict.DROP_MENU_KEY && onMap.equals(ui.currentScreen));
 
         // Esc that puts a mark's card away is kept and reaches the game's own handler (UX23: on the map, a red mark's card is what Esc closes first). The replay's copy
         // of the city is given a red alert where it has none: the power demand far past the plants' (AlertsCheck.cause's POWER).
@@ -277,6 +281,7 @@ public final class FollowBench {
         boolean carded = ui.frame.alerts.openFirstCardForCheck();
         boolean opensThen = ui.escapeOpensMenu();
         Verdict closing = re.play(key(ms += 10, true, KeyCode.ESCAPE, null), onMap);
+        re.play(key(ms += 10, false, KeyCode.ESCAPE, null), onMap);
         add(out, "Esc with a mark's card open is kept and reaches the game's key handler, which puts the card away, and the screen does not change",
                 carded && !opensThen && closing == Verdict.KEEP && !ui.frame.alerts.cardOpen() && onMap.equals(ui.currentScreen));
 

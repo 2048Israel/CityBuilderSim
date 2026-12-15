@@ -1,6 +1,6 @@
 # TimeSkipReport.java - 704 lines · 70 methods · 1 constants · model
 
-`ham/citybuildersim/TimeSkipReport.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/TimeSkipReport.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > What happened while you were not watching.
 > 

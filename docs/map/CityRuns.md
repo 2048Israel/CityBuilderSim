@@ -1,6 +1,6 @@
 # CityRuns.java - 5,608 lines · 279 methods · 61 constants · model
 
-`ham/citybuildersim/CityRuns.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CityRuns.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > The city's highways and railway as runs on corridors: each laid month by month from its hub's lines out, straight by preference, never moved, with the railway's yards on its track nearest the mines - what the city map draws them from and keeps in its sidecar.
 > 

@@ -34,7 +34,9 @@ import java.util.stream.Stream;
  *      door, in a player's game the press hands it the store's address once (the door counted, never a
  *      real browser), and in the whole run nothing else reached it.
  *   6. Every screen stays open to read: back to the city, the History tab, still January 1950; Save this
- *      city opens the save menu and writes nothing.
+ *      city opens the save menu and writes nothing. The tutorial walked to its end there, its last button
+ *      (Run the city) is play too: the closing screen comes back, no month, and Read the city returns to the
+ *      screen the tour began on (REV-TOUR2 9: the tour's own screen had replaced the closing one).
  *   7. A save made at the cap: in the demo build it loads at the cap and stays there; in the paid build it
  *      loads and plays on past 1950, into 1951.
  *   8. A new city in the demo build is founded and its clock runs, with no cap's line under it.
@@ -251,6 +253,13 @@ public class DemoCapCheck {
         check("Read the city goes back to the city, off the game's menus", b.cityOpen() && !LaunchNoteBench.gameMenus().contains(b.screen()), b.screen());
         check("where the line under the clock says the demo stops at January 1950", b.headerWords().contains(DemoCap.clockWords()), b.headerWords().toString());
         check("and is not cut short", b.headerCut().isEmpty(), b.headerCut().toString());
+        String began = b.screen();
+        String ended = b.tourToItsEnd();
+        check("the tutorial walked to its last card and its button pressed at the cap: the closing screen comes back, no month, the clock stopped",
+                ended.equals(LaunchNoteBench.demoEndScreen()) && !b.clockRunning() && g.getMonth() == DemoCap.CAP_MONTH, ended);
+        boolean closing = ended.equals(LaunchNoteBench.demoEndScreen());
+        if (closing) b.press("Read the city");
+        check("...and Read the city goes back to the screen the tour began on (" + began + ")", closing && b.screen().equals(began), b.screen());
         b.history();
         check("the History tab opens and has words on show", !LaunchNoteBench.gameMenus().contains(b.screen()) && !b.words().isEmpty(), b.screen());
         check("and the city is still at January 1950", g.getMonth() == DemoCap.CAP_MONTH);

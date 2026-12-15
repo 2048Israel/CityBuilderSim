@@ -1,6 +1,6 @@
 # BorrowScreenCheck.java - 1,499 lines · 67 methods · 6 constants · harnesses
 
-`ham/citybuildersim/BorrowScreenCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BorrowScreenCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the
 > game's own window (ui/BorrowScreen, ui/BorrowTicket).

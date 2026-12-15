@@ -1,6 +1,6 @@
-# Sankey.java - 546 lines · 47 methods · 3 constants · model
+# Sankey.java - 556 lines · 48 methods · 3 constants · model
 
-`ham/citybuildersim/Sankey.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Sankey.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > A flow as data (UX24, docs/queue/UX24.md; study UX19, set C, mockups 18 and 19): nodes standing in
 > columns, the links between them each a figure the model keeps, and their layout to scale, which
@@ -37,7 +37,7 @@
 | 43 | THE PARTS |
 | 97 | THE FIGURES |
 | 195 | THE BUILDER |
-| 298 | THE LAYOUT |
+| 308 | THE LAYOUT |
 
 ## Enum constants
 
@@ -59,17 +59,17 @@
 | 64 | `Sankey.Icon.HOUSEHOLDS` |  |
 | 64 | `Sankey.Icon.GOVERNMENT` |  |
 | 64 | `Sankey.Icon.BANK` |  |
-| 306 | `Sankey.Side.LEFT` |  |
-| 306 | `Sankey.Side.RIGHT` |  |
-| 306 | `Sankey.Side.CENTER` |  |
+| 316 | `Sankey.Side.LEFT` |  |
+| 316 | `Sankey.Side.RIGHT` |  |
+| 316 | `Sankey.Side.CENTER` |  |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 303 | `Sankey.MIN_PX` | `2` | The thinnest a band is drawn, px: a band thinner at the scale is drawn this thick and the sums are untouched (its count is {@link Layout#hairline()}). |
-| 329 | `Sankey.Style.PANEL` | `new Style(List.of(), List.of(), 11, 3, 4, 4, 136, 28, 120)` | The panel's: the river's label room in the panel (what TradeScreen's RIVER_LABEL was, UX12). |
-| 332 | `Sankey.Style.WIDE` | `new Style(List.of(), List.of(), 11, 3, 4, 4, 160, 28, 140)` | Wide's: the river's 160 px of words. |
+| 313 | `Sankey.MIN_PX` | `2` | The thinnest a band is drawn, px: a band thinner at the scale is drawn this thick and the sums are untouched (its count is {@link Layout#hairline()}). |
+| 339 | `Sankey.Style.PANEL` | `new Style(List.of(), List.of(), 11, 3, 4, 4, 136, 28, 120)` | The panel's: the river's label room in the panel (what TradeScreen's RIVER_LABEL was, UX12). |
+| 342 | `Sankey.Style.WIDE` | `new Style(List.of(), List.of(), 11, 3, 4, 4, 160, 28, 140)` | Wide's: the river's 160 px of words. |
 
 ## Fields (state)
 
@@ -87,7 +87,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 510 | **type** `public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused> refused, Style style, boo...` | A flow as data (UX24, docs/queue/UX24.md; study UX19, set C, mockups 18 and 19): nodes standing in columns, the links between them each a figure the model keeps, and their layout to scale, which ui.SankeyPane draws an... |
+| 37 | 520 | **type** `public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused> refused, Style style, boo...` | A flow as data (UX24, docs/queue/UX24.md; study UX19, set C, mockups 18 and 19): nodes standing in columns, the links between them each a figure the model keeps, and their layout to scale, which ui.SankeyPane draws an... |
 | 39 | 3 | `public Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused> refused, Style style)` |  |
 
 ### THE PARTS (lines 43-96)
@@ -124,54 +124,55 @@
 | 180 | 7 | `public double tallFor(double least)` | How tall the drawing must be so each column's labels, pushed apart, stand inside it: at least {@code least}. |
 | 189 | 5 | `public boolean drawn(String key)` | Whether a node has a band drawn to or from it. |
 
-### THE BUILDER (lines 195-297)
+### THE BUILDER (lines 195-307)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 199 | 3 | `public static Builder builder(Unit unit)` |  |
-| 204 | 93 | **type** `public static final class Builder` | A Sankey put together node by node and band by band; build() keeps what may be drawn and lists what may not. |
+| 204 | 103 | **type** `public static final class Builder` | A Sankey put together node by node and band by band; build() keeps what may be drawn and lists what may not. |
 | 213 | 1 | `public Builder returns()` _(in Sankey.Builder)_ | Opt in to genuine trades within a stage or back to an earlier one (UX26). |
 | 216 | 1 | `public Builder showEmpty()` _(in Sankey.Builder)_ | Draw the structure even where no money flowed, including the month after a load (UX26). |
 | 218 | 1 | `Builder(Unit unit)` _(in Sankey.Builder)_ |  |
 | 221 | 4 | `public Builder node(Node n)` _(in Sankey.Builder)_ | A node; a key given twice keeps the first. |
 | 226 | 3 | `public Builder node(String key, String label, int column, String tone, Icon icon, String door, boolean closing, String note)` _(in Sankey.Builder)_ |  |
-| 230 | 4 | `public Builder style(Style s)` _(in Sankey.Builder)_ |  |
-| 235 | 1 | `public Builder flow(String from, String to, double amount)` _(in Sankey.Builder)_ |  |
-| 237 | 1 | `public Builder abroad(String from, String to, double amount)` _(in Sankey.Builder)_ |  |
-| 239 | 1 | `public Builder closing(String from, String to, double amount)` _(in Sankey.Builder)_ |  |
-| 242 | 3 | `public Builder link(String from, String to, double amount, Kind kind)` _(in Sankey.Builder)_ | A band: drawn when positive, nothing when zero, refused when negative or not a number. |
-| 247 | 7 | `public Builder link(Link l)` _(in Sankey.Builder)_ | A named link, preserving separate goods that share both ends and the same money. |
-| 256 | 5 | `public double in(String key)` _(in Sankey.Builder)_ | What the bands into this node come to so far. |
-| 263 | 5 | `public double out(String key)` _(in Sankey.Builder)_ | What the bands out of this node come to so far. |
-| 274 | 11 | `public double close(String key, Node before, Node after)` _(in Sankey.Builder)_ | Closes a node that would not foot: where its outs pass its ins, a CLOSING band from {@code before} into it; where its ins pass its outs, one from it into {@code after}. |
-| 286 | 10 | `public Sankey build()` _(in Sankey.Builder)_ |  |
+| 235 | 4 | `public Builder relabel(String key, String label, String note)` _(in Sankey.Builder)_ | A node given before, its words changed and nothing else (its place among the nodes, its column, tone, icon and door kept): for a node whose name depends on how it closed (HouseholdFlow's take-home, which carries the c... |
+| 240 | 4 | `public Builder style(Style s)` _(in Sankey.Builder)_ |  |
+| 245 | 1 | `public Builder flow(String from, String to, double amount)` _(in Sankey.Builder)_ |  |
+| 247 | 1 | `public Builder abroad(String from, String to, double amount)` _(in Sankey.Builder)_ |  |
+| 249 | 1 | `public Builder closing(String from, String to, double amount)` _(in Sankey.Builder)_ |  |
+| 252 | 3 | `public Builder link(String from, String to, double amount, Kind kind)` _(in Sankey.Builder)_ | A band: drawn when positive, nothing when zero, refused when negative or not a number. |
+| 257 | 7 | `public Builder link(Link l)` _(in Sankey.Builder)_ | A named link, preserving separate goods that share both ends and the same money. |
+| 266 | 5 | `public double in(String key)` _(in Sankey.Builder)_ | What the bands into this node come to so far. |
+| 273 | 5 | `public double out(String key)` _(in Sankey.Builder)_ | What the bands out of this node come to so far. |
+| 284 | 11 | `public double close(String key, Node before, Node after)` _(in Sankey.Builder)_ | Closes a node that would not foot: where its outs pass its ins, a CLOSING band from {@code before} into it; where its ins pass its outs, one from it into {@code after}. |
+| 296 | 10 | `public Sankey build()` _(in Sankey.Builder)_ |  |
 
-### THE LAYOUT (lines 298-546)
+### THE LAYOUT (lines 308-556)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 306 | 1 | **type** `public enum Side` | Where a label stands against its anchor: its words ending there, starting there, or centred on it over a ribbon. |
-| 321 | 26 | **type** `public record Style(List<String> heads, List<Double> at, double nodeWidth, double gap, double top, double b...` | How a Sankey is drawn: the heads over its columns, where the columns stand, and the sizes, px. |
-| 323 | 4 | `{ ... }` _(in Sankey.Style)_ |  |
-| 334 | 3 | `public Style withHeads(List<String> h)` _(in Sankey.Style)_ |  |
-| 338 | 3 | `public Style withSide(double s, double width)` _(in Sankey.Style)_ |  |
-| 343 | 3 | `public Style sizedAs(Style o)` _(in Sankey.Style)_ | The same style with the other's sizes (the panel's or Wide's) and its own heads and columns. |
-| 349 | 4 | **type** `public record Box(String key, double x, double y, double w, double h, double in, double out)` | A node drawn: its box and the sums of its bands. |
-| 350 | 1 | `public double middle()` _(in Sankey.Box)_ |  |
-| 351 | 1 | `public double right()` _(in Sankey.Box)_ |  |
-| 358 | 3 | **type** `public record Ribbon(Link link, double x1, double a0, double a1, double x2, double b0, double b1, boolean h...` | A band drawn: two curves with their handles at the middle x, from {@code (x1, a0..a1)} on one node's right edge to {@code (x2, b0..b1)} on another's left (the shape RefineryView.Ribbon has). |
-| 359 | 1 | `public double thickness()` _(in Sankey.Ribbon)_ |  |
-| 363 | 1 | **type** `public record Tag(String key, double x, double y, Side side, boolean halo, double width)` | A label's place: its node, its anchor x, its top, its side, whether it stands over a ribbon with a halo, and its width. |
-| 366 | 1 | **type** `public record Head(String words, double x)` | A column's head: its words and the x of the column's middle. |
-| 369 | 1 | **type** `public record Hairline(int count, double sum)` | The bands drawn at MIN_PX at a layout's scale: how many and what they come to. |
-| 372 | 33 | **type** `public record Layout(double width, double height, double scale, List<Box> boxes, List<Ribbon> ribbons, List...` | A Sankey laid out at a size: the scale in px a unit, each node's box, each band's ends, each label's place, the heads. |
-| 374 | 6 | `{ ... }` _(in Sankey.Layout)_ |  |
-| 382 | 4 | `public Box box(String key)` _(in Sankey.Layout)_ | The box of this node, or null when it is not drawn. |
-| 388 | 4 | `public Tag tag(String key)` _(in Sankey.Layout)_ | The label of this node, or null. |
-| 394 | 10 | `public Hairline hairline()` _(in Sankey.Layout)_ | The bands drawn at MIN_PX at this layout's scale: their count and their sum. |
-| 407 | 3 | `public Layout layout(double width, double height)` | Laid out at a size in its own style. |
-| 417 | 105 | `public Layout layout(double width, double height, Style st)` | Laid out at a size (pure). |
-| 524 | 3 | `public static double thickness(double amount, double scale)` | A band's thickness at a scale: its amount at the scale, MIN_PX at the least. |
-| 529 | 10 | `private void heights(List<Node> shown, double scale, Map<String, Double> tall)` | Each shown node's height at a scale: the larger of its bands in and out, each at MIN_PX at the least, stacked. |
-| 541 | 5 | `public List<Node> column(int c)` | The nodes of one column, in order. |
+| 316 | 1 | **type** `public enum Side` | Where a label stands against its anchor: its words ending there, starting there, or centred on it over a ribbon. |
+| 331 | 26 | **type** `public record Style(List<String> heads, List<Double> at, double nodeWidth, double gap, double top, double b...` | How a Sankey is drawn: the heads over its columns, where the columns stand, and the sizes, px. |
+| 333 | 4 | `{ ... }` _(in Sankey.Style)_ |  |
+| 344 | 3 | `public Style withHeads(List<String> h)` _(in Sankey.Style)_ |  |
+| 348 | 3 | `public Style withSide(double s, double width)` _(in Sankey.Style)_ |  |
+| 353 | 3 | `public Style sizedAs(Style o)` _(in Sankey.Style)_ | The same style with the other's sizes (the panel's or Wide's) and its own heads and columns. |
+| 359 | 4 | **type** `public record Box(String key, double x, double y, double w, double h, double in, double out)` | A node drawn: its box and the sums of its bands. |
+| 360 | 1 | `public double middle()` _(in Sankey.Box)_ |  |
+| 361 | 1 | `public double right()` _(in Sankey.Box)_ |  |
+| 368 | 3 | **type** `public record Ribbon(Link link, double x1, double a0, double a1, double x2, double b0, double b1, boolean h...` | A band drawn: two curves with their handles at the middle x, from {@code (x1, a0..a1)} on one node's right edge to {@code (x2, b0..b1)} on another's left (the shape RefineryView.Ribbon has). |
+| 369 | 1 | `public double thickness()` _(in Sankey.Ribbon)_ |  |
+| 373 | 1 | **type** `public record Tag(String key, double x, double y, Side side, boolean halo, double width)` | A label's place: its node, its anchor x, its top, its side, whether it stands over a ribbon with a halo, and its width. |
+| 376 | 1 | **type** `public record Head(String words, double x)` | A column's head: its words and the x of the column's middle. |
+| 379 | 1 | **type** `public record Hairline(int count, double sum)` | The bands drawn at MIN_PX at a layout's scale: how many and what they come to. |
+| 382 | 33 | **type** `public record Layout(double width, double height, double scale, List<Box> boxes, List<Ribbon> ribbons, List...` | A Sankey laid out at a size: the scale in px a unit, each node's box, each band's ends, each label's place, the heads. |
+| 384 | 6 | `{ ... }` _(in Sankey.Layout)_ |  |
+| 392 | 4 | `public Box box(String key)` _(in Sankey.Layout)_ | The box of this node, or null when it is not drawn. |
+| 398 | 4 | `public Tag tag(String key)` _(in Sankey.Layout)_ | The label of this node, or null. |
+| 404 | 10 | `public Hairline hairline()` _(in Sankey.Layout)_ | The bands drawn at MIN_PX at this layout's scale: their count and their sum. |
+| 417 | 3 | `public Layout layout(double width, double height)` | Laid out at a size in its own style. |
+| 427 | 105 | `public Layout layout(double width, double height, Style st)` | Laid out at a size (pure). |
+| 534 | 3 | `public static double thickness(double amount, double scale)` | A band's thickness at a scale: its amount at the scale, MIN_PX at the least. |
+| 539 | 10 | `private void heights(List<Node> shown, double scale, Map<String, Double> tall)` | Each shown node's height at a scale: the larger of its bands in and out, each at MIN_PX at the least, stacked. |
+| 551 | 5 | `public List<Node> column(int c)` | The nodes of one column, in order. |
 
