@@ -2248,15 +2248,57 @@ public final class SaveCompatibilityCheck {
 
     /** Independent fixture oracle: actual axis intervals, never the last N stored rows or a new production API. */
     private static double[] r19Calendar(HistorySave history, String key, int through, int count) {
-        double[] values = history.aligned(key), out = new double[count];
+        double[] values = history.raw(key), out = new double[count];
         Arrays.fill(out, Double.NaN);
         int first = through - count + 1;
         for (int i = 0; i < history.getMonth().size(); i++) {
             int end = Math.min(through, history.getMonth().get(i));
-            int start = Math.max(first, history.firstMonthOf(i));
-            for (int month = start; month <= end; month++) out[month - first] = values[i];
+            int width = history.monthsIn(i), start = Math.max(first, history.getMonth().get(i) - width + 1);
+            double value = values[i];
+            if (YearBook.kindOf(key) == YearBook.Kind.FLOW) value /= width;
+            for (int month = start; month <= end; month++) out[month - first] = value;
         }
         return out;
+    }
+
+    private static boolean r19SameWindow(double[] actual, double[] expected) {
+        if (actual.length != expected.length) return false;
+        for (int i = 0; i < actual.length; i++) if (!r19Same(actual[i], expected[i])) return false;
+        return true;
+    }
+
+    /** This year's graph requires twelve genuinely represented dates; an absent date is not zero GDP. */
+    private static double r19OutputYear(HistorySave history, int through, boolean real) {
+        double[] gdp = r19Calendar(history, "gdp", through, YearBook.MONTHS_A_YEAR);
+        double[] price = r19Calendar(history, "priceIndex", through, YearBook.MONTHS_A_YEAR);
+        double sum = 0;
+        for (int i = 0; i < gdp.length; i++) {
+            if (Double.isNaN(gdp[i]) || real && !(price[i] > 0)) return Double.NaN;
+            sum += real ? gdp[i] / price[i] : gdp[i];
+        }
+        return sum;
+    }
+
+    /** The existing folded-year candidates, then actual twelve-calendar-month sums in the monthly tail. */
+    private static double r19WorstProvisions(HistorySave history) {
+        double[] values = history.raw("bankProvisions");
+        double worst = -Double.MAX_VALUE;
+        boolean found = false;
+        int first = history.yearlyPoints();
+        for (int i = 0; i < first; i++) if (!Double.isNaN(values[i])) {
+            worst = Math.max(worst, values[i]); found = true;
+        }
+        while (first < values.length && Double.isNaN(values[first])) first++;
+        for (int i = first; i < values.length; i++) {
+            int end = history.getMonth().get(i);
+            if (end - history.getMonth().get(first) + 1 < YearBook.MONTHS_A_YEAR && i + 1 < values.length) continue;
+            int start = i;
+            while (start > first && history.getMonth().get(start - 1) >= end - YearBook.MONTHS_A_YEAR + 1) start--;
+            double sum = 0;
+            for (int j = start; j <= i; j++) sum += r19Recorded(values[j]);
+            worst = Math.max(worst, sum); found = true;
+        }
+        return found ? worst : 0;
     }
 
     private static double r19CashSurplus(HistorySave history, int through, int count, boolean operating) {
@@ -2313,6 +2355,44 @@ public final class SaveCompatibilityCheck {
                         && r19Same(city.bankVolatility(), TreasuryFund.annualVolatility(r19Calendar(h,
                                 HistorySave.priceKey(Equity.COMPANIES[Equity.BANK]), month, TreasuryFund.VOLATILITY_MONTHS + 1)))
                         && r19Same(city.rateVolatility(), CallTree.volatility(r19Calendar(h, "interestRate", month, CallTree.VOL_MONTHS + 1))));
+        r19MoneyDisplays(city);
+    }
+
+    private static void r19MoneyDisplays(Game city) {
+        HistorySave h = city.getHistorySave();
+        int last = h.getMonth().get(h.months() - 1);
+        String bank = Equity.COMPANIES[Equity.BANK], priceKey = HistorySave.priceKey(bank);
+        boolean endpoints = true;
+        for (int months : new int[] {1, 2, FundView.MOVE_MONTHS}) {
+            double[] values = r19Calendar(h, priceKey, last, months + 1);
+            double then = values[0], now = values[months];
+            double move = then >= FundView.MIN_RECORDED_PRICE && now >= FundView.MIN_RECORDED_PRICE ? now / then - 1 : Double.NaN;
+            endpoints &= r19Same(FundView.move(h, bank, months), move)
+                    && FundView.recordShort(h, bank, months) == (Double.isNaN(then) || Double.isNaN(now));
+        }
+        int count = Math.min(FundView.MOVE_MONTHS + 1, last - h.firstMonthOf(0) + 1);
+        check("R19 fund returns use genuine calendar endpoints and sparklines retain missing dates at city month " + city.getMonth(),
+                endpoints && r19SameWindow(FundView.spark(h, bank, FundView.MOVE_MONTHS), r19Calendar(h, priceKey, last, count)));
+        boolean moves = true;
+        for (VaultView.Row row : VaultView.of(city).rows()) {
+            if (row.index() == ForeignAccounts.GOLD) continue;
+            double[] values = r19Calendar(h, HistorySave.worldRateKey(row.code()), city.getMonth(), 2);
+            double expected = Nations.DOLLAR.equals(row.code()) ? 0
+                    : values[0] > 0 && values[1] > 0 ? values[0] / values[1] - 1 : Double.NaN;
+            moves &= r19Same(row.move(), expected);
+        }
+        check("R19 vault monthly FX moves use the actual city calendar and leave unavailable endpoints blank at month " + city.getMonth(), moves);
+        double[] nominal = YearBook.gdpYear(h), real = YearBook.realGdpYear(h), growth = YearBook.realGrowth(h);
+        check("R19 rolling output and worst provisions respect the actual gap at city month " + city.getMonth(),
+                r19Same(nominal[nominal.length - 1], r19OutputYear(h, last, false))
+                        && r19Same(real[real.length - 1], r19OutputYear(h, last, true))
+                        && r19SameWindow(YearBook.realGrowthTail(h, 1), Arrays.copyOfRange(growth, growth.length - 1, growth.length))
+                        && r19Same(h.worstYear("bankProvisions"), r19WorstProvisions(h)));
+        boolean windows = true;
+        for (String key : List.of("gdp", "surplus", "revenue", "cityCapital", "interestRate", priceKey))
+            windows &= r19SameWindow(h.monthlyWindow(key, city.getMonth(), Rollover.NETTING_MONTHS),
+                    r19Calendar(h, key, city.getMonth(), Rollover.NETTING_MONTHS));
+        check("R19 shared month windows retain exactly twelve slots and actual NaN holes at city month " + city.getMonth(), windows);
     }
 
     private static void r18CopyFolder(GameFiles source, GameFiles destination) throws IOException {
@@ -5439,6 +5519,7 @@ public final class SaveCompatibilityCheck {
         String rawDigest = historyDigest(rawFolded);
         int rawSurveys = rawFolded.getDebtSurveys().size();
         foldedCoverageChecks(rawFolded);
+        r19FoldedMoneyWindows(rawFolded, rawDigest);
         rawFolded = null;
         check("post-fold frozen payload still parses its exact 6003 rows, two folded years and debt surveys", rawShape);
         quiet(() -> { loaded.loadGameSave(10); return null; });
@@ -5476,6 +5557,51 @@ public final class SaveCompatibilityCheck {
                         && adoptedIdentity.equals(loaded.getHistorySave().getCityId()));
         check("post-fold continuation never changes the frozen source archives",
                 fixtureArchiveMatches(saveArchive, save) && fixtureArchiveMatches(historyArchive, history));
+    }
+
+    /** Independent calendar controls on the real frozen 6003-row history; no fixture observations are invented. */
+    private static void r19FoldedMoneyWindows(HistorySave history, String digest) throws Exception {
+        int firstEnd = history.getMonth().get(0), width = history.monthsIn(0);
+        int lastFold = history.yearlyPoints() - 1, foldEnd = history.getMonth().get(lastFold), foldWidth = history.monthsIn(lastFold);
+        int last = history.getMonth().get(history.months() - 1);
+        check("R19 calendar controls use the genuine frozen 6003 rows at month6025 and its native eleven- and twelve-month folds",
+                history.months() == 6003 && last == 6025 && history.yearlyPoints() == 2 && width == YearBook.MONTHS_A_YEAR - 1
+                        && foldWidth == YearBook.MONTHS_A_YEAR);
+        String bankPrice = HistorySave.priceKey(Equity.COMPANIES[Equity.BANK]);
+        int[][] windows = {{firstEnd, width}, {firstEnd - 2, 5}, {foldEnd + 1, YearBook.MONTHS_A_YEAR},
+                {last + 3, YearBook.MONTHS_A_YEAR}, {firstEnd - width, 3}, {last, 0}};
+        for (int[] window : windows) {
+            boolean exact = true;
+            for (String key : List.of("gdp", "surplus", "revenue", "cityCapital", "priceIndex", "interestRate", bankPrice, "R19MissingSeries")) {
+                exact &= r19SameWindow(history.monthlyWindow(key, window[0], window[1]), r19Calendar(history, key, window[0], window[1]));
+                double sum = 0;
+                for (double value : r19Calendar(history, key, window[0], window[1])) sum += r19Recorded(value);
+                exact &= r19Same(history.recentTotal(key, window[1], window[0]), sum);
+            }
+            check("R19 frozen folded calendar window through " + window[0] + " over " + window[1] + " months clips FLOW weights and retains unavailable dates", exact);
+        }
+        double[] rawGdp = history.raw("gdp");
+        check("R19 a clipped frozen FLOW contributes eleven represented monthly averages rather than an entire stored year",
+                !Double.isNaN(rawGdp[lastFold]) && r19Same(history.recentTotal("gdp", foldWidth - 1, foldEnd),
+                        rawGdp[lastFold] / foldWidth * (foldWidth - 1)));
+        double[] nominal = YearBook.gdpYear(history), real = YearBook.realGdpYear(history);
+        boolean years = true;
+        for (int i : new int[] {0, lastFold, lastFold + 1, history.months() - 1}) {
+            int through = history.getMonth().get(i);
+            years &= r19Same(nominal[i], r19OutputYear(history, through, false))
+                    && r19Same(real[i], r19OutputYear(history, through, true));
+        }
+        double[] growth = YearBook.realGrowth(history);
+        for (int count : new int[] {1, 13, history.months()})
+            years &= Arrays.equals(YearBook.realGrowthTail(history, count), Arrays.copyOfRange(growth, growth.length - count, growth.length));
+        check("R19 frozen folded rolling years use represented intervals and growth tails equal the complete series exactly", years);
+        check("R19 frozen folded financial windows keep native volatility samples and worst provisions without changing history",
+                r19Same(TreasuryFund.annualVolatility(history.monthlyWindow(bankPrice, last, TreasuryFund.VOLATILITY_MONTHS + 1)),
+                        TreasuryFund.annualVolatility(r19Calendar(history, bankPrice, last, TreasuryFund.VOLATILITY_MONTHS + 1)))
+                        && r19Same(CallTree.volatility(history.monthlyWindow("interestRate", last, CallTree.VOL_MONTHS + 1)),
+                                CallTree.volatility(r19Calendar(history, "interestRate", last, CallTree.VOL_MONTHS + 1)))
+                        && r19Same(history.worstYear("bankProvisions"), r19WorstProvisions(history))
+                        && digest.equals(historyDigest(history)));
     }
 
     /** Native folded width, expanded months and a real gap distinguish coverage from physical point count. */

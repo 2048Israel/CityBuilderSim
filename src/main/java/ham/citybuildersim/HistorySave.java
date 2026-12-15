@@ -1944,6 +1944,47 @@ public class HistorySave {
         return out;
     }
 
+    /**
+     * Exactly {@code count} calendar months ending at {@code throughMonth}, oldest first.
+     * Missing dates and unrecorded values stay NaN. A folded FLOW supplies its existing
+     * monthly average only to the dates its interval represents; levels and rates stay as stored.
+     */
+    public double[] monthlyWindow(String name, int throughMonth, int count) {
+        double[] out = new double[Math.max(0, count)];
+        java.util.Arrays.fill(out, Double.NaN);
+        List<? extends Number> values = seriesByName().get(name);
+        if (count <= 0 || values == null) return out;
+        int offset = month.size() - values.size(), start = throughMonth - count + 1;
+        boolean flow = YearBook.kindOf(name) == YearBook.Kind.FLOW;
+        for (int i = firstInWindow(throughMonth, count); i < month.size() && firstMonthOf(i) <= throughMonth; i++) {
+            int j = i - offset;
+            if (j < 0 || j >= values.size()) continue;
+            double value = values.get(j).doubleValue();
+            if (flow) value /= monthsIn(i);
+            int from = Math.max(start, firstMonthOf(i)), in = monthsInWindow(i, throughMonth, count);
+            java.util.Arrays.fill(out, from - start, from - start + in, value);
+        }
+        return out;
+    }
+
+    /** First interval that could overlap the calendar window; no whole-history scan for a recent window. */
+    int firstInWindow(int throughMonth, int count) {
+        if (count <= 0) return month.size();
+        int start = throughMonth - count + 1, lo = 0, hi = month.size();
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (month.get(mid) < start) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+
+    /** The represented dates of one entry inside a calendar window, including a clipped folded interval. */
+    int monthsInWindow(int i, int throughMonth, int count) {
+        return count <= 0 ? 0 : Math.max(0, Math.min(month.get(i), throughMonth)
+                - Math.max(firstMonthOf(i), throughMonth - count + 1) + 1);
+    }
+
     /** A series as it is stored, padded at the front as aligned() is: a folded year's flow is the year's sum (0.7.55). */
     public double[] raw(String name) {
         List<? extends Number> raw = seriesByName().get(name);
@@ -2026,14 +2067,24 @@ public class HistorySave {
      * months of it inside, at its monthly average (0.7.55).
      */
     public double recentTotal(String series, int months) {
-        double[] a = aligned(series);
-        int from = a.length, covered = 0;
-        while (from > 0 && covered < months) covered += monthsIn(--from);
+        return recentTotal(series, months, month.isEmpty() ? 0 : month.get(month.size() - 1));
+    }
+
+    /** The same available-flow sum, anchored to a caller's actual calendar month rather than the graph's endpoint. */
+    public double recentTotal(String series, int months, int throughMonth) {
+        List<? extends Number> values = seriesByName().get(series);
+        if (values == null || months <= 0) return 0;
+        int offset = month.size() - values.size();
+        boolean flow = YearBook.kindOf(series) == YearBook.Kind.FLOW;
         double sum = 0;
-        for (int i = from; i < a.length; i++) {
-            if (Double.isNaN(a[i])) continue;
-            int in = i == from ? monthsIn(i) - Math.max(0, covered - months) : monthsIn(i);
-            sum += in == 1 ? a[i] : a[i] * in;
+        for (int i = firstInWindow(throughMonth, months); i < month.size() && firstMonthOf(i) <= throughMonth; i++) {
+            int j = i - offset;
+            if (j < 0 || j >= values.size()) continue;
+            double value = values.get(j).doubleValue();
+            if (Double.isNaN(value)) continue;
+            if (flow) value /= monthsIn(i);
+            int in = monthsInWindow(i, throughMonth, months);
+            sum += in == 1 ? value : value * in;
         }
         return sum;
     }
@@ -2048,7 +2099,7 @@ public class HistorySave {
         int from = yearlyPoints();
         // A folded year is a year already (0.7.55): the worst of them, then
         // the worst twelve months in a row among the months.
-        if (from == 0) return worstYear(a);
+        if (from == 0) return worstYear(a, 0);
         double[] tail = java.util.Arrays.copyOfRange(a, Math.min(from, a.length), a.length);
         boolean years = false, months = false;
         double folded = -Double.MAX_VALUE;
@@ -2056,21 +2107,25 @@ public class HistorySave {
             if (!Double.isNaN(a[i])) { folded = Math.max(folded, a[i]); years = true; }
         }
         for (double v : tail) if (!Double.isNaN(v)) { months = true; break; }
-        if (!years) return worstYear(tail);
-        return months ? Math.max(folded, worstYear(tail)) : folded;
+        if (!years) return worstYear(tail, from);
+        return months ? Math.max(folded, worstYear(tail, from)) : folded;
     }
 
     /** worstYear()'s twelve months in a row, over a run of months. */
-    private static double worstYear(double[] a) {
+    private double worstYear(double[] a, int base) {
         int from = 0;
         while (from < a.length && Double.isNaN(a[from])) from++;
         if (from >= a.length) return 0;
-        int window = 12;
+        int left = from, window = YearBook.MONTHS_A_YEAR;
         double sum = 0, worst = -Double.MAX_VALUE;
         for (int i = from; i < a.length; i++) {
             sum += Double.isNaN(a[i]) ? 0 : a[i];
-            if (i - window >= from) sum -= Double.isNaN(a[i - window]) ? 0 : a[i - window];
-            if (i - from + 1 >= window || i == a.length - 1) worst = Math.max(worst, sum);
+            while (month.get(base + left) < month.get(base + i) - window + 1) {
+                sum -= Double.isNaN(a[left]) ? 0 : a[left];
+                left++;
+            }
+            if (month.get(base + i) - month.get(base + from) + 1 >= window || i == a.length - 1)
+                worst = Math.max(worst, sum);
         }
         return worst;
     }

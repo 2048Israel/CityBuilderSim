@@ -856,7 +856,7 @@ public class BooksPanelCheck {
         custody(0);
         double[] twelve = b.twelve();
         double gainsOfYear = 0, big = Math.abs(twelve[0]) / 2;
-        for (String k : List.of("retiredGain", "debtExchange", "custodyDebtGain")) gainsOfYear += g.getHistorySave().recentTotal(k, (int) twelve[2]);
+        for (String k : List.of("retiredGain", "debtExchange", "custodyDebtGain")) gainsOfYear += g.getHistorySave().recentTotal(k, (int) twelve[2], g.getMonth());
         double before = custodyInHistory(big);
         double paid = twelve[0] - twelve[1] + gainsOfYear - before + big;
         b.redraw();

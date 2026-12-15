@@ -105,8 +105,10 @@ public final class GovernmentViewCheck {
         check("a new city has no invented annual revenue", Double.isNaN(GovernmentView.of(g).wealthYears()));
         HistorySave h = g.getHistorySave();
         for (int m = 1; m < GovernmentView.REVENUE_MONTHS; m++) h.appendMonth(m, key -> "revenue".equals(key) ? 100 : 0);
+        ResearchCheck.atMonth(g, GovernmentView.REVENUE_MONTHS - 1);
         check("eleven recorded months are not treated as twelve", GovernmentView.of(g).band() == null);
         h.appendMonth(GovernmentView.REVENUE_MONTHS, key -> "revenue".equals(key) ? 100 : 0);
+        ResearchCheck.atMonth(g, GovernmentView.REVENUE_MONTHS);
         near("the first full year is its twelve receipts", GovernmentView.of(g).annualRevenue(), 100 * GovernmentView.REVENUE_MONTHS);
 
         System.out.println("--- 2. the asset bridge and the debt counted once ---");
@@ -153,14 +155,20 @@ public final class GovernmentViewCheck {
 
         System.out.println("--- 3. trailing revenue, zero receipts, and old folded history ---");
         h.appendMonth(13, key -> "revenue".equals(key) ? 400 : 0);
+        ResearchCheck.atMonth(g, 13);
         near("month thirteen replaces the oldest month", GovernmentView.of(g).annualRevenue(), 11 * 100 + 400);
         for (int m = 14; m <= 25; m++) h.appendMonth(m, key -> 0);
+        ResearchCheck.atMonth(g, 25);
         check("twelve zero receipts yield no band, not infinite wealth", GovernmentView.of(g).annualRevenue() == 0
                 && GovernmentView.of(g).band() == null);
         for (int m = 26; m <= HistorySave.MONTHLY_KEPT + 24; m++) {
             final double receipt = m;
             h.appendMonth(m, key -> "revenue".equals(key) ? receipt : 0);
         }
+        // These normal revenue fixtures represent the city on the graph's date, not future observations.
+        ResearchCheck.atMonth(g, h.getMonth().get(h.months() - 1));
+        check("R19 dated government revenue fixture keeps its actual city clock at the recorded endpoint",
+                g.getMonth() == HistorySave.MONTHLY_KEPT + 24 && g.getMonth() == h.getMonth().get(h.months() - 1));
         v = GovernmentView.of(g);
         double lastReceipt = HistorySave.MONTHLY_KEPT + 24;
         double tailReceipts = GovernmentView.REVENUE_MONTHS * (2 * lastReceipt - GovernmentView.REVENUE_MONTHS + 1) / 2;

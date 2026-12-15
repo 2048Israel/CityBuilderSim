@@ -551,7 +551,7 @@ final class GovernmentScreen {
         if (!trailing(keys)) return monthly * 12;
         HistorySave h = ui.game.getHistorySave();
         double year = 0;
-        for (String k : keys) year += h.recentTotal(k, TRAILING_MONTHS);
+        for (String k : keys) year += h.recentTotal(k, TRAILING_MONTHS, ui.game.getMonth());
         return year;
     }
 
@@ -577,9 +577,9 @@ final class GovernmentScreen {
     double spendingYear(double monthly) {
         return trailing(REVENUE_KEYS) && trailing(SURPLUS_KEYS)
                 ? yearOf(0, REVENUE_KEYS) - yearOf(0, SURPLUS_KEYS)
-                        + ui.game.getHistorySave().recentTotal(RETIRED_GAIN_KEY, TRAILING_MONTHS)
-                        + ui.game.getHistorySave().recentTotal(DEBT_EXCHANGE_KEY, TRAILING_MONTHS)
-                        + ui.game.getHistorySave().recentTotal(CUSTODY_GAIN_KEY, TRAILING_MONTHS)
+                        + ui.game.getHistorySave().recentTotal(RETIRED_GAIN_KEY, TRAILING_MONTHS, ui.game.getMonth())
+                        + ui.game.getHistorySave().recentTotal(DEBT_EXCHANGE_KEY, TRAILING_MONTHS, ui.game.getMonth())
+                        + ui.game.getHistorySave().recentTotal(CUSTODY_GAIN_KEY, TRAILING_MONTHS, ui.game.getMonth())
                 : monthly * 12;
     }
 

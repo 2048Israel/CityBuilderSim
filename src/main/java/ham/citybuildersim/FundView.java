@@ -651,7 +651,7 @@ public final class FundView {
      */
     public static double move(HistorySave h, String company, int months) {
         double[] a = h.aligned(HistorySave.priceKey(company));
-        int last = a.length - 1, then = last - months;
+        int last = a.length - 1, then = h.back(last, months);
         if (months <= 0 || then < 0) return Double.NaN;
         if (!(a[last] >= MIN_RECORDED_PRICE) || !(a[then] >= MIN_RECORDED_PRICE)) return Double.NaN;
         return a[last] / a[then] - 1;
@@ -666,16 +666,17 @@ public final class FundView {
      */
     public static boolean recordShort(HistorySave h, String company, int months) {
         double[] a = h.aligned(HistorySave.priceKey(company));
-        int last = a.length - 1, then = last - months;
+        int last = a.length - 1, then = h.back(last, months);
         if (months <= 0) return false;
         return then < 0 || Double.isNaN(a[last]) || Double.isNaN(a[then]);
     }
 
-    /** ...and its last `months` + 1 recorded prices, for a sparkline (NaN where not recorded). */
+    /** ...and its last `months` + 1 calendar prices, for a sparkline (NaN where not recorded). */
     public static double[] spark(HistorySave h, String company, int months) {
-        double[] a = h.aligned(HistorySave.priceKey(company));
-        int from = Math.max(0, a.length - months - 1);
-        return java.util.Arrays.copyOfRange(a, from, a.length);
+        if (h.months() == 0 || months < 0) return new double[0];
+        int last = h.getMonth().get(h.months() - 1);
+        int count = Math.min(months + 1, last - h.firstMonthOf(0) + 1);
+        return h.monthlyWindow(HistorySave.priceKey(company), last, count);
     }
 
     /* ============================== the quote ============================== */

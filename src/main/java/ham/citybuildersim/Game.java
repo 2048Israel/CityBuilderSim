@@ -6205,7 +6205,8 @@ public class Game {
 
     /** The bank share's volatility a year, off the history's monthly prices (TreasuryFund.annualVolatility()): the warrants' value reads it. */
     public double bankVolatility() {
-        return TreasuryFund.annualVolatility(historySave.aligned(HistorySave.priceKey(Equity.COMPANIES[Equity.BANK])));
+        return TreasuryFund.annualVolatility(historySave.monthlyWindow(HistorySave.priceKey(Equity.COMPANIES[Equity.BANK]),
+                month, TreasuryFund.VOLATILITY_MONTHS + 1));
     }
 
     /* ------------------------------ what the fund is worth ------------------------------ */
@@ -6344,10 +6345,10 @@ public class Game {
      * so the fund is never what the central bank then advances.
      */
     public double monthOfSpending() {
-        double[] revenue = historySave.aligned("revenue");
-        double[] surplus = historySave.aligned("surplus");
-        double[] gain = historySave.aligned("retiredGain");
-        double[] exchange = historySave.aligned("debtExchange");
+        double[] revenue = historySave.monthlyWindow("revenue", month, Rollover.NETTING_MONTHS);
+        double[] surplus = historySave.monthlyWindow("surplus", month, Rollover.NETTING_MONTHS);
+        double[] gain = historySave.monthlyWindow("retiredGain", month, Rollover.NETTING_MONTHS);
+        double[] exchange = historySave.monthlyWindow("debtExchange", month, Rollover.NETTING_MONTHS);
         int n = Math.min(revenue.length, surplus.length);
         double sum = 0;
         int months = 0;
@@ -6379,9 +6380,9 @@ public class Game {
      * made. The gain on debt retired stays in it (CD3-C).
      */
     public double surplusThisYearSoFar() {
-        double[] surplus = historySave.aligned("surplus");
-        double[] exchange = historySave.aligned("debtExchange");
         int k = CityCalendar.monthOfYear(month);
+        double[] surplus = historySave.monthlyWindow("surplus", month, k);
+        double[] exchange = historySave.monthlyWindow("debtExchange", month, k);
         double sum = 0;
         for (int i = Math.max(0, surplus.length - k); i < surplus.length; i++) {
             if (!Double.isNaN(surplus[i])) sum += surplus[i] - exchangeFromEnd(exchange, surplus.length, i);
@@ -6396,9 +6397,9 @@ public class Game {
      * differ. The history's "debtExchange" series; a read.
      */
     public double debtExchangeThisYearSoFar() {
-        double[] surplus = historySave.aligned("surplus");
-        double[] exchange = historySave.aligned("debtExchange");
         int k = CityCalendar.monthOfYear(month);
+        double[] surplus = historySave.monthlyWindow("surplus", month, k);
+        double[] exchange = historySave.monthlyWindow("debtExchange", month, k);
         double sum = 0;
         for (int i = Math.max(0, surplus.length - k); i < surplus.length; i++) {
             if (!Double.isNaN(surplus[i])) sum += exchangeFromEnd(exchange, surplus.length, i);
@@ -14775,8 +14776,8 @@ public class Game {
      * retired stays in it (CD3-C).
      */
     public double surplusOverLastYear() {
-        double[] surplus = historySave.aligned("surplus");
-        double[] exchange = historySave.aligned("debtExchange");
+        double[] surplus = historySave.monthlyWindow("surplus", month, Rollover.NETTING_MONTHS);
+        double[] exchange = historySave.monthlyWindow("debtExchange", month, Rollover.NETTING_MONTHS);
         double sum = 0;
         for (int i = Math.max(0, surplus.length - Rollover.NETTING_MONTHS); i < surplus.length; i++) {
             if (!Double.isNaN(surplus[i])) sum += surplus[i] - exchangeFromEnd(exchange, surplus.length, i);
@@ -14798,8 +14799,8 @@ public class Game {
      * them. The fund's pay-in keeps the whole surplus (surplusOverLastYear()).
      */
     public double operatingSurplusOverLastYear() {
-        double[] surplus = historySave.aligned("surplus");
-        double[] capital = historySave.aligned("cityCapital");
+        double[] surplus = historySave.monthlyWindow("surplus", month, Rollover.NETTING_MONTHS);
+        double[] capital = historySave.monthlyWindow("cityCapital", month, Rollover.NETTING_MONTHS);
         double sum = surplusOverLastYear();
         for (int i = Math.max(0, surplus.length - Rollover.NETTING_MONTHS); i < surplus.length; i++) {
             if (!Double.isNaN(surplus[i])) sum += exchangeFromEnd(capital, surplus.length, i);
@@ -15476,7 +15477,7 @@ public class Game {
         startOfMonthUpdate();
         simulationEngine.simulateMonth(this);
         finalUpdateEconomy();
-        economyManager.setPreviousGdp(historySave);
+        economyManager.setPreviousGdp(historySave, month);
         priceTheDebtMarket();
         // The paper sold between the presses settles to its holders: the
         // households first, before the month's coupon (0.7.1). The bank pays
@@ -22868,7 +22869,7 @@ public class Game {
      * (DebtManager.marketValue()).
      */
     public double rateVolatility() {
-        return CallTree.volatility(historySave.alignedTail("interestRate", CallTree.VOL_MONTHS + 1));
+        return CallTree.volatility(historySave.monthlyWindow("interestRate", month, CallTree.VOL_MONTHS + 1));
     }
 
     /**

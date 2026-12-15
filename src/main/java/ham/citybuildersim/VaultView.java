@@ -46,7 +46,7 @@ public record VaultView(List<Row> rows, double worthUsd, double worthD, double d
             String code = ForeignAccounts.codeOf(k);
             double usd = fx.getHoldingUsd(k), owed = debts.getForeignPrincipalIn(code), usdPer = fx.getMoneyUsd(k);
             rows.add(new Row(k, code, ForeignAccounts.MONEY_NAME[k], ForeignAccounts.markOf(k), fx.getHolding(k), fx.hasRate(k), usdPer, usd, usd * rate,
-                    total > 0 ? usd / total : 0, k == ForeignAccounts.GOLD ? g.getGoldMove() : move(history, code),
+                    total > 0 ? usd / total : 0, k == ForeignAccounts.GOLD ? g.getGoldMove() : move(history, code, g.getMonth()),
                     policy == null || k == ForeignAccounts.GOLD ? Double.NaN : policy.rate(k), owed, owed == 0 ? 0 : owed * usdPer));
         }
         return new VaultView(List.copyOf(rows), total, fx.getReserves(), rate, fx.getLastVaultCrossUsd(), fx.getLastVaultCrossDriver(), fx.getLastVaultRevaluation());
@@ -57,9 +57,9 @@ public record VaultView(List<Row> rows, double worthUsd, double worthD, double d
      * money), the month before's over this month's, less one - the share more US$ a unit buys, which is the direction ForeignAccounts.CrossDriver's move
      * has. 0 for the US$; NaN where the history does not hold two months of it, or a figure is not above 0 (a city with no world file, or one whose moneys came late).
      */
-    static double move(HistorySave history, String code) {
+    static double move(HistorySave history, String code, int currentMonth) {
         if (Nations.DOLLAR.equals(code)) return 0;
-        double[] tail = history.alignedTail(HistorySave.worldRateKey(code), 2);
+        double[] tail = history.monthlyWindow(HistorySave.worldRateKey(code), currentMonth, 2);
         if (tail.length < 2 || !(tail[0] > 0) || !(tail[1] > 0)) return Double.NaN;
         return tail[0] / tail[1] - 1;
     }

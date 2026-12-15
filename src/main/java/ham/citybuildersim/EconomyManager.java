@@ -2856,14 +2856,13 @@ public class EconomyManager {
     /** The income rate - the three income taxes together, TaxPolicy.getIncomeTaxRate(): the profit rate once they have parted (0.7.4). */
     public double getTaxRate()  { return taxPolicy.getIncomeTaxRate(); }
 
-    public void setPreviousGdp(HistorySave historySave) {
-        List<Double> gdp = new ArrayList<>(historySave.getGdp());
-        int start = Math.max(0, gdp.size() - 11);
-        List<Double> last11 = gdp.subList(start, gdp.size());
+    public void setPreviousGdp(HistorySave historySave, int currentMonth) {
         yearGDP = nationalAccounts.getAnnualGdp();
         if (yearGDP == 0) {
             yearGDP = GDP;
-            for (Double d : last11) yearGDP += d;
+            // Called after this month's accounts close, before its graph point is recorded.
+            for (double value : historySave.monthlyWindow("gdp", currentMonth - 1, YearBook.MONTHS_A_YEAR - 1))
+                if (!Double.isNaN(value)) yearGDP += value;
         }
     }
 

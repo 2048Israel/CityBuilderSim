@@ -609,19 +609,20 @@ public final class YearBook {
     private static double[] rollingYear(double[] monthly, int base, int outFirst, HistorySave h) {
         int end = base + monthly.length;
         double[] out = new double[end - outFirst];
+        int from = outFirst < end ? h.firstInWindow(h.getMonth().get(outFirst), MONTHS_A_YEAR) : end;
         for (int i = outFirst; i < end; i++) {
-            int from = i + 1, covered = 0;
-            while (from > 0 && covered < MONTHS_A_YEAR) covered += h.monthsIn(--from);
-            if (covered < MONTHS_A_YEAR) { out[i - outFirst] = Double.NaN; continue; }
+            int through = h.getMonth().get(i), covered = 0;
+            while (from < i && h.getMonth().get(from) < through - MONTHS_A_YEAR + 1) from++;
             double sum = 0;
             boolean clean = true;
             for (int k = from; k <= i; k++) {
                 double value = monthly[k - base];
                 if (Double.isNaN(value)) { clean = false; break; }
-                int in = k == from ? h.monthsIn(k) - (covered - MONTHS_A_YEAR) : h.monthsIn(k);
+                int in = h.monthsInWindow(k, through, MONTHS_A_YEAR);
+                covered += in;
                 sum += in == 1 ? value : value * in;
             }
-            out[i - outFirst] = clean ? sum : Double.NaN;
+            out[i - outFirst] = clean && covered == MONTHS_A_YEAR ? sum : Double.NaN;
         }
         return out;
     }
@@ -1581,8 +1582,7 @@ public final class YearBook {
         }
         // Where the twelve months behind `low` begin: rollingYear()'s own scan. A later entry's year
         // begins no earlier, so one series from here serves every year the tail needs.
-        int base = low + 1, covered = 0;
-        while (base > 0 && covered < MONTHS_A_YEAR) covered += h.monthsIn(--base);
+        int base = h.firstInWindow(h.getMonth().get(low), MONTHS_A_YEAR);
         double[] year = rollingYear(real(h.alignedTail("gdp", axis - base), h.alignedTail("priceIndex", axis - base)),
                 base, low, h);
         for (int k = 0; k < length; k++) {
