@@ -8,14 +8,14 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /** Save-check fixture: obstruct the final history rename after the coherent predecessor was staged. */
-final class HistoryInstallFailure implements AutoCloseable, Consumer<String> {
+final class HistoryInstallFailureFixture implements AutoCloseable, Consumer<String> {
     private final GameFiles files;
     private final int slot;
     private final Path target, kept, blocker;
     private boolean obstructed, original;
     private int attempts;
 
-    HistoryInstallFailure(GameFiles files, int slot) {
+    HistoryInstallFailureFixture(GameFiles files, int slot) {
         this.files = files;
         this.slot = slot;
         target = files.historyFile(slot);
@@ -28,14 +28,14 @@ final class HistoryInstallFailure implements AutoCloseable, Consumer<String> {
     @Override public void accept(String stage) {
         try {
             if (stage.equals("afterMap")) {
-                if (Files.exists(kept) || Files.isDirectory(target)) throw new IOException("History obstruction already exists");
-                original = Files.exists(target);
+                if (SaveInputs.exists(kept) || SaveInputs.isDirectory(target)) throw new IOException("History obstruction already exists");
+                original = SaveInputs.exists(target);
                 if (original) Files.move(target, kept);
                 obstructed = true;
                 Files.createDirectory(target);
                 Files.writeString(blocker, "A nonempty directory refuses the actual final history install.");
             } else if (stage.equals("afterHistory")) {
-                if (!Files.isDirectory(target) || !Files.isRegularFile(blocker))
+                if (!SaveInputs.isDirectory(target) || !SaveInputs.isRegularFile(blocker))
                     throw new IOException("The final-install obstacle was not retained");
                 attempts++;
                 restore();

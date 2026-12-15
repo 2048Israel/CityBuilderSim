@@ -18,8 +18,28 @@ final class SavedTimeline {
     private SavedTimeline() { }
 
     /** Only identity and branch proof cross the replay graph boundary, never a city snapshot. */
-    record Context(String cityId, String timelineId, String pairToken, Map<String, Integer> ancestors, int month) {
-        Context { ancestors = ancestors == null ? Map.of() : Map.copyOf(ancestors); }
+    record Context(String cityId, String timelineId, String pairToken, Map<String, Integer> ancestors, int month,
+                   java.util.Set<String> originHashes, java.util.Set<HistoryWitness> historyWitnesses) {
+        Context(String cityId, String timelineId, String pairToken, Map<String, Integer> ancestors, int month) {
+            this(cityId, timelineId, pairToken, ancestors, month, java.util.Set.of(), java.util.Set.of());
+        }
+        Context(String cityId, String timelineId, String pairToken, Map<String, Integer> ancestors, int month, java.util.Set<String> hashes) {
+            this(cityId, timelineId, pairToken, ancestors, month, hashes, java.util.Set.of());
+        }
+        Context {
+            ancestors = ancestors == null ? Map.of() : Map.copyOf(ancestors);
+            originHashes = originHashes == null ? java.util.Set.of() : java.util.Set.copyOf(originHashes);
+            historyWitnesses = historyWitnesses == null ? java.util.Set.of() : java.util.Set.copyOf(historyWitnesses);
+        }
+    }
+
+    /** A complete native load binds this checkpoint's random pair token to exact accepted history bytes. */
+    record HistoryWitness(String hash, String cityId, String timelineId, String pairToken, int month) {
+        boolean matches(Context checkpoint) {
+            return pairToken != null && pairToken.equals(checkpoint.pairToken()) && month == checkpoint.month()
+                    && java.util.Objects.equals(cityId, checkpoint.cityId())
+                    && java.util.Objects.equals(timelineId, checkpoint.timelineId());
+        }
     }
 
     /** The exact city accepted by a load, independently of its optional graphs. */
@@ -30,7 +50,12 @@ final class SavedTimeline {
 
     static Context context(DataSave city) {
         return new Context(city.getCityId(), city.getTimelineId(), city.getSavePairToken(),
-                city.getTimelineAncestors(), city.getMonth());
+                city.getTimelineAncestors(), city.getMonth(), city.getHistoryOriginHashes(), city.getHistoryWitnesses());
+    }
+
+    static Context context(SavedHistory.Metadata city, int month) {
+        return new Context(city.cityId == null ? city.legacyCityId : city.cityId, city.timelineId, city.pairToken,
+                city.timelineAncestors, month, city.originHashes, city.historyWitnesses);
     }
 
     /** One live game's private branch. Only owned snapshots enter its writer monitor. */
@@ -77,7 +102,7 @@ final class SavedTimeline {
             recordingSource = recording == null ? null : OptionalReads.read("recording namespace", recording,
                     () -> SavePaths.canonical(recording)).value();
         }
-        private Path requiredAuthority(Path root) { return SavedGenerations.canonical(root); }
+        private Path requiredAuthority(Path root) { return SavePaths.currentOutput(root); }
         Origin sourceOrigin() { return source.get().origin(); }
         private String sourceHash() { Origin accepted = sourceOrigin(); return accepted == null ? null : accepted.sourceHash; }
         boolean needsOrigin() { return !archiveReady; }
@@ -228,7 +253,8 @@ final class SavedTimeline {
         parent.ancestors().forEach((id, cutoff) -> ancestors.put(id, Math.min(cutoff, month)));
         String previous = effective(parent.cityId(), parent.timelineId());
         if (previous != null) ancestors.merge(previous, month, Math::min);
-        return new Context(parent.cityId(), java.util.UUID.randomUUID().toString(), parent.pairToken(), ancestors, month);
+        return new Context(parent.cityId(), java.util.UUID.randomUUID().toString(), parent.pairToken(), ancestors, month,
+                parent.originHashes(), parent.historyWitnesses());
     }
 
     static String effective(String city, String timeline) { return timeline == null ? city : timeline; }
@@ -246,6 +272,28 @@ final class SavedTimeline {
 
     static int through(Context city, SavedHistory.Metadata history, int requested) {
         return through(city.cityId(), city.timelineId(), city.pairToken(), city.ancestors(), history, requested);
+    }
+
+    /** A lineage bound gives a date, while only the accepted content gives permission to import observations. */
+    static int admittedThrough(Context city, SavedHistory.Metadata history, String hash, int requested) {
+        int cutoff = through(city, history, requested);
+        return cutoff == Integer.MIN_VALUE || same(city.cityId(), city.timelineId(), city.pairToken(),
+                history.cityId, history.timelineId, history.pairToken) || hash != null && city.originHashes().contains(hash)
+                ? cutoff : Integer.MIN_VALUE;
+    }
+
+    static int admittedThrough(DataSave city, SavedHistory.Metadata history, String hash, int requested) {
+        return admittedThrough(context(city), history, hash, requested);
+    }
+
+    static boolean descendsFrom(Context descendant, Context checkpoint, int month) {
+        if (descendant == null || checkpoint == null || !java.util.Objects.equals(descendant.cityId(), checkpoint.cityId())) return false;
+        if (same(descendant.cityId(), descendant.timelineId(), descendant.pairToken(),
+                checkpoint.cityId(), checkpoint.timelineId(), checkpoint.pairToken())) return true;
+        Integer cutoff = descendant.ancestors().get(effective(checkpoint.cityId(), checkpoint.timelineId()));
+        if (cutoff == null || month > cutoff) return false;
+        return descendant.historyWitnesses().stream().anyMatch(witness -> witness.matches(checkpoint)
+                && descendant.originHashes().contains(witness.hash()));
     }
 
     private static int through(String cityId, String timelineId, String token, Map<String, Integer> ancestors,
@@ -285,6 +333,14 @@ final class SavedTimeline {
             this.sourceHash = sourceHash; this.snapshotHash = hash;
             this.cityId = city.getCityId(); this.timelineId = city.getTimelineId(); this.throughMonth = city.getMonth();
             this.snapshot = snapshot; this.reference = reference;
+        }
+
+        static java.util.Set<String> hashes(Origin origin) {
+            if (origin == null) return java.util.Set.of();
+            var hashes = new java.util.LinkedHashSet<String>();
+            if (origin.sourceHash != null) hashes.add(origin.sourceHash);
+            if (origin.snapshotHash != null) hashes.add(origin.snapshotHash);
+            return java.util.Set.copyOf(hashes);
         }
 
         static Origin capture(String sourceHash, DataSave city, HistorySave history) throws IOException {

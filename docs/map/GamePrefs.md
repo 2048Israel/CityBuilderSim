@@ -1,4 +1,4 @@
-# GamePrefs.java - 371 lines · 50 methods · 6 constants · model
+# GamePrefs.java - 376 lines · 51 methods · 6 constants · model
 
 `ham/citybuildersim/GamePrefs.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -23,9 +23,9 @@
 > a game that will not start because it could not read a preference is a worse
 > game than one that starts windowed.
 
-**Uses:** [GameFiles](GameFiles.md) (3), [GameLog](GameLog.md) (2)
+**Uses:** [GameFiles](GameFiles.md) (4), [SaveInputs](SaveInputs.md) (2), [GameLog](GameLog.md) (2), [OptionalReads](OptionalReads.md) (1)
 
-**Used by (35):** [AlertsCheck](AlertsCheck.md), [BooksPanelCheck](BooksPanelCheck.md), [BorrowScreenCheck](BorrowScreenCheck.md), [ConsoleBench](ConsoleBench.md), [ConstructionPageCheck](ConstructionPageCheck.md), [DemoCapCheck](DemoCapCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [EdgeBench](EdgeBench.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FirstHourBench](FirstHourBench.md), [FirstHourCheck](FirstHourCheck.md), [FollowBench](FollowBench.md), [Frame](Frame.md), [FrameCheck](FrameCheck.md), [FundingPageCheck](FundingPageCheck.md), [KeptCheck](KeptCheck.md), [LaunchNoteCheck](LaunchNoteCheck.md), [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [PagePictures](PagePictures.md), [PanelPagesCheck](PanelPagesCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [RankingsCheck](RankingsCheck.md), [ReplayCheck](ReplayCheck.md), [ReplayMoveProbe](ReplayMoveProbe.md), [Sound](Sound.md), [SoundBench](SoundBench.md), [SoundCheck](SoundCheck.md), [TruckRouteCheck](TruckRouteCheck.md), [UiProbe](UiProbe.md), [UiSteadyCheck](UiSteadyCheck.md), [UserInterface](UserInterface.md)
+**Used by (36):** [AlertsCheck](AlertsCheck.md), [BooksPanelCheck](BooksPanelCheck.md), [BorrowScreenCheck](BorrowScreenCheck.md), [ConsoleBench](ConsoleBench.md), [ConstructionPageCheck](ConstructionPageCheck.md), [DemoCapCheck](DemoCapCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [EdgeBench](EdgeBench.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FirstHourBench](FirstHourBench.md), [FirstHourCheck](FirstHourCheck.md), [FollowBench](FollowBench.md), [Frame](Frame.md), [FrameCheck](FrameCheck.md), [FundingPageCheck](FundingPageCheck.md), [KeptCheck](KeptCheck.md), [LaunchNoteCheck](LaunchNoteCheck.md), [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [PagePictures](PagePictures.md), [PanelPagesCheck](PanelPagesCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [RankingsCheck](RankingsCheck.md), [ReplayCheck](ReplayCheck.md), [ReplayMoveProbe](ReplayMoveProbe.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [Sound](Sound.md), [SoundBench](SoundBench.md), [SoundCheck](SoundCheck.md), [TruckRouteCheck](TruckRouteCheck.md), [UiProbe](UiProbe.md), [UiSteadyCheck](UiSteadyCheck.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
@@ -87,13 +87,13 @@
 | 246 | `private String consoleRight` |  |
 | 247 | `private List<String> consoleLeftFigures` |  |
 | 248 | `private List<String> consoleRightFigures` |  |
-| 352 | `private transient boolean detached` |  |
+| 357 | `private transient boolean detached` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 32 | 340 | **type** `public final class GamePrefs` | How the player likes the window, kept between runs. |
+| 32 | 345 | **type** `public final class GamePrefs` | How the player likes the window, kept between runs. |
 | 46 | 1 | `public boolean isFullScreen()` |  |
 | 47 | 1 | `public void setFullScreen(boolean value)` |  |
 | 63 | 1 | `public boolean isPanelDashboard()` |  |
@@ -152,13 +152,14 @@
 | 305 | 1 | `public void setConsoleLeftFigures(List<ConsoleFigure> figures)` |  |
 | 306 | 1 | `public void setConsoleRightFigures(List<ConsoleFigure> figures)` |  |
 
-### THE FILE (lines 308-371)
+### THE FILE (lines 308-376)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 312 | 3 | `private static Path fileIn(GameFiles files)` |  |
-| 317 | 16 | `public static GamePrefs load(GameFiles files)` | Whatever is on disk, or the defaults. |
-| 342 | 6 | `public GamePrefs copyForReplay()` | A copy of these for a replay's throwaway city to hold as its own (TR2-G): the same values, and a copy that never writes ({@link #save} on it does nothing and says no). |
-| 350 | 1 | `public boolean isDetached()` | Whether this is a replay's copy ({@link #copyForReplay}), which never writes. |
-| 361 | 10 | `public boolean save(GameFiles files)` | Writes them back, through the same atomic replace the saves use. |
+| 317 | 4 | `public static GamePrefs load(GameFiles files)` | Whatever is on disk, or the defaults. |
+| 322 | 16 | `public static GamePrefs loadInputs(GameFiles files) throws java.io.IOException` |  |
+| 347 | 6 | `public GamePrefs copyForReplay()` | A copy of these for a replay's throwaway city to hold as its own (TR2-G): the same values, and a copy that never writes ({@link #save} on it does nothing and says no). |
+| 355 | 1 | `public boolean isDetached()` | Whether this is a replay's copy ({@link #copyForReplay}), which never writes. |
+| 366 | 10 | `public boolean save(GameFiles files)` | Writes them back, through the same atomic replace the saves use. |
 

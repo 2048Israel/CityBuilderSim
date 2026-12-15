@@ -166,6 +166,14 @@ final class ReplayGraphLayer {
         double base = h - Math.max(0.05 * h, bottomInset + 10), top = h * TOP_SHARE;
         double left = w * LEFT_SHARE, span = w * (1 - LEFT_SHARE - RIGHT_SHARE);
         double width = Math.max(3, h * LINE_SHARE), font = Math.max(14, Math.min(30, h * 0.024));
+        String notice = city == null ? null : city.graphNotice();
+        canvas.setAccessibleText(notice);
+        if (notice != null) {
+            gc.setFont(Palette.Fonts.sansFont(font));
+            gc.setTextAlign(TextAlignment.LEFT);
+            gc.setFill(Color.color(1, 1, 1, 0.8));
+            gc.fillText(notice, left, top - font, span);
+        }
         double[] heads = new double[2];
         String[] words = new String[2];
         Color[] colours = { Color.web(Palette.BUSINESS), Color.web(Palette.PEOPLE) };

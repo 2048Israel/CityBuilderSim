@@ -136,7 +136,7 @@ import java.util.concurrent.atomic.AtomicReferenceArray;
  * EarthCheck's fixture and, when it is named, on the full file;
  * EarthFoundingCheck the depth and the card.
  */
-public final class EarthTerrain {
+    public final class EarthTerrain {
 
     /* =====================================================================
        THE DIALS
@@ -316,13 +316,18 @@ public final class EarthTerrain {
 
     /** The reader a key's data names: one use() made available, else the file EarthData.locate() finds when its identity is that. */
     static EarthData source(String identity) {
+        try { return SaveInputs.nonSave(SaveInputs.External.RESOURCE, "EarthTerrain resource", () -> sourceResource(identity)); }
+        catch (java.io.IOException failure) { throw new UncheckedIOException(failure); }
+    }
+
+    static EarthData sourceResource(String identity) throws java.io.IOException {
         int was = EarthMemory.ceiling();
         try {
             synchronized (SOURCES) {
                 EarthData d = SOURCES.get(identity);
                 if (d != null) return d;
                 Path p = EarthData.locate();
-                if (p != null && Files.isRegularFile(p)) {
+                if (p != null && SaveInputs.isRegularFile(p)) {
                     try {
                         EarthData f = EarthData.open(p);
                         if (f.identity().equals(identity)) {

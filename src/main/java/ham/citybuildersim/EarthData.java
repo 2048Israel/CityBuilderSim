@@ -96,7 +96,7 @@ import java.util.zip.Inflater;
  * founds a city on one, the game's file found by locate(). EarthCheck holds it,
  * on a fixture of the file and, when it is named, on the file itself.
  */
-public final class EarthData implements AutoCloseable {
+    public final class EarthData implements AutoCloseable {
 
     /** The file this build reads, as a save will name it: earth-2 as the Earth 2 study baked it on 2026-10-12 at 15" (tools/earth/earth-2.sha256); the earth-1 it holds the layers of is "earth-1:b754a28f9fc1100b5e2986d6b0a17fec9678cc341e680ffb050782660b68c13a" (tools/earth/earth-1.sha256). */
     public static final String EARTH_2 = "earth-2:c897b2421d0b742899c034eeba84a4668f6534cae85e9c5500fa9a26172ae33b";
@@ -333,6 +333,10 @@ public final class EarthData implements AutoCloseable {
 
     /** Opens an earth file with an LRU of the given bytes and each read told to `tap` first, on the thread reading it with the file's handle in hand: a harness's (MapWaitCheck). */
     static EarthData open(Path file, long cacheBytes, Tap tap) throws IOException {
+        return SaveInputs.nonSave(SaveInputs.External.RESOURCE, "EarthData resource", () -> openResource(file, cacheBytes, tap));
+    }
+
+    static EarthData openResource(Path file, long cacheBytes, Tap tap) throws IOException {
         FileSource s = new FileSource(file, tap);
         try {
             return new EarthData(s, cacheBytes);
@@ -367,7 +371,7 @@ public final class EarthData implements AutoCloseable {
             RandomAccessFile first = handle();
             try {
                 size = first.length();
-                modified = Files.getLastModifiedTime(file);
+                modified = SaveInputs.getLastModifiedTime(file);
             } catch (IOException | RuntimeException e) {
                 first.close();
                 throw e;
@@ -398,7 +402,7 @@ public final class EarthData implements AutoCloseable {
         }
 
         private RandomAccessFile handle() throws IOException {
-            RandomAccessFile f = new RandomAccessFile(file.toFile(), "r");
+            RandomAccessFile f = SaveInputs.nonSave(SaveInputs.External.RESOURCE, "Earth data handle", () -> SaveInputs.randomAccessFile(file));
             opened.incrementAndGet();
             return f;
         }
@@ -410,7 +414,7 @@ public final class EarthData implements AutoCloseable {
             if (f != null) return f;
             f = handle();
             try {
-                BasicFileAttributes now = Files.readAttributes(file, BasicFileAttributes.class);
+                BasicFileAttributes now = SaveInputs.nonSave(SaveInputs.External.RESOURCE, "Earth data identity", () -> SaveInputs.readAttributes(file, BasicFileAttributes.class));
                 if (now.size() != size || !now.lastModifiedTime().equals(modified)) throw new IOException("earth data: " + file + " is not the file that was opened ("
                         + size + " bytes, " + modified + "; now " + now.size() + ", " + now.lastModifiedTime() + ")");
             } catch (IOException | RuntimeException e) {
@@ -463,10 +467,15 @@ public final class EarthData implements AutoCloseable {
 
     /** Where the game (EarthSite.gameData()), EarthTerrain and the harnesses find the file: the PROPERTY if it is set, else DATA_FILE if it is there; null if neither. */
     public static Path locate() {
+        try { return SaveInputs.nonSave(SaveInputs.External.RESOURCE, "EarthData resource", () -> locateResource()); }
+        catch (java.io.IOException failure) { throw new UncheckedIOException(failure); }
+    }
+
+    public static Path locateResource() throws java.io.IOException {
         String named = System.getProperty(PROPERTY);
         if (named != null && !named.isBlank()) return Path.of(named);
         Path here = Path.of(DATA_FILE);
-        return Files.isRegularFile(here) ? here : null;
+        return SaveInputs.isRegularFile(here) ? here : null;
     }
 
     private EarthData(Source source, long cacheBytes) throws IOException {

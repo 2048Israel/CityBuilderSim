@@ -961,7 +961,7 @@ public class SaveSlotCheck {
             int monthBefore = city.getMonth();
             step(city);
             byte[] oldHistory6 = Files.readAllBytes(files.historyFile(6));
-            try (HistoryInstallFailure failure = new HistoryInstallFailure(files, 6)) {
+            try (HistoryInstallFailureFixture failure = new HistoryInstallFailureFixture(files, 6)) {
                 java.util.concurrent.CompletableFuture<GameFiles.Result> six = new java.util.concurrent.CompletableFuture<>();
                 failure.queued(city, () -> quietly(() -> city.saveInBackground(6, "7e history fails", six::complete)));
                 assertTrue("fixture: the actual final history install encountered a nonempty directory", failure.attempts() == 1);
@@ -999,7 +999,7 @@ public class SaveSlotCheck {
             Path autoSaveTmp = autosaveFile.resolveSibling(autosaveFile.getFileName() + ".tmp");
             city.awaitSaves();
             try {
-                try (HistoryInstallFailure failure = new HistoryInstallFailure(files, GameFiles.AUTOSAVE_SLOT)) {
+                try (HistoryInstallFailureFixture failure = new HistoryInstallFailureFixture(files, GameFiles.AUTOSAVE_SLOT)) {
                     failure.queued(city, () -> quietly(() -> city.autosave("7e history fails")));
                     assertTrue("fixture: the autosave's actual final history install encountered a nonempty directory", failure.attempts() == 1);
                 }

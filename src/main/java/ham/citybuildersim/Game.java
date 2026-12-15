@@ -3551,7 +3551,7 @@ public class Game {
     private static final java.util.Map<Path, WorldData> LAND_FILES = new java.util.HashMap<>();
 
     private static synchronized WorldData landFile(Path path) throws IOException {
-        Path key = path.toAbsolutePath().normalize();
+        Path key = SavePaths.absolute(path);
         WorldData open = LAND_FILES.get(key);
         if (open == null) {
             open = WorldData.open(key);
@@ -19017,7 +19017,7 @@ public class Game {
     SavedTimeline.Context savedTimeline() {
         dataSave.projectWriteSession(historySave);
         return new SavedTimeline.Context(dataSave.getCityId(), dataSave.getTimelineId(), dataSave.getSavePairToken(),
-                dataSave.getTimelineAncestors(), month);
+                dataSave.getTimelineAncestors(), month, dataSave.getHistoryOriginHashes(), dataSave.getHistoryWitnesses());
     }
 
     /** A separate, lazy graph source; model readers continue to see only getHistorySave(). */
@@ -20216,7 +20216,23 @@ public class Game {
      * on the next month (TR2). {@code autosaved} is the job this month's autosave made, or null: the month's fill is then taken
      * once and the recording's snapshot is a copy of the autosave's, not a second fill (TR2).
      */
+    @OptionalReads.Entry
     private void recordForReplay(SaveWriter.Job autosaved) {
+        var observed = OptionalReads.read("recording", gameFiles.getDirectory(), () -> {
+            recordForReplayInputs(autosaved);
+            return true;
+        });
+        if (!observed.available()) unavailableRecording(observed.issue());
+    }
+
+    private void unavailableRecording(OptionalReads.Issue issue) {
+        recording = false;
+        recordedSinceLoad = false;
+        recordingStartQueued = false;
+        inbox.optionalAvailability(month, java.util.List.of(issue), null);
+    }
+
+    private void recordForReplayInputs(SaveWriter.Job autosaved) {
         if (!recording || replayCopy || recordingId == null) return;
         if (brokenTimelines.contains(recordingTimeline)) {
             recording = false;
@@ -20284,9 +20300,14 @@ public class Game {
     }
 
     /** The autosave's history, handed to the recording from the snapshot the save made (autosave()); only once a month of this timeline is on disk. */
+    @OptionalReads.Entry
     private void recordHistoryFrom(SaveWriter.Job job) {
-        if (!recording || replayCopy || recordingFolder() == null || !recordedSinceLoad && !recordingStartQueued) return;
-        submitRecording(recordingTimeline, Recording.historyTask(gameFiles, recordingFolder(), job.history(), job.ticket()));
+        var observed = OptionalReads.read("recording", gameFiles.getDirectory(), () -> {
+            if (recording && !replayCopy && recordingFolder() != null && (recordedSinceLoad || recordingStartQueued))
+                submitRecording(recordingTimeline, Recording.historyTask(gameFiles, recordingFolder(), job.history(), job.ticket()));
+            return true;
+        });
+        if (!observed.available()) unavailableRecording(observed.issue());
     }
 
     /** Makes this game the replay's throwaway copy: recording off, and never on again. Never undone. */
@@ -23858,13 +23879,13 @@ public class Game {
             Path source = gameFiles.mapFile(slot);
             Runnable seam = testingMapRead;
             if (seam != null) seam.run();
-            long size = Files.size(source);
+            long size = SaveInputs.size(source);
             if (size > MAX_PENDING_MAP_BYTES) throw new IOException("The compressed city map exceeds " + MAX_PENDING_MAP_BYTES + " bytes");
             byte[] bytes;
-            try (var input = Files.newInputStream(source)) {
+            try (var input = SaveInputs.newInputStream(source)) {
                 bytes = input.readNBytes(MAX_PENDING_MAP_BYTES + 1);
             }
-            if (bytes.length > MAX_PENDING_MAP_BYTES || bytes.length != size || Files.size(source) != size)
+            if (bytes.length > MAX_PENDING_MAP_BYTES || bytes.length != size || SaveInputs.size(source) != size)
                 throw new IOException("The compressed city map changed size while being read: " + source);
             return bytes;
         });
@@ -23993,6 +24014,8 @@ public class Game {
             dataSave.setCityId(loaded.getCityId());
             dataSave.setTimeline(loaded.getTimelineId(), loaded.getTimelineAncestors());
             dataSave.setHistoryOrigin(loaded.getHistoryOrigin());
+            dataSave.setHistoryOriginHashes(loaded.getHistoryOriginHashes());
+            dataSave.setHistoryWitnesses(loaded.getHistoryWitnesses());
             dataSave.setInterpretedHistorySources(loaded.interpretedHistorySources());
             // The yard, in units. One unit has been $18,000 since format 20,
             // and every save this build reads is 21 or later.

@@ -29,7 +29,7 @@ import java.util.List;
  *
  * @author Jerus
  */
-public final class GamePrefs {
+    public final class GamePrefs {
 
     public static final String FILE = "settings.json";
 
@@ -315,12 +315,17 @@ public final class GamePrefs {
 
     /** Whatever is on disk, or the defaults. Never null, never throws. */
     public static GamePrefs load(GameFiles files) {
+        var result = OptionalReads.read("game preferences", files.getDirectory(), () -> loadInputs(files)).value();
+        return result == null ? new GamePrefs() : result;
+    }
+
+    public static GamePrefs loadInputs(GameFiles files) throws java.io.IOException {
         try {
             Path file = fileIn(files);
-            if (!Files.isRegularFile(file)) return new GamePrefs();
+            if (!SaveInputs.isRegularFile(file)) return new GamePrefs();
 
             GamePrefs read = new com.google.gson.Gson()
-                    .fromJson(Files.readString(file), GamePrefs.class);
+                    .fromJson(SaveInputs.readString(file), GamePrefs.class);
             return read == null ? new GamePrefs() : read;
 
         } catch (Exception e) {

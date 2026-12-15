@@ -1,10 +1,10 @@
-# HistoryInstallFailure.java - 134 lines · 11 methods · 0 constants · model
+# HistoryInstallFailureFixture.java - 134 lines · 11 methods · 0 constants · model
 
-`ham/citybuildersim/HistoryInstallFailure.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HistoryInstallFailureFixture.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > Save-check fixture: obstruct the final history rename after the coherent predecessor was staged.
 
-**Uses:** [SaveWriter](SaveWriter.md) (15), [GameFiles](GameFiles.md) (6), [Game](Game.md) (3)
+**Uses:** [SaveWriter](SaveWriter.md) (15), [GameFiles](GameFiles.md) (6), [SaveInputs](SaveInputs.md) (5), [Game](Game.md) (3)
 
 **Used by (2):** [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveSlotCheck](SaveSlotCheck.md)
 
@@ -22,8 +22,8 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 11 | 124 | **type** `final class HistoryInstallFailure implements AutoCloseable, Consumer<String>` | Save-check fixture: obstruct the final history rename after the coherent predecessor was staged. |
-| 18 | 7 | `HistoryInstallFailure(GameFiles files, int slot)` |  |
+| 11 | 124 | **type** `final class HistoryInstallFailureFixture implements AutoCloseable, Consumer<String>` | Save-check fixture: obstruct the final history rename after the coherent predecessor was staged. |
+| 18 | 7 | `HistoryInstallFailureFixture(GameFiles files, int slot)` |  |
 | 26 | 1 | `int attempts()` |  |
 | 28 | 17 | `public void accept(String stage)` |  |
 | 46 | 5 | `private void attach(SaveWriter.Job job)` |  |

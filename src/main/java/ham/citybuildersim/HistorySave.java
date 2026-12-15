@@ -1179,6 +1179,8 @@ public class HistorySave {
         boolean whole = raw.get(s) instanceof Long;
         Number folded;
         if (kind == YearBook.Kind.FLOW) {
+            // An unavailable observation makes a flow total unavailable; never invent a zero for it.
+            for (int i = s; i < e; i++) if (raw.get(i) == null) return null;
             if (whole) {
                 long sum = 0;
                 for (int i = s; i < e; i++) sum += raw.get(i).longValue();
@@ -1192,12 +1194,13 @@ public class HistorySave {
             double sum = 0;
             int seen = 0;
             for (int i = s; i < e; i++) {
-                double v = raw.get(i).doubleValue();
+                double v = observation(raw.get(i));
                 if (Double.isNaN(v)) continue;
                 sum += v;
                 seen++;
             }
-            double mean = seen > 0 ? sum / seen : raw.get(e - 1).doubleValue();
+            if (seen == 0) return null;
+            double mean = sum / seen;
             folded = whole ? (Number) Math.round(mean) : (Number) mean;
         } else {
             folded = raw.get(e - 1);
@@ -1936,7 +1939,7 @@ public class HistorySave {
         int offset = axis - raw.size();
         for (int k = 0; k < length; k++) {
             int j = first + k - offset;
-            out[k] = (j >= 0 && j < raw.size()) ? raw.get(j).doubleValue() : Double.NaN;
+            out[k] = (j >= 0 && j < raw.size()) ? observation(raw.get(j)) : Double.NaN;
         }
         int years = yearlyPoints();
         if (first < years && YearBook.kindOf(name) == YearBook.Kind.FLOW) {
@@ -1960,7 +1963,7 @@ public class HistorySave {
         for (int i = firstInWindow(throughMonth, count); i < month.size() && firstMonthOf(i) <= throughMonth; i++) {
             int j = i - offset;
             if (j < 0 || j >= values.size()) continue;
-            double value = values.get(j).doubleValue();
+            double value = observation(values.get(j));
             if (flow) value /= monthsIn(i);
             int from = Math.max(start, firstMonthOf(i)), in = monthsInWindow(i, throughMonth, count);
             java.util.Arrays.fill(out, from - start, from - start + in, value);
@@ -1997,7 +2000,7 @@ public class HistorySave {
         int offset = month.size() - raw.size();
         for (int i = 0; i < out.length; i++) {
             int j = i - offset;
-            out[i] = (j >= 0 && j < raw.size()) ? raw.get(j).doubleValue() : Double.NaN;
+            out[i] = (j >= 0 && j < raw.size()) ? observation(raw.get(j)) : Double.NaN;
         }
         return out;
     }
@@ -2067,6 +2070,19 @@ public class HistorySave {
      * A folded year inside the window adds its sum; one the window cuts, the
      * months of it inside, at its monthly average (0.7.55).
      */
+    private static double observation(Number value) { return value == null ? Double.NaN : value.doubleValue(); }
+
+    /** Missing saved samples are unavailable observations, never a reason to refuse the intact city. */
+    void reportMissingObservations(java.nio.file.Path source) {
+        for (var series : seriesByName().entrySet()) {
+            if (series.getValue() != null && series.getValue().stream().anyMatch(java.util.Objects::isNull)) {
+                OptionalReads.unavailable("saved graph values", source,
+                        new IOException("Some " + series.getKey() + " graph observations are not available."));
+                return;
+            }
+        }
+    }
+
     public double recentTotal(String series, int months) {
         return recentTotal(series, months, month.isEmpty() ? 0 : month.get(month.size() - 1));
     }
@@ -2081,7 +2097,7 @@ public class HistorySave {
         for (int i = firstInWindow(throughMonth, months); i < month.size() && firstMonthOf(i) <= throughMonth; i++) {
             int j = i - offset;
             if (j < 0 || j >= values.size()) continue;
-            double value = values.get(j).doubleValue();
+            double value = observation(values.get(j));
             if (Double.isNaN(value)) continue;
             if (flow) value /= monthsIn(i);
             int in = monthsInWindow(i, throughMonth, months);

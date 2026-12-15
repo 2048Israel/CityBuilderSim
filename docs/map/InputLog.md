@@ -1,4 +1,4 @@
-# InputLog.java - 500 lines · 42 methods · 8 constants · model
+# InputLog.java - 515 lines · 45 methods · 8 constants · model
 
 `ham/citybuildersim/InputLog.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -20,9 +20,9 @@
 > touches it. {@link Writer#add} never blocks the caller; the thread drains the queue every 250 ms and syncs the gzip at
 > least every two seconds, so a crash loses at most that and the file reads up to it ({@link #read} tolerates a cut tail).
 
-**Uses:** [Recording](Recording.md) (8), [CityMap](CityMap.md) (3)
+**Uses:** [Recording](Recording.md) (8), [SaveInputs](SaveInputs.md) (4), [CityMap](CityMap.md) (3), [OptionalReads](OptionalReads.md) (3)
 
-**Used by (11):** [FollowBench](FollowBench.md), [FollowPlayer](FollowPlayer.md), [FollowRules](FollowRules.md), [InputRecorder](InputRecorder.md), [InputTimeline](InputTimeline.md), [LaunchNoteBench](LaunchNoteBench.md), [MapBench](MapBench.md), [MapHooksCheck](MapHooksCheck.md), [Reenactor](Reenactor.md), [ReplayCheck](ReplayCheck.md), [ReplayMode](ReplayMode.md)
+**Used by (12):** [FollowBench](FollowBench.md), [FollowPlayer](FollowPlayer.md), [FollowRules](FollowRules.md), [InputRecorder](InputRecorder.md), [InputTimeline](InputTimeline.md), [LaunchNoteBench](LaunchNoteBench.md), [MapBench](MapBench.md), [MapHooksCheck](MapHooksCheck.md), [Reenactor](Reenactor.md), [ReplayCheck](ReplayCheck.md), [ReplayMode](ReplayMode.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md)
 
 ## Sections
 
@@ -30,7 +30,7 @@
 |---:|---|
 | 151 | · the file |
 | 272 | · reading |
-| 333 | · writing |
+| 348 | · writing |
 
 ## Enum constants
 
@@ -67,26 +67,26 @@
 
 | line | field | says |
 |---:|---|---|
-| 353 | `private final Path file` |  |
-| 354 | `private final ConcurrentLinkedQueue<Event> queue` |  |
-| 355 | `private final Object moveLock` |  |
-| 356 | `private final Object wake` |  |
-| 357 | `private final OutputStream raw` |  |
-| 358 | `private final DataOutputStream out` |  |
-| 359 | `private final GZIPOutputStream gzip` |  |
-| 360 | `private final Thread thread` |  |
-| 361 | `private long lastMoveMs` |  |
-| 362 | `private long lastWrittenMs` |  |
-| 363 | `private volatile boolean closing` |  |
-| 364 | `private volatile boolean finished` |  |
-| 365 | `private volatile long written` |  |
-| 367 | `private volatile boolean failNextDrain` | For ReplayCheck (TR2): the next drain throws as a failed write does. |
+| 368 | `private final Path file` |  |
+| 369 | `private final ConcurrentLinkedQueue<Event> queue` |  |
+| 370 | `private final Object moveLock` |  |
+| 371 | `private final Object wake` |  |
+| 372 | `private final OutputStream raw` |  |
+| 373 | `private final DataOutputStream out` |  |
+| 374 | `private final GZIPOutputStream gzip` |  |
+| 375 | `private final Thread thread` |  |
+| 376 | `private long lastMoveMs` |  |
+| 377 | `private long lastWrittenMs` |  |
+| 378 | `private volatile boolean closing` |  |
+| 379 | `private volatile boolean finished` |  |
+| 380 | `private volatile long written` |  |
+| 382 | `private volatile boolean failNextDrain` | For ReplayCheck (TR2): the next drain throws as a failed write does. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 39 | 462 | **type** `public final class InputLog` | What the player did in a sitting, as a file (TR1, 2026-10-31): the mouse, the keys and the markers beside them - the window's size, the screen open, the expanded map's view, the clock, and the moment each month turned... |
+| 39 | 477 | **type** `public final class InputLog` | What the player did in a sitting, as a file (TR1, 2026-10-31): the mouse, the keys and the markers beside them - the window's size, the screen open, the expanded map's view, the clock, and the moment each month turned... |
 | 41 | 1 | `private InputLog()` |  |
 | 65 | 1 | **type** `public enum Kind` | What an event is. |
 | 78 | 67 | **type** `public record Event(long ms, Kind kind, double x, double y, int code, int mods, double a, double b, double ...` | One thing the player did or the game marked. |
@@ -120,31 +120,34 @@
 | 268 | 1 | `private static long zigzag(long v)` |  |
 | 270 | 1 | `private static long unzigzag(long v)` |  |
 
-### reading (lines 272-332)
+### reading (lines 272-347)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 278 | 21 | `public static List<Event> read(Path file)` | Everything readable in a log: a file cut off anywhere - a crash, a copy that stopped - gives back the events before the cut, and a record cut through is left out. |
-| 301 | 8 | `public static long startOf(Path file)` | The start of a sitting as the file records it, in epoch milliseconds, or -1 when the file has no readable header. |
-| 311 | 11 | `public static List<Path> sittings(Path folder)` | The sittings' logs in a recording's folder, oldest first (by the moment in the name). |
-| 324 | 8 | `private static long startedAt(Path file)` | The moment in a log's file name, or -1 when the name is not one. |
+| 278 | 4 | `public static List<Event> read(Path file)` | Everything readable in a log: a file cut off anywhere - a crash, a copy that stopped - gives back the events before the cut, and a record cut through is left out. |
+| 283 | 21 | `public static List<Event> readInputs(Path file) throws java.io.IOException` |  |
+| 306 | 4 | `public static long startOf(Path file)` | The start of a sitting as the file records it, in epoch milliseconds, or -1 when the file has no readable header. |
+| 311 | 8 | `public static long startOfInputs(Path file) throws java.io.IOException` |  |
+| 321 | 4 | `public static List<Path> sittings(Path folder)` | The sittings' logs in a recording's folder, oldest first (by the moment in the name). |
+| 326 | 11 | `public static List<Path> sittingsInputs(Path folder) throws IOException` |  |
+| 339 | 8 | `private static long startedAt(Path file)` | The moment in a log's file name, or -1 when the name is not one. |
 
-### writing (lines 333-500)
+### writing (lines 348-515)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 336 | 10 | `public static Writer open(Path folder, String recordingId, long epochMs)` | Opens a sitting's log in {@code folder} (made if it is missing); a log that cannot be opened is said once and returns a writer that keeps nothing, because the game never waits on it. |
-| 351 | 149 | **type** `public static final class Writer implements AutoCloseable` | One sitting's log being written. |
-| 370 | 8 | `private Writer(Path file)` _(in InputLog.Writer)_ | A writer that keeps nothing: the log would not open. |
-| 379 | 14 | `private Writer(Path file, String recordingId, long epochMs) throws IOException` _(in InputLog.Writer)_ |  |
-| 395 | 1 | `public Path path()` _(in InputLog.Writer)_ | The file this sitting writes. |
-| 398 | 1 | `public long written()` _(in InputLog.Writer)_ | How many events the thread has written so far (a harness waits on it). |
-| 404 | 10 | `public void add(Event e)` _(in InputLog.Writer)_ | Queues an event and returns at once. |
-| 415 | 32 | `private void run()` _(in InputLog.Writer)_ |  |
-| 448 | 7 | `private static void closeQuietly(OutputStream stream)` _(in InputLog.Writer)_ |  |
-| 457 | 1 | `void failNextDrainForChecks()` _(in InputLog.Writer)_ | For ReplayCheck (TR2): makes the next drain fail as a full disk would, so the failing path can be walked. |
-| 460 | 1 | `boolean stopped()` _(in InputLog.Writer)_ | For ReplayCheck (TR2): whether the thread has ended, by close() or by a failure. |
-| 463 | 1 | `int queued()` _(in InputLog.Writer)_ | For ReplayCheck (TR2): how many events are queued and not yet written. |
-| 465 | 14 | `private void drain() throws IOException` _(in InputLog.Writer)_ |  |
-| 482 | 17 | `public void close()` _(in InputLog.Writer)_ | Drains what is queued, finishes the gzip and closes the file; waits for the thread at most {@link #CLOSE_WAIT_MS}. |
+| 351 | 10 | `public static Writer open(Path folder, String recordingId, long epochMs)` | Opens a sitting's log in {@code folder} (made if it is missing); a log that cannot be opened is said once and returns a writer that keeps nothing, because the game never waits on it. |
+| 366 | 149 | **type** `public static final class Writer implements AutoCloseable` | One sitting's log being written. |
+| 385 | 8 | `private Writer(Path file)` _(in InputLog.Writer)_ | A writer that keeps nothing: the log would not open. |
+| 394 | 14 | `private Writer(Path file, String recordingId, long epochMs) throws IOException` _(in InputLog.Writer)_ |  |
+| 410 | 1 | `public Path path()` _(in InputLog.Writer)_ | The file this sitting writes. |
+| 413 | 1 | `public long written()` _(in InputLog.Writer)_ | How many events the thread has written so far (a harness waits on it). |
+| 419 | 10 | `public void add(Event e)` _(in InputLog.Writer)_ | Queues an event and returns at once. |
+| 430 | 32 | `private void run()` _(in InputLog.Writer)_ |  |
+| 463 | 7 | `private static void closeQuietly(OutputStream stream)` _(in InputLog.Writer)_ |  |
+| 472 | 1 | `void failNextDrainForChecks()` _(in InputLog.Writer)_ | For ReplayCheck (TR2): makes the next drain fail as a full disk would, so the failing path can be walked. |
+| 475 | 1 | `boolean stopped()` _(in InputLog.Writer)_ | For ReplayCheck (TR2): whether the thread has ended, by close() or by a failure. |
+| 478 | 1 | `int queued()` _(in InputLog.Writer)_ | For ReplayCheck (TR2): how many events are queued and not yet written. |
+| 480 | 14 | `private void drain() throws IOException` _(in InputLog.Writer)_ |  |
+| 497 | 17 | `public void close()` _(in InputLog.Writer)_ | Drains what is queued, finishes the gzip and closes the file; waits for the thread at most {@link #CLOSE_WAIT_MS}. |
 

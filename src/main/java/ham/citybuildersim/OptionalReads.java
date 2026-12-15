@@ -3,7 +3,6 @@ package ham.citybuildersim;
 import java.io.IOException;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
-import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.LinkedHashSet;
@@ -13,7 +12,7 @@ import java.util.Set;
 /** The one failure boundary for optional saved observations and backup discovery. */
 final class OptionalReads {
     private OptionalReads() { }
-    @Retention(RetentionPolicy.SOURCE) @interface Entry { }
+    @Retention(RetentionPolicy.CLASS) @interface Entry { }
     @FunctionalInterface interface Read<T> { T read() throws IOException; }
     record Issue(Path path, String purpose, String detail) { }
     record Outcome<T>(T value, Issue issue, IOException problem) {
@@ -36,7 +35,10 @@ final class OptionalReads {
     }
     static Scope scope() { return new Scope(); }
     static <T> Outcome<T> read(String purpose, Path path, Read<T> operation) {
-        try { return new Outcome<>(operation.read(), null, null); }
+        // Keep the entire parser, including lazy reads and validation, inside the optional role.
+        try (SaveInputs.Scope inputs = SaveInputs.optionalBoundary(purpose, path, operation::read)) {
+            return new Outcome<>(operation.read(), null, null);
+        }
         catch (IOException | RuntimeException failure) {
             SaveConversions.rethrowResourceFailure(failure);
             String detail = failure.getMessage() == null ? failure.getClass().getSimpleName() : failure.getMessage();
@@ -61,8 +63,8 @@ final class OptionalReads {
             throw new IOException(failure);
         });
     }
-    private static Path key(Path target) {
-        Path physical = SavePaths.canonical(target);
+    private static Path key(Path target) throws IOException {
+        Path physical = SaveInputs.canonical(target);
         String name = physical.getFileName().toString();
         if (name.endsWith(".bak")) name = name.substring(0, name.length() - 4);
         if (name.endsWith(".backup-pending.json")) name = name.substring(0, name.length() - 20);
@@ -99,13 +101,13 @@ final class OptionalReads {
     static void freezeAllBackups() { State state = ACTIVE.get(); if (state != null) state.freezeAll = true; }
 
     static boolean absent(Path file) throws IOException {
-        if (Files.notExists(file, LinkOption.NOFOLLOW_LINKS)) return true;
-        if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) throw new IOException("The optional file is unavailable: " + file);
+        if (SaveInputs.notExists(file, LinkOption.NOFOLLOW_LINKS)) return true;
+        if (!SaveInputs.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) throw new IOException("The optional file is unavailable: " + file);
         return false;
     }
     static boolean missingDirectory(Path folder) throws IOException {
-        if (Files.notExists(folder, LinkOption.NOFOLLOW_LINKS)) return true;
-        if (!Files.isDirectory(folder, LinkOption.NOFOLLOW_LINKS)) throw new IOException("The optional folder is unavailable: " + folder);
+        if (SaveInputs.notExists(folder, LinkOption.NOFOLLOW_LINKS)) return true;
+        if (!SaveInputs.isDirectory(folder, LinkOption.NOFOLLOW_LINKS)) throw new IOException("The optional folder is unavailable: " + folder);
         return false;
     }
     static List<Issue> merge(List<Issue> first, List<Issue> second) {
@@ -129,6 +131,6 @@ final class OptionalReads {
     }
     /** A failed stat is unavailable; only an actual missing file is ordinary absence. */
     @Entry static Outcome<String> backupBytes(Path path) {
-        return backup(path, () -> Files.notExists(path, LinkOption.NOFOLLOW_LINKS) ? null : GameFiles.fileHash(path));
+        return backup(path, () -> SaveInputs.notExists(path, LinkOption.NOFOLLOW_LINKS) ? null : GameFiles.fileHash(path));
     }
 }

@@ -80,7 +80,7 @@ import java.util.Map;
  * Hunger feeds sickness feeds mortality, so the cost of guessing that wrong is
  * counted in people.
  */
-public class Consumption {
+    public class Consumption {
 
     public static final String FILE_NAME = "consumption.json";
 
@@ -263,15 +263,20 @@ public class Consumption {
      * who can retune the buildings should be able to retune the diet.
      */
     public boolean load() {
-        File external = new File(FILE_NAME);
-        if (external.isFile()) {
-            try (Reader r = new FileReader(external, StandardCharsets.UTF_8)) {
+        try { return SaveInputs.nonSave(SaveInputs.External.RESOURCE, "Consumption resource", () -> loadResource()); }
+        catch (java.io.IOException failure) { return false; }
+    }
+
+    public boolean loadResource() throws java.io.IOException {
+        java.nio.file.Path external = java.nio.file.Path.of(FILE_NAME);
+        if (SaveInputs.isRegularFile(external)) {
+            try (Reader r = SaveInputs.newBufferedReader(external, StandardCharsets.UTF_8)) {
                 if (parse(r)) {
-                    source = external.getAbsolutePath();
+                    source = SavePaths.absolute(external).toString();
                     return true;
                 }
             } catch (Exception e) {
-                System.out.println("Could not read " + external.getAbsolutePath() + ": " + e.getMessage());
+                System.out.println("Could not read " + SavePaths.absolute(external).toString() + ": " + e.getMessage());
             }
         }
         try (InputStream in = Consumption.class.getResourceAsStream("/" + FILE_NAME)) {

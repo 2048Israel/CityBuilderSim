@@ -64,7 +64,7 @@ import java.util.Locale;
  *
  * EarthFoundingCheck holds it, on the fixture's windows and on the full file.
  */
-public final class EarthSite {
+    public final class EarthSite {
 
     private EarthSite() { }
 
@@ -148,10 +148,15 @@ public final class EarthSite {
      * game runs is seen the next time the screen opens.
      */
     public static synchronized Data gameData() {
+        try { return SaveInputs.nonSave(SaveInputs.External.RESOURCE, "EarthSite resource", () -> gameDataResource()); }
+        catch (java.io.IOException failure) { throw new java.io.UncheckedIOException(failure); }
+    }
+
+    public static synchronized Data gameDataResource() throws java.io.IOException {
         Path p = EarthData.locate();
         String at;
         try {
-            at = p == null ? "none" : p.toAbsolutePath() + "|" + (Files.isRegularFile(p) ? Files.size(p) + "|" + Files.getLastModifiedTime(p).toMillis() : "missing");
+            at = p == null ? "none" : SavePaths.absolute(p) + "|" + (SaveInputs.isRegularFile(p) ? SaveInputs.size(p) + "|" + SaveInputs.getLastModifiedTime(p).toMillis() : "missing");
         } catch (java.io.IOException e) {
             at = String.valueOf(p);
         }
@@ -179,7 +184,12 @@ public final class EarthSite {
 
     /** Whether the game runs from a copy of the repository - GET_EARTH is there - rather than as the built game: which of the two ways to the file the words say. */
     static boolean fromRepository() {
-        return Files.isRegularFile(Path.of(GET_EARTH));
+        try { return SaveInputs.nonSave(SaveInputs.External.RESOURCE, "EarthSite resource", () -> fromRepositoryResource()); }
+        catch (java.io.IOException failure) { return false; }
+    }
+
+    static boolean fromRepositoryResource() throws java.io.IOException {
+        return SaveInputs.isRegularFile(Path.of(GET_EARTH));
     }
 
     /** Why the game's Earth is not here, in the player's words: where the file goes and how it gets there, or that the one there is not this build's and what replaces it. */
@@ -199,7 +209,12 @@ public final class EarthSite {
 
     /** Whether no file is at the path found. */
     private static boolean missing(Path found) {
-        return found == null || !Files.isRegularFile(found);
+        try { return SaveInputs.nonSave(SaveInputs.External.RESOURCE, "EarthSite resource", () -> missingResource(found)); }
+        catch (java.io.IOException failure) { return true; }
+    }
+
+    private static boolean missingResource(Path found) throws java.io.IOException {
+        return found == null || !SaveInputs.isRegularFile(found);
     }
 
     /** How a missing file gets there, then what to do: GET_EARTH and Play CityBuilderSim.bat, or the built game's zip. */
@@ -493,7 +508,7 @@ public final class EarthSite {
     /**
      * THE CARD'S THREE LINES OF ET1 (spec-earth2-terrain 3.4; Jerus 2026-10-12, D21: relief, water and landmass).
      * The ground within 5 km by relief as shares of its dry ground - flat, foothill and steep, very steep folded
-     * into steep, a class with no plot left out ("Dry ground within 5 km: flat 62% · foothill 30% · steep 8%").
+     * into steep, a class with no plot left out ("Dry ground within 5 km: flat 62% Â· foothill 30% Â· steep 8%").
      */
     public static String reliefWords(Card c) {
         if (c.dry() == 0) return "No dry ground within " + reachWords();
@@ -506,17 +521,17 @@ public final class EarthSite {
             if (plots[i] == 0) continue;
             double share = plots[i] / (double) c.dry();
             out.append(sep).append(names[i]).append(' ').append(share < 0.005 ? "under 1%" : String.format(Locale.ROOT, "%.0f%%", 100 * share));
-            sep = " · ";
+            sep = " Â· ";
         }
         return out.toString();
     }
 
-    /** ...the nearest shallow water and how deep the sea gets in reach: "Shallow water 0.4 km away · the sea is up to 34 m deep within 5 km", or none within the reach (the mockup's "deepest 1' cell", the depth layer's). */
+    /** ...the nearest shallow water and how deep the sea gets in reach: "Shallow water 0.4 km away Â· the sea is up to 34 m deep within 5 km", or none within the reach (the mockup's "deepest 1' cell", the depth layer's). */
     public static String shallowWords(Card c) {
         String shallow = Double.isNaN(c.shallowKm()) ? "No shallow water within " + reachWords() : "Shallow water " + distanceWords(c.shallowKm()) + " away";
         String depth = Double.isNaN(c.seaDepthMaxM()) ? "no sea within " + reachWords()
                 : String.format(Locale.ROOT, "the sea is up to %,.0f m deep within %s", Math.rint(c.seaDepthMaxM()), reachWords());
-        return shallow + " · " + depth;
+        return shallow + " Â· " + depth;
     }
 
     /** The depth layer's metres under a sea plot (World.depthAt()'s rule, read here without the world's plot cache): a metre at least, and the layer's deepest past the planet's rim. */
@@ -528,13 +543,13 @@ public final class EarthSite {
     /**
      * ...and the landmass: its name (the data's most populous place on it as a possessive, "Charlottetown's", or for the
      * six biggest the name by hand, EarthData.Landmass.words()) and its area ("Its landmass: North and South America,
-     * 36.8 million km² (id 2)"), or null where the data has none to say.
+     * 36.8 million kmÂ² (id 2)"), or null where the data has none to say.
      */
     public static String landmassWords(Card c) {
         EarthData.Landmass l = c.landmass();
         if (l == null) return null;
-        String area = l.areaKm2() >= 1e6 ? String.format(Locale.ROOT, "%.1f million km²", l.areaKm2() / 1e6)
-                : l.areaKm2() >= 10 ? String.format(Locale.ROOT, "%,.0f km²", l.areaKm2()) : String.format(Locale.ROOT, "%.1f km²", l.areaKm2());
+        String area = l.areaKm2() >= 1e6 ? String.format(Locale.ROOT, "%.1f million kmÂ²", l.areaKm2() / 1e6)
+                : l.areaKm2() >= 10 ? String.format(Locale.ROOT, "%,.0f kmÂ²", l.areaKm2()) : String.format(Locale.ROOT, "%.1f kmÂ²", l.areaKm2());
         return "Its landmass: " + (l.words().isEmpty() ? "unnamed" : l.words()) + ", " + area + " (id " + l.id() + ")";
     }
 
@@ -716,9 +731,9 @@ public final class EarthSite {
         return Double.isInfinite(best) ? null : new double[] { best, bx, by };
     }
 
-    /** A latitude and longitude as the card and the search write them: "51.92° N, 4.48° E". */
+    /** A latitude and longitude as the card and the search write them: "51.92Â° N, 4.48Â° E". */
     public static String latLonWords(double lat, double lon) {
         double l = EarthProj.normaliseLon(lon);
-        return String.format(Locale.ROOT, "%.2f° %s, %.2f° %s", Math.abs(lat), lat >= 0 ? "N" : "S", Math.abs(l), l >= 0 ? "E" : "W");
+        return String.format(Locale.ROOT, "%.2fÂ° %s, %.2fÂ° %s", Math.abs(lat), lat >= 0 ? "N" : "S", Math.abs(l), l >= 0 ? "E" : "W");
     }
 }

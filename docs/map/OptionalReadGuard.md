@@ -1,85 +1,96 @@
-# OptionalReadGuard.java - 855 lines · 40 methods · 6 constants · model
+# OptionalReadGuard.java - 539 lines · 45 methods · 6 constants · model
 
 `ham/citybuildersim/OptionalReadGuard.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
-> Parse-only check of SAVE1's finite optional-input boundary, without loading model classes.
+> Compiled input inventory. WHY (SAVE1 R20): source lists missed the running program's readers.
 
-**Used by (1):** [SaveCompatibilityCheck](SaveCompatibilityCheck.md)
+**Uses:** [SaveInputs](SaveInputs.md) (51)
+
+**Used by (2):** [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveInputsCheck](SaveInputsCheck.md)
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 49 | `OptionalReadGuard.SOURCES` | `List.of("OptionalReads", "SavedHistory", "SaveConversions", "SavedTimeline", ...` |  |
-| 52 | `OptionalReadGuard.GAME_INPUTS` | `Set.of("Game.historyInput", "Game.loadHistory", "Game.loadEarlierHistory", "G...` |  |
-| 55 | `OptionalReadGuard.READERS` | `Set.of("GameFiles.fileHash", "SavePaths.canonical", "SavePaths.within", "Save...` | These are readers shared with required conservation. |
-| 78 | `OptionalReadGuard.REQUIRED` | `Set.of("GameFiles.<init>", "GameFiles.scratch", "GameFiles.migrateLegacy", "G...` | Mutation roots classify their raw reads as required, not as optional-reader exemptions. |
-| 102 | `OptionalReadGuard.FILE_READS` | `Set.of("newInputStream", "newBufferedReader", "newByteChannel", "readString",...` |  |
-| 106 | `OptionalReadGuard.INPUT_CONSTRUCTORS` | `Set.of("FileInputStream", "FileReader", "RandomAccessFile")` |  |
+| 26 | `OptionalReadGuard.PACKAGE` | `"ham/citybuildersim/"` |  |
+| 27 | `OptionalReadGuard.ADAPTER` | `PACKAGE + "SaveInputs", PATHS = PACKAGE + "SavePaths"` |  |
+| 28 | `OptionalReadGuard.PRIMITIVE` | `"L" + ADAPTER + "$Primitive;", FILES = "java/nio/file/Files"` |  |
+| 29 | `OptionalReadGuard.FILE_INPUTS` | `Set.of("newInputStream", "newBufferedReader", "newByteChannel", "readString",...` |  |
+| 34 | `OptionalReadGuard.PATH_COMPARISONS` | `Set.of("equals", "startsWith", "endsWith", "compareTo", "relativize", "normal...` |  |
+| 36 | `OptionalReadGuard.FILE_STATS` | `Set.of("exists", "isFile", "isDirectory", "canRead", "canWrite", "canExecute"...` |  |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 450 | `final SourcePositions positions` |  |
-| 451 | `final Map<String, Method> methods` |  |
-| 452 | `final Map<String, List<Method>> named` |  |
-| 453 | `final Map<String, String> classes` |  |
-| 454 | `final Map<String, String> parents` |  |
-| 455 | `final Set<String> records` |  |
-| 456 | `final Set<String> writerTasks` |  |
-| 457 | `final Map<String, String> properties` |  |
-| 458 | `final Set<String> optionalVisited` |  |
-| 459 | `final List<String> errors` |  |
-| 774 | `final Method method, root` |  |
-| 775 | `final Set<String> visiting, visited` |  |
+| 350 | `final byte[] bytes` |  |
+| 351 | `final Object[] pool` |  |
+| 352 | `final int[] tags` |  |
+| 353 | `final int poolEnd` |  |
+| 354 | `final String name` |  |
+| 355 | `final Set<String> parents` |  |
+| 356 | `final List<Method> methods` |  |
+| 357 | `final List<int[]> bootstraps` |  |
+| 499 | `final byte[] bytes` |  |
+| 499 | `int position` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 47 | 809 | **type** `final class OptionalReadGuard` | Parse-only check of SAVE1's finite optional-input boundary, without loading model classes. |
-| 48 | 1 | `private OptionalReadGuard()` |  |
-| 108 | 18 | `private static boolean requiredInputEdge(Method caller, Method callee, Tree edge)` | Mixed publishers admit only these named current-output primitives; their other edges remain inventoried. |
-| 126 | 5 | `private static boolean argument(Tree edge, int index, String identifier)` |  |
-| 132 | 10 | `private static boolean requiredRawSite(Method method, Tree edge)` | The recording writer checks its required current metadata output, not an optional archive. |
-| 142 | 4 | `private static boolean reader(Method method)` |  |
-| 148 | 9 | `static void check(Path project) throws IOException` | Throws with the optional root and source edge; callers turn this into one normal harness assertion. |
-| 158 | 200 | `private static void selfControls(Map<String, String> actual, Model model) throws IOException` |  |
-| 360 | 16 | `private static void mixedInputControl(Map<String, String> actual, Model model, String sourceName, String key, int parameters, S...` | Actual mixed methods must reject new optional I/O even beside their admitted required edges. |
-| 378 | 15 | `private static void strictIncomingControl(Map<String, String> actual, String sourceName, String name, String parameters, String...` | Required sinks remain guarded at every new optional incoming caller. |
-| 394 | 18 | `private static Model parse(Map<String, String> sources) throws IOException` |  |
-| 413 | 7 | **type** `private record Binding(String name, String type, ExpressionTree initializer, boolean element, Binding previ...` |  |
-| 414 | 5 | `Binding find(String wanted)` _(in OptionalReadGuard.Binding)_ |  |
-| 420 | 2 | **type** `private record Method(String id, String key, String owner, MethodTree tree, CompilationUnitTree unit, Map<T...` |  |
-| 422 | 4 | `private static String type(Tree tree)` |  |
-| 426 | 1 | `private static String rawType(String value)` |  |
-| 427 | 1 | `private static String declared(Tree tree)` |  |
-| 428 | 1 | `private static String simple(String value)` |  |
-| 429 | 5 | `private static String elementType(String value)` |  |
-| 434 | 14 | `private static List<String> typeArguments(String value)` |  |
-| 449 | 406 | **type** `private static final class Model` |  |
-| 460 | 126 | `Model(List<CompilationUnitTree> units, SourcePositions positions)` _(in OptionalReadGuard.Model)_ |  |
-| 587 | 5 | `List<String> inspectOptional()` _(in OptionalReadGuard.Model)_ |  |
-| 592 | 24 | `List<String> inspect()` _(in OptionalReadGuard.Model)_ |  |
-| 618 | 19 | `Set<String> unguardedReadEffects()` _(in OptionalReadGuard.Model)_ | Finite monotone summaries: reads performed before a method establishes its own boundary. |
-| 637 | 5 | `void follow(Method method, boolean guarded, Method root, Set<String> visiting, Set<String> visited)` _(in OptionalReadGuard.Model)_ |  |
-| 642 | 6 | `void problem(Method root, Method at, Tree tree, String description)` _(in OptionalReadGuard.Model)_ |  |
-| 648 | 4 | `Binding binding(Method method, Tree site, String name)` _(in OptionalReadGuard.Model)_ |  |
-| 652 | 5 | `String owner(String expression, Method method, Tree site)` _(in OptionalReadGuard.Model)_ |  |
-| 657 | 12 | `String internal(String declared, Method method)` _(in OptionalReadGuard.Model)_ |  |
-| 669 | 6 | `String bindingType(Binding local, Method method)` _(in OptionalReadGuard.Model)_ |  |
-| 675 | 71 | `String expressionType(ExpressionTree expression, Method method)` _(in OptionalReadGuard.Model)_ |  |
-| 746 | 1 | `String receiver(ExpressionTree expression, Method method)` _(in OptionalReadGuard.Model)_ |  |
-| 747 | 4 | `boolean generatedObject(String owner, String name, int arity)` _(in OptionalReadGuard.Model)_ |  |
-| 751 | 22 | `List<Method> targets(MethodInvocationTree invocation, Method method)` _(in OptionalReadGuard.Model)_ |  |
-| 773 | 81 | **type** `class Calls extends TreeScanner<Void, Boolean>` _(in OptionalReadGuard.Model)_ |  |
-| 776 | 3 | `Calls(Method method, boolean guarded, Method root, Set<String> visiting, Set<String> visited)` _(in OptionalReadGuard.Model.Calls)_ |  |
-| 779 | 3 | `void raw(Tree edge, String description, boolean guarded)` _(in OptionalReadGuard.Model.Calls)_ |  |
-| 782 | 4 | `void call(Method callee, boolean guarded, Tree edge)` _(in OptionalReadGuard.Model.Calls)_ |  |
-| 786 | 1 | `public Void visitClass(ClassTree tree, Boolean guarded)` _(in OptionalReadGuard.Model.Calls)_ |  |
-| 787 | 4 | `public Void visitVariable(VariableTree tree, Boolean guarded)` _(in OptionalReadGuard.Model.Calls)_ |  |
-| 791 | 6 | `void argument(ExpressionTree expression, boolean guarded)` _(in OptionalReadGuard.Model.Calls)_ |  |
-| 797 | 37 | `public Void visitMethodInvocation(MethodInvocationTree tree, Boolean guarded)` _(in OptionalReadGuard.Model.Calls)_ |  |
-| 834 | 8 | `public Void visitNewClass(NewClassTree tree, Boolean guarded)` _(in OptionalReadGuard.Model.Calls)_ |  |
-| 842 | 11 | `public Void visitMemberReference(MemberReferenceTree tree, Boolean guarded)` _(in OptionalReadGuard.Model.Calls)_ |  |
+| 24 | 516 | **type** `final class OptionalReadGuard` | Compiled input inventory. |
+| 25 | 1 | `private OptionalReadGuard()` |  |
+| 39 | 2 | **type** `record InputSite(SaveInputs.Site site, String operation, String targetDescriptor, boolean methodHandle, Set...` |  |
+| 41 | 1 | **type** `record MatrixRow(SaveInputs.Site site, String operation, Path path, SaveInputs.Role role, String purpose)` |  |
+| 42 | 1 | **type** `record Coverage(List<InputSite> sites, Set<SaveInputs.Site> optionalCallers, List<String> gaps)` |  |
+| 43 | 1 | **type** `private record Ref(String owner, String name, String descriptor)` |  |
+| 44 | 1 | **type** `private record Method(String name, String descriptor, int codeOffset, byte[] code, int handlers, Set<String...` |  |
+| 45 | 3 | **type** `private record Edge(Unit unit, Method method, int bci, int opcode, Ref target, boolean handle)` |  |
+| 46 | 1 | `SaveInputs.Site site()` _(in OptionalReadGuard.Edge)_ |  |
+| 48 | 1 | **type** `private record Inventory(List<Edge> edges, List<InputSite> sites, List<String> violations)` |  |
+| 49 | 6 | `static void check(Path ignoredProject) throws IOException` |  |
+| 55 | 1 | `static List<InputSite> catalog() throws IOException` |  |
+| 57 | 7 | `static List<MatrixRow> matrix(Collection<SaveInputs.Input> observed) throws IOException` | Exact paths come from actual operations, never a second list of fixture filenames. |
+| 64 | 27 | `static Coverage coverage(Collection<SaveInputs.Input> observed) throws IOException` |  |
+| 91 | 4 | `static void requireCoverage(Collection<SaveInputs.Input> observed) throws IOException` |  |
+| 95 | 3 | `private static void requireClean(Inventory inventory) throws IOException` |  |
+| 98 | 4 | `private static String limited(Collection<?> values)` |  |
+| 102 | 26 | `private static Map<String, byte[]> runtimeClasses() throws IOException` |  |
+| 129 | 7 | `private static boolean production(String name)` | Harness naming follows the packaging convention; no game reader is exempt by save affinity. |
+| 136 | 1 | `private static boolean boundary(String name, String owner)` |  |
+| 137 | 23 | `private static Inventory inspect(Map<String, byte[]> bytes) throws IOException` |  |
+| 161 | 29 | `private static void capabilityFactories(List<Edge> edges, List<String> violations)` | These mint exact required operands; this list grants no reader or optional-input exemption. |
+| 191 | 95 | `private static Coverage classified(Inventory inventory) throws IOException` | Roles flow from the compiled callback supplied to a boundary, including otherwise unexecuted readers. |
+| 286 | 7 | `private static boolean subtype(String candidate, String owner, Map<String, Unit> units, Set<String> seen)` |  |
+| 293 | 13 | `private static SaveInputs.Role boundaryRole(Edge edge) throws IOException` |  |
+| 306 | 20 | `private static String forbidden(Ref target, String caller, Method method, boolean primitive)` |  |
+| 327 | 8 | `private static void mutationControls(Map<String, byte[]> original, Inventory inventory) throws IOException` | Redirect three independent real invokestatic sites; descriptors preserve the verifier's stack shape. |
+| 335 | 6 | `private static Edge controlEdge(Inventory inventory, Set<String> names, boolean containment) throws IOException` |  |
+| 341 | 7 | `private static void mutation(Map<String, byte[]> original, Edge edge, Ref replacement, String label) throws IOException` |  |
+| 349 | 149 | **type** `private static final class Unit` | Small class-file reader retaining code offsets and BootstrapMethods, without a compiler or ASM. |
+| 358 | 51 | `Unit(byte[] bytes) throws IOException` _(in OptionalReadGuard.Unit)_ |  |
+| 409 | 5 | `private static String modifiedUtf(byte[] bytes, int start, int length) throws IOException` _(in OptionalReadGuard.Unit)_ |  |
+| 414 | 1 | `private String utf(int index)` _(in OptionalReadGuard.Unit)_ |  |
+| 416 | 13 | `private boolean observedPrimitive(Method method) throws IOException` _(in OptionalReadGuard.Unit)_ | A primitive's first call must be its observer, with no branch or exception-handler bypass. |
+| 429 | 1 | `private String className(int index)` _(in OptionalReadGuard.Unit)_ |  |
+| 430 | 4 | `private Ref ref(int index)` _(in OptionalReadGuard.Unit)_ |  |
+| 434 | 3 | `private void skipAttributes(Cursor in) throws IOException` _(in OptionalReadGuard.Unit)_ |  |
+| 437 | 4 | `private void annotation(Cursor in, Set<String> annotations) throws IOException` _(in OptionalReadGuard.Unit)_ |  |
+| 441 | 9 | `private void element(Cursor in) throws IOException` _(in OptionalReadGuard.Unit)_ |  |
+| 450 | 18 | `List<Edge> edges(Method method) throws IOException` _(in OptionalReadGuard.Unit)_ |  |
+| 468 | 4 | `private void handles(int bootstrap, Method method, int bci, int opcode, List<Edge> result, Set<Integer> seen) throws IOException` _(in OptionalReadGuard.Unit)_ |  |
+| 472 | 7 | `private void constantHandle(int constant, Method method, int bci, int opcode, List<Edge> result, Set<Integer> seen) throws IOEx...` _(in OptionalReadGuard.Unit)_ |  |
+| 479 | 18 | `byte[] redirect(Edge edge, Ref target) throws IOException` _(in OptionalReadGuard.Unit)_ |  |
+| 498 | 11 | **type** `private static final class Cursor` |  |
+| 500 | 1 | `Cursor(byte[] bytes)` _(in OptionalReadGuard.Cursor)_ |  |
+| 501 | 1 | `int u1() throws IOException` _(in OptionalReadGuard.Cursor)_ |  |
+| 502 | 1 | `int u2() throws IOException` _(in OptionalReadGuard.Cursor)_ |  |
+| 503 | 1 | `int i4() throws IOException` _(in OptionalReadGuard.Cursor)_ |  |
+| 504 | 1 | `void check(int length) throws IOException` _(in OptionalReadGuard.Cursor)_ |  |
+| 505 | 1 | `void skip(int length) throws IOException` _(in OptionalReadGuard.Cursor)_ |  |
+| 506 | 1 | `int end(int length) throws IOException` _(in OptionalReadGuard.Cursor)_ |  |
+| 507 | 1 | `byte[] bytes(int length) throws IOException` _(in OptionalReadGuard.Cursor)_ |  |
+| 509 | 1 | `private static int u2(byte[] code, int index)` |  |
+| 510 | 1 | `private static int i4(byte[] code, int index)` |  |
+| 511 | 28 | `private static int instructionLength(byte[] code, int bci) throws IOException` |  |
+

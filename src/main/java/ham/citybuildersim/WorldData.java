@@ -68,7 +68,7 @@ import java.util.zip.DataFormatException;
  * THE STAND-IN CENTURY (EP1): the file begins in 2000 and the calendar in 1900, so the reader supplies the years between. The banner of that name
  * below says how, and standInYears() how many.
  */
-public final class WorldData implements AutoCloseable {
+    public final class WorldData implements AutoCloseable {
 
     /**
      * Where the game looks for the file, from the folder it runs in: beside the game, not in the repository (data/ is git-ignored). It is the asset of the GitHub release world-1, which tools/earth/get-earth.bat fetches with "world-1" as its second argument, against tools/world/world-1.sha256. The nations' map (WN2) and the world market (WN3) read it; without it the game plays on the literals.
@@ -347,7 +347,11 @@ public final class WorldData implements AutoCloseable {
 
     /** Opens a world file with an LRU of the given number of owner tiles. */
     public static WorldData open(Path file, int cacheTiles) throws IOException {
-        FileChannel ch = FileChannel.open(file, StandardOpenOption.READ);
+        return SaveInputs.nonSave(SaveInputs.External.RESOURCE, "WorldData resource", () -> openResource(file, cacheTiles));
+    }
+
+    public static WorldData openResource(Path file, int cacheTiles) throws IOException {
+        FileChannel ch = SaveInputs.readChannel(file);
         Source s = new Source() {
             public long size() {
                 try { return ch.size(); } catch (IOException e) { throw new UncheckedIOException(e); }
@@ -392,10 +396,15 @@ public final class WorldData implements AutoCloseable {
      * and then, once per JVM, one line on System.err says so (DT1); the packaged game always has the file (Build EXE.bat refuses to build without it), so a player never sees it.
      */
     public static Path locate() {
+        try { return SaveInputs.nonSave(SaveInputs.External.RESOURCE, "WorldData resource", () -> locateResource()); }
+        catch (java.io.IOException failure) { throw new UncheckedIOException(failure); }
+    }
+
+    public static Path locateResource() throws java.io.IOException {
         String named = System.getProperty(PROPERTY);
         if (named != null && !named.isBlank()) return Path.of(named);
         Path here = Path.of(DATA_FILE);
-        if (Files.isRegularFile(here)) return here;
+        if (SaveInputs.isRegularFile(here)) return here;
         if (NOT_NAMED_SAID.compareAndSet(false, true)) {
             // System.err, not System.out: a check's quietly() swaps System.out, and BA1's probes silenced it, so a run with no world file said nothing
             // while its cities traded on the literals and came out as other cities (DT1, 2026-11-05).

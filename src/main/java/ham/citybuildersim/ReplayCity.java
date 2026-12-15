@@ -34,6 +34,7 @@ public final class ReplayCity {
     private HistorySave graphMaster;
     private SavedTimeline.Context shownCheckpoint, graphCheckpoint;
     private String graphSourceHash;
+    private String graphNotice;
     private int shown = -1;
     private boolean whole;
     private double lastLoadMs;
@@ -182,21 +183,29 @@ public final class ReplayCity {
     public HistorySave graphHistory() {
         if (game == null || shownCheckpoint == null) return null;
         if (!java.util.Objects.equals(shownCheckpoint, graphCheckpoint)) {
+            graphNotice = null;
             Recording.ProvenHistory proven = recording.history(shownCheckpoint, shownCheckpoint.month());
             graphMaster = proven == null ? null : proven.history();
             graphSourceHash = proven == null ? null : proven.sourceHash();
             if (graphMaster != null && (graphMaster.isUntrusted() || !graphMaster.orderedAxis())) graphMaster = null;
             if (graphMaster == null) {
+                graphNotice = "Earlier graphs, not proven this city's";
                 graphSourceHash = null;
                 HistorySave loaded = game.getHistorySave();
                 int through = loaded.isUntrusted() || !loaded.orderedAxis() ? Integer.MIN_VALUE
-                        : SavedTimeline.through(shownCheckpoint, SavedHistory.of(loaded), shownCheckpoint.month());
+                        : SavedTimeline.admittedThrough(shownCheckpoint, SavedHistory.of(loaded), null, shownCheckpoint.month());
                 graphMaster = through == Integer.MIN_VALUE ? new HistorySave() : loaded.cutAt(through);
                 SavedTimeline.stamp(graphMaster, shownCheckpoint);
             }
             graphCheckpoint = shownCheckpoint;
         }
         return graphMaster;
+    }
+
+    /** Shown beside the replay overlay when its earlier recording cannot be authenticated. */
+    public String graphNotice() {
+        graphHistory();
+        return graphNotice;
     }
 
     /** The history as it stood at {@code month} (HistorySave.cutAt); an empty history when the recording has none. */

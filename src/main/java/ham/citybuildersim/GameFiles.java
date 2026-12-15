@@ -129,7 +129,7 @@ public final class GameFiles {
     /** An accepted conversion binds each existing source to its exact format and digest. */
     record ConversionOriginal(Path file, int format, String hash) {
         ConversionOriginal {
-            file = SavePaths.canonical(file);
+            java.util.Objects.requireNonNull(file);
             java.util.Objects.requireNonNull(hash);
         }
     }
@@ -148,7 +148,7 @@ public final class GameFiles {
             this.originals = List.copyOf(originals);
             this.unavailable = List.copyOf(unavailable);
             this.missing = targets.stream().filter(target -> originals.stream()
-                    .noneMatch(original -> original.file().equals(target)) && !unavailable.contains(target)).toList();
+                    .noneMatch(original -> SavePaths.same(original.file(), target)) && !unavailable.contains(target)).toList();
         }
     }
 
@@ -168,8 +168,10 @@ public final class GameFiles {
 
     /** For tests, which must never touch the real user's save folder. */
     GameFiles(Path directory, Path legacyDirectory) {
-        this.directory = SavePaths.canonical(directory);
-        this.legacyDirectory = SavePaths.canonical(legacyDirectory);
+        this.directory = SavePaths.currentOutput(directory);
+        // Optional roots remain addresses until their read boundary resolves them.
+        this.legacyDirectory = legacyDirectory;
+        SaveInputs.registerAuthority(this, directory, legacyDirectory);
     }
 
     /**
@@ -197,19 +199,19 @@ public final class GameFiles {
     public Path getDirectory()  { return directory; }
 
     /** The pre-slot single save. Still read on migration; never written now. */
-    public Path legacyFlatSave()    { return SavePaths.canonical(directory.resolve(SAVE_FILE)); }
-    public Path legacyFlatHistory() { return SavePaths.canonical(directory.resolve(HISTORY_FILE)); }
+    public Path legacyFlatSave()    { return directory.resolve(SAVE_FILE); }
+    public Path legacyFlatHistory() { return directory.resolve(HISTORY_FILE); }
 
-    public Path savesDirectory() { return SavePaths.canonical(directory.resolve(SAVES_FOLDER)); }
+    public Path savesDirectory() { return directory.resolve(SAVES_FOLDER); }
 
     /** Where the recordings are (TR1): one folder a recorded city, named by its id (Recording). */
-    public Path recordingsDirectory() { return SavePaths.canonical(directory.resolve(RECORDINGS_FOLDER)); }
+    public Path recordingsDirectory() { return directory.resolve(RECORDINGS_FOLDER); }
 
     /** Requested label only: no filesystem access, write authority or queue identity. */
     public Path requestedSaveFile(int slot) { return directory.resolve(SAVES_FOLDER).resolve(stem(slot) + ".json"); }
 
-    public Path saveFile(int slot)    { return SavePaths.canonical(requestedSaveFile(slot)); }
-    public Path historyFile(int slot) { return SavePaths.canonical(savesDirectory().resolve(stem(slot) + "-history.json")); }
+    public Path saveFile(int slot)    { return requestedSaveFile(slot); }
+    public Path historyFile(int slot) { return savesDirectory().resolve(stem(slot) + "-history.json"); }
 
     /**
      * The slot's city map, beside its save (0.7.60, batch J3): slot-NN-map.bin,
@@ -217,7 +219,7 @@ public final class GameFiles {
      * save (mapStamp), so a sidecar that is not that save's is never read as
      * if it were; a missing or stale one only means the map is drawn again.
      */
-    public Path mapFile(int slot)     { return SavePaths.canonical(savesDirectory().resolve(stem(slot) + "-map.bin")); }
+    public Path mapFile(int slot)     { return savesDirectory().resolve(stem(slot) + "-map.bin"); }
 
     /*
      * THE YEAR BOOK AND THE DECADE BOOK
@@ -229,8 +231,8 @@ public final class GameFiles {
      * the run, the month span and the build, so a file that has been carried
      * somewhere else still says what it is.
      */
-    public Path yearBookFile()   { return SavePaths.canonical(directory.resolve("year-book.txt")); }
-    public Path decadeBookFile() { return SavePaths.canonical(directory.resolve("decade-book.txt")); }
+    public Path yearBookFile()   { return SavePaths.currentOutput(directory.resolve("year-book.txt")); }
+    public Path decadeBookFile() { return SavePaths.currentOutput(directory.resolve("decade-book.txt")); }
 
     /*
      * ...AND THEIR TABLES AS CSV (0.7.16), beside them under the same stem:
@@ -238,10 +240,10 @@ public final class GameFiles {
      * and best months. The text's rules hold - one fixed name each,
      * overwritten every export, and nothing loads them.
      */
-    public Path yearBookCsv()         { return SavePaths.canonical(directory.resolve("year-book.csv")); }
-    public Path yearBookWithinCsv()   { return SavePaths.canonical(directory.resolve("year-book-within.csv")); }
-    public Path decadeBookCsv()       { return SavePaths.canonical(directory.resolve("decade-book.csv")); }
-    public Path decadeBookWithinCsv() { return SavePaths.canonical(directory.resolve("decade-book-within.csv")); }
+    public Path yearBookCsv()         { return SavePaths.currentOutput(directory.resolve("year-book.csv")); }
+    public Path yearBookWithinCsv()   { return SavePaths.currentOutput(directory.resolve("year-book-within.csv")); }
+    public Path decadeBookCsv()       { return SavePaths.currentOutput(directory.resolve("decade-book.csv")); }
+    public Path decadeBookWithinCsv() { return SavePaths.currentOutput(directory.resolve("decade-book-within.csv")); }
 
     /**
      * Zero-padded, so the folder sorts the way a person reads it and slot 10
@@ -341,7 +343,7 @@ public final class GameFiles {
         // 1. user.home/YourGame -> the app folder's flat save (the pre-slot shape)
         if (legacyDirectory != null
                 && !OptionalReads.missingDirectory(legacyDirectory)
-                && !legacyDirectory.equals(directory)) {
+                && !SavePaths.same(legacyDirectory, directory)) {
 
             copyIfAbsent(legacyDirectory.resolve(SAVE_FILE), legacyFlatSave(),
                     SAVE_FILE + " (old folder)", copied);
@@ -359,9 +361,9 @@ public final class GameFiles {
     private void copyIfAbsent(Path from, Path to, String description,
                               List<String> copied) {
         try {
-            if (!OptionalReads.absent(from) && Files.notExists(to)) {
+            if (!OptionalReads.absent(from) && SaveInputs.notExists(to)) {
                 Files.createDirectories(to.getParent());
-                Files.copy(from, to);
+                SaveInputs.copy(from, to);
                 copied.add(description);
             }
         } catch (IOException e) {
@@ -440,15 +442,15 @@ public final class GameFiles {
     private Path retainedConversionOriginal(Path history, String hash) throws IOException {
         Path file = SavePaths.canonical(history);
         String prefix = file.getFileName() + ".format-", suffix = "." + hash + ".original";
-        if (!Files.isDirectory(file.getParent(), LinkOption.NOFOLLOW_LINKS)) return null;
-        try (var originals = Files.newDirectoryStream(file.getParent(), prefix + "*" + suffix)) {
+        if (!SaveInputs.isDirectory(file.getParent(), LinkOption.NOFOLLOW_LINKS)) return null;
+        try (var originals = SaveInputs.newDirectoryStream(file.getParent(), prefix + "*" + suffix)) {
             for (Path original : originals) {
                 String name = original.getFileName().toString();
                 int format;
                 try { format = Integer.parseInt(name.substring(prefix.length(), name.length() - suffix.length())); }
                 catch (NumberFormatException malformed) { continue; }
-                if (format <= 0 || !original.equals(conversionOriginal(file, format, hash))) continue;
-                if (!Files.isRegularFile(original, LinkOption.NOFOLLOW_LINKS) || !hash.equals(fileHash(original)))
+                if (format <= 0 || !SavePaths.same(original, conversionOriginal(file, format, hash))) continue;
+                if (!SaveInputs.isRegularFile(original, LinkOption.NOFOLLOW_LINKS) || !hash.equals(fileHash(original)))
                     throw new IOException("The conversion original is damaged: " + original);
                 return original;
             }
@@ -460,7 +462,7 @@ public final class GameFiles {
     static String fileHash(Path path) throws IOException {
         try {
             var digest = java.security.MessageDigest.getInstance("SHA-256");
-            try (var in = new java.security.DigestInputStream(Files.newInputStream(path), digest)) {
+            try (var in = new java.security.DigestInputStream(SaveInputs.newInputStream(path), digest)) {
                 in.transferTo(java.io.OutputStream.nullOutputStream());
             }
             return java.util.HexFormat.of().formatHex(digest.digest());
@@ -478,15 +480,15 @@ public final class GameFiles {
     }
 
     private void preserveFileOriginal(Path file, Path original, String hash) throws IOException {
-        if (Files.exists(original)) {
+        if (SaveInputs.exists(original)) {
             if (!hash.equals(fileHash(original))) throw new IOException("The save original is damaged: " + original);
             return;
         }
         Path tmp = Files.createTempFile(SavePaths.canonical(original).getParent(), ".save-original-", ".tmp");
         try {
-            Files.copy(file, tmp, StandardCopyOption.REPLACE_EXISTING);
+            SaveInputs.copy(file, tmp, StandardCopyOption.REPLACE_EXISTING);
             if (!hash.equals(fileHash(tmp))) throw new IOException("The save input changed before preserving " + file);
-            try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+            try (FileChannel channel = SaveInputs.outputChannel(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
             try { Files.move(tmp, original); }
             catch (java.nio.file.FileAlreadyExistsException raced) {
                 if (!hash.equals(fileHash(original))) throw raced;
@@ -559,7 +561,7 @@ public final class GameFiles {
     private List<CapturedHistory> captureHistories(Path history, boolean gzip) throws IOException {
         List<CapturedHistory> captured = new ArrayList<>();
         for (Path source : List.of(history, history.resolveSibling(history.getFileName() + ".bak"))) {
-            if (!source.equals(history)) {
+            if (!SavePaths.same(source, history)) {
                 if (OptionalReads.frozen(history)) continue;
                 CapturedHistory backup = captureBackup(history, source, gzip);
                 if (backup != null) captured.add(backup);
@@ -581,11 +583,11 @@ public final class GameFiles {
     }
 
     private CapturedHistory captureHistory(Path history, Path source, boolean gzip) throws IOException {
-            if (Files.notExists(source, LinkOption.NOFOLLOW_LINKS)) return null;
-            if (!Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) throw new IOException("Not a history file: " + source);
+            if (SaveInputs.notExists(source, LinkOption.NOFOLLOW_LINKS)) return null;
+            if (!SaveInputs.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) throw new IOException("Not a history file: " + source);
             String hash = fileHash(source);
             var inspected = OptionalReads.read("saved graph metadata", source, () -> SavedHistory.read(source, true, gzip));
-            SavedHistory.Metadata metadata = source.equals(history) ? inspected.value() : inspected.orThrow();
+            SavedHistory.Metadata metadata = SavePaths.same(source, history) ? inspected.value() : inspected.orThrow();
             if (metadata != null && !hash.equals(metadata.sourceHash)) throw new IOException("The history input changed while reading " + source);
             Path original = history.resolveSibling(history.getFileName() + ".unreadable-history." + hash + ".original");
             return new CapturedHistory(new TrimSource(source, original, hash), metadata);
@@ -666,34 +668,45 @@ public final class GameFiles {
         TrimSource original = null;
         for (TrimSource bound : trim.originals()) if (bound.hash().equals(prior.sourceHash)) { original = bound; break; }
         if (original == null || !original.hash().equals(fileHash(priorFile))
-                || !Files.isRegularFile(original.original(), LinkOption.NOFOLLOW_LINKS)
+                || !SaveInputs.isRegularFile(original.original(), LinkOption.NOFOLLOW_LINKS)
                 || !original.hash().equals(fileHash(original.original()))) return false;
         return recording;
     }
 
     /** Every writer discovers old on-disk targets and completes source obligations before touching a target or invoking its body. */
     private synchronized void preserveBeforeWrite(Path file) throws IOException {
+        OptionalReads.read("save replacement inputs", file, () -> { preserveBeforeWriteBoundaryInputs(file); return true; }).orThrow();
+    }
+
+    private synchronized void preserveBeforeWriteBoundaryInputs(Path file) throws IOException {
         Path target = SavePaths.canonical(file);
         discoverConversionProtection(target);
-        discoverHistoryProtection(target);
+        int slot = SavePaths.slot(savesDirectory(), target);
+        boolean replacesHistory = slot >= 0 && target.getFileName().toString().endsWith("-history.json");
+        var discovery = OptionalReads.read("saved history replacement discovery", target,
+                () -> { discoverHistoryProtection(target); return true; });
+        if (replacesHistory) discovery.orThrow();
         Path targetLock = writeLockFile(target);
         for (var entry : loadProtections.entrySet()) {
             LoadProtection protection = entry.getValue();
             ConversionProtection conversion = protection.conversion();
             if (conversion != null && conversion.targets.contains(target)) preserveConversionOriginals(conversion);
             HistoryProtection history = protection.history();
-            if (history != null && targetLock != null && targetLock.equals(writeLockFile(entry.getKey()))) {
+            if (history != null && targetLock != null && SavePaths.same(targetLock, writeLockFile(entry.getKey()))) {
                 // A converted bundle already keeps these exact bytes; do not make a fourth original.
                 if (conversion != null && history.original == null) {
                     for (ConversionOriginal input : conversion.originals) {
-                        if (input.file().equals(history.file) && java.util.Objects.equals(input.hash(), history.hash)) {
+                        if (SavePaths.same(input.file(), history.file) && java.util.Objects.equals(input.hash(), history.hash)) {
                             history.original = conversionOriginal(input.file(), input.format(), input.hash());
                             history.originalHash = input.hash();
                             break;
                         }
                     }
                 }
-                preserveUnreadableHistory(history);
+                var preservation = OptionalReads.read("saved history preservation", history.file,
+                        () -> { preserveUnreadableHistory(history); return true; });
+                // Unavailable graphs may postpone their own replacement, never the intact city.
+                if (replacesHistory) preservation.orThrow();
             }
         }
     }
@@ -714,10 +727,19 @@ public final class GameFiles {
                 if (stage != null) stage.accept("beforeOrigin");
                 preserveNeededOrigin(slot, city.writeSession().sourceOrigin());
                 preserveNeededOrigin(slot, city.getHistoryOrigin());
-                for (SavedHistory.Reference source : city.interpretedHistorySources()) preserveInterpretedHistory(slot, source);
+                for (SavedHistory.Reference source : city.interpretedHistorySources()) {
+                    var preservation = preserveInterpretedHistory(slot, source);
+                    // Save As does not replace an optional earlier source in another namespace.
+                    var replaced = OptionalReads.read("interpreted history destination", source.path,
+                            () -> SavePaths.same(source.path, historyFile(slot)));
+                    if (Boolean.TRUE.equals(replaced.value())) preservation.orThrow();
+                }
                 if (stage != null) stage.accept("afterOrigin");
                 preserveBeforeWrite(file);
-                preserveDisplacedHistory(historyFile(slot), false, city.getCityId(), city.getTimelineId(), city.getSavePairToken());
+                OptionalReads.read("displaced saved graphs", historyFile(slot), () -> {
+                    preserveDisplacedHistory(historyFile(slot), false, city.getCityId(), city.getTimelineId(), city.getSavePairToken());
+                    return true;
+                });
                 if (stage != null) stage.accept("afterPreserve");
             } catch (IOException | RuntimeException failure) {
                 return Result.refused(file, Result.failed(file, failure).error);
@@ -737,9 +759,13 @@ public final class GameFiles {
 
     /** Native branch proof is installed in each slot or recording namespace before its city lands. */
     void preserveOrigin(Path history, SavedTimeline.Origin origin) throws IOException {
+        OptionalReads.read("accepted history origin preservation", history, () -> { preserveOriginInputs(history, origin); return true; }).orThrow();
+    }
+
+    private void preserveOriginInputs(Path history, SavedTimeline.Origin origin) throws IOException {
         if (origin == null) return;
         Path original = history.resolveSibling(history.getFileName() + ".history-origin." + origin.snapshotHash + ".original");
-        if (Files.exists(original, LinkOption.NOFOLLOW_LINKS)) {
+        if (SaveInputs.exists(original, LinkOption.NOFOLLOW_LINKS)) {
             if (!origin.snapshotHash.equals(fileHash(original))) throw new IOException("The native history origin is damaged: " + original);
             return;
         }
@@ -748,7 +774,7 @@ public final class GameFiles {
         try {
             origin.write(tmp);
             if (!origin.snapshotHash.equals(fileHash(tmp))) throw new IOException("The accepted history origin changed before preservation.");
-            try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+            try (FileChannel channel = SaveInputs.outputChannel(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
             try { Files.move(tmp, original); }
             catch (java.nio.file.FileAlreadyExistsException raced) {
                 if (!origin.snapshotHash.equals(fileHash(original))) throw raced;
@@ -758,11 +784,19 @@ public final class GameFiles {
 
     /** Refuse a destructive same-branch axis replacement before its city can land. */
     void preflightHistory(int slot, HistorySave history) throws IOException {
+        preflightHistoryBoundaryInputs(slot, history);
+    }
+
+    void preflightHistoryBoundaryInputs(int slot, HistorySave history) throws IOException {
         SavedHistory.checkReplacement(historyFile(slot), SavedHistory.of(history), false, (prior, next, old) -> false);
         protectPendingHistory(slot, SavedHistory.of(history));
     }
 
     void protectPendingHistory(int slot, SavedHistory.Metadata next) throws IOException {
+        protectPendingHistoryBoundaryInputs(slot, next);
+    }
+
+    void protectPendingHistoryBoundaryInputs(int slot, SavedHistory.Metadata next) throws IOException {
         new PendingHistories(directory, saveFile(slot), coverage()).protect(next);
     }
 
@@ -777,8 +811,8 @@ public final class GameFiles {
         if (accepted == null || accepted.conversion() == null || accepted.history() != null
                 || city.pairToken != null || history.pairToken != null || city.cityId != null || history.cityId != null) return false;
         List<ConversionOriginal> originals = accepted.conversion().originals;
-        return originals.stream().anyMatch(input -> input.file().equals(SavePaths.canonical(saveFile(slot))) && input.hash().equals(city.sourceHash))
-                && originals.stream().anyMatch(input -> input.file().equals(SavePaths.canonical(historyFile(slot))) && input.hash().equals(history.sourceHash));
+        return originals.stream().anyMatch(input -> SavePaths.same(input.file(), saveFile(slot)) && input.hash().equals(city.sourceHash))
+                && originals.stream().anyMatch(input -> SavePaths.same(input.file(), historyFile(slot)) && input.hash().equals(history.sourceHash));
     }
 
     Result withNativeBackups(int slot, HistorySave incoming, java.util.function.Supplier<Result> action) {
@@ -793,7 +827,8 @@ public final class GameFiles {
         return withWriteLock(history, () -> {
             try {
                 Path source = new PendingHistories(directory, saveFile(slot), coverage()).path(staged);
-                if (!staged.hash().equals(fileHash(source))) throw new IOException("The staged native history changed before installation.");
+                String stagedHash = SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "staged native history", source, () -> fileHash(source));
+                if (!staged.hash().equals(stagedHash)) throw new IOException("The staged native history changed before installation.");
                 preserveBeforeWrite(history);
                 return swapIn(history, source, null, null);
             } catch (IOException | RuntimeException failure) { return Result.failed(history, failure); }
@@ -801,12 +836,18 @@ public final class GameFiles {
     }
 
     /** A full converted alternative needs a current-schema immutable interpretation before its raw source can be displaced. */
-    private void preserveInterpretedHistory(int slot, SavedHistory.Reference source) throws IOException {
+    private OptionalReads.Outcome<Boolean> preserveInterpretedHistory(int slot, SavedHistory.Reference source) {
+        return OptionalReads.read("interpreted history preservation", source.path, () -> {
+            preserveInterpretedHistoryInputs(slot, source); return true;
+        });
+    }
+
+    private void preserveInterpretedHistoryInputs(int slot, SavedHistory.Reference source) throws IOException {
         Path history = historyFile(slot);
         String known = interpretedHistoryHashes.get(source);
         if (known != null) {
             Path prior = history.resolveSibling(history.getFileName() + ".history-origin." + known + ".original");
-            if (Files.exists(prior, LinkOption.NOFOLLOW_LINKS)) {
+            if (SaveInputs.exists(prior, LinkOption.NOFOLLOW_LINKS)) {
                 if (!known.equals(fileHash(prior))) throw new IOException("The interpreted history original is damaged: " + prior);
                 return;
             }
@@ -819,12 +860,12 @@ public final class GameFiles {
             }
             String hash = fileHash(tmp);
             Path original = history.resolveSibling(history.getFileName() + ".history-origin." + hash + ".original");
-            if (Files.exists(original, LinkOption.NOFOLLOW_LINKS)) {
+            if (SaveInputs.exists(original, LinkOption.NOFOLLOW_LINKS)) {
                 if (!hash.equals(fileHash(original))) throw new IOException("The interpreted history original is damaged: " + original);
                 interpretedHistoryHashes.put(source, hash);
                 return;
             }
-            try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+            try (FileChannel channel = SaveInputs.outputChannel(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
             try { Files.move(tmp, original); }
             catch (java.nio.file.FileAlreadyExistsException raced) {
                 if (!hash.equals(fileHash(original))) throw raced;
@@ -834,6 +875,12 @@ public final class GameFiles {
     }
 
     private void preserveDisplacedHistory(Path history, boolean gzip, String cityId, String timelineId, String token) throws IOException {
+        OptionalReads.read("displaced history preservation", history, () -> {
+            preserveDisplacedHistoryInputs(history, gzip, cityId, timelineId, token); return true;
+        }).orThrow();
+    }
+
+    private void preserveDisplacedHistoryInputs(Path history, boolean gzip, String cityId, String timelineId, String token) throws IOException {
         for (CapturedHistory generation : captureHistories(SavePaths.canonical(history), gzip)) {
             SavedHistory.Metadata prior = generation.metadata();
             if (prior != null && !SavedTimeline.same(cityId, timelineId, token, prior.cityId, prior.timelineId, prior.pairToken)) {
@@ -847,10 +894,12 @@ public final class GameFiles {
 
     /** Rediscover quarantined native history after a restart or a write through another GameFiles instance. */
     private void discoverHistoryProtection(Path target) throws IOException {
-        for (int slot = AUTOSAVE_SLOT; slot <= SLOT_COUNT; slot++) {
+        int slot = SavePaths.slot(savesDirectory(), target);
+        if (slot < 0) return;
+        {
             Path city = SavePaths.canonical(saveFile(slot));
             Path history = SavePaths.canonical(historyFile(slot));
-            if (!target.equals(city) && !target.equals(history) && !target.equals(SavePaths.canonical(mapFile(slot)))) continue;
+            if (!SavePaths.same(target, city) && !SavePaths.same(target, history) && !SavePaths.same(target, mapFile(slot))) return;
             LoadProtection previous = loadProtections.get(city);
             // An accepted input still owes its original bytes; rediscovery cannot excuse their replacement.
             if (previous != null && previous.history() != null && previous.history().original == null) return;
@@ -870,21 +919,22 @@ public final class GameFiles {
 
     /** A fresh GameFiles must protect an old destination even if this city was loaded or saved elsewhere. */
     private void discoverConversionProtection(Path target) throws IOException {
-        for (int slot = AUTOSAVE_SLOT; slot <= SLOT_COUNT; slot++) {
+        int slot = SavePaths.slot(savesDirectory(), target);
+        if (slot < 0) return;
+        {
             Path city = SavePaths.canonical(saveFile(slot));
-            Path history = SavePaths.canonical(historyFile(slot));
-            Path map = SavePaths.canonical(mapFile(slot));
-            if (!target.equals(city) && !target.equals(history) && !target.equals(map)) continue;
             LoadProtection previous = loadProtections.get(city);
             ConversionProtection prior = previous == null ? null : previous.conversion();
             int format = rawSourceFormat(city);
             // An accepted conversion still owes its exact input; rediscovery cannot excuse a changed source.
             if (prior != null && !prior.kept) return;
             if (format <= 0 || format == SaveConversions.currentFormat()) return;
+            Path history = SavePaths.canonical(historyFile(slot));
+            Path map = SavePaths.canonical(mapFile(slot));
             List<ConversionOriginal> originals = new ArrayList<>();
             originals.add(new ConversionOriginal(city, format, fileHash(city)));
             for (Path sidecar : List.of(history, map))
-                if (!Files.notExists(sidecar)) originals.add(new ConversionOriginal(sidecar, format, fileHash(sidecar)));
+                if (!SaveInputs.notExists(sidecar)) originals.add(new ConversionOriginal(sidecar, format, fileHash(sidecar)));
             if (rawSourceFormat(city) != format)
                 throw new IOException("The save format changed before preserving " + city);
             if (prior != null) {
@@ -899,8 +949,8 @@ public final class GameFiles {
 
     /** Read only the raw source format, stopping as soon as it is found; a malformed slot may still be explicitly replaced. */
     private static int rawSourceFormat(Path city) throws IOException {
-        if (Files.notExists(city)) return 0;
-        try (var input = Files.newBufferedReader(city);
+        if (SaveInputs.notExists(city)) return 0;
+        try (var input = SaveInputs.newBufferedReader(city);
                 var json = new com.google.gson.stream.JsonReader(input)) {
             json.beginObject();
             while (json.hasNext()) {
@@ -934,10 +984,16 @@ public final class GameFiles {
 
     /** An accepted bundle must still be exact before even its first native origin is materialized. */
     private void verifyConversionInputs(ConversionProtection protection) throws IOException {
+        OptionalReads.read("accepted conversion inputs", directory, () -> {
+            verifyConversionInputsBoundaryInputs(protection); return true;
+        }).orThrow();
+    }
+
+    private void verifyConversionInputsBoundaryInputs(ConversionProtection protection) throws IOException {
         if (!protection.unavailable.isEmpty())
             throw new IOException("The source original could not be read when this city was loaded: " + protection.unavailable.get(0));
         for (Path missing : protection.missing)
-            if (!Files.notExists(missing, LinkOption.NOFOLLOW_LINKS))
+            if (!SaveInputs.notExists(missing, LinkOption.NOFOLLOW_LINKS))
                 throw new IOException("The save input changed before preserving " + missing);
         for (ConversionOriginal input : protection.originals)
             if (!input.hash().equals(fileHash(input.file())))
@@ -964,33 +1020,6 @@ public final class GameFiles {
             protection.originalHash = hash;
             protection.original = original;
         }
-    }
-
-    /** Complete a permanent backup before a converted city can reach any of the writer entry points. */
-    void preserveConversionOriginal(Path file, int format, byte[] bytes) throws IOException {
-        underWriteLock(file, () -> {
-            String hash = byteHash(bytes);
-            Path original = conversionOriginal(file, format, hash);
-            if (Files.exists(original)) {
-                if (!hash.equals(fileHash(original)))
-                    throw new IOException("The conversion original is damaged: " + original);
-                return null;
-            }
-            Path tmp = Files.createTempFile(SavePaths.canonical(original).getParent(), ".save-original-", ".tmp");
-            try {
-                Files.write(tmp, bytes);
-                if (!hash.equals(fileHash(tmp))) throw new IOException("The conversion original changed before preserving " + file);
-                try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
-                try {
-                    Files.move(tmp, original);
-                } catch (java.nio.file.FileAlreadyExistsException raced) {
-                    if (!hash.equals(fileHash(original))) throw raced;
-                }
-            } finally {
-                Files.deleteIfExists(tmp);
-            }
-            return null;
-        });
     }
 
     /* ------------------------------- writing ------------------------------- */
@@ -1084,19 +1113,8 @@ public final class GameFiles {
 
     /** A numbered slot's three files and direct history backup writes share its one persistent lock. */
     private Path writeLockFile(Path file) {
-        Path target = SavePaths.canonical(file);
-        Path saves = savesDirectory();
-        if (!saves.equals(target.getParent())) return null;
-        String name = target.getFileName().toString();
-        if (name.endsWith("-history.json.bak")) target = target.resolveSibling(name.substring(0, name.length() - 4));
-        for (int slot = AUTOSAVE_SLOT; slot <= SLOT_COUNT; slot++) {
-            String nativeStem = stem(slot);
-            if (target.equals(SavePaths.canonical(saves.resolve(nativeStem + ".json")))
-                    || target.equals(SavePaths.canonical(saves.resolve(nativeStem + "-history.json")))
-                    || target.equals(SavePaths.canonical(saves.resolve(nativeStem + "-map.bin"))))
-                return SavePaths.canonical(saves.resolve(nativeStem + ".write.lock"));
-        }
-        return null;
+        int slot = SavePaths.slot(savesDirectory(), file);
+        return slot < 0 ? null : SavePaths.canonical(savesDirectory().resolve(stem(slot) + ".write.lock"));
     }
 
     @FunctionalInterface
@@ -1111,7 +1129,7 @@ public final class GameFiles {
             Files.createDirectories(SavePaths.canonical(file).getParent());
             return action.run();
         }
-        SavePaths.within(directory, lockFile);
+        SavePaths.within(savesDirectory(), lockFile);
         long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(WRITE_LOCK_WAIT_MILLIS);
         String lockName = lockFile.getFileName().toString();
         int slot = lockName.startsWith("slot-") ? Integer.parseInt(lockName.substring(5, 7)) : AUTOSAVE_SLOT;
@@ -1125,7 +1143,7 @@ public final class GameFiles {
             try {
                 if (mutex.getHoldCount() > 1) return action.run();
                 Files.createDirectories(lockFile.getParent());
-                try (FileChannel channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
+                try (FileChannel channel = SaveInputs.outputChannel(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
                     do {
                         java.nio.channels.FileLock held;
                         try { held = channel.tryLock(); }
@@ -1150,13 +1168,16 @@ public final class GameFiles {
 
     /** A whole save job holds this boundary through its city, map and history writes. */
     Result withWriteLock(Path file, java.util.function.Supplier<Result> action) {
-        return OptionalReads.reporting(() -> writeLocked(file, action));
+        return OptionalReads.reporting(() -> {
+            try { return SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "current save output", file, () -> writeLocked(file, action)); }
+            catch (IOException failure) { return Result.refused(file, failure.getMessage()); }
+        });
     }
 
     private Result writeLocked(Path file, java.util.function.Supplier<Result> action) {
         boolean[] started = { false };
         try {
-            if (writeLockFile(file) != null) SavePaths.within(directory, file);
+            if (writeLockFile(file) != null) SavePaths.within(savesDirectory(), file);
             return underWriteLock(file, () -> {
                 Path lockFile = writeLockFile(file);
                 if (lockFile != null) {
@@ -1206,7 +1227,9 @@ public final class GameFiles {
     }
 
     private Result writeTemporaryLocked(Path file, TemporaryBody body, SavedGenerations.Publication publication, String cityHash) {
-        Path target = SavePaths.canonical(file);
+        final Path target;
+        try { target = SavePaths.currentOutput(file); }
+        catch (RuntimeException failure) { return Result.refused(file, failure.getMessage()); }
         return withWriteLock(target, () -> {
             try { preserveBeforeWrite(target); }
             catch (IOException | RuntimeException e) { return Result.refused(target, Result.failed(target, e).error); }
@@ -1236,7 +1259,7 @@ public final class GameFiles {
 
     /** Copies an optional binary sidecar through the same temporary file and backup boundary, without a byte-array snapshot. */
     public Result copy(Path file, Path source) {
-        return writeTemporary(file, tmp -> Files.copy(source, tmp, StandardCopyOption.REPLACE_EXISTING));
+        return writeTemporary(file, tmp -> OptionalReads.read("optional sidecar copy", source, () -> SaveInputs.copy(source, tmp, StandardCopyOption.REPLACE_EXISTING)).orThrow());
     }
 
     /** What a streamed write puts in the file, written to {@code out} (which the caller closes). */
@@ -1309,14 +1332,13 @@ public final class GameFiles {
             String base = name.endsWith(".bak") ? name.substring(0, name.length() - 4) : name;
             Path target = SavePaths.canonical(file.resolveSibling(base));
             boolean history = base.equals(Recording.HISTORY_FILE);
-            if (SavePaths.canonical(savesDirectory()).equals(target.getParent())) {
-                for (int slot = AUTOSAVE_SLOT; !history && slot <= SLOT_COUNT; slot++)
-                    history = target.equals(SavePaths.canonical(historyFile(slot)));
-            }
+            if (!history && base.endsWith("-history.json"))
+                history = SavePaths.slot(savesDirectory(), target) >= 0;
             boolean rotate = !history || SavedHistory.checkReplacement(file, tmp, base.equals(Recording.HISTORY_FILE),
                     (prior, next, old) -> permitsFutureTrim(file, prior, next, old));
             if (history) {
-                SavedHistory.Metadata next = SavedHistory.read(tmp, true, base.equals(Recording.HISTORY_FILE));
+                SavedHistory.Metadata next = SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "staged history metadata", tmp,
+                        () -> SavedHistory.read(tmp, true, base.equals(Recording.HISTORY_FILE)));
                 if (next != null && next.axis && next.ordered)
                     preserveDisplacedHistory(file, base.equals(Recording.HISTORY_FILE), next.cityId, next.timelineId, next.pairToken);
             }
@@ -1326,8 +1348,8 @@ public final class GameFiles {
                 rotate = false;
             }
             if (OptionalReads.frozen(file)) rotate = false;
-            if (rotate && Files.exists(file)) {
-                Files.copy(file, file.resolveSibling(file.getFileName() + ".bak"),
+            if (rotate && SaveInputs.exists(file)) {
+                SaveInputs.copy(file, file.resolveSibling(file.getFileName() + ".bak"),
                         StandardCopyOption.REPLACE_EXISTING);
             }
 

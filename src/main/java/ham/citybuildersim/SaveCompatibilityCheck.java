@@ -67,13 +67,12 @@ public final class SaveCompatibilityCheck {
             check("every loadable format has its complete converter chain", true);
             r19Case("optional source boundary", () -> {
                 OptionalReadGuard.check(Path.of("."));
-                check("R19 optional read AST inventory and its real production mutation controls pass", true);
+                check("R20 compiled optional-read inventory and independent production mutation controls pass", true);
             });
             r19Case("optional read runtime boundary", SaveCompatibilityCheck::r19OptionalReadBoundary);
             r19Case("writer resource completion", SaveCompatibilityCheck::r19WriterResourceCompletion);
-            SaveWriter.Job earlyControls = rawChainChecks();
-            r19Case("legacy ancestor origin content", () -> r20LegacyOriginIdentity(earlyControls));
-            r20OptionalInputCases(earlyControls);
+            r19Case("legacy ancestor origin content", () -> r20LegacyOriginIdentity(optionalInputSeed()));
+            rawChainChecks();
             nativeFixtures();
             deferredMapGenerationChecks();
             oldTownRegression(); // Last: genuine heap exhaustion must not hide the smaller refusal regressions.
@@ -82,6 +81,164 @@ public final class SaveCompatibilityCheck {
             check("compatibility checks completed", false);
         }
         return fails == 0;
+    }
+
+    /** The optional-input matrix reuses the kept genuine city, rather than replaying the whole conversion harness. */
+    static SaveWriter.Job optionalInputSeed() throws Exception {
+        Path directory = Path.of("src/main/resources/save-fixtures/68");
+        JsonObject manifest = JsonParser.parseString(Files.readString(directory.resolve("manifest.json"))).getAsJsonObject().getAsJsonObject("young");
+        GameFiles files = GameFiles.scratch("SAVE1-R20-kept-native-control");
+        Files.createDirectories(files.savesDirectory());
+        for (String part : List.of("save", "history", "map")) {
+            byte[] bytes = unzip(directory.resolve("young-" + part + (part.equals("map") ? ".bin.gz" : ".json.gz")));
+            if (!hash(bytes).equals(manifest.get(part + "SHA256").getAsString())) throw new IOException("The kept native " + part + " checksum changed");
+            Files.write(part.equals("save") ? files.saveFile(10) : part.equals("history") ? files.historyFile(10) : files.mapFile(10), bytes);
+        }
+        Game city = new Game(files);
+        quiet(() -> { city.loadGameSave(10); city.resumeGame(); return null; });
+        if (city.getLoadFailure() != null || city.getMonth() != 19
+                || city.getPopulationManager().getPopulation() != manifest.getAsJsonObject("figures").get("population").getAsLong()
+                || Double.compare(city.getCash(), manifest.getAsJsonObject("figures").get("cash").getAsDouble()) != 0
+                || city.getHistorySave().months() != manifest.getAsJsonObject("figures").get("historyRows").getAsInt())
+            throw new IOException("The kept native month19 control did not load: " + city.getLoadFailure());
+        return city.prepareSaveForChecks(10, "R20 kept native month19");
+    }
+
+    static boolean optionalInputRegressions(SaveWriter.Job early) {
+        int before = fails;
+        r20OptionalInputCases(early);
+        return before == fails;
+    }
+
+    /** The matrix calls the same public operations and money audits as the concrete regressions. */
+    static boolean optionalInputLifecycle(Game city, String label) throws Exception {
+        int before = fails;
+        if (city.getLoadFailure() != null) {
+            check("matrix " + label + " opens its intact city", false);
+            return false;
+        }
+        var ui = new ham.citybuildersim.ui.UserInterface(city);
+        var any = ui.getClass().getDeclaredMethod("anySaveFile"); any.setAccessible(true);
+        var header = ui.getClass().getDeclaredMethod("headerOf", int.class); header.setAccessible(true);
+        check("matrix " + label + " actual start menu reaches its intact city",
+                Boolean.TRUE.equals(any.invoke(ui)) && header.invoke(ui, 0) != null);
+        GameFiles.Result saved = quiet(() -> city.saveGame(0, "matrix ordinary Save"));
+        check("matrix " + label + " ordinary Save publishes its city", saved.ok);
+        JsonObject figures = r18CityFigures(city);
+        String graphs = historyDigest(city.getHistorySave());
+        GameFiles.Result saveAs = quiet(() -> city.saveGame(10, "matrix Save As10"));
+        check("matrix " + label + " public Save As10 publishes its city", saveAs.ok);
+        Game copied = optionalInputLoad(city.getGameFiles(), 10);
+        check("matrix " + label + " Save As10 reopens exact city figures and accepted graphs", copied.getLoadFailure() == null
+                && figures.equals(r18CityFigures(copied)) && (!saveAs.whole() || graphs.equals(historyDigest(copied.getHistorySave()))));
+        city.useSaveClockForChecks(() -> 0L);
+        boolean conserved = r16Months(city, city.getMonth() + 1);
+        JsonObject after = r18CityFigures(city);
+        String afterGraphs = historyDigest(city.getHistorySave());
+        quiet(() -> { city.saveForQuit(); city.awaitSaves(); return null; });
+        GameFiles.Result quit = city.getLastSaveResult();
+        check("matrix " + label + " real month audits and public Quit publishes its city", conserved && quit != null && quit.ok);
+        Game reopened = optionalInputLoad(city.getGameFiles(), 0);
+        check("matrix " + label + " Quit reopens exact city figures without future history", reopened.getLoadFailure() == null
+                && after.equals(r18CityFigures(reopened)) && !hasFutureHistory(reopened)
+                && (quit == null || !quit.whole() || afterGraphs.equals(historyDigest(reopened.getHistorySave()))));
+        return before == fails;
+    }
+
+    static Game optionalInputLoad(GameFiles files, int slot) throws Exception {
+        Game city = new Game(files);
+        quiet(() -> { city.loadGameSave(slot); city.resumeGame(); return null; });
+        return city;
+    }
+
+    static void optionalInputOwnerReaders(Game city) throws Exception {
+        GameFiles files = city.getGameFiles();
+        GamePrefs.load(files); SavedCities.read(files);
+        city.loadEarlierHistory(); files.migrateLegacy();
+        for (int slot = 0; slot <= GameFiles.SLOT_COUNT; slot++) { files.readHeader(slot); files.slotIsEmpty(slot); }
+        for (Recording recording : Recording.all(files.recordingsDirectory())) {
+            recording.bytes(); recording.lastMonth(); InputTimeline.of(recording.folder());
+            recording.history();
+            for (int month : recording.months()) { recording.mapOf(month); recording.saveJsonOf(month); recording.quickCheckpoint(month); }
+            int first = recording.firstMonth();
+            if (first >= 0) {
+                ReplayCity replay = new ReplayCity(recording);
+                replay.loadWhole(first); replay.beginMove(); replay.stepQuick(first); replay.endMove();
+                replay.graphHistory(); replay.nearest(first);
+            }
+            try (InputLog.Writer log = InputLog.open(recording.folder(), recording.id(), System.currentTimeMillis())) { }
+            for (Path sitting : InputLog.sittings(recording.folder())) { InputLog.startOf(sitting); InputLog.read(sitting); }
+        }
+        city.setRecording(true);
+    }
+
+    /** A fresh intact native city for a generated input cell; it writes only scratch autosave and Slot 10. */
+    static Game optionalInputControl(SaveWriter.Job seed, String label) throws Exception {
+        return r20Native(GameFiles.scratch("SAVE1-matrix-" + label), seed, 0);
+    }
+
+    /** Real recordings, replay, slot discovery and legacy-copy reads supplement the seven causal regressions. */
+    static void optionalInputCorpus(SaveWriter.Job seed) throws Exception {
+        Game city = optionalInputControl(seed, "corpus");
+        GameFiles files = city.getGameFiles();
+        if (!new GamePrefs().save(files)) throw new IOException("The corpus could not write its genuine game preferences");
+        GamePrefs.load(files); SavedCities.read(files);
+        if (!quiet(() -> city.saveGame(0, "matrix corpus second native write")).whole()
+                || !quiet(() -> city.saveGame(0, "matrix corpus third native write")).whole())
+            throw new IOException("The optional input corpus could not create its genuine backup pair");
+        city.setRecording(true);
+        city.useSaveClockForChecks(() -> 0L);
+        int next = city.getMonth() + 1;
+        // Keep this close's native recording error visible: an empty Recording.all must never pass a corpus premise.
+        city.toggleNextMonth(); city.awaitSaves();
+        if (city.getMonth() != next || !audited(city)) throw new IOException("The optional input corpus month did not audit");
+        city.setRecording(false);
+        city.awaitSaves();
+        Recording actual = city.recordingFolder() == null ? null : Recording.at(city.recordingFolder());
+        if (actual == null || actual.meta() == null || !java.util.Arrays.stream(actual.months()).anyMatch(month -> month == next))
+            throw new IOException("The recording's audited month has no complete native checkpoint and metadata: " + city.recordingFolder()
+                    + "; retained files=" + ReplayCheck.hashes(files.recordingsDirectory()).keySet());
+        List<Recording> recordings = Recording.all(files.recordingsDirectory());
+        if (recordings.isEmpty()) throw new IOException("The genuine recording corpus has no readable metadata after its audited close: "
+                + city.recordingFolder() + "; retained files=" + ReplayCheck.hashes(files.recordingsDirectory()).keySet());
+        for (Recording recording : recordings) {
+            recording.bytes(); recording.lastMonth(); InputTimeline.of(recording.folder());
+            recording.history();
+            for (int month : recording.months()) {
+                recording.mapOf(month);
+                recording.saveJsonOf(month);
+                recording.quickCheckpoint(month);
+            }
+            int first = recording.firstMonth();
+            if (first >= 0) {
+                ReplayCity replay = new ReplayCity(recording);
+                String failure = replay.loadWhole(first);
+                if (failure != null) throw new IOException("The generated recording corpus could not replay: " + failure);
+                replay.beginMove(); replay.stepQuick(first); replay.endMove();
+                replay.graphHistory(); replay.nearest(first);
+            }
+            try (InputLog.Writer log = InputLog.open(recording.folder(), recording.id(), System.currentTimeMillis())) { }
+            for (Path sitting : InputLog.sittings(recording.folder())) { InputLog.startOf(sitting); InputLog.read(sitting); }
+        }
+        city.loadEarlierHistory();
+        files.migrateLegacy();
+        for (int slot = 0; slot <= GameFiles.SLOT_COUNT; slot++) { files.readHeader(slot); files.slotIsEmpty(slot); }
+        // Exercise the real import reader with a generated native operand while keeping numbered cities 1-9 untouched.
+        SaveInputsCheck.corpusAction(SaveCompatibilityCheck::optionalInputNativeImport, files);
+        if (!optionalInputLifecycle(city, "corpus")) throw new IOException("The healthy generated corpus lifecycle failed");
+    }
+
+    static void optionalInputNativeImport(GameFiles files) throws Exception {
+        GameFiles imported = GameFiles.scratch("SAVE1-matrix-import-reader");
+        var copy = GameFiles.class.getDeclaredMethod("copyIfAbsent", Path.class, Path.class, String.class, List.class);
+        copy.setAccessible(true);
+        var importedPaths = new ArrayList<String>();
+        OptionalReads.read("legacy save import", files.getDirectory(), () -> {
+            try { copy.invoke(imported, files.saveFile(0), imported.saveFile(10), "matrix native import", importedPaths); }
+            catch (ReflectiveOperationException failure) { throw new IOException("The actual legacy import reader failed", failure); }
+            return true;
+        });
+        if (importedPaths.isEmpty()) throw new IOException("The actual optional legacy reader copied no native operand");
     }
 
     private static void r19OptionalReadBoundary() throws Exception {
@@ -1002,7 +1159,7 @@ public final class SaveCompatibilityCheck {
                 body.contains("changed no files") && !body.contains("previous autosave") && !body.contains("intact")
                         && !body.contains("different months") && !body.contains("history is written") && !body.contains("older history"));
 
-        try (HistoryInstallFailure failure = new HistoryInstallFailure(files, 0)) {
+        try (HistoryInstallFailureFixture failure = new HistoryInstallFailureFixture(files, 0)) {
             quiet(() -> { ReplayCheck.clockMonth(city);
                 failure.queued(city, () -> city.autosave("SAVE1 history alone fails")); return null; });
             GameFiles.Result partial = city.getLastSaveResult();
@@ -1018,7 +1175,7 @@ public final class SaveCompatibilityCheck {
         refusedAfterPartialAutosave(city, files, "history-only", "history could not be");
         byte[] beforeHistoryRetry = Files.readAllBytes(files.historyFile(0));
         byte[] beforeCityRetry = Files.readAllBytes(files.saveFile(0));
-        try (HistoryInstallFailure failure = new HistoryInstallFailure(files, 0)) {
+        try (HistoryInstallFailureFixture failure = new HistoryInstallFailureFixture(files, 0)) {
             quiet(() -> { ReplayCheck.clockMonth(city);
                 failure.queued(city, () -> city.autosave("SAVE1 history fails again after busy")); return null; });
             GameFiles.Result partial = city.getLastSaveResult();
@@ -1190,7 +1347,7 @@ public final class SaveCompatibilityCheck {
         JsonObject expected = figures(cityB);
         String historyBDigest = historyDigest(cityB.getHistorySave());
         byte[] firstSaveB;
-        try (HistoryInstallFailure failure = new HistoryInstallFailure(files, 0)) {
+        try (HistoryInstallFailureFixture failure = new HistoryInstallFailureFixture(files, 0)) {
             quiet(() -> { failure.queued(cityB, () -> cityB.autosave("SAVE1 city B history fails at the same month")); return null; });
             firstSaveB = Files.readAllBytes(files.saveFile(0));
             check("actual same-month autosave writes city B alone and backs up city A exactly", cityB.getLastSaveResult() != null
@@ -1313,7 +1470,7 @@ public final class SaveCompatibilityCheck {
         check("actual A pair is written into B's autosave before the failed B history write", quiet(() ->
                 new SaveWriter.Job(bFiles, 0, snapshotA.data(), snapshotA.history(), snapshotA.map()).write().whole()));
         byte[] autosaveA = Files.readAllBytes(bFiles.saveFile(0)), autosaveHistoryA = Files.readAllBytes(bFiles.historyFile(0));
-        try (HistoryInstallFailure failure = new HistoryInstallFailure(bFiles, 0)) {
+        try (HistoryInstallFailureFixture failure = new HistoryInstallFailureFixture(bFiles, 0)) {
             quiet(() -> { failure.queued(b, () -> b.autosave("SAVE1 independent B city alone")); return null; });
             check("independent B fixture reaches the actual obstructed final history install", failure.attempts() == 1);
         }
@@ -3856,11 +4013,15 @@ public final class SaveCompatibilityCheck {
                         && quiet(() -> Recording.historyTask(files, folder, stamped.history()).write().ok));
         Map<String, String> before = ReplayCheck.hashes(folder);
         ReplayCity replay = new ReplayCity(Recording.at(folder));
-        check("R15-4 earlier legacy checkpoint loads with its own exact accepted prefix", quiet(() -> replay.loadWhole(early.data().getMonth())) == null
-                && historyDigest(early.history()).equals(historyDigest(replay.game().getHistorySave())));
-        check("R15-4 actual G overlay uses the complete newly stamped master of the earlier legacy founding",
-                r15GraphLayerMatches(replay, stamped.history())
-                        && historyDigest(stamped.history()).equals(historyDigest(replay.graphHistory()))
+        check("R15-4 opaque legacy checkpoint still opens its intact city without importing an unproved master",
+                quiet(() -> replay.loadWhole(early.data().getMonth())) == null
+                        && replay.game().getMonth() == early.data().getMonth()
+                        && Double.compare(replay.game().getCash(), early.data().getCash()) == 0
+                        && replay.game().getHistorySave().getMonth().stream().noneMatch(month -> month < early.data().getMonth()));
+        check("R15-4 actual G overlay labels earlier graphs which this unmarked checkpoint cannot prove",
+                replay.graphHistory().getMonth().stream().noneMatch(month -> month < early.data().getMonth())
+                        && r15GraphLayerMatches(replay, replay.graphHistory())
+                        && r20GraphNoticeShown(replay, "Earlier graphs, not proven this city's")
                         && before.equals(ReplayCheck.hashes(folder)));
     }
 
@@ -3981,7 +4142,21 @@ public final class SaveCompatibilityCheck {
         JsonObject json = new GsonBuilder().create().toJsonTree(source).getAsJsonObject();
         json.remove("cityId"); json.remove("savePairToken"); json.remove("historyOrigin");
         json.remove("timelineId"); json.remove("timelineAncestors");
+        json.remove("historyOriginHashes");
+        json.remove("historyWitnesses");
         return json.toString();
+    }
+
+    private static boolean r20GraphNoticeShown(ReplayCity replay, String expected) throws Exception {
+        Class<?> type = Class.forName("ham.citybuildersim.ui.ReplayGraphLayer");
+        var constructor = type.getDeclaredConstructors()[0]; constructor.setAccessible(true);
+        Object layer = constructor.newInstance(null, null);
+        var load = type.getDeclaredMethod("load", ReplayCity.class); load.setAccessible(true); load.invoke(layer, replay);
+        var canvasField = type.getDeclaredField("canvas"); canvasField.setAccessible(true);
+        var canvas = new javafx.scene.canvas.Canvas(1000, 700); canvasField.set(layer, canvas);
+        var draw = type.getDeclaredMethod("draw", int.class, double.class, double.class); draw.setAccessible(true);
+        draw.invoke(layer, replay.shown(), 1000d, 700d);
+        return expected.equals(replay.graphNotice()) && expected.equals(canvas.getAccessibleText());
     }
 
     private static void r15Legacy(GameFiles files, int slot, SaveWriter.Job source) throws IOException {
@@ -3992,8 +4167,10 @@ public final class SaveCompatibilityCheck {
     }
 
     private static void r15Write(GameFiles files, int slot, SaveWriter.Job source) throws Exception {
-        check("R15 native pair writes actual scratch slot " + slot, quiet(() ->
-                r17IndependentPair(files, slot, source).write().whole()));
+        GameFiles.Result result = quiet(() -> r17IndependentPair(files, slot, source).write());
+        check("R15 native pair writes actual scratch slot " + slot, result.whole());
+        if (!result.whole()) throw new IOException("Native scratch setup did not write a whole pair: "
+                + result.error + "; history=" + result.historyError);
     }
 
     private static boolean r15BytesReachable(GameFiles files, byte[] bytes) throws Exception {
@@ -4426,7 +4603,7 @@ public final class SaveCompatibilityCheck {
                 && hash(saveT).equals(fileHash(files.saveFile(0))) && hash(historyT).equals(fileHash(files.historyFile(0)))
                 && hash(mapT).equals(fileHash(files.mapFile(0))) && liveAutosaveWords(city).isEmpty());
         city.setCashForTest(city.getCash() + Game.FOUNDING_CASH);
-        try (HistoryInstallFailure failure = new HistoryInstallFailure(files, 0)) {
+        try (HistoryInstallFailureFixture failure = new HistoryInstallFailureFixture(files, 0)) {
             quiet(() -> { failure.queued(city, () -> city.autosave("SAVE1 actual same-month city U alone")); return null; });
             check("direct-history fixture reaches the actual obstructed final history install", failure.attempts() == 1);
         }
@@ -5070,7 +5247,7 @@ public final class SaveCompatibilityCheck {
         check("pre-drain fixture publishes a real coherent complete seed before obstructing its next history install",
                 city.getLoadFailure() == null && city.getLastSaveResult() != null && city.getLastSaveResult().whole()
                         && savedPairTokenMatches(files, 0) && seedGraphs.equals(historyDigest(city.getHistorySave())));
-        try (HistoryInstallFailure failure = new HistoryInstallFailure(files, 0)) {
+        try (HistoryInstallFailureFixture failure = new HistoryInstallFailureFixture(files, 0)) {
             quiet(() -> { failure.queued(city, () -> city.autosave("SAVE1 establish real pre-drain history failure")); return null; });
             check("pre-drain fixture reaches the actual obstructed final history install", failure.attempts() == 1);
         }
@@ -5098,7 +5275,7 @@ public final class SaveCompatibilityCheck {
                         && object(writtenU).get("savePairToken").getAsString().equals(retry.data().getSavePairToken()));
         SaveWriter.Job external = new SaveWriter.Job(files, 0, retry.data(), retry.history(), retry.map());
         GameFiles.Result replacement;
-        try (HistoryInstallFailure failure = new HistoryInstallFailure(files, 0)) {
+        try (HistoryInstallFailureFixture failure = new HistoryInstallFailureFixture(files, 0)) {
             replacement = quiet(() -> failure.write(external));
             check("external V fixture reaches the actual obstructed final history install", failure.attempts() == 1);
         }
@@ -5267,7 +5444,7 @@ public final class SaveCompatibilityCheck {
                         && Files.notExists(files.saveFile(0)) && Files.notExists(files.historyFile(0)));
         Game first = new Game(files);
         quiet(() -> { first.loadGameSave(10); return null; });
-        try (HistoryInstallFailure failure = new HistoryInstallFailure(files, 0)) {
+        try (HistoryInstallFailureFixture failure = new HistoryInstallFailureFixture(files, 0)) {
             quiet(() -> { failure.queued(first, () -> first.autosave("SAVE1 first history fails")); return null; });
             GameFiles.Result partial = first.getLastSaveResult();
             String words = liveAutosaveWords(first);

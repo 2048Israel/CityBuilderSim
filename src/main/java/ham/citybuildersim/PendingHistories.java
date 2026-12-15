@@ -31,27 +31,31 @@ final class PendingHistories {
         this.authority = SavePaths.canonical(authority);
         this.target = SavePaths.canonical(target);
         this.coverage = coverage;
-        folder = SavePaths.bounded(this.authority, directory(this.authority));
-        ledger = SavePaths.bounded(this.authority, folder.resolve(this.target.getFileName() + ".json"));
+        // An optional ledger is only an address until its own read/write boundary.
+        folder = directory(this.authority);
+        ledger = folder.resolve(this.target.getFileName() + ".json");
         files = new GameFiles(this.authority, this.authority.resolve("no-legacy"));
-        int found = -1;
-        for (int next = GameFiles.AUTOSAVE_SLOT; next <= GameFiles.SLOT_COUNT; next++)
-            if (files.saveFile(next).equals(this.target)) { found = next; break; }
+        int found = SavePaths.slot(files.savesDirectory(), this.target);
         if (found < 0) throw new IllegalArgumentException("The pending native city is not a save slot.");
         slot = found;
     }
 
     static Path directory(Path authority) {
-        return SavePaths.canonical(SavedGenerations.savesDirectory(authority).resolve(".pending-histories"));
+        return authority.resolve(GameFiles.SAVES_FOLDER).resolve(".pending-histories");
     }
 
     private Ledger read() throws IOException {
-        if (Files.notExists(ledger, LinkOption.NOFOLLOW_LINKS)) return null;
-        try (var in = Files.newBufferedReader(ledger, StandardCharsets.UTF_8)) {
+        if (SaveInputs.notExists(ledger, LinkOption.NOFOLLOW_LINKS)) return null;
+        try (var in = SaveInputs.newBufferedReader(ledger, StandardCharsets.UTF_8)) {
             Ledger result = GSON.fromJson(in, Ledger.class);
             if (result == null) throw new IOException("The pending native history is damaged.");
+            for (Binding binding : new Binding[] { result.before(), result.after() }) verified(binding);
             return result;
         }
+    }
+
+    private OptionalReads.Outcome<Ledger> inspected() {
+        return OptionalReads.read("pending native history", ledger, this::read);
     }
 
     private Binding selected(Ledger state, String cityHash) {
@@ -62,8 +66,8 @@ final class PendingHistories {
 
     Path path(SavedGenerations.StagedHistory history) throws IOException {
         Path relative = Path.of(history.path());
-        Path path = SavePaths.relative(authority, history.path());
-        if (relative.isAbsolute() || !folder.equals(path.getParent())
+        Path path = SavePaths.appRelative(authority, history.path());
+        if (relative.isAbsolute() || !SavePaths.same(folder, path.getParent())
                 || !path.getFileName().toString().startsWith(target.getFileName() + ".history-")
                 || !path.getFileName().toString().endsWith(".tmp")) throw new IOException("The pending native history path is invalid.");
         return path;
@@ -83,7 +87,7 @@ final class PendingHistories {
                 || !bound.city().cityHash().matches("[0-9a-f]{64}") || bound.history() == null || bound.history().hash() == null)
             throw new IOException("The pending native history binding is damaged.");
         Path source = path(bound.history());
-        if (!Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) return null; // Its final rename may already have landed.
+        if (OptionalReads.absent(source)) return null; // Its final rename may already have landed.
         SavedHistory.Reference reference = SavedHistory.Reference.capture(source, false);
         if (!matches(bound, reference)) throw new IOException("The pending native history does not match its city binding.");
         return reference;
@@ -108,6 +112,10 @@ final class PendingHistories {
     }
 
     SavedGenerations.AcceptedHistory accepted(SavedTimeline.Context city, String cityHash) throws IOException {
+        return OptionalReads.read("pending native history", ledger, () -> acceptedBoundaryInputs(city, cityHash)).value();
+    }
+
+    SavedGenerations.AcceptedHistory acceptedBoundaryInputs(SavedTimeline.Context city, String cityHash) throws IOException {
         Binding bound = selected(read(), cityHash);
         if (bound == null || !bound.city().equals(new SavedGenerations.Witness(city, cityHash))
                 || !Objects.equals(city.pairToken(), bound.history().pairToken())) return null;
@@ -116,7 +124,11 @@ final class PendingHistories {
     }
 
     void protect(SavedHistory.Metadata next) throws IOException {
-        for (SavedHistory.Reference prior : candidates()) {
+        protectBoundaryInputs(next);
+    }
+
+    void protectBoundaryInputs(SavedHistory.Metadata next) throws IOException {
+        for (SavedHistory.Reference prior : optionalCandidates()) {
             boolean own = next != null && SavedTimeline.same(next.cityId, next.timelineId, next.pairToken,
                     prior.metadata.cityId, prior.metadata.timelineId, prior.metadata.pairToken);
             if (own && !next.contains(prior.metadata))
@@ -125,45 +137,84 @@ final class PendingHistories {
     }
 
     SavedGenerations.StagedHistory stage(HistorySave history) throws IOException {
+        return OptionalReads.read("pending native history", ledger, () -> stageBoundaryInputs(history)).orThrow();
+    }
+
+    SavedGenerations.StagedHistory stageBoundaryInputs(HistorySave history) throws IOException {
         Files.createDirectories(folder);
-        Ledger state = read();
+        var inspected = inspected();
+        Ledger state = inspected.value();
         String prefix = target.getFileName() + ".history-";
-        try (var entries = Files.newDirectoryStream(folder, prefix + "*")) {
-            for (Path entry : entries) if (!referenced(state, entry)) Files.deleteIfExists(entry);
-        }
+        if (inspected.available()) OptionalReads.read("pending history cleanup", ledger, () -> {
+            try (var entries = SaveInputs.newDirectoryStream(folder, prefix + "*")) {
+                for (Path entry : entries) if (!referenced(state, entry)) Files.deleteIfExists(entry);
+            }
+            return true;
+        });
         Path staged = Files.createTempFile(folder, prefix, ".tmp");
         boolean complete = false;
         try {
             try (var out = Files.newBufferedWriter(staged, StandardCharsets.UTF_8)) { GSON.toJson(history, out); }
-            try (FileChannel channel = FileChannel.open(staged, StandardOpenOption.WRITE)) { channel.force(true); }
+            try (FileChannel channel = SaveInputs.outputChannel(staged, StandardOpenOption.WRITE)) { channel.force(true); }
             String hash = GameFiles.fileHash(staged);
             SavedHistory.Metadata axis = SavedHistory.read(staged, true, false);
             if (!axis.axis || !axis.ordered || !Objects.equals(history.getSavePairToken(), axis.pairToken))
                 throw new IOException("The staged native history is invalid.");
             complete = true;
-            return new SavedGenerations.StagedHistory(authority.relativize(staged).toString().replace('\\', '/'), hash, axis.pairToken);
+            return new SavedGenerations.StagedHistory(SavePaths.appReference(authority, staged), hash, axis.pairToken);
         } finally { if (!complete) Files.deleteIfExists(staged); }
     }
 
     void prepare(SavedGenerations.Witness city, SavedGenerations.StagedHistory history) throws IOException {
-        Ledger previous = read();
-        String oldHash = Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) ? GameFiles.fileHash(target) : null;
+        OptionalReads.read("pending native history", ledger, () -> { prepareBoundaryInputs(city, history); return true; }).orThrow();
+    }
+
+    void prepareBoundaryInputs(SavedGenerations.Witness city, SavedGenerations.StagedHistory history) throws IOException {
+        var inspected = inspected();
+        Ledger previous = inspected.value();
+        if (!inspected.available()) {
+            // Keep the unreadable ledger and its unknown sources. Make this exact
+            // replacement discoverable after a city-first crash without that ledger.
+            retainReplacement(history);
+            return;
+        }
+        String oldHash = SaveInputs.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) ? GameFiles.fileHash(target) : null;
         Binding old = selected(previous, oldHash);
         Ledger pending = new Ledger(old, history == null ? null : new Binding(city, history));
         SavedHistory.Reference continuing = verified(pending.after());
-        preserveDiscarded(previous, pending, continuing == null ? null : continuing.metadata);
+        var preservation = OptionalReads.read("pending history preservation", ledger, () -> {
+            preserveDiscarded(previous, pending, continuing == null ? null : continuing.metadata);
+            return true;
+        });
+        if (!preservation.available()) { retainReplacement(history); return; }
         store(pending);
-        discard(previous, pending);
+        OptionalReads.read("pending history cleanup", ledger, () -> { discard(previous, pending); return true; });
+    }
+
+    private void retainReplacement(SavedGenerations.StagedHistory history) throws IOException {
+        if (history != null) OptionalReads.read("current replacement history preservation", ledger, () -> {
+            Path source = path(history);
+            SaveInputs.required(SaveInputs.Role.REQUIRED_CURRENT_OUTPUT, "current replacement history proof", source, () -> {
+                if (!history.hash().equals(GameFiles.fileHash(source))) throw new IOException("The current history staging changed.");
+                return true;
+            });
+            files.preserveBackupHistory(slot, source, history.hash());
+            return true;
+        }).orThrow();
     }
 
     /** Physical city bytes alone choose which of the two bounded histories is still needed. */
     void settle(Path liveHistory) throws IOException {
+        OptionalReads.read("pending native history", ledger, () -> { settleBoundaryInputs(liveHistory); return true; });
+    }
+
+    void settleBoundaryInputs(Path liveHistory) throws IOException {
         Ledger state = read();
         if (state == null) return;
-        String hash = Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) ? GameFiles.fileHash(target) : null;
+        String hash = SaveInputs.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) ? GameFiles.fileHash(target) : null;
         Binding kept = selected(state, hash);
         SavedHistory.Reference continuing = verified(kept);
-        if (kept != null && Files.isRegularFile(liveHistory, LinkOption.NOFOLLOW_LINKS)) {
+        if (kept != null && SaveInputs.isRegularFile(liveHistory, LinkOption.NOFOLLOW_LINKS)) {
             SavedHistory.Reference live = SavedHistory.Reference.capture(liveHistory, false);
             if (matches(kept, live)) { continuing = live; kept = null; }
         }
@@ -174,12 +225,16 @@ final class PendingHistories {
     }
 
     void discardUnpublished(SavedGenerations.StagedHistory history) throws IOException {
+        OptionalReads.read("pending native history", ledger, () -> { discardUnpublishedBoundaryInputs(history); return true; });
+    }
+
+    void discardUnpublishedBoundaryInputs(SavedGenerations.StagedHistory history) throws IOException {
         if (history != null && !referenced(read(), path(history))) Files.deleteIfExists(path(history));
     }
 
     private boolean referenced(Ledger state, Path path) throws IOException {
-        return state != null && (state.before() != null && path(state.before().history()).equals(path)
-                || state.after() != null && path(state.after().history()).equals(path));
+        return state != null && (state.before() != null && SavePaths.same(path(state.before().history()), path)
+                || state.after() != null && SavePaths.same(path(state.after().history()), path));
     }
 
     private void preserveDiscarded(Ledger previous, Ledger next, SavedHistory.Metadata continuing) throws IOException {
@@ -212,7 +267,7 @@ final class PendingHistories {
         Path tmp = Files.createTempFile(folder, target.getFileName() + ".ledger-", ".tmp");
         try {
             Files.writeString(tmp, GSON.toJson(state), StandardCharsets.UTF_8);
-            try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+            try (FileChannel channel = SaveInputs.outputChannel(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
             GameFiles.moveOver(tmp, ledger);
         } finally { Files.deleteIfExists(tmp); }
     }
