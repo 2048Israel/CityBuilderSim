@@ -1,4 +1,4 @@
-# PolicyBench.java - 1,523 lines · 129 methods · 5 constants · interface
+# PolicyBench.java - 1,552 lines · 131 methods · 5 constants · interface
 
 `ham/citybuildersim/ui/PolicyBench.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -11,7 +11,7 @@
 > not change), and the window is its FrameBench's, so a Policy page is measured as the Bank's and Trade's are. Every method here
 > is one more door or one more reading of the same window; a later slice that draws another page adds its own.
 
-**Uses:** [FrameBench](FrameBench.md) (60), [PolicyScreen](PolicyScreen.md) (58), [FollowBench](FollowBench.md) (54), [Pieces](Pieces.md) (32), [PagePictures](PagePictures.md) (30), [ResearchScreen](ResearchScreen.md) (9), [Frame](Frame.md) (8), [Game](Game.md) (6), [FloorView](FloorView.md) (5), [SankeyPane](SankeyPane.md) (4), [PageDock](PageDock.md) (3), [MoneyBench](MoneyBench.md) (2), [ZoningScreen](ZoningScreen.md) (2), [Kept](Kept.md) (2), [ChartModel](ChartModel.md) (2), [LandScreen](LandScreen.md) (1), [Palette](Palette.md) (1), [Sankey](Sankey.md) (1), [KeptBench](KeptBench.md) (1)
+**Uses:** [PolicyScreen](PolicyScreen.md) (63), [FrameBench](FrameBench.md) (60), [FollowBench](FollowBench.md) (55), [Pieces](Pieces.md) (32), [PagePictures](PagePictures.md) (30), [ResearchScreen](ResearchScreen.md) (9), [Frame](Frame.md) (8), [Game](Game.md) (7), [FloorView](FloorView.md) (6), [SankeyPane](SankeyPane.md) (4), [PageDock](PageDock.md) (3), [MoneyBench](MoneyBench.md) (2), [ZoningScreen](ZoningScreen.md) (2), [Kept](Kept.md) (2), [Palette](Palette.md) (2), [ChartModel](ChartModel.md) (2), [LandScreen](LandScreen.md) (1), [Sankey](Sankey.md) (1), [KeptBench](KeptBench.md) (1)
 
 **Used by (3):** [KeptCheck](KeptCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md)
 
@@ -27,10 +27,10 @@
 | 829 | · Taxes (UX23): its dials and Who pays' rows, as the page draws them |
 | 935 | · YOUR TAXES (TXS1): a row each for the four taxes, and the three together, as the page draws them |
 | 1118 | · Wages and Credit (UX23): the lines and the sliders as the page draws them |
-| 1317 | · History, as a decision's door opens it |
-| 1341 | · Promises (UX23): the list by whom and the flow, as the page draws them |
-| 1423 | · Research (UX23): the one page as it draws it |
-| 1504 | · the pulses |
+| 1346 | · History, as a decision's door opens it |
+| 1370 | · Promises (UX23): the list by whom and the flow, as the page draws them |
+| 1452 | · Research (UX23): the one page as it draws it |
+| 1533 | · the pulses |
 
 ## Constants
 
@@ -54,7 +54,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 25 | 1499 | **type** `public final class PolicyBench` | Policy in the game's own window, for PolicyPagesCheck: each page opened by the screen's own door, a hub tile or a link pressed as a player's hand presses it, what the hub says of the city (its needs and its tiles) as ... |
+| 25 | 1528 | **type** `public final class PolicyBench` | Policy in the game's own window, for PolicyPagesCheck: each page opened by the screen's own door, a hub tile or a link pressed as a player's hand presses it, what the hub says of the city (its needs and its tiles) as ... |
 | 28 | 1 | **type** `public record NeedView(String tone, String figure, String sentence, String line, String area, String dial, ...` | One thing the hub puts to the player, as PolicyScreen.needs() says it: the screen's own record, copied out of the package. |
 | 31 | 1 | **type** `public record TileView(String area, String title, String figure, String unit, String line, String more, int...` | One area's tile, as PolicyScreen.tiles() says it. |
 | 38 | 5 | `public PolicyBench(Game g) throws Exception` |  |
@@ -191,7 +191,7 @@
 | 1067 | 30 | `public List<RowView> payerRows() throws Exception` | Who pays' rows, top to bottom: the payers, then the refunds (the rows whose chip says "refund"). |
 | 1099 | 17 | `public String iconBeside(String words) throws Exception` | The path of the icon beside these words: the first icon on the label itself (a chip's graphic) or in the nearest rows round it. |
 
-### Wages and Credit (UX23): the lines and the sliders as the page draws them (lines 1118-1316)
+### Wages and Credit (UX23): the lines and the sliders as the page draws them (lines 1118-1345)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -201,67 +201,69 @@
 | 1142 | 1 | `public static String floorCaveat()` | The floor card's caveat, as its (i) says it (PolicyScreen.FLOOR_CAVEAT). |
 | 1145 | 2 | **type** `public record FloorFigures(String floor, String floorCaption, String going, String goingCaption, String pai...` | The Wages page's floor figures as printed (PolicyScreen.FloorFigures, REV-WGB1): each names its date where the setting and next month's floor differ. |
 | 1149 | 5 | `public static FloorFigures floorFigures(Game g, double floor)` | ...in a city with the floor dial at a real floor `floor` (the floor in force: nothing staged). |
-| 1156 | 3 | `public static String wageZone(Game g, double at)` | The name of the wage line's zone a figure in today's money stands in, in a city (PolicyScreen.wageZone(): FloorView's one boundary). |
-| 1161 | 1 | **type** `public record KnobView(double at, String words, String zone)` | The Wages page's knob on its wage line: where it stands, its words, and the name of the zone it stands in (REV-WGB1). |
-| 1167 | 6 | `public static KnobView wageKnob(Game g, double floor)` | The wage line's knob in a city with the floor dial at a real floor `floor` (the floor in force: nothing staged), as the page places it (PolicyScreen.wageKnob(), wageZones()): the floor the month will strike, never the... |
-| 1175 | 1 | `public static double lineNameGap()` | The room a line keeps between two names in a row, and the most rows of names it holds (PolicyScreen.LINE_NAME_GAP, LINE_ROWS). |
-| 1176 | 1 | `public static int lineRows()` |  |
-| 1179 | 9 | `private static List<MarkView> marksOf(PolicyScreen.Line l)` | Line i's marks as laid out. |
-| 1193 | 3 | `public static List<MarkView> layLine(double min, double max, double[] at, String[] names, double width) throws Exception` | A line on its own (WGB1): marks at these values with these names, in this order, on a scale from min to max, laid out at this width in a scene of its own as the page lays a line, and its marks read back. |
-| 1198 | 3 | `public static List<MarkView> layLine(double min, double max, double[] at, String[] names, double width, double knob) throws Exc...` | ...with the knob at `knob` (NaN: none), as every line the page draws carries one (REV-WGB1: the bench laid its lines without). |
-| 1203 | 11 | `private static PolicyScreen.Line lineOf(double min, double max, double[] at, String[] names, double width, double knob)` | Such a line built, in a scene of its own, its CSS applied and laid out. |
-| 1216 | 1 | **type** `public record HoverView(double tickX, double knobX, String tip)` | Where the mouse was pointed on a line (the middle of a tick), where its knob stands, and the tooltip the mouse reaches there (null: none). |
-| 1223 | 12 | `public static HoverView hoverTick(double min, double max, double[] at, String[] names, double width, double knob, int tick) thr...` | The mouse over tick i of such a line (REV-WGB1): the tooltip of the node the scene picks at the tick's middle, or of the nearest parent carrying one up to the line. |
-| 1237 | 14 | `static Node picked(javafx.scene.Parent p, double x, double y)` | The node a parent picks at a point in its own coordinates (see hoverTick()); null when none of its children holds it. |
-| 1253 | 1 | **type** `public record ZoneView(double from, double to, String name, double left, double right)` | One zone of a line: its ends as values and as laid out (left and right edge). |
-| 1256 | 7 | **type** `public record LineView(String id, double min, double max, double width, double knob, double knobX, List<Mar...` | A line as drawn: whose it is ("floor" or the bank rule's name), its scale, its width, the knob (value and where it stands), its marks and zones, and whether its track is amber. |
-| 1258 | 4 | `public double expectX(double v)` _(in PolicyBench.LineView)_ | Where a value stands across this line's width, as the line's scale puts it. |
-| 1265 | 17 | `public List<LineView> lines() throws Exception` | Every line the page shows. |
-| 1284 | 1 | **type** `public record SliderView(double min, double max, double step, double value, String reading)` | One slider of the page: its ends, its step, where it stands and the reading beside it. |
-| 1287 | 11 | `public List<SliderView> sliders() throws Exception` | Every slider the page shows, in the order the page draws them. |
-| 1300 | 6 | `public void stageFloor(double value) throws Exception` | A dial of the page staged at a value by its key, as the floor's Ladder does it (the floor keeps its own Apply), and the page drawn. |
-| 1308 | 1 | `public boolean staged(String key) throws Exception` | Whether something is staged under the key. |
-| 1311 | 6 | `public void unstageFloor() throws Exception` | The staged floor taken out again. |
+| 1156 | 3 | `public static boolean datesDiffer(Game g, double set, double next)` | Whether the page dates a floor set at `set` against `next` in today's money, in a city (PolicyScreen.datesDiffer(): money, shares and zones). |
+| 1164 | 18 | `public static List<ZoneView> layZones(double min, double max, double[] edges, String[] names, double width) throws Exception` | A line with these zones (each from its edge to the next, the last to `max`) and names, laid out alone at `width` (REV-WGB1): each zone's edges, whether its name is drawn, its width as written and its bar's tooltip. |
+| 1184 | 3 | `public static String wageZone(Game g, double at)` | The name of the wage line's zone a figure in today's money stands in, in a city (PolicyScreen.wageZone(): FloorView's one boundary). |
+| 1189 | 1 | **type** `public record KnobView(double at, String words, String zone)` | The Wages page's knob on its wage line: where it stands, its words, and the name of the zone it stands in (REV-WGB1). |
+| 1195 | 6 | `public static KnobView wageKnob(Game g, double floor)` | The wage line's knob in a city with the floor dial at a real floor `floor` (the floor in force: nothing staged), as the page places it (PolicyScreen.wageKnob(), wageZones()): the floor the month will strike, never the... |
+| 1203 | 1 | `public static double lineNameGap()` | The room a line keeps between two names in a row, and the most rows of names it holds (PolicyScreen.LINE_NAME_GAP, LINE_ROWS). |
+| 1204 | 1 | `public static int lineRows()` |  |
+| 1207 | 9 | `private static List<MarkView> marksOf(PolicyScreen.Line l)` | Line i's marks as laid out. |
+| 1221 | 3 | `public static List<MarkView> layLine(double min, double max, double[] at, String[] names, double width) throws Exception` | A line on its own (WGB1): marks at these values with these names, in this order, on a scale from min to max, laid out at this width in a scene of its own as the page lays a line, and its marks read back. |
+| 1226 | 3 | `public static List<MarkView> layLine(double min, double max, double[] at, String[] names, double width, double knob) throws Exc...` | ...with the knob at `knob` (NaN: none), as every line the page draws carries one (REV-WGB1: the bench laid its lines without). |
+| 1231 | 11 | `private static PolicyScreen.Line lineOf(double min, double max, double[] at, String[] names, double width, double knob)` | Such a line built, in a scene of its own, its CSS applied and laid out. |
+| 1244 | 1 | **type** `public record HoverView(double tickX, double knobX, String tip)` | Where the mouse was pointed on a line (the middle of a tick), where its knob stands, and the tooltip the mouse reaches there (null: none). |
+| 1251 | 12 | `public static HoverView hoverTick(double min, double max, double[] at, String[] names, double width, double knob, int tick) thr...` | The mouse over tick i of such a line (REV-WGB1): the tooltip of the node the scene picks at the tick's middle, or of the nearest parent carrying one up to the line. |
+| 1265 | 14 | `static Node picked(javafx.scene.Parent p, double x, double y)` | The node a parent picks at a point in its own coordinates (see hoverTick()); null when none of its children holds it. |
+| 1281 | 1 | **type** `public record ZoneView(double from, double to, String name, double left, double right, boolean shown, doubl...` | One zone of a line: its ends as values and as laid out (left and right edge). |
+| 1284 | 7 | **type** `public record LineView(String id, double min, double max, double width, double knob, double knobX, List<Mar...` | A line as drawn: whose it is ("floor" or the bank rule's name), its scale, its width, the knob (value and where it stands), its marks and zones, and whether its track is amber. |
+| 1286 | 4 | `public double expectX(double v)` _(in PolicyBench.LineView)_ | Where a value stands across this line's width, as the line's scale puts it. |
+| 1293 | 18 | `public List<LineView> lines() throws Exception` | Every line the page shows. |
+| 1313 | 1 | **type** `public record SliderView(double min, double max, double step, double value, String reading)` | One slider of the page: its ends, its step, where it stands and the reading beside it. |
+| 1316 | 11 | `public List<SliderView> sliders() throws Exception` | Every slider the page shows, in the order the page draws them. |
+| 1329 | 6 | `public void stageFloor(double value) throws Exception` | A dial of the page staged at a value by its key, as the floor's Ladder does it (the floor keeps its own Apply), and the page drawn. |
+| 1337 | 1 | `public boolean staged(String key) throws Exception` | Whether something is staged under the key. |
+| 1340 | 6 | `public void unstageFloor() throws Exception` | The staged floor taken out again. |
 
-### History, as a decision's door opens it (lines 1317-1340)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1320 | 1 | `public boolean historyShowing() throws Exception` | Whether History is the screen on show. |
-| 1323 | 6 | `public int[] historyWindow() throws Exception` | The first and last month History's big chart shows. |
-| 1331 | 9 | `public void historyWindowTo(int first, int last) throws Exception` | History's big chart put to show these months, as a hand's range does, so that a door that opens it at a month has a window to move. |
-
-### Promises (UX23): the list by whom and the flow, as the page draws them (lines 1341-1422)
+### History, as a decision's door opens it (lines 1346-1369)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1344 | 1 | **type** `public record WhomView(String key, String page, String icon, int level, String figure, String says, String ...` | One row of the list by whom as the screen's pure whom() says it: the key, the sub-page, the icon, the alarm level it is coloured by, its words, its dials and its cost last month. |
-| 1347 | 7 | `public List<WhomView> whom() throws Exception` | The six rows as the screen works them out, worst first. |
-| 1356 | 10 | `public List<String> whomDrawn() throws Exception` | The keys of the rows on the page, top to bottom: the order they are drawn in. |
-| 1368 | 9 | `public List<String> rowWords(String key) throws Exception` | Every word on one row of the list, in order. |
-| 1379 | 10 | `public void pressRow(String key) throws Exception` | The row of this key pressed, as a player's hand presses it: the card is the door. |
-| 1391 | 1 | `public String promisesView() throws Exception` | The view the switch shows. |
-| 1394 | 1 | **type** `public record FlowView(List<String> nodes, List<String> boxes, java.util.Map<String, String> doors, int rib...` | What the Sankey on the page holds: the keys of its nodes, the keys of those drawn as a box, the keys of its doors and the doors. |
-| 1397 | 15 | `public FlowView flow() throws Exception` | The flow drawn on the page, or null when there is none (the switch on By whom, or a month with nothing paid). |
-| 1414 | 8 | `public void pressNode(String key) throws Exception` | A node of the flow clicked once, as the pointer would: its door opens. |
+| 1349 | 1 | `public boolean historyShowing() throws Exception` | Whether History is the screen on show. |
+| 1352 | 6 | `public int[] historyWindow() throws Exception` | The first and last month History's big chart shows. |
+| 1360 | 9 | `public void historyWindowTo(int first, int last) throws Exception` | History's big chart put to show these months, as a hand's range does, so that a door that opens it at a month has a window to move. |
 
-### Research (UX23): the one page as it draws it (lines 1423-1503)
+### Promises (UX23): the list by whom and the flow, as the page draws them (lines 1370-1451)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1426 | 1 | **type** `public record ProblemView(String code, List<String> words)` | One problem in reach as drawn: its code and every word on its row (its name, and what it touches under it). |
-| 1429 | 1 | **type** `public record LeverLine(String key, List<String> words, boolean shut)` | One lever's line as drawn: the key it is staged under, every word on it, and whether its dial is shut (disabled, greyed). |
-| 1432 | 1 | **type** `public record FieldCard(String field, String icon, List<String> words, List<ProblemView> problems, List<Lev...` | One field's card as drawn: its field, the path of its icon, every word on it, its problems and its lever lines, in order. |
-| 1435 | 1 | **type** `public record Way(String words, String door)` | The alarm's ways in as drawn: the pill's words and where it goes ("Build/Education", or "prize" for the scroll to the first prize line). |
-| 1438 | 1 | **type** `public record ResearchPageView(boolean alarm, List<Way> ways, List<FieldCard> fields, List<String> lanes)` | The page as drawn: whether the alarm is on it, its ways in, the field cards top to bottom and the timeline's lanes (the fields), top to bottom. |
-| 1441 | 20 | `public ResearchPageView researchPage() throws Exception` | The Research page on show, read from the nodes the screen marked (ResearchScreen's FIELD_OF and the others). |
-| 1462 | 17 | `private static FieldCard fieldCard(Node card, String field)` |  |
-| 1481 | 12 | `public List<String> wrappedWords() throws Exception` | The words on the page that take more than one line: a label that wraps whose height is over a line and a half of its own font's (the muted prose under a figure is one line at most). |
-| 1495 | 8 | `public String needsLink(String area) throws Exception` | What the hub's row of this area has beside it as its second way in: its words and its door ("A school" and "Build/Education"), or null where it has none. |
+| 1373 | 1 | **type** `public record WhomView(String key, String page, String icon, int level, String figure, String says, String ...` | One row of the list by whom as the screen's pure whom() says it: the key, the sub-page, the icon, the alarm level it is coloured by, its words, its dials and its cost last month. |
+| 1376 | 7 | `public List<WhomView> whom() throws Exception` | The six rows as the screen works them out, worst first. |
+| 1385 | 10 | `public List<String> whomDrawn() throws Exception` | The keys of the rows on the page, top to bottom: the order they are drawn in. |
+| 1397 | 9 | `public List<String> rowWords(String key) throws Exception` | Every word on one row of the list, in order. |
+| 1408 | 10 | `public void pressRow(String key) throws Exception` | The row of this key pressed, as a player's hand presses it: the card is the door. |
+| 1420 | 1 | `public String promisesView() throws Exception` | The view the switch shows. |
+| 1423 | 1 | **type** `public record FlowView(List<String> nodes, List<String> boxes, java.util.Map<String, String> doors, int rib...` | What the Sankey on the page holds: the keys of its nodes, the keys of those drawn as a box, the keys of its doors and the doors. |
+| 1426 | 15 | `public FlowView flow() throws Exception` | The flow drawn on the page, or null when there is none (the switch on By whom, or a month with nothing paid). |
+| 1443 | 8 | `public void pressNode(String key) throws Exception` | A node of the flow clicked once, as the pointer would: its door opens. |
 
-### the pulses (lines 1504-1523)
+### Research (UX23): the one page as it draws it (lines 1452-1532)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1506 | 17 | `private void act(Runnable r) throws Exception` |  |
+| 1455 | 1 | **type** `public record ProblemView(String code, List<String> words)` | One problem in reach as drawn: its code and every word on its row (its name, and what it touches under it). |
+| 1458 | 1 | **type** `public record LeverLine(String key, List<String> words, boolean shut)` | One lever's line as drawn: the key it is staged under, every word on it, and whether its dial is shut (disabled, greyed). |
+| 1461 | 1 | **type** `public record FieldCard(String field, String icon, List<String> words, List<ProblemView> problems, List<Lev...` | One field's card as drawn: its field, the path of its icon, every word on it, its problems and its lever lines, in order. |
+| 1464 | 1 | **type** `public record Way(String words, String door)` | The alarm's ways in as drawn: the pill's words and where it goes ("Build/Education", or "prize" for the scroll to the first prize line). |
+| 1467 | 1 | **type** `public record ResearchPageView(boolean alarm, List<Way> ways, List<FieldCard> fields, List<String> lanes)` | The page as drawn: whether the alarm is on it, its ways in, the field cards top to bottom and the timeline's lanes (the fields), top to bottom. |
+| 1470 | 20 | `public ResearchPageView researchPage() throws Exception` | The Research page on show, read from the nodes the screen marked (ResearchScreen's FIELD_OF and the others). |
+| 1491 | 17 | `private static FieldCard fieldCard(Node card, String field)` |  |
+| 1510 | 12 | `public List<String> wrappedWords() throws Exception` | The words on the page that take more than one line: a label that wraps whose height is over a line and a half of its own font's (the muted prose under a figure is one line at most). |
+| 1524 | 8 | `public String needsLink(String area) throws Exception` | What the hub's row of this area has beside it as its second way in: its words and its door ("A school" and "Build/Education"), or null where it has none. |
+
+### the pulses (lines 1533-1552)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1535 | 17 | `private void act(Runnable r) throws Exception` |  |
 

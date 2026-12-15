@@ -1,4 +1,4 @@
-# FloorView.java - 505 lines · 87 methods · 8 constants · model
+# FloorView.java - 517 lines · 89 methods · 10 constants · model
 
 `ham/citybuildersim/FloorView.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -15,7 +15,7 @@
 > A NUMBER THAT HAS NO MEANING IS NaN, NOT 0: a share of an average nobody is paid, a share of a going rate of nothing, an average pay of no workers.
 > The screen writes NaN as a dash (Formats), and a 0 would be read as a fact.
 
-**Uses:** [LabourMarket](LabourMarket.md) (15), [PolicyPreview](PolicyPreview.md) (11), [WageBand](WageBand.md) (8), [JobType](JobType.md) (5), [Formats](Formats.md) (2), [Game](Game.md) (2), [WorldMeasures](WorldMeasures.md) (2), [PopulationManager](PopulationManager.md) (1), [HouseholdAccounts](HouseholdAccounts.md) (1)
+**Uses:** [LabourMarket](LabourMarket.md) (17), [PolicyPreview](PolicyPreview.md) (11), [WageBand](WageBand.md) (8), [JobType](JobType.md) (5), [Formats](Formats.md) (2), [Game](Game.md) (2), [WorldMeasures](WorldMeasures.md) (2), [PopulationManager](PopulationManager.md) (1), [HouseholdAccounts](HouseholdAccounts.md) (1)
 
 **Used by (4):** [PolicyBench](PolicyBench.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md)
 
@@ -27,10 +27,10 @@
 | 289 | AGAINST THE AVERAGE WAGE, AND THE NATIONS |
 | 316 | WHAT A FULL-TIME FLOOR JOB PAYS FOR |
 | 337 | WHO IS NEAR IT |
-| 368 | THE TIE |
-| 379 | THE PREVIEW: THE FLOOR'S OWN MOVE |
-| 434 | PER JOB, AND THE JOINED MARKET |
-| 447 | THE WORDS |
+| 381 | THE TIE |
+| 392 | THE PREVIEW: THE FLOOR'S OWN MOVE |
+| 447 | PER JOB, AND THE JOINED MARKET |
+| 460 | THE WORDS |
 
 ## Enum constants
 
@@ -52,6 +52,8 @@
 | 42 | `FloorView.CANADA` | `"CAN"` | The world file's id for Canada, the nation the page names beside the lowest and the highest. |
 | 45 | `FloorView.NO_POSTS_WORDS` | `"no posts here"` | What a job's row says when the city has no posts of it. |
 | 64 | `FloorView.FORMAT` | `Formats.INSTANCE` |  |
+| 365 | `FloorView.PAID_LIMIT` | `"paid up to " + Math.round(LabourMarket.PINNED_TOLERANCE * 100) + "% above th...` | Whom paidTotal() counts, in words (REV-WGB1), the one limit the tile, the sentence under the knob and the line under the tiles all say. |
+| 368 | `FloorView.NEAR_LIMIT` | `"paid more than " + Math.round(LabourMarket.PINNED_TOLERANCE * 100) + "% and ...` | ...and whom nearTotal() counts (LabourMarket.isNearTheFloor()): the band past that limit. |
 
 ## Fields (state)
 
@@ -80,7 +82,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 24 | 482 | **type** `public final class FloorView` | What the Policy tab's minimum-wage page draws (WS1): the floor against the going rate and the unskilled wage, against the average wage and the world's nations, what a full-time floor job pays for, who is paid it or ne... |
+| 24 | 494 | **type** `public final class FloorView` | What the Policy tab's minimum-wage page draws (WS1): the floor against the going rate and the unskilled wage, against the average wage and the world's nations, what a full-time floor job pays for, who is paid it or ne... |
 | 48 | 1 | **type** `public enum Zone` | Where a floor sits against the going rate: it never binds, binds only while hands are plentiful, or binds always. |
 | 51 | 1 | **type** `public record Nation(String id, String name, double kaitz)` | A nation with a minimum-wage-to-average-wage figure in the world file (key "kaitz"). |
 | 54 | 1 | **type** `public record JobRow(JobType job, long posts, double filled, double wage, double targetNow, double targetSt...` | One job type's row: its posts and fill, its wage, its target at the floor in force and at the staged floor, whether the staged floor moves it. |
@@ -141,7 +143,7 @@
 | 333 | 1 | `public double left()` | What is left of the take-home after them; negative when the floor does not carry a person. |
 | 335 | 1 | `public double cover()` | The take-home over what living alone costs: PolicyPreview.floorJobCover(). |
 
-### WHO IS NEAR IT (lines 337-367)
+### WHO IS NEAR IT (lines 337-380)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -154,61 +156,63 @@
 | 354 | 1 | `public double everyoneElse()` | The posts filled that are neither paid the floor nor near it. |
 | 356 | 1 | `public double paidShare()` | The posts paid the floor over the posts filled; NaN with none filled. |
 | 362 | 1 | `public double paidUpTo()` | The most a worker paidTotal() counts is paid (REV-WGB1): the floor in force as set times 1 + PINNED_TOLERANCE, LabourMarket.isPaidTheFloor()'s rule. |
-| 364 | 1 | `public double nearShare()` | The posts paid a little over the floor, over the posts filled; NaN with none filled. |
-| 366 | 1 | `public double everyoneElseShare()` | The posts neither paid the floor nor near it, over the posts filled; NaN with none filled. |
+| 372 | 1 | `public double overGoing(double cash)` | A figure in today's money over the going rate; NaN when the going rate is not a positive number (REV-WGB1: the page compares a setting's with next month's). |
+| 375 | 1 | `public double overAverage(double cash)` | ...over the average wage; NaN with nobody employed. |
+| 377 | 1 | `public double nearShare()` | The posts paid a little over the floor, over the posts filled; NaN with none filled. |
+| 379 | 1 | `public double everyoneElseShare()` | The posts neither paid the floor nor near it, over the posts filled; NaN with none filled. |
 
-### THE TIE (lines 368-378)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 373 | 1 | `public LabourMarket.FloorTie tie()` | What the floor keeps pace with now. |
-| 375 | 1 | `public double tieShare()` | The share of the average wage the tie asks (kept, unused, under another tie). |
-| 377 | 1 | `public double enteringShare()` | The share choosing the average wage now would hold: the floor's share of it, held to the tie's range; the default share with nobody employed. |
-
-### THE PREVIEW: THE FLOOR'S OWN MOVE (lines 379-433)
+### THE TIE (lines 381-391)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 384 | 1 | `public double lifted()` | The posts filled in the jobs the staged floor moves (PolicyPreview.floorMoveAt()). |
-| 386 | 1 | `public double liftedShare()` | Those workers over the posts filled; NaN with none filled. |
-| 388 | 1 | `public double liftedPayNow()` | Their average monthly pay at the floor in force; NaN with none lifted. |
-| 390 | 1 | `public double liftedPayThen()` | Their average monthly pay at the staged floor; NaN with none lifted. |
-| 392 | 1 | `public double payrollNow()` | The city's wage bill a month at every job's target at the floor in force, the posts filled (FloorMove.billNow()). |
-| 394 | 1 | `public double payrollThen()` | ...and at every job's target at the staged floor, once wages have walked there (FloorMove.billThen()). |
-| 396 | 1 | `public double payrollMove()` | The city's wage bill a month once wages have walked to the staged floor, less what it is at the floor in force. |
-| 402 | 1 | `public double liftedNext()` | Today's group (REV-WGB1): for a raised floor the posts filled paid under it today, as the month strikes it (floorNextThen()), whatever their wages do next month; for a lowered one the posts filled paid less next month... |
-| 404 | 1 | `public double liftedNextShare()` | Those workers over the posts filled; NaN with none filled. |
-| 406 | 1 | `public double liftedPayToday()` | Their average monthly pay today; NaN with none in the group. |
-| 408 | 1 | `public double liftedPayNext()` | Their average monthly pay next month at the staged floor; NaN with none in the group. |
-| 410 | 1 | `public double payrollNextNow()` | The city's wage bill next month at the floor in force, the posts filled (FloorHold.billNow()). |
-| 412 | 1 | `public double payrollNextThen()` | ...and at the staged floor (FloorHold.billThen()). |
-| 414 | 1 | `public double liftedAnyway()` | The posts filled among those a raised floor raises to it next month whose own targets are over it: rising there anyway (FloorHold.anyway()). |
-| 416 | 1 | `public double anywayTarget()` | Their average target, the same at both floors; NaN with none. |
-| 418 | 1 | `public double floorNextNow()` | The floor in today's money next month at the floor in force, as the month strikes it (PolicyPreview.floorNextAt(): the tie to the average wage). |
-| 420 | 1 | `public double floorNextThen()` | ...and with the staged floor set today: under the tie it can differ from staged() (a share held at MAX_TIE_SHARE). |
-| 422 | 1 | `public boolean raisedNext()` | Whether the staged floor, as the month strikes it, is over the floor in force's next month (the rows read "under the new floor today"). |
-| 424 | 1 | `public double passingNext()` | The posts filled in today's group whose wages pass the raised floor next month on their own (FloorHold.passing()). |
-| 426 | 1 | `public double passingPay()` | Their average pay next month, the same at both floors; NaN with none. |
-| 428 | 1 | `public double fallingNext()` | The posts filled paid over the raised floor today whose wages fall under it next month, so it holds them at it (FloorHold.falling()). |
-| 430 | 1 | `public double fallingShare()` | Those workers over the posts filled; NaN with none filled. |
-| 432 | 1 | `public double ofFilled(double count)` | A count of people over the posts filled (REV-WGB1: each row's count with its own share, so a row reading 0 before reads 0, not the share after); NaN with none filled. |
+| 386 | 1 | `public LabourMarket.FloorTie tie()` | What the floor keeps pace with now. |
+| 388 | 1 | `public double tieShare()` | The share of the average wage the tie asks (kept, unused, under another tie). |
+| 390 | 1 | `public double enteringShare()` | The share choosing the average wage now would hold: the floor's share of it, held to the tie's range; the default share with nobody employed. |
 
-### PER JOB, AND THE JOINED MARKET (lines 434-446)
+### THE PREVIEW: THE FLOOR'S OWN MOVE (lines 392-446)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 439 | 1 | `public List<JobRow> jobs()` | Every job type's row, in JobType order. |
-| 441 | 1 | `public JobRow job(JobType job)` | One job type's row. |
-| 443 | 1 | `public boolean joined()` | Whether diploma holders fill the unskilled posts: the lowest band filled as one market with the band above it (BandFill.joinedAbove()). |
-| 445 | 1 | `public double joinedWage()` | The wage the two bands share when they are one market (the unskilled wage); NaN when they are not. |
+| 397 | 1 | `public double lifted()` | The posts filled in the jobs the staged floor moves (PolicyPreview.floorMoveAt()). |
+| 399 | 1 | `public double liftedShare()` | Those workers over the posts filled; NaN with none filled. |
+| 401 | 1 | `public double liftedPayNow()` | Their average monthly pay at the floor in force; NaN with none lifted. |
+| 403 | 1 | `public double liftedPayThen()` | Their average monthly pay at the staged floor; NaN with none lifted. |
+| 405 | 1 | `public double payrollNow()` | The city's wage bill a month at every job's target at the floor in force, the posts filled (FloorMove.billNow()). |
+| 407 | 1 | `public double payrollThen()` | ...and at every job's target at the staged floor, once wages have walked there (FloorMove.billThen()). |
+| 409 | 1 | `public double payrollMove()` | The city's wage bill a month once wages have walked to the staged floor, less what it is at the floor in force. |
+| 415 | 1 | `public double liftedNext()` | Today's group (REV-WGB1): for a raised floor the posts filled paid under it today, as the month strikes it (floorNextThen()), whatever their wages do next month; for a lowered one the posts filled paid less next month... |
+| 417 | 1 | `public double liftedNextShare()` | Those workers over the posts filled; NaN with none filled. |
+| 419 | 1 | `public double liftedPayToday()` | Their average monthly pay today; NaN with none in the group. |
+| 421 | 1 | `public double liftedPayNext()` | Their average monthly pay next month at the staged floor; NaN with none in the group. |
+| 423 | 1 | `public double payrollNextNow()` | The city's wage bill next month at the floor in force, the posts filled (FloorHold.billNow()). |
+| 425 | 1 | `public double payrollNextThen()` | ...and at the staged floor (FloorHold.billThen()). |
+| 427 | 1 | `public double liftedAnyway()` | The posts filled among those a raised floor raises to it next month whose own targets are over it: rising there anyway (FloorHold.anyway()). |
+| 429 | 1 | `public double anywayTarget()` | Their average target, the same at both floors; NaN with none. |
+| 431 | 1 | `public double floorNextNow()` | The floor in today's money next month at the floor in force, as the month strikes it (PolicyPreview.floorNextAt(): the tie to the average wage). |
+| 433 | 1 | `public double floorNextThen()` | ...and with the staged floor set today: under the tie it can differ from staged() (a share held at MAX_TIE_SHARE). |
+| 435 | 1 | `public boolean raisedNext()` | Whether the staged floor, as the month strikes it, is over the floor in force's next month (the rows read "under the new floor today"). |
+| 437 | 1 | `public double passingNext()` | The posts filled in today's group whose wages pass the raised floor next month on their own (FloorHold.passing()). |
+| 439 | 1 | `public double passingPay()` | Their average pay next month, the same at both floors; NaN with none. |
+| 441 | 1 | `public double fallingNext()` | The posts filled paid over the raised floor today whose wages fall under it next month, so it holds them at it (FloorHold.falling()). |
+| 443 | 1 | `public double fallingShare()` | Those workers over the posts filled; NaN with none filled. |
+| 445 | 1 | `public double ofFilled(double count)` | A count of people over the posts filled (REV-WGB1: each row's count with its own share, so a row reading 0 before reads 0, not the share after); NaN with none filled. |
 
-### THE WORDS (lines 447-505)
+### PER JOB, AND THE JOINED MARKET (lines 447-459)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 455 | 6 | `public String holdsWords(DoubleFunction<String> money)` | Whom paidTotal() counts, exactly (REV-WGB1): the workers paid no more than PINNED_TOLERANCE over the floor in force as set (paidUpTo()), not those paid the floor itself; or that nobody is, and what unskilled work goes... |
-| 467 | 13 | `public String anywayWords(DoubleFunction<String> money)` | What today's group under a raised floor was doing without it (WGB1, REV-WGB1), one line: those whose wages pass it next month on their own (the same pay at either floor), and those it raises whose own targets are over... |
-| 485 | 6 | `public String tieWords(DoubleFunction<String> money)` | That the tie to the average wage strikes the staged floor at another figure next month (REV-WGB1): a floor staged at the average wage holds the share at MAX_TIE_SHARE, and the month sets the floor at that share of the... |
-| 493 | 5 | `public String joinedWords(DoubleFunction<String> money)` | That diploma holders fill the unskilled posts, so both bands pay the one wage; null when the bands are not one market. |
-| 500 | 5 | `public String readsHighWords()` | Why the gauge against the average wage reads high, when it does (the floor's share of it is over the middle band's top); null otherwise. |
+| 452 | 1 | `public List<JobRow> jobs()` | Every job type's row, in JobType order. |
+| 454 | 1 | `public JobRow job(JobType job)` | One job type's row. |
+| 456 | 1 | `public boolean joined()` | Whether diploma holders fill the unskilled posts: the lowest band filled as one market with the band above it (BandFill.joinedAbove()). |
+| 458 | 1 | `public double joinedWage()` | The wage the two bands share when they are one market (the unskilled wage); NaN when they are not. |
+
+### THE WORDS (lines 460-517)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 468 | 5 | `public String holdsWords(DoubleFunction<String> money)` | Whom paidTotal() counts, exactly (REV-WGB1): the workers paid up to PINNED_TOLERANCE above the floor in force as set (PAID_LIMIT, paidUpTo()), not those paid the floor itself; or that nobody is, and what unskilled wor... |
+| 479 | 13 | `public String anywayWords(DoubleFunction<String> money)` | What today's group under a raised floor was doing without it (WGB1, REV-WGB1), one line: those whose wages pass it next month on their own (the same pay at either floor), and those it raises whose own targets are over... |
+| 497 | 6 | `public String tieWords(DoubleFunction<String> money)` | That the tie to the average wage strikes the staged floor at another figure next month (REV-WGB1): a floor staged at the average wage holds the share at MAX_TIE_SHARE, and the month sets the floor at that share of the... |
+| 505 | 5 | `public String joinedWords(DoubleFunction<String> money)` | That diploma holders fill the unskilled posts, so both bands pay the one wage; null when the bands are not one market. |
+| 512 | 5 | `public String readsHighWords()` | Why the gauge against the average wage reads high, when it does (the floor's share of it is over the middle band's top); null otherwise. |
 

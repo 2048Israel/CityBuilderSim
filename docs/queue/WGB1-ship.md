@@ -3,13 +3,15 @@
 ## changelog
 ### {next} — WGB1, Policy > Wages, the borrowing card's credit line and the taxes' together row — 2026-12-14, ready, see docs/queue/WGB1-notes.md
 The names under the wage line and Credit's bank rules never overlap. A
-name with no room goes in its tick's tooltip, which the mouse reaches
-under the dial's knob. The floor's card shows what the floor does next
+name with no room goes in its tick's or its zone's tooltip, which the
+mouse reaches under the dial's knob. The floor's card shows what the floor does next
 month, as the month itself works it out: who is paid under it today,
 their pay next month, and the payroll. Under the tie to the average
 wage it shows the floor the month will set, and the knob on the wage
 line stands there; where the setting and next month's floor differ,
-each figure says which it is. Below that it shows where wages walk to
+each figure says which it is. The count of workers at the floor names
+its limit: those paid up to 2% above the set minimum. Below that it
+shows where wages walk to
 in a year. On the borrowing cards, the credit line compares the
 yield with the same paper at the same months left with nothing asked.
 The term is no longer counted as the cost of asking. The line gives what

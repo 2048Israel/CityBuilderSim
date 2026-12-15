@@ -312,3 +312,53 @@ Checks (delta 5):
   - M21, "they are paid the floor itself" again: 2 reds.
   - M22, the line's old boundary (the going rate in the last zone): 1 red.
 - Nothing in the month changed. No ensemble.
+
+## Delta 6: REV-WGB1 delta 5 on 2c0250157, its three mended
+
+Words, labels and the line's layout; the model is unchanged.
+
+1. **One limit, the same words everywhere** (P1). `FloorView.PAID_LIMIT` is "paid up to 2% above the set minimum" and
+   `NEAR_LIMIT` is "paid more than 2% and up to 10% above the set minimum". Both are built from `PINNED_TOLERANCE` and
+   `NEAR_FLOOR`, the limits `LabourMarket.isPaidTheFloor` and `isNearTheFloor` count by. They are not compile-time
+   constants, so every reader takes them at run time.
+   - The tile's title is `PAID_LIMIT` in capitals, wrapped where the tile is narrow. Its caption is "workers, $87 a month or
+     less: 7% of the workforce".
+   - The sentence under the knob: "2,383 workers are paid up to 2% above the set minimum: $87 a month or less." Where
+     nobody is: "Nobody is paid up to 2% above the set minimum: unskilled work goes for $X."
+   - The near block: "N are paid more than 2% and up to 10% above the set minimum", then "N are paid up to 2% above the set
+     minimum. The 12% of the workforce paid just above that come next: ..."
+   - The verdict line names the same limit.
+   - The Policy overview's THE FLOOR cell always gives the unskilled wage. It said "the unskilled job is paid it" of a job
+     paid under the floor.
+2. **Dates are decided on everything printed** (P1). `PolicyScreen.datesDiffer(view, set, next)` dates the figures when
+   any of these print differently: the money, either share of the going rate (`FORMAT.pct` and `pct0`), the share of the
+   average wage, or the zone (`view.zoneAt`). `FloorView.overGoing(cash)` and `overAverage(cash)` give the shares.
+   Every caller passes the view: the figures, the knob's words, the average's ticks and the overview's tile.
+3. **A zone too narrow for its name** (P2). `Line.layoutChildren` measures each zone's name against its room. A name that
+   fits is drawn and its bar has no tooltip. A name that does not fit is hidden and goes to the zone bar's tooltip, never
+   drawn cut. `PolicyBench.ZoneView` carries `shown`, `nameWidth` and `tip`. `PolicyBench.layZones` lays out a line alone.
+
+Checks (delta 6):
+
+- PolicyPreviewCheck, green on the laptop (30 s).
+  - The two limits' words.
+  - The count's words in the twin and in the tie: "workers are paid up to 2% above the set minimum: $X a month or less".
+  - Two floors a billionth either side of the going rate, and of where the floor starts to bind, print the same money
+    and share but are dated: two zones.
+  - A pair found by search prints the same money and zone but a different share, and is dated: "$29 30% / 33% against $29
+    30% / 34%". A pair that prints the same everywhere is not dated.
+- PolicyPagesCheck, green on the laptop (338 s with PolicyPreviewCheck).
+  - The tile, its caption and the near sentence name the limits, in both cities.
+  - Every zone's name is whole or tipped, in both cities.
+  - A line 560 px wide whose last zone is 10.7% of it gives "binds when hands are short" to that zone's tooltip.
+  - The dated layout: the city of millions, the floor tied to the average wage and set at it ($171 set, $120 from next
+    month), at 1920 and 1536. In the panel, nothing cut or overlapping, every FloorFigures string on the page, the knob
+    at $120, every zone's name whole or tipped.
+- Each new check turns red under its own one-site mutation, run alone. Two runs of one harness at once share
+  `target/checks/NAME.log` and print each other's reds.
+  - M23, dates on dollars alone (`datesDiffer` money only): 2 reds in PolicyPreviewCheck, the zone pair and the share pair.
+  - M24, every zone name drawn whatever its room: 1 red in PolicyPagesCheck, the 560 px line.
+  - M25, "Nobody here is paid it" again: 1 red in PolicyPreviewCheck.
+  - M26, "paid it" in the near sentence: 2 reds in PolicyPagesCheck, one in each city.
+  - M27, the tile's title PAID THE FLOOR OR LESS again: 2 reds in PolicyPagesCheck, one in each city.
+- Nothing in the month changed. No ensemble.
