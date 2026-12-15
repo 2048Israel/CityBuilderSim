@@ -1709,11 +1709,14 @@ final class PolicyScreen {
         FloorView view = FloorView.of(ui.game, floor);
         int pinned = pinnedBands();
         FloorView.Zone zone = view.floorZone();
+        // REV-WGB1: where the floor as set and the floor the month strikes from it print differently, the zone is next month's and says so.
+        boolean dated = datesDiffer(view.floor(), view.heldNow());
+        if (dated) zone = view.heldNowZone();
         String binds = zone == null ? "" : switch (zone) {
             case NEVER -> " · never binds here";
             case GLUT -> " · binds only in a glut";
             case ALWAYS -> " · binds even when hands are short";
-        };
+        } + (dated ? FROM_NEXT_MONTH + " at " + moneyFull(view.heldNow()) : "");
         List<Segment> zones = List.of(
                 new Segment(FloorView.NEVER_UNDER, Palette.CONTROL, false, null, null, ZONE_NEVER_WORDS, null),
                 new Segment(FloorView.ALWAYS_OVER - FloorView.NEVER_UNDER, Palette.HOVER, false, null, null, ZONE_GLUT_WORDS, null),
@@ -1723,7 +1726,7 @@ final class PolicyScreen {
                 "The floor: " + moneyFull(view.floor()) + " a month, " + pct0(view.floorOverGoing()) + " of the going rate"));
         ticks.add(new Tick(FloorView.NEVER_UNDER, Palette.TEXT_MUTED, 1, null, ZONE_NEVER_WORDS));
         ticks.add(new Tick(FloorView.ALWAYS_OVER, Palette.TEXT_MUTED, 1, null, ZONE_ALWAYS_WORDS));
-        return new Tile(WAGES, Icons.STAFF, WAGES, moneyFull(floor), "the floor, a month",
+        return new Tile(WAGES, Icons.STAFF, WAGES, moneyFull(floor), dated ? "the floor as set, a month" : "the floor, a month",
                 pct0(view.floorOverGoing()) + " of what unskilled work goes for, " + moneyFull(view.goingRate()) + binds,
                 pinned == 0 ? "no band is pinned to the floor" : pinned + (pinned == 1 ? " band is" : " bands are") + " pinned to it",
                 // The three ends are the shortest words that name their zone: at the panel's width a half-column tile holds about 37 letters of them, and the zones' own words are on the track's tooltips.
@@ -3723,10 +3726,11 @@ final class PolicyScreen {
             + "clearing on price alone and the minimum wage is not currently binding "
             + "on anybody.";
 
-    /** ...no band pinned, but some are paid the floor itself: how many, and that none is short of work at it. */
+    /** ...no band pinned, but some are paid the floor (workersPaidTheFloor(): at most PINNED_TOLERANCE over it): how many, and that none is short of work at it. */
     static String paidTheFloorWords(double workers) {
         long n = Math.round(workers);
-        return people(workers) + (n == 1 ? " worker is" : " workers are") + " paid the floor itself, and no skill level "
+        return people(workers) + (n == 1 ? " worker is" : " workers are") + " paid the floor or at most "
+                + Math.round(LabourMarket.PINNED_TOLERANCE * 100) + "% over it, and no skill level "
                 + "is short of work at it: the minimum wage is lifting their pay, and the labour market is still "
                 + "clearing on price.";
     }
@@ -4106,17 +4110,12 @@ final class PolicyScreen {
 
     /** WHO THE FLOOR REACHES FIRST: the floor, its share of the going rate and who is paid it, then who sits within NEAR_FLOOR above it (FloorView's). */
     VBox reachHead(LabourMarket market, FloorView view) {
-        String zone = switch (view.floorZone()) {
-            case NEVER -> LINE_NEVER;
-            case GLUT -> LINE_GLUT;
-            case ALWAYS -> LINE_ALWAYS;
-        };
+        FloorFigures f = floorFigures(view, false, market.getMinimumWage());
         boolean nobody = Math.round(view.paidTotal()) < 1;
         HBox tiles = statRow(
-                Kept.scope("floor", () -> stat("THE FLOOR", moneyFull(view.floor()), Palette.TEXT_HEAD, "a month · " + moneyFull(market.getMinimumWage()) + " at founding prices")),
-                Kept.scope("going", () -> stat("OF THE GOING RATE", FORMAT.pct(view.floorOverGoing()), Palette.TEXT_HEAD, zone)),
-                Kept.scope("paid", () -> stat("PAID THE FLOOR", people(view.paidTotal()), nobody ? Palette.TEXT_MUTED : Palette.WARN,
-                        nobody ? "nobody: unskilled work goes for " + moneyFull(view.unskilledWage()) : "workers, " + FORMAT.pct(view.paidShare()) + " of the workforce")));
+                Kept.scope("floor", () -> stat("THE FLOOR", f.floor(), Palette.TEXT_HEAD, f.floorCaption())),
+                Kept.scope("going", () -> stat("OF THE GOING RATE", f.going(), Palette.TEXT_HEAD, f.goingCaption())),
+                Kept.scope("paid", () -> stat(PAID_TITLE, people(view.paidTotal()), nobody ? Palette.TEXT_MUTED : Palette.WARN, f.paidCaption())));
         Label big = figure(people(view.nearTotal()), Palette.SIZE_LEAD, Palette.WARN);
         Label what = words("are paid within " + pct0(LabourMarket.NEAR_FLOOR) + " above the floor", Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
         HBox said = Kept.row(Palette.GAP, big, what);
@@ -4154,7 +4153,7 @@ final class PolicyScreen {
         double knob = wageKnob(view, moved);
         Line line = Kept.of(Line.class, Line::new);
         line.getProperties().put("line", "floor");
-        line.set(0, top, wageZones(view, top), marks, knob, wageKnobWords(knob), false, Double.NaN);
+        line.set(0, top, wageZones(view, top), marks, knob, wageKnobWords(view, moved), false, Double.NaN);
         return line;
     }
 
@@ -4167,9 +4166,10 @@ final class PolicyScreen {
         return moved ? view.held() : view.heldNow();
     }
 
-    /** The knob's words on the wage line. */
-    static String wageKnobWords(double knob) {
-        return "the floor " + moneyFull(knob);
+    /** The knob's words on the wage line: its floor, dated "from next month" where the setting prints otherwise (REV-WGB1). */
+    static String wageKnobWords(FloorView view, boolean moved) {
+        double knob = wageKnob(view, moved), setting = moved ? view.staged() : view.floor();
+        return "the floor " + moneyFull(knob) + (datesDiffer(setting, knob) ? FROM_NEXT_MONTH : "");
     }
 
     /** The wage line's three zones, the model's thresholds on the going rate (never binds, binds in a glut, binds when hands are short), the last to `top`. */
@@ -4179,14 +4179,63 @@ final class PolicyScreen {
                 new Line.Zone(always, top, Palette.WARN + "33", LINE_ALWAYS));
     }
 
-    /** The name of the zone `at` stands in: the zone whose span holds it, the first under its start, the last past its end; "" with no zones. */
-    static String zoneOf(List<Line.Zone> zones, double at) {
-        if (zones.isEmpty()) return "";
-        if (at < zones.get(0).from()) return zones.get(0).name();
-        for (Line.Zone z : zones) {
-            if (at < z.to()) return z.name();
-        }
-        return zones.get(zones.size() - 1).name();
+    /** The name of the wage line's zone a figure in today's money stands in: FloorView's one boundary (zoneAt(); a floor at the going rate binds in a glut). */
+    static String wageZone(FloorView view, double at) {
+        return zoneName(view.zoneAt(at));
+    }
+
+    /** A zone's name on the wage line and the reach head; "" for none. */
+    static String zoneName(FloorView.Zone zone) {
+        if (zone == null) return "";
+        return switch (zone) {
+            case NEVER -> LINE_NEVER;
+            case GLUT -> LINE_GLUT;
+            case ALWAYS -> LINE_ALWAYS;
+        };
+    }
+
+    /* ----- the floor's figures and their dates (WGB1, REV-WGB1) ----- */
+
+    /** A date on a floor figure: the setting, and the floor the month strikes from it. */
+    static final String SET = " set", FROM_NEXT_MONTH = " from next month";
+
+    /** The title over the count of the workers paid the floor as set or less (REV-WGB1: it said PAID THE FLOOR, and counts those paid under it). */
+    static final String PAID_TITLE = "PAID THE FLOOR OR LESS";
+
+    /**
+     * Whether a floor as set and the floor the month strikes from it print differently (REV-WGB1): under the tie to the average wage, after Apply and
+     * before the month strikes it, or a dial past 70% of the average. Then each figure names its date.
+     */
+    static boolean datesDiffer(double set, double next) {
+        return !moneyFull(set).equals(moneyFull(next));
+    }
+
+    /**
+     * The Wages page's floor figures as it prints them (REV-WGB1), each naming its date where the floor in force as set and the floor the month strikes
+     * from it print differently: a $40 floor applied on a $40 average under the tie reads "$40 set" beside "$28 from next month". THE FLOOR, OF THE GOING
+     * RATE and the count's tile (figure, caption), the head of AGAINST THE AVERAGE WAGE, the dial card's head, the knob's words and, under the tie, the
+     * line on what the dial moves. Pure: PolicyBench.floorFigures() reads them.
+     */
+    record FloorFigures(String floor, String floorCaption, String going, String goingCaption, String paidCaption, String averageHead, String dialHead,
+            String knob, String moves) { }
+
+    /** ...for a view, whether a floor is staged, and the floor in force at founding prices (THE FLOOR's caption when no date is needed). */
+    static FloorFigures floorFigures(FloorView view, boolean moved, double foundingFloor) {
+        boolean dated = datesDiffer(view.floor(), view.heldNow());
+        String set = dated ? SET : "";
+        String floorCaption = "a month · " + (dated ? moneyFull(view.heldNow()) + FROM_NEXT_MONTH : moneyFull(foundingFloor) + " at founding prices");
+        String goingCaption = dated ? FORMAT.pct(view.heldNowOverGoing()) + FROM_NEXT_MONTH + ": " + zoneName(view.heldNowZone()) : zoneName(view.floorZone());
+        String paidCaption = Math.round(view.paidTotal()) < 1 ? "nobody: unskilled work goes for " + moneyFull(view.unskilledWage())
+                : "workers paid " + moneyFull(view.paidUpTo()) + " or less, " + FORMAT.pct(view.paidShare()) + " of the workforce";
+        String averageHead = "AGAINST THE AVERAGE WAGE · " + FORMAT.pct(view.floorOverAverage())
+                + (dated ? SET + " · " + FORMAT.pct(view.heldNowOverAverage()) + FROM_NEXT_MONTH : "");
+        String dialHead = moneyFull(view.floor()) + " a month" + (dated ? SET + " · " + moneyFull(view.heldNow()) + FROM_NEXT_MONTH : "");
+        String moves = datesDiffer(view.staged(), view.held())
+                ? "The dial moves the share: set at " + moneyFull(view.staged()) + ", the floor is " + moneyFull(view.held()) + FROM_NEXT_MONTH + ", "
+                        + FORMAT.pct(view.stagedOverAverage()) + " of the average wage."
+                : "The dial moves the share: at " + moneyFull(view.held()) + " the floor is " + FORMAT.pct(view.stagedOverAverage()) + " of the average wage.";
+        return new FloorFigures(moneyFull(view.floor()) + set, floorCaption, FORMAT.pct(view.floorOverGoing()) + set, goingCaption, paidCaption, averageHead,
+                dialHead, wageKnobWords(view, moved), moves);
     }
 
     /** A sentence's first letter in capitals. */
@@ -4239,10 +4288,13 @@ final class PolicyScreen {
             parts.add(Segment.of(top, Palette.CONTROL));
         }
         List<Tick> ticks = new ArrayList<>();
-        ticks.add(new Tick(view.floorOverAverage(), Palette.TEXT_HEAD, 3, FORMAT.pct(view.floorOverAverage()),
-                "The floor: " + moneyFull(view.floor()) + " a month, " + FORMAT.pct(view.floorOverAverage()) + " of the average wage, " + moneyFull(view.averageWage())));
+        boolean dated = datesDiffer(view.floor(), view.heldNow()), stagedDated = datesDiffer(view.staged(), view.held());
+        ticks.add(new Tick(view.floorOverAverage(), Palette.TEXT_HEAD, 3, FORMAT.pct(view.floorOverAverage()) + (dated ? SET : ""),
+                "The floor" + (dated ? " as set" : "") + ": " + moneyFull(view.floor()) + " a month, " + FORMAT.pct(view.floorOverAverage()) + " of the average wage, "
+                        + moneyFull(view.averageWage()) + (dated ? "; " + moneyFull(view.heldNow()) + FROM_NEXT_MONTH : "")));
         if (moved) ticks.add(new Tick(view.stagedOverAverage(), Palette.ACCENT, 3, FORMAT.pct(view.stagedOverAverage()),
-                "The floor as staged: " + moneyFull(view.held()) + " a month, " + FORMAT.pct(view.stagedOverAverage()) + " of the average wage"));
+                "The floor as staged: " + (stagedDated ? moneyFull(view.staged()) + SET + ", " + moneyFull(view.held()) + FROM_NEXT_MONTH : moneyFull(view.held()))
+                        + " a month, " + FORMAT.pct(view.stagedOverAverage()) + " of the average wage"));
         Set<String> shown = new HashSet<>();
         // The marked nations are named in the caption too, lowest first, so a name apartNames() cuts where it meets the floor's is never lost.
         List<String> marked = new ArrayList<>();
@@ -4255,7 +4307,7 @@ final class PolicyScreen {
             ticks.add(new Tick(n.kaitz(), Palette.TEXT_MUTED, 1, n.name() + " " + pct0(n.kaitz()),
                     n.name() + ": a minimum wage of " + pct0(n.kaitz()) + " of its average wage"));
         }
-        VBox c = card(cardHead(Icons.POPULATION, Palette.PEOPLE, "AGAINST THE AVERAGE WAGE · " + FORMAT.pct(view.floorOverAverage()), AVERAGE_INFO, null),
+        VBox c = card(cardHead(Icons.POPULATION, Palette.PEOPLE, floorFigures(view, moved, 0).averageHead(), AVERAGE_INFO, null),
                 segmentBar(parts, top, apartNames(ticks, top), 0, 10));
         if (low != null) {
             c.getChildren().add(Kept.scope("striped", () -> muted("Striped: " + view.nationsInBand() + " of the " + view.nations().size()
@@ -4415,11 +4467,10 @@ final class PolicyScreen {
         extras.add(Kept.scope("line", () -> wageLine(view, moved)));
         extras.add(Kept.scope("holds", () -> words(view.holdsWords(Money::moneyFull), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)));
         if (view.tie() == LabourMarket.FloorTie.AVERAGE_WAGE) {
-            extras.add(Kept.scope("moves", () -> muted("The dial moves the share: at " + moneyFull(view.held()) + " the floor is "
-                    + FORMAT.pct(view.stagedOverAverage()) + " of the average wage.")));
+            extras.add(Kept.scope("moves", () -> muted(floorFigures(view, moved, floor).moves())));
         }
         return dialCard(new DialCard(Icons.STAFF, Palette.MONEY, "THE MINIMUM WAGE", info,
-                moneyFull(market.cashMinimumWage()) + " a month", sentence(floorTieWords(market)) + ".",
+                floorFigures(view, moved, floor).dialHead(), sentence(floorTieWords(market)) + ".",
                 extras, ladder, want, floorEffects(), FLOOR_CAVEAT_SHORT, FLOOR_CAVEAT,
                 applyFoot("floor", "Set the floor to " + moneyFull(market.cashAt(want)), () -> ui.game.setMinimumWage(want))),
                 PANEL_DIAL, true);

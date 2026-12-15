@@ -1399,8 +1399,9 @@ public class PolicyPagesCheck {
         List<String> words = b.words();
 
         // (1) Who the floor reaches first: FloorView's figures.
-        check(city + ": THE FLOOR, OF THE GOING RATE and PAID THE FLOOR are FloorView's", words.contains("THE FLOOR") && words.contains(Money.moneyFull(view.floor()))
-                && words.contains("OF THE GOING RATE") && words.contains(Formats.INSTANCE.pct(view.floorOverGoing())) && words.contains("PAID THE FLOOR") && words.contains(Money.people(view.paidTotal())),
+        check(city + ": THE FLOOR, OF THE GOING RATE and PAID THE FLOOR OR LESS (REV-WGB1: it counts those paid under the floor too) are FloorView's",
+                words.contains("THE FLOOR") && words.contains(Money.moneyFull(view.floor()))
+                && words.contains("OF THE GOING RATE") && words.contains(Formats.INSTANCE.pct(view.floorOverGoing())) && words.contains("PAID THE FLOOR OR LESS") && words.contains(Money.people(view.paidTotal())),
                 Money.moneyFull(view.floor()) + " " + Formats.INSTANCE.pct(view.floorOverGoing()));
         check(city + ": who sits within " + Money.pct2(LabourMarket.NEAR_FLOOR) + " above the floor is FloorView.nearTotal() (" + Money.people(view.nearTotal()) + ") and nearShare() (" + Formats.INSTANCE.pct(view.nearShare()) + ")",
                 words.contains(Money.people(view.nearTotal())) && words.stream().anyMatch(w -> w.contains(Formats.INSTANCE.pct(view.nearShare()) + " of the workforce sits within")),

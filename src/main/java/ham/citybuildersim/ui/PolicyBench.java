@@ -1141,6 +1141,22 @@ public final class PolicyBench {
     /** The floor card's caveat, as its (i) says it (PolicyScreen.FLOOR_CAVEAT). */
     public static String floorCaveat() { return PolicyScreen.FLOOR_CAVEAT; }
 
+    /** The Wages page's floor figures as printed (PolicyScreen.FloorFigures, REV-WGB1): each names its date where the setting and next month's floor differ. */
+    public record FloorFigures(String floor, String floorCaption, String going, String goingCaption, String paidCaption, String averageHead, String dialHead,
+            String knob, String moves) { }
+
+    /** ...in a city with the floor dial at a real floor `floor` (the floor in force: nothing staged). Pure: no JavaFX. */
+    public static FloorFigures floorFigures(Game g, double floor) {
+        FloorView view = FloorView.of(g, floor);
+        PolicyScreen.FloorFigures f = PolicyScreen.floorFigures(view, floor != g.getLabourMarket().getMinimumWage(), g.getLabourMarket().getMinimumWage());
+        return new FloorFigures(f.floor(), f.floorCaption(), f.going(), f.goingCaption(), f.paidCaption(), f.averageHead(), f.dialHead(), f.knob(), f.moves());
+    }
+
+    /** The name of the wage line's zone a figure in today's money stands in, in a city (PolicyScreen.wageZone(): FloorView's one boundary). */
+    public static String wageZone(Game g, double at) {
+        return PolicyScreen.wageZone(FloorView.of(g, g.getLabourMarket().getMinimumWage()), at);
+    }
+
     /** The Wages page's knob on its wage line: where it stands, its words, and the name of the zone it stands in (REV-WGB1). */
     public record KnobView(double at, String words, String zone) { }
 
@@ -1151,7 +1167,8 @@ public final class PolicyBench {
     public static KnobView wageKnob(Game g, double floor) {
         FloorView view = FloorView.of(g, floor);
         double at = PolicyScreen.wageKnob(view, floor != g.getLabourMarket().getMinimumWage());
-        return new KnobView(at, PolicyScreen.wageKnobWords(at), PolicyScreen.zoneOf(PolicyScreen.wageZones(view, Double.POSITIVE_INFINITY), at));
+        boolean moved = floor != g.getLabourMarket().getMinimumWage();
+        return new KnobView(at, PolicyScreen.wageKnobWords(view, moved), PolicyScreen.wageZone(view, at));
     }
 
     /** The room a line keeps between two names in a row, and the most rows of names it holds (PolicyScreen.LINE_NAME_GAP, LINE_ROWS). */

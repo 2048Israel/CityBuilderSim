@@ -72,7 +72,7 @@ public final class FloorView {
     private final double floorOverGoing, stagedOverGoing, unskilledOverGoing;
 
     // Against the average wage, the nations.
-    private final double averageWage, floorOverAverage, stagedOverAverage, lowBandsShare;
+    private final double averageWage, floorOverAverage, stagedOverAverage, heldNowOverAverage, lowBandsShare;
     private final List<Nation> nations;
     private final Nation lowestNation, highestNation, canada, bandLow, bandHigh;
     private final int nationsInBand;
@@ -146,6 +146,7 @@ public final class FloorView {
         boolean employed = averageWage > 0 && Double.isFinite(averageWage);
         floorOverAverage = employed ? floor / averageWage : Double.NaN;
         stagedOverAverage = employed ? held / averageWage : Double.NaN;
+        heldNowOverAverage = employed ? heldNow / averageWage : Double.NaN;
 
         // The nations: every one with a finite ratio, lowest first.
         List<Nation> found = new ArrayList<>();
@@ -273,6 +274,18 @@ public final class FloorView {
     /** The zone the floor the staged dial holds falls in. */
     public Zone stagedZone() { return zoneOf(stagedOverGoing); }
 
+    /** The floor the month strikes from the floor in force (heldNow()) over the going rate, and its zone (REV-WGB1: under the tie, after Apply, not the setting's). */
+    public double heldNowOverGoing() { return over(heldNow, goingRate); }
+
+    /** ...its zone. */
+    public Zone heldNowZone() { return zoneOf(heldNowOverGoing()); }
+
+    /** ...over the average wage; NaN with nobody employed. */
+    public double heldNowOverAverage() { return heldNowOverAverage; }
+
+    /** The zone a figure in today's money stands in, by its share of the going rate (zoneOf(): the one boundary, equality in the glut). */
+    public Zone zoneAt(double cash) { return zoneOf(over(cash, goingRate)); }
+
     /* =====================================================================
        AGAINST THE AVERAGE WAGE, AND THE NATIONS
        ===================================================================== */
@@ -341,6 +354,12 @@ public final class FloorView {
     public double everyoneElse() { return everyoneElse; }
     /** The posts paid the floor over the posts filled; NaN with none filled. */
     public double paidShare() { return over(paidTotal, postsFilled); }
+
+    /**
+     * The most a worker paidTotal() counts is paid (REV-WGB1): the floor in force as set times 1 + PINNED_TOLERANCE, LabourMarket.isPaidTheFloor()'s rule.
+     * Anyone paid less is counted too, so after Apply, before the month strikes the floor, a worker paid under the setting is among them.
+     */
+    public double paidUpTo() { return floor * (1 + LabourMarket.PINNED_TOLERANCE); }
     /** The posts paid a little over the floor, over the posts filled; NaN with none filled. */
     public double nearShare() { return over(nearTotal, postsFilled); }
     /** The posts neither paid the floor nor near it, over the posts filled; NaN with none filled. */
@@ -429,10 +448,14 @@ public final class FloorView {
        THE WORDS
        ===================================================================== */
 
-    /** Who the floor holds: how many workers are paid it, or that nobody is and what unskilled work goes for. `money` is the screen's money writer. */
+    /**
+     * Whom paidTotal() counts, exactly (REV-WGB1): the workers paid no more than PINNED_TOLERANCE over the floor in force as set (paidUpTo()), not those paid
+     * the floor itself; or that nobody is, and what unskilled work goes for. `money` is the screen's money writer.
+     */
     public String holdsWords(DoubleFunction<String> money) {
         long n = Math.round(paidTotal);
-        if (n >= 1) return "Holds " + FORMAT.count(n) + " " + (n == 1 ? "worker" : "workers") + ": they are paid the floor itself.";
+        if (n >= 1) return FORMAT.count(n) + " " + (n == 1 ? "worker is" : "workers are") + " paid " + money.apply(paidUpTo()) + " or less, "
+                + Math.round(LabourMarket.PINNED_TOLERANCE * 100) + "% over the floor as set.";
         return "Nobody here is paid it: unskilled work goes for " + money.apply(unskilledWage) + ".";
     }
 
