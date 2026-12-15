@@ -423,15 +423,12 @@ public final class SpreadPlanner {
         String money(double earns, double cost);
 
         /**
-         * ...for an order of one `t` (BA1, 2026-11-02): the gate also strikes the interest on the
-         * wait for it, which depends on the building ordered (the points it owes the builders).
-         * A frame that knows no wait (a check's own) answers money(earns, cost), as it did.
+         * The money gate's refusal of an order of one `t`, in a form the investor can keep.
+         * The game includes interest on the wait for the building (BA1, 2026-11-02).
+         * A frame that knows no wait answers money(earns, cost).
          */
-        default String money(BuildingsTemplate t, double earns, double cost) { return money(earns, cost); }
-
-        /** A refusal the investor can keep and read back in the city's current unit. */
         default MoneyText moneyText(BuildingsTemplate t, double earns, double cost) {
-            String refusal = money(t, earns, cost);
+            String refusal = money(earns, cost);
             return refusal == null ? null : MoneyText.text(refusal);
         }
     }
@@ -630,10 +627,7 @@ public final class SpreadPlanner {
                 return s.passes() ? null : s.why(t.getName());
             }
             @Override public String money(double earns, double cost) {
-                return money(null, earns, cost);
-            }
-            @Override public String money(BuildingsTemplate t, double earns, double cost) {
-                MoneyText refusal = moneyText(t, earns, cost);
+                MoneyText refusal = moneyText(null, earns, cost);
                 return refusal == null ? null : refusal.render();
             }
             // ...with the wait for the building in the interest (BA1, 2026-11-02; passesMoney()).

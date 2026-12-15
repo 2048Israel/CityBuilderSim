@@ -453,8 +453,7 @@ public final class Forestry extends ExtractionSector {
         }
         if (best == null) {
             if (moneyHold != null) {
-                return BusinessInvestment.Decision.no(sector, ProcessingSector.a(moneyHold.getName()) + " "
-                        + planner().city(this, plans, game).money(moneyHold, moneyEarns, moneyCost));
+                return BusinessInvestment.Decision.no(sector, moneyRefusal(plans, game, moneyHold, moneyEarns, moneyCost));
             }
             if (staffingHold != null) return BusinessInvestment.Decision.unstaffed(sector, staffingHold, staffingHold.why());
             if (forestHold != null) return BusinessInvestment.Decision.no(sector, eWords(cuttable, committed, forestHoldUnit));
