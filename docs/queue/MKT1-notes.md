@@ -221,6 +221,14 @@ The city saves the latest monthly investment report. Small prices
 keep their significant digits after reform. The fuel duty has
 100 steps across its range in the current unit.
 
+The smallest fund and currency exchange steps change with the
+money. On a bond buyback, a quarter or a half keeps the exact
+fraction of the face available. Buying half leaves half the
+principal outstanding and halves its remaining coupon payments.
+A new currency keeps the price index. Once the cumulative unit
+reaches a trillion founding units, the bank offers no further
+reform.
+
 ## REV-MKT1 review 1 on dbe43ba96
 
 **The next payroll settlement.** The same scratch probe on unmodified
@@ -911,3 +919,182 @@ were to AuctionCheck and MaterialsCheck, generated maps and notes.
 The fast build on 26a7f6611 left a clean tree with 0 firm and
 262 soft Stale findings. The pick against 5e9310975 is ALL 324.
 The 80 runs alone after review, then the whole-suite dry.
+
+## REV-MKT1 review 7 on efef519a5
+
+### How large a reform can happen
+
+★ Treat the maximum as reachable. The 4,000-month builder never
+presses Issue, so that run's unit stays at one. At month 1300
+the previous Windows LongPlaytest already showed px 30.34.
+The 4,000-month nightly ended at month 4005 with px 25078.01
+(%USERPROFILE%/.cbs-nightly.log, 15 December). The unlock price
+index is 10. PriceIndex.redenominate divides the money behind the
+index and leaves the index itself alone. A player can confirm four
+1,000-to-1 reforms in that same eligible month. That takes the
+unit through 10^3, 10^6 and 10^9 to Denomination.MAX_UNIT, 10^12.
+The central bank card now gives the cap as the reason it stops.
+
+### What failed before the changes
+
+The new ReformPayments cases with the efef519a5 model
+(target/mkt/d8/payments/before.log) lost the small rollover,
+retired a whole bond for the price of half and allowed an
+unfunded fitting and a construction shortfall. The unpaid fitting
+also prevented the later funded order. The FX run with the old
+controls and figures (target/mkt/d8/d8-ui-red2) offered +1.0M
+and +1,000 kr, showed Pay in 272 kr against 272.20 moved, put
+0 and 1 into the buyback box and lost both the 0.40 kr gap and
+the Logging Camp's 0.363 kr monthly earnings. On review of the
+fixture I had the camp sell sawlogs alone to isolate that return
+and had the check read the exchange's own chips and actual cash.
+
+### What moves
+
+★ Keep the original arithmetic margins in founding units wherever
+the model needs an absolute term. A relative test alone decides
+whether the last face has gone. A positive invoice against an
+empty till must be funded however small it is. The issue floor,
+rollover cutoff, fallback issue lot and solver's progress test use
+the denomination of the proceeds. Foreign principal keeps its
+own units. At 100 to 1 the 20,000 maturity rolls. At 10^12 buying
+half the settled face leaves half the principal, the same payment
+dates and half the next coupon. At 10^9 the fitting and construction
+cases refuse the unfunded order and book the funded one.
+
+★ Keep the nominal arithmetic floors separate from the prices
+restruck each month. The treasury, banks, fund, corporate bond
+book, exchange, home market, contractors, education, credit,
+households, automatic works and CPI use scaled floors or a
+relative comparison. Share counts, physical quantities, normalized
+loan pools, rates and the services price relative do not divide.
+The last serial payment subtracts the entire balance. Zero there
+is exact. A real corporate bond trade in FundLedgerCheck sells
+half the face at a unit of 10^12 and keeps half its basis. The basket
+check uses paid food, rent and tuition from the 60-month fixture,
+rebases at 10^12, reloads scratch slot 10 and doubles the prices.
+Both the index and the fee relative double.
+
+Load restores the denomination before the prices and home lots.
+These cutoffs are derived and need no new save keys. The first
+SaveFileCheck run caught an unseeded copy in estate custody in
+all four reformed fixtures. Both restores of that ledger and the
+treasury's own restore now seed the cutoff beside the read. The
+field comparison and every conservation check stand unchanged.
+
+### What the player sees
+
+★ MoneyText owns the precision for both saved amounts and live
+figures. Formats and ui/Money delegate. Whole totals can stay
+whole. A fractional total under 10,000 gets the same precision
+as a price, down to three significant digits below one. Single
+orders keep individual prices through the button, caption and
+funding page. Larger aggregates still use compact units. Rounded
+columns keep their common heading and mark signed amounts below
+their first digit. Only exact zero gets a dash on statements.
+The window binds its live denomination beside the currency sign
+so an optional detail folds at the same founding amount. The
+trade route tip reads the published floor when opened. The bridge
+comparison quotes the US-dollar calibration in its source money.
+The trace writer retains its historical spelling separately.
+
+★ Ladder accepts a grid in founding money with a Denomination,
+or a dimensionless grid. The step-only controls use the same
+grids. MagnitudeSteps distinguishes counts, live paper lots and
+local money. The latter scales both steps before capping them
+at the amount in reach. Research rounds in founding units.
+Buyback presets use plain editable decimals that round-trip the
+model figure. The cash chip also checks the cost of the slices.
+
+The buttons now select 1,000 kr of the available 2,000 kr and
+1 kr at the exchange. The pay-in button says 272.20 kr, which
+moves to the fund and appears in History. On checking that run I
+found the console still printed 0k kr. The log now also records
+272.20 kr. Detailed debt quotes keep the full grouped figure.
+The globe hover gives the local rate at the same precision as
+Trade. The sector ribbon uses the same total as the ledger.
+Diagnostic tables and the historical CSV spelling are separate
+from the pages.
+
+### What the guards cover
+
+StepsCheck inspects the constructors and factories and exercises
+arbitrary grids with a nondecimal factor as well as the maximum
+unit. MoneyWordsCheck runs MoneyRules over the Java syntax trees
+of the UI and model. It rejects raw local signs and number writers,
+rounded money presets, dimensionless money grids, unconverted
+founding steps and floors and absolute cash comparisons. Only the
+existing date and volume controls build sliders outside Ladder.
+Sixteen isolated bad examples include both former comparisons
+using a billionth times the larger of one and the amount. Positive
+examples cover permitted typed grids, foreign money, rates,
+physical goods and relative comparisons.
+
+This is a syntax check. It can recognize the calls, expressions and
+names it sees. It cannot infer units through arbitrary aliases or
+prove that a variable is the one actually paid. The real orders,
+statements and settlements check that part. The source check
+caught a dollar zero on Policy and a fixed discount cutoff on a
+debt quote. The separate saved-string guard still cannot detect
+bare figures, other currency marks or a screen's own cached text.
+This batch leaves cancelling in-flight edits to CUR1.
+
+### Review of the merges
+
+FWR1 landed at a7c63d5d0. Keep its diluted partial warrant
+redemption and use a scaled tolerance. The preferred offer can
+say why an offering has no warrants. Both that offer and the
+repair notice keep numbers. The latter renders in the loaded
+city's currency even before the window switches over.
+
+WGB1 landed at da2501283. Keep the floor's hold and dates in
+the preview, the typed wage grid and the recorded numeric wage
+in History. PolicyPagesCheck found the widely spaced example
+wrapped at 480 px. It passed the screenshot's dollar wages to
+a formatter in thousands. The test now draws 20 and 22 dollars
+as 0.020 and 0.022 model thousands and scales the entire axis
+accordingly. Both widths, the gap, the one-row requirement and
+all 120 permutations stand. The hover, crowded example and
+screenshot checks passed.
+
+### Proof for review 7
+
+MoneyWordsCheck passed 373 assertions. The limit case first tried
+to change an empty CPI history. It now prices a basket through
+the settling period and takes the last permitted reform through
+the ordinary button's model call. It verifies the refusal with
+prices still high. MoneySignCheck now requires the fraction and
+its sign. The fitting check distinguishes the actual price from
+the old whole number and requires the current receipt to agree.
+
+Across the runs in target/mkt/d8, the following passed, including
+the reruns of the corrected cases.
+
+- SaveFileCheck, ReadPathCheck, CurrencyCheck, FundLedgerCheck,
+  FundCheck, BankCheck, BankStanceCheck, YoungBankCheck,
+  CentralBankCheck, PackageCheck, BondCheck and ExchangeCheck.
+- BuybackCheck, DebtExchangeCheck, DebtMoneysCheck, BorrowCheck,
+  AuctionCheck, GapFundingCheck, FundingPageCheck, BorrowScreenCheck,
+  FinancesPanelCheck, BooksPanelCheck and MoneyPagesCheck.
+- BasketYearCheck, HomeMarketCheck, LabourCheck, EducationCheck,
+  GovernmentPlayerCheck, GovernmentViewCheck, AutoBuildCheck,
+  TradeCostCheck, FreightViewCheck and ResearchViewCheck.
+  AutoBuildCheck did not reach the sea terminal payback example.
+- PolicyPagesCheck, PolicyPreviewCheck, FormatsCheck, MoneySignCheck,
+  MoneyWordsCheck, StepsCheck, GlobeCheck, SectorPictureCheck and
+  ChartCheck.
+
+DenominationCheck had only the seven known decade differences.
+KeptCheck after the merges had the known General care count,
+25 of 26. No new red, limit change or known-red entry.
+
+Windows LongPlaytest passed three times. In
+%TEMP%/cbs-MKT1-evidence/trace, all eight files in delta8
+(d64f330ed) match delta7 byte for byte and by MD5. The merged
+run in delta8merged (1f540df32) first changes fundValue at month
+883, 67787.138 to 67711.838. This is the exact month, column and
+values reported independently in FWR1-notes. The final run in
+delta8final (90ead8263), including the receipt fixes, matches all
+eight merged files by MD5 and byte comparison. The month 78
+overdraft is 3640.314, the closing rate 6.0657%. The merged city
+ends at month 2405 with 4,613,920 people.
