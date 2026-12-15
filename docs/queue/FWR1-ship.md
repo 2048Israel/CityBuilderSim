@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 <!-- scope     simulation - Bank.java, Game.java, GovernmentPlayer.java, +2 more: the whole suite at the gate -->
 ## changelog
 ### {next} — FWR1, the fund's warrants on the bank — 2026-12-14, ready, see docs/queue/FWR1-notes.md
