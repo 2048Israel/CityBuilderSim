@@ -30,6 +30,9 @@ import java.util.Arrays;
 public final class BankStanceCheck {
     static int fails;
 
+    /** The shares in issue a bare bank's preferred is written and its warrants valued against: enough that the room under Bank.WARRANT_MAX_SHARE never binds here (FWR1). */
+    static final double SHARES = 1_000_000;
+
     static void check(String label, boolean ok) {
         System.out.println(label + (ok ? " OK" : " FAIL"));
         if (!ok) fails++;
@@ -178,7 +181,7 @@ public final class BankStanceCheck {
         check("no buyback on the plan", !on.buysBackOwnShares());
         check("...and one off it", off.buysBackOwnShares());
         for (Bank b : new Bank[] { on, off }) {
-            b.issuePreferred(1_000, 1, 0);
+            b.issuePreferred(1_000, 1, 0, SHARES);
             b.setMonth(3);
         }
         double paidOn = on.payPreferredDividends(), paidOff = off.payPreferredDividends();
@@ -197,18 +200,18 @@ public final class BankStanceCheck {
         Bank warrants = sound();
         strike(warrants, 1);
         equityAt(warrants, warrants.targetEquity() * 2);
-        warrants.issuePreferred(1_000, 1, 0);
+        warrants.issuePreferred(1_000, 1, 0, SHARES);
         warrants.setMonth(1 + Bank.PREFERRED_REDEEM_MONTHS);
         warrants.redeemDuePreferred(null);
         check("fixture: the block is gone and its warrants are out", warrants.preferredOutstanding() == 0 && warrants.warrantSharesOut() > 0
-                && warrants.warrantValue(2, .3, .02) > 0);
+                && warrants.warrantValue(2, .3, .02, SHARES, 0) > 0);
         equityAt(warrants, warrants.minimumEquity() * .99);
         strike(warrants, 2 + Bank.PREFERRED_REDEEM_MONTHS);
         equityAt(warrants, warrants.targetEquity() * 2);
-        check("no warrant bought back on the plan", warrants.onCapitalPlan() && warrants.repurchaseWarrants(2, .3, .02, null) == 0
+        check("no warrant bought back on the plan", warrants.onCapitalPlan() && warrants.repurchaseWarrants(2, .3, .02, SHARES, 0, null) == 0
                 && warrants.warrantSharesOut() > 0);
         for (int closes = 1; closes <= Bank.RESTORATION_MONTHS; closes++) strike(warrants, 2 + Bank.PREFERRED_REDEEM_MONTHS + closes);
-        check("...and all of them off it", !warrants.onCapitalPlan() && warrants.repurchaseWarrants(2, .3, .02, null) > 0
+        check("...and all of them off it", !warrants.onCapitalPlan() && warrants.repurchaseWarrants(2, .3, .02, SHARES, 0, null) > 0
                 && warrants.warrantSharesOut() == 0);
     }
 
@@ -259,7 +262,7 @@ public final class BankStanceCheck {
 
         double need = .5 * (least + most), target = bank.targetEquity();
         equityAt(bank, target - need);
-        bank.issuePreferred(bank.preferredOfferSize(), 1, 0);
+        bank.issuePreferred(bank.preferredOfferSize(), 1, 0, SHARES);
         close("bought, its equity is its target", bank.equity(), target, 1e-6);
         Bank off = sound();
         strike(off, 1);

@@ -5456,13 +5456,23 @@ public class Game {
         // ...a company at the exchange's floor a year running sends its owner family back to the working pool (BO1): this month's fair values, the census next month.
         // A family reserved for a company that is still not in issue once the owner cell holds families is let go the same way.
         householdBalance.tallyOwnersAtFloor(exchange::atFloor, c -> equity.getShares(c) > 0);
+        followTheSplits();
+    }
+
+    /** The exchange's splits this month, followed: a line each, and the city's preferred's warrants and dividend cap with the bank's shares (0.7.14). */
+    private void followTheSplits() {
         for (int c = 0; c < Equity.COMPANIES.length; c++) {
             double k = exchange.getSplit(c);
             if (k > 1) GameLog.note(String.format("%s split its shares %,.0f for one.", Equity.COMPANIES[c], k));
             else if (k > 0) GameLog.note(String.format("%s consolidated its shares one for %,.0f.", Equity.COMPANIES[c], 1 / k));
-            // ...and the city's preferred's warrants and dividend cap follow the bank's shares (0.7.14).
             if (c == Equity.BANK && k > 0) bank.splitShares(k);
         }
+    }
+
+    /** The splits the exchange would make now, made and followed as the month follows them, between two presses: for FundCheck's warrants through a split (FWR1). The month never calls it. */
+    void splitSharesForCheck() {
+        exchange.splitForCheck();
+        followTheSplits();
     }
 
     /**
@@ -6023,8 +6033,11 @@ public class Game {
     /** What the bank asks for now: Bank.preferredOfferSize(). */
     public double preferredOfferSize() { return bank.preferredOfferSize(); }
 
-    /** The warrants' reach, in money at the strike: Bank.WARRANT_SHARE of the offer - "warrants on D$Y of its shares". */
-    public double preferredOfferWarrantValue() { return Bank.WARRANT_SHARE * bank.preferredOfferSize(); }
+    /** The warrants' reach, in money at the strike: Bank.WARRANT_SHARE of the offer - "warrants on D$Y of its shares" - or what the room under Bank.WARRANT_MAX_SHARE of the shares in issue reaches at it, if less (FWR1). */
+    public double preferredOfferWarrantValue() {
+        return Math.min(Bank.WARRANT_SHARE * bank.preferredOfferSize(),
+                bank.warrantRoom(equity.getShares(Equity.BANK)) * Math.max(0, exchange.price(Equity.BANK)));
+    }
 
     /** ...and their strike: a share at last month's price, the exchange's. */
     public double preferredOfferStrike() { return exchange.price(Equity.BANK); }
@@ -6058,13 +6071,14 @@ public class Game {
         double price = exchange.price(Equity.BANK);
         double shares = equity.getShares(Equity.BANK);
         double capPerShare = shares > 0 ? equity.getDividendsPaidOverYear(Equity.BANK) / shares / 12 : 0;
-        double warrants = bank.issuePreferred(size, price, capPerShare);
+        double warrants = bank.issuePreferred(size, price, capPerShare, shares);
         fund.noteAccepted(month, size);
         fund.getLedger().preferred("bought", size, 0, month);
         decisions.record(DecisionLog.BANK, "Bought " + decisions.amount(size) + " of the bank's preferred shares");
-        GameLog.note(String.format("The city bought %s of the bank's preferred shares, %.0f%% a year for five"
-                        + " years then %.0f%%, with warrants on %,.0f of its shares at %s.",
-                cityK("%,.0fk", size), Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100, warrants, cityK("%,.3fk", price)));
+        GameLog.note(String.format("The city bought %s of the bank's preferred shares, %.0f%% a year for five years then %.0f%%, %s.",
+                cityK("%,.0fk", size), Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100, warrants > 0
+                        ? String.format("with warrants on %,.0f of its shares at %s", warrants, cityK("%,.3fk", price))
+                        : String.format("with no warrants: those it holds already reach %.0f%% of the bank's shares", Bank.WARRANT_MAX_SHARE * 100)));
         return true;
     }
 
@@ -6092,12 +6106,14 @@ public class Game {
     void settleThePreferred() {
         if (bank.getPreferred().isEmpty()) return;
         double price = exchange.price(Equity.BANK);
+        // The warrants are valued on the register as the settlement found it, before its offerings (FWR1): the fund's mark the same month.
+        double inIssue = equity.getShares(Equity.BANK), held = equity.getCityShares(Equity.BANK);
         java.util.function.DoubleUnaryOperator offering = this::capitaliseBank;
         double[] redeemed = bank.redeemDuePreferred(offering);
         fund.receivePreferredDividend(redeemed[0]);
         fund.receiveRedemption(redeemed[1], 0);
         double warrants = bank.repurchaseWarrants(exchange.price(Equity.BANK), bankVolatility(),
-                debtManager.getPolicyRate(), offering);
+                debtManager.getPolicyRate(), inIssue, held, offering);
         fund.receiveRedemption(0, warrants);
         // ...rows on the fund's record (0.7.39): the warrants cost nothing, so what they bring is realized whole.
         if (redeemed[0] > 0) fund.getLedger().preferred("dividend", redeemed[0], 0, month);
@@ -6139,9 +6155,12 @@ public class Game {
     public double fundBondsValue()        { return bondMarket.valueHeld(CorporateBond::city, month); }
     /** Its preferred, at par. */
     public double fundPreferredValue()    { return bank.preferredOutstanding(); }
-    /** Its warrants, at Black-Scholes, on the bank's share at the city's mark. */
-    public double fundWarrantsValue() {
-        return bank.warrantValue(exchange.cityMark(Equity.BANK), bankVolatility(), debtManager.getPolicyRate());
+    /** Its warrants, at Black-Scholes, on the bank's share at the city's mark, diluted against the shares it does not hold (FWR1). */
+    public double fundWarrantsValue()     { return fundWarrantsValueAt(exchange.cityMark(Equity.BANK)); }
+    /** ...at any price of a share: Bank.warrantValue() on the register as it stands - the buyback's at the quote (settleThePreferred()). */
+    public double fundWarrantsValueAt(double price) {
+        return bank.warrantValue(price, bankVolatility(), debtManager.getPolicyRate(),
+                equity.getShares(Equity.BANK), equity.getCityShares(Equity.BANK));
     }
     /** Its rescue book: the rescue shares, the preferred and the warrants. */
     public double fundRescueValue()       { return fundRescueSharesValue() + fundPreferredValue() + fundWarrantsValue(); }
@@ -23871,6 +23890,11 @@ public class Game {
             // ...or whose companies had no owners yet.
             equity.restore(loaded.getEquityKeys(), loaded.getEquity());
             equity.restoreForeignTaxes(loaded.getEquityKeys(), loaded.getSecuredForeignTaxes());
+            // ...and the city's warrants on the bank held to what the rule writes (FWR1): a block from before Bank.WARRANT_MAX_SHARE,
+            // struck at the floor on more shares than the bank has, is put back to the room; a city saved under the rule loads as it was.
+            double warrantsCut = bank.repairWarrants(equity.getShares(Equity.BANK));
+            if (warrantsCut > 0) GameLog.note(String.format("The city's warrants on the bank reached past every share it has;"
+                    + " %,.0f of them were cancelled, leaving them on %.0f%% of its shares.", warrantsCut, Bank.WARRANT_MAX_SHARE * 100));
             // ...or no market. The desk's mark is put back from the quote and
             // the inventory, without calling the difference income.
             // ...on its books since 0.7.12 round 2; a save from before them

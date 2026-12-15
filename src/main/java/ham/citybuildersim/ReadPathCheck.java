@@ -775,7 +775,7 @@ public class ReadPathCheck {
         bk.preferredOutstanding(); bk.getPreferred(); bk.getPreferredArrears(); bk.inConsentPeriod();
         bk.onCapitalPlan(); bk.isUnderMinimum(); bk.adequateCapitalMonths();
         bk.wantsPreferred(); bk.preferredOfferSize(); bk.preferredOfferCapped(); bk.preferredOfferShortOfTarget();
-        bk.warrantSharesOut(); bk.warrantValue(1, .3, .02); bk.getPreferredIn(); bk.getPreferredRedeemedThisMonth();
+        bk.warrantSharesOut(); bk.warrantValue(1, .3, .02, 1, 0); bk.getPreferredIn(); bk.getPreferredRedeemedThisMonth();
         bk.getPreferredDividendsThisMonth(); bk.getPreferredAccruedThisMonth(); bk.getOwnersWipedThisMonth();
         bk.getPreferredCancelledThisMonth(); bk.getPreferredDividendsLifetime(); bk.getPreferredRedeemedLifetime();
         bk.getWarrantsBoughtBackLifetime(); bk.sheet(Bank.Sheet.PREFERRED); bk.yearAgo(Bank.Sheet.PREFERRED);
