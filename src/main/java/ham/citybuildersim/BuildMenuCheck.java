@@ -46,7 +46,10 @@ public class BuildMenuCheck {
     }
 
     /** A sentence whose first figure is nothing: "Carries 0 trips a month.", "Generates 0.0 kW of electricity." (BMD1: what the transit lines and the substations said). */
-    private static final Pattern NOTHING = Pattern.compile("^(?:Adds|Carries|Desalinates|Generates|Grows|Handles|Hauls|Holds|Keeps|Looks after|Makes|Sells|Treats|Washes)"
+    private static final Pattern NOTHING = Pattern.compile("^(?:Adds|Carries|Desalinates|Generates|Grows|Handles|Hauls|Holds|Keeps|Looks after|Makes|Sells|Treats|Washes"
+            + "|(?:Monthly (?:production|grocery capacity|capacity(?: at full staffing)?|desalination|processing)|Annual (?:average power|capacity)|Maximum generation"
+            + "|Transmission capacity|Rail capacity|Construction capacity|Petrol capacity|Fresh water treatment|Depot capacity"
+            + "|Forest growth|City crude oil reserve|Housing|Places|Storage|Staffed cells|Burial plots) ·)"
             + "(?: up to)? 0(?:\\.0+)? .*");
 
     /** A count of a thing of itself: "120 cars of cars a month" (BMD1). */
@@ -112,6 +115,15 @@ public class BuildMenuCheck {
             for (String fault : faults(t, lines)) check(false, fault);
             if (!lines.isEmpty()) described++;
 
+            // A new city has no trade yet. Each railway still adds its full design capacity.
+            if (t.getCategory() == BuildingType.RAIL) {
+                String capacity = "Rail capacity · " + ham.citybuildersim.ui.Money.formatter.format(t.getRailCapacity()) + " t/month";
+                check(t.getRailCapacity() > 0 && lines.stream().anyMatch(line -> line.startsWith(capacity)),
+                        t.getName() + " does not give its positive monthly capacity: " + lines);
+                check(game.getSectors().freight().getTradeTonnes() == 0 && lines.contains("Monthly trade · 0 t. Rail can cover 0 t."),
+                        t.getName() + " does not show both zero trade figures at founding: " + lines);
+            }
+
             // A healthcare building's card has to come from its CARE type, not
             // its category - a cemetery and a hospital are the same category and
             // could not be less alike.
@@ -139,11 +151,14 @@ public class BuildMenuCheck {
         check(faults(any, ui.whatItDoes(any)).isEmpty(), "the House's own description is at fault");
         check(faults(any, List.of()).size() == 1, "an empty description is no fault");
         for (String broken : new String[] {"Carries 0 trips a month.", "Generates 0.0 kW of electricity.", "Hauls up to 0 tonnes a month.",
+                "Rail capacity · 0 t/month.", "Monthly capacity at full staffing · 0 patients.", "Forest growth · 0 m³/month.",
+                "Monthly production · 0 tonnes of steel.", "Maximum generation · 0.0 kW.", "Monthly capacity · 0 trips.",
                 "Makes 120 cars of cars a month.", "Makes 120 null a month.", "Makes NaN cars a month.", "Makes Infinity cars a month.", "Makes 120 cars"}) {
             System.out.println("  " + broken);
             check(faults(any, List.of(broken)).size() == 1, "\"" + broken + "\" is no fault");
         }
-        check(faults(any, List.of("Carries 0.5 trips a month.", "Holds 120 cars of steel.")).isEmpty(), "a half and a good of another are faults");
+        check(faults(any, List.of("Carries 0.5 trips a month.", "Monthly production · 0.5 tonnes of steel.",
+                "Monthly trade · 0 t. Rail can cover 0 t.", "Holds 120 cars of steel.")).isEmpty(), "a half and a good of another are faults");
 
         /* -----------------------------------------------------------------
            WHAT A LAB SAYS (BMD1)
