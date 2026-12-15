@@ -2,7 +2,7 @@
 
 Generated 2026-12-14 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 41,142 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 41,144 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -13,7 +13,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [AdultStage](map/AdultStage.md) | BuildAdviceCheck, CapitalGainsCheck, CardCheck, DebtStatisticsCheck, EducationCheck, HomeMarketCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingMarketCheck, KeptCheck, MoneyWordsCheck, PanelPagesCheck, SchoolingLadderCheck, SchoolingPageCheck, Village1900Check |
 | [AdviceValueOracle](map/AdviceValueOracle.md) | BuildAdviceCheck, PowerPlanCheck, WorksFinanceCheck |
 | [AgeBand](map/AgeBand.md) | ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AutoBuildCheck, CardCheck, CausesOfDeathCheck, ChildcareCheck, CrimeCheck, DeathRecordCheck, DialysisCheck, EducationCheck, EssentialWorksCheck, FoundingSchoolsCheck, HealthCheck, HomeMarketCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, KeptCheck, LabourCheck, LongPlaytest, MedicineCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PopulationCheck, RankingsCheck, ReadPathCheck, SaveFileCheck, ScaleCheck, SchoolAttendanceCheck, SicknessCheck, Village1900Check, WorksFinanceCheck |
-| [Agriculture](map/Agriculture.md) | AgricultureCheck, EquipmentCheck, FieldOperatorsCheck, FittingCheck, FoodIndustryCheck, Forms1900Check, LabourCheck, LongPlaytest, ScaleCheck, ZoningCheck |
+| [Agriculture](map/Agriculture.md) | AgricultureCheck, CurrencyCheck, EquipmentCheck, FieldOperatorsCheck, FittingCheck, FoodIndustryCheck, Forms1900Check, LabourCheck, LongPlaytest, ScaleCheck, ZoningCheck |
 | [AlertRow](map/AlertRow.md) | **none** |
 | [Alerts](map/Alerts.md) | AlertsCheck, FirstHourCheck, FrameCheck, InboxCheck, KeptCheck, PanelPagesCheck, SaveSlotCheck, SoundCheck, WaterStaffCheck |
 | [AlertsBench](map/AlertsBench.md) | AlertsCheck, KeptCheck |
@@ -25,7 +25,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [AutoBuilder](map/AutoBuilder.md) | AskProceedsCheck, AuctionCheck, AutoBuildCheck, BuildAdviceCheck, EssentialWorksCheck, FarmlandReserveCheck, HeldQuotesCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, LandCheck, LandClassCheck, LandmassCheck, LongPlaytest, MoneyWordsCheck, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, SubstationCheck, TownGridCheck, WaterStaffCheck, WorksFinanceCheck |
 | [Automotive](map/Automotive.md) | BuildingDataCheck, CarCheck |
 | [BalanceSheet](map/BalanceSheet.md) | BooksCheck, CreditCheck, SupplierCreditCheck |
-| [Bank](map/Bank.md) | AlertsCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BuildCardCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CoalMiningCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, DenominationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FloatLinkCheck, ForeignDebtCheck, ForestryCheck, FormatsCheck, FundCheck, FundLedgerCheck, GoldStandardCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HousingMarketCheck, HousingViewCheck, InterestAbroadCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MarketCheck, ModernRowsCheck, MonetaryCheck, MoneyPagesCheck, MoneyWordsCheck, MortgageCheck, NewUnitCheck, OutsideCheck, PackageCheck, PolicyPagesCheck, PolicyPreviewCheck, QuarryingCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, WholesaleFundingCheck, WoodProductsCheck, YoungBankCheck |
+| [Bank](map/Bank.md) | AlertsCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BuildCardCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CoalMiningCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, DenominationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FloatLinkCheck, ForeignDebtCheck, ForestryCheck, FormatsCheck, FundCheck, FundLedgerCheck, GoldStandardCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HousingMarketCheck, HousingViewCheck, InterestAbroadCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MarketCheck, ModernRowsCheck, MonetaryCheck, MoneyPagesCheck, MoneyWordsCheck, MortgageCheck, NewUnitCheck, OutsideCheck, PackageCheck, PolicyPagesCheck, PolicyPreviewCheck, QuarryingCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, WholesaleFundingCheck, WoodProductsCheck, YoungBankCheck |
 | [BankPanel](map/BankPanel.md) | **none** |
 | [BankRules](map/BankRules.md) | BankRulesCheck, CreditCrunchCheck, GoldStandardCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MoneyPagesCheck, MortgageCheck, PolicyPagesCheck, SaveFileCheck, WholesaleFundingCheck |
 | [BankRulesPane](map/BankRulesPane.md) | **none** |
@@ -141,7 +141,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [EarthProj](map/EarthProj.md) | EarthCheck, EarthDepositsCheck, EarthTerrainCheck, GlobeCheck, LandNationsCheck, LandmassCheck, MapCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck |
 | [EarthSite](map/EarthSite.md) | BridgeCheck, CopperRefiningCheck, DeterminismCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NewGameCheck, PartnersCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, SlopeCheck |
 | [EarthTerrain](map/EarthTerrain.md) | BridgeCheck, DrawnEdgeCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, GatewayCheck, GlobeCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandCheck, LandmassCheck, MapCheck, MapWaitCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, SlopeCheck |
-| [EconomyManager](map/EconomyManager.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BooksPanelCheck, BorrowCheck, BuildCardCheck, CapitalFlowCheck, CopperBufferCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DebtExchangeCheck, DiscoveryCheck, EducationCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignChoiceCheck, FundLedgerCheck, GdpCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRowsCheck, HousingCheck, InvestCheck, KeptCheck, LabourCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlaytestFixCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PowerDrawCheck, PrizeCheck, PromisesFlowCheck, RES5Check, RailDepotCheck, ReadPathCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SupplierCreditCheck, TreasuryCheck, UndemandedFeedCheck, WellCheck, ZoningCheck, ZoningViewCheck |
+| [EconomyManager](map/EconomyManager.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BooksPanelCheck, BorrowCheck, BuildCardCheck, CapitalFlowCheck, CopperBufferCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, DebtExchangeCheck, DiscoveryCheck, EducationCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignChoiceCheck, FundLedgerCheck, GdpCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRowsCheck, HousingCheck, InvestCheck, KeptCheck, LabourCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlaytestFixCheck, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PowerDrawCheck, PrizeCheck, PromisesFlowCheck, RES5Check, RailDepotCheck, ReadPathCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SupplierCreditCheck, TreasuryCheck, UndemandedFeedCheck, WellCheck, ZoningCheck, ZoningViewCheck |
 | [EconomyPage](map/EconomyPage.md) | **none** |
 | [EdgeBench](map/EdgeBench.md) | BorrowScreenCheck, DrawnEdgeCheck |
 | [Education](map/Education.md) | AutoBuildCheck, BuildAdviceCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, FoundingSchoolsCheck, LongPlaytest, PanelPagesCheck, PriceLevelCheck, PromisesFlowCheck, SaveFileCheck, SchoolAttendanceCheck, SchoolingLadderCheck, SchoolingPageCheck, Village1900Check |
@@ -175,7 +175,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FollowPlayer](map/FollowPlayer.md) | ReplayCheck |
 | [FollowRules](map/FollowRules.md) | ReplayCheck |
 | [FoodIndustry](map/FoodIndustry.md) | BooksCheck, CreditCheck, FoodIndustryCheck, WaterCheck |
-| [FoodProcessing](map/FoodProcessing.md) | FoodProcessingCheck, GapOrderCheck |
+| [FoodProcessing](map/FoodProcessing.md) | CurrencyCheck, FoodProcessingCheck, GapOrderCheck |
 | [ForeignAccounts](map/ForeignAccounts.md) | AlertsCheck, AshbourneCheck, BankRulesCheck, CapitalFlowCheck, CarryTradeCheck, CreditsCheck, CurrencyCheck, CurrencyRegimeCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, ExchangeRateCheck, ExpectationsCheck, FB13Check, ForeignCheck, ForeignCrewsCheck, ForeignDebtCheck, GoldMiningCheck, GoldStandardCheck, HoldersCheck, InterestAbroadCheck, InterventionCheck, KeptCheck, LabourCheck, LandCheck, LandNationsCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, OilCheck, PackageCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PolicyOpenCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, SankeyCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [ForeignCouponView](map/ForeignCouponView.md) | FB13Check |
 | [Forestry](map/Forestry.md) | BuildCardCheck, BuildingDataCheck, CurrencyCheck, ForestryCheck, IndustryViewCheck, WoodProductsCheck, ZoningCheck |
@@ -307,7 +307,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [LuxuryRetail](map/LuxuryRetail.md) | LuxuryRetailCheck |
 | [MagnitudeSteps](map/MagnitudeSteps.md) | StepsCheck |
 | [ManualToMarkdown](map/ManualToMarkdown.md) | **none** |
-| [Manufacturing](map/Manufacturing.md) | BuildingDataCheck, CopperRefiningCheck, GdpCheck, ManufacturingCheck, MaterialsCheck |
+| [Manufacturing](map/Manufacturing.md) | BuildingDataCheck, CopperRefiningCheck, CurrencyCheck, GdpCheck, ManufacturingCheck, MaterialsCheck |
 | [MapBench](map/MapBench.md) | MapHooksCheck |
 | [MapBuildings](map/MapBuildings.md) | BuildCardCheck, MapHooksCheck, MoneyPagesCheck, PanelPagesCheck |
 | [MapCards](map/MapCards.md) | **none** |
@@ -533,7 +533,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [WorldMoneys](map/WorldMoneys.md) | AshbourneCheck, BorrowCheck, BorrowScreenCheck, DebtMoneysCheck, ExchangeRateCheck, FB13Check, GlobeCheck, GoldMiningCheck, GoldStandardCheck, InterestAbroadCheck, KeptCheck, PriceLevelCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [YearBook](map/YearBook.md) | CapitalGainsCheck, ChartCheck, ClockCheck, HistoryCheck, InterestAbroadCheck, PowerViewCheck, RankingsCheck, ReadPathCheck, ResearchViewCheck, ScaleCheck, WorldMoneysCheck, YearBookCheck |
 | [YieldCurve](map/YieldCurve.md) | AshbourneCheck, AuctionCheck, BankRulesCheck, CallCheck, CurrencyRegimeCheck, CurveCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, HeldQuotesCheck, IssueCapCheck, LongPlaytest, RateRuleCheck |
-| [Zoning](map/Zoning.md) | FarmlandReserveCheck, ForestryCheck, KeptCheck, LandCheck, LandClassCheck, LandmassCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, SaveFileCheck, SectorsViewCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
+| [Zoning](map/Zoning.md) | CurrencyCheck, FarmlandReserveCheck, ForestryCheck, KeptCheck, LandCheck, LandClassCheck, LandmassCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, SaveFileCheck, SectorsViewCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
 | [ZoningScreen](map/ZoningScreen.md) | **none** |
 | [ZoningView](map/ZoningView.md) | LandmassCheck, ZoningViewCheck |
 
@@ -9619,7 +9619,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L514 a gravel and a paved street's reach in MAX_BRIDGE is STREET_BRIDGE
   - L515 the highway's and the railway's reach is 1,020 m: 34 plots of World.PLOT_M
 
-## CurrencyCheck.java - 183 labelled assertions
+## CurrencyCheck.java - 184 labelled assertions
 
 > Proves the currency under a central bank (0.7.2): the rate answers to the
 > real rate, the vault is spent defending it, and the dial and the carry
@@ -9635,197 +9635,198 @@ _(this harness does not label its checks through a helper - it prints its findin
 > its currency fall 40% a year by rule, whatever its central bank did - the
 > ...
 
-- **L194 1. the real rate holds the currency at a level, and the inflation differential reaches it only through parity's trend**
-  - L222 fixture: past settling, trade in balance, the vault empty
-  - L224 fixture: ...and the whole economy trades, so openness is one
-  - L227 fixture: the market is quiet, and the empty vault costs the whole risk premium
-  - L245 after 120 months,
-  - L249 paying over the world in real terms strengthens the rate
-  - L250 paying under it weakens the rate
-  - L254 at the world's real rate the rate is parity's trend times the cover's premium alone
-  - L257 ...and parity's trend is the parity it was handed, held for 120 months
-  - L262 ...so the inflation differential reaches the rate only through the parity it raises
-- **L268 2. ten months of inflation move the rate with parity's trend and no further**
-  - L299 fixture: ten months with no push and no deficit
-  - L302 each month the rate is parity's trend, and nothing else moved it
-  - L305 ...and after ten months it is above where it began: it followed the inflation
-- **L363 3. the defence sells the vault's dollars, and what it sells lifts the D$**
-  - L397 fixture: the trailing deficit pushes the currency weaker
-  - L398 fixture: the month's own accounts show a US$2M deficit
-  - L399 fixture: the vault is at six months' cover
-  - L400 fixture: ...so its capacity is the most there is
-  - L401 fixture: the treasury bought nothing this month
-  - L404 fixture: the rate has dealt with nothing, and the fall is large: the need exceeds absorption() x the deficit, which the vault holds
-  - L410 fixture: the month's move before the defence weakens the D$
-  - L411 fixture: ...and is what the fixture's figures make it
-  - L417 the central bank sells absorption() x the deficit, to the cent
-  - L419 ...which is what the lean sells: the need, at most absorption() x the deficit, at most the vault
-  - L421 ...and the vault falls by exactly that
-  - L422 ...at the month's rate, which is what it fetches
-  - L423 ...and comes off the treasury's intervention record, as a sale does
-  - L425 the realised absorption is what the sale met of the deficit
-  - L430 the sale lifted the D$ by INTERVENTION_IMPACT x what it fetched over a year's GDP: nothing was felt before, so the intervention's move is minus the lift
-  - L432 ...and the move that reached the rate is the fall less the lift
-  - L434 ...which is less than absorption() of the fall: the deficit's cap held the sale back
-  - L436 ...and cover fell
-  - L437 ...to what is left, at the new rate
-  - L439 the dollars sold since founding count it
-  - L447 fixture: the fall is small: the need to take back absorption() of it is under absorption() x the deficit and under the vault
-  - L454 a small fall is sold into to take back absorption() of it, to the cent: the need
-  - L456 ...which is what the lean sells from the constants and the getters
-  - L458 ...under absorption() x the deficit
-  - L459 ...and the lift takes back absorption() of the fall, exactly
-  - L460 ...so the move that reached the rate is the fall less absorption() of it
-  - L467 fixture: the month's move before the defence weakens the D$, with nothing to sell
-  - L469 an empty vault sells nothing
-  - L470 ...damps nothing
-  - L471 ...lifts nothing: the intervention's move is nothing
-  - L473 ...and the whole push reaches the rate
-  - L479 fixture: a month in surplus, pushed stronger
-  - L482 ...and the surplus month's would-be move strengthens it
-  - L483 a surplus month sells nothing
-  - L484 ...and buys nothing: the vault is what it was
-  - L485 ...not by the treasury either
-  - L487 ...and the rise reaches the rate in full
-  - L489 ...which rose
-  - L503 fixture: the vault's capacity would sell more than it holds
-  - L506 fixture: ...and so would the need to take back absorption() of the fall
-  - L509 fixture: the month's move before the defence weakens the D$
-  - L510 fixture: ...and is what the fixture's figures make it
-  - L513 a US$500k vault against a US$2M deficit sells all of it
-  - L514 ...and is empty
-  - L515 ...and damps 500k / 2M
-  - L516 ...not absorption()
-  - L518 ...which is what the lean sells: the need, the deficit's cap and the vault, whichever is least
-  - L523 ...and it lifted the D$ by what it fetched, over a year of the GDP: minus the lift
-  - L525 ...so the move that reached the rate is the fall less the lift
-  - L547 fixture: SHADOW_SLOT holds the log of the last reprice's shadow, which under Lean is the rate's
-  - L551 fixture: the shadow stands the gap under the rate
-- **L564 4. and what the dollars fetch is the central bank's capital spent, not money destroyed**
-  - L586 fixture: the bank has made money and owes a remittance
-  - L595 fixture: the defence sold
-  - L596 M0 did not move
-  - L597 ...nothing issued
-  - L598 ...and nothing retired
-  - L599 equity fell by exactly what the dollars fetched, at the rate they were sold at
-  - L601 ...which is exactly what the vault fell by, at that rate
-  - L603 the remittance is untouched
-  - L604 ...the loss carried
-  - L605 ...and the month's profit: it is capital spent, not a loss to recover
-  - L607 the balance sheet's line says why: spent defending the currency
-  - L609 ...this month
-  - L657 fixture: the hot money placed stands over what the dial draws, so it leaves
-  - L677 every month, Game handed the currency the real rate differential
-  - L679 fixture: the month ran a deficit (the hot money's leaving)
-  - L680 fixture: the currency was defended in a real city
-  - L696 fixture: the treasury neither bought nor sold
-  - L709 the sale is what takes back the vault's capacity of the month's new fall, at most that capacity times the month's own deficit and at most the vault
-  - L712 ...the vault fell by exactly it
-  - L713 ...and it fetched the dollars at the month's rate
-  - L714 the central bank booked it the month it was sold
-  - L720 ...as spent defending the currency since founding
-  - L721 equity fell by it: its move, less the rest of the sheet's, less the revaluation
-  - L743 a save keeps the month's sale
-  - L744 ...what it fetched
-  - L745 ...the dollars sold since founding
-  - L746 ...the vault
-  - L747 ...what the central bank spent on it
-  - L748 ...its equity
-  - L749 ...and the real rate the reprice was handed
-  - L776 the defence fires in a real city more than once
-  - L777 ...and the equity line is every month's sale at its own month's rate
-  - L779 in every one of those months: M0 moved by the money made alone
-  - L780 ...nothing retired but what the named operations took back
-  - L781 ...the audit closed, and declared nothing for the defence
-  - L782 ...the remittance was the month's profit, the sale not in it
-  - L783 ...and the central bank kept nothing: its equity less the vault is what it owes
-  - L825 M0 moved by the money made and nothing else,
-  - L826 ...nothing retired but what the named operations took back
-  - L827 ...the audit closed, and declared nothing for the defence
-  - L828 ...the remittance is the month's profit, the sale not in it
-  - L829 ...and equity less the vault is what the bank owes: nothing kept
-- **L835 5. the dial, the rule and the appetite are uncapped**
-  - L839 the dial takes 60%
-  - L841 ...and stops at MAX_POLICY_RATE, where a typo would have taken it
-  - L843 the rule is advised unclamped past the old stop
-  - L872 fixture: the city reads a year of 45% inflation
-  - L873 fixture: ...and so does the rule (ruleInflation(), the core's year or, before the core has one, the headline's)
-  - L889 the autopilot sets the rule's rate
-  - L891 ...as ruledDial() said before the month: the rule's month on the shadow at the rule's rate, the quarter point nearest it
-  - L892 ...past the old stop of the dial
-  - L902 the appetite at twenty points is larger than at six: it no longer stops there
-  - L904 ...it is twenty points' worth
-  - L905 ...and it stops at MAX_SPREAD
-  - L908 a month at twenty points is pulled by all twenty
-  - L909 ...toward the stock twenty points want
-- **L997 6. the rate goes where parity's trend takes it: the guards are a billion either way**
-  - L1014 fixture: past settling, trade in balance, the vault empty, the whole economy trading
-  - L1017 fixture: the market is quiet
-  - L1031 a month's trend past the old guard of 100 takes the rate beyond it, not held at 100: the trend arrived
-  - L1035 ...a rate under the old guard crosses it
-  - L1036 ...and every month is the trend and the levels, never the guard
-  - L1037 ...and the dollar debt is worth the dollars at it
-  - L1045 fixture: the real city owes dollars, on one piece
-  - L1049 fixture: the city's debt was valued at a rate past the old guard of 100, as the load path leaves it
-  - L1050 fixture: the month moved the rate, so there is a revaluation to book
-  - L1051 ...the month's revaluation the whole of the move: the booked line is the dollars carried times the rate it left
-  - L1053 ...and it is a gain, the D$ having risen from the extreme (the debt costs fewer of it)
-  - L1054 ...the pieces were told the rate the month ended on
-  - L1055 ...and the dollar debt is worth the dollars at it, in the city's books
-  - L1057 ...the history's series holds that month's line (to its two decimals), the only one the city has booked
-  - L1076 a month's trend past the old floor of .01 takes the rate under it, not held at .01: the trend arrived
-  - L1078 a rate over the old floor crosses it
-  - L1079 ...and the dollar debt is worth the dollars at it
-  - L1083 fixture: the city's debt was valued at a rate under the old floor of .01, as the load path leaves it
-  - L1084 fixture: the month moved the rate, so there is a revaluation to book
-  - L1085 ...the month's revaluation the whole of the move, the mirror: the booked line is the dollars carried times the rate it left
-  - L1087 ...and it is a loss, the D$ having fallen from the extreme (the debt costs more of it)
-  - L1088 ...the pieces were told the rate the month ended on
-  - L1089 ...and since founding the city has booked both months' lines (to the history's two decimals)
-  - L1102 three zeros off: the rate a thousandth
-  - L1103 ...the guard above it a thousandth of MAX_RATE
-  - L1105 ...and the one below a thousandth of MIN_RATE
-  - L1117 ...and the push moves it as it moves the unreformed one, a thousandth the size
-  - L1121 a city founded in the new unit carries the guards in it
-- **L1127 7. the city's money has one sign, and a foreign money a mark that is never it**
-  - L1165 fixture: cities of at least eight signs, before and after the figure:
-  - L1166 every one writes its sum with its one sign, the minus before it
-  - L1167 no foreign money's mark is the city's sign
-  - L1168 ...nor another foreign money's
-  - L1169 ...and a foreign sum carries its mark in front and its figure
-  - L1170 every mark a page writes is one the debt desk's box reads:
-  - L1172 in a city signed \"€\" the box reads \"EUR 1M\", \"€1M\", \"eur 1M\" and \"EUR 2,500,000\"
-  - L1175 in a \"$\" city the dollar is \"US$\" and its own \"$\"
-- **L1230 8. two cities in one program: each keeps its lines in its own money, whichever the window shows**
-  - L1242 fixture: a city of \"kr\" and one of \"€\" beside it, each with the euro's rate
-  - L1247 the Krona's city, the florin on the window, devalues \"kr per €\": \"
-  - L1248 the florin's, the Krona on the window, \"€ per EUR\", its own sign not the euro's: \"
-  - L1250 a wage floor is kept in the city's own money: \"
-  - L1253 fixture: each bought a plot for cash
-  - L1254 ...and its receipt says what it cost in its own: \"
-  - L1274 a limit of 10,001 kr a share and one of 10,049 are kept as two decisions, every krone of each
-  - L1284 ...and as two rows of the fund's orders
-  - L1298 a city's months leave the window's money as it was, and the player's next line is in it
-  - L1311 fixture: months on, each keeps lines of money:
-  - L1312 no line the Krona's city kept is in the florin's
-  - L1313 ...nor the florin's in the Krona's
-  - L1371 fixture: a foreign bond was issued and its local value written off
-  - L1372 the original decisions show the band, the foreign face and the local write-off in their own units
-  - L1388 fixture: bought a standing Retail shop (shop
-  - L1395 the investors' line and buyout decision show the original compensation:
-  - L1403 the Krona is reformed
-  - L1407 the investors' line and buyout decision keep the building count and divide the compensation by 100:
-  - L1412 the live band centre is divided once by the reform factor
-  - L1417 the band decision shows the reformed centre and keeps both percentages and US$:
-  - L1419 reform divides the local write-off once and leaves the US$ face as issued
-  - L1423 reform converts the saved share order's local price per share
-  - L1426 the copy taken for a save still has the previous unit and the other city's log is unchanged
-  - L1442 the save restores every decision in the reformed Krona even with florins on screen
-  - L1447 slot 10 restores the reformed compensation in Krona in both lines with florins on screen:
-  - L1542 fixture: a refinery stands to feed its conversion units (
-  - L1556 fixture:
-  - L1574 fixture:
-  - L1609 slot 10 has no formatted Krona amounts or unfinished money tokens
+- **L199 1. the real rate holds the currency at a level, and the inflation differential reaches it only through parity's trend**
+  - L227 fixture: past settling, trade in balance, the vault empty
+  - L229 fixture: ...and the whole economy trades, so openness is one
+  - L232 fixture: the market is quiet, and the empty vault costs the whole risk premium
+  - L250 after 120 months,
+  - L254 paying over the world in real terms strengthens the rate
+  - L255 paying under it weakens the rate
+  - L259 at the world's real rate the rate is parity's trend times the cover's premium alone
+  - L262 ...and parity's trend is the parity it was handed, held for 120 months
+  - L267 ...so the inflation differential reaches the rate only through the parity it raises
+- **L273 2. ten months of inflation move the rate with parity's trend and no further**
+  - L304 fixture: ten months with no push and no deficit
+  - L307 each month the rate is parity's trend, and nothing else moved it
+  - L310 ...and after ten months it is above where it began: it followed the inflation
+- **L368 3. the defence sells the vault's dollars, and what it sells lifts the D$**
+  - L402 fixture: the trailing deficit pushes the currency weaker
+  - L403 fixture: the month's own accounts show a US$2M deficit
+  - L404 fixture: the vault is at six months' cover
+  - L405 fixture: ...so its capacity is the most there is
+  - L406 fixture: the treasury bought nothing this month
+  - L409 fixture: the rate has dealt with nothing, and the fall is large: the need exceeds absorption() x the deficit, which the vault holds
+  - L415 fixture: the month's move before the defence weakens the D$
+  - L416 fixture: ...and is what the fixture's figures make it
+  - L422 the central bank sells absorption() x the deficit, to the cent
+  - L424 ...which is what the lean sells: the need, at most absorption() x the deficit, at most the vault
+  - L426 ...and the vault falls by exactly that
+  - L427 ...at the month's rate, which is what it fetches
+  - L428 ...and comes off the treasury's intervention record, as a sale does
+  - L430 the realised absorption is what the sale met of the deficit
+  - L435 the sale lifted the D$ by INTERVENTION_IMPACT x what it fetched over a year's GDP: nothing was felt before, so the intervention's move is minus the lift
+  - L437 ...and the move that reached the rate is the fall less the lift
+  - L439 ...which is less than absorption() of the fall: the deficit's cap held the sale back
+  - L441 ...and cover fell
+  - L442 ...to what is left, at the new rate
+  - L444 the dollars sold since founding count it
+  - L452 fixture: the fall is small: the need to take back absorption() of it is under absorption() x the deficit and under the vault
+  - L459 a small fall is sold into to take back absorption() of it, to the cent: the need
+  - L461 ...which is what the lean sells from the constants and the getters
+  - L463 ...under absorption() x the deficit
+  - L464 ...and the lift takes back absorption() of the fall, exactly
+  - L465 ...so the move that reached the rate is the fall less absorption() of it
+  - L472 fixture: the month's move before the defence weakens the D$, with nothing to sell
+  - L474 an empty vault sells nothing
+  - L475 ...damps nothing
+  - L476 ...lifts nothing: the intervention's move is nothing
+  - L478 ...and the whole push reaches the rate
+  - L484 fixture: a month in surplus, pushed stronger
+  - L487 ...and the surplus month's would-be move strengthens it
+  - L488 a surplus month sells nothing
+  - L489 ...and buys nothing: the vault is what it was
+  - L490 ...not by the treasury either
+  - L492 ...and the rise reaches the rate in full
+  - L494 ...which rose
+  - L508 fixture: the vault's capacity would sell more than it holds
+  - L511 fixture: ...and so would the need to take back absorption() of the fall
+  - L514 fixture: the month's move before the defence weakens the D$
+  - L515 fixture: ...and is what the fixture's figures make it
+  - L518 a US$500k vault against a US$2M deficit sells all of it
+  - L519 ...and is empty
+  - L520 ...and damps 500k / 2M
+  - L521 ...not absorption()
+  - L523 ...which is what the lean sells: the need, the deficit's cap and the vault, whichever is least
+  - L528 ...and it lifted the D$ by what it fetched, over a year of the GDP: minus the lift
+  - L530 ...so the move that reached the rate is the fall less the lift
+  - L552 fixture: SHADOW_SLOT holds the log of the last reprice's shadow, which under Lean is the rate's
+  - L556 fixture: the shadow stands the gap under the rate
+- **L569 4. and what the dollars fetch is the central bank's capital spent, not money destroyed**
+  - L591 fixture: the bank has made money and owes a remittance
+  - L600 fixture: the defence sold
+  - L601 M0 did not move
+  - L602 ...nothing issued
+  - L603 ...and nothing retired
+  - L604 equity fell by exactly what the dollars fetched, at the rate they were sold at
+  - L606 ...which is exactly what the vault fell by, at that rate
+  - L608 the remittance is untouched
+  - L609 ...the loss carried
+  - L610 ...and the month's profit: it is capital spent, not a loss to recover
+  - L612 the balance sheet's line says why: spent defending the currency
+  - L614 ...this month
+  - L662 fixture: the hot money placed stands over what the dial draws, so it leaves
+  - L682 every month, Game handed the currency the real rate differential
+  - L684 fixture: the month ran a deficit (the hot money's leaving)
+  - L685 fixture: the currency was defended in a real city
+  - L701 fixture: the treasury neither bought nor sold
+  - L714 the sale is what takes back the vault's capacity of the month's new fall, at most that capacity times the month's own deficit and at most the vault
+  - L717 ...the vault fell by exactly it
+  - L718 ...and it fetched the dollars at the month's rate
+  - L719 the central bank booked it the month it was sold
+  - L725 ...as spent defending the currency since founding
+  - L726 equity fell by it: its move, less the rest of the sheet's, less the revaluation
+  - L748 a save keeps the month's sale
+  - L749 ...what it fetched
+  - L750 ...the dollars sold since founding
+  - L751 ...the vault
+  - L752 ...what the central bank spent on it
+  - L753 ...its equity
+  - L754 ...and the real rate the reprice was handed
+  - L781 the defence fires in a real city more than once
+  - L782 ...and the equity line is every month's sale at its own month's rate
+  - L784 in every one of those months: M0 moved by the money made alone
+  - L785 ...nothing retired but what the named operations took back
+  - L786 ...the audit closed, and declared nothing for the defence
+  - L787 ...the remittance was the month's profit, the sale not in it
+  - L788 ...and the central bank kept nothing: its equity less the vault is what it owes
+  - L830 M0 moved by the money made and nothing else,
+  - L831 ...nothing retired but what the named operations took back
+  - L832 ...the audit closed, and declared nothing for the defence
+  - L833 ...the remittance is the month's profit, the sale not in it
+  - L834 ...and equity less the vault is what the bank owes: nothing kept
+- **L840 5. the dial, the rule and the appetite are uncapped**
+  - L844 the dial takes 60%
+  - L846 ...and stops at MAX_POLICY_RATE, where a typo would have taken it
+  - L848 the rule is advised unclamped past the old stop
+  - L877 fixture: the city reads a year of 45% inflation
+  - L878 fixture: ...and so does the rule (ruleInflation(), the core's year or, before the core has one, the headline's)
+  - L894 the autopilot sets the rule's rate
+  - L896 ...as ruledDial() said before the month: the rule's month on the shadow at the rule's rate, the quarter point nearest it
+  - L897 ...past the old stop of the dial
+  - L907 the appetite at twenty points is larger than at six: it no longer stops there
+  - L909 ...it is twenty points' worth
+  - L910 ...and it stops at MAX_SPREAD
+  - L913 a month at twenty points is pulled by all twenty
+  - L914 ...toward the stock twenty points want
+- **L1002 6. the rate goes where parity's trend takes it: the guards are a billion either way**
+  - L1019 fixture: past settling, trade in balance, the vault empty, the whole economy trading
+  - L1022 fixture: the market is quiet
+  - L1036 a month's trend past the old guard of 100 takes the rate beyond it, not held at 100: the trend arrived
+  - L1040 ...a rate under the old guard crosses it
+  - L1041 ...and every month is the trend and the levels, never the guard
+  - L1042 ...and the dollar debt is worth the dollars at it
+  - L1050 fixture: the real city owes dollars, on one piece
+  - L1054 fixture: the city's debt was valued at a rate past the old guard of 100, as the load path leaves it
+  - L1055 fixture: the month moved the rate, so there is a revaluation to book
+  - L1056 ...the month's revaluation the whole of the move: the booked line is the dollars carried times the rate it left
+  - L1058 ...and it is a gain, the D$ having risen from the extreme (the debt costs fewer of it)
+  - L1059 ...the pieces were told the rate the month ended on
+  - L1060 ...and the dollar debt is worth the dollars at it, in the city's books
+  - L1062 ...the history's series holds that month's line (to its two decimals), the only one the city has booked
+  - L1081 a month's trend past the old floor of .01 takes the rate under it, not held at .01: the trend arrived
+  - L1083 a rate over the old floor crosses it
+  - L1084 ...and the dollar debt is worth the dollars at it
+  - L1088 fixture: the city's debt was valued at a rate under the old floor of .01, as the load path leaves it
+  - L1089 fixture: the month moved the rate, so there is a revaluation to book
+  - L1090 ...the month's revaluation the whole of the move, the mirror: the booked line is the dollars carried times the rate it left
+  - L1092 ...and it is a loss, the D$ having fallen from the extreme (the debt costs more of it)
+  - L1093 ...the pieces were told the rate the month ended on
+  - L1094 ...and since founding the city has booked both months' lines (to the history's two decimals)
+  - L1107 three zeros off: the rate a thousandth
+  - L1108 ...the guard above it a thousandth of MAX_RATE
+  - L1110 ...and the one below a thousandth of MIN_RATE
+  - L1122 ...and the push moves it as it moves the unreformed one, a thousandth the size
+  - L1126 a city founded in the new unit carries the guards in it
+- **L1132 7. the city's money has one sign, and a foreign money a mark that is never it**
+  - L1170 fixture: cities of at least eight signs, before and after the figure:
+  - L1171 every one writes its sum with its one sign, the minus before it
+  - L1172 no foreign money's mark is the city's sign
+  - L1173 ...nor another foreign money's
+  - L1174 ...and a foreign sum carries its mark in front and its figure
+  - L1175 every mark a page writes is one the debt desk's box reads:
+  - L1177 in a city signed \"€\" the box reads \"EUR 1M\", \"€1M\", \"eur 1M\" and \"EUR 2,500,000\"
+  - L1180 in a \"$\" city the dollar is \"US$\" and its own \"$\"
+- **L1235 8. two cities in one program: each keeps its lines in its own money, whichever the window shows**
+  - L1247 fixture: a city of \"kr\" and one of \"€\" beside it, each with the euro's rate
+  - L1252 the Krona's city, the florin on the window, devalues \"kr per €\": \"
+  - L1253 the florin's, the Krona on the window, \"€ per EUR\", its own sign not the euro's: \"
+  - L1255 a wage floor is kept in the city's own money: \"
+  - L1258 fixture: each bought a plot for cash
+  - L1259 ...and its receipt says what it cost in its own: \"
+  - L1279 a limit of 10,001 kr a share and one of 10,049 are kept as two decisions, every krone of each
+  - L1289 ...and as two rows of the fund's orders
+  - L1303 a city's months leave the window's money as it was, and the player's next line is in it
+  - L1316 fixture: months on, each keeps lines of money:
+  - L1317 no line the Krona's city kept is in the florin's
+  - L1318 ...nor the florin's in the Krona's
+  - L1376 fixture: a foreign bond was issued and its local value written off
+  - L1377 the original decisions show the band, the foreign face and the local write-off in their own units
+  - L1393 fixture: bought a standing Retail shop (shop
+  - L1400 the investors' line and buyout decision show the original compensation:
+  - L1408 the Krona is reformed
+  - L1412 the investors' line and buyout decision keep the building count and divide the compensation by 100:
+  - L1417 the live band centre is divided once by the reform factor
+  - L1422 the band decision shows the reformed centre and keeps both percentages and US$:
+  - L1424 reform divides the local write-off once and leaves the US$ face as issued
+  - L1428 reform converts the saved share order's local price per share
+  - L1431 the copy taken for a save still has the previous unit and the other city's log is unchanged
+  - L1447 the save restores every decision in the reformed Krona even with florins on screen
+  - L1452 slot 10 restores the reformed compensation in Krona in both lines with florins on screen:
+  - L1610 fixture: the ordinary planner would order a farm (
+  - L1699 fixture: a refinery stands to feed its conversion units (
+  - L1713 fixture:
+  - L1731 fixture:
+  - L1766 slot 10 has no formatted Krona amounts or unfinished money tokens
 
 ## CurrencyRegimeCheck.java - 356 labelled assertions
 
@@ -34274,7 +34275,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L401 ...whichever that was: a drawing of the \"$\" inside a krona's window
   - L408 ...also when the drawing throws, and the throw is the caller's
 
-## MoneyWordsCheck.java - 66 labelled assertions
+## MoneyWordsCheck.java - 67 labelled assertions
 
 > The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). Not part of the game.
 > 
@@ -34356,14 +34357,15 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L829 7. a treasury-short fitting on Investors through a 100:1 currency reform**
   - L850 fixture: a Bakery stands on the scratch city's ground
   - L861 fixture: the known drive has a price and the treasury has some of the cash it needs
-  - L880 before reform the Fit pill shows
-  - L883 pressing Fit refused the order without taking cash or adding a fitting
-  - L887 before reform the pill and its treasury refusal both show the old unit
-  - L891 fixture: the 100:1 reform keeps the same month and scales the nonzero treasury balance
-  - L897 fixture: the old and new pill and refusal strings differ
-  - L905 after reform the same sector page shows the new Fit pill price
-  - L906 after reform the refusal gives the treasury balance and fitting price in the new unit
-  - L909 after reform the sector page has neither old-unit Fit string
+  - L870 fixture: the city's fitting quote and the private verdict round to different prices
+  - L884 before reform the Fit pill shows
+  - L887 pressing Fit refused the order without taking cash or adding a fitting
+  - L891 before reform the pill and its treasury refusal both show the old unit
+  - L895 fixture: the 100:1 reform keeps the same month and scales the nonzero treasury balance
+  - L901 fixture: the old and new pill and refusal strings differ
+  - L909 after reform the same sector page shows the new Fit pill price
+  - L910 after reform the refusal gives the treasury balance and fitting price in the new unit
+  - L913 after reform the sector page has neither old-unit Fit string
 
 ## MonthPostsCheck.java - 0 labelled assertions
 
@@ -43158,10 +43160,10 @@ _(no printed sections or labelled assertions found)_
   - L519 no discoveries (null, or empty) reads as the log's own flags
   - L521 no log (null) reads as the discoveries alone, one flag a month, and nothing at all as no flag
   - L529 a flag's entries are read-only, as the log's flags' are
-- **L541 6. the equipment: what stands and is known, with the Fit pill's verdict, from both sides of a piece being known**
+- **L541 6. the equipment and private fitting verdicts before and after a piece becomes known**
   - L544 the town's equipment has rows
   - L559 every row is a stack that stands, with fitted + unfitted = buildings, unfitted the stack's count (at most its buildings) and on site what the fittings hold
-  - L561 ...its verdict is EquipmentFit.verdict() on that stack and piece - the Fit pill's call - and every piece is known at the city's month
+  - L561 ...its private fitting verdict is EquipmentFit.verdict() on that stack and piece, and every piece is known at the city's month
   - L562 ...in the templates' order
   - L568 the share fitted is the rows' fitted buildings over their buildings (
   - L573 a piece not known at the month is not shown: the farms' tractor (

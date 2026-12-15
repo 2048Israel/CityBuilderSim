@@ -53,7 +53,7 @@
 
 **Uses:** [Good](Good.md) (23), [BusinessInvestment](BusinessInvestment.md) (12), [NewUnit](NewUnit.md) (6), [Sector](Sector.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (5), [Game](Game.md) (3), [MoneyText](MoneyText.md) (2), [GoodsMarket](GoodsMarket.md) (2), [Formats](Formats.md) (2), [BuildingType](BuildingType.md) (1), [TaxPolicy](TaxPolicy.md) (1)
 
-**Used by (3):** [FoodProcessingCheck](FoodProcessingCheck.md), [GapOrderCheck](GapOrderCheck.md), [Sectors](Sectors.md)
+**Used by (4):** [CurrencyCheck](CurrencyCheck.md), [FoodProcessingCheck](FoodProcessingCheck.md), [GapOrderCheck](GapOrderCheck.md), [Sectors](Sectors.md)
 
 ## Sections
 

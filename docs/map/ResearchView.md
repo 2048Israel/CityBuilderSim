@@ -111,7 +111,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 218 | 13 | **type** `public record PieceRow(BuildingsTemplate template, Equipment piece, long buildings, long unfitted, long onS...` | One piece of equipment on one stack, as the Investors page and the Found page list it: how many of the stack's buildings there are, how many lack the piece, how many are being fitted now, the verdict on the piece (the... |
+| 218 | 13 | **type** `public record PieceRow(BuildingsTemplate template, Equipment piece, long buildings, long unfitted, long onS...` | One piece of equipment on one stack, as the Investors page and the Found page list it: how many of the stack's buildings there are, how many lack the piece, how many are being fitted now, the private fitting verdict a... |
 | 222 | 3 | `public long fitted()` _(in ResearchView.PieceRow)_ | The buildings that carry the piece: the buildings less those that lack it. |
 | 227 | 3 | `public double share()` _(in ResearchView.PieceRow)_ | The share of the stack that carries the piece, 0 to 1 (the bar on the Found page): fitted() over the buildings, 0 where there are none. |
 | 233 | 1 | **type** `private record Standing(BuildingsStacks stack, Equipment piece, long buildings, long unfitted)` | One stack's piece, before it is judged: what both equipment() and fittedShare() read. |

@@ -1,4 +1,4 @@
-# MoneyWordsCheck.java - 936 lines · 31 methods · 6 constants · harnesses
+# MoneyWordsCheck.java - 940 lines · 31 methods · 6 constants · harnesses
 
 `ham/citybuildersim/MoneyWordsCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -62,14 +62,14 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 63 | 874 | **type** `public class MoneyWordsCheck` | The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). |
+| 63 | 878 | **type** `public class MoneyWordsCheck` | The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). |
 | 67 | 1 | `static void check(String label, boolean ok)` |  |
 | 69 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 89 | 5 | `static<T> T fx(Callable<T> c) throws Exception` |  |
 | 96 | 1 | `static Currency krona()` | The Krona: the money of section 2's city, written "2.6M kr". |
 | 99 | 24 | `static Game city(String label, Currency money)` | The playtest's village founded with `money` (the founding's own when null), its first builds and months played, the game's narration off. |
 
-### reading the words (lines 124-936)
+### reading the words (lines 124-940)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -96,8 +96,8 @@
 | 773 | 29 | `static String landReceiptAfterReform(Game g, double scale)` | Buy two listed plots this month and work out how their receipt should read after the reform. |
 | 803 | 5 | `static boolean demolitionMatches(Game game, DemolitionLog.Entry before, double proceeds)` |  |
 | 810 | 16 | `static void autoLandWords(KeptBench bench, KeptBench.Page page, AutoBuilder.Entry order, String when, String price, String othe...` | Read the visible order and the tooltip installed on that same label. |
-| 828 | 87 | `static void fittingMoney()` | The Fit pill and the refusal under it on the same sector page, through a reform within its month. |
-| 916 | 5 | `static Labeled fittingPill(KeptBench bench, String head)` |  |
-| 923 | 4 | `static void under(Node n, Set<Node> out)` | A node and everything under it. |
-| 928 | 8 | `static boolean lineShows(KeptBench bench, String label, String amount)` |  |
+| 828 | 91 | `static void fittingMoney()` | The Fit pill and the refusal under it on the same sector page, through a reform within its month. |
+| 920 | 5 | `static Labeled fittingPill(KeptBench bench, String head)` |  |
+| 927 | 4 | `static void under(Node n, Set<Node> out)` | A node and everything under it. |
+| 932 | 8 | `static boolean lineShows(KeptBench bench, String label, String amount)` |  |
 
