@@ -97,7 +97,7 @@ public final class GapFunding {
      */
     @Game.Gated
     public static String issue(Game g, Quote q, Auction.Cap cap) {
-        if (!g.gate(q.sum())) return null;   // a quote struck before a reform raises nothing (REV-CUR1 delta 4)
+        if (!g.gate(q.epoch())) return null;   // a quote struck before a reform raises nothing, whatever its gap (REV-CUR1 delta 4; delta 9, P2)
         return switch (q.way()) {
             case BILL -> g.handleTBillLogic(q.gap(), q.term(), g.issueLot("Note"), cap);
             case BOND -> g.handleLongBondForCash(q.gap(), q.term(), g.issueLot("Term"), cap);
@@ -112,7 +112,7 @@ public final class GapFunding {
      */
     @Game.Gated
     public static boolean issueThen(Game g, Quote q, Auction.Cap cap, Runnable then) {
-        if (!g.gate(q.sum())) return false;
+        if (!g.gate(q.epoch())) return false;   // its epoch, apart from its sum: a stale quote for nothing runs no purchase (REV-CUR1 delta 9, P2)
         issue(g, q, cap);
         then.run();
         return true;

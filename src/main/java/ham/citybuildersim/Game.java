@@ -25322,6 +25322,9 @@ public class Game {
         return true;
     }
 
+    /** The gate for a quote or a gesture struck in `epoch`, whatever its sum, nothing included (REV-CUR1 delta 9, P2): counted, passed or refused. */
+    public boolean gate(int epoch) { return gated(epoch, () -> true, false); }
+
     /** A money-moving call refused for a sum that is not the one its ask was quoted with (REV-CUR1 delta 5): the inbox says to enter it again. */
     public void moneyRefused() { refused(); }
 
@@ -25439,10 +25442,11 @@ public class Game {
     /** How many money-moving calls the gate has refused. */
     public long gatesRefused() { return gatesRefused; }
 
-    /** The city's money as the window's watch reads it round an input: its cash, its vault, what it owes, its stake in the bank and its fund, the fund's orders waiting and the cash they hold. */
+    /** The city's money as the window's watch reads it round an input: its cash, its vault, what it owes, its stake in the bank and its fund, the fund's orders waiting and the cash they hold, and the bank's cash. */
     public double[] moneyPrint() {
         return new double[] {cash, foreign.getReserves(), debtManager.getAllPrincipal(), equity.cityShare(Equity.BANK), fundValue(),
-                fund.handReserve(), fund.getHandOrders().size() + fund.getPosted().size()};   // and the orders waiting, and the cash they hold (REV-CUR1 delta 8, 3)
+                fund.handReserve(), fund.getHandOrders().size() + fund.getPosted().size(),   // and the orders waiting, and the cash they hold (REV-CUR1 delta 8, 3)
+                bank.getCash()};   // and the bank's, which a payment of its own moves (REV-CUR1 delta 9)
     }
 
     /** `call` for a gesture begun in the money's `epoch`; `refused`, nothing done and the inbox's line, when a reform has moved it since. */
