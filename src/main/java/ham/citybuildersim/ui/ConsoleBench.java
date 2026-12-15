@@ -440,7 +440,8 @@ public final class ConsoleBench {
         checkFigures(game, bench, checks);
         fresh(bench, checks, "the two wings at month " + game.getMonth());
         click(bench, () -> console(bench).wings.getChildren().get(1));
-        bench.size(1024, 480);
+        // As short as the window is let be, here and below (480 until TOUR2 gave the window a least).
+        bench.size(1024, LeastWindow.HIGH);
         settle(bench);
         double run = bench.read(() -> Frame.run(console(bench).scroll));
         checks.that("the debt card fixture has a real scroll run (" + run + " px)", run > 10);
@@ -605,7 +606,7 @@ public final class ConsoleBench {
     /** A card arrives at its heading; the two sibling logs keep a reader across their real redraw. */
     private static void places(Game game, FrameBench bench, Checks checks) throws Exception {
         checks.out.println("--- console arrival and capped construction logs hold their words ---");
-        bench.size(1024, 480);
+        bench.size(1024, LeastWindow.HIGH);
         bench.read(() -> { console(bench).open("quick"); return null; });
         settle(bench);
         checks.that("Quick build fits before another card opens", bench.read(() -> Frame.run(console(bench).scroll) <= .5));
@@ -710,7 +711,7 @@ public final class ConsoleBench {
         postLayout(bench);
         debtArrival(bench, checks, "two draws before the debt card's first layout");
 
-        bench.size(1536, 480);
+        bench.size(1536, LeastWindow.HIGH);
         bench.rail("population");
         bench.read(() -> { console(bench).open("quick"); return null; });
         postLayout(bench);
@@ -723,7 +724,7 @@ public final class ConsoleBench {
         checks.that("opening debt really routes the panel to the ground and changes the console's room", bench.read(() ->
                 "ground".equals(bench.ui().frame.modeName()) && console(bench).shell.getWidth() > panelRoom + .5));
         debtArrival(bench, checks, "the panel-to-ground repacking arrival");
-        bench.size(1024, 480);
+        bench.size(1024, LeastWindow.HIGH);
         settle(bench);
         pendingArrivalInput(bench, checks, false);
         pendingArrivalInput(bench, checks, true);

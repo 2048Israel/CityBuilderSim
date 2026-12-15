@@ -161,7 +161,8 @@ public class LaunchNoteCheck {
             check(at + ": 4, until then a new version may not load old saves, and bugs may show",
                     said.contains("Until then, a new version may not load your old saves, and you may run into bugs."));
             check(at + ": no word of the note says March", !said.contains("March"));
-            check(at + ": 5, a short tutorial is offered when a city is founded, and the menu opens it again (TOUR1)", said.contains("A short tutorial is offered when you found a city") && said.contains(FirstHour.MENU + " in the menu"));
+            check(at + ": 5, the start screen has a short tutorial, and the menu opens it again in any city (TOUR2)",
+                    said.contains("The start screen has a short tutorial") && said.contains(FirstHour.MENU + " in the menu opens it again in any city"));
             check(at + ": 6, feedback is greatly appreciated, and Send feedback is where it goes",
                     said.contains("feedback is greatly appreciated") && said.contains("Send feedback in the menu"));
             check(at + ": it is drawn over the title's backdrop", b.overBackdrop());
@@ -176,7 +177,7 @@ public class LaunchNoteCheck {
             check(at + ": the main menu fits with it: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
             b.opening(false);
             check(at + ": with the switch off, the same launch opens on the main menu", b.screen().equals("showMainMenu")
-                    && String.join(" ", b.words()).indexOf("A short tutorial is offered") < 0, b.screen());
+                    && String.join(" ", b.words()).indexOf("The start screen has a short tutorial") < 0, b.screen());
             b.opening(true);
             check(at + ": ...and with it on, on the note again", b.screen().equals(LaunchNoteBench.noteScreen()), b.screen());
             b.close();
@@ -459,8 +460,9 @@ public class LaunchNoteCheck {
         List<String> quitOver = b.over("Quit");
         check("at 1536 x 864 Quit, the city's column's last button, stands inside the window over no button and no word: the version line clears it",
                 quitOver.isEmpty(), quitOver.toString());
-        check("at 1536 x 864 the version sits beside the column and the buttons keep their usual gaps",
-                b.versionBesideMenu() && b.menuGap() == LaunchNoteBench.menuGapWide(), "gap " + b.menuGap());
+        // TOUR2: the city's column is a row longer (the tutorial's), so at 1536 x 864 its gaps close as far as it needs, no further.
+        check("at 1536 x 864 the version sits beside the column, whose gaps close no further than the column needs: under the mockups', at least the least",
+                b.versionBesideMenu() && b.menuGap() <= LaunchNoteBench.menuGapWide() && b.menuGap() >= LaunchNoteBench.menuGapLeast() && b.over("Quit").isEmpty(), "gap " + b.menuGap());
         for (double[] small : new double[][] {{1366, 768}, {1366, 690}, {1366, 625}}) {
             b.size(small[0], small[1]);
             quitOver = b.over("Quit");
