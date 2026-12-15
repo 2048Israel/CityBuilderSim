@@ -578,8 +578,8 @@ final class PolicyScreen {
                 levelTone(needLevel(needs, CityNeeds.Kind.BUDGET)), "Taxes: where the money comes from"));
         double floor = labour.cashMinimumWage();
         double unskilled = labour.getWage(JobType.NO_DIPLOMA);
-        out.add(new Cell("THE FLOOR", moneyFull(floor), "a month · " + (unskilled <= floor * (1 + LabourMarket.PINNED_TOLERANCE)
-                        ? "the unskilled job is paid it" : "the unskilled job is paid " + moneyFull(unskilled)),
+        // REV-WGB1: always the unskilled wage itself; "paid it" said so of a job paid under the floor or up to 2% over it.
+        out.add(new Cell("THE FLOOR", moneyFull(floor), "a month · the unskilled job is paid " + moneyFull(unskilled),
                 levelTone(needLevel(needs, CityNeeds.Kind.WAGES)), "Wages: the floor"));
         String savers = "savers " + ratePct(ui.game.getBank().depositRate());
         out.add(new Cell("THE POLICY RATE", pct2(market.getPolicyRate()), px.hasRate()
@@ -1710,7 +1710,7 @@ final class PolicyScreen {
         int pinned = pinnedBands();
         FloorView.Zone zone = view.floorZone();
         // REV-WGB1: where the floor as set and the floor the month strikes from it print differently, the zone is next month's and says so.
-        boolean dated = datesDiffer(view.floor(), view.heldNow());
+        boolean dated = datesDiffer(view, view.floor(), view.heldNow());
         if (dated) zone = view.heldNowZone();
         String binds = zone == null ? "" : switch (zone) {
             case NEVER -> " · never binds here";
@@ -3729,8 +3729,7 @@ final class PolicyScreen {
     /** ...no band pinned, but some are paid the floor (workersPaidTheFloor(): at most PINNED_TOLERANCE over it): how many, and that none is short of work at it. */
     static String paidTheFloorWords(double workers) {
         long n = Math.round(workers);
-        return people(workers) + (n == 1 ? " worker is" : " workers are") + " paid the floor or at most "
-                + Math.round(LabourMarket.PINNED_TOLERANCE * 100) + "% over it, and no skill level "
+        return people(workers) + (n == 1 ? " worker is " : " workers are ") + FloorView.PAID_LIMIT + ", and no skill level "
                 + "is short of work at it: the minimum wage is lifting their pay, and the labour market is still "
                 + "clearing on price.";
     }
@@ -3880,6 +3879,8 @@ final class PolicyScreen {
         private final List<Label> zoneNames = new ArrayList<>(), names = new ArrayList<>();
         /** Each tick's tooltip, null where its name is drawn. */
         private final List<Tooltip> tips = new ArrayList<>();
+        /** Each zone's tooltip, null where its name is drawn (REV-WGB1: a zone too narrow for its name gives it to the tooltip, never cut). */
+        private final List<Tooltip> zoneTips = new ArrayList<>();
         private Region knobDot, band;
         private Label knobLabel;
 
@@ -3899,7 +3900,7 @@ final class PolicyScreen {
             boolean built = !sig.equals(signature);
             if (built) {
                 signature = sig;
-                zoneBars.clear(); zoneNames.clear(); ticks.clear(); names.clear(); tips.clear();
+                zoneBars.clear(); zoneNames.clear(); zoneTips.clear(); ticks.clear(); names.clear(); tips.clear();
                 band = new Region();
                 band.setStyle("-fx-background-color: " + (amber ? Palette.WARN + "55" : Palette.CONTROL) + "; -fx-background-radius: 3;");
                 List<Node> all = new ArrayList<>();
@@ -3911,6 +3912,7 @@ final class PolicyScreen {
                     n.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
                     zoneBars.add(bar);
                     zoneNames.add(n);
+                    zoneTips.add(null);
                     all.add(bar);
                     all.add(n);
                 }
@@ -3971,6 +3973,10 @@ final class PolicyScreen {
         double tickMidY(int i) { return ticks.get(i).getLayoutY() + ticks.get(i).getHeight() / 2; }
         double knobX() { return knobDot == null ? Double.NaN : knobDot.getLayoutX() + knobDot.getWidth() / 2; }
         double[] zoneX(int i) { Region z = zoneBars.get(i); return new double[] {z.getLayoutX(), z.getLayoutX() + z.getWidth()}; }
+        /** Whether zone i's name is drawn, its width as written, and its bar's tooltip (null: none; the name when it has no room). */
+        boolean zoneNameShown(int i) { return zoneNames.get(i).isVisible(); }
+        double zoneNameWidth(int i) { return zoneNames.get(i).prefWidth(-1); }
+        String zoneTip(int i) { return zoneTips.get(i) == null ? null : zoneTips.get(i).getText(); }
 
         /** Mark i's name as laid out: its left, top, width and height; whether it is drawn (a name with no row is not); and its tick's tooltip, which carries a name not drawn (null: none). */
         double[] nameBox(int i) { Label n = names.get(i); return new double[] {n.getLayoutX(), n.getLayoutY(), n.getWidth(), n.getHeight()}; }
@@ -4057,8 +4063,12 @@ final class PolicyScreen {
                 double a = x(z.from(), w), b = x(z.to(), w);
                 zoneBars.get(i).resizeRelocate(a, bandTop, Math.max(0, b - a), BAND);
                 Label n = zoneNames.get(i);
-                n.resizeRelocate(a + 3, (knobLabel != null ? ROW : 0), Math.max(0, b - a - 3), ROW);
-                n.setMaxWidth(Math.max(0, b - a - 3));
+                double room = Math.max(0, b - a - 3);
+                boolean fits = n.prefWidth(-1) <= room;
+                if (n.isVisible() != fits) n.setVisible(fits);
+                zoneTips.set(i, tipped(zoneBars.get(i), zoneTips.get(i), fits ? null : z.name()));
+                n.resizeRelocate(a + 3, (knobLabel != null ? ROW : 0), room, ROW);
+                n.setMaxWidth(room);
             }
             int[] row = rows(w);
             for (int i = 0; i < marks.size(); i++) {
@@ -4108,21 +4118,29 @@ final class PolicyScreen {
         page.getChildren().add(ladder);
     }
 
-    /** WHO THE FLOOR REACHES FIRST: the floor, its share of the going rate and who is paid it, then who sits within NEAR_FLOOR above it (FloorView's). */
+    /**
+     * WHO THE FLOOR REACHES FIRST: the floor, its share of the going rate and who is paid up to PINNED_TOLERANCE above it, then who is paid past that
+     * and up to NEAR_FLOOR above it (FloorView's, each named by its limit: FloorView.PAID_LIMIT, NEAR_LIMIT).
+     */
     VBox reachHead(LabourMarket market, FloorView view) {
         FloorFigures f = floorFigures(view, false, market.getMinimumWage());
         boolean nobody = Math.round(view.paidTotal()) < 1;
         HBox tiles = statRow(
                 Kept.scope("floor", () -> stat("THE FLOOR", f.floor(), Palette.TEXT_HEAD, f.floorCaption())),
                 Kept.scope("going", () -> stat("OF THE GOING RATE", f.going(), Palette.TEXT_HEAD, f.goingCaption())),
-                Kept.scope("paid", () -> stat(PAID_TITLE, people(view.paidTotal()), nobody ? Palette.TEXT_MUTED : Palette.WARN, f.paidCaption())));
+                Kept.scope("paid", () -> {
+                    VBox cell = stat(PAID_TITLE, people(view.paidTotal()), nobody ? Palette.TEXT_MUTED : Palette.WARN, f.paidCaption());
+                    ((Label) cell.getChildren().get(0)).setWrapText(true);   // the limit is the title, whole at any width
+                    return cell;
+                }));
         Label big = figure(people(view.nearTotal()), Palette.SIZE_LEAD, Palette.WARN);
-        Label what = words("are paid within " + pct0(LabourMarket.NEAR_FLOOR) + " above the floor", Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
+        Label what = words("are " + FloorView.NEAR_LIMIT, Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
         HBox said = Kept.row(Palette.GAP, big, what);
         said.setAlignment(Pos.BASELINE_LEFT);
         String share = FORMAT.pct(view.nearShare()) + " of the workforce";
-        Label how = muted((nobody ? "Nobody is paid it, but " : people(view.paidTotal()) + " are paid it, and ") + share + " sits within "
-                + pct0(LabourMarket.NEAR_FLOOR) + " above it: a floor raised past what they are paid reaches them first.");
+        // REV-WGB1: each count says whom it counts, the same limit as the tile and the sentence under the knob (FloorView.PAID_LIMIT, NEAR_LIMIT).
+        Label how = muted((nobody ? "Nobody is " : people(view.paidTotal()) + " are ") + FloorView.PAID_LIMIT + ". The " + share
+                + " paid just above that come next: a floor raised past what they are paid reaches them first.");
         VBox text = Kept.column(2, said, how);
         text.setMinWidth(0);
         HBox.setHgrow(text, Priority.ALWAYS);
@@ -4169,7 +4187,7 @@ final class PolicyScreen {
     /** The knob's words on the wage line: its floor, dated "from next month" where the setting prints otherwise (REV-WGB1). */
     static String wageKnobWords(FloorView view, boolean moved) {
         double knob = wageKnob(view, moved), setting = moved ? view.staged() : view.floor();
-        return "the floor " + moneyFull(knob) + (datesDiffer(setting, knob) ? FROM_NEXT_MONTH : "");
+        return "the floor " + moneyFull(knob) + (datesDiffer(view, setting, knob) ? FROM_NEXT_MONTH : "");
     }
 
     /** The wage line's three zones, the model's thresholds on the going rate (never binds, binds in a glut, binds when hands are short), the last to `top`. */
@@ -4199,15 +4217,19 @@ final class PolicyScreen {
     /** A date on a floor figure: the setting, and the floor the month strikes from it. */
     static final String SET = " set", FROM_NEXT_MONTH = " from next month";
 
-    /** The title over the count of the workers paid the floor as set or less (REV-WGB1: it said PAID THE FLOOR, and counts those paid under it). */
-    static final String PAID_TITLE = "PAID THE FLOOR OR LESS";
+    /** The title over the count (REV-WGB1: it said PAID THE FLOOR, and counts those paid under it): FloorView.PAID_LIMIT, as the sentence under the knob says it. */
+    static final String PAID_TITLE = FloorView.PAID_LIMIT.toUpperCase(java.util.Locale.ROOT);
 
     /**
-     * Whether a floor as set and the floor the month strikes from it print differently (REV-WGB1): under the tie to the average wage, after Apply and
-     * before the month strikes it, or a dial past 70% of the average. Then each figure names its date.
+     * Whether a floor as set and the floor the month strikes from it read differently anywhere the page prints them (REV-WGB1): under the tie to the
+     * average wage, after Apply and before the month strikes it, or a dial past 70% of the average. Their money, their shares of the going rate and of
+     * the average wage as printed, or their zones: $28.38 set and $28.10 struck both print $28, but 101% and 100% of a $28.10 going rate, two zones
+     * apart. Then each figure names its date.
      */
-    static boolean datesDiffer(double set, double next) {
-        return !moneyFull(set).equals(moneyFull(next));
+    static boolean datesDiffer(FloorView view, double set, double next) {
+        return !moneyFull(set).equals(moneyFull(next)) || view.zoneAt(set) != view.zoneAt(next)
+                || !FORMAT.pct(view.overGoing(set)).equals(FORMAT.pct(view.overGoing(next))) || !pct0(view.overGoing(set)).equals(pct0(view.overGoing(next)))
+                || !FORMAT.pct(view.overAverage(set)).equals(FORMAT.pct(view.overAverage(next)));
     }
 
     /**
@@ -4221,16 +4243,16 @@ final class PolicyScreen {
 
     /** ...for a view, whether a floor is staged, and the floor in force at founding prices (THE FLOOR's caption when no date is needed). */
     static FloorFigures floorFigures(FloorView view, boolean moved, double foundingFloor) {
-        boolean dated = datesDiffer(view.floor(), view.heldNow());
+        boolean dated = datesDiffer(view, view.floor(), view.heldNow());
         String set = dated ? SET : "";
         String floorCaption = "a month · " + (dated ? moneyFull(view.heldNow()) + FROM_NEXT_MONTH : moneyFull(foundingFloor) + " at founding prices");
         String goingCaption = dated ? FORMAT.pct(view.heldNowOverGoing()) + FROM_NEXT_MONTH + ": " + zoneName(view.heldNowZone()) : zoneName(view.floorZone());
         String paidCaption = Math.round(view.paidTotal()) < 1 ? "nobody: unskilled work goes for " + moneyFull(view.unskilledWage())
-                : "workers paid " + moneyFull(view.paidUpTo()) + " or less, " + FORMAT.pct(view.paidShare()) + " of the workforce";
+                : "workers, " + moneyFull(view.paidUpTo()) + " a month or less: " + FORMAT.pct(view.paidShare()) + " of the workforce";
         String averageHead = "AGAINST THE AVERAGE WAGE · " + FORMAT.pct(view.floorOverAverage())
                 + (dated ? SET + " · " + FORMAT.pct(view.heldNowOverAverage()) + FROM_NEXT_MONTH : "");
         String dialHead = moneyFull(view.floor()) + " a month" + (dated ? SET + " · " + moneyFull(view.heldNow()) + FROM_NEXT_MONTH : "");
-        String moves = datesDiffer(view.staged(), view.held())
+        String moves = datesDiffer(view, view.staged(), view.held())
                 ? "The dial moves the share: set at " + moneyFull(view.staged()) + ", the floor is " + moneyFull(view.held()) + FROM_NEXT_MONTH + ", "
                         + FORMAT.pct(view.stagedOverAverage()) + " of the average wage."
                 : "The dial moves the share: at " + moneyFull(view.held()) + " the floor is " + FORMAT.pct(view.stagedOverAverage()) + " of the average wage.";
@@ -4288,7 +4310,7 @@ final class PolicyScreen {
             parts.add(Segment.of(top, Palette.CONTROL));
         }
         List<Tick> ticks = new ArrayList<>();
-        boolean dated = datesDiffer(view.floor(), view.heldNow()), stagedDated = datesDiffer(view.staged(), view.held());
+        boolean dated = datesDiffer(view, view.floor(), view.heldNow()), stagedDated = datesDiffer(view, view.staged(), view.held());
         ticks.add(new Tick(view.floorOverAverage(), Palette.TEXT_HEAD, 3, FORMAT.pct(view.floorOverAverage()) + (dated ? SET : ""),
                 "The floor" + (dated ? " as set" : "") + ": " + moneyFull(view.floor()) + " a month, " + FORMAT.pct(view.floorOverAverage()) + " of the average wage, "
                         + moneyFull(view.averageWage()) + (dated ? "; " + moneyFull(view.heldNow()) + FROM_NEXT_MONTH : "")));
@@ -4452,7 +4474,7 @@ final class PolicyScreen {
         return bar;
     }
 
-    /** THE MINIMUM WAGE on its dial card: read in today's money, set in founding money (D6); the tie and who is paid it under the reading, the preview of the floor's own move beside the dial. */
+    /** THE MINIMUM WAGE on its dial card: read in today's money, set in founding money (D6); the tie and who is paid up to PINNED_TOLERANCE above it (FloorView.holdsWords()), the preview of the floor's own move beside the dial. */
     VBox floorCard(LabourMarket market, double floor, FloorView view, boolean moved) {
         double min = market.getMinSettable(), max = market.getMaxSettable(), step = (max - min) / 200;
         DoubleFunction<String> today = v -> moneyFull(market.cashAt(v));

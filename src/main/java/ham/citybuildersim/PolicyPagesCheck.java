@@ -1184,7 +1184,73 @@ public class PolicyPagesCheck {
         fitsPanel("a city of millions", "Wages", "The floor");
         wagesPage("a city of millions");
         oldDoors();
+        narrowZones();
+        datedWages("a city of millions");
         out.printf("  section 5: %d assertions%n", asserted - was);
+    }
+
+    /** Each zone whose name is cut, drawn past its zone or hidden with no tooltip of it (REV-WGB1): empty when every name is whole or tipped. */
+    static List<String> zoneNameFaults(List<PolicyBench.ZoneView> zones) {
+        List<String> f = new ArrayList<>();
+        for (PolicyBench.ZoneView z : zones)
+            if (z.shown() ? z.tip() != null || z.nameWidth() > z.right() - z.left() - 3 + .5 : !z.name().equals(z.tip()))
+                f.add(z.name() + (z.shown() ? " drawn, " : " hidden, ") + Math.round(z.nameWidth()) + " px in " + Math.round(z.right() - z.left()) + ", tip " + z.tip());
+        return f;
+    }
+
+    /**
+     * A zone too narrow for its name (REV-WGB1): with the going rate the line's highest mark, the zone past it is a ninth of the line, under 60 px at
+     * 560, and "binds when hands are short" does not fit. Its name goes to the zone's tooltip; a zone with room draws its name and has none.
+     */
+    static void narrowZones() throws Exception {
+        double going = FloorView.of(g, g.getLabourMarket().getMinimumWage()).goingRate();
+        String[] names = {PolicyBench.wageZone(g, 0), PolicyBench.wageZone(g, (FloorView.NEVER_UNDER + FloorView.ALWAYS_OVER) / 2 * going),
+                PolicyBench.wageZone(g, 2 * FloorView.ALWAYS_OVER * going)};
+        double top = FloorView.ALWAYS_OVER / .893;
+        List<PolicyBench.ZoneView> z = PolicyBench.layZones(0, top, new double[] {0, FloorView.NEVER_UNDER, FloorView.ALWAYS_OVER}, names, 560);
+        List<String> cut = zoneNameFaults(z);
+        check("a line 560 px wide whose last zone is " + Money.pct2(1 - .893) + " of it: \"" + names[2] + "\" has no room, goes to the zone's tooltip and is not drawn cut;"
+                        + " the first zone draws its name and has no tooltip",
+                z.size() == 3 && cut.isEmpty() && !z.get(2).shown() && names[2].equals(z.get(2).tip()) && z.get(2).right() - z.get(2).left() < 60
+                        && z.get(0).shown() && z.get(0).tip() == null && !names[0].equals(names[2]), z.toString());
+    }
+
+    /**
+     * Wages drawn where the floor as set and the floor the month strikes read apart (REV-WGB1): the floor tied to the average wage and applied at it,
+     * so the month strikes it at most MAX_TIE_SHARE of the average. Each figure names its date as FloorFigures writes it, the knob is next month's
+     * floor, and the dated words fit the panel at both windows. The next section starts on a young town of its own.
+     */
+    static void datedWages(String city) throws Exception {
+        LabourMarket market = g.getLabourMarket();
+        double average = g.getPopulationManager().getAverageWage();
+        change(() -> {
+            g.setFloorTie(LabourMarket.FloorTie.AVERAGE_WAGE, LabourMarket.DEFAULT_TIE_SHARE);
+            g.setMinimumWage(market.floorForCash(average));
+        });
+        double floor = market.getMinimumWage();
+        FloorView view = FloorView.of(g, floor);
+        PolicyBench.FloorFigures f = PolicyBench.floorFigures(g, floor);
+        check(city + ", the floor tied to the average wage and set at it (" + Money.moneyFull(view.floor()) + "): next month's (" + Money.moneyFull(view.heldNow())
+                        + ") reads apart, so the page dates its figures: " + f.floor() + ", " + f.knob(),
+                PolicyBench.datesDiffer(g, view.floor(), view.heldNow()) && view.heldNow() < .8 * view.floor() && f.floor().endsWith(" set") && f.knob().endsWith(" from next month"),
+                f.toString());
+        for (double[] w : WINDOWS) {
+            b.frame.size(w[0], w[1]);
+            b.open("Wages", "The floor");
+            String mode = b.frame.mode();
+            List<String> words = b.words(), faults = b.faults(), missing = new ArrayList<>();
+            check(city + " at " + (int) w[0] + ", dated: in the panel, nothing past its side, cut short or over other words",
+                    "panel".equals(mode) && faults.isEmpty(), mode + " " + faults.size() + ": " + faults.subList(0, Math.min(SHOWN, faults.size())));
+            for (String s : new String[] {f.floor(), f.floorCaption(), f.going(), f.goingCaption(), f.paidCaption(), f.averageHead(), f.dialHead(), f.knob()})
+                if (!words.contains(s)) missing.add(s);
+            check(city + " at " + (int) w[0] + ", dated: every floor figure is on the page as FloorFigures writes it, each naming its date", missing.isEmpty(), missing + " in " + words);
+            PolicyBench.LineView line = lineOf(b.lines(), "floor");
+            List<String> cut = line == null ? List.of("no line") : zoneNameFaults(line.zones());
+            check(city + " at " + (int) w[0] + ", dated: the knob is next month's floor (" + Money.moneyFull(view.heldNow()) + ") on the line's scale, and every zone's name is whole or tipped",
+                    line != null && near(line.knob(), view.heldNow()) && Math.abs(line.knobX() - line.expectX(view.heldNow())) <= 1.01 && cut.isEmpty(),
+                    line == null ? "no line" : line.knob() + " at " + line.knobX() + " " + cut);
+        }
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
     }
 
     /**
@@ -1399,12 +1465,16 @@ public class PolicyPagesCheck {
         List<String> words = b.words();
 
         // (1) Who the floor reaches first: FloorView's figures.
-        check(city + ": THE FLOOR, OF THE GOING RATE and PAID THE FLOOR OR LESS (REV-WGB1: it counts those paid under the floor too) are FloorView's",
+        String paidTitle = FloorView.PAID_LIMIT.toUpperCase(java.util.Locale.ROOT);
+        check(city + ": THE FLOOR, OF THE GOING RATE and " + paidTitle + " (REV-WGB1: one limit, the market's, in the tile, its caption and the sentence) are FloorView's",
                 words.contains("THE FLOOR") && words.contains(Money.moneyFull(view.floor()))
-                && words.contains("OF THE GOING RATE") && words.contains(Formats.INSTANCE.pct(view.floorOverGoing())) && words.contains("PAID THE FLOOR OR LESS") && words.contains(Money.people(view.paidTotal())),
-                Money.moneyFull(view.floor()) + " " + Formats.INSTANCE.pct(view.floorOverGoing()));
-        check(city + ": who sits within " + Money.pct2(LabourMarket.NEAR_FLOOR) + " above the floor is FloorView.nearTotal() (" + Money.people(view.nearTotal()) + ") and nearShare() (" + Formats.INSTANCE.pct(view.nearShare()) + ")",
-                words.contains(Money.people(view.nearTotal())) && words.stream().anyMatch(w -> w.contains(Formats.INSTANCE.pct(view.nearShare()) + " of the workforce sits within")),
+                && words.contains("OF THE GOING RATE") && words.contains(Formats.INSTANCE.pct(view.floorOverGoing())) && words.contains(paidTitle) && words.contains(Money.people(view.paidTotal()))
+                && words.contains(PolicyBench.floorFigures(g, floor).paidCaption()),
+                Money.moneyFull(view.floor()) + " " + Formats.INSTANCE.pct(view.floorOverGoing()) + " " + PolicyBench.floorFigures(g, floor).paidCaption());
+        check(city + ": those " + FloorView.NEAR_LIMIT + " are FloorView.nearTotal() (" + Money.people(view.nearTotal()) + ") and nearShare() (" + Formats.INSTANCE.pct(view.nearShare())
+                        + "), and the sentence under them names the first count by the same limit",
+                words.contains(Money.people(view.nearTotal())) && words.contains("are " + FloorView.NEAR_LIMIT)
+                        && words.stream().anyMatch(w -> w.contains(FloorView.PAID_LIMIT + ". The " + Formats.INSTANCE.pct(view.nearShare()) + " of the workforce paid just above that come next")),
                 words.toString());
 
         // (2) The line: each mark where its getter puts it on the line's scale, the knob at the floor, the zones the model's thresholds.
@@ -1432,6 +1502,8 @@ public class PolicyPagesCheck {
                     z.size() == 3 && near(z.get(0).to(), binds) && near(z.get(1).from(), binds) && near(z.get(1).to(), always) && near(z.get(2).from(), always)
                             && Math.abs(z.get(0).right() - line.expectX(binds)) <= 1.01 && Math.abs(z.get(1).right() - line.expectX(always)) <= 1.01 && Math.abs(z.get(0).right() - z.get(1).left()) <= 1.01,
                     z.toString());
+            List<String> cut = zoneNameFaults(z);
+            check(city + ": ...each zone's name drawn whole inside it, or given to the zone's tooltip where it has no room (REV-WGB1)", cut.isEmpty(), cut + " " + z);
         }
 
         // The floor's dial: one control, the Lever's ends, step and reading; staged it shows the staged value and the model keeps the floor until Apply.

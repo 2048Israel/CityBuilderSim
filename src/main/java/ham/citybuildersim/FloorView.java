@@ -360,6 +360,19 @@ public final class FloorView {
      * Anyone paid less is counted too, so after Apply, before the month strikes the floor, a worker paid under the setting is among them.
      */
     public double paidUpTo() { return floor * (1 + LabourMarket.PINNED_TOLERANCE); }
+
+    /** Whom paidTotal() counts, in words (REV-WGB1), the one limit the tile, the sentence under the knob and the line under the tiles all say. */
+    public static final String PAID_LIMIT = "paid up to " + Math.round(LabourMarket.PINNED_TOLERANCE * 100) + "% above the set minimum";
+
+    /** ...and whom nearTotal() counts (LabourMarket.isNearTheFloor()): the band past that limit. */
+    public static final String NEAR_LIMIT = "paid more than " + Math.round(LabourMarket.PINNED_TOLERANCE * 100) + "% and up to "
+            + Math.round(LabourMarket.NEAR_FLOOR * 100) + "% above the set minimum";
+
+    /** A figure in today's money over the going rate; NaN when the going rate is not a positive number (REV-WGB1: the page compares a setting's with next month's). */
+    public double overGoing(double cash) { return over(cash, goingRate); }
+
+    /** ...over the average wage; NaN with nobody employed. */
+    public double overAverage(double cash) { return averageWage > 0 && Double.isFinite(averageWage) ? cash / averageWage : Double.NaN; }
     /** The posts paid a little over the floor, over the posts filled; NaN with none filled. */
     public double nearShare() { return over(nearTotal, postsFilled); }
     /** The posts neither paid the floor nor near it, over the posts filled; NaN with none filled. */
@@ -449,14 +462,13 @@ public final class FloorView {
        ===================================================================== */
 
     /**
-     * Whom paidTotal() counts, exactly (REV-WGB1): the workers paid no more than PINNED_TOLERANCE over the floor in force as set (paidUpTo()), not those paid
-     * the floor itself; or that nobody is, and what unskilled work goes for. `money` is the screen's money writer.
+     * Whom paidTotal() counts, exactly (REV-WGB1): the workers paid up to PINNED_TOLERANCE above the floor in force as set (PAID_LIMIT, paidUpTo()), not those
+     * paid the floor itself; or that nobody is, and what unskilled work goes for. `money` is the screen's money writer.
      */
     public String holdsWords(DoubleFunction<String> money) {
         long n = Math.round(paidTotal);
-        if (n >= 1) return FORMAT.count(n) + " " + (n == 1 ? "worker is" : "workers are") + " paid " + money.apply(paidUpTo()) + " or less, "
-                + Math.round(LabourMarket.PINNED_TOLERANCE * 100) + "% over the floor as set.";
-        return "Nobody here is paid it: unskilled work goes for " + money.apply(unskilledWage) + ".";
+        if (n >= 1) return FORMAT.count(n) + " " + (n == 1 ? "worker is " : "workers are ") + PAID_LIMIT + ": " + money.apply(paidUpTo()) + " a month or less.";
+        return "Nobody is " + PAID_LIMIT + ": unskilled work goes for " + money.apply(unskilledWage) + ".";
     }
 
     /**

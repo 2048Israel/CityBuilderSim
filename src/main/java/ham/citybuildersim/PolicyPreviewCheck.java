@@ -981,8 +981,13 @@ public class PolicyPreviewCheck {
                 same(v.postsFilled(), filledAll) && Math.abs(v.postsFilled() - pm.getJobsFilled()) <= .5
                 && same(v.everyoneElse(), filledAll - paidSum - nearSum) && same(v.paidTotal() + v.nearTotal() + v.everyoneElse(), v.postsFilled()));
         assertTrue("the default floor pays nobody, so the words name the unskilled wage and write the money with the screen's writer, not their own",
-                Math.round(v.paidTotal()) == 0 && v.holdsWords(money).equals("Nobody here is paid it: unskilled work goes for " + money.apply(lm.getWage(JobType.NO_DIPLOMA)) + ".")
+                Math.round(v.paidTotal()) == 0 && v.holdsWords(money).equals("Nobody is " + FloorView.PAID_LIMIT + ": unskilled work goes for " + money.apply(lm.getWage(JobType.NO_DIPLOMA)) + ".")
                 && !v.holdsWords(money).contains("$"));
+        assertTrue("...and the limits the page names its two counts by are the market's own, in plain words (REV-WGB1: it said \"paid it\" of a worker paid under the floor): "
+                        + FloorView.PAID_LIMIT + "; " + FloorView.NEAR_LIMIT,
+                FloorView.PAID_LIMIT.equals("paid up to " + Math.round(LabourMarket.PINNED_TOLERANCE * 100) + "% above the set minimum")
+                        && FloorView.NEAR_LIMIT.equals("paid more than " + Math.round(LabourMarket.PINNED_TOLERANCE * 100) + "% and up to "
+                                + Math.round(LabourMarket.NEAR_FLOOR * 100) + "% above the set minimum"));
 
         // ---- the tie ----
         assertTrue("the tie is the market's own, and entering the average wage now would hold the floor's share of it, held to the tie's range",
@@ -1106,11 +1111,11 @@ public class PolicyPreviewCheck {
         assertTrue("the applied floor is the staged floor", same(twinLm.getMinimumWage(), stagedUp));
         assertTrue("fixture: applied, the floor is paid to workers in the twin once a month has run (" + Math.round(heldByHand) + " of them), and the twin's real floor is still the one staged",
                 Math.round(heldByHand) >= 1);
-        assertTrue("applied, the words count exactly whom paidTotal() counts (" + Formats.INSTANCE.count(Math.round(heldByHand)) + "): those paid at most "
-                        + Math.round(LabourMarket.PINNED_TOLERANCE * 100) + "% over the floor as set, or less (REV-WGB1: it said they are paid the floor itself)",
+        assertTrue("applied, the words count exactly whom paidTotal() counts (" + Formats.INSTANCE.count(Math.round(heldByHand)) + "): those " + FloorView.PAID_LIMIT
+                        + ", or less (REV-WGB1: it said they are paid the floor itself)",
                 same(applied.paidTotal(), heldByHand) && applied.paidUpTo() == twinLm.cashMinimumWage() * (1 + LabourMarket.PINNED_TOLERANCE)
-                        && applied.holdsWords(money).equals(Formats.INSTANCE.count(Math.round(heldByHand)) + " " + (Math.round(heldByHand) == 1 ? "worker is" : "workers are")
-                        + " paid " + money.apply(applied.paidUpTo()) + " or less, " + Math.round(LabourMarket.PINNED_TOLERANCE * 100) + "% over the floor as set."));
+                        && applied.holdsWords(money).equals(Formats.INSTANCE.count(Math.round(heldByHand)) + " " + (Math.round(heldByHand) == 1 ? "worker is " : "workers are ")
+                        + FloorView.PAID_LIMIT + ": " + money.apply(applied.paidUpTo()) + " a month or less."));
         PolicyBench.FloorFigures twinFigures = PolicyBench.floorFigures(twin, twinLm.getMinimumWage());
         assertTrue("...and tied to prices, the setting is the floor the month strikes, so no figure names a date: " + twinFigures.floor() + ", " + twinFigures.dialHead(),
                 twinFigures.floor().equals(Money.moneyFull(applied.floor())) && twinFigures.dialHead().equals(Money.moneyFull(applied.floor()) + " a month")
@@ -1649,12 +1654,41 @@ public class PolicyPreviewCheck {
                         && dated.dialHead().equals(setWords + " a month set · " + nextWords + " from next month") && dated.knob().equals("the floor " + nextWords + " from next month"));
         assertTrue("fixture: that job, paid half the average, is counted as paid the floor though it is paid neither the setting nor next month's floor",
                 tm.isPaidTheFloor(cheap) && tm.getWage(cheap) < setNow.heldNow() && setNow.paidTotal() >= filled[cheap.ordinal()] - 1e-9);
-        assertTrue("...and the words under the knob count exactly whom paidTotal() counts, those paid " + Money.moneyFull(setNow.paidUpTo()) + " or less, never 'paid the floor itself'",
+        assertTrue("...and the words under the knob and the count's caption count exactly whom paidTotal() counts, those " + FloorView.PAID_LIMIT + ", "
+                        + Money.moneyFull(setNow.paidUpTo()) + " a month or less, never 'paid the floor itself' or 'paid it'",
                 setNow.paidUpTo() == tm.cashMinimumWage() * (1 + LabourMarket.PINNED_TOLERANCE) && setNow.holdsWords(Money::moneyFull).equals(
-                        Math.round(setNow.paidTotal()) < 1 ? "Nobody here is paid it: unskilled work goes for " + Money.moneyFull(setNow.unskilledWage()) + "."
-                                : Formats.INSTANCE.count(Math.round(setNow.paidTotal())) + (Math.round(setNow.paidTotal()) == 1 ? " worker is" : " workers are") + " paid "
-                                        + Money.moneyFull(setNow.paidUpTo()) + " or less, " + Math.round(LabourMarket.PINNED_TOLERANCE * 100) + "% over the floor as set.")
-                        && dated.paidCaption().contains(Money.moneyFull(setNow.paidUpTo()) + " or less") == (Math.round(setNow.paidTotal()) >= 1));
+                        Math.round(setNow.paidTotal()) < 1 ? "Nobody is " + FloorView.PAID_LIMIT + ": unskilled work goes for " + Money.moneyFull(setNow.unskilledWage()) + "."
+                                : Formats.INSTANCE.count(Math.round(setNow.paidTotal())) + (Math.round(setNow.paidTotal()) == 1 ? " worker is " : " workers are ")
+                                        + FloorView.PAID_LIMIT + ": " + Money.moneyFull(setNow.paidUpTo()) + " a month or less.")
+                        && dated.paidCaption().contains(Money.moneyFull(setNow.paidUpTo()) + " a month or less") == (Math.round(setNow.paidTotal()) >= 1));
+
+        // REV-WGB1, delta 5: whether a figure names its date is decided on all the page prints of the two floors, money, shares and zone, never on
+        // rounded dollars alone ($28.38 set and $28.10 struck both print $28, but 101% and 100% of a $28.10 going rate, two zones apart).
+        double going = setNow.goingRate(), bindsAt = FloorView.NEVER_UNDER * going, hair = 1e-9;   // a billionth either side: the boundary in cash is the share's, not a product rounded either way
+        assertTrue("a floor a hair over the going rate and one a hair under it print the same money and share, and still name their dates: two zones;"
+                        + " so do two a hair either side of where the floor starts to bind",
+                Money.moneyFull(going * (1 + hair)).equals(Money.moneyFull(going)) && Formats.INSTANCE.pct(setNow.overGoing(going * (1 + hair))).equals(Formats.INSTANCE.pct(1.0))
+                        && setNow.zoneAt(going * (1 + hair)) != setNow.zoneAt(going * (1 - hair)) && PolicyBench.datesDiffer(tied, going * (1 + hair), going * (1 - hair))
+                        && setNow.zoneAt(bindsAt * (1 - hair)) != setNow.zoneAt(bindsAt * (1 + hair)) && PolicyBench.datesDiffer(tied, bindsAt * (1 - hair), bindsAt * (1 + hair)));
+        double[] shareOnly = null, sameAll = null;
+        for (int k = 0; k < 35_000 && (shareOnly == null || sameAll == null); k++) {
+            double lo = (.3 + k * 1e-5) * going, c = lo + 1e-5 * going;
+            boolean sameMoney = Money.moneyFull(lo).equals(Money.moneyFull(c)), sameZone = setNow.zoneAt(lo) == setNow.zoneAt(c);
+            boolean sameShares = Formats.INSTANCE.pct(setNow.overGoing(lo)).equals(Formats.INSTANCE.pct(setNow.overGoing(c)))
+                    && Formats.INSTANCE.pct(setNow.overAverage(lo)).equals(Formats.INSTANCE.pct(setNow.overAverage(c)));
+            if (sameMoney && sameZone && !sameShares && shareOnly == null) shareOnly = new double[] {lo, c};
+            boolean clear = true;   // nowhere near a rounding edge, in dollars or in either share
+            for (double x : new double[] {lo, c})
+                for (double r : new double[] {x * 1000, 100 * setNow.overGoing(x), 100 * setNow.overAverage(x)}) clear &= Math.abs(r - Math.floor(r) - .5) > .1;
+            if (sameMoney && sameZone && sameShares && clear && sameAll == null) sameAll = new double[] {lo, c};
+        }
+        double[] so = shareOnly, sa = sameAll;
+        out.printf("   the date rule: %s%n", so == null ? "no share-only pair" : Money.moneyFull(so[0]) + " " + Formats.INSTANCE.pct(setNow.overGoing(so[0])) + " / "
+                + Formats.INSTANCE.pct(setNow.overAverage(so[0])) + " against " + Money.moneyFull(so[1]) + " " + Formats.INSTANCE.pct(setNow.overGoing(so[1])) + " / "
+                + Formats.INSTANCE.pct(setNow.overAverage(so[1])));
+        assertTrue("two floors that print the same money in the same zone but a different share name their dates, and two that print the same everywhere do not",
+                so != null && sa != null && PolicyBench.datesDiffer(tied, so[1], so[0]) && !PolicyBench.datesDiffer(tied, sa[1], sa[0])
+                        && !PolicyBench.datesDiffer(tied, so[0], so[0]));
 
         FloorView kept = FloorView.of(tied, atMore);
         java.util.List<String[]> keptRows = PolicyBench.floorRows(tied, atMore);

@@ -1152,6 +1152,34 @@ public final class PolicyBench {
         return new FloorFigures(f.floor(), f.floorCaption(), f.going(), f.goingCaption(), f.paidCaption(), f.averageHead(), f.dialHead(), f.knob(), f.moves());
     }
 
+    /** Whether the page dates a floor set at `set` against `next` in today's money, in a city (PolicyScreen.datesDiffer(): money, shares and zones). */
+    public static boolean datesDiffer(Game g, double set, double next) {
+        return PolicyScreen.datesDiffer(FloorView.of(g, g.getLabourMarket().getMinimumWage()), set, next);
+    }
+
+    /**
+     * A line with these zones (each from its edge to the next, the last to `max`) and names, laid out alone at `width` (REV-WGB1): each zone's edges,
+     * whether its name is drawn, its width as written and its bar's tooltip. On the FX thread.
+     */
+    public static List<ZoneView> layZones(double min, double max, double[] edges, String[] names, double width) throws Exception {
+        return FollowBench.fx(() -> {
+            List<PolicyScreen.Line.Zone> zones = new ArrayList<>();
+            for (int i = 0; i < edges.length; i++) zones.add(new PolicyScreen.Line.Zone(edges[i], i + 1 < edges.length ? edges[i + 1] : max, Palette.CONTROL, names[i]));
+            PolicyScreen.Line line = new PolicyScreen.Line();
+            line.set(min, max, zones, List.of(), Double.NaN, "", false, width);
+            javafx.scene.layout.Pane root = new javafx.scene.layout.Pane(line);
+            new javafx.scene.Scene(root, width + 20, 200);
+            root.applyCss();
+            root.layout();
+            List<ZoneView> out = new ArrayList<>();
+            for (int i = 0; i < zones.size(); i++) {
+                double[] x = line.zoneX(i);
+                out.add(new ZoneView(zones.get(i).from(), zones.get(i).to(), zones.get(i).name(), x[0], x[1], line.zoneNameShown(i), line.zoneNameWidth(i), line.zoneTip(i)));
+            }
+            return out;
+        });
+    }
+
     /** The name of the wage line's zone a figure in today's money stands in, in a city (PolicyScreen.wageZone(): FloorView's one boundary). */
     public static String wageZone(Game g, double at) {
         return PolicyScreen.wageZone(FloorView.of(g, g.getLabourMarket().getMinimumWage()), at);
@@ -1250,7 +1278,7 @@ public final class PolicyBench {
     }
 
     /** One zone of a line: its ends as values and as laid out (left and right edge). */
-    public record ZoneView(double from, double to, String name, double left, double right) { }
+    public record ZoneView(double from, double to, String name, double left, double right, boolean shown, double nameWidth, String tip) { }
 
     /** A line as drawn: whose it is ("floor" or the bank rule's name), its scale, its width, the knob (value and where it stands), its marks and zones, and whether its track is amber. */
     public record LineView(String id, double min, double max, double width, double knob, double knobX, List<MarkView> marks, List<ZoneView> zones, boolean amber) {
@@ -1271,7 +1299,8 @@ public final class PolicyBench {
                 List<ZoneView> zones = new ArrayList<>();
                 for (int i = 0; i < l.zones().size(); i++) {
                     double[] x = l.zoneX(i);
-                    zones.add(new ZoneView(l.zones().get(i).from(), l.zones().get(i).to(), l.zones().get(i).name(), x[0], x[1]));
+                    zones.add(new ZoneView(l.zones().get(i).from(), l.zones().get(i).to(), l.zones().get(i).name(), x[0], x[1], l.zoneNameShown(i), l.zoneNameWidth(i),
+                            l.zoneTip(i)));
                 }
                 out.add(new LineView(String.valueOf(l.getProperties().get(l.getProperties().containsKey("rule") ? "rule" : "line")), l.min(), l.max(), l.getWidth(),
                         l.knob(), l.knobX(), marks, zones, l.amber()));
