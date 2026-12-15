@@ -22,6 +22,8 @@ import java.util.concurrent.locks.ReentrantLock;
 final class SavedGenerations {
     private static final Gson GSON = new Gson();
     private static final String UNRESOLVED = "unresolved-legacy-generation";
+    /** Interrupted publication metadata is small; an oversized optional ledger remains untouched. */
+    private static final int MAX_HEAD_BYTES = 1024 * 1024;
     private static final ConcurrentHashMap<Path, ReentrantLock> LOCKS = new ConcurrentHashMap<>();
     private final Path authority;
 
@@ -44,6 +46,7 @@ final class SavedGenerations {
     }
     private record Pending(Generation before, Generation after, String target, String oldHash, String newHash) { }
     private record Head(String authority, Generation current, Pending pending, String target, String hash) { }
+    private record PublicationInputs(Path destination, String newHash, String oldHash) { }
 
     SavedGenerations(Path authority) { this(authority, false); }
     SavedGenerations(Path authority, boolean readOnly) {
@@ -324,34 +327,87 @@ final class SavedGenerations {
         void stagedHistory(StagedHistory history) { stagedHistory = history; }
         void coverage(SavedHistory.Coverage proof) { coverage = proof; }
         boolean wasSwapped() { return swapped; }
-        void prepare(Path target, Path tmp, String cityHash) throws IOException {
-            Path destination = SavePaths.within(authority, target);
-            var inspected = OptionalReads.read("saved timeline head", authority, () -> {
+        @OptionalReads.Entry
+        private OptionalReads.Outcome<Generation> inspectHead(Path destination) {
+            return OptionalReads.read("saved timeline head", authority, () -> {
                 ledger = file(destination);
-                return recoverFile(ledger, null);
+                if (!OptionalReads.absent(ledger) && Files.size(ledger) > MAX_HEAD_BYTES)
+                    throw new IOException("The saved timeline head is too large.");
+                Generation recovered = recoverFile(ledger, null);
+                preservePendingHead(ledger);
+                return recovered;
             });
+        }
+        /** These are the actual current city and staged replacement inputs, never optional graph evidence. */
+        private PublicationInputs requiredInputs(Path target, Path tmp) throws IOException {
+            Path destination = SavePaths.within(authority, target);
+            String newHash = GameFiles.fileHash(tmp);
+            String oldHash = Files.notExists(target, LinkOption.NOFOLLOW_LINKS) ? null : GameFiles.fileHash(target);
+            try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+            return new PublicationInputs(destination, newHash, oldHash);
+        }
+        void prepare(Path target, Path tmp, String cityHash) throws IOException {
+            PublicationInputs inputs = requiredInputs(target, tmp);
+            Path destination = inputs.destination();
+            var inspected = inspectHead(destination);
             headAvailable = inspected.available();
             Generation prior = inspected.value();
             if (prior == null) prior = before;
             if (prior != null && prior.unresolved()) prior = null;
             if (prior != null && sameTimeline(city, prior.city()) && writer.equals(prior.writer()) && ordinal < prior.ordinal()) return;
-            String newHash = GameFiles.fileHash(tmp);
+            String newHash = inputs.newHash();
             Witness witness = new Witness(city, cityHash == null ? newHash : cityHash);
             List<Witness> witnesses = new ArrayList<>();
             if (prior != null && sameTimeline(city, prior.city()) && writer.equals(prior.writer()) && ordinal == prior.ordinal()) witnesses.addAll(prior.witnesses());
             if (!witnesses.contains(witness)) witnesses.add(witness);
             published = new Generation(writer, ordinal, witnesses);
-            String oldHash = Files.notExists(target, LinkOption.NOFOLLOW_LINKS) ? null : GameFiles.fileHash(target);
-            try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+            String oldHash = inputs.oldHash();
             String relative = authority.relativize(destination).toString().replace('\\', '/');
             if (cityHash == null) new PendingHistories(authority, destination, coverage).prepare(witness, stagedHistory);
             targetName = relative; targetHash = newHash;
-            if (headAvailable) store(ledger, new Head(null, prior, new Pending(prior, published, relative, oldHash, newHash), null, null));
+            if (headAvailable) {
+                Generation preceding = prior;
+                headAvailable = OptionalReads.read("saved timeline head publication", authority, () -> {
+                    store(ledger, new Head(null, preceding, new Pending(preceding, published, relative, oldHash, newHash), null, null));
+                    return true;
+                }).available();
+            }
         }
-        void committed() throws IOException { if (published != null && headAvailable) store(ledger, new Head(null, published, null, targetName, targetHash)); }
+        void committed() throws IOException {
+            if (published != null && headAvailable) OptionalReads.read("saved timeline head publication", authority, () -> {
+                store(ledger, new Head(null, published, null, targetName, targetHash)); return true;
+            });
+        }
         void swapped() { swapped = true; if (stageForChecks != null) stageForChecks.accept("afterCitySwap"); }
         Generation generation() { return published; }
         Path authority() { return authority; }
+    }
+
+    /** Keep the old interrupted witness before reusing the mutable target ledger; never copy full history here. */
+    private void preservePendingHead(Path ledger) throws IOException {
+        if (OptionalReads.absent(ledger)) return;
+        if (Files.size(ledger) > MAX_HEAD_BYTES) throw new IOException("The saved timeline head is too large.");
+        byte[] bytes;
+        try (var input = Files.newInputStream(ledger)) { bytes = input.readNBytes(MAX_HEAD_BYTES + 1); }
+        if (bytes.length > MAX_HEAD_BYTES) throw new IOException("The saved timeline head grew while reading.");
+        Head previous = GSON.fromJson(new String(bytes, StandardCharsets.UTF_8), Head.class);
+        if (previous == null) throw new IOException("The saved timeline head is empty.");
+        if (previous.pending() == null) return;
+        String hash = GameFiles.byteHash(bytes);
+        if (!hash.equals(GameFiles.fileHash(ledger))) throw new IOException("The saved timeline head changed while reading.");
+        Path kept = SavePaths.within(authority, ledger.resolveSibling(ledger.getFileName() + ".pending." + hash + ".original"));
+        if (OptionalReads.absent(kept)) {
+            Path tmp = SavePaths.within(authority, kept.resolveSibling(kept.getFileName() + ".tmp"));
+            boolean created = false;
+            try {
+                Files.write(tmp, bytes, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+                created = true;
+                try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.WRITE)) { channel.force(true); }
+                Files.move(tmp, kept);
+            } finally { if (created) Files.deleteIfExists(tmp); }
+        }
+        if (!hash.equals(GameFiles.fileHash(kept)) || !hash.equals(GameFiles.fileHash(ledger)))
+            throw new IOException("The interrupted timeline witness could not be preserved exactly.");
     }
 
     private void store(Path file, Head head) throws IOException {

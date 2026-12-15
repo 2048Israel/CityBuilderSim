@@ -1,8 +1,12 @@
 package ham.citybuildersim;
 
 import com.sun.source.tree.ClassTree;
+import com.sun.source.tree.BlockTree;
+import com.sun.source.tree.CatchTree;
 import com.sun.source.tree.CompilationUnitTree;
 import com.sun.source.tree.ExpressionTree;
+import com.sun.source.tree.EnhancedForLoopTree;
+import com.sun.source.tree.ForLoopTree;
 import com.sun.source.tree.IdentifierTree;
 import com.sun.source.tree.LambdaExpressionTree;
 import com.sun.source.tree.MemberReferenceTree;
@@ -10,7 +14,12 @@ import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.tree.MethodInvocationTree;
 import com.sun.source.tree.MethodTree;
 import com.sun.source.tree.NewClassTree;
+import com.sun.source.tree.ParenthesizedTree;
+import com.sun.source.tree.SwitchTree;
+import com.sun.source.tree.SwitchExpressionTree;
 import com.sun.source.tree.Tree;
+import com.sun.source.tree.TryTree;
+import com.sun.source.tree.TypeCastTree;
 import com.sun.source.tree.VariableTree;
 import com.sun.source.util.JavacTask;
 import com.sun.source.util.SourcePositions;
@@ -23,6 +32,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,10 +54,11 @@ final class OptionalReadArchitectureCheck {
             "GameFiles.fileHash", "SavePaths.canonical", "SavePaths.within", "SavePaths.bounded", "SavePaths.relative",
             "GameFiles.saveFile", "GameFiles.mapFile", "GameFiles.historyFile", "GameFiles.savesDirectory",
             "GameFiles.recordingsDirectory", "GameFiles.legacyFlatSave", "GameFiles.legacyFlatHistory",
-            "SavedGenerations.canonical", "SavedGenerations.savesDirectory", "SavedTimeline.Origin.load",
+            "SavedGenerations.canonical", "SavedGenerations.savesDirectory", "SavedGenerations.Publication.requiredInputs", "SavedTimeline.Origin.load",
             "SavedHistory.read", "SavedHistory.verifiedRead", "SavedHistory.Reference.capture",
             "SavedHistory.Reference.verify", "SavedHistory.Reference.resolve", "SavedHistory.Reference.load",
-            "SavedHistory.Reference.pin", "SavedHistory.Pins.<init>", "SavedHistory.Coverage.covers",
+            "SavedHistory.Reference.pin", "SavedHistory.Reference.converted", "SavedHistory.Pins.<init>",
+            "SavedHistory.Pins.keep", "SavedHistory.Pins.verified", "SavedHistory.Coverage.covers",
             "SaveConversions.Source.capture", "SaveConversions.Source.read", "SaveConversions.Source.verify",
             "SaveConversions.Source.preserved", "SaveConversions.Source.pin", "OptionalReads.Read.read",
             "Recording.generation", "OptionalReads.read", "OptionalReads.absent", "OptionalReads.missingDirectory");
@@ -68,16 +79,20 @@ final class OptionalReadArchitectureCheck {
             "SaveConversions.convertedHistory", "SaveConversions.Prepared.verifyAbsentConversionInputs",
             "SavedHistory.destinationNeedsPreservation", "SavedHistory.checkReplacement",
             "PendingHistories.protect", "PendingHistories.stage", "PendingHistories.prepare", "PendingHistories.settle",
-            "PendingHistories.discardUnpublished", "SavedGenerations.Publication.prepare", "SavedGenerations.store",
+            "PendingHistories.discardUnpublished", "SavedGenerations.Publication.requiredInputs", "SavedGenerations.store",
             "SavedGenerations.rememberLatest", "SavedGenerations.underWriterLock",
             "Recording.monthTask", "Recording.historyTask", "Recording.hasMonthsFrom", "Recording.dropMonthsFrom",
             "SavedBackups.install", "SavedBackups.cleanup", "SavedBackups.Plan.handles", "GameFiles.captureHistory",
-            "GameFiles.captureCurrentHistory");
+            "GameFiles.captureCurrentHistory", "SavedHistory.Pins.Cleanup.run");
     private static final Set<String> FILE_READS = Set.of("newInputStream", "newBufferedReader", "newByteChannel",
             "readString", "readAllBytes", "readAllLines", "lines", "list", "walk", "find", "newDirectoryStream",
             "exists", "notExists", "isRegularFile", "isDirectory", "isReadable", "isWritable", "size",
             "getLastModifiedTime", "getAttribute", "readAttributes", "readSymbolicLink", "isSameFile", "copy");
     private static final Set<String> INPUT_CONSTRUCTORS = Set.of("FileInputStream", "FileReader", "RandomAccessFile");
+    // One mixed publisher has an explicit required-city input edge; its other raw reads remain inventoried.
+    private static boolean requiredInputEdge(Method caller, Method callee) {
+        return caller.key.equals("SavedGenerations.Publication.prepare") && callee.key.equals("SavedGenerations.Publication.requiredInputs");
+    }
 
     /** Throws with the optional root and source edge; callers turn this into one normal harness assertion. */
     static void check(Path project) throws IOException {
@@ -97,6 +112,16 @@ final class OptionalReadArchitectureCheck {
             throw new IOException("Optional guard rejected its wrapped control.");
         if (parse(Map.of("Probe", start + "try { return helper(); } catch (Exception e) { return null; }" + end)).inspectOptional().isEmpty())
             throw new IOException("Optional guard accepted a caught helper bypass.");
+        String scoped = "package ham.citybuildersim; class Probe { static class Member { Object raw() throws Exception {"
+                + " return java.nio.file.Files.readString(java.nio.file.Path.of(\"x\")); } }"
+                + " @OptionalReads.Entry Object probe() throws Exception { for (java.nio.file.Path member : java.util.List.<java.nio.file.Path>of())"
+                + " member.resolveSibling(member.getFileName()); for (Member member : java.util.List.<Member>of()) member.raw(); return null; } }";
+        if (parse(Map.of("Probe", scoped)).inspectOptional().stream().noneMatch(message -> message.contains("Probe.Member.raw") && message.contains("unguarded read")))
+            throw new IOException("Optional guard lost a scoped internal reader behind an earlier external variable of the same name.");
+        String wrappedScoped = scoped.replace("for (java.nio.file.Path member", "return OptionalReads.read(\"scoped\", null, () -> { for (java.nio.file.Path member")
+                .replace("return null; } }", "return null; }); } }");
+        if (!parse(Map.of("Probe", wrappedScoped)).inspectOptional().isEmpty())
+            throw new IOException("Optional guard confused scoped Path and internal Member bindings inside a boundary.");
         try { parse(Map.of()).inspect(); throw new IOException("Optional guard accepted an empty scan."); }
         catch (IllegalArgumentException expected) { }
         Method node = model.methods.values().stream().filter(method -> method.key.equals("SavedHistory.optional")
@@ -122,6 +147,15 @@ final class OptionalReadArchitectureCheck {
                 + " java.nio.file.Files.readAllBytes(files.historyFile(slot)); " + conversions.substring(body));
         if (parse(mutated).inspect().stream().noneMatch(message -> message.contains("SaveConversions.prepareInputs") && message.contains("unclassified")))
             throw new IOException("Optional guard accepted a new optional read in the actual mixed prepare method.");
+        Method publisher = model.methods.values().stream().filter(method -> method.key.equals("SavedGenerations.Publication.prepare"))
+                .findFirst().orElseThrow(() -> new IOException("Missing actual mixed-publication mutation control."));
+        String generations = actual.get("SavedGenerations");
+        int publicationBody = (int) model.positions.getStartPosition(publisher.unit, publisher.tree.getBody()) + 1;
+        mutated = new LinkedHashMap<>(actual);
+        mutated.put("SavedGenerations", generations.substring(0, publicationBody)
+                + " java.nio.file.Files.readAllBytes(target.resolveSibling(\"autosave-history.json\")); " + generations.substring(publicationBody));
+        if (parse(mutated).inspect().stream().noneMatch(message -> message.contains("SavedGenerations.Publication.prepare") && message.contains("unclassified")))
+            throw new IOException("Optional guard accepted a new optional read in the actual mixed publication method.");
         int close = source.lastIndexOf('}');
         if (close < 0) throw new IOException("Missing actual SavedHistory class for the incoming-helper control.");
         String caller = " private static Object r19IncomingOriginalsControl(java.nio.file.Path folder) { ";
@@ -138,6 +172,36 @@ final class OptionalReadArchitectureCheck {
         if (parse(mutated).inspect().stream().noneMatch(message -> message.contains("r19IncomingOriginalsControl")
                 && message.contains("needs optional boundary") && message.contains("SavedHistory.originals")))
             throw new IOException("Optional guard accepted an unguarded caught caller of the actual private optional originals helper.");
+        String primitiveParameters = "java.nio.file.Path path, String hash, Reference reference, Pins pins";
+        List<String> primitiveEdges = List.of("Reference.converted(path, hash, reference.metadata, null, null)", "pins.keep(path, hash)",
+                "pins.verified(path, hash)", "((Reference) reference).load()");
+        StringBuilder wrappedPrimitives = new StringBuilder(), caughtPrimitives = new StringBuilder();
+        for (int index = 0; index < primitiveEdges.size(); index++) {
+            String edge = primitiveEdges.get(index);
+            String primitiveCaller = " private static Object r19IncomingPrimitiveControl" + index + "(" + primitiveParameters + ") { ";
+            wrappedPrimitives.append(primitiveCaller).append("return OptionalReads.read(\"control\", path, () -> ").append(edge).append(").value(); }");
+            caughtPrimitives.append(primitiveCaller).append("try { return ").append(edge)
+                    .append("; } catch (java.io.IOException | RuntimeException failure) { return null; } }");
+        }
+        mutated = new LinkedHashMap<>(actual);
+        mutated.put("SavedHistory", source.substring(0, close) + wrappedPrimitives + source.substring(close));
+        if (!parse(mutated).inspect().isEmpty()) throw new IOException("Optional guard rejected the wrapped shared primitive controls.");
+        mutated.put("SavedHistory", source.substring(0, close) + caughtPrimitives + source.substring(close));
+        List<String> primitiveFailures = parse(mutated).inspect();
+        for (int index = 0; index < primitiveEdges.size(); index++) {
+            String callerName = "r19IncomingPrimitiveControl" + index;
+            if (primitiveFailures.stream().noneMatch(message -> message.contains(callerName) && message.contains("unclassified raw read")))
+                throw new IOException("Optional guard accepted an unguarded caught shared primitive control: " + primitiveEdges.get(index));
+        }
+        String fieldCaller = " private static class R19IncomingFieldControl { Reference reference; Object open() { ";
+        mutated = new LinkedHashMap<>(actual);
+        mutated.put("SavedHistory", source.substring(0, close) + fieldCaller
+                + "return OptionalReads.read(\"control\", null, () -> this.reference.load()).value(); } }" + source.substring(close));
+        if (!parse(mutated).inspect().isEmpty()) throw new IOException("Optional guard rejected a wrapped actual typed-field reader control.");
+        mutated.put("SavedHistory", source.substring(0, close) + fieldCaller
+                + "try { return this.reference.load(); } catch (java.io.IOException | RuntimeException failure) { return null; } } }" + source.substring(close));
+        if (parse(mutated).inspect().stream().noneMatch(message -> message.contains("R19IncomingFieldControl.open") && message.contains("unclassified raw read")))
+            throw new IOException("Optional guard accepted an unguarded caught actual typed-field reader control.");
         Method map = model.methods.values().stream().filter(method -> method.key.equals("Game.captureSavedMap"))
                 .findFirst().orElseThrow(() -> new IOException("Missing actual optional map capture control."));
         String game = actual.get("Game");
@@ -173,8 +237,15 @@ final class OptionalReadArchitectureCheck {
         }
     }
 
+    private record Binding(String name, String type, ExpressionTree initializer, Binding previous) {
+        Binding find(String wanted) {
+            for (Binding binding = this; binding != null; binding = binding.previous)
+                if (binding.name.equals(wanted)) return binding;
+            return null;
+        }
+    }
     private record Method(String id, String key, String owner, MethodTree tree, CompilationUnitTree unit,
-                          Map<String, String> variables, Map<String, ExpressionTree> initializers, boolean optional) { }
+                          Map<Tree, Binding> bindings, boolean optional) { }
     private static String type(Tree tree) {
         if (tree == null) return "";
         return tree.toString().replaceAll("<.*>", "").replace("[]", "").replace("...", "").trim();
@@ -193,33 +264,73 @@ final class OptionalReadArchitectureCheck {
             for (CompilationUnitTree unit : units) new TreeScanner<Void, String>() {
                 final Map<String, String> fields = new HashMap<>();
                 @Override public Void visitClass(ClassTree tree, String outer) {
+                    Map<String, String> enclosing = new HashMap<>(fields);
                     String name = tree.getSimpleName().toString();
                     if (name.isEmpty()) name = "anonymous" + positions.getStartPosition(unit, tree);
                     String owner = outer == null ? name : outer + "." + name;
                     classes.put(owner, owner); classes.putIfAbsent(name, owner);
                     for (Tree member : tree.getMembers()) if (member instanceof VariableTree variable) {
                         fields.put(variable.getName().toString(), type(variable.getType()));
-                        if (tree.getKind() == Tree.Kind.RECORD) properties.put(owner + "." + variable.getName(), type(variable.getType()));
+                        properties.put(owner + "." + variable.getName(), type(variable.getType()));
                     }
-                    return super.visitClass(tree, owner);
+                    super.visitClass(tree, owner);
+                    fields.clear(); fields.putAll(enclosing);
+                    return null;
                 }
                 @Override public Void visitMethod(MethodTree tree, String owner) {
                     if (owner == null || tree.getBody() == null) return null;
                     String key = owner + "." + tree.getName();
                     String id = key + "/" + tree.getParameters().size() + "@" + positions.getStartPosition(unit, tree);
-                    Map<String, String> variables = new HashMap<>(fields);
-                    Map<String, ExpressionTree> initializers = new HashMap<>();
+                    Binding inherited = null;
+                    for (var field : fields.entrySet()) inherited = new Binding(field.getKey(), field.getValue(), null, inherited);
+                    for (VariableTree parameter : tree.getParameters())
+                        inherited = new Binding(parameter.getName().toString(), type(parameter.getType()), null, inherited);
+                    Binding initial = inherited;
+                    Map<Tree, Binding> bindings = new IdentityHashMap<>();
                     new TreeScanner<Void, Void>() {
+                        Binding scope = initial;
+                        @Override public Void scan(Tree node, Void unused) {
+                            if (node != null) bindings.put(node, scope);
+                            return super.scan(node, unused);
+                        }
                         @Override public Void visitVariable(VariableTree variable, Void unused) {
-                            variables.put(variable.getName().toString(), type(variable.getType()));
-                            if (variable.getInitializer() != null) initializers.put(variable.getName().toString(), variable.getInitializer());
+                            scope = new Binding(variable.getName().toString(), type(variable.getType()), variable.getInitializer(), scope);
                             return super.visitVariable(variable, unused);
                         }
+                        @Override public Void visitBlock(BlockTree block, Void unused) {
+                            Binding enclosing = scope; super.visitBlock(block, unused); scope = enclosing; return null;
+                        }
+                        @Override public Void visitForLoop(ForLoopTree loop, Void unused) {
+                            Binding enclosing = scope; super.visitForLoop(loop, unused); scope = enclosing; return null;
+                        }
+                        @Override public Void visitEnhancedForLoop(EnhancedForLoopTree loop, Void unused) {
+                            Binding enclosing = scope;
+                            scan(loop.getExpression(), unused); scan(loop.getVariable(), unused); scan(loop.getStatement(), unused);
+                            scope = enclosing; return null;
+                        }
+                        @Override public Void visitCatch(CatchTree caught, Void unused) {
+                            Binding enclosing = scope; super.visitCatch(caught, unused); scope = enclosing; return null;
+                        }
+                        @Override public Void visitLambdaExpression(LambdaExpressionTree lambda, Void unused) {
+                            Binding enclosing = scope; super.visitLambdaExpression(lambda, unused); scope = enclosing; return null;
+                        }
+                        @Override public Void visitTry(TryTree attempt, Void unused) {
+                            Binding enclosing = scope;
+                            scan(attempt.getResources(), unused); scan(attempt.getBlock(), unused);
+                            scope = enclosing; scan(attempt.getCatches(), unused); scan(attempt.getFinallyBlock(), unused);
+                            scope = enclosing; return null;
+                        }
+                        @Override public Void visitSwitch(SwitchTree selection, Void unused) {
+                            Binding enclosing = scope; super.visitSwitch(selection, unused); scope = enclosing; return null;
+                        }
+                        @Override public Void visitSwitchExpression(SwitchExpressionTree selection, Void unused) {
+                            Binding enclosing = scope; super.visitSwitchExpression(selection, unused); scope = enclosing; return null;
+                        }
                         @Override public Void visitClass(ClassTree nested, Void unused) { return null; }
-                    }.scan(tree, null);
+                    }.scan(tree.getBody(), null);
                     boolean optional = tree.getModifiers().getAnnotations().stream().anyMatch(a -> a.getAnnotationType().toString().equals("OptionalReads.Entry")
                             || owner.equals("OptionalReads") && a.getAnnotationType().toString().equals("Entry"));
-                    Method method = new Method(id, key, owner, tree, unit, variables, initializers, optional);
+                    Method method = new Method(id, key, owner, tree, unit, bindings, optional);
                     methods.put(id, method); named.computeIfAbsent(key, ignored -> new ArrayList<>()).add(method);
                     return super.visitMethod(tree, owner);
                 }
@@ -245,7 +356,7 @@ final class OptionalReadArchitectureCheck {
                         problem(method, method, edge, "unclassified raw read " + description);
                 }
                 @Override void call(Method callee, boolean guarded, Tree edge) {
-                    if (READERS.contains(callee.key)) raw(edge, callee.key, guarded);
+                    if (READERS.contains(callee.key)) { if (!requiredInputEdge(method, callee)) raw(edge, callee.key, guarded); }
                     else if (!guarded && optionalVisited.contains(callee.id) && effects.contains(callee.id)
                             && !optionalVisited.contains(method.id) && !REQUIRED.contains(method.key) && !READERS.contains(method.key))
                         problem(method, method, edge, "needs optional boundary before " + callee.key);
@@ -286,21 +397,49 @@ final class OptionalReadArchitectureCheck {
             String message = root.key + " -> " + at.key + ":" + at.unit.getLineMap().getLineNumber(position) + " " + description;
             if (!errors.contains(message)) errors.add(message);
         }
-        String owner(String expression, Method method) {
+        Binding binding(Method method, Tree site, String name) {
+            Binding scope = method.bindings.get(site);
+            return scope == null ? null : scope.find(name);
+        }
+        String owner(String expression, Method method, Tree site) {
             if (expression.equals("this") || expression.equals("super")) return method.owner;
-            String declared = method.variables.get(expression);
-            if (declared != null && !declared.equals("var")) return classes.getOrDefault(declared, classes.getOrDefault(declared.substring(declared.lastIndexOf('.') + 1), ""));
+            Binding local = binding(method, site, expression);
+            if (local != null) {
+                String declared = local.type;
+                if (!declared.isEmpty() && !declared.equals("var"))
+                    return classes.getOrDefault(declared, classes.getOrDefault(declared.substring(declared.lastIndexOf('.') + 1), ""));
+                if (local.initializer != null && !(local.initializer instanceof LambdaExpressionTree))
+                    return receiver(local.initializer, method);
+                // An unresolved local may hide an internal reader: never classify it as external.
+                return "?";
+            }
             if (classes.containsKey(expression)) return classes.get(expression);
             for (String name : classes.keySet()) if (name.endsWith("." + expression)) return classes.get(name);
             return "";
         }
         String receiver(ExpressionTree expression, Method method) {
-            if (expression instanceof NewClassTree constructor) return owner(type(constructor.getIdentifier()), method);
+            if (expression instanceof ParenthesizedTree parentheses) return receiver(parentheses.getExpression(), method);
+            if (expression instanceof TypeCastTree cast) return owner(type(cast.getType()), method, expression);
+            if (expression instanceof NewClassTree constructor) return owner(type(constructor.getIdentifier()), method, expression);
+            if (expression instanceof MemberSelectTree select) {
+                if (classes.containsKey(expression.toString())) return classes.get(expression.toString());
+                String receiver = receiver(select.getExpression(), method);
+                String property = properties.get(receiver + "." + select.getIdentifier());
+                if (property != null) return owner(property, method, expression);
+                if (!receiver.isEmpty()) return "?";
+            }
             if (expression instanceof MethodInvocationTree invocation) {
                 List<Method> targets = targets(invocation, method);
-                if (targets.size() == 1) return owner(type(targets.get(0).tree.getReturnType()), method);
+                if (targets.size() == 1) return owner(type(targets.get(0).tree.getReturnType()), method, expression);
+                if (targets.size() > 1) return "?";
+                if (invocation.getMethodSelect() instanceof MemberSelectTree select) {
+                    String receiver = receiver(select.getExpression(), method);
+                    String property = properties.get(receiver + "." + select.getIdentifier());
+                    if (property != null) return owner(property, method, expression);
+                    if (!receiver.isEmpty()) return "?";
+                }
             }
-            return owner(expression.toString(), method);
+            return owner(expression.toString(), method, expression);
         }
         List<Method> targets(MethodInvocationTree invocation, Method method) {
             String name, owner;
@@ -332,7 +471,8 @@ final class OptionalReadArchitectureCheck {
                 return tree.getInitializer() instanceof LambdaExpressionTree ? null : super.visitVariable(tree, guarded);
             }
             void argument(ExpressionTree expression, boolean guarded) {
-                if (expression instanceof IdentifierTree identifier && method.initializers.get(identifier.getName().toString()) instanceof LambdaExpressionTree lambda)
+                Binding local = expression instanceof IdentifierTree identifier ? binding(method, expression, identifier.getName().toString()) : null;
+                if (local != null && local.initializer instanceof LambdaExpressionTree lambda)
                     scan(lambda.getBody(), guarded);
                 else scan(expression, guarded);
             }
@@ -349,14 +489,18 @@ final class OptionalReadArchitectureCheck {
                     if ((qualifier.equals("Files") || qualifier.equals("java.nio.file.Files")) && FILE_READS.contains(name)) raw(tree, selected, guarded);
                     if (qualifier.equals("FileChannel") && name.equals("open") && tree.getArguments().stream().noneMatch(a -> a.toString().contains("WRITE")))
                         raw(tree, selected, guarded);
-                    String declared = method.variables.get(qualifier);
+                    Binding local = binding(method, tree, qualifier);
+                    String declared = local == null ? null : local.type;
                     if (declared != null && (declared.equals("OptionalReads.Read") || declared.equals("Read")) && name.equals("read"))
                         raw(tree, "OptionalReads.Read.read", guarded);
                 }
                 List<Method> targets = targets(tree, method);
                 for (Method target : targets) call(target, guarded, tree);
+                if (tree.getMethodSelect() instanceof MemberSelectTree select && receiver(select.getExpression(), method).equals("?"))
+                    raw(tree, "unresolved receiver " + selected, guarded);
                 if (visited != null && targets.isEmpty() && tree.getMethodSelect() instanceof MemberSelectTree select
                         && !receiver(select.getExpression(), method).isEmpty()
+                        && !(guarded && receiver(select.getExpression(), method).equals("?"))
                         && !properties.containsKey(receiver(select.getExpression(), method) + "." + select.getIdentifier())
                         && !select.getIdentifier().toString().equals("valueOf"))
                     problem(root, method, tree, "unresolved internal edge " + selected);
@@ -367,7 +511,7 @@ final class OptionalReadArchitectureCheck {
             }
             @Override public Void visitNewClass(NewClassTree tree, Boolean guarded) {
                 if (INPUT_CONSTRUCTORS.contains(type(tree.getIdentifier()))) raw(tree, tree.getIdentifier().toString(), guarded);
-                String owner = owner(type(tree.getIdentifier()), method);
+                String owner = owner(type(tree.getIdentifier()), method, tree);
                 for (Method constructor : named.getOrDefault(owner + ".<init>", List.of()))
                     if (constructor.tree.getParameters().size() == tree.getArguments().size()) call(constructor, guarded, tree);
                 for (ExpressionTree argument : tree.getArguments()) argument(argument, guarded);
@@ -376,7 +520,8 @@ final class OptionalReadArchitectureCheck {
             @Override public Void visitMemberReference(MemberReferenceTree tree, Boolean guarded) {
                 String owner = receiver(tree.getQualifierExpression(), method);
                 List<Method> targets = named.getOrDefault(owner + "." + tree.getName(), List.of());
-                if (visited != null && targets.isEmpty() && !owner.isEmpty()
+                if (owner.equals("?")) raw(tree, "unresolved receiver " + tree, guarded);
+                if (visited != null && targets.isEmpty() && !owner.isEmpty() && !(guarded && owner.equals("?"))
                         && !properties.containsKey(owner + "." + tree.getName()))
                     problem(root, method, tree, "unresolved internal reference " + tree);
                 for (Method target : targets) call(target, guarded, tree);

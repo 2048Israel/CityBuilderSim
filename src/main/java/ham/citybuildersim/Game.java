@@ -19320,8 +19320,12 @@ public class Game {
                 }
                 // A successful job may have been replaced before its report reaches this city's thread.
                 boolean needsProof = inbox.needsSaveProof(context, w.slot());
-                boolean verified = w.result().whole() && needsProof && SavedHistory.verifiesWrittenPair(
-                        gameFiles, w.slot(), w.month(), w.cityId(), w.pairToken());
+                boolean verified;
+                try (OptionalReads.Scope proof = OptionalReads.scope()) {
+                    verified = w.result().whole() && needsProof && SavedHistory.verifiesWrittenPair(
+                            gameFiles, w.slot(), w.month(), w.cityId(), w.pairToken());
+                    inbox.optionalAvailability(w.month(), proof.issues(), context);
+                }
                 inbox.autosaveWritten(w.month(), w.result(), verified, context);
             }
         }

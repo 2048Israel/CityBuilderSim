@@ -2656,14 +2656,15 @@ public final class SaveCompatibilityCheck {
             if (loaded.getLoadFailure() == null) SaveFileCheck.leavesOff("", withoutGraphAvailability(object(cityBytes), sourceContext),
                     withoutGraphAvailability(new com.google.gson.Gson().toJsonTree(loaded.prepareSaveForChecks(0, object(cityBytes).get("slotName").getAsString()).data()), sourceContext), loadedFigures);
             boolean graphNotice = loaded.getInbox().all().stream().anyMatch(n -> !n.isResolved()
-                    && n.getKey().equals("saved-history-unavailable") && sourceContext.equals(n.saveContext())
-                    && n.getBody().stream().anyMatch(line -> line.contains("not available")));
-            check(label + " optional journal scan has a factual graph notice for only this loaded pair", graphNotice);
+                    && n.getKey().equals("saved-backup-unavailable") && sourceContext.equals(n.saveContext())
+                    && String.join(" ", n.getBody()).contains("could not be read")
+                    && String.join(" ", n.getBody()).contains("unchanged"));
+            check(label + " optional journal scan has a distinct factual backup notice for only this loaded pair", graphNotice);
             boolean valid = loaded.getLoadFailure() == null && loaded.getMonth() == 19
                     && loadedFigures.isEmpty() && historyDigest(early.history()).equals(historyDigest(loaded.getHistorySave()));
             check(label + " Resume0 loads its exact full city and own graph pair despite the unrelated journal", valid);
             boolean whole = false, own = false;
-            if (valid) {
+            if (loaded.getLoadFailure() == null) {
                 loaded.resumeGame();
                 GameFiles destination = GameFiles.scratch("SAVE1-journal-IO-fresh-destination");
                 SaveWriter.Job nativeSource = loaded.prepareSaveForChecks(0, label + " conservative Save As");
@@ -2679,7 +2680,7 @@ public final class SaveCompatibilityCheck {
                             && reopenedFigures.isEmpty()
                             && historyDigest(early.history()).equals(historyDigest(reopened.getHistorySave()))
                             && reopened.getInbox().all().stream().anyMatch(n -> !n.isResolved()
-                                    && n.getKey().equals("saved-history-unavailable") && sourceContext.equals(n.saveContext()))
+                                    && n.getKey().equals("saved-backup-unavailable") && sourceContext.equals(n.saveContext()))
                             && savedPairTokenMatches(destination, 0) && !hasFutureHistory(reopened)
                             && !timeline.equals(object(Files.readAllBytes(destination.saveFile(0))).get("timelineId").getAsString());
                 }
@@ -2688,9 +2689,15 @@ public final class SaveCompatibilityCheck {
             check(label + " uncertainty creates a safe new timeline retaining every A19 figure and history row", own);
             check(label + " load and fresh Save As preserve every source byte and the exact journal obstruction",
                     before.equals(ReplayCheck.hashes(source.getDirectory())));
+            Map<String, String> beforeAffected = ReplayCheck.hashes(source.getDirectory());
             GameFiles.Result affected = quiet(() -> r17IndependentPair(source, 10, early).write());
-            check(label + " writing the affected slot remains strict and never overwrites its damaged journal or source0",
-                    !affected.ok && !affected.whole() && Files.notExists(source.saveFile(10))
+            Map<String, String> afterAffected = ReplayCheck.hashes(source.getDirectory());
+            boolean oldBytesKept = beforeAffected.entrySet().stream().allMatch(entry -> entry.getValue().equals(afterAffected.get(entry.getKey())));
+            check(label + " writing the affected slot publishes its exact current pair with a notice and freezes every old journal, bundle and backup byte",
+                    affected.whole() && savedPairTokenMatches(source, 10)
+                            && historyDigest(early.history()).equals(historyDigest(new com.google.gson.Gson().fromJson(
+                                    Files.readString(source.historyFile(10)), HistorySave.class)))
+                            && affected.optionalIssues.stream().anyMatch(issue -> issue.purpose().contains("backup")) && oldBytesKept
                             && Arrays.equals(cityBytes, Files.readAllBytes(source.saveFile(0)))
                             && Arrays.equals(historyBytes, Files.readAllBytes(source.historyFile(0)))
                             && Arrays.equals(mapBytes, Files.readAllBytes(source.mapFile(0)))
@@ -2699,13 +2706,13 @@ public final class SaveCompatibilityCheck {
         }
     }
 
-    /** Only the separately asserted source-context availability notice can change in this comparison. */
+    /** Only the separately asserted backup availability notice for this exact source can change. */
     private static JsonObject withoutGraphAvailability(com.google.gson.JsonElement city, Notice.SaveContext context) {
         JsonObject model = city.getAsJsonObject().deepCopy();
         if (model.has("notices") && model.get("notices").isJsonArray()) {
             var kept = new com.google.gson.JsonArray();
             var subject = new com.google.gson.Gson().toJsonTree(context);
-            var key = new com.google.gson.JsonPrimitive("saved-history-unavailable");
+            var key = new com.google.gson.JsonPrimitive("saved-backup-unavailable");
             for (var entry : model.getAsJsonArray("notices")) {
                 boolean matching = entry.isJsonObject() && key.equals(entry.getAsJsonObject().get("key"))
                         && subject.equals(entry.getAsJsonObject().get("saveContext"));
@@ -2998,15 +3005,61 @@ public final class SaveCompatibilityCheck {
             rediscovered20 |= opened != null && graphs20.equals(historyDigest(opened)) && reopened.earlierHistoryLabel(i).endsWith("20");
         }
         check("R17-pending-restore a fresh post-Quit selector independently rediscovers every exact A20 graph after ledger cleanup", rediscovered20);
-        check("R17-pending-restore read, Quit and restart leave the old uncertain heads, exclusive first-publication source and original PUB namespace byte-exact",
-                r17ExactHeads(oldHeads) && sourceBefore.equals(ReplayCheck.hashes(source.getDirectory()))
+        boolean committedWitness = whole && written != null && new SavedGenerations(files.getDirectory(), true).committed(
+                new SavedTimeline.Loaded(SavedTimeline.context(written), fileHash(files.saveFile(0))));
+        check("R17-pending-restore Quit conserves every old uncertain head byte in an immutable hash archive and commits an exact new city witness; both source namespaces remain byte-exact",
+                r17ConservedHeads(oldHeads) && committedWitness && sourceBefore.equals(ReplayCheck.hashes(source.getDirectory()))
                         && pubBefore.equals(ReplayCheck.hashes(pubSource.getDirectory())));
+        r19PendingMetadataCopyFailure(source, early);
     }
 
     private static boolean r17ExactHeads(Map<Path, String> expected) throws IOException {
         if (expected.isEmpty()) return false;
         for (var head : expected.entrySet()) if (!Files.isRegularFile(head.getKey()) || !head.getValue().equals(GameFiles.fileHash(head.getKey()))) return false;
         return true;
+    }
+
+    private static boolean r17ConservedHeads(Map<Path, String> expected) throws IOException {
+        if (expected.isEmpty()) return false;
+        for (var head : expected.entrySet()) {
+            Path kept = head.getKey().resolveSibling(head.getKey().getFileName() + ".pending." + head.getValue() + ".original");
+            if (!Files.isRegularFile(kept) || !head.getValue().equals(fileHash(kept))) return false;
+        }
+        return true;
+    }
+
+    /** An actual directory obstruction refuses the optional metadata copy, not the independent native pair. */
+    private static void r19PendingMetadataCopyFailure(GameFiles source, SaveWriter.Job early) throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-R19-pending-metadata-copy-failure");
+        Map<String, String> sourceBefore = ReplayCheck.hashes(source.getDirectory());
+        try (var paths = Files.walk(source.savesDirectory())) {
+            for (Path member : paths.toList()) {
+                Path copy = files.savesDirectory().resolve(source.savesDirectory().relativize(member));
+                if (Files.isDirectory(member)) Files.createDirectories(copy); else Files.copy(member, copy);
+            }
+        }
+        Map<Path, String> heads = new java.util.LinkedHashMap<>();
+        List<Path> blockers = new ArrayList<>();
+        boolean pending = true;
+        for (Path head : r17HeadFiles(files)) {
+            heads.put(head, fileHash(head));
+            pending &= object(Files.readAllBytes(head)).has("pending");
+            Path kept = head.resolveSibling(head.getFileName() + ".pending." + fileHash(head) + ".original");
+            Files.createDirectory(kept);
+            Path marker = kept.resolve("keep"); Files.writeString(marker, "the old pending metadata cannot be copied here"); blockers.add(marker);
+        }
+        Files.copy(backupOf(files.saveFile(0)), files.saveFile(0), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Files.copy(backupOf(files.mapFile(0)), files.mapFile(0), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        check("R19 pending metadata copy fixture has an actual old pending ledger and nonempty archive obstruction",
+                !heads.isEmpty() && pending && !blockers.isEmpty());
+        GameFiles.Result result = quiet(() -> r17IndependentPair(files, 0, early).write());
+        boolean markersKept = true;
+        for (Path marker : blockers) markersKept &= Files.readString(marker).equals("the old pending metadata cannot be copied here");
+        check("R19 unavailable optional pending metadata copy leaves every old head byte and obstruction unchanged while the exact current city/history pair publishes",
+                result.whole() && savedPairTokenMatches(files, 0) && r17ExactHeads(heads) && markersKept
+                        && result.optionalIssues.stream().anyMatch(issue -> issue.purpose().equals("saved timeline head"))
+                        && historyDigest(early.history()).equals(historyDigest(new com.google.gson.Gson().fromJson(Files.readString(files.historyFile(0)), HistorySave.class)))
+                        && sourceBefore.equals(ReplayCheck.hashes(source.getDirectory())));
     }
 
     private static void r16InterruptedSameMonth(SaveWriter.Job early) throws Exception {

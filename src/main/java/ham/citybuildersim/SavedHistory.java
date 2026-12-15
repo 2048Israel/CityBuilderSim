@@ -167,12 +167,14 @@ final class SavedHistory {
     }
 
     /** A completed write is repair evidence only while its exact pair still occupies both disk files. */
+    @OptionalReads.Entry
     static boolean verifiesWrittenPair(GameFiles files, int slot, int month, String cityId, String pairToken) {
         if (pairToken == null) return false;
-        Path city = files.saveFile(slot), history = files.historyFile(slot);
-        boolean[] verified = {false};
-        files.withWriteLock(city, () -> {
-            try {
+        var proof = OptionalReads.read("saved pair repair proof", files.getDirectory(), () -> {
+            Path city = files.saveFile(slot), history = files.historyFile(slot);
+            boolean[] verified = {false};
+            GameFiles.Result result = files.withWriteLock(city, () -> {
+                try {
                 String cityHash = GameFiles.fileHash(city), historyHash = GameFiles.fileHash(history);
                 Metadata c = read(city, false), h = read(history, true);
                 String cityAfter = GameFiles.fileHash(city), historyAfter = GameFiles.fileHash(history);
@@ -185,12 +187,15 @@ final class SavedHistory {
                         && !(historyHash.equals(c.originSourceHash) && !historyHash.equals(c.originSnapshotHash))
                         && h.endsAt(month) && !h.aheadOf(month);
                 return GameFiles.Result.succeeded(city);
-            } catch (IOException | RuntimeException failure) {
-                SaveConversions.rethrowResourceFailure(failure);
-                return GameFiles.Result.failed(city, failure);
-            }
+                } catch (IOException | RuntimeException failure) {
+                    SaveConversions.rethrowResourceFailure(failure);
+                    return GameFiles.Result.failed(city, failure);
+                }
+            });
+            if (!result.ok) throw new IOException(result.error);
+            return verified[0];
         });
-        return verified[0];
+        return Boolean.TRUE.equals(proof.value());
     }
 
     @FunctionalInterface private interface Document<T> { T read(java.io.Reader reader) throws IOException; }

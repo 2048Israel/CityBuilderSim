@@ -380,11 +380,13 @@ public final class SaveConversions {
                 SavedHistory.Reference nativeOrigin = nativeOriginReference;
                 try {
                     parsedSource = OptionalReads.read("native graph origin", nativeOrigin.path, nativeOrigin::load).orThrow();
-                    recoverySource = SavedHistory.Reference.converted(sourceReference.path, sourceReference.hash,
-                            SavedHistory.of(parsedSource), actual -> nativeOrigin.load(), pins -> {
+                    HistorySave interpretedSource = parsedSource;
+                    recoverySource = OptionalReads.read("native graph interpretation", sourceReference.path, () ->
+                            SavedHistory.Reference.converted(sourceReference.path, sourceReference.hash,
+                            SavedHistory.of(interpretedSource), actual -> nativeOrigin.load(), pins -> {
                                 SavedHistory.Reference kept = nativeOrigin.pin(pins);
                                 return actual -> kept.load();
-                            });
+                            })).orThrow();
                     acceptedSource = true;
                 } catch (IOException | RuntimeException unavailable) {
                     rethrowResourceFailure(unavailable); historyProblem = unavailable; parsedSource = null; acceptedSource = false;

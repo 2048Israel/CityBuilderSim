@@ -854,7 +854,8 @@ public final class GameFiles {
             if (previous != null && previous.history() != null && previous.history().original == null) return;
             if (previous != null && previous.conversion() != null && !previous.conversion().kept) return;
             if (!SavedHistory.destinationNeedsPreservation(city, history)) return;
-            if (coverage() != null && coverage().covers(history, false)) return;
+            if (coverage() != null && Boolean.TRUE.equals(OptionalReads.read("saved history coverage", history,
+                    () -> coverage().covers(history, false)).value())) return;
             String hash = fileHash(history);
             if (previous != null && previous.history() != null) {
                 preserveUnreadableHistory(previous.history());
