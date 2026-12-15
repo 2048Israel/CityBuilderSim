@@ -3010,7 +3010,7 @@ public final class SaveCompatibilityCheck {
         check("R17-pending-restore Quit conserves every old uncertain head byte in an immutable hash archive and commits an exact new city witness; both source namespaces remain byte-exact",
                 r17ConservedHeads(oldHeads) && committedWitness && sourceBefore.equals(ReplayCheck.hashes(source.getDirectory()))
                         && pubBefore.equals(ReplayCheck.hashes(pubSource.getDirectory())));
-        r19PendingMetadataCopyFailure(source, early);
+        r19PendingMetadataCopyFailure(source, local19);
     }
 
     private static boolean r17ExactHeads(Map<Path, String> expected) throws IOException {
