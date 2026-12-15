@@ -2,7 +2,7 @@
 
 Generated 2026-12-14 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,901 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,927 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -25,7 +25,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [AutoBuilder](map/AutoBuilder.md) | AskProceedsCheck, AuctionCheck, AutoBuildCheck, BuildAdviceCheck, EssentialWorksCheck, FarmlandReserveCheck, HeldQuotesCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, LandCheck, LandClassCheck, LandmassCheck, LongPlaytest, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, SubstationCheck, TownGridCheck, WaterStaffCheck, WorksFinanceCheck |
 | [Automotive](map/Automotive.md) | BuildingDataCheck, CarCheck |
 | [BalanceSheet](map/BalanceSheet.md) | BooksCheck, CreditCheck, SupplierCreditCheck |
-| [Bank](map/Bank.md) | AlertsCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BuildCardCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CoalMiningCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, DenominationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FloatLinkCheck, ForeignDebtCheck, ForestryCheck, FormatsCheck, FundCheck, FundLedgerCheck, GoldStandardCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HousingMarketCheck, HousingViewCheck, InterestAbroadCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MarketCheck, ModernRowsCheck, MonetaryCheck, MoneyPagesCheck, MoneyWordsCheck, MortgageCheck, NewUnitCheck, OutsideCheck, PackageCheck, PolicyPagesCheck, PolicyPreviewCheck, QuarryingCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, WholesaleFundingCheck, WoodProductsCheck, YoungBankCheck |
+| [Bank](map/Bank.md) | AlertsCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BuildCardCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CoalMiningCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, DenominationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FloatLinkCheck, ForeignDebtCheck, ForestryCheck, FormatsCheck, FundCheck, FundLedgerCheck, GoldStandardCheck, GovernmentPlayerCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HousingMarketCheck, HousingViewCheck, InterestAbroadCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MarketCheck, ModernRowsCheck, MonetaryCheck, MoneyPagesCheck, MoneyWordsCheck, MortgageCheck, NewUnitCheck, OutsideCheck, PackageCheck, PolicyPagesCheck, PolicyPreviewCheck, QuarryingCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, WholesaleFundingCheck, WoodProductsCheck, YoungBankCheck |
 | [BankPanel](map/BankPanel.md) | **none** |
 | [BankRules](map/BankRules.md) | BankRulesCheck, CreditCrunchCheck, GoldStandardCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MoneyPagesCheck, MortgageCheck, PolicyPagesCheck, WholesaleFundingCheck |
 | [BankRulesPane](map/BankRulesPane.md) | **none** |
@@ -149,7 +149,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Equipment](map/Equipment.md) | BooksPanelCheck, ConstructionControlCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, KeptCheck, LicenceFeesCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, ScaleCheck |
 | [EquipmentFit](map/EquipmentFit.md) | DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, KeptCheck, LicenceFeesCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck |
 | [EquipmentForms](map/EquipmentForms.md) | **none** |
-| [Equity](map/Equity.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BooksPanelCheck, BuildCardCheck, BusinessServicesCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CoalMiningCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, DenominationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForestryCheck, FundCheck, FundLedgerCheck, GovernmentViewCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HousingDoorCheck, HousingMarketCheck, InterestAbroadCheck, KeptCheck, LongPlaytest, ManufacturingCheck, MarketCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PanelPagesCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, WoodProductsCheck, YoungBankCheck |
+| [Equity](map/Equity.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BooksPanelCheck, BuildCardCheck, BusinessServicesCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CoalMiningCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, DenominationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForestryCheck, FundCheck, FundLedgerCheck, GovernmentPlayerCheck, GovernmentViewCheck, HistoryCheck, HouseholdCheck, HouseholdFlowCheck, HousingDoorCheck, HousingMarketCheck, InterestAbroadCheck, KeptCheck, LongPlaytest, ManufacturingCheck, MarketCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PanelPagesCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, WoodProductsCheck, YoungBankCheck |
 | [EstateCustody](map/EstateCustody.md) | CapitalGainsCheck |
 | [Exchange](map/Exchange.md) | BankCheck, BankFailureCheck, BankRulesCheck, BooksPanelCheck, CapitalGainsCheck, CreditCrunchCheck, DenominationCheck, EquityCheck, ExchangeCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, HistoryCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OwnerCheck, PrizeCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ShortSellingCheck |
 | [Expectations](map/Expectations.md) | CentralBankCheck, CentralBankPaceCheck, CurrencyRegimeCheck, CurveCheck, ExpectationsCheck, MoneyPagesCheck, RateRuleCheck |
@@ -2636,93 +2636,93 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 >      row at or over the minimum, no sooner; reads and a second strike move nothing.
 > ...
 
-- **L73 1. closes either side of the minimum: one change of stance, where the old rule changes every month**
-  - L77 fixture: it starts over its target, off any plan
-  - L83 fixture m
-  - L97 the old rule, the equity read fresh, changes at all twelve closes
-  - L98 the first close under enters at once and every straddling close stays
-  - L99 the held stance changes exactly once
-- **L104 2. a fall is read at once, anywhere; the plan ends after a year of closes in a row over the minimum**
-  - L108 between two closes, a bank put under its minimum reads it at once
-  - L111 ...and put back before any close, starts no plan
-  - L114 the first close under is on the plan at once
-  - L119 close
-  - L129 ...and reads and a second strike move none of it
-  - L133 a new fall enters on that very close
-  - L139 fixture: close
-  - L142 a year of closes over the minimum ends it under the target too: rebuilding
-  - L146 fixture: one close short of the year
-  - L149 a close under starts the year again
-  - L153 broken between two closes, a bank on its plan reads failed at once
-  - L157 ...and once resolved, reads as its new capital is, the plan gone with the failure
-  - L162 no bank reads as no bank at once
-- **L167 3. on the plan it makes no distribution; off it, with the same books, each is made**
-  - L174 fixture: the two stand alike over their target, one on its plan
-  - L176 no common dividend on the plan
-  - L177 ...and one off it
-  - L178 no buyback on the plan
-  - L179 ...and one off it
-  - L185 the preferred's dividend accrues on the plan, unpaid
-  - L186 ...and is paid off it
-  - L190 fixture: both blocks are due
-  - L193 no redemption on the plan, and no offering made for one
-  - L195 ...and the whole block off it
-  - L203 fixture: the block is gone and its warrants are out
-  - L208 no warrant bought back on the plan
-  - L211 ...and all of them off it
-- **L216 4. its lending does not read the plan: the live curve's, as a bank's with the same books and no plan**
-  - L222 fixture:
-- **L238 5. the offer is main's size to the cent, and takes the bank to its target inside the rule's band**
-  - L241 fixture: an offer may be more than its least
-  - L246 fixture: it stands, on its plan
-  - L249 past the most it says so
-  - L250 ...and what is left to its own share issues
-  - L252 under its minimum the need is the city's figure
-  - L255 ...and over it on the plan, what it is short of the same target
-  - L258 over its target it asks for nothing, and still wants its plan's offer to stand
-  - L263 bought, its equity is its target
-  - L267 off the plan a bank between its minimum and its target asks for nothing
-- **L271 6. the saved plan resumes to the bit; an old record starts from its equity**
-  - L283 the record mid-plan restores every saved bit
-  - L290 played on, the restored plan ends on the same close, to the bit
-  - L296 an old record under its minimum starts a plan from its own equity
-  - L300 ...and one over it starts none
-  - L305 a new city's bank carries none of it
-  - L331 fixture: before the late desk loss the native bank is solvent and above target
-  - L337 fixture: the native exchange's hard mark writer booked the late loss
-  - L368 fixture: the native close is under the minimum, the bank solvent
-  - L375 fixture: the native close is between the minimum and the target
-  - L383 fixture: the native adequate close really finishes above target
-  - L400 native reads and the policy preview leave the plan, the month's lines, the offer and every pool as they were
-- **L413 7. a played city: the offer stands with the plan, and only distributions wait**
-  - L416 fixture: the bank stands, its common shares issued
-  - L419 fixture: off the plan it pays its owners
-  - L421 a late native loss is on the plan and posts its offer on that very close
-  - L423 ...after the dividend of a month that began off it, paid where main pays it
-  - L425 the offer is main's size of the need
-  - L430 over its target on the plan: the offer stands, asks for nothing, and pressed, stays
-  - L433 ...and nothing is paid to the owners
-  - L437 between its minimum and its target the same offer stands and asks for what it is short of the target
-  - L442 a close under again starts the year again, the same offer still there
-  - L447 native close
-  - L451 released, the next month pays its owners again
-  - L457 fixture: an offer to decline
-  - L462 declined,
-  - L467 a quarter on, at its target, there is nothing to ask for
-  - L473 the city buys the offer at its size
-  - L476 bought, past the quarter and over its minimum, it does not ask again on the plan
-  - L478 ...the preferred's dividend accruing, unpaid
-  - L480 ...and under its minimum again, it does
-  - L489 fixture: on its plan before the failure
-  - L493 a late failure is counted in its own month, and ends the plan and its offer
-  - L496 resolved the same month, it reads as it stands, not under its minimum
-  - L499 on the button it reads broken
-  - L501 ...and the press that resolves it is read at once, before any close
-  - L504 ...as is one that breaks it
-- **L526 8. the month's hot money raises the minimum, and that same close reads it**
-  - L549 fixture: raw equity is bounded between the native pre-arrival and final minimum
-  - L553 fixture: the native hot-money writer arrived and raised the minimum after the late desk loss
-  - L558 the close is on the plan and posts its offer, over the minimum before the arrival
+- **L76 1. closes either side of the minimum: one change of stance, where the old rule changes every month**
+  - L80 fixture: it starts over its target, off any plan
+  - L86 fixture m
+  - L100 the old rule, the equity read fresh, changes at all twelve closes
+  - L101 the first close under enters at once and every straddling close stays
+  - L102 the held stance changes exactly once
+- **L107 2. a fall is read at once, anywhere; the plan ends after a year of closes in a row over the minimum**
+  - L111 between two closes, a bank put under its minimum reads it at once
+  - L114 ...and put back before any close, starts no plan
+  - L117 the first close under is on the plan at once
+  - L122 close
+  - L132 ...and reads and a second strike move none of it
+  - L136 a new fall enters on that very close
+  - L142 fixture: close
+  - L145 a year of closes over the minimum ends it under the target too: rebuilding
+  - L149 fixture: one close short of the year
+  - L152 a close under starts the year again
+  - L156 broken between two closes, a bank on its plan reads failed at once
+  - L160 ...and once resolved, reads as its new capital is, the plan gone with the failure
+  - L165 no bank reads as no bank at once
+- **L170 3. on the plan it makes no distribution; off it, with the same books, each is made**
+  - L177 fixture: the two stand alike over their target, one on its plan
+  - L179 no common dividend on the plan
+  - L180 ...and one off it
+  - L181 no buyback on the plan
+  - L182 ...and one off it
+  - L188 the preferred's dividend accrues on the plan, unpaid
+  - L189 ...and is paid off it
+  - L193 fixture: both blocks are due
+  - L196 no redemption on the plan, and no offering made for one
+  - L198 ...and the whole block off it
+  - L206 fixture: the block is gone and its warrants are out
+  - L211 no warrant bought back on the plan
+  - L214 ...and all of them off it
+- **L219 4. its lending does not read the plan: the live curve's, as a bank's with the same books and no plan**
+  - L225 fixture:
+- **L241 5. the offer is main's size to the cent, and takes the bank to its target inside the rule's band**
+  - L244 fixture: an offer may be more than its least
+  - L249 fixture: it stands, on its plan
+  - L252 past the most it says so
+  - L253 ...and what is left to its own share issues
+  - L255 under its minimum the need is the city's figure
+  - L258 ...and over it on the plan, what it is short of the same target
+  - L261 over its target it asks for nothing, and still wants its plan's offer to stand
+  - L266 bought, its equity is its target
+  - L270 off the plan a bank between its minimum and its target asks for nothing
+- **L274 6. the saved plan resumes to the bit; an old record starts from its equity**
+  - L286 the record mid-plan restores every saved bit
+  - L293 played on, the restored plan ends on the same close, to the bit
+  - L299 an old record under its minimum starts a plan from its own equity
+  - L303 ...and one over it starts none
+  - L308 a new city's bank carries none of it
+  - L334 fixture: before the late desk loss the native bank is solvent and above target
+  - L340 fixture: the native exchange's hard mark writer booked the late loss
+  - L371 fixture: the native close is under the minimum, the bank solvent
+  - L378 fixture: the native close is between the minimum and the target
+  - L386 fixture: the native adequate close really finishes above target
+  - L403 native reads and the policy preview leave the plan, the month's lines, the offer and every pool as they were
+- **L416 7. a played city: the offer stands with the plan, and only distributions wait**
+  - L419 fixture: the bank stands, its common shares issued
+  - L422 fixture: off the plan it pays its owners
+  - L424 a late native loss is on the plan and posts its offer on that very close
+  - L426 ...after the dividend of a month that began off it, paid where main pays it
+  - L428 the offer is main's size of the need
+  - L433 over its target on the plan: the offer stands, asks for nothing, and pressed, stays
+  - L436 ...and nothing is paid to the owners
+  - L440 between its minimum and its target the same offer stands and asks for what it is short of the target
+  - L445 a close under again starts the year again, the same offer still there
+  - L450 native close
+  - L454 released, the next month pays its owners again
+  - L460 fixture: an offer to decline
+  - L465 declined,
+  - L470 a quarter on, at its target, there is nothing to ask for
+  - L476 the city buys the offer at its size
+  - L479 bought, past the quarter and over its minimum, it does not ask again on the plan
+  - L481 ...the preferred's dividend accruing, unpaid
+  - L483 ...and under its minimum again, it does
+  - L492 fixture: on its plan before the failure
+  - L496 a late failure is counted in its own month, and ends the plan and its offer
+  - L499 resolved the same month, it reads as it stands, not under its minimum
+  - L502 on the button it reads broken
+  - L504 ...and the press that resolves it is read at once, before any close
+  - L507 ...as is one that breaks it
+- **L529 8. the month's hot money raises the minimum, and that same close reads it**
+  - L552 fixture: raw equity is bounded between the native pre-arrival and final minimum
+  - L556 fixture: the native hot-money writer arrived and raised the minimum after the late desk loss
+  - L561 the close is on the plan and posts its offer, over the minimum before the arrival
 
 ## BasketYearCheck.java - 109 labelled assertions
 
@@ -17202,7 +17202,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L792 ...and the word is not said
   - L793 a railway with no catalogue has no first station to name
 
-## FundCheck.java - 375 labelled assertions
+## FundCheck.java - 398 labelled assertions
 
 > Proves the city's fund, the bank's rescue for its shares, the preferred a standing bank asks for, and the Insane founding (0.7.14). Not part of the game.
 > 
@@ -17222,398 +17222,422 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L247 fixture: the founding's order for a Commercial Bank was placed
   - L248 fixture: a standing bank, owned by somebody other than the city
   - L251 fixture: a constructor city resolves on the button and its fund's dial is 0
-- **L281 1. a failed bank, automatic: resolved for its shares the month it fails**
-  - L292 fixture: the bank has lost more than it owns
-  - L295 the month resolved it
-  - L301 the city paid the hole the bank failed with and the capital to reopen
-  - L303 ...the hole as the bank recorded it failing
-  - L304 ...its cash first, and the rest for the central bank to advance
-  - L306 every share passed to the city: the households', the world's and the fund's own
-  - L314 ...and it holds every one it took, in its rescue book
-  - L316 the bank failed once and is open again the same month
-  - L318 nothing arrived from outside the city: no creditor absorbed a hole
-  - L319 the audit closed on the month of the resolution
-  - L320 ...and declared the world's loss as a valuation, at its last price
-  - L324 the treasury's journal says what the city put in
-  - L328 the next month's settle advanced the treasury past the central bank's ceiling
-  - L330 ...and its audit closed too
-  - L331 the inbox said what happened, and it is settled the month after
-  - L347 fixture: twelve banks frozen on holes in the trillions
-  - L348 fixture: ...and after the resolution, equity misses the exit level by more than a billionth
-  - L349 ...and the resolution still leaves the bank open, paid for once
-- **L362 2. on the button: frozen, carrying its hole, until the player presses**
-  - L366 fixture: the setting is the button
-  - L370 a month on, it is frozen and nobody has resolved it
-  - L372 ...its hole carried, not absorbed: its equity is still under nothing
-  - L374 ...the owners still own it
-  - L376 ...and the month's audit closed
-  - L379 another month: still frozen, the failure counted once
-  - L386 pressed: the city paid the hole and the capital to reopen
-  - L387 the old owners hold nothing: no household, nobody abroad
-  - L389 the city holds every share, the count in issue unmoved
-  - L390 ...and the bank is open again
-  - L391 the next month's audit closes
-- **L393 3. dilution: the bank's new shares go to others, and the city's stake falls**
-  - L396 fixture: the city holds all of it
-  - L436 fixture: a later branch costs this bank nothing to keep
-  - L437 fixture: the town's fees would cover a second branch
-  - L450 fixture: the fund's rule buys nothing, its withdrawal over the default
-  - L453 fixture: a second branch stands
-  - L458 fixture: the bank sold new shares
-  - L459 the city bought none of them: its shares are what it took
-  - L460 ...so its stake fell
-  - L461 ...to what it holds over what is in issue
-  - L476 the fund's bid over the desk's new-issue ask does not fill
-  - L478 ...by rule or by hand
-  - L479 ...and the ask keeps its place for a household's bid, which does
-- **L486 4. the preferred: TARP's terms**
-  - L490 fixture: a standing bank under its minimum
-  - L496 its size is at least 1% of its risk-weighted assets and at most 3%
-  - L498 ...what takes it back to its target, inside that band
-  - L503 deeper under, it asks for 3% and says the rest is its own share issues'
-  - L513 accepted
-  - L515 the treasury paid its par, a purchase
-  - L516 ...and it is an equity line of its own, the city's
-  - L517 its warrants are struck at last month's price
-  - L518 ...on shares worth 15% of the preferred at it
-  - L519 ...for ten years
-  - L520 its dividend is 5% a year until the fifth anniversary
-  - L522 ...and 9% from it
-  - L528 fixture: its target is over its minimum
-  - L531 a month over its minimum but under its target pays the preferred nothing
-  - L532 ...and owes a twelfth of 5% of its par
-  - L534 with a dividend unpaid, the common gets nothing however much it holds
-  - L537 the next month pays the arrears and the month's, cumulative
-  - L538 ...and the common is paid again
-  - L542 over its target but in its third year, it buys no share back
-  - L545 ...and pays its common no more a share than the year before the city bought in
-  - L548 from the third anniversary it may
-  - L557 at expiry in the money, the city takes shares worth what they are over the strike
-  - L559 ...and the preferred stays
-  - L568 a failure cancels the preferred and its warrants: the hole took them
-  - L570 ...and the equity's parts move by exactly the resolution's causes: the preferred to retained,
-  - L572 ...the old owners' paid-in gone: paid in is what the city paid
-- **L601 5. repaid at its third anniversary: its capital over target, then new shares to the public**
-  - L616 fixture: a block three years old, a month's dividend on it unpaid
-  - L623 at its third anniversary a block is redeemed whole
-  - L624 ...at par with its unpaid dividends, to the city's fund
-  - L626 ...out of its capital over its target: nothing raised, no new share
-  - L628 its unpaid dividends paid with it, as a dividend
-  - L630 ...and the city's consent lifts with it
-  - L631 fixture: its warrants were worth something
-  - L632 with no preferred left, the warrants are bought back at their fair value
-  - L634 ...and nothing is left out
-  - L635 the bank's equity fell by exactly what it paid
-  - L636 ...and its three parts moved by exactly those causes: par off the preferred, the dividend out of
-  - L664 with nothing over its target, it is still redeemed whole
-  - L665 ...by an offering sized to what it owes: the par, then the warrants' value
-  - L666 ...whose shares went to the households and the world
-  - L669 ...none to the city
-  - L670 so the city's stake fell by exactly the dilution
-  - L671 the fund was paid the par and the warrants
-  - L672 the bank ends at its target, where it began
-  - L673 ...its three parts still footing: the new common paid in, the par off the preferred
-  - L691 under its target, it is redeemed whole all the same
-  - L692 ...the offering raising exactly what it pays
-  - L693 ...and its equity where it was, still under its target
-  - L712 a save before the anniversary carries the block
-  - L713 played: the month it comes due, its audit closes
-  - L714 ...and the preferred is repaid
-  - L715 ...partly with new shares sold that month
-  - L716 the reloaded city's month closes too
-  - L717 ...and repays the same
-  - L718 ...raising the same
-  - L719 ...to the same shares in issue
-  - L720 ...and the same fund
-  - L733 an offering half taken up repays half
-  - L734 ...and the rest stays due, to be repaid the next month
-  - L736 ...when it is
-  - L740 fixture: with the preferred gone its warrants are worth something, and nothing is over its target
-  - L744 an offering half taken up for the warrants buys back half their value
-  - L745 ...half of every block's warrant shares
-  - L746 ...and pays out all it raised: the bank's equity where it was
-  - L747 ...counted as a repayment left part-paid
-  - L748 the rest the next month
-  - L750 ...and none is left out
-  - L761 a failed bank repays nothing and offers no share
-- **L793 6. the offer: in the inbox, a quarter after it is declined, and through a save**
-  - L824 fixture: the bank stands, under its minimum, at the month's end
-  - L826 a standing bank under its minimum asks, at the month's end
-  - L828 ...and the inbox has it, the popup Jerus asked for
-  - L849 fixture: it stood, under its minimum, at the end of both months
-  - L850 declined, it does not ask for two months
-  - L853 ...and asks again a quarter after
-  - L858 a pending offer survives a save, its month and the refusal before it
-- **L866 7. the dial: a share of the year's surplus, the floor, and the surplus used once**
-  - L870 at 0 it takes nothing
-  - L871 at 100% it takes the year's surplus, all from the surplus
-  - L872 at 300% three times it, the extra from the treasury's cash
-  - L874 never taking the treasury under a month of its spending
-  - L875 ...the surplus's part first
-  - L877 a deficit year saves nothing
-  - L879 ...and what the rollover already netted of it is not taken again
-  - L880 through the year the rollover leaves the dial's share of the year so far
-  - L882 ...nothing at a dial of 0, which is 0.7.13's rollover
-  - L899 the press after December closed paid the dial's share in
-  - L900 ...what the rule says, from the surplus
-  - L901 ...entered on the rollover's ledger, so the rollover cannot net it again
-- **L946 8. the rule: 70/30, the 10% limit, the band, and cash that waits**
-  - L969 it bids for shares up to 70% of its market book and cash, and no further
-  - L971 ...never for more than 10% of any company
-  - L972 what does not fit waits as its cash
-  - L973 ...and nothing was lost in the placing: at the marks it is what was paid in, less its transfer
-  - L986 fixture: the rule's bids rest on the books, the desk holding nothing to fill them with
-  - L987 the rule's bid stands at the desk's ask
-  - L1000 the excess is what takes it back to 70%
-  - L1001 ...and inside the band nothing is sold
-  - L1003 four points under 70%, it sells the bonds over their 30%
-  - L1004 ...but a fund short of shares only for want of a seller sells nothing
-  - L1006 fixture: a listed company the households hold 15% of
-  - L1010 fixture: a listed company whose households can hand the fund 5% of it
-  - L1021 over 74% in shares, it asks for the excess
-  - L1023 ...at fair value
-  - L1037 fixture: the households can hand the fund 15% of the company
-  - L1044 fixture: its shares are inside the band, so it has no mix to sell for
-  - L1064 over 10% of a company, it offers a tenth of the excess (LIMIT_SALE_SHARE) a month
-  - L1068 ...at the market: the last trade, held between the desk's bid and fair value (RB3)
-- **L1077 8b. the city's mark: a quote that is a last trade a year old gives way to fair value; a bid and an ask resting do not**
-  - L1087 fixture: a listed company that has traded away from its fair value
-  - L1094 fixture: the fund holds it and nothing else
-  - L1116 fixture: a bid and an ask rest on it, the last trade older than STALE_MARK_MONTHS, and the middle of them is neither that trade nor fair value
-  - L1119 a holding whose last trade is older than STALE_MARK_MONTHS but whose book has a bid and an ask resting is marked at the quote, not at fair value
-  - L1132 fixture: no side rests, so the quote is the last trade
-  - L1133 a holding whose last trade is older than STALE_MARK_MONTHS is marked at fair value
-  - L1137 ...and the price trading reads is still the last trade
-- **L1154 9. the transfer at Norway's 3%, the default: a twelfth a month, from its cash only**
-  - L1167 fixture: a pay-in the rule can place, so none of the fund's cash is idle before the month
-  - L1170 fixture: ...and none of the month's transfer was struck on idle cash
-  - L1171 a twelfth of 3% of all it is worth
-  - L1172 ...paid from its cash
-  - L1173 ...a revenue line in the budget
-  - L1176 a fund worth something with no cash pays nothing
-  - L1177 ...and says so
-  - L1179 with some cash, what it has
-  - L1180 fixture: the treasury was not what paid it
-  - L1246 the opening market holding receives its full five percent from genuinely free units
-- **L1284 the fund's withdrawal rule, What it earns (UX22)**
-  - L1285 a new fund pays a share of its worth
-  - L1303 fixture: the fund holds the town's paper and a month's income came in
-  - L1305 the rule is set, and recorded as the player's
-  - L1307 between months what it owes is the month's income
-  - L1331 each month the treasury receives exactly the month before's dividends plus coupons
-  - L1332 ...paid whole, from the cash kept back
-  - L1333 ...and nothing is sold to pay it
-  - L1334 this month's income is kept from the rule's bids for the next transfer
-  - L1335 so what it paid is what it earned, and its worth does not fall by the withdrawal
-  - L1336 every month's audit closed
-  - L1337 its twin at the share of worth pays a share of its worth, not its income
-  - L1340 back to the share of worth, the dial's steps as they were
-- **L1346 the withdrawal dial**
-  - L1355 fixture: a pay-in the rule can place, so none of the fund's cash is idle (RB1)
-  - L1357 at the default the withdrawal is today's transfer to the bit
-  - L1371 the dial takes whole steps from nothing to MAX_WITHDRAWAL_STEPS
-  - L1372 ...the most of them 10% of its value a month
-  - L1385 fixture: at nothing the fund holds cash its rule places
-  - L1386 at nothing it pays nothing and sells nothing
-  - L1406 fixture: its twin at the default bids for its book with the same cash
-  - L1408 it buys nothing while over the default
-  - L1415 fixture: a market book in two companies, a rescue book, no cash and no bonds
-  - L1421 fixture: the desk's bid is every share of both companies that is not its own, before the fund's ask comes to it
-  - L1426 fixture: both actual withdrawal holdings remain eligible for the native fund ask
-  - L1437 fixture: its cash could not cover the month, all of it to raise
-  - L1453 over the default, what the cash cannot cover is sold from the market book at the step, pro rata
-  - L1455 ...asked at the desk's bid, fair value less RULE_PREMIUM, where at fair value nobody bid
-  - L1457 ...and the desk's bid meets it at the step: some of it sold, into the fund's cash
-  - L1466 fixture: a bid took every share the fund asked
-  - L1472 ...and paid at the next month's top
-  - L1473 ...to the treasury with the month's own
-  - L1475 ...off the short it was counted in
-  - L1476 ...and into the paid
-  - L1477 the rescue book is never sold to pay it
-  - L1488 fixture: the bank is rebuilding its capital, between its minimum and its target, so it pays its owners nothing
-  - L1495 fixture: at the default its cash could not cover the month either
-  - L1497 at or under the default a short is not paid
-  - L1500 ...and what it asked is the band's, no more than its 30% - under what the withdrawal asked of the same fund
-- **L1513 9c. the idle cash: what is past the room its caps leave goes to the budget, a 24th a month (RB1)**
-  - L1518 a share room that is not a number reads as unlimited: nothing is idle
-  - L1520 ...so does a bond room that is not a number
-  - L1522 an unlimited share room takes the whole cash: nothing is idle
-  - L1523 ...so does an unlimited bond room
-  - L1524 no room at all: the cash less the hand's reserve is idle
-  - L1526 rooms that sum to less than the free cash: what is past them is idle
-  - L1528 rooms that sum to the free cash leave none idle
-  - L1530 a reserve larger than the cash leaves nothing free, so nothing idle
-  - L1534 the mix is not read: a share room that covers the cash leaves none idle, though no bond has a room
-  - L1542 fixture: at the default the dial takes less of the idle cash than the 24th
-  - L1543 fixture: at the most of the dial it takes more than the 24th
-  - L1544 with none idle the due is transferOn() at the default, to the bit
-  - L1549 at the default with idle cash: the dial's share of the rest and the 24th of the idle
-  - L1551 ...which is more than the dial's share of the whole value
-  - L1552 ...the part of it on the idle cash is the 24th of it
-  - L1553 at a dial of nothing nothing is withdrawn, idle or not
-  - L1555 at the most of the dial the idle cash is withdrawn at the dial, as the rest
-  - L1557 ...and its part is the dial's share of it
-  - L1558 idle cash above the fund's value is held to it
-  - L1560 ...and then the whole value is withdrawn at the 24th
-  - L1562 a fund worth nothing is due nothing
-  - L1567 fixture: the rule's rooms are a number, finite
-  - L1572 fixture: paid in past its rooms, the fund holds idle cash, and no more than its cash
-  - L1575 fixture: the dial is at the default
-  - L1576 the due the city reads is the model's, on the fund as it stands
-  - L1578 ...its idle part likewise
-  - L1580 ...and more than the dial would have taken of the whole
-  - L1581 fixture: nothing has been paid from idle cash yet
-  - L1584 the month's audit closes with the idle cash paid out
-  - L1585 the month's transfer has a part struck on the idle cash
-  - L1586 ...which is part of the due, and the life total holds it
-  - L1588 ...the budget's line is what the fund paid
-  - L1590 ...and the fund paid it all, from its cash
-  - L1597 the idle cash's part of the transfer, this month's and the life total, comes back from a save
-  - L1606 fixture: the dial is at nothing and cash lies idle
-  - L1607 at a dial of nothing the city is due nothing, and nothing of it from idle cash
-  - L1610 ...and the month pays none
-- **L1627 9d. the idle cash is read after last month's toRaise (RB1-R)**
-  - L1632 fixture: S is over the default, its share of the dial is under the 24th and one more step's is not
-  - L1637 fixture: a market book in two companies, a rescue book, no cash
-  - L1650 fixture: the fund's value is over what makes the month's due the margin over the bond room
-  - L1652 fixture: the dial is at S steps, over the default
-  - L1655 fixture: its cash could not cover the month, so there is a toRaise
-  - L1658 fixture: the rule's rooms are a number, finite
-  - L1666 fixture: paid in past its rooms, the cash is over the toRaise and the whole cash has idle cash in it
-  - L1668 the idle cash is the model's on the cash less last month's toRaise, to the bit
-  - L1669 ...and less than the idle cash on the whole cash, which counted the toRaise as idle
-  - L1674 the preview's due at the dial in force is the city's, and the model's on the idle cash after toRaise
-  - L1676 ...and what its cash pays of it is the due or the cash after toRaise, the less of the two
-  - L1683 fixture: the bond room is under the toRaise, so the bound tells the old read from the new
-  - L1686 the month's audit closes
-  - L1688 the month's due is the model's on the idle cash after toRaise (and so the preview's), to the 24th less the dial of the bond room
-  - L1690 ...its idle part is the model's on the idle cash after toRaise, to the 24th of the bond room (all of it paid)
-  - L1692 last month's toRaise was paid first, from the cash
-  - L1693 ...the month's own due was paid from what was left
-  - L1695 ...and the new toRaise is what its cash could not cover of the month
-  - L1697 fixture: its cash covered the month, so none is to raise
-  - L1742 the opening secured liability has its matching government receivable
-- **L1768 9e. a real run at the default dial: the cap sale and the idle transfer fire, and no holding passes the fixed point (RB1-R)**
-  - L1789 fixture: a company that is not the Bank buys back in the probe, and its households hold enough actual unencumbered shares for the limit
-  - L1793 fixture: a paired opening secured claim leaves a nonempty donor's free units available for the actual cap gift
-  - L1836 fixture: every outgoing unit is actually free, its donor's tagged shares stay fully backed, and the allocation reaches the cap quantity
-  - L1838 fixture: a nonempty donor with a live secured claim supplies free units while retaining its claim and tagged backing
-  - L1848 the opening allocation changes only its donors' selected shares and released basis: every cash, count, debt, card, claim, tag and other cell stock is bit unc...
-  - L1850 every government claim, departing claim/tag and investment-tax entry is bit unchanged
-  - L1852 treasury, fund and bank cash are bit unchanged by the in-kind allocation
-  - L1854 the in-kind allocation leaves the company's issued shares bit unchanged
-  - L1862 all retained tagged shares still have their donor's actual share backing
-  - L1863 the donor and fund share stocks are conserved by the actual free-unit transfer
-  - L1865 the combined donor and fund acquisition basis is conserved
-  - L1867 the opening holding moves actual acquisition cost in kind
-  - L1868 the opening in-kind allocation does not invent purchase cash
-  - L1869 fixture: the fund holds the limit of it,
-  - L1872 fixture: the dial is at the default
-  - L1874 fixture: the rule's rooms are a number, finite
-  - L1878 fixture: paid in past its rooms, the fund holds idle cash
-  - L1911 the dial stayed at the default
-  - L1912 every month's audit closed
-  - L1913 the cap sale fired: the rule asked shares past the limit in some month
-  - L1914 the idle transfer fired: a month's transfer had a part struck on the idle cash
-  - L1915 in every month the company bought back over the limit, it met the fund's ask first: the fund sold what it asked, or all that was retired (RB3)
-  - L1917 no company was held past the fixed point
-- **L1923 9f. the withdrawal's value excludes last month's toRaise (RB2)**
-  - L1929 fixture: two market holdings and a rescue book, with no cash at an over-default dial
-  - L1942 fixture: carried withdrawal, cash covering it, and positive invested value and idle cash
-  - L1944 fixture: charging the raw value would charge the carried money again
-  - L1945 the city's due excludes the carried withdrawal from value
-  - L1946 with the dial stopped the preview projects only the value after the carried withdrawal
-  - L1951 the preview at
-  - L1952 the preview pays that due from cash after the carried withdrawal
-  - L1956 settlement strikes the due on the value after the carried withdrawal
-  - L1957 settlement pays last month's withdrawal first
-  - L1958 settlement pays the new due from the remaining cash
-  - L1959 the cash leaving is exactly the late payment and the new payment
-  - L1960 only the unpaid part of the new due is carried forward
-  - L1970 fixture: the illiquid book leaves a positive withdrawal unpaid and no cash
-  - L1972 the unpaid withdrawal survives the fund's month opening
-  - L1974 with no cash, the city's due still reserves the whole carried promise
-  - L1975 with no cash, the preview still reserves the whole carried promise
-  - L1978 fixture: no cash of last month's promise could be paid late
-  - L1979 settlement reserves the full promise even when none of it can be paid late
-  - L1992 fixture: the hand's Retail issuer raises its declared opening cash through its first offering
-  - L1993 fixture: the native offering issues exactly the shares its capital paid for
-  - L1995 fixture: the world actually holds the new issue, and the fund holds none
-  - L1998 fixture: the hand keeps the ordinary default withdrawal rule
-  - L1999 fixture: the hand's opening month closes its audit
-  - L2000 fixture: the fixed issuer is listed, live and leaves room for both hand tickets
-- **L2008 10. the hand: its orders at fair value, and pay-in and draw-out off the surplus**
-  - L2026 a pay-in is not spending: at the default dial the budget moves by the fund's transfer on it and by the households' taxes on the shares its buying moved, read...
-  - L2044 fixture: over the default the rule buys nothing, so neither twin's fund holds a share or a bond of the market, and a's holds its cash
-  - L2049 ...and over the default, where the fund buys nothing, the budget moves by the fund's transfer on the pay-in and nothing more
-  - L2051 ...and the journal names it
-  - L2053 a draw-out moves what the fund's cash holds back
-  - L2058 the hand's order waits for the step
-  - L2059 the hand's fair-value step closes its audit
-  - L2060 ...and is posted at it, at fair value
-  - L2067 fixture: the live issuer still has room and cash for the limit and cancellation tickets
-  - L2073 fixture: two orders wait for the step, one at a price the player named
-  - L2075 ...and the second can be cancelled
-  - L2076 the hand's limit step closes its audit
-  - L2077 a limit posts at its limit
-  - L2082 a cancelled order never reaches the step
-  - L2090 fixture: the fresh fund holds none of the control before its cap purchases
-  - L2096 fixture: native purchases put the control exactly at its ownership cap
-  - L2097 the cap purchases debit actual fund cash
-  - L2098 the cap purchases take actual world holdings
-  - L2100 the cap purchases carry their actual cost into the fund ledger
-  - L2101 fixture: the live control has no ownership room
-  - L2104 the no-room control's step closes its audit
-  - L2105 a hand buy with no room is rejected, with its cap reason in the ledger
-  - L2111 the rejected ticket buys no shares
-  - L2112 the rejected ticket leaves the control's actual holding at the cap
-- **L2118 11. every piece through a save, and an older save's fund**
-  - L2137 the dial and the rescue setting
-  - L2138 its cash
-  - L2144 its shares, both books, on the register
-  - L2145 its bonds, on the bonds
-  - L2146 the preferred
-  - L2147 ...its arrears
-  - L2148 ...its anniversary and warrants
-  - L2151 the player's order waiting for the step
-  - L2153 its record of the offers
-  - L2155 its value
-  - L2156 fixture: the month just closed paid a transfer and bought something
-  - L2158 ...and the month's transfer and flows, which the Fund page reads, come back with it
-  - L2163 ...and the part of it struck on the idle cash, this month's and the life total (RB1)
-  - L2167 a save from before the fund loads it empty, the dial at 0, the rescue on the button
-- **L2175 12. Insane: nothing, and the ground owed abroad**
-  - L2177 D$0 and US$0 read back as Insane
-  - L2179 ...and a custom founding still takes at least D$6M
-  - L2182 the treasury holds nothing and the vault nothing
-  - L2187 it owes one piece of paper
-  - L2188 ...a dollar term loan abroad
-  - L2190 ...at 3%
-  - L2191 ...for twenty years
-  - L2195 ...for the plots it was founded on, as the land office charges ground, at the opening dollar price
-  - L2199 ...the figure the founding screen quotes for its world
-  - L2201 ...more than STARTING_SQ_FT at that price: its dry plots are a little more, and its lake is in it
-  - L2215 a day-0 city is quoted a bond
-  - L2219 ...and the note
-  - L2221 the build screen at D$0: a house asks for funding, the whole of it
-  - L2224 the land office at D$0: a plot asks for funding, and is quoted both offers
-  - L2229 borrowed, the treasury holds cash
-  - L2231 ...a month
-  - L2233 ...and its audit closes
-- **L2247 13. Insane, never borrowing: play runs on the central bank's advances**
-  - L2252 day 0: nothing in the treasury and no revenue behind it, so the central bank's ceiling is nothing
-  - L2254 ...and nothing that is not a promise may be spent
-  - L2257 ...a purchase asked of it is refused whole, and nothing is owed for it
-  - L2259 ...a discretionary line is refused, and owed as arrears
-  - L2262 ...and a promise is paid past it, taking the treasury under nothing
-  - L2291 an Insane city that never borrowed runs twelve months through the time skip
-  - L2292 ...and the audit closes every month, nothing moving after it
-  - L2293 month one pays the land bond's coupon, a twelfth of INSANE_LAND_COUPON on its face at the month's rate
-  - L2295 ...from a treasury that held nothing, which the month leaves overdrawn
-  - L2296 month two's settle: the central bank advances the whole shortfall
-  - L2297 every month's coupon is paid, the land bond owed whole and never missed
-  - L2301 nothing that is not a promise was spent past the room the month opened with
-  - L2302 ...and it borrowed nothing: the land bond is still all it owes
+- **L282 1. a failed bank, automatic: resolved for its shares the month it fails**
+  - L293 fixture: the bank has lost more than it owns
+  - L296 the month resolved it
+  - L302 the city paid the hole the bank failed with and the capital to reopen
+  - L304 ...the hole as the bank recorded it failing
+  - L305 ...its cash first, and the rest for the central bank to advance
+  - L307 every share passed to the city: the households', the world's and the fund's own
+  - L315 ...and it holds every one it took, in its rescue book
+  - L317 the bank failed once and is open again the same month
+  - L319 nothing arrived from outside the city: no creditor absorbed a hole
+  - L320 the audit closed on the month of the resolution
+  - L321 ...and declared the world's loss as a valuation, at its last price
+  - L325 the treasury's journal says what the city put in
+  - L329 the next month's settle advanced the treasury past the central bank's ceiling
+  - L331 ...and its audit closed too
+  - L332 the inbox said what happened, and it is settled the month after
+  - L348 fixture: twelve banks frozen on holes in the trillions
+  - L349 fixture: ...and after the resolution, equity misses the exit level by more than a billionth
+  - L350 ...and the resolution still leaves the bank open, paid for once
+- **L363 2. on the button: frozen, carrying its hole, until the player presses**
+  - L367 fixture: the setting is the button
+  - L371 a month on, it is frozen and nobody has resolved it
+  - L373 ...its hole carried, not absorbed: its equity is still under nothing
+  - L375 ...the owners still own it
+  - L377 ...and the month's audit closed
+  - L380 another month: still frozen, the failure counted once
+  - L387 pressed: the city paid the hole and the capital to reopen
+  - L388 the old owners hold nothing: no household, nobody abroad
+  - L390 the city holds every share, the count in issue unmoved
+  - L391 ...and the bank is open again
+  - L392 the next month's audit closes
+- **L394 3. dilution: the bank's new shares go to others, and the city's stake falls**
+  - L397 fixture: the city holds all of it
+  - L437 fixture: a later branch costs this bank nothing to keep
+  - L438 fixture: the town's fees would cover a second branch
+  - L451 fixture: the fund's rule buys nothing, its withdrawal over the default
+  - L454 fixture: a second branch stands
+  - L459 fixture: the bank sold new shares
+  - L460 the city bought none of them: its shares are what it took
+  - L461 ...so its stake fell
+  - L462 ...to what it holds over what is in issue
+  - L477 the fund's bid over the desk's new-issue ask does not fill
+  - L479 ...by rule or by hand
+  - L480 ...and the ask keeps its place for a household's bid, which does
+- **L487 4. the preferred: TARP's terms**
+  - L491 fixture: a standing bank under its minimum
+  - L497 its size is at least 1% of its risk-weighted assets and at most 3%
+  - L499 ...what takes it back to its target, inside that band
+  - L504 deeper under, it asks for 3% and says the rest is its own share issues'
+  - L514 accepted
+  - L516 the treasury paid its par, a purchase
+  - L517 ...and it is an equity line of its own, the city's
+  - L518 its warrants are struck at last month's price
+  - L519 ...on shares worth 15% of the preferred at it
+  - L520 ...for ten years
+  - L521 its dividend is 5% a year until the fifth anniversary
+  - L523 ...and 9% from it
+  - L529 fixture: its target is over its minimum
+  - L532 a month over its minimum but under its target pays the preferred nothing
+  - L533 ...and owes a twelfth of 5% of its par
+  - L535 with a dividend unpaid, the common gets nothing however much it holds
+  - L538 the next month pays the arrears and the month's, cumulative
+  - L539 ...and the common is paid again
+  - L543 over its target but in its third year, it buys no share back
+  - L546 ...and pays its common no more a share than the year before the city bought in
+  - L549 from the third anniversary it may
+  - L558 at expiry in the money, the city takes shares worth what they are over the strike
+  - L560 ...and the preferred stays
+  - L569 a failure cancels the preferred and its warrants: the hole took them
+  - L571 ...and the equity's parts move by exactly the resolution's causes: the preferred to retained,
+  - L573 ...the old owners' paid-in gone: paid in is what the city paid
+- **L605 4b. what the city holds in its bank is never worth more than the bank (FWR1: \"is the bank even worth 300T?\")**
+  - L612 fixture: the bank's quote stands well over the exchange's floor before it falls
+  - L614 fixture: the city holds a quarter of its bank
+  - L616 fixture: the bank's quote sits at the exchange's floor
+  - L627 fixture: the city bought five blocks of the bank's preferred at the floor
+  - L631 the warrants reach no more than WARRANT_MAX_SHARE of the bank's shares in issue, every block together
+  - L643 fixture: the bank split its shares ten for one, twice
+  - L644 ...and the warrants followed, still within WARRANT_MAX_SHARE of the shares in issue
+  - L663 at every price, all the city holds in its bank - its shares, its preferred and its warrants - is worth no more than
+  - L665 ...its warrants no more than the part of the other owners' shares they could ever take
+  - L666 ...and the fund's transfer is struck on a worth that holds the bank at no more than it is
+  - L691 a save whose warrants reach past every share in issue loads with them held to WARRANT_MAX_SHARE of the shares,
+  - L694 a city the rule wrote loads with its warrants as they were
+  - L696 ...and the two play the next month with their audits closed
+  - L697 ...to the cent: the fund's worth
+  - L698 ...the bank's equity
+  - L699 ...the treasury
+  - L709 at expiry the city takes no more new shares than its warrants reached, and no more than their fair part of the bank
+  - L726 fixture: with every block redeemed, the warrants were bought back and none is left out
+  - L728 the bank pays for them what the fund marked them at
+  - L729 ...which is no more than the part of the other owners' shares they could ever take
+  - L731 the bank's equity fell by exactly what it paid
+  - L732 ...and its three parts moved by exactly those causes
+- **L760 5. repaid at its third anniversary: its capital over target, then new shares to the public**
+  - L775 fixture: a block three years old, a month's dividend on it unpaid
+  - L782 at its third anniversary a block is redeemed whole
+  - L783 ...at par with its unpaid dividends, to the city's fund
+  - L785 ...out of its capital over its target: nothing raised, no new share
+  - L787 its unpaid dividends paid with it, as a dividend
+  - L789 ...and the city's consent lifts with it
+  - L790 fixture: its warrants were worth something
+  - L791 with no preferred left, the warrants are bought back at their fair value
+  - L793 ...and nothing is left out
+  - L794 the bank's equity fell by exactly what it paid
+  - L795 ...and its three parts moved by exactly those causes: par off the preferred, the dividend out of
+  - L822 with nothing over its target, it is still redeemed whole
+  - L823 ...by an offering sized to what it owes: the par, then the warrants' value
+  - L824 ...whose shares went to the households and the world
+  - L827 ...none to the city
+  - L828 so the city's stake fell by exactly the dilution
+  - L829 the fund was paid the par and the warrants
+  - L830 the bank ends at its target, where it began
+  - L831 ...its three parts still footing: the new common paid in, the par off the preferred
+  - L848 under its target, it is redeemed whole all the same
+  - L849 ...the offering raising exactly what it pays
+  - L850 ...and its equity where it was, still under its target
+  - L869 a save before the anniversary carries the block
+  - L870 played: the month it comes due, its audit closes
+  - L871 ...and the preferred is repaid
+  - L872 ...partly with new shares sold that month
+  - L873 the reloaded city's month closes too
+  - L874 ...and repays the same
+  - L875 ...raising the same
+  - L876 ...to the same shares in issue
+  - L877 ...and the same fund
+  - L891 an offering half taken up repays half
+  - L892 ...and the rest stays due, to be repaid the next month
+  - L894 ...when it is
+  - L899 fixture: with the preferred gone its warrants are worth something, and nothing is over its target
+  - L901 fixture: on a bank of 600 shares their dilution is real
+  - L904 an offering half taken up for the warrants buys back half their value
+  - L905 ...every block cut alike, so what is left out is worth exactly the half not paid
+  - L907 ...and pays out all it raised: the bank's equity where it was
+  - L908 ...counted as a repayment left part-paid
+  - L909 the rest the next month
+  - L911 ...and none is left out
+  - L922 a failed bank repays nothing and offers no share
+- **L954 6. the offer: in the inbox, a quarter after it is declined, and through a save**
+  - L985 fixture: the bank stands, under its minimum, at the month's end
+  - L987 a standing bank under its minimum asks, at the month's end
+  - L989 ...and the inbox has it, the popup Jerus asked for
+  - L1010 fixture: it stood, under its minimum, at the end of both months
+  - L1011 declined, it does not ask for two months
+  - L1014 ...and asks again a quarter after
+  - L1019 a pending offer survives a save, its month and the refusal before it
+- **L1027 7. the dial: a share of the year's surplus, the floor, and the surplus used once**
+  - L1031 at 0 it takes nothing
+  - L1032 at 100% it takes the year's surplus, all from the surplus
+  - L1033 at 300% three times it, the extra from the treasury's cash
+  - L1035 never taking the treasury under a month of its spending
+  - L1036 ...the surplus's part first
+  - L1038 a deficit year saves nothing
+  - L1040 ...and what the rollover already netted of it is not taken again
+  - L1041 through the year the rollover leaves the dial's share of the year so far
+  - L1043 ...nothing at a dial of 0, which is 0.7.13's rollover
+  - L1060 the press after December closed paid the dial's share in
+  - L1061 ...what the rule says, from the surplus
+  - L1062 ...entered on the rollover's ledger, so the rollover cannot net it again
+- **L1107 8. the rule: 70/30, the 10% limit, the band, and cash that waits**
+  - L1130 it bids for shares up to 70% of its market book and cash, and no further
+  - L1132 ...never for more than 10% of any company
+  - L1133 what does not fit waits as its cash
+  - L1134 ...and nothing was lost in the placing: at the marks it is what was paid in, less its transfer
+  - L1147 fixture: the rule's bids rest on the books, the desk holding nothing to fill them with
+  - L1148 the rule's bid stands at the desk's ask
+  - L1161 the excess is what takes it back to 70%
+  - L1162 ...and inside the band nothing is sold
+  - L1164 four points under 70%, it sells the bonds over their 30%
+  - L1165 ...but a fund short of shares only for want of a seller sells nothing
+  - L1167 fixture: a listed company the households hold 15% of
+  - L1171 fixture: a listed company whose households can hand the fund 5% of it
+  - L1182 over 74% in shares, it asks for the excess
+  - L1184 ...at fair value
+  - L1198 fixture: the households can hand the fund 15% of the company
+  - L1205 fixture: its shares are inside the band, so it has no mix to sell for
+  - L1225 over 10% of a company, it offers a tenth of the excess (LIMIT_SALE_SHARE) a month
+  - L1229 ...at the market: the last trade, held between the desk's bid and fair value (RB3)
+- **L1238 8b. the city's mark: a quote that is a last trade a year old gives way to fair value; a bid and an ask resting do not**
+  - L1248 fixture: a listed company that has traded away from its fair value
+  - L1255 fixture: the fund holds it and nothing else
+  - L1277 fixture: a bid and an ask rest on it, the last trade older than STALE_MARK_MONTHS, and the middle of them is neither that trade nor fair value
+  - L1280 a holding whose last trade is older than STALE_MARK_MONTHS but whose book has a bid and an ask resting is marked at the quote, not at fair value
+  - L1293 fixture: no side rests, so the quote is the last trade
+  - L1294 a holding whose last trade is older than STALE_MARK_MONTHS is marked at fair value
+  - L1298 ...and the price trading reads is still the last trade
+- **L1315 9. the transfer at Norway's 3%, the default: a twelfth a month, from its cash only**
+  - L1328 fixture: a pay-in the rule can place, so none of the fund's cash is idle before the month
+  - L1331 fixture: ...and none of the month's transfer was struck on idle cash
+  - L1332 a twelfth of 3% of all it is worth
+  - L1333 ...paid from its cash
+  - L1334 ...a revenue line in the budget
+  - L1337 a fund worth something with no cash pays nothing
+  - L1338 ...and says so
+  - L1340 with some cash, what it has
+  - L1341 fixture: the treasury was not what paid it
+  - L1407 the opening market holding receives its full five percent from genuinely free units
+- **L1445 the fund's withdrawal rule, What it earns (UX22)**
+  - L1446 a new fund pays a share of its worth
+  - L1464 fixture: the fund holds the town's paper and a month's income came in
+  - L1466 the rule is set, and recorded as the player's
+  - L1468 between months what it owes is the month's income
+  - L1492 each month the treasury receives exactly the month before's dividends plus coupons
+  - L1493 ...paid whole, from the cash kept back
+  - L1494 ...and nothing is sold to pay it
+  - L1495 this month's income is kept from the rule's bids for the next transfer
+  - L1496 so what it paid is what it earned, and its worth does not fall by the withdrawal
+  - L1497 every month's audit closed
+  - L1498 its twin at the share of worth pays a share of its worth, not its income
+  - L1501 back to the share of worth, the dial's steps as they were
+- **L1507 the withdrawal dial**
+  - L1516 fixture: a pay-in the rule can place, so none of the fund's cash is idle (RB1)
+  - L1518 at the default the withdrawal is today's transfer to the bit
+  - L1532 the dial takes whole steps from nothing to MAX_WITHDRAWAL_STEPS
+  - L1533 ...the most of them 10% of its value a month
+  - L1546 fixture: at nothing the fund holds cash its rule places
+  - L1547 at nothing it pays nothing and sells nothing
+  - L1567 fixture: its twin at the default bids for its book with the same cash
+  - L1569 it buys nothing while over the default
+  - L1576 fixture: a market book in two companies, a rescue book, no cash and no bonds
+  - L1582 fixture: the desk's bid is every share of both companies that is not its own, before the fund's ask comes to it
+  - L1587 fixture: both actual withdrawal holdings remain eligible for the native fund ask
+  - L1598 fixture: its cash could not cover the month, all of it to raise
+  - L1614 over the default, what the cash cannot cover is sold from the market book at the step, pro rata
+  - L1616 ...asked at the desk's bid, fair value less RULE_PREMIUM, where at fair value nobody bid
+  - L1618 ...and the desk's bid meets it at the step: some of it sold, into the fund's cash
+  - L1627 fixture: a bid took every share the fund asked
+  - L1633 ...and paid at the next month's top
+  - L1634 ...to the treasury with the month's own
+  - L1636 ...off the short it was counted in
+  - L1637 ...and into the paid
+  - L1638 the rescue book is never sold to pay it
+  - L1649 fixture: the bank is rebuilding its capital, between its minimum and its target, so it pays its owners nothing
+  - L1656 fixture: at the default its cash could not cover the month either
+  - L1658 at or under the default a short is not paid
+  - L1661 ...and what it asked is the band's, no more than its 30% - under what the withdrawal asked of the same fund
+- **L1674 9c. the idle cash: what is past the room its caps leave goes to the budget, a 24th a month (RB1)**
+  - L1679 a share room that is not a number reads as unlimited: nothing is idle
+  - L1681 ...so does a bond room that is not a number
+  - L1683 an unlimited share room takes the whole cash: nothing is idle
+  - L1684 ...so does an unlimited bond room
+  - L1685 no room at all: the cash less the hand's reserve is idle
+  - L1687 rooms that sum to less than the free cash: what is past them is idle
+  - L1689 rooms that sum to the free cash leave none idle
+  - L1691 a reserve larger than the cash leaves nothing free, so nothing idle
+  - L1695 the mix is not read: a share room that covers the cash leaves none idle, though no bond has a room
+  - L1703 fixture: at the default the dial takes less of the idle cash than the 24th
+  - L1704 fixture: at the most of the dial it takes more than the 24th
+  - L1705 with none idle the due is transferOn() at the default, to the bit
+  - L1710 at the default with idle cash: the dial's share of the rest and the 24th of the idle
+  - L1712 ...which is more than the dial's share of the whole value
+  - L1713 ...the part of it on the idle cash is the 24th of it
+  - L1714 at a dial of nothing nothing is withdrawn, idle or not
+  - L1716 at the most of the dial the idle cash is withdrawn at the dial, as the rest
+  - L1718 ...and its part is the dial's share of it
+  - L1719 idle cash above the fund's value is held to it
+  - L1721 ...and then the whole value is withdrawn at the 24th
+  - L1723 a fund worth nothing is due nothing
+  - L1728 fixture: the rule's rooms are a number, finite
+  - L1733 fixture: paid in past its rooms, the fund holds idle cash, and no more than its cash
+  - L1736 fixture: the dial is at the default
+  - L1737 the due the city reads is the model's, on the fund as it stands
+  - L1739 ...its idle part likewise
+  - L1741 ...and more than the dial would have taken of the whole
+  - L1742 fixture: nothing has been paid from idle cash yet
+  - L1745 the month's audit closes with the idle cash paid out
+  - L1746 the month's transfer has a part struck on the idle cash
+  - L1747 ...which is part of the due, and the life total holds it
+  - L1749 ...the budget's line is what the fund paid
+  - L1751 ...and the fund paid it all, from its cash
+  - L1758 the idle cash's part of the transfer, this month's and the life total, comes back from a save
+  - L1767 fixture: the dial is at nothing and cash lies idle
+  - L1768 at a dial of nothing the city is due nothing, and nothing of it from idle cash
+  - L1771 ...and the month pays none
+- **L1788 9d. the idle cash is read after last month's toRaise (RB1-R)**
+  - L1793 fixture: S is over the default, its share of the dial is under the 24th and one more step's is not
+  - L1798 fixture: a market book in two companies, a rescue book, no cash
+  - L1811 fixture: the fund's value is over what makes the month's due the margin over the bond room
+  - L1813 fixture: the dial is at S steps, over the default
+  - L1816 fixture: its cash could not cover the month, so there is a toRaise
+  - L1819 fixture: the rule's rooms are a number, finite
+  - L1827 fixture: paid in past its rooms, the cash is over the toRaise and the whole cash has idle cash in it
+  - L1829 the idle cash is the model's on the cash less last month's toRaise, to the bit
+  - L1830 ...and less than the idle cash on the whole cash, which counted the toRaise as idle
+  - L1835 the preview's due at the dial in force is the city's, and the model's on the idle cash after toRaise
+  - L1837 ...and what its cash pays of it is the due or the cash after toRaise, the less of the two
+  - L1844 fixture: the bond room is under the toRaise, so the bound tells the old read from the new
+  - L1847 the month's audit closes
+  - L1849 the month's due is the model's on the idle cash after toRaise (and so the preview's), to the 24th less the dial of the bond room
+  - L1851 ...its idle part is the model's on the idle cash after toRaise, to the 24th of the bond room (all of it paid)
+  - L1853 last month's toRaise was paid first, from the cash
+  - L1854 ...the month's own due was paid from what was left
+  - L1856 ...and the new toRaise is what its cash could not cover of the month
+  - L1858 fixture: its cash covered the month, so none is to raise
+  - L1903 the opening secured liability has its matching government receivable
+- **L1929 9e. a real run at the default dial: the cap sale and the idle transfer fire, and no holding passes the fixed point (RB1-R)**
+  - L1950 fixture: a company that is not the Bank buys back in the probe, and its households hold enough actual unencumbered shares for the limit
+  - L1954 fixture: a paired opening secured claim leaves a nonempty donor's free units available for the actual cap gift
+  - L1997 fixture: every outgoing unit is actually free, its donor's tagged shares stay fully backed, and the allocation reaches the cap quantity
+  - L1999 fixture: a nonempty donor with a live secured claim supplies free units while retaining its claim and tagged backing
+  - L2009 the opening allocation changes only its donors' selected shares and released basis: every cash, count, debt, card, claim, tag and other cell stock is bit unc...
+  - L2011 every government claim, departing claim/tag and investment-tax entry is bit unchanged
+  - L2013 treasury, fund and bank cash are bit unchanged by the in-kind allocation
+  - L2015 the in-kind allocation leaves the company's issued shares bit unchanged
+  - L2023 all retained tagged shares still have their donor's actual share backing
+  - L2024 the donor and fund share stocks are conserved by the actual free-unit transfer
+  - L2026 the combined donor and fund acquisition basis is conserved
+  - L2028 the opening holding moves actual acquisition cost in kind
+  - L2029 the opening in-kind allocation does not invent purchase cash
+  - L2030 fixture: the fund holds the limit of it,
+  - L2033 fixture: the dial is at the default
+  - L2035 fixture: the rule's rooms are a number, finite
+  - L2039 fixture: paid in past its rooms, the fund holds idle cash
+  - L2072 the dial stayed at the default
+  - L2073 every month's audit closed
+  - L2074 the cap sale fired: the rule asked shares past the limit in some month
+  - L2075 the idle transfer fired: a month's transfer had a part struck on the idle cash
+  - L2076 in every month the company bought back over the limit, it met the fund's ask first: the fund sold what it asked, or all that was retired (RB3)
+  - L2078 no company was held past the fixed point
+- **L2084 9f. the withdrawal's value excludes last month's toRaise (RB2)**
+  - L2090 fixture: two market holdings and a rescue book, with no cash at an over-default dial
+  - L2103 fixture: carried withdrawal, cash covering it, and positive invested value and idle cash
+  - L2105 fixture: charging the raw value would charge the carried money again
+  - L2106 the city's due excludes the carried withdrawal from value
+  - L2107 with the dial stopped the preview projects only the value after the carried withdrawal
+  - L2112 the preview at
+  - L2113 the preview pays that due from cash after the carried withdrawal
+  - L2117 settlement strikes the due on the value after the carried withdrawal
+  - L2118 settlement pays last month's withdrawal first
+  - L2119 settlement pays the new due from the remaining cash
+  - L2120 the cash leaving is exactly the late payment and the new payment
+  - L2121 only the unpaid part of the new due is carried forward
+  - L2131 fixture: the illiquid book leaves a positive withdrawal unpaid and no cash
+  - L2133 the unpaid withdrawal survives the fund's month opening
+  - L2135 with no cash, the city's due still reserves the whole carried promise
+  - L2136 with no cash, the preview still reserves the whole carried promise
+  - L2139 fixture: no cash of last month's promise could be paid late
+  - L2140 settlement reserves the full promise even when none of it can be paid late
+  - L2153 fixture: the hand's Retail issuer raises its declared opening cash through its first offering
+  - L2154 fixture: the native offering issues exactly the shares its capital paid for
+  - L2156 fixture: the world actually holds the new issue, and the fund holds none
+  - L2159 fixture: the hand keeps the ordinary default withdrawal rule
+  - L2160 fixture: the hand's opening month closes its audit
+  - L2161 fixture: the fixed issuer is listed, live and leaves room for both hand tickets
+- **L2169 10. the hand: its orders at fair value, and pay-in and draw-out off the surplus**
+  - L2187 a pay-in is not spending: at the default dial the budget moves by the fund's transfer on it and by the households' taxes on the shares its buying moved, read...
+  - L2205 fixture: over the default the rule buys nothing, so neither twin's fund holds a share or a bond of the market, and a's holds its cash
+  - L2210 ...and over the default, where the fund buys nothing, the budget moves by the fund's transfer on the pay-in and nothing more
+  - L2212 ...and the journal names it
+  - L2214 a draw-out moves what the fund's cash holds back
+  - L2219 the hand's order waits for the step
+  - L2220 the hand's fair-value step closes its audit
+  - L2221 ...and is posted at it, at fair value
+  - L2228 fixture: the live issuer still has room and cash for the limit and cancellation tickets
+  - L2234 fixture: two orders wait for the step, one at a price the player named
+  - L2236 ...and the second can be cancelled
+  - L2237 the hand's limit step closes its audit
+  - L2238 a limit posts at its limit
+  - L2243 a cancelled order never reaches the step
+  - L2251 fixture: the fresh fund holds none of the control before its cap purchases
+  - L2257 fixture: native purchases put the control exactly at its ownership cap
+  - L2258 the cap purchases debit actual fund cash
+  - L2259 the cap purchases take actual world holdings
+  - L2261 the cap purchases carry their actual cost into the fund ledger
+  - L2262 fixture: the live control has no ownership room
+  - L2265 the no-room control's step closes its audit
+  - L2266 a hand buy with no room is rejected, with its cap reason in the ledger
+  - L2272 the rejected ticket buys no shares
+  - L2273 the rejected ticket leaves the control's actual holding at the cap
+- **L2279 11. every piece through a save, and an older save's fund**
+  - L2298 the dial and the rescue setting
+  - L2299 its cash
+  - L2305 its shares, both books, on the register
+  - L2306 its bonds, on the bonds
+  - L2307 the preferred
+  - L2308 ...its arrears
+  - L2309 ...its anniversary and warrants
+  - L2312 the player's order waiting for the step
+  - L2314 its record of the offers
+  - L2316 its value
+  - L2317 fixture: the month just closed paid a transfer and bought something
+  - L2319 ...and the month's transfer and flows, which the Fund page reads, come back with it
+  - L2324 ...and the part of it struck on the idle cash, this month's and the life total (RB1)
+  - L2328 a save from before the fund loads it empty, the dial at 0, the rescue on the button
+- **L2336 12. Insane: nothing, and the ground owed abroad**
+  - L2338 D$0 and US$0 read back as Insane
+  - L2340 ...and a custom founding still takes at least D$6M
+  - L2343 the treasury holds nothing and the vault nothing
+  - L2348 it owes one piece of paper
+  - L2349 ...a dollar term loan abroad
+  - L2351 ...at 3%
+  - L2352 ...for twenty years
+  - L2356 ...for the plots it was founded on, as the land office charges ground, at the opening dollar price
+  - L2360 ...the figure the founding screen quotes for its world
+  - L2362 ...more than STARTING_SQ_FT at that price: its dry plots are a little more, and its lake is in it
+  - L2376 a day-0 city is quoted a bond
+  - L2380 ...and the note
+  - L2382 the build screen at D$0: a house asks for funding, the whole of it
+  - L2385 the land office at D$0: a plot asks for funding, and is quoted both offers
+  - L2390 borrowed, the treasury holds cash
+  - L2392 ...a month
+  - L2394 ...and its audit closes
+- **L2408 13. Insane, never borrowing: play runs on the central bank's advances**
+  - L2413 day 0: nothing in the treasury and no revenue behind it, so the central bank's ceiling is nothing
+  - L2415 ...and nothing that is not a promise may be spent
+  - L2418 ...a purchase asked of it is refused whole, and nothing is owed for it
+  - L2420 ...a discretionary line is refused, and owed as arrears
+  - L2423 ...and a promise is paid past it, taking the treasury under nothing
+  - L2452 an Insane city that never borrowed runs twelve months through the time skip
+  - L2453 ...and the audit closes every month, nothing moving after it
+  - L2454 month one pays the land bond's coupon, a twelfth of INSANE_LAND_COUPON on its face at the month's rate
+  - L2456 ...from a treasury that held nothing, which the month leaves overdrawn
+  - L2457 month two's settle: the central bank advances the whole shortfall
+  - L2458 every month's coupon is paid, the land bond owed whole and never missed
+  - L2462 nothing that is not a promise was spent past the room the month opened with
+  - L2463 ...and it borrowed nothing: the land bond is still all it owes
 
 ## FundLedgerCheck.java - 198 labelled assertions
 
@@ -19115,7 +19139,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1411 ...and the price they fetch
   - L1412 ...which is within the room
 
-## GovernmentPlayerCheck.java - 44 labelled assertions
+## GovernmentPlayerCheck.java - 45 labelled assertions
 
 > The test player's annual wealth policy: both directions, boundaries, caps, the first eligible January and the actual skip/reload path.
 > 
@@ -19124,60 +19148,62 @@ _(this harness does not label its checks through a helper - it prints its findin
 > could cross years without ever reviewing policy. The fixtures cause each balance directly; the last section plays through two actual
 > Januaries, saving and loading between them, and counts how often taxes really move. Every city and its slot 10 live in scratch data.
 > Since YTR1 (folded into PW8) the player reads the treasury's own position, and a section causes the three readings that misled it:
-> a full vault over a broke treasury, a rich fund over a treasury short of a month's cash, and the rescue's warrants struck at a floor price.
+> a full vault over a broke treasury, a rich fund over a treasury short of a month's cash, and the rescue's warrants struck at a floor price,
+> which since FWR1 are capped and diluted, so the player reads them as Government > Overview does.
 
-  - L55 fixture causes the requested years of the treasury's position
-  - L69 profit tax
-  - L70 sales tax
-  - L71 pension replacement
-  - L72 EI replacement
-  - L73 fund withdrawal steps
-- **L77 wealth moves all three lever families in both directions, to their caps**
-  - L83 a rich January changes policy
-  - L86 another invocation in the same January changes nothing
-  - L92 a poor January changes policy
-  - L96 next poor January reduces the fund one more literal step
-  - L100 poor-side floors and ceilings stop further moves
-  - L106 rich-side caps take a partial last step
-  - L109 rich-side caps stop further moves
-  - L114 poor policy never raises a zero promise or cuts a tax already above its ceiling
-- **L119 only a new completed January outside the band moves policy**
-  - L125 founding January does not act even with seeded history
-  - L127 December does not act
-  - L130 exactly two years stays in the band
-  - L132 an already reviewed January cannot act after its wealth changes
-  - L135 exactly half a year stays in the band
-  - L138 inside the band does nothing
-  - L141 less than a full year of revenue does nothing
-  - L144 an unmeasurable January was still reviewed only once
-  - L147 zero annual revenue does nothing
-  - L151 a later measurable January can act
-- **L155 every lever this player moves is open from the founding, and moves in the first eligible January**
-- **L182 the player reads the treasury's own position: the vault is not its cash, the warrants not its book, and a short treasury gives nothing ba...**
-  - L193 premise: the vault holds ten years of revenue, and the government's wealth with it reads rich -
-  - L195 premise: the treasury's cash is under a month of its spending -
-  - L197 the treasury's own position leaves the vault out: its cash, the fund and the debt over the year's revenue
-  - L201 a broke treasury with a full vault cuts no tax - profit
-  - L203 ...and raises no promise - pension
-  - L213 premise: the fund makes the treasury's position rich -
-  - L215 a rich position with the treasury's cash under CASH_MONTHS of its spending moves nothing
-  - L219 the next January, with the cash past it, the same position gives back
-  - L230 premise: warrants struck at a floor price mark the government's wealth rich -
-  - L232 the treasury's position counts the preferred at par and the warrants at nothing
-- **L248 borrowed fixture months retain the supplied policy across January**
-  - L254 the fixture crosses a January with measurable wealth above the band
-- **L261 actual skips cross each January once, and a loaded January is not replayed**
-  - L272 the first twelve-month skip finishes in January
-  - L273 the played city really is above the band
-  - L275 one annual tax move inside the first long skip
-  - L276 the scratch January save succeeds
-  - L280 the loaded January retains its policy
-  - L282 resuming a loaded January runs February without another annual move
-  - L284 the second skip reaches the next January
-  - L286 two actual annual tax moves over two played years
-  - L287 an immediate repeated review after the skip does nothing
+  - L56 fixture causes the requested years of the treasury's position
+  - L70 profit tax
+  - L71 sales tax
+  - L72 pension replacement
+  - L73 EI replacement
+  - L74 fund withdrawal steps
+- **L78 wealth moves all three lever families in both directions, to their caps**
+  - L84 a rich January changes policy
+  - L87 another invocation in the same January changes nothing
+  - L93 a poor January changes policy
+  - L97 next poor January reduces the fund one more literal step
+  - L101 poor-side floors and ceilings stop further moves
+  - L107 rich-side caps take a partial last step
+  - L110 rich-side caps stop further moves
+  - L115 poor policy never raises a zero promise or cuts a tax already above its ceiling
+- **L120 only a new completed January outside the band moves policy**
+  - L126 founding January does not act even with seeded history
+  - L128 December does not act
+  - L131 exactly two years stays in the band
+  - L133 an already reviewed January cannot act after its wealth changes
+  - L136 exactly half a year stays in the band
+  - L139 inside the band does nothing
+  - L142 less than a full year of revenue does nothing
+  - L145 an unmeasurable January was still reviewed only once
+  - L148 zero annual revenue does nothing
+  - L152 a later measurable January can act
+- **L156 every lever this player moves is open from the founding, and moves in the first eligible January**
+- **L183 the player reads the treasury's own position: the vault is not its cash, the warrants as the screens show them, and a short treasury give...**
+  - L194 premise: the vault holds ten years of revenue, and the government's wealth with it reads rich -
+  - L196 premise: the treasury's cash is under a month of its spending -
+  - L198 the treasury's own position leaves the vault out: its cash, the fund and the debt over the year's revenue
+  - L202 a broke treasury with a full vault cuts no tax - profit
+  - L204 ...and raises no promise - pension
+  - L214 premise: the fund makes the treasury's position rich -
+  - L216 a rich position with the treasury's cash under CASH_MONTHS of its spending moves nothing
+  - L220 the next January, with the cash past it, the same position gives back
+  - L239 premise: the warrants struck at a floor price reach the room under WARRANT_MAX_SHARE of the bank's
+  - L242 struck at a floor price they are worth no more than the part of the other owners' shares they could take -
+  - L245 the treasury's position counts the preferred at par and the warrants as Government > Overview shows them
+- **L261 borrowed fixture months retain the supplied policy across January**
+  - L267 the fixture crosses a January with measurable wealth above the band
+- **L274 actual skips cross each January once, and a loaded January is not replayed**
+  - L285 the first twelve-month skip finishes in January
+  - L286 the played city really is above the band
+  - L288 one annual tax move inside the first long skip
+  - L289 the scratch January save succeeds
+  - L293 the loaded January retains its policy
+  - L295 resuming a loaded January runs February without another annual move
+  - L297 the second skip reaches the next January
+  - L299 two actual annual tax moves over two played years
+  - L300 an immediate repeated review after the skip does nothing
 
-## GovernmentViewCheck.java - 92 labelled assertions
+## GovernmentViewCheck.java - 94 labelled assertions
 
 > The government's wealth bands and advice, measured without moving its books (GV1).
 > 
@@ -19215,80 +19241,82 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L97 five years is still rich
   - L98 just over five is hoarding
   - L99 NaN and infinity are not a wealth band
-  - L105 a new city has no invented annual revenue
-  - L108 eleven recorded months are not treated as twelve
-  - L110 the first full year is its twelve receipts
-- **L112 2. the asset bridge and the debt counted once**
-  - L129 fixture: the central bank has advanced the treasury money and a linked bond owes indexation past its face
-  - L131 debt is the paper at face, the central bank's advances and the linked bonds' indexation
-  - L133 ...and is more than the paper at face alone
-  - L134 ...while the paper, what a buyback can buy and what the advice's 'no paper to buy back' reads, is the paper at face alone
-  - L136 fixture: treasury, fund cash, vault and paper are all material
-  - L138 fixture: the fund owns a marked holding, not cash alone
-  - L139 the fund's cash is counted once alongside its marked holdings
-  - L140 the vault is converted to local money
-  - L141 net wealth is the full bridge
-  - L144 years uses the recorded revenue
-  - L147 a treasury-to-fund transfer does not make government wealth
-  - L151 the advances and the linker are taken off again
-- **L154 3. trailing revenue, zero receipts, and old folded history**
-  - L156 month thirteen replaces the oldest month
-  - L158 twelve zero receipts yield no band, not infinite wealth
-  - L167 old folded years are excluded from the last twelve months
-- **L170 4. advice reads the current policy and quote, never moving either**
-  - L181 fixture: coupon-bearing paper and cash above debt make a buyback available
-  - L185 monthly saving is the quoted face's coupon stopped
-  - L187 a cut and a transfer preview are never negative
-  - L188 advice leaves treasury cash alone
-  - L189 advice leaves fund cash alone
-  - L190 advice leaves debt alone
-  - L191 advice leaves profit tax alone
-  - L192 advice leaves sales tax alone
-  - L193 advice leaves pensions alone
-  - L194 advice leaves a deliberately stale standing rate alone
-  - L195 advice preserves every saved market input and its last strike
-  - L198 cash equal to debt is not an excess-cash buyback
-  - L204 fixture: a bill offers no coupon and costs less than its maturity payment
-  - L206 positive-yield discount paper is offered for buyback despite no coupon
-  - L207 a bill invents no monthly coupon saving
-  - L218 fixture: cash exceeds face debt, but only part of a premium bond is affordable
-  - L222 an affordable partial premium buyback is advised
-  - L224 quoting the affordable part spends no cash
-  - L226 no treasury cash means no buyback advice
-- **L231 5. the same reading after a save, before another month**
-  - L237 the loaded city has the same net wealth
-  - L238 the loaded history has the same annual revenue
-  - L239 the loaded city starts in the same band
-- **L252 6. the month without what is not tax: the taxes less all that was paid out, on both cities and in a deficit**
-- **L309 the quote is kept while the month, cash, debt and market are as they were**
-  - L317 fixture: cash far above the debt makes a buyback available
-  - L318 a view after the cash moved quotes the debt once
-  - L320 a second view in the same month with nothing changed quotes nothing, and says what the first said
-  - L322 ...the tax and transfer illustrations are its own, not the kept quote's
-  - L326 a changed treasury cash quotes afresh
-  - L329 ...and the cash back again quotes afresh too: the kept quote is the last one, whatever it was
-  - L335 a piece added to the debt quotes afresh
-  - L337 ...and the quote that replaced it is kept for the next view
-  - L342 a piece removed from the debt quotes afresh, and the answer is the one the first view gave
-  - L349 a market input that moved quotes afresh
-  - L351 ...and restored quotes afresh again
-  - L372 fixture: the next month moved the month and nothing else the quote is struck on
-  - L375 the next month quotes afresh
-  - L376 ...and a second view in it quotes nothing
-- **L382 positive tax and transfer advice on the model's own previews**
-  - L404 fixture:
-  - L407 the largest tax is selected:
-  - L408 the selected tax's current take:
-  - L409 the exact one-point revenue change:
-  - L410 the tax preview leaves every policy dial alone:
-  - L414 zero tax receipts offer no invented tax cut
-  - L426 fixture: pensioners and EI claimants both draw positive transfers
-  - L436 capped transfers offer no invented increase
-  - L458 both five-point transfer previews have a positive cost
-  - L462 the positive transfer alternative is selected:
-  - L463 the selected transfer's current monthly bill:
-  - L464 the exact five-point transfer increase:
-  - L465 the transfer preview leaves every policy dial alone:
+  - L103 a government in debt reads \"owes 12.6 years of its revenue\", not \"holds -12.6\"
+  - L105 ...one with wealth \"holds 3.2 years\", and one at nothing holds it
+  - L111 a new city has no invented annual revenue
+  - L114 eleven recorded months are not treated as twelve
+  - L116 the first full year is its twelve receipts
+- **L118 2. the asset bridge and the debt counted once**
+  - L135 fixture: the central bank has advanced the treasury money and a linked bond owes indexation past its face
+  - L137 debt is the paper at face, the central bank's advances and the linked bonds' indexation
+  - L139 ...and is more than the paper at face alone
+  - L140 ...while the paper, what a buyback can buy and what the advice's 'no paper to buy back' reads, is the paper at face alone
+  - L142 fixture: treasury, fund cash, vault and paper are all material
+  - L144 fixture: the fund owns a marked holding, not cash alone
+  - L145 the fund's cash is counted once alongside its marked holdings
+  - L146 the vault is converted to local money
+  - L147 net wealth is the full bridge
+  - L150 years uses the recorded revenue
+  - L153 a treasury-to-fund transfer does not make government wealth
+  - L157 the advances and the linker are taken off again
+- **L160 3. trailing revenue, zero receipts, and old folded history**
+  - L162 month thirteen replaces the oldest month
+  - L164 twelve zero receipts yield no band, not infinite wealth
+  - L173 old folded years are excluded from the last twelve months
+- **L176 4. advice reads the current policy and quote, never moving either**
+  - L187 fixture: coupon-bearing paper and cash above debt make a buyback available
+  - L191 monthly saving is the quoted face's coupon stopped
+  - L193 a cut and a transfer preview are never negative
+  - L194 advice leaves treasury cash alone
+  - L195 advice leaves fund cash alone
+  - L196 advice leaves debt alone
+  - L197 advice leaves profit tax alone
+  - L198 advice leaves sales tax alone
+  - L199 advice leaves pensions alone
+  - L200 advice leaves a deliberately stale standing rate alone
+  - L201 advice preserves every saved market input and its last strike
+  - L204 cash equal to debt is not an excess-cash buyback
+  - L210 fixture: a bill offers no coupon and costs less than its maturity payment
+  - L212 positive-yield discount paper is offered for buyback despite no coupon
+  - L213 a bill invents no monthly coupon saving
+  - L224 fixture: cash exceeds face debt, but only part of a premium bond is affordable
+  - L228 an affordable partial premium buyback is advised
+  - L230 quoting the affordable part spends no cash
+  - L232 no treasury cash means no buyback advice
+- **L237 5. the same reading after a save, before another month**
+  - L243 the loaded city has the same net wealth
+  - L244 the loaded history has the same annual revenue
+  - L245 the loaded city starts in the same band
+- **L258 6. the month without what is not tax: the taxes less all that was paid out, on both cities and in a deficit**
+- **L315 the quote is kept while the month, cash, debt and market are as they were**
+  - L323 fixture: cash far above the debt makes a buyback available
+  - L324 a view after the cash moved quotes the debt once
+  - L326 a second view in the same month with nothing changed quotes nothing, and says what the first said
+  - L328 ...the tax and transfer illustrations are its own, not the kept quote's
+  - L332 a changed treasury cash quotes afresh
+  - L335 ...and the cash back again quotes afresh too: the kept quote is the last one, whatever it was
+  - L341 a piece added to the debt quotes afresh
+  - L343 ...and the quote that replaced it is kept for the next view
+  - L348 a piece removed from the debt quotes afresh, and the answer is the one the first view gave
+  - L355 a market input that moved quotes afresh
+  - L357 ...and restored quotes afresh again
+  - L378 fixture: the next month moved the month and nothing else the quote is struck on
+  - L381 the next month quotes afresh
+  - L382 ...and a second view in it quotes nothing
+- **L388 positive tax and transfer advice on the model's own previews**
+  - L410 fixture:
+  - L413 the largest tax is selected:
+  - L414 the selected tax's current take:
+  - L415 the exact one-point revenue change:
+  - L416 the tax preview leaves every policy dial alone:
+  - L420 zero tax receipts offer no invented tax cut
+  - L432 fixture: pensioners and EI claimants both draw positive transfers
+  - L442 capped transfers offer no invented increase
+  - L464 both five-point transfer previews have a positive cost
+  - L468 the positive transfer alternative is selected:
+  - L469 the selected transfer's current monthly bill:
+  - L470 the exact five-point transfer increase:
+  - L471 the transfer preview leaves every policy dial alone:
 
 ## GridCheck.java - 45 labelled assertions
 
