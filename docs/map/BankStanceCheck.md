@@ -1,4 +1,4 @@
-# BankStanceCheck.java - 575 lines · 25 methods · 0 constants · harnesses
+# BankStanceCheck.java - 578 lines · 25 methods · 1 constants · harnesses
 
 `ham/citybuildersim/BankStanceCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -30,6 +30,12 @@
 
 **Used by (2):** [KeptCheck](KeptCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
+## Constants
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 34 | `BankStanceCheck.SHARES` | `1_000_000` | The shares in issue a bare bank's preferred is written and its warrants valued against: enough that the room under Bank.WARRANT_MAX_SHARE never binds here (FWR1). |
+
 ## Fields (state)
 
 | line | field | says |
@@ -40,30 +46,30 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 30 | 546 | **type** `public final class BankStanceCheck` | The bank's stance holds across its minimum: a capital plan begins at the first close under it and ends after a year of closes in a row at or over it (BKH1). |
-| 33 | 4 | `static void check(String label, boolean ok)` |  |
-| 38 | 4 | `static void close(String label, double got, double want, double tolerance)` |  |
-| 43 | 4 | `static void strike(Bank bank, int month)` |  |
-| 48 | 3 | `static void equityAt(Bank bank, double amount)` |  |
-| 53 | 3 | `static double mid(Bank bank)` | Halfway from the minimum to the target. |
-| 58 | 5 | `static Bank sound()` | A standing bank with a book, its capital over its target: no plan, nothing struck. |
-| 65 | 6 | `static Bank under()` | ...and one whose month 1 closed under its minimum. |
-| 72 | 30 | `static void straddling()` |  |
-| 103 | 61 | `static void entryAndRelease()` |  |
-| 166 | 48 | `static void distributions()` | Two banks with the same books, at twice the target: one on its plan, one off it. |
-| 215 | 21 | `static void lending()` |  |
-| 237 | 32 | `static void offers()` |  |
-| 270 | 38 | `static void savedHold()` |  |
-| 310 | 10 | `static Game nativeCity(String label)` | A standing bank is built by the fixture, rather than waiting for a city's investor. |
-| 326 | 14 | `static double lateDeskClose(Game g, double equityAfterMark)` | A stale desk carrying value is lost by Exchange.takeMonth's actual markSecurities writer, after the first resolve and the dividend. |
-| 347 | 16 | `static void lateCloseAt(Game g, java.util.function.Predicate<Bank> there, java.util.function.ToDoubleFunction<Bank> aim) throws...` | Solve the fixture's cash, not the assertion: what the month costs a young bank can exceed half its minimum. |
-| 365 | 5 | `static void lateUnderClose(Game g) throws java.io.IOException` | A month that closes under the minimum, its bank solvent. |
-| 372 | 5 | `static void bandClose(Game g) throws java.io.IOException` | A month that closes between the minimum and the target. |
-| 379 | 6 | `static void adequateNativeClose(Game g)` | A month that closes far over the target. |
-| 386 | 18 | `static void nativeReads(Game g)` |  |
-| 406 | 5 | `static void deskLends(Game g, String when)` | The credit desk's rule at the month just played: what its bank's live capital gave it, never the plan. |
-| 412 | 96 | `static void nativeClose() throws java.io.IOException` |  |
-| 510 | 13 | `static double minimumWithoutArrival(Game g)` | The final books with only this month's arriving hot deposits removed, using the bank's own minimum. |
-| 525 | 37 | `static void lateMinimum() throws java.io.IOException` | Bound raw equity between the minimum before and after the native late hot-deposit writer. |
-| 563 | 12 | `public static void main(String[] args) throws Exception` |  |
+| 30 | 549 | **type** `public final class BankStanceCheck` | The bank's stance holds across its minimum: a capital plan begins at the first close under it and ends after a year of closes in a row at or over it (BKH1). |
+| 36 | 4 | `static void check(String label, boolean ok)` |  |
+| 41 | 4 | `static void close(String label, double got, double want, double tolerance)` |  |
+| 46 | 4 | `static void strike(Bank bank, int month)` |  |
+| 51 | 3 | `static void equityAt(Bank bank, double amount)` |  |
+| 56 | 3 | `static double mid(Bank bank)` | Halfway from the minimum to the target. |
+| 61 | 5 | `static Bank sound()` | A standing bank with a book, its capital over its target: no plan, nothing struck. |
+| 68 | 6 | `static Bank under()` | ...and one whose month 1 closed under its minimum. |
+| 75 | 30 | `static void straddling()` |  |
+| 106 | 61 | `static void entryAndRelease()` |  |
+| 169 | 48 | `static void distributions()` | Two banks with the same books, at twice the target: one on its plan, one off it. |
+| 218 | 21 | `static void lending()` |  |
+| 240 | 32 | `static void offers()` |  |
+| 273 | 38 | `static void savedHold()` |  |
+| 313 | 10 | `static Game nativeCity(String label)` | A standing bank is built by the fixture, rather than waiting for a city's investor. |
+| 329 | 14 | `static double lateDeskClose(Game g, double equityAfterMark)` | A stale desk carrying value is lost by Exchange.takeMonth's actual markSecurities writer, after the first resolve and the dividend. |
+| 350 | 16 | `static void lateCloseAt(Game g, java.util.function.Predicate<Bank> there, java.util.function.ToDoubleFunction<Bank> aim) throws...` | Solve the fixture's cash, not the assertion: what the month costs a young bank can exceed half its minimum. |
+| 368 | 5 | `static void lateUnderClose(Game g) throws java.io.IOException` | A month that closes under the minimum, its bank solvent. |
+| 375 | 5 | `static void bandClose(Game g) throws java.io.IOException` | A month that closes between the minimum and the target. |
+| 382 | 6 | `static void adequateNativeClose(Game g)` | A month that closes far over the target. |
+| 389 | 18 | `static void nativeReads(Game g)` |  |
+| 409 | 5 | `static void deskLends(Game g, String when)` | The credit desk's rule at the month just played: what its bank's live capital gave it, never the plan. |
+| 415 | 96 | `static void nativeClose() throws java.io.IOException` |  |
+| 513 | 13 | `static double minimumWithoutArrival(Game g)` | The final books with only this month's arriving hot deposits removed, using the bank's own minimum. |
+| 528 | 37 | `static void lateMinimum() throws java.io.IOException` | Bound raw equity between the minimum before and after the native late hot-deposit writer. |
+| 566 | 12 | `public static void main(String[] args) throws Exception` |  |
 
