@@ -41,7 +41,7 @@
 
 **Uses:** [Alerts](Alerts.md) (16), [Game](Game.md) (10), [BuildAdvice](BuildAdvice.md) (9), [FirstGoal](FirstGoal.md) (2), [DecisionLog](DecisionLog.md) (2), [CityCalendar](CityCalendar.md) (1)
 
-**Used by (13):** [AlertRow](AlertRow.md), [BottomConsole](BottomConsole.md), [BuildScreen](BuildScreen.md), [FirstHourBench](FirstHourBench.md), [FirstHourCheck](FirstHourCheck.md), [GoalCard](GoalCard.md), [LaunchNote](LaunchNote.md), [LaunchNoteBench](LaunchNoteBench.md), [LaunchNoteCheck](LaunchNoteCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [OpeningPolicies](OpeningPolicies.md), [Tour](Tour.md), [UserInterface](UserInterface.md)
+**Used by (14):** [AlertRow](AlertRow.md), [AlertsCheck](AlertsCheck.md), [BottomConsole](BottomConsole.md), [BuildScreen](BuildScreen.md), [FirstHourBench](FirstHourBench.md), [FirstHourCheck](FirstHourCheck.md), [GoalCard](GoalCard.md), [LaunchNote](LaunchNote.md), [LaunchNoteBench](LaunchNoteBench.md), [LaunchNoteCheck](LaunchNoteCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [OpeningPolicies](OpeningPolicies.md), [Tour](Tour.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
@@ -75,17 +75,17 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 52 | `FirstHour.PLAY` | `"Press Space to start."` | The clock's step: the city founded paused, nothing runs until play. |
+| 52 | `FirstHour.PLAY` | `"Press Space to play."` | The clock's step: the city founded paused, nothing runs until play. |
 | 55 | `FirstHour.BUILD` | `"Open Build to order projects or enable automatic building(recommended)."` | Where the city builds, and automatic building recommended (Jerus, TOUR2: "say that recommend turning it on"). |
 | 58 | `FirstHour.TRY_BORROW` | `"If a project needs funding, check costs in Borrow."` | Where the city borrows: the console's Borrow, the Finances tab's Borrow page. |
 | 64 | `FirstHour.POLICIES` | `"Open Policy to review Taxes, Wages, Credit and Promises."` | Where the policies are: Policy's areas (PolicyScreen.AREAS: Taxes, Wages, Credit, Promises, Research). |
-| 71 | `FirstHour.QUIET` | `"No alerts are visible.Review the year in History."` | The row empty, the clock running: the step is the city's year, where History draws it. |
+| 71 | `FirstHour.QUIET` | `"No alerts are visible.Review charts in History."` | The row empty, the clock running: the step is the city's year, where History draws it. |
 | 76 | `FirstHour.OFFERED` | `true` | Whether a city founded in a player's window is offered the tutorial: the one switch (LN1's way); a bench's window never is. |
-| 79 | `FirstHour.OFFER_TITLE` | `"Your town is waiting, Mayor.", OFFER = "Want the one-minute tour?"` | The offer, when a city is founded: its title and its line (Jerus's picture, TOUR2). |
-| 82 | `FirstHour.TAKE` | `"Show me", SKIP = "I’ll find my way"` | The offer's two buttons: the tour, and none. |
-| 85 | `FirstHour.NEXT` | `"Next", SKIP_TOUR = "Skip tour"` | A card's button on to the next, and the card's quiet way out (its × in the corner, and Esc). |
-| 88 | `FirstHour.START` | `"Start the city", RUN = "Run the city"` | The last card's button, which starts the clock: on a city that has not run a month, and on one that has. |
-| 91 | `FirstHour.TURN_ON` | `"Turn it on", MYSELF = "I’ll build it myself"` | Automatic building's card's two buttons while it is off: on, through the switch's own path; and on, leaving it off. |
+| 79 | `FirstHour.OFFER_TITLE` | `"Your town is waiting, Mayor.", OFFER = "Would you like a tutorial?"` | The offer, when a city is founded: its title and its line (Jerus's picture, TOUR2). |
+| 82 | `FirstHour.TAKE` | `"Start tutorial", SKIP = "Skip"` | The offer's two buttons: the tour, and none. |
+| 85 | `FirstHour.NEXT` | `"Next", SKIP_TOUR = "Skip tutorial"` | A card's button on to the next, and the card's quiet way out (its × in the corner, and Esc). |
+| 88 | `FirstHour.START` | `"Start the city", RUN = "Play"` | The last card's button, which starts the clock: on a city that has not run a month, and on one that has. |
+| 91 | `FirstHour.TURN_ON` | `"Turn on", MYSELF = "Keep off"` | Automatic building's card's two buttons while it is off: on, through the switch's own path; and on, leaving it off. |
 | 94 | `FirstHour.MENU` | `"Tutorial"` | The menu's row that opens the tour: on the start screen (a new town founded for it) and in a city (that city). |
 | 100 | `FirstHour.MENU_FIRST` | `"Start with the tutorial"` | The start screen's first button for a new player, with no save file in the folder (TOUR2, Jerus 2026-12-13: "if it sees there are no saves, the tutorial button is really visible"), and the words under it: the cards' n... |
 | 101 | `FirstHour.MENU_FIRST_UNDER` | `"New here? Your first city, in " + cardIds().size() + " short steps."` |  |
@@ -101,14 +101,14 @@
 | 159 | `FirstHour.INVESTORS` | `"Investors build where they expect a profit.You can build these too."` |  |
 | 162 | `FirstHour.MARKET` | `List.of(new Chip("homes", BuildAdvice.HOMES), new Chip("shops", BuildAdvice.S...` | What the investors build, four of Build's THE MARKET BUILDS THESE (categories the city does not build). |
 | 167 | `FirstHour.AUTO_TITLE` | `"Automatic building"` |  |
-| 170 | `FirstHour.AUTO_OFF` | `"The city expands utilities, infrastructure, healthcare, education and safety...` | What automatic building orders (AutoBuilder: power, water, the roads and their lines, care, schools and safety), off and on. |
+| 170 | `FirstHour.AUTO_OFF` | `"Enable automatic building to expand utilities, infrastructure, healthcare, e...` | What automatic building orders (AutoBuilder: power, water, the roads and their lines, care, schools and safety), off and on. |
 | 172 | `FirstHour.AUTO_ON` | `"Automatic building is on.The city expands utilities, infrastructure, healthc...` |  |
-| 175 | `FirstHour.AUTO_SWITCH` | `"Automatic building", AUTO_WHERE = "Change in Build.", RECOMMENDED = "RECOMME...` | The switch's row on the card: its name, where it is in the game, and the recommendation. |
+| 175 | `FirstHour.AUTO_SWITCH` | `"Automatic building", AUTO_WHERE = "Change this in Build.", RECOMMENDED = "RE...` | The switch's row on the card: its name, where it is in the game, and the recommendation. |
 | 182 | `FirstHour.BORROW_TITLE` | `"Borrowing"` |  |
 | 183 | `FirstHour.BORROW` | `"Finances> Borrow raises funds with automatic repayments plus interest.Your c...` |  |
 | 186 | `FirstHour.LADDER` | `List.of("AAA", "AA", "A", "BBB", "BB", "B", "CCC")` | Game.ratingOf()'s letters, best first (FirstHourCheck holds every letter it gives to this list). |
 | 189 | `FirstHour.ANCHORS` | `List.of("AAA", "BBB", "CCC")` | The letters the card always draws: the top, the last called investment grade, and the bottom. |
-| 192 | `FirstHour.YOURS` | `"yours"` | The word under the city's own letter. |
+| 192 | `FirstHour.YOURS` | `"Your rating"` | The word under the city's own letter. |
 | 206 | `FirstHour.RULES_TITLE` | `"Policy"` |  |
 | 207 | `FirstHour.RULES` | `"Keep the defaults or adjust these policies."` |  |
 | 210 | `FirstHour.RULE_CHIPS` | `List.of(new Chip("taxes", "Taxes"), new Chip("wage", "Wages"), new Chip("lend...` | Four of Policy's areas, in plain words: Taxes, Wages' floor, Credit, Promises. |
@@ -121,7 +121,7 @@
 | 241 | `FirstHour.RAIL_WORDS` | `"Open reports from the left menu."` |  |
 | 247 | `FirstHour.OWN_CARDS` | `List.of("build", "policy")` | The rail entries with cards of their own, not on the rail's card again (Jerus: "references policy twice"). |
 | 250 | `FirstHour.RAIL` | `List.of(new RailLine("land", "Land office", "land purchases"), new RailLine("...` | The rail in its order less OWN_CARDS, a line each. |
-| 269 | `FirstHour.GOAL_WHERE` | `"See your progress under Needs."` | Where the goal card stands (GoalCard: under the needs bar, at the window's right). |
+| 269 | `FirstHour.GOAL_WHERE` | `"Check your progress in Rankings or below Needs on the map."` | Where the goal card stands (GoalCard: under the needs bar, at the window's right). |
 | 272 | `FirstHour.KEYS` | `List.of(new Chip("space", "Space", "play and pause"), new Chip("speed", "← →"...` | The clock's keys (UserInterface's key filter: Space runs and stops it, Left and Right step the speed ladder). |
 | 356 | `FirstHour.POLICY_KINDS` | `Set.of(DecisionLog.TAX, DecisionLog.PROMISE)` | The decisions that stand for Policy seen: the taxes, and the promises with the wage floor and the standing subsidies (DecisionLog's kinds). |
 

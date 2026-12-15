@@ -2,7 +2,7 @@
 
 Generated 2026-12-15 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 41,012 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 41,017 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -165,8 +165,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FinancesScreen](map/FinancesScreen.md) | **none** |
 | [FinancialOwnerFinding](map/FinancialOwnerFinding.md) | DenominationCheck, HousingMarketCheck |
 | [FirstGoal](map/FirstGoal.md) | FirstGoalCheck, FirstHourCheck, NeedsBarCheck |
-| [FirstHour](map/FirstHour.md) | FirstHourCheck, LaunchNoteCheck, NeedsBarCheck |
-| [FirstHourBench](map/FirstHourBench.md) | FirstHourCheck |
+| [FirstHour](map/FirstHour.md) | AlertsCheck, FirstHourCheck, LaunchNoteCheck, NeedsBarCheck |
+| [FirstHourBench](map/FirstHourBench.md) | AlertsCheck, FirstHourCheck |
 | [Fitout](map/Fitout.md) | ConstructionControlCheck, FitoutCheck, ForeignCheck, ForeignCrewsCheck, WaterFirstCheck |
 | [Fittings](map/Fittings.md) | FittingCheck, ScaleCheck |
 | [FloatingRateNote](map/FloatingRateNote.md) | CapitalGainsCheck, DeskCheck, ER1Check, FloatLinkCheck, IssueCapCheck |
@@ -605,7 +605,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L435 ...so, losing money RETIREMENT_LOSS_MONTHS months with nothing used, the rule sells the most-held kind of farm
   - L439 ...at the founding's price level, where a money-per-tonne quotient sold nothing (PriceLevel.FACTOR below 1)
 
-## AlertsCheck.java - 191 labelled assertions
+## AlertsCheck.java - 195 labelled assertions
 
 > The alert row's model: one mark a kind, in order, put away and back by the rules, and every warning of the game a kind.
 > 
@@ -748,86 +748,90 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L1301 stopped by anything else it has no fall to name, and prints the backing as before
   - L1304 card 6 distinguishes reserve coverage from currency depreciation even when the stop has another cause
   - L1308 the lowest wealth band includes positive net wealth
-  - L1312 every other kind prints its value in its unit
-- **L1320 15. the open alerts by the page that answers them, by age and worst first**
-  - L1333 there are alerts of more than one colour and group to put in order
-  - L1345 every alert of the row is in a group once, the group its kind is in
-  - L1346 the groups are in the needs' order, people, services, the ground, the money, the business, the game
-  - L1347 within a group the alerts keep the row's order: red before amber, the newest first
-  - L1348 a group's red and amber are counted by the model
-  - L1353 by age: every alert once, the oldest first
-  - L1361 worst: red before amber, then by how many steps past
-  - L1363 the oldest is the one that opened first, and the reds and ambers are the row's
-  - L1368 every group has a kind, and a page to link to
-- **L1376 16. the record of alerts: counts the inbox gives**
-  - L1378 an empty record has none, and no first month
-  - L1384 three in the record, two still open, the first opened in month 10
-  - L1386 a story's opened and settled months are its first line's and its last
-  - L1387 settled since a month counts those whose settling is at or after it
-  - L1388 open before a month counts the open ones that opened before it, never the settled
-  - L1489 the flu detail labels the wave and puts the all-cause rate beside its own thresholds and trend
-  - L1503 the page is Alerts on its Open tab, with alerts to show
-  - L1525 every open alert is on the page once, under the head of the group its page is, with the head's counts and its link
-  - L1528 the head: TO ACT ON the reds, TO WATCH the ambers, THE OLDEST how long the oldest has stood with its title and year
-  - L1539 TO ACT ON pressed filters the list to the reds, and pressed again to all
-  - L1544 TO WATCH pressed filters it to the ambers
-  - L1550 openWatch opens the page on the Open tab filtered to the ambers
-  - L1571 the order
-  - L1576 the order chosen is kept for the session
-  - L1579 a row pressed opens in place, with its page and Dismiss
-  - L1582 a second press closes it
-  - L1584 the row's title opens the alert's own view
-  - L1588 the cross puts the alert away: off the row, dismissed, off the page
-  - L1597 fit at
-  - L1621 a month passing keeps each row that is still open: the same node, drawn again
-  - L1625 ...and the visible words hold their place (
-  - L1640 the mail chip counts the letters not yet read
-  - L1646 the chip opens Alerts on Letters: the letters and only the letters, each once
-  - L1650 a letter opened is read, its body shown, and the chip counts one fewer
-  - L1657 the head: in the record, still open with its reds and ambers, settled this year
-  - L1677 History from
-  - L1681 one sentence the record earns, from the inbox's counts
-  - L1689 a bar pressed opens its card under the line: title, opened, settled and how long it ran
-  - L1691 ...and pressed again closes it
-  - L1696 fit at
-  - L1767 fixture: the city has red alerts and ambers to show
-  - L1768 every red alert is a mark, once, in the needs' order, the newest first inside a group
-  - L1774 ...which is the groups' order, then newest first (
-  - L1787 each mark carries its figure() under its icon
-  - L1795 ...a small gap between the marks of a group and a larger one between groups
-  - L1796 no \"+N\": nothing on the row says one
-  - L1805 the ambers are one chip after the reds that names every amber and only the ambers
-  - L1807 ...over their short names, one each
-  - L1810 ...and it opens Alerts on its watch list, the ambers only
-  - L1821 a mark's click opens its card in place: its figure and title, its line, since when, the page that answers it and Dismiss
-  - L1825 a second click closes it
-  - L1831 Esc closes it, and so does a click on the map
-  - L1834 the card's title opens the one-alert view on Alerts, and the card goes
-  - L1840 the page button lands on the alert's page, and the card goes
-  - L1877 the marks fit the room at
-  - L1879 ...the marks are
-  - L1880 ...no mark cut, no words over words, the chip's names given way first, whole names only (
-  - L1882 fixture: the 1536x864 city of millions has compact marks beside the panel
-  - L1887 unchanged compact redraw
-  - L1900 a label whose top is
-  - L1905 no place label of the map (
-  - L1909 a right click puts the alert away by the model's rule, and its mark goes
-  - L1916 the card's Dismiss does the same: away by the model's rule, the mark gone and the card with it
-  - L1932 the strip has its six figures in order
-  - L1942 the treasury's change is \"a month\", and its state word stands beside it where an alert is open about it (
-  - L1947 population says \"N this month\" from the migration's and the cohorts' getters (
-  - L1950 GDP says \"a year\", and \"N% real\" once two years are recorded
-  - L1956 inflation says \"a year\", \"expected N%\" and \"trust N%\", the expectation's and the credibility's getters
-  - L1959 CHECK 5(a): the strip's trust and the alert's figure are the same string (
-  - L1961 ...and it is the floored whole per cent, not words()'s rounding, where they differ
-  - L1964 out of work says the number out of work, \"N people\", in place of \"high\"
-  - L1966 the policy rate has the currency's price beside it
-  - L1971 the strip's one static map (kind to tile) is the one this check holds,
-  - L1986 each tile's foot is the colour of the open alert about it (red over amber), and none where none is open
-  - L1987 fixture: a tile with an alert and one without
-  - L1991 the mail chip is the letters not yet read (
-  - L1997 the Building chip says the queue in months beside the site count, BuildingManager.monthsQueued()'s (
-  - L1999 fixture: orders put on site gave the chip a queue to say
+  - L1311 net wealth includes the fund as well as cash
+  - L1317 map advice names the same net wealth band as the alert chip
+  - L1322 a partial sale preserves every figure and describes a conditional retry
+  - L1326 an impossible island link is a deferral
+  - L1331 every other kind prints its value in its unit
+- **L1339 15. the open alerts by the page that answers them, by age and worst first**
+  - L1352 there are alerts of more than one colour and group to put in order
+  - L1364 every alert of the row is in a group once, the group its kind is in
+  - L1365 the groups are in the needs' order, people, services, the ground, the money, the business, the game
+  - L1366 within a group the alerts keep the row's order: red before amber, the newest first
+  - L1367 a group's red and amber are counted by the model
+  - L1372 by age: every alert once, the oldest first
+  - L1380 worst: red before amber, then by how many steps past
+  - L1382 the oldest is the one that opened first, and the reds and ambers are the row's
+  - L1387 every group has a kind, and a page to link to
+- **L1395 16. the record of alerts: counts the inbox gives**
+  - L1397 an empty record has none, and no first month
+  - L1403 three in the record, two still open, the first opened in month 10
+  - L1405 a story's opened and settled months are its first line's and its last
+  - L1406 settled since a month counts those whose settling is at or after it
+  - L1407 open before a month counts the open ones that opened before it, never the settled
+  - L1508 the flu detail labels the wave and puts the all-cause rate beside its own thresholds and trend
+  - L1522 the page is Alerts on its Open tab, with alerts to show
+  - L1544 every open alert is on the page once, under the head of the group its page is, with the head's counts and its link
+  - L1547 the head: TO ACT ON the reds, TO WATCH the ambers, THE OLDEST how long the oldest has stood with its title and year
+  - L1558 TO ACT ON pressed filters the list to the reds, and pressed again to all
+  - L1563 TO WATCH pressed filters it to the ambers
+  - L1569 openWatch opens the page on the Open tab filtered to the ambers
+  - L1590 the order
+  - L1595 the order chosen is kept for the session
+  - L1598 a row pressed opens in place, with its page and Dismiss
+  - L1601 a second press closes it
+  - L1603 the row's title opens the alert's own view
+  - L1607 the cross puts the alert away: off the row, dismissed, off the page
+  - L1616 fit at
+  - L1640 a month passing keeps each row that is still open: the same node, drawn again
+  - L1644 ...and the visible words hold their place (
+  - L1659 the mail chip counts the letters not yet read
+  - L1665 the chip opens Alerts on Letters: the letters and only the letters, each once
+  - L1669 a letter opened is read, its body shown, and the chip counts one fewer
+  - L1676 the head: in the record, still open with its reds and ambers, settled this year
+  - L1696 History from
+  - L1700 one sentence the record earns, from the inbox's counts
+  - L1708 a bar pressed opens its card under the line: title, opened, settled and how long it ran
+  - L1710 ...and pressed again closes it
+  - L1715 fit at
+  - L1786 fixture: the city has red alerts and ambers to show
+  - L1787 every red alert is a mark, once, in the needs' order, the newest first inside a group
+  - L1793 ...which is the groups' order, then newest first (
+  - L1806 each mark carries its figure() under its icon
+  - L1814 ...a small gap between the marks of a group and a larger one between groups
+  - L1815 no \"+N\": nothing on the row says one
+  - L1824 the ambers are one chip after the reds that names every amber and only the ambers
+  - L1826 ...over their short names, one each
+  - L1829 ...and it opens Alerts on its watch list, the ambers only
+  - L1840 a mark's click opens its card in place: its figure and title, its line, since when, the page that answers it and Dismiss
+  - L1844 a second click closes it
+  - L1850 Esc closes it, and so does a click on the map
+  - L1853 the card's title opens the one-alert view on Alerts, and the card goes
+  - L1859 the page button lands on the alert's page, and the card goes
+  - L1896 the marks fit the room at
+  - L1898 ...the marks are
+  - L1899 ...no mark cut, no words over words, the chip's names given way first, whole names only (
+  - L1901 fixture: the 1536x864 city of millions has compact marks beside the panel
+  - L1906 unchanged compact redraw
+  - L1919 a label whose top is
+  - L1924 no place label of the map (
+  - L1928 a right click puts the alert away by the model's rule, and its mark goes
+  - L1935 the card's Dismiss does the same: away by the model's rule, the mark gone and the card with it
+  - L1951 the strip has its six figures in order
+  - L1961 the treasury's change is \"a month\", and its state word stands beside it where an alert is open about it (
+  - L1966 population says \"N this month\" from the migration's and the cohorts' getters (
+  - L1969 GDP says \"a year\", and \"N% real\" once two years are recorded
+  - L1975 inflation says \"a year\", \"expected N%\" and \"trust N%\", the expectation's and the credibility's getters
+  - L1978 CHECK 5(a): the strip's trust and the alert's figure are the same string (
+  - L1980 ...and it is the floored whole per cent, not words()'s rounding, where they differ
+  - L1983 out of work says the number out of work, \"N people\", in place of \"high\"
+  - L1985 the policy rate has the currency's price beside it
+  - L1990 the strip's one static map (kind to tile) is the one this check holds,
+  - L2005 each tile's foot is the colour of the open alert about it (red over amber), and none where none is open
+  - L2006 fixture: a tile with an alert and one without
+  - L2010 the mail chip is the letters not yet read (
+  - L2016 the Building chip says the queue in months beside the site count, BuildingManager.monthsQueued()'s (
+  - L2018 fixture: orders put on site gave the chip a queue to say
 
 ## ArrivalMixCheck.java - 47 labelled assertions
 
@@ -14607,7 +14611,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L222 a copy with
   - L228 the held ladder follows the file it is given: the copies' are their own, and the real file's comes back with its very Figures
 
-## FirstHourCheck.java - 194 labelled assertions
+## FirstHourCheck.java - 195 labelled assertions
 
 > TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the
 > opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a founding, its eight
@@ -14774,59 +14778,60 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1906 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
   - L1907 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
   - L1912 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
-  - L1916 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
-- **L1923 7. the first hour's labels say it plainly, found by their ids**
-  - L1975 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
-  - L1976 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
-- **L2191 8. the input fence: a key held or a double-click begun before a change of screen acts on nothing after it**
-  - L2204 the table is whole: every change by every input is played or is no pair, with why (
-- **L2383 9. the fence reads the window: what a key or a click means, and what is down**
-  - L2396 fixture: Enter on the founding search for \"
-  - L2400 Enter held on the founding search: its repeats, Enter now Found's, found no city: the founding page stands, the repeats held back by the fence
-  - L2404 ...and a fresh Enter founds it, into the first card
-  - L2411 fixture: a press in the first card's ring, its button held, moves on to the second card
-  - L2414 a press of the other button while the first, pressed before the card changed, is still down is held back
-  - L2428 every point of the last ring's box, its middle, its line and its corners, lands in the tour's layer: on the layer, or on its shade at the corners
-  - L2439 a click on the last ring's line or in its corners, at the eight points off its middle, leaves the card and the clock as they were
-  - L2449 fixture: a click in the last card's ring ends the tour, and the rail's 1 opens its first page
-  - L2450 the last ring's release, sent to its layer out of the window, lets the window's press go before the pointer moves: the clock draws the months
-  - L2452 after the last ring's layer went in its own press, no button counts as down: the next fresh key, 2, opens the rail's second page
-  - L2461 fixture: a press whose release the window never hears, its button held, then the rail's 3 opens its third page
-  - L2462 ...and once the pointer moves with no button down, the next fresh key, 4, opens the rail's fourth page
-  - L2473 fixture:
-  - L2477 Esc held on
-  - L2482 fixture: Build opened wide
-  - L2485 Esc held on the wide sheet: it folds into the panel, and its repeats step nothing up: Build stands in the panel, the repeats held back
-- **L2498 10. the fence's two rules: a held key acts once, a second click only where the first landed**
-  - L2502 fixture: Build opened on its Education category, in the panel
-  - L2505 Esc held on Build's category: it steps up to Build's overview once, Build stands in the panel, the repeats held back
-  - L2511 fixture: a popover opens over Build
-  - L2514 Esc held on a popover: it closes, and its repeats close nothing behind it: Build stands in the panel, the repeats held back
-  - L2521 fixture: the console's knob on the ground, unfolded
-  - L2528 a double-click on the console's knob folds it once: its second click unfolds nothing and lands on nothing under it, held back
-  - L2535 fixture: the map's key out on the ground
-  - L2542 a double-click on the map key's head folds it once: its second click, on the map under it, held back
-  - L2548 fixture: a letter folded on the Letters tab
-  - L2554 a double-click on a letter's head unfolds it once: its second click, on the head drawn open, folds nothing, held back
-  - L2564 fixture: a block of an offer picked on the land office's map, Enter down while it is priced
-  - L2567 fixture: the price lands, the offer is read, and the buy box holds a quote Enter would act on
-  - L2569 Enter held through the land office's pricing: its repeats, once the quote is in, buy nothing and borrow nothing, held back
-  - L2579 the bench types the founding search a key at a time: the window hears
-  - L2587 fixture: Random spot pressed, Enter down while it measures
-  - L2589 fixture: the spot measured, Found ready
-  - L2591 Enter held through Random spot's measuring: its repeats, once Found is ready, found no city: the founding page stands, held back
-  - L2601 the bench sends a click as the scene does: Found the city clicked, its page gone with its release, the press goes to what the page
-  - L2608 fixture: the opening policies, \"+ more\" on show
-  - L2614 fixture: \"+ more\" clicked opens the rest of the sectors, a sector's chip now under the pointer
-  - L2617 a double-click on \"+ more\": its second click, on the sector's chip the first one showed, stages no subsidy, held back
-  - L2621 fixture: another sector's chip on show, not the one under \"+ more\"
-  - L2627 the bench sends a second button's press to the node the first press went to, as the scene does:
-  - L2637 fixture: the tour's first card, a point of its shade off the card and the ring
-  - L2641 presses on the tour's shade leave no filter on it: the window keeps none on a node once the button is up
-  - L2647 a press, its release and a second press in one turn: the window still counts the second down when the release's runLater has run
-  - L2649 the bench sends a release as the scene does: a node taken out and put back after its press does not get the gesture back, the release goes to what it hung from
-  - L2654 a press whose consuming layer goes in it is let go at its release, sent out of the window: no button counts as down after
-  - L2656 the window hidden with a button down, as closing it does, lets the press go and takes its release filters off the pressed node
+  - L1916 forecast factor 13.9 means an increase of 1,290%, without a second multiplier
+  - L1918 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
+- **L1925 7. the first hour's labels say it plainly, found by their ids**
+  - L1977 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
+  - L1978 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
+- **L2193 8. the input fence: a key held or a double-click begun before a change of screen acts on nothing after it**
+  - L2206 the table is whole: every change by every input is played or is no pair, with why (
+- **L2385 9. the fence reads the window: what a key or a click means, and what is down**
+  - L2398 fixture: Enter on the founding search for \"
+  - L2402 Enter held on the founding search: its repeats, Enter now Found's, found no city: the founding page stands, the repeats held back by the fence
+  - L2406 ...and a fresh Enter founds it, into the first card
+  - L2413 fixture: a press in the first card's ring, its button held, moves on to the second card
+  - L2416 a press of the other button while the first, pressed before the card changed, is still down is held back
+  - L2430 every point of the last ring's box, its middle, its line and its corners, lands in the tour's layer: on the layer, or on its shade at the corners
+  - L2441 a click on the last ring's line or in its corners, at the eight points off its middle, leaves the card and the clock as they were
+  - L2451 fixture: a click in the last card's ring ends the tour, and the rail's 1 opens its first page
+  - L2452 the last ring's release, sent to its layer out of the window, lets the window's press go before the pointer moves: the clock draws the months
+  - L2454 after the last ring's layer went in its own press, no button counts as down: the next fresh key, 2, opens the rail's second page
+  - L2463 fixture: a press whose release the window never hears, its button held, then the rail's 3 opens its third page
+  - L2464 ...and once the pointer moves with no button down, the next fresh key, 4, opens the rail's fourth page
+  - L2475 fixture:
+  - L2479 Esc held on
+  - L2484 fixture: Build opened wide
+  - L2487 Esc held on the wide sheet: it folds into the panel, and its repeats step nothing up: Build stands in the panel, the repeats held back
+- **L2500 10. the fence's two rules: a held key acts once, a second click only where the first landed**
+  - L2504 fixture: Build opened on its Education category, in the panel
+  - L2507 Esc held on Build's category: it steps up to Build's overview once, Build stands in the panel, the repeats held back
+  - L2513 fixture: a popover opens over Build
+  - L2516 Esc held on a popover: it closes, and its repeats close nothing behind it: Build stands in the panel, the repeats held back
+  - L2523 fixture: the console's knob on the ground, unfolded
+  - L2530 a double-click on the console's knob folds it once: its second click unfolds nothing and lands on nothing under it, held back
+  - L2537 fixture: the map's key out on the ground
+  - L2544 a double-click on the map key's head folds it once: its second click, on the map under it, held back
+  - L2550 fixture: a letter folded on the Letters tab
+  - L2556 a double-click on a letter's head unfolds it once: its second click, on the head drawn open, folds nothing, held back
+  - L2566 fixture: a block of an offer picked on the land office's map, Enter down while it is priced
+  - L2569 fixture: the price lands, the offer is read, and the buy box holds a quote Enter would act on
+  - L2571 Enter held through the land office's pricing: its repeats, once the quote is in, buy nothing and borrow nothing, held back
+  - L2581 the bench types the founding search a key at a time: the window hears
+  - L2589 fixture: Random spot pressed, Enter down while it measures
+  - L2591 fixture: the spot measured, Found ready
+  - L2593 Enter held through Random spot's measuring: its repeats, once Found is ready, found no city: the founding page stands, held back
+  - L2603 the bench sends a click as the scene does: Found the city clicked, its page gone with its release, the press goes to what the page
+  - L2610 fixture: the opening policies, \"+ more\" on show
+  - L2616 fixture: \"+ more\" clicked opens the rest of the sectors, a sector's chip now under the pointer
+  - L2619 a double-click on \"+ more\": its second click, on the sector's chip the first one showed, stages no subsidy, held back
+  - L2623 fixture: another sector's chip on show, not the one under \"+ more\"
+  - L2629 the bench sends a second button's press to the node the first press went to, as the scene does:
+  - L2639 fixture: the tour's first card, a point of its shade off the card and the ring
+  - L2643 presses on the tour's shade leave no filter on it: the window keeps none on a node once the button is up
+  - L2649 a press, its release and a second press in one turn: the window still counts the second down when the release's runLater has run
+  - L2651 the bench sends a release as the scene does: a node taken out and put back after its press does not get the gesture back, the release goes to what it hung from
+  - L2656 a press whose consuming layer goes in it is let go at its release, sent out of the window: no button counts as down after
+  - L2658 the window hidden with a button down, as closing it does, lets the press go and takes its release filters off the pressed node
 
 ## FitoutCheck.java - 75 labelled assertions
 

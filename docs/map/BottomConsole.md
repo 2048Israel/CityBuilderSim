@@ -71,8 +71,8 @@
 | 828 | `BottomConsole.NEXT_ARROW` | `"\u00A0›"` | What ends the next step's words, the link's arrow, held to the word before it so a line never begins with it. |
 | 1088 | `BottomConsole.JOINS` | `Set.of("&", "and", "of", "for", "with", "-", "+", "/")` | The words a shortened name does not end on. |
 | 1105 | `BottomConsole.GENERIC` | `Set.of("Centre", "Center", "Station", "Plant", "Service", "Services", "Office...` | The words a building's name can lose and still be read as the same kind: what it is, not what sort of building it is. |
-| 1468 | `BottomConsole.CHOOSE` | `"Choose this wing and its figures"` | The chooser's words, which its tip and its accessible text say. |
-| 1471 | `BottomConsole.CLOSE` | `"Close onto the map"` | A card's close, which its tip and its accessible text say. |
+| 1468 | `BottomConsole.CHOOSE` | `"Panel settings"` | The chooser's words, which its tip and its accessible text say. |
+| 1471 | `BottomConsole.CLOSE` | `"Close panel"` | A card's close, which its tip and its accessible text say. |
 
 ## Fields (state)
 
@@ -160,7 +160,7 @@
 | 631 | 3 | `static String rollsWords(Game g)` | How what falls due rolls now, in the rollover chips' own words: "like for like". |
 | 636 | 18 | `private StackPane foldIcon(boolean left)` | Folded, one wing's icon: a click unfolds the console. |
 | 655 | 11 | `private void readBuilds()` |  |
-| 671 | 3 | **type** `private record Pick(BuildingsTemplate template, long count, String why, String from)` | One pick of quick build: its template, its count (the advice's, or what is on site), what the count means, and where one of REORDER comes from ("ordered", "on site", "built most"; null for the advice's). |
+| 671 | 3 | **type** `private record Pick(BuildingsTemplate template, long count, String why, String from)` | One pick of quick build: its template, its count (the advice's, or what is on site), what the count means, and where one of REORDER comes from ("recent", "on site", "most common"; null for the advice's). |
 | 672 | 1 | `boolean last()` _(in BottomConsole.Pick)_ |  |
 | 676 | 5 | `void quickAs(List<BuildingsTemplate> advice, List<BuildingsTemplate> last)` | DrawnEdgeCheck's fixture (UXE1): `advice` as the advice's picks, one each, and `last` as REORDER (null: the city's own), drawn again. |
 | 683 | 1 | `int[] quickShown()` | What quick build's wing showed at its last draw: {the advice's tiles, REORDER's tiles}. |
@@ -169,7 +169,7 @@
 | 807 | 10 | `private static String nextTip(FirstHour.Next next)` | What the pointer says of the next step's link: where its click goes, in the game's own words for it. |
 | 831 | 5 | `private Node quickTile(Pick p, BuildTiles.Tile tile)` | A pick's tile, kept by its name: a click orders one, the map choosing its site. |
 | 842 | 10 | `private String adviceWords(List<Pick> advised, int a, double[] invoices)` | The advice's words for its first `a` picks: "· Total ≈ $3.4M", priced as placing those shown (the first three's invoice is readBuilds()'s; fewer are priced here, once each in `invoices`, NaN until then); null where th... |
-| 854 | 5 | `private static String lastWords(List<Pick> last, int l)` | REORDER's words for its first `l` picks: where they come from, in order ("· ordered", "· on site, built most"). |
+| 854 | 5 | `private static String lastWords(List<Pick> last, int l)` | REORDER's words for its first `l` picks: where they come from, in order ("· recent", "· on site, most common"). |
 | 861 | 3 | `private double quickWidth(boolean leads, double from, String adviceSub, int advised, String lastSub, int last)` | The quick row's width as quick() lays it: the advice's group, the divider and REORDER's group where it has tiles, and More. |
 | 866 | 3 | `private double quickWidth(boolean leads, double from, String adviceSub, int advised, String lastSub, int last, double under)` | ...with the advice's words, where it has no tiles, in lines no wider than `under` (the caption's, or the next step's). |
 | 871 | 5 | `private double lastWidth(String lastSub, int last)` | What the row takes past the advice's group: the divider and REORDER's group where it has tiles, and More. |

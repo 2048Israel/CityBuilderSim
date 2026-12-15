@@ -50,7 +50,7 @@
 | line | constant | value | says |
 |---:|---|---|---|
 | 74 | `BuildTiles.Sort.PANEL` | `List.of(ORDER, PRICE, SHORTFALL, STANDING)` | Those the panel's menu offers; the rest are the catalogue's columns. |
-| 250 | `BuildTiles.OWN` | `"The city's own"` | "The city's own", the toggle's name. |
+| 250 | `BuildTiles.OWN` | `"City orders"` | "City orders", the toggle's name. |
 
 ## Fields (state)
 

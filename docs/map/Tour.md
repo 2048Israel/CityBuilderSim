@@ -20,14 +20,14 @@
 > window cannot show (an id nobody sets) leaves the card standing in the middle with its words, so a player is never stuck:
 > FirstHourCheck is what goes red.
 > 
-> AUTOMATIC BUILDING'S SWITCH is the real one: the card's switch and its "Turn it on" go through AutoBuilder.setOn with the decision log,
+> AUTOMATIC BUILDING'S SWITCH is the real one: the card's switch and its "Turn on" go through AutoBuilder.setOn with the decision log,
 > as Build's own switch does (BuildScreen.autoStatusCard), and the page beneath is drawn again so its switch says so. Off by default
 > still: the card recommends it, the player turns it on.
 > 
 > THE LAYER TAKES EVERYTHING. Every press, scroll and context click lands on it, so nothing beneath can be ordered or changed while it is
 > up; a press of the pointer's main button on the highlighted control does what the card's main button does, and the control is not
 > pressed (a right-click does nothing, as Build takes none). Keys: Enter is the card's main button, Right is Next (on the last card, its
-> main button), Esc is Skip tour, every other key is swallowed (UserInterface's key filter hands them here first: Space runs no clock),
+> main button), Esc is Skip tutorial, every other key is swallowed (UserInterface's key filter hands them here first: Space runs no clock),
 > typed characters and releases with them. F11 stays the window's own. A key held down acts once, and a double-click once: each card,
 > the offer and the tour's end raise the window's input fence (UserInterface.fence, InputFence), which holds back every press begun
 > before them; the tour keeps no guard of its own.
@@ -36,7 +36,7 @@
 > had, or paused); finished, the last card's button starts it at the speed it had. The first hour's seen steps are put back too, so a tour
 > changes nothing of what the advice box has in hand; and when a card has opened a page, the screen on show when it began is drawn again
 > (the way Continue goes back), with the selections its pages had (UserInterface.sectionsAgain). The screen comes back before the clock
-> starts, so a demo at its cap stands its closing screen over it. The offer's "I'll find my way", that has opened nothing, leaves the
+> starts, so a demo at its cap stands its closing screen over it. The offer's "Skip", that has opened nothing, leaves the
 > screen alone. Nothing here is saved, but the switch the player turns.
 
 **Uses:** [Palette](Palette.md) (73), [FirstHour](FirstHour.md) (60), [Icons](Icons.md) (24), [Pieces](Pieces.md) (5), [Alerts](Alerts.md) (4), [UserInterface](UserInterface.md) (3), [AutoBuilder](AutoBuilder.md) (2), [AlertRow](AlertRow.md) (2)
@@ -138,11 +138,11 @@
 |---:|---:|---|---|
 | 207 | 7 | `void offer()` | The offer, when a city is founded in a player's window (UserInterface.offerTour): its words and its two buttons, over the shaded city. |
 | 216 | 5 | `void start()` | The tour from its first card: the menu's Tutorial, and the offer's. |
-| 223 | 5 | `private void take()` | The offer's Show me: the first card. |
-| 230 | 7 | `void next()` | Next: the offer's Show me, a card's Next (automatic building's "I'll build it myself" with it), and past the last card its button. |
-| 239 | 11 | `void press()` | The main button of what is up: Show me, Next, Turn it on, or the last card's Start the city. |
-| 252 | 3 | `void skip()` | Skip, one press: the offer's "I'll find my way", or a card's × (Skip tour). |
-| 260 | 8 | `void key(KeyCode code)` | A key pressed while the tour is up: Enter is the main button, Right at a card is Next, Esc is Skip tour, every other is swallowed (the caller consumes it). |
+| 223 | 5 | `private void take()` | Start tutorial opens the first card. |
+| 230 | 7 | `void next()` | Start the tutorial, advance a card or finish. |
+| 239 | 11 | `void press()` | Activate the main button for the offer or the current card. |
+| 252 | 3 | `void skip()` | Skip, one press: the offer's "Skip", or a card's × (Skip tutorial). |
+| 260 | 8 | `void key(KeyCode code)` | A key pressed while the tour is up: Enter is the main button, Right at a card is Next, Esc is Skip tutorial, every other is swallowed (the caller consumes it). |
 | 274 | 19 | `void drop()` | The tour let go without putting anything back: another city is opening (UserInterface.leaveTheLastCity()), and the clock and the screen are its own. |
 
 ### the switch (lines 294-315)
@@ -177,10 +177,10 @@
 | 557 | 25 | `private void buildOffer()` |  |
 | 584 | 1 | `private double widthOf(FirstHour.Card c)` | The width a card is first tried at. |
 | 587 | 9 | `private static Region square(String svg, String tint)` | The card's icon in its tinted square. |
-| 598 | 11 | `private Button closeButton()` | The card's × in its corner: the quiet way out, Skip tour by its name. |
+| 598 | 11 | `private Button closeButton()` | The card's × in its corner: the quiet way out, Skip tutorial by its name. |
 | 611 | 14 | `private static FlowPane chips(List<FirstHour.Chip> list)` | A row of chips, each its icon and its name, wrapping at the card's width. |
 | 627 | 29 | `private HBox switchRow(boolean on)` | Automatic building's row: the switch as it stands (it switches, for real), its name, where it is in the game, and RECOMMENDED. |
-| 658 | 31 | `private static HBox letters(List<FirstHour.Chip> list)` | The rating's letters with a line between each, the city's own filled in its tone and "yours" under it. |
+| 658 | 31 | `private static HBox letters(List<FirstHour.Chip> list)` | The rating's letters with a line between each, the city's own filled in its tone and "Your rating" under it. |
 | 691 | 13 | `private FlowPane warnings()` | The warnings: the city's own, the row's first (its icon, its figure and its chip's name, red or amber), or the examples, said to be. |
 | 706 | 4 | `static String warningWords(Alerts.Alert a)` | A warning of the city's in the card's words: its figure where it has one, and the chip's short name for it. |
 | 711 | 8 | `private static HBox warning(Alerts.Kind kind, boolean red, String text)` |  |
