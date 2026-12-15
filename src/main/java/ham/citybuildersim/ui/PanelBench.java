@@ -1368,8 +1368,8 @@ public final class PanelBench {
                 for (ham.citybuildersim.Household c : g.getHouseholdBalance().cells()) {
                     if (!c.key().equals(key.substring(4))) continue;
                     out.add(c.label());
-                    out.addAll(List.of("Money to spend", Money.tightMoney(Money.toDollars(c.disposable())), "Left for the shopping",
-                            Money.tightMoney(Money.toDollars(c.afterFixed()))));
+                    out.addAll(List.of("Money to spend", PeopleScreen.bookMoney(Money.toDollars(c.disposable())), "Left for the shopping",
+                            PeopleScreen.bookMoney(Money.toDollars(c.afterFixed()))));
                 }
                 return out;
             }
@@ -1377,8 +1377,8 @@ public final class PanelBench {
             ham.citybuildersim.AdultStage stage = parts.length == 3 ? ham.citybuildersim.AdultStage.valueOf(parts[2]) : ham.citybuildersim.AdultStage.ESTABLISHED;
             ham.citybuildersim.HouseholdAccounts.Statement s = hh.statementFor(g.getFamilies(), ham.citybuildersim.FamilyStructure.valueOf(parts[1]),
                     ham.citybuildersim.PayTier.values()[Integer.parseInt(parts[0])], stage);
-            out.addAll(List.of("What comes in", "Take-home", Money.tightMoney(Money.toDollars(s.income() - s.tax())), "Rent", ps.costMoney(Money.toDollars(s.rent())),
-                    s.left() < 0 ? "Short by" : "Left over", Money.tightMoney(Money.toDollars(s.left()))));
+            out.addAll(List.of("What comes in", "Take-home", PeopleScreen.bookMoney(Money.toDollars(s.income() - s.tax())), "Rent", ps.costMoney(Money.toDollars(s.rent())),
+                    s.left() < 0 ? "Short by" : "Left over", PeopleScreen.bookMoney(Money.toDollars(s.left()))));
             return out;
         });
     }

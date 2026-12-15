@@ -19640,6 +19640,7 @@ public class Game {
         dataSave.setLastInvestment(new java.util.LinkedHashMap<>(lastInvestment));
         dataSave.setSubsidyPaid(new java.util.LinkedHashMap<>(subsidyPaid));
         dataSave.setHouseholdStatement(households.getStatementState());
+        dataSave.setHouseholdAllocations(householdBalance.allocations());
         dataSave.setMonthlyMaterialImports(monthlyMaterialImports);
         dataSave.setMonthlyMaterialImportBill(monthlyMaterialImportBill);
         dataSave.setMaterialsConsumed(materialsConsumed);
@@ -24926,6 +24927,7 @@ public class Game {
              * HouseholdAccounts.getStatementState().
              */
             households.restoreStatement(restoredFlows.getHouseholdStatement());
+            householdBalance.restoreAllocations(restoredFlows.getHouseholdAllocations());
 
             /*
              * ...and the household counts the savings and the debt are PER, for

@@ -1,10 +1,10 @@
-# DataSave.java - 3,322 lines · 556 methods · 1 constants · model
+# DataSave.java - 3,327 lines · 558 methods · 1 constants · model
 
 `ham/citybuildersim/DataSave.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > (no class header - the file explains itself in its section banners)
 
-**Uses:** [Motoring](Motoring.md) (9), [Founding](Founding.md) (7), [Bank](Bank.md) (7), [SectorBooks](SectorBooks.md) (6), [World](World.md) (5), [Nations](Nations.md) (5), [SaveCopy](SaveCopy.md) (5), [DebtManager](DebtManager.md) (5), [Rollover](Rollover.md) (5), [Notice](Notice.md) (4), [Alerts](Alerts.md) (4), [Inbox](Inbox.md) (4), [BuildLog](BuildLog.md) (4), [Currency](Currency.md) (4), [GameFiles](GameFiles.md) (4), [FoundingSchools](FoundingSchools.md) (4), [CapSetting](CapSetting.md) (4), [HousingInventory](HousingInventory.md) (3), [HousingMarket](HousingMarket.md) (3), [Parking](Parking.md) (3), [HomeMarket](HomeMarket.md) (3), [HouseholdBalance](HouseholdBalance.md) (3), [HomeContracts](HomeContracts.md) (3), [LoanPackage](LoanPackage.md) (3), [BuildingManager](BuildingManager.md) (3), [ConstructionControl](ConstructionControl.md) (3), [DecisionLog](DecisionLog.md) (3), [AutoBuilder](AutoBuilder.md) (3), [StrategicReserve](StrategicReserve.md) (3), [UtilitiesHandler](UtilitiesHandler.md) (3)... and 23 more
+**Uses:** [Motoring](Motoring.md) (9), [Founding](Founding.md) (7), [Bank](Bank.md) (7), [SectorBooks](SectorBooks.md) (6), [World](World.md) (5), [Nations](Nations.md) (5), [SaveCopy](SaveCopy.md) (5), [DebtManager](DebtManager.md) (5), [Rollover](Rollover.md) (5), [Notice](Notice.md) (4), [Alerts](Alerts.md) (4), [Inbox](Inbox.md) (4), [BuildLog](BuildLog.md) (4), [Currency](Currency.md) (4), [GameFiles](GameFiles.md) (4), [FoundingSchools](FoundingSchools.md) (4), [CapSetting](CapSetting.md) (4), [HousingInventory](HousingInventory.md) (3), [HousingMarket](HousingMarket.md) (3), [Parking](Parking.md) (3), [HomeMarket](HomeMarket.md) (3), [HouseholdBalance](HouseholdBalance.md) (3), [HomeContracts](HomeContracts.md) (3), [LoanPackage](LoanPackage.md) (3), [BuildingManager](BuildingManager.md) (3), [ConstructionControl](ConstructionControl.md) (3), [DecisionLog](DecisionLog.md) (3), [AutoBuilder](AutoBuilder.md) (3), [StrategicReserve](StrategicReserve.md) (3), [UtilitiesHandler](UtilitiesHandler.md) (3)... and 24 more
 
 **Used by (25):** [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [EarthTerrainCheck](EarthTerrainCheck.md), [FittingCheck](FittingCheck.md), [FuelSplit](FuelSplit.md), [Game](Game.md), [GoldMiningCheck](GoldMiningCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HousingInventoryCheck](HousingInventoryCheck.md), [LandmassCheck](LandmassCheck.md), [LicenceFeesCheck](LicenceFeesCheck.md), [MapCheck](MapCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [MoneyDatesCheck](MoneyDatesCheck.md), [MoneySignCheck](MoneySignCheck.md), [PolicyOpenCheck](PolicyOpenCheck.md), [PopulationCheck](PopulationCheck.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [RateRuleCheck](RateRuleCheck.md), [Recording](Recording.md), [ReplayCheck](ReplayCheck.md), [SaveFileCheck](SaveFileCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [SaveWriter](SaveWriter.md)
 
@@ -342,12 +342,13 @@
 | 3162 | `private java.util.Map<String, String> lastInvestment` | THE INVESTORS' LAST WORD ON EACH SECTOR (0.7.102, Jerus's A22): what the month's investment pass decided for it and why - "Built 2 ...", "Holding: ...", a refusal - as Game.getLastInvestment() reads it, the Sectors sc... |
 | 3179 | `private java.util.Map<String, Double> subsidyPaid` | What each protected sector was paid last month. |
 | 3190 | `private double[] householdStatement` | The residents' month: twelve scalars and eleven per-tier arrays. |
+| 3195 | `private java.util.Map<String, Household.Allocation> householdAllocations` | HHS2. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 12 | 3311 | **type** `public class DataSave implements Cloneable` |  |
+| 12 | 3316 | **type** `public class DataSave implements Cloneable` |  |
 | 110 | 1 | `public void setHousingMarket(HousingMarket.State state)` |  |
 | 111 | 1 | `public HousingMarket.State getHousingMarket()` |  |
 | 114 | 1 | `public void setParking(Parking.State state)` |  |
@@ -605,7 +606,7 @@
 | 1713 | 1 | `public int getIronDeposits()` | An older save's pool of iron sites, 0 when it carries none: kept only as an obsolete save key. |
 | 1715 | 1 | `public double getIronReserveTonnes()` | ...and its tonnes. |
 
-### policy (lines 1718-3322)
+### policy (lines 1718-3327)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -891,45 +892,47 @@
 | 3181 | 1 | `public java.util.Map<String, Double> getSubsidyPaid()` |  |
 | 3191 | 1 | `public void setHouseholdStatement(double[] v)` |  |
 | 3192 | 1 | `public double[] getHouseholdStatement()` |  |
-| 3194 | 4 | `public void setBuilds(java.util.List<BuildLog.Entry> entries)` |  |
-| 3198 | 1 | `public java.util.List<BuildLog.Entry> getBuilds()` |  |
-| 3200 | 3 | `public void setWriteOffTotals(java.util.Map<String, Double> totals)` |  |
-| 3203 | 1 | `public java.util.Map<String, Double> getWriteOffTotals()` |  |
-| 3205 | 3 | `public void setRestructureCounts(java.util.Map<String, Integer> counts)` |  |
-| 3208 | 1 | `public java.util.Map<String, Integer> getRestructureCounts()` |  |
-| 3210 | 3 | `public void setBlockedMonths(java.util.Map<String, Integer> months)` |  |
-| 3213 | 1 | `public java.util.Map<String, Integer> getBlockedMonths()` |  |
-| 3215 | 3 | `public void setCreditStatements(java.util.Map<String, double[]> statements)` |  |
-| 3218 | 1 | `public java.util.Map<String, double[]> getCreditStatements()` |  |
-| 3220 | 1 | `public void setMortgageRepaid(java.util.Map<String, Double> repaid)` |  |
-| 3221 | 1 | `public java.util.Map<String, Double> getMortgageRepaid()` |  |
-| 3223 | 1 | `public void setInsuranceClaims(java.util.Map<String, Double> claims)` |  |
-| 3224 | 1 | `public java.util.Map<String, Double> getInsuranceClaims()` |  |
-| 3226 | 1 | `public void setInsurancePremiums(double premiums)` |  |
-| 3227 | 1 | `public double getInsurancePremiums()` |  |
-| 3229 | 1 | `public void setNationalAccounts(double[] state)` |  |
-| 3230 | 1 | `public double[] getNationalAccounts()` |  |
-| 3232 | 1 | `public void setGdpRolling(List<Double> months)` |  |
-| 3233 | 1 | `public List<Double> getGdpRolling()` |  |
-| 3243 | 3 | `public int getUnderConstructionLength()` | Null-safe, because new saves no longer write the legacy arrays at all. |
-| 3246 | 3 | `public int getUnderConstruction(int index)` |  |
-| 3249 | 3 | `public double getCash()` |  |
-| 3253 | 3 | `public int getMonth()` |  |
-| 3257 | 3 | `public long getBuildingQuantity(int index)` |  |
-| 3261 | 3 | `public int getBuildingsLength()` |  |
-| 3265 | 3 | `public JsonArray getDebt()` |  |
-| 3270 | 3 | `public void setBusinessDebt(List<BusinessDebt> loans)` | All instrument fields, including BF1 retirementClaim, go out and back through the loan JSON. |
-| 3274 | 3 | `public JsonArray getBusinessDebt()` |  |
-| 3278 | 3 | `public int getProgressLength()` |  |
-| 3282 | 3 | `public double getProgress(int index)` |  |
-| 3286 | 3 | `public long getConstructionMaterials()` |  |
-| 3290 | 3 | `public long getPopulation()` |  |
-| 3293 | 3 | `public boolean getReports()` |  |
-| 3296 | 3 | `public java.util.List<Notice> getNotices()` |  |
-| 3300 | 3 | `public java.util.List<Alerts.Standing> getAlerts()` | The alert row's standings, or null in a save from before it (UX3). |
-| 3304 | 3 | `public int getAlertsTaken()` | The month the standings were last taken, 0 before the first (UX3). |
-| 3308 | 3 | `public java.util.List<Inbox.AlertStory> getAlertStories()` | The alerts' stories, or null in a save from before the alert row (UX3). |
-| 3311 | 3 | `public boolean getGraphs()` |  |
-| 3315 | 3 | `public String getRecordingId()` | The recording's id, or null in a city never recorded and in a save from before TR1. |
-| 3319 | 3 | `public boolean isRecording()` | Whether the city was recording when it was saved; false in a save from before TR1. |
+| 3196 | 1 | `public void setHouseholdAllocations(java.util.Map<String, Household.Allocation> v)` |  |
+| 3197 | 1 | `public java.util.Map<String, Household.Allocation> getHouseholdAllocations()` |  |
+| 3199 | 4 | `public void setBuilds(java.util.List<BuildLog.Entry> entries)` |  |
+| 3203 | 1 | `public java.util.List<BuildLog.Entry> getBuilds()` |  |
+| 3205 | 3 | `public void setWriteOffTotals(java.util.Map<String, Double> totals)` |  |
+| 3208 | 1 | `public java.util.Map<String, Double> getWriteOffTotals()` |  |
+| 3210 | 3 | `public void setRestructureCounts(java.util.Map<String, Integer> counts)` |  |
+| 3213 | 1 | `public java.util.Map<String, Integer> getRestructureCounts()` |  |
+| 3215 | 3 | `public void setBlockedMonths(java.util.Map<String, Integer> months)` |  |
+| 3218 | 1 | `public java.util.Map<String, Integer> getBlockedMonths()` |  |
+| 3220 | 3 | `public void setCreditStatements(java.util.Map<String, double[]> statements)` |  |
+| 3223 | 1 | `public java.util.Map<String, double[]> getCreditStatements()` |  |
+| 3225 | 1 | `public void setMortgageRepaid(java.util.Map<String, Double> repaid)` |  |
+| 3226 | 1 | `public java.util.Map<String, Double> getMortgageRepaid()` |  |
+| 3228 | 1 | `public void setInsuranceClaims(java.util.Map<String, Double> claims)` |  |
+| 3229 | 1 | `public java.util.Map<String, Double> getInsuranceClaims()` |  |
+| 3231 | 1 | `public void setInsurancePremiums(double premiums)` |  |
+| 3232 | 1 | `public double getInsurancePremiums()` |  |
+| 3234 | 1 | `public void setNationalAccounts(double[] state)` |  |
+| 3235 | 1 | `public double[] getNationalAccounts()` |  |
+| 3237 | 1 | `public void setGdpRolling(List<Double> months)` |  |
+| 3238 | 1 | `public List<Double> getGdpRolling()` |  |
+| 3248 | 3 | `public int getUnderConstructionLength()` | Null-safe, because new saves no longer write the legacy arrays at all. |
+| 3251 | 3 | `public int getUnderConstruction(int index)` |  |
+| 3254 | 3 | `public double getCash()` |  |
+| 3258 | 3 | `public int getMonth()` |  |
+| 3262 | 3 | `public long getBuildingQuantity(int index)` |  |
+| 3266 | 3 | `public int getBuildingsLength()` |  |
+| 3270 | 3 | `public JsonArray getDebt()` |  |
+| 3275 | 3 | `public void setBusinessDebt(List<BusinessDebt> loans)` | All instrument fields, including BF1 retirementClaim, go out and back through the loan JSON. |
+| 3279 | 3 | `public JsonArray getBusinessDebt()` |  |
+| 3283 | 3 | `public int getProgressLength()` |  |
+| 3287 | 3 | `public double getProgress(int index)` |  |
+| 3291 | 3 | `public long getConstructionMaterials()` |  |
+| 3295 | 3 | `public long getPopulation()` |  |
+| 3298 | 3 | `public boolean getReports()` |  |
+| 3301 | 3 | `public java.util.List<Notice> getNotices()` |  |
+| 3305 | 3 | `public java.util.List<Alerts.Standing> getAlerts()` | The alert row's standings, or null in a save from before it (UX3). |
+| 3309 | 3 | `public int getAlertsTaken()` | The month the standings were last taken, 0 before the first (UX3). |
+| 3313 | 3 | `public java.util.List<Inbox.AlertStory> getAlertStories()` | The alerts' stories, or null in a save from before the alert row (UX3). |
+| 3316 | 3 | `public boolean getGraphs()` |  |
+| 3320 | 3 | `public String getRecordingId()` | The recording's id, or null in a city never recorded and in a save from before TR1. |
+| 3324 | 3 | `public boolean isRecording()` | Whether the city was recording when it was saved; false in a save from before TR1. |
 

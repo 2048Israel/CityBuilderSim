@@ -354,20 +354,20 @@ public class GroceryCheck {
                 if (c.households() >= .5) {
                     HouseholdAccounts hh = with.getHouseholds();
                     HouseholdAccounts.Statement s = hh.statementFor(with.getFamilies(), c);
-                    double want, credited = c.investmentIncome + c.depositIncome;
-                    if (c instanceof WorkingHousehold || c instanceof RetiredHousehold) {
-                        if (c instanceof WorkingHousehold) aidedFamilies++;
-                        else aidedRetired++;
-                        want = s.takeHome() + credited + hb.settledBoard().in(c) + c.assistance() - s.rent() - s.fees() - s.shopping();
-                    } else {
-                        aidedOutside++;
-                        want = c.afterFixed() + credited + c.assistance() - c.subsistence();
-                        HouseholdBooks books = HouseholdBooks.outside(hb, hh, with.getFamilies(), c);
-                        double cover = want < 0 ? c.savings() / -want : Double.POSITIVE_INFINITY;
-                        if (Math.abs(books.left() - want) > 1e-9 || !(books.cover() == cover || Math.abs(books.cover() - cover) < 1e-7))
-                            throw new AssertionError("month " + with.getMonth() + " " + c.key() + " left " + books.left() + " vs " + want
-                                    + ", cover " + books.cover() + " vs " + cover);
-                    }
+                    boolean family = c instanceof WorkingHousehold || c instanceof RetiredHousehold;
+                    if (c instanceof WorkingHousehold) aidedFamilies++;
+                    else if (c instanceof RetiredHousehold) aidedRetired++;
+                    else aidedOutside++;
+                    double shop = family ? c.size() * hh.shoppingPerHead() : c.subsistence();
+                    double want = c.afterFixed() + c.investmentIncome + c.depositIncome + c.assistance() - shop;
+                    double cover = want < 0 ? c.savings() / -want : Double.POSITIVE_INFINITY;
+                    double actual = c instanceof WorkingHousehold w
+                            ? hb.monthsOfCover(with.getFamilies(), hh, c.shape(), c.tier(), w.stage())
+                            : HouseholdBooks.outside(hb, hh, with.getFamilies(), c).cover();
+                    if (!(actual == cover || Math.abs(actual - cover) < 1e-7))
+                        throw new AssertionError("month " + with.getMonth() + " " + c.key() + " cover " + actual + " vs " + cover);
+                    worstBooks = Math.max(worstBooks, Math.abs(s.fixed() - c.bills())
+                            + Math.abs(s.takeHome() + hb.settledBoard().in(c) - c.disposable()));
                     Sankey flow = HouseholdFlow.of(s, c.shape(), c.tier());
                     worstBooks = Math.max(worstBooks, Math.abs(s.left() - want) + Math.abs(HouseholdFlow.left(flow) - want)
                             + Math.abs(flow.out(HouseholdFlow.FOOD_AID) - c.assistance()));

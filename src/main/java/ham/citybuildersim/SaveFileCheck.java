@@ -2144,6 +2144,9 @@ public class SaveFileCheck {
         }
         same("...the orders resting on their books", backOrders, liveOrders);
         same("the households' bonds", back.getHouseholdBalance().totalBonds(), full.getHouseholdBalance().totalBonds());
+        var paidBills = full.getHouseholdBalance().allocations();
+        assertTrue("the per-cell payslip and fixed bills survive reload",
+                !paidBills.isEmpty() && back.getHouseholdBalance().allocations().equals(paidBills));
         boolean cardsMatch = true;
         for (Household c : full.getHouseholdBalance().cells()) {
             Household t = back.getHouseholdBalance().cellByKey(c.key());
@@ -5506,13 +5509,28 @@ public class SaveFileCheck {
             }
         }
         assertTrue("(b) every statement of the loaded city is the live city's before any press, to the bit (" + alike + " of " + statements + ")", alike == statements);
-        // ...and the parking line is in them: the loaded fees carry the row's bills over its households, which no parking callback would leave out.
+        // Check both the settled cell and the callback that prices the tier and a projected household.
+        HouseholdAccounts loaded = back.getHouseholds();
+        Household parked = null;
+        for (Household c : hb.cells()) if (c instanceof WorkingHousehold && c.households() > 0
+                && c.allocation != null && c.allocation.parking() > 0) { parked = c; break; }
+        assertTrue("fixture: a working family paid for a bay", parked != null);
+        WorkingHousehold payer = (WorkingHousehold) parked;
+        Household cell = back.getHouseholdBalance().cell(payer.shape(), payer.tier(), payer.stage());
+        same("(b) the loaded family's own parking charge", loaded.statementFor(back.getFamilies(), cell).feeParts().parking(),
+                payer.allocation.parking());
         FamilyStructure shape = FamilyStructure.values()[0];
-        double withLine = back.getHouseholds().statementFor(back.getFamilies(), shape, PayTier.values()[tier]).fees();
-        back.getHouseholds().setTypedParking(r -> 0);
-        double without = back.getHouseholds().statementFor(back.getFamilies(), shape, PayTier.values()[tier]).fees();
-        same("(b) ...the loaded statement's fees carry the parking line, the row's bills over its households", withLine - without, line[tier]);
+        PayTier pay = PayTier.values()[tier];
+        double withLine = loaded.tierStatement(tier).fees();
+        double projected = loaded.feePartsFor(shape, pay).total();
+        loaded.setTypedParking(r -> 0);
+        double without = loaded.tierStatement(tier).fees();
+        same("(b) ...the loaded statement's fees carry the parking line, the row's bills over its households",
+                (withLine - without) / loaded.getRowHouseholds(tier), line[tier]);
+        same("(b) ...as does a projection for a household at that tier", projected - loaded.feePartsFor(shape, pay).total(), line[tier]);
         assertTrue("(b) ...a line that is not nothing (" + line[tier] + ")", withLine - without > 0);
+        same("(b) changing the quote cannot rewrite that family's settled bill",
+                loaded.statementFor(back.getFamilies(), cell).feeParts().parking(), payer.allocation.parking());
 
         // A save from before the key has none of the figure: read as a month with no parking billed, as it was.
         GameFiles files = live.getGameFiles();
@@ -5520,12 +5538,18 @@ public class SaveFileCheck {
         assertTrue("the save carries the figure by name, to the bit",
                 json.has("householdParkingBilled") && Double.compare(json.get("householdParkingBilled").getAsDouble(), billed) == 0);
         json.remove("householdParkingBilled");
+        assertTrue("the save carries the cell allocations", json.remove("householdAllocations") != null);
         Files.writeString(files.saveFile(11), new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(json));
         Files.copy(files.historyFile(10), files.historyFile(11), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         Game old = new Game(files);
         quietly(() -> old.loadGameSave(11));
         assertTrue("(c) a save without the key loads, and its month's parking bill is none",
                 old.getLoadFailure() == null && old.getMonth() == live.getMonth() && old.getHouseholdBalance().getLastParkingBilled() == 0);
+        Household previous = old.getHouseholdBalance().cell(payer.shape(), payer.tier(), payer.stage());
+        HouseholdAccounts.Statement legacy = old.getHouseholds().statementFor(old.getFamilies(), previous);
+        assertTrue("without the allocation, the books use the saved totals", legacy.basis() == HouseholdAccounts.Basis.UNSPLIT);
+        same("...fixed costs still come from the ledger", legacy.fixed(), payer.bills());
+        same("...the balance is unchanged", legacy.left(), liveAccounts.statementFor(live.getFamilies(), payer).left());
     }
 
     /**

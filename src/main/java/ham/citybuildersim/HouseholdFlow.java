@@ -29,7 +29,8 @@ public final class HouseholdFlow {
             TAKE_HOME = "take-home", RENT = "rent", SHOP = "shop", FEES = "fees", LEFT = "left", SHORT = "short",
             CARE = "care", FARES = "fares", FUEL = "fuel", INTEREST = "interest", BANK = "bank", HOME_FUEL = "home fuel",
             PARKING = "parking", POWER = "power", FOOD_AID = "food aid", BOARD = "board", OTHER = "other income",
-            INVESTMENTS = "investment income", DEPOSITS = "deposit interest";
+            INVESTMENTS = "investment income", DEPOSITS = "deposit interest",
+            PAYMENTS = "payments", OWNERSHIP = "ownership";
     /** The fee parts' keys, in the order the flow stacks them and the statement prints them. */
     public static final List<String> FEE_PARTS = List.of(FUEL, FARES, CARE, BANK, INTEREST, HOME_FUEL, PARKING, POWER);
     /** The doors the flow's nodes carry: the tax to the city's budget, the rent to the homes (the screen says where each goes). */
@@ -70,13 +71,15 @@ public final class HouseholdFlow {
     public static Sankey of(HouseholdAccounts.Statement s, FamilyStructure shape, PayTier tier) {
         boolean whole = s.basis() == HouseholdAccounts.Basis.TIER;
         boolean basket = s.basis() == HouseholdAccounts.Basis.BASKET;
+        boolean fixed = basket || s.basis() == HouseholdAccounts.Basis.UNSPLIT;
         Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY).style(Sankey.Style.PANEL.withHeads(HEADS));
         b.node(TAKE_HOME, "Take-home", 1, "TEXT_LABEL", Sankey.Icon.HOUSEHOLDS, null, false, "after tax");
-        b.node(TAX, whole ? "Tax and levies on pay" : "Tax and contributions", 1, "MONEY_DARK",
+        b.node(TAX, "Pay deductions", 1, "MONEY_DARK",
                 Sankey.Icon.GOVERNMENT, TAX_DOOR, false, "to the city");
         for (HouseholdAccounts.Receipt r : s.receipts()) {
             boolean wage = r.key().equals(WAGES), food = r.key().equals(FOOD_AID);
             String label = wage && shape != null ? shape.earners() == 1 ? "One wage" : shape.earners() + " wages" : r.label();
+            if (s.basis() == HouseholdAccounts.Basis.UNSPLIT && r.key().equals(OTHER)) label = "Net income";
             String note = food ? "paid at the last grocery sale" : wage && tier != null ? tier.getLabel() : null;
             b.node(r.key(), label, 0, wage ? "MONEY" : food ? "PEOPLE" : "MONEY_LIGHT",
                     wage ? Sankey.Icon.WORK : food ? Sankey.Icon.GOVERNMENT : Sankey.Icon.COIN, null, false, note);
@@ -85,14 +88,14 @@ public final class HouseholdFlow {
             if (r.supplement() && r.amount() > 0) b.relabel(TAKE_HOME, "Available", "take-home plus other receipts");
         }
         String shopping = switch (s.basis()) {
-            case HOUSEHOLD -> "Estimated at the city's spending per person at the previous sale.";
+            case HOUSEHOLD, UNSPLIT -> "Estimated at the city's spending per person at the previous sale.";
             case TIER -> "The tier's total purchases, allocated by its share of planned spending.";
             case BASKET -> "The cost of a full basket for this household.";
         };
-        b.node(RENT, basket ? "Fixed bills" : s.boardPaid() > 0 ? "Rent and board" : "Rent", 2, "BUILDING",
-                Sankey.Icon.HOUSEHOLDS, basket ? null : HOMES_DOOR, false, basket ? "All fixed charges before shopping" : null);
+        b.node(RENT, fixed ? "Fixed bills" : s.boardPaid() > 0 ? "Rent and board" : "Rent", 2, "BUILDING",
+                Sankey.Icon.HOUSEHOLDS, fixed ? null : HOMES_DOOR, false, fixed ? "All fixed charges before shopping" : null);
         b.node(SHOP, basket ? "Full basket" : "Shopping", 2, "PEOPLE", Sankey.Icon.GOOD, null, false, shopping);
-        b.node(FEES, "Fees and fuel", 2, "BUSINESS", Sankey.Icon.COIN, null, false, "See Every number for the breakdown.");
+        b.node(FEES, s.payments() > 0 || s.ownership() > 0 ? "Fees and payments" : "Fees and fuel", 2, "BUSINESS", Sankey.Icon.COIN, null, false, "See Every number for the breakdown.");
         b.flow(TAKE_HOME, RENT, s.rent());
         b.flow(TAKE_HOME, SHOP, s.shopping());
         b.flow(TAKE_HOME, FEES, s.fees());
@@ -102,6 +105,10 @@ public final class HouseholdFlow {
         if (b.out(SHORT) > 0) b.relabel(TAKE_HOME, COST_WORDS, "including the shortfall");
         HouseholdAccounts.FeeParts f = s.feeParts();
         parts(b, f.fuel(), f.fares(), f.careAndSchool(), f.bankFees(), f.interest(), f.homeFuel(), f.parking(), f.power());
+        b.node(PAYMENTS, "Loan payments", 3, "MONEY", Sankey.Icon.COIN, null, false, "Card minimum principal and student loan payments");
+        b.flow(FEES, PAYMENTS, s.payments());
+        b.node(OWNERSHIP, "Home ownership", 3, "BUILDING", Sankey.Icon.HOUSEHOLDS, null, false, "Mortgage and other costs of owning a home");
+        b.flow(FEES, OWNERSHIP, s.ownership());
         return b.build();
     }
 
@@ -123,7 +130,7 @@ public final class HouseholdFlow {
             b.node(detail.node(SHORT));
             b.closing(SHORT, TAKE_HOME, detail.out(SHORT));
         }
-        b.node(TAX, "Tax", 2, "MONEY_DARK", Sankey.Icon.GOVERNMENT, TAX_DOOR, false, detail.node(TAX).label());
+        b.node(TAX, "Pay deductions", 2, "MONEY_DARK", Sankey.Icon.GOVERNMENT, TAX_DOOR, false, detail.node(TAX).label());
         b.flow(TAKE_HOME, TAX, detail.in(TAX));
         for (String key : List.of(RENT, SHOP, FEES)) {
             b.node(detail.node(key));

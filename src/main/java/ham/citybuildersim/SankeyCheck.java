@@ -550,10 +550,12 @@ public class SankeyCheck {
                 if (Math.abs(left - s.left()) > CENT) t.note(t.householdLeft, m + ": flow " + left + " vs left() " + s.left());
                 if ((s.left() < -CENT) != (f.node(HouseholdFlow.SHORT) != null && f.node(HouseholdFlow.LEFT) == null))
                     t.note(t.householdLeft, m + ": left() " + s.left() + " but the closing band is " + (f.node(HouseholdFlow.SHORT) != null ? "short" : "left over"));
-                HouseholdAccounts.FeeParts p = hh.feePartsFor(shape, tier);
+                HouseholdAccounts.FeeParts p = s.feeParts();
                 // PW8 2026-12-08: the homes' power is a fee part of its own, the eighth (the households pay the utility for their homes' draw).
                 double[] parts = { p.fuel(), p.fares(), p.careAndSchool(), p.bankFees(), p.interest(), p.homeFuel(), p.parking(), p.power() };
-                double drawn = 0;
+                double drawn = f.in(HouseholdFlow.PAYMENTS) + f.in(HouseholdFlow.OWNERSHIP);
+                if (Math.abs(f.in(HouseholdFlow.PAYMENTS) - s.payments()) > CENT || Math.abs(f.in(HouseholdFlow.OWNERSHIP) - s.ownership()) > CENT)
+                    t.note(t.householdFees, m + ": missing fixed payment");
                 for (int i = 0; i < parts.length; i++) {
                     String key = HouseholdFlow.FEE_PARTS.get(i);
                     drawn += f.in(key);
