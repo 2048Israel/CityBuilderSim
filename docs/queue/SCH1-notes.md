@@ -972,3 +972,14 @@ Main's latest published 80 is 0.9.325, run SCW1 on e1e82f2c7. These are the 16 A
 | 960 | 91,680.5 | 0.110% | 100% | 0 |
 
 Only two of the 16 main cities grew from month 240 to 325. The lowest median share of peak during this interval was 87.292% in month 311. Main's saved CSVs report the unemployment rate. They omit counts of offered and occupied jobs and of jobseekers, both in total and by qualification. Month 1 is January 1900, so months 480 through 960 in this table are December 1939 through December 1979.
+
+The early treasury comparison uses the same source and seeds. Cash per resident is each city's cash divided by its population before taking the median. Both money columns are in thousands of dollars.
+
+| Month | People | Cash per resident | Outstanding principal | Cities with debt | Out of work |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 12 | 225.5 | 7.596315 | 0 | 0 | 0% |
+| 24 | 342.5 | 5.110425 | 0 | 0 | 11.6854% |
+| 36 | 601.5 | 2.313835 | 0 | 0 | 9.1252% |
+| 48 | 975 | 1.537475 | 0 | 4 | 25.8914% |
+| 60 | 1,155 | 0.628847 | 0 | 4 | 10.6127% |
+| 120 | 2,156.5 | 0.833319 | 32.876638 | 9 | 17.1085% |
