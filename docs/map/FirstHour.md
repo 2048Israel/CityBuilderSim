@@ -39,7 +39,7 @@
 > Pure: no JavaFX, so the harness holds it without the toolkit. Nothing here is saved: which steps the player has seen
 > is the window's, for the session.
 
-**Uses:** [Alerts](Alerts.md) (16), [Game](Game.md) (10), [BuildAdvice](BuildAdvice.md) (9), [FirstGoal](FirstGoal.md) (2), [DecisionLog](DecisionLog.md) (2), [CityCalendar](CityCalendar.md) (1)
+**Uses:** [Alerts](Alerts.md) (16), [Game](Game.md) (11), [BuildAdvice](BuildAdvice.md) (9), [FirstGoal](FirstGoal.md) (2), [DecisionLog](DecisionLog.md) (2), [CityCalendar](CityCalendar.md) (1)
 
 **Used by (14):** [AlertRow](AlertRow.md), [AlertsCheck](AlertsCheck.md), [BottomConsole](BottomConsole.md), [BuildScreen](BuildScreen.md), [FirstHourBench](FirstHourBench.md), [FirstHourCheck](FirstHourCheck.md), [GoalCard](GoalCard.md), [LaunchNote](LaunchNote.md), [LaunchNoteBench](LaunchNoteBench.md), [LaunchNoteCheck](LaunchNoteCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [OpeningPolicies](OpeningPolicies.md), [Tour](Tour.md), [UserInterface](UserInterface.md)
 
@@ -193,7 +193,7 @@
 |---:|---:|---|---|
 | 312 | 1 | **type** `public enum Step` | What the advice box names where Build has nothing to suggest. |
 | 315 | 1 | **type** `public record Next(Step step, Alerts.Alert alert, Alerts.Page page, String words)` | The step named: what it is, its alert and the page that mends it where it is a warning (else null), and its words. |
-| 318 | 1 | `public static String warningWords(Alerts.Alert a, Alerts.Page page)` | A warning's words in the box: its title, and the page the game names for it ("Out of work · People: work"). |
+| 318 | 1 | `public static String warningWords(Game g, Alerts.Alert a, Alerts.Page page)` | A warning's words in the box: its title, and the page the game names for it ("Out of work · People: work"). |
 | 337 | 17 | `public static Next next(Game g, Alerts.View row, boolean running, Set<Step> seen)` | The next step for a city, where Build has nothing to suggest - never none, so the box never says "nothing to suggest": <ol> <li>PLAY while the city has not run a month (founded paused at Game.FOUNDING_MONTH);</li> <li... |
 | 359 | 10 | `static boolean done(Game g, Step step, Set<Step> seen)` | Whether a step of the sequence is done for this city: its page opened this session, or the model shows it done. |
 

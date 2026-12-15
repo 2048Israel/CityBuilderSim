@@ -166,7 +166,7 @@
 | 683 | 1 | `int[] quickShown()` | What quick build's wing showed at its last draw: {the advice's tiles, REORDER's tiles}. |
 | 686 | 6 | `private double invoiceOf(List<BuildingsTemplate> kinds)` | What placing one of each of these kinds charges as one run (Game.buildRunInvoice()): the fixture's advice priced as the city's is. |
 | 698 | 107 | `private HBox quick(boolean inWing, boolean left)` | Quick build (UX14's mock-01): ADVICE's picks, a divider and REORDER, then More: the player's last orders this session, else the city's own orders on site and then, where the wing still has room (the young town has few... |
-| 807 | 10 | `private static String nextTip(FirstHour.Next next)` | What the pointer says of the next step's link: where its click goes, in the game's own words for it. |
+| 807 | 10 | `private String nextTip(FirstHour.Next next)` | What the pointer says of the next step's link: where its click goes, in the game's own words for it. |
 | 831 | 5 | `private Node quickTile(Pick p, BuildTiles.Tile tile)` | A pick's tile, kept by its name: a click orders one, the map choosing its site. |
 | 842 | 10 | `private String adviceWords(List<Pick> advised, int a, double[] invoices)` | The advice's words for its first `a` picks: "· Total ≈ $3.4M", priced as placing those shown (the first three's invoice is readBuilds()'s; fewer are priced here, once each in `invoices`, NaN until then); null where th... |
 | 854 | 5 | `private static String lastWords(List<Pick> last, int l)` | REORDER's words for its first `l` picks: where they come from, in order ("· recent", "· on site, most common"). |

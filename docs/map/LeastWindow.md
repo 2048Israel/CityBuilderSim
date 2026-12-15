@@ -12,7 +12,7 @@
 > the stage's size has changed and the scene's not yet, so each read asked for a frame more, up to the screen's edge; and a
 > least of the screen's visual bounds could be a physical px past its work area, which JavaFX gives in whole logical px.
 
-**Used by (4):** [ConsoleBench](ConsoleBench.md), [FirstHourBench](FirstHourBench.md), [FirstHourCheck](FirstHourCheck.md), [UserInterface](UserInterface.md)
+**Used by (5):** [ConsoleBench](ConsoleBench.md), [FirstHourBench](FirstHourBench.md), [FirstHourCheck](FirstHourCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [UserInterface](UserInterface.md)
 
 ## Constants
 

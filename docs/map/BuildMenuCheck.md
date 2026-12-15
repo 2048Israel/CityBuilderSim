@@ -1,4 +1,4 @@
-# BuildMenuCheck.java - 386 lines · 4 methods · 2 constants · harnesses
+# BuildMenuCheck.java - 418 lines · 4 methods · 2 constants · harnesses
 
 `ham/citybuildersim/BuildMenuCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -29,39 +29,39 @@
 > failed" for the Research Labs' empty cards and ended 0, so the suite, the
 > gate and the judge all read it green.
 
-**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (8), [BuildAdvice](BuildAdvice.md) (8), [Game](Game.md) (5), [UserInterface](UserInterface.md) (4), [TaxPolicy](TaxPolicy.md) (4), [ResearchCatalog](ResearchCatalog.md) (3), [GameFiles](GameFiles.md) (2), [CareType](CareType.md) (2), [BuildingType](BuildingType.md) (2), [JobType](JobType.md) (2), [Markets](Markets.md) (2), [Good](Good.md) (2), [Research](Research.md) (1), [BuildingManager](BuildingManager.md) (1), [Money](Money.md) (1), [Founding](Founding.md) (1)
+**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (8), [BuildAdvice](BuildAdvice.md) (8), [Game](Game.md) (5), [Currency](Currency.md) (5), [UserInterface](UserInterface.md) (4), [BridgeWorks](BridgeWorks.md) (4), [TaxPolicy](TaxPolicy.md) (4), [BuildTiles](BuildTiles.md) (3), [PowerDispatch](PowerDispatch.md) (3), [ResearchCatalog](ResearchCatalog.md) (3), [GameFiles](GameFiles.md) (2), [CareType](CareType.md) (2), [Money](Money.md) (2), [BuildingType](BuildingType.md) (2), [JobType](JobType.md) (2), [Markets](Markets.md) (2), [Good](Good.md) (2), [Research](Research.md) (1), [BuildingManager](BuildingManager.md) (1), [NewUnit](NewUnit.md) (1), [Founding](Founding.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 143 | · · A BROKEN DESCRIPTION IS A FAULT (BMD1) |
-| 163 | · · WHAT A LAB SAYS (BMD1) |
-| 196 | · · EVERY JOB TYPE HAS A NAME |
-| 225 | · · THE TWO PRICES AGREE WITH THE TILL |
-| 305 | · · THE RECEIPT SERIAL COUNTS |
-| 346 | · · THE BUILD TAB'S PAGES (0.7.24) |
+| 175 | · · A BROKEN DESCRIPTION IS A FAULT (BMD1) |
+| 195 | · · WHAT A LAB SAYS (BMD1) |
+| 228 | · · EVERY JOB TYPE HAS A NAME |
+| 257 | · · THE TWO PRICES AGREE WITH THE TILL |
+| 337 | · · THE RECEIPT SERIAL COUNTS |
+| 378 | · · THE BUILD TAB'S PAGES (0.7.24) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 49 | `BuildMenuCheck.NOTHING` | `Pattern.compile("^(?:Adds\|Carries\|Desalinates\|Generates\|Grows\|Handles\|Hauls\|H...` | A sentence whose first figure is nothing: "Carries 0 trips a month.", "Generates 0.0 kW of electricity." (BMD1: what the transit lines and the substations said). |
-| 56 | `BuildMenuCheck.OF_ITSELF` | `Pattern.compile(".*\\b(\\w+) of \\1\\b.*")` | A count of a thing of itself: "120 cars of cars a month" (BMD1). |
+| 50 | `BuildMenuCheck.NOTHING` | `Pattern.compile("^(?:Adds\|Carries\|Desalinates\|Generates\|Grows\|Handles\|Hauls\|H...` | A sentence whose first figure is nothing: "Carries 0 trips a month.", "Generates 0.0 kW of electricity." (BMD1: what the transit lines and the substations said). |
+| 57 | `BuildMenuCheck.OF_ITSELF` | `Pattern.compile(".*\\b(\\w+) of \\1\\b.*")` | A count of a thing of itself: "120 cars of cars a month" (BMD1). |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 39 | `private static int failures` |  |
+| 40 | `private static int failures` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 350 | **type** `public class BuildMenuCheck` | Verifies that every building in the game can describe itself. |
-| 41 | 6 | `private static void check(boolean condition, String what)` |  |
-| 67 | 13 | `static List<String> faults(BuildingsTemplate t, List<String> lines)` | What is wrong with one building's sentences, empty for none. |
-| 82 | 11 | `private static void lab(Game game, BuildingsTemplate t, String state, String says)` | A Research Lab's card in one state of its field's prize: its posts, its field, its owner and the prize, and the state's own sentence. |
-| 94 | 292 | `public static void main(String[] args)` |  |
+| 38 | 381 | **type** `public class BuildMenuCheck` | Verifies that every building in the game can describe itself. |
+| 42 | 6 | `private static void check(boolean condition, String what)` |  |
+| 68 | 13 | `static List<String> faults(BuildingsTemplate t, List<String> lines)` | What is wrong with one building's sentences, empty for none. |
+| 83 | 11 | `private static void lab(Game game, BuildingsTemplate t, String state, String says)` | A Research Lab's card in one state of its field's prize: its posts, its field, its owner and the prize, and the state's own sentence. |
+| 95 | 323 | `public static void main(String[] args)` |  |
 

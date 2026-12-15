@@ -27,7 +27,7 @@
 
 **Uses:** [BuildCard](BuildCard.md) (31), [BuildAdvice](BuildAdvice.md) (6), [BuildingLook](BuildingLook.md) (5), [CityNeeds](CityNeeds.md) (3), [JobType](JobType.md) (2), [Game](Game.md) (2), [HousingMarket](HousingMarket.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (1)
 
-**Used by (8):** [BottomConsole](BottomConsole.md), [BuildCardCheck](BuildCardCheck.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [EdgeBench](EdgeBench.md), [KeptBench](KeptBench.md), [StepsCheck](StepsCheck.md)
+**Used by (9):** [BottomConsole](BottomConsole.md), [BuildCardCheck](BuildCardCheck.md), [BuildCatalogue](BuildCatalogue.md), [BuildMenuCheck](BuildMenuCheck.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [EdgeBench](EdgeBench.md), [KeptBench](KeptBench.md), [StepsCheck](StepsCheck.md)
 
 ## Enum constants
 
@@ -35,7 +35,7 @@
 |---:|---|---|
 | 46 | `BuildTiles.Show.ALL` |  |
 | 48 | `BuildTiles.Show.NEEDED` | Those of which the city is short of what it makes (BuildCard.needed()). |
-| 50 | `BuildTiles.Show.STAFF` | Those whose posts the city can fill (BuildCard.staffed()). |
+| 50 | `BuildTiles.Show.STAFF` | BuildCard.staffed tests service output for public buildings and staffing for private ones. |
 | 59 | `BuildTiles.Sort.ORDER` |  |
 | 61 | `BuildTiles.Sort.PRICE` | Its price in months of what it adds (or per unit of what it gives), the least first. |
 | 63 | `BuildTiles.Sort.SHORTFALL` | The groups the city is shortest of first. |
@@ -67,7 +67,7 @@
 | 42 | 1 | `private BuildTiles()` |  |
 | 45 | 11 | **type** `public enum Show` | Which tiles a page shows. |
 | 53 | 1 | `Show(String label)` _(in BuildTiles.Show)_ |  |
-| 54 | 1 | `public String label()` _(in BuildTiles.Show)_ |  |
+| 54 | 1 | `public String label(boolean publicWorks)` _(in BuildTiles.Show)_ |  |
 | 58 | 39 | **type** `public enum Sort` | The order of a page's tiles in their groups, and of the groups in their families; the families keep their own. |
 | 70 | 1 | `Sort(String label)` _(in BuildTiles.Sort)_ |  |
 | 71 | 1 | `public String label()` _(in BuildTiles.Sort)_ |  |
@@ -101,7 +101,7 @@
 | 205 | 1 | `public long count(Show show, boolean mine)` _(in BuildTiles.Page)_ | How many tiles a filter shows. |
 | 208 | 1 | `public boolean inFolds()` _(in BuildTiles.Page)_ | Whether its families are folds of their own: more than the one the category is. |
 | 211 | 19 | `public Page shown(Show show, boolean mine, Sort sort, String find)` _(in BuildTiles.Page)_ | The page as it is shown: the tiles a filter passes - and whose names hold the words looked for - in the sort's order, an emptied group and family left out. |
-| 233 | 15 | `public static String noneShown(Show show, boolean mine, String find)` | What a page with every tile hidden says: what hides them, the one filter in its own words, and more than one by their names. |
+| 233 | 15 | `public static String noneShown(Show show, boolean mine, String find, boolean publicWorks)` | What a page with every tile hidden says: what hides them, the one filter in its own words, and more than one by their names. |
 | 253 | 4 | `private static double price(Tile t)` | A tile's first bar, for the sort: nothing that cannot be priced comes before what can. |
 | 259 | 24 | `public static Page of(Game game, BuildAdvice.Category c, List<CityNeeds.Need> all)` | A category's page, whole: every kind known, in the game's order. |
 | 284 | 22 | `private static Cluster cluster(Game game, BuildCard.Group group, BuildAdvice.Measure m, int level, HousingMarket.Forecast homes...` |  |
