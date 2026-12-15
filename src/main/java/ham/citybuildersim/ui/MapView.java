@@ -4426,7 +4426,8 @@ final class MapView {
 
     int buyParcels(List<Integer> ids) {
         Game game = ui.game;
-        return purchaseReads.buy(game.getCityLand().key(), () -> game.buyLandParcels(ids));
+        int in = Kept.gesture();   // the money of the gesture that bought (REV-CUR1 delta 7, Game.Gated)
+        return purchaseReads.buy(game.getCityLand().key(), () -> game.buyLandParcels(in, ids));
     }
 
     boolean officePurchaseReady() {

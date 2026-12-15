@@ -2495,7 +2495,7 @@ final class FinancesScreen {
                 resolve.setStyle("-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;"
                         + " -fx-padding: 6 16 6 16;");
                 Kept.give(resolve.onActionProperty(), e -> {
-                    g.resolveBank();
+                    g.resolveBank(Kept.gesture());   // in the money of its gesture (Game.Gated)
                     showFinanceMenu();
                 });
                 return resolve;
@@ -5575,10 +5575,13 @@ final class FinancesScreen {
 
     private javafx.scene.control.TextField closeBox(int which, String prompt, Runnable redraw) {
         String shown = which == 1 ? closeFace.text() : closeMaxText;
+        javafx.scene.control.TextField[] at = {null};
         javafx.scene.control.TextField box = searchBox(shown, prompt, 260, typed -> {
-            if (which == 1) closeFace = new FaceDraft(typed, ui.game.moneyEpoch());   // typed into a box on show
+            // In the money its digits were begun in (Kept.typedIn(): REV-CUR1 delta 7): what is left of a face typed before a reform is refused.
+            if (which == 1) closeFace = new FaceDraft(typed, at[0] == null ? Kept.gesture() : Kept.typedIn(at[0]));
             else            closeMaxText = typed;
         }, null);
+        at[0] = box;
         Kept.give(box.onActionProperty(), e -> redraw.run());
         // Kept (KP5): the box is the one the last draw made, so the focus listener is added once and reads at its firing what the
         // page was last drawn on, which each draw puts in the box's properties.
@@ -6890,7 +6893,7 @@ final class FinancesScreen {
             confirm.setText("Default. I understand nobody will lend abroad for five years.");
             confirm.setStyle("-fx-background-color: " + Palette.ALERT_EDGE + "; -fx-text-fill: white;");
             Kept.give(confirm.onActionProperty(), e -> {
-                ui.game.defaultOnForeignDebt("the city chose to");
+                ui.game.defaultOnForeignDebt(Kept.gesture(), "the city chose to");
                 open(null, null, null);
             });
             HBox act = Kept.row(Palette.GAP_LOOSE, keep, confirm);

@@ -1128,11 +1128,19 @@ public final class Kept {
      */
     static void text(TextInputControl f, String text) {
         abortable(f);   // a reform aborts a press or a held key in it (THE REFORM)
+        watchTyping(f);   // its digits' epoch (THE GESTURE)
         Object drawnIn = f.getProperties().put(UNITS, unitsMoved);
         boolean oldMoney = drawnIn != null && (int) drawnIn != unitsMoved;
         if (f.isFocused() && !oldMoney) return;
         String want = text == null ? "" : text;
-        if (!want.equals(f.getText())) f.setText(want);
+        drawingBox = true;
+        try {
+            if (!want.equals(f.getText())) f.setText(want);
+        } finally {
+            drawingBox = false;
+        }
+        typedIn.put(f, epoch());   // drawn: its digits, and a draft typed from them, begin in today's money
+        if (f.isFocused()) focusIn.put(f, epoch());
     }
 
     /* ----- THE UNITS MOVED: a focused box let go (REV-CUR1 delta 3, A, 2026-12-14) -----
@@ -1178,7 +1186,7 @@ public final class Kept {
     public static boolean current(int epoch) {
         if (epoch == Integer.MAX_VALUE) return true;
         UserInterface ui = window.get();
-        return ui == null || ui.game == null || ui.game.inMoneyOf(epoch, () -> { });
+        return ui == null || ui.game == null || ui.game.inToday(epoch);
     }
 
     /** The properties an armed control keeps: that it is armed, the mouse's press, each key's press, and the press its last release let go of. */
@@ -1272,6 +1280,10 @@ public final class Kept {
             }
             p.remove(TYPED_OFF);
             if (in == null) {
+                // A mouse press on record with no button down lost its release: a key's press begins afresh, with what the latest draw
+                // gave, as a mouse press would (REV-CUR1 delta 7, 3).
+                if (p.containsKey(BY_MOUSE) && !mouseDown.contains(MouseButton.PRIMARY)) p.remove(BY_MOUSE);
+                if (!pressOn(n)) putIn(n);
                 p.put(BY_KEY + e.getCode(), epoch());
                 p.remove(LET_GO);
                 live.add(n);
@@ -1290,7 +1302,15 @@ public final class Kept {
             }
             letGoOf(n, in);
         });
-        n.addEventFilter(javafx.event.ActionEvent.ACTION, e -> { if (p.remove(ACTION_OFF) != null) e.consume(); });
+        n.addEventFilter(javafx.event.ActionEvent.ACTION, e -> {
+            if (p.remove(ACTION_OFF) != null) {
+                e.consume();
+                return;
+            }
+            // A press on record with its button up lost its release (the window took it): over, as a key's press finds it (REV-CUR1 delta 7, 3).
+            if (p.containsKey(BY_MOUSE) && !mouseDown.contains(MouseButton.PRIMARY)) p.remove(BY_MOUSE);
+            if (!pressOn(n) && !p.containsKey(LET_GO)) putIn(n);   // fired with no press of its own (a key, code): what is shown is what runs
+        });
         // A key's press belongs to the focus: one let go after the focus moved on never comes back here, so the focus leaving ends it.
         n.focusedProperty().addListener((o, was, is) -> {
             if (!is && p.keySet().removeIf(k -> k instanceof String s && s.startsWith(BY_KEY))) {
@@ -1386,7 +1406,7 @@ public final class Kept {
         }
         // A box's digits are its screen's draft, which the window counts (UserInterface.dropDraftsIfUnitsMoved()); a box with the focus and
         // none, or a count or a search, has nothing reset.
-        foundInFlight = any;
+        foundInFlight = gesturesInFlight() | any;
         return true;
     }
 
@@ -1456,7 +1476,8 @@ public final class Kept {
     /** What a release runs on `n` is in the older of its press's epoch and `drawn`, the epoch its figures were drawn in; `drawn` alone where no press is on record (a press from code). */
     public static int pressedIn(Node n, int drawn) {
         Integer in = released(n);
-        return in == null ? drawn : Math.min(in, drawn);
+        int g = Math.min(gesture(), drawn);   // and the gesture it was let go in (THE GESTURE)
+        return in == null ? g : Math.min(in, g);
     }
 
     /** ...for an action's event: its source's press. */
@@ -1483,12 +1504,213 @@ public final class Kept {
      * money gone since is told here, at once: the sum it stamps is dropped with the money, and the player hears why (REV-CUR1 delta 5, iv).
      */
     public static int pressedIn(int drawn) {
-        if (lettingIn != Integer.MAX_VALUE) current(lettingIn);
-        return Math.min(lettingIn, drawn);
+        int in = Math.min(lettingIn, gesture());
+        if (in != epoch()) current(in);
+        return Math.min(in, drawn);
     }
 
-    /** The epoch of the press being let go (letGo()); outside one, none older than any. */
-    public static int press() { return lettingIn; }
+    /** The epoch of the press being let go (letGo()), or of the gesture being delivered where older; outside both, today's. */
+    public static int press() { return Math.min(lettingIn, gesture()); }
+
+    /* ----- THE GESTURE: the money's epoch is taken as a gesture begins and carried to what it runs (REV-CUR1 delta 7, 2026-12-15) -----
+       Seven rounds guarded control by control, and each found a gesture the controls' own filters missed: a right-click held alone, a
+       key the scene took before the control heard it, an action fired by the keyboard after a lost press, a menu's paste. The window's
+       dispatcher hears every event before any node, a popup's too (InputFence's, round everything it holds back or lets by), so the
+       epoch is taken there as each gesture begins: a mouse button down, a key down (its repeats are the same gesture), a popup or a
+       dialog shown, a box focused. While an event is delivered, what it runs reads the epoch of the gesture it belongs to (gesture()),
+       and every money-moving call takes it (Game.Gated): one begun before a reform is refused there, with the inbox's one line. A box's
+       sum carries the epoch its digits were begun in (drafted()). The watch: an input that moved the city's money without passing the
+       gate is set down (ungated()), and the harnesses read it. */
+
+    /** No gesture: an event from code. */
+    private static final int NONE = Integer.MAX_VALUE;
+
+    /** The epoch each mouse button's last press began in, and the buttons down. */
+    private static final Map<MouseButton, Integer> mouseIn = new java.util.EnumMap<>(MouseButton.class);
+    private static final java.util.Set<MouseButton> mouseDown = java.util.EnumSet.noneOf(MouseButton.class);
+
+    /** The epoch each key down began in: its first press; its repeats are the same gesture. */
+    private static final Map<javafx.scene.input.KeyCode, Integer> keyIn = new java.util.EnumMap<>(javafx.scene.input.KeyCode.class);
+
+    /** The epoch a popup or a dialog on show was opened in. */
+    private static final Map<javafx.stage.Window, Integer> shownIn = new java.util.WeakHashMap<>();
+
+    /** The epoch a box took the focus in, and the epoch its digits were begun in: the older of each typed change since a draw set it. */
+    private static final Map<TextInputControl, Integer> focusIn = new java.util.WeakHashMap<>(), typedIn = new java.util.WeakHashMap<>();
+
+    /** The gestures of the events being delivered, innermost last, the outermost event; and the one a deferred step carries. */
+    private static int[] delivering = new int[8];
+    private static int depth;
+    private static javafx.event.Event outermost;
+    private static int carrying = NONE;
+
+    /** True while a draw sets a box (text()): its digits are the draw's, in today's money. */
+    private static boolean drawingBox;
+
+    /** What the watch saw: inputs that moved the city's money with no money-moving call passing the gate. */
+    private static final List<String> ungated = new ArrayList<>();
+
+    /**
+     * `deliver`, the window `w` handing `e` to its nodes, with the epoch of the gesture `e` belongs to on hand (gesture()). InputFence's
+     * dispatcher calls it round everything, what it holds back too, so no press, release or key is missed.
+     */
+    static javafx.event.Event during(javafx.event.Event e, javafx.stage.Window w, java.util.function.Supplier<javafx.event.Event> deliver) {
+        int g = began(e, w);
+        if (!(e instanceof javafx.scene.input.InputEvent)) g = Math.min(g, depth > 0 ? delivering[depth - 1] : carrying);   // an action fired by an input is its
+        if (depth == delivering.length) delivering = java.util.Arrays.copyOf(delivering, depth * 2);
+        if (depth == 0) outermost = e;
+        delivering[depth++] = g;
+        UserInterface ui = window.get();
+        ham.citybuildersim.Game game = ui == null ? null : ui.game;
+        boolean watched = depth == 1 && game != null && acts(e);
+        double[] before = watched ? game.moneyPrint() : null;
+        long gates = watched ? game.gatesPassed() : 0;
+        int month = watched ? game.getMonth() : 0, epoch = watched ? game.moneyEpoch() : 0;
+        try {
+            return deliver.get();
+        } finally {
+            if (--depth == 0) outermost = null;
+            ended(e);
+            if (watched && ui.game == game && game.getMonth() == month && game.moneyEpoch() == epoch && game.gatesPassed() == gates
+                    && !java.util.Arrays.equals(before, game.moneyPrint()))
+                ungated.add(e.getEventType() + " on " + e.getTarget());
+        }
+    }
+
+    /** An event that can act: a press, a release, a click, a key, an action. */
+    private static boolean acts(javafx.event.Event e) {
+        javafx.event.EventType<?> t = e.getEventType();
+        return e instanceof javafx.event.ActionEvent || e instanceof javafx.scene.input.KeyEvent
+                || t == MouseEvent.MOUSE_PRESSED || t == MouseEvent.MOUSE_RELEASED || t == MouseEvent.MOUSE_CLICKED;
+    }
+
+    /** The epoch the gesture `e` belongs to began in, its beginning taken here; NONE for an event no gesture made. */
+    private static int began(javafx.event.Event e, javafx.stage.Window w) {
+        int now = epoch();
+        if (e.getEventType() == javafx.stage.WindowEvent.WINDOW_SHOWN && owned(w))
+            shownIn.put(w, Math.min(now, Math.min(depth > 0 ? delivering[depth - 1] : NONE, carrying)));
+        if (e.getEventType() == javafx.stage.WindowEvent.WINDOW_HIDDEN) shownIn.remove(w);
+        if (w.getScene() != null) watchBoxes(w.getScene());
+        int g = shownIn.getOrDefault(w, NONE);
+        if (e instanceof MouseEvent m) {
+            MouseButton b = m.getButton();
+            if (m.getEventType() == MouseEvent.MOUSE_PRESSED && b != MouseButton.NONE) {
+                mouseIn.put(b, now);
+                mouseDown.add(b);
+            }
+            boolean ending = m.getEventType() == MouseEvent.MOUSE_RELEASED || m.getEventType() == MouseEvent.MOUSE_CLICKED;
+            for (MouseButton d : mouseDown) g = Math.min(g, mouseIn.get(d));
+            if (ending && mouseIn.containsKey(b)) g = Math.min(g, mouseIn.get(b));
+        } else if (e instanceof javafx.scene.input.KeyEvent k) {
+            if (k.getEventType() == javafx.scene.input.KeyEvent.KEY_PRESSED) keyIn.putIfAbsent(k.getCode(), now);
+            if (k.getEventType() == javafx.scene.input.KeyEvent.KEY_TYPED) g = Math.min(g, keysDown());
+            else g = Math.min(g, keyIn.getOrDefault(k.getCode(), NONE));
+            if (k.getTarget() instanceof TextInputControl t) g = Math.min(g, focusIn.getOrDefault(t, NONE));
+        } else if (e instanceof javafx.scene.input.InputEvent) {   // a menu asked for, a scroll, a drop, a typed composition: what is down
+            for (MouseButton d : mouseDown) g = Math.min(g, mouseIn.get(d));
+            g = Math.min(g, keysDown());
+            if (e instanceof javafx.scene.input.InputMethodEvent && e.getTarget() instanceof TextInputControl t) g = Math.min(g, focusIn.getOrDefault(t, NONE));
+        }
+        return g;
+    }
+
+    /** The oldest key down but the modifiers: a Shift held is no part of what is typed. */
+    private static int keysDown() {
+        int g = NONE;
+        for (Map.Entry<javafx.scene.input.KeyCode, Integer> k : keyIn.entrySet()) if (!k.getKey().isModifierKey()) g = Math.min(g, k.getValue());
+        return g;
+    }
+
+    /** A gesture over as its event is delivered: a button's release, a key's; a move with no button down ends any press whose release was lost. */
+    private static void ended(javafx.event.Event e) {
+        if (e.getEventType() == MouseEvent.MOUSE_RELEASED) mouseDown.remove(((MouseEvent) e).getButton());
+        else if (e.getEventType() == MouseEvent.MOUSE_MOVED) mouseDown.clear();
+        else if (e.getEventType() == javafx.scene.input.KeyEvent.KEY_RELEASED) keyIn.remove(((javafx.scene.input.KeyEvent) e).getCode());
+    }
+
+    /** A popup or a dialog: a window with an owner. The stage itself opens no gesture. */
+    private static boolean owned(javafx.stage.Window w) {
+        return w instanceof javafx.stage.PopupWindow || w instanceof javafx.stage.Stage s && s.getOwner() != null;
+    }
+
+    /** A scene's focus watched, once: a box taking it begins a gesture, and its digits are watched for what types them. */
+    private static void watchBoxes(Scene s) {
+        if (s.getProperties().putIfAbsent(BOXES_WATCHED, Boolean.TRUE) != null) return;
+        s.focusOwnerProperty().addListener((o, was, is) -> { if (is instanceof TextInputControl t) focusIn.put(watchTyping(t), gesture()); });
+    }
+
+    private static final String BOXES_WATCHED = "kept.boxesWatched", TYPING_WATCHED = "kept.typingWatched";
+
+    /** A box's digits watched, once: a draw's set them in today's money; what is typed keeps the oldest epoch of what is left of them. */
+    private static TextInputControl watchTyping(TextInputControl t) {
+        if (t.getProperties().putIfAbsent(TYPING_WATCHED, Boolean.TRUE) != null) return t;
+        t.textProperty().addListener((o, was, is) -> {
+            if (drawingBox || depth == 0 && carrying == NONE || !t.isFocused()) {
+                typedIn.put(t, epoch());
+                return;
+            }
+            int from = was == null || was.isEmpty() ? NONE : typedIn.getOrDefault(t, NONE);
+            typedIn.put(t, Math.min(from, Math.min(gesture(), focusIn.getOrDefault(t, NONE))));
+        });
+        return t;
+    }
+
+    /** The epoch of the gesture whose event is being delivered, or that a deferred step carries; today's outside any. */
+    public static int gesture() {
+        int g = Math.min(depth > 0 ? delivering[depth - 1] : NONE, carrying);
+        return g == NONE ? epoch() : g;
+    }
+
+    /** `r` as a step deferred from the gesture now (a runLater, a timer's): it runs in that gesture's epoch, whenever it runs. */
+    public static Runnable carried(Runnable r) {
+        int g = gesture();
+        return () -> {
+            int was = carrying;
+            carrying = g;
+            try {
+                r.run();
+            } finally {
+                carrying = was;
+            }
+        };
+    }
+
+    /** A sum read off box `t`: a draft in the epoch its digits were begun in, or the gesture's where that is older. */
+    public static ham.citybuildersim.MoneyDraft drafted(TextInputControl t, double amount) {
+        return new ham.citybuildersim.MoneyDraft(amount, typedIn(t));
+    }
+
+    /** The epoch the digits in box `t` were begun in, or the gesture's where that is older. */
+    public static int typedIn(TextInputControl t) { return Math.min(gesture(), typedIn.getOrDefault(t, NONE)); }
+
+    /** A sum worked out in a gesture: a draft in its epoch. */
+    public static ham.citybuildersim.MoneyDraft draft(double amount) { return new ham.citybuildersim.MoneyDraft(amount, gesture()); }
+
+    /** What the watch has seen since it was last read (inputs that moved the money ungated), and cleared. */
+    public static List<String> ungated() {
+        List<String> seen = new ArrayList<>(ungated);
+        ungated.clear();
+        return seen;
+    }
+
+    /**
+     * Whether input was in flight as a reform landed (the gesture being delivered aside: the reform's own press): a button or a key down,
+     * a menu open. The menus are closed: what they offered was of the old money.
+     */
+    private static boolean gesturesInFlight() {
+        MouseButton own = outermost instanceof MouseEvent m ? m.getButton() : null;
+        javafx.scene.input.KeyCode ownKey = outermost instanceof javafx.scene.input.KeyEvent k ? k.getCode() : null;
+        boolean any = false;
+        for (MouseButton b : mouseDown) any |= b != own;
+        for (javafx.scene.input.KeyCode k : keyIn.keySet()) any |= k != ownKey && !k.isModifierKey();
+        for (javafx.stage.Window w : new ArrayList<>(shownIn.keySet())) {
+            if (w instanceof javafx.stage.PopupWindow p && !(p instanceof Tooltip) && p.isShowing()) {
+                p.hide();
+                any = true;
+            }
+        }
+        return any;
+    }
 
     /* ----- THE PLACE: a kept page holds the words in view across its draw (UX2, F3, 2026-11-29) ----- */
 

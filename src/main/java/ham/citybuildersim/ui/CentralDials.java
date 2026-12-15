@@ -355,8 +355,10 @@ final class CentralDials {
                     () -> {
                         if (g.reformCurrency(factor, Kept.pressedIn(drawn))) {
                             GameLog.note(String.format("Currency reform: one new %s for %,.0f old ones.", g.getCurrency().name(), factor));
+                        } else {
+                            policy.dropProposal();   // refused: nothing moved, and the proposal goes
                         }
-                        policy.dropProposal();
+                        // Issued, the window counts what else was staged (a rate) as it drops it, so the one line says so (REV-CUR1 delta 7, 11).
                         ui.redraw();
                     });
             go.setMaxWidth(420);

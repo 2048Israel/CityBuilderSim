@@ -2833,7 +2833,7 @@ final class LandScreen {
                     new Pieces.Press(Pieces.Look.GO, buy, "issues it abroad, then buys from the vault"),
                     () -> {
                         if (!game.current(gapSum.pressedIn(Kept.press()))) return;   // and its press (REV-CUR1 delta 5)
-                        game.handleForeignForCash("Term", gapUsd, Game.BUILD_BOND_YEARS,
+                        game.handleForeignForCash(Kept.press(), "Term", gapUsd, Game.BUILD_BOND_YEARS,
                                 ham.citybuildersim.BondMarket.issueLot(game, "Term", "USD"), true);
                         buyOnTheLoan(ids, "dollar bond");
                     }, v -> usd(mr().shownUsd(v)), null, 0));
@@ -2845,7 +2845,7 @@ final class LandScreen {
                     new Pieces.Press(Pieces.Look.GO, buy, "issues it abroad, then buys from the vault"),
                     () -> {
                         if (!game.current(gapSum.pressedIn(Kept.press()))) return;   // and its press (REV-CUR1 delta 5)
-                        game.handleForeignForCash("Note", gapUsd, Game.BUILD_NOTE_MONTHS,
+                        game.handleForeignForCash(Kept.press(), "Note", gapUsd, Game.BUILD_NOTE_MONTHS,
                                 ham.citybuildersim.BondMarket.issueLot(game, "Note", "USD"), true);
                         buyOnTheLoan(ids, "dollar note");
                     }, v -> usd(mr().shownUsd(v)), null, 0));
@@ -3110,7 +3110,7 @@ final class LandScreen {
     private int buyTheLand(List<Integer> ids) {
         rememberBeforeBuying();
         MapView view = madeMap();
-        return view == null ? ui.game.buyLandParcels(ids) : view.buyParcels(ids);
+        return view == null ? ui.game.buyLandParcels(Kept.gesture(), ids) : view.buyParcels(ids);   // its gesture's money (Game.Gated)
     }
 
     /** The drawing of buyOnTheLoan() (UX16): the office when every plot was bought, the red card for what was not. */

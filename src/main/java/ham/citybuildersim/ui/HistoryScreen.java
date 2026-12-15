@@ -154,6 +154,9 @@ final class HistoryScreen implements TimeChart.Source {
      */
     private final java.util.Map<String, Double> shownBefore = new java.util.HashMap<>();
 
+    /** The units the figures in shownBefore were shown in (Kept.units()): a reform since, and they are the old money's, counted up from never (REV-CUR1 delta 7, 12). */
+    private int shownBeforeUnits = -1;
+
     /** The game month this page was last drawn at; -1 before its first draw. */
     private int drawnMonth = -1;
 
@@ -2487,6 +2490,10 @@ final class HistoryScreen implements TimeChart.Source {
                 return b;
             });
             card.getChildren().add(bar);
+            if (shownBeforeUnits != Kept.units()) {
+                shownBefore.clear();
+                shownBeforeUnits = Kept.units();
+            }
             if (fresh && shownBefore.containsKey(was)) {
                 double before = shownBefore.get(was);
                 SectorScreen.countUp(latest, before, r.last(), v -> shown(t.unit(), v));

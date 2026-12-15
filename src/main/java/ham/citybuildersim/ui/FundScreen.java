@@ -178,6 +178,9 @@ final class FundScreen {
     private String drawnPage;
     private int drawnMonth = -1;
     private double shownWorth = Double.NaN;
+
+    /** The units shownWorth was shown in (Kept.units()): a reform since, and it is a figure of the old money, counted up from never (REV-CUR1 delta 7, 12). */
+    private int shownWorthUnits = -1;
     private boolean landed;
 
     /** The words HOLDINGS' own box was asked for (UX11). */
@@ -1150,12 +1153,13 @@ final class FundScreen {
                     Label value = figure(w.value(), 28, Palette.TEXT_HEAD);
                     // The count-up only on the first draw of a month and at a speed a figure can follow (draw()); a count still running from the
                     // last month's is stopped at any other draw, or it would write that month's figure over this one's.
-                    if (landed && Double.isFinite(shownWorth)) SectorScreen.countUp(value, shownWorth, g.fundValue(), v -> d(g, v));
+                    if (landed && Double.isFinite(shownWorth) && shownWorthUnits == Kept.units()) SectorScreen.countUp(value, shownWorth, g.fundValue(), v -> d(g, v));
                     else SectorScreen.stopCounting(value);
                     return value;
                 }));
             }
             shownWorth = g.fundValue();
+            shownWorthUnits = Kept.units();
             if (!bare) said.add(ret);
             if (w.recorded() != null) said.add(Kept.scope("recorded", () -> muted(w.recorded())));
             Node walked = walk == null || bare ? null : Kept.scope("walk", () -> walkLines(g, walk));
@@ -2582,12 +2586,12 @@ final class FundScreen {
         double limit = t.limit();
         int c = FundView.companyOf(key);
         if (c >= 0) {
-            if (buy) g.fundBuyShares(c, money, limit);
-            else g.fundSellShares(c, t.quote().units(), limit);
+            if (buy) g.fundBuyShares(sum.epoch(), c, money, limit);   // the limit is in the ticket's money too (REV-CUR1 delta 7, 8)
+            else g.fundSellShares(sum.epoch(), c, t.quote().units(), limit);
         } else {
             int id = FundView.bondIdOf(key);
-            if (buy) g.fundBuyBond(id, money, limit);
-            else g.fundSellBond(id, t.quote().units(), limit);
+            if (buy) g.fundBuyBond(sum.epoch(), id, money, limit);
+            else g.fundSellBond(sum.epoch(), id, t.quote().units(), limit);
         }
     }
 

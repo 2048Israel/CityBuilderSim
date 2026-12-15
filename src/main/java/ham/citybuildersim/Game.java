@@ -25278,11 +25278,20 @@ public class Game {
      */
     public boolean inMoneyOf(int epoch, Runnable action) {
         if (epoch != moneyEpoch) {
-            inbox.moneyRefused(month);
+            gatesRefused++;
+            refused();
             return false;
         }
+        gatesPassed++;
         action.run();
         return true;
+    }
+
+    /** Whether a gesture begun in `epoch` is of today's money; where not, the inbox's one line. A check, no money moved: it passes no gate. */
+    public boolean inToday(int epoch) {
+        if (epoch == moneyEpoch) return true;
+        refused();
+        return false;
     }
 
     /** A sum worked out now, in today's money (MoneyDraft): typed into a box on show, or read off the model as it is set. */
@@ -25296,21 +25305,38 @@ public class Game {
         for (MoneyDraft s : sums) {
             // Nothing is nothing in every money.
             if (s != null && s.amount() != 0 && s.epoch() != moneyEpoch) {
-                inbox.moneyRefused(month);
+                gatesRefused++;
+                refused();
                 return false;
             }
         }
+        gatesPassed++;
         return true;
     }
 
     /** A money-moving call refused for a sum that is not the one its ask was quoted with (REV-CUR1 delta 5): the inbox says to enter it again. */
-    public void moneyRefused() { inbox.moneyRefused(month); }
+    public void moneyRefused() { refused(); }
+
+    /** The reform the inbox last told of: one line for each reform, however many presses it refuses, early or late (REV-CUR1 delta 7, 10). */
+    private int toldOfEpoch = -1;
+
+    /** Every refusal or reset under a reform, told or not: what a harness reads to see one path refused when the line already stands. */
+    private long refusals;
+    public long refusals() { return refusals; }
+
+    /** The inbox's one line for this reform, once. */
+    private void refused() {
+        refusals++;
+        if (toldOfEpoch == moneyEpoch) return;
+        toldOfEpoch = moneyEpoch;
+        inbox.moneyRefused(month);
+    }
 
     /**
      * reformCurrency() for a preview drawn in the money's `epoch` (REV-CUR1 delta 5, 3): a reform since, the automatic one included,
      * refuses it with the inbox's line, its factor being of a money that has gone. True if the reform happened.
      */
-    public boolean reformCurrency(double factor, int epoch) {
+    @Gated public boolean reformCurrency(double factor, int epoch) {
         boolean[] done = {false};
         return inMoneyOf(epoch, () -> done[0] = reformCurrency(factor)) && done[0];
     }
@@ -25319,13 +25345,13 @@ public class Game {
        a screen makes reads only today's figures; a press taken before a reform is refused here, whatever the page missed ----- */
 
     /** acceptPreferredOffer() for a press taken in the money's `epoch`: refused, with the inbox's line, when a reform has moved it since. */
-    public boolean acceptPreferredOffer(int epoch) {
+    @Gated public boolean acceptPreferredOffer(int epoch) {
         boolean[] bought = {false};
         return inMoneyOf(epoch, () -> bought[0] = acceptPreferredOffer()) && bought[0];
     }
 
     /** The offer's shortfall raised on the build bond (`bond`) or the build bill and the offer accepted, for a press taken in `epoch`. True if it ran: the press was of today's money (what the market took, the page shows). */
-    public boolean fundPreferredOffer(int epoch, boolean bond) {
+    @Gated public boolean fundPreferredOffer(int epoch, boolean bond) {
         return inMoneyOf(epoch, () -> {
             if (bond) handleLongBondForCash(preferredOfferShortBy(), BUILD_BOND_YEARS, issueLot("Term"));
             else handleTBillLogic(preferredOfferShortBy(), BUILD_NOTE_MONTHS, issueLot("Note"));
@@ -25334,14 +25360,14 @@ public class Game {
     }
 
     /** onTheOverdraft() for a press taken in `epoch`: `refused`, nothing ordered, when a reform has moved the money since. */
-    public <T> T onTheOverdraft(int epoch, double invoice, java.util.function.Supplier<T> order, T refused) {
+    @Gated public <T> T onTheOverdraft(int epoch, double invoice, java.util.function.Supplier<T> order, T refused) {
         java.util.List<T> got = new java.util.ArrayList<>(java.util.Collections.singletonList(refused));
         inMoneyOf(epoch, () -> got.set(0, onTheOverdraft(invoice, order)));
         return got.get(0);
     }
 
     /** callLine() for a press taken in `epoch`: nothing paid when a reform has moved the money since. */
-    public double callLine(Debt debt, int epoch) {
+    @Gated public double callLine(Debt debt, int epoch) {
         double[] paid = {0};
         inMoneyOf(epoch, () -> paid[0] = callLine(debt));
         return paid[0];
@@ -25350,10 +25376,10 @@ public class Game {
     /* ----- the screens' money-moving calls, each sum as a draft (REV-CUR1 delta 4): the gate is here, whatever page or path presses ----- */
 
     /** fundPayIn() for a drafted sum, or nothing when it is of another money. */
-    public double fundPayIn(MoneyDraft sum) { return current(sum) ? fundPayIn(sum.amount()) : 0; }
+    @Gated public double fundPayIn(MoneyDraft sum) { return current(sum) ? fundPayIn(sum.amount()) : 0; }
 
     /** fundDrawOut() for a drafted sum, or nothing when it is of another money. */
-    public double fundDrawOut(MoneyDraft sum) { return current(sum) ? fundDrawOut(sum.amount()) : 0; }
+    @Gated public double fundDrawOut(MoneyDraft sum) { return current(sum) ? fundDrawOut(sum.amount()) : 0; }
 
     /** fundBuyShares() for a drafted sum. True if the order went in. */
     public boolean fundBuyShares(int company, MoneyDraft money, double limit) {
@@ -25370,21 +25396,136 @@ public class Game {
     }
 
     /** fundBuyPackages() for a drafted sum. True if the order went in. */
-    public boolean fundBuyPackages(LoanPackage.Kind kind, MoneyDraft money) {
+    @Gated public boolean fundBuyPackages(LoanPackage.Kind kind, MoneyDraft money) {
         if (!current(money)) return false;
         fundBuyPackages(kind, money.amount());
         return true;
     }
 
     /** buyForeignCurrency() for a drafted local sum, or nothing when it is of another money. */
-    public double buyForeignCurrency(MoneyDraft amount, String code) { return current(amount) ? buyForeignCurrency(amount.amount(), code) : 0; }
+    @Gated public double buyForeignCurrency(MoneyDraft amount, String code) { return current(amount) ? buyForeignCurrency(amount.amount(), code) : 0; }
 
     /** sellForeignCurrency() for a drafted sum, or nothing when it is of another money. */
-    public double sellForeignCurrency(MoneyDraft amount, String code) { return current(amount) ? sellForeignCurrency(amount.amount(), code) : 0; }
+    @Gated public double sellForeignCurrency(MoneyDraft amount, String code) { return current(amount) ? sellForeignCurrency(amount.amount(), code) : 0; }
 
     /** buyBack() for a drafted face: nothing taken when it is of another money. */
-    public Buyback.Result buyBack(Debt debt, MoneyDraft face, double maxPer100) {
+    @Gated public Buyback.Result buyBack(Debt debt, MoneyDraft face, double maxPer100) {
         return current(face) ? buyBack(debt, face.amount(), maxPer100) : Buyback.Result.none(face.amount());
+    }
+
+    /* ----- every money-moving call a screen makes, in the money of its gesture (REV-CUR1 delta 7, 2026-12-15) -----
+       Seven rounds guarded the screens' input path by path, and each found one more. The model's gate is the guarantee now: a screen
+       hands each money-moving call the epoch its gesture began in (Kept.gesture(): a button down, a key down, a menu opened, a box
+       focused), and a call begun before a reform is refused here with the inbox's one line, whatever path the screen missed. Each such
+       call is marked Gated; MoneyReformCheck finds that the screens call none of their bare forms, and the window's watch (Kept, THE
+       GESTURE) that no input moves the city's money without passing the gate. */
+
+    /** A money-moving call in the money of its gesture: it takes the epoch first, and refuses one a reform has gone from. */
+    @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME)
+    @java.lang.annotation.Target(java.lang.annotation.ElementType.METHOD)
+    public @interface Gated {}
+
+    /** What a page shows beside a call the gate refused; the inbox's line says why. */
+    public static final String REFORMED_SINCE = "Not done: the money was reformed";
+
+    /** How many money-moving calls have passed the gate: the window's watch reads it round each input. */
+    private long gatesPassed;
+
+    /** How many money-moving calls have passed the gate. */
+    public long gatesPassed() { return gatesPassed; }
+
+    /** How many the gate has refused, a reform having moved the money since their gesture: MoneyReformCheck reads it, call by call. */
+    private long gatesRefused;
+
+    /** How many money-moving calls the gate has refused. */
+    public long gatesRefused() { return gatesRefused; }
+
+    /** The city's money as the window's watch reads it round an input: its cash, its vault, what it owes, its stake in the bank and its fund. */
+    public double[] moneyPrint() {
+        return new double[] {cash, foreign.getReserves(), debtManager.getAllPrincipal(), equity.cityShare(Equity.BANK), fundValue()};
+    }
+
+    /** `call` for a gesture begun in the money's `epoch`; `refused`, nothing done and the inbox's line, when a reform has moved it since. */
+    private <T> T gated(int epoch, java.util.function.Supplier<T> call, T refused) {
+        if (epoch != moneyEpoch) {
+            gatesRefused++;
+            refused();
+            return refused;
+        }
+        gatesPassed++;
+        return call.get();
+    }
+
+    /** buyLandParcels() for a gesture begun in `epoch`: none bought when a reform has moved the money since. */
+    @Gated public int buyLandParcels(int epoch, java.util.List<Integer> ids) { return gated(epoch, () -> buyLandParcels(ids), 0); }
+
+    /** handleForeignForCash() for a gesture begun in `epoch`. */
+    @Gated public String handleForeignForCash(int epoch, String type, double cashNeededUsd, int duration, double rounding, boolean holdAsReserves) {
+        return gated(epoch, () -> handleForeignForCash(type, cashNeededUsd, duration, rounding, holdAsReserves), REFORMED_SINCE);
+    }
+
+    /** handleForeignForCash() in any of the eight moneys, for a gesture begun in `epoch`. */
+    @Gated public String handleForeignForCash(int epoch, String type, String money, double cashNeeded, int duration, double rounding, boolean holdAsReserves) {
+        return gated(epoch, () -> handleForeignForCash(type, money, cashNeeded, duration, rounding, holdAsReserves), REFORMED_SINCE);
+    }
+
+    /** paveRoads() for a gesture begun in `epoch`. */
+    @Gated public boolean paveRoads(int epoch, long n) { return gated(epoch, () -> paveRoads(n), false); }
+
+    /** buildStack() for a gesture begun in `epoch`: FAILED, nothing built, when a reform has moved the money since. */
+    @Gated public BuildResult buildStack(int epoch, BuildingsTemplate template, long quantity, boolean noConstruction) {
+        return gated(epoch, () -> buildStack(template, quantity, noConstruction), BuildResult.FAILED);
+    }
+
+    /** resolveBank() for a gesture begun in `epoch`: nothing paid when a reform has moved the money since. */
+    @Gated public double resolveBank(int epoch) { return gated(epoch, this::resolveBank, 0.0); }
+
+    /** defaultOnForeignDebt() for a gesture begun in `epoch`. */
+    @Gated public double defaultOnForeignDebt(int epoch, String because) { return gated(epoch, () -> defaultOnForeignDebt(because), 0.0); }
+
+    /** fitForCity() for a gesture begun in `epoch`: the refusal's words when a reform has moved the money since. */
+    @Gated public String fitForCity(int epoch, BuildingsTemplate t, String pieceId) { return gated(epoch, () -> fitForCity(t, pieceId), REFORMED_SINCE); }
+
+    /** handSiteAbroad() for a gesture begun in `epoch`. */
+    @Gated public String handSiteAbroad(int epoch, String key) { return gated(epoch, () -> handSiteAbroad(key), REFORMED_SINCE); }
+
+    /** demolish() for a gesture begun in `epoch`; refused, the hand's refusal says why. */
+    @Gated public boolean demolish(int epoch, BuildingsTemplate t, long n) { return handGated(epoch, () -> demolish(t, n)); }
+
+    /** buyOutAndDemolish() for a gesture begun in `epoch`. */
+    @Gated public boolean buyOutAndDemolish(int epoch, BuildingsTemplate t, long n) { return handGated(epoch, () -> buyOutAndDemolish(t, n)); }
+
+    /** restartShell() for a gesture begun in `epoch`. */
+    @Gated public boolean restartShell(int epoch, int templateId) { return handGated(epoch, () -> restartShell(templateId)); }
+
+    /** demolishShell() for a gesture begun in `epoch`. */
+    @Gated public boolean demolishShell(int epoch, int templateId) { return handGated(epoch, () -> demolishShell(templateId)); }
+
+    /** A hand on the city's buildings, gated: refused, getLastHandRefusal() gives the page its words. */
+    private boolean handGated(int epoch, java.util.function.Supplier<Boolean> call) {
+        boolean done = gated(epoch, call, null) instanceof Boolean b && b;
+        if (epoch != moneyEpoch) lastHandRefusal = REFORMED_SINCE;
+        return done;
+    }
+
+    /** fundBuyShares() for a gesture begun in `epoch`, the sum drafted and the limit a price in it. True if the order went in. */
+    @Gated public boolean fundBuyShares(int epoch, int company, MoneyDraft money, double limit) {
+        return gated(epoch, () -> fundBuyShares(company, money, limit), false);
+    }
+
+    /** fundBuyBond() for a gesture begun in `epoch`. True if the order went in. */
+    @Gated public boolean fundBuyBond(int epoch, int bondId, MoneyDraft money, double limit) {
+        return gated(epoch, () -> fundBuyBond(bondId, money, limit), false);
+    }
+
+    /** fundSellShares() for a gesture begun in `epoch`, its limit a price in that money. True if the order went in. */
+    @Gated public boolean fundSellShares(int epoch, int company, double shares, double limit) {
+        return gated(epoch, () -> { fundSellShares(company, shares, limit); return true; }, false);
+    }
+
+    /** fundSellBond() for a gesture begun in `epoch`. True if the order went in. */
+    @Gated public boolean fundSellBond(int epoch, int bondId, double face, double limit) {
+        return gated(epoch, () -> { fundSellBond(bondId, face, limit); return true; }, false);
     }
 
     /** Whether the reform button should be showing. */

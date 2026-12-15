@@ -1595,7 +1595,7 @@ public class UserInterface extends Application {
         FinancesScreen f = financesScreen;
         boolean typed = f.borrowAsk.amount() != 0 || f.askTyped != null && !f.askTyped.isBlank() || f.fundAsk.amount() != 0 || !f.closeFace.text().isBlank()
                 || !f.closeMaxText.isBlank() || f.fundScreen.amount.amount() != 0 || f.fundScreen.loansAmount.amount() != 0 || tradeScreen.tradeExchange.amount() != 0
-                || !policyScreen.policyStaged.isEmpty();   // Policy's proposal, its review in the tray, goes with them
+                || policyScreen.policyStaged.keySet().stream().anyMatch(k -> !"reform".equals(k));   // Policy's proposal, its review in the tray, goes with them: the reform's own factor aside
         financesScreen.borrowAsk = ham.citybuildersim.MoneyDraft.NONE;
         financesScreen.askTyped = null;
         financesScreen.askRefused = null;

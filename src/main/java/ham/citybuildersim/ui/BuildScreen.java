@@ -612,7 +612,7 @@ public final class BuildScreen {
             ui.landScreen.showLandFunding(ids);
             return;
         }
-        ui.game.buyLandParcels(ids);
+        ui.game.buyLandParcels(Kept.gesture(), ids);   // in the money of its gesture (REV-CUR1 delta 7, Game.Gated)
         after.run();
     }
 
@@ -857,7 +857,7 @@ public final class BuildScreen {
         steps.setAlignment(Pos.CENTER_LEFT);
         pave.onPress(() -> {
             if (paveQty <= 0) { paveQty = 1; reprice.run(); return; }
-            if (ui.game.paveRoads(paveQty)) {
+            if (ui.game.paveRoads(Kept.gesture(), paveQty)) {
                 paveQty = 0;
                 handleAllBuildingMenus(page, types);
             } else {
@@ -2279,7 +2279,7 @@ public final class BuildScreen {
     /** A suggestion's Build: placed, or paved. */
     private void placeSuggestion(BuildAdvice.Suggestion s) {
         if (!s.paving()) placeOrder(s.template(), s.count(), BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class));
-        else if (ui.game.paveRoads(s.count())) showOverview();
+        else if (ui.game.paveRoads(Kept.gesture(), s.count())) showOverview();
     }
 
     /** The one line: whose job the city's works are. */
@@ -6300,7 +6300,7 @@ public final class BuildScreen {
             long n = e.getValue();
             // The quote it will be charged on, for the receipt's sales tax (see noteReceipt).
             Game.BuildQuote quote = ui.game.quoteBuild(t, n);
-            Game.BuildResult result = ui.game.buildStack(t, n, false);
+            Game.BuildResult result = ui.game.buildStack(Kept.gesture(), t, n, false);   // its gesture's money (Game.Gated)
             if (result != Game.BuildResult.SUCCESS) return new Placed(built, left, result);
             noteReceipt(quote);
             if (from.cards()) orderQty.remove(t.getName());

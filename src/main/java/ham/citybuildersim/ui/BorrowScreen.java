@@ -211,13 +211,19 @@ final class BorrowScreen {
 
     private boolean onTicket() { return ui.frame != null && ui.frame.ticket.showing(); }
 
+    /** The box the ask is typed into, as last drawn. */
+    private TextField askBox;
+
+    /** A sum typed into the ask's box, in the money its digits were begun in (Kept.drafted(): REV-CUR1 delta 7). */
+    private MoneyDraft askDraft(double amount) { return askBox == null ? ui.game.draft(amount) : Kept.drafted(askBox, amount); }
+
     /** The amount set by a step, a preset or clear. */
     void setAmount(MoneyDraft amount) { take(ask().with(amount.amount()), amount.epoch()); }
 
     /** What a step starts from: what is typed and not yet set, when it reads as an amount, else the ask. */
     MoneyDraft base() {
         double typed = fin.askTyped == null ? Double.NaN : typedAmount(FinancesScreen.askFromWords(fin.askTyped));
-        return Double.isNaN(typed) ? fin.borrowAsk : ui.game.draft(typed);
+        return Double.isNaN(typed) ? fin.borrowAsk : askDraft(typed);
     }
 
     /** The amount scaled, or moved by a step of its own size. */
@@ -547,6 +553,7 @@ final class BorrowScreen {
         String text = fin.askTyped != null ? fin.askTyped : amountText(today(ask, ask.amount()));
         TextField field = Kept.of(TextField.class, TextField::new);
         Kept.text(field, text);
+        askBox = field;
         field.setPromptText("type an amount");
         field.setMinWidth(60);
         field.setPrefWidth(small ? 120 : 160);
@@ -630,7 +637,7 @@ final class BorrowScreen {
             fin.askTypedOver = fin.borrowAsk.amount();
             return changed;
         }
-        fin.borrowAsk = ui.game.draft(amount);   // typed into a box on show: today's money
+        fin.borrowAsk = askDraft(amount);   // typed into the box: in the money its digits were begun in
         unsay();
         return true;
     }

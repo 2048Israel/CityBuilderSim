@@ -5934,7 +5934,7 @@ final class BankScreen {
                 + " -fx-padding: 8 18 8 18;" : "");
         Kept.give(rescue.onActionProperty(), e -> {
             if (!ui.game.canResolveBank()) return;
-            ui.game.resolveBank();
+            ui.game.resolveBank(Kept.gesture());   // in the money of its gesture (REV-CUR1 delta 7, Game.Gated)
             ui.innerScrollAt.remove("showBankMenu:body");
             showBankMenu();
         });
