@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — HHS2, Food help and net worth in Household money — 2026-12-15, ready, see docs/queue/HHS2-notes.md
 People > Household money counts each household’s paid food voucher in
