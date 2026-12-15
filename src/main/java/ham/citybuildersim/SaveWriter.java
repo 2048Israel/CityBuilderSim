@@ -168,7 +168,9 @@ public final class SaveWriter {
                             return files.withCoverage(ready == null ? null : coverage, () -> files.withNativeBackups(slot, toWrite, () -> {
                                 GameFiles.Result result = data.saveGame(files, slot, stageForChecks, publication);
                                 if (result.ok) ticket.session().cityPublished(ticket, data, publication);
-                                if (!result.ok && !publication.wasSwapped()) return result;
+                                // Refused input/protection never advances H. An ordinary city IO failure
+                                // still attempts its history, preserving the established partial-save law.
+                                if (!result.ok && result.unchanged) return result;
                                 stage("afterCity");
 
                                 if (map != null && result.ok) {

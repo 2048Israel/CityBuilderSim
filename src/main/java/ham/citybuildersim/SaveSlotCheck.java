@@ -582,12 +582,14 @@ public class SaveSlotCheck {
         var refused = new java.util.concurrent.CompletableFuture<GameFiles.Result>();
         var refusedCalls = new java.util.concurrent.atomic.AtomicInteger();
         var bodies = new java.util.concurrent.atomic.AtomicInteger();
-        writer.submit(new SaveWriter.Task() {
-            @Override public Path target() { throw new IllegalStateException("target-sentinel"); }
-            @Override public GameFiles.Result write() { bodies.incrementAndGet(); return GameFiles.Result.succeeded(target); }
-        }, result -> { refusedCalls.incrementAndGet(); refused.complete(result); });
+        quietly(() -> {
+            writer.submit(new SaveWriter.Task() {
+                @Override public Path target() { throw new IllegalStateException("target-sentinel"); }
+                @Override public GameFiles.Result write() { bodies.incrementAndGet(); return GameFiles.Result.succeeded(target); }
+            }, result -> { refusedCalls.incrementAndGet(); refused.complete(result); });
+            writer.awaitIdle();
+        });
         GameFiles.Result refusal = landed("target getter refusal", refused);
-        writer.awaitIdle();
         assertTrue("a throwing target reports once immediately with no body, queue write or invented file",
                 refusedCalls.get() == 1 && bodies.get() == 0 && writer.writes() == 0 && refusal != null
                         && !refusal.ok && refusal.unchanged && refusal.file == null && refusal.historyError == null
@@ -596,27 +598,31 @@ public class SaveSlotCheck {
         var failed = new java.util.concurrent.CompletableFuture<GameFiles.Result>();
         var targetCalls = new java.util.concurrent.atomic.AtomicInteger();
         var failedCalls = new java.util.concurrent.atomic.AtomicInteger();
-        writer.submit(new SaveWriter.Task() {
-            @Override public Path target() {
-                if (targetCalls.incrementAndGet() != 1) throw new IllegalStateException("target-was-read-again");
-                return target;
-            }
-            @Override public GameFiles.Result write() { bodies.incrementAndGet(); throw new IllegalStateException("body-sentinel"); }
-        }, result -> { failedCalls.incrementAndGet(); failed.complete(result); });
+        quietly(() -> {
+            writer.submit(new SaveWriter.Task() {
+                @Override public Path target() {
+                    if (targetCalls.incrementAndGet() != 1) throw new IllegalStateException("target-was-read-again");
+                    return target;
+                }
+                @Override public GameFiles.Result write() { bodies.incrementAndGet(); throw new IllegalStateException("body-sentinel"); }
+            }, result -> { failedCalls.incrementAndGet(); failed.complete(result); });
+            writer.awaitIdle();
+        });
         GameFiles.Result failure = landed("worker body failure", failed);
-        writer.awaitIdle();
         assertTrue("a failed worker reports once with the resolved target and original body error, without rereading its getter",
                 failedCalls.get() == 1 && targetCalls.get() == 1 && failure != null && !failure.ok
                         && target.equals(failure.file) && "body-sentinel".equals(failure.error) && bodies.get() == 1);
 
         var next = new java.util.concurrent.CompletableFuture<GameFiles.Result>();
         var nextCalls = new java.util.concurrent.atomic.AtomicInteger();
-        writer.submit(new SaveWriter.Task() {
-            @Override public Path target() { return target; }
-            @Override public GameFiles.Result write() { bodies.incrementAndGet(); return GameFiles.Result.succeeded(target); }
-        }, result -> { nextCalls.incrementAndGet(); next.complete(result); });
+        quietly(() -> {
+            writer.submit(new SaveWriter.Task() {
+                @Override public Path target() { return target; }
+                @Override public GameFiles.Result write() { bodies.incrementAndGet(); return GameFiles.Result.succeeded(target); }
+            }, result -> { nextCalls.incrementAndGet(); next.complete(result); });
+            writer.awaitIdle();
+        });
         GameFiles.Result sentinel = landed("next writer sentinel", next);
-        writer.awaitIdle();
         assertTrue("the next accepted task runs and reports once after both failures, with one writer and no lost body",
                 sentinel != null && sentinel.whole() && nextCalls.get() == 1 && bodies.get() == 2
                         && writer.writes() == 2 && writer.mostAtOnce() == 1);
@@ -636,8 +642,11 @@ public class SaveSlotCheck {
         try {
             targetFailureControls(files.getDirectory().resolve("task-sentinel.json"));
             source.awaitSaves();
+            quietly(() -> source.getCityMap());
             var sourceBytes = ReplayCheck.hashes(source.getGameFiles().getDirectory());
             SaveWriter.Job snapshot = source.prepareSaveForChecks(0, "target failure seed");
+            assertTrue("fixture: the actual city map is materialized before the exact three-member snapshot",
+                    source.hasCityMap() && snapshot.map() != null);
             var gson = new com.google.gson.Gson();
             DataSave independent = gson.fromJson(gson.toJson(snapshot.data()), DataSave.class);
             independent.setHistoryOrigin(null);

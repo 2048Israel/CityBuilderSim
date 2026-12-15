@@ -28,7 +28,11 @@ final class SavedHistory {
         private final java.util.Map<String, Boolean> checked = new java.util.HashMap<>();
 
         Coverage(DataSave city, HistorySave incoming, SavedTimeline.Loaded loaded) {
-            this.city = SavedTimeline.context(city); this.incoming = incoming; this.loaded = loaded;
+            this(SavedTimeline.context(city), incoming, loaded);
+        }
+
+        Coverage(SavedTimeline.Context city, HistorySave incoming, SavedTimeline.Loaded loaded) {
+            this.city = city; this.incoming = incoming; this.loaded = loaded;
             incomingMetadata = of(incoming);
         }
 

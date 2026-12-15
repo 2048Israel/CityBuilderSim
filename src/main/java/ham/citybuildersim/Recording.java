@@ -670,7 +670,13 @@ public final class Recording {
                     try (Writer json = new OutputStreamWriter(new Gz(raw, DEFLATE_LEVEL), StandardCharsets.UTF_8)) {
                         GSON.toJson(owned, json);
                     }
-                    return files.write(path, raw.toByteArray());
+                    byte[] bytes = raw.toByteArray();
+                    if (ticket == null) return files.write(path, bytes);
+                    // A newly stamped child can replace its exact inherited observations without another full original.
+                    SavedTimeline.Context stamped = new SavedTimeline.Context(owned.getCityId(), owned.getTimelineId(),
+                            owned.getSavePairToken(), owned.getTimelineAncestors(), ticket.city().month());
+                    SavedHistory.Coverage coverage = new SavedHistory.Coverage(stamped, owned, ticket.session().loaded);
+                    return files.withCoverage(coverage, () -> files.write(path, bytes));
                 } catch (IOException e) {
                     return GameFiles.Result.failed(path, e);
                 } catch (RuntimeException e) {

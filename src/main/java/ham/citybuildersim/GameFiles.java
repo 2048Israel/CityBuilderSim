@@ -719,8 +719,10 @@ public final class GameFiles {
                 preserveBeforeWrite(file);
                 preserveDisplacedHistory(historyFile(slot), false, city.getCityId(), city.getTimelineId(), city.getSavePairToken());
                 if (stage != null) stage.accept("afterPreserve");
-                return write(file, body, publication);
-            } catch (IOException | RuntimeException failure) { return Result.failed(file, failure); }
+            } catch (IOException | RuntimeException failure) {
+                return Result.refused(file, Result.failed(file, failure).error);
+            }
+            return write(file, body, publication);
         });
     }
 
@@ -1207,7 +1209,7 @@ public final class GameFiles {
         Path target = SavePaths.canonical(file);
         return withWriteLock(target, () -> {
             try { preserveBeforeWrite(target); }
-            catch (IOException | RuntimeException e) { return Result.failed(target, e); }
+            catch (IOException | RuntimeException e) { return Result.refused(target, Result.failed(target, e).error); }
             Path tmp = SavePaths.canonical(target.resolveSibling(target.getFileName() + ".tmp"));
             try {
                 body.writeTo(tmp);
@@ -1302,33 +1304,38 @@ public final class GameFiles {
      * SWAP_RETRY_MS apart, and only then reported (SaveSlotCheck 7d).
      */
     private Result swapIn(Path file, Path tmp, SavedGenerations.Publication publication, String cityHash) throws IOException {
-        String name = file.getFileName().toString();
-        String base = name.endsWith(".bak") ? name.substring(0, name.length() - 4) : name;
-        Path target = SavePaths.canonical(file.resolveSibling(base));
-        boolean history = base.equals(Recording.HISTORY_FILE);
-        if (SavePaths.canonical(savesDirectory()).equals(target.getParent())) {
-            for (int slot = AUTOSAVE_SLOT; !history && slot <= SLOT_COUNT; slot++)
-                history = target.equals(SavePaths.canonical(historyFile(slot)));
-        }
-        boolean rotate = !history || SavedHistory.checkReplacement(file, tmp, base.equals(Recording.HISTORY_FILE),
-                (prior, next, old) -> permitsFutureTrim(file, prior, next, old));
-        if (history) {
-            SavedHistory.Metadata next = SavedHistory.read(tmp, true, base.equals(Recording.HISTORY_FILE));
-            if (next != null && next.axis && next.ordered)
-                preserveDisplacedHistory(file, base.equals(Recording.HISTORY_FILE), next.cityId, next.timelineId, next.pairToken);
-        }
-        SavedBackups.Plan bundle = nativeBackups.get();
-        if (bundle != null && bundle.handles(file)) {
-            bundle.install();
-            rotate = false;
-        }
-        if (OptionalReads.frozen(file)) rotate = false;
-        if (rotate && Files.exists(file)) {
-            Files.copy(file, file.resolveSibling(file.getFileName() + ".bak"),
-                    StandardCopyOption.REPLACE_EXISTING);
-        }
+        try {
+            String name = file.getFileName().toString();
+            String base = name.endsWith(".bak") ? name.substring(0, name.length() - 4) : name;
+            Path target = SavePaths.canonical(file.resolveSibling(base));
+            boolean history = base.equals(Recording.HISTORY_FILE);
+            if (SavePaths.canonical(savesDirectory()).equals(target.getParent())) {
+                for (int slot = AUTOSAVE_SLOT; !history && slot <= SLOT_COUNT; slot++)
+                    history = target.equals(SavePaths.canonical(historyFile(slot)));
+            }
+            boolean rotate = !history || SavedHistory.checkReplacement(file, tmp, base.equals(Recording.HISTORY_FILE),
+                    (prior, next, old) -> permitsFutureTrim(file, prior, next, old));
+            if (history) {
+                SavedHistory.Metadata next = SavedHistory.read(tmp, true, base.equals(Recording.HISTORY_FILE));
+                if (next != null && next.axis && next.ordered)
+                    preserveDisplacedHistory(file, base.equals(Recording.HISTORY_FILE), next.cityId, next.timelineId, next.pairToken);
+            }
+            SavedBackups.Plan bundle = nativeBackups.get();
+            if (bundle != null && bundle.handles(file)) {
+                bundle.install();
+                rotate = false;
+            }
+            if (OptionalReads.frozen(file)) rotate = false;
+            if (rotate && Files.exists(file)) {
+                Files.copy(file, file.resolveSibling(file.getFileName() + ".bak"),
+                        StandardCopyOption.REPLACE_EXISTING);
+            }
 
-        if (publication != null) publication.prepare(file, tmp, cityHash);
+            if (publication != null) publication.prepare(file, tmp, cityHash);
+        } catch (IOException | RuntimeException failure) {
+            deleteQuietly(tmp);
+            return Result.refused(file, Result.failed(file, failure).error);
+        }
 
         for (int tried = 0; ; tried++) {
             try {

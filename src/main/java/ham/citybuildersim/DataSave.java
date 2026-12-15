@@ -1255,6 +1255,7 @@ public class DataSave implements Cloneable {
                 // Gson wraps the Writer's IOException: that is the disk's failure,
                 // not the city's numbers.
                 if (e.getCause() instanceof java.io.IOException io) throw io;
+                unwritable[0] = e;
                 throw e;
             } catch (RuntimeException e) {
                 unwritable[0] = e;
@@ -1263,7 +1264,7 @@ public class DataSave implements Cloneable {
         }, publication);
 
         if (unwritable[0] != null) {
-            return GameFiles.Result.failed(files.saveFile(slot),
+            return GameFiles.Result.refused(files.saveFile(slot),
                     "the city's numbers cannot be written down"
                     + describeUnwritable()
                     + " (" + unwritable[0].getClass().getSimpleName() + ")");

@@ -3616,8 +3616,9 @@ public final class SaveCompatibilityCheck {
         check("R15 real writer cut " + phase + " reaches its semantic boundary", reached[0]);
     }
 
+    private record R15Successor(Path authority, Path physicalCity, Path recording, SavedTimeline.Loaded loaded) { }
     private record R15Path(GameFiles files, Game city, int slot, Path recording,
-                           Map<String, String> recordingBytes, String label) { }
+                           Map<String, String> recordingBytes, String label, R15Successor successor) { }
 
     /** Each cell starts from a real native source namespace, then takes exactly the named player/write path. */
     private static void r15PathMatrix(SaveWriter.Job early, SaveWriter.Job later) throws Exception {
@@ -3746,12 +3747,22 @@ public final class SaveCompatibilityCheck {
         Game city = path.city(); GameFiles files = path.files();
         DataSave checkpoint = new com.google.gson.Gson().fromJson(Files.readString(files.saveFile(slot)), DataSave.class);
         SavedTimeline.Loaded old = new SavedTimeline.Loaded(SavedTimeline.context(checkpoint), fileHash(files.saveFile(slot)));
-        SavedGenerations.Generation head = new SavedGenerations(files.getDirectory(), true)
-                .current(old.city(), old, path.recording());
+        R15Successor successor = path.successor();
+        SavedTimeline.Loaded actual = successor.recording() != null && source.equals("L")
+                ? r15RecordedLoaded(successor.physicalCity(), later.data().getMonth())
+                : new SavedTimeline.Loaded(SavedTimeline.context(new com.google.gson.Gson().fromJson(
+                        Files.readString(successor.physicalCity()), DataSave.class)), fileHash(successor.physicalCity()));
+        SavedGenerations.Generation head = actual == null ? null : new SavedGenerations(successor.authority(), true)
+                .current(actual.city(), null, successor.recording());
+        Integer cutoff = actual == null ? null : actual.city().ancestors().get(checkpoint.getTimelineId());
         check(label + " really loads an older native generation while its published A24 successor remains the accepted head",
-                head != null && !head.unresolved() && !head.accepts(old)
+                actual != null && actual.equals(successor.loaded()) && head != null && !head.unresolved() && head.accepts(actual) && !head.accepts(old)
                         && head.city().month() == later.data().getMonth()
-                        && java.util.Objects.equals(head.city().timelineId(), checkpoint.getTimelineId()));
+                        && java.util.Objects.equals(actual.city().cityId(), checkpoint.getCityId())
+                        && java.util.Objects.equals(actual.city().timelineId(), later.data().getTimelineId())
+                        && actual.city().ancestors().equals(later.data().getTimelineAncestors())
+                        && cutoff != null && cutoff >= checkpoint.getMonth()
+                        && cutoff.equals(later.data().getTimelineAncestors().get(checkpoint.getTimelineId())));
         HistorySave expected = city.getHistorySave().snapshot();
         check(label + " retains its initial complete native prefix before the first write",
                 historyDigest(early.history()).equals(historyDigest(expected)));
@@ -3772,6 +3783,7 @@ public final class SaveCompatibilityCheck {
                     reopened.getLoadFailure() == null && ownFigures.equals(figures(reopened))
                             && historyDigest(expected).equals(historyDigest(reopened.getHistorySave()))
                             && r16ForkedAt(checkpoint.getTimelineId(), early.data().getMonth(), written)
+                            && SaveFileCheck.loadedChild(old, written)
                             && !hasFutureHistory(reopened));
         }
     }
@@ -3850,6 +3862,24 @@ public final class SaveCompatibilityCheck {
         List<byte[]> earlierBytes = List.of(Files.readAllBytes(files.saveFile(originalOther)),
                 Files.readAllBytes(files.historyFile(originalOther)), Files.readAllBytes(files.mapFile(originalOther)));
         r15Write(files, slot, later);
+        R15Successor successor = null;
+        if (source.equals("L") && event.equals("loadOlder")) {
+            // Retain the actual published JSON and map before the legacy fixture deliberately unmarks its native target.
+            recording = files.recordingsDirectory().resolve(Recording.newId(label + " published A24", 0));
+            Recording held = Recording.at(recording);
+            byte[] nativeCity = Files.readAllBytes(files.saveFile(slot)), nativeMap = Files.readAllBytes(files.mapFile(slot));
+            Path physical = held.monthFile(later.data().getMonth());
+            check(label + " retains one exact published A24 JSON/map checkpoint in a real managed recording",
+                    files.write(physical, r15RecordedBytes(nativeCity, nativeMap, later.data().getMonth())).whole()
+                            && Arrays.equals(nativeCity, held.saveJsonOf(later.data().getMonth()).getBytes(StandardCharsets.UTF_8))
+                            && Arrays.equals(nativeMap, held.mapOf(later.data().getMonth())));
+            SavedTimeline.Loaded retained = r15RecordedLoaded(physical, later.data().getMonth());
+            check(label + " retained checkpoint proves its original native context and byte hash",
+                    retained != null && retained.city().equals(SavedTimeline.context(new com.google.gson.Gson().fromJson(
+                            new String(nativeCity, StandardCharsets.UTF_8), DataSave.class)))
+                            && retained.cityHash().equals(hash(nativeCity)));
+            successor = new R15Successor(files.getDirectory(), physical, recording, retained);
+        }
         if (source.equals("L")) r15Legacy(files, slot, later);
         if (source.equals("B")) {
             Files.copy(files.historyFile(slot), backupOf(files.historyFile(slot)));
@@ -3868,6 +3898,12 @@ public final class SaveCompatibilityCheck {
             check(label + " writes the native recording master", quiet(() -> Recording.historyTask(recordingFiles, folder, nativeHistory).write().ok));
             Files.delete(files.historyFile(slot));
         }
+        if (event.equals("loadOlder") && successor == null) {
+            Path physical = files.saveFile(slot);
+            DataSave published = new com.google.gson.Gson().fromJson(Files.readString(physical), DataSave.class);
+            successor = new R15Successor(files.getDirectory(), physical, recording,
+                    new SavedTimeline.Loaded(SavedTimeline.context(published), fileHash(physical)));
+        }
         Game city;
         if (source.equals("R")) {
             ReplayCity replay = new ReplayCity(Recording.at(recording));
@@ -3884,7 +3920,22 @@ public final class SaveCompatibilityCheck {
             quiet(() -> { city.loadGameSave(sourceSlot); return null; });
         }
         return new R15Path(files, city, slot, recording,
-                recording == null ? Map.of() : ReplayCheck.hashes(recording), label);
+                recording == null ? Map.of() : ReplayCheck.hashes(recording), label, successor);
+    }
+
+    /** A fixture checkpoint keeps the actual native JSON bytes, rather than reserializing a different witness. */
+    private static byte[] r15RecordedBytes(byte[] city, byte[] map, int month) throws IOException {
+        var bytes = new java.io.ByteArrayOutputStream();
+        var head = new java.io.DataOutputStream(bytes);
+        head.writeInt(Recording.MAGIC); head.writeInt(Recording.FORMAT); head.writeInt(month);
+        head.writeInt(map.length); head.write(map); head.flush();
+        try (var body = new GZIPOutputStream(bytes)) { body.write(city); }
+        return bytes.toByteArray();
+    }
+
+    private static SavedTimeline.Loaded r15RecordedLoaded(Path file, int month) throws IOException {
+        SavedGenerations.Witness actual = Recording.generation(file, month);
+        return actual == null ? null : new SavedTimeline.Loaded(actual.city(), actual.cityHash());
     }
 
     /** Native snapshots of one city on either side of January cause the annual partner row to be encountered twice. */
@@ -4452,7 +4503,7 @@ public final class SaveCompatibilityCheck {
         check("whole retry keeps the exact coherent prior city, pending history and map backup generation", backups);
         HistorySave displaced = gson.fromJson(new String(before.get(1), StandardCharsets.UTF_8), HistorySave.class);
         check("whole retry retains every displaced physical graph observation in its complete newly paired history",
-                historyDigest(displaced).equals(historyDigest(retry.history())));
+                retry.history().containsRecordedPrefix(displaced, retry.data().getMonth()));
         Game resumed = new Game(files);
         Game retryReopened = resumed;
         quiet(() -> { retryReopened.loadGameSave(0); return null; });
@@ -4569,7 +4620,19 @@ public final class SaveCompatibilityCheck {
                         && Arrays.equals(save, Files.readAllBytes(bundle.get(0)))
                         && Arrays.equals(history, Files.readAllBytes(bundle.get(1)))
                         && Arrays.equals(map, Files.readAllBytes(bundle.get(2))));
-        SaveWriter.Job snapshot = city.prepareSaveForChecks(0, "SAVE1 interrupted " + label);
+        // The submitted sitting really loads the newer accepted payload; the older destination
+        // remains the exact predecessor whose city/history split the interruption must expose.
+        GameFiles payloadFiles = GameFiles.scratch("SAVE1-interrupted-" + label + "-accepted-payload");
+        SaveWriter.Job payload = city.prepareSaveForChecks(0, "SAVE1 interrupted " + label + " payload");
+        check(label + " interrupted fixture publishes the actual newer payload without playing another month",
+                quiet(() -> r17IndependentPair(payloadFiles, 0, payload).write()).whole());
+        SavedHistory.Metadata payloadHistory = SavedHistory.read(payloadFiles.historyFile(0), true);
+        Game submittedGame = new Game(payloadFiles);
+        quiet(() -> { submittedGame.loadGameSave(0); return null; });
+        check(label + " interrupted submitted sitting genuinely loads every accepted city figure and history observation",
+                submittedGame.getLoadFailure() == null && figures(city).equals(figures(submittedGame))
+                        && historyDigest(payload.history()).equals(historyDigest(submittedGame.getHistorySave())));
+        SaveWriter.Job snapshot = submittedGame.prepareSaveForChecks(0, "SAVE1 interrupted " + label);
         if (from >= 0) snapshot.data().stamp(GameVersion.VERSION, from + 1, System.currentTimeMillis());
         SaveWriter.Job submitted = new SaveWriter.Job(files, 0, snapshot.data(), snapshot.history(), snapshot.map());
         var gson = new GsonBuilder().create();
@@ -4577,12 +4640,15 @@ public final class SaveCompatibilityCheck {
         JsonObject queued = gson.toJsonTree(submitted.data()).getAsJsonObject();
         SavedTimeline.Context queuedContext = SavedTimeline.context(submitted.data());
         SavedTimeline.Loaded loaded = submitted.ticket().session().loaded;
+        check(label + " interrupted Job retains the actual accepted source hash and exact loaded-month anchor",
+                loaded != null && loaded.city().month() == submittedGame.getMonth()
+                        && loaded.cityHash().equals(fileHash(payloadFiles.saveFile(0))));
         var authorityField = SavedTimeline.Session.class.getDeclaredField("authority");
         authorityField.setAccessible(true);
         Path activeSource = (Path) authorityField.get(submitted.ticket().session());
-        Path sourceAuthorityRoot = activeSource == null ? city.getGameFiles().getDirectory() : activeSource;
+        Path sourceAuthorityRoot = activeSource == null ? submittedGame.getGameFiles().getDirectory() : activeSource;
         SavedGenerations.Generation sourceHead = new SavedGenerations(sourceAuthorityRoot, true)
-                .current(queuedContext, loaded, city.recordingFolder());
+                .current(queuedContext, loaded, submittedGame.recordingFolder());
         SavedGenerations.Generation destinationHead = new SavedGenerations(files.getDirectory(), true)
                 .current(queuedContext, null, null);
         Map<String, String> sourceAuthority = ReplayCheck.hashes(sourceAuthorityRoot);
@@ -4636,9 +4702,8 @@ public final class SaveCompatibilityCheck {
                         && sourceAuthority.equals(ReplayCheck.hashes(sourceAuthorityRoot)));
         JsonObject publishedData = gson.toJsonTree(submitted.data()).getAsJsonObject();
         boolean continued = SaveFileCheck.loadedChild(loaded, submitted.data());
-        boolean requiredOrigin = from >= 0 || !object(save).has("cityId") || loaded == null
-                || !SavedHistory.nativePrefix(loaded.city(), SavedHistory.read(new java.io.StringReader(
-                        new String(history, java.nio.charset.StandardCharsets.UTF_8)), true));
+        boolean requiredOrigin = from >= 0 || !object(Files.readAllBytes(payloadFiles.saveFile(0))).has("cityId") || loaded == null
+                || !SavedHistory.nativePrefix(loaded.city(), payloadHistory);
         boolean originDuty = requiredOrigin ? r16OwnOrigin(files, submitted.data(), submitted.history())
                 : java.util.Objects.equals(queued.get("historyOrigin"), publishedData.get("historyOrigin"));
         if (!continued) System.out.println("SAVE1 " + label + " writer identity evidence: source=" + gson.toJson(sourceHead)

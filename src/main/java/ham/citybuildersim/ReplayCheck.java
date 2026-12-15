@@ -670,8 +670,17 @@ public class ReplayCheck {
             for (var old : checkpoints.entrySet())
                 exact &= Arrays.equals(old.getValue(), Files.readAllBytes(recording.monthFile(old.getKey())));
             helper("R18-5 pure continuation to " + next + " changes no existing checkpoint", exact);
+            Map<String, String> afterOriginals = r18Originals(files.getDirectory());
+            if (!originals.equals(afterOriginals)) {
+                for (var archive : afterOriginals.entrySet())
+                    if (!java.util.Objects.equals(originals.get(archive.getKey()), archive.getValue()))
+                        System.out.println("R18-5 archive delta at " + next + ": " + archive.getKey()
+                                + " before=" + originals.get(archive.getKey()) + " after=" + archive.getValue());
+                for (var archive : originals.entrySet()) if (!afterOriginals.containsKey(archive.getKey()))
+                    System.out.println("R18-5 missing archive at " + next + ": " + archive.getKey() + " before=" + archive.getValue());
+            }
             helper("R18-5 pure continuation to " + next + " adds zero immutable archives",
-                    originals.equals(r18Originals(files.getDirectory())));
+                    originals.equals(afterOriginals));
         }
         helper("R18-5 continuation coverage reuses the actual C16 city for exactly two additional audited months",
                 advanced == 2 && city.getMonth() == m0 + 18 && sourceBytes.equals(hashes(original.folder())));
@@ -796,6 +805,12 @@ public class ReplayCheck {
     }
 
     public static void main(String[] args) throws Exception {
+        try { runChecks(); }
+        finally { javafx.application.Platform.exit(); }
+        System.exit(fails == 0 ? 0 : 1);
+    }
+
+    private static void runChecks() throws Exception {
 
         GameFiles files = GameFiles.scratch("replaycheck");
         long grownAt = System.nanoTime();
@@ -1638,7 +1653,6 @@ public class ReplayCheck {
                 (tenAt - nineAt) / 1e9, (System.nanoTime() - tenAt) / 1e9);
 
         System.out.printf("%n%s: %d failure(s)%n", ReplayCheck.class.getSimpleName(), fails);
-        System.exit(fails == 0 ? 0 : 1);
     }
 
     /** Two consecutive recorded months separated by a real land purchase; no other fixture's city is changed (CM2). */
@@ -1819,9 +1833,13 @@ public class ReplayCheck {
         helper("...and switching recording on again gives the city an id of its own, of the shape", a.isRecording() && Recording.isId(a.getRecordingId()));
 
         // (3) The first write after a load: a failure leaves one timeline.
-        Path folder = TempDirs.create("replayold").resolve("old-20261109-120000");
+        Path folder = filesA.recordingsDirectory().resolve("old-20261109-120000");
         DataSave small = new DataSave();
-        for (int m = 1; m <= 8; m++) Recording.monthTask(filesA, folder, null, m, small, null, false, null).write();
+        for (int m = 1; m <= 8; m++) {
+            small.setMonth(m);
+            helper("fixture: managed old timeline writes its actual month " + m,
+                    Recording.monthTask(filesA, folder, null, m, small, null, false, null).write().whole());
+        }
         Recording old = Recording.at(folder);
         helper("fixture: an old timeline of months 1 to 8", Arrays.equals(old.months(), new int[] {1, 2, 3, 4, 5, 6, 7, 8}));
         DataSave nan = new DataSave();
@@ -1831,7 +1849,11 @@ public class ReplayCheck {
         GameFiles.Result lost = printedResult(() -> Recording.monthTask(filesA, folder, null, 5, nan, null, true, () -> broken.set(true)).write());
         helper("a failed first write after a load marks the timeline broken and retains exactly the months that survived the actual drop: 1 to 4, none from 5",
                 !lost.ok && broken.get() && Arrays.equals(old.months(), new int[] {1, 2, 3, 4}));
-        for (int m = 5; m <= 8; m++) Recording.monthTask(filesA, folder, null, m, small, null, false, null).write();
+        for (int m = 5; m <= 8; m++) {
+            small.setMonth(m);
+            helper("fixture: managed old timeline restores its actual month " + m,
+                    Recording.monthTask(filesA, folder, null, m, small, null, false, null).write().whole());
+        }
         Files.delete(old.monthFile(7));
         Files.createDirectories(old.monthFile(7));
         Files.writeString(old.monthFile(7).resolve("keep"), "a month that cannot be deleted");
