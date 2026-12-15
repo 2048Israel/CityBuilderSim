@@ -852,12 +852,12 @@ public class MoneyWordsCheck {
         Equipment drive = template.getEquipment(EquipmentCheck.DRIVE);
         bakery.setUnfitted(drive.getId(), 1);
         double quote = g.quoteFitting(drive);
-        double cost = EquipmentFit.verdict(g, bakery, drive).cost();
+        double privateEstimate = EquipmentFit.verdict(g, bakery, drive).cost();
         // Keep a positive balance under one thousand so the refusal writes its price precision.
         double cash = Math.min(0.75, quote / 2);
         g.setCashForTest(cash);
         int month = g.getMonth(), jobs = g.getFittings().view().size();
-        boolean affordableOnlyWithMoreCash = cash > 0 && cash < quote && Double.isFinite(quote) && Double.isFinite(cost);
+        boolean affordableOnlyWithMoreCash = cash > 0 && cash < quote && Double.isFinite(quote) && Double.isFinite(privateEstimate);
         check("fixture: the known drive has a price and the treasury has some of the cash it needs",
                 affordableOnlyWithMoreCash && drive.knownAt(month, g.getResearch()), cash + " / " + quote);
         if (!affordableOnlyWithMoreCash) return;
@@ -865,8 +865,12 @@ public class MoneyWordsCheck {
         double factor = 100;
         Formats fmt = Formats.INSTANCE;
         Currency own = g.getCurrency();
+        String quotedPrice = fmt.sum(quote, own);
+        String privatePrice = fmt.sum(privateEstimate, own);
+        check("fixture: the city's fitting quote and the private verdict round to different prices",
+                !quotedPrice.equals(privatePrice), quotedPrice + " / " + privatePrice);
         String pillHead = "Fit " + drive.getName() + " - ";
-        String oldPill = pillHead + fmt.sum(cost, own);
+        String oldPill = pillHead + quotedPrice;
         String oldRefusal = "the treasury holds " + fmt.amount(cash, own) + " and the fitting costs " + fmt.amount(quote, own);
         KeptBench bench = new KeptBench(g);
         try {
@@ -891,7 +895,7 @@ public class MoneyWordsCheck {
             check("fixture: the 100:1 reform keeps the same month and scales the nonzero treasury balance",
                     reformed && g.getMonth() == month && Math.abs(g.getCash() - cash / factor) <= 1e-12);
             Currency newUnit = g.getCurrency();
-            String newPill = pillHead + fmt.sum(cost / factor, newUnit);
+            String newPill = pillHead + fmt.sum(quote / factor, newUnit);
             String newRefusal = "the treasury holds " + fmt.amount(cash / factor, newUnit)
                     + " and the fitting costs " + fmt.amount(quote / factor, newUnit);
             check("fixture: the old and new pill and refusal strings differ",
