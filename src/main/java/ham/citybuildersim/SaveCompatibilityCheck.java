@@ -1945,18 +1945,58 @@ public final class SaveCompatibilityCheck {
 
     /** An exact owned live native pair survives loss of its one old origin file, for both public write actions. */
     private static void r19MovedOrigin(SaveWriter.Job early) throws Exception {
-        GameFiles seed = GameFiles.scratch("SAVE1-R19-origin-fork-seed");
-        r15Write(seed, 10, early);
+        GameFiles seed = GameFiles.scratch("SAVE1-R19-origin-adoption-seed");
+        r15Legacy(seed, 0, early);
+        byte[] legacyCity = Files.readAllBytes(seed.saveFile(0)), legacyHistory = Files.readAllBytes(seed.historyFile(0));
         Game fork = new Game(seed);
-        quiet(() -> { fork.loadGameSave(10); fork.resumeGame(); return fork.saveGame(0, "R19 complete native fork"); });
-        check("R19 origin fixture first completes an actual native fork pair", fork.getLastSaveResult() != null
-                && fork.getLastSaveResult().whole() && savedPairTokenMatches(seed, 0));
+        quiet(() -> { fork.loadGameSave(0); fork.resumeGame(); return null; });
+        String adoptedId = fork.getHistorySave().getCityId();
+        String adoptedParent = SavedTimeline.effective(adoptedId, fork.getHistorySave().getTimelineId());
+        JsonObject adoptedFigures = r18CityFigures(fork);
+        HistorySave adoptedPrefix = fork.getHistorySave().snapshot();
+        check("R19 origin adoption accepts the actual complete unmarked A19 pair without changing any source figure or observation",
+                fork.getLoadFailure() == null && fork.getMonth() == early.data().getMonth() && adoptedId != null
+                        && !object(legacyCity).has("cityId") && !object(legacyHistory).has("cityId")
+                        && historyDigest(early.history()).equals(historyDigest(adoptedPrefix))
+                        && Arrays.equals(legacyCity, Files.readAllBytes(seed.saveFile(0)))
+                        && Arrays.equals(legacyHistory, Files.readAllBytes(seed.historyFile(0))));
+        quiet(() -> fork.saveGame(0, "R19 first complete native legacy adoption"));
+        DataSave nativeAdoption = new com.google.gson.Gson().fromJson(Files.readString(seed.saveFile(0)), DataSave.class);
+        check("R19 origin fixture first completes a native adopted child with the exact loaded A19 identity cutoff and preserved origin",
+                fork.getLastSaveResult() != null && fork.getLastSaveResult().whole() && savedPairTokenMatches(seed, 0)
+                        && adoptedId.equals(nativeAdoption.getCityId())
+                        && r16ForkedAt(adoptedParent, early.data().getMonth(), nativeAdoption)
+                        && adoptedFigures.equals(r18CityFigures(fork))
+                        && adoptedPrefix.getMonth().equals(fork.getHistorySave().getMonth())
+                        && historyDigest(adoptedPrefix).equals(historyDigest(fork.getHistorySave()))
+                        && r16OwnOrigin(seed, nativeAdoption, adoptedPrefix));
+        SavedTimeline.Origin requiredOrigin = nativeAdoption.getHistoryOrigin();
+        if (requiredOrigin == null) throw new IOException("R19 legacy adoption did not preserve its genuine native origin");
+        Map<String, String> adoptionOrigins = r15OriginHashes(seed);
+        List<Path> requiredCopies = adoptionOrigins.entrySet().stream()
+                .filter(entry -> requiredOrigin.snapshotHash.equals(entry.getValue())).map(entry -> Path.of(entry.getKey())).toList();
+        check("R19 native adopted descriptor names one actual preserved origin of its exact accepted A19 history", requiredCopies.size() == 1);
+        if (requiredCopies.size() != 1) throw new IOException("R19 adopted origin is not physically unique: " + requiredCopies);
+        Path requiredPath = requiredCopies.get(0);
         Path oldSeed = TempDirs.create("SAVE1-R19-origin-seed-outside-candidates");
         try (var paths = Files.list(seed.savesDirectory())) {
-            for (Path path : paths.filter(path -> path.getFileName().toString().startsWith(seed.saveFile(10).getFileName().toString().replace(".json", ""))).toList())
+            for (Path path : paths.filter(path -> !path.equals(requiredPath)
+                    && (path.getFileName().toString().endsWith(".original") || path.getFileName().toString().endsWith(".bak"))).toList())
                 Files.move(path, oldSeed.resolve(path.getFileName()));
         }
         Map<String, String> seedBytes = ReplayCheck.hashes(oldSeed);
+        boolean retainedCity = false, retainedHistory = false;
+        try (var paths = Files.list(oldSeed)) {
+            for (Path path : paths.filter(Files::isRegularFile).toList()) {
+                byte[] bytes = Files.readAllBytes(path);
+                retainedCity |= Arrays.equals(legacyCity, bytes);
+                retainedHistory |= Arrays.equals(legacyHistory, bytes);
+            }
+        }
+        check("R19 adoption originals and old backup copies move intact outside all native candidate namespaces before the complete pair reload",
+                r15OriginHashes(seed).size() == 1 && !seedBytes.isEmpty()
+                        && savedPairTokenMatches(seed, 0) && Files.notExists(seed.saveFile(10))
+                        && retainedCity && retainedHistory);
         for (String action : List.of("Save As", "Quit")) {
             GameFiles files = GameFiles.scratch("SAVE1-R19-live-origin-" + action.replace(' ', '-'));
             r18CopyFolder(seed, files);
@@ -1971,12 +2011,21 @@ public final class SaveCompatibilityCheck {
                             && r16OwnOrigin(files, nativeFork, prefix));
             if (origins.size() != 1) throw new IOException("R19 needs exactly one physical native origin, found " + origins.keySet());
             Path origin = Path.of(origins.keySet().iterator().next());
+            SavedTimeline.Origin physicalReference = nativeFork.getHistoryOrigin().resolved(SavedHistory.Reference.capture(origin, false), nativeFork);
+            check("R19 " + action + " resolves the descriptor to that one actual physical origin before it moves",
+                    historyDigest(prefix).equals(historyDigest(physicalReference.load())));
             Path moved = TempDirs.create("SAVE1-R19-sole-origin-moved-out").resolve(origin.getFileName());
             Files.move(origin, moved);
             String movedHash = fileHash(moved);
+            boolean unresolved = false;
+            try { physicalReference.load(); } catch (IOException unavailable) { unresolved = true; }
+            boolean otherOrigin = false;
+            for (Path candidate : SavedHistory.candidates(files, 0, nativeFork.getRecordingId()))
+                otherOrigin |= Files.isRegularFile(candidate) && candidate.getFileName().toString()
+                        .endsWith(".history-origin." + physicalReference.snapshotHash + ".original");
             check("R19 " + action + " actually moves its sole origin outside every candidate namespace during play",
                     Files.notExists(origin) && r15OriginHashes(files).isEmpty() && origins.get(origin.toString()).equals(movedHash)
-                            && Files.notExists(files.saveFile(10)));
+                            && Files.notExists(files.saveFile(10)) && unresolved && !otherOrigin);
             Map<String, String> source = ReplayCheck.hashes(files.getDirectory());
             city.useSaveClockForChecks(() -> 0L);
             r16Diverge(city);
