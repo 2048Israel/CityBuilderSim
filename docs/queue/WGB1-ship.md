@@ -2,24 +2,17 @@
 <!-- scope     simulation - DebtQuote.java, FloorView.java, Game.java, +1 more: the whole suite at the gate -->
 ## changelog
 ### {next} — WGB1, Policy > Wages, the borrowing card's credit line and the taxes' together row — 2026-12-14, ready, see docs/queue/WGB1-notes.md
-The names under the wage line and Credit's bank rules never overlap. A
-name with no room goes in its tick's or its zone's tooltip, which the
-mouse reaches under the dial's knob. The floor's card shows what the floor does next
-month, as the month itself works it out: who is paid under it today,
-their pay next month, and the payroll. Under the tie to the average
-wage it shows the floor the month will set, and the knob on the wage
-line stands there; where the setting and next month's floor differ,
-each figure says which it is. The count of workers at the floor names
-its limit: those paid up to 2% above the set minimum. Below that it
-shows where wages walk to
-in a year. On the borrowing cards, the credit line compares the
-yield with the same paper at the same months left with nothing asked.
-The term is no longer counted as the cost of asking. The line gives what
-the term adds, names a shorter term only when the card offers a cheaper
-one, and says when to ask for less. With the three income taxes apart,
-- and + on the together row move each one a step, keep the gaps and stop
-at an end. Display only.
-
+The names under the wage line and Credit's bank rules never overlap: a name with no room goes in its
+tick's or its zone's tooltip, which the mouse reaches under the dial's knob. The floor's card shows
+what the floor does next month as the month works it out: who is paid under it today, their pay next
+month and the payroll. Under the tie to the average wage the knob stands at the floor the month will
+set; where the setting and next month's floor differ, each figure says which it is. The count of
+workers at the floor names its limit, up to 2% above the set minimum. Below that it shows where
+wages walk to in a year. On the borrowing cards, the credit line compares the yield with the same
+paper at the same months left with nothing asked, so the term is no longer the cost of asking; it
+gives what the term adds, names a shorter term only when the card offers a cheaper one, and says
+when to ask for less. With the three income taxes apart, - and + on the together row move each one a
+step, keep the gaps and stop at an end. Display only.
 ## cost
 model: the month is untouched. LabourMarket's month calls new functions of its own figures (marketTarget, wageStep, floorSetAt,
 tieShareSetAt, floorStruck, livingTargetAt, costOfLivingNext, floorIndexedAt), the same expressions in the same order. Game's
