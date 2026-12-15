@@ -2,6 +2,8 @@ package ham.citybuildersim;
 
 import java.io.OutputStream;
 import java.io.PrintStream;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Why the 1900 city stalls (R1g's finding), and what R1g's two switches change: the playtest's village founded the 1900 way, played the
@@ -23,18 +25,17 @@ import java.io.PrintStream;
  *      cuts its draw below today's twin's, and the rent is what binds: the pull strikes more off the city the village's jobs and homes
  *      would support than the room it leaves the village to grow, and that room (the target over its people, less one) is under today's
  *      twin's
- *   3. THE SKILLS: posts drawn for today's diploma-holders meet 1901's workers, who mostly hold none: the 1900 village's diploma posts
- *      outnumber its diploma workers many times over while today's twin's are covered, when a funded public-works order
+ *   3. THE SKILLS: the 1900 village's diploma posts outnumber its diploma workers while today's twin's are covered, when a funded public-works order
  *      calls the standing builders' crews back in isolated month-60 copies; the unchanged played samples are kept for every
- *      other finding. The exporters' first plant (the
- *      Fabrication Shop, whose 1900 recipe asks several times today's diploma crew) meets it at the gate month in the diploma band:
+ *      other finding. Early builders do some of the same work without the diploma. On the 1900 copy, fitting high-speed tools
+ *      to a working Fabrication Shop raises its diploma demand. That first export plant meets the historical shortage at the gate month:
  *      today's twin's diploma workers cover the plant's diploma posts and the 1900 village's do not, and the village cannot pass the
  *      staffing gate, Sector.MIN_STAFFABLE_TO_ORDER
  *   4. THE DRAW: the 1900 village draws a smaller share of today's twin's arrivals over the last two of the five years than its
  *      affordability pull is of the twin's, so the rent holds it (section 2), and no exporter stands there, its manufacturing held
  *      at the staffing gate; and the 1900 village's
- *      treasury holds its cash and owes nothing, more cash a head than today's growing twin holds, so the dated money (no central
- *      bank until 1935) is not what holds it
+ *      treasury finances and pays for real road work, services the debt and holds more cash a head than today's growing twin,
+ *      so the dated money (no central bank until 1935) is not what holds it
  *
  * ...and the fix, at its switches (on unless -Dr1g.home=off, -Dr1g.apprentices=off or -Dr1g.walk=off; each section fails with its own off):
  *
@@ -58,7 +59,8 @@ import java.io.PrintStream;
  *
  * Every fixture CAUSES its condition: the cities are founded on scratch folders by the playtest's own founding and played by the
  * playtest's own advisor and automatic works; section 3 buys ground if needed and orders one Paved Road in scratch copies without advancing the month,
- * so real paid work calls for existing standing posts, without constructing an exporter through its staffing gate. Section 9 sets fitted
+ * so real paid work calls for existing standing posts. A paid shop and its refit then exercise the equipment law in the 1900 copy.
+ * Section 4 reads the separate, unmodified playtest's automatic road order and closed treasury ledger. Section 9 sets fitted
  * counts and section 10 seeds a funded school town and finishing
  * students through the existing fixtures' model restores. Figures are asserted against the
  * model's own constants and methods (RealEstate.TARGET_RENT_BURDEN, Sector.MIN_STAFFABLE_TO_ORDER, Recipes.homeScale(),
@@ -92,11 +94,8 @@ public class Village1900Check {
     /** How many times TARGET_RENT_BURDEN the 1900 village's households are asked at the least, a household alone: one and a half (R1g measured 2.0 at month 60). */
     static final double DEAR_RENT = 1.5;
 
-    /** How many times its diploma workers the 1900 village's diploma posts number at the least: one and a half (R1g measured 2.4 at month 60, 0.9.256 2.09; EDU3 1.91, 144 for 75.5, its high school's diplomas and a bigger village). */
-    static final double SHORT_OF_DIPLOMAS = 1.5;
-
-    /** How many times today's twin's diploma crew the 1900 Fabrication Shop wants at the least: three (R2d's cutting crews, 248 for 62). */
-    static final double CUTTING_CREWS = 3;
+    /** One cent in the ledger's thousands of currency units. */
+    static final double CENT = 0.00001;
 
     /** The exporters' sector, the advisor's first word on the 1900 village's stall (R1g's probe: "could staff 0% of a Wire & Cable Works now"). */
     static final String EXPORTER = "Manufacturing";
@@ -120,6 +119,7 @@ public class Village1900Check {
         /** Each month played, the pay the walk took at its top (NaN with none), its window's length, and homeScaleOfPay() as the month ended. */
         final java.util.List<Double> took = new java.util.ArrayList<>(), after = new java.util.ArrayList<>();
         final java.util.List<Integer> windowed = new java.util.ArrayList<>();
+        RoadFunding roads;
         Game g;
         Seen(boolean the1900Way) { this.the1900Way = the1900Way; }
     }
@@ -231,7 +231,7 @@ public class Village1900Check {
     /* ---------------------------------------------------------------- 3 */
 
     static void skills(Seen y1900, Seen today) {
-        out.println("\n--- 3. the skills: posts drawn for today's diploma-holders, and 1901's workers ---");
+        out.println("\n--- 3. the skills: standing jobs, historical qualifications and the exporter's gate ---");
         int diploma = WageBand.DIPLOMA.ordinal();
         out.printf("   unchanged played samples at month %d: diploma posts/workers 1900 %.0f/%.1f, today %.0f/%.1f%n", MONTHS,
                 postsByBand(y1900.g)[diploma], y1900.g.getPopulationManager().workforceByBand()[diploma],
@@ -241,15 +241,17 @@ public class Village1900Check {
         double[] w1900 = demand[0].getPopulationManager().workforceByBand(), wToday = demand[1].getPopulationManager().workforceByBand();
         out.printf("   offered standing diploma posts and workers with funded work at month %d: 1900 %.0f for %.1f, today %.0f for %.1f%n", MONTHS,
                 p1900[diploma], w1900[diploma], pToday[diploma], wToday[diploma]);
-        check("the 1900 village's diploma posts outnumber its diploma workers over " + SHORT_OF_DIPLOMAS + " times",
-                p1900[diploma] > SHORT_OF_DIPLOMAS * w1900[diploma], String.format("%.0f for %.1f", p1900[diploma], w1900[diploma]));
+        check("the 1900 village's funded demand still leaves diploma posts vacant",
+                p1900[diploma] > w1900[diploma] && demand[0].getPopulationManager().getJobVacancy()[JobType.DIPLOMA.ordinal()] > 0,
+                String.format("%.0f for %.1f", p1900[diploma], w1900[diploma]));
         check("today's twin's diploma workers cover its diploma posts", wToday[diploma] >= pToday[diploma],
                 String.format("%.1f for %.0f", wToday[diploma], pToday[diploma]));
+        workingDepots(demand[0]);
         out.printf("   the %s at month %d: the share the city could staff 1900 %.3f, today %.3f (the gate %.2f); diploma posts wanted 1900 %.0f, today %.0f%n",
                 FIRST_PLANT, GATE_MONTH, y1900.gateShare, today.gateShare, Sector.MIN_STAFFABLE_TO_ORDER,
                 y1900.gateDiplomaWanted, today.gateDiplomaWanted);
-        check("the 1900 " + FIRST_PLANT + " wants over " + CUTTING_CREWS + " times today's diploma crew (R2d's 1900 cutting crews)",
-                y1900.gateDiplomaWanted > CUTTING_CREWS * today.gateDiplomaWanted,
+        check("the 1900 " + FIRST_PLANT + " at the gate needs fewer diploma posts than the fully fitted twin",
+                y1900.gateDiplomaWanted > 0 && y1900.gateDiplomaWanted < today.gateDiplomaWanted,
                 String.format("%.0f against %.0f", y1900.gateDiplomaWanted, today.gateDiplomaWanted));
         check("the 1900 village could staff under MIN_STAFFABLE_TO_ORDER of a " + FIRST_PLANT + " at month " + GATE_MONTH,
                 y1900.gateShare < Sector.MIN_STAFFABLE_TO_ORDER, String.format("%.3f", y1900.gateShare));
@@ -259,6 +261,96 @@ public class Village1900Check {
                 today.gateDiplomaWorkers >= today.gateDiplomaWanted, String.format("%.1f for %.0f", today.gateDiplomaWorkers, today.gateDiplomaWanted));
         check("while the 1900 village's do not cover its own", y1900.gateDiplomaWorkers < y1900.gateDiplomaWanted,
                 String.format("%.1f for %.0f", y1900.gateDiplomaWorkers, y1900.gateDiplomaWanted));
+        if (demand[0] != y1900.g) workshop(demand[0]);
+    }
+
+    /** Compare a real called-back depot with the catalogue crew for the same number of modern depots. */
+    static void workingDepots(Game g) {
+        BuildingsTemplate depot = LongPlaytest.template(g, "Construction Depot");
+        var buildings = g.getBuildingManager();
+        int ordinary = JobType.NO_DIPLOMA.ordinal(), diploma = JobType.DIPLOMA.ordinal();
+        long depots = buildings.getQuantity(depot.getId());
+        long modernOrdinary = depots * depot.defaultRecipe().getJobs(JobType.NO_DIPLOMA);
+        long modernDiploma = depots * depot.defaultRecipe().getJobs(JobType.DIPLOMA);
+        long[] jobs = buildings.getJobArrayByName(depot.getName());
+        var people = g.getPopulationManager();
+        double fill = people.getJobFillRate()[ordinary];
+        double filled = jobs[ordinary] * fill, modernFilledAtSameRate = modernOrdinary * fill;
+        out.printf("   standing depots: ordinary/diploma posts %d/%d, fitted catalogue %d/%d; %.1f ordinary filled, %.1f at catalogue mix and same fill%n",
+                jobs[ordinary], jobs[diploma], modernOrdinary, modernDiploma, filled, modernFilledAtSameRate);
+        check("the funded road calls back depots with ordinary hires above the fitted catalogue mix at the same labour fill",
+                g.getSectors().construction().getPostsOfferedShare() == 1 && depots > 0 && filled > modernFilledAtSameRate
+                        && people.getWagesPerType()[ordinary] > 0);
+        check("the early depots reserve fewer places for diploma-holders while keeping the same combined crew",
+                jobs[diploma] > 0 && jobs[diploma] < modernDiploma
+                        && jobs[ordinary] + jobs[diploma] == modernOrdinary + modernDiploma);
+    }
+
+    /** Make the same shop work on the same date before and after a paid high-speed tool fitting. */
+    static void workshop(Game g) {
+        BuildingsTemplate shop = LongPlaytest.template(g, FIRST_PLANT);
+        var buildings = g.getBuildingManager();
+        String highSpeed = "high-speed-tools", carbide = "carbide-tools";
+        double debt = g.getCityDebt();
+        int month = g.getMonth(), ordinary = JobType.NO_DIPLOMA.ordinal(), diploma = JobType.DIPLOMA.ordinal();
+        // Fund the deliberate order on this copy, as for the road. Let the land office and both held orders charge their usual prices.
+        for (int i = 0; i < 10 && g.getLandManager().getAvailableSqFt() < shop.getLandSqFt(); i++) quietly(g::buyLandBlock);
+        Game.BuildRun held = g.quoteBuildRun(Fitout.without(shop, Set.of(highSpeed, carbide)), 1);
+        if (g.getCash() < held.total()) g.setCashForTest(held.total());
+        double cash = g.getCash();
+        Game.BuildRunResult[] order = { null };
+        quietly(() -> order[0] = g.placeBuildRun(held));
+        var stack = buildings.getStack(shop);
+        boolean paid = order[0].placed() == 1 && order[0].replacement() == null && stack != null
+                && stack.getQuantity() == 0 && stack.getUnderConstruction() == 1
+                && held.readyInvoice() > 0 && cents(cash - g.getCash(), held.readyInvoice()) && g.getCityDebt() == debt;
+        check("fixture: the held unfitted shop invoice is paid and one workshop goes on site", paid, order[0].toString());
+        if (!paid) return;
+        quietly(() -> {
+            FleetOrderSweepCheck.work(g, Integer.MAX_VALUE);
+            g.getSimulationEngineForTest().updatePopulation(g);
+        });
+        long[] early = buildings.getJobArrayByName(FIRST_PLANT);
+        long[] cityEarly = g.getPopulationManager().getJobs().clone();
+        double fill = g.getPopulationManager().getJobFillRate()[ordinary];
+        var output = java.util.Map.copyOf(shop.goodsMade());
+        boolean working = stack.getQuantity() == 1 && stack.getUnfitted(highSpeed) == 1 && stack.getUnfitted(carbide) == 1
+                && early[ordinary] * fill > 0 && !output.isEmpty()
+                && early[ordinary] > shop.defaultRecipe().getJobs(JobType.NO_DIPLOMA)
+                && early[diploma] > 0 && early[diploma] < shop.defaultRecipe().getJobs(JobType.DIPLOMA);
+        check("the early workshop actually employs ordinary workers and reserves fewer posts for diploma-holders", working);
+        Game.CityRefit fitting = g.quoteCityRefit(shop, highSpeed);
+        if (fitting.refusal() == null && g.getCash() < fitting.cost()) g.setCashForTest(fitting.cost());
+        double refitCash = g.getCash();
+        Game.CityRefitResult[] result = { null };
+        quietly(() -> result[0] = g.placeCityRefit(fitting));
+        boolean fitted = result[0].refusal() == null && result[0].replacement() == null && fitting.cost() > 0
+                && cents(refitCash - g.getCash(), fitting.cost()) && g.getCityDebt() == debt;
+        check("fixture: the same shop's held high-speed tool invoice is paid and enters the fitting queue", fitted,
+                String.valueOf(result[0].refusal()));
+        if (!fitted) return;
+        quietly(() -> {
+            for (int pass = 0; pass < 120 && stack.getUnfitted(highSpeed) > 0; pass++) {
+                g.getSimulationEngineForTest().updatePopulation(g);
+                g.workTheFittings();
+            }
+            g.getRecipes().apply(g);
+            g.getSimulationEngineForTest().updatePopulation(g);
+        });
+        long[] later = buildings.getJobArrayByName(FIRST_PLANT);
+        long[] cityLater = g.getPopulationManager().getJobs();
+        RecipeChange withoutTools = shop.getRecipeChanges().stream().filter(change -> highSpeed.equals(change.piece()))
+                .findFirst().orElseThrow();
+        long diplomaAdded = withoutTools.diplomaTransfer() - Math.round(withoutTools.jobs().get(JobType.DIPLOMA));
+        long ordinaryRemoved = withoutTools.diplomaTransfer() + Math.round(withoutTools.jobs().getOrDefault(JobType.NO_DIPLOMA, 0.0));
+        out.printf("   paid shop on m%d: ordinary/diploma %d/%d -> %d/%d after fitting, %.1f ordinary filled before fitting%n",
+                month, early[ordinary], early[diploma], later[ordinary], later[diploma], early[ordinary] * fill);
+        check("installing the high-speed tools creates the catalogue's qualified posts and releases ordinary work at the same output",
+                g.getMonth() == month && stack.getQuantity() == 1 && stack.getUnfitted(highSpeed) == 0
+                        && stack.getUnfitted(carbide) == 1 && output.equals(shop.goodsMade())
+                        && diplomaAdded > 0 && later[diploma] - early[diploma] == diplomaAdded
+                        && ordinaryRemoved > 0 && early[ordinary] - later[ordinary] == ordinaryRemoved
+                        && cityLater[diploma] > cityEarly[diploma]);
     }
 
     /** One native public-works order calls for the standing crews, without changing either played sample or its calendar. */
@@ -355,6 +447,84 @@ public class Village1900Check {
 
     /* ---------------------------------------------------------------- 4 */
 
+    /** Read the automatic works pass on each unmodified played month, before the rest of the budget moves the cash. */
+    static final class RoadFunding {
+        double cashBefore, debtBefore, groundBefore;
+        long[] sitesBefore;
+        double proceeds, face, proceedsThisMonth, capitalThisMonth, groundThisMonth;
+        int closingMonth = -1;
+        record RoadOpened(BuildingsTemplate template, long atLeast) {}
+        final List<RoadOpened> roads = new java.util.ArrayList<>();
+
+        void observe(Game g, boolean after) {
+            var buildings = g.getBuildingManager();
+            if (!after) {
+                cashBefore = g.getCash();
+                debtBefore = g.getDebtManager().getAllPrincipal();
+                groundBefore = g.getLandManager().getLandPurchasesThisMonth();
+                sitesBefore = buildings.getUnderConstructionById();
+                return;
+            }
+            List<AutoBuilder.Step> paid = g.getAutoBuilder().steps().stream()
+                    .filter(step -> step.outcome() == AutoBuilder.Outcome.ORDERED).toList();
+            List<AutoBuilder.Step> fundedRoads = paid.stream()
+                    .filter(step -> BuildAdvice.roadKind(step.measure()) && step.borrowed() > 0).toList();
+            if (fundedRoads.isEmpty()) return;
+            var sales = g.getAutoSalesThisMonth().stream().filter(sale -> sale.by().equals("Automatic building")
+                    && sale.paper().endsWith("-year bond") && sale.sold() > 0 && sale.raised() > 0).toList();
+            double cashRaised = sales.stream().mapToDouble(TimeSkipReport.AutoSale::raised).sum();
+            double faceSold = sales.stream().mapToDouble(TimeSkipReport.AutoSale::sold).sum();
+            double roadProceeds = fundedRoads.stream().mapToDouble(AutoBuilder.Step::borrowed).sum();
+            double roadCost = fundedRoads.stream().mapToDouble(AutoBuilder.Step::cost).sum();
+            double roadGround = fundedRoads.stream().mapToDouble(AutoBuilder.Step::landCost).sum();
+            double totalCost = paid.stream().mapToDouble(AutoBuilder.Step::cost).sum();
+            double ground = paid.stream().mapToDouble(AutoBuilder.Step::landCost).sum();
+            check("the automatic road bond's actual cash proceeds match the funded order and its face enters the debt book",
+                    faceSold > 0 && cents(cashRaised, roadProceeds)
+                            && cents(g.getDebtManager().getAllPrincipal() - debtBefore, faceSold));
+            check("the works pass uses the proceeds and existing cash for paid construction and ground",
+                    roadCost > 0 && roadGround > 0 && roadProceeds < roadCost + roadGround
+                            && cents(g.getLandManager().getLandPurchasesThisMonth() - groundBefore, ground)
+                            && cents(cashBefore + cashRaised - totalCost - ground, g.getCash()));
+            for (AutoBuilder.Step order : fundedRoads) {
+                BuildingsTemplate t = LongPlaytest.template(g, order.building());
+                long queued = buildings.getStack(t).getUnderConstruction() - sitesBefore[t.getId()];
+                check("the bond puts its paid " + order.building() + " onto the village's construction queue",
+                        queued == order.ordered() && queued > 0);
+                roads.add(new RoadOpened(t, buildings.getQuantity(t.getId()) + sitesBefore[t.getId()] + order.ordered()));
+            }
+            proceeds += cashRaised;
+            face += faceSold;
+            proceedsThisMonth = cashRaised;
+            capitalThisMonth = totalCost;
+            groundThisMonth = groundBefore + ground;
+            closingMonth = g.getMonth() + 1;
+            out.printf("   road financing m%d: face %.6fk, cash %.6fk, work %.6fk and ground %.6fk%n",
+                    closingMonth, faceSold, cashRaised, roadCost, roadGround);
+        }
+
+        void closed(Game g) {
+            if (g.getMonth() != closingMonth) return;
+            var budget = g.getEconomyManager().getNationalAccounts();
+            check("the closed budget records the road bond proceeds, capital paid and the ground it bought",
+                    cents(proceedsThisMonth, g.getTreasuryRaised()) && budget.getCapitalSpending() + CENT >= capitalThisMonth
+                            && cents(budget.getLandPurchases(), groundThisMonth),
+                    String.format("raised %.6fk for %.6fk, capital %.6fk for at least %.6fk, ground %.6fk for %.6fk",
+                            g.getTreasuryRaised(), proceedsThisMonth, budget.getCapitalSpending(), capitalThisMonth,
+                            budget.getLandPurchases(), groundThisMonth));
+        }
+
+        boolean allOpened(Game g) {
+            var buildings = g.getBuildingManager();
+            return !roads.isEmpty() && roads.stream()
+                    .allMatch(road -> buildings.getQuantity(road.template().getId()) >= road.atLeast());
+        }
+    }
+
+    static boolean cents(double a, double b) {
+        return Math.abs(a - b) <= CENT;
+    }
+
     static void stall(Seen y1900, Seen today) {
         out.println("\n--- 4. the draw: smaller than the rent pull, no exporter built, and the money not what holds it ---");
         long ex1900 = standing(y1900.g, EXPORTER), exToday = standing(today.g, EXPORTER);
@@ -379,8 +549,20 @@ public class Village1900Check {
         double owedToday = today.g.getDebtManager().getAllPrincipal();
         out.printf("   the treasury at month %d: 1900 cash %.1f, owed %.1f; today cash %.1f, owed %.1f%n", MONTHS, cash, owed,
                 today.g.getCash(), owedToday);
-        check("the 1900 village's treasury holds cash and owes nothing, so the dated money is not what holds it", cash > 0 && owed == 0,
-                String.format("cash %.1f, owed %.1f", cash, owed));
+        RoadFunding roads = y1900.roads;
+        check("the played village uses real bond proceeds for roads that open by month " + MONTHS,
+                roads != null && roads.allOpened(y1900.g) && roads.proceeds > 0
+                        && cents(owed, roads.face));
+        Game g = y1900.g;
+        double interest = g.getEconomyManager().getNationalAccounts().getInterestPaidInCash();
+        out.printf("   road bonds: cash interest %.6fk this month, cash after reserving face %.6fk%n", interest, cash - owed);
+        check("the village pays interest and can cover the remaining road bond face from cash",
+                owed > 0 && cash > owed && interest > 0 && cents(interest, g.getDebtManager().getMonthlyCoupon())
+                        && cents(g.getDebtManager().getOverdraft(), 0) && cents(g.getCentralBank().getAdvancesToTreasury(), 0)
+                        && cents(g.getArrearsTotal(), 0),
+                String.format("cash %.1f, owed %.1f, interest paid %.6f for %.6fk, overdraft %.6fk, advances %.6fk, arrears %.6fk",
+                        cash, owed, interest, g.getDebtManager().getMonthlyCoupon(), g.getDebtManager().getOverdraft(),
+                        g.getCentralBank().getAdvancesToTreasury(), g.getArrearsTotal()));
         double head1900 = cash / Math.max(1, y1900.g.getPopulationManager().getPopulation());
         double headToday = today.g.getCash() / Math.max(1, today.g.getPopulationManager().getPopulation());
         check("and it holds more cash a head than today's twin, which grows on less", head1900 > headToday,
@@ -590,6 +772,10 @@ public class Village1900Check {
             g.setFundDial(LongPlaytest.FUND_DIAL);
             LongPlaytest.seedMarket(g, 0);
             LongPlaytest.startAutomaticWorks(g);
+            if (the1900Way && !home && !apprentices) {
+                seen.roads = new RoadFunding();
+                g.autoBuildProbeForTest = after -> seen.roads.observe(g, after);
+            }
             LongPlaytest.villageBuild(g, "House", 40);
             LongPlaytest.villageBuild(g, "Convenience Store", 3);
             LongPlaytest.villageBuild(g, "Mixed Farm", 2);
@@ -639,6 +825,9 @@ public class Village1900Check {
         Game g = seen.g;
         for (int i = 0; i < n && g.getMonth() < MONTHS; i++) {
             LongPlaytest.runPlayer(g, 1);
+            if (seen.roads != null) {
+                seen.roads.closed(g);
+            }
             double[] window = g.getRecipes().payIndicesForSave();
             seen.took.add(window == null ? Double.NaN : window[window.length - 1]);
             seen.windowed.add(window == null ? 0 : window.length);
