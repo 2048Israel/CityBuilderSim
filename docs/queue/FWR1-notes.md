@@ -564,3 +564,31 @@ the money moves, and only it changes:
   (due $500k to $40k, what was paid) says "No unpaid amount carries over."
   and nothing of a payment to come.
 - FundCheck, AlertsCheck, InboxCheck, SaveFileCheck and the rest of the pick (19 harnesses) on the box: green.
+
+## REV-FWR1 delta 6 on 0ff2ec466: SHIP (2026-12-15 06:16); the trace and the 80
+
+- **Main**: 5e9310975 (TOUR2 0.9.338 plus records) was already merged at
+  02260afd2; nothing new to merge.
+- **The trace moves.** The default playtest ran traced (`-Dplaytest.trace`,
+  main checkout's earth-2 and world-1, soft timing) on 0ff2ec466 and on main
+  5e9310975 (built apart from `git archive`), side by side on the laptop.
+  All eight files are byte-identical up to month 882. At month 883 the
+  `fundValue` column parts: 67,711.838 here and 67,787.138 on main, with
+  every other column of that line the same. This is the warrants valued
+  diluted at the city's mark rather than at the floor quote. From there
+  house, pop, bank, bonds, build and labour part too (lines 919 to 946).
+  Both runs were ended there by their own ids, as the question was settled.
+  So the 80 is owed (EN1).
+- **The 80** (`tools/ensemble/ensemble.sh FWR1`, on the gate box, 26.8 min):
+  classes of 0ff2ec466, scored against `docs/ensemble/0.9.325.md` and
+  committed as `docs/ensemble/FWR1.md`.
+  - Verdict: PASS. Hard criteria 10 of 10, all criteria 23 of 25, no
+    verdict changed.
+  - M1 (the money audit): 0 failed months under all five policies.
+  - F1 (findings): 0 of 16 runs under each policy.
+  - The two misses are AUTO2's A2 (longest spell of inflation over 10%,
+    22 months [13 to 46]) and A3. Both are info and both fail in the
+    baseline too.
+  - AUTO2 reaches 40,000 people in 16 of 16 seeds, at m738 against m758.
+    Its final population is 6,278,913 against 6,397,245, within 1.5x, so
+    it says nothing ("Reading a lag").
