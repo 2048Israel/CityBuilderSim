@@ -702,20 +702,7 @@ public final class GameFiles {
     }
 
     void protectPendingHistory(int slot, SavedHistory.Metadata next) throws IOException {
-        Path city = saveFile(slot);
-        if (!Files.isRegularFile(city, LinkOption.NOFOLLOW_LINKS)) return;
-        SavedHistory.Metadata priorCity = SavedHistory.read(city, false);
-        if (priorCity.cityMonth == null || priorCity.cityId == null) return;
-        SavedTimeline.Context context = new SavedTimeline.Context(priorCity.cityId, priorCity.timelineId, priorCity.pairToken,
-                priorCity.timelineAncestors, priorCity.cityMonth);
-        SavedGenerations.AcceptedHistory pending = new SavedGenerations(directory, true)
-                .acceptedPendingHistory(city, context, priorCity.sourceHash);
-        if (pending == null) return;
-        SavedHistory.Metadata prior = SavedHistory.read(pending.path(), true);
-        boolean own = next != null && SavedTimeline.same(next.cityId, next.timelineId, next.pairToken,
-                prior.cityId, prior.timelineId, prior.pairToken);
-        if (own && !next.contains(prior)) throw new IOException("The history write would discard this city's earlier recorded months.");
-        if (!own) preserveBackupHistory(slot, pending.path(), pending.hash());
+        new PendingHistories(directory, saveFile(slot)).protect(next);
     }
 
     void preserveBackupHistory(int slot, Path source, String hash) throws IOException {

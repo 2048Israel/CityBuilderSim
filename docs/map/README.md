@@ -4,7 +4,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 854 files, 923,201 lines, 43,150 methods, 9,356 constants. `GameVersion.VERSION` is "0.9.337", `SAVE_FORMAT` 68.
+**The tree:** 854 files, 923,280 lines, 43,156 methods, 9,356 constants. `GameVersion.VERSION` is "0.9.337", `SAVE_FORMAT` 68.
 
 ## model (347 files)
 
@@ -130,7 +130,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [FundLedger.java](FundLedger.md) | 810 | 97 | The city's fund's cost basis: what each holding cost, by the average-cost method, what its sales and maturities realized, what it has paid in incom... | 18 |
 | [FundView.java](FundView.md) | 1,015 | 46 | The city's fund as the screens read it (0.7.39): every holding with its average cost and P&L, what the fund has made since it began and by kind, it... | 14 |
 | [Game.java](Game.md) | 25,780 | 1195 | sections: A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30), THE CITY FOUNDED THE 1900 WAY, AND WHAT A NEW BUILDING COMES WITH (R1b, 2026-11-05; do... | 458 |
-| [GameFiles.java](GameFiles.md) | 1,310 | 101 | Where the game keeps its files, and how it writes them. | 288 |
+| [GameFiles.java](GameFiles.md) | 1,297 | 101 | Where the game keeps its files, and how it writes them. | 288 |
 | [GameLog.java](GameLog.md) | 640 | 32 | Everything the game prints, written somewhere a player can find it. | 14 |
 | [GamePrefs.java](GamePrefs.md) | 371 | 50 | How the player likes the window, kept between runs. | 35 |
 | [GameVersion.java](GameVersion.md) | 8,453 | 6 | What build this is, and what shape its saves are. | 37 |
@@ -238,7 +238,7 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [PartnerTrade.java](PartnerTrade.md) | 621 | 44 | The city's trade by partner: what it sold to each nation and bought of each this month and so far this year, by good, and every finished year's tab... | 24 |
 | [PartnersView.java](PartnersView.md) | 315 | 16 | The Partners board's and a nation's page's figures (WN6; docs/studies/spec-nations.md 8, boards 2 and 3, D29): the table of who the city trades wit... | 6 |
 | [PayTier.java](PayTier.md) | 135 | 6 | The six pay levels a household can be in. | 100 |
-| [PendingHistories.java](PendingHistories.md) | 135 | 13 | A native target's temporary full history, bound to the exact city that can publish beside it. | 4 |
+| [PendingHistories.java](PendingHistories.md) | 209 | 18 | A native target's temporary full history, bound to the exact city that can publish beside it. | 5 |
 | [PolicyDates.java](PolicyDates.md) | 188 | 17 | When Canada first had each of the Policy tab's levers, as history: the game month Canada first had each one in a city founded in January 1900, the ... | 27 |
 | [PolicyPreview.java](PolicyPreview.md) | 736 | 58 | What a staged set of the Policy tab's dials would do, by the model's own arithmetic (0.7.36): the tax take under another policy, line by line, and ... | 27 |
 | [PolicyRates.java](PolicyRates.md) | 357 | 25 | The policy rates of the eight central banks of the moneys the vault holds (XR4; spec-exchange-rates 3.8, Jerus's calls 9 and 11): the Federal Reser... | 14 |
@@ -281,11 +281,11 @@ Generated 2026-12-14 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [SaveConversions.java](SaveConversions.md) | 541 | 45 | The ordered, one-format steps that bring a saved city and its history to this build. | 9 |
 | [SaveCopy.java](SaveCopy.md) | 54 | 5 | The small copies a save's snapshot is made of: a list or map copied, with each element copied too where the elements can change. | 9 |
 | [SaveHeader.java](SaveHeader.md) | 156 | 23 | Just enough of a save to label it on the slot list. | 14 |
-| [SaveWriter.java](SaveWriter.md) | 339 | 22 | The one thread saves are written on, for the whole JVM: it takes a finished snapshot of a city and turns it into the save, the map and the history ... | 12 |
+| [SaveWriter.java](SaveWriter.md) | 341 | 22 | The one thread saves are written on, for the whole JVM: it takes a finished snapshot of a city and turns it into the save, the map and the history ... | 12 |
 | [SavedBackups.java](SavedBackups.md) | 216 | 13 | One recoverable rolling backup generation for a native target's city, map and history. | 3 |
 | [SavedCities.java](SavedCities.md) | 327 | 24 | The player's other saved cities as the Rankings board reads them (spec-leaderboards 5, LB3): slots 1 to GameFiles.SLOT_COUNT of a GameFiles, read o... | 6 |
-| [SavedGenerations.java](SavedGenerations.md) | 273 | 28 | The last exact published city of each timeline, independently of its optional graphs. | 12 |
-| [SavedHistory.java](SavedHistory.md) | 778 | 63 | Ownership and time bounds of a saved history, independently of a successful pair write. | 12 |
+| [SavedGenerations.java](SavedGenerations.md) | 274 | 28 | The last exact published city of each timeline, independently of its optional graphs. | 12 |
+| [SavedHistory.java](SavedHistory.md) | 793 | 64 | Ownership and time bounds of a saved history, independently of a successful pair write. | 12 |
 | [SavedTimeline.java](SavedTimeline.md) | 307 | 35 | The proven branch of a founded city, with each ancestor bounded by its earliest intervening fork. | 16 |
 | [SchoolAttendance.java](SchoolAttendance.md) | 143 | 5 | Who goes to school by year: the share of a basic stage's age who would take a seat there, in a city founded the 1900 way. | 3 |
 | [SchoolingLadder.java](SchoolingLadder.md) | 173 | 15 | What each qualification pays after its course's cost, as a level monthly wage. | 8 |

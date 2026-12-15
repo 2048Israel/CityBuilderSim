@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -16,6 +17,8 @@ import java.util.Objects;
 final class PendingHistories {
     private static final Gson GSON = new Gson();
     private final Path authority, target, folder, ledger;
+    private final GameFiles files;
+    private final int slot;
     private record Binding(SavedGenerations.Witness city, SavedGenerations.StagedHistory history) { }
     private record Ledger(Binding before, Binding after) { }
 
@@ -24,6 +27,12 @@ final class PendingHistories {
         this.target = target.toAbsolutePath().normalize();
         folder = directory(this.authority);
         ledger = folder.resolve(this.target.getFileName() + ".json");
+        files = new GameFiles(this.authority, this.authority.resolve("no-legacy"));
+        int found = -1;
+        for (int next = GameFiles.AUTOSAVE_SLOT; next <= GameFiles.SLOT_COUNT; next++)
+            if (files.saveFile(next).equals(this.target)) { found = next; break; }
+        if (found < 0) throw new IllegalArgumentException("The pending native city is not a save slot.");
+        slot = found;
     }
 
     static Path directory(Path authority) {
@@ -48,18 +57,61 @@ final class PendingHistories {
     Path path(SavedGenerations.StagedHistory history) throws IOException {
         Path relative = Path.of(history.path());
         Path path = authority.resolve(relative).normalize();
-        if (relative.isAbsolute() || !folder.equals(path.getParent())) throw new IOException("The pending native history path is invalid.");
+        if (relative.isAbsolute() || !folder.equals(path.getParent())
+                || !path.getFileName().toString().startsWith(target.getFileName() + ".history-")
+                || !path.getFileName().toString().endsWith(".tmp")) throw new IOException("The pending native history path is invalid.");
         return path;
+    }
+
+    private boolean matches(Binding bound, SavedHistory.Reference reference) {
+        SavedTimeline.Context city = bound.city().city();
+        SavedHistory.Metadata axis = reference.metadata;
+        return bound.history().hash().equals(reference.hash) && axis.axis && axis.ordered
+                && city.pairToken() != null && city.pairToken().equals(bound.history().pairToken())
+                && city.pairToken().equals(axis.pairToken) && Objects.equals(city.cityId(), axis.cityId)
+                && Objects.equals(city.timelineId(), axis.timelineId) && city.ancestors().equals(axis.timelineAncestors)
+                && axis.endsAt(city.month()) && !axis.aheadOf(city.month());
+    }
+
+    private SavedHistory.Reference verified(Binding bound) throws IOException {
+        if (bound == null) return null;
+        if (bound.city() == null || bound.city().city() == null || bound.city().cityHash() == null
+                || !bound.city().cityHash().matches("[0-9a-f]{64}") || bound.history() == null || bound.history().hash() == null)
+            throw new IOException("The pending native history binding is damaged.");
+        Path source = path(bound.history());
+        if (!Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) return null; // Its final rename may already have landed.
+        SavedHistory.Reference reference = SavedHistory.Reference.capture(source, false);
+        if (!matches(bound, reference)) throw new IOException("The pending native history does not match its city binding.");
+        return reference;
+    }
+
+    /** Every proven binding remains discoverable when the player restores another exact city generation. */
+    List<SavedHistory.Reference> candidates() throws IOException {
+        Ledger state = read();
+        if (state == null) return List.of();
+        List<SavedHistory.Reference> found = new ArrayList<>();
+        for (Binding binding : new Binding[] { state.before(), state.after() }) {
+            SavedHistory.Reference reference = verified(binding);
+            if (reference != null && found.stream().noneMatch(prior -> prior.hash.equals(reference.hash))) found.add(reference);
+        }
+        return List.copyOf(found);
     }
 
     SavedGenerations.AcceptedHistory accepted(SavedTimeline.Context city, String cityHash) throws IOException {
         Binding bound = selected(read(), cityHash);
         if (bound == null || !bound.city().equals(new SavedGenerations.Witness(city, cityHash))
                 || !Objects.equals(city.pairToken(), bound.history().pairToken())) return null;
-        Path source = path(bound.history());
-        if (!Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) return null; // The final rename may already have landed.
-        if (!bound.history().hash().equals(GameFiles.fileHash(source))) throw new IOException("The pending native history changed.");
-        return new SavedGenerations.AcceptedHistory(source, bound.history().hash());
+        SavedHistory.Reference reference = verified(bound);
+        return reference == null ? null : new SavedGenerations.AcceptedHistory(reference.path, reference.hash);
+    }
+
+    void protect(SavedHistory.Metadata next) throws IOException {
+        for (SavedHistory.Reference prior : candidates()) {
+            boolean own = next != null && SavedTimeline.same(next.cityId, next.timelineId, next.pairToken,
+                    prior.metadata.cityId, prior.metadata.timelineId, prior.metadata.pairToken);
+            if (own && !next.contains(prior.metadata))
+                throw new IOException("The history write would discard this city's earlier recorded months.");
+        }
     }
 
     SavedGenerations.StagedHistory stage(HistorySave history) throws IOException {
@@ -88,6 +140,8 @@ final class PendingHistories {
         String oldHash = Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) ? GameFiles.fileHash(target) : null;
         Binding old = selected(previous, oldHash);
         Ledger pending = new Ledger(old, history == null ? null : new Binding(city, history));
+        SavedHistory.Reference continuing = verified(pending.after());
+        preserveDiscarded(previous, pending, continuing == null ? null : continuing.metadata);
         store(pending);
         discard(previous, pending);
     }
@@ -98,9 +152,13 @@ final class PendingHistories {
         if (state == null) return;
         String hash = Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) ? GameFiles.fileHash(target) : null;
         Binding kept = selected(state, hash);
-        if (kept != null && Files.isRegularFile(liveHistory, LinkOption.NOFOLLOW_LINKS)
-                && kept.history().hash().equals(GameFiles.fileHash(liveHistory))) kept = null;
+        SavedHistory.Reference continuing = verified(kept);
+        if (kept != null && Files.isRegularFile(liveHistory, LinkOption.NOFOLLOW_LINKS)) {
+            SavedHistory.Reference live = SavedHistory.Reference.capture(liveHistory, false);
+            if (matches(kept, live)) { continuing = live; kept = null; }
+        }
         Ledger next = kept == null ? null : new Ledger(null, kept);
+        preserveDiscarded(state, next, continuing == null ? null : continuing.metadata);
         if (next == null) Files.deleteIfExists(ledger); else store(next);
         discard(state, next);
     }
@@ -114,12 +172,28 @@ final class PendingHistories {
                 || state.after() != null && path(state.after().history()).equals(path));
     }
 
+    private void preserveDiscarded(Ledger previous, Ledger next, SavedHistory.Metadata continuing) throws IOException {
+        if (previous == null) return;
+        for (Binding binding : new Binding[] { previous.before(), previous.after() })
+            if (binding != null && !referenced(next, path(binding.history()))) {
+                SavedHistory.Reference prior = verified(binding);
+                if (prior != null && (continuing == null || !continuing.axis || !continuing.ordered
+                        || !SavedTimeline.same(continuing.cityId, continuing.timelineId, continuing.pairToken,
+                                prior.metadata.cityId, prior.metadata.timelineId, prior.metadata.pairToken)
+                        || !continuing.contains(prior.metadata)))
+                    files.preserveBackupHistory(slot, prior.path, prior.hash);
+            }
+    }
+
     private void discard(Ledger previous, Ledger next) throws IOException {
         if (previous == null) return;
         for (Binding binding : new Binding[] { previous.before(), previous.after() })
             if (binding != null) {
                 Path source = path(binding.history());
-                if (!referenced(next, source)) Files.deleteIfExists(source);
+                if (!referenced(next, source)) {
+                    verified(binding);
+                    Files.deleteIfExists(source);
+                }
             }
     }
 

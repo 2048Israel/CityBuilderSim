@@ -724,7 +724,7 @@ The six existing loadOlder cells now assert a new branch, its ancestor cutoff, a
 | Recording recovery | Load older, diverge, save and reopen | A new branch is bounded at the loaded month and retains its own new figures. | `R16-4-loadOlder-C` |
 | Replay scratch | Load older, diverge, save and reopen | A new branch is bounded at the loaded month even without a later scratch graph on disk. | `R16-4-loadOlder-R` |
 | Adopted legacy | Load older, diverge, save and reopen | A new branch is bounded at the loaded month even when the later legacy graph is unmarked. | `R16-4-loadOlder-L` |
-| Ordinary own rolling history backup | Select, then rotate by autosave | Every offered generation remains openable; an ordinary rolling own prefix need not be offered. | `R16-5` |
+| Ordinary own rolling history backup | Inspect actual A21 beside A22 and open all offered sources | The ordinary own prefix is not advertised; every source actually offered opens. | `R16-5` |
 
 ### Queued generation paths (two additional rows)
 
@@ -779,7 +779,7 @@ Fixture commit e6a7db315 runs against unchanged production 61fd707d2. In target/
 
 The corrected backup-selection fixture starts A19 in numbered scratch slot 10 with no autosave, then really writes autosaves 20, 21 and 22. Every whole-pair and backup-generation premise passes; B selects exact future A21, A's real month 23 rotates it to A22, and the offered A21 selection fails. target/SAVE1-r17-red2-evidence/ retains this genuine red on unchanged production 61fd707d2: Compatibility 179.1s, dispatcher PID 44316, wrapper 400.82s. The eight matching Quit writes now have a separate passing premise. All new months are audited; no player's files or slots were used. These are initially red evidence, not final verification.
 
-The six new focused paths below join the 96 earlier table IDs (102 total). Each names its real fixture; the existing ordinary-prefix R16-5 backup check is superseded by the stronger future-backup R17-5 condition.
+The six new focused paths below join the 96 earlier table IDs (102 total). Each names its real fixture; ordinary-prefix R16-5 is retained alongside the stronger future-backup R17-5 selection and rotation.
 
 | Source | Event | What the player must see | Fixture |
 |---|---|---|---|
@@ -821,3 +821,39 @@ The stronger pending finding is red in target/SAVE1-r17-pending-red3-evidence, a
 Seven outcomes then fail: the only H20 is not offered, Quit continues the old timeline, the H20 binding disappears without its immutable archive, pinned and fresh post-restart selectors cannot recover it, and the old uncertain head is overwritten. This is a real observation loss, unlike the earlier second-publication probe. All other Compatibility assertions pass. The exact red fixture and its generated maps are committed immediately with this paragraph before production changes. The extra real turn makes 26 additional R17 audited closes; no old model-month coverage was removed.
 
 The fixes already checked by that run include all metadata-permission cases, legacy replay and own-future/unresolved-origin restore paths. Replay separately passed 172.2 seconds in target/SAVE1-r17-pending-red2-evidence with its relocated metadata inventory. That inventory validates native hashed heads, their actual witnesses, the single empty lock and bounded target ledgers, while continuing to reject stray native save families. R16-5's ordinary own-backup selector control is retained, not superseded by R17-5.
+
+### Seventeenth-review core green checkpoint
+
+The exclusive pending-history finding is mended. Every verified ledger binding remains a graph candidate, even after another city generation is restored. A matching complete pair still ranks first. An owned abandoned future stays outside the live prefix and makes the next write fork. Before a verified binding is removed, its native history is retained immutably unless a valid continuing same-timeline history covers it. Archival precedes ledger replacement; preflight checks only refuse destructive truncation. An unbound temporary stage is not publication proof and creates no archive on an early refusal. If neither city nor history lands, settlement does not change the old ledger. Pending head recovery on the old physical bytes stays unresolved and leaves that evidence untouched; it cannot certify that the newer city never landed. Exact new-byte recovery remains supported. Mutable graph selections use private copies, so later replacement or in-place rewriting cannot change the selected bytes.
+
+All seven first-only pending outcomes are now green, including the actual Quit fork, exact immutable H20, the original pinned selectors, a newly enumerated post-restart selector and unchanged old uncertain heads. R17-1/2/4/5/7/8, the head/lock/journal failure controls, physical-publication recovery and every previous table path also pass. The five groups below complete the 107-row table: 78 source/event matrix rows, 16 generation rows, two queue rows and eleven R17 groups. These are documented groups, not 107 separate runs or unique source/event combinations. R15 B/C recover their histories through backups/recordings while their city loads still use native slots.
+
+| Source | Event | Player-visible result | Caused fixture |
+|---|---|---|---|
+| Complete native A19 with unreadable source head | Load, then Save As to a fresh writable destination | Exact own graphs and city save on a safe child; source evidence remains unchanged. | `R17-head-IO` |
+| Complete native A19 in writable saves | Same-folder Save As with an obsolete root lock obstruction | The whole city saves using only the native directory's write permission. | `R17-root-lock` |
+| Complete autosave A19 with unrelated damaged slot-10 journal | Resume, fresh Save As and write to the affected slot | The valid pair loads/saves; malformed JSON and real directory failures stay isolated, and the affected slot refuses. | `R17-journal-IO` |
+| Actual A20 physically swapped before head commit | Read-only pending recovery and reopen | Exact newest native city and every A20 graph recover without changing source bytes. | `R17-PUB` |
+| First-only interrupted A20 plus restored real A19 backups | Load, same-month Quit and restart | H19 stays live, exclusive H20 stays labelled/reachable, and the writer forks before publishing. | `R17-pending-restore` |
+
+Final core evidence: target/SAVE1-r17-final-evidence, PID 46708, 21:27:34-22:22:45 on 2026-12-14; wrapper 3310.9015 seconds. The box was running three checks, so the dispatcher chose guarded laptop serial, not an ensemble or gate. Fast compiled in 222 seconds; named compile took 27 seconds. All eleven harnesses exited zero, with 8,677 assertion executions (repeated labels are distinct actual loop/case checks) and one separate soft timing assertion. No firm stale finding; 262 soft entries. The raw final BuildCardCheck.log was copied from target/checks before any later run because the wrapper's copy list mistakenly named BuildCard.log. Its timestamp and times.tsv identify this same named run; its 290 successful assertions are included once.
+
+| Harness | Seconds on this laptop run | Successful assertion executions |
+|---|---:|---:|
+| SaveCompatibilityCheck | 624.0 | 1315 |
+| SaveSlotCheck | 576.9 | 297 |
+| PanelPagesCheck | 485.7 | 1710 |
+| SaveFileCheck | 458.4 | 2397 |
+| ReplayCheck | 170.7 | 319 |
+| FrameCheck | 133.4 | 209 |
+| ReadPathCheck | 101.4 | 93 |
+| HistoryCheck | 51.2 | 1792 |
+| InboxCheck | 35.0 | 90 |
+| CardCheck | 29.3 | 165 |
+| BuildCardCheck | 26.8 | 290 |
+
+OldTown's honest format-68 history retains all 6,003 observations, its stable adopted identity and folded intervals, and the actual audited continuation saves and reloads month 6026 with every graph, debt survey and city figure checked. No frozen fixture changed. The 26 added R17 audited turns cause the required cases; no simulation or conservation check was retired. This laptop's 2692.8 summed named seconds are not a claim about the gate box's whole-suite budget or monthly cost. Those remain due at the authorized whole-suite branch gate.
+
+For the manual: reopening the newest complete generation continues its timeline. Restoring an older generation, repairing a proven abandoned future or resolving an uncertain origin starts a branch before the next write. Earlier graphs remain separately labelled and reachable; their future observations do not enter the live graphs or economic decisions.
+
+This is a core checkpoint before merging newly shipped TOUR2 (0.9.338). The final mends record states the merged source and its focused checks separately. No ensemble or dry-run result is claimed here.

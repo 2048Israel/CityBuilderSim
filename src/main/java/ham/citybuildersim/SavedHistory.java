@@ -460,12 +460,13 @@ final class SavedHistory {
             Path known = files.get(hash);
             if (known != null) return verified(known, hash);
             Path kept = folder.resolve(hash);
-            try { Files.createLink(kept, source); }
-            catch (IOException | UnsupportedOperationException denied) {
-                Files.deleteIfExists(kept);
+            try {
                 Files.copy(source, kept);
+                verified(kept, hash);
+            } catch (IOException | RuntimeException failure) {
+                Files.deleteIfExists(kept);
+                throw failure;
             }
-            verified(kept, hash);
             files.put(hash, kept);
             return kept;
         }
@@ -515,6 +516,11 @@ final class SavedHistory {
 
     /** Only this namespace's fixed graph names are visited: never month files or arbitrary descendants. */
     static List<Path> candidates(GameFiles files, int slot, String recordingId) throws IOException {
+        return candidates(files, slot, recordingId, null);
+    }
+
+    private static List<Path> candidates(GameFiles files, int slot, String recordingId,
+                                         java.util.Map<Path, Reference> pending) throws IOException {
         var paths = new java.util.LinkedHashSet<Path>();
         paths.add(files.historyFile(slot));
         Path recordings = files.recordingsDirectory().toAbsolutePath().normalize();
@@ -522,6 +528,12 @@ final class SavedHistory {
         for (int s = GameFiles.AUTOSAVE_SLOT; s <= GameFiles.SLOT_COUNT; s++) {
             Path history = files.historyFile(s);
             addGraphPaths(paths, history.toAbsolutePath().getParent(), history.getFileName().toString());
+            try {
+                for (Reference reference : new PendingHistories(files.getDirectory(), files.saveFile(s)).candidates()) {
+                    paths.add(reference.path);
+                    if (pending != null) pending.put(reference.path, reference);
+                }
+            } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
             Path physical = history.toAbsolutePath().resolveSibling(history.getFileName() + ".bak");
             Path logical;
             try { logical = SavedBackups.logical(files, s, history); }
@@ -581,7 +593,8 @@ final class SavedHistory {
         Metadata useful = null;
         boolean exactWinner = false;
         Path sourcePath = files.historyFile(slot).toAbsolutePath().normalize();
-        List<Path> candidates = new ArrayList<>(candidates(files, slot, city.getRecordingId()));
+        var pendingReferences = new java.util.LinkedHashMap<Path, Reference>();
+        List<Path> candidates = new ArrayList<>(candidates(files, slot, city.getRecordingId(), pendingReferences));
         Reference pendingSource = null;
         Path cityFile = files.saveFile(slot);
         if (Files.isRegularFile(cityFile, LinkOption.NOFOLLOW_LINKS)) {
@@ -601,6 +614,7 @@ final class SavedHistory {
             try {
                 Reference reference = source != null && candidate.toAbsolutePath().normalize().equals(source.path) ? source
                         : pendingSource != null && candidate.toAbsolutePath().normalize().equals(pendingSource.path) ? pendingSource
+                        : pendingReferences.containsKey(candidate.toAbsolutePath().normalize()) ? pendingReferences.get(candidate.toAbsolutePath().normalize())
                         : nativeCandidate(candidate, oldSchemaHashes);
                 if (reference == null) continue;
                 Metadata axis = reference.metadata;
@@ -621,7 +635,8 @@ final class SavedHistory {
                 boolean requested = reference.path.getParent().equals(sourcePath.getParent())
                         && (name.equals(sourcePath.getFileName().toString())
                         || name.startsWith(sourcePath.getFileName() + "."));
-                boolean retained = name.endsWith(".original") || name.endsWith(".bak");
+                boolean retained = name.endsWith(".original") || name.endsWith(".bak")
+                        || pendingReferences.containsKey(reference.path) && (pendingSource == null || !pendingSource.path.equals(reference.path));
                 boolean sameFounding = city.getCityId() != null && city.getCityId().equals(axis.cityId);
                 boolean excludedTail = own && axis.aheadOf(acceptedThrough);
                 boolean rollingOwn = name.endsWith(".bak") && own && !axis.aheadOf(throughMonth)

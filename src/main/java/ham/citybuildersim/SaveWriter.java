@@ -161,9 +161,11 @@ public final class SaveWriter {
                             GameFiles.Result historyResult = ready != null ? files.installNativeHistory(slot, ready)
                                     : GameFiles.Result.failed(files.historyFile(slot), historyProblem);
                             if (!historyResult.ok) System.out.println(historyResult.message());
-                            try { pending.settle(files.historyFile(slot)); }
-                            catch (java.io.IOException | RuntimeException cleanup) {
-                                System.out.println("The native history proof remains for recovery: " + cleanup);
+                            if (result.ok || historyResult.ok) {
+                                try { pending.settle(files.historyFile(slot)); }
+                                catch (java.io.IOException | RuntimeException cleanup) {
+                                    System.out.println("The native history proof remains for recovery: " + cleanup);
+                                }
                             }
                             stage("afterHistory");
                             return result.withHistory(historyResult);

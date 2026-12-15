@@ -125,7 +125,8 @@ final class SavedGenerations {
             String actual = Files.notExists(target, LinkOption.NOFOLLOW_LINKS) ? null : GameFiles.fileHash(target);
             Generation selected;
             if (Objects.equals(actual, pending.newHash())) selected = pending.after();
-            else if (Objects.equals(actual, pending.oldHash())) selected = pending.before();
+            // The old bytes may be a restored backup of a city that already reached the new publication.
+            else if (Objects.equals(actual, pending.oldHash())) return unresolved(city);
             else throw new IOException("The interrupted city publication cannot yet be verified: " + target);
             if (!readOnly) {
                 if (selected == null) Files.delete(file);

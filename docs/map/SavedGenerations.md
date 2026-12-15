@@ -1,4 +1,4 @@
-# SavedGenerations.java - 273 lines · 28 methods · 3 constants · model
+# SavedGenerations.java - 274 lines · 28 methods · 3 constants · model
 
 `ham/citybuildersim/SavedGenerations.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -23,19 +23,19 @@
 |---:|---|---|
 | 26 | `private final Path authority` |  |
 | 27 | `private final boolean readOnly` |  |
-| 228 | `private final SavedTimeline.Context city` |  |
-| 229 | `private final String writer` |  |
-| 230 | `private final long ordinal` |  |
-| 231 | `private final Generation before` |  |
-| 232 | `private Generation published` |  |
-| 233 | `private StagedHistory stagedHistory` |  |
-| 234 | `java.util.function.Consumer<String> stageForChecks` |  |
+| 229 | `private final SavedTimeline.Context city` |  |
+| 230 | `private final String writer` |  |
+| 231 | `private final long ordinal` |  |
+| 232 | `private final Generation before` |  |
+| 233 | `private Generation published` |  |
+| 234 | `private StagedHistory stagedHistory` |  |
+| 235 | `java.util.function.Consumer<String> stageForChecks` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 22 | 252 | **type** `final class SavedGenerations` | The last exact published city of each timeline, independently of its optional graphs. |
+| 22 | 253 | **type** `final class SavedGenerations` | The last exact published city of each timeline, independently of its optional graphs. |
 | 29 | 1 | **type** `record Witness(SavedTimeline.Context city, String cityHash)` |  |
 | 30 | 1 | **type** `record StagedHistory(String path, String hash, String pairToken)` |  |
 | 31 | 1 | **type** `record AcceptedHistory(Path path, String hash)` |  |
@@ -54,22 +54,22 @@
 | 59 | 3 | `private static Generation unresolved(SavedTimeline.Context city)` |  |
 | 64 | 36 | `static GameFiles.Result withLock(Path authority, Path target, java.util.function.Supplier<GameFiles.Result> action)` | Only the destination is locked: a read-only Save As source never acquires a write obligation. |
 | 101 | 4 | `private Path file(SavedTimeline.Context city)` |  |
-| 107 | 34 | `private Generation recover(SavedTimeline.Context city)` | An interrupted publication resolves only from verified old or new target bytes. |
-| 142 | 6 | `private static void verify(Generation generation, SavedTimeline.Context city) throws IOException` |  |
-| 150 | 27 | `Generation current(SavedTimeline.Context city, SavedTimeline.Loaded loaded, Path recording) throws IOException` | Bootstrap streams at most the 22 native city files and the recording's latest checkpoint. |
-| 178 | 4 | `private static boolean sameTimeline(SavedTimeline.Context first, SavedTimeline.Context second)` |  |
-| 183 | 11 | `private static void addNative(List<Witness> candidates, SavedTimeline.Context wanted, Path path)` |  |
-| 195 | 11 | `private static Witness latest(Path folder) throws IOException` |  |
-| 208 | 8 | `void rememberLatest(Path folder) throws IOException` | A rewind cannot erase the only witness that the old timeline reached a later generation. |
-| 217 | 3 | `Publication publication(SavedTimeline.Context city, String writer, long ordinal, Generation before)` |  |
-| 222 | 3 | `AcceptedHistory acceptedPendingHistory(Path target, SavedTimeline.Context city, String cityHash) throws IOException` | A load may use only the private history bound to its exact accepted city, and never changes its source folder. |
-| 227 | 36 | **type** `final class Publication` | Explicitly passed only to a native city or recording checkpoint's final swap. |
-| 235 | 3 | `Publication(SavedTimeline.Context city, String writer, long ordinal, Generation before)` _(in SavedGenerations.Publication)_ |  |
-| 238 | 1 | `void stagedHistory(StagedHistory history)` _(in SavedGenerations.Publication)_ |  |
-| 239 | 19 | `void prepare(Path target, Path tmp, String cityHash) throws IOException` _(in SavedGenerations.Publication)_ |  |
-| 258 | 1 | `void committed() throws IOException` _(in SavedGenerations.Publication)_ |  |
-| 259 | 1 | `void swapped()` _(in SavedGenerations.Publication)_ |  |
-| 260 | 1 | `Generation generation()` _(in SavedGenerations.Publication)_ |  |
-| 261 | 1 | `Path authority()` _(in SavedGenerations.Publication)_ |  |
-| 264 | 9 | `private static void store(Path file, Head head) throws IOException` |  |
+| 107 | 35 | `private Generation recover(SavedTimeline.Context city)` | An interrupted publication resolves only from verified old or new target bytes. |
+| 143 | 6 | `private static void verify(Generation generation, SavedTimeline.Context city) throws IOException` |  |
+| 151 | 27 | `Generation current(SavedTimeline.Context city, SavedTimeline.Loaded loaded, Path recording) throws IOException` | Bootstrap streams at most the 22 native city files and the recording's latest checkpoint. |
+| 179 | 4 | `private static boolean sameTimeline(SavedTimeline.Context first, SavedTimeline.Context second)` |  |
+| 184 | 11 | `private static void addNative(List<Witness> candidates, SavedTimeline.Context wanted, Path path)` |  |
+| 196 | 11 | `private static Witness latest(Path folder) throws IOException` |  |
+| 209 | 8 | `void rememberLatest(Path folder) throws IOException` | A rewind cannot erase the only witness that the old timeline reached a later generation. |
+| 218 | 3 | `Publication publication(SavedTimeline.Context city, String writer, long ordinal, Generation before)` |  |
+| 223 | 3 | `AcceptedHistory acceptedPendingHistory(Path target, SavedTimeline.Context city, String cityHash) throws IOException` | A load may use only the private history bound to its exact accepted city, and never changes its source folder. |
+| 228 | 36 | **type** `final class Publication` | Explicitly passed only to a native city or recording checkpoint's final swap. |
+| 236 | 3 | `Publication(SavedTimeline.Context city, String writer, long ordinal, Generation before)` _(in SavedGenerations.Publication)_ |  |
+| 239 | 1 | `void stagedHistory(StagedHistory history)` _(in SavedGenerations.Publication)_ |  |
+| 240 | 19 | `void prepare(Path target, Path tmp, String cityHash) throws IOException` _(in SavedGenerations.Publication)_ |  |
+| 259 | 1 | `void committed() throws IOException` _(in SavedGenerations.Publication)_ |  |
+| 260 | 1 | `void swapped()` _(in SavedGenerations.Publication)_ |  |
+| 261 | 1 | `Generation generation()` _(in SavedGenerations.Publication)_ |  |
+| 262 | 1 | `Path authority()` _(in SavedGenerations.Publication)_ |  |
+| 265 | 9 | `private static void store(Path file, Head head) throws IOException` |  |
 
