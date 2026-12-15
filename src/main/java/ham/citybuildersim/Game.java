@@ -23946,9 +23946,9 @@ public class Game {
             // struck at the floor on more shares than the bank has, is put back to the room; a city saved under the rule loads as it was.
             double outBefore = bank.warrantSharesOut();
             warrantsCutAtLoad = bank.repairWarrants(equity.getShares(Equity.BANK));
-            if (warrantsCutAtLoad > 0) GameLog.note(String.format("The city's warrants on the bank reached %,.0f of its %,.0f shares;"
-                    + " %,.0f of them were cancelled, leaving them on %.0f%% of its shares.", outBefore, equity.getShares(Equity.BANK),
-                    warrantsCutAtLoad, Bank.WARRANT_MAX_SHARE * 100));
+            if (warrantsCutAtLoad > 0) GameLog.note(String.format("The city's warrants on the bank reached %s of its %s shares;"
+                    + " %s of them were cancelled, leaving them on %.0f%% of its shares.", Inbox.shareCount(outBefore),
+                    Inbox.shareCount(equity.getShares(Equity.BANK)), Inbox.shareCount(warrantsCutAtLoad), Bank.WARRANT_MAX_SHARE * 100));
             // ...or no market. The desk's mark is put back from the quote and
             // the inventory, without calling the difference income.
             // ...on its books since 0.7.12 round 2; a save from before them
@@ -25208,7 +25208,7 @@ public class Game {
             buildingManager.inferContracts(this::ownerOfOrder, this::recoveredOnOldContract);
         }
         // ...and last of all, for a save from before the rule (no base recorded for its transfer), the fund's pending transfer held
-        // to what it could owe and every letter on the mark put right, cut or not (REV-FWR1 2, 6, 9; delta 3 1, 2, 6; delta 4 2):
+        // to the line (10% of what it holds and paid) and every letter on the mark put right, cut or not (REV-FWR1; delta 3; delta 4 2):
         // see afterTheRepair().
         boolean older = !Double.isFinite(fund.getTransferBase());
         transferCutAtLoad = fund.capPendingTransfer(fundValue());
@@ -25221,7 +25221,7 @@ public class Game {
     /** ...for a harness: what the load in hand cancelled. */
     double warrantsCutAtLoadForCheck() { return warrantsCutAtLoad; }
 
-    /** The fund's pending transfer the last load held to what it could owe (TreasuryFund.capPendingTransfer()): {due, due', toRaise, toRaise', most, base, paid}, or null. */
+    /** The fund's pending transfer the last load reduced to the line (TreasuryFund.capPendingTransfer()): {due, due', toRaise, toRaise', most, base, paid}, or null. */
     private double[] transferCutAtLoad;
 
     /** ...for a harness: what the load in hand cut, or null. */

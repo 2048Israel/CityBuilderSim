@@ -674,8 +674,9 @@ public class FundCheck {
     }
 
     /**
-     * The most the fund could owe this month on what it holds, worked here from the dials (REV-FWR1 delta 3 1, 2): the larger of the
-     * dial's top step and IDLE_TRANSFER_SHARE, of the fund at the city's marks (fundByHand()) and what the month paid.
+     * The line an older save's pending transfer is reduced to at its load, worked here from the dials (REV-FWR1 delta 3 1, 2): the
+     * larger of the dial's top step and IDLE_TRANSFER_SHARE, of the fund at the city's marks (fundByHand()) and what the month
+     * paid. Not the most the fund could have owed: an older save does not record what its transfer was struck on (delta 5 1).
      */
     static double mostOwed(Game g) {
         double share = Math.max(TreasuryFund.MAX_WITHDRAWAL_STEPS * TreasuryFund.WITHDRAWAL_STEP, TreasuryFund.IDLE_TRANSFER_SHARE);
@@ -901,7 +902,8 @@ public class FundCheck {
         check("the load writes the player a letter, in plain words, of what it cancelled, what is left and the transfer it cut: \""
                 + said + "\"", letter != null && !letter.isRead() && said.contains(String.format("%,.0f", his.warrantsCutAtLoadForCheck()))
                 && said.contains(String.format("%,.0f", ruled)) && said.contains(String.format("%.0f%%", Bank.WARRANT_MAX_SHARE * 100))
-                && said.contains("The transfer had been") && said.contains("already paid this month stands"));
+                && said.contains("did not record the fund's value when the transfer was calculated")
+                && said.contains("We reduced the amount due from") && said.contains("already paid this month stands"));
         // REV-FWR1 delta 4 3: the letter's percentage is on the base the line was worked on, said as it is: what the fund holds now
         // and what the month paid; and the due is that percentage of that base.
         double[] hisCut = his.transferCutAtLoadForCheck();
@@ -911,10 +913,11 @@ public class FundCheck {
                 + "\", what the fund holds now and what it paid this month", hisCut != null && hisCut.length == 7
                 && Math.abs(hisCut[5] - hisBase) <= 1e-9 * hisBase && his.getFund().getTransferPaid() > 0
                 && said.contains(String.format("%.0f%% of %s", hisShare * 100, Formats.INSTANCE.sum(hisCut[5])))
-                && said.contains(Formats.INSTANCE.sum(hisCut[5] - hisCut[6]) + " it holds now and the " + Formats.INSTANCE.sum(hisCut[6]) + " it paid"));
+                && said.contains("We used the " + Formats.INSTANCE.sum(hisCut[5] - hisCut[6]) + " held at load plus the "
+                        + Formats.INSTANCE.sum(hisCut[6]) + " already paid"));
         close("...and the due is that percentage of that base", his.getFund().getTransferDue(), hisShare * hisCut[5], 1e-9 * hisCut[5]);
         double owed = Math.max(his.getFund().getTransferPaid(), mostOwed(his));
-        close("the month's transfer is held to the most the fund could owe on what it now holds, worked here", his.getFund().getTransferDue(),
+        close("the month's transfer is reduced to the line, worked here: 10% of what the fund held at load and what it paid", his.getFund().getTransferDue(),
                 owed, 1e-9 * Math.max(1, owed));
         close("...and what the fund still owes of it, under that line, stays owed: arrears it cannot tell from real", his.getFund().getToRaise(),
                 owed - his.getFund().getTransferPaid(), 1e-9 * Math.max(1, owed));
@@ -931,11 +934,11 @@ public class FundCheck {
             double line = Math.max(c.getFund().getTransferPaid(), mostOwed(c)) - c.getFund().getTransferPaid();
             Notice l = c.getInbox().live(Inbox.REPAIRED_AT_LOAD);
             String w = l == null ? "" : String.join(" ", l.getBody());
-            check(which + ": the load holds what the fund still owes to the most it could owe, worked here",
+            check(which + ": the load reduces what the fund still owes to the line, worked here",
                     c.transferCutAtLoadForCheck() != null && Math.abs(c.getFund().getToRaise() - line) <= 1e-9 * Math.max(1, line)
                     && c.getFund().getToRaise() < oldToRaise / 1_000);
             check("...and its letter says so, the cap on the warrants named only where it was the reason: \"" + w + "\"",
-                    l != null && w.contains("most the fund could owe")
+                    l != null && w.contains("did not record the fund's value") && w.contains("We reduced the amount due from")
                     && (c == boughtBack ? c.warrantsCutAtLoadForCheck() == 0 && !w.contains("20%")
                             : c.warrantsCutAtLoadForCheck() > 0 && w.contains("20%")));
             // REV-FWR1 delta 4 1: the repair is made once. The player draws the fund's cash and saves before the month moves; the
@@ -1006,6 +1009,52 @@ public class FundCheck {
                 wealthTrendLast(quiet) == qMeasured && wealthTrendLast(quiet) != MAIN_YEARS);
         check("...and the load records the base it assessed: the city is a recorded one from then on",
                 Double.isFinite(quiet.getFund().getTransferBase()));
+        // REV-FWR1 delta 5 2: an older save's wealth letter is taken again as a month takes it, through the band it holds. The rule's
+        // city in debt to half the margin under half a year of its revenue, thin by the bands, its standing letter sound, and
+        // nothing for the load to cut (its month's transfer struck again on the fund as it stands): loaded, the letter stays sound,
+        // refreshed, and no thin letter is raised.
+        Game held = load(7);
+        held.getFund().payTransfer(held.fundValue(), held.fundIdleCash(), CityCalendar.yearOf(held.getMonth()));
+        double soundAt = GovernmentView.SOUND_MIN * (1 - GovernmentView.BAND_MARGIN / 2);
+        for (int i = 0; i < 4; i++) {
+            GovernmentView hv = GovernmentView.of(held);
+            double over = (hv.wealthYears() - soundAt) * hv.annualRevenue();
+            if (!(over > 1e-9 * hv.annualRevenue())) break;
+            held.getDebtManager().getDebt().add(new LongTermBond(over, 120, held.getMonth(), .04));
+        }
+        double heldYears = GovernmentView.of(held).wealthYears();
+        Notice wasStanding = standingWealth(held);
+        if (wasStanding != null) wasStanding.markResolved(held.getMonth());
+        held.getInbox().all().add(new Notice(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.SOUND, "Government wealth: sound",
+                java.util.List.of("The government holds 0.6 years of its revenue. Its wealth band is sound."), held.getMonth()));
+        check(String.format("fixture: an older save whose wealth, %.4f years, is thin by the bands and within the margin of its sound letter",
+                heldYears), GovernmentView.bandFor(heldYears) == GovernmentView.Band.THIN
+                && GovernmentView.bandFrom(GovernmentView.Band.SOUND, heldYears) == GovernmentView.Band.SOUND);
+        held.getFund().forgetTransferBaseForCheck();
+        quietly(() -> held.saveGame(15));
+        Game heldBack = load(15);
+        Notice keptBand = standingWealth(heldBack);
+        String keptSaid = keptBand == null ? "" : String.join(" ", keptBand.getBody());
+        boolean thinRaised = heldBack.getInbox().live(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.THIN) != null;
+        check("loaded, its sound letter stays sound, refreshed on the wealth, and no thin letter is raised: \"" + keptSaid + "\"",
+                heldBack.warrantsCutAtLoadForCheck() == 0 && heldBack.transferCutAtLoadForCheck() == null
+                && keptBand != null && keptBand.getKey().equals(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.SOUND) && !thinRaised
+                && keptSaid.contains(GovernmentView.yearsWords(GovernmentView.of(heldBack).wealthYears())));
+        // REV-FWR1 delta 5 3: a small cancellation is counted as it is. The reviewer's bank: warrants on 20.25 of its 100 shares.
+        Bank quarter = new Bank();
+        quarter.injectCapital(80_000);
+        quarter.refresh(1, 10_000_000, 0, 200_000, 0, 0);
+        quarter.setMonth(10);
+        quarter.issuePreferred(1_000, 1.0, 0, 100);
+        quarter.getPreferred().get(0).warrantShares = 20.25;
+        double quarterCut = quarter.repairWarrants(100);
+        Inbox small = new Inbox();
+        small.repairedAtLoad(10, quarterCut, quarter.warrantSharesOut(), 100, 1.0, null);
+        Notice smallLetter = small.live(Inbox.REPAIRED_AT_LOAD);
+        String smallSaid = smallLetter == null ? "" : String.join(" ", smallLetter.getBody());
+        close("warrants on 20.25 of 100 shares lose a quarter of a share at the load", quarterCut, .25, 1e-12);
+        check("...and the letter counts it as it is, 0.25 and not 0: \"" + smallSaid + "\"",
+                smallSaid.contains("So 0.25 warrant shares were cancelled") && smallSaid.contains("warrants on 20 shares"));
         GovernmentView view = GovernmentView.of(his);
         Notice band = standingWealth(his);
         check("fixture: mended, the government owes years of its revenue, as his did", view.wealthYears() < -1);

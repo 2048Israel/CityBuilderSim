@@ -729,7 +729,7 @@ public final class TreasuryFund {
     }
 
     /**
-     * WHAT THE FUND COULD OWE, AT A LOAD (REV-FWR1 delta 3): the pending
+     * AN OLDER SAVE'S PENDING TRANSFER, AT ITS LOAD (REV-FWR1 delta 3): the pending
      * demand - the month's due and the toRaise it left, which the next month
      * pays first, whatever the dial then - held to the most any setting of
      * the dial could strike on what the fund holds, dueAt() at

@@ -225,18 +225,20 @@ public class Inbox {
     public static final String REPAIRED_AT_LOAD = "repaired-at-load";
 
     /**
-     * WHAT THE LOAD PUT RIGHT (REV-FWR1 6; delta 3 6): a city saved by an
-     * older version held warrants on the bank past Bank.WARRANT_MAX_SHARE of
-     * its shares, which the load cut back (Bank.repairWarrants()), or a
-     * transfer from the fund struck on a value that could not be, which the
-     * load held to what the fund could owe (TreasuryFund.capPendingTransfer()),
-     * or both. The player hears it here, in plain words, not only in the log,
-     * and only what was done: a figure the load left as it was is not
-     * mentioned. The letter stands the month it was loaded in and then
-     * settles (takeMonth()).
+     * WHAT THE LOAD PUT RIGHT (REV-FWR1 6; delta 3 6; delta 5 1): a city
+     * saved by an older version held warrants on the bank past
+     * Bank.WARRANT_MAX_SHARE of its shares, which the load cut back
+     * (Bank.repairWarrants()), or a transfer from the fund the load reduced
+     * because the save did not record the fund's value when it was calculated
+     * (TreasuryFund.capPendingTransfer()), or both. The player hears it here,
+     * in plain words, not only in the log, and only what happened: what was
+     * reduced, from what to what, and on what figures - never that the new
+     * amount is the most the fund could have owed, which an older save cannot
+     * tell. The letter stands the month it was loaded in and then settles
+     * (takeMonth()).
      *
      * @param cancelled the warrant shares cut, `left` those still out, `shares` the bank's in issue, `worth` what those left are worth to the city
-     * @param transfer  {due, due', toRaise, toRaise', the most it could owe, the base it was worked on, what the month paid} as the load cut them, or null
+     * @param transfer  {due, due', toRaise, toRaise', the line, the base it was worked on, what the month paid} as the load cut them, or null
      */
     public void repairedAtLoad(int month, double cancelled, double left, double shares, double worth, double[] transfer) {
         boolean warrants = cancelled > 0;
@@ -244,42 +246,52 @@ public class Inbox {
         StringBuilder text = new StringBuilder("This city was saved by an older version of the game");
         if (warrants) {
             text.append(String.format(", which gave the city warrants on more of the bank's shares than the rules allow. Warrants may"
-                    + " cover at most %.0f%% of the bank's shares, and it has %,.0f. So %,.0f warrant shares were cancelled. ",
-                    Bank.WARRANT_MAX_SHARE * 100, shares, cancelled));
-            text.append(left > 0 ? String.format("The city keeps warrants on %,.0f shares, worth %s.", left, money(worth))
+                    + " cover at most %.0f%% of the bank's shares, and it has %s. So %s warrant shares were cancelled. ",
+                    Bank.WARRANT_MAX_SHARE * 100, shareCount(shares), shareCount(cancelled)));
+            text.append(left > 0 ? String.format("The city keeps warrants on %s shares, worth %s.", shareCount(left), money(worth))
                     : "The city has no warrants left.");
         }
         if (transfer != null) {
-            // ...what the load knows, and no more: an older save does not say what its transfer was struck on.
-            text.append(warrants ? " Its save does not say what this month's transfer from the fund was struck on, so the load holds"
-                    + " it to the most the fund could owe."
-                    : ", which could strike the fund's transfer to the treasury on warrants valued at more than the bank was worth. Its"
-                    + " save does not say what this month's transfer was struck on, so the load holds it to the most the fund could owe.");
-            // ...the line on the base the cut took, said as it is worked (REV-FWR1 delta 4 3): what the fund holds now and what it
-            // paid this month, what it held when the transfer was struck as near as the save tells.
+            if (!warrants) text.append(", which could strike the fund's transfer to the treasury on warrants valued at more than the bank was worth.");
+            text.append(" The old save did not record the fund's value when the transfer was calculated.");
+            // ...what was reduced, from what to what, and the figures the new amount was worked on (REV-FWR1 delta 5 1).
             double share = Math.max(TreasuryFund.MAX_WITHDRAWAL_STEPS * TreasuryFund.WITHDRAWAL_STEP, TreasuryFund.IDLE_TRANSFER_SHARE);
             double base = transfer[5], paid = transfer[6];
-            String on = paid > 0
-                    ? String.format("%s, what the fund held when the transfer was struck: the %s it holds now and the %s it paid this month",
-                            money(base), money(Math.max(0, base - paid)), money(paid))
-                    : String.format("%s, what the fund holds", money(base));
             if (transfer[0] > transfer[1]) {
-                text.append(transfer[1] > transfer[4]
-                        ? String.format(" The transfer had been %s; it is now %s, what the fund had already paid.", money(transfer[0]), money(transfer[1]))
-                        : String.format(" The transfer had been %s; it is now %s: %.0f%% of %s. %.0f%% a month is the most any setting"
-                        + " of the withdrawal dial takes.", money(transfer[0]), money(transfer[1]), share * 100, on, share * 100));
+                if (transfer[1] > transfer[4]) {
+                    text.append(String.format(" We reduced the amount due from %s to %s, what the fund had already paid.",
+                            money(transfer[0]), money(transfer[1])));
+                } else {
+                    text.append(String.format(" We reduced the amount due from %s to %s, %.0f%% of %s, the withdrawal dial's highest"
+                            + " setting.", money(transfer[0]), money(transfer[1]), share * 100, money(base)));
+                    text.append(paid > 0
+                            ? String.format(" We used the %s held at load plus the %s already paid.", money(Math.max(0, base - paid)), money(paid))
+                            : String.format(" We used the %s held at load.", money(base)));
+                }
             }
             if (transfer[2] > transfer[3]) {
-                text.append(String.format(" Of it, %s was still to be paid next month by selling the fund's shares and bonds; now %s.",
-                        money(transfer[2]), transfer[3] > 0 ? money(transfer[3]) + " is" : "nothing is"));
+                text.append(String.format(" Of the amount due, %s was to be raised next month by selling the fund's shares and bonds;"
+                        + " now %s.", money(transfer[2]), transfer[3] > 0 ? money(transfer[3]) + " is" : "nothing is"));
             }
             text.append(" What the fund already paid this month stands.");
         }
-        String title = warrants ? "Warrants on the bank cancelled" : "The fund's transfer cut to what it could owe";
+        String title = warrants ? "Warrants on the bank cancelled" : "The fund's transfer reduced";
         List<String> body = wrapped(text.toString(), BODY_COLUMNS);
         Notice live = live(REPAIRED_AT_LOAD);
         if (live != null) live.refresh(title, body);
         else notices.add(new Notice(REPAIRED_AT_LOAD, title, body, month));
+    }
+
+    /**
+     * A count of shares as a letter prints it (REV-FWR1 delta 5 3): whole, with separators, from a thousand up or when it is
+     * whole; under that with two decimals, so a quarter of a share cancelled reads 0.25 and not 0; under a hundredth to two
+     * significant figures.
+     */
+    static String shareCount(double n) {
+        double a = Math.abs(n);
+        if (a >= 1_000 || n == Math.rint(n)) return String.format("%,.0f", n);
+        if (a >= .01) return String.format("%,.2f", n);
+        return String.format("%.2g", n);
     }
 
     /** The bank's offer of preferred, its letter taken on the offer as it stands: raised, restated, or settled once it no longer waits. */
@@ -298,31 +310,27 @@ public class Inbox {
     void retakePreferred(Game game, int month) { takePreferred(game, month); }
 
     /**
-     * The government's wealth letter struck again on mended wealth (REV-FWR1 9, delta 4 2): an older save's standing letter was
-     * struck on main's undiluted warrants ("idle cash" on a government in debt). The band is read afresh, not held from that
-     * letter (GovernmentView.bandFrom() holds a band only near its bound, and the old one was never near), and the new letter is
-     * marked read: the cancellation's letter is the news. No standing letter, nothing: the next month sets the first.
+     * The government's wealth letter struck again on mended wealth (REV-FWR1 9, delta 4 2, delta 5 2): an older save's standing
+     * letter was struck on main's undiluted warrants ("idle cash" on a government in debt). It is taken again as a month takes
+     * it, through GovernmentView.bandFrom() with the band the letter holds: a band near its bound is kept (a SOUND letter at
+     * 0.475 years stays SOUND, refreshed), one far from it, as main's idle cash on a government in debt, gives way. A new band's
+     * letter is marked read: the load's own letter is the news. No standing letter, nothing: the next month sets the first.
      */
     void rebandWealth(Game game, int month) {
-        GovernmentView view = GovernmentView.of(game);
-        if (!Double.isFinite(view.wealthYears()) || view.band() == null) return;
-        Notice previous = null;
+        Notice previous = standingWealth();
+        if (previous == null) return;
+        takeWealth(game, month);
+        Notice current = standingWealth();
+        if (current != null && current != previous) current.markRead(month);
+    }
+
+    /** The government's standing wealth letter, or null. */
+    private Notice standingWealth() {
         for (int i = notices.size() - 1; i >= 0; i--) {
             Notice notice = notices.get(i);
-            if (!notice.isResolved() && notice.getKey().startsWith(WEALTH_BAND_PREFIX)) {
-                previous = notice;
-                break;
-            }
+            if (!notice.isResolved() && notice.getKey().startsWith(WEALTH_BAND_PREFIX)) return notice;
         }
-        if (previous == null) return;
-        if (previous.getKey().equals(WEALTH_BAND_PREFIX + view.band().name())) {
-            takeWealth(game, month);
-            return;
-        }
-        previous.markResolved(month);
-        takeWealth(game, month);
-        Notice current = live(WEALTH_BAND_PREFIX + view.band().name());
-        if (current != null) current.markRead(month);
+        return null;
     }
 
     /**
