@@ -725,6 +725,9 @@ public class FirstHourCheck {
 
         quietly(() -> { b.clickAdvice(); return null; });
         check(at + ": a click on BUILD opens Build's screen, and Build is seen", b.screen().equals(FirstHourBench.buildScreen()) && b.seen().contains(FirstHour.Step.BUILD), b.screen() + " " + b.seen());
+        String margin = Formats.INSTANCE.percentage(g.getAutoBuilder().getSlack(), "%.0f%%");
+        check(at + ": Build explains its current spare margin against forecast demand",
+                b.words().contains("Automatic building targets capacity " + margin + " above forecast demand for essential services."), margin);
         b.toGround();
         check(at + ": ...back on the map the box has moved on to DEBT", b.expectedNext().step() == FirstHour.Step.DEBT && (FirstHour.TRY_BORROW + " ›").equals(b.adviceWords()), b.adviceWords());
         adviceNow(b, t, "debt");

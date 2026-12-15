@@ -2620,7 +2620,7 @@ public final class BuildScreen {
     /** Up to three cards, or a line saying there is nothing to suggest. */
     javafx.scene.Node adviceRow(List<BuildAdvice.Suggestion> advice) {
         if (advice.isEmpty()) {
-            Label none = Kept.label("There are no current recommendations.");
+            Label none = Kept.label("No projects are recommended.");
             none.setWrapText(true);
             none.setStyle(Palette.words(12, Palette.TEXT_LABEL) + " -fx-padding: 4 0 4 0;");
             return none;
@@ -2669,23 +2669,22 @@ public final class BuildScreen {
         boolean served = BuildAdvice.isServed(m);
         String from = served ? CityNeeds.servedPct(s.need().served().share()) : figureText(m, s.before());
         String to = served ? CityNeeds.servedPct(BuildAdvice.verdictAfter(ui.game, s).share()) : figureText(m, s.after());
-        String line;
-        switch (m.kind()) {
-            case POWER:  line = "brings power from " + from + " to " + to + " " + CityNeeds.SERVED; break;
-            case WATER:  line = "brings water from " + from + " to " + to + " " + CityNeeds.SERVED; break;
-            case ROADS:  line = "takes the streets from " + from + " to " + to + " " + CityNeeds.SERVED; break;
-            case HIGHWAYS: line = "puts through traffic on highways: " + from + " to " + to + " " + CityNeeds.SERVED; break;
-            case CARE:   line = careHeading(m.care()).split("  -  ")[0].toLowerCase() + " from " + from + " to " + to
-                    + " " + CityNeeds.SERVED; break;
-            case DEATH:  line = "plots and ovens for the dead: " + from + " to " + to; break;
-            case PLOTS:  line = "burial plots from " + from + " to " + to + " left"; break;
-            case SCHOOL: line = m.school().getLabel().toLowerCase() + " from " + from + " to " + to + " " + CityNeeds.SERVED; break;
-            case POLICE: line = "crime from " + from + " to " + to + " Canada's"; break;
-            case CELLS:  line = "the caught not held: " + from.replace(" not held", "") + " to " + to; break;
-            case PORT:   line = "the tonnes no berth takes: " + from + " to " + to; break;
-            default:     line = from + " to " + to;
-        }
-        if (s.onSite() > 0) line += ", once the " + formatter.format(s.onSite()) + " on site open";
+        String label = switch (m.kind()) {
+            case POWER -> "Power";
+            case WATER -> "Water";
+            case ROADS -> "Streets";
+            case HIGHWAYS -> "Through traffic";
+            case CARE -> careHeading(m.care()).split("  -  ")[0];
+            case DEATH -> "Burial backlog";
+            case PLOTS -> "Burial plot supply";
+            case SCHOOL -> m.school().getLabel();
+            case POLICE -> "Crime relative to Canada";
+            case CELLS -> "Detainees";
+            case PORT -> "Cargo above berth capacity";
+            default -> m.label();
+        };
+        String line = label + " · " + from + " → " + to + (served ? " " + CityNeeds.SERVED : "");
+        if (s.onSite() > 0) line += " · Already under construction " + formatter.format(s.onSite());
         return line;
     }
 
@@ -2802,30 +2801,29 @@ public final class BuildScreen {
     record CardWords(String does, String sized, String land, String landTip, String heldBack) { }
 
     CardWords cardWords(BuildAdvice.Suggestion s) {
-        String name = s.template().getName();
-        String does = doesWhat(s) + (s.closes() ? "." : s.paving() ? " - as far as the gravel roads go."
-                : " - as far as " + name + "s go.");
-        if (s.needsCredit()) does += s.paving()
-                ? " More than the treasury holds after the ones before, by " + money(s.credit()) + ": paving is paid from it."
-                : " More than the treasury holds after the ones before, by " + money(s.credit()) + ": Build offers a loan.";
+        String does = doesWhat(s);
+        if (!s.closes()) does += s.paving() ? "\nPaving alone cannot meet the target."
+                : "\n" + s.template().getName() + " alone cannot meet the target.";
+        if (s.needsCredit()) does += "\nShortfall after earlier orders · " + money(s.credit())
+                + (s.paving() ? ". Paving requires cash." : ". Build offers financing.");
 
         BuildAdvice.Ahead a = s.ahead();
-        String growth = a.k() > 1 ? "people +" + pct1(a.k() - 1) + " on the trend"
-                : ui.game.getBusinessInvestment().getPopulationGrowth() <= 0 ? "no growth on the trend"
-                : "people held at the homes there are";
-        String sized = "Opens " + monthsWait(s.lead()) + "; sized " + formatter.format(Math.round(a.months()))
-                + " mo out: " + growth + ", reserve target " + pct(a.slack()) + ".";
+        String growth = a.k() > 1 ? "Population growth +" + pct1(a.k() - 1)
+                : ui.game.getBusinessInvestment().getPopulationGrowth() <= 0 ? "No population growth"
+                : "Housing limits population growth";
+        String sized = "Completion · " + monthsWait(s.lead()) + " · Forecast " + formatter.format(Math.round(a.months()))
+                + " mo · " + growth + " · Spare margin " + pct(a.slack());
 
         String land = s.paving()
-                ? "Frees " + LandManager.areaWords(-s.landSqFt()) + " ≈ " + money(-s.landValue()) + "."
-                : "Land " + LandManager.areaWords(s.landSqFt()) + " ≈ " + money(s.landValue())
-                + (s.landShort() > 0 ? " · " + LandManager.areaWords(s.landShort()) + " more than is free: buy it first" : "") + ".";
-        if (s.value() != null && s.count() > 1) land += " " + formatter.format(s.count())
-                + " of them in the lowest net cost plan" + (s.closes() ? " that keeps it ahead." : " available.");
-        String next = s.runnerUpValue() == null ? "" : " Next, " + s.runnerUp().getName()
-                + ": net plan value " + money(s.runnerUpValue().net()) + ".";
-        String tip = s.value() == null ? "Order invoice " + paid(s.price(), s.count()) + "."
-                : s.value().words() + "\nRanked by the whole plan's net value. Reserve sizes the order; it is not lost output." + next;
+                ? "Land released · " + LandManager.areaWords(-s.landSqFt()) + " ≈ " + money(-s.landValue())
+                : "Land · " + LandManager.areaWords(s.landSqFt()) + " ≈ " + money(s.landValue())
+                + (s.landShort() > 0 ? " · Buy another " + LandManager.areaWords(s.landShort()) + " first." : "");
+        if (s.value() != null && s.count() > 1) land += (s.closes() ? "\nLowest net cost to meet the target · " : "\nLowest available net cost · ")
+                + formatter.format(s.count()) + " × " + s.template().getName();
+        String next = s.runnerUpValue() == null ? "" : "\nNext best · " + s.runnerUp().getName()
+                + " · Net plan value " + money(s.runnerUpValue().net());
+        String tip = s.value() == null ? "Order total · " + paid(s.price(), s.count())
+                : s.value().words() + "\nNet value determines the ranking. Spare capacity affects order size and does not count as lost output." + next;
         return new CardWords(does, sized, land, tip, ui.game.getAutoBuilder().heldBackWords(s));
     }
 
@@ -2959,8 +2957,8 @@ public final class BuildScreen {
     static List<String> autoStatusWords(AutoBuilder ab, int month) {
         List<String> w = new ArrayList<>();
         w.add(ab.isOn() ? "On" : "Off");
-        w.add(ab.isOn() ? "The city checks demand monthly."
-                : "The city can order public services monthly.");
+        w.add(ab.isOn() ? "The city reviews demand monthly."
+                : "Enable monthly public service orders.");
         w.add(ab.getOrders() == 0 ? "No orders yet."
                 : formatter.format(ab.getOrders()) + (ab.getOrders() == 1 ? " order · " : " orders · ")
                 + formatter.format(ab.getBuildings()) + (ab.getBuildings() == 1 ? " building · " : " buildings · ")
@@ -3508,7 +3506,7 @@ public final class BuildScreen {
         // whole ring, and the line opens with the verdict's words - for power, water and
         // the road it was the load, a ring full when it was over. UX4: the verdict is the NEEDS YOU
         // row's own where one watches the measure (BuildAdvice.shown()), for the dead, the police and the cells too.
-        String says = served == null ? null : served.opens();
+        String says = served == null ? null : served.enough() ? "Adequate · " : served.opens();
         // The line says short where the verdict does, and how much: the measure's gap, or what the row's share leaves (a month's
         // coverage under the whole of it, with the room there now).
         boolean under = served != null && served.share() < 1;
@@ -4626,7 +4624,7 @@ public final class BuildScreen {
             case PUMP:      return "Petrol sales";
             case TANKS:     return StrategicReserve.isReserve(first.template()) ? "Crude oil storage" : "Oil and fuel storage";
             case BERTHS:    return "Maritime trade";
-            case BRIDGE:    return "Landmass connections";
+            case BRIDGE:    return "Water crossings";
             case SLOTS:     return "Offshore well capacity";
             case PIPE:      return "Offshore oil transport";
             case OFFICE:    return "Service exports";
