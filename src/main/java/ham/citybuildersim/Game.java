@@ -23774,6 +23774,7 @@ public class Game {
             bank.setMonth(month);
             bank.restorePreferred(loaded.getBankPreferred(), loaded.getBankPreferredRecord());
             fund.restore(loaded.getFund());
+            fund.getLedger().seedMoneyTolerance(unit);
             /*
              * ...and the doors that were LET.
              *
@@ -24001,7 +24002,6 @@ public class Game {
             centralBank.seedMoneyTolerance(unit);
             exchange.seedMoneyTolerance(unit);
             bondMarket.seedMoneyTolerance(unit);
-            fund.getLedger().seedMoneyTolerance(unit);
             buildingManager.seedMoneyTolerance(unit);
             education.seedMoneyTolerance(unit);
             // ...and the ones that price something, at the level the saved
@@ -24579,6 +24579,7 @@ public class Game {
             // city whose businesses owe only the bank, which is what it was.
             bondMarket.restore(loaded.getBondMarket());
             estateCustody.restore(loaded.getEstateCustody());
+            estateCustody.getLedger().seedMoneyTolerance(unit);
             // ...and each cell's own face of them (round 2) - put back again
             // below, after the rebuild's census, with the cells' other stocks.
             restoreCellBonds(loaded);
@@ -25032,6 +25033,7 @@ public class Game {
             householdBalance.restoreInvestmentTaxes(restoredFlows.getHouseholdInvestmentTaxes());
             householdBalance.restoreSecuredTaxes(restoredFlows.getSecuredHouseholdTaxes());
             estateCustody.restore(restoredFlows.getEstateCustody());
+            estateCustody.getLedger().seedMoneyTolerance(denomination.getUnit());
             debtManager.restoreUnbackedCustodyPaper(restoredFlows.getUnbackedCustodyPaper());
             equity.restoreForeignTaxes(restoredFlows.getEquityKeys(), restoredFlows.getSecuredForeignTaxes());
             // ...and each cell's own bonds with them, for the same reason: the
