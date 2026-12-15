@@ -4484,7 +4484,7 @@ final class TradeScreen {
             Label ask = figure(tradeExchange <= 0 ? "nothing yet" : dFull(tradeExchange), 20,
                     tradeExchange > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT);
             FlowPane pick = Kept.flow(6, 6);
-            for (double step : ham.citybuildersim.MagnitudeSteps.of(tradeExchange, Math.min(1, reach))) {
+            for (double step : MagnitudeSteps.money(tradeExchange, 1, ui.game.getDenomination(), reach)) {
                 pick.getChildren().add(stepChip("+" + d(step), () -> {
                     tradeExchange = Math.min(reach, tradeExchange + step);
                     showForeignMenu();

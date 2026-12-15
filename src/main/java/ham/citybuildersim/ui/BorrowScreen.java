@@ -11,6 +11,8 @@ import ham.citybuildersim.DebtQuote;
 import ham.citybuildersim.ForeignAccounts;
 import ham.citybuildersim.Formats;
 import ham.citybuildersim.Game;
+import ham.citybuildersim.MagnitudeSteps;
+import ham.citybuildersim.MoneyText;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleFunction;
@@ -136,10 +138,10 @@ final class BorrowScreen {
         return amount > 0 ? Currency.marked("", Money.money(amount)) : "";
     }
 
-    /** The ask to the last unit, "D$555,678,901,234". */
+    /** The ask in full, including fractional local dollars after a reform. */
     private static String exact(Borrowing.Ask ask) {
-        String own = Money.write(String.format("%,.0f", Money.toDollars(ask.amount())));
-        return ask.abroad() ? Currency.marked(FinancesScreen.markOf(ask.money()), own) : own;
+        if (ask.abroad()) return FinancesScreen.markOf(ask.money()) + String.format("%,.0f", Money.toDollars(ask.amount()));
+        return MoneyText.write(MoneyText.input(ask.amount()));
     }
 
     /**
@@ -499,7 +501,7 @@ final class BorrowScreen {
 
     /** One unit of the amount's leading digit, never under a lot (MagnitudeSteps): what − and + move it by. */
     private double leadStep(Borrowing.Ask ask) {
-        return ham.citybuildersim.MagnitudeSteps.of(base(), Borrowing.lot(ui.game, ask))[0];
+        return MagnitudeSteps.debtLot(base(), ui.game, ask)[0];
     }
 
     private Node stepButton(String svg, String words, Runnable go) {
@@ -1006,7 +1008,7 @@ final class BorrowScreen {
     /** ÷10 and ×10, and one unit of the amount's leading digit and a tenth of it each way. */
     private Node steps(Borrowing.Ask ask) {
         double base = base();
-        double[] by = ham.citybuildersim.MagnitudeSteps.of(base, Borrowing.lot(ui.game, ask));
+        double[] by = MagnitudeSteps.debtLot(base, ui.game, ask);
         FlowPane steps = Kept.flow(6, 6);
         if (base > 0) {
             steps.getChildren().add(Kept.scope("÷10", () -> stepChip("÷10", () -> scale(.1), false)));

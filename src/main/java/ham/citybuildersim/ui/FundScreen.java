@@ -117,7 +117,7 @@ final class FundScreen {
     /** The most closed lots the CLOSED card lists with its fold open, the newest; the older are counted, not drawn (CD9: a fund 2,400 months old had closed 5,562, and the fold drew every one, over a gigabyte of nodes, which took KeptCheck past its heap). */
     static final int CLOSED_FOLD_ROWS = 200;
 
-    /** The least money step in thousands for the order ticket and PAY IN, DRAW OUT; larger steps follow the amount. */
+    /** The least money step in founding thousands for transfers and fund orders; larger steps follow the amount. */
     static final double MONEY_STEP = 1_000;
 
     /** The security page's two columns at the 1,389 window: the picture and its facts, then the position and the ticket. */
@@ -2439,12 +2439,12 @@ final class FundScreen {
         FlowPane up = Kept.flow(4, 4), down = Kept.flow(4, 4);
         double held = t.quote() == null ? 0 : t.quote().unitsHeld();
         if (byAmount || bond) {
-            for (double s : ham.citybuildersim.MagnitudeSteps.of(amount, MONEY_STEP)) {
+            for (double s : moneySteps(g, amount)) {
                 up.getChildren().add(Kept.scope("up:+" + s, () -> stepChip("+" + d(g, s), () -> { amount += s; review = false; redraw(); }, false)));
                 down.getChildren().add(Kept.scope("down:-" + s, () -> stepChip("−" + d(g, s), () -> { amount = Math.max(0, amount - s); review = false; redraw(); }, true)));
             }
         } else {
-            for (double s : ham.citybuildersim.MagnitudeSteps.of(amount, 1)) {
+            for (double s : MagnitudeSteps.count(amount)) {
                 up.getChildren().add(Kept.scope("up:+" + s, () -> stepChip("+" + shares(s).replace(".00", ""), () -> { amount += s; review = false; redraw(); }, false)));
                 down.getChildren().add(Kept.scope("down:-" + s, () -> stepChip("−" + shares(s).replace(".00", ""), () -> { amount = Math.max(0, amount - s); review = false; redraw(); }, true)));
             }
@@ -2551,7 +2551,7 @@ final class FundScreen {
         Press p = t.press();
         if (p.look() == Look.CHOOSE) {
             // Nothing chosen: the first step of the amount.
-            amount = byAmount ? MONEY_STEP : 1;
+            amount = byAmount || key.startsWith("B:") ? moneySteps(g, 0)[0] : 1;
             redraw();
             return;
         }
@@ -2806,7 +2806,7 @@ final class FundScreen {
         }));
         body.add(Kept.scope("move", () -> {
             Label held = words("the treasury " + d(g, g.getCash()) + " · its cash " + d(g, fund.getCash()), Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
-            VBox move = Kept.column(6, sectionHead("PAY IN, DRAW OUT", MOVE_INFO, held));
+            VBox move = Kept.column(6, sectionHead("PAY IN, DRAW OUT", moveInfo(g), held));
             move.getChildren().addAll(moveRows(g));
             return move;
         }));
@@ -3090,17 +3090,23 @@ final class FundScreen {
         return out;
     }
 
-    /** PAY IN, DRAW OUT's (i): what a transfer to and from the fund is, and what can be drawn. */
-    static final String MOVE_INFO = "A transfer between the treasury and its own fund: not revenue and "
-            + "not spending, so the budget and its surplus do not see it. The treasury journal carries it, as "
-            + "\"Paid into the fund\" or \"Drawn from the fund\". Only the fund's free cash can be drawn - "
-            + "not what your orders hold - and only the treasury's paid in; sell first to draw more. "
-            + "Steps follow the amount's leading digit and its tenth, never below " + money(MONEY_STEP) + ".";
+    /** Money steps shared by the fund's transfers, securities and loan orders. */
+    private static double[] moneySteps(Game g, double value) {
+        return MagnitudeSteps.money(value, MONEY_STEP, g.getDenomination());
+    }
+
+    /** What the fund can transfer, and the smallest step in the city's current money. */
+    private static String moveInfo(Game g) {
+        return "Transfers between the treasury and its fund leave revenue, spending and the budget surplus unchanged. "
+                + "The treasury journal records each transfer. The treasury can pay in available cash. "
+                + "You can draw out the fund's free cash. Sell holdings or cancel orders to free up more cash. "
+                + "The steps follow the amount's leading digit and its tenth. The smallest step is " + d(g, moneySteps(g, 0)[0]) + ".";
+    }
 
     /** PAY IN, DRAW OUT: the amount and its steps (FinancesScreen.fundAsk), and the two moves. */
     VBox moveCard(Game g) {
         TreasuryFund fund = g.getFund();
-        VBox card = card(caption("PAY IN, DRAW OUT", MOVE_INFO),
+        VBox card = card(caption("PAY IN, DRAW OUT", moveInfo(g)),
                 cardLine("The treasury holds", d(g, g.getCash()), null),
                 cardLine("The fund's cash", d(g, fund.getCash()), null),
                 cardLine("...of it free, not held for your orders", d(g, g.fundCashFree()), null));
@@ -3115,7 +3121,7 @@ final class FundScreen {
                 Palette.SIZE_TITLE, fin.fundAsk > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT));
         FlowPane up = Kept.flow(6, 6), down = Kept.flow(6, 6);
         // Kept (KP5): a step is a scope keyed by its words in its row.
-        for (double step : ham.citybuildersim.MagnitudeSteps.of(fin.fundAsk, MONEY_STEP)) {
+        for (double step : moneySteps(g, fin.fundAsk)) {
             up.getChildren().add(Kept.scope("up:" + step, () -> stepChip("+" + d(g, step), () -> { fin.fundAsk += step; redraw(); }, false)));
             down.getChildren().add(Kept.scope("down:" + step, () -> stepChip("−" + d(g, step), () -> { fin.fundAsk = Math.max(0, fin.fundAsk - step); redraw(); }, false)));
         }
@@ -3331,7 +3337,7 @@ final class FundScreen {
         }));
         box.getChildren().add(figure(d(g, loansAmount), Palette.SIZE_TITLE, loansAmount > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT));
         FlowPane up = Kept.flow(4, 4), down = Kept.flow(4, 4);
-        for (double s : MagnitudeSteps.of(loansAmount, MONEY_STEP)) {
+        for (double s : moneySteps(g, loansAmount)) {
             up.getChildren().add(Kept.scope("up:+" + s, () -> stepChip("+" + d(g, s), () -> { loansAmount += s; redraw(); }, false)));
             down.getChildren().add(Kept.scope("down:-" + s, () -> stepChip("−" + d(g, s), () -> { loansAmount = Math.max(0, loansAmount - s); redraw(); }, true)));
         }

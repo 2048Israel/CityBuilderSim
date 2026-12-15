@@ -4396,7 +4396,7 @@ final class FinancesScreen {
     /** The ticket's face asked at half of what is on offer, as its "a half" chip asks it: for the pictures (PagePictures), which show a ticket with a part of its line asked. */
     void askHalf(Debt debt) {
         if (closing != debt) prepareClose(debt);
-        setCloseBox(1, boxAmount(ui.game.buybackOfferable(debt) / 2), this::showFinanceMenu);
+        setCloseBox(1, MoneyText.input(ui.game.buybackOfferable(debt) / 2), this::showFinanceMenu);
     }
 
     /** A line named by its term and kind: "10-year bond", "6-month bill", "2-year floating-rate note", "5-year bond in dollars", "5-year bond in euros". */
@@ -4669,7 +4669,8 @@ final class FinancesScreen {
         }));
 
         // ----- how much face: the box, a quarter, a half, all on offer, and what the cash pays (UX22) -----
-        double share = g.bookCashCovers(debt);
+        double share = BookDesk.cashCovers(cash, whole);
+        String quarter = MoneyText.input(offerable / 4), half = MoneyText.input(offerable / 2);
         String typedBox = closeFaceText.trim();
         body.add(Kept.scope("face", () -> {
             VBox box = Kept.column(6, caption("HOW MUCH FACE · ALL OF IT OR PART", CLOSE_INFO));
@@ -4679,11 +4680,11 @@ final class FinancesScreen {
             HBox faceBox = Kept.row(Palette.GAP, closeBox(1, "everything on offer: " + d(offerable), redraw), words("Enter sets it", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
             faceBox.setAlignment(Pos.CENTER_LEFT);
             chips.getChildren().addAll(faceBox,
-                    stepChip("a quarter", () -> setCloseBox(1, boxAmount(offerable / 4), redraw), false, typedBox.equals(boxAmount(offerable / 4))),
-                    stepChip("a half", () -> setCloseBox(1, boxAmount(offerable / 2), redraw), false, typedBox.equals(boxAmount(offerable / 2))),
+                    stepChip("a quarter", () -> setCloseBox(1, quarter, redraw), false, typedBox.equals(quarter)),
+                    stepChip("a half", () -> setCloseBox(1, half, redraw), false, typedBox.equals(half)),
                     allChip);
             // What the cash pays: the face the treasury's cash buys at the holders' asks, cheapest first, as the share of the whole close it covers (BookDesk.cashCovers).
-            String pays = boxAmountDown(offerable * share);
+            String pays = share > 0 && share < 1 ? MoneyText.input(cashBuybackFace(g, debt, offerable * share, typedMax, cash)) : "";
             Label cashChip = stepChip(CASH_PAYS + " · " + pc(share),
                     share >= 1 ? () -> setCloseBox(1, "", redraw) : share > 0 ? () -> setCloseBox(1, pays, redraw) : () -> { },
                     false, share > 0 && share < 1 && typedBox.equals(pays), icon(Icons.COIN, Palette.TEXT_LABEL, 12));
@@ -4699,7 +4700,7 @@ final class FinancesScreen {
             if (faceUnread) {
                 box.getChildren().add(Kept.scope("face unread", () -> words("“" + closeFaceText.trim() + "” is not an amount: digits, then k, M, B or T - "
                         + "500M, 2.5B, 12,000,000. Everything on offer is asked for instead.", Palette.SIZE_LABEL, Palette.BAD)));
-            } else if (!Double.isNaN(typedFace) && typedFace > offerable + .5) {
+            } else if (!Double.isNaN(typedFace) && typedFace > offerable) {
                 box.getChildren().add(Kept.scope("face over", () -> muted("Only " + d(offerable) + " is on offer; that is what the ticket asks for.")));
             }
             box.getChildren().add(caption("THE MOST TO PAY, FOR EACH 100 OF FACE", null));
@@ -5588,14 +5589,15 @@ final class FinancesScreen {
     /** The key a Close it now box keeps the text the page was last drawn on under, for its focus listener (closeBox()). */
     private static final String CLOSE_SHOWN = "finances.closeShown";
 
-    /** A face as a box takes it back: whole dollars with commas ("1,250,000,000"), so a chip that fills the box says it exactly. */
-    static String boxAmount(double thousands) {
-        return String.format("%,.0f", Money.toDollars(thousands));
-    }
-
-    /** A face as a box takes it back, rounded down to the whole dollar: what the cash pays must not be asked a dollar over (the cash chip's, UX22). */
-    static String boxAmountDown(double thousands) {
-        return String.format("%,.0f", Math.floor(Money.toDollars(thousands)));
+    /** Keeps the cash preset payable if rounding the cost of its slices puts it over cash. */
+    private static double cashBuybackFace(Game g, Debt debt, double face, double maxPer100, double cash) {
+        if (debt.unsettledFace() > 0 || debt.getSettleDue() > 0) return face;
+        double paid = g.quoteBuyback(debt, face, maxPer100).paid();
+        while (paid > cash && face > 0) {
+            face = Math.max(0, Math.nextDown(face * (cash / paid)));
+            paid = g.quoteBuyback(debt, face, maxPer100).paid();
+        }
+        return face;
     }
 
     /**
@@ -5743,14 +5745,15 @@ final class FinancesScreen {
         VBox ticket = card(caption("THE TICKET", CLOSE_INFO, hint("a reverse auction, struck on the city as it stands")));
         ticket.getChildren().add(caption("HOW MUCH FACE TO BUY BACK · ALL OF IT OR PART", null));
         // The quick picks (BB1, CD6-C ★1): a quarter, a half, all on offer; the one the box holds is underlined.
+        String quarter = MoneyText.input(offerable / 4), half = MoneyText.input(offerable / 2);
         String typedBox = closeFaceText.trim();
         javafx.scene.layout.FlowPane faceRow = Kept.flow(Palette.GAP, 6);
         HBox faceBox = Kept.row(Palette.GAP, closeBox(1, "everything on offer: " + d(offerable), redraw),
                 words("Enter sets it", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         faceBox.setAlignment(Pos.CENTER_LEFT);
         faceRow.getChildren().addAll(faceBox,
-                stepChip("a quarter", () -> setCloseBox(1, boxAmount(offerable / 4), redraw), false, typedBox.equals(boxAmount(offerable / 4))),
-                stepChip("a half", () -> setCloseBox(1, boxAmount(offerable / 2), redraw), false, typedBox.equals(boxAmount(offerable / 2))),
+                stepChip("a quarter", () -> setCloseBox(1, quarter, redraw), false, typedBox.equals(quarter)),
+                stepChip("a half", () -> setCloseBox(1, half, redraw), false, typedBox.equals(half)),
                 stepChip("all on offer", () -> setCloseBox(1, "", redraw), true, closeFaceText.isBlank()));
         ticket.getChildren().add(faceRow);
         ticket.getChildren().add(muted("The cheapest offers are taken first, so the less of the line you ask for, the less each 100 costs; "
@@ -5762,7 +5765,7 @@ final class FinancesScreen {
         if (faceUnread) {
             ticket.getChildren().add(Kept.scope("face unread", () -> words("“" + closeFaceText.trim() + "” is not an amount: digits, then k, M, B or T - "
                     + "500M, 2.5B, 12,000,000. Everything on offer is asked for instead.", Palette.SIZE_LABEL, Palette.BAD)));
-        } else if (!Double.isNaN(typedFace) && typedFace > offerable + .5) {
+        } else if (!Double.isNaN(typedFace) && typedFace > offerable) {
             ticket.getChildren().add(Kept.scope("face over", () -> muted("Only " + d(offerable) + " is on offer; that is what the ticket asks for.")));
         }
         ticket.getChildren().add(caption("THE MOST TO PAY, FOR EACH 100 OF FACE", null));
@@ -6319,15 +6322,18 @@ final class FinancesScreen {
         if (typed == null) return Double.NaN;
         java.util.regex.Matcher m = askWords().matcher(typed.trim());
         if (!m.matches()) return Double.NaN;
-        double scale = switch (m.group(2) == null ? "" : m.group(2).toLowerCase(java.util.Locale.ROOT)) {
-            case "k" -> 1e3;
-            case "m" -> 1e6;
-            case "b" -> 1e9;
-            case "t" -> 1e12;
-            default  -> 1;
+        String exponent = switch (m.group(2) == null ? "" : m.group(2).toLowerCase(java.util.Locale.ROOT)) {
+            case "k" -> "e3";
+            case "m" -> "e6";
+            case "b" -> "e9";
+            case "t" -> "e12";
+            default  -> "";
         };
-        double dollars = Double.parseDouble(m.group(1).replace(",", "")) * scale;
-        return Double.isFinite(dollars) ? dollars / 1000 : Double.NaN;
+        try {
+            return MoneyText.parseInput(m.group(1).replace(",", "") + exponent);
+        } catch (NumberFormatException ignored) {
+            return Double.NaN;
+        }
     }
 
     /** The ask's box as the draw made it: the one a month landing puts the focus back in where the page was built anew under the typing. */

@@ -1490,12 +1490,12 @@ public final class Pieces {
         count.setStyle(Palette.figure(Palette.SIZE_BODY, Palette.TEXT_HEAD));
         Button[] buttons = new Button[4];
         Runnable[] refresh = new Runnable[1];
-        double[] initial = ham.citybuildersim.MagnitudeSteps.of(value.getAsLong(), 1);
+        double[] initial = ham.citybuildersim.MagnitudeSteps.count(value.getAsLong());
         for (int i = 0; i < buttons.length; i++) {
             final int at = i;
             double size = initial[i == 0 || i == 3 ? 0 : initial.length - 1];
             buttons[i] = stepper((i < 2 ? "−" : "+") + countStepWords(size), Region.USE_COMPUTED_SIZE, () -> {
-                double[] steps = ham.citybuildersim.MagnitudeSteps.of(value.getAsLong(), 1);
+                double[] steps = ham.citybuildersim.MagnitudeSteps.count(value.getAsLong());
                 double step = steps[at == 0 || at == 3 ? 0 : steps.length - 1];
                 set.accept(ham.citybuildersim.MagnitudeSteps.count(value.getAsLong(), at < 2 ? -step : step));
                 refresh[0].run();
@@ -1507,7 +1507,7 @@ public final class Pieces {
         row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         refresh[0] = () -> {
             long now = value.getAsLong();
-            double[] steps = ham.citybuildersim.MagnitudeSteps.of(now, 1);
+            double[] steps = ham.citybuildersim.MagnitudeSteps.count(now);
             count.setText(Long.toString(now));
             for (int i = 0; i < buttons.length; i++) {
                 boolean big = i == 0 || i == 3;

@@ -4589,7 +4589,7 @@ public final class BuildScreen {
         Kept.give(field.onKeyPressedProperty(), e -> {
             int way = e.getCode() == javafx.scene.input.KeyCode.UP ? 1 : e.getCode() == javafx.scene.input.KeyCode.DOWN ? -1 : 0;
             if (way == 0) return;
-            long at = Math.max(0, countTyped(field.getText())), next = Math.min(COUNT_MOST, ham.citybuildersim.MagnitudeSteps.count(at, way * ham.citybuildersim.MagnitudeSteps.of(at, 1)[0]));
+            long at = Math.max(0, countTyped(field.getText())), next = Math.min(COUNT_MOST, ham.citybuildersim.MagnitudeSteps.count(at, way * ham.citybuildersim.MagnitudeSteps.count(at)[0]));
             field.setText(next > 0 ? Long.toString(next) : "");
             field.positionCaret(field.getText().length());
             e.consume();
