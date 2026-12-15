@@ -1422,8 +1422,10 @@ public class PolicyPagesCheck {
             boolean inside = line.min() == 0;
             for (PolicyBench.MarkView m : line.marks()) inside &= m.at() <= line.max();
             check(city + ": ...the scale starts at nothing and holds every mark", inside && line.max() > view.averageWage(), line.min() + " " + line.max());
-            check(city + ": the knob is at the floor (" + Money.moneyFull(view.floor()) + ") on that scale", near(line.knob(), view.floor()) && Math.abs(line.knobX() - line.expectX(view.floor())) <= 1.01,
-                    line.knob() + " at " + line.knobX() + " expected " + line.expectX(view.floor()));
+            // REV-WGB1: the knob is the floor the month will strike from the floor in force (FloorView.heldNow()), under a tie to prices the floor in force.
+            check(city + ": the knob is at the floor the month strikes (" + Money.moneyFull(view.heldNow()) + ", the floor in force " + Money.moneyFull(view.floor()) + ") on that scale",
+                    near(line.knob(), view.heldNow()) && Math.abs(line.knobX() - line.expectX(view.heldNow())) <= 1.01,
+                    line.knob() + " at " + line.knobX() + " expected " + line.expectX(view.heldNow()));
             List<PolicyBench.ZoneView> z = line.zones();
             check(city + ": the three zones are the model's: never under " + Money.pct2(FloorView.NEVER_UNDER) + " of the going rate, a glut to " + Money.pct2(FloorView.ALWAYS_OVER) + ", always over it, each ending where the next begins",
                     z.size() == 3 && near(z.get(0).to(), binds) && near(z.get(1).from(), binds) && near(z.get(1).to(), always) && near(z.get(2).from(), always)
@@ -1445,7 +1447,8 @@ public class PolicyPagesCheck {
         check(city + ": staged, the dial holds " + Money.moneyFull(staged.staged()) + " and the model still has " + Money.moneyFull(market.cashMinimumWage()), dial != null && dial.reading().equals(Money.moneyFull(staged.staged()))
                 && near(market.getMinimumWage(), floor) && b.staged("floor"), sliders.toString());
         line = lineOf(b.lines(), "floor");
-        check(city + ": ...and the knob moves with it to the staged floor on the same scale", line != null && near(line.knob(), staged.staged()) && Math.abs(line.knobX() - line.expectX(staged.staged())) <= 1.01,
+        check(city + ": ...and the knob moves with it to the floor the staged dial holds (FloorView.held(), REV-WGB1) on the same scale",
+                line != null && near(line.knob(), staged.held()) && Math.abs(line.knobX() - line.expectX(staged.held())) <= 1.01,
                 line == null ? "no line" : line.knob() + " at " + line.knobX());
         check(city + ": ...the page offers \"Set the floor to " + Money.moneyFull(staged.staged()) + "\"", b.words().contains("Set the floor to " + Money.moneyFull(staged.staged())), b.words().toString());
         b.pressAction("Set the floor to " + Money.moneyFull(staged.staged()));

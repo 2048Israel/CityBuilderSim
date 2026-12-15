@@ -252,6 +252,12 @@ public final class FloorView {
      * the share held to its bounds (a dial at 150% of the average holds the floor at 70% of it); staged() exactly under the other ties.
      */
     public double held() { return held; }
+
+    /**
+     * Whether the staged dial and the floor in force give the same floor next month (REV-WGB1): under the tie to the average wage, two settings past
+     * 70% of the average; then nobody's pay moves and the card says unchanged. PolicyPreview.floorMoves() on floorNextNow() and floorNextThen().
+     */
+    public boolean nextUnchanged() { return !PolicyPreview.floorMoves(floorNextNow(), floorNextThen()); }
     /** ...and the floor in force as the tie holds it next month (cashAt(floorCappedAt()) at the floor in force); floor() exactly under the other ties. */
     public double heldNow() { return heldNow; }
     /** What the unskilled job is paid now: the lowest band's job, LabourMarket.getWage(NO_DIPLOMA). */

@@ -1514,6 +1514,11 @@ public class PolicyPreviewCheck {
         assertTrue("...and is in today's group and in the line (REV-WGB1: it left both)",
                 same(hold.workers(), group) && same(hold.passing(), passing) && hold.passing() >= filled[passes.ordinal()] - 1e-9
                         && v.anywayWords(Money::moneyFull) != null && v.anywayWords(Money::moneyFull).contains("rise past it next month on their own"));
+        String caveat = PolicyBench.floorCaveat();
+        assertTrue("...and the card's caveat says a wage under the floor is paid at least the floor, one rising past it on its own paid what the market pays"
+                        + " at either floor, counted apart (REV-WGB1, delta 3: it said every wage under it is paid the floor and gets the raise sooner)",
+                caveat.contains("is paid at least the floor from next month") && caveat.contains("rising past it next month on its own is paid what the market pays, at either floor")
+                        && caveat.contains("counted apart") && !caveat.contains("is paid the floor from next month"));
         assertTrue("...the job with the lowest target, paid over F' today, was paid F' next month where the floor in force paid it less; not in today's group (REV-WGB1: it was counted as raised)",
                 same(got.getWage(falls), floorThen) && today[falls.ordinal()] > floorThen && gotControl.getWage(falls) < floorThen
                         && same(hold.falling(), falling) && hold.falling() >= filled[falls.ordinal()] - 1e-9);
@@ -1567,6 +1572,20 @@ public class PolicyPreviewCheck {
         assertTrue("...and every row of the card reads the same at both (" + rowsAt.size() + " rows), the floor's at " + Money.moneyFull(tv.held()),
                 sameRows(rowsAt, rowsMore) && rowOf(rowsAt, "The floor, in today's money") != null && rowOf(rowsAt, "The floor, in today's money")[2].equals(Money.moneyFull(tv.held())));
 
+        // ---- the knob and its zone (REV-WGB1, delta 3): the floor the month will strike, never the dial's raw setting ----
+        PolicyBench.KnobView knobAt = PolicyBench.wageKnob(tied, atAverage), knobMore = PolicyBench.wageKnob(tied, atMore);
+        double binds = FloorView.NEVER_UNDER * tv.goingRate(), always = FloorView.ALWAYS_OVER * tv.goingRate();
+        java.util.function.DoubleFunction<String> zoneAt = x -> x < binds ? "never binds" : x < always ? "binds in a glut" : "binds when hands are short";
+        out.printf("   tied: the knob at %.5f (%s) at both dials; the raw settings %.5f (%s) and %.5f (%s); the going rate %.5f%n", knobAt.at(), knobAt.zone(),
+                tv.staged(), zoneAt.apply(tv.staged()), tvMore.staged(), zoneAt.apply(tvMore.staged()), tv.goingRate());
+        assertTrue("fixture: the two raw settings stand in other zones than the floor the month strikes, so a knob at the setting would be in the wrong zone",
+                !zoneAt.apply(tv.staged()).equals(zoneAt.apply(tv.held())) && !zoneAt.apply(tvMore.staged()).equals(zoneAt.apply(tv.held())));
+        assertTrue("the wage line's knob at both dials stands at the floor the month strikes (" + Money.moneyFull(tv.held()) + "), not at the dial's setting,"
+                        + " with the same words and in the zone that floor is in (" + zoneAt.apply(tv.held()) + ")",
+                knobAt.at() == tv.held() && knobMore.at() == tv.held() && knobAt.at() != tv.staged() && knobMore.at() != tvMore.staged()
+                        && knobAt.words().equals(knobMore.words()) && knobAt.words().equals("the floor " + Money.moneyFull(tv.held()))
+                        && knobAt.zone().equals(zoneAt.apply(tv.held())) && knobMore.zone().equals(knobAt.zone()));
+
         // ---- the tie on fixed figures ----
         fixedTied.setMinimumWage(atAverage);
         quietly(() -> {
@@ -1588,6 +1607,23 @@ public class PolicyPreviewCheck {
 
         // ---- the tie played ----
         tied.setMinimumWage(atAverage);
+
+        // The dial at the average applied, one and a half averages staged before the month (REV-WGB1, delta 3): both strike 70% of the average, so the
+        // card says unchanged, not "Workers paid under the new floor today: 0" while that job is still paid under it; the knob reads the same staged or not.
+        FloorView kept = FloorView.of(tied, atMore);
+        java.util.List<String[]> keptRows = PolicyBench.floorRows(tied, atMore);
+        String[] keptUnder = rowOf(keptRows, "Workers paid under the floor");
+        PolicyBench.KnobView keptKnob = PolicyBench.wageKnob(tied, atMore), inForceKnob = PolicyBench.wageKnob(tied, tm.getMinimumWage());
+        assertTrue("fixture: applied at the average, the floor in force reads the average today, and that job is paid under the floor the month strikes",
+                same(tm.cashMinimumWage(), average) && tm.getWage(cheap) < kept.floorNextNow());
+        assertTrue("applied at the average and staged at one and a half averages, both settings strike the same floor next month (" + Money.moneyFull(kept.floorNextThen())
+                        + "), and the card says those paid under it are unchanged, with no count, no pay row and no falling row",
+                kept.nextUnchanged() && kept.floorNextThen() == kept.floorNextNow() && keptUnder != null && "unchanged".equals(keptUnder[2])
+                        && rowOf(keptRows, "Workers paid under the new floor today") == null && rowOf(keptRows, "Workers paid less next month") == null
+                        && rowOf(keptRows, "Their pay next month") == null && rowOf(keptRows, "Kept at the floor as their wages fall") == null);
+        assertTrue("...and the knob stands at that floor staged and unstaged (" + Money.moneyFull(kept.held()) + "), not at the average the floor in force reads today",
+                keptKnob.at() == kept.held() && inForceKnob.at() == kept.heldNow() && keptKnob.at() == inForceKnob.at() && keptKnob.zone().equals(inForceKnob.zone())
+                        && inForceKnob.at() < .8 * tm.cashMinimumWage());
         quietly(() -> tied.simulateMonths(1));
         double struck = tm.cashMinimumWage();
         assertTrue("tied, played: the month struck the floor where the preview put it, at " + Formats.INSTANCE.pct(LabourMarket.MAX_TIE_SHARE) + " of the average (REV-WGB1)",

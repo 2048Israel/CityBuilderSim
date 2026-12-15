@@ -3759,10 +3759,11 @@ final class PolicyScreen {
     static final String FLOOR_CAVEAT_SHORT = "Next month: the pay the floor guarantees. In about a year: where wages settle.";
 
     /** P24; WGB1 the next month's hold. */
-    static final String FLOOR_CAVEAT = "Next month: a wage under the floor as staged is paid the floor from next month, whether or not the market was "
-            + "raising it there anyway - each job's wage next month at the floor as staged against at the floor in force, the market's own "
-            + "change the same in both. In about a year: once wages have settled, each wage's target at the floor as staged against its target now, "
-            + "so a wage that was rising past the floor anyway is not moved, only brought there sooner. Only the floor's own effect is counted. "
+    static final String FLOOR_CAVEAT = "Next month: a wage under the floor as staged is paid at least the floor from next month. A wage the market "
+            + "was raising toward it gets the raise sooner; a wage rising past it next month on its own is paid what the market pays, at either floor, "
+            + "and is counted apart. Each job's wage next month at the floor as staged against at the floor in force, the market's own change the same "
+            + "in both. In about a year: once wages have settled, each wage's target at the floor as staged against its target now, so a wage whose "
+            + "target is over the floor is not moved. Only the floor's own effect is counted. "
             + "The market's drift, where a wage is still walking to its target, is drawn apart on the ladder, never folded into this. Nothing about "
             + "this preview knows who leaves or who arrives because of it - a "
             + "higher floor is a bill AND a reason for skilled people to come.";
@@ -4136,7 +4137,8 @@ final class PolicyScreen {
     /**
      * THE WAGE LINE: every wage that judges the floor on one scale, in today's money: one adult's cost, where the floor starts to bind
      * (NEVER_UNDER of the going rate), the unskilled wage, the going rate and the average, over three zones (the model's: never, in a glut,
-     * always); the knob is the floor, the staged one while there is one. Nothing but FloorView's figures and its two thresholds.
+     * always); the knob is the floor the month will strike (wageKnob()), from the staged dial while there is one. Nothing but FloorView's figures and
+     * its two thresholds.
      */
     Line wageLine(FloorView view, boolean moved) {
         double binds = FloorView.NEVER_UNDER * view.goingRate(), always = FloorView.ALWAYS_OVER * view.goingRate();
@@ -4149,13 +4151,42 @@ final class PolicyScreen {
         double far = always;
         for (Line.Mark m : marks) far = Math.max(far, m.at());
         double top = far * LINE_ROOM;
-        List<Line.Zone> zones = List.of(new Line.Zone(0, binds, Palette.CONTROL, LINE_NEVER), new Line.Zone(binds, always, Palette.HOVER, LINE_GLUT),
-                new Line.Zone(always, top, Palette.WARN + "33", LINE_ALWAYS));
-        double knob = moved ? view.staged() : view.floor();
+        double knob = wageKnob(view, moved);
         Line line = Kept.of(Line.class, Line::new);
         line.getProperties().put("line", "floor");
-        line.set(0, top, zones, marks, knob, "the floor " + moneyFull(knob), false, Double.NaN);
+        line.set(0, top, wageZones(view, top), marks, knob, wageKnobWords(knob), false, Double.NaN);
         return line;
+    }
+
+    /**
+     * Where the wage line's knob stands (REV-WGB1): the floor the month will strike, never the dial's raw setting. While a floor is staged, the one the
+     * month strikes from it (FloorView.held(): under the tie to the average wage, at most 70% of the average, so a dial at $40 or $60 on a $40 average
+     * puts the knob at $28); else the one it strikes from the floor in force (heldNow()), which under the other ties is the floor in force.
+     */
+    static double wageKnob(FloorView view, boolean moved) {
+        return moved ? view.held() : view.heldNow();
+    }
+
+    /** The knob's words on the wage line. */
+    static String wageKnobWords(double knob) {
+        return "the floor " + moneyFull(knob);
+    }
+
+    /** The wage line's three zones, the model's thresholds on the going rate (never binds, binds in a glut, binds when hands are short), the last to `top`. */
+    static List<Line.Zone> wageZones(FloorView view, double top) {
+        double binds = FloorView.NEVER_UNDER * view.goingRate(), always = FloorView.ALWAYS_OVER * view.goingRate();
+        return List.of(new Line.Zone(0, binds, Palette.CONTROL, LINE_NEVER), new Line.Zone(binds, always, Palette.HOVER, LINE_GLUT),
+                new Line.Zone(always, top, Palette.WARN + "33", LINE_ALWAYS));
+    }
+
+    /** The name of the zone `at` stands in: the zone whose span holds it, the first under its start, the last past its end; "" with no zones. */
+    static String zoneOf(List<Line.Zone> zones, double at) {
+        if (zones.isEmpty()) return "";
+        if (at < zones.get(0).from()) return zones.get(0).name();
+        for (Line.Zone z : zones) {
+            if (at < z.to()) return z.name();
+        }
+        return zones.get(zones.size() - 1).name();
     }
 
     /** A sentence's first letter in capitals. */
@@ -4415,16 +4446,23 @@ final class PolicyScreen {
             rows.add(Effect.of("The floor, in today's money", at.heldNow(), at.held(), Money::moneyFull).delta(PolicyScreen::moneyMoveFull));
             String tie = at.tieWords(Money::moneyFull);
             if (tie != null) rows.add(Effect.of(tie, 0, 0, x -> ""));
-            rows.add(Effect.of(raised ? "Workers paid under the new floor today" : "Workers paid less next month", 0, at.liftedNext(),
+            // REV-WGB1: two settings the month strikes at the same floor (under the tie, a dial at $40 applied and $60 staged on a $40 average: $28 both)
+            // move nobody's pay, so the card says unchanged rather than a count of 0 of those paid under it.
+            boolean same = at.nextUnchanged();
+            if (same) {
+                rows.add(Effect.of("Workers paid under the floor", 0, 0, x -> "unchanged")
+                        .info("Both settings give the same floor next month, so the same people are paid under it today and their pay next month does not move."));
+            }
+            if (!same) rows.add(Effect.of(raised ? "Workers paid under the new floor today" : "Workers paid less next month", 0, at.liftedNext(),
                             x -> x > 0 ? people(x) + " · " + FORMAT.pct(at.ofFilled(x)) : "0")
                     .info(raised ? "The people paid less than the new floor today. From next month they are paid at least the floor; "
                             + "those whose wages rise past it on their own are paid more."
                             : "The people the floor in force keeps at the floor: next month, at the floor as staged, they are paid less."));
-            rows.add(Effect.of("Their pay next month", at.liftedPayToday(), at.liftedPayNext(), x -> Double.isNaN(x) ? "—" : moneyFull(x))
+            if (!same) rows.add(Effect.of("Their pay next month", at.liftedPayToday(), at.liftedPayNext(), x -> Double.isNaN(x) ? "—" : moneyFull(x))
                     .delta(PolicyScreen::moneyMoveFull).info("What they are paid today, and next month at the floor as staged."));
             String anyway = at.anywayWords(Money::moneyFull);
-            if (anyway != null) rows.add(Effect.of(anyway, 0, 0, x -> ""));
-            boolean falling = Math.round(at.fallingNext()) >= 1;
+            if (anyway != null && !same) rows.add(Effect.of(anyway, 0, 0, x -> ""));
+            boolean falling = !same && Math.round(at.fallingNext()) >= 1;
             if (falling) {
                 rows.add(Effect.of("Kept at the floor as their wages fall", 0, at.fallingNext(), x -> x > 0 ? people(x) + " · " + FORMAT.pct(at.ofFilled(x)) : "0")
                         .info("People paid more than the new floor today whose wages are falling: from next month they are paid the floor, "

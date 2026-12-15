@@ -1,6 +1,7 @@
 package ham.citybuildersim.ui;
 
 import ham.citybuildersim.ChartModel;
+import ham.citybuildersim.FloorView;
 import ham.citybuildersim.Game;
 
 import java.util.ArrayList;
@@ -1135,6 +1136,22 @@ public final class PolicyBench {
             rows.add(new String[] {e.label(), e.fmt().apply(e.before()), e.fmt().apply(e.after()), String.valueOf(e.moved())});
         }
         return rows;
+    }
+
+    /** The floor card's caveat, as its (i) says it (PolicyScreen.FLOOR_CAVEAT). */
+    public static String floorCaveat() { return PolicyScreen.FLOOR_CAVEAT; }
+
+    /** The Wages page's knob on its wage line: where it stands, its words, and the name of the zone it stands in (REV-WGB1). */
+    public record KnobView(double at, String words, String zone) { }
+
+    /**
+     * The wage line's knob in a city with the floor dial at a real floor `floor` (the floor in force: nothing staged), as the page places it
+     * (PolicyScreen.wageKnob(), wageZones()): the floor the month will strike, never the raw setting. Pure: no JavaFX.
+     */
+    public static KnobView wageKnob(Game g, double floor) {
+        FloorView view = FloorView.of(g, floor);
+        double at = PolicyScreen.wageKnob(view, floor != g.getLabourMarket().getMinimumWage());
+        return new KnobView(at, PolicyScreen.wageKnobWords(at), PolicyScreen.zoneOf(PolicyScreen.wageZones(view, Double.POSITIVE_INFINITY), at));
     }
 
     /** The room a line keeps between two names in a row, and the most rows of names it holds (PolicyScreen.LINE_NAME_GAP, LINE_ROWS). */
