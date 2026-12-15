@@ -1735,6 +1735,56 @@ public final class SaveCompatibilityCheck {
                     && savedPairTokenMatches(cFiles, 0) && r15BytesReachable(cFiles, cHistory);
         }
         check("R18-2 the first real Quit forks a distinct folder timeline with only B's observations and preserves the complete C24 graphs", forked);
+        if (forked) {
+            JsonObject generation = object(Files.readAllBytes(cFiles.saveFile(0)));
+            Map<String, String> origins = r15OriginHashes(cFiles);
+            Map<Path, String> originals = originalHashes(cFiles);
+            Map<String, String> recordings = ReplayCheck.hashes(cFiles.recordingsDirectory());
+            String acceptedDigest = historyDigest(accepted), foreignDigest = historyDigest(ownC);
+            List<Integer> acceptedAxis = List.copyOf(accepted.getMonth());
+            Notice.SaveContext context = Notice.SaveContext.of(cFiles.saveFile(0), savedB.getCityId());
+            for (int sitting = 1; sitting <= 2; sitting++) {
+                String label = "R18-2 proven-prefix same-month Resume/Quit " + sitting;
+                Game continued = new Game(cFiles);
+                quiet(() -> { continued.loadGameSave(0); continued.resumeGame(); continued.saveForQuit(); return null; });
+                JsonObject saved = object(Files.readAllBytes(cFiles.saveFile(0)));
+                HistorySave writtenHistory = new com.google.gson.Gson().fromJson(Files.readString(cFiles.historyFile(0)), HistorySave.class);
+                check(label + " completes its actual matching native pair without playing another month",
+                        continued.getLoadFailure() == null && continued.getMonth() == 22
+                                && continued.getLastSaveResult() != null && continued.getLastSaveResult().whole()
+                                && savedPairTokenMatches(cFiles, 0));
+                Game verified = new Game(cFiles);
+                quiet(() -> { verified.loadGameSave(0); verified.resumeGame(); return null; });
+                check(label + " retains the exact branch ancestry and existing native origin",
+                        generation.get("timelineId").equals(saved.get("timelineId"))
+                                && java.util.Objects.equals(generation.get("timelineAncestors"), saved.get("timelineAncestors"))
+                                && java.util.Objects.equals(generation.get("historyOrigin"), saved.get("historyOrigin")));
+                check(label + " reopens every exact city figure and accepted prefix observation with its original axis",
+                        continued.getLoadFailure() == null && verified.getLoadFailure() == null && verified.getMonth() == 22
+                                && cityB.equals(r18CityFigures(continued)) && cityB.equals(r18CityFigures(verified))
+                                && acceptedAxis.equals(continued.getHistorySave().getMonth())
+                                && acceptedAxis.equals(verified.getHistorySave().getMonth())
+                                && acceptedAxis.equals(writtenHistory.getMonth())
+                                && acceptedDigest.equals(historyDigest(continued.getHistorySave()))
+                                && acceptedDigest.equals(historyDigest(verified.getHistorySave()))
+                                && acceptedDigest.equals(historyDigest(writtenHistory))
+                                && r18OwnRowsAfter(verified.getHistorySave(), ownB, 19)
+                                && !hasFutureHistory(verified) && strictlyOrdered(verified.getHistorySave()));
+                boolean standingNotice = true;
+                for (Game observed : List.of(continued, verified)) {
+                    Notice notice = observed.getInbox().live("saved-history-unavailable");
+                    standingNotice &= notice != null && context.equals(notice.saveContext())
+                            && notice.getBody().stream().anyMatch(line -> line.contains("not available"));
+                }
+                check(label + " retains the factual missing-history notice for this exact source context", standingNotice);
+                check(label + " adds no permanent origin or archive and keeps C24 separately labelled and byte-exact",
+                        origins.equals(r15OriginHashes(cFiles)) && originals.equals(originalHashes(cFiles))
+                                && recordings.equals(ReplayCheck.hashes(cFiles.recordingsDirectory()))
+                                && r15BytesReachable(cFiles, cHistory) && r15EarlierDigests(verified).contains(foreignDigest)
+                                && bBefore.equals(ReplayCheck.hashes(bFiles.getDirectory()))
+                                && seedBytes.equals(ReplayCheck.hashes(seed.getDirectory())));
+            }
+        }
     }
 
     private static void r18CopyFolder(GameFiles source, GameFiles destination) throws IOException {
