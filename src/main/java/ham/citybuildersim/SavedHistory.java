@@ -678,7 +678,8 @@ final class SavedHistory {
                 boolean ancestor = own && !SavedTimeline.same(city.getCityId(), city.getTimelineId(), city.getSavePairToken(),
                         axis.cityId, axis.timelineId, axis.pairToken);
                 // Sharing an identity is not proof that another file's independently edited observations belong here.
-                if (own && (exact || boundOrigin || ancestor || reference == source && acceptedSource)) {
+                boolean admitted = own && (exact || boundOrigin || ancestor || reference == source && acceptedSource);
+                if (admitted) {
                     Metadata cut = axis.through(acceptedThrough);
                     if (exact && !exactWinner || exact == exactWinner && better(cut, useful)) {
                         winner = reference; useful = cut; exactWinner = exact;
@@ -696,7 +697,7 @@ final class SavedHistory {
                         && city.getTimelineId() != null && axis.timelineId != null
                         && SavedTimeline.same(city.getCityId(), city.getTimelineId(), city.getSavePairToken(),
                                 axis.cityId, axis.timelineId, axis.pairToken);
-                if (!rollingOwn && (requested || sameFounding) && (!own || excludedTail || retained))
+                if (!rollingOwn && (requested || sameFounding) && (!admitted || excludedTail || retained))
                     alternatives.putIfAbsent(reference.hash, reference);
             } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); unavailable[0] = true; }
         }
@@ -792,8 +793,16 @@ final class SavedHistory {
     static boolean shorterAtDestination(Path history, Metadata next) throws IOException {
         for (Path generation : List.of(history, history.resolveSibling(history.getFileName() + ".bak"))) {
             Metadata prior = optional(generation, false);
-            if (prior != null && prior.axis && prior.ordered && next.cityId != null && next.cityId.equals(prior.cityId)
-                    && !next.contains(prior)) return true;
+            if (prior == null || !prior.axis || !prior.ordered || next.cityId == null || !next.cityId.equals(prior.cityId)) continue;
+            if (owned(next, prior)) {
+                // The unchanged replacement guard protects both genuinely owned generations.
+                if (!next.contains(prior)) return true;
+            } else if (generation.equals(history)) {
+                // A known fork excludes an ancestor's later future; a sibling backup never belongs to this prefix.
+                Integer cutoff = next.timelineAncestors == null ? null
+                        : next.timelineAncestors.get(SavedTimeline.effective(prior.cityId, prior.timelineId));
+                if (cutoff != null && !next.contains(prior.through(cutoff))) return true;
+            }
         }
         return false;
     }

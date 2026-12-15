@@ -428,13 +428,17 @@ public final class SaveCompatibilityCheck {
         snapshot.data().stamp(GameVersion.VERSION, from + 1, System.currentTimeMillis());
         SaveWriter.Job submitted = new SaveWriter.Job(files, 0, snapshot.data(), snapshot.history(), snapshot.map());
         HistorySave writtenHistory = submitted.history();
-        byte[] historyBytes = new com.google.gson.Gson().toJson(writtenHistory).getBytes(StandardCharsets.UTF_8);
+        String expectedObservations = historyDigest(writtenHistory);
+        SavedTimeline.Context sourceContext = SavedTimeline.context(submitted.data());
         GameFiles.Result result = quiet(submitted::write);
         boolean originalsExact = true;
         for (var original : accepted.entrySet()) originalsExact &= Files.isRegularFile(original.getKey())
                 && Arrays.equals(original.getValue(), Files.readAllBytes(original.getKey()));
-        check("city-first converted autosave lands whole and keeps every accepted original exactly", result.whole()
-                && originalsExact && Arrays.equals(historyBytes, Files.readAllBytes(files.historyFile(0))));
+        check("city-first converted autosave lands whole and keeps every accepted original and complete observation exactly", result.whole()
+                && originalsExact && expectedObservations.equals(historyDigest(submitted.history()))
+                && Arrays.equals(new com.google.gson.Gson().toJson(submitted.history()).getBytes(StandardCharsets.UTF_8), Files.readAllBytes(files.historyFile(0)))
+                && r16ForkedAt(SavedTimeline.effective(sourceContext.cityId(), sourceContext.timelineId()), sourceContext.month(), submitted.data())
+                && r16OwnOrigin(files, submitted.data(), submitted.history()));
         boolean backupsExact = true;
         for (int i = 0; i < sources.size(); i++) if (i < 2 || snapshot.map() != null) {
             Path backup = sources.get(i).resolveSibling(sources.get(i).getFileName() + ".bak");
@@ -944,7 +948,7 @@ public final class SaveCompatibilityCheck {
         reopenMixedAutosave("city-only failure", files,
                 object(Files.readAllBytes(files.saveFile(0))).get("month").getAsInt(),
                 lastHistoryMonth(object(Files.readAllBytes(files.historyFile(0)))));
-        futureHistoryContinuationChecks(original.get(0), Files.readAllBytes(files.historyFile(0)), original.get(2));
+        futureHistoryContinuationChecks(original.get(0), original.get(1), Files.readAllBytes(files.historyFile(0)), original.get(2));
         refusedAfterPartialAutosave(city, files, "city-only", "different months");
         String beforeSaveAs = liveAutosaveWords(city);
         GameFiles.Result numbered = quiet(() -> city.saveGame(10, "SAVE1 numbered copy while autosave is mismatched"));
@@ -961,12 +965,17 @@ public final class SaveCompatibilityCheck {
     }
 
     /** Continuing a city behind its graphs must never append a smaller month after their future. */
-    private static void futureHistoryContinuationChecks(byte[] save, byte[] history, byte[] map) throws Exception {
+    private static void futureHistoryContinuationChecks(byte[] save, byte[] acceptedHistory, byte[] history, byte[] map) throws Exception {
         GameFiles files = GameFiles.scratch("SAVE1-future-history-continuation");
         Files.createDirectories(files.savesDirectory());
         List<Path> bundle = List.of(files.saveFile(0), files.historyFile(0), files.mapFile(0));
         List<byte[]> source = List.of(save, history, map);
         for (int i = 0; i < bundle.size(); i++) Files.write(bundle.get(i), source.get(i));
+        // Retain the actual earlier complete native pair, rather than treating later same-ID observations as proof.
+        Files.write(files.saveFile(10), save); Files.write(files.historyFile(10), acceptedHistory); Files.write(files.mapFile(10), map);
+        check("future continuation retains an actual exact earlier native pair as independent prefix proof",
+                savedPairTokenMatches(files, 10)
+                        && lastHistoryMonth(object(acceptedHistory)) == object(save).get("month").getAsInt());
         int savedMonth = object(save).get("month").getAsInt();
         int futureMonth = lastHistoryMonth(object(history));
         check("future continuation fixture uses actual city month " + savedMonth + " and strictly ordered history month " + futureMonth,
@@ -1089,8 +1098,8 @@ public final class SaveCompatibilityCheck {
                     && Arrays.equals(historyA, Files.readAllBytes(files.historyFile(0))));
         }
         byte[] quitSaveB = Files.readAllBytes(files.saveFile(0));
-        legacyPairControl("quiet", saveA, historyA, later.map(), false, earlierCity.history());
-        legacyPairControl("known failure", quitSaveB, historyA, later.map(), true, earlierCity.history());
+        legacyPairControl("quiet", saveA, historyA, later.map(), false);
+        legacyPairControl("known failure", quitSaveB, historyA, later.map(), true);
         Game mixed = new Game(files);
         quiet(() -> { mixed.loadGameSave(0); return null; });
         check("same-month reopen restores city B's exact figures and own graphs while retaining city A's different graphs separately",
@@ -1135,7 +1144,7 @@ public final class SaveCompatibilityCheck {
                 repaired.getLoadFailure() == null && expected.equals(figures(repaired))
                         && historyBDigest.equals(historyDigest(repaired.getHistorySave())) && liveAutosaveWords(repaired).isEmpty());
         foreignHistoryEconomyChecks();
-        sameOwnerFutureYearChecks(cityA, earlierCity);
+        sameOwnerFutureYearChecks(earlierCity);
         directHistoryAfterPartialChecks(cityB);
     }
 
@@ -1693,6 +1702,7 @@ public final class SaveCompatibilityCheck {
                         && !savedB.getSavePairToken().equals(savedC.getSavePairToken()));
         Game restored = new Game(cFiles);
         withReadOnlySource(cFiles, 0, () -> { quiet(() -> { restored.loadGameSave(0); restored.resumeGame(); return null; }); });
+        r18RestoredComponents("initial restore", restored, cityB, ownB);
         check("R18-2 restored B22 loads its exact city and never imports any different C20-22 graph observation into model history",
                 restored.getLoadFailure() == null && cityB.equals(r18CityFigures(restored))
                         && r18OwnRowsAfter(restored.getHistorySave(), ownB, 19) && !hasFutureHistory(restored)
@@ -1708,6 +1718,7 @@ public final class SaveCompatibilityCheck {
             DataSave written = new com.google.gson.Gson().fromJson(Files.readString(cFiles.saveFile(0)), DataSave.class);
             Game reopened = new Game(cFiles);
             quiet(() -> { reopened.loadGameSave(0); reopened.resumeGame(); return null; });
+            r18RestoredComponents("Quit reopen", reopened, cityB, ownB);
             forked = !java.util.Objects.equals(savedB.getTimelineId(), written.getTimelineId())
                     && !java.util.Objects.equals(savedC.getTimelineId(), written.getTimelineId())
                     && reopened.getLoadFailure() == null && cityB.equals(r18CityFigures(reopened))
@@ -1732,6 +1743,35 @@ public final class SaveCompatibilityCheck {
         var gson = new com.google.gson.Gson();
         return r18OwnRows(gson.toJsonTree(actual).getAsJsonObject(), gson.toJsonTree(expected).getAsJsonObject(),
                 actual.getMonth(), expected.getMonth(), after);
+    }
+
+    /** Print components of the unchanged exact-city and complete-series requirements when a restore differs. */
+    private static void r18RestoredComponents(String phase, Game actual, JsonObject city, HistorySave history) {
+        if (actual.getLoadFailure() != null) {
+            System.out.println("SAVE1 R18-2 " + phase + " components: load=" + actual.getLoadFailure());
+            return;
+        }
+        var cityDiff = new ArrayList<String>();
+        SaveFileCheck.leavesOff("", city, r18CityFigures(actual), cityDiff);
+        HistorySave got = actual.getHistorySave();
+        boolean own = r18OwnRowsAfter(got, history, 19);
+        if (actual.getLoadFailure() == null && cityDiff.isEmpty() && own && !hasFutureHistory(actual) && strictlyOrdered(got)) return;
+        var rows = new ArrayList<String>();
+        for (String key : got.seriesByName().keySet()) {
+            double[] values = got.aligned(key), expected = history.aligned(key);
+            for (int i = 0; i < got.getMonth().size(); i++) {
+                int month = got.getMonth().get(i);
+                if (month <= 19) continue;
+                int at = history.getMonth().indexOf(month);
+                if (at < 0 || Double.compare(values[i], expected[at]) != 0) {
+                    if (rows.size() < 8) rows.add(key + " month " + month + ": " + values[i] + " vs " + (at < 0 ? "missing" : expected[at]));
+                    break;
+                }
+            }
+        }
+        System.out.println("SAVE1 R18-2 " + phase + " components: load=" + actual.getLoadFailure() + ", city=" + cityDiff
+                + ", axis=" + got.getMonth() + ", ownRows=" + own + ", future=" + hasFutureHistory(actual)
+                + ", ordered=" + strictlyOrdered(got) + ", rows=" + rows);
     }
 
     private static boolean r18OwnRows(JsonObject actual, JsonObject expected, List<Integer> axis, List<Integer> ownAxis, int after) {
@@ -1871,9 +1911,14 @@ public final class SaveCompatibilityCheck {
                                     : Files.readString(journal).equals("{ SAVE1 malformed unrelated backup journal")));
             Game loaded = new Game(source);
             quiet(() -> { loaded.loadGameSave(0); return null; });
+            Notice.SaveContext sourceContext = Notice.SaveContext.of(source.saveFile(0), early.data().getCityId());
             var loadedFigures = new ArrayList<String>();
-            if (loaded.getLoadFailure() == null) SaveFileCheck.leavesOff("", object(cityBytes),
-                    new com.google.gson.Gson().toJsonTree(loaded.prepareSaveForChecks(0, object(cityBytes).get("slotName").getAsString()).data()), loadedFigures);
+            if (loaded.getLoadFailure() == null) SaveFileCheck.leavesOff("", withoutGraphAvailability(object(cityBytes), sourceContext),
+                    withoutGraphAvailability(new com.google.gson.Gson().toJsonTree(loaded.prepareSaveForChecks(0, object(cityBytes).get("slotName").getAsString()).data()), sourceContext), loadedFigures);
+            boolean graphNotice = loaded.getInbox().all().stream().anyMatch(n -> !n.isResolved()
+                    && n.getKey().equals("saved-history-unavailable") && sourceContext.equals(n.saveContext())
+                    && n.getBody().stream().anyMatch(line -> line.contains("not available")));
+            check(label + " optional journal scan has a factual graph notice for only this loaded pair", graphNotice);
             boolean valid = loaded.getLoadFailure() == null && loaded.getMonth() == 19
                     && loadedFigures.isEmpty() && historyDigest(early.history()).equals(historyDigest(loaded.getHistorySave()));
             check(label + " Resume0 loads its exact full city and own graph pair despite the unrelated journal", valid);
@@ -1888,11 +1933,13 @@ public final class SaveCompatibilityCheck {
                     Game reopened = new Game(destination);
                     quiet(() -> { reopened.loadGameSave(0); return null; });
                     var reopenedFigures = new ArrayList<String>();
-                    if (reopened.getLoadFailure() == null) SaveFileCheck.leavesOff("", new com.google.gson.Gson().toJsonTree(nativeSource.data()),
-                            new com.google.gson.Gson().toJsonTree(reopened.prepareSaveForChecks(0, nativeSource.data().getSlotName()).data()), reopenedFigures);
+                    if (reopened.getLoadFailure() == null) SaveFileCheck.leavesOff("", withoutGraphAvailability(new com.google.gson.Gson().toJsonTree(nativeSource.data()), sourceContext),
+                            withoutGraphAvailability(new com.google.gson.Gson().toJsonTree(reopened.prepareSaveForChecks(0, nativeSource.data().getSlotName()).data()), sourceContext), reopenedFigures);
                     own = reopened.getLoadFailure() == null && figures(loaded).equals(figures(reopened))
                             && reopenedFigures.isEmpty()
                             && historyDigest(early.history()).equals(historyDigest(reopened.getHistorySave()))
+                            && reopened.getInbox().all().stream().anyMatch(n -> !n.isResolved()
+                                    && n.getKey().equals("saved-history-unavailable") && sourceContext.equals(n.saveContext()))
                             && savedPairTokenMatches(destination, 0) && !hasFutureHistory(reopened)
                             && !timeline.equals(object(Files.readAllBytes(destination.saveFile(0))).get("timelineId").getAsString());
                 }
@@ -1910,6 +1957,23 @@ public final class SaveCompatibilityCheck {
                             && (directory ? Files.readString(journal.resolve("keep")).equals("unrelated journal cannot be opened")
                                     : Files.readString(journal).equals("{ SAVE1 malformed unrelated backup journal")));
         }
+    }
+
+    /** Only the separately asserted source-context availability notice can change in this comparison. */
+    private static JsonObject withoutGraphAvailability(com.google.gson.JsonElement city, Notice.SaveContext context) {
+        JsonObject model = city.getAsJsonObject().deepCopy();
+        if (model.has("notices") && model.get("notices").isJsonArray()) {
+            var kept = new com.google.gson.JsonArray();
+            var subject = new com.google.gson.Gson().toJsonTree(context);
+            var key = new com.google.gson.JsonPrimitive("saved-history-unavailable");
+            for (var entry : model.getAsJsonArray("notices")) {
+                boolean matching = entry.isJsonObject() && key.equals(entry.getAsJsonObject().get("key"))
+                        && subject.equals(entry.getAsJsonObject().get("saveContext"));
+                if (!matching) kept.add(entry);
+            }
+            model.add("notices", kept);
+        }
+        return model;
     }
 
     /** A source registry is optional evidence, even when its exact existing file cannot be read by the OS. */
@@ -2042,6 +2106,14 @@ public final class SaveCompatibilityCheck {
         Files.createDirectories(source.savesDirectory());
         Files.write(source.saveFile(0), seed19.get(0)); Files.write(source.historyFile(0), seed19.get(1));
         Files.write(source.mapFile(0), seed19.get(2));
+        var gson = new com.google.gson.Gson();
+        SaveWriter.Job local19 = new SaveWriter.Job(source, 0,
+                gson.fromJson(new String(seed19.get(0), StandardCharsets.UTF_8), DataSave.class),
+                gson.fromJson(new String(seed19.get(1), StandardCharsets.UTF_8), HistorySave.class), seed19.get(2));
+        check("R17-pending-restore publishes A19 whole in this physical folder before the sole interrupted A20 close",
+                quiet(local19::write).whole());
+        seed19 = new ArrayList<>(List.of(Files.readAllBytes(source.saveFile(0)), Files.readAllBytes(source.historyFile(0)),
+                Files.readAllBytes(source.mapFile(0))));
         R17AuditedGame first = new R17AuditedGame(source);
         quiet(() -> { first.loadGameSave(0); first.resumeGame(); return null; });
         boolean loaded19 = first.getLoadFailure() == null && first.getMonth() == 19 && savedPairTokenMatches(source, 0)
@@ -2999,7 +3071,15 @@ public final class SaveCompatibilityCheck {
     }
 
     /** Native snapshots of one city on either side of January cause the annual partner row to be encountered twice. */
-    private static void sameOwnerFutureYearChecks(Game owner, SaveWriter.Job early) throws Exception {
+    private static void sameOwnerFutureYearChecks(SaveWriter.Job early) throws Exception {
+        GameFiles source = GameFiles.scratch("SAVE1-same-folder-December-January");
+        SaveWriter.Job localEarly = r17IndependentPair(source, 0, early);
+        check("same-owner annual fixture first publishes its actual complete A19 in its one physical folder", quiet(localEarly::write).whole());
+        Game owner = new Game(source);
+        quiet(() -> { owner.loadGameSave(0); owner.resumeGame(); return null; });
+        check("same-owner annual fixture resumes the locally committed exact A19 and every prefix observation",
+                owner.getLoadFailure() == null && owner.getMonth() == early.data().getMonth()
+                        && historyDigest(early.history()).equals(historyDigest(owner.getHistorySave())));
         // These two explicit native writes establish the generations; elapsed harness time must not add an incidental autosave.
         owner.useSaveClockForChecks(() -> 0L);
         boolean conserved = true;
@@ -3007,22 +3087,21 @@ public final class SaveCompatibilityCheck {
             quiet(() -> { ReplayCheck.clockMonth(owner); owner.awaitSaves(); return null; });
             conserved &= audited(owner);
         }
-        GameFiles source = GameFiles.scratch("SAVE1-same-owner-December");
         SaveWriter.Job december = owner.prepareSaveForChecks(10, "SAVE1 same owner December");
-        SaveWriter.Job decemberWrite = new SaveWriter.Job(source, 10, december.data(), december.history(), december.map());
+        SaveWriter.Job decemberWrite = december;
         check("same owner December snapshot writes its actual month 24", owner.getMonth() == 24 && quiet(decemberWrite::write).whole());
         check("R15 reuses the same founding's genuine native months " + early.data().getMonth() + " and " + december.data().getMonth(),
                 early.data().getMonth() < december.data().getMonth() && early.data().getCityId() != null
                         && early.data().getCityId().equals(december.data().getCityId()));
         byte[] city24 = Files.readAllBytes(source.saveFile(10)), map24 = Files.readAllBytes(source.mapFile(10));
+        byte[] history24 = Files.readAllBytes(source.historyFile(10));
         quiet(() -> { ReplayCheck.clockMonth(owner); owner.awaitSaves(); return null; });
-        SaveWriter.Job january = owner.prepareSaveForChecks(10, "SAVE1 same owner January");
-        GameFiles later = GameFiles.scratch("SAVE1-same-owner-January");
-        SaveWriter.Job januaryWrite = new SaveWriter.Job(later, 10, january.data(), january.history(), january.map());
+        SaveWriter.Job january = owner.prepareSaveForChecks(0, "SAVE1 same owner January");
+        SaveWriter.Job januaryWrite = january;
         check("same owner January snapshot writes its actual month 25 and finished partner year", conserved && audited(owner)
                 && owner.getMonth() == 25 && quiet(januaryWrite::write).whole()
                 && january.history().getTradeByPartner().stream().anyMatch(t -> t.year() == CityCalendar.yearOf(24)));
-        byte[] history25 = Files.readAllBytes(later.historyFile(10));
+        byte[] history25 = Files.readAllBytes(source.historyFile(0));
         check("actual December and January native snapshots keep one stable owner beside their separate pair tokens",
                 decemberWrite.data().getCityId() != null && decemberWrite.data().getCityId().equals(januaryWrite.data().getCityId())
                         && java.util.Objects.equals(decemberWrite.data().getTimelineId(), januaryWrite.data().getTimelineId())
@@ -3030,7 +3109,17 @@ public final class SaveCompatibilityCheck {
                         && decemberWrite.data().getCityId().equals(decemberWrite.history().getCityId())
                         && januaryWrite.data().getCityId().equals(januaryWrite.history().getCityId())
                         && !decemberWrite.data().getSavePairToken().equals(januaryWrite.data().getSavePairToken())
-                        && savedPairTokenMatches(source, 10) && savedPairTokenMatches(later, 10));
+                        && savedPairTokenMatches(source, 10) && savedPairTokenMatches(source, 0));
+        // Retain the actual complete December generation in its normal rolling members before mixing the current pair.
+        Files.write(backupOf(source.saveFile(10)), city24);
+        Files.write(backupOf(source.historyFile(10)), history24);
+        Files.write(backupOf(source.mapFile(10)), map24);
+        String retainedToken = object(Files.readAllBytes(backupOf(source.historyFile(10)))).get("savePairToken").getAsString();
+        check("same-owner annual fixture retains all three exact December backup bytes and its current city's exact history token",
+                exactFile(backupOf(source.saveFile(10)), city24) && exactFile(backupOf(source.historyFile(10)), history24)
+                        && exactFile(backupOf(source.mapFile(10)), map24)
+                        && retainedToken.equals(object(Files.readAllBytes(backupOf(source.saveFile(10)))).get("savePairToken").getAsString())
+                        && retainedToken.equals(object(Files.readAllBytes(source.saveFile(10))).get("savePairToken").getAsString()));
         Files.write(source.historyFile(10), history25);
         Map<Path, String> originalsBefore = originalHashes(source);
         Game resumed = new Game(source);
@@ -3053,7 +3142,7 @@ public final class SaveCompatibilityCheck {
         System.out.println("SAVE1 same owner evidence: native city 24/history 25, resumed " + resumed.getMonth()
                 + ", finished partner years " + years.stream().map(PartnerTrade.Table::year).toList());
         check("same-owner continuation leaves original source hashes exact", sameSourceBytes(source, city24, history25, map24));
-        r15Regressions(early, decemberWrite);
+        r15Regressions(localEarly, decemberWrite);
     }
 
     /** Reloading a history alone cannot certify the city bytes left by a later partial write. */
@@ -3279,6 +3368,8 @@ public final class SaveCompatibilityCheck {
             if (fault.equals("different token")) alteredSave.addProperty("savePairToken", "SAVE1 unrelated real-write identity");
             if (fault.equals("missing city token")) alteredSave.remove("savePairToken");
             if (fault.equals("missing history token")) alteredHistory.remove("savePairToken");
+            // These negative controls deliberately have neither an exact pair nor a separately bound native origin.
+            alteredSave.remove("historyOrigin");
             var axis = alteredHistory.getAsJsonArray("month");
             if (fault.equals("duplicate axis")) axis.set(1, axis.get(0));
             if (fault.equals("decreasing axis")) { var older = axis.get(1); axis.set(1, axis.get(2)); axis.set(2, older); }
@@ -3287,22 +3378,30 @@ public final class SaveCompatibilityCheck {
             Game loaded = new Game(control);
             withReadOnlySource(control, 0, () -> { quiet(() -> { loaded.loadGameSave(0); return null; }); });
             boolean malformed = fault.equals("duplicate axis") || fault.equals("decreasing axis");
-            check(fault + " retains the pair warning while separating valid owned observations from malformed graphs", loaded.getLoadFailure() == null
+            check(fault + " retains its warning and own current point while unproven complete graphs stay separately reachable", loaded.getLoadFailure() == null
                     && lastHistoryMonth(alteredHistory) == loaded.getMonth() && !loaded.getHistorySave().isUntrusted() && autosaveWarning(loaded)
-                    && (malformed ? freshOwnPoint(loaded) : historyDigest(source.history()).equals(historyDigest(loaded.getHistorySave())))
+                    && freshOwnPoint(loaded) && loaded.getInbox().live("saved-history-unavailable") != null
+                    && (malformed || r15EarlierDigests(loaded).contains(historyDigest(gson.fromJson(new String(historyBytes, StandardCharsets.UTF_8), HistorySave.class))))
                     && originalCount(control) == 0
                     && Arrays.equals(cityBytes, Files.readAllBytes(control.saveFile(0)))
                     && Arrays.equals(historyBytes, Files.readAllBytes(control.historyFile(0)))
                     && Arrays.equals(map, Files.readAllBytes(control.mapFile(0))));
+            HistorySave accepted = loaded.getHistorySave().snapshot();
             quiet(() -> { loaded.saveForQuit(); return null; });
             check(fault + " repairs only by a whole Quit pair, without claiming an unmatched predecessor as a coherent backup", loaded.getLastSaveResult() != null
                     && loaded.getLastSaveResult().whole() && savedPairTokenMatches(control, 0) && liveAutosaveWords(loaded).isEmpty()
                     && Files.notExists(backupOf(control.saveFile(0))) && Files.notExists(backupOf(control.historyFile(0)))
                     && Files.notExists(backupOf(control.mapFile(0)))
-                    && (malformed ? rawHistoryKept(control, 0, historyBytes)
-                            : historyDigest(source.history()).equals(historyDigest(loaded.getHistorySave()))
-                                    && historyDigest(source.history()).equals(historyDigest(new com.google.gson.Gson().fromJson(
-                                            Files.readString(control.historyFile(0)), HistorySave.class)))));
+                    && historyDigest(accepted).equals(historyDigest(loaded.getHistorySave()))
+                    && historyDigest(accepted).equals(historyDigest(gson.fromJson(Files.readString(control.historyFile(0)), HistorySave.class)))
+                    && (malformed ? rawHistoryKept(control, 0, historyBytes) : r15BytesReachable(control, historyBytes)));
+            if (!malformed && loaded.getLastSaveResult() != null && loaded.getLastSaveResult().whole()) {
+                Game reopened = new Game(control);
+                quiet(() -> { reopened.loadGameSave(0); return null; });
+                check(fault + " reopens every accepted own row and separately offers every original unproven observation",
+                        reopened.getLoadFailure() == null && historyDigest(accepted).equals(historyDigest(reopened.getHistorySave()))
+                                && r15EarlierDigests(reopened).contains(historyDigest(gson.fromJson(new String(historyBytes, StandardCharsets.UTF_8), HistorySave.class))));
+            }
         }
         byte[] trailing = (new String(history, StandardCharsets.UTF_8) + "\nSAVE1 trailing garbage after a valid owned history").getBytes(StandardCharsets.UTF_8);
         GameFiles garbage = conversionSource("SAVE1-owned-history-trailing-garbage", save, trailing, source.map());
@@ -3312,7 +3411,8 @@ public final class SaveCompatibilityCheck {
                 recovered.getLoadFailure() == null && freshOwnPoint(recovered) && sameSourceBytes(garbage, save, trailing, source.map())
                         && originalCount(garbage) == 0);
         freshWriterHistoryChecks("trailing-garbage", save, trailing, source.map(), recovered.prepareSaveForChecks(0, "SAVE1 trailing garbage repaired"));
-        publicHistoryRepairChecks(source);
+        // The source above was intentionally restamped; only this actually completed Job is an exact repair pair.
+        publicHistoryRepairChecks(second);
         Path recordingFolder = files.recordingsDirectory().resolve("SAVE1-history-trust");
         SaveWriter.Task healthyRecording = Recording.historyTask(files, recordingFolder, first.history());
         check("recording trust fixture begins with actual healthy written history", quiet(healthyRecording::write).ok);
@@ -3385,12 +3485,13 @@ public final class SaveCompatibilityCheck {
     }
 
     /** Ownership and proof of a whole write are separate, including in legacy byte shapes. */
-    private static void legacyPairControl(String label, byte[] save, byte[] history, byte[] map, boolean failed, HistorySave ownPrefix) throws Exception {
+    private static void legacyPairControl(String label, byte[] save, byte[] history, byte[] map, boolean failed) throws Exception {
         for (boolean ownerPresent : List.of(false, true)) {
         GameFiles files = GameFiles.scratch("SAVE1-legacy-pair-" + label.replace(' ', '-'));
         Files.createDirectories(files.savesDirectory());
         JsonObject oldSave = object(save), oldHistory = object(history);
         oldSave.remove("savePairToken"); oldHistory.remove("savePairToken");
+        oldSave.remove("historyOrigin");
         if (!ownerPresent) {
             for (JsonObject old : List.of(oldSave, oldHistory))
                 for (String field : List.of("cityId", "timelineId", "timelineAncestors", "historyOrigin")) old.remove(field);
@@ -3403,20 +3504,15 @@ public final class SaveCompatibilityCheck {
         Game loaded = new Game(files);
         withReadOnlySource(files, 0, () -> { quiet(() -> { loaded.loadGameSave(0); return null; }); });
         boolean honestUnmarked = !ownerPresent && !failed;
-        DataSave sourceCity = new com.google.gson.Gson().fromJson(new String(cityBytes, StandardCharsets.UTF_8), DataSave.class);
         HistorySave sourceHistory = new com.google.gson.Gson().fromJson(new String(historyBytes, StandardCharsets.UTF_8), HistorySave.class);
-        boolean ownedHistory = ownerPresent && SavedTimeline.same(sourceCity.getCityId(), sourceCity.getTimelineId(), null,
-                sourceHistory.getCityId(), sourceHistory.getTimelineId(), null);
-        HistorySave acceptedPrefix = ownPrefix.snapshot();
-        acceptedPrefix.recordMonth(loaded);
-        check("legacy tokenless " + label + (ownerPresent ? " owned" : " unmarked")
+        check("legacy tokenless " + label + (ownerPresent ? " same-ID unproven" : " unmarked")
                 + (honestUnmarked ? " honest pair adopts all graphs without a false warning" : " failed or unproven pair retains its warning")
                 + " without changing any input byte", loaded.getLoadFailure() == null
                 && loaded.getHistorySave().getSavePairToken() == null && !loaded.getHistorySave().isUntrusted()
                 && autosaveWarning(loaded) != honestUnmarked && originalCount(files) == 0
-                && (ownedHistory || honestUnmarked ? historyDigest(sourceHistory).equals(historyDigest(loaded.getHistorySave()))
-                        : ownerPresent ? historyDigest(acceptedPrefix).equals(historyDigest(loaded.getHistorySave())) : freshOwnPoint(loaded))
-                && (!ownerPresent || ownedHistory || r15EarlierDigests(loaded).contains(historyDigest(sourceHistory)))
+                && (honestUnmarked ? historyDigest(sourceHistory).equals(historyDigest(loaded.getHistorySave()))
+                        : freshOwnPoint(loaded) && loaded.getInbox().live("saved-history-unavailable") != null
+                                && r15EarlierDigests(loaded).contains(historyDigest(sourceHistory)))
                 && loaded.getMonth() == oldSave.get("month").getAsInt()
                 && Double.compare(loaded.getCash(), oldSave.get("cash").getAsDouble()) == 0
                 && Arrays.equals(cityBytes, Files.readAllBytes(files.saveFile(0)))
@@ -3728,13 +3824,16 @@ public final class SaveCompatibilityCheck {
                 && !destinationHead.accepts(loaded)
                 && r16ForkedAt(queuedContext.timelineId(), sourceHead.city().month(), submitted.data())
                 && r16OwnOrigin(files, submitted.data(), submitted.history());
+        boolean namespaceFork = !SavedGenerations.canonical(sourceAuthorityRoot).equals(SavedGenerations.canonical(files.getDirectory()))
+                && r16ForkedAt(SavedTimeline.effective(queuedContext.cityId(), queuedContext.timelineId()), queuedContext.month(), submitted.data())
+                && r16OwnOrigin(files, submitted.data(), submitted.history());
         if (!continued) System.out.println("SAVE1 " + label + " writer identity evidence: source=" + gson.toJson(sourceHead)
                 + ", destination=" + gson.toJson(destinationHead) + ", loaded=" + gson.toJson(loaded)
                 + ", actual timeline=" + submitted.data().getTimelineId() + ", ancestors=" + submitted.data().getTimelineAncestors());
         SavedTimeline.Loaded published = new SavedTimeline.Loaded(SavedTimeline.context(submitted.data()), fileHash(files.saveFile(0)));
         SavedGenerations.Generation publishedHead = new SavedGenerations(files.getDirectory(), true).current(published.city(), published, null);
-        check(label + " writer identity either continues exactly or proves its competing generation fork, cutoff and complete own origin",
-                (continued || competingFork) && publishedHead != null && publishedHead.accepts(published));
+        check(label + " writer identity continues exactly or proves its competing-generation or new-folder fork, cutoff and complete own origin",
+                (continued || competingFork || namespaceFork) && publishedHead != null && publishedHead.accepts(published));
         check(label + " real autosave Job replaces the city before history", firstCity[0]);
         if (from >= 0) {
             boolean originals = rawOriginalCount(files) == before.size()
