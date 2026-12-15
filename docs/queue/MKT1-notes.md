@@ -1102,3 +1102,81 @@ ends at month 2405 with 4,613,920 people.
 The fast build at 649a07ee0 left a clean tree, 0 firm and 262
 soft Stale findings. The pick against da2501283 is ALL 324.
 After review, the 80 runs alone, then the whole-suite dry.
+
+## Review 8, 15 December 2026
+
+A unit of 10^12 is reachable. Reform leaves a high price index
+high, so the player can confirm four 1,000-to-1 reforms in the
+same month. The test must still find the same face, cash, warning
+and diagram at each size. ReformTwin runs inside DenominationCheck.
+It compares the plain city with one reformed in stages to 10^3,
+10^9 and 10^12, converting local money back to founding amounts
+for relative comparisons at 1e-9. Counts, ratios and foreign
+amounts stay in their own units.
+
+### Proceeds and the history used at the next rollover
+
+At 3cea629b8 the domestic issue and rollover comparison failed
+138 times. At 10^9, for example, the short rollover raised zero
+against 1.5540431691 founding thousands in its twin. A fixed
+rounding step could turn the proceeds into nothing after the
+bids had cleared.
+
+★ Keep the original settlement grid in founding money. A note,
+serial, term, floating or linked issue rounds there and converts
+back. The foreign issues round in their own money. A quote with
+no positive receipts cannot create paper. The rollover reports
+the failed attempt, including where the cash to pay the maturity
+came from. The booked cash still comes from the treasury change.
+The twin checks quotes, actual receipts, principal, unsettled
+cash, partial bids, rejected bids, auction counts and the report.
+
+Two failures remained after fixing proceeds. The operating
+surplus netted against later maturities lost 1.53 and 0.40
+founding thousands. HistorySave rounded each new month's balance
+to hundredths of a current thousand. Because rollover reads that
+series, the error changed the cash used at maturity.
+
+★ Retain each series' existing precision but apply it before
+dividing by the unit. The review paired recordMonth with
+redenominate, including the exchange rate, the bank's book,
+company prices and sector income. Ratios, people, dollars held
+abroad and the world price of land keep their own precision.
+No change to the file layout. ReformTwin compares a freshly
+recorded month with the same history converted after recording.
+In target/mkt/d9/issues the expanded test found 50 differences
+in history-red and none in history. The two original cash
+assertions stayed intact. The debt and history fix is 943cf813c.
+
+### The wage shown by Set
+
+The same scratch hand on main da2501283 and the review head
+3cea629b8 set living costs to 2, the adjustment to zero and
+the floor to 0.125 thousands. Both showed “Set $250.00” and
+recorded “Wage floor to $125.00 a month”. The orchestrator
+assigned the producer here on 15 December at 11:40.
+
+9da4ca8b7 records cashMinimumWage() after the floor is set.
+Earlier log entries stay as written. ChartCheck stages the
+existing 10% move, proves the unclamped dial doubles the
+founding amount, presses through Game and checks the count,
+month, kind and full label. The scratch run in
+target/mkt/d9/wage-fixed/repro.log now reads
+
+    Set $250.00
+    Wage floor to $250.00 a month
+
+### Needs and money diagrams
+
+★ Carry the unit with the diagram, including through changes of
+label and style. Closing a Sankey and checking that its two
+sides add up use the same founding cent. Goods keep their own
+tolerance. SectorView uses that cent to separate sales at home
+and abroad. SectorPicture also converts its search bounds for
+pixels per unit of money. Treasury, budget and pension warnings
+compare with the same month's tax subject to the same founding
+minimum. The warning levels, actual amounts, ribbon endpoints,
+widths, statement residuals and government deficit are compared
+in ReformFlowTwin. With the earlier thresholds restored in a
+scratch copy, 63 checks failed. All 151 passed at c938e6f6b
+(target/mkt/d9/flows, red and green).
