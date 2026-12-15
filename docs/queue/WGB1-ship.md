@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 <!-- scope     simulation - DebtQuote.java, FloorView.java, Game.java, +1 more: the whole suite at the gate -->
 ## changelog
 ### {next} — WGB1, Policy > Wages, the borrowing card's credit line and the taxes' together row — 2026-12-14, ready, see docs/queue/WGB1-notes.md
