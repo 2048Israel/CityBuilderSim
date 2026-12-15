@@ -337,7 +337,12 @@ public class MoneyReformCheck {
         int epoch = g.moneyEpoch();
         boolean[] ran = new boolean[1];
         assertTrue("fixture: an action drawn in this money runs", g.inMoneyOf(epoch, () -> ran[0] = true) && ran[0]);
+        g.drawBitumen(10);
+        double bitumenCost = g.getBitumenCost(), bitumenImported = g.getBitumenImported();
+        assertTrue("fixture: the builders bought bitumen, some of it abroad", bitumenCost > 0 && bitumenImported > 0);
         assertTrue("fixture: the reform by a hundred goes through", g.reformCurrencyForTest(100));
+        close("the roads' bitumen bought since the founding is a hundredth (CUR1)", g.getBitumenCost(), bitumenCost / 100, 1e-12);
+        close("...and the part of it bought abroad", g.getBitumenImported(), bitumenImported / 100, 1e-12);
         close("the treasury's advances are a hundredth, which the port's freight reads", g.getDebtManager().getAdvances(), 10, 1e-12);
         close("the smallest issue is the founding's floor in today's unit", g.minimumIssueSize(), minimum / 100, 1e-12);
         close("...and a burial's month of saving, so the same households afford it", g.burialThreshold(), burial / 100, 1e-12);

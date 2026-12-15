@@ -1877,7 +1877,10 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
             if (hhSells) {
                 Household c = cellOf(seller);
                 b.households -= q;
-                settleBondFace(c, b.id, Math.max(0, c.bondFace(b.id) - q / c.households()));
+                // What a cell keeps of a bond it sold is the book's dust when it comes to no more than the dust: the last
+                // bits of face less its whole holding, 0 or 1e-23 by the unit (CUR1: the moneys' own reform, its twins).
+                double left = c.bondFace(b.id) - q / c.households();
+                settleBondFace(c, b.id, left * c.households() > dust ? left : 0);
                 if (c == selling) {
                     raised += cash;
                     c.bondsSold += cash / c.households();

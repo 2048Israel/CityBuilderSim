@@ -25892,6 +25892,8 @@ public class Game {
         // ...and the public works' licence bill (R2c-P), accrued and paid, in the same money.
         publicIpPending *= scale;  publicIpPaid *= scale;
         ownersWipedAbroadThisMonth *= scale;
+        // ...and the roads' bitumen bought since the founding or the load, and the part bought abroad (CUR1); its tonnes stay.
+        bitumenCost *= scale;  bitumenImported *= scale;
         // The last closed month is what the next dividend is paid on.
         sectorBooks.redenominate(scale);
         priceIndex.redenominate(scale);
