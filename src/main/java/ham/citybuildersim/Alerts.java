@@ -750,7 +750,7 @@ public final class Alerts {
             double years = finite(GovernmentView.of(game).wealthYears());
             put(Kind.WEALTH, band != null && isWarned(band), false, years, hoards
                             ? counts(GovernmentView.HOARDING_MIN, 10) : new double[] {GovernmentView.SOUND_MIN, GovernmentView.THIN_MIN, 0, -.5, -1, -2},
-                    hoards, Unit.YEARS, wealth == null ? "Government wealth" : wealth.getTitle(), Double.isNaN(years) ? "Against a year of its revenue" : words(Unit.YEARS, years) + " of its revenue",
+                    hoards, Unit.YEARS, wealth == null ? "Government wealth" : wealth.getTitle(), Double.isNaN(years) ? "Against a year of its revenue" : capitalised(GovernmentView.yearsWords(years)),
                     1, null, wealth == null ? List.of() : List.copyOf(wealth.getBody()), Page.GOVERNMENT);
         }
 
@@ -959,6 +959,23 @@ public final class Alerts {
      */
     public void takeMonth(Game game) {
         take(measure(game), game.getMonth(), game.getInbox());
+    }
+
+    /**
+     * One kind read again on the month already taken (REV-FWR1 9): a load that cancelled the city's warrants mends the wealth the
+     * WEALTH card reads, and its month's figure is replaced with the mended one. Only on the month the row last took; a save from
+     * before the row, or of another month, waits for the next month's take.
+     */
+    void retake(Game game, Kind kind) {
+        if (taken != game.getMonth()) return;
+        List<Reading> one = new ArrayList<>();
+        for (Reading r : measure(game)) if (r.kind() == kind) one.add(r);
+        take(one, game.getMonth(), game.getInbox());
+    }
+
+    /** "Owes 7.6 years of its revenue": GovernmentView.yearsWords() at the head of a line. */
+    private static String capitalised(String words) {
+        return words.isEmpty() ? words : Character.toUpperCase(words.charAt(0)) + words.substring(1);
     }
 
     /** The same on readings already taken: what a harness gives it. */

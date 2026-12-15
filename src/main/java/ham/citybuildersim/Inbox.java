@@ -218,7 +218,65 @@ public class Inbox {
 
         takeWealth(game, month);
 
+        // ...a load's letter on cancelled warrants (REV-FWR1 6) stands its month, then joins the settled ones.
+        take(game, month, WARRANTS_CANCELLED, false, "", List.of());
+
         cull(month);
+    }
+
+    /** The key of the letter a load writes when it cancels the city's warrants on the bank (warrantsCancelled()). */
+    public static final String WARRANTS_CANCELLED = "warrants-cancelled";
+
+    /**
+     * THE LOAD CANCELLED WARRANTS (REV-FWR1 6): a city saved by an older
+     * version held warrants on the bank past Bank.WARRANT_MAX_SHARE of its
+     * shares, which the load cut back (Bank.repairWarrants()). The player
+     * hears it here, in plain words, not only in the log; the letter stands
+     * the month it was loaded in and then settles (takeMonth()).
+     *
+     * @param left   the warrant shares still out, `shares` the bank's in issue, `worth` what those left are worth to the city
+     */
+    public void warrantsCancelled(int month, double cancelled, double left, double shares, double worth) {
+        if (!(cancelled > 0)) return;
+        String kept = left > 0
+                ? String.format("The city keeps warrants on %,.0f shares, worth %s.", left, money(worth))
+                : "The city has no warrants left.";
+        List<String> body = wrapped(String.format("This city was saved by an older version of the game, which gave the city"
+                        + " warrants on more of the bank's shares than the rules allow. Warrants may cover at most %.0f%% of"
+                        + " the bank's shares, and it has %,.0f. So %,.0f warrant shares were cancelled. %s"
+                        + " The fund's value, its transfer to the treasury this month and the government's wealth now count"
+                        + " the warrants at what they are worth.",
+                Bank.WARRANT_MAX_SHARE * 100, shares, cancelled, kept), BODY_COLUMNS);
+        Notice live = live(WARRANTS_CANCELLED);
+        if (live != null) live.refresh("Warrants on the bank cancelled", body);
+        else notices.add(new Notice(WARRANTS_CANCELLED, "Warrants on the bank cancelled", body, month));
+    }
+
+    /**
+     * The government's wealth letter struck again on mended wealth (REV-FWR1 9): a load that cancelled warrants leaves the standing
+     * letter's band the one the old count made ("idle cash" on a government in debt). The band is read afresh, not held from that
+     * letter (GovernmentView.bandFrom() holds a band only near its bound, and the old one was never near), and the new letter is
+     * marked read: the cancellation's letter is the news. No standing letter, nothing: the next month sets the first.
+     */
+    void rebandWealth(Game game, int month) {
+        GovernmentView view = GovernmentView.of(game);
+        if (!Double.isFinite(view.wealthYears()) || view.band() == null) return;
+        Notice previous = null;
+        for (int i = notices.size() - 1; i >= 0; i--) {
+            Notice notice = notices.get(i);
+            if (!notice.isResolved() && notice.getKey().startsWith(WEALTH_BAND_PREFIX)) {
+                previous = notice;
+                break;
+            }
+        }
+        if (previous == null || previous.getKey().equals(WEALTH_BAND_PREFIX + view.band().name())) {
+            takeWealth(game, month);
+            return;
+        }
+        previous.markResolved(month);
+        takeWealth(game, month);
+        Notice current = live(WEALTH_BAND_PREFIX + view.band().name());
+        if (current != null) current.markRead(month);
     }
 
     /**
@@ -957,9 +1015,11 @@ public class Inbox {
                 Bank.PREFERRED_RATE * 100));
         lines.add(String.format("years, then %.0f%%, repayable at par after three years;",
                 Bank.PREFERRED_STEP_RATE * 100));
-        lines.add(game.preferredOfferWarrantValue() > 0
-                ? String.format("with warrants on %s of its shares at %s.", money(game.preferredOfferWarrantValue()), money(game.preferredOfferStrike()))
-                : String.format("no warrants: the city's already reach %.0f%% of its shares.", Bank.WARRANT_MAX_SHARE * 100));
+        if (game.preferredOfferWarrantValue() > 0) {
+            lines.add(String.format("with warrants on %s of its shares at %s.", money(game.preferredOfferWarrantValue()), money(game.preferredOfferStrike())));
+        } else {
+            lines.addAll(wrapped(game.preferredOfferNoWarrants() + ".", BODY_COLUMNS));
+        }
         if (bank.preferredOfferCapped()) {
             lines.add("");
             lines.add("That is 3% of its risk-weighted assets, the most it may ask;");

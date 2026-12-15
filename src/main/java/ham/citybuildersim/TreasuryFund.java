@@ -721,6 +721,33 @@ public final class TreasuryFund {
         return late > 0 ? transferPaid + late : transferPaid;
     }
 
+    /**
+     * THE MONTH'S TRANSFER STRUCK AGAIN at a load that cancelled the city's
+     * warrants on the bank (REV-FWR1 2): the due was struck on the fund's
+     * value with the old count in it, and over the default what the cash
+     * could not cover became toRaise, which the next step sells the market
+     * book for. Struck again on `value`, the fund as the load mends it, with
+     * what this month paid added back (the value the month's top read, as
+     * near as the load can know it), and never under what was paid: money
+     * that moved stays moved. What comes off the due comes off the shorts it
+     * was counted in, and toRaise keeps only what is still owed of the new
+     * due - real arrears stay. Under What it earns the due never read the
+     * value, so nothing moves.
+     *
+     * @return what came off the due
+     */
+    double restrikeTransfer(double value, double idle) {
+        if (paysWhatItEarns()) return 0;
+        double due = Math.max(transferPaid, dueOn(value + transferPaid, idle));
+        double off = transferDue - due;
+        if (!(off > 0)) return 0;
+        transferDue = due;
+        transferShortThisYear = Math.max(0, transferShortThisYear - off);
+        transfersShort = Math.max(0, transfersShort - off);
+        toRaise = Math.max(0, Math.min(toRaise, transferDue - transferPaid));
+        return off;
+    }
+
     /** The same with no idle cash: the dial's share of the whole value (fixtures; the city's step passes the idle cash). */
     double payTransfer(double value, int year) {
         return payTransfer(value, 0, year);

@@ -5982,7 +5982,7 @@ final class BankScreen {
                 game.preferredOfferWarrantValue() > 0
                         ? String.format("with warrants on %s of its shares at %s", money(game.preferredOfferWarrantValue()),
                                 unitPrice(game.preferredOfferStrike()))
-                        : String.format("no warrants: the city's already reach %.0f%% of its shares", Bank.WARRANT_MAX_SHARE * 100));
+                        : game.preferredOfferNoWarrants());
         VBox c = actionCard(Icons.BANK, Palette.WARN, ASKS,
                 asks ? "It fell under its minimum capital and asks the city to buy " + terms
                         : "Its capital is back at its target and it asks for nothing this month. The offer stands until its capital plan ends: "
