@@ -19,7 +19,7 @@
 
 **Uses:** [ForeignAccounts](ForeignAccounts.md) (10), [HistorySave](HistorySave.md) (3), [Game](Game.md) (1), [PolicyRates](PolicyRates.md) (1), [DebtManager](DebtManager.md) (1), [Nations](Nations.md) (1)
 
-**Used by (2):** [PartnersCheck](PartnersCheck.md), [VaultTable](VaultTable.md)
+**Used by (3):** [PartnersCheck](PartnersCheck.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [VaultTable](VaultTable.md)
 
 ## Methods, in file order
 
@@ -28,5 +28,5 @@
 | 22 | 45 | **type** `public record VaultView(List<Row> rows, double worthUsd, double worthD, double dollarsAUsd, double crossUsd...` | The vault in eight, and gold (WN6, GD2; docs/studies/spec-nations.md 8, the Trade screen's The reserves with the eight moneys in a table): what the vault holds of each of the eight moneys (WorldMoneys.EIGHT's order) a... |
 | 26 | 2 | **type** `public record Row(int index, String code, String name, String mark, double held, boolean rated, double usdP...` | One of the nine (the eight, then gold). |
 | 35 | 19 | `public static VaultView of(Game g)` | The vault as the table has it: ForeignAccounts.MONEYS rows, the eight and then gold. |
-| 60 | 6 | `static double move(HistorySave history, String code)` | A money's move against the US$ in the last month: the history's series of its units a US$ (HistorySave.worldRateKey, "fxEUR": a rise is a weaker money), the month before's over this month's, less one - the share more ... |
+| 60 | 6 | `static double move(HistorySave history, String code, int currentMonth)` | A money's move against the US$ in the last month: the history's series of its units a US$ (HistorySave.worldRateKey, "fxEUR": a rise is a weaker money), the month before's over this month's, less one - the share more ... |
 

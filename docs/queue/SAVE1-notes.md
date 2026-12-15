@@ -1022,3 +1022,90 @@ A newly caused native-target refusal extends the table to 119 groups: an existin
 | Existing exact scratch Autosave and a real unresolvable target | Public save refusal before queue acceptance, then a valid successor Autosave | One refusal callback, no orphan history or changed current bytes, drained counters, then an exact whole successor and backup. | SaveSlotCheck R19 native target refusal |
 
 Main moved while these fixes were reviewed: fetch now points to da2501283, the FWR1 and WGB1 releases, version 0.9.340. Their merge and relevant verification are due before this round's final report. This is not a claim to have tested that merge yet.
+
+The completed merged core at 53828d775 is retained in target/SAVE1-r19-corrected4-evidence, outer PID 16844, 11:20:03-11:28:37 on 2026-12-15, 513.6564 wrapper seconds. Fast passes in 119 seconds, zero firm Stale findings and 263 soft. The box is check-SAVE1.dbUena: Compatibility 181.0 seconds, 1,511 passing/3 failing assertions; Slot 149.0 seconds, 304/1; Replay 62.5 seconds, 374/0; GovernmentView 11.9 seconds, 142/0. All seventy R18 assertions now pass, and all five R19 causes remain green. Source merge 53828d775 includes main da2501283: FWR1's warrant and pending-transfer repair remains active in staged validation and precedes beginning the successful loaded session; WGB1's changes remain intact. Calendar windows and the saved GDP ring survive the merge.
+
+That run exposed an independent load defect in this batch: staging used hard-coded slot 10, so an unrelated dangling slot-10 alias refused a valid Autosave 0. Checkpoint f89bf088a passes the requested slot through the complete staged restore. Prepared notices reuse the accepted physical source path; a history-only read resolves an availability-notice context through the optional boundary and may use a lexical label only for that notice, never for pair proof. The next completed run, target/SAVE1-r19-corrected5-evidence, PID 30940, 11:41:08-11:49:34, 505.1821 wrapper seconds, has fast 106 seconds and zero firm/263 soft. Its box check-SAVE1.gk7Ogl reports Compatibility 193.0 seconds, 1,518/1; Slot 155.7 seconds, 304/1; Replay 65.9 seconds, 374/0; GovernmentView 10.2 seconds, 142/0. The former 9,087-field failed-load difference becomes one precise notices-array transition.
+
+The alias fixture now performs the actual read-only Autosave reload while the unrelated alias remains broken. It asserts every figure, full history, map, loaded-parent hash, input/archive byte, callback and writer count, and permits exactly two specified availability upserts in the current canonical pair context while preserving every unrelated notice. It then publishes and reopens the valid Autosave with the original strict complete-payload comparison. No month or write is inserted by the read. Checkpoint c42e67a8a retains all refusal and backup assertions.
+
+Two compound ahead-history controls also had an obsolete inherited-origin copy clause. The real raw-history bytes, single immutable archive count, backups and tokens remain asserted. Checkpoint 05d467cc4 adds an explicit witness only to those two controls: a non-memory, already materialized inherited origin can stay in its original authority only after its exact original bytes/hash and the actual incoming context, loaded-parent cutoff and every history value prove full prefix coverage. Newly captured repair/adoption origins and interpreted sources still require their exact local originals. Both actual physical reopens compare the complete city, full history, map and identity; all source pairs and originals stay byte-exact. This restates the obligation to preserve needed evidence rather than requiring a redundant copy that production correctly omits.
+
+The optional-read guard now inventories concrete raw reads and incoming edges to shared physical readers. Narrow required-output/conservation edges are distinct from optional candidates inside mixed methods. Ordinary catches do not satisfy the boundary. Its actual-source mutations cover the writer, publication, conversion preparation, recording metadata, load-history, map, private-original, strict-conservation and shared-reader paths; smaller controls cover lexical scoping, callbacks, constructor delegation, generated versus explicit accessors, comparator element types and overloaded receiver types. Unknown effects stay conservative. Checkpoints 498c2ef30, f89bf088a and 73f0ae856 complete these frontiers without exempting mixed methods wholesale. The pending-head decision also distinguishes a verified already-published after-witness from restored-before or uncertain bytes: the former needs no redundant metadata archive; the latter retains its immutable conservation duty. The real obstruction fixture checks both physical hash premises.
+
+target/SAVE1-r19-corrected6-evidence, PID 30912, 11:57:39-12:05:57, 498.3130 wrapper seconds, is green. Fast takes 105 seconds with zero firm/263 soft. Box check-SAVE1.yHnfeO passes Compatibility 1,519 assertions in 186.0 seconds and Slot 309 in 143.0 seconds. The AST inventory and all actual-source mutation controls execute successfully. Original R18 remains seventy of seventy; the five causal R19 groups are one hundred of one hundred (aliases 16, same-path restore 13, gap money 42, moved origin 16, denied backup 13).
+
+The broader dispatch is retained in target/SAVE1-r19-broader-evidence, source c42e67a8a, PID 10852, 12:06:07-12:19:13, 785.9717 wrapper seconds, box check-SAVE1.mcXvI4. Nineteen of twenty-two named harnesses pass, including SaveFile's 2,400 assertions in 132.1 seconds. Its only three reds are mended here:
+
+- FundCheck's five scenarios wrote unsupported slots 11-15 and ignored failed results. The public slot count is ten on main too; SAVE1's pending-pair protocol correctly refused them. Checkpoint b1c23b7f4 reuses only scratch Autosave 0 and Slot 10 after each scenario consumes its pair, adds whole-write and successful-load premises, and retains every base, demand, late payment, draw and repair-letter assertion. No new write to slots 1-9 is introduced.
+- GovernmentPlayerCheck artificially moved its clock through January 13-85 while repeatedly leaving synthetic revenue dated 1-12. The explicit calendar reader correctly excludes expired or future dates. Checkpoint 2b24d2124 dates the normal twelve observations through the actual fixture month, asserts those endpoints and revenue, and refreshes each artificial January. Its eleven-observation, zero-revenue and real played skip/reload controls remain. The founding deliberately retains future dates and now proves their exclusion. The warrant denominator remains twelve million, with that synthetic clock explicitly at twelve.
+- ReloadCheck's late source registration always named slot 1, even when the game had just loaded Autosave 0. That failed proof skipped its publication and compared a stale old file. Its reused slot 3 also legitimately displaced an earlier sibling timeline, whose raw history must be archived. Checkpoint 62c6e5b72 registers the exact source immediately after each successful load and always attempts both complete publications. It captures current/backup histories and proves the exact immutable inventory: zero new archives only when complete incoming prefix coverage proves continuation, otherwise each uncovered byte/hash at its required original path. Every city/history figure, paired reopen, loaded child/cutoff, money audit and market premise remains.
+
+The related rerun is target/SAVE1-r19-related-evidence, source 62c6e5b72, PID 44028, 12:29:45-12:37:37, 472.1313 wrapper seconds. Fast passes in 101 seconds, zero firm/263 soft. Box check-SAVE1.9vMau4 passes Reload 134 assertions/172.9 seconds, Fund 503/32.7, and GovernmentPlayer 139/6.0. Only the three fixture files change between the preceding core production and this run.
+
+The final pick correctly caught a naming mistake: the package-private AST helper ended in Check although it is executed inside the registered SaveCompatibilityCheck and has no standalone main. Checkpoint 285ef2c5c renames that support type to OptionalReadGuard; no registry guard or assertion is removed. Final fast and Compatibility run in target/SAVE1-r19-guard-final-evidence, PID 32792, 12:40:25-12:49:23, 538.4188 wrapper seconds. Fast passes in 98 seconds with zero firm/263 soft. Box check-SAVE1.DICiND passes all 1,519 Compatibility assertions in 234.0 seconds, including the inventory and real mutation controls. The other retained named results exercise byte-identical production code; this last change is the helper's name and its parent call only.
+
+
+﻿Final retained evidence at source 285ef2c5c: 26 distinct green harnesses, 15,921 passing assertions, 0 failures, and 2,627.5 summed harness seconds. Summed seconds are not wall time.
+
+| Evidence | Harness | Seconds | Passing assertions | Failed assertions |
+| --- | --- | ---: | ---: | ---: |
+| broader | MoneyPagesCheck | 424.1 | 2258 | 0 |
+| broader | PanelPagesCheck | 413.1 | 1710 | 0 |
+| broader | BooksPanelCheck | 291.8 | 448 | 0 |
+| guard-final | SaveCompatibilityCheck | 234.0 | 1519 | 0 |
+| broader | FirstHourCheck | 186.7 | 760 | 0 |
+| related | ReloadCheck | 172.9 | 134 | 0 |
+| corrected6 | SaveSlotCheck | 143.0 | 309 | 0 |
+| broader | SaveFileCheck | 132.1 | 2400 | 0 |
+| broader | FrameCheck | 114.9 | 209 | 0 |
+| broader | LandmassCheck | 112.9 | 435 | 0 |
+| corrected5-reused | ReplayCheck | 65.9 | 374 | 0 |
+| broader | NewGameCheck | 40.8 | 384 | 0 |
+| broader | ReadPathCheck | 34.0 | 93 | 0 |
+| related | FundCheck | 32.7 | 503 | 0 |
+| broader | FundLedgerCheck | 30.8 | 192 | 0 |
+| broader | InboxCheck | 29.8 | 90 | 0 |
+| broader | PartnersCheck | 29.1 | 136 | 0 |
+| broader | CallCheck | 25.9 | 207 | 0 |
+| broader | TreasuryCheck | 23.5 | 210 | 0 |
+| broader | CardCheck | 22.8 | 165 | 0 |
+| broader | BuildCardCheck | 22.6 | 290 | 0 |
+| broader | HistoryCheck | 15.2 | 1792 | 0 |
+| corrected5-reused | GovernmentViewCheck | 10.2 | 142 | 0 |
+| broader | YearBookCheck | 8.8 | 894 | 0 |
+| related | GovernmentPlayerCheck | 6.0 | 139 | 0 |
+| broader | DebtExchangeCheck | 3.9 | 128 | 0 |
+
+Passing counts use uppercase status executions, excluding nested all-OK summaries. YearBookCheck reports its 894-assertion total. Superseded broader red rows and corrected6 Compatibility are replaced, not added.
+
+Original R18: 70/70 = final Compatibility 29 + corrected6 Slot 1 + corrected5 Replay 40. Original five causal R19 groups: aliases 16 + same-path restore 13 + real-gap money 42 + moved-origin 16 + denied-backup 13 = 100/100. Final Compatibility prints 136 successful R19 assertions overall.
+AST inventory and all real production mutation controls executed successfully after the support helper was renamed OptionalReadGuard: guard-final SaveCompatibilityCheck.log line 4 says: SAVE1 R19 optional read AST inventory and its real production mutation controls pass OK.
+
+Source comparison: c42e67a8a..62c6e5b72 changes only FundCheck, GovernmentPlayerCheck and ReloadCheck; 285ef2c5c renames the optional support guard and updates its registered Compatibility caller. Model production is unchanged from c42e67a8a. Game, GovernmentView and HistorySave are unchanged between corrected5 launch commit 05d467cc4 and c42e67a8a, supporting the retained Replay/GovernmentView results.
+
+| Dispatch evidence | Box run | Native admission % | Maximum sampled guard % | Guards | JVMs | Wrapper PID |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| SAVE1-r19-corrected5-evidence | check-SAVE1.gk7Ogl | 58.1019465015507 | 59.3830254299992 | 12 | 12 | 30940 |
+| SAVE1-r19-corrected6-evidence | check-SAVE1.yHnfeO | 58.5927066529618 | 58.7525712230132 | 12 | 12 | 30912 |
+| SAVE1-r19-broader-evidence | check-SAVE1.mcXvI4 | 54.2118437015945 | 59.3086048167452 | 6 | 6 | 10852 |
+| SAVE1-r19-related-evidence | check-SAVE1.9vMau4 | 54.3084164509336 | 56.2196481870999 | 12 | 12 | 44028 |
+| SAVE1-r19-guard-final-evidence | check-SAVE1.DICiND | 53.7997612854931 | 54.2936182241639 | 12 | 12 | 32792 |
+
+Across five dispatches: 54 guard launches and 54 JVM launches (108 launches; 107 distinct numeric IDs), plus 5 wrappers. Captured numeric ID 28748 was reused: once as a broader JVM and later as a related guard. Maximum captured native committed percentage, including admissions: 59.3830254299992%.
+Exact-ID observation at 2026-12-15T12:51:07.9271525-04:00: no process occupied any of the 112 distinct captured guard/JVM/wrapper numeric IDs. No process was killed.
+Related wrapper PID 44028 ran 2026-12-15T12:29:45.2407734-04:00 through 2026-12-15T12:37:37.3720449-04:00 (472.1312715 seconds). Its fast compilation passed in 101 seconds; named checks all passed; Stale reported 0 firm / 263 soft.
+Final guard wrapper PID 32792 ran 2026-12-15T12:40:25.1386702-04:00 through 2026-12-15T12:49:23.5574764-04:00 (538.4188062 seconds). Its fast compilation passed in 98 seconds; Compatibility passed in 234.0 seconds; Stale reported 0 firm / 263 soft.
+
+
+The table above counts 26 distinct green harnesses and 15,921 passing assertion executions, with no failure, 2,627.5 summed box seconds. It replaces superseded red executions rather than adding them, and reuses the unchanged Replay/GovernmentView production results. This is named-check evidence, not a whole-suite verdict or a matched replacement. Five final dispatches capture 54 guard and 54 JVM launches, 107 distinct launch IDs because one numeric PID was reused, plus five wrappers. Exact-ID observation at 12:51:07.9271525 on 2026-12-15 finds none of all 112 captured numeric IDs occupied. The maximum native committed-memory sample is 59.38302543 percent. All owned jobs/helpers have ended; no foreign process is stopped.
+
+The path table is 119 documented groups. Its five new causal groups add sixteen audited closes; the fixture repairs and exact extra reopens add no played month, and the disposable volatility cleanup attempt adds no completed observation. No old conservation assertion or monthly cause is retired. The earlier 172.04 seconds of repeated laptop setup remains the only recorded retirement. These loaded box seconds cannot be subtracted from that laptop measurement, and no safe further retirement preserves the required copied folders, divergent policies, real I/O denials, interrupted writes, exact reopens and calendar-gap year. This is the brief's gate explanation. The 3,600 summed-second suite budget and matched five-percent monthly comparison remain due at the whole-suite branch gate. Loaded-history recovery and calendar-bounded money can change economic decisions; no untouched-model exemption is claimed.
+
+The immutable fixture trees remain byte-identical to 1326cd16c and the save-fixture policy check passes against main. The reviewed jar exclusion and publisher protocol are unchanged; the prior package comparison removed 35,794,312 bytes. No publisher self-test, package build, ensemble, whole-suite run or dry run is repeated on this laptop. The ten named policy/machinery files remain +237/-187 against origin/main, excluding these notes and the ship file. OptionalReadGuard is a parent-harness fixture support class, not a new standalone harness or publisher rule.
+
+Fetch still finds main da2501283, version 0.9.340, format/floor 68 and launch pin 0. WD1's announced 69 has not shipped. No pre-launch 68-to-69 conversion is owed while that bump remains absent; before launch the last distributed demo record still determines the permanently pinned floor and any owed chain. Dormant finding 6 remains a required mend with the first post-launch format bump: optional truncated history must not refuse an intact older city, and its source must remain preserved.
+
+Pick output is target/SAVE1-r19-pick.txt: ALL 325, simulation scope. Review includes money, saves/floor, threading and shared UI-wide Load. Source and records retain LF; generated indexes reflect the final methods, with date-only changes removed. Pending, queued and known-reds remain empty. The provisional marker stays for delta nineteen and the orchestrator's later authorized whole-suite branch gate. This is the mends handoff, not ready or a gate pass.
+
+For the manual: cities also open and save through redirected Documents folders, junctions and aliases. A moved or restored city keeps its proven past; divergent play gets its own history when saved. Financial years count actual recorded dates, and a gap cannot substitute last year's flows. Temporarily unreadable backups stay untouched while the current city saves with a plain notice. Earlier unproven graphs remain separately labelled and reachable. The published manual is untouched.

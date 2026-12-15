@@ -1,4 +1,4 @@
-# EconomyManager.java - 3,081 lines · 310 methods · 10 constants · model
+# EconomyManager.java - 3,080 lines · 310 methods · 10 constants · model
 
 `ham/citybuildersim/EconomyManager.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -18,7 +18,7 @@
 > Both are inputs to a sector that is not a factory, and they arrive here
 > because this class already talks to everything that produces them.
 
-**Uses:** [Sector](Sector.md) (72), [BuildingsTemplate](BuildingsTemplate.md) (40), [Good](Good.md) (16), [Currency](Currency.md) (16), [BuildingType](BuildingType.md) (15), [TaxPolicy](TaxPolicy.md) (12), [NationalAccounts](NationalAccounts.md) (11), [Markets](Markets.md) (5), [SalesTaxLedger](SalesTaxLedger.md) (5), [JobType](JobType.md) (5), [BuildingManager](BuildingManager.md) (4), [BusinessDebtManager](BusinessDebtManager.md) (4), [Traffic](Traffic.md) (4), [Zoning](Zoning.md) (4), [RealEstate](RealEstate.md) (4), [HousingInventory](HousingInventory.md) (4), [SectorState](SectorState.md) (4), [Sectors](Sectors.md) (3), [LandManager](LandManager.md) (3), [PriceLevel](PriceLevel.md) (3), [Statement](Statement.md) (3), [OutwardInvestment](OutwardInvestment.md) (3), [Retail](Retail.md) (3), [BondMarket](BondMarket.md) (3), [Equity](Equity.md) (3), [WageBand](WageBand.md) (3), [GoodsMarket](GoodsMarket.md) (2), [FamilyModel](FamilyModel.md) (2), [PowerDispatch](PowerDispatch.md) (2), [SupplierCredit](SupplierCredit.md) (2)... and 11 more
+**Uses:** [Sector](Sector.md) (72), [BuildingsTemplate](BuildingsTemplate.md) (40), [Good](Good.md) (16), [Currency](Currency.md) (16), [BuildingType](BuildingType.md) (15), [TaxPolicy](TaxPolicy.md) (12), [NationalAccounts](NationalAccounts.md) (11), [Markets](Markets.md) (5), [SalesTaxLedger](SalesTaxLedger.md) (5), [JobType](JobType.md) (5), [BuildingManager](BuildingManager.md) (4), [BusinessDebtManager](BusinessDebtManager.md) (4), [Traffic](Traffic.md) (4), [Zoning](Zoning.md) (4), [RealEstate](RealEstate.md) (4), [HousingInventory](HousingInventory.md) (4), [SectorState](SectorState.md) (4), [Sectors](Sectors.md) (3), [LandManager](LandManager.md) (3), [PriceLevel](PriceLevel.md) (3), [Statement](Statement.md) (3), [OutwardInvestment](OutwardInvestment.md) (3), [Retail](Retail.md) (3), [BondMarket](BondMarket.md) (3), [Equity](Equity.md) (3), [WageBand](WageBand.md) (3), [GoodsMarket](GoodsMarket.md) (2), [FamilyModel](FamilyModel.md) (2), [PowerDispatch](PowerDispatch.md) (2), [SupplierCredit](SupplierCredit.md) (2)... and 12 more
 
 **Used by (97):** [Agriculture](Agriculture.md), [AgricultureCheck](AgricultureCheck.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [BondCheck](BondCheck.md), [BondMarket](BondMarket.md), [BooksPanelCheck](BooksPanelCheck.md), [BuildAdvice](BuildAdvice.md), [BuildCardCheck](BuildCardCheck.md), [BusinessInvestment](BusinessInvestment.md), [CapitalFlowCheck](CapitalFlowCheck.md), [CityNeeds](CityNeeds.md), [CopperBufferCheck](CopperBufferCheck.md), [CreditCheck](CreditCheck.md), [CreditCrunchCheck](CreditCrunchCheck.md), [CrimeCheck](CrimeCheck.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [EducationCheck](EducationCheck.md), [FarmlandReserveCheck](FarmlandReserveCheck.md), [FoodProcessingCheck](FoodProcessingCheck.md), [ForeignChoiceCheck](ForeignChoiceCheck.md), [FundLedgerCheck](FundLedgerCheck.md), [Game](Game.md), [GdpCheck](GdpCheck.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentView](GovernmentView.md), [GovernmentViewCheck](GovernmentViewCheck.md), [GroundInputCheck](GroundInputCheck.md), [HealthCheck](HealthCheck.md), [HeldQuotesCheck](HeldQuotesCheck.md), [HistorySave](HistorySave.md), [HoldersCheck](HoldersCheck.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HomePowerCheck](HomePowerCheck.md), [HomeRowsCheck](HomeRowsCheck.md), [HousingCheck](HousingCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [InvestCheck](InvestCheck.md), [KeptCheck](KeptCheck.md), [KeptPaperFixture](KeptPaperFixture.md), [LabourCheck](LabourCheck.md), [LandClassCheck](LandClassCheck.md), [LongPlaytest](LongPlaytest.md), [Materials](Materials.md), [MaterialsCheck](MaterialsCheck.md), [MoneyAudit](MoneyAudit.md), [MortgageCheck](MortgageCheck.md), [NewGameCheck](NewGameCheck.md), [Offending](Offending.md), [OilCheck](OilCheck.md), [OpeningPolicies](OpeningPolicies.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [OrderDoorCheck](OrderDoorCheck.md), [OutsideCheck](OutsideCheck.md), [OutwardInvestment](OutwardInvestment.md), [PanelPagesCheck](PanelPagesCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [PassThroughCheck](PassThroughCheck.md), [PeopleScreen](PeopleScreen.md), [PlaytestFixCheck](PlaytestFixCheck.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [PopulationCheck](PopulationCheck.md), [PowerDrawCheck](PowerDrawCheck.md), [PrizeCheck](PrizeCheck.md), [PromisesFlow](PromisesFlow.md), [PromisesFlowCheck](PromisesFlowCheck.md), [RES5Check](RES5Check.md), [RailDepotCheck](RailDepotCheck.md), [ReadPathCheck](ReadPathCheck.md), [Recipes](Recipes.md), [ResearchViewCheck](ResearchViewCheck.md), [RoadCheck](RoadCheck.md), [RunWorksCheck](RunWorksCheck.md), [SaveFileCheck](SaveFileCheck.md), [Sector](Sector.md), [SectorBooks](SectorBooks.md), [SectorStatementCheck](SectorStatementCheck.md), [SimulationEngine](SimulationEngine.md), [SummaryScreen](SummaryScreen.md), [SupplierCreditCheck](SupplierCreditCheck.md), [TradeScreen](TradeScreen.md), [TreasuryCheck](TreasuryCheck.md), [UndemandedFeedCheck](UndemandedFeedCheck.md), [WellCheck](WellCheck.md), [ZoningCheck](ZoningCheck.md), [ZoningScreen](ZoningScreen.md), [ZoningView](ZoningView.md), [ZoningViewCheck](ZoningViewCheck.md)
 
@@ -54,9 +54,9 @@
 | 2366 | THE TRANSIT BOOKS (2026-09-16) |
 | 2433 | · pensions |
 | 2476 | THE NATIONAL ACCOUNTS |
-| 2870 | CONVENIENCES - the prices the screens and the harnesses ask for by name |
-| 2887 | SAVE AND RESTORE |
-| 2920 | PRINTERS, RESET, THE REFORM |
+| 2869 | CONVENIENCES - the prices the screens and the harnesses ask for by name |
+| 2886 | SAVE AND RESTORE |
+| 2919 | PRINTERS, RESET, THE REFORM |
 
 ## Constants
 
@@ -71,7 +71,7 @@
 | 1375 | `EconomyManager.NRRP_FULL_BELOW` | `350 * PriceLevel.FACTOR` | ...in full for a unit worth up to this, in founding thousands: $350,000. |
 | 1377 | `EconomyManager.NRRP_NONE_FROM` | `450 * PriceLevel.FACTOR` | ...and none for a unit worth this or more: $450,000. |
 | 1850 | `EconomyManager.BUDGET_NOISE` | `1e-12` | The share of its terms (what the settle leaves it, what it could raise) under which a purchase budget is arithmetic noise and reads nothing (est.: a double carries sixteen digits, and a budget is the sum of two figure... |
-| 2989 | `EconomyManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
+| 2988 | `EconomyManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
 
 ## Fields (state)
 
@@ -179,7 +179,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 29 | 3053 | **type** `public class EconomyManager` | The private economy: every sector, every market, the credit desk, the tax policy and the national accounts, and the month they run in. |
+| 29 | 3052 | **type** `public class EconomyManager` | The private economy: every sector, every market, the credit desk, the tax policy and the national accounts, and the month they run in. |
 
 ### THE CITY'S PARTS (lines 31-61)
 
@@ -595,7 +595,7 @@
 | 2473 | 1 | `public void setUtilityIncome(double income)` |  |
 | 2474 | 1 | `public void setDebt(double debt)` |  |
 
-### THE NATIONAL ACCOUNTS (lines 2476-2869)
+### THE NATIONAL ACCOUNTS (lines 2476-2868)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -615,37 +615,37 @@
 | 2854 | 1 | `public double getYearGdp()` |  |
 | 2855 | 1 | `public double getGDP()` |  |
 | 2857 | 1 | `public double getTaxRate()` | The income rate - the three income taxes together, TaxPolicy.getIncomeTaxRate(): the profit rate once they have parted (0.7.4). |
-| 2859 | 10 | `public void setPreviousGdp(HistorySave historySave)` |  |
+| 2859 | 9 | `public void setPreviousGdp(HistorySave historySave, int currentMonth)` |  |
 
-### CONVENIENCES - the prices the screens and the harnesses ask for by name (lines 2870-2886)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2875 | 1 | `public double getFoodLocalPrice()` | What one person-month of food costs the shops at today's market prices. |
-| 2876 | 1 | `public double getIronLocalPrice()` |  |
-| 2879 | 7 | `public long getFoodUnitsHeld()` | Every warehouse and shelf of food in the city, in KILOGRAMS across the thirteen. |
-
-### SAVE AND RESTORE (lines 2887-2919)
+### CONVENIENCES - the prices the screens and the harnesses ask for by name (lines 2869-2885)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2891 | 1 | `public List<SectorState> getSectorStates()` |  |
-| 2892 | 1 | `public void restoreSectorStates(List<SectorState> s)` |  |
-| 2895 | 13 | `public void restoreSectorBills(List<SectorState> saved)` | The month's bills back over the rebuild's re-derivation, and the total they add to. |
-| 2908 | 1 | `public List<Markets.State> getMarketStates()` |  |
-| 2909 | 1 | `public void restoreMarketStates(List<Markets.State> s)` |  |
-| 2911 | 1 | `public SalesTaxLedger.State getSalesTaxState()` |  |
-| 2914 | 5 | `public boolean restoreSalesTaxState(SalesTaxLedger.State state)` | The month's VAT back, AND the total that came out of it - one fact. |
+| 2874 | 1 | `public double getFoodLocalPrice()` | What one person-month of food costs the shops at today's market prices. |
+| 2875 | 1 | `public double getIronLocalPrice()` |  |
+| 2878 | 7 | `public long getFoodUnitsHeld()` | Every warehouse and shelf of food in the city, in KILOGRAMS across the thirteen. |
 
-### PRINTERS, RESET, THE REFORM (lines 2920-3081)
+### SAVE AND RESTORE (lines 2886-2918)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2924 | 3 | `public void printWageTaxInfo()` |  |
-| 2928 | 35 | `public void printCityStats()` |  |
-| 2965 | 4 | `static String debtToGdpLine(double debt, double yearGdp)` | The report's debt-to-GDP line: a dash, not "NaN%", while there is no GDP to divide by (months 1 and 2). |
-| 2970 | 18 | `public void resetEconomyManager()` |  |
-| 2991 | 4 | `static { ... }` |  |
-| 3003 | 73 | `public void redenominate(double scale)` | Every figure the economy manager holds, and every sector and market under it, in the new unit. |
-| 3077 | 4 | `private static void scaleArray(double[] values, double scale)` |  |
+| 2890 | 1 | `public List<SectorState> getSectorStates()` |  |
+| 2891 | 1 | `public void restoreSectorStates(List<SectorState> s)` |  |
+| 2894 | 13 | `public void restoreSectorBills(List<SectorState> saved)` | The month's bills back over the rebuild's re-derivation, and the total they add to. |
+| 2907 | 1 | `public List<Markets.State> getMarketStates()` |  |
+| 2908 | 1 | `public void restoreMarketStates(List<Markets.State> s)` |  |
+| 2910 | 1 | `public SalesTaxLedger.State getSalesTaxState()` |  |
+| 2913 | 5 | `public boolean restoreSalesTaxState(SalesTaxLedger.State state)` | The month's VAT back, AND the total that came out of it - one fact. |
+
+### PRINTERS, RESET, THE REFORM (lines 2919-3080)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2923 | 3 | `public void printWageTaxInfo()` |  |
+| 2927 | 35 | `public void printCityStats()` |  |
+| 2964 | 4 | `static String debtToGdpLine(double debt, double yearGdp)` | The report's debt-to-GDP line: a dash, not "NaN%", while there is no GDP to divide by (months 1 and 2). |
+| 2969 | 18 | `public void resetEconomyManager()` |  |
+| 2990 | 4 | `static { ... }` |  |
+| 3002 | 73 | `public void redenominate(double scale)` | Every figure the economy manager holds, and every sector and market under it, in the new unit. |
+| 3076 | 4 | `private static void scaleArray(double[] values, double scale)` |  |
 

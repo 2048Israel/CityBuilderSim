@@ -1,4 +1,4 @@
-# ReplayCheck.java - 2,517 lines · 52 methods · 2 constants · harnesses
+# ReplayCheck.java - 2,559 lines · 53 methods · 2 constants · harnesses
 
 `ham/citybuildersim/ReplayCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      press, the ghost sits at the logged pointer, a stop and a join in mid-month reaches the screen and month that a run
 > ... (9 more lines in the source)
 
-**Uses:** [InputLog](InputLog.md) (201), [Recording](Recording.md) (114), [CameraPath](CameraPath.md) (106), [GameFiles](GameFiles.md) (72), [InputTimeline](InputTimeline.md) (50), [FollowRules](FollowRules.md) (49), [ReplayCity](ReplayCity.md) (36), [Game](Game.md) (34), [HistorySave](HistorySave.md) (30), [FollowPlayer](FollowPlayer.md) (26), [DataSave](DataSave.md) (25), [SaveWriter](SaveWriter.md) (16), [ReplayGraphs](ReplayGraphs.md) (15), [SavedTimeline](SavedTimeline.md) (12), [CityMap](CityMap.md) (11), [SavedHistory](SavedHistory.md) (11), [SavedGenerations](SavedGenerations.md) (10), [FollowBench](FollowBench.md) (10), [ReplayMoveProbe](ReplayMoveProbe.md) (8), [MapTiles](MapTiles.md) (7), [MapFrame](MapFrame.md) (7), [GamePrefs](GamePrefs.md) (7), [TaxPolicy](TaxPolicy.md) (5), [World](World.md) (4), [TilePainter](TilePainter.md) (4), [PartnerTrade](PartnerTrade.md) (4), [TempDirs](TempDirs.md) (4), [Timing](Timing.md) (3), [SaveSlotCheck](SaveSlotCheck.md) (3), [MoneyAudit](MoneyAudit.md) (2)... and 7 more
+**Uses:** [InputLog](InputLog.md) (201), [Recording](Recording.md) (116), [CameraPath](CameraPath.md) (106), [GameFiles](GameFiles.md) (76), [InputTimeline](InputTimeline.md) (50), [FollowRules](FollowRules.md) (49), [ReplayCity](ReplayCity.md) (36), [Game](Game.md) (34), [HistorySave](HistorySave.md) (30), [DataSave](DataSave.md) (27), [FollowPlayer](FollowPlayer.md) (26), [SavedTimeline](SavedTimeline.md) (16), [SaveWriter](SaveWriter.md) (16), [ReplayGraphs](ReplayGraphs.md) (15), [CityMap](CityMap.md) (11), [SavedHistory](SavedHistory.md) (11), [SavedGenerations](SavedGenerations.md) (11), [FollowBench](FollowBench.md) (10), [ReplayMoveProbe](ReplayMoveProbe.md) (8), [MapTiles](MapTiles.md) (7), [MapFrame](MapFrame.md) (7), [GamePrefs](GamePrefs.md) (7), [TaxPolicy](TaxPolicy.md) (5), [World](World.md) (4), [TilePainter](TilePainter.md) (4), [SavePaths](SavePaths.md) (4), [PartnerTrade](PartnerTrade.md) (4), [Timing](Timing.md) (3), [SaveSlotCheck](SaveSlotCheck.md) (3), [TempDirs](TempDirs.md) (3)... and 9 more
 
 **Used by (3):** [FollowBench](FollowBench.md), [SaveCompatibilityCheck](SaveCompatibilityCheck.md), [SaveSlotCheck](SaveSlotCheck.md)
 
@@ -72,16 +72,16 @@
 
 | line | section |
 |---:|---|
-| 786 | · 1. a recording writes one month each, and a rewind rewrites from the next |
-| 1059 | · 3. nothing sticks |
-| 1124 | · 4. the input log round-trips; a re-enacted Save, Load, Quit writes nothing |
-| 1259 | · 5. the camera's arithmetic |
-| 1492 | · 5d. a replay's camera move loads first, then runs with nothing unpainted and nothing asked (CM1) |
-| 1531 | · 6. recording costs the month only its fill, and changes nothing in it |
-| 1684 | 7. TR1's review: a failed log write, an id from a save, a failed first write, a month that autosaves |
-| 2026 | 8. the timeline |
-| 2268 | 9. Follow into a headless copy |
-| 2370 | 10. Follow in the window |
+| 821 | · 1. a recording writes one month each, and a rewind rewrites from the next |
+| 1094 | · 3. nothing sticks |
+| 1159 | · 4. the input log round-trips; a re-enacted Save, Load, Quit writes nothing |
+| 1294 | · 5. the camera's arithmetic |
+| 1527 | · 5d. a replay's camera move loads first, then runs with nothing unpainted and nothing asked (CM1) |
+| 1566 | · 6. recording costs the month only its fill, and changes nothing in it |
+| 1718 | 7. TR1's review: a failed log write, an id from a save, a failed first write, a month that autosaves |
+| 2068 | 8. the timeline |
+| 2310 | 9. Follow into a headless copy |
+| 2412 | 10. Follow in the window |
 
 ## Constants
 
@@ -95,22 +95,22 @@
 | line | field | says |
 |---:|---|---|
 | 94 | `static int fails` |  |
-| 2030 | `final ReplayCity copy` |  |
-| 2031 | `final List<String> calls` |  |
-| 2032 | `final List<InputLog.Event> events` |  |
-| 2033 | `final List<Boolean> catching` |  |
-| 2034 | `final List<Integer> months` |  |
-| 2035 | `final List<String> screens` |  |
-| 2036 | `final List<Double> screenTimes` |  |
-| 2037 | `double elapsed` |  |
-| 2038 | `String screen` |  |
-| 2039 | `boolean loaded` |  |
+| 2072 | `final ReplayCity copy` |  |
+| 2073 | `final List<String> calls` |  |
+| 2074 | `final List<InputLog.Event> events` |  |
+| 2075 | `final List<Boolean> catching` |  |
+| 2076 | `final List<Integer> months` |  |
+| 2077 | `final List<String> screens` |  |
+| 2078 | `final List<Double> screenTimes` |  |
+| 2079 | `double elapsed` |  |
+| 2080 | `String screen` |  |
+| 2081 | `boolean loaded` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 92 | 2426 | **type** `public class ReplayCheck` | Replay of a recorded city (batch TR1, 2026-10-31): the recorder, the throwaway copy, the input log, and what recording costs; and Follow (batch TR2, 2026-11-09): the timeline of the input logs and the player that play... |
+| 92 | 2468 | **type** `public class ReplayCheck` | Replay of a recorded city (batch TR1, 2026-10-31): the recorder, the throwaway copy, the input log, and what recording costs; and Follow (batch TR2, 2026-11-09): the timeline of the input logs and the player that play... |
 | 103 | 4 | `static void helper(String label, boolean ok)` | An assertion's line: Timing.verdict says OK, FAIL, or SOFT with the figure and its budget. |
 | 109 | 10 | `static double[] districtsMiddle(CityMap map)` | The middle of a map's districts in plots {x, y}: where a view of the city looks. |
 | 121 | 13 | `static long[] stampsOf(MapTiles tiles, CityMap map, List<long[]> view)` | The stamps of the tiles in a view, their district plans drawn first as the view's worker draws them (the jobs run and kept here). |
@@ -122,68 +122,69 @@
 | 174 | 15 | `private static boolean graphLayerMatches(ReplayCity replay, HistorySave expected) throws Exception` | The actual G layer must draw precisely the prefix whose branch the journal can prove. |
 | 191 | 88 | `private static void journalBranchProofChecks(Recording original, int forkMonth, HistorySave oldPrefix, HistorySave newMaster, b...` | Reuse the real rewind's unchanged old checkpoint, new branch and abandoned master; play no more months. |
 | 280 | 5 | `private static boolean r16Audited(Game city)` |  |
-| 287 | 47 | `private static boolean r17NativeMetadata(Path path, GameFiles files, Recording recording, List<SavedTimeline.Context> nativeCit...` | Whole writes may leave only their small native authorities, independently tied to this fixture's actual cities. |
-| 335 | 5 | `private static boolean r17NativeWitness(SavedGenerations.Witness witness, List<SavedTimeline.Context> nativeCities)` |  |
-| 341 | 25 | `private static boolean r17NativeSaveMember(Path path, GameFiles files, List<SavedTimeline.Context> nativeCities) throws IOExcep...` |  |
-| 368 | 47 | `private static void r16ThirdBranchChecks(GameFiles files, Recording original, HistorySave branchB, byte[] abandonedA, Map<Integ...` | A19 is a native save captured before the real A24 -> A12 -> B15 rewind above. |
-| 417 | 74 | `private static void r16ReplacedFirstRecording(GameFiles source, Recording original, int m0) throws Exception` | Two windows replace the first queued month and history; A's following month must still carry its full own origin. |
-| 493 | 15 | `private static GameFiles r17RecordingClone(String label, GameFiles source, Recording original) throws Exception` | Copy real native snapshots and recording bytes; each destructive rewind gets its own namespace. |
-| 510 | 13 | `private static boolean copyNativeCheckpoint(GameFiles source, int from, GameFiles destination, int to) throws Exception` | Retain actual public native outputs without publishing the live source Session into the fixture's other folder. |
-| 525 | 134 | `private static void r17OwnCheckpoint(GameFiles source, Recording original, int m0) throws Exception` | A12 -> B13-18, then A15 -> C16: prove the retained B15 against B's own checkpoint. |
-| 661 | 8 | `private static Map<String, String> r18Originals(Path directory) throws Exception` | Only immutable full originals: bounded heads and rolling backups may change during ordinary continuation. |
-| 671 | 65 | `private static void r17FirstOriginFailure(GameFiles source, Recording original, int m0) throws Exception` | Origin preservation really fails in the OS; queued successors encounter a repaired target. |
-| 738 | 12 | `public static Map<String, String> hashes(Path dir) throws Exception` | Every file under a folder: its path from the folder, its size and its SHA-256 (public since TR2: FollowBench asks it in the window). |
-| 752 | 8 | `public static String firstDifference(Map<String, String> before, Map<String, String> after)` | The first difference between two maps of hashes, in words, or null when they are the same. |
-| 762 | 9 | `static void clockMonth(Game game)` | Plays one month on the clock's path with the month's printed report silenced: the city prints its reports to the log. |
-| 772 | 5 | `static Map<Integer, byte[]> monthBytes(Recording rec) throws IOException` |  |
-| 778 | 845 | `public static void main(String[] args) throws Exception` |  |
-| 1625 | 21 | `static Recording landChangeRecording() throws Exception` | Two consecutive recorded months separated by a real land purchase; no other fixture's city is changed (CM2). |
-| 1654 | 21 | `static void movedChecks(ReplayMoveProbe.Moved m, double glideSeconds, String ranBy, boolean acrossLevels)` | Section 5d's assertions for one glide, loaded and run in the window (ReplayMoveProbe.check()): it reached Ready with every plan view loaded, held its pins while it waited, ran on the click or the key; no frame of its ... |
-| 1677 | 6 | `static boolean closedIgnores(InputLog.Writer closed) throws Exception` | Whether a closed log ignores an event added to it: nothing more is read from its file. |
+| 287 | 57 | `private static boolean r17NativeMetadata(Path path, GameFiles files, Recording recording, List<SavedTimeline.Context> nativeCit...` | Whole writes may leave only their small native authorities, independently tied to this fixture's actual cities. |
+| 345 | 12 | `private static boolean r17NativeWitness(SavedGenerations.Witness witness, List<SavedTimeline.Context> nativeCities, GameFiles f...` |  |
+| 358 | 25 | `private static boolean r17NativeSaveMember(Path path, GameFiles files, List<SavedTimeline.Context> nativeCities) throws IOExcep...` |  |
+| 385 | 47 | `private static void r16ThirdBranchChecks(GameFiles files, Recording original, HistorySave branchB, byte[] abandonedA, Map<Integ...` | A19 is a native save captured before the real A24 -> A12 -> B15 rewind above. |
+| 434 | 74 | `private static void r16ReplacedFirstRecording(GameFiles source, Recording original, int m0) throws Exception` | Two windows replace the first queued month and history; A's following month must still carry its full own origin. |
+| 510 | 15 | `private static GameFiles r17RecordingClone(String label, GameFiles source, Recording original) throws Exception` | Copy real native snapshots and recording bytes; each destructive rewind gets its own namespace. |
+| 527 | 13 | `private static boolean copyNativeCheckpoint(GameFiles source, int from, GameFiles destination, int to) throws Exception` | Retain actual public native outputs without publishing the live source Session into the fixture's other folder. |
+| 542 | 146 | `private static void r17OwnCheckpoint(GameFiles source, Recording original, int m0) throws Exception` | A12 -> B13-18, then A15 -> C16: prove the retained B15 against B's own checkpoint. |
+| 690 | 8 | `private static Map<String, String> r18Originals(Path directory) throws Exception` | Only immutable full originals: bounded heads and rolling backups may change during ordinary continuation. |
+| 700 | 65 | `private static void r17FirstOriginFailure(GameFiles source, Recording original, int m0) throws Exception` | Origin preservation really fails in the OS; queued successors encounter a repaired target. |
+| 767 | 12 | `public static Map<String, String> hashes(Path dir) throws Exception` | Every file under a folder: its path from the folder, its size and its SHA-256 (public since TR2: FollowBench asks it in the window). |
+| 781 | 8 | `public static String firstDifference(Map<String, String> before, Map<String, String> after)` | The first difference between two maps of hashes, in words, or null when they are the same. |
+| 791 | 9 | `static void clockMonth(Game game)` | Plays one month on the clock's path with the month's printed report silenced: the city prints its reports to the log. |
+| 801 | 5 | `static Map<Integer, byte[]> monthBytes(Recording rec) throws IOException` |  |
+| 807 | 5 | `public static void main(String[] args) throws Exception` |  |
+| 813 | 844 | `private static void runChecks() throws Exception` |  |
+| 1659 | 21 | `static Recording landChangeRecording() throws Exception` | Two consecutive recorded months separated by a real land purchase; no other fixture's city is changed (CM2). |
+| 1688 | 21 | `static void movedChecks(ReplayMoveProbe.Moved m, double glideSeconds, String ranBy, boolean acrossLevels)` | Section 5d's assertions for one glide, loaded and run in the window (ReplayMoveProbe.check()): it reached Ready with every plan view loaded, held its pins while it waited, ran on the click or the key; no frame of its ... |
+| 1711 | 6 | `static boolean closedIgnores(InputLog.Writer closed) throws Exception` | Whether a closed log ignores an event added to it: nothing more is read from its file. |
 
-### 7. TR1's review: a failed log write, an id from a save, a failed first write, a month that autosaves (lines 1684-2025)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1687 | 3 | **type** `interface Body` | A body that may throw: what {@link #printed} runs. |
-| 1688 | 1 | `void run() throws Exception` _(in ReplayCheck.Body)_ |  |
-| 1692 | 11 | `static String printed(Body body) throws Exception` | What a body prints to the log, as a string (and not to the log). |
-| 1705 | 5 | `static GameFiles.Result printedResult(java.util.function.Supplier<GameFiles.Result> write) throws Exception` | What a task's write returns, with what it prints kept out of the log. |
-| 1712 | 8 | `static boolean awaitTrue(java.util.function.BooleanSupplier condition, long ms) throws InterruptedException` | Waits up to {@code ms} for a condition, polling; whether it came true. |
-| 1721 | 5 | `static int occurrences(String text, String part)` |  |
-| 1728 | 140 | `static void reviewChecks(Game a, Game b, GameFiles filesA, GameFiles filesB) throws Exception` | {@code a} and {@code b}: the section 6 cities, both recording. |
-| 1874 | 22 | `static boolean tripFirstWrite(Game city) throws Exception` | The city's own first write after a load: a month written, a month past the next one made undeletable (a directory with a file in it), recording switched off and on as a load does; the first month then cannot clear the... |
-| 1898 | 3 | `public static byte[] bytesOrNull(Path file) throws IOException` | The bytes of a file, or null where there is none. |
-| 1903 | 6 | `static Path trapMonth(Recording rec, int month) throws IOException` | A month made undeletable at {@code month}: a directory with a file in it stands where the month's file goes. |
-| 1911 | 10 | `static void removeTraps(Recording rec) throws IOException` | The traps trapMonth made, taken away, so the next fixture's first write is not stopped by an older one. |
-| 1929 | 45 | `static String queuedBehindBrokenFirstWrite(Game city, int months, boolean switchOff) throws Exception` | TR2's review, the tasks queued behind a first write that fails. |
-| 1982 | 43 | `static String newTimelineAfterBrokenOne(Game city) throws Exception` | TR2's review, a timeline whose first write fails and a new one after it. |
-
-### 8. the timeline (lines 2026-2267)
+### 7. TR1's review: a failed log write, an id from a save, a failed first write, a month that autosaves (lines 1718-2067)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2029 | 33 | **type** `static final class Tape implements FollowPlayer.Target` | What a Follow target was handed, in order; with a copy it loads each month whole, as Follow does in the window (sections 8 and 9). |
-| 2041 | 1 | `Tape(ReplayCity copy)` _(in ReplayCheck.Tape)_ |  |
-| 2043 | 5 | `public void loadMonth(int month)` _(in ReplayCheck.Tape)_ |  |
-| 2049 | 10 | `public void event(InputLog.Event e, boolean catchingUp)` _(in ReplayCheck.Tape)_ |  |
-| 2060 | 1 | `long count(InputLog.Kind kind)` _(in ReplayCheck.Tape)_ |  |
-| 2064 | 6 | `static void playOut(FollowPlayer player, Tape tape, double frameMs)` | Plays the timeline out in frames of {@code frameMs}; the tape's clock is the frames' end. |
-| 2071 | 3 | `static int[] months(int from, int to)` |  |
-| 2075 | 184 | `static void timelineChecks()` |  |
-| 2260 | 7 | `static boolean playsNothing(InputTimeline empty)` |  |
+| 1721 | 3 | **type** `interface Body` | A body that may throw: what {@link #printed} runs. |
+| 1722 | 1 | `void run() throws Exception` _(in ReplayCheck.Body)_ |  |
+| 1726 | 11 | `static String printed(Body body) throws Exception` | What a body prints to the log, as a string (and not to the log). |
+| 1739 | 5 | `static GameFiles.Result printedResult(java.util.function.Supplier<GameFiles.Result> write) throws Exception` | What a task's write returns, with what it prints kept out of the log. |
+| 1746 | 8 | `static boolean awaitTrue(java.util.function.BooleanSupplier condition, long ms) throws InterruptedException` | Waits up to {@code ms} for a condition, polling; whether it came true. |
+| 1755 | 5 | `static int occurrences(String text, String part)` |  |
+| 1762 | 148 | `static void reviewChecks(Game a, Game b, GameFiles filesA, GameFiles filesB) throws Exception` | {@code a} and {@code b}: the section 6 cities, both recording. |
+| 1916 | 22 | `static boolean tripFirstWrite(Game city) throws Exception` | The city's own first write after a load: a month written, a month past the next one made undeletable (a directory with a file in it), recording switched off and on as a load does; the first month then cannot clear the... |
+| 1940 | 3 | `public static byte[] bytesOrNull(Path file) throws IOException` | The bytes of a file, or null where there is none. |
+| 1945 | 6 | `static Path trapMonth(Recording rec, int month) throws IOException` | A month made undeletable at {@code month}: a directory with a file in it stands where the month's file goes. |
+| 1953 | 10 | `static void removeTraps(Recording rec) throws IOException` | The traps trapMonth made, taken away, so the next fixture's first write is not stopped by an older one. |
+| 1971 | 45 | `static String queuedBehindBrokenFirstWrite(Game city, int months, boolean switchOff) throws Exception` | TR2's review, the tasks queued behind a first write that fails. |
+| 2024 | 43 | `static String newTimelineAfterBrokenOne(Game city) throws Exception` | TR2's review, a timeline whose first write fails and a new one after it. |
 
-### 9. Follow into a headless copy (lines 2268-2369)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2270 | 99 | `static void followChecks(Recording rec, GameFiles files) throws Exception` |  |
-
-### 10. Follow in the window (lines 2370-2517)
+### 8. the timeline (lines 2068-2309)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2372 | 81 | `static void followRulesChecks()` |  |
-| 2458 | 39 | `static void prefsChecks(Recording rec) throws Exception` | 11. |
-| 2502 | 15 | `static void followWindowChecks(Recording rec) throws Exception` | Section 10 in the real window, off screen: FollowBench's findings on the Reenactor and on a sitting followed in a copy of {@code rec}, each printed as a line. |
+| 2071 | 33 | **type** `static final class Tape implements FollowPlayer.Target` | What a Follow target was handed, in order; with a copy it loads each month whole, as Follow does in the window (sections 8 and 9). |
+| 2083 | 1 | `Tape(ReplayCity copy)` _(in ReplayCheck.Tape)_ |  |
+| 2085 | 5 | `public void loadMonth(int month)` _(in ReplayCheck.Tape)_ |  |
+| 2091 | 10 | `public void event(InputLog.Event e, boolean catchingUp)` _(in ReplayCheck.Tape)_ |  |
+| 2102 | 1 | `long count(InputLog.Kind kind)` _(in ReplayCheck.Tape)_ |  |
+| 2106 | 6 | `static void playOut(FollowPlayer player, Tape tape, double frameMs)` | Plays the timeline out in frames of {@code frameMs}; the tape's clock is the frames' end. |
+| 2113 | 3 | `static int[] months(int from, int to)` |  |
+| 2117 | 184 | `static void timelineChecks()` |  |
+| 2302 | 7 | `static boolean playsNothing(InputTimeline empty)` |  |
+
+### 9. Follow into a headless copy (lines 2310-2411)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2312 | 99 | `static void followChecks(Recording rec, GameFiles files) throws Exception` |  |
+
+### 10. Follow in the window (lines 2412-2559)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2414 | 81 | `static void followRulesChecks()` |  |
+| 2500 | 39 | `static void prefsChecks(Recording rec) throws Exception` | 11. |
+| 2544 | 15 | `static void followWindowChecks(Recording rec) throws Exception` | Section 10 in the real window, off screen: FollowBench's findings on the Reenactor and on a sitting followed in a copy of {@code rec}, each printed as a line. |
 
