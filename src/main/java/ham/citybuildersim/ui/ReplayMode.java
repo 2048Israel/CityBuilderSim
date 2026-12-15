@@ -479,10 +479,9 @@ final class ReplayMode {
         player = null;
         ghost = null;
         realGame = null;
-        ui.showMainMenu();
-        // Continue goes back to the real city's own screen, not to the replay's last, which the menu has just taken as its.
         ui.replaySetResumeTo(realResume);
         realResume = null;
+        ui.returnToGlobe();
     }
 
     /** Opens the recording in a folder at its first month (a harness's way in; the list's rows enter the recording they were drawn from). */

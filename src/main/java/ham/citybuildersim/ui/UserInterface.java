@@ -3441,11 +3441,21 @@ public class UserInterface extends Application {
 
     void showMainMenu() {
         tourAfterFounding = false;
+        boolean overCity = !currentScreen.isEmpty() && !isGameMenu(currentScreen);
+        if (overCity) resumeTo = redrawScreen;
         if (replayMenu()) return;
-        if (cityOpen && !currentScreen.isEmpty() && !isGameMenu(currentScreen)) {
-            resumeTo = redrawScreen;
-            pausedCity = stage.getScene().snapshot(null);
-        }
+        if (cityOpen && overCity) pausedCity = stage.getScene().snapshot(null);
+        drawMainMenu();
+    }
+
+    /** Leave the replay or the pause box directly, without taking the outgoing page for a city. */
+    void returnToGlobe() {
+        pausedCity = null;
+        tourAfterFounding = false;
+        drawMainMenu();
+    }
+
+    private void drawMainMenu() {
         clearMenu("showMainMenu", this::showMainMenu);
         if (pausedCity != null) pauseBox();
         else globeMenu();
@@ -3498,8 +3508,7 @@ public class UserInterface extends Application {
             long from = System.currentTimeMillis();
             game.saveForQuit();
             NightPictures.saved(game, from);
-            pausedCity = null;
-            showMainMenu();
+            returnToGlobe();
         });
         Button quit = menuButton("Quit to desktop", null, false);
         quit.setOnAction(e -> showQuitDialog());
@@ -3617,7 +3626,7 @@ public class UserInterface extends Application {
                 SavedPlaces.Slot slot = save.slot();
                 Button b = footLink(CityCalendar.format(slot.header().getMonth()) + "   ·   " + GameFiles.slotLabel(slot.number()),
                         () -> loadSlot(slot.number()));
-                b.setTooltip(new Tooltip(slotSummary(slot.number())));
+                b.setTooltip(new Tooltip(slotSummary(slot.number(), slot.header())));
                 list.getChildren().add(b);
             }
             javafx.scene.control.ScrollPane scroll = new javafx.scene.control.ScrollPane(list);
@@ -3822,6 +3831,10 @@ public class UserInterface extends Application {
 
     /** One line describing what is in a slot, or that it is empty. */
     private String slotSummary(int slot) {
+        return slotSummary(slot, game.getGameFiles().readHeader(slot));
+    }
+
+    private String slotSummary(int slot, SaveHeader header) {
 
         GameFiles files = game.getGameFiles();
 
@@ -3830,7 +3843,6 @@ public class UserInterface extends Application {
         // so clicking Load on a slot labelled Empty did nothing at all.
         if (files.slotIsEmpty(slot)) return "Empty";
 
-        SaveHeader header = files.readHeader(slot);
         if (header == null) return "Damaged - this file cannot be read";
 
         if (header.isFromNewerBuild()) {
