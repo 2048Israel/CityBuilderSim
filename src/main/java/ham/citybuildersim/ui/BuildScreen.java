@@ -596,10 +596,9 @@ public final class BuildScreen {
 
     /** ...and its tooltip: which offer, why it is the best, and what a short city's click opens. */
     static String bestLandTip(LandParcel p, boolean funding) {
-        return p.where() + ": the most dry ground a dollar the city can afford, not mostly sea - "
-                + LandMap.area(p.getDryKm2()) + " dry." + (funding
-                        ? "\nShort of the money: opens the land office's funding page, sized to it."
-                        : "\nBought at once, paid the way the land office's toggle says.");
+        return p.where() + " · Dry land " + LandMap.area(p.getDryKm2()) + (funding
+                ? "\nSelect to review funding in Land office."
+                : "\nSelect to buy now using the payment method set in Land office.");
     }
 
     /** Buys an offer as the land office's Buy would, then `after`; short, the land office's funding page for it. */
@@ -1902,16 +1901,16 @@ public final class BuildScreen {
                         : new Pieces.Press(Pieces.Look.HELD, "No sea owned", "sea comes with land: the Land office ›");
             }
             // ...a hydro station's (HY1): no river with a drop owned, or none of its slots left.
-            case NO_RIVER:   return new Pieces.Press(Pieces.Look.HELD, "No river with a drop",
-                    "a river comes with land: the Land office ›");
+            case NO_RIVER:   return new Pieces.Press(Pieces.Look.HELD, "Not enough suitable river sites",
+                    "Check the available sites.");
             // ...a steam plant's (PW2): no sea, lake or river owned to cool it.
             case NO_WATER:   return new Pieces.Press(Pieces.Look.HELD, "No water to cool it",
                     "sea, a lake or a river comes with land: the Land office ›");
             // ...a long bridge's (ET6): no way across the water to the landmass chosen, in the words of the survey.
             case NO_BRIDGE:  return new Pieces.Press(Pieces.Look.HELD, "No way across the water",
                     "the reason is under the count: the Land office ›");
-            case NO_LICENCE: return new Pieces.Press(Pieces.Look.HELD, "Nobody licensed to work in it",
-                    "a school licenses them: Education ›");
+            case NO_LICENCE: return new Pieces.Press(Pieces.Look.HELD, "Not enough licensed staff",
+                    "Check the licence requirements.");
             case NO_LAND:    return new Pieces.Press(Pieces.Look.HELD, v.quote().landFree <= 0 ? "No land free"
                     : "Short " + LandManager.areaWords(v.figure()) + " of land", "more ground: the Land office ›");
             case BILL:       return new Pieces.Press(Pieces.Look.CREDIT, "Build " + count + " on credit · " + total, null);
@@ -1936,12 +1935,12 @@ public final class BuildScreen {
         switch (v.kind()) {
             case NO_DEPOSIT: return new String[] {"no " + BuildCard.depositWord(v.site()) + " deposit", Palette.BAD};
             case NO_COAST:   return new String[] {noCoastWhy(t, "No coastal land"), Palette.BAD};
-            case NO_RIVER:   return new String[] {"No river with a drop on city land", Palette.BAD};
+            case NO_RIVER:   return new String[] {"Not enough suitable river sites", Palette.BAD};
             case NO_WATER:   return new String[] {"No cooling water on city land", Palette.BAD};
             case NO_BRIDGE:  return new String[] {noBridgeWhy(t, "No suitable crossing"), Palette.BAD};
-            case NO_LICENCE: return new String[] {"No licensed operator", Palette.BAD};
+            case NO_LICENCE: return new String[] {"Not enough licensed staff", Palette.BAD};
             case NO_LAND:    return new String[] {"Land shortage · " + LandManager.areaWords(v.figure()), Palette.BAD};
-            case BILL:       return new String[] {"Shortfall · " + money(v.figure()) + ". You will be offered a Treasury bill.", Palette.WARN};
+            case BILL:       return new String[] {"Shortfall · " + money(v.figure()) + ". Review Treasury bill and bond options.", Palette.WARN};
             default:         return new String[] {"Current queue · " + monthsWait(v.figure()), Palette.GOOD};
         }
     }
@@ -2598,10 +2597,10 @@ public final class BuildScreen {
                 case NO_DEPOSIT -> Game.siteOf(stopAt) == Resource.OIL ? "no oil left to drill"
                         : "no " + ham.citybuildersim.sectors.ExtractionSector.oreWords(Game.siteOf(stopAt), null) + " left to dig";
                 case NO_COAST   -> noCoastWhy(stopAt, "no sea owned for it");
-                case NO_RIVER   -> "no river with a drop owned for it";
+                case NO_RIVER   -> "not enough suitable river sites";
                 case NO_WATER   -> "No cooling water on city land";
                 case NO_BRIDGE  -> noBridgeWhy(stopAt, "no way across the water for it");
-                case NO_LICENCE -> "nobody licensed to practise";
+                case NO_LICENCE -> "not enough licensed staff";
                 default         -> "short of land - buy it at the land office first";
             };
             return new Pieces.Press(Pieces.Look.HELD, all, "it stops at the " + ordinal + ": " + why);
