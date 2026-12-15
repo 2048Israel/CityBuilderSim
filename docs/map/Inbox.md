@@ -1,4 +1,4 @@
-# Inbox.java - 1,199 lines · 73 methods · 8 constants · model
+# Inbox.java - 1,204 lines · 73 methods · 9 constants · model
 
 `ham/citybuildersim/Inbox.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -30,7 +30,7 @@
 
 **Uses:** [Notice](Notice.md) (30), [Game](Game.md) (20), [ForeignAccounts](ForeignAccounts.md) (8), [GovernmentView](GovernmentView.md) (7), [Bank](Bank.md) (6), [Healthcare](Healthcare.md) (6), [LandmassView](LandmassView.md) (5), [ConstructionControl](ConstructionControl.md) (5), [Crime](Crime.md) (5), [CareType](CareType.md) (5), [CausesOfDeath](CausesOfDeath.md) (4), [GoldPrice](GoldPrice.md) (4), [ResearchCatalog](ResearchCatalog.md) (4), [Formats](Formats.md) (4), [Health](Health.md) (4), [AgeBand](AgeBand.md) (4), [MoneyReform](MoneyReform.md) (3), [Research](Research.md) (3), [Alerts](Alerts.md) (3), [TreasuryFund](TreasuryFund.md) (2), [BuildingManager](BuildingManager.md) (2), [LandManager](LandManager.md) (2), [CityCalendar](CityCalendar.md) (2), [Nations](Nations.md) (2), [CityNeeds](CityNeeds.md) (2), [Migration](Migration.md) (2), [Currency](Currency.md) (1), [ResearchView](ResearchView.md) (1), [Landmasses](Landmasses.md) (1), [BuildAdvice](BuildAdvice.md) (1)... and 5 more
 
-**Used by (18):** [Alerts](Alerts.md), [AlertsBench](AlertsBench.md), [AlertsCheck](AlertsCheck.md), [AlertsScreen](AlertsScreen.md), [BorrowScreenCheck](BorrowScreenCheck.md), [DataSave](DataSave.md), [DiscoveryCheck](DiscoveryCheck.md), [FirstHourCheck](FirstHourCheck.md), [FundingPageCheck](FundingPageCheck.md), [Game](Game.md), [InboxCheck](InboxCheck.md), [LandmassCheck](LandmassCheck.md), [LandmassView](LandmassView.md), [MoneyReformCheck](MoneyReformCheck.md), [PlaytestFixCheck](PlaytestFixCheck.md), [PrizeCheck](PrizeCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [UserInterface](UserInterface.md)
+**Used by (19):** [Alerts](Alerts.md), [AlertsBench](AlertsBench.md), [AlertsCheck](AlertsCheck.md), [AlertsScreen](AlertsScreen.md), [BorrowScreenCheck](BorrowScreenCheck.md), [Borrowing](Borrowing.md), [DataSave](DataSave.md), [DiscoveryCheck](DiscoveryCheck.md), [FirstHourCheck](FirstHourCheck.md), [FundingPageCheck](FundingPageCheck.md), [Game](Game.md), [InboxCheck](InboxCheck.md), [LandmassCheck](LandmassCheck.md), [LandmassView](LandmassView.md), [MoneyReformCheck](MoneyReformCheck.md), [PlaytestFixCheck](PlaytestFixCheck.md), [PrizeCheck](PrizeCheck.md), [SaveSlotCheck](SaveSlotCheck.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
@@ -38,13 +38,13 @@
 |---:|---|
 | 60 | THE MONTH |
 | 414 | · a reform under an action (REV-CUR1 delta 3, A) |
-| 425 | · the autosave (UP6) |
-| 544 | READING |
-| 632 | SAVE AND LOAD |
-| 656 | THE ALERTS' STORIES (UX3) |
-| 741 | · what the Alerts page's History reads (UX23): counts of the record, so no screen counts them |
-| 823 | · what the envelope and its list read (UX3): the letters, which are the notices no alert tells |
-| 847 | WHAT EACH ONE SAYS |
+| 430 | · the autosave (UP6) |
+| 549 | READING |
+| 637 | SAVE AND LOAD |
+| 661 | THE ALERTS' STORIES (UX3) |
+| 746 | · what the Alerts page's History reads (UX23): counts of the record, so no screen counts them |
+| 828 | · what the envelope and its list read (UX3): the letters, which are the notices no alert tells |
+| 852 | WHAT EACH ONE SAYS |
 
 ## Constants
 
@@ -54,10 +54,11 @@
 | 43 | `Inbox.LANDLOCK_REPEAT_MONTHS` | `12` | How long the "nowhere to build" notice stands before the wait is told again in a new one (PT1-M2): a year. |
 | 46 | `Inbox.WEALTH_BAND_PREFIX` | `"wealth-band:"` | The standing wealth band's saved key (GV1): the suffix is GovernmentView.Band's name. |
 | 49 | `Inbox.GENERAL_SAID` | `.9` | The share of the city that can see a doctor under which the healthcare notice says so; the general care alert opens at the same line (UX3). |
-| 423 | `Inbox.MONEY_REFUSED` | `"money-refused"` | The refused action's notice's key. |
-| 520 | `Inbox.BODY_COLUMNS` | `62` | A body line's most characters (0.7.73): the measure the bodies written by hand keep, inside the list's width in its mono face. |
-| 669 | `Inbox.AlertStory.OPENED` | `"opened", DISMISSED = "dismissed", BACK_WORSE = "back, worse a step", BACK_YE...` | What a line of a story says. |
-| 673 | `Inbox.AlertStory.LINES` | `24` | A story's most lines: an alert dismissed and back for decades keeps its opening and its newest. |
+| 425 | `Inbox.REFORMED_TITLE` | `"The money was reformed: amounts were reset in the new money"` | The notice's title: what the player does next is enter the amount again, in the new money. |
+| 428 | `Inbox.MONEY_REFUSED` | `"money-refused"` | The refused action's notice's key. |
+| 525 | `Inbox.BODY_COLUMNS` | `62` | A body line's most characters (0.7.73): the measure the bodies written by hand keep, inside the list's width in its mono face. |
+| 674 | `Inbox.AlertStory.OPENED` | `"opened", DISMISSED = "dismissed", BACK_WORSE = "back, worse a step", BACK_YE...` | What a line of a story says. |
+| 678 | `Inbox.AlertStory.LINES` | `24` | A story's most lines: an alert dismissed and back for decades keeps its opening and its newest. |
 
 ## Fields (state)
 
@@ -65,15 +66,15 @@
 |---:|---|---|
 | 55 | `private List<Notice> notices` | Newest LAST, because that is the order they happened in and appending is the honest way to record a sequence. |
 | 58 | `private List<AlertStory> stories` | Every alert's story, oldest first (UX3): told by Alerts, kept KEEP_MONTHS after it settles as a notice is. |
-| 675 | `private String kind, title` |  |
-| 676 | `private List<Integer> months` |  |
-| 677 | `private List<String> said` |  |
+| 680 | `private String kind, title` |  |
+| 681 | `private List<Integer> months` |  |
+| 682 | `private List<String> said` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 1163 | **type** `public class Inbox` | Everything the city has had to say for itself, newest first. |
+| 37 | 1168 | **type** `public class Inbox` | Everything the city has had to say for itself, newest first. |
 
 ### THE MONTH (lines 60-413)
 
@@ -90,107 +91,107 @@
 | 392 | 3 | `private static String capital(String phrase)` | "the Medical school" as a sentence starts it: "The Medical school". |
 | 401 | 12 | `private void takeIslands(Game game, int month)` | The ground the city owns on landmasses no port links (ET5), a standing notice for each, key "island:" and its id: it stays while the landmass is unlinked and the words in it follow what the city owns there, and it is ... |
 
-### a reform under an action (REV-CUR1 delta 3, A) (lines 414-424)
+### a reform under an action (REV-CUR1 delta 3, A) (lines 414-429)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 417 | 4 | `public void moneyRefused(int month)` | An action drawn before a reform and finished after it, refused (Game.inMoneyOf()): one notice, settled by the next month. |
+| 420 | 3 | `public void moneyRefused(int month)` | An action drawn before a reform and finished after it, refused (Game.inMoneyOf()), or input in flight when one landed, reset (REV-CUR1 delta 6, A): one notice, settled by the next month. |
 
-### the autosave (UP6) (lines 425-543)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 428 | 3 | `public void autosavesPaused(int month, boolean paused, String advice)` | The broken-skip warning (UP6b): it stands through hand saves and is settled when that city is loaded again. |
-| 437 | 21 | `public void autosaveWritten(int month, GameFiles.Result result)` | An autosave that could not be written whole (UP6, LB3-S), a condition notice keyed "autosave": the save failed, or it landed beside a history that could not be written (the slot then holds the new save and an older hi... |
-| 464 | 16 | `private static List<String> overtimeBody(Game game)` | Every city's site on overtime whose next month is its third or later (ConstructionControl, B. |
-| 482 | 12 | `private static List<String> demolishedBody(Game game)` | The demolitions that finished this month: the material sold to the builders, the ground freed. |
-| 503 | 15 | `private void take(Game game, int month, String key, boolean nowTrue, String title, List<String> body)` | One condition, this month. |
-| 523 | 14 | `static List<String> wrapped(String text, int columns)` | A sentence broken at spaces into lines of at most `columns` characters (a longer word on a line of its own). |
-| 539 | 4 | `private void cull(int month)` | Drop what has been settled longer than anybody needs to remember. |
-
-### READING (lines 544-631)
+### the autosave (UP6) (lines 430-548)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 549 | 5 | `public List<Notice> newestFirst()` | Newest first, which is the order the screen wants and nothing else does. |
-| 556 | 1 | `public List<Notice> all()` | In the order they happened. |
-| 558 | 1 | `public int size()` |  |
-| 570 | 6 | `public Notice urgent()` | The one that interrupts: newest unread notice whose condition still holds. |
-| 578 | 5 | `public int unread()` | What goes on the envelope. |
-| 585 | 3 | `public static String toastKey(Notice n)` | What the window's toasts remember a notice by: its key and the month it was raised (PT1: here, where a harness can hold it). |
-| 594 | 7 | `public List<Notice> toToast(java.util.Set<String> toasted)` | The urgent notices not yet toasted, oldest first, each added to `toasted` as it is returned: the window shows these and nothing else, so a notice is toasted once. |
-| 607 | 3 | `public void markAllToasted(java.util.Set<String> toasted)` | Every notice now in the inbox counts as toasted (PT1): what a load calls, so a notice raised before the save is not toasted again at once. |
-| 612 | 6 | `Notice latest(String key)` | The newest notice for a condition, live or settled, or null if there is not one. |
-| 620 | 7 | `public Notice live(String key)` | The live notice for a condition, or null if there is not one. |
-| 628 | 3 | `public void markRead(Notice notice, int month)` |  |
+| 433 | 3 | `public void autosavesPaused(int month, boolean paused, String advice)` | The broken-skip warning (UP6b): it stands through hand saves and is settled when that city is loaded again. |
+| 442 | 21 | `public void autosaveWritten(int month, GameFiles.Result result)` | An autosave that could not be written whole (UP6, LB3-S), a condition notice keyed "autosave": the save failed, or it landed beside a history that could not be written (the slot then holds the new save and an older hi... |
+| 469 | 16 | `private static List<String> overtimeBody(Game game)` | Every city's site on overtime whose next month is its third or later (ConstructionControl, B. |
+| 487 | 12 | `private static List<String> demolishedBody(Game game)` | The demolitions that finished this month: the material sold to the builders, the ground freed. |
+| 508 | 15 | `private void take(Game game, int month, String key, boolean nowTrue, String title, List<String> body)` | One condition, this month. |
+| 528 | 14 | `static List<String> wrapped(String text, int columns)` | A sentence broken at spaces into lines of at most `columns` characters (a longer word on a line of its own). |
+| 544 | 4 | `private void cull(int month)` | Drop what has been settled longer than anybody needs to remember. |
 
-### SAVE AND LOAD (lines 632-655)
+### READING (lines 549-636)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 646 | 4 | `public void restoreFrom(List<Notice> loaded)` | Takes over a loaded inbox wholesale. |
-| 651 | 4 | `public void reset()` |  |
+| 554 | 5 | `public List<Notice> newestFirst()` | Newest first, which is the order the screen wants and nothing else does. |
+| 561 | 1 | `public List<Notice> all()` | In the order they happened. |
+| 563 | 1 | `public int size()` |  |
+| 575 | 6 | `public Notice urgent()` | The one that interrupts: newest unread notice whose condition still holds. |
+| 583 | 5 | `public int unread()` | What goes on the envelope. |
+| 590 | 3 | `public static String toastKey(Notice n)` | What the window's toasts remember a notice by: its key and the month it was raised (PT1: here, where a harness can hold it). |
+| 599 | 7 | `public List<Notice> toToast(java.util.Set<String> toasted)` | The urgent notices not yet toasted, oldest first, each added to `toasted` as it is returned: the window shows these and nothing else, so a notice is toasted once. |
+| 612 | 3 | `public void markAllToasted(java.util.Set<String> toasted)` | Every notice now in the inbox counts as toasted (PT1): what a load calls, so a notice raised before the save is not toasted again at once. |
+| 617 | 6 | `Notice latest(String key)` | The newest notice for a condition, live or settled, or null if there is not one. |
+| 625 | 7 | `public Notice live(String key)` | The live notice for a condition, or null if there is not one. |
+| 633 | 3 | `public void markRead(Notice notice, int month)` |  |
 
-### THE ALERTS' STORIES (UX3) (lines 656-740)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 666 | 63 | **type** `public static final class AlertStory` | One alert from its opening to its settling. |
-| 680 | 1 | `AlertStory()` _(in Inbox.AlertStory)_ | Gson needs it. |
-| 682 | 4 | `AlertStory(String kind, String title)` _(in Inbox.AlertStory)_ |  |
-| 688 | 6 | `AlertStory copy()` _(in Inbox.AlertStory)_ | A copy that shares nothing with this one: the autosave is written on another thread (Notice.copy). |
-| 695 | 1 | `public String kind()` _(in Inbox.AlertStory)_ |  |
-| 696 | 1 | `public String title()` _(in Inbox.AlertStory)_ |  |
-| 699 | 1 | `public int size()` _(in Inbox.AlertStory)_ | How many lines it has, each with its month; the first is its opening. |
-| 700 | 1 | `public int month(int i)` _(in Inbox.AlertStory)_ |  |
-| 701 | 1 | `public String said(int i)` _(in Inbox.AlertStory)_ |  |
-| 704 | 1 | `public int lastMonth()` _(in Inbox.AlertStory)_ | The month of its last line. |
-| 705 | 1 | `public boolean isSettled()` _(in Inbox.AlertStory)_ |  |
-| 708 | 1 | `public int opened()` _(in Inbox.AlertStory)_ | The month it opened: its first line's. |
-| 711 | 1 | `public int settled()` _(in Inbox.AlertStory)_ | The month it settled, or -1 while it is open. |
-| 713 | 8 | `private void say(int month, String what)` _(in Inbox.AlertStory)_ |  |
-| 722 | 6 | `private void unsay(String what)` _(in Inbox.AlertStory)_ |  |
-| 731 | 6 | `public List<AlertStory> storiesNewestFirst()` | Every story, the one last added to first: the order the list draws. |
-| 739 | 1 | `public List<AlertStory> stories()` | Every story, in the order they opened: what a save keeps. |
-
-### what the Alerts page's History reads (UX23): counts of the record, so no screen counts them (lines 741-822)
+### SAVE AND LOAD (lines 637-660)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 744 | 1 | `public int recorded()` | How many alerts the record holds. |
-| 747 | 5 | `public int stillOpen()` | How many of them are still open: not settled. |
-| 754 | 5 | `public int settledSince(int month)` | How many settled in this month or after it. |
-| 761 | 5 | `public int openBefore(int month)` | How many are still open that opened before this month. |
-| 768 | 5 | `public int firstOpened()` | The month the first alert in the record opened, or -1 where the record is empty. |
-| 775 | 4 | `public AlertStory story(String kind)` | The newest story of a kind, or null. |
-| 781 | 10 | `void tellAlert(String kind, String title, int month, String what)` | A line of an alert's story: OPENED begins a new one, any other is added to the kind's newest. |
-| 793 | 6 | `void reopenAlert(String kind, String title, int month)` | The same alert back within Alerts.SAME_MONTHS of clearing: its "settled" is taken back, and where it has no story one is opened. |
-| 801 | 4 | `void untellAlert(String kind, String what)` | The last line of a kind's story taken back, where it is this one (an undone dismissal). |
-| 807 | 4 | `void titleAlert(String kind, String title)` | An open alert's title as it reads now ("No ground to build on", after "Little ground to build on"). |
-| 813 | 3 | `void cullStories(int month)` | The stories settled longer ago than a notice is kept, dropped. |
-| 818 | 4 | `public void restoreStories(List<AlertStory> loaded)` | Takes over a loaded city's stories: none in a save from before the alert row. |
+| 651 | 4 | `public void restoreFrom(List<Notice> loaded)` | Takes over a loaded inbox wholesale. |
+| 656 | 4 | `public void reset()` |  |
 
-### what the envelope and its list read (UX3): the letters, which are the notices no alert tells (lines 823-846)
+### THE ALERTS' STORIES (UX3) (lines 661-745)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 826 | 5 | `public List<Notice> lettersNewestFirst()` | The letters, newest first. |
-| 833 | 5 | `public int unreadLetters()` | What goes on the envelope since UX3: the letters unread, settled or not. |
-| 840 | 6 | `public Notice urgentLetter()` | The newest unread letter that still stands, or null: what turns the envelope red. |
+| 671 | 63 | **type** `public static final class AlertStory` | One alert from its opening to its settling. |
+| 685 | 1 | `AlertStory()` _(in Inbox.AlertStory)_ | Gson needs it. |
+| 687 | 4 | `AlertStory(String kind, String title)` _(in Inbox.AlertStory)_ |  |
+| 693 | 6 | `AlertStory copy()` _(in Inbox.AlertStory)_ | A copy that shares nothing with this one: the autosave is written on another thread (Notice.copy). |
+| 700 | 1 | `public String kind()` _(in Inbox.AlertStory)_ |  |
+| 701 | 1 | `public String title()` _(in Inbox.AlertStory)_ |  |
+| 704 | 1 | `public int size()` _(in Inbox.AlertStory)_ | How many lines it has, each with its month; the first is its opening. |
+| 705 | 1 | `public int month(int i)` _(in Inbox.AlertStory)_ |  |
+| 706 | 1 | `public String said(int i)` _(in Inbox.AlertStory)_ |  |
+| 709 | 1 | `public int lastMonth()` _(in Inbox.AlertStory)_ | The month of its last line. |
+| 710 | 1 | `public boolean isSettled()` _(in Inbox.AlertStory)_ |  |
+| 713 | 1 | `public int opened()` _(in Inbox.AlertStory)_ | The month it opened: its first line's. |
+| 716 | 1 | `public int settled()` _(in Inbox.AlertStory)_ | The month it settled, or -1 while it is open. |
+| 718 | 8 | `private void say(int month, String what)` _(in Inbox.AlertStory)_ |  |
+| 727 | 6 | `private void unsay(String what)` _(in Inbox.AlertStory)_ |  |
+| 736 | 6 | `public List<AlertStory> storiesNewestFirst()` | Every story, the one last added to first: the order the list draws. |
+| 744 | 1 | `public List<AlertStory> stories()` | Every story, in the order they opened: what a save keeps. |
 
-### WHAT EACH ONE SAYS (lines 847-1199)
+### what the Alerts page's History reads (UX23): counts of the record, so no screen counts them (lines 746-827)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 856 | 21 | `private static List<String> sheddingBody(Game game)` |  |
-| 878 | 35 | `private static List<String> landLockBody(Game game)` |  |
-| 915 | 4 | `private static String sectorLabel(Game game, String key)` | A sector's name from its key, as the land office's Waiting card names it (the key when there is no such sector). |
-| 920 | 24 | `private static List<String> bankBody(Game game)` |  |
-| 946 | 27 | `static List<String> reformBody(Game game, MoneyReform.Reform r)` | The shared date's reform (CUR1): what each money dropped, and that nothing real moved. |
-| 975 | 20 | `private static List<String> resolvedBody(Game game, TreasuryFund.Resolution r)` | The month the city resolved the bank (0.7.14): the log's sentence, with its figures. |
-| 997 | 28 | `private static List<String> preferredBody(Game game)` | The bank's offer (0.7.14): the popup's sentence, TARP's terms. |
-| 1034 | 37 | `private static List<String> defaultsBody(Game game)` | FIRMS GOING BUST (0.7.8). |
-| 1073 | 1 | `private static String money(double thousands)` | Thousands - the unit the model counts in - as every page writes a sum (Formats.sum()): "$1.3M", "$450k". |
-| 1081 | 33 | `private static List<String> crimeBody(Game game)` | Crime at one and a half times Canada's rate or worse, or people the police caught with no cell to hold them (2026-09-11). |
-| 1127 | 72 | `private static List<String> healthcareBody(Game game)` | The three things healthcare is silently costing the city, when they apply. |
+| 749 | 1 | `public int recorded()` | How many alerts the record holds. |
+| 752 | 5 | `public int stillOpen()` | How many of them are still open: not settled. |
+| 759 | 5 | `public int settledSince(int month)` | How many settled in this month or after it. |
+| 766 | 5 | `public int openBefore(int month)` | How many are still open that opened before this month. |
+| 773 | 5 | `public int firstOpened()` | The month the first alert in the record opened, or -1 where the record is empty. |
+| 780 | 4 | `public AlertStory story(String kind)` | The newest story of a kind, or null. |
+| 786 | 10 | `void tellAlert(String kind, String title, int month, String what)` | A line of an alert's story: OPENED begins a new one, any other is added to the kind's newest. |
+| 798 | 6 | `void reopenAlert(String kind, String title, int month)` | The same alert back within Alerts.SAME_MONTHS of clearing: its "settled" is taken back, and where it has no story one is opened. |
+| 806 | 4 | `void untellAlert(String kind, String what)` | The last line of a kind's story taken back, where it is this one (an undone dismissal). |
+| 812 | 4 | `void titleAlert(String kind, String title)` | An open alert's title as it reads now ("No ground to build on", after "Little ground to build on"). |
+| 818 | 3 | `void cullStories(int month)` | The stories settled longer ago than a notice is kept, dropped. |
+| 823 | 4 | `public void restoreStories(List<AlertStory> loaded)` | Takes over a loaded city's stories: none in a save from before the alert row. |
+
+### what the envelope and its list read (UX3): the letters, which are the notices no alert tells (lines 828-851)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 831 | 5 | `public List<Notice> lettersNewestFirst()` | The letters, newest first. |
+| 838 | 5 | `public int unreadLetters()` | What goes on the envelope since UX3: the letters unread, settled or not. |
+| 845 | 6 | `public Notice urgentLetter()` | The newest unread letter that still stands, or null: what turns the envelope red. |
+
+### WHAT EACH ONE SAYS (lines 852-1204)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 861 | 21 | `private static List<String> sheddingBody(Game game)` |  |
+| 883 | 35 | `private static List<String> landLockBody(Game game)` |  |
+| 920 | 4 | `private static String sectorLabel(Game game, String key)` | A sector's name from its key, as the land office's Waiting card names it (the key when there is no such sector). |
+| 925 | 24 | `private static List<String> bankBody(Game game)` |  |
+| 951 | 27 | `static List<String> reformBody(Game game, MoneyReform.Reform r)` | The shared date's reform (CUR1): what each money dropped, and that nothing real moved. |
+| 980 | 20 | `private static List<String> resolvedBody(Game game, TreasuryFund.Resolution r)` | The month the city resolved the bank (0.7.14): the log's sentence, with its figures. |
+| 1002 | 28 | `private static List<String> preferredBody(Game game)` | The bank's offer (0.7.14): the popup's sentence, TARP's terms. |
+| 1039 | 37 | `private static List<String> defaultsBody(Game game)` | FIRMS GOING BUST (0.7.8). |
+| 1078 | 1 | `private static String money(double thousands)` | Thousands - the unit the model counts in - as every page writes a sum (Formats.sum()): "$1.3M", "$450k". |
+| 1086 | 33 | `private static List<String> crimeBody(Game game)` | Crime at one and a half times Canada's rate or worse, or people the police caught with no cell to hold them (2026-09-11). |
+| 1132 | 72 | `private static List<String> healthcareBody(Game game)` | The three things healthcare is silently costing the city, when they apply. |
 

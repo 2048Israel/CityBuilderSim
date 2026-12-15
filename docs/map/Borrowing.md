@@ -20,7 +20,7 @@
 > 
 > Nothing here is saved and nothing here moves a month: the figures are read, and the handlers are the ones every other borrower uses.
 
-**Uses:** [Game](Game.md) (18), [DebtQuote](DebtQuote.md) (15), [Auction](Auction.md) (10), [DebtManager](DebtManager.md) (4), [LongTermBond](LongTermBond.md) (2), [Debt](Debt.md) (2), [CallTree](CallTree.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [ShortTermTBill](ShortTermTBill.md) (1), [MediumTermBond](MediumTermBond.md) (1), [FloatingRateNote](FloatingRateNote.md) (1), [InflationLinkedBond](InflationLinkedBond.md) (1), [Currency](Currency.md) (1), [BondMarket](BondMarket.md) (1), [WorldMoneys](WorldMoneys.md) (1), [MoneyDraft](MoneyDraft.md) (1)
+**Uses:** [Game](Game.md) (18), [DebtQuote](DebtQuote.md) (15), [Auction](Auction.md) (10), [DebtManager](DebtManager.md) (4), [LongTermBond](LongTermBond.md) (2), [Debt](Debt.md) (2), [CallTree](CallTree.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [ShortTermTBill](ShortTermTBill.md) (1), [MediumTermBond](MediumTermBond.md) (1), [FloatingRateNote](FloatingRateNote.md) (1), [InflationLinkedBond](InflationLinkedBond.md) (1), [Currency](Currency.md) (1), [BondMarket](BondMarket.md) (1), [WorldMoneys](WorldMoneys.md) (1), [MoneyDraft](MoneyDraft.md) (1), [Inbox](Inbox.md) (1)
 
 **Used by (18):** [BorrowBench](BorrowBench.md), [BorrowCheck](BorrowCheck.md), [BorrowScreen](BorrowScreen.md), [BorrowScreenCheck](BorrowScreenCheck.md), [BorrowTicket](BorrowTicket.md), [ConsoleBench](ConsoleBench.md), [FinancesScreen](FinancesScreen.md), [FirstHourCheck](FirstHourCheck.md), [FundingBench](FundingBench.md), [FundingPageCheck](FundingPageCheck.md), [GapFunding](GapFunding.md), [GapFundingCheck](GapFundingCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [KeptPaperFixture](KeptPaperFixture.md), [MoneyReformCheck](MoneyReformCheck.md), [PagePictures](PagePictures.md), [UserInterface](UserInterface.md)
 
@@ -44,7 +44,7 @@
 | 39 | `Borrowing.STALE` | `"The quote moved: nothing was borrowed.This is today's."` | What issue() says when the quote pressed is no longer the quote. |
 | 46 | `Borrowing.PRESS_TOLERANCE` | `0.0025` | How far the rate may have moved against the city between the quote shown and the press for today's to be booked all the same: a quarter of a point. |
 | 49 | `Borrowing.NOTHING_RAISED` | `"Nothing is raised after the fixed cost: nothing was borrowed."` | ...and what it says of a sale that does not cover its own fixed cost. |
-| 419 | `Borrowing.REFORMED` | `"The money was reformed; re-enter it."` | What a refused draft says on the page; the inbox says it too. |
+| 419 | `Borrowing.REFORMED` | `Inbox.REFORMED_TITLE + "."` | What a refused draft says on the page; the inbox says it too. |
 
 ## Methods, in file order, under their sections
 

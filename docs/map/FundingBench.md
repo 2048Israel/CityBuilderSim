@@ -1,4 +1,4 @@
-# FundingBench.java - 483 lines · 62 methods · 0 constants · interface
+# FundingBench.java - 500 lines · 63 methods · 0 constants · interface
 
 `ham/citybuildersim/ui/FundingBench.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > its card shows. This is FrameBench's window with the pages' own handles: what each screen computes for a card (BuildScreen.runOffers(),
 > LandScreen.offers() and cardOffers()), where it opens (placeRun(), buyOrFund()), the terms it holds, and the words of the sheet.
 
-**Uses:** [FrameBench](FrameBench.md) (18), [GapFunding](GapFunding.md) (11), [BuildingsTemplate](BuildingsTemplate.md) (10), [Pieces](Pieces.md) (9), [PagePictures](PagePictures.md) (7), [BorrowBench](BorrowBench.md) (5), [BuildScreen](BuildScreen.md) (4), [LandScreen](LandScreen.md) (4), [BuildAdvice](BuildAdvice.md) (3), [DebtQuote](DebtQuote.md) (2), [Money](Money.md) (2), [UserInterface](UserInterface.md) (1), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [BuildingType](BuildingType.md) (1), [Auction](Auction.md) (1), [MapView](MapView.md) (1), [MapFrame](MapFrame.md) (1), [Borrowing](Borrowing.md) (1)
+**Uses:** [FrameBench](FrameBench.md) (16), [GapFunding](GapFunding.md) (11), [BuildingsTemplate](BuildingsTemplate.md) (10), [Pieces](Pieces.md) (9), [BorrowBench](BorrowBench.md) (9), [PagePictures](PagePictures.md) (7), [BuildScreen](BuildScreen.md) (4), [LandScreen](LandScreen.md) (4), [BuildAdvice](BuildAdvice.md) (3), [DebtQuote](DebtQuote.md) (2), [Money](Money.md) (2), [UserInterface](UserInterface.md) (1), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [BuildingType](BuildingType.md) (1), [Auction](Auction.md) (1), [MapView](MapView.md) (1), [MapFrame](MapFrame.md) (1), [Borrowing](Borrowing.md) (1)
 
 **Used by (2):** [FundingPageCheck](FundingPageCheck.md), [SoundCheck](SoundCheck.md)
 
@@ -25,7 +25,7 @@
 | 223 | · the hand |
 | 284 | · a press drawn before a reform (REV-CUR1 delta 4, 1 and 2) |
 | 330 | · a press held across a reform, and the map's own controls (REV-CUR1 delta 5) |
-| 463 | · Finances' Borrow page |
+| 480 | · Finances' Borrow page |
 
 ## Enum constants
 
@@ -47,7 +47,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 34 | 450 | **type** `public final class FundingBench` | The two funding pages in the game's own window, for FundingPageCheck (UX16): Build's page, which every short run opens, and the land office's, which every short purchase does - read as the player reads them (the words... |
+| 34 | 467 | **type** `public final class FundingBench` | The two funding pages in the game's own window, for FundingPageCheck (UX16): Build's page, which every short run opens, and the land office's, which every short purchase does - read as the player reads them (the words... |
 | 37 | 1 | **type** `public enum Press` | The buttons a funding page carries, in the order they stand on it: the bond's card, the bill's, the overdraft's, and "only what the cash covers". |
 | 40 | 1 | **type** `public record Card(GapFunding.Way way, int term, String name, DebtQuote quote, String rate, String ending, ...` | One paper card as its screen computes it: its way and term, its name, quote, rate line, ending and the button's words. |
 | 43 | 1 | **type** `public record Look(String main, String sub, boolean held)` | One action button as it stands on the page: its words, the line under them, and whether it is held (no press does anything). |
@@ -123,7 +123,7 @@
 | 311 | 15 | `public Runnable doorAction(String says) throws Exception` | What carries these words does when clicked, as drawn now: the handler itself, so a page drawn again before the release does not renew it. |
 | 328 | 1 | `public void letGo(Runnable press) throws Exception` | A press kept from an earlier draw let go now, as the hand lets go of it. |
 
-### a press held across a reform, and the map's own controls (REV-CUR1 delta 5) (lines 330-462)
+### a press held across a reform, and the map's own controls (REV-CUR1 delta 5) (lines 330-479)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -134,23 +134,24 @@
 | 350 | 3 | `public static Predicate<Node> chipSays(String start)` | A label with a hand on the map's head or its card whose words start so: "Select every offer", "Fit", "Back to the land office". |
 | 355 | 9 | `private void down(Node n, BorrowBench.Hold way)` | The node pressed as the pointer presses it, the focus to it where it takes focus (else off any box); in KEYS an arrow then pressed and let go at the focus. |
 | 365 | 5 | `private void key(javafx.event.EventType<javafx.scene.input.KeyEvent> type, javafx.scene.input.KeyCode code)` |  |
-| 377 | 28 | `public int[] hold(BorrowBench.Hold way, Predicate<Node> which, Runnable reform) throws Exception` | The first node on show that answers held while `reform` lands (the window drawn again after it, as a month draws it), then let go as holding says: the mouse alone; Space pressed and let go with the hand still down (th... |
-| 407 | 12 | `public boolean click(Predicate<Node> which) throws Exception` | The first node on show that answers pressed as a click presses it, in the money it was drawn in: whether one was on show. |
-| 421 | 7 | `public boolean mapTools() throws Exception` | The land office's tools on the map, as its Expand opens them (MapView.expand()): whether they are on. |
-| 430 | 1 | `public boolean onMap() throws Exception` | Whether the land office's tools are on the map. |
-| 433 | 3 | `public List<Integer> mapPicks() throws Exception` | The offers on the map's buy card, none where it is put away. |
-| 438 | 13 | `public List<String> mapPresses(long waitMs) throws Exception` | What the buy card's buttons say, once its fields are read (MWT2: it may first say they are being read). |
-| 453 | 6 | `public double[] mapView() throws Exception` | The map's view on the plane, {x, y, scale}; null on the globe. |
-| 461 | 1 | `public void mapLookAt(double x, double y, double scale) throws Exception` | The map's view put on a point at a scale. |
+| 377 | 35 | `public int[] hold(BorrowBench.Hold way, Predicate<Node> which, Runnable reform) throws Exception` | The first node on show that answers held while `reform` lands (the window drawn again after it, as a month draws it), then let go as holding says: the mouse alone; Space pressed and let go with the hand still down (th... |
+| 414 | 8 | `public Boolean passes(Predicate<Node> which) throws Exception` | The first node on show that answers pressed afresh (BorrowBench.passes()): whether its press, release and click reach it; null where none is on show. |
+| 424 | 12 | `public boolean click(Predicate<Node> which) throws Exception` | The first node on show that answers pressed as a click presses it, in the money it was drawn in: whether one was on show. |
+| 438 | 7 | `public boolean mapTools() throws Exception` | The land office's tools on the map, as its Expand opens them (MapView.expand()): whether they are on. |
+| 447 | 1 | `public boolean onMap() throws Exception` | Whether the land office's tools are on the map. |
+| 450 | 3 | `public List<Integer> mapPicks() throws Exception` | The offers on the map's buy card, none where it is put away. |
+| 455 | 13 | `public List<String> mapPresses(long waitMs) throws Exception` | What the buy card's buttons say, once its fields are read (MWT2: it may first say they are being read). |
+| 470 | 6 | `public double[] mapView() throws Exception` | The map's view on the plane, {x, y, scale}; null on the globe. |
+| 478 | 1 | `public void mapLookAt(double x, double y, double scale) throws Exception` | The map's view put on a point at a scale. |
 
-### Finances' Borrow page (lines 463-483)
+### Finances' Borrow page (lines 480-500)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 466 | 1 | `public String financesPage() throws Exception` | The page Finances shows: its area and page, "Borrow / At home". |
-| 469 | 1 | `public Borrowing.Ask borrowAsk() throws Exception` | The ask the borrow screen holds (BorrowScreen.ask()). |
-| 472 | 3 | `public DebtQuote borrowShown() throws Exception` | The quote the borrow screen showed at its last draw; null for none. |
-| 477 | 1 | `public static String money(double thousands)` | The window's money as the pages write it. |
-| 479 | 1 | `public static String pct2(double rate)` |  |
-| 482 | 1 | `public void shut() throws Exception` | Closes the window: its nodes leave the scene (FrameBench.shut()). |
+| 483 | 1 | `public String financesPage() throws Exception` | The page Finances shows: its area and page, "Borrow / At home". |
+| 486 | 1 | `public Borrowing.Ask borrowAsk() throws Exception` | The ask the borrow screen holds (BorrowScreen.ask()). |
+| 489 | 3 | `public DebtQuote borrowShown() throws Exception` | The quote the borrow screen showed at its last draw; null for none. |
+| 494 | 1 | `public static String money(double thousands)` | The window's money as the pages write it. |
+| 496 | 1 | `public static String pct2(double rate)` |  |
+| 499 | 1 | `public void shut() throws Exception` | Closes the window: its nodes leave the scene (FrameBench.shut()). |
 

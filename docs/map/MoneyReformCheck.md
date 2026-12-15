@@ -1,4 +1,4 @@
-# MoneyReformCheck.java - 576 lines · 13 methods · 0 constants · harnesses
+# MoneyReformCheck.java - 660 lines · 15 methods · 0 constants · harnesses
 
 `ham/citybuildersim/MoneyReformCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -40,44 +40,50 @@
 >  13. every money-moving call a screen makes takes its sum as a draft (REV-CUR1 delta 4): one drawn before a reform moves
 >      nothing - the fund, the vault, Borrow, the funding quote and its pair, a buyback - and the inbox says why.
 >      Borrow's issue refuses a draft that is not its ask's sum, or one cleared to nothing (REV-CUR1 delta 5, 7).
+>  14. the bank's offer (Issue and accept on the bond, on the bill, Accept with the cash), the overdraft and Call it take the
+>      money of their press (REV-CUR1 delta 6, B): each pressed before a reform moves nothing, and says why; each pressed now runs.
 
-**Uses:** [MoneyReform](MoneyReform.md) (53), [LongPlaytest](LongPlaytest.md) (24), [Nations](Nations.md) (19), [Borrowing](Borrowing.md) (14), [Game](Game.md) (13), [GapFunding](GapFunding.md) (12), [MoneyDraft](MoneyDraft.md) (10), [CityCalendar](CityCalendar.md) (8), [HistorySave](HistorySave.md) (7), [Auction](Auction.md) (7), [GameFiles](GameFiles.md) (6), [VaultView](VaultView.md) (5), [YearBook](YearBook.md) (5), [MoneyAudit](MoneyAudit.md) (5), [PriceLevel](PriceLevel.md) (5), [Inbox](Inbox.md) (4), [WorldData](WorldData.md) (4), [ForeignAccounts](ForeignAccounts.md) (2), [MoneyBench](MoneyBench.md) (2), [BorrowCheck](BorrowCheck.md) (2), [Buyback](Buyback.md) (2), [WorldMoneys](WorldMoneys.md) (2), [AuctionTally](AuctionTally.md) (1), [BondMarket](BondMarket.md) (1), [DebtQuote](DebtQuote.md) (1), [DecisionLog](DecisionLog.md) (1), [DebtManager](DebtManager.md) (1), [LoanPackage](LoanPackage.md) (1), [Debt](Debt.md) (1), [BookDesk](BookDesk.md) (1)
+**Uses:** [MoneyReform](MoneyReform.md) (53), [LongPlaytest](LongPlaytest.md) (24), [Nations](Nations.md) (19), [Game](Game.md) (16), [Borrowing](Borrowing.md) (14), [GapFunding](GapFunding.md) (12), [MoneyDraft](MoneyDraft.md) (10), [CityCalendar](CityCalendar.md) (8), [GameFiles](GameFiles.md) (7), [HistorySave](HistorySave.md) (7), [Auction](Auction.md) (7), [VaultView](VaultView.md) (5), [YearBook](YearBook.md) (5), [MoneyAudit](MoneyAudit.md) (5), [PriceLevel](PriceLevel.md) (5), [Inbox](Inbox.md) (5), [WorldData](WorldData.md) (4), [DebtManager](DebtManager.md) (3), [ForeignAccounts](ForeignAccounts.md) (2), [MoneyBench](MoneyBench.md) (2), [BorrowCheck](BorrowCheck.md) (2), [Debt](Debt.md) (2), [Buyback](Buyback.md) (2), [WorldMoneys](WorldMoneys.md) (2), [AuctionTally](AuctionTally.md) (1), [BondMarket](BondMarket.md) (1), [DebtQuote](DebtQuote.md) (1), [DecisionLog](DecisionLog.md) (1), [LoanPackage](LoanPackage.md) (1), [BookDesk](BookDesk.md) (1)... and 1 more
+
+**Used by (1):** [BorrowScreenCheck](BorrowScreenCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 68 | · · 1. the dates |
-| 86 | · · 2. the count |
-| 127 | · · 3. off |
-| 135 | · · 4. shown and typed |
-| 154 | · · 5. the real world |
-| 157 | · · 6. the save |
-| 171 | · · 7. a page says today's units |
+| 70 | · · 1. the dates |
+| 88 | · · 2. the count |
+| 129 | · · 3. off |
+| 137 | · · 4. shown and typed |
+| 156 | · · 5. the real world |
+| 159 | · · 6. the save |
+| 173 | · · 7. a page says today's units |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 51 | `static int fails` |  |
-| 52 | `static PrintStream out` |  |
+| 53 | `static int fails` |  |
+| 54 | `static PrintStream out` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 49 | 528 | **type** `public class MoneyReformCheck` | The moneys reforming themselves (CUR1, MoneyReform): the rule, the units and how often it fires on the real world, without a city. |
-| 54 | 4 | `static void assertTrue(String label, boolean ok)` |  |
-| 59 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
-| 65 | 125 | `public static void main(String[] args) throws Exception` |  |
-| 196 | 32 | `static void pageInTodaysUnits()` | A founded city's vault page (VaultView, the table the trade page draws) before and after the dollar drops two zeros: every US$ figure is the model's over a hundred, the city's money a US$ a hundred times more, the vau... |
-| 233 | 13 | `static void yearBookUnits()` | The year book's foreign series in today's units (REV-CUR1 15): a nation's money to the dollar moves when the dollar alone drops zeros (it was left as it was unless the nation's own money had), and the US price level, ... |
-| 252 | 13 | `static void ratesNeverNought()` | A rate in the history never records as nought (REV-CUR1 3; EP1b's century file): four places from a tenth up, as before to the bit, and RATE_DIGITS significant figures under it, so the early euro and yuan in today's m... |
-| 271 | 22 | `static void playtestInFoundingMoney()` | LongPlaytest's own floors and audit cents in founding money (REV-CUR1 4 and 11): its households' chain flags the same real gap in either unit, where the cent and the floor under the move in today's money let a reforme... |
-| 299 | 57 | `static void reformSites()` | The reform's own sites, each on a line of its own (REV-CUR1 delta 2: 1, 3, 6, 7 and 12), each red with its site alone taken out: a founded city reformed by a hundred, its treasury's advances, the smallest issue's floo... |
-| 362 | 28 | `static void playtestSites()` | The playtest's own founding-money sites, each through its function (REV-CUR1 delta 2, 12): a founded city reformed by a thousand, where its rate to the dollar stands under the old flat cent, so a cent left in today's ... |
-| 396 | 29 | `static void foreignAlone()` | The twins' window (REV-CUR1 delta 3, D): made-up twin months, the reformed copy's money a hundredth from the date, parted by twice the billionth in one month at a time. |
-| 426 | 73 | `static void modelGates()` |  |
-| 500 | 18 | `static void twinWindow()` |  |
-| 520 | 56 | `static void realWorld() throws Exception` | Historical and three Random seeds over 300 years, the rule as Game.reformTheMoneys() runs it, counted. |
+| 51 | 610 | **type** `public class MoneyReformCheck` | The moneys reforming themselves (CUR1, MoneyReform): the rule, the units and how often it fires on the real world, without a city. |
+| 56 | 4 | `static void assertTrue(String label, boolean ok)` |  |
+| 61 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
+| 67 | 126 | `public static void main(String[] args) throws Exception` |  |
+| 199 | 32 | `static void pageInTodaysUnits()` | A founded city's vault page (VaultView, the table the trade page draws) before and after the dollar drops two zeros: every US$ figure is the model's over a hundred, the city's money a US$ a hundred times more, the vau... |
+| 236 | 13 | `static void yearBookUnits()` | The year book's foreign series in today's units (REV-CUR1 15): a nation's money to the dollar moves when the dollar alone drops zeros (it was left as it was unless the nation's own money had), and the US price level, ... |
+| 255 | 13 | `static void ratesNeverNought()` | A rate in the history never records as nought (REV-CUR1 3; EP1b's century file): four places from a tenth up, as before to the bit, and RATE_DIGITS significant figures under it, so the early euro and yuan in today's m... |
+| 274 | 22 | `static void playtestInFoundingMoney()` | LongPlaytest's own floors and audit cents in founding money (REV-CUR1 4 and 11): its households' chain flags the same real gap in either unit, where the cent and the floor under the move in today's money let a reforme... |
+| 302 | 57 | `static void reformSites()` | The reform's own sites, each on a line of its own (REV-CUR1 delta 2: 1, 3, 6, 7 and 12), each red with its site alone taken out: a founded city reformed by a hundred, its treasury's advances, the smallest issue's floo... |
+| 365 | 28 | `static void playtestSites()` | The playtest's own founding-money sites, each through its function (REV-CUR1 delta 2, 12): a founded city reformed by a thousand, where its rate to the dollar stands under the old flat cent, so a cent left in today's ... |
+| 399 | 29 | `static void foreignAlone()` | The twins' window (REV-CUR1 delta 3, D): made-up twin months, the reformed copy's money a hundredth from the date, parted by twice the billionth in one month at a time. |
+| 429 | 73 | `static void modelGates()` |  |
+| 504 | 14 | `static double offer(Game g, double share)` | The bank asking the treasury for capital, under its minimum and on its plan, with the treasury holding `share` of what it asks. |
+| 519 | 64 | `static void pressGates()` |  |
+| 584 | 18 | `static void twinWindow()` |  |
+| 604 | 56 | `static void realWorld() throws Exception` | Historical and three Random seeds over 300 years, the rule as Game.reformTheMoneys() runs it, counted. |
 

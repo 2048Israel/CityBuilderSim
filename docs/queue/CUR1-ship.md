@@ -23,4 +23,7 @@ sum worked out before a reform and let go after it (a preset, a step, a quote, a
 money it was worked out in and is refused at the purchase, the issue or the sale itself, with the same line; a loan and the build or
 the plots it pays for go through together or not at all. From its fifth: a press held across a
 reform runs what was pressed, never what the page drew under the hand since, and says why it is refused; the map's Select every
-offer, Fit and Back work after any reform; Borrow's issue refuses a sum that is not the one it was asked for.
+offer, Fit and Back work after any reform; Borrow's issue refuses a sum that is not the one it was asked for. From its sixth: a
+reform ends all input in flight (every press and held key, a box being edited, a second button pressed mid-hold, a press whose release
+was lost with the window's focus) and one line says the amounts were reset; the bank's offer, the overdraft and a line's call refuse a
+press from before it, and every draft left on a page, Policy's staged changes too, is reset and told, never spent in the new money.

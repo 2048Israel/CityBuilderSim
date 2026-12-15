@@ -1,4 +1,4 @@
-# FundingPageCheck.java - 983 lines · 80 methods · 7 constants · harnesses
+# FundingPageCheck.java - 1,017 lines · 81 methods · 7 constants · harnesses
 
 `ham/citybuildersim/FundingPageCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -37,7 +37,7 @@
 >      bond and its note's chip - held across a reform, the mouse alone, Space under the hand, an arrow and Space, books nothing, places
 >      nothing and tells; the map's own controls (Select every offer, Fit, Back, All the ways to pay) and More ways work after a reform.
 
-**Uses:** [FundingBench](FundingBench.md) (53), [GapFunding](GapFunding.md) (51), [GapFundingCheck](GapFundingCheck.md) (29), [Borrowing](Borrowing.md) (15), [BuildingsTemplate](BuildingsTemplate.md) (12), [Game](Game.md) (10), [BorrowBench](BorrowBench.md) (8), [DebtQuote](DebtQuote.md) (7), [BorrowCheck](BorrowCheck.md) (6), [Auction](Auction.md) (6), [CentralBank](CentralBank.md) (5), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [LandMap](LandMap.md) (2), [FrameBench](FrameBench.md) (1), [FollowBench](FollowBench.md) (1), [BuildingManager](BuildingManager.md) (1), [TreasuryCheck](TreasuryCheck.md) (1), [Inbox](Inbox.md) (1)
+**Uses:** [FundingBench](FundingBench.md) (61), [GapFunding](GapFunding.md) (51), [GapFundingCheck](GapFundingCheck.md) (29), [Borrowing](Borrowing.md) (15), [BuildingsTemplate](BuildingsTemplate.md) (12), [Game](Game.md) (10), [BorrowBench](BorrowBench.md) (10), [DebtQuote](DebtQuote.md) (7), [BorrowCheck](BorrowCheck.md) (6), [Auction](Auction.md) (6), [CentralBank](CentralBank.md) (5), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [LandMap](LandMap.md) (2), [FrameBench](FrameBench.md) (1), [FollowBench](FollowBench.md) (1), [BuildingManager](BuildingManager.md) (1), [TreasuryCheck](TreasuryCheck.md) (1), [Inbox](Inbox.md) (1)
 
 **Used by (1):** [SoundCheck](SoundCheck.md)
 
@@ -90,7 +90,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 54 | 930 | **type** `public final class FundingPageCheck` | The two funding pages are wired to the model behind them: Build's page and the land office's, in the game's own window (ui/BuildScreen, ui/LandScreen; ui/FundingBench). |
+| 54 | 964 | **type** `public final class FundingPageCheck` | The two funding pages are wired to the model behind them: Build's page and the land office's, in the game's own window (ui/BuildScreen, ui/LandScreen; ui/FundingBench). |
 | 74 | 5 | `static void check(String label, boolean ok)` |  |
 | 80 | 6 | `static void cent(String label, double actual, double expected)` |  |
 | 87 | 6 | `static void bit(String label, double actual, double expected)` |  |
@@ -224,12 +224,13 @@
 | 768 | 1 | `static boolean refusedIn(Game g)` |  |
 | 770 | 72 | `static Void reformed() throws Exception` |  |
 
-### 9. the press sweep on the funding pages, and the map's own controls (REV-CUR1 delta 5) (lines 843-983)
+### 9. the press sweep on the funding pages, and the map's own controls (REV-CUR1 delta 5) (lines 843-1017)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 845 | 7 | `static String words(BorrowBench.Hold way)` |  |
-| 854 | 6 | `static void shortAgain(Page p) throws Exception` | The order short again, by half: what the reform before left covered or not, the page opened afresh in today's money. |
-| 862 | 16 | `static void heldRefused(String on, Page p, BorrowBench.Hold way, java.util.function.Predicate<javafx.scene.Node> which, java.ut...` | One press of the sweep held across a reform and let go: it books nothing, places nothing, and the inbox says why. |
-| 879 | 103 | `static Void sweep() throws Exception` |  |
+| 845 | 8 | `static String words(BorrowBench.Hold way)` |  |
+| 855 | 6 | `static void shortAgain(Page p) throws Exception` | The order short again, by half: what the reform before left covered or not, the page opened afresh in today's money. |
+| 863 | 7 | `static String buttonOf(Page p, Way way) throws Exception` | The order short again (shortAgain()), and the words of `way`'s button: a paper card's, or the overdraft's with its room set to hold the order. |
+| 875 | 19 | `static void heldRefused(String on, Page p, BorrowBench.Hold way, java.util.function.Predicate<javafx.scene.Node> which, java.ut...` | One press of the sweep held across a reform and let go: it books nothing, places nothing, and the inbox says the money was reformed; then the control, found again by `afresh` on the page as it stands, takes a fresh pr... |
+| 895 | 121 | `static Void sweep() throws Exception` |  |
 
