@@ -3496,6 +3496,7 @@ public class UserInterface extends Application {
         home.setOnAction(e -> {
             // The same autosave and wait as Quit. Keep the live city for Continue, including after a failed save.
             game.saveForQuit();
+            NightPictures.saved(game, GameFiles.AUTOSAVE_SLOT);
             pausedCity = null;
             showMainMenu();
         });
@@ -3633,6 +3634,18 @@ public class UserInterface extends Application {
         dark.setStyle("-fx-background-color: linear-gradient(to right, #0b1118 0%, rgba(11,17,24,.92) 32%, transparent 80%);");
         layer.getChildren().remove(1, layer.getChildren().size());
         layer.getChildren().addAll(dark, column);
+        NightPictures.open(game.getGameFiles(), city, image -> {
+            if (globe.getScene() == null || !layer.getChildren().contains(dark)) return;
+            javafx.scene.image.ImageView night = new javafx.scene.image.ImageView(image);
+            night.setManaged(false);
+            night.fitWidthProperty().bind(layer.widthProperty());
+            night.fitHeightProperty().bind(layer.heightProperty());
+            layer.getChildren().add(layer.getChildren().indexOf(dark), night);
+            FadeTransition lights = new FadeTransition(Duration.millis(440), night);
+            lights.setFromValue(0);
+            lights.setToValue(1);
+            lights.play();
+        });
         placeColumn(column, people, null);
         FadeTransition fade = new FadeTransition(Duration.millis(360), dark);
         fade.setFromValue(0);
@@ -4190,7 +4203,10 @@ public class UserInterface extends Application {
         savingFile = game.getGameFiles().saveFile(slot);
         saveLanded = null;
         game.saveInBackground(slot, slotName,
-                result -> javafx.application.Platform.runLater(() -> saveLanded(ticket, result)));
+                result -> javafx.application.Platform.runLater(() -> {
+                    if (result.ok) NightPictures.saved(game, slot);
+                    saveLanded(ticket, result);
+                }));
         showSaveResult();
     }
 
@@ -4927,6 +4943,7 @@ public class UserInterface extends Application {
         Kept.give(run.onActionProperty(), e -> {
             if (months[0] > 0) {
                 int completed = game.simulateMonths(months[0]);
+                pictureAfterAutosave();
                 showSimulateResultMenu(months[0], completed);
             }
         });
@@ -6917,6 +6934,7 @@ public class UserInterface extends Application {
                 int landed = pace.frame(dt, SPEEDS[speedIndex], SECONDS_PER_MONTH, () -> {
                     if (stopAtTheCap()) return true;        // (CAP1) the demo build plays no month at its cap
                     game.toggleNextMonth();
+                    pictureAfterAutosave();
                     return stopIfSomethingHappened() | stopAtTheCap();
                 });
                 if (landed > 0) redrawPending = true;
@@ -6937,6 +6955,16 @@ public class UserInterface extends Application {
             }
         };
         clock.start();
+    }
+
+    /** GLB1-A: the autosave resets its count only when submitted. Wait until the month has given the screen back. */
+    private void pictureAfterAutosave() {
+        if (game.getMonthsUntilAutosave() != Game.AUTOSAVE_MONTHS) return;
+        int month = game.getMonth();
+        Game saved = game;
+        javafx.application.Platform.runLater(() -> {
+            if (game == saved && game.getMonth() == month) NightPictures.saved(saved, GameFiles.AUTOSAVE_SLOT);
+        });
     }
 
     /**
@@ -7482,6 +7510,7 @@ public class UserInterface extends Application {
     /** The input log closed, if one is open: before Quit's System.exit, and when the window closes. */
     private void stopRecorder() {
         if (inputRecorder != null) inputRecorder.close();
+        if (cityOpen) NightPictures.quitting(replayOn() ? replayMode.realGame() : game);
     }
 
     /** Whether a replay is on: the game on screen is its throwaway copy. */

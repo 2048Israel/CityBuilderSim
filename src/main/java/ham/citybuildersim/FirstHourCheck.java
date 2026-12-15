@@ -73,10 +73,10 @@ import java.util.Set;
  *      the city at the founding, Run the city later, on a city in its second year and off AAA, whose letter and year the
  *      cards show) starts the clock at the speed it had, the city otherwise untouched. The menu's Tutorial is a row of its
  *      column, never at the top right (TOUR2): on an empty folder's start screen it is first, big, filled and focused, with
- *      no Continue; with an autosave it is third, under Continue and New city; with only a save that cannot be read there
+ *      no Continue; with an autosave it follows Load a city; with only a save that cannot be read there
  *      is no new player's button and no dead Continue (New city first); pressed with no city open it opens the founding
- *      page, and the menu again leaves that; in a city it is under New city, starts the tour there, and the column fits at
- *      1536 x 864 and at 1280 x 720 with Record and Replay (the start screen's column at both sizes is section 1's).
+ *      page, and the menu again leaves that; in a city it is under Settings, starts the tour there, and the column fits at
+ *      1536 x 864 and at 1280 x 720 with the film control and Quit to desktop (the start screen's column at both sizes is section 1's).
  *   7. The first hour's labels say it plainly (the relabels): on a city founded as a player founds one and on a played one
  *      (a second year, in debt, its wealth past five years of revenue), in the window at both sizes, each relabelled label the
  *      city shows is on show and is its constant (the INFLATION tile's first rate, the OUT OF WORK tile's line, the GDP tile's
@@ -1749,7 +1749,7 @@ public class FirstHourCheck {
         b.close();
     }
 
-    /** The main menu's Tutorial, a row of its column (TOUR2): a new player's first button, a row under New city with saves and in a city; it fits, and opens the tour. */
+    /** The main menu's Tutorial, a row of its column (TOUR2): a new player's first button, a row on the globe and in the pause box; it fits, and opens the tour. */
     static void theMenu() throws Exception {
         // A new player (TOUR2): an empty scratch folder, no city open.
         Game cold = game("menu-cold");
@@ -1762,7 +1762,7 @@ public class FirstHourCheck {
                 c.menuFilled(FirstHour.MENU_FIRST) && FirstHour.MENU_FIRST.equals(c.focusedButton()) && FirstHour.MENU_FIRST_UNDER.equals(c.menuUnder(FirstHour.MENU_FIRST))
                         && c.buttonHeight(FirstHour.MENU_FIRST) > c.buttonHeight("New city") + 1 && c.buttonHeight(FirstHour.MENU_FIRST) >= FirstHourBench.menuFaceBig() - .5,
                 "focus " + c.focusedButton() + ", under " + c.menuUnder(FirstHour.MENU_FIRST) + ", heights " + c.buttonHeight(FirstHour.MENU_FIRST) + " / " + c.buttonHeight("New city"));
-        check("...New city's words are \"" + FirstHour.MENU_OWN_UNDER + "\"; no other Tutorial anywhere, Send feedback alone at the top right",
+        check("...New city's words are \"" + FirstHour.MENU_OWN_UNDER + "\"; no other Tutorial anywhere, Send feedback at the foot",
                 FirstHour.MENU_OWN_UNDER.equals(c.menuUnder("New city")) && c.buttonCount(FirstHour.MENU) == 0 && c.hasButton("Send feedback"), String.valueOf(c.menuUnder("New city")));
         // (REV-TOUR2 delta 2, 3) Its founding still offers the tour (section 4), so its words promise nothing of it: they say what comes.
         String ownWords = String.valueOf(c.menuUnder("New city")).toLowerCase();
@@ -1777,19 +1777,31 @@ public class FirstHourCheck {
         quietly(() -> { cold.newGame(Founding.defaults()); cold.saveGame(GameFiles.AUTOSAVE_SLOT); return null; });
         c.menu();
         column = c.menuColumn();
-        check("an autosave in the folder, no city open: Continue, New city, " + FirstHour.MENU + ", Load a city, Continue the filled one with the focus: " + column,
-                column.size() > 4 && column.subList(0, 4).equals(List.of("Continue", "New city", FirstHour.MENU, "Load a city")) && c.menuFilled("Continue") && "Continue".equals(c.focusedButton()),
+        check("an autosave in the folder, no city open: Continue, New city, Load a city, " + FirstHour.MENU + ", Continue the filled one with the focus: " + column,
+                column.size() > 4 && column.subList(0, 4).equals(List.of("Continue", "New city", "Load a city", FirstHour.MENU)) && c.menuFilled("Continue") && "Continue".equals(c.focusedButton()),
                 column + ", focus " + c.focusedButton());
         check("..." + FirstHour.MENU + "'s words are \"" + FirstHour.MENU_NEW_UNDER + "\", New city has none, and there is no new player's button",
                 FirstHour.MENU_NEW_UNDER.equals(c.menuUnder(FirstHour.MENU)) && c.menuUnder("New city") == null && !c.hasButton(FirstHour.MENU_FIRST), c.menuUnder(FirstHour.MENU));
         picture(c, "start-screen-saves", WINDOWS[0]);
+        check("a generated city stays under Load a city and has no Earth pin", c.until(WAIT_MS, () -> c.pinCount() == 0) && c.hasButton("Load a city"));
+        // Same two scratch slots for a real Earth founding. No picture or new saved field needed for its pin.
+        Founding earth = Founding.defaults().onEarth(44.65, -63.6);
+        quietly(() -> { cold.newGame(earth); cold.saveGame(10); cold.saveGame(GameFiles.AUTOSAVE_SLOT); return null; });
+        c.menu();
+        check("one pin for the Earth city in both slots", c.until(WAIT_MS, () -> c.buttonCount(earth.getCityName()) == 1)
+                && c.pinCount() == 1);
+        c.press(earth.getCityName());
+        check("the pin opens Play and the older save without loading a city", c.until(WAIT_MS, () -> c.hasButton("Play"))
+                && c.words().contains("Older saves") && c.screen().equals("showMainMenu") && !c.tourUp());
+        c.press("‹ Back to the globe");
+        check("Back restores the globe", c.hasButton("Continue") && c.until(WAIT_MS, () -> c.pinCount() == 1));
         // A save that cannot be read, and no autosave: a player who has been here, with nothing to continue.
         java.nio.file.Files.delete(cold.getGameFiles().saveFile(GameFiles.AUTOSAVE_SLOT));
-        java.nio.file.Files.writeString(cold.getGameFiles().saveFile(3), "not a city");
+        java.nio.file.Files.writeString(cold.getGameFiles().saveFile(10), "not a city");
         c.menu();
         column = c.menuColumn();
-        check("a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then " + FirstHour.MENU + ": " + column,
-                column.size() > 2 && column.subList(0, 2).equals(List.of("New city", FirstHour.MENU)) && !column.contains("Continue") && !column.contains(FirstHour.MENU_FIRST)
+        check("a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then Load a city and " + FirstHour.MENU + ": " + column,
+                column.size() > 2 && column.subList(0, 3).equals(List.of("New city", "Load a city", FirstHour.MENU)) && !column.contains("Continue") && !column.contains(FirstHour.MENU_FIRST)
                         && c.menuFilled("New city") && "New city".equals(c.focusedButton()), column + ", focus " + c.focusedButton());
         // Pressed with no city open it opens the founding page (section 1 founds through it, into the tour); the menu again leaves that,
         // so the next founding opens the opening policies as ever.
@@ -1809,18 +1821,22 @@ public class FirstHourCheck {
             b.menu();
             column = b.menuColumn();
             int row = column.indexOf(FirstHour.MENU);
-            check(at + ": in a city " + FirstHour.MENU + " is a row of the column, under New city, the word alone, and nowhere else: " + column,
-                    row > 0 && column.get(row - 1).equals("New city") && b.menuUnder(FirstHour.MENU) == null && b.buttonCount(FirstHour.MENU) == 1
-                            && b.hasButton("Send feedback"), column.toString());
+            check(at + ": in a city " + FirstHour.MENU + " is a row of the pause box, under Settings, the word alone, and nowhere else: " + column,
+                    row > 0 && column.get(row - 1).equals("Settings") && b.menuUnder(FirstHour.MENU) == null && b.buttonCount(FirstHour.MENU) == 1
+                            && !b.hasButton("Send feedback") && !b.hasButton("Recordings"), column.toString());
             faults = b.faults();
             check(at + ": the menu with it fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
             {
-                // The city's column, one row longer, at 1280 x 720 with Record and Replay showing.
+                // GLB1-A: the film control takes the place of the two recording rows.
                 quietly(() -> { b.resize(MENU_LEAST[0], MENU_LEAST[1]); return null; });
                 b.until(10_000, () -> b.windowSize()[0] == MENU_LEAST[0] && b.windowSize()[1] == MENU_LEAST[1]);
                 List<String> least = b.menuColumn();
-                check("fixture: at " + (int) MENU_LEAST[0] + " x " + (int) MENU_LEAST[1] + " the city's column has Record and Replay: " + least,
-                        least.stream().anyMatch(w -> w.startsWith("Record this city")) && least.contains("Replay a recording"), least.toString());
+                check("fixture: the pause box, Resume first, Quit to desktop last, and a film icon off the column",
+                        least.equals(List.of("Resume", "Save", "Load", "Settings", FirstHour.MENU, "Main menu", "Quit to desktop"))
+                                && b.film("Record this city", true), least.toString());
+                check("the film starts recording and the stop square gives its size", g.isRecording() && b.film("Stop recording", false));
+                check("the square stops recording and gives the film back", b.film("Stop recording", true)
+                        && !g.isRecording() && b.film("Record this city", false));
                 faults = b.faults();
                 check("...and with the tutorial's row it fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
                 picture(b, "city-menu", MENU_LEAST);
@@ -2648,7 +2664,7 @@ public class FirstHourCheck {
     static void toFounding(FirstHourBench b) throws Exception {
         if (b.tourUp()) quietly(() -> { b.tourPress(b.offerUp() ? FirstHour.SKIP : FirstHour.SKIP_TOUR); return null; });
         b.menu();
-        quietly(() -> { b.press("New city"); return null; });
+        quietly(() -> { b.press("Main menu"); b.press("New city"); return null; });
         b.until(WAIT_MS, () -> LIT.now(b));
     }
 

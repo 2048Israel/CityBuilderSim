@@ -54,7 +54,9 @@ final class MenuGlobe extends Pane {
     private final BiConsumer<MenuGlobe, City> choose;
     private EarthData data;
     private GlobeFrame camera, drawn;
-    private boolean busy, pending, moving, touched;
+    private boolean busy, pending, moving, touched, read;
+
+    int pinCount() { return read ? pins.size() : -1; }
     private double startX, startY, left, fit;
     private Transition flight;
 
@@ -107,6 +109,7 @@ final class MenuGlobe extends Pane {
                 Platform.runLater(() -> {
                     if (getScene() == null) return;
                     data = reader;
+                    read = true;
                     for (City city : cities) pins.add(new Pin(city, pins.isEmpty()));
                     if (!touched && !cities.isEmpty() && camera != null) face(cities.getFirst());
                     request();

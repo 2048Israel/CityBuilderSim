@@ -256,6 +256,7 @@ final class ReplayMode {
     Button recordButton() {
         Game g = ui.game;
         Button b = new Button();
+        b.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         Runnable draw = () -> {
             boolean recording = g.isRecording();
             String tip = recording ? "Stop recording" : "Record this city";

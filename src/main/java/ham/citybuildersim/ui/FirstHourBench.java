@@ -164,6 +164,29 @@ public final class FirstHourBench {
         });
     }
 
+    /** The number of cities, including those on the hidden side, or -1 until the slot read has finished. */
+    public int pinCount() throws Exception {
+        return read(() -> page() instanceof Parent root
+                ? root.getChildrenUnmodifiable().stream().filter(MenuGlobe.class::isInstance)
+                        .mapToInt(n -> ((MenuGlobe) n).pinCount()).findFirst().orElse(-1) : -1);
+    }
+
+    /** The film control has no word on its face. Its tooltip and accessible name both say what pressing it does. */
+    public boolean film(String action, boolean press) throws Exception {
+        return read(() -> {
+            Button[] hit = new Button[1];
+            walk(page(), n -> {
+                if (visible(n) && n instanceof Button b && action.equals(b.getAccessibleText())
+                        && b.getTooltip() != null && action.equals(b.getTooltip().getText())) hit[0] = b;
+            });
+            Button button = hit[0];
+            if (button == null || button.getGraphic() == null || button.isDisabled()) return false;
+            if (action.startsWith("Stop") && (button.getText() == null || !button.getText().endsWith(" MB"))) return false;
+            if (press) button.fire();
+            return true;
+        });
+    }
+
     /** The city's name typed into the founding page's field, as a player types it. */
     public void typeName(String words) throws Exception {
         act(() -> ((TextField) field("nameField")).setText(words));

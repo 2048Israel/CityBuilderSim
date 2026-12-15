@@ -71,21 +71,22 @@ public final class LaunchNoteBench {
     /** The least a short window closes it to (UserInterface.MENU_GAP_LEAST). */
     public static double menuGapLeast() { return UserInterface.MENU_GAP_LEAST; }
 
-    /** Whether the entire version label is in the margin to the left of the menu column. */
-    public boolean versionBesideMenu() throws Exception {
+    /** Whether the entire version label fits at the foot, below the menu column. */
+    public boolean versionBelowMenu() throws Exception {
         return read(() -> {
             Button quit = find("Quit");
             if (quit == null) return false;
             Node column = quit.getParent();
-            double left = column.localToScene(column.getLayoutBounds()).getMinX();
-            boolean[] beside = {false};
+            double foot = column.localToScene(column.getLayoutBounds()).getMaxY();
+            boolean[] below = {false};
             walk(page(), n -> {
                 if (visible(n) && n instanceof Label label && GameVersion.VERSION.equals(label.getText())) {
                     Bounds bounds = n.localToScene(n.getLayoutBounds());
-                    beside[0] = bounds.getMinX() >= 0 && bounds.getMaxX() < left;
+                    below[0] = bounds.getMinX() >= 0 && bounds.getMaxX() <= stage.getScene().getWidth()
+                            && bounds.getMinY() > foot && bounds.getMaxY() <= stage.getScene().getHeight();
                 }
             });
-            return beside[0];
+            return below[0];
         });
     }
 
