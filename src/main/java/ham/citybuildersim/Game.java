@@ -25325,7 +25325,7 @@ public class Game {
             contractsToInfer = false;
             buildingManager.inferContracts(this::ownerOfOrder, this::recoveredOnOldContract);
         }
-        if (!validatingSave) dataSave.beginLoadedSession(prepared.sourceHash(), gameFiles.getDirectory());
+        if (!validatingSave) dataSave.beginLoadedSession(prepared.sourceHash(), gameFiles.getDirectory(), prepared.historyRepairFork());
     }
 
     /**

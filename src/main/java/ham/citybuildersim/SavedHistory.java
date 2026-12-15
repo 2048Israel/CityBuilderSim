@@ -522,8 +522,16 @@ final class SavedHistory {
         for (int s = GameFiles.AUTOSAVE_SLOT; s <= GameFiles.SLOT_COUNT; s++) {
             Path history = files.historyFile(s);
             addGraphPaths(paths, history.toAbsolutePath().getParent(), history.getFileName().toString());
-            Path logical = SavedBackups.logical(files, s, history);
             Path physical = history.toAbsolutePath().resolveSibling(history.getFileName() + ".bak");
+            Path logical;
+            try { logical = SavedBackups.logical(files, s, history); }
+            catch (IOException | RuntimeException damaged) {
+                SaveConversions.rethrowResourceFailure(damaged);
+                // A damaged journal leaves its physical backups potentially only partly installed.
+                paths.remove(physical);
+                paths.remove(history.resolveSibling(history.getFileName() + ".bak"));
+                continue;
+            }
             if (logical == null || !logical.toAbsolutePath().normalize().equals(physical.normalize())) {
                 paths.remove(physical);
                 paths.remove(history.resolveSibling(history.getFileName() + ".bak"));

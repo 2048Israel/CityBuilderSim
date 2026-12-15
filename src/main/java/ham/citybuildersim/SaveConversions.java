@@ -347,7 +347,7 @@ public final class SaveConversions {
         if (selected.sourceProblem() != null) historyProblem = selected.sourceProblem();
         boolean nativeSourceProtection = history != null && selected.futureOwn();
         SavedGenerations.AcceptedHistory pending = from == r.current() && !legacy && winner != null
-                && winner.path.getParent().equals(files.getDirectory().toAbsolutePath().normalize().resolve(".pending-histories"))
+                && winner.path.getParent().equals(PendingHistories.directory(files.getDirectory()))
                 ? new SavedGenerations(files.getDirectory(), true).acceptedPendingHistory(files.saveFile(slot), SavedTimeline.context(data), source.hash()) : null;
         boolean verifiedPendingPair = pending != null && winner != null && pending.path().equals(winner.path)
                 && pending.hash().equals(winner.hash) && winner.metadata.endsAt(data.getMonth())
@@ -480,6 +480,10 @@ public final class SaveConversions {
         SavedHistory.Metadata sourceMetadata() { return sourceMetadata; }
         boolean sourceHistoryAvailable() { return sourceMetadata != null && historyProblem == null; }
         boolean legacyAdopted() { return legacyAdopted; }
+        boolean historyRepairFork() {
+            SavedTimeline.Origin origin = data.getHistoryOrigin();
+            return nativeSourceProtection || origin != null && !origin.materialized();
+        }
         List<SavedHistory.Reference> earlierReferences() { return earlierReferences; }
 
         /** Consume the independent DTO once; both restores copy the same immutable source history. */

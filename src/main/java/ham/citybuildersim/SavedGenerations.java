@@ -21,6 +21,7 @@ import java.util.concurrent.locks.ReentrantLock;
  * WHY: the newest city continues without a fork, while another window's publication makes an older load fork. */
 final class SavedGenerations {
     private static final Gson GSON = new Gson();
+    private static final String UNRESOLVED = "unresolved-legacy-generation";
     private static final ConcurrentHashMap<Path, ReentrantLock> LOCKS = new ConcurrentHashMap<>();
     private final Path authority;
     private final boolean readOnly;
@@ -31,12 +32,13 @@ final class SavedGenerations {
     record Generation(String writer, long ordinal, List<Witness> witnesses) {
         Generation { witnesses = List.copyOf(witnesses); }
         SavedTimeline.Context city() { return witnesses.get(0).city(); }
+        boolean unresolved() { return UNRESOLVED.equals(writer); }
         boolean accepts(SavedTimeline.Loaded loaded) {
-            return loaded != null && !"unresolved-legacy-generation".equals(writer)
+            return loaded != null && !unresolved()
                     && witnesses.contains(new Witness(loaded.city(), loaded.cityHash()));
         }
         boolean same(Generation other) {
-            if (other == null) return false;
+            if (other == null || unresolved() || other.unresolved()) return false;
             if (writer != null && other.writer != null) return writer.equals(other.writer) && ordinal == other.ordinal;
             return witnesses.stream().anyMatch(other.witnesses::contains);
         }
@@ -50,9 +52,17 @@ final class SavedGenerations {
     }
     Path authority() { return authority; }
 
+    static Path savesDirectory(Path authority) {
+        return authority.toAbsolutePath().normalize().resolve(GameFiles.SAVES_FOLDER);
+    }
+
+    private static Generation unresolved(SavedTimeline.Context city) {
+        return new Generation(UNRESOLVED, 0, List.of(new Witness(city, null)));
+    }
+
     /** Only the destination is locked: a read-only Save As source never acquires a write obligation. */
     static GameFiles.Result withLock(Path authority, Path target, java.util.function.Supplier<GameFiles.Result> action) {
-        Path lockFile = authority.toAbsolutePath().normalize().resolve(".timeline-write.lock");
+        Path lockFile = savesDirectory(authority).resolve(".timeline-write.lock");
         ReentrantLock mutex = LOCKS.computeIfAbsent(lockFile, ignored -> new ReentrantLock());
         long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(GameFiles.WRITE_LOCK_WAIT_MILLIS);
         boolean acquired = false, started = false;
@@ -90,32 +100,50 @@ final class SavedGenerations {
 
     private Path file(SavedTimeline.Context city) {
         String key = city.cityId() + "\u0000" + SavedTimeline.effective(city.cityId(), city.timelineId());
-        return authority.resolve(".timeline-heads").resolve(GameFiles.byteHash(key.getBytes(StandardCharsets.UTF_8)) + ".json");
+        return savesDirectory(authority).resolve(".timeline-heads").resolve(GameFiles.byteHash(key.getBytes(StandardCharsets.UTF_8)) + ".json");
     }
 
     /** An interrupted publication resolves only from verified old or new target bytes. Sources are inspected read only. */
-    private Generation recover(SavedTimeline.Context city) throws IOException {
+    private Generation recover(SavedTimeline.Context city) {
         Path file = file(city);
-        if (Files.notExists(file, LinkOption.NOFOLLOW_LINKS)) return null;
-        Head head;
-        try (var in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) { head = GSON.fromJson(in, Head.class); }
-        if (head == null || head.current() == null && head.pending() == null)
-            throw new IOException("The saved timeline head is damaged: " + file);
-        if (head.pending() == null) return head.current();
-        Pending pending = head.pending();
-        Path relative = Path.of(pending.target());
-        Path target = authority.resolve(relative).normalize();
-        if (relative.isAbsolute() || !target.startsWith(authority)) throw new IOException("The saved timeline target is invalid.");
-        String actual = Files.notExists(target, LinkOption.NOFOLLOW_LINKS) ? null : GameFiles.fileHash(target);
-        Generation selected;
-        if (Objects.equals(actual, pending.newHash())) selected = pending.after();
-        else if (Objects.equals(actual, pending.oldHash())) selected = pending.before();
-        else throw new IOException("The interrupted city publication cannot yet be verified: " + target);
-        if (!readOnly) {
-            if (selected == null) Files.delete(file);
-            else store(file, new Head(selected, null));
+        try {
+            if (Files.notExists(file, LinkOption.NOFOLLOW_LINKS)) return null;
+            Head head;
+            try (var in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) { head = GSON.fromJson(in, Head.class); }
+            if (head == null || head.current() == null && head.pending() == null)
+                throw new IOException("The saved timeline head is damaged: " + file);
+            verify(head.current(), city);
+            if (head.pending() == null) return head.current();
+            Pending pending = head.pending();
+            verify(pending.before(), city);
+            verify(pending.after(), city);
+            if (pending.after() == null || pending.newHash() == null)
+                throw new IOException("The interrupted city publication is damaged.");
+            Path relative = Path.of(pending.target());
+            Path target = authority.resolve(relative).normalize();
+            if (relative.isAbsolute() || !target.startsWith(authority)) throw new IOException("The saved timeline target is invalid.");
+            String actual = Files.notExists(target, LinkOption.NOFOLLOW_LINKS) ? null : GameFiles.fileHash(target);
+            Generation selected;
+            if (Objects.equals(actual, pending.newHash())) selected = pending.after();
+            else if (Objects.equals(actual, pending.oldHash())) selected = pending.before();
+            else throw new IOException("The interrupted city publication cannot yet be verified: " + target);
+            if (!readOnly) {
+                if (selected == null) Files.delete(file);
+                else store(file, new Head(selected, null));
+            }
+            return selected;
+        } catch (IOException | RuntimeException damaged) {
+            SaveConversions.rethrowResourceFailure(damaged);
+            // Missing evidence cannot certify a continuation or authorize replacing this head.
+            return unresolved(city);
         }
-        return selected;
+    }
+
+    private static void verify(Generation generation, SavedTimeline.Context city) throws IOException {
+        if (generation != null && (generation.unresolved() || generation.ordinal() < 0 || generation.witnesses().isEmpty()
+                || generation.witnesses().stream().anyMatch(witness -> witness == null || witness.city() == null
+                        || witness.cityHash() == null || !sameTimeline(city, witness.city()))))
+            throw new IOException("The saved timeline generation is damaged.");
     }
 
     /** Bootstrap streams at most the 22 native city files and the recording's latest checkpoint. */
@@ -127,8 +155,13 @@ final class SavedGenerations {
         for (int slot = GameFiles.AUTOSAVE_SLOT; slot <= GameFiles.SLOT_COUNT; slot++) {
             Path nativeFile = files.saveFile(slot);
             addNative(candidates, city, nativeFile);
-            Path backup = SavedBackups.logical(files, slot, nativeFile);
-            if (backup != null) addNative(candidates, city, backup);
+            try {
+                Path backup = SavedBackups.logical(files, slot, nativeFile);
+                if (backup != null) addNative(candidates, city, backup);
+            } catch (IOException | RuntimeException damaged) {
+                SaveConversions.rethrowResourceFailure(damaged);
+                return unresolved(city);
+            }
         }
         Witness latest = latest(recording);
         if (latest != null && sameTimeline(city, latest.city())) candidates.add(latest);
@@ -139,7 +172,7 @@ final class SavedGenerations {
         // Different legacy same-month writes have no ordering proof. Certifying either would join independent edits.
         String token = tips.get(0).city().pairToken();
         boolean ambiguous = tips.stream().anyMatch(next -> !Objects.equals(token, next.city().pairToken()));
-        return new Generation(ambiguous ? "unresolved-legacy-generation" : null, 0, tips);
+        return new Generation(ambiguous ? UNRESOLVED : null, 0, tips);
     }
 
     private static boolean sameTimeline(SavedTimeline.Context first, SavedTimeline.Context second) {
@@ -176,6 +209,7 @@ final class SavedGenerations {
         Witness latest = latest(folder);
         if (latest == null) return;
         Generation prior = recover(latest.city());
+        if (prior != null && prior.unresolved()) return;
         if (prior == null || prior.city().month() < latest.city().month())
             store(file(latest.city()), new Head(new Generation(null, 0, List.of(latest)), null));
     }
@@ -205,6 +239,7 @@ final class SavedGenerations {
         void prepare(Path target, Path tmp, String cityHash) throws IOException {
             Generation prior = recover(city);
             if (prior == null) prior = before;
+            if (prior != null && prior.unresolved()) throw new IOException("The saved timeline generation is unresolved.");
             if (prior != null && writer.equals(prior.writer()) && ordinal < prior.ordinal()) return;
             String newHash = GameFiles.fileHash(tmp);
             Witness witness = new Witness(city, cityHash == null ? newHash : cityHash);

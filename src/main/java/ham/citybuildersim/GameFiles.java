@@ -720,6 +720,7 @@ public final class GameFiles {
 
     void preserveBackupHistory(int slot, Path source, String hash) throws IOException {
         Path history = historyFile(slot);
+        if (retainedConversionOriginal(history, hash) != null) return;
         preserveFileOriginal(source, history.resolveSibling(history.getFileName() + ".unreadable-history." + hash + ".original"), hash);
     }
 

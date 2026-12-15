@@ -43,6 +43,7 @@ final class SavedTimeline {
         private final Object writer = new Object();
         private final String writerId = java.util.UUID.randomUUID().toString();
         private final String recordingId;
+        private final boolean historyRepairFork;
         private volatile Path authority;
         private volatile Path recordingSource;
         private volatile boolean archiveReady;
@@ -50,9 +51,14 @@ final class SavedTimeline {
         private SavedGenerations.Generation resolvedHead;
 
         Session(DataSave city, String cityHash, boolean fromLoad) {
+            this(city, cityHash, fromLoad, false);
+        }
+
+        Session(DataSave city, String cityHash, boolean fromLoad, boolean historyRepairFork) {
             initial = context(city);
             loaded = fromLoad ? new Loaded(initial, cityHash) : null;
             recordingId = city.getRecordingId();
+            this.historyRepairFork = historyRepairFork;
             Origin accepted = city.getHistoryOrigin();
             source = new java.util.concurrent.atomic.AtomicReference<>(new Source(
                     accepted != null && accepted.materialized() ? accepted : null, false));
@@ -95,7 +101,8 @@ final class SavedTimeline {
             resolvedHead = current;
             if (active == null) {
                 source.updateAndGet(prior -> prior.frozen() ? prior : new Source(prior.origin(), true));
-                boolean continuation = loaded == null || current != null && current.accepts(loaded);
+                boolean continuation = !historyRepairFork && (loaded == null
+                        ? current == null || !current.unresolved() : current != null && current.accepts(loaded));
                 branch = continuation ? initial : child(initial, initial.month());
                 Origin accepted = continuation ? sourceOrigin() : null;
                 active = new Projection(branch, accepted, 0, initial, continuation ? current : null,

@@ -22,8 +22,12 @@ final class PendingHistories {
     PendingHistories(Path authority, Path target) {
         this.authority = authority.toAbsolutePath().normalize();
         this.target = target.toAbsolutePath().normalize();
-        folder = this.authority.resolve(".pending-histories");
+        folder = directory(this.authority);
         ledger = folder.resolve(this.target.getFileName() + ".json");
+    }
+
+    static Path directory(Path authority) {
+        return SavedGenerations.savesDirectory(authority).resolve(".pending-histories");
     }
 
     private Ledger read() throws IOException {

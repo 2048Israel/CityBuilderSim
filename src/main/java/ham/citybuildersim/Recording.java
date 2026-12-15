@@ -347,8 +347,7 @@ public final class Recording {
             if (last < 0) return null;
             SavedTimeline.Context latest = latestCheckpoint(last);
             java.util.function.Predicate<SavedTimeline.Context> admitsShown = anchor -> {
-                if (anchor == null || anchor.timelineId() == null || checkpoint.timelineId() == null
-                        || checkpoint.cityId() == null || !checkpoint.cityId().equals(anchor.cityId())) return false;
+                if (anchor == null || checkpoint.cityId() == null || !checkpoint.cityId().equals(anchor.cityId())) return false;
                 if (SavedTimeline.same(anchor.cityId(), anchor.timelineId(), anchor.pairToken(),
                         checkpoint.cityId(), checkpoint.timelineId(), checkpoint.pairToken())) return true;
                 Integer cutoff = anchor.ancestors().get(SavedTimeline.effective(checkpoint.cityId(), checkpoint.timelineId()));
@@ -356,6 +355,7 @@ public final class Recording {
             };
             java.util.Map<Integer, SavedTimeline.Context> tips = new java.util.HashMap<>();
             tips.put(last, latest);
+            tips.put(shownMonth, checkpoint);
             Path current = folder.resolve(HISTORY_FILE).toAbsolutePath().normalize();
             record Candidate(SavedHistory.Reference source, int through) { }
             List<Candidate> readable = new ArrayList<>();

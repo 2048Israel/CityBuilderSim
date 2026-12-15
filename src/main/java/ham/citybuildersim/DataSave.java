@@ -1011,7 +1011,10 @@ public class DataSave implements Cloneable {
     }
     void beginLoadedSession(String cityHash) { writeSession = new SavedTimeline.Session(this, cityHash, true); }
     void beginLoadedSession(String cityHash, java.nio.file.Path authority) {
-        beginLoadedSession(cityHash);
+        beginLoadedSession(cityHash, authority, false);
+    }
+    void beginLoadedSession(String cityHash, java.nio.file.Path authority, boolean historyRepairFork) {
+        writeSession = new SavedTimeline.Session(this, cityHash, true, historyRepairFork);
         writeSession.authority(authority, null);
     }
     void loadedRecordingAuthority(java.nio.file.Path folder) {
