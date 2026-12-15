@@ -445,11 +445,12 @@ public final class MapWaitBench {
         return fx(() -> new PurchaseState(g.getCash(), g.getLandManager().getBlocksPurchased(), (Boolean) get(map(), "receiptShown"), get(map(), "bought"),
                 List.copyOf(((javafx.scene.layout.VBox) get(map(), "buyBox")).getChildren()), ((ham.citybuildersim.LandMap.Picks) get(map(), "picks")).live(g)));
     }
-    /** Enter through the same Scene filter as a real key, including its typing/card routing. */
+    /** Enter through the same Scene filter as a real key, including its typing/card routing: pressed and let go, as a key is (the window's fence holds a second press with no release between, TOUR2). */
     public void enterOffer() throws Exception {
         fx(() -> {
             canvas().requestFocus();
             javafx.event.Event.fireEvent(stage.getScene().getRoot(), new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_PRESSED, "", "", javafx.scene.input.KeyCode.ENTER, false, false, false, false));
+            javafx.event.Event.fireEvent(stage.getScene().getRoot(), new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_RELEASED, "", "", javafx.scene.input.KeyCode.ENTER, false, false, false, false));
             return null;
         });
     }

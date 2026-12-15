@@ -1,4 +1,4 @@
-# FirstGoal.java - 165 lines · 17 methods · 3 constants · model
+# FirstGoal.java - 167 lines · 17 methods · 3 constants · model
 
 `ham/citybuildersim/FirstGoal.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > "Yes, send it"): the header says 609 people, and nothing says whether that is much. The Rankings board already ranks the
 > city among the real world's 62 city regions on every measure (WorldMeasures, world-2025.json); this takes the one rung
 > above the city on people and names it where a new player sees it - the card under the needs sidebar (ui.GoalCard) and
-> the tour's last stop (FirstHour.goalLine(), TOUR1's seam). City regions alone, as the brief has it: a city measured
+> the tour's last card (FirstHour.goalLine(), TOUR1's seam). City regions alone, as the brief has it: a city measured
 > against cities, not against the nations the board also ranks. Not the founded spot's own growth: the game holds no
 > history for a place, only the file's latest figure of each region.
 > 
@@ -20,7 +20,7 @@
 
 **Uses:** [WorldMeasures](WorldMeasures.md) (11), [Game](Game.md) (1)
 
-**Used by (5):** [FirstGoalCheck](FirstGoalCheck.md), [FirstHour](FirstHour.md), [GoalCard](GoalCard.md), [NeedsBarCheck](NeedsBarCheck.md), [NeedsBench](NeedsBench.md)
+**Used by (6):** [FirstGoalCheck](FirstGoalCheck.md), [FirstHour](FirstHour.md), [FirstHourCheck](FirstHourCheck.md), [GoalCard](GoalCard.md), [NeedsBarCheck](NeedsBarCheck.md), [NeedsBench](NeedsBench.md)
 
 ## Sections
 
@@ -46,7 +46,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 25 | 141 | **type** `public final class FirstGoal` | The city's first goal (FG1, Jerus 2026-12-11): the next city region of the Rankings' Real world 2025 board to pass in people, one step up at a time - "next to pass: Hobart at 60,001 people" - and, once the city has pa... |
+| 25 | 143 | **type** `public final class FirstGoal` | The city's first goal (FG1, Jerus 2026-12-11): the next city region of the Rankings' Real world 2025 board to pass in people, one step up at a time - "next to pass: Hobart at 60,001 people" - and, once the city has pa... |
 | 26 | 1 | `private FirstGoal()` |  |
 | 32 | 7 | **type** `public record Rung(WorldMeasures.Place place, WorldMeasures.Figure figure)` | One rung: a city region and its figure for MEASURE as the file has it (its value, year, mark and source). |
 | 34 | 1 | `public String name()` _(in FirstGoal.Rung)_ | The region's name, as the board writes it. |
@@ -61,7 +61,7 @@
 | 90 | 8 | `public static Goal of(WorldMeasures wm, long people)` | The goal for a city of `people` on the file's ladder: the smallest region it has not passed. |
 | 100 | 3 | `public static Goal of(Game g)` | The goal for a live city: its people as the header reads them, on the resources' file. |
 
-### THE WORDS (the card's and the tour's) (lines 104-165)
+### THE WORDS (the card's and the tour's) (lines 104-167)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -70,6 +70,6 @@
 | 123 | 4 | `public static String figure(Goal g)` | The card's figure line: the region's people, or past the top the largest region's name. |
 | 129 | 3 | `public static String yours(Goal g)` | The card's foot: the city's own people, beside the bar. |
 | 134 | 5 | `public static String line(Goal g)` | The goal in a line: "Next to pass: Hobart at 60,001 people." |
-| 141 | 5 | `public static String tourLine(Goal g)` | The tour's last stop's sentence (FirstHour.goalLine()), null past the top: the card under Needs names it from then on. |
-| 148 | 17 | `public static String tip(WorldMeasures wm, Goal g)` | The card's hover: the region, its nation, the figure's year and mark, the city's people and what is left, and the click. |
+| 144 | 4 | `public static String tourLine(Goal g)` | The tour's last card's sentence (FirstHour.goalLine()), null past the top: the card under Needs names it from then on. |
+| 150 | 17 | `public static String tip(WorldMeasures wm, Goal g)` | The card's hover: the region, its nation, the figure's year and mark, the city's people and what is left, and the click. |
 
