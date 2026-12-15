@@ -2,7 +2,7 @@
 
 Generated 2026-12-15 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**325 harness files, 41,471 labelled assertions.** AllChecks runs 325 of them.
+**325 harness files, 41,499 labelled assertions.** AllChecks runs 325 of them.
 
 ## Which harnesses read which class
 
@@ -80,7 +80,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CausesOfDeath](map/CausesOfDeath.md) | AlertsCheck, CausesOfDeathCheck, DialysisCheck, LongPlaytest, MedicineCheck, PanelPagesCheck, ReadPathCheck, SaveFileCheck, SicknessCheck |
 | [CellSpread](map/CellSpread.md) | CardCheck, DebtStatisticsCheck, HealthCheck, HomeMarketCheck, OutsideCheck |
 | [CementConcrete](map/CementConcrete.md) | BuildingDataCheck, CementConcreteCheck, Forms1900Check, IndustryViewCheck, MarketClearCheck, QuarryingCheck |
-| [CentralBank](map/CentralBank.md) | AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BuybackCheck, CallCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CentralBankStatementCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, FloatLinkCheck, ForeignCheck, FundCheck, FundingPageCheck, GapFundingCheck, GoldMiningCheck, GoldStandardCheck, HoldersCheck, IssueCapCheck, LongPlaytest, MoneyDatesCheck, MoneyPagesCheck, PolicyOpenCheck, PolicyPreviewCheck, SaveFileCheck, ScaleCheck, WholesaleFundingCheck |
+| [CentralBank](map/CentralBank.md) | AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BuybackCheck, CallCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CentralBankStatementCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, FloatLinkCheck, ForeignCheck, FundCheck, FundingPageCheck, GapFundingCheck, GoldMiningCheck, GoldStandardCheck, HoldersCheck, IssueCapCheck, LongPlaytest, MoneyDatesCheck, MoneyPagesCheck, MoneyReformCheck, PolicyOpenCheck, PolicyPreviewCheck, SaveFileCheck, ScaleCheck, WholesaleFundingCheck |
 | [CentralBankScreen](map/CentralBankScreen.md) | **none** |
 | [CentralBankStatements](map/CentralBankStatements.md) | CentralBankCostCheck, CentralBankPaceCheck, CentralBankStatementCheck, MoneyPagesCheck |
 | [CentralDials](map/CentralDials.md) | **none** |
@@ -130,7 +130,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [DemoCap](map/DemoCap.md) | DemoCapCheck |
 | [DemoEndScreen](map/DemoEndScreen.md) | **none** |
 | [DemolitionLog](map/DemolitionLog.md) | BuildingStackCheck, CalendarCheck, HouseholdCheck, MortgageCheck |
-| [Denomination](map/Denomination.md) | BorrowScreenCheck, DenominationCheck, MoneyPagesCheck, NewGameCheck, VaultMoneysCheck |
+| [Denomination](map/Denomination.md) | BorrowScreenCheck, DenominationCheck, MoneyPagesCheck, MoneyReformCheck, NewGameCheck, VaultMoneysCheck |
 | [Deposit](map/Deposit.md) | BuildCardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ForestryCheck, GoldMiningCheck, GroundInputCheck, HistoricalRecipeCheck, IndustryViewCheck, LandCheck, LandmassCheck, LicenceFeesCheck, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, OilCheck, PowerDrawCheck, QuarryingCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, SaveFileCheck, SulphideLeachCheck, WellCheck, WorldCheck |
 | [DepositMarks](map/DepositMarks.md) | MapCheck, MapHooksCheck, MapWaitCheck |
 | [Dials](map/Dials.md) | ResearchPreviewCheck |
@@ -328,7 +328,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [MiniMapFrame](map/MiniMapFrame.md) | MapCheck |
 | [Mining](map/Mining.md) | BuildCardCheck, BuildingDataCheck, CopperMiningCheck, DenominationCheck, ForestryCheck, GatewayCheck, GroundInputCheck, HaulageCheck, HomeRailCheck, IndustryViewCheck, InvestCheck, LandCheck, LandClassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, MiningCheck, OilCheck, PlanCheck, PowerDrawCheck, PriceLevelCheck, RailDepotCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, TradeCostCheck, TruckRouteCheck, WellCheck |
 | [Money](map/Money.md) | AlertsCheck, ConstructionPageCheck, DrawnEdgeCheck, FinancesPanelCheck, KeptCheck, LandClassCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, NewUnitCheck, OpeningPoliciesCheck, PanelPagesCheck, PolicyPagesCheck, PolicyPreviewCheck, PriceLevelCheck, RankingsCheck, RunWorksCheck, TradeBandCheck, WorldDataCheck |
-| [MoneyAudit](map/MoneyAudit.md) | AshbourneCheck, AskProceedsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BorrowCheck, BuildersFirstCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DiscoveryCheck, ER1Check, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GroceryCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HouseholdStageCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, InterestAbroadCheck, InvestCheck, IssueCapCheck, LandCheck, LargeExposureCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, MaterialsCheck, MoneyDatesCheck, MoneyReformCheck, MortgageCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, PackageCheck, ParkingCheck, PlantFreightCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RateRuleCheck, RefineryCheck, RoadCheck, SaveFileCheck, ScaleCheck, SectorsViewCheck, ShortSellingCheck, SkipReportCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TreasuryCheck, VaultMoneysCheck, WaterFirstCheck, WaterPowerCheck, WholesaleFundingCheck, WoodProductsCheck |
+| [MoneyAudit](map/MoneyAudit.md) | AshbourneCheck, AskProceedsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BorrowCheck, BuildersFirstCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankCostCheck, CentralBankPaceCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DiscoveryCheck, ER1Check, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FundCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GroceryCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HouseholdStageCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, InterestAbroadCheck, InvestCheck, IssueCapCheck, LandCheck, LargeExposureCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, MaterialsCheck, MoneyDatesCheck, MoneyReformCheck, MortgageCheck, NewGameCheck, OilCheck, OutsideCheck, PackageCheck, ParkingCheck, PlantFreightCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RES5Check, RateRuleCheck, RefineryCheck, RoadCheck, SaveFileCheck, ScaleCheck, SectorsViewCheck, ShortSellingCheck, SkipReportCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TreasuryCheck, VaultMoneysCheck, WaterFirstCheck, WaterPowerCheck, WholesaleFundingCheck, WoodProductsCheck |
 | [MoneyBench](map/MoneyBench.md) | MoneyPagesCheck, MoneyReformCheck, PolicyPagesCheck |
 | [MoneyDraft](map/MoneyDraft.md) | MoneyReformCheck |
 | [MoneyReform](map/MoneyReform.md) | LongPlaytest, MoneyReformCheck |
@@ -1655,7 +1655,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 - **L2246 8. care of every kind is essential, on a deficit (CC1-S)**
   - L2287 a school is essential too: the same deficit does not hold it for payback
 
-## BankCheck.java - 642 labelled assertions
+## BankCheck.java - 643 labelled assertions
 
 > The commercial bank, and the families it discharges.
 > 
@@ -2060,311 +2060,312 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 - **L3436 (17) the desk bids for the bank's own shares only with what it holds over its target**
   - L3447 fixture: a bank a little over its target
   - L3448 fixture: ...which by its own rule buys its shares back
-  - L3452 fixture: its shares have a record neither new nor bad
-  - L3461 its desk bids half a spread under fair value
-  - L3462 ...for what its spare capital pays for at the bid, under the pace
-  - L3468 fixture: the household offers more than the pace, and the pace more than the spare
-  - L3477 a bank a little over its target, offered more than its spare capital, buys back exactly the spare
-  - L3479 ...and ends at its target
-  - L3480 ...not under it
-  - L3481 ...so the household raised what the desk took, and no more - the rest of its need goes on to credit
-  - L3483 ...and the rest of what it offered waits on the book: the desk is not obliged
-  - L3486 a second offer the same month, at its target, finds no bid
-- **L3488 (17) ...and other companies' shares only on the capital it has to spare, at the desk's weight**
-  - L3502 its desk bids for what its spare capital carries at RISK_EQUITY, marked at the price it pays
-  - L3506 fixture: the household offers more than that
-  - L3512 a bank a little over its target buys only what its spare capital carries at the weight
-  - L3515 ...the weight the weighted book already gives the desk, RISK_EQUITY, at the price it paid
-  - L3517 ...and marked, it holds its target
-  - L3518 ...its ratio at or over the target
-  - L3519 ...the household raised what the desk paid
-  - L3520 ...and the rest of its offer waits on the book
-  - L3525 its selling is unchanged: at its target it still asks for what it holds
-  - L3527 ...and bids for no more than rounding
-  - L3536 fixture: a bank under its target, its desk still posting
-  - L3537 ...bids for nothing
-  - L3540 a bank under its target buys none: the household raises nothing from its shares
-  - L3541 ...and the desk holds none
-  - L3554 fixture: twenty households leave with their shares
-  - L3561 fixture: the desk was posting
-  - L3562 the leavers' shares a bank under its target will not bid for stay abroad with them, as with no market
-  - L3564 ...resting on the book, unpaid
-- **L3586 (13) the ladder's four parts are its prime, at every dial**
-  - L3604 the funds-transfer price, running costs, expected loss and capital charge add up to prime, at six dials
-  - L3606 ...and every other rung is the bank's own rate for it
-  - L3607 fixture: at 3% every part is priced
-  - L3609 ...and past the owners' return the capital part is nothing
-  - L3610 the step from the policy rate is the window's penalty on its share and the term premium
-  - L3613 ...and the step to prime is the three costs over it
-- **L3616 (13) the weight table foots to the weighted book, term and desk included**
-  - L3637 the weight table's weighed column foots to the weighted book capacity reads
-  - L3639 fixture: the desk's shares are on it, at RISK_EQUITY
-  - L3640 ...a book halfway through its loans' terms shows the share its term counts for
-  - L3642 ...and every row is its face, term and risk weight multiplied
-  - L3643 ...where face times risk, with no term and no desk, did not foot
-- **L3654 (13) what it gathers is in today's money after a reform**
-  - L3658 three branches gather all the city has banked, whatever their number
-  - L3661 ...and after a hundred-for-one reform, a hundredth of it
-  - L3663 ...which is the city's own savings with it, all of them
-  - L3665 ...and their owners' capital for a branch
-- **L3668 (13) the bank's state in a sentence, with the figure that decides it**
-  - L3671 with no branch: there is no bank
-  - L3678 fixture: the four banks are healthy, rebuilding, under the minimum and failed
-  - L3683 a bank at or over its target is healthy and lending freely, at its ratio and its target
-  - L3687 ...one under its target is rebuilding, at the growth its rule allows
-  - L3690 ...one under the minimum lends only to keep its borrowers going, at its ratio
-  - L3693 ...and a failed one says what it must hold again
-- **L3698 (13) on a played city: the interest by who paid it, last month, the year, and the equity's movement**
-  - L3706 the city's coupons, the businesses', the families' and the discount each on its own line
-  - L3710 ...and together they are its interest
-  - L3962 fixture: the city's first branch is the founding's own: one stood before the first month, and its settlement is that month's
-  - L3964 fixture: the bank paid its owners in the month after its owners put one top of its band in by hand (TAB_CAPITAL_MONTH),
-  - L3967 fixture: retail was lent by hand in month
-  - L3970 fixture: its firms defaulted in the month of a claim past the default point (TAB_LOSS_MONTH), and the bank lost money in it
-  - L3972 fixture: the treasury bought paper back from it, at a gain or a loss
-  - L3973 fixture: the city put capital into it
-  - L3974 its equity's movement left nothing unexplained, every month
-  - L3976 ...nor between two presses, after a buyback and after a rescue
-  - L3978 ...and the page's \"Something moved its equity without telling it\" never shows on the played bank (BI2)
-  - L3979 fixture: the city and the businesses paid it interest
-  - L3980 its interest by who paid it is the whole of its interest, every month
-  - L3981 fixture: last month and the year were read in most months
-  - L3983 last month's column is what that month read, whole
-  - L3984 ...and the last twelve months add up to the last twelve read
-  - L3985 the played bank's weight table foots every month
-- **L3987 (13) the Balance sheet page: it foots this month and a year ago, and a year ago survives a save**
-  - L3990 fixture: a year ago was on file in most of the months played
-  - L3991 fixture: the sheet a year ago, at the end, is one with the city's preferred on it: the year after the rescue was played
-  - L3993 fixture: the bank's books carried the loan set by hand in every month from the one after it, for its term
-  - L3998 its asset lines are what totalAssets() sums
-  - L3999 ...its liability lines what totalLiabilities() sums
-  - L4000 so its lines foot, assets less liabilities less equity, every month
-  - L4001 ...and a year ago, every month one was on file
-  - L4002 a year ago is the sheet as it stood twelve months before, line for line
-  - L4003 the businesses' loans by sector add to their line, and the interim financing to its
-  - L4025 the year of sheets survives a save, whole
-  - L4027 ...so the reloaded page has a year ago
-  - L4028 ...the same equity a year ago
-  - L4030 ...and the same loans to the businesses a year ago
-  - L4032 a save from before 0.7.13 has no year ago - the page reads it as \"\u2014\"
-- **L4035 (13) its equity in parts: paid in, retained and the city's preferred add up to it, to the cent, every month**
-  - L4039 fixture: a branch opened, its capital sold as shares
-  - L4040 fixture: its desk bought its own shares back in month
-  - L4042 fixture: it paid a dividend, the month after its owners put capital in by hand
-  - L4043 fixture: it lost money in a month, the one its firms defaulted on a claim by hand
-  - L4044 a bank founded in this build keeps the split, every month
-  - L4045 paid in, retained and the preferred add up to its equity, to the cent, every month and between two presses
-  - L4047 paid in moved by what its owners and the city put in: offerings, new shares, a resolution, less buybacks
-  - L4049 ...and retained by everything else: what it kept, less dividends, and the rest of the causes
-  - L4051 both survive a save
-  - L4054 ...and still add up to the reloaded bank's equity
-  - L4055 ...and the page's lines read them - with the city's preferred, equity's third part since 0.7.14
-  - L4058 a save from before them keeps neither: the page shows its equity whole, the parts \"\u2014\"
-  - L4061 ...its equity the same total
-  - L4068 ...and a month played does not invent them
-- **L4084 (13) the interest margin is on what earns it interest: its loans, its paper and bonds, and its reserves**
-  - L4087 fixture: the played bank has lent
-  - L4107 fixture: its reserves are at least a hundred times its book, and it still lends
-  - L4114 its earning assets are the eight sheet lines that earn it interest: its reserves, loans, interim financing,
-  - L4118 ...which are its assets less the desk's shares, which earn no interest, and the allowance, which is negative
-  - L4121 the month's margin is its net interest, a year of it, over its earning assets
-  - L4129 a margin on what earns it interest cannot pass the best rate any of it earned that month
-  - L4130 ...where the old reading, over the book alone, passed it - the absurd figure the issue saw
-  - L4140 fixture: a whole year is on file, more months were played than that, and its window holds months before the capital
-  - L4143 the earning assets averaged over the year are the mean of those read at the close of each of its months
-  - L4146 ...and the year's margin is its average net interest, a year of it, over them
-- **L4158 (13) the rescue's guard is the model's**
-  - L4159 fixture: the bank stands and needs nothing
-  - L4160 a bank that needs nothing is not offered a rescue
-  - L4164 fixture: the bank is under water
-  - L4165 ...a treasury holding half of what it needs resolves it all the same
-  - L4166 ...paying the hole and the capital to reopen, the whole of what it is asked
-  - L4167 ...half of it from its cash and the rest for the central bank to advance
-  - L4169 ...and doing it stands the bank back up
-- **L4203 (7) a loan is met by its year's allowance, a weakening borrower by its lifetime loss, a write-off by the allowance first**
-  - L4216 a new loan to a sound borrower is met by its year's expected loss, BASE_LOSS_RATE of it
-  - L4218 ...a stage-1 book
-  - L4219 ...and that is the month's provision
-  - L4237 a borrower past SECTOR_WATCH_LEVERAGE moves to stage 2
-  - L4238 ...and its allowance rises toward its lifetime loss: a loan's term of defaults on the share of its firms past the line
-  - L4240 ...which is more than a year's loss
-  - L4241 ...and the rise is the month's provision, before anything is written off
-  - L4257 fixture: the month's slice is written off, and the sector is not restructured
-  - L4264 a write-off is drawn against the allowance its book held first
-  - L4266 ...and only what that did not cover reaches the month
-  - L4268 ...so the provision is the allowance's move plus the write-off
-  - L4270 ...and the month's hit to equity is less than the write-off, because most was taken already
-  - L4273 ...and a borrower still past the watch line stays in stage 2, its staged loss struck on what it owes now
-  - L4285 a repaid book holds nothing, and its allowance comes back as a release
-  - L4290 over the episode the provisions add up to the write-offs, to the cent
-  - L4291 ...and every month its equity moved by its net income and nothing else
-  - L4294 a performing card book holds a year's sound loss
-  - L4296 half the book late holds its competing cure/charge-off loss
-  - L4298 all the book late holds its competing cure/charge-off loss
-  - L4317 fixture: a family borrowing to eat does pass the watch line
-  - L4318 ...and its book then holds more than a year's loss
-  - L4320 ...which is the rule cell by cell
-- **L4322 (8) a bank that has lived through a bad year chooses more capital than a young one**
-  - L4353 a bank whose worst year was under the conservation buffer targets the minimum and the buffer
-  - L4355 fixture: the scarred bank's worst year was past the conservation buffer
-  - L4357 ...one that has lived through a worse year holds a buffer that would take it and leave the minimum
-  - L4359 ...which is more than the young one holds
-  - L4360 ...its worst year is its year's provisions over its weighted book
-  - L4362 ...and never more than the whole Basel stack, MAX_BUFFER, however bad the year
-  - L4365 ...and a loss on a book smaller than its founding capital carries is read over that capacity
-  - L4371 no bank ever targets less than the minimum and the conservation buffer
-  - L4372 ...and it prices a loan's capital at the target it chose
-- **L4377 (9) under its target it keeps its profit and lends slower, and under its minimum only to keep borrowers going**
-  - L4382 fixture: halfway between its minimum and its target
-  - L4384 it keeps every dollar of a profit
-  - L4385 ...and says so
-  - L4386 ...and a borrower's debt may grow RATIONED_GROWTH a month halfway there
-  - L4398 the limit is RATIONED_GROWTH x x/(1-x) from the minimum to the target
-  - L4399 ...rising smoothly, never falling, as the ratio rises
-  - L4400 ...from nothing at the minimum
-  - L4401 ...to no limit at all at the target
-  - L4412 a sector owing 100,000 may borrow that share of it more this month
-  - L4413 ...a project inside it is funded
-  - L4414 ...and one past it is not
-  - L4415 ...and the investor can say it was the bank's capital
-  - L4420 ...and its short month is lent whole, its fee on top: a working-capital line the rule does not ration
-  - L4424 under its minimum it lends only to keep its borrowers going
-  - L4432 ...no project, however small
-  - L4434 ...but a borrower short of cash is still lent its short month: the line is honoured under the minimum too
-  - L4445 fixture: its loan fell due
-  - L4446 ...and what fell due may be lent again under the minimum
-  - L4451 ...and a borrower past the line still has its defaulted firms written off
-  - L4454 ...and one with nothing left is still restructured whole
-  - L4471 fixture: free, it borrows more than its interest
-  - L4472 a family's debt may grow the month's share and its interest, and no more
-  - L4477 ...and under the minimum net advances, including fees, are no more than its interest
-  - L4482 the restricted book's movement is lending plus fees, less repayment and the net loss
-- **L4487 (10) inside its band it pays a share of its profit, over the top it returns the excess**
-  - L4491 fixture: inside its band, with no reserves at all
-  - L4493 inside its band it pays PAYOUT_IN_BAND of its profit after tax
-  - L4497 ...and pays it though it holds no reserves - out of what it borrows, like any bank
-  - L4499 ...nothing on a loss
-  - L4501 ...and never so much that it would fall under its target
-  - L4505 fixture: far over the top of its band
-  - L4506 over the top it pays its share and a twelfth of the excess
-  - L4515 ...so a year returns all but (11/12)^12 of it, on no profit at all
-  - L4517 ...and it counts what it paid over the year
-  - L4521 under its target, under its minimum, failed or with no bank it pays nothing
-- **L4525 (11) while the bank stands, there is always something it will lend**
-  - L4541 a standing bank at any capital has capacity
-  - L4542 ...lends more than nothing a month whenever it is over its minimum
-  - L4543 ...and at any capital lends a borrower short of cash its interest
-  - L4547 ...where a failed one, in resolution, has none - resolution is as it was
-- **L4605 and the bank pays for the city's paper**
-  - L4635 fixture: the city has a working bank and owes nothing yet
-  - L4664 fixture: the city issued a note and a serial bond, below par
-  - L4666 between the presses the bank has not paid yet
-  - L4667 ...and owes the treasury exactly what it received
-  - L4680 a city saved between the issue and the settle still owes its bank's payment
-  - L4693 fixture: the households held their paper through the settle - the desk bought none
-  - L4727 the bank's cash fell by exactly what the treasury received less what the households
-  - L4730 ...which is the figure the settle reports
-  - L4731 ...and between them the holders paid every dollar the treasury received
-  - L4734 ...its book rose by its own face, less what the city repaid it this month
-  - L4736 ...and its equity by net income and capital, and nothing else - the discount, not the face
-  - L4739 ...and once it has paid it owes nothing for the paper
-  - L4743 MoneyAudit still closes, on the month the bank paid
-  - L4745 the reloaded city's bank paid the same, at its settle
-  - L4747 ...and its households the same
-  - L4748 ...and its businesses
-  - L4749 ...and its world
-  - L4750 ...and its month closes too
-  - L4759 fixture: the note and the serial are on the books
-  - L4761 each piece carries its own discount, which together is face less what it raised
-  - L4772 the bank's interest in the settle month carries one month of its share of the discount by the interest method (BPM1),
-  - L4774 ...which is well short of the whole (the old rule booked all of it)
-  - L4776 the rest sits against its book, unearned, so its equity did not move for the discount
-  - L4779 ...and it is exactly the bank's share less what accreted
-  - L4793 over the note's life its accretion adds up to its face less what it raised
-  - L4795 ...and nothing of it is left unearned once it is repaid
-  - L4796 ...and it is off the books
-- **L4833 (13b) the tab draws each rate in its parts (0.7.33)**
-  - L4845 an insured mortgage's money, running costs and capital add up to its rate, at six dials
-  - L4847 ...its running part is prime's own running costs
-  - L4848 the losses' watch line is past what a sound book loses
-  - L4898 fixture: every sector is priced
-  - L4899 fixture: the sector given a record carries it in its quote
-  - L4901 fixture: the book's concentration prices at least one sector
-  - L4903 prime and a sector's three parts are its rate, to 1e-12 of it, for every sector
-  - L4904 ...on the prime it was priced on, its record and the charge pushed for it
-  - L4905 ...and the three are its spread over prime
-  - L4916 ...and a played month later, still to 1e-12 of it
-  - L4943 a city just loaded quotes every sector with its record, as the city it was saved from
-  - L4945 ...the fixture's record among them, in its rate
-  - L4947 ...and the book's concentration on it, the charge the bank prices it at now
-  - L4948 ...each quote still its parts, to 1e-12 of it
-  - L4965 fixture: no branch stands and the bank's own rule wants its first - the page said \"Yes\"
-  - L4967 fixture: the city could not staff one
-  - L4968 the planner the tab's verdict reads does not build it
-  - L4969 ...and holds on the staffing, the words the verdict prints after \"Not yet\"
-  - L4971 asked twice, the planner answers the same and moves nothing - it is a read
-  - L4988 the rates' flags carry the central bank's and the bank's decisions and nothing else
-  - L4990 ...a month with both one flag holding both
-- **L5053 (13) the integrity cards read the book's size: $6 out on a small bank shows, float dust on a 1e13 book does not, a big book truly out doe...**
-  - L5064 the page's test is MoneyAudit.tolerance() at every size from 1 to 1e15, either sign
-  - L5065 ...a cent at a size where a part in a trillion is under one, and a part in a trillion past it
-  - L5067 ...and a residual or a size that is not a finite number is not adding up, an infinite one not either
-  - L5071 a bank that has kept no split, or no year, has nothing to say of them: both read as adding up
-  - L5076 fixture: the small bank's lines add up and it is small (a sheet under 1e4)
-  - L5083 fixture: its equity's two parts are $6 out
-  - L5084 fixture: the sheet a year ago is $6 out
-  - L5085 fixture: $6 is past the old absolute $5 and past what a book this size allows
-  - L5087 so \"Its two parts do not add up to its equity\" shows
-  - L5088 ...and \"Its lines do not add up\" shows, on the sheet a year ago
-  - L5089 ...while its sheet now, with nothing out, does not light it
-  - L5095 fixture: twice a small book's bound is under the old absolute $5
-  - L5097 twice what the small book allows shows, though the old absolute test let it by
-  - L5099 ...and half of it adds up
-  - L5108 fixture: a book of 1.5e13 whose own sums leave dust past the old $5 (found among 400 fractions)
-  - L5113 fixture: it is a book of 1e13 and more
-  - L5114 fixture: the dust is a few steps of a double and no more (the audit measured 58 at its worst)
-  - L5116 fixture: the old absolute $5 test would have lit the card on it
-  - L5117 its lines add up: float dust on a book this size does not light \"Its lines do not add up\"
-  - L5119 ...nor does the same dust on the sheet a year ago
-  - L5124 fixture: its split is one step of a double at its size out, past the old $5
-  - L5126 ...and \"Its two parts do not add up to its equity\" does not show on it
-  - L5132 fixture: the bound on a book this size is thousands of times the dust, and far under a line left off
-  - L5136 the same book with its equity's parts twice the bound out shows the card
-  - L5137 ...and with its sheet a year ago twice the bound out
-  - L5138 ...while its sheet now, which is nothing out, still adds up
-  - L5141 half the bound adds up, on the sheet a year ago and in the split
-  - L5144 ...and a book out the other way shows as well
-  - L5149 fixture: $1 billion is past the bound and under a part in ten million of this sheet (the flow rule would let it by)
-  - L5154 a book of 5.8e13 out by $1 billion shows both cards: a line left off the page
-  - L5157 ...and counted twice
-- **L5214 (13) the equity-movement alert reads the movement's size: a small one out shows, float dust on a 1e13 one does not, a big one truly out d...**
-  - L5230 the alert's test is MoneyAudit.tolerance() of the movement's scale() at every size from 1e3 to 1e15, either sign
-  - L5231 ...half its bound adds up and twice it does not, at every size, either sign
-  - L5236 fixture: the small movement leaves nothing unexplained and is small (its figures a few thousand)
-  - L5238 fixture: twice a small movement's bound is under the old absolute $5, so the old test let it by
-  - L5241 fixture: the small movement is out by twice its bound
-  - L5242 fixture: that miss is under the old absolute $5
-  - L5243 so \"Something moved its equity without telling it\" shows, though the old test let it by
-  - L5244 ...and the same miss the other way shows
-  - L5245 ...half the bound adds up
-  - L5247 ...and $6 out, past the old $5 as well, shows
-  - L5256 fixture: a movement of 3e13 whose own subtractions leave dust past the old $5 (found among 2,000 fractions)
-  - L5262 fixture: it is a movement of 1e13 and more (its scale, its closing)
-  - L5263 fixture: the dust is a few steps of a double and no more (the audit measured 58 at its worst)
-  - L5265 fixture: the old absolute $5 test would have lit the alert on it
-  - L5266 its causes explain it: float dust on a movement this size does not show \"Something moved its equity without telling it\"
-  - L5267 fixture: the bound on a movement this size is thousands of times the dust, and far under a line left off
-  - L5271 the same movement twice its bound out shows the alert
-  - L5272 ...out the other way as well
-  - L5273 ...and half its bound adds up
-  - L5278 fixture: $1 billion is past the bound and under a part in ten million of this movement (the flow rule would let it by)
-  - L5280 a movement of 4.5e13 out by $1 billion shows: a cause left out of it
-  - L5281 ...and a cause counted twice
-  - L5287 fixture: its residual is infinite, and so is its scale
-  - L5288 an infinite residual shows the alert
-  - L5290 ...a negative infinity too
-  - L5294 fixture: a missing opening leaves a residual that is not a number, which `>` against the old $5 hid
-  - L5296 ...and it shows the alert, \"worth reporting\" being what it says
+  - L3457 ...and one under it by more than OWN_ISSUE_DEAD_BAND issues its shares and buys none back
+  - L3462 fixture: its shares have a record neither new nor bad
+  - L3471 its desk bids half a spread under fair value
+  - L3472 ...for what its spare capital pays for at the bid, under the pace
+  - L3478 fixture: the household offers more than the pace, and the pace more than the spare
+  - L3487 a bank a little over its target, offered more than its spare capital, buys back exactly the spare
+  - L3489 ...and ends at its target
+  - L3490 ...not under it
+  - L3491 ...so the household raised what the desk took, and no more - the rest of its need goes on to credit
+  - L3493 ...and the rest of what it offered waits on the book: the desk is not obliged
+  - L3496 a second offer the same month, at its target, finds no bid
+- **L3498 (17) ...and other companies' shares only on the capital it has to spare, at the desk's weight**
+  - L3512 its desk bids for what its spare capital carries at RISK_EQUITY, marked at the price it pays
+  - L3516 fixture: the household offers more than that
+  - L3522 a bank a little over its target buys only what its spare capital carries at the weight
+  - L3525 ...the weight the weighted book already gives the desk, RISK_EQUITY, at the price it paid
+  - L3527 ...and marked, it holds its target
+  - L3528 ...its ratio at or over the target
+  - L3529 ...the household raised what the desk paid
+  - L3530 ...and the rest of its offer waits on the book
+  - L3535 its selling is unchanged: at its target it still asks for what it holds
+  - L3537 ...and bids for no more than rounding
+  - L3546 fixture: a bank under its target, its desk still posting
+  - L3547 ...bids for nothing
+  - L3550 a bank under its target buys none: the household raises nothing from its shares
+  - L3551 ...and the desk holds none
+  - L3564 fixture: twenty households leave with their shares
+  - L3571 fixture: the desk was posting
+  - L3572 the leavers' shares a bank under its target will not bid for stay abroad with them, as with no market
+  - L3574 ...resting on the book, unpaid
+- **L3596 (13) the ladder's four parts are its prime, at every dial**
+  - L3614 the funds-transfer price, running costs, expected loss and capital charge add up to prime, at six dials
+  - L3616 ...and every other rung is the bank's own rate for it
+  - L3617 fixture: at 3% every part is priced
+  - L3619 ...and past the owners' return the capital part is nothing
+  - L3620 the step from the policy rate is the window's penalty on its share and the term premium
+  - L3623 ...and the step to prime is the three costs over it
+- **L3626 (13) the weight table foots to the weighted book, term and desk included**
+  - L3647 the weight table's weighed column foots to the weighted book capacity reads
+  - L3649 fixture: the desk's shares are on it, at RISK_EQUITY
+  - L3650 ...a book halfway through its loans' terms shows the share its term counts for
+  - L3652 ...and every row is its face, term and risk weight multiplied
+  - L3653 ...where face times risk, with no term and no desk, did not foot
+- **L3664 (13) what it gathers is in today's money after a reform**
+  - L3668 three branches gather all the city has banked, whatever their number
+  - L3671 ...and after a hundred-for-one reform, a hundredth of it
+  - L3673 ...which is the city's own savings with it, all of them
+  - L3675 ...and their owners' capital for a branch
+- **L3678 (13) the bank's state in a sentence, with the figure that decides it**
+  - L3681 with no branch: there is no bank
+  - L3688 fixture: the four banks are healthy, rebuilding, under the minimum and failed
+  - L3693 a bank at or over its target is healthy and lending freely, at its ratio and its target
+  - L3697 ...one under its target is rebuilding, at the growth its rule allows
+  - L3700 ...one under the minimum lends only to keep its borrowers going, at its ratio
+  - L3703 ...and a failed one says what it must hold again
+- **L3708 (13) on a played city: the interest by who paid it, last month, the year, and the equity's movement**
+  - L3716 the city's coupons, the businesses', the families' and the discount each on its own line
+  - L3720 ...and together they are its interest
+  - L3972 fixture: the city's first branch is the founding's own: one stood before the first month, and its settlement is that month's
+  - L3974 fixture: the bank paid its owners in the month after its owners put one top of its band in by hand (TAB_CAPITAL_MONTH),
+  - L3977 fixture: retail was lent by hand in month
+  - L3980 fixture: its firms defaulted in the month of a claim past the default point (TAB_LOSS_MONTH), and the bank lost money in it
+  - L3982 fixture: the treasury bought paper back from it, at a gain or a loss
+  - L3983 fixture: the city put capital into it
+  - L3984 its equity's movement left nothing unexplained, every month
+  - L3986 ...nor between two presses, after a buyback and after a rescue
+  - L3988 ...and the page's \"Something moved its equity without telling it\" never shows on the played bank (BI2)
+  - L3989 fixture: the city and the businesses paid it interest
+  - L3990 its interest by who paid it is the whole of its interest, every month
+  - L3991 fixture: last month and the year were read in most months
+  - L3993 last month's column is what that month read, whole
+  - L3994 ...and the last twelve months add up to the last twelve read
+  - L3995 the played bank's weight table foots every month
+- **L3997 (13) the Balance sheet page: it foots this month and a year ago, and a year ago survives a save**
+  - L4000 fixture: a year ago was on file in most of the months played
+  - L4001 fixture: the sheet a year ago, at the end, is one with the city's preferred on it: the year after the rescue was played
+  - L4003 fixture: the bank's books carried the loan set by hand in every month from the one after it, for its term
+  - L4008 its asset lines are what totalAssets() sums
+  - L4009 ...its liability lines what totalLiabilities() sums
+  - L4010 so its lines foot, assets less liabilities less equity, every month
+  - L4011 ...and a year ago, every month one was on file
+  - L4012 a year ago is the sheet as it stood twelve months before, line for line
+  - L4013 the businesses' loans by sector add to their line, and the interim financing to its
+  - L4035 the year of sheets survives a save, whole
+  - L4037 ...so the reloaded page has a year ago
+  - L4038 ...the same equity a year ago
+  - L4040 ...and the same loans to the businesses a year ago
+  - L4042 a save from before 0.7.13 has no year ago - the page reads it as \"\u2014\"
+- **L4045 (13) its equity in parts: paid in, retained and the city's preferred add up to it, to the cent, every month**
+  - L4049 fixture: a branch opened, its capital sold as shares
+  - L4050 fixture: its desk bought its own shares back in month
+  - L4052 fixture: it paid a dividend, the month after its owners put capital in by hand
+  - L4053 fixture: it lost money in a month, the one its firms defaulted on a claim by hand
+  - L4054 a bank founded in this build keeps the split, every month
+  - L4055 paid in, retained and the preferred add up to its equity, to the cent, every month and between two presses
+  - L4057 paid in moved by what its owners and the city put in: offerings, new shares, a resolution, less buybacks
+  - L4059 ...and retained by everything else: what it kept, less dividends, and the rest of the causes
+  - L4061 both survive a save
+  - L4064 ...and still add up to the reloaded bank's equity
+  - L4065 ...and the page's lines read them - with the city's preferred, equity's third part since 0.7.14
+  - L4068 a save from before them keeps neither: the page shows its equity whole, the parts \"\u2014\"
+  - L4071 ...its equity the same total
+  - L4078 ...and a month played does not invent them
+- **L4094 (13) the interest margin is on what earns it interest: its loans, its paper and bonds, and its reserves**
+  - L4097 fixture: the played bank has lent
+  - L4117 fixture: its reserves are at least a hundred times its book, and it still lends
+  - L4124 its earning assets are the eight sheet lines that earn it interest: its reserves, loans, interim financing,
+  - L4128 ...which are its assets less the desk's shares, which earn no interest, and the allowance, which is negative
+  - L4131 the month's margin is its net interest, a year of it, over its earning assets
+  - L4139 a margin on what earns it interest cannot pass the best rate any of it earned that month
+  - L4140 ...where the old reading, over the book alone, passed it - the absurd figure the issue saw
+  - L4150 fixture: a whole year is on file, more months were played than that, and its window holds months before the capital
+  - L4153 the earning assets averaged over the year are the mean of those read at the close of each of its months
+  - L4156 ...and the year's margin is its average net interest, a year of it, over them
+- **L4168 (13) the rescue's guard is the model's**
+  - L4169 fixture: the bank stands and needs nothing
+  - L4170 a bank that needs nothing is not offered a rescue
+  - L4174 fixture: the bank is under water
+  - L4175 ...a treasury holding half of what it needs resolves it all the same
+  - L4176 ...paying the hole and the capital to reopen, the whole of what it is asked
+  - L4177 ...half of it from its cash and the rest for the central bank to advance
+  - L4179 ...and doing it stands the bank back up
+- **L4213 (7) a loan is met by its year's allowance, a weakening borrower by its lifetime loss, a write-off by the allowance first**
+  - L4226 a new loan to a sound borrower is met by its year's expected loss, BASE_LOSS_RATE of it
+  - L4228 ...a stage-1 book
+  - L4229 ...and that is the month's provision
+  - L4247 a borrower past SECTOR_WATCH_LEVERAGE moves to stage 2
+  - L4248 ...and its allowance rises toward its lifetime loss: a loan's term of defaults on the share of its firms past the line
+  - L4250 ...which is more than a year's loss
+  - L4251 ...and the rise is the month's provision, before anything is written off
+  - L4267 fixture: the month's slice is written off, and the sector is not restructured
+  - L4274 a write-off is drawn against the allowance its book held first
+  - L4276 ...and only what that did not cover reaches the month
+  - L4278 ...so the provision is the allowance's move plus the write-off
+  - L4280 ...and the month's hit to equity is less than the write-off, because most was taken already
+  - L4283 ...and a borrower still past the watch line stays in stage 2, its staged loss struck on what it owes now
+  - L4295 a repaid book holds nothing, and its allowance comes back as a release
+  - L4300 over the episode the provisions add up to the write-offs, to the cent
+  - L4301 ...and every month its equity moved by its net income and nothing else
+  - L4304 a performing card book holds a year's sound loss
+  - L4306 half the book late holds its competing cure/charge-off loss
+  - L4308 all the book late holds its competing cure/charge-off loss
+  - L4327 fixture: a family borrowing to eat does pass the watch line
+  - L4328 ...and its book then holds more than a year's loss
+  - L4330 ...which is the rule cell by cell
+- **L4332 (8) a bank that has lived through a bad year chooses more capital than a young one**
+  - L4363 a bank whose worst year was under the conservation buffer targets the minimum and the buffer
+  - L4365 fixture: the scarred bank's worst year was past the conservation buffer
+  - L4367 ...one that has lived through a worse year holds a buffer that would take it and leave the minimum
+  - L4369 ...which is more than the young one holds
+  - L4370 ...its worst year is its year's provisions over its weighted book
+  - L4372 ...and never more than the whole Basel stack, MAX_BUFFER, however bad the year
+  - L4375 ...and a loss on a book smaller than its founding capital carries is read over that capacity
+  - L4381 no bank ever targets less than the minimum and the conservation buffer
+  - L4382 ...and it prices a loan's capital at the target it chose
+- **L4387 (9) under its target it keeps its profit and lends slower, and under its minimum only to keep borrowers going**
+  - L4392 fixture: halfway between its minimum and its target
+  - L4394 it keeps every dollar of a profit
+  - L4395 ...and says so
+  - L4396 ...and a borrower's debt may grow RATIONED_GROWTH a month halfway there
+  - L4408 the limit is RATIONED_GROWTH x x/(1-x) from the minimum to the target
+  - L4409 ...rising smoothly, never falling, as the ratio rises
+  - L4410 ...from nothing at the minimum
+  - L4411 ...to no limit at all at the target
+  - L4422 a sector owing 100,000 may borrow that share of it more this month
+  - L4423 ...a project inside it is funded
+  - L4424 ...and one past it is not
+  - L4425 ...and the investor can say it was the bank's capital
+  - L4430 ...and its short month is lent whole, its fee on top: a working-capital line the rule does not ration
+  - L4434 under its minimum it lends only to keep its borrowers going
+  - L4442 ...no project, however small
+  - L4444 ...but a borrower short of cash is still lent its short month: the line is honoured under the minimum too
+  - L4455 fixture: its loan fell due
+  - L4456 ...and what fell due may be lent again under the minimum
+  - L4461 ...and a borrower past the line still has its defaulted firms written off
+  - L4464 ...and one with nothing left is still restructured whole
+  - L4481 fixture: free, it borrows more than its interest
+  - L4482 a family's debt may grow the month's share and its interest, and no more
+  - L4487 ...and under the minimum net advances, including fees, are no more than its interest
+  - L4492 the restricted book's movement is lending plus fees, less repayment and the net loss
+- **L4497 (10) inside its band it pays a share of its profit, over the top it returns the excess**
+  - L4501 fixture: inside its band, with no reserves at all
+  - L4503 inside its band it pays PAYOUT_IN_BAND of its profit after tax
+  - L4507 ...and pays it though it holds no reserves - out of what it borrows, like any bank
+  - L4509 ...nothing on a loss
+  - L4511 ...and never so much that it would fall under its target
+  - L4515 fixture: far over the top of its band
+  - L4516 over the top it pays its share and a twelfth of the excess
+  - L4525 ...so a year returns all but (11/12)^12 of it, on no profit at all
+  - L4527 ...and it counts what it paid over the year
+  - L4531 under its target, under its minimum, failed or with no bank it pays nothing
+- **L4535 (11) while the bank stands, there is always something it will lend**
+  - L4551 a standing bank at any capital has capacity
+  - L4552 ...lends more than nothing a month whenever it is over its minimum
+  - L4553 ...and at any capital lends a borrower short of cash its interest
+  - L4557 ...where a failed one, in resolution, has none - resolution is as it was
+- **L4615 and the bank pays for the city's paper**
+  - L4645 fixture: the city has a working bank and owes nothing yet
+  - L4674 fixture: the city issued a note and a serial bond, below par
+  - L4676 between the presses the bank has not paid yet
+  - L4677 ...and owes the treasury exactly what it received
+  - L4690 a city saved between the issue and the settle still owes its bank's payment
+  - L4703 fixture: the households held their paper through the settle - the desk bought none
+  - L4737 the bank's cash fell by exactly what the treasury received less what the households
+  - L4740 ...which is the figure the settle reports
+  - L4741 ...and between them the holders paid every dollar the treasury received
+  - L4744 ...its book rose by its own face, less what the city repaid it this month
+  - L4746 ...and its equity by net income and capital, and nothing else - the discount, not the face
+  - L4749 ...and once it has paid it owes nothing for the paper
+  - L4753 MoneyAudit still closes, on the month the bank paid
+  - L4755 the reloaded city's bank paid the same, at its settle
+  - L4757 ...and its households the same
+  - L4758 ...and its businesses
+  - L4759 ...and its world
+  - L4760 ...and its month closes too
+  - L4769 fixture: the note and the serial are on the books
+  - L4771 each piece carries its own discount, which together is face less what it raised
+  - L4782 the bank's interest in the settle month carries one month of its share of the discount by the interest method (BPM1),
+  - L4784 ...which is well short of the whole (the old rule booked all of it)
+  - L4786 the rest sits against its book, unearned, so its equity did not move for the discount
+  - L4789 ...and it is exactly the bank's share less what accreted
+  - L4803 over the note's life its accretion adds up to its face less what it raised
+  - L4805 ...and nothing of it is left unearned once it is repaid
+  - L4806 ...and it is off the books
+- **L4843 (13b) the tab draws each rate in its parts (0.7.33)**
+  - L4855 an insured mortgage's money, running costs and capital add up to its rate, at six dials
+  - L4857 ...its running part is prime's own running costs
+  - L4858 the losses' watch line is past what a sound book loses
+  - L4908 fixture: every sector is priced
+  - L4909 fixture: the sector given a record carries it in its quote
+  - L4911 fixture: the book's concentration prices at least one sector
+  - L4913 prime and a sector's three parts are its rate, to 1e-12 of it, for every sector
+  - L4914 ...on the prime it was priced on, its record and the charge pushed for it
+  - L4915 ...and the three are its spread over prime
+  - L4926 ...and a played month later, still to 1e-12 of it
+  - L4953 a city just loaded quotes every sector with its record, as the city it was saved from
+  - L4955 ...the fixture's record among them, in its rate
+  - L4957 ...and the book's concentration on it, the charge the bank prices it at now
+  - L4958 ...each quote still its parts, to 1e-12 of it
+  - L4975 fixture: no branch stands and the bank's own rule wants its first - the page said \"Yes\"
+  - L4977 fixture: the city could not staff one
+  - L4978 the planner the tab's verdict reads does not build it
+  - L4979 ...and holds on the staffing, the words the verdict prints after \"Not yet\"
+  - L4981 asked twice, the planner answers the same and moves nothing - it is a read
+  - L4998 the rates' flags carry the central bank's and the bank's decisions and nothing else
+  - L5000 ...a month with both one flag holding both
+- **L5063 (13) the integrity cards read the book's size: $6 out on a small bank shows, float dust on a 1e13 book does not, a big book truly out doe...**
+  - L5074 the page's test is MoneyAudit.tolerance() at every size from 1 to 1e15, either sign
+  - L5075 ...a cent at a size where a part in a trillion is under one, and a part in a trillion past it
+  - L5077 ...and a residual or a size that is not a finite number is not adding up, an infinite one not either
+  - L5081 a bank that has kept no split, or no year, has nothing to say of them: both read as adding up
+  - L5086 fixture: the small bank's lines add up and it is small (a sheet under 1e4)
+  - L5093 fixture: its equity's two parts are $6 out
+  - L5094 fixture: the sheet a year ago is $6 out
+  - L5095 fixture: $6 is past the old absolute $5 and past what a book this size allows
+  - L5097 so \"Its two parts do not add up to its equity\" shows
+  - L5098 ...and \"Its lines do not add up\" shows, on the sheet a year ago
+  - L5099 ...while its sheet now, with nothing out, does not light it
+  - L5105 fixture: twice a small book's bound is under the old absolute $5
+  - L5107 twice what the small book allows shows, though the old absolute test let it by
+  - L5109 ...and half of it adds up
+  - L5118 fixture: a book of 1.5e13 whose own sums leave dust past the old $5 (found among 400 fractions)
+  - L5123 fixture: it is a book of 1e13 and more
+  - L5124 fixture: the dust is a few steps of a double and no more (the audit measured 58 at its worst)
+  - L5126 fixture: the old absolute $5 test would have lit the card on it
+  - L5127 its lines add up: float dust on a book this size does not light \"Its lines do not add up\"
+  - L5129 ...nor does the same dust on the sheet a year ago
+  - L5134 fixture: its split is one step of a double at its size out, past the old $5
+  - L5136 ...and \"Its two parts do not add up to its equity\" does not show on it
+  - L5142 fixture: the bound on a book this size is thousands of times the dust, and far under a line left off
+  - L5146 the same book with its equity's parts twice the bound out shows the card
+  - L5147 ...and with its sheet a year ago twice the bound out
+  - L5148 ...while its sheet now, which is nothing out, still adds up
+  - L5151 half the bound adds up, on the sheet a year ago and in the split
+  - L5154 ...and a book out the other way shows as well
+  - L5159 fixture: $1 billion is past the bound and under a part in ten million of this sheet (the flow rule would let it by)
+  - L5164 a book of 5.8e13 out by $1 billion shows both cards: a line left off the page
+  - L5167 ...and counted twice
+- **L5224 (13) the equity-movement alert reads the movement's size: a small one out shows, float dust on a 1e13 one does not, a big one truly out d...**
+  - L5240 the alert's test is MoneyAudit.tolerance() of the movement's scale() at every size from 1e3 to 1e15, either sign
+  - L5241 ...half its bound adds up and twice it does not, at every size, either sign
+  - L5246 fixture: the small movement leaves nothing unexplained and is small (its figures a few thousand)
+  - L5248 fixture: twice a small movement's bound is under the old absolute $5, so the old test let it by
+  - L5251 fixture: the small movement is out by twice its bound
+  - L5252 fixture: that miss is under the old absolute $5
+  - L5253 so \"Something moved its equity without telling it\" shows, though the old test let it by
+  - L5254 ...and the same miss the other way shows
+  - L5255 ...half the bound adds up
+  - L5257 ...and $6 out, past the old $5 as well, shows
+  - L5266 fixture: a movement of 3e13 whose own subtractions leave dust past the old $5 (found among 2,000 fractions)
+  - L5272 fixture: it is a movement of 1e13 and more (its scale, its closing)
+  - L5273 fixture: the dust is a few steps of a double and no more (the audit measured 58 at its worst)
+  - L5275 fixture: the old absolute $5 test would have lit the alert on it
+  - L5276 its causes explain it: float dust on a movement this size does not show \"Something moved its equity without telling it\"
+  - L5277 fixture: the bound on a movement this size is thousands of times the dust, and far under a line left off
+  - L5281 the same movement twice its bound out shows the alert
+  - L5282 ...out the other way as well
+  - L5283 ...and half its bound adds up
+  - L5288 fixture: $1 billion is past the bound and under a part in ten million of this movement (the flow rule would let it by)
+  - L5290 a movement of 4.5e13 out by $1 billion shows: a cause left out of it
+  - L5291 ...and a cause counted twice
+  - L5297 fixture: its residual is infinite, and so is its scale
+  - L5298 an infinite residual shows the alert
+  - L5300 ...a negative infinity too
+  - L5304 fixture: a missing opening leaves a residual that is not a number, which `>` against the old $5 hid
+  - L5306 ...and it shows the alert, \"worth reporting\" being what it says
 
 ## BankFailureCheck.java - 90 labelled assertions
 
@@ -2874,7 +2875,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L803 ...and the shops stock today's basket, to the bit
   - L805 fixture: the same city's first month had a year, and its shelf then was not today's
 
-## BondCheck.java - 261 labelled assertions
+## BondCheck.java - 265 labelled assertions
 
 > Corporate bonds (0.7.12): the bond, how it is sold, when a sector takes it
 > over the bank, who loses what in a default, what the bank charges for
@@ -2891,284 +2892,289 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 > ...
 
   - L220 fixture: the played city issued a corporate bond
-  - L239 every month this harness played closed the audit (
-- **L247 1. the bond's arithmetic: par at its own coupon, and a price that falls as the yield rises**
-  - L254 priced at its own coupon a bond is worth exactly its face, whatever is left of it
-  - L257 a point more on the yield and it is worth less
-  - L258 ...a point less and it is worth more
-  - L266 ...and it falls all the way, the yield from 0% to 30%
-  - L268 the coupons and the face, each discounted a month at a time
-  - L270 the yield a price implies is the one that gives it
-  - L272 with nothing left it is worth its face
-  - L274 a month's coupon is a twelfth of the coupon on the face
-  - L278 written down to a quarter, three quarters of it is gone
-  - L279 ...off every holder by the same share, the bank's cost with its face
-  - L281 ...so the holders still add up to the face
-- **L287 2. bookbuilding: the coupon is the lowest yield that fills the issue, and the rest is a bank loan**
-  - L314 fixture: at the bank's own price the book takes a bond of it
-  - L316 the bids at its coupon fill it
-  - L317 ...and a hundredth of a point under it they do not: its coupon is the lowest yield that does
-  - L319 ...no dearer than the loan, its costs spread over its ten years
-  - L321 fixture: the bank would take it only at its loan-equivalent yield, over the loan's price
-  - L323 fixture: so the book does not take all of it at a price no dearer than the loan
-  - L325 the partial issue reaches its size fixed point within ISSUE_ROUNDING
-  - L327 ...and the rest is a bank loan
-  - L328 ...the two raising it all
-  - L329 ...at the leverage the whole deal leaves, which every bid read
-  - L345 fixture: the separate bank opens with its shareholders' cash
-  - L346 fixture: its opening equity is that capital
-  - L347 fixture: its deposits are the household cell's savings asset
-  - L352 fixture: the native bank has cash and room to cover the whole issue at the book's ceiling
-  - L354 fixture: the whole issue has a finite book-clearing yield
-  - L358 at a loan rate under every bid the book fills nothing: all of it is a bank loan
-  - L360 ...and the plan says what the book would have cleared the whole at
-  - L364 where the bank would lend nothing, no bond either: \"within the bank's limit\"
-  - L366 ...and where it would lend a quarter, the bond and the loan raise no more than that quarter
-- **L373 3. the choice: a small amount goes to the bank, a large one to a bond, and where they cross**
-  - L391 borrowing $10k it takes the bank: the fixed cost of an issue would be more than a tenth of it
-  - L393 borrowing $20M it takes a bond
-  - L402 ...and nothing smaller than that took a bond
-  - L406 the crossover is the face at which the coupon and its costs cost what the loan does
-  - L409 ...fixed / (TERM_YEARS x (loan all-in - coupon - spread / TERM_YEARS)), from nothing else
-  - L412 ...half that size and the bond would be dearer than the bank
-  - L413 ...twice it, cheaper
-  - L414 a bank loan's all-in is its rate and its fee over its term
-- **L421 7a. a sector short of cash borrows in the month: the shortfall desk asks the book, and the world's purchase crosses the border**
-  - L436 fixture: short of $5M,
-  - L443 its holders add up to its face
-  - L444 the issuer was handed its face less its costs
-  - L445 ...which the bank, its underwriter, was paid
-  - L447 fixture: the world bought part of it
-  - L448 the world's purchase is on the month's audit as money arriving from abroad
-  - L449 ...in the financial account
-  - L450 ...which is what the currency read for the month
-  - L451 ...and the month closes
-- **L480 1b. the coupons: a twelfth of each coupon on what each holder had at the month's top, every class**
-  - L492 the issuer's month's interest is its loans' and its bonds' coupons
-  - L495 the households were paid theirs
-  - L496 ...the bank its
-  - L497 ...which it took as interest
-  - L498 ...the companies theirs
-  - L499 ...and the world its, abroad
-  - L500 fixture: every class held some of the city's bonds at the month's top
-  - L501 the world's coupons leave on the audit, as income paid abroad
-  - L502 ...in the income account the currency reads
-  - L503 the households' coupons are on it too
-- **L509 4. the order book in play: no book crossed after the step, the sellers who waited counted, the audit closed**
-  - L532 fixture: participants posted orders on the books
-  - L533 after every step every book is uncrossed: what could meet already traded
-  - L534 ...and no sector bids for its own bonds
-  - L535 the sellers who waited are counted, and are no more than the sellers
-  - L536 the market's life volume is the sum of its books'
-- **L542 7. each participant by its own rule**
-  - L567 households bid nothing where a bond's expected return is no more than the deposit rate
-  - L569 ...a point over it, the paper's rule: HOUSEHOLD_PAPER_APPETITE a unit of spread of the issue
-  - L572 ...and never more than MAX_HOUSEHOLD_PAPER_SHARE of it
-  - L576 fixture: the bank is over its capital target, so it buys
-  - L581 its yield is an equal loan's four parts at the bond's term, the concentration charge, the loss at (1 - BOND_RECOVERY) and the record
-  - L586 under it the bank bids nothing
-  - L587 ...at it, the issue up to what its spare capital carries
-  - L593 its bonds are in its weighted book at a loan's weight, for the months they have left
-  - L599 the world bids a month of closing the gap to hot money's target: ARRIVAL_SPEED of it
-- **L614 7c. a company with idle cash bids for other sectors' bonds, never its own, and only while it owes nothing**
-  - L633 fixture:
-  - L635 fixture:
-  - L646 ...a point over the world's rate, a positive bid
-  - L647 ...and for its own bond nothing, at any yield
-  - L652 ...and no company that owes anything bids at all
-  - L669 fixture: a bank between its minimum and its target
-  - L672 under its target the bank bids for no bond at any yield
-  - L679 ...and asks to sell what takes it back there, at a loan's weight on its target - or all it holds
-  - L688 while hot money is running the world bids for nothing, at any yield
-  - L712 fixture: a household cell holds a claim on the bonds
-  - L729 fixture: bids rest on the books of the bonds it has a claim on, after the market's step
-  - L735 a household whose credit is cheaper than every bid's yield sells nothing
-  - L741 ...its asks wait on the books, over the bids
-  - L748 a household whose credit costs more than the bids' yield sells into them
-  - L749 ...raising what it was short, and banking what the higher bids paid past it
-  - L750 ...the rest in its savings
-  - L769 ...each at a price a bid was resting at, not its own ask
-  - L884 fixture: the played city has a sector over the shortfall ceiling
-  - L888 fixture: the month the bank books the claims closes
-  - L921 fixture: the played city has a healthy loss-making shortfall borrower
-  - L935 fixture:
-  - L937 fixture:
-  - L940 fixture:
-  - L943 fixture: the bank is between its minimum and its target, and rations growth
-  - L945 fixture:
-  - L954 fixture: the month ran on the bank's capital rule, rationing
-  - L956 a rationing bank covers a healthy sector's short month: a working-capital line
-  - L958 ...past what the capital rule would have let its debt grow
-  - L959 ...and refuses it a building its room does not cover: growth
-  - L961 a short sector sells what it holds first: its bonds, into the bids resting
-  - L963 ...then asks the lender, who will not lend past the line
-  - L965 ...and what it still could not pay defaults that month
-  - L966 ...its loans losing (1 - LOAN_RECOVERY) of what of them defaulted
-  - L968 ...its bonds (1 - BOND_RECOVERY) of theirs
-  - L970 fixture: after the write-down the lender reads it under the line, and lends
-  - L971 ...the unpaid rest lent as an interim loan, ranked first, its fee on top
-  - L973 ...its till ends the month at or above nothing
-  - L974 a sector over the ceiling is refused all but its interest reserve, and defaults on its own credit
-  - L976 ...lent the unpaid rest in the interim: the ceiling is not the interim lender's
-  - L978 nothing is forgiven on either: the audit's OverdraftForgiven is the backstop's alone
-  - L980 ...and it is the month's forgiven overdraft, as the backstop's always was
-  - L982 ...and the month closes
-  - L1026 fixture: the city's second branch has opened and closed, and one stands
-  - L1043 fixture: the shops owe under the shortfall desk's ceiling
-  - L1045 the month closes
-  - L1049 fixture: it ordered stock, and could pay for all of it
-  - L1051 a sector under its ceiling buys as before: every order placed whole
-  - L1053 ...and filled whole
-  - L1059 fixture: the month the bank books the claim closes
-  - L1083 fixture: the shops owe past the shortfall desk's ceiling and under the line on their quarter
-  - L1086 the month closes
-  - L1092 fixture: it could pay for some of its order and not all of it
-  - L1093 a sector over its ceiling and short buys only what its cash and the credit it can get cover
-  - L1095 ...and does not order the rest
-  - L1112 ...so it does not default on the stock it did not buy
-  - L1113 the month closes
-  - L1125 fixture: under the line on its quarter, still
-  - L1126 the month closes
-  - L1140 a sector whose unavoidable bills outrun its cash and its lender's credit can pay for no stock
-  - L1143 ...and buys only that, all of it on their credit
-  - L1154 the same sector still defaults on a bill it cannot avoid: principal that fell due
-  - L1185 ...on no more than the principal and what it owed its suppliers for stock it has sold:
-  - L1190 the month closes
-- **L1217 5. recoveries by instrument: a slice takes a loan's loss off the loans and a bond's off the bonds**
-  - L1234 fixture: $900k of loans and $600k of bonds, 1.5 times its assets
-  - L1241 the loans lose h x (1 - LOAN_RECOVERY) of theirs
-  - L1243 ...the bonds h x (1 - BOND_RECOVERY) of theirs
-  - L1245 ...so the loans recover LOAN_RECOVERY of what defaulted
-  - L1247 ...and the bonds BOND_RECOVERY
-  - L1248 what defaulted is on the lender's record by class
-  - L1267 at
-  - L1269 ...and the bonds h x (1 - BOND_RECOVERY)
-  - L1275 both inside the sources' ranges
-  - L1295 the backstop on a sector with nothing left writes its loans off whole
-  - L1296 ...and its bonds
-  - L1297 ...leaving it owing nothing on either
-- **L1301 5b. a slice in play: the bondholders' loss reaches every class, and the world's crosses the border**
-  - L1313 fixture:
-  - L1316 the loans lost (1 - LOAN_RECOVERY) of what of them defaulted
-  - L1318 ...and the bonds (1 - BOND_RECOVERY) of theirs
-  - L1322 ...the loans recovering more than the bonds
-  - L1328 the bondholders lost it between them: households, the bank, the companies and the world
-  - L1330 fixture: every class held some of what defaulted
-  - L1332 the world's loss is declared across the border, a valuation with no cash in it
-  - L1333 ...on the valuation line the foreign position reads
-  - L1334 ...and the month closes
-  - L1337 a bondholder's expected loss is the default rate times (1 - BOND_RECOVERY)
-  - L1349 fixture: the bank read the sector at its provision
-  - L1350 ...what it owes the bank as it stands at the month's end
-  - L1351 ...the bank's allowance on the sector its loans at (1 - LOAN_RECOVERY) and its bonds at (1 - BOND_RECOVERY)
-  - L1355 ...and a loan's own risk in its price the curve at (1 - LOAN_RECOVERY)
-  - L1367 written down by a tenth, every holder of the bond loses a tenth: households, the bank at its cost, the world, the companies
-  - L1372 ...the households' claims falling by exactly their loss
-  - L1373 ...the world's on the border's line
-  - L1374 ...and it was a tenth of the sector's bonds
-- **L1381 6. concentration: Basel's capital, a charge that rises with a sector's share and falls as the book spreads**
-  - L1390 the IRB capital gives Basel's own table of corporate risk weights, to its two decimals
-  - L1391 the correlation at the soundest firms is 24%
-  - L1392 ...and a book in one industry R x SECTOR_CORRELATION_MULTIPLIER
-  - L1411 a dollar lent to an industry carries more capital the more of the book it already is
-  - L1412 ...and a small one's carries less than none: it diversifies the book
-  - L1426 ...and falls as the book spreads over more industries, its Herfindahl index with it
-  - L1434 by the Euler rule the sectors' shares add back up to the book's add-on
-  - L1435 ...which is weight on the book at the minimum ratio
-  - L1448 fixture: the played bank's book has a largest industry
-  - L1450 a loan's capital per dollar is the target on its weight plus the sector's add-on, carried at the target
-  - L1453 ...and its charge is that capital at the owners' return over the money - the one formula
-  - L1461 pushed to the lender, it is the part of the sector's rate over prime, its own risk and its record
-  - L1469 the add-on is in the bank's requirement: its own row of the weight table
-  - L1470 ...and the table still foots to the weighted book the requirement reads (BankCheck 13)
-  - L1471 ...its minimum the ratio on all of it
-- **L1488 8. save and load: the bonds, who holds them and the resting orders; and a save from before them**
-  - L1500 it loads
-  - L1502 fixture: the city has bonds outstanding and orders resting
-  - L1503 the same bonds come back
-  - L1507 fixture: an interim loan is outstanding (5c)
-  - L1508 the interim loans come back, by their own type: what a sector owes on them
-  - L1510 ...as many of them, ranked first, over every sector
-  - L1512 ...with the same orders resting on their books, in the same order
-  - L1513 ...the households' bonds on them
-  - L1522 fixture:
-  - L1523 ...and each comes back by the cell's name, bond by bond, to the bit
-  - L1528 ...kept in the save under the cells' names
-  - L1529 ...their value a unit of face
-  - L1530 ...the bank's bonds on its book
-  - L1531 ...and its concentration add-on
-  - L1532 ...the lender's bond write-offs on the record
-  - L1535 ...and last month's book for the screens
-  - L1545 a month on, both the city and its reload play and close
-  - L1559 a round-1 save, its households' bonds one pool, loads
-  - L1578 ...each cell holding the share of every bond its claim was of the pool, its total its claim
-  - L1579 ...every bond's households' face the pool it was, and the cells' sum
-  - L1582 ...and it plays, the audit closing
-  - L1593 fixture: the save's cells are today's width
-  - L1604 a save from before the bonds loads
-  - L1605 ...with no bonds, no books and nobody holding any
-  - L1607 ...the households' paper where it was
-  - L1610 ...and it plays, the audit closing every month
-- **L1708 9a. equal bond bids keep arrival priority at the price tick**
-  - L1718 both bids rest at one tick, in their arrival order
-  - L1721 the first arrival bought the face
-  - L1722 the second bid still waits
-  - L1724 a positive bid below half a tick is refused before settlement
-- **L1730 9. each household type trades: a rich cell bids, a cell over its money asks, and they meet**
-  - L1732 fixture: the bond's households' face is the cells' own, summed
-  - L1741 the rich cell bid and the cell over its money asked, and they traded with each other
-  - L1743 ...the face the one gave up is the face the other took
-  - L1744 ...the cash the one paid is the cash the other was paid, the transfer counted
-  - L1746 ...and the same the other way up
-  - L1747 ...so the bond's households' face did not move
-  - L1748 ...and is still the cells' own, summed
-  - L1749 no pool line saw it: nothing bought from or sold to the pools
-  - L1759 fixture: the rich cell's bid rests after the step, and nothing traded
-  - L1764 a cell short of money sells into it, raising what it was short
-  - L1765 ...cell to cell, the rich cell taking the face
-  - L1767 ...the face the one gave up the other took
-  - L1768 ...and no pool line
-  - L2000 a warmed second city restores into the same cells
-  - L2003 the restored cells and bond faces still use the same exact names
-  - L2010 a detached market refuses a formerly funded cell's exact name
-  - L2014 only a complete exact name can fill or rest:
-  - L2019 after reattachment the previously funded name reads the new cell's empty cash
-  - L2025 funding the new cell fills the resting ask into that cell's live cash and face
-  - L2038 a resting ask is trimmed to the new cell's live face and pays that cell
-- **L2056 9b. native household posting folds touched identities once, with eager raw-bit twins**
-  - L2058 full names agree with every bare cell key, including separate equal Strings
-  - L2059 fixture: at least three nonconsecutive bond ids trade
-  - L2065 warm month
-  - L2080 month
-  - L2089 month
-  - L2092 month
-  - L2095 month
-  - L2101 month
-  - L2102 after month
-  - L2106 warm thrown settlement
-  - L2112 fixture: settlement threw after a seller write and before the buyer write
-  - L2115 the thrown settlement still recounts its touched seller
-  - L2117 thrown settlement finally
-  - L2118 after thrown settlement
-- **L2131 1c. at maturity the issuer pays every holder its face, and the bond and its book go**
-  - L2145 fixture: short of $5M,
-  - L2148 fixture: a bond outstanding
-  - L2155 it falls due and is gone
-  - L2156 the issuer repaid its face
-  - L2157 ...to its holders, every class together
-  - L2159 the world's principal leaves on the audit, in the financial account
-  - L2160 ...the households' arrives in their savings
-  - L2161 ...and the month closes
-- **L2199 9d. each cell's bonds walked, read and summed as a TreeMap of them gives, to the bit (OBK1)**
-  - L2215 fixture: the played city's
-  - L2217 ...and each cell's walk, every bond's face and its total are the TreeMap's, to the bit (
-- **L2221 9c. the known order in play: every rest halved where the walk stops, and the market to the bit against one that walks (AP8)**
-  - L2224 the played months rested
-  - L2234 fixture: the copies load with orders resting, the same to the bit
-  - L2243 ...each loaded side with orders on it unknown until it empties
-  - L2251 three months on: the market to the bit against the walking copy, every month (
-  - L2254 ...every halving where its walk stops:
-  - L2256 loaded cell names keep matching their bare keys through every played census
+  - L240 every month this harness played closed the audit (
+- **L248 1. the bond's arithmetic: par at its own coupon, and a price that falls as the yield rises**
+  - L255 priced at its own coupon a bond is worth exactly its face, whatever is left of it
+  - L258 a point more on the yield and it is worth less
+  - L259 ...a point less and it is worth more
+  - L267 ...and it falls all the way, the yield from 0% to 30%
+  - L269 the coupons and the face, each discounted a month at a time
+  - L271 the yield a price implies is the one that gives it
+  - L273 with nothing left it is worth its face
+  - L275 a month's coupon is a twelfth of the coupon on the face
+  - L279 written down to a quarter, three quarters of it is gone
+  - L280 ...off every holder by the same share, the bank's cost with its face
+  - L282 ...so the holders still add up to the face
+- **L288 2. bookbuilding: the coupon is the lowest yield that fills the issue, and the rest is a bank loan**
+  - L315 fixture: at the bank's own price the book takes a bond of it
+  - L317 the bids at its coupon fill it
+  - L318 ...and a hundredth of a point under it they do not: its coupon is the lowest yield that does
+  - L320 ...no dearer than the loan, its costs spread over its ten years
+  - L322 fixture: the bank would take it only at its loan-equivalent yield, over the loan's price
+  - L324 fixture: so the book does not take all of it at a price no dearer than the loan
+  - L326 the partial issue reaches its size fixed point within ISSUE_ROUNDING
+  - L328 ...and the rest is a bank loan
+  - L329 ...the two raising it all
+  - L330 ...at the leverage the whole deal leaves, which every bid read
+  - L346 fixture: the separate bank opens with its shareholders' cash
+  - L347 fixture: its opening equity is that capital
+  - L348 fixture: its deposits are the household cell's savings asset
+  - L353 fixture: the native bank has cash and room to cover the whole issue at the book's ceiling
+  - L355 fixture: the whole issue has a finite book-clearing yield
+  - L359 at a loan rate under every bid the book fills nothing: all of it is a bank loan
+  - L361 ...and the plan says what the book would have cleared the whole at
+  - L365 where the bank would lend nothing, no bond either: \"within the bank's limit\"
+  - L367 ...and where it would lend a quarter, the bond and the loan raise no more than that quarter
+- **L374 3. the choice: a small amount goes to the bank, a large one to a bond, and where they cross**
+  - L392 borrowing $10k it takes the bank: the fixed cost of an issue would be more than a tenth of it
+  - L394 borrowing $20M it takes a bond
+  - L403 ...and nothing smaller than that took a bond
+  - L407 the crossover is the face at which the coupon and its costs cost what the loan does
+  - L410 ...fixed / (TERM_YEARS x (loan all-in - coupon - spread / TERM_YEARS)), from nothing else
+  - L413 ...half that size and the bond would be dearer than the bank
+  - L414 ...twice it, cheaper
+  - L415 a bank loan's all-in is its rate and its fee over its term
+- **L422 7a. a sector short of cash borrows in the month: the shortfall desk asks the book, and the world's purchase crosses the border**
+  - L437 fixture: short of $5M,
+  - L444 its holders add up to its face
+  - L445 the issuer was handed its face less its costs
+  - L446 ...which the bank, its underwriter, was paid
+  - L448 fixture: the world bought part of it
+  - L449 the world's purchase is on the month's audit as money arriving from abroad
+  - L450 ...in the financial account
+  - L451 ...which is what the currency read for the month
+  - L452 ...and the month closes
+- **L481 1b. the coupons: a twelfth of each coupon on what each holder had at the month's top, every class**
+  - L493 the issuer's month's interest is its loans' and its bonds' coupons
+  - L496 the households were paid theirs
+  - L497 ...the bank its
+  - L498 ...which it took as interest
+  - L499 ...the companies theirs
+  - L500 ...and the world its, abroad
+  - L501 fixture: every class held some of the city's bonds at the month's top
+  - L502 the world's coupons leave on the audit, as income paid abroad
+  - L503 ...in the income account the currency reads
+  - L504 the households' coupons are on it too
+- **L510 4. the order book in play: no book crossed after the step, the sellers who waited counted, the audit closed**
+  - L533 fixture: participants posted orders on the books
+  - L534 after every step every book is uncrossed: what could meet already traded
+  - L535 ...and no sector bids for its own bonds
+  - L536 the sellers who waited are counted, and are no more than the sellers
+  - L537 the market's life volume is the sum of its books'
+- **L543 7. each participant by its own rule**
+  - L568 households bid nothing where a bond's expected return is no more than the deposit rate
+  - L570 ...a point over it, the paper's rule: HOUSEHOLD_PAPER_APPETITE a unit of spread of the issue
+  - L573 ...and never more than MAX_HOUSEHOLD_PAPER_SHARE of it
+  - L577 fixture: the bank is over its capital target, so it buys
+  - L582 its yield is an equal loan's four parts at the bond's term, the concentration charge, the loss at (1 - BOND_RECOVERY) and the record
+  - L587 under it the bank bids nothing
+  - L588 ...at it, the issue up to what its spare capital carries
+  - L594 its bonds are in its weighted book at a loan's weight, for the months they have left
+  - L600 the world bids a month of closing the gap to hot money's target: ARRIVAL_SPEED of it
+- **L615 7c. a company with idle cash bids for other sectors' bonds, never its own, and only while it owes nothing**
+  - L634 fixture:
+  - L636 fixture:
+  - L647 ...a point over the world's rate, a positive bid
+  - L648 ...and for its own bond nothing, at any yield
+  - L653 ...and no company that owes anything bids at all
+  - L670 fixture: a bank between its minimum and its target
+  - L673 under its target the bank bids for no bond at any yield
+  - L680 ...and asks to sell what takes it back there, at a loan's weight on its target - or all it holds
+  - L689 while hot money is running the world bids for nothing, at any yield
+  - L713 fixture: a household cell holds a claim on the bonds
+  - L730 fixture: bids rest on the books of the bonds it has a claim on, after the market's step
+  - L736 a household whose credit is cheaper than every bid's yield sells nothing
+  - L742 ...its asks wait on the books, over the bids
+  - L749 a household whose credit costs more than the bids' yield sells into them
+  - L750 ...raising what it was short, and banking what the higher bids paid past it
+  - L751 ...the rest in its savings
+  - L770 ...each at a price a bid was resting at, not its own ask
+  - L885 fixture: the played city has a sector over the shortfall ceiling
+  - L889 fixture: the month the bank books the claims closes
+  - L922 fixture: the played city has a healthy loss-making shortfall borrower
+  - L936 fixture:
+  - L938 fixture:
+  - L941 fixture:
+  - L944 fixture: the bank is between its minimum and its target, and rations growth
+  - L946 fixture:
+  - L955 fixture: the month ran on the bank's capital rule, rationing
+  - L957 a rationing bank covers a healthy sector's short month: a working-capital line
+  - L959 ...past what the capital rule would have let its debt grow
+  - L960 ...and refuses it a building its room does not cover: growth
+  - L962 a short sector sells what it holds first: its bonds, into the bids resting
+  - L964 ...then asks the lender, who will not lend past the line
+  - L966 ...and what it still could not pay defaults that month
+  - L967 ...its loans losing (1 - LOAN_RECOVERY) of what of them defaulted
+  - L969 ...its bonds (1 - BOND_RECOVERY) of theirs
+  - L971 fixture: after the write-down the lender reads it under the line, and lends
+  - L972 ...the unpaid rest lent as an interim loan, ranked first, its fee on top
+  - L974 ...its till ends the month at or above nothing
+  - L975 a sector over the ceiling is refused all but its interest reserve, and defaults on its own credit
+  - L977 ...lent the unpaid rest in the interim: the ceiling is not the interim lender's
+  - L979 nothing is forgiven on either: the audit's OverdraftForgiven is the backstop's alone
+  - L981 ...and it is the month's forgiven overdraft, as the backstop's always was
+  - L983 ...and the month closes
+  - L1027 fixture: the city's second branch has opened and closed, and one stands
+  - L1044 fixture: the shops owe under the shortfall desk's ceiling
+  - L1046 the month closes
+  - L1050 fixture: it ordered stock, and could pay for all of it
+  - L1052 a sector under its ceiling buys as before: every order placed whole
+  - L1054 ...and filled whole
+  - L1060 fixture: the month the bank books the claim closes
+  - L1084 fixture: the shops owe past the shortfall desk's ceiling and under the line on their quarter
+  - L1087 the month closes
+  - L1093 fixture: it could pay for some of its order and not all of it
+  - L1094 a sector over its ceiling and short buys only what its cash and the credit it can get cover
+  - L1096 ...and does not order the rest
+  - L1113 ...so it does not default on the stock it did not buy
+  - L1114 the month closes
+  - L1126 fixture: under the line on its quarter, still
+  - L1127 the month closes
+  - L1141 a sector whose unavoidable bills outrun its cash and its lender's credit can pay for no stock
+  - L1144 ...and buys only that, all of it on their credit
+  - L1155 the same sector still defaults on a bill it cannot avoid: principal that fell due
+  - L1186 ...on no more than the principal and what it owed its suppliers for stock it has sold:
+  - L1191 the month closes
+- **L1218 5. recoveries by instrument: a slice takes a loan's loss off the loans and a bond's off the bonds**
+  - L1235 fixture: $900k of loans and $600k of bonds, 1.5 times its assets
+  - L1242 the loans lose h x (1 - LOAN_RECOVERY) of theirs
+  - L1244 ...the bonds h x (1 - BOND_RECOVERY) of theirs
+  - L1246 ...so the loans recover LOAN_RECOVERY of what defaulted
+  - L1248 ...and the bonds BOND_RECOVERY
+  - L1249 what defaulted is on the lender's record by class
+  - L1268 at
+  - L1270 ...and the bonds h x (1 - BOND_RECOVERY)
+  - L1276 both inside the sources' ranges
+  - L1296 the backstop on a sector with nothing left writes its loans off whole
+  - L1297 ...and its bonds
+  - L1298 ...leaving it owing nothing on either
+- **L1302 5b. a slice in play: the bondholders' loss reaches every class, and the world's crosses the border**
+  - L1314 fixture:
+  - L1317 the loans lost (1 - LOAN_RECOVERY) of what of them defaulted
+  - L1319 ...and the bonds (1 - BOND_RECOVERY) of theirs
+  - L1323 ...the loans recovering more than the bonds
+  - L1329 the bondholders lost it between them: households, the bank, the companies and the world
+  - L1331 fixture: every class held some of what defaulted
+  - L1333 the world's loss is declared across the border, a valuation with no cash in it
+  - L1334 ...on the valuation line the foreign position reads
+  - L1335 ...and the month closes
+  - L1338 a bondholder's expected loss is the default rate times (1 - BOND_RECOVERY)
+  - L1350 fixture: the bank read the sector at its provision
+  - L1351 ...what it owes the bank as it stands at the month's end
+  - L1352 ...the bank's allowance on the sector its loans at (1 - LOAN_RECOVERY) and its bonds at (1 - BOND_RECOVERY)
+  - L1356 ...and a loan's own risk in its price the curve at (1 - LOAN_RECOVERY)
+  - L1368 written down by a tenth, every holder of the bond loses a tenth: households, the bank at its cost, the world, the companies
+  - L1373 ...the households' claims falling by exactly their loss
+  - L1374 ...the world's on the border's line
+  - L1375 ...and it was a tenth of the sector's bonds
+- **L1382 6. concentration: Basel's capital, a charge that rises with a sector's share and falls as the book spreads**
+  - L1391 the IRB capital gives Basel's own table of corporate risk weights, to its two decimals
+  - L1392 the correlation at the soundest firms is 24%
+  - L1393 ...and a book in one industry R x SECTOR_CORRELATION_MULTIPLIER
+  - L1412 a dollar lent to an industry carries more capital the more of the book it already is
+  - L1413 ...and a small one's carries less than none: it diversifies the book
+  - L1427 ...and falls as the book spreads over more industries, its Herfindahl index with it
+  - L1435 by the Euler rule the sectors' shares add back up to the book's add-on
+  - L1436 ...which is weight on the book at the minimum ratio
+  - L1449 fixture: the played bank's book has a largest industry
+  - L1451 a loan's capital per dollar is the target on its weight plus the sector's add-on, carried at the target
+  - L1454 ...and its charge is that capital at the owners' return over the money - the one formula
+  - L1462 pushed to the lender, it is the part of the sector's rate over prime, its own risk and its record
+  - L1470 the add-on is in the bank's requirement: its own row of the weight table
+  - L1471 ...and the table still foots to the weighted book the requirement reads (BankCheck 13)
+  - L1472 ...its minimum the ratio on all of it
+- **L1489 8. save and load: the bonds, who holds them and the resting orders; and a save from before them**
+  - L1501 it loads
+  - L1503 fixture: the city has bonds outstanding and orders resting
+  - L1504 the same bonds come back
+  - L1508 fixture: an interim loan is outstanding (5c)
+  - L1509 the interim loans come back, by their own type: what a sector owes on them
+  - L1511 ...as many of them, ranked first, over every sector
+  - L1513 ...with the same orders resting on their books, in the same order
+  - L1514 ...the households' bonds on them
+  - L1523 fixture:
+  - L1524 ...and each comes back by the cell's name, bond by bond, to the bit
+  - L1529 ...kept in the save under the cells' names
+  - L1530 ...their value a unit of face
+  - L1531 ...the bank's bonds on its book
+  - L1532 ...and its concentration add-on
+  - L1533 ...the lender's bond write-offs on the record
+  - L1536 ...and last month's book for the screens
+  - L1546 a month on, both the city and its reload play and close
+  - L1560 a round-1 save, its households' bonds one pool, loads
+  - L1579 ...each cell holding the share of every bond its claim was of the pool, its total its claim
+  - L1580 ...every bond's households' face the pool it was, and the cells' sum
+  - L1583 ...and it plays, the audit closing
+  - L1594 fixture: the save's cells are today's width
+  - L1605 a save from before the bonds loads
+  - L1606 ...with no bonds, no books and nobody holding any
+  - L1608 ...the households' paper where it was
+  - L1611 ...and it plays, the audit closing every month
+- **L1709 9a. equal bond bids keep arrival priority at the price tick**
+  - L1719 both bids rest at one tick, in their arrival order
+  - L1722 the first arrival bought the face
+  - L1723 the second bid still waits
+  - L1725 a positive bid below half a tick is refused before settlement
+- **L1731 9. each household type trades: a rich cell bids, a cell over its money asks, and they meet**
+  - L1733 fixture: the bond's households' face is the cells' own, summed
+  - L1742 the rich cell bid and the cell over its money asked, and they traded with each other
+  - L1744 ...the face the one gave up is the face the other took
+  - L1745 ...the cash the one paid is the cash the other was paid, the transfer counted
+  - L1747 ...and the same the other way up
+  - L1748 ...so the bond's households' face did not move
+  - L1749 ...and is still the cells' own, summed
+  - L1750 no pool line saw it: nothing bought from or sold to the pools
+  - L1760 fixture: the rich cell's bid rests after the step, and nothing traded
+  - L1765 a cell short of money sells into it, raising what it was short
+  - L1766 ...cell to cell, the rich cell taking the face
+  - L1768 ...the face the one gave up the other took
+  - L1769 ...and no pool line
+- **L1780 9c. a cell that sells a bond whole keeps none of it, whatever the subtraction's last bits leave (CUR1)**
+  - L1787 fixture: 100 households, its face less the whole of it over them leaves last bits:
+  - L1791 fixture: the rich cell's bid rests, for more than the poor cell holds
+  - L1794 fixture: short of more than it holds, it sells all it holds
+  - L1795 it keeps none of the bond: its face of it
+  - L2028 a warmed second city restores into the same cells
+  - L2031 the restored cells and bond faces still use the same exact names
+  - L2038 a detached market refuses a formerly funded cell's exact name
+  - L2042 only a complete exact name can fill or rest:
+  - L2047 after reattachment the previously funded name reads the new cell's empty cash
+  - L2053 funding the new cell fills the resting ask into that cell's live cash and face
+  - L2066 a resting ask is trimmed to the new cell's live face and pays that cell
+- **L2084 9b. native household posting folds touched identities once, with eager raw-bit twins**
+  - L2086 full names agree with every bare cell key, including separate equal Strings
+  - L2087 fixture: at least three nonconsecutive bond ids trade
+  - L2093 warm month
+  - L2108 month
+  - L2117 month
+  - L2120 month
+  - L2123 month
+  - L2129 month
+  - L2130 after month
+  - L2134 warm thrown settlement
+  - L2140 fixture: settlement threw after a seller write and before the buyer write
+  - L2143 the thrown settlement still recounts its touched seller
+  - L2145 thrown settlement finally
+  - L2146 after thrown settlement
+- **L2159 1c. at maturity the issuer pays every holder its face, and the bond and its book go**
+  - L2173 fixture: short of $5M,
+  - L2176 fixture: a bond outstanding
+  - L2183 it falls due and is gone
+  - L2184 the issuer repaid its face
+  - L2185 ...to its holders, every class together
+  - L2187 the world's principal leaves on the audit, in the financial account
+  - L2188 ...the households' arrives in their savings
+  - L2189 ...and the month closes
+- **L2227 9d. each cell's bonds walked, read and summed as a TreeMap of them gives, to the bit (OBK1)**
+  - L2243 fixture: the played city's
+  - L2245 ...and each cell's walk, every bond's face and its total are the TreeMap's, to the bit (
+- **L2249 9c. the known order in play: every rest halved where the walk stops, and the market to the bit against one that walks (AP8)**
+  - L2252 the played months rested
+  - L2262 fixture: the copies load with orders resting, the same to the bit
+  - L2271 ...each loaded side with orders on it unknown until it empties
+  - L2279 three months on: the market to the bit against the walking copy, every month (
+  - L2282 ...every halving where its walk stops:
+  - L2284 loaded cell names keep matching their bare keys through every played census
 
 ## BondFacesCheck.java - 15 labelled assertions
 
@@ -13459,7 +13465,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1599 the first-work warrant does not borrow the advice's extra horizon
   - L1601 ...or the player's slack
 
-## ExchangeCheck.java - 312 labelled assertions
+## ExchangeCheck.java - 316 labelled assertions
 
 > Verifies the exchange on the order book (0.7.12 round 2): what the desk
 > posts and what it is not obliged to take, who trades with whom and at what
@@ -13552,264 +13558,269 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L758 DK1-3: the residue of a leveraged bank's equity buys nothing and sets no last price
   - L761 DK1-3 control: room truly left buys the cheap lot
   - L762 DK1-3 control: ...at the price the seller asked
-- **L768 the anchored floor cannot attract orders for a worthless company**
-  - L781 fixture: a mature company has owners, zero earnings and a presentation floor above nominal money
-  - L785 fixture: a live desk sees no book value, spare money or earnings in the company
-  - L787 the worthless company attracts no buy or sell orders, trades or desk capacity
-  - L790 a household's real waterfall sale raises nothing from the worthless holding
-  - L792 the household keeps every worthless share
-  - L811 fixture: the fund's real market lot was settled from the world
-  - L812 the fund's opening budget is conserved as its cash plus the actual payment abroad
-  - L815 fixture: its fully invested fund pays nothing and must sell for its withdrawal
-  - L822 fixture: the fund still holds its lot and owes a withdrawal when genuine mature value falls to the raised floor
-  - L826 the withdrawal cannot produce a FUND ask from a worthless market lot
-  - L828 even an arriving world buyer cannot fill that fund withdrawal
-  - L830 the worthless fund lot raises no cash
-  - L831 the world pays no proceeds for that worthless fund lot
-  - L832 the refused withdrawal keeps its entire unpaid amount
-  - L833 the refused withdrawal keeps the fund's entire real market lot
-  - L837 actual positive earnings restore the desk's bid and capacity above the floor
-  - L840 fixture: the resting and live desk capacity cover the recovery sale's gross dollar
-  - L846 the recovered holding really raises net cash and withholds its capital-gains tax
-  - L848 the recovery sale's net cash plus actual tax equals the gross dollar requested
-  - L850 recovery trades real shares from the household into the desk
-- **L867 1. the price is the quote**
-  - L878 a bank with capital posts on the book
-  - L879 fair value is the register's reckoning: book over shares
-  - L880 ...and before any trade the price is it
-  - L881 the desk bids half a spread under fair value
-  - L882 ...for the tightest of its limits: its capital (marked at the price it pays), its caps, the float
-  - L884 ...and asks nothing: it holds nothing
-  - L889 a household short of money sells into the desk's bid for what it is short
-  - L890 ...at the bid: the shares it gave up
-  - L891 THE LAST TRADE IS THE DESK'S BID, which the household sold into
-  - L892 ...the book's own last price
-  - L893 ...only the bid rests, so the price is the last trade held inside it: the more of the two
-  - L896 ...with fair value beside it, unmoved
-  - L897 the desk carries its inventory at the lower of the two
-  - L898 ...and holds what it bought
-  - L899 the register still agrees with the households
-  - L902 a month on, with nothing traded, the last trade is still the desk's bid it was
-  - L903 ...the desk asks half a spread over fair value
-  - L904 ...so a bid and an ask rest and the price is the middle of them
-  - L906 ...which is not the last trade: the desk's quotes are a half spread either side of fair value
-  - L907 ...for exactly what it holds
-- **L909 2. nobody is obliged**
-  - L919 a bank with no capital posts nothing
-  - L930 a household short of money with nobody bidding sells nothing
-  - L931 ...keeps its shares
-  - L932 ...its ask waits on the book
-  - L933 ...and it borrows what it was short
-  - L934 the price did not move: nothing traded
-  - L938 the step withdraws it and counts the seller who waited (what rests now is the step's own)
-  - L948 fixture: a small bank's desk bids for the tightest of its limits
-  - L951 fixture: ...which is less than a hundred households short of $90k each offer
-  - L955 the desk takes what its limits allow and not a share more
-  - L956 ...the household raising what it paid
-  - L957 ...and the rest of its offer waits on the book, unfilled: AN UNFILLED SALE RESTS
-- **L960 2b. the desk's caps (round 3)**
-  - L972 fixture: its capital would carry more than a quarter of its equity in the company
-  - L974 the desk bids for POSITION_LIMIT of the bank's equity in one company, at fair value
-  - L976 ...counted as the cap that bound
-  - L979 a household offering $5,000k sells only what the cap leaves
-  - L980 ...the desk holding a quarter of the equity it posted on, at fair value, no more
-  - L982 ...and the rest of the sale rests on the book
-  - L997 stable cash limits the actual posted desk bid
-  - L999 the stable cash limit is counted only at the real posting
-  - L1004 previewing capacity does not add a bound event
-  - L1007 a new month resets the last count and carries its lifetime count
-  - L1011 a new city clears both stable cash counts
-  - L1029 fixture: what the book has left is under the single-name cap
-  - L1030 with $4,000k of Industry held, the desk bids for Retail only what BOOK_LIMIT leaves
-  - L1032 ...counted as the cap that bound
-  - L1033 ...its Industry bid none: it is at the single-name cap there
-- **L1036 2c. what is over the caps, offered at fair value**
-  - L1052 fixture: the desk holds more than POSITION_LIMIT of the bank's equity in one company, under BOOK_LIMIT in all
-  - L1061 a desk over its position cap offers exactly the excess, at fair value
-  - L1062 ...counted as the month's excess
-  - L1063 ...and the rest of what it holds at fair value plus half the spread
-  - L1064 nothing is asked under fair value
-  - L1065 with no bid to meet it, the excess rests, on offer at fair value
-  - L1066 ...and nothing of it sold
-  - L1084 fixture: the company's month of buybacks is less than the desk's excess
-  - L1085 the excess sells when a bid meets it: the company's buyback took it
-  - L1086 ...at fair value, not under it
-  - L1087 ...out of the desk's holding
-  - L1088 ...into the bank's cash
-  - L1089 ...and the rest of the excess still rests at fair value
-  - L1100 a desk under both caps offers no excess
-  - L1101 ...and asks what it holds at fair value plus half the spread
-  - L1122 fixture: the book is over BOOK_LIMIT, and only Retail over POSITION_LIMIT
-  - L1124 the book's excess is spread pro rata by value at fair value: Industry its sixth
-  - L1126 ...Materials the same
-  - L1127 a holding over both caps offers the larger of its two excesses, not the two added
-- **L1130 3. the leavers**
-  - L1142 fixture: twenty households leave with two thousand shares
-  - L1144 ...held abroad from the moment they go
-  - L1149 the leavers sell into the desk's bid, and the cash leaves with them
-  - L1151 ...out of the bank's cash
-  - L1152 ...onto the desk
-  - L1153 ...and nothing is held abroad any more
-  - L1154 the register still agrees with the households
-  - L1163 with nobody bidding, an emigrant's shares rest unfilled on the book
-  - L1165 ...nobody paid them
-  - L1168 the next step withdraws their ask and counts it waited
-  - L1170 ...and their shares stay abroad with them
-- **L1172 4. the world**
-  - L1178 fixture: the company is wholly foreign-owned
-  - L1186 fixture: the yield at the desk's bid is under the world's hurdle
-  - L1188 the world sells a share of its holding in proportion to the shortfall
-  - L1190 ...to the desk
-  - L1191 ...at the desk's bid, the resting price
-  - L1207 fixture: fair value is the earnings (here the dividend) capitalised at the hurdle
-  - L1210 the world bids for a share of the float in proportion to the excess yield
-  - L1212 ...resting at the market, the last trade - not at its reservation
-  - L1217 a household short of money sells into the world's bid
-  - L1218 ...declared abroad, at the world's price
-  - L1219 ...raising what it was short and banking the rest
-  - L1220 ...the shares abroad again
-  - L1226 a company with no record is not traded by the world: not sold
-  - L1227 ...and not bid for
-- **L1229 5. the household cells**
-  - L1253 fixture: Industry returns more at the desk's ask than Retail, both over the best alternative plus the premium and the band
-  - L1255 the cell takes everything asked of the best yield first
-  - L1256 ...then the next best with the rest
-  - L1257 ...its month's money, out of its own savings
-  - L1258 ...into shares of both
-  - L1259 ...the register agreeing on each
-  - L1260 the desk sold nothing it did not have
-  - L1279 with nothing asked, what the cell has rests as a bid on the best return
-  - L1281 ...AT THE MARKET, its last trade - not at the price that returns the floor
-  - L1284 ...which is higher: the reservation is the lesser of the price that returns the floor and the desk's ask
-  - L1290 with the deposit rate above every yield, nobody buys
-  - L1291 ...and nobody's savings moved
-  - L1310 fixture: both are priced to the required return
-  - L1311 fixture: ...on different share counts
-  - L1313 tied names: the bid rests on the deepest
-  - L1321 earnings moved by one ulp do not move where the money goes
-- **L1324 6. cell to cell**
-  - L1348 fixture: the rich cell's bid rests on the book; the short cell has nothing to bid with
-  - L1350 fixture: ...at the market, fair value
-  - L1364 the short cell sold into the rich cell's bid
-  - L1365 ...the rich cell holds what it sold
-  - L1366 ...at the rich cell's resting price, the last trade
-  - L1367 ...sized at its own ask, the price its borrowing rate puts on the dividend
-  - L1369 ...the cash between them the transfer counted
-  - L1370 ...the short cell raising what it was short
-  - L1371 ...and borrowing nothing
-  - L1372 no pool line moved: nothing sold to or bought from the households by anybody else
-  - L1375 the register still agrees with the cells
-- **L1377 6b. the cells rebalance by the bond rule (round 3)**
-  - L1391 fixture: the cell under its cushion holds more than its shortfall in shares
-  - L1397 the cell under its cushion offers HOME_SPEED of the shortfall, at the market
-  - L1399 ...the cell past its cushion takes all of it
-  - L1400 ...cell to cell, the transfer counted
-  - L1401 ...at the market: the price is where it was
-  - L1402 ...the seller's savings up by what it was paid
-  - L1403 ...and the buyer bids for the rest of OUT_SPEED of its excess
-  - L1406 no pool line moved
-- **L1409 7. the buyback, and the money that stays**
-  - L1415 fixture: the company is in a normal year
-  - L1430 it retires a month of the pace, in shares, at the desk's ask
-  - L1432 ...paid from its till
-  - L1433 ...to the desk, which was asking
-  - L1434 ...into the bank's cash
-  - L1435 ...and the shares are gone
-  - L1436 ...and nothing of its bid is left to rest: it spent the month's money
-  - L1447 fixture: six months of its costs with the payments are more than its till, without them far less
-  - L1451 a company whose loan payments take its cushion past its till buys nothing back
-  - L1453 ...bids for nothing either
-  - L1454 ...and its till is untouched
-  - L1473 fixture: the only ask rests past fair value plus the tolerance
-  - L1477 so the money stays in the till
-  - L1478 ...and the bid rests at its limit, fair value plus the tolerance
-  - L1480 ...for what the month's money buys there
-  - L1482 ...no holder is paid a dividend for it
-  - L1483 ...not one share retired
-  - L1502 the waterfall credits its actual tax receiver by name
-  - L1511 fixture: nobody offers the company's shares at all
-  - L1513 with nobody offering its shares, the money stays in the till
-  - L1514 ...and the bid rests at its limit
-  - L1515 ...for what the month's money buys there
-  - L1517 ...not one share retired yet
-  - L1520 fixture: the requested net cash exceeds the entire resting gross bid
-  - L1521 fixture: the seller holds enough shares to exhaust the resting bid
-  - L1522 the waiting bid has not yet generated any tax receipt
-  - L1525 fixture: a household short of money sells in the waterfall and the bid meets it
-  - L1526 the filled waterfall really withholds positive capital-gains tax
-  - L1527 the single resting bid assesses and transfers its tax once
-  - L1528 the actual named receipt matches the native tax cash flow
-  - L1529 net seller cash plus the actual tax receipt exhausts the gross bid
-  - L1530 a household short of money sells into the resting bid, at the bid's price
-  - L1532 ...paid from the company's till
-  - L1533 ...the shares retired
-  - L1534 ...counted as a buyback from the households
-  - L1535 ...and the rest of the bid still rests
-  - L1545 a company in a bad year buys nothing back
-  - L1546 ...and bids for nothing
-  - L1555 a company at its target buys nothing back
-- **L1557 7b. the fund past its cap (RB1)**
-  - L1582 fixture: the fund holds 15% of the company, over the limit, so it has an excess to offer
-  - L1587 fixture: the buyback fired, and its money buys at least what the fund asks, at fair value
-  - L1589 the fund sold the tenth of its excess over the limit that month, in shares
-  - L1591 ...at fair value: what it was paid
-  - L1592 ...ahead of the desk's ask: the desk was paid for the rest of the buyback's money alone
-  - L1594 ...the desk's ask still rests above fair value, by half a spread
-  - L1595 ...and the fund's share of the company is lower than the 15% it started at
-  - L1620 fixture: the fund starts at exactly the limit
-  - L1641 fixture: the buyback fired in every month of the run
-  - L1642 fixture: a month's buyback retires less than the tenth the fund offers, or there is no fixed point
-  - L1644 the buybacks lifted the fund's share past the limit
-  - L1645 ...and never past L x s / (s - b), b the fastest month's buyback of the shares in issue
-- **L1649 8. the split**
-  - L1665 a share past the wage dial splits by the derived power of ten
-  - L1666 ...the register's count by the factor
-  - L1667 ...every household's count by the factor
-  - L1668 ...the last trade by its inverse: the price
-  - L1669 ...fair value with it
-  - L1670 ...and what the households hold is worth what it was
-  - L1671 the desk's resting bid moves too: its price by the inverse
-  - L1672 ...its quantity by the factor: still the ten shares' worth it was
-  - L1673 the split factor remembers it
-  - L1674 ...so the price per FOUNDING share is what it was: the history has no cliff
-  - L1686 a share below the wage dial consolidates by the derived power of ten
-  - L1687 ...the register shrinks by that factor
-  - L1688 ...the price rises by its inverse
-  - L1689 ...the households still agreeing with the register
-- **L1694 9. the save**
-  - L1700 it restores
-  - L1701 ...the last trade, so the price
-  - L1702 ...fair value
-  - L1703 ...the desk's resting ask
-  - L1705 ...and its bid
-  - L1709 ...and the split factor
-  - L1710 ...closed until the bank says otherwise
-  - L1712 ...open once a bank with capital is put back
-  - L1714 ...and not for a bank without
-  - L1721 the dealer's save, four a company, still restores
-  - L1722 ...its last quote the book's last price, so where the market opens
-  - L1723 ...fair value and the split factor as they were
-  - L1724 ...and the demand it carried is no order
-  - L1727 the exchange's first-night save, three a company, still restores
-  - L1728 ...with one share then being one share now
-  - L1729 an array of the wrong length is refused whole
-- **L1731 10. a live city**
-  - L1809 ...and every month of it is conserved
-  - L1810 MoneyAudit closes in every month with a split
-  - L1811 the dearest and cheapest live quotes stay inside the wage band every month
-  - L1825 ...and the audit closed through every month it did
-  - L1826 ...with the bank carrying the desk at the exchange's mark all along
-  - L1827 ...and every price read, on a book that has traded, is its quote: the middle, or the last trade held inside the side that stands (
-  - L1835 ...the register and the cells agreeing on every company
-  - L1836 ...and the desk never short of anything
-  - L1838 the city saves
-  - L1843 ...and loads
-  - L1865 every quote, last trade and fair value comes back
-  - L1866 ...every book with the orders resting on it
-  - L1867 ...and the desk's inventory
-  - L1868 a save across the played splits keeps the factors and founding-share charts
-  - L1869 ...and the register, fund and households keep the same split holdings
-  - L1870 ...at the same mark
+- **L776 CUR1. a household's budget its fill spent to the roundoff buys no dust lot of the next share**
+  - L798 CUR1 fixture: the first sale returns more than the second, both clear the households' hurdle, and the budget buys the first whole
+  - L803 CUR1 fixture: some fills leave the budget a positive residue worth more than a dust lot of the second share
+  - L804 CUR1: no household buys any of the second share with that residue
+  - L821 CUR1 control: a budget the first sale leaves half of buys the second share
+- **L826 the anchored floor cannot attract orders for a worthless company**
+  - L839 fixture: a mature company has owners, zero earnings and a presentation floor above nominal money
+  - L843 fixture: a live desk sees no book value, spare money or earnings in the company
+  - L845 the worthless company attracts no buy or sell orders, trades or desk capacity
+  - L848 a household's real waterfall sale raises nothing from the worthless holding
+  - L850 the household keeps every worthless share
+  - L869 fixture: the fund's real market lot was settled from the world
+  - L870 the fund's opening budget is conserved as its cash plus the actual payment abroad
+  - L873 fixture: its fully invested fund pays nothing and must sell for its withdrawal
+  - L880 fixture: the fund still holds its lot and owes a withdrawal when genuine mature value falls to the raised floor
+  - L884 the withdrawal cannot produce a FUND ask from a worthless market lot
+  - L886 even an arriving world buyer cannot fill that fund withdrawal
+  - L888 the worthless fund lot raises no cash
+  - L889 the world pays no proceeds for that worthless fund lot
+  - L890 the refused withdrawal keeps its entire unpaid amount
+  - L891 the refused withdrawal keeps the fund's entire real market lot
+  - L895 actual positive earnings restore the desk's bid and capacity above the floor
+  - L898 fixture: the resting and live desk capacity cover the recovery sale's gross dollar
+  - L904 the recovered holding really raises net cash and withholds its capital-gains tax
+  - L906 the recovery sale's net cash plus actual tax equals the gross dollar requested
+  - L908 recovery trades real shares from the household into the desk
+- **L926 1. the price is the quote**
+  - L937 a bank with capital posts on the book
+  - L938 fair value is the register's reckoning: book over shares
+  - L939 ...and before any trade the price is it
+  - L940 the desk bids half a spread under fair value
+  - L941 ...for the tightest of its limits: its capital (marked at the price it pays), its caps, the float
+  - L943 ...and asks nothing: it holds nothing
+  - L948 a household short of money sells into the desk's bid for what it is short
+  - L949 ...at the bid: the shares it gave up
+  - L950 THE LAST TRADE IS THE DESK'S BID, which the household sold into
+  - L951 ...the book's own last price
+  - L952 ...only the bid rests, so the price is the last trade held inside it: the more of the two
+  - L955 ...with fair value beside it, unmoved
+  - L956 the desk carries its inventory at the lower of the two
+  - L957 ...and holds what it bought
+  - L958 the register still agrees with the households
+  - L961 a month on, with nothing traded, the last trade is still the desk's bid it was
+  - L962 ...the desk asks half a spread over fair value
+  - L963 ...so a bid and an ask rest and the price is the middle of them
+  - L965 ...which is not the last trade: the desk's quotes are a half spread either side of fair value
+  - L966 ...for exactly what it holds
+- **L968 2. nobody is obliged**
+  - L978 a bank with no capital posts nothing
+  - L989 a household short of money with nobody bidding sells nothing
+  - L990 ...keeps its shares
+  - L991 ...its ask waits on the book
+  - L992 ...and it borrows what it was short
+  - L993 the price did not move: nothing traded
+  - L997 the step withdraws it and counts the seller who waited (what rests now is the step's own)
+  - L1007 fixture: a small bank's desk bids for the tightest of its limits
+  - L1010 fixture: ...which is less than a hundred households short of $90k each offer
+  - L1014 the desk takes what its limits allow and not a share more
+  - L1015 ...the household raising what it paid
+  - L1016 ...and the rest of its offer waits on the book, unfilled: AN UNFILLED SALE RESTS
+- **L1019 2b. the desk's caps (round 3)**
+  - L1031 fixture: its capital would carry more than a quarter of its equity in the company
+  - L1033 the desk bids for POSITION_LIMIT of the bank's equity in one company, at fair value
+  - L1035 ...counted as the cap that bound
+  - L1038 a household offering $5,000k sells only what the cap leaves
+  - L1039 ...the desk holding a quarter of the equity it posted on, at fair value, no more
+  - L1041 ...and the rest of the sale rests on the book
+  - L1056 stable cash limits the actual posted desk bid
+  - L1058 the stable cash limit is counted only at the real posting
+  - L1063 previewing capacity does not add a bound event
+  - L1066 a new month resets the last count and carries its lifetime count
+  - L1070 a new city clears both stable cash counts
+  - L1088 fixture: what the book has left is under the single-name cap
+  - L1089 with $4,000k of Industry held, the desk bids for Retail only what BOOK_LIMIT leaves
+  - L1091 ...counted as the cap that bound
+  - L1092 ...its Industry bid none: it is at the single-name cap there
+- **L1095 2c. what is over the caps, offered at fair value**
+  - L1111 fixture: the desk holds more than POSITION_LIMIT of the bank's equity in one company, under BOOK_LIMIT in all
+  - L1120 a desk over its position cap offers exactly the excess, at fair value
+  - L1121 ...counted as the month's excess
+  - L1122 ...and the rest of what it holds at fair value plus half the spread
+  - L1123 nothing is asked under fair value
+  - L1124 with no bid to meet it, the excess rests, on offer at fair value
+  - L1125 ...and nothing of it sold
+  - L1143 fixture: the company's month of buybacks is less than the desk's excess
+  - L1144 the excess sells when a bid meets it: the company's buyback took it
+  - L1145 ...at fair value, not under it
+  - L1146 ...out of the desk's holding
+  - L1147 ...into the bank's cash
+  - L1148 ...and the rest of the excess still rests at fair value
+  - L1159 a desk under both caps offers no excess
+  - L1160 ...and asks what it holds at fair value plus half the spread
+  - L1181 fixture: the book is over BOOK_LIMIT, and only Retail over POSITION_LIMIT
+  - L1183 the book's excess is spread pro rata by value at fair value: Industry its sixth
+  - L1185 ...Materials the same
+  - L1186 a holding over both caps offers the larger of its two excesses, not the two added
+- **L1189 3. the leavers**
+  - L1201 fixture: twenty households leave with two thousand shares
+  - L1203 ...held abroad from the moment they go
+  - L1208 the leavers sell into the desk's bid, and the cash leaves with them
+  - L1210 ...out of the bank's cash
+  - L1211 ...onto the desk
+  - L1212 ...and nothing is held abroad any more
+  - L1213 the register still agrees with the households
+  - L1222 with nobody bidding, an emigrant's shares rest unfilled on the book
+  - L1224 ...nobody paid them
+  - L1227 the next step withdraws their ask and counts it waited
+  - L1229 ...and their shares stay abroad with them
+- **L1231 4. the world**
+  - L1237 fixture: the company is wholly foreign-owned
+  - L1245 fixture: the yield at the desk's bid is under the world's hurdle
+  - L1247 the world sells a share of its holding in proportion to the shortfall
+  - L1249 ...to the desk
+  - L1250 ...at the desk's bid, the resting price
+  - L1266 fixture: fair value is the earnings (here the dividend) capitalised at the hurdle
+  - L1269 the world bids for a share of the float in proportion to the excess yield
+  - L1271 ...resting at the market, the last trade - not at its reservation
+  - L1276 a household short of money sells into the world's bid
+  - L1277 ...declared abroad, at the world's price
+  - L1278 ...raising what it was short and banking the rest
+  - L1279 ...the shares abroad again
+  - L1285 a company with no record is not traded by the world: not sold
+  - L1286 ...and not bid for
+- **L1288 5. the household cells**
+  - L1312 fixture: Industry returns more at the desk's ask than Retail, both over the best alternative plus the premium and the band
+  - L1314 the cell takes everything asked of the best yield first
+  - L1315 ...then the next best with the rest
+  - L1316 ...its month's money, out of its own savings
+  - L1317 ...into shares of both
+  - L1318 ...the register agreeing on each
+  - L1319 the desk sold nothing it did not have
+  - L1338 with nothing asked, what the cell has rests as a bid on the best return
+  - L1340 ...AT THE MARKET, its last trade - not at the price that returns the floor
+  - L1343 ...which is higher: the reservation is the lesser of the price that returns the floor and the desk's ask
+  - L1349 with the deposit rate above every yield, nobody buys
+  - L1350 ...and nobody's savings moved
+  - L1369 fixture: both are priced to the required return
+  - L1370 fixture: ...on different share counts
+  - L1372 tied names: the bid rests on the deepest
+  - L1380 earnings moved by one ulp do not move where the money goes
+- **L1383 6. cell to cell**
+  - L1407 fixture: the rich cell's bid rests on the book; the short cell has nothing to bid with
+  - L1409 fixture: ...at the market, fair value
+  - L1423 the short cell sold into the rich cell's bid
+  - L1424 ...the rich cell holds what it sold
+  - L1425 ...at the rich cell's resting price, the last trade
+  - L1426 ...sized at its own ask, the price its borrowing rate puts on the dividend
+  - L1428 ...the cash between them the transfer counted
+  - L1429 ...the short cell raising what it was short
+  - L1430 ...and borrowing nothing
+  - L1431 no pool line moved: nothing sold to or bought from the households by anybody else
+  - L1434 the register still agrees with the cells
+- **L1436 6b. the cells rebalance by the bond rule (round 3)**
+  - L1450 fixture: the cell under its cushion holds more than its shortfall in shares
+  - L1456 the cell under its cushion offers HOME_SPEED of the shortfall, at the market
+  - L1458 ...the cell past its cushion takes all of it
+  - L1459 ...cell to cell, the transfer counted
+  - L1460 ...at the market: the price is where it was
+  - L1461 ...the seller's savings up by what it was paid
+  - L1462 ...and the buyer bids for the rest of OUT_SPEED of its excess
+  - L1465 no pool line moved
+- **L1468 7. the buyback, and the money that stays**
+  - L1474 fixture: the company is in a normal year
+  - L1489 it retires a month of the pace, in shares, at the desk's ask
+  - L1491 ...paid from its till
+  - L1492 ...to the desk, which was asking
+  - L1493 ...into the bank's cash
+  - L1494 ...and the shares are gone
+  - L1495 ...and nothing of its bid is left to rest: it spent the month's money
+  - L1506 fixture: six months of its costs with the payments are more than its till, without them far less
+  - L1510 a company whose loan payments take its cushion past its till buys nothing back
+  - L1512 ...bids for nothing either
+  - L1513 ...and its till is untouched
+  - L1532 fixture: the only ask rests past fair value plus the tolerance
+  - L1536 so the money stays in the till
+  - L1537 ...and the bid rests at its limit, fair value plus the tolerance
+  - L1539 ...for what the month's money buys there
+  - L1541 ...no holder is paid a dividend for it
+  - L1542 ...not one share retired
+  - L1561 the waterfall credits its actual tax receiver by name
+  - L1570 fixture: nobody offers the company's shares at all
+  - L1572 with nobody offering its shares, the money stays in the till
+  - L1573 ...and the bid rests at its limit
+  - L1574 ...for what the month's money buys there
+  - L1576 ...not one share retired yet
+  - L1579 fixture: the requested net cash exceeds the entire resting gross bid
+  - L1580 fixture: the seller holds enough shares to exhaust the resting bid
+  - L1581 the waiting bid has not yet generated any tax receipt
+  - L1584 fixture: a household short of money sells in the waterfall and the bid meets it
+  - L1585 the filled waterfall really withholds positive capital-gains tax
+  - L1586 the single resting bid assesses and transfers its tax once
+  - L1587 the actual named receipt matches the native tax cash flow
+  - L1588 net seller cash plus the actual tax receipt exhausts the gross bid
+  - L1589 a household short of money sells into the resting bid, at the bid's price
+  - L1591 ...paid from the company's till
+  - L1592 ...the shares retired
+  - L1593 ...counted as a buyback from the households
+  - L1594 ...and the rest of the bid still rests
+  - L1604 a company in a bad year buys nothing back
+  - L1605 ...and bids for nothing
+  - L1614 a company at its target buys nothing back
+- **L1616 7b. the fund past its cap (RB1)**
+  - L1641 fixture: the fund holds 15% of the company, over the limit, so it has an excess to offer
+  - L1646 fixture: the buyback fired, and its money buys at least what the fund asks, at fair value
+  - L1648 the fund sold the tenth of its excess over the limit that month, in shares
+  - L1650 ...at fair value: what it was paid
+  - L1651 ...ahead of the desk's ask: the desk was paid for the rest of the buyback's money alone
+  - L1653 ...the desk's ask still rests above fair value, by half a spread
+  - L1654 ...and the fund's share of the company is lower than the 15% it started at
+  - L1679 fixture: the fund starts at exactly the limit
+  - L1700 fixture: the buyback fired in every month of the run
+  - L1701 fixture: a month's buyback retires less than the tenth the fund offers, or there is no fixed point
+  - L1703 the buybacks lifted the fund's share past the limit
+  - L1704 ...and never past L x s / (s - b), b the fastest month's buyback of the shares in issue
+- **L1708 8. the split**
+  - L1724 a share past the wage dial splits by the derived power of ten
+  - L1725 ...the register's count by the factor
+  - L1726 ...every household's count by the factor
+  - L1727 ...the last trade by its inverse: the price
+  - L1728 ...fair value with it
+  - L1729 ...and what the households hold is worth what it was
+  - L1730 the desk's resting bid moves too: its price by the inverse
+  - L1731 ...its quantity by the factor: still the ten shares' worth it was
+  - L1732 the split factor remembers it
+  - L1733 ...so the price per FOUNDING share is what it was: the history has no cliff
+  - L1745 a share below the wage dial consolidates by the derived power of ten
+  - L1746 ...the register shrinks by that factor
+  - L1747 ...the price rises by its inverse
+  - L1748 ...the households still agreeing with the register
+- **L1753 9. the save**
+  - L1759 it restores
+  - L1760 ...the last trade, so the price
+  - L1761 ...fair value
+  - L1762 ...the desk's resting ask
+  - L1764 ...and its bid
+  - L1768 ...and the split factor
+  - L1769 ...closed until the bank says otherwise
+  - L1771 ...open once a bank with capital is put back
+  - L1773 ...and not for a bank without
+  - L1780 the dealer's save, four a company, still restores
+  - L1781 ...its last quote the book's last price, so where the market opens
+  - L1782 ...fair value and the split factor as they were
+  - L1783 ...and the demand it carried is no order
+  - L1786 the exchange's first-night save, three a company, still restores
+  - L1787 ...with one share then being one share now
+  - L1788 an array of the wrong length is refused whole
+- **L1790 10. a live city**
+  - L1868 ...and every month of it is conserved
+  - L1869 MoneyAudit closes in every month with a split
+  - L1870 the dearest and cheapest live quotes stay inside the wage band every month
+  - L1884 ...and the audit closed through every month it did
+  - L1885 ...with the bank carrying the desk at the exchange's mark all along
+  - L1886 ...and every price read, on a book that has traded, is its quote: the middle, or the last trade held inside the side that stands (
+  - L1894 ...the register and the cells agreeing on every company
+  - L1895 ...and the desk never short of anything
+  - L1897 the city saves
+  - L1902 ...and loads
+  - L1924 every quote, last trade and fair value comes back
+  - L1925 ...every book with the orders resting on it
+  - L1926 ...and the desk's inventory
+  - L1927 a save across the played splits keeps the factors and founding-share charts
+  - L1928 ...and the register, fund and households keep the same split holdings
+  - L1929 ...at the same mark
 
 ## ExchangeRateCheck.java - 216 labelled assertions
 
@@ -30713,160 +30724,160 @@ _(this harness does not label its checks through a helper - it prints its findin
 > ...
 
 - **L1722 TPF1, MTI1 and CCB1: the partners' month and the investors' count, and the sectors' goods against the trade record, on the young town and...**
-- **L2170 AND NOTHING MOVED AFTER THE AUDIT STRUCK.**
-- **L4168 THE TWO THINGS THAT ARE NOT PURCHASES, done first and for free.**
-- **L4223 AND EVERYTHING THAT IS A PURCHASE.**
-- **L4607 AND THE BEST OF THEM WINS.**
-- **L8247 founding: a few months at a time, by hand**
-- **L8344 then the real rhythm**
-- **L8484 the report**
-- **L8507 ==**
-- **L8605 BUSINESS SERVICES - and the point of printing it is the MECHANISM,**
-- **L9924 what the advisor tried, and what happened**
-- **L9932 findings**
-- **L9952 HA1 money audit fixtures**
-- **L10646 1. a city that prospers**
-  - L10672 a founding city conserves money to within 0.01% of what moved
-- **L10691 AND A BUS, WHICH IS THE WHOLE REASON THIS LINE EXISTS (2026-09-16).**
-  - L10728 an industrial city conserves money to within 0.01% of what moved
-  - L10730 ...and it really did carry passengers, so the fare was really charged
-  - L10747 the bus town's audit closes with the bill paid and the fuel abroad, bought at the pump
-- **L10756 AND LAND PAID FOR OUT OF THE VAULT (0.7.6).**
-- **L10766 land bought out of the vault: nothing moves the audit cannot see**
-  - L10776 fixture: the vault paid for a parcel and the treasury's cash did not move
-  - L10780 a city that paid for land out of the vault conserves money
-  - L10782 ...and nothing moved a pool after any month's audit
-- **L10785 2. a city under stress**
-  - L10812 a stressed city conserves money to within 0.01% of what moved
-  - L10843 fixture: retail went under whole, and was restructured
-  - L10845 a restructure moves no cash the audit cannot see
-- **L10848 AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK.**
-- **L10866 a city paying over the world: the money that arrives is audited**
-  - L10887 fixture: the rate actually brought money in
-  - L10889 ...and the audit saw it cross the border
-  - L10892 a city conserves money with hot money flowing
-  - L10895 ...and nothing moved after the audit struck
-- **L10897 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES**
-- **L10911 a works making its own power and buying consumables abroad: still nothing leaks**
-  - L10941 fixture: the bakers sold the grid power and the utility paid them the same, each off its own book
-  - L10944 ...and bought consumables abroad, inside their imports
-  - L10946 a city whose works make power and buy consumables conserves money to within 0.01% of what moved
-  - L10948 ...and its audit names both: the power as a pair noted beside the utility's bills, the consumables in Industry's
-- **L10952 OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the**
-- **L10964 a Scrap Yard buying the city's old steel from the households and a sector: still nothing leaks**
-  - L11002 fixture: the yard bought old steel from the households and from a sector
-  - L11004 a city whose Scrap Yard buys its old steel conserves money to within 0.01% of what moved, every month
-  - L11006 ...what the yard bought is the households' part and the sectors' together, to the cent: the households' declared as it
-  - L11010 ...and its audit names them: \"- sectors OldMetalToHouseholds\" declared, and the three noted beside it
-  - L11021 fixture: the yard held the households' old steel in transit at a press's end, and the amount moved between two presses
-  - L11023 the households' books close in every one of the yard's months (worst residual
-  - L11025 ...and the carrier is what closes them: without the old steel in transit, the month it moved most does not close
-- **L11028 OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9):**
-- **L11039 a Scrap Copper Refinery buying the city's old copper from the households and a sector: still nothing leaks**
-  - L11070 fixture: the refinery bought old copper from the households and from a sector
-  - L11072 a city whose Scrap Copper Refinery buys its old copper conserves money to within 0.01% of what moved, every month
-  - L11074 ...what it bought is the households' part and the sectors' together, to the cent: the households' declared as it
-  - L11084 fixture: the refinery held the households' old copper in transit at a press's end, and the amount moved between two presses
-  - L11086 the households' books close in every one of the refinery's months (worst residual
-  - L11088 ...and the carrier is what closes them: without the old copper in transit, the month it moved most does not close
-- **L11091 THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5;**
-- **L11120 the city's paper on its books: the amortisation is no money, and the audit closes**
-  - L11146 fixture: a bill, an amortizing bond and a ten-year line, each sold under par
-  - L11192 fixture: the ten-year line was reopened over par, as one piece, and raised more than the face it added
-  - L11193 fixture: the books amortised something in most months, a discount wearing off in some pieces and a premium below nothing in another
-  - L11195 fixture: the amortizing bond was bought back between two presses, at a gain or loss against its carrying value
-  - L11197 the buyback's gain reached the month's books as the gain on debt retired, the carrying value less the price: a loss here, the line having been sold dear
-  - L11199 a city whose paper is sold under and over par, reopened and bought back conserves money to within 0.01% of what moved, every month
-  - L11201 ...and nothing moved a pool after any month's audit struck
-  - L11202 the books' interest less the amortisation is the coupons the month paid in cash, holder by holder, every month: the amortisation moved no pool
-  - L11204 ...and it is the cash coupons the budget calls its cash interest
-- **L11206 12. the services' upkeep is bought of Business Services**
-  - L11227 fixture: a played city with a clinic, a school, a police station, a bus network, three bank branches and an office (seats > 0) paid upkeep on every line but ...
-  - L11230 the press the bills are paid, Business Services holds them in transit: its pending upkeepSold is the five upkeeps and the bank's operating cost
-  - L11232 ...and that month's audit closes, with no DOMESTIC care, schools, safety, bank or transit-bill line, each noted as a \"chk\" line instead
-  - L11243 ...and that month's households' books close too, the bank's operating cost in it (a cent, or a part in ten million of what moved)
-  - L11255 the next press, Business Services' statement names the upkeep it sold (Sector.UPKEEP_SOLD in its other revenue), to the cent
-  - L11257 ...and imported the share a sector of its kind imports (BusinessServices.UPKEEP_IMPORTED) of the five services' part of it, as an input line of its own
-  - L11260 ...and the same share of the bank's operating cost on a line of its own (BANK_UPKEEP_SUPPLIES), that the national accounts keep out of their imports
-  - L11263 ...and that month's audit closes too, the imported shares in its \"- Business Services Imports\" line, both lines together at least
-  - L11268 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
-  - L11271 saved between the two presses and reloaded, the money in transit survives the save: the city holds the same upkeep sold
-  - L11276 ...and the reloaded city's next audit closes, its statement naming the upkeep that was in transit
-  - L11289 a city whose Business Services has no seats imports all of the upkeep it sold: its two input lines are the whole sum
-  - L11293 ...the bank's line the whole of the bank's operating cost the press before (> 0), the services' line the rest
-  - L11298 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
-- **L11300 13. the households' books close**
-  - L11309 fixture: the longest city this file plays gave at least 24 months to read
-  - L11311 every month's households' identity closes by the pools' own test (a cent, or a part in ten million of what moved)
-  - L11323 the books closed WITH the credit notes, not for want of them: bills went unfunded in this run and the sellers gave them back
-  - L11329 every bill nobody paid went back to its own seller, each its share and every cent of the whole, in every month
-  - L11332 ...and every seller took a share back in some month (
-  - L11340 fixture: the city's college took students under the tuition grant, and the grant was paid them
-  - L11342 ...and income went unsettled in none of its months, the first intake's included (TG1: m137 on 0.9.256, 0.48)
-- **L11345 14. a cent that vanishes from a household is seen**
-  - L11357 fixture: the city holds savings enough that 1% of them is a hundred cents or more
-  - L11362 the theft took what it was meant to: the savings fell by X, to the cent
-  - L11368 the game's own strike, whose opening figure was read after the theft, closes
-  - L11369 ...and a strike from the figure read BEFORE the theft shows -X, to the cent
-- **L11372 15. a bond's face that no cell holds is named**
-  - L11413 fixture: the bond town's households hold a corporate bond whose coupon on half its record clears twice the visible line
-  - L11422 fixture: the bond town has real wires for its billed and closing peaks
-  - L11440 fixture: the bond's record now exceeds the cells' own by D, over a cent
-  - L11441 fixture: ...and the coupon on D is over what the identity can tell from rounding
-  - L11454 the press's record date made the bond's record its cells' own:
-  - L11456 ...the face no cell held is held from abroad, as a leaver's is: stranded
-  - L11458 ...so no coupon is orphaned:
-  - L11459 ...the own line is silent
-  - L11460 ...and the households' books close with nothing named
-  - L11487 the bond matured within its term (m
-  - L11489 ...every month on the way closed its households' books
-  - L11491 ...no drift was left the press before it matured (
-  - L11493 ...so the month it matured nothing is orphaned: the line
-  - L11495 ...and the households' books close that month, the principal paid to the cells that hold it
-- **L11499 16. what comes off the payslips is in transit a press**
-  - L11519 fixture: with the three promises at zero nothing comes off the payslips but the wage tax
-  - L11541 fixture: the treasury banked all three that press
-  - L11544 ...by the lines the pools' identity reads
-  - L11555 fixture: what comes off the payslips moved by over a cent in at least three presses
-  - L11556 the households' books close in every one of the
-  - L11557 ...and the carrier is what closes them: the month it moved most, the residual without it is over a cent and over a part
-- **L11567 17. the lines no measured city exercised have a caused month (HL2)**
-  - L11658 fixture:
-  - L11659 ...and the households' books close in that month
-  - L11662 ...every one of the
-  - L11663 ...and the pools' books closed in every one of them (
-- **L11683 the schools' fees and payroll: struck in the months a city's schools are open (HL2)**
-  - L11699 the schools
-- **L11702 the research payroll: struck in the months a grant's posts are filled (HL2)**
-  - L11712 fixture: the grants bought posts in the fields (
-  - L11713 research
-- **L11716 the student loans lent, repaid and paid interest on: struck in the months the students borrow (HL2)**
-  - L11717 fixture: no grant on tuition is set, so the students borrow
-  - L11722 the student loans
-- **L11725 the student grants: struck in the months a grant on tuition is paid to the students (HL2)**
-  - L11729 the student grants
-- **L11732 the food assistance: struck in the months the treasury pays a voucher (HL2)**
-  - L11737 the food assistance
-- **L11740 the fuel duty: struck in the months the drivers' petrol is charged it (HL2)**
-  - L11747 the fuel duty
-- **L11750 the fund's trades with the households: struck in the months the fund buys shares of them and sells shares to them (HL2)**
-  - L11762 fixture: the city paid cash into its fund (
-  - L11779 fixture: the fund holds shares of the market to offer the households (
-  - L11781 the fund's trades with the households
-- **L11784 the city's buyback of its paper from the households: struck in the month after the button is pressed (HL2)**
-  - L11790 fixture: the households hold a piece of the paper the treasury sold
-  - L11807 fixture: the buyback paid the households something between the presses (
-  - L11811 the month after declares what the households were paid between the presses
-  - L11812 the city's buyback
-- **L11815 the central bank buying the households' paper: struck in the months its dial outruns what the bank can sell it (HL2)**
-  - L11821 fixture: the households hold some of the city's term paper for the central bank to buy
-  - L11826 the central bank's purchase
-- **L11845 18. the own lines are held each at nought, not by their sum (HL2, REV-HL2)**
-- **L11853 the own lines are held each at nought, not by their sum: two that offset are caught (HL2)**
-  - L11861 fixture: the month closes and its own sum is nought (own
-  - L11863 ...and the two lines stand at
-  - L11865 the own lines are not nought that month: each line is held, so the pair is caught
-  - L11867 ...and a month with every line at nought passes
+- **L2213 AND NOTHING MOVED AFTER THE AUDIT STRUCK.**
+- **L4211 THE TWO THINGS THAT ARE NOT PURCHASES, done first and for free.**
+- **L4266 AND EVERYTHING THAT IS A PURCHASE.**
+- **L4650 AND THE BEST OF THEM WINS.**
+- **L8290 founding: a few months at a time, by hand**
+- **L8387 then the real rhythm**
+- **L8527 the report**
+- **L8550 ==**
+- **L8648 BUSINESS SERVICES - and the point of printing it is the MECHANISM,**
+- **L9967 what the advisor tried, and what happened**
+- **L9975 findings**
+- **L9995 HA1 money audit fixtures**
+- **L10689 1. a city that prospers**
+  - L10715 a founding city conserves money to within 0.01% of what moved
+- **L10734 AND A BUS, WHICH IS THE WHOLE REASON THIS LINE EXISTS (2026-09-16).**
+  - L10771 an industrial city conserves money to within 0.01% of what moved
+  - L10773 ...and it really did carry passengers, so the fare was really charged
+  - L10790 the bus town's audit closes with the bill paid and the fuel abroad, bought at the pump
+- **L10799 AND LAND PAID FOR OUT OF THE VAULT (0.7.6).**
+- **L10809 land bought out of the vault: nothing moves the audit cannot see**
+  - L10819 fixture: the vault paid for a parcel and the treasury's cash did not move
+  - L10823 a city that paid for land out of the vault conserves money
+  - L10825 ...and nothing moved a pool after any month's audit
+- **L10828 2. a city under stress**
+  - L10855 a stressed city conserves money to within 0.01% of what moved
+  - L10886 fixture: retail went under whole, and was restructured
+  - L10888 a restructure moves no cash the audit cannot see
+- **L10891 AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK.**
+- **L10909 a city paying over the world: the money that arrives is audited**
+  - L10930 fixture: the rate actually brought money in
+  - L10932 ...and the audit saw it cross the border
+  - L10935 a city conserves money with hot money flowing
+  - L10938 ...and nothing moved after the audit struck
+- **L10940 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES**
+- **L10954 a works making its own power and buying consumables abroad: still nothing leaks**
+  - L10984 fixture: the bakers sold the grid power and the utility paid them the same, each off its own book
+  - L10987 ...and bought consumables abroad, inside their imports
+  - L10989 a city whose works make power and buy consumables conserves money to within 0.01% of what moved
+  - L10991 ...and its audit names both: the power as a pair noted beside the utility's bills, the consumables in Industry's
+- **L10995 OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the**
+- **L11007 a Scrap Yard buying the city's old steel from the households and a sector: still nothing leaks**
+  - L11045 fixture: the yard bought old steel from the households and from a sector
+  - L11047 a city whose Scrap Yard buys its old steel conserves money to within 0.01% of what moved, every month
+  - L11049 ...what the yard bought is the households' part and the sectors' together, to the cent: the households' declared as it
+  - L11053 ...and its audit names them: \"- sectors OldMetalToHouseholds\" declared, and the three noted beside it
+  - L11064 fixture: the yard held the households' old steel in transit at a press's end, and the amount moved between two presses
+  - L11066 the households' books close in every one of the yard's months (worst residual
+  - L11068 ...and the carrier is what closes them: without the old steel in transit, the month it moved most does not close
+- **L11071 OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9):**
+- **L11082 a Scrap Copper Refinery buying the city's old copper from the households and a sector: still nothing leaks**
+  - L11113 fixture: the refinery bought old copper from the households and from a sector
+  - L11115 a city whose Scrap Copper Refinery buys its old copper conserves money to within 0.01% of what moved, every month
+  - L11117 ...what it bought is the households' part and the sectors' together, to the cent: the households' declared as it
+  - L11127 fixture: the refinery held the households' old copper in transit at a press's end, and the amount moved between two presses
+  - L11129 the households' books close in every one of the refinery's months (worst residual
+  - L11131 ...and the carrier is what closes them: without the old copper in transit, the month it moved most does not close
+- **L11134 THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5;**
+- **L11163 the city's paper on its books: the amortisation is no money, and the audit closes**
+  - L11189 fixture: a bill, an amortizing bond and a ten-year line, each sold under par
+  - L11235 fixture: the ten-year line was reopened over par, as one piece, and raised more than the face it added
+  - L11236 fixture: the books amortised something in most months, a discount wearing off in some pieces and a premium below nothing in another
+  - L11238 fixture: the amortizing bond was bought back between two presses, at a gain or loss against its carrying value
+  - L11240 the buyback's gain reached the month's books as the gain on debt retired, the carrying value less the price: a loss here, the line having been sold dear
+  - L11242 a city whose paper is sold under and over par, reopened and bought back conserves money to within 0.01% of what moved, every month
+  - L11244 ...and nothing moved a pool after any month's audit struck
+  - L11245 the books' interest less the amortisation is the coupons the month paid in cash, holder by holder, every month: the amortisation moved no pool
+  - L11247 ...and it is the cash coupons the budget calls its cash interest
+- **L11249 12. the services' upkeep is bought of Business Services**
+  - L11270 fixture: a played city with a clinic, a school, a police station, a bus network, three bank branches and an office (seats > 0) paid upkeep on every line but ...
+  - L11273 the press the bills are paid, Business Services holds them in transit: its pending upkeepSold is the five upkeeps and the bank's operating cost
+  - L11275 ...and that month's audit closes, with no DOMESTIC care, schools, safety, bank or transit-bill line, each noted as a \"chk\" line instead
+  - L11286 ...and that month's households' books close too, the bank's operating cost in it (a cent, or a part in ten million of what moved)
+  - L11298 the next press, Business Services' statement names the upkeep it sold (Sector.UPKEEP_SOLD in its other revenue), to the cent
+  - L11300 ...and imported the share a sector of its kind imports (BusinessServices.UPKEEP_IMPORTED) of the five services' part of it, as an input line of its own
+  - L11303 ...and the same share of the bank's operating cost on a line of its own (BANK_UPKEEP_SUPPLIES), that the national accounts keep out of their imports
+  - L11306 ...and that month's audit closes too, the imported shares in its \"- Business Services Imports\" line, both lines together at least
+  - L11311 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
+  - L11314 saved between the two presses and reloaded, the money in transit survives the save: the city holds the same upkeep sold
+  - L11319 ...and the reloaded city's next audit closes, its statement naming the upkeep that was in transit
+  - L11332 a city whose Business Services has no seats imports all of the upkeep it sold: its two input lines are the whole sum
+  - L11336 ...the bank's line the whole of the bank's operating cost the press before (> 0), the services' line the rest
+  - L11341 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
+- **L11343 13. the households' books close**
+  - L11352 fixture: the longest city this file plays gave at least 24 months to read
+  - L11354 every month's households' identity closes by the pools' own test (a cent, or a part in ten million of what moved)
+  - L11366 the books closed WITH the credit notes, not for want of them: bills went unfunded in this run and the sellers gave them back
+  - L11372 every bill nobody paid went back to its own seller, each its share and every cent of the whole, in every month
+  - L11375 ...and every seller took a share back in some month (
+  - L11383 fixture: the city's college took students under the tuition grant, and the grant was paid them
+  - L11385 ...and income went unsettled in none of its months, the first intake's included (TG1: m137 on 0.9.256, 0.48)
+- **L11388 14. a cent that vanishes from a household is seen**
+  - L11400 fixture: the city holds savings enough that 1% of them is a hundred cents or more
+  - L11405 the theft took what it was meant to: the savings fell by X, to the cent
+  - L11411 the game's own strike, whose opening figure was read after the theft, closes
+  - L11412 ...and a strike from the figure read BEFORE the theft shows -X, to the cent
+- **L11415 15. a bond's face that no cell holds is named**
+  - L11456 fixture: the bond town's households hold a corporate bond whose coupon on half its record clears twice the visible line
+  - L11465 fixture: the bond town has real wires for its billed and closing peaks
+  - L11483 fixture: the bond's record now exceeds the cells' own by D, over a cent
+  - L11484 fixture: ...and the coupon on D is over what the identity can tell from rounding
+  - L11497 the press's record date made the bond's record its cells' own:
+  - L11499 ...the face no cell held is held from abroad, as a leaver's is: stranded
+  - L11501 ...so no coupon is orphaned:
+  - L11502 ...the own line is silent
+  - L11503 ...and the households' books close with nothing named
+  - L11530 the bond matured within its term (m
+  - L11532 ...every month on the way closed its households' books
+  - L11534 ...no drift was left the press before it matured (
+  - L11536 ...so the month it matured nothing is orphaned: the line
+  - L11538 ...and the households' books close that month, the principal paid to the cells that hold it
+- **L11542 16. what comes off the payslips is in transit a press**
+  - L11562 fixture: with the three promises at zero nothing comes off the payslips but the wage tax
+  - L11584 fixture: the treasury banked all three that press
+  - L11587 ...by the lines the pools' identity reads
+  - L11598 fixture: what comes off the payslips moved by over a cent in at least three presses
+  - L11599 the households' books close in every one of the
+  - L11600 ...and the carrier is what closes them: the month it moved most, the residual without it is over a cent and over a part
+- **L11610 17. the lines no measured city exercised have a caused month (HL2)**
+  - L11701 fixture:
+  - L11702 ...and the households' books close in that month
+  - L11705 ...every one of the
+  - L11706 ...and the pools' books closed in every one of them (
+- **L11726 the schools' fees and payroll: struck in the months a city's schools are open (HL2)**
+  - L11742 the schools
+- **L11745 the research payroll: struck in the months a grant's posts are filled (HL2)**
+  - L11755 fixture: the grants bought posts in the fields (
+  - L11756 research
+- **L11759 the student loans lent, repaid and paid interest on: struck in the months the students borrow (HL2)**
+  - L11760 fixture: no grant on tuition is set, so the students borrow
+  - L11765 the student loans
+- **L11768 the student grants: struck in the months a grant on tuition is paid to the students (HL2)**
+  - L11772 the student grants
+- **L11775 the food assistance: struck in the months the treasury pays a voucher (HL2)**
+  - L11780 the food assistance
+- **L11783 the fuel duty: struck in the months the drivers' petrol is charged it (HL2)**
+  - L11790 the fuel duty
+- **L11793 the fund's trades with the households: struck in the months the fund buys shares of them and sells shares to them (HL2)**
+  - L11805 fixture: the city paid cash into its fund (
+  - L11822 fixture: the fund holds shares of the market to offer the households (
+  - L11824 the fund's trades with the households
+- **L11827 the city's buyback of its paper from the households: struck in the month after the button is pressed (HL2)**
+  - L11833 fixture: the households hold a piece of the paper the treasury sold
+  - L11850 fixture: the buyback paid the households something between the presses (
+  - L11854 the month after declares what the households were paid between the presses
+  - L11855 the city's buyback
+- **L11858 the central bank buying the households' paper: struck in the months its dial outruns what the bank can sell it (HL2)**
+  - L11864 fixture: the households hold some of the city's term paper for the central bank to buy
+  - L11869 the central bank's purchase
+- **L11888 18. the own lines are held each at nought, not by their sum (HL2, REV-HL2)**
+- **L11896 the own lines are held each at nought, not by their sum: two that offset are caught (HL2)**
+  - L11904 fixture: the month closes and its own sum is nought (own
+  - L11906 ...and the two lines stand at
+  - L11908 the own lines are not nought that month: each line is held, so the pair is caught
+  - L11910 ...and a month with every line at nought passes
 
 ## LuxuryRetailCheck.java - 14 labelled assertions
 
@@ -34356,7 +34367,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L3060 what the fit is worth: with a figure of
   - L3063 a nation's page: its goods table, in the panel, has no column narrower than its widest figure either
 
-## MoneyReformCheck.java - 151 labelled assertions
+## MoneyReformCheck.java - 169 labelled assertions
 
 > The moneys reforming themselves (CUR1, MoneyReform): the rule, the units and
 > how often it fires on the real world, without a city. The city's half, that
@@ -34420,127 +34431,148 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L181 a save from before it: on, every money in founding units
   - L186 ...and a zero or a negative count is no unit
 - **L188 7. a page says today's units**
-- **L216 a page says today's units: the vault's page after the dollar drops two zeros**
-  - L228 fixture: the founded city has a vault in US$ and a rate
-  - L230 fixture: the dollar dropped two zeros
-  - L232 the vault in US$ is the model's over a hundred
-  - L233 ...the city's money a US$ a hundred times more
-  - L234 ...the vault in the city's money as it was
-  - L235 ...and on the page, the city's money is still US$ times the rate
-  - L236 the model's vault did not move
-  - L242 ...and every row's US$ is the model's over a hundred, its city money as it was
-  - L244 the land office's price in its parts: the founding's dollars in today's, the US index a ratio as it was (REV-CUR1 delta 2, 6)
-- **L253 the year book: a nation's rate moves when the dollar alone drops zeros, and the US price level never**
-  - L256 fixture: the dollar alone dropped two zeros
-  - L259 a nation's money to the dollar is a hundred times the founding's figure
-  - L260 the US price level is the same ratio
-  - L261 ...and the market's gap to fair and the months of cover are not moneys
-  - L263 ...while the dollars themselves are a hundredth
-- **L272 a rate in the history keeps its figures at any size, and never records as nought**
-  - L275 from a tenth up a rate is kept to four places, as before, to the bit
-  - L277 a rate of a few hundred-thousandths keeps its four figures, not nought
-  - L278 ...and a few hundredths keeps four figures, not two
-  - L279 the city's own rate on the founding grid, after a reform by a million, is its founding figure over the unit
-  - L281 ...and a rate of nought stays nought, a figure that is not a number is kept as nought
-- **L291 the playtest's floors and audit cents are founding money in every unit**
-  - L305 the households' chain flags a gap of ten founding cents at the founding unit
-  - L306 ...and the same real gap after a reform by a thousand
-  - L309 the playtest's minimum borrowing is the founding's sum in today's unit
-- **L319 the reform's own sites, each on a line of its own**
-  - L331 fixture: the floor under the smallest issue binds in the founded city
-  - L339 fixture: an action drawn in this money runs
-  - L340 fixture: the reform by a hundred goes through
-  - L341 the treasury's advances are a hundredth, which the port's freight reads
-  - L342 the smallest issue is the founding's floor in today's unit
-  - L343 ...and a burial's month of saving, so the same households afford it
-  - L344 the shed's points of capacity are points, and stay
-  - L345 the month's subsidy to a sector is a hundredth, as the accounts' total beside it
-  - L346 ...and the city's share of the repairs, as the budget's line
-  - L347 the auctions' faces sold and asked are a hundredth, so a later sale adds one money
-  - L348 ...and the last sale's, its yields as they were
-  - L353 an action drawn before the reform is refused, twice, and nothing is done
-  - L354 ...the inbox says to enter it again, in one notice
-  - L355 ...and one drawn after it runs
-  - L358 fixture: the dollar dropped two zeros
-  - L363 fixture: the loan abroad is quoted
-  - L372 a loan abroad is written in today's dollars, as its receipt is:
-- **L382 the playtest's own sites, each on a line of its own**
-  - L391 fixture: the reform by a thousand goes through
-  - L393 fixture: the rate to the dollar is under a flat cent and over the founding's cent in today's unit
-  - L395 a local sum in dollars is at the rate, never at a cent (the build's loan abroad, its quote, the cheap money's ask)
-  - L397 ...and dollars in local money at the rate (the cheap money at home)
-  - L398 the least borrowed for a build or the paving is the founding's in today's unit
-  - L400 ...the forgiven debt the defaults' run notes
-  - L401 ...and the central bank's audit cent
-  - L405 fixture: the rate pinned under the founding's cent in today's unit
-  - L406 a rate under the founding's cent in today's unit converts at the cent: the clamp, dollars
-  - L407 ...and local money
-- **L416 another nation's drop moves no sum the city typed; one of the eight's does**
-  - L417 the eight's zeros are what a sum was typed against, no other money's
-  - L419 ...a drop of another nation's money alone touches none the city deals in
-  - L421 ...one of the eight's does, and the city's own
-  - L436 fixture: another nation's money dropped four zeros
-  - L437 ...and the money's epoch stayed, so a press drawn before it goes through
-  - L438 fixture: the yen dropped four zeros
-  - L439 ...and the epoch rose by one, so a press drawn in the old yen is refused
-- **L446 13. every money-moving call a screen makes takes its sum as a draft: one drawn before a reform moves nothing (REV-CUR1 delta 4)**
-  - L447 a draft's step keeps the older epoch of the two; a step from nothing takes its own; a step of nothing keeps the draft's
-  - L449 ...and a draft stepped down to nothing is none
-  - L498 fixture: the reform raised the money's epoch
-  - L499 current() refuses a sum drawn in the old money
-  - L500 ...passes one drawn now, and nothing, which is nothing in every money
-  - L501 ...and the inbox says the money was reformed
-  - L502 the fund's pay in and draw out of an old sum move nothing (
-  - L503 ...nor do its share, bond and loan orders go in
-  - L504 the vault buys and sells nothing for an old sum (
-  - L505 Borrow's issue of an old sum books nothing, and says why
-  - L506 ...nor of today's money for another sum than its ask was quoted for (REV-CUR1 delta 5, 7)
-  - L507 ...nor of a draft cleared to nothing under an ask of a thousand
-  - L508 fixture: the same ask with its own sum, drawn now, is booked
-  - L509 the funding quote struck before the reform issues nothing
-  - L510 ...and the pair (issue, then build or buy) runs neither
-  - L511 ...and none of it moved the cash, the fund, the debt, the reserves or the orders
-  - L512 fixture: a line the treasury can buy back
-  - L513 a buyback of an old face takes nothing back
-  - L514 fixture: the same line, its face asked in today's money, is bought back
-- **L537 14. the bank's offer, the overdraft and the call take the money of their press: one taken before a reform moves nothing (REV-CUR1 delta 6...**
-  - L582 fixture: the bank asks for capital and the treasury is short of it
-  - L583 the offer's Issue and accept on the bond, pressed before the reform, does nothing
-  - L584 ...nor on the bill
-  - L585 ...and the inbox says the money was reformed
-  - L586 the offer's Accept with the cash, pressed before the reform, buys nothing
-  - L587 ...and none of the three moved the cash, the debt or the bank, or took the offer
-  - L588 the overdraft, pressed before the reform, orders nothing (
-  - L589 fixture: a line callable now
-  - L590 Call it, pressed before the reform, pays nothing (
-  - L591 fixture: pressed in today's money, the offer's Issue and accept runs, on the bond
-  - L592 fixture: ...on the bill
-  - L593 fixture: ...with the cash
-  - L594 fixture: ...the overdraft orders
-  - L595 fixture: ...and the call pays (
-  - L756 every member of the money classes (
-  - L758 every pinned edge is a member of its money class, each pinned once (
-  - L760 every door of the
-  - L762 every method marked Gated is a pinned door, and nothing else pinned is marked (
-  - L793 fixture: the tree's class files are read (
-  - L795 every call from outside the money classes into them is pinned (
-  - L796 a bare form is called only by the classes its line names, never a screen unless named (
-  - L797 no class in ui/ but a bench calls a check, so none is a way round the list (
-  - L849 each of the
-  - L851 ...and the inbox says the money was reformed, in one notice for them all, a month on too
-  - L852 the screens' checks and wrappers (current, inToday, inMoneyOf) count no gate, passed or refused: only a door does
-  - L853 a funding quote for nothing, struck before a reform, runs no purchase and is counted refused; struck today, it runs
-  - L854 the window's money print sees the bank's cash: the bank paying its window's interest moves it
-  - L888 fixture: the money is what the window's print reads, the market's prices aside (
-  - L891 fixture: the proof sees the city's cash written, by subtractCash through treasuryPays and by fundPayIn itself
-  - L893 every read of the
-  - L895 every door of the
-- **L1018 the twins' window: every month the playtest holds is flagged when they part**
-  - L1026 fixture: the same city in both units parts in no month
-  - L1029 twins parted by twice the billionth in the year's last month are flagged there, m
-  - L1033 ...and by one person in the date's month, there
-- **L1038 on the real world: how often, and every money under ten times its founding after a date**
-  - L1088 Historical: the Zimbabwe dollar's hyperinflation reforms it early, as Zimbabwe did (2006, 2008, 2009)
+- **L219 a page says today's units: the vault's page after the dollar drops two zeros**
+  - L231 fixture: the founded city has a vault in US$ and a rate
+  - L233 fixture: the dollar dropped two zeros
+  - L235 the vault in US$ is the model's over a hundred
+  - L236 ...the city's money a US$ a hundred times more
+  - L237 ...the vault in the city's money as it was
+  - L238 ...and on the page, the city's money is still US$ times the rate
+  - L239 the model's vault did not move
+  - L245 ...and every row's US$ is the model's over a hundred, its city money as it was
+  - L247 the land office's price in its parts: the founding's dollars in today's, the US index a ratio as it was (REV-CUR1 delta 2, 6)
+- **L256 the year book: a nation's rate moves when the dollar alone drops zeros, and the US price level never**
+  - L259 fixture: the dollar alone dropped two zeros
+  - L262 a nation's money to the dollar is a hundred times the founding's figure
+  - L263 the US price level is the same ratio
+  - L264 ...and the market's gap to fair and the months of cover are not moneys
+  - L266 ...while the dollars themselves are a hundredth
+- **L275 a rate in the history keeps its figures at any size, and never records as nought**
+  - L278 from a tenth up a rate is kept to four places, as before, to the bit
+  - L280 a rate of a few hundred-thousandths keeps its four figures, not nought
+  - L281 ...and a few hundredths keeps four figures, not two
+  - L282 the city's own rate on the founding grid, after a reform by a million, is its founding figure over the unit
+  - L284 ...and a rate of nought stays nought, a figure that is not a number is kept as nought
+- **L294 the playtest's floors and audit cents are founding money in every unit**
+  - L308 the households' chain flags a gap of ten founding cents at the founding unit
+  - L309 ...and the same real gap after a reform by a thousand
+  - L312 the playtest's minimum borrowing is the founding's sum in today's unit
+- **L322 the reform's own sites, each on a line of its own**
+  - L334 fixture: the floor under the smallest issue binds in the founded city
+  - L342 fixture: an action drawn in this money runs
+  - L345 fixture: the builders bought bitumen, some of it abroad
+  - L347 fixture: the reform by a hundred goes through
+  - L348 a sale's proceeds round to the old cent over a hundred (CUR1)
+  - L349 the roads' bitumen bought since the founding is a hundredth (CUR1)
+  - L350 ...and the part of it bought abroad
+  - L351 the treasury's advances are a hundredth, which the port's freight reads
+  - L352 the smallest issue is the founding's floor in today's unit
+  - L353 ...and a burial's month of saving, so the same households afford it
+  - L354 the shed's points of capacity are points, and stay
+  - L355 the month's subsidy to a sector is a hundredth, as the accounts' total beside it
+  - L356 ...and the city's share of the repairs, as the budget's line
+  - L357 the auctions' faces sold and asked are a hundredth, so a later sale adds one money
+  - L358 ...and the last sale's, its yields as they were
+  - L363 an action drawn before the reform is refused, twice, and nothing is done
+  - L364 ...the inbox says to enter it again, in one notice
+  - L365 ...and one drawn after it runs
+  - L368 fixture: the dollar dropped two zeros
+  - L373 fixture: the loan abroad is quoted
+  - L382 a loan abroad is written in today's dollars, as its receipt is:
+- **L392 the playtest's own sites, each on a line of its own**
+  - L401 fixture: the reform by a thousand goes through
+  - L403 fixture: the rate to the dollar is under a flat cent and over the founding's cent in today's unit
+  - L405 a local sum in dollars is at the rate, never at a cent (the build's loan abroad, its quote, the cheap money's ask)
+  - L407 ...and dollars in local money at the rate (the cheap money at home)
+  - L408 the least borrowed for a build or the paving is the founding's in today's unit
+  - L410 ...the forgiven debt the defaults' run notes
+  - L411 ...and the central bank's audit cent
+  - L415 fixture: the rate pinned under the founding's cent in today's unit
+  - L416 a rate under the founding's cent in today's unit converts at the cent: the clamp, dollars
+  - L417 ...and local money
+- **L426 the playtest's watch on the window reads a reform as no principal written off**
+  - L441 fixture: the bank owes the window five million or more, from before this month, and the watch reads it
+  - L443 fixture: the reform by a hundred goes through
+  - L444 fixture: the principal is restated a hundredth
+  - L450 fixture: the settle in the reform's month lends and repays nothing
+  - L451 the settle in the reform's month opens on the principal as it stands
+  - L452 ...and sees no principal moved in it or since it was last read
+  - L454 the watch sees no principal moved without an advance or a repayment
+  - L458 fixture: a second reform by a hundred goes through
+  - L460 fixture: the advance after it is lent
+  - L462 the window after the advance answers to the collateral it was lent under, not a hundredth of it
+- **L472 the playtest's window audit flags ten cents moved or lent past on both sides of a reform**
+  - L490 fixture: the reform by a hundred goes through
+- **L543 a sale's proceeds round in its own money's unit, up to the largest unit**
+  - L550 fixture: the bill, the dollar note and the dollar bond each raise money
+  - L554 fixture: a city-only reform by
+  - L568 a sum of more granules than a long holds rounds to itself, not to the long's end
+- **L585 another nation's drop moves no sum the city typed; one of the eight's does**
+  - L586 the eight's zeros are what a sum was typed against, no other money's
+  - L588 ...a drop of another nation's money alone touches none the city deals in
+  - L590 ...one of the eight's does, and the city's own
+  - L605 fixture: another nation's money dropped four zeros
+  - L606 ...and the money's epoch stayed, so a press drawn before it goes through
+  - L607 fixture: the yen dropped four zeros
+  - L608 ...and the epoch rose by one, so a press drawn in the old yen is refused
+- **L615 13. every money-moving call a screen makes takes its sum as a draft: one drawn before a reform moves nothing (REV-CUR1 delta 4)**
+  - L616 a draft's step keeps the older epoch of the two; a step from nothing takes its own; a step of nothing keeps the draft's
+  - L618 ...and a draft stepped down to nothing is none
+  - L667 fixture: the reform raised the money's epoch
+  - L668 current() refuses a sum drawn in the old money
+  - L669 ...passes one drawn now, and nothing, which is nothing in every money
+  - L670 ...and the inbox says the money was reformed
+  - L671 the fund's pay in and draw out of an old sum move nothing (
+  - L672 ...nor do its share, bond and loan orders go in
+  - L673 the vault buys and sells nothing for an old sum (
+  - L674 Borrow's issue of an old sum books nothing, and says why
+  - L675 ...nor of today's money for another sum than its ask was quoted for (REV-CUR1 delta 5, 7)
+  - L676 ...nor of a draft cleared to nothing under an ask of a thousand
+  - L677 fixture: the same ask with its own sum, drawn now, is booked
+  - L678 the funding quote struck before the reform issues nothing
+  - L679 ...and the pair (issue, then build or buy) runs neither
+  - L680 ...and none of it moved the cash, the fund, the debt, the reserves or the orders
+  - L681 fixture: a line the treasury can buy back
+  - L682 a buyback of an old face takes nothing back
+  - L683 fixture: the same line, its face asked in today's money, is bought back
+- **L706 14. the bank's offer, the overdraft and the call take the money of their press: one taken before a reform moves nothing (REV-CUR1 delta 6...**
+  - L751 fixture: the bank asks for capital and the treasury is short of it
+  - L752 the offer's Issue and accept on the bond, pressed before the reform, does nothing
+  - L753 ...nor on the bill
+  - L754 ...and the inbox says the money was reformed
+  - L755 the offer's Accept with the cash, pressed before the reform, buys nothing
+  - L756 ...and none of the three moved the cash, the debt or the bank, or took the offer
+  - L757 the overdraft, pressed before the reform, orders nothing (
+  - L758 fixture: a line callable now
+  - L759 Call it, pressed before the reform, pays nothing (
+  - L760 fixture: pressed in today's money, the offer's Issue and accept runs, on the bond
+  - L761 fixture: ...on the bill
+  - L762 fixture: ...with the cash
+  - L763 fixture: ...the overdraft orders
+  - L764 fixture: ...and the call pays (
+  - L925 every member of the money classes (
+  - L927 every pinned edge is a member of its money class, each pinned once (
+  - L929 every door of the
+  - L931 every method marked Gated is a pinned door, and nothing else pinned is marked (
+  - L962 fixture: the tree's class files are read (
+  - L964 every call from outside the money classes into them is pinned (
+  - L965 a bare form is called only by the classes its line names, never a screen unless named (
+  - L966 no class in ui/ but a bench calls a check, so none is a way round the list (
+  - L1018 each of the
+  - L1020 ...and the inbox says the money was reformed, in one notice for them all, a month on too
+  - L1021 the screens' checks and wrappers (current, inToday, inMoneyOf) count no gate, passed or refused: only a door does
+  - L1022 a funding quote for nothing, struck before a reform, runs no purchase and is counted refused; struck today, it runs
+  - L1023 the window's money print sees the bank's cash: the bank paying its window's interest moves it
+  - L1057 fixture: the money is what the window's print reads, the market's prices aside (
+  - L1060 fixture: the proof sees the city's cash written, by subtractCash through treasuryPays and by fundPayIn itself
+  - L1062 every read of the
+  - L1064 every door of the
+- **L1187 the twins' window: every month the playtest holds is flagged when they part**
+  - L1195 fixture: the same city in both units parts in no month
+  - L1198 twins parted by twice the billionth in the year's last month are flagged there, m
+  - L1202 ...and by one person in the date's month, there
+- **L1207 on the real world: how often, and every money under ten times its founding after a date**
+  - L1257 Historical: the Zimbabwe dollar's hyperinflation reforms it early, as Zimbabwe did (2006, 2008, 2009)
 
 ## MoneySignCheck.java - 70 labelled assertions
 
@@ -35921,7 +35953,7 @@ _(no printed sections or labelled assertions found)_
   - L625 \"Start the city\" starts it with every staged dial applied, the pension
   - L628 ...and the city's own reading of it is the preview's: the treasury pays
 
-## OrderBookCheck.java - 100 labelled assertions
+## OrderBookCheck.java - 101 labelled assertions
 
 > The limit-order book (0.7.12), on its own: the rules any instrument trades
 > by, proved on a book that knows nothing about what it trades.
@@ -35944,111 +35976,112 @@ _(no printed sections or labelled assertions found)_
   - L141 a roundoff price improvement keeps arrival priority, unit
   - L143 depth uses the same price comparison
   - L144 the same numerical price is one depth level
-- **L149 11. a rounding band cannot hide a later crossing order**
-  - L157 depth finds the later crossing order on
-  - L161 the later crossing order trades on
-- **L168 1. price-time priority: the best price first, and at one price the first to come**
-  - L176 fixture: four bids resting, nobody selling
-  - L177 the bids stand best first: 1.02 (B), 1.02 (C), 1.01 (D), 1.00 (A)
-  - L181 a sell of 12 at 0.95 takes B's 5, then C's 5, then 2 of D's - in that order
-  - L184 ...B's first, whole
-  - L185 ...D's last, as far as the sell reached
-  - L186 ...and A's bid at 1.00, the worst, is untouched
-  - L193 the other way up: a buy takes the lowest ask first, and at one price the earlier (B, then C)
-- **L200 2. a trade is at the resting order's price, whichever side arrives**
-  - L205 a buy at 1.20 meeting a resting ask at 1.05 trades at 1.05
-  - L206 ...and the buyer paid 1.05 a unit, not its limit
-  - L210 a sell at 0.90 meeting a resting bid at 0.98 trades at 0.98
-  - L211 the last price is that trade's
-- **L217 3. nobody is obliged to trade: an order with nobody across rests, and the close counts who waited**
-  - L221 a sell with no buyer makes no trade
-  - L222 ...and rests, unfilled
-  - L224 a buy under the ask makes no trade either
-  - L225 ...and rests beside it: the book does not close the gap
-  - L226 ...the spread stands
-  - L227 before any trade there is no last price
-  - L230 the close withdraws every order
-  - L231 ...and counts both sellers as having waited
-  - L232 ...with what they still had to sell
-  - L233 ...and the buyer too
-- **L239 4. partial fills**
-  - L245 a buy of 4 against a resting 10 fills 4
-  - L246 ...and the 6 left of it stay
-  - L247 ...at the head of the book, where it was
-  - L249 a buy of 15 against what is left, 11, fills 11
-  - L250 ...and rests the other 4 at its own limit
-  - L251 ...on a book with no asks left
-  - L252 the month filled 15 of the 15 posted to sell
-  - L254 no seller waited: both filled whole
-- **L260 5. no trade with oneself**
-  - L266 A's buy passes over A's own ask and takes B's
-  - L267 ...at B's price
-  - L268 ...and A's ask keeps its place at the head
-- **L275 6. what the clearing can settle: a buyer short of cash, a seller short of the thing**
-  - L280 a buyer with $3 for 8 at $1 fills 3
-  - L281 ...and nothing of it rests: it cannot pay for more
-  - L282 ...the seller's 7 still rest
-  - L286 a resting seller that holds 2 of the 6 it asked for delivers 2
-  - L287 ...and the buyer's other 4 rest at its limit
-  - L288 ...where the seller's ask, trimmed to nothing, is gone
-  - L289 every trade the book reported settled
-  - L290 ...and no participant holds less than nothing
-- **L296 7. the record: posted, filled, volume, turnover, the last price, the depth**
-  - L303 posted to buy: 4 + 6 + 5
-  - L304 posted to sell: 7
-  - L305 filled: 7, all at 0.99
-  - L306 ...its turnover 7 x 0.99
-  - L307 two trades, in the month they were made
-  - L309 the depth by level: 3 left at 0.99 (one order), 5 at 0.97
-  - L312 ...and the depth at or better than 0.97 is all of it
-  - L314 a new month opens a new record, and the orders and the last price stand
-- **L321 8. a currency reform: quantities for an instrument counted in money, prices for one that is not**
-  - L327 a bond's bid: its face a hundredth
-  - L328 ...and its price a unit of face unchanged
-  - L332 a share's bid: its price a hundredth
-  - L333 ...and still three shares
-- **L339 9. save and load: the resting orders, their order and the last price**
-  - L348 it comes back under its own instrument
-  - L349 ...with the same bids, best first
-  - L351 ...the same ask
-  - L352 ...and the same last price
-  - L354 an order posted after the reload queues behind the saved ones at its price
-  - L357 a book saved with nothing on it loads empty, with no last price
-- **L489 12. the known order: a side in raw price order halved, the book to the bit against one that walks (AP8)**
-  - L491 warmed: both sides in known order, every one of
-  - L493 warmed
-  - L498 an order: both sides still in known order
-  - L499 an order
-  - L505 a one-step improvement on the best bid and ask rests behind its whole level (fixture:
-  - L509 a roundoff within a level
-  - L516 a fill: bids and asks taken off the front (fixture:
-  - L518 ...and both sides still in known order
-  - L520 a fill
-  - L527 a trim: b5's
-  - L531 a trim
-  - L539 a cancel: b7's
-  - L542 a cancel
-  - L548 the close: every order withdrawn, and the next ones rest in known order
-  - L550 the close
-  - L558 fixture: the higher bid within the earlier's band, the next past it and no higher than the higher, raw
-  - L563 a roundoff out of raw order: the higher bid rests behind the earlier, last, and the bids forget their order
-  - L567 ...so the next bid rests ahead of the one it is past the band of, behind every better one
-  - L570 a roundoff out of raw order
-  - L573 ...and once the side is empty its order is known again
-  - L574 a roundoff, the side emptied
-  - L580 a split: every price over two, both sides still in known order
-  - L583 a split
-  - L587 a consolidation
-  - L593 a reform of a share's book: every price times the scale, both sides still in known order
-  - L596 a reform of the prices
-  - L600 a reform of the quantities
-  - L609 a load: both sides unknown, the bids out of raw order and the asks in it
-  - L614 a load
-  - L617 ...known again once emptied
-  - L618 a load, the sides emptied
-  - L623 the autosave's copy: both sides in known order, as the book's
-  - L627 the autosave's copy
-  - L629 every rest of section 12 checked against its walk:
+  - L152 a bid and an ask 8.8e-15 of the price apart cross in either money, the price over
+- **L158 11. a rounding band cannot hide a later crossing order**
+  - L165 depth finds the later crossing order on
+  - L169 the later crossing order trades on
+- **L176 1. price-time priority: the best price first, and at one price the first to come**
+  - L184 fixture: four bids resting, nobody selling
+  - L185 the bids stand best first: 1.02 (B), 1.02 (C), 1.01 (D), 1.00 (A)
+  - L189 a sell of 12 at 0.95 takes B's 5, then C's 5, then 2 of D's - in that order
+  - L192 ...B's first, whole
+  - L193 ...D's last, as far as the sell reached
+  - L194 ...and A's bid at 1.00, the worst, is untouched
+  - L201 the other way up: a buy takes the lowest ask first, and at one price the earlier (B, then C)
+- **L208 2. a trade is at the resting order's price, whichever side arrives**
+  - L213 a buy at 1.20 meeting a resting ask at 1.05 trades at 1.05
+  - L214 ...and the buyer paid 1.05 a unit, not its limit
+  - L218 a sell at 0.90 meeting a resting bid at 0.98 trades at 0.98
+  - L219 the last price is that trade's
+- **L225 3. nobody is obliged to trade: an order with nobody across rests, and the close counts who waited**
+  - L229 a sell with no buyer makes no trade
+  - L230 ...and rests, unfilled
+  - L232 a buy under the ask makes no trade either
+  - L233 ...and rests beside it: the book does not close the gap
+  - L234 ...the spread stands
+  - L235 before any trade there is no last price
+  - L238 the close withdraws every order
+  - L239 ...and counts both sellers as having waited
+  - L240 ...with what they still had to sell
+  - L241 ...and the buyer too
+- **L247 4. partial fills**
+  - L253 a buy of 4 against a resting 10 fills 4
+  - L254 ...and the 6 left of it stay
+  - L255 ...at the head of the book, where it was
+  - L257 a buy of 15 against what is left, 11, fills 11
+  - L258 ...and rests the other 4 at its own limit
+  - L259 ...on a book with no asks left
+  - L260 the month filled 15 of the 15 posted to sell
+  - L262 no seller waited: both filled whole
+- **L268 5. no trade with oneself**
+  - L274 A's buy passes over A's own ask and takes B's
+  - L275 ...at B's price
+  - L276 ...and A's ask keeps its place at the head
+- **L283 6. what the clearing can settle: a buyer short of cash, a seller short of the thing**
+  - L288 a buyer with $3 for 8 at $1 fills 3
+  - L289 ...and nothing of it rests: it cannot pay for more
+  - L290 ...the seller's 7 still rest
+  - L294 a resting seller that holds 2 of the 6 it asked for delivers 2
+  - L295 ...and the buyer's other 4 rest at its limit
+  - L296 ...where the seller's ask, trimmed to nothing, is gone
+  - L297 every trade the book reported settled
+  - L298 ...and no participant holds less than nothing
+- **L304 7. the record: posted, filled, volume, turnover, the last price, the depth**
+  - L311 posted to buy: 4 + 6 + 5
+  - L312 posted to sell: 7
+  - L313 filled: 7, all at 0.99
+  - L314 ...its turnover 7 x 0.99
+  - L315 two trades, in the month they were made
+  - L317 the depth by level: 3 left at 0.99 (one order), 5 at 0.97
+  - L320 ...and the depth at or better than 0.97 is all of it
+  - L322 a new month opens a new record, and the orders and the last price stand
+- **L329 8. a currency reform: quantities for an instrument counted in money, prices for one that is not**
+  - L335 a bond's bid: its face a hundredth
+  - L336 ...and its price a unit of face unchanged
+  - L340 a share's bid: its price a hundredth
+  - L341 ...and still three shares
+- **L347 9. save and load: the resting orders, their order and the last price**
+  - L356 it comes back under its own instrument
+  - L357 ...with the same bids, best first
+  - L359 ...the same ask
+  - L360 ...and the same last price
+  - L362 an order posted after the reload queues behind the saved ones at its price
+  - L365 a book saved with nothing on it loads empty, with no last price
+- **L497 12. the known order: a side in raw price order halved, the book to the bit against one that walks (AP8)**
+  - L499 warmed: both sides in known order, every one of
+  - L501 warmed
+  - L506 an order: both sides still in known order
+  - L507 an order
+  - L513 a one-step improvement on the best bid and ask rests behind its whole level (fixture:
+  - L517 a roundoff within a level
+  - L524 a fill: bids and asks taken off the front (fixture:
+  - L526 ...and both sides still in known order
+  - L528 a fill
+  - L535 a trim: b5's
+  - L539 a trim
+  - L547 a cancel: b7's
+  - L550 a cancel
+  - L556 the close: every order withdrawn, and the next ones rest in known order
+  - L558 the close
+  - L564 fixture: the higher bid within the earlier's band, the next past it, raw
+  - L569 a roundoff out of raw order: the higher bid rests behind the earlier, last, and the bids forget their order
+  - L573 ...so the next bid rests ahead of the one it is past the band of, behind every better one
+  - L576 a roundoff out of raw order
+  - L579 ...and once the side is empty its order is known again
+  - L580 a roundoff, the side emptied
+  - L586 a split: every price over two, both sides still in known order
+  - L589 a split
+  - L593 a consolidation
+  - L599 a reform of a share's book: every price times the scale, both sides still in known order
+  - L602 a reform of the prices
+  - L606 a reform of the quantities
+  - L615 a load: both sides unknown, the bids out of raw order and the asks in it
+  - L620 a load
+  - L623 ...known again once emptied
+  - L624 a load, the sides emptied
+  - L629 the autosave's copy: both sides in known order, as the book's
+  - L633 the autosave's copy
+  - L635 every rest of section 12 checked against its walk:
 
 ## OrderDoorCheck.java - 16 labelled assertions
 
