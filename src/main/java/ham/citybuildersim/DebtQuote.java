@@ -298,7 +298,7 @@ public record DebtQuote(
 
     /** True if the city is receiving nothing worth booking. */
     public boolean isEmpty() {
-        return requested <= 0 || faceValue <= 0;
+        return requested <= 0 || faceValue <= 0 || !(cashReceived > 0);
     }
 
     /**

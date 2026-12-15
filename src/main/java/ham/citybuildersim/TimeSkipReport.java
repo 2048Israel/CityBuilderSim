@@ -309,13 +309,20 @@ public class TimeSkipReport {
         /** The sale as a line of the report: when, who, what, the stop and the tail, and where the rest of a short one came from. */
         public String line() {
             StringBuilder s = new StringBuilder();
-            s.append(CityCalendar.formatShort(month)).append(": ").append(by).append(" sold a ").append(paper)
-                    .append(" at ").append(String.format(java.util.Locale.ROOT, "%.2f%%", stop * 100))
-                    .append(", a tail of ").append(String.format(java.util.Locale.ROOT, "%.0f", tail * 10_000))
-                    .append(" basis points, ").append(DecisionLog.money(sold)).append(" of ").append(DecisionLog.money(asked))
-                    .append(" of face for ").append(DecisionLog.money(raised));
+            boolean failedRollover = by.equals("The rollover") && sold == 0;
+            s.append(CityCalendar.formatShort(month)).append(": ").append(by);
+            if (failedRollover) {
+                s.append(" could not sell the ").append(paper).append(" (").append(DecisionLog.money(asked)).append(" of face offered)");
+            } else {
+                s.append(" sold a ").append(paper)
+                        .append(" at ").append(String.format(java.util.Locale.ROOT, "%.2f%%", stop * 100))
+                        .append(", a tail of ").append(String.format(java.util.Locale.ROOT, "%.0f", tail * 10_000))
+                        .append(" basis points, ").append(DecisionLog.money(sold)).append(" of ").append(DecisionLog.money(asked))
+                        .append(" of face for ").append(DecisionLog.money(raised));
+            }
             if (shortSale) {
-                s.append(String.format(java.util.Locale.ROOT, ", short at its cap of %.2f%%", ceiling * 100));
+                s.append(String.format(java.util.Locale.ROOT, failedRollover ? " at its cap of %.2f%%" : ", short at its cap of %.2f%%",
+                        ceiling * 100));
                 if (fromAdvances > 0) {
                     s.append("; ").append(DecisionLog.money(fromAdvances)).append(" of the maturity paid by the central bank's advances");
                     if (fromCash > 0) s.append(" and ").append(DecisionLog.money(fromCash)).append(" from the treasury's cash");

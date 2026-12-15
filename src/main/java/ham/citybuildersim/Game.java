@@ -13603,7 +13603,7 @@ public class Game {
     /**
      * A sale that is no sale (CD2): the bids fell short of the issue at the
      * city's cap and what they did buy is under the smallest deal worth
-     * arranging (minimumIssueSize()), or the fixed fee eats all it raises. At
+     * arranging (minimumIssueSize()), or it settles for no cash. At
      * a full bank the auction can sell 2.4k of a 10M ask; booked, that is a
      * piece, an allotment and a fee of several times what it brought, negative
      * cash for a debt the city then owes in full. The same rule the Finances
@@ -13611,8 +13611,8 @@ public class Game {
      * all it asked is the ask's to refuse (the tab, the rollover's minimum),
      * not this: the build screen borrows what an order needs, large or small.
      */
-    private boolean isTinySale(Auction.Result r) {
-        return r.sold() > 0 && (!(r.proceeds() > 0) || (r.shortSale() && r.sold() < minimumIssueSize()));
+    private boolean isTinySale(Auction.Result r, double received) {
+        return r.sold() > 0 && (!(received > 0) || (r.shortSale() && r.sold() < minimumIssueSize()));
     }
 
     /**
@@ -13647,6 +13647,11 @@ public class Game {
     /** Money to the cent, as every proceeds figure has been (the cent of today's money, at the founding's price level). */
     private static double cents(double v) {
         return Math.round(v * CENTS_PER_UNIT) / CENTS_PER_UNIT;
+    }
+
+    /** Domestic issues settle to the same cent in founding money through every reform. */
+    private double domesticProceeds(double proceeds) {
+        return denomination.money(cents(proceeds * denomination.getUnit()));
     }
 
     /** A requested lot, with one thousand in the paper's base unit as the fallback. */
@@ -13740,8 +13745,8 @@ public class Game {
     /** The bill's quote at a face: the auction run on it, what it sold and raised. */
     private DebtQuote billQuote(double requested, int months, double face, double before, Auction.Cap cap) {
         Auction.Result r = runAuction(Auction.Kind.BILL, months, face, Double.NaN, cap);
-        if (isTinySale(r)) return tinySaleQuote("Note", months, requested, before, r);
-        double received = cents(r.proceeds());
+        double received = domesticProceeds(r.proceeds());
+        if (isTinySale(r, received)) return tinySaleQuote("Note", months, requested, before, r);
         // A bill pays no coupon; the discount IS the whole cost of the credit.
         return new DebtQuote("Note", months, requested, r.stop(), before,
                 r.sold(), received, 0, r.sold() - received, r, 0);
@@ -13835,9 +13840,9 @@ public class Game {
     /** The amortizing bond's quote at a face: the auction run on it, the coupon its stop sets, the cost of the credit over the schedule. */
     private DebtQuote mediumQuote(double requested, double face, int years, double before, Auction.Cap cap) {
         Auction.Result r = runAuction(Auction.Kind.AMORTIZING, years * 12, face, Double.NaN, cap);
-        if (isTinySale(r)) return tinySaleQuote("Serial", years, requested, before, r);
+        double received = domesticProceeds(r.proceeds());
+        if (isTinySale(r, received)) return tinySaleQuote("Serial", years, requested, before, r);
         double sold = r.sold();
-        double received = cents(r.proceeds());
         double coupons = 0;
         for (double cf : Auction.amortizingPer100(r.coupon(), years)) coupons += cf;
         // Per 100 of face: strip the principal back out and scale to what was sold.
@@ -13953,9 +13958,9 @@ public class Game {
             }
         }
         Auction.Result r = runAuction(Auction.Kind.BOND, months, face, lineCoupon, cap, firstCallAhead);
-        if (isTinySale(r)) return tinySaleQuote("Term", years, requested, before, r, callable, firstCallMonth);
+        double received = domesticProceeds(r.proceeds());
+        if (isTinySale(r, received)) return tinySaleQuote("Term", years, requested, before, r, callable, firstCallMonth);
         double sold = r.sold();
-        double received = cents(r.proceeds());
         double monthly = sold * (r.coupon() / 12.0);
         return new DebtQuote("Term", years, requested, r.stop(), before,
                 sold, received, monthly, (sold - received) + monthly * months, r, r.coupon(), callable, firstCallMonth);
@@ -14108,9 +14113,9 @@ public class Game {
     private DebtQuote floatingQuote(double requested, double face, int years, double before, Auction.Cap cap) {
         int months = years * 12;
         Auction.Result r = runAuction(Auction.Kind.FLOATING, months, face, Double.NaN, cap);
-        if (isTinySale(r)) return tinySaleQuote("Float", years, requested, before, r);
+        double received = domesticProceeds(r.proceeds());
+        if (isTinySale(r, received)) return tinySaleQuote("Float", years, requested, before, r);
         double sold = r.sold();
-        double received = cents(r.proceeds());
         double monthly = sold * Math.max(0, debtManager.getPolicyRate() + r.coupon()) / 12.0;
         return new DebtQuote("Float", years, requested, r.stop(), before,
                 sold, received, monthly, (sold - received) + monthly * months, r, r.coupon());
@@ -14176,9 +14181,9 @@ public class Game {
     private DebtQuote linkedQuote(double requested, double face, int years, double before, Auction.Cap cap) {
         int months = years * 12;
         Auction.Result r = runAuction(Auction.Kind.LINKED, months, face, Double.NaN, cap);
-        if (isTinySale(r)) return tinySaleQuote("Linked", years, requested, before, r);
+        double received = domesticProceeds(r.proceeds());
+        if (isTinySale(r, received)) return tinySaleQuote("Linked", years, requested, before, r);
         double sold = r.sold();
-        double received = cents(r.proceeds());
         double monthly = sold * (r.coupon() / 12.0);
         return new DebtQuote("Linked", years, requested, r.stop(), before,
                 sold, received, monthly, (sold - received) + monthly * months, r, r.coupon());
@@ -15182,7 +15187,9 @@ public class Game {
             Auction.Result r = s.quote().auction();
             String name = saleName(s.issue());
             double fromCash = 0, fromAdvances = 0;
-            if (r.shortSale()) {
+            boolean failed = s.quote().isEmpty();
+            boolean shortSale = failed || r.shortSale();
+            if (shortSale) {
                 double shortfall = Math.max(0, s.issue().cash() - s.brought());
                 fromCash = Math.min(shortfall, cashLeft);
                 cashLeft -= fromCash;
@@ -15190,8 +15197,10 @@ public class Game {
                 String where = fromAdvances > 0
                         ? String.format("%s of %s was paid by the central bank's advances", w.wholeThousands(fromAdvances), maturity)
                         : String.format("%s of %s was paid from the treasury's cash", w.wholeThousands(shortfall), maturity);
-                MoneyText note = w.keep(String.format("The rollover's %s sale covered %s of the %s it needed, at its cap"
-                        + " of %.2f%%; %s.", name, w.wholeThousands(s.brought()), w.wholeThousands(s.issue().cash()), r.ceiling() * 100, where));
+                MoneyText note = w.keep(failed
+                        ? String.format("The rollover could not sell the %s at its cap of %.2f%%; %s.", name, r.ceiling() * 100, where)
+                        : String.format("The rollover's %s sale covered %s of the %s it needed, at its cap"
+                                + " of %.2f%%; %s.", name, w.wholeThousands(s.brought()), w.wholeThousands(s.issue().cash()), r.ceiling() * 100, where));
                 rolloverShortNotes.add(note);
                 GameLog.note("  " + note.render(getCurrency()));
             } else if (r.tail() > Auction.MAX_TAIL + 1e-9) {
@@ -15203,8 +15212,8 @@ public class Game {
                 GameLog.note("  " + note.render(getCurrency()));
             }
             // A tiny sale is no sale (isTinySale()): its quote is empty, and what the bids would have bought was not sold.
-            autoSalesThisMonth.add(new TimeSkipReport.AutoSale("The rollover", month, name, r.ask().face(), s.quote().isEmpty() ? 0 : r.sold(),
-                    s.brought(), r.stop(), r.tail(), r.cover(), r.shortSale(), r.ceiling(), fromCash, fromAdvances, 0));
+            autoSalesThisMonth.add(new TimeSkipReport.AutoSale("The rollover", month, name, r.ask().face(), failed ? 0 : r.sold(),
+                    s.brought(), r.stop(), r.tail(), r.cover(), shortSale, r.ceiling(), fromCash, fromAdvances, 0));
         }
     }
 
