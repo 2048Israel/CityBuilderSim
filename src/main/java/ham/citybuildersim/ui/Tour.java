@@ -705,7 +705,9 @@ final class Tour {
     /** A warning of the city's in the card's words: its figure where it has one, and the chip's short name for it. */
     static String warningWords(Alerts.Alert a) {
         String figure = a.reading().figure();
-        return (figure == null || figure.isBlank() ? "" : figure + " ") + AlertRow.shortName(a);
+        if (figure == null || figure.isBlank()) return AlertRow.shortName(a);
+        if (a.kind() == Alerts.Kind.BANK) return figure + " of bank lending capacity used";
+        return figure + " " + AlertRow.shortName(a);
     }
 
     private static HBox warning(Alerts.Kind kind, boolean red, String text) {

@@ -830,7 +830,8 @@ public final class FirstHourBench {
             } else {
                 for (ham.citybuildersim.Alerts.Alert a : own) {
                     String figure = a.reading().figure();
-                    out.add(figure == null || figure.isBlank() ? AlertRow.shortName(a) : figure + " " + AlertRow.shortName(a));
+                    out.add(figure == null || figure.isBlank() ? AlertRow.shortName(a)
+                            : a.kind() == Alerts.Kind.BANK ? figure + " of bank lending capacity used" : figure + " " + AlertRow.shortName(a));
                 }
             }
             return out;

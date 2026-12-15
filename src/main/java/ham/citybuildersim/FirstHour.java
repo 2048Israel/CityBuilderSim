@@ -315,7 +315,7 @@ public final class FirstHour {
     public record Next(Step step, Alerts.Alert alert, Alerts.Page page, String words) {}
 
     /** A warning's words in the box: its title, and the page the game names for it ("Out of work · People: work"). */
-    public static String warningWords(Alerts.Alert a, Alerts.Page page) { return a.title() + " · " + page.label(); }
+    public static String warningWords(Game g, Alerts.Alert a, Alerts.Page page) { return a.title() + " · " + page.label(g); }
 
     /**
      * The next step for a city, where Build has nothing to suggest - never none, so the box never says "nothing to suggest":
@@ -338,7 +338,7 @@ public final class FirstHour {
         if (g.getMonth() <= Game.FOUNDING_MONTH && !running) return new Next(Step.PLAY, null, null, PLAY);
         if (row != null) for (Alerts.Alert a : row.row()) {
             List<Alerts.Page> pages = a.reading().pages();
-            if (!pages.isEmpty()) return new Next(Step.WARNING, a, pages.get(0), warningWords(a, pages.get(0)));
+            if (!pages.isEmpty()) return new Next(Step.WARNING, a, pages.get(0), warningWords(g, a, pages.get(0)));
         }
         if (!done(g, Step.BUILD, seen)) return new Next(Step.BUILD, null, null, BUILD);
         if (!done(g, Step.DEBT, seen)) return new Next(Step.DEBT, null, null, TRY_BORROW);
@@ -347,7 +347,7 @@ public final class FirstHour {
         if (row != null && !row.row().isEmpty()) {
             Alerts.Alert a = row.row().get(0);
             Alerts.Page home = Alerts.groupOf(a.kind()).home();
-            return new Next(Step.WARNING, a, home, warningWords(a, home));
+            return new Next(Step.WARNING, a, home, warningWords(g, a, home));
         }
         return new Next(Step.QUIET, null, null, QUIET);
     }

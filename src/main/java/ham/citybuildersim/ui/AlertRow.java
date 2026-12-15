@@ -497,7 +497,7 @@ final class AlertRow {
     static String shortName(Alerts.Alert a) {
         // Alerts.abroad replaces the reserve ratio with the fall only when the fall caused the stop.
         if (a.kind() == Alerts.Kind.MONEY_LEAVING && !a.reading().headline().isEmpty()) return "currency depreciation";
-        if (a.kind() == Alerts.Kind.BANK && !a.reading().figure().isBlank()) return "of lending capacity used";
+        if (a.kind() == Alerts.Kind.BANK && !a.reading().figure().isBlank()) return "bank lending capacity";
         if (a.kind() == Alerts.Kind.HIGHWAYS && a.reading().headline().isEmpty()) return "unserved traffic in highway equivalents";
         return shortName(a.kind(), a.reading().title());
     }
@@ -634,7 +634,7 @@ final class AlertRow {
             List<Node> in = new ArrayList<>();
             if (!r.pages().isEmpty()) {
                 Alerts.Page p = r.pages().get(0);
-                in.add(Kept.scope("page", () -> button(p.label() + " ›", () -> ui.alertsScreen.go(p, a.kind()))));
+                in.add(Kept.scope("page", () -> button(p.label(ui.game) + " ›", () -> ui.alertsScreen.go(p, a.kind()))));
             }
             in.add(Kept.scope("dismiss", () -> button("Dismiss", () -> {
                 unpoint();

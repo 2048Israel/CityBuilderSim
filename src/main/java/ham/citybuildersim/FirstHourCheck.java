@@ -666,9 +666,9 @@ public class FirstHourCheck {
                 continue;
             }
             Alerts.Page page = first.reading().pages().get(0);
-            boolean ok = n.step() == FirstHour.Step.WARNING && n.alert() == first && n.page() == page && n.words().equals(FirstHour.warningWords(first, page))
-                    && n.words().contains(first.title()) && n.words().contains(page.label());
-            if (!ok) wrong.add(when + ": " + n.step() + " \"" + n.words() + "\" against " + first.kind() + " \"" + FirstHour.warningWords(first, page) + "\"");
+            boolean ok = n.step() == FirstHour.Step.WARNING && n.alert() == first && n.page() == page && n.words().equals(FirstHour.warningWords(g, first, page))
+                    && n.words().contains(first.title()) && n.words().contains(page.label(g));
+            if (!ok) wrong.add(when + ": " + n.step() + " \"" + n.words() + "\" against " + first.kind() + " \"" + FirstHour.warningWords(g, first, page) + "\"");
         }
     }
 
@@ -784,7 +784,7 @@ public class FirstHourCheck {
             b.toGround();
             quietly(() -> { b.openAlertPage(want.page(), want.alert().kind()); return null; });
             String byCard = b.screen();
-            check(at + ": a click on the warning opens the page the alert's card button opens (" + want.page().label() + "): " + byLink,
+            check(at + ": a click on the warning opens the page the alert's card button opens (" + want.page().label(played) + "): " + byLink,
                     !byLink.equals(FirstHourBench.mapScreen()) && byLink.equals(byCard), byLink + " against " + byCard);
         }
         b.close();

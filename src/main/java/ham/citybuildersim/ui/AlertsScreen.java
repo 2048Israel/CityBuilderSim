@@ -5,7 +5,6 @@ import ham.citybuildersim.BuildAdvice;
 import ham.citybuildersim.ChartModel;
 import ham.citybuildersim.CityCalendar;
 import ham.citybuildersim.Inbox;
-import ham.citybuildersim.LandmassView;
 import ham.citybuildersim.Notice;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -408,7 +407,7 @@ final class AlertsScreen {
         for (int i = 0; i < pages.size(); i++) {
             Alerts.Page p = pages.get(i);
             boolean first = i == 0 && advice == null;
-            list.getChildren().add(Kept.scope(p, () -> door(p.label(), null, iconOf(p), first, () -> go(p, r.kind()))));
+            list.getChildren().add(Kept.scope(p, () -> door(p.destination(ui.game), null, iconOf(p), first, () -> go(p, r.kind()))));
         }
         return list;
     }
@@ -677,7 +676,7 @@ final class AlertsScreen {
         List<Node> kids = new ArrayList<>();
         if (!a.reading().pages().isEmpty()) {
             Alerts.Page p = a.reading().pages().get(0);
-            kids.add(Kept.scope("page", () -> button(p.label() + " ›", () -> go(p, a.kind()))));
+            kids.add(Kept.scope("page", () -> button(p.label(ui.game) + " ›", () -> go(p, a.kind()))));
         }
         kids.add(Kept.scope("dismiss", () -> button("Dismiss", () -> ui.dismissAlert(a.kind()))));
         Kept.set(buttons.getChildren(), kids);
@@ -915,7 +914,7 @@ final class AlertsScreen {
         if (k != null) {
             Alerts.Page p = pageOf(k);
             card.getChildren().add(Kept.scope("page", () -> {
-                HBox row = Kept.row(6, button(p.label() + " ›", () -> go(p, k)));
+                HBox row = Kept.row(6, button(p.label(ui.game) + " ›", () -> go(p, k)));
                 row.setAlignment(Pos.CENTER_LEFT);
                 return row;
             }));
@@ -1018,13 +1017,9 @@ final class AlertsScreen {
 
     /** The first unlinked landmass the city owns ground on: the card of what would link it, or the land office where the shore must be bought first. */
     private void link() {
-        for (ham.citybuildersim.Notice n : ui.game.getInbox().newestFirst()) {
-            int island = n.isResolved() ? -1 : LandmassView.noticeId(n.getKey());
-            if (island < 0) continue;
-            ui.openLandmass(island);
-            return;
-        }
-        ui.landScreen.showLandMenu();
+        int island = Alerts.Page.newestIsland(ui.game);
+        if (island >= 0) ui.openLandmass(island);
+        else ui.landScreen.showLandMenu();
     }
 
     /* ----- pieces ----- */

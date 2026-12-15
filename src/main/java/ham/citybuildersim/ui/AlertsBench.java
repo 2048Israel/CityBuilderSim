@@ -37,6 +37,8 @@ public final class AlertsBench {
     /** The screen's own names for its tabs, and its two words for a span of months. */
     public static final String OPEN = AlertsScreen.ALL, LETTERS = AlertsScreen.LETTERS, DISMISSED = AlertsScreen.DISMISSED, HISTORY = AlertsScreen.HISTORY;
 
+    public static String amberName(Alerts.Reading r) { return AlertRow.shortName(new Alerts.Alert(r, null)); }
+
     public static String warning(Alerts.Reading r) { return Tour.warningWords(new Alerts.Alert(r, null)); }
 
     public static String wealthBand(String band) { return AlertRow.shortName(Alerts.Kind.WEALTH, "Government wealth: " + band); }

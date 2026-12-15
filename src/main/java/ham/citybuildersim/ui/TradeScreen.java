@@ -145,7 +145,7 @@ final class TradeScreen {
      * and the kr" where the money is the Krona), the rest as they are. WHY (UX22's dry run, MoneyWordsCheck 2): VAULT is the page's
      * key as well, and as words it wrote "$" in every city.
      */
-    static String pageWords(String page) { return VAULT.equals(page) ? "The vault and the " + Money.ours() : page; }
+    static String pageWords(String page) { return VAULT.equals(page) ? Alerts.Page.vaultTab() : page; }
 
     /** ...and back: the page a strip's words name (the words themselves where none does). */
     static String pageOfWords(String words) {

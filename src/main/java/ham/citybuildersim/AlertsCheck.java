@@ -576,7 +576,7 @@ public class AlertsCheck {
                             + after.line() + (after.hasFigure() ? " | " + after.figure() + ", step " + after.step() : ""));
             assertTrue("   its title and line say something, its step is at least one, its page has a name",
                     !after.title().isEmpty() && !after.line().isEmpty() && after.step() >= 1 && !kind.label().isEmpty() && !kind.means().isEmpty()
-                            && after.pages().stream().allMatch(p -> !p.label().isEmpty()));
+                            && after.pages().stream().allMatch(p -> !p.label(city).isEmpty()));
             if (after.hasFigure() && !Double.isNaN(after.value())) {
                 boolean rising = true;
                 for (int i = 1; i < after.steps().length; i++) {
@@ -1305,6 +1305,18 @@ public class AlertsCheck {
                 AlertsBench.warning(thin).equals(thin.figure() + " reserve coverage of short-term capital")
                 && AlertsBench.warning(ran).equals("29% currency depreciation")
                 && AlertsBench.warning(defaulted).equals(defaulted.figure() + " reserve coverage of short-term capital"));
+        Alerts.Reading lending = new Alerts.Reading(Alerts.Kind.BANK, true, false, .97, new double[0], true, 1,
+                Alerts.Unit.SHARE, "The bank has lent all it can", "", 1, List.of(Alerts.Page.BANK), null, List.of());
+        assertTrue("the amber bank name stands alone and the tutorial labels its share",
+                AlertsBench.amberName(lending).equals("bank lending capacity")
+                && AlertsBench.warning(lending).equals(lending.figure() + " of bank lending capacity used"));
+        String vault = "Trade > The vault and the " + Currency.writing().symbol();
+        assertTrue("the three Trade links name today's vault tab and identify their own cards",
+                Alerts.Page.RESERVES.destination(abroad).equals(vault + "\nBuy or sell foreign money")
+                && Alerts.Page.LEAVING.destination(abroad).equals(vault + "\nThe money that can leave")
+                && Alerts.Page.DOLLAR_DEBT.destination(abroad).equals(vault + "\nThe dollar debt"));
+        assertTrue("without an unresolved island the link opens Land office",
+                Alerts.Page.newestIsland(abroad) < 0 && Alerts.Page.LANDMASS.label(abroad).equals("Land office"));
         assertTrue("the lowest wealth band includes positive net wealth",
                 AlertsBench.wealthBand(GovernmentView.bandFor(.05).label()).equals("low net wealth"));
 
@@ -1313,9 +1325,9 @@ public class AlertsCheck {
         for (GovernmentView.Band band : List.of(GovernmentView.Band.BROKE, GovernmentView.Band.HOARDING)) {
             Alerts.Reading wealth = new Alerts.Reading(Alerts.Kind.WEALTH, true, false, Double.NaN, new double[0], false, 1,
                     Alerts.Unit.YEARS, "Government wealth: " + band.label(), "", 1, List.of(Alerts.Page.GOVERNMENT), null, List.of());
-            String words = FirstHour.warningWords(new Alerts.Alert(wealth, null), Alerts.Page.GOVERNMENT);
+            String words = FirstHour.warningWords(abroad, new Alerts.Alert(wealth, null), Alerts.Page.GOVERNMENT);
             assertTrue("map advice names the same net wealth band as the alert chip",
-                    words.equals("Government · " + AlertsBench.wealthBand(band.label()) + " · " + Alerts.Page.GOVERNMENT.label()));
+                    words.equals("Government · " + AlertsBench.wealthBand(band.label()) + " · " + Alerts.Page.GOVERNMENT.label(abroad)));
         }
         String deferred = Alerts.deferral("Power: the 20-year bond for 2 plants sold short at its cap of 7.50% (Fill it); "
                 + "$50 raised of the $80 the order costs, $30 still to raise. The order waits for the money and the ask is offered again every month.");
@@ -1832,7 +1844,7 @@ public class AlertsCheck {
         // A mark's card.
         Alerts.Alert a = reds.get(0);
         Alerts.Standing s = a.standing();
-        String page = a.reading().pages().isEmpty() ? "" : a.reading().pages().get(0).label() + " \u203a";
+        String page = a.reading().pages().isEmpty() ? "" : a.reading().pages().get(0).label(city) + " \u203a";
         bench.frame.mark(a.kind(), true);
         List<String> tip = bench.frame.tipWords();
         String since = "Open since " + CityCalendar.format(s.opened()) + (s.shown() > s.opened() ? ", back since " + CityCalendar.format(s.shown()) : "")

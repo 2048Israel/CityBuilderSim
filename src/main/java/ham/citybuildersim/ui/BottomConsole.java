@@ -804,10 +804,10 @@ final class BottomConsole {
     }
 
     /** What the pointer says of the next step's link: where its click goes, in the game's own words for it. */
-    private static String nextTip(FirstHour.Next next) {
+    private String nextTip(FirstHour.Next next) {
         return switch (next.step()) {
             case PLAY -> "Play (Space)";
-            case WARNING -> "Open " + next.page().label();
+            case WARNING -> "Open " + next.page().label(ui.game);
             case BUILD -> "Open Build";
             case DEBT -> "Open Borrow";
             case POLICIES -> "Open Policy";

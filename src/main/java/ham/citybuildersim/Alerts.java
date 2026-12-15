@@ -114,12 +114,12 @@ public final class Alerts {
     public enum Page {
         UTILITIES("Build > Utilities"), ROADS("Build > Infrastructure"), HEALTHCARE("Build > Healthcare"), HEALTH("Services > Health"), EDUCATION("Build > Education"),
         SAFETY("Build > Safety"), HOMES("Build > Homes"), SHOPS("Build > Shops"), FOOD_PROMISE("Policy > Promises > Food"),
-        LAND("Land office"), LANDMASS("Land connections"), BUILDERS("Construction > Investors"), CONSTRUCTION("Construction"),
+        LAND("Land office"), LANDMASS("Land office"), BUILDERS("Construction > Investors"), CONSTRUCTION("Construction"),
         AUTO_BUILD("Build > Overview"), FINANCES("Finances"), RATE("Finances > Your rate"),
         LADDER("Finances"), BANK("Bank"), BANK_CAPITAL("Bank > Capital & owners"), LENDING("Bank > Lending"),
         PENSIONS("Policy > Promises > Pensions"), WAGES("Policy > Wages"), TAXES("Policy > Taxes"), MONEY("Bank > The dials"),
         GOVERNMENT("Government > Overview"), WORK("People"), PEOPLE("People"), REPORTS("History"),
-        RESERVES("Trade"), LEAVING("Trade > The reserves"), DOLLAR_DEBT("Trade > The currency"), SAVES("Save and load"),
+        RESERVES("Buy or sell foreign money"), LEAVING("The money that can leave"), DOLLAR_DEBT("The dollar debt"), SAVES("Save and load"),
         /** The pages a group of alerts is answered by as a whole (UX23, the Alerts page's group heads): never a kind's own page. */
         SERVICES("Services"), INFRASTRUCTURE("Infrastructure"), SECTORS("Sectors");
 
@@ -127,7 +127,45 @@ public final class Alerts {
 
         Page(String label) { this.label = label; }
 
-        public String label() { return label; }
+        /** Resolve the destination only when displaying the link. Both the currency
+         * and the most recent unresolved island can change after an alert opens. */
+        public String label(Game game) {
+            return switch (this) {
+                case RESERVES, LEAVING, DOLLAR_DEBT -> "Trade > " + vaultTab();
+                case LANDMASS -> islandLabel(game);
+                default -> label;
+            };
+        }
+
+        /** The detailed alert can offer two different jumps on the same Trade tab. */
+        public String destination(Game game) {
+            return switch (this) {
+                case RESERVES, LEAVING, DOLLAR_DEBT -> label(game) + "\n" + label;
+                default -> label(game);
+            };
+        }
+
+        public static String vaultTab() { return "The vault and the " + Currency.writing().symbol(); }
+
+        public static int newestIsland(Game game) {
+            for (Notice n : game.getInbox().newestFirst()) {
+                int island = n.isResolved() ? -1 : LandmassView.noticeId(n.getKey());
+                if (island >= 0) return island;
+            }
+            return -1;
+        }
+
+        private static String islandLabel(Game game) {
+            int island = newestIsland(game);
+            if (island < 0) return LAND.label;
+            BuildAdvice.Link link = BuildAdvice.islandLink(game, island);
+            var door = LandmassView.noticeDoor(game.getLandManager().getLandmasses(), island, link);
+            if (door == LandmassView.Door.LAND_OFFICE) return LAND.label;
+            var catalogue = game.getBuildingManager().getTemplates();
+            BuildingsTemplate card = door == LandmassView.Door.PORT ? LandmassView.portFor(catalogue)
+                    : link != null && link.bridge() != null ? link.bridge() : LandmassView.bridgeFor(catalogue);
+            return card == null ? ROADS.label : "Build > " + card.getName();
+        }
     }
 
     /**
