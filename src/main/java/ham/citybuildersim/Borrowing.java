@@ -406,8 +406,9 @@ public final class Borrowing {
 
     /** issue() for an ask whose amount the screen drafted (REV-CUR1 delta 4): nothing, and the inbox's one line, when it is of another money,
      *  or when it is not the ask's own amount, a draft cleared or moved since the quote was drawn (delta 5). */
+    @Game.Gated
     public static Booked issue(Game game, MoneyDraft sum, Ask ask, DebtQuote shown) {
-        if (!game.current(sum)) return new Booked(false, false, null, REFORMED);
+        if (!game.gate(sum)) return new Booked(false, false, null, REFORMED);
         if (sum == null || sum.amount() != ask.amount()) {
             game.moneyRefused();
             return new Booked(false, false, null, REFORMED);

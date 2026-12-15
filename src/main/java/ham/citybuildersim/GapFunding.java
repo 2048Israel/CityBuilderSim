@@ -95,8 +95,9 @@ public final class GapFunding {
      * Issues the paper a quote is of, for its gap, term and cap through Game's own door - the same call that struck the quote, so what is
      * booked is what was quoted - and returns Game's receipt; the overdraft issues nothing here (the order draws it, Game.onTheOverdraft()).
      */
+    @Game.Gated
     public static String issue(Game g, Quote q, Auction.Cap cap) {
-        if (!g.current(q.sum())) return null;   // a quote struck before a reform raises nothing (REV-CUR1 delta 4)
+        if (!g.gate(q.sum())) return null;   // a quote struck before a reform raises nothing (REV-CUR1 delta 4)
         return switch (q.way()) {
             case BILL -> g.handleTBillLogic(q.gap(), q.term(), g.issueLot("Note"), cap);
             case BOND -> g.handleLongBondForCash(q.gap(), q.term(), g.issueLot("Term"), cap);
@@ -109,8 +110,9 @@ public final class GapFunding {
      * run - or, when the quote was struck before a reform, neither, with the one line in the inbox. The build card's, the land office's
      * and the map's funding all go through here. True if both ran.
      */
+    @Game.Gated
     public static boolean issueThen(Game g, Quote q, Auction.Cap cap, Runnable then) {
-        if (!g.current(q.sum())) return false;
+        if (!g.gate(q.sum())) return false;
         issue(g, q, cap);
         then.run();
         return true;

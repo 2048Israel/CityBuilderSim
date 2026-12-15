@@ -25274,15 +25274,14 @@ public class Game {
 
     /**
      * Runs a money-taking action whose figures were drawn in `epoch`, or refuses it when a reform has moved the money since:
-     * nothing is done and the inbox says to enter it again. True if it ran.
+     * nothing is done and the inbox says to enter it again. True if it ran. A screen's wrapper, counted as no gate: the doors it runs count,
+     * so the window's watch sees a gate only where a money-moving call passed one (REV-CUR1 delta 8, 3).
      */
     public boolean inMoneyOf(int epoch, Runnable action) {
         if (epoch != moneyEpoch) {
-            gatesRefused++;
             refused();
             return false;
         }
-        gatesPassed++;
         action.run();
         return true;
     }
@@ -25298,17 +25297,26 @@ public class Game {
     public MoneyDraft draft(double amount) { return new MoneyDraft(amount, moneyEpoch); }
 
     /**
-     * Whether every one of these sums is in today's money (REV-CUR1 delta 4): the gate a money-moving call passes its sums through,
-     * both of a pair together. When one was worked out before a reform, nothing is done and the inbox says to enter it again.
+     * Whether every one of these sums is in today's money (REV-CUR1 delta 4), both of a pair together; where one was worked out before a
+     * reform, the inbox says to enter it again. A check, counted as no gate: a draw reads it on every draft, so counting it let a redraw
+     * hide a bare payment from the window's watch (REV-CUR1 delta 8, 3). A money-moving call passes its sums through gate().
      */
     public boolean current(MoneyDraft... sums) {
         for (MoneyDraft s : sums) {
             // Nothing is nothing in every money.
             if (s != null && s.amount() != 0 && s.epoch() != moneyEpoch) {
-                gatesRefused++;
                 refused();
                 return false;
             }
+        }
+        return true;
+    }
+
+    /** The gate a money-moving call passes its drafted sums through (Gated): current(), counted as a gate passed or refused, which the watch reads. */
+    public boolean gate(MoneyDraft... sums) {
+        if (!current(sums)) {
+            gatesRefused++;
+            return false;
         }
         gatesPassed++;
         return true;
@@ -25336,60 +25344,51 @@ public class Game {
      * reformCurrency() for a preview drawn in the money's `epoch` (REV-CUR1 delta 5, 3): a reform since, the automatic one included,
      * refuses it with the inbox's line, its factor being of a money that has gone. True if the reform happened.
      */
-    @Gated public boolean reformCurrency(double factor, int epoch) {
-        boolean[] done = {false};
-        return inMoneyOf(epoch, () -> done[0] = reformCurrency(factor)) && done[0];
-    }
+    @Gated public boolean reformCurrency(double factor, int epoch) { return gated(epoch, () -> reformCurrency(factor), false); }
 
     /* ----- the bank's offer, the overdraft and the call, in the money of their press (REV-CUR1 delta 6, B): no money-moving call
        a screen makes reads only today's figures; a press taken before a reform is refused here, whatever the page missed ----- */
 
     /** acceptPreferredOffer() for a press taken in the money's `epoch`: refused, with the inbox's line, when a reform has moved it since. */
-    @Gated public boolean acceptPreferredOffer(int epoch) {
-        boolean[] bought = {false};
-        return inMoneyOf(epoch, () -> bought[0] = acceptPreferredOffer()) && bought[0];
-    }
+    @Gated public boolean acceptPreferredOffer(int epoch) { return gated(epoch, () -> acceptPreferredOffer(), false); }
 
     /** The offer's shortfall raised on the build bond (`bond`) or the build bill and the offer accepted, for a press taken in `epoch`. True if it ran: the press was of today's money (what the market took, the page shows). */
     @Gated public boolean fundPreferredOffer(int epoch, boolean bond) {
-        return inMoneyOf(epoch, () -> {
+        return gated(epoch, () -> {
             if (bond) handleLongBondForCash(preferredOfferShortBy(), BUILD_BOND_YEARS, issueLot("Term"));
             else handleTBillLogic(preferredOfferShortBy(), BUILD_NOTE_MONTHS, issueLot("Note"));
             acceptPreferredOffer();
-        });
+            return true;
+        }, false);
     }
 
     /** onTheOverdraft() for a press taken in `epoch`: `refused`, nothing ordered, when a reform has moved the money since. */
     @Gated public <T> T onTheOverdraft(int epoch, double invoice, java.util.function.Supplier<T> order, T refused) {
-        java.util.List<T> got = new java.util.ArrayList<>(java.util.Collections.singletonList(refused));
-        inMoneyOf(epoch, () -> got.set(0, onTheOverdraft(invoice, order)));
-        return got.get(0);
+        return gated(epoch, () -> onTheOverdraft(invoice, order), refused);
     }
 
     /** callLine() for a press taken in `epoch`: nothing paid when a reform has moved the money since. */
     @Gated public double callLine(Debt debt, int epoch) {
-        double[] paid = {0};
-        inMoneyOf(epoch, () -> paid[0] = callLine(debt));
-        return paid[0];
+        return gated(epoch, () -> callLine(debt), 0.0);
     }
 
     /* ----- the screens' money-moving calls, each sum as a draft (REV-CUR1 delta 4): the gate is here, whatever page or path presses ----- */
 
     /** fundPayIn() for a drafted sum, or nothing when it is of another money. */
-    @Gated public double fundPayIn(MoneyDraft sum) { return current(sum) ? fundPayIn(sum.amount()) : 0; }
+    @Gated public double fundPayIn(MoneyDraft sum) { return gate(sum) ? fundPayIn(sum.amount()) : 0; }
 
     /** fundDrawOut() for a drafted sum, or nothing when it is of another money. */
-    @Gated public double fundDrawOut(MoneyDraft sum) { return current(sum) ? fundDrawOut(sum.amount()) : 0; }
+    @Gated public double fundDrawOut(MoneyDraft sum) { return gate(sum) ? fundDrawOut(sum.amount()) : 0; }
 
-    /** fundBuyShares() for a drafted sum. True if the order went in. */
-    public boolean fundBuyShares(int company, MoneyDraft money, double limit) {
+    /** fundBuyShares() for a drafted sum, the gated door's body. True if the order went in. */
+    private boolean fundBuyShares(int company, MoneyDraft money, double limit) {
         if (!current(money)) return false;
         fundBuyShares(company, money.amount(), limit);
         return true;
     }
 
-    /** fundBuyBond() for a drafted sum. True if the order went in. */
-    public boolean fundBuyBond(int bondId, MoneyDraft money, double limit) {
+    /** fundBuyBond() for a drafted sum, the gated door's body. True if the order went in. */
+    private boolean fundBuyBond(int bondId, MoneyDraft money, double limit) {
         if (!current(money)) return false;
         fundBuyBond(bondId, money.amount(), limit);
         return true;
@@ -25397,20 +25396,20 @@ public class Game {
 
     /** fundBuyPackages() for a drafted sum. True if the order went in. */
     @Gated public boolean fundBuyPackages(LoanPackage.Kind kind, MoneyDraft money) {
-        if (!current(money)) return false;
+        if (!gate(money)) return false;
         fundBuyPackages(kind, money.amount());
         return true;
     }
 
     /** buyForeignCurrency() for a drafted local sum, or nothing when it is of another money. */
-    @Gated public double buyForeignCurrency(MoneyDraft amount, String code) { return current(amount) ? buyForeignCurrency(amount.amount(), code) : 0; }
+    @Gated public double buyForeignCurrency(MoneyDraft amount, String code) { return gate(amount) ? buyForeignCurrency(amount.amount(), code) : 0; }
 
     /** sellForeignCurrency() for a drafted sum, or nothing when it is of another money. */
-    @Gated public double sellForeignCurrency(MoneyDraft amount, String code) { return current(amount) ? sellForeignCurrency(amount.amount(), code) : 0; }
+    @Gated public double sellForeignCurrency(MoneyDraft amount, String code) { return gate(amount) ? sellForeignCurrency(amount.amount(), code) : 0; }
 
     /** buyBack() for a drafted face: nothing taken when it is of another money. */
     @Gated public Buyback.Result buyBack(Debt debt, MoneyDraft face, double maxPer100) {
-        return current(face) ? buyBack(debt, face.amount(), maxPer100) : Buyback.Result.none(face.amount());
+        return gate(face) ? buyBack(debt, face.amount(), maxPer100) : Buyback.Result.none(face.amount());
     }
 
     /* ----- every money-moving call a screen makes, in the money of its gesture (REV-CUR1 delta 7, 2026-12-15) -----
@@ -25440,9 +25439,10 @@ public class Game {
     /** How many money-moving calls the gate has refused. */
     public long gatesRefused() { return gatesRefused; }
 
-    /** The city's money as the window's watch reads it round an input: its cash, its vault, what it owes, its stake in the bank and its fund. */
+    /** The city's money as the window's watch reads it round an input: its cash, its vault, what it owes, its stake in the bank and its fund, the fund's orders waiting and the cash they hold. */
     public double[] moneyPrint() {
-        return new double[] {cash, foreign.getReserves(), debtManager.getAllPrincipal(), equity.cityShare(Equity.BANK), fundValue()};
+        return new double[] {cash, foreign.getReserves(), debtManager.getAllPrincipal(), equity.cityShare(Equity.BANK), fundValue(),
+                fund.handReserve(), fund.getHandOrders().size() + fund.getPosted().size()};   // and the orders waiting, and the cash they hold (REV-CUR1 delta 8, 3)
     }
 
     /** `call` for a gesture begun in the money's `epoch`; `refused`, nothing done and the inbox's line, when a reform has moved it since. */
@@ -25527,6 +25527,15 @@ public class Game {
     @Gated public boolean fundSellBond(int epoch, int bondId, double face, double limit) {
         return gated(epoch, () -> { fundSellBond(bondId, face, limit); return true; }, false);
     }
+
+    /**
+     * fundCancelOrder() for a gesture begun in `epoch`. A cancellation frees the cash its order held and transfers none, so no money moves
+     * in either unit; it takes the epoch all the same, so the watch can count the orders waiting and the cash they hold (REV-CUR1 delta 8, 3).
+     */
+    @Gated public boolean fundCancelOrder(int epoch, int i) { return gated(epoch, () -> fundCancelOrder(i), false); }
+
+    /** fundCancelPackages() for a gesture begun in `epoch`: the same. */
+    @Gated public boolean fundCancelPackages(int epoch, LoanPackage.Kind kind) { return gated(epoch, () -> fundCancelPackages(kind), false); }
 
     /** Whether the reform button should be showing. */
     public boolean canReformCurrency() {

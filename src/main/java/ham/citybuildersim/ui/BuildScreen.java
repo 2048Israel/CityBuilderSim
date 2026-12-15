@@ -5406,9 +5406,11 @@ public final class BuildScreen {
 
     /**
      * One purchase, as the receipt shows it: what and how many, what it cost
-     * all in, the sales tax in that, and when.
+     * all in, the sales tax in that, and when; and the unit of the city's money
+     * it was paid in (Denomination.getUnit()), so a receipt from before a
+     * reform reads in today's money, not ten times too high (REV-CUR1 delta 8, 4).
      */
-    record Receipt(int serial, String name, long quantity, double total, double salesTax, int month) { }
+    record Receipt(int serial, String name, long quantity, double total, double salesTax, int month, double unit) { }
 
     /** How many purchases the receipt keeps. */
     static final int RECEIPTS = 5;
@@ -5436,7 +5438,7 @@ public final class BuildScreen {
         int serial = ui.game.getReceiptSerial();
         if (!receipts.isEmpty() && receipts.peekFirst().serial() == serial) return;
         receipts.addFirst(new Receipt(serial, ui.game.getBuildingName(), ui.game.getBuildQuantity(),
-                ui.game.getTotalBuildingCost(), quote.salesTax, ui.game.getMonth()));
+                ui.game.getTotalBuildingCost(), quote.salesTax, ui.game.getMonth(), ui.game.getDenomination().getUnit()));
         while (receipts.size() > RECEIPTS) receipts.removeLast();
     }
 
@@ -5490,12 +5492,23 @@ public final class BuildScreen {
             card.getChildren().add(Kept.scope(r.serial(), () -> {
                 Label what = Kept.label(formatter.format(r.quantity()) + " \u00d7  " + r.name());
                 what.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: " + Palette.GOOD + ";");
-                Label paid = receiptLine(paid(r.total(), r.quantity()) + "  with " + paid(r.salesTax(), r.quantity()) + " sales tax",
-                        CityCalendar.format(r.month()));
+                Label paid = receiptLine(paidWords(r), CityCalendar.format(r.month()));
                 return Kept.column(0, what, paid);
             }));
         }
         return card;
+    }
+
+    /** What a purchase cost and the tax in it, in today's money: a receipt paid before a reform is scaled by the units between. */
+    double[] paidToday(Receipt r) {
+        double toToday = r.unit() / ui.game.getDenomination().getUnit();
+        return new double[] {r.total() * toToday, r.salesTax() * toToday};
+    }
+
+    /** ...as the receipt card says it. */
+    String paidWords(Receipt r) {
+        double[] p = paidToday(r);
+        return paid(p[0], r.quantity()) + "  with " + paid(p[1], r.quantity()) + " sales tax";
     }
 
     Label receiptLine(String label, String value) {

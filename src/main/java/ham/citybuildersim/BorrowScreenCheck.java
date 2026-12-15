@@ -788,7 +788,7 @@ public class BorrowScreenCheck {
         pressSweep();
         out.println("--- 16. a draft left across a reform, by its button or the month, its page opened again: the press spends none of it, and the inbox says so ---");
         draftsAcrossReform();
-        out.println("--- 17. the watch: an input that moves money without passing the gate is set down, none of the above did; the one line counts a staged rate; no count from the old money; a release lost leaves no press after a reform stale; another city's window leaves this one's drafts ---");
+        out.println("--- 17. the watch: an input that moves money without passing the gate is set down, none of the above did; the one line counts a staged rate; no count from the old money; a release lost leaves no press after a reform stale; another city's window leaves this one's drafts; a receipt reads in today's money ---");
         watched();
         b.shut();
     }
@@ -805,11 +805,23 @@ public class BorrowScreenCheck {
         List<String> seen = ham.citybuildersim.ui.Kept.ungated();
         check("no press, key or action in sections 1 to 16 moved the city's money without passing the gate (" + seen + ")", seen.isEmpty());
         double free = g.fundCashFree();
-        List<String> bare = b.watched(() -> g.setCashForTest(g.getCash() + 1_000));
-        check("fixture: an action that moves the cash bare is set down (" + bare + ")", bare.size() == 1 && bare.get(0).startsWith("ACTION"));
+        // ...a redraw in the same action too: a draw reads every draft, and those reads are no gate (REV-CUR1 delta 8, 3).
+        List<String> bare = b.watched(() -> {
+            g.setCashForTest(g.getCash() + 1_000);
+            b.redrawHere();
+        });
+        check("fixture: an action that moves the cash bare, the window redrawn in it, is set down (" + bare + ")", bare.size() == 1 && bare.get(0).startsWith("ACTION"));
         List<String> gated = b.watched(() -> g.fundPayIn(ham.citybuildersim.ui.Kept.draft(1_000)));
         check("...and one that pays the fund in through the gate, in its gesture's epoch, is not (" + gated + ", the fund's cash " + free + " then " + g.fundCashFree() + ")",
                 gated.isEmpty() && g.fundCashFree() > free);
+
+        // An order put in bare holds the fund's cash and moves none yet: the watch counts the orders waiting and the cash they hold.
+        int waiting = g.getFund().getHandOrders().size();
+        List<String> order = b.watched(() -> g.fundBuyShares(0, Math.min(500, g.fundCashFree()), 0));
+        check("an action that puts in a fund order bare is set down (" + order + ", orders waiting " + waiting + " then " + g.getFund().getHandOrders().size() + ")",
+                order.size() == 1 && g.getFund().getHandOrders().size() == waiting + 1);
+        List<String> cancelled = b.watched(() -> g.fundCancelOrder(ham.citybuildersim.ui.Kept.gesture(), waiting));
+        check("...and its cancellation through the gate is not (" + cancelled + ")", cancelled.isEmpty() && g.getFund().getHandOrders().size() == waiting);
 
         // The reform's own Issue pressed with the policy rate staged beside it (REV-CUR1 delta 7, 11): the rate goes, and the one line says so.
         roomForReforms();
@@ -870,6 +882,23 @@ public class BorrowScreenCheck {
         int[] began = {Integer.MIN_VALUE};
         quietly(() -> began[0] = b.keyGesture(javafx.scene.input.KeyCode.F7));
         check("...the money reformed, the key pressed afresh begins in the new money (epoch " + began[0] + " of " + g.moneyEpoch() + ")", began[0] == g.moneyEpoch());
+
+        // A receipt keeps the unit it was paid in (REV-CUR1 delta 8, 4): a house bought, a reform of 10, another bought; in the same list the
+        // older receipt reads in today's money, a tenth of what it read, not ten times the newer one.
+        roomForReforms();
+        BuildingsTemplate house = GapFundingCheck.house(g);
+        List<List<Double>> totals = new ArrayList<>();
+        quietly(() -> totals.add(b.buyWithReceipt(house, 1)));
+        double unitThen = g.getDenomination().getUnit();
+        g.reformCurrencyForTest(10);
+        drawn();
+        double factor = g.getDenomination().getUnit() / unitThen;
+        quietly(() -> totals.add(b.buyWithReceipt(house, 1)));
+        List<Double> t0 = totals.isEmpty() ? List.of() : totals.get(0), t1 = totals.size() < 2 ? List.of() : totals.get(1);
+        check("fixture: a house bought before a reform of 10 and one after, each with its receipt (" + t0 + ", " + t1 + "; the unit x" + factor + ")",
+                !t0.isEmpty() && t1.size() >= 2 && Math.abs(factor - 10) < 1e-9);
+        check("...the older receipt reads in today's money, a tenth of what it read (" + (t1.size() < 2 ? null : t1.get(1)) + " of " + (t0.isEmpty() ? null : t0.get(0)) + ")",
+                t1.size() >= 2 && !t0.isEmpty() && Math.abs(t1.get(1) * factor - t0.get(0)) <= 1e-9 * Math.abs(t0.get(0)));
 
         // Another city's window made since, its money reformed apart: this city's page drawn, an amount typed into it is in this city's money.
         // The presses read the last window made, so a draft typed here took the other city's epoch and the next draw dropped it (KeptCheck, delta 7).

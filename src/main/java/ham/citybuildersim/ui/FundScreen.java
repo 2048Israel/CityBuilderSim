@@ -2570,7 +2570,7 @@ final class FundScreen {
         }
         if (p.look() != Look.GO || t.quote() == null) return;
         // A press drawn before a reform is refused whole: the reform took its order and its review with it (REV-CUR1 delta 4, 5).
-        if (!g.inMoneyOf(in, () -> { })) { redraw(); return; }
+        if (!g.inToday(in)) { redraw(); return; }   // a check, no gate passed: the order's own door counts (REV-CUR1 delta 8, 3)
         if (!review) { review = true; redraw(); return; }
         place(g, key, buy, t, sum.pressedIn(in));
         amount = MoneyDraft.NONE;
@@ -2610,7 +2610,7 @@ final class FundScreen {
             if (!any) { box.getChildren().add(Kept.scope("waitingHead", () -> captionLine("WAITING FOR THE NEXT STEP"))); any = true; }
             int at = i;
             box.getChildren().add(Kept.scope("waiting:" + i, () -> orderRow(orderWords(g, o, false), "Cancel", () -> {
-                g.fundCancelOrder(at);
+                g.fundCancelOrder(Kept.gesture(), at);   // its gesture's money (Game.Gated)
                 redraw();
             })));
         }
@@ -3337,7 +3337,7 @@ final class FundScreen {
         row.getChildren().add(Kept.scope("sale", () -> muted(loansSale(g, k))));
         if (k.order() > 0) {
             row.getChildren().add(Kept.scope("order", () -> orderRow(loansOrder(g, k.order()), "Cancel", () -> {
-                g.fundCancelPackages(k.kind());
+                g.fundCancelPackages(Kept.gesture(), k.kind());
                 redraw();
             })));
         }

@@ -986,6 +986,9 @@ public final class BorrowBench {
         return n -> n instanceof Button b && b.getText() != null && b.getText().startsWith(start) && !b.isDisabled();
     }
 
+    /** The window drawn again in place, on the FX thread: inside an action (watched()), as a handler that redraws its page. */
+    public void redrawHere() { ui.redraw(); }
+
     /**
      * `moves` run by an action fired on the window's page, as a key fires a button (REV-CUR1 delta 7): what the watch set down for it
      * (Kept.ungated()), what it had seen before cleared first.
@@ -1586,6 +1589,27 @@ public final class BorrowBench {
                 List.of("debt to GDP", BorrowScreen.ratio(e, e.ratioBefore()) + " → " + BorrowScreen.ratio(e, e.ratioAfter())),
                 List.of("rating", e.ratingBefore() + " → " + e.ratingAfter()),
                 List.of("Borrow " + BorrowScreen.in(a, q.cashReceived()) + " for " + runs(a, q)));
+    }
+
+    /**
+     * `n` of `t` bought as the Build page's go places a run (BuildScreen.placeInTurn(), its receipt noted), in the gesture's money: each
+     * receipt's total in today's money as the card reads it, newest first.
+     */
+    public List<Double> buyWithReceipt(ham.citybuildersim.BuildingsTemplate t, long n) throws Exception {
+        fx(() -> {
+            ui.buildScreen.placeInTurn(java.util.Map.of(t, n), new BuildScreen.RunFrom("Build", java.util.EnumSet.noneOf(ham.citybuildersim.BuildingType.class), false));
+            return null;
+        });
+        return receiptTotals();   // its own wait on the FX thread, outside the one above
+    }
+
+    /** The receipts' totals in today's money, newest first, as the card reads them. */
+    public List<Double> receiptTotals() throws Exception {
+        return fx(() -> {
+            List<Double> out = new ArrayList<>();
+            for (BuildScreen.Receipt r : ui.buildScreen.receipts) out.add(ui.buildScreen.paidToday(r)[0]);
+            return out;
+        });
     }
 
     /** The stage put away. */

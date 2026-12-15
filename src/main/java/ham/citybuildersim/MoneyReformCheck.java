@@ -49,6 +49,9 @@ import java.util.TreeMap;
  *      Borrow's issue refuses a draft that is not its ask's sum, or one cleared to nothing (REV-CUR1 delta 5, 7).
  *  14. the bank's offer (Issue and accept on the bond, on the bill, Accept with the cash), the overdraft and Call it take the
  *      money of their press (REV-CUR1 delta 6, B): each pressed before a reform moves nothing, and says why; each pressed now runs.
+ *  15. the gate (REV-CUR1 delta 7 and 8): every money-moving call on the city, Borrow, the funding quote, the bank, the exchange, the
+ *      order book and the fund pinned by signature, a door marked Gated or a bare form with why and the classes that call it; the
+ *      screens call doors alone; each door refuses a gesture, a draft or a quote a reform has gone from, and counts no gate passed.
  */
 public class MoneyReformCheck {
 
@@ -451,7 +454,8 @@ public class MoneyReformCheck {
             boolean gate = !g.current(old), now = g.current(g.draft(5)) && g.current(MoneyDraft.NONE) && g.current(new MoneyDraft(0, epoch));
             boolean told = g.getInbox().live(Inbox.MONEY_REFUSED) != null;
             double paidIn = g.fundPayIn(old), drawnOut = g.fundDrawOut(old);
-            boolean shares = g.fundBuyShares(0, old, Double.NaN), bonds = g.fundBuyBond(0, old, Double.NaN),
+            // The fund's doors as the ticket calls them, its gesture of today's money and its sum drawn in the old (REV-CUR1 delta 8, 1).
+            boolean shares = g.fundBuyShares(g.moneyEpoch(), 0, old, Double.NaN), bonds = g.fundBuyBond(g.moneyEpoch(), 0, old, Double.NaN),
                     packages = g.fundBuyPackages(LoanPackage.Kind.values()[0], old);
             double bought = g.buyForeignCurrency(old, null), sold = g.sellForeignCurrency(old, null);
             Borrowing.Booked booked = Borrowing.issue(g, old, new Borrowing.Ask("Term", null, 10, 1_000, Auction.Cap.DEFAULT, false, false), null);
@@ -584,72 +588,211 @@ public class MoneyReformCheck {
         }
     }
 
-    /* ----- 15. the gate is the guarantee: every money-moving call a screen makes takes the epoch (REV-CUR1 delta 7, 2026-12-15) ----- */
+    /* ----- 15. the gate is the guarantee: every money-moving call a screen makes takes the epoch (REV-CUR1 delta 7, 2026-12-15) -----
+       Since delta 8 the calls are pinned here by owner and signature, whatever their annotations say: each a door (Game.Gated, what a
+       screen calls) or a call no screen makes, with why and the classes that make it. A door unmarked, a new overload, a screen calling
+       a bare form, or a new class calling one, is red. */
 
-    /** The calls the review named, each to be gated: the registry (Game.Gated) must hold every one. */
-    static final List<String> REVIEWED = List.of("buyLandParcels", "handleForeignForCash", "paveRoads", "buildStack", "resolveBank", "defaultOnForeignDebt",
-            "fitForCity", "handSiteAbroad", "demolish", "buyOutAndDemolish", "restartShell", "demolishShell", "fundSellShares", "fundSellBond",
-            "fundBuyShares", "fundBuyBond", "acceptPreferredOffer", "fundPreferredOffer", "onTheOverdraft", "callLine", "reformCurrency");
+    /** One money-moving call by its owner and signature: a door (`why` null), or a call no screen makes, why, and the classes that make it. */
+    record Move(String sig, String why, List<String> callers) {
+        boolean door() { return why == null; }
+    }
+
+    static Move door(String sig) { return new Move(sig, null, List.of()); }
+
+    static Move model(String sig, String why, String... callers) { return new Move(sig, why, List.of(callers)); }
+
+    /** The owners whose calls are pinned: the city, Borrow's and the funding quote's issues, the bank, the exchange, the order book, the fund. */
+    static final List<Class<?>> OWNERS = List.of(Game.class, Borrowing.class, GapFunding.class, Bank.class, Exchange.class, OrderBook.class, TreasuryFund.class);
+
+    private static final String IN_GAME = "Game's alone: behind its door, or the month's", CHECKS = "no caller but the checks",
+            PLAYTEST = "Game's behind its door, or the month's; the playtest's city";
+
+    /** Every money-moving call on the owners, pinned by signature (REV-CUR1 delta 8, 1 and 2). */
+    static final List<Move> MOVES = List.of(
+            // The doors: what a screen calls, each refusing a gesture or a sum a reform has gone from.
+            door("Game.reformCurrency(double,int)"), door("Game.acceptPreferredOffer(int)"), door("Game.fundPreferredOffer(int,boolean)"),
+            door("Game.onTheOverdraft(int,double,Supplier,Object)"), door("Game.callLine(Debt,int)"), door("Game.fundPayIn(MoneyDraft)"),
+            door("Game.fundDrawOut(MoneyDraft)"), door("Game.fundBuyPackages(Kind,MoneyDraft)"), door("Game.buyForeignCurrency(MoneyDraft,String)"),
+            door("Game.sellForeignCurrency(MoneyDraft,String)"), door("Game.buyBack(Debt,MoneyDraft,double)"), door("Game.buyLandParcels(int,List)"),
+            door("Game.handleForeignForCash(int,String,double,int,double,boolean)"),
+            door("Game.handleForeignForCash(int,String,String,double,int,double,boolean)"), door("Game.paveRoads(int,long)"),
+            door("Game.buildStack(int,BuildingsTemplate,long,boolean)"), door("Game.resolveBank(int)"), door("Game.defaultOnForeignDebt(int,String)"),
+            door("Game.fitForCity(int,BuildingsTemplate,String)"), door("Game.handSiteAbroad(int,String)"), door("Game.demolish(int,BuildingsTemplate,long)"),
+            door("Game.buyOutAndDemolish(int,BuildingsTemplate,long)"), door("Game.restartShell(int,int)"), door("Game.demolishShell(int,int)"),
+            door("Game.fundBuyShares(int,int,MoneyDraft,double)"), door("Game.fundBuyBond(int,int,MoneyDraft,double)"),
+            door("Game.fundSellShares(int,int,double,double)"), door("Game.fundSellBond(int,int,double,double)"),
+            door("Game.fundCancelOrder(int,int)"), door("Game.fundCancelPackages(int,Kind)"),
+            door("Borrowing.issue(Game,MoneyDraft,Ask,DebtQuote)"), door("GapFunding.issue(Game,Quote,Cap)"), door("GapFunding.issueThen(Game,Quote,Cap,Runnable)"),
+            // Their bare forms.
+            model("Game.reformCurrency(double)", IN_GAME, "Game"),
+            model("Game.acceptPreferredOffer()", PLAYTEST, "Game", "LongPlaytest"),
+            model("Game.onTheOverdraft(double,Supplier)", IN_GAME, "Game"),
+            model("Game.callLine(Debt)", IN_GAME, "Game"),
+            model("Game.fundPayIn(double)", PLAYTEST, "Game", "LongPlaytest"),
+            model("Game.fundDrawOut(double)", IN_GAME, "Game"),
+            model("Game.fundBuyPackages(double)", CHECKS),
+            model("Game.fundBuyPackages(Kind,double)", IN_GAME, "Game"),
+            model("Game.buyForeignCurrency(double)", "the playtest's city", "LongPlaytest"),
+            model("Game.buyForeignCurrency(double,String)", IN_GAME, "Game"),
+            model("Game.sellForeignCurrency(double)", CHECKS),
+            model("Game.sellForeignCurrency(double,String)", IN_GAME, "Game"),
+            model("Game.buyBack(Debt,double,double)", PLAYTEST, "Game", "LongPlaytest"),
+            model("Game.buyLandParcels(List)", IN_GAME, "Game"),
+            model("Game.handleForeignForCash(String,double,int,double,boolean)", IN_GAME, "Game"),
+            model("Game.handleForeignForCash(String,String,double,int,double,boolean)", IN_GAME, "Game"),
+            model("Game.paveRoads(long)", "the auto-builder's; " + PLAYTEST, "AutoBuilder", "Game", "LongPlaytest"),
+            model("Game.buildStack(BuildingsTemplate,long,boolean)", "the auto-builder's and the price index's reference city; " + PLAYTEST,
+                    "AutoBuilder", "CpiReferenceFinding", "Game", "LongPlaytest"),
+            model("Game.buildStack(BuildingsTemplate,long,boolean,int)", "the auto-builder's; " + IN_GAME, "AutoBuilder", "Game"),
+            model("Game.resolveBank()", PLAYTEST, "Game", "LongPlaytest"),
+            model("Game.defaultOnForeignDebt(String)", IN_GAME, "Game"),
+            model("Game.fitForCity(BuildingsTemplate,String)", IN_GAME, "Game"),
+            model("Game.handSiteAbroad(String)", IN_GAME, "Game"),
+            model("Game.demolish(BuildingsTemplate,long)", IN_GAME, "Game"),
+            model("Game.buyOutAndDemolish(BuildingsTemplate,long)", IN_GAME, "Game"),
+            model("Game.restartShell(int)", IN_GAME, "Game"),
+            model("Game.demolishShell(int)", IN_GAME, "Game"),
+            model("Game.fundBuyShares(int,double)", CHECKS),
+            model("Game.fundBuyShares(int,double,double)", IN_GAME, "Game"),
+            model("Game.fundBuyBond(int,double)", CHECKS),
+            model("Game.fundBuyBond(int,double,double)", IN_GAME, "Game"),
+            model("Game.fundSellShares(int,double)", CHECKS),
+            model("Game.fundSellShares(int,double,double)", PLAYTEST, "Game", "LongPlaytest"),
+            model("Game.fundSellBond(int,double)", CHECKS),
+            model("Game.fundSellBond(int,double,double)", IN_GAME, "Game"),
+            // A cancellation frees the cash its order held and transfers none (TreasuryFund.handReserve()); its door counts the orders.
+            model("Game.fundCancelOrder(int)", IN_GAME, "Game"),
+            model("Game.fundCancelPackages(Kind)", IN_GAME, "Game"),
+            // The routes the review named: land, a repurchase, the debt issues.
+            model("Game.buyLandParcel(int)", "the auto-builder's; " + PLAYTEST, "AutoBuilder", "Game", "LongPlaytest"),
+            model("Game.buyLandBlock()", CHECKS),
+            model("Game.repurchaseDebt(Debt)", "the playtest's city", "LongPlaytest"),
+            model("Game.handleTBillLogic(double,int,double)", PLAYTEST, "Game", "LongPlaytest"),
+            model("Game.handleTBillLogic(double,int,double,Cap)", "Borrow's and the funding quote's issues past their gate; " + IN_GAME,
+                    "Borrowing", "Game", "GapFunding"),
+            model("Game.handleMediumBondLogic(double,int,double)", "the playtest's city", "LongPlaytest"),
+            model("Game.handleMediumBondLogic(double,int,double,Cap)", "Borrow's issue past its gate; " + IN_GAME, "Borrowing", "Game"),
+            model("Game.handleLongBondLogic(double,int,double)", "the playtest's city", "LongPlaytest"),
+            model("Game.handleLongBondLogic(double,int,double,Cap)", IN_GAME, "Game"),
+            model("Game.handleLongBondLogic(double,int,double,Cap,boolean)", "Borrow's issue past its gate; " + IN_GAME, "Borrowing", "Game"),
+            model("Game.handleLongBondForCash(double,int,double)", PLAYTEST, "Game", "LongPlaytest"),
+            model("Game.handleLongBondForCash(double,int,double,Cap)", "the funding quote's issue past its gate, the auto-builder's; " + IN_GAME,
+                    "AutoBuilder", "Game", "GapFunding"),
+            model("Game.handleFloatingNoteLogic(double,int,double)", CHECKS),
+            model("Game.handleFloatingNoteLogic(double,int,double,Cap)", "Borrow's issue past its gate; " + IN_GAME, "Borrowing", "Game"),
+            model("Game.handleLinkedBondLogic(double,int,double)", CHECKS),
+            model("Game.handleLinkedBondLogic(double,int,double,Cap)", "Borrow's issue past its gate; " + IN_GAME, "Borrowing", "Game"),
+            model("Game.handleForeignLogic(String,double,int,double,boolean)", "the playtest's city", "LongPlaytest"),
+            model("Game.handleForeignLogic(String,String,double,int,double,boolean)", "Borrow's issue past its gate; " + IN_GAME, "Borrowing", "Game"),
+            // The doors' counter, which the window's watch reads: a screen calling it would count a gate no money passed (delta 8, 3).
+            model("Game.gate(MoneyDraft[])", "the doors' own", "Borrowing", "Game", "GapFunding"),
+            model("Borrowing.issue(Game,Ask,DebtQuote)", "its door's body", "Borrowing"),
+            // The bank, the exchange, the order book and the fund: the month's markets, the load and the reform.
+            model("Bank.buyBond(double,double)", "the bond market's clearing", "BondMarket"),
+            model("Bank.sellBond(double,double)", "the bond market's clearing and the bank's own month", "Bank", "BondMarket"),
+            model("Bank.issuePreferred(double,double,double)", "the offer accepted, behind its door, or the month's", "Game"),
+            model("Bank.lend(double)", "the month's lending", "Game"),
+            model("Bank.buyBackOwnShares(double)", "the exchange's month", "Exchange"),
+            model("Bank.issueOwnShares(double)", "the exchange's month", "Exchange"),
+            model("Exchange.takeMonth(Equity,HouseholdBalance,Bank,Companies,double[],double,double,int)", CHECKS),
+            model("Exchange.takeMonth(Equity,HouseholdBalance,Bank,Companies,double[],double,double,int,double)", CHECKS),
+            model("Exchange.takeMonth(Equity,HouseholdBalance,Bank,Companies,double[],double,double,int,double,double)", "the month's trading", "Exchange", "Game"),
+            model("OrderBook.submit(String,Side,double,double,int,Clearing)", "the bond market's and the exchange's clearing", "BondMarket", "Exchange"),
+            model("OrderBook.submit(String,Side,double,double,int,Clearing,boolean)", "the exchange's clearing", "Exchange", "OrderBook"),
+            model("TreasuryFund.restore(State)", "the load", "Game"),
+            model("TreasuryFund.reset()", "the fund's own fresh start", "TreasuryFund"),
+            model("TreasuryFund.redenominate(double)", "the reform itself, behind its door", "Game"));
 
     static void gateGuard() throws Exception {
-        out.println("\n--- 15. the gate: every money-moving call is marked Gated and takes the epoch, the screens call none bare,"
-                + " and each refuses an epoch a reform has gone from, on its own (REV-CUR1 delta 7) ---");
-        List<java.lang.reflect.Method> gated = new ArrayList<>();
-        for (java.lang.reflect.Method m : Game.class.getDeclaredMethods()) if (m.isAnnotationPresent(Game.Gated.class)) gated.add(m);
-        java.util.Set<String> names = new java.util.TreeSet<>();
-        for (java.lang.reflect.Method m : gated) names.add(m.getName());
-        List<String> missing = new ArrayList<>(REVIEWED);
-        missing.removeAll(names);
-        assertTrue("the registry holds every call the review named (" + names.size() + " names; missing " + missing + ")", missing.isEmpty());
-        List<String> noEpoch = new ArrayList<>();
-        for (java.lang.reflect.Method m : gated) {
-            boolean takes = false;
-            for (Class<?> p : m.getParameterTypes()) takes |= p == int.class || p == MoneyDraft.class;
-            if (!takes || !java.lang.reflect.Modifier.isPublic(m.getModifiers())) noEpoch.add(m.getName());
-        }
-        assertTrue("every Gated call is public and takes the epoch, or its sums as drafts (" + noEpoch + ")", noEpoch.isEmpty());
-
-        // The screens: every call to a gated name, read off the interface's class files, is to a Gated form (the benches drive from code).
-        java.util.Map<String, java.lang.reflect.Method> byDescriptor = new java.util.HashMap<>();
-        for (java.lang.reflect.Method m : Game.class.getDeclaredMethods()) byDescriptor.put(m.getName() + ":" + descriptor(m), m);
-        List<String> bare = new ArrayList<>();
-        int read = 0, calls = 0;
-        for (java.util.Map.Entry<String, byte[]> c : uiClasses().entrySet()) {
-            read++;
-            for (String call : calls(c.getValue())) {
-                if (!call.startsWith("ham/citybuildersim/Game.")) continue;
-                String nameDesc = call.substring("ham/citybuildersim/Game.".length());
-                if (!names.contains(nameDesc.substring(0, nameDesc.indexOf(':')))) continue;
-                calls++;
-                java.lang.reflect.Method m = byDescriptor.get(nameDesc);
-                if (m == null || !m.isAnnotationPresent(Game.Gated.class)) bare.add(c.getKey() + " -> " + nameDesc);
+        out.println("\n--- 15. the gate: every money-moving call is pinned, a door marked Gated or one no screen makes, the screens call none bare,"
+                + " and each door refuses an epoch a reform has gone from, on its own (REV-CUR1 delta 7, 8) ---");
+        java.util.Map<String, java.lang.reflect.Method> bySig = new java.util.HashMap<>();
+        java.util.Map<String, java.lang.reflect.Method> byCall = new java.util.HashMap<>();
+        for (Class<?> c : OWNERS) {
+            for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
+                if (!java.lang.reflect.Modifier.isPublic(m.getModifiers()) || m.isSynthetic()) continue;
+                bySig.put(sig(m), m);
+                byCall.put(c.getName().replace('.', '/') + "." + m.getName() + ":" + descriptor(m), m);
             }
         }
-        assertTrue("fixture: the interface's class files are read (" + read + ") and call gated names (" + calls + ")", read > 100 && calls >= REVIEWED.size());
-        assertTrue("no screen calls a gated name in its bare form (" + bare + ")", bare.isEmpty());
+        java.util.Map<String, Move> pinned = new java.util.HashMap<>();
+        java.util.Set<String> names = new java.util.HashSet<>();
+        List<String> missing = new ArrayList<>(), unmarked = new ArrayList<>(), unlisted = new ArrayList<>();
+        List<java.lang.reflect.Method> doors = new ArrayList<>();
+        for (Move v : MOVES) {
+            pinned.put(v.sig(), v);
+            names.add(v.sig().substring(0, v.sig().indexOf('(')));
+            java.lang.reflect.Method m = bySig.get(v.sig());
+            if (m == null) { missing.add(v.sig()); continue; }
+            if (!v.door()) continue;
+            doors.add(m);
+            boolean takes = false;
+            for (Class<?> p : m.getParameterTypes()) takes |= p == int.class || p == MoneyDraft.class || p == GapFunding.Quote.class;
+            if (!m.isAnnotationPresent(Game.Gated.class) || !takes) unmarked.add(v.sig());
+        }
+        assertTrue("every pinned call is a public method of its owner (" + MOVES.size() + " pinned; missing " + missing + ")", missing.isEmpty());
+        assertTrue("every door of the " + doors.size() + " is marked Gated and takes the epoch, a draft or a quote: one unmarked is red here (" + unmarked + ")",
+                unmarked.isEmpty() && doors.size() > 30);
+        for (java.lang.reflect.Method m : bySig.values()) {
+            String s = sig(m);
+            Move v = pinned.get(s);
+            if (m.isAnnotationPresent(Game.Gated.class) && (v == null || !v.door())) unlisted.add(s + " marked Gated, no door here");
+            else if (v == null && names.contains(s.substring(0, s.indexOf('(')))) unlisted.add(s);
+        }
+        java.util.Collections.sort(unlisted);
+        assertTrue("every Gated call on the owners is a door here, and every public overload of a pinned name is pinned (" + unlisted + ")", unlisted.isEmpty());
 
-        // Each Gated call, handed an epoch a reform has gone from, is refused by the gate itself: nothing moves and the inbox says so.
+        // Every class in the tree read off its class file, the checks and benches aside (they drive the model from code): a screen calls
+        // only doors, and any other class only the bare forms whose line names it.
+        List<String> bare = new ArrayList<>(), others = new ArrayList<>();
+        java.util.Set<String> reached = new java.util.TreeSet<>();
+        int read = 0, screens = 0;
+        for (java.util.Map.Entry<String, byte[]> c : classes("ham/citybuildersim/", true).entrySet()) {
+            String path = c.getKey(), file = path.substring(path.lastIndexOf('/') + 1);
+            String outer = file.replace(".class", "").replaceAll("[$].*", "");
+            if (bench(file) || outer.endsWith("Check")) continue;
+            boolean screen = path.startsWith("ui/") && path.indexOf('/', 3) < 0;
+            read++;
+            if (screen) screens++;
+            String by = (screen ? "ui/" : "") + outer;
+            for (String call : calls(c.getValue())) {
+                java.lang.reflect.Method m = byCall.get(call);
+                Move v = m == null ? null : pinned.get(sig(m));
+                if (m == null || !names.contains(sig(m).substring(0, sig(m).indexOf('(')))) continue;
+                if (v != null && v.door()) { if (screen) reached.add(v.sig()); continue; }
+                if (screen) bare.add(by + " -> " + sig(m));
+                else if (v == null || !v.callers().contains(by)) others.add(by + " -> " + sig(m));
+            }
+        }
+        assertTrue("fixture: the tree's class files are read (" + read + "), the screens' among them (" + screens + "), reaching "
+                + reached.size() + " of the doors", read > 1_000 && screens > 100 && reached.size() > doors.size() / 2);
+        assertTrue("no screen calls a money-moving call but through its door (" + bare + ")", bare.isEmpty());
+        assertTrue("no other class calls a bare form but those its line names (" + others + ")", others.isEmpty());
+
+        // Each door, handed an epoch a reform has gone from, or a draft or a quote drawn before it, is refused by the gate itself: nothing
+        // moves, no gate is counted passed, and the inbox says so.
         Game g = new Game(GameFiles.scratch("money-reform-gate"));
         PrintStream was = System.out;
         System.setOut(new PrintStream(java.io.OutputStream.nullOutputStream()));
         List<String> through = new ArrayList<>();
-        boolean told;
+        boolean told, wrappers;
         try {
             g.run();
+            GapFunding.Quote quote = GapFunding.paper(g, GapFunding.Way.BOND, 1_000, GapFunding.defaultTerm(GapFunding.Way.BOND), Auction.Cap.DEFAULT);
             g.reformCurrencyForTest(10);
             int now = g.moneyEpoch(), old = now - 1;
             g.getInbox().reset();
-            for (java.lang.reflect.Method m : gated) {
+            for (java.lang.reflect.Method m : doors) {
                 double[] before = g.moneyPrint();
                 long refused = g.gatesRefused(), passed = g.gatesPassed();
-                String what = m.getName() + java.util.Arrays.toString(m.getParameterTypes());
                 try {
-                    m.invoke(g, staleArgs(m, old, now));
+                    m.invoke(java.lang.reflect.Modifier.isStatic(m.getModifiers()) ? null : g, staleArgs(m, old, now, g, quote));
                 } catch (java.lang.reflect.InvocationTargetException e) {
-                    through.add(what + " threw " + e.getCause());
+                    through.add(sig(m) + " threw " + e.getCause());
                     continue;
                 }
-                if (g.gatesRefused() != refused + 1 || g.gatesPassed() != passed || !java.util.Arrays.equals(before, g.moneyPrint())) through.add(what);
+                if (g.gatesRefused() != refused + 1 || g.gatesPassed() != passed || !java.util.Arrays.equals(before, g.moneyPrint())) through.add(sig(m));
             }
             told = g.getInbox().all().stream().filter(n -> n.getKey().equals(Inbox.MONEY_REFUSED)).count() == 1;
             // ...and a press of the old money let go a month on, its line settled by then, is refused with no second line (REV-CUR1 delta 7, 10).
@@ -658,16 +801,33 @@ public class MoneyReformCheck {
             double late = g.resolveBank(old);
             told &= late == 0 && g.refusals() == refusals + 1
                     && g.getInbox().all().stream().filter(n -> n.getKey().equals(Inbox.MONEY_REFUSED)).count() == 1;
+            // ...and the screens' checks and wrappers count no gate, passed or refused: only a door does (REV-CUR1 delta 8, 3).
+            long passed = g.gatesPassed(), refused = g.gatesRefused();
+            wrappers = g.inMoneyOf(g.moneyEpoch(), () -> { }) && g.inToday(g.moneyEpoch()) && g.current(g.draft(5))
+                    && !g.inMoneyOf(old, () -> { }) && !g.inToday(old) && !g.current(new MoneyDraft(5, old))
+                    && g.gatesPassed() == passed && g.gatesRefused() == refused;
         } finally {
             System.setOut(was);
         }
-        assertTrue("each of the " + gated.size() + " Gated calls, in an epoch a reform has gone from, is refused by the gate and moves no money (" + through + ")",
-                through.isEmpty() && gated.size() >= REVIEWED.size());
+        assertTrue("each of the " + doors.size() + " doors, in an epoch a reform has gone from, is refused by the gate and moves no money (" + through + ")",
+                through.isEmpty());
         assertTrue("...and the inbox says the money was reformed, in one notice for them all, a month on too", told);
+        assertTrue("the screens' checks and wrappers (current, inToday, inMoneyOf) count no gate, passed or refused: only a door does", wrappers);
     }
 
-    /** Arguments for a Gated call: its first int, the epoch, `stale` (else its draft's); the rest plain, never read by a gate that refuses. */
-    static Object[] staleArgs(java.lang.reflect.Method m, int stale, int now) {
+    /** A method as the pinned list names it: its owner's and its parameters' simple names. */
+    static String sig(java.lang.reflect.Method m) {
+        StringBuilder s = new StringBuilder(m.getDeclaringClass().getSimpleName()).append('.').append(m.getName()).append('(');
+        Class<?>[] ps = m.getParameterTypes();
+        for (int i = 0; i < ps.length; i++) s.append(i > 0 ? "," : "").append(ps[i].getSimpleName());
+        return s.append(')').toString();
+    }
+
+    /**
+     * Arguments for a door: its first int, the epoch, `stale` (else its draft's, or its quote's, struck before the reform); the rest plain,
+     * never read by a gate that refuses. What it would run after the gate moves the cash, so a door that let it through is seen.
+     */
+    static Object[] staleArgs(java.lang.reflect.Method m, int stale, int now, Game g, GapFunding.Quote quote) {
         Class<?>[] ps = m.getParameterTypes();
         int epochAt = -1;
         for (int i = 0; i < ps.length && epochAt < 0; i++) if (ps[i] == int.class) epochAt = i;
@@ -682,7 +842,12 @@ public class MoneyReformCheck {
             else if (p == String.class) a[i] = "USD";
             else if (p == MoneyDraft.class) a[i] = new MoneyDraft(1, epochAt < 0 ? stale : now);
             else if (p == List.class) a[i] = List.of();
-            else if (p == java.util.function.Supplier.class) a[i] = (java.util.function.Supplier<Object>) () -> null;
+            else if (p == Game.class) a[i] = g;
+            else if (p == GapFunding.Quote.class) a[i] = quote;
+            else if (p == Auction.Cap.class) a[i] = Auction.Cap.DEFAULT;
+            else if (p == Borrowing.Ask.class) a[i] = new Borrowing.Ask("Term", null, 10, 1, Auction.Cap.DEFAULT, false, false);
+            else if (p == Runnable.class) a[i] = (Runnable) () -> g.setCashForTest(g.getCash() + 1);
+            else if (p == java.util.function.Supplier.class) a[i] = (java.util.function.Supplier<Object>) () -> { g.setCashForTest(g.getCash() + 1); return null; };
         }
         return a;
     }
@@ -703,24 +868,23 @@ public class MoneyReformCheck {
         };
     }
 
-    /** The interface's class files by name, the benches aside (they drive the window from code): listed in the classes' folder or their jar, read as loaded. */
-    static java.util.Map<String, byte[]> uiClasses() throws Exception {
+    /** The class files under `dir` by their path below it, listed in the classes' folder or their jar and read as loaded; `deep`, its packages' too. */
+    static java.util.Map<String, byte[]> classes(String dir, boolean deep) throws Exception {
         java.util.Map<String, byte[]> found = new java.util.TreeMap<>();
         Path at = Path.of(MoneyReformCheck.class.getProtectionDomain().getCodeSource().getLocation().toURI());
-        String dir = "ham/citybuildersim/ui/";
         if (java.nio.file.Files.isDirectory(at)) {
-            try (java.util.stream.Stream<Path> files = java.nio.file.Files.list(at.resolve(dir))) {
+            Path root = at.resolve(dir);
+            try (java.util.stream.Stream<Path> files = deep ? java.nio.file.Files.walk(root) : java.nio.file.Files.list(root)) {
                 for (Path f : (Iterable<Path>) files::iterator) {
-                    String n = f.getFileName().toString();
-                    if (n.endsWith(".class") && !bench(n)) found.put(n, loaded(dir + n));
+                    String n = root.relativize(f).toString().replace('\\', '/');
+                    if (n.endsWith(".class")) found.put(n, loaded(dir + n));
                 }
             }
         } else {
             try (java.util.jar.JarFile jar = new java.util.jar.JarFile(at.toFile())) {
                 for (java.util.jar.JarEntry e : java.util.Collections.list(jar.entries())) {
                     String n = e.getName();
-                    if (n.startsWith(dir) && n.indexOf('/', dir.length()) < 0 && n.endsWith(".class") && !bench(n.substring(dir.length())))
-                        found.put(n.substring(dir.length()), loaded(n));
+                    if (n.startsWith(dir) && n.endsWith(".class") && (deep || n.indexOf('/', dir.length()) < 0)) found.put(n.substring(dir.length()), loaded(n));
                 }
             }
         }
