@@ -37,7 +37,7 @@ final class FinanceSheets {
 
     /** A gain's colour, a loss's, and nothing's. */
     static String gainTone(double v) {
-        return Math.abs(v) < Money.NOTHING ? Palette.TEXT_LABEL : v > 0 ? Palette.GOOD : Palette.BAD;
+        return Money.nothing(v) ? Palette.TEXT_LABEL : v > 0 ? Palette.GOOD : Palette.BAD;
     }
 
     /** A share of what a line is carried at, signed, for the quiet word under a gain; ten times it and over, how many times it is worth. */
@@ -152,7 +152,7 @@ final class FinanceSheets {
     /** THE NEXT SIX MONTHS ON THE BOOKS: a row a month, what each opens and closes at and what moves it between; the months' own sums under them. */
     static Sheet months(List<Debt.BooksMonth> ahead, int month, Formats.Unit unit) {
         boolean repaid = false;
-        for (Debt.BooksMonth b : ahead) repaid |= b.repaid() >= Money.NOTHING;
+        for (Debt.BooksMonth b : ahead) repaid |= b.repaid() > 0;
         List<Column> cols = new ArrayList<>(List.of(Column.of("opening", "Opening", "", 78), Column.of("interest", "Interest", "", 74), Column.of("coupon", "Coupon", "", 74),
                 Column.of("amortised", "Amortised", "", 80)));
         if (repaid) cols.add(Column.of("repaid", "Repaid", "", 74));
@@ -249,7 +249,7 @@ final class FinanceSheets {
     }
 
     private static Cell held(double v, Formats.Unit unit) {
-        return Money.something(v) ? Cell.of(Formats.cell(v, unit), v) : Cell.of("—", v).in(Palette.TEXT_MUTED);
+        return Double.isFinite(v) && v != 0 ? Cell.of(Formats.cell(v, unit), v) : Cell.of("—", v).in(Palette.TEXT_MUTED);
     }
 
     /** The bonds to pick a book from, the largest first and the one on show marked: some of them when asked. */

@@ -2587,7 +2587,7 @@ final class PolicyScreen {
         boolean noIncome = true;
         for (Sector s : ui.game.getSectors().all()) {
             SectorBooks.SectorMonth m = ui.game.getSectorBooks().get(s);
-            if (Math.abs(m.tax()) >= .0005) continue;
+            if (m.tax() != 0) continue;
             n++;
             noIncome &= m.preTaxIncome() <= 0;
         }
@@ -2637,7 +2637,7 @@ final class PolicyScreen {
 
     /** What a tax took last month and its share of the take, as the old bar's legend said it ("$226k a month · 41%"); Sales is net, Property's rate is a year's. */
     String takeWords(int i, double[] booked, double[] shares) {
-        if (Math.abs(booked[i]) < .0005) return "nothing last month";
+        if (booked[i] == 0) return "nothing last month";
         return money(booked[i]) + " a month" + ("Sales".equals(TAX_NAMES[i]) ? ", net" : "")
                 + (Double.isNaN(shares[i]) ? "" : " · " + pct0(shares[i]))
                 + ("Property".equals(TAX_NAMES[i]) ? " · rate is a year" : "");
@@ -3237,7 +3237,7 @@ final class PolicyScreen {
 
     /** Whether a payer paid nothing to speak of and is folded into one row (a sector in refund is not: it is owed). */
     static boolean paidNothing(Payer p) {
-        return Math.abs(p.paid()) < .0005 && p.chip() == null && !"bank".equals(p.key());
+        return Math.abs(p.paid()) < Money.foldAt(.0005) && p.chip() == null && !"bank".equals(p.key());
     }
 
     /* ------------------------------ WHO PAYS (UX23) ------------------------------ */
@@ -4578,7 +4578,7 @@ final class PolicyScreen {
     String holdingsBankWords(Game.HoldingsPlan plan) {
         Game g = ui.game;
         double gain = g.bankGainOnHoldingsMove(plan);
-        String shown = Money.nothing(gain) ? "no gain or loss"
+        String shown = gain == 0 ? "no gain or loss"
                 : (gain < 0 ? "a loss of " : "a gain of ") + money(Math.abs(gain));
         String tail = ", " + capitalFromTo(g.getBank().bindingRatio(), g.bankRatioAfterHoldingsMove(plan));
         return plan.centralBankBuys()

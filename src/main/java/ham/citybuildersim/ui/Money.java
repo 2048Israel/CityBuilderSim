@@ -181,11 +181,24 @@ public final class Money {
     /** A money figure under this either way, thousands, is too small for a line or a word of its own on a screen: half a thousand of today's (2025's) dollars, priced at the founding's level (times PriceLevel.FACTOR, as every nominal anchor is: EP2), $12.95 of 1900. */
     public static final double NOTHING = .5 * PriceLevel.FACTOR;
 
-    /** Whether a money figure, thousands, is under NOTHING either way, so a screen says nothing of it (EP2: the literal half-thousand the screens held hid a 1900 city's lines). */
-    public static boolean nothing(double thousands) { return Math.abs(thousands) < NOTHING; }
+    /** The denomination of the city bound to the window, read live after a reform. */
+    private static volatile Denomination denomination;
 
-    /** Whether a money figure, thousands, is NOTHING or more either way, so a screen gives it a line or a word: nothing()'s other side, and false for a figure that is not a number, as the literal test was (EP2). */
-    public static boolean something(double thousands) { return Math.abs(thousands) >= NOTHING; }
+    static void use(Denomination unit) { denomination = unit; }
+
+    /** A founding-money threshold for folding optional detail, in the window's current unit. */
+    static double foldAt(double foundingThousands) {
+        Denomination unit = denomination;
+        return unit == null ? foundingThousands : unit.money(foundingThousands);
+    }
+
+    static double foldAt() { return foldAt(NOTHING); }
+
+    /** Whether a local amount is small enough to fold into its summary. */
+    public static boolean nothing(double thousands) { return Math.abs(thousands) < foldAt(); }
+
+    /** Whether a local amount is large enough to give it a separate detail row. */
+    public static boolean something(double thousands) { return Math.abs(thousands) >= foldAt(); }
 
     /**
      * Somebody else's money, marked as such: "US$" in place of the city's sign.

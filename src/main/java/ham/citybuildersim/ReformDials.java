@@ -1,6 +1,7 @@
 package ham.citybuildersim;
 
 import ham.citybuildersim.ResearchCatalog.Field;
+import ham.citybuildersim.ui.BooksBench;
 import ham.citybuildersim.ui.KeptBench;
 import ham.citybuildersim.ui.Pieces.ActionButton;
 import javafx.scene.Node;
@@ -133,7 +134,7 @@ final class ReformDials {
                 checkBuybackPresets(game, bench);
                 checkFundingGap(game, bench);
                 checkInvestorEstimate(game, bench);
-                checkUnitLimit(game, factor, fuel);
+                checkUnitLimit(game, bench, factor, fuel);
             }
         } finally {
             bench.release();
@@ -274,7 +275,7 @@ final class ReformDials {
         exchange.setMoneyRates(quotes);
     }
 
-    private static void checkUnitLimit(Game game, double factor, Grid fuel) {
+    private static void checkUnitLimit(Game game, KeptBench bench, double factor, Grid fuel) {
         for (int i = 0; i < 3; i++) {
             boolean reformed = game.reformCurrencyForTest(factor);
             check("the unit limit fixture completes reform " + (i + 2), reformed);
@@ -329,6 +330,25 @@ final class ReformDials {
                 close(was, limitFuel.at(2)) && close(tax.getFuelDuty(), limitFuel.at(3)));
         checkHistory(history, count, DecisionLog.TAX,
                 "Fuel duty to " + formats.amount(limitFuel.at(3), own) + " a litre at founding prices");
+
+        PriceIndex cpi = game.getPriceIndex();
+        double[] prices = cpi.toSaveArray();
+        int seen = (int) Math.round(prices[MoneyPagesCheck.MONTHS_SEEN]);
+        prices[MoneyPagesCheck.YEAR + Math.floorMod(seen - 1, PriceIndex.WINDOW)] = Denomination.UNLOCK_AT * 1.2;
+        cpi.restore(prices);
+        fresh(bench, bench.central("Currency reform", KeptBench.CENTRAL_DIALS));
+        check("with prices high enough, the unit limit blocks reform in the model and on the card",
+                cpi.getIndex() >= Denomination.UNLOCK_AT && !game.canReformCurrency()
+                        && !game.reformCurrency(Denomination.FACTORS[0])
+                        && MoneyWordsCheck.pageWords(bench).contains("The currency unit has reached its maximum. Further reform is unavailable."));
+
+        double face = game.getDenomination().money(500_000);
+        game.getDebtManager().getDebt().add(new LongTermBond(face, 120, game.getMonth(), .05));
+        fresh(bench, bench.finances());
+        check("at the unit limit, the Finances hub and statements show a nonzero subcent balance",
+                MoneyWordsCheck.pageWords(bench).stream().anyMatch(w -> w.startsWith("the paper at face,"))
+                        && BooksBench.figureOf(face, Formats.Unit.ONE).equals("<1")
+                        && BooksBench.figureOf(-face, Formats.Unit.THOUSAND).equals("(<0.1)"));
     }
 
     private static void checkHistory(DecisionLog history, int before, String kind, String expected) {

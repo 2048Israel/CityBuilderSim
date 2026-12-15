@@ -108,7 +108,7 @@ final class FinanceFigures {
         int left = soonest == null ? 0 : soonest.getMaturityMonth() - g.getMonth();
         return List.of(
                 money("treasury", "TREASURY", g.getCash(), g.hasTreasuryMonth() ? "banked " + Money.signed(g.getTreasuryChange(), false) : "no month closed yet").in(treasuryTone),
-                money("owed", "OWED", principal, principal < Money.NOTHING ? "no paper owed" : annual > 0 ? "the paper at face, " + FinancesScreen.pc(principal / annual) + " of GDP" : "the paper at face, no output yet").in(owedTone)
+                money("owed", "OWED", principal, principal <= 0 ? "no paper owed" : annual > 0 ? "the paper at face, " + FinancesScreen.pc(principal / annual) + " of GDP" : "the paper at face, no output yet").in(owedTone)
                         .to("The book: every piece of paper, and what each would cost to retire", "The book", null),
                 yourRate(g),
                 money("coupon", "COUPON", coupon, revenue > 0 ? String.format("%.1f%% of a month's take", coupon / revenue * 100) : "nothing came in")
@@ -170,7 +170,7 @@ final class FinanceFigures {
                 money("face", "FACE", l.face(), "falls due " + CityCalendar.until(g.getMonth(), debt.getMaturityMonth())),
                 money("carried", "CARRIED", l.carried(), String.format("%.2f per 100", l.carriedPer100())),
                 money("worth", "WORTH TODAY", l.worth(), "on today's curve"),
-                l.coupon() < Money.NOTHING ? Fig.of("coupon", "COUPON", l.coupon(), "discount", "wears off as interest")
+                l.coupon() <= 0 ? Fig.of("coupon", "COUPON", l.coupon(), "discount", "wears off as interest")
                         : money("coupon", "COUPON", l.coupon(), "a month, at " + FinanceSheets.coupon(l)),
                 rate("yield", "YIELD", yield, linker ? "real, today" : floater ? "expected, today" : "today"));
     }

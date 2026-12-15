@@ -1589,7 +1589,7 @@ final class TradeScreen {
 
     /** A plain step, or its name in the line of nothing when it is under NOTHING. */
     static void step(List<Step> steps, List<String> nothing, String name, double amount, String colour, String tip) {
-        if (!(Math.abs(amount) >= NOTHING)) { nothing.add(name); return; }
+        if (!(Math.abs(amount) >= Money.foldAt(NOTHING))) { nothing.add(name); return; }
         steps.add(Step.of(name, amount, colour).tip(tip));
     }
 
@@ -1717,7 +1717,7 @@ final class TradeScreen {
         String[] names = {"sold abroad", "bought abroad", incomeName(income)};
         String[] colours = {Palette.BUSINESS, Palette.BUSINESS_DARK, income >= 0 ? Palette.MONEY : Palette.MONEY_DARK};
         for (int i = 0; i < steps.length; i++) {
-            if (!(Math.abs(steps[i][2]) >= NOTHING)) continue;
+            if (!(Math.abs(steps[i][2]) >= Money.foldAt(NOTHING))) continue;
             String shown = signedD(steps[i][2]);
             widest = Math.max(widest, shown.length());
             rows.add(Pieces.ScaleRow.of(names[i], shown, List.of(Pieces.Run.of(zero + Math.min(steps[i][0], steps[i][1]), Math.abs(steps[i][1] - steps[i][0]), colours[i])
@@ -3513,8 +3513,8 @@ final class TradeScreen {
     String interventionSentence() {
         ForeignAccounts fx = ui.game.getForeignAccounts();
         List<String> did = new ArrayList<>();
-        if (fx.getBoughtThisMonth() >= Money.NOTHING) did.add("the treasury bought dollars with " + d(fx.getBoughtThisMonth()));
-        if (fx.getSoldThisMonth() >= Money.NOTHING) did.add("the treasury sold dollars for " + d(fx.getSoldThisMonth()));
+        if (fx.getBoughtThisMonth() > 0) did.add("the treasury bought dollars with " + d(fx.getBoughtThisMonth()));
+        if (fx.getSoldThisMonth() > 0) did.add("the treasury sold dollars for " + d(fx.getSoldThisMonth()));
         if (fx.getDefenceUsd() >= .005) did.add("the central bank sold " + usd(fx.getDefenceUsd()) + " defending the " + sym());
         double felt = Math.expm1(fx.getInterventionFelt());
         boolean still = Math.abs(felt) >= .0005;
@@ -3932,7 +3932,7 @@ final class TradeScreen {
         // CD9 (CD8-R, 2026-11-08): the booked line (a gain positive), not ForeignAccounts' second figure; shown dearer-positive as before.
         double moved = -ui.game.getEconomyManager().getNationalAccounts().getDebtExchangeGain();
         double sinceFounding = -ui.game.debtExchangeSinceFounding();
-        if (Math.abs(moved) > .005) {
+        if (Math.abs(moved) > Money.foldAt(.005)) {
             c.getChildren().add(cardLine("the currency moved it this month by", signedFull(moved), null,
                     moved > 0
                             ? "Dearer this month, and nobody was paid a cent for it. That is what a devaluation does to a "
@@ -3940,7 +3940,7 @@ final class TradeScreen {
                             : "Cheaper this month — the same paper, a stronger currency. It works both ways and it is not "
                               + "income either way."));
         }
-        if (Math.abs(sinceFounding) > .005) {
+        if (Math.abs(sinceFounding) > Money.foldAt(.005)) {
             c.getChildren().add(cardLine("since founding, the currency has " + (sinceFounding > 0 ? "added" : "taken off"),
                     dFull(Math.abs(sinceFounding)), null));
         }
@@ -4024,7 +4024,7 @@ final class TradeScreen {
         if (!narrow || wholesale > 0) c.getChildren().add(Kept.scope("row:wholesale", () -> cardLine("bank wholesale debt, in local money", d(wholesale), null)));
         if (!narrow || own != 0) c.getChildren().add(Kept.scope("row:own", () -> cardLine("the city's own", d(own) + (own > 0 ? " · " + usd(fx.toUsd(own)) : ""),
                 own < 0 ? Palette.BAD : null)));
-        if (!narrow || Math.abs(fx.netForeignPosition()) >= NOTHING) c.getChildren().add(Kept.scope("row:position", () -> cardLine("the treasury's position", signedD(fx.netForeignPosition()), null,
+        if (!narrow || Math.abs(fx.netForeignPosition()) >= Money.foldAt(NOTHING)) c.getChildren().add(Kept.scope("row:position", () -> cardLine("the treasury's position", signedD(fx.netForeignPosition()), null,
                 "The vault less the dollar paper - the figure a country is judged on. A city with "
                         + "deep reserves and deeper dollar debt is not rich, and the reserve line on its own says it is. "
                         + "The parked money is not in it; the city's own, above, takes it off too.")));
@@ -4144,7 +4144,7 @@ final class TradeScreen {
         ForeignAccounts fx = ui.game.getForeignAccounts();
         List<Moved> out = new ArrayList<>();
         double revalued = fx.getLastVaultRevaluation();
-        if (Math.abs(revalued) > .005) {
+        if (Math.abs(revalued) > Money.foldAt(.005)) {
             out.add(new Moved("the currency moved it " + signedD(revalued) + " this month", Palette.TEXT_LABEL, revalued > 0
                     ? "The currency fell and the same dollars are worth more at home. Nobody was paid anything: it is not "
                       + "cash until they are sold, and a sale is at that day's rate. It is what a reserve is for."
@@ -4255,7 +4255,7 @@ final class TradeScreen {
         double total = Math.abs(fx.yearsOfOutputWith(piece));
         if (total <= ForeignAccounts.INTERVENTION_LINEAR) return null;
         String kind = tradeBuying ? "purchase" : "sale";
-        boolean before = Money.something(fx.getDealtSinceReprice());
+        boolean before = fx.getDealtSinceReprice() != 0;
         String size = total >= 1 ? String.format("%.1f years", total) : String.format("%.0f%% of a year", total * 100);
         String title = before ? String.format("This %s takes the month's dealing to %s of the city's output", kind, size)
                 : String.format("This %s is %s of the city's output", kind, size);

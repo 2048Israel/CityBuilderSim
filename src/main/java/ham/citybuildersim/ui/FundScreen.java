@@ -1144,8 +1144,8 @@ final class FundScreen {
                 ? FundView.rangeWalk(h, FundView.rangeReturn(h, worthWindow.firstMonthShown(), worthWindow.lastMonthShown())) : null;
 
         // Nothing in it and nothing ever put in, in the window or before it: a line of zeros is no picture.
-        boolean bare = !Money.something(g.fundValue()) && !Money.something(g.getFund().getPutIn()) && !Money.something(g.getFund().getTakenOut()) && (walk == null
-                || !Money.something(walk.start()) && !Money.something(walk.putIn()) && !Money.something(walk.takenOut()) && !Money.something(walk.end()));
+        boolean bare = g.fundValue() == 0 && g.getFund().getPutIn() == 0 && g.getFund().getTakenOut() == 0
+                && (walk == null || walk.start() == 0 && walk.putIn() == 0 && walk.takenOut() == 0 && walk.end() == 0);
 
         /* ----- the hero: its worth, its return, what made it; the chart ----- */
         // Kept (KP5): each part of the page is a scope of its own, and what a part has only sometimes is a scope within it.
@@ -1328,7 +1328,7 @@ final class FundScreen {
     /** The verdict at the top: the fund's icon in money's blue and what it is doing, in ink. Never green or red: the model draws no danger line for a fund. */
     VBox verdictCard(Game g) {
         FundView.Portfolio p = FundView.portfolio(g);
-        boolean empty = !Money.something(p.value()) && !Money.something(p.putIn());
+        boolean empty = p.value() == 0 && p.putIn() == 0;
         Label title = strongWords(empty ? "The fund is empty" : verdictTitle(p.transferLastMonth(), p.incomeLastMonth(), g.getFund().paysWhatItEarns()),
                 Palette.SIZE_HEADING + 2, Palette.TEXT_HEAD);
         Label says = words(empty ? "Nothing has been paid in: the rules beside the page pay in, and set what it pays the treasury." : verdictLine(g, p),

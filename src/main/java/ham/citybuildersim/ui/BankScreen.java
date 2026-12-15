@@ -2213,7 +2213,7 @@ final class BankScreen {
     /** The waterfall worked out without drawing it (pure: the probe reads it): its steps, and the lines at nothing named in a line under it. */
     record Walk(List<Step> steps, List<String> nothing) { }
 
-    /** A step under half a dollar is nothing: it is left off the walk and named under it. */
+    /** Foundation for the half-dollar fold in the walk and bank details. */
     static final double NOTHING = .0005;
 
     /**
@@ -2242,7 +2242,7 @@ final class BankScreen {
                 {"On its reserves at the central bank", Bank.Line.FROM_RESERVES, Palette.MONEY_LIGHT}};
         for (Object[] w : who) {
             double a = v.applyAsDouble((Bank.Line) w[1]);
-            if (Math.abs(a) >= NOTHING) payers.add(new Slice((String) w[0], a, (String) w[2]));
+            if (Math.abs(a) >= Money.foldAt(NOTHING)) payers.add(new Slice((String) w[0], a, (String) w[2]));
         }
         step(steps, nothing, "Interest earned", v.applyAsDouble(Bank.Line.INTEREST), Icons.COIN, payers,
                 "The interest it earned, by who paid it.");
@@ -2261,7 +2261,7 @@ final class BankScreen {
                 {"Underwriting the businesses' bonds", Bank.Line.UNDERWRITING, Palette.BUSINESS_LIGHT}};
         for (Object[] f : fees) {
             double a = v.applyAsDouble((Bank.Line) f[1]);
-            if (Math.abs(a) >= NOTHING) kinds.add(new Slice((String) f[0], a, (String) f[2]));
+            if (Math.abs(a) >= Money.foldAt(NOTHING)) kinds.add(new Slice((String) f[0], a, (String) f[2]));
         }
         step(steps, nothing, "Fees", v.applyAsDouble(Bank.Line.FEES), Icons.COIN, kinds, "Its fees, by kind.");
         step(steps, nothing, "Provisions", -v.applyAsDouble(Bank.Line.PROVISIONS), Icons.ALERT, null,
@@ -2274,8 +2274,8 @@ final class BankScreen {
                 "Gains on the businesses' bonds it sold or was repaid.");
         List<Slice> running = new ArrayList<>();
         double payroll = v.applyAsDouble(Bank.Line.PAYROLL), upkeep = v.applyAsDouble(Bank.Line.UPKEEP);
-        if (Math.abs(payroll) >= NOTHING) running.add(new Slice("Its staff", -payroll, Palette.MONEY_DARK));
-        if (Math.abs(upkeep) >= NOTHING) running.add(new Slice("Its branches' upkeep", -upkeep, Palette.LADDER[2]));
+        if (Math.abs(payroll) >= Money.foldAt(NOTHING)) running.add(new Slice("Its staff", -payroll, Palette.MONEY_DARK));
+        if (Math.abs(upkeep) >= Money.foldAt(NOTHING)) running.add(new Slice("Its branches' upkeep", -upkeep, Palette.LADDER[2]));
         step(steps, nothing, "Staff and branches", -v.applyAsDouble(Bank.Line.COSTS), Icons.STAFF, running, null);
         total(steps, "Profit before tax", v.applyAsDouble(Bank.Line.PRE_TAX));
         step(steps, nothing, "Tax", -v.applyAsDouble(Bank.Line.TAX), Icons.GOVERNMENT, null,
@@ -2301,7 +2301,7 @@ final class BankScreen {
     /** ...with a door of its own (null: the statement under "details"). */
     void step(List<Step> steps, List<String> nothing, String name, double amount, String icon, List<Slice> parts,
               String tip, Runnable go) {
-        if (!(Math.abs(amount) >= NOTHING)) {
+        if (!(Math.abs(amount) >= Money.foldAt(NOTHING))) {
             nothing.add(name);
             return;
         }
@@ -2428,9 +2428,10 @@ final class BankScreen {
     /** Whether the desk card shows: it holds something, or traded or was paid this month. */
     boolean deskShows(Bank bank) {
         Exchange exchange = ui.game.getExchange();
-        return Math.abs(bank.getSecurities()) > NOTHING || Math.abs(bank.getTradingIncome()) > NOTHING
-                || exchange.deskSoldToHouseholds() > NOTHING || exchange.deskSoldAbroad() > NOTHING
-                || exchange.deskBoughtFromHouseholds() > NOTHING || exchange.deskBoughtFromAbroad() > NOTHING;
+        double threshold = Money.foldAt(NOTHING);
+        return Math.abs(bank.getSecurities()) > threshold || Math.abs(bank.getTradingIncome()) > threshold
+                || exchange.deskSoldToHouseholds() > threshold || exchange.deskSoldAbroad() > threshold
+                || exchange.deskBoughtFromHouseholds() > threshold || exchange.deskBoughtFromAbroad() > threshold;
     }
 
     /**
@@ -2522,7 +2523,7 @@ final class BankScreen {
     }
 
     private static void deskLine(VBox lines, String label, double amount, String figure, String tone) {
-        if (!(Math.abs(amount) >= NOTHING)) return;
+        if (!(Math.abs(amount) >= Money.foldAt(NOTHING))) return;
         lines.getChildren().add(Kept.scope(label, () -> cardLine(label, figure, tone)));
     }
 
@@ -4110,7 +4111,7 @@ final class BankScreen {
                                 ratePct(credit.getMortgageRate()))),
                         cardLine("Their payments, a month", mFull(credit.getMortgagePayment()), null)));
                 // UX12: in the panel what is nothing is left out.
-                if (!narrow || credit.getMortgageRepaidThisMonth() >= NOTHING) {
+                if (!narrow || credit.getMortgageRepaidThisMonth() >= Money.foldAt(NOTHING)) {
                     some.add(Kept.scope("repaid", () -> cardLine("Principal repaid this month", mFull(credit.getMortgageRepaidThisMonth()), null)));
                 }
                 if (!narrow || renewing > 0) {
@@ -4171,8 +4172,9 @@ final class BankScreen {
 
     /** The families' cards draw while the book, what is late or set aside, or the month's drawing, repaying or discharge is something (REV-HO5). */
     static boolean cardBookShows(HousingView.Credit k) {
-        return k.cardBook() >= NOTHING || k.cardLate() >= NOTHING || k.cardAllowance() >= NOTHING || k.cardDrawn() >= NOTHING || k.cardRepaid() >= NOTHING
-                || k.chargedOff() >= NOTHING;
+        double threshold = Money.foldAt(NOTHING);
+        return k.cardBook() >= threshold || k.cardLate() >= threshold || k.cardAllowance() >= threshold
+                || k.cardDrawn() >= threshold || k.cardRepaid() >= threshold || k.chargedOff() >= threshold;
     }
 
     /**
@@ -4180,8 +4182,10 @@ final class BankScreen {
      * interest, loss, claim or default sales are something; owners who owe nothing on their homes draw no card of nothing (REV-HO5).
      */
     static boolean mortgageBookShows(HousingView.Credit k, HousingView.Owning o) {
-        return k.mortgageBook() >= NOTHING || o.owed() >= NOTHING || k.cohortsOwe() >= NOTHING || o.arrears() >= NOTHING || k.lent() >= NOTHING
-                || k.repaid() >= NOTHING || k.interest() >= NOTHING || k.writtenOff() >= NOTHING || k.claimed() >= NOTHING || k.defaultsSold() >= SOME_HOMES;
+        double threshold = Money.foldAt(NOTHING);
+        return k.mortgageBook() >= threshold || o.owed() >= threshold || k.cohortsOwe() >= threshold
+                || o.arrears() >= threshold || k.lent() >= threshold || k.repaid() >= threshold || k.interest() >= threshold
+                || k.writtenOff() >= threshold || k.claimed() >= threshold || k.defaultsSold() >= SOME_HOMES;
     }
 
     /** A card's line of words: on the wide page always, in the panel only when `shown` (UX12). */
@@ -4263,8 +4267,9 @@ final class BankScreen {
     /** The card of the loans sold draws while the buyers are owed something, or the month has a sale, servicing, interest passed on or a loss the buyers bore (LP1). */
     static boolean soldLoansShow(Bank bank) {
         LoanPackage.Book sold = bank.packages();
-        return sold.soldBalanceAll() >= NOTHING || sold.proceedsAll() >= NOTHING || bank.getServicingFees() >= NOTHING
-                || bank.getPassedInterest() >= NOTHING || bank.getPassedLosses() >= NOTHING;
+        double threshold = Money.foldAt(NOTHING);
+        return sold.soldBalanceAll() >= threshold || sold.proceedsAll() >= threshold || bank.getServicingFees() >= threshold
+                || bank.getPassedInterest() >= threshold || bank.getPassedLosses() >= threshold;
     }
 
     /** What the card says of a kind whose buyers stay away (appetite 0), or take less of what the bank offers (under 1); null where they take all. */
@@ -4964,7 +4969,7 @@ final class BankScreen {
                         + "at the policy rate plus a %s spread. Equity inventory and the stable-funding gap "
                         + "require term wholesale funding abroad.",
                         points(bank.windowSpread())), null));
-        boolean held = Math.abs(bank.cashReserves()) >= NOTHING, borrowed = bank.getWindowOutstanding() >= NOTHING;
+        boolean held = bank.cashReserves() != 0, borrowed = bank.getWindowOutstanding() > 0;
         if (!held && !borrowed) {
             c.getChildren().add(Kept.scope("nothing", () -> PanelPieces.nothing("No cash left unlent there, nothing borrowed from it.")));
         }
@@ -5598,7 +5603,7 @@ final class BankScreen {
                 {"Set aside when this older save was opened", -mv.allowanceOpened()}};
         for (Object[] c : causes) {
             double a = (Double) c[1];
-            if (Math.abs(a) < .0005) continue;
+            if (Math.abs(a) < Money.foldAt(NOTHING)) continue;
             steps.add(Step.of((String) c[0], a, a < 0 ? Palette.MONEY_DARK : Palette.MONEY));
         }
         double residual = mv.residual();
@@ -5665,7 +5670,7 @@ final class BankScreen {
         java.util.List<TreasuryFund.Resolution> all = ui.game.getFund().getResolutions();
         // Kept (KP5): the creditors' line and the resolutions, a number that changes, each in a scope of its own.
         List<Node> out = new ArrayList<>();
-        if (narrow && bank.getFailures() == 0 && bank.getBailoutsLifetime() < NOTHING) {
+        if (narrow && bank.getFailures() == 0 && bank.getBailoutsLifetime() < Money.foldAt(NOTHING)) {
             // UX12: a bank that has never failed has one line, not two rows of nothing.
             out.add(Kept.scope("never", () -> line("It has not failed: the city has paid nothing to rescue it.")));
         } else {
@@ -5885,7 +5890,7 @@ final class BankScreen {
 
     /** One cause of the equity's movement, printed only when it moved it - plain since 0.7.33 (B2: it was green in and amber out). */
     void moved(VBox column, String label, double amount) {
-        if (Math.abs(amount) < .0005) return;
+        if (Math.abs(amount) < Money.foldAt(NOTHING)) return;
         column.getChildren().add(statementLine(label, signed(amount, false), null));
     }
 

@@ -850,7 +850,7 @@ final class FinancesScreen {
                 : null;
 
         // The paper alone; Borrow's strip counts all that is owed, and each line says which (UX15).
-        String owedNote = principal < Money.NOTHING ? "no paper owed"
+        String owedNote = principal <= 0 ? "no paper owed"
                 : "the paper at face, " + (annual > 0 ? String.format("%.0f%% %s", principal / annual * 100, ofAnnualGdp(na))
                 : "no output to compare");
 
@@ -2022,7 +2022,7 @@ final class FinancesScreen {
         for (int y = 0; y < ladder.years().size(); y++) {
             DebtManager.Rung r = ladder.years().get(y);
             boolean heaviest = y == ladder.heaviest() && r.owed() > 0;
-            boolean say = r.total() >= Money.NOTHING && (y == 0 || heaviest || r.total() >= peak * .25);
+            boolean say = r.total() >= Money.foldAt() && (y == 0 || heaviest || r.total() >= peak * .25);
             boolean wall = heaviest && revenueYear > 0 && r.owed() > revenueYear * CityNeeds.YEAR_WALL;
             String sub = y == 0 && r.fromMonth() >= 0 && CityCalendar.monthOfYear(r.fromMonth()) != 1
                     ? CityCalendar.shortMonthName(r.fromMonth()) + "–" + CityCalendar.shortMonthName(r.toMonth()) : null;
@@ -2082,14 +2082,14 @@ final class FinancesScreen {
         s.append(" · ").append(d(r.owed()));
         boolean first = true;
         for (int k = 0; k < 3; k++) {
-            if (r.byKind()[k] < Money.NOTHING) continue;
+            if (r.byKind()[k] <= 0) continue;
             s.append(first ? ": " : ", ").append(KIND_NAMES[k].toLowerCase()).append(' ').append(d(r.byKind()[k]));
-            if (r.abroadByKind()[k] >= Money.NOTHING) s.append(", ").append(d(r.abroadByKind()[k])).append(" of it abroad");
+            if (r.abroadByKind()[k] > 0) s.append(", ").append(d(r.abroadByKind()[k])).append(" of it abroad");
             first = false;
         }
         if (first) s.append(": nothing owed falls in it");
-        if (revenueYear > 0 && r.owed() >= Money.NOTHING) s.append(" · ").append(pc(r.owed() / revenueYear)).append(" of a year's take");
-        if (extraName != null && r.proposed() >= Money.NOTHING) s.append(" · ").append(extraName).append(' ').append(d(r.proposed()));
+        if (revenueYear > 0 && r.owed() > 0) s.append(" · ").append(pc(r.owed() / revenueYear)).append(" of a year's take");
+        if (extraName != null && r.proposed() > 0) s.append(" · ").append(extraName).append(' ').append(d(r.proposed()));
         return s.toString();
     }
 
@@ -2212,10 +2212,10 @@ final class FinancesScreen {
     String fellDueWords() {
         Game g = ui.game;
         Rollover r = g.getRollover();
-        if (r.getLastMonth() == g.getMonth() - 1 && r.getLastDue() >= Money.NOTHING) {
+        if (r.getLastMonth() == g.getMonth() - 1 && r.getLastDue() > 0) {
             return d(r.getLastDue()) + " fell due · " + (r.getLastRaised() > 0 ? "rolled" : "paid ✓");
         }
-        if (g.hasTreasuryMonth() && g.getTreasuryRepaid() >= Money.NOTHING) {
+        if (g.hasTreasuryMonth() && g.getTreasuryRepaid() > 0) {
             return d(g.getTreasuryRepaid()) + " fell due · paid ✓";
         }
         return null;
@@ -2424,7 +2424,7 @@ final class FinancesScreen {
         if (r.getLastMonth() < 0) return null;
         return String.format("Last, falling due in %s: %s, %s netted from the surplus, %s.",
                 CityCalendar.format(r.getLastMonth() + 1), d(r.getLastDue()), d(r.getLastNetted()),
-                r.getLastIssued() >= Money.NOTHING ? d(r.getLastIssued()) + " of new paper raised " + d(r.getLastRaised())
+                r.getLastIssued() > 0 ? d(r.getLastIssued()) + " of new paper raised " + d(r.getLastRaised())
                         : "nothing re-borrowed");
     }
 
@@ -2929,22 +2929,22 @@ final class FinancesScreen {
         // The linked bonds' indexation (CD5): an expense beside the interest and not part of it, mostly not cash.
         if (Money.something(na.getInflationUplift())) {
             card.getChildren().add(Kept.scope("uplift", () -> cardLine("Inflation uplift on linked bonds", d(na.getInflationUplift()), null, UPLIFT_INFO)));
-            if (na.getUpliftPaidInCash() >= Money.NOTHING) {
+            if (na.getUpliftPaidInCash() > 0) {
                 card.getChildren().add(Kept.scope("uplift cash", () -> cardLine("...paid in cash at maturity (earlier months' too)", d(na.getUpliftPaidInCash()), Palette.TEXT_LABEL)));
             }
         }
         double repaid = g.hasTreasuryMonth() ? g.getTreasuryRepaid() : 0;
         card.getChildren().add(cardLine("Principal that fell due last month", d(repaid), null));
-        if (r.getLastMonth() == g.getMonth() - 1 && r.getLastDue() >= Money.NOTHING) {
+        if (r.getLastMonth() == g.getMonth() - 1 && r.getLastDue() > 0) {
             card.getChildren().add(Kept.scope("rolled", () -> segmentBar(List.of(
                             seg(r.getLastNetted(), Palette.MONEY, "netted from last year's surplus " + d(r.getLastNetted())),
                             seg(r.getLastRaised(), Palette.MONEY_LIGHT, "re-borrowed as new paper " + d(r.getLastRaised()))),
                     r.getLastDue(), null, 0, 10)));
             card.getChildren().add(Kept.scope("rolled words", () -> line(String.format("%s fell due: %s paid from last year's surplus, %s.",
-                    d(r.getLastDue()), d(r.getLastNetted()), r.getLastRaised() >= Money.NOTHING
+                    d(r.getLastDue()), d(r.getLastNetted()), r.getLastRaised() > 0
                             ? d(r.getLastRaised()) + " re-borrowed (" + d(r.getLastIssued()) + " of new face)"
                             : "none re-borrowed"))));
-        } else if (repaid >= Money.NOTHING) {
+        } else if (repaid > 0) {
             card.getChildren().add(Kept.scope("repaid", () -> line(d(repaid) + " of principal fell due and was repaid; the rollover did not run on it.")));
         } else {
             card.getChildren().add(Kept.scope("none fell", () -> line("No principal fell due last month.")));
@@ -3068,7 +3068,7 @@ final class FinancesScreen {
         // CD9 (CD8-R, 2026-11-08): the booked line, in the budget's own sign and words (UX11): the Government statement books
         // getDebtExchangeGain() as it is, a gain positive, so the chip shows that figure and says whether it is a gain or a loss.
         double booked = ui.game.getEconomyManager().getNationalAccounts().getDebtExchangeGain();
-        if (Math.abs(booked) > .005) {
+        if (Math.abs(booked) > Money.foldAt(.005)) {
             card.getChildren().add(Kept.scope("moved", () -> chip("the currency's move booked " + signedD(booked) + " last month, a "
                     + (booked > 0 ? "gain" : "loss"), booked > 0 ? Palette.GOOD : Palette.BAD)));
         }
@@ -4421,11 +4421,11 @@ final class FinancesScreen {
         double gain = q.gainOnCarrying();
         double stopped = hl.couponStopped();
         double again = hl.costAgain();
-        String stops = stopped >= Money.NOTHING ? "It stops " + d(stopped) + " a month of coupon; "
+        String stops = stopped > 0 ? "It stops " + d(stopped) + " a month of coupon; "
                 : "It has no coupon to stop - a bill's interest is the discount wearing off; ";
         return stops + d(q.paid()) + " borrowed again at today's " + termWords(hl.months()) + " rate, "
                 + pct2(hl.rate()) + ", would cost " + d(again) + " a month."
-                + (stopped >= Money.NOTHING && Money.something(again - stopped)
+                + (stopped > 0 && Money.something(again - stopped)
                 ? " So it books " + (gain >= 0 ? "a gain" : "a loss") + " and "
                         + (again > stopped ? "raises" : "lowers") + " the city's interest by "
                         + d(Math.abs(again - stopped)) + " a month." : "");
@@ -4469,8 +4469,8 @@ final class FinancesScreen {
                     + " since the sale)", INDEXED_INFO, true, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL, termsWide));
             terms.getChildren().add(line("uplift last month " + d(linked.getLastUplift()) + " · repays " + d(linked.owedAtMaturity())
                     + " at today's index"
-                    + (linked.getUpliftDue() >= Money.NOTHING ? " · next month pays the uplift, " + d(linked.getUpliftDue()) + ", with the face" : "")));
-        } else if (coupon < Money.NOTHING) {
+                    + (linked.getUpliftDue() > 0 ? " · next month pays the uplift, " + d(linked.getUpliftDue()) + ", with the face" : "")));
+        } else if (coupon <= 0) {
             terms.getChildren().add(Kept.scope("no coupon", () -> noteLine("no coupon - the discount wears off as interest", NOTE_INFO, termsWide)));
         }
         terms.getChildren().add(linker
@@ -4518,7 +4518,7 @@ final class FinancesScreen {
     VBox lineAtFair(Debt debt, BookDesk.Line l, Buyback.Result whole) {
         boolean taken = whole.takenFace() > 0 && whole.paid() > 0;
         double against = l.vsFace();
-        String againstWords = Money.nothing(against) ? "at its face" : against > 0 ? d(against) + " under face" : "a premium of " + d(-against);
+        String againstWords = against == 0 ? "at its face" : against > 0 ? d(against) + " under face" : "a premium of " + d(-against);
         VBox body = Kept.column(8, caption("IF YOU CLOSED IT TODAY", lineCloseInfo()),
                 cardLine("Worth today · the fair price", d(l.worth()), null),
                 cardLine("Carried · what the books hold it at", d(l.carried()), null),
@@ -4846,7 +4846,7 @@ final class FinancesScreen {
                         cardLine("Over fair · what the auction cost", d(q.overFair()), null),
                         caption("THE JOURNAL", null, hint("what the first of them books")),
                         cardLine("Dr  City paper payable", d(q.takenFace()), null),
-                        sideways > Money.NOTHING ? cardLine("Dr  Unamortised premium", d(sideways), null)
+                        sideways > 0 ? cardLine("Dr  Unamortised premium", d(sideways), null)
                                 : cardLine("Cr  Unamortised discount", d(Math.max(0, -sideways)), null),
                         cardLine("Cr  Cash", d(q.paid()), null),
                         gain >= 0 ? cardLine("Cr  Gain on debt retired", d(gain), null) : cardLine("Dr  Loss on debt retired", d(-gain), null));
@@ -4910,7 +4910,7 @@ final class FinancesScreen {
                 {"the world", Palette.BUILDING_DARK, debt.worldPrincipal(), l.world()}};
         for (Object[] w : who) {
             // A holder with nothing of it is no line (a share that rounds to nothing is none).
-            if ((double) w[2] < Money.NOTHING) continue;
+            if ((double) w[2] < Money.foldAt()) continue;
             card.getChildren().add(Kept.scope(w[0], () -> holderLine((String) w[0], (String) w[1], d((double) w[2]) + " · " + pc((double) w[3]))));
         }
         if (debt.centralBankPrincipal() > 0) {
@@ -5606,7 +5606,7 @@ final class FinancesScreen {
      */
     String bankBuybackWords(Game g, Debt debt, Buyback.Result q) {
         double gain = g.bankBuybackGain(debt, q);
-        String what = Money.nothing(gain) ? "no gain or loss on what it carries"
+        String what = gain == 0 ? "no gain or loss on what it carries"
                 : (gain < 0 ? "a loss of " + d(-gain) : "a gain of " + d(gain)) + " on what it carries";
         return "The commercial bank gives up " + d(q.bankFace()) + " of it: " + what + ", "
                 + PolicyScreen.capitalFromTo(g.getBank().bindingRatio(), g.bankRatioAfterBuyback(debt, q));
@@ -5863,7 +5863,7 @@ final class FinancesScreen {
             double gain = q.gainOnCarrying();
             VBox journal = Kept.scope("journal", () -> card(caption("THE JOURNAL", null, hint("what the first of them books")),
                     cardLine("Dr  City paper payable", d(q.takenFace()), null),
-                    sideways > Money.NOTHING ? cardLine("Dr  Unamortised premium", d(sideways), null)
+                    sideways > 0 ? cardLine("Dr  Unamortised premium", d(sideways), null)
                                   : cardLine("Cr  Unamortised discount", d(Math.max(0, -sideways)), null),
                     cardLine("Cr  Cash", d(q.paid()), null),
                     gain >= 0 ? cardLine("Cr  Gain on debt retired", d(gain), null)
@@ -6942,7 +6942,7 @@ final class FinancesScreen {
             String share = all > 0 ? " · " + pc(held[i] / all) : "";
             parts.add(seg(held[i], BOND_HOLDER_COLOURS[i], BOND_HOLDERS[i] + " " + d(held[i]) + share));
             // Kept (KP5): a holder that holds nothing has no entry, so each entry is a scope keyed by who it is.
-            if (key && held[i] >= Money.NOTHING) k.getChildren().add(Kept.scope("holder:" + at, () -> keySwatch(BOND_HOLDER_COLOURS[at],
+            if (key && held[i] >= Money.foldAt()) k.getChildren().add(Kept.scope("holder:" + at, () -> keySwatch(BOND_HOLDER_COLOURS[at],
                     BOND_HOLDERS[at] + " " + d(held[at]) + share)));
         }
         Region bar = segmentBar(parts, 0, null, 0, band);

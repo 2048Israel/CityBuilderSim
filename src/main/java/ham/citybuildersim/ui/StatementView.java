@@ -170,15 +170,16 @@ final class StatementView {
     static String figure(double thousands, Formats.Unit unit) {
         if (Double.isNaN(thousands)) return "—";
         if (Double.isInfinite(thousands)) return "n/m";
-        if (Math.abs(thousands) * 1000 < Formats.HALF_A_CENT) return "–";
+        if (thousands == 0) return "–";
         String s = Formats.cell(Math.abs(thousands), unit);
         return thousands < 0 ? "(" + s + ")" : s;
     }
 
-    /** Whether a figure is under what its unit's one decimal can say: "<0.1" where its line is on the statement, and no reason to keep a line on it. */
+    /** Whether the figure is small enough to fold in this statement's unit. */
     private static boolean under(double thousands, Formats.Unit unit) {
         if (Double.isInfinite(thousands)) return false;
-        return Double.isNaN(thousands) || Math.abs(thousands) * 1000 / unit.size < (unit == Formats.Unit.ONE ? .5 : .05);
+        double threshold = unit.size / 1000 * (unit == Formats.Unit.ONE ? .5 : .05);
+        return Double.isNaN(thousands) || Math.abs(thousands) < Money.foldAt(threshold);
     }
 
     /** A part of a base as the common-size column prints it: a tenth of a per cent, in parentheses below nothing; blank on no base, "n/m" past SHARE_MOST. */

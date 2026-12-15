@@ -192,7 +192,13 @@ public class UserInterface extends Application {
     UserInterface(Game game, boolean launched) {
         this.game = game;
         this.launched = launched;
-        if (game != null) Currency.use(game.getCurrency());   // FM1: the static formatters write this city's sign
+        if (game != null) bindMoney();
+    }
+
+    /** The window's static renderers use this city's sign and denomination. */
+    private void bindMoney() {
+        Currency.use(game.getCurrency());
+        Money.use(game.getDenomination());
     }
 
     /**
@@ -607,7 +613,7 @@ public class UserInterface extends Application {
     public void start(Stage primaryStage) {
         this.stage = primaryStage;
         if (game == null) game = new Game();
-        Currency.use(game.getCurrency());   // FM1: the window writes the money of the city it shows
+        bindMoney();
 
         // IBM Plex, before anything is styled (0.7.21): every style built from
         // here on reads the families it loaded. See Fonts.
@@ -4082,7 +4088,7 @@ public class UserInterface extends Application {
     private void loadSlot(int slot) {
 
         game.loadGameSave(slot);
-        Currency.use(game.getCurrency());   // FM1: the loaded city's sign (a failed load leaves the one shown)
+        bindMoney();
 
         String failure = game.getLoadFailure();
         if (failure != null) {
@@ -4238,7 +4244,7 @@ public class UserInterface extends Application {
     void foundCity(Founding choices) {
         boolean intoTour = tourAfterFounding;   // anotherCity() puts the flag back
         game.newGame(choices);
-        Currency.use(game.getCurrency());   // FM1: the founded city's sign
+        bindMoney();
         leaveTheLastCity();
         anotherCity();
         if (intoTour) {
@@ -5290,10 +5296,8 @@ public class UserInterface extends Application {
     private void addChangeLine(VBox section, String label, double change,
                                boolean isMoney, boolean higherIsBetter) {
 
-        // Anything that rounds away to nothing IS nothing. Without this a change
-        // of -0.004 prints as a red "-$0", which reads like a problem rather
-        // than the rounding artefact it is.
-        if (Math.abs(change) < .005) {
+        // Suppress arithmetic noise in counts. Small money changes keep their precision.
+        if (!isMoney && Math.abs(change) < .005) {
             change = 0;
         }
 

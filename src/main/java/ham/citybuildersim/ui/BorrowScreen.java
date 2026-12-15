@@ -422,7 +422,7 @@ final class BorrowScreen {
                 g.hasTreasuryMonth() ? "banked " + Money.signed(g.getTreasuryChange(), false) + " last month" : "no month closed yet",
                 false, null, null), 0, 0);
         grid.add(cell("OWED", Money.money(now.debtBefore()), Palette.TEXT_HEAD,
-                now.debtBefore() < Money.NOTHING ? "nothing owed" : OWED + (now.measured() ? ", " + FinancesScreen.pc1(now.ratioBefore()) + " of a year's output" : ", no output to compare"),
+                now.debtBefore() <= 0 ? "nothing owed" : OWED + (now.measured() ? ", " + FinancesScreen.pc1(now.ratioBefore()) + " of a year's output" : ", no output to compare"),
                 true, "The book: every piece of paper, and what each would cost to retire", () -> fin.open("The book", null, null)), 1, 0);
         grid.add(cell("YOUR RATE", pct2(now.rateBefore()), ledger.atCeiling() ? Palette.BAD : Palette.TEXT_HEAD,
                 "rated " + now.ratingBefore() + "\nfloor " + pct2(ledger.floorRate()),

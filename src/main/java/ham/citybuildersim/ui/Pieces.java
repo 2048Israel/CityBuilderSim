@@ -4502,7 +4502,7 @@ public final class Pieces {
     /** A bridge's tiles' width, its step bars' and its figures' (0.7.31). */
     static final double BRIDGE_TILE = 200, BRIDGE_BAR = 56, BRIDGE_FIGURE = 64;
 
-    /** A step under this, in the model's thousands, is nothing: half a thousand, below which signedTight() writes "$0". */
+    /** A bridge folds steps under half a thousand in founding money. */
     static final double BRIDGE_NOTHING = .5;
 
     /**
@@ -4601,7 +4601,7 @@ public final class Pieces {
         List<BridgeStep> shown = new java.util.ArrayList<>();
         List<BridgeStep> kept = new java.util.ArrayList<>();
         for (BridgeStep s : col) {
-            if (Math.abs(s.amount()) >= BRIDGE_NOTHING) shown.add(s);
+            if (Math.abs(s.amount()) >= Money.foldAt(BRIDGE_NOTHING)) shown.add(s);
             else if (s.atNothing()) kept.add(s);
         }
         shown.sort((a, b) -> Double.compare(Math.abs(b.amount()), Math.abs(a.amount())));
@@ -4647,7 +4647,7 @@ public final class Pieces {
                           String in, String out) {
         boolean adds = s.amount() >= 0;
         // Words present one month and absent the next get a scope of their own (an emptied label keeps the height of the "−" it had: KP6).
-        String mark = Math.abs(s.amount()) < BRIDGE_NOTHING ? "" : adds ? "+" : "−";
+        String mark = Math.abs(s.amount()) < Money.foldAt(BRIDGE_NOTHING) ? "" : adds ? "+" : "−";
         Label sign = Kept.scope(mark.isEmpty() ? "no sign" : "sign", () -> {
             Label l = Kept.label(mark);
             l.setMinWidth(10);
@@ -4668,7 +4668,7 @@ public final class Pieces {
         fig.setMinWidth(Region.USE_PREF_SIZE);
         fig.setPrefWidth(BRIDGE_FIGURE);
         fig.setAlignment(Pos.CENTER_RIGHT);
-        fig.setStyle(Palette.figure(Palette.SIZE_LABEL, Math.abs(s.amount()) < BRIDGE_NOTHING ? Palette.TEXT_SPENT : Palette.TEXT_HEAD));
+        fig.setStyle(Palette.figure(Palette.SIZE_LABEL, Math.abs(s.amount()) < Money.foldAt(BRIDGE_NOTHING) ? Palette.TEXT_SPENT : Palette.TEXT_HEAD));
         row.getChildren().add(fig);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMinHeight(22);
@@ -7090,7 +7090,7 @@ public final class Pieces {
         String pct = !Double.isFinite(share) || nothing || p < 0.005 ? ""
                 : " (" + Formats.INSTANCE.change(share, 0, p >= 0.05 ? "%+,.1f%%" : "%+.2f%%").replace('-', '−') + ")";
         // The verdict's colour from BRIDGE_NOTHING up (the spec's D7); under it the body's ink, its sign and arrow kept.
-        String tone = nothing || Math.abs(amount) < BRIDGE_NOTHING ? Palette.TEXT_BODY : amount > 0 ? Palette.GOOD_MONEY : Palette.BAD;
+        String tone = nothing || Math.abs(amount) < Money.foldAt(BRIDGE_NOTHING) ? Palette.TEXT_BODY : amount > 0 ? Palette.GOOD_MONEY : Palette.BAD;
         return new Pnl(arrow + sign + figure + pct, tone);
     }
 
