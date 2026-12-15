@@ -2,6 +2,7 @@ package ham.citybuildersim.ui;
 
 import ham.citybuildersim.Alerts;
 import ham.citybuildersim.CityCalendar;
+import ham.citybuildersim.GovernmentView;
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -484,7 +485,7 @@ final class AlertRow {
     static final String BANK_CAPITAL = "bank capital";
 
     /** ...the firms that went bust (TOUR1: "busts"). */
-    static final String FIRMS_BUST = "business failures";
+    static final String FIRMS_BUST = "sectors with business failures";
 
     /** ...the city's debt in US dollars (TOUR1: "owed"). */
     static final String DOLLAR_DEBT_NAME = "dollar debt";
@@ -495,6 +496,10 @@ final class AlertRow {
      * itself where its title has one after a colon ("Government wealth: idle cash" or ": broke").
      */
     static String shortName(Alerts.Alert a) {
+        // Alerts.abroad replaces the reserve ratio with the fall only when the fall caused the stop.
+        if (a.kind() == Alerts.Kind.MONEY_LEAVING && !a.reading().headline().isEmpty()) return "currency depreciation";
+        if (a.kind() == Alerts.Kind.BANK && !a.reading().figure().isBlank()) return "of lending capacity used";
+        if (a.kind() == Alerts.Kind.HIGHWAYS && a.reading().headline().isEmpty()) return "highway load";
         return shortName(a.kind(), a.title());
     }
 
@@ -505,12 +510,12 @@ final class AlertRow {
             case POWER -> "power";
             case WATER -> "water";
             case STREETS -> "streets";
-            case HIGHWAYS -> "highways";
-            case GENERAL_CARE -> "healthcare";
+            case HIGHWAYS -> "through trips on highways";
+            case GENERAL_CARE -> "general care coverage";
             case CHILDCARE -> "childcare";
             case SENIOR_CARE -> "senior care";
             case DEAD -> "burial backlog";
-            case PLOTS -> "burial plots";
+            case PLOTS -> "burial plot supply";
             case DISEASE -> "disease";
             case SCHOOLS -> "schools";
             case COLLEGES -> "college";
@@ -522,24 +527,28 @@ final class AlertRow {
             case ISLANDS -> "islands";
             case BUILDERS -> "builders";
             case OVERTIME -> "overtime";
-            case AUTO_BUILD -> "automatic building";
+            case AUTO_BUILD -> "services below target";
             case TREASURY -> "treasury";
             case BANK -> "bank";
             case BANK_MINIMUM -> BANK_CAPITAL;
             case BORROWING -> "borrowing";
-            case FALLS_DUE -> "debt due";
+            case FALLS_DUE -> "to debt maturity";
             case PENSIONS -> "pensions";
             case WAGES -> "wages";
             case BUDGET -> "budget";
             case PRICES -> BANK_TRUST;
             case DEFLATION -> "deflation";
             case BUSTS -> FIRMS_BUST;
-            case WEALTH -> colon > 0 ? title.substring(colon + 2).toLowerCase() : "wealth";
+            case WEALTH -> {
+                String band = colon > 0 ? title.substring(colon + 2) : "";
+                if (GovernmentView.Band.BROKE.label().equalsIgnoreCase(band)) yield "low net wealth";
+                yield band.isEmpty() ? "net wealth" : band.toLowerCase();
+            }
             case OUT_OF_WORK -> "unemployment";
-            case POPULATION -> "population";
+            case POPULATION -> "population change";
             case OUTPUT -> "output";
             case IMPORT_COVER -> "import cover";
-            case MONEY_LEAVING -> "short-term capital";
+            case MONEY_LEAVING -> "reserve coverage of short-term capital";
             case DOLLAR_DEBT -> DOLLAR_DEBT_NAME;
             case AUTOSAVE -> "autosave";
         };

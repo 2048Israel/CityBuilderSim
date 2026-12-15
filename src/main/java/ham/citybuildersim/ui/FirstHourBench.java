@@ -1831,6 +1831,7 @@ public final class FirstHourBench {
 
     /** What the alert chip calls an amber of this kind (AlertRow.shortName), and the four short names TOUR1 gave. */
     public static String shortName(Alerts.Kind kind) { return AlertRow.shortName(kind, ""); }
+    public static List<String> policyTabs() { return List.of(PolicyScreen.TAXES, PolicyScreen.WAGES, PolicyScreen.CREDIT, PolicyScreen.PROMISES); }
     public static String bankTrust() { return AlertRow.BANK_TRUST; }
     public static String bankCapital() { return AlertRow.BANK_CAPITAL; }
     public static String firmsBust() { return AlertRow.FIRMS_BUST; }

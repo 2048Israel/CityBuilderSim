@@ -1301,6 +1301,13 @@ public class AlertsCheck {
         assertTrue("   stopped by anything else it has no fall to name, and prints the backing as before", Double.isNaN(hot.stopFall())
                 && defaulted.figure().equals(Alerts.words(defaulted.unit(), defaulted.value())));
 
+        assertTrue("card 6 distinguishes reserve coverage from currency depreciation even when the stop has another cause",
+                AlertsBench.warning(thin).equals(thin.figure() + " reserve coverage of short-term capital")
+                && AlertsBench.warning(ran).equals("29% currency depreciation")
+                && AlertsBench.warning(defaulted).equals(defaulted.figure() + " reserve coverage of short-term capital"));
+        assertTrue("the lowest wealth band includes positive net wealth",
+                AlertsBench.wealthBand(GovernmentView.bandFor(.05).label()).equals("low net wealth"));
+
         Alerts.Reading plain = water(.3);
         assertTrue("every other kind prints its value in its unit", plain.figure().equals(Alerts.words(plain.unit(), plain.value())) && plain.headline().isEmpty());
     }

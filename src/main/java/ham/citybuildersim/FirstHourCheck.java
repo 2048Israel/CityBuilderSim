@@ -1049,6 +1049,9 @@ public class FirstHourCheck {
         check("...and on a founded city the letter marked is the city's own, Game.getCreditRating() (" + model.getCreditRating() + ")",
                 borrow.chips().stream().filter(ch -> ch.words() != null).map(FirstHour.Chip::name).toList().equals(List.of(model.getCreditRating())), borrow.chips().toString());
 
+        check("the four policy chips use the names of the corresponding Policy tabs",
+                rules.chips().stream().map(FirstHour.Chip::name).toList().equals(FirstHourBench.policyTabs()), rules.chips().toString());
+
         // The rest of the rail: the rail's own entries in its order, less the two with cards of their own.
         List<String> railKeys = FirstHour.RAIL.stream().map(FirstHour.RailLine::key).toList();
         check("the rail card's entries are the rail less " + FirstHour.OWN_CARDS + ", which have cards of their own, and say each entry's line",

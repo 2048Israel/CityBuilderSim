@@ -61,7 +61,7 @@ public final class FirstHour {
      * Where the policies are: Policy's areas (PolicyScreen.AREAS: Taxes, Wages, Credit, Promises, Research). The policy rate is
      * not one of them since UX22 (the Bank's dials), so TOUR1's "the rate" left. The defaults are what the 80 plays (AUTO2).
      */
-    public static final String POLICIES = "Review taxes, wages, credit and pensions in Policy.";
+    public static final String POLICIES = "Open Policy to review Taxes, Wages, Credit and Promises.";
 
     /**
      * The row empty, the clock running: the step is the city's year, where History draws it. It says only what the row
@@ -180,7 +180,7 @@ public final class FirstHour {
     /* ----- 4. borrowing ----- */
 
     public static final String BORROW_TITLE = "Borrowing";
-    public static final String BORROW = "Use Finances > Borrow to raise money and repay it with interest. Your credit rating reflects your borrowing rate.";
+    public static final String BORROW = "Finances > Borrow raises funds with automatic repayments plus interest. Your credit rating reflects your borrowing rate.";
 
     /** Game.ratingOf()'s letters, best first (FirstHourCheck holds every letter it gives to this list). */
     public static final List<String> LADDER = List.of("AAA", "AA", "A", "BBB", "BB", "B", "CCC");
@@ -207,8 +207,8 @@ public final class FirstHour {
     public static final String RULES = "Keep the defaults or adjust these policies.";
 
     /** Four of Policy's areas, in plain words: Taxes, Wages' floor, Credit, Promises. */
-    public static final List<Chip> RULE_CHIPS = List.of(new Chip("taxes", "Taxes"), new Chip("wage", "Lowest wage"),
-            new Chip("lending", "Lending rules"), new Chip("promises", "Pensions, aid"));
+    public static final List<Chip> RULE_CHIPS = List.of(new Chip("taxes", "Taxes"), new Chip("wage", "Wages"),
+            new Chip("lending", "Credit"), new Chip("promises", "Promises"));
 
     /* ----- 6. alerts ----- */
 
