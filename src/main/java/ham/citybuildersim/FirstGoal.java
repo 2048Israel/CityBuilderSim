@@ -14,7 +14,7 @@ import java.util.Locale;
  * "Yes, send it"): the header says 609 people, and nothing says whether that is much. The Rankings board already ranks the
  * city among the real world's 62 city regions on every measure (WorldMeasures, world-2025.json); this takes the one rung
  * above the city on people and names it where a new player sees it - the card under the needs sidebar (ui.GoalCard) and
- * the tour's last stop (FirstHour.goalLine(), TOUR1's seam). City regions alone, as the brief has it: a city measured
+ * the tour's last card (FirstHour.goalLine(), TOUR1's seam). City regions alone, as the brief has it: a city measured
  * against cities, not against the nations the board also ranks. Not the founded spot's own growth: the game holds no
  * history for a place, only the file's latest figure of each region.
  *
@@ -137,11 +137,13 @@ public final class FirstGoal {
         return "Next to pass: " + g.next().name() + " at " + count(g.next().people()) + " people.";
     }
 
-    /** The tour's last stop's sentence (FirstHour.goalLine()), null past the top: the card under Needs names it from then on. */
+    /**
+     * The tour's last card's sentence (FirstHour.goalLine()), null past the top: the card under Needs names it from then on. Jerus's
+     * words on TOUR2's picture: the region to pass and its people; the card's next sentence says where the goal card stands.
+     */
     public static String tourLine(Goal g) {
         if (g.pastTheTop()) return null;
-        return "Your first goal, under Needs: pass " + g.next().name() + " at " + count(g.next().people())
-                + " people, the next city region up the Rankings.";
+        return "First town to beat: " + g.next().name() + ", with " + count(g.next().people()) + " people.";
     }
 
     /** The card's hover: the region, its nation, the figure's year and mark, the city's people and what is left, and the click. */

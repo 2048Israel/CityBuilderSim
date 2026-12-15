@@ -115,9 +115,6 @@ final class OpeningPolicies {
     /** Whether this city is the player's first (TOUR1), asked as the popup comes up: the defaults button is on a first city's page only. */
     private boolean firstCity;
 
-    /** Whether the Enter that founded the city is still held: its repeats start nothing. */
-    private boolean enterHeld;
-
     /* ----- up and away ----- */
 
     /** Up, on the city just founded: nothing staged - nothing of the last city's among it. */
@@ -141,10 +138,9 @@ final class OpeningPolicies {
     /** Whether Enter presses the defaults button: on a first city, while nothing is staged (with something staged, Enter starts the city with it, as ever). */
     private boolean enterIsDefaults() { return firstCity && changes().isEmpty(); }
 
-    /** Nothing of the last city's popup: its sectors folded, no Enter held, and no first city's button (NGR1; UserInterface.leaveTheLastCity()). */
+    /** Nothing of the last city's popup: its sectors folded, and no first city's button (NGR1; UserInterface.leaveTheLastCity()). */
     void leaveCity() {
         moreOpen = false;
-        enterHeld = false;
         firstCity = false;
     }
 
@@ -178,19 +174,15 @@ final class OpeningPolicies {
 
     /* ----- the keys ----- */
 
-    /** Enter founded the city, and is down: it starts nothing until it is let go. */
-    void heldEnter() { enterHeld = isUp(); }
-
-    /** A key let go. */
-    void released(KeyCode code) {
-        if (code == KeyCode.ENTER) enterHeld = false;
-    }
-
-    /** A key pressed while the popup is up: Enter starts, Esc starts as it stands, P opens no menu over it. True when the key was one of them. */
+    /**
+     * A key pressed while the popup is up: Enter starts, Esc starts as it stands, P opens no menu over it. True when the key was one of them.
+     * The Enter that founded the city, still down, never comes: the popup is a new screen, which raised the window's fence (FO2's held
+     * Enter, folded into it by TOUR2).
+     */
     boolean key(KeyCode code) {
         if (!isUp()) return false;
         switch (code) {
-            case ENTER -> { if (!enterHeld) { if (enterIsDefaults()) useDefaults(); else start(); } }
+            case ENTER -> { if (enterIsDefaults()) useDefaults(); else start(); }
             case ESCAPE -> startAsItStands();
             case P -> { }
             default -> { return false; }

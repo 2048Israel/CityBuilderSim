@@ -11,7 +11,7 @@
 
 **Uses:** [World](World.md) (24), [EarthData](EarthData.md) (23), [LandMap](LandMap.md) (23), [Resource](Resource.md) (14), [CityLand](CityLand.md) (11), [LandParcel](LandParcel.md) (5), [EarthTerrain](EarthTerrain.md) (3), [LandGrid](LandGrid.md) (2), [Landmasses](Landmasses.md) (2), [Deposit](Deposit.md) (2), [EarthProj](EarthProj.md) (1), [HydroSites](HydroSites.md) (1), [LandMarket](LandMarket.md) (1), [LandmassView](LandmassView.md) (1)
 
-**Used by (3):** [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [MapWaitCheck](MapWaitCheck.md)
+**Used by (4):** [FirstHourBench](FirstHourBench.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [MapWaitCheck](MapWaitCheck.md)
 
 ## Constants
 

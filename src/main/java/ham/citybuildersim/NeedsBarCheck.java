@@ -665,10 +665,11 @@ public class NeedsBarCheck {
         f.open("ground", null, null);
         check("...and the map has it again", b.goal().box() != null);
 
+        // TOUR2: the last card names the same goal, then says where its card stands (FirstHour.GOAL_WHERE); past the top, only where.
         String tour = OnFx.lastStop(g);
-        check("the tour's last stop ends with the same goal: \"" + FirstGoal.tourLine(FirstGoal.of(wm, OnFx.people(g))) + "\"",
-                FirstGoal.of(wm, OnFx.people(g)).pastTheTop() ? tour.endsWith(FirstHour.TOUR_PLAY)
-                        : tour.endsWith(" " + FirstGoal.tourLine(FirstGoal.of(wm, OnFx.people(g)))), tour);
+        check("the tour's last card names the same goal: \"" + FirstGoal.tourLine(FirstGoal.of(wm, OnFx.people(g))) + "\", and where the card stands",
+                FirstGoal.of(wm, OnFx.people(g)).pastTheTop() ? tour.equals(FirstHour.GOAL_WHERE)
+                        : tour.equals(FirstGoal.tourLine(FirstGoal.of(wm, OnFx.people(g))) + " " + FirstHour.GOAL_WHERE), tour);
     }
 
     /** The city's figures the section reads, on the FX thread where the window's draws read them. */
@@ -682,8 +683,8 @@ public class NeedsBarCheck {
         static String lastStop(Game g) throws Exception {
             String[] s = new String[1];
             ham.citybuildersim.ui.FollowBench.fx(() -> {
-                List<FirstHour.Stop> stops = FirstHour.stops(g);
-                s[0] = stops.get(stops.size() - 1).words();
+                List<FirstHour.Card> cards = FirstHour.cards(g);
+                s[0] = cards.get(cards.size() - 1).words();
                 return null;
             });
             return s[0];
