@@ -1,6 +1,6 @@
 # HydroSites.java - 451 lines · 33 methods · 13 constants · model
 
-`ham/citybuildersim/HydroSites.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HydroSites.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > The city's hydro sites: where a river and a drop lie on the ground it owns - the places a Hydro Station can be ordered
 > (HY1, 2026-10-26; docs/queue/HY1-notes.md 1.1).
@@ -31,7 +31,7 @@
 
 **Uses:** [World](World.md) (8), [EarthProj](EarthProj.md) (4), [EarthData](EarthData.md) (4), [EarthTerrain](EarthTerrain.md) (2), [CityLand](CityLand.md) (1), [LandGrid](LandGrid.md) (1), [Landmasses](Landmasses.md) (1)
 
-**Used by (13):** [BuildCard](BuildCard.md), [ElectrolyserCheck](ElectrolyserCheck.md), [EquipmentCheck](EquipmentCheck.md), [EquipmentFit](EquipmentFit.md), [Forms1900Check](Forms1900Check.md), [HeavyIndustry](HeavyIndustry.md), [HydroCheck](HydroCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [LandManager](LandManager.md), [LandReads](LandReads.md), [LandmassCheck](LandmassCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [Sector](Sector.md)
+**Used by (13):** [BuildCard](BuildCard.md), [ElectrolyserCheck](ElectrolyserCheck.md), [EquipmentCheck](EquipmentCheck.md), [EquipmentFit](EquipmentFit.md), [EquipmentForms](EquipmentForms.md), [Forms1900Check](Forms1900Check.md), [HeavyIndustry](HeavyIndustry.md), [HydroCheck](HydroCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [LandManager](LandManager.md), [LandReads](LandReads.md), [LandmassCheck](LandmassCheck.md), [ModernRowsCheck](ModernRowsCheck.md)
 
 ## Sections
 

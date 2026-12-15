@@ -1,13 +1,13 @@
-# HistoricalLicenceCheck.java - 812 lines · 27 methods · 0 constants · harnesses
+# HistoricalLicenceCheck.java - 873 lines · 28 methods · 0 constants · harnesses
 
-`ham/citybuildersim/HistoricalLicenceCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HistoricalLicenceCheck.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
 
 > R2d's independent discoveries meet R2c's captured patent service.
 > WHY (R2d): a net fitting estimate could charge for a patent whose real
 > production bill stayed zero. Staffed works and rail invoices must pay,
 > preserve their captured bills, and close the same month's money audit.
 
-**Uses:** [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (98), [LicenceFees](LicenceFees.md) (76), [Good](Good.md) (55), [Game](Game.md) (38), [EquipmentFit](EquipmentFit.md) (20), [ResearchCatalog](ResearchCatalog.md) (19), [BuildingsTemplate](BuildingsTemplate.md) (16), [RecipeChanges](RecipeChanges.md) (16), [ResearchCheck](ResearchCheck.md) (14), [FittingCheck](FittingCheck.md) (11), [JobType](JobType.md) (10), [Recipes](Recipes.md) (10), [BuildingsStacks](BuildingsStacks.md) (8), [SectorState](SectorState.md) (8), [LicenceFeesCheck](LicenceFeesCheck.md) (7), [RecipeCheck](RecipeCheck.md) (6), [Founding](Founding.md) (6), [MoneyAudit](MoneyAudit.md) (6), [Equipment](Equipment.md) (5), [EquipmentCheck](EquipmentCheck.md) (5), [RefineryFlow](RefineryFlow.md) (5), [MaterialsCheck](MaterialsCheck.md) (4), [Sector](Sector.md) (4), [Resource](Resource.md) (4), [Freight](Freight.md) (4), [Forms1900Check](Forms1900Check.md) (4), [SubstationCheck](SubstationCheck.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [NewUnit](NewUnit.md) (3), [DataSave](DataSave.md) (3)... and 17 more
+**Uses:** [HistoricalRecipeCheck](HistoricalRecipeCheck.md) (102), [LicenceFees](LicenceFees.md) (81), [Good](Good.md) (58), [Game](Game.md) (39), [EquipmentFit](EquipmentFit.md) (20), [ResearchCatalog](ResearchCatalog.md) (20), [BuildingsTemplate](BuildingsTemplate.md) (17), [RecipeChanges](RecipeChanges.md) (17), [ResearchCheck](ResearchCheck.md) (15), [JobType](JobType.md) (11), [FittingCheck](FittingCheck.md) (11), [Recipes](Recipes.md) (10), [BuildingsStacks](BuildingsStacks.md) (9), [SectorState](SectorState.md) (9), [MoneyAudit](MoneyAudit.md) (8), [RecipeCheck](RecipeCheck.md) (7), [LicenceFeesCheck](LicenceFeesCheck.md) (7), [Founding](Founding.md) (6), [Equipment](Equipment.md) (5), [EquipmentCheck](EquipmentCheck.md) (5), [Sector](Sector.md) (5), [RefineryFlow](RefineryFlow.md) (5), [MaterialsCheck](MaterialsCheck.md) (4), [Resource](Resource.md) (4), [Freight](Freight.md) (4), [Trade](Trade.md) (4), [Forms1900Check](Forms1900Check.md) (4), [SubstationCheck](SubstationCheck.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [NewUnit](NewUnit.md) (3)... and 18 more
 
 **Used by (14):** [FitoutCheck](FitoutCheck.md), [FleetOrderSweepCheck](FleetOrderSweepCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [NewUnitCheck](NewUnitCheck.md), [PostwarRecipeCheck](PostwarRecipeCheck.md), [PowerPriceCheck](PowerPriceCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [StandingThroughputCheck](StandingThroughputCheck.md), [SubstationCheck](SubstationCheck.md), [WaterPowerCheck](WaterPowerCheck.md)
 
@@ -21,7 +21,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 15 | 798 | **type** `public final class HistoricalLicenceCheck` | R2d's independent discoveries meet R2c's captured patent service. |
+| 15 | 859 | **type** `public final class HistoricalLicenceCheck` | R2d's independent discoveries meet R2c's captured patent service. |
 | 17 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 22 | 3 | `static boolean near(double a, double b)` |  |
 | 27 | 10 | `static DoubleConsumer builderWageMultiple(Game game)` | Move the attached construction invoice without moving the works' crew, inputs, or the founding split. |
@@ -40,13 +40,14 @@
 | 411 | 50 | `static void demolishedRail() throws Exception` |  |
 | 462 | 38 | `static void lastRailClosed() throws Exception` |  |
 | 501 | 55 | `static void lastUnfittedRailClosed() throws Exception` |  |
-| 557 | 46 | `static void railEligibility() throws Exception` |  |
-| 604 | 7 | `static double railMemo(Game g)` |  |
-| 612 | 100 | `static void rail() throws Exception` |  |
-| 714 | 24 | `static Game closedSteamInvoice(String label) throws Exception` | A real steam-service period, then its last depot closed before the invoice. |
-| 739 | 3 | `static double savedSteam(Game g)` |  |
-| 743 | 11 | `static Game loadSteamInvoice(Game from)` |  |
-| 756 | 18 | `static boolean saveChecks() throws Exception` | SaveFileCheck: the full writer/loader retains a steam period after its asset is gone. |
-| 776 | 26 | `static boolean readChecks() throws Exception` | ReadPathCheck: live and loaded reads cannot reconstruct the saved period from no remaining assets. |
-| 803 | 9 | `public static void main(String[] args) throws Exception` |  |
+| 557 | 48 | `static void railEligibility() throws Exception` |  |
+| 606 | 7 | `static double railMemo(Game g)` |  |
+| 614 | 100 | `static void rail() throws Exception` |  |
+| 716 | 24 | `static Game closedSteamInvoice(String label) throws Exception` | A real steam-service period, then its last depot closed before the invoice. |
+| 741 | 3 | `static double savedSteam(Game g)` |  |
+| 745 | 11 | `static Game loadSteamInvoice(Game from)` |  |
+| 758 | 18 | `static boolean saveChecks() throws Exception` | SaveFileCheck: the full writer/loader retains a steam period after its asset is gone. |
+| 778 | 26 | `static boolean readChecks() throws Exception` | ReadPathCheck: live and loaded reads cannot reconstruct the saved period from no remaining assets. |
+| 805 | 54 | `static void truckService() throws Exception` |  |
+| 860 | 13 | `public static void main(String[] args) throws Exception` |  |
 
