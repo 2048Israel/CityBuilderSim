@@ -70,6 +70,7 @@ public final class SaveCompatibilityCheck {
                 check("R19 optional read AST inventory and its real production mutation controls pass", true);
             });
             r19Case("optional read runtime boundary", SaveCompatibilityCheck::r19OptionalReadBoundary);
+            r19Case("writer resource completion", SaveCompatibilityCheck::r19WriterResourceCompletion);
             rawChainChecks();
             nativeFixtures();
             deferredMapGenerationChecks();
@@ -128,6 +129,51 @@ public final class SaveCompatibilityCheck {
             }
             check("R19 optional diagnostic admission is bounded and backup probe overflow freezes unknown generations",
                     scope.issues().size() == 16 && OptionalReads.frozen(path.resolveSibling("unseen.json")));
+        }
+    }
+
+    private static void r19WriterResourceCompletion() throws Exception {
+        GameFiles files = GameFiles.scratch("SAVE1-R19-writer-resource-completion");
+        Path target = files.saveFile(10);
+        Files.createDirectories(target.getParent());
+        for (boolean wrapped : new boolean[] {false, true}) {
+            SaveWriter writer = new SaveWriter();
+            OutOfMemoryError resource = new OutOfMemoryError("R19 raw writer resource exhaustion");
+            AtomicReference<GameFiles.Result> result = new AtomicReference<>();
+            AtomicLong callbacks = new AtomicLong();
+            CountDownLatch finished = new CountDownLatch(1);
+            writer.submit(new SaveWriter.Task() {
+                @Override public Path target() { return target; }
+                @Override public GameFiles.Result write() {
+                    if (wrapped) throw new IllegalStateException("R19 wrapped writer resource exhaustion", resource);
+                    throw resource;
+                }
+            }, outcome -> {
+                result.set(outcome);
+                callbacks.incrementAndGet();
+                finished.countDown();
+            });
+            boolean reported = finished.await(10, TimeUnit.SECONDS);
+            writer.awaitIdle();
+            GameFiles.Result outcome = result.get();
+            check("R19 writer " + (wrapped ? "wrapped" : "raw") + " OOME produces exactly one failed result before idle",
+                    reported && callbacks.get() == 1 && writer.writes() == 1 && outcome != null && !outcome.ok
+                            && target.equals(outcome.file) && outcome.error.contains("resource exhaustion")
+                            && outcome.historyError == null && outcome.optionalIssues.isEmpty());
+            AtomicLong sentinelCallbacks = new AtomicLong();
+            CountDownLatch sentinel = new CountDownLatch(1);
+            writer.submit(new SaveWriter.Task() {
+                @Override public Path target() { return target; }
+                @Override public GameFiles.Result write() { return GameFiles.Result.succeeded(target); }
+            }, landed -> {
+                if (landed.ok) sentinelCallbacks.incrementAndGet();
+                sentinel.countDown();
+            });
+            boolean continued = sentinel.await(10, TimeUnit.SECONDS);
+            writer.awaitIdle();
+            check("R19 writer continues after " + (wrapped ? "wrapped" : "raw") + " OOME with one successful sentinel callback",
+                    continued && sentinelCallbacks.get() == 1 && callbacks.get() == 1 && writer.writes() == 2
+                            && Files.notExists(target));
         }
     }
 
@@ -5723,6 +5769,7 @@ public final class SaveCompatibilityCheck {
                                              Game running) throws Exception {
         Path path = files.mapFile(10);
         byte[] map = Files.readAllBytes(path);
+        String graphs = historyDigest(running.getHistorySave());
         Object buildings = running.getBuildingManager(), historyObject = running.getHistorySave();
         Object world = running.getWorld(), economy = running.getEconomyManager();
         Object people = running.getPopulationManager(), debt = running.getDebtManager();
@@ -5734,6 +5781,9 @@ public final class SaveCompatibilityCheck {
             check("current native young save loads exact figures while its optional map remains unreadable",
                     loaded.getLoadFailure() == null && figures(loaded).equals(expected)
                             && !loaded.hasCityMap() && fileReadFails(path));
+            check("R19 OS-denied map gives its own visible notice while retaining every saved graph",
+                    r19MapUnavailableNotice(loaded, files.saveFile(10))
+                            && graphs.equals(historyDigest(loaded.getHistorySave())));
             int from = GameVersion.SAVE_FORMAT;
             Currency previous = Currency.writing();
             try (var ignored = SaveConversions.testing(from, from + 1, Map.of(from, (s, h) -> {
@@ -5930,6 +5980,26 @@ public final class SaveCompatibilityCheck {
                         && oversizedHash.equals(fileHash(files.mapFile(10))) && originalCount(files) == 0);
 
         Files.write(files.mapFile(10), nativeMap);
+        String graphs = historyDigest(new com.google.gson.Gson().fromJson(new String(history, StandardCharsets.UTF_8), HistorySave.class));
+        for (boolean wrapped : new boolean[] {false, true}) {
+            Game exhausted = new Game(files);
+            OutOfMemoryError resource = new OutOfMemoryError("R19 bounded optional map exhaustion");
+            AtomicLong attempts = new AtomicLong();
+            try (var ignored = Game.testingMapRead(() -> {
+                attempts.incrementAndGet();
+                if (wrapped) throw new IllegalStateException("R19 wrapped map exhaustion", resource);
+                throw resource;
+            })) {
+                quiet(() -> { exhausted.loadGameSave(10); return null; });
+            }
+            check("R19 " + (wrapped ? "wrapped" : "raw") + " optional map OOME drops only the picture after one active capture",
+                    attempts.get() == 1 && exhausted.getLoadFailure() == null && figures(exhausted).equals(expected)
+                            && !exhausted.hasCityMap() && graphs.equals(historyDigest(exhausted.getHistorySave()))
+                            && r19MapUnavailableNotice(exhausted, files.saveFile(10))
+                            && Arrays.equals(save, Files.readAllBytes(files.saveFile(10)))
+                            && Arrays.equals(history, Files.readAllBytes(files.historyFile(10)))
+                            && Arrays.equals(nativeMap, Files.readAllBytes(files.mapFile(10))) && originalCount(files) == 0);
+        }
         Game healthy = new Game(files);
         quiet(() -> { healthy.loadGameSave(10); return null; });
         long stamp = CityMap.stampIn(nativeMap);
@@ -5947,6 +6017,14 @@ public final class SaveCompatibilityCheck {
         check("first map request after saving and reopening a deferred native map restores the exact native sidecar",
                 reopened.getLoadFailure() == null && deferred && figures(reopened).equals(expected)
                         && Arrays.equals(nativeMap, requested));
+    }
+
+    private static boolean r19MapUnavailableNotice(Game city, Path save) {
+        return city.getInbox().all().stream().anyMatch(notice -> !notice.isResolved()
+                && notice.getKey().equals("saved-map-unavailable") && notice.saveContext() != null
+                && notice.saveContext().target().equals(save.toString())
+                && notice.getBody().stream().map(line -> line.toLowerCase(java.util.Locale.ROOT))
+                        .anyMatch(line -> line.contains("saved map") && line.contains("could not") && line.contains("unchanged")));
     }
 
     private static byte[] compressedMapExpansion(int rawBytes) throws IOException {

@@ -1042,7 +1042,6 @@ public final class GameFiles {
         static Result refused(Path file, String reason) { return new Result(false, file, reason, null, true); }
 
         static Result failed(Path file, Throwable cause) {
-            SaveConversions.rethrowResourceFailure(cause);
             String detail = (cause.getMessage() == null)
                     ? cause.getClass().getSimpleName()
                     : cause.getMessage();

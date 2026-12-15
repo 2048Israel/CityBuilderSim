@@ -2757,6 +2757,15 @@ public class Game {
     /** Maximum compressed sidecar retained by a load: 16 MiB bounds optional map input independently of its expanded size. */
     static final int MAX_PENDING_MAP_BYTES = 16 * 1024 * 1024;
 
+    private static volatile Runnable testingMapRead;
+
+    /** Exercise optional map exhaustion without exhausting the check JVM. */
+    static AutoCloseable testingMapRead(Runnable read) {
+        Runnable previous = testingMapRead;
+        testingMapRead = read;
+        return () -> testingMapRead = previous;
+    }
+
     /** A loaded map's compressed snapshot, untouched until a map operation needs it. */
     private PendingMap pendingCityMap;
 
@@ -23668,17 +23677,12 @@ public class Game {
      * inflation and drawing belong to a later map request or monthly
      * map operation, after the city has finished restoring.
      */
-    private void readTheMap(int slot, Long stamp) {
-        // The native map is optional and does not validate model restoration; staging never reads or decodes it.
-        if (validatingSave) return;
-        cityMap = null;
-        mapGeneration++;
-        mapAtSeaStale = true;
-        pendingCityMap = null;
-        mapLandDirty = false;
-        if (stamp == null) return;
-        Path source = gameFiles.mapFile(slot);
-        try {
+    @OptionalReads.Entry
+    private OptionalReads.Outcome<byte[]> captureSavedMap(int slot) {
+        return OptionalReads.read("saved map", gameFiles.getDirectory(), () -> {
+            Path source = gameFiles.mapFile(slot);
+            Runnable seam = testingMapRead;
+            if (seam != null) seam.run();
             long size = Files.size(source);
             if (size > MAX_PENDING_MAP_BYTES) throw new IOException("The compressed city map exceeds " + MAX_PENDING_MAP_BYTES + " bytes");
             byte[] bytes;
@@ -23687,10 +23691,31 @@ public class Game {
             }
             if (bytes.length > MAX_PENDING_MAP_BYTES || bytes.length != size || Files.size(source) != size)
                 throw new IOException("The compressed city map changed size while being read: " + source);
-            pendingCityMap = new PendingMap(bytes, stamp, month);
-        } catch (IOException | RuntimeException | OutOfMemoryError e) {
-            System.out.println("The city map could not be read, and will be drawn when asked for: " + e);
+            return bytes;
+        });
+    }
+
+    private void readTheMap(int slot, Long stamp, Notice.SaveContext context) {
+        // The native map is optional and does not validate model restoration; staging never reads or decodes it.
+        if (validatingSave) return;
+        cityMap = null;
+        mapGeneration++;
+        mapAtSeaStale = true;
+        pendingCityMap = null;
+        mapLandDirty = false;
+        if (stamp == null) return;
+        OptionalReads.Issue unavailable;
+        try {
+            var captured = captureSavedMap(slot);
+            unavailable = captured.issue();
+            if (captured.available()) pendingCityMap = new PendingMap(captured.value(), stamp, month);
+        } catch (OutOfMemoryError resource) {
+            // This bounded optional picture has always been dispensable after the active city restore.
+            // The shared boundary still rethrows resource identity; this consumer alone drops the map.
+            unavailable = new OptionalReads.Issue(gameFiles.getDirectory(), "saved map", "There was not enough memory to retain the optional city map.");
+            System.out.println("The city map could not be read, and will be drawn when asked for: " + resource);
         }
+        if (unavailable != null) inbox.optionalAvailability(month, List.of(unavailable), context);
     }
 
     /**
@@ -24539,7 +24564,7 @@ public class Game {
 
             // The city map (0.7.60), after the buildings and the land it is
             // drawn from: THE CITY MAP.
-            readTheMap(slot, loaded.getMapStamp());
+            readTheMap(slot, loaded.getMapStamp(), Notice.SaveContext.of(prepared.sourcePath(), dataSave.getCityId()));
 
             TaxPolicy policy = economyManager.getTaxPolicy();
             // The one income rate, for a save whose policy array was not read

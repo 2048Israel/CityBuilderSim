@@ -540,6 +540,7 @@ public final class SaveConversions {
             this.sourceMetadata = history == null ? null : SavedHistory.of(history);
         }
         DataSave data() { return data; }
+        Path sourcePath() { return source.path(); }
         String sourceHash() { return source.hash(); }
         DataSave sourceCity() { return sourceCity; }
         HistorySave history() { return history; }

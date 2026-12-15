@@ -36,7 +36,9 @@ final class OptionalReadArchitectureCheck {
     private OptionalReadArchitectureCheck() { }
     private static final List<String> SOURCES = List.of("OptionalReads", "SavedHistory", "SaveConversions",
             "SavedTimeline", "SavedBackups", "GameFiles", "PendingHistories", "Recording",
-            "SavedGenerations", "SaveWriter", "SavePaths", "Game");
+            "SavedGenerations", "SaveWriter", "SavePaths", "Game", "CityMap");
+    private static final Set<String> GAME_INPUTS = Set.of("Game.historyInput", "Game.loadHistory",
+            "Game.loadEarlierHistory", "Game.readTheMap", "Game.captureSavedMap");
     // These are readers shared with required conservation. Optional incoming edges still need a boundary.
     private static final Set<String> READERS = Set.of(
             "GameFiles.fileHash", "SavePaths.canonical", "SavePaths.within", "SavePaths.bounded", "SavePaths.relative",
@@ -136,6 +138,20 @@ final class OptionalReadArchitectureCheck {
         if (parse(mutated).inspect().stream().noneMatch(message -> message.contains("r19IncomingOriginalsControl")
                 && message.contains("needs optional boundary") && message.contains("SavedHistory.originals")))
             throw new IOException("Optional guard accepted an unguarded caught caller of the actual private optional originals helper.");
+        Method map = model.methods.values().stream().filter(method -> method.key.equals("Game.captureSavedMap"))
+                .findFirst().orElseThrow(() -> new IOException("Missing actual optional map capture control."));
+        String game = actual.get("Game");
+        int mapFrom = (int) model.positions.getStartPosition(map.unit, map.tree.getBody());
+        int mapTo = (int) model.positions.getEndPosition(map.unit, map.tree.getBody());
+        String mapBody = game.substring(mapFrom + 1, mapTo - 1);
+        String mapBypass = mapBody.replace("OptionalReads.read(", "OptionalReads.bypassedRead(");
+        if (mapBody.equals(mapBypass)) throw new IOException("Actual map capture mutation removed no boundary.");
+        mutated = new LinkedHashMap<>(actual);
+        mutated.put("Game", game.substring(0, mapFrom) + "{ try { " + mapBypass
+                + " } catch (java.io.IOException | RuntimeException failure) { return null; } }" + game.substring(mapTo));
+        if (parse(mutated).inspectOptional().stream().noneMatch(message -> message.contains("Game.captureSavedMap")
+                && message.contains("unguarded read") && (message.contains("Files.") || message.contains("GameFiles.mapFile"))))
+            throw new IOException("Optional guard accepted the actual map capture outside its boundary under an ordinary catch.");
     }
 
     private static Model parse(Map<String, String> sources) throws IOException {
@@ -222,7 +238,7 @@ final class OptionalReadArchitectureCheck {
             Set<String> effects = unguardedReadEffects();
             // Inventory each raw read, including ones newly added outside a labelled optional helper.
             for (Method method : methods.values()) {
-              if (method.owner.equals("Game") && !Set.of("Game.historyInput", "Game.loadHistory", "Game.loadEarlierHistory").contains(method.key)) continue;
+              if (method.owner.equals("Game") && !GAME_INPUTS.contains(method.key)) continue;
               new Calls(method, false, method, new HashSet<>(), null) {
                 @Override void raw(Tree edge, String description, boolean guarded) {
                     if (!guarded && !optionalVisited.contains(method.id) && !READERS.contains(method.key) && !REQUIRED.contains(method.key))

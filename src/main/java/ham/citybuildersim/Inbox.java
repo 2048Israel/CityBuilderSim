@@ -487,19 +487,20 @@ public class Inbox {
     void optionalAvailability(int month, List<OptionalReads.Issue> issues, Notice.SaveContext context) {
         if (issues.isEmpty()) return;
         boolean backup = issues.stream().anyMatch(issue -> issue.purpose().contains("backup"));
-        String key = backup ? "saved-backup-unavailable" : "saved-optional-graphs-unavailable";
-        String subject = backup ? "The backup" : "Some saved graphs";
+        boolean map = !backup && issues.stream().anyMatch(issue -> issue.purpose().equals("saved map"));
+        String key = backup ? "saved-backup-unavailable" : map ? "saved-map-unavailable" : "saved-optional-graphs-unavailable";
+        String subject = backup ? "The backup" : map ? "The saved map" : "Some saved graphs";
         int count = 0, first = -1;
         boolean existing = false;
         for (int i = 0; i < notices.size(); i++) {
             Notice notice = notices.get(i);
-            if (!java.util.Set.of("saved-backup-unavailable", "saved-optional-graphs-unavailable").contains(notice.getKey())) continue;
+            if (!java.util.Set.of("saved-backup-unavailable", "saved-optional-graphs-unavailable", "saved-map-unavailable").contains(notice.getKey())) continue;
             if (first < 0) first = i;
             count++;
             existing |= notice.getKey().equals(key) && !notice.isResolved() && java.util.Objects.equals(context, notice.saveContext());
         }
         if (!existing && count >= 16) notices.remove(first);
-        takeSaveWarning(month, key, backup ? "Backup is not available" : "History is not available",
+        takeSaveWarning(month, key, backup ? "Backup is not available" : map ? "Saved map is not available" : "History is not available",
                 wrapped(subject + " could not be read and was left unchanged.", BODY_COLUMNS), context);
     }
 
