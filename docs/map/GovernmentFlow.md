@@ -1,4 +1,4 @@
-# GovernmentFlow.java - 150 lines · 8 methods · 8 constants · model
+# GovernmentFlow.java - 152 lines · 9 methods · 8 constants · model
 
 `ham/citybuildersim/GovernmentFlow.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -21,9 +21,9 @@
 > 
 > <p>Pure: reads the accounts handed in and changes nothing.
 
-**Uses:** [Sankey](Sankey.md) (20), [BudgetLines](BudgetLines.md) (12), [NationalAccounts](NationalAccounts.md) (1)
+**Uses:** [Sankey](Sankey.md) (20), [BudgetLines](BudgetLines.md) (12), [NationalAccounts](NationalAccounts.md) (2)
 
-**Used by (2):** [GovernmentScreen](GovernmentScreen.md), [SankeyCheck](SankeyCheck.md)
+**Used by (3):** [GovernmentScreen](GovernmentScreen.md), [ReformFlowTwin](ReformFlowTwin.md), [SankeyCheck](SankeyCheck.md)
 
 ## Constants
 
@@ -42,13 +42,14 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 25 | 126 | **type** `public final class GovernmentFlow` | Government's month as a Sankey (UX20, docs/queue/UX20.md 8, study UX19A mockup 14): each tax and income, Revenue's lines, into what was taken in; out to each line of spending, Spending's, and to the month's result, th... |
+| 25 | 128 | **type** `public final class GovernmentFlow` | Government's month as a Sankey (UX20, docs/queue/UX20.md 8, study UX19A mockup 14): each tax and income, Revenue's lines, into what was taken in; out to each line of spending, Spending's, and to the month's result, th... |
 | 26 | 1 | `private GovernmentFlow()` |  |
 | 40 | 1 | `public static String door(String page, String line)` | A node's door as the screen is told it: the page and the line's name ("Revenue:Business tax"), so a tap opens the line's own row. |
 | 43 | 4 | `public static String pageOf(String door)` | The page a door names. |
 | 49 | 4 | `public static String lineOf(String door)` | ...and the line on it, or null for a door that names only the page. |
 | 78 | 1 | `private static String shown(String name)` | What a line is drawn as. |
 | 81 | 4 | `private static String said(String name, String more)` | What a node says under the pointer: the whole name where it is drawn short, then what else there is to say. |
-| 91 | 52 | `public static Sankey of(NationalAccounts na)` | The month's flow from the accounts. |
-| 145 | 5 | `public static double result(Sankey s)` | The month's result as the flow draws it: the surplus node's figure, or the deficit's below nothing; NationalAccounts.getBalance() within a cent. |
+| 91 | 1 | `public static Sankey of(NationalAccounts na)` | The month's flow from the accounts. |
+| 93 | 52 | `public static Sankey of(NationalAccounts na, double moneyUnit)` |  |
+| 147 | 5 | `public static double result(Sankey s)` | The month's result as the flow draws it: the surplus node's figure, or the deficit's below nothing; NationalAccounts.getBalance() within a cent. |
 

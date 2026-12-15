@@ -2,7 +2,7 @@
 
 Generated 2026-12-15 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 41,361 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 41,362 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -276,7 +276,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [KeptTextBench](map/KeptTextBench.md) | KeptTextCheck |
 | [KidneyPool](map/KidneyPool.md) | CausesOfDeathCheck, DialysisCheck, MedicineCheck, ReadPathCheck, SaveFileCheck |
 | [KnownReds](map/KnownReds.md) | KnownRedsCheck |
-| [LabourMarket](map/LabourMarket.md) | ArrivalMixCheck, BuildAdviceCheck, DiscoveryCheck, EducationCheck, ExpectationsCheck, LabourCheck, LongPlaytest, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PriceLevelCheck, SaveFileCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, WageLadderCheck, WantedPostsCheck |
+| [LabourMarket](map/LabourMarket.md) | ArrivalMixCheck, BuildAdviceCheck, ChartCheck, DiscoveryCheck, EducationCheck, ExpectationsCheck, LabourCheck, LongPlaytest, PolicyPagesCheck, PolicyPreviewCheck, PopulationCheck, PriceLevelCheck, SaveFileCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, WageLadderCheck, WantedPostsCheck |
 | [Ladder](map/Ladder.md) | BankCheck, FinancesPanelCheck, ForeignDebtCheck, MoneyPagesCheck, MortgageCheck, StepsCheck |
 | [LandClassRenders](map/LandClassRenders.md) | **none** |
 | [LandClassView](map/LandClassView.md) | LandClassCheck |
@@ -406,7 +406,9 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Refining](map/Refining.md) | BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, ChainViewCheck, CurrencyCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, LicenceFeesCheck, LongPlaytest, OilCheck, OilViewCheck, PortCheck, PowerDrawCheck, PowerFloorCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, SectorPictureCheck |
 | [ReformDials](map/ReformDials.md) | MoneyWordsCheck |
 | [ReformFields](map/ReformFields.md) | DenominationCheck |
+| [ReformFlowTwin](map/ReformFlowTwin.md) | **none** |
 | [ReformPayments](map/ReformPayments.md) | DenominationCheck |
+| [ReformTwin](map/ReformTwin.md) | DenominationCheck |
 | [ReliefRenders](map/ReliefRenders.md) | **none** |
 | [RendererBench](map/RendererBench.md) | ConstructionPageCheck, MoneyPagesCheck, PolicyPagesCheck, RankingsCheck, UiSteadyCheck |
 | [ReplayCamera](map/ReplayCamera.md) | **none** |
@@ -7622,7 +7624,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L442 one reason said once is the one
   - L443 no bare sectors, no reasons
 
-## ChartCheck.java - 170 labelled assertions
+## ChartCheck.java - 171 labelled assertions
 
 > The charts (0.7.23): the player's decisions as the model records them,
 > and the arithmetic City History's charts are drawn by - the window, the
@@ -7641,188 +7643,189 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L240 1. the decision log: each kind once, at its month, with its label**
   - L244 a new city's own settings - the rule's dial, the rollover, the rescue - are not decisions
   - L249 a city built, ordered and played two years by the fixture's hand records nothing -
-  - L299 fixture: the University and the Middle Schools are the city's sites, the University first
-  - L322 every decision of the first month is dated that month, the next one the next
-  - L326 every kind recorded
-  - L343 fixture: the treasury emptied and a note falling due, the rollover issued
-  - L345 ...and the log has the player's note and none of the rollover's
-  - L346 ...nor anything else from the months
-- **L353 2. the log survives a save and a load; a format-28 save loads with none**
-  - L356 saved
-  - L361 as many decisions back as were written
-  - L362 ...each with its month, its kind and its label, in order
-  - L364 ...and the load's own settings - every dial put back through its setter - added none
-  - L368 a loaded city records the next decision
-  - L373 the save says this build's format,
-  - L375 ...the format the log came in, 29, or later
-  - L389 a save without the log loads
-  - L390 ...with an empty log
-  - L392 ...which records from then on
-  - L399 ...and a format-28 save is refused since 0.7.120, below the floor: in P7's words, nothing of it applied, its file as it was
-- **L428 3. the bands are recessions(), named for the recession that holds them; the lane is episodes()**
-  - L446 fixture: four recession runs
-  - L451 the chart's bands are exactly recessions(), one for one, in order
-  - L455 the episode lane is exactly episodes(), one for one, in order
-  - L458 fixture: the four runs make two recessions, each joined across four months of relief
-  - L475 every band carries the name of the recession that holds it - both bands of a joined one
-  - L476 ...the first two \"Recession of
-  - L478 ...and its depth is the year book's real growth at its worst inside it, at its month
-  - L485 an episode's worst reading is the series at its worst month
-  - L496 fixture: the bank's crisis overlaps the first recession
-  - L498 no two episodes that overlap share a row of the lane
-  - L499 ...so the lane has two rows
-  - L506 every kind the table names says the rule that named it, and its worst in words
-  - L507 ...from the table's own thresholds: the slump's says
-  - L537 fixture: a financial crisis closed at month 120, and four kinds held to the last month
-  - L541 a running episode is one the history has not closed: the four that end at its last month
-  - L544 ...a crisis before a watch, the newest start first, and the chronic one last
-  - L546 ...the epidemic, as old as the city, is chronic at CHRONIC_MONTHS; the ten-month slump is not
-  - L549 ...and read from a list already in hand, the same four in the same order
-  - L551 the months a kind ran, all told: the two financial crises' twenty and thirty
-  - L553 a crisis is the kinds the chart draws red: financial, currency, treasury, depression
-- **L562 4. years on every axis, months when they fit; nice steps on the value axis**
-  - L597 every window has a year in a label - none is left without one
-  - L598 a year's tick is on its January, and says its year
-  - L599 every tick is inside its window
-  - L600 ticks run left to right, at least MONTH_LABEL_PX apart
-  - L601 months are labelled in some windows - zoomed in - and not in all
-  - L605 ten years across the page: a tick a year, no months
-  - L607 one year across the page: its months labelled
-  - L624 4,000 scales: every step one, two or five times a power of ten
-  - L625 ...every scale holds what is drawn on it
-  - L626 ...its bottom and top on a step
-  - L627 ...and a per cent with nothing negative starts at zero
-  - L635 a new city's flat rate and flat price level, each on its own scale, no longer lie on each other
-  - L637 ...the rate's from zero, the price level's around its 1.000
-- **L644 5. pan and zoom stop at the data; the month under the pointer stays; the window follows**
-  - L647 a new window opens on DEFAULT_RANGE, ending at the newest month
-  - L650 a drag past the start stops at the first month, the span kept
-  - L653 ...and past the end at the last
-  - L655 a wheel all the way in stops at MIN_SPAN
-  - L657 ...all the way out at the whole history
-  - L661 a notch in keeps the month under the pointer under it
-  - L662 ...and shows ZOOM_STEP of the months it did
-  - L664 a window set past the start is moved inside, its span kept
-  - L666 ...and one narrower than MIN_SPAN is widened to it
-  - L670 a window on the newest month follows the month that lands
-  - L674 ...one dragged back stays where it was put
-  - L677 ...and one showing everything shows everything still
-  - L679 the double-click goes back to the range last picked
-  - L684 a history shorter than MIN_SPAN is shown whole, and a wheel cannot narrow it
-  - L687 ...nor a drag move it
-- **L693 6. the flags: one a month with its count; flags too close drawn as one**
-  - L706 a held log records nothing
-  - L708 five decisions in three months are three flags
-  - L709 ...the first month's carries its three, in the order made
-  - L710 ...the first of them first
-  - L712 zoomed in, the flags a month apart are drawn apart
-  - L714 zoomed out, the two a month apart are drawn as one
-  - L715 ...counting four decisions
-  - L716 a window that holds none draws none
-  - L729 fixture: on an axis from month 2, the founding month's two decisions were on no lane
-  - L731 a decision in the founding month is on the lane: at the axis's first month, with that month's own
-  - L733 ...each keeping its own month, the founding month's first
-  - L738 ...so the whole history drawn shows every decision in the log
-- **L744 7. a young city's window grows into its range, and stays on it**
-  - L747 a city first opened at month 30 shows all of its thirty months, on its range (10Y lit)
-  - L756 ...and month by month to 600 it is all of it while younger than ten years, the last ten after
-  - L758 ...on its range the whole way, so 10Y stays lit
-  - L759 ...at month 600 the window opens at month 481
-  - L765 50Y pressed at month 40 is the last fifty years at month 700
-  - L772 a header tile's ten years asked before the page has drawn: the last ten years once there are
-  - L780 a window the player zoomed on the newest month follows it at the width he left it
-  - L784 ...and one he zoomed out to everything stays everything
-  - L787 a double-click puts it back on its range, which it then follows
-- **L858 8. a chart draws from what it was handed: a month landing under it changes nothing it reads**
-  - L877 fixture: a city played two years has its months and its GDP's layers,
-  - L890 fixture: the month lands in the list the chart was handed:
-  - L893 fixture: 0.7.49's walk over that list now reads past the layers (Jerus's \"Index 384 out of bounds for length 384\")
-  - L896 the chart's own months are still the handover's:
-  - L901 ...and every layer and line it holds is exactly as long
-  - L908 so even 0.7.49's walk, over what the chart holds, reads nothing past it
-  - L920 a frame, a hover on the newest month and on the one that landed, and the redraw as the pointer leaves: no throw
-  - L922 the stack the chart fills is 0.7.49's, point for point, as it was handed:
-  - L928 the hover reads the handover's newest month, every line and layer as it was handed
-  - L930 ...and so does a hover on the month that landed since: the chart has no such month
-  - L943 handed the growing list itself, the stack's runs and reach read nothing past either
-  - L946 ...the month the layers do not reach is not drawn
-  - L947 ...and the reach is the handover's
-  - L951 a series shorter than the months is held as long, the rest not recorded; a longer one is cut
-  - L954 ...and a value off either end of a series reads as not recorded
-- **L961 9. a series that never goes under zero is never given an axis floor under it**
-  - L976 the fixture reaches the old fault: AXIS_PAD of every population range is more than its low
-  - L977 a population from its founding to thousands, not asked to start at zero, has a floor of 0 or more
-  - L978 ...and the scale still holds the series, its top above the largest
-  - L980 ...so a population of 0 sits on the bottom gridline, 0
-  - L982 a small series whose padding would cross zero is held at 0 too
-  - L988 a series with a negative low still gets its air below it, as before
-  - L991 ...and one that crosses zero is not floored at it
-  - L993 the from-zero path is unchanged: floor 0, top over the largest
-- **L1015 10. the own-pane rule: two lines of one unit share an axis down to OWN_PANE_SHARE of the other's move, and no further**
-  - L1019 a line moving just over the dial's share of the other's move shares its axis: one pane
-  - L1022 ...just under it, a pane of its own, under the line that moved:
-  - L1025 ...from the other side - the one that moved less handed first - still it in the pane, the mover on the axis:
-  - L1028 ...and handed first just over the share, it shares
-  - L1029 exactly at the share, a line shares (the rule's edge is the dial's)
-  - L1030 a line with nothing in the window never makes a pane
-  - L1032 three units: the first two on the first pane's left and right, the third in a pane of its own:
-  - L1037 a line the player put in its own pane is there, though it would share
-  - L1040 lines put left and right by hand are where they were put
-  - L1045 a line split off, now moving between the third and OWN_PANE_REJOIN of the other, keeps its pane:
-  - L1047 ...while one that shared, moving the same, still shares (the third alone decides a line laid together)
-  - L1049 ...and the split line moving just past OWN_PANE_REJOIN rejoins the axis
-  - L1054 on a chart: two per cents, one moving just over the share of the other, one pane
-  - L1056 ...just under it, two panes, and the second's title says why:
-  - L1059 ...and handed the other way round, the one that moved less is still the one in the pane:
-  - L1062 three units on a chart: the third in a pane of its own, titled with why:
-  - L1065 a line put in its own pane from its chip gets one, titled \"as you put it\", and handed back to the rule shares again:
-- **L1071 11. an exact window: held to the month, inside the data, through a month landing**
-  - L1075 set exactly, it shows exactly those months, edge to edge:
-  - L1078 a month landing moves it not a month:
-  - L1080 given end first, the same window
-  - L1082 months before the first and past the last are the data's ends:
-  - L1085 a window under MIN_SPAN months is widened to it, the months asked for still in it:
-  - L1089 an exact window ending on the newest month follows the next one in, as its box's tip says:
-  - L1092 a month typed reads as the month: \"Mar 1903\", \"March 1903\", \"3/1903\", \"1903-03\"
-  - L1095 a year alone is its January at the start and its December at the end
-  - L1097 what is not a month is none: \"Smarch 1903\", \"13/1903\", a year before the calendar's, nothing
-  - L1103 typed into a chart's boxes, the window is those months, and still is after a month lands:
-  - L1106 typed past the data, the window stops at its last month:
-  - L1108 a month that is not one moves nothing, and the box is put back on the window's:
-  - L1111 a span dragged on the strip outside the window is the window, month to month:
-- **L1116 12. the index: every line 100 at the window's first recorded month**
-  - L1121 100 at the first month the line records in the window, the rest in proportion:
-  - L1124 a window that starts later is 100 at its own start:
-  - L1125 a line that starts at zero or under has no index (it keeps its own unit)
-  - L1132 on a chart with the index on, every line reads 100 at the window's first month:
-  - L1140 ...and each its value over its value there, times 100, at the window's end:
-  - L1144 moved to start later, every line is 100 at the new start
-  - L1146 three units are two panes in their own units, and one, indexed:
-  - L1149 a line's chip says its unit with the index off, and \"index, 100 at the window's start\" with it on:
-  - L1152 ...and a line starting at zero, which no index starts from, says it keeps its own unit and why:
-  - L1155 the index switch keeps the one tooltip through the frames a hover, a drag or the wheel paints
-  - L1157 ...and pressed, it is the same tooltip with the words of the index on: kept
-- **L1162 13. the cursor reads every line in its own unit, wherever it is drawn**
-  - L1165 money, per cent and people, one of them in a pane of its own, each read as its own unit writes it:
-  - L1167 ...and the card under the pointer says exactly that:
-  - L1171 with the index on, each still reads its own unit first, its index beside it:
-- **L1175 14. a chart's settings kept across a month and a reopen, for the session, and nothing of them in the save**
-  - L1184 no chart has a setup until it is made (a look makes none)
-  - L1192 a small chart opened full size: what is added and switched there draws on the small chart (
-  - L1194 ...and closed, it is the small chart alone again
-  - L1195 ...and with the index switched on there, the small chart, which has no switch, writes on its plot that it is one: \"
-  - L1205 the setup is the session's: the chart's key finds it
-  - L1213 the save with the session's charts set is the save without them, field for field (bar what any two writes differ in)
-  - L1214 ...and names no chart's key
-  - L1215 the save's format is this build's own, unbumped
-- **L1219 15. a screen's own lines are laid by the rule too: nothing drawn flat, a threshold beside its line, the panes inside a small plot**
-  - L1222 a screen's M2 and M0 on its one money axis, M0 moving under a third as far: two panes, M0 in the second under M2:
-  - L1225 ...M0's pane read in the screen's own words for that axis, and titled with why:
-  - L1228 a screen's value with its flat dashed steps and a flat solid floor: one pane, all on the value's axis:
-  - L1231 a screen's money on its left and a rate on its right stay its two axes:
-  - L1235 as months land, a line split off under the third keeps its pane between the third and OWN_PANE_REJOIN, and rejoins past it:
-  - L1239 a chart made new for the same key, its line split off under the third and now between the third and OWN_PANE_REJOIN,
-  - L1243 eight panes on a small chart 110 pixels tall all end inside its plot (
+  - L272 fixture: Set shows double the founding-price floor in the dial's range
+  - L313 fixture: the University and the Middle Schools are the city's sites, the University first
+  - L336 every decision of the first month is dated that month, the next one the next
+  - L340 every kind recorded
+  - L357 fixture: the treasury emptied and a note falling due, the rollover issued
+  - L359 ...and the log has the player's note and none of the rollover's
+  - L360 ...nor anything else from the months
+- **L367 2. the log survives a save and a load; a format-28 save loads with none**
+  - L370 saved
+  - L375 as many decisions back as were written
+  - L376 ...each with its month, its kind and its label, in order
+  - L378 ...and the load's own settings - every dial put back through its setter - added none
+  - L382 a loaded city records the next decision
+  - L387 the save says this build's format,
+  - L389 ...the format the log came in, 29, or later
+  - L403 a save without the log loads
+  - L404 ...with an empty log
+  - L406 ...which records from then on
+  - L413 ...and a format-28 save is refused since 0.7.120, below the floor: in P7's words, nothing of it applied, its file as it was
+- **L442 3. the bands are recessions(), named for the recession that holds them; the lane is episodes()**
+  - L460 fixture: four recession runs
+  - L465 the chart's bands are exactly recessions(), one for one, in order
+  - L469 the episode lane is exactly episodes(), one for one, in order
+  - L472 fixture: the four runs make two recessions, each joined across four months of relief
+  - L489 every band carries the name of the recession that holds it - both bands of a joined one
+  - L490 ...the first two \"Recession of
+  - L492 ...and its depth is the year book's real growth at its worst inside it, at its month
+  - L499 an episode's worst reading is the series at its worst month
+  - L510 fixture: the bank's crisis overlaps the first recession
+  - L512 no two episodes that overlap share a row of the lane
+  - L513 ...so the lane has two rows
+  - L520 every kind the table names says the rule that named it, and its worst in words
+  - L521 ...from the table's own thresholds: the slump's says
+  - L551 fixture: a financial crisis closed at month 120, and four kinds held to the last month
+  - L555 a running episode is one the history has not closed: the four that end at its last month
+  - L558 ...a crisis before a watch, the newest start first, and the chronic one last
+  - L560 ...the epidemic, as old as the city, is chronic at CHRONIC_MONTHS; the ten-month slump is not
+  - L563 ...and read from a list already in hand, the same four in the same order
+  - L565 the months a kind ran, all told: the two financial crises' twenty and thirty
+  - L567 a crisis is the kinds the chart draws red: financial, currency, treasury, depression
+- **L576 4. years on every axis, months when they fit; nice steps on the value axis**
+  - L611 every window has a year in a label - none is left without one
+  - L612 a year's tick is on its January, and says its year
+  - L613 every tick is inside its window
+  - L614 ticks run left to right, at least MONTH_LABEL_PX apart
+  - L615 months are labelled in some windows - zoomed in - and not in all
+  - L619 ten years across the page: a tick a year, no months
+  - L621 one year across the page: its months labelled
+  - L638 4,000 scales: every step one, two or five times a power of ten
+  - L639 ...every scale holds what is drawn on it
+  - L640 ...its bottom and top on a step
+  - L641 ...and a per cent with nothing negative starts at zero
+  - L649 a new city's flat rate and flat price level, each on its own scale, no longer lie on each other
+  - L651 ...the rate's from zero, the price level's around its 1.000
+- **L658 5. pan and zoom stop at the data; the month under the pointer stays; the window follows**
+  - L661 a new window opens on DEFAULT_RANGE, ending at the newest month
+  - L664 a drag past the start stops at the first month, the span kept
+  - L667 ...and past the end at the last
+  - L669 a wheel all the way in stops at MIN_SPAN
+  - L671 ...all the way out at the whole history
+  - L675 a notch in keeps the month under the pointer under it
+  - L676 ...and shows ZOOM_STEP of the months it did
+  - L678 a window set past the start is moved inside, its span kept
+  - L680 ...and one narrower than MIN_SPAN is widened to it
+  - L684 a window on the newest month follows the month that lands
+  - L688 ...one dragged back stays where it was put
+  - L691 ...and one showing everything shows everything still
+  - L693 the double-click goes back to the range last picked
+  - L698 a history shorter than MIN_SPAN is shown whole, and a wheel cannot narrow it
+  - L701 ...nor a drag move it
+- **L707 6. the flags: one a month with its count; flags too close drawn as one**
+  - L720 a held log records nothing
+  - L722 five decisions in three months are three flags
+  - L723 ...the first month's carries its three, in the order made
+  - L724 ...the first of them first
+  - L726 zoomed in, the flags a month apart are drawn apart
+  - L728 zoomed out, the two a month apart are drawn as one
+  - L729 ...counting four decisions
+  - L730 a window that holds none draws none
+  - L743 fixture: on an axis from month 2, the founding month's two decisions were on no lane
+  - L745 a decision in the founding month is on the lane: at the axis's first month, with that month's own
+  - L747 ...each keeping its own month, the founding month's first
+  - L752 ...so the whole history drawn shows every decision in the log
+- **L758 7. a young city's window grows into its range, and stays on it**
+  - L761 a city first opened at month 30 shows all of its thirty months, on its range (10Y lit)
+  - L770 ...and month by month to 600 it is all of it while younger than ten years, the last ten after
+  - L772 ...on its range the whole way, so 10Y stays lit
+  - L773 ...at month 600 the window opens at month 481
+  - L779 50Y pressed at month 40 is the last fifty years at month 700
+  - L786 a header tile's ten years asked before the page has drawn: the last ten years once there are
+  - L794 a window the player zoomed on the newest month follows it at the width he left it
+  - L798 ...and one he zoomed out to everything stays everything
+  - L801 a double-click puts it back on its range, which it then follows
+- **L872 8. a chart draws from what it was handed: a month landing under it changes nothing it reads**
+  - L891 fixture: a city played two years has its months and its GDP's layers,
+  - L904 fixture: the month lands in the list the chart was handed:
+  - L907 fixture: 0.7.49's walk over that list now reads past the layers (Jerus's \"Index 384 out of bounds for length 384\")
+  - L910 the chart's own months are still the handover's:
+  - L915 ...and every layer and line it holds is exactly as long
+  - L922 so even 0.7.49's walk, over what the chart holds, reads nothing past it
+  - L934 a frame, a hover on the newest month and on the one that landed, and the redraw as the pointer leaves: no throw
+  - L936 the stack the chart fills is 0.7.49's, point for point, as it was handed:
+  - L942 the hover reads the handover's newest month, every line and layer as it was handed
+  - L944 ...and so does a hover on the month that landed since: the chart has no such month
+  - L957 handed the growing list itself, the stack's runs and reach read nothing past either
+  - L960 ...the month the layers do not reach is not drawn
+  - L961 ...and the reach is the handover's
+  - L965 a series shorter than the months is held as long, the rest not recorded; a longer one is cut
+  - L968 ...and a value off either end of a series reads as not recorded
+- **L975 9. a series that never goes under zero is never given an axis floor under it**
+  - L990 the fixture reaches the old fault: AXIS_PAD of every population range is more than its low
+  - L991 a population from its founding to thousands, not asked to start at zero, has a floor of 0 or more
+  - L992 ...and the scale still holds the series, its top above the largest
+  - L994 ...so a population of 0 sits on the bottom gridline, 0
+  - L996 a small series whose padding would cross zero is held at 0 too
+  - L1002 a series with a negative low still gets its air below it, as before
+  - L1005 ...and one that crosses zero is not floored at it
+  - L1007 the from-zero path is unchanged: floor 0, top over the largest
+- **L1029 10. the own-pane rule: two lines of one unit share an axis down to OWN_PANE_SHARE of the other's move, and no further**
+  - L1033 a line moving just over the dial's share of the other's move shares its axis: one pane
+  - L1036 ...just under it, a pane of its own, under the line that moved:
+  - L1039 ...from the other side - the one that moved less handed first - still it in the pane, the mover on the axis:
+  - L1042 ...and handed first just over the share, it shares
+  - L1043 exactly at the share, a line shares (the rule's edge is the dial's)
+  - L1044 a line with nothing in the window never makes a pane
+  - L1046 three units: the first two on the first pane's left and right, the third in a pane of its own:
+  - L1051 a line the player put in its own pane is there, though it would share
+  - L1054 lines put left and right by hand are where they were put
+  - L1059 a line split off, now moving between the third and OWN_PANE_REJOIN of the other, keeps its pane:
+  - L1061 ...while one that shared, moving the same, still shares (the third alone decides a line laid together)
+  - L1063 ...and the split line moving just past OWN_PANE_REJOIN rejoins the axis
+  - L1068 on a chart: two per cents, one moving just over the share of the other, one pane
+  - L1070 ...just under it, two panes, and the second's title says why:
+  - L1073 ...and handed the other way round, the one that moved less is still the one in the pane:
+  - L1076 three units on a chart: the third in a pane of its own, titled with why:
+  - L1079 a line put in its own pane from its chip gets one, titled \"as you put it\", and handed back to the rule shares again:
+- **L1085 11. an exact window: held to the month, inside the data, through a month landing**
+  - L1089 set exactly, it shows exactly those months, edge to edge:
+  - L1092 a month landing moves it not a month:
+  - L1094 given end first, the same window
+  - L1096 months before the first and past the last are the data's ends:
+  - L1099 a window under MIN_SPAN months is widened to it, the months asked for still in it:
+  - L1103 an exact window ending on the newest month follows the next one in, as its box's tip says:
+  - L1106 a month typed reads as the month: \"Mar 1903\", \"March 1903\", \"3/1903\", \"1903-03\"
+  - L1109 a year alone is its January at the start and its December at the end
+  - L1111 what is not a month is none: \"Smarch 1903\", \"13/1903\", a year before the calendar's, nothing
+  - L1117 typed into a chart's boxes, the window is those months, and still is after a month lands:
+  - L1120 typed past the data, the window stops at its last month:
+  - L1122 a month that is not one moves nothing, and the box is put back on the window's:
+  - L1125 a span dragged on the strip outside the window is the window, month to month:
+- **L1130 12. the index: every line 100 at the window's first recorded month**
+  - L1135 100 at the first month the line records in the window, the rest in proportion:
+  - L1138 a window that starts later is 100 at its own start:
+  - L1139 a line that starts at zero or under has no index (it keeps its own unit)
+  - L1146 on a chart with the index on, every line reads 100 at the window's first month:
+  - L1154 ...and each its value over its value there, times 100, at the window's end:
+  - L1158 moved to start later, every line is 100 at the new start
+  - L1160 three units are two panes in their own units, and one, indexed:
+  - L1163 a line's chip says its unit with the index off, and \"index, 100 at the window's start\" with it on:
+  - L1166 ...and a line starting at zero, which no index starts from, says it keeps its own unit and why:
+  - L1169 the index switch keeps the one tooltip through the frames a hover, a drag or the wheel paints
+  - L1171 ...and pressed, it is the same tooltip with the words of the index on: kept
+- **L1176 13. the cursor reads every line in its own unit, wherever it is drawn**
+  - L1179 money, per cent and people, one of them in a pane of its own, each read as its own unit writes it:
+  - L1181 ...and the card under the pointer says exactly that:
+  - L1185 with the index on, each still reads its own unit first, its index beside it:
+- **L1189 14. a chart's settings kept across a month and a reopen, for the session, and nothing of them in the save**
+  - L1198 no chart has a setup until it is made (a look makes none)
+  - L1206 a small chart opened full size: what is added and switched there draws on the small chart (
+  - L1208 ...and closed, it is the small chart alone again
+  - L1209 ...and with the index switched on there, the small chart, which has no switch, writes on its plot that it is one: \"
+  - L1219 the setup is the session's: the chart's key finds it
+  - L1227 the save with the session's charts set is the save without them, field for field (bar what any two writes differ in)
+  - L1228 ...and names no chart's key
+  - L1229 the save's format is this build's own, unbumped
+- **L1233 15. a screen's own lines are laid by the rule too: nothing drawn flat, a threshold beside its line, the panes inside a small plot**
+  - L1236 a screen's M2 and M0 on its one money axis, M0 moving under a third as far: two panes, M0 in the second under M2:
+  - L1239 ...M0's pane read in the screen's own words for that axis, and titled with why:
+  - L1242 a screen's value with its flat dashed steps and a flat solid floor: one pane, all on the value's axis:
+  - L1245 a screen's money on its left and a rate on its right stay its two axes:
+  - L1249 as months land, a line split off under the third keeps its pane between the third and OWN_PANE_REJOIN, and rejoins past it:
+  - L1253 a chart made new for the same key, its line split off under the third and now between the third and OWN_PANE_REJOIN,
+  - L1257 eight panes on a small chart 110 pixels tall all end inside its plot (
 
 ## ChartFitCheck.java - 1 labelled assertions
 
@@ -11063,82 +11066,82 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L703 ...and the fare dial's cap is the founding cap in the new unit
   - L711 after a reform the riders are what the same real fare drew
   - L724 no working row's income after fixed bills goes negative across a reform
-- **L731 7. THE TRADE BY PARTNER (DZ1, 2026-11-02)**
-- **L828 the trade by partner: its history's grid follows the unit**
-  - L835 fixture: the twelve months tallied are one calendar year and the next month is another's
-  - L848 fixture: the turn sent a year of four cells (two goods, two nations) to the history, off the grid
-  - L850 fixture: the month and the year held had trade with no partner to divide
-  - L860 a reformed record's history is the plain record's, divided: every cell's value out and in
-  - L862 ...and its units are the plain record's, exactly
-  - L881 a reform in mid-year divides the month held, with its trade that had no partner
-  - L889 ...and the year held: its exports and imports to date are the plain record's, divided
-  - L894 ...and the year it sends to the history is the plain record's, divided
-  - L901 fixture: the year is in the history before the reform
-  - L903 a reform divides the years already finished: their cells are the plain record's, divided
-  - L905 ...with the same year and the same units
-  - L913 fixture: the save's copy holds the finished year
-  - L914 a reform divides the save's trade by partner: its cells are the plain record's, divided
-- **L925 the lanes' floor in real terms: the price index and the currency's unit (TP1)**
-  - L927 at the founding's prices and money the floor is the board's D$0.3M priced at the founding's
-  - L928 prices twice as high double it
-  - L929 a reform by a hundred divides it by a hundred
-  - L930 ...and a reform with prices doubled is both
-  - L931 an index or a unit that is not a positive number reads 1
-  - L933 the feed with no money to read it from holds partners to the board's figure as written
-  - L942 unit
-  - L944 unit
+- **L732 7. THE TRADE BY PARTNER (DZ1, 2026-11-02)**
+- **L829 the trade by partner: its history's grid follows the unit**
+  - L836 fixture: the twelve months tallied are one calendar year and the next month is another's
+  - L849 fixture: the turn sent a year of four cells (two goods, two nations) to the history, off the grid
+  - L851 fixture: the month and the year held had trade with no partner to divide
+  - L861 a reformed record's history is the plain record's, divided: every cell's value out and in
+  - L863 ...and its units are the plain record's, exactly
+  - L882 a reform in mid-year divides the month held, with its trade that had no partner
+  - L890 ...and the year held: its exports and imports to date are the plain record's, divided
+  - L895 ...and the year it sends to the history is the plain record's, divided
+  - L902 fixture: the year is in the history before the reform
+  - L904 a reform divides the years already finished: their cells are the plain record's, divided
+  - L906 ...with the same year and the same units
+  - L914 fixture: the save's copy holds the finished year
+  - L915 a reform divides the save's trade by partner: its cells are the plain record's, divided
+- **L926 the lanes' floor in real terms: the price index and the currency's unit (TP1)**
+  - L928 at the founding's prices and money the floor is the board's D$0.3M priced at the founding's
+  - L929 prices twice as high double it
+  - L930 a reform by a hundred divides it by a hundred
+  - L931 ...and a reform with prices doubled is both
+  - L932 an index or a unit that is not a positive number reads 1
+  - L934 the feed with no money to read it from holds partners to the board's figure as written
+  - L943 unit
   - L945 unit
-  - L951 unit
-- **L967 the trade by partner: a city on the world fixture, reformed in mid-year**
-  - L969 fixture: the twelve-nation world file is beside the classes
-  - L1092 fixture: both cities have a world market and a trade by partner that has seen a year turn
-  - L1094 fixture: the two cities are the same city before the reform
-  - L1096 fixture: the year behind them has trade (
-  - L1103 fixture: the reform falls in mid-year, not in a January (
-  - L1109 fixture: the year held has trade by then, and so has the month
-  - L1112 fixture: the two cities are still the same city
-  - L1114 the reform took: a hundred old dollars to the new one
-  - L1121 a reform in mid-year divides the month and the year held, by nation and with no partner
-  - L1122 ...and leaves their tonnes and units as they were
-  - L1124 ...and divides the years already finished (
-  - L1125 ...and leaves their units as they were
-  - L1128 fixture: the save's copy holds the finished year in both cities
-  - L1129 ...and the save's copy of them is divided too
-  - L1136 both cities finished a second year, in
-  - L1140 fixture: the year just finished has trade (
-  - L1154 the year finished on the new grid is the plain one's, divided
-  - L1155 ...and its units are the plain one's
-  - L1156 ...and so is every year behind it, the save's copy too
-  - L1232 fixture: both cities are at the same month (
-  - L1242 fixture: the plain city has sold and bought this year (D$
-  - L1251 the plain city's floor is the board's in its prices (index
-  - L1252 the reformed city's is the same, in its money (unit
-  - L1267 fixture: every partner with trade stands apart from the place the lanes are drawn from (Halifax)
-  - L1272 fixture: the plain city's month has a partner with a lane and an arrow (
-  - L1275 the
-  - L1278 ...and the same arrows, in the same order (
-  - L1281 the fault: the floor a reform left undivided (D$
-  - L1286 the price index has moved (
-  - L1352 adjacent budget bands keep real served order at every money unit
-  - L1353 adjacent paid-offer bands keep allocation at every money unit
-  - L1354 unit-edge fixture preserves the adjacent hard budget boundary
-  - L1355 unit-edge fixture retains positive incumbent household and bill bits
-  - L1356 unit-edge fixture keeps normal source households accounted for
-- **L1366 the floor's boundary is the floor, no wider**
-  - L1377 fixture: a mature company that earned nothing is struck at the floor, and the desk has no room for it
-  - L1380 a fair value a hair over the floor (5e-13 of it) is not the floor
-  - L1381 ...so the desk has room for it, and it trades
-  - L1383 ...and the floor itself still is, and the desk has none
-- **L1388 housing's served order is independent of its money unit (HCT1)**
-  - L1458 equivalent budget sums share normal homes in every unit and month
-  - L1459 the completion pass shares emergency homes in every unit and month
-  - L1460 equivalent rents and recurring costs share offered homes in every unit
-  - L1461 grouping retains every actual lease's rent in its original unit
-  - L1462 an incompatible ask cannot split equivalent child families
-  - L1463 an incompatible family's budget cannot split equivalent studios
-  - L1464 equivalent budget sums share homes across the money-key boundary
-  - L1465 equivalent rent sums share homes across the money-key boundary
-  - L1466 equivalent recurring sums share homes across the money-key boundary
+  - L946 unit
+  - L952 unit
+- **L968 the trade by partner: a city on the world fixture, reformed in mid-year**
+  - L970 fixture: the twelve-nation world file is beside the classes
+  - L1093 fixture: both cities have a world market and a trade by partner that has seen a year turn
+  - L1095 fixture: the two cities are the same city before the reform
+  - L1097 fixture: the year behind them has trade (
+  - L1104 fixture: the reform falls in mid-year, not in a January (
+  - L1110 fixture: the year held has trade by then, and so has the month
+  - L1113 fixture: the two cities are still the same city
+  - L1115 the reform took: a hundred old dollars to the new one
+  - L1122 a reform in mid-year divides the month and the year held, by nation and with no partner
+  - L1123 ...and leaves their tonnes and units as they were
+  - L1125 ...and divides the years already finished (
+  - L1126 ...and leaves their units as they were
+  - L1129 fixture: the save's copy holds the finished year in both cities
+  - L1130 ...and the save's copy of them is divided too
+  - L1137 both cities finished a second year, in
+  - L1141 fixture: the year just finished has trade (
+  - L1155 the year finished on the new grid is the plain one's, divided
+  - L1156 ...and its units are the plain one's
+  - L1157 ...and so is every year behind it, the save's copy too
+  - L1233 fixture: both cities are at the same month (
+  - L1243 fixture: the plain city has sold and bought this year (D$
+  - L1252 the plain city's floor is the board's in its prices (index
+  - L1253 the reformed city's is the same, in its money (unit
+  - L1268 fixture: every partner with trade stands apart from the place the lanes are drawn from (Halifax)
+  - L1273 fixture: the plain city's month has a partner with a lane and an arrow (
+  - L1276 the
+  - L1279 ...and the same arrows, in the same order (
+  - L1282 the fault: the floor a reform left undivided (D$
+  - L1287 the price index has moved (
+  - L1353 adjacent budget bands keep real served order at every money unit
+  - L1354 adjacent paid-offer bands keep allocation at every money unit
+  - L1355 unit-edge fixture preserves the adjacent hard budget boundary
+  - L1356 unit-edge fixture retains positive incumbent household and bill bits
+  - L1357 unit-edge fixture keeps normal source households accounted for
+- **L1367 the floor's boundary is the floor, no wider**
+  - L1378 fixture: a mature company that earned nothing is struck at the floor, and the desk has no room for it
+  - L1381 a fair value a hair over the floor (5e-13 of it) is not the floor
+  - L1382 ...so the desk has room for it, and it trades
+  - L1384 ...and the floor itself still is, and the desk has none
+- **L1389 housing's served order is independent of its money unit (HCT1)**
+  - L1459 equivalent budget sums share normal homes in every unit and month
+  - L1460 the completion pass shares emergency homes in every unit and month
+  - L1461 equivalent rents and recurring costs share offered homes in every unit
+  - L1462 grouping retains every actual lease's rent in its original unit
+  - L1463 an incompatible ask cannot split equivalent child families
+  - L1464 an incompatible family's budget cannot split equivalent studios
+  - L1465 equivalent budget sums share homes across the money-key boundary
+  - L1466 equivalent rent sums share homes across the money-key boundary
+  - L1467 equivalent recurring sums share homes across the money-key boundary
 
 ## DeskCheck.java - 242 labelled assertions
 

@@ -1,4 +1,4 @@
-# HouseholdFlow.java - 146 lines · 7 methods · 6 constants · model
+# HouseholdFlow.java - 152 lines · 9 methods · 6 constants · model
 
 `ham/citybuildersim/HouseholdFlow.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -20,7 +20,7 @@
 > 
 > <p>Pure: reads the accounts handed in and changes nothing. All figures in the game's thousands.
 
-**Uses:** [Sankey](Sankey.md) (37), [HouseholdAccounts](HouseholdAccounts.md) (5), [FamilyModel](FamilyModel.md) (1), [FamilyStructure](FamilyStructure.md) (1), [PayTier](PayTier.md) (1), [Statement](Statement.md) (1)
+**Uses:** [Sankey](Sankey.md) (37), [HouseholdAccounts](HouseholdAccounts.md) (7), [FamilyModel](FamilyModel.md) (2), [FamilyStructure](FamilyStructure.md) (2), [PayTier](PayTier.md) (2), [Statement](Statement.md) (1)
 
 **Used by (7):** [HomePowerCheck](HomePowerCheck.md), [HouseholdCheck](HouseholdCheck.md), [KeptCheck](KeptCheck.md), [OutsideCheck](OutsideCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [SankeyCheck](SankeyCheck.md)
 
@@ -39,12 +39,14 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 24 | 123 | **type** `public final class HouseholdFlow` | A household's month as a Sankey (UX20, docs/queue/UX20.md 8, study UX19A mockup 13): the wages, the EI of an adult out of work at its table (HF1) and a pension where the household has one, into the tax and the take-ho... |
+| 24 | 129 | **type** `public final class HouseholdFlow` | A household's month as a Sankey (UX20, docs/queue/UX20.md 8, study UX19A mockup 13): the wages, the EI of an adult out of work at its table (HF1) and a pension where the household has one, into the tax and the take-ho... |
 | 25 | 1 | `private HouseholdFlow()` |  |
-| 52 | 24 | `public static Sankey of(HouseholdAccounts hh, FamilyModel families, FamilyStructure shape, PayTier tier)` | One household of a shape at a tier (statementFor()'s, the stage changing only how many there are). |
-| 82 | 27 | `public static Sankey ofTier(HouseholdAccounts hh, int row)` | A tier's month, every household of it, from the accounts' rows (getRowWages() and the rest): the wages, the pensions and the benefits in; the tax and the levies on pay; the rent, the basket, the food vouchers' part of... |
-| 111 | 3 | `private static void named(Sankey.Builder b)` | The take-home renamed for what it carries where the closing band came in short (COST_WORDS): its figure is then the month's cost. |
-| 116 | 8 | `private static void spend(Sankey.Builder b, double rent, double shop, double fees)` | The take-home's three uses. |
-| 126 | 13 | `private static void parts(Sankey.Builder b, double fuel, double fares, double care, double bank, double interest, double homeFu...` | The fees' eight parts, in FEE_PARTS' order. |
-| 141 | 5 | `public static double left(Sankey s)` | The left over as the flow draws it: the closing band's figure, below nothing where the month was short; statementFor()'s left() within a cent. |
+| 52 | 3 | `public static Sankey of(HouseholdAccounts hh, FamilyModel families, FamilyStructure shape, PayTier tier)` | One household of a shape at a tier (statementFor()'s, the stage changing only how many there are). |
+| 56 | 24 | `public static Sankey of(HouseholdAccounts hh, FamilyModel families, FamilyStructure shape, PayTier tier, double moneyUnit)` |  |
+| 86 | 1 | `public static Sankey ofTier(HouseholdAccounts hh, int row)` | A tier's month, every household of it, from the accounts' rows (getRowWages() and the rest): the wages, the pensions and the benefits in; the tax and the levies on pay; the rent, the basket, the food vouchers' part of... |
+| 88 | 27 | `public static Sankey ofTier(HouseholdAccounts hh, int row, double moneyUnit)` |  |
+| 117 | 3 | `private static void named(Sankey.Builder b)` | The take-home renamed for what it carries where the closing band came in short (COST_WORDS): its figure is then the month's cost. |
+| 122 | 8 | `private static void spend(Sankey.Builder b, double rent, double shop, double fees)` | The take-home's three uses. |
+| 132 | 13 | `private static void parts(Sankey.Builder b, double fuel, double fares, double care, double bank, double interest, double homeFu...` | The fees' eight parts, in FEE_PARTS' order. |
+| 147 | 5 | `public static double left(Sankey s)` | The left over as the flow draws it: the closing band's figure, below nothing where the month was short; statementFor()'s left() within a cent. |
 
