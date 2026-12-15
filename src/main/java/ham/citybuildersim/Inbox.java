@@ -473,6 +473,16 @@ public class Inbox {
         notices.add(new Notice(key, title, body, month, context));
     }
 
+    /** Optional graph availability belongs to one source pair and cannot settle a failed city write. */
+    void historyAvailability(GameFiles files, int slot, DataSave city, boolean unavailable, String detail) {
+        Notice.SaveContext context = Notice.SaveContext.of(files.saveFile(slot), city.getCityId());
+        String key = "saved-history-unavailable";
+        if (unavailable) takeSaveWarning(city.getMonth(), key, "History is not available", List.of(detail), context);
+        else for (Notice notice : notices)
+            if (!notice.isResolved() && notice.getKey().equals(key) && context.equals(notice.saveContext()))
+                notice.markResolved(city.getMonth());
+    }
+
     /** A verified complete source pair settles every matching failure, leaving every other story unchanged. */
     private void settleSaveWarnings(int month, Notice.SaveContext context, int slot) {
         for (Notice notice : notices) if (!notice.isResolved() && saveWarning(notice)

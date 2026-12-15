@@ -487,14 +487,37 @@ final class SavedHistory {
         }
     }
 
+    record Pinned(List<Reference> references, boolean omitted) { }
+
     static List<Reference> pinAlternatives(List<Reference> alternatives) throws IOException {
-        if (alternatives.isEmpty()) return alternatives;
-        Pins owner = new Pins();
+        return pinAvailableAlternatives(alternatives).references();
+    }
+
+    /** One unavailable graph must not prevent the city or another immutable graph from opening. */
+    static Pinned pinAvailableAlternatives(List<Reference> alternatives) {
+        Pins owner = null;
         List<Reference> pinned = new ArrayList<>();
-        try {
-            for (Reference reference : alternatives) pinned.add(reference.pin(owner));
-            return List.copyOf(pinned);
-        } catch (IOException | RuntimeException failure) { owner.cleanable.clean(); throw failure; }
+        boolean omitted = false, unavailable = false;
+        for (Reference reference : alternatives) {
+            try {
+                reference.verify();
+                boolean needsCopy = reference.pins == null && (reference.interpreted()
+                        || !reference.path.getFileName().toString().endsWith(".original"));
+                if (needsCopy && owner == null) {
+                    if (unavailable) { omitted = true; continue; }
+                    try { owner = new Pins(); }
+                    catch (IOException | RuntimeException failure) {
+                        SaveConversions.rethrowResourceFailure(failure);
+                        unavailable = true; omitted = true; continue;
+                    }
+                }
+                pinned.add(reference.pin(owner));
+            } catch (IOException | RuntimeException failure) {
+                SaveConversions.rethrowResourceFailure(failure); omitted = true;
+            }
+        }
+        if (owner != null && pinned.stream().noneMatch(reference -> reference.pins != null)) owner.cleanable.clean();
+        return new Pinned(List.copyOf(pinned), omitted);
     }
 
     private static boolean originalName(String stem, String name) {
@@ -521,24 +544,30 @@ final class SavedHistory {
 
     private static List<Path> candidates(GameFiles files, int slot, String recordingId,
                                          java.util.Map<Path, Reference> pending) throws IOException {
+        return candidates(files, slot, recordingId, pending, new boolean[1]);
+    }
+
+    private static List<Path> candidates(GameFiles files, int slot, String recordingId,
+                                         java.util.Map<Path, Reference> pending, boolean[] unavailable) {
         var paths = new java.util.LinkedHashSet<Path>();
         paths.add(files.historyFile(slot));
         Path recordings = files.recordingsDirectory().toAbsolutePath().normalize();
-        if (Recording.isId(recordingId)) addGraphPaths(paths, recordings.resolve(recordingId), Recording.HISTORY_FILE);
+        if (Recording.isId(recordingId)) optionalGraphPaths(paths, recordings.resolve(recordingId), Recording.HISTORY_FILE, unavailable);
         for (int s = GameFiles.AUTOSAVE_SLOT; s <= GameFiles.SLOT_COUNT; s++) {
             Path history = files.historyFile(s);
-            addGraphPaths(paths, history.toAbsolutePath().getParent(), history.getFileName().toString());
+            optionalGraphPaths(paths, history.toAbsolutePath().getParent(), history.getFileName().toString(), unavailable);
             try {
                 for (Reference reference : new PendingHistories(files.getDirectory(), files.saveFile(s)).candidates()) {
                     paths.add(reference.path);
                     if (pending != null) pending.put(reference.path, reference);
                 }
-            } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
+            } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); unavailable[0] = true; }
             Path physical = history.toAbsolutePath().resolveSibling(history.getFileName() + ".bak");
             Path logical;
             try { logical = SavedBackups.logical(files, s, history); }
             catch (IOException | RuntimeException damaged) {
                 SaveConversions.rethrowResourceFailure(damaged);
+                unavailable[0] = true;
                 // A damaged journal leaves its physical backups potentially only partly installed.
                 paths.remove(physical);
                 paths.remove(history.resolveSibling(history.getFileName() + ".bak"));
@@ -553,9 +582,22 @@ final class SavedHistory {
         if (Files.isDirectory(recordings, LinkOption.NOFOLLOW_LINKS)) try (var folders = Files.list(recordings)) {
             for (Path folder : folders.sorted().toList())
                 if (Recording.isId(folder.getFileName().toString()) && Files.isDirectory(folder, LinkOption.NOFOLLOW_LINKS))
-                    addGraphPaths(paths, folder, Recording.HISTORY_FILE);
+                    optionalGraphPaths(paths, folder, Recording.HISTORY_FILE, unavailable);
+        } catch (IOException | RuntimeException damaged) {
+            SaveConversions.rethrowResourceFailure(damaged); unavailable[0] = true;
         }
         return List.copyOf(paths);
+    }
+
+    private static void optionalGraphPaths(java.util.Set<Path> paths, Path folder, String stem, boolean[] unavailable) {
+        try {
+            if (!Files.isDirectory(folder, LinkOption.NOFOLLOW_LINKS) && !Files.notExists(folder, LinkOption.NOFOLLOW_LINKS))
+                unavailable[0] = true;
+            addGraphPaths(paths, folder, stem);
+        }
+        catch (IOException | RuntimeException damaged) {
+            SaveConversions.rethrowResourceFailure(damaged); unavailable[0] = true;
+        }
     }
 
     private static void addGraphPaths(java.util.Set<Path> paths, Path folder, String stem) throws IOException {
@@ -570,10 +612,10 @@ final class SavedHistory {
         return List.copyOf(paths);
     }
 
-    record Selection(Reference winner, List<Reference> alternatives, boolean futureOwn) {
+    record Selection(Reference winner, List<Reference> alternatives, boolean futureOwn, boolean unavailable) {
         Reference earlier() { return alternatives.isEmpty() ? null : alternatives.get(0); }
     }
-    record Recovery(Reference winner, List<Reference> alternatives, HistorySave history, Exception sourceProblem, boolean futureOwn) {
+    record Recovery(Reference winner, List<Reference> alternatives, HistorySave history, Exception sourceProblem, boolean futureOwn, boolean unavailable) {
         Reference earlier() { return alternatives.isEmpty() ? null : alternatives.get(0); }
     }
 
@@ -582,11 +624,11 @@ final class SavedHistory {
     }
 
     static Selection select(GameFiles files, int slot, DataSave city, Reference source, int throughMonth) throws IOException {
-        return select(files, slot, city, source, throughMonth, java.util.Set.of());
+        return select(files, slot, city, source, throughMonth, java.util.Set.of(), false);
     }
 
     private static Selection select(GameFiles files, int slot, DataSave city, Reference source, int throughMonth,
-                                    java.util.Set<Path> excluded) throws IOException {
+                                    java.util.Set<Path> excluded, boolean acceptedSource) throws IOException {
         Reference winner = null;
         var alternatives = new java.util.LinkedHashMap<String, Reference>();
         boolean futureOwn = false;
@@ -594,7 +636,8 @@ final class SavedHistory {
         boolean exactWinner = false;
         Path sourcePath = files.historyFile(slot).toAbsolutePath().normalize();
         var pendingReferences = new java.util.LinkedHashMap<Path, Reference>();
-        List<Path> candidates = new ArrayList<>(candidates(files, slot, city.getRecordingId(), pendingReferences));
+        boolean[] unavailable = new boolean[1];
+        List<Path> candidates = new ArrayList<>(candidates(files, slot, city.getRecordingId(), pendingReferences, unavailable));
         Reference pendingSource = null;
         Path cityFile = files.saveFile(slot);
         if (Files.isRegularFile(cityFile, LinkOption.NOFOLLOW_LINKS)) {
@@ -605,12 +648,15 @@ final class SavedHistory {
                     pendingSource = Reference.capture(pending.path(), false, pending.hash());
                     candidates.add(0, pending.path());
                 }
-            } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
+            } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); unavailable[0] = true; }
         }
         java.util.Set<String> oldSchemaHashes = oldSchemaHashes(candidates);
         for (Path candidate : candidates) {
             if (excluded.contains(candidate.toAbsolutePath().normalize())) continue;
-            if (!Files.isRegularFile(candidate, LinkOption.NOFOLLOW_LINKS)) continue;
+            if (!Files.isRegularFile(candidate, LinkOption.NOFOLLOW_LINKS)) {
+                if (!Files.notExists(candidate, LinkOption.NOFOLLOW_LINKS)) unavailable[0] = true;
+                continue;
+            }
             try {
                 Reference reference = source != null && candidate.toAbsolutePath().normalize().equals(source.path) ? source
                         : pendingSource != null && candidate.toAbsolutePath().normalize().equals(pendingSource.path) ? pendingSource
@@ -623,10 +669,17 @@ final class SavedHistory {
                 boolean own = acceptedThrough != Integer.MIN_VALUE;
                 futureOwn |= SavedTimeline.same(city.getCityId(), city.getTimelineId(), city.getSavePairToken(),
                         axis.cityId, axis.timelineId, axis.pairToken) && axis.aheadOf(throughMonth);
-                if (own) {
+                boolean exact = city.getSavePairToken() != null && city.getSavePairToken().equals(axis.pairToken)
+                        && acceptedThrough == throughMonth && axis.endsAt(throughMonth) && !axis.aheadOf(throughMonth);
+                SavedTimeline.Origin origin = city.getHistoryOrigin();
+                boolean boundOrigin = origin != null && origin.materialized()
+                        && (reference.hash.equals(origin.snapshotHash)
+                        || reference.interpreted() && reference.hash.equals(origin.sourceHash));
+                boolean ancestor = own && !SavedTimeline.same(city.getCityId(), city.getTimelineId(), city.getSavePairToken(),
+                        axis.cityId, axis.timelineId, axis.pairToken);
+                // Sharing an identity is not proof that another file's independently edited observations belong here.
+                if (own && (exact || boundOrigin || ancestor || reference == source && acceptedSource)) {
                     Metadata cut = axis.through(acceptedThrough);
-                    boolean exact = city.getSavePairToken() != null && city.getSavePairToken().equals(axis.pairToken)
-                            && acceptedThrough == throughMonth && axis.endsAt(throughMonth) && !axis.aheadOf(throughMonth);
                     if (exact && !exactWinner || exact == exactWinner && better(cut, useful)) {
                         winner = reference; useful = cut; exactWinner = exact;
                     }
@@ -645,9 +698,9 @@ final class SavedHistory {
                                 axis.cityId, axis.timelineId, axis.pairToken);
                 if (!rollingOwn && (requested || sameFounding) && (!own || excludedTail || retained))
                     alternatives.putIfAbsent(reference.hash, reference);
-            } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); }
+            } catch (IOException | RuntimeException damaged) { SaveConversions.rethrowResourceFailure(damaged); unavailable[0] = true; }
         }
-        return new Selection(winner, orderedAlternatives(alternatives.values()), futureOwn);
+        return new Selection(winner, orderedAlternatives(alternatives.values()), futureOwn, unavailable[0]);
     }
 
     /** Keep every exact byte generation, with the most complete graph first for the singular compatibility door. */
@@ -690,16 +743,22 @@ final class SavedHistory {
 
     static Recovery recover(GameFiles files, int slot, DataSave city, Reference source,
                             HistorySave parsedSource, int throughMonth, Exception sourceProblem) throws IOException {
+        return recover(files, slot, city, source, parsedSource, throughMonth, sourceProblem, false);
+    }
+
+    static Recovery recover(GameFiles files, int slot, DataSave city, Reference source,
+                            HistorySave parsedSource, int throughMonth, Exception sourceProblem, boolean acceptedSource) throws IOException {
         java.util.Set<Path> excluded = new java.util.HashSet<>();
         if (source != null && sourceProblem != null) excluded.add(source.path);
         var alternatives = new java.util.LinkedHashMap<String, Reference>();
-        boolean futureOwn = false;
+        boolean futureOwn = false, unavailable = false;
         while (true) {
-            Selection selected = select(files, slot, city, source, throughMonth, excluded);
+            Selection selected = select(files, slot, city, source, throughMonth, excluded, acceptedSource);
             for (Reference reference : selected.alternatives()) alternatives.putIfAbsent(reference.hash, reference);
             futureOwn |= selected.futureOwn();
+            unavailable |= selected.unavailable();
             Reference winner = selected.winner();
-            if (winner == null) return new Recovery(null, orderedAlternatives(alternatives.values()), null, sourceProblem, futureOwn);
+            if (winner == null) return new Recovery(null, orderedAlternatives(alternatives.values()), null, sourceProblem, futureOwn, unavailable);
             try {
                 HistorySave history = winner == source && parsedSource != null ? parsedSource : winner.load();
                 int acceptedThrough = SavedTimeline.through(city, winner.metadata, throughMonth);
@@ -707,9 +766,10 @@ final class SavedHistory {
                     throw new IOException("The history observations do not match their accepted metadata: " + winner.path);
                 HistorySave accepted = history.cutAt(acceptedThrough);
                 SavedTimeline.stamp(accepted, city);
-                return new Recovery(winner, orderedAlternatives(alternatives.values()), accepted, sourceProblem, futureOwn);
+                return new Recovery(winner, orderedAlternatives(alternatives.values()), accepted, sourceProblem, futureOwn, unavailable);
             } catch (IOException | RuntimeException damaged) {
                 SaveConversions.rethrowResourceFailure(damaged);
+                unavailable = true;
                 if (winner == source) sourceProblem = damaged;
                 alternatives.putIfAbsent(winner.hash, winner);
                 excluded.add(winner.path);
@@ -726,6 +786,16 @@ final class SavedHistory {
         int oldFirst = current.months.isEmpty() ? Integer.MAX_VALUE : current.months.get(0) - current.width(0) + 1;
         if (first != oldFirst) return first < oldFirst;
         return candidate.lastMonth != null && (current.lastMonth == null || candidate.lastMonth > current.lastMonth);
+    }
+
+    /** A shorter branch gets its own identity before the native bundle's unchanged loss guard runs. */
+    static boolean shorterAtDestination(Path history, Metadata next) throws IOException {
+        for (Path generation : List.of(history, history.resolveSibling(history.getFileName() + ".bak"))) {
+            Metadata prior = optional(generation, false);
+            if (prior != null && prior.axis && prior.ordered && next.cityId != null && next.cityId.equals(prior.cityId)
+                    && !next.contains(prior)) return true;
+        }
+        return false;
     }
 
     /** Refuse loss before rotating either generation; a short current must never erase a longer backup. */

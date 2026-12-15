@@ -44,13 +44,25 @@ final class SavedGenerations {
         }
     }
     private record Pending(Generation before, Generation after, String target, String oldHash, String newHash) { }
-    private record Head(Generation current, Pending pending) { }
+    private record Head(String authority, Generation current, Pending pending) { }
 
     SavedGenerations(Path authority) { this(authority, false); }
     SavedGenerations(Path authority, boolean readOnly) {
-        this.authority = authority.toAbsolutePath().normalize(); this.readOnly = readOnly;
+        this.authority = canonical(authority); this.readOnly = readOnly;
     }
     Path authority() { return authority; }
+
+    static Path canonical(Path folder) {
+        try { return folder.toRealPath(); }
+        catch (IOException unavailable) { return folder.toAbsolutePath().normalize(); }
+    }
+
+    /** Native files can expose a stale load, but only this folder's committed head proves continuation. */
+    boolean committed(SavedTimeline.Loaded loaded) {
+        if (loaded == null) return false;
+        Generation head = recover(loaded.city());
+        return head != null && head.accepts(loaded);
+    }
 
     static Path savesDirectory(Path authority) {
         return authority.toAbsolutePath().normalize().resolve(GameFiles.SAVES_FOLDER);
@@ -112,6 +124,7 @@ final class SavedGenerations {
             try (var in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) { head = GSON.fromJson(in, Head.class); }
             if (head == null || head.current() == null && head.pending() == null)
                 throw new IOException("The saved timeline head is damaged: " + file);
+            if (!authority.toString().equals(head.authority())) return unresolved(city);
             verify(head.current(), city);
             if (head.pending() == null) return head.current();
             Pending pending = head.pending();
@@ -130,7 +143,7 @@ final class SavedGenerations {
             else throw new IOException("The interrupted city publication cannot yet be verified: " + target);
             if (!readOnly) {
                 if (selected == null) Files.delete(file);
-                else store(file, new Head(selected, null));
+                else store(file, new Head(authority.toString(), selected, null));
             }
             return selected;
         } catch (IOException | RuntimeException damaged) {
@@ -212,7 +225,7 @@ final class SavedGenerations {
         Generation prior = recover(latest.city());
         if (prior != null && prior.unresolved()) return;
         if (prior == null || prior.city().month() < latest.city().month())
-            store(file(latest.city()), new Head(new Generation(null, 0, List.of(latest)), null));
+            store(file(latest.city()), new Head(authority.toString(), new Generation(null, 0, List.of(latest)), null));
     }
 
     Publication publication(SavedTimeline.Context city, String writer, long ordinal, Generation before) {
@@ -254,9 +267,9 @@ final class SavedGenerations {
             if (!destination.startsWith(authority)) throw new IOException("The city publication is outside its destination folder.");
             String relative = authority.relativize(destination).toString().replace('\\', '/');
             if (cityHash == null) new PendingHistories(authority, destination).prepare(witness, stagedHistory);
-            store(file(city), new Head(prior, new Pending(prior, published, relative, oldHash, newHash)));
+            store(file(city), new Head(authority.toString(), prior, new Pending(prior, published, relative, oldHash, newHash)));
         }
-        void committed() throws IOException { if (published != null) store(file(city), new Head(published, null)); }
+        void committed() throws IOException { if (published != null) store(file(city), new Head(authority.toString(), published, null)); }
         void swapped() { if (stageForChecks != null) stageForChecks.accept("afterCitySwap"); }
         Generation generation() { return published; }
         Path authority() { return authority; }

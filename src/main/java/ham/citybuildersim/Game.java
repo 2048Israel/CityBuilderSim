@@ -25346,6 +25346,13 @@ public class Game {
     /** The history already parsed and converted before the world was rebuilt. */
     private boolean loadHistory(int slot, SaveConversions.Prepared prepared) {
         earlierHistories = prepared.earlierReferences();
+        if (!validatingSave) {
+            HistorySave accepted = prepared.history();
+            String detail = accepted == null || accepted.getMonth().isEmpty()
+                    ? "History before month " + month + " is not available."
+                    : "Some saved graphs are not available.";
+            inbox.historyAvailability(gameFiles, slot, dataSave, prepared.historyUnavailable(), detail);
+        }
         if (prepared.history() != null) {
             boolean fresh = restoreOwnedHistory(prepared.history());
             if (!validatingSave) System.out.println("History loaded successfully.");

@@ -26,7 +26,7 @@ final class SavedTimeline {
     record Loaded(Context city, String cityHash) { }
     record Ticket(Session session, long ordinal, Context city) { }
     private record Projection(Context city, Origin origin, long publishedOrdinal, Context shared,
-                              SavedGenerations.Generation expected, boolean originRequired) { }
+                              SavedGenerations.Generation expected, boolean originRequired, Path namespace) { }
 
     static Context context(DataSave city) {
         return new Context(city.getCityId(), city.getTimelineId(), city.getSavePairToken(),
@@ -73,7 +73,7 @@ final class SavedTimeline {
         Object writer() { return writer; }
         void authority(Path root, Path recording) {
             if (projection != null) throw new IllegalStateException("The write session has already begun.");
-            authority = root.toAbsolutePath().normalize();
+            authority = SavedGenerations.canonical(root);
             recordingSource = recording;
         }
         Origin sourceOrigin() { return source.get().origin(); }
@@ -87,7 +87,7 @@ final class SavedTimeline {
         private Projection activate(Ticket ticket, SavedGenerations heads, boolean archival) throws IOException {
             Projection active = projection;
             Context branch = active == null ? initial : active.city();
-            Path root = authority;
+            Path root = active == null ? authority : active.namespace();
             SavedGenerations.Generation destination = heads.current(branch,
                     active == null && (root == null || root.equals(heads.authority())) ? loaded : null, recording(heads.authority()));
             SavedGenerations.Generation current = destination;
@@ -101,17 +101,18 @@ final class SavedTimeline {
             resolvedHead = current;
             if (active == null) {
                 source.updateAndGet(prior -> prior.frozen() ? prior : new Source(prior.origin(), true));
-                boolean continuation = !historyRepairFork && (loaded == null
-                        ? current == null || !current.unresolved() : current != null && current.accepts(loaded));
+                boolean continuation = !historyRepairFork && (root == null || root.equals(heads.authority())) && (loaded == null
+                        ? current == null || !current.unresolved() : current != null && current.accepts(loaded) && heads.committed(loaded));
                 branch = continuation ? initial : child(initial, initial.month());
                 Origin accepted = continuation ? sourceOrigin() : null;
                 active = new Projection(branch, accepted, 0, initial, continuation ? current : null,
-                        !continuation || accepted != null);
+                        !continuation || accepted != null, heads.authority());
                 projection = active;
-            } else if ((ticket.ordinal() > active.publishedOrdinal() || !archival && ticket.ordinal() == active.publishedOrdinal()) && current != null
+            } else if (!active.namespace().equals(heads.authority()) ||
+                    (ticket.ordinal() > active.publishedOrdinal() || !archival && ticket.ordinal() == active.publishedOrdinal()) && current != null
                     && !writerId.equals(current.writer()) && !current.same(active.expected())) {
                 branch = child(active.city(), active.shared().month());
-                active = new Projection(branch, null, active.publishedOrdinal(), active.shared(), null, true);
+                active = new Projection(branch, null, active.publishedOrdinal(), active.shared(), null, true, heads.authority());
                 archiveReady = false;
                 projection = active;
             }
@@ -120,8 +121,18 @@ final class SavedTimeline {
 
         /** Called under writer(), before any city replacement. Old native outputs own a separate branch. */
         SavedGenerations.Publication nativeSnapshot(Ticket ticket, DataSave city, HistorySave history,
-                                                   SavedGenerations heads) throws IOException {
+                                                   SavedGenerations heads, int slot) throws IOException {
             Projection active = activate(ticket, heads, false);
+            GameFiles destination = new GameFiles(heads.authority(), heads.authority().resolve("no-legacy"));
+            if (ticket.ordinal() >= active.publishedOrdinal()
+                    && (active.publishedOrdinal() > 0 || same(initial.cityId(), initial.timelineId(), initial.pairToken(),
+                            active.city().cityId(), active.city().timelineId(), active.city().pairToken()))
+                    && SavedHistory.shorterAtDestination(destination.historyFile(slot), ofBranch(history, active.city()))) {
+                Context branch = child(active.city(), city.getMonth());
+                active = new Projection(branch, null, active.publishedOrdinal(), active.shared(), null, true, heads.authority());
+                projection = active;
+                archiveReady = false;
+            }
             boolean stale = ticket.ordinal() < active.publishedOrdinal();
             Context identity = stale ? child(active.city(), city.getMonth()) : active.city();
             city.setCityId(identity.cityId());
@@ -131,7 +142,7 @@ final class SavedTimeline {
                     ? Origin.capture(sourceHash(), city, history) : active.origin();
             city.setHistoryOrigin(origin);
             if (!stale && origin != active.origin())
-                projection = new Projection(active.city(), origin, active.publishedOrdinal(), active.shared(), active.expected(), active.originRequired());
+                projection = new Projection(active.city(), origin, active.publishedOrdinal(), active.shared(), active.expected(), active.originRequired(), active.namespace());
             return publication(ticket, city, heads, false);
         }
 
@@ -143,7 +154,7 @@ final class SavedTimeline {
                 authority = publication.authority();
                 recordingSource = recording(authority);
                 projection = new Projection(active.city(), active.origin(), Math.max(active.publishedOrdinal(), ticket.ordinal()),
-                        context(city), publication.generation(), active.originRequired());
+                        context(city), publication.generation(), active.originRequired(), publication.authority());
             }
         }
 
@@ -166,7 +177,7 @@ final class SavedTimeline {
                     descriptor.setMonth(ticket.city().month());
                 }
                 origin = Origin.capture(sourceHash(), descriptor, history);
-                projection = new Projection(active.city(), origin, active.publishedOrdinal(), active.shared(), active.expected(), true);
+                projection = new Projection(active.city(), origin, active.publishedOrdinal(), active.shared(), active.expected(), true, active.namespace());
             }
             if (city != null) city.setHistoryOrigin(origin);
             return origin;
@@ -196,6 +207,13 @@ final class SavedTimeline {
             if (!java.util.Objects.equals(history.getCityId(), city.getCityId())
                     || !java.util.Objects.equals(history.getTimelineId(), city.getTimelineId())
                     || !history.getTimelineAncestors().equals(city.getTimelineAncestors())) stamp(history, city);
+        }
+
+        private static SavedHistory.Metadata ofBranch(HistorySave history, Context branch) {
+            SavedHistory.Metadata metadata = SavedHistory.of(history);
+            metadata.cityId = branch.cityId(); metadata.timelineId = branch.timelineId();
+            metadata.timelineAncestors = branch.ancestors();
+            return metadata;
         }
     }
 
@@ -269,7 +287,14 @@ final class SavedTimeline {
             return new Origin(sourceHash, hash(nativeHistory), city, nativeHistory, null);
         }
 
-        Origin resolved(SavedHistory.Reference nativeReference, DataSave city) {
+        Origin resolved(SavedHistory.Reference nativeReference, DataSave city) throws IOException {
+            if (!java.util.Objects.equals(cityId, city.getCityId()) || throughMonth > city.getMonth()
+                    || SavedTimeline.through(city, nativeReference.metadata, throughMonth) < throughMonth
+                    || !snapshotHash.equals(nativeReference.hash)
+                    || !java.util.Objects.equals(cityId, nativeReference.metadata.cityId)
+                    || !java.util.Objects.equals(effective(cityId, timelineId),
+                            effective(nativeReference.metadata.cityId, nativeReference.metadata.timelineId)))
+                throw new IOException("The native history origin does not belong to this saved city.");
             return new Origin(this, nativeReference);
         }
 

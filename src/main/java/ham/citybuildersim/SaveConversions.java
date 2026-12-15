@@ -309,6 +309,7 @@ public final class SaveConversions {
             String id = data.legacyCityId();
             data.setCityId(id); validation.setCityId(id);
         }
+        boolean acceptedSource = parsedSource != null && (legacy || from != r.current());
         SavedTimeline.Origin existingOrigin = data.getHistoryOrigin();
         SavedHistory.Reference nativeOriginReference = null;
         if (existingOrigin != null) {
@@ -317,8 +318,8 @@ public final class SaveConversions {
                 try {
                     SavedHistory.Reference nativeOrigin = SavedHistory.Reference.capture(candidate, false);
                     if (existingOrigin.snapshotHash.equals(nativeOrigin.hash)) {
-                        nativeOriginReference = nativeOrigin;
                         existingOrigin = existingOrigin.resolved(nativeOrigin, data);
+                        nativeOriginReference = nativeOrigin;
                         data.setHistoryOrigin(existingOrigin); validation.setHistoryOrigin(existingOrigin);
                         break;
                     }
@@ -333,15 +334,20 @@ public final class SaveConversions {
                 historyProblem = new IOException("The native origin required to interpret the previous history is missing or damaged.");
             } else {
                 SavedHistory.Reference nativeOrigin = nativeOriginReference;
-                parsedSource = nativeOrigin.load();
-                recoverySource = SavedHistory.Reference.converted(sourceReference.path, sourceReference.hash,
-                        SavedHistory.of(parsedSource), actual -> nativeOrigin.load(), pins -> {
-                            SavedHistory.Reference kept = nativeOrigin.pin(pins);
-                            return actual -> kept.load();
-                        });
+                try {
+                    parsedSource = nativeOrigin.load();
+                    recoverySource = SavedHistory.Reference.converted(sourceReference.path, sourceReference.hash,
+                            SavedHistory.of(parsedSource), actual -> nativeOrigin.load(), pins -> {
+                                SavedHistory.Reference kept = nativeOrigin.pin(pins);
+                                return actual -> kept.load();
+                            });
+                    acceptedSource = true;
+                } catch (IOException | RuntimeException unavailable) {
+                    rethrowResourceFailure(unavailable); historyProblem = unavailable; parsedSource = null; acceptedSource = false;
+                }
             }
         }
-        SavedHistory.Recovery selected = SavedHistory.recover(files, slot, data, recoverySource, parsedSource, data.getMonth(), historyProblem);
+        SavedHistory.Recovery selected = SavedHistory.recover(files, slot, data, recoverySource, parsedSource, data.getMonth(), historyProblem, acceptedSource);
         SavedHistory.Reference winner = selected.winner();
         HistorySave history = selected.history();
         if (selected.sourceProblem() != null) historyProblem = selected.sourceProblem();
@@ -353,12 +359,13 @@ public final class SaveConversions {
                 && pending.hash().equals(winner.hash) && winner.metadata.endsAt(data.getMonth())
                 && !winner.metadata.aheadOf(data.getMonth()) && data.getSavePairToken() != null
                 && data.getSavePairToken().equals(winner.metadata.pairToken);
-        boolean verifiedNativePair = verifiedPendingPair || from == r.current() && !legacy && sourceReference != null && recoverySource == sourceReference
-                && winner != null && winner.path.equals(sourceReference.path) && sourceMetadata.endsAt(data.getMonth())
-                && !sourceMetadata.aheadOf(data.getMonth()) && data.getSavePairToken() != null
-                && data.getSavePairToken().equals(sourceMetadata.pairToken)
+        boolean verifiedNativePair = verifiedPendingPair || from == r.current() && !legacy && winner != null && !winner.interpreted()
+                && winner.metadata.endsAt(data.getMonth()) && !winner.metadata.aheadOf(data.getMonth()) && data.getSavePairToken() != null
+                && data.getSavePairToken().equals(winner.metadata.pairToken)
                 && SavedTimeline.same(data.getCityId(), data.getTimelineId(), data.getSavePairToken(),
-                        sourceMetadata.cityId, sourceMetadata.timelineId, sourceMetadata.pairToken);
+                        winner.metadata.cityId, winner.metadata.timelineId, winner.metadata.pairToken);
+        boolean historyRepairFork = !verifiedNativePair && (history == null || !history.endsAt(data.getMonth())
+                || existingOrigin == null || !existingOrigin.materialized() || existingOrigin.throughMonth < data.getMonth());
         if (history != null && !verifiedNativePair) {
             SavedTimeline.Origin origin = SavedTimeline.Origin.capture(winner == null ? null : winner.hash, data, history);
             data.setHistoryOrigin(origin); validation.setHistoryOrigin(origin);
@@ -384,6 +391,9 @@ public final class SaveConversions {
         }
         prepared.legacyAdopted = legacy;
         prepared.nativeSourceProtection = nativeSourceProtection;
+        prepared.historyRepairFork = historyRepairFork;
+        prepared.historyUnavailable = selected.unavailable() || history == null || historyProblem != null
+                || !history.endsAt(data.getMonth());
         prepared.unavailableMap = unavailableMap;
         prepared.sourceHistory = sourceHistory;
         return prepared;
@@ -450,7 +460,7 @@ public final class SaveConversions {
         private DataSave validation;
         private final HistorySave history;
         private final boolean historyPresent;
-        private final Exception historyProblem;
+        private Exception historyProblem;
         private final int from, to;
         private final List<String> steps;
         private final Source source, historySource, map;
@@ -461,6 +471,8 @@ public final class SaveConversions {
         private boolean legacyAdopted;
         private boolean nativeSourceProtection;
         private boolean unavailableMap;
+        private boolean historyRepairFork;
+        private boolean historyUnavailable;
 
         private Prepared(DataSave data, DataSave validation, HistorySave history, boolean historyPresent, Exception historyProblem,
                          int from, int to, List<String> steps, Source source, Source historySource, Source map) {
@@ -482,8 +494,9 @@ public final class SaveConversions {
         boolean legacyAdopted() { return legacyAdopted; }
         boolean historyRepairFork() {
             SavedTimeline.Origin origin = data.getHistoryOrigin();
-            return nativeSourceProtection || origin != null && !origin.materialized();
+            return historyRepairFork || nativeSourceProtection || origin != null && !origin.materialized();
         }
+        boolean historyUnavailable() { return historyUnavailable; }
         List<SavedHistory.Reference> earlierReferences() { return earlierReferences; }
 
         /** Consume the independent DTO once; both restores copy the same immutable source history. */
@@ -495,6 +508,7 @@ public final class SaveConversions {
             copy.sourceCity = sourceCity; copy.nativeSourceProtection = nativeSourceProtection;
             copy.acceptedReference = acceptedReference; copy.earlierReferences = earlierReferences; copy.legacyAdopted = legacyAdopted;
             copy.unavailableMap = unavailableMap;
+            copy.historyRepairFork = historyRepairFork; copy.historyUnavailable = historyUnavailable;
             validation = null;
             return copy;
         }
@@ -502,7 +516,16 @@ public final class SaveConversions {
         /** Accept only verified inputs; saving back later must protect the whole original bundle first. */
         void acceptProtection(GameFiles files, int slot) throws IOException {
             source.verify();
-            if (historySource != null) historySource.verify();
+            boolean verifiedHistorySource = historySource != null;
+            if (historySource != null) {
+                if (from != to) historySource.verify();
+                else try { historySource.verify(); }
+                catch (IOException | RuntimeException unavailable) {
+                    rethrowResourceFailure(unavailable);
+                    verifiedHistorySource = false; historyUnavailable = true; historyRepairFork = true;
+                    historyProblem = unavailable;
+                }
+            }
             Source protectedMap = map;
             boolean optionalMapUnavailable = unavailableMap;
             if (map != null) {
@@ -512,9 +535,16 @@ public final class SaveConversions {
                     rethrowResourceFailure(unavailable); protectedMap = null; optionalMapUnavailable = true;
                 }
             }
-            if (acceptedReference != null) acceptedReference.verify();
-            for (SavedHistory.Reference reference : earlierReferences) reference.verify();
-            earlierReferences = SavedHistory.pinAlternatives(earlierReferences);
+            if (acceptedReference != null) try { acceptedReference.verify(); }
+            catch (IOException | RuntimeException unavailable) {
+                rethrowResourceFailure(unavailable);
+                acceptedReference = null; historyUnavailable = true; historyRepairFork = true;
+                // The validated observations are already owned; their vanished optional backing is not city input.
+                if (history != null) data.setHistoryOrigin(SavedTimeline.Origin.capture(null, data, history));
+            }
+            SavedHistory.Pinned pinned = SavedHistory.pinAvailableAlternatives(earlierReferences);
+            earlierReferences = pinned.references();
+            historyUnavailable |= pinned.omitted();
             List<GameFiles.ConversionOriginal> originals = new ArrayList<>();
             if (from != to || legacyAdopted || nativeSourceProtection) {
                 if (from != to && historySource == null && !Files.notExists(files.historyFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))
@@ -522,7 +552,7 @@ public final class SaveConversions {
                 if (from != to && map == null && !Files.notExists(files.mapFile(slot), java.nio.file.LinkOption.NOFOLLOW_LINKS))
                     throw new IOException("The save input changed while reading " + files.mapFile(slot));
                 originals.add(new GameFiles.ConversionOriginal(source.path(), from, source.hash()));
-                if (historySource != null)
+                if (verifiedHistorySource)
                     originals.add(new GameFiles.ConversionOriginal(historySource.path(), from, historySource.hash()));
                 if (protectedMap != null) originals.add(new GameFiles.ConversionOriginal(protectedMap.path(), from, protectedMap.hash()));
             }
@@ -531,7 +561,7 @@ public final class SaveConversions {
                     || !SavedTimeline.same(sourceCity.getCityId(), sourceCity.getTimelineId(), sourceCity.getSavePairToken(),
                             sourceMetadata.cityId, sourceMetadata.timelineId, sourceMetadata.pairToken));
             files.acceptLoadProtection(slot, originals, historyProblem != null || unsafeSource,
-                    historySource == null ? null : historySource.hash(), optionalMapUnavailable
+                    !verifiedHistorySource ? null : historySource.hash(), optionalMapUnavailable
                             ? List.of(files.mapFile(slot).toAbsolutePath().normalize()) : List.of());
             if (from == to) return;
             System.out.println("Converted " + GameFiles.slotLabel(slot) + " from save format " + from

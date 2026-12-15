@@ -138,7 +138,7 @@ public final class SaveWriter {
                     PendingHistories pending = new PendingHistories(files.getDirectory(), target());
                     SavedGenerations.StagedHistory staged = null;
                     try {
-                        publication = ticket.session().nativeSnapshot(ticket, data, toWrite, new SavedGenerations(files.getDirectory()));
+                        publication = ticket.session().nativeSnapshot(ticket, data, toWrite, new SavedGenerations(files.getDirectory()), slot);
                         publication.stageForChecks = stageForChecks;
                         String historyProblem = toWrite.writeProblem(data.getMonth());
                         if (historyProblem == null) {
