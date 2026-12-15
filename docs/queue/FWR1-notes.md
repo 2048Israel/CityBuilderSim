@@ -316,3 +316,121 @@ what the game said, as a history series keeps its past points.
   none new.
 - Suite budget: 4b 3.2 s of FundCheck's 58 s on the laptop, timed alone
   (2.9 s at delta 1); section 5's twins about half a second.
+
+## REV-FWR1 delta 2 on bd8b9daad: FIX (2026-12-15 02:23), the work for delta 3
+
+Six findings, all mended. (1, 2) The load's restrike keyed on a cut: a city
+that struck the inflated transfer, then bought the warrants back or turned
+the dial to What it earns before saving, loaded and paid it; and the dial
+at nothing erased real arrears. Rule: any pending demand is capped at what
+the fund could owe at the corrected mark, whatever the count and the dial.
+(3) The exercise solved the due block alone against a register that
+counted the survivors: 100/23 shares where cash exercise gives 100/21.
+(4) The exercise repriced resting limits, the player's too. (5) The
+offering that funds a buyback sold at a stale trade. (6) The load's letter
+said the payment was corrected; a pending preferred letter could still
+promise warrants with no room left; "20%" was named when the offer was
+simply nil.
+
+## Delta 3: what changed
+
+1. **What the fund could owe, at a load** (findings 1, 2):
+   `TreasuryFund.capPendingTransfer()` runs at every load, last, whatever
+   was cut. The month's due and its toRaise are held to dueAt() at
+   MAX_WITHDRAWAL_STEPS with all of it idle (the most any setting of the
+   dial strikes, 10% a month), on the fund at the corrected mark plus what
+   the month paid, never under what was paid. What comes off the due
+   comes off the shorts. The value the due was struck on is now saved
+   (`transferBase`, the fund's month slot 15, written only when finite);
+   a save that records it was struck on the one diluted mark and stands.
+2. **The exercise** (finding 3): `Bank.exerciseExpiredWarrants(price,
+   shares)` solves every block due together, in the money at the price
+   after it: S' = (N S + sum m K) / (N + sum m), q = sum m - sum m K / S',
+   the shares a cash exercise at the strike nets. The survivors take no
+   part. One block alone is delta 2's q, the review's bank 9.09 shares.
+3. **Resting orders stay** (finding 4): `OrderBook.diluteLast()` moves the
+   last trade only; fair value and the register move with it
+   (`Exchange.diluteFor()`), never a resting order.
+4. **The buyback's offering at the mark** (finding 5):
+   `settleThePreferred()` offers through `capitaliseBankAt(wanted, mark)`,
+   the city's mark that prices the buyback, not the last trade.
+5. **The letters** (finding 6): one letter, "repaired-at-load", says only
+   what the load did: warrants cancelled (and the 20% rule, as the reason),
+   the transfer held to what the fund could owe (its figures before and
+   after, and what was still to be raised), and "What the fund already
+   paid this month stands". A load that cut warrants restates the pending
+   preferred letter on the room left. An offer with no warrants names the
+   20% only when the room is nil (`Bank.warrantRoom()` counts room under
+   1e-9 of the line as none); otherwise it says it asks for nothing.
+
+## Delta 3 calls
+
+- ★ Why the cap is the honest line, and arrears under it stay: toRaise is
+  one month's unpaid due, struck by the dial; no setting strikes more than
+  max(10%, 1/24) of what the fund holds. Over that line no demand can be
+  real; under it a false demand and real arrears look the same in an old
+  save, and the money is the fund's to the treasury, owed in either case
+  by the rules the player set. Capping lower would erase what the fund owes
+  the treasury on no evidence.
+- ★ A save from this version is not capped: its base is saved, so the
+  flow is read as it happened, not rebuilt from the state the month ended
+  in. SaveFileCheck's RB2 city shows why it must be: its earnings fell
+  after the strike, and its real carried withdrawal is past the whole of
+  what the fund then holds, so a cap on the load's value would cut a
+  demand the rules made. The fund can never be asked for more than its
+  holdings were worth when the demand was struck, and a sale raises only
+  what it sells for: the rest is short, as it always was.
+- ★ The exercise's survivors: with two blocks and one due, the city's
+  holding at the review's bank moves 62.50 to 62.76. That is the
+  survivor's diluted mark on more shares at a lower price, the same as a
+  cash exercise followed by the bank's buyback at the price after; no
+  money moves, and his test holds after it.
+- ★ FINRA 5330 adjusts open orders only on an ex-date, for a dividend, a
+  split or a distribution, and leaves open sell limits alone for a cash
+  dividend; an exercise is none of those, so every resting order stays as
+  placed. The quote follows the last trade; an ask above it bounds nothing.
+
+## Delta 3: his city again
+
+The same scratch copy of his slot 2 on the delta-3 tree: the same cut
+(723,821 warrant shares left, a fifth, worth $895k), and one letter,
+"Warrants on the bank cancelled", that says what the load did: the count,
+the 20% rule as its reason, what is left; then that the save does not say
+what the month's transfer was struck on, so the load holds it to the most
+the fund could owe: "The transfer had been $862B; it is now $126k: 10% of
+what the fund holds, the withdrawal dial at its highest. What the fund
+already paid this month stands." He had paid $93.9k and owed nothing more
+to raise, so no money moves; the $32k between is counted short this year,
+as a demand under the line is kept. No preferred offer was pending. The
+wealth letter and the card read "Owes 7.6 years of its revenue", as at
+delta 2.
+
+## Delta 3 checks
+
+- FundCheck, the old saves: main's month saved three ways, each with no
+  base: as it was (his city), with the warrants bought back before the
+  save (the load has nothing to cancel), and with the dial turned to What
+  it earns. Each load holds the due and toRaise to the line worked in the
+  harness (mostOwed(), the dials apart), its letter says "most the fund
+  could owe", the 20% only where warrants were cut; the next month, the
+  fund given the cash, it pays that line late and not the old demand, its
+  audit closed. Saved again, the repaired city loads with nothing cut.
+- The same save carries main's preferred letter promising warrants, the
+  bank asking: the load restates it, "no warrants: the city's already
+  reach 20% of its shares". A bank over its target, the room all there,
+  says it asks for nothing, no 20%.
+- The exercise, section 4: two blocks of 10 at strike 1 on the review's
+  bank, one due: 100/21 shares, the cash exercise of that block worked in
+  steps, the survivor out as it was; both due together: the cash exercise
+  of both, 100/11. One block: 9.09, as at delta 2.
+- 4b: the player's sell resting on the book at twice the price stays as
+  placed through the exercise.
+- Item 5: a buyback at its third anniversary on a stale last trade, fair
+  value a tenth of it: the offering that funds it sells at the city's mark,
+  raised over shares sold equal to the mark to 1e-9, his test after it.
+- SaveFileCheck RB2: the carried withdrawal is past the load's line, and
+  its base crosses the save, so nothing is cut.
+- FundCheck, SaveFileCheck, GovernmentPlayerCheck, GovernmentViewCheck,
+  BankStanceCheck, InboxCheck, AlertsCheck, ExchangeCheck, ReadPathCheck,
+  BankRulesCheck, PolicyPreviewCheck, CreditCrunchCheck: exit 3, the one red
+  CreditCrunchCheck's recorded known red. The whole suite is the dry run's.
