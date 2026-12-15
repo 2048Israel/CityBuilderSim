@@ -46,12 +46,28 @@ public final class BuildTiles {
         ALL("All"),
         /** Those of which the city is short of what it makes (BuildCard.needed()). */
         NEEDED("Needed now"),
-        /** BuildCard.staffed tests service output for public buildings and staffing for private ones. */
+        /** BuildCard.staffed tests output for Kind.CITY and staffing for every other kind. */
         STAFF("Staffing");
 
         private final String label;
         Show(String label) { this.label = label; }
-        public String label(boolean publicWorks) { return this == STAFF && publicWorks ? "Output" : label; }
+        public String label(BuildAdvice.Category category) {
+            if (this != STAFF) return label;
+            if (BuildAdvice.ROADS.equals(category.name())) return "Output or staffing";
+            return category.cityBuilds() ? "Output" : label;
+        }
+    }
+
+    /** Infrastructure contains both kinds of test, even though the city orders every building there. */
+    public static String staffTip(BuildAdvice.Category category) {
+        if (BuildAdvice.ROADS.equals(category.name())) {
+            return String.format("Output must reach %1$.1f%% of capacity for streets, highways and transit. "
+                    + "Staffing estimates include arrivals and must cover at least %1$.1f%% of port jobs. "
+                    + "Bridges and the Strategic Reserve need no staff.", BuildCard.STAFFED * 100);
+        }
+        return String.format(category.cityBuilds()
+                ? "Output must reach %.1f%% of capacity where capacity is positive. Staffing and site conditions can limit output."
+                : "Staffing must reach %.1f%% of jobs including arrivals. Buildings without a staffing estimate also appear.", BuildCard.STAFFED * 100);
     }
 
     /** The order of a page's tiles in their groups, and of the groups in their families; the families keep their own. */
@@ -132,6 +148,19 @@ public final class BuildTiles {
 
         /** The city has something of its own in it: the kind is its own, or it has an order on its site. */
         public boolean mine() { return citys || onSite.citys() > 0; }
+
+        /** The individual test on the mixed Infrastructure page, including the tiles that pass. */
+        public String infrastructureTest() {
+            if (figures.kind() == BuildCard.Kind.CITY) {
+                if (!(figures.built() > 0)) return "The Output filter has no capacity to test.";
+                return String.format(staffed ? "Output reaches at least %.1f%% of capacity."
+                        : "Output is below %.1f%% of capacity.", BuildCard.STAFFED * 100);
+            }
+            if (posts() == 0) return "Staffing is not required.";
+            if (Double.isNaN(figures.staffableWithArrivals())) return "No staffing estimate is available.";
+            return String.format(staffed ? "Staffing covers at least %.1f%% of jobs, including arrivals."
+                    : "Staffing covers less than %.1f%% of jobs, including arrivals.", BuildCard.STAFFED * 100);
+        }
 
         boolean shown(Show show, boolean mine) {
             return (!mine || mine()) && (show == Show.ALL || (show == Show.NEEDED ? needed : staffed));
@@ -230,10 +259,10 @@ public final class BuildTiles {
     }
 
     /** What a page with every tile hidden says: what hides them, the one filter in its own words, and more than one by their names. */
-    public static String noneShown(Show show, boolean mine, String find, boolean publicWorks) {
+    public static String noneShown(Show show, boolean mine, String find, BuildAdvice.Category category) {
         String words = find == null ? "" : find.trim();
         List<String> by = new ArrayList<>();
-        if (show != Show.ALL) by.add(show.label(publicWorks));
+        if (show != Show.ALL) by.add(show.label(category));
         if (mine) by.add(OWN);
         if (!words.isEmpty()) by.add("\u201c" + words + "\u201d");
         if (by.size() > 1) return "No buildings match these filters · " + String.join(", ", by) + ".";
@@ -241,7 +270,7 @@ public final class BuildTiles {
         if (!words.isEmpty()) return "No building name contains " + by.get(0) + ".";
         switch (show) {
             case NEEDED: return "No buildings in this category are listed under Needed now.";
-            case STAFF:  return "No buildings in this category pass the " + show.label(publicWorks) + " filter.";
+            case STAFF:  return "No buildings in this category pass the " + show.label(category) + " filter.";
             default:     return "No buildings are available in this category.";
         }
     }

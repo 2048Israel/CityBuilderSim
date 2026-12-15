@@ -80,6 +80,7 @@ final class BuildPanel {
 
     private final UserInterface ui;
     private final BuildScreen build;
+    private final BuildAdvice.Category infrastructure = BuildAdvice.category(BuildAdvice.ROADS);
 
     BuildPanel(UserInterface ui, BuildScreen build) {
         this.ui = ui;
@@ -313,13 +314,11 @@ final class BuildPanel {
         seg.setStyle("-fx-background-color: " + Palette.PINNED + "; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: " + Palette.EDGE + ";");
         for (BuildTiles.Show s : SHOWS) {
             seg.getChildren().add(Kept.scope(s, () -> {
-                Label option = segment(s.label(c.cityBuilds()), whole.count(s, own), s == show, () -> {
+                Label option = segment(s.label(c), whole.count(s, own), s == show, () -> {
                     show = s;
                     build.again();
                 });
-                if (s == BuildTiles.Show.STAFF) Kept.tip(option, String.format(c.cityBuilds()
-                        ? "Output must reach %.1f%% of capacity where capacity is positive. Staffing and site conditions can limit output."
-                        : "Staffing must reach %.1f%% of jobs including arrivals. Buildings without a staffing estimate also appear.", BuildCard.STAFFED * 100), 300);
+                if (s == BuildTiles.Show.STAFF) Kept.tip(option, BuildTiles.staffTip(c), 300);
                 return option;
             }));
         }
@@ -440,7 +439,7 @@ final class BuildPanel {
 
     /** What a page says with every tile filtered out (BuildTiles.noneShown()): the city's own is a market page's filter, the search the catalogue's. */
     Label noneShown(BuildAdvice.Category c, boolean narrow) {
-        Label none = Kept.label(BuildTiles.noneShown(show, mine && !c.cityBuilds(), narrow ? "" : find, c.cityBuilds()));
+        Label none = Kept.label(BuildTiles.noneShown(show, mine && !c.cityBuilds(), narrow ? "" : find, c));
         none.setWrapText(true);
         none.setMinHeight(Region.USE_PREF_SIZE);
         none.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_MUTED) + " -fx-padding: 20 0 20 0;");
@@ -802,7 +801,8 @@ final class BuildPanel {
         if (t.loses()) s.append(t.investors().estimate() < 0 ? "\n▲ The owner expects a loss." : "\n▲ The owner expects to break even.");
         if (t.best()) s.append("\n").append(bestWords(t));
         if (t.needed()) s.append("\nListed under Needed now.");
-        if (!t.staffed()) s.append(t.figures().kind() == BuildCard.Kind.CITY ? "\nExpected output is below capacity." : "\nThe forecast includes arrivals and still shows a staff shortage.");
+        if (infrastructure.holds(t.template())) s.append('\n').append(t.infrastructureTest());
+        else if (!t.staffed()) s.append(t.figures().kind() == BuildCard.Kind.CITY ? "\nExpected output is below capacity." : "\nThe forecast includes arrivals and still shows a staff shortage.");
         return s.toString();
     }
 

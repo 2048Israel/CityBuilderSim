@@ -2991,6 +2991,26 @@ public class BuildCardCheck {
         int needed = 0, unneeded = 0, staffed = 0, unstaffed = 0, mine = 0, others = 0;
         for (BuildAdvice.Category c : BuildAdvice.categories()) {
             BuildTiles.Page p = tilesOf(g, c);
+            if (c.name().equals(BuildAdvice.ROADS)) {
+                var road = p.tile("Gravel Road");
+                var berth = p.tile("Bulk Berth");
+                assertTrue("Infrastructure names both tests even when all visible tiles pass",
+                        road != null && berth != null && road.figures().kind() == BuildCard.Kind.CITY
+                        && berth.figures().kind() == BuildCard.Kind.BERTHS
+                        && road.infrastructureTest().startsWith("Output ")
+                        && berth.infrastructureTest().startsWith("Staffing ")
+                        && berth.infrastructureTest().contains("99.5% of jobs, including arrivals"));
+                for (BuildTiles.Tile t : p.tiles()) {
+                    var f = t.figures();
+                    String tip = t.infrastructureTest();
+                    boolean output = f.kind() == BuildCard.Kind.CITY;
+                    boolean noJobs = !output && t.posts() == 0;
+                    assertTrue(t.name() + " names the filter it passes or fails: " + tip,
+                            output ? tip.contains("Output") && (!(f.built() > 0) || tip.contains(f.unit() >= .995 * f.built() ? "at least" : "below"))
+                            : noJobs ? t.staffed() && tip.equals("Staffing is not required.")
+                            : tip.startsWith("Staffing ") && tip.contains(f.staffableWithArrivals() >= .995 ? "at least" : "less than"));
+                }
+            }
             for (BuildTiles.Tile t : p.tiles()) {
                 BuildCard.Figures f = t.figures();
                 boolean posts = f.kind() == BuildCard.Kind.CITY ? !(f.built() > 0) || f.unit() >= .995 * f.built()

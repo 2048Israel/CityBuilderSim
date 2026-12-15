@@ -103,12 +103,24 @@ public class BuildMenuCheck {
 
         System.out.println("=== WHAT THE CARD SAYS ===\n");
 
-        for (boolean city : new boolean[] {false, true}) {
-            String name = city ? "Output" : "Staffing";
-            check(BuildTiles.Show.STAFF.label(city).equals(name)
-                    && BuildTiles.noneShown(BuildTiles.Show.STAFF, false, "", city).contains("the " + name + " filter"),
-                    "The filter and its empty list name " + name);
+        for (BuildAdvice.Category c : BuildAdvice.categories()) {
+            String name = c.name().equals(BuildAdvice.ROADS) ? "Output or staffing" : c.cityBuilds() ? "Output" : "Staffing";
+            check(BuildTiles.Show.STAFF.label(c).equals(name)
+                    && BuildTiles.noneShown(BuildTiles.Show.STAFF, false, "", c).contains("the " + name + " filter")
+                    && BuildTiles.noneShown(BuildTiles.Show.STAFF, false, "missing", c).contains(name + ", "),
+                    c.name() + " and both empty lists must name " + name);
         }
+        BuildAdvice.Category infrastructure = BuildAdvice.category(BuildAdvice.ROADS);
+        BuildingsTemplate road = bm.getTemplateByName("Gravel Road"), berth = bm.getTemplateByName("Bulk Berth");
+        check(infrastructure.holds(road) && infrastructure.holds(berth)
+                && BuildCard.kindOf(road) == BuildCard.Kind.CITY && BuildCard.kindOf(berth) == BuildCard.Kind.BERTHS,
+                "Infrastructure mixes a road tested on output and a berth tested on staffing");
+        String tip = BuildTiles.staffTip(infrastructure);
+        check(BuildTiles.Show.STAFF.label(infrastructure).equals("Output or staffing")
+                && tip.contains("Output must reach 99.5% of capacity for streets, highways and transit.")
+                && tip.contains("Staffing estimates include arrivals and must cover at least 99.5% of port jobs.")
+                && tip.contains("Bridges and the Strategic Reserve need no staff."),
+                "Infrastructure's filter must name both output and staffing: " + tip);
         int described = 0, solar = 0, bridges = 0;
         for (BuildingsTemplate t : bm.getTemplates()) {
 
