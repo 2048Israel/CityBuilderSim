@@ -338,7 +338,7 @@
 | 657 | 1 | `public double getToRaise()` | What the month's cash could not cover over the default, which the step sells the market book for and the next month's top pays: 0 at or under the default. |
 | 660 | 1 | `public double getTransferPaidLate()` | What this month's top paid of last month's toRaise, from what it sold: 0 at or under the default. |
 | 682 | 48 | `double payTransfer(double value, double idle, int year)` | Pays the month's transfer on a fund worth `value`, `idle` of it cash its rule cannot invest (idleCash()), and returns what was paid. |
-| 769 | 18 | `double[] capPendingTransfer(double value)` | WHAT THE FUND COULD OWE, AT A LOAD (REV-FWR1 delta 3): the pending demand - the month's due and the toRaise it left, which the next month pays first, whatever the dial then - held to the most any setting of the dial c... |
+| 769 | 18 | `double[] capPendingTransfer(double value)` | AN OLDER SAVE'S PENDING TRANSFER, AT ITS LOAD (REV-FWR1 delta 3): the pending demand - the month's due and the toRaise it left, which the next month pays first, whatever the dial then - held to the most any setting of... |
 | 789 | 1 | `public double getTransferBase()` | The value the month's due was struck on (transferBase), or the one an older save's load assessed it on: NaN only between that load's read and its assessment. |
 | 792 | 1 | `void forgetTransferBaseForCheck()` | ...forgotten, as a save from before the rule wrote none (FundCheck's old cities, REV-FWR1 delta 3). |
 | 795 | 3 | `double payTransfer(double value, int year)` | The same with no idle cash: the dial's share of the whole value (fixtures; the city's step passes the idle cash). |
