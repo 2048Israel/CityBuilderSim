@@ -23992,6 +23992,12 @@ public class Game {
             denomination.restore(loaded.getDenomination());
             double unit = denomination.getUnit();
             if (unit != 1) seedMoneyConstants(unit);
+            // Arithmetic tolerances track only the currency unit, including when this city is reused.
+            bank.seedMoneyTolerance(unit);
+            centralBank.seedMoneyTolerance(unit);
+            exchange.seedMoneyTolerance(unit);
+            bondMarket.seedMoneyTolerance(unit);
+            fund.getLedger().seedMoneyTolerance(unit);
             // ...and the ones that price something, at the level the saved
             // month struck them at as well as the unit (0.7.42) - every month
             // does the same at its top - and what the anchor hands on.

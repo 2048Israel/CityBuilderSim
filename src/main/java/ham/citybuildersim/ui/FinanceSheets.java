@@ -301,6 +301,7 @@ final class FinanceSheets {
             unrealized += gained(p);
             income += earned(p);
         }
+        double foldUnder = g.getDenomination().money(FundView.FOLD_UNDER);
         for (String group : new String[] {FundScreen.SHARES, FundScreen.RESCUE, FundScreen.BONDS, FundScreen.LOANS}) {
             List<FundScreen.Holding> held = new ArrayList<>();
             for (FundScreen.Holding h : FundScreen.holdings(g)) if (h.group().equals(group)) held.add(h);
@@ -309,7 +310,7 @@ final class FinanceSheets {
             rows.add(Row.section(group));
             java.util.Map<String, List<FundScreen.Holding>> folds = new java.util.LinkedHashMap<>();
             for (FundScreen.Holding h : held) {
-                boolean small = !FundScreen.BONDS.equals(group) && h.worth() < FundView.FOLD_UNDER;
+                boolean small = !FundScreen.BONDS.equals(group) && h.worth() < foldUnder;
                 String key = FundScreen.BONDS.equals(group) ? "fund:issuer:" + h.issuer() : small ? "fund:small:" + group : null;
                 if (key == null || !all) rows.add(holding(h, lots.get(h.key()), unit, landed, security));
                 else folds.computeIfAbsent(key, k -> new ArrayList<>()).add(h);
@@ -327,7 +328,8 @@ final class FinanceSheets {
                 }
                 int n = f.getValue().size();
                 boolean bonds = FundScreen.BONDS.equals(group);
-                String name = bonds ? f.getValue().get(0).issuer() : n + " more under " + Money.money(FundView.FOLD_UNDER);
+                String name = bonds ? f.getValue().get(0).issuer()
+                        : n + " more under " + Formats.INSTANCE.amount(foldUnder, g.getCurrency());
                 List<Cell> cells = List.of(Cell.words(""), Cell.words(""), Cell.of(Formats.cell(worth, unit), worth), shareOf(share), Cell.words(""),
                         Cell.of(Formats.cell(paid, unit), paid), gain(gained, unit).over(paid > 0 ? ofCarried(gained / paid) : "", null), Cell.of(Formats.cell(earned, unit), earned));
                 rows.add(Row.of(f.getKey(), (shown ? "▾ " : "▸ ") + name, bonds ? n + (n == 1 ? " bond" : " bonds") : null, cells, () -> fold.accept(f.getKey())));

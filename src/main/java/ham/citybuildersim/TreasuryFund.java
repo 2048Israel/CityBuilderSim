@@ -976,7 +976,7 @@ public final class TreasuryFund {
         o.price = price;
         o.filled = 0;
         o.spent = 0;
-        if (o.units > FundLedger.DUST) posted.add(o);
+        if (o.units > ledger.quantityDust(o.bond)) posted.add(o);
         ledger.handPosted(key, o.buy, o.units, price, month);
     }
 
@@ -999,7 +999,7 @@ public final class TreasuryFund {
             o.spent += cash * take / q;
             left -= take;
         }
-        if (left > FundLedger.DUST && last != null) { last.filled += left; last.spent += cash * left / q; }
+        if (left > ledger.quantityDust(bond) && last != null) { last.filled += left; last.spent += cash * left / q; }
     }
 
     /** A company's shares split by k (a consolidation under one): the player's orders in them, waiting or on the book, count in the new shares and price in them; the ledger's row (0.7.39). */

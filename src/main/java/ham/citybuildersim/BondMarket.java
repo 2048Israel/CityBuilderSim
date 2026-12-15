@@ -453,6 +453,13 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
     static final double FACE_DUST = PriceLevel.atFounding(OrderBook.DUST);
     private double dust = FACE_DUST;
 
+    /** The relative rounding of a household face sum and its minimum in founding money. */
+    private static final double HOUSEHOLD_FACE_ROUNDING = 1e-9;
+    private double householdFaceDust = HOUSEHOLD_FACE_ROUNDING;
+
+    /** Restores the arithmetic floor in the denomination's current unit. */
+    void seedMoneyTolerance(double unit) { householdFaceDust = HOUSEHOLD_FACE_ROUNDING / unit; }
+
     /** Re-seeds the dust at a given unit, and every open book's with it. See Denomination. */
     public void seedConstants(double unit) {
         dust = FACE_DUST / (unit > 0 ? unit : 1);
@@ -1995,7 +2002,7 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
         if (households == null) return;
         for (CorporateBond b : bonds) {
             double stranded = b.households - households.bondFaceHeld(b.id);
-            if (!(stranded > 1e-9 * Math.max(1, Math.abs(b.households)))) continue;
+            if (!(stranded > householdFaceTolerance(b.households))) continue;
             double before = b.households;
             householdLeft(b.id, stranded);
             strandedFace += before - b.households;
@@ -2016,10 +2023,14 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
         if (households == null) return;
         for (CorporateBond b : bonds) {
             double held = households.bondFaceHeld(b.id);
-            if (Math.abs(held - b.households) <= 1e-9 * Math.max(1, Math.abs(b.households))) continue;
+            if (Math.abs(held - b.households) <= householdFaceTolerance(b.households)) continue;
             b.households = held;
             b.face = b.households + b.bank + b.world + b.city + b.custody + b.companiesTotal();
         }
+    }
+
+    private double householdFaceTolerance(double face) {
+        return Math.max(householdFaceDust, HOUSEHOLD_FACE_ROUNDING * Math.abs(face));
     }
 
     /** The households' face in each bond, by its id: what an old pooled save hands the cells (HouseholdBalance.claimPooledBonds()). */
@@ -2382,6 +2393,7 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
         for (CorporateBond b : bonds) b.redenominate(scale);
         for (OrderBook book : books.values()) book.redenominate(scale, true);
         dust *= scale;
+        householdFaceDust *= scale;
         householdsBought *= scale; householdsSold *= scale; householdsBoughtAbroad *= scale; householdsSoldAbroad *= scale;
         worldBought *= scale; worldSold *= scale;
         couponsToHouseholds *= scale; couponsToBank *= scale; couponsToCompanies *= scale; couponsAbroad *= scale;

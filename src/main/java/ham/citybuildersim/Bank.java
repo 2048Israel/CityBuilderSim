@@ -208,6 +208,9 @@ public class Bank {
     /** The same, in today's money - struck at the expected price level since 0.7.42 (seedConstants(), from Game.restrikeMoneyConstants()). */
     private double paidInPerBranch = PAID_IN_PER_BRANCH;
 
+    /** One founding unit in current money, for arithmetic tolerances. */
+    private double moneyScale = 1;
+
     /* ---------------------- what a dollar of book WEIGHS ---------------------- */
 
     /*
@@ -2230,7 +2233,7 @@ public class Bank {
      */
     private double exitTolerance(double moved) {
         double scale = Math.max(Math.abs(moved), Math.max(Math.abs(resolutionExitEquity()), Math.abs(totalAssets())));
-        return Math.max(1e-9, 1e-12 * scale);
+        return Math.max(1e-9 * moneyScale, 1e-12 * scale);
     }
 
     /**
@@ -2751,7 +2754,7 @@ public class Bank {
             double pay = Math.max(0, Math.min(p.arrears, room - paid));
             if (!(pay > 0)) continue;
             p.arrears -= pay;
-            if (p.arrears < 1e-12) p.arrears = 0;
+            if (p.arrears < 1e-12 * moneyScale) p.arrears = 0;
             paid += pay;
         }
         if (paid > 0) {
@@ -2814,8 +2817,8 @@ public class Bank {
             cash -= toArrears + toPar;
             p.arrears -= toArrears;
             p.par -= toPar;
-            if (p.arrears < 1e-9) p.arrears = 0;
-            if (p.par < 1e-9) p.par = 0;
+            if (p.arrears < 1e-9 * moneyScale) p.arrears = 0;
+            if (p.par < 1e-9 * moneyScale) p.par = 0;
             preferredDividendsThisMonth += toArrears;
             preferredDividendsLifetime += toArrears;
             preferredOut += toPar;
@@ -2861,7 +2864,7 @@ public class Bank {
             repaymentRaisedLifetime += raised;
         }
         double pay = Math.min(value, spare + raised);
-        if (pay + 1e-9 < value) {
+        if (pay + 1e-9 * moneyScale < value) {
             // Short: the share it can pay for, of every block alike.
             if (!(pay > 0)) return 0;
             double keep = 1 - pay / value;
@@ -6500,6 +6503,7 @@ public class Bank {
     public void setCash(double value) { this.cash = value; }
 
     public void reset() {
+        moneyScale = 1;
         settledWindow = governmentCollateral = windowInterestDue = null;
         largeExposures.reset();
         rules.reset();
@@ -6619,6 +6623,7 @@ public class Bank {
      * branches is a COUNT and does not move. Nor do the rates.
      */
     public void redenominate(double scale) {
+        moneyScale *= scale;
         packages.redenominate(scale);                    // LP1: the loans it sold, and the buyers' sums on them
         paidInPerBranch      *= scale;
         domesticCapitalScale *= scale;
@@ -6815,6 +6820,9 @@ public class Bank {
         preferredDividendsLifetime *= scale; preferredRedeemedLifetime *= scale; warrantsBoughtBackLifetime *= scale;
     }
 
+
+    /** Restores the currency scale used by arithmetic tolerances. */
+    void seedMoneyTolerance(double unit) { moneyScale = 1 / unit; }
 
     /** Re-seeds the money CONSTANTS at a given unit - since 0.7.42 the unit over the expected price level they are struck at, every month (Game.restrikeMoneyConstants()). See Denomination. */
     public void seedConstants(double unit) {

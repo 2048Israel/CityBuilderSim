@@ -500,7 +500,7 @@ final class FundScreen {
                     : FundView.PREFERRED.equals(p.kind()) ? "at par"
                     : FundView.PACKAGES.equals(p.kind()) ? "—" : price(g, bond, p.average());
             String tag = p.seeded() ? "cost from " + month(p.since()) : null;
-            String bargain = bargain(lot);
+            String bargain = bargain(lot, g.getFund().getLedger().moneyDust());
             if (bargain != null) tag = tag == null ? bargain : tag + " · " + bargain;
             String paidNow = lot != null && lot.lastIncomeMonth() == now && !Money.isZero(tidyMoney(money(lot.lastIncome())))
                     ? "paid +" + d(g, lot.lastIncome()) + " this month" : null;
@@ -535,9 +535,10 @@ final class FundScreen {
     }
 
     /** "bought 26% below value": a lot whose buys paid FundLedger.BARGAIN or more under what they bought was worth at the step's value (the spec's 5); null otherwise. */
-    static String bargain(FundLedger.Lot lot) {
-        if (lot == null || !(lot.underValue() >= FundLedger.BARGAIN)) return null;
-        return "bought " + Math.round(lot.underValue() * 100) + "% below value";
+    static String bargain(FundLedger.Lot lot, double moneyDust) {
+        double underValue = lot == null ? Double.NaN : lot.underValue(moneyDust);
+        if (!(underValue >= FundLedger.BARGAIN)) return null;
+        return "bought " + Math.round(underValue * 100) + "% below value";
     }
 
     /** The lines of SINCE IT BEGAN, BY KIND, and its total. */
@@ -741,8 +742,9 @@ final class FundScreen {
                 out.add(new PositionLine("Average cost", price(g, bond, p.average()), null,
                         p.seeded() ? "counted at its market value in " + month(p.since()) + ", when cost tracking began" : null));
                 FundLedger.Lot lot = g.getFund().getLedger().lot(p.key());
-                if (bargain(lot) != null) {
-                    out.add(new PositionLine("Bought below value", pct1(lot.underValue()) + " under", null,
+                double underValue = lot == null ? Double.NaN : lot.underValue(g.getFund().getLedger().moneyDust());
+                if (underValue >= FundLedger.BARGAIN) {
+                    out.add(new PositionLine("Bought below value", pct1(underValue) + " under", null,
                             "what its buys paid against what they bought was worth at the step's "
                                     + (bond ? "value" : "fair value") + ", " + d(g, lot.boughtValue())));
                 }
@@ -822,6 +824,9 @@ final class FundScreen {
         FundView.Quote q = FundView.quote(g, new FundView.Order(key, buy, byAmount, Math.max(0, figure), limit));
         List<PositionLine> lines = new ArrayList<>();
         if (q == null) return new Ticket(null, lines, new Press(Look.HELD, "Not on any book", "it cannot be traded"), null, 0);
+        FundLedger ledger = g.getFund().getLedger();
+        double dust = ledger.quantityDust(bond);
+        double moneyDust = ledger.moneyDust();
         String u = bond ? "of face" : "shares";
         String unitsWord = bond ? d(g, q.units()) + " of face" : shares(q.units()) + " shares";
         lines.add(new PositionLine("At", price(g, bond, q.price()), null, limit > 0 ? null : bond
@@ -833,13 +838,13 @@ final class FundScreen {
                             + " cap: past it the rule asks the excess back " + nth(TreasuryFund.LIMIT_SALE_SHARE)
                             + " a month at fair value, from the next step, ahead of the companies' buybacks" : null));
             lines.add(new PositionLine(buy ? "Offered at or under it today" : "Bid at or over it today",
-                    q.offeredUnits() > FundLedger.DUST ? (bond ? d(g, q.offeredUnits()) + " of face" : shares(q.offeredUnits()))
+                    q.offeredUnits() > dust ? (bond ? d(g, q.offeredUnits()) + " of face" : shares(q.offeredUnits()))
                             + " for " + d(g, q.offeredMoney()) + ", " + price(g, bond, q.offeredAverage()) + " on average" : "nothing",
                     null, "on today's book: the step withdraws every order and posts again before yours"));
-            if (q.rests() > FundLedger.DUST) {
-                String ahead = q.aheadUnits() > FundLedger.DUST ? "behind " + (bond ? d(g, q.aheadUnits()) + " of face" : shares(q.aheadUnits()) + " shares")
+            if (q.rests() > dust) {
+                String ahead = q.aheadUnits() > dust ? "behind " + (bond ? d(g, q.aheadUnits()) + " of face" : shares(q.aheadUnits()) + " shares")
                         + " at or " + (buy ? "over" : "under") + " its price"
-                        + (q.aheadRule() > FundLedger.DUST ? ", " + (bond ? d(g, q.aheadRule()) : shares(q.aheadRule())) + " of them the rule's own" : "")
+                        + (q.aheadRule() > dust ? ", " + (bond ? d(g, q.aheadRule()) : shares(q.aheadRule())) + " of them the rule's own" : "")
                         + (Double.isFinite(q.aheadBuyback()) ? ", the company's own buyback at " + price(g, false, q.aheadBuyback()) + " first" : "")
                         : "nobody ahead of it at that price";
                 lines.add(new PositionLine("Would wait for the month", (bond ? d(g, q.rests()) + " of face" : shares(q.rests()) + " shares"), null, ahead));
@@ -853,10 +858,10 @@ final class FundScreen {
         }
         lines.add(new PositionLine("Fee", "none", null, "the books charge nobody to trade"));
         double free = g.fundCashFree();
-        boolean short_ = buy && q.money() > free + 1e-9;
+        boolean short_ = buy && q.money() > free + moneyDust;
         if (buy) {
             lines.add(new PositionLine("The fund's free cash", d(g, q.cash()) + " → " + d(g, q.cashAfter()),
-                    q.cashAfter() < -1e-9 ? Palette.WARN : null, "held for this order from now until the step after next; "
+                    q.cashAfter() < -moneyDust ? Palette.WARN : null, "held for this order from now until the step after next; "
                     + "the rule bids with the rest"));
             if (short_ && free > 0) {
                 lines.add(new PositionLine("More than its free cash", "only " + d(g, free) + " of it is placed", Palette.WARN,
@@ -903,12 +908,12 @@ final class FundScreen {
         if (buy && !(free > 0)) {
             press = new Press(Look.HELD, "The fund's free cash is " + d(g, 0), "pay in from the treasury first");
             held = "pay in";
-        } else if (!buy && !(holding > FundLedger.DUST)) {
+        } else if (!buy && !(holding > dust)) {
             press = new Press(Look.HELD, "The fund holds none to sell", null);
         } else if (noRoom) {
             press = new Press(Look.HELD, "No room under the " + cap + " cap", q.capOrders() >= 0.0005
                     ? "what the fund holds of it and your orders on it come to it" : "the fund holds that much of it already");
-        } else if (!(figure > 0) || !(q.units() > FundLedger.DUST)) {
+        } else if (!(figure > 0) || !(q.units() > dust)) {
             press = new Press(Look.CHOOSE, buy ? "Choose an amount" : "Choose how many", null);
         } else if (!review) {
             press = new Press(Look.GO, "Review: " + (buy ? "buy " : "sell ") + (buy && (byAmount || short_) ? money + " of "
@@ -1033,6 +1038,8 @@ final class FundScreen {
         }
         FundLedger.Activity a = l.row();
         boolean bond = a.key() != null && a.key().startsWith("B:");
+        FundLedger ledger = g.getFund().getLedger();
+        double dust = ledger.quantityDust(bond);
         String name = a.key() == null ? "" : securityName(g, a.key());
         String units = a.units() > 0 && (FundLedger.BUY.equals(a.kind()) || FundLedger.SELL.equals(a.kind())
                 || FundLedger.MATURED.equals(a.kind()))
@@ -1044,18 +1051,19 @@ final class FundScreen {
                 boolean b = FundLedger.BUY.equals(a.kind());
                 if (a.hand() && a.asked() > 0) {
                     String done = (bond ? d(g, a.units()) : shares(a.units())) + " of " + (bond ? d(g, a.asked()) + " face" : shares(a.asked()) + " shares");
-                    String at = a.units() > FundLedger.DUST ? " at " + price(g, bond, a.average()) : "";
+                    String at = a.units() > dust ? " at " + price(g, bond, a.average(dust)) : "";
                     what = "Your order: " + (b ? "bought " : "sold ") + done + " of " + name + at
                             + (a.open() ? " so far, on the book until the next step"
-                            : a.lapsed() > FundLedger.DUST ? " - " + (bond ? d(g, a.lapsed()) + " face" : shares(a.lapsed()))
+                            : a.lapsed() > dust ? " - " + (bond ? d(g, a.lapsed()) + " face" : shares(a.lapsed()))
                             + " lapsed" + (b ? ", " + d(g, a.lapsed() * a.limit()) + " back to the fund" : "") : "");
                 } else {
                     what = (a.hand() ? "Your order " : "The rule ") + (b ? "bought " : "sold ") + name
-                            + (a.units() > FundLedger.DUST ? " at " + price(g, bond, a.average()) : "");
+                            + (a.units() > dust ? " at " + price(g, bond, a.average(dust)) : "");
                     by = a.hand() ? "your order" : "the rule";
                 }
                 if (!a.hand()) by = "the rule";
-                if (b && a.underValue() >= FundLedger.BARGAIN) what += ", " + Math.round(a.underValue() * 100) + "% under its value";
+                double underValue = a.underValue(ledger.moneyDust());
+                if (b && underValue >= FundLedger.BARGAIN) what += ", " + Math.round(underValue * 100) + "% under its value";
                 if (a.hand() && !bond && a.units() > FundLedger.DUST) what += markAfter(g, a);
             }
             case FundLedger.LAPSED -> what = "Your order to " + (a.buy() ? "buy " : "sell ") + name + " was not posted: "
