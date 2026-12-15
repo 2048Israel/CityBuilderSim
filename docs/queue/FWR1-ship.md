@@ -13,10 +13,12 @@ holds in its bank is worth no more than the bank, at any price. The
 buyback pays at most that figure, never a stale quote, and its offering
 sells at the same mark; an exercise issues the shares a cash exercise at
 the strike nets, every block due together, the share price falls to
-match, and resting orders stay as placed. An older save has warrants past
-the fifth cut at load and the fund's pending transfer held to the most it
-could owe, with one letter saying what was done; his slot 2 now reads
-"Owes 7.6 years of its revenue". An offer with no warrants says why.
+match, and resting orders stay as placed. An older save, once, at its
+load: warrants past the fifth cut, the fund's pending transfer held to the
+most it could owe (10% of what it held), one letter saying what was done
+and on what, and every letter on the bank's price written again; his slot
+2 now reads "Owes 7.6 years of its revenue". An offer with no warrants
+says why.
 
 ## cost
 Month: the same work; the warrants' value adds a dilution factor to the
@@ -24,8 +26,9 @@ loop over the blocks it already ran, the desk's own-share bid one sum over
 them a fill, an exercise once at expiry; a load caps the fund's pending
 transfer in one sum. Suite: FundCheck's 4b, Jerus's test after every event
 with its loads, re-saves and six plays, costs 5.6 s of FundCheck's 80 s on
-the laptop under load (3.2 s of 58 at delta 2); FundCheck is 19 s on the
-box, 4b about 1.3 s of it; section 5's twin cities about half a second. It
+the laptop under load at delta 3 (3.2 s of 58 at delta 2); FundCheck is
+24 s on the box (19 s at delta 3: delta 4's three more saves and loads),
+4b about 2 s of it; section 5's twin cities about half a second. It
 replaces nothing, 9e's 240 months being RB1's fixed point. No new harness
 or timing allowance.
 

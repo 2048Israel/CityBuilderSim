@@ -367,11 +367,16 @@ simply nil.
 
 - ★ Why the cap is the honest line, and arrears under it stay: toRaise is
   one month's unpaid due, struck by the dial; no setting strikes more than
-  max(10%, 1/24) of what the fund holds. Over that line no demand can be
-  real; under it a false demand and real arrears look the same in an old
-  save, and the money is the fund's to the treasury, owed in either case
-  by the rules the player set. Capping lower would erase what the fund owes
-  the treasury on no evidence.
+  max(10%, 1/24) of what the fund holds. Under that line a false demand
+  and real arrears look the same in an old save, and the money is the
+  fund's to the treasury, owed in either case by the rules the player set:
+  capping lower would erase what the fund owes the treasury on no
+  evidence. Over it a demand may still have been real (delta 4: FundCheck's
+  rule city owes 345.5 on a fund the fixture's quotes left at 234.8, struck
+  before they moved), but an older save cannot tell it from main's inflated
+  one, and the costs are not alike: a real demand cut leaves the money in
+  the city's own fund; an inflated one paid sells its holdings for a figure
+  that never existed.
 - ★ A save from this version is not capped: its base is saved, so the
   flow is read as it happened, not rebuilt from the state the month ended
   in. SaveFileCheck's RB2 city shows why it must be: its earnings fell
@@ -434,3 +439,57 @@ delta 2.
   BankStanceCheck, InboxCheck, AlertsCheck, ExchangeCheck, ReadPathCheck,
   BankRulesCheck, PolicyPreviewCheck, CreditCrunchCheck: exit 3, the one red
   CreditCrunchCheck's recorded known red. The whole suite is the dry run's.
+
+## REV-FWR1 delta 3 on 82d938b63: FIX (2026-12-15 03:56), the work for delta 4
+
+Four findings, all mended; the review confirmed the first legacy load, the
+joint exercise, resting limits and the buyback at the mark.
+
+1. **The repair is made once.** `TreasuryFund.capPendingTransfer()` records
+   the base it assessed an older save on (transferBase = the fund at the
+   corrected mark plus what the month paid), cut or not, so the city is a
+   recorded one from then on: a draw and a save before the next month never
+   cut it again, and the month pays late the line the first load left.
+2. **Every letter on the mark, at every older save's load.**
+   `Game.afterTheRepair()` runs at the load of any save with no base, cut or
+   not: the bank's preferred letter restated on the room left (below the
+   cap too: main's letter promised WARRANT_SHARE of the offer where the
+   room reaches less), the wealth letter and the WEALTH alert's month struck
+   on the mended wealth. The letter of a repair is written only when
+   something was cut. `Inbox.rebandWealth()` with no standing letter does
+   nothing, as its javadoc said (the code took a baseline the first month
+   takes anyway).
+3. **The letter says the basis the line is worked on**: "it is now $126k:
+   10% of $1.26M, what the fund held when the transfer was struck: the
+   $1.17M it holds now and the $93.9k it paid this month. 10% a month is
+   the most any setting of the withdrawal dial takes." The cap keeps the
+   paid month in its base: at the month's top the fund held what it paid
+   since, so the base the due was struck on is nearer that sum than what
+   is left. Without a payment it says "of $X, what the fund holds".
+4. **ReadPathCheck** fingerprints `fund.transferBase` and reads
+   `getTransferBase()` in its sweep.
+
+## Delta 4 checks
+
+- FundCheck, his month as main wrote it: the fund's cash a hundredth of
+  its worth, which the month pays, and its worth again in cash after the
+  transfer. His letter says "10% of" the base the cut took, that base the
+  fund worked by hand plus what was paid, the holdings and the payment
+  named; the due is that share of it. His fund's cash drawn before the
+  re-save: the reload cuts nothing, its toRaise and base as they were.
+- Bought back, and the dial turned: each drawn after the load, saved and
+  loaded again (the draw would put the line under what it owes): nothing
+  cut, toRaise and base as they were; the reloaded city pays that line
+  late the next month, its audit closed.
+- An older save under the cap (the rule's city, warrants at 95% of the
+  fifth, the transfer under the line, no base) with main's letters: the
+  bank asking, its letter promising main's WARRANT_SHARE of the offer; the
+  wealth letter and the alert's month at 194,329,910.9 years. Loaded:
+  nothing cut, no repair letter; the preferred letter restated on the room
+  left; the wealth letter on the mended wealth; the alert's month the
+  measured figure; the base recorded.
+- FundCheck, SaveFileCheck, ReadPathCheck, InboxCheck, AlertsCheck,
+  GovernmentPlayerCheck, GovernmentViewCheck, ReloadCheck, SaveSlotCheck,
+  NewGameCheck on the box: green. FundCheck 24 s there (19 s at delta 3).
+- His slot 2 on scratch again: the same cut and the letter above, its base
+  recorded ($1.26M), so a save and load after it cut nothing more.
