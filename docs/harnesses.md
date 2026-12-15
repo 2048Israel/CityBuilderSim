@@ -43943,40 +43943,40 @@ _(no printed sections or labelled assertions found)_
   - L1037 ...no site owes anything before its first building: the progress is nothing, not below it
   - L1040 ...and the counters of works and of preparation stand at nothing
 - **L1062 12. the screen's words: BuildScreen.worksWords() reads the quote's fields; nothing on flat ground, for a building, or for no quote**
-  - L1068 on the mixed city a highway order is worded from the quote: the run's land, the points and the money, as the screen writes them
-  - L1074 ...the city's ground in its shares by class above flat, each from the quote's mix - foothill 40%, steep 25%, very steep 5% - and not the flat
-  - L1077 a building's quote on the same city, a quote with no works and no quote at all have no line, so a flat city's card reads as it did
-  - L1082 the same order on a flat city has no line
-  - L1088 a class that is under a half per cent of the ground reads \"under 1%\", never \"0%\"
-  - L1096 the build card draws it with the preparation's line: worksWords(v.quote()) beside prepWords(v.quote())
-  - L1099 could not read Build's source:
-- **L1163 13. on the map: a run across steep ground is a viaduct, across very steep ground a tunnel with a dashed line and a portal at each end**
-  - L1181 fixture: both runs cross steep and very steep ground (more than one plot each) as well as flat
-  - L1183 Painted.bridge is true on exactly the runs' steep plots and Painted.tunnel on exactly their very steep plots
-  - L1185 ...neither on a flat plot of a run nor on any plot that holds no run, and no plot is both
-  - L1193 at 8 px a flat plot of the highway has the highway's surface colour in the middle of its band
-  - L1195 ...a viaduct's plot has it too, its casing in the deck's colour where a flat plot's is the highway's own
-  - L1197 ...a tunnel's plot has not: where the surface lies on a flat plot it is the ground's grey, with the highway's colour only in the dashed line along the middle
-  - L1200 the track's flat plot has its ballast and no deck, its steep plot the deck beside the bed, its very steep plot its grey with the steel in the dashed line
-  - L1213 the highway's tunnel has a portal band across its way at the west edge of its first plot and the east edge of its last, TUNNEL_PORTAL, a little wider than th...
-  - L1214 ...and none inside it, none on the viaduct or the flat plots beside it
-  - L1219 the track's tunnel has its portals at the north edge of its first plot and the south edge of its last, and none inside
-  - L1220 ...and the tile holds no other portal pixel: the two tunnels' four ends alone, from the dials
-  - L1234 a plot with no run is drawn as it is without the runs, at 8 px and at 4: every pixel of every such plot is the same
-  - L1235 ...a plot of steep ground with none is its steep grey, of very steep its darker grey, of flat the grass
-  - L1242 at 4 px a flat plot of the highway is its surface across, a viaduct's plot has the deck's colour on the pixel either side of it
-  - L1245 ...a tunnel's plot is its ground with the dashed line (the highway's colour on the first pixels along the middle row), and the portals are four ends of the d...
-  - L1247 ...the track's tunnel plot is ground and steel there too, its steep plot has the deck beside the bed
-  - L1258 in the blocks' views (2 px a plot) a tunnel of the highway is its bare ground but for every other plot, the highway's colour, and a viaduct is a highway like...
-  - L1265 ...and in the far view (1 px a plot) likewise
-  - L1269 the hover card says \"a viaduct\" on a steep plot of a run and \"a tunnel\" on a very steep one, highway and railway alike, and nothing on the flat
-- **L1277 14. the streets' rule did not move: a street on fresh water is a bridge, a street or a run on foothill is none, a run over water a bridge...**
-  - L1298 a street plot on fresh water is a bridge, as it was, and no tunnel
-  - L1299 ...a street plot on steep ground, or on very steep, is neither (the plans never lay one there; its relief does not make it a bridge)
-  - L1300 ...a street plot on foothill is neither
-  - L1301 a run plot on foothill is neither a bridge nor a tunnel
-  - L1302 a run plot over fresh water is a bridge and never a tunnel, whatever relief the plot carries
-  - L1308 ...and this tile has no run on steep ground, so it has no viaduct and no tunnel: the bridges are over water alone
+  - L1072 on the mixed city a highway order is worded from the quote: the run's land, the points and the money, as the screen writes them
+  - L1075 ...the city's ground in its shares by class above flat, each from the quote's mix - foothill 40%, steep 25%, very steep 5% - and not the flat
+  - L1078 a building's quote on the same city, a quote with no works and no quote at all have no line, so a flat city's card reads as it did
+  - L1083 the same order on a flat city has no line
+  - L1089 a class that is under a half per cent of the ground reads \"under 1%\", never \"0%\"
+  - L1097 the build card draws it with the preparation's line: worksWords(v.quote()) beside prepWords(v.quote())
+  - L1100 could not read Build's source:
+- **L1164 13. on the map: a run across steep ground is a viaduct, across very steep ground a tunnel with a dashed line and a portal at each end**
+  - L1182 fixture: both runs cross steep and very steep ground (more than one plot each) as well as flat
+  - L1184 Painted.bridge is true on exactly the runs' steep plots and Painted.tunnel on exactly their very steep plots
+  - L1186 ...neither on a flat plot of a run nor on any plot that holds no run, and no plot is both
+  - L1194 at 8 px a flat plot of the highway has the highway's surface colour in the middle of its band
+  - L1196 ...a viaduct's plot has it too, its casing in the deck's colour where a flat plot's is the highway's own
+  - L1198 ...a tunnel's plot has not: where the surface lies on a flat plot it is the ground's grey, with the highway's colour only in the dashed line along the middle
+  - L1201 the track's flat plot has its ballast and no deck, its steep plot the deck beside the bed, its very steep plot its grey with the steel in the dashed line
+  - L1214 the highway's tunnel has a portal band across its way at the west edge of its first plot and the east edge of its last, TUNNEL_PORTAL, a little wider than th...
+  - L1215 ...and none inside it, none on the viaduct or the flat plots beside it
+  - L1220 the track's tunnel has its portals at the north edge of its first plot and the south edge of its last, and none inside
+  - L1221 ...and the tile holds no other portal pixel: the two tunnels' four ends alone, from the dials
+  - L1235 a plot with no run is drawn as it is without the runs, at 8 px and at 4: every pixel of every such plot is the same
+  - L1236 ...a plot of steep ground with none is its steep grey, of very steep its darker grey, of flat the grass
+  - L1243 at 4 px a flat plot of the highway is its surface across, a viaduct's plot has the deck's colour on the pixel either side of it
+  - L1246 ...a tunnel's plot is its ground with the dashed line (the highway's colour on the first pixels along the middle row), and the portals are four ends of the d...
+  - L1248 ...the track's tunnel plot is ground and steel there too, its steep plot has the deck beside the bed
+  - L1259 in the blocks' views (2 px a plot) a tunnel of the highway is its bare ground but for every other plot, the highway's colour, and a viaduct is a highway like...
+  - L1266 ...and in the far view (1 px a plot) likewise
+  - L1270 the hover card says \"a viaduct\" on a steep plot of a run and \"a tunnel\" on a very steep one, highway and railway alike, and nothing on the flat
+- **L1278 14. the streets' rule did not move: a street on fresh water is a bridge, a street or a run on foothill is none, a run over water a bridge...**
+  - L1299 a street plot on fresh water is a bridge, as it was, and no tunnel
+  - L1300 ...a street plot on steep ground, or on very steep, is neither (the plans never lay one there; its relief does not make it a bridge)
+  - L1301 ...a street plot on foothill is neither
+  - L1302 a run plot on foothill is neither a bridge nor a tunnel
+  - L1303 a run plot over fresh water is a bridge and never a tunnel, whatever relief the plot carries
+  - L1309 ...and this tile has no run on steep ground, so it has no viaduct and no tunnel: the bridges are over water alone
 
 ## SankeyCheck.java - 42 labelled assertions
 
