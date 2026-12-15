@@ -212,7 +212,7 @@ public final class ResearchView {
 
     /**
      * One piece of equipment on one stack, as the Investors page and the Found page list it: how many of the stack's buildings there are, how many lack
-     * the piece, how many are being fitted now, the verdict on the piece (the same call the Fit pill makes) and the discovery that made the piece known
+     * the piece, how many are being fitted now, the private fitting verdict and the discovery that made the piece known
      * (null when it was known at the founding or by a year).
      */
     public record PieceRow(BuildingsTemplate template, Equipment piece, long buildings, long unfitted, long onSite, EquipmentFit.Verdict verdict,
@@ -254,8 +254,8 @@ public final class ResearchView {
 
     /**
      * The equipment standing in the city, in a city founded the 1900 way: for each template with a stack of buildings (the sector's own when `sectorKey`
-     * is not null, the whole city's when it is), in the templates' order, a row for each of its pieces known at the city's month. The verdict is
-     * EquipmentFit.verdict() on the stack, the very call the Fit pill makes, so the two never disagree. Empty in a city founded the default way.
+     * is not null, the whole city's when it is), in the templates' order, a row for each of its pieces known at the city's month. The equipment card shows
+     * the private fitting verdict from EquipmentFit.verdict() on the stack. Empty in a city founded the default way.
      */
     public static List<PieceRow> equipment(Game game, String sectorKey) {
         List<PieceRow> out = new ArrayList<>();

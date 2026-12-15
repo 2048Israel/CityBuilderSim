@@ -5118,10 +5118,9 @@ final class SectorScreen {
     private int fitRefusedMonth = -1;
 
     /**
-     * The player's Fit (R1b): one small pill on a building's row, "Fit <piece> - <cost>" at the verdict's cost, for the first piece known to the city
-     * (at its month, finds included: R5) with a building of the stack left to fit (unfitted, less the fittings on site); null when there is none, which is every row of a city
-     * founded the default way. The city pays whatever the verdict says (Game.fitForCity()); the page is drawn again after the click, with a refusal
-     * written under the pill for the rest of that month.
+     * The player's Fit (R1b) shows the city's fitting quote for the first known piece with a building left to fit.
+     * The count excludes buildings already being fitted. Returns null when no piece qualifies, including every row in a city
+     * founded the default way. The page redraws after the click and shows any refusal under the button for the rest of the month.
      *
      * Kept (KP4): a scope keyed by the piece, its words this draw's, its click set at every draw on this draw's template (doorPill() sets, never adds),
      * and the refusal a field read by the draw, so a kept pill is the pill a page built new would draw.
@@ -5133,7 +5132,7 @@ final class SectorScreen {
         int month = ui.game.getMonth();
         for (Equipment piece : t.getEquipment()) {
             if (!piece.knownAt(month, ui.game.getResearch()) || stack.getUnfitted(piece.getId()) - ui.game.getFittings().onSite(t.getId(), piece.getId()) <= 0) continue;
-            double cost = EquipmentFit.verdict(ui.game, stack, piece).cost();
+            double cost = ui.game.quoteFitting(piece);
             String key = t.getId() + ":" + piece.getId();
             MoneyText refused = key.equals(fitRefusedKey) && fitRefusedMonth == month ? fitRefused : null;
             return Kept.scope("fit:" + piece.getId(), () -> {
@@ -5163,9 +5162,8 @@ final class SectorScreen {
        Equipment is an investment, so it lives on the sector's Investors page, after its
        buildings: a card for each piece the sector's stacks can carry and the city knows -
        what it is, where it came from and, for each kind of building, how many carry it and
-       what the model's verdict on the next one is (EquipmentFit.verdict(), the very call
-       the Fit pill on the building's row makes). Every figure is ResearchView.equipment()'s;
-       the screen only says it.
+       the private fitting verdict on the next one (EquipmentFit.verdict()).
+       ResearchView.equipment() supplies the figures and verdict for each card.
 
        Three of the mockup's four verdicts are drawn: fitted, next (it pays), and not worth
        it yet. The fourth, "won't fit (too few years left)", has no model behind it - the
