@@ -47,6 +47,13 @@ final class StackCrew {
         return committedStanding(game, t, 0, ids);
     }
 
+    /** Everything already paid for, with an optional site left for the staffing request itself. */
+    static FleetEconomics.State committed(Game game, BuildingsStacks stack, boolean includeSite, String[] ids) {
+        BuildingsTemplate t = stack.getBuilding();
+        return includeSite && pending(game, t, stack) > 0 ? committed(game, t, looseFit(game, stack), 0, ids)
+                : remaining(game, t, ids);
+    }
+
     static FleetEconomics.State committedStanding(Game game, BuildingsTemplate t, long completing, String[] ids) {
         BuildingsStacks stack = game.getBuildingManager().getStack(t);
         long standing = stack == null ? 0 : Math.max(0, stack.getQuantity() - completing);

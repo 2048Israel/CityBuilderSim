@@ -934,7 +934,7 @@ public abstract class Sector implements Shipper {
             }
         }
         /*
-         * THE POSTS OF ITS OWN SITES ARE SPOKEN FOR (BA1). With one order on
+         * THE POSTS OF ITS OWN SITES AND FITTINGS ARE SPOKEN FOR (BA1, SCH1). With one order on
          * site at a time a sector asked for workers for a building when
          * nothing of its own was waiting for the same workers; with no cap on
          * orders (BusinessInvestment, EVERY BUSINESS MAY BUILD AHEAD) it may
@@ -942,17 +942,18 @@ public abstract class Sector implements Shipper {
          * be staffed from the spare workers the first is already counting on.
          * So the posts of this sector's own buildings under construction are
          * added to the posts the city offers, band by band, before the
-         * supply is read: they are posts that will exist when the builders
+         * supply is read: fittings and construction both change the posts when the builders
          * reach them, and the workers they need are not spare. Nothing on
          * site, nothing added.
          */
-        if (bm != null && bm.getUnderConstructionBySector(key()) > 0) {
+        if (bm != null && (bm.getUnderConstructionBySector(key()) > 0 || !game.getFittings().isEmpty())) {
             double[] withSites = posts.clone();
             // ...less t's own on site where they are among the count asked (staffingWithOwnSites()).
             double[] sitePosts = bm.siteJobArray(key(), ownSitesInCount ? t : null);
             for (JobType job : JobType.values()) {
                 withSites[WageBand.of(job).ordinal()] += sitePosts[job.ordinal()];
             }
+            for (int i = 0; i < withSites.length; i++) withSites[i] = Math.max(0, withSites[i]);
             posts = withSites;
         }
         return posts;

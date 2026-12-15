@@ -12269,7 +12269,7 @@ public class Game {
     public boolean hasLicencesFor(BuildingsTemplate template, long quantity) {
         JobType licence = template == null ? null : template.getRequiresLicence();
         if (licence == null) return true;
-        return populationManager.spareLicences(licence) >= licencesNeededFor(template, quantity);
+        return hasLicencesToOpen(licence, licencesNeededFor(template, quantity), 0);
     }
 
     private boolean hasLicencesFor(FleetPlan plan) {
@@ -12277,7 +12277,13 @@ public class Game {
         if (licence == null) return true;
         NewUnit unit = NewUnit.withFit(this, plan.fit());
         long needed = plan.opening(unit).at(plan.count())[licence.ordinal()];
-        return populationManager.spareLicences(licence) >= needed * LICENCE_COVER_TO_OPEN;
+        return hasLicencesToOpen(licence, needed * LICENCE_COVER_TO_OPEN, plan.earlierLicensedPosts(licence));
+    }
+
+    private boolean hasLicencesToOpen(JobType licence, double needed, long earlier) {
+        double reserved = Math.max(0, buildingManager.committedLicencePosts(licence) + earlier);
+        double spare = Math.max(0, populationManager.spareLicences(licence) - reserved);
+        return spare >= needed;
     }
 
     /**

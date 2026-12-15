@@ -47,6 +47,10 @@ public final class OpeningOrderCheck {
             selectedRefit();
             cityRefitConsent();
         }
+        if (selected.isEmpty() || selected.contains("committed")) {
+            casterReservation();
+            neighboringTractors();
+        }
         System.out.printf("%n%d FAILED%n", failed);
         if (failed > 0) System.exit(1);
     }
@@ -161,6 +165,68 @@ public final class OpeningOrderCheck {
         check((fitted ? "a fitted" : "an unfitted") + " opening is measured after its already-paid caster is fitted",
                 refusal == null && city.getFittings().isEmpty() && stack.getQuantity() == 2 && Arrays.equals(forecast, actual),
                 grades(forecast) + " vs " + grades(actual));
+    }
+
+    private static void casterReservation() throws Exception {
+        Game city = town("caster-reservation", ResearchCatalog.knownFrom("B5") + 300);
+        BuildingsTemplate furnace = standing(city, "Electric Arc Furnace", 1, Set.of("continuous-caster"));
+        BuildingManager buildings = city.getBuildingManager();
+        Sector owner = city.getSectors().byKey(furnace.getSector());
+        PopulationManager people = city.getPopulationManager();
+        people.updateJobs(city.getJobs());
+        int diploma = WageBand.of(JobType.DIPLOMA).ordinal();
+        people.restoreSkilledHeads(new double[] {0, people.staffablePostsByBand()[diploma] + furnace.getJobs(JobType.DIPLOMA), 0, 0});
+        wages(city, .5, 2);
+        long[] installed = posts(owner);
+        Fitout equipped = Fitout.without(furnace, Set.of());
+        double spareBefore = city.getBusinessInvestment().order(owner, 1, equipped).staffing().spare()[diploma];
+        double expenseBefore = city.getSectors().construction().getFittingThisMonth();
+        String refusal = city.fitForCity(furnace, "continuous-caster");
+        double[] reserved = buildings.siteJobArray(owner.key(), furnace);
+        double spareBooked = city.getBusinessInvestment().order(owner, 1, equipped).staffing().spare()[diploma];
+        boolean booked = refusal == null && buildings.getUnderConstructionBySector(owner.key()) == 0
+                && city.getFittings().onSite(furnace.getId(), "continuous-caster") == 1
+                && city.getSectors().construction().getFittingThisMonth() > expenseBefore;
+        city.workTheFittings();
+        ready(city);
+        people.updateJobs(city.getJobs());
+        double spareHired = city.getBusinessInvestment().order(owner, 1, equipped).staffing().spare()[diploma];
+        long[] hired = difference(installed, posts(owner));
+        check("a paid caster reserves the same new diploma posts it hires before another furnace is staffed",
+                booked && city.getFittings().isEmpty() && hired[WATCH] == 10 && matches(reserved, hired)
+                        && near(hired[WATCH], spareBefore - spareBooked) && near(spareBooked, spareHired),
+                reserved[WATCH] + " reserved, " + grades(hired) + " added, " + spareBefore + " to " + spareBooked + " to " + spareHired + " spare");
+        check("the completed caster releases its staffing reservation", buildings.postsOnSite(owner.key(), JobType.DIPLOMA) == 0,
+                buildings.postsOnSite(owner.key(), JobType.DIPLOMA) + " still reserved");
+    }
+
+    private static void neighboringTractors() throws Exception {
+        Game city = town("neighboring-tractors", ResearchCatalog.knownFrom("PE14"));
+        BuildingsTemplate mixed = standing(city, "Mixed Farm", 1, Set.of("tractor"));
+        BuildingsTemplate grain = standing(city, "Grain Farm", 1, Set.of("tractor"));
+        Agriculture fields = city.getSectors().agriculture();
+        double firstShare = fields.getHorseShare();
+        String first = city.fitForCity(mixed, "tractor");
+        Equipment tractor = grain.getEquipment("tractor");
+        FleetEconomics projected = FleetPlan.refit(city, grain, tractor).economics(null);
+        long[] quoted = projected.crew();
+        double feedQuoted = projected.horseFeedBefore();
+        city.workTheFittings();
+        ready(city);
+        long[] before = posts(fields);
+        double feedBefore = fields.getHorseFeedAtCapacity(), horseShare = fields.getHorseShare();
+        String second = city.fitForCity(grain, "tractor");
+        city.workTheFittings();
+        ready(city);
+        long[] signed = difference(before, posts(fields));
+        double remaining = grain.getLandSqFt() / (mixed.getLandSqFt() + grain.getLandSqFt());
+        check("paid tractors run the two-farm share through 100%, 80%, and 0%, drawing captive feed only while needed",
+                first == null && second == null && firstShare == 1 && near(remaining, horseShare) && feedBefore > 0
+                        && fields.getHorseShare() == 0 && fields.getHorseFeedAtCapacity() == 0,
+                firstShare + " to " + horseShare + " to " + fields.getHorseShare() + ", " + feedBefore + " t feed");
+        check("the Grain refit credits only the remaining horse feed and the live signed crew change",
+                near(feedBefore, feedQuoted) && Arrays.equals(quoted, signed),
+                feedQuoted + " vs " + feedBefore + " t, grades " + grades(quoted) + " vs " + grades(signed));
     }
 
     private static void legacyScanner() throws Exception {

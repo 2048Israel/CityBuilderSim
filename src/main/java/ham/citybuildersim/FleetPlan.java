@@ -4,7 +4,6 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
 
 /** A paid opening's site, equipment and physical deliveries, or the delivery for a standing refit. */
 public final class FleetPlan {
@@ -59,6 +58,15 @@ public final class FleetPlan {
     Delivery delivery() { return delivery; }
     Equipment refitPiece() { return refit; }
 
+    long earlierLicensedPosts(JobType licence) {
+        long posts = 0;
+        for (FleetPlan prior : ahead.openings.values()) {
+            var unit = NewUnit.withFit(game, prior.fit());
+            posts = Math.addExact(posts, prior.opening(unit).at(prior.count())[licence.ordinal()]);
+        }
+        return posts;
+    }
+
     boolean matchesRefit(Game game, BuildingsTemplate template, Equipment piece) {
         return this.game == game && this.template == template && refit == piece;
     }
@@ -76,14 +84,14 @@ public final class FleetPlan {
                 var stack = game.getBuildingManager().getStack(template);
                 String[] recipes = template.hasRunningRecipes() ? template.runningRecipeIds()
                         : RecipeChanges.newChoices(game, template, Recipes.pricesOf(game, template));
-                Map<String, Long> absences = new TreeMap<>(stack.getUnfittedView());
-                Fittings pending = game.getFittings();
-                absences.replaceAll((id, missing) -> Math.max(0, missing - pending.onSite(template.getId(), id)));
-                var before = new FleetEconomics.State(stack.getQuantity(), absences, recipes);
-                long missing = before.missing(refit.getId());
-                var after = missing > 0 ? before.withMissing(refit.getId(), missing - 1) : before;
+                var standing = StackCrew.remaining(game, template, recipes);
+                var before = StackCrew.committed(game, stack, true, recipes);
+                boolean fits = standing.missing(refit.getId()) > 0;
+                var after = fits ? before.withMissing(refit.getId(), before.missing(refit.getId()) - 1) : before;
+                var surroundings = FleetEconomics.hasSectorForms(template)
+                        ? ahead.surroundings(game, template.getOperator(), template, true, false) : null;
                 // Earlier paid jobs already delivered their trucks into the freight fleet.
-                economics = new FleetEconomics(game, template, before, after, null, null, 0, missing > 0 ? deliveredTrucks() : 0);
+                economics = new FleetEconomics(game, template, before, after, null, surroundings, 0, fits ? deliveredTrucks() : 0);
             }
         }
         return economics;
