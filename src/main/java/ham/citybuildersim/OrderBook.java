@@ -488,6 +488,9 @@ public class OrderBook implements Cloneable {
     /** The month of the last trade, or -1 before the first. */
     public int lastTradeMonth() { return lastTradeMonth; }
 
+    /** The month of the last trade set by hand, for a harness: a quote that has grown stale (FundCheck 4b, REV-FWR1 1). */
+    void setLastTradeMonthForCheck(int month) { lastTradeMonth = month; }
+
     /** This month: quantity posted to buy and to sell, and what of it filled. */
     public double postedBuy()  { return postedBuy; }
     public double postedSell() { return postedSell; }
@@ -517,6 +520,23 @@ public class OrderBook implements Cloneable {
         postedBuy *= k; postedSell *= k; filledBuy *= k; filledSell *= k;
         volume *= k; sellQuantityWaited *= k;
         lastPrice /= k;
+    }
+
+    /**
+     * The last trade times `f`, the counts as they are: a share diluted by
+     * new shares issued for nothing in (Exchange.diluteFor(), REV-FWR1 3).
+     * The orders resting on the book stay as they were placed, the player's
+     * above all (REV-FWR1 delta 3): who posted them chose the price and
+     * reserved for it, and nothing in the real rules adjusts an open order
+     * for an exercise (FINRA 5330 adjusts open orders only on an ex-date, for
+     * a dividend, a split or a distribution, and a cash dividend leaves open
+     * sell limits as they are). What the month traded stays at the
+     * prices it traded at; the quote, bounded by what rests, settles at the
+     * next trades.
+     */
+    public void diluteLast(double f) {
+        if (!(f > 0) || f == 1) return;
+        lastPrice *= f;
     }
 
     /** Opens a book with a price already on it: a save from before the book, whose dealer's last quote is where the market opens (Exchange.restore()). */

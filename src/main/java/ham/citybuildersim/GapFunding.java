@@ -45,6 +45,15 @@ public final class GapFunding {
         }
     }
 
+    /** The terms a way's card offers, in months (REV-WGB1: the shorter of them are the only terms its credit line may name as cheaper): none for the overdraft. */
+    public static int[] termsInMonths(Way way) {
+        return switch (way) {
+            case BILL -> BILL_MONTHS.clone();
+            case BOND -> java.util.Arrays.stream(BOND_YEARS).map(y -> y * 12).toArray();
+            case OVERDRAFT -> new int[0];
+        };
+    }
+
     /** The term a card opens at, today's (UX16: a one-click order behaves as it always has): the bill's BUILD_NOTE_MONTHS, the bond's BUILD_BOND_YEARS. */
     public static int defaultTerm(Way way) {
         return switch (way) {

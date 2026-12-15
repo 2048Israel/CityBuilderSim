@@ -2077,6 +2077,7 @@ public class MoneyReformCheck {
             Game.carriesItsWholeCost(java.lang.String,BuildingsTemplate,long,double,double)boolean Game.cashShortfall()double
             Game.cityBalance()CityBalance Game.cityStakeInBank()double Game.claimsOn(Resource)java.util.List
             Game.committedFor(BuildingsTemplate)long Game.committedOn(Resource)long Game.committedOn(Resource,Deposit.FieldType)long
+            Game.costOfLivingNext()double
             Game.debtExchangeSinceFounding()double Game.debtExchangeThisYearSoFar()double
             Game.demolishHeldBack(BuildingsTemplate)java.lang.String Game.demolishable(BuildingsTemplate)long Game.discretionaryRoom()double
             Game.dollarsPer2015Usd()double Game.financingOf(java.lang.String,BuildingsTemplate)double[] Game.foreignWindowOpen()boolean
@@ -2231,6 +2232,7 @@ public class MoneyReformCheck {
             Borrowing.terms(Game,Borrowing.Ask,DebtQuote)java.util.List Exchange.quoteIsLastTrade(int)boolean
             Exchange.quoteSupportsIssue(int)boolean Exchange.quoteWords(int)java.lang.String
             Game.abroadOfOrder(BuildingsTemplate,long)BuildingManager.OrderAbroad Game.abroadPreview(java.lang.String)Game.AbroadCard
+            Game.askBaseline(DebtQuote,int[])DebtQuote.Baseline
             Game.bankBuybackGain(Debt,Buyback.Result)double Game.bankGainOnHoldingsMove(Game.HoldingsPlan)double
             Game.bankRatioAfterBuyback(Debt,Buyback.Result)double Game.bankRatioAfterHoldingsMove(Game.HoldingsPlan)double
             Game.bankTaxUnder(TaxPolicy)double Game.bestOffer(Game.LandNeed)LandParcel Game.bookCashCovers(Debt)double
@@ -2243,7 +2245,7 @@ public class MoneyReformCheck {
             Game.interestTest(java.lang.String,BuildingsTemplate,long,double,double)Game.InterestTest Game.landCashGap(java.util.List)double
             Game.landTopUpCovers(java.util.List)boolean
             Game.lenderTest(java.lang.String,BuildingsTemplate,double,HousingMarket.Forecast)Game.LenderTest
-            Game.preferredOfferShortBy()double Game.quoteBuild(BuildingsTemplate,long)Game.BuildQuote
+            Game.preferredOfferNoWarrants()java.lang.String Game.preferredOfferShortBy()double Game.quoteBuild(BuildingsTemplate,long)Game.BuildQuote
             Game.quoteBuildOn(BuildingsTemplate,long,int)Game.BuildQuote Game.quoteBuyOut(BuildingsTemplate,long)Game.BuyOutQuote
             Game.quoteBuyback(Debt,double,double)Buyback.Result Game.quoteBuybackAtRest(Debt,double,double)Buyback.Result
             Game.quoteDemolition(BuildingsTemplate,long)Game.DemolitionQuote Game.quoteForeign(java.lang.String,double,int,double)DebtQuote
@@ -2255,7 +2257,7 @@ public class MoneyReformCheck {
             Game.studentGrantBillUnder(TaxPolicy.GrantBasis,double)double Game.vaultFloorWouldBuy()double Game.worthCalling(Debt)boolean
             GapFunding.defaultTerm(GapFunding.Way)int GapFunding.moreAsk(Game,double,int,Auction.Cap)Borrowing.Ask
             GapFunding.name(GapFunding.Way,int)java.lang.String GapFunding.overdraft(Game,double)GapFunding.Quote
-            GapFunding.paper(Game,GapFunding.Way,double,int,Auction.Cap)GapFunding.Quote GapFunding.terms(GapFunding.Way)int[]
+            GapFunding.paper(Game,GapFunding.Way,double,int,Auction.Cap)GapFunding.Quote GapFunding.terms(GapFunding.Way)int[] GapFunding.termsInMonths(GapFunding.Way)int[]
             TreasuryFund.valueAfterToRaise(double)double
             = read: a value's own parts: a record's, a quote's or a plan's fields and sums
             Bank.EquityMovement.absorbed()double Bank.EquityMovement.addsUp()boolean Bank.EquityMovement.allowanceOpened()double

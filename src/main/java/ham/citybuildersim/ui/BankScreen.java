@@ -5978,9 +5978,11 @@ final class BankScreen {
         java.util.function.DoubleFunction<String> written = Money::money;
 
         String terms = String.format("%s of preferred shares: %.0f%% a year for five years, then %.0f%%, repayable at par "
-                        + "after three years; with warrants on %s of its shares at %s.", money(size),
-                Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100,
-                money(game.preferredOfferWarrantValue()), unitPrice(game.preferredOfferStrike()));
+                        + "after three years; %s.", money(size), Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100,
+                game.preferredOfferWarrantValue() > 0
+                        ? String.format("with warrants on %s of its shares at %s", money(game.preferredOfferWarrantValue()),
+                                unitPrice(game.preferredOfferStrike()))
+                        : game.preferredOfferNoWarrants());
         VBox c = actionCard(Icons.BANK, Palette.WARN, ASKS,
                 asks ? "It fell under its minimum capital and asks the city to buy " + terms
                         : "Its capital is back at its target and it asks for nothing this month. The offer stands until its capital plan ends: "
@@ -6011,7 +6013,7 @@ final class BankScreen {
                 DebtQuote bond = game.quoteLongBondForCash(shortBy, Game.BUILD_BOND_YEARS, game.issueLot("Term"));
                 DebtQuote note = game.quoteTBill(shortBy, Game.BUILD_NOTE_MONTHS, game.issueLot("Note"));
                 DebtManager market = game.getDebtManager();
-                VBox bondCard = coverCash(offerCard(Game.BUILD_BOND_YEARS + "-year bond", null, bond,
+                VBox bondCard = coverCash(offerCard(Game.BUILD_BOND_YEARS + "-year bond", null, bond, game.askBaseline(bond),
                         pct2(bond.marketRate()) + " yield  ·  " + pct2(bond.couponRate()) + " coupon",
                         rateColour(bond, market),
                         String.format("Paid over %d years: the coupon every month, then the whole %s at the end.",
@@ -6021,7 +6023,7 @@ final class BankScreen {
                             game.fundPreferredOffer(Kept.pressedIn(drawn), true);
                             showBankMenu();
                         }, written), bond);
-                VBox noteCard = coverCash(offerCard(Game.BUILD_NOTE_MONTHS + "-month bill", null, note,
+                VBox noteCard = coverCash(offerCard(Game.BUILD_NOTE_MONTHS + "-month bill", null, note, game.askBaseline(note),
                         pct2(note.marketRate()) + " a year, taken as a discount", rateColour(note, market),
                         String.format(game.getRollover().getMode() == Rollover.Mode.MANUAL
                                         ? "Falls due in %d months: the whole %s at once, out of the treasury."

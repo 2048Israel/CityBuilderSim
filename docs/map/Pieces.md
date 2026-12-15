@@ -1,4 +1,4 @@
-# Pieces.java - 7,234 lines · 342 methods · 50 constants · interface
+# Pieces.java - 7,253 lines · 343 methods · 50 constants · interface
 
 `ham/citybuildersim/ui/Pieces.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -43,9 +43,9 @@
 > everywhere, called unqualified through an import static. The scroller is
 > not here: scrolled() reads the shell's current screen, so it stayed there.
 
-**Uses:** [Palette](Palette.md) (622), [Kept](Kept.md) (554), [Money](Money.md) (12), [DebtQuote](DebtQuote.md) (7), [PolicyScreen](PolicyScreen.md) (5), [UserInterface](UserInterface.md) (4), [MagnitudeSteps](MagnitudeSteps.md) (4), [HouseholdBalance](HouseholdBalance.md) (4), [StatementView](StatementView.md) (3), [ChartModel](ChartModel.md) (3), [NationalAccounts](NationalAccounts.md) (3), [Icons](Icons.md) (3), [Sector](Sector.md) (3), [Game](Game.md) (2), [CityNeeds](CityNeeds.md) (2), [PayTier](PayTier.md) (1), [PanelPieces](PanelPieces.md) (1), [TimeChart](TimeChart.md) (1), [DebtManager](DebtManager.md) (1), [Formats](Formats.md) (1), [BuildScreen](BuildScreen.md) (1), [PeopleScreen](PeopleScreen.md) (1)
+**Uses:** [Palette](Palette.md) (625), [Kept](Kept.md) (554), [DebtQuote](DebtQuote.md) (15), [Money](Money.md) (12), [PolicyScreen](PolicyScreen.md) (5), [UserInterface](UserInterface.md) (4), [MagnitudeSteps](MagnitudeSteps.md) (4), [HouseholdBalance](HouseholdBalance.md) (4), [StatementView](StatementView.md) (3), [ChartModel](ChartModel.md) (3), [NationalAccounts](NationalAccounts.md) (3), [Icons](Icons.md) (3), [Sector](Sector.md) (3), [Game](Game.md) (2), [CityNeeds](CityNeeds.md) (2), [PayTier](PayTier.md) (1), [PanelPieces](PanelPieces.md) (1), [TimeChart](TimeChart.md) (1), [DebtManager](DebtManager.md) (1), [Formats](Formats.md) (1), [BuildScreen](BuildScreen.md) (1), [PeopleScreen](PeopleScreen.md) (1)
 
-**Used by (77):** [AlertRow](AlertRow.md), [AlertsScreen](AlertsScreen.md), [BankPanel](BankPanel.md), [BankScreen](BankScreen.md), [BondPremiumCheck](BondPremiumCheck.md), [BooksBench](BooksBench.md), [BorrowBench](BorrowBench.md), [BorrowScreen](BorrowScreen.md), [BorrowTicket](BorrowTicket.md), [BottomConsole](BottomConsole.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [CityMap](CityMap.md), [CityRuns](CityRuns.md), [ConsoleBench](ConsoleBench.md), [ConstructionScreen](ConstructionScreen.md), [EconomyPage](EconomyPage.md), [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md), [FirstHourBench](FirstHourBench.md), [Frame](Frame.md), [FundScreen](FundScreen.md), [FundingBench](FundingBench.md), [GatewayCheck](GatewayCheck.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HistoryScreen](HistoryScreen.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HungerCheck](HungerCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [IslandNetCheck](IslandNetCheck.md), [IslandRailCheck](IslandRailCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [KeptSizesBench](KeptSizesBench.md), [KeptTextBench](KeptTextBench.md), [Ladder](Ladder.md), [LandScreen](LandScreen.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [MoneyBench](MoneyBench.md), [NeedsBar](NeedsBar.md), [OpeningBench](OpeningBench.md), [PageDock](PageDock.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PanelPieces](PanelPieces.md), [PartnersPage](PartnersPage.md), [PeopleScreen](PeopleScreen.md), [PolicyBench](PolicyBench.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyScreen](PolicyScreen.md), [RankingsScreen](RankingsScreen.md), [ResearchScreen](ResearchScreen.md), [ResearchView](ResearchView.md), [ResearchViewCheck](ResearchViewCheck.md), [SankeyPane](SankeyPane.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [Settings](Settings.md), [SheetTable](SheetTable.md), [SummaryScreen](SummaryScreen.md), [TimeChart](TimeChart.md), [Tour](Tour.md), [TradePanel](TradePanel.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [WalkRows](WalkRows.md), [ZoningScreen](ZoningScreen.md)
+**Used by (78):** [AlertRow](AlertRow.md), [AlertsScreen](AlertsScreen.md), [BankPanel](BankPanel.md), [BankScreen](BankScreen.md), [BondPremiumCheck](BondPremiumCheck.md), [BooksBench](BooksBench.md), [BorrowBench](BorrowBench.md), [BorrowScreen](BorrowScreen.md), [BorrowTicket](BorrowTicket.md), [BottomConsole](BottomConsole.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [CityMap](CityMap.md), [CityRuns](CityRuns.md), [ConsoleBench](ConsoleBench.md), [ConstructionScreen](ConstructionScreen.md), [EconomyPage](EconomyPage.md), [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md), [FirstHourBench](FirstHourBench.md), [Frame](Frame.md), [FundScreen](FundScreen.md), [FundingBench](FundingBench.md), [FundingPageCheck](FundingPageCheck.md), [GatewayCheck](GatewayCheck.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HistoryScreen](HistoryScreen.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HungerCheck](HungerCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [IslandNetCheck](IslandNetCheck.md), [IslandRailCheck](IslandRailCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [KeptSizesBench](KeptSizesBench.md), [KeptTextBench](KeptTextBench.md), [Ladder](Ladder.md), [LandScreen](LandScreen.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [MoneyBench](MoneyBench.md), [NeedsBar](NeedsBar.md), [OpeningBench](OpeningBench.md), [PageDock](PageDock.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PanelPieces](PanelPieces.md), [PartnersPage](PartnersPage.md), [PeopleScreen](PeopleScreen.md), [PolicyBench](PolicyBench.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyScreen](PolicyScreen.md), [RankingsScreen](RankingsScreen.md), [ResearchScreen](ResearchScreen.md), [ResearchView](ResearchView.md), [ResearchViewCheck](ResearchViewCheck.md), [SankeyPane](SankeyPane.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [Settings](Settings.md), [SheetTable](SheetTable.md), [SummaryScreen](SummaryScreen.md), [TimeChart](TimeChart.md), [Tour](Tour.md), [TradePanel](TradePanel.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [WalkRows](WalkRows.md), [ZoningScreen](ZoningScreen.md)
 
 ## Sections
 
@@ -65,47 +65,47 @@
 | 1311 | THE PIECES A REDRAWN SCREEN IS BUILT FROM (0.7.26) |
 | 1557 | · a bar of segments |
 | 1875 | · a loan as a card |
-| 2115 | THE PIECES THE PEOPLE PAGE ADDED (0.7.27) |
-| 2244 | · a ring as a card |
-| 2327 | · a waterfall |
-| 2640 | · a bullet bar |
-| 2669 | THE PIECES THE SERVICES SCREEN ADDED (0.7.28) |
-| 2692 | · a cause bar |
-| 2926 | · a supply bar |
-| 2954 | · a funnel |
-| 3027 | · an effect scale |
-| 3145 | · cohort bars |
-| 3275 | · a door, and a spark |
-| 3319 | THE PIECES THE INFRASTRUCTURE SCREEN ADDED (0.7.29) |
-| 3389 | · rows on one scale |
-| 3912 | THE PIECES THE SECTORS SCREEN ADDED (0.7.30) |
-| 4085 | THE PIECES THE GOVERNMENT SCREEN ADDED (0.7.31) |
-| 4286 | · ranked bars |
-| 4482 | · a bridge |
-| 4700 | THE PIECES THE FINANCES SCREEN ADDED (0.7.32) |
-| 5033 | THE PIECES THE BANK SCREEN ADDED (0.7.33) |
-| 5082 | · a ladder of rates |
-| 5221 | · two bars on one scale |
-| 5257 | · a status banner |
-| 5284 | THE BUTTON THAT ASKS TO BE PRESSED (0.7.34) |
-| 5553 | THE PIECES THE TRADE SCREEN ADDED (0.7.35) |
-| 5648 | · a band track |
-| 5808 | · a gauge card |
-| 5866 | · mirrored bars |
-| 6211 | · diverging bars |
-| 6452 | THE PIECES THE POLICY SCREEN ADDED (0.7.36) |
-| 6905 | THE PIECES CITY HISTORY ADDED (0.7.37) |
-| 7005 | THE PIECES THE FUND ADDED (0.7.39) |
-| 7124 | WHO GOES WITHOUT (0.7.45) |
+| 2134 | THE PIECES THE PEOPLE PAGE ADDED (0.7.27) |
+| 2263 | · a ring as a card |
+| 2346 | · a waterfall |
+| 2659 | · a bullet bar |
+| 2688 | THE PIECES THE SERVICES SCREEN ADDED (0.7.28) |
+| 2711 | · a cause bar |
+| 2945 | · a supply bar |
+| 2973 | · a funnel |
+| 3046 | · an effect scale |
+| 3164 | · cohort bars |
+| 3294 | · a door, and a spark |
+| 3338 | THE PIECES THE INFRASTRUCTURE SCREEN ADDED (0.7.29) |
+| 3408 | · rows on one scale |
+| 3931 | THE PIECES THE SECTORS SCREEN ADDED (0.7.30) |
+| 4104 | THE PIECES THE GOVERNMENT SCREEN ADDED (0.7.31) |
+| 4305 | · ranked bars |
+| 4501 | · a bridge |
+| 4719 | THE PIECES THE FINANCES SCREEN ADDED (0.7.32) |
+| 5052 | THE PIECES THE BANK SCREEN ADDED (0.7.33) |
+| 5101 | · a ladder of rates |
+| 5240 | · two bars on one scale |
+| 5276 | · a status banner |
+| 5303 | THE BUTTON THAT ASKS TO BE PRESSED (0.7.34) |
+| 5572 | THE PIECES THE TRADE SCREEN ADDED (0.7.35) |
+| 5667 | · a band track |
+| 5827 | · a gauge card |
+| 5885 | · mirrored bars |
+| 6230 | · diverging bars |
+| 6471 | THE PIECES THE POLICY SCREEN ADDED (0.7.36) |
+| 6924 | THE PIECES CITY HISTORY ADDED (0.7.37) |
+| 7024 | THE PIECES THE FUND ADDED (0.7.39) |
+| 7143 | WHO GOES WITHOUT (0.7.45) |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 5319 | `Pieces.Look.GO` |  |
-| 5319 | `Pieces.Look.CHOOSE` |  |
-| 5319 | `Pieces.Look.CREDIT` |  |
-| 5319 | `Pieces.Look.HELD` |  |
+| 5338 | `Pieces.Look.GO` |  |
+| 5338 | `Pieces.Look.CHOOSE` |  |
+| 5338 | `Pieces.Look.CREDIT` |  |
+| 5338 | `Pieces.Look.HELD` |  |
 
 ## Constants
 
@@ -123,44 +123,44 @@
 | 1332 | `Pieces.PAGE_WIDE` | `1480` | The widest a redrawn page is laid out - Build's Overview and categories since 0.7.24, the land office since 0.7.26 - so a 1,920 window does not stretch a row of cards across the glass. |
 | 1338 | `Pieces.PAGE_ROOM` | `new javafx.geometry.Insets(0, 18, UserInterface.PAGE_FOOT, 18)` | The room a wide page keeps around it: one object (KP2b). |
 | 1350 | `Pieces.FRAME_ROOM` | `new javafx.geometry.Insets(0, 18, 4, 18)` | The room round the fixed frame over a scrolling page (KP2b: one object, for the frames of Sectors, the Bank, Finances and Trade). |
-| 2401 | `Pieces.Waterfall.FIGURE_ROOM` | `16, NAME_ROOM = 12, ICON = 13` | The figures' line over the plot, the least the names under it take, and an icon's size. |
-| 2712 | `Pieces.CAUSE_LABEL_ROOM` | `70` | How wide a part must be drawn to carry its name and figure under it; a narrower one is keyed. |
-| 2748 | `Pieces.CauseBar.GAP` | `2, UNDER = 3, KEY_GAP = 12, KEY_ROW = 3` | Between the parts, under the bar, and between the key's entries and rows. |
-| 2960 | `Pieces.FUNNEL_SHARE` | `"pieces.funnelShare", FUNNEL_HOLDER = "pieces.funnelHolder"` | What a funnel's bar keeps on itself (KP2b): the share of its holder's width it is bound to, and the holder it is bound to. |
-| 3087 | `Pieces.EffectScale.TALL` | `44, Y = 22, DOT = 10` | Its height, how far down it the line runs, and the mark's size. |
-| 3183 | `Pieces.CohortBars.AXIS` | `15` | Room under the bars for the near and far names. |
-| 3486 | `Pieces.ScaleRows.ROW` | `26, GAP = 10, RULE_NAMES = 16, TAG_GAP = 6, ICON = 12` | A row's least height, the gap either side of the bar, the room the rules' names take over the rows, the gap before a tag, and an icon's size. |
-| 3953 | `Pieces.FACT_WORD` | `6.4, FACT_FIGURE = 7.7, FACT_LINE = 430` | What a letter of a fact's label takes, what one of its figure takes, and what the two have of a line in the panel (UX10): past it the figure stands under its label. |
-| 4139 | `Pieces.EVERYTHING_ELSE` | `"Everything else"` | What topSlices() calls the slices past its ramp, folded into one. |
-| 4303 | `Pieces.RANK_BAND` | `12, RANK_ROW = 36` | How tall a ranked bar's band is, and the least a row takes. |
-| 4306 | `Pieces.RANK_KEY` | `"rankBars.key"` | The property a ranked bar's row carries its line's key under, so a screen can find the row to scroll to. |
-| 4509 | `Pieces.BRIDGE_TILE` | `200, BRIDGE_BAR = 56, BRIDGE_FIGURE = 64` | A bridge's tiles' width, its step bars' and its figures' (0.7.31). |
-| 4512 | `Pieces.BRIDGE_NOTHING` | `.5` | A step under this, in the model's thousands, is nothing: half a thousand, below which signedTight() writes "$0". |
-| 4763 | `Pieces.Columns.TOP` | `34, FOOT = 30, GAP = 8` | The room over the plot for a tag and a figure, under it for a label and its second line, and the gap between columns. |
-| 5052 | `Pieces.BAND_SCALE` | `1.6` | How far past the top of its band a ratio's bar runs, as a multiple of the top: the band sits in the left of it, so a ratio well over its band reads as full (BankScreen's capital band's since 0.7.9). |
-| 5116 | `Pieces.RUNG_ROW` | `30, RUNG_BAND = 12` | A rung's least height, and its bar's band. |
-| 5328 | `Pieces.ACTION_TALL` | `40` | An action button's height on a card, where it is the thing the card is for. |
-| 5331 | `Pieces.ACTION_INLINE` | `32` | ...beside a heading, where it shares a row with words: Build's "Build all three", the land office's "Buy the next 5". |
-| 5334 | `Pieces.DOOR_TALL` | `30` | A door pill's height. |
-| 5440 | `Pieces.ActionButton.GO` | `"pieces.actionButton.go"` | What a held button's go waits under while its press lasts (Kept.whenLetGo()). |
-| 5543 | `Pieces.DOOR_ACCENT` | `"pieces.doorAccent"` | The key under which a door pill carries its accent, for the listeners added once to read. |
-| 5921 | `Pieces.MirrorRows.ROW` | `28, BAR = 12, ICON = 18, GAP = 8` | A row's least height, its bar's thickness, an icon's size and the gaps between the columns. |
-| 6263 | `Pieces.DivergingBars.ROW` | `30, BAR = 12` | A row's least height and its bar's thickness. |
-| 6638 | `Pieces.TRAY_CHIPS_SHOWN` | `6` | How many staged changes show as chips, the newest: 25 sector rates staged on Who pays > Property made 13 rows of chips and put Apply under an 864 px window (REV-TXS1-T). |
-| 6641 | `Pieces.TRAY_BUDGET_MIN` | `300, TRAY_BUDGET_PREF = 320` | THE BUDGET's width in the row at its narrowest and at its own, as the wide sheet's row had it (0.7.36). |
-| 6644 | `Pieces.TRAY_BUTTONS` | `220` | The width of the row's column of buttons, Apply over Discard. |
-| 6647 | `Pieces.TRAY_ROW_GAP` | `18` | The gap between the row's three parts. |
-| 6650 | `Pieces.TRAY_BUTTON_GAP` | `6` | The gap between Apply and Discard one over the other in the row. |
-| 6653 | `Pieces.TRAY_STACK_GAP` | `10` | The gap between Apply and Discard side by side in the stacked tray, and between its three layers. |
-| 6656 | `Pieces.TRAY_PART` | `"tray.part", TRAY_CHANGES = "changes", TRAY_BUDGET = "budget", TRAY_EARLIER =...` | The key in a tray part's properties that names it for the benches, and its values: the changes' flow, THE BUDGET, the earlier changes' chip, the fold's scroller and the flow of chips in it. |
-| 6660 | `Pieces.TRAY_FOLD_MAX` | `100` | The open fold's height at most, about three rows of chips: 25 changes staged leave 19 in it, and Apply stays in a 720 px window over PolicyScreen.PAGE_LEAST of page (REV-TXS1-T delta 2, REV-TXS1-B). |
-| 6663 | `Pieces.TRAY_FOLD_GAP` | `6` | The gap between the newest changes and the open fold under them. |
-| 6942 | `Pieces.RangeBar.TRACK` | `6, DOT = 10, TICK_W = 5, TICK_H = 14, PAD = 6` | The track's height, the dot's size, the tick's width and height, and the room either end so the dot is never cut. |
-| 7077 | `Pieces.KEYED` | `"pieces.keyed"` | The key in a row's properties for its focus ring's listener being on it, and the ring. |
-| 7078 | `Pieces.FOCUS_RING` | `new javafx.scene.layout.Border(new javafx.scene.layout.BorderStroke(javafx.sc...` |  |
-| 7082 | `Pieces.TYPED` | `"pieces.typed"` | The key under which a search box carries the consumer of what is typed in it, for the listener added once to call. |
-| 7142 | `Pieces.HUNGER_INFO` | `"The measure is struck at the top of the month on the last sale: what each " ...` | The (i): when the measure is struck, and what each half means. |
-| 7169 | `Pieces.HUNGER_UNMEASURED` | `"nobody here at the last sale"` | GOING SHORT's note where the last sale measured nobody who is here (HouseholdBalance.isHungerMeasured()): a first month, or newcomers alone. |
+| 2420 | `Pieces.Waterfall.FIGURE_ROOM` | `16, NAME_ROOM = 12, ICON = 13` | The figures' line over the plot, the least the names under it take, and an icon's size. |
+| 2731 | `Pieces.CAUSE_LABEL_ROOM` | `70` | How wide a part must be drawn to carry its name and figure under it; a narrower one is keyed. |
+| 2767 | `Pieces.CauseBar.GAP` | `2, UNDER = 3, KEY_GAP = 12, KEY_ROW = 3` | Between the parts, under the bar, and between the key's entries and rows. |
+| 2979 | `Pieces.FUNNEL_SHARE` | `"pieces.funnelShare", FUNNEL_HOLDER = "pieces.funnelHolder"` | What a funnel's bar keeps on itself (KP2b): the share of its holder's width it is bound to, and the holder it is bound to. |
+| 3106 | `Pieces.EffectScale.TALL` | `44, Y = 22, DOT = 10` | Its height, how far down it the line runs, and the mark's size. |
+| 3202 | `Pieces.CohortBars.AXIS` | `15` | Room under the bars for the near and far names. |
+| 3505 | `Pieces.ScaleRows.ROW` | `26, GAP = 10, RULE_NAMES = 16, TAG_GAP = 6, ICON = 12` | A row's least height, the gap either side of the bar, the room the rules' names take over the rows, the gap before a tag, and an icon's size. |
+| 3972 | `Pieces.FACT_WORD` | `6.4, FACT_FIGURE = 7.7, FACT_LINE = 430` | What a letter of a fact's label takes, what one of its figure takes, and what the two have of a line in the panel (UX10): past it the figure stands under its label. |
+| 4158 | `Pieces.EVERYTHING_ELSE` | `"Everything else"` | What topSlices() calls the slices past its ramp, folded into one. |
+| 4322 | `Pieces.RANK_BAND` | `12, RANK_ROW = 36` | How tall a ranked bar's band is, and the least a row takes. |
+| 4325 | `Pieces.RANK_KEY` | `"rankBars.key"` | The property a ranked bar's row carries its line's key under, so a screen can find the row to scroll to. |
+| 4528 | `Pieces.BRIDGE_TILE` | `200, BRIDGE_BAR = 56, BRIDGE_FIGURE = 64` | A bridge's tiles' width, its step bars' and its figures' (0.7.31). |
+| 4531 | `Pieces.BRIDGE_NOTHING` | `.5` | A step under this, in the model's thousands, is nothing: half a thousand, below which signedTight() writes "$0". |
+| 4782 | `Pieces.Columns.TOP` | `34, FOOT = 30, GAP = 8` | The room over the plot for a tag and a figure, under it for a label and its second line, and the gap between columns. |
+| 5071 | `Pieces.BAND_SCALE` | `1.6` | How far past the top of its band a ratio's bar runs, as a multiple of the top: the band sits in the left of it, so a ratio well over its band reads as full (BankScreen's capital band's since 0.7.9). |
+| 5135 | `Pieces.RUNG_ROW` | `30, RUNG_BAND = 12` | A rung's least height, and its bar's band. |
+| 5347 | `Pieces.ACTION_TALL` | `40` | An action button's height on a card, where it is the thing the card is for. |
+| 5350 | `Pieces.ACTION_INLINE` | `32` | ...beside a heading, where it shares a row with words: Build's "Build all three", the land office's "Buy the next 5". |
+| 5353 | `Pieces.DOOR_TALL` | `30` | A door pill's height. |
+| 5459 | `Pieces.ActionButton.GO` | `"pieces.actionButton.go"` | What a held button's go waits under while its press lasts (Kept.whenLetGo()). |
+| 5562 | `Pieces.DOOR_ACCENT` | `"pieces.doorAccent"` | The key under which a door pill carries its accent, for the listeners added once to read. |
+| 5940 | `Pieces.MirrorRows.ROW` | `28, BAR = 12, ICON = 18, GAP = 8` | A row's least height, its bar's thickness, an icon's size and the gaps between the columns. |
+| 6282 | `Pieces.DivergingBars.ROW` | `30, BAR = 12` | A row's least height and its bar's thickness. |
+| 6657 | `Pieces.TRAY_CHIPS_SHOWN` | `6` | How many staged changes show as chips, the newest: 25 sector rates staged on Who pays > Property made 13 rows of chips and put Apply under an 864 px window (REV-TXS1-T). |
+| 6660 | `Pieces.TRAY_BUDGET_MIN` | `300, TRAY_BUDGET_PREF = 320` | THE BUDGET's width in the row at its narrowest and at its own, as the wide sheet's row had it (0.7.36). |
+| 6663 | `Pieces.TRAY_BUTTONS` | `220` | The width of the row's column of buttons, Apply over Discard. |
+| 6666 | `Pieces.TRAY_ROW_GAP` | `18` | The gap between the row's three parts. |
+| 6669 | `Pieces.TRAY_BUTTON_GAP` | `6` | The gap between Apply and Discard one over the other in the row. |
+| 6672 | `Pieces.TRAY_STACK_GAP` | `10` | The gap between Apply and Discard side by side in the stacked tray, and between its three layers. |
+| 6675 | `Pieces.TRAY_PART` | `"tray.part", TRAY_CHANGES = "changes", TRAY_BUDGET = "budget", TRAY_EARLIER =...` | The key in a tray part's properties that names it for the benches, and its values: the changes' flow, THE BUDGET, the earlier changes' chip, the fold's scroller and the flow of chips in it. |
+| 6679 | `Pieces.TRAY_FOLD_MAX` | `100` | The open fold's height at most, about three rows of chips: 25 changes staged leave 19 in it, and Apply stays in a 720 px window over PolicyScreen.PAGE_LEAST of page (REV-TXS1-T delta 2, REV-TXS1-B). |
+| 6682 | `Pieces.TRAY_FOLD_GAP` | `6` | The gap between the newest changes and the open fold under them. |
+| 6961 | `Pieces.RangeBar.TRACK` | `6, DOT = 10, TICK_W = 5, TICK_H = 14, PAD = 6` | The track's height, the dot's size, the tick's width and height, and the room either end so the dot is never cut. |
+| 7096 | `Pieces.KEYED` | `"pieces.keyed"` | The key in a row's properties for its focus ring's listener being on it, and the ring. |
+| 7097 | `Pieces.FOCUS_RING` | `new javafx.scene.layout.Border(new javafx.scene.layout.BorderStroke(javafx.sc...` |  |
+| 7101 | `Pieces.TYPED` | `"pieces.typed"` | The key under which a search box carries the consumer of what is typed in it, for the listener added once to call. |
+| 7161 | `Pieces.HUNGER_INFO` | `"The measure is struck at the top of the month on the last sale: what each " ...` | The (i): when the measure is struck, and what each half means. |
+| 7188 | `Pieces.HUNGER_UNMEASURED` | `"nobody here at the last sale"` | GOING SHORT's note where the last sale measured nobody who is here (HouseholdBalance.isHungerMeasured()): a first month, or newcomers alone. |
 
 ## Fields (state)
 
@@ -178,111 +178,111 @@
 | 1625 | `private final List<Region> marks` |  |
 | 1627 | `private final List<Tooltip> segTips` | The tooltip each segment's and each tick's region carries, or null where it has none. |
 | 1629 | `private final javafx.beans.property.DoubleProperty first` | The first segment's amount while it grows (animateFirst()), or NaN when it stands still. |
-| 2387 | `private List<Step> steps` |  |
-| 2389 | `private int size` | The size of the figures and names, as waterfall() was told (the caption's unless a page asks for more). |
-| 2390 | `private double[] from` |  |
-| 2391 | `private double low, high` |  |
-| 2392 | `private final List<StepColumn> columns` |  |
-| 2393 | `private final javafx.scene.shape.Line zero` |  |
-| 2395 | `private final javafx.beans.property.DoubleProperty grown` | How far the bars have grown out of the zero line, 0 to 1 (animate()). |
-| 2397 | `private double[] layoutKey` | The figures the layout read at the last set(): the amounts and the words, to lay out again only when one moved. |
-| 2398 | `private String layoutText` |  |
-| 2405 | `final String shape` |  |
-| 2406 | `final List<Region> bars` |  |
-| 2407 | `final List<Tooltip> tips` |  |
-| 2408 | `final Label figure` |  |
-| 2409 | `final javafx.scene.Node mark` |  |
-| 2410 | `final javafx.scene.shape.Line link` |  |
-| 2740 | `private List<Part> parts` |  |
-| 2741 | `private double band, total` |  |
-| 2742 | `private final List<Region> blocks` |  |
-| 2743 | `private final List<VBox> names` |  |
-| 2744 | `private final List<HBox> keys` |  |
-| 2746 | `private String laidOut` | What each part drew at the last set(), its figures and words in one string: the layout reads exactly these. |
-| 3082 | `private double at` |  |
-| 3083 | `private final Region line` |  |
-| 3084 | `private final Label now` |  |
-| 3085 | `private boolean told` |  |
-| 3174 | `private double[] counts` |  |
-| 3175 | `private double peak` |  |
-| 3176 | `private int dangerFrom` |  |
-| 3177 | `private double height` |  |
-| 3178 | `private boolean told` |  |
-| 3179 | `private final List<Region> bars` |  |
-| 3180 | `private final javafx.scene.shape.Line divider` |  |
-| 3181 | `private final Label dividerName` |  |
-| 3487 | `private List<ScaleRow> rows` |  |
-| 3488 | `private List<Rule> rules` |  |
-| 3489 | `private double scale` |  |
-| 3490 | `private final List<Label> names` |  |
-| 3491 | `private final List<Label> empties` |  |
-| 3492 | `private final List<Label> overs` |  |
-| 3493 | `private final List<javafx.scene.Node> infos` |  |
-| 3494 | `private final List<Region> tracks` |  |
-| 3495 | `private final List<List<Region>> drawn` |  |
-| 3496 | `private final List<javafx.scene.shape.Line> lines` |  |
-| 3497 | `private final List<Label> ruleNames` |  |
-| 3499 | `private String shape` | What the parts were made for at the last set(): see shapeOf(). |
-| 3501 | `private String laidOut` | What the layout read at the last set(): see layoutKey(). |
-| 4432 | `double amount, pos, neg` | The figures it was last told: KeptCheck reads them to tell a bar told other figures from one told the same. |
-| 4433 | `private boolean told` |  |
-| 4434 | `private final Region track` |  |
-| 4764 | `private List<Column> cols` |  |
-| 4765 | `private double scale` |  |
-| 4766 | `private final List<List<Region>> drawn` |  |
-| 4767 | `private final List<Label> figures` |  |
-| 4769 | `private final List<javafx.scene.Node> tags` |  |
-| 4770 | `private final List<Region> hits` |  |
-| 4772 | `private final List<javafx.scene.shape.Shape[]> breaks` | A broken column's break (0.7.34): the gap, in the card's ground, and its two slashes; null for a whole column. |
-| 4774 | `private Object[] built` | The figures its parts were built from, by content: set() builds them again only when these move. |
-| 5351 | `private String svg, accent` |  |
-| 5352 | `private double tall` |  |
-| 5353 | `private final HBox row` |  |
-| 5354 | `private final Label main` |  |
-| 5356 | `private Label sub` | The line under the words, or null while the button has none (see show()). |
-| 5357 | `private final VBox words` |  |
-| 5358 | `private Press press` |  |
-| 5359 | `private Runnable go` |  |
-| 5673 | `private double at, band` |  |
-| 5674 | `private double[] edges` |  |
-| 5675 | `private List<Tick> ticks` |  |
-| 5676 | `private boolean muted` |  |
-| 5678 | `private String shape, laidOut` | What the parts were made for at the last set() (see shapeOf()), and what the layout read (see layoutKey()): null before the first. |
-| 5679 | `private final List<Region> bands` |  |
-| 5680 | `private final List<Label> names` |  |
-| 5681 | `private final Region mark` |  |
-| 5904 | `private List<Mirror> rows` |  |
-| 5905 | `private double scale, nameWidth, netWidth` |  |
-| 5906 | `private String leftColour, rightColour, leftHeadWords, rightHeadWords` |  |
-| 5907 | `private final List<javafx.scene.Node> icons` |  |
-| 5908 | `private final List<Label> names` |  |
-| 5910 | `private final List<Region> leftBars` |  |
-| 5912 | `private final Region axis` |  |
-| 5913 | `private Label leftHead, rightHead` |  |
-| 5914 | `private Region leftSwatch, rightSwatch` |  |
-| 5916 | `private String shape, laidOut` | What the parts were made for at the last set() (see shapeOf()), and what the layout read (see layoutKey()): null before the first. |
-| 5918 | `private final javafx.beans.property.DoubleProperty grown` | How far the bars have grown out of the axis, 0 to 1 (grow()). |
-| 6250 | `private List<Force> rows` |  |
-| 6251 | `private double scale` |  |
-| 6252 | `private String leftWordsText, rightWordsText` |  |
-| 6253 | `private final List<VBox> names` |  |
-| 6254 | `private final List<Label> nameLabels` |  |
-| 6256 | `private final List<Region> bars` |  |
-| 6257 | `private final Region axis` |  |
-| 6258 | `private Label leftWords, rightWords` |  |
-| 6260 | `private String shape, laidOut` | What the parts were made for at the last set() (see shapeOf()), and what the layout read (see layoutKey()): null before the first. |
-| 6747 | `private Region changes, fold, made, budget` |  |
-| 6748 | `private javafx.scene.Node apply, discard` |  |
-| 6751 | `boolean foldOpen` | Whether the earlier changes' fold is open: the tray's own, kept with it from draw to draw (Kept hands the same pane back). |
-| 6943 | `private double lo, hi, first, last` |  |
-| 6944 | `private final Region track` |  |
-| 6946 | `private final javafx.beans.property.DoubleProperty at` | Where the dot is drawn, as a share of the track: the end's own, or on its way there (slideFrom()). |
+| 2406 | `private List<Step> steps` |  |
+| 2408 | `private int size` | The size of the figures and names, as waterfall() was told (the caption's unless a page asks for more). |
+| 2409 | `private double[] from` |  |
+| 2410 | `private double low, high` |  |
+| 2411 | `private final List<StepColumn> columns` |  |
+| 2412 | `private final javafx.scene.shape.Line zero` |  |
+| 2414 | `private final javafx.beans.property.DoubleProperty grown` | How far the bars have grown out of the zero line, 0 to 1 (animate()). |
+| 2416 | `private double[] layoutKey` | The figures the layout read at the last set(): the amounts and the words, to lay out again only when one moved. |
+| 2417 | `private String layoutText` |  |
+| 2424 | `final String shape` |  |
+| 2425 | `final List<Region> bars` |  |
+| 2426 | `final List<Tooltip> tips` |  |
+| 2427 | `final Label figure` |  |
+| 2428 | `final javafx.scene.Node mark` |  |
+| 2429 | `final javafx.scene.shape.Line link` |  |
+| 2759 | `private List<Part> parts` |  |
+| 2760 | `private double band, total` |  |
+| 2761 | `private final List<Region> blocks` |  |
+| 2762 | `private final List<VBox> names` |  |
+| 2763 | `private final List<HBox> keys` |  |
+| 2765 | `private String laidOut` | What each part drew at the last set(), its figures and words in one string: the layout reads exactly these. |
+| 3101 | `private double at` |  |
+| 3102 | `private final Region line` |  |
+| 3103 | `private final Label now` |  |
+| 3104 | `private boolean told` |  |
+| 3193 | `private double[] counts` |  |
+| 3194 | `private double peak` |  |
+| 3195 | `private int dangerFrom` |  |
+| 3196 | `private double height` |  |
+| 3197 | `private boolean told` |  |
+| 3198 | `private final List<Region> bars` |  |
+| 3199 | `private final javafx.scene.shape.Line divider` |  |
+| 3200 | `private final Label dividerName` |  |
+| 3506 | `private List<ScaleRow> rows` |  |
+| 3507 | `private List<Rule> rules` |  |
+| 3508 | `private double scale` |  |
+| 3509 | `private final List<Label> names` |  |
+| 3510 | `private final List<Label> empties` |  |
+| 3511 | `private final List<Label> overs` |  |
+| 3512 | `private final List<javafx.scene.Node> infos` |  |
+| 3513 | `private final List<Region> tracks` |  |
+| 3514 | `private final List<List<Region>> drawn` |  |
+| 3515 | `private final List<javafx.scene.shape.Line> lines` |  |
+| 3516 | `private final List<Label> ruleNames` |  |
+| 3518 | `private String shape` | What the parts were made for at the last set(): see shapeOf(). |
+| 3520 | `private String laidOut` | What the layout read at the last set(): see layoutKey(). |
+| 4451 | `double amount, pos, neg` | The figures it was last told: KeptCheck reads them to tell a bar told other figures from one told the same. |
+| 4452 | `private boolean told` |  |
+| 4453 | `private final Region track` |  |
+| 4783 | `private List<Column> cols` |  |
+| 4784 | `private double scale` |  |
+| 4785 | `private final List<List<Region>> drawn` |  |
+| 4786 | `private final List<Label> figures` |  |
+| 4788 | `private final List<javafx.scene.Node> tags` |  |
+| 4789 | `private final List<Region> hits` |  |
+| 4791 | `private final List<javafx.scene.shape.Shape[]> breaks` | A broken column's break (0.7.34): the gap, in the card's ground, and its two slashes; null for a whole column. |
+| 4793 | `private Object[] built` | The figures its parts were built from, by content: set() builds them again only when these move. |
+| 5370 | `private String svg, accent` |  |
+| 5371 | `private double tall` |  |
+| 5372 | `private final HBox row` |  |
+| 5373 | `private final Label main` |  |
+| 5375 | `private Label sub` | The line under the words, or null while the button has none (see show()). |
+| 5376 | `private final VBox words` |  |
+| 5377 | `private Press press` |  |
+| 5378 | `private Runnable go` |  |
+| 5692 | `private double at, band` |  |
+| 5693 | `private double[] edges` |  |
+| 5694 | `private List<Tick> ticks` |  |
+| 5695 | `private boolean muted` |  |
+| 5697 | `private String shape, laidOut` | What the parts were made for at the last set() (see shapeOf()), and what the layout read (see layoutKey()): null before the first. |
+| 5698 | `private final List<Region> bands` |  |
+| 5699 | `private final List<Label> names` |  |
+| 5700 | `private final Region mark` |  |
+| 5923 | `private List<Mirror> rows` |  |
+| 5924 | `private double scale, nameWidth, netWidth` |  |
+| 5925 | `private String leftColour, rightColour, leftHeadWords, rightHeadWords` |  |
+| 5926 | `private final List<javafx.scene.Node> icons` |  |
+| 5927 | `private final List<Label> names` |  |
+| 5929 | `private final List<Region> leftBars` |  |
+| 5931 | `private final Region axis` |  |
+| 5932 | `private Label leftHead, rightHead` |  |
+| 5933 | `private Region leftSwatch, rightSwatch` |  |
+| 5935 | `private String shape, laidOut` | What the parts were made for at the last set() (see shapeOf()), and what the layout read (see layoutKey()): null before the first. |
+| 5937 | `private final javafx.beans.property.DoubleProperty grown` | How far the bars have grown out of the axis, 0 to 1 (grow()). |
+| 6269 | `private List<Force> rows` |  |
+| 6270 | `private double scale` |  |
+| 6271 | `private String leftWordsText, rightWordsText` |  |
+| 6272 | `private final List<VBox> names` |  |
+| 6273 | `private final List<Label> nameLabels` |  |
+| 6275 | `private final List<Region> bars` |  |
+| 6276 | `private final Region axis` |  |
+| 6277 | `private Label leftWords, rightWords` |  |
+| 6279 | `private String shape, laidOut` | What the parts were made for at the last set() (see shapeOf()), and what the layout read (see layoutKey()): null before the first. |
+| 6766 | `private Region changes, fold, made, budget` |  |
+| 6767 | `private javafx.scene.Node apply, discard` |  |
+| 6770 | `boolean foldOpen` | Whether the earlier changes' fold is open: the tray's own, kept with it from draw to draw (Kept hands the same pane back). |
+| 6962 | `private double lo, hi, first, last` |  |
+| 6963 | `private final Region track` |  |
+| 6965 | `private final javafx.beans.property.DoubleProperty at` | Where the dot is drawn, as a share of the track: the end's own, or on its way there (slideFrom()). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 62 | 7173 | **type** `public final class Pieces` | The small pieces of text and layout every screen is made from: a sentence, an alert, a sub-heading, a grid and its cells, a chip strip, a vitals bar, a stacked bar, a limit cell - and, under the divider half way down,... |
+| 62 | 7192 | **type** `public final class Pieces` | The small pieces of text and layout every screen is made from: a sentence, an alert, a sub-heading, a grid and its cells, a chip strip, a vitals bar, a stacked bar, a limit cell - and, under the divider half way down,... |
 | 65 | 3 | `public static VBox limitCell(String label, String value, String note, String tone)` | One figure in the constraints bar: what it is, what it reads, what it means. |
 
 ### A FIGURE THAT GOES WHERE IT IS DECIDED. (lines 69-466)
@@ -409,450 +409,451 @@
 | 1818 | 5 | `public void stand()` _(in Pieces.SegmentBar)_ | The bar standing at its own figures (KP5): a growth still running from the last draw (animateFirst()) stopped and the first segment at its amount, for a draw that does not animate - a month that lands past the clock s... |
 | 1824 | 49 | `protected void layoutChildren()` _(in Pieces.SegmentBar)_ |  |
 
-### a loan as a card (lines 1875-2114)
+### a loan as a card (lines 1875-2133)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1892 | 8 | `public static String rateColour(DebtQuote quote, DebtManager market)` | A quoted rate's verdict colour, by how far up the market's own band it sits - the rule Build's old credit page coloured its rates by, here since 0.7.26 so a card can colour its offer. |
-| 1915 | 14 | `public static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone, String ending, String action,...` | A loan on offer, as a card (0.7.26): the land office's funding page sets two or three side by side, and Build's two since 0.7.40 (it stacked the same figures as a statement, INSUFFICIENT FUNDS, until then). |
-| 1936 | 5 | `public static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone, String ending, Press press, S...` | ...with the action button across its foot (0.7.34): the land office's offers, whose press borrows and then buys - "Buy 5 plots · D$9.8B", and the paper under it - and since 0.7.40 Build's, whose press borrows and then... |
-| 1946 | 5 | `public static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone, String ending, Press press, S...` | ...with `under` drawn beneath the card's name (UX16): Build's paper cards carry the term's dropdown there (termDropdown()), the card's own piece so that it is the card's nodes' to keep. |
-| 1952 | 4 | `static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone, String ending, javafx.scene.Node go,...` |  |
-| 1957 | 43 | `static VBox offerCard(String name, String info, DebtQuote quote, String rate, String tone, String ending, javafx.scene.Node go,...` |  |
-| 2006 | 32 | `public static VBox figuresCard(String name, String info, String rate, String tone, java.util.List<String[]> lines, String endin...` | A card in offerCard()'s look for a way to pay that is not a quote of paper (UX16: the overdraft): its name with its (i) when `info` is not null, the rate in `tone`, a line for each of `lines` ({what, figure, the figur... |
-| 2045 | 25 | `public static VBox termDropdown(String[] names, int picked, boolean open, Runnable toggle, java.util.function.IntConsumer pick)` | A term's quick dropdown on a paper card (UX16; Jerus, 2026-11-27: "a quick (change duration) dropdown"): a chip showing the term picked, `names[picked]`, with a "▾" (a "▴" while it is unfolded); pressing it calls `tog... |
-| 2080 | 16 | `public static VBox coverCash(VBox card, DebtQuote quote)` | A funding card's loan that came up short (CD2): the auction could not sell the paper that raises the cash this card is for at the highest yield the city takes. |
-| 2098 | 16 | `static HBox offerLine(String label, String value, String tone)` | One figure on an offer card: what it is at the left, wrapping, and the figure at the right. |
+| 1910 | 7 | `public static String askColour(DebtQuote quote, double askingNothing, String fallback)` | The offer card's credit line's colour (WGB1): what the SIZE of the ask costs, the stop over the same paper at the same term with nothing asked - bad past DebtQuote.ASK_DEAR_POINTS (the line says to ask for less), the ... |
+| 1934 | 14 | `public static VBox offerCard(String name, String info, DebtQuote quote, DebtQuote.Baseline baseline, String rate, String tone, ...` | A loan on offer, as a card (0.7.26): the land office's funding page sets two or three side by side, and Build's two since 0.7.40 (it stacked the same figures as a statement, INSUFFICIENT FUNDS, until then). |
+| 1955 | 5 | `public static VBox offerCard(String name, String info, DebtQuote quote, DebtQuote.Baseline baseline, String rate, String tone, ...` | ...with the action button across its foot (0.7.34): the land office's offers, whose press borrows and then buys - "Buy 5 plots · D$9.8B", and the paper under it - and since 0.7.40 Build's, whose press borrows and then... |
+| 1965 | 5 | `public static VBox offerCard(String name, String info, DebtQuote quote, DebtQuote.Baseline baseline, String rate, String tone, ...` | ...with `under` drawn beneath the card's name (UX16): Build's paper cards carry the term's dropdown there (termDropdown()), the card's own piece so that it is the card's nodes' to keep. |
+| 1971 | 4 | `static VBox offerCard(String name, String info, DebtQuote quote, DebtQuote.Baseline baseline, String rate, String tone, String ...` |  |
+| 1976 | 43 | `static VBox offerCard(String name, String info, DebtQuote quote, DebtQuote.Baseline baseline, String rate, String tone, String ...` |  |
+| 2025 | 32 | `public static VBox figuresCard(String name, String info, String rate, String tone, java.util.List<String[]> lines, String endin...` | A card in offerCard()'s look for a way to pay that is not a quote of paper (UX16: the overdraft): its name with its (i) when `info` is not null, the rate in `tone`, a line for each of `lines` ({what, figure, the figur... |
+| 2064 | 25 | `public static VBox termDropdown(String[] names, int picked, boolean open, Runnable toggle, java.util.function.IntConsumer pick)` | A term's quick dropdown on a paper card (UX16; Jerus, 2026-11-27: "a quick (change duration) dropdown"): a chip showing the term picked, `names[picked]`, with a "▾" (a "▴" while it is unfolded); pressing it calls `tog... |
+| 2099 | 16 | `public static VBox coverCash(VBox card, DebtQuote quote)` | A funding card's loan that came up short (CD2): the auction could not sell the paper that raises the cash this card is for at the highest yield the city takes. |
+| 2117 | 16 | `static HBox offerLine(String label, String value, String tone)` | One figure on an offer card: what it is at the left, wrapping, and the figure at the right. |
 
-### THE PIECES THE PEOPLE PAGE ADDED (0.7.27) (lines 2115-2243)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2132 | 3 | `public static HBox pageHead(String title, String areaColour, javafx.scene.Node...right)` | A page's head: its title, its area's swatch, and what sits at its right. |
-| 2142 | 4 | `public static HBox pageHead(String title, String areaColour, Runnable back, String sub, String info, javafx.scene.Node...right)` | ...with a sub-page after "›" - the title is then a way back, `back` - and an (i) holding `info` after them when it is not null: "People › Household money (i)". |
-| 2152 | 51 | `public static HBox pageHeadTo(String title, String areaColour, Runnable back, String sub, Runnable subBack, String info, javafx...` | ...with the sub-page's name a way back too when `subBack` is not null (KP2b: "Finances › The city's fund › Automotive", the fund's name a door to the fund): the hand and the click are given where the name is made, not... |
-| 2205 | 5 | `public static Label chip(String text, String colour)` | A chip: the words in a colour on a faint ground of it (Construction's, 0.7.22; here since 0.7.27). |
-| 2212 | 5 | `public static Label chip(String text, String colour, javafx.scene.Node graphic)` | ...with a graphic of the caller's own before the words (KP6): handed over where the chip is made, so a kept chip is not stripped of it and given it back. |
-| 2219 | 5 | `public static Label chip(String text, String colour, int size)` | ...in a size of its own (KP2b: a ratio's chip, a rule's), given where the chip is made and not added to its style after. |
-| 2226 | 3 | `private static void chipLook(Label l, String colour)` | A chip's look: the words in a colour on a faint ground of it. |
-| 2230 | 6 | `private static void chipLook(Label l, String colour, int size)` |  |
-| 2238 | 5 | `public static String tint(String hex, double alpha)` | A colour at an opacity, for a chip's ground. |
-
-### a ring as a card (lines 2244-2326)
+### THE PIECES THE PEOPLE PAGE ADDED (0.7.27) (lines 2134-2262)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2253 | 5 | `public static HBox ringCard(String figure, double arc, String tone, String title, String line, String foot, double ringSize, Ru...` | A ring as a card: the ring at the left with its figure in it, and beside it a title, a line and a foot - Build's measure card (0.7.24), on the Build card ground (RAISED, radius 8, a 1 px EDGE that turns ACCENT under t... |
-| 2266 | 60 | `public static HBox ringCard(String figure, double arc, String tone, String title, String info, String line, String foot, String...` | ...with an (i) after the title holding `info`, the foot in a colour of its own (Build's "N on site" in the building pink), the PICKED form - the pinned ground and a pink edge, Build's ring whose buildings are shown un... |
+| 2151 | 3 | `public static HBox pageHead(String title, String areaColour, javafx.scene.Node...right)` | A page's head: its title, its area's swatch, and what sits at its right. |
+| 2161 | 4 | `public static HBox pageHead(String title, String areaColour, Runnable back, String sub, String info, javafx.scene.Node...right)` | ...with a sub-page after "›" - the title is then a way back, `back` - and an (i) holding `info` after them when it is not null: "People › Household money (i)". |
+| 2171 | 51 | `public static HBox pageHeadTo(String title, String areaColour, Runnable back, String sub, Runnable subBack, String info, javafx...` | ...with the sub-page's name a way back too when `subBack` is not null (KP2b: "Finances › The city's fund › Automotive", the fund's name a door to the fund): the hand and the click are given where the name is made, not... |
+| 2224 | 5 | `public static Label chip(String text, String colour)` | A chip: the words in a colour on a faint ground of it (Construction's, 0.7.22; here since 0.7.27). |
+| 2231 | 5 | `public static Label chip(String text, String colour, javafx.scene.Node graphic)` | ...with a graphic of the caller's own before the words (KP6): handed over where the chip is made, so a kept chip is not stripped of it and given it back. |
+| 2238 | 5 | `public static Label chip(String text, String colour, int size)` | ...in a size of its own (KP2b: a ratio's chip, a rule's), given where the chip is made and not added to its style after. |
+| 2245 | 3 | `private static void chipLook(Label l, String colour)` | A chip's look: the words in a colour on a faint ground of it. |
+| 2249 | 6 | `private static void chipLook(Label l, String colour, int size)` |  |
+| 2257 | 5 | `public static String tint(String hex, double alpha)` | A colour at an opacity, for a chip's ground. |
 
-### a waterfall (lines 2327-2639)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2338 | 17 | **type** `public record Step(String name, double amount, String colour, boolean total, List<Slice> parts, String icon...` | One column of a waterfall: its name; its amount, which a plain step adds to the running total (negative takes away) and a TOTAL step sets - drawn from zero, the model's own figure, so a column the model sums is never ... |
-| 2341 | 3 | `public static Step of(String name, double amount, String colour)` _(in Pieces.Step)_ | A plain step. |
-| 2345 | 3 | `public static Step total(String name, double amount, String colour)` _(in Pieces.Step)_ | A total, drawn from zero to the figure given. |
-| 2348 | 1 | `public Step parts(List<Slice> p)` _(in Pieces.Step)_ |  |
-| 2349 | 1 | `public Step icon(String svg)` _(in Pieces.Step)_ |  |
-| 2350 | 1 | `public Step tip(String t)` _(in Pieces.Step)_ |  |
-| 2351 | 3 | `public Step go(java.util.function.Consumer<javafx.scene.Node> g)` _(in Pieces.Step)_ |  |
-| 2365 | 4 | `public static Waterfall waterfall(List<Step> steps, java.util.function.DoubleFunction<String> figure, double width, double height)` | A waterfall (0.7.27): the steps as columns, each bar standing where the running total was before it and reaching where it is after, a zero line across, a hairline from each bar to the next, the figure over each bar wr... |
-| 2371 | 8 | `public static Waterfall waterfall(List<Step> steps, java.util.function.DoubleFunction<String> figure, double width, double heig...` | ...with its figures and names at a size of the caller's (UX9: Household money's month is label size). |
-| 2386 | 253 | **type** `public static final class Waterfall extends javafx.scene.layout.Pane` | The bars waterfall() draws: a Pane that lays its columns out at whatever width it is given. |
-| 2404 | 52 | **type** `private static final class StepColumn` _(in Pieces.Waterfall)_ | One column: the bars it stands on (one, or a bar per part), the figure over them, its name, its icon and the hairline to the next column. |
-| 2412 | 18 | `StepColumn(String shape, int bars, String icon)` _(in Pieces.Waterfall.StepColumn)_ |  |
-| 2432 | 23 | `void fill(Step s, List<Slice> slices, java.util.function.DoubleFunction<String> written, int size)` _(in Pieces.Waterfall.StepColumn)_ | The step's bars, words and click set again. |
-| 2458 | 1 | `public List<Step> steps()` _(in Pieces.Waterfall)_ | The steps it draws now: what a page's probe reads to see which columns stand. |
-| 2461 | 5 | `Waterfall()` _(in Pieces.Waterfall)_ | Its zero line and its listener, made once in its life; the columns come with set(). |
-| 2468 | 4 | `private static List<Slice> slicesOf(Step s)` _(in Pieces.Waterfall)_ | The slices a step's bar is stacked from: its parts, or one slice of its own. |
-| 2477 | 76 | `void set(List<Step> steps, java.util.function.DoubleFunction<String> written, double width, double height)` _(in Pieces.Waterfall)_ | The steps drawn now, the written figures, the width (0 or less: what holds it) and the whole height. |
-| 2559 | 5 | `public void stand()` _(in Pieces.Waterfall)_ | The bars standing at this month's figures (KP4): a growth still running from the last draw stopped and the bars all the way out of the zero line, for a draw that does not animate - a month that lands past the clock sp... |
-| 2566 | 8 | `public void animate(double millis)` _(in Pieces.Waterfall)_ | The bars grow out of the zero line over `millis` - the People page's month landing. |
-| 2575 | 63 | `protected void layoutChildren()` _(in Pieces.Waterfall)_ |  |
-
-### a bullet bar (lines 2640-2668)
+### a ring as a card (lines 2263-2345)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2650 | 18 | `public static VBox bulletBar(double value, double target, String colour, double width, String label)` | A figure against the line it is read against (0.7.27): a bar of `value` in a colour with a tick at `target`, on a scale of the larger of the two, and `label` under it - the People page's living here against what the c... |
+| 2272 | 5 | `public static HBox ringCard(String figure, double arc, String tone, String title, String line, String foot, double ringSize, Ru...` | A ring as a card: the ring at the left with its figure in it, and beside it a title, a line and a foot - Build's measure card (0.7.24), on the Build card ground (RAISED, radius 8, a 1 px EDGE that turns ACCENT under t... |
+| 2285 | 60 | `public static HBox ringCard(String figure, double arc, String tone, String title, String info, String line, String foot, String...` | ...with an (i) after the title holding `info`, the foot in a colour of its own (Build's "N on site" in the building pink), the PICKED form - the pinned ground and a pink edge, Build's ring whose buildings are shown un... |
 
-### THE PIECES THE SERVICES SCREEN ADDED (0.7.28) (lines 2669-2691)
-
-### a cause bar (lines 2692-2925)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2701 | 9 | **type** `public record Part(String name, double amount, String colour, Runnable go, boolean hatched, String tip)` | One part of a cause bar: its name, its amount in the bar's units (one at zero or below draws nothing and is keyed as "none"), its colour, what a click on it opens (null: nothing), whether it is HATCHED - what is left ... |
-| 2703 | 3 | `public static Part of(String name, double amount, String colour)` _(in Pieces.Part)_ | A plain part. |
-| 2706 | 1 | `public Part go(Runnable g)` _(in Pieces.Part)_ |  |
-| 2707 | 1 | `public Part tip(String t)` _(in Pieces.Part)_ |  |
-| 2708 | 1 | `public Part leftOver()` _(in Pieces.Part)_ |  |
-| 2725 | 7 | `public static CauseBar causeBar(List<Part> parts, double width, double band, java.util.function.DoubleFunction<String> figure)` | A cause bar (0.7.28): the parts laid end to end on a scale of their sum, so the bar is the whole they make - a part wide enough named under itself with its figure, the narrower ones and the parts at nothing in a key u... |
-| 2739 | 186 | **type** `public static final class CauseBar extends javafx.scene.layout.Pane` | The bar causeBar() draws: a Pane that lays its parts, their names and its key out at whatever width it is given. |
-| 2750 | 1 | `CauseBar()` _(in Pieces.CauseBar)_ |  |
-| 2753 | 84 | `void set(List<Part> parts, double width, double band, java.util.function.DoubleFunction<String> figure)` _(in Pieces.CauseBar)_ | The parts drawn now, the width (0 or less: what holds it), the band and the figures' words. |
-| 2838 | 1 | `private static double finite(double v)` _(in Pieces.CauseBar)_ |  |
-| 2841 | 11 | `private double[] widths(double w)` _(in Pieces.CauseBar)_ | Each part's drawn width at a bar this wide, 0 for a part at nothing. |
-| 2854 | 1 | `private static boolean named(double drawn)` _(in Pieces.CauseBar)_ | Whether a part is named under the bar, at that width. |
-| 2856 | 1 | `public javafx.geometry.Orientation getContentBias()` _(in Pieces.CauseBar)_ |  |
-| 2858 | 1 | `protected double computeMinHeight(double width)` _(in Pieces.CauseBar)_ |  |
-| 2860 | 22 | `protected double computePrefHeight(double width)` _(in Pieces.CauseBar)_ |  |
-| 2883 | 41 | `protected void layoutChildren()` _(in Pieces.CauseBar)_ |  |
-
-### a supply bar (lines 2926-2953)
+### a waterfall (lines 2346-2658)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2938 | 15 | `public static SegmentBar supplyBar(double need, double built, double working, String colour, String needName, List<Tick> more, ...` | A supply bar (0.7.28): what is working, inside what is built, against what is needed - a segment bar of `working` in `colour` and the rest of `built` in a light step of it, on a scale of the larger of the need and wha... |
+| 2357 | 17 | **type** `public record Step(String name, double amount, String colour, boolean total, List<Slice> parts, String icon...` | One column of a waterfall: its name; its amount, which a plain step adds to the running total (negative takes away) and a TOTAL step sets - drawn from zero, the model's own figure, so a column the model sums is never ... |
+| 2360 | 3 | `public static Step of(String name, double amount, String colour)` _(in Pieces.Step)_ | A plain step. |
+| 2364 | 3 | `public static Step total(String name, double amount, String colour)` _(in Pieces.Step)_ | A total, drawn from zero to the figure given. |
+| 2367 | 1 | `public Step parts(List<Slice> p)` _(in Pieces.Step)_ |  |
+| 2368 | 1 | `public Step icon(String svg)` _(in Pieces.Step)_ |  |
+| 2369 | 1 | `public Step tip(String t)` _(in Pieces.Step)_ |  |
+| 2370 | 3 | `public Step go(java.util.function.Consumer<javafx.scene.Node> g)` _(in Pieces.Step)_ |  |
+| 2384 | 4 | `public static Waterfall waterfall(List<Step> steps, java.util.function.DoubleFunction<String> figure, double width, double height)` | A waterfall (0.7.27): the steps as columns, each bar standing where the running total was before it and reaching where it is after, a zero line across, a hairline from each bar to the next, the figure over each bar wr... |
+| 2390 | 8 | `public static Waterfall waterfall(List<Step> steps, java.util.function.DoubleFunction<String> figure, double width, double heig...` | ...with its figures and names at a size of the caller's (UX9: Household money's month is label size). |
+| 2405 | 253 | **type** `public static final class Waterfall extends javafx.scene.layout.Pane` | The bars waterfall() draws: a Pane that lays its columns out at whatever width it is given. |
+| 2423 | 52 | **type** `private static final class StepColumn` _(in Pieces.Waterfall)_ | One column: the bars it stands on (one, or a bar per part), the figure over them, its name, its icon and the hairline to the next column. |
+| 2431 | 18 | `StepColumn(String shape, int bars, String icon)` _(in Pieces.Waterfall.StepColumn)_ |  |
+| 2451 | 23 | `void fill(Step s, List<Slice> slices, java.util.function.DoubleFunction<String> written, int size)` _(in Pieces.Waterfall.StepColumn)_ | The step's bars, words and click set again. |
+| 2477 | 1 | `public List<Step> steps()` _(in Pieces.Waterfall)_ | The steps it draws now: what a page's probe reads to see which columns stand. |
+| 2480 | 5 | `Waterfall()` _(in Pieces.Waterfall)_ | Its zero line and its listener, made once in its life; the columns come with set(). |
+| 2487 | 4 | `private static List<Slice> slicesOf(Step s)` _(in Pieces.Waterfall)_ | The slices a step's bar is stacked from: its parts, or one slice of its own. |
+| 2496 | 76 | `void set(List<Step> steps, java.util.function.DoubleFunction<String> written, double width, double height)` _(in Pieces.Waterfall)_ | The steps drawn now, the written figures, the width (0 or less: what holds it) and the whole height. |
+| 2578 | 5 | `public void stand()` _(in Pieces.Waterfall)_ | The bars standing at this month's figures (KP4): a growth still running from the last draw stopped and the bars all the way out of the zero line, for a draw that does not animate - a month that lands past the clock sp... |
+| 2585 | 8 | `public void animate(double millis)` _(in Pieces.Waterfall)_ | The bars grow out of the zero line over `millis` - the People page's month landing. |
+| 2594 | 63 | `protected void layoutChildren()` _(in Pieces.Waterfall)_ |  |
 
-### a funnel (lines 2954-3026)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2957 | 1 | **type** `public record FunnelStep(String name, double amount, String figure, String tip)` | One step of a funnel: its name, its amount on the funnel's scale, its figure as written, and its tooltip (null: none). |
-| 2971 | 55 | `public static VBox funnel(List<FunnelStep> steps, double width, int binding, String colour)` | A funnel (0.7.28): the steps a figure narrows through, a row each - its name at the left, a bar on the scale of the largest step, its figure at the right - with the step at `binding` (-1: none) outlined and its name i... |
-
-### an effect scale (lines 3027-3144)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3040 | 35 | `public static HBox effectScale(String label, double now, double atNone, double atAll, boolean log, java.util.function.DoubleFun...` | An effect scale (0.7.28): what a coverage buys, as a line from what it is with nobody covered to what it is with everybody, today marked on it with its figure over the mark - `label` at the left in a column `labelWidt... |
-| 3081 | 63 | **type** `public static final class EffectScale extends javafx.scene.layout.Pane` | The line effectScale() draws: a Pane that lays its ends and today's mark out at whatever width it is given. |
-| 3089 | 14 | `EffectScale()` _(in Pieces.EffectScale)_ |  |
-| 3105 | 22 | `void set(double today, double atNone, double atAll, boolean log, java.util.function.DoubleFunction<String> figure, String colour)` _(in Pieces.EffectScale)_ | What the scale shows now: today's figure between the two ends, in a colour. |
-| 3128 | 15 | `protected void layoutChildren()` _(in Pieces.EffectScale)_ |  |
-
-### cohort bars (lines 3145-3274)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3158 | 9 | `public static CohortBars cohortBars(double[] counts, double width, double height, String colour, int dangerFrom, String danger,...` | Cohort bars (0.7.28): everybody part way through something, a bar each on the tallest bar's scale - the nearest end at the left, named `near` under it, the farthest at the right, `far` - each bar's figure and `slotNam... |
-| 3173 | 101 | **type** `public static final class CohortBars extends javafx.scene.layout.Pane` | The bars cohortBars() draws: a Pane that lays them out at whatever width it is given. |
-| 3185 | 8 | `CohortBars()` _(in Pieces.CohortBars)_ |  |
-| 3195 | 52 | `void set(double[] counts, double width, double height, String colour, int dangerFrom, String danger, String dangerName, String ...` _(in Pieces.CohortBars)_ | The bars drawn now; see cohortBars() for what each is. |
-| 3248 | 25 | `protected void layoutChildren()` _(in Pieces.CohortBars)_ |  |
-
-### a door, and a spark (lines 3275-3318)
+### a bullet bar (lines 2659-2687)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3284 | 18 | `public static Label door(String text, String colour, Runnable go)` | A door (0.7.28): a few words and a "›" in a colour, underlined under the pointer - Build's "why ›" in the people teal, "Set the fee ›"; the Services cards' "Build for it ›" was one until 0.7.34, when a door to Build o... |
-| 3309 | 9 | `public static Region sparkline(double[] series, List<Integer> months, String colour, double width, double height)` | A sparkline of a history series (0.7.28): the header tiles' own (UserInterface.Sparkline - the last ten years, a dot on the latest month, each January marked), at the caller's size: the Services KPI cells' 64 x 16. |
+| 2669 | 18 | `public static VBox bulletBar(double value, double target, String colour, double width, String label)` | A figure against the line it is read against (0.7.27): a bar of `value` in a colour with a tick at `target`, on a scale of the larger of the two, and `label` under it - the People page's living here against what the c... |
 
-### THE PIECES THE INFRASTRUCTURE SCREEN ADDED (0.7.29) (lines 3319-3388)
+### THE PIECES THE SERVICES SCREEN ADDED (0.7.28) (lines 2688-2710)
 
-| line | len | member | says |
-|---:|---:|---|---|
-| 3338 | 23 | `public static HBox heroCard(javafx.scene.Node left, double leftWidth, javafx.scene.Node right)` | A page's lead picture as a card (0.7.29): `left`, `leftWidth` wide, its words; `right`, taking the rest, the picture. |
-| 3370 | 18 | `public static VBox details(String key, String caption, java.util.Set<String> open, Runnable redraw, java.util.function.Supplier...` | A fold (0.7.29): "details ▸ caption", and what is inside when it is open - built only then, by `body`. |
-
-### rows on one scale (lines 3389-3911)
+### a cause bar (lines 2711-2944)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3398 | 9 | **type** `public record Run(double from, double amount, String colour, boolean hollow, String tip, Runnable go)` | One stretch of a row on a shared scale (0.7.29): where it starts and how long it is, in the scale's units; its colour; whether it is HOLLOW (outlined()) - outlined and faintly tinted, what is taken away or what is not... |
-| 3400 | 3 | `public static Run of(double from, double amount, String colour)` _(in Pieces.Run)_ | A filled stretch. |
-| 3403 | 1 | `public Run outlined()` _(in Pieces.Run)_ |  |
-| 3404 | 1 | `public Run tip(String t)` _(in Pieces.Run)_ |  |
-| 3405 | 1 | `public Run go(Runnable g)` _(in Pieces.Run)_ |  |
-| 3420 | 34 | **type** `public record ScaleRow(String name, String figure, List<Run> runs, List<Tick> marks, String empty, String i...` | One row of scaleRows() (0.7.29): its name at the left, which wraps and is never cut; its runs; its figure at the right; and - each may be null - marks across this row alone (a good's "by lorry"), the words a row at no... |
-| 3423 | 3 | `public static ScaleRow of(String name, String figure, List<Run> runs)` _(in Pieces.ScaleRow)_ |  |
-| 3426 | 3 | `public static ScaleRow caption(String name, String info)` _(in Pieces.ScaleRow)_ |  |
-| 3429 | 3 | `public ScaleRow marks(List<Tick> m)` _(in Pieces.ScaleRow)_ |  |
-| 3432 | 3 | `public ScaleRow empty(String words)` _(in Pieces.ScaleRow)_ |  |
-| 3435 | 3 | `public ScaleRow info(String i)` _(in Pieces.ScaleRow)_ |  |
-| 3438 | 3 | `public ScaleRow tag(String t, String colour)` _(in Pieces.ScaleRow)_ |  |
-| 3441 | 3 | `public ScaleRow icon(String svg)` _(in Pieces.ScaleRow)_ |  |
-| 3444 | 3 | `public ScaleRow tip(String t)` _(in Pieces.ScaleRow)_ |  |
-| 3447 | 3 | `public ScaleRow go(Runnable g)` _(in Pieces.ScaleRow)_ |  |
-| 3450 | 3 | `public ScaleRow strong()` _(in Pieces.ScaleRow)_ |  |
-| 3456 | 1 | **type** `public record Rule(double at, String colour, boolean dashed, String name, String tip, Runnable go)` | A rule through every row of scaleRows() (0.7.29): where, in the scale's units; its colour; dashed or solid; its name over the rows, its tooltip, and what a click on the name does (each may be null). |
-| 3469 | 7 | `public static ScaleRows scaleRows(List<ScaleRow> rows, double scale, List<Rule> rules, double nameWidth, double figureWidth, do...` | Rows on one scale (0.7.29): each row's name in a column `nameWidth` wide, its bar - a track `band` tall with its runs laid on it where they start, on a scale of `scale` - and its figure in a column `figureWidth` wide;... |
-| 3484 | 427 | **type** `public static final class ScaleRows extends javafx.scene.layout.Pane` | The stack scaleRows() draws: a Pane that lays its rows, their runs and its rules out at whatever width it is given. |
-| 3503 | 1 | `ScaleRows()` _(in Pieces.ScaleRows)_ |  |
-| 3506 | 23 | `void set(List<ScaleRow> rows, double scale, List<Rule> rules, double nameWidth, double figureWidth, double band)` _(in Pieces.ScaleRows)_ | The rows and rules drawn now; see scaleRows() for what each is. |
-| 3538 | 12 | `private String shapeOf()` _(in Pieces.ScaleRows)_ | What the parts depend on: per row, whether it is a caption, has an (i), its icon, how many runs and marks, and which of its four texts say anything; and how many rules, and which are named. |
-| 3552 | 3 | `private static char says(String words)` _(in Pieces.ScaleRows)_ | 't' for words, '-' for none: what a part's label needs to be told apart by. |
-| 3557 | 12 | `private String layoutKey()` _(in Pieces.ScaleRows)_ | Every figure and word the layout reads, in one string: laid out again only when it differs. |
-| 3571 | 73 | `private void build()` _(in Pieces.ScaleRows)_ | The parts made afresh, in the order a row's and a rule's are drawn (later ones over earlier). |
-| 3649 | 82 | `private void fill()` _(in Pieces.ScaleRows)_ | What the parts say and do now: their words, styles, tooltips and clicks, each set and never added to, and on both sides of every condition (a kept row may have had a tooltip or a click last month). |
-| 3742 | 37 | `private double[][] ruleNameAt(double w)` _(in Pieces.ScaleRows)_ | Where each rule's name goes at a width, as {left, line} per rule, and how many lines of names that takes (the last entry's line + 1, 0 with none named). |
-| 3781 | 3 | `private double ruleRoom(double w)` _(in Pieces.ScaleRows)_ | The room the rules' names take over the rows, at a width. |
-| 3786 | 7 | `private double nameRoom(int i, double w)` _(in Pieces.ScaleRows)_ | The room a row's name has, after its icon and its (i). |
-| 3795 | 5 | `private double rowHeight(int i, double w)` _(in Pieces.ScaleRows)_ | A row's height: its name's lines, and never less than ROW (a caption a little less). |
-| 3802 | 1 | `public javafx.geometry.Orientation getContentBias()` _(in Pieces.ScaleRows)_ | Its height follows its width - the rules' names take a second line when two would touch - so a parent asks at the width it will give. |
-| 3804 | 6 | `protected double computePrefHeight(double width)` _(in Pieces.ScaleRows)_ |  |
-| 3811 | 1 | `protected double computeMinHeight(double width)` _(in Pieces.ScaleRows)_ |  |
-| 3813 | 97 | `protected void layoutChildren()` _(in Pieces.ScaleRows)_ |  |
+| 2720 | 9 | **type** `public record Part(String name, double amount, String colour, Runnable go, boolean hatched, String tip)` | One part of a cause bar: its name, its amount in the bar's units (one at zero or below draws nothing and is keyed as "none"), its colour, what a click on it opens (null: nothing), whether it is HATCHED - what is left ... |
+| 2722 | 3 | `public static Part of(String name, double amount, String colour)` _(in Pieces.Part)_ | A plain part. |
+| 2725 | 1 | `public Part go(Runnable g)` _(in Pieces.Part)_ |  |
+| 2726 | 1 | `public Part tip(String t)` _(in Pieces.Part)_ |  |
+| 2727 | 1 | `public Part leftOver()` _(in Pieces.Part)_ |  |
+| 2744 | 7 | `public static CauseBar causeBar(List<Part> parts, double width, double band, java.util.function.DoubleFunction<String> figure)` | A cause bar (0.7.28): the parts laid end to end on a scale of their sum, so the bar is the whole they make - a part wide enough named under itself with its figure, the narrower ones and the parts at nothing in a key u... |
+| 2758 | 186 | **type** `public static final class CauseBar extends javafx.scene.layout.Pane` | The bar causeBar() draws: a Pane that lays its parts, their names and its key out at whatever width it is given. |
+| 2769 | 1 | `CauseBar()` _(in Pieces.CauseBar)_ |  |
+| 2772 | 84 | `void set(List<Part> parts, double width, double band, java.util.function.DoubleFunction<String> figure)` _(in Pieces.CauseBar)_ | The parts drawn now, the width (0 or less: what holds it), the band and the figures' words. |
+| 2857 | 1 | `private static double finite(double v)` _(in Pieces.CauseBar)_ |  |
+| 2860 | 11 | `private double[] widths(double w)` _(in Pieces.CauseBar)_ | Each part's drawn width at a bar this wide, 0 for a part at nothing. |
+| 2873 | 1 | `private static boolean named(double drawn)` _(in Pieces.CauseBar)_ | Whether a part is named under the bar, at that width. |
+| 2875 | 1 | `public javafx.geometry.Orientation getContentBias()` _(in Pieces.CauseBar)_ |  |
+| 2877 | 1 | `protected double computeMinHeight(double width)` _(in Pieces.CauseBar)_ |  |
+| 2879 | 22 | `protected double computePrefHeight(double width)` _(in Pieces.CauseBar)_ |  |
+| 2902 | 41 | `protected void layoutChildren()` _(in Pieces.CauseBar)_ |  |
 
-### THE PIECES THE SECTORS SCREEN ADDED (0.7.30) (lines 3912-4084)
+### a supply bar (lines 2945-2972)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3932 | 19 | `public static HBox pips(int n, int of, String colour, double size)` | Pips: `of` dots in a row, the first `n` filled in `colour` and the rest an outline - "4 of 6". |
-| 3965 | 113 | `public static javafx.scene.layout.GridPane factGrid(List<ham.citybuildersim.Sector.Line> lines, int columns, java.util.function...` | A fact grid: a sector's lines as figures. |
-| 4080 | 4 | `static String firstWords(String text)` | A note's first sentence, for a note shown on its own line with the whole of it behind the (i). |
+| 2957 | 15 | `public static SegmentBar supplyBar(double need, double built, double working, String colour, String needName, List<Tick> more, ...` | A supply bar (0.7.28): what is working, inside what is built, against what is needed - a segment bar of `working` in `colour` and the rest of `built` in a light step of it, on a scale of the larger of the need and wha... |
 
-### THE PIECES THE GOVERNMENT SCREEN ADDED (0.7.31) (lines 4085-4285)
+### a funnel (lines 2973-3045)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4117 | 20 | `public static List<Slice> topSlices(List<String> names, List<Double> amounts, String[] ramp)` | Slices, biggest first, with everything past the ramp's last folded into one grey "Everything else" (RAMP_REST). |
-| 4154 | 61 | `public static javafx.scene.layout.StackPane splitRing(List<Slice> slices, String top, String figure, String tone, double size, ...` | A ring split into its slices, with a caption and a figure in the hole - the Government's two (GovernmentScreen's own donut until 0.7.31). |
-| 4230 | 55 | `public static VBox ringKey(List<Slice> slices, double width, Consumer<Slice> pick)` | The key beside a split ring: a row a slice - its swatch, its name (wrapping, never cut), its share of the arcs drawn and its money - each a click that hands its slice to `pick` (null: none). |
+| 2976 | 1 | **type** `public record FunnelStep(String name, double amount, String figure, String tip)` | One step of a funnel: its name, its amount on the funnel's scale, its figure as written, and its tooltip (null: none). |
+| 2990 | 55 | `public static VBox funnel(List<FunnelStep> steps, double width, int binding, String colour)` | A funnel (0.7.28): the steps a figure narrows through, a row each - its name at the left, a bar on the scale of the largest step, its figure at the right - with the step at `binding` (-1: none) outlined and its name i... |
 
-### ranked bars (lines 4286-4481)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4298 | 3 | **type** `public record RankRow(String key, String icon, String name, double amount, String colour, List<String> figu...` | One line of rankBars() (0.7.31): `key`, the name its open state is kept under; its icon (null: none) and its name, which wraps and is never cut; its amount, which the bar draws - leftward from the axis when it is belo... |
-| 4320 | 19 | `public static VBox rankBars(List<RankRow> rows, double scale, double[] columns, double doorWidth, java.util.Set<String> open, R...` | Ranked bars (0.7.31): a row a line - its icon in a square tinted in its colour, its name and, when it opens, "▸ who"; its bar on one scale for every row, `scale` of the bar's units across (widened to the largest line ... |
-| 4341 | 87 | `private static List<javafx.scene.Node> rankRow(RankRow r, double pos, double neg, double[] columns, double doorWidth, java.util...` | One line of rankBars(): its row, and under it what it opens into while it is open. |
-| 4430 | 51 | **type** `static final class RankBar extends javafx.scene.layout.Pane` | The bar rankBars() draws for one row: a Pane that lays its track, its fill and its axis out at whatever width it is given. |
-| 4437 | 4 | `RankBar(double amount, double pos, double neg, String colour)` _(in Pieces.RankBar)_ | A bar told its figures, as rankBars() makes it. |
-| 4443 | 6 | `RankBar()` _(in Pieces.RankBar)_ | A bar's track, fill and axis, made once in its life; the figures come with set() (KP5: BankScreen's equity parts keep one). |
-| 4451 | 16 | `void set(double amount, double pos, double neg, String colour)` _(in Pieces.RankBar)_ | What the bar draws now; laid out again only where a figure the layout reads moved. |
-| 4468 | 12 | `protected void layoutChildren()` _(in Pieces.RankBar)_ |  |
-
-### a bridge (lines 4482-4699)
+### an effect scale (lines 3046-3163)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4489 | 2 | **type** `public record Anchor(String caption, String icon, String figure, String line, List<javafx.scene.Node> chips...` | One figure a bridge walks from or to (0.7.31): its caption and its icon, the figure in large type, one line under it, any chips, and what a click on it does (null: nothing). |
-| 4499 | 8 | **type** `public record BridgeStep(String label, double amount, String icon, String tip, Runnable go, boolean atNothing)` | One step between two anchors (0.7.31): its words, its amount as it moves the figure (+ adds, - takes away), its icon (null: none), its tooltip (null: none), what a click on it opens (null: nothing), and whether it is ... |
-| 4500 | 3 | `public static BridgeStep of(String label, double amount, String icon)` _(in Pieces.BridgeStep)_ |  |
-| 4503 | 1 | `public BridgeStep tip(String t)` _(in Pieces.BridgeStep)_ |  |
-| 4504 | 1 | `public BridgeStep go(Runnable g)` _(in Pieces.BridgeStep)_ |  |
-| 4505 | 1 | `public BridgeStep always()` _(in Pieces.BridgeStep)_ |  |
-| 4526 | 29 | `public static HBox bridge(List<Anchor> anchors, List<List<BridgeStep>> steps, java.util.function.DoubleFunction<String> figure,...` | A bridge (0.7.31): the anchors as tiles with a column of steps between each pair and a muted "›" between each - steps.get(i) between anchor i and anchor i + 1. |
-| 4557 | 6 | `static Label bridgeChevron()` | The muted "›" between a tile and a column. |
-| 4565 | 37 | `static VBox bridgeTile(Anchor a)` | One anchor as a tile: caption and icon, the figure, its line, its chips. |
-| 4604 | 46 | `static VBox bridgeColumn(List<BridgeStep> col, double scale, java.util.function.DoubleFunction<String> figure, String in, Strin...` | One column of a bridge's steps. |
-| 4652 | 47 | `static HBox bridgeRow(BridgeStep s, double scale, java.util.function.DoubleFunction<String> figure, String in, String out)` | One step: sign, icon, words, bar, figure. |
+| 3059 | 35 | `public static HBox effectScale(String label, double now, double atNone, double atAll, boolean log, java.util.function.DoubleFun...` | An effect scale (0.7.28): what a coverage buys, as a line from what it is with nobody covered to what it is with everybody, today marked on it with its figure over the mark - `label` at the left in a column `labelWidt... |
+| 3100 | 63 | **type** `public static final class EffectScale extends javafx.scene.layout.Pane` | The line effectScale() draws: a Pane that lays its ends and today's mark out at whatever width it is given. |
+| 3108 | 14 | `EffectScale()` _(in Pieces.EffectScale)_ |  |
+| 3124 | 22 | `void set(double today, double atNone, double atAll, boolean log, java.util.function.DoubleFunction<String> figure, String colour)` _(in Pieces.EffectScale)_ | What the scale shows now: today's figure between the two ends, in a colour. |
+| 3147 | 15 | `protected void layoutChildren()` _(in Pieces.EffectScale)_ |  |
 
-### THE PIECES THE FINANCES SCREEN ADDED (0.7.32) (lines 4700-5032)
+### cohort bars (lines 3164-3293)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4729 | 9 | **type** `public record Column(String label, String sub, String figure, List<Segment> parts, boolean ghost, String ta...` | One column of columns() (0.7.32): its label and a second line under it (either may be null); its figure, written over its top (null: none - the caller says only what is worth saying); its segments, stacked from the fo... |
-| 4733 | 4 | `public Column(String label, String sub, String figure, List<Segment> parts, boolean ghost, String tag, String tagColour, String...` _(in Pieces.Column)_ | ...whole, as every column was until 0.7.34. |
-| 4750 | 6 | `public static Columns columns(List<Column> cols, double scale, double width, double height)` | Columns (0.7.32): each column's segments stacked from the foot on one scale - `scale` of its units to the plot's height, the largest column's total when it is 0 or less - the columns side by side across `width` (0 or ... |
-| 4761 | 224 | **type** `public static final class Columns extends javafx.scene.layout.Pane` | The chart columns() draws: a Pane that lays its columns out at whatever width it is given. |
-| 4777 | 1 | `Columns()` _(in Pieces.Columns)_ | A chart to be told its columns: nothing in it until set(). |
-| 4784 | 15 | `void set(List<Column> cols, double scale, double width, double height)` _(in Pieces.Columns)_ | What the chart draws now: `cols` stacked on `scale` (0 or less: the largest column's total) across `width` (0 or less: what holds it), `height` tall. |
-| 4801 | 15 | `private static Object[] key(List<Column> cols, double scale)` _(in Pieces.Columns)_ | The columns as the figures they are, nested arrays that compare by content: everything a part is built from, and whether a click is there. |
-| 4818 | 103 | `private void build(List<Column> cols, double scale)` _(in Pieces.Columns)_ | The parts of every column, made new. |
-| 4922 | 62 | `protected void layoutChildren()` _(in Pieces.Columns)_ |  |
-| 4993 | 39 | `public static VBox setting(String title, String info, String[] names, String current, String[] lines, String[] tips, Consumer<S...` | A setting (0.7.32): its title in capitals with an (i) holding `info` (either may be null), its choices as chips with `tips` as their tooltips (null: none), and under them the chosen one's line from `lines` - what the ... |
+| 3177 | 9 | `public static CohortBars cohortBars(double[] counts, double width, double height, String colour, int dangerFrom, String danger,...` | Cohort bars (0.7.28): everybody part way through something, a bar each on the tallest bar's scale - the nearest end at the left, named `near` under it, the farthest at the right, `far` - each bar's figure and `slotNam... |
+| 3192 | 101 | **type** `public static final class CohortBars extends javafx.scene.layout.Pane` | The bars cohortBars() draws: a Pane that lays them out at whatever width it is given. |
+| 3204 | 8 | `CohortBars()` _(in Pieces.CohortBars)_ |  |
+| 3214 | 52 | `void set(double[] counts, double width, double height, String colour, int dangerFrom, String danger, String dangerName, String ...` _(in Pieces.CohortBars)_ | The bars drawn now; see cohortBars() for what each is. |
+| 3267 | 25 | `protected void layoutChildren()` _(in Pieces.CohortBars)_ |  |
 
-### THE PIECES THE BANK SCREEN ADDED (0.7.33) (lines 5033-5081)
+### a door, and a spark (lines 3294-3337)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5063 | 18 | `public static SegmentBar bandBar(double value, double min, double target, double top, String tone, double width, double band, b...` | A ratio in its band (0.7.33): a bar of `value` in `tone` on a scale of BAND_SCALE times the top, pinned at the end past it, with ticks at the minimum and the top in the muted grey and at the target in the heading ink ... |
+| 3303 | 18 | `public static Label door(String text, String colour, Runnable go)` | A door (0.7.28): a few words and a "›" in a colour, underlined under the pointer - Build's "why ›" in the people teal, "Set the fee ›"; the Services cards' "Build for it ›" was one until 0.7.34, when a door to Build o... |
+| 3328 | 9 | `public static Region sparkline(double[] series, List<Integer> months, String colour, double width, double height)` | A sparkline of a history series (0.7.28): the header tiles' own (UserInterface.Sparkline - the last ten years, a dot on the latest month, each January marked), at the caller's size: the Services KPI cells' 64 x 16. |
 
-### a ladder of rates (lines 5082-5220)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5096 | 18 | **type** `public record Rung(String svg, String colour, String name, String nameTone, List<Segment> parts, List<Tick>...` | One rung of rateLadder() (0.7.33): its icon and the icon's colour (null: none); its name, which wraps and is never cut, and the name's ink (null: the body's; a rung that is shut out reads red); its rate's parts as seg... |
-| 5099 | 3 | `public static Rung of(String svg, String colour, String name, List<Segment> parts, double rate, String step)` _(in Pieces.Rung)_ |  |
-| 5102 | 4 | `public static Rung caption(String heading)` _(in Pieces.Rung)_ |  |
-| 5106 | 1 | `public Rung ticks(List<Tick> t)` _(in Pieces.Rung)_ |  |
-| 5107 | 1 | `public Rung info(String i)` _(in Pieces.Rung)_ |  |
-| 5108 | 1 | `public Rung go(Runnable g)` _(in Pieces.Rung)_ |  |
-| 5109 | 1 | `public Rung tone(String c)` _(in Pieces.Rung)_ |  |
-| 5110 | 1 | `public Rung tag(String t, String c)` _(in Pieces.Rung)_ |  |
-| 5112 | 1 | `public Rung under()` _(in Pieces.Rung)_ | ...set under the rung before it. |
-| 5128 | 17 | `public static VBox rateLadder(List<Rung> rungs, double scale, double nameWidth, double rateWidth, double stepWidth)` | A ladder of rates drawn in their parts (0.7.33): a row a rung - its icon, its name (in the accent with "›" when it is a door: a click opens where the rate is decided; in its own tone when it has one, a door or not), i... |
-| 5147 | 6 | `private static Label captionRung(Rung r)` | A caption rung: a sub-heading across the rows. |
-| 5155 | 65 | `private static HBox rungRow(Rung r, double scale, double nameWidth, double rateWidth, double stepWidth)` | One rung's row: its icon, its name (and tag), its bar, its rate, its step and its (i). |
-
-### two bars on one scale (lines 5221-5256)
+### THE PIECES THE INFRASTRUCTURE SCREEN ADDED (0.7.29) (lines 3338-3407)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5230 | 26 | `public static VBox balanceBars(String topWords, List<Segment> top, List<Tick> topTicks, String underWords, List<Segment> under,...` | Two bars on one scale (0.7.33): `top` and `under`, each a segment bar on `scale` with its own ticks, and each with its words in a column `labelWidth` wide at its left, which wrap and are never cut - the Bank's balance... |
+| 3357 | 23 | `public static HBox heroCard(javafx.scene.Node left, double leftWidth, javafx.scene.Node right)` | A page's lead picture as a card (0.7.29): `left`, `leftWidth` wide, its words; `right`, taking the rest, the picture. |
+| 3389 | 18 | `public static VBox details(String key, String caption, java.util.Set<String> open, Runnable redraw, java.util.function.Supplier...` | A fold (0.7.29): "details ▸ caption", and what is inside when it is open - built only then, by `body`. |
 
-### a status banner (lines 5257-5283)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5266 | 17 | `public static HBox statusBanner(String word, String tone, String sentence, String svg)` | A status banner (0.7.33): a state's icon in a square tinted in its colour, its word as a chip, and the model's own sentence for it, whole and wrapping - on the raised ground with a 3 px edge at the left in the same co... |
-
-### THE BUTTON THAT ASKS TO BE PRESSED (0.7.34) (lines 5284-5552)
+### rows on one scale (lines 3408-3930)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5319 | 1 | **type** `public enum Look` | How an action button looks: GO filled, ready; CHOOSE outlined, nothing chosen yet; CREDIT outlined, it goes ahead on a loan; HELD neutral, it cannot go ahead as it stands. |
-| 5322 | 4 | **type** `public record Press(Look look, String main, String sub)` | What an action button says: its look, its words, and a smaller line under them (null: none). |
-| 5324 | 1 | `public String words()` _(in Pieces.Press)_ | Both lines as one, for a probe and the reader's accessible text. |
-| 5337 | 6 | `public static ActionButton actionButton(String svg, String accent, double tall, Press press, Runnable go)` | An action button: a Press in its look, and what a press does. |
-| 5350 | 143 | **type** `public static final class ActionButton extends javafx.scene.layout.StackPane` | The action button (0.7.34): a region the height of `tall` or what its words need, as wide as its parent gives it, its words wrapping inside it; show() changes what it says in place - a card's stepper reprices it witho... |
-| 5361 | 28 | `ActionButton(String svg, String accent, double tall, Press press, Runnable go)` _(in Pieces.ActionButton)_ |  |
-| 5395 | 11 | `void retell(String svg, String accent, double tall, Press press, Runnable go)` _(in Pieces.ActionButton)_ | A kept button (KP1) handed back for another draw: told what it is for and what a press does, and said again. |
-| 5408 | 24 | `public ActionButton show(Press p)` _(in Pieces.ActionButton)_ | Says a new Press, restyled in place. |
-| 5434 | 1 | `public Press press()` _(in Pieces.ActionButton)_ | What it says now. |
-| 5437 | 1 | `public void onPress(Runnable go)` _(in Pieces.ActionButton)_ | What a press does from now on. |
-| 5442 | 38 | `private void dress()` _(in Pieces.ActionButton)_ |  |
-| 5481 | 3 | `protected double computeMinHeight(double width)` _(in Pieces.ActionButton)_ |  |
-| 5485 | 3 | `protected double computePrefHeight(double width)` _(in Pieces.ActionButton)_ |  |
-| 5489 | 3 | `protected double computeMaxHeight(double width)` _(in Pieces.ActionButton)_ |  |
-| 5495 | 5 | `static String mix(String a, String b, double t)` | Two colours mixed, `t` of the way from `a` to `b`, as "#rrggbb". |
-| 5509 | 32 | `public static HBox doorPill(String text, String svg, String accent, Runnable go)` | A door as a pill (0.7.34): a way to Build or the land office - "Build for it", "Build · Roads & transit", "Land office" - outlined in the area's colour, its icon, its words whole and an arrow; tinted a little deeper u... |
-| 5546 | 6 | `private static void dressDoor(HBox pill)` | A door pill's style: its accent, tinted a little deeper under the pointer and deeper again pressed. |
+| 3417 | 9 | **type** `public record Run(double from, double amount, String colour, boolean hollow, String tip, Runnable go)` | One stretch of a row on a shared scale (0.7.29): where it starts and how long it is, in the scale's units; its colour; whether it is HOLLOW (outlined()) - outlined and faintly tinted, what is taken away or what is not... |
+| 3419 | 3 | `public static Run of(double from, double amount, String colour)` _(in Pieces.Run)_ | A filled stretch. |
+| 3422 | 1 | `public Run outlined()` _(in Pieces.Run)_ |  |
+| 3423 | 1 | `public Run tip(String t)` _(in Pieces.Run)_ |  |
+| 3424 | 1 | `public Run go(Runnable g)` _(in Pieces.Run)_ |  |
+| 3439 | 34 | **type** `public record ScaleRow(String name, String figure, List<Run> runs, List<Tick> marks, String empty, String i...` | One row of scaleRows() (0.7.29): its name at the left, which wraps and is never cut; its runs; its figure at the right; and - each may be null - marks across this row alone (a good's "by lorry"), the words a row at no... |
+| 3442 | 3 | `public static ScaleRow of(String name, String figure, List<Run> runs)` _(in Pieces.ScaleRow)_ |  |
+| 3445 | 3 | `public static ScaleRow caption(String name, String info)` _(in Pieces.ScaleRow)_ |  |
+| 3448 | 3 | `public ScaleRow marks(List<Tick> m)` _(in Pieces.ScaleRow)_ |  |
+| 3451 | 3 | `public ScaleRow empty(String words)` _(in Pieces.ScaleRow)_ |  |
+| 3454 | 3 | `public ScaleRow info(String i)` _(in Pieces.ScaleRow)_ |  |
+| 3457 | 3 | `public ScaleRow tag(String t, String colour)` _(in Pieces.ScaleRow)_ |  |
+| 3460 | 3 | `public ScaleRow icon(String svg)` _(in Pieces.ScaleRow)_ |  |
+| 3463 | 3 | `public ScaleRow tip(String t)` _(in Pieces.ScaleRow)_ |  |
+| 3466 | 3 | `public ScaleRow go(Runnable g)` _(in Pieces.ScaleRow)_ |  |
+| 3469 | 3 | `public ScaleRow strong()` _(in Pieces.ScaleRow)_ |  |
+| 3475 | 1 | **type** `public record Rule(double at, String colour, boolean dashed, String name, String tip, Runnable go)` | A rule through every row of scaleRows() (0.7.29): where, in the scale's units; its colour; dashed or solid; its name over the rows, its tooltip, and what a click on the name does (each may be null). |
+| 3488 | 7 | `public static ScaleRows scaleRows(List<ScaleRow> rows, double scale, List<Rule> rules, double nameWidth, double figureWidth, do...` | Rows on one scale (0.7.29): each row's name in a column `nameWidth` wide, its bar - a track `band` tall with its runs laid on it where they start, on a scale of `scale` - and its figure in a column `figureWidth` wide;... |
+| 3503 | 427 | **type** `public static final class ScaleRows extends javafx.scene.layout.Pane` | The stack scaleRows() draws: a Pane that lays its rows, their runs and its rules out at whatever width it is given. |
+| 3522 | 1 | `ScaleRows()` _(in Pieces.ScaleRows)_ |  |
+| 3525 | 23 | `void set(List<ScaleRow> rows, double scale, List<Rule> rules, double nameWidth, double figureWidth, double band)` _(in Pieces.ScaleRows)_ | The rows and rules drawn now; see scaleRows() for what each is. |
+| 3557 | 12 | `private String shapeOf()` _(in Pieces.ScaleRows)_ | What the parts depend on: per row, whether it is a caption, has an (i), its icon, how many runs and marks, and which of its four texts say anything; and how many rules, and which are named. |
+| 3571 | 3 | `private static char says(String words)` _(in Pieces.ScaleRows)_ | 't' for words, '-' for none: what a part's label needs to be told apart by. |
+| 3576 | 12 | `private String layoutKey()` _(in Pieces.ScaleRows)_ | Every figure and word the layout reads, in one string: laid out again only when it differs. |
+| 3590 | 73 | `private void build()` _(in Pieces.ScaleRows)_ | The parts made afresh, in the order a row's and a rule's are drawn (later ones over earlier). |
+| 3668 | 82 | `private void fill()` _(in Pieces.ScaleRows)_ | What the parts say and do now: their words, styles, tooltips and clicks, each set and never added to, and on both sides of every condition (a kept row may have had a tooltip or a click last month). |
+| 3761 | 37 | `private double[][] ruleNameAt(double w)` _(in Pieces.ScaleRows)_ | Where each rule's name goes at a width, as {left, line} per rule, and how many lines of names that takes (the last entry's line + 1, 0 with none named). |
+| 3800 | 3 | `private double ruleRoom(double w)` _(in Pieces.ScaleRows)_ | The room the rules' names take over the rows, at a width. |
+| 3805 | 7 | `private double nameRoom(int i, double w)` _(in Pieces.ScaleRows)_ | The room a row's name has, after its icon and its (i). |
+| 3814 | 5 | `private double rowHeight(int i, double w)` _(in Pieces.ScaleRows)_ | A row's height: its name's lines, and never less than ROW (a caption a little less). |
+| 3821 | 1 | `public javafx.geometry.Orientation getContentBias()` _(in Pieces.ScaleRows)_ | Its height follows its width - the rules' names take a second line when two would touch - so a parent asks at the width it will give. |
+| 3823 | 6 | `protected double computePrefHeight(double width)` _(in Pieces.ScaleRows)_ |  |
+| 3830 | 1 | `protected double computeMinHeight(double width)` _(in Pieces.ScaleRows)_ |  |
+| 3832 | 97 | `protected void layoutChildren()` _(in Pieces.ScaleRows)_ |  |
 
-### THE PIECES THE TRADE SCREEN ADDED (0.7.35) (lines 5553-5647)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5586 | 61 | `public static VBox bandMeter(String label, String reading, double at, double[] edges, String[] tones, String note, boolean muted)` | A meter with named bands and the city's mark on it (TradeScreen's THE THREE QUIET GAUGES until 0.7.35, moved unchanged; the gauge cards draw the same bands with bandTrack()). |
-
-### a band track (lines 5648-5807)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5658 | 7 | `public static BandTrack bandTrack(double at, double[] edges, String[] tones, List<Tick> ticks, double width, double band, boole...` | A meter's bands at any width (0.7.35): the bands laid end to end in their tones, faint, each `edges[i]` the right-hand end of band i in a 0-to-1 space; the city's mark at `at` (0 to 1), standing proud of the band, or ... |
-| 5672 | 135 | **type** `public static final class BandTrack extends javafx.scene.layout.Pane` | The track bandTrack() draws: a Pane that lays its bands, ticks and mark out at whatever width it is given. |
-| 5684 | 3 | `BandTrack()` _(in Pieces.BandTrack)_ | The mark, made once in its life; the bands and ticks come with set(). |
-| 5689 | 38 | `void set(double at, double[] edges, String[] tones, List<Tick> ticks, double width, double band, boolean muted)` _(in Pieces.BandTrack)_ | What the track draws now; see bandTrack() for what each is. |
-| 5733 | 5 | `private String shapeOf()` _(in Pieces.BandTrack)_ | What the parts depend on: how many bands, how many ticks and which of them are named. |
-| 5740 | 7 | `private String layoutKey()` _(in Pieces.BandTrack)_ | Every figure the layout reads, in one string: laid out again only when it differs. |
-| 5749 | 22 | `private void build()` _(in Pieces.BandTrack)_ | The parts made afresh, in the order they are drawn (the mark over them all). |
-| 5772 | 4 | `private boolean named()` _(in Pieces.BandTrack)_ |  |
-| 5778 | 1 | `private double tall()` _(in Pieces.BandTrack)_ | The band, the mark standing 4 px proud of it each way, and a line of names under it when a tick has one. |
-| 5780 | 26 | `protected void layoutChildren()` _(in Pieces.BandTrack)_ |  |
-
-### a gauge card (lines 5808-5865)
+### THE PIECES THE SECTORS SCREEN ADDED (0.7.30) (lines 3931-4103)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5818 | 47 | `public static VBox gaugeCard(String svg, String colour, String title, String info, String reading, String readingTone, String c...` | A gauge as a card (0.7.35): its icon in a tinted square, its title and an (i) holding `info`; the reading in mono 22 beside its verdict as a chip in `chipTone` (no chip when `chip` is null); the bands with the city's ... |
+| 3951 | 19 | `public static HBox pips(int n, int of, String colour, double size)` | Pips: `of` dots in a row, the first `n` filled in `colour` and the rest an outline - "4 of 6". |
+| 3984 | 113 | `public static javafx.scene.layout.GridPane factGrid(List<ham.citybuildersim.Sector.Line> lines, int columns, java.util.function...` | A fact grid: a sector's lines as figures. |
+| 4099 | 4 | `static String firstWords(String text)` | A note's first sentence, for a note shown on its own line with the whole of it behind the (i). |
 
-### mirrored bars (lines 5866-6210)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 5876 | 2 | **type** `public record Mirror(String svg, String name, double left, double right, String leftFigure, String rightFig...` | One row of mirrorRows() (0.7.35): its icon (null: none) and its name, which wraps and is never cut; what goes left of the axis and what goes right, in the rows' one unit, each with its figure as written (null: the sid... |
-| 5889 | 7 | `public static MirrorRows mirrorRows(List<Mirror> rows, double scale, String leftColour, String rightColour, String leftHead, St...` | Mirrored bars (0.7.35): a row each, its icon and name at the left, then a lane either side of a centre axis - `left` growing leftward from it in `leftColour`, `right` rightward in `rightColour`, both on `scale` (0 or ... |
-| 5903 | 307 | **type** `public static final class MirrorRows extends javafx.scene.layout.Pane` | The rows mirrorRows() draws: a Pane that lays them out at whatever width it is given. |
-| 5924 | 7 | `MirrorRows()` _(in Pieces.MirrorRows)_ | The axis and the picture's size, made once in its life; the rows come with set(). |
-| 5933 | 25 | `void set(List<Mirror> rows, double scale, String leftColour, String rightColour, String leftHead, String rightHead, double name...` _(in Pieces.MirrorRows)_ | What the picture draws now; see mirrorRows() for what each is. |
-| 5964 | 8 | `private String shapeOf()` _(in Pieces.MirrorRows)_ | What the parts depend on: whether each head is there, and per row its icon and which of its three figures say anything. |
-| 5974 | 9 | `private String layoutKey()` _(in Pieces.MirrorRows)_ | Every figure and word the layout reads, in one string: laid out again only when it differs. |
-| 5984 | 1 | `private static double finite(double v)` _(in Pieces.MirrorRows)_ |  |
-| 5987 | 1 | `public Region row(int i)` _(in Pieces.MirrorRows)_ | Row i's ground - the node its click is handed, to anchor a popover - or null past the rows. |
-| 5990 | 43 | `private void build()` _(in Pieces.MirrorRows)_ | The parts made afresh: the grounds behind, then the axis, the heads and each row's icon, name, bars and figures. |
-| 6034 | 11 | `private Label head()` _(in Pieces.MirrorRows)_ |  |
-| 6046 | 6 | `private Label figure(List<javafx.scene.Node> into)` _(in Pieces.MirrorRows)_ |  |
-| 6057 | 56 | `private void fill()` _(in Pieces.MirrorRows)_ | What the parts say and do now: their words, styles, tooltips and clicks, each set and never added to, and on both sides of every condition (a kept ground may have had a tooltip or a click last month). |
-| 6115 | 7 | `public void grow(double millis)` _(in Pieces.MirrorRows)_ | The bars grow out of the axis over `millis` - a month landing on the page. |
-| 6128 | 5 | `public void stand()` _(in Pieces.MirrorRows)_ | The bars standing at their lengths (KP6): a growth still running from the last draw stopped and the bars full, for a draw that does not grow them - a month that lands past the clock speed the figures can follow (UserI... |
-| 6134 | 1 | `private double headRoom()` _(in Pieces.MirrorRows)_ |  |
-| 6137 | 1 | `private double nameRoom()` _(in Pieces.MirrorRows)_ | The name column's own width: what is left of it after the icon. |
-| 6139 | 3 | `private double rowHeight(int i)` _(in Pieces.MirrorRows)_ |  |
-| 6143 | 1 | `public javafx.geometry.Orientation getContentBias()` _(in Pieces.MirrorRows)_ |  |
-| 6145 | 5 | `protected double computePrefHeight(double width)` _(in Pieces.MirrorRows)_ |  |
-| 6151 | 1 | `protected double computeMinHeight(double width)` _(in Pieces.MirrorRows)_ |  |
-| 6153 | 56 | `protected void layoutChildren()` _(in Pieces.MirrorRows)_ |  |
-
-### diverging bars (lines 6211-6451)
+### THE PIECES THE GOVERNMENT SCREEN ADDED (0.7.31) (lines 4104-4304)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6221 | 1 | **type** `public record Force(String name, double value, boolean total, boolean ghost, String info, String line)` | One row of divergingBars() (0.7.35): its name; its value, signed - below nothing drawn left of the centre line, above it right; a TOTAL row is the model's own sum, drawn in the stronger colour; a GHOST row is outlined... |
-| 6234 | 8 | `public static DivergingBars divergingBars(List<Force> rows, double scale, double nameWidth, double figureWidth, String colour, ...` | Diverging bars (0.7.35): a row each - its name with its (i) and line in a column `nameWidth` wide, a lane split by a centre line, the bar from the line to the value on a scale of plus or minus `scale` (one past it sto... |
-| 6249 | 202 | **type** `public static final class DivergingBars extends javafx.scene.layout.Pane` | The rows divergingBars() draws: a Pane that lays them out at whatever width it is given. |
-| 6266 | 6 | `DivergingBars()` _(in Pieces.DivergingBars)_ | The axis and the picture's size, made once in its life; the rows come with set(). |
-| 6274 | 21 | `void set(List<Force> rows, double scale, double nameWidth, double figureWidth, String colour, String totalColour, String leftWo...` _(in Pieces.DivergingBars)_ | What the picture draws now; see divergingBars() for what each is. |
-| 6300 | 5 | `private String shapeOf()` _(in Pieces.DivergingBars)_ | What the parts depend on: whether each direction is named, and per row its (i)'s sentence and whether it has a line under its name. |
-| 6307 | 6 | `private String layoutKey()` _(in Pieces.DivergingBars)_ | Every figure and word the layout reads, in one string: laid out again only when it differs. |
-| 6315 | 48 | `private void build()` _(in Pieces.DivergingBars)_ | The parts made afresh, in the order they are drawn. |
-| 6364 | 5 | `private Label wordsLabel()` _(in Pieces.DivergingBars)_ |  |
-| 6371 | 31 | `private void fill(String colour, String totalColour, java.util.function.DoubleFunction<String> fmt)` _(in Pieces.DivergingBars)_ | What the parts say now: their words and styles, each set and never added to. |
-| 6403 | 1 | `private double headRoom()` _(in Pieces.DivergingBars)_ |  |
-| 6405 | 1 | `private double rowHeight(int i)` _(in Pieces.DivergingBars)_ |  |
-| 6407 | 5 | `protected double computePrefHeight(double width)` _(in Pieces.DivergingBars)_ |  |
-| 6413 | 1 | `protected double computeMinHeight(double width)` _(in Pieces.DivergingBars)_ |  |
-| 6415 | 35 | `protected void layoutChildren()` _(in Pieces.DivergingBars)_ |  |
+| 4136 | 20 | `public static List<Slice> topSlices(List<String> names, List<Double> amounts, String[] ramp)` | Slices, biggest first, with everything past the ramp's last folded into one grey "Everything else" (RAMP_REST). |
+| 4173 | 61 | `public static javafx.scene.layout.StackPane splitRing(List<Slice> slices, String top, String figure, String tone, double size, ...` | A ring split into its slices, with a caption and a figure in the hole - the Government's two (GovernmentScreen's own donut until 0.7.31). |
+| 4249 | 55 | `public static VBox ringKey(List<Slice> slices, double width, Consumer<Slice> pick)` | The key beside a split ring: a row a slice - its swatch, its name (wrapping, never cut), its share of the arcs drawn and its money - each a click that hands its slice to `pick` (null: none). |
 
-### THE PIECES THE POLICY SCREEN ADDED (0.7.36) (lines 6452-6904)
+### ranked bars (lines 4305-4500)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6475 | 26 | **type** `public record Effect(String label, double before, double after, java.util.function.DoubleFunction<String> f...` | One effect of a move (0.7.36): its words; the figure before and after, written by `fmt`; the move written by `delta` (null: no chip); the bars' colour; the move's VERDICT colour when the after crosses a line the model... |
-| 6479 | 3 | `public static Effect of(String label, double before, double after, java.util.function.DoubleFunction<String> fmt)` _(in Pieces.Effect)_ | An effect in money's blue with no chip, no verdict and its own scale. |
-| 6482 | 3 | `public Effect delta(java.util.function.DoubleFunction<String> d)` _(in Pieces.Effect)_ |  |
-| 6485 | 1 | `public Effect colour(String c)` _(in Pieces.Effect)_ |  |
-| 6486 | 1 | `public Effect verdict(String v)` _(in Pieces.Effect)_ |  |
-| 6487 | 1 | `public Effect scale(double s)` _(in Pieces.Effect)_ |  |
-| 6488 | 1 | `public Effect info(String i)` _(in Pieces.Effect)_ |  |
-| 6490 | 4 | `public boolean moved()` _(in Pieces.Effect)_ | Whether the move shows: the two figures are written differently, or the move's chip says something (a $52k move on a $5.1M budget). |
-| 6495 | 5 | `public String words()` _(in Pieces.Effect)_ | The row in words, for a probe: "Profit tax $23.3M -> $24.8M (+$1.5M)". |
-| 6510 | 61 | `public static VBox beforeAfter(Effect e, double width)` | An effect as a row (0.7.36): its words at the left, wrapping and never cut, with its (i); at the right the figure before and, once something has moved it, an arrow and the after in the accent and the move as a chip; u... |
-| 6573 | 22 | `public static HBox stagedChip(String text, Runnable remove)` | A staged change as a chip in the tray (0.7.36): its words in the accent, and a × that takes it back out of the set. |
-| 6609 | 27 | `public static TrayPane stagedTray(List<? extends javafx.scene.Node> chips, Effect budget, javafx.scene.Node apply, javafx.scene...` | The staged tray (0.7.36): what a page has staged, as chips that each come out with their ×, THE BUDGET before and after the set (`budget`, null: none), and the page's Apply and Discard - on the raised ground with an a... |
-| 6666 | 1 | `public static String earlierWords(int n, boolean open)` | The earlier changes' chip's words: "+19 earlier" while the fold is shut, "Hide 19 earlier" while it is open. |
-| 6674 | 16 | `private static Label earlierChip(TrayPane tray, List<javafx.scene.Node> hidden)` | The earlier changes past {@link #TRAY_CHIPS_SHOWN} as one chip, "+N earlier", their words in its tooltip; pressed, it opens the fold under the newest (each change in it with its own ×, REV-TXS1-T delta 2: the shared d... |
-| 6692 | 15 | `private static javafx.scene.control.ScrollPane foldOf(List<javafx.scene.Node> hidden)` | The fold: the earlier changes' chips, each with its ×, in the order moved, in a scroller under the newest no taller than {@link #TRAY_FOLD_MAX}. |
-| 6709 | 12 | `private static String wordsOf(javafx.scene.Node n)` | A chip's words, its × left out. |
-| 6723 | 9 | `private static HBox trayHead(String info)` | The tray's caption, STAGED, with its (i) after it: the first thing in the changes' flow. |
-| 6734 | 4 | `private static void trayGround(Region tray)` | The tray's ground: the raised ground with the accent edge on top. |
-| 6746 | 158 | **type** `public static final class TrayPane extends Region` | The staged tray's pane (REV-TXS1-T): its parts laid in the wide sheet's row - the changes, THE BUDGET, then Apply over Discard - when the width it is given holds the widest change beside THE BUDGET at its narrowest an... |
-| 6754 | 16 | `void set(Region changes, Region made, Region budget, javafx.scene.Node apply, javafx.scene.Node discard)` _(in Pieces.TrayPane)_ | Its parts, set at every draw (Kept: the list set whole); `made` the fold the draw made (null with nothing folded), shown while it is open. |
-| 6772 | 1 | `void showFold()` _(in Pieces.TrayPane)_ | The fold opened or shut by its chip's press, between draws: the last draw's fold shown or put away, the other parts as they are. |
-| 6775 | 5 | `private double foldHeight(double width)` _(in Pieces.TrayPane)_ | The open fold's height at a width: its chips' as they wrap there, held to {@link #TRAY_FOLD_MAX} (the rest scrolls); 0 while it is shut. |
-| 6782 | 3 | `private double changesHeight(double width)` _(in Pieces.TrayPane)_ | The changes' column at a width: the newest, and the open fold under them. |
-| 6787 | 1 | `double rowWidth()` _(in Pieces.TrayPane)_ | The least width its row needs, the padding with it: narrower, it is stacked. |
-| 6790 | 1 | `public boolean stackedAt(double width)` _(in Pieces.TrayPane)_ | Whether a tray this wide is stacked: its width, the padding off, short of the row's least. |
-| 6792 | 1 | `private double inner(double width)` _(in Pieces.TrayPane)_ |  |
-| 6794 | 1 | `private boolean hasButtons()` _(in Pieces.TrayPane)_ |  |
-| 6797 | 5 | `private double widest()` _(in Pieces.TrayPane)_ | The widest thing in the changes' flow: the caption or a chip. |
-| 6804 | 3 | `private double rowNeeds()` _(in Pieces.TrayPane)_ | The row's least width: the widest change, THE BUDGET at its narrowest, the buttons' column and the gaps between. |
-| 6809 | 1 | **type** `private record Laid(double[] changes, double[] fold, double[] budget, double[] apply, double[] discard, dou...` _(in Pieces.TrayPane)_ | Where each part goes at a width: {x, y, width, height} for the changes, the open fold, THE BUDGET, Apply and Discard (null for one not there), and the tray's height. |
-| 6811 | 61 | `private Laid lay(double width)` _(in Pieces.TrayPane)_ |  |
-| 6873 | 1 | `public javafx.geometry.Orientation getContentBias()` _(in Pieces.TrayPane)_ |  |
-| 6875 | 1 | `protected double computePrefWidth(double height)` _(in Pieces.TrayPane)_ |  |
-| 6878 | 8 | `protected double computeMinWidth(double height)` _(in Pieces.TrayPane)_ | As narrow as its widest chip, or its buttons side by side at their least, whichever is wider: stacked, nothing else needs more. |
-| 6887 | 1 | `protected double computePrefHeight(double width)` _(in Pieces.TrayPane)_ |  |
-| 6889 | 1 | `protected double computeMinHeight(double width)` _(in Pieces.TrayPane)_ |  |
-| 6891 | 8 | `protected void layoutChildren()` _(in Pieces.TrayPane)_ |  |
-| 6900 | 3 | `private void place(javafx.scene.Node n, double[] box)` _(in Pieces.TrayPane)_ |  |
+| 4317 | 3 | **type** `public record RankRow(String key, String icon, String name, double amount, String colour, List<String> figu...` | One line of rankBars() (0.7.31): `key`, the name its open state is kept under; its icon (null: none) and its name, which wraps and is never cut; its amount, which the bar draws - leftward from the axis when it is belo... |
+| 4339 | 19 | `public static VBox rankBars(List<RankRow> rows, double scale, double[] columns, double doorWidth, java.util.Set<String> open, R...` | Ranked bars (0.7.31): a row a line - its icon in a square tinted in its colour, its name and, when it opens, "▸ who"; its bar on one scale for every row, `scale` of the bar's units across (widened to the largest line ... |
+| 4360 | 87 | `private static List<javafx.scene.Node> rankRow(RankRow r, double pos, double neg, double[] columns, double doorWidth, java.util...` | One line of rankBars(): its row, and under it what it opens into while it is open. |
+| 4449 | 51 | **type** `static final class RankBar extends javafx.scene.layout.Pane` | The bar rankBars() draws for one row: a Pane that lays its track, its fill and its axis out at whatever width it is given. |
+| 4456 | 4 | `RankBar(double amount, double pos, double neg, String colour)` _(in Pieces.RankBar)_ | A bar told its figures, as rankBars() makes it. |
+| 4462 | 6 | `RankBar()` _(in Pieces.RankBar)_ | A bar's track, fill and axis, made once in its life; the figures come with set() (KP5: BankScreen's equity parts keep one). |
+| 4470 | 16 | `void set(double amount, double pos, double neg, String colour)` _(in Pieces.RankBar)_ | What the bar draws now; laid out again only where a figure the layout reads moved. |
+| 4487 | 12 | `protected void layoutChildren()` _(in Pieces.RankBar)_ |  |
 
-### THE PIECES CITY HISTORY ADDED (0.7.37) (lines 6905-7004)
+### a bridge (lines 4501-4718)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6929 | 5 | `public static RangeBar rangeBar(double lo, double hi, double first, double last, String colour, double width)` | A range bar (0.7.37): where a line ended in its own range over a window. |
-| 6940 | 64 | **type** `public static final class RangeBar extends javafx.scene.layout.Pane` | The bar rangeBar() draws: a Pane that lays its track, its tick and its dot out at whatever width it is given. |
-| 6948 | 9 | `RangeBar()` _(in Pieces.RangeBar)_ |  |
-| 6959 | 17 | `public void set(double lo, double hi, double first, double last, String colour, double width)` _(in Pieces.RangeBar)_ | Told this month's figures: a slide still running is for the figures before them, so it stops and the dot goes to where the line ends. |
-| 6978 | 1 | `public boolean flat()` _(in Pieces.RangeBar)_ | Whether the line never moved over the window: one dot, no tick. |
-| 6981 | 4 | `public double share(double v)` _(in Pieces.RangeBar)_ | Where a value sits on the track, 0 at the low and 1 at the high; a flat line's one value in the middle. |
-| 6987 | 9 | `public void slideFrom(double was, double millis)` _(in Pieces.RangeBar)_ | The dot slides to where it ends from `was` (a share of the track) over `millis` - a month landing on the page. |
-| 6997 | 6 | `protected void layoutChildren()` _(in Pieces.RangeBar)_ |  |
+| 4508 | 2 | **type** `public record Anchor(String caption, String icon, String figure, String line, List<javafx.scene.Node> chips...` | One figure a bridge walks from or to (0.7.31): its caption and its icon, the figure in large type, one line under it, any chips, and what a click on it does (null: nothing). |
+| 4518 | 8 | **type** `public record BridgeStep(String label, double amount, String icon, String tip, Runnable go, boolean atNothing)` | One step between two anchors (0.7.31): its words, its amount as it moves the figure (+ adds, - takes away), its icon (null: none), its tooltip (null: none), what a click on it opens (null: nothing), and whether it is ... |
+| 4519 | 3 | `public static BridgeStep of(String label, double amount, String icon)` _(in Pieces.BridgeStep)_ |  |
+| 4522 | 1 | `public BridgeStep tip(String t)` _(in Pieces.BridgeStep)_ |  |
+| 4523 | 1 | `public BridgeStep go(Runnable g)` _(in Pieces.BridgeStep)_ |  |
+| 4524 | 1 | `public BridgeStep always()` _(in Pieces.BridgeStep)_ |  |
+| 4545 | 29 | `public static HBox bridge(List<Anchor> anchors, List<List<BridgeStep>> steps, java.util.function.DoubleFunction<String> figure,...` | A bridge (0.7.31): the anchors as tiles with a column of steps between each pair and a muted "›" between each - steps.get(i) between anchor i and anchor i + 1. |
+| 4576 | 6 | `static Label bridgeChevron()` | The muted "›" between a tile and a column. |
+| 4584 | 37 | `static VBox bridgeTile(Anchor a)` | One anchor as a tile: caption and icon, the figure, its line, its chips. |
+| 4623 | 46 | `static VBox bridgeColumn(List<BridgeStep> col, double scale, java.util.function.DoubleFunction<String> figure, String in, Strin...` | One column of a bridge's steps. |
+| 4671 | 47 | `static HBox bridgeRow(BridgeStep s, double scale, java.util.function.DoubleFunction<String> figure, String in, String out)` | One step: sign, icon, words, bar, figure. |
 
-### THE PIECES THE FUND ADDED (0.7.39) (lines 7005-7123)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 7027 | 31 | `public static javafx.scene.control.TextField searchBox(String text, String prompt, double width, Consumer<String> typed, Runnab...` | A search box (0.7.39): `text` in it, `prompt` when empty, `width` wide; `typed` on every key, `entered` on Enter. |
-| 7065 | 10 | `static void keyed(Region row, Runnable go)` | A row that is pressed made one the keyboard presses too (UX11): Tab reaches it, Enter does `go`, and a ring is round it while it has the focus; a null `go` is no door. |
-| 7085 | 1 | **type** `public record Pnl(String text, String tone)` | A gain or a loss in words and its colour: "▲ +D$149.6M (+420.2%)" green, "▼ −D$5,141 (−87.0%)" red, "▲ +D$368 (+0.2%)" and "D$0" in the body's ink. |
-| 7093 | 15 | `public static Pnl pnl(String sym, double amount, double share)` | P&L (0.7.39, the spec's D7): `amount` in the city's money with its mark `sym`, signed, with an arrow, and `share` of the cost after it as a percentage (NaN: none). |
-| 7110 | 4 | `public static String tidyMoney(String shown)` | Money.money()'s words at a unit's edge in the next unit's: "$1000k" is "$1.0M", "$1000.0M" "$1.0B", "$1000.0B" "$1.0T" (0.7.39) - none of which Money writes since 0.7.40 (tightMoney()), so it changes nothing now. |
-| 7116 | 7 | `public static Label pnlLabel(String sym, double amount, double share, double size)` | ...as a figure that is never cut, at a size. |
-
-### WHO GOES WITHOUT (0.7.45) (lines 7124-7234)
+### THE PIECES THE FINANCES SCREEN ADDED (0.7.32) (lines 4719-5051)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7138 | 2 | **type** `public record Hunger(double rate, double pricedOut, double shortOfStock, String figure, String pricedOutWor...` | WHO GOES WITHOUT's words (pure: the probe reads them): the figure, each half's key, whether the shelves are the larger half, the sentence and the (i). |
-| 7148 | 1 | `public static Hunger hunger(Game g)` |  |
-| 7150 | 17 | `public static Hunger hunger(HouseholdBalance hb)` |  |
-| 7172 | 3 | `public static String goingShortFigure(HouseholdBalance bal)` | GOING SHORT's figure: the share of the people measured, or none where nobody was. |
-| 7186 | 5 | `public static String goingShortNote(HouseholdBalance bal)` | GOING SHORT's note: which of the two hungers it is (0.7.27). |
-| 7192 | 12 | `private static String goingShortOf(HouseholdBalance bal, String nobody)` |  |
-| 7206 | 6 | `public static String smallShare(double share)` | A share of the people, to one place, two under a tenth of a point: "26.8%", "0.04%", "none". |
-| 7214 | 20 | `public static VBox whoGoesWithout(Game g, Runnable shops)` | WHO GOES WITHOUT as a card: the figure, the two halves on a bar of the whole city, the sentence, and a door to the shops when they are the larger half. |
+| 4748 | 9 | **type** `public record Column(String label, String sub, String figure, List<Segment> parts, boolean ghost, String ta...` | One column of columns() (0.7.32): its label and a second line under it (either may be null); its figure, written over its top (null: none - the caller says only what is worth saying); its segments, stacked from the fo... |
+| 4752 | 4 | `public Column(String label, String sub, String figure, List<Segment> parts, boolean ghost, String tag, String tagColour, String...` _(in Pieces.Column)_ | ...whole, as every column was until 0.7.34. |
+| 4769 | 6 | `public static Columns columns(List<Column> cols, double scale, double width, double height)` | Columns (0.7.32): each column's segments stacked from the foot on one scale - `scale` of its units to the plot's height, the largest column's total when it is 0 or less - the columns side by side across `width` (0 or ... |
+| 4780 | 224 | **type** `public static final class Columns extends javafx.scene.layout.Pane` | The chart columns() draws: a Pane that lays its columns out at whatever width it is given. |
+| 4796 | 1 | `Columns()` _(in Pieces.Columns)_ | A chart to be told its columns: nothing in it until set(). |
+| 4803 | 15 | `void set(List<Column> cols, double scale, double width, double height)` _(in Pieces.Columns)_ | What the chart draws now: `cols` stacked on `scale` (0 or less: the largest column's total) across `width` (0 or less: what holds it), `height` tall. |
+| 4820 | 15 | `private static Object[] key(List<Column> cols, double scale)` _(in Pieces.Columns)_ | The columns as the figures they are, nested arrays that compare by content: everything a part is built from, and whether a click is there. |
+| 4837 | 103 | `private void build(List<Column> cols, double scale)` _(in Pieces.Columns)_ | The parts of every column, made new. |
+| 4941 | 62 | `protected void layoutChildren()` _(in Pieces.Columns)_ |  |
+| 5012 | 39 | `public static VBox setting(String title, String info, String[] names, String current, String[] lines, String[] tips, Consumer<S...` | A setting (0.7.32): its title in capitals with an (i) holding `info` (either may be null), its choices as chips with `tips` as their tooltips (null: none), and under them the chosen one's line from `lines` - what the ... |
+
+### THE PIECES THE BANK SCREEN ADDED (0.7.33) (lines 5052-5100)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5082 | 18 | `public static SegmentBar bandBar(double value, double min, double target, double top, String tone, double width, double band, b...` | A ratio in its band (0.7.33): a bar of `value` in `tone` on a scale of BAND_SCALE times the top, pinned at the end past it, with ticks at the minimum and the top in the muted grey and at the target in the heading ink ... |
+
+### a ladder of rates (lines 5101-5239)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5115 | 18 | **type** `public record Rung(String svg, String colour, String name, String nameTone, List<Segment> parts, List<Tick>...` | One rung of rateLadder() (0.7.33): its icon and the icon's colour (null: none); its name, which wraps and is never cut, and the name's ink (null: the body's; a rung that is shut out reads red); its rate's parts as seg... |
+| 5118 | 3 | `public static Rung of(String svg, String colour, String name, List<Segment> parts, double rate, String step)` _(in Pieces.Rung)_ |  |
+| 5121 | 4 | `public static Rung caption(String heading)` _(in Pieces.Rung)_ |  |
+| 5125 | 1 | `public Rung ticks(List<Tick> t)` _(in Pieces.Rung)_ |  |
+| 5126 | 1 | `public Rung info(String i)` _(in Pieces.Rung)_ |  |
+| 5127 | 1 | `public Rung go(Runnable g)` _(in Pieces.Rung)_ |  |
+| 5128 | 1 | `public Rung tone(String c)` _(in Pieces.Rung)_ |  |
+| 5129 | 1 | `public Rung tag(String t, String c)` _(in Pieces.Rung)_ |  |
+| 5131 | 1 | `public Rung under()` _(in Pieces.Rung)_ | ...set under the rung before it. |
+| 5147 | 17 | `public static VBox rateLadder(List<Rung> rungs, double scale, double nameWidth, double rateWidth, double stepWidth)` | A ladder of rates drawn in their parts (0.7.33): a row a rung - its icon, its name (in the accent with "›" when it is a door: a click opens where the rate is decided; in its own tone when it has one, a door or not), i... |
+| 5166 | 6 | `private static Label captionRung(Rung r)` | A caption rung: a sub-heading across the rows. |
+| 5174 | 65 | `private static HBox rungRow(Rung r, double scale, double nameWidth, double rateWidth, double stepWidth)` | One rung's row: its icon, its name (and tag), its bar, its rate, its step and its (i). |
+
+### two bars on one scale (lines 5240-5275)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5249 | 26 | `public static VBox balanceBars(String topWords, List<Segment> top, List<Tick> topTicks, String underWords, List<Segment> under,...` | Two bars on one scale (0.7.33): `top` and `under`, each a segment bar on `scale` with its own ticks, and each with its words in a column `labelWidth` wide at its left, which wrap and are never cut - the Bank's balance... |
+
+### a status banner (lines 5276-5302)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5285 | 17 | `public static HBox statusBanner(String word, String tone, String sentence, String svg)` | A status banner (0.7.33): a state's icon in a square tinted in its colour, its word as a chip, and the model's own sentence for it, whole and wrapping - on the raised ground with a 3 px edge at the left in the same co... |
+
+### THE BUTTON THAT ASKS TO BE PRESSED (0.7.34) (lines 5303-5571)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5338 | 1 | **type** `public enum Look` | How an action button looks: GO filled, ready; CHOOSE outlined, nothing chosen yet; CREDIT outlined, it goes ahead on a loan; HELD neutral, it cannot go ahead as it stands. |
+| 5341 | 4 | **type** `public record Press(Look look, String main, String sub)` | What an action button says: its look, its words, and a smaller line under them (null: none). |
+| 5343 | 1 | `public String words()` _(in Pieces.Press)_ | Both lines as one, for a probe and the reader's accessible text. |
+| 5356 | 6 | `public static ActionButton actionButton(String svg, String accent, double tall, Press press, Runnable go)` | An action button: a Press in its look, and what a press does. |
+| 5369 | 143 | **type** `public static final class ActionButton extends javafx.scene.layout.StackPane` | The action button (0.7.34): a region the height of `tall` or what its words need, as wide as its parent gives it, its words wrapping inside it; show() changes what it says in place - a card's stepper reprices it witho... |
+| 5380 | 28 | `ActionButton(String svg, String accent, double tall, Press press, Runnable go)` _(in Pieces.ActionButton)_ |  |
+| 5414 | 11 | `void retell(String svg, String accent, double tall, Press press, Runnable go)` _(in Pieces.ActionButton)_ | A kept button (KP1) handed back for another draw: told what it is for and what a press does, and said again. |
+| 5427 | 24 | `public ActionButton show(Press p)` _(in Pieces.ActionButton)_ | Says a new Press, restyled in place. |
+| 5453 | 1 | `public Press press()` _(in Pieces.ActionButton)_ | What it says now. |
+| 5456 | 1 | `public void onPress(Runnable go)` _(in Pieces.ActionButton)_ | What a press does from now on. |
+| 5461 | 38 | `private void dress()` _(in Pieces.ActionButton)_ |  |
+| 5500 | 3 | `protected double computeMinHeight(double width)` _(in Pieces.ActionButton)_ |  |
+| 5504 | 3 | `protected double computePrefHeight(double width)` _(in Pieces.ActionButton)_ |  |
+| 5508 | 3 | `protected double computeMaxHeight(double width)` _(in Pieces.ActionButton)_ |  |
+| 5514 | 5 | `static String mix(String a, String b, double t)` | Two colours mixed, `t` of the way from `a` to `b`, as "#rrggbb". |
+| 5528 | 32 | `public static HBox doorPill(String text, String svg, String accent, Runnable go)` | A door as a pill (0.7.34): a way to Build or the land office - "Build for it", "Build · Roads & transit", "Land office" - outlined in the area's colour, its icon, its words whole and an arrow; tinted a little deeper u... |
+| 5565 | 6 | `private static void dressDoor(HBox pill)` | A door pill's style: its accent, tinted a little deeper under the pointer and deeper again pressed. |
+
+### THE PIECES THE TRADE SCREEN ADDED (0.7.35) (lines 5572-5666)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5605 | 61 | `public static VBox bandMeter(String label, String reading, double at, double[] edges, String[] tones, String note, boolean muted)` | A meter with named bands and the city's mark on it (TradeScreen's THE THREE QUIET GAUGES until 0.7.35, moved unchanged; the gauge cards draw the same bands with bandTrack()). |
+
+### a band track (lines 5667-5826)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5677 | 7 | `public static BandTrack bandTrack(double at, double[] edges, String[] tones, List<Tick> ticks, double width, double band, boole...` | A meter's bands at any width (0.7.35): the bands laid end to end in their tones, faint, each `edges[i]` the right-hand end of band i in a 0-to-1 space; the city's mark at `at` (0 to 1), standing proud of the band, or ... |
+| 5691 | 135 | **type** `public static final class BandTrack extends javafx.scene.layout.Pane` | The track bandTrack() draws: a Pane that lays its bands, ticks and mark out at whatever width it is given. |
+| 5703 | 3 | `BandTrack()` _(in Pieces.BandTrack)_ | The mark, made once in its life; the bands and ticks come with set(). |
+| 5708 | 38 | `void set(double at, double[] edges, String[] tones, List<Tick> ticks, double width, double band, boolean muted)` _(in Pieces.BandTrack)_ | What the track draws now; see bandTrack() for what each is. |
+| 5752 | 5 | `private String shapeOf()` _(in Pieces.BandTrack)_ | What the parts depend on: how many bands, how many ticks and which of them are named. |
+| 5759 | 7 | `private String layoutKey()` _(in Pieces.BandTrack)_ | Every figure the layout reads, in one string: laid out again only when it differs. |
+| 5768 | 22 | `private void build()` _(in Pieces.BandTrack)_ | The parts made afresh, in the order they are drawn (the mark over them all). |
+| 5791 | 4 | `private boolean named()` _(in Pieces.BandTrack)_ |  |
+| 5797 | 1 | `private double tall()` _(in Pieces.BandTrack)_ | The band, the mark standing 4 px proud of it each way, and a line of names under it when a tick has one. |
+| 5799 | 26 | `protected void layoutChildren()` _(in Pieces.BandTrack)_ |  |
+
+### a gauge card (lines 5827-5884)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5837 | 47 | `public static VBox gaugeCard(String svg, String colour, String title, String info, String reading, String readingTone, String c...` | A gauge as a card (0.7.35): its icon in a tinted square, its title and an (i) holding `info`; the reading in mono 22 beside its verdict as a chip in `chipTone` (no chip when `chip` is null); the bands with the city's ... |
+
+### mirrored bars (lines 5885-6229)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5895 | 2 | **type** `public record Mirror(String svg, String name, double left, double right, String leftFigure, String rightFig...` | One row of mirrorRows() (0.7.35): its icon (null: none) and its name, which wraps and is never cut; what goes left of the axis and what goes right, in the rows' one unit, each with its figure as written (null: the sid... |
+| 5908 | 7 | `public static MirrorRows mirrorRows(List<Mirror> rows, double scale, String leftColour, String rightColour, String leftHead, St...` | Mirrored bars (0.7.35): a row each, its icon and name at the left, then a lane either side of a centre axis - `left` growing leftward from it in `leftColour`, `right` rightward in `rightColour`, both on `scale` (0 or ... |
+| 5922 | 307 | **type** `public static final class MirrorRows extends javafx.scene.layout.Pane` | The rows mirrorRows() draws: a Pane that lays them out at whatever width it is given. |
+| 5943 | 7 | `MirrorRows()` _(in Pieces.MirrorRows)_ | The axis and the picture's size, made once in its life; the rows come with set(). |
+| 5952 | 25 | `void set(List<Mirror> rows, double scale, String leftColour, String rightColour, String leftHead, String rightHead, double name...` _(in Pieces.MirrorRows)_ | What the picture draws now; see mirrorRows() for what each is. |
+| 5983 | 8 | `private String shapeOf()` _(in Pieces.MirrorRows)_ | What the parts depend on: whether each head is there, and per row its icon and which of its three figures say anything. |
+| 5993 | 9 | `private String layoutKey()` _(in Pieces.MirrorRows)_ | Every figure and word the layout reads, in one string: laid out again only when it differs. |
+| 6003 | 1 | `private static double finite(double v)` _(in Pieces.MirrorRows)_ |  |
+| 6006 | 1 | `public Region row(int i)` _(in Pieces.MirrorRows)_ | Row i's ground - the node its click is handed, to anchor a popover - or null past the rows. |
+| 6009 | 43 | `private void build()` _(in Pieces.MirrorRows)_ | The parts made afresh: the grounds behind, then the axis, the heads and each row's icon, name, bars and figures. |
+| 6053 | 11 | `private Label head()` _(in Pieces.MirrorRows)_ |  |
+| 6065 | 6 | `private Label figure(List<javafx.scene.Node> into)` _(in Pieces.MirrorRows)_ |  |
+| 6076 | 56 | `private void fill()` _(in Pieces.MirrorRows)_ | What the parts say and do now: their words, styles, tooltips and clicks, each set and never added to, and on both sides of every condition (a kept ground may have had a tooltip or a click last month). |
+| 6134 | 7 | `public void grow(double millis)` _(in Pieces.MirrorRows)_ | The bars grow out of the axis over `millis` - a month landing on the page. |
+| 6147 | 5 | `public void stand()` _(in Pieces.MirrorRows)_ | The bars standing at their lengths (KP6): a growth still running from the last draw stopped and the bars full, for a draw that does not grow them - a month that lands past the clock speed the figures can follow (UserI... |
+| 6153 | 1 | `private double headRoom()` _(in Pieces.MirrorRows)_ |  |
+| 6156 | 1 | `private double nameRoom()` _(in Pieces.MirrorRows)_ | The name column's own width: what is left of it after the icon. |
+| 6158 | 3 | `private double rowHeight(int i)` _(in Pieces.MirrorRows)_ |  |
+| 6162 | 1 | `public javafx.geometry.Orientation getContentBias()` _(in Pieces.MirrorRows)_ |  |
+| 6164 | 5 | `protected double computePrefHeight(double width)` _(in Pieces.MirrorRows)_ |  |
+| 6170 | 1 | `protected double computeMinHeight(double width)` _(in Pieces.MirrorRows)_ |  |
+| 6172 | 56 | `protected void layoutChildren()` _(in Pieces.MirrorRows)_ |  |
+
+### diverging bars (lines 6230-6470)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6240 | 1 | **type** `public record Force(String name, double value, boolean total, boolean ghost, String info, String line)` | One row of divergingBars() (0.7.35): its name; its value, signed - below nothing drawn left of the centre line, above it right; a TOTAL row is the model's own sum, drawn in the stronger colour; a GHOST row is outlined... |
+| 6253 | 8 | `public static DivergingBars divergingBars(List<Force> rows, double scale, double nameWidth, double figureWidth, String colour, ...` | Diverging bars (0.7.35): a row each - its name with its (i) and line in a column `nameWidth` wide, a lane split by a centre line, the bar from the line to the value on a scale of plus or minus `scale` (one past it sto... |
+| 6268 | 202 | **type** `public static final class DivergingBars extends javafx.scene.layout.Pane` | The rows divergingBars() draws: a Pane that lays them out at whatever width it is given. |
+| 6285 | 6 | `DivergingBars()` _(in Pieces.DivergingBars)_ | The axis and the picture's size, made once in its life; the rows come with set(). |
+| 6293 | 21 | `void set(List<Force> rows, double scale, double nameWidth, double figureWidth, String colour, String totalColour, String leftWo...` _(in Pieces.DivergingBars)_ | What the picture draws now; see divergingBars() for what each is. |
+| 6319 | 5 | `private String shapeOf()` _(in Pieces.DivergingBars)_ | What the parts depend on: whether each direction is named, and per row its (i)'s sentence and whether it has a line under its name. |
+| 6326 | 6 | `private String layoutKey()` _(in Pieces.DivergingBars)_ | Every figure and word the layout reads, in one string: laid out again only when it differs. |
+| 6334 | 48 | `private void build()` _(in Pieces.DivergingBars)_ | The parts made afresh, in the order they are drawn. |
+| 6383 | 5 | `private Label wordsLabel()` _(in Pieces.DivergingBars)_ |  |
+| 6390 | 31 | `private void fill(String colour, String totalColour, java.util.function.DoubleFunction<String> fmt)` _(in Pieces.DivergingBars)_ | What the parts say now: their words and styles, each set and never added to. |
+| 6422 | 1 | `private double headRoom()` _(in Pieces.DivergingBars)_ |  |
+| 6424 | 1 | `private double rowHeight(int i)` _(in Pieces.DivergingBars)_ |  |
+| 6426 | 5 | `protected double computePrefHeight(double width)` _(in Pieces.DivergingBars)_ |  |
+| 6432 | 1 | `protected double computeMinHeight(double width)` _(in Pieces.DivergingBars)_ |  |
+| 6434 | 35 | `protected void layoutChildren()` _(in Pieces.DivergingBars)_ |  |
+
+### THE PIECES THE POLICY SCREEN ADDED (0.7.36) (lines 6471-6923)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6494 | 26 | **type** `public record Effect(String label, double before, double after, java.util.function.DoubleFunction<String> f...` | One effect of a move (0.7.36): its words; the figure before and after, written by `fmt`; the move written by `delta` (null: no chip); the bars' colour; the move's VERDICT colour when the after crosses a line the model... |
+| 6498 | 3 | `public static Effect of(String label, double before, double after, java.util.function.DoubleFunction<String> fmt)` _(in Pieces.Effect)_ | An effect in money's blue with no chip, no verdict and its own scale. |
+| 6501 | 3 | `public Effect delta(java.util.function.DoubleFunction<String> d)` _(in Pieces.Effect)_ |  |
+| 6504 | 1 | `public Effect colour(String c)` _(in Pieces.Effect)_ |  |
+| 6505 | 1 | `public Effect verdict(String v)` _(in Pieces.Effect)_ |  |
+| 6506 | 1 | `public Effect scale(double s)` _(in Pieces.Effect)_ |  |
+| 6507 | 1 | `public Effect info(String i)` _(in Pieces.Effect)_ |  |
+| 6509 | 4 | `public boolean moved()` _(in Pieces.Effect)_ | Whether the move shows: the two figures are written differently, or the move's chip says something (a $52k move on a $5.1M budget). |
+| 6514 | 5 | `public String words()` _(in Pieces.Effect)_ | The row in words, for a probe: "Profit tax $23.3M -> $24.8M (+$1.5M)". |
+| 6529 | 61 | `public static VBox beforeAfter(Effect e, double width)` | An effect as a row (0.7.36): its words at the left, wrapping and never cut, with its (i); at the right the figure before and, once something has moved it, an arrow and the after in the accent and the move as a chip; u... |
+| 6592 | 22 | `public static HBox stagedChip(String text, Runnable remove)` | A staged change as a chip in the tray (0.7.36): its words in the accent, and a × that takes it back out of the set. |
+| 6628 | 27 | `public static TrayPane stagedTray(List<? extends javafx.scene.Node> chips, Effect budget, javafx.scene.Node apply, javafx.scene...` | The staged tray (0.7.36): what a page has staged, as chips that each come out with their ×, THE BUDGET before and after the set (`budget`, null: none), and the page's Apply and Discard - on the raised ground with an a... |
+| 6685 | 1 | `public static String earlierWords(int n, boolean open)` | The earlier changes' chip's words: "+19 earlier" while the fold is shut, "Hide 19 earlier" while it is open. |
+| 6693 | 16 | `private static Label earlierChip(TrayPane tray, List<javafx.scene.Node> hidden)` | The earlier changes past {@link #TRAY_CHIPS_SHOWN} as one chip, "+N earlier", their words in its tooltip; pressed, it opens the fold under the newest (each change in it with its own ×, REV-TXS1-T delta 2: the shared d... |
+| 6711 | 15 | `private static javafx.scene.control.ScrollPane foldOf(List<javafx.scene.Node> hidden)` | The fold: the earlier changes' chips, each with its ×, in the order moved, in a scroller under the newest no taller than {@link #TRAY_FOLD_MAX}. |
+| 6728 | 12 | `private static String wordsOf(javafx.scene.Node n)` | A chip's words, its × left out. |
+| 6742 | 9 | `private static HBox trayHead(String info)` | The tray's caption, STAGED, with its (i) after it: the first thing in the changes' flow. |
+| 6753 | 4 | `private static void trayGround(Region tray)` | The tray's ground: the raised ground with the accent edge on top. |
+| 6765 | 158 | **type** `public static final class TrayPane extends Region` | The staged tray's pane (REV-TXS1-T): its parts laid in the wide sheet's row - the changes, THE BUDGET, then Apply over Discard - when the width it is given holds the widest change beside THE BUDGET at its narrowest an... |
+| 6773 | 16 | `void set(Region changes, Region made, Region budget, javafx.scene.Node apply, javafx.scene.Node discard)` _(in Pieces.TrayPane)_ | Its parts, set at every draw (Kept: the list set whole); `made` the fold the draw made (null with nothing folded), shown while it is open. |
+| 6791 | 1 | `void showFold()` _(in Pieces.TrayPane)_ | The fold opened or shut by its chip's press, between draws: the last draw's fold shown or put away, the other parts as they are. |
+| 6794 | 5 | `private double foldHeight(double width)` _(in Pieces.TrayPane)_ | The open fold's height at a width: its chips' as they wrap there, held to {@link #TRAY_FOLD_MAX} (the rest scrolls); 0 while it is shut. |
+| 6801 | 3 | `private double changesHeight(double width)` _(in Pieces.TrayPane)_ | The changes' column at a width: the newest, and the open fold under them. |
+| 6806 | 1 | `double rowWidth()` _(in Pieces.TrayPane)_ | The least width its row needs, the padding with it: narrower, it is stacked. |
+| 6809 | 1 | `public boolean stackedAt(double width)` _(in Pieces.TrayPane)_ | Whether a tray this wide is stacked: its width, the padding off, short of the row's least. |
+| 6811 | 1 | `private double inner(double width)` _(in Pieces.TrayPane)_ |  |
+| 6813 | 1 | `private boolean hasButtons()` _(in Pieces.TrayPane)_ |  |
+| 6816 | 5 | `private double widest()` _(in Pieces.TrayPane)_ | The widest thing in the changes' flow: the caption or a chip. |
+| 6823 | 3 | `private double rowNeeds()` _(in Pieces.TrayPane)_ | The row's least width: the widest change, THE BUDGET at its narrowest, the buttons' column and the gaps between. |
+| 6828 | 1 | **type** `private record Laid(double[] changes, double[] fold, double[] budget, double[] apply, double[] discard, dou...` _(in Pieces.TrayPane)_ | Where each part goes at a width: {x, y, width, height} for the changes, the open fold, THE BUDGET, Apply and Discard (null for one not there), and the tray's height. |
+| 6830 | 61 | `private Laid lay(double width)` _(in Pieces.TrayPane)_ |  |
+| 6892 | 1 | `public javafx.geometry.Orientation getContentBias()` _(in Pieces.TrayPane)_ |  |
+| 6894 | 1 | `protected double computePrefWidth(double height)` _(in Pieces.TrayPane)_ |  |
+| 6897 | 8 | `protected double computeMinWidth(double height)` _(in Pieces.TrayPane)_ | As narrow as its widest chip, or its buttons side by side at their least, whichever is wider: stacked, nothing else needs more. |
+| 6906 | 1 | `protected double computePrefHeight(double width)` _(in Pieces.TrayPane)_ |  |
+| 6908 | 1 | `protected double computeMinHeight(double width)` _(in Pieces.TrayPane)_ |  |
+| 6910 | 8 | `protected void layoutChildren()` _(in Pieces.TrayPane)_ |  |
+| 6919 | 3 | `private void place(javafx.scene.Node n, double[] box)` _(in Pieces.TrayPane)_ |  |
+
+### THE PIECES CITY HISTORY ADDED (0.7.37) (lines 6924-7023)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6948 | 5 | `public static RangeBar rangeBar(double lo, double hi, double first, double last, String colour, double width)` | A range bar (0.7.37): where a line ended in its own range over a window. |
+| 6959 | 64 | **type** `public static final class RangeBar extends javafx.scene.layout.Pane` | The bar rangeBar() draws: a Pane that lays its track, its tick and its dot out at whatever width it is given. |
+| 6967 | 9 | `RangeBar()` _(in Pieces.RangeBar)_ |  |
+| 6978 | 17 | `public void set(double lo, double hi, double first, double last, String colour, double width)` _(in Pieces.RangeBar)_ | Told this month's figures: a slide still running is for the figures before them, so it stops and the dot goes to where the line ends. |
+| 6997 | 1 | `public boolean flat()` _(in Pieces.RangeBar)_ | Whether the line never moved over the window: one dot, no tick. |
+| 7000 | 4 | `public double share(double v)` _(in Pieces.RangeBar)_ | Where a value sits on the track, 0 at the low and 1 at the high; a flat line's one value in the middle. |
+| 7006 | 9 | `public void slideFrom(double was, double millis)` _(in Pieces.RangeBar)_ | The dot slides to where it ends from `was` (a share of the track) over `millis` - a month landing on the page. |
+| 7016 | 6 | `protected void layoutChildren()` _(in Pieces.RangeBar)_ |  |
+
+### THE PIECES THE FUND ADDED (0.7.39) (lines 7024-7142)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7046 | 31 | `public static javafx.scene.control.TextField searchBox(String text, String prompt, double width, Consumer<String> typed, Runnab...` | A search box (0.7.39): `text` in it, `prompt` when empty, `width` wide; `typed` on every key, `entered` on Enter. |
+| 7084 | 10 | `static void keyed(Region row, Runnable go)` | A row that is pressed made one the keyboard presses too (UX11): Tab reaches it, Enter does `go`, and a ring is round it while it has the focus; a null `go` is no door. |
+| 7104 | 1 | **type** `public record Pnl(String text, String tone)` | A gain or a loss in words and its colour: "▲ +D$149.6M (+420.2%)" green, "▼ −D$5,141 (−87.0%)" red, "▲ +D$368 (+0.2%)" and "D$0" in the body's ink. |
+| 7112 | 15 | `public static Pnl pnl(String sym, double amount, double share)` | P&L (0.7.39, the spec's D7): `amount` in the city's money with its mark `sym`, signed, with an arrow, and `share` of the cost after it as a percentage (NaN: none). |
+| 7129 | 4 | `public static String tidyMoney(String shown)` | Money.money()'s words at a unit's edge in the next unit's: "$1000k" is "$1.0M", "$1000.0M" "$1.0B", "$1000.0B" "$1.0T" (0.7.39) - none of which Money writes since 0.7.40 (tightMoney()), so it changes nothing now. |
+| 7135 | 7 | `public static Label pnlLabel(String sym, double amount, double share, double size)` | ...as a figure that is never cut, at a size. |
+
+### WHO GOES WITHOUT (0.7.45) (lines 7143-7253)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7157 | 2 | **type** `public record Hunger(double rate, double pricedOut, double shortOfStock, String figure, String pricedOutWor...` | WHO GOES WITHOUT's words (pure: the probe reads them): the figure, each half's key, whether the shelves are the larger half, the sentence and the (i). |
+| 7167 | 1 | `public static Hunger hunger(Game g)` |  |
+| 7169 | 17 | `public static Hunger hunger(HouseholdBalance hb)` |  |
+| 7191 | 3 | `public static String goingShortFigure(HouseholdBalance bal)` | GOING SHORT's figure: the share of the people measured, or none where nobody was. |
+| 7205 | 5 | `public static String goingShortNote(HouseholdBalance bal)` | GOING SHORT's note: which of the two hungers it is (0.7.27). |
+| 7211 | 12 | `private static String goingShortOf(HouseholdBalance bal, String nobody)` |  |
+| 7225 | 6 | `public static String smallShare(double share)` | A share of the people, to one place, two under a tenth of a point: "26.8%", "0.04%", "none". |
+| 7233 | 20 | `public static VBox whoGoesWithout(Game g, Runnable shops)` | WHO GOES WITHOUT as a card: the figure, the two halves on a bar of the whole city, the sentence, and a door to the shops when they are the larger half. |
 

@@ -1,4 +1,4 @@
-# MoneyReformCheck.java - 2,494 lines · 81 methods · 7 constants · harnesses
+# MoneyReformCheck.java - 2,496 lines · 81 methods · 7 constants · harnesses
 
 `ham/citybuildersim/MoneyReformCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -123,7 +123,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 66 | 2429 | **type** `public class MoneyReformCheck` | The moneys reforming themselves (CUR1, MoneyReform): the rule, the units and how often it fires on the real world, without a city. |
+| 66 | 2431 | **type** `public class MoneyReformCheck` | The moneys reforming themselves (CUR1, MoneyReform): the rule, the units and how often it fires on the real world, without a city. |
 | 71 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 76 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 82 | 127 | `public static void main(String[] args) throws Exception` |  |

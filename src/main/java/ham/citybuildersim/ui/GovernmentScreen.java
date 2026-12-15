@@ -1149,8 +1149,8 @@ final class GovernmentScreen {
 
     /** A full year's comparable wealth, or the reason the ratio cannot yet be measured. */
     static String wealthWords(GovernmentView view) {
-        if (Double.isFinite(view.wealthYears())) return "The government holds "
-                + minus(String.format("%.1f", view.wealthYears())) + " years of its revenue · " + view.band().label();
+        if (Double.isFinite(view.wealthYears())) return "The government " + GovernmentView.yearsWords(view.wealthYears())
+                + " · " + view.band().label();
         return "Government wealth: " + m(view.netWealth()) + (view.annualRevenue() <= 0
                 ? " · no revenue to compare" : " · needs a full year of revenue");
     }

@@ -6713,7 +6713,7 @@ public final class BuildScreen {
                 javafx.scene.layout.GridPane grid = equalColumns(3, TILE_GAP);
                 for (int i = 0; i < loans.size(); i++) {
                     RunOffer o = loans.get(i);
-                    grid.add(Kept.scope(o.way(), () -> coverCash(offerCard(o.name(), null, o.quote(), o.rate(), o.tone(), o.ending(),
+                    grid.add(Kept.scope(o.way(), () -> coverCash(offerCard(o.name(), null, o.quote(), ui.game.askBaseline(o.quote(), o.way() == null ? null : GapFunding.termsInMonths(o.way())), o.rate(), o.tone(), o.ending(),
                             o.action(), Icons.BUILD, Palette.BUILDING, o.issue(), Money::money, termPicker(o)), o.quote())), i, 0);
                 }
                 grid.add(Kept.scope(GapFunding.Way.OVERDRAFT, () -> overdraftCard(run, from, w, overdraft)), loans.size(), 0);
