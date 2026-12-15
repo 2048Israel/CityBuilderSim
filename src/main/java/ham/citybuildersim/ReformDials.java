@@ -2,14 +2,18 @@ package ham.citybuildersim;
 
 import ham.citybuildersim.ResearchCatalog.Field;
 import ham.citybuildersim.ui.KeptBench;
+import ham.citybuildersim.ui.Pieces.ActionButton;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
+import javafx.scene.control.TextField;
 
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -124,10 +128,143 @@ final class ReformDials {
             checkExchange(bench, currency, when, "Peg", "xr:peg", exchange.getPegPerAnchor(), foundingRate / factor, " · revalue", " · devalue");
             game.setCurrencyRegime(ForeignAccounts.Regime.BAND);
             checkExchange(bench, currency, when, "Band centre", "xr:centre", exchange.getBandCentre(), foundingRate / factor, "", "");
-            if (factor == 1000) checkUnitLimit(game, factor, fuel);
+            if (factor == 1000) {
+                checkCashSteps(game, bench, factor);
+                checkBuybackPresets(game, bench);
+                checkFundingGap(game, bench);
+                checkInvestorEstimate(game, bench);
+                checkUnitLimit(game, factor, fuel);
+            }
         } finally {
             bench.release();
         }
+    }
+
+    private static void checkCashSteps(Game game, KeptBench bench, double factor) {
+        bench.narrow(false);
+        game.setCashForTest(2);
+        KeptBench.Page fund = bench.finances("Fund cash", "The city's fund", "Rules & cash");
+        fresh(bench, fund);
+        double fundStep = KeptBench.fundMoneyStep() / factor;
+        List<String> steps = bench.fundStepLabels();
+        String step = steps.stream().filter(label -> isStep(label, fundStep)).findFirst().orElse(null);
+        boolean pressed = step != null && bench.pressChip(step);
+        bench.drawKept(fund);
+        ActionButton payIn = action(bench, "Pay in ");
+        check("at 1000:1 the fund lets the player select 1,000 kr from 2,000 kr",
+                pressed && close(bench.fundAsk(), fundStep) && payIn != null
+                        && close(KeptBench.typedAsk(payIn.press().main().substring("Pay in ".length())), fundStep), steps.toString());
+
+        double cash = .27220;
+        game.setCashForTest(cash);
+        bench.fundAsk(fundStep);
+        bench.drawKept(fund);
+        payIn = action(bench, "Pay in ");
+        String button = payIn == null ? "" : payIn.press().main();
+        check("the treasury-limited pay-in button says Pay in 272.20 kr", button.equals("Pay in 272.20 kr"), button);
+        double held = game.getFund().getCash();
+        DecisionLog history = game.getDecisions();
+        int count = history.size();
+        if (payIn != null) KeptBench.click(payIn);
+        check("pressing Pay in moves exactly 272.20 kr from the treasury to the fund",
+                game.getCash() == 0 && close(game.getFund().getCash() - held, cash));
+        DecisionLog.Entry entry = history.last();
+        check("History records the 272.20 kr moved by the pay-in button",
+                history.size() == count + 1 && entry != null && entry.kind().equals(DecisionLog.FUND)
+                        && entry.label().equals("Paid 272.20 kr into the fund"),
+                entry == null ? "" : entry.label());
+
+        game.setCashForTest(2);
+        KeptBench.Page trade = bench.trade("Reserve exchange", "The vault and the $");
+        fresh(bench, trade);
+        double exchangeStep = 1 / factor;
+        Label exchangeAsk = bench.labelOf("HOW MUCH TO BUY");
+        List<String> exchangeSteps = exchangeAsk == null ? List.of() : KeptBench.wordsUnder(exchangeAsk.getParent()).stream()
+                .filter(label -> label.startsWith("+")).toList();
+        String chip = exchangeSteps.stream().filter(label -> isStep(label, exchangeStep)).findFirst().orElse(null);
+        boolean stepped = chip != null && bench.pressChip(chip);
+        bench.drawKept(trade);
+        ActionButton buy = action(bench, "Buy ");
+        String quote = buy == null ? "" : buy.press().main();
+        int moneyEnds = quote.indexOf(" of ");
+        double quoted = moneyEnds > 0 ? KeptBench.typedAsk(quote.substring("Buy ".length(), moneyEnds)) : Double.NaN;
+        if (stepped && buy != null) KeptBench.click(buy);
+        check("at 1000:1 the exchange's first step selects and spends 1 kr",
+                stepped && close(quoted, exchangeStep) && close(2 - game.getCash(), exchangeStep),
+                exchangeSteps + ", " + quote + ", cash " + game.getCash());
+    }
+
+    private static boolean isStep(String label, double amount) {
+        return label.startsWith("+") && close(KeptBench.typedAsk(label.substring(1)), amount);
+    }
+
+    private static ActionButton action(KeptBench bench, String prefix) {
+        return bench.pageTop().stream().flatMap(node -> KeptBench.nodesUnder(node).stream())
+                .filter(ActionButton.class::isInstance).map(ActionButton.class::cast)
+                .filter(button -> button.press().main().startsWith(prefix)).findFirst().orElse(null);
+    }
+
+    private static void checkBuybackPresets(Game game, KeptBench bench) {
+        double face = .00160;
+        Debt debt = new LongTermBond(face, 120, game.getMonth(), .05);
+        game.getDebtManager().getDebt().add(debt);
+        check("fixture: the whole 1.60 kr bond is on offer", close(game.buybackOfferable(debt), face));
+        KeptBench.Page page = bench.finances("Close it now", "The book", "Every piece");
+        bench.home(page);
+        bench.financesClose(debt);
+        bench.drawKept(page);
+        checkBuybackPreset(bench, page, "a quarter", .00040, "0.40 kr");
+        checkBuybackPreset(bench, page, "a half", .00080, "0.80 kr");
+        game.getDebtManager().getDebt().remove(debt);
+    }
+
+    private static void checkBuybackPreset(KeptBench bench, KeptBench.Page page, String chip, double expected, String shown) {
+        boolean pressed = bench.pressChip(chip);
+        bench.drawKept(page);
+        TextField box = bench.financesCloseBoxes()[0];
+        String typed = box == null ? "" : box.getText();
+        check("the buyback ticket's " + chip + " of 1.60 kr reads back as " + shown,
+                pressed && close(KeptBench.typedAsk(typed), expected), typed);
+    }
+
+    private static void checkFundingGap(Game game, KeptBench bench) {
+        BuildingsTemplate bus = game.getBuildingManager().getTemplateByName("Bus Network");
+        LandManager land = game.getLandManager();
+        land.setOwnedSqFt(land.getOwnedSqFt() + bus.getLandSqFt());
+        Map<BuildingsTemplate, Long> run = Map.of(bus, 1L);
+        double invoice = game.buildRunInvoice(run), gap = .00040;
+        game.setCashForTest(invoice - gap);
+        check("fixture: one bus order can go ahead with a funding gap of 0.40 kr",
+                game.buildRunAhead(run) == 1 && close(game.buildFundingGap(run), gap));
+        fresh(bench, bench.buildFunding(bus, 1));
+        Set<String> words = MoneyWordsCheck.pageWords(bench);
+        check("Build funding shows the 0.40 kr gap in its summary and bar",
+                words.contains("short by 0.40 kr") && words.contains("short 0.40 kr"));
+    }
+
+    private static void checkInvestorEstimate(Game game, KeptBench bench) {
+        BuildingsTemplate camp = game.getBuildingManager().getTemplateByName("Logging Camp");
+        BusinessInvestment investors = game.getBusinessInvestment();
+        // Pulpwood receipts otherwise put the estimate above the target even with free sawlogs.
+        GoodsMarket pulpwood = game.getMarkets().get(Good.PULPWOOD);
+        pulpwood.setLocalPrice(0);
+        pulpwood.setWorldPrices(0, 0);
+        GoodsMarket logs = game.getMarkets().get(Good.SAWLOGS);
+        double low = 0, high = 1, target = .000363;
+        // Set the sawlog quote from the live estimate so the fixture still works when costs change.
+        for (int i = 0; i < 45; i++) {
+            double price = (low + high) / 2;
+            logs.setLocalPrice(price);
+            logs.setWorldPrices(price, price);
+            if (investors.estimatedMonthlyProfit(Sectors.FORESTRY, camp) < target) low = price;
+            else high = price;
+        }
+        double estimate = BuildCard.investors(game, camp).estimate();
+        check("fixture: the live Logging Camp estimate is 0.363 kr a month",
+                Math.abs(estimate - target) < .0000005, "" + estimate);
+        fresh(bench, bench.sectors("Forestry Investors", Sectors.FORESTRY, "Investors", false));
+        check("the Forestry Investors page shows the live 0.363 kr estimate",
+                MoneyWordsCheck.pageWords(bench).stream().anyMatch(words -> words.contains("its investors reckon 0.363 kr a month")));
     }
 
     private static void quoteGoldAtOneDollar(ForeignAccounts exchange) {
