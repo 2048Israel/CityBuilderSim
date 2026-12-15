@@ -19,20 +19,21 @@ January 1900 unless marked. The notes give the method and pictures.
 | Same panels in March with an alert | 15 | 13 |
 | Build overview | 112 | 61 |
 | Build scrolled to Automatic building | 183 | 149 |
-| Build > Infrastructure | 130 | 105 |
-| Same list with Gravel Road selected | 136 | 113 |
+| Build > Infrastructure | 130 | 107 |
+| Same list with Gravel Road selected | 136 | 115 |
 
 ## changelog
 ### {next} — WRD1-A1, plain words on the opening screens — 2026-12-15, ready, see docs/queue/WRD1-A1-notes.md
 The eight tutorial cards use 200 words, down from 252. They name the
 Build and Policy controls and explain automatic repayments. The launch
-note keeps the demo limit and save warning. Alerts name the figures and
-where each link goes. Build shows the cash needed for the selected order
-and explains how bills can use bond proceeds. Public projects have an
-Output filter and private ones have Staffing. The map fits at 960 × 540.
-Finances and Bank jump to the selected cards at that size too. Long
-labels fit on the private building card, the Borrow ticket and Household
-money. WRD1-A continues with Finances, Bank and Policy.
+note keeps the demo limit and save warning. Alerts name their figures
+and destinations. The map and tutorial say when the bank is missing or
+has failed. Build shows the selected order’s cash shortfall and explains
+how bills can use bond proceeds. Infrastructure’s “Output or staffing”
+filter explains which test applies to each building. The map fits at
+960 × 540 and the Finances and Bank links reach their cards at that size.
+Long labels fit on the private building card, the Borrow ticket and
+Household money. WRD1-A continues with Finances, Bank and Policy.
 
 ## cost
 The gate counts Alerts, FirstHour and FirstGoal as simulation files.
