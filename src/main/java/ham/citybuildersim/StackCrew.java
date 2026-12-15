@@ -105,13 +105,23 @@ final class StackCrew {
         private final FleetEconomics.State fleet;
         private final Map<String, Long> offTheOrder;
         private final Map<BuildingsTemplate, FleetEconomics.State> surroundings;
+        private final double trucksAhead;
 
         Opening(Game game, NewUnit unit) {
-            this(game, unit.template(), unit.fitted(), unit.recipeIds());
+            this(game, unit, FleetPlan.ProjectedCity.EMPTY);
+        }
+
+        Opening(Game game, NewUnit unit, FleetPlan.ProjectedCity ahead) {
+            this(game, unit.template(), unit.fitted(), unit.recipeIds(), ahead);
         }
 
         /** Also used by equipment-only templates, whose new units keep the template's operating figures. */
         Opening(Game game, BuildingsTemplate template, Set<String> fitted, String[] recipes) {
+            this(game, template, fitted, recipes, FleetPlan.ProjectedCity.EMPTY);
+        }
+
+        private Opening(Game game, BuildingsTemplate template, Set<String> fitted, String[] recipes,
+                        FleetPlan.ProjectedCity ahead) {
             this.game = game;
             this.template = template;
             BuildingsStacks stack = game.getBuildingManager().getStack(template);
@@ -120,7 +130,8 @@ final class StackCrew {
             long queued = pending(game, template, stack);
             committed = Math.addExact(remaining, queued);
             boolean sector = FleetEconomics.hasSectorForms(template);
-            surroundings = sector ? FleetEconomics.surroundings(game, template.getOperator(), template, true) : null;
+            surroundings = sector ? ahead.surroundings(game, template.getOperator(), template, true, false) : null;
+            trucksAhead = ahead.deliveredTrucks();
             if (sector || fitted != null && game.foundedUnfitted()) {
                 String[] ids = template.hasRunningRecipes() || recipes == null ? template.runningRecipeIds() : recipes;
                 Set<String> loose = looseFit(game, stack);
@@ -149,7 +160,7 @@ final class StackCrew {
 
         FleetEconomics economics(long count, double deliveredTrucks) {
             return fleet == null ? null : new FleetEconomics(game, template, fleet, fleet.withOpening(offTheOrder, count),
-                    before, surroundings, 0, deliveredTrucks);
+                    before, surroundings, trucksAhead, trucksAhead + deliveredTrucks);
         }
 
         double equipmentRoyaltyBefore(double rate) {

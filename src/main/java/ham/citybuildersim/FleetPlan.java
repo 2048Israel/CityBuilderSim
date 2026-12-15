@@ -16,15 +16,16 @@ public final class FleetPlan {
     private final int landmass;
     private final double landCost;
     private final Delivery delivery;
+    private final ProjectedCity ahead;
     private StackCrew.Opening opening;
     private FleetEconomics economics;
 
-    FleetPlan(Game game, Fitout fit, long count, int landmass, double landCost, Map<Good, Double> carriedAhead) {
-        this(game, fit.template(), fit, null, count, landmass, landCost, openingDelivery(game, fit, count, carriedAhead));
+    FleetPlan(Game game, Fitout fit, long count, int landmass, double landCost, ProjectedCity ahead) {
+        this(game, fit.template(), fit, null, count, landmass, landCost, openingDelivery(game, fit, count, ahead), ahead);
     }
 
     private FleetPlan(Game game, BuildingsTemplate template, Fitout fit, Equipment refit, long count,
-                      int landmass, double landCost, Delivery delivery) {
+                      int landmass, double landCost, Delivery delivery, ProjectedCity ahead) {
         this.game = game;
         this.template = template;
         this.fit = fit;
@@ -33,11 +34,12 @@ public final class FleetPlan {
         this.landmass = landmass;
         this.landCost = landCost;
         this.delivery = delivery;
+        this.ahead = ahead;
     }
 
     static FleetPlan refit(Game game, BuildingsTemplate template, Equipment piece) {
         return new FleetPlan(game, template, null, piece, 1,
-                Landmasses.NO_LANDMASS, 0, Delivery.quote(game, List.of(piece), 1));
+                Landmasses.NO_LANDMASS, 0, Delivery.quote(game, List.of(piece), 1), ProjectedCity.EMPTY);
     }
 
     public BuildingsTemplate template() { return template; }
@@ -48,11 +50,23 @@ public final class FleetPlan {
     public double equipmentCost() { return delivery.total(); }
     public double deliveredTrucks() { return delivery.trucks(); }
 
+    public Map<Good, Markets.Draw> purchases() {
+        Map<Good, Markets.Draw> purchases = new EnumMap<>(Good.class);
+        delivery.goods().forEach((good, purchase) -> purchases.put(good, purchase.quote()));
+        return Collections.unmodifiableMap(purchases);
+    }
+
     Delivery delivery() { return delivery; }
     Equipment refitPiece() { return refit; }
 
     boolean matchesRefit(Game game, BuildingsTemplate template, Equipment piece) {
         return this.game == game && this.template == template && refit == piece;
+    }
+
+    boolean sameCommitment(FleetPlan other) {
+        return other != null && game == other.game && template == other.template && count == other.count
+                && java.util.Objects.equals(fit, other.fit) && refit == other.refit && landmass == other.landmass
+                && landCost == other.landCost && delivery.sameDelivery(other.delivery);
     }
 
     FleetEconomics economics(NewUnit unit) {
@@ -76,15 +90,69 @@ public final class FleetPlan {
     }
 
     StackCrew.Opening opening(NewUnit unit) {
-        if (opening == null) opening = new StackCrew.Opening(game, unit);
+        if (opening == null) opening = new StackCrew.Opening(game, unit, ahead);
         return opening;
     }
 
-    static Delivery openingDelivery(Game game, Fitout fit, long count, Map<Good, Double> carriedAhead) {
+    static Delivery openingDelivery(Game game, Fitout fit, long count, ProjectedCity ahead) {
         if (!fit.isChosen() || count <= 0) return Delivery.NONE;
         List<Equipment> carried = fit.template().getEquipment().stream()
                 .filter(piece -> fit.comesWith(piece.getId()) && !Fitout.inThePrice(piece)).toList();
-        return Delivery.quote(game, carried, count, carriedAhead);
+        return Delivery.quote(game, carried, count, ahead);
+    }
+
+    /** Commitments made by earlier rows, added to the city's standing and queued fleet. */
+    static final class ProjectedCity {
+        static final ProjectedCity EMPTY = new ProjectedCity(Map.of(), Map.of(), 0);
+        private final Map<BuildingsTemplate, FleetPlan> openings;
+        private final Map<Good, Map<Sector, Double>> reserved;
+        private final double deliveredTrucks;
+
+        private ProjectedCity(Map<BuildingsTemplate, FleetPlan> openings, Map<Good, Map<Sector, Double>> reserved,
+                              double deliveredTrucks) {
+            this.openings = openings;
+            this.reserved = reserved;
+            this.deliveredTrucks = deliveredTrucks;
+        }
+
+        ProjectedCity withOpening(FleetPlan plan, Markets.Purchase paving) {
+            var next = new java.util.LinkedHashMap<>(openings);
+            next.put(plan.template(), plan);
+            Map<Good, Map<Sector, Double>> goods = new EnumMap<>(Good.class);
+            goods.putAll(reserved);
+            plan.delivery().goods().values().forEach(purchase -> addPurchase(goods, purchase));
+            if (paving != null) addPurchase(goods, paving);
+            return new ProjectedCity(next, goods, deliveredTrucks + plan.deliveredTrucks());
+        }
+
+        private static void addPurchase(Map<Good, Map<Sector, Double>> goods, Markets.Purchase purchase) {
+            var next = new java.util.HashMap<>(goods.getOrDefault(purchase.good(), Map.of()));
+            Markets.reserve(purchase, next);
+            if (!next.isEmpty()) goods.put(purchase.good(), next);
+        }
+
+        Map<Sector, Double> remaining(Good good) { return reserved.getOrDefault(good, Map.of()); }
+        double deliveredTrucks() { return deliveredTrucks; }
+
+        Map<BuildingsTemplate, FleetEconomics.State> surroundings(Game game, String sector,
+                BuildingsTemplate excluded, boolean sites, boolean frozenOnly) {
+            var fleets = FleetEconomics.surroundings(game, sector, excluded, sites, frozenOnly);
+            openings.forEach((template, order) -> {
+                if (template == excluded || !FleetEconomics.covers(template, sector)) return;
+                var live = fleets.get(template);
+                if (live == null) {
+                    var unit = NewUnit.withFit(game, order.fit());
+                    live = new FleetEconomics.State(0, Map.of(), unit.recipeIds());
+                }
+                fleets.put(template, add(live, order));
+            });
+            return fleets;
+        }
+
+        private static FleetEconomics.State add(FleetEconomics.State base, FleetPlan order) {
+            return base.withOpening(order.fit().without().stream().collect(
+                    java.util.stream.Collectors.toMap(id -> id, id -> 1L)), order.count());
+        }
     }
 
     /** Every good is quoted once at the combined quantity the buyers will draw. */
@@ -92,10 +160,10 @@ public final class FleetPlan {
         private static final Delivery NONE = new Delivery(Map.of(), 0, 0, 0);
 
         static Delivery quote(Game game, List<Equipment> pieces, long count) {
-            return quote(game, pieces, count, Map.of());
+            return quote(game, pieces, count, ProjectedCity.EMPTY);
         }
 
-        static Delivery quote(Game game, List<Equipment> pieces, long count, Map<Good, Double> carriedAhead) {
+        static Delivery quote(Game game, List<Equipment> pieces, long count, ProjectedCity ahead) {
             if (pieces.isEmpty()) return NONE;
             Map<Good, Double> needs = new EnumMap<>(Good.class);
             double work = 0, trucks = 0;
@@ -109,7 +177,7 @@ public final class FleetPlan {
             double net = work, grossGoods = 0;
             for (var need : needs.entrySet()) {
                 Good good = need.getKey();
-                Markets.Purchase purchase = game.getMarkets().planPurchase(good, need.getValue(), game.getSectors(), carriedAhead.getOrDefault(good, 0.0));
+                Markets.Purchase purchase = game.getMarkets().planPurchase(good, need.getValue(), game.getSectors(), ahead.remaining(good));
                 goods.put(good, purchase);
                 Markets.Draw quote = purchase.quote();
                 net += quote.cost() - quote.localCost() * game.fittingSupplierRate(good);
@@ -117,6 +185,12 @@ public final class FleetPlan {
             }
             double total = net / (1 - game.buildersSalesRate());
             return new Delivery(Collections.unmodifiableMap(goods), total, total - work - grossGoods, trucks);
+        }
+
+        boolean sameDelivery(Delivery other) {
+            if (total != other.total || salesTax != other.salesTax || trucks != other.trucks
+                    || !goods.keySet().equals(other.goods.keySet())) return false;
+            return goods.entrySet().stream().allMatch(entry -> entry.getValue().samePurchase(other.goods.get(entry.getKey())));
         }
 
         static double trucksFor(Equipment piece, long count) {

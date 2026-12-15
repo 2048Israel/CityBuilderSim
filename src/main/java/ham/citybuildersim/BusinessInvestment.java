@@ -2415,7 +2415,7 @@ public class BusinessInvestment {
         BuildingsTemplate t = fit.template();
         double cashEach = buildingManager.nonMaterialCost(fit);
         // A chosen carry-in is paid at the order, at its own delivered price and tax.
-        double delivery = newUnitGame == null ? 0 : FleetPlan.openingDelivery(newUnitGame, fit, quantity, Map.of()).total();
+        double delivery = newUnitGame == null ? 0 : FleetPlan.openingDelivery(newUnitGame, fit, quantity, FleetPlan.ProjectedCity.EMPTY).total();
         double stock = buildingManager.getConstructionMaterials();
         double required = t.getConstructionMaterials() * (double) quantity;
         double shortfall = Math.max(required - stock, 0);

@@ -388,19 +388,20 @@ public final class RecipeChanges {
     }
 
     static double netGainForSet(Game game, BuildingsTemplate t, Equipment piece, java.util.Set<String> fitted,
-                                java.util.Set<String> looseFitted, long quantity, long completing, boolean legacy) {
+                                java.util.Set<String> looseFitted, long quantity, long completing, boolean legacy,
+                                FleetPlan.ProjectedCity ahead) {
         Recipes.Prices prices = Recipes.pricesOf(game, t);
-        return gainForOpening(game, t, piece, fitted, looseFitted, quantity, completing, prices, true, legacy);
+        return gainForOpening(game, t, piece, fitted, looseFitted, quantity, completing, prices, true, legacy, ahead);
     }
 
     /** Gross gain of one piece on a fresh opening, for the form's own valuation. */
     static double gainForSet(Game game, BuildingsTemplate t, Equipment piece, java.util.Set<String> fitted) {
-        return gainForOpening(game, t, piece, fitted, fitted, 1, 0, Recipes.pricesOf(game, t), false, false);
+        return gainForOpening(game, t, piece, fitted, fitted, 1, 0, Recipes.pricesOf(game, t), false, false, FleetPlan.ProjectedCity.EMPTY);
     }
 
     private static double gainForOpening(Game game, BuildingsTemplate t, Equipment piece, java.util.Set<String> fitted,
                                          java.util.Set<String> looseFitted, long count, long completing, Recipes.Prices prices,
-                                         boolean net, boolean legacy) {
+                                         boolean net, boolean legacy, FleetPlan.ProjectedCity ahead) {
         java.util.Set<String> with = new java.util.HashSet<>(fitted), without = new java.util.HashSet<>(fitted);
         with.add(piece.getId());
         without.remove(piece.getId());
@@ -414,10 +415,11 @@ public final class RecipeChanges {
         FleetEconomics.State before = committed.withOpening(offBefore, count);
         FleetEconomics.State after = committed.withOpening(offAfter, count);
         Map<BuildingsTemplate, FleetEconomics.State> surroundings = sector
-                ? FleetEconomics.surroundings(game, t.getOperator(), t, true, legacy) : null;
+                ? ahead.surroundings(game, t.getOperator(), t, true, legacy) : null;
+        double trucks = ahead.deliveredTrucks();
         FleetEconomics change = new FleetEconomics(game, t, before, after, null, surroundings,
-                legacy ? 0 : FleetEconomics.openingTrucks(t, offBefore, count),
-                legacy ? 0 : FleetEconomics.openingTrucks(t, offAfter, count));
+                trucks + (legacy ? 0 : FleetEconomics.openingTrucks(t, offBefore, count)),
+                trucks + (legacy ? 0 : FleetEconomics.openingTrucks(t, offAfter, count)));
         FleetEconomics.State empty = new FleetEconomics.State(0, Map.of(), ids);
         // A lot has its own prerequisites even when the older buildings lack them.
         double gross = fittingGross(t, piece, change, prices, empty.withOpening(offBefore, count), empty.withOpening(offAfter, count), 1);

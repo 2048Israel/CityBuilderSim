@@ -196,7 +196,11 @@ public final class EquipmentFit {
      * nothing for one that is not the template's recipe piece.
      */
     private record Opening(Set<String> fitted, Set<String> looseFitted, long quantity, long completing, boolean legacy,
-                           java.util.function.ToDoubleFunction<Fitout> invoice) {}
+                           java.util.function.ToDoubleFunction<Fitout> invoice, FleetPlan.ProjectedCity ahead) {}
+
+    static double gainForRefit(Game game, BuildingsTemplate t, Equipment piece, FleetPlan plan) {
+        return gainOf(game, t, piece, null, plan);
+    }
 
     private static double gainOf(Game game, BuildingsTemplate t, Equipment piece, Opening proposed, FleetPlan refit) {
         if (!game.foundedUnfitted()) return grossGainOf(game, t, piece) * (proposed == null ? 1 : proposed.quantity());
@@ -206,7 +210,7 @@ public final class EquipmentFit {
         if (t.changeNeeds(piece.getId()) || recipePiece || piece.getEnds() != null) {
             return proposed == null ? RecipeChanges.netGainForRefit(game, t, piece, refit)
                     : RecipeChanges.netGainForSet(game, t, piece, proposed.fitted(), proposed.looseFitted(),
-                            proposed.quantity(), proposed.completing(), proposed.legacy());
+                            proposed.quantity(), proposed.completing(), proposed.legacy(), proposed.ahead());
         }
         return 0;
     }
@@ -277,11 +281,11 @@ public final class EquipmentFit {
         if (quantity <= 0) throw new IllegalArgumentException("opening quantity must be positive");
         java.util.function.ToDoubleFunction<Fitout> invoice = fit -> game.quoteBuildWithFitout(fit, quantity).total;
         if (!game.foundedUnfitted() || !piece.knownAt(game.getMonth(), game.getResearch()))
-            return priced(game, t, piece, quantity, new Opening(Set.of(), Set.of(), quantity, 0, false, invoice));
+            return priced(game, t, piece, quantity, new Opening(Set.of(), Set.of(), quantity, 0, false, invoice, FleetPlan.ProjectedCity.EMPTY));
         Set<String> chosen = fittedForNew(game, t, quantity);
         Set<String> candidate = new java.util.HashSet<>(chosen);
         candidate.add(piece.getId());
-        Verdict value = priced(game, t, piece, quantity, new Opening(candidate, chosen, quantity, 0, false, invoice));
+        Verdict value = priced(game, t, piece, quantity, new Opening(candidate, chosen, quantity, 0, false, invoice, FleetPlan.ProjectedCity.EMPTY));
         if (chosen.contains(piece.getId()) || value.kind() != Kind.PAYS) return value;
         return new Verdict(Kind.NOT_YET, value.templateId(), value.pieceId(), value.gain(), value.cost(), value.lifeMonths(),
                 value.realRate(), value.factor(), value.earnsBack(), value.hurdle(), value.earningsOnCost());
@@ -297,7 +301,12 @@ public final class EquipmentFit {
     /** A distinct site, or a later order in a run, prices alternatives in its own quote context. */
     static Set<String> fittedForNew(Game game, BuildingsTemplate t, long quantity,
                                     java.util.function.ToDoubleFunction<Fitout> invoice) {
-        return NewUnit.standingWhile(() -> chosenForNew(game, t, quantity, 0, false, invoice));
+        return fittedForNew(game, t, quantity, invoice, FleetPlan.ProjectedCity.EMPTY);
+    }
+
+    static Set<String> fittedForNew(Game game, BuildingsTemplate t, long quantity,
+                                    java.util.function.ToDoubleFunction<Fitout> invoice, FleetPlan.ProjectedCity ahead) {
+        return NewUnit.standingWhile(() -> chosenForNew(game, t, quantity, 0, false, invoice, ahead));
     }
 
     /** Equipment with no known alternative has the same opening fit at every order size. */
@@ -311,17 +320,18 @@ public final class EquipmentFit {
     /** Legacy buildings with no saved fitout are already on the stack when their equipment is chosen. */
     static Set<String> fittedAtCompletion(Game game, BuildingsTemplate t, long completed) {
         return NewUnit.standingWhile(() -> chosenForNew(game, t, completed, completed, true,
-                fit -> game.quoteBuildWithFitout(fit, completed).total));
+                fit -> game.quoteBuildWithFitout(fit, completed).total, FleetPlan.ProjectedCity.EMPTY));
     }
 
     /** A legacy site has no recorded fit. Preview the finish decision at today's prices. */
     static Set<String> fittedOnSite(Game game, BuildingsTemplate t, long loose) {
         return NewUnit.standingWhile(() -> chosenForNew(game, t, loose, 0, true,
-                fit -> game.quoteBuildWithFitout(fit, loose).total));
+                fit -> game.quoteBuildWithFitout(fit, loose).total, FleetPlan.ProjectedCity.EMPTY));
     }
 
     private static Set<String> chosenForNew(Game game, BuildingsTemplate t, long quantity, long completing,
-                                            boolean legacy, java.util.function.ToDoubleFunction<Fitout> invoice) {
+                                            boolean legacy, java.util.function.ToDoubleFunction<Fitout> invoice,
+                                            FleetPlan.ProjectedCity ahead) {
         Set<String> chosen = new LinkedHashSet<>();
         for (Equipment piece : t.getEquipment())
             if (!game.foundedUnfitted() || piece.knownAt(game.getMonth(), game.getResearch())) chosen.add(piece.getId());
@@ -331,7 +341,7 @@ public final class EquipmentFit {
         while (!chosen.isEmpty()) {
             Equipment worst = null;
             double margin = Double.POSITIVE_INFINITY;
-            Opening proposed = new Opening(chosen, chosen, quantity, completing, legacy, eachFit);
+            Opening proposed = new Opening(chosen, chosen, quantity, completing, legacy, eachFit, ahead);
             for (Equipment piece : t.getEquipment()) {
                 if (!chosen.contains(piece.getId())) continue;
                 Verdict value = priced(game, t, piece, quantity, proposed);

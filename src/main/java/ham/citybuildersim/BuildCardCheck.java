@@ -251,10 +251,27 @@ public class BuildCardCheck {
         return g;
     }
 
+    private static void financingOnFoothill() {
+        Game game = new Game(GameFiles.scratch("card-foothill-finance"));
+        quietly(game::run);
+        double dry = game.getCityLand().totalKm2(CityLand.DRY);
+        game.getCityLand().setCentreRelief(new double[] {0, dry, 0, 0, 0});
+        game.getLandManager().setAllocatedSqFt(0);
+        BuildingsTemplate farm = game.getBuildingManager().getTemplateByName("Mixed Farm");
+        var appraisal = BuildCard.appraise(game, farm);
+        Game.BuildQuote invoice = game.quoteBuild(farm, 1);
+        double required = invoice.total + invoice.plan().landCost();
+        assertTrue("the investor's cost and funding split include the actual foothill invoice and land",
+                invoice.prepCost > 0 && Math.abs(appraisal.cost() - required) <= 1e-8 * required
+                        && Math.abs(appraisal.owners() + appraisal.own() + appraisal.borrowed() - required) <= 1e-8 * required);
+    }
+
     public static void main(String[] args) throws Exception {
         Locale.setDefault(Locale.CANADA);
         out = System.out;
         quiet = new PrintStream(new OutputStream() { @Override public void write(int b) { } });
+        financingOnFoothill();
+        if (java.util.Arrays.asList(args).contains("foothill-finance")) System.exit(fails == 0 ? 0 : 1);
         Path root = TempDirs.create("buildcardcheck");
 
         Game g = town(root, "town");

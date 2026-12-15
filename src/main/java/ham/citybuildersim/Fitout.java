@@ -76,12 +76,17 @@ public final class Fitout {
     }
 
     static Fitout of(Game game, BuildingsTemplate t, long quantity, java.util.function.ToDoubleFunction<Fitout> invoice) {
+        return of(game, t, quantity, invoice, FleetPlan.ProjectedCity.EMPTY);
+    }
+
+    static Fitout of(Game game, BuildingsTemplate t, long quantity, java.util.function.ToDoubleFunction<Fitout> invoice,
+                     FleetPlan.ProjectedCity ahead) {
         if (t == null) return null;
         if (quantity <= 0) throw new IllegalArgumentException("opening quantity must be positive");
         if (game == null || !game.foundedUnfitted() || t.getEquipment().isEmpty() || NewUnit.resolving() || LicenceFees.pricing())
             return whole(t);
         Set<String> kept = invoice == null ? EquipmentFit.fittedForNew(game, t, quantity)
-                : EquipmentFit.fittedForNew(game, t, quantity, invoice);
+                : EquipmentFit.fittedForNew(game, t, quantity, invoice, ahead);
         return fromFitted(t, kept);
     }
 

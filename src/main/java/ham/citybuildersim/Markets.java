@@ -521,11 +521,24 @@ public final class Markets {
     }
 
     /** An accepted capital purchase consumes the supplier quantities and prices it was quoted. */
-    record Purchase(Good good, Draw quote, Split split, double localPrice, double importPrice) {}
+    record Purchase(Good good, Draw quote, Split split, double localPrice, double importPrice) {
+        boolean samePurchase(Purchase other) {
+            return good == other.good && quote.equals(other.quote) && localPrice == other.localPrice
+                    && importPrice == other.importPrice && split.makers().equals(other.split.makers())
+                    && java.util.Arrays.equals(split.gives(), other.split.gives());
+        }
+    }
 
     Purchase planPurchase(Good good, double units, Sectors sectors, double takenAhead) {
         GoodsMarket market = markets.get(good);
         Split split = split(good, units, sectors, takenAhead);
+        double local = market.getLocalPrice(), imported = market.importPrice();
+        return new Purchase(good, priceDraw(good, units, split, local, imported), split, local, imported);
+    }
+
+    Purchase planPurchase(Good good, double units, Sectors sectors, Map<Sector, Double> takenAhead) {
+        GoodsMarket market = markets.get(good);
+        Split split = split(good, units, sectors, 0, takenAhead);
         double local = market.getLocalPrice(), imported = market.importPrice();
         return new Purchase(good, priceDraw(good, units, split, local, imported), split, local, imported);
     }
@@ -555,11 +568,19 @@ public final class Markets {
      * @param takenAhead units drawn first by orders placed before this one
      */
     private static Split split(Good g, double units, Sectors sectors, double takenAhead) {
+        return split(g, units, sectors, takenAhead, Map.of());
+    }
+
+    private static Split split(Good g, double units, Sectors sectors, double takenAhead, Map<Sector, Double> reserved) {
+        if (!(units > 0)) return new Split(List.of(), new double[0], 0, 0);
         List<Sector> makers = new ArrayList<>();
-        for (Sector s : sectors.all()) if (s.isMaker(g) && s.getStock(g) > 0) makers.add(s);
+        for (Sector s : sectors.all()) if (s.isMaker(g) && reserved.getOrDefault(s, s.getStock(g)) > 0) makers.add(s);
         double[] stock = new double[makers.size()];
         double held = 0;
-        for (int i = 0; i < stock.length; i++) held += stock[i] = makers.get(i).getStock(g);
+        for (int i = 0; i < stock.length; i++) {
+            Sector maker = makers.get(i);
+            held += stock[i] = reserved.getOrDefault(maker, maker.getStock(g));
+        }
         if (takenAhead > 0) {
             double[] ahead = gives(stock, held, takenAhead);
             held = 0;
@@ -594,9 +615,18 @@ public final class Markets {
         return draw(g, buyer, buyerKey, units, split(g, units, sectors, 0), m.getLocalPrice(), m.importPrice(), false);
     }
 
-    void draw(Purchase purchase, Sector buyer) {
-        draw(purchase.good(), buyer, null, purchase.quote().units(), purchase.split(),
+    Draw draw(Purchase purchase, Sector buyer) {
+        return draw(purchase.good(), buyer, null, purchase.quote().units(), purchase.split(),
                 purchase.localPrice(), purchase.importPrice(), true);
+    }
+
+    static void reserve(Purchase purchase, Map<Sector, Double> remaining) {
+        Split split = purchase.split();
+        for (int i = 0; i < split.makers().size(); i++) {
+            Sector maker = split.makers().get(i);
+            double give = split.gives()[i];
+            if (give > 0) remaining.put(maker, remaining.getOrDefault(maker, maker.getStock(purchase.good())) - give);
+        }
     }
 
     private Draw draw(Good g, Sector buyer, String buyerKey, double units, Split split, double price, double importPrice,

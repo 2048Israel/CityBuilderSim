@@ -5129,12 +5129,20 @@ final class SectorScreen {
         int month = ui.game.getMonth();
         for (Equipment piece : t.getEquipment()) {
             if (!piece.knownAt(month, ui.game.getResearch()) || stack.getUnfitted(piece.getId()) - ui.game.getFittings().onSite(t.getId(), piece.getId()) <= 0) continue;
-            double cost = EquipmentFit.verdict(ui.game, stack, piece).cost();
+            Game.CityRefit offer = ui.game.quoteCityRefit(t, piece.getId());
+            double cost = offer.cost();
             String key = t.getId() + ":" + piece.getId();
             String refused = key.equals(fitRefusedKey) && fitRefusedMonth == ui.game.getMonth() ? fitRefused : null;
             return Kept.scope("fit:" + piece.getId(), () -> {
                 HBox pill = doorPill("Fit " + piece.getName() + (Double.isFinite(cost) ? " - " + m(cost) : ""), Icons.BUILD, Palette.BUILDING, () -> {
-                    String why = ui.game.fitForCity(t, piece.getId());
+                    Game.CityRefitResult result = ui.game.placeCityRefit(offer);
+                    String why = result.refusal();
+                    if (result.replacement() != null && why == null) {
+                        String supply = result.replacement().purchases().entrySet().stream()
+                                .map(entry -> BuildScreen.purchaseWords(entry.getKey(), entry.getValue()))
+                                .collect(java.util.stream.Collectors.joining(" · "));
+                        why = "The fitting offer changed. Press Fit again to confirm" + (supply.isEmpty() ? "." : " · " + supply);
+                    }
                     fitRefusedKey = why == null ? null : key;
                     fitRefused = why;
                     fitRefusedMonth = ui.game.getMonth();

@@ -24,6 +24,7 @@ public final class OpeningOrderCheck {
         Set<String> selected = Set.of(args);
         if (selected.isEmpty() || selected.contains("horses")) {
             horseOpening();
+            horseBasket();
             tractorWatchOpening();
         }
         if (selected.isEmpty() || selected.contains("scanner")) groceryScanner();
@@ -40,6 +41,7 @@ public final class OpeningOrderCheck {
         if (selected.isEmpty() || selected.contains("refit")) {
             pendingDepotRefit();
             selectedRefit();
+            cityRefitConsent();
         }
         System.out.printf("%n%d FAILED%n", failed);
         if (failed > 0) System.exit(1);
@@ -335,6 +337,36 @@ public final class OpeningOrderCheck {
                 "chosen " + decision.reason + ", selected " + accepted + ", fresh " + repriced + ", paid " + paid);
     }
 
+    private static void cityRefitConsent() throws Exception {
+        Game city = town("city-refit-consent", ResearchCatalog.knownFrom("FE8") - 1);
+        String tractor = "tractor";
+        BuildingsTemplate farm = standing(city, "Mixed Farm", 4, Set.of(tractor));
+        Sector maker = city.getSectors().byKey(Sectors.MANUFACTURING);
+        for (Sector sector : city.getSectors().all()) if (sector.isMaker(Good.MACHINERY)) sector.setStock(Good.MACHINERY, 0);
+        GoodsMarket machinery = city.getMarkets().get(Good.MACHINERY);
+        HistoricalRecipeCheck.priceForBothReaders(city, Good.MACHINERY, .5);
+        double needed = farm.getEquipment(tractor).getBuys().get(Good.MACHINERY);
+        maker.setStock(Good.MACHINERY, needed);
+        machinery.setLocalPrice(machinery.importPrice() / (1 - city.fittingSupplierRate(Good.MACHINERY)));
+        Game.CityRefit offer = city.quoteCityRefit(farm, tractor);
+        double cash = city.getCash();
+        maker.setStock(Good.MACHINERY, 0);
+        Game.CityRefitResult stale = city.placeCityRefit(offer);
+        Game.CityRefit replacement = stale.replacement();
+        check("the same gross fitting price with a changed source still needs a second consent",
+                replacement != null && near(offer.cost(), replacement.cost()) && near(needed, offer.purchases().get(Good.MACHINERY).local())
+                        && replacement.purchases().get(Good.MACHINERY).local() == 0 && cash == city.getCash()
+                        && city.getFittings().onSite(farm.getId(), tractor) == 0,
+                offer.cost() + " vs " + (replacement == null ? "no replacement" : replacement.cost()));
+        if (replacement != null) {
+            Game.CityRefitResult accepted = city.placeCityRefit(replacement);
+            check("renewed fitting consent pays the replacement once and adds the job",
+                    accepted.refusal() == null && accepted.replacement() == null && near(replacement.cost(), cash - city.getCash())
+                            && city.getFittings().onSite(farm.getId(), tractor) == 1,
+                    "paid " + (cash - city.getCash()) + ", " + accepted.refusal());
+        }
+    }
+
     private static void mixedDeliveryRun() throws Exception {
         Game city = town("machinery-run", ResearchCatalog.knownFrom("FE8") - 1);
         BuildingsTemplate mixed = standing(city, "Mixed Farm", 4, Set.of());
@@ -355,14 +387,32 @@ public final class OpeningOrderCheck {
         run.put(grain, 1L);
         Fitout mixedFit = city.quoteBuild(mixed, 1).fitout(), grainFit = city.quoteBuild(grain, 1).fitout();
         boolean fitted = mixedFit.comesWith("tractor") && grainFit.comesWith("tractor");
-        double quote = city.buildRunInvoice(run);
+        Game.BuildRun offer = city.quoteBuildRun(run);
+        double debt = city.getDebtManager().getAllPrincipal();
+        city.setCashForTest(offer.total() - 1);
         double cash = city.getCash();
-        Game.BuildResult first = city.buildStack(mixed, 1, false), second = city.buildStack(grain, 1, false);
-        check("successive farm orders reserve the same limited local machine stock once",
-                fitted && first == Game.BuildResult.SUCCESS && second == Game.BuildResult.SUCCESS
-                        && maker.getStock(Good.MACHINERY) == 0 && near(cash - city.getCash(), quote),
-                first + "/" + second + ", " + mixedFit + "/" + grainFit + ", stock " + maker.getStock(Good.MACHINERY)
-                        + ", quoted " + quote + " vs " + (cash - city.getCash()));
+        Game.BuildRunResult declined = city.placeBuildRun(offer);
+        check("the cash-only door leaves the whole short basket unplaced",
+                declined.placed() == 0 && declined.stop() == Game.BuildResult.NEEDS_FUNDING
+                        && city.getCash() == cash && city.getDebtManager().getAllPrincipal() == debt,
+                declined.stop() + ", cash " + city.getCash());
+        Auction.Cap cap = Auction.Cap.FILL;
+        GapFunding.Quote paper = GapFunding.bill(city, 1, Game.BUILD_NOTE_MONTHS, cap);
+        maker.setStock(Good.MACHINERY, 0);
+        Game.BuildRunResult stale = city.placeBuildRun(offer, paper, cap);
+        check("a changed supplier cannot debit or issue the paper for a basket",
+                paper.covers() && stale.replacement() != null && stale.placed() == 0 && !stale.issued()
+                        && city.getDebtManager().getAllPrincipal() == debt && city.getCash() == cash,
+                stale.stop() + ", covered paper " + paper.covers());
+        maker.setStock(Good.MACHINERY, stock);
+        Game.BuildRunResult funded = city.placeBuildRun(offer, paper, cap);
+        double paid = cash + paper.paper().cashReceived() - city.getCash();
+        check("successive funded farm orders draw the same limited local machine stock once",
+                fitted && funded.placed() == 2 && funded.stop() == Game.BuildResult.SUCCESS && funded.issued()
+                        && maker.getStock(Good.MACHINERY) == 0 && city.getDebtManager().getAllPrincipal() > debt
+                        && near(paid, offer.total()),
+                funded.stop() + ", " + mixedFit + "/" + grainFit + ", stock " + maker.getStock(Good.MACHINERY)
+                        + ", quoted " + offer.total() + " vs " + paid);
     }
 
     private static void finish(Game city, BuildingsTemplate template) {
@@ -427,6 +477,27 @@ public final class OpeningOrderCheck {
         check("the card quotes the crew the two delivered horse farms hire",
                 matches(quoted, opened), quoted[HANDS] + "/" + quoted[WATCH] + " vs " + grades(opened));
         check("the card quotes the fully staffed horse payroll change", near(actual, bill), bill + " vs " + actual);
+    }
+
+    private static void horseBasket() throws Exception {
+        Game city = town("horse-basket", 1);
+        BuildingManager buildings = city.getBuildingManager();
+        BuildingsTemplate mixed = buildings.getTemplateByName("Mixed Farm");
+        BuildingsTemplate livestock = buildings.getTemplateByName("Livestock Farm");
+        java.util.LinkedHashMap<BuildingsTemplate, Long> basket = new java.util.LinkedHashMap<>();
+        basket.put(mixed, 1L);
+        basket.put(livestock, 2L);
+        Agriculture agriculture = city.getSectors().agriculture();
+        long[] before = posts(agriculture);
+        double[] quoted = BuildAdvice.needs(city, basket);
+        boolean placed = city.buildStack(mixed, 1, false) == Game.BuildResult.SUCCESS
+                && city.buildStack(livestock, 2, false) == Game.BuildResult.SUCCESS;
+        finish(city, mixed);
+        finish(city, livestock);
+        long[] opened = difference(before, posts(agriculture));
+        check("basket quotes the posts its combined horse farms hire",
+                placed && opened[HANDS] == 92 && matches(quoted, opened),
+                quoted[HANDS] + " quoted, " + opened[HANDS] + " hired");
     }
 
     private static void tractorWatchOpening() throws Exception {

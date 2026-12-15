@@ -1668,7 +1668,7 @@ public final class BuildCard {
         gates.add(asked ? new GateMark(GateKind.LENDER, Mark.NONE, null)
                 : lender == null ? new GateMark(GateKind.LENDER, Mark.PASS, null)
                 : new GateMark(GateKind.LENDER, Mark.FAIL, lender));
-        double[] f = game.financingOf(owner.key(), t);
+        double[] f = game.financingOf(owner.key(), opening);
         return new Appraisal(t, owner, gates, estimate, f[0], estimate > 0 ? f[0] / estimate : Double.NaN, f[1], f[2], f[3],
                 weighed(game, nu));
     }
@@ -2283,15 +2283,23 @@ public final class BuildCard {
     }
 
     public static Verdict verdict(Game game, BuildingsTemplate t, long n) {
-        NewUnit nu = NewUnit.of(game, t, 1);   // one new building as it would open (QN1): its licensed posts
-        Game.BuildQuote q = game.quoteBuild(t, n);
-        if (!game.hasDepositFor(t, n)) return new Verdict(VerdictKind.NO_DEPOSIT, q, 0, Game.siteOf(t));
-        if (!game.hasCoastFor(t, n, Landmasses.CHOSEN)) return new Verdict(VerdictKind.NO_COAST, q, 0);
-        if (!game.hasRiverFor(t, n)) return new Verdict(VerdictKind.NO_RIVER, q, 0);
-        if (!game.hasCoolingFor(t)) return new Verdict(VerdictKind.NO_WATER, q, 0);
-        if (!game.hasBridgeFor(t, n)) return new Verdict(VerdictKind.NO_BRIDGE, q, 0);
-        if (!game.hasLicencesFor(t, n)) return new Verdict(VerdictKind.NO_LICENCE, q, game.licencesNeededFor(nu, n));
-        if (q.landNeeded > q.landFree) return new Verdict(VerdictKind.NO_LAND, q, q.landNeeded - q.landFree);
+        return verdict(game, t, game.quoteBuildRun(Map.of(t, n)));
+    }
+
+    public static Verdict verdict(Game game, BuildingsTemplate t, Game.BuildRun order) {
+        Game.BuildQuote q = order.rows().get(t);
+        switch (order.stop()) {
+            case NO_DEPOSIT: return new Verdict(VerdictKind.NO_DEPOSIT, q, 0, Game.siteOf(t));
+            case NO_COAST: return new Verdict(VerdictKind.NO_COAST, q, 0);
+            case NO_RIVER: return new Verdict(VerdictKind.NO_RIVER, q, 0);
+            case NO_WATER: return new Verdict(VerdictKind.NO_WATER, q, 0);
+            case NO_BRIDGE: return new Verdict(VerdictKind.NO_BRIDGE, q, 0);
+            case NO_LICENCE:
+                JobType job = t.getRequiresLicence();
+                return new Verdict(VerdictKind.NO_LICENCE, q, order.needs()[job.ordinal()] * Game.LICENCE_COVER_TO_OPEN);
+            case NO_LAND: return new Verdict(VerdictKind.NO_LAND, q, q.landNeeded - q.landFree);
+            default: break;
+        }
         if (q.total > game.getCash()) return new Verdict(VerdictKind.BILL, q, q.total - game.getCash());
         return new Verdict(VerdictKind.MONTHS, q, q.months);
     }

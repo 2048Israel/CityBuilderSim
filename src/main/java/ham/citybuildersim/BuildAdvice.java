@@ -1300,12 +1300,12 @@ public final class BuildAdvice {
     /** ...of an order when it joins the standing and already ordered buildings. */
     public static double[] needs(Game game, Map<BuildingsTemplate, Long> order) {
         if (game == null) return needs(order);
-        double[] out = new double[JobType.values().length + 1];
+        double[] out = game.quoteBuildRun(order).needs();
         for (Map.Entry<BuildingsTemplate, Long> e : order.entrySet()) {
             BuildingsTemplate t = e.getKey();
             long n = e.getValue();
-            if (n == 0) continue;
-            long[] crew = n < 0 ? StackCrew.standingChange(game, t, n) : game.getBusinessInvestment().order(t, n).crew();
+            if (n >= 0) continue;
+            long[] crew = StackCrew.standingChange(game, t, n);
             for (int i = 0; i < crew.length; i++) out[i] += crew[i];
             out[out.length - 1] += n * t.getLandSqFt();
         }
@@ -1319,9 +1319,7 @@ public final class BuildAdvice {
      * which the screen added up itself until now. Reads; changes nothing.
      */
     public static double quoteTotal(Game game, Map<BuildingsTemplate, Long> order) {
-        double total = 0;
-        for (Map.Entry<BuildingsTemplate, Long> e : order.entrySet()) total += game.quoteBuild(e.getKey(), e.getValue()).total;
-        return total;
+        return game.buildRunInvoice(order);
     }
 
     /**
