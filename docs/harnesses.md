@@ -2,7 +2,7 @@
 
 Generated 2026-12-15 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 41,180 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 41,190 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -38486,7 +38486,7 @@ _(no printed sections or labelled assertions found)_
   - L433 ...nor in the month after
   - L434 the find is told as a find, once, and no lever's opening is told
 
-## PolicyPagesCheck.java - 89 labelled assertions
+## PolicyPagesCheck.java - 99 labelled assertions
 
 > The Policy tab holds in the window: every door lands where the thing is, every page fits, and the hub says what the model holds and
 > no other (ui/PolicyScreen, ui/PolicyBench).
@@ -38552,45 +38552,55 @@ _(no printed sections or labelled assertions found)_
   - L1671 fixture: the city of millions has a bank with a book (a rule binds only against one)
   - L1680 the leverage floor at its lowest and the capital minimum at its highest: capital binds (
   - L1687 the other way, the leverage floor at its highest and the capital minimum at its lowest: leverage binds (
-  - L2437 fixture: a positive EI promise stages without changing the current rate or the books
-  - L2440 fixture: the native Apply sets the model's default EI replacement and records the promise
-  - L2446 fixture: native insured job loss has a positive cheque at the town's wage
-  - L2453 fixture: closing insured posts causes eligible claimants through the native EI month
-  - L2455 fixture: today's native claim differs from the unchanged last-month books
-  - L2462 fixture: the young town has claimants (
-  - L2465 the EI dial says what its figure is: \"now\", the claimants as they stand at today's cheque (
-  - L2468 ...and the cover says last month's books, the EI paid (
-  - L2471 ...and the row says last month's books with the same figure
-  - L2485 the EI words fixture restores the native ring, dial and entire proposal without changing the books
-  - L2493 only native Apply decisions remain: the temporary promise and its restoration, with their native kind, month and labels
-  - L2582 fixture: food help is
-  - L2591 hungry with no food help: the hungry row's level is the alarm's (
-  - L2595 ...and its figure is the hunger the hub's row names (
-  - L2610 fixture: the shelf's price is back, food help is
-  - L2612 fed: the hungry row's level falls to the alarm's (0), from
-  - L2613 ...the order moved with it (
-  - L2635 fixture: the premiums were at $0 and named a zero (
-  - L2637 the premiums are a node of the drawn flow now, and no zero names them
-  - L2639 the head's raised() is
-  - L2687 fixture:
-  - L2788 Research is ONE page, Policy > Research: the three tabs are gone from the area's pages
-  - L2790 fixture: the young town is founded the default way: every discovery known, none in reach
-  - L2799 fixture: the 1900 town is founded the 1900 way, so problems are in reach (
-  - L2957 fixture: the 1900 town has nobody at research (
-  - L2958 the alarm is up on the 1900 town, and the hub's row with it
-  - L2964 CAUSED: a business grant is set where no school hosts the field (room
-  - L2973 CAUSED: a Business School stands (room for
-  - L2984 fixture: somebody is at work on a problem now (
-  - L2987 fixture: no find in medicine yet, so no lane for it
-  - L2989 fixture: the find stands (
-  - L2992 the medicine lane is drawn now
-  - L2995 ...and gone with it
-  - L2997 Research, the 1900 town
-  - L3017 fixture: the town has a zone (
-  - L3019 Taxes
-  - L3020 Taxes
-  - L3021 Promises > Schools
-  - L3022 Zoning, a zone's page
+  - L2121 positive band dragged to zero before release
+  - L2125 the band still has taxable pay after the redraw
+  - L2127 the same thumb still moves with no proposal
+  - L2130 release stages the zero rate
+  - L2134 Apply sets the band's rate
+  - L2138 drag back out of the zero group with the estimate closed
+  - L2140 release to restore the band
+  - L2142 original offset restored
+  - L2146 every band is visible in the open list
+  - L2148 closing the zero group keeps the restored band visible
+  - L2498 fixture: a positive EI promise stages without changing the current rate or the books
+  - L2501 fixture: the native Apply sets the model's default EI replacement and records the promise
+  - L2507 fixture: native insured job loss has a positive cheque at the town's wage
+  - L2514 fixture: closing insured posts causes eligible claimants through the native EI month
+  - L2516 fixture: today's native claim differs from the unchanged last-month books
+  - L2523 fixture: the young town has claimants (
+  - L2526 the EI dial says what its figure is: \"now\", the claimants as they stand at today's cheque (
+  - L2529 ...and the cover says last month's books, the EI paid (
+  - L2532 ...and the row says last month's books with the same figure
+  - L2546 the EI words fixture restores the native ring, dial and entire proposal without changing the books
+  - L2554 only native Apply decisions remain: the temporary promise and its restoration, with their native kind, month and labels
+  - L2643 fixture: food help is
+  - L2652 hungry with no food help: the hungry row's level is the alarm's (
+  - L2656 ...and its figure is the hunger the hub's row names (
+  - L2671 fixture: the shelf's price is back, food help is
+  - L2673 fed: the hungry row's level falls to the alarm's (0), from
+  - L2674 ...the order moved with it (
+  - L2696 fixture: the premiums were at $0 and named a zero (
+  - L2698 the premiums are a node of the drawn flow now, and no zero names them
+  - L2700 the head's raised() is
+  - L2748 fixture:
+  - L2849 Research is ONE page, Policy > Research: the three tabs are gone from the area's pages
+  - L2851 fixture: the young town is founded the default way: every discovery known, none in reach
+  - L2860 fixture: the 1900 town is founded the 1900 way, so problems are in reach (
+  - L3018 fixture: the 1900 town has nobody at research (
+  - L3019 the alarm is up on the 1900 town, and the hub's row with it
+  - L3025 CAUSED: a business grant is set where no school hosts the field (room
+  - L3034 CAUSED: a Business School stands (room for
+  - L3045 fixture: somebody is at work on a problem now (
+  - L3048 fixture: no find in medicine yet, so no lane for it
+  - L3050 fixture: the find stands (
+  - L3053 the medicine lane is drawn now
+  - L3056 ...and gone with it
+  - L3058 Research, the 1900 town
+  - L3078 fixture: the town has a zone (
+  - L3080 Taxes
+  - L3081 Taxes
+  - L3082 Promises > Schools
+  - L3083 Zoning, a zone's page
 
 ## PolicyPreviewCheck.java - 256 labelled assertions
 
