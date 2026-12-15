@@ -250,8 +250,8 @@ public final class Ladder {
         if (reference >= min && reference <= max && max > min) {
             // Leave the thumb clear, including when it sits on the reference itself.
             javafx.scene.layout.Region tick = Kept.region();
-            tick.setManaged(false);
-            tick.setMouseTransparent(true);
+            Kept.give(tick.managedProperty(), false);
+            Kept.give(tick.mouseTransparentProperty(), true);
             tick.setStyle("-fx-border-color: " + Palette.TEXT_LABEL + "; -fx-border-width: 5 0 5 0;");
             tick.resize(2, BUTTON);
             tick.relocate(BUTTON + GAP + Marks.INSET - 1 + (slider - 2 * Marks.INSET) * (reference - min) / (max - min), 0);

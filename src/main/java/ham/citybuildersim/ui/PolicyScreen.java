@@ -2469,7 +2469,7 @@ final class PolicyScreen {
 
     /** The keys in a tax row's nodes' properties (the bench reads and presses by them): the row's tax, and on it the open mark, the words, the reading, the steps' sign and the door to who pays. */
     static final String TAX_ROW_OF = "policy.tax.row", TAX_ROW_OPEN = "policy.tax.row.open", TAX_ROW_WORDS = "policy.tax.words",
-            TAX_ROW_READING = "policy.tax.reading", TAX_ROW_STEP = "policy.tax.step", TAX_ROW_BY = "policy.tax.by";
+            TAX_ROW_READING = "policy.tax.reading", TAX_ROW_BY = "policy.tax.by";
 
     /** The together row's name in those properties and in the bench. */
     static final String TOGETHER_ROW = "together";
@@ -2624,7 +2624,7 @@ final class PolicyScreen {
         Kept.give(row.onMouseEnteredProperty(), e -> row.setStyle(over));
         Kept.give(row.onMouseExitedProperty(), e -> row.setStyle(rest));
         Kept.give(row.onMouseClickedProperty(), e -> {
-            for (Node n = (Node) e.getTarget(); n != null && n != row; n = n.getParent()) {
+            for (Node n = e.getTarget() instanceof Node target ? target : null; n != null && n != row; n = n.getParent()) {
                 if (n instanceof Button || n instanceof javafx.scene.control.Slider) return;
             }
             go.run();
@@ -2651,6 +2651,7 @@ final class PolicyScreen {
     /** Four plain text tabs here and five on the main page. No second copy of the breadcrumb. */
     static HBox taxTabs(String[] names, String active, java.util.function.Consumer<String> pick) {
         HBox strip = Kept.row(4);
+        strip.getProperties().put("policy.tax.tabs", true);
         strip.setAlignment(Pos.CENTER_LEFT);
         for (String name : names) {
             boolean on = name.equals(active);
@@ -2707,7 +2708,7 @@ final class PolicyScreen {
             by.getProperties().put(TAX_ROW_BY, true);
             row.getChildren().add(by);
             row.getProperties().put(TAX_ROW_OF, tax);
-            if (selected) row.getProperties().put(TAX_ROW_OPEN, true);
+            row.getProperties().put(TAX_ROW_OPEN, selected);
         }
         list.getChildren().add(row);
         if (notes != null) list.getChildren().add(notes);
@@ -2852,7 +2853,7 @@ final class PolicyScreen {
         steps.setPrefWidth(TAX_DIAL);
         HBox row = taxLine(false, () -> toggleTax(TOGETHER), title, steps, reading);
         row.getProperties().put(TAX_ROW_OF, TOGETHER_ROW);
-        if (openLines.contains(TOGETHER)) row.getProperties().put(TAX_ROW_OPEN, true);
+        row.getProperties().put(TAX_ROW_OPEN, openLines.contains(TOGETHER));
         return row;
     }
 
@@ -2870,7 +2871,6 @@ final class PolicyScreen {
             else propose(lever, from + sign * lever.step());
         });
         Kept.give(b.onMouseClickedProperty(), e -> e.consume());
-        b.getProperties().put(TAX_ROW_STEP, sign);
         return b;
     }
 
@@ -3557,7 +3557,10 @@ final class PolicyScreen {
             row.getProperties().put("policy.payer.open", open);
             row.getProperties().put("policy.payer.refund", refund);
             list.getChildren().add(row);
-            if (notes != null) list.getChildren().add(notes);
+            if (notes != null) {
+                notes.getProperties().put("policy.estimate", p.key());
+                list.getChildren().add(notes);
+            }
         });
     }
 
