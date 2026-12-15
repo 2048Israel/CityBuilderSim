@@ -112,9 +112,17 @@ tutorial paths in mail 20261214-223612-204-WRD1-A-df69.
   needs funding” and kept the exact wording check in both cases.
   FirstHourCheck then passed with the new margin check, as did
   MoneyWordsCheck, NeedsBarCheck and PanelPagesCheck.
+* On `batch/WRD1-A1` at `9d57b6a13` against `5e9310975`, both
+  `./batch-check.sh --fast` and `./batch-check.sh --pick` exited 0.
+  Maps were current and Stale found zero firm findings. All eight picks
+  passed on the laptop, one at a time. They were DemoCapCheck,
+  FirstGoalCheck, FirstHourCheck, LaunchNoteCheck, MoneyWordsCheck,
+  NeedsBarCheck, TimingCheck and UiSteadyCheck. KeptTimingCheck also
+  ran and passed.
 * This is display work. No monthly calculation, default, save or conversion
-  changed. No ensemble. The first pick classified the two non-UI-package
-  text sources FirstHour and FirstGoal as simulation for the gate.
+  changed. No ensemble. The pick classified FirstHour and FirstGoal as
+  simulation for the gate because they are outside the UI package. Their
+  changes cover only the text and the tutorial's list of service names.
 
 ## For the manual
 
