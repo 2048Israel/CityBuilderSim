@@ -80,9 +80,9 @@ public class BuildMenuCheck {
         List<String> lines = new UserInterface(game).whatItDoes(t);
         String words = String.join(" ", lines);
         for (String fault : faults(t, lines)) check(false, state + ": " + fault);
-        check(words.contains(Research.LAB_POSTS + " research posts in " + t.getResearches().name().toLowerCase(java.util.Locale.ROOT) + ":"),
+        check(words.contains(Research.LAB_POSTS + " research posts in " + t.getResearches().name().toLowerCase(java.util.Locale.ROOT) + "."),
                 state + ": " + t.getName() + " does not say its posts and its field: " + words);
-        check(words.contains("prize") && words.contains("labs' part to " + t.getSector()),
+        check(words.contains("prize") && words.contains("The lab share goes to " + t.getSector()),
                 state + ": " + t.getName() + " does not say who a prize is paid to: " + words);
         String last = lines.isEmpty() ? "" : lines.get(lines.size() - 1);
         check(last.contains(says), state + ": " + t.getName() + " ends on \"" + last + "\", not \"" + says + "\"");
@@ -165,14 +165,14 @@ public class BuildMenuCheck {
         int paying = 0;
         for (ResearchCatalog.Field f : ResearchCatalog.Field.values()) {
             BuildingsTemplate t = city1900.labTemplate(f);
-            lab(game, game.labTemplate(f), "the default city", "nothing is open to them");
+            lab(game, game.labTemplate(f), "the default city", "The default start has no eligible projects.");
             lab(city1900, t, "no prize", "No prize is set for " + f.name().toLowerCase(java.util.Locale.ROOT));
             city1900.getResearch().setPrize(f, Double.MIN_NORMAL);
             check(city1900.getResearch().labTarget(f, city1900.getMonth(), wages) == null, "fixture: the smallest prize pays for a problem in " + f);
-            lab(city1900, t, "a prize too small", "no open problem is worth it");
+            lab(city1900, t, "a prize too small", "No current project qualifies");
             city1900.getResearch().setPrize(f, 1e9);
             ResearchCatalog.Entry target = city1900.getResearch().labTarget(f, city1900.getMonth(), wages);
-            lab(city1900, t, "a prize that pays", target == null ? "no open problem is worth it" : target.name());
+            lab(city1900, t, "a prize that pays", target == null ? "No current project qualifies" : target.name());
             if (target != null) paying++;
             System.out.println("  " + t.getName() + ": " + new UserInterface(city1900).whatItDoes(t));
         }

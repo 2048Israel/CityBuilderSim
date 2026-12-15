@@ -311,10 +311,16 @@ final class BuildPanel {
         seg.setAlignment(Pos.CENTER_LEFT);
         seg.setStyle("-fx-background-color: " + Palette.PINNED + "; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: " + Palette.EDGE + ";");
         for (BuildTiles.Show s : SHOWS) {
-            seg.getChildren().add(Kept.scope(s, () -> segment(s.label(), whole.count(s, own), s == show, () -> {
-                show = s;
-                build.again();
-            })));
+            seg.getChildren().add(Kept.scope(s, () -> {
+                Label option = segment(s.label(), whole.count(s, own), s == show, () -> {
+                    show = s;
+                    build.again();
+                });
+                if (s == BuildTiles.Show.STAFF) Kept.tip(option, String.format(c.cityBuilds()
+                        ? "Estimated service must reach at least %.1f%% of full capacity. Site conditions can limit output."
+                        : "The forecast must cover at least %.1f%% of jobs, including arrivals.", BuildCard.STAFFED * 100), 300);
+                return option;
+            }));
         }
         HBox row = Kept.row(6, seg);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -455,7 +461,7 @@ final class BuildPanel {
         Label name = Kept.label(f.label());
         name.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
         name.setMinWidth(Region.USE_PREF_SIZE);
-        Label of = Kept.label(counted(fold.clusters().size(), "group") + " · " + counted(fold.kinds(), "kind"));
+        Label of = Kept.label(counted(fold.clusters().size(), "group") + " · " + counted(fold.kinds(), "type"));
         of.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         of.setMinWidth(Region.USE_PREF_SIZE);
         Label caret = Kept.label(open ? "▾" : "▸");
@@ -607,16 +613,16 @@ final class BuildPanel {
         String made = BuildScreen.shortOrWhole(s.made()), used = BuildScreen.shortOrWhole(s.used());
         if (s.good() != null) {
             String what = BuildCard.goodWords(s.good());
-            if (s.used() < .5) return s.made() < .5 ? "none made, none used" : made + what + " made, none used";
-            return s.isShort() ? made + " made of " + used + what + " used" : made + " made, " + used + what + " used";
+            if (s.used() < .5) return s.made() < .5 ? "Capacity 0 · Demand 0" : "Capacity " + made + what + " · Demand 0";
+            return "Capacity " + made + " · Demand " + used + what;
         }
         switch (n.kind()) {
-            case RAIL:   return "carries " + made + " of " + used + " t traded";
-            case SHOPS:  return "serve " + made + " of " + used + " people";
-            case LUXURY: return "serve " + made + " of " + used + " customers";
-            case MEALS:  return "cook " + made + " of " + used + " meals wanted";
-            case PUMP:   return "sell " + made + " of " + used + " L bought";
-            default:     return "room for " + made + " of " + used + " trucks";
+            case RAIL:   return "Rail capacity " + made + " · Trade " + used + " t";
+            case SHOPS:  return "Capacity " + made + " · Population " + used;
+            case LUXURY: return "Capacity " + made + " · Demand " + used + " customers";
+            case MEALS:  return "Capacity " + made + " · Demand " + used + " meals";
+            case PUMP:   return "Capacity " + made + " · Purchases " + used + " L";
+            default:     return "Depot spaces " + made + " · Trucks " + used;
         }
     }
 

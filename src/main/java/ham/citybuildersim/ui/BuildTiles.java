@@ -56,15 +56,15 @@ public final class BuildTiles {
 
     /** The order of a page's tiles in their groups, and of the groups in their families; the families keep their own. */
     public enum Sort {
-        ORDER("the game's order"),
+        ORDER("default order"),
         /** Its price in months of what it adds (or per unit of what it gives), the least first. */
-        PRICE("its price"),
+        PRICE("price"),
         /** The groups the city is shortest of first. */
-        SHORTFALL("the shortfall"),
+        SHORTFALL("shortfall"),
         /** The kinds most of which stand first. */
-        STANDING("how many stand"),
+        STANDING("building count"),
         /** The catalogue's other columns: by name, the dearest first, the one its owner would make most on first, the most posts first. */
-        NAME("its name"), COST("all in"), OWNER("what its owner would make"), POSTS("its posts");
+        NAME("name"), COST("total price"), OWNER("monthly profit"), POSTS("staff required");
 
         private final String label;
         Sort(String label) { this.label = label; }
@@ -236,13 +236,13 @@ public final class BuildTiles {
         if (show != Show.ALL) by.add(show.label());
         if (mine) by.add(OWN);
         if (!words.isEmpty()) by.add("\u201c" + words + "\u201d");
-        if (by.size() > 1) return "No building here passes: " + String.join(", ", by) + ".";
-        if (mine) return "The city has none of these on order.";
-        if (!words.isEmpty()) return "No building here has " + by.get(0) + " in its name.";
+        if (by.size() > 1) return "No buildings match these filters · " + String.join(", ", by) + ".";
+        if (mine) return "The city has no orders in this category.";
+        if (!words.isEmpty()) return "No building name contains " + by.get(0) + ".";
         switch (show) {
-            case NEEDED: return "The city is short of nothing these make.";
-            case STAFF:  return "The city can staff none of these now.";
-            default:     return "No building here yet.";
+            case NEEDED: return "No buildings in this category are listed under Needed now.";
+            case STAFF:  return "No buildings in this category pass the Can staff filter.";
+            default:     return "No buildings are available in this category.";
         }
     }
 
