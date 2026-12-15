@@ -1,8 +1,5 @@
 package ham.citybuildersim;
 
-import java.text.NumberFormat;
-import java.util.Locale;
-
 /**
  * What a loan would cost, worked out BEFORE the player agrees to it.
  *
@@ -351,23 +348,8 @@ public record DebtQuote(
         return flows;
     }
 
-    /**
-     * A figure on this quote, in the city's money, with its sign (Currency.writing()), not in dollars.
-     *
-     * THE MODEL COUNTS IN THOUSANDS and this class was printing the raw number
-     * with a dollar sign in front of it, so a $2.3B bond read as "$2,300,000"
-     * on the confirmation screen and as "$2.3B" on the debt vital a moment
-     * later. Multiplied out here, once, because every figure on this record is
-     * money in the same unit.
-     */
-    private static String f(double v) {
-        return Currency.writing().write(FORMAT.format(v * 1000));
-    }
-
-    private static final NumberFormat FORMAT = NumberFormat.getNumberInstance(Locale.CANADA);
-
-    static {
-        FORMAT.setMaximumFractionDigits(2);
-        FORMAT.setMinimumFractionDigits(0);
+    /** A quote's amount in model thousands, with the full grouped figure. */
+    private static String f(double thousands) {
+        return MoneyText.quoteAmount(thousands, Currency.writing());
     }
 }

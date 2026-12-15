@@ -923,17 +923,11 @@ public final class SectorPicture {
         return "t".equals(SectorView.unitOf(g, units)) || !(Math.abs(tonnes) > 0) ? qty(g, units) : qty(g, units) + " = " + tonnesWords(tonnes);
     }
 
-    /** The picture's scale in words, three significant figures: "10 px of ribbon = 3.04 t", "= 0.312 t", "= $303", "= $1.01k"; "" where nothing is drawn. */
+    /** The picture's scale in words: "10 px of ribbon = 3.04 t", "= 0.312 t", "= $303", "= $1,010"; "" where nothing is drawn. */
     public static String scaleWords(IndustryPicture.Picture p) {
         if (!(p.scale() > 0)) return "";
         double ten = 10 / p.scale();
-        if ("$".equals(p.unit())) {
-            double dollars = ten * 1000;
-            String[] letters = { "", "k", "M", "B", "T" };
-            int at = 0;
-            while (at < letters.length - 1 && threeFigures(dollars / Math.pow(1000, at)) >= 1000) at++;
-            return "10 px of ribbon = " + Currency.writing().write(threeWords(dollars / Math.pow(1000, at)) + letters[at]);
-        }
+        if ("$".equals(p.unit())) return "10 px of ribbon = " + Formats.INSTANCE.sum(ten);
         return "10 px of ribbon = " + (ten >= 1e4 ? RefineryView.compact(ten) : threeWords(ten)) + " " + p.unit();
     }
 

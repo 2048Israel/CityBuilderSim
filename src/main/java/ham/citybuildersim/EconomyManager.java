@@ -1728,7 +1728,7 @@ public class EconomyManager {
                 s.addCash(interim);
                 GameLog.note(String.format(
                         "%s could not pay its bills: its creditors took a loss, and the bank lent the %s still unpaid as interim financing, ranked ahead of its other debt.",
-                        s.key(), Currency.writing().write(String.format("%,.0fk", interim))));
+                        s.key(), Formats.INSTANCE.sum(interim)));
             }
             double forgiven = businessDebtManager.takeOverdraftForgiven(s.key());
             overdraftForgivenThisMonthBySector.put(s.key(), forgiven);
@@ -1738,7 +1738,7 @@ public class EconomyManager {
                 overdraftForgivenBySector.merge(s.key(), forgiven, Double::sum);
                 GameLog.note(String.format(
                         "%s went bankrupt: %s of bills it could not pay were written off.",
-                        s.key(), Currency.writing().write(String.format("%,.0fk", forgiven))));
+                        s.key(), Formats.INSTANCE.sum(forgiven)));
             }
         }
         return writtenOff;

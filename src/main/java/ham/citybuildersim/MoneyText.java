@@ -19,6 +19,12 @@ public final class MoneyText {
     /** The most decimals a gridline prints: a dollar on an axis of trillions needs twelve. */
     private static final int MOST_TICK_PLACES = 15;
 
+    private static final ThreadLocal<NumberFormat> QUOTE_AMOUNT = ThreadLocal.withInitial(() -> {
+        NumberFormat amount = NumberFormat.getNumberInstance(Locale.CANADA);
+        amount.setMaximumFractionDigits(2);
+        return amount;
+    });
+
     private static final ThreadLocal<NumberFormat> TRACE_CASH = ThreadLocal.withInitial(() -> {
         NumberFormat cash = NumberFormat.getNumberInstance(Locale.CANADA);
         cash.setMinimumFractionDigits(2);
@@ -48,6 +54,15 @@ public final class MoneyText {
 
     static String paid(double thousands, long count, Currency own) {
         return count == 1 ? price(thousands, own) : sum(thousands, own);
+    }
+
+    /** A detailed quote in model thousands, grouped in dollars with up to two decimals and finer precision below a dollar. */
+    static String quoteAmount(double thousands, Currency own) {
+        double dollars = thousands * 1000;
+        if (!Double.isFinite(dollars)) return "—";
+        double magnitude = Math.abs(dollars);
+        String figure = magnitude < 1 ? Formats.priceFigure(magnitude) : QUOTE_AMOUNT.get().format(magnitude);
+        return signedFigure(dollars, figure, own);
     }
 
     /** A movement, with the direction optionally reversed. Exact zero has no direction. */

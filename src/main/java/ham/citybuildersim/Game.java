@@ -2575,7 +2575,7 @@ public class Game {
         double ranHome = hotMoney.getRiskOffDeparted(), repaid = hotMoney.getCarryRiskRepaid();
         double foundingCent = denomination.money(1e-5);
         if ((ranHome > foundingCent || repaid > foundingCent) && worldRiskOffLevel() >= CapitalFlows.RISK_OFF_FELT) {
-            GameLog.note(String.format("Money ran home: %s of hot money left and %s of the carry was repaid.", cityK("%,.1fM", ranHome / 1000), cityK("%,.1fM", repaid / 1000)));
+            GameLog.note(String.format("Money ran home: %s of hot money left and %s of the carry was repaid.", localMoney(ranHome), localMoney(repaid)));
         }
         for (String line : worldPegBreaks) GameLog.note(line);
         worldPegBreaks.clear();
@@ -3639,6 +3639,9 @@ public class Game {
 
     /** ...and what went for it in thousands of its own money, a price too: "$72.0M", "$948,454". */
     private String localPaid(double thousands) { return Formats.INSTANCE.amount(thousands, getCurrency()); }
+
+    /** An order invoice in local money, with unit-price precision for a single item. */
+    private String localPaid(double thousands, long count) { return Formats.INSTANCE.paid(thousands, count, getCurrency()); }
 
     /* ----- AN ORDER PAID FROM ITS OWN BOND'S PROCEEDS (OA1, 2026-11-25) -----
        A bond the city sold for a works is the works's: its proceeds are
@@ -6045,13 +6048,13 @@ public class Game {
         GameLog.note(String.format("The bank failed. The city took all its shares; the old owners lost everything"
                         + " (%s at the last price). The city put in %s: %s from its cash and"
                         + " %s advanced by the central bank.",
-                cityK("%,.0fk", r.ownersLost()), cityK("%,.0fk", amount), cityK("%,.0fk", fromCash), cityK("%,.0fk", r.advanced)));
+                localMoney(r.ownersLost()), localMoney(amount), localMoney(fromCash), localMoney(r.advanced)));
         return amount;
     }
 
-    /** A figure of the city's money as the log writes it: the format given the number, in the city's sign - cityK("%,.0fk", 12) is "$12k" (FM1). */
-    private String cityK(String format, double figure) {
-        return getCurrency().write(String.format(format, figure));
+    /** A total in local thousands, with the city's currency sign. */
+    private String localMoney(double thousands) {
+        return Formats.INSTANCE.sum(thousands, getCurrency());
     }
 
     /** The city's last resolution, or null if it has never resolved the bank. */
@@ -6085,7 +6088,7 @@ public class Game {
             fund.noteOffered(month);
             GameLog.note(String.format("The bank is %s and asks the city to buy %s of preferred shares.",
                     bank.isUnderMinimum() ? "under its minimum capital" : "on its capital plan",
-                    cityK("%,.0fk", bank.preferredOfferSize())));
+                    localMoney(bank.preferredOfferSize())));
         }
     }
 
@@ -6157,8 +6160,8 @@ public class Game {
         fund.getLedger().preferred("bought", size, 0, month);
         decisions.recordWords(DecisionLog.BANK, w -> "Bought " + w.amount(size) + " of the bank's preferred shares");
         GameLog.note(String.format("The city bought %s of the bank's preferred shares, %.0f%% a year for five years then %.0f%%, %s.",
-                cityK("%,.0fk", size), Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100, warrants > 0
-                        ? String.format("with warrants on %,.0f of its shares at %s", warrants, cityK("%,.3fk", price))
+                localPaid(size), Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100, warrants > 0
+                        ? String.format("with warrants on %,.0f of its shares at %s", warrants, localPaid(price))
                         : "with " + none));
         return true;
     }
@@ -6204,7 +6207,7 @@ public class Game {
         if (redeemed[1] > 0 || warrants > 0) {
             GameLog.note(String.format("The bank repaid the city: %s of preferred at par, %s of its unpaid"
                             + " dividends and %s for the warrants; %s of it raised by selling new shares.",
-                    cityK("%,.0fk", redeemed[1]), cityK("%,.0fk", redeemed[0]), cityK("%,.0fk", warrants), cityK("%,.0fk", bank.getRepaymentRaisedThisMonth())));
+                    localMoney(redeemed[1]), localMoney(redeemed[0]), localMoney(warrants), localMoney(bank.getRepaymentRaisedThisMonth())));
         }
         exerciseTheWarrants(price);
     }
@@ -6503,9 +6506,9 @@ public class Game {
         fund.getLedger().flow(FundLedger.PAY_IN, total, false, month);
         GameLog.note(year > 0
                 ? String.format("THE FUND, year end: %.0f%% of the year's surplus of %s - %s from the surplus"
-                        + " and %s from the treasury's cash - paid in.", fund.getDial() * 100, cityK("%,.0fk", year),
-                        cityK("%,.0fk", in[0]), cityK("%,.0fk", in[1]))
-                : String.format("THE FUND, year end: the year ran a deficit of %s, and saves nothing.", cityK("%,.0fk", -year)));
+                        + " and %s from the treasury's cash - paid in.", fund.getDial() * 100, localMoney(year),
+                        localMoney(in[0]), localMoney(in[1]))
+                : String.format("THE FUND, year end: the year ran a deficit of %s, and saves nothing.", localMoney(-year)));
     }
 
     /* ------------------------------ the hand ------------------------------ */
@@ -6519,7 +6522,7 @@ public class Game {
         fund.getLedger().flow(FundLedger.PAY_IN, moved, true, month);
         treasuryJournal.record("Paid into the fund", -moved);
         decisions.recordWords(DecisionLog.FUND, w -> "Paid " + w.amount(moved) + " into the fund");
-        GameLog.note(String.format("The city paid %s into its fund.", cityK("%,.0fk", moved)));
+        GameLog.note(String.format("The city paid %s into its fund.", localPaid(moved)));
         return moved;
     }
 
@@ -6532,7 +6535,7 @@ public class Game {
         fund.getLedger().flow(FundLedger.DRAW_OUT, moved, true, month);
         treasuryJournal.record("Drawn from the fund", moved);
         decisions.recordWords(DecisionLog.FUND, w -> "Drew " + w.amount(moved) + " from the fund");
-        GameLog.note(String.format("The city drew %s from its fund.", cityK("%,.0fk", moved)));
+        GameLog.note(String.format("The city drew %s from its fund.", localPaid(moved)));
         publishOverdraftChange();
         return moved;
     }
@@ -6755,7 +6758,7 @@ public class Game {
         String what = k < 0 ? null : ForeignAccounts.MONEY_PLURAL[k];
         decisions.recordWords(DecisionLog.CURRENCY, w -> what != null ? "Bought " + what + " for " + w.amount(spend)
                 : "Bought reserves for " + w.amount(spend) + foreign.getReserveMix().inWords);
-        GameLog.note(String.format("The city bought %s of %s.", cityK("%,.0fk", spend), what != null ? what : "foreign currency"));
+        GameLog.note(String.format("The city bought %s for %s.", what != null ? what : "foreign currency", localPaid(spend)));
         return spend;
     }
 
@@ -6800,7 +6803,7 @@ public class Game {
         int k = ForeignAccounts.moneyIndex(code);
         String what = k < 0 ? null : ForeignAccounts.MONEY_PLURAL[k];
         decisions.recordWords(DecisionLog.CURRENCY, w -> (what != null ? "Sold " + what : "Sold reserves") + " for " + w.amount(sold));
-        GameLog.note(String.format("The city sold %s of its %s.", cityK("%,.0fk", sold), what != null ? what : "reserves"));
+        GameLog.note(String.format("The city sold %s for %s.", what != null ? what : "reserves", localPaid(sold)));
         publishOverdraftChange();
         return sold;
     }
@@ -11283,7 +11286,7 @@ public class Game {
         decisions.recordWords(DecisionLog.CONSTRUCTION, w -> "Demolished " + n + " " + t.getName()
                 + " for " + w.paid(q.price().total, n));
         GameLog.note(String.format("The city ordered %d %s demolished, for %s.", n, t.getName(),
-                cityK("%,.0fk", q.price().total)));
+                localPaid(q.price().total, n)));
         return true;
     }
 
@@ -11327,7 +11330,7 @@ public class Game {
         decisions.recordWords(DecisionLog.CONSTRUCTION, w -> "Bought out " + n + " " + t.getName() + " from " + q.sector()
                 + " for " + w.paid(q.compensation(), n) + ", to demolish");
         GameLog.note(String.format("The city bought %d %s from %s for %s and ordered them demolished.",
-                n, t.getName(), q.sector(), cityK("%,.0fk", q.compensation())));
+                n, t.getName(), q.sector(), localPaid(q.compensation(), n)));
         return true;
     }
 
@@ -11565,7 +11568,7 @@ public class Game {
         getSectors().construction().bill(paid, pointsLeft);
         decisions.recordWords(DecisionLog.CONSTRUCTION, w -> "Restarted " + t.getName() + " for " + w.paid(q.total, shell.buildings));
         GameLog.note(String.format("The city restarted %d %s, for %s.", shell.buildings, t.getName(),
-                cityK("%,.0fk", q.total)));
+                localPaid(q.total, shell.buildings)));
         return true;
     }
 
@@ -11664,7 +11667,7 @@ public class Game {
         buildingManager.getControl().addPaving(n, ahead, month);
         decisions.recordWords(DecisionLog.CONSTRUCTION, w -> "Paved " + n + " " + from.getName()
                 + (n == 1 ? "" : "s") + " for " + w.paid(q.total, n));
-        GameLog.note(String.format("The city ordered %d %s paved, for %s.", n, from.getName(), cityK("%,.0fk", q.total)));
+        GameLog.note(String.format("The city ordered %d %s paved, for %s.", n, from.getName(), localPaid(q.total, n)));
         return true;
     }
 
@@ -11805,7 +11808,7 @@ public class Game {
             r.shell().month = month;
             r.shell().refunded += back;
             GameLog.note(String.format("The city's %d %s stopped: %s back, the shell kept.", r.buildings(),
-                    r.building(), cityK("%,.0fk", back)));
+                    r.building(), localMoney(back)));
         }
 
         // D. The demolitions finished: the material sold to the builders by
@@ -11838,7 +11841,7 @@ public class Game {
             // ...a sea terminal's units no longer hold their island's ground (ET5).
             if (Ports.isPort(buildingManager.getTemplate(d.templateId))) landManager.getLandmasses().demolished(d.id);
             GameLog.note(String.format("Demolished %d %s: %,.0f units of material to the builders for %s, %s freed.",
-                    d.buildings, d.building, bought, cityK("%,.0fk", paid), LandManager.areaWords(d.landSqFt)));
+                    d.buildings, d.building, bought, localMoney(paid), LandManager.areaWords(d.landSqFt)));
         }
 
         // F. The pavings that opened (0.7.70): their gravel roads were retired
@@ -12040,7 +12043,7 @@ public class Game {
             }
 
             System.out.println(quantity + " " + selected.getName()
-                    + " construction started. " + getCurrency().write(String.valueOf(totalCost)) + " cash used");
+                    + " construction started. " + localPaid(totalCost, quantity) + " cash used");
         } else {
             // buildStack() only calls this once the price is covered, so this
             // branch is unreachable. It used to fall into quickIssueDebt(), a
@@ -12049,8 +12052,7 @@ public class Game {
             // Build's funding page (BuildScreen.showBuildFunding()). Loud
             // rather than silent if that ever changes.
             throw new IllegalStateException("processBuildOrder() called with "
-                    + getCurrency().write(formatter.format(totalCost)) + " due and "
-                    + getCurrency().write(formatter.format(cash)) + " on hand");
+                    + localPaid(totalCost, quantity) + " due and " + localMoney(cash) + " on hand");
         }
     }
 
@@ -14279,7 +14281,7 @@ public class Game {
         else publishDebtMarket();
         GameLog.note(String.format(
                 "THE CITY HAS DEFAULTED ON ITS FOREIGN DEBT - %s repudiated (%s). "
-                + "No lender abroad will touch it for five years.", cityK("%,.0fk", written), because));
+                + "No lender abroad will touch it for five years.", localMoney(written), because));
         return written;
     }
 
@@ -15068,11 +15070,11 @@ public class Game {
 
         GameLog.note(String.format("THE ROLLOVER, %s: %s falls due next month; last year's surplus"
                         + " nets %s of it; %s to roll.%s", Rollover.words(plan.mode()),
-                cityK("%,.0fk", plan.due()), cityK("%,.0fk", plan.netted()), cityK("%,.0fk", plan.toRoll()),
+                localMoney(plan.due()), localMoney(plan.netted()), localMoney(plan.toRoll()),
                 plan.centralBankDue() > 0 ? String.format(" The central bank holds %s of it: the surplus"
                         + " pays %s of that, it rolls %s at issue, and %s runs off past its dial.",
-                        cityK("%,.0fk", plan.centralBankDue()), cityK("%,.0fk", plan.centralBankNetted()), cityK("%,.0fk", plan.centralBankPar()),
-                        cityK("%,.0fk", plan.centralBankRunsOff())) : ""));
+                        localMoney(plan.centralBankDue()), localMoney(plan.centralBankNetted()), localMoney(plan.centralBankPar()),
+                        localMoney(plan.centralBankRunsOff())) : ""));
         double raised = 0, faced = 0;
         int issued = 0, atHome = 0;
         // Each issue sold at auction, for the notes below (D29) and the skip's report.
@@ -15096,12 +15098,12 @@ public class Game {
                 atHome += issue.atHomeForDollars();
             }
             GameLog.note(String.format("  rolled %s into %s, %s: %s of face raised %s. %s",
-                    cityK("%,.0fk", issue.cash()), issue.paper(), issue.why(plan.mode()), cityK("%,.0fk", face), cityK("%,.0fk", brought),
+                    localMoney(issue.cash()), issue.paper(), issue.why(plan.mode()), localMoney(face), localMoney(brought),
                     booked.replace('\n', ' ')));
         }
         if (plan.issues().isEmpty() && plan.toRoll() > 0) {
             GameLog.note(String.format("  nothing issued: %s is under the smallest deal worth arranging"
-                    + " (%s), and is paid out of cash.", cityK("%,.0fk", plan.toRoll()), cityK("%,.0fk", minimumIssueSize())));
+                    + " (%s), and is paid out of cash.", localMoney(plan.toRoll()), localMoney(minimumIssueSize())));
         }
         noteRolloverSales(sales, plan);
         rollover.record(month, plan.due(), plan.netted(), faced, raised, issued, atHome);
@@ -18557,7 +18559,7 @@ public class Game {
         if (want <= 0) return;
         double bought = payForReserves(want, null);
         vaultFloor.noteBought(bought);
-        if (bought > 0) GameLog.note(String.format("The floor under the vault bought %s of foreign currency.", cityK("%,.0fk", bought)));
+        if (bought > 0) GameLog.note(String.format("The floor under the vault bought foreign currency for %s.", localPaid(bought)));
     }
 
     /** The readings the bond market is attached to, for a harness (CurveCheck, CD1). */
@@ -21783,7 +21785,7 @@ public class Game {
         restrikeBankDiscount(bankUnearnedBefore, bankFaceBefore, 0);
         if (took < par * (1 - 1e-12)) {
             GameLog.note(String.format("The central bank's %s falling due runs off: nothing was issued"
-                    + " to add it on to.", cityK("%,.0fk", par - took)));
+                    + " to add it on to.", localMoney(par - took)));
         }
         if (paid > 0) {
             cash += paid;
@@ -21798,10 +21800,10 @@ public class Game {
         if (!(paid > 0) && !(paidAtAuction > 0)) return;
         debtManager.updateInterest();
         if (paid > 0) GameLog.note(String.format("The central bank rolled %s of its own falling due into new paper"
-                + " at issue, paying the treasury %s.", cityK("%,.0fk", took), cityK("%,.0fk", paid)));
+                + " at issue, paying the treasury %s.", localMoney(took), localMoney(paid)));
         if (paidAtAuction > 0) GameLog.note(String.format("The central bank took %s of the city's new term paper"
                 + " at auction, its auction share, paying the treasury %s in money made for it.",
-                cityK("%,.0fk", tookAtAuction), cityK("%,.0fk", paidAtAuction)));
+                localMoney(tookAtAuction), localMoney(paidAtAuction)));
     }
 
     /**
