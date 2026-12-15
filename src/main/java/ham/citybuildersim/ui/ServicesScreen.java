@@ -2906,8 +2906,7 @@ final class ServicesScreen {
     record RungFacts(double left, double cost, double after, String line, SchoolingLadder.Verdict verdict) { }
 
     static RungFacts rungFacts(SchoolingLadder.Row row, SchoolingLadder.View view, PopulationManager pm, String openings) {
-        double left = Math.max(0, row.afterCost());
-        double cost = Math.max(0, row.paid() - left);
+        double left = row.payAfterCourseForBar(), cost = row.courseCostForBar();
         double posts = postsOf(row, pm), holders = SchoolingLadder.holders(row, pm);
         // The verdict is the model's own, struck on the ladder's own standing posts (SchoolingLadder.posts(): licensed jobs are no prospect of a degree).
         SchoolingLadder.Verdict verdict = view.verdict(row.qualification(), SchoolingLadder.posts(row, pm));
@@ -2916,13 +2915,6 @@ final class ServicesScreen {
                 + people(holders) + (Math.round(holders) == 1 ? " holder" : " holders")
                 + (openings == null ? "" : " · " + openings);
         return new RungFacts(left, cost, row.afterCost(), line, verdict);
-    }
-
-    /** The ladder's common scale: the most any step pays a month, so every bar is drawn on one. */
-    static double rungScale(SchoolingLadder.View view) {
-        double most = 1e-6;
-        for (SchoolingLadder.Row row : view.rows()) most = Math.max(most, row.paid());
-        return most;
     }
 
     /** The tone a verdict of the ladder is said in: no posts red, a step under or far above the one below amber, the rest the quiet grey. */
@@ -2964,7 +2956,7 @@ final class ServicesScreen {
         }));
         HBox right = Kept.row(6, Kept.scope("info", () -> Pieces.infoButton(QUALIFICATION_INFO, false)), switcher);
         right.setAlignment(Pos.CENTER_RIGHT);
-        final double scale = rungScale(view);
+        final double scale = view.payScale(ui.game.getDenomination().getUnit());
         VBox c = card();
         c.getChildren().add(PanelPieces.groupHead(Icons.CAP_CROSS, Palette.PEOPLE, "The ladder of qualifications", null, right));
         for (SchoolingLadder.Row row : view.rows()) c.getChildren().add(Kept.scope(row.qualification(), () -> rung(row, view, scale, all)));

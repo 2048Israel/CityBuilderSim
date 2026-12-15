@@ -2628,13 +2628,12 @@ final class BankScreen {
         column.getChildren().add(bookLine("The trading desk",
                 bank.thisMonth(Bank.Line.TRADING), bank.lastMonth(Bank.Line.TRADING), known,
                 null, deskDetail(bank), "what it did", openLines, unit));
-        if (Math.abs(bank.thisMonth(Bank.Line.PAPER_GAINS)) > 1e-9
-                || Math.abs(bank.lastMonth(Bank.Line.PAPER_GAINS)) > 1e-9) {
+        double moneyUnit = ui.game.getDenomination().getUnit();
+        if (BankView.showsGains(bank, Bank.Line.PAPER_GAINS, moneyUnit)) {
             column.getChildren().add(line(bank, "Gains on the city's paper that changed hands",
                     Bank.Line.PAPER_GAINS, known, false, unit));
         }
-        if (Math.abs(bank.thisMonth(Bank.Line.BOND_GAINS)) > 1e-9
-                || Math.abs(bank.lastMonth(Bank.Line.BOND_GAINS)) > 1e-9) {
+        if (BankView.showsGains(bank, Bank.Line.BOND_GAINS, moneyUnit)) {
             column.getChildren().add(line(bank, "Gains on the businesses' bonds it sold or was repaid",
                     Bank.Line.BOND_GAINS, known, false, unit));
         }
@@ -3183,12 +3182,8 @@ final class BankScreen {
         VBox out = Kept.column(0);
         // Kept (KP5): the sectors that owe it, a number that changes, in a scope of their own.
         Kept.scope("sectors", () -> {
-            for (int s = 0; s < Sectors.KEYS.length; s++) {
-                double now = line == Bank.Sheet.INTERIM ? bank.getInterimToSector(s) : bank.getLoansToSector(s);
-                double then = line == Bank.Sheet.INTERIM ? bank.yearAgoInterimToSector(s) : bank.yearAgoLoansToSector(s);
-                if (Math.abs(now) > 1e-9 || (known && Math.abs(then) > 1e-9)) {
-                    out.getChildren().add(bookLine(Sectors.KEYS[s], now, then, known, null, unit));
-                }
+            for (BankView.SectorDebt row : BankView.sectorDebts(bank, line, known, ui.game.getDenomination().getUnit())) {
+                out.getChildren().add(bookLine(row.sector(), row.now(), row.then(), known, null, unit));
             }
         });
         if (out.getChildren().isEmpty()) {
@@ -4706,7 +4701,7 @@ final class BankScreen {
             column.getChildren().add(statementLine("At what they cost it", moneyFull(bank.getBondBook())));
             column.getChildren().add(statementLine("...their face", moneyFull(bank.getBondFace())));
             column.getChildren().add(statementLine("Their coupons this month", moneyFull(bank.getInterestFromBonds())));
-            if (Math.abs(bank.getBondGains()) > 1e-9) {
+            if (BankView.showsMoneyDetail(bank.getBondGains(), ui.game.getDenomination().getUnit())) {
                 column.getChildren().add(statementLine("Gained on those it sold or was repaid",
                         signed(bank.getBondGains(), false)));
             }
@@ -5101,7 +5096,7 @@ final class BankScreen {
         }
 
         double fees = bank.feesPerBranch(), cost = bank.laterBranchCost();
-        double scale = Math.max(Math.max(fees, cost), 1e-9) * 1.05;
+        double scale = BankView.moneyBarScale(fees, cost, ui.game.getDenomination().getUnit());
         String feesWords = Formats.INSTANCE.reported(fees), costWords = Formats.INSTANCE.reported(cost);
         VBox money = Kept.column(6,
                 line("a branch's fees this month " + feesWords),
@@ -5563,7 +5558,7 @@ final class BankScreen {
     VBox payoutCard(Bank bank) {
         String decision = bank.payoutDecision();
         double profit = bank.getPayoutProfit(), paid = bank.getDividendsPaid(), bought = bank.getSharesBoughtBack();
-        double scale = Math.max(Math.max(profit, paid + bought), 1e-9) * 1.05;
+        double scale = BankView.moneyBarScale(profit, paid + bought, ui.game.getDenomination().getUnit());
         VBox c = card(cardHead(Icons.COIN, Palette.MONEY, "PAYOUT", payoutInfo(), null),
                 words(decision.substring(0, 1).toUpperCase() + decision.substring(1) + ".", Palette.SIZE_LABEL + 1,
                         stanceTone(bank)),

@@ -515,7 +515,7 @@ final class CentralBankScreen {
         part(holds, "the vault", cb.getVault());
         part(owes, "reserves: the commercial bank's account here", cb.getReserves());
         part(owes, "currency in circulation", cb.getCurrency());
-        SectorStatements.Table t = CentralBankStatements.income(cb, ui.game.getForeignAccounts().getVaultInterest());
+        SectorStatements.Table t = incomeTable(cb);
         part(month, "earned", t.now(CentralBankStatements.I_INCOME));
         part(month, "paid on reserves", t.now(CentralBankStatements.I_EXPENSE));
         part(month, "owed to the treasury at the next press", cb.getToRemit());
@@ -603,7 +603,7 @@ final class CentralBankScreen {
      */
     private VBox moneyDock(CentralBank cb, boolean docked) {
         Game g = ui.game;
-        SectorStatements.Table t = CentralBankStatements.money(cb);
+        SectorStatements.Table t = moneyTable(cb);
         Node figures = Kept.scope("figures", () -> PanelPieces.figures(capitals(List.of(
                 PanelPieces.Figure.of("The public holds", m(g.getM2()), Danger.NONE, "M2"),
                 PanelPieces.Figure.of("It has made", m(cb.m0()), Danger.NONE, "M0"),
@@ -679,12 +679,16 @@ final class CentralBankScreen {
 
     /** The income statement as its page passes it: what it earned and paid, the vault's interest beside it. */
     private SectorStatements.Table incomeTable(CentralBank cb) {
-        return CentralBankStatements.income(cb, ui.game.getForeignAccounts().getVaultInterest());
+        return CentralBankStatements.income(cb, ui.game.getForeignAccounts().getVaultInterest(), ui.game.getDenomination().getUnit());
     }
 
     /** The balance sheet as its page passes it: the paper at the market's price, and the mark between that and face. */
     private SectorStatements.Table sheetTable(CentralBank cb, DebtManager ledger) {
-        return CentralBankStatements.sheet(cb, ledger.centralBankMarketValue(), ledger.centralBankMarkGain());
+        return CentralBankStatements.sheet(cb, ledger.centralBankMarketValue(), ledger.centralBankMarkGain(), ui.game.getDenomination().getUnit());
+    }
+
+    private SectorStatements.Table moneyTable(CentralBank cb) {
+        return CentralBankStatements.money(cb, ui.game.getDenomination().getUnit());
     }
 
     /** Whether it holds something or owes something, this month or a year ago: with neither its sheet is a line of words. */
@@ -734,7 +738,7 @@ final class CentralBankScreen {
     private VBox moneyPicture(CentralBank cb, DebtManager ledger, boolean narrow) {
         VBox part = Kept.column(Palette.GAP, cardHead(Icons.BANKNOTE, Palette.MONEY, "MONEY MADE AND DESTROYED",
                 "What it made and took back this month, read as ratios, and where M0 stands; the statement of it is under Statement.", null));
-        if (!madeOrDestroyed(CentralBankStatements.money(cb))) {
+        if (!madeOrDestroyed(moneyTable(cb))) {
             part.getChildren().add(Kept.scope("nothing", () -> folded("No money made or destroyed, this month or last.", null, null)));
         } else {
             part.getChildren().add(Kept.scope("ratios", () -> moneyRatios(cb)));
@@ -791,7 +795,7 @@ final class CentralBankScreen {
 
     /** The money made and destroyed, against last month as money(cb) has it, its ratios beside it; one line with none made or destroyed. */
     private VBox moneyStatement(CentralBank cb) {
-        SectorStatements.Table t = CentralBankStatements.money(cb);
+        SectorStatements.Table t = moneyTable(cb);
         VBox part = Kept.column(Palette.GAP);
         if (!madeOrDestroyed(t)) {
             part.getChildren().add(Kept.scope("nothing", () -> folded("No money made or destroyed, this month or last.", null, null)));

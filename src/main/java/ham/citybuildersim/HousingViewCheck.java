@@ -848,7 +848,8 @@ public class HousingViewCheck {
         }
         expect("...and each of the first lines says its row's seller, form, homes and months", line);
         View few = new View(v.drawn(), v.forms(), v.homes(), v.onSiteHomes(), v.buildings(), v.onSite(), v.inventoryHomes(), v.inventoryOnSite(),
-                v.listings().subList(0, 3), v.sales(), v.left(), v.bills(), v.books(), v.parking(), v.accountCash(), v.accountCall(), v.clearedMonth());
+                v.listings().subList(0, 3), v.sales(), v.left(), v.bills(), v.books(), v.parking(), v.accountCash(), v.accountCall(),
+                v.clearedMonth(), v.moneyUnit());
         check("a view of three rows has three lines and none summing the rest (" + HousingPicture.listingLines(few).size() + ")", HousingPicture.listingLines(few).size() == 3);
 
         List<IndustryPicture.Cell> cells = HousingPicture.strip(v);
