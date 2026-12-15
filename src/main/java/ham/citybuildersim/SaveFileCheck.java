@@ -4532,9 +4532,13 @@ public class SaveFileCheck {
             DataSave read = reopened.prepareSaveForChecks(slot, city.getSlotName()).data();
             var figures = new java.util.ArrayList<String>();
             leavesOff("", gson.toJsonTree(city), gson.toJsonTree(read), figures);
+            SavedTimeline.Origin readOrigin = read.getHistoryOrigin();
+            boolean retainedOrigin = gson.toJson(own).equals(gson.toJson(readOrigin))
+                    && (readOrigin == null || readOrigin.materialized()
+                            && sameOwnedHistory(history.cutAt(readOrigin.throughMonth), readOrigin.load()));
             boolean reload = reopened.getLoadFailure() == null && figures.isEmpty() && city.getCityId().equals(read.getCityId())
                     && city.getTimelineId().equals(read.getTimelineId()) && city.getTimelineAncestors().equals(read.getTimelineAncestors())
-                    && read.getHistoryOrigin() == null
+                    && retainedOrigin
                     && sameOwnedHistory(history, reopened.getHistorySave())
                     && cityHash.equals(GameFiles.fileHash(files.saveFile(slot))) && historyHash.equals(GameFiles.fileHash(files.historyFile(slot)));
             for (var origin : originHashes.entrySet()) reload &= origin.getValue().equals(GameFiles.fileHash(origin.getKey()));
