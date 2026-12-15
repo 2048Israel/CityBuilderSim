@@ -17,11 +17,12 @@ one, and says when to ask for less. With the three income taxes apart,
 at an end. Display only.
 
 ## cost
-model: the month is untouched. LabourMarket's month calls five new functions of its own figures (marketTarget, wageStep, floorSetAt,
-tieShareSetAt, floorStruck), the same expressions in the same order. Game gains two readers, rateAskingNothing() and askBaseline(),
-called only when a borrowing card is drawn. PolicyPreview gains floorHoldAt(), called only by the Wages page. FundingPageCheck's new section 8 reads section 1's pages and builds no town of
+model: the month is untouched. LabourMarket's month calls new functions of its own figures (marketTarget, wageStep, floorSetAt,
+tieShareSetAt, floorStruck, livingTargetAt, costOfLivingNext, floorIndexedAt), the same expressions in the same order. Game's
+strikeTheFloor() is startOfMonthUpdate's last lines, extracted. Game gains three readers: rateAskingNothing() and askBaseline(),
+called only when a borrowing card is drawn, and costOfLivingNext(), called only by the Wages page. PolicyPreview gains floorHoldAt(), called only by the Wages page. FundingPageCheck's new section 8 reads section 1's pages and builds no town of
 its own (33 s on the box with it). PolicyPagesCheck adds the names' layouts and the together row's presses (270 s on the box).
-PolicyPreviewCheck plays one month on each of three copies of the played city, through a scratch save (about 35 s on the laptop
-in all). No new harness.
+PolicyPreviewCheck plays one month on each of three copies of the played city, through a scratch save, and runs the month's
+labour by hand on three more (about 35 s on the laptop in all). No new harness.
 ## pending
 ## queued

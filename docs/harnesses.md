@@ -2,7 +2,7 @@
 
 Generated 2026-12-15 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 41,056 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 41,075 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -366,7 +366,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [PayTier](map/PayTier.md) | AgricultureCheck, ArrivalMixCheck, AshbourneCheck, BankCheck, BondCheck, BondFacesCheck, BusinessServicesCheck, CapitalGainsCheck, CarCheck, CardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, DeathRecordCheck, DebtStatisticsCheck, DenominationCheck, DiscoveryCheck, EducationCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForestryCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, InvestCheck, KeptCheck, LabourCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MarketCheck, MaterialsCheck, MiningCheck, MoneyWordsCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, PolicyPagesCheck, PopulationCheck, PriceLevelCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SankeyCheck, SaveFileCheck, ScaleCheck, SectorsViewCheck, ShortSellingCheck, StaffingDrawCheck, TradeCostCheck, WageLadderCheck, WoodProductsCheck |
 | [PeopleScreen](map/PeopleScreen.md) | **none** |
 | [Pieces](map/Pieces.md) | BondPremiumCheck, FundingPageCheck, GatewayCheck, HouseholdFlowCheck, HungerCheck, IslandNetCheck, IslandRailCheck, KeptCheck, PanelPagesCheck, PolicyPagesCheck, ResearchViewCheck |
-| [PolicyBench](map/PolicyBench.md) | KeptCheck, PolicyPagesCheck |
+| [PolicyBench](map/PolicyBench.md) | KeptCheck, PolicyPagesCheck, PolicyPreviewCheck |
 | [PolicyDates](map/PolicyDates.md) | DialysisCheck, DiscoveryCheck, ElectrolyserCheck, EquipmentCheck, ExchangeRateCheck, FB13Check, GoldStandardCheck, GovernmentPlayerCheck, HistoricalRecipeCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyDatesCheck, NewUnitCheck, PolicyOpenCheck, PostwarRecipeCheck, PowerPlantsCheck, RecipeCheck, ResearchCheck, ResearchPreviewCheck, ResearchViewCheck, SaveFileCheck, WorldMarketCheck |
 | [PolicyPreview](map/PolicyPreview.md) | BankStanceCheck, CentralBankCheck, DiscoveryCheck, FundCheck, GovernmentViewCheck, GroceryCheck, HomeMarketCheck, KeptCheck, OpeningPoliciesCheck, PolicyPagesCheck, PolicyPreviewCheck, PromisesFlowCheck, ReadPathCheck, ZoningViewCheck |
 | [PolicyRates](map/PolicyRates.md) | AshbourneCheck, DebtMoneysCheck, GlobeCheck, InterestAbroadCheck, PartnersCheck, ReadPathCheck, SaveFileCheck |
@@ -38501,7 +38501,7 @@ _(no printed sections or labelled assertions found)_
   - L2785 Promises > Schools
   - L2786 Zoning, a zone's page
 
-## PolicyPreviewCheck.java - 223 labelled assertions
+## PolicyPreviewCheck.java - 242 labelled assertions
 
 > The Policy tab's previews (0.7.36): PolicyPreview and the reads it is made
 > of, held to the month's own books in a played city.
@@ -38517,242 +38517,261 @@ _(no printed sections or labelled assertions found)_
 > advice, not a model change, so nothing in the default playtest reaches it:
 > ...
 
-- **L299 1. the copy is every dial, detached: it clamps as the city's does and records nothing**
-  - L309 fixture: the three income bases have parted and an offset of every kind is set
-  - L315 the copy's every dial is the city's: the policy array, slot for slot
-  - L322 ...every sector's three offsets
-  - L323 ...and the wage a pension is struck on
-  - L333 a profit rate past the stop is held at MAX_INCOME_TAX on the copy, as the city's setter holds it
-  - L335 ...a property rate under nothing at nothing, an offset at MAX_OFFSET
-  - L337 moving the copy's dials moved none of the city's
-  - L339 ...and wrote nothing in the city's decision log (
-  - L341 a pension at another rate is that rate of the same wage base, held to MAX_REPLACEMENT
-  - L372 fixture: sectors paid profit tax (
-  - L374 each sector's profit tax is its booked tax - the SectorBooks month and its statement's
-  - L375 ...its sales tax its net remittance (a refund negative)
-  - L376 ...its property tax the month's own charge on its roll as it stands (getPropertyTaxFor());
-  - L384 each band's wage tax is its staffed payroll at its rate
-  - L385 ...and the bands sum to the month's wage tax
-  - L386 the take's profit and sales lines sum to the sectors' and the bank's
-  - L389 fixture: the wage bill carries a contribution and an EI premium
-  - L391 the contribution at the city's rate off the wage bill is the month's
-  - L392 ...the EI premium
-  - L393 ...and the health premium
-  - L394 fixture: the city pays pensions (
-  - L395 the pensions at the city's pension are the month's
-  - L397 the EI bill at the city's benefit rate is the pool's (getBenefitsPaid())
-  - L400 fixture: a pensioner household has something to spend
-  - L402 a pensioner household at the city's pension has what its ledger says (M11 at no move)
-  - L407 the compression at the share the central bank holds is the curve's own, at every term
-  - L410 the ceiling at the dial's months is the ceiling
-  - L412 the floor at today's setting, in today's money, is cashMinimumWage()
-  - L415 the budget under a copy of the city's own policy moves by nothing
-  - L417 ...and THE BUDGET's before is last month's balance
-- **L430 7. a dial at zero previews something: the contribution, the pension, the premium, the benefit (B9)**
-  - L454 fixture: the four dials at zero, and the month collected and paid nothing on them (
-  - L463 the contribution put back previews the wage bill at its rate
-  - L466 ...the pension put back, today's seniors at it
-  - L468 ...the EI premium put back
-  - L469 ...and the benefit put back, the pool at it
-  - L470 ...and a pensioner household would have more than it has
-- **L486 6. applied, the preview is the model: the same dials, the same take, and a month on the bills it struck**
-  - L507 fixture: the bank made a profit to be taxed on
-  - L508 fixture: the EI pool has claimants
-  - L522 the same dials set on the city read as the copy did, slot for slot
-  - L525 ...and the city's setters wrote the decisions the copy's did not (
-  - L528 the take struck on the copy is the take struck on the city after, on the same books, to the cent
-  - L533 a month on, the EI bill the treasury paid at the top of it is the one benefitsAt() previewed (B11)
-  - L535 ...and the bank's profit tax charged there is the one bankTaxUnder() previewed, at retail's new rate (B5)
-  - L537 ...and each payroll line is struck on the month's own bill at the new dials: the contribution
-  - L539 ...the two premiums
-  - L541 ...and the pensions
-- **L572 3. the budget is last month's balance plus each line's move**
-  - L578 fixture: every policy line's base is set by hand: the defaults put back, and a fuel duty charged
-  - L590 fixture: every tax a point up moves the take (
-  - L591 a tax-only set moves the budget by the take's move, exactly
-  - L594 ...and THE BUDGET after is the balance plus it
-  - L599 a pension five points up moves it down by the pensions' move (
-  - L604 fixture: the clinics bill treatment (
-  - L606 the clinic's fee a founding fee up moves it by the fees at one, at full service on both sides (B13)
-  - L611 an EI premium half a point up moves it by half a point of the wage bill
-  - L613 the city's share of tuition moved alone moves it by the tuition the city would waive
-  - L621 fixture: the drivers bought petrol at the pump last month (
-  - L624 at the city's own dial the duty previewed is the month's, to the bit (the duty set by hand)
-  - L629 a duty of 21.5 cents a litre moves the budget by the litres at it as charged, the expected price level in it
-  - L632 ...and a litre at the pump by exactly the duty
-- **L643 4. the savers' rate, the compression, the ceiling, the floor**
-  - L652 fixture: the city has a bank with depositors
-  - L653 the savers' rate the bank would choose rises with the dial
-  - L656 ...a step of the way from what it pays toward what its funding asks, never past it
-  - L659 at the dial in force the preview's real rate subtracts what savers expect, as the month does
-  - L666 fixture: the central bank has a trailing revenue to cap the advances on
-  - L667 the ceiling at twelve months is twelve months of it
-  - L669 ...held to MAX_ADVANCES_CEILING, and nothing under none
-  - L671 the compression holding nothing is nothing; at FULL_COMPRESSION_SHARE and past it, the whole premium at QE_COMPRESSION
-  - L678 the floor in founding money comes back from its cash figure
-  - L759 every job's target is its own or the floor in today's money, whichever is more - the floor is in the max and nowhere else - and none is under the floor
-  - L766 fixture: the lowest rungs sit under college and up on the ladder, and the staged floor is past the floor in force
-  - L784 the staged floor leaves the higher targets unchanged
-  - L785 fixture: there are people in the lowest rungs
-  - L786 the floor moves the posts filled in the jobs whose wage is under it (
-  - L788 ...their pay a month at the floor in force and at the staged one are the hand sums, and it rises
-  - L790 ...and the city's whole wage bill moves by the same money, no one else's pay moving: billThen - billNow = payThen - payNow
-  - L795 a floor past the dearest job moves every post filled, as PopulationManager.getJobsFilled() counts them
-  - L802 fixture: the floor in force and the one staged under it are both under every target of a job with posts (the cheapest is
-  - L805 a floor moved under every target moves no one, and the wage bill not at all
-  - L809 the city's own payroll at the floor in force is the payroll the city pays
-  - L810 ...and a floor that reaches none of the staff's jobs moves it by nothing
-  - L826 fixture: a floor past the dearest job lifts the teachers' and the nurses' pay (by
-  - L828 ...and the city's own payroll rises by those staff's posts filled times their move, the hand sum through getCategoryPayroll at the two target arrays
-  - L836 fixture: living alone costs something in this city (
-  - L838 the floor's job cover is what a full-time job at it takes home over what living alone costs (
-- **L873 the minimum-wage page (WS1)**
-  - L882 fixture: the floor in force is the default share of the going rate, and no tie or nudge has moved it
-  - L886 against the going rate: the going rate, the floor, the staged floor and the unskilled wage are the market's own, in today's money
-  - L889 ...and each over the going rate (the default floor is
-  - L892 the zones' edges are the market's: under MIN_MULTIPLE the floor never binds, over 1.0 it always does, and the gauge reaches 1.5
-  - L896 the default floor is in the glut zone, and so is the floor staged at it
-  - L920 a floor under NEVER_UNDER changes no wage, in a glut of hands or at par; one over ALWAYS_OVER lifts the unskilled wage in both
-  - L922 ...and one between them lifts the unskilled wage in a glut of hands and not at par: the glut zone
-  - L926 against the average wage: it is the Rankings' wage bill over the posts filled, the floor's and the staged floor's share of it
-  - L929 ...and the low bands' share is the posts filled in the two lowest wage bands over the posts filled
-  - L937 the nations with a minimum-wage-to-average-wage figure are the world file's 33, lowest first: the hand count and the view's list agree
-  - L945 ...each with its id, name and ratio from the file
-  - L946 the lowest is the United States and the highest Costa Rica, and Canada is named too
-  - L955 the middle band runs from the nation at the 10th percentile to the one at the 90th (nearest rank
-  - L961 a full-time floor job: the take-home is the floor less the lowest band's payslip share, and rent, food and fees are the households' own
-  - L964 ...their sum is what living alone costs, what is left is the take-home less it, and the cover is the floor job cover
-  - L977 who is near it: the workers paid the floor and near it are the population's own, by band, and their totals are the sums
-  - L979 ...the posts filled are posts x fill rate summed over the jobs (within a person of getJobsFilled()), and paid + near + everyone else is all of them
-  - L982 the default floor pays nobody, so the words name the unskilled wage and write the money with the screen's writer, not their own
-  - L987 the tie is the market's own, and entering the average wage now would hold the floor's share of it, held to the tie's range
-  - L993 with nothing staged the floor moves no one: no job is marked, nobody lifted, no pay to average, the payroll unmoved
-  - L997 a floor staged under the one in force moves no one either, and its share is its own
-  - L1003 fixture: a floor staged at 1.2 of the going rate reads 1.2 of it, in the always zone, with the floor in force still in the glut zone
-  - L1025 per job: the posts, the posts filled, the wage and both targets are the model's own, in JobType order
-  - L1026 fixture: the floor staged 20% over the going rate lifts some jobs and leaves some over it (
-  - L1028 a job is marked moved exactly when its two targets differ
-  - L1029 every job under the staged floor is lifted to it, and every job over it is unchanged
-  - L1030 the preview is floorMoveAt()'s: the workers lifted are the posts filled in the moved jobs, and their share, their average pay at the two targets and the payr...
-  - L1035 ...the payroll the page reads before and after is floorMoveAt()'s two bills, and the move is their difference
-  - L1039 fixture: the ladder has a job with no posts
-  - L1040 fixture: the ladder has a job with posts
-  - L1041 the empty-job wording is the model's fixed phrase
-  - L1044 a job with no posts reads noPosts with nothing filled, and its words are \"
-  - L1056 the own-market preview follows the model's grouping
-  - L1057 fixture: with
-  - L1060 the joined market: the ladder's lowest band is its own market, so there are no joined words and no shared wage
-  - L1085 the joined-market preview follows the model's grouping
-  - L1086 the fixture removed the unskilled supply
-  - L1087 fixture: with the unskilled out of the supply and the spare above too few for their posts (
-  - L1090 ...so the words name the diploma holders in the unskilled posts and the one wage both pay, which is the unskilled wage
-  - L1105 the applied floor is the staged floor
-  - L1106 fixture: applied, the floor is paid to workers in the twin once a month has run (
-  - L1108 applied, the words count the workers paid the floor:
-  - L1111 ...and staging that floor again moves no one: it is the floor in force, so no job is marked
-  - L1124 fixture: with the floor just under the cheapest skilled job's wage, some are paid it and some are a little over it (
-  - L1127 ...and paid + near + everyone else is still all of the posts filled
-  - L1132 ...the page's shares are each count over the posts filled, and a band's line is its paid and near together
-  - L1140 fixture: a floor at twice the average wage reads over it, and entering the average wage would hold its share at the top of the tie's range
-  - L1142 a floor over the middle band's top reads high, and the words give the low bands' share of the posts and send the reader to the gauge against unskilled work
-  - L1148 fixture: the dial's bottom is under the tie's lowest share of the average wage, which is what entering the average wage would then hold
-  - L1150 a floor under the middle band's top reads nothing extra
-  - L1159 fixture: a new city has nobody employed
-  - L1160 with nobody employed the shares of the average wage and of the posts are NaN, the entering share is the default, and nobody is lifted or averaged
-- **L1179 the floor's hold next month (WGB1)**
-  - L1203 fixture: the unskilled band has half the hands its posts ask, nobody out of work, so its wage walks up from its base to a target over it
-  - L1205 fixture: the floor staged is over the unskilled wage and under its target and every other job's wage and target
-  - L1208 fixture: the market alone walks the unskilled wage up next month, but not to the staged floor, so it is the floor that raises them
-  - L1211 fixture: where wages head is the same at both floors, so the year's preview (FloorMove) lifts nobody and the payroll in a year is unmoved
-  - L1216 next month: the unskilled workers are paid under the staged floor today, all of them (
-  - L1218 ...their pay today is the unskilled wage and next month the staged floor in today's money
-  - L1220 ...every one of them was heading there anyway, to the unskilled target at either floor, and the words say so with the screen's money writer
-  - L1223 ...and the payroll next month moves by their raise alone, from where the market would pay them to the floor
-  - L1228 a floor staged under the unskilled wage has nobody under it today, and no words
-  - L1231 the floor in force staged raises no one next month
-  - L1233 a floor staged over the unskilled target raises them next month AND in a year, so they are not among those heading there anyway
-- **L1280 the floor's next month against the month played (REV-WGB1)**
-  - L1300 fixture: a staged floor between the targets, over the floor in force: the lowest two targets under it, the highest over it
-  - L1322 the floor next month is where the preview put it, at F and at the floor in force (
-  - L1348 every job's wage next month at F and at the floor in force is the month's (PolicyPreview.wageNextAt()), within HOLD_TOLERANCE
-  - L1350 every job is in the band the month put it in: under F today and raised to it, under it and passing it, over it and falling to it, or above (
-  - L1352 the job with the highest target, paid under F today, passed it on its own as the preview said, the same at both floors
-  - L1355 ...and is in today's group and in the line (REV-WGB1: it left both): the group is everyone paid under F today, those passing it on their own among them
-  - L1358 the job with the lowest target, paid over F today, was paid F next month where the floor in force paid it less; not in today's group (REV-WGB1: it was counte...
-  - L1361 the next lowest, paid under F today, was raised to F, in today's group and not passing it
-  - L1363 the payroll next month at F and at the floor in force is the month's at today's posts filled, within HOLD_TOLERANCE
-  - L1366 ...and its move is the two months' within HOLD_TOLERANCE of the bill
-  - L1383 fixture: that job is paid over the floor in force today and under 70% of the average, and the market alone keeps it under that next month
-  - L1393 fixture: tied to the average wage, the floor set at the average wage holds the share at MAX_TIE_SHARE
-  - L1398 the month struck the floor at
-  - L1401 ...and the line under the floor says so
-  - L1416 every job's wage next month is the month's within HOLD_TOLERANCE, and today's group is those paid under the struck floor (that job), paid what the month paid...
-  - L1419 ...the struck floor, not the average the dial was set to (REV-WGB1: the preview promised the average)
-- **L1426 8. the fund's withdrawal: next month's due, and a year on earning nothing**
-  - L1437 fixture: a fund of cash alone, three steps a month, its year-end dial at nothing, none of its cash idle
-  - L1444 at the withdrawal in force the preview's due is next month's
-  - L1457 a year on, earning nothing, is the value x (1 - rate)^12 - what twelve of its withdrawals leave
-  - L1461 fixture: the rule's rooms are a finite number
-  - L1470 fixture: a share order by hand waits and reserves some of the fund's cash
-  - L1472 paying in past the rooms creates idle cash
-  - L1473 fixture: the fund has active value beside its idle cash
-  - L1475 with idle cash the preview's due is the city's, and the model's on the idle cash it holds
-  - L1497 with idle cash, at each step of the dial the preview's due is the model's on it
-  - L1498 ...and a year on is the invested part x (1 - rate)^12 and the idle x (1 - the larger of rate and the 24th)^12, what twelve withdrawals leave
-- **L1505 5. after a load the take at the city's own policy is the saved month's**
-  - L1515 loaded, the take is the one struck before the save: profit, sales, wage and property
-  - L1518 ...the bank's next bill
-  - L1519 ...the contribution off the wage bill
-  - L1520 ...and the EI bill on the pool
-- **L1525 9. zoning's before and after: staged on a copy, applied, the preview is the model**
-  - L1530 fixture: the city's ground holds forest, and it has no zone and no law
-  - L1533 at the city's own zoning a sector's zone is nothing, and the tax moves by nothing
-  - L1541 the copy is detached: the city holds no zone and keeps no forest, and its decisions are untouched
-  - L1548 applied, the zone holds what the preview said, at the size it said
-  - L1551 ...what that ground would fetch at the going price, and the price given up selling it at the zone's
-  - L1554 ...the forest's three kinds, the wood kept and the wood that may be cut, and the ground free for anyone
-  - L1573 fixture: three diners stand in the zone, so the zone gives relief
-  - L1574 un-zoning previews the property tax rising by the relief, and applied it does
-- **L1600 10. the port dues: last month's tonnes at each kind's due, times the dial (FR4)**
-  - L1623 the berth stands at the default dial and each preview berth follows the model
-  - L1625 the port twin applied the dial 2
-  - L1626 fixture: the port carried tonnes
-  - L1627 carried tonnes pay dues at the positive dial
-  - L1628 fixture: the port struck a bulk quote
-  - L1634 fixture: the port twins have the same trade and crew quote
-  - L1636 at the city's own dial the dues previewed are the month's, to the bit: Freight's, the treasury's and the accounts'
-  - L1642 at the dial 2 the dues previewed are twice the month's, and the twin that ran the month at 2 paid them, to the cent
-  - L1644 the twin at 2 paid the previewed dues
-  - L1647 at the dial 0 they are none, and the budget falls by the month's dues
-  - L1649 at 2 the budget rises by them, the dues' move alone, and a set that moves no dial moves it by nothing
-  - L1654 a tonne's handling at the city's dial is the division's quote, to the bit; at 2 it is dearer by the kind's default due
-  - L1658 the twin billed at 2 quotes the preview's handling
-  - L1664 the copy's dial clamps as the city's: past the top is the top, below none is none, and the city's own dial stays where it was
-- **L1684 11. the lending rules (HO4): the preview's card and first home are the model's, and each rule moves them**
-  - L1693 fixture: the city is on the rules the card and the home loan were built on, and its card's price is under both caps
-  - L1698 at the rules in force the card's rate is the bank's, and the share its minimum asks is the arrears line's divisor at the default minimum
-  - L1701 ...the first home is bought with the smallest down payment, insured, at CMHC's premium over the default amortization, and the closing tax on top
-  - L1705 ...at the bank's insured posted rate, tested at the stress add-on over it, with the TDS room the two shares leave
-  - L1712 a cap under the card's price is the card's rate, and the share its minimum asks follows that rate; the home is unmoved
-  - L1715 a cap at the dial's top leaves the card's price as it is: the cap never raises a rate
-  - L1718 the minimum at the dial's top asks the larger of it and the month's interest plus CARD_MIN_PRINCIPAL, which is the top itself under the cap; the rate is unmoved
-  - L1721 ...and at the dial's floor it asks the interest plus CARD_MIN_PRINCIPAL, the other branch, under what the default minimum asks
-  - L1727 the stress add-on up one step moves the stress rate up by exactly that step and the loan the tests pass strictly down; the contract rate is unmoved
-  - L1730 ...with no add-on the stress rate is the contract rate and the loan the tests pass is strictly larger
-  - L1735 fixture: the GDS moved up is still under the TDS, so the GDS is the binding test in both
-  - L1737 GDS up (TDS above it) moves the loan the tests pass up in the ratio of the two shares, the stressed payment being the same
-  - L1742 fixture: the GDS dial reaches over the TDS, where the TDS binds instead
-  - L1744 GDS over the TDS no longer moves the loan: the TDS binds, at its ratio to the default GDS, and no TDS room is left
-  - L1748 fixture: the TDS dial reaches under the default GDS
-  - L1750 TDS set under the GDS: the loan now follows the TDS, at its ratio to the default GDS, strictly under the loan with the TDS above, and no TDS room is left
-  - L1755 fixture: the minimum down payment dial's top is the line under which a loan is insured, and the amortization dial holds SURCHARGE_PAST_MONTHS
-  - L1759 a minimum down payment of 20% is bought at 20% down, uninsured, with no premium, at the bank's uninsured rate (which is not the insured one), the closing tax...
-  - L1764 a minimum between the two is bought at the first step over it, still insured, at that step's lower premium
-  - L1769 an amortization of SURCHARGE_PAST_MONTHS has no surcharge on the premium: the model's, and the default's less AMORTIZATION_SURCHARGE
-  - L1772 ...and the loan the tests pass is strictly smaller over the shorter amortization
-  - L1774 the preview moved no rule of the city's, and wrote nothing to the decision log: it still reads what it read
-  - L1793 with the
-  - L1796 ...a home a millionth dearer is not passed, and a millionth cheaper is passed with room to spare
+- **L300 1. the copy is every dial, detached: it clamps as the city's does and records nothing**
+  - L310 fixture: the three income bases have parted and an offset of every kind is set
+  - L316 the copy's every dial is the city's: the policy array, slot for slot
+  - L323 ...every sector's three offsets
+  - L324 ...and the wage a pension is struck on
+  - L334 a profit rate past the stop is held at MAX_INCOME_TAX on the copy, as the city's setter holds it
+  - L336 ...a property rate under nothing at nothing, an offset at MAX_OFFSET
+  - L338 moving the copy's dials moved none of the city's
+  - L340 ...and wrote nothing in the city's decision log (
+  - L342 a pension at another rate is that rate of the same wage base, held to MAX_REPLACEMENT
+  - L373 fixture: sectors paid profit tax (
+  - L375 each sector's profit tax is its booked tax - the SectorBooks month and its statement's
+  - L376 ...its sales tax its net remittance (a refund negative)
+  - L377 ...its property tax the month's own charge on its roll as it stands (getPropertyTaxFor());
+  - L385 each band's wage tax is its staffed payroll at its rate
+  - L386 ...and the bands sum to the month's wage tax
+  - L387 the take's profit and sales lines sum to the sectors' and the bank's
+  - L390 fixture: the wage bill carries a contribution and an EI premium
+  - L392 the contribution at the city's rate off the wage bill is the month's
+  - L393 ...the EI premium
+  - L394 ...and the health premium
+  - L395 fixture: the city pays pensions (
+  - L396 the pensions at the city's pension are the month's
+  - L398 the EI bill at the city's benefit rate is the pool's (getBenefitsPaid())
+  - L401 fixture: a pensioner household has something to spend
+  - L403 a pensioner household at the city's pension has what its ledger says (M11 at no move)
+  - L408 the compression at the share the central bank holds is the curve's own, at every term
+  - L411 the ceiling at the dial's months is the ceiling
+  - L413 the floor at today's setting, in today's money, is cashMinimumWage()
+  - L416 the budget under a copy of the city's own policy moves by nothing
+  - L418 ...and THE BUDGET's before is last month's balance
+- **L431 7. a dial at zero previews something: the contribution, the pension, the premium, the benefit (B9)**
+  - L455 fixture: the four dials at zero, and the month collected and paid nothing on them (
+  - L464 the contribution put back previews the wage bill at its rate
+  - L467 ...the pension put back, today's seniors at it
+  - L469 ...the EI premium put back
+  - L470 ...and the benefit put back, the pool at it
+  - L471 ...and a pensioner household would have more than it has
+- **L487 6. applied, the preview is the model: the same dials, the same take, and a month on the bills it struck**
+  - L508 fixture: the bank made a profit to be taxed on
+  - L509 fixture: the EI pool has claimants
+  - L523 the same dials set on the city read as the copy did, slot for slot
+  - L526 ...and the city's setters wrote the decisions the copy's did not (
+  - L529 the take struck on the copy is the take struck on the city after, on the same books, to the cent
+  - L534 a month on, the EI bill the treasury paid at the top of it is the one benefitsAt() previewed (B11)
+  - L536 ...and the bank's profit tax charged there is the one bankTaxUnder() previewed, at retail's new rate (B5)
+  - L538 ...and each payroll line is struck on the month's own bill at the new dials: the contribution
+  - L540 ...the two premiums
+  - L542 ...and the pensions
+- **L573 3. the budget is last month's balance plus each line's move**
+  - L579 fixture: every policy line's base is set by hand: the defaults put back, and a fuel duty charged
+  - L591 fixture: every tax a point up moves the take (
+  - L592 a tax-only set moves the budget by the take's move, exactly
+  - L595 ...and THE BUDGET after is the balance plus it
+  - L600 a pension five points up moves it down by the pensions' move (
+  - L605 fixture: the clinics bill treatment (
+  - L607 the clinic's fee a founding fee up moves it by the fees at one, at full service on both sides (B13)
+  - L612 an EI premium half a point up moves it by half a point of the wage bill
+  - L614 the city's share of tuition moved alone moves it by the tuition the city would waive
+  - L622 fixture: the drivers bought petrol at the pump last month (
+  - L625 at the city's own dial the duty previewed is the month's, to the bit (the duty set by hand)
+  - L630 a duty of 21.5 cents a litre moves the budget by the litres at it as charged, the expected price level in it
+  - L633 ...and a litre at the pump by exactly the duty
+- **L644 4. the savers' rate, the compression, the ceiling, the floor**
+  - L653 fixture: the city has a bank with depositors
+  - L654 the savers' rate the bank would choose rises with the dial
+  - L657 ...a step of the way from what it pays toward what its funding asks, never past it
+  - L660 at the dial in force the preview's real rate subtracts what savers expect, as the month does
+  - L667 fixture: the central bank has a trailing revenue to cap the advances on
+  - L668 the ceiling at twelve months is twelve months of it
+  - L670 ...held to MAX_ADVANCES_CEILING, and nothing under none
+  - L672 the compression holding nothing is nothing; at FULL_COMPRESSION_SHARE and past it, the whole premium at QE_COMPRESSION
+  - L679 the floor in founding money comes back from its cash figure
+  - L760 every job's target is its own or the floor in today's money, whichever is more - the floor is in the max and nowhere else - and none is under the floor
+  - L767 fixture: the lowest rungs sit under college and up on the ladder, and the staged floor is past the floor in force
+  - L785 the staged floor leaves the higher targets unchanged
+  - L786 fixture: there are people in the lowest rungs
+  - L787 the floor moves the posts filled in the jobs whose wage is under it (
+  - L789 ...their pay a month at the floor in force and at the staged one are the hand sums, and it rises
+  - L791 ...and the city's whole wage bill moves by the same money, no one else's pay moving: billThen - billNow = payThen - payNow
+  - L796 a floor past the dearest job moves every post filled, as PopulationManager.getJobsFilled() counts them
+  - L803 fixture: the floor in force and the one staged under it are both under every target of a job with posts (the cheapest is
+  - L806 a floor moved under every target moves no one, and the wage bill not at all
+  - L810 the city's own payroll at the floor in force is the payroll the city pays
+  - L811 ...and a floor that reaches none of the staff's jobs moves it by nothing
+  - L827 fixture: a floor past the dearest job lifts the teachers' and the nurses' pay (by
+  - L829 ...and the city's own payroll rises by those staff's posts filled times their move, the hand sum through getCategoryPayroll at the two target arrays
+  - L837 fixture: living alone costs something in this city (
+  - L839 the floor's job cover is what a full-time job at it takes home over what living alone costs (
+- **L874 the minimum-wage page (WS1)**
+  - L883 fixture: the floor in force is the default share of the going rate, and no tie or nudge has moved it
+  - L887 against the going rate: the going rate, the floor, the staged floor and the unskilled wage are the market's own, in today's money
+  - L890 ...and each over the going rate (the default floor is
+  - L893 the zones' edges are the market's: under MIN_MULTIPLE the floor never binds, over 1.0 it always does, and the gauge reaches 1.5
+  - L897 the default floor is in the glut zone, and so is the floor staged at it
+  - L921 a floor under NEVER_UNDER changes no wage, in a glut of hands or at par; one over ALWAYS_OVER lifts the unskilled wage in both
+  - L923 ...and one between them lifts the unskilled wage in a glut of hands and not at par: the glut zone
+  - L927 against the average wage: it is the Rankings' wage bill over the posts filled, the floor's and the staged floor's share of it
+  - L930 ...and the low bands' share is the posts filled in the two lowest wage bands over the posts filled
+  - L938 the nations with a minimum-wage-to-average-wage figure are the world file's 33, lowest first: the hand count and the view's list agree
+  - L946 ...each with its id, name and ratio from the file
+  - L947 the lowest is the United States and the highest Costa Rica, and Canada is named too
+  - L956 the middle band runs from the nation at the 10th percentile to the one at the 90th (nearest rank
+  - L962 a full-time floor job: the take-home is the floor less the lowest band's payslip share, and rent, food and fees are the households' own
+  - L965 ...their sum is what living alone costs, what is left is the take-home less it, and the cover is the floor job cover
+  - L978 who is near it: the workers paid the floor and near it are the population's own, by band, and their totals are the sums
+  - L980 ...the posts filled are posts x fill rate summed over the jobs (within a person of getJobsFilled()), and paid + near + everyone else is all of them
+  - L983 the default floor pays nobody, so the words name the unskilled wage and write the money with the screen's writer, not their own
+  - L988 the tie is the market's own, and entering the average wage now would hold the floor's share of it, held to the tie's range
+  - L994 with nothing staged the floor moves no one: no job is marked, nobody lifted, no pay to average, the payroll unmoved
+  - L998 a floor staged under the one in force moves no one either, and its share is its own
+  - L1004 fixture: a floor staged at 1.2 of the going rate reads 1.2 of it, in the always zone, with the floor in force still in the glut zone
+  - L1026 per job: the posts, the posts filled, the wage and both targets are the model's own, in JobType order
+  - L1027 fixture: the floor staged 20% over the going rate lifts some jobs and leaves some over it (
+  - L1029 a job is marked moved exactly when its two targets differ
+  - L1030 every job under the staged floor is lifted to it, and every job over it is unchanged
+  - L1031 the preview is floorMoveAt()'s: the workers lifted are the posts filled in the moved jobs, and their share, their average pay at the two targets and the payr...
+  - L1036 ...the payroll the page reads before and after is floorMoveAt()'s two bills, and the move is their difference
+  - L1040 fixture: the ladder has a job with no posts
+  - L1041 fixture: the ladder has a job with posts
+  - L1042 the empty-job wording is the model's fixed phrase
+  - L1045 a job with no posts reads noPosts with nothing filled, and its words are \"
+  - L1057 the own-market preview follows the model's grouping
+  - L1058 fixture: with
+  - L1061 the joined market: the ladder's lowest band is its own market, so there are no joined words and no shared wage
+  - L1086 the joined-market preview follows the model's grouping
+  - L1087 the fixture removed the unskilled supply
+  - L1088 fixture: with the unskilled out of the supply and the spare above too few for their posts (
+  - L1091 ...so the words name the diploma holders in the unskilled posts and the one wage both pay, which is the unskilled wage
+  - L1106 the applied floor is the staged floor
+  - L1107 fixture: applied, the floor is paid to workers in the twin once a month has run (
+  - L1109 applied, the words count the workers paid the floor:
+  - L1112 ...and staging that floor again moves no one: it is the floor in force, so no job is marked
+  - L1125 fixture: with the floor just under the cheapest skilled job's wage, some are paid it and some are a little over it (
+  - L1128 ...and paid + near + everyone else is still all of the posts filled
+  - L1133 ...the page's shares are each count over the posts filled, and a band's line is its paid and near together
+  - L1141 fixture: a floor at twice the average wage reads over it, and entering the average wage would hold its share at the top of the tie's range
+  - L1143 a floor over the middle band's top reads high, and the words give the low bands' share of the posts and send the reader to the gauge against unskilled work
+  - L1149 fixture: the dial's bottom is under the tie's lowest share of the average wage, which is what entering the average wage would then hold
+  - L1151 a floor under the middle band's top reads nothing extra
+  - L1160 fixture: a new city has nobody employed
+  - L1161 with nobody employed the shares of the average wage and of the posts are NaN, the entering share is the default, and nobody is lifted or averaged
+- **L1181 the floor's hold next month (WGB1)**
+  - L1205 fixture: the unskilled band has half the hands its posts ask, nobody out of work, so its wage walks up from its base to a target over it
+  - L1207 fixture: the floor staged is over the unskilled wage and under its target and every other job's wage and target
+  - L1213 fixture: the market alone walks the unskilled wage up next month, but not to the staged floor, so it is the floor that raises them
+  - L1216 fixture: where wages head is the same at both floors, so the year's preview (FloorMove) lifts nobody and the payroll in a year is unmoved
+  - L1221 next month: the unskilled workers are paid under the staged floor today, all of them (
+  - L1223 ...their pay today is the unskilled wage and next month the staged floor as the month indexes it
+  - L1225 ...every one of them was heading there anyway, to the unskilled target next month at either floor, and the words say so with the screen's money writer
+  - L1228 ...and the payroll next month moves by their raise alone, from where the market would pay them to the floor
+  - L1265 the month's top moves the cost of living where Game.costOfLivingNext() said, exactly
+  - L1266 fixture: at the floor in force the month walks the unskilled wage up, but not to the staged floor, so it is the floor that raises them
+  - L1268 the floor next month is the month's own at each floor (PolicyPreview.floorNextAt())
+  - L1269 the month at the staged floor pays the unskilled the floor, as the preview said, and every other job what it pays at the floor in force
+  - L1271 every job's wage next month, posts or none, is the month's own at each floor (PolicyPreview.wageNextAt())
+  - L1272 the payroll next month is the month's own bill at each floor (
+  - L1277 a floor staged under the unskilled wage has nobody under it today, and no words
+  - L1280 the floor in force staged raises no one next month
+  - L1282 a floor staged over the unskilled target raises them next month AND in a year, so they are not among those heading there anyway
+- **L1378 the floor's next month: on fixed figures, and the month played (REV-WGB1)**
+  - L1388 fixture: the played city has four jobs or more with posts filled (
+  - L1399 fixture: a staged floor between the targets next month, over the floor in force: the lowest two targets under it, the highest over it, the floor tied to prices
+  - L1401 fixture: the month raises the cost of living (
+  - L1447 on fixed figures: the month's top moves the cost of living where Game.costOfLivingNext() put it, exactly, at both floors
+  - L1449 ...the floor next month is the preview's at F and at the floor in force, F indexed to prices (REV-WGB1: the preview read today's cost of living)
+  - L1451 ...every job's wage next month, posts or none, is the preview's at each floor (PolicyPreview.wageNextAt())
+  - L1452 ...the payroll next month is the month's own bill at each floor (FloorHold.billThen(), billNow())
+  - L1454 ...today's group is everyone paid under F' today, those passing it on their own among them, and those falling to it are apart
+  - L1456 ...the job paid between F and F' is in it (REV-WGB1: everyone paid $21.01 under a $21 floor indexed to $21.02 was left out)
+  - L1461 the card's rows: the workers paid under the new floor today read 0, then their count with its own share
+  - L1463 ...and those kept at the floor as their wages fall read 0, then their count with its own share, not the group's
+  - L1474 played: the cost of living next month is where Game.costOfLivingNext() put it, exactly, at both floors
+  - L1476 ...and the floor next month the preview's, at F and at the floor in force
+  - L1506 ...every job's wage, posts or none, is the step from today's wage toward the month's own target at the previewed floor, its base the preview's:
+  - L1508 ...so every job's wage next month at F and at the floor in force is the preview's within HOLD_TOLERANCE, posts or none
+  - L1510 ...every job is in the band the month put it in: under F' today and raised to it, under it and passing it, over it and falling to it, or above (
+  - L1512 ...the job with the highest target, paid under F' today, passed it on its own as the preview said
+  - L1514 ...and is in today's group and in the line (REV-WGB1: it left both)
+  - L1517 ...the job with the lowest target, paid over F' today, was paid F' next month where the floor in force paid it less; not in today's group (REV-WGB1: it was c...
+  - L1520 ...the next lowest and the one paid between F and F', under F' today, were raised to F' or passed it, in today's group
+  - L1524 ...the payroll next month at F and at the floor in force is the month's at today's posts filled within HOLD_TOLERANCE, and its move within HOLD_TOLERANCE of ...
+  - L1545 fixture: that job is paid over the floor in force today and under 70% of the average, and the market alone keeps it under that next month
+  - L1556 fixture: tied to the average wage, the floor set at the average wage, or at one and a half times it, holds the share at MAX_TIE_SHARE
+  - L1560 the dial at the average and at one and a half averages hold the same floor, and read the same: the share (
+  - L1567 ...and every row of the card reads the same at both (
+  - L1584 tied, on fixed figures: the month's top struck the floor at
+  - L1593 tied, played: the month struck the floor where the preview put it, at
+  - L1595 ...and the line under the floor says so
+  - L1611 ...every job's wage the step toward the month's own target at the previewed floor, so within HOLD_TOLERANCE of the preview, posts or none;
+- **L1620 8. the fund's withdrawal: next month's due, and a year on earning nothing**
+  - L1631 fixture: a fund of cash alone, three steps a month, its year-end dial at nothing, none of its cash idle
+  - L1638 at the withdrawal in force the preview's due is next month's
+  - L1651 a year on, earning nothing, is the value x (1 - rate)^12 - what twelve of its withdrawals leave
+  - L1655 fixture: the rule's rooms are a finite number
+  - L1664 fixture: a share order by hand waits and reserves some of the fund's cash
+  - L1666 paying in past the rooms creates idle cash
+  - L1667 fixture: the fund has active value beside its idle cash
+  - L1669 with idle cash the preview's due is the city's, and the model's on the idle cash it holds
+  - L1691 with idle cash, at each step of the dial the preview's due is the model's on it
+  - L1692 ...and a year on is the invested part x (1 - rate)^12 and the idle x (1 - the larger of rate and the 24th)^12, what twelve withdrawals leave
+- **L1699 5. after a load the take at the city's own policy is the saved month's**
+  - L1709 loaded, the take is the one struck before the save: profit, sales, wage and property
+  - L1712 ...the bank's next bill
+  - L1713 ...the contribution off the wage bill
+  - L1714 ...and the EI bill on the pool
+- **L1719 9. zoning's before and after: staged on a copy, applied, the preview is the model**
+  - L1724 fixture: the city's ground holds forest, and it has no zone and no law
+  - L1727 at the city's own zoning a sector's zone is nothing, and the tax moves by nothing
+  - L1735 the copy is detached: the city holds no zone and keeps no forest, and its decisions are untouched
+  - L1742 applied, the zone holds what the preview said, at the size it said
+  - L1745 ...what that ground would fetch at the going price, and the price given up selling it at the zone's
+  - L1748 ...the forest's three kinds, the wood kept and the wood that may be cut, and the ground free for anyone
+  - L1767 fixture: three diners stand in the zone, so the zone gives relief
+  - L1768 un-zoning previews the property tax rising by the relief, and applied it does
+- **L1794 10. the port dues: last month's tonnes at each kind's due, times the dial (FR4)**
+  - L1817 the berth stands at the default dial and each preview berth follows the model
+  - L1819 the port twin applied the dial 2
+  - L1820 fixture: the port carried tonnes
+  - L1821 carried tonnes pay dues at the positive dial
+  - L1822 fixture: the port struck a bulk quote
+  - L1828 fixture: the port twins have the same trade and crew quote
+  - L1830 at the city's own dial the dues previewed are the month's, to the bit: Freight's, the treasury's and the accounts'
+  - L1836 at the dial 2 the dues previewed are twice the month's, and the twin that ran the month at 2 paid them, to the cent
+  - L1838 the twin at 2 paid the previewed dues
+  - L1841 at the dial 0 they are none, and the budget falls by the month's dues
+  - L1843 at 2 the budget rises by them, the dues' move alone, and a set that moves no dial moves it by nothing
+  - L1848 a tonne's handling at the city's dial is the division's quote, to the bit; at 2 it is dearer by the kind's default due
+  - L1852 the twin billed at 2 quotes the preview's handling
+  - L1858 the copy's dial clamps as the city's: past the top is the top, below none is none, and the city's own dial stays where it was
+- **L1878 11. the lending rules (HO4): the preview's card and first home are the model's, and each rule moves them**
+  - L1887 fixture: the city is on the rules the card and the home loan were built on, and its card's price is under both caps
+  - L1892 at the rules in force the card's rate is the bank's, and the share its minimum asks is the arrears line's divisor at the default minimum
+  - L1895 ...the first home is bought with the smallest down payment, insured, at CMHC's premium over the default amortization, and the closing tax on top
+  - L1899 ...at the bank's insured posted rate, tested at the stress add-on over it, with the TDS room the two shares leave
+  - L1906 a cap under the card's price is the card's rate, and the share its minimum asks follows that rate; the home is unmoved
+  - L1909 a cap at the dial's top leaves the card's price as it is: the cap never raises a rate
+  - L1912 the minimum at the dial's top asks the larger of it and the month's interest plus CARD_MIN_PRINCIPAL, which is the top itself under the cap; the rate is unmoved
+  - L1915 ...and at the dial's floor it asks the interest plus CARD_MIN_PRINCIPAL, the other branch, under what the default minimum asks
+  - L1921 the stress add-on up one step moves the stress rate up by exactly that step and the loan the tests pass strictly down; the contract rate is unmoved
+  - L1924 ...with no add-on the stress rate is the contract rate and the loan the tests pass is strictly larger
+  - L1929 fixture: the GDS moved up is still under the TDS, so the GDS is the binding test in both
+  - L1931 GDS up (TDS above it) moves the loan the tests pass up in the ratio of the two shares, the stressed payment being the same
+  - L1936 fixture: the GDS dial reaches over the TDS, where the TDS binds instead
+  - L1938 GDS over the TDS no longer moves the loan: the TDS binds, at its ratio to the default GDS, and no TDS room is left
+  - L1942 fixture: the TDS dial reaches under the default GDS
+  - L1944 TDS set under the GDS: the loan now follows the TDS, at its ratio to the default GDS, strictly under the loan with the TDS above, and no TDS room is left
+  - L1949 fixture: the minimum down payment dial's top is the line under which a loan is insured, and the amortization dial holds SURCHARGE_PAST_MONTHS
+  - L1953 a minimum down payment of 20% is bought at 20% down, uninsured, with no premium, at the bank's uninsured rate (which is not the insured one), the closing tax...
+  - L1958 a minimum between the two is bought at the first step over it, still insured, at that step's lower premium
+  - L1963 an amortization of SURCHARGE_PAST_MONTHS has no surcharge on the premium: the model's, and the default's less AMORTIZATION_SURCHARGE
+  - L1966 ...and the loan the tests pass is strictly smaller over the shorter amortization
+  - L1968 the preview moved no rule of the city's, and wrote nothing to the decision log: it still reads what it read
+  - L1987 with the
+  - L1990 ...a home a millionth dearer is not passed, and a millionth cheaper is passed with room to spare
 
 ## PopulationCheck.java - 193 labelled assertions
 

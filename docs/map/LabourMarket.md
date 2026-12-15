@@ -1,4 +1,4 @@
-# LabourMarket.java - 1,178 lines · 73 methods · 19 constants · model
+# LabourMarket.java - 1,234 lines · 82 methods · 19 constants · model
 
 `ham/citybuildersim/LabourMarket.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > THE FLOOR'S TIE (WG1). The floor is set in founding money and lifted by the
 > ... (4 more lines in the source)
 
-**Uses:** [JobType](JobType.md) (32), [WageBand](WageBand.md) (22), [DecisionLog](DecisionLog.md) (9), [WageLadder](WageLadder.md) (7), [PayTier](PayTier.md) (3), [EducationType](EducationType.md) (2), [Formats](Formats.md) (1)
+**Uses:** [JobType](JobType.md) (34), [WageBand](WageBand.md) (22), [DecisionLog](DecisionLog.md) (9), [WageLadder](WageLadder.md) (7), [PayTier](PayTier.md) (3), [EducationType](EducationType.md) (2), [Formats](Formats.md) (1)
 
 **Used by (31):** [ArrivalMixCheck](ArrivalMixCheck.md), [BuildAdviceCheck](BuildAdviceCheck.md), [CityNeeds](CityNeeds.md), [DiscoveryCheck](DiscoveryCheck.md), [Education](Education.md), [EducationCheck](EducationCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [FloorView](FloorView.md), [Game](Game.md), [HistorySave](HistorySave.md), [LabourCheck](LabourCheck.md), [LongPlaytest](LongPlaytest.md), [Migration](Migration.md), [PeopleScreen](PeopleScreen.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [PopulationCheck](PopulationCheck.md), [PopulationManager](PopulationManager.md), [PriceLevelCheck](PriceLevelCheck.md), [Recipes](Recipes.md), [SchoolingLadder](SchoolingLadder.md), [SchoolingLadderCheck](SchoolingLadderCheck.md), [SchoolingPageCheck](SchoolingPageCheck.md), [ServicesScreen](ServicesScreen.md), [StaffingDrawCheck](StaffingDrawCheck.md), [SummaryScreen](SummaryScreen.md), [WageLadderCheck](WageLadderCheck.md), [WantedPosts](WantedPosts.md), [WantedPostsCheck](WantedPostsCheck.md)
 
@@ -77,22 +77,23 @@
 | 241 | THE CURVE |
 | 359 | THE LADDER |
 | 386 | THE COST OF LIVING |
-| 492 | · HALF WHAT PEOPLE EXPECT, HALF THE CHASE (0.7.42) |
-| 579 | THE MONTH |
-| 742 | READING AND SETTING |
-| 794 | THE MINIMUM WAGE IS A STANDARD OF LIVING, NOT A NUMBER OF DOLLARS. |
-| 888 | · WHAT THE POLICY TAB ASKS (0.7.36) |
-| 938 | THE FLOOR'S TIE (WG1, 2026-11-10; spec-wages 3.2) |
-| 1007 | · the dial and the tie as functions (WGB1) |
-| 1041 | SAVE AND RESTORE |
+| 492 | · the cost of living as functions (WGB1, REV-WGB1) |
+| 524 | · HALF WHAT PEOPLE EXPECT, HALF THE CHASE (0.7.42) |
+| 615 | THE MONTH |
+| 783 | READING AND SETTING |
+| 835 | THE MINIMUM WAGE IS A STANDARD OF LIVING, NOT A NUMBER OF DOLLARS. |
+| 929 | · WHAT THE POLICY TAB ASKS (0.7.36) |
+| 989 | THE FLOOR'S TIE (WG1, 2026-11-10; spec-wages 3.2) |
+| 1058 | · the dial and the tie as functions (WGB1) |
+| 1097 | SAVE AND RESTORE |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 952 | `LabourMarket.FloorTie.PRICES` |  |
-| 952 | `LabourMarket.FloorTie.AVERAGE_WAGE` |  |
-| 952 | `LabourMarket.FloorTie.NOTHING` |  |
+| 1003 | `LabourMarket.FloorTie.PRICES` |  |
+| 1003 | `LabourMarket.FloorTie.AVERAGE_WAGE` |  |
+| 1003 | `LabourMarket.FloorTie.NOTHING` |  |
 
 ## Constants
 
@@ -116,7 +117,7 @@
 | 308 | `LabourMarket.PINNED_TOLERANCE` | `.02` | How far from its floor a wage counts as PINNED. |
 | 444 | `LabourMarket.COST_OF_LIVING_PASS_THROUGH` | `1.0` | How much of a rise in prices wages eventually chase. |
 | 465 | `LabourMarket.DRIFT_PER_MONTH` | `1.0 / 24` | How fast they chase it. |
-| 517 | `LabourMarket.EXPECTED_SHARE` | `.5` | The share of a wage's monthly indexing taken from expected inflation; the rest chases the index at the old speed's share. |
+| 549 | `LabourMarket.EXPECTED_SHARE` | `.5` | The share of a wage's monthly indexing taken from expected inflation; the rest chases the index at the old speed's share. |
 
 ## Fields (state)
 
@@ -136,17 +137,17 @@
 | 345 | `private final double[] bandMultiple` |  |
 | 467 | `private double costOfLiving` |  |
 | 468 | `private double livingTarget` |  |
-| 820 | `private double minimumWageAdjustment` | What the player has added to or taken off the floor, as a share. |
-| 954 | `private final String label` |  |
-| 961 | `private FloorTie floorTie` |  |
-| 964 | `private double tieShare` | The floor's share of the average wage when it is tied to it (AVERAGE_WAGE); kept, unused, under another tie. |
-| 970 | `private double lastAverageWage` | The average wage the tie last read, in today's money (0 before any month has said one, and for a nobody-employed month). |
+| 861 | `private double minimumWageAdjustment` | What the player has added to or taken off the floor, as a share. |
+| 1005 | `private final String label` |  |
+| 1012 | `private FloorTie floorTie` |  |
+| 1015 | `private double tieShare` | The floor's share of the average wage when it is tied to it (AVERAGE_WAGE); kept, unused, under another tie. |
+| 1021 | `private double lastAverageWage` | The average wage the tie last read, in today's money (0 before any month has said one, and for a nobody-employed month). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 69 | 1110 | **type** `public class LabourMarket` | What labour costs, and why it costs that. |
+| 69 | 1166 | **type** `public class LabourMarket` | What labour costs, and why it costs that. |
 | 75 | 1 | `public void recordTo(DecisionLog log)` | Wires this to its city's decision log (Game.buildWorld()). |
 | 77 | 3 | `private void decided(String kind, String label)` |  |
 | 82 | 1 | `private String price(double thousands)` | A price as this city's decisions write it (a wage is one); as the page does where there is no log. |
@@ -192,95 +193,109 @@
 | 479 | 7 | `public void updateCostOfLiving(double priceIndex)` | A REAL index since phase 5 - see PriceIndex. |
 | 488 | 3 | `private void holdTheCashFloor(double cash)` | A floor tied to nothing (WG1) is a cash figure: after the cost of living moves, the real floor is whatever keeps `cash` its cash. |
 
-### HALF WHAT PEOPLE EXPECT, HALF THE CHASE (0.7.42) (lines 492-578)
+### the cost of living as functions (WGB1, REV-WGB1) (lines 492-523)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 527 | 8 | `public void updateCostOfLiving(double priceIndex, double expectedMonthly)` | The cost of living, once the basket is based: half from what people expect, half the chase (see HALF WHAT PEOPLE EXPECT, HALF THE CHASE). |
-| 537 | 1 | `public double getCostOfLiving()` | What wages have been lifted by, chasing the cost of living. |
-| 540 | 1 | `public double getLivingTarget()` | Where they are heading. |
-| 542 | 3 | `public void setCostOfLiving(double value)` |  |
-| 547 | 31 | `public double baseWage(JobType job)` | What this job would pay in a city with exactly enough people for it. |
+| 499 | 3 | `public double livingTargetAt(double priceIndex)` | Where the cost of living heads at a price index (updateCostOfLiving()): COST_OF_LIVING_PASS_THROUGH of the index's move. |
+| 504 | 4 | `public double costOfLivingNext(double priceIndex)` | The cost of living after the month's step before the basket is based (the one-argument updateCostOfLiving()): today's if the index is not above nothing. |
+| 510 | 5 | `public double costOfLivingNext(double priceIndex, double expectedMonthly)` | ...and once it is based (the two-argument updateCostOfLiving()): half from what people expect, half the chase. |
+| 520 | 3 | `public double floorIndexedAt(double floor, double cash, double livingCost)` | The real floor once the cost of living has moved to `livingCost` (holdTheCashFloor()): under a tie to nothing, the founding figure that keeps `cash`, the floor's cash before the move, held to the settable bounds; `flo... |
 
-### THE MONTH (lines 579-741)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 591 | 3 | `public void advanceMonth(double[] bandPosts, double[] bandSupply)` | Re-prices every job type against how hard it is to staff. |
-| 599 | 62 | `public void advanceMonth(double[] bandPosts, double[] bandSupply, long[] jobPosts, double[] licensedHeads)` |  |
-| 666 | 5 | `public double marketTarget(JobType job)` | A job's own target at this month's band and licence multiples, under no floor (WGB1): its base times the two multiples, held to MAX_MULTIPLE. |
-| 676 | 4 | `public double wageStep(double wage, double target, double cashFloor)` | A wage one month on (WGB1): `wage` walked ADJUST_RATE of the way to `target`, then held at `cashFloor`, a floor in today's money, where the floor binds. |
-| 694 | 11 | `public boolean isPinned(WageBand band)` | True when this job's wage has fallen as far as the market will let it and there is still nowhere for those workers to go. |
-| 710 | 3 | `public boolean isPaidTheFloor(JobType job)` | Whether the floor is what this job is paid (WG1): the law exists and the wage is within PINNED_TOLERANCE of the cash floor, at or under it times (1 + PINNED_TOLERANCE). |
-| 715 | 6 | `public boolean isPaidTheFloor(WageBand band)` | Whether any job of the band is paid the floor (see isPaidTheFloor(JobType)). |
-| 726 | 3 | `public boolean isNearTheFloor(JobType job)` | Whether this job is paid a little over the floor (WG1): the law exists, the job is not paid the floor, and its wage is at or under the cash floor times (1 + NEAR_FLOOR) - the wages a rise in the floor is likely to rea... |
-| 731 | 6 | `public final void resetToBase()` | Puts every wage back on its base. |
-| 738 | 3 | `private static double clamp(double v, double lo, double hi)` |  |
-
-### READING AND SETTING (lines 742-793)
+### HALF WHAT PEOPLE EXPECT, HALF THE CHASE (0.7.42) (lines 524-614)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 746 | 1 | `public double[] getWages()` |  |
-| 747 | 1 | `public double getWage(JobType job)` |  |
-| 748 | 1 | `public double getTightness(WageBand band)` |  |
-| 750 | 1 | `public double getLicenceTightness(JobType job)` | Posts over licence holders for a gated job; 0 for an ungated one or one with no posts. |
-| 752 | 1 | `public double getLicenceMultiple(JobType job)` | The licence premium's target multiple this month, 1 when there is none. |
-| 754 | 1 | `public double getBandMultiple(WageBand band)` | The band's own multiple this month, without any licence premium on top. |
-| 772 | 5 | `public double licencePremium(JobType job)` | What a licensed profession is paid OVER ITS OWN BAND, as actually paid. |
-| 785 | 9 | `public double bandPremium(WageBand band)` | The premium the BAND is paying, read off an ungated job in it. |
+| 559 | 7 | `public void updateCostOfLiving(double priceIndex, double expectedMonthly)` | The cost of living, once the basket is based: half from what people expect, half the chase (see HALF WHAT PEOPLE EXPECT, HALF THE CHASE). |
+| 568 | 1 | `public double getCostOfLiving()` | What wages have been lifted by, chasing the cost of living. |
+| 571 | 1 | `public double getLivingTarget()` | Where they are heading. |
+| 573 | 3 | `public void setCostOfLiving(double value)` |  |
+| 578 | 31 | `public double baseWage(JobType job)` | What this job would pay in a city with exactly enough people for it. |
+| 611 | 3 | `public double baseWage(JobType job, double livingCost)` | ...at a cost of living of `livingCost` (WGB1, REV-WGB1: the floor's preview reads next month's base): the going rate times the job's ratio times it. |
 
-### THE MINIMUM WAGE IS A STANDARD OF LIVING, NOT A NUMBER OF DOLLARS. (lines 794-887)
+### THE MONTH (lines 615-782)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 823 | 1 | `public double getMinimumWage()` | The real floor, in founding money. |
-| 826 | 1 | `public double getMinimumWageBase()` | The same figure. |
-| 829 | 1 | `public double getMinimumWageAdjustment()` | The player's nudge, as a share. |
-| 842 | 3 | `public double cashMinimumWage()` | The floor in TODAY'S money: the real floor, lifted by the cost of living. |
-| 847 | 3 | `public void setMinimumWageAdjustment(double share)` | Moves the percentage. |
-| 852 | 4 | `public double premium(JobType job)` | How far above its base a job is paying - 1.00 is the going rate. |
-| 879 | 8 | `public void setMinimumWage(double value)` | Moves the dial. |
+| 627 | 3 | `public void advanceMonth(double[] bandPosts, double[] bandSupply)` | Re-prices every job type against how hard it is to staff. |
+| 635 | 62 | `public void advanceMonth(double[] bandPosts, double[] bandSupply, long[] jobPosts, double[] licensedHeads)` |  |
+| 702 | 3 | `public double marketTarget(JobType job)` | A job's own target at this month's band and licence multiples, under no floor (WGB1): its base times the two multiples, held to MAX_MULTIPLE. |
+| 707 | 5 | `public double marketTarget(JobType job, double livingCost)` | ...with the bases at a cost of living of `livingCost` (REV-WGB1: next month's, which the month moves before the wages walk). |
+| 717 | 4 | `public double wageStep(double wage, double target, double cashFloor)` | A wage one month on (WGB1): `wage` walked ADJUST_RATE of the way to `target`, then held at `cashFloor`, a floor in today's money, where the floor binds. |
+| 735 | 11 | `public boolean isPinned(WageBand band)` | True when this job's wage has fallen as far as the market will let it and there is still nowhere for those workers to go. |
+| 751 | 3 | `public boolean isPaidTheFloor(JobType job)` | Whether the floor is what this job is paid (WG1): the law exists and the wage is within PINNED_TOLERANCE of the cash floor, at or under it times (1 + PINNED_TOLERANCE). |
+| 756 | 6 | `public boolean isPaidTheFloor(WageBand band)` | Whether any job of the band is paid the floor (see isPaidTheFloor(JobType)). |
+| 767 | 3 | `public boolean isNearTheFloor(JobType job)` | Whether this job is paid a little over the floor (WG1): the law exists, the job is not paid the floor, and its wage is at or under the cash floor times (1 + NEAR_FLOOR) - the wages a rise in the floor is likely to rea... |
+| 772 | 6 | `public final void resetToBase()` | Puts every wage back on its base. |
+| 779 | 3 | `private static double clamp(double v, double lo, double hi)` |  |
 
-### WHAT THE POLICY TAB ASKS (0.7.36) (lines 888-937)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 895 | 3 | `public double cashAt(double floor)` | What a real floor of `floor`, in founding money, comes to in today's money: cashMinimumWage()'s rule at another setting. |
-| 900 | 4 | `public double floorForCash(double cash)` | ...and back: the founding figure whose cash floor is `cash` today - what the Policy tab's dial, read in today's money, sets. |
-| 916 | 7 | `public double targetWageAt(JobType job, double floor)` | Where a job's wage heads with the real floor at `floor`: advanceMonth()'s target - its base times this month's band and licence multiples, held to MAX_MULTIPLE - and never under the floor in today's money at that sett... |
-| 925 | 7 | `public double bestWageIn(WageBand band)` | The best-paid job somebody in this band can hold (0.7.36; the Policy tab's own until then): what a course's fee is weighed against. |
-| 934 | 3 | `public void setMinimumWageBase(double value)` | Sets the real floor, in founding money. |
-
-### THE FLOOR'S TIE (WG1, 2026-11-10; spec-wages 3.2) (lines 938-1006)
+### READING AND SETTING (lines 783-834)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 951 | 9 | **type** `public enum FloorTie` | What the floor keeps pace with. |
-| 955 | 1 | `FloorTie(String label)` _(in LabourMarket.FloorTie)_ |  |
-| 958 | 1 | `public String label()` _(in LabourMarket.FloorTie)_ | The tie in words, as the Policy tab and the decision log name it. |
-| 973 | 1 | `public FloorTie getFloorTie()` | What the floor keeps pace with. |
-| 976 | 1 | `public double getTieShare()` | The floor's share of the average wage when it is tied to it. |
-| 983 | 13 | `public void setFloorTie(FloorTie tie, double share)` | Ties the floor (WG1): the tie, and its share of the average wage (held to MIN_TIE_SHARE..MAX_TIE_SHARE; the share means something under AVERAGE_WAGE only). |
-| 1002 | 4 | `public void followAverageWage(double averageWage)` | Game's monthly word on the average wage (WG1), the wage bill over the posts filled, before the wages are walked. |
+| 787 | 1 | `public double[] getWages()` |  |
+| 788 | 1 | `public double getWage(JobType job)` |  |
+| 789 | 1 | `public double getTightness(WageBand band)` |  |
+| 791 | 1 | `public double getLicenceTightness(JobType job)` | Posts over licence holders for a gated job; 0 for an ungated one or one with no posts. |
+| 793 | 1 | `public double getLicenceMultiple(JobType job)` | The licence premium's target multiple this month, 1 when there is none. |
+| 795 | 1 | `public double getBandMultiple(WageBand band)` | The band's own multiple this month, without any licence premium on top. |
+| 813 | 5 | `public double licencePremium(JobType job)` | What a licensed profession is paid OVER ITS OWN BAND, as actually paid. |
+| 826 | 9 | `public double bandPremium(WageBand band)` | The premium the BAND is paying, read off an ungated job in it. |
 
-### the dial and the tie as functions (WGB1) (lines 1007-1040)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1015 | 3 | `public double floorSetAt(double floor)` | The real floor the dial stores when set to `floor`, in founding money: held to the settable bounds (setMinimumWage()). |
-| 1023 | 6 | `public double tieShareSetAt(double floor)` | The tie's share once the dial is set to `floor` (setMinimumWage()): under AVERAGE_WAGE, with an average read, the floor in today's money over the average the tie last read, held to MIN_TIE_SHARE..MAX_TIE_SHARE; the sh... |
-| 1034 | 6 | `public double floorStruck(double floor, double share, double averageWage)` | The real floor the tie strikes as the month turns (followAverageWage()): under AVERAGE_WAGE, with a finite average over nothing, `share` of `averageWage` in founding money, held to the settable bounds; `floor` otherwise. |
-
-### SAVE AND RESTORE (lines 1041-1178)
+### THE MINIMUM WAGE IS A STANDARD OF LIVING, NOT A NUMBER OF DOLLARS. (lines 835-928)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1051 | 35 | `public double[] state()` |  |
-| 1087 | 3 | `private int diagnosticsLength()` |  |
-| 1092 | 1 | `int tieStateOffset()` | Stable tail positions for native-format fixtures, independent of later appended state. |
-| 1093 | 1 | `int averageStateOffset()` |  |
-| 1103 | 47 | `public void restore(double[] saved)` | Refused whole on a length mismatch, never padded - the same rule the health and healthcare arrays follow. |
-| 1161 | 8 | `public void redenominate(double scale)` | Wages and the floor, in the new unit. |
-| 1172 | 5 | `public void seedConstants(double unit)` | Re-seeds the money CONSTANTS at a given unit. |
+| 864 | 1 | `public double getMinimumWage()` | The real floor, in founding money. |
+| 867 | 1 | `public double getMinimumWageBase()` | The same figure. |
+| 870 | 1 | `public double getMinimumWageAdjustment()` | The player's nudge, as a share. |
+| 883 | 3 | `public double cashMinimumWage()` | The floor in TODAY'S money: the real floor, lifted by the cost of living. |
+| 888 | 3 | `public void setMinimumWageAdjustment(double share)` | Moves the percentage. |
+| 893 | 4 | `public double premium(JobType job)` | How far above its base a job is paying - 1.00 is the going rate. |
+| 920 | 8 | `public void setMinimumWage(double value)` | Moves the dial. |
+
+### WHAT THE POLICY TAB ASKS (0.7.36) (lines 929-988)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 936 | 3 | `public double cashAt(double floor)` | What a real floor of `floor`, in founding money, comes to in today's money: cashMinimumWage()'s rule at another setting. |
+| 941 | 3 | `public double cashAt(double floor, double livingCost)` | ...at a cost of living of `livingCost` (REV-WGB1: next month's). |
+| 946 | 3 | `public double floorForCash(double cash)` | ...and back: the founding figure whose cash floor is `cash` today - what the Policy tab's dial, read in today's money, sets. |
+| 951 | 4 | `public double floorForCash(double cash, double livingCost)` | ...at a cost of living of `livingCost` (REV-WGB1: next month's). |
+| 967 | 7 | `public double targetWageAt(JobType job, double floor)` | Where a job's wage heads with the real floor at `floor`: advanceMonth()'s target - its base times this month's band and licence multiples, held to MAX_MULTIPLE - and never under the floor in today's money at that sett... |
+| 976 | 7 | `public double bestWageIn(WageBand band)` | The best-paid job somebody in this band can hold (0.7.36; the Policy tab's own until then): what a course's fee is weighed against. |
+| 985 | 3 | `public void setMinimumWageBase(double value)` | Sets the real floor, in founding money. |
+
+### THE FLOOR'S TIE (WG1, 2026-11-10; spec-wages 3.2) (lines 989-1057)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1002 | 9 | **type** `public enum FloorTie` | What the floor keeps pace with. |
+| 1006 | 1 | `FloorTie(String label)` _(in LabourMarket.FloorTie)_ |  |
+| 1009 | 1 | `public String label()` _(in LabourMarket.FloorTie)_ | The tie in words, as the Policy tab and the decision log name it. |
+| 1024 | 1 | `public FloorTie getFloorTie()` | What the floor keeps pace with. |
+| 1027 | 1 | `public double getTieShare()` | The floor's share of the average wage when it is tied to it. |
+| 1034 | 13 | `public void setFloorTie(FloorTie tie, double share)` | Ties the floor (WG1): the tie, and its share of the average wage (held to MIN_TIE_SHARE..MAX_TIE_SHARE; the share means something under AVERAGE_WAGE only). |
+| 1053 | 4 | `public void followAverageWage(double averageWage)` | Game's monthly word on the average wage (WG1), the wage bill over the posts filled, before the wages are walked. |
+
+### the dial and the tie as functions (WGB1) (lines 1058-1096)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1066 | 3 | `public double floorSetAt(double floor)` | The real floor the dial stores when set to `floor`, in founding money: held to the settable bounds (setMinimumWage()). |
+| 1074 | 6 | `public double tieShareSetAt(double floor)` | The tie's share once the dial is set to `floor` (setMinimumWage()): under AVERAGE_WAGE, with an average read, the floor in today's money over the average the tie last read, held to MIN_TIE_SHARE..MAX_TIE_SHARE; the sh... |
+| 1085 | 3 | `public double floorStruck(double floor, double share, double averageWage)` | The real floor the tie strikes as the month turns (followAverageWage()): under AVERAGE_WAGE, with a finite average over nothing, `share` of `averageWage` in founding money, held to the settable bounds; `floor` otherwise. |
+| 1090 | 6 | `public double floorStruck(double floor, double share, double averageWage, double livingCost)` | ...at a cost of living of `livingCost` (REV-WGB1: the month strikes the tie after it moves the cost of living). |
+
+### SAVE AND RESTORE (lines 1097-1234)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1107 | 35 | `public double[] state()` |  |
+| 1143 | 3 | `private int diagnosticsLength()` |  |
+| 1148 | 1 | `int tieStateOffset()` | Stable tail positions for native-format fixtures, independent of later appended state. |
+| 1149 | 1 | `int averageStateOffset()` |  |
+| 1159 | 47 | `public void restore(double[] saved)` | Refused whole on a length mismatch, never padded - the same rule the health and healthcare arrays follow. |
+| 1217 | 8 | `public void redenominate(double scale)` | Wages and the floor, in the new unit. |
+| 1228 | 5 | `public void seedConstants(double unit)` | Re-seeds the money CONSTANTS at a given unit. |
 

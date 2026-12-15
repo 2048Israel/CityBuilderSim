@@ -142,7 +142,8 @@ Calls (★):
 - ★ The month Game plays is the reference: `PolicyPreviewCheck.theMonthHolds` plays `Game.simulateMonths(1)` on fresh copies of the played city
   (slot 14 of the scratch folder), three wages set by hand around a staged floor half-way between the targets; within `HOLD_TOLERANCE` (1%) where
   the month's own moves enter (the cost of living and the bands' tightness move before the wages walk; the preview reads today's).
-- ★ The preview uses today's cost of living for next month's floor under a tie to prices: the month's move is a few hundredths of a percent.
+  Delta 3: the cost of living is now read as the month moves it, and the fixed-figure checks are exact again beside the played month.
+- ★ (Withdrawn in delta 3.) The preview used today's cost of living for next month's floor under a tie to prices.
 - ★ No shorter term named for callable paper: its call at another term is not the card's to quote. A shorter bond choice is priced at its
   benchmark line's months left, and named by the card's term.
 - ★ Months in words: whole years as years, else months ("213 months").
@@ -165,3 +166,71 @@ Checks (delta 2):
   2 reds, PolicyPagesCheck (both widths).
 - The trace does not move: LabourMarket's month calls the same expressions in the same order, and nothing else in the
   month changed. No ensemble.
+
+## Delta 3: REV-WGB1 delta 2 on 64f98d492, its four mended
+
+The same class, one step further: every input the month uses before it strikes the floor goes through the month's own
+functions, and the capped dial is what the page describes and projects.
+
+1. **Next month's cost of living** (P1). `LabourMarket.updateCostOfLiving`, both forms, through `livingTargetAt`,
+   `costOfLivingNext(index)`, `costOfLivingNext(index, expected)` and `floorIndexedAt` (holdTheCashFloor's); `baseWage`,
+   `marketTarget`, `cashAt`, `floorForCash` and `floorStruck` take a cost of living, the old forms passing today's (the
+   same expressions, order and guards). `Game.strikeTheFloor()` is startOfMonthUpdate's last lines, extracted unchanged:
+   the cost of living moved on the price index and expected inflation, then the tie struck. `Game.costOfLivingNext()`
+   makes the same choice of form and reads the result without moving it. `PolicyPreview.floorNextAt` indexes the floor
+   and strikes the tie at it; `wageNextAt` and `floorHoldAt` take each job's target at it. A $21 floor indexed to $21.02
+   now counts the worker paid $21.01.
+2. **The exact checks back** (P1). `theFloorsHold`'s twin again runs the month's labour on fixed figures, and checks
+   exactly the cost of living where `costOfLivingNext()` put it, the floor, every job's wage and the bill.
+   `theMonthHolds` adds the played city twice:
+   - ON FIXED FIGURES, on two copies: the floor set, `strikeTheFloor()`, `advanceMonth` on today's posts and hands.
+     Every figure is exact: the cost of living, the floor, every job's wage, the bills at F and at the floor in force,
+     the group, those passing and those falling.
+   - PLAYED, on two copies with `simulateMonths(1)`: the cost of living and the floor are exact. Every job's wage, posts
+     or none, is exactly the step from today's wage toward the month's own target at the previewed floor, with the
+     preview's base, so the preview parts from the month only by the refreshed multiples. Wages are within
+     `HOLD_TOLERANCE` (1%) for every job, and the payroll's move is within `HOLD_TOLERANCE` of the move.
+   - The tie is checked the same two ways.
+3. **The capped dial everywhere** (P1). `PolicyPreview.floorCappedAt(g, floor)` is the floor the dial holds: under the
+   tie, the share held to its bounds; otherwise the dial. These read it:
+   - `FloorView.held()` and `heldNow()`, and the share over the average and over the going rate;
+   - the job rows' year, `floorMoveAt` and `cityPayrollAt`, which take targets at it;
+   - the gauge's staged words, the "moves" line and the card's floor row, which print it.
+
+   At a steady average, the dial at the average and at 1.5 averages read the same everywhere: 70%, one floor, one
+   year, one city payroll, the same card.
+4. **Each count its own share** (P2). `FloorView.ofFilled(count)`: the under and falling rows print their count over
+   the posts filled, and "0" before.
+
+What the preview cannot know, and why. Before the month reprices labour, SimulationEngine's updatePopulation refreshes
+three inputs, in this order: strikeBuildersCrews, updatePopulation, updateJobs, then repriceLabour on the posts, the
+supply by band and the licensed heads.
+- Next month's posts: what the work ahead and the businesses offer.
+- The supply by band and the licences, after the month's births, deaths, moves and schooling.
+- The fill, after the month's hires and moves.
+
+All three come out of the month's own play, so the preview reads today's. That covers the bands' tightness and licence
+multiples, hence each job's target, and the posts filled the payroll is weighed at. Nothing else: the cost of living,
+the floor and the step are the month's own functions, read in its order.
+
+Checks (delta 3):
+
+- PolicyPreviewCheck, green on the laptop (31 s). On fixed figures, every figure is exact. Played:
+  - the cost of living (1.057597 to 1.058225) and the floor (F 0.24270 indexed to 0.24284) are exact;
+  - the month's targets are at most 0.906% from the preview's (the refreshed multiples);
+  - every wage at F is exact, and the furthest at the floor in force is 0.065% off;
+  - the payroll's move was 301.31 previewed and 300.72 played (0.197% of the move);
+  - the tie: 70% of the average at both dials, every card row the same, the furthest wage 0.106% off.
+- Green on the laptop: PolicyPagesCheck, LabourCheck, WageLadderCheck, StaffingDrawCheck, PopulationCheck,
+  OpeningPoliciesCheck, WantedPostsCheck, ExpectationsCheck, MonetaryCheck, PolicyOpenCheck, DiscoveryCheck and
+  ReadPathCheck.
+- Each new check turns red under its own one-site mutation, compiled apart and first on the classpath (the tree and
+  target/classes untouched). The red counts are PolicyPreviewCheck's.
+  - M11, `floorNextAt` without the cost of living's move: 17 reds, among them the job paid between F and F'.
+  - M12, `wageNextAt` at today's cost of living: 3 reds, every job's wage, fixed and played.
+  - M13, `floorCappedAt` uncapped: 2 reds, the two dials reading differently and the card's rows.
+  - M14, the falling row with the group's share again: 1 red.
+  - M15, `Game.costOfLivingNext()` without expected inflation: 19 reds.
+  - M16, `FloorView.held()` as the uncapped dial: 2 reds.
+- The trace does not move. The month calls the same expressions in the same order: `strikeTheFloor` is an extraction,
+  and the new functions return what the old lines assigned. No ensemble.
