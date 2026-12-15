@@ -316,6 +316,23 @@ Seven rounds each found an input path `Kept`'s tracking missed, so chasing them 
 - **P2, the quote's epoch apart from its sum** (`GapFunding.issue`, `issueThen`). Both check the quote's epoch through the gate (`Game.gate(int)`, counted), whatever its gap. MoneyReformCheck 15: a quote for nothing struck before a reform runs no purchase and is counted refused; struck today, it runs.
 - **Read by hand, outside the list:** the screens' calls into the other classes that hold money (DebtManager, ForeignAccounts, Denomination, CentralBank, Equity, HouseholdBalance, BondMarket, Debt, Rollover, Auction). They are figures, settings (the reserve mix's shares, the policy dial, the advances' ceiling) and one preview on a copy (PolicyScreen 6069-70, the reform's units). None moves money.
 
+## Delta 10's ruling (REV-CUR1 delta 10, on 3677a535a: FIX; the guard's key)
+
+"Your d9 repros are closed, the reviewer's spot checks found no transfers, and there is no live spend in an old unit or without a fresh gesture." One gap was left in the guard's key. The pin dropped enclosing type names and kept one overload of two, so a new `Borrowing.quote(Game, Auction.Ask)` would pass as the pinned read `Borrowing.quote(Game, Borrowing.Ask)`. And each read was tried once with plain arguments, a throw counted as a try, so an overload forwarding a valid ask to a debt issue would escape.
+
+### Delta 10's mends
+
+- **A pin is the owner, the name and the full descriptor** (MoneyReformCheck 15, `pin()`). The tree's types are named below the package with their enclosing type (`Borrowing.Ask`, `sectors.Mining`), the JDK's in full (`java.util.List`), and the return type is part of it: `Borrowing.quote(Game,Borrowing.Ask)DebtQuote`. Every member of the money classes, inherited public ones too, is keyed by it (4,917), and two members on one pin are red. A new overload is a new edge, red until classed. `EDGES` is re-keyed: 1,337 pins, as before.
+- **A read is proved by its code** (`MoneyReformCheck.Flow`), not tried. The proof reads the tree's class files and runs every method over values marked by where they came from. The harness's own code is left out (checks, benches, probes, fixtures, LongPlaytest, tools): the game never runs it.
+  - A call takes its callee's summary, and a virtual call reaches every override.
+  - A callback made on the path counts as run; one handed in is its caller's; one read off a field may be any callback stored in the fields it came from.
+  - The money is every field the window's print reads, on any path, except the market's prices it values the holdings at: a bond's model price, the bank's share mark and volatility, the policy rate, a debt's sum in local money, the exchange rates. That is 45 fields, among them the city's, the bank's and the fund's cash, the vault, the debts' principal, the city's shares, its loans and its orders.
+  - Each of the 1,166 reads, with every override, has no path that writes one (8 are the JDK's own: an enum's name or order). Each of the 33 doors is seen moving money, or running the order it is handed (`onTheOverdraft`).
+- **The null-argument drive is gone**; the proof replaces it.
+- **What the proof found:** `Game.homesDestroyed`, pinned a read, spends the city's cash through `treasuryPays` (a disaster's buyback of the ground). The drive handed it a null template and it returned at its first line. It is a bare form now, the model's own, called by LongPlaytest alone.
+- **Why the market's prices are left out:** followed, they flag 158 reads, each a price being worked out: the yield curve's cache (131), the debt market's inputs refreshed as it prices (20), the curve's own arrays (5), and two through the fields pricing reaches. Writing a price moves no holding.
+- **Cost:** MoneyReformCheck takes 35 s on the laptop, the proof under 1 GB.
+
 ## Checks
 
 - **Final:** the box's named run after delta 2's mends (00:35, MoneyReformCheck, BorrowScreenCheck, AutoBuildCheck, LongPlaytest, DenominationCheck, CentralBankCheck, HomePowerCheck): main's known reds alone, except BorrowScreenCheck 12, whose bench opened Money with no page, which goes to the central bank's dials (UX22), and so found no peg button. It opens the currency page now. After merging main at 0.9.333, the box's named run (MoneyReformCheck, BorrowScreenCheck, AutoBuildCheck, LongPlaytest, PolicyPagesCheck, CentralBankCheck) is green, exit 0: the twins hold from m1800 to m1813 (1.25e-10 at m1813), and 4,798,543 people at m2405 at 13.12 yardsticks a month.
@@ -364,6 +381,13 @@ Seven rounds each found an input path `Kept`'s tracking missed, so chasing them 
   - a read moving the city's cash (`fundCashFree()`): the read drive, naming it;
   - the quote's epoch read through its sum again: the quote for nothing;
   - the bank's cash out of the print: the print's line.
+- **Red by mutation, delta 10, each site alone** (`target/mutm.sh`, and `target/mutm2.sh` for two files; MoneyReformCheck 15; each red on its own line and nothing else):
+  - BorrowScreen calling a new `Borrowing.quote(Game, Auction.Ask)` that builds a valid ask and issues it: the edges' line, naming `Borrowing.quote(Game,Auction.Ask)DebtQuote`;
+  - the pinned read `Borrowing.quote(Game, Borrowing.Ask)` selling a long bond: the proof's line, through `handleLongBondForCash` to `bookProceeds` writing the city's cash;
+  - a Game read (`quoteDemolition`) spending after its return at a null: the proof's line;
+  - a read (`fundCashFree`) spending through a method reference it makes, never run: the proof's line;
+  - a spending price function held in HouseholdBalance's field: the proof's line, through the reads that price the households' holdings.
+- **Here, after delta 10's mends (330e7c797):** MoneyReformCheck green, 163 lines, the only file the delta changed (run on the laptop: the box had it too short for the trip). Stale 0 firm.
 - **Here, after delta 3's mends:** MoneyReformCheck, AutoBuildCheck, BorrowScreenCheck, SaveFileCheck, PolicyPagesCheck, FinancesPanelCheck, AuctionCheck and DenominationCheck green, exit 0. SaveFileCheck names `moneyEpoch` among the fields a load does not keep: a loaded city is drawn afresh, with nothing pressed before the load.
 - **On the box, after the narrowing:** the whole suite: NewGameCheck 19 alone red (the units mark left from the last city), mended; then NewGameCheck, BorrowScreenCheck, KeptCheck and MoneyReformCheck green, exit 0. LongPlaytest green here (the twins to m1813). KeptCheck 111's land fixture: this city, reformed at m1801, m3601 and m5401, pays for the whole shelf after 80 buys where main's falls short after 16 (the moneys move its path; the listing's dollars are main's code, untouched); the section now takes the cash under the best plot itself and gives it back after. Its laptop-only picture reds are known-reds row 94.
 - **The bus towns** now assert the network's dial in founding money across a reform. With `redenominateFare` taken out, that row is red and nothing else is new (mutation run, `target/bc10.txt`).
