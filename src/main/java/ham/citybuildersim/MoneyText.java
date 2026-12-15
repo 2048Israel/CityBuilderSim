@@ -1,5 +1,8 @@
 package ham.citybuildersim;
 
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -9,37 +12,147 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
-/** A saved line of prose with amounts that are formatted in the city's current money on read.
+/** Formats figures in the city's current money, including amounts in saved prose.
  * WHY (MKT1): currency reform changes the unit in which earlier decisions and reports are read.
  */
 public final class MoneyText {
+    /** The most decimals a gridline prints: a dollar on an axis of trillions needs twelve. */
+    private static final int MOST_TICK_PLACES = 15;
+
+    private static final ThreadLocal<NumberFormat> TRACE_CASH = ThreadLocal.withInitial(() -> {
+        NumberFormat cash = NumberFormat.getNumberInstance(Locale.CANADA);
+        cash.setMinimumFractionDigits(2);
+        cash.setMaximumFractionDigits(2);
+        return cash;
+    });
+
+    /** A total in model thousands. */
+    static String sum(double thousands, Currency own) { return dollars(thousands * 1000, own); }
+
+    /** A total in dollars, using price precision for fractional amounts below 10,000. */
+    static String dollars(double dollars, Currency own) {
+        if (!Double.isFinite(dollars)) return "—";
+        double whole = Math.rint(dollars);
+        // A whole dollar amount may be one ulp off after converting from thousands.
+        boolean fractional = dollars != 0 && (whole == 0 || Math.abs(dollars - whole) > Math.ulp(dollars));
+        String figure = Math.abs(dollars) < Formats.CENTS_UNTIL && fractional
+                ? Formats.priceFigure(dollars) : Formats.figure(dollars);
+        return signedFigure(dollars, figure, own);
+    }
+
+    /** A unit price in model thousands. */
+    static String price(double thousands, Currency own) {
+        double dollars = thousands * 1000;
+        return Double.isFinite(dollars) ? signedFigure(dollars, Formats.priceFigure(dollars), own) : "—";
+    }
+
+    static String paid(double thousands, long count, Currency own) {
+        return count == 1 ? price(thousands, own) : sum(thousands, own);
+    }
+
+    /** A movement, with the direction optionally reversed. Exact zero has no direction. */
+    public static String signed(double thousands, boolean negate) {
+        double dollars = (negate ? -thousands : thousands) * 1000;
+        if (!Double.isFinite(dollars)) return "—";
+        return (dollars > 0 ? "+" : "") + dollars(dollars, Currency.writing());
+    }
+
+    /** Places the city's sign around an already formatted figure. */
+    public static String write(String figure) { return Currency.writing().write(figure); }
+
+    static String signedFigure(double value, String figure, Currency own) {
+        return (value < 0 && Formats.says(figure) ? "−" : "") + own.write(figure);
+    }
+
+    /** Editable dollars for a value in model thousands, with every digit needed to read it back. */
+    public static String input(double modelThousands) {
+        return BigDecimal.valueOf(modelThousands).movePointRight(3).stripTrailingZeros().toPlainString();
+    }
+
+    /** Parses editable dollars into the model's thousands without rounding in dollars first. */
+    public static double parseInput(String localDollars) {
+        BigDecimal dollars = new BigDecimal(localDollars.trim());
+        // A double spans exponents -324 to 308, plus three places when entered in dollars.
+        long exponent = (long) dollars.precision() - dollars.scale() - 1;
+        if (exponent >= -321 && exponent <= 311 && dollars.scale() <= Integer.MAX_VALUE - 3) {
+            double thousands = dollars.movePointLeft(3).doubleValue();
+            if (Double.isFinite(thousands) && (thousands != 0 || dollars.signum() == 0)) return thousands;
+        }
+        throw new NumberFormatException("Money amount is outside the model's range");
+    }
+
+    /** A bare figure rounded to the precision of a statement column. */
+    static String cell(double thousands, Formats.Unit unit) {
+        double dollars = Math.abs(thousands) * 1000;
+        if (!Double.isFinite(dollars)) return "—";
+        String shown = String.format(Locale.ROOT, unit == Formats.Unit.ONE ? "%,.0f" : "%,.1f", dollars / unit.size);
+        if (thousands != 0 && !Formats.says(shown)) shown = unit == Formats.Unit.ONE ? "<1" : "<0.1";
+        return (thousands < 0 ? "−" : "") + shown;
+    }
+
+    /** A bare gridline in the unit of the highest tick and to the precision of the step. */
+    static String tick(double size, double step, double top) {
+        Formats.Unit unit = Formats.Unit.of(top);
+        double a = Math.abs(size);
+        // A gridline the arithmetic left a hair off zero is zero, and zero has no unit (0.7.20).
+        if (a <= Math.abs(step) * 1e-6) return "0";
+        double of = Math.abs(step) / unit.size;
+        int places = of > 0 && of < 1 ? (int) Math.min(MOST_TICK_PLACES, Math.ceil(-Math.log10(of) - 1e-9)) : 0;
+        String shown = String.format(Locale.ROOT, "%,." + places + "f", a / unit.size);
+        if (Double.isFinite(a) && !Formats.says(shown)) {
+            return BigDecimal.valueOf(a).divide(BigDecimal.valueOf(unit.size)).stripTrailingZeros().toPlainString() + unit.letter;
+        }
+        return (shown.indexOf('.') < 0 ? shown : shown.replaceAll("\\.?0+$", "")) + unit.letter;
+    }
+
+    /** Dollars per unit of foreign money. The rate is already in dollars. */
+    static String rate(double rate) { return rate(rate, .01); }
+
+    private static String rate(double rate, double preciseBelow) {
+        if (!Double.isFinite(rate)) return "–";
+        double a = Math.abs(rate);
+        if (a >= 1e6) return String.format("%,.0f", rate);
+        if (a >= 1e3) return String.format("%,.2f", rate);
+        if (a >= preciseBelow || a == 0) return String.format("%.4f", rate);
+        BigDecimal shown = new BigDecimal(rate).round(new MathContext(3));
+        return (shown.scale() < 4 ? shown.setScale(4) : shown).toPlainString();
+    }
+
+    /** Historical planner diagnostic formatting used in the trace. */
+    static String cashForTrace(double thousands, Currency own) {
+        if (!Double.isFinite(thousands)) return "—";
+        double dollars = thousands * 1000;
+        if (Math.abs(dollars) >= Formats.WHOLE_DOLLARS_MOST) return signedFigure(dollars, Formats.priceFigure(dollars), own);
+        if (Math.abs(dollars) >= 1_000_000) return own.write(String.format(Locale.CANADA, "%,d", Math.round(dollars)));
+        return own.write(TRACE_CASH.get().format(dollars));
+    }
+
     private enum Style {
         SUM, AMOUNT, PRICE, RATE, CENTS, FOUR_PLACES, EXCHANGE_RATE, WHOLE_THOUSANDS, TENTH_THOUSANDS, CASH;
 
         String render(double value, Currency own) {
-            Formats formats = Formats.INSTANCE;
             return switch (this) {
-                case SUM, AMOUNT, WHOLE_THOUSANDS, TENTH_THOUSANDS, CASH -> formats.reported(value, own);
-                case PRICE, CENTS -> formats.amount(value, own);
-                case RATE, FOUR_PLACES -> own.write(formats.rate(value));
-                case EXCHANGE_RATE -> formats.rate(value) + " " + own.symbol();
+                case SUM, AMOUNT, WHOLE_THOUSANDS, TENTH_THOUSANDS, CASH -> MoneyText.sum(value, own);
+                case PRICE, CENTS -> MoneyText.price(value, own);
+                case RATE, FOUR_PLACES -> own.write(MoneyText.rate(value));
+                case EXCHANGE_RATE -> MoneyText.rate(value) + " " + own.symbol();
             };
         }
 
         /** The historical formatting of amounts in the bank and housing traces. */
         String renderForTrace(double value, Currency own) {
-            Formats formats = Formats.INSTANCE;
+            double dollars = value * 1000;
             return switch (this) {
-                case SUM -> formats.sum(value, own);
-                case AMOUNT -> Math.abs(value) < 1 ? formats.amount(value, own) : formats.sum(value, own);
-                case PRICE -> formats.amount(value, own);
-                case RATE -> own.write(formats.rateForTrace(value));
+                case SUM -> signedFigure(value, Formats.figure(dollars), own);
+                case AMOUNT -> signedFigure(value, Math.abs(value) < 1 ? Formats.priceFigure(dollars) : Formats.figure(dollars), own);
+                case PRICE -> signedFigure(value, Formats.priceFigure(dollars), own);
+                case RATE -> own.write(MoneyText.rate(value, .0001));
                 case CENTS -> own.write(String.format(Locale.ROOT, "%.2f", value * 1000));
                 case FOUR_PLACES -> own.write(String.format(Locale.ROOT, "%.4f", value));
                 case EXCHANGE_RATE -> String.format(Locale.ROOT, "%.4f %s", value, own.symbol());
                 case WHOLE_THOUSANDS -> own.write(String.format("%,.0fk", value));
                 case TENTH_THOUSANDS -> own.write(String.format("%,.1fk", value));
-                case CASH -> formats.cash(value, own);
+                case CASH -> cashForTrace(value, own);
             };
         }
     }

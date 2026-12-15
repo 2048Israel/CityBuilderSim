@@ -8,8 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The money's sign is the city's to choose and place, and with the default it
- * writes what it always wrote (FM1). Not part of the game.
+ * The money's sign is the city's to choose and place (FM1).
  *
  * WHY THIS EXISTS. Jerus, 2026-11-02: his Rotterdam typed "fRotterdam Guilder"
  * for the sign, because the only sign a city had was the "$" with the money's
@@ -17,18 +16,15 @@ import java.util.List;
  * or after it ("2.6M kr"), and Currency.write() is the one writer of it. Two
  * promises, and a harness for each:
  *
- *   - THE DEFAULT IS BYTE FOR BYTE WHAT IT WAS. The playtest's trace is compared
- *     against main's, and every string it holds that has a "$" in it was written
- *     by a "$" the code now routes through the writer. Section 1 holds the
- *     formatters (ui.Money's and Formats') to the strings the code gave before
- *     FM1, got by running that code and pasted in as they came.
+ *   - THE DEFAULT SIGN STAYS IN THE SAME PLACE. Section 1 checks the screen
+ *     formatters' precision and placement for the default "$" before.
+ *     LongPlaytest compares the historical trace against main's.
  *   - A SIGN AFTER IS WRITTEN EVERYWHERE THE "$" WAS, and nowhere else: section
  *     4 puts a krona after the figure and reads every form back.
  *
  * What it proves, a section each, every one a fixture that causes the condition:
  *
- *   1. "$" before writes the golden table (restated by UX8, which gave every
- *      figure of money one shape: Formats, THE FIGURES READ ONE WAY).
+ *   1. "$" before writes the golden table for totals, prices and movements.
  *   2. write() places the sign: before and after, with a space where a letter
  *      touches the figure, and a minus never moved.
  *   3. The qualified sign the save keeps: the initial and the sign where the sign
@@ -58,7 +54,7 @@ public class MoneySignCheck {
         if (!ok) fails++;
     }
 
-    /** Model money in thousands, the golden table's inputs: nothing, a hair under nothing, a few hundred, a loss, then each unit from k to T and past it, and the prices under a dollar. */
+    /** Model thousands: zero, a fractional loss, whole dollars, k to T and past it, and prices under a dollar. */
     static final double[] V = {0, -0.0004, 0.4, -5, 12.3456, 999.6, 2.6e3, -2.6e6, 1e12, 1.3e15,
         1e-7, 0.0000123, 0.002, -0.002, 0.00099, 9.5, -999.97, 12.34, 1.0, 5e4};
 
@@ -96,30 +92,30 @@ public class MoneySignCheck {
         }
     }
 
-    /** The strings the code gives since UX8, "$" before, at V (at D for tight): the form's name, then one string per input. Formats.cash(), the planners' reasons, gives what it gave before FM1. */
+    /** "$" before, at V (at D for tight): the form's name and one string per input. Formats.cash() keeps its historical trace precision. */
     static final String[][] GOLDEN = {
-            {"money", "$0", "$0", "$400", "−$5,000", "$12.3k", "$1.0M", "$2.6M", "−$2.6B", "$1,000T", "$1,300,000T", "$0", "$0", "$2", "−$2", "$1", "$9,500", "−$1.0M", "$12.3k", "$1,000", "$50.0M"},
-            {"moneyFull", "$0", "$0", "$400", "−$5,000", "$12.3k", "$1.0M", "$2.6M", "−$2.6B", "$1,000T", "$1,300,000T", "$0", "$0", "$2", "−$2", "$1", "$9,500", "−$1.0M", "$12.3k", "$1,000", "$50.0M"},
+            {"money", "$0", "−$0.40", "$400", "−$5,000", "$12.3k", "$1.0M", "$2.6M", "−$2.6B", "$1,000T", "$1,300,000T", "$0.0001", "$0.0123", "$2", "−$2", "$0.99", "$9,500", "−$1.0M", "$12.3k", "$1,000", "$50.0M"},
+            {"moneyFull", "$0", "−$0.40", "$400", "−$5,000", "$12.3k", "$1.0M", "$2.6M", "−$2.6B", "$1,000T", "$1,300,000T", "$0.0001", "$0.0123", "$2", "−$2", "$0.99", "$9,500", "−$1.0M", "$12.3k", "$1,000", "$50.0M"},
             {"cash", "$0", "−$0.40", "$400.00", "−$5,000.00", "$12,346", "$999,600", "$2.6M", "−$2.6B", "$1,000T", "$1,300,000T", "$0.0001", "$0.0123", "$2.00", "−$2.00", "$0.99", "$9,500.00", "−$999,970", "$12,340", "$1,000.00", "$50.0M"},
             {"unitPrice", "$0", "−$0.40", "$400.00", "−$5,000.00", "$12,346", "$999,600", "$2.6M", "−$2.6B", "$1,000T", "$1,300,000T", "$0.0001", "$0.0123", "$2.00", "−$2.00", "$0.99", "$9,500.00", "−$999,970", "$12,340", "$1,000.00", "$50.0M"},
-            {"signed", "$0", "$0", "+$400", "−$5,000", "+$12.3k", "+$1.0M", "+$2.6M", "−$2.6B", "+$1,000T", "+$1,300,000T", "$0", "$0", "+$2", "−$2", "+$1", "+$9,500", "−$1.0M", "+$12.3k", "+$1,000", "+$50.0M"},
-            {"signedNeg", "$0", "$0", "−$400", "+$5,000", "−$12.3k", "−$1.0M", "−$2.6M", "+$2.6B", "−$1,000T", "−$1,300,000T", "$0", "$0", "−$2", "+$2", "−$1", "−$9,500", "+$1.0M", "−$12.3k", "−$1,000", "−$50.0M"},
-            {"signedTight", "$0", "$0", "+$400", "−$5,000", "+$12.3k", "+$1.0M", "+$2.6M", "−$2.6B", "+$1,000T", "+$1,300,000T", "$0", "$0", "+$2", "−$2", "+$1", "+$9,500", "−$1.0M", "+$12.3k", "+$1,000", "+$50.0M"},
-            {"signedTightNeg", "$0", "$0", "−$400", "+$5,000", "−$12.3k", "−$1.0M", "−$2.6M", "+$2.6B", "−$1,000T", "−$1,300,000T", "$0", "$0", "−$2", "+$2", "−$1", "−$9,500", "+$1.0M", "−$12.3k", "−$1,000", "−$50.0M"},
-            {"usd", "US$0", "US$0", "US$400", "−US$5,000", "US$12.3k", "US$1.0M", "US$2.6M", "−US$2.6B", "US$1,000T", "US$1,300,000T", "US$0", "US$0", "US$2", "−US$2", "US$1", "US$9,500", "−US$1.0M", "US$12.3k", "US$1,000", "US$50.0M"},
-            {"usdFull", "US$0", "US$0", "US$400", "−US$5,000", "US$12.3k", "US$1.0M", "US$2.6M", "−US$2.6B", "US$1,000T", "US$1,300,000T", "US$0", "US$0", "US$2", "−US$2", "US$1", "US$9,500", "−US$1.0M", "US$12.3k", "US$1,000", "US$50.0M"},
+            {"signed", "$0", "−$0.40", "+$400", "−$5,000", "+$12.3k", "+$1.0M", "+$2.6M", "−$2.6B", "+$1,000T", "+$1,300,000T", "+$0.0001", "+$0.0123", "+$2", "−$2", "+$0.99", "+$9,500", "−$1.0M", "+$12.3k", "+$1,000", "+$50.0M"},
+            {"signedNeg", "$0", "+$0.40", "−$400", "+$5,000", "−$12.3k", "−$1.0M", "−$2.6M", "+$2.6B", "−$1,000T", "−$1,300,000T", "−$0.0001", "−$0.0123", "−$2", "+$2", "−$0.99", "−$9,500", "+$1.0M", "−$12.3k", "−$1,000", "−$50.0M"},
+            {"signedTight", "$0", "−$0.40", "+$400", "−$5,000", "+$12.3k", "+$1.0M", "+$2.6M", "−$2.6B", "+$1,000T", "+$1,300,000T", "+$0.0001", "+$0.0123", "+$2", "−$2", "+$0.99", "+$9,500", "−$1.0M", "+$12.3k", "+$1,000", "+$50.0M"},
+            {"signedTightNeg", "$0", "+$0.40", "−$400", "+$5,000", "−$12.3k", "−$1.0M", "−$2.6M", "+$2.6B", "−$1,000T", "−$1,300,000T", "−$0.0001", "−$0.0123", "−$2", "+$2", "−$0.99", "−$9,500", "+$1.0M", "−$12.3k", "−$1,000", "−$50.0M"},
+            {"usd", "US$0", "−US$0.40", "US$400", "−US$5,000", "US$12.3k", "US$1.0M", "US$2.6M", "−US$2.6B", "US$1,000T", "US$1,300,000T", "US$0.0001", "US$0.0123", "US$2", "−US$2", "US$0.99", "US$9,500", "−US$1.0M", "US$12.3k", "US$1,000", "US$50.0M"},
+            {"usdFull", "US$0", "−US$0.40", "US$400", "−US$5,000", "US$12.3k", "US$1.0M", "US$2.6M", "−US$2.6B", "US$1,000T", "US$1,300,000T", "US$0.0001", "US$0.0123", "US$2", "−US$2", "US$0.99", "US$9,500", "−US$1.0M", "US$12.3k", "US$1,000", "US$50.0M"},
             {"groundPrice", "$0", "−$4.31", "$4,305.56", "−$53,820", "$132,887", "$10.8M", "$28.0M", "−$28.0B", "$10,800T", "$14,000,000T", "$0.00108", "$0.132", "$21.53", "−$21.53", "$10.66", "$102,257", "−$10.8M", "$132,827", "$10,764", "$538M"},
             {"fcash", "$0.00", "$-0.40", "$400.00", "$-5,000.00", "$12,345.60", "$999,600.00", "$2,600,000", "$-2,600,000,000", "$1,000,000,000,000,000", "$1,300,000T", "$0.00", "$0.01", "$2.00", "$-2.00", "$0.99", "$9,500.00", "$-999,970.00", "$12,340.00", "$1,000.00", "$50,000,000"},
             {"famount", "$0", "−$0.40", "$400.00", "−$5,000.00", "$12,346", "$999,600", "$2.6M", "−$2.6B", "$1,000T", "$1,300,000T", "$0.0001", "$0.0123", "$2.00", "−$2.00", "$0.99", "$9,500.00", "−$999,970", "$12,340", "$1,000.00", "$50.0M"},
-            {"tight", "$0", "$0", "$0", "$9,999", "$10.0k", "$100k", "$999k", "$1.0M", "−$1.0M", "$1.0B", "$1.0B", "$1.0T", "$1.0T", "$1,300T", "−$2,600T", "$1,000T"},
-            {"marked US$", "US$0", "US$0", "US$400", "−US$5,000", "US$12.3k", "US$1.0M", "US$2.6M", "−US$2.6B", "US$1,000T", "US$1,300,000T", "US$0", "US$0", "US$2", "−US$2", "US$1", "US$9,500", "−US$1.0M", "US$12.3k", "US$1,000", "US$50.0M"},
-            {"marked €", "€0", "€0", "€400", "−€5,000", "€12.3k", "€1.0M", "€2.6M", "−€2.6B", "€1,000T", "€1,300,000T", "€0", "€0", "€2", "−€2", "€1", "€9,500", "−€1.0M", "€12.3k", "€1,000", "€50.0M"},
-            {"marked ¥", "¥0", "¥0", "¥400", "−¥5,000", "¥12.3k", "¥1.0M", "¥2.6M", "−¥2.6B", "¥1,000T", "¥1,300,000T", "¥0", "¥0", "¥2", "−¥2", "¥1", "¥9,500", "−¥1.0M", "¥12.3k", "¥1,000", "¥50.0M"},
-            {"marked £", "£0", "£0", "£400", "−£5,000", "£12.3k", "£1.0M", "£2.6M", "−£2.6B", "£1,000T", "£1,300,000T", "£0", "£0", "£2", "−£2", "£1", "£9,500", "−£1.0M", "£12.3k", "£1,000", "£50.0M"},
-            {"marked CN¥", "CN¥0", "CN¥0", "CN¥400", "−CN¥5,000", "CN¥12.3k", "CN¥1.0M", "CN¥2.6M", "−CN¥2.6B", "CN¥1,000T", "CN¥1,300,000T", "CN¥0", "CN¥0", "CN¥2", "−CN¥2", "CN¥1", "CN¥9,500", "−CN¥1.0M", "CN¥12.3k", "CN¥1,000", "CN¥50.0M"},
-            {"marked C$", "C$0", "C$0", "C$400", "−C$5,000", "C$12.3k", "C$1.0M", "C$2.6M", "−C$2.6B", "C$1,000T", "C$1,300,000T", "C$0", "C$0", "C$2", "−C$2", "C$1", "C$9,500", "−C$1.0M", "C$12.3k", "C$1,000", "C$50.0M"},
-            {"marked A$", "A$0", "A$0", "A$400", "−A$5,000", "A$12.3k", "A$1.0M", "A$2.6M", "−A$2.6B", "A$1,000T", "A$1,300,000T", "A$0", "A$0", "A$2", "−A$2", "A$1", "A$9,500", "−A$1.0M", "A$12.3k", "A$1,000", "A$50.0M"},
-            {"marked CHF ", "CHF 0", "CHF 0", "CHF 400", "−CHF 5,000", "CHF 12.3k", "CHF 1.0M", "CHF 2.6M", "−CHF 2.6B", "CHF 1,000T", "CHF 1,300,000T", "CHF 0", "CHF 0", "CHF 2", "−CHF 2", "CHF 1", "CHF 9,500", "−CHF 1.0M", "CHF 12.3k", "CHF 1,000", "CHF 50.0M"},
+            {"tight", "$0", "−$0.40", "$0.40", "$9,999", "$10.0k", "$100k", "$999k", "$1.0M", "−$1.0M", "$1.0B", "$1.0B", "$1.0T", "$1.0T", "$1,300T", "−$2,600T", "$1,000T"},
+            {"marked US$", "US$0", "−US$0.40", "US$400", "−US$5,000", "US$12.3k", "US$1.0M", "US$2.6M", "−US$2.6B", "US$1,000T", "US$1,300,000T", "US$0.0001", "US$0.0123", "US$2", "−US$2", "US$0.99", "US$9,500", "−US$1.0M", "US$12.3k", "US$1,000", "US$50.0M"},
+            {"marked €", "€0", "−€0.40", "€400", "−€5,000", "€12.3k", "€1.0M", "€2.6M", "−€2.6B", "€1,000T", "€1,300,000T", "€0.0001", "€0.0123", "€2", "−€2", "€0.99", "€9,500", "−€1.0M", "€12.3k", "€1,000", "€50.0M"},
+            {"marked ¥", "¥0", "−¥0.40", "¥400", "−¥5,000", "¥12.3k", "¥1.0M", "¥2.6M", "−¥2.6B", "¥1,000T", "¥1,300,000T", "¥0.0001", "¥0.0123", "¥2", "−¥2", "¥0.99", "¥9,500", "−¥1.0M", "¥12.3k", "¥1,000", "¥50.0M"},
+            {"marked £", "£0", "−£0.40", "£400", "−£5,000", "£12.3k", "£1.0M", "£2.6M", "−£2.6B", "£1,000T", "£1,300,000T", "£0.0001", "£0.0123", "£2", "−£2", "£0.99", "£9,500", "−£1.0M", "£12.3k", "£1,000", "£50.0M"},
+            {"marked CN¥", "CN¥0", "−CN¥0.40", "CN¥400", "−CN¥5,000", "CN¥12.3k", "CN¥1.0M", "CN¥2.6M", "−CN¥2.6B", "CN¥1,000T", "CN¥1,300,000T", "CN¥0.0001", "CN¥0.0123", "CN¥2", "−CN¥2", "CN¥0.99", "CN¥9,500", "−CN¥1.0M", "CN¥12.3k", "CN¥1,000", "CN¥50.0M"},
+            {"marked C$", "C$0", "−C$0.40", "C$400", "−C$5,000", "C$12.3k", "C$1.0M", "C$2.6M", "−C$2.6B", "C$1,000T", "C$1,300,000T", "C$0.0001", "C$0.0123", "C$2", "−C$2", "C$0.99", "C$9,500", "−C$1.0M", "C$12.3k", "C$1,000", "C$50.0M"},
+            {"marked A$", "A$0", "−A$0.40", "A$400", "−A$5,000", "A$12.3k", "A$1.0M", "A$2.6M", "−A$2.6B", "A$1,000T", "A$1,300,000T", "A$0.0001", "A$0.0123", "A$2", "−A$2", "A$0.99", "A$9,500", "−A$1.0M", "A$12.3k", "A$1,000", "A$50.0M"},
+            {"marked CHF ", "CHF 0", "−CHF 0.40", "CHF 400", "−CHF 5,000", "CHF 12.3k", "CHF 1.0M", "CHF 2.6M", "−CHF 2.6B", "CHF 1,000T", "CHF 1,300,000T", "CHF 0.0001", "CHF 0.0123", "CHF 2", "−CHF 2", "CHF 0.99", "CHF 9,500", "−CHF 1.0M", "CHF 12.3k", "CHF 1,000", "CHF 50.0M"},
             {"marked XAU ", "XAU 0", "XAU 0", "XAU 400", "−XAU 5,000", "XAU 12.3k", "XAU 1.0M", "XAU 2.6M", "−XAU 2.6B", "XAU 1,000T", "XAU 1,300,000T", "XAU 0", "XAU 0", "XAU 2", "−XAU 2", "XAU 1", "XAU 9,500", "−XAU 1.0M", "XAU 12.3k", "XAU 1,000", "XAU 50.0M"},
             {"markedFull US$", "US$0", "US$0", "US$400", "−US$5,000", "US$12.3k", "US$1.0M", "US$2.6M", "−US$2.6B", "US$1,000T", "US$1,300,000T", "US$0", "US$0", "US$2", "−US$2", "US$1", "US$9,500", "−US$1.0M", "US$12.3k", "US$1,000", "US$50.0M"},
     };
@@ -174,7 +170,7 @@ public class MoneySignCheck {
     }
 
     public static void main(String[] args) throws Exception {
-        System.out.println("=== MoneySignCheck: the money's sign, before or after the figure, one writer, and the default unchanged (FM1) ===");
+        System.out.println("=== MoneySignCheck: the money's sign, before or after the figure, with the same precision (FM1) ===");
         Currency.use(Currency.DANZIK);
         try {
             sections();
@@ -278,7 +274,10 @@ public class MoneySignCheck {
             check("usd() and usdFull() are what a \"$\" city writes, and marked(mark, money(x)) for each of the nine marks", usdDiffers.length() == 0, usdDiffers.toString());
             check("a minus stays in front: \"−5,000 kr\", \"−5,000 kr\" and \"+5,000 kr\"",
                     Money.money(-5).equals("−5,000 kr") && Money.signed(-5, false).equals("−5,000 kr") && Money.signed(5, false).equals("+5,000 kr"));
-            check("a figure that rounds to nothing is \"0 kr\", with no sign on it", Money.money(0).equals("0 kr") && Money.money(-0.0004).equals("0 kr"));
+            check("a fractional movement keeps its direction, and exact zero has none",
+                    Money.money(-0.0004).equals("−0.40 kr") && Money.signed(-0.0004, true).equals("+0.40 kr")
+                            && Money.signed(1e-18, true).equals("−0.000000000000001 kr") && Money.signed(-0.0, true).equals("0 kr")
+                            && Money.signed(Double.NaN, true).equals("—"));
             check("the foreign mark takes the sign's place: \"-5 kr\" is \"-US$5\", \"2.6M kr a month\" is \"US$2.6M a month\"",
                     Money.marked("US$", "-5 kr").equals("-US$5") && Money.marked("US$", "2.6M kr a month").equals("US$2.6M a month"));
             check("...a mark that carries its own space keeps it: \"CHF 2.6M\"; no sign found, the mark and the text",
