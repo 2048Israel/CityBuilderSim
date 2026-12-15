@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — TOUR2, the tutorial in eight cards — 2026-12-13, ready, see docs/queue/TOUR2-notes.md
 The tutorial is eight short cards where it had eighteen stops: build, investors, automatic
