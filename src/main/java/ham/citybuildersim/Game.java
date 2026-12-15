@@ -19719,6 +19719,7 @@ public class Game {
          */
         dataSave.setSectors(economyManager.getSectorStates());
         dataSave.setMarkets(economyManager.getMarketStates());
+        dataSave.setFoodBasket(getSectors().retail().getBasket());
 
         // Policy: the rates, every offset, the protected sectors, and the
         // month's VAT ledger.
@@ -25420,6 +25421,15 @@ public class Game {
                     restoredFlows.getFamilies());
             // ...and the owner adults again: this restore clears them like the rest (BO1).
             families.restoreOwnerAdults(restoredFlows.getOwnerAdults());
+            // The held basket belongs to the saved month. Its cell weights
+            // cannot be reproduced from the rebuild's census; keep its exact
+            // ingredients and the ordinary food-price formula. The next
+            // month's ledger sets a new basket through these same setters.
+            var savedBasket = restoredFlows.getFoodBasket();
+            if (savedBasket != null) {
+                getSectors().retail().setBasket(savedBasket);
+                getSectors().restaurants().setBasket(savedBasket);
+            }
         }
 
         /*

@@ -694,7 +694,7 @@ public class PopulationCohorts {
     }
 
     public double[] toSaveArray() {
-        double[] out = new double[band.length + 9];
+        double[] out = new double[band.length + 9 + lastDeathsByBand.length];
         System.arraycopy(band, 0, out, 0, band.length);
         out[band.length]     = lastBirths;
         out[band.length + 1] = lastDeaths;
@@ -710,6 +710,9 @@ public class PopulationCohorts {
         // off, and a reload played on was no longer the unbroken city.
         out[band.length + 7] = stage[AdultStage.YOUNG.ordinal()];
         out[band.length + 8] = stage[AdultStage.ESTABLISHED.ordinal()];
+        // The current graph row needs the dead in each band, not only their
+        // total; the closing population cannot reconstruct that flow.
+        System.arraycopy(lastDeathsByBand, 0, out, band.length + 9, lastDeathsByBand.length);
         return out;
     }
 
@@ -726,7 +729,8 @@ public class PopulationCohorts {
      * @param saved those bands in that order, then births, deaths and migration
      *              - and since 0.7.27 the killed, the dead of age and the aged out,
      *              and since R0b the dead of the causes of 1900, and since HS2
-     *              the young adults and the established
+     *              the young adults and the established, then each band's
+     *              deaths in the same named order
      *
      * Refused whole on a length mismatch rather than padded, which is this
      * codebase's standing rule for state arrays: a pyramid read at the wrong
@@ -764,7 +768,8 @@ public class PopulationCohorts {
          * (equilibriumShare): an honest guess for a pyramid that never knew
          * its ages, and its adults are still its adults.
          */
-        boolean withStages = saved.length == names.length + 9;
+        boolean withBandDeaths = saved.length == names.length * 2 + 9;
+        boolean withStages = withBandDeaths || saved.length == names.length + 9;
         boolean withFourth = withStages || saved.length == names.length + 7;
         boolean withCauses = withFourth || saved.length == names.length + 6;
         boolean withMigration = withCauses || saved.length == names.length + 3;
@@ -790,9 +795,13 @@ public class PopulationCohorts {
          * here.
          */
         java.util.Arrays.fill(band, 0);
+        java.util.Arrays.fill(lastDeathsByBand, 0);
         for (int i = 0; i < names.length; i++) {
             AgeBand target = bandNamed(names[i]);
-            if (target != null) band[target.ordinal()] = saved[i];
+            if (target != null) {
+                band[target.ordinal()] = saved[i];
+                if (withBandDeaths) lastDeathsByBand[target.ordinal()] = saved[names.length + 9 + i];
+            }
         }
         lastBirths    = saved[names.length];
         lastDeaths    = saved[names.length + 1];

@@ -379,6 +379,19 @@ public class DataSave implements Cloneable {
     public void setMarkets(java.util.List<Markets.State> m) { this.markets = m; }
     public java.util.List<Markets.State> getMarkets()       { return markets; }
 
+    /** The basket held when this month's food price was recorded; null in older saves. */
+    private java.util.Map<Good, Double> foodBasket;
+
+    public void setFoodBasket(java.util.Map<Good, Double> basket) {
+        if (basket == null) { foodBasket = null; return; }
+        var copy = new java.util.EnumMap<Good, Double>(Good.class);
+        copy.putAll(basket);
+        foodBasket = java.util.Collections.unmodifiableMap(copy);
+    }
+    public java.util.Map<Good, Double> getFoodBasket() {
+        return foodBasket == null ? null : java.util.Collections.unmodifiableMap(foodBasket);
+    }
+
     /**
      * The city's old steel (0.7.123, batch I4; OldMetal): what it has thrown
      * out since its Scrap Yards last bought, by seller and by source, and the
@@ -1332,6 +1345,7 @@ public class DataSave implements Cloneable {
             DataSave copy = (DataSave) super.clone();
             copy.setHistoryOriginHashes(historyOriginHashes);
             copy.setHistoryWitnesses(historyWitnesses);
+            copy.setFoodBasket(foodBasket);
             if (buildings != null) copy.buildings = buildings.clone();
             if (licenceFees != null) copy.licenceFees = java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(licenceFees));
             return copy;

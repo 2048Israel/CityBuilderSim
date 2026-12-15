@@ -1161,17 +1161,16 @@ public class Education {
     /* ===================================================================
        SAVE AND RESTORE
 
-       Only the running total and the dial. Everything else here is this
-       month's flow and is rebuilt from the buildings and the pyramid on the
-       first month back - which is the test for what belongs in a save, and
-       most of this class fails it.
+       The running total, the dial, the cohorts in flight and the month's
+       figures. The current month's flows cannot be rebuilt before the next
+       month runs, so they travel with the city too.
        =================================================================== */
 
     public double[] getState() {
         int size = everGraduated.length + 1;
         for (double[] queue : inFlight) size += queue.length;
         size += MONTH_FIELDS + coverage.length + enrolled.length + 1;
-        size += costOf.length + feesOf.length;
+        size += costOf.length + feesOf.length + graduates.length;
         double[] out = new double[size];
         int i = 0;
         out[i++] = tuitionSubsidy;
@@ -1183,8 +1182,7 @@ public class Education {
         /*
          * ...AND THE MONTH ITSELF, appended 2026-09-09.
          *
-         * The class comment above says this is all flow and is rebuilt on the
-         * first month back, and that is true - but "the first month back" is one
+         * These flows are rebuilt on the first month back, but that is one
          * press of Next Month away, and until then a freshly loaded city showed
          * a fully staffed elementary school with nobody in it, 0% covered and a
          * bill of nothing. Finding #13 in claude/simulation-findings.md, filed
@@ -1206,6 +1204,9 @@ public class Education {
         // cost and what its students paid, for the Schools page's rows.
         for (double v : costOf) out[i++] = v;
         for (double v : feesOf) out[i++] = v;
+        // ...and the net movement by qualification: History's current row
+        // reads its positive half even when no earlier graphs were accepted.
+        for (double v : graduates) out[i++] = v;
         return out;
     }
 
@@ -1231,6 +1232,7 @@ public class Education {
         java.util.Arrays.fill(enrolled, 0);
         java.util.Arrays.fill(costOf, 0);
         java.util.Arrays.fill(feesOf, 0);
+        java.util.Arrays.fill(graduates, 0);
 
         int shortForm = everGraduated.length + 1;
         int fullForm = shortForm;
@@ -1238,10 +1240,11 @@ public class Education {
         int withMonth = fullForm + MONTH_FIELDS + coverage.length + enrolled.length;
         int withFinished = withMonth + 1;
         int withKinds = withFinished + costOf.length + feesOf.length;
+        int withGraduates = withKinds + graduates.length;
 
         if (saved == null || (saved.length != shortForm && saved.length != fullForm
                 && saved.length != withMonth && saved.length != withFinished
-                && saved.length != withKinds)) {
+                && saved.length != withKinds && saved.length != withGraduates)) {
             tuitionSubsidy = DEFAULT_SUBSIDY;
             java.util.Arrays.fill(everGraduated, 0);
             return;
@@ -1263,9 +1266,12 @@ public class Education {
         if (saved.length >= withFinished) finished = Math.max(0, saved[i++]);
         // A save from before 0.7.6 has no month by kind, and the rows read
         // nothing until a month has been played - the totals above are whole.
-        if (saved.length == withKinds) {
+        if (saved.length >= withKinds) {
             for (int k = 0; k < costOf.length; k++) costOf[k] = saved[i++];
             for (int k = 0; k < feesOf.length; k++) feesOf[k] = saved[i++];
+        }
+        if (saved.length == withGraduates) {
+            for (int k = 0; k < graduates.length; k++) graduates[k] = saved[i++];
         }
         refreshStudying();
     }
