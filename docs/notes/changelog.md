@@ -18,6 +18,20 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.340 — WGB1, Policy > Wages, the borrowing card's credit line and the taxes' together row — 2026-12-14, ready, see docs/queue/WGB1-notes.md
+The names under the wage line and Credit's bank rules never overlap: a name with no room goes in its
+tick's or its zone's tooltip, which the mouse reaches under the dial's knob. The floor's card shows
+what the floor does next month as the month works it out: who is paid under it today, their pay next
+month and the payroll. Under the tie to the average wage the knob stands at the floor the month will
+set; where the setting and next month's floor differ, each figure says which it is. The count of
+workers at the floor names its limit, up to 2% above the set minimum. Below that it shows where
+wages walk to in a year. On the borrowing cards, the credit line compares the yield with the same
+paper at the same months left with nothing asked, so the term is no longer the cost of asking; it
+gives what the term adds, names a shorter term only when the card offers a cheaper one, and says
+when to ask for less. With the three income taxes apart, - and + on the together row move each one a
+step, keep the gaps and stop at an end. Display only.
+Cost at the gate: on box: month 13.68 yardsticks (main 13.61, +0.5%), +1.8% at matched load (main scaled to 13.43, the yardstick 6.26 ms against 6.52), 85.6 ms (main 88.7, -3.5%), at 3381568 people, 25 sectors, 558 home-market rows; 309 harnesses, 27.8 s a harness (main 28.0, -0.7%), 8581 s summed, 2082 s wall. model: the month is untouched. LabourMarket's month calls new functions of its own figures (marketTarget, wageStep, floorSetAt, tieShareSetAt, floorStruck, livingTargetAt, costOfLivingNext, floorIndexedAt), the same expressions in the same order. Game's strikeTheFloor() is startOfMonthUpdate's last lines, extracted. Game gains three readers: rateAskingNothing() and askBaseline(), called only when a borrowing card is drawn, and costOfLivingNext(), called only by the Wages page. PolicyPreview gains floorHoldAt(), called only by the Wages page. FundingPageCheck's new section 8 reads section 1's pages and builds no town of its own (33 s on the box with it). PolicyPagesCheck adds the names' layouts and the together row's presses (270 s on the box). PolicyPreviewCheck plays one month on each of three copies of the played city, through a scratch save, and runs the month's labour by hand on three more (about 35 s on the laptop in all). No new harness.
+
 ### 0.9.339 — FWR1, the fund's warrants on the bank — 2026-12-14, ready, see docs/queue/FWR1-notes.md
 Jerus's city said "The government holds 194329910.9 years of its
 revenue": the warrants that came with the bank's preferred were written

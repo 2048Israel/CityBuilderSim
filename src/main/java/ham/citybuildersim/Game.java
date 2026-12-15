@@ -13475,6 +13475,61 @@ public class Game {
         return r;
     }
 
+    /**
+     * The same paper at the same term with nothing asked (WGB1): fair on the curve the city stands on now, as
+     * Finances > Borrow gives a term with nothing asked (DebtManager.fairYield() at no face), plus what the call
+     * costs a bond that may be called, as auctionNow() adds it. A quote's stop less this is what the SIZE of the
+     * ask costs; this less the quote's rateBefore (the short end) is what the term costs anybody. NaN for dollar
+     * paper, which is not sold at auction.
+     *
+     * WHY. Jerus's borrowing screenshots (desk chat, 2026-12-14: "also it conflicts so much, the difference doesnt
+     * it"): Build > Funding's 20-year bond said "Market rate: 6.11% → 8.54% (+2.43 pts for asking this much)" while
+     * Borrow gave 20 years a fair yield of 8.51% with nothing asked: the offer card set the stop against the short
+     * end, and called the term's 2.40 points the price of the ask. Display only: no quote, no sale, nothing booked.
+     */
+    public double rateAskingNothing(DebtQuote q) {
+        Auction.Result r = q == null ? null : q.auction();
+        if (r == null || r.ask() == null) return Double.NaN;
+        Auction.Ask ask = r.ask();
+        YieldCurve curve = debtManager.quoteCurve(0);
+        double fair = DebtManager.fairYieldOn(curve, ask.kind(), ask.months());
+        if (q.callable() && q.firstCallMonth() >= 0 && ask.kind() == Auction.Kind.BOND) {
+            fair += CallTree.optionSpread(curve, rateVolatility(), ask.months(), Math.max(0, q.firstCallMonth() - month));
+        }
+        return fair;
+    }
+
+    /**
+     * The credit line's baseline for a quote (REV-WGB1): rateAskingNothing(), and the cheapest of the card's own shorter terms (`choices`, in months
+     * as the card offers them) for the same paper with nothing asked, a bond's at the months its benchmark line has left (the term it reopens), when it
+     * costs less by half a hundredth of a point or more: the one term the line may name as cheaper. None for paper that may be called (its call at
+     * another term is not the card's to quote) or with no auction. Display only.
+     */
+    public DebtQuote.Baseline askBaseline(DebtQuote q, int... choices) {
+        double nothing = rateAskingNothing(q);
+        if (!Double.isFinite(nothing)) return DebtQuote.Baseline.NONE;
+        if (q.callable() || choices == null) return DebtQuote.Baseline.of(nothing);
+        Auction.Ask ask = q.auction().ask();
+        int asked = "Note".equals(q.instrument()) ? q.duration() : q.duration() * 12;
+        YieldCurve curve = debtManager.quoteCurve(0);
+        int best = 0;
+        double bestRate = nothing;
+        for (int m : choices) {
+            if (m <= 0 || m >= asked) continue;
+            int months = m;
+            if (ask.kind() == Auction.Kind.BOND) {
+                Debt line = debtManager.benchmarkLine(m / 12, false);
+                if (line != null) months = line.getRemainingMonths();
+            }
+            double rate = DebtManager.fairYieldOn(curve, ask.kind(), months);
+            if (rate < bestRate) {
+                best = m;
+                bestRate = rate;
+            }
+        }
+        return best > 0 && (nothing - bestRate) * 100 >= 0.005 ? new DebtQuote.Baseline(nothing, best, bestRate) : DebtQuote.Baseline.of(nothing);
+    }
+
     /** A harness's look at every auction the city runs, a sale or only a quote, with the bidders it ran on (IssueCapCheck, ASH4-A). Null in play. */
     @OutlivesTheCity("a harness's look, hung on the game")
     java.util.function.BiConsumer<Auction.Bidders, Auction.Result> auctionProbeForTest;
@@ -13503,6 +13558,11 @@ public class Game {
      */
     private static DebtQuote tinySaleQuote(String instrument, int duration, double requested, double before, Auction.Result r) {
         return new DebtQuote(instrument, duration, requested, r.stop(), before, 0, 0, 0, 0, r, 0);
+    }
+
+    /** ...of paper that may be called (REV-WGB1): its call terms kept, so the credit line prices the same callable paper against its stop, and callSpread() reads the call the auction priced. */
+    private static DebtQuote tinySaleQuote(String instrument, int duration, double requested, double before, Auction.Result r, boolean callable, int firstCallMonth) {
+        return new DebtQuote(instrument, duration, requested, r.stop(), before, 0, 0, 0, 0, r, 0, callable, firstCallMonth);
     }
 
     /** A quote of nothing: the standing rate before and after, no face. */
@@ -13822,7 +13882,7 @@ public class Game {
             }
         }
         Auction.Result r = runAuction(Auction.Kind.BOND, months, face, lineCoupon, cap, firstCallAhead);
-        if (isTinySale(r)) return tinySaleQuote("Term", years, requested, before, r);
+        if (isTinySale(r)) return tinySaleQuote("Term", years, requested, before, r, callable, firstCallMonth);
         double sold = r.sold();
         double received = cents(r.proceeds());
         double monthly = sold * (r.coupon() / 12.0);
@@ -16227,14 +16287,9 @@ public class Game {
          * ...half of it from what people expect, once the basket is based
          * (0.7.42): see LabourMarket, HALF WHAT PEOPLE EXPECT, HALF THE CHASE.
          */
-        if (priceIndex.isBased()) {
-            labourMarket.updateCostOfLiving(priceIndex.getIndex(), expectations.monthlyExpected());
-        } else {
-            labourMarket.updateCostOfLiving(priceIndex.getIndex());
-        }
         // The floor's tie to the average wage (WG1) is struck once a month from last month's wages, before repriceLabour() walks them.
         // A floor tied to prices or to nothing ignores the word; the market keeps the figure for the dial to read the share off.
-        labourMarket.followAverageWage(populationManager.getAverageWage());
+        strikeTheFloor();
         /*
          * ...AND THE FLOOR HOLDS ITS WORTH. The minimum wage is a standard of
          * living now, so the cash figure is restruck from the index every month
@@ -18928,6 +18983,32 @@ public class Game {
     public LabourMarket getLabourMarket() { return labourMarket; }
     public WantedPosts getWantedPosts() { return wantedPosts; }
     public Education getEducation() { return education; }
+
+    /**
+     * The top of the labour market's month (startOfMonthUpdate(); WGB1 drew it out unchanged): the cost of living moved on the price index, and on
+     * expected inflation once the basket is based (LabourMarket, HALF WHAT PEOPLE EXPECT, HALF THE CHASE), a floor tied to nothing keeping its cash;
+     * then the tie to the average wage struck from last month's wages. Before repriceLabour() walks the wages. PolicyPreviewCheck runs it on a copy of
+     * a city to hold the floor's preview to the month on fixed figures.
+     */
+    void strikeTheFloor() {
+        if (priceIndex.isBased()) {
+            labourMarket.updateCostOfLiving(priceIndex.getIndex(), expectations.monthlyExpected());
+        } else {
+            labourMarket.updateCostOfLiving(priceIndex.getIndex());
+        }
+        labourMarket.followAverageWage(populationManager.getAverageWage());
+    }
+
+    /**
+     * The cost of living strikeTheFloor() moves the labour market to, read today (WGB1, REV-WGB1): LabourMarket.costOfLivingNext() on the price index and
+     * expected inflation as they stand, the same branch on whether the basket is based. Nothing in the month moves either before strikeTheFloor() reads
+     * them (the index and expectations take their month after the wages walk), so this is next month's figure, not an estimate. The floor's preview reads
+     * it (PolicyPreview.floorNextAt()) for the floor's cash and every wage's base.
+     */
+    public double costOfLivingNext() {
+        return priceIndex.isBased() ? labourMarket.costOfLivingNext(priceIndex.getIndex(), expectations.monthlyExpected())
+                : labourMarket.costOfLivingNext(priceIndex.getIndex());
+    }
 
     /**
      * Re-prices labour, then hands the new wages to everyone who pays them.
