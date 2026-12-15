@@ -1703,6 +1703,14 @@ public final class SaveCompatibilityCheck {
         Game restored = new Game(cFiles);
         withReadOnlySource(cFiles, 0, () -> { quiet(() -> { restored.loadGameSave(0); restored.resumeGame(); return null; }); });
         r18RestoredComponents("initial restore", restored, cityB, ownB);
+        HistorySave available = ownB.cutAt(19);
+        Notice availability = restored.getInbox().live("saved-history-unavailable");
+        check("R18-2 recovery retains the exact proven A2-19 axis and every observation with a factual notice instead of inventing B22 flows",
+                restored.getLoadFailure() == null && available.getMonth().equals(restored.getHistorySave().getMonth())
+                        && !restored.getHistorySave().getMonth().contains(22)
+                        && historyDigest(available).equals(historyDigest(restored.getHistorySave()))
+                        && availability != null && Notice.SaveContext.of(cFiles.saveFile(0), savedB.getCityId()).equals(availability.saveContext())
+                        && availability.getBody().stream().anyMatch(line -> line.contains("not available")));
         check("R18-2 restored B22 loads its exact city and never imports any different C20-22 graph observation into model history",
                 restored.getLoadFailure() == null && cityB.equals(r18CityFigures(restored))
                         && r18OwnRowsAfter(restored.getHistorySave(), ownB, 19) && !hasFutureHistory(restored)
@@ -3046,9 +3054,13 @@ public final class SaveCompatibilityCheck {
             recording = files.recordingsDirectory().resolve(Recording.newId(label, 0));
             Path folder = recording;
             GameFiles recordingFiles = files;
+            var gson = new com.google.gson.Gson();
+            DataSave nativeCity = gson.fromJson(Files.readString(files.saveFile(slot)), DataSave.class);
+            HistorySave nativeHistory = gson.fromJson(Files.readString(files.historyFile(slot)), HistorySave.class);
+            byte[] nativeMap = Files.readAllBytes(files.mapFile(slot));
             check(label + " writes the native recording checkpoint", quiet(() -> Recording.monthTask(recordingFiles, folder, null,
-                    later.data().getMonth(), later.data(), later.map(), false, () -> {}).write().ok));
-            check(label + " writes the native recording master", quiet(() -> Recording.historyTask(recordingFiles, folder, later.history()).write().ok));
+                    nativeCity.getMonth(), nativeCity, nativeMap, false, () -> {}).write().ok));
+            check(label + " writes the native recording master", quiet(() -> Recording.historyTask(recordingFiles, folder, nativeHistory).write().ok));
             Files.delete(files.historyFile(slot));
         }
         Game city;
@@ -3462,15 +3474,17 @@ public final class SaveCompatibilityCheck {
                                 && Arrays.equals(save, Files.readAllBytes(files.saveFile(10)))
                                 && Arrays.equals(history, Files.readAllBytes(files.historyFile(10)))
                                 : result.whole() && savedPairTokenMatches(files, 10)
-                                && Files.notExists(backupOf(files.saveFile(10)))
-                                && Files.notExists(backupOf(files.historyFile(10)))
-                                && Files.notExists(backupOf(files.mapFile(10)))
+                                && exactFile(backupOf(files.saveFile(10)), save)
+                                && exactFile(backupOf(files.historyFile(10)), history)
+                                && exactFile(backupOf(files.mapFile(10)), source.map())
+                                && object(Files.readAllBytes(backupOf(files.saveFile(10)))).get("savePairToken")
+                                        .equals(object(Files.readAllBytes(backupOf(files.historyFile(10)))).get("savePairToken"))
                                 && historyDigest(source.history()).equals(historyDigest(gson.fromJson(
                                         Files.readString(files.historyFile(10)), HistorySave.class))));
                 if (!converted && result.whole()) {
                     Game reopened = new Game(files);
                     quiet(() -> { reopened.loadGameSave(10); return null; });
-                    check("public own-history repair reopens every exact observation without inventing a coherent unmatched predecessor",
+                    check("public own-history repair reopens every exact observation with its exact coherent repaired predecessor retained",
                             reopened.getLoadFailure() == null && figures(city).equals(figures(reopened))
                                     && historyDigest(source.history()).equals(historyDigest(reopened.getHistorySave())));
                 }

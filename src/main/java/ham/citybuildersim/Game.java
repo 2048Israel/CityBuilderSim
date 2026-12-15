@@ -25022,8 +25022,8 @@ public class Game {
             // Government tab and the header's GDP tile read one month after a
             // load, scaled up, until a year had been played again.
             if (restoredFlows.getGdpRolling() == null) {
-                economyManager.getNationalAccounts().seedHistory(historySave.getMonth().isEmpty()
-                        ? List.of(economyManager.getMonthGdp()) : historySave.getGdp());
+                economyManager.getNationalAccounts().seedHistory(historySave.endsAt(month)
+                        ? historySave.getGdp() : List.of(economyManager.getMonthGdp()));
             }
             // ...and from the save's own exact copy where it carries one (0.7.81, DataSave.gdpRolling): the graph
             // keeps thousands to two places, and automatic building's debt limit reads the year in the month
@@ -25402,7 +25402,8 @@ public class Game {
         historySave.setTimeline(dataSave.getTimelineId(), dataSave.getTimelineAncestors());
         PartnerTrade backTo = partnerTrade;
         if (backTo != null) backTo.restoreHistory(historySave.getTradeByPartner());
-        return !historySave.endsAt(throughMonth);
+        // A proven earlier prefix stays exact; month-end flows cannot be reconstructed from the restored city.
+        return historySave.getMonth().isEmpty();
     }
 
     public void loadHistory(int slot) {
