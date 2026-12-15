@@ -269,9 +269,14 @@ public class Inbox {
                             : String.format(" We used the %s held at load.", money(base)));
                 }
             }
+            // ...and the unpaid amount the month carries (toRaise), as the next month treats it (REV-FWR1 delta 6): the fund offered its
+            // shares and bonds for it in the month saved, so their proceeds are in its cash; the next month pays as much of the carry
+            // as that cash allows, first, and clears what is left (TreasuryFund.payTransfer()).
             if (transfer[2] > transfer[3]) {
-                text.append(String.format(" Of the amount due, %s was to be raised next month by selling the fund's shares and bonds;"
-                        + " now %s.", money(transfer[2]), transfer[3] > 0 ? money(transfer[3]) + " is" : "nothing is"));
+                text.append(transfer[3] > 0
+                        ? String.format(" We reduced the unpaid amount carried into next month from %s to %s. The fund will pay as much of"
+                        + " that amount as its available cash allows.", money(transfer[2]), money(transfer[3]))
+                        : " No unpaid amount carries over.");
             }
             text.append(" What the fund already paid this month stands.");
         }

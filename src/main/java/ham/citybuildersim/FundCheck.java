@@ -916,6 +916,12 @@ public class FundCheck {
                 && said.contains("We used the " + Formats.INSTANCE.sum(hisCut[5] - hisCut[6]) + " held at load plus the "
                         + Formats.INSTANCE.sum(hisCut[6]) + " already paid"));
         close("...and the due is that percentage of that base", his.getFund().getTransferDue(), hisShare * hisCut[5], 1e-9 * hisCut[5]);
+        // REV-FWR1 delta 6: the unpaid amount the month carries, said as the next month treats it. The month saved already offered
+        // the fund's shares and bonds for it; the next pays as much of it as the fund's cash allows, first (TreasuryFund.payTransfer()).
+        String carried = String.format("We reduced the unpaid amount carried into next month from %s to %s. The fund will pay as much of"
+                + " that amount as its available cash allows.", Formats.INSTANCE.sum(hisCut[2]), Formats.INSTANCE.sum(hisCut[3]));
+        check("...and of the unpaid amount it carries, what was reduced and what the next month does with it: \"" + carried + "\"",
+                hisCut[2] > hisCut[3] && hisCut[3] > 0 && said.contains(carried) && !said.contains("next month by selling"));
         double owed = Math.max(his.getFund().getTransferPaid(), mostOwed(his));
         close("the month's transfer is reduced to the line, worked here: 10% of what the fund held at load and what it paid", his.getFund().getTransferDue(),
                 owed, 1e-9 * Math.max(1, owed));
@@ -939,6 +945,8 @@ public class FundCheck {
                     && c.getFund().getToRaise() < oldToRaise / 1_000);
             check("...and its letter says so, the cap on the warrants named only where it was the reason: \"" + w + "\"",
                     l != null && w.contains("did not record the fund's value") && w.contains("We reduced the amount due from")
+                    && w.contains("We reduced the unpaid amount carried into next month from")
+                    && w.contains("The fund will pay as much of that amount as its available cash allows.")
                     && (c == boughtBack ? c.warrantsCutAtLoadForCheck() == 0 && !w.contains("20%")
                             : c.warrantsCutAtLoadForCheck() > 0 && w.contains("20%")));
             // REV-FWR1 delta 4 1: the repair is made once. The player draws the fund's cash and saves before the month moves; the
@@ -1055,6 +1063,14 @@ public class FundCheck {
         close("warrants on 20.25 of 100 shares lose a quarter of a share at the load", quarterCut, .25, 1e-12);
         check("...and the letter counts it as it is, 0.25 and not 0: \"" + smallSaid + "\"",
                 smallSaid.contains("So 0.25 warrant shares were cancelled") && smallSaid.contains("warrants on 20 shares"));
+        // REV-FWR1 delta 6: a carry cut to nothing, the month's due down to what it had paid: the letter says none carries over.
+        Inbox none = new Inbox();
+        none.repairedAtLoad(10, 0, 0, 100, 0, new double[] { 500, 40, 460, 0, 30, 300, 40 });
+        Notice noneLetter = none.live(Inbox.REPAIRED_AT_LOAD);
+        String noneSaid = noneLetter == null ? "" : String.join(" ", noneLetter.getBody());
+        check("a carry cut to nothing reads \"No unpaid amount carries over.\", and nothing of a payment to come: \"" + noneSaid + "\"",
+                noneSaid.contains("what the fund had already paid. No unpaid amount carries over.") && !noneSaid.contains("will pay")
+                && !noneSaid.contains("carried into next month"));
         GovernmentView view = GovernmentView.of(his);
         Notice band = standingWealth(his);
         check("fixture: mended, the government owes years of its revenue, as his did", view.wealthYears() < -1);
