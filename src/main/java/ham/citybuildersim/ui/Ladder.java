@@ -170,6 +170,12 @@ public final class Ladder {
     /** The actual slider after build, for pages that follow a held thumb through a redraw. */
     Slider control() { return control; }
 
+    /** Follow a built dial alongside its own estimate, including a thumb held through a redraw. */
+    void alsoTrack(DoubleConsumer next) {
+        track = track == null ? next : track.andThen(next);
+        if (Kept.held(control)) next.accept(shown());
+    }
+
     /** The keys a slider keeps the latest build's ladder and reading label under, for the listener added once to read. */
     private static final String LADDER = "kept.ladder", READING_LABEL = "kept.reading";
 

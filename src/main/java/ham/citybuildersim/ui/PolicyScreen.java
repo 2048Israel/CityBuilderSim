@@ -2647,7 +2647,11 @@ final class PolicyScreen {
     }
 
     HBox taxFold(String key, String text, String amount) {
-        Label name = taxName(words(text, Palette.SIZE_BODY + 1, Palette.TEXT_HEAD));
+        return taxFold(key, words(text, Palette.SIZE_BODY + 1, Palette.TEXT_HEAD), amount);
+    }
+
+    HBox taxFold(String key, Label label, String amount) {
+        Label name = taxName(label);
         Label arrow = figure(openLines.contains(key) ? "⌄" : "›", Palette.SIZE_SECTION, Palette.ACCENT);
         HBox line = taxLine(false, () -> toggleTax(key), name, arrow);
         if (amount != null) line.getChildren().add(1, figure(amount, Palette.SIZE_BODY, Palette.WARN));
@@ -3266,11 +3270,10 @@ final class PolicyScreen {
         if ("Wage".equals(which)) {
             for (WageBand band : WageBand.values()) {
                 double payroll = em.payrollIn(band);
-            double estimate = then.wage(band);
                 String key = "wage:" + band.name();
                 Lever lever = ownLever(key, band.label() + " wage tax", live.getWageOffset(band), TaxPolicy.MAX_OFFSET, TaxPolicy.MAX_INCOME_TAX,
                         STEP_INCOME, staged.getWageTaxRate(), v -> live.setWageOffset(band, v));
-            out.add(new Payer(key, lever, band.label(), estimate,
+                out.add(new Payer(key, lever, band.label(), then.wage(band),
                         payroll > 0 ? "on " + money(payroll) + " of payroll" : "nobody holds these jobs",
                         live.effectiveWageRate(band), staged.effectiveWageRate(band), live.getWageOffset(band), null,
                         now.wage(band), then.wage(band), percent, PolicyScreen::pointsOff));
@@ -3330,8 +3333,10 @@ final class PolicyScreen {
 
     /** Whether a payer paid nothing to speak of and is folded into one row (a sector in refund is not: it is owed). */
     static boolean paidNothing(Payer p) {
-        return Math.abs(p.paid()) < .0005 && p.chip() == null && !"bank".equals(p.key());
+        return negligibleTax(p.paid()) && p.chip() == null && !"bank".equals(p.key());
     }
+
+    static boolean negligibleTax(double amount) { return Math.abs(amount) < .0005; }
 
     /* ------------------------------ WHO PAYS (UX23) ------------------------------ */
 
@@ -3426,6 +3431,43 @@ final class PolicyScreen {
         final Map<String, PayerPlace> drawn = new HashMap<>();
     }
 
+    private record BandLine(WageBand band, Label amount, SegmentBar bar, Ladder dial) { }
+
+    /** The bands are estimates, so both counts and the bars follow the thumb. Leave the
+     * rows in place under the pointer until release. Reconnect after the whole list is drawn. */
+    private final class BandEstimates {
+        final List<BandLine> rows = new ArrayList<>();
+        Label count, none;
+
+        String caption(int n) {
+            return "Estimated monthly tax at the rates shown · " + n + (n == 1 ? " band" : " bands") + " with tax";
+        }
+
+        void followDials() {
+            for (BandLine row : rows) row.dial().alsoTrack(v -> show(stagedPolicyWith("wage:" + row.band().name(), v)));
+        }
+
+        void show(TaxPolicy shown) {
+            EconomyManager em = ui.game.getEconomyManager();
+            int paying = 0;
+            double scale = 0;
+            for (WageBand band : WageBand.values()) {
+                double bill = em.wageTaxUnder(band, shown);
+                if (!negligibleTax(bill)) {
+                    paying++;
+                    scale = Math.max(scale, bill);
+                }
+            }
+            count.setText(caption(paying));
+            if (none != null) none.setText((WageBand.values().length - paying) + " with no estimated tax");
+            for (BandLine row : rows) {
+                double bill = em.wageTaxUnder(row.band(), shown);
+                row.amount().setText(money(bill));
+                row.bar().set(payerBar(bill, scale, false), scale > 0 ? scale : 1, List.of(), 0, 3);
+            }
+        }
+    }
+
     /** The same dials in the dock or laid wide. Register even the folded payers so that
      * the tray can always name and apply their moves. */
     VBox whoPays() {
@@ -3457,30 +3499,37 @@ final class PolicyScreen {
         Kept.scope("city:" + tax, () -> addCityRate(box, tax, live,
                 takeWords(List.of(TAX_NAMES).indexOf(tax), taxesBooked(), CityNeeds.taxShares(ui.game)), true));
         boolean wages = "Wage".equals(tax);
+        BandEstimates bands = wages ? new BandEstimates() : null;
         int sectors = paying.size() - ("Profit".equals(tax) ? 1 : 0);
         box.getChildren().add(Kept.scope("books", () -> booksOf(tax, sectors, refunds.size())));
         String group = wages ? "pay band" : "sector";
         box.getChildren().add(words("The tick marks the base rate. Each " + group + " can have its own adjustment.",
                 Palette.SIZE_BODY, Palette.TEXT_LABEL, " -fx-padding: 10 6 4 6;"));
-        if (wages) box.getChildren().add(Kept.scope("bands", () -> words("Estimated monthly tax at the rates shown · "
-                + paying.size() + (paying.size() == 1 ? " band" : " bands") + " with tax",
-                Palette.SIZE_LABEL, Palette.TEXT_MUTED, " -fx-padding: 2 6 4 6;")));
+        if (wages) {
+            bands.count = Kept.scope("bands", () -> words(bands.caption(paying.size()),
+                    Palette.SIZE_LABEL, Palette.TEXT_MUTED, " -fx-padding: 2 6 4 6;"));
+            box.getChildren().add(bands.count);
+        }
         double city = cityRate(tax, stagedPolicy());
-        for (Payer p : paying) addPayer(box, p, scale, tax, city, places, null);
+        for (Payer p : paying) addPayer(box, p, scale, tax, city, places, null, bands);
         if (!refunds.isEmpty()) {
             box.getChildren().add(Kept.scope(refundKey, () -> taxFold(refundKey, "Refunds (" + refunds.size() + ")",
                     money(ui.game.getEconomyManager().getSalesTaxLedger().totalRefunded()))));
             if (openLines.contains(refundKey)) {
                 box.getChildren().add(Kept.scope("refundInfo", () -> infoLine("Sales tax credits exceed tax due.",
                         REFUND_INFO, true, Palette.SIZE_LABEL, Palette.TEXT_MUTED, docking ? DOCK_DIAL : PANEL_DIAL)));
-                for (Payer p : refunds) addPayer(box, p, refundScale, tax, city, places, refundKey);
+                for (Payer p : refunds) addPayer(box, p, refundScale, tax, city, places, refundKey, null);
             }
         }
         if (!zero.isEmpty()) {
-            box.getChildren().add(Kept.scope(zeroKey, () -> taxFold(zeroKey,
-                    zero.size() + (wages ? " with no estimated tax" : " paid nothing"), null)));
-            if (openLines.contains(zeroKey)) for (Payer p : zero) addPayer(box, p, scale, tax, city, places, zeroKey);
+            box.getChildren().add(Kept.scope(zeroKey, () -> {
+                if (!wages) return taxFold(zeroKey, zero.size() + " paid nothing", null);
+                bands.none = words(zero.size() + " with no estimated tax", Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
+                return taxFold(zeroKey, bands.none, null);
+            }));
+            if (openLines.contains(zeroKey)) for (Payer p : zero) addPayer(box, p, scale, tax, city, places, zeroKey, bands);
         }
+        if (wages) bands.followDials();
         if ("Profit".equals(tax)) {
             String none = nothingToTax();
             if (none != null) box.getChildren().add(Kept.scope("none", () -> muted(none)));
@@ -3512,9 +3561,15 @@ final class PolicyScreen {
                         "Wage".equals(tax) ? "Last month" : count + " paid tax")));
     }
 
+    private static List<Segment> payerBar(double paid, double scale, boolean refund) {
+        return List.of(Segment.of(scale > 0 && paid / scale >= MIN_BAR_SHARE ? paid : 0,
+                refund ? Palette.WARN : Palette.MONEY));
+    }
+
     /** Each payer keeps its controls through a change of rank. The bank has no independent
      * lever. Its profit is taxed at Retail's rate and paid a month later. */
-    void addPayer(VBox list, Payer p, double scale, String which, double city, PayerPlaces places, String group) {
+    void addPayer(VBox list, Payer p, double scale, String which, double city,
+                  PayerPlaces places, String group, BandEstimates bands) {
         String key = "payer:" + p.key();
         Kept.scope(key, () -> {
             boolean open = openLines.contains(key);
@@ -3530,9 +3585,8 @@ final class PolicyScreen {
                 title.getChildren().add(Kept.scope("base", () -> muted(p.base()
                         + (Math.abs(p.offset()) > 1e-12 ? " · " + p.offsetWords().apply(p.offset()) : ""))));
             }
-            double paid = Math.abs(p.paid());
-            title.getChildren().add(segmentBar(List.of(Segment.of(scale > 0 && paid / scale >= MIN_BAR_SHARE ? paid : 0,
-                    refund ? Palette.WARN : Palette.MONEY)), scale > 0 ? scale : 1, List.of(), 0, 3));
+            SegmentBar bar = segmentBar(payerBar(Math.abs(p.paid()), scale, refund), scale > 0 ? scale : 1, List.of(), 0, 3);
+            title.getChildren().add(bar);
 
             Lever lever = p.lever();
             String now = p.rate().apply(p.rateNow()), then = p.rate().apply(p.rateThen());
@@ -3553,6 +3607,10 @@ final class PolicyScreen {
                 VBox dial = Kept.scope("dial", () -> inlineDial(lever, ladder, PAYER_DIAL, now.equals(then) ? null : now,
                         0, detail, open ? offsetEffects(p, which) : null, standing));
                 places.drawn.put(p.key(), new PayerPlace(group, ladder.control()));
+                if (bands != null) {
+                    WageBand band = WageBand.valueOf(p.key().substring("wage:".length()));
+                    bands.rows.add(new BandLine(band, amount, bar, ladder));
+                }
                 HBox controls = Kept.row(8, dial);
                 controls.setAlignment(Pos.CENTER_LEFT);
                 if (Math.abs(at) > 1e-12) controls.getChildren().add(Kept.scope("reset",
