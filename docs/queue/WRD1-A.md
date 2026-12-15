@@ -35,7 +35,7 @@ start, and says so in the ship file.
 - No sentence glued together from halves on these screens: whole short
   sentences, or a label and a value. This helps translation later.
 - TOUR2's card words are rewritten by the plain-words rule (12-14, below), each claim checked against the game.
-- Use simple words, for someone who has never studied economics.
+- Use the standard term a player who knows the subject expects (docs/contract.md, "Plain words"): treasury, revenue, credit rating, minimum wage. Never a homemade simple word or a metaphor.
 
 ## Pictures
 
