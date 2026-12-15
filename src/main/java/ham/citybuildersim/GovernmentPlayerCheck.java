@@ -12,7 +12,8 @@ import java.lang.reflect.Field;
  * could cross years without ever reviewing policy. The fixtures cause each balance directly; the last section plays through two actual
  * Januaries, saving and loading between them, and counts how often taxes really move. Every city and its slot 10 live in scratch data.
  * Since YTR1 (folded into PW8) the player reads the treasury's own position, and a section causes the three readings that misled it:
- * a full vault over a broke treasury, a rich fund over a treasury short of a month's cash, and the rescue's warrants struck at a floor price.
+ * a full vault over a broke treasury, a rich fund over a treasury short of a month's cash, and the rescue's warrants struck at a floor price,
+ * which since FWR1 are capped and diluted, so the player reads them as Government > Overview does.
  */
 public final class GovernmentPlayerCheck {
     private static final PrintStream out = System.out;
@@ -51,7 +52,7 @@ public final class GovernmentPlayerCheck {
     /** The treasury's cash set so the player's own position (GovernmentPlayer.positionYears(), YTR1) reads the years asked. */
     private static void wealth(Game g, double years) {
         GovernmentView view = GovernmentView.of(g);
-        g.setCashForTest(years * view.annualRevenue() - view.fundCash() - GovernmentPlayer.fundHoldingsAtBook(g) + view.debt());
+        g.setCashForTest(years * view.annualRevenue() - view.fundCash() - view.fundHoldings() + view.debt());
         same("fixture causes the requested years of the treasury's position", GovernmentPlayer.positionYears(g), years);
     }
 
@@ -179,7 +180,7 @@ public final class GovernmentPlayerCheck {
     }
 
     private static void treasuryPosition() throws Exception {
-        out.println("--- the player reads the treasury's own position: the vault is not its cash, the warrants not its book, and a short treasury gives nothing back (YTR1) ---");
+        out.println("--- the player reads the treasury's own position: the vault is not its cash, the warrants as the screens show them, and a short treasury gives nothing back (YTR1, FWR1) ---");
         double revenue = 1_000_000;
 
         // (a) PW8's trace: a young city with its treasury broke and the vault full.
@@ -220,17 +221,34 @@ public final class GovernmentPlayerCheck {
         levers(f, .20 - GovernmentPlayer.PROFIT_STEP, .10 - GovernmentPlayer.SALES_STEP,
                 .50 + GovernmentPlayer.TRANSFER_STEP, .65 + GovernmentPlayer.TRANSFER_STEP, TreasuryFund.MAX_WITHDRAWAL_STEPS);
 
-        // (c) The rescue's warrants struck at a floor price: their mark is not the fund's book.
+        // (c) The rescue's warrants struck at a floor price: until FWR1 their undiluted mark read the government rich, and this player read
+        // them at nothing round it. Capped at Bank.WARRANT_MAX_SHARE of the shares and diluted, they are worth a part of the bank, and the
+        // player reads them as Government > Overview does.
         Game w = city("government-player-warrants");
         w.run();
+        // A month-old city's bank has no book yet and waits for its owner family to list (BO1), and the warrants are written on the shares
+        // in issue: it lists on a book of a hundred times the preferred, its founders' shares to a town of savers (ExchangeCheck's).
+        double par = 1_000;
+        // REV-FWR1 10: before it lists, an offer would bring no warrants because there are no shares to write them on, and says so.
+        check("an unlisted bank's offer says it brings no warrants because it has no shares in issue: \"" + w.preferredOfferNoWarrants() + "\"",
+                w.getEquity().getShares(Equity.BANK) == 0 && w.preferredOfferNoWarrants().contains("no shares in issue"));
+        w.getEquity().listIfUnlisted(Equity.BANK, 100 * par, ExchangeCheck.savers(0, 4.0));
         history(w, GovernmentView.REVENUE_MONTHS, revenue);
         w.setCashForTest(0);
-        double before = GovernmentPlayer.positionYears(w), par = 1_000;
-        w.getBank().issuePreferred(par, 1e-12, 0);
-        check("premise: warrants struck at a floor price mark the government's wealth rich - " + w.fundWarrantsValue() + " of warrants, "
-                + GovernmentView.of(w).wealthYears() + " years", GovernmentView.of(w).wealthYears() > GovernmentView.RICH_MIN);
-        same("the treasury's position counts the preferred at par and the warrants at nothing",
-                GovernmentPlayer.positionYears(w), before + par / (GovernmentView.REVENUE_MONTHS * revenue));
+        double before = GovernmentPlayer.positionYears(w);
+        double shares = w.getEquity().getShares(Equity.BANK), held = w.getEquity().getCityShares(Equity.BANK);
+        w.getBank().issuePreferred(par, 1e-12, 0, shares);
+        double warrants = w.fundWarrantsValue(), mark = w.getExchange().cityMark(Equity.BANK);
+        check("premise: the warrants struck at a floor price reach the room under WARRANT_MAX_SHARE of the bank's " + shares + " shares, and are"
+                + " worth something - " + warrants, shares > 0 && Math.abs(w.getBank().warrantSharesOut() - Bank.WARRANT_MAX_SHARE * shares)
+                <= 1e-12 * shares && warrants > 0);
+        check("struck at a floor price they are worth no more than the part of the other owners' shares they could take - " + warrants
+                + " against " + (shares - held) * mark, warrants <= Bank.WARRANT_MAX_SHARE / (1 + Bank.WARRANT_MAX_SHARE) * (shares - held) * mark
+                * (1 + 1e-12));
+        check("...and the next offer says it brings none because the city's already reach the fifth: \"" + w.preferredOfferNoWarrants() + "\"",
+                w.preferredOfferNoWarrants().contains(String.format("%.0f%%", Bank.WARRANT_MAX_SHARE * 100)));
+        same("the treasury's position counts the preferred at par and the warrants as Government > Overview shows them",
+                GovernmentPlayer.positionYears(w), before + (par + warrants) / (GovernmentView.REVENUE_MONTHS * revenue));
     }
 
     private static double rate(Game g, PolicyDates.Lever lever) {

@@ -178,6 +178,17 @@ public final class FundingBench {
 
     /* ----- what is on show ----- */
 
+    /** The style of the first line on the sheet that says exactly `text`, null when none does (WGB1: the offer card's credit line's colour). */
+    public String styleOf(String text) throws Exception {
+        return fx(() -> {
+            String[] at = {null};
+            FrameBench.walk(ui.frame.sheet, k -> {
+                if (at[0] == null && k instanceof Labeled l && text.equals(l.getText()) && PagePictures.shown(k)) at[0] = String.valueOf(l.getStyle());
+            });
+            return at[0];
+        });
+    }
+
     /** The words on the sheet, in order. */
     public List<String> says() throws Exception {
         return fx(() -> {

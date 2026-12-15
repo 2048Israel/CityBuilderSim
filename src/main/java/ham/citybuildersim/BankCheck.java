@@ -3903,7 +3903,7 @@ public class BankCheck {
                 }
                 if (m == TAB_RESCUE_MONTH) {
                     rescued = city.treasuryPays(TreasuryLine.BANK_CAPITAL, 500);
-                    bank.issuePreferred(rescued, city.getExchange().price(Equity.BANK), 0);
+                    bank.issuePreferred(rescued, city.getExchange().price(Equity.BANK), 0, city.getEquity().getShares(Equity.BANK));
                     worstBetween = Math.max(worstBetween, Math.abs(bank.equityMovement().residual()));
                 }
                 // Its equity's two parts after the presses' decisions too, and

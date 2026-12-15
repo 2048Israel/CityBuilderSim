@@ -1029,6 +1029,11 @@ public class Equity {
         if (paid > 0) l.boughtBackPaid += paid;
     }
 
+    /** A share's last price times `f`, the counts as they are: new shares issued for nothing in (Exchange.diluteFor(), REV-FWR1 3). */
+    void reprice(int company, double f) {
+        if (f > 0 && f != 1) listings[company].lastPrice *= f;
+    }
+
     /**
      * A split (k > 1) or a consolidation (k < 1): every count by k, the
      * last price by its inverse. The households' and the desk's counts are
