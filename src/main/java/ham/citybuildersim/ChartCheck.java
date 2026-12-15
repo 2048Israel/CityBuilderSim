@@ -260,9 +260,23 @@ public class ChartCheck {
         decides(g, "the property tax", DecisionLog.TAX, "Property tax to 1.25% a year", () -> tax.setPropertyTaxRate(.0125));
         decides(g, "a sector's offset", DecisionLog.TAX, "Sales tax, " + Sectors.RETAIL + ", to -2 pts",
                 () -> tax.setSalesOffset(Sectors.RETAIL, -.02));
-        decides(g, "the wage floor", DecisionLog.PROMISE,
-                () -> "Wage floor to " + g.getDecisions().price(g.getLabourMarket().getMinimumWage()) + " a month",
-                () -> g.getLabourMarket().setMinimumWage(g.getLabourMarket().getMinimumWage() * 1.1));
+
+        LabourMarket market = g.getLabourMarket();
+        double livingCost = market.getCostOfLiving();
+        double nudge = market.getMinimumWageAdjustment();
+        market.setCostOfLiving(2);
+        market.setMinimumWageAdjustment(0);
+        double staged = market.getMinimumWage() * 1.1;
+        double setAmount = market.cashAt(staged);
+        String setPrice = g.getDecisions().price(setAmount);
+        assertTrue("fixture: Set shows double the founding-price floor in the dial's range",
+                market.floorSetAt(staged) == staged && setAmount == 2 * staged
+                        && !setPrice.equals(g.getDecisions().price(staged)));
+        decides(g, "the wage floor", DecisionLog.PROMISE, "Wage floor to " + setPrice + " a month",
+                () -> g.setMinimumWage(staged));
+        market.setCostOfLiving(livingCost);
+        market.setMinimumWageAdjustment(nudge);
+
         decides(g, "pensions", DecisionLog.PROMISE, "Pensions to 30% of a wage", () -> tax.setPensionReplacement(.30));
         // The grant's basis and amount in one call, as the Policy screen applies a basis chip (after the
         // docs pass): one line, at the figure chosen - not the old amount under the new basis first.

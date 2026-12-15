@@ -920,7 +920,7 @@ public class LabourMarket {
         minimumWage = floorSetAt(value);
         double unit = highestSettable() / maxSettable;
         if (decisions != null && DecisionLog.movedMoney(was, minimumWage, unit)) {
-            decisions.recordWords(DecisionLog.PROMISE, w -> "Wage floor to " + w.price(minimumWage) + " a month");
+            decisions.recordWords(DecisionLog.PROMISE, w -> "Wage floor to " + w.price(cashMinimumWage()) + " a month");
         }
     }
 
