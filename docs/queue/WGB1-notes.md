@@ -275,3 +275,40 @@ Checks (delta 4):
   - M19, the caveat's old words: 1 red. PolicyBench is compiled with it, because the caveat is a constant and is inlined
     where it is read.
 - Nothing in the month changed (display only). No ensemble.
+
+## Delta 5: REV-WGB1 delta 4 on 32fa70562, its three mended
+
+Words and labels only; the model is unchanged.
+
+1. **Each figure names its date** (P1). `PolicyScreen.floorFigures(view, moved, founding)` makes all the floor figures the
+   Wages page prints. Where the floor in force as set and the floor the month strikes from it print differently
+   (`datesDiffer()`), each figure says which it is: "$40 set", "$28 from next month". The figures are THE FLOOR,
+   OF THE GOING RATE (next month's share with its zone), the count's tile, the head of AGAINST THE AVERAGE WAGE and its
+   ticks, the dial card's head, the knob ("the floor $28 from next month") and the line on what the dial moves ("set at
+   $60, the floor is $28 from next month"). The Policy overview's wages tile does the same: "the floor as set", and the zone
+   it binds in from next month. The knob stays at the floor the month strikes. `PolicyBench.floorFigures(g, floor)`
+   reads the figures.
+2. **The count says whom it counts** (P1). `LabourMarket.isPaidTheFloor` counts everyone paid up to 2% over the floor as
+   set (`PINNED_TOLERANCE`), anyone paid less included. `FloorView.paidUpTo()` is that limit, and `holdsWords`: "2,383
+   workers are paid $87 or less, 2% over the floor as set." The tile is "PAID THE FLOOR OR LESS", captioned "workers paid
+   $X or less", and the verdict line says "paid the floor or at most 2% over it". In the played city's tie fixture, those
+   2,383 are paid half the average, $43: neither the $86 set nor the $60 from next month.
+3. **One zone boundary** (P2). The knob's zone is `FloorView.zoneAt()`, `zoneOf()`'s boundary (`PolicyScreen.wageZone`),
+   where a floor exactly at the going rate binds in a glut. The check takes its zone names from the same function and
+   asserts at equality, a hair over it and around where the floor starts to bind.
+
+Checks (delta 5):
+
+- PolicyPreviewCheck, green on the laptop (30 s).
+  - Applied at the average with nothing staged: "$86 set | a month · $60 from next month | 90% set | 63% from next month:
+    never binds | AGAINST THE AVERAGE WAGE · 100% set · 70% from next month | $86 a month set · $60 from next month | the
+    floor $60 from next month".
+  - Tied to prices, nothing is dated.
+  - The count's words and its limit are exact, in the twin and in the tie.
+  - The zones at the going rate itself and a hair either side.
+- PolicyPagesCheck, green on the laptop (297 s): PAID THE FLOOR OR LESS on the page; nothing dated where the setting is the floor.
+- Each new check turns red under its own one-site mutation; the red counts are PolicyPreviewCheck's.
+  - M20, no dates (`datesDiffer` false): 2 reds.
+  - M21, "they are paid the floor itself" again: 2 reds.
+  - M22, the line's old boundary (the going rate in the last zone): 1 red.
+- Nothing in the month changed. No ensemble.
