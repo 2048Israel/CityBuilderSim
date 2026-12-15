@@ -116,8 +116,8 @@ public class MoneySignCheck {
             {"marked C$", "C$0", "−C$0.40", "C$400", "−C$5,000", "C$12.3k", "C$1.0M", "C$2.6M", "−C$2.6B", "C$1,000T", "C$1,300,000T", "C$0.0001", "C$0.0123", "C$2", "−C$2", "C$0.99", "C$9,500", "−C$1.0M", "C$12.3k", "C$1,000", "C$50.0M"},
             {"marked A$", "A$0", "−A$0.40", "A$400", "−A$5,000", "A$12.3k", "A$1.0M", "A$2.6M", "−A$2.6B", "A$1,000T", "A$1,300,000T", "A$0.0001", "A$0.0123", "A$2", "−A$2", "A$0.99", "A$9,500", "−A$1.0M", "A$12.3k", "A$1,000", "A$50.0M"},
             {"marked CHF ", "CHF 0", "−CHF 0.40", "CHF 400", "−CHF 5,000", "CHF 12.3k", "CHF 1.0M", "CHF 2.6M", "−CHF 2.6B", "CHF 1,000T", "CHF 1,300,000T", "CHF 0.0001", "CHF 0.0123", "CHF 2", "−CHF 2", "CHF 0.99", "CHF 9,500", "−CHF 1.0M", "CHF 12.3k", "CHF 1,000", "CHF 50.0M"},
-            {"marked XAU ", "XAU 0", "XAU 0", "XAU 400", "−XAU 5,000", "XAU 12.3k", "XAU 1.0M", "XAU 2.6M", "−XAU 2.6B", "XAU 1,000T", "XAU 1,300,000T", "XAU 0", "XAU 0", "XAU 2", "−XAU 2", "XAU 1", "XAU 9,500", "−XAU 1.0M", "XAU 12.3k", "XAU 1,000", "XAU 50.0M"},
-            {"markedFull US$", "US$0", "US$0", "US$400", "−US$5,000", "US$12.3k", "US$1.0M", "US$2.6M", "−US$2.6B", "US$1,000T", "US$1,300,000T", "US$0", "US$0", "US$2", "−US$2", "US$1", "US$9,500", "−US$1.0M", "US$12.3k", "US$1,000", "US$50.0M"},
+            {"marked XAU ", "XAU 0", "−XAU 0.40", "XAU 400", "−XAU 5,000", "XAU 12.3k", "XAU 1.0M", "XAU 2.6M", "−XAU 2.6B", "XAU 1,000T", "XAU 1,300,000T", "XAU 0.0001", "XAU 0.0123", "XAU 2", "−XAU 2", "XAU 0.99", "XAU 9,500", "−XAU 1.0M", "XAU 12.3k", "XAU 1,000", "XAU 50.0M"},
+            {"markedFull US$", "US$0", "−US$0.40", "US$400", "−US$5,000", "US$12.3k", "US$1.0M", "US$2.6M", "−US$2.6B", "US$1,000T", "US$1,300,000T", "US$0.0001", "US$0.0123", "US$2", "−US$2", "US$0.99", "US$9,500", "−US$1.0M", "US$12.3k", "US$1,000", "US$50.0M"},
     };
 
     static final PrintStream REAL_OUT = System.out;

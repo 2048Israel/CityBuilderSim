@@ -1090,7 +1090,7 @@ final class FinancesScreen {
      * What closing a line (or the book) would book, as the screen writes it (CD6, Jerus 2026-10-23: "show green or red,
      * and a % value and dollar value"): the money with its sign, the share of the carrying value with its sign (empty at
      * no money, and under a two-hundredth of a point), and the colour - green for a gain, red for a loss, the body's
-     * ink for a figure that rounds to no money (Pieces.BRIDGE_NOTHING, as pnl() holds it).
+     * ink when there is no gain or loss.
      */
     record Gain(String money, String percent, String tone) {
         /** "+$5.1M · +33.8%", "−$725k · −4.2%", or just "$0". */
@@ -1099,7 +1099,7 @@ final class FinancesScreen {
 
     /** `gain` (carried less worth, thousands) and its `share` of the carrying value (the model's ifClosedNowShare()) written and coloured: see Gain. */
     Gain gainOf(double gain, double share) {
-        boolean nothing = !Double.isFinite(gain) || Math.abs(gain) < BRIDGE_NOTHING;
+        boolean nothing = !Double.isFinite(gain) || gain == 0;
         if (nothing) return new Gain(d(0), "", Palette.TEXT_BODY);
         double p = Math.abs(share) * 100;
         String pct = !Double.isFinite(share) || p < 0.005 ? ""
@@ -4825,7 +4825,7 @@ final class FinancesScreen {
                         swatch(holderColour(Buyback.Holder.UNSETTLED), "the cancelled sale", false),
                         swatch(Palette.TEXT_MUTED, "offered and not taken, outlined", true)));
             }
-            if (taken && q.overFair() >= BRIDGE_NOTHING) {
+            if (taken && q.overFair() > 0) {
                 offers.getChildren().add(Kept.scope("offers why", () -> muted("Each holder offers at the price where its own rule would stop wanting "
                         + "the paper: the households and the businesses hold the city's paper for its spread over the deposit rate, the world for "
                         + "its excess return, so they ask more than fair; the bank sells at fair (D34). A smaller face takes the cheaper offers first.")));
@@ -5614,13 +5614,13 @@ final class FinancesScreen {
 
     /**
      * Why the gain at the holders' asks is not the gain at fair, in a sentence (BB1, CD6-C ★1), from the quote's own figures:
-     * the offers taken are at fair, so the two agree (the over-fair figure rounds to no money, as gainOf() holds it), or the
+     * the offers taken are at fair, so the two agree, or the
      * holders ask this much over fair, the one that asks the most named with its amount.
      */
     String whyTheyDiffer(Buyback.Result q) {
         if (q.cancelledFace() > 0) return "The quote returns " + d(q.cancelledCash())
                 + " of original proceeds to cancel the unpaid sale and buys the paid holdings at their holders' offers.";
-        if (q.overFair() < BRIDGE_NOTHING) return "The offers taken are at fair, so the two agree.";
+        if (q.overFair() <= 0) return "The offers taken are at fair, so the two agree.";
         Buyback.Holder most = null;
         for (Buyback.Holder h : Buyback.Holder.values()) if (most == null || q.overFair(h) > q.overFair(most)) most = h;
         return "The holders ask " + d(q.overFair()) + " over fair for this face - " + holderName(most) + " the most, "
@@ -5727,7 +5727,7 @@ final class FinancesScreen {
                 }
                 lines.add(words(whyTheyDiffer(q), Palette.SIZE_LABEL, Palette.TEXT_BODY));
                 VBox body = Kept.column(6, lines.toArray(new Node[0]));
-                if (q.overFair() >= BRIDGE_NOTHING) {
+                if (q.overFair() > 0) {
                     body.getChildren().add(Kept.scope("books why", () -> muted("Each holder offers at the price where its own rule would stop wanting "
                             + "the paper: the households and the businesses hold the city's paper for its spread over the deposit rate, the world for "
                             + "its excess return, so they ask more than fair; the bank sells at fair (D34). A smaller face takes the cheaper offers first.")));

@@ -6448,10 +6448,7 @@ final class PeopleScreen {
     double booksBar() { return narrow() ? PanelPieces.CARD_WIDE : STATEMENT - 28; }
 
     /** A cost, printed negative - but a cost of nothing reads "$0", never "-$0". */
-    String costMoney(double dollars) {
-        double a = Math.abs(dollars);
-        return a < .005 ? Money.write("0") : tightMoney(-a);
-    }
+    String costMoney(double dollars) { return tightMoney(-Math.abs(dollars)); }
 
     /** A stake, with enough decimals left on it to still say something. */
     static String stakePct(double share) {

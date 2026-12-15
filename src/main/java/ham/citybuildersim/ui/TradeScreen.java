@@ -265,13 +265,13 @@ final class TradeScreen {
     String unitD(double thousands) { return unitPrice(thousands); }
 
     /** An exchange rate with its unit, the header's way: "$0.7072 per US$" (the spec's B4). */
-    String perUsd(double rate) { return Money.write(fxRate(rate)) + " per " + Currency.FOREIGN_SYMBOL; }
+    String perUsd(double rate) { return MoneyText.localRate(rate) + " per " + Currency.FOREIGN_SYMBOL; }
 
     /** One of ours in theirs: "$1 = US$1.41", "$1 = US¢0.27" for a currency worth under a cent of theirs. */
     String oneOfOurs() {
         double usd = ui.game.getForeignAccounts().toUsd(1);
-        if (usd >= .01) return Money.write("1") + " = " + Currency.FOREIGN_SYMBOL + String.format("%,.2f", usd);
-        return Money.write("1") + " = " + Currency.FOREIGN_CENT_SYMBOL + String.format("%.2f", usd * 100);
+        if (usd >= .01) return tightMoney(1) + " = " + Currency.FOREIGN_SYMBOL + String.format("%,.2f", usd);
+        return tightMoney(1) + " = " + Currency.FOREIGN_CENT_SYMBOL + String.format("%.2f", usd * 100);
     }
 
     /** How far from parity, in words: "26.2% stronger than parity", "at parity", "held fixed" - and "1.2M times parity" for a rate at its guard (farFrom()). */
@@ -4211,7 +4211,8 @@ final class TradeScreen {
             out.add(new Moved("the founders left " + usd(ui.game.getFoundingReserveUsd()) + " in it", Palette.TEXT_LABEL,
                     String.format("The founders left %s in this vault on the first day, bought at %s to the dollar out "
                             + "of the city's endowment. %s", usdFull(ui.game.getFoundingReserveUsd()),
-                            Money.write(String.format("%.2f", ForeignAccounts.OPENING_RATE)), fx.monthlyImports() > 0
+                            MoneyText.localRate(ForeignAccounts.OPENING_RATE / ui.game.getDenomination().getUnit()),
+                            fx.monthlyImports() > 0
                                     ? "What the vault holds now would pay for " + coverMonths(fx.importCover())
                                       + " of what the city buys abroad."
                                     : "The city is not buying anything abroad yet.")));

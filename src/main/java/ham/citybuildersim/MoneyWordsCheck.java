@@ -907,9 +907,13 @@ public class MoneyWordsCheck {
             String newRefusal = "the treasury holds " + fmt.amount(newCash, newUnit) + " and the fitting costs " + newPrice;
             check("fixture: the old and new pill and refusal strings differ",
                     !oldPill.equals(newPill) && !oldRefusal.equals(newRefusal));
-            check("fixture: the " + reform + "price differs from a rounded total and the balance displays above zero",
-                    !newPrice.equals(fmt.sum(newQuote, newUnit))
-                    && !fmt.amount(newCash, newUnit).equals(fmt.amount(0, newUnit)));
+            String roundedPrice = newUnit.write(Formats.figure(newQuote * 1000));
+            check("fixture: the " + reform + "price differs from the whole-dollar figure",
+                    !newPrice.equals(roundedPrice), newPrice + " / " + roundedPrice);
+            check("the " + reform + "price and receipt total use the same precision",
+                    newPrice.equals(fmt.sum(newQuote, newUnit)), newPrice);
+            check("fixture: the " + reform + "treasury balance displays above zero",
+                    !fmt.amount(newCash, newUnit).equals(fmt.amount(0, newUnit)));
 
             Currency.use(newUnit);
             bench.sectorsOpen(template.getSector(), "Investors", false);

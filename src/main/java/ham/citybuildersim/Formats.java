@@ -64,7 +64,7 @@ public final class Formats {
     /** A price takes a unit from this many dollars and never under it: one share, bond, unit or building is sold for "$10,001" or "$10,049", and "$10.0k" would be both. Totals and axes alone scale under it. */
     public static final double PRICE_WHOLE_UNTIL = 1_000_000;
 
-    /** Money under this many dollars is none: half a cent, the arithmetic's dust and not an entry. */
+    /** Half a cent in dollars, for comparisons or displays that round to cents. */
     public static final double HALF_A_CENT = .005;
 
     /** The most of its unit a column's largest figure may be, so that it and its tenth fit eight characters: "99,999.9". */
@@ -216,8 +216,8 @@ public final class Formats {
     /**
      * A column's figure in the column's unit, with no sign of a money (its
      * header has it): "16,765.3", "−52.0", "94,855" in the dollar itself. An
-     * entry too small for the unit says so and is not a nothing: "<0.1", "<1"
-     * in the dollar; nothing, and dust under HALF_A_CENT, is "0.0".
+     * nonzero entry that rounds to zero reads "<1" in dollars or "<0.1" in
+     * larger units. Zero reads "0" in dollars or "0.0" in larger units.
      */
     public static String cell(double thousands, Unit u) {
         return MoneyText.cell(thousands, u);

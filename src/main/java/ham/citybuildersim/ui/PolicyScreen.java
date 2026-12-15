@@ -1409,11 +1409,8 @@ final class PolicyScreen {
     /** Money with its sign, as a move: "+$2.5M", "−$1.2M", "$0". */
     static String moneyMove(double d) { return signedTight(d, false); }
 
-    /** ...every digit, for one household's or one person's money: "+$173", "−$41", "$0" under half a dollar. */
-    static String moneyMoveFull(double d) {
-        if (Math.abs(d) * 1000 < .5) return Money.write("0");
-        return (d < 0 ? "\u2212" : "+") + moneyFull(Math.abs(d));
-    }
+    /** A signed movement for one household or person, keeping fractional amounts. */
+    static String moneyMoveFull(double d) { return signed(d, false); }
 
     /** A per-person price change with its sign and the same precision as the price. */
     static String unitPriceMove(double d) { return (d > 0 ? "+" : "") + unitPrice(d); }
@@ -4785,7 +4782,7 @@ final class PolicyScreen {
     private String sym() { return Money.sign(); }
 
     /** An exchange rate in the city's money: "$1.411". */
-    private String curRate(double rate) { return Money.write(fxRate(rate)); }
+    private String curRate(double rate) { return MoneyText.localRate(rate); }
 
     /** The money the peg is kept in, staged or kept (WN4b): its index in the eight, the US$ (0) by default. A staged index that is no money with a rate falls back to the kept one. */
     private int stagedAnchor(ForeignAccounts fx) {
@@ -5507,7 +5504,7 @@ final class PolicyScreen {
 
     /** A mint price in the currency's unit, with the precision used for exchange rates. */
     private String mintWords(double price) {
-        return Double.isFinite(price) ? Money.write(FORMAT.rate(price)) : "no price";
+        return Double.isFinite(price) ? MoneyText.localRate(price) : "no price";
     }
 
     /** Gold's price this month, US$ an ounce, as Trade says it: "US$20.67 an ounce" (pure). */

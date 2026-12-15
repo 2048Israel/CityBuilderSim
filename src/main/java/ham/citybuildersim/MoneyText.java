@@ -30,7 +30,7 @@ public final class MoneyText {
     static String sum(double thousands, Currency own) { return dollars(thousands * 1000, own); }
 
     /** A total in dollars, using price precision for fractional amounts below 10,000. */
-    static String dollars(double dollars, Currency own) {
+    public static String dollars(double dollars, Currency own) {
         if (!Double.isFinite(dollars)) return "—";
         double whole = Math.rint(dollars);
         // A whole dollar amount may be one ulp off after converting from thousands.
@@ -105,8 +105,19 @@ public final class MoneyText {
         return (shown.indexOf('.') < 0 ? shown : shown.replaceAll("\\.?0+$", "")) + unit.letter;
     }
 
+    /** A gridline in local dollars, labelled to the precision of the tick spacing. */
+    public static String localTick(double size, double step, double top) {
+        return signedFigure(size, tick(size, step, top), Currency.writing());
+    }
+
     /** Dollars per unit of foreign money. The rate is already in dollars. */
     static String rate(double rate) { return rate(rate, .01); }
+
+    /** An exchange rate or mint price with the sign of the current local currency. */
+    public static String localRate(double rate) { return localRate(rate, Currency.writing()); }
+
+    /** An exchange rate or mint price with the sign of the given local currency. */
+    public static String localRate(double rate, Currency own) { return own.write(rate(rate)); }
 
     private static String rate(double rate, double preciseBelow) {
         if (!Double.isFinite(rate)) return "–";
@@ -134,7 +145,7 @@ public final class MoneyText {
             return switch (this) {
                 case SUM, AMOUNT, WHOLE_THOUSANDS, TENTH_THOUSANDS, CASH -> MoneyText.sum(value, own);
                 case PRICE, CENTS -> MoneyText.price(value, own);
-                case RATE, FOUR_PLACES -> own.write(MoneyText.rate(value));
+                case RATE, FOUR_PLACES -> MoneyText.localRate(value, own);
                 case EXCHANGE_RATE -> MoneyText.rate(value) + " " + own.symbol();
             };
         }

@@ -1203,7 +1203,7 @@ public final class BuildScreen {
         switch (f.bar2Kind()) {
             case LAND:
                 return new String[] {label1, value1,
-                        f.inMonths() ? "land per " + Money.write("1k") + " it adds a month"
+                        f.inMonths() ? "land per " + money(1) + " it adds a month"
                                 : f.kind() == BuildCard.Kind.CITY ? "land per " + ROAD_OFF : "land per " + f.per(),
                         landWords(f.bar2())};
             case UNSTAFFABLE:
@@ -1940,7 +1940,7 @@ public final class BuildScreen {
             case NO_BRIDGE:  return new String[] {noBridgeWhy(t, "no way across the water"), Palette.BAD};
             case NO_LICENCE: return new String[] {"nobody licensed", Palette.BAD};
             case NO_LAND:    return new String[] {"short " + LandManager.areaWords(v.figure()) + " of land", Palette.BAD};
-            case BILL:       return new String[] {"short " + money(v.figure()) + " — you will be offered a bill", Palette.WARN};
+            case BILL:       return new String[] {"short " + unitPrice(v.figure()) + " — you will be offered a bill", Palette.WARN};
             default:         return new String[] {atTodaysQueue(v.figure()), Palette.GOOD};
         }
     }
@@ -4537,7 +4537,7 @@ public final class BuildScreen {
             String works = worksWords(v.quote());
             String span = bridgeSpanWords(v.quote());
             String deep = deepWaterWords(v.quote());
-            quoted.setText(money(v.quote().total) + " with " + money(v.quote().salesTax)
+            quoted.setText(paid(v.quote().total, n) + " with " + paid(v.quote().salesTax, n)
                     + " sales tax, back to the treasury as it is built  ·  " + said[0]
                     + (prep == null ? "" : "\n" + prep)
                     + (works == null ? "" : "\n" + works)
@@ -4946,7 +4946,7 @@ public final class BuildScreen {
             out.add(String.format("The price on the card is its two landings, a plot of deck at each end. The span is billed per order"
                     + " by its length and the depth of the water under it - a deck costs about %s a m² in the shallows and %s at the"
                     + " Confederation Bridge's %.0f m, a railway's 1.42 times a highway's a metre - and takes the builders' capacity for as long as it takes.",
-                    Money.write(String.format("%,.0f", BridgeWorks.deckUsdPerM2(0))), Money.write(String.format("%,.0f", BridgeWorks.CONFEDERATION_USD_PER_M2)),
+                    usdPrice(BridgeWorks.deckUsdPerM2(0) / 1000), usdPrice(BridgeWorks.CONFEDERATION_USD_PER_M2 / 1000),
                     BridgeWorks.CONFEDERATION_DEPTH_M));
             return out;
         }
@@ -6326,8 +6326,10 @@ public final class BuildScreen {
         double gap = g.buildFundingGap(funded);
         double cash = g.getCash();
         // "Build 5 · $X" for one order, "Build 3 orders · $X" for several: the run, at its invoice.
-        String button = "Build " + (funded.size() == 1 ? formatter.format(funded.values().iterator().next())
-                : funded.size() + " orders") + " · " + money(invoice);
+        boolean singleOrder = funded.size() == 1;
+        long count = singleOrder ? funded.values().iterator().next() : funded.size();
+        String price = paid(invoice, count);
+        String button = "Build " + (singleOrder ? formatter.format(count) : count + " orders") + " · " + price;
         String stops = null;
         if (ahead < run.size()) {
             java.util.Map.Entry<BuildingsTemplate, Long> at = null;
@@ -6348,9 +6350,9 @@ public final class BuildScreen {
                     + why + " - so the run stops there: this borrows only for the "
                     + (ahead == 1 ? "order" : ahead + " orders") + " before it.";
         }
-        return new RunWords(funded, invoice, gap, runNames(funded) + " · " + money(invoice) + " all in",
+        return new RunWords(funded, invoice, gap, runNames(funded) + " · " + price + " all in",
                 cash < 0 ? "the treasury is overdrawn by " + money(g.cashShortfall()) : "the treasury holds " + money(cash),
-                Math.max(0, Math.min(cash, invoice)), money(gap), button, stops);
+                Math.max(0, Math.min(cash, invoice)), unitPrice(gap), button, stops);
     }
 
     /** One loan the funding page offers, worded - what Pieces.offerCard() draws, as the land office's Offer is: its name, quote, rate's words and colour, ending, button; what booking it does to the model (a probe runs it); and what the button does - books it, then places the run. */
