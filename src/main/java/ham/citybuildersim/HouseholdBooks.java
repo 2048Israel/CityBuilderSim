@@ -158,10 +158,10 @@ public final class HouseholdBooks {
     }
 
     /**
-     * A pay tier's take-home: the row's take-home before the food vouchers (getRowDisposable()) and the vouchers (getRowFoodAssistance()),
+     * A pay tier's take-home: the row's take-home before the food vouchers (getRowDisposable()) and the vouchers (rowFoodHelp()),
      * which the accounts keep apart; the flow's take-home band is the same sum.
      */
     public static double tierTakeHome(HouseholdAccounts hh, int row) {
-        return hh.getRowDisposable(row) + hh.getRowFoodAssistance(row);
+        return hh.getRowDisposable(row) + hh.rowFoodHelp(row);
     }
 }

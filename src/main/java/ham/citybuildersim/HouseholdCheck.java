@@ -1510,6 +1510,7 @@ public class HouseholdCheck {
         theCommuteByRow();
         theFeesByPart();
         monthsOfCover();
+        voucherBooks();
 
         System.out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -2002,4 +2003,55 @@ public class HouseholdCheck {
                 fees.cellStatement(feeTown, FamilyStructure.SINGLE_ADULT, former).equals(fees.statementFor(feeTown, FamilyStructure.SINGLE_ADULT, former)));
     }
 
+
+    /** HHS2. One stage gets a voucher and the other none. The till pays less than the amount offered. */
+    static void voucherBooks() {
+        System.out.println("\n--- food help in one cell's books, through zero and through the pension slot ---");
+        FamilyModel town = flatshareTown();
+        HouseholdBalance bal = new HouseholdBalance();
+        FamilyStructure shape = FamilyStructure.SINGLE_ADULT;
+        PayTier tier = PayTier.UNSKILLED;
+        Household old = bal.cell(shape, tier), young = bal.cell(shape, tier, AdultStage.YOUNG);
+        Household retired = bal.cell(FamilyStructure.SENIOR_ALONE, PayTier.SKILLED);
+        double price = .064, gap = .022; // $32 of a $64 basket paid, $22 short before help
+        bal.setFoodAssistance(1);
+        bal.setSatiationPrice(price);
+        old.households = 100;
+        old.savings = 1;
+        young.households = 50;
+        retired.households = 10;
+        for (Household c : new Household[]{young, retired}) {
+            c.need = c.baskets();
+            c.voucher = bal.foodAssistanceFor(c, price);
+            c.foodMoney = c.voucher;
+        }
+        shop(bal, price, .5);
+        double paid = young.assistance();
+        assertTrue("a sale pays half the offered voucher, only in the young and retired cells",
+                paid > gap && paid == price / 2 && paid < young.voucher() && old.assistance() == 0 && retired.assistance() == paid);
+        HouseholdAccounts hh = flatshareBooks(town, FLATSHARE_RENT + FLATSHARE_BASKET - gap);
+        hh.setFoodLedgers(bal);
+        double base = hh.statementFor(town, shape, tier, AdultStage.ESTABLISHED).left();
+        close("the established adult stays short by the full gap", base, -gap, 1e-9);
+        HouseholdAccounts.Statement s = hh.statementFor(town, shape, tier, AdultStage.YOUNG);
+        close("the young adult has the voucher less the gap left", s.left(), paid - gap, 1e-9);
+        close("the statement's four sources less all costs foot to its left", s.comesIn() - s.goesOut(), s.left(), 1e-9);
+        Sankey flow = HouseholdFlow.of(hh, town, shape, tier, AdultStage.YOUNG);
+        close("Food help is the amount paid at the till", flow.out(HouseholdFlow.FOOD_AID), paid, 1e-12);
+        close("...and is absent from EI", flow.out(HouseholdFlow.BENEFITS), 0, 0);
+        close("...and takes the flow across zero", HouseholdFlow.left(flow), paid - gap, 1e-9);
+        assertTrue("only the aided stage is never short",
+                bal.monthsOfCover(town, hh, shape, tier, AdultStage.YOUNG) == Double.POSITIVE_INFINITY);
+        close("the unaided stage has finite cover", bal.monthsOfCover(town, hh, shape, tier, AdultStage.ESTABLISHED),
+                old.savings() / gap, 1e-6);
+        double mean = paid * young.households() / (old.households() + young.households());
+        close("the unstaged shape counts the voucher by households", hh.statementFor(town, shape, tier).left(), mean - gap, 1e-9);
+        close("a tier reads the same sale, including a voucher paid since the last settlement",
+                HouseholdFlow.ofTier(hh, tier.ordinal()).out(HouseholdFlow.FOOD_AID), paid * young.households(), 1e-9);
+        close("the retired read their former tier's voucher on the pension slot's costs",
+                hh.cellStatement(town, retired.shape(), PayTier.SKILLED).left(),
+                hh.cellStatement(town, retired.shape(), tier).left() + retired.assistance(), 1e-9);
+        close("the retired cell's cover uses it too", bal.monthsOfCover(town, hh, retired.shape(), PayTier.SKILLED),
+                retired.savings() / -hh.cellStatement(town, retired.shape(), PayTier.SKILLED).left(), 1e-12);
+    }
 }

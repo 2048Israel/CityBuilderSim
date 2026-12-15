@@ -155,6 +155,20 @@ public class HouseholdAccounts {
         }
     }
 
+    /* HHS2. The estimate in Household money uses the last till receipt, already saved on each cell.
+       The settlement above is one sale earlier. Keep it for getRowSaving() and the decisions that read it. */
+    private HouseholdBalance foodLedgers;
+
+    void setFoodLedgers(HouseholdBalance ledgers) { foodLedgers = ledgers; }
+
+    /** Food help on the same basis as the cells on screen, even between a sale and its settlement. */
+    public double rowFoodHelp(int row) {
+        if (foodLedgers == null) return getRowFoodAssistance(row);
+        double total = 0;
+        for (Household c : foodLedgers.cells()) if (c.row() == row) total += c.assistance() * c.households();
+        return total;
+    }
+
     /** What the treasury paid toward the households' groceries at the sale these books settle. */
     public double getFoodAssistance() { return foodAssistance; }
 
@@ -976,7 +990,13 @@ public class HouseholdAccounts {
     /** One household's month. All figures in the game's thousands. */
     public record Statement(double households, double people,
                             double income, double tax, double rent,
-                            double fees, double shopping, double left) {
+                            double fees, double shopping, double foodHelp) {
+        /** The payslip and transfers, with the last sale's food help, before tax. */
+        public double comesIn() { return income + foodHelp; }
+        public double goesOut() { return tax + rent + fees + shopping; }
+        /** A month's estimate at the city's shopping per head. A draw from savings is a separate ledger entry. */
+        public double left() { return takeHome() + foodHelp - rent - fees - shopping; }
+
         /** What came in less the tax and contributions on it: the statement's "Take-home", and what its shares are of (REV-HHS1 delta 2's 1: the screen took one from the other itself). */
         public double takeHome() { return income - tax; }
     }
@@ -1163,7 +1183,13 @@ public class HouseholdAccounts {
      *                 how many earners the tier is splitting its wages between
      */
     public Statement statementFor(FamilyModel families, FamilyStructure shape, PayTier tier) {
-        double homes = families == null ? 0 : families.get(shape, tier);
+        return statement(families, shape, tier, tier, null);
+    }
+
+    /** The fee slot and the tier the voucher belongs to differ for the retired. A null stage pools working stages by households. */
+    private Statement statement(FamilyModel families, FamilyStructure shape, PayTier tier, PayTier former, AdultStage stage) {
+        double homes = families == null ? 0 : stage == null ? families.get(shape, tier)
+                : stage.forms(shape) ? families.get(shape, tier, stage) : 0;
         double people = shape.size();
 
         /*
@@ -1205,8 +1231,21 @@ public class HouseholdAccounts {
         if (power > 0) feesDue += power;
         double shop = people * shoppingPerHead();
 
-        return new Statement(homes, people, income, tax, rentDue, feesDue, shop,
-                income - tax - rentDue - feesDue - shop);
+        return new Statement(homes, people, income, tax, rentDue, feesDue, shop, foodHelp(shape, former, stage));
+    }
+
+    private double foodHelp(FamilyStructure shape, PayTier tier, AdultStage stage) {
+        if (foodLedgers == null) return 0;
+        if (stage != null || shape.isRetired()) {
+            Household cell = shape.isRetired() ? foodLedgers.cell(shape, tier) : foodLedgers.cell(shape, tier, stage);
+            return cell == null || cell.households() <= 0 ? 0 : cell.assistance();
+        }
+        double n = 0, paid = 0;
+        for (Household cell : foodLedgers.stagesOf(shape, tier)) {
+            n += cell.households();
+            paid += cell.households() * cell.assistance();
+        }
+        return n > 0 ? paid / n : 0;
     }
 
     /**
@@ -1239,11 +1278,9 @@ public class HouseholdAccounts {
         return new IncomeParts(wages, benefit, pension);
     }
 
-    /** One adult stage's households on the same per-household statement (HS3); reading it changes no books. */
+    /** One adult stage, with its own count and its own voucher. */
     public Statement statementFor(FamilyModel families, FamilyStructure shape, PayTier tier, AdultStage stage) {
-        Statement s = statementFor(families, shape, tier);
-        double homes = families == null || !stage.forms(shape) ? 0 : families.get(shape, tier, stage);
-        return new Statement(homes, s.people(), s.income(), s.tax(), s.rent(), s.fees(), s.shopping(), s.left());
+        return statement(families, shape, tier, tier, stage);
     }
 
     /**
@@ -1256,7 +1293,7 @@ public class HouseholdAccounts {
      * short in the other.
      */
     public Statement cellStatement(FamilyModel families, FamilyStructure shape, PayTier tier) {
-        return statementFor(families, shape, shape.isRetired() ? PayTier.values()[0] : tier);
+        return statement(families, shape, shape.isRetired() ? PayTier.values()[0] : tier, tier, null);
     }
 
     /**
@@ -1563,12 +1600,12 @@ public class HouseholdAccounts {
 
     /**
      * What a tier row has left after every charge a household's statement makes (statementFor()'s fees, UX20):
-     * getRowSaving() less the fuel to work, the fares, the homes' fuel, the parking bays and the homes' power (PW8), which getRowSpending()
+     * disposable plus the cells’ latest help less spending, the fuel to work, the fares, the homes' fuel, the parking bays and the homes' power (PW8), which getRowSpending()
      * was written before. Household money's "every household" row and the tier's flow (HouseholdFlow.ofTier) read
      * it; the month does not (Game.burialShare() reads getRowSaving()). Reads; changes nothing.
      */
     public double getRowLeftOver(int row) {
-        return getRowSaving(row) - rowFuel[row] - rowFares[row] - rowHomeFuel[row] - getRowParking(row) - getRowPower(row);
+        return getRowDisposable(row) + rowFoodHelp(row) - getRowSpending(row) - rowFuel[row] - rowFares[row] - rowHomeFuel[row] - getRowParking(row) - getRowPower(row);
     }
 
     /** One household's share of getRowLeftOver(): the row's left over over its households, 0 for a row with none (UX20: the "every household" row's cell). Reads; changes nothing. */

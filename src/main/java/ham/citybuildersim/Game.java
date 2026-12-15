@@ -4405,6 +4405,8 @@ public class Game {
      * before the next month carried the pooled rent and no parking line.
      */
     private void wireTypedStatements() {
+        // HHS2: the display reads the last sale's paid voucher on each ledger, including immediately after load.
+        households.setFoodLedgers(householdBalance);
         households.setTypedRents(row -> {
             var market=getSectors().realEstate().housingMarket();
             if(!market.active())return Double.NaN;

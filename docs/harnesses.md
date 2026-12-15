@@ -2,7 +2,7 @@
 
 Generated 2026-12-14 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 40,901 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 40,915 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -235,11 +235,11 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [HomeMarket](map/HomeMarket.md) | HomeMarketCheck, HomePowerCheck, HomeRowsCheck, HousingViewCheck, MoneyPagesCheck, PackageCheck, ParkingCheck, RES5Check, SaveFileCheck |
 | [HomePower](map/HomePower.md) | HomePowerCheck, SaveFileCheck |
 | [Household](map/Household.md) | AshbourneCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BondFacesCheck, BusinessServicesCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CreditCrunchCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, Forms1900Check, FundCheck, FundLedgerCheck, GroceryCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRowsCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingMarketCheck, HousingViewCheck, InvestCheck, IssueCapCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PolicyOpenCheck, PrizeCheck, RES5Check, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck |
-| [HouseholdAccounts](map/HouseholdAccounts.md) | BankCheck, EducationCheck, Forms1900Check, HealthCheck, HomeMarketCheck, HomePowerCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, HousingViewCheck, KeptCheck, LongPlaytest, OilCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PolicyPagesCheck, PolicyPreviewCheck, ReadPathCheck, SankeyCheck, SaveFileCheck |
+| [HouseholdAccounts](map/HouseholdAccounts.md) | BankCheck, EducationCheck, Forms1900Check, GroceryCheck, HealthCheck, HomeMarketCheck, HomePowerCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, HousingViewCheck, KeptCheck, LongPlaytest, OilCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PolicyPagesCheck, PolicyPreviewCheck, ReadPathCheck, SankeyCheck, SaveFileCheck |
 | [HouseholdBalance](map/HouseholdBalance.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BondFacesCheck, BondPremiumCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CentralBankPaceCheck, CoalMiningCheck, CopperMiningCheck, CrimeCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, ForestryCheck, FundCheck, GoldStandardCheck, GroceryCheck, HealthCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingChoiceCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, IssueCapCheck, LongPlaytest, LuxuryRetailCheck, MarketCheck, MaterialsCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PowerPriceCheck, PrizeCheck, QuarryingCheck, RES5Check, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, WoodProductsCheck |
 | [HouseholdBooks](map/HouseholdBooks.md) | PanelPagesCheck |
 | [HouseholdDebtPanel](map/HouseholdDebtPanel.md) | **none** |
-| [HouseholdFlow](map/HouseholdFlow.md) | HomePowerCheck, HouseholdCheck, KeptCheck, OutsideCheck, PanelPagesCheck, SankeyCheck |
+| [HouseholdFlow](map/HouseholdFlow.md) | GroceryCheck, HomePowerCheck, HouseholdCheck, KeptCheck, OutsideCheck, PanelPagesCheck, SankeyCheck |
 | [HousingChoice](map/HousingChoice.md) | DenominationCheck, HomeMarketCheck, HomePowerCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HousingViewCheck, LongPlaytest, MonetaryCheck, ParkingCheck, Village1900Check |
 | [HousingForms](map/HousingForms.md) | BuildingDataCheck, DenominationCheck, HomeMarketCheck, HousingMarketCheck, HousingViewCheck, ParkingCheck, RES5Check, ResearchCheck |
 | [HousingInventory](map/HousingInventory.md) | BuildCardCheck, DenominationCheck, HomeMarketCheck, HomePowerCheck, HomeRowsCheck, HousingChoiceCheck, HousingInventoryCheck, HousingMarketCheck, HousingViewCheck, InvestCheck, MonetaryCheck, PackageCheck, ParkingCheck, RES5Check, ReadPathCheck, SaveFileCheck |
@@ -422,7 +422,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SafetyType](map/SafetyType.md) | BuildAdviceCheck, BuildingDataCheck, CrimeCheck, DrawnEdgeCheck, EssentialWorksCheck, PanelPagesCheck |
 | [SalesFoot](map/SalesFoot.md) | LongPlaytest, SectorStatementCheck |
 | [SalesTaxLedger](map/SalesTaxLedger.md) | PolicyCheck, PolicyPagesCheck |
-| [Sankey](map/Sankey.md) | BooksPanelCheck, HouseholdCheck, KeptCheck, MoneyPagesCheck, OutsideCheck, PanelPagesCheck, PolicyPagesCheck, PromisesFlowCheck, SankeyCheck, SectorPictureCheck |
+| [Sankey](map/Sankey.md) | BooksPanelCheck, GroceryCheck, HouseholdCheck, KeptCheck, MoneyPagesCheck, OutsideCheck, PanelPagesCheck, PolicyPagesCheck, PromisesFlowCheck, SankeyCheck, SectorPictureCheck |
 | [SankeyPane](map/SankeyPane.md) | KeptCheck, SankeyCheck, SectorPictureCheck |
 | [SankeyPaneSections](map/SankeyPaneSections.md) | SankeyCheck |
 | [SaveCopy](map/SaveCopy.md) | SaveSlotCheck |
@@ -467,7 +467,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SourceTree](map/SourceTree.md) | StaleCheck |
 | [SpreadPlanner](map/SpreadPlanner.md) | AshbourneMendsCheck, BuildCardCheck, CarCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, EquipmentCheck, FittingCheck, ForestryCheck, HaulageCheck, HistoricalRecipeCheck, HydrogenSteelCheck, IndustryViewCheck, LicenceFeesCheck, LongPlaytest, MaterialsCheck, ModernEngineeringCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderSearchCheck, PortCheck, QuarryingCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, SaveFileCheck, SulphideLeachCheck, WoodProductsCheck |
 | [Stale](map/Stale.md) | StaleCheck |
-| [Statement](map/Statement.md) | BankCheck, BondCheck, BooksCheck, BusinessServicesCheck, CapitalFlowCheck, CopperRefiningCheck, DistressBleedCheck, EssentialWorksCheck, Forms1900Check, GdpCheck, HeldQuotesCheck, HomeMarketCheck, HouseholdCheck, HousingViewCheck, HydrogenSteelCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, MiningCheck, NewGameCheck, OutsideCheck, PanelPagesCheck, RailCheck, SankeyCheck, SectorStatementCheck, TradeBandCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck |
+| [Statement](map/Statement.md) | BankCheck, BondCheck, BooksCheck, BusinessServicesCheck, CapitalFlowCheck, CopperRefiningCheck, DistressBleedCheck, EssentialWorksCheck, Forms1900Check, GdpCheck, GroceryCheck, HeldQuotesCheck, HomeMarketCheck, HouseholdCheck, HousingViewCheck, HydrogenSteelCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, MiningCheck, NewGameCheck, OutsideCheck, PanelPagesCheck, RailCheck, SankeyCheck, SectorStatementCheck, TradeBandCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck |
 | [StatementView](map/StatementView.md) | **none** |
 | [SteadyBench](map/SteadyBench.md) | OpeningPoliciesCheck, UiSteadyCheck |
 | [StrategicReserve](map/StrategicReserve.md) | BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, OilCheck, OilViewCheck, ReadPathCheck, SaveFileCheck |
@@ -517,7 +517,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [WaterSettled](map/WaterSettled.md) | SaveFileCheck, WaterFirstCheck |
 | [Where](map/Where.md) | KeptCheck |
 | [WoodProducts](map/WoodProducts.md) | BankFailureCheck, BuildCardCheck, BuildingDataCheck, GdpCheck, IndustryViewCheck, WoodProductsCheck |
-| [WorkingHousehold](map/WorkingHousehold.md) | BankCheck, CapitalGainsCheck, CardCheck, DenominationCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HouseholdStageCheck, HousingChoiceCheck, HousingMarketCheck, HousingViewCheck, MoneyWordsCheck, OutsideCheck, PackageCheck, SaveFileCheck |
+| [WorkingHousehold](map/WorkingHousehold.md) | BankCheck, CapitalGainsCheck, CardCheck, DenominationCheck, GroceryCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HouseholdStageCheck, HousingChoiceCheck, HousingMarketCheck, HousingViewCheck, MoneyWordsCheck, OutsideCheck, PackageCheck, SaveFileCheck |
 | [WorksValue](map/WorksValue.md) | AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, ChildcareCheck, EssentialWorksCheck, HeldQuotesCheck, HomePowerCheck, LabourCheck, NewUnitCheck, PowerPlanCheck, PowerWiresCheck, SubstationCheck, WaterFirstCheck, WorksFinanceCheck |
 | [World](map/World.md) | BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, CrossingCheck, DrawnEdgeCheck, EarthCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, FittingCheck, ForestryCheck, GatewayCheck, GlobeCheck, GridCheck, HydroCheck, InterestAbroadCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, MapWaitCheck, MiningCheck, NewGameCheck, OilCheck, PartnerCallsCheck, PlanCheck, PortCheck, PowerPlanCheck, PowerPlantsCheck, PriceLevelCheck, QuarryingCheck, QuayRailCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, SulphideLeachCheck, TruckRouteCheck, WaterCheck, WellCheck, WorldCheck, ZoningCheck |
 | [WorldChain](map/WorldChain.md) | WorldMarketCheck |
@@ -19357,7 +19357,7 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L601 7. a plot's owner, in time**
   - L619 owner() answers within OWNER_NS (
 
-## GroceryCheck.java - 57 labelled assertions
+## GroceryCheck.java - 58 labelled assertions
 
 > Groceries at a price, the shelf cleared stickily, and food assistance
 > (0.7.43): the households' demand curve, the clearing price, who is handed
@@ -19416,26 +19416,27 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L216 the household books split it by the cells paid
 - **L303 in a city: the treasury pays the vouchers the sale took, to the cent, and the audit closes**
   - L307 fixture: the twins are one city until the dial
-  - L365 fixture: somebody held a voucher, and it paid
-  - L366 what the treasury owes is the cells' aid, every month, to the cent
-  - L367 ...what it paid, and the budget's line, every month, to the cent
-  - L368 ...and the audit's declared line, every month, to the cent
-  - L369 ...a promise: nothing owed for it
-  - L371 every month's audit closes
-  - L372 the households who held a voucher were handed more of what they need than their twins without
-  - L376 the dial's preview at the city's own dial is what the month paid: at the price the sale charged (0.7.45)
-  - L378 the rows' baskets add up to what the shops sold, every month
-  - L379 ...and the households paid a voucher, row by row, to the city's count
-  - L380 the priced out and the short of stock add up to the hunger, every month
-  - L408 fixture: ...and in the twin with it somebody whose half dial's voucher is under what their baskets cost
-  - L414 fixture: the twin without the dial has households half a dial would pay vouchers to
-  - L416 THE BUDGET's preview of half a dial moves it down by the vouchers it would have paid at the last sale
-  - L419 ...its baskets, those vouchers at the price the sale charged
-  - L421 the dial's preview at nothing is nothing
-  - L422 ...nobody holds a voucher at it
-  - L423 ...and more at a fuller dial
-  - L454 fixture: every month of the year, half a dial would reach somebody in the twin without it
-  - L456 just loaded, the households a voucher would reach are the live city's
+  - L376 fixture: somebody held a voucher, and it paid
+  - L377 what the treasury owes is the cells' aid, every month, to the cent
+  - L378 ...what it paid, and the budget's line, every month, to the cent
+  - L379 ...and the audit's declared line, every month, to the cent
+  - L380 ...a promise: nothing owed for it
+  - L382 every month's audit closes
+  - L384 the paid vouchers reach working families, and foot in the statement and flow
+  - L385 the households who held a voucher were handed more of what they need than their twins without
+  - L389 the dial's preview at the city's own dial is what the month paid: at the price the sale charged (0.7.45)
+  - L391 the rows' baskets add up to what the shops sold, every month
+  - L392 ...and the households paid a voucher, row by row, to the city's count
+  - L393 the priced out and the short of stock add up to the hunger, every month
+  - L421 fixture: ...and in the twin with it somebody whose half dial's voucher is under what their baskets cost
+  - L427 fixture: the twin without the dial has households half a dial would pay vouchers to
+  - L429 THE BUDGET's preview of half a dial moves it down by the vouchers it would have paid at the last sale
+  - L432 ...its baskets, those vouchers at the price the sale charged
+  - L434 the dial's preview at nothing is nothing
+  - L435 ...nobody holds a voucher at it
+  - L436 ...and more at a fuller dial
+  - L467 fixture: every month of the year, half a dial would reach somebody in the twin without it
+  - L469 just loaded, the households a voucher would reach are the live city's
 
 ## GroundInputCheck.java - 34 labelled assertions
 
@@ -22751,7 +22752,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L933 ...the owners kept what the sale paid over what was owed
   - L934 ...and the households' savings did not fall
 
-## HouseholdCheck.java - 338 labelled assertions
+## HouseholdCheck.java - 351 labelled assertions
 
 > Verifies the residents' books and the demolition log.
 > 
@@ -23043,96 +23044,110 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1502 the pension goes entirely to the retired
   - L1504 ...and nowhere else
   - L1506 the retired row now has an income at all
-- **L1551 what a household spends above subsistence answers the real deposit rate**
-  - L1585 fixture: income past the basket, a net worth, and a surplus left over
-  - L1589 at no real return the factor is one
-  - L1591 ...and the plan is what it was: the grocer's
-  - L1592 ...the counter's
-  - L1593 ...and the table's
-  - L1600 ...the part above subsistence is exactly that share of it
-  - L1602 ...and subsistence does not move
-  - L1603 ...the counter moves with the surplus, by the same share
-  - L1604 ...and so does the table
-  - L1607 fixture: eighty points either way is past the floor and the ceiling
-  - L1610 at +80 points the floor binds
-  - L1612 ...and the plan keeps SPEND_FLOOR of what is above subsistence
-  - L1614 at -80 points the ceiling binds
-  - L1616 ...and the plan asks SPEND_CEILING of it
-  - L1618 a rate that is not a number is no return at all
-  - L1633 fixture: short of a basket after the rent, with nothing saved
-  - L1638 a household at subsistence plans the same at any rate
-  - L1639 ...a basket and no more
-  - L1640 ...and can fund the same
-  - L1655 fixture: two balances in lockstep
-  - L1660 a balance nobody hands a factor plans at one
-  - L1661 the one handed a factor plans at it
-  - L1662 ...every cell asking that share of what is above subsistence
-  - L1664 ...so the shops are told of less to sell
-  - L1668 ...and the load path's re-strike plans at the same factor
-  - L1701 a temporary directory for the city:
-  - L1706 fixture: savers expect no fall in prices, so a bank can be handed a real return of nought
-  - L1709 a bank that pays savers what they expect prices to rise is a real rate of nought
-  - L1711 ...and the page's factor is one
-  - L1718 fixture: the bank was handed a real return of HAND_REAL_RETURN
-  - L1721 the page's real deposit rate is the deposit rate less expected inflation
-  - L1723 ...and its factor is the rule's on it
-  - L1724 fixture: saving pays, so the factor is under one
-  - L1732 ...and it is the factor the next month's plan was struck at
-  - L1734 every month of it passed the money audit
-- **L1761 the fares fall on the riders and the fuel on the drivers**
-  - L1788 fixture: the town's buses carry people and its drivers burn fuel
-  - L1796 the fares fall on the rows that ride and the fuel on the rows that drive
-  - L1805 the commute is paid out of the waterfall like the clinic's fee
-- **L1857 the fees by part: every part statementFor() charges, printed, and the statement foots (UX20)**
-  - L1866 fixture (
-  - L1869 the seven parts come to the fees statementFor() charges (
-  - L1870 ...so the statement's printed lines foot to its left over
-  - L1873 ...where the five the page printed before UX20 left the homes' fuel and the bays out (
-  - L1875 each part is its rate: the homes' fuel one door's share of the row's
-  - L1876 ...the bays one household's share of the row's
-  - L1877 ...the fares a head of the row's, times the household's heads
-  - L1878 ...the fuel the same
-  - L1879 ...care and school the city's a head
-  - L1880 ...the interest the row's a household
-  - L1881 ...and the bank's fee the row's a household
-  - L1884 the household's flow foots at every node and refuses nothing (
-  - L1885 ...its closing band is the statement's left over
-  - L1886 ...its fees node splits into the seven parts
-  - L1887 ...the homes' fuel a band of its own
-  - L1888 ...and the bays
-  - L1893 a town that pays no home fuel and leases no bay has neither part
-  - L1894 ...and its parts still come to its fees
-  - L1899 the tier's flow foots and refuses nothing
-  - L1900 ...its wages are the row's
-  - L1901 ...and its fees the row's parts together
-  - L1904 ...the bays' part is the row's bill
-  - L1907 fixture: the row pays fuel, fares, home fuel and bays, the four getRowSpending() leaves out
-  - L1909 the row's left over is its saving less those five: the fuel, fares, home fuel, bays and power (getRowLeftOver(), the matrix's \"every household\" row)
-  - L1911 ...and the tier's flow ends in it
-  - L1913 fixture: the row has households
-  - L1914 one household's left over is the row's over its households (getRowLeftOverPerHousehold(), the \"every household\" row's cell)
-  - L1918 fixture: a row with no household
-  - L1919 ...and a row with no household has none, not NaN
-  - L1927 fixture: a household with no wage ends the month short
-  - L1929 ...its flow draws the shortfall as a closing band in, and no left over
-  - L1931 ...whose figure is the statement's left over
-- **L1948 months of cover: what a cell has put by, over what its month is short (UX20)**
-  - L1955 fixture: a basket paid and a home not, the single adult is short
-  - L1956 a short cell's cover is its savings a household over the shortfall
-  - L1959 fixture: the single adult has a young adults' cell of its own
-  - L1961 a band's cell is its own stage's savings over the same shortfall (the young adults' row)
-  - L1963 ...the established's row its own
-  - L1965 ...and the shape's cell the two stages together, a household's share
-  - L1969 ...nothing put by is no month
-  - L1971 fixture: a wage a dollar over a home and a basket leaves something
-  - L1973 ...and a cell never short is infinite cover, \"never short\"
-  - L1976 ...and a cell nobody lives in has no figure
-  - L1987 fixture: the slot's row pays fees a former skilled tier's does not, so it leaves less
-  - L1990 fixture: the pension between them: the slot's month short, the former tier's not
-  - L1995 a retired cell reads the slot's statement (cellStatement(), the left over the page prints)
-  - L1997 ...and its months of cover divide by it: short, not never short
-  - L1999 ...the band's row the same
-  - L2001 ...while a working shape's cell reads its own tier's statement
+- **L1552 what a household spends above subsistence answers the real deposit rate**
+  - L1586 fixture: income past the basket, a net worth, and a surplus left over
+  - L1590 at no real return the factor is one
+  - L1592 ...and the plan is what it was: the grocer's
+  - L1593 ...the counter's
+  - L1594 ...and the table's
+  - L1601 ...the part above subsistence is exactly that share of it
+  - L1603 ...and subsistence does not move
+  - L1604 ...the counter moves with the surplus, by the same share
+  - L1605 ...and so does the table
+  - L1608 fixture: eighty points either way is past the floor and the ceiling
+  - L1611 at +80 points the floor binds
+  - L1613 ...and the plan keeps SPEND_FLOOR of what is above subsistence
+  - L1615 at -80 points the ceiling binds
+  - L1617 ...and the plan asks SPEND_CEILING of it
+  - L1619 a rate that is not a number is no return at all
+  - L1634 fixture: short of a basket after the rent, with nothing saved
+  - L1639 a household at subsistence plans the same at any rate
+  - L1640 ...a basket and no more
+  - L1641 ...and can fund the same
+  - L1656 fixture: two balances in lockstep
+  - L1661 a balance nobody hands a factor plans at one
+  - L1662 the one handed a factor plans at it
+  - L1663 ...every cell asking that share of what is above subsistence
+  - L1665 ...so the shops are told of less to sell
+  - L1669 ...and the load path's re-strike plans at the same factor
+  - L1702 a temporary directory for the city:
+  - L1707 fixture: savers expect no fall in prices, so a bank can be handed a real return of nought
+  - L1710 a bank that pays savers what they expect prices to rise is a real rate of nought
+  - L1712 ...and the page's factor is one
+  - L1719 fixture: the bank was handed a real return of HAND_REAL_RETURN
+  - L1722 the page's real deposit rate is the deposit rate less expected inflation
+  - L1724 ...and its factor is the rule's on it
+  - L1725 fixture: saving pays, so the factor is under one
+  - L1733 ...and it is the factor the next month's plan was struck at
+  - L1735 every month of it passed the money audit
+- **L1762 the fares fall on the riders and the fuel on the drivers**
+  - L1789 fixture: the town's buses carry people and its drivers burn fuel
+  - L1797 the fares fall on the rows that ride and the fuel on the rows that drive
+  - L1806 the commute is paid out of the waterfall like the clinic's fee
+- **L1858 the fees by part: every part statementFor() charges, printed, and the statement foots (UX20)**
+  - L1867 fixture (
+  - L1870 the seven parts come to the fees statementFor() charges (
+  - L1871 ...so the statement's printed lines foot to its left over
+  - L1874 ...where the five the page printed before UX20 left the homes' fuel and the bays out (
+  - L1876 each part is its rate: the homes' fuel one door's share of the row's
+  - L1877 ...the bays one household's share of the row's
+  - L1878 ...the fares a head of the row's, times the household's heads
+  - L1879 ...the fuel the same
+  - L1880 ...care and school the city's a head
+  - L1881 ...the interest the row's a household
+  - L1882 ...and the bank's fee the row's a household
+  - L1885 the household's flow foots at every node and refuses nothing (
+  - L1886 ...its closing band is the statement's left over
+  - L1887 ...its fees node splits into the seven parts
+  - L1888 ...the homes' fuel a band of its own
+  - L1889 ...and the bays
+  - L1894 a town that pays no home fuel and leases no bay has neither part
+  - L1895 ...and its parts still come to its fees
+  - L1900 the tier's flow foots and refuses nothing
+  - L1901 ...its wages are the row's
+  - L1902 ...and its fees the row's parts together
+  - L1905 ...the bays' part is the row's bill
+  - L1908 fixture: the row pays fuel, fares, home fuel and bays, the four getRowSpending() leaves out
+  - L1910 the row's left over is its saving less those five: the fuel, fares, home fuel, bays and power (getRowLeftOver(), the matrix's \"every household\" row)
+  - L1912 ...and the tier's flow ends in it
+  - L1914 fixture: the row has households
+  - L1915 one household's left over is the row's over its households (getRowLeftOverPerHousehold(), the \"every household\" row's cell)
+  - L1919 fixture: a row with no household
+  - L1920 ...and a row with no household has none, not NaN
+  - L1928 fixture: a household with no wage ends the month short
+  - L1930 ...its flow draws the shortfall as a closing band in, and no left over
+  - L1932 ...whose figure is the statement's left over
+- **L1949 months of cover: what a cell has put by, over what its month is short (UX20)**
+  - L1956 fixture: a basket paid and a home not, the single adult is short
+  - L1957 a short cell's cover is its savings a household over the shortfall
+  - L1960 fixture: the single adult has a young adults' cell of its own
+  - L1962 a band's cell is its own stage's savings over the same shortfall (the young adults' row)
+  - L1964 ...the established's row its own
+  - L1966 ...and the shape's cell the two stages together, a household's share
+  - L1970 ...nothing put by is no month
+  - L1972 fixture: a wage a dollar over a home and a basket leaves something
+  - L1974 ...and a cell never short is infinite cover, \"never short\"
+  - L1977 ...and a cell nobody lives in has no figure
+  - L1988 fixture: the slot's row pays fees a former skilled tier's does not, so it leaves less
+  - L1991 fixture: the pension between them: the slot's month short, the former tier's not
+  - L1996 a retired cell reads the slot's statement (cellStatement(), the left over the page prints)
+  - L1998 ...and its months of cover divide by it: short, not never short
+  - L2000 ...the band's row the same
+  - L2002 ...while a working shape's cell reads its own tier's statement
+- **L2009 food help in one cell's books, through zero and through the pension slot**
+  - L2030 a sale pays half the offered voucher, only in the young and retired cells
+  - L2035 the established adult stays short by the full gap
+  - L2037 the young adult has the voucher less the gap left
+  - L2038 the statement's four sources less all costs foot to its left
+  - L2040 Food help is the amount paid at the till
+  - L2041 ...and is absent from EI
+  - L2042 ...and takes the flow across zero
+  - L2043 only the aided stage is never short
+  - L2045 the unaided stage has finite cover
+  - L2048 the unstaged shape counts the voucher by households
+  - L2049 a tier reads the same sale, including a voucher paid since the last settlement
+  - L2051 the retired read their former tier's voucher on the pension slot's costs
+  - L2054 the retired cell's cover uses it too
 
 ## HouseholdFlowCheck.java - 167 labelled assertions
 

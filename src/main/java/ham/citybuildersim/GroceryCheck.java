@@ -311,7 +311,8 @@ public class GroceryCheck {
 
         double paidTotal = 0, worstBudget = 0, worstAudit = 0, worstCells = 0;
         double worstAtRest = 0, worstRowsGot = 0, worstRowsAided = 0, worstHunger = 0;
-        int closed = 0, months = 12;
+        int closed = 0, months = 12, aidedFamilies = 0;
+        double worstBooks = 0;
         double gotWith = 0, needWith = 0, gotWithout = 0, needWithout = 0;
         java.util.Set<String> held = new java.util.HashSet<>();
         for (int m = 0; m < months; m++) {
@@ -349,6 +350,16 @@ public class GroceryCheck {
             for (Household c : hb.cells()) {
                 if (!(c.assistance() > 0)) continue;
                 held.add(c.key());
+                // Read the real books after the sale, including the first one before any voucher has settled.
+                if (c instanceof WorkingHousehold w && c.households() >= .5) {
+                    aidedFamilies++;
+                    HouseholdAccounts hh = with.getHouseholds();
+                    HouseholdAccounts.Statement s = hh.statementFor(with.getFamilies(), w.shape(), w.tier(), w.stage());
+                    double want = s.takeHome() + c.assistance() - s.rent() - s.fees() - s.shopping();
+                    Sankey flow = HouseholdFlow.of(hh, with.getFamilies(), w.shape(), w.tier(), w.stage());
+                    worstBooks = Math.max(worstBooks, Math.abs(s.left() - want) + Math.abs(HouseholdFlow.left(flow) - want)
+                            + Math.abs(flow.out(HouseholdFlow.FOOD_AID) - c.assistance()));
+                }
                 Household twin = byKey(without.getHouseholdBalance(), c.key());
                 gotWith += c.groceriesGot() * c.households();
                 needWith += c.groceriesNeed() * c.households();
@@ -369,6 +380,8 @@ public class GroceryCheck {
         assertTrue("...a promise: nothing owed for it", !with.getArrearsByLine().containsKey(TreasuryLine.FOOD_ASSISTANCE)
                 || with.getArrearsByLine().get(TreasuryLine.FOOD_ASSISTANCE) == 0);
         assertTrue("every month's audit closes", closed == months);
+        out.printf("   %d aided family cells over the year, worst error in the books %.2e%n", aidedFamilies, worstBooks);
+        assertTrue("the paid vouchers reach working families, and foot in the statement and flow", aidedFamilies > 0 && worstBooks < 1e-9);
         assertTrue("the households who held a voucher were handed more of what they need than their twins without",
                 needWith > 0 && needWithout > 0 && gotWith / needWith > gotWithout / needWithout);
         out.printf("   the Food tab's reads: the dial at rest off the month by at most %.2e; the rows' baskets off the sale by %.2e;"

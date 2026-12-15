@@ -1284,13 +1284,14 @@ public class HouseholdBalance {
 
     /**
      * Months of cover for one adult stage's cell of a shape at a tier (cell(shape, tier, stage)), the matrix's band
-     * row: that stage's savings over the same statement's shortfall, cellStatement()'s (the stage changes how many
-     * there are and what they have put by, not the month's money). NaN where the stage forms no such shape or nobody lives in it.
+     * row uses that stage's own savings and paid food help. NaN where the stage forms no such shape or nobody lives in it.
      */
     public double monthsOfCover(FamilyModel families, HouseholdAccounts accounts, FamilyStructure shape, PayTier tier, AdultStage stage) {
         Household c = cell(shape, tier, stage);
         if (c == null) return Double.NaN;
-        return cover(java.util.List.of(c), accounts.cellStatement(families, shape, tier).left());
+        HouseholdAccounts.Statement s = shape.isRetired() ? accounts.cellStatement(families, shape, tier)
+                : accounts.statementFor(families, shape, tier, stage);
+        return cover(java.util.List.of(c), s.left());
     }
 
     /** Months of cover of these cells at this left over: their savings a household over the shortfall; NaN with no household, infinite where never short. */

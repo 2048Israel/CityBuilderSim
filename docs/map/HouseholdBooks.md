@@ -74,5 +74,5 @@
 | 144 | 1 | `public static boolean groceriesShort(Household c)` | Fewer baskets got at the last sale than were needed (groceriesGot() under groceriesNeed()). |
 | 147 | 5 | `public static double householdsShare(HouseholdBalance bal, Household cell)` | A cell's households over every cell's; NaN in a city with none. |
 | 154 | 5 | `public static double peopleShare(HouseholdBalance bal, Household cell)` | A cell's people over every cell's; NaN in a city with none. |
-| 164 | 3 | `public static double tierTakeHome(HouseholdAccounts hh, int row)` | A pay tier's take-home: the row's take-home before the food vouchers (getRowDisposable()) and the vouchers (getRowFoodAssistance()), which the accounts keep apart; the flow's take-home band is the same sum. |
+| 164 | 3 | `public static double tierTakeHome(HouseholdAccounts hh, int row)` | A pay tier's take-home: the row's take-home before the food vouchers (getRowDisposable()) and the vouchers (rowFoodHelp()), which the accounts keep apart; the flow's take-home band is the same sum. |
 

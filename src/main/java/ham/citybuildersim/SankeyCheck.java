@@ -523,7 +523,7 @@ public class SankeyCheck {
      * <p>A tier's left over is NOT getRowSaving(): that is getRowDisposable() plus the food vouchers less getRowSpending(), and
      * getRowSpending() is the rent, the basket, healthcare, tuition, interest and the account fees: it leaves out the fuel to work, the
      * fares, the homes' fuel and the bays, which the flow's fees node (and statementFor()'s fees) carries. So the flow foots to
-     * getRowSaving() less those four rows, which is HouseholdAccounts.getRowLeftOver() (UX20), the matrix's "every household" row; this
+     * the same sum using the latest sale’s food help, less those other charges, which is HouseholdAccounts.getRowLeftOver() (UX20), the matrix's "every household" row; this
      * says so rather than loosening the cent, and holds the getter to the same arithmetic.
      */
     static void households(Game g, Tally t) {
@@ -563,7 +563,7 @@ public class SankeyCheck {
             String m = "month " + g.getMonth() + " tier " + hh.getRowLabel(row);
             Sankey f = HouseholdFlow.ofTier(hh, row);
             common(f, m + " tier", t);
-            double want = hh.getRowDisposable(row) + hh.getRowFoodAssistance(row) - hh.getRowSpending(row)
+            double want = hh.getRowDisposable(row) + g.getHouseholdBalance().foodAssistanceByRow()[row] - hh.getRowSpending(row)
                     - hh.getRowFuel(row) - hh.getRowFares(row) - hh.getRowHomeFuel(row) - hh.getRowParking(row)
                     - hh.getRowPower(row);   // PW8 2026-12-08: the homes' power is a charge on the row's statement
             if (Math.abs(HouseholdFlow.left(f) - want) > CENT) t.note(t.tierLeft, m + ": flow " + HouseholdFlow.left(f) + " vs rows " + want);
