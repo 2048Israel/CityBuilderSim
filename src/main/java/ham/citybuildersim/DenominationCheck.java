@@ -648,16 +648,17 @@ public class DenominationCheck {
         double cashBefore = saved.getCash();
         double rentBefore = rent(saved);
         double unitBefore = saved.getDenomination().getUnit();
-        quietly(() -> saved.saveGame(1));
+        quietly(() -> saved.saveGame(10));
 
         Game back = new Game(files);
-        quietly(() -> back.loadGameSave(1));
+        quietly(() -> back.loadGameSave(10));
 
         close("the unit came back", back.getDenomination().getUnit(), unitBefore, 1e-9);
         close("...and the money with it", back.getCash(), cashBefore, 1e-6);
         close("...and the rent it was charging", rent(back), rentBefore, 1e-9);
         close("...and a House still costs what it cost",
                 cost(back, "House"), cost(saved, "House"), 1e-9);
+        ReformPayments.priceBasket(saved, back);
 
         /* ============ 6. AND THE TRAMS (B6, 0.7.47) ============
 

@@ -171,6 +171,76 @@ final class ReformPayments {
         money("construction takes the full scaled payment", payer.cash, 0, unit);
     }
 
+    /** Keep the existing save fixture's real observations and control the following price changes. */
+    static void priceBasket(Game city, Game comparison) {
+        DenominationCheck.out.println("\n--- paid prices at the maximum currency unit ---");
+        PriceIndex plain = comparison.getPriceIndex();
+        double comparisonUnit = comparison.getDenomination().getUnit();
+        double maxUnit = Denomination.MAX_UNIT, factor = comparisonUnit / maxUnit;
+        int groceries = PriceIndex.GROCERIES, rent = PriceIndex.RENT, tuition = PriceIndex.TUITION;
+        double[] prices = new double[PriceIndex.COMPONENTS], fees = new double[PriceIndex.FEE_LINES];
+        prices[groceries] = plain.getComponentPrice(groceries);
+        prices[rent] = plain.getComponentPrice(rent);
+        fees[tuition] = comparison.indexFees()[tuition];
+        assertTrue("the loaded city's basket is based on paid food and rent",
+                plain.isBased() && plain.getWeight(groceries) > 0 && plain.getWeight(rent) > 0);
+        for (double price : new double[] {prices[groceries], prices[rent], fees[tuition]}) {
+            assertTrue("each actual price falls below the old floor at the maximum unit",
+                    price > PriceIndex.MIN_BASE && 2 * price * factor < PriceIndex.MIN_BASE);
+        }
+
+        double largestReform = Denomination.FACTORS[Denomination.FACTORS.length - 1];
+        double remaining = maxUnit / city.getDenomination().getUnit();
+        while (remaining > 1) {
+            double next = Math.min(largestReform, remaining);
+            boolean reformed = force(city, next);
+            assertTrue("the basket's city can reform by " + next, reformed);
+            if (!reformed) return;
+            remaining /= next;
+        }
+        close("the basket's city reaches the maximum unit", city.getDenomination().getUnit(), maxUnit, 0);
+        PriceIndex live = city.getPriceIndex();
+
+        // Fill the trailing year from these prices, with one unit of each purchase in the basket.
+        double[] smallPrices = scaled(prices, factor), smallFees = scaled(fees, factor);
+        int rebase = plain.getLinkedMonth() + PriceIndex.REBASE_MONTHS;
+        for (int month = rebase - PriceIndex.WEIGHT_MONTHS + 1; month <= rebase; month++) {
+            plain.takeMonth(prices, prices, fees, fees, month);
+            live.takeMonth(smallPrices, smallPrices, smallFees, smallFees, month);
+        }
+        assertTrue("the rebased basket keeps its three purchased lines",
+                live.getLinkedMonth() == rebase && live.getWeight(groceries) > 0
+                        && live.getWeight(rent) > 0 && live.getWeight(PriceIndex.SERVICES) > 0);
+        close("the rebased index has the same level in both units", live.getIndex(), plain.getIndex(), 1e-12);
+        money("the rebased rent uses the observed price", live.getBase(rent), smallPrices[rent], maxUnit);
+        money("the rebased grocery price uses the observed price", live.getBase(groceries), smallPrices[groceries], maxUnit);
+        money("the rebased tuition uses the observed fee", live.getFeeBase(tuition), smallFees[tuition], maxUnit);
+
+        quietly(() -> city.saveGame(10));
+        boolean saved = city.getLastSaveResult().ok;
+        assertTrue("the maximum-unit basket can be saved", saved);
+        if (!saved) return;
+        quietly(() -> city.loadGameSave(10));
+        assertTrue("the maximum-unit basket can be loaded", city.getLoadFailure() == null);
+        if (city.getLoadFailure() != null) return;
+        close("the basket's unit survives the load", city.getDenomination().getUnit(), maxUnit, 0);
+
+        // A real price shock in the new money, still below the old observation floor.
+        PriceIndex reloaded = city.getPriceIndex();
+        reloaded.takeMonth(scaled(smallPrices, 2), smallPrices, scaled(smallFees, 2), smallFees, rebase + 1);
+        money("the reloaded basket records the higher shelf price",
+                reloaded.getComponentPrice(groceries), 2 * smallPrices[groceries], maxUnit);
+        money("the reloaded basket records the higher fee", reloaded.getFeePrice(tuition), 2 * smallFees[tuition], maxUnit);
+        close("doubling every price doubles the reloaded index", reloaded.getIndex(), 2 * plain.getIndex(), 1e-12);
+        close("the fee's index doubles with the fee", reloaded.getComponentPrice(PriceIndex.SERVICES), 2, 1e-12);
+    }
+
+    private static double[] scaled(double[] values, double scale) {
+        double[] priced = values.clone();
+        for (int k = 0; k < priced.length; k++) priced[k] *= scale;
+        return priced;
+    }
+
     /** Compare actual and expected local money at the equivalent precision in founding money. */
     private static void money(String label, double actual, double expected, double unit) {
         close(label, actual * unit, expected * unit, 1e-9);

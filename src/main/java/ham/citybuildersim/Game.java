@@ -23667,6 +23667,12 @@ public class Game {
              * Clearing two of them by hand was the wrong shape anyway: it is a
              * list, and a list falls behind.
              */
+            // The restored prices and home positions read tolerances in the saved unit.
+            denomination.restore(loaded.getDenomination());
+            double unit = denomination.getUnit();
+            priceIndex.seedMoneyTolerance(unit);
+            householdBalance.seedMoneyTolerance(unit);
+
             // Load simple fields
             this.cash = loaded.getCash();
             this.month = loaded.getMonth();
@@ -23989,8 +23995,6 @@ public class Game {
              * unit is what closes that gap - and it is idempotent, so a save
              * loaded twice lands in the same place.
              */
-            denomination.restore(loaded.getDenomination());
-            double unit = denomination.getUnit();
             if (unit != 1) seedMoneyConstants(unit);
             // Arithmetic tolerances track only the currency unit, including when this city is reused.
             bank.seedMoneyTolerance(unit);
@@ -23998,6 +24002,8 @@ public class Game {
             exchange.seedMoneyTolerance(unit);
             bondMarket.seedMoneyTolerance(unit);
             fund.getLedger().seedMoneyTolerance(unit);
+            buildingManager.seedMoneyTolerance(unit);
+            education.seedMoneyTolerance(unit);
             // ...and the ones that price something, at the level the saved
             // month struck them at as well as the unit (0.7.42) - every month
             // does the same at its top - and what the anchor hands on.

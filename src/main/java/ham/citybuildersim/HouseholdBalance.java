@@ -6848,7 +6848,7 @@ public class HouseholdBalance {
     /** True when this row is buying less food than it wants. */
     public boolean isGoingShort(int row) {
         double want = sumRow(row, Household::totalWant);
-        return want > 0 && sumRow(row, Household::totalPlanned) < want - 1e-9;
+        return want > 0 && sumRow(row, Household::totalPlanned) < want - moneyDust;
     }
 
     /** City totals, for the headline lines on the screen. */
@@ -7483,6 +7483,7 @@ public class HouseholdBalance {
         for (int r = 0; r < tableBenefits.length; r++) tableBenefits[r] *= scale;
         accountFee *= scale;
         minMove *= scale;
+        moneyDust *= scale;
         lastWrittenOff *= scale;
         lastSeized *= scale;
         lastTakenAway *= scale;
@@ -7601,6 +7602,14 @@ public class HouseholdBalance {
     private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> homesSpare = new java.util.LinkedHashMap<>();
     /** ...and the homes the month's stage movers carried into a cell, by its key and the kind, a count (HO2: takeStageMoves()). */
     private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Double>> stageMoved = new java.util.LinkedHashMap<>();
+
+    /** Founding-money slack for spending and amounts recovered from a save. */
+    private static final double MONEY_DUST = 1e-9;
+    private double moneyDust = MONEY_DUST;
+
+    void seedMoneyTolerance(double unit) {
+        moneyDust = MONEY_DUST / unit;
+    }
 
     /** How far, relative to the figure, a total taken apart into households and put back may differ before addHomes() or a restore calls it more than there is. */
     private static final double HOME_DUST = 1e-9;
@@ -8042,7 +8051,9 @@ public class HouseholdBalance {
         }
     }
 
-    private static boolean close(double held, double struck) { return Math.abs(held - struck) <= HOME_DUST * Math.max(Math.abs(struck), HOME_DUST); }
+    private boolean close(double held, double struck) {
+        return Math.abs(held - struck) <= HOME_DUST * Math.max(Math.abs(struck), moneyDust);
+    }
 
     /* ----- the owners' bills (HO1) -----
        Each month's settlement bills every position of the cell as it opens: the mortgages' own level payments (the sum of its loans' on their

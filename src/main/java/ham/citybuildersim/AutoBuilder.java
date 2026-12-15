@@ -750,7 +750,12 @@ public final class AutoBuilder {
     static DebtQuote bondFor(Game game, double gap, Auction.Cap cap) {
         DebtQuote q = bondQuote(game, gap, cap);
         if (q == null || q.isEmpty()) return null;
-        return q.cashReceived() + 1e-6 * Math.max(1, gap) < gap ? null : q;
+        return q.cashReceived() + fundingTolerance(game, gap) < gap ? null : q;
+    }
+
+    /** The rounding slack on an order or funding gap, with a floor of one founding unit of model money. */
+    private static double fundingTolerance(Game game, double amount) {
+        return 1e-6 * Math.max(game.getDenomination().money(1), amount);
     }
 
     /** The bond for `gap` as the auction would sell it, short or not: null where there is no gap or the paper cannot be issued. */
@@ -853,7 +858,7 @@ public final class AutoBuilder {
 
     private boolean canPay(Game game, double total, OpenAsk own) {
         // An ask's order its proceeds cover is paid from them (OA1), whatever the month's bills drew: nothing more is borrowed for it.
-        if (own != null && funded(game, own) >= total - 1e-6 * Math.max(1, total)) return payable(game, total);
+        if (own != null && funded(game, own) >= total - fundingTolerance(game, total)) return payable(game, total);
         double gap = total - spendableFor(game, own);
         if (!within(game)) return cashAnyway && !(gap > 0);
         if (!(gap > 0)) return true;
@@ -861,7 +866,7 @@ public final class AutoBuilder {
         double allowed = own == null ? gap : stillToRaise(game, own, total);
         if (!(allowed > 0)) return false;
         DebtQuote q = bondFor(game, allowed, cap);
-        return q != null && q.cashReceived() + 1e-6 * Math.max(1, total) >= gap
+        return q != null && q.cashReceived() + fundingTolerance(game, total) >= gap
                 && ratioAfter(game, q) <= debtLimit;
     }
 
@@ -2339,7 +2344,7 @@ public final class AutoBuilder {
         double overdraft = Math.max(0, -game.getCash());
         double raised = 0;
         // An ask's order is covered by what it raised: a rounding hair is not a gap to borrow for.
-        if (gap > 0 && !(from != null && gap <= 1e-6 * Math.max(1, cost))) {
+        if (gap > 0 && !(from != null && gap <= fundingTolerance(game, cost))) {
             // The bond as the pass will book it: one that would come up short
             // (CD2) is not sold, since the order it was for could not be paid.
             DebtQuote bond = bondFor(game, gap, cap);
@@ -3311,11 +3316,11 @@ public final class AutoBuilder {
     }
 
     /** Where an ask stands, for the inbox and the card: its bond, what is raised and what is to raise. */
-    private String askWords(MoneyText.Writer w, OpenAsk a, DebtQuote q, double held) {
+    private String askWords(Game game, MoneyText.Writer w, OpenAsk a, DebtQuote q, double held) {
         String cap_ = q != null && q.auction() != null
                 ? String.format(" at its cap of %.2f%% (%s)", q.auction().ceiling() * 100, CapSetting.words(cap))
                 : " at its cap (" + CapSetting.words(cap) + ")";
-        if (a.raised >= a.cost - 1e-6 * Math.max(1, a.cost)) {
+        if (a.raised >= a.cost - fundingTolerance(game, a.cost)) {
             // Raised in full, and the treasury cannot pay it today (OA1): nothing more is sold, and its end is set.
             return String.format("%s: the %d-year bond for %d %s raised %s of the %s the order costs, but the treasury holds only"
                             + " %s for it now - the month's bills have drawn the rest, and the central bank advances no more:"
@@ -3349,7 +3354,7 @@ public final class AutoBuilder {
         ask.toRaise = stillToRaise(game, ask);
         noteSale(game, sold.quote(), sold.raised(), ask.toRaise);
         MoneyText.Writer w = new MoneyText.Writer();
-        String words = askWords(w, ask, sold.quote(), held(game, ask));
+        String words = askWords(game, w, ask, sold.quote(), held(game, ask));
         MoneyText line = w.keep(words);
         GameLog.note("Automatic building: " + line.render(game.getCurrency()));
         asked.add(w.keep("Automatic building opened an ask. " + words));
@@ -3482,13 +3487,13 @@ public final class AutoBuilder {
         }
         // Raised in full, and the treasury cannot pay it today: the month's bills spent the proceeds and the central bank advances
         // no more. It sells nothing more and waits, and its end is set: open PROCEEDS_WAIT_MONTHS, it is withdrawn (OA1, REV-OA1).
-        if (funded(game, a) >= a.cost - 1e-6 * Math.max(1, a.cost) && a.monthsOpen(game.getMonth()) >= PROCEEDS_WAIT_MONTHS) {
+        if (funded(game, a) >= a.cost - fundingTolerance(game, a.cost) && a.monthsOpen(game.getMonth()) >= PROCEEDS_WAIT_MONTHS) {
             withdrawAsk(a, "its bond raised the order's cost, but the month's bills have spent the proceeds and the central bank"
                     + " advances no more, so the treasury cannot pay the order", null);
             return;
         }
         a.toRaise = stillToRaise(game, a);
-        MoneyText line = w.keep(askWords(w, a, q, held(game, a)));
+        MoneyText line = w.keep(askWords(game, w, a, q, held(game, a)));
         GameLog.note("Automatic building: " + line.render(game.getCurrency()));
         hold(m, c, Cut.DEBT, c.count(), line, null);
     }
@@ -3510,7 +3515,7 @@ public final class AutoBuilder {
      * money that was not raised.
      */
     private boolean covered(Game game, OpenAsk a) {
-        return funded(game, a) >= a.cost - 1e-6 * Math.max(1, a.cost) && payable(game, a.cost);
+        return funded(game, a) >= a.cost - fundingTolerance(game, a.cost) && payable(game, a.cost);
     }
 
     /**
@@ -3530,7 +3535,7 @@ public final class AutoBuilder {
      * under by what they drew, an overdraft (Game.allowProceeds()).
      */
     private static boolean payable(Game game, double total) {
-        return total <= game.discretionaryRoom() + 1e-6 * Math.max(1, total);
+        return total <= game.discretionaryRoom() + fundingTolerance(game, total);
     }
 
     /**
