@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 The same Ravenna quick start at 1280 × 720 on main da2501283 and WRD1-A1.
 Counts cover visible words in each panel, including controls and units.
 January 1900 unless marked. The notes give the method and pictures.
