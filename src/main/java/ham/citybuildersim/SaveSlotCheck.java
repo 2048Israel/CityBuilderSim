@@ -701,6 +701,61 @@ public class SaveSlotCheck {
                     sync != null && !sync.ok && sync.unchanged && alias.equals(sync.file)
                             && sync.historyError == null && before.equals(ReplayCheck.hashes(files.getDirectory())));
 
+            // A real read discovers the unrelated unavailable graphs before the next snapshot owns its inbox.
+            // Keep that expected availability transition separate from the subsequent strict paired reopen.
+            SavedTimeline.Loaded parentBeforeReload = city.liveSaveForChecks().writeSession().loaded;
+            byte[] mapBeforeReload = city.getCityMap().writeSidecar(city.getMonth());
+            JsonObject payloadBeforeReload = gson.toJsonTree(city.prepareSaveForChecks(0, "same physical autosave reload").data()).getAsJsonObject();
+            JsonElement historyBeforeReload = gson.toJsonTree(city.getHistorySave());
+            JsonArray noticesBeforeReload = payloadBeforeReload.getAsJsonArray("notices").deepCopy();
+            Notice.SaveContext pairContext = Notice.SaveContext.of(files.saveFile(0), independent.getCityId());
+            int optionalCount = 0;
+            for (JsonElement item : noticesBeforeReload)
+                if (java.util.Set.of("saved-backup-unavailable", "saved-optional-graphs-unavailable", "saved-map-unavailable")
+                        .contains(item.getAsJsonObject().get("key").getAsString())) optionalCount++;
+            assertTrue("fixture: availability upserts have room without culling any unrelated saved notice", optionalCount < 16);
+            JsonArray expectedNotices = noticesBeforeReload.deepCopy();
+            expectedAvailabilityUpsert(expectedNotices, new Notice("saved-history-unavailable", "History is not available",
+                    List.of("Some saved graphs are not available."), city.getMonth(), pairContext));
+            expectedAvailabilityUpsert(expectedNotices, new Notice("saved-backup-unavailable", "Backup is not available",
+                    List.of("The backup could not be read and was left unchanged."), city.getMonth(), pairContext));
+            quietly(() -> city.loadGameSave(0));
+            byte[] mapAfterReload = city.getCityMap().writeSidecar(city.getMonth());
+            DataSave reloaded = city.prepareSaveForChecks(0, "same physical autosave reload").data();
+            JsonObject payloadAfterReload = gson.toJsonTree(reloaded).getAsJsonObject();
+            JsonArray actualNotices = payloadAfterReload.getAsJsonArray("notices");
+            if (!expectedNotices.equals(actualNotices)) noticeJsonDifferences(expectedNotices, actualNotices);
+            assertTrue("the real autosave reload adds only the two exact availability upserts and preserves every unrelated notice",
+                    expectedNotices.equals(actualNotices));
+            JsonObject expectedReload = payloadBeforeReload.deepCopy();
+            expectedReload.add("notices", expectedNotices);
+            // Check Jobs reserve their own token and timestamp; the physical accepted context/hash stays exact below.
+            payloadAfterReload.add("savedAt", expectedReload.get("savedAt"));
+            payloadAfterReload.add("savePairToken", expectedReload.get("savePairToken"));
+            SavedTimeline.Loaded parentAfterReload = reloaded.writeSession().loaded;
+            boolean physicalReload = city.getLoadFailure() == null && parentBeforeReload != null
+                    && parentBeforeReload.equals(parentAfterReload)
+                    && parentAfterReload.cityHash().equals(GameFiles.fileHash(files.saveFile(0)))
+                    && parentAfterReload.city().equals(SavedTimeline.context(city.liveSaveForChecks()));
+            if (!expectedReload.equals(payloadAfterReload)) {
+                var changed = new java.util.TreeSet<String>(expectedReload.keySet());
+                changed.addAll(payloadAfterReload.keySet());
+                changed.removeIf(key -> java.util.Objects.equals(expectedReload.get(key), payloadAfterReload.get(key)));
+                System.out.println("     physical reload differing city fields: " + changed);
+            }
+            assertTrue("the dangling numbered alias permits a real autosave reload with every figure, full history, map and exact loaded parent intact",
+                    physicalReload && expectedReload.equals(payloadAfterReload)
+                            && historyBeforeReload.equals(gson.toJsonTree(city.getHistorySave()))
+                            && Arrays.equals(seedMap, mapBeforeReload) && Arrays.equals(mapBeforeReload, mapAfterReload));
+            assertTrue("the read-only reload keeps every source byte, archive, alias, callback and writer count unchanged",
+                    before.equals(ReplayCheck.hashes(files.getDirectory()))
+                            && sourceBytes.equals(ReplayCheck.hashes(source.getGameFiles().getDirectory()))
+                            && originals.equals(SaveFileCheck.immutableSaveArchives(files))
+                            && callbacks.get() == 1 && SaveWriter.shared().writes() == writes && pendingPlayerSaves(city) == 0
+                            && Files.exists(alias, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                            && Arrays.equals(marker, Files.readAllBytes(held.resolve("sentinel.txt"))));
+            SaveFileCheck.rememberBranchSource(city, 0);
+
             int beforeValid = SaveWriter.shared().writes();
             quietly(() -> city.autosave("valid target after failure"));
             city.awaitSaves();
@@ -727,6 +782,28 @@ public class SaveSlotCheck {
             SaveWriter.shared().awaitIdle();
             Files.deleteIfExists(alias); // Delete the alias itself before walking the private scratch folder.
             cleanUp(files.getDirectory().getParent());
+        }
+    }
+
+    /** Exact expected refresh/append; every unrelated JSON member and notice remains in its original order. */
+    private static void expectedAvailabilityUpsert(JsonArray notices, Notice incoming) {
+        JsonObject expected = new com.google.gson.Gson().toJsonTree(incoming).getAsJsonObject();
+        for (int i = notices.size() - 1; i >= 0; i--) {
+            JsonObject prior = notices.get(i).getAsJsonObject();
+            if (prior.get("key").equals(expected.get("key")) && prior.get("resolved").getAsInt() <= 0
+                    && java.util.Objects.equals(prior.get("saveContext"), expected.get("saveContext"))) {
+                prior.add("title", expected.get("title")); prior.add("body", expected.get("body"));
+                return;
+            }
+        }
+        notices.add(expected);
+    }
+
+    private static void noticeJsonDifferences(JsonArray expected, JsonArray actual) {
+        for (int i = 0; i < Math.max(expected.size(), actual.size()); i++) {
+            JsonElement wanted = i < expected.size() ? expected.get(i) : JsonNull.INSTANCE;
+            JsonElement found = i < actual.size() ? actual.get(i) : JsonNull.INSTANCE;
+            if (!wanted.equals(found)) System.out.println("     availability notice[" + i + "]: expected=" + wanted + ", actual=" + found);
         }
     }
 
