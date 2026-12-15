@@ -9,6 +9,7 @@ import java.util.List;
 
 import javafx.scene.Node;
 import javafx.scene.control.Labeled;
+import javafx.scene.control.Slider;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
@@ -833,7 +834,9 @@ public final class PolicyBench {
 
     /** A payer as drawn, including the reading on the inline dial and any struck-through rate. */
     public record RowView(String name, String base, String figure, String rate, String previous, boolean open,
-                          boolean refund, boolean dial, boolean tick, boolean reset) { }
+                          String credit, boolean dial, boolean tick, boolean reset) {
+        public boolean refund() { return !credit.isEmpty(); }
+    }
 
     /** A payer's allocated text room against its longest unbroken word, measured in its actual font. */
     public record PayerNameRoom(String name, double room, double wordWidth) { }
@@ -1071,7 +1074,7 @@ public final class PolicyBench {
             List<RowView> out = new ArrayList<>();
             walkPage(n -> {
                 if (!(n instanceof HBox row) || !row.getProperties().containsKey("policy.payer") || !PagePictures.shown(row)) return;
-                String[] text = {"", "", "", "", ""};
+                String[] text = {"", "", "", "", "", ""};
                 boolean[] parts = new boolean[3];
                 FrameBench.walk(row, child -> {
                     if (child instanceof javafx.scene.control.Slider s && s.getProperties().get("kept.reading") instanceof Labeled reading) {
@@ -1090,13 +1093,60 @@ public final class PolicyBench {
                     if (label.getProperties().containsKey("policy.payer.name")) text[0] = label.getText();
                     if (label.getProperties().containsKey("policy.payer.amount")) text[2] = label.getText();
                     if (label.getText() != null && label.getText().contains("points")) text[1] = label.getText();
+                    if (label.getText() != null && label.getText().contains(" credit · ")) text[5] = label.getText();
                     if ("Reset".equals(label.getText())) parts[2] = true;
                 });
                 out.add(new RowView(text[0], text[1], text[2], text[3], text[4],
                         Boolean.TRUE.equals(row.getProperties().get("policy.payer.open")),
-                        Boolean.TRUE.equals(row.getProperties().get("policy.payer.refund")), parts[0], parts[1], parts[2]));
+                        text[5], parts[0], parts[1], parts[2]));
             });
             return out;
+        });
+    }
+
+    /** The figures in the drawn before/after line, separate from the header's rates and the tray. */
+    public List<String> effectFigures(String label) throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            walkPage(n -> {
+                if (n instanceof Labeled l && label.equals(l.getText()) && PagePictures.shown(l)
+                        && l.getParent() instanceof HBox left && left.getParent() instanceof HBox line
+                        && line.getChildren().size() == 2 && line.getChildren().get(1) instanceof HBox figures) {
+                    for (Node child : figures.getChildren()) if (child instanceof Labeled figure) out.add(figure.getText());
+                }
+            });
+            return out;
+        });
+    }
+
+    /** The actual payer control, looked up again after its ledger group changes. */
+    private Slider payerDial(String key) {
+        Slider[] dial = {null};
+        walkPage(row -> {
+            if (key.equals(row.getProperties().get("policy.payer")) && PagePictures.shown(row)) {
+                FrameBench.walk(row, n -> { if (n instanceof Slider s) dial[0] = s; });
+            }
+        });
+        return dial[0];
+    }
+
+    public Slider payerDial(String key, boolean hold) throws Exception {
+        return FollowBench.fx(() -> {
+            Slider s = payerDial(key);
+            if (hold && s != null) {
+                s.setValueChanging(true);
+                s.setValue(s.getValue() + s.getBlockIncrement());
+            }
+            return s;
+        });
+    }
+
+    public boolean stillHeld(String key, Slider original, double thumb) throws Exception {
+        return FollowBench.fx(() -> {
+            boolean same = original != null && original == payerDial(key) && Kept.held(original)
+                    && Math.abs(original.getValue() - thumb) < 1e-9;
+            if (original != null) original.setValueChanging(false);
+            return same;
         });
     }
 
