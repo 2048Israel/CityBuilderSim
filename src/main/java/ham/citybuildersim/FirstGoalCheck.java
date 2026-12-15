@@ -142,8 +142,8 @@ public class FirstGoalCheck {
         check("a founded city of no one names the smallest region, " + ladder.get(0).name() + ", the bar empty",
                 founded.next() != null && founded.next().place() == ladder.get(0).place() && founded.passed() == 0 && founded.share() == 0,
                 String.valueOf(founded.next()));
-        check("...and the tour's line says it", ("Your first goal, under Needs: pass " + ladder.get(0).name() + " at "
-                + FirstGoal.count(ladder.get(0).people()) + " people, the next city region up the Rankings.").equals(FirstGoal.tourLine(founded)),
+        check("...and the tour's line says it (TOUR2's words)", ("First town to beat: " + ladder.get(0).name() + ", with "
+                + FirstGoal.count(ladder.get(0).people()) + " people.").equals(FirstGoal.tourLine(founded)),
                 FirstGoal.tourLine(founded));
     }
 

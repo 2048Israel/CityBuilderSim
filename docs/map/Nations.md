@@ -1,6 +1,6 @@
 # Nations.java - 846 lines · 48 methods · 52 constants · model
 
-`ham/citybuildersim/Nations.java` - generated 2026-12-14 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Nations.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
 > The nations beyond the city, each on the world's path: its year - output,
 > people, prices and its money's rate to the US dollar - from the path

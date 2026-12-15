@@ -402,9 +402,12 @@ final class Reenactor {
     /* ----------------------------------- the keys ----------------------------------- */
 
     private Verdict key(InputLog.Event e, String loggedScreen) {
-        Verdict v = judge(e, loggedScreen, false);
-        if (v != Verdict.KEEP) return v;
         KeyCode code = KEYS.get(e.code());
+        // A key whose press was fired is let go, whatever the rules say of its release, as a press is (TOUR2: an Esc that folded a
+        // page comes up on the map, where the rules drop an Esc, and the window's input fence took the next Esc for it held down).
+        boolean letGo = e.kind() == InputLog.Kind.KEY_UP && code != null && keysDown.containsKey(code);
+        Verdict v = letGo ? Verdict.KEEP : judge(e, loggedScreen, false);
+        if (v != Verdict.KEEP) return v;
         if (code == null) return Verdict.KEEP;      // a key this toolkit has no name for
         Scene scene = ui.replayScene();
         int m = e.mods();

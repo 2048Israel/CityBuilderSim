@@ -68,6 +68,9 @@ public final class LaunchNoteBench {
     /** The mockups' gap, from which a short window closes it (UserInterface.MENU_GAP). */
     public static double menuGapWide() { return UserInterface.MENU_GAP; }
 
+    /** The least a short window closes it to (UserInterface.MENU_GAP_LEAST). */
+    public static double menuGapLeast() { return UserInterface.MENU_GAP_LEAST; }
+
     /** Whether the entire version label is in the margin to the left of the menu column. */
     public boolean versionBesideMenu() throws Exception {
         return read(() -> {
@@ -128,6 +131,17 @@ public final class LaunchNoteBench {
         List<String> handed = new java.util.concurrent.CopyOnWriteArrayList<>();
         DemoEndScreen.browser = (ui, address) -> handed.add(address);
         return handed;
+    }
+
+    /**
+     * The tutorial begun as the menu's Tutorial begins it, walked by Next to its last card and its button pressed (Run the city, past the
+     * founding): the screen on show after (DemoCapCheck 6, REV-TOUR2 9).
+     */
+    public String tourToItsEnd() throws Exception {
+        act(() -> ui.tour.start());
+        while (read(() -> ui.tour.up() && ui.tour.index() + 1 < ui.tour.count())) act(() -> ui.tour.next());
+        act(() -> ui.tour.press());
+        return screen();
     }
 
     /** The game's own city opened in the window as it stands, as a load opens it (FrameBench's way in). */

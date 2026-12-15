@@ -122,6 +122,7 @@ final class AlertRow {
         row.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         row.setVisible(false);
         row.setManaged(false);
+        row.setId(ham.citybuildersim.FirstHour.ALERTS_CONTROL);     // the row the tour's warnings card points at, where it has a warning (TOUR2)
         tip.setPrefWidth(CARD_WIDTH);
         tip.setMinWidth(CARD_WIDTH);
         tip.setMaxSize(CARD_WIDTH, Region.USE_PREF_SIZE);
