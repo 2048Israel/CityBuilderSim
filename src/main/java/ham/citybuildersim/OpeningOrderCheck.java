@@ -689,6 +689,7 @@ public final class OpeningOrderCheck {
         scanAt("low wages", city, shop, oneSaving, pairSaving, .005, false, false);
         scanAt("high wages", city, shop, oneSaving, pairSaving, .020, true, true);
         Scan crossing = scanAt("crossing", city, shop, oneSaving, pairSaving, BUYING_WAGE, false, true);
+        scannerInvoices(city, shop);
         double refitBefore = city.quoteFitting(shop.getEquipment(SCANNER));
         HistoricalRecipeCheck.priceForBothReaders(city, Good.MACHINERY, 50);
         Scan stressed = scanAt("dear loose machinery", city, shop, oneSaving, pairSaving, BUYING_WAGE, false, true);
@@ -726,6 +727,29 @@ public final class OpeningOrderCheck {
         Game single = scannerTown("scanner-single");
         wages(single, 2 * BUYING_WAGE, BUYING_WAGE);
         buyScannerLot(single, single.getBuildingManager().getTemplateByName("Small Grocery Store"), 1, 1);
+    }
+
+    private static void scannerInvoices(Game city, BuildingsTemplate shop) {
+        NewUnit.heldWhile(city, () -> {
+            for (long n : new long[] {1, 2, 3}) {
+                Map<Fitout, Game.BuildQuote> priced = new HashMap<>();
+                int[] calls = {0};
+                Game.BuildQuote chosen = EquipmentFit.openingQuote(city, shop, n, true, fit -> {
+                    calls[0]++;
+                    Game.BuildQuote quote = city.quoteBuildWithFitout(fit, n);
+                    priced.put(fit, quote);
+                    return quote;
+                }, FleetPlan.ProjectedCity.EMPTY);
+                Game.BuildQuote held = city.quoteBuild(shop, n);
+                Game.BuildQuote fresh = city.quoteBuildWithFitout(chosen.fitout(), n);
+                check("the " + n + "-store order uses one full invoice per alternative and keeps all terms",
+                        calls[0] == 2 && priced.size() == 2 && chosen == priced.get(chosen.fitout())
+                                && chosen.sameTerms(held) && chosen.sameTerms(fresh)
+                                && chosen.fitout().comesWith(SCANNER) == (n > 1),
+                        calls[0] + " full quotes, " + chosen.total + ", scanner=" + chosen.fitout().comesWith(SCANNER));
+            }
+            return null;
+        });
     }
 
     private static Game scannerTown(String label) throws Exception {

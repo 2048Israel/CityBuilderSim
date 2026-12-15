@@ -83,11 +83,15 @@ public final class Fitout {
                      FleetPlan.ProjectedCity ahead) {
         if (t == null) return null;
         if (quantity <= 0) throw new IllegalArgumentException("opening quantity must be positive");
-        if (game == null || !game.foundedUnfitted() || t.getEquipment().isEmpty() || NewUnit.resolving() || LicenceFees.pricing())
-            return whole(t);
+        if (!choosesOpening(game, t)) return whole(t);
         Set<String> kept = invoice == null ? EquipmentFit.fittedForNew(game, t, quantity)
                 : EquipmentFit.fittedForNew(game, t, quantity, invoice, ahead);
         return fromFitted(t, kept);
+    }
+
+    static boolean choosesOpening(Game game, BuildingsTemplate t) {
+        return game != null && t != null && game.foundedUnfitted() && !t.getEquipment().isEmpty()
+                && !NewUnit.resolving() && !LicenceFees.pricing();
     }
 
     static Fitout fromFitted(BuildingsTemplate t, Set<String> fitted) {

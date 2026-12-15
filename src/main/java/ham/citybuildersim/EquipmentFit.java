@@ -309,6 +309,20 @@ public final class EquipmentFit {
         return NewUnit.standingWhile(() -> chosenForNew(game, t, quantity, 0, false, invoice, ahead));
     }
 
+    /** Keep the complete invoices for this one order's fit decision and reuse the selected alternative. */
+    static Game.BuildQuote openingQuote(Game game, BuildingsTemplate t, long quantity, boolean ordinary,
+                                        java.util.function.Function<Fitout, Game.BuildQuote> quote,
+                                        FleetPlan.ProjectedCity ahead) {
+        java.util.Map<Fitout, Game.BuildQuote> invoices = new java.util.HashMap<>();
+        java.util.function.Supplier<Set<String>> choose = () -> NewUnit.standingWhile(() ->
+                chooseNew(game, t, quantity, 0, false, fit -> invoices.computeIfAbsent(fit, quote).total, ahead));
+        Set<String> pieces = ordinary ? NewUnit.fittedPieces(game, t, quantity, choose) : choose.get();
+        // A held fit or an order with no known equipment may have no invoice from this decision.
+        Fitout selected = Fitout.fromFitted(t, pieces);
+        Game.BuildQuote compared = invoices.get(selected);
+        return compared == null ? quote.apply(selected) : compared;
+    }
+
     /** Equipment with no known alternative has the same opening fit at every order size. */
     static boolean choosesForOrder(Game game, BuildingsTemplate t) {
         if (t == null || game == null || !game.foundedUnfitted()) return false;
@@ -332,16 +346,22 @@ public final class EquipmentFit {
     private static Set<String> chosenForNew(Game game, BuildingsTemplate t, long quantity, long completing,
                                             boolean legacy, java.util.function.ToDoubleFunction<Fitout> invoice,
                                             FleetPlan.ProjectedCity ahead) {
+        java.util.Map<Fitout, Double> invoices = new java.util.HashMap<>();
+        return chooseNew(game, t, quantity, completing, legacy,
+                fit -> invoices.computeIfAbsent(fit, invoice::applyAsDouble), ahead);
+    }
+
+    private static Set<String> chooseNew(Game game, BuildingsTemplate t, long quantity, long completing,
+                                         boolean legacy, java.util.function.ToDoubleFunction<Fitout> invoice,
+                                         FleetPlan.ProjectedCity ahead) {
         Set<String> chosen = new LinkedHashSet<>();
         for (Equipment piece : t.getEquipment())
             if (!game.foundedUnfitted() || piece.knownAt(game.getMonth(), game.getResearch())) chosen.add(piece.getId());
         if (!game.foundedUnfitted()) return Set.copyOf(chosen);
-        java.util.Map<Fitout, Double> invoices = new java.util.HashMap<>();
-        java.util.function.ToDoubleFunction<Fitout> eachFit = fit -> invoices.computeIfAbsent(fit, invoice::applyAsDouble);
         while (!chosen.isEmpty()) {
             Equipment worst = null;
             double margin = Double.POSITIVE_INFINITY;
-            Opening proposed = new Opening(chosen, chosen, quantity, completing, legacy, eachFit, ahead);
+            Opening proposed = new Opening(chosen, chosen, quantity, completing, legacy, invoice, ahead);
             for (Equipment piece : t.getEquipment()) {
                 if (!chosen.contains(piece.getId())) continue;
                 Verdict value = priced(game, t, piece, quantity, proposed);

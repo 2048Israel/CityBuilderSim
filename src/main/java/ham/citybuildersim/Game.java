@@ -10400,7 +10400,7 @@ public class Game {
                 bridgeCost, deepWaterDepthM, deepWaterPoints, deepWaterCost, abroadPoints, abroadShare, abroadPricePerPoint};
         }
 
-        private boolean sameTerms(BuildQuote other) {
+        boolean sameTerms(BuildQuote other) {
             return plan.sameCommitment(other.plan) && java.util.Arrays.equals(terms(), other.terms())
                     && java.util.Arrays.equals(worksMix, other.worksMix)
                     && sameCrossing(crossing, other.crossing)
@@ -10608,6 +10608,10 @@ public class Game {
 
     private BuildQuote quoteBuild(BuildingsTemplate selected, long quantity, long yardHolds, GroundAhead ahead, int asked) {
         boolean ordinary = ahead == NO_GROUND_AHEAD && asked == Landmasses.CHOSEN;
+        if (quantity > 0 && Fitout.choosesOpening(this, selected)
+                && (!ordinary || yardHolds == buildingManager.getConstructionMaterials()))
+            return EquipmentFit.openingQuote(this, selected, quantity, ordinary,
+                    fit -> quoteBuild(fit, quantity, yardHolds, ahead, asked), ahead.projected());
         long opening = Math.max(1, quantity);
         Fitout fit = ordinary ? Fitout.of(this, selected, opening) : Fitout.of(this, selected, opening,
                 alternative -> quoteBuild(alternative, opening, yardHolds, ahead, asked).total, ahead.projected());
