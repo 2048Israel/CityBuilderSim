@@ -5,7 +5,8 @@
 The family really got the voucher. EI was correct. Its food help was missing from
 both ways of reading its month. The table, flow, statement and cover now count
 what the till paid for that family, once. The screen also has a Net worth view
-and a shorter first tab. The changes affect the display only.
+and a shorter first tab. The books now read the amounts settled for each
+household. The save keeps the breakdown. The month itself is unchanged.
 
 ## First, the sale on main
 
@@ -19,21 +20,23 @@ cell's **paid** amount. The old flow had no stage argument. The new one takes
 the same stage as the statement.
 
 **Months 38–49, 162 aided observations.** All 162 failed on main. None failed
-on `3a636e25b`. The last column of balances includes the additional
-receipts found in review, on `77bbb0aa0`. Amounts are dollars per household. The flow and statement
-gave the same left over in each build. The food band was absent on main and
-equals the paid column here.
+on `3a636e25b` against that first test. Two reviews showed why the first
+sum was insufficient. The intermediate columns isolate the voucher and
+then the other receipts (`77bbb0aa0`). The final column of balances uses
+the settlement itself (`ce8f1e914`). Figures are dollars per household.
+The flow and statement agreed within each build. The food band was
+absent on main and now equals the paid column.
 
-| Month | Household | Shopping estimate | Paid | Left on main | With voucher | With all receipts | Draw recorded | Baskets delivered / needed |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 38 | Large family, unskilled, established | 42.6053 | 23.7310 | +20.6912 | +44.4222 | +45.3610 | 7.298 | 5.995 / 6 |
-| 39 | Same | 46.2564 | 23.7621 | +16.5170 | +40.2791 | +41.1875 | 7.285 | 5.994 / 6 |
-| 49 | Same | 47.8160 | 24.1068 | +17.8883 | +41.9950 | +43.4831 | 8.096 | 5.996 / 6 |
-| 49 | Single parent, skilled, young | 15.9387 | 8.0356 | −2.5456 | +5.4900 | +8.6047 | 18.969 | 1.999 / 2 |
+| Month | Household | Shopping estimate | Paid | Left on main | With voucher | All receipts, estimated bills | Settled bills and pay | Draw recorded | Baskets delivered / needed |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 38 | Large family, unskilled, established | 42.6053 | 23.7310 | +20.6912 | +44.4222 | +45.3610 | +37.9403 | 7.298 | 5.995 / 6 |
+| 39 | Same | 46.2564 | 23.7621 | +16.5170 | +40.2791 | +41.1875 | +31.7719 | 7.285 | 5.994 / 6 |
+| 49 | Same | 47.8160 | 24.1068 | +17.8883 | +41.9950 | +43.4831 | +34.5091 | 8.096 | 5.996 / 6 |
+| 49 | Single parent, skilled, young | 15.9387 | 8.0356 | −2.5456 | +5.4900 | +8.6047 | −2.6644 | 18.969 | 1.999 / 2 |
 
-That last cell had 373.525 months of cover on main. It now says “never short”
-at these prices and that income. The number of working kinds short at month
-49 went from 3 of 43 to 0 of 43. The hungry share stayed at 0.6%.
+The young parent had 373.525 months of cover on main. Adding income
+alone gave “never short”. With that parent's actual bills the answer is
+356.868 months. The hungry share stayed at 0.6%.
 
 The screenshot's $32 against a $22 deficit is a separate case. I did not
 have to open the player's save. `HouseholdCheck.voucherBooks` causes exactly
@@ -43,7 +46,7 @@ The same check exercises a former skilled worker's pension and cover.
 
 ## What is measured
 
-- In `HouseholdAccounts.incomePartsFor`, the benefit in a family's flow is EI.
+- A working family’s benefit in `HouseholdAccounts.receipts` is EI.
   `HouseholdBalance.allocateGroceries` pays the lesser of the voucher and
   what the baskets delivered cost. `Household.assistance()` is that payment
   per household. The ledger already credits savings. No money is paid again.
@@ -64,17 +67,17 @@ The same check exercises a former skilled worker's pension and cover.
   separate from the voucher. `Statement.comesIn()` includes help before tax,
   `goesOut()` includes tax, and `left()` adds help once after take-home.
   `HouseholdFlow.of` draws “Food help” separately from EI. For the retired,
-  `cellStatement` uses the pension slot's costs with the former tier's own
-  voucher. The working stage has its own help and cover. An unstaged
-  working shape uses the household-weighted mean.
+  `cellStatement` uses the former tier’s own pension ledger and voucher.
+  The working stage has its own help and cover. An unstaged working
+  shape uses the household-weighted mean.
 - ★ A tier's flow, Every number and Left over use the same sale as its
   households. `tierStatement` weights the paid amounts by household counts.
-  The row still has its own aggregate costs. Keep the prior settlement
-  in `getRowFoodAssistance`, `getRowSaving` and the city's accounts.
-- The only new link is from the display accounts to the balance in
-  `Game.buildWorld` when it replaces the accounts. The paid amount and
-  baskets already round-trip in the cell array. No stored fields, format,
-  floor, conversions, saves or load rules changed.
+  The tier takes its pay and bills from those same ledgers and its own
+  allocated shopping total. The prior settlement stays in
+  `getRowFoodAssistance`, `getRowSaving` and the city's accounts.
+- `Game.buildWorld` connects the accounts to the household ledgers.
+  The paid amount and baskets already round-trip in the cell array.
+  The third build also saves the breakdown, as described below.
 
 ## Readers and paired traces
 
@@ -127,8 +130,8 @@ traces. The intervening merges brought in TOUR2 and the plain-words rule.
   and households outside the families. Every number keeps the actual ledger
   below the estimate. A tier still opens its own totals.
 - Every number keeps HHS1's statement, eight fee parts, holdings, debts,
-  ratios, notes and savings entries. A fee's half-cent test now uses dollars
-  instead of thousands. ★ `SankeyPane.withCents` is an opt-in for this page
+  ratios, notes and savings entries. Even small charges are shown.
+  ★ `SankeyPane.withCents` is an opt-in for this page
   so small bands need never read $0. The other screens retain their format.
   No shared changes to Pieces or Frame.
 
@@ -214,7 +217,7 @@ add $1.48808 at month 49, and for the young parent they add $3.11471.
   and its shares below the statement remain the ledger's.
 - ★ Show the same two tabs for every household. The outside tiles in
   Months of cover now show months, using the same shortfall as the books.
-  No new simulation reader, settlement, policy preview or saved field.
+  That second build had no new simulation reader, settlement, policy preview or saved field.
 - `HouseholdCheck.everyLedger` walked 141/141 cells, including empty
   kinds given receipts, checking income less costs, two flows and cover.
   The isolated after-EI budget with only the voucher and exactly $500
@@ -241,7 +244,7 @@ add $1.48808 at month 49, and for the young parent they add $3.11471.
 6. `HouseholdCheck.voucherBooks` makes the settled amount zero and pays
    $32 to each of 50 households at the sale. It checks the tier flow, the
    row's balance and the per-household footer against that $1,600, using
-   the model's cost rows independently of `getRowLeftOver`.
+   the model's costs independently of `getRowLeftOver`.
 
 ### Verification at the second mends
 
@@ -273,16 +276,118 @@ add $1.48808 at month 49, and for the young parent they add $3.11471.
   CSV pairs through month 91 were byte-identical with the hashes above.
   The pick remains ALL. The whole suite waits for the orchestrator's go.
 
+## REV-HHS2 · third review build, 15 December
+
+Delta 2 was of `310187732`. I reproduced all five findings and made the
+changes in `252c55902` and `ce8f1e914`. Main stayed at `5e9310975` during review.
+
+### 1–2 · Read the month that was settled
+
+The first two builds were still projecting a household from a pay tier.
+In the month 49 city, 52 of 56 occupied ledgers differed from the actual
+settlement. The worst gap was $45.828265. The young parent’s rent was
+$58.67295, against a projected $47.19184. Their $70.15633 disposable
+income less $68.03239 fixed costs left $2.12394 before shopping. Add
+$8.03560 of help and $3.11471 of investments and subtract $15.93868
+of shopping. That leaves a **$2.66443 shortfall**, covered for **357 months**.
+The retired College couple went from $61.68251 short to $70.39420 short.
+The after-EI figure stayed at $4.58863 short, or 109 months. In the
+separate $100 wage case a 5% health premium left $95, previously shown
+as $100. See `target/settled-red` and `target/settled-final3`, now 0 of 56
+wrong and the same $95 as the row.
+
+- ★ Use the cell's disposable income and the fixed bills already deducted
+  from it. The balance is the cash left after fixed bills, plus the paid
+  voucher, net investment income and deposit interest, less the stated
+  shopping estimate. Board is already in the settled figures. The income
+  lines separate it once. Wage tax, contributions, EI and health premiums
+  take the same share of the tier's deductions as the settled payslip.
+- ★ A tier adds the settled households, including their leases, loan
+  charges, ownership and power. Its sale still follows the tier's planned
+  spending share. The footer divides by the number of households in that
+  settlement. The row projection remains available without a ledger.
+  `HouseholdBalance.splitIncome` keeps the original order of operations.
+  It records the share and EI as it goes. The working census can change
+  before the screen opens.
+- ★ Save the missing detail as an optional `householdAllocations` map
+  keyed by ledger. It holds the pay share, EI, rent including board, shared
+  charges, account fee, parking, power, ownership and loan charges.
+  Currency changes scale the money and leave the share alone. An older
+  save already has net income and total bills. Show these with a note
+  until the next settlement supplies the split. The old arrays, format
+  and load floor are unchanged. No conversion or new decision in the month.
+- ★ Keep the charge on the statement when unpaid student principal returns
+  to the debt. The ledger shows only principal actually repaid.
+  `keepOwed` can change that repayment after `afterFixed` is struck.
+  Theft moves savings before the census. The information tips for the
+  table and holdings give the city total and the part taken from households.
+  The crime register cannot attribute that transfer to a later household.
+
+### 3 · Check against settlement
+
+- `HouseholdCheck.everyLedger` calls `settle` on all 141 cells and checks
+  the statement, both flows and cover against `afterFixed` plus actual
+  credits and aid less shopping. The working rows charge 2% EI and 5%
+  health on $100 per earner. All 141 passed. `GroceryCheck` repeated the
+  comparison on actual sales, including the fixed bill breakdown. Its
+  worst error was 8.33e−17 in game units. `target/proof-delta3` passed
+  all 162 aided working observations.
+- The first model run caught an unoccupied pensioner used as a comparison
+  and the parking check changing a quote after settlement. Both retired
+  cells now have the same actual rent and income. `SaveFileCheck` still
+  measures the callback's effect on the projected statement. It also
+  verifies the live parking charge on reload, unchanged settled fees after
+  a new quote and unchanged balance after removing the optional key.
+  The first arrears test missed the card principal already paid on its
+  second settlement. The test now includes it and still checks the entire
+  fees band.
+- `SankeyCheck` and `HomePowerCheck` compare totals to the settled cells.
+  The row saving identity, power billing, audit and conservation checks
+  remain. `OutsideCheck` initially compared the paid wages and EI with a
+  bid based on the next census. It now checks the actual pay shares and
+  EI at settlement, keeps the exact income sum and checks that all 48
+  shapes and tiers together account for the full 15.6934 of EI in game
+  units. Both money audits still close.
+
+### 4–5 · Small payments
+
+★ Only zero belongs under “Nothing this month”. Compare in dollars and
+use the game's price precision below $0.50. The large family’s $0.25446
+loan repayment reads $0.254. The after-EI household's $0.13831 dividend
+reads $0.138. The dividend is already in investment income. The dock
+check also forces interest of $0.002 and repayment of the last principal.
+
+### Verification at the third mends
+
+- `./batch-check.sh --fast` passed with 0 firm and 265 soft findings.
+  The final named run on the box took 964 s, exit 3. SaveFileCheck,
+  ReadPathCheck, HouseholdCheck, GroceryCheck, NewGameCheck, OutsideCheck,
+  MoneyPagesCheck, SankeyCheck, DeterminismCheck, PanelPagesCheck and
+  DebtStatisticsCheck passed. The two registered failures were CKP1
+  (KeptCheck, General care retained 27/28 rows) and BTL1 (HomePowerCheck,
+  month 362, Houses 704 to 704). See `target/d3fastfinal.log`,
+  `target/d3final.log` and `target/d3final-suite.txt`.
+- At 1536 × 958 the dock was 744 px wide with 692 px available vertically.
+  Ordinary tabs used 562 and 655 px. The well-off statement used 650,
+  or 665 with five changing entries. The deliberately fullest statement
+  used 741 and scrolled above the console. Both retired tabs fit.
+- `target/delta3.dat` matches `target/main.dat` byte for byte. These
+  compare the existing financial fields, excluding the new optional
+  breakdown. All eight playtest CSV pairs through month 91 matched
+  again, with both hashes above. The pick is ALL and requests a saves
+  review. No ensemble or dry run has started.
+
 ## Pictures
 
 Local PNGs only under
 `C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/cl-HHS2/target/HHS2-pictures/`.
 The same scratch GroceryCheck city, month 49, 1 January 1904, population
-840, 1536 × 958. The large family moves from $18 to $43 with $24 help
+840, 1536 × 958. The large family moves from $18 to $35 with $24 help
 and $1 of investment income. Net worth is $1,375. The young single
-parent's −$3 becomes +$9.
+parent's balance rounds to −$3 in both builds. The new books show
+357 months of cover.
 
-| Main 622b6b4ee | HHS2 77bbb0aa0 |
+| Main 622b6b4ee | HHS2 ce8f1e914 |
 | --- | --- |
 | `main/032-people-household-family.png` | `after/032-people-household-family.png` |
 | `main/032-people-household-parent.png` | `after/032-people-household-parent.png` |
@@ -312,6 +417,8 @@ voucher paid at the latest sale. EI is separate. Income includes the
 interest and investment income paid into savings. For families and the
 retired, shopping uses the previous city average per person. Outside the
 families, the comparison uses a full basket. Select a tier to see the whole
-tier's figures. Open Every number for the full
-statement, baskets delivered, savings transactions, holdings and debts.
+tier's figures. Open Every number for the full statement, including
+payroll premiums, bills, baskets delivered, savings transactions,
+holdings and debts. Older saves show net pay and total bills until the
+first new settlement.
 The Net worth column average weights each working household equally.
