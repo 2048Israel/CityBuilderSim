@@ -46,12 +46,12 @@ public final class BuildTiles {
         ALL("All"),
         /** Those of which the city is short of what it makes (BuildCard.needed()). */
         NEEDED("Needed now"),
-        /** Those whose posts the city can fill (BuildCard.staffed()). */
-        STAFF("Can staff");
+        /** BuildCard.staffed tests service output for public buildings and staffing for private ones. */
+        STAFF("Staffing");
 
         private final String label;
         Show(String label) { this.label = label; }
-        public String label() { return label; }
+        public String label(boolean publicWorks) { return this == STAFF && publicWorks ? "Output" : label; }
     }
 
     /** The order of a page's tiles in their groups, and of the groups in their families; the families keep their own. */
@@ -230,10 +230,10 @@ public final class BuildTiles {
     }
 
     /** What a page with every tile hidden says: what hides them, the one filter in its own words, and more than one by their names. */
-    public static String noneShown(Show show, boolean mine, String find) {
+    public static String noneShown(Show show, boolean mine, String find, boolean publicWorks) {
         String words = find == null ? "" : find.trim();
         List<String> by = new ArrayList<>();
-        if (show != Show.ALL) by.add(show.label());
+        if (show != Show.ALL) by.add(show.label(publicWorks));
         if (mine) by.add(OWN);
         if (!words.isEmpty()) by.add("\u201c" + words + "\u201d");
         if (by.size() > 1) return "No buildings match these filters · " + String.join(", ", by) + ".";
@@ -241,7 +241,7 @@ public final class BuildTiles {
         if (!words.isEmpty()) return "No building name contains " + by.get(0) + ".";
         switch (show) {
             case NEEDED: return "No buildings in this category are listed under Needed now.";
-            case STAFF:  return "No buildings in this category pass the Can staff filter.";
+            case STAFF:  return "No buildings in this category pass the " + show.label(publicWorks) + " filter.";
             default:     return "No buildings are available in this category.";
         }
     }

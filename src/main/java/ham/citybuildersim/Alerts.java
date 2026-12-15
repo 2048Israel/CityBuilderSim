@@ -1071,6 +1071,10 @@ public final class Alerts {
     /** A deferral may come from a saved decision. Keep all the recorded figures and specific blockers.
      * Only translate fixed parts of AutoBuilder's reasons here, never rewrite the decision or its inbox entry. */
     public static String deferral(String reason) {
+        String grid = "the plants standing and on site already serve all the load the wires"
+                + " will carry by its opening, and the wires to carry more could not be ordered with it.";
+        String gridLimit = "Existing and planned generation would use all grid capacity at opening."
+                + " The city could not order a grid expansion with this project.";
         return reason.replace("The order waits for the money and the ask is offered again every month.",
                         "The order needs more funding. The city reviews it each month and may offer more bonds.")
                 .replace(" sold short at its cap", " raised less than required at the yield limit")
@@ -1090,15 +1094,20 @@ public final class Alerts {
                 .replace("the ground for ", "the land for ")
                 .replace("the wires can carry", "the grid can carry")
                 .replace("the ask for ", "the funding request for ")
-                .replace(" raised; the plants standing and on site already serve all the load the wires"
-                                + " will carry by its opening, and the wires to carry more could not be ordered with it.",
-                        " in proceeds. Existing and planned generation would use all grid capacity at opening."
-                                + " The city could not order a grid expansion with this project.")
-                .replace(" raised, and no ground can be had for it today.", " in proceeds. No suitable land is available today.")
-                .replace("it would not pay back: the ", "estimated benefits fall short of operating costs. The ")
-                .replace("of prevented output loss", "in avoided output losses")
-                .replace(" it runs at.", " in operating costs.")
                 .replace(" wanted; ", " requested. ")
+                .replace(" raised; " + grid, " in proceeds. " + gridLimit)
+                .replace(grid, gridLimit)
+                .replace(" raised, and no ground can be had for it today.", " in proceeds. No suitable land is available today.")
+                .replace("it would not pay back: the ", "For one building, estimated benefits fall short of operating costs. "
+                        + "Residents served per month · ")
+                .replace(" residents it would cover over its ", " (weighted average over ")
+                .replace(" years pay the city ", " years). Monthly revenue per resident · ")
+                .replace(" a month each and cost it ", ". Monthly cost per resident · ")
+                .replace(" each, which leaves nothing for the ", ". There is no net benefit to cover the ")
+                .replace(" each, which leaves including ", ". Avoided output losses per month · ")
+                .replace(" of prevented output loss, ", ". Net monthly benefit · ")
+                .replace(" a month it runs at.", " in monthly operating costs.")
+                .replace(" it runs at.", " in monthly operating costs.")
                 .replace(" cannot be linked; ", " cannot be connected · ");
     }
 

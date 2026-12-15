@@ -2235,7 +2235,7 @@ public final class BuildScreen {
         }
         words.setMinWidth(0);
         HBox.setHgrow(words, Priority.ALWAYS);
-        Pieces.ActionButton order = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_INLINE, suggestionPress(s), () -> placeSuggestion(s));
+        Pieces.ActionButton order = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_INLINE, cw.press(), () -> placeSuggestion(s));
         order.setMinWidth(Region.USE_PREF_SIZE);
         HBox row = Kept.row(9, iconSquare(look.icon(), look.colour(), 30, 17), words, order);
         row.setAlignment(Pos.CENTER_LEFT);
@@ -2763,7 +2763,7 @@ public final class BuildScreen {
         middle.setAlignment(Pos.TOP_LEFT);
 
         Label price = Kept.label(paid(s.price(), s.count()));
-        price.setStyle(Palette.figure(Palette.SIZE_SECTION, s.needsCredit() ? Palette.WARN : Palette.TEXT_HEAD));
+        price.setStyle(Palette.figure(Palette.SIZE_SECTION, cw.shortfall() != null ? Palette.WARN : Palette.TEXT_HEAD));
         Label allIn = Kept.label(" total");
         allIn.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         HBox cost = Kept.row(0, price, allIn);
@@ -2773,11 +2773,10 @@ public final class BuildScreen {
         // A door to the category (0.7.34: a pill), and the order itself as the card's button under it.
         HBox show = doorPill("Show", Icons.BUILD, Palette.BUILDING, () -> showSuggestion(s));
         Kept.tip(show, "Open " + s.measure().category() + ". Quantity · " + formatter.format(s.count()), 1000);
-        Pieces.ActionButton order = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL, suggestionPress(s), () -> placeSuggestion(s));
-        Kept.tip(order, s.paving()
-                ? "Pave " + formatter.format(s.count()) + " × " + ConstructionControl.PAVE_FROM + "."
-                : s.needsCredit()
-                ? creditLine(s)
+        Pieces.ActionButton order = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL, cw.press(), () -> placeSuggestion(s));
+        Kept.tip(order, cw.press().sub() != null ? cw.press().sub()
+                : cw.shortfall() != null ? cw.shortfall()
+                : s.paving() ? "Pave " + formatter.format(s.count()) + " × " + ConstructionControl.PAVE_FROM + "."
                 : "Order " + formatter.format(s.count()) + " × " + s.template().getName() + ".", 1000);
         HBox bottom = Kept.row(6, cost, spread, show);
         bottom.setAlignment(Pos.CENTER_LEFT);
@@ -2800,18 +2799,31 @@ public final class BuildScreen {
      * paying back, the model's line saying so in the inbox's words
      * (AutoBuilder.heldBackWords()); null where it did not.
      */
-    record CardWords(String does, String sized, String land, String landTip, String heldBack) { }
-
-    private String creditLine(BuildAdvice.Suggestion s) {
-        return "Shortfall after earlier orders · " + money(s.credit())
-                + (s.paving() ? ". Paving requires cash." : ". Build offers financing.");
-    }
+    record CardWords(String does, String sized, String land, String landTip, String heldBack,
+                     Pieces.Press press, String shortfall) { }
 
     CardWords cardWords(BuildAdvice.Suggestion s) {
         String does = doesWhat(s);
         if (!s.closes()) does += s.paving() ? "\nPaving alone cannot meet the target."
                 : "\n" + s.template().getName() + " alone cannot meet the target.";
-        if (s.needsCredit()) does += "\n" + creditLine(s);
+        // A single click buys this order first. Only the full plan spends cash on earlier orders.
+        Game g = ui.game;
+        Pieces.Press press;
+        double total;
+        if (s.paving()) {
+            BuildCard.Paving p = BuildCard.paving(g, g.getBuildingManager().getTemplateByName(ConstructionControl.PAVE_FROM));
+            press = p == null ? new Pieces.Press(Pieces.Look.HELD, "No roads available to pave", "No gravel roads are complete.")
+                    : pavePress(p, s.count());
+            total = g.quotePave(s.count()).total;
+        } else {
+            BuildCard.Verdict v = BuildCard.verdict(g, s.template(), s.count());
+            press = orderPress(v, s.count(), s.template());
+            total = v.quote().total;
+        }
+        // Include a negative balance, just as Game.buildFundingGap does for this one invoice.
+        String shortfall = total > g.getCash() ? "Cash shortfall · " + money(total - g.getCash())
+                + (s.paving() ? ". Paving requires cash." : press.look() == Pieces.Look.CREDIT ? ". Review funding options." : "") : null;
+        if (shortfall != null) does += "\n" + shortfall;
 
         BuildAdvice.Ahead a = s.ahead();
         String growth = a.k() > 1 ? growthWords(a.k())
@@ -2830,7 +2842,7 @@ public final class BuildScreen {
                 + " · Net cost " + money(s.runnerUpValue().net());
         String tip = s.value() == null ? "Order total · " + paid(s.price(), s.count())
                 : planWords(s.value()) + "\nSpare capacity affects order size and does not count as lost output." + next;
-        return new CardWords(does, sized, land, tip, deferralWords(ui.game.getAutoBuilder(), s));
+        return new CardWords(does, sized, land, tip, deferralWords(g.getAutoBuilder(), s), press, shortfall);
     }
 
     /** Show the same components and money units as WorksValue.Value.words in a building card. */
@@ -2851,8 +2863,8 @@ public final class BuildScreen {
         String hold = builder.heldBackWords(s);
         if (hold == null || !hold.startsWith(AutoBuilder.HELD_BACK)) return hold;
         AutoBuilder.Payback p = builder.heldForPayback(s);
-        return String.format("Automatic building deferred this project. Estimated benefits fall short of operating costs. "
-                        + "Residents served over %d years · %,.0f. Monthly revenue per resident · %s. Cost per resident · %s. "
+        return String.format("Automatic building deferred this project. For one building, estimated benefits fall short of operating costs. "
+                        + "Residents served per month (weighted average over %d years) · %,.0f. Monthly revenue per resident · %s. Monthly cost per resident · %s. "
                         + "Avoided output losses per month · %s. Net monthly benefit · %s. Monthly operating costs · %s. "
                         + "Share covered · %.0f%%.",
                 BuildAdvice.LIFE_MONTHS / 12, p.covered(), DecisionLog.money(p.paid()), DecisionLog.money(p.costs()),
@@ -2870,28 +2882,6 @@ public final class BuildScreen {
     static String growthWords(double factor) {
         // A percentage increase always uses the current population as its base, even above 1,000%.
         return String.format("Population growth +%.1f%%", (factor - 1) * 100);
-    }
-
-    /**
-     * A suggestion's button (0.7.34): a card's words for its count, off the
-     * same verdict (orderPress()) - on credit as well when its quote is more
-     * than the cash the suggestions before it leave (Suggestion.needsCredit(),
-     * the old "Order on credit"; until 0.7.51 a card was cut to that cash
-     * first, and on credit only when it afforded none).
-     */
-    Pieces.Press suggestionPress(BuildAdvice.Suggestion s) {
-        // A paving's (0.7.70): the Gravel Road card's own Pave.
-        if (s.paving()) {
-            BuildCard.Paving p = BuildCard.paving(ui.game, ui.game.getBuildingManager().getTemplateByName(ConstructionControl.PAVE_FROM));
-            if (p != null) return pavePress(p, s.count());
-        }
-        BuildCard.Verdict v = BuildCard.verdict(ui.game, s.template(), s.count());
-        Pieces.Press p = orderPress(v, s.count(), s.template());
-        if (s.needsCredit() && p.look() == Pieces.Look.GO) {
-            return new Pieces.Press(Pieces.Look.CREDIT, "Build " + formatter.format(s.count()) + " on credit · "
-                    + paid(v.quote().total, s.count()), null);
-        }
-        return p;
     }
 
     /* -----------------------------------------------------------------------
@@ -3110,15 +3100,14 @@ public final class BuildScreen {
 
     /** The line under the chips: what a short sale does here (D30). */
     static final String AUTO_CAP_LINE = "If your limit is below fair yield, the city uses fair yield. "
-            + "Each monthly retry uses the current setting and fair yield. The order waits until the city can pay.";
+            + "Each monthly retry uses the current setting and fair yield. The city must be able to pay before it can order.";
 
-    static final String WITHDRAW_INFO = "Withdraw the funding request. The proceeds stay in the treasury. "
-            + "The city still owes the debt on bonds already sold.";
-    static final String ASKS_INFO = "The city reserves bond proceeds for each order. Each month it reviews the order "
-            + "and may offer bonds for the remaining shortfall at the current yield limit. Grid capacity, land or "
-            + "construction crews can delay a sale. The city needs enough proceeds and available cash to place the order. "
-            + "It can withdraw the request if the project is no longer recommended or borrowing would exceed the debt limit. "
-            + "Check the inbox for withdrawals. " + WITHDRAW_INFO;
+    static final String WITHDRAW_INFO = "Withdraw the funding request. This leaves treasury cash and outstanding bonds unchanged.";
+    static final String ASKS_INFO = "Bills can use the proceeds. Each month the city reviews the order and may offer bonds "
+            + "for the remaining shortfall at the current yield limit. Grid capacity, land or construction crews can delay a sale. "
+            + "Once proceeds cover the cost, the city sells no more bonds for that amount. It still needs enough cash or "
+            + "overdraft credit to pay. It can withdraw the request if it cannot pay, the project is no longer recommended "
+            + "or borrowing would exceed the debt limit. Check the inbox for withdrawals. " + WITHDRAW_INFO;
 
     /**
      * One open ask in words, apart from the nodes (a probe reads them):
@@ -3149,7 +3138,7 @@ public final class BuildScreen {
         List<AutoBuilder.OpenAsk> asks = ab.asks();
         if (asks.isEmpty()) return out;
         out.add(Kept.scope("head", () -> sectionHead("PENDING BOND SALES", ASKS_INFO,
-                hint("Pending orders · " + asks.size() + " · Reserved in the treasury · " + money(ab.askedRaised())))));
+                hint("Pending orders · " + asks.size() + " · Total raised · " + money(ab.askedRaised())))));
         VBox rows = Kept.column(8);
         // Kept (KP3): a row is a scope keyed by its order (the building and the measure it keeps ahead), so an ask withdrawn
         // takes its row's nodes with it and the rows after it keep theirs.
@@ -4940,9 +4929,11 @@ public final class BuildScreen {
             out.add("The completed bridge allows development across the water without a port. It carries no simulated road traffic and cannot be demolished.");
             out.add(String.format("Choose a destination where the city owns land. The crossing can span fresh water or sea no deeper than %s. Maximum length · %s. The survey finds the shortest crossing to city-owned flat land or foothills on a connected landmass and reports any obstacles.",
                     BridgeView.shallowWords(), BridgeView.capWords()));
-            out.add(String.format("The base price covers both landings. Span costs depend on length and depth. A deck costs about %s/m² in shallow water and %s/m² at the Confederation Bridge’s %.0f m depth. Rail costs 1.42 times as much per metre as highway. Construction uses available building capacity.",
-                    Money.write(String.format("%,.0f", BridgeWorks.deckUsdPerM2(0))), Money.write(String.format("%,.0f", BridgeWorks.CONFEDERATION_USD_PER_M2)),
-                    BridgeWorks.CONFEDERATION_DEPTH_M));
+            out.add(String.format("The base price covers both landings. Span costs depend on length and depth. "
+                    + "Construction points use deck costs in founding US dollars per m². At depths up to %.0f m, the rate is %,.0f. "
+                    + "At the Confederation Bridge’s %.0f m depth, it is %,.0f. Rail costs %.2f times as much per metre as highway. "
+                    + "Construction uses available building capacity.", BridgeWorks.BASE_DEPTH_M, BridgeWorks.BASE_USD_PER_M2,
+                    BridgeWorks.CONFEDERATION_DEPTH_M, BridgeWorks.CONFEDERATION_USD_PER_M2, BridgeWorks.RAIL_OVER_HIGHWAY));
             return out;
         }
 
@@ -4968,9 +4959,10 @@ public final class BuildScreen {
                     break;
                 }
                 // ...what the weather gives is an average (UtilitiesHandler.rowFor()); what burns fuel is dispatched up to its figure.
-                out.add(String.format(t.isWind() || t.isSolar() || t.isHydro() ? "Annual average power · %s%s."
-                                : "Maximum generation · %s%s.", power(u.getProduction1()),
-                        t.isSolar() ? ". Solar output varies with latitude" : ""));
+                if (t.isSolar()) out.add("Reference power · " + power(u.getProduction1())
+                        + ". This is the US annual average with tracking, before adjustments for latitude, tracking and month.");
+                else out.add((t.isWind() || t.isHydro() ? "Annual average power · " : "Maximum generation · ")
+                        + power(u.getProduction1()) + ".");
                 break;
 
             case WATER:

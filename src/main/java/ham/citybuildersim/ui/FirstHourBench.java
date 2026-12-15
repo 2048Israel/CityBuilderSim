@@ -1,6 +1,7 @@
 package ham.citybuildersim.ui;
 
 import ham.citybuildersim.Alerts;
+import ham.citybuildersim.BuildAdvice;
 import ham.citybuildersim.FirstHour;
 import ham.citybuildersim.Founding;
 import ham.citybuildersim.Game;
@@ -98,6 +99,14 @@ public final class FirstHourBench {
             stage.getScene().setRoot(new javafx.scene.Group());
             return null;
         });
+    }
+
+    /** The same card supplies both the narrow button and the wide one. */
+    public record Order(String action, String shortfall, String words) {}
+
+    public static Order recommendation(Game game, BuildAdvice.Suggestion suggestion) {
+        var card = new UserInterface(game).buildScreen.cardWords(suggestion);
+        return new Order(card.press().look().name(), card.shortfall(), card.does());
     }
 
     /* ----- the names the harness asserts against ----- */

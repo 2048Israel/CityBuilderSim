@@ -1335,6 +1335,27 @@ public class AlertsCheck {
                 deferred.equals("Power: the 20-year bond for 2 plants raised less than required at the yield limit of 7.50% (Fill it) · "
                         + "$50 raised of the $80 the order costs, $30 still to raise. The order needs more funding. "
                         + "The city reviews it each month and may offer more bonds."));
+        String wires = "the plants standing and on site already serve all the load the wires will carry"
+                + " by its opening, and the wires to carry more could not be ordered with it.";
+        String grid = "Existing and planned generation would use all grid capacity at opening."
+                + " The city could not order a grid expansion with this project.";
+        assertTrue("the grid warning covers both an initial request and a retry with proceeds",
+                Alerts.deferral("Power: 2 plants wanted; " + wires).equals("Power: 2 plants requested. " + grid)
+                && Alerts.deferral("Power: the ask for 2 plants has $50 raised; " + wires)
+                        .equals("Power: the funding request for 2 plants has $50 in proceeds. " + grid));
+        for (double prevented : new double[] {0, 5}) {
+            var one = new AutoBuilder.Payback(100, 10, 2, 2, prevented);
+            String reason = Alerts.deferral("Care: 3 clinics wanted; " + AutoBuilder.paybackWords(one));
+            assertTrue("a multi-unit refusal reports the test of one building and preserves its monthly figures: " + reason,
+                    reason.startsWith("Care: 3 clinics requested. For one building,")
+                    && reason.contains("Residents served per month · 10 (weighted average over " + BuildAdvice.LIFE_YEARS + " years)")
+                    && reason.contains("Monthly revenue per resident · " + DecisionLog.money(2))
+                    && reason.contains("Monthly cost per resident · " + DecisionLog.money(2))
+                    && reason.contains(DecisionLog.money(100) + " in monthly operating costs.")
+                    && (prevented == 0 ? reason.contains("no net benefit") : reason.contains("5% of the")
+                        && reason.contains("Avoided output losses per month · " + DecisionLog.money(5))
+                        && reason.contains("Net monthly benefit · " + DecisionLog.money(5))));
+        }
         assertTrue("an impossible island link is a deferral",
                 Alerts.deferral("Island links: North cannot be linked; no crossing.").equals("Island links: North cannot be connected · no crossing.")
                 && ham.citybuildersim.ui.FirstHourBench.shortName(Alerts.Kind.AUTO_BUILD).equals("automatic building deferrals"));

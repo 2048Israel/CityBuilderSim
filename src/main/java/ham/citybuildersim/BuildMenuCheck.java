@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.ui.BuildTiles;
 import ham.citybuildersim.ui.UserInterface;
 
 import java.util.ArrayList;
@@ -102,7 +103,13 @@ public class BuildMenuCheck {
 
         System.out.println("=== WHAT THE CARD SAYS ===\n");
 
-        int described = 0;
+        for (boolean city : new boolean[] {false, true}) {
+            String name = city ? "Output" : "Staffing";
+            check(BuildTiles.Show.STAFF.label(city).equals(name)
+                    && BuildTiles.noneShown(BuildTiles.Show.STAFF, false, "", city).contains("the " + name + " filter"),
+                    "The filter and its empty list name " + name);
+        }
+        int described = 0, solar = 0, bridges = 0;
         for (BuildingsTemplate t : bm.getTemplates()) {
 
             List<String> lines = ui.whatItDoes(t);
@@ -114,6 +121,30 @@ public class BuildMenuCheck {
 
             for (String fault : faults(t, lines)) check(false, fault);
             if (!lines.isEmpty()) described++;
+
+            if (t.isSolar()) {
+                solar++;
+                String reference = ham.citybuildersim.ui.Money.power(NewUnit.standing(t).getProduction1());
+                check(lines.stream().anyMatch(line -> line.startsWith("Reference power · " + reference + ".")
+                        && line.contains("latitude, tracking and month"))
+                        && PowerDispatch.solarYear(Double.NaN, false) == PowerDispatch.SOLAR_US_FIXED
+                        && PowerDispatch.solarYear(Double.NaN, true) == 1,
+                        t.getName() + " must identify the reference output before local adjustments: " + lines);
+            }
+            if (t.isBridge()) {
+                bridges++;
+                Currency original = Currency.writing();
+                try {
+                    Currency.use(Currency.typed("Test", "TST", "¤", true));
+                    String rates = String.format("founding US dollars per m². At depths up to %.0f m, the rate is %,.0f. "
+                            + "At the Confederation Bridge’s %.0f m depth, it is %,.0f.", BridgeWorks.BASE_DEPTH_M,
+                            BridgeWorks.deckUsdPerM2(0), BridgeWorks.CONFEDERATION_DEPTH_M, BridgeWorks.CONFEDERATION_USD_PER_M2);
+                    check(ui.whatItDoes(t).stream().anyMatch(line -> line.contains(rates) && !line.contains("¤")),
+                            t.getName() + " must keep both construction benchmarks in founding US dollars");
+                } finally {
+                    Currency.use(original);
+                }
+            }
 
             // A new city has no trade yet. Each railway still adds its full design capacity.
             if (t.getCategory() == BuildingType.RAIL) {
@@ -137,6 +168,7 @@ public class BuildMenuCheck {
             }
         }
 
+        check(solar > 0 && bridges > 0, "the catalogue must exercise solar and bridge cards");
         System.out.println("Buildings described: " + described
                 + " of " + bm.getTemplates().size());
 
