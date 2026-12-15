@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.sectors.Agriculture;
 import ham.citybuildersim.sectors.CoalMining;
 import ham.citybuildersim.sectors.ExtractionSector;
 import ham.citybuildersim.sectors.FoodProcessing;
@@ -15,6 +16,7 @@ import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -1482,6 +1484,7 @@ public class CurrencyCheck {
             holds.add(branchFeeHold(city, factor, consider));
             holds.add(steelPriceHold(city, factor, consider));
             holds.add(meatPriceHold(city, factor, consider));
+            fileFarmHold(city, factor, consider, holds);
         } finally {
             Currency.use(shown);
         }
@@ -1574,6 +1577,65 @@ public class CurrencyCheck {
                 GoodsMarket market = city.getMarkets().get(good);
                 market.restoreStrike(market.getSupplyFlow(), market.getSupplyStock(), demand);
             });
+        }
+    }
+
+    private static void fileFarmHold(Game city, double factor, Method consider, List<InvestmentHold> holds)
+            throws ReflectiveOperationException {
+        Agriculture fields = city.getSectors().agriculture();
+        BusinessInvestment plans = city.getBusinessInvestment();
+        EconomyManager economy = city.getEconomyManager();
+        LandManager land = city.getLandManager();
+        Zoning.State oldZoning = land.zoningState();
+        double oldGround = land.getOwnedSqFt(), oldGroundPrice = economy.getLandPricePerSqFt();
+        Good crop = fields.planningGood();
+        GoodsMarket crops = city.getMarkets().get(crop);
+        double oldDemand = crops.getDemand(), oldQuote = crops.getLocalPrice();
+        double[] oldHistory = crops.getTakenHistory(), history = oldHistory.clone();
+        double groundPrice = 100 * Math.max(.001 * PriceLevel.FACTOR, oldGroundPrice);
+        try {
+            land.restoreOwnedSqFt(oldGround + LandManager.sqFt(3));
+            city.setZone(fields.key(), Zoning.Size.KM2, 2, 1);
+            economy.setLandPricePerSqFt(groundPrice);
+            plans.setLandAvailable(land.getAvailableSqFt(), groundPrice);
+            plans.setZoneLand(land.zoneLand());
+            double harvest = city.getBuildingManager().getTemplatesBySector(fields.key()).stream()
+                    .mapToDouble(t -> plans.newUnit(t).makes(crop)).max().orElse(0);
+            double demand = fields.getCapacity(crop) + fields.getPipeline(crop) + 2 * harvest;
+            Arrays.fill(history, demand);
+            crops.restoreTakenHistory(history);
+            crops.restoreStrike(crops.getSupplyFlow(), crops.getSupplyStock(), demand);
+            crops.setLocalPrice(100 * Math.max(oldQuote, crop.worldImportPrice()));
+            BusinessInvestment.Decision wanted = plans.planMaker(fields, city);
+            assertTrue("fixture: the ordinary planner would order a farm (" + wanted.reason + ")", wanted.build);
+            if (!wanted.build) return;
+
+            BuildingsTemplate farm = wanted.template;
+            NewUnit unit = plans.newUnit(farm);
+            double atFloor = fields.goodsMade().stream()
+                    .mapToDouble(g -> unit.makes(g) * Math.max(0, city.getMarkets().get(g).netExportPrice())).sum()
+                    - plans.runningCostOf(unit) - plans.standingCostOf(fields, farm);
+            long quantity = city.getHouseholdsWantingAHome() > 0
+                    ? Math.min(wanted.quantity, (long) (land.heldBy(fields.key()) / farm.getLandSqFt())) : wanted.quantity;
+            double rate = economy.getBusinessDebtManager().getRate(fields.key());
+            double ground = groundPrice * farm.getLandSqFt();
+            String words = "Holding: the ground under a " + farm.getName() + " costs %s and a bad year would leave %s a month on it";
+            Currency own = city.getCurrency();
+            InvestmentHold hold = new InvestmentHold(fields.key(),
+                    String.format(words, Formats.INSTANCE.cash(ground, own), Formats.INSTANCE.cash(Math.max(0, atFloor), own)),
+                    String.format(words, Formats.INSTANCE.cash(ground / factor, own), Formats.INSTANCE.cash(Math.max(0, atFloor) / factor, own)));
+            fileHold(city, consider, fields.plan(plans, city), hold,
+                    quantity > 0 && atFloor > 0 && !plans.servicesItsOwnDebt(atFloor, plans.getCostOf(farm, quantity), rate));
+            holds.add(hold);
+        } finally {
+            crops.setLocalPrice(oldQuote);
+            crops.restoreStrike(crops.getSupplyFlow(), crops.getSupplyStock(), oldDemand);
+            crops.restoreTakenHistory(oldHistory);
+            land.restoreOwnedSqFt(oldGround);
+            land.restoreZoning(oldZoning);
+            economy.setLandPricePerSqFt(oldGroundPrice);
+            plans.setLandAvailable(land.getAvailableSqFt(), land.getPricePerSqFt());
+            plans.setZoneLand(land.zoneLand());
         }
     }
 
