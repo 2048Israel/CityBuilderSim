@@ -2,7 +2,6 @@ package ham.citybuildersim.ui;
 
 import ham.citybuildersim.Alerts;
 import ham.citybuildersim.CityCalendar;
-import ham.citybuildersim.GovernmentView;
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -25,7 +24,7 @@ import java.util.Objects;
 /**
  * The alert row (UX3, UX23): a mark for every red alert the game warns of, each with its figure under its icon, the reds in the needs'
  * order (people, services, ground, money, business, the game's: {@link Alerts#groupOf}) and the newest first inside a group, a gap
- * between the groups, and the ambers as one chip, "N to watch" over their short names, that opens Alerts on its watch list. A mark
+ * between the groups, and the ambers as one chip, "N alerts" over their short names, that opens Alerts on its watch list. A mark
  * opens its card in place.
  *
  * <p>WHY. The same warning stood in up to four places: a row behind the header's "Needs you" chip, a toast, a line of the
@@ -235,7 +234,7 @@ final class AlertRow {
             if (warnings != measuredAmbers) {
                 measuredAmbers = warnings;
                 watchMinimum = FULL_ICON + WATCH_GAP + width(String.valueOf(warnings), Palette.Fonts.monoStrongFont(WATCH_COUNT))
-                        + WATCH_HEAD_GAP + width("to watch", Palette.Fonts.sansStrongFont(WATCH_WORDS)) + 2 * FULL_PADDING + 2;
+                        + WATCH_HEAD_GAP + width("alerts", Palette.Fonts.sansStrongFont(WATCH_WORDS)) + 2 * FULL_PADDING + 2;
             }
             need += watchMinimum;
         }
@@ -361,12 +360,12 @@ final class AlertRow {
         return mark;
     }
 
-    /** The ambers' chip: "N to watch" over their short names; it opens Alerts on its watch list. */
+    /** The ambers' chip: "N alerts" over their short names; it opens Alerts on its watch list. */
     private Node watch() {
         Region icon = Pieces.icon(Icons.ALERT, Palette.WARN, small ? 15 : FULL_ICON);
         Label count = Kept.label(String.valueOf(ambers.size()));
         count.setStyle(Palette.figure(small ? 12 : WATCH_COUNT, Palette.WARN));
-        Label words = Kept.label("to watch");
+        Label words = Kept.label(ambers.size() == 1 ? "alert" : "alerts");
         words.setStyle(Palette.strong(small ? 11 : WATCH_WORDS, Palette.TEXT));
         for (Label l : new Label[] {count, words}) Kept.give(l.minWidthProperty(), Region.USE_PREF_SIZE);
         HBox head = Kept.row(WATCH_HEAD_GAP, count, words);
@@ -484,8 +483,8 @@ final class AlertRow {
     /** ...the bank's minimum capital (TOUR1: "capital"). */
     static final String BANK_CAPITAL = "bank capital";
 
-    /** ...the firms that went bust (TOUR1: "busts"). */
-    static final String FIRMS_BUST = "sectors with business failures";
+    /** Sectors with defaults or restructuring this month. */
+    static final String FIRMS_BUST = "sectors with defaults or restructuring";
 
     /** ...the city's debt in US dollars (TOUR1: "owed"). */
     static final String DOLLAR_DEBT_NAME = "dollar debt";
@@ -500,53 +499,48 @@ final class AlertRow {
         if (a.kind() == Alerts.Kind.MONEY_LEAVING && !a.reading().headline().isEmpty()) return "currency depreciation";
         if (a.kind() == Alerts.Kind.BANK && !a.reading().figure().isBlank()) return "of lending capacity used";
         if (a.kind() == Alerts.Kind.HIGHWAYS && a.reading().headline().isEmpty()) return "highway load";
-        return shortName(a.kind(), a.title());
+        return shortName(a.kind(), a.reading().title());
     }
 
     /** What the chip calls an amber of this kind with this title (the title's state names a wealth band); the chip's own rule, and what a check reads a name by. */
     static String shortName(Alerts.Kind kind, String title) {
-        int colon = title.indexOf(": ");
         return switch (kind) {
-            case POWER -> "power";
-            case WATER -> "water";
-            case STREETS -> "streets";
+            case POWER -> "power demand coverage";
+            case WATER -> "water demand coverage";
+            case STREETS -> "street capacity vs. demand";
             case HIGHWAYS -> "through trips on highways";
             case GENERAL_CARE -> "general care coverage";
             case CHILDCARE -> "childcare";
             case SENIOR_CARE -> "senior care";
             case DEAD -> "burial backlog";
             case PLOTS -> "burial plot supply";
-            case DISEASE -> "disease";
-            case SCHOOLS -> "schools";
-            case COLLEGES -> "college";
+            case DISEASE -> "of workers off sick";
+            case SCHOOLS -> "school capacity vs. demand";
+            case COLLEGES -> "higher education capacity vs. demand";
             case CRIME -> "crime";
-            case CELLS -> "cells";
-            case HOMES -> "homes";
-            case FOOD -> "food";
+            case CELLS -> "arrested but not held";
+            case HOMES -> "households needing housing";
+            case FOOD -> "hungry";
             case LAND -> "land";
             case ISLANDS -> "islands";
             case BUILDERS -> "builders";
             case OVERTIME -> "overtime";
-            case AUTO_BUILD -> "services below target";
+            case AUTO_BUILD -> "automatic building deferrals";
             case TREASURY -> "treasury";
             case BANK -> "bank";
             case BANK_MINIMUM -> BANK_CAPITAL;
             case BORROWING -> "borrowing";
             case FALLS_DUE -> "to debt maturity";
-            case PENSIONS -> "pensions";
-            case WAGES -> "wages";
-            case BUDGET -> "budget";
+            case PENSIONS -> "monthly pension shortfall";
+            case WAGES -> "wage bands at minimum wage";
+            case BUDGET -> "monthly budget deficit";
             case PRICES -> BANK_TRUST;
             case DEFLATION -> "deflation";
             case BUSTS -> FIRMS_BUST;
-            case WEALTH -> {
-                String band = colon > 0 ? title.substring(colon + 2) : "";
-                if (GovernmentView.Band.BROKE.label().equalsIgnoreCase(band)) yield "low net wealth";
-                yield band.isEmpty() ? "net wealth" : band.toLowerCase();
-            }
+            case WEALTH -> Alerts.wealthWords(title);
             case OUT_OF_WORK -> "unemployment";
             case POPULATION -> "population change";
-            case OUTPUT -> "output";
+            case OUTPUT -> "real output change";
             case IMPORT_COVER -> "import cover";
             case MONEY_LEAVING -> "reserve coverage of short-term capital";
             case DOLLAR_DEBT -> DOLLAR_DEBT_NAME;

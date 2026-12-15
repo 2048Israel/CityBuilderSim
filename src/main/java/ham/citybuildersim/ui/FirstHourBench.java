@@ -110,6 +110,8 @@ public final class FirstHourBench {
     public static String mapScreen() { return Frame.GROUND; }
 
     /** The screens the advice's steps open, by the names clearMenu() is given: Build's, Policy's, the Finances tab's (whose Borrow area is financeArea()) and City History's. */
+    public static String growthWords(double factor) { return BuildScreen.growthWords(factor); }
+
     public static String buildScreen() { return BuildScreen.SCREEN; }
     public static String policyScreen() { return "showPolicyMenu"; }
     public static String financesScreen() { return "showFinanceMenu"; }

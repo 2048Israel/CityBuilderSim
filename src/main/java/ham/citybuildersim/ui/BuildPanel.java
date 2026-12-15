@@ -1,5 +1,6 @@
 package ham.citybuildersim.ui;
 
+import ham.citybuildersim.Alerts;
 import ham.citybuildersim.BuildAdvice;
 import ham.citybuildersim.BuildCard;
 import ham.citybuildersim.BuildingsTemplate;
@@ -284,7 +285,7 @@ final class BuildPanel {
         b.setAccessibleText(name);
         Kept.tip(b, name + (market ? "\nInvestors and the city can both build these."
                 : worst == null ? "\nOnly the city builds public services. No current warnings."
-                : "\nOnly the city builds public services. " + worst.label() + ": " + worst.reading())
+                : "\nOnly the city builds public services. " + worst.label() + " · " + Alerts.needLine(worst))
                 + (fresh.isEmpty() ? "" : BuildScreen.newWords(fresh)), 250);
         Kept.give(b.onMouseClickedProperty(), e -> build.openCategory(name));
         return b;
@@ -646,7 +647,7 @@ final class BuildPanel {
         line.setAlignment(Pos.CENTER_LEFT);
         VBox head = Kept.column(2, top, line);
         head.setStyle("-fx-cursor: hand;");
-        Kept.tip(head, m.label() + ": " + build.measureSubtitle(m) + (w.need() != null ? "\nNEEDS YOU: " + w.need().label().toLowerCase() + " · " + w.need().reading() : "")
+        Kept.tip(head, m.label() + ": " + build.measureSubtitle(m) + (w.need() != null ? "\nNeeds · " + w.need().label() + " · " + Alerts.needLine(w.need()) : "")
                 + "\n" + build.scarceOf(k), 400);
         Kept.give(head.onMouseClickedProperty(), e -> {
             build.measurePicked.put(c.name(), m);

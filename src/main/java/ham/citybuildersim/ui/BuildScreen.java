@@ -1741,7 +1741,7 @@ public final class BuildScreen {
         return "Local scrap " + metal + " first · " + formatter.format(Math.round(o.intake())) + " t a month at "
                 + unitPrice(o.price()) + " a tonne, " + Math.round(100 * OldMetal.PAY_SHARE) + "% of the scrap export price · "
                 + formatter.format(Math.round(o.arisen())) + " t recovered last month · " + formatter.format(Math.round(o.standingTake()))
-                + " t taken by existing " + (o.metal() == Good.COPPER ? "scrap refineries" : "yards");
+                + " t of intake capacity at existing " + (o.metal() == Good.COPPER ? "scrap refineries" : "yards");
     }
 
     /** Where what it makes goes: "acid to Copper Mining, 3,500 t a month at nameplate · anode to its own works first" - or "nobody here buys lumber: it ships". */
@@ -1749,7 +1749,7 @@ public final class BuildScreen {
         List<String> parts = new ArrayList<>();
         for (BuildCard.Outlet o : outlets) {
             String good = o.good().label().toLowerCase(java.util.Locale.ROOT);
-            if (o.ships()) { parts.add("No local buyers for " + good + ". Output is exported."); continue; }
+            if (o.ships()) { parts.add("No local industrial buyers for " + good + "."); continue; }
             List<String> who = new ArrayList<>();
             if (o.captive()) who.add("Internal use first" + (o.ownTakes() > 0 ? ", " + Formats.INSTANCE.units(o.ownTakes(), o.good()) : ""));
             for (BuildCard.Buyer b : o.others()) {
@@ -2397,9 +2397,9 @@ public final class BuildScreen {
                         String.format("Police coverage %.0f%%", share * 100));
             case CELLS:
                 // The caught who were held, of the caught (UX4): the row's own pair. It read the cells over the caught at full sentences, and a full ring sat over people not held.
-                return new Shown(s.enough() ? "100%" : CityNeeds.servedPct(s.share()), arc(s), "Arrests leading to detention", n.reading());
+                return new Shown(s.enough() ? "100%" : CityNeeds.servedPct(s.share()), arc(s), "Arrests leading to detention", Alerts.needLine(n));
             default:
-                return new Shown("", 1, n.label().toLowerCase(), n.reading());
+                return new Shown("", 1, n.label().toLowerCase(), Alerts.needLine(n));
         }
     }
 
@@ -2433,7 +2433,7 @@ public final class BuildScreen {
             default:                     caption = "No safety warnings"; break;
         }
         return new Shown(null, 1, caption,
-                nearest == null ? "" : nearest.label().toLowerCase() + " · " + nearest.reading());
+                nearest == null ? "" : nearest.label().toLowerCase() + " · " + Alerts.needLine(nearest));
     }
 
     /** Buildings on site in a category, for anybody's order (the Strategic Reserve in Infrastructure's, not Industry's: Category.holds()). */
@@ -2518,7 +2518,7 @@ public final class BuildScreen {
         Kept.give(tile.onMouseEnteredProperty(), e -> tile.setStyle(rest + over));
         Kept.give(tile.onMouseExitedProperty(), e -> tile.setStyle(rest + edge));
         Kept.tip(tile, worst == null ? c.name() + " · No current warnings. Select to view buildings."
-                : c.name() + " · " + worst.label() + " · " + worst.reading() + "\nSelect to view buildings.", 300);
+                : c.name() + " · " + worst.label() + " · " + Alerts.needLine(worst) + "\nSelect to view buildings.", 300);
         Kept.give(tile.onMouseClickedProperty(), e -> openCategory(c.name()));
         return tile;
     }
@@ -2672,7 +2672,7 @@ public final class BuildScreen {
             default -> m.label();
         };
         String line = m.kind() == BuildAdvice.Kind.CELLS ? label + " · " + people(s.before()) + " → " + people(s.after())
-                : label + " · " + from + " → " + to + (served ? " " + CityNeeds.SERVED : "");
+                : label + " · " + from + " → " + to + (served ? " of demand" : "");
         if (plotsAndBacklog(s)) line = PLOT_SUPPLY + from + " · " + PROJECTED_BACKLOG + to;
         if (s.onSite() > 0) line += " · Already under construction " + formatter.format(s.onSite());
         return line;
@@ -2707,7 +2707,7 @@ public final class BuildScreen {
         String now = afterServed != null ? CityNeeds.servedPct(need.served().share()) : beforeFigure(s);
         String tone = verdict(need.verdictLevel());
         Label chip = Kept.label(need.label().charAt(0) + need.label().substring(1).toLowerCase() + " "
-                + now + (afterServed != null ? " " + CityNeeds.SERVED : ""));
+                + now + (afterServed != null ? " of demand" : ""));
         chip.setStyle(Palette.words(Palette.SIZE_LABEL, tone) + " -fx-padding: 1 7 1 7; -fx-border-color: " + tone + ";"
                 + " -fx-border-radius: 9; -fx-background-radius: 9; -fx-background-color: " + tone + "22;");
         boolean mixed = plotsAndBacklog(s);
@@ -3348,7 +3348,7 @@ public final class BuildScreen {
         Label standing = Kept.label(formatter.format(standingIn(c)));
         standing.setStyle(Palette.figure(Palette.SIZE_HEADING + 1, Palette.TEXT_HEAD));
         long onSite = onSiteIn(c);
-        Label under = Kept.label(onSite > 0 ? formatter.format(onSite) + " on site" : "standing");
+        Label under = Kept.label(onSite > 0 ? formatter.format(onSite) + " on site" : "built");
         under.setStyle(wordsAt(9.5, onSite > 0 ? Palette.BUILDING : Palette.TEXT_MUTED));
         VBox words = Kept.column(0, name, standing, under);
         words.setMinWidth(0);
@@ -3857,7 +3857,7 @@ public final class BuildScreen {
         // SERVED (0.7.41): a served measure's three figures are what it serves, "served 92% now · ...", and
         // they turn green when the order leaves it enough (the one verdict) - not merely off NEEDS YOU's list.
         CityNeeds.Served withServed = BuildAdvice.verdict(game, ring, withOrder);
-        Label figures = Kept.label((withServed != null ? CityNeeds.SERVED + " " : "")
+        Label figures = Kept.label((withServed != null ? "Capacity vs. demand · " : "")
                 + gaugeText(ring, java.util.Map.of()) + " now · "
                 + (onSiteUnits > 0 ? gaugeText(ring, site) + " when the "
                         + formatter.format(onSiteUnits) + " on site open · " : "")
@@ -4266,7 +4266,7 @@ public final class BuildScreen {
         title.setAlignment(Pos.CENTER_LEFT);
         if (showsNew(t)) title.getChildren().add(Kept.scope("new", () -> tag("NEW", Palette.DISCOVERY)));
         Label crumbs = Kept.label(BuildingLook.family(t).label().equalsIgnoreCase(k.title()) || BuildingLook.family(t) == BuildingLook.Family.CITY
-                ? k.title() : BuildingLook.family(t).label() + " · " + k.title());
+                ? k.title() : (BuildingLook.family(t) == BuildingLook.Family.MARKET ? "Private investment" : BuildingLook.family(t).label()) + " · " + k.title());
         crumbs.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         crumbs.setMinWidth(0);
         title.getChildren().add(crumbs);
@@ -4404,7 +4404,7 @@ public final class BuildScreen {
             int n = f.newUnit().getJobs(jobs.get(i));
             s.append(i == 0 ? "" : ", ").append(formatter.format(n)).append(' ').append(n == 1 ? jobLabel(jobs.get(i)) : jobPlural(jobs.get(i)));
         }
-        return jobs.size() > most ? s + " +" + (jobs.size() - most) : s.toString();
+        return jobs.size() > most ? s + " +" + (jobs.size() - most) + (jobs.size() == most + 1 ? " role" : " roles") : s.toString();
     }
 
     /** What the city used of what it makes, against what is made here: a maker's own good, else its group's pair; null where there is none (a city building's is its ring's, over its tiles). */

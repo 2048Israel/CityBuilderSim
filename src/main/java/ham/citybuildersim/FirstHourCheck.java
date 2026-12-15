@@ -1913,6 +1913,8 @@ public class FirstHourCheck {
                 FirstHourBench.shortName(Alerts.Kind.PRICES).equals(FirstHourBench.bankTrust()) && FirstHourBench.shortName(Alerts.Kind.BANK_MINIMUM).equals(FirstHourBench.bankCapital())
                 && FirstHourBench.shortName(Alerts.Kind.BUSTS).equals(FirstHourBench.firmsBust()) && FirstHourBench.shortName(Alerts.Kind.DOLLAR_DEBT).equals(FirstHourBench.dollarDebt()),
                 FirstHourBench.shortName(Alerts.Kind.PRICES) + ", " + FirstHourBench.shortName(Alerts.Kind.BANK_MINIMUM) + ", " + FirstHourBench.shortName(Alerts.Kind.BUSTS) + ", " + FirstHourBench.shortName(Alerts.Kind.DOLLAR_DEBT));
+        check("forecast factor 13.9 means an increase of 1,290%, without a second multiplier",
+                FirstHourBench.growthWords(13.9).equals(String.format("Population growth +%.1f%%", 1290.0)));
         check("the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names",
                 GovernmentView.Band.THIN.label().equals(GovernmentView.THIN_WORDS) && GovernmentView.Band.HOARDING.label().equals(GovernmentView.HOARDING_WORDS)
                 && (Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.THIN.name()).equals("wealth-band:THIN") && (Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.HOARDING.name()).equals("wealth-band:HOARDING"),
@@ -2006,9 +2008,9 @@ public class FirstHourCheck {
         check(at + ": fixture: its wealth reads past HOARDING_MIN, in the HOARDING band, a notice of it live", GovernmentView.of(g).band() == GovernmentView.Band.HOARDING
                 && g.getInbox().live(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.HOARDING.name()) != null, String.valueOf(GovernmentView.of(g).band()));
         words = b.windowWords();
-        check(at + ": the alert chip names the band by HOARDING_WORDS", b.chipNames().contains(GovernmentView.HOARDING_WORDS) && words.stream().anyMatch(w -> w.contains(GovernmentView.HOARDING_WORDS)), b.chipNames().toString());
+        check(at + ": the alert chip names high net wealth", b.chipNames().contains("high net wealth") && words.stream().anyMatch(w -> w.contains("high net wealth")), b.chipNames().toString());
         String state = FirstHourBench.treasuryState(g);
-        check(at + ": ...the strip's treasury block names the first alert about it (" + state + "), and says HOARDING_WORDS where that is the band's", state.isEmpty() || words.contains("· " + state), words.toString());
+        check(at + ": ...the strip's treasury block names the first alert about it (" + state + "), including its net wealth band", state.isEmpty() || words.contains("· " + state), words.toString());
         labelsFit(at, b);
         quietly(() -> { b.rail("government"); return null; });
         List<String> page = b.words();

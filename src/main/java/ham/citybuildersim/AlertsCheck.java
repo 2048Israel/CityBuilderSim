@@ -1308,6 +1308,15 @@ public class AlertsCheck {
         assertTrue("the lowest wealth band includes positive net wealth",
                 AlertsBench.wealthBand(GovernmentView.bandFor(.05).label()).equals("low net wealth"));
 
+        assertTrue("net wealth includes the fund as well as cash",
+                AlertsBench.wealthBand(GovernmentView.Band.HOARDING.label()).equals("high net wealth"));
+        for (GovernmentView.Band band : List.of(GovernmentView.Band.BROKE, GovernmentView.Band.HOARDING)) {
+            Alerts.Reading wealth = new Alerts.Reading(Alerts.Kind.WEALTH, true, false, Double.NaN, new double[0], false, 1,
+                    Alerts.Unit.YEARS, "Government wealth: " + band.label(), "", 1, List.of(Alerts.Page.GOVERNMENT), null, List.of());
+            String words = FirstHour.warningWords(new Alerts.Alert(wealth, null), Alerts.Page.GOVERNMENT);
+            assertTrue("map advice names the same net wealth band as the alert chip",
+                    words.equals("Government · " + AlertsBench.wealthBand(band.label()) + " · " + Alerts.Page.GOVERNMENT.label()));
+        }
         Alerts.Reading plain = water(.3);
         assertTrue("every other kind prints its value in its unit", plain.figure().equals(Alerts.words(plain.unit(), plain.value())) && plain.headline().isEmpty());
     }
@@ -1795,7 +1804,7 @@ public class AlertsCheck {
         report("...a small gap between the marks of a group and a larger one between groups", gaps && apart, "");
         report("no \"+N\": nothing on the row says one", drawn.stream().noneMatch(m -> m.words().stream().anyMatch(w -> w.startsWith("+"))), drawn.toString().length() + " chars");
 
-        // The ambers: one chip, "N to watch", over their short names.
+        // The ambers: one chip, "N alerts", over their short names.
         List<String> ambers = new ArrayList<>();
         for (Alerts.Alert a : view.row()) if (!a.isBad()) ambers.add(a.kind().name());
         List<String> chipKinds = kindsOf(bench.frame.chipSays());
@@ -1803,7 +1812,7 @@ public class AlertsCheck {
         AlertsBench.Chip chip = bench.chipDrawn();
         AlertsBench.Mark last = drawn.get(drawn.size() - 1);
         report("the ambers are one chip after the reds that names every amber and only the ambers", chipKinds.equals(ambers) && drawn.size() == reds.size() + 1
-                && last.words().contains(String.valueOf(ambers.size())) && last.words().contains("to watch"), chipKinds + " against " + ambers);
+                && last.words().contains(String.valueOf(ambers.size())) && last.words().contains(ambers.size() == 1 ? "alert" : "alerts"), chipKinds + " against " + ambers);
         report("...over their short names, one each", names.size() == ambers.size() && names.stream().noneMatch(String::isBlank) && chip != null
                 && chip.names().equals(String.join(", ", names)), names.toString());
         bench.frame.chipMark();
@@ -1936,7 +1945,7 @@ public class AlertsCheck {
         String state = "";
         for (Alerts.Alert x : view.row()) {
             if (!"TREASURY".equals(TILE_OF.get(x.kind()))) continue;
-            state = x.kind() == Alerts.Kind.WEALTH ? x.title().substring(x.title().indexOf(": ") + 2).toLowerCase() : x.kind() == Alerts.Kind.TREASURY ? "low" : "in deficit";
+            state = x.kind() == Alerts.Kind.WEALTH ? x.title().substring("Government · ".length()) : x.kind() == Alerts.Kind.TREASURY ? "low" : "in deficit";
             break;
         }
         report("the treasury's change is \"a month\", and its state word stands beside it where an alert is open about it (" + (state.isEmpty() ? "none open" : state) + ")",
