@@ -1,10 +1,10 @@
-# gate of Merge batch/TOUR2: the tutorial in eight cards (Jerus, 2026-12-13, desk chat, shown the picture, "Yes do it": "tutorial refernces policy twice ... when mentioning auto construction say that recommend turning it on ... the tutorial is worded in a way that makes the player not want to read it, fix it, perhaps adding icons reducing repitition so much or being more creative"): 8 cards for the 18 stops, the 13 rail stops as one, automatic building's card carrying the real switch marked RECOMMENDED (off by default still); display only, 0.9.338
+# gate of Merge batch/WGB1: policy > Wages, two faults in his screenshot (Jerus, 2026-12-14, desk chat: "also another bug"; his own, no place taken): the names under the wage line printed on top of each other (Line.rows() by insertion order, its last row with no test for room; Credit's bank rules share it), and "workers lifted 0" when a staged floor lifts everyone paid under it next month (the preview reads where wages head, not the floor's hold); display and preview only, 0.9.340
 # date: 2026-12-15
 # earth-2.bin: named
-# selection: the whole suite - the simulation: FirstGoal.java, FirstHour.java
-# nightly: 2026-12-14 03:38 0.9.334 62ae0bda8 4,000 months: OK in 539 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 1 standing miss(es), 1 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-14-62ae0bda8-OJ3xukc7
-# suite: 310 harnesses run in 2061s: 298 passed, 12 failed
-# cost: on box: month 13.52 yardsticks (main 13.14, +2.9%), +2.2% at matched load (main scaled to 13.23, the yardstick 6.37 ms against 6.24), 86.1 ms (main 82.0, +5.0%), at 5337853 people, 25 sectors, 513 home-market rows; 309 harnesses, 28.1 s a harness (main 27.9, +0.9%), 8694 s summed, 2061 s wall
+# selection: the whole suite - the simulation: DebtQuote.java, FloorView.java, Game.java, +3 more
+# nightly: 2026-12-15 03:03 0.9.338 5e9310975 4,000 months: OK in 536 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 1 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-15-5e9310975-HbtvJsF7
+# suite: 313 harnesses run in 2082s: 301 passed, 12 failed
+# cost: on box: month 13.68 yardsticks (main 13.61, +0.5%), +1.8% at matched load (main scaled to 13.43, the yardstick 6.26 ms against 6.52), 85.6 ms (main 88.7, -3.5%), at 3381568 people, 25 sectors, 558 home-market rows; 309 harnesses, 27.8 s a harness (main 28.0, -0.7%), 8581 s summed, 2082 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED

@@ -1,4 +1,4 @@
-# GovernmentView.java - 260 lines · 33 methods · 12 constants · model
+# GovernmentView.java - 269 lines · 34 methods · 12 constants · model
 
 `ham/citybuildersim/GovernmentView.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -11,7 +11,7 @@
 
 **Uses:** [Debt](Debt.md) (9), [Game](Game.md) (8), [TaxPolicy](TaxPolicy.md) (3), [PolicyPreview](PolicyPreview.md) (3), [HistorySave](HistorySave.md) (1), [NationalAccounts](NationalAccounts.md) (1), [BudgetLines](BudgetLines.md) (1), [EconomyManager](EconomyManager.md) (1), [Buyback](Buyback.md) (1)
 
-**Used by (10):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [FirstHourCheck](FirstHourCheck.md), [GovernmentPlayer](GovernmentPlayer.md), [GovernmentPlayerCheck](GovernmentPlayerCheck.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentViewCheck](GovernmentViewCheck.md), [Inbox](Inbox.md), [InboxCheck](InboxCheck.md), [KeptCheck](KeptCheck.md)
+**Used by (11):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [FirstHourCheck](FirstHourCheck.md), [FundCheck](FundCheck.md), [GovernmentPlayer](GovernmentPlayer.md), [GovernmentPlayerCheck](GovernmentPlayerCheck.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentViewCheck](GovernmentViewCheck.md), [Inbox](Inbox.md), [InboxCheck](InboxCheck.md), [KeptCheck](KeptCheck.md)
 
 ## Enum constants
 
@@ -37,8 +37,8 @@
 | 33 | `GovernmentView.TRANSFER_RAISE_STEP` | `.05` | An illustrative transfer rise: the five-point step the brief gives its test player. |
 | 36 | `GovernmentView.THIN_WORDS` | `"running low"` | What the THIN band is called wherever it is shown (TOUR1: it said "thin"); the band's saved name, which keys its notice, is unchanged. |
 | 39 | `GovernmentView.HOARDING_WORDS` | `"idle cash"` | What the HOARDING band is called wherever it is shown (TOUR1: it said "hoarding"); the band's saved name, which keys its notice, is unchanged. |
-| 222 | `GovernmentView.QUOTED` | `Collections.synchronizedMap(new WeakHashMap<>())` | The last buyback quote of each city and what it was struck on, so a redraw of the Government overview with nothing changed quotes nothing (GV1-R). |
-| 223 | `GovernmentView.QUOTING_PASSES` | `new AtomicInteger()` |  |
+| 231 | `GovernmentView.QUOTED` | `Collections.synchronizedMap(new WeakHashMap<>())` | The last buyback quote of each city and what it was struck on, so a redraw of the Government overview with nothing changed quotes nothing (GV1-R). |
+| 232 | `GovernmentView.QUOTING_PASSES` | `new AtomicInteger()` |  |
 
 ## Fields (state)
 
@@ -48,20 +48,20 @@
 | 48 | `private final Game game` |  |
 | 49 | `private final double treasury, fundCash, fundHoldings, vault, paper, debt, annualRevenue, netWealth, wealth...` |  |
 | 50 | `private Advice advice` |  |
-| 143 | `Debt paper` |  |
-| 144 | `double coupon` |  |
-| 145 | `String taxName` |  |
-| 146 | `double tax, cut, transfer, raise` |  |
-| 198 | `final int month` |  |
-| 199 | `final double cash, owed` |  |
-| 200 | `final Debt[] pieces` |  |
-| 201 | `final double[] principals, market` |  |
+| 152 | `Debt paper` |  |
+| 153 | `double coupon` |  |
+| 154 | `String taxName` |  |
+| 155 | `double tax, cut, transfer, raise` |  |
+| 207 | `final int month` |  |
+| 208 | `final double cash, owed` |  |
+| 209 | `final Debt[] pieces` |  |
+| 210 | `final double[] principals, market` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 17 | 244 | **type** `public final class GovernmentView` | What the government owns net of its paper, in years of its revenue, and the existing levers that can give an excess back (GV1, spec-wealth 3.2). |
+| 17 | 253 | **type** `public final class GovernmentView` | What the government owns net of its paper, in years of its revenue, and the existing levers that can give an excess back (GV1, spec-wealth 3.2). |
 | 41 | 6 | **type** `public enum Band` |  |
 | 44 | 1 | `Band(String label)` _(in GovernmentView.Band)_ |  |
 | 45 | 1 | `public String label()` _(in GovernmentView.Band)_ |  |
@@ -77,26 +77,27 @@
 | 82 | 1 | `public double netWealth()` |  |
 | 83 | 1 | `public double wealthYears()` |  |
 | 84 | 1 | `public Band band()` |  |
-| 87 | 8 | `public static Band bandFor(double years)` | Exact endpoints: 0.1 thin, 0.5 sound, 2 sound, 5 rich; unavailable is no band. |
-| 102 | 11 | `public static Band bandFrom(Band held, double years)` | The band a notice holding {@code held} reports for {@code years}: the held band while the wealth lies within its range widened by BAND_MARGIN of each finite bound (a lower bound L to L x (1 - margin), an upper bound U... |
-| 121 | 4 | `public double withoutNonTax()` | The month's result without what is not a tax (UX20, docs/queue/UX20.md 7, mockup 9's "without the lines that are not tax"): what the taxes took in (BudgetLines.taxes()) less everything paid out (NationalAccounts.getTo... |
-| 126 | 1 | `public boolean buybackAvailable()` |  |
-| 127 | 1 | `public Debt buybackDebt()` |  |
-| 128 | 1 | `public double buybackMonthlySaving()` |  |
-| 129 | 1 | `public String largestTaxName()` |  |
-| 130 | 1 | `public double largestTaxMonthly()` |  |
-| 131 | 1 | `public double taxCutMonthly()` |  |
-| 132 | 1 | `public String transferName()` |  |
-| 133 | 1 | `public double transferMonthly()` |  |
-| 134 | 1 | `public double transferRaiseMonthly()` |  |
-| 137 | 4 | `private Advice advice()` | Advice is only needed on screen, never paid for by the monthly notice or the test player. |
-| 142 | 50 | **type** `private static final class Advice` |  |
-| 148 | 43 | `Advice(Game g, double cash, double owed)` _(in GovernmentView.Advice)_ |  |
-| 194 | 1 | **type** `private record Quote(Debt paper, double coupon)` | The piece worth buying back and the coupon that stops, as one quoting pass found them. |
-| 197 | 23 | **type** `private static final class Stamp` | What a quote was struck on: the month, the cash, the debt, each piece and its principal, and the market's saved inputs. |
-| 203 | 9 | `Stamp(Game g, double cash, double owed)` _(in GovernmentView.Stamp)_ |  |
-| 213 | 6 | `boolean same(Stamp other)` _(in GovernmentView.Stamp)_ |  |
-| 226 | 1 | `static int buybackQuotes()` | How many times a buyback quote has been struck over every piece of debt, for the check that a view with nothing changed reuses the last. |
-| 228 | 8 | `private static Quote buyback(Game g, double cash, double owed)` |  |
-| 237 | 23 | `private static Quote quoteEvery(Game g, double cash)` |  |
+| 90 | 4 | `public static String yearsWords(double years)` | Years of revenue as the sentence says them after "The government" (FWR1): "holds 3.2 years of its revenue", and for a government in debt "owes 12.6 years of its revenue", never "holds -12.6 years" (Jerus, 2026-12-14). |
+| 96 | 8 | `public static Band bandFor(double years)` | Exact endpoints: 0.1 thin, 0.5 sound, 2 sound, 5 rich; unavailable is no band. |
+| 111 | 11 | `public static Band bandFrom(Band held, double years)` | The band a notice holding {@code held} reports for {@code years}: the held band while the wealth lies within its range widened by BAND_MARGIN of each finite bound (a lower bound L to L x (1 - margin), an upper bound U... |
+| 130 | 4 | `public double withoutNonTax()` | The month's result without what is not a tax (UX20, docs/queue/UX20.md 7, mockup 9's "without the lines that are not tax"): what the taxes took in (BudgetLines.taxes()) less everything paid out (NationalAccounts.getTo... |
+| 135 | 1 | `public boolean buybackAvailable()` |  |
+| 136 | 1 | `public Debt buybackDebt()` |  |
+| 137 | 1 | `public double buybackMonthlySaving()` |  |
+| 138 | 1 | `public String largestTaxName()` |  |
+| 139 | 1 | `public double largestTaxMonthly()` |  |
+| 140 | 1 | `public double taxCutMonthly()` |  |
+| 141 | 1 | `public String transferName()` |  |
+| 142 | 1 | `public double transferMonthly()` |  |
+| 143 | 1 | `public double transferRaiseMonthly()` |  |
+| 146 | 4 | `private Advice advice()` | Advice is only needed on screen, never paid for by the monthly notice or the test player. |
+| 151 | 50 | **type** `private static final class Advice` |  |
+| 157 | 43 | `Advice(Game g, double cash, double owed)` _(in GovernmentView.Advice)_ |  |
+| 203 | 1 | **type** `private record Quote(Debt paper, double coupon)` | The piece worth buying back and the coupon that stops, as one quoting pass found them. |
+| 206 | 23 | **type** `private static final class Stamp` | What a quote was struck on: the month, the cash, the debt, each piece and its principal, and the market's saved inputs. |
+| 212 | 9 | `Stamp(Game g, double cash, double owed)` _(in GovernmentView.Stamp)_ |  |
+| 222 | 6 | `boolean same(Stamp other)` _(in GovernmentView.Stamp)_ |  |
+| 235 | 1 | `static int buybackQuotes()` | How many times a buyback quote has been struck over every piece of debt, for the check that a view with nothing changed reuses the last. |
+| 237 | 8 | `private static Quote buyback(Game g, double cash, double owed)` |  |
+| 246 | 23 | `private static Quote quoteEvery(Game g, double cash)` |  |
 
