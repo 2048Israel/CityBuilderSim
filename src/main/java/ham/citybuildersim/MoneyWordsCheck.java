@@ -285,10 +285,11 @@ public class MoneyWordsCheck {
         long started = System.currentTimeMillis();
         int exit = 1;
         try {
+            sourceRules();
             String down = KeptCheck.startJavaFx();
             if (down != null) {
                 System.out.println("skipped: the JavaFX toolkit cannot start here (" + down + "); the pages need it to be drawn");
-                exit = 0;
+                exit = Math.min(fails, 100);
             } else {
                 run();
                 System.out.printf("%n%d assertions, %d failed, %.1f s%n", checks, fails, (System.currentTimeMillis() - started) / 1000.0);
@@ -300,6 +301,49 @@ public class MoneyWordsCheck {
             Currency.use(Currency.DANZIK);
         }
         System.exit(exit);
+    }
+
+    private static void sourceRules() throws java.io.IOException {
+        var findings = MoneyRules.production();
+        for (var rule : MoneyRules.Rule.values()) {
+            var failures = findings.stream().filter(finding -> finding.rule() == rule).toList();
+            check("money source rule " + rule, failures.isEmpty(), failures.isEmpty() ? null : failures.toString());
+        }
+
+        sourceMutation(MoneyRules.Rule.FORMAT, true, "String draw(double cash) { return Money.write(Long.toString((long) cash)); }");
+        sourceMutation(MoneyRules.Rule.FORMAT, true, "String draw(double cost) { return Currency.writing().write(String.format(\"%.0f\", cost)); }");
+        sourceMutation(MoneyRules.Rule.FORMAT, true, "String draw(double invoice) { return String.format(\"%,.0f\", toDollars(invoice)); }");
+        sourceMutation(MoneyRules.Rule.FORMAT, true, "String draw(double cash) { return \"$\" + cash; }");
+        sourceMutation(MoneyRules.Rule.FORMAT, true, "String draw(double invoice) { return Money.money(Math.round(invoice)); }");
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "Object grid() { return Ladder.of(0, 100, 10); }");
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "Object grid(double cash) { return Ladder.dimensionless(0, cash, 1); }");
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "Object steps(double cash) { return MagnitudeSteps.money(cash, 1000); }");
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "Object steps(double cash) { return MagnitudeSteps.count(cash); }");
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "double buybackPreset(double face) { return Math.round(face * 1000) / 1000.0; }");
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, false, "static final double MINIMUM_ISSUE_FLOOR = 50; double issue() { return MINIMUM_ISSUE_FLOOR; }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false, "boolean affordable(double cash, double invoice) { return cash + 1e-9 >= invoice; }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false, "static final double EPS = 1e-9; boolean covers(double paid, double face) { return face - paid < EPS; }");
+        check("the source rules allow money formatting, foreign figures, ratios, and typed steps",
+                MoneyRules.mutation("""
+                        String local(double cash) { return MoneyText.write(MoneyText.input(cash)); }
+                        String fx(double rate) { return Money.write(fxRate(rate)); }
+                        String foreign(double usd) { return String.format("US$%.2f", usd); }
+                        String ratio(double rate) { return String.format("%.2f%%", rate); }
+                        Object count(long parcels) { return MagnitudeSteps.count(parcels); }
+                        Object steps(double cash, Denomination unit) { return MagnitudeSteps.money(cash, 1000, unit); }
+                        """, true).isEmpty());
+        check("the source rules allow scaled floors and relative cash tolerances",
+                MoneyRules.mutation("""
+                        static final double MINIMUM_ISSUE_FLOOR = 50;
+                        double floor(Denomination unit) { return unit.money(MINIMUM_ISSUE_FLOOR); }
+                        boolean paid(double cash, double face) { return cash >= face * (1 - 1e-9); }
+                        """, false).isEmpty());
+    }
+
+    private static void sourceMutation(MoneyRules.Rule rule, boolean ui, String member) throws java.io.IOException {
+        var findings = MoneyRules.mutation(member, ui);
+        check("source rule " + rule + " rejects " + member,
+                !findings.isEmpty() && findings.stream().allMatch(finding -> finding.rule() == rule), findings.toString());
     }
 
     static void run() throws Exception {

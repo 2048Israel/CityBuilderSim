@@ -681,7 +681,7 @@ final class ZoningScreen {
     static final double SHARE_STEP = .005;
 
     /** A price share's step: five points of the going price, a twentieth (PolicyScreen's TUITION_STEP's). */
-    static final double PRICE_STEP = .05;
+    static final double PRICE_SHARE_STEP = .05;
 
     /** The forest law's step: a point of the forest. */
     static final double LAW_STEP = .01;
@@ -998,7 +998,7 @@ final class ZoningScreen {
     VBox priceCard(String s, String name) {
         double current = priceNow(s);
         Lever lever = new Lever(priceKey(s), possessive(name) + " zone, of the going price", current,
-                Ladder.dimensionless(0, Zoning.MAX_PRICE_SHARE, PRICE_STEP), PolicyScreen::pct0, v -> applyZone(s));
+                Ladder.dimensionless(0, Zoning.MAX_PRICE_SHARE, PRICE_SHARE_STEP), PolicyScreen::pct0, v -> applyZone(s));
         Ladder ladder = ladderOf(lever);
         double going = ui.game.getLandManager().getPricePerSqFt();
         String status = "The going business price is " + groundPrice(going) + " a m².";

@@ -6904,8 +6904,8 @@ final class FinancesScreen {
        ===================================================================== */
 
     /** A bond's price, per 100 of face. */
-    static String per100(double price) {
-        return Double.isFinite(price) && price > 0 ? String.format("%.2f", price * 100) : "—";
+    static String per100(double ratio) {
+        return Double.isFinite(ratio) && ratio > 0 ? String.format("%.2f", ratio * 100) : "—";
     }
 
     /** No bond outstanding: the spec's T70. */

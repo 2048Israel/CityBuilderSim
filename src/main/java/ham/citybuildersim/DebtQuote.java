@@ -214,9 +214,9 @@ public record DebtQuote(
         return faceValue > 0 ? cashReceived / faceValue * 100 : 0;
     }
 
-    /** True when the city receives less than it will repay. */
+    /** True when the city receives less than face, allowing for rounding relative to face. */
     public boolean isDiscount() {
-        return cashReceived < faceValue - 1e-9;
+        return cashReceived < faceValue * (1 - 1e-9);
     }
 
     /**

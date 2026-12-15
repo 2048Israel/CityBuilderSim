@@ -6325,7 +6325,7 @@ final class PolicyScreen {
             card.getChildren().add(Kept.scope("zeros", () -> {
                 FlowPane line = Kept.flow(8, 6);
                 line.setAlignment(Pos.CENTER_LEFT);
-                line.getChildren().add(Kept.scope("lead", () -> words("At $0, so not drawn:", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+                line.getChildren().add(Kept.scope("lead", () -> words("At " + money(0) + ", so not drawn:", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
                 for (PromisesFlow.Zero z : flow.zeros()) {
                     line.getChildren().add(Kept.scope("zero:" + z.key(), () -> doorPill(z.label() + " · " + z.words(), zeroIcon(z.key()), Palette.MONEY,
                             () -> promiseDoor(z.door()))));
@@ -7529,12 +7529,12 @@ final class PolicyScreen {
         // The amount, in the staged basis's unit: the same dial re-ranged. Its "current" is what today's grant IS
         // in that unit, so a thumb put back is a grant unchanged; applied WITH the basis it was read in.
         double amountNow = wantBasis == basis ? amount : ui.game.grantAmountAs(wantBasis);
-        double amountMax = policy.maxGrantAmount(wantBasis);
+        double basisMax = policy.maxGrantAmount(wantBasis);
         Denomination denomination = ui.game.getDenomination();
-        double foundingMax = amountMax * denomination.getUnit();
+        double foundingMax = basisMax * denomination.getUnit();
         Ladder.Grid amountGrid = wantBasis == TaxPolicy.GrantBasis.FIXED
                 ? Ladder.money(0, foundingMax, foundingMax / 100, denomination)
-                : Ladder.dimensionless(0, amountMax, .01);
+                : Ladder.dimensionless(0, basisMax, .01);
         Lever amountLever = new Lever("grantAmount", "...at", amountNow, amountGrid,
                 v -> docking && wantBasis == TaxPolicy.GrantBasis.FIXED ? unitPrice(v * ui.game.getExpectations().getExpectedLevel()) : amountWords(wantBasis, v, ui.game.getExpectations().getExpectedLevel()), v -> policy.setGrant(wantBasis, v));
         Ladder ladder = ladderOf(amountLever);

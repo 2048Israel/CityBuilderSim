@@ -2452,7 +2452,8 @@ final class FundScreen {
                 down.getChildren().add(Kept.scope("down:-" + s, () -> stepChip("−" + d(g, s), () -> { amount = Math.max(0, amount - s); review = false; redraw(); }, true)));
             }
         } else {
-            for (double s : MagnitudeSteps.count(amount)) {
+            double shareCount = amount;
+            for (double s : MagnitudeSteps.count(shareCount)) {
                 up.getChildren().add(Kept.scope("up:+" + s, () -> stepChip("+" + shares(s).replace(".00", ""), () -> { amount += s; review = false; redraw(); }, false)));
                 down.getChildren().add(Kept.scope("down:-" + s, () -> stepChip("−" + shares(s).replace(".00", ""), () -> { amount = Math.max(0, amount - s); review = false; redraw(); }, true)));
             }
