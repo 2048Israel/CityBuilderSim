@@ -2040,6 +2040,9 @@ public class HouseholdCheck {
         close("Food help is the amount paid at the till", flow.out(HouseholdFlow.FOOD_AID), paid, 1e-12);
         close("...and is absent from EI", flow.out(HouseholdFlow.BENEFITS), 0, 0);
         close("...and takes the flow across zero", HouseholdFlow.left(flow), paid - gap, 1e-9);
+        Sankey month = HouseholdFlow.month(flow);
+        close("the compact flow still shows the help", month.out(HouseholdFlow.FOOD_AID), paid, 1e-12);
+        close("...and still closes after all the costs", HouseholdFlow.left(month), paid - gap, 1e-9);
         assertTrue("only the aided stage is never short",
                 bal.monthsOfCover(town, hh, shape, tier, AdultStage.YOUNG) == Double.POSITIVE_INFINITY);
         close("the unaided stage has finite cover", bal.monthsOfCover(town, hh, shape, tier, AdultStage.ESTABLISHED),

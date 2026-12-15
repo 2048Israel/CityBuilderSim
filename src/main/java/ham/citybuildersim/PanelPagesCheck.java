@@ -94,7 +94,7 @@ import java.util.List;
  *      each tier with earners (its icon, its wage), a row to each family shape in the two bands with its icon, and every cell is the month statementFor(...stage) leaves,
  *      blank where nobody lives and red or green by its sign; the "every household" row foots each column as the tier's row says, never $0 under a tier nobody earns in;
  *      the retired are cell(retiredShape, tier); each tile outside the families its model's figure; the switch to Months of cover shows monthsOfCover(...stage) per cell
- *      ("never short", blank) and stays across a month; a click on a cell opens its flow (HouseholdFlow.of), "The statement" says every line of statementFor() with the
+ *      ("never short", blank) and stays across a month; a click on a cell opens its flow (HouseholdFlow.of), "Every number" says every line of statementFor() with the
  *      fee parts of feePartsFor(), a tier's head opens HouseholdFlow.ofTier's, a second click closes; the books' type is 10 px or more outside the flow's drawing; every
  *      FamilyStructure and PayTier has an icon (Icons.ofShape, ofTier); with none open the panel says where the books will stand, Wide shows the common household's.
  *
@@ -2534,25 +2534,21 @@ public class PanelPagesCheck {
     /** The month's flow of a family's cell or of a tier ("tier:N"), as the books draw it: HouseholdFlow.of() or ofTier(). */
     static Sankey flowOf(String key) {
         HouseholdAccounts hh = g.getHouseholds();
-        if (key.startsWith("tier:")) return HouseholdFlow.ofTier(hh, Integer.parseInt(key.substring(5)));
+        if (key.startsWith("tier:")) return HouseholdFlow.month(HouseholdFlow.ofTier(hh, Integer.parseInt(key.substring(5))));
         String[] p = key.split(":");
-        return HouseholdFlow.of(hh, g.getFamilies(), FamilyStructure.valueOf(p[1]), PayTier.values()[Integer.parseInt(p[0])]);
+        AdultStage stage = p.length == 3 ? AdultStage.valueOf(p[2]) : AdultStage.ESTABLISHED;
+        return HouseholdFlow.month(HouseholdFlow.of(hh, g.getFamilies(), FamilyStructure.valueOf(p[1]), PayTier.values()[Integer.parseInt(p[0])], stage));
     }
 
-    /**
-     * REV-HHS1 3: the docked flow's take-home node says "Take-home" only where it carries no short band; where the month cost more than came in
-     * the node carries the band too and says HouseholdFlow.COST_WORDS over the band's HouseholdFlow.SHORT_WORDS, and no words say savings or loans
-     * paid it: the flow is derived from the totals, and no getter says what met the shortfall.
-     */
+    /** The hub carries gross income or the costs including the shortfall. It must never claim to know how a shortfall was funded. */
     static void flowNamed(String key, String what) throws Exception {
         Sankey flow = flowOf(key);
-        boolean shortMonth = flow.node(HouseholdFlow.SHORT) != null && flow.drawn(HouseholdFlow.SHORT);
+        boolean shortMonth = flow.drawn(HouseholdFlow.SHORT);
         List<String> words = b.dockWords();
-        check("dock: " + what + ": the flow's take-home says \"Take-home\" only with no short band; with one (here " + shortMonth + ") it says \""
-                        + HouseholdFlow.COST_WORDS + "\" over the band \"" + HouseholdFlow.SHORT_WORDS + "\", and no words claim savings or loans paid it (REV-HHS1 3)",
-                (shortMonth ? words.contains(HouseholdFlow.COST_WORDS) && words.contains(HouseholdFlow.SHORT_WORDS) && !words.contains("Take-home")
-                        : words.contains("Take-home") && !words.contains(HouseholdFlow.COST_WORDS))
-                        && words.stream().noneMatch(x -> x.contains("savings or loans")), words.toString());
+        check("dock: " + what + ": the middle band includes the shortfall only in a short month and says what it carries",
+                (shortMonth ? words.contains(HouseholdFlow.COST_WORDS) && words.contains(HouseholdFlow.SHORT_WORDS)
+                        : words.contains("Comes in") && !words.contains(HouseholdFlow.COST_WORDS))
+                        && !words.contains("Take-home") && words.stream().noneMatch(x -> x.contains("savings or loans")), words.toString());
     }
 
     /** The eight fee parts of a statement (the homes' power the eighth since PW8, 2026-12-08), by the line each is printed as, from HouseholdAccounts.feePartsFor(); the care and school fees are always a line, the others when they cost anything. */
@@ -2573,10 +2569,11 @@ public class PanelPagesCheck {
         HouseholdAccounts hh = g.getHouseholds();
         HouseholdAccounts.Statement s = hh.statementFor(g.getFamilies(), shape, tier, stage);
         List<String> out = new ArrayList<>(List.of("What comes in", "Wage tax at"));
-        double income = Money.toDollars(s.income());
-        double pension = RetiredHousehold.pensionersIn(shape) * Money.toDollars(hh.getPensionPerSenior());
-        if (shape.earners() > 0) out.add(Money.tightMoney(income - pension));
-        if (pension > .005) out.add(Money.tightMoney(pension));
+        HouseholdAccounts.IncomeParts parts = hh.incomePartsFor(g.getFamilies(), shape, tier);
+        if (shape.earners() > 0) out.add(dollars(parts.wages()));
+        if (Money.toDollars(parts.benefit()) > .005) out.addAll(List.of("EI, an adult at the table out of work", dollars(parts.benefit())));
+        if (Money.toDollars(parts.pension()) > .005) out.add(dollars(parts.pension()));
+        if (s.foodHelp() > 0) out.addAll(List.of("Food help", dollars(s.foodHelp())));
         // The split, the take-home: the accounts' own (REV-HHS1 delta 2's 1); dockBasket() holds the split to the tier's rows.
         out.add(b.costWords(Money.toDollars(hh.wageTaxOf(s, tier))));
         double contributions = Money.toDollars(hh.contributionsOf(s, tier));
@@ -2585,7 +2582,7 @@ public class PanelPagesCheck {
                 "The shopping basket", b.costWords(Money.toDollars(s.shopping()))));
         for (Object[] line : feeLines(hh.feePartsFor(shape, tier))) {
             double part = (double) line[1];
-            if (part > .005 || (boolean) line[2]) out.addAll(List.of((String) line[0], b.costWords(Money.toDollars(part))));
+            if (Money.toDollars(part) > .005 || (boolean) line[2]) out.addAll(List.of((String) line[0], b.costWords(Money.toDollars(part))));
         }
         out.addAll(List.of(s.left() < 0 ? "Short by" : "Left over", Money.tightMoney(Money.toDollars(s.left()))));
         return out;
@@ -2841,8 +2838,10 @@ public class PanelPagesCheck {
                 {"THE RETIRED", Money.tightMoney(Money.toDollars(hh.getPensionPerSenior())), "HouseholdAccounts.getPensionPerSenior()"},
                 {"THEY KEEP", model[0][1], "HouseholdAccounts.getSavingRate()"},
                 {"RENT TAKES", model[1][1], "HouseholdAccounts.getRentBurden()"}};
+            // The matrix also says THE RETIRED. In the panel it now stands above the head.
+            List<String> headWords = words.subList(Math.max(0, words.indexOf("GOING SHORT")), words.size());
             for (String[] h : head) {
-                check(form + ": the head's " + h[0] + " is the model's " + h[2] + " (" + h[1] + ")", h[1].equals(after(words, h[0])), String.valueOf(after(words, h[0])));
+                check(form + ": the head's " + h[0] + " is the model's " + h[2] + " (" + h[1] + ")", h[1].equals(after(headWords, h[0])), String.valueOf(after(headWords, h[0])));
             }
             check(form + ": ...income per resident is not on the page (mockup 11's head has no such figure)", !b.says("INCOME PER RESIDENT"), words.toString());
             PanelBench.Vital hungry = vitals.get(2), without = vitals.get(4);
@@ -2961,16 +2960,16 @@ public class PanelPagesCheck {
                 check(form + ": with no cell open the books are the most common household's (" + common + "), said so, drawn as its flow with every node's label, and openCell stays empty",
                         !common.isEmpty() && b.openKey().isEmpty() && b.says(PanelBench.commonHousehold()) && b.hasFlow() && b.words().containsAll(labels), labels + " " + b.words());
             } else {
-                check(form + ": with no cell open nothing is docked beside the panel (HHS1), and one line says where the books will stand", b.dockPage() == null && !b.says("× close") && b.says("Click a household below"), b.dockPage() + " " + b.words());
+                check(form + ": with no cell open nothing is docked beside the panel (HHS1), and one line says where the books will stand", b.dockPage() == null && !b.says("× close") && b.says("Click a household to open"), b.dockPage() + " " + b.words());
             }
 
-            // A family cell clicked opens its month as a flow (HouseholdFlow.of), and "The statement" is every line of statementFor() with the seven fee parts.
+            // A family cell clicked opens its month as a flow (HouseholdFlow.of), and "Every number" is every line of statementFor() with the seven fee parts.
             List<String> opens = new ArrayList<>(List.of(famCells.get(0), b.commonCell(), famCells.get(famCells.size() - 1)));
             List<String> carried = new ArrayList<>();
             for (String key : famCells) {
                 String[] p = key.split(":");
                 HouseholdAccounts.FeeParts f = hh.feePartsFor(FamilyStructure.valueOf(p[1]), PayTier.values()[Integer.parseInt(p[0])]);
-                for (Object[] line : feeLines(f)) if ((double) line[1] > .005 && !carried.contains((String) line[0])) { carried.add((String) line[0]); opens.add(key); }
+                for (Object[] line : feeLines(f)) if (Money.toDollars((double) line[1]) > .005 && !carried.contains((String) line[0])) { carried.add((String) line[0]); opens.add(key); }
             }
             check("fixture: the town charges the care and school fees, and these parts as well: " + carried + " (the statement prints each fee part that costs anything; the young town charges the care and school fees alone)", carried.contains("Healthcare and school fees"), carried.toString());
             List<PanelBench.MatrixRow> frows = b.matrixRows();
@@ -2994,7 +2993,7 @@ public class PanelPagesCheck {
                 List<String> now = b.words();
                 StringBuilder gone = new StringBuilder();
                 for (String l : lines) if (now.stream().noneMatch(w -> w.contains(l))) gone.append(l).append("; ");
-                check(form + ": \"The statement\" of " + key + " says every line of statementFor() and the fee parts of feePartsFor() with their figures " + lines, gone.length() == 0 && b.openKey().equals(key), gone.toString());
+                check(form + ": \"Every number\" of " + key + " says every line of statementFor() and the fee parts of feePartsFor() with their figures " + lines, gone.length() == 0 && b.openKey().equals(key), gone.toString());
                 held(form + " with " + key + " open as a statement");
                 double stType = wide ? label : b.dockType();
                 check(form + ": ...the statement's type is " + label + " px or more (" + key + ")", stType >= label, String.valueOf(stType));
@@ -3024,16 +3023,18 @@ public class PanelPagesCheck {
             // (in the panel 12b reads these in the dock, at the window it fits them in).
             for (String key : wide ? List.of(retiredKeys.get(0), outsideKeys.get(0), outsideKeys.get(outsideKeys.size() - 1)) : List.<String>of()) {
                 b.openCell(key);
+                if (retiredKeys.contains(key)) b.chip(PanelBench.statementHalf());
                 List<String> lines = b.statementWords(key);
                 check(form + ": the books of " + key + " say the statement's lines the model has " + lines, b.words().containsAll(lines) && b.openKey().equals(key), b.words().toString());
                 held(form + " with " + key + " open");
+                if (retiredKeys.contains(key)) b.chip(PanelBench.flowHalf());
             }
             b.openCell("");
             // A cell open whose households have gone (and a key that is no cell) is no cell open, in the draw that finds it and the next one.
             for (String key : b.emptyCells()) {
                 b.openCell(key);
                 List<String> at = b.words();
-                boolean open = b.openKey().isEmpty(), shut = wide ? b.says(PanelBench.commonHousehold()) && !b.says(PanelBench.quietBooks()) : b.says("Click a household below") && !b.says("× close") && b.dockPage() == null;
+                boolean open = b.openKey().isEmpty(), shut = wide ? b.says(PanelBench.commonHousehold()) && !b.says(PanelBench.quietBooks()) : b.says("Click a household to open") && !b.says("× close") && b.dockPage() == null;
                 b.redraw();
                 check(form + ": the cell " + key + ", with no household in it, is no cell open, and the page is the one with none, the same drawn again", open && shut && b.words().equals(at),
                         "open \"" + b.openKey() + "\" shut " + shut + " same " + b.words().equals(at) + " " + at);
@@ -3171,7 +3172,7 @@ public class PanelPagesCheck {
                 check("dock at " + size + ": ...no words over words (the flow's labels among them), none cut, none past the dock's sides, none under the type floor (" + key + ")",
                         faults.isEmpty(), faults.size() + " faults: " + first(faults, 4));
                 if (key.equals(common)) {
-                    dockBasket(common);
+                    checkMonth(common);
                     dockHalves(common);
                 } else if (key.equals(tierKey)) {
                     List<String> labels = flowLabels(key);
@@ -3179,6 +3180,11 @@ public class PanelPagesCheck {
                     held("household money with a tier's books open in the dock");
                     flowNamed(key, "the books of " + key);
                 } else {
+                    if (retiredKeys.contains(key)) {
+                        check("a retired household opens the same three cards as a working family",
+                                b.dockWords().containsAll(List.of("Food", "What they have", "Cards", "Net worth")), b.dockWords().toString());
+                        b.chip(PanelBench.statementHalf());
+                    }
                     List<String> lines = b.statementWords(key);
                     check("dock: the books of " + key + " say the statement's lines the model has " + lines, b.dockWords().containsAll(lines) && b.openKey().equals(key), b.dockWords().toString());
                     // A ledger with no statement keeps what they planned to spend, not a shopping bill: its share is named planned (REV-HHS1 delta 2's 2).
@@ -3188,6 +3194,7 @@ public class PanelPagesCheck {
                             + "\" (REV-HHS1 delta 2's 2)" + (shares ? "" : ": no shares drawn, no money to spend"),
                             !shares || dw.contains(PanelBench.planShare()) && !dw.contains(PanelBench.shoppingShare()), dw.toString());
                     held("household money with " + key + " open in the dock");
+                    if (retiredKeys.contains(key)) b.chip(PanelBench.flowHalf());
                 }
             }
             if (jerus) check("fixture: the family's books (" + common + ") are the tallest of the kinds, so the laptop's window measures the tallest", tall.values().stream().allMatch(h -> h <= tall.getOrDefault(common, 0.0) + .5), tall.toString());
@@ -3202,7 +3209,7 @@ public class PanelPagesCheck {
     }
 
     /**
-     * The docked books of the family `key`, open as a flow: its nodes' labels (HouseholdFlow.of); then "The statement", every line of statementFor()
+     * The docked books of the family `key`, open as a flow: its nodes' labels (HouseholdFlow.of); then "Every number", every line of statementFor()
      * and the fee parts with their figures, in two columns; each whole and readable (section 2) and at the books' type or more (section 12b).
      */
     static void dockHalves(String key) throws Exception {
@@ -3213,20 +3220,48 @@ public class PanelPagesCheck {
         flowNamed(key, "the books of " + key);
         check("dock: ...the books' type is " + label + " px or more outside the flow's drawing (the drawer's own labels are UX24's size, which SankeyCheck guards)", b.dockType() >= label, String.valueOf(b.dockType()));
         b.chip(PanelBench.statementHalf());
+        dockBasket(key);
         List<String> lines = statementExpect(key);
         List<String> now = b.dockWords();
         StringBuilder gone = new StringBuilder();
         for (String l : lines) if (now.stream().noneMatch(w -> w.contains(l))) gone.append(l).append("; ");
-        check("dock: \"The statement\" of " + key + " says every line of statementFor() and the fee parts of feePartsFor() with their figures " + lines, gone.length() == 0 && b.openKey().equals(key), gone.toString());
+        check("dock: \"Every number\" of " + key + " says every line of statementFor() and the fee parts of feePartsFor() with their figures " + lines, gone.length() == 0 && b.openKey().equals(key), gone.toString());
         held("household money with " + key + " open as a statement in the dock");
         double[] fit = b.dockFit();
-        check("dock: ...and on \"The statement\" too the books are in one frame, no scrolling (REV-HHS1 6: the half switched to, not the flow alone)",
+        check("dock: ...and on \"Every number\" too the books are in one frame, no scrolling (REV-HHS1 6: the half switched to, not the flow alone)",
                 fit != null && fit[3] == 0 && fit[0] <= fit[1] + .5,
                 fit == null ? "nothing docked" : String.format(java.util.Locale.ROOT, "cards %.0f px tall in a room of %.0f", fit[0], fit[1]));
         List<String> faults = b.dockFaults();
         check("dock: ...the statement's two columns: no words over words, none cut, none past the dock's sides, none under " + label + " px", faults.isEmpty() && b.dockType() >= label,
                 faults.size() + " faults: " + first(faults, 4) + "; type " + b.dockType());
         b.chip(PanelBench.flowHalf());
+    }
+
+    /** The four tiles, the three cards and the single fees band on The month. */
+    static void checkMonth(String key) throws Exception {
+        String[] p = key.split(":");
+        FamilyStructure shape = FamilyStructure.valueOf(p[1]);
+        PayTier tier = PayTier.values()[Integer.parseInt(p[0])];
+        AdultStage stage = p.length == 3 ? AdultStage.valueOf(p[2]) : AdultStage.ESTABLISHED;
+        HouseholdBalance bal = g.getHouseholdBalance();
+        Household own = bal.cell(shape, tier, stage);
+        HouseholdAccounts.Statement s = g.getHouseholds().statementFor(g.getFamilies(), shape, tier, stage);
+        List<String> words = b.dockWords();
+        String left = (s.left() >= HouseholdBooks.HALF_DOLLAR ? "+" : "") + dollars(s.left());
+        check("dock: the four tiles include the paid help once and value all holdings less both debts",
+                dollars(s.comesIn()).equals(after(words, "Comes in")) && dollars(s.goesOut()).equals(after(words, "Goes out"))
+                        && left.equals(after(words, "Left over")) && dollars(HouseholdBooks.worthOf(bal, own)).equals(after(words, "Net worth")),
+                words.toString());
+        check("dock: Food, What they have and Cards show the sale, holdings and credit, leaving the ledger on Every number",
+                words.containsAll(List.of("Food", "What they have", "Cards"))
+                        && dollars(own.assistance()).equals(after(words, "Food help paid"))
+                        && dollars(bal.sharesValue(own)).equals(after(words, "Shares"))
+                        && dollars(HouseholdBooks.paperAndAbroad(bal, own)).equals(after(words, "Bonds and money abroad"))
+                        && dollars(own.creditRoom(own.disposable())).equals(after(words, "Could still borrow"))
+                        && !words.contains(PanelBench.wantedToSpend()) && !words.contains(PanelBench.worth()), words.toString());
+        check("dock: one band for all fees and no more than two steps",
+                flowOf(key).nodes().stream().allMatch(n -> n.column() <= 2 && !HouseholdFlow.FEE_PARTS.contains(n.key()))
+                        && !words.contains("THE FEES"), words.toString());
     }
 
     /** The basket's words in the docked books of the family `key`, open, true to their sources, and the four figures on top the model's (section 12b). */
@@ -3410,10 +3445,10 @@ public class PanelPagesCheck {
                             bal.paperValue(own), own.paper(), bal.bondsValue(own), own.bonds(), bal.sharesValue(own), sharesAt, stakeGap, bal.financialAssets(own), own.savings() + holdings));
             // ...and a month that cost more than came in (REV-HHS1 3): the drive to work raised until the statement's left over is -$20, so
             // the flow closes a short band into its take-home node.
-            HouseholdAccounts.Statement st = hh.statementFor(g.getFamilies(), shape, tier); // the flow's own (HouseholdFlow.of())
+            HouseholdAccounts.Statement st = hh.statementFor(g.getFamilies(), shape, tier, stage); // the flow's own (HouseholdFlow.of())
             if (st.left() > -.02) f.element(hh, "rowFuel", t, Forced.at(hh, "rowFuel", t) + (st.left() + .02) * people / shape.size());
             check("fixture: ...and its month cost more than came in: the flow draws the short band (HouseholdFlow.SHORT)", flowOf(common).drawn(HouseholdFlow.SHORT),
-                    String.valueOf(hh.statementFor(g.getFamilies(), shape, tier).left()));
+                    String.valueOf(hh.statementFor(g.getFamilies(), shape, tier, stage).left()));
 
             double[][] sizes = {DOCK_WINDOWS[0], {1280, 560}};
             for (double[] w : sizes) {
@@ -3447,7 +3482,6 @@ public class PanelPagesCheck {
                             StringBuilder gone = new StringBuilder();
                             for (String n : feeNames) if (words.stream().noneMatch(x -> x.contains(n))) gone.append(n).append("; ");
                             check("fullest at " + size + ": the statement draws all eight fee parts by name " + feeNames, gone.length() == 0, gone + " " + words);
-                        } else {
                             check("fullest at " + size + ": a holding abroad worth under a dollar here keeps its line and its US$2 (\"(US$2)\"), not named among the lines of nothing (REV-HHS1 1)",
                                     words.stream().anyMatch(x -> x.contains("(US$2)")), words.toString());
                             check("fullest at " + size + ": the city's paper and the businesses' bonds at a fifth of a $2 face keep their lines and their face (\"($2 of face)\", twice) (REV-HHS1 1)",
@@ -3455,6 +3489,8 @@ public class PanelPagesCheck {
                             check("fullest at " + size + ": the student loan is a line (\"Student loan\") with its note", words.stream().anyMatch(x -> x.startsWith("Student loan")), words.toString());
                             check("fullest at " + size + ": the capped plan is a label, the planned line's name (\"" + PanelBench.cappedPlan() + "\"), not a sentence across the card (REV-HHS1 delta 3's 2), and nothing says the baskets are what was eaten (delta 2's 2)",
                                     words.contains(PanelBench.cappedPlan()) && words.stream().noneMatch(x -> x.contains("What they ate is") || x.startsWith("They planned less than they wanted")), words.toString());
+                        } else {
+                            checkMonth(common);
                             flowNamed(common, "the fullest ledger at " + size + ", its month short");
                         }
                     }
@@ -3554,7 +3590,7 @@ public class PanelPagesCheck {
                 List<String> faults = b.dockFaults(), spills = b.dockSpills();
                 check("ordinary at " + size + ", " + half + ": no words over words, none cut, none past the dock's sides", faults.isEmpty(), faults.size() + " faults: " + first(faults, 4));
                 check("ordinary at " + size + ", " + half + ": no name or figure runs past its column, tile or half", spills.isEmpty(), spills.size() + " spills: " + first(spills, 4));
-                if (!statement) {
+                if (statement) {
                     List<String> words = b.dockWords();
                     check("ordinary at " + size + ": the student loan is a line (\"Student loan\") under its own head (\"" + PanelBench.studentHead() + "\"), with its note",
                             words.contains(PanelBench.studentHead()) && words.stream().anyMatch(x -> x.startsWith("Student loan")) && words.stream().anyMatch(x -> x.contains("left to run")), words.toString());
@@ -3605,6 +3641,7 @@ public class PanelPagesCheck {
             b.openCell("");
             b.openCell(common);
             oneFrame("well-off at " + size);
+            b.chip(PanelBench.statementHalf());
             List<String> rw = b.dockWords();
             check("well-off at " + size + ": the holdings stand in a block of their own (\"" + PanelBench.paperHead() + "\"): Kept abroad, City paper and Business bonds, with what each paid",
                     rw.contains(PanelBench.paperHead()) && rw.contains("Kept abroad") && rw.contains("City paper") && rw.contains("Business bonds")
@@ -3670,7 +3707,10 @@ public class PanelPagesCheck {
                                 + ", holdings column " + (paperNow == null ? "none" : paperNow[0] + (paperNow[1] == paperAt[1] ? " same node" : " new node")));
                 // A block that stays may leave the month's tallest column a little taller than placing it again would: this month, with every
                 // row that comes and goes at once, the card fits or its scroller stops above the console, and its measures are printed.
-                if (month.startsWith("with ")) oneFrame("well-off at " + size + ", a month with the five rows", true);
+                if (month.startsWith("with ")) {
+                    oneFrame("well-off at " + size + ", a month with the five rows", true);
+                    b.chip(PanelBench.statementHalf());
+                }
             }
 
             // Back to the flow while a family's books, which have the switch, are open (a kind outside the families has none).
@@ -3690,10 +3730,12 @@ public class PanelPagesCheck {
                 HouseholdBooks books = HouseholdBooks.outside(bal, hh, g.getFamilies(), old);
                 double matrix = bal.monthsOfCover(g.getFamilies(), hh, old.shape(), ((RetiredHousehold) old).formerTier());
                 b.openCell("OUT:" + old.key());
+                b.chip(PanelBench.statementHalf());
                 List<String> ow = b.dockWords();
                 String note = PanelBench.shortNote(books);
                 check("the retired (OUT:" + old.key() + "), no pension: short, and the note says by how much with the months of savings behind it, their matrix cell's monthsOfCover() (" + note + ") (REV-HHS1-c 1b)",
                         note != null && books.cover() == matrix && ow.contains(note), "cover " + books.cover() + ", matrix " + matrix + "; " + ow);
+                b.chip(PanelBench.flowHalf());
             }
             // A ledger outside the families with money to spend, so its shares are drawn (12b's kinds have none to spend in this town): the
             // plan's share is "Planned", never "Shopping" (REV-HHS1 delta 2's 2).

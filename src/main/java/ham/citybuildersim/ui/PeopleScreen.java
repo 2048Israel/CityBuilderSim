@@ -4089,7 +4089,7 @@ final class PeopleScreen {
     static final String TIER_KEY = "tier:";
 
     /** The two halves of an open household's books, as the switch names them (UX20, mockup 13). */
-    static final String FLOW_HALF = "The flow", STATEMENT_HALF = "The statement";
+    static final String FLOW_HALF = "The month", STATEMENT_HALF = "Every number";
 
     /**
      * Which half of the books shows: false the month as a flow, which opens first, true its statement. Kept across a month and from one
@@ -4101,7 +4101,7 @@ final class PeopleScreen {
     final SankeyPane.Camera booksCamera = new SankeyPane.Camera();
 
     /** The room the books' two-way switch takes before its chips wrap (the flow's and the statement's, and the gap between): the rest of the line is its caption's. */
-    private static final double BOOKS_SWITCH = 180;
+    private static final double BOOKS_SWITCH = 200;
 
     /** The dock's page key for a household's books docked beside the panel (HHS1): the cards PageDock holds are drawn and kept under it. */
     static final String BOOKS_DOCK = "household books";
@@ -4124,7 +4124,7 @@ final class PeopleScreen {
     static final String CAPPED_PLAN = "Planned, capped";
 
     /** What the books say under the shops' figure (HHS1): that it is a head's share of everyone's spending there. One that fits its column (REV-HHS1 delta 3's 2). */
-    static final String PLAN_AND_SHOPS = "The shops' line is the city's spending shared by head, not theirs alone.";
+    static final String PLAN_AND_SHOPS = "Shopping uses the city's spending per head from the previous sale. Food help and baskets are from the latest sale. Savings movements are separate.";
 
     /** Household.debt()'s one name, on the tile and in the column (REV-HHS1-c 3); Wide's long label is "Owed on their cards". */
     static final String OWED_ON_CARDS = "Owed on cards";
@@ -4149,7 +4149,7 @@ final class PeopleScreen {
     static final double BOOKS_MOST = 760;
 
     /** The height of the flow's drawing in the docked books (HHS1): chosen so a family's card, with its three columns under it, is in one frame at 1536 x 958. */
-    static final double DOCK_FLOW_TALL = 170;
+    static final double DOCK_FLOW_TALL = 205;
 
     /**
      * The least the flow's drawing gives way to keep the card in one frame (REV-HHS1-c 4: at 1536 x 864 the card stood 28 px over its room
@@ -4560,6 +4560,10 @@ final class PeopleScreen {
             if (own == null || own.households() < .5) return null;
             title = own.label();
             who = whoWords(bal, own);
+            if (own instanceof RetiredHousehold r) {
+                tier = r.formerTier();
+                s = hh.cellStatement(families, r.shape(), tier);
+            }
         } else if (key.startsWith(TIER_KEY)) {
             tierRow = tierRowOf(key);
             if (tierRow < 0 || hh.getRowHouseholds(tierRow) < .5) return null;
@@ -4595,11 +4599,16 @@ final class PeopleScreen {
                         ? bal.monthsOfCover(families, hh, cell.shape(), payTier, cell.stage()) : Double.NaN)
                 : HouseholdBooks.outside(bal, hh, families, ledger);
         // Where the ledger and the month derived from the tier's totals disagree, said so in the head under the who-line (REV-HHS1 delta 2's 3).
-        final String gap = cell != null && ledger.households() >= .5 ? gapWords(books) : null;
+        final String gap = statementView && cell != null && ledger.households() >= .5 ? gapWords(books) : null;
         // The switch of the month's two halves stands in the head, on the title's line (REV-HHS1-c 2: a row of its own took 30 px of the frame).
         card.getChildren().add(Kept.scope("head", () -> dockHead(name, line,
                 cell != null ? new String[] {Icons.ofShape(cell.shape()), Icons.ofTier(payTier)}
-                        : payTier != null ? new String[] {Icons.ofTier(payTier)} : new String[0], !outside, gap, inner)));
+                        : payTier != null ? new String[] {Icons.ofTier(payTier)} : new String[0], !outside || st != null, gap, inner)));
+
+        if (!statementView && st != null) {
+            addMonth(card, key, hh, bal, families, ledger, payTier, st, inner, true);
+            return card;
+        }
 
         // The four figures, the model's: take-home, what is left of it, what they have put by and what they owe.
         if (ledger != null) {
@@ -4618,7 +4627,7 @@ final class PeopleScreen {
             if (statementView) {
                 card.getChildren().add(Kept.scope("statement", () -> dockStatement(key, hh, families, cell, payTier, st, row, inner)));
             } else {
-                Sankey flow = cell != null ? HouseholdFlow.of(hh, families, cell.shape(), payTier, cell.stage()) : HouseholdFlow.ofTier(hh, row);
+                Sankey flow = HouseholdFlow.month(HouseholdFlow.ofTier(hh, row));
                 card.getChildren().add(Kept.scope("flow", () -> dockFlow(flow, key, payTier, inner)));
             }
         }
@@ -4644,7 +4653,7 @@ final class PeopleScreen {
             if (!ratio.isEmpty()) ratio.add(1, lineRow("Shares of take-home", OF_TAKE_HOME, tightMoney(toDollars(books.takeHome())), null));
             month.addAll(basketRows(ledger, shopping));
             List<BookRow> position = positionRows(bal, ledger, books, true), student = studentRows(ledger), paper = paperRows(bal, ledger);
-            card.getChildren().add(Kept.scope("columns", () -> dockColumns(key, month, position, ratio, List.of(
+            card.getChildren().add(Kept.parkedScope("columns", () -> dockColumns(key, month, position, ratio, List.of(
                     new DockBlock("loan", STUDENT_HEAD, Icons.EDUCATION, student), new DockBlock("paper", PAPER_HEAD, Icons.BOND, paper)), inner)));
         }
         return card;
@@ -4660,7 +4669,10 @@ final class PeopleScreen {
         for (String icon : icons) marks.getChildren().add(Pieces.icon(icon, Palette.ACCENT, 20));
         marks.setAlignment(Pos.CENTER_LEFT);
         Label name = Kept.label(title);
-        name.setStyle(Palette.words(Palette.SIZE_HEADING, Palette.ACCENT) + " -fx-font-weight: bold;");
+        name.setStyle(Palette.strong(Palette.SIZE_SECTION, Palette.TEXT_HEAD));
+        name.setWrapText(true);
+        name.setMinWidth(0);
+        name.setMinHeight(Region.USE_PREF_SIZE);
         Label sub = Kept.label(who);
         sub.setWrapText(true);
         sub.setMinHeight(Region.USE_PREF_SIZE);
@@ -4699,6 +4711,7 @@ final class PeopleScreen {
 
     /** Four figures in a row of equal tiles: a caption over the figure, the figure in the model's dollars at the headings' size. */
     private HBox dockTiles(String[] captions, double[] thousands, String[] tones, double inner) {
+        boolean summary = captions == MONTH_TILES;
         double wide = (inner - 3 * DOCK_COLUMN_GAP / 2) / 4;
         HBox tiles = Kept.row(DOCK_COLUMN_GAP / 2);
         for (int i = 0; i < 4; i++) {
@@ -4710,23 +4723,97 @@ final class PeopleScreen {
                 caption.setWrapText(true);
                 caption.setMinWidth(0);
                 caption.setMinHeight(Region.USE_PREF_SIZE);
-                Label figure = Kept.label(tightMoney(toDollars(thousands[n])));
-                figure.setStyle(Palette.figure(Palette.SIZE_HEADING, tones[n] == null ? Palette.TEXT_HEAD : tones[n]));
-                VBox tile = Kept.column(1, caption, figure);
+                String sign = summary && n == 2 && thousands[n] >= HouseholdBooks.HALF_DOLLAR ? "+" : "";
+                Label figure = Kept.label(sign + tightMoney(toDollars(thousands[n])));
+                figure.setStyle(Palette.figure(summary && wide > 120 ? Palette.SIZE_LEAD : Palette.SIZE_HEADING,
+                        tones[n] == null ? Palette.TEXT_HEAD : tones[n]));
+                VBox tile = Kept.column(summary ? 3 : 1, caption, figure);
                 tile.setMinWidth(wide);
                 tile.setPrefWidth(wide);
                 tile.setMaxWidth(wide);
-                tile.setStyle("-fx-padding: 4 10 5 10;" + Palette.block(Palette.RAISED));
+                tile.setStyle((summary ? "-fx-padding: 8 9;" : "-fx-padding: 4 10 5 10;") + Palette.block(Palette.RAISED));
                 return tile;
             }));
         }
         return tiles;
     }
 
+    /* ===== THE MONTH (HHS2). A family's estimate and the three short cards. Every number keeps the complete ledger. ===== */
+
+    /** Captions for the estimate above the flow. The signs are the model's, including a negative net worth. */
+    private static final String[] MONTH_TILES = {"Comes in", "Goes out", "Left over", "Net worth"};
+
+    /** Draw the same month in Wide and beside the panel, including a retired household at its former tier. */
+    private void addMonth(VBox into, String key, HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families,
+                          Household ledger, PayTier tier, HouseholdAccounts.Statement s, double inner, boolean docked) {
+        double worth = HouseholdBooks.worthOf(bal, ledger);
+        double[] numbers = {s.comesIn(), s.goesOut(), s.left(), worth};
+        String[] tones = {null, null, s.left() < 0 ? Palette.BAD : Palette.GOOD, worth < 0 ? Palette.BAD : null};
+        AdultStage stage = ledger instanceof WorkingHousehold w ? w.stage() : AdultStage.ESTABLISHED;
+        Sankey month = HouseholdFlow.month(HouseholdFlow.of(hh, families, ledger.shape(), tier, stage));
+        into.getChildren().add(Kept.scope("month tiles", () -> dockTiles(MONTH_TILES, numbers, tones, inner)));
+        into.getChildren().add(Kept.scope("flow", () -> docked ? dockFlow(month, key, tier, inner) : booksFlow(month, key, tier)));
+        into.getChildren().add(Kept.scope("cards", () -> monthCards(bal, ledger, worth, inner)));
+        into.getChildren().add(Kept.scope("estimate", () -> dockNote(
+                "Left over estimates shopping at the previous sale’s city average per person. Food help is this household’s latest voucher.", inner)));
+    }
+
+    /** A column can stack a long label above its value just as it does on Every number. */
+    private VBox monthCard(String title, double width) {
+        Label heading = Kept.label(title);
+        heading.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
+        heading.setWrapText(true);
+        heading.setMinWidth(0);
+        VBox box = Kept.column(5, heading);
+        box.setMinWidth(width);
+        box.setPrefWidth(width);
+        box.setMaxWidth(width);
+        box.setStyle("-fx-padding: 10;" + Palette.block(Palette.STAGE, Palette.EDGE));
+        return box;
+    }
+
+    private void cardLine(VBox box, String label, String value, String tone, double width) {
+        box.getChildren().add(Kept.scope(label, () -> dockRow(lineRow(label, label, value, tone), width)));
+    }
+
+    private HBox monthCards(HouseholdBalance bal, Household c, double worth, double inner) {
+        double width = Math.floor((inner - 2 * DOCK_COLUMN_GAP) / 3), room = width - 22;
+        VBox food = monthCard("Food", width);
+        if (c.groceriesNeed() > 0) {
+            Kept.scope("baskets", () -> {
+                String got = String.format(java.util.Locale.ROOT, "%.2f", c.groceriesGot());
+                String need = String.format(java.util.Locale.ROOT, "%.2f", c.groceriesNeed());
+                boolean shortFood = HouseholdBooks.groceriesShort(c);
+                String count = shortFood && got.equals(need) ? "Got just under the " + need + " needed" : "Got " + got + " of " + need + " baskets needed";
+                food.getChildren().add(dockNote(count, room));
+                food.getChildren().add(Pieces.bar(HouseholdBooks.basketsShare(c), shortFood ? Palette.WARN : Palette.GOOD, room, 7));
+            });
+        } else {
+            food.getChildren().add(Kept.scope("no sale", () -> dockNote("No baskets recorded", room)));
+        }
+        cardLine(food, "Food help paid", tightMoney(toDollars(c.assistance())), null, room);
+        cardLine(food, "A full month costs", tightMoney(toDollars(c.subsistence())), null, room);
+
+        VBox assets = monthCard("What they have", width);
+        cardLine(assets, "Savings", tightMoney(toDollars(c.savings())), null, room);
+        cardLine(assets, "Shares", tightMoney(toDollars(bal.sharesValue(c))), null, room);
+        cardLine(assets, "Bonds and money abroad", tightMoney(toDollars(HouseholdBooks.paperAndAbroad(bal, c))), null, room);
+        cardLine(assets, "Card debt", costMoney(toDollars(c.debt())), c.debt() > 0 ? Palette.BAD : null, room);
+        if (c.studentDebt() > 0) cardLine(assets, "Student debt", costMoney(toDollars(c.studentDebt())), Palette.BAD, room);
+        assets.getChildren().add(Kept.scope("net", () -> dockRow(totalRow("Net worth", "Net worth",
+                tightMoney(toDollars(worth)), worth < 0 ? Palette.BAD : null, toDollars(worth)), room)));
+
+        VBox cards = monthCard("Cards", width);
+        cardLine(cards, "With card debt", pct(c.revolving()), null, room);
+        cardLine(cards, "Behind on payments", pct(c.lateShare()), null, room);
+        cardLine(cards, "Could still borrow", tightMoney(toDollars(c.creditRoom(c.disposable()))), null, room);
+        return Kept.row(DOCK_COLUMN_GAP, food, assets, cards);
+    }
+
     /** The month's flow at the docked books' width and DOCK_FLOW_TALL; a household with nothing in or out says so, no drawing. */
     private javafx.scene.Node dockFlow(Sankey flow, String key, PayTier tier, double inner) {
         if (flow.empty()) return PanelPieces.note("Nothing came in or went out of it this month", Palette.TEXT_MUTED);
-        return SankeyPane.of(flow, inner, booksFlowTall, this::flowDoor, booksCamera.on(key), n -> flowIcon(n.key(), tier));
+        return SankeyPane.withCents(flow, inner, booksFlowTall, this::flowDoor, booksCamera.on(key), n -> flowIcon(n.key(), tier));
     }
 
     /**
@@ -5968,7 +6055,7 @@ final class PeopleScreen {
             swatch.setStyle("-fx-background-color: " + matrixWash(at) + "; -fx-background-radius: 2;");
             legend.getChildren().add(swatch);
         }
-        Label high = hint(worth ? "ahead" : COVER_VIEW.equals(matrixView) ? NEVER_SHORT : "left over");
+        Label high = hint(worth ? "ahead   ·  " : COVER_VIEW.equals(matrixView) ? NEVER_SHORT : "left over");
         high.setMinWidth(Region.USE_PREF_SIZE);
         legend.getChildren().add(high);
         Label what = hint(worth ? "savings and investments less card and student debt" : COVER_VIEW.equals(matrixView) ? "how long what a household has put by carries its shortfall" : "one household's month, deeper the more of its pay");
@@ -6489,7 +6576,7 @@ final class PeopleScreen {
     /** A cost, printed negative - but a cost of nothing reads "$0", never "-$0". */
     String costMoney(double dollars) {
         double a = Math.abs(dollars);
-        return a < .005 ? Money.write("0") : tightMoney(-a);
+        return a < .005 ? Money.write("0") : a < .5 ? Money.unitPrice(-a / 1000) : tightMoney(-a);
     }
 
     /** A stake, with enough decimals left on it to still say something. */
@@ -6938,6 +7025,16 @@ final class PeopleScreen {
                 + " -fx-font-weight: bold;");
         panel.getChildren().add(who);
         panel.getChildren().add(panelWho(bal, cell));
+        if (cell instanceof RetiredHousehold r) {
+            panel.getChildren().add(Kept.scope("half", this::booksSwitch));
+            if (!statementView) {
+                HouseholdAccounts hh = ui.game.getHouseholds();
+                FamilyModel families = ui.game.getFamilies();
+                addMonth(panel, cellKey, hh, bal, families, cell, r.formerTier(),
+                        hh.cellStatement(families, cell.shape(), r.formerTier()), booksBar(), false);
+                return panel;
+            }
+        }
 
         /* ------------------------------ the month ------------------------------ */
         double spend = toDollars(cell.disposable());
@@ -7052,12 +7149,11 @@ final class PeopleScreen {
         panel.getChildren().add(panelWho(bal, own));
         panel.getChildren().add(Kept.scope("half", this::booksSwitch));
 
-        // The month opens as a flow, its picture (UX20, mockup 13); "The statement" is its lines, one click away.
+        // The month opens as a flow, its picture (UX20, mockup 13); "Every number" is its lines, one click away.
         if (statementView) {
             statementLines(panel, panel, panel, booksBar(), hh, families, shape, tier, s);
         } else {
-            Sankey flow = HouseholdFlow.of(hh, families, shape, tier, stage);
-            panel.getChildren().add(Kept.scope("flow", () -> booksFlow(flow, cellKey, tier)));
+            addMonth(panel, cellKey, hh, bal, families, own, tier, s, booksBar(), false);
         }
 
         /*
@@ -7065,7 +7161,7 @@ final class PeopleScreen {
          * Everything above is a flow the accounts derive; everything below is
          * the cell's own ledger, written by the month as it happened.
          */
-        if (own.households() >= .5) {
+        if (statementView && own.households() >= .5) {
             /*
              * AND WHERE THE TWO DISAGREE, SAY SO. The month above is DERIVED -
              * a wage per earner off the tier's totals, a rent per door, a
@@ -7107,7 +7203,7 @@ final class PeopleScreen {
     }
 
     /**
-     * The open household's statement, line by line (UX20: "The statement", the books' other half): what comes in, what comes off it, the
+     * The open household's statement, line by line (UX20: "Every number", the books' other half): what comes in, what comes off it, the
      * take-home, what the month costs - the rent, the basket and the fees by their seven parts - and what is left, the bar under them. What comes in
      * and off it goes in `panel`, what the month costs in `costs`, the bar and its key in `foot` (HHS1: the docked books lay them in two columns; Wide passes one box three times).
      */
@@ -7201,28 +7297,28 @@ final class PeopleScreen {
         costs.getChildren().add(statementLine("Rent", costMoney(toDollars(s.rent()))));
         costs.getChildren().add(statementLine("The shopping basket",
                 costMoney(toDollars(s.shopping()))));
-        if (fee.fuel() > .005) {
+        if (toDollars(fee.fuel()) > .005) {
             costs.getChildren().add(statementLine("Fuel for the drive to work", costMoney(toDollars(fee.fuel()))));
         }
-        if (fee.fares() > .005) {
+        if (toDollars(fee.fares()) > .005) {
             costs.getChildren().add(statementLine("Transit fares", costMoney(toDollars(fee.fares()))));
         }
         costs.getChildren().add(statementLine("Healthcare and school fees", costMoney(toDollars(fee.careAndSchool()))));
-        if (fee.bankFees() > .005) {
+        if (toDollars(fee.bankFees()) > .005) {
             costs.getChildren().add(statementLine("Bank fees", costMoney(toDollars(fee.bankFees()))));
         }
-        if (fee.interest() > .005) {
+        if (toDollars(fee.interest()) > .005) {
             costs.getChildren().add(statementLine("Interest on what they owe",
                     costMoney(toDollars(fee.interest())), Palette.WARN));
         }
-        if (fee.homeFuel() > .005) {
+        if (toDollars(fee.homeFuel()) > .005) {
             costs.getChildren().add(statementLine("Lamp oil and coal for the home", costMoney(toDollars(fee.homeFuel()))));
         }
-        if (fee.parking() > .005) {
+        if (toDollars(fee.parking()) > .005) {
             costs.getChildren().add(statementLine("Parking bays they lease", costMoney(toDollars(fee.parking()))));
         }
         // PW8: ...and the power of the home, the household's own bill to the utility.
-        if (fee.power() > .005) {
+        if (toDollars(fee.power()) > .005) {
             costs.getChildren().add(statementLine("Power for the home", costMoney(toDollars(fee.power()))));
         }
         costs.getChildren().add(statementTotal(left < 0 ? "Short by" : "Left over",
@@ -7277,7 +7373,7 @@ final class PeopleScreen {
      */
     private javafx.scene.Node booksFlow(Sankey flow, String key, PayTier tier) {
         if (flow.empty()) return PanelPieces.note("Nothing came in or went out of it this month", Palette.TEXT_MUTED);
-        return SankeyPane.of(flow, booksBar(), SankeyPane.TALL, this::flowDoor,
+        return SankeyPane.withCents(flow, booksBar(), SankeyPane.TALL, this::flowDoor,
                 booksCamera.on(key), n -> flowIcon(n.key(), tier));
     }
 
@@ -7364,7 +7460,7 @@ final class PeopleScreen {
 
         Sankey flow = HouseholdFlow.ofTier(hh, row);
         if (statementView) tierStatement(panel, panel, hh, row, flow);
-        else panel.getChildren().add(Kept.scope("flow", () -> booksFlow(flow, cellKey, tier)));
+        else panel.getChildren().add(Kept.scope("flow", () -> booksFlow(HouseholdFlow.month(flow), cellKey, tier)));
 
         VBox holder = Kept.column(0, panel);
         holder.setStyle("-fx-padding: 4 0 10 0;");

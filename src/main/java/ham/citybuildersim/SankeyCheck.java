@@ -537,6 +537,11 @@ public class SankeyCheck {
                 String m = "month " + g.getMonth() + " " + shape.name() + " at " + tier.name();
                 Sankey f = HouseholdFlow.of(hh, families, shape, tier);
                 common(f, m + " household", t);
+                Sankey month = HouseholdFlow.month(f);
+                common(month, m + " on The month", t);
+                if (Math.abs(HouseholdFlow.left(month) - s.left()) > CENT || Math.abs(month.in(HouseholdFlow.FEES) - s.fees()) > CENT
+                        || month.out(HouseholdFlow.FEES) != 0 || Math.abs(month.in(HouseholdFlow.TAX) - s.tax()) > CENT)
+                    t.note(t.householdLeft, m + ": compact flow lost tax, fees or the closing band");
                 double left = HouseholdFlow.left(f);
                 if (f.node(HouseholdFlow.SHORT) != null) t.shorts++;
                 if (f.node(HouseholdFlow.LEFT) != null) t.lefts++;

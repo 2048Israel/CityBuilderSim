@@ -87,6 +87,14 @@ public final class HouseholdBooks {
         return bal.financialAssets(c) - c.debt() - c.studentDebt();
     }
 
+    /** The other financial holdings at the same marks as financialAssets(). */
+    public static double paperAndAbroad(HouseholdBalance bal, Household cell) {
+        return bal.paperValue(cell) + bal.bondsValue(cell) + bal.abroadValue(cell);
+    }
+
+    /** Share of the baskets needed at the last sale that the household got. */
+    public static double basketsShare(Household c) { return part(c.groceriesGot(), c.groceriesNeed()); }
+
     /** The working tier's mean, each stage and shape counted by households, including those with negative worth. */
     public static double meanWorth(HouseholdBalance bal, PayTier tier) {
         double homes = 0, worth = 0;

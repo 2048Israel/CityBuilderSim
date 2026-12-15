@@ -2,7 +2,7 @@
 
 Generated 2026-12-14 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**324 harness files, 41,022 labelled assertions.** AllChecks runs 324 of them.
+**324 harness files, 41,031 labelled assertions.** AllChecks runs 324 of them.
 
 ## Which harnesses read which class
 
@@ -237,7 +237,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Household](map/Household.md) | AshbourneCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BondFacesCheck, BusinessServicesCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CreditCrunchCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, Forms1900Check, FundCheck, FundLedgerCheck, GroceryCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HomeRowsCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingMarketCheck, HousingViewCheck, InvestCheck, IssueCapCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PolicyOpenCheck, PrizeCheck, RES5Check, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck |
 | [HouseholdAccounts](map/HouseholdAccounts.md) | BankCheck, EducationCheck, Forms1900Check, GroceryCheck, HealthCheck, HomeMarketCheck, HomePowerCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, HousingViewCheck, KeptCheck, LongPlaytest, OilCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PolicyPagesCheck, PolicyPreviewCheck, ReadPathCheck, SankeyCheck, SaveFileCheck |
 | [HouseholdBalance](map/HouseholdBalance.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BondFacesCheck, BondPremiumCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CentralBankPaceCheck, CoalMiningCheck, CopperMiningCheck, CrimeCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, ForestryCheck, FundCheck, GoldStandardCheck, GroceryCheck, HealthCheck, HoldersCheck, HomeMarketCheck, HomePowerCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingChoiceCheck, HousingMarketCheck, HousingViewCheck, HungerCheck, IssueCapCheck, LongPlaytest, LuxuryRetailCheck, MarketCheck, MaterialsCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PackageCheck, PanelPagesCheck, ParkingCheck, PolicyOpenCheck, PolicyPagesCheck, PolicyPreviewCheck, PowerPriceCheck, PrizeCheck, QuarryingCheck, RES5Check, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, WoodProductsCheck |
-| [HouseholdBooks](map/HouseholdBooks.md) | PanelPagesCheck |
+| [HouseholdBooks](map/HouseholdBooks.md) | HouseholdCheck, PanelPagesCheck |
 | [HouseholdDebtPanel](map/HouseholdDebtPanel.md) | **none** |
 | [HouseholdFlow](map/HouseholdFlow.md) | GroceryCheck, HomePowerCheck, HouseholdCheck, KeptCheck, OutsideCheck, PanelPagesCheck, SankeyCheck |
 | [HousingChoice](map/HousingChoice.md) | DenominationCheck, HomeMarketCheck, HomePowerCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, HousingViewCheck, LongPlaytest, MonetaryCheck, ParkingCheck, Village1900Check |
@@ -519,7 +519,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [WaterSettled](map/WaterSettled.md) | SaveFileCheck, WaterFirstCheck |
 | [Where](map/Where.md) | KeptCheck |
 | [WoodProducts](map/WoodProducts.md) | BankFailureCheck, BuildCardCheck, BuildingDataCheck, GdpCheck, IndustryViewCheck, WoodProductsCheck |
-| [WorkingHousehold](map/WorkingHousehold.md) | BankCheck, CapitalGainsCheck, CardCheck, DenominationCheck, GroceryCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HouseholdStageCheck, HousingChoiceCheck, HousingMarketCheck, HousingViewCheck, MoneyWordsCheck, OutsideCheck, PackageCheck, SaveFileCheck |
+| [WorkingHousehold](map/WorkingHousehold.md) | BankCheck, CapitalGainsCheck, CardCheck, DenominationCheck, GroceryCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HouseholdStageCheck, HousingChoiceCheck, HousingMarketCheck, HousingViewCheck, MoneyWordsCheck, OutsideCheck, PackageCheck, PanelPagesCheck, SaveFileCheck |
 | [WorksValue](map/WorksValue.md) | AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, ChildcareCheck, EssentialWorksCheck, HeldQuotesCheck, HomePowerCheck, LabourCheck, NewUnitCheck, PowerPlanCheck, PowerWiresCheck, SubstationCheck, WaterFirstCheck, WorksFinanceCheck |
 | [World](map/World.md) | BridgeCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, CrossingCheck, DrawnEdgeCheck, EarthCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, FittingCheck, ForestryCheck, GatewayCheck, GlobeCheck, GridCheck, HydroCheck, InterestAbroadCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, MapWaitCheck, MiningCheck, NewGameCheck, OilCheck, PartnerCallsCheck, PlanCheck, PortCheck, PowerPlanCheck, PowerPlantsCheck, PriceLevelCheck, QuarryingCheck, QuayRailCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, SulphideLeachCheck, TruckRouteCheck, WaterCheck, WellCheck, WorldCheck, ZoningCheck |
 | [WorldChain](map/WorldChain.md) | WorldMarketCheck |
@@ -22864,7 +22864,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L933 ...the owners kept what the sale paid over what was owed
   - L934 ...and the households' savings did not fall
 
-## HouseholdCheck.java - 351 labelled assertions
+## HouseholdCheck.java - 356 labelled assertions
 
 > Verifies the residents' books and the demolition log.
 > 
@@ -23254,12 +23254,17 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2040 Food help is the amount paid at the till
   - L2041 ...and is absent from EI
   - L2042 ...and takes the flow across zero
-  - L2043 only the aided stage is never short
-  - L2045 the unaided stage has finite cover
-  - L2048 the unstaged shape counts the voucher by households
-  - L2049 a tier reads the same sale, including a voucher paid since the last settlement
-  - L2051 the retired read their former tier's voucher on the pension slot's costs
-  - L2054 the retired cell's cover uses it too
+  - L2044 the compact flow still shows the help
+  - L2045 ...and still closes after all the costs
+  - L2046 only the aided stage is never short
+  - L2048 the unaided stage has finite cover
+  - L2051 the unstaged shape counts the voucher by households
+  - L2052 a tier reads the same sale, including a voucher paid since the last settlement
+  - L2054 the retired read their former tier's voucher on the pension slot's costs
+  - L2057 the retired cell's cover uses it too
+  - L2064 the two working cells stand on opposite sides of zero
+  - L2066 Every household weights the two stages by homes, with the retired outside the working tier
+  - L2068 an empty working tier has no worth figure
 
 ## HouseholdFlowCheck.java - 167 labelled assertions
 
@@ -36466,7 +36471,7 @@ _(no printed sections or labelled assertions found)_
   - L376 nopause neither pauses nor starts the game
   - L378 every other pause is %PAUSE%
 
-## PanelPagesCheck.java - 473 labelled assertions
+## PanelPagesCheck.java - 477 labelled assertions
 
 > People, Services, Infrastructure and the Land office hold in the panel: every page of the four opens beside the map at
 > the panel's width, keeps every word inside it and readable, and says the same of the city as the model does.
@@ -36803,171 +36808,175 @@ _(no printed sections or labelled assertions found)_
   - L2442 people wide with every fold open
   - L2453 fixture: every plot is taken
   - L2484 fixture: the 1900 city has a red alarm and amber ones (
-  - L2551 dock:
-- **L2777 12. Household money**
-  - L2786 fixture: the town has working households, retired rows and rows outside the families
-  - L2789 fixture: some kind outside the families goes hungry or lives on savings, and a pay tier has no earners
-  - L2796 icons: every FamilyStructure value has a non-null, non-empty icon from Icons.ofShape
-  - L2797 icons: every PayTier value has a non-null, non-empty icon from Icons.ofTier
-  - L2928 fixture: the matrix has a retired cell to click
-  - L2957 fixture: the town charges the care and school fees, and these parts as well:
-  - L3041 fixture: taxes at their highest leave a kind of working household in the red
-- **L3094 12b. A household's books docked beside the panel (HHS1)**
-  - L3104 fixture: the most common household (
-  - L3115 dock: a click on
-  - L3117 dock: ...the list stays where it was scrolled, a third of its way down: the words in its window stand where they stood on screen
-  - L3119 dock: ...and the open cell is outlined
-  - L3121 dock: another cell,
-  - L3124 dock: the same cell clicked again closes them: nothing docked, the list where it was
-  - L3142 dock at
-  - L3147 dock at
-  - L3148 dock at
-  - L3149 dock at
-  - L3153 dock at
-  - L3160 dock: the books of
-  - L3161 household money with a tier's books open in the dock
-  - L3165 dock: the books of
-  - L3169 dock: the books of
-  - L3172 household money with
-  - L3175 fixture: the family's books (
-  - L3181 dock: the books' × (\"
+  - L2548 dock:
+- **L2788 12. Household money**
+  - L2797 fixture: the town has working households, retired rows and rows outside the families
+  - L2800 fixture: some kind outside the families goes hungry or lives on savings, and a pay tier has no earners
+  - L2807 icons: every FamilyStructure value has a non-null, non-empty icon from Icons.ofShape
+  - L2808 icons: every PayTier value has a non-null, non-empty icon from Icons.ofTier
+  - L2945 fixture: the matrix has a retired cell to click
+  - L2974 fixture: the town charges the care and school fees, and these parts as well:
+  - L3060 fixture: taxes at their highest leave a kind of working household in the red
+- **L3113 12b. A household's books docked beside the panel (HHS1)**
+  - L3123 fixture: the most common household (
+  - L3134 dock: a click on
+  - L3136 dock: ...the list stays where it was scrolled, a third of its way down: the words in its window stand where they stood on screen
+  - L3138 dock: ...and the open cell is outlined
+  - L3140 dock: another cell,
+  - L3143 dock: the same cell clicked again closes them: nothing docked, the list where it was
+  - L3161 dock at
+  - L3166 dock at
+  - L3167 dock at
+  - L3168 dock at
+  - L3172 dock at
+  - L3179 dock: the books of
+  - L3180 household money with a tier's books open in the dock
+  - L3184 a retired household opens the same three cards as a working family
+  - L3189 dock: the books of
   - L3193 dock: the books of
-  - L3194 household money with
-  - L3196 dock: ...the books' type is
-  - L3202 dock: \"The statement\" of
-  - L3203 household money with
-  - L3205 dock: ...and on \"The statement\" too the books are in one frame, no scrolling (REV-HHS1 6: the half switched to, not the flow alone)
-  - L3209 dock: ...the statement's two columns: no words over words, none cut, none past the dock's sides, none under
-  - L3224 dock: the basket is the basket: \"
-  - L3226 dock: \"
-  - L3230 dock: the shopping beside them is the statement's, a head's share of the city's (statementFor().shopping(),
-  - L3232 dock: the four figures on top are the model's: take-home (disposable(),
-  - L3237 dock: no line nets what was put in and drawn out: no \"Added this month\" or \"Drawn this month\" (REV-HHS1 2)
-  - L3241 dock: what one of them is worth is a line, \"
-  - L3245 dock: \"
-  - L3248 dock: no note says nothing funds a plan below the want, or that the basket was not bought (REV-HHS1 4)
-  - L3250 dock: the shares name their basis once, with its figure: \"
-  - L3255 accounts: the statement's tax splits by its tier's own rows: wageTaxOf() is rowTax's part of tax() (
-- **L3345 12c. The fullest ledger, docked (REV-HHS1 1, 6, 7)**
-  - L3377 fixture: the fullest ledger's tier has all eight fee parts over $10 a household (
-  - L3387 holdings: paperValue() and bondsValue() are a fifth of the face at a ratio of a fifth, sharesValue() each company's shareValue() summed, stakeIn() the shares...
-  - L3397 fixture: ...and its month cost more than came in: the flow draws the short band (HouseholdFlow.SHORT)
-  - L3409 fullest at
-  - L3411 fullest at
-  - L3414 fullest at
-  - L3416 fullest at
-  - L3424 fullest drawn at the dock's least width (
-  - L3431 fullest at
-  - L3433 fullest at
-  - L3435 fullest at
-  - L3437 fullest at
-  - L3438 fullest at
-- **L3497 12d. An ordinary family, docked: one frame (REV-HHS1 delta 2's 3)**
-  - L3519 fixture: the ordinary family's tier has seven fee parts over $10 a household, all but the parking (
-  - L3522 holdings: with nothing abroad, no paper and no bonds, financialAssets() is the savings and sharesValue(), the books' shares, to the cent (REV-HHS1 delta 2's 1)
-  - L3533 ordinary at
-  - L3535 ordinary at
-  - L3537 ordinary at
-  - L3538 ordinary at
-  - L3541 ordinary at
-  - L3543 ordinary at
-  - L3546 ordinary at
-  - L3557 ordinary at
-  - L3573 a window narrowed from
-  - L3584 fixture: the well-off family holds money abroad, the city's paper and the businesses' bonds, each paying this month, a small card balance, the student loan a...
-  - L3591 well-off at
-  - L3595 well-off at
-  - L3616 well-off at
-  - L3619 well-off at
-  - L3623 ...the money abroad is HouseholdBalance.abroadValue(), at the closing rate (
-  - L3638 fixture: the books open with \"
-  - L3647 fixture: the next month's THIS MONTH has all five rows (Food voucher, Could not fund, Drawn from savings, Borrowed, Put into savings)
-  - L3648 well-off at
-  - L3668 fixture: a retired cell with households
-  - L3677 the retired (OUT:
-  - L3692 ordinary at
-  - L3694 ordinary at
-  - L3942 fixture: the town has people outside the families
-  - L3984 fixture: the town has households of several shapes
-- **L4038 13. the Land office**
-  - L4044 fixture: the town has offers on the market to read
-  - L4047 land: in the panel the map is on the ground and no canvas is in the page
-  - L4055 land: the figures row holds the ground free first (
-  - L4058 land: the cheapest says how many plots are offered (
-  - L4062 land: four sides, a tab each
-  - L4070 land
-  - L4073 land
-  - L4075 land
-  - L4076 land
-  - L4082 land
-  - L4084 land
-  - L4090 land: THE BEST OFFERS is a heading, the count (
-  - L4092 ...and the button says
-  - L4094 land: the stepper's buttons are bordered buttons 26 px or more each way
-  - L4099 land: + moves the best N to
-  - L4103 land: − brings it back to
-  - L4108 land: the ground says
-  - L4111 land: the strip's other figures are a second row:
-  - L4114 land: the worth cards' figures are on the page:
-  - L4116 land:
-  - L4118 land:
-  - L4120 land: Margin and On top of the build are cards of the page
-  - L4130 land: the shares in words of a row add to 100%
-  - L4131 land (the best offers, the ground, what it is worth)
-  - L4135 land: nobody waits, and the line on top says it with what the best offers add to the room (the head's, above the pay toggle)
-  - L4141 land: the best buy is a card of its own, \"
-  - L4144 land: the ground the best offers add is their bar, inside them: the ground's words come after THE BEST OFFERS and before the sides
-  - L4159 land
-  - L4161 land: the best plot's row is green (its number), as its card is
-  - L4171 fixture: an offer to click
-  - L4176 land: a click on offer
-  - L4177 ...its row is lit (its number in the building pink)
-  - L4178 ...and the panel is still the panel, the map on the ground
-  - L4182 land: the pointer on offer
-  - L4185 land: ...and the next page has no offer lit
-  - L4188 land: ...nor the office opened again, the pointer on no row
-  - L4190 land: a click on the city's own ground picks no offer
-  - L4198 fixture: the treasury is empty and an offer needs funding
-  - L4203 land: an offer the city cannot pay says
-  - L4204 land: its price is red and says why, the money held being
-  - L4208 fixture: the vault is empty and the offer needs funding from it
-  - L4211 land: from the vault the figure is the vault's, in dollars (
-  - L4217 fixture: a row of the wide table is short of the vault by a figure as long as they are (
-  - L4218 land wide, from the vault
-  - L4225 fixture: the best five need funding
-  - L4228 land funding: the door opens the office itself, drawn in the panel, the map on the ground
-  - L4230 land funding: it says the gap,
-  - L4233 land funding: every offer's name is on it (
-  - L4234 land funding: no page of its own (no Funding in the path line), and Cancel is on it, under THE BEST OFFERS and over the sides
-  - L4236 land funding: the office says it is unfolded and the best offers keep their stepper and button
-  - L4237 land funding
-  - L4239 land funding: Cancel folds it, the office stays in the panel, the map on the ground
-  - L4243 fixture: the best plot needs funding
-  - L4248 land funding: one plot's funding is in its own row - its side and place picked, the gap
-  - L4251 land funding: the row's offer
-  - L4253 land funding: Cancel folds the row's funding
-  - L4259 land short: the old door shows the office with the red line - the same words, 2 of 5 plots bought - and no page of its own
-  - L4262 land short: it is under THE BEST OFFERS, over the sides
-  - L4264 land short: a draw again keeps it
-  - L4266 land short: let go, it is gone
-  - L4270 land wide: the hero holds the map and nothing is on the ground
-  - L4271 land wide
-  - L4273 land: Esc folds it to the panel, the map on the ground again
-  - L4277 land: Pick on the map lays the map's buying tools over the ground
-  - L4279 land: Esc takes the tools away, to the office in the panel with the map on the ground
-  - L4282 land: the next page has the map on the ground
-  - L4286 land zoning: the tab opens in the office, the strip of the two tabs over it
-  - L4289 land zoning: a zone's page is the same tab with its way back (‹ Zoning), the strip still over it
-  - L4291 land zoning: Buy ground draws the page again, its best offers and its sides
-  - L4295 fixture: no ground is free
-  - L4297 land: with no ground free the figure is bad and the alarm is a sentence
-  - L4299 ...and it stands above the pay toggle
-  - L4300 land: the alarm is the ground's own verdict, red, as its circle and the Land alert are
-  - L4303 land:
-  - L4304 land: nobody waits, and the alarm names nobody
-  - L4311 fixture: ground is free, the Land circle is green and
-  - L4314 land: the alarm that it waits is amber, as its mark is
-  - L4315 land: ...and the figure that counts it, its row and its card's mark
+  - L3196 household money with
+  - L3200 fixture: the family's books (
+  - L3206 dock: the books' × (\"
+  - L3218 dock: the books of
+  - L3219 household money with
+  - L3221 dock: ...the books' type is
+  - L3228 dock: \"Every number\" of
+  - L3229 household money with
+  - L3231 dock: ...and on \"Every number\" too the books are in one frame, no scrolling (REV-HHS1 6: the half switched to, not the flow alone)
+  - L3235 dock: ...the statement's two columns: no words over words, none cut, none past the dock's sides, none under
+  - L3251 dock: the four tiles include the paid help once and value all holdings less both debts
+  - L3255 dock: Food, What they have and Cards show the sale, holdings and credit, leaving the ledger on Every number
+  - L3262 dock: one band for all fees and no more than two steps
+  - L3277 dock: the basket is the basket: \"
+  - L3279 dock: \"
+  - L3283 dock: the shopping beside them is the statement's, a head's share of the city's (statementFor().shopping(),
+  - L3285 dock: the four figures on top are the model's: take-home (disposable(),
+  - L3290 dock: no line nets what was put in and drawn out: no \"Added this month\" or \"Drawn this month\" (REV-HHS1 2)
+  - L3294 dock: what one of them is worth is a line, \"
+  - L3298 dock: \"
+  - L3301 dock: no note says nothing funds a plan below the want, or that the basket was not bought (REV-HHS1 4)
+  - L3303 dock: the shares name their basis once, with its figure: \"
+  - L3308 accounts: the statement's tax splits by its tier's own rows: wageTaxOf() is rowTax's part of tax() (
+- **L3398 12c. The fullest ledger, docked (REV-HHS1 1, 6, 7)**
+  - L3430 fixture: the fullest ledger's tier has all eight fee parts over $10 a household (
+  - L3440 holdings: paperValue() and bondsValue() are a fifth of the face at a ratio of a fifth, sharesValue() each company's shareValue() summed, stakeIn() the shares...
+  - L3450 fixture: ...and its month cost more than came in: the flow draws the short band (HouseholdFlow.SHORT)
+  - L3462 fullest at
+  - L3464 fullest at
+  - L3467 fullest at
+  - L3469 fullest at
+  - L3477 fullest drawn at the dock's least width (
+  - L3484 fullest at
+  - L3485 fullest at
+  - L3487 fullest at
+  - L3489 fullest at
+  - L3490 fullest at
+- **L3551 12d. An ordinary family, docked: one frame (REV-HHS1 delta 2's 3)**
+  - L3573 fixture: the ordinary family's tier has seven fee parts over $10 a household, all but the parking (
+  - L3576 holdings: with nothing abroad, no paper and no bonds, financialAssets() is the savings and sharesValue(), the books' shares, to the cent (REV-HHS1 delta 2's 1)
+  - L3587 ordinary at
+  - L3589 ordinary at
+  - L3591 ordinary at
+  - L3592 ordinary at
+  - L3595 ordinary at
+  - L3597 ordinary at
+  - L3600 ordinary at
+  - L3611 ordinary at
+  - L3627 a window narrowed from
+  - L3638 fixture: the well-off family holds money abroad, the city's paper and the businesses' bonds, each paying this month, a small card balance, the student loan a...
+  - L3646 well-off at
+  - L3650 well-off at
+  - L3671 well-off at
+  - L3674 well-off at
+  - L3678 ...the money abroad is HouseholdBalance.abroadValue(), at the closing rate (
+  - L3693 fixture: the books open with \"
+  - L3702 fixture: the next month's THIS MONTH has all five rows (Food voucher, Could not fund, Drawn from savings, Borrowed, Put into savings)
+  - L3703 well-off at
+  - L3726 fixture: a retired cell with households
+  - L3736 the retired (OUT:
+  - L3752 ordinary at
+  - L3754 ordinary at
+  - L4002 fixture: the town has people outside the families
+  - L4044 fixture: the town has households of several shapes
+- **L4098 13. the Land office**
+  - L4104 fixture: the town has offers on the market to read
+  - L4107 land: in the panel the map is on the ground and no canvas is in the page
+  - L4115 land: the figures row holds the ground free first (
+  - L4118 land: the cheapest says how many plots are offered (
+  - L4122 land: four sides, a tab each
+  - L4130 land
+  - L4133 land
+  - L4135 land
+  - L4136 land
+  - L4142 land
+  - L4144 land
+  - L4150 land: THE BEST OFFERS is a heading, the count (
+  - L4152 ...and the button says
+  - L4154 land: the stepper's buttons are bordered buttons 26 px or more each way
+  - L4159 land: + moves the best N to
+  - L4163 land: − brings it back to
+  - L4168 land: the ground says
+  - L4171 land: the strip's other figures are a second row:
+  - L4174 land: the worth cards' figures are on the page:
+  - L4176 land:
+  - L4178 land:
+  - L4180 land: Margin and On top of the build are cards of the page
+  - L4190 land: the shares in words of a row add to 100%
+  - L4191 land (the best offers, the ground, what it is worth)
+  - L4195 land: nobody waits, and the line on top says it with what the best offers add to the room (the head's, above the pay toggle)
+  - L4201 land: the best buy is a card of its own, \"
+  - L4204 land: the ground the best offers add is their bar, inside them: the ground's words come after THE BEST OFFERS and before the sides
+  - L4219 land
+  - L4221 land: the best plot's row is green (its number), as its card is
+  - L4231 fixture: an offer to click
+  - L4236 land: a click on offer
+  - L4237 ...its row is lit (its number in the building pink)
+  - L4238 ...and the panel is still the panel, the map on the ground
+  - L4242 land: the pointer on offer
+  - L4245 land: ...and the next page has no offer lit
+  - L4248 land: ...nor the office opened again, the pointer on no row
+  - L4250 land: a click on the city's own ground picks no offer
+  - L4258 fixture: the treasury is empty and an offer needs funding
+  - L4263 land: an offer the city cannot pay says
+  - L4264 land: its price is red and says why, the money held being
+  - L4268 fixture: the vault is empty and the offer needs funding from it
+  - L4271 land: from the vault the figure is the vault's, in dollars (
+  - L4277 fixture: a row of the wide table is short of the vault by a figure as long as they are (
+  - L4278 land wide, from the vault
+  - L4285 fixture: the best five need funding
+  - L4288 land funding: the door opens the office itself, drawn in the panel, the map on the ground
+  - L4290 land funding: it says the gap,
+  - L4293 land funding: every offer's name is on it (
+  - L4294 land funding: no page of its own (no Funding in the path line), and Cancel is on it, under THE BEST OFFERS and over the sides
+  - L4296 land funding: the office says it is unfolded and the best offers keep their stepper and button
+  - L4297 land funding
+  - L4299 land funding: Cancel folds it, the office stays in the panel, the map on the ground
+  - L4303 fixture: the best plot needs funding
+  - L4308 land funding: one plot's funding is in its own row - its side and place picked, the gap
+  - L4311 land funding: the row's offer
+  - L4313 land funding: Cancel folds the row's funding
+  - L4319 land short: the old door shows the office with the red line - the same words, 2 of 5 plots bought - and no page of its own
+  - L4322 land short: it is under THE BEST OFFERS, over the sides
+  - L4324 land short: a draw again keeps it
+  - L4326 land short: let go, it is gone
+  - L4330 land wide: the hero holds the map and nothing is on the ground
+  - L4331 land wide
+  - L4333 land: Esc folds it to the panel, the map on the ground again
+  - L4337 land: Pick on the map lays the map's buying tools over the ground
+  - L4339 land: Esc takes the tools away, to the office in the panel with the map on the ground
+  - L4342 land: the next page has the map on the ground
+  - L4346 land zoning: the tab opens in the office, the strip of the two tabs over it
+  - L4349 land zoning: a zone's page is the same tab with its way back (‹ Zoning), the strip still over it
+  - L4351 land zoning: Buy ground draws the page again, its best offers and its sides
+  - L4355 fixture: no ground is free
+  - L4357 land: with no ground free the figure is bad and the alarm is a sentence
+  - L4359 ...and it stands above the pay toggle
+  - L4360 land: the alarm is the ground's own verdict, red, as its circle and the Land alert are
+  - L4363 land:
+  - L4364 land: nobody waits, and the alarm names nobody
+  - L4371 fixture: ground is free, the Land circle is green and
+  - L4374 land: the alarm that it waits is amber, as its mark is
+  - L4375 land: ...and the figure that counts it, its row and its card's mark
 
 ## ParkingCheck.java - 270 labelled assertions
 
@@ -43843,22 +43852,22 @@ _(no printed sections or labelled assertions found)_
   - L362 the city of millions
   - L380 fixture: the city that stopped taxing runs a deficit the flow can close (
   - L382 a month with a deficit: the government's flow is laid out to scale at the panel's width and Wide's, every tone a Palette colour
-- **L622 6. the bank's sheet (UX22, mockup 18): each band its row's figure by id, the bank its TOTAL ASSETS, the loans their gross, every node footed**
-  - L651 fixture: the months drew sheets this month and a year ago
-  - L653 every band is its row's figure, by the row's id: each line, the allowance's closing band, TOTAL EQUITY
-  - L654 the bank's node is TOTAL ASSETS (and what a line below nothing drew on the other side)
-  - L655 the loans' node is their gross
-- **L704 7. trade by partner (UX22, mockup 19): every ribbon a cell, each nation its year's value, the city footed by its closing band**
-  - L752 fixture: the town traded with partners: years to date and months were drawn, some with goods beyond the named
-  - L754 every ribbon is a cell of PartnerTrade's (a named good's alone, the rest's summed by nation)
-  - L755 each nation's node is its yearImportValue or yearExportValue (the month's: its month's value)
-  - L756 the city foots with its closing band, sold past bought or bought past sold
-  - L757 ...and so does the month's, off PartnerTrade.monthCells()
-- **L929 8. the books' money (UX21): every sector with a plant, on both cities**
-  - L951 the young town, every month
-  - L965 the city of millions
-  - L970 over the run, both sides of the profit's closing occur: a month with a profit (
-  - L972 ...and of what it kept: a month that kept some of its profit (
+- **L627 6. the bank's sheet (UX22, mockup 18): each band its row's figure by id, the bank its TOTAL ASSETS, the loans their gross, every node footed**
+  - L656 fixture: the months drew sheets this month and a year ago
+  - L658 every band is its row's figure, by the row's id: each line, the allowance's closing band, TOTAL EQUITY
+  - L659 the bank's node is TOTAL ASSETS (and what a line below nothing drew on the other side)
+  - L660 the loans' node is their gross
+- **L709 7. trade by partner (UX22, mockup 19): every ribbon a cell, each nation its year's value, the city footed by its closing band**
+  - L757 fixture: the town traded with partners: years to date and months were drawn, some with goods beyond the named
+  - L759 every ribbon is a cell of PartnerTrade's (a named good's alone, the rest's summed by nation)
+  - L760 each nation's node is its yearImportValue or yearExportValue (the month's: its month's value)
+  - L761 the city foots with its closing band, sold past bought or bought past sold
+  - L762 ...and so does the month's, off PartnerTrade.monthCells()
+- **L934 8. the books' money (UX21): every sector with a plant, on both cities**
+  - L956 the young town, every month
+  - L970 the city of millions
+  - L975 over the run, both sides of the profit's closing occur: a month with a profit (
+  - L977 ...and of what it kept: a month that kept some of its profit (
 
 ## SaveFileCheck.java - 1076 labelled assertions
 

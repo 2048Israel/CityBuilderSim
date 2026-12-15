@@ -55,7 +55,9 @@ public final class HouseholdFlow {
 
     /** The chosen stage's paid voucher is a source of its own. EI remains the benefit at the household's table. */
     public static Sankey of(HouseholdAccounts hh, FamilyModel families, FamilyStructure shape, PayTier tier, AdultStage stage) {
-        HouseholdAccounts.Statement s = hh.statementFor(families, shape, tier, stage);
+        HouseholdAccounts.Statement s = shape.isRetired() ? hh.cellStatement(families, shape, tier)
+                : hh.statementFor(families, shape, tier, stage);
+        if (shape.isRetired()) tier = PayTier.values()[0];
         HouseholdAccounts.FeeParts f = hh.feePartsFor(shape, tier);
         // The income by kind, statementFor()'s own three (HF1): the wages its earners at work bring, the EI of an
         // out-of-work adult at its table, the pensions; never the income less a wage for every grown-up.
@@ -109,6 +111,35 @@ public final class HouseholdFlow {
         named(b);
         parts(b, hh.getRowFuel(row), hh.getRowFares(row), care, hh.getRowAccountFees(row), hh.getRowInterest(row),
                 hh.getRowHomeFuel(row), hh.getRowParking(row), hh.getRowPower(row));
+        return b.build();
+    }
+
+    /**
+     * The month (HHS2), from the same bands as the full breakdown. Pass gross pay through the middle and put
+     * tax on the uses side. Fees stop there. The closing band uses exactly the same difference, even at a cent.
+     */
+    public static Sankey month(Sankey detail) {
+        Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY);
+        boolean shortMonth = detail.node(SHORT) != null;
+        b.node(TAKE_HOME, shortMonth ? COST_WORDS : "Comes in", 1, "TEXT_LABEL", Sankey.Icon.HOUSEHOLDS,
+                null, false, shortMonth ? "including the shortfall" : "before tax, including food help");
+        for (String key : List.of(WAGES, PENSION, BENEFITS, FOOD_AID)) {
+            b.node(detail.node(key));
+            b.flow(key, TAKE_HOME, detail.out(key));
+        }
+        if (shortMonth) {
+            b.node(detail.node(SHORT));
+            b.closing(SHORT, TAKE_HOME, detail.out(SHORT));
+        }
+        b.node(TAX, "Tax", 2, "MONEY_DARK", Sankey.Icon.GOVERNMENT, TAX_DOOR, false, detail.node(TAX).label());
+        b.flow(TAKE_HOME, TAX, detail.in(TAX));
+        spend(b, detail.in(RENT), detail.in(SHOP), detail.in(FEES));
+        b.relabel(SHOP, "Shopping", "estimated for a household at the city's spending per head");
+        b.relabel(FEES, "Fees and fuel", "See Every number for the breakdown");
+        if (detail.node(LEFT) != null) {
+            b.node(LEFT, "Left over", 2, "GOOD", Sankey.Icon.NONE, null, false, "after the month's costs");
+            b.flow(TAKE_HOME, LEFT, detail.in(LEFT));
+        }
         return b.build();
     }
 
