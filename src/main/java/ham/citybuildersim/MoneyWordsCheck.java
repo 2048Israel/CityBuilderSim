@@ -316,6 +316,7 @@ public class MoneyWordsCheck {
         sourceMutation(MoneyRules.Rule.FORMAT, true, "String draw(double cash) { return \"$\" + cash; }");
         sourceMutation(MoneyRules.Rule.FORMAT, true, "String draw(double invoice) { return Money.money(Math.round(invoice)); }");
         sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "Object grid() { return Ladder.of(0, 100, 10); }");
+        sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "Object grid(double cash) { return new javafx.scene.control.Slider(0, 1000, cash); }");
         sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "Object grid(double cash) { return Ladder.dimensionless(0, cash, 1); }");
         sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "Object steps(double cash) { return MagnitudeSteps.money(cash, 1000); }");
         sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, true, "Object steps(double cash) { return MagnitudeSteps.count(cash); }");
@@ -323,6 +324,11 @@ public class MoneyWordsCheck {
         sourceMutation(MoneyRules.Rule.STEP_OR_FLOOR, false, "static final double MINIMUM_ISSUE_FLOOR = 50; double issue() { return MINIMUM_ISSUE_FLOOR; }");
         sourceMutation(MoneyRules.Rule.TOLERANCE, false, "boolean affordable(double cash, double invoice) { return cash + 1e-9 >= invoice; }");
         sourceMutation(MoneyRules.Rule.TOLERANCE, false, "static final double EPS = 1e-9; boolean covers(double paid, double face) { return face - paid < EPS; }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false, "boolean whole(double taken, double principal) { return taken >= principal - 1e-9 * Math.max(1, principal); }");
+        sourceMutation(MoneyRules.Rule.TOLERANCE, false, """
+                static final double SHORTFALL_DUST = 1e-9;
+                boolean funds(double shortfall, double invoice) { return shortfall > SHORTFALL_DUST * Math.max(1, invoice); }
+                """);
         check("the source rules allow money formatting, foreign figures, ratios, and typed steps",
                 MoneyRules.mutation("""
                         String local(double cash) { return MoneyText.write(MoneyText.input(cash)); }
@@ -337,6 +343,10 @@ public class MoneyWordsCheck {
                         static final double MINIMUM_ISSUE_FLOOR = 50;
                         double floor(Denomination unit) { return unit.money(MINIMUM_ISSUE_FLOOR); }
                         boolean paid(double cash, double face) { return cash >= face * (1 - 1e-9); }
+                        boolean funds(double shortfall, double invoice, Denomination unit) {
+                            return shortfall > 1e-9 * Math.max(unit.money(1), invoice);
+                        }
+                        boolean tonnes(Band b, double want) { return Math.abs(b.amount() - want) <= 1e-9 * Math.max(1, want); }
                         """, false).isEmpty());
     }
 

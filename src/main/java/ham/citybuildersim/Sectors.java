@@ -451,11 +451,11 @@ public final class Sectors {
                 buyers.computeIfAbsent(e.getKey(), k -> new LinkedHashMap<>()).merge(s.key(), v, Double::sum);
             }
             // ...and what it imported that is no good at all: its import line less its goods.
-            double rest = st.imports - goodsBought;
-            if (Math.abs(rest) > 1e-9 * Math.max(1, Math.abs(st.imports))) services.put(s.key(), rest);
+            double serviceImportCost = st.imports - goodsBought;
+            if (Math.abs(serviceImportCost) > 1e-9 * Math.abs(st.imports)) services.put(s.key(), serviceImportCost);
             // ...and what it sold abroad that is no good (FC2): its export line less its goods.
-            double sold = st.exports - goodsSold;
-            if (Math.abs(sold) > 1e-9 * Math.max(1, Math.abs(st.exports))) servicesSold.put(s.key(), sold);
+            double serviceExportRevenue = st.exports - goodsSold;
+            if (Math.abs(serviceExportRevenue) > 1e-9 * Math.abs(st.exports)) servicesSold.put(s.key(), serviceExportRevenue);
         }
         if (householdFuel > 0) {
             sums.computeIfAbsent(Good.PETROL, k -> new double[2])[1] += householdFuel;

@@ -161,18 +161,30 @@ final class MoneyRules {
 
         @Override public Void visitReturn(ReturnTree value, Void unused) {
             ExpressionTree expression = value.getExpression();
-            if (expression instanceof LiteralTree l && l.getValue() instanceof Number n && n.doubleValue() > 0
-                    || ui && expression != null && wholeDollars(expression)) {
-                for (TreePath path = getCurrentPath().getParentPath(); path != null; path = path.getParentPath()) {
-                    if (path.getLeaf() instanceof MethodTree method) {
-                        if (dialName(method.getName().toString())) {
-                            flag(Rule.STEP_OR_FLOOR, value, "derive the money floor or preset in the current unit");
-                        }
-                        break;
-                    }
-                }
+            if ((positiveLiteral(expression) || ui && expression != null && wholeDollars(expression))
+                    && dialName(methodName())) {
+                flag(Rule.STEP_OR_FLOOR, value, "derive the money floor or preset in the current unit");
             }
             return super.visitReturn(value, unused);
+        }
+
+        private String methodName() {
+            for (TreePath path = getCurrentPath().getParentPath(); path != null; path = path.getParentPath()) {
+                if (path.getLeaf() instanceof MethodTree method) return method.getName().toString();
+            }
+            return "";
+        }
+
+        @Override public Void visitNewClass(NewClassTree call, Void unused) {
+            if (ui && lastName(call.getIdentifier().toString()).equals("Slider") && !file.equals("Ladder.java")) {
+                String site = file + "/" + methodName();
+                String bounds = call.getArguments().toString();
+                // These two sliders pick a date index and an audio percentage.
+                boolean date = site.equals("ReplayMode.java/buildBar") && bounds.equals("0,Math.max(1, months.length - 1),0");
+                boolean volume = site.equals("UserInterface.java/volumeRow") && bounds.equals("0,100,value");
+                if (!date && !volume) flag(Rule.STEP_OR_FLOOR, call, "build sliders with a typed Ladder grid");
+            }
+            return super.visitNewClass(call, unused);
         }
 
         private boolean permittedWrite(String method, ExpressionTree arg) {
@@ -224,7 +236,7 @@ final class MoneyRules {
             }
             if (!ui && COMPARISONS.contains(binary.getKind())
                     && (absoluteEpsilon(left, epsilonNames) || absoluteEpsilon(right, epsilonNames))
-                    && (money(left) || money(right))) {
+                    && (money(left, true) || money(right, true))) {
                 flag(Rule.TOLERANCE, binary, "scale the cash comparison tolerance to the denomination");
             }
             return super.visitBinary(binary, unused);
@@ -296,6 +308,10 @@ final class MoneyRules {
     }
 
     private static boolean money(ExpressionTree tree) {
+        return money(tree, false);
+    }
+
+    private static boolean money(ExpressionTree tree, boolean comparison) {
         return any(tree, e -> {
             String id = switch (e) {
                 case IdentifierTree name -> name.getName().toString();
@@ -303,6 +319,8 @@ final class MoneyRules {
                 case MethodInvocationTree call -> lastName(call.getMethodSelect().toString());
                 default -> "";
             };
+            // An unspecified amount() is also used for the tonnes in a goods band.
+            if (comparison && e instanceof MethodInvocationTree && id.equals("amount")) return false;
             String words = words(id);
             return MONEY.matcher(words).find() && !OTHER.matcher(words).find();
         });
@@ -404,6 +422,17 @@ final class MoneyRules {
         return l.getValue() instanceof Number n && n.doubleValue() == 1e-9;
     }
 
+    private static boolean positiveLiteral(ExpressionTree tree) {
+        if (tree instanceof ParenthesizedTree p) return positiveLiteral(p.getExpression());
+        return tree instanceof LiteralTree l && l.getValue() instanceof Number n && n.doubleValue() > 0;
+    }
+
+    private static boolean fixedFloor(ExpressionTree scale) {
+        if (scale instanceof ParenthesizedTree p) return fixedFloor(p.getExpression());
+        return scale instanceof MethodInvocationTree call && call.getMethodSelect().toString().equals("Math.max")
+                && call.getArguments().stream().anyMatch(MoneyRules::positiveLiteral);
+    }
+
     private static boolean absoluteEpsilon(ExpressionTree tree, Set<String> constants) {
         return switch (tree) {
             case LiteralTree l -> epsilonLiteral(l);
@@ -414,6 +443,9 @@ final class MoneyRules {
                     call.getArguments().stream().anyMatch(e -> absoluteEpsilon(e, constants));
             case BinaryTree b when b.getKind() == Tree.Kind.PLUS || b.getKind() == Tree.Kind.MINUS ->
                     absoluteEpsilon(b.getLeftOperand(), constants) || absoluteEpsilon(b.getRightOperand(), constants);
+            case BinaryTree b when b.getKind() == Tree.Kind.MULTIPLY ->
+                    fixedFloor(b.getLeftOperand()) && absoluteEpsilon(b.getRightOperand(), constants)
+                    || fixedFloor(b.getRightOperand()) && absoluteEpsilon(b.getLeftOperand(), constants);
             default -> false;
         };
     }
