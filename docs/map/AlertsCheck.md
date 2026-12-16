@@ -1,4 +1,4 @@
-# AlertsCheck.java - 2,065 lines · 71 methods · 10 constants · harnesses
+# AlertsCheck.java - 2,067 lines · 71 methods · 10 constants · harnesses
 
 `ham/citybuildersim/AlertsCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -45,7 +45,7 @@
 > 
 > Every fixture CAUSES its condition on a city founded for it; none reads a played city.
 
-**Uses:** [Alerts](Alerts.md) (506), [CityNeeds](CityNeeds.md) (106), [Inbox](Inbox.md) (77), [Game](Game.md) (60), [AlertsBench](AlertsBench.md) (59), [BuildAdvice](BuildAdvice.md) (21), [Notice](Notice.md) (12), [GovernmentView](GovernmentView.md) (11), [CareType](CareType.md) (11), [FrameBench](FrameBench.md) (11), [GameFiles](GameFiles.md) (9), [CityCalendar](CityCalendar.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (5), [DecisionLog](DecisionLog.md) (5), [Money](Money.md) (4), [EducationType](EducationType.md) (3), [LandmassView](LandmassView.md) (2), [Founding](Founding.md) (2), [PriceIndex](PriceIndex.md) (2), [Formats](Formats.md) (2), [AutoBuilder](AutoBuilder.md) (2), [GamePrefs](GamePrefs.md) (2), [FollowBench](FollowBench.md) (2), [LongPlaytest](LongPlaytest.md) (2), [ForeignAccounts](ForeignAccounts.md) (1), [CausesOfDeath](CausesOfDeath.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [InfrastructureManager](InfrastructureManager.md) (1), [Substations](Substations.md) (1), [WageBand](WageBand.md) (1)... and 11 more
+**Uses:** [Alerts](Alerts.md) (508), [CityNeeds](CityNeeds.md) (106), [Inbox](Inbox.md) (77), [Game](Game.md) (60), [AlertsBench](AlertsBench.md) (59), [BuildAdvice](BuildAdvice.md) (21), [Notice](Notice.md) (12), [GovernmentView](GovernmentView.md) (11), [CareType](CareType.md) (11), [FrameBench](FrameBench.md) (11), [GameFiles](GameFiles.md) (9), [CityCalendar](CityCalendar.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (5), [DecisionLog](DecisionLog.md) (5), [Money](Money.md) (4), [EducationType](EducationType.md) (3), [LandmassView](LandmassView.md) (2), [Founding](Founding.md) (2), [PriceIndex](PriceIndex.md) (2), [Formats](Formats.md) (2), [AutoBuilder](AutoBuilder.md) (2), [GamePrefs](GamePrefs.md) (2), [FollowBench](FollowBench.md) (2), [LongPlaytest](LongPlaytest.md) (2), [ForeignAccounts](ForeignAccounts.md) (1), [CausesOfDeath](CausesOfDeath.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [InfrastructureManager](InfrastructureManager.md) (1), [Substations](Substations.md) (1), [WageBand](WageBand.md) (1)... and 11 more
 
 **Used by (3):** [FrameCheck](FrameCheck.md), [KeptCheck](KeptCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
@@ -63,16 +63,16 @@
 | 369 | 7. IT LEAVES WHEN ITS CONDITION CLEARS |
 | 414 | 8. THE DISMISSED SET, SAVED AND LOADED |
 | 489 | 9. EVERY ONE OF TODAY'S WARNINGS HAS ITS KIND |
-| 652 | 10. A CURRENCY REFORM |
-| 749 | 11. A MONTH WITH NO FIGURE IS A GAP |
-| 782 | 12. THE SUGGESTION IS THE ALERT'S OWN NEED'S |
-| 838 | 13. ONE VERDICT: THE MARK, THE CIRCLE AND THE ROW (UX17) |
-| 1069 | THE CITIES, AND WHAT CAUSES EACH KIND |
-| 1266 | 14. THE FIGURE THAT HEADS AN ALERT IS THE ONE ITS LINE IS ABOUT (UX23, CHECK 4) |
-| 1379 | 15. THE GROUPS AND THE THREE ORDERS (UX23) |
-| 1435 | 16. THE RECORD'S COUNTS: the inbox's, so no screen counts them (UX23) |
-| 1455 | 17 and 18. THE DRAWN PAGE: the open list, the letters, the history and the mail chip (UX23) |
-| 1765 | 19. THE CITY'S ALERT MARKS, THE CHIP OF AMBERS AND THE CARD (UX23, mockup 11) |
+| 654 | 10. A CURRENCY REFORM |
+| 751 | 11. A MONTH WITH NO FIGURE IS A GAP |
+| 784 | 12. THE SUGGESTION IS THE ALERT'S OWN NEED'S |
+| 840 | 13. ONE VERDICT: THE MARK, THE CIRCLE AND THE ROW (UX17) |
+| 1071 | THE CITIES, AND WHAT CAUSES EACH KIND |
+| 1268 | 14. THE FIGURE THAT HEADS AN ALERT IS THE ONE ITS LINE IS ABOUT (UX23, CHECK 4) |
+| 1381 | 15. THE GROUPS AND THE THREE ORDERS (UX23) |
+| 1437 | 16. THE RECORD'S COUNTS: the inbox's, so no screen counts them (UX23) |
+| 1457 | 17 and 18. THE DRAWN PAGE: the open list, the letters, the history and the mail chip (UX23) |
+| 1767 | 19. THE CITY'S ALERT MARKS, THE CHIP OF AMBERS AND THE CARD (UX23, mockup 11) |
 
 ## Constants
 
@@ -81,13 +81,13 @@
 | 87 | `AlertsCheck.STEPS` | `{ 10, 20, 30 }` | The steps of every made reading: worse as it rises. |
 | 494 | `AlertsCheck.NEEDS_YOU` | `new EnumMap<>(Map.ofEntries(Map.entry(CityNeeds.Kind.POWER, List.of(Alerts.Ki...` | What the header's list showed, and the kind each row is now; CARE is told by its care type. |
 | 520 | `AlertsCheck.NOTICES` | `Map.ofEntries(Map.entry("shedding", List.of(Alerts.Kind.BUILDERS)), Map.entry...` | The inbox's standing notices, and the kinds each is now: what a toast told. |
-| 538 | `AlertsCheck.LETTERS` | `List.of("resolved", "preferred", "demolished", "autobuild-land", "autobuild-a...` | What stays a letter: it happened, it is read once, and it is never a mark. |
-| 657 | `AlertsCheck.LOP` | `100` | The reform's factor. |
-| 1143 | `AlertsCheck.LIVED` | `EnumSet.of(Alerts.Kind.GENERAL_CARE, Alerts.Kind.CHILDCARE, Alerts.Kind.SENIO...` | The kinds whose condition is measured on people who have arrived, a bank that has opened or a month on record. |
-| 1459 | `AlertsCheck.WINDOWS` | `{ { 1920, 1080 }, { 1536, 864 } }` |  |
-| 1771 | `AlertsCheck.ABOUT_THE_STRIP` | `List.of(Alerts.Kind.WEALTH, Alerts.Kind.OUT_OF_WORK, Alerts.Kind.OUTPUT, Aler...` | The kinds the strip's feet are checked on: caused where they do not hold, whatever else the city has. |
-| 1774 | `AlertsCheck.TILE_OF` | `Map.ofEntries(Map.entry(Alerts.Kind.TREASURY, "TREASURY"), Map.entry(Alerts.K...` | The tile each kind is about, as this check holds it apart from the ui's own map: the names are HeadlineTile.Tile's. |
-| 1782 | `AlertsCheck.STRIP` | `List.of("TREASURY", "POPULATION", "GDP", "INFLATION", "OUT_OF_WORK", "POLICY_...` | The strip's six, in the order it draws them. |
+| 540 | `AlertsCheck.LETTERS` | `List.of("resolved", "preferred", "demolished", "autobuild-land", "autobuild-a...` | What stays a letter: it happened, it is read once, and it is never a mark. |
+| 659 | `AlertsCheck.LOP` | `100` | The reform's factor. |
+| 1145 | `AlertsCheck.LIVED` | `EnumSet.of(Alerts.Kind.GENERAL_CARE, Alerts.Kind.CHILDCARE, Alerts.Kind.SENIO...` | The kinds whose condition is measured on people who have arrived, a bank that has opened or a month on record. |
+| 1461 | `AlertsCheck.WINDOWS` | `{ { 1920, 1080 }, { 1536, 864 } }` |  |
+| 1773 | `AlertsCheck.ABOUT_THE_STRIP` | `List.of(Alerts.Kind.WEALTH, Alerts.Kind.OUT_OF_WORK, Alerts.Kind.OUTPUT, Aler...` | The kinds the strip's feet are checked on: caused where they do not hold, whatever else the city has. |
+| 1776 | `AlertsCheck.TILE_OF` | `Map.ofEntries(Map.entry(Alerts.Kind.TREASURY, "TREASURY"), Map.entry(Alerts.K...` | The tile each kind is about, as this check holds it apart from the ui's own map: the names are HeadlineTile.Tile's. |
+| 1784 | `AlertsCheck.STRIP` | `List.of("TREASURY", "POPULATION", "GDP", "INFLATION", "OUT_OF_WORK", "POLICY_...` | The strip's six, in the order it draws them. |
 
 ## Fields (state)
 
@@ -96,14 +96,14 @@
 | 64 | `static int fails` |  |
 | 65 | `static PrintStream out` |  |
 | 66 | `static PrintStream quiet` |  |
-| 1474 | `static AlertsBench bench` |  |
-| 1475 | `static Game city` |  |
+| 1476 | `static AlertsBench bench` |  |
+| 1477 | `static Game city` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 62 | 2004 | **type** `public class AlertsCheck` | The alert row's model: one mark a kind, in order, put away and back by the rules, and every warning of the game a kind. |
+| 62 | 2006 | **type** `public class AlertsCheck` | The alert row's model: one mark a kind, in order, put away and back by the rules, and every warning of the game a kind. |
 | 68 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 73 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 78 | 5 | `static void quietly(Runnable r)` |  |
@@ -170,111 +170,111 @@
 | 417 | 66 | `static void saved()` |  |
 | 484 | 4 | `static Alerts.Standing standing(Game g, Alerts.Kind kind)` |  |
 
-### 9. EVERY ONE OF TODAY'S WARNINGS HAS ITS KIND (lines 489-651)
+### 9. EVERY ONE OF TODAY'S WARNINGS HAS ITS KIND (lines 489-653)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 541 | 110 | `static Game everyWarning()` |  |
+| 543 | 110 | `static Game everyWarning()` |  |
 
-### 10. A CURRENCY REFORM (lines 652-748)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 660 | 1 | **type** `record Reformed(Game city, Alerts.Standing before, Alerts.Reading read, Alerts.Standing after, boolean done)` | A city with tax, its treasury overdrawn past two steps for months and put away; then its currency reformed. |
-| 662 | 24 | `static Reformed reformed(String label, GameFiles files)` |  |
-| 688 | 10 | `static boolean scaled(Alerts.Standing before, Alerts.Standing after)` | The treasury's months a hundredth of what they were, the dismissal and its step unmoved. |
-| 699 | 31 | `static void aReform()` |  |
-| 732 | 16 | `static boolean saveChecks()` | SaveFileCheck: a treasury's dismissed alert reformed in the middle crosses a save, in the new money. |
-
-### 11. A MONTH WITH NO FIGURE IS A GAP (lines 749-781)
+### 10. A CURRENCY REFORM (lines 654-750)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 752 | 29 | `static void gaps()` |  |
+| 662 | 1 | **type** `record Reformed(Game city, Alerts.Standing before, Alerts.Reading read, Alerts.Standing after, boolean done)` | A city with tax, its treasury overdrawn past two steps for months and put away; then its currency reformed. |
+| 664 | 24 | `static Reformed reformed(String label, GameFiles files)` |  |
+| 690 | 10 | `static boolean scaled(Alerts.Standing before, Alerts.Standing after)` | The treasury's months a hundredth of what they were, the dismissal and its step unmoved. |
+| 701 | 31 | `static void aReform()` |  |
+| 734 | 16 | `static boolean saveChecks()` | SaveFileCheck: a treasury's dismissed alert reformed in the middle crosses a save, in the new money. |
 
-### 12. THE SUGGESTION IS THE ALERT'S OWN NEED'S (lines 782-837)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 787 | 3 | `static BuildAdvice.Suggestion suggestion(BuildAdvice.Measure m)` | A suggestion of Build's for a measure, and nothing else of it. |
-| 791 | 3 | `static CityNeeds.Need need(CityNeeds.Kind kind, CareType care, EducationType school, boolean wires)` |  |
-| 795 | 3 | `static Alerts.Reading reads(CityNeeds.Need need)` |  |
-| 799 | 38 | `static void theAdviceIsTheNeeds()` |  |
-
-### 13. ONE VERDICT: THE MARK, THE CIRCLE AND THE ROW (UX17) (lines 838-1068)
+### 11. A MONTH WITH NO FIGURE IS A GAP (lines 751-783)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 843 | 8 | `static Alerts.Kind markOf(CityNeeds.Need n)` | The mark a need is told by; null for the freight, which is the investors' and has a circle and no mark. |
-| 852 | 5 | `static Map<Alerts.Kind, Alerts.Reading> marks(Game g)` |  |
-| 858 | 1 | `static String tone(boolean holds, boolean bad)` |  |
-| 861 | 23 | `static String apart(Game g)` | Where a city's marks and its circles, rows and list part, or null: a mark red and its need not, or its need red and it not; a red circle over a mark that is not; a listed row with no mark. |
-| 885 | 4 | `static CityNeeds.Need row(Game g, CityNeeds.Kind kind)` |  |
-| 890 | 4 | `static CityNeeds.Ring circle(Game g, CityNeeds.Circle c)` |  |
-| 896 | 23 | `static void serve(Game g, CityNeeds.Kind kind, double share)` | The city's streets, water or power serving this share of what is asked of them. |
-| 921 | 5 | `static int crossed(double[] steps, double share)` | How many of a served row's steps a share has crossed, as Reading.crossed() counts them. |
-| 927 | 134 | `static void oneVerdict()` |  |
-| 1062 | 6 | `private static void bankWarning(Alerts.Reading r, String warning)` |  |
+| 754 | 29 | `static void gaps()` |  |
 
-### THE CITIES, AND WHAT CAUSES EACH KIND (lines 1069-1265)
+### 12. THE SUGGESTION IS THE ALERT'S OWN NEED'S (lines 784-839)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1074 | 8 | `static Game founded(String label)` | A city founded, before its first month: nobody has arrived, and nothing holds. |
-| 1084 | 10 | `static Game town(String label, int months)` | ...and one given homes for a town and nothing else, and months to fill them: people with no work, no school and no doctor. |
-| 1095 | 4 | `static BuildingsTemplate template(Game g, String name)` |  |
-| 1100 | 4 | `static Alerts.Reading of(Game g, Alerts.Kind kind)` |  |
-| 1106 | 5 | `static void retire(Game g, java.util.function.Predicate<BuildingsTemplate> picked)` | Every unit of the buildings a test picks, retired. |
-| 1112 | 12 | `static Field field(Class<?> type, String name)` |  |
-| 1125 | 7 | `static void set(Object of, String name, Object value)` |  |
-| 1134 | 7 | `static<T> T get(Object of, String name)` |  |
-| 1147 | 99 | `static Alerts.Reading cause(Game g, Alerts.Kind kind)` | One kind's condition caused on a city, and its reading after: the figure itself where a month would overwrite the cause. |
-| 1248 | 17 | `static void year(Game g, String series, Number was, Number is)` | Three years of the record as a city keeps it, the last of them down from `was` to `is`, prices level. |
+| 789 | 3 | `static BuildAdvice.Suggestion suggestion(BuildAdvice.Measure m)` | A suggestion of Build's for a measure, and nothing else of it. |
+| 793 | 3 | `static CityNeeds.Need need(CityNeeds.Kind kind, CareType care, EducationType school, boolean wires)` |  |
+| 797 | 3 | `static Alerts.Reading reads(CityNeeds.Need need)` |  |
+| 801 | 38 | `static void theAdviceIsTheNeeds()` |  |
 
-### 14. THE FIGURE THAT HEADS AN ALERT IS THE ONE ITS LINE IS ABOUT (UX23, CHECK 4) (lines 1266-1378)
+### 13. ONE VERDICT: THE MARK, THE CIRCLE AND THE ROW (UX17) (lines 840-1070)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1270 | 108 | `static void figures()` |  |
+| 845 | 8 | `static Alerts.Kind markOf(CityNeeds.Need n)` | The mark a need is told by; null for the freight, which is the investors' and has a circle and no mark. |
+| 854 | 5 | `static Map<Alerts.Kind, Alerts.Reading> marks(Game g)` |  |
+| 860 | 1 | `static String tone(boolean holds, boolean bad)` |  |
+| 863 | 23 | `static String apart(Game g)` | Where a city's marks and its circles, rows and list part, or null: a mark red and its need not, or its need red and it not; a red circle over a mark that is not; a listed row with no mark. |
+| 887 | 4 | `static CityNeeds.Need row(Game g, CityNeeds.Kind kind)` |  |
+| 892 | 4 | `static CityNeeds.Ring circle(Game g, CityNeeds.Circle c)` |  |
+| 898 | 23 | `static void serve(Game g, CityNeeds.Kind kind, double share)` | The city's streets, water or power serving this share of what is asked of them. |
+| 923 | 5 | `static int crossed(double[] steps, double share)` | How many of a served row's steps a share has crossed, as Reading.crossed() counts them. |
+| 929 | 134 | `static void oneVerdict()` |  |
+| 1064 | 6 | `private static void bankWarning(Alerts.Reading r, String warning)` |  |
 
-### 15. THE GROUPS AND THE THREE ORDERS (UX23) (lines 1379-1434)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1383 | 51 | `static void groups()` |  |
-
-### 16. THE RECORD'S COUNTS: the inbox's, so no screen counts them (UX23) (lines 1435-1454)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1439 | 15 | `static void recordCounts()` |  |
-
-### 17 and 18. THE DRAWN PAGE: the open list, the letters, the history and the mail chip (UX23) (lines 1455-1764)
+### THE CITIES, AND WHAT CAUSES EACH KIND (lines 1071-1267)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1462 | 1 | **type** `interface Work` | Work that may throw what the toolkit's bench throws. |
-| 1462 | 1 | `void run() throws Exception` _(in AlertsCheck.Work)_ |  |
-| 1465 | 9 | `static void quietlyDo(Work work) throws Exception` | What the model prints while a month is played is kept out of the check's. |
-| 1477 | 25 | `static void foundCity(int months, boolean grown) throws Exception` |  |
-| 1504 | 13 | `static void causeMore() throws Exception` | The kinds this page is checked on, caused where they do not hold. |
-| 1519 | 1 | `static String titleOf(Alerts.Alert a)` | What the open list says of one alert: its title, and "  ×n" where several of its kind hold. |
-| 1521 | 1 | `static int at(List<String> words, String exact)` |  |
-| 1523 | 1 | `static long times(List<String> words, String exact)` |  |
-| 1525 | 17 | `static void drawn(Game influenza) throws Exception` |  |
-| 1543 | 18 | `static void influenzaDetail(Game wave) throws Exception` |  |
-| 1562 | 133 | `static void openList(String label) throws Exception` |  |
-| 1696 | 69 | `static void lettersAndHistory(String label) throws Exception` |  |
+| 1076 | 8 | `static Game founded(String label)` | A city founded, before its first month: nobody has arrived, and nothing holds. |
+| 1086 | 10 | `static Game town(String label, int months)` | ...and one given homes for a town and nothing else, and months to fill them: people with no work, no school and no doctor. |
+| 1097 | 4 | `static BuildingsTemplate template(Game g, String name)` |  |
+| 1102 | 4 | `static Alerts.Reading of(Game g, Alerts.Kind kind)` |  |
+| 1108 | 5 | `static void retire(Game g, java.util.function.Predicate<BuildingsTemplate> picked)` | Every unit of the buildings a test picks, retired. |
+| 1114 | 12 | `static Field field(Class<?> type, String name)` |  |
+| 1127 | 7 | `static void set(Object of, String name, Object value)` |  |
+| 1136 | 7 | `static<T> T get(Object of, String name)` |  |
+| 1149 | 99 | `static Alerts.Reading cause(Game g, Alerts.Kind kind)` | One kind's condition caused on a city, and its reading after: the figure itself where a month would overwrite the cause. |
+| 1250 | 17 | `static void year(Game g, String series, Number was, Number is)` | Three years of the record as a city keeps it, the last of them down from `was` to `is`, prices level. |
 
-### 19. THE CITY'S ALERT MARKS, THE CHIP OF AMBERS AND THE CARD (UX23, mockup 11) (lines 1765-2065)
+### 14. THE FIGURE THAT HEADS AN ALERT IS THE ONE ITS LINE IS ABOUT (UX23, CHECK 4) (lines 1268-1380)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1784 | 12 | `static void causeTiles() throws Exception` |  |
-| 1798 | 10 | `static List<Alerts.Alert> expectedReds(Alerts.View view)` | The reds as the row should stand: the needs' order by group, and inside a group the one the row took last first. |
-| 1809 | 1 | `static boolean grownCity(String label)` |  |
-| 1811 | 3 | `static boolean meet(double[] a, double[] b)` |  |
-| 1815 | 5 | `static List<String> kindsOf(List<String> says)` |  |
-| 1821 | 164 | `static void cityMarks(String label) throws Exception` |  |
-| 1986 | 79 | `static void cityStrip(String label) throws Exception` |  |
+| 1272 | 108 | `static void figures()` |  |
+
+### 15. THE GROUPS AND THE THREE ORDERS (UX23) (lines 1381-1436)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1385 | 51 | `static void groups()` |  |
+
+### 16. THE RECORD'S COUNTS: the inbox's, so no screen counts them (UX23) (lines 1437-1456)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1441 | 15 | `static void recordCounts()` |  |
+
+### 17 and 18. THE DRAWN PAGE: the open list, the letters, the history and the mail chip (UX23) (lines 1457-1766)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1464 | 1 | **type** `interface Work` | Work that may throw what the toolkit's bench throws. |
+| 1464 | 1 | `void run() throws Exception` _(in AlertsCheck.Work)_ |  |
+| 1467 | 9 | `static void quietlyDo(Work work) throws Exception` | What the model prints while a month is played is kept out of the check's. |
+| 1479 | 25 | `static void foundCity(int months, boolean grown) throws Exception` |  |
+| 1506 | 13 | `static void causeMore() throws Exception` | The kinds this page is checked on, caused where they do not hold. |
+| 1521 | 1 | `static String titleOf(Alerts.Alert a)` | What the open list says of one alert: its title, and "  ×n" where several of its kind hold. |
+| 1523 | 1 | `static int at(List<String> words, String exact)` |  |
+| 1525 | 1 | `static long times(List<String> words, String exact)` |  |
+| 1527 | 17 | `static void drawn(Game influenza) throws Exception` |  |
+| 1545 | 18 | `static void influenzaDetail(Game wave) throws Exception` |  |
+| 1564 | 133 | `static void openList(String label) throws Exception` |  |
+| 1698 | 69 | `static void lettersAndHistory(String label) throws Exception` |  |
+
+### 19. THE CITY'S ALERT MARKS, THE CHIP OF AMBERS AND THE CARD (UX23, mockup 11) (lines 1767-2067)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1786 | 12 | `static void causeTiles() throws Exception` |  |
+| 1800 | 10 | `static List<Alerts.Alert> expectedReds(Alerts.View view)` | The reds as the row should stand: the needs' order by group, and inside a group the one the row took last first. |
+| 1811 | 1 | `static boolean grownCity(String label)` |  |
+| 1813 | 3 | `static boolean meet(double[] a, double[] b)` |  |
+| 1817 | 5 | `static List<String> kindsOf(List<String> says)` |  |
+| 1823 | 164 | `static void cityMarks(String label) throws Exception` |  |
+| 1988 | 79 | `static void cityStrip(String label) throws Exception` |  |
 

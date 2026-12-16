@@ -59,7 +59,7 @@ public final class GovernmentView {
         debt = paper + game.getCentralBank().getAdvancesToTreasury() + game.getDebtManager().getIndexationOwed();
         HistorySave history = game.getHistorySave();
         annualRevenue = history.monthsRecorded("revenue") >= REVENUE_MONTHS
-                ? history.recentTotal("revenue", REVENUE_MONTHS) : Double.NaN;
+                ? history.recentTotal("revenue", REVENUE_MONTHS, game.getMonth()) : Double.NaN;
         netWealth = treasury + fundCash + fundHoldings + vault - debt;
         wealthYears = annualRevenue > 0 && Double.isFinite(annualRevenue) && Double.isFinite(netWealth)
                 ? netWealth / annualRevenue : Double.NaN;

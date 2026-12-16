@@ -4027,6 +4027,10 @@ public class UserInterface extends Application {
 
     /** One line describing what is in a slot, or that it is empty. */
     private String slotSummary(int slot) {
+        return slotSummary(slot, game.getGameFiles().readHeader(slot));
+    }
+
+    private String slotSummary(int slot, SaveHeader header) {
 
         GameFiles files = game.getGameFiles();
 
@@ -4035,7 +4039,6 @@ public class UserInterface extends Application {
         // so clicking Load on a slot labelled Empty did nothing at all.
         if (files.slotIsEmpty(slot)) return "Empty";
 
-        SaveHeader header = files.readHeader(slot);
         if (header == null) return "Damaged - this file cannot be read";
 
         if (header.isFromNewerBuild()) {
@@ -4062,7 +4065,10 @@ public class UserInterface extends Application {
     }
 
     private String slotTitle(int slot) {
-        SaveHeader header = game.getGameFiles().readHeader(slot);
+        return slotTitle(slot, game.getGameFiles().readHeader(slot));
+    }
+
+    private String slotTitle(int slot, SaveHeader header) {
         String base = GameFiles.slotLabel(slot);
         if (header == null || !header.hasName()) return base;
         /*
@@ -4083,22 +4089,24 @@ public class UserInterface extends Application {
 
         GameFiles files = game.getGameFiles();
         boolean empty = files.slotIsEmpty(slot);
-        boolean broken = files.slotIsUnreadable(slot);
+        SaveHeader header = files.readHeader(slot);
+        boolean broken = !empty && header == null;
+        boolean loadable = header != null && header.isReadableHere();
 
-        Button pick = new Button(slotTitle(slot));
+        Button pick = new Button(slotTitle(slot, header));
         pick.setMaxWidth(300);
 
         // On the LOAD list, a slot is clickable only if it can actually be
         // loaded. A damaged file is not an empty slot and must not offer a
         // button that silently does nothing.
-        Kept.give(pick.disableProperty(), disableEmpty && !files.slotIsLoadable(slot));
+        Kept.give(pick.disableProperty(), disableEmpty && !loadable);
         Kept.give(pick.onActionProperty(), e -> onPick.accept(slot));
 
-        Label detail = new Label(slotSummary(slot));
+        Label detail = new Label(slotSummary(slot, header));
         detail.setStyle("-fx-font-size: 10px; -fx-text-fill: "
                 + (broken ? Palette.BAD : empty ? Palette.TEXT_FAINT : Palette.TEXT_MUTED) + ";");
         // A refused save's line is a sentence or two (0.7.108): wrapped to the column.
-        if (!empty && !broken && !files.slotIsLoadable(slot)) {
+        if (!empty && !broken && !loadable) {
             detail.setWrapText(true);
             detail.setMaxWidth(320);
         }
@@ -4406,7 +4414,7 @@ public class UserInterface extends Application {
 
     private void saveInBackground(int slot, String slotName) {
         int ticket = ++savesAsked;
-        savingFile = game.getGameFiles().saveFile(slot);
+        savingFile = game.getGameFiles().requestedSaveFile(slot);
         saveLanded = null;
         game.saveInBackground(slot, slotName,
                 result -> javafx.application.Platform.runLater(() -> saveLanded(ticket, result)));

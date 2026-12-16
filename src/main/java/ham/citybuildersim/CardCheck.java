@@ -320,6 +320,8 @@ public final class CardCheck {
             }
         }
         check("all current statistics survive the loader", live.equals(loaded));
+        check("REV-HC1 P5: the first actual output reopens its proved native continuation with an accepted pair, identity or cutoff and intact origins",
+                SaveFileCheck.writeContinuationPair(back, 10));
         check("REV-HC1 P5: format-62 card, service, loan-book and capital continuation", continues(g, back));
         DebtStatistics.Measure cards = live.perHousehold().get(DebtStatistics.Kind.CARD);
         System.out.printf("Closing card figures: holders %.3f%%, late households %.3f%%, late balances %.3f%%, annualised charge-off %.3f%%%n",
@@ -564,7 +566,8 @@ public final class CardCheck {
         var gson = new com.google.gson.Gson();
         var beforeLive = gson.toJsonTree(live.prepareSaveForChecks(10, "continuation").data()).getAsJsonObject();
         var beforeLoaded = gson.toJsonTree(loaded.prepareSaveForChecks(10, "continuation").data()).getAsJsonObject();
-        var openingFields = SaveFileCheck.jsonDiff(beforeLive, beforeLoaded, java.util.Set.of("savedAt"));
+        var openingFields = SaveFileCheck.jsonDiff(beforeLive, beforeLoaded, java.util.Set.of("savedAt", "savePairToken",
+                "timelineId", "timelineAncestors", "historyOrigin"));
         boolean same = openingFields.isEmpty();
         // Freight buys fuel before the next goods clearing. Its opening band is
         // derived from the saved shares, so a fixture that edits those shares must
@@ -586,9 +589,14 @@ public final class CardCheck {
         var b = loaded.getSectors().businessServices().pending();
         same &= a.householdServices == b.householdServices && a.salesToHouseholds == b.salesToHouseholds && a.imports == b.imports;
         same &= live.getBank().getHouseholdBook() == loaded.getBank().getHouseholdBook()
-                && live.getBank().equity() == loaded.getBank().equity();
-        if (!same) System.out.printf("Continuation: opening differences %s; loans %.17g / %.17g; capital %.17g / %.17g%n",
-                openingFields, live.getBank().getHouseholdBook(), loaded.getBank().getHouseholdBook(), live.getBank().equity(), loaded.getBank().equity());
+                && live.getBank().equity() == loaded.getBank().equity()
+                && live.getBank().getDeposits() == loaded.getBank().getDeposits()
+                && live.getBank().getHouseholdDeposits() == loaded.getBank().getHouseholdDeposits()
+                && live.getBank().getSectorDeposits() == loaded.getBank().getSectorDeposits()
+                && live.getBank().getForeignDeposits() == loaded.getBank().getForeignDeposits();
+        if (!same) System.out.printf("Continuation: opening differences %s; loans %.17g / %.17g; capital %.17g / %.17g; deposits %.17g / %.17g%n",
+                openingFields, live.getBank().getHouseholdBook(), loaded.getBank().getHouseholdBook(), live.getBank().equity(), loaded.getBank().equity(),
+                live.getBank().getDeposits(), loaded.getBank().getDeposits());
         return same;
     }
 }

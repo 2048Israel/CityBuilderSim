@@ -1,10 +1,10 @@
-# gate of Merge batch/CUR1: the moneys reform themselves (Jerus, 2026-12-13, desk chat: "Basically say every 150 years or something, if one keeps it enabled in settings, all the currencies including yours adjust, thus not affecting any charts too much"): one shared date every 150 years from the founding, each money (the city's and every nation's) dropping the whole powers of ten it gained since its last unit, a Settings switch on by default, the player's own reform button unchanged; units only, nothing real moves, 0.9.344
+# gate of Merge batch/SAVE1: save conversion (Jerus, 2026-12-11, from the desk chat: "yes, at luanch saves must no longer break, that means implementing save conversion"): contract section 1's old-saves rule rewritten (the floor never rises after the launch build; a bump ships its converter), a converter chain n to n+1 at load with the original kept, the launch floor the last free demo's format, a harness of real saves per released format that only grows; must ship before the late-January launch build, 0.9.345
 # date: 2026-12-16
 # earth-2.bin: named
-# selection: the whole suite - the simulation: AuctionTally.java, AutoBuilder.java, Bank.java, +27 more
-# nightly: 2026-12-15 03:03 0.9.338 5e9310975 4,000 months: OK in 536 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 1 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-15-5e9310975-HbtvJsF7
-# suite: 323 harnesses run in 2496s: 311 passed, 12 failed
-# cost: on box: month 12.43 yardsticks (main 13.44, -7.5%), -9.7% at matched load (main scaled to 13.77, the yardstick 6.60 ms against 6.12), 82.0 ms (main 82.2, -0.2%), at 2651661 people, 25 sectors, 823 home-market rows; 310 harnesses, 28.4 s a harness (main 27.3, +4.1%), 8801 s summed, 2496 s wall
+# selection: the whole suite - the simulation: Alerts.java, CpiCoverageFinding.java, DataSave.java, +36 more
+# nightly: 2026-12-16 03:09 0.9.344 60c11b625 4,000 months: OK in 926 s; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 0 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-16-60c11b625-orgkRbBR
+# suite: 326 harnesses run in 2582s: 314 passed, 12 failed
+# cost: on box: month 11.84 yardsticks (main 12.43, -4.7%), -2.7% at matched load (main scaled to 12.17, the yardstick 6.17 ms against 6.60), 73.1 ms (main 82.0, -10.9%), at 2651661 people, 25 sectors, 823 home-market rows; 311 harnesses, 30.6 s a harness (main 28.4, +7.7%), 9512 s summed, 2582 s wall
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED

@@ -886,7 +886,7 @@ public class IndustryViewCheck {
         String a = saved(g, 4), control = saved(g, 5);
         words(g);
         String after = saved(g, 6);
-        report("the city saved before the ten are read and after is the same save, byte for byte but its time stamp",
+        report("the city saved before the ten are read and after is the same save, apart from each write's metadata",
                 a.equals(control) && control.equals(after) && !a.isEmpty(),
                 String.format("%,d bytes", after.length()));
     }
@@ -907,12 +907,13 @@ public class IndustryViewCheck {
         return s.toString();
     }
 
-    /** The town saved to a slot of its scratch folder, as text without the save's time stamp. */
+    /** The town saved to a slot of its scratch folder, apart from each write's metadata. */
     static String saved(Game g, int slot) throws Exception {
         quietly(() -> g.saveGame(slot));
         String text = new String(Files.readAllBytes(g.getGameFiles().saveFile(slot)), StandardCharsets.UTF_8);
         com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
         json.remove("savedAt");
+        json.remove("savePairToken");
         return json.toString();
     }
 

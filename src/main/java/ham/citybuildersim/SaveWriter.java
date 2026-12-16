@@ -56,8 +56,8 @@ public final class SaveWriter {
 
     /**
      * One city to put on disk: the three things a save is, already taken off
-     * the live model on the FX thread. It writes in the order Game.save()
-     * always has: the save, its map, then the history.
+     * the live model on the FX thread. Each job writes the city, its map if
+     * the city landed, then its history if the city was actually replaced.
      */
     public static final class Job implements Task {
 
@@ -67,25 +67,35 @@ public final class SaveWriter {
         private final HistorySave history;
         private final HistorySave.Later laterHistory;
         private final byte[] map;
+        private final String pairToken = java.util.UUID.randomUUID().toString();
+        private final SavedTimeline.Ticket ticket;
+        private HistorySave preparedHistory;
+        /** The public synchronous Save constructs its own Job; capture its calling thread's scoped fixture once. */
+        static final ThreadLocal<Consumer<String>> stagesForChecks = new ThreadLocal<>();
+        transient Consumer<String> stageForChecks = stagesForChecks.get();
 
-        /** {@code map} is the city map's sidecar bytes, or null when the city has none. */
+        /** Copies both DTOs before stamping; {@code map} is the city map's sidecar bytes, or null when the city has none. */
         public Job(GameFiles files, int slot, DataSave data, HistorySave history, byte[] map) {
             this.files = files;
             this.slot = slot;
-            this.data = data;
-            this.history = history;
+            this.ticket = data.writeSession().reserve(data);
+            this.data = data.snapshot();
+            this.data.setSavePairToken(pairToken);
+            this.history = history.snapshot();
             this.laterHistory = null;
             this.map = map;
         }
 
         /**
-         * An autosave's job (GT1): the history is a snapshot still owed, copied by the first of this job's write() and
+         * An autosave's job (GT1): its own history snapshot is still owed, copied by the first of this job's write() and
          * the history's next change to ask for it - see HistorySave.snapshotLater().
          */
         public Job(GameFiles files, int slot, DataSave data, HistorySave.Later history, byte[] map) {
             this.files = files;
             this.slot = slot;
-            this.data = data;
+            this.ticket = data.writeSession().reserve(data);
+            this.data = data.snapshot();
+            this.data.setSavePairToken(pairToken);
             this.history = null;
             this.laterHistory = history;
             this.map = map;
@@ -93,9 +103,17 @@ public final class SaveWriter {
 
         /** For SaveSlotCheck: the save this job writes. */
         DataSave data() { return data; }
+        SavedTimeline.Ticket ticket() { return ticket; }
 
         /** For SaveSlotCheck: the history this job writes (copied now, on the calling thread, if the writer has not yet). */
-        HistorySave history() { return laterHistory != null ? laterHistory.get() : history; }
+        synchronized HistorySave history() {
+            if (preparedHistory == null) {
+                preparedHistory = laterHistory != null ? laterHistory.get().snapshot() : history;
+                if (preparedHistory.writeProblem(data.getMonth()) == null && !SavedHistory.aheadOf(data.getMonth(), preparedHistory))
+                    preparedHistory.setSavePairToken(pairToken);
+            }
+            return preparedHistory;
+        }
 
         /** For SaveSlotCheck: the map's bytes, or null when the city has none. */
         byte[] map() { return map; }
@@ -106,6 +124,16 @@ public final class SaveWriter {
             return files.saveFile(slot);
         }
 
+        private record OutputPaths(Path city, Path history, Path map) { }
+
+        /** These paths name the required current outputs, rather than optional graph candidates. */
+        private OutputPaths requiredOutputs() throws java.io.IOException {
+            Path city = SavePaths.within(files.getDirectory(), target());
+            Path history = SavePaths.within(files.getDirectory(), files.historyFile(slot));
+            Path map = SavePaths.within(files.getDirectory(), files.mapFile(slot));
+            return new OutputPaths(city, history, map);
+        }
+
         /**
          * Writes all three files and returns the save's outcome with the history's beside it (UP6, LB3-S): a history that could
          * not be written is printed and carried in the result's historyError, so a new save beside an old history is never told
@@ -113,39 +141,93 @@ public final class SaveWriter {
          */
         @Override
         public GameFiles.Result write() {
-
-            // The history's copy first (GT1): the clock waits for it, if at all, only until the next month is recorded.
-            HistorySave toWrite = history();
-
-            GameFiles.Result result = data.saveGame(files, slot);
-
-            if (map != null && result.ok) {
-                GameFiles.Result mapResult = files.write(files.mapFile(slot), map);
-                if (!mapResult.ok) System.out.println(mapResult.message());
+            Path requestedTarget = null;
+            final Path resolvedTarget;
+            final OutputPaths outputs;
+            try {
+                requestedTarget = files.requestedSaveFile(slot);
+                outputs = requiredOutputs();
+                resolvedTarget = outputs.city();
+            } catch (java.io.IOException | RuntimeException failure) {
+                return GameFiles.Result.refused(requestedTarget, failure.getMessage());
             }
 
-            // The history is written even when the save failed, on purpose: the two
-            // files are independent, and one of them landing is strictly better
-            // than neither. The outcome is the save's with the history's beside it
-            // (UP6, LB3-S): a slot can hold a new save beside an old history, and the
-            // game must not say "Saved" alone when it does.
-            GameFiles.Result historyResult = toWrite.saveHistory(files, slot);
-            if (!historyResult.ok) {
-                System.out.println(historyResult.message());
-            }
+            try {
+                // The history's copy first (GT1): the clock waits for it, if at all, only until the next month is recorded.
+                HistorySave toWrite = history();
+                return SavedGenerations.withLock(files.getDirectory(), resolvedTarget, () -> files.withWriteLock(resolvedTarget, () -> {
+                    synchronized (ticket.session().writer()) {
+                        SavedGenerations.Publication publication;
+                        PendingHistories pending = new PendingHistories(files.getDirectory(), resolvedTarget);
+                        SavedGenerations.StagedHistory staged = null;
+                        try {
+                            publication = ticket.session().nativeSnapshot(ticket, data, toWrite, new SavedGenerations(files.getDirectory()), slot);
+                            publication.stageForChecks = stageForChecks;
+                            SavedHistory.Coverage coverage = new SavedHistory.Coverage(data, toWrite, ticket.session().loaded);
+                            pending = new PendingHistories(files.getDirectory(), resolvedTarget, coverage);
+                            publication.coverage(coverage);
+                            String historyProblem = toWrite.writeProblem(data.getMonth());
+                            if (historyProblem == null) {
+                                files.preflightHistory(slot, toWrite);
+                                staged = pending.stage(toWrite);
+                                publication.stagedHistory(staged);
+                            } else files.protectPendingHistory(slot, null);
+                            SavedGenerations.StagedHistory ready = staged;
+                            PendingHistories prepared = pending;
+                            return files.withCoverage(ready == null ? null : coverage, () -> files.withNativeBackups(slot, toWrite, () -> {
+                                GameFiles.Result result = data.saveGame(files, slot, stageForChecks, publication);
+                                if (result.ok) ticket.session().cityPublished(ticket, data, publication);
+                                // Refused input/protection never advances H. An ordinary city IO failure
+                                // still attempts its history, preserving the established partial-save law.
+                                if (!result.ok && result.unchanged) return result;
+                                stage("afterCity");
 
-            return result.withHistory(historyResult);
+                                if (map != null && result.ok) {
+                                    GameFiles.Result mapResult = files.write(outputs.map(), map);
+                                    if (!mapResult.ok) System.out.println(mapResult.message());
+                                }
+                                stage("afterMap");
+
+                                GameFiles.Result historyResult = ready != null ? files.installNativeHistory(slot, ready)
+                                        : GameFiles.Result.failed(outputs.history(), historyProblem);
+                                if (!historyResult.ok) System.out.println(historyResult.message());
+                                if (result.ok || historyResult.ok) {
+                                    try { prepared.settle(outputs.history()); }
+                                    catch (java.io.IOException | RuntimeException cleanup) {
+                                        System.out.println("The native history proof remains for recovery: " + cleanup);
+                                    }
+                                }
+                                stage("afterHistory");
+                                return result.withHistory(historyResult);
+                            }));
+                        } catch (java.io.IOException | RuntimeException failure) {
+                            return GameFiles.Result.failed(resolvedTarget, failure);
+                        } finally {
+                            try { pending.discardUnpublished(staged); }
+                            catch (java.io.IOException | RuntimeException cleanup) {
+                                System.out.println("The unpublished native history proof could not be removed: " + cleanup);
+                            }
+                        }
+                    }
+                }));
+            } catch (RuntimeException failure) {
+                return GameFiles.Result.failed(resolvedTarget, failure);
+            }
         }
+
+        private void stage(String name) { if (stageForChecks != null) stageForChecks.accept(name); }
     }
 
     /** A task waiting its turn, and who to tell when it has been written. */
     private static final class Waiting {
         final Task job;
         final Consumer<GameFiles.Result> done;
+        final Path target;
 
-        Waiting(Task job, Consumer<GameFiles.Result> done) {
+        Waiting(Task job, Consumer<GameFiles.Result> done, Path target) {
             this.job = job;
             this.done = done;
+            this.target = target;
         }
     }
 
@@ -177,16 +259,31 @@ public final class SaveWriter {
 
     /**
      * Hands a job to the writer and returns at once. It replaces any job still
-     * waiting for the same file. {@code done} is called on the writer's thread
-     * with the job's result - or with a failure naming the throwable, if
-     * writing it threw anything.
+     * waiting for the same file. The writer reports its result; a target that
+     * cannot be resolved is refused immediately on the submitting thread.
+     * A refused attempt reports once without entering the queue.
      */
     void submit(Task job, Consumer<GameFiles.Result> done) {
+        Path label = null;
+        Path target;
+        try {
+            if (job instanceof Job nativeJob) label = nativeJob.files.requestedSaveFile(nativeJob.slot);
+            target = requiredTarget(job);
+        }
+        catch (Throwable failure) {
+            report(done, GameFiles.Result.refused(label, GameFiles.Result.failed(label, failure).error));
+            return;
+        }
         synchronized (this) {
-            waiting.put(job.target(), new Waiting(job, done));
+            waiting.put(target, new Waiting(job, done, target));
             startWorker();
             notifyAll();
         }
+    }
+
+    /** Queue identity is the required destination supplied by the task. */
+    private static Path requiredTarget(Task job) {
+        return SavePaths.canonical(job.target());
     }
 
     /** Blocks until nothing is waiting and nothing is being written. If interrupted it keeps the flag and returns. */
@@ -234,6 +331,11 @@ public final class SaveWriter {
         thread.start();
     }
 
+    private static void report(Consumer<GameFiles.Result> done, GameFiles.Result result) {
+        try { done.accept(result); }
+        catch (Throwable failure) { System.out.println("A save's report failed: " + failure); }
+    }
+
     private void run() {
         try {
             while (true) {
@@ -261,14 +363,10 @@ public final class SaveWriter {
                     result = next.job.write();
                 } catch (Throwable t) {
                     System.out.println("A save could not be written: " + t);
-                    result = GameFiles.Result.failed(next.job.target(), t);
+                    result = GameFiles.Result.failed(next.target, t);
                 }
 
-                try {
-                    next.done.accept(result);
-                } catch (Throwable t) {
-                    System.out.println("A save's report failed: " + t);
-                }
+                report(next.done, result);
 
                 synchronized (this) {
                     beingWritten--;

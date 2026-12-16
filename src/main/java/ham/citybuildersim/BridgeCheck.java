@@ -1108,7 +1108,8 @@ public class BridgeCheck {
         try {
             com.google.gson.JsonObject ja = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(filesA.saveFile(1))).getAsJsonObject();
             com.google.gson.JsonObject jb = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(filesB.saveFile(1))).getAsJsonObject();
-            moved = SaveFileCheck.jsonDiff(ja, jb, java.util.Set.of("savedAt", "slotName", "mapStamp"));
+            // Asked and unasked twins were founded independently and saved by separate jobs.
+            moved = SaveFileCheck.jsonDiff(ja, jb, java.util.Set.of("savedAt", "slotName", "mapStamp", "savePairToken", "cityId", "timelineId"));
             check("...and the city that was asked about the bridges every month for six is the same city, saved, as the one that was not (no key \"bridges\" in either)",
                     saved && moved.isEmpty() && !ja.has("bridges") && !jb.has("bridges"));
         } catch (java.io.IOException e) {

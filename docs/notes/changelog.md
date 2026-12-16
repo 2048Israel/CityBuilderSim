@@ -18,6 +18,20 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.345 — SAVE1, cities carry forward from launch — 2026-12-16, ready, see docs/queue/SAVE1-notes.md
+Cities from launch carry forward through explicit converters, with originals kept before overwriting.
+Restoration validates the active catalogue before changing the city; repeated loads replace stacks.
+Read-only copies open for Save As. Streamed loads and headers use less memory; fixtures stay out of player jars.
+Whole save jobs serialize, and factual partial-write warnings stay separate from refused attempts.
+Redirected folders and aliases work; saved generations identify divergent play before writing.
+Complete matching pairs take priority, and honest old saves retain their earlier graphs.
+Proven prefixes stay exact without inventing missing flows; financial years count actual recorded dates.
+City, map and history retain one recoverable backup generation; unavailable backups stay untouched while the city saves.
+Earlier unproven graphs stay labelled and reachable, outside live graphs and economic decisions.
+Replay follows its shown checkpoint; continuing the latest city creates no redundant full-history archive.
+Warnings settle on full disk-pair proof. Bounded maps retain dated layouts; warm map reads leave land measurement to the month or save.
+Cost at the gate: on box: month 11.84 yardsticks (main 12.43, -4.7%), -2.7% at matched load (main scaled to 12.17, the yardstick 6.17 ms against 6.60), 73.1 ms (main 82.0, -10.9%), at 2651661 people, 25 sectors, 823 home-market rows; 311 harnesses, 30.6 s a harness (main 28.4, +7.7%), 9512 s summed, 2582 s wall. Loaded-history recovery can change economic decisions, so no untouched-model exemption. SAVE1's real-save fixtures (interrupted writes, a malformed backup, exact reopens) exceed the brief's 3,600-second budget, with no cut found that keeps what they prove. Publisher self-tests on the box: ship-selftest 274 of 274, save-fixtures 14 of 14. Format and floor 68, launch pin 0; WD1's 69 is not on main, and a 68-to-69 converter is owed only if 68 is the distributed launch floor. Evidence in the notes.
+
 ### 0.9.344 — CUR1, the moneys reform themselves — 2026-12-13, ready, see docs/queue/CUR1-notes.md
 Every 150 years from the founding (January 2050 for a 1900 city), every money whose prices have risen tenfold or more drops the
 whole powers of ten of the rise: the city's own (the reform button's reformCurrency, in one step), the US dollar and every nation's
