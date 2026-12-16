@@ -68,12 +68,11 @@ button on both runs. No player save was opened.
   comparison bar go above the dial so the whole name and Reset have room.
   Refund and zero rows stay grouped until opened. Their controls and the
   farmland lever remain registered while folded.
-* ★ Add `Frame.fitWindowWhileShown` beside the existing methods. Only Taxes
-  opts in. When the game's minimum size exceeds the window, fit its main
-  pane as one unit so the panel, dock, chrome and pointer coordinates agree.
-  This makes the type smaller at the stage minimum. At 1536 × 864 the
-  scale is 1. Leaving Taxes releases the bindings and restores the normal
-  sizing. No change to Pieces or to the game's stage minimum.
+* ★ On the original base I added `Frame.fitWindowWhileShown` to size the
+  panel, dock, surrounding controls and pointer coordinates together.
+  WRD1-A1 has since supplied a common fit for every city page. I removed
+  the local fit on merging it. See After review. The final branch leaves
+  Frame, Pieces and the game's stage minimum unchanged.
 
 ## Checks before review
 
@@ -118,8 +117,8 @@ button on both runs. No player save was opened.
   that check intact. Returning to the hub released the fit and reopening
   Taxes with the other taxes expanded fit again.
 * The default simulation trace is unchanged by construction. No file
-  the month runs changed. The runtime diff is confined to ui/PolicyScreen,
-  ui/Ladder and ui/Frame. There is no rule, persistence, data or format
+  the month runs changed. At first review the runtime diff was confined
+  to ui/PolicyScreen, ui/Ladder and ui/Frame. There is no rule, persistence, data or format
   change. LongPlaytest passed in 376.8 seconds with every month audited
   and every reload matched. The pick does not produce paired trace hashes.
   I did not run an 80-city ensemble. The pick is smaller than ALL and no
@@ -249,10 +248,44 @@ timing was soft. Only the known CKP1 General care failure remained.
 See `target/d2-final-policy-suite.txt` and `target/d2-repick-suite.txt`.
 No change to the simulation or save path. No extra city or month.
 
+## After review
+
+REV-TXS2 said SHIP on `94722d1f9`. Desk-chat approved the final pictures
+at both sizes. I left Promises for WRD1-A as requested. The merge of
+`9d1f2ccd8` (WRD1-A1) at `60baf1bf7` needed only the generated maps
+reconciled. The fast check passed with zero firm and 261 soft findings.
+
+In month 47 main counted the bank as a sixth sector. Five sectors paid
+$7,611.98 and the bank paid $5,005.98, matching the $12,617.96 booked
+total shown as $12.6k on both pages (`target/merged-profit.txt`).
+
+★ Use WRD1-A1's `UserInterface.CityPane` alone. Its new window fit and
+the Taxes fit ran together in the first merged pick on the laptop. The
+960 × 540 picture showed the city at (280, 210), 540 × 405, with the
+panel ending at y=615. Both cities failed the closed panel check and the
+four dock checks. I deleted the TXS2 Frame method and its one call at
+`cebda0874`. The picture now shows the city at (0, 0), 960 × 540.
+The 1536 × 864 page still uses the 560 panel and 392 dock. All ten checks
+stand unchanged. See `target/merged.txt` and `target/final-fit.txt`.
+The extra staged picture again shows the last instruction below the
+visible part of the scroll area, clear of the tray despite the full-bounds
+report.
+
+The initial laptop pick also hit the same Sankey comparison and known
+KeptCheck cases as delta 2 (`target/merged-laptop`). With the extra fit
+removed, the box pick returned 3 in 824 seconds. Of 38 harnesses, 37
+passed, including SankeyCheck. Only CKP1 remained. One MapCheck timing
+was soft. No new reds. After regenerating maps at `97c7953ed` I repeated
+`--fast` and ran `--here PolicyPagesCheck` on the laptop. All 1,528
+assertions passed on both machines, including the 303 Taxes assertions
+and all ten scene checks at 960. See `target/integrated-box` and
+`target/integrated-native-suite.txt`. The orchestrator runs the dry.
+
 ## Pictures
 
 The local folder is `C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\cl-TXS2\target\TXS2-pictures`.
-Compare the `before-` and `after-` PNGs with each of these endings.
+Compare the `before-` and `final-` PNGs with each of these endings.
+The `after-` pairs show the reviewed version before merging WRD1-A1.
 
 * `1536x864-closed.png` and `1536x864-profit.png`
 * `960x540-closed.png` and `960x540-profit.png`
@@ -260,8 +293,8 @@ Compare the `before-` and `after-` PNGs with each of these endings.
   `detail.png` shows the Construction example and Reset.
 
 The first rendering went to desk-chat before the stage fit correction.
-I rendered the after pictures again with the review fixes. The scene
-checks passed. `after-common.png` shows the three different staged rates
+I sent desk-chat the reviewed pairs and then the final merged pictures.
+The scene checks passed. `after-common.png` shows the three different staged rates
 and `after-wage-zero.png` shows the zero rate after Apply.
 `after-wage-held.png` shows Diploma at 0% before release, with its
 estimated bill down from $3,710 to $0 and three bands with tax. The extra
