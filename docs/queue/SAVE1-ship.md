@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — SAVE1, cities carry forward from launch — 2026-12-16, ready, see docs/queue/SAVE1-notes.md
 Cities from launch carry forward through explicit converters, with originals kept before overwriting.
