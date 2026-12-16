@@ -3098,7 +3098,7 @@ public class KeptCheck {
                 bench.drawKept(money);
                 bench.passes();
                 List<javafx.scene.control.Button> chips = bench.householdSwitch();
-                boolean placed = view.equals(KeptBench.lit(chips)) && bench.householdCoverView() == view.equals(KeptBench.coverViewName());
+                boolean placed = view.equals(KeptBench.lit(chips)) && view.equals(bench.householdMatrixView());
                 int stayed = 0, sameChips = 0;
                 String d = null;
                 for (int m = 1; m <= UX20_MONTHS; m++) {
@@ -3106,15 +3106,15 @@ public class KeptCheck {
                     bench.drawKept(money);
                     bench.passes();
                     List<javafx.scene.control.Button> now = bench.householdSwitch();
-                    if (view.equals(KeptBench.lit(now)) && bench.householdCoverView() == view.equals(KeptBench.coverViewName())) stayed++;
-                    if (now.size() == chips.size() && now.get(0) == chips.get(0) && now.get(1) == chips.get(1)) sameChips++;
+                    if (view.equals(KeptBench.lit(now)) && view.equals(bench.householdMatrixView())) stayed++;
+                    if (chips.size() == 3 && now.equals(chips)) sameChips++;
                     String x = againstNewHeld(bench, money, false);
                     if (x != null && d == null) d = "month " + g.getMonth() + ": " + x;
                 }
                 return new Object[]{placed, stayed, sameChips, d};
             });
             check("Household money " + form + ": the switch put on " + view + " lights it, and the screen holds it", (boolean) r[0]);
-            check("...it stays on " + view + " across every month's redraw (" + r[1] + " of " + UX20_MONTHS + "), its two chips the same buttons (" + r[2] + " of "
+            check("...it stays on " + view + " across every month's redraw (" + r[1] + " of " + UX20_MONTHS + "), its three chips the same buttons (" + r[2] + " of "
                     + UX20_MONTHS + ")", (int) r[1] == UX20_MONTHS && (int) r[2] == UX20_MONTHS);
             check("...and the matrix drawn in that view equals a page built new at each month", r[3] == null, String.valueOf(r[3]));
         }

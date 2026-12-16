@@ -311,7 +311,8 @@ public class GroceryCheck {
 
         double paidTotal = 0, worstBudget = 0, worstAudit = 0, worstCells = 0;
         double worstAtRest = 0, worstRowsGot = 0, worstRowsAided = 0, worstHunger = 0;
-        int closed = 0, months = 12;
+        int closed = 0, months = 12, aidedFamilies = 0, aidedOutside = 0, aidedRetired = 0;
+        double worstBooks = 0;
         double gotWith = 0, needWith = 0, gotWithout = 0, needWithout = 0;
         java.util.Set<String> held = new java.util.HashSet<>();
         for (int m = 0; m < months; m++) {
@@ -349,6 +350,30 @@ public class GroceryCheck {
             for (Household c : hb.cells()) {
                 if (!(c.assistance() > 0)) continue;
                 held.add(c.key());
+                // Read the real books after the sale, including the first one before any voucher has settled.
+                if (c.households() >= .5) {
+                    HouseholdAccounts hh = with.getHouseholds();
+                    HouseholdAccounts.Statement s = hh.statementFor(with.getFamilies(), c);
+                    boolean family = c instanceof WorkingHousehold || c instanceof RetiredHousehold;
+                    if (c instanceof WorkingHousehold) aidedFamilies++;
+                    else if (c instanceof RetiredHousehold) aidedRetired++;
+                    else aidedOutside++;
+                    double shop = family ? c.size() * hh.shoppingPerHead() : c.subsistence();
+                    double want = c.afterFixed() + c.investmentIncome + c.depositIncome + c.assistance() - shop;
+                    double cover = want < 0 ? c.savings() / -want : Double.POSITIVE_INFINITY;
+                    double actual = c instanceof WorkingHousehold w
+                            ? hb.monthsOfCover(with.getFamilies(), hh, c.shape(), c.tier(), w.stage())
+                            : HouseholdBooks.outside(hb, hh, with.getFamilies(), c).cover();
+                    if (!(actual == cover || Math.abs(actual - cover) < 1e-7))
+                        throw new AssertionError("month " + with.getMonth() + " " + c.key() + " cover " + actual + " vs " + cover);
+                    worstBooks = Math.max(worstBooks, Math.abs(s.fixed() - c.bills())
+                            + Math.abs(s.takeHome() + hb.settledBoard().in(c) - c.disposable()));
+                    if (family) worstBooks = Math.max(worstBooks, Math.abs(s.rent() + s.feeParts().total()
+                            + s.payments() + s.ownership() - c.bills()));
+                    Sankey flow = HouseholdFlow.of(s, c.shape(), c.tier());
+                    worstBooks = Math.max(worstBooks, Math.abs(s.left() - want) + Math.abs(HouseholdFlow.left(flow) - want)
+                            + Math.abs(flow.out(HouseholdFlow.FOOD_AID) - c.assistance()));
+                }
                 Household twin = byKey(without.getHouseholdBalance(), c.key());
                 gotWith += c.groceriesGot() * c.households();
                 needWith += c.groceriesNeed() * c.households();
@@ -369,6 +394,10 @@ public class GroceryCheck {
         assertTrue("...a promise: nothing owed for it", !with.getArrearsByLine().containsKey(TreasuryLine.FOOD_ASSISTANCE)
                 || with.getArrearsByLine().get(TreasuryLine.FOOD_ASSISTANCE) == 0);
         assertTrue("every month's audit closes", closed == months);
+        out.printf("   %d aided family cells over the year, worst error in the books %.2e%n", aidedFamilies, worstBooks);
+        out.printf("   %d aided outside and %d retired cells over the year%n", aidedOutside, aidedRetired);
+        assertTrue("the paid vouchers also reach cells outside the families", aidedOutside > 0);
+        assertTrue("the paid vouchers reach working families, and foot in the statement and flow", aidedFamilies > 0 && worstBooks < 1e-9);
         assertTrue("the households who held a voucher were handed more of what they need than their twins without",
                 needWith > 0 && needWithout > 0 && gotWith / needWith > gotWithout / needWithout);
         out.printf("   the Food tab's reads: the dial at rest off the month by at most %.2e; the rows' baskets off the sale by %.2e;"
