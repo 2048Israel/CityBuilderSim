@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — SIGN1, a signed Windows build — 2026-12-16, ready, see docs/queue/SIGN1-notes.md
 JavaFX's DLLs now ship inside the game's runtime: Build EXE.bat links JavaFX
