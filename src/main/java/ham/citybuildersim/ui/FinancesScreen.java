@@ -877,7 +877,7 @@ final class FinancesScreen {
                         "Government shows changes in treasury cash.", null),
                 new Kpi("OWED", d(principal), owedNote,
                         owedTone(all),
-                        "The book lists debt issues and buyback prices.", alarm),
+                        "The book lists debt issues and market prices.", alarm),
                 new Kpi(FinanceFigures.YOUR_RATE, pct2(g.getInterestRate()),
                         "Rating " + g.getCreditRating() + " · minimum " + pct2(ledger.floorRate()),
                         ledger.atCeiling() ? Palette.BAD : Palette.TEXT_HEAD,
@@ -1020,7 +1020,7 @@ final class FinancesScreen {
         }
         if (ledger.atCeiling()) {
             out.add(Kept.scope("pinned", () -> alertBand("The Treasury bill rate has reached its ceiling.",
-                    "Both risk premiums are at their maximum. More debt cannot increase them further. "
+                    "More debt cannot raise this rate above the ceiling. "
                             + "The rate can still change with the policy rate.",
                     door("Your rate", Palette.BAD_SOFT, () -> open("The position", "Your rate", null)))));
         }
@@ -1029,7 +1029,7 @@ final class FinancesScreen {
             out.add(Kept.scope("default", () -> alertBand(String.format("Foreign default penalty before the cap · %.1f percentage points",
                             ledger.getDefaultScar() * 100),
                     String.format("The penalty adds %.1f percentage points to the foreign borrowing premium before its cap. "
-                            + "Months since default · %d. The penalty halves in about five years. Domestic debt is unaffected by this surcharge.",
+                            + "Months since default · %d. The penalty halves in about five years. The penalty does not apply directly to the domestic Treasury bill rate.",
                             ledger.getDefaultScar() * 100, Math.max(0, ledger.getMonthsSinceForeignDefault())),
                     door("Abroad", Palette.BAD_SOFT, () -> open("Borrow", "Abroad", null)))));
         }
@@ -1865,7 +1865,7 @@ final class FinancesScreen {
     static final String NOTHING_DUE = "No scheduled payments on issued debt.";
 
     /** A wall on the ladder (the spec's T13), in the heaviest year's tooltip. */
-    static final String WALL_WORDS = "Payments exceed half of annualised revenue. Consider refinancing before they fall due.";
+    static final String WALL_WORDS = "Payments exceed half of annualised revenue. Consider refinancing before they fall due. Higher yields can increase refinancing costs.";
 
     /** How many times the tallest year "later" may be before it is drawn broken (0.7.34): past it, on one scale, the twelve would be slivers. */
     static final double LATER_BREAK = 2;
@@ -2540,7 +2540,7 @@ final class FinancesScreen {
                         ledger.foreignWindowOpen() ? Palette.TEXT_LABEL : Palette.BAD, null),
                 new AreaCard("Buy back", d(g.getCash()), treasuryTone(all), "Treasury balance", Palette.TEXT_LABEL, null),
                 new AreaCard("The city's fund", fundValue > 0 ? d(fundValue) : "empty", fundValue > 0 ? Palette.TEXT_HEAD : Palette.TEXT_LABEL,
-                        fund.getToRaise() > 0 ? "Withdrawal to fund " + d(fund.getToRaise())
+                        fund.getToRaise() > 0 ? "Assets to sell for withdrawal " + d(fund.getToRaise())
                                 : fund.getTransferShort() > 0 ? "Unpaid transfer " + d(fund.getTransferShort())
                                 : fund.getTransferPaid() > 0 ? "Paid to treasury " + d(fund.getTransferPaid())
                                 : String.format("Annual surplus share %.0f%%", fund.getDial() * 100),

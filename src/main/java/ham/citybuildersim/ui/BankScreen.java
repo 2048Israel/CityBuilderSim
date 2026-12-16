@@ -1033,7 +1033,7 @@ final class BankScreen {
     /** The overview's sentence under the stance, the same swap. */
     String statusNow(Bank bank) {
         return bankNotOpenYet(bank)
-                ? "The central bank can fund loans until the branch opens."
+                ? "The central bank can fund loans until the bank opens."
                 : bank.status();
     }
 
@@ -1165,7 +1165,7 @@ final class BankScreen {
             // PT1: a founded city's bank stands before its first month opens it; nothing to build.
             act(out, "not open", Icons.BANK, Palette.TEXT_MUTED, NOT_OPEN, this::openOverview, () -> actionCard(Icons.BANK, Palette.TEXT_MUTED, NOT_OPEN,
                     "The bank seeks capital from shareholders when it opens.",
-                    "The bank opens during the monthly update. Until then, loans can use central bank funding at commercial rates. Once open, the bank can also fund loans with deposits.",
+                    "Until the bank opens, the central bank can fund loans at commercial rates. Once open, the bank can also fund loans with deposits.",
                     null));
         } else if (bank.getBranches() <= 0) {
             act(out, "no bank", Icons.BANK, Palette.BAD, NO_BANK, this::openOverview, () -> {
@@ -1195,7 +1195,7 @@ final class BankScreen {
     }
 
     /** The action cards' titles: the card's own, and what its one line says on the pages it is not drawn on. */
-    static final String NOT_OPEN = "The branch opens at the monthly update", NO_BANK = "The city has no commercial bank", FAILED = "The bank has failed",
+    static final String NOT_OPEN = "The bank opens when you run the month", NO_BANK = "The city has no commercial bank", FAILED = "The bank has failed",
             ASKS = "Preferred share offer", SPLIT = "Equity does not match its components", RESIDUAL = "The balance sheet does not balance";
 
     /** Whether the page open draws the action cards whole: the Overview, where a notice and an alert land, and Capital & owners, which measures them. */

@@ -109,7 +109,7 @@ final class FinanceFigures {
         return List.of(
                 money("treasury", "TREASURY", g.getCash(), g.hasTreasuryMonth() ? "Change " + Money.signed(g.getTreasuryChange(), false) : "No prior data").in(treasuryTone),
                 money("owed", "OWED", principal, principal < Money.NOTHING ? "Issued debt" : annual > 0 ? "Face value · " + FinancesScreen.pc(principal / annual) + " of GDP" : "Face value · no GDP").in(owedTone)
-                        .to("The book lists debt issues and buyback prices.", "The book", null),
+                        .to("The book lists debt issues and market prices.", "The book", null),
                 yourRate(g),
                 money("coupon", "COUPON", coupon, revenue > 0 ? String.format("%.1f%% of revenue", coupon / revenue * 100) : "No revenue")
                         .in(band >= 2 ? Palette.BAD : band == 1 ? Palette.WARN : Palette.TEXT_HEAD)

@@ -1147,7 +1147,8 @@ public class MoneyPagesCheck {
 
             // Finances' hub: its line says where Money and the bond market went, and its two doors land there.
             b.hub();
-            check("Finances' hub says Money and the bond market are on the Bank now" + form, b.words().contains("Money and the bond market are on the Bank now"));
+            check("Finances lists Money and the bond market under Bank pages" + form,
+                    b.words().containsAll(List.of("Bank pages", "Bank › The central bank › Money", "Bank › The bond market")));
             check("...its Money door lands on the central bank's Its books, at its Money part" + form, b.press("Bank › The central bank › Money") && MoneyBench.BOOKS_PAGE.equals(b.bankAt()) && MoneyBench.CB_MONEY_PART.equals(b.centralPartLit()) && b.partInView(MoneyBench.CB_MONEY_PART), b.bankAt() + " " + b.centralPartLit() + " " + b.partInView(MoneyBench.CB_MONEY_PART));
             b.hub();
             check("...and its bond market door on the bond market" + form, b.press("Bank › The bond market") && "bonds".equals(b.bankAt()), b.bankAt());
