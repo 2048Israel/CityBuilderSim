@@ -419,6 +419,37 @@ public final class GameFiles {
         return header != null && header.isReadableHere();
     }
 
+    /*
+     * ONE AUTOSAVE FOR EVERY CITY (SVS1, 2026-12-16; DS-SAVE finding 7). There is one autosave slot, and the next city's
+     * autosaves take it: the first moves the last city to the backup, the second moves it out of the backup too. A player who
+     * kept a city only in the autosave and started a new one - from the menu at a cold start, or from inside a city - lost it
+     * after two autosaves (SaveSafetyCheck 7 on 0.9.345: city A's month 5 in neither file). The window asks before another
+     * city takes the slot whenever this reads a city (UserInterface, THE AUTOSAVE'S CITY), and keeping it is a numbered
+     * save through the ordinary write (Game.keepAutosaveIn). An autosave from a newer build is not offered: this build cannot
+     * open it, and SAVE1 keeps its exact bytes as an original before any write over it (discoverConversionProtection).
+     */
+
+    /**
+     * The autosave's city when the autosave is its only copy: slot 0 holds a city this build can open, and no numbered slot
+     * holds the same founded city at the same month or later. Null otherwise - nothing there, a file that cannot be read, one
+     * from another build's format, or one a numbered slot already keeps.
+     */
+    public SaveHeader autosaveOnlyCopy() {
+        SaveHeader autosave = readHeader(AUTOSAVE_SLOT);
+        if (autosave == null || !autosave.isReadableHere()) return null;
+        for (int slot = 1; slot <= SLOT_COUNT; slot++) {
+            SaveHeader kept = readHeader(slot);
+            if (kept != null && kept.isReadableHere() && autosave.sameCityAs(kept) && kept.getMonth() >= autosave.getMonth()) return null;
+        }
+        return autosave;
+    }
+
+    /** The first numbered slot with nothing in it, or -1 when all of them hold something. */
+    public int firstEmptySlot() {
+        for (int slot = 1; slot <= SLOT_COUNT; slot++) if (slotIsEmpty(slot)) return slot;
+        return -1;
+    }
+
     /** An immutable original, identified by its source format and bytes, survives every later rolling .bak. */
     static Path conversionOriginal(Path file, int format, byte[] bytes) {
         return conversionOriginal(file, format, byteHash(bytes));

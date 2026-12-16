@@ -70,6 +70,9 @@ public class SaveHeader {
     /** The city's name (0.7.10), DataSave's founding record's; absent on an older save. */
     private String cityName;
 
+    /** The founded city's stable identity (DataSave's key of that name, SAVE1): which city a slot holds (SVS1); null on an older save. */
+    private String cityId;
+
     /**
      * The world's seed (DataSave's key of that name; LB4): with the name, the founding a slot shares with the city in play. Null on a save that has none,
      * which never matches: DataSave.getFounding derives a seed for an old save at load and this header cannot, so a match there would be a guess.
@@ -133,6 +136,21 @@ public class SaveHeader {
      */
     public String getCityName() {
         return cityName == null || cityName.isBlank() ? Founding.DEFAULT_CITY_NAME : cityName;
+    }
+
+    /** The founded city's identity, or null on a save from before SAVE1. */
+    public String getCityId() { return cityId; }
+
+    /**
+     * Whether {@code other} holds the same founded city (SVS1, finding 7's only-copy reading): by the city's identity when both
+     * saves have one, else by the founding a slot shares with the city in play (name, world seed and founding cash, LB4/LB5),
+     * where every part must be there - a guess is never a match.
+     */
+    public boolean sameCityAs(SaveHeader other) {
+        if (other == null) return false;
+        if (cityId != null && other.cityId != null) return cityId.equals(other.cityId);
+        return cityName != null && worldSeed != null && foundingCash != null
+                && cityName.equals(other.cityName) && worldSeed.equals(other.worldSeed) && foundingCash.equals(other.foundingCash);
     }
 
     /** True when this file was written by a build that knows more than this one. */

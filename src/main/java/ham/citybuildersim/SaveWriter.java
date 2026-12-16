@@ -1,9 +1,8 @@
 package ham.citybuildersim;
 
 import java.nio.file.Path;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.function.Consumer;
 
 /**
@@ -25,9 +24,13 @@ import java.util.function.Consumer;
  * itself before it next changes), and goes on with the month. The writer
  * never sees a live object.
  *
- * ONE WRITER, ONE FILE AT A TIME. A job for a file that already has one
- * waiting replaces it - the newer city is the one worth keeping, and two
- * writes to one file never run beside each other. The thread is started when
+ * ONE WRITER, ONE FILE AT A TIME, EVERY JOB WHOLE (SVS1, 2026-12-16). Jobs
+ * are written in the order they were asked for, each one, and each caller is
+ * told its own result once; two writes to one file never run beside each
+ * other. WHY: a job for a file that already had one waiting used to replace
+ * it, and the replaced job's caller was never told - another game's Save or
+ * Quit to the same slot vanished with its callback and its counter
+ * (REV-SAVE1-r3 P1, DS-SAVE finding 2). The thread is started when
  * there is something to write and ends when there is not; it is not a daemon,
  * so a JVM that ends by itself waits for a write in flight (System.exit does
  * not, which is why Game.saveForQuit() waits for it).
@@ -42,12 +45,12 @@ public final class SaveWriter {
 
     /**
      * Anything the one writer writes (TR1, 2026-10-31): the autosave's Job, and a recording's month or history (Recording). Two
-     * tasks for one target never run beside each other, and a newer one replaces one still waiting - the recording rides the
+     * tasks for one target never run beside each other, and each is written in its turn (SVS1) - the recording rides the
      * thread the autosave does, so a month of it never holds the clock and never runs beside a save.
      */
     public interface Task {
 
-        /** The file this task is for: tasks with the same target replace one another while they wait. */
+        /** The file this task is for: the queue's identity, resolved once when it is submitted. */
         Path target();
 
         /** Writes it, on the writer's thread; the outcome is returned, not thrown. */
@@ -242,8 +245,8 @@ public final class SaveWriter {
     /* Everything below is guarded by this object's monitor. A job leaves the
        map under it and is written outside it. */
 
-    /** Waiting jobs by file, in the order they were first asked for; a newer job for a file replaces the older in its place. */
-    private final Map<Path, Waiting> waiting = new LinkedHashMap<>();
+    /** Waiting jobs in the order they were asked for, every one kept whole with its caller (SVS1: never replaced by path). */
+    private final Deque<Waiting> waiting = new ArrayDeque<>();
 
     /** The thread writing, or null when none is running. */
     private Thread worker;
@@ -258,8 +261,9 @@ public final class SaveWriter {
     SaveWriter() { }
 
     /**
-     * Hands a job to the writer and returns at once. It replaces any job still
-     * waiting for the same file. The writer reports its result; a target that
+     * Hands a job to the writer and returns at once. It waits behind every job
+     * asked for before it, the same file's included (SVS1), and its caller is told
+     * its own result once. The writer reports its result; a target that
      * cannot be resolved is refused immediately on the submitting thread.
      * A refused attempt reports once without entering the queue.
      */
@@ -275,7 +279,7 @@ public final class SaveWriter {
             return;
         }
         synchronized (this) {
-            waiting.put(target, new Waiting(job, done, target));
+            waiting.addLast(new Waiting(job, done, target));
             startWorker();
             notifyAll();
         }
@@ -351,9 +355,7 @@ public final class SaveWriter {
                         notifyAll();
                         return;
                     }
-                    Iterator<Waiting> first = waiting.values().iterator();
-                    next = first.next();
-                    first.remove();
+                    next = waiting.pollFirst();
                     beingWritten++;
                     mostAtOnce = Math.max(mostAtOnce, beingWritten);
                 }

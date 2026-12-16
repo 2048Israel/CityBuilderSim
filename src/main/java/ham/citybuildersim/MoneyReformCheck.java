@@ -2569,14 +2569,14 @@ public class MoneyReformCheck {
             Game.restoreLicenceFees(java.util.Map)void : LicenceFees RecipeChanges
             Game.resumeGame()void : ui/UserInterface
             Game.run()void : LongPlaytest ShadowBasket
-            Game.saveForClose()void : ui/UserInterface
-            Game.saveForQuit()void : HistoryInstallFailure
+            Game.saveForClose()GameFiles.Result : ui/UserInterface
+            Game.saveForQuit()GameFiles.Result : HistoryInstallFailure
             Game.saveGame(int)GameFiles.Result : LongPlaytest
             Game.saveGame(int,java.lang.String)GameFiles.Result : CpiCoverageFinding HistoryInstallFailure LongPlaytest ui/KeptBench ui/UiProbe
             Game.saveInBackground(int,java.lang.String,java.util.function.Consumer)void : ui/UserInterface
             Game.simulateMonths(int)int : CpiCoverageFinding CpiReferenceFinding LongPlaytest ShadowBasket ui/BorrowBench ui/UserInterface
             Game.toggleNextMonth()void : LongPlaytest ui/BooksBench ui/ConstructionBench ui/FirstHourBench ui/FrameBench ui/MapWaitBench ui/MoneyBench ui/OpeningBench ui/PagePictures ui/PolicyBench ui/SteadyBench ui/UiProbe ui/UserInterface
-            Game.toggleQuit()void : ui/UserInterface
+            Game.toggleQuit()GameFiles.Result : ui/UserInterface
             Game.writeBooks()GameFiles.Result[][] : ui/HistoryScreen
             TreasuryFund.State.copy()TreasuryFund.State : DataSave
             = bare: the model's own: the month's machinery, the auto-builder and its advice, the checks' fixtures and benches; moves money or works out what the month moves, so only its callers make it
