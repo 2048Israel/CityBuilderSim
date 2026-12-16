@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — GLB1-A, Saved cities on the globe — 2026-12-16, ready, see docs/queue/GLB1-A-notes.md
 Turn the globe on the main screen and pick a city to see it at night,
