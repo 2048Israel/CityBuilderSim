@@ -13,7 +13,7 @@ The picture uses the existing stamp on the save job. The calendar and founding
 rules stay the same. SaveSlotCheck reuses the autosave floor test.
 FirstHourCheck reuses the cold window and scratch slots. Synchronous menu
 opens save 50 ms each by waiting only for layout. The pin waits for its own
-file and button. No new harness.
+file and button. The lock assertions reuse its autosave and picture. No new harness.
 ## pending
 ## queued
 ## known-reds
