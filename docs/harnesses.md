@@ -2,7 +2,7 @@
 
 Generated 2026-12-16 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**326 harness files, 42,217 labelled assertions.** AllChecks runs 326 of them.
+**326 harness files, 42,257 labelled assertions.** AllChecks runs 326 of them.
 
 ## Which harnesses read which class
 
@@ -36936,7 +36936,7 @@ _(no printed sections or labelled assertions found)_
   - L2345 package-check-partial-within
   - L2346 package-check-partial-past
 
-## PackagingCheck.java - 68 labelled assertions
+## PackagingCheck.java - 108 labelled assertions
 
 > The built image carries Temurin's runtime with its notices, Microsoft's terms for the C runtime
 > files, the libraries' texts and the complete corresponding source archives, unchanged, and a
@@ -36952,81 +36952,126 @@ _(no printed sections or labelled assertions found)_
 > 
 > ...
 
-- **L150 PackagingCheck: the image ships Temurin, every notice and terms file and the source archives, or no build (CR1-J)**
-  - L155 a complete image has no problem
-  - L159 source/
-  - L161 source/README.txt is the pins' README
-  - L163 legal/
-  - L165 the image's Microsoft libraries are found in runtime/bin and in the jar
-- **L169 a missing or changed source archive stops the build**
-  - L174 without source/
-  - L177 a changed source/
-  - L182 staging from a cache without
-  - L183 and the image it left fails the check
-  - L186 staging from a cache holding a changed
-  - L189 an archive that cannot be fetched is a problem naming it
-  - L190 and no partial download is left in the cache
-  - L193 a cache holding every pinned archive fetches nothing and passes
-- **L195 a lost notice or terms file stops the build**
-  - L201 without
-  - L205 a changed library licence fails
-  - L208 a \"Please see\" naming a file the legal folder lacks fails
-  - L211 a \"Please see\" naming a file outside the legal folder fails
-  - L214 an image without runtime/legal fails
-- **L216 a runtime that is not the pinned Temurin stops the build**
-  - L220 a runtime whose java.base names another vendor fails
-  - L221 and one without the pinned vendor version fails
-  - L223 a runtime that cannot be read fails
-  - L226 a runtime/release of another Java version fails
-  - L230 Oracle's No-Fee Terms in the runtime's legal folder fail
-  - L231 and a java.base licence that is not GPL v2 fails
-  - L234 an OpenJFX build other than the pinned one fails
-  - L237 a Microsoft library the notice does not name fails
-  - L240 an app folder of more than the game's jar fails
-  - L241 a jar that cannot be opened is named, its libraries not skipped unseen
-  - L249 a runtime version bumped in the pins alone, its archive's file and URL left behind, fails
-  - L252 and a vendor version that is not the runtime version's fails
-  - L253 the real pins agree with themselves
-- **L255 the packaging JDK is held to the pins**
-  - L261 the pinned Temurin passes
-  - L265 a JDK built by other scripts than the pinned temurin-build commit fails
-  - L267 and one whose release file names no build scripts fails
-  - L270 Oracle's JDK fails on its IMPLEMENTOR
-  - L271 and its version
-  - L274 another Temurin fails, since its source is not the pinned one
-  - L276 a folder with no release file fails
-  - L281 this PC's packaging JDK,
-- **L286 the pins are the shipped binaries'**
-  - L288 the pins name OpenJFX's archive, the runtime's and its build scripts', in that order
-  - L295 the runtime's archive is the vendor version's
-  - L297 OpenJFX's archive is the openjdk/jfx tag of its version
-  - L299 the build scripts' archive is the pinned repository at its commit
-  - L303 the README gives the jlink command the runtime is made with
-  - L309 OpenJFX's pinned build is pom.xml's version
-  - L316 the classpath carries OpenJFX's base jar
-  - L319 its build is the pinned
-  - L322 the probe reads this JVM's vendor,
-  - L325 and its vendor version,
-- **L327 Build EXE.bat names its JDK and checks the image before the zip**
-  - L331 it never asks PATH for jpackage
-  - L332 it never falls back to Program Files' JDK
-  - L333 it checks the JDK's release file for Eclipse Adoptium
-  - L334 and for Java 21
-  - L335 it runs the named JDK's own jlink and jpackage
-  - L340 the JDK is held to the pins and the archives fetched before jpackage
-  - L341 the image is staged and checked after jpackage and before the zip
-  - L342 the zip is made by Windows' own tar, never a tar found on PATH (BX1)
-  - L349 the image goes to dist\\ and the zip has no tag unless the demo build is asked for; dist-demo\\ and -demo only then (CAP1)
-  - L355 a failed stage or check goes to the removal of the image
-  - L358 and of this version's zip, an earlier build's left by none
-  - L361 a failed fetch stops the build
-  - L365 no exit code is read with \"if errorlevel\", which a negative code passes
-  - L367 from the runtime step on, every stop goes through :unfit
-  - L369 jpackage, jlink and the NOTICE copy each go to :unfit when they fail
-  - L370 the exe carries the game's copyright, Credits.COPYRIGHT
-  - L375 its jlink line is the pins' runtime.jlink, which the README gives
-  - L376 nopause neither pauses nor starts the game
-  - L378 every other pause is %PAUSE%
+- **L180 PackagingCheck: the image ships Temurin, every notice and terms file and the source archives, or no build (CR1-J)**
+  - L185 a complete image has no problem
+  - L189 source/
+  - L191 source/README.txt is the pins' README
+  - L193 legal/
+  - L195 the image's Microsoft libraries are found in runtime/bin and in the jar
+- **L199 a missing or changed source archive stops the build**
+  - L204 without source/
+  - L207 a changed source/
+  - L212 staging from a cache without
+  - L213 and the image it left fails the check
+  - L216 staging from a cache holding a changed
+  - L219 an archive that cannot be fetched is a problem naming it
+  - L220 and no partial download is left in the cache
+  - L223 a cache holding every pinned archive fetches nothing and passes
+- **L227 a lost notice or terms file stops the build**
+  - L233 without
+  - L237 a changed library licence fails
+  - L240 a \"Please see\" naming a file the legal folder lacks fails
+  - L243 a \"Please see\" naming a file outside the legal folder fails
+  - L246 an image without runtime/legal fails
+- **L248 a runtime that is not the pinned Temurin stops the build**
+  - L252 a runtime whose java.base names another vendor fails
+  - L253 and one without the pinned vendor version fails
+  - L255 a runtime that cannot be read fails
+  - L258 a runtime/release of another Java version fails
+  - L262 Oracle's No-Fee Terms in the runtime's legal folder fail
+  - L263 and a java.base licence that is not GPL v2 fails
+  - L266 an OpenJFX build other than the pinned one fails
+  - L269 a Microsoft library the notice does not name fails
+  - L272 an app folder of more than the game's jar fails
+  - L273 a jar that cannot be opened is named, its libraries not skipped unseen
+  - L281 a runtime version bumped in the pins alone, its archive's file and URL left behind, fails
+  - L284 and a vendor version that is not the runtime version's fails
+  - L285 the real pins agree with themselves
+- **L287 the packaging JDK is held to the pins**
+  - L293 the pinned Temurin passes
+  - L297 a JDK built by other scripts than the pinned temurin-build commit fails
+  - L299 and one whose release file names no build scripts fails
+  - L302 Oracle's JDK fails on its IMPLEMENTOR
+  - L303 and its version
+  - L306 another Temurin fails, since its source is not the pinned one
+  - L308 a folder with no release file fails
+  - L313 this PC's packaging JDK,
+- **L318 the pins are the shipped binaries'**
+  - L320 the pins name OpenJFX's archive, the runtime's and its build scripts', in that order
+  - L327 the runtime's archive is the vendor version's
+  - L329 OpenJFX's archive is the openjdk/jfx tag of its version
+  - L331 the build scripts' archive is the pinned repository at its commit
+  - L335 the README gives the jlink command the runtime is made with
+  - L338 the pins' one input is the JavaFX jmods (SIGN1)
+  - L339 the jmods' SHA-256 is 64 hex digits
+  - L340 they are Gluon's Windows x64 jmods of the pinned OpenJFX's release, over https
+  - L345 the runtime's jlink takes them from javafx-jmods and adds every module pom.xml names
+  - L347 the README names the jmods' file and SHA-256
+  - L352 OpenJFX's pinned build is pom.xml's version
+  - L359 the classpath carries OpenJFX's base jar
+  - L362 its build is the pinned
+  - L365 the probe reads this JVM's vendor,
+  - L368 and its vendor version,
+- **L370 Build EXE.bat names its JDK and checks the image before the zip**
+  - L374 it never asks PATH for jpackage
+  - L375 it never falls back to Program Files' JDK
+  - L376 it checks the JDK's release file for Eclipse Adoptium
+  - L377 and for Java 21
+  - L378 it runs the named JDK's own jlink and jpackage
+  - L383 the JDK is held to the pins and the archives fetched before jpackage
+  - L384 the image is staged and checked after jpackage and before the zip
+  - L385 the zip is made by Windows' own tar, never a tar found on PATH (BX1)
+  - L392 the image goes to dist\\ and the zip has no tag unless the demo build is asked for; dist-demo\\ and -demo only then (CAP1)
+  - L398 a failed stage or check goes to the removal of the image
+  - L401 and of this version's zip, an earlier build's left by none
+  - L404 a failed fetch stops the build
+  - L408 no exit code is read with \"if errorlevel\", which a negative code passes
+  - L410 from the runtime step on, every stop goes through :unfit
+  - L412 jpackage, jlink and the NOTICE copy each go to :unfit when they fail
+  - L413 the exe carries the game's copyright, Credits.COPYRIGHT
+  - L419 its jlink line is the pins' runtime.jlink, which the README gives
+  - L423 the pinned jmods are unpacked after the fetch and before jlink links them, a failure to :unfit (SIGN1)
+  - L428 every unsigned exe and dll is signed after the image is checked, then the unsigned named, both before the zip, a stop to :unfit (SIGN1)
+  - L430 the signing settings are read from outside the repository, CBS_SIGNING naming another file (SIGN1)
+  - L432 nopause neither pauses nor starts the game
+  - L434 every other pause is %PAUSE%
+- **L557 JavaFX's DLLs are inside the runtime, or no build (SIGN1)**
+  - L561 a runtime whose release lacks javafx.media fails, naming it
+  - L564 a runtime without bin/javafx/glass.dll fails, naming it
+- **L566 the jmods come from the pinned archive in the cache (SIGN1)**
+  - L572 the pinned archive's jmods are unpacked flat, and nothing else
+  - L574 an entry named to climb out lands inside the folder
+  - L579 a changed jmods archive in the cache is refused
+  - L582 a cache without it fetches it, a refused fetch naming it
+  - L584 without it no jmods are unpacked
+  - L588 a jmods version bumped alone is a pin problem
+- **L590 a signature is read from the file's PE header (SIGN1)**
+  - L591 a PE32+ library carrying an Authenticode signature reads as signed
+  - L592 and a PE32 one
+  - L593 an empty certificate table reads as unsigned
+  - L594 a table holding an X.509 certificate, not Authenticode's PKCS #7, reads as unsigned
+  - L595 a table running past the file's end reads as unsigned
+  - L598 a header with no certificate directory reads as unsigned
+  - L599 a file that is not a PE reads as unsigned
+  - L601 this JVM's java.exe, signed by its vendor, reads as signed
+- **L604 every unsigned exe and dll is named; a stop only once signing is configured (SIGN1)**
+  - L606 the unsigned are the launcher and glass.dll, nothing that is not an exe or dll
+  - L611 without settings the check lists each with its path and the count, and passes
+  - L616 with settings the same image is not fit
+- **L618 the signing step: skipped in one line without settings, signs only the unsigned with them (SIGN1)**
+  - L622 without settings it prints the one line and goes on, signtool never run
+  - L630 with settings one signtool call signs the two unsigned, java.dll left as it is
+  - L631 SHA-256 through the dlib and its metadata, with an RFC 3161 timestamp
+  - L635 then the check passes, signing configured
+  - L639 SIGN_BATCH + 1 unsigned files take two signtool calls, SIGN_BATCH and one
+  - L643 a signtool that fails stops the build
+  - L647 settings without a dlib stop the build, naming it, signtool never run
+  - L651 a Windows path is read as written, and a dlib that is not there stops the build
+  - L655 a value that is no path at all stops the build in a sentence, not a stack trace
+  - L658 a timestamp that is not an http address stops the build
+  - L663 a quoted path is read without its quotes
+  - L685 a signtool that is not a Windows program stops the build
+  - L692 metadata without \"
 
 ## PanelPagesCheck.java - 481 labelled assertions
 

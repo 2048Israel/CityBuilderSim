@@ -1,4 +1,4 @@
-# Credits.java - 434 lines · 22 methods · 22 constants · model
+# Credits.java - 450 lines · 24 methods · 22 constants · model
 
 `ham/citybuildersim/Credits.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -31,7 +31,7 @@
 |---:|---|
 | 251 | · the Java runtime's legal folder (CR1-J) |
 | 357 | · the source archives (CR1-J) |
-| 404 | · the screen |
+| 420 | · the screen |
 
 ## Constants
 
@@ -64,7 +64,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 39 | 396 | **type** `public final class Credits` | The Credits page's sections: the Earth data's attribution, the nations' attribution, the fonts', icons' and libraries' notices with their licences, the Java runtime's legal folder, Microsoft's runtime libraries' terms... |
+| 39 | 412 | **type** `public final class Credits` | The Credits page's sections: the Earth data's attribution, the nations' attribution, the fonts', icons' and libraries' notices with their licences, the Java runtime's legal folder, Microsoft's runtime libraries' terms... |
 | 41 | 1 | `private Credits()` |  |
 | 44 | 4 | **type** `public record Section(String title, String resource, String besideExe, String lead, String text)` | One block of the page: its heading, where its text is, the file that ships beside the exe, the line above it, and the text itself. |
 | 46 | 1 | `public boolean missing()` _(in Credits.Section)_ | True when this build carries no copy of the text; the page then says where the file is. |
@@ -92,18 +92,20 @@
 | 335 | 8 | `static String joined(List<LegalFile> files)` | Each file under its name, in order, as the page shows them. |
 | 345 | 11 | `static String runtimeLead(List<LegalFile> files)` | The line above the runtime's notices: whose runtime, which version, and how many files follow. |
 
-### the source archives (CR1-J) (lines 357-403)
+### the source archives (CR1-J) (lines 357-419)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 360 | 9 | `public static Properties properties(String text)` | A properties text as Properties. |
-| 371 | 5 | `public static List<String> archives(Properties pins)` | The archives the pins name, in their order ("archives=openjfx,runtime"). |
-| 381 | 22 | `public static String sourceReadme(Properties pins)` | The README beside the archives, and the page's section: what the archives are, why they ship, and each one's file, version, origin and SHA-256. |
+| 371 | 3 | `public static List<String> archives(Properties pins)` | The archives the pins name, in their order ("archives=openjfx,runtime"). |
+| 376 | 3 | `public static List<String> inputs(Properties pins)` | The build's inputs the pins name ("inputs=jmods", SIGN1): fetched and checked as the archives are, never staged. |
+| 380 | 5 | `private static List<String> list(Properties pins, String key)` |  |
+| 390 | 29 | `public static String sourceReadme(Properties pins)` | The README beside the archives, and the page's section: what the archives are, why they ship, and each one's file, version, origin and SHA-256. |
 
-### the screen (lines 404-434)
+### the screen (lines 420-450)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 411 | 16 | `public static List<String> paragraphs(String text)` | The text cut on its blank lines (empty or whitespace), each paragraph keeping its own line breaks, with \r removed and no blank paragraph at either end; empty for null. |
-| 429 | 5 | `public static String missingNote(Section s)` | What the page says for a section this build lacks: where the file is. |
+| 427 | 16 | `public static List<String> paragraphs(String text)` | The text cut on its blank lines (empty or whitespace), each paragraph keeping its own line breaks, with \r removed and no blank paragraph at either end; empty for null. |
+| 445 | 5 | `public static String missingNote(Section s)` | What the page says for a section this build lacks: where the file is. |
 

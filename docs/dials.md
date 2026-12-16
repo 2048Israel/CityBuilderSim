@@ -2,7 +2,7 @@
 
 Generated 2026-12-16 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**9,504 constants in 863 files.**
+**9,514 constants in 863 files.**
 
 ## model (3742 constants)
 
@@ -2134,7 +2134,7 @@ Generated 2026-12-16 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 7351 | `GameVersion.VERSION` | `"0.9.346"` | Bump on release. |
+| 7351 | `GameVersion.VERSION` | `"0.9.347"` | Bump on release. |
 | 8382 | `GameVersion.SAVE_FORMAT` | `68` | CRL2: removing the unlicensed world-reserve preset changes Mix's saved ordinals: old WORLD_MIX would become CHOSEN and old CHOSEN would become ALL_USD. |
 | 8385 | `GameVersion.LAUNCH_SAVE_FORMAT` | `0` | The distributed final demo's format, pinned at launch forever; zero keeps prelaunch floor bumps. |
 | 8393 | `GameVersion.OLDEST_LOADABLE_FORMAT` | `68` | The oldest save format this build loads. |
@@ -8277,7 +8277,7 @@ Generated 2026-12-16 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1033 | `ZoningScreen.PANEL_LADDER` | `PanelPieces.CARD_WIDE - 26` | A dial's ladder on a card in the panel (UX21): the panel card's width less its padding and edge, where the wide card's 520 runs past it. |
 | 1170 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (3270 constants)
+## harnesses (3274 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -11513,7 +11513,11 @@ Generated 2026-12-16 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 78 | `PackagingCheck.CREDITS` | `Packaging : : credit` | The jar's credits texts, as Build EXE.bat's java -cp reads them. |
+| 88 | `PackagingCheck.CREDITS` | `Packaging : : credit` | The jar's credits texts, as Build EXE.bat's java -cp reads them. |
+| 119 | `PackagingCheck.FIXTURE_ZIP` | `List.of("javafx-jmods-21/javafx.base.jmod", "javafx-jmods-21/javafx.graphics.jmod", "ja...` | The entries of a fixture input's zip: two jmods in the folder the real zip has, a text, and a jmod named to climb out. |
+| 464 | `PackagingCheck.SIGNED` | `pe(true, 2, true), UNSIGNED = pe(true, 0, true)` |  |
+| 467 | `PackagingCheck.FIXED` | `Packaging.signCommand(Map.of("signtool", "s", "timestamp", "t", "dlib", "d", "metadata"...` | The arguments of a signtool command before its files, signtool itself first, as Packaging.signCommand makes it. |
+| 490 | `PackagingCheck.METADATA` | `"{\n \"Endpoint\": \"https://eus.codesigning.azure.net\",\n \"CodeSigningAccountName\":...` | A fixture metadata json, its endpoint the public example of Microsoft's page, its account and profile no one's. |
 
 ### PanelPagesCheck.java ([map](map/PanelPagesCheck.md))
 
@@ -13024,7 +13028,7 @@ Generated 2026-12-16 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 102 | `ZoningViewCheck.ORDERS` | `{ { "House", "580" }, { "Convenience Store", "12" }, { "Diner", "2" }, { "Construction ...` | ZoningCheck's orders: a small city with homes, shops, diners and works. |
 | 108 | `ZoningViewCheck.CITY_KM2` | `80` | The ground the city is drawn to round the default world's founding site: ZoningCheck's land office's 80 km², forest and bare ground both. |
 
-## tools (82 constants)
+## tools (88 constants)
 
 ### ChipRender.java ([map](map/ChipRender.md))
 
@@ -13122,13 +13126,19 @@ Generated 2026-12-16 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 63 | `Packaging.MICROSOFT_DLL` | `Pattern.compile("(?i)(?:msvcp\|vcruntime\|ucrtbase\|api-ms-win-\|concrt\|vccorlib\|vcomp\|mfc)...` | A file name that is one of Microsoft's C or C++ runtime libraries, by its family's name. |
-| 66 | `Packaging.MICROSOFT_COVERED` | `Pattern.compile("(?i)(?:msvcp140(?:_[12])?\|vcruntime140(?:_1)?\|ucrtbase\|api-ms-win-[a-z...` | The Microsoft files tools/credits/microsoft/NOTICE.txt names and whose terms were audited; another needs a new audit. |
-| 69 | `Packaging.GPL2` | `"Version 2, June 1991"` | The words that open the GNU GPL, version 2, as OpenJDK's legal/java.base/LICENSE carries it. |
-| 72 | `Packaging.NFTC` | `"No-Fee Terms and Conditions"` | The words that mark Oracle's No-Fee Terms and Conditions, which bar the sold game; a runtime carrying them is refused. |
-| 75 | `Packaging.README` | `"README.txt"` | The README written beside the archives. |
-| 81 | `Packaging.REAL` | `new Probes(Packaging : : runtimeStrings, Packaging : : fxVersion)` | The real probes: the runtime's java.base version constants, and the jar's OpenJFX build. |
-| 142 | `Packaging.DATA_NOTICES` | `Map.of("data/earth-2-ATTRIBUTION.txt", Credits.EARTH, "data/world-ATTRIBUTION.txt", Cre...` | The attribution files beside the data, each with the jar's copy it must equal (Build EXE.bat copies them). |
+| 72 | `Packaging.MICROSOFT_DLL` | `Pattern.compile("(?i)(?:msvcp\|vcruntime\|ucrtbase\|api-ms-win-\|concrt\|vccorlib\|vcomp\|mfc)...` | A file name that is one of Microsoft's C or C++ runtime libraries, by its family's name. |
+| 75 | `Packaging.MICROSOFT_COVERED` | `Pattern.compile("(?i)(?:msvcp140(?:_[12])?\|vcruntime140(?:_1)?\|ucrtbase\|api-ms-win-[a-z...` | The Microsoft files tools/credits/microsoft/NOTICE.txt names and whose terms were audited; another needs a new audit. |
+| 78 | `Packaging.JAVAFX_MODULES` | `List.of("javafx.base", "javafx.graphics", "javafx.controls", "javafx.fxml", "javafx.med...` | The JavaFX modules the runtime must hold (SIGN1): the three pom.xml names and the two they require. |
+| 81 | `Packaging.SIGNING_SETTINGS` | `"%USERPROFILE%\\Tools\\CityBuilderSim-signing\\signing.txt"` | Where Build EXE.bat looks for the signing settings when CBS_SIGNING names no other file (SIGN1): outside the repository. |
+| 84 | `Packaging.SIGNING_SKIPPED` | `"signing skipped: no Artifact Signing settings"` | The one line a build without signing settings prints, and goes on (SIGN1). |
+| 87 | `Packaging.SIGNING_KEYS` | `List.of("signtool", "dlib", "metadata", "timestamp")` | The settings the signing step needs, each a "key=value" line of the settings file. |
+| 90 | `Packaging.SIGN_BATCH` | `20` | Files one signtool call signs, so its command line stays far under Windows' 32,767 characters. |
+| 93 | `Packaging.GPL2` | `"Version 2, June 1991"` | The words that open the GNU GPL, version 2, as OpenJDK's legal/java.base/LICENSE carries it. |
+| 96 | `Packaging.NFTC` | `"No-Fee Terms and Conditions"` | The words that mark Oracle's No-Fee Terms and Conditions, which bar the sold game; a runtime carrying them is refused. |
+| 99 | `Packaging.README` | `"README.txt"` | The README written beside the archives. |
+| 105 | `Packaging.REAL` | `new Probes(Packaging : : runtimeStrings, Packaging : : fxVersion)` | The real probes: the runtime's java.base version constants, and the jar's OpenJFX build. |
+| 170 | `Packaging.DATA_NOTICES` | `Map.of("data/earth-2-ATTRIBUTION.txt", Credits.EARTH, "data/world-ATTRIBUTION.txt", Cre...` | The attribution files beside the data, each with the jar's copy it must equal (Build EXE.bat copies them). |
+| 571 | `Packaging.METADATA_FIELDS` | `List.of("Endpoint", "CodeSigningAccountName", "CertificateProfileName")` | The fields Artifact Signing's metadata json must give; CorrelationId and ExcludeCredentials are its own business. |
 
 ### ReliefRenders.java ([map](map/ReliefRenders.md))
 
