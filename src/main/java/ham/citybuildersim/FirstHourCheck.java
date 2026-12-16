@@ -130,8 +130,13 @@ public class FirstHourCheck {
     /** How long a bench's founding page is left to show it opens as it was (ms): long enough for the quick start's worker to have answered, were it to run. */
     static final long BENCH_QUIET_MS = 3_000;
 
-    /** A window too short for automatic building's card to show at the top of Build, as short as the window is let be: its control lies wholly below the page's view until the tour scrolls it in (REV-TOUR2 2; 460 tall until the window had a least). */
-    static final double[] SHORT = {1536, LeastWindow.HIGH};
+    /**
+     * A window too short for automatic building's card to show at the top of Build: on a screen this size, smaller than the least, which
+     * the window then follows (LeastWindow's second rule), its control lies wholly below the page's view until the tour scrolls it in
+     * (REV-TOUR2 2; 460 tall until the window had a least). WIN1: at the least, 720 tall, Build's panel (560 px, its advice capped at
+     * BuildAdvice.MAX_SUGGESTIONS) holds the control in view, so the scroll-in is for a screen smaller than the least.
+     */
+    static final double[] SHORT = {1536, 540};
 
     /** The least window the game is let be (LeastWindow's: 1080p at 150%, WIN1), where the page is wider than the window and its sides out of it. */
     static final double[] LEAST = {LeastWindow.WIDE, LeastWindow.HIGH};
@@ -1120,9 +1125,9 @@ public class FirstHourCheck {
         List<FirstHour.Card> cards = FirstHour.cards(g);
         FirstHour.Card auto = cards.get(2);
         quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
-        quietly(() -> { b.resize(SHORT[0], SHORT[1]); return null; });
+        quietly(() -> { b.onScreen(SHORT[0], SHORT[1]); b.resize(SHORT[0], SHORT[1]); return null; });
         b.until(10_000, () -> b.windowSize()[0] == SHORT[0] && b.windowSize()[1] == SHORT[1]);
-        check("fixture: at " + (int) SHORT[0] + " x " + (int) SHORT[1] + ", on card 2 of a city " + FOLD_MONTHS + " months unbuilt, automatic building's control (" + auto.control()
+        check("fixture: at " + (int) SHORT[0] + " x " + (int) SHORT[1] + ", on a screen that size, smaller than the least, on card 2 of a city " + FOLD_MONTHS + " months unbuilt, automatic building's control (" + auto.control()
                 + ") lies wholly below Build's view", b.tourIndex() == 1 && b.belowView(auto.control()), "control and view (top, foot) " + java.util.Arrays.toString(b.inView(auto.control())));
         quietly(() -> { b.tourPress(FirstHour.NEXT); return null; });
         FirstHourBench.Stand st = cardStands("below the fold", b, g, 2, cards.size(), auto, cards.get(0).page());
