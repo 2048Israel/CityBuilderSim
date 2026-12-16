@@ -7061,8 +7061,7 @@ final class PeopleScreen {
     private static String gapWords(HouseholdBooks books) {
         if (!books.ledgerDiffers()) return null;
         return String.format(
-                "This household's own ledger opens on %s of take-home, not the %s of the month "
-                + "derived from the tier's totals (%s apart): the ledger was written as the month happened.",
+                "The ledger recorded %s take-home this month. Tier totals imply %s (%s apart).",
                 tightMoney(toDollars(books.ledgerTakeHome())),
                 tightMoney(toDollars(books.takeHome())),
                 tightMoney(toDollars(books.ledgerApart())));
