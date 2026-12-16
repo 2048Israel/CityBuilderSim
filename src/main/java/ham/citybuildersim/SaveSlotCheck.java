@@ -423,7 +423,13 @@ public class SaveSlotCheck {
         Path target = files.historyFile(4);
         Path tmp = target.resolveSibling(target.getFileName() + ".tmp"), bak = target.resolveSibling(target.getFileName() + ".bak");
         Files.createDirectories(target.getParent());
-        Files.writeString(target, "old");
+        // (SVS1; GLB1-A found it red on main on Windows) Since SAVE1 a history file's swap first reads the generation it replaces
+        // (SavedHistory.checkReplacement) and refuses bytes that are not a JSON object, before the first try: the plain words this
+        // fixture wrote never reached the retries or the .bak. Each generation is now a JSON object, as a history file is one; with
+        // no month axis and no city it is storage the check lets be replaced, so 7d proves the swap's waiting and its backup again.
+        String old = "{\"generation\":\"old\"}", fresh = "{\"generation\":\"new\"}", newer = "{\"generation\":\"newer\"}",
+                newest = "{\"generation\":\"newest\"}";
+        Files.writeString(target, old);
 
         Path probe = target.resolveSibling("probe.json");
         Files.writeString(probe, "probe");
@@ -470,29 +476,29 @@ public class SaveSlotCheck {
             };
             GameFiles.Result waited;
             try {
-                waited = files.write(target, out -> out.write("new"));
+                waited = files.write(target, out -> out.write(fresh));
             } finally {
                 GameFiles.onSwapRefused = null;
             }
-            assertTrue("a write over a file let go at its refused try " + RELEASE_ON_REFUSAL + " lands", waited.ok && Files.readString(target).equals("new"));
+            assertTrue("a write over a file let go at its refused try " + RELEASE_ON_REFUSAL + " lands", waited.ok && Files.readString(target).equals(fresh));
             assertEquals("...having been refused exactly that many times first", refusals[0], RELEASE_ON_REFUSAL);
             assertTrue("...after waiting for it: its swap was refused and landed on a later try (GameFiles.swapsThatWaited)", GameFiles.swapsThatWaited() == waitedBefore + 1);
-            assertTrue("...with the .tmp gone and the file before it in the .bak", !Files.exists(tmp) && Files.readString(bak).equals("old"));
+            assertTrue("...with the .tmp gone and the file before it in the .bak", !Files.exists(tmp) && Files.readString(bak).equals(old));
 
             GameFiles.Result refusedWrite;
             try (java.io.Reader stays = Files.newBufferedReader(target)) {
-                refusedWrite = files.write(target, out -> out.write("newer"));
+                refusedWrite = files.write(target, out -> out.write(newer));
             }
             assertTrue("a write over a file held past every retry fails, and says so (" + refusedWrite.error + ")", !refusedWrite.ok && refusedWrite.error != null);
             assertTrue("...leaving the file whole as it was, and no .tmp, and it is no swap that waited and landed",
-                    Files.readString(target).equals("new") && !Files.exists(tmp) && GameFiles.swapsThatWaited() == waitedBefore + 1);
+                    Files.readString(target).equals(fresh) && !Files.exists(tmp) && GameFiles.swapsThatWaited() == waitedBefore + 1);
             assertTrue("fixture: the counts are 7d's own: the shared save writer, settled and held, wrote nothing while 7d counted ("
                     + (writer.writes() - writesBefore) + " writes)", writer.writes() == writesBefore);
         } finally {
             writer.release();
         }
-        GameFiles.Result after = files.write(target, out -> out.write("newest"));
-        assertTrue("...and once it is let go the next write lands", after.ok && Files.readString(target).equals("newest"));
+        GameFiles.Result after = files.write(target, out -> out.write(newest));
+        assertTrue("...and once it is let go the next write lands", after.ok && Files.readString(target).equals(newest));
         cleanUp(root);
     }
 
