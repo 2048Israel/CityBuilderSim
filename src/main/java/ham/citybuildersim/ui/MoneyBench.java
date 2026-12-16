@@ -539,6 +539,30 @@ public final class MoneyBench {
         });
     }
 
+    /** Measure the drawn card and viewport independently of the scroll calculation.
+     * All distances here are scene pixels, including the inset and the space after the card. */
+    public record Landing(double scale, double offset, double expected, double height) {}
+
+    public Landing landing(boolean bank, String key) throws Exception {
+        return frame.read(() -> {
+            ScrollPane pane = bank ? frame.ui.bankScreen.body : frame.ui.financesScreen.body;
+            Node page = pane.getContent();
+            Node[] target = {bank ? frame.ui.bankScreen.targets.get(key) : null};
+            if (!bank) FrameBench.walk(page, n -> {
+                if (key.equals(n.getProperties().get(FinancesScreen.CARD)) && PagePictures.shown(n)) target[0] = n;
+            });
+            Node viewport = pane.lookup(".viewport");
+            Bounds view = viewport.localToScene(viewport.getLayoutBounds());
+            Bounds all = page.localToScene(page.getBoundsInLocal());
+            Bounds card = target[0].localToScene(target[0].getBoundsInLocal());
+            double scale = all.getHeight() / page.getBoundsInLocal().getHeight();
+            double fromStart = card.getMinY() - all.getMinY();
+            double fromEnd = all.getMaxY() - card.getMinY();
+            double expected = Math.min(fromStart, Math.max(12 * scale, view.getHeight() - fromEnd));
+            return new Landing(scale, card.getMinY() - view.getMinY(), expected, view.getHeight());
+        });
+    }
+
     /** Whether the top of one of Its books' parts stands in the window of the page's scroller: where a jump chip or a door lands. */
     public boolean partInView(String part) throws Exception { return dialInView(part); }
 

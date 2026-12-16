@@ -474,7 +474,7 @@ public final class MapBench {
         return fx(() -> {
             boolean[] out = { false, false };
             walk(ui.frame.cards.legend, n -> {
-                if (n instanceof javafx.scene.layout.HBox row && row.getChildren().size() > 2 && row.getChildren().get(2) instanceof Label name && "On site, still building".equals(name.getText())) {
+                if (n instanceof javafx.scene.layout.HBox row && row.getChildren().size() > 2 && row.getChildren().get(2) instanceof Label name && "Under construction".equals(name.getText())) {
                     out[0] = true;
                     out[1] = row.getChildren().get(0).getOnMouseClicked() != null;
                 }
@@ -488,7 +488,7 @@ public final class MapBench {
         return fx(() -> {
             String[] said = { null };
             walk(ui.frame.cards.legend, n -> {
-                if (n instanceof javafx.scene.layout.HBox row && row.getChildren().size() > 2 && row.getChildren().get(2) instanceof Label name && "On site, still building".equals(name.getText())) {
+                if (n instanceof javafx.scene.layout.HBox row && row.getChildren().size() > 2 && row.getChildren().get(2) instanceof Label name && "Under construction".equals(name.getText())) {
                     javafx.scene.control.Tooltip tip = Kept.tipOf(row.getChildren().get(0));
                     said[0] = tip == null ? null : tip.getText();
                 }

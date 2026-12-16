@@ -468,8 +468,8 @@ public class MoneyWordsCheck {
             return null;
         });
         check("the tooltip is written whole", thrown[0] == null && tip[0] != null, thrown[0] == null ? null : thrown[0].toString());
-        check("...and names the money as typed: \"a strong 100% Crown makes them cheaper\"",
-                tip[0] != null && tip[0].contains("a strong 100% Crown makes them cheaper"));
+        check("...and names the money as typed: \"A stronger 100% Crown lowers the premium.\"",
+                tip[0] != null && tip[0].contains("A stronger 100% Crown lowers the premium."));
     }
 
     /** HS3: initial census/stocks, then native estates, fills and dividends; no displayed result is assigned. */

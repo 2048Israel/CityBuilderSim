@@ -24,7 +24,7 @@ import java.util.Objects;
 /**
  * The alert row (UX3, UX23): a mark for every red alert the game warns of, each with its figure under its icon, the reds in the needs'
  * order (people, services, ground, money, business, the game's: {@link Alerts#groupOf}) and the newest first inside a group, a gap
- * between the groups, and the ambers as one chip, "N to watch" over their short names, that opens Alerts on its watch list. A mark
+ * between the groups, and the ambers as one chip, "N alerts" over their short names, that opens Alerts on its watch list. A mark
  * opens its card in place.
  *
  * <p>WHY. The same warning stood in up to four places: a row behind the header's "Needs you" chip, a toast, a line of the
@@ -234,7 +234,7 @@ final class AlertRow {
             if (warnings != measuredAmbers) {
                 measuredAmbers = warnings;
                 watchMinimum = FULL_ICON + WATCH_GAP + width(String.valueOf(warnings), Palette.Fonts.monoStrongFont(WATCH_COUNT))
-                        + WATCH_HEAD_GAP + width("to watch", Palette.Fonts.sansStrongFont(WATCH_WORDS)) + 2 * FULL_PADDING + 2;
+                        + WATCH_HEAD_GAP + width("alerts", Palette.Fonts.sansStrongFont(WATCH_WORDS)) + 2 * FULL_PADDING + 2;
             }
             need += watchMinimum;
         }
@@ -360,12 +360,12 @@ final class AlertRow {
         return mark;
     }
 
-    /** The ambers' chip: "N to watch" over their short names; it opens Alerts on its watch list. */
+    /** The ambers' chip: "N alerts" over their short names; it opens Alerts on its watch list. */
     private Node watch() {
         Region icon = Pieces.icon(Icons.ALERT, Palette.WARN, small ? 15 : FULL_ICON);
         Label count = Kept.label(String.valueOf(ambers.size()));
         count.setStyle(Palette.figure(small ? 12 : WATCH_COUNT, Palette.WARN));
-        Label words = Kept.label("to watch");
+        Label words = Kept.label(ambers.size() == 1 ? "alert" : "alerts");
         words.setStyle(Palette.strong(small ? 11 : WATCH_WORDS, Palette.TEXT));
         for (Label l : new Label[] {count, words}) Kept.give(l.minWidthProperty(), Region.USE_PREF_SIZE);
         HBox head = Kept.row(WATCH_HEAD_GAP, count, words);
@@ -478,13 +478,13 @@ final class AlertRow {
     /* ----- the ambers' short names ----- */
 
     /** What the chip calls the prices amber, the bank's credit with the people (TOUR1: it said "trust"). */
-    static final String BANK_TRUST = "bank trust";
+    static final String BANK_TRUST = "central bank credibility";
 
     /** ...the bank's minimum capital (TOUR1: "capital"). */
     static final String BANK_CAPITAL = "bank capital";
 
-    /** ...the firms that went bust (TOUR1: "busts"). */
-    static final String FIRMS_BUST = "firms bust";
+    /** Sectors with defaults or restructuring this month. */
+    static final String FIRMS_BUST = "sectors with defaults or restructuring";
 
     /** ...the city's debt in US dollars (TOUR1: "owed"). */
     static final String DOLLAR_DEBT_NAME = "dollar debt";
@@ -495,51 +495,55 @@ final class AlertRow {
      * itself where its title has one after a colon ("Government wealth: idle cash" or ": broke").
      */
     static String shortName(Alerts.Alert a) {
-        return shortName(a.kind(), a.title());
+        // Alerts.abroad replaces the reserve ratio with the fall only when the fall caused the stop.
+        if (a.kind() == Alerts.Kind.MONEY_LEAVING && !a.reading().headline().isEmpty()) return "currency depreciation";
+        if (a.reading().bankUnavailable()) return a.title();
+        if (a.kind() == Alerts.Kind.BANK && !a.reading().figure().isBlank()) return "bank lending capacity";
+        if (a.kind() == Alerts.Kind.HIGHWAYS && a.reading().headline().isEmpty()) return "unserved traffic in highway equivalents";
+        return shortName(a.kind(), a.reading().title());
     }
 
     /** What the chip calls an amber of this kind with this title (the title's state names a wealth band); the chip's own rule, and what a check reads a name by. */
     static String shortName(Alerts.Kind kind, String title) {
-        int colon = title.indexOf(": ");
         return switch (kind) {
-            case POWER -> "power";
-            case WATER -> "water";
-            case STREETS -> "streets";
-            case HIGHWAYS -> "the highway";
-            case GENERAL_CARE -> "care";
+            case POWER -> "power demand coverage";
+            case WATER -> "water demand coverage";
+            case STREETS -> "street capacity vs. demand";
+            case HIGHWAYS -> "through trips on highways";
+            case GENERAL_CARE -> "general care coverage";
             case CHILDCARE -> "childcare";
             case SENIOR_CARE -> "senior care";
-            case DEAD -> "the dead";
-            case PLOTS -> "plots";
-            case DISEASE -> "disease";
-            case SCHOOLS -> "schools";
-            case COLLEGES -> "college";
-            case CRIME -> "crime";
-            case CELLS -> "cells";
-            case HOMES -> "homes";
-            case FOOD -> "food";
+            case DEAD -> "burial backlog";
+            case PLOTS -> "burial plot supply";
+            case DISEASE -> "of workers off sick";
+            case SCHOOLS -> "school capacity vs. demand";
+            case COLLEGES -> "higher education capacity vs. demand";
+            case CRIME -> "crime relative to Canada";
+            case CELLS -> "arrested but not held";
+            case HOMES -> "households needing housing";
+            case FOOD -> "hungry";
             case LAND -> "land";
-            case ISLANDS -> "islands";
+            case ISLANDS -> "unconnected landmasses";
             case BUILDERS -> "builders";
             case OVERTIME -> "overtime";
-            case AUTO_BUILD -> "auto-build";
-            case TREASURY -> "cash";
-            case BANK -> "the bank";
+            case AUTO_BUILD -> "automatic building deferrals";
+            case TREASURY -> "treasury";
+            case BANK -> "bank";
             case BANK_MINIMUM -> BANK_CAPITAL;
             case BORROWING -> "borrowing";
-            case FALLS_DUE -> "falls due";
-            case PENSIONS -> "pensions";
-            case WAGES -> "wages";
-            case BUDGET -> "budget";
+            case FALLS_DUE -> "to debt maturity";
+            case PENSIONS -> "monthly pension shortfall";
+            case WAGES -> "wage bands at minimum wage";
+            case BUDGET -> "monthly budget deficit";
             case PRICES -> BANK_TRUST;
-            case DEFLATION -> "deflation";
+            case DEFLATION -> "annual inflation";
             case BUSTS -> FIRMS_BUST;
-            case WEALTH -> colon > 0 ? title.substring(colon + 2).toLowerCase() : "wealth";
-            case OUT_OF_WORK -> "idle";
-            case POPULATION -> "people";
-            case OUTPUT -> "output";
-            case IMPORT_COVER -> "imports";
-            case MONEY_LEAVING -> "money leaving";
+            case WEALTH -> Alerts.wealthWords(title);
+            case OUT_OF_WORK -> "unemployment";
+            case POPULATION -> "population change";
+            case OUTPUT -> "real output change";
+            case IMPORT_COVER -> "import cover";
+            case MONEY_LEAVING -> "reserve coverage of short-term capital";
             case DOLLAR_DEBT -> DOLLAR_DEBT_NAME;
             case AUTOSAVE -> "autosave";
         };
@@ -631,7 +635,7 @@ final class AlertRow {
             List<Node> in = new ArrayList<>();
             if (!r.pages().isEmpty()) {
                 Alerts.Page p = r.pages().get(0);
-                in.add(Kept.scope("page", () -> button(p.label() + " ›", () -> ui.alertsScreen.go(p, a.kind()))));
+                in.add(Kept.scope("page", () -> button(p.label(ui.game) + " ›", () -> ui.alertsScreen.go(p, a.kind()))));
             }
             in.add(Kept.scope("dismiss", () -> button("Dismiss", () -> {
                 unpoint();

@@ -857,7 +857,7 @@ public class MapHooksCheck {
 
         List<String> legend = b.legendWords();
         MapBuildings.Kind most = set.present().get(0);
-        check("the legend says what is lit: the set, its kinds and how many of each", legend.contains("Lit:") && legend.contains(set.title()) && legend.contains(most.template().getName())
+        check("the legend says what is lit: the set, its kinds and how many of each", legend.contains("Selection ·") && legend.contains(set.title()) && legend.contains(most.template().getName())
                 && legend.contains(MapBench.people(most.standing())), legend.toString());
         long named = set.present().stream().filter(k -> legend.contains(k.template().getName())).count();
         check("...in at most " + MapBench.legendRows() + " kinds, the rest counted on a line", named == Math.min(set.present().size(), MapBench.legendRows())
@@ -1466,8 +1466,8 @@ public class MapHooksCheck {
         b.frame.mapIdle(IDLE_MS);
         List<String> legend = b.legendWords();
         List<MapBuildings.Kind> rows = set.present();
-        check("the lit card's head says what is lit and how many stand, the rest dimming: Lit: " + set.title() + ", " + MapBench.people(set.standing()) + " standing",
-                legend.contains("Lit:") && legend.contains(set.title()) && legend.contains(MapBench.people(set.standing()) + " standing · the rest of the map dims")
+        check("the lit card's head says what is lit and how many stand, the rest dimming: Selection · " + set.title() + ", " + MapBench.people(set.standing()) + " built",
+                legend.contains("Selection ·") && legend.contains(set.title()) && legend.contains(MapBench.people(set.standing()) + " built. The rest of the map dims.")
                         && set.standing() == rows.stream().mapToLong(MapBuildings.Kind::standing).sum(), legend.toString());
         List<String> cutLit = b.cutWords(true);
         check("...and every word on the lit card is whole, its line and its door's name too, none cut short", cutLit.isEmpty(), cutLit.toString());
@@ -1487,15 +1487,15 @@ public class MapHooksCheck {
         check("...each kind's share of the standing is its count over the whole, adding to one (" + sum + ") and to 100% within rounding (" + percents + ")",
                 each && Math.abs(sum - 1) < 1e-9 && Math.abs(percents - 100) <= set.kinds().size() / 2.0 + 0.5);
         String queue = MapBench.queueWords(g);
-        check("...the sites still building a row of their own: " + MapBench.people(set.onSite()) + (queue.isEmpty() ? "" : ", ~" + queue + " at the queue"),
-                legend.contains("On site, still building") && legend.contains(MapBench.people(set.onSite()))
-                        && (queue.isEmpty() ? legend.stream().noneMatch(w -> w.endsWith(" at the queue")) : legend.contains("~" + queue + " at the queue")), legend.toString());
-        check("...a foot says a building opens its card up close and a kind's box lights it alone", legend.contains("Up close, a building opens its card · a kind's box lights it alone"), legend.toString());
+        check("...the sites still building a row of their own: " + MapBench.people(set.onSite()) + (queue.isEmpty() ? "" : ", Queue · ~" + queue),
+                legend.contains("Under construction") && legend.contains(MapBench.people(set.onSite()))
+                        && (queue.isEmpty() ? legend.stream().noneMatch(w -> w.startsWith("Queue · ~") || w.endsWith(" at the queue")) : legend.contains("Queue · ~" + queue)), legend.toString());
+        check("...a foot says a building opens its card up close and a kind's box lights it alone", legend.contains("Zoom in and select a building to open its card. Select a box to highlight one type."), legend.toString());
         check("...no way back to a page, for a set lit by hand with none", legend.stream().noneMatch(w -> w.endsWith(" ›")), legend.toString());
         boolean[] site = b.siteBox();
         String siteTip = b.siteTip();
         check("the sites' box lights nothing: it has no press, and its tip says they have no place on the map until they open",
-                site[0] && !site[1] && siteTip != null && siteTip.contains("no place on the map until it opens"), java.util.Arrays.toString(site) + " " + siteTip);
+                site[0] && !site[1] && siteTip != null && siteTip.equals("Buildings appear on the map when they open. This box cannot highlight them during construction."), java.util.Arrays.toString(site) + " " + siteTip);
 
         BuildingsTemplate first = rows.get(0).template(), second = rows.get(1).template();
         check("every kind's box is ticked while the set is lit whole", b.kindBoxOn(first) && b.kindBoxOn(second) && b.lit().kinds().size() == set.kinds().size());

@@ -243,7 +243,7 @@ final class MapCards {
                 if (picked != null) on.add(picked);
                 ui.buildScreen.orderQty.forEach((name, n) -> { if (n != null && n > 0 && !on.contains(name)) on.add(name); });
                 if (on.isEmpty()) return null;
-                return MapBuildings.of(g, "order|" + on, on.size() == 1 ? on.get(0) : "The kinds ordered", t -> on.contains(t.getName()));
+                return MapBuildings.of(g, "order|" + on, on.size() == 1 ? on.get(0) : "Selected building types", t -> on.contains(t.getName()));
             }
             case "bank":
                 // (UX22) Lending's map by credit stage, while its switch is on and the page is in the panel.
@@ -659,16 +659,18 @@ final class MapCards {
         Pieces.prefSize(tile, 28, 28);
         tile.setMaxSize(28, 28);
         tile.setStyle("-fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 6; -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 6;");
-        Label lights = Kept.label("Lit:");
+        Label lights = Kept.label("Selection ·");
         lights.setStyle(Palette.words(Palette.SIZE_HEADING, Palette.TEXT_MUTED));
         lights.setMinWidth(Region.USE_PREF_SIZE);
         Label title = Kept.label(set.title());
         title.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT));
         title.setMinWidth(0);
+        title.setWrapText(true);
+        title.setMinHeight(Region.USE_PREF_SIZE);
         HBox titled = Kept.row(4, lights, title);
         titled.setAlignment(Pos.BASELINE_LEFT);
         long standing = set.standing();
-        Label sub = muted(standing > 0 ? Money.people(standing) + " standing · the rest of the map dims" : "none stands yet");
+        Label sub = muted(standing > 0 ? Money.people(standing) + " built. The rest of the map dims." : "None built");
         // Beside the page's door the line has less than its width: it wraps under the title rather than cut a word (UX23).
         sub.setWrapText(true);
         sub.setMinWidth(0);
@@ -684,7 +686,7 @@ final class MapCards {
             door.setMinWidth(Region.USE_PREF_SIZE);
             return door;
         }));
-        if (held != null) head.add(Kept.scope("out", () -> cross("Put it out  (Esc)", this::putOut)));
+        if (held != null) head.add(Kept.scope("out", () -> cross("Clear selection (Esc)", this::putOut)));
         HBox top = Kept.row(8);
         Kept.set(top.getChildren(), head);
         top.setAlignment(Pos.CENTER_LEFT);
@@ -699,14 +701,13 @@ final class MapCards {
         if (rows.size() > shown) {
             long more = rows.stream().skip(shown).mapToLong(MapBuildings.Kind::standing).sum();
             int kinds = rows.size() - shown;
-            kids.add(Kept.scope("more", () -> muted("and " + Money.people(more) + " of " + kinds + (kinds == 1 ? " more kind" : " more kinds"))));
+            kids.add(Kept.scope("more", () -> muted(Money.people(more) + " built · " + kinds + (kinds == 1 ? " other type" : " other types"))));
         }
-        if (rows.isEmpty()) kids.add(Kept.scope("none", () -> muted("None stands yet")));
         if (set.tone() != null) kids.addAll(toneLines(set));
         long onSite = set.onSite();
         if (onSite > 0) kids.add(Kept.scope("site", () -> siteRow(onSite)));
         if (standing > 0) kids.add(Kept.scope("hint", () -> {
-            Label l = muted("Up close, a building opens its card · a kind's box lights it alone");
+            Label l = muted("Zoom in and select a building to open its card. Select a box to highlight one type.");
             l.setWrapText(true);
             l.setMaxWidth(LEGEND_WIDTH - 22);
             return l;
@@ -744,7 +745,7 @@ final class MapCards {
                 e.consume();
                 aloneToggle(type);
             });
-            Kept.tip(box, alone == type ? "Light every kind of the set again" : "Light only this kind on the map", 300);
+            Kept.tip(box, alone == type ? "Highlight all selected types." : "Highlight only this type on the map.", 300);
         }
         Region swatch = Kept.region();
         swatch.setMinSize(9, 9);
@@ -766,13 +767,13 @@ final class MapCards {
     /** The sites still building: a row of their own, its box lighting nothing (they have no place on the map until they open), with the queue's months where the model has them. */
     private HBox siteRow(long onSite) {
         Label box = Kept.scope("box", () -> tickBox(false, false));
-        Kept.tip(box, "What is on site has no place on the map until it opens, so this box lights nothing.", 300);
+        Kept.tip(box, "Buildings appear on the map when they open. This box cannot highlight them during construction.", 300);
         Region swatch = Kept.region();
         swatch.setMinSize(9, 9);
         Pieces.prefSize(swatch, 9, 9);
         swatch.setMaxSize(9, 9);
         swatch.setStyle("-fx-background-color: transparent; -fx-border-color: " + Palette.TEXT_MUTED + "; -fx-border-width: 1.5; -fx-border-style: dashed;");
-        Label name = Kept.label("On site, still building");
+        Label name = Kept.label("Under construction");
         name.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
         name.setMinWidth(0);
         Label n = Kept.label(Money.people(onSite));
@@ -780,7 +781,7 @@ final class MapCards {
         n.setMinWidth(Region.USE_PREF_SIZE);
         HBox row = Kept.row(7, box, swatch, name, spacer(), n);
         String queue = ConstructionScreen.queueWords(ui.game);
-        if (!queue.isEmpty()) row.getChildren().add(Kept.scope("queue", () -> muted("~" + queue + " at the queue")));
+        if (!queue.isEmpty()) row.getChildren().add(Kept.scope("queue", () -> muted("Queue · ~" + queue)));
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
     }

@@ -1065,12 +1065,13 @@ public class RunWorksCheck {
         Game.BuildQuote q = g.quoteBuild(highway, 5);
         String words = worksWords(q);
         String land = LandManager.areaWords(q.worksSqFt), points = String.format("%,.1f", q.worksPoints), money = ham.citybuildersim.ui.Money.money(q.worksCost);
-        report("on the mixed city a highway order is worded from the quote: the run's land, the points and the money, as the screen writes them",
-                words != null && q.worksPoints > 0 && words.startsWith("Cuts, viaducts and tunnels for its " + land + " over the city's ground (")
-                        && words.contains(points + " points of builders' work, " + money),
-                String.valueOf(words));
         String foothill = "foothill " + String.format("%.0f%%", q.worksMix[1] * 100), steep = "steep " + String.format("%.0f%%", q.worksMix[2] * 100),
                 very = "very steep " + String.format("%.0f%%", q.worksMix[3] * 100);
+        String expected = "Cuts, viaducts and tunnels · " + land + " (" + foothill + ", " + steep + ", " + very
+                + "): " + points + " construction points · " + money;
+        report("on the mixed city a highway order is worded from the quote: the run's land, the points and the money, as the screen writes them",
+                q.worksSqFt > 0 && q.worksPoints > 0 && q.worksCost > 0 && expected.equals(words),
+                String.valueOf(words));
         check("...the city's ground in its shares by class above flat, each from the quote's mix - foothill 40%, steep 25%, very steep 5% - and not the flat",
                 words != null && words.contains("(" + foothill + ", " + steep + ", " + very + ")") && foothill.equals("foothill 40%")
                         && steep.equals("steep 25%") && very.equals("very steep 5%") && !words.contains("flat"));

@@ -61,6 +61,22 @@ import javafx.scene.layout.Priority;
  */
 public final class Pieces {
 
+    /** Scroll ranges and insets are in local units. Convert both ends of a jump
+     * through the same coordinate system even when the city is scaled to fit. */
+    static double scrollY(javafx.scene.Node base, javafx.scene.Node target, double y) {
+        return base.sceneToLocal(target.localToScene(0, y)).getY();
+    }
+
+    static void scrollTo(javafx.scene.control.ScrollPane body, javafx.scene.Node target, double inset) {
+        if (body == null || target == null || body.getContent() == null) return;
+        javafx.scene.Node content = body.getContent();
+        double span = content.getBoundsInLocal().getHeight() - body.getViewportBounds().getHeight();
+        if (span <= 0) return;
+        double top = scrollY(content, target, target.getBoundsInLocal().getMinY());
+        double y = top - content.getBoundsInLocal().getMinY() - inset;
+        body.setVvalue(Math.max(0, Math.min(1, y / span)));
+    }
+
     /** One figure in the constraints bar: what it is, what it reads, what it means. */
     public static VBox limitCell(String label, String value, String note, String tone) {
         return limitCell(label, value, note, tone, null, null);

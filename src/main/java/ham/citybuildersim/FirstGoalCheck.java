@@ -123,11 +123,11 @@ public class FirstGoalCheck {
         FirstGoal.Goal g = FirstGoal.of(wm, people);
         check("the goal is " + upper.name() + ", the region above, at its figure", g.next() != null && g.next().place() == upper.place()
                 && g.next().people() == upper.people(), String.valueOf(g.next()));
-        String line = "Next to pass: " + upper.name() + " at " + FirstGoal.count(upper.people()) + " people.";
+        String line = "Exceed the population of " + upper.name() + " (" + FirstGoal.count(upper.people()) + " people).";
         check("...in a line: \"" + line + "\"", line.equals(FirstGoal.line(g)), FirstGoal.line(g));
         check("...the card's words: its name and \"" + FirstGoal.count(upper.people()) + " people\", the city's own beside the bar",
                 upper.name().equals(FirstGoal.name(g)) && (FirstGoal.count(upper.people()) + " people").equals(FirstGoal.figure(g))
-                        && ("you " + FirstGoal.count(people)).equals(FirstGoal.yours(g)),
+                        && ("City " + FirstGoal.count(people)).equals(FirstGoal.yours(g)),
                 FirstGoal.name(g) + " | " + FirstGoal.figure(g) + " | " + FirstGoal.yours(g));
         check("...the regions passed counted: " + (k + 1) + " of " + ladder.size(), g.passed() == k + 1 && g.of() == ladder.size(), g.passed() + " of " + g.of());
         check("...to go: one past its figure, less the city's", g.toGo() == floor(upper) + 1 - people && g.toGo() >= 1, String.valueOf(g.toGo()));
@@ -137,13 +137,13 @@ public class FirstGoalCheck {
         WorldMeasures.Place nation = wm.place(upper.place().nation());
         check("...the hover names the region, its nation, the figure's year, the city's people and what is left", tip.startsWith(upper.name()
                 + (nation == null ? "" : ", " + nation.name()) + ": " + FirstGoal.count(upper.people()) + " people in " + upper.figure().year())
-                && tip.contains("Your city: " + FirstGoal.count(people) + " people, " + FirstGoal.count(g.toGo()) + " to go."), tip);
+                && tip.contains("Your city · " + FirstGoal.count(people) + " people\nAdditional residents needed · " + FirstGoal.count(g.toGo()) + "\n"), tip);
         FirstGoal.Goal founded = FirstGoal.of(wm, 0);
         check("a founded city of no one names the smallest region, " + ladder.get(0).name() + ", the bar empty",
                 founded.next() != null && founded.next().place() == ladder.get(0).place() && founded.passed() == 0 && founded.share() == 0,
                 String.valueOf(founded.next()));
-        check("...and the tour's line says it (TOUR2's words)", ("First town to beat: " + ladder.get(0).name() + ", with "
-                + FirstGoal.count(ladder.get(0).people()) + " people.").equals(FirstGoal.tourLine(founded)),
+        check("...and the tour's line says it (WRD1-A)", ("Exceed the population of " + ladder.get(0).name() + " ("
+                + FirstGoal.count(ladder.get(0).people()) + " people).").equals(FirstGoal.tourLine(founded)),
                 FirstGoal.tourLine(founded));
     }
 
@@ -190,7 +190,7 @@ public class FirstGoalCheck {
                     g.pastTheTop() && g.passed() == ladder.size() && g.toGo() == 0 && g.share() == 1 && g.top().place() == top.place());
             List<String> words = List.of(FirstGoal.name(g), FirstGoal.figure(g), FirstGoal.line(g), FirstGoal.tip(wm, g));
             check("...the words name the largest region and say none is left, with no null or NaN in them" + at,
-                    FirstGoal.name(g).equals("All " + ladder.size() + " passed") && FirstGoal.figure(g).equals("largest " + top.name())
+                    FirstGoal.name(g).equals("All " + ladder.size() + " are smaller.") && FirstGoal.figure(g).equals("Largest · " + top.name())
                             && FirstGoal.line(g).contains(top.name()) && words.stream().noneMatch(w -> w.contains("null") || w.contains("NaN")),
                     words.toString());
             check("...and the tour's last stop takes no goal line" + at, FirstGoal.tourLine(g) == null);

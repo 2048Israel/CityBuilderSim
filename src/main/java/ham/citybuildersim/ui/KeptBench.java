@@ -2741,7 +2741,7 @@ public final class KeptBench {
 
     /** The words of the strip under the Build page's head that says what is new on the page (R5), or null when there is none. */
     public String buildNewStrip() {
-        Label l = find(column, Label.class, x -> x.getText() != null && x.getText().startsWith("New: "));
+        Label l = find(column, Label.class, x -> x.getText() != null && x.getText().startsWith("New · "));
         return l == null ? null : l.getText();
     }
 
@@ -2749,7 +2749,7 @@ public final class KeptBench {
     public int buildNewStrips() {
         int[] n = {0};
         each(column, node -> {
-            if (node instanceof Label l && l.getText() != null && l.getText().startsWith("New: ")) n[0]++;
+            if (node instanceof Label l && l.getText() != null && l.getText().startsWith("New · ")) n[0]++;
         });
         return n[0];
     }
