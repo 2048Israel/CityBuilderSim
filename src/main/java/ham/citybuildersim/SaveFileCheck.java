@@ -4492,7 +4492,23 @@ public class SaveFileCheck {
                 && childOf(parent.city(), SavedTimeline.context(child));
     }
 
+    /** Independently bind native-load metadata to the physical history and exact saved checkpoint. */
+    static SavedTimeline.Context nativeLoadContext(DataSave city, String historyHash) {
+        var hashes = new java.util.LinkedHashSet<>(city.getHistoryOriginHashes());
+        hashes.add(historyHash);
+        var witnesses = new java.util.LinkedHashSet<>(city.getHistoryWitnesses());
+        witnesses.add(new SavedTimeline.HistoryWitness(historyHash, city.getCityId(), city.getTimelineId(),
+                city.getSavePairToken(), city.getMonth()));
+        return new SavedTimeline.Context(city.getCityId(), city.getTimelineId(), city.getSavePairToken(),
+                city.getTimelineAncestors(), city.getMonth(), hashes, witnesses);
+    }
+
     static java.util.Map<Path, String> immutableSaveArchives(GameFiles files) throws IOException {
+        return OptionalReads.read("immutable save archives fixture proof", files.savesDirectory(),
+                () -> immutableSaveArchivesInputs(files)).orThrow();
+    }
+
+    private static java.util.Map<Path, String> immutableSaveArchivesInputs(GameFiles files) throws IOException {
         var archives = new java.util.TreeMap<Path, String>();
         if (Files.isDirectory(files.savesDirectory())) try (var paths = Files.walk(files.savesDirectory(), 3)) {
             for (Path path : paths.filter(Files::isRegularFile).toList())
@@ -4502,6 +4518,13 @@ public class SaveFileCheck {
     }
 
     static void rememberBranchSource(Game game, int slot) throws IOException {
+        OptionalReads.read("accepted native source fixture proof", game.getGameFiles().saveFile(slot), () -> {
+            rememberBranchSourceInputs(game, slot);
+            return true;
+        }).orThrow();
+    }
+
+    private static void rememberBranchSourceInputs(Game game, int slot) throws IOException {
         GameFiles files = game.getGameFiles();
         var gson = new com.google.gson.Gson();
         DataSave source = gson.fromJson(Files.readString(files.saveFile(slot)), DataSave.class);
@@ -4513,7 +4536,8 @@ public class SaveFileCheck {
             var physical = new SavedTimeline.HistoryWitness(GameFiles.fileHash(files.historyFile(slot)), source.getCityId(),
                     source.getTimelineId(), source.getSavePairToken(), source.getMonth());
             if (!game.liveSaveForChecks().getHistoryWitnesses().contains(physical)
-                    || !game.liveSaveForChecks().getHistoryOriginHashes().contains(physical.hash()))
+                    || !game.liveSaveForChecks().getHistoryOriginHashes().contains(physical.hash())
+                    || !nativeLoadContext(source, physical.hash()).equals(loaded.city()))
                 throw new IOException("A native load did not bind the separately read city token and history digest.");
         }
         boolean requiresOrigin = source.getSaveFormat() != GameVersion.SAVE_FORMAT || source.getCityId() == null
@@ -4524,6 +4548,11 @@ public class SaveFileCheck {
 
     /** Every loaded sitting stamps an exact child; genuine adoption/repair alone requires a new full origin. */
     static boolean writtenContinuationPair(Game written, int slot) {
+        return Boolean.TRUE.equals(OptionalReads.read("written native continuation fixture proof", written.getGameFiles().saveFile(slot),
+                () -> writtenContinuationPairInputs(written, slot)).value());
+    }
+
+    private static boolean writtenContinuationPairInputs(Game written, int slot) {
         try {
             var gson = new com.google.gson.Gson();
             GameFiles files = written.getGameFiles();
@@ -4589,6 +4618,10 @@ public class SaveFileCheck {
             boolean reload = reopened.getLoadFailure() == null && figures.isEmpty() && city.getCityId().equals(read.getCityId())
                     && city.getTimelineId().equals(read.getTimelineId()) && city.getTimelineAncestors().equals(read.getTimelineAncestors())
                     && retainedOrigin
+                    && nativeLoadContext(city, historyHash).equals(SavedTimeline.context(reopened.liveSaveForChecks()))
+                    && reopened.liveSaveForChecks().writeSession().loaded != null
+                    && cityHash.equals(reopened.liveSaveForChecks().writeSession().loaded.cityHash())
+                    && nativeLoadContext(city, historyHash).equals(reopened.liveSaveForChecks().writeSession().loaded.city())
                     && sameOwnedHistory(history, reopened.getHistorySave())
                     && cityHash.equals(GameFiles.fileHash(files.saveFile(slot))) && historyHash.equals(GameFiles.fileHash(files.historyFile(slot)));
             for (var origin : originHashes.entrySet()) reload &= origin.getValue().equals(GameFiles.fileHash(origin.getKey()));

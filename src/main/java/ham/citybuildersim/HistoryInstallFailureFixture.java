@@ -27,20 +27,27 @@ final class HistoryInstallFailureFixture implements AutoCloseable, Consumer<Stri
 
     @Override public void accept(String stage) {
         try {
-            if (stage.equals("afterMap")) {
-                if (SaveInputs.exists(kept) || SaveInputs.isDirectory(target)) throw new IOException("History obstruction already exists");
-                original = SaveInputs.exists(target);
-                if (original) Files.move(target, kept);
-                obstructed = true;
-                Files.createDirectory(target);
-                Files.writeString(blocker, "A nonempty directory refuses the actual final history install.");
-            } else if (stage.equals("afterHistory")) {
-                if (!SaveInputs.isDirectory(target) || !SaveInputs.isRegularFile(blocker))
-                    throw new IOException("The final-install obstacle was not retained");
-                attempts++;
-                restore();
-            }
+            OptionalReads.read("history install obstruction fixture", target, () -> {
+                obstruct(stage);
+                return true;
+            }).orThrow();
         } catch (IOException failure) { throw new UncheckedIOException(failure); }
+    }
+
+    private void obstruct(String stage) throws IOException {
+        if (stage.equals("afterMap")) {
+            if (SaveInputs.exists(kept) || SaveInputs.isDirectory(target)) throw new IOException("History obstruction already exists");
+            original = SaveInputs.exists(target);
+            if (original) Files.move(target, kept);
+            obstructed = true;
+            Files.createDirectory(target);
+            Files.writeString(blocker, "A nonempty directory refuses the actual final history install.");
+        } else if (stage.equals("afterHistory")) {
+            if (!SaveInputs.isDirectory(target) || !SaveInputs.isRegularFile(blocker))
+                throw new IOException("The final-install obstacle was not retained");
+            attempts++;
+            restore();
+        }
     }
 
     private void attach(SaveWriter.Job job) {

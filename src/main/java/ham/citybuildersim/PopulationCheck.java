@@ -1475,12 +1475,22 @@ public class PopulationCheck {
         String[] names = PopulationCohorts.saveBands();
 
         assertTrue("the names travel beside the pyramid", names.length == AgeBand.values().length);
+        double deaths = 0, leastDeaths = Double.POSITIVE_INFINITY, mostDeaths = 0;
+        for (AgeBand band : AgeBand.values()) {
+            double count = city.getDeaths(band);
+            deaths += count;
+            leastDeaths = Math.min(leastDeaths, count);
+            mostDeaths = Math.max(mostDeaths, count);
+        }
+        assertTrue("the actual saved deaths are nonzero and differ by band", mostDeaths > 0 && mostDeaths > leastDeaths);
+        check("the actual band deaths add to the saved total", deaths, city.getLastDeaths(), 1e-9);
 
         /* ---- 1. the plain round trip ---- */
         PopulationCohorts back = new PopulationCohorts();
         back.restore(names, saved);
         for (AgeBand b : AgeBand.values()) {
             check("restored by name: " + b.name(), back.get(b), city.get(b), 1e-9);
+            check("...and its saved deaths: " + b.name(), back.getDeaths(b), city.getDeaths(b), 1e-9);
         }
         check("and the births beside it",   back.getLastBirths(),    city.getLastBirths(),    1e-9);
         check("and the deaths",             back.getLastDeaths(),    city.getLastDeaths(),    1e-9);
@@ -1496,13 +1506,15 @@ public class PopulationCheck {
         for (int i = 0; i < names.length; i++) {
             backwards[i] = names[names.length - 1 - i];
             shuffled[i]  = saved[names.length - 1 - i];
+            shuffled[names.length + 9 + i] = saved[names.length + 9 + names.length - 1 - i];
         }
-        for (int i = names.length; i < saved.length; i++) shuffled[i] = saved[i];
+        for (int i = names.length; i < names.length + 9; i++) shuffled[i] = saved[i];
 
         PopulationCohorts reversed = new PopulationCohorts();
         reversed.restore(backwards, shuffled);
         for (AgeBand b : AgeBand.values()) {
             check("order does not matter: " + b.name(), reversed.get(b), city.get(b), 1e-9);
+            check("...nor for its deaths: " + b.name(), reversed.getDeaths(b), city.getDeaths(b), 1e-9);
         }
 
         /* ---- 3. a band this build has never heard of is dropped, not shifted ---- *
@@ -1512,19 +1524,25 @@ public class PopulationCheck {
          * the three scalars must be read from after all six, not after five.
          */
         String[] withExtra = new String[names.length + 1];
-        double[] sixBands  = new double[saved.length + 1];
+        double[] sixBands  = new double[saved.length + 2];
         System.arraycopy(names, 0, withExtra, 0, names.length);
         withExtra[names.length] = "A_BAND_FROM_THE_FUTURE";
         System.arraycopy(saved, 0, sixBands, 0, names.length);
         sixBands[names.length] = 12_345;                       // the unknown band
-        for (int i = names.length; i < saved.length; i++) sixBands[i + 1] = saved[i];
+        System.arraycopy(saved, names.length, sixBands, withExtra.length, 9);
+        System.arraycopy(saved, names.length + 9, sixBands, withExtra.length + 9, names.length);
+        sixBands[sixBands.length - 1] = 789;                    // the unknown band's deaths
+        sixBands[withExtra.length + 1] += 789;
+        sixBands[withExtra.length + 4] += 789;                  // its natural deaths are in the aggregate too
 
         PopulationCohorts older = new PopulationCohorts();
         older.restore(withExtra, sixBands);
         for (AgeBand b : AgeBand.values()) {
             check("an unknown band shifts nothing: " + b.name(), older.get(b), city.get(b), 1e-9);
+            check("...and no deaths: " + b.name(), older.getDeaths(b), city.getDeaths(b), 1e-9);
         }
         check("...and the births are still the births", older.getLastBirths(), city.getLastBirths(), 1e-9);
+        check("...and the saved total retains the unknown band's deaths", older.getLastDeaths(), city.getLastDeaths() + 789, 1e-9);
         assertTrue("...and the stranger is not in the pyramid", Math.abs(older.total() - city.total()) < 1e-6);
 
         /* ---- 4. a nameless save is FIVE bands, whatever this build has ---- *
