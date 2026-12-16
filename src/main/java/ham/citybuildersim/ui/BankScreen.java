@@ -861,11 +861,8 @@ final class BankScreen {
     }
 
     /** The tab's (i): the Overview's lead (the spec's L2), with what the Overview shows. */
-    static final String LEAD_INFO = "Every loan in the city is its money, priced from what it costs the bank to make. "
-            + "The Overview says whether it is healthy - its capital against what it must hold and what it aims for, "
-            + "and eight figures a banker reads first - and what it charges: the ladder of its rates, from the price "
-            + "of money to what each borrower pays, every rung in the parts it is built from. The six pages behind it "
-            + "take each figure apart.";
+    static final String LEAD_INFO = "Overview compares capital with requirements, flags financial risks and shows interest rates. "
+            + "Select a figure to see its calculation or a page for more detail.";
 
     /** Each page's (i), in BANK_PAGE_NAMES' order: what it holds (the landing's row blurbs until 0.7.33). */
     static final String[] PAGE_INFO = {
@@ -904,7 +901,7 @@ final class BankScreen {
     }
 
     /** The door to the treasury's setting for a failed bank. */
-    Label failsDoor() { return door("When it fails", Palette.ACCENT, () -> ui.financesScreen.open(null, null, FinancesScreen.RESCUE)); }
+    Label failsDoor() { return door("When the bank fails", Palette.ACCENT, () -> ui.financesScreen.open(null, null, FinancesScreen.RESCUE)); }
 
     /** The open page's (i): the bond market's, the central bank's page's, the Overview's lead or the commercial bank's page's. */
     String pageSaid() {
@@ -1036,8 +1033,7 @@ final class BankScreen {
     /** The overview's sentence under the stance, the same swap. */
     String statusNow(Bank bank) {
         return bankNotOpenYet(bank)
-                ? "A Commercial Bank is standing and opens with the first month. Until then every loan in the city is"
-                        + " funded at the central bank's window and priced as a bank would price it."
+                ? "The central bank can fund loans until the branch opens."
                 : bank.status();
     }
 
@@ -1168,20 +1164,16 @@ final class BankScreen {
         if (bank.getBranches() <= 0 && ui.game.getBankBranchesStanding() > 0) {
             // PT1: a founded city's bank stands before its first month opens it; nothing to build.
             act(out, "not open", Icons.BANK, Palette.TEXT_MUTED, NOT_OPEN, this::openOverview, () -> actionCard(Icons.BANK, Palette.TEXT_MUTED, NOT_OPEN,
-                    "A Commercial Bank is standing; its owners' capital arrives when the month opens it.",
-                    "A Commercial Bank is standing. Until the first month runs it has not opened, so every borrower "
-                            + "is lent money from the central bank, priced as a bank would price it. Its owners' capital "
-                            + "arrives and its savers' deposits start funding the city's loans when the month opens it.",
+                    "The bank seeks capital from shareholders when it opens.",
+                    "The bank opens during the monthly update. Until then, loans can use central bank funding at commercial rates. Once open, the bank can also fund loans with deposits.",
                     null));
         } else if (bank.getBranches() <= 0) {
             act(out, "no bank", Icons.BANK, Palette.BAD, NO_BANK, this::openOverview, () -> {
                 HBox build = doorPill("Build a Commercial Bank", Icons.BUILD, Palette.BUILDING,
                         () -> ui.buildScreen.openOnBuilding(BuildAdvice.SHOPS, "Commercial Bank"));
                 return actionCard(Icons.BANK, Palette.BAD, NO_BANK,
-                        "Every borrower is lent money from the central bank, priced as a bank would price it.",
-                        "Every borrower is lent money from the central bank, priced as a bank would price it. Build a "
-                                + "Commercial Bank: one branch is its owners' capital as well as a building, and its savers' "
-                                + "deposits start funding the city's loans.", build);
+                        "The central bank can fund loans at commercial rates.",
+                        "Build a Commercial Bank to open a branch. Shareholders and depositors can help fund loans.", build);
             });
         }
         if (bank.isInsolvent()) act(out, "rescue", Icons.ALERT, Palette.BAD, FAILED, () -> openPage(CAPITAL), this::bankRescue);
@@ -1189,23 +1181,22 @@ final class BankScreen {
         // BI1: the model's verdict (MoneyAudit.tolerance of the book's size), not an absolute $5 that float dust passes on a big city's books.
         if (!bank.equitySplitAddsUp()) {
             act(out, "split", Icons.ALERT, Palette.BAD, SPLIT, () -> openPage(CAPITAL), () -> actionCard(Icons.ALERT, Palette.BAD, SPLIT,
-                    String.format("%s of its equity is neither paid in nor retained.", m(Math.abs(bank.equitySplitResidual()))),
-                    String.format("%s of its equity is neither paid in nor retained. That should be impossible - worth "
-                            + "reporting.", m(Math.abs(bank.equitySplitResidual()))), null));
+                    String.format("Equity discrepancy · %s", m(Math.abs(bank.equitySplitResidual()))),
+                    String.format("Paid-in capital, retained earnings and preferred shares differ from total equity by %s. Please report this discrepancy.",
+                            m(Math.abs(bank.equitySplitResidual()))), null));
         }
         double off = bank.sheetResidual(), offThen = bank.yearAgoResidual();
         if (!bank.sheetAddsUp() || !bank.yearAgoSheetAddsUp()) {
             act(out, "residual", Icons.ALERT, Palette.BAD, RESIDUAL, this::openOverview, () -> actionCard(Icons.ALERT, Palette.BAD, RESIDUAL,
-                    String.format("Not accounted for: %s now, %s a year ago.", mFull(off), mFull(offThen)),
-                    "Something on its books is not on this page, or is on it twice. That should be impossible - worth "
-                            + "reporting.", null));
+                    String.format("Unexplained balance · Now %s · A year ago %s", mFull(off), mFull(offThen)),
+                    "The balance sheet may omit or count an item twice. Please report this discrepancy.", null));
         }
         return out;
     }
 
     /** The action cards' titles: the card's own, and what its one line says on the pages it is not drawn on. */
-    static final String NOT_OPEN = "The bank opens with the first month", NO_BANK = "There is no bank in this city", FAILED = "The bank has failed",
-            ASKS = "The bank asks the city for capital", SPLIT = "Its two parts do not add up to its equity", RESIDUAL = "Its lines do not add up";
+    static final String NOT_OPEN = "The branch opens at the monthly update", NO_BANK = "The city has no commercial bank", FAILED = "The bank has failed",
+            ASKS = "Preferred share offer", SPLIT = "Equity does not match its components", RESIDUAL = "The balance sheet does not balance";
 
     /** Whether the page open draws the action cards whole: the Overview, where a notice and an alert land, and Capital & owners, which measures them. */
     boolean actsWhole() { return bankArea == null || BOOKS.equals(bankPage); }
@@ -1541,16 +1532,16 @@ final class BankScreen {
         boolean lent = onLeverage || bank.getWeightedBook() > 0;
         double ratio = bank.isInsolvent() ? 0 : lent ? bank.bindingRatio() : 0;
         double scale = bank.bindingTop() * BAND_SCALE;
-        return String.format("Capital: %s of %s%s\nthe minimum the city requires: %s\n"
-                        + "its own target: %s\nthe top of its band: %s\n"
-                        + "(risk-based %s against %s; leverage %s against %s - the larger requirement binds)",
-                bank.isInsolvent() ? "none - it has failed" : lent ? share1(ratio) : "nothing lent",
-                onLeverage ? "everything it has lent" : "its risk-weighted book",
-                lent && ratio > scale ? " (past the end of this scale)" : "",
+        return String.format("Capital ratio · %s · %s%s\nMinimum %s · Target %s · Upper threshold %s\n"
+                        + "Risk-based ratio %s · Minimum %s\nLeverage ratio %s · Minimum %s\n"
+                        + "The gauge uses the rule requiring more equity.",
+                bank.isInsolvent() ? "Bank failure" : lent ? share1(ratio) : "Unavailable",
+                onLeverage ? "Total assets" : "Risk-weighted assets",
+                lent && ratio > scale ? " (above scale)" : "",
                 share1(bank.bindingMinimum()), share1(bank.bindingTarget()), share1(bank.bindingTop()),
-                bank.getWeightedBook() > 0 ? share1(bank.capitalRatio()) : "nothing weighed",
+                bank.getWeightedBook() > 0 ? share1(bank.capitalRatio()) : "Unavailable",
                 share1(bank.capitalMinimum()),
-                bank.exposure() > 0 ? share1(bank.leverageRatio()) : "nothing lent",
+                bank.exposure() > 0 ? share1(bank.leverageRatio()) : "Unavailable",
                 share1(bank.leverageMinimum()));
     }
 
@@ -1564,20 +1555,20 @@ final class BankScreen {
         boolean onLeverage = bank.leverageBinds();
         boolean lent = onLeverage || bank.getWeightedBook() > 0;
         String caption = bank.getBranches() <= 0 || !lent ? "CAPITAL"
-                : onLeverage ? "CAPITAL · the leverage ratio binds" : "CAPITAL · risk-weighted";
-        String line = (onLeverage ? "of everything it has lent" : "of its risk-weighted book")
-                + " · its target " + share1(bank.bindingTarget());
-        String key = "minimum " + share1(bank.bindingMinimum()) + " · its target " + share1(bank.bindingTarget())
-                + " · top of its band " + share1(bank.bindingTop());
+                : onLeverage ? "CAPITAL · LEVERAGE RATIO" : "CAPITAL · RISK-BASED RATIO";
+        String line = (onLeverage ? "Equity / total assets" : "Equity / risk-weighted assets")
+                + " · Target " + share1(bank.bindingTarget());
+        String key = "Minimum " + share1(bank.bindingMinimum()) + " · Target " + share1(bank.bindingTarget())
+                + " · Upper threshold " + share1(bank.bindingTop());
         String other = onLeverage
                 ? (bank.getWeightedBook() > 0
-                        ? "the other measure: risk-weighted " + share1(bank.capitalRatio()) + ", its target "
+                        ? "Risk-based ratio " + share1(bank.capitalRatio()) + " · Target "
                           + share1(bank.capitalTarget())
-                        : "the other measure: nothing weighed for risk")
+                        : "No risk-weighted assets")
                 : (bank.exposure() > 0
-                        ? "the other measure: leverage " + share1(bank.leverageRatio()) + ", its target "
+                        ? "Leverage ratio " + share1(bank.leverageRatio()) + " · Target "
                           + share1(bank.leverageTarget())
-                        : "the other measure: nothing lent");
+                        : "Leverage ratio unavailable");
         double value = bank.isInsolvent() || !lent ? Double.NaN : bank.bindingRatio();
         return new Gauge(caption, capitalFigure(bank), stanceTone(bank), line, key, other, value,
                 bank.bindingMinimum(), bank.bindingTarget(), bank.bindingTop());
@@ -1622,7 +1613,7 @@ final class BankScreen {
         HBox top = Kept.row(Palette.GAP_LOOSE, fig, verdict);
         top.setAlignment(Pos.CENTER_LEFT);
         VBox c = doorCard(() -> openPage(CAPITAL), cap, top, line(g.line()), bar, muted(g.key()), muted(g.other()));
-        Kept.tip(c, "Capital & owners: both ratios on their bands", 300);
+        Kept.tip(c, "Open Capital & owners to compare both ratios.", 300);
         return c;
     }
 
@@ -1645,36 +1636,36 @@ final class BankScreen {
         int need = -1;
         for (CityNeeds.Need n : all) if (n.kind() == CityNeeds.Kind.BANK) need = n.level();
         String full = bank.isInsolvent() ? "failed"
-                : bank.getBranches() <= 0 ? (ui.game.getBankBranchesStanding() > 0 ? "not open" : "none")
-                : String.format("%.0f%% lent", bank.strain() * 100);
+                : bank.getBranches() <= 0 ? (ui.game.getBankBranchesStanding() > 0 ? "Not open" : "No bank")
+                : String.format("%.0f%% used", bank.strain() * 100);
         return List.of(
                 new Cell("PROFIT", m(bank.getNetIncome()),
-                        m(bank.overYear(Bank.Line.NET)) + " over " + yearWords(bank),
+                        m(bank.overYear(Bank.Line.NET)) + " · " + yearWords(bank),
                         Danger.profit(bank, bank.getNetIncome()),
-                        "Profit: from what it earned to what it kept", "this month"),
+                        "Open Profit to see income and expenses.", "this month"),
                 new Cell("RETURN ON EQUITY", ratePct(roe),
-                        String.format("over %s; its owners want %s", yearWords(bank), ratePct(Bank.requiredReturn())),
+                        String.format("Annualised · %s · Required return %s", yearWords(bank), ratePct(Bank.requiredReturn())),
                         roeTone(bank, roe),
-                        "Profit: its return, against what its owners want",
-                        "owners want " + ratePct(Bank.requiredReturn())),
-                new Cell("CREDIT LOSSES", ratePct(lost), "set aside a year, of its loans, over " + yearWords(bank),
+                        "Open Profit to compare the return with the required return.",
+                        "Required return " + ratePct(Bank.requiredReturn())),
+                new Cell("PROVISIONS", ratePct(lost), "Annualised share of loans and bonds · " + yearWords(bank),
                         lost > Bank.LOSS_WATCH * Bank.BASE_LOSS_RATE ? Palette.WARN : Palette.TEXT_HEAD,
-                        "Lending: what it has set aside", "of its loans, a year"),
-                new Cell("HOW FULL", full, "of what its capital and its deposits carry",
+                        "Open Lending to see provisions.", "Annualised share of loans and bonds"),
+                new Cell("LENDING CAPACITY", full, "Risk-weighted assets relative to capacity",
                         need >= 2 ? Palette.BAD : need == 1 ? Palette.WARN : Palette.TEXT_HEAD,
-                        "Funding: what it can carry", "of what it can carry"),
-                new Cell("INTEREST MARGIN", ratePct(nim), "net, on what earns it interest, " + yearWords(bank),
-                        nim < 0 ? Palette.BAD : Palette.TEXT_HEAD, "Profit: the margin and the year",
-                        "net, " + (bank.monthsInYear() <= 1 ? "this month" : "last " + bank.monthsInYear() + " months")),
+                        "Open Funding to see capital and funding limits.", "Capacity used"),
+                new Cell("NET INTEREST MARGIN", ratePct(nim), "Annualised share of earning assets · " + yearWords(bank),
+                        nim < 0 ? Palette.BAD : Palette.TEXT_HEAD, "Open Profit to see net interest income.",
+                        "Annualised · " + (bank.monthsInYear() <= 1 ? "this month" : "last " + bank.monthsInYear() + " months")),
                 new Cell("COSTS", Double.isNaN(costs) ? "—" : share1(costs),
-                        Double.isNaN(costs) ? "it earned nothing to set them against"
-                                : "of what it earns, " + yearWords(bank),
+                        Double.isNaN(costs) ? "No positive revenue"
+                                : "Share of revenue · " + yearWords(bank),
                         Double.isNaN(costs) || costs > 1 ? Palette.BAD : Palette.TEXT_HEAD,
-                        "Profit: its staff and branches", Double.isNaN(costs) ? "earned nothing yet" : "of what it earns"),
-                new Cell("LENT OUT", m(bank.getBook()), "loans at face, bonds at cost", Palette.TEXT_HEAD,
-                        "Lending: who owes it", "loans and bonds"),
-                new Cell("DEPOSITS", m(bank.getDeposits()), "banked with it", Palette.TEXT_HEAD,
-                        "Funding: what the city has banked", "banked with it"));
+                        "Open Profit to see costs.", Double.isNaN(costs) ? "No positive revenue" : "Share of revenue"),
+                new Cell("LENT OUT", m(bank.getBook()), "Loan principal + bonds at cost", Palette.TEXT_HEAD,
+                        "Open Lending for the borrowers.", "loans and bonds"),
+                new Cell("DEPOSITS", m(bank.getDeposits()), "Customer deposits", Palette.TEXT_HEAD,
+                        "Open Funding for deposits.", "Customer deposits"));
     }
 
     /** A return on equity's colour (UX12): red below nothing, amber under what its owners want, and green only where Danger.profit() lets a profit be. */
@@ -1739,7 +1730,7 @@ final class BankScreen {
             for (int i = 0; i < eight.size(); i++) if (tone.equals(eight.get(i).tone())) flagged.add(i);
         }
         VBox card = card(cardHead(Icons.ALERT, Palette.WARN, "WHAT TO WATCH", null, null));
-        if (flagged.isEmpty()) card.getChildren().add(Kept.scope("none", () -> muted("None of its figures is past a line.")));
+        if (flagged.isEmpty()) card.getChildren().add(Kept.scope("none", () -> muted("No flagged indicators.")));
         for (int i : flagged) {
             Cell c = eight.get(i);
             card.getChildren().add(Kept.scope("watch:" + c.label(), () -> watchLine(c, go[i])));
@@ -1773,12 +1764,9 @@ final class BankScreen {
     /* ------------------------------ the rate ladder ------------------------------ */
 
     /** THE LADDER's (i): the landing's note (the spec's L10), with what the parts are. */
-    static final String LADDER_INFO = "From the price of money to what each borrower pays. Every step up is a cost "
-            + "the bank carries; the step down is its margin on a deposit. Each bar is drawn in the parts its rate is "
-            + "built from: prime as what its money costs, running the bank, the loans expected to go bad and the "
-            + "capital a loan ties up; a business as prime and its own risk, its record and what the bank's "
-            + "concentration on it costs. An outlined part is what a rate is built on, or a quote nobody pays. Hover a "
-            + "part for its figure; the (i) at the end of a row says why.";
+    static final String LADDER_INFO = "Bars show annual rates and their components. Prime includes funding, operations, "
+            + "expected losses and capital costs. Business loan rates also reflect borrower risk, past losses and concentration. "
+            + "Outlines indicate a reference rate, gap or quote. Hover over a segment for its value or select the information button for details.";
 
     /** The ladder's card: its head, its key, the rungs. */
     VBox ladderCard() {
@@ -1793,20 +1781,20 @@ final class BankScreen {
             for (Tick t : r.ticks()) top = Math.max(top, t.at());
         }
         javafx.scene.layout.FlowPane key = keyRow(
-                swatch(Palette.LADDER[1], "the bank's own", false),
-                swatch(Palette.BUSINESS, "businesses", false),
-                swatch(Palette.PEOPLE, "families", false),
-                swatch(Palette.BUILDING, "landlords", false),
-                swatch(Palette.RAMP_REST, "a quote, or not the bank's price", true));
+                swatch(Palette.LADDER[1], "Bank", false),
+                swatch(Palette.BUSINESS, "Businesses", false),
+                swatch(Palette.PEOPLE, "Households", false),
+                swatch(Palette.BUILDING, "Landlords", false),
+                swatch(Palette.RAMP_REST, "Reference, gap or quote", true));
         if (ui.narrowNow()) {
             // UX12: in the panel the hint is the (i)'s first words, the step pill is in each row's (i), and the bar has what the names and rates leave.
             List<Rung> rows = new ArrayList<>();
             for (Rung r : rungs) rows.add(stepInInfo(r));
-            return card(cardHead(Icons.BANK, Palette.MONEY, "THE LADDER OF ITS RATES", LADDER_INFO, null), key,
+            return card(cardHead(Icons.BANK, Palette.MONEY, "INTEREST RATES", LADDER_INFO, null), key,
                     rateLadder(rows, top * 1.02, LADDER_NAME, LADDER_RATE, 0));
         }
-        HBox head = cardHead(Icons.BANK, Palette.MONEY, "THE LADDER OF ITS RATES", LADDER_INFO,
-                quiet("from the price of money to what each borrower pays"));
+        HBox head = cardHead(Icons.BANK, Palette.MONEY, "INTEREST RATES", LADDER_INFO,
+                quiet("Annual rates and components"));
         return card(head, key, rateLadder(rungs, top * 1.02, 230, 110, 170));
     }
 
@@ -1831,13 +1819,13 @@ final class BankScreen {
 
     /** Why savers get what they get: the share its funding asks for, and whether its margin held them under it. */
     static String saversWhy(Bank.Ladder l) {
-        String why = l.fundingPosition() <= 0 ? "it holds reserves to spare"
-                : l.fundingPosition() >= 1 ? "it borrows from the central bank"
-                : String.format("it has lent %.0f%% of what its branches gathered", l.fundingPosition() * 100);
-        String said = String.format("It aims to pass on %.0f%% of it, because %s, and moves a sixth "
-                + "of the way there a month.", l.saversShare() * 100, why);
+        String why = l.fundingPosition() <= 0 ? "No borrowing pressure."
+                : l.fundingPosition() >= 1 ? "The funding indicator is at its maximum."
+                : String.format("Borrowings equal %.0f%% of usable deposits.", l.fundingPosition() * 100);
+        String said = String.format("Deposit rate target · %.0f%% of the policy rate. %s The rate normally adjusts "
+                + "by one sixth of the gap each month.", l.saversShare() * 100, why);
         if (l.saversHeld()) {
-            said += String.format(" Its margin could not pay the %s it chose, so savers got less.",
+            said += String.format(" The bank reduced the proposed rate of %s to protect its margin.",
                     ratePct(l.saversChose()));
         }
         return said;
@@ -1879,58 +1867,55 @@ final class BankScreen {
 
         out.add(Rung.of(Icons.POLICY, Palette.LADDER[1], "The policy rate",
                         List.of(seg(l.policy(), Palette.LADDER[0], "the policy rate\n" + ratePerYear(l.policy()))),
-                        l.policy(), "set by the central bank")
-                .info("Set by the central bank - and what the bank's reserves earn there. Every rate on this ladder "
-                        + "is built on it. A click goes to it.")
+                        l.policy(), "Central bank")
+                .info("The central bank sets this rate. Open its policy rate control.")
                 .go(() -> openCentral(CentralBankScreen.DIALS, CentralDials.RATE)));
 
         List<Segment> savers = new ArrayList<>();
-        savers.add(seg(Math.max(0, l.savers()), Palette.PEOPLE, "what savers get\n" + ratePerYear(l.savers())));
+        savers.add(seg(Math.max(0, l.savers()), Palette.PEOPLE, "Deposit rate\n" + ratePerYear(l.savers())));
         if (-l.saversOverPolicy() > 0) {
-            savers.add(ghost(-l.saversOverPolicy(), Palette.PEOPLE, "its margin\n" + points(-l.saversOverPolicy())
-                    + " under the policy rate"));
+            savers.add(ghost(-l.saversOverPolicy(), Palette.PEOPLE, "Deposit spread\n" + points(-l.saversOverPolicy())
+                    + " below policy"));
         }
-        out.add(Rung.of(Icons.POPULATION, Palette.PEOPLE, "What savers get", savers, l.savers(),
-                        pts(l.saversOverPolicy()) + " on policy")
-                .info(points(l.saversOverPolicy()) + " on the policy rate: its margin on a deposit. " + saversWhy(l))
+        out.add(Rung.of(Icons.POPULATION, Palette.PEOPLE, "Deposit rate", savers, l.savers(),
+                        pts(l.saversOverPolicy()) + " vs policy")
+                .info("Spread to policy rate · " + points(l.saversOverPolicy()) + ". " + saversWhy(l))
                 .go(() -> openPage("Funding")));
 
         String window = bank.windowShare() > 0
-                ? String.format(", and the central bank's %s penalty on the %.0f%% it borrows there",
+                ? String.format(". Central bank spread %s · Funding share %.0f%%",
                         points(bank.windowSpread()), bank.windowShare() * 100) : "";
         String wholesale = bank.foreignShare() > 0
-                ? String.format(", and foreign term funding priced at %s on its %.0f%% share",
+                ? String.format(". Foreign funding offer %s · Funding share %.0f%%",
                         ratePerYear(bank.wholesaleOffer()), bank.foreignShare() * 100) : "";
-        out.add(Rung.of(Icons.BANK, Palette.LADDER[1], "What a loan's money costs it",
+        out.add(Rung.of(Icons.BANK, Palette.LADDER[1], "Funding cost",
                         List.of(ghost(Math.max(0, l.policy()), Palette.LADDER[1], "the policy rate\n" + ratePerYear(l.policy())),
                                 seg(Math.max(0, l.transferOverPolicy()), Palette.LADDER[1],
-                                        "the funding mix and loan term"
+                                        "Funding mix and term"
                                         + "\n" + points(l.transferOverPolicy()))),
-                        l.transfer(), pts(l.transferOverPolicy()) + " on policy")
-                .info(points(l.transferOverPolicy()) + " on the policy rate: the term premium on a "
-                        + Bank.PRIME_TERM_MONTHS + "-month loan" + window + wholesale + ". The loan's term premium is counted once. The funds-transfer price: what a dollar "
-                        + "lent for a business loan's term costs the bank - not what its deposits cost it, which is the "
-                        + "deposit side's margin.")
+                        l.transfer(), pts(l.transferOverPolicy()) + " vs policy")
+                .info("Spread to policy rate · " + points(l.transferOverPolicy()) + ". The funding cost of a "
+                        + Bank.PRIME_TERM_MONTHS + "-month loan includes one term premium and the weighted cost of funding"
+                        + window + wholesale + ".")
                 .go(() -> open("Lending", PRICING)));
 
-        out.add(Rung.of(Icons.BANK, Palette.LADDER[2], "Prime",
-                        List.of(seg(Math.max(0, l.transfer()), Palette.REVENUE_RAMP[1], "money",
-                                        "what its money costs\n" + ratePerYear(l.transfer())),
-                                seg(Math.max(0, l.running()), Palette.REVENUE_RAMP[2], "running",
-                                        "running the bank\n" + points(l.running())),
-                                seg(Math.max(0, l.loss()), Palette.REVENUE_RAMP[3], "loss",
-                                        "the loans expected to go bad\n" + points(l.loss())),
-                                seg(Math.max(0, l.capital()), Palette.REVENUE_RAMP[4], "capital",
-                                        "the capital a loan ties up\n" + points(l.capital()))),
-                        l.prime(), pts(l.primeOverTransfer()) + " on its money")
+        out.add(Rung.of(Icons.BANK, Palette.LADDER[2], "Prime rate",
+                        List.of(seg(Math.max(0, l.transfer()), Palette.REVENUE_RAMP[1], "Funding",
+                                        "Funding cost\n" + ratePerYear(l.transfer())),
+                                seg(Math.max(0, l.running()), Palette.REVENUE_RAMP[2], "Operations",
+                                        "Operating costs\n" + points(l.running())),
+                                seg(Math.max(0, l.loss()), Palette.REVENUE_RAMP[3], "Loss",
+                                        "Expected losses\n" + points(l.loss())),
+                                seg(Math.max(0, l.capital()), Palette.REVENUE_RAMP[4], "Capital",
+                                        "Capital cost\n" + points(l.capital()))),
+                        l.prime(), pts(l.primeOverTransfer()) + " vs funding")
                 .tag(primeChange(), Palette.TEXT_MUTED)
-                .info(String.format("%s on that: running the bank %s, loans expected to go bad %s, the capital a loan "
-                                + "ties up %s. What a sound business pays for a new loan. Every other borrower pays its "
-                                + "own risk over it.", points(l.primeOverTransfer()), points(l.running()),
+                .info(String.format("Spread to funding cost · %s. Operating costs %s · Expected losses %s · Capital cost %s. "
+                                + "The bank adjusts prime for each business sector.", points(l.primeOverTransfer()), points(l.running()),
                         points(l.loss()), points(l.capital())))
                 .go(() -> open("Lending", PRICING)));
 
-        out.add(Rung.caption("WHAT EACH BORROWER PAYS TO BORROW NOW"));
+        out.add(Rung.caption("BORROWING RATES"));
         out.addAll(borrowerRungs(l, true));
         return out;
     }
@@ -1953,7 +1938,7 @@ final class BankScreen {
         Tick prime = tick(l.prime(), Palette.TEXT_LABEL, null, "prime " + ratePerYear(l.prime()));
         List<String> owing = owing();
         if (owing.isEmpty()) {
-            out.add(Rung.caption("No business owes it anything; each would borrow at prime and its own risk over it."));
+            out.add(Rung.caption("No sector has outstanding debt or a borrowing block."));
         }
         for (String name : Sectors.KEYS) {
             boolean owes = owing.contains(name);
@@ -1968,60 +1953,57 @@ final class BankScreen {
         }
 
         boolean anyFamily = families > 0;
-        out.add(Rung.of(Icons.HOMES, Palette.PEOPLE, "The families",
+        out.add(Rung.of(Icons.HOMES, Palette.PEOPLE, "Credit cards",
                         List.of(anyFamily
-                                ? seg(families, Palette.PEOPLE, "what the families pay, on average\n" + ratePerYear(families))
+                                ? seg(families, Palette.PEOPLE, "Debt-weighted rate\n" + ratePerYear(families))
                                 : ghost(Math.max(0, l.household()), Palette.PEOPLE,
-                                        "where a family's line starts\n" + ratePerYear(l.household())
-                                        + "\nNo family owes it anything.")),
+                                        "Base card rate\n" + ratePerYear(l.household())
+                                        + "\nNo positive average rate.")),
                         anyFamily ? families : l.household(),
-                        anyFamily ? pts(l.overPrime(families)) + " on prime" : "nobody owes")
+                        anyFamily ? pts(l.overPrime(families)) + " vs prime" : "Base rate")
                 .ticks(List.of(prime))
                 .info(anyFamily
-                        ? String.format("%s on prime, on average: their line starts at %s and adds %.2f points for "
-                                + "every month of income a cardholder owes.", points(l.overPrime(families)),
+                        ? String.format("Debt-weighted spread to prime · %s. Base rate %s. Each month of income owed "
+                                + "adds %.2f percentage points before the cap.", points(l.overPrime(families)),
                                 ratePerYear(l.household()), HouseholdBalance.RISK_SLOPE * 100)
-                        : "What a family's credit line starts from - no family owes it anything, so the bar is "
-                          + "outlined: a quote nobody pays.")
+                        : "The outline shows the base rate when there is no positive debt-weighted rate.")
                 .go(() -> open("Lending", FAMILIES)));
 
-        out.add(Rung.of(Icons.TRADE, Palette.RAMP_REST, "The carry trade",
-                        List.of(seg(Math.max(0, l.carry()), Palette.RAMP_REST, "the carry trade\n" + ratePerYear(l.carry()))),
-                        l.carry(), pts(l.overPrime(l.carry())) + " on prime")
+        out.add(Rung.of(Icons.TRADE, Palette.RAMP_REST, "Carry trade",
+                        List.of(seg(Math.max(0, l.carry()), Palette.RAMP_REST, "Carry trade\n" + ratePerYear(l.carry()))),
+                        l.carry(), pts(l.overPrime(l.carry())) + " vs prime")
                 .ticks(List.of(prime))
-                .info(points(l.overPrime(l.carry())) + " on prime: lent short and to borrowers who never default "
-                        + "here, so no term premium and no expected loss. Foreigners borrowing here to hold the money "
-                        + "abroad, while the bank lends cheaper than the world pays.")
+                .info("Spread to prime · " + points(l.overPrime(l.carry())) + ". Foreign investors borrow here to invest abroad. "
+                        + "The short-term rate excludes term and expected loss premiums.")
                 .go(() -> open("Lending", CARRY)));
 
-        out.add(Rung.of(Icons.BUILD, Palette.BUILDING, "An insured mortgage (10 years)",
+        out.add(Rung.of(Icons.BUILD, Palette.BUILDING, "Insured mortgage (10 years)",
                         List.of(ghost(Math.max(0, l.mortgageTransfer()), Palette.BUILDING,
-                                        "its money, for ten years\n" + ratePerYear(l.mortgageTransfer())),
+                                        "10-year funding\n" + ratePerYear(l.mortgageTransfer())),
                                 seg(Math.max(0, l.mortgageRunning()), Palette.BUILDING_LIGHT,
-                                        "running the bank\n" + points(l.mortgageRunning())),
+                                        "Operating costs\n" + points(l.mortgageRunning())),
                                 seg(Math.max(0, l.mortgageCapital()), Palette.BUILDING,
-                                        "the capital its leverage minimum ties up\n" + points(l.mortgageCapital()))),
-                        l.mortgage(), pts(l.overPrime(l.mortgage())) + " on prime")
-                .info(String.format("%s on the policy rate - the %d-year term premium %s%s - running the bank %s and "
-                                + "the capital the %s leverage minimum ties up %s; no expected loss, the city insures it "
-                                + "(%s on prime). What the landlords' new buildings are financed at, fixed for the term "
-                                + "and renewed at the day's rate when it ends.",
+                                        "Capital cost at the leverage target\n" + points(l.mortgageCapital()))),
+                        l.mortgage(), pts(l.overPrime(l.mortgage())) + " vs prime")
+                .info(String.format("Spread to policy rate · %s. Term premium (%d years) %s%s · Operating costs %s. "
+                                + "The minimum leverage ratio is %s. Capital cost at the leverage target · %s. "
+                                + "Spread to prime · %s. City insurance removes the expected loss charge. "
+                                + "The rate on new rental housing is fixed for the term and resets at renewal.",
                         points(l.mortgage() - l.policy()), Mortgage.MORTGAGE_TERM_MONTHS / 12,
                         points(DebtManager.termPremium(Mortgage.MORTGAGE_TERM_MONTHS)),
-                        bank.windowShare() > 0 ? String.format(", the window's penalty on its share %s",
+                        bank.windowShare() > 0 ? String.format(" · Weighted central bank spread %s",
                                 points(bank.windowSpread() * bank.windowShare())) : "",
                         points(l.mortgageRunning()), share1(bank.leverageMinimum()), points(l.mortgageCapital()),
                         points(l.overPrime(l.mortgage()))))
                 .go(() -> open("Lending", LANDLORDS)));
 
         if (!all) return out;
-        out.add(Rung.of(Icons.GOVERNMENT, Palette.MONEY, "The city's own paper",
+        out.add(Rung.of(Icons.GOVERNMENT, Palette.MONEY, "Treasury bill rate",
                         List.of(ghost(Math.max(0, city), Palette.MONEY_LIGHT,
-                                "the city's rate\n" + ratePerYear(city) + "\nthe market's price, not the bank's")),
-                        city, pts(l.overPrime(city)) + " on prime")
+                                "Treasury bill rate\n" + ratePerYear(city) + "\nMarket rate")),
+                        city, pts(l.overPrime(city)) + " vs prime")
                 .ticks(List.of(prime))
-                .info(points(l.overPrime(city)) + " on prime: the city's rate, which the market sets on its credit - "
-                        + "the bank does not price it, so the bar is outlined.")
+                .info("Spread to prime · " + points(l.overPrime(city)) + ". The market sets this rate based on the city's credit.")
                 .go(() -> ui.financesScreen.open("Borrow", "At home", null)));
         return out;
     }
@@ -2038,31 +2020,31 @@ final class BankScreen {
         if (q != null) {
             double under = Math.min(0, q.risk()) + Math.min(0, q.record()) + Math.min(0, q.concentration());
             parts.add(ghost(Math.max(0, q.prime() + under), Palette.BUSINESS, "prime\n" + ratePerYear(q.prime())
-                    + (under < 0 ? "\nless " + points(-under).replace("+", "") + " the book's concentration takes off" : "")));
-            if (q.risk() > 0) parts.add(seg(q.risk(), Palette.BUSINESS, "its own risk\n" + points(q.risk())));
-            if (q.record() > 0) parts.add(seg(q.record(), Palette.BUSINESS_DARK, "its record\n" + points(q.record())));
+                    + (under < 0 ? "\nReduction " + points(-under).replace("+", "") : "")));
+            if (q.risk() > 0) parts.add(seg(q.risk(), Palette.BUSINESS, "Expected loss adjustment\n" + points(q.risk())));
+            if (q.record() > 0) parts.add(seg(q.record(), Palette.BUSINESS_DARK, "Past losses\n" + points(q.record())));
             if (q.concentration() > 0) parts.add(seg(q.concentration(), Palette.BUSINESS_LIGHT,
-                    "the book's concentration\n" + points(q.concentration())));
+                    "Concentration\n" + points(q.concentration())));
             if (under < 0) ticks.add(tick(q.prime(), Palette.TEXT_LABEL, null, "prime " + ratePerYear(q.prime())));
-            sentence = String.format("%s on prime: its own expected loss %s - %s of its firms default a year at %.2fx "
-                            + "its assets over its last quarter%s, and %s for the book's concentration on it",
+            sentence = String.format("Spread to prime %s · Expected loss adjustment %s · Estimated annual default rate %s · "
+                            + "Quarterly debt-to-assets ratio %.2fx%s · Concentration %s",
                     points(q.spread()), points(q.risk()), defaultShare(credit.getQuarterDefaultRate(name)),
                     credit.getQuarterLeverage(name),
-                    q.record() > 0 ? ", its record " + points(q.record()) : "",
+                    q.record() > 0 ? " · Past losses " + points(q.record()) : "",
                     points(q.concentration()));
-            step = pts(q.spread()) + " on prime";
+            step = pts(q.spread()) + " vs prime";
         } else {
             parts.add(seg(Math.max(0, rate), Palette.BUSINESS, name + "\n" + ratePerYear(rate)));
-            sentence = "Not priced yet: its rate is struck at the top of the month.";
+            sentence = "No sector breakdown yet";
             step = null;
         }
         Rung r = Rung.of(sectorIcon(name), Palette.BUSINESS, name, parts, rate, step)
                 .ticks(ticks)
-                .info(sentence + (shut ? String.format(" - shut out for %d more months", credit.getBlockedMonths(name)) : "")
-                        + ". A click opens its Cash & debt page.")
+                .info(sentence + (shut ? String.format(" · Borrowing blocked for %d more months", credit.getBlockedMonths(name)) : "")
+                        + ". Open Cash & debt for this sector.")
                 .go(() -> openSector(name, "Cash & debt"));
-        if (shut) r = r.tone(Palette.BAD).tag("shut " + credit.getBlockedMonths(name) + " mo", Palette.BAD);
-        else if (credit.defaultsAreNews(name)) r = r.tag("defaulting", Palette.BAD);
+        if (shut) r = r.tone(Palette.BAD).tag("Blocked " + credit.getBlockedMonths(name) + " mo", Palette.BAD);
+        else if (credit.defaultsAreNews(name)) r = r.tag("Default alert", Palette.BAD);
         return r;
     }
 
@@ -2072,22 +2054,20 @@ final class BankScreen {
         double coupon = market.averageCoupon(name);
         boolean holds = coupon >= y;
         List<Segment> parts = new ArrayList<>();
-        parts.add(ghost(Math.max(0, Math.min(y, loan)), Palette.BUSINESS_LIGHT, "its loan's rate\n" + ratePerYear(loan)));
-        if (y > loan) parts.add(seg(y - loan, Palette.BUSINESS_LIGHT, "a bond's ten years and its loss over the loan\n"
+        parts.add(ghost(Math.max(0, Math.min(y, loan)), Palette.BUSINESS_LIGHT, "Loan rate\n" + ratePerYear(loan)));
+        if (y > loan) parts.add(seg(y - loan, Palette.BUSINESS_LIGHT, "Bond spread to loan rate\n"
                 + points(y - loan)));
-        return Rung.of(Icons.FINANCES, Palette.BUSINESS, "A bond of " + name, parts, y,
-                        holds ? "holds them" : "leaves them to others")
-                .ticks(List.of(tick(coupon, Palette.TEXT_HEAD, null, "its bonds pay " + ratePerYear(coupon) + " on average")))
-                .info(String.format("%s over its loan's rate: a %d-year loan's money, its concentration charge %s, and the "
-                                + "%.0f%% a bondholder loses on what defaults, where a loan loses %.0f%%; its bonds pay %s "
-                                + "on average, so the bank %s. The yield at which a bond of this business earns the bank "
-                                + "what an equal loan would.",
+        return Rung.of(Icons.FINANCES, Palette.BUSINESS, name + " bonds", parts, y,
+                        holds ? "Coupon meets yield" : "Coupon below yield")
+                .ticks(List.of(tick(coupon, Palette.TEXT_HEAD, null, "Average coupon " + ratePerYear(coupon))))
+                .info(String.format("Required yield relative to the loan rate · %s. Term %d years · Concentration %s. "
+                                + "Loss given default · Bonds %.0f%% · Loans %.0f%%. The average coupon of %s %s the required yield.",
                         points(y - loan), CorporateBond.TERM_MONTHS / 12,
                         points(bank.concentrationCharge(ui.game.getDebtManager().getPolicyRate(),
                                 CorporateBond.TERM_MONTHS, name)),
                         BusinessDebtManager.BOND_LOSS_GIVEN_DEFAULT * 100,
                         BusinessDebtManager.LOAN_LOSS_GIVEN_DEFAULT * 100, ratePct(coupon),
-                        holds ? "would hold them" : "leaves them to others"))
+                        holds ? "meets" : "falls below"))
                 .go(() -> { openLines.add("lending:bonds"); open("Lending", DETAILS); });
     }
 
@@ -2102,34 +2082,45 @@ final class BankScreen {
         HistorySave h = ui.game.getHistorySave();
         int troubled = bank.getBooksWatched();
         return List.of(
-                new PageCard("Profit", Icons.COIN, "its income statement, and what it did with the profit",
+                new PageCard("Profit", Icons.COIN, "Income, expenses and distributions",
                         m(bank.getNetIncome()) + " this month",
-                        m(bank.overYear(Bank.Line.NET)) + " over " + yearWords(bank),
+                        m(bank.overYear(Bank.Line.NET)) + " · " + yearWords(bank),
                         Danger.profit(bank, bank.getNetIncome()), "bankProfit"),
-                new PageCard("Balance sheet", Icons.FINANCES, "what it owns, what it owes and its equity, against a year ago",
-                        m(bank.totalAssets()) + " of assets",
-                        bank.knowsYearAgo() ? m(bank.yearAgo(Bank.Sheet.ASSETS)) + " a year ago" : "a year ago not on file yet",
+                new PageCard("Balance sheet", Icons.FINANCES, "Assets, liabilities and equity",
+                        m(bank.totalAssets()) + " in assets",
+                        bank.knowsYearAgo() ? m(bank.yearAgo(Bank.Sheet.ASSETS)) + " a year ago" : "No annual comparison yet",
                         Palette.TEXT_HEAD, "bankLent"),
-                new PageCard("Lending", Icons.SECTOR, "who owes it, what it has set aside, how the next loan is priced",
+                new PageCard("Lending", Icons.SECTOR, "Borrowers, provisions and loan pricing",
                         m(bank.getBook()) + " lent",
-                        troubled > 0 ? troubled + (troubled == 1 ? " borrower" : " borrowers") + " in trouble"
-                                : "every borrower sound",
+                        troubled > 0 ? "Borrower groups under watch · " + troubled : "No groups under watch",
                         troubled > 0 ? Palette.WARN : Palette.TEXT_HEAD, "bankWriteOffs"),
-                new PageCard("Funding", Icons.BANK, "deposits, the central bank, and its branches",
+                new PageCard("Funding", Icons.BANK, "Deposits, wholesale funding and branches",
                         m(bank.getDeposits()) + " deposited",
-                        bank.wholesaleFunding() > 0 ? m(bank.wholesaleFunding()) + " of wholesale funding (window and abroad)"
-                                : "nothing borrowed from the central bank",
+                        bank.wholesaleFunding() > 0 ? "Central bank and foreign funding " + m(bank.wholesaleFunding())
+                                : "No wholesale funding",
                         bank.wholesaleFunding() > 0 ? Palette.WARN : Palette.TEXT_HEAD, "bankDeposits"),
-                new PageCard(CAPITAL, Icons.STAFF, "its capital against its target, its payout, its shares",
+                new PageCard(CAPITAL, Icons.STAFF, "Capital targets, payouts and shares",
                         bank.isInsolvent() ? "failed"
-                                : bank.leverageBinds() ? share1(bank.leverageRatio()) + " leverage"
-                                : bank.getWeightedBook() > 0 ? share1(bank.capitalRatio()) + " capital" : "nothing lent",
-                        bank.payoutDecision(), stanceTone(bank), "bankEquity"),
-                new PageCard("History", Icons.REPORTS, "its rates, capital, returns and losses over time",
+                                : bank.leverageBinds() ? share1(bank.leverageRatio()) + " leverage ratio"
+                                : bank.getWeightedBook() > 0 ? share1(bank.capitalRatio()) + " risk-based ratio" : "No risk-weighted assets",
+                        payoutPolicy(bank), stanceTone(bank), "bankEquity"),
+                new PageCard("History", Icons.REPORTS, "Rates, capital, returns and losses",
                         formatter.format(h.months()) + (h.months() == 1 ? " month" : " months"),
-                        h.months() < 2 ? "a line needs two points" : "recorded", Palette.TEXT_HEAD, "bankPrime"));
+                        h.months() < 2 ? "Charts need two observations" : "Recorded", Palette.TEXT_HEAD, "bankPrime"));
     }
 
+    /** The dividend rule is not a promise of a payment this month. */
+    private String payoutPolicy(Bank bank) {
+        if (bankNotOpenYet(bank)) return "No payouts before opening";
+        return switch (bank.payoutStance()) {
+            case NO_BANK -> "No commercial bank";
+            case FAILED -> "No payouts after failure";
+            case UNDER_MINIMUM -> bank.isUnderMinimum() ? "Below minimum · No payouts" : "Capital plan · No payouts";
+            case REBUILDING -> "Rebuilding capital · No payouts";
+            case PAYING -> String.format("Payout target · %.0f%% of profit", Bank.PAYOUT_IN_BAND * 100);
+            case RETURNING -> "Excess capital available for distribution";
+        };
+    }
     /** THE PAGES BEHIND IT: the six as doors (UX22, mockup 7), three to a row, each with its icon, its headline, its name and its line; wide, with a year of its line. */
     VBox pagesBehind() {
         GridPane grid = equalColumns(3, TILE_GAP);
@@ -2143,7 +2134,7 @@ final class BankScreen {
             c.setMaxHeight(Double.MAX_VALUE);
             grid.add(c, i % 3, i / 3);
         }
-        return Kept.column(Palette.GAP, sectionHead("THE PAGES BEHIND IT", null), grid);
+        return Kept.column(Palette.GAP, sectionHead("BANK REPORTS", null), grid);
     }
 
     /**
@@ -2437,10 +2428,10 @@ final class BankScreen {
         Equity register = ui.game.getEquity();
         double reMark = bank.getMarkChange();
         List<PanelPieces.Figure> three = List.of(
-                PanelPieces.Figure.of("HOLDS", m(bank.getSecurities()), Palette.TEXT_HEAD, "at the mark").to(mFull(bank.getSecurities()), null),
-                PanelPieces.Figure.of("THIS MONTH", mv(bank.getTradingIncome()), Danger.profit(bank, bank.getTradingIncome()), "its profit")
+                PanelPieces.Figure.of("HOLDINGS", m(bank.getSecurities()), Palette.TEXT_HEAD, "Carrying value").to(mFull(bank.getSecurities()), null),
+                PanelPieces.Figure.of("THIS MONTH", mv(bank.getTradingIncome()), Danger.profit(bank, bank.getTradingIncome()), "Trading income")
                         .to(mv(bank.getTradingIncome()), null),
-                PanelPieces.Figure.of("RE-MARKED", mv(reMark), reMark < 0 ? Palette.WARN : Palette.TEXT_HEAD, "of it").to(mv(reMark), null));
+                PanelPieces.Figure.of("REVALUATION", mv(reMark), reMark < 0 ? Palette.WARN : Palette.TEXT_HEAD, "In trading income").to(mv(reMark), null));
         VBox lines = deskLines(bank);
 
         double largest = 0;
@@ -2454,16 +2445,17 @@ final class BankScreen {
         double bookScale = Math.max(bookShare, Exchange.BOOK_LIMIT) * 1.25;
         double posScale = Math.max(largest, Exchange.POSITION_LIMIT) * 1.25;
         VBox caps = Kept.column(6,
-                line("its book, of the bank's equity: " + String.format("%.0f%% of a %.0f%% cap", bookShare * 100,
+                line((bank.equity() > 0 ? "Portfolio / equity " : "No positive equity · Display value ")
+                        + String.format("%.0f%% · Limit %.0f%%", bookShare * 100,
                         Exchange.BOOK_LIMIT * 100)),
                 segmentBar(List.of(seg(bookShare, bookShare > Exchange.BOOK_LIMIT ? Palette.WARN : Palette.MONEY,
-                                "its book at fair value\n" + share1(bookShare) + " of the bank's equity")), bookScale,
+                                "Portfolio at fair value\n" + share1(bookShare) + " of equity")), bookScale,
                         List.of(tick(Exchange.BOOK_LIMIT, Palette.TEXT_HEAD, "cap", null)), 0, 10),
-                line(largestName == null ? "no holding in any company"
-                        : "its largest, " + largestName + ": " + String.format("%.0f%% of a %.0f%% cap", largest * 100,
+                line(largestName == null ? "No positive company exposure ratio"
+                        : "Largest · " + largestName + " · " + String.format("%.0f%% of equity · Limit %.0f%%", largest * 100,
                         Exchange.POSITION_LIMIT * 100)),
                 segmentBar(List.of(seg(largest, largest > Exchange.POSITION_LIMIT ? Palette.WARN : Palette.MONEY,
-                                "its largest holding\n" + share1(largest) + " of the bank's equity")), posScale,
+                                "Largest position at fair value\n" + share1(largest) + " of equity")), posScale,
                         List.of(tick(Exchange.POSITION_LIMIT, Palette.TEXT_HEAD, "cap", null)), 0, 10));
 
         // Kept (KP5): the chips, a number that changes, in a scope of their own: they shift no label after them.
@@ -2472,21 +2464,21 @@ final class BankScreen {
             for (int c = 0; c < Equity.COMPANIES.length; c++) {
                 double share = register.deskShare(c);
                 if (share <= 0) continue;
-                h2.getChildren().add(chip(String.format("%s %.1f%% at %s", Equity.COMPANIES[c], share * 100,
+                h2.getChildren().add(chip(String.format("%s %.1f%% · Price %s", Equity.COMPANIES[c], share * 100,
                         unitPrice(exchange.mark(c)).replace('-', '−')), Palette.MONEY));
             }
-            if (h2.getChildren().isEmpty()) h2.getChildren().add(muted("It holds nothing."));
+            if (h2.getChildren().isEmpty()) h2.getChildren().add(muted("No shareholdings."));
             return h2;
         });
         held.setPrefWrapLength(docked ? PageDock.WIDTH - 40 : PanelPieces.CARD_WIDE);
-        VBox right = Kept.column(6, line("what it holds"), held);
+        VBox right = Kept.column(6, line("Ownership by company"), held);
 
         List<Node> body = new ArrayList<>();
         body.add(Kept.scope("figures", () -> PanelPieces.figures(three)));
         body.add(caps);
         if (!lines.getChildren().isEmpty()) body.add(lines);
         body.add(right);
-        return PanelPieces.dockCard(Icons.CANDLES, Palette.MONEY, "ITS TRADING DESK", Kept.scope("info", () -> infoButton(deskInfo(bank), true)), docked,
+        return PanelPieces.dockCard(Icons.CANDLES, Palette.MONEY, "TRADING DESK", Kept.scope("info", () -> infoButton(deskInfo(bank), true)), docked,
                 body.toArray(new Node[0]));
     }
 
@@ -2494,23 +2486,23 @@ final class BankScreen {
     private VBox deskLines(Bank bank) {
         Exchange exchange = ui.game.getExchange();
         VBox lines = Kept.column(3);
-        deskLine(lines, "Sold to the households", exchange.deskSoldToHouseholds(), mFull(exchange.deskSoldToHouseholds()), null);
+        deskLine(lines, "Sold to households", exchange.deskSoldToHouseholds(), mFull(exchange.deskSoldToHouseholds()), null);
         deskLine(lines, "Sold abroad", exchange.deskSoldAbroad(), mFull(exchange.deskSoldAbroad()), null);
-        deskLine(lines, "Bought from the households", exchange.deskBoughtFromHouseholds(), mv(-exchange.deskBoughtFromHouseholds()), null);
+        deskLine(lines, "Bought from households", exchange.deskBoughtFromHouseholds(), mv(-exchange.deskBoughtFromHouseholds()), null);
         deskLine(lines, "Bought from abroad", exchange.deskBoughtFromAbroad(), mv(-exchange.deskBoughtFromAbroad()), null);
-        deskLine(lines, "...of which from families leaving the city", exchange.getEmigrantsPaid(), mFull(exchange.getEmigrantsPaid()), null);
+        deskLine(lines, "Emigrant share sales to all buyers", exchange.getEmigrantsPaid(), mFull(exchange.getEmigrantsPaid()), null);
         double dividends = ui.game.getEquity().getDividendDeskThisMonth();
-        deskLine(lines, "Dividends on what it holds", dividends, mFull(dividends), null);
-        deskLine(lines, "Tendered into buybacks", exchange.getBuybackToDesk(), mFull(exchange.getBuybackToDesk()), null);
+        deskLine(lines, "Dividends received", dividends, mFull(dividends), null);
+        deskLine(lines, "Buyback proceeds", exchange.getBuybackToDesk(), mFull(exchange.getBuybackToDesk()), null);
         return lines;
     }
 
     /** Profit's door to the desk (UX22): the desk's month in a line and the way to the Overview, where the desk is docked. */
     VBox deskDoor(Bank bank) {
-        return doorCard(this::openOverview, cardHead(Icons.CANDLES, Palette.MONEY, "ITS TRADING DESK", deskInfo(bank), null),
-                cardLine("This month, of which re-marked " + mv(bank.getMarkChange()), mv(bank.getTradingIncome()), Danger.profit(bank, bank.getTradingIncome())),
-                cardLine("What it holds, at the mark", mFull(bank.getSecurities()), null),
-                words("On the Overview, beside the page ›", Palette.SIZE_LABEL, Palette.ACCENT));
+        return doorCard(this::openOverview, cardHead(Icons.CANDLES, Palette.MONEY, "TRADING DESK", deskInfo(bank), null),
+                cardLine("Trading income · Includes revaluation of " + mv(bank.getMarkChange()), mv(bank.getTradingIncome()), Danger.profit(bank, bank.getTradingIncome())),
+                cardLine("Holdings at carrying value", mFull(bank.getSecurities()), null),
+                words("Open Overview ›", Palette.SIZE_LABEL, Palette.ACCENT));
     }
 
     private static void deskLine(VBox lines, String label, double amount, String figure, String tone) {
@@ -2525,24 +2517,22 @@ final class BankScreen {
         for (int c = 0; c < Equity.COMPANIES.length; c++) {
             double bid = exchange.deskResting(c, OrderBook.Side.BUY), ask = exchange.deskResting(c, OrderBook.Side.SELL);
             if (!(bid > 0) && !(ask > 0)) continue;
-            if (orders.length() > 0) orders.append("; ");
-            orders.append(Equity.COMPANIES[c]).append(':');
-            if (bid > 0) orders.append(String.format(" bids for %,.0f at %s", bid,
+            if (orders.length() > 0) orders.append("\n");
+            orders.append(Equity.COMPANIES[c]).append(" ·");
+            if (bid > 0) orders.append(String.format(" Buy %,.0f at %s", bid,
                     unitPrice(exchange.bestBidOf(c, Exchange.DESK))));
-            if (ask > 0) orders.append(String.format("%s asks %,.0f at %s", bid > 0 ? "," : "", ask,
+            if (ask > 0) orders.append(String.format("%s Sell %,.0f at %s", bid > 0 ? "," : "", ask,
                     unitPrice(exchange.bestAskOf(c, Exchange.DESK))));
         }
-        String said = "It bids for every company a little under what the register says a share is worth, for what "
-                + "its capital carries, and asks a little over it for what it holds - carried at the quote or the "
-                + "register's value, whichever is lower. "
+        String said = "The bank trades company shares. It values each holding at the lower of the quote and estimated fair value. "
+                + "The limits compare holdings at fair value with equity. A zero ratio can also mean equity is zero or negative. "
                 + (orders.length() == 0
-                        ? (exchange.isOpen() ? "Nothing of its own rests on the book." : "It posts nothing: it has no capital to trade with.")
-                        : "Its orders resting on the book: " + orders + ".");
+                        ? (exchange.isOpen() ? "The bank has no open orders." : "The trading desk is closed.")
+                        : "Open orders at the best bid and ask prices\n" + orders);
         double reMark = bank.getMarkChange();
         if (bank.getTradingIncome() < 0 && reMark <= bank.getTradingIncome() / 2) {
-            said += String.format(" %s of the %s lost is the re-mark, not the trading: shares bought above the "
-                    + "register's value are marked down the day they are bought, and a company whose value falls marks "
-                    + "down everything the desk holds in it.", mFull(-reMark), mFull(-bank.getTradingIncome()));
+            said += String.format("\nRevaluation loss %s · Total trading loss %s. Prices or fair values can fall. "
+                    + "Purchases above fair value also result in a loss.", mFull(-reMark), mFull(-bank.getTradingIncome()));
         }
         return said;
     }
@@ -5900,11 +5890,9 @@ final class BankScreen {
        ===================================================================== */
 
     /** The rescue's note (Rescue 2119). */
-    static final String RESCUE_INFO = "Its owners lose everything: the households' shares and the world's pass to the city "
-            + "for nothing, and the city's own preferred and warrants go with the hole. The city pays from the treasury's "
-            + "cash first, and what that lacks the central bank advances at the next settle, past its ceiling if it must. "
-            + "The bank reopens this month, and every share is the city's fund's rescue book. With the treasury's setting "
-            + "on automatic (Finances, When the bank fails) it happens the month the bank fails.";
+    static final String RESCUE_INFO = "Resolution reopens the bank and transfers all shares to the city's fund without compensation. "
+            + "The city's preferred shares and warrants are cancelled. The treasury pays first. The central bank covers any remaining "
+            + "shortfall at settlement, even above the normal limit. Automatic resolution in Finances acts in the month of failure.";
 
     VBox bankRescue() {
         Bank bank = ui.game.getBank();
@@ -5913,13 +5901,13 @@ final class BankScreen {
         // UX12: two by two in the panel, where the card's inside is 494 px.
         int across = ui.narrowNow() ? 2 : 4;
         GridPane four = equalColumns(across, ui.narrowNow() ? PanelPieces.GAP : TILE_GAP);
-        four.add(rescueFigure("THE HOLE AND THE CAPITAL TO REOPEN", mFull(needed), Palette.BAD), 0, 0);
-        four.add(rescueFigure("OF IT, THE CAPITAL TO REOPEN", mFull(bank.resolutionExitEquity()), Palette.TEXT_HEAD), 1 % across, 1 / across);
-        four.add(rescueFigure("THE TREASURY HOLDS", mFull(ui.game.getCash()), Palette.TEXT_HEAD), 2 % across, 2 / across);
-        four.add(rescueFigure("THE CENTRAL BANK WOULD ADVANCE", mFull(ui.game.bankResolutionAdvance()),
+        four.add(rescueFigure("RESOLUTION COST", mFull(needed), Palette.BAD), 0, 0);
+        four.add(rescueFigure("CURRENT REOPENING THRESHOLD", mFull(bank.resolutionExitEquity()), Palette.TEXT_HEAD), 1 % across, 1 / across);
+        four.add(rescueFigure("TREASURY CASH", mFull(ui.game.getCash()), Palette.TEXT_HEAD), 2 % across, 2 / across);
+        four.add(rescueFigure("CASH SHORTFALL", mFull(ui.game.bankResolutionAdvance()),
                 ui.game.bankResolutionAdvance() > 0 ? Palette.WARN : Palette.TEXT_HEAD), 3 % across, 3 / across);
         Button rescue = Kept.of(Button.class, Button::new);
-        rescue.setText("Resolve the bank for its shares – " + money(needed));
+        rescue.setText("Resolve bank and acquire shares – " + money(needed));
         Kept.give(rescue.disableProperty(), !can);
         // Kept (KP5): set on both sides - a button kept from a draw that could resolve the bank is not left in the green.
         rescue.setStyle(can ? "-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;"
@@ -5931,11 +5919,11 @@ final class BankScreen {
             showBankMenu();
         });
         VBox c = actionCard(Icons.ALERT, Palette.BAD, FAILED,
-                "It lost more than it owned, and lends nothing new until the city resolves it.",
-                "It lost more than it owned. Frozen, it lends nothing new and carries its hole until the city resolves "
-                        + "it - here, or the month it fails when the treasury's setting is automatic - or until it earns "
-                        + "its way back out, slowly, on the book it already has.", null);
-        c.getChildren().addAll(four, rescue, noteLine("Its owners lose everything; the city pays, and every share is its fund's.",
+                "New lending stops until the bank recovers or the city resolves it.",
+                "Earnings on existing assets can restore capital. Resolution reopens the bank immediately. "
+                        + "The cost allows for the increase in assets that the new capital can cause. The central bank covers any "
+                        + "remaining shortfall at settlement.", null);
+        c.getChildren().addAll(four, rescue, noteLine("The fund receives all shares. Existing owners receive no compensation.",
                 RESCUE_INFO, 1100));
         return c;
     }
@@ -5969,35 +5957,33 @@ final class BankScreen {
         double shortBy = game.preferredOfferShortBy();
         java.util.function.DoubleFunction<String> written = Money::money;
 
-        String terms = String.format("%s of preferred shares: %.0f%% a year for five years, then %.0f%%, repayable at par "
-                        + "after three years; %s.", money(size), Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100,
+        String terms = String.format("Preferred shares %s · Annual dividend %.0f%% for five years, then %.0f%%. "
+                        + "Redemption is due at par after three years. %s.", money(size), Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100,
                 game.preferredOfferWarrantValue() > 0
-                        ? String.format("with warrants on %s of its shares at %s", money(game.preferredOfferWarrantValue()),
+                        ? String.format("Warrants cover shares worth %s at the strike price · Strike per share %s", money(game.preferredOfferWarrantValue()),
                                 unitPrice(game.preferredOfferStrike()))
-                        : game.preferredOfferNoWarrants());
+                        : "The offer includes " + game.preferredOfferNoWarrants());
         VBox c = actionCard(Icons.BANK, Palette.WARN, ASKS,
-                asks ? "It fell under its minimum capital and asks the city to buy " + terms
-                        : "Its capital is back at its target and it asks for nothing this month. The offer stands until its capital plan ends: "
-                                + bank.adequateCapitalMonths() + " of " + Bank.RESTORATION_MONTHS + " months in a row over its minimum so far.",
-                "A bank that fell under its minimum capital asks the city to buy " + terms + " The terms: its dividend is "
-                        + "cumulative - what the bank cannot pay accrues - and no common dividend is paid while any is owed. "
-                        + "For three years it buys back none of its shares and raises no dividend a share. It counts in the "
-                        + "bank's capital, ahead of its common. At its third anniversary the bank repays it at par with any "
-                        + "dividends still owed - from its capital over its target, and the rest by selling new shares to the "
-                        + "public. Once no preferred is left it buys the warrants back at their value, or they are taken as "
-                        + "shares at ten years if they are worth anything. In a failure the preferred and its warrants go "
-                        + "with the hole.", null);
+                asks ? "The bank requests capital from the city. " + terms
+                        : "The bank requests no capital this month. Consecutive months at or above minimum capital · "
+                                + bank.adequateCapitalMonths() + " of " + Bank.RESTORATION_MONTHS + ".",
+                "The offer follows a breach of minimum capital requirements. " + terms
+                        + " Preferred shares count as capital. Unpaid dividends accumulate and block common dividends. "
+                        + "For three years the bank cannot buy back shares and common dividends per share are capped at the prior year's monthly average. "
+                        + "The capital plan suspends payouts. Redemption uses excess capital and new shares and can be partial. "
+                        + "After redemption the bank can buy back warrants. At ten years, warrants with positive value convert to shares. "
+                        + "Resolution cancels preferred shares and warrants.", null);
         // The offer is drawn in this money: each of its buttons hands the model the older of this and its press (REV-CUR1 delta 6, B).
         int drawn = game.moneyEpoch();
         // Kept (KP5): what the offer shows only sometimes is a scope of its own, so it shifts no node after it.
         if (bank.preferredOfferCapped()) {
-            c.getChildren().add(Kept.scope("capped", () -> noteLine(String.format("That is %.0f%% of its risk-weighted book, the most it may ask.",
+            c.getChildren().add(Kept.scope("capped", () -> noteLine(String.format("Offer limit · %.0f%% of risk-weighted assets",
                             Bank.PREFERRED_MAX_SHARE * 100),
-                    String.format("That is %.0f%% of its risk-weighted book, the most it may ask; the %s it is still short of "
-                            + "its target is left to its own share issues.", Bank.PREFERRED_MAX_SHARE * 100,
+                    String.format("The limit is %.0f%% of risk-weighted assets. The bank can issue shares to cover "
+                            + "the remaining shortfall of %s.", Bank.PREFERRED_MAX_SHARE * 100,
                             money(bank.preferredOfferShortOfTarget())), 1100)));
         }
-        c.getChildren().add(cardLine("The treasury holds", money(game.getCash()),
+        c.getChildren().add(cardLine("Treasury cash", money(game.getCash()),
                 shortBy > 0 ? Palette.BAD : null));
         if (shortBy > 0) {
             Kept.scope("short", () -> {
@@ -6008,18 +5994,19 @@ final class BankScreen {
                 VBox bondCard = coverCash(offerCard(Game.BUILD_BOND_YEARS + "-year bond", null, bond, game.askBaseline(bond),
                         pct2(bond.marketRate()) + " yield  ·  " + pct2(bond.couponRate()) + " coupon",
                         rateColour(bond, market),
-                        String.format("Paid over %d years: the coupon every month, then the whole %s at the end.",
-                                bond.duration(), written.apply(bond.faceValue())),
+                        String.format("Requested term · %d years. Coupons are monthly. Principal due at maturity · %s.",
+                                bond.duration(), written.apply(bond.faceValue()))
+                                + (bond.termMonths() == bond.duration() * 12 ? "" : " Months to maturity · " + bond.termMonths() + "."),
                         "Issue the " + Game.BUILD_BOND_YEARS + "-year bond and accept",
                         () -> {
                             game.fundPreferredOffer(Kept.pressedIn(drawn), true);
                             showBankMenu();
                         }, written), bond);
                 VBox noteCard = coverCash(offerCard(Game.BUILD_NOTE_MONTHS + "-month bill", null, note, game.askBaseline(note),
-                        pct2(note.marketRate()) + " a year, taken as a discount", rateColour(note, market),
+                        pct2(note.marketRate()) + " annual yield · Discount bill", rateColour(note, market),
                         String.format(game.getRollover().getMode() == Rollover.Mode.MANUAL
-                                        ? "Falls due in %d months: the whole %s at once, out of the treasury."
-                                        : "Falls due in %d months: the whole %s at once, refinanced then by the treasury's rollover.",
+                                        ? "Due in %d months. The treasury owes %s in full."
+                                        : "Due in %d months. The treasury owes %s in full. Rollover may cover part or all of it.",
                                 note.duration(), written.apply(note.faceValue())),
                         "Issue the " + Game.BUILD_NOTE_MONTHS + "-month bill and accept",
                         () -> {
@@ -6030,15 +6017,14 @@ final class BankScreen {
                 Region two = ui.narrowNow() ? PanelPieces.cards(true, 1, List.of(bondCard, noteCard)) : row(bondCard, noteCard);
                 if (!ui.narrowNow()) two.setMaxWidth(820);
                 c.getChildren().add(two);
-                c.getChildren().add(noteLine("Borrowing for it has the bank capitalise itself.",
-                        "The city borrows FROM this bank. Paper issued to buy its preferred is paper the bank buys, so the "
-                                + "cash comes back to it as capital and its balance sheet has grown on both sides without "
-                                + "anybody putting anything in.", 1100));
+                c.getChildren().add(noteLine("The bank may finance its own recapitalisation.",
+                        "If the bank buys the city's debt, the city can use the proceeds to buy preferred shares in the same bank. "
+                                + "The bank then holds more assets and reports more capital.", 1100));
             });
         }
         HBox act = Kept.scope("act", () -> {
             Button accept = Kept.of(Button.class, Button::new);
-            accept.setText(asks ? "Accept – buy " + money(size) : "Nothing asked this month");
+            accept.setText(asks ? "Accept – buy " + money(size) : "No capital requested");
             Kept.give(accept.disableProperty(), shortBy > 0 || !asks);
             // Set on both sides (KP5): a button kept from a draw with the treasury short is not left grey of its green.
             accept.setStyle(shortBy > 0 || !asks ? "" : "-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;"
@@ -6053,10 +6039,10 @@ final class BankScreen {
             return row;
         });
         c.getChildren().add(act);
-        c.getChildren().add(noteLine(String.format("Declined, it asks again in %d months.", TreasuryFund.OFFER_AGAIN_MONTHS),
-                String.format("Declined, it asks again in %d months while its capital plan holds. Left unanswered it waits "
-                        + "until the plan ends, %d months in a row at or over its minimum, and a time skip passes without the "
-                        + "city's capital.", TreasuryFund.OFFER_AGAIN_MONTHS, Bank.RESTORATION_MONTHS), 1100));
+        c.getChildren().add(noteLine(String.format("After a refusal the bank must wait at least %d months to ask again.", TreasuryFund.OFFER_AGAIN_MONTHS),
+                String.format("Another request needs a capital shortfall after at least %d months. An unanswered offer can expire "
+                        + "when the plan ends after %d consecutive months at or above minimum capital. Skipping time does not accept the offer.",
+                        TreasuryFund.OFFER_AGAIN_MONTHS, Bank.RESTORATION_MONTHS), 1100));
         return c;
     }
 

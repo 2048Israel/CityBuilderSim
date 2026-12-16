@@ -6076,11 +6076,11 @@ public class Game {
 
     /** ...the words for a bank with these shares in issue, at this price. */
     private String noWarrantsWords(double shares, double price) {
-        if (!(shares > 0)) return "no warrants: the bank has no shares in issue to write them on";
-        if (!(price > 0)) return "no warrants: its shares have no price to strike them at";
+        if (!(shares > 0)) return "no warrants because the bank has no shares outstanding";
+        if (!(price > 0)) return "no warrants because the share price is unavailable";
         if (!(bank.warrantRoom(shares) > 0))
-            return String.format("no warrants: the city's already reach %.0f%% of its shares, the most they may", Bank.WARRANT_MAX_SHARE * 100);
-        return "no warrants: they come with what it asks, and it asks for nothing this month";
+            return String.format("no warrants because existing warrants already cover the %.0f%% share limit", Bank.WARRANT_MAX_SHARE * 100);
+        return "no warrants because the bank asks for nothing this month";
     }
 
     /** What the treasury is short of the offer: what the funding page raises first. */

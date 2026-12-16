@@ -6107,7 +6107,7 @@ public class KeptCheck {
             var content = fx(scroller::getContent);
             var title = fx(() -> on.nodesOnPage().stream()
                     .filter(n -> n instanceof javafx.scene.control.Label label
-                            && label.getText().equals("The bank asks the city for capital"))
+                            && label.getText().equals("Preferred share offer"))
                     .findFirst().orElse(null));
             var card = fx(() -> title == null ? null : title.getParent().getParent());
             check("106 fixture: the waiting card makes the page overflow while its declined copy fits the derived viewport",

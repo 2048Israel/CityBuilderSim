@@ -7562,40 +7562,38 @@ public class Bank {
      * bank at all. payoutStance() is the classification, because the same
      * capital decides what it pays out and what it lends.
      *
-     * ON THE MEASURE THAT BINDS since round 2 of 0.7.11: "of everything it
-     * has lent" and the leverage figures when the leverage requirement is
-     * the larger (leverageBinds()), "of its risk-weighted book" otherwise.
+     * Express equity as a share of total assets when leverage requires
+     * more capital, or of risk-weighted assets otherwise (leverageBinds()).
      */
     public String status() {
         boolean onLeverage = leverageBinds();
-        String measure = onLeverage ? "everything it has lent (the leverage ratio)" : "its risk-weighted book";
+        String measure = onLeverage ? "total assets" : "risk-weighted assets";
         double ratio = onLeverage ? leverageRatio() : getWeightedBook() > 0 ? capitalRatio() : Double.NaN;
         return switch (payoutStance()) {
-            case NO_BANK -> "There is no bank: every loan in the city is funded at the central bank's"
-                    + " window and priced as a bank would price it. A Commercial Bank founds one.";
-            case FAILED -> String.format("Failed: it lost more than it owned, and lends nothing new until"
-                    + " its capital is back to %.1f%% of %s - from a rescue, or"
-                    + " from its own profit.", bindingMinimum() * RESOLUTION_EXIT_BUFFER * 100, measure);
-            case UNDER_MINIMUM -> isUnderMinimum()
-                    ? String.format("Under the minimum, and lending only to keep its borrowers"
-                    + " going: its capital is %.1f%% of %s, where the city requires %.1f%%.",
-                    ratio * 100, measure, bindingMinimum() * 100)
-                    : String.format("On its capital plan: its capital is %.1f%% of %s, back over the %.1f%% the city"
-                    + " requires, and it pays nothing out until it has closed %d months in a row there, %d so far."
-                    + " Its lending goes by its capital now: %s.",
-                    ratio * 100, measure, bindingMinimum() * 100, RESTORATION_MONTHS, adequateCapitalMonths, lendingStance());
-            case REBUILDING -> String.format("Rebuilding its capital, and lending carefully: %.1f%% of"
-                    + " %s against the %.1f%% it aims for, so new lending may grow a borrower's debt"
-                    + " %.2f%% this month; the lines that keep its borrowers going stay open.", ratio * 100, measure,
-                    bindingTarget() * 100, lendingGrowthLimit() * 100);
+            case NO_BANK -> "There is no bank. Build a Commercial Bank to open a branch.";
+            case FAILED -> String.format("Failed banks suspend new lending. Reopening requires equity of at least "
+                    + "%.1f%% of %s and at least one branch's capital.", bindingMinimum() * RESOLUTION_EXIT_BUFFER * 100, measure);
+            case UNDER_MINIMUM -> {
+                if (isUnderMinimum()) yield String.format("Under the minimum of %.1f%%, equity is %.1f%% of %s. "
+                        + "Only working capital and refinancing remain eligible.", bindingMinimum() * 100, ratio * 100, measure);
+                String capital = Double.isNaN(ratio) ? "The bank has no " + measure + "."
+                        : String.format("Equity is %.1f%% of %s.", ratio * 100, measure);
+                double limit = lendingGrowthLimit();
+                String growth = Double.isInfinite(limit) ? "Capital does not restrict loan growth."
+                        : String.format("Monthly debt growth limit per borrower · %.2f%%.", limit * 100);
+                yield String.format("%s Minimum · %.1f%%. Payouts require %d consecutive months at or above the minimum. "
+                        + "Months completed · %d. %s", capital, bindingMinimum() * 100, RESTORATION_MONTHS, adequateCapitalMonths, growth);
+            }
+            case REBUILDING -> String.format("Rebuilding capital limits monthly debt growth to %.2f%% per borrower. "
+                    + "Equity is %.1f%% of %s against a %.1f%% target. Working capital and refinancing remain eligible.",
+                    lendingGrowthLimit() * 100, ratio * 100, measure, bindingTarget() * 100);
             case PAYING, RETURNING -> Double.isNaN(ratio)
-                    ? "Healthy, and lending freely - with nothing lent yet to weigh its capital against."
-                    : String.format("Healthy, and lending freely: its capital is %.1f%% of %s,"
-                    + " over the %.1f%% it aims for%s.", ratio * 100, measure, bindingTarget() * 100,
-                    payoutStance() == Payout.RETURNING
-                            ? String.format(", and it is returning what it holds past %.1f%% to its owners",
-                                    bindingTop() * 100)
-                            : "");
+                    ? "Healthy capital position. The bank has no risk-weighted assets."
+                    : String.format("Healthy capital position. Equity is %.1f%% of %s against a %.1f%% target. "
+                            + "Capital does not restrict loan growth.%s", ratio * 100, measure, bindingTarget() * 100,
+                            payoutStance() == Payout.RETURNING
+                                    ? String.format(" Upper threshold for returning capital · %.1f%%.", bindingTop() * 100)
+                                    : "");
         };
     }
 
