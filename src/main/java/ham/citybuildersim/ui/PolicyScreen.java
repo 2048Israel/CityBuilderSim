@@ -340,7 +340,6 @@ final class PolicyScreen {
             // ...the page itself in a scope of its own, so what its sections make shifts none of the frame's nodes.
             VBox page = Kept.scope("page", () -> {
                 VBox p = widePage();
-                if (TAXES.equals(policyArea) && ui.frame != null) ui.frame.fitWindowWhileShown(p);
                 // UX23, slice 18: Who pays and a promise's page dock beside the panel while it is the panel; any other page docks nothing, and leaves none docked.
                 String beside = dockedPage();
                 if (beside == null && ui.frame != null) ui.frame.dock.hide();
