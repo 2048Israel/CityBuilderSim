@@ -155,16 +155,16 @@ public class LaunchNoteCheck {
             String said = String.join(" ", b.words());
             check(at + ": its heading thanks the player for playing " + GameVersion.NAME, said.contains("Thanks for playing " + GameVersion.NAME));
             check(at + ": 1, the demo is the whole game, free until the paid release in late January 2027",
-                    said.contains("This demo is the whole game, free until the paid release in late January 2027."));
-            check(at + ": 2, after that the free demo stops at 1950", said.contains("After that, the free demo stops at 1950"));
-            check(at + ": 3, the saves carry over to the full game if they buy it", said.contains("your saves carry over to the full game if you buy it."));
+                    said.contains("The full game is free until the paid release in late January 2027."));
+            check(at + ": 2, after that the free demo stops at 1950", said.contains("After that, the free demo ends in 1950."));
+            check(at + ": 3, the saves carry over to the full game if they buy it", said.contains("Your saves transfer if you buy the game."));
             check(at + ": 4, until then a new version may not load old saves, and bugs may show",
-                    said.contains("Until then, a new version may not load your old saves, and you may run into bugs."));
+                    said.contains("Until then, you may encounter bugs. Updates may prevent older saves from loading."));
             check(at + ": no word of the note says March", !said.contains("March"));
             check(at + ": 5, the start screen has a short tutorial, and the menu opens it again in any city (TOUR2)",
-                    said.contains("The start screen has a short tutorial") && said.contains(FirstHour.MENU + " in the menu opens it again in any city"));
-            check(at + ": 6, feedback is greatly appreciated, and Send feedback is where it goes",
-                    said.contains("feedback is greatly appreciated") && said.contains("Send feedback in the menu"));
+                    said.contains("The start screen offers a tutorial.") && said.contains("Replay it in any city from Menu > " + FirstHour.MENU + "."));
+            check(at + ": 6, Send feedback delivers comments to the developer",
+                    said.contains("Use Menu > Send feedback to contact me directly."));
             check(at + ": it is drawn over the title's backdrop", b.overBackdrop());
             List<String> faults = b.faults();
             check(at + ": it fits: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
@@ -177,7 +177,7 @@ public class LaunchNoteCheck {
             check(at + ": the main menu fits with it: nothing past the window, cut short or over other words", faults.isEmpty(), faults.toString());
             b.opening(false);
             check(at + ": with the switch off, the same launch opens on the main menu", b.screen().equals("showMainMenu")
-                    && String.join(" ", b.words()).indexOf("The start screen has a short tutorial") < 0, b.screen());
+                    && String.join(" ", b.words()).indexOf("The start screen offers a tutorial.") < 0, b.screen());
             b.opening(true);
             check(at + ": ...and with it on, on the note again", b.screen().equals(LaunchNoteBench.noteScreen()), b.screen());
             b.close();

@@ -274,6 +274,7 @@ public final class BorrowTicket {
         HBox.setHgrow(gap, Priority.ALWAYS);
         Label l = Kept.label(says);
         l.setMinWidth(0);
+        l.setWrapText(true); // The currency name can take a second line when the map fits the window.
         l.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         row.getChildren().addAll(gap, l);
         row.setAlignment(Pos.CENTER_LEFT);

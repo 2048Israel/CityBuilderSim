@@ -588,8 +588,8 @@ public class MoneyWordsCheck {
             return null;
         });
         check("the tooltip is written whole", thrown[0] == null && tip[0] != null, thrown[0] == null ? null : thrown[0].toString());
-        check("...and names the money as typed: \"a strong 100% Crown makes them cheaper\"",
-                tip[0] != null && tip[0].contains("a strong 100% Crown makes them cheaper"));
+        check("...and names the money as typed: \"A stronger 100% Crown lowers the premium.\"",
+                tip[0] != null && tip[0].contains("A stronger 100% Crown lowers the premium."));
     }
 
     /** HS3: initial census/stocks, then native estates, fills and dividends; no displayed result is assigned. */
@@ -983,13 +983,15 @@ public class MoneyWordsCheck {
         bench.drawKept(page);
         Set<Node> card = new LinkedHashSet<>();
         for (Node n : bench.nodesOnPage()) if (FirstHour.AUTO_CONTROL.equals(n.getId())) under(n, card);
+        String land = " · Land ";
         Labeled row = card.stream().filter(Labeled.class::isInstance).map(Labeled.class::cast)
                 .filter(l -> l.getText() != null && l.getText().contains(" \u00d7 " + order.building() + ", ")
-                        && l.getText().contains(" of land")).findFirst().orElse(null);
+                        && l.getText().contains(land)).findFirst().orElse(null);
         String text = row == null ? "" : row.getText();
+        String landPrice = row == null ? "" : text.substring(text.indexOf(land) + land.length()).split(" \\(", 2)[0];
         String tip = row != null && KeptBench.tooltipOf(row) instanceof Tooltip t ? t.getText() : "";
         check(when + ": Build's order row shows " + price + " for land",
-                text.contains(" + " + price + " of land") && !text.contains(" + " + otherPrice + " of land"), text);
+                price.equals(landPrice) && !otherPrice.equals(landPrice), text);
         String ground = " of ground bought for it first (" + order.landWhere() + ", ";
         check(when + ": that same order's tooltip shows " + price + " for the ground it bought",
                 tip.contains(ground + price + ")") && !tip.contains(ground + otherPrice + ")"), tip);

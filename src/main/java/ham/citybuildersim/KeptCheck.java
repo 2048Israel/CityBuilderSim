@@ -4772,9 +4772,9 @@ public class KeptCheck {
         check("...it shows NEW: the mark in its tile's corner and the violet edge", bench.buildShowsNew(furnace) && fx(bench::buildNewChips) >= 1
                 && fx(bench::buildNewEdges) >= 1);
         String strip = fx(bench::buildNewStrip);
-        String place = "the " + furnace.getName() + " (" + (origin.source() == ResearchView.Source.HERE ? "found here, " : "from abroad, ")
+        String place = furnace.getName() + " (" + (origin.source() == ResearchView.Source.HERE ? "local discovery · " : "foreign discovery · ")
                 + CityCalendar.format(origin.month()) + ")";
-        check("...the strip under the head says what is new (" + place + ")", strip != null && strip.startsWith("New: ") && strip.contains(place));
+        check("...the strip under the head says what is new (" + place + ")", strip != null && strip.startsWith("New · ") && strip.contains(place));
         int[] strips = fx(() -> {
             int[] n = { bench.buildNewStrips(), 0 };
             bench.narrow(false);
@@ -4795,7 +4795,7 @@ public class KeptCheck {
             return null;
         });
         String shown = String.join("\n", fx(bench::signature));
-        String line = String.format(java.util.Locale.ROOT, "\"Found here, %s · %s found it, %.1f years before the world\"", CityCalendar.format(origin.month()),
+        String line = String.format(java.util.Locale.ROOT, "\"Local discovery · %s · %s · %.1f years before international availability\"", CityCalendar.format(origin.month()),
                 origin.entry().field().school(), origin.yearsAhead());
         check("...and the card says where it came from (" + line + ")", shown.contains(line));
         String d1 = fx(() -> againstNew(bench, page));
@@ -4865,10 +4865,10 @@ public class KeptCheck {
             return null;
         });
         String labs = String.join("\n", fx(bench::signature));
-        String about = "A lab is the investors' building for a prize: " + Research.LAB_POSTS + " researchers of one field";
+        String about = "Each lab has " + Research.LAB_POSTS + " research posts in one field.";
         check("a lab's card (" + labCat + ") says what a lab is for, its numbers from the model's constants (" + Research.LAB_POSTS + " posts, "
-                + Research.LAB_IDLE_MONTHS + " months idle)", labs.contains(about) && labs.contains(Research.LAB_IDLE_MONTHS + " months idle."));
-        check("...and in a city founded the 1900 way says no more than that", !labs.contains("founded the default way"));
+                + Research.LAB_IDLE_MONTHS + " months idle)", labs.contains(about) && labs.contains(Research.LAB_IDLE_MONTHS + " idle months."));
+        check("...and in a city founded the 1900 way says no more than that", !labs.contains("The default start has no eligible projects."));
         String d2 = fx(() -> againstNew(bench, page));
         if (d2 != null) System.out.println("  first difference: " + d2);
         check("the lab's page kept equals a page built new", d2 == null);
@@ -4881,7 +4881,7 @@ public class KeptCheck {
         check("...no NEW chip, edge, strip or dot on " + labCat + "'s page", fx(played::buildNewChips) == 0 && fx(played::buildNewEdges) == 0
                 && fx(played::buildNewStrip) == null && fx(played::buildNewDots).isEmpty());
         check("...and a lab's card there says that nothing is ever on the chase in such a city", playedLabs.contains(about)
-                && playedLabs.contains("founded the default way"));
+                && playedLabs.contains("The default start has no eligible projects."));
     }
 
     /** Sections 47 to 54: the Sectors tab kept. */

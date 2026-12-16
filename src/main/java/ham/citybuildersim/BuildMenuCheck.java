@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.ui.BuildTiles;
 import ham.citybuildersim.ui.UserInterface;
 
 import java.util.ArrayList;
@@ -46,7 +47,10 @@ public class BuildMenuCheck {
     }
 
     /** A sentence whose first figure is nothing: "Carries 0 trips a month.", "Generates 0.0 kW of electricity." (BMD1: what the transit lines and the substations said). */
-    private static final Pattern NOTHING = Pattern.compile("^(?:Adds|Carries|Desalinates|Generates|Grows|Handles|Hauls|Holds|Keeps|Looks after|Makes|Sells|Treats|Washes)"
+    private static final Pattern NOTHING = Pattern.compile("^(?:Adds|Carries|Desalinates|Generates|Grows|Handles|Hauls|Holds|Keeps|Looks after|Makes|Sells|Treats|Washes"
+            + "|(?:Monthly (?:production|grocery capacity|capacity(?: at full staffing)?|desalination|processing)|Annual (?:average power|capacity)|Maximum generation"
+            + "|Transmission capacity|Rail capacity|Construction capacity|Petrol capacity|Fresh water treatment|Depot capacity"
+            + "|Forest growth|City crude oil reserve|Housing|Places|Storage|Staffed cells|Burial plots) ·)"
             + "(?: up to)? 0(?:\\.0+)? .*");
 
     /** A count of a thing of itself: "120 cars of cars a month" (BMD1). */
@@ -80,9 +84,9 @@ public class BuildMenuCheck {
         List<String> lines = new UserInterface(game).whatItDoes(t);
         String words = String.join(" ", lines);
         for (String fault : faults(t, lines)) check(false, state + ": " + fault);
-        check(words.contains(Research.LAB_POSTS + " research posts in " + t.getResearches().name().toLowerCase(java.util.Locale.ROOT) + ":"),
+        check(words.contains(Research.LAB_POSTS + " research posts in " + t.getResearches().name().toLowerCase(java.util.Locale.ROOT) + "."),
                 state + ": " + t.getName() + " does not say its posts and its field: " + words);
-        check(words.contains("prize") && words.contains("labs' part to " + t.getSector()),
+        check(words.contains("prize") && words.contains("The lab share goes to " + t.getSector()),
                 state + ": " + t.getName() + " does not say who a prize is paid to: " + words);
         String last = lines.isEmpty() ? "" : lines.get(lines.size() - 1);
         check(last.contains(says), state + ": " + t.getName() + " ends on \"" + last + "\", not \"" + says + "\"");
@@ -99,7 +103,25 @@ public class BuildMenuCheck {
 
         System.out.println("=== WHAT THE CARD SAYS ===\n");
 
-        int described = 0;
+        for (BuildAdvice.Category c : BuildAdvice.categories()) {
+            String name = c.name().equals(BuildAdvice.ROADS) ? "Output or staffing" : c.cityBuilds() ? "Output" : "Staffing";
+            check(BuildTiles.Show.STAFF.label(c).equals(name)
+                    && BuildTiles.noneShown(BuildTiles.Show.STAFF, false, "", c).contains("the " + name + " filter")
+                    && BuildTiles.noneShown(BuildTiles.Show.STAFF, false, "missing", c).contains(name + ", "),
+                    c.name() + " and both empty lists must name " + name);
+        }
+        BuildAdvice.Category infrastructure = BuildAdvice.category(BuildAdvice.ROADS);
+        BuildingsTemplate road = bm.getTemplateByName("Gravel Road"), berth = bm.getTemplateByName("Bulk Berth");
+        check(infrastructure.holds(road) && infrastructure.holds(berth)
+                && BuildCard.kindOf(road) == BuildCard.Kind.CITY && BuildCard.kindOf(berth) == BuildCard.Kind.BERTHS,
+                "Infrastructure mixes a road tested on output and a berth tested on staffing");
+        String tip = BuildTiles.staffTip(infrastructure);
+        check(BuildTiles.Show.STAFF.label(infrastructure).equals("Output or staffing")
+                && tip.contains("Output must reach 99.5% of capacity for streets, highways and transit.")
+                && tip.contains("Staffing estimates include arrivals and must cover at least 99.5% of port jobs.")
+                && tip.contains("Bridges and the Strategic Reserve need no staff."),
+                "Infrastructure's filter must name both output and staffing: " + tip);
+        int described = 0, solar = 0, bridges = 0;
         for (BuildingsTemplate t : bm.getTemplates()) {
 
             List<String> lines = ui.whatItDoes(t);
@@ -111,6 +133,42 @@ public class BuildMenuCheck {
 
             for (String fault : faults(t, lines)) check(false, fault);
             if (!lines.isEmpty()) described++;
+
+            if (t.isSolar()) {
+                solar++;
+                String reference = ham.citybuildersim.ui.Money.power(NewUnit.standing(t).getProduction1());
+                check(lines.stream().anyMatch(line -> line.startsWith("Reference power · " + reference + ".")
+                        && line.contains("latitude, tracking and month"))
+                        && PowerDispatch.solarYear(Double.NaN, false) == PowerDispatch.SOLAR_US_FIXED
+                        && PowerDispatch.solarYear(Double.NaN, true) == 1,
+                        t.getName() + " must identify the reference output before local adjustments: " + lines);
+            }
+            if (t.isBridge()) {
+                bridges++;
+                Currency original = Currency.writing();
+                try {
+                    Currency.use(Currency.typed("Test", "TST", "¤", true));
+                    Formats formats = Formats.INSTANCE;
+                    Currency local = Currency.writing();
+                    String rates = String.format("founding US dollars per m². At depths up to %.0f m, the rate is %s. "
+                            + "At the Confederation Bridge’s %.0f m depth, it is %s.", BridgeWorks.BASE_DEPTH_M,
+                            formats.usdPrice(BridgeWorks.BASE_USD_PER_M2 / 1000, local), BridgeWorks.CONFEDERATION_DEPTH_M,
+                            formats.usdPrice(BridgeWorks.CONFEDERATION_USD_PER_M2 / 1000, local));
+                    check(ui.whatItDoes(t).stream().anyMatch(line -> line.contains(rates) && !line.contains("¤")),
+                            t.getName() + " must keep both construction benchmarks in founding US dollars");
+                } finally {
+                    Currency.use(original);
+                }
+            }
+
+            // A new city has no trade yet. Each railway still adds its full design capacity.
+            if (t.getCategory() == BuildingType.RAIL) {
+                String capacity = "Rail capacity · " + ham.citybuildersim.ui.Money.formatter.format(t.getRailCapacity()) + " t/month";
+                check(t.getRailCapacity() > 0 && lines.stream().anyMatch(line -> line.startsWith(capacity)),
+                        t.getName() + " does not give its positive monthly capacity: " + lines);
+                check(game.getSectors().freight().getTradeTonnes() == 0 && lines.contains("Monthly trade · 0 t. Rail can cover 0 t."),
+                        t.getName() + " does not show both zero trade figures at founding: " + lines);
+            }
 
             // A healthcare building's card has to come from its CARE type, not
             // its category - a cemetery and a hospital are the same category and
@@ -125,6 +183,7 @@ public class BuildMenuCheck {
             }
         }
 
+        check(solar > 0 && bridges > 0, "the catalogue must exercise solar and bridge cards");
         System.out.println("Buildings described: " + described
                 + " of " + bm.getTemplates().size());
 
@@ -139,11 +198,14 @@ public class BuildMenuCheck {
         check(faults(any, ui.whatItDoes(any)).isEmpty(), "the House's own description is at fault");
         check(faults(any, List.of()).size() == 1, "an empty description is no fault");
         for (String broken : new String[] {"Carries 0 trips a month.", "Generates 0.0 kW of electricity.", "Hauls up to 0 tonnes a month.",
+                "Rail capacity · 0 t/month.", "Monthly capacity at full staffing · 0 patients.", "Forest growth · 0 m³/month.",
+                "Monthly production · 0 tonnes of steel.", "Maximum generation · 0.0 kW.", "Monthly capacity · 0 trips.",
                 "Makes 120 cars of cars a month.", "Makes 120 null a month.", "Makes NaN cars a month.", "Makes Infinity cars a month.", "Makes 120 cars"}) {
             System.out.println("  " + broken);
             check(faults(any, List.of(broken)).size() == 1, "\"" + broken + "\" is no fault");
         }
-        check(faults(any, List.of("Carries 0.5 trips a month.", "Holds 120 cars of steel.")).isEmpty(), "a half and a good of another are faults");
+        check(faults(any, List.of("Carries 0.5 trips a month.", "Monthly production · 0.5 tonnes of steel.",
+                "Monthly trade · 0 t. Rail can cover 0 t.", "Holds 120 cars of steel.")).isEmpty(), "a half and a good of another are faults");
 
         /* -----------------------------------------------------------------
            WHAT A LAB SAYS (BMD1)
@@ -165,14 +227,14 @@ public class BuildMenuCheck {
         int paying = 0;
         for (ResearchCatalog.Field f : ResearchCatalog.Field.values()) {
             BuildingsTemplate t = city1900.labTemplate(f);
-            lab(game, game.labTemplate(f), "the default city", "nothing is open to them");
+            lab(game, game.labTemplate(f), "the default city", "The default start has no eligible projects.");
             lab(city1900, t, "no prize", "No prize is set for " + f.name().toLowerCase(java.util.Locale.ROOT));
             city1900.getResearch().setPrize(f, Double.MIN_NORMAL);
             check(city1900.getResearch().labTarget(f, city1900.getMonth(), wages) == null, "fixture: the smallest prize pays for a problem in " + f);
-            lab(city1900, t, "a prize too small", "no open problem is worth it");
+            lab(city1900, t, "a prize too small", "No current project qualifies");
             city1900.getResearch().setPrize(f, 1e9);
             ResearchCatalog.Entry target = city1900.getResearch().labTarget(f, city1900.getMonth(), wages);
-            lab(city1900, t, "a prize that pays", target == null ? "no open problem is worth it" : target.name());
+            lab(city1900, t, "a prize that pays", target == null ? "No current project qualifies" : target.name());
             if (target != null) paying++;
             System.out.println("  " + t.getName() + ": " + new UserInterface(city1900).whatItDoes(t));
         }

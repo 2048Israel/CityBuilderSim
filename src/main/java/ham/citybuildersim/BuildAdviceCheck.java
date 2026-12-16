@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.ui.FirstHourBench;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.file.Path;
@@ -39,7 +40,7 @@ import java.util.Set;
  *      Game.quoteBuild() for it, to the bit; and the building fits the land
  *      the cards before it leave, or none that closes the need does.
  *      3b. THE CASH, NO CAP: every count is what keeps its need ahead
- *      whatever the cash, and a card is on credit exactly when the cash the
+ *      whatever the cash, and the plan needs credit exactly when the cash the
  *      ones before left is short of its quote - by that much; with no cash,
  *      every one, its count unchanged. (Until 0.7.51 the count was cut to
  *      what the cash left afforded.)
@@ -584,7 +585,7 @@ public class BuildAdviceCheck {
      * cash left afforded (BuildAdvice's THE SUGGESTIONS says why it went).
      */
     static void theCash(Path root) {
-        out.println("\n--- 3b. the cash: no cap - every count is what keeps it ahead, and a card is on credit exactly"
+        out.println("\n--- 3b. the cash: no cap - every count is what keeps it ahead, and the plan needs credit exactly"
                 + " when the cash the ones before left is short of its quote ---");
         Game g = shortCity(root, "short-cash", true);
         List<BuildAdvice.Suggestion> rich = BuildAdvice.suggest(g);
@@ -605,7 +606,7 @@ public class BuildAdviceCheck {
             amounts &= Double.doubleToLongBits(s.credit()) == Double.doubleToLongBits(owed);
             left = Math.max(0, left - s.price());
         }
-        assertTrue("...a card is on credit exactly when its quote is more than the cash the ones before left", exactly);
+        assertTrue("...a plan entry needs credit exactly when its quote is more than the cash the ones before left", exactly);
         assertTrue("...and what is on credit is its quote less that cash, to the bit", amounts);
         g.setCashForTest(0);
         List<BuildAdvice.Suggestion> none = BuildAdvice.suggest(g);
@@ -613,7 +614,24 @@ public class BuildAdviceCheck {
         for (BuildAdvice.Suggestion b : none) {
             credit &= b.needsCredit() && Double.doubleToLongBits(b.credit()) == Double.doubleToLongBits(b.price());
         }
-        assertTrue("with no cash, every card is on credit for its whole quote, its count unchanged", credit);
+        assertTrue("with no cash, the plan needs credit for each whole quote, its count unchanged", credit);
+
+        // The plan and an individual click answer different questions. Choose the second first.
+        g.setCashForTest(rich.get(1).price());
+        BuildAdvice.Suggestion second = BuildAdvice.suggest(g).get(1);
+        var now = FirstHourBench.recommendation(g, second);
+        assertTrue("fixture: the second order would need credit after the first", second.needsCredit() && second.credit() > 0);
+        assertTrue("the second order alone spends cash without offering credit: " + now,
+                second.price() == g.getCash() && "GO".equals(now.action()) && now.shortfall() == null);
+
+        g.setCashForTest(-20);
+        BuildAdvice.Suggestion first = BuildAdvice.suggest(g).get(0);
+        var overdrawn = FirstHourBench.recommendation(g, first);
+        double gap = g.buildFundingGap(Map.of(first.template(), first.count()));
+        assertTrue("a negative treasury increases the amount to finance: " + overdrawn,
+                !first.paving() && gap == first.price() + 20 && "CREDIT".equals(overdrawn.action())
+                && ("Cash shortfall · " + Formats.INSTANCE.amount(gap, g.getCurrency()) + ". Review funding options.").equals(overdrawn.shortfall())
+                && overdrawn.words().contains(overdrawn.shortfall()));
     }
 
     /** The same buildings, in the same counts, in the same order. */

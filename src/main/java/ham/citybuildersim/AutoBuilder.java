@@ -2952,7 +2952,7 @@ public final class AutoBuilder {
      * line has at the 1,389 window with the widest figures the money words
      * make (runs/fixP2b-notes.md).
      */
-    private static String paybackWords(MoneyText.Writer w, Payback p) {
+    static String paybackWords(MoneyText.Writer w, Payback p) {
         String leaves = String.format("it would not pay back: the %,.0f residents it would cover over its %d years pay the city ",
                 p.covered(), BuildAdvice.LIFE_YEARS) + w.amount(p.paid()) + " a month each and cost it " + w.amount(p.costs())
                 + " each, which leaves ";
