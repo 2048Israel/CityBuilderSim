@@ -54,7 +54,7 @@ Quit to desktop opens showQuitDialog unchanged. ReplayMode draws the film
 button, its two tooltips and the size beside the red stop square. There is
 no recorder control on the playing surface.
 
-## Pins and pictures
+## Pins and pictures in round 1 (superseded by the review fixes below)
 
 ★ Keep all of A outside SAVE1's files. The header still decides readability.
 SavedPlaces reads extra fields by name on a worker from the matching slot
@@ -96,7 +96,7 @@ the time and stamp checks, the between-month handoff and the shutdown test.
 The first village framing centred on open water. Measuring density within
 the actual crop brought the small settlement into view.
 
-## Checks on 67478b546 with main 5e9310975
+## Round 1 checks on 67478b546 with main 5e9310975
 
 - The first laptop run of FirstHourCheck and LaunchNoteCheck passed. Stale
   found CLAUDE.md's old count of 129 interface files. Corrected to 133.
@@ -168,6 +168,78 @@ the actual crop brought the small settlement into view.
   single-plot fills far outside the picture gave 27.0 and 43.2 µs and
   identical pixels (array hash 1524232264). The second run was warm. The
   bound comes from 25 districts of at most 8 × 8 tiles each.
+
+## REV-GLB1-A after SAVE1, delta 2
+
+Merged e9fe194d1 including SAVE1 (44ba2cf90). Kept its load, conversion,
+backup and save paths. Findings 4, 6, 7 and 8 are above. No change to the
+look of the three views since the pictures sent to desk-chat.
+
+★ 1. Remove the directory watcher and all guesses based on when the clock
+counter resets. Only Game.prepareSave with a real writer job and a picture
+listener can take a view. SaveSlotCheck 7c.7 counted zero captures and zero
+releases on five skipped autosaves. One second beyond the 30 s floor there
+was one write, one capture and one release, all with the same pair token.
+No picture work opens a city's JSON in response to a file event.
+
+★ 2. Use the job's existing savePairToken for the frozen view and the
+picture header. No new saved field. Only capture from the map that supplied
+the job's map bytes. No map or no Earth site means no picture. The writer
+releases the view after a successful write outside the locks. Paint and PNG
+encoding stay on the picture worker. A newer capture replaces the older
+callback even before the writer returns.
+
+★ 3. Stage the image in a unique temporary file beside the save. Under
+SAVE1's slot lock, read through the token, refuse a mismatch or missing
+city and rename atomically. A successful replacement retires the previous
+picture under that lock. A pin opening a picture checks the embedded token
+against the header and checks the current JSON again on a worker.
+FirstHourCheck used Main menu's save, displayed its picture, delayed the
+old picture past a same-month overwrite and then tested deletion. Neither
+late publication landed. The old pin's token failed the fresh check.
+
+★ 5. The open city owns a cancellable queue. Dismiss the queue on leaving,
+window close and quit. Detach the listener, cancel waiting and running
+work and refuse late callbacks. A final save has its own single-use worker
+so leaving can still produce a picture of that save. Shut it down after
+the write and allow at most eight seconds at exit. A separate Windows
+scratch probe delayed two same-month slot 10 callbacks. Only the newest
+produced a picture. A blocked queue shut down on close and rejected the
+late callback. The final autosave worker terminated with its own stamp in
+the PNG wrapper. No queue or shutdown hook watches the directory.
+
+8 also uses SAVE1's header pass for the coordinates, city ID and token.
+A generated city still has no site. No picture requires loading the city.
+
+### Checks on 285739002
+
+- SaveCompatibilityCheck R19 first reported 14 unclassified optional read
+  edges. Marked the two optional picture operations as entries, routed their
+  reads through OptionalReads and kept the writer's required operations in
+  Job.write. No guard change. SaveCompatibilityCheck and SaveSlotCheck then
+  passed together on the box.
+- Final --fast compiled and regenerated the maps. Stale had 0 firm and 265
+  soft findings. The named run used the twelve original pick names above,
+  the four founding and policy checks, GlobeCheck, ReplayCheck, SaveSlotCheck,
+  SaveFileCheck, ReadPathCheck and SaveCompatibilityCheck. Including the two
+  substring matches, 22 of 24 passed on Windows after WRD1-A took the box.
+  This includes FirstHourCheck with TOUR2 and the new picture assertions.
+  The 14 advisory times were 12 in MapCheck and one each in SaveSlotCheck
+  and ReplayCheck.
+- ReplayCheck's existing Follow move took 2,150 ms to reach a 1,500 ms
+  grace period on the loaded laptop. On the box it took 257 ms. P, Back
+  with People still open and Leave to the globe all passed.
+- Windows only, SaveSlotCheck 7d heldOpen failed before the first refused
+  swap. It writes literal old and new as a history. SAVE1's GameFiles.swapIn
+  now calls SavedHistory.checkReplacement before trying the move. It
+  refused malformed JSON at line 1 column 1, so there were zero retries and
+  no .bak. The fixture and this code are unchanged from main. Reported to
+  the orchestrator for separate handling. No change to history protection,
+  the swap test or its assertions. On the box SaveSlotCheck and ReplayCheck
+  passed together in 159 s. Linux skips the Windows-only held-open case.
+- The pick now says ALL 326 because the save hook touches Game.java.
+  No --pick, dry run or ensemble at mends. No changes to month rules,
+  founding, save format or load floor. No decision waits on Jerus.
 
 ## For the manual
 
