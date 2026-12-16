@@ -2814,7 +2814,6 @@ public class Game {
     /** The city map: drawn canonically the first time it is asked for, then kept up month by month. */
     public CityMap getCityMap() {
         boolean restored = restorePendingMap();
-        if (cityMap != null && mapLandDirty) reconcileMap();
         if (cityMap == null) {
             long t0 = System.nanoTime();
             cityMap = drawMap();
