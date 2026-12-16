@@ -1,6 +1,6 @@
-# Ensemble baseline: 0.9.340
+# Ensemble baseline: {next}
 
-The ensemble on the model of **0.9.340**: classes snapshot of commit 93d9f015c (2026-12-15T22:19Z), label CUR1c, 80 of 80 runs.
+The ensemble on the model of **{next}**: classes snapshot of commit 646686c05 (2026-12-15T23:57Z), label CUR1d, 80 of 80 runs.
 Data files named for this snapshot — `-Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin`.
 Run on gatebox, openjdk version "21.0.13" 2026-10-20 LTS.
 Scored against `docs/ensemble/0.9.339.md` for T1, T2 and F1. 
@@ -69,7 +69,7 @@ Scored against `docs/ensemble/0.9.339.md` for T1, T2 and F1.
 criteria passed: 23/25 (vacuous, not counted: 1; retired, not counted: 1); missing runs: none; short runs: none
 batch verdict PASS (hard criteria passed 10/10)
 changed verdicts none
-time per run (median s): AUTO2 326.1, ZERO_SLACK 288.1, ZERO_HOT 38.2, SHOCK 95.9, HIGH 76.9; total 221.4 min
+time per run (median s): AUTO2 323.8, ZERO_SLACK 286.4, ZERO_HOT 38.8, SHOCK 94.8, HIGH 80.5; total 220.7 min
 
 ## summary.json
 
