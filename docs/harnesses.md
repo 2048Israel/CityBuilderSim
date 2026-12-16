@@ -2,7 +2,7 @@
 
 Generated 2026-12-16 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**326 harness files, 42,254 labelled assertions.** AllChecks runs 326 of them.
+**326 harness files, 42,257 labelled assertions.** AllChecks runs 326 of them.
 
 ## Which harnesses read which class
 
@@ -36936,7 +36936,7 @@ _(no printed sections or labelled assertions found)_
   - L2345 package-check-partial-within
   - L2346 package-check-partial-past
 
-## PackagingCheck.java - 105 labelled assertions
+## PackagingCheck.java - 108 labelled assertions
 
 > The built image carries Temurin's runtime with its notices, Microsoft's terms for the C runtime
 > files, the libraries' texts and the complete corresponding source archives, unchanged, and a
@@ -37035,40 +37035,43 @@ _(no printed sections or labelled assertions found)_
   - L430 the signing settings are read from outside the repository, CBS_SIGNING naming another file (SIGN1)
   - L432 nopause neither pauses nor starts the game
   - L434 every other pause is %PAUSE%
-- **L547 JavaFX's DLLs are inside the runtime, or no build (SIGN1)**
-  - L551 a runtime whose release lacks javafx.media fails, naming it
-  - L554 a runtime without bin/javafx/glass.dll fails, naming it
-- **L556 the jmods come from the pinned archive in the cache (SIGN1)**
-  - L562 the pinned archive's jmods are unpacked flat, and nothing else
-  - L564 an entry named to climb out lands inside the folder
-  - L569 a changed jmods archive in the cache is refused
-  - L572 a cache without it fetches it, a refused fetch naming it
-  - L574 without it no jmods are unpacked
-  - L578 a jmods version bumped alone is a pin problem
-- **L580 a signature is read from the file's PE header (SIGN1)**
-  - L581 a PE32+ library carrying an Authenticode signature reads as signed
-  - L582 and a PE32 one
-  - L583 an empty certificate table reads as unsigned
-  - L584 a table holding an X.509 certificate, not Authenticode's PKCS #7, reads as unsigned
-  - L585 a table running past the file's end reads as unsigned
-  - L588 a header with no certificate directory reads as unsigned
-  - L589 a file that is not a PE reads as unsigned
-  - L591 this JVM's java.exe, signed by its vendor, reads as signed
-- **L594 every unsigned exe and dll is named; a stop only once signing is configured (SIGN1)**
-  - L596 the unsigned are the launcher and glass.dll, nothing that is not an exe or dll
-  - L601 without settings the check lists each with its path and the count, and passes
-  - L606 with settings the same image is not fit
-- **L608 the signing step: skipped in one line without settings, signs only the unsigned with them (SIGN1)**
-  - L612 without settings it prints the one line and goes on, signtool never run
-  - L620 with settings one signtool call signs the two unsigned, java.dll left as it is
-  - L621 SHA-256 through the dlib and its metadata, with an RFC 3161 timestamp
-  - L625 then the check passes, signing configured
-  - L629 SIGN_BATCH + 1 unsigned files take two signtool calls, SIGN_BATCH and one
-  - L633 a signtool that fails stops the build
-  - L637 settings without a dlib stop the build, naming it, signtool never run
-  - L641 a Windows path is read as written, and a dlib that is not there stops the build
-  - L645 a timestamp that is not an http address stops the build
-  - L650 a quoted path is read without its quotes
+- **L557 JavaFX's DLLs are inside the runtime, or no build (SIGN1)**
+  - L561 a runtime whose release lacks javafx.media fails, naming it
+  - L564 a runtime without bin/javafx/glass.dll fails, naming it
+- **L566 the jmods come from the pinned archive in the cache (SIGN1)**
+  - L572 the pinned archive's jmods are unpacked flat, and nothing else
+  - L574 an entry named to climb out lands inside the folder
+  - L579 a changed jmods archive in the cache is refused
+  - L582 a cache without it fetches it, a refused fetch naming it
+  - L584 without it no jmods are unpacked
+  - L588 a jmods version bumped alone is a pin problem
+- **L590 a signature is read from the file's PE header (SIGN1)**
+  - L591 a PE32+ library carrying an Authenticode signature reads as signed
+  - L592 and a PE32 one
+  - L593 an empty certificate table reads as unsigned
+  - L594 a table holding an X.509 certificate, not Authenticode's PKCS #7, reads as unsigned
+  - L595 a table running past the file's end reads as unsigned
+  - L598 a header with no certificate directory reads as unsigned
+  - L599 a file that is not a PE reads as unsigned
+  - L601 this JVM's java.exe, signed by its vendor, reads as signed
+- **L604 every unsigned exe and dll is named; a stop only once signing is configured (SIGN1)**
+  - L606 the unsigned are the launcher and glass.dll, nothing that is not an exe or dll
+  - L611 without settings the check lists each with its path and the count, and passes
+  - L616 with settings the same image is not fit
+- **L618 the signing step: skipped in one line without settings, signs only the unsigned with them (SIGN1)**
+  - L622 without settings it prints the one line and goes on, signtool never run
+  - L630 with settings one signtool call signs the two unsigned, java.dll left as it is
+  - L631 SHA-256 through the dlib and its metadata, with an RFC 3161 timestamp
+  - L635 then the check passes, signing configured
+  - L639 SIGN_BATCH + 1 unsigned files take two signtool calls, SIGN_BATCH and one
+  - L643 a signtool that fails stops the build
+  - L647 settings without a dlib stop the build, naming it, signtool never run
+  - L651 a Windows path is read as written, and a dlib that is not there stops the build
+  - L655 a value that is no path at all stops the build in a sentence, not a stack trace
+  - L658 a timestamp that is not an http address stops the build
+  - L663 a quoted path is read without its quotes
+  - L685 a signtool that is not a Windows program stops the build
+  - L692 metadata without \"
 
 ## PanelPagesCheck.java - 481 labelled assertions
 

@@ -1,4 +1,4 @@
-# PackagingCheck.java - 660 lines · 19 methods · 3 constants · harnesses
+# PackagingCheck.java - 703 lines · 19 methods · 5 constants · harnesses
 
 `ham/citybuildersim/PackagingCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -44,7 +44,7 @@
 >      and faulty settings or a failed signtool stop the build; the batch file signs after the
 >      image is checked and before the zip, its settings read from outside the repository.
 
-**Uses:** [Packaging](Packaging.md) (64), [Credits](Credits.md) (16), [TempDirs](TempDirs.md) (12)
+**Uses:** [Packaging](Packaging.md) (71), [Credits](Credits.md) (16), [TempDirs](TempDirs.md) (12)
 
 ## Sections
 
@@ -59,20 +59,22 @@
 | 88 | `PackagingCheck.CREDITS` | `Packaging : : credit` | The jar's credits texts, as Build EXE.bat's java -cp reads them. |
 | 119 | `PackagingCheck.FIXTURE_ZIP` | `List.of("javafx-jmods-21/javafx.base.jmod", "javafx-jmods-21/javafx.graphics....` | The entries of a fixture input's zip: two jmods in the folder the real zip has, a text, and a jmod named to climb out. |
 | 464 | `PackagingCheck.SIGNED` | `pe(true, 2, true), UNSIGNED = pe(true, 0, true)` |  |
+| 467 | `PackagingCheck.FIXED` | `Packaging.signCommand(Map.of("signtool", "s", "timestamp", "t", "dlib", "d", ...` | The arguments of a signtool command before its files, signtool itself first, as Packaging.signCommand makes it. |
+| 490 | `PackagingCheck.METADATA` | `"{\n \"Endpoint\": \"https://eus.codesigning.azure.net\",\n \"CodeSigningAcco...` | A fixture metadata json, its endpoint the public example of Microsoft's page, its account and profile no one's. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
 | 70 | `private static int fails` |  |
-| 509 | `final List<List<String>> calls` |  |
-| 510 | `final int exit` |  |
+| 519 | `final List<List<String>> calls` |  |
+| 520 | `final int exit` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 68 | 593 | **type** `public class PackagingCheck` | The built image carries Temurin's runtime with its notices, Microsoft's terms for the C runtime files, the libraries' texts and the complete corresponding source archives, unchanged, and a build that lacks any of them... |
+| 68 | 636 | **type** `public class PackagingCheck` | The built image carries Temurin's runtime with its notices, Microsoft's terms for the C runtime files, the libraries' texts and the complete corresponding source archives, unchanged, and a build that lacks any of them... |
 | 72 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 78 | 8 | `static boolean names(List<String> problems, String...words)` | True when some problem contains every one of the words. |
 | 91 | 26 | `static Properties fixturePins(Path cache) throws IOException` | Pins of two small fixture archives, the rest as the real pins have them. |
@@ -83,20 +85,20 @@
 | 175 | 3 | `static List<String> verify(Fixture f) throws IOException` |  |
 | 179 | 263 | `public static void main(String[] args) throws Exception` |  |
 
-### SIGN1 (Jerus, 2026-12-16): JavaFX inside the runtime, every exe and dll signed, the unsigned named (lines 443-660)
+### SIGN1 (Jerus, 2026-12-16): JavaFX inside the runtime, every exe and dll signed, the unsigned named (lines 443-703)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 450 | 13 | `static byte[] pe(boolean plus, int certType, boolean tableInside)` | A minimal Windows executable: the DOS header pointing at a PE header, a PE32+ or PE32 optional header with 16 data directories, and, unless certType is 0, a certificate table holding one WIN_CERTIFICATE of that type, ... |
-| 466 | 5 | `static boolean signedBytes(byte[] bytes) throws IOException` |  |
-| 473 | 12 | `static Path signImage(int extraUnsigned) throws IOException` | An image of three exe and dll files, the launcher and JavaFX's glass unsigned, java.dll signed, and two files that are neither. |
-| 487 | 19 | `static Path settings(String...override) throws IOException` | A complete settings file beside its three named files, with the lines given in place of or beside the defaults. |
-| 508 | 15 | **type** `static final class FakeSigntool implements Function<List<String>, Integer>` | A fake signtool: records each command, and signs the files it names unless told to fail. |
-| 511 | 1 | `FakeSigntool(int exit)` _(in PackagingCheck.FakeSigntool)_ |  |
-| 512 | 10 | `public Integer apply(List<String> command)` _(in PackagingCheck.FakeSigntool)_ |  |
-| 524 | 5 | `static String printed(java.util.function.Consumer<java.io.PrintStream> run)` |  |
-| 530 | 7 | `static int signed(Path settings, Path image, FakeSigntool tool, StringBuilder out)` |  |
-| 538 | 7 | `static int unsigned(Path settings, Path image, StringBuilder out)` |  |
-| 546 | 106 | `static void sign1(Fixture f) throws IOException` |  |
-| 653 | 7 | `static void deleteTree(Path root) throws IOException` |  |
+| 469 | 5 | `static boolean signedBytes(byte[] bytes) throws IOException` |  |
+| 476 | 12 | `static Path signImage(int extraUnsigned) throws IOException` | An image of three exe and dll files, the launcher and JavaFX's glass unsigned, java.dll signed, and two files that are neither. |
+| 497 | 19 | `static Path settings(String...override) throws IOException` | A complete settings file beside its three named files (signtool and the dlib x64 PE files, the metadata METADATA), with the lines given in place of or beside the defaults; a bare key drops its line. |
+| 518 | 15 | **type** `static final class FakeSigntool implements Function<List<String>, Integer>` | A fake signtool: records each command, and signs the files it names unless told to fail. |
+| 521 | 1 | `FakeSigntool(int exit)` _(in PackagingCheck.FakeSigntool)_ |  |
+| 522 | 10 | `public Integer apply(List<String> command)` _(in PackagingCheck.FakeSigntool)_ |  |
+| 534 | 5 | `static String printed(java.util.function.Consumer<java.io.PrintStream> run)` |  |
+| 540 | 7 | `static int signed(Path settings, Path image, FakeSigntool tool, StringBuilder out)` |  |
+| 548 | 7 | `static int unsigned(Path settings, Path image, StringBuilder out)` |  |
+| 556 | 139 | `static void sign1(Fixture f) throws IOException` |  |
+| 696 | 7 | `static void deleteTree(Path root) throws IOException` |  |
 

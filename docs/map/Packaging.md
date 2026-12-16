@@ -1,4 +1,4 @@
-# Packaging.java - 676 lines · 32 methods · 12 constants · tools
+# Packaging.java - 717 lines · 34 methods · 13 constants · tools
 
 `ham/citybuildersim/tools/Packaging.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -38,7 +38,7 @@
 | 237 | · the archives |
 | 325 | · the check of the built image |
 | 448 | SIGN1 (Jerus, 2026-12-16): JavaFX inside the image, and every exe and dll signed |
-| 626 | · the probes |
+| 667 | · the probes |
 
 ## Constants
 
@@ -56,12 +56,13 @@
 | 99 | `Packaging.README` | `"README.txt"` | The README written beside the archives. |
 | 105 | `Packaging.REAL` | `new Probes(Packaging : : runtimeStrings, Packaging : : fxVersion)` | The real probes: the runtime's java.base version constants, and the jar's OpenJFX build. |
 | 170 | `Packaging.DATA_NOTICES` | `Map.of("data/earth-2-ATTRIBUTION.txt", Credits.EARTH, "data/world-ATTRIBUTION...` | The attribution files beside the data, each with the jar's copy it must equal (Build EXE.bat copies them). |
+| 571 | `Packaging.METADATA_FIELDS` | `List.of("Endpoint", "CodeSigningAccountName", "CertificateProfileName")` | The fields Artifact Signing's metadata json must give; CorrelationId and ExcludeCredentials are its own business. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 67 | 610 | **type** `public final class Packaging` | Build EXE.bat's source archives and its check of the built image (CR1-J): the packaging JDK checked against the pins, the complete corresponding sources fetched once into a cache outside git and staged beside the exe,... |
+| 67 | 651 | **type** `public final class Packaging` | Build EXE.bat's source archives and its check of the built image (CR1-J): the packaging JDK checked against the pins, the complete corresponding sources fetched once into a cache outside git and staged beside the exe,... |
 | 69 | 1 | `private Packaging()` |  |
 | 102 | 1 | **type** `public record Probes(Function<Path, Set<String>> runtimeStrings, Function<Path, String> fxVersion)` | How a check reads what is inside the built binaries; PackagingCheck's fixtures replace it. |
 | 107 | 23 | `public static void main(String[] args) throws Exception` |  |
@@ -98,7 +99,7 @@
 | 422 | 3 | `public static List<String> microsoftLibraries(Path image) throws IOException` | Microsoft's libraries the image carries: in the runtime's bin, and inside the game's jar. |
 | 427 | 20 | `public static List<String> microsoftLibraries(Path image, List<String> problems) throws IOException` | The same, a jar that cannot be opened named in {@code problems}: its libraries cannot be seen, so the image is not fit. |
 
-### SIGN1 (Jerus, 2026-12-16): JavaFX inside the image, and every exe and dll signed (lines 448-625)
+### SIGN1 (Jerus, 2026-12-16): JavaFX inside the image, and every exe and dll signed (lines 448-666)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -107,17 +108,19 @@
 | 508 | 6 | `private static ByteBuffer read(FileChannel ch, long at, int n, long size) throws IOException` |  |
 | 516 | 8 | `public static List<String> unsignedFiles(Path image) throws IOException` | Every exe and dll under the image with no signature, as paths under it with '/', in order. |
 | 525 | 4 | `private static boolean executable(Path p)` |  |
-| 537 | 19 | `public static Map<String, String> signing(Path settings, List<String> problems) throws IOException` | The signing settings: one "key=value" line each for SIGNING_KEYS, read as written, so a Windows path needs no escaping; "#" opens a comment line. |
-| 558 | 6 | `public static List<String> signCommand(Map<String, String> s, List<String> files)` | The signtool command that signs these files through Artifact Signing, SHA-256 with an RFC 3161 timestamp. |
-| 570 | 25 | `public static int sign(Path settings, Path image, Function<List<String>, Integer> signtool, PrintStream out) throws IOException` | Signs every unsigned exe and dll in the image, SIGN_BATCH to a signtool call; a file that carries a signature (Temurin's, Microsoft's) keeps it, untouched. |
-| 597 | 11 | `static int run(List<String> command)` | Runs a command with its output on the console, and returns its exit code. |
-| 614 | 11 | `public static int unsigned(Path settings, Path image, PrintStream out) throws IOException` | The check after the signing step: names every exe and dll in the image without a signature, and their count; 1, the image not fit, only when the settings file exists (signing is configured) and a file is left unsigned. |
+| 540 | 29 | `public static Map<String, String> signing(Path settings, List<String> problems) throws IOException` | The signing settings: one "key=value" line each for SIGNING_KEYS, read as written, so a Windows path needs no escaping; "#" opens a comment line. |
+| 574 | 10 | `public static int[] peHeader(Path file) throws IOException` | A PE file's COFF machine and characteristics, or null when the file is not one. |
+| 586 | 7 | `private static boolean isFile(String path)` | True when the text names a file that is there; a text that is no path at all (a control character) is not. |
+| 599 | 6 | `public static List<String> signCommand(Map<String, String> s, List<String> files)` | The signtool command that signs these files through Artifact Signing, SHA-256 with an RFC 3161 timestamp: the switches of Microsoft's page, learn.microsoft.com/azure/artifact-signing/how-to-signing-integrations (read ... |
+| 611 | 25 | `public static int sign(Path settings, Path image, Function<List<String>, Integer> signtool, PrintStream out) throws IOException` | Signs every unsigned exe and dll in the image, SIGN_BATCH to a signtool call; a file that carries a signature (Temurin's, Microsoft's) keeps it, untouched. |
+| 638 | 11 | `static int run(List<String> command)` | Runs a command with its output on the console, and returns its exit code. |
+| 655 | 11 | `public static int unsigned(Path settings, Path image, PrintStream out) throws IOException` | The check after the signing step: names every exe and dll in the image without a signature, and their count; 1, the image not fit, only when the settings file exists (signing is configured) and a file is left unsigned. |
 
-### the probes (lines 626-676)
+### the probes (lines 667-717)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 634 | 8 | `public static Set<String> runtimeStrings(Path runtime)` | The string constants of java.lang.VersionProps in a runtime image's java.base, read through that image's own jrt file system: its vendor ("Eclipse Adoptium") and vendor version ("Temurin-21.0.13+9") among them. |
-| 644 | 21 | `public static Set<String> constants(byte[] classFile) throws IOException` | A class file's UTF-8 constants. |
-| 667 | 9 | `public static String fxVersion(Path jar)` | OpenJFX's build in a jar, as its own VersionInfo says ("21+31"); null when the jar has none. |
+| 675 | 8 | `public static Set<String> runtimeStrings(Path runtime)` | The string constants of java.lang.VersionProps in a runtime image's java.base, read through that image's own jrt file system: its vendor ("Eclipse Adoptium") and vendor version ("Temurin-21.0.13+9") among them. |
+| 685 | 21 | `public static Set<String> constants(byte[] classFile) throws IOException` | A class file's UTF-8 constants. |
+| 708 | 9 | `public static String fxVersion(Path jar)` | OpenJFX's build in a jar, as its own VersionInfo says ("21+31"); null when the jar has none. |
 

@@ -452,7 +452,7 @@ public class PackagingCheck {
         int certAt = opt + optional + 16, certLength = 24;
         ByteBuffer b = ByteBuffer.allocate(certAt + certLength).order(ByteOrder.LITTLE_ENDIAN);
         b.put(0, (byte) 'M').put(1, (byte) 'Z').putInt(0x3C, peAt);
-        b.putInt(peAt, 0x00004550).putShort(peAt + 4, (short) (plus ? 0x8664 : 0x14C)).putShort(peAt + 20, (short) optional);
+        b.putInt(peAt, 0x00004550).putShort(peAt + 4, (short) (plus ? 0x8664 : 0x14C)).putShort(peAt + 20, (short) optional).putShort(peAt + 22, (short) 0x2022);
         b.putShort(opt, (short) (plus ? 0x20B : 0x10B)).putInt(opt + dirs - 4, 16);
         if (certType != 0) {
             b.putInt(opt + dirs + 32, tableInside ? certAt : certAt + 4096).putInt(opt + dirs + 36, certLength);
@@ -462,6 +462,9 @@ public class PackagingCheck {
     }
 
     static final byte[] SIGNED = pe(true, 2, true), UNSIGNED = pe(true, 0, true);
+
+    /** The arguments of a signtool command before its files, signtool itself first, as Packaging.signCommand makes it. */
+    static final int FIXED = Packaging.signCommand(Map.of("signtool", "s", "timestamp", "t", "dlib", "d", "metadata", "m"), List.of()).size();
 
     static boolean signedBytes(byte[] bytes) throws IOException {
         Path file = TempDirs.create("packaging-pe").resolve("x.dll");
@@ -483,13 +486,20 @@ public class PackagingCheck {
         return image;
     }
 
-    /** A complete settings file beside its three named files, with the lines given in place of or beside the defaults. */
+    /** A fixture metadata json, its endpoint the public example of Microsoft's page, its account and profile no one's. */
+    static final String METADATA = "{\n  \"Endpoint\": \"https://eus.codesigning.azure.net\",\n  \"CodeSigningAccountName\": \"fixture-account\",\n"
+            + "  \"CertificateProfileName\": \"fixture-profile\"\n}\n";
+
+    /**
+     * A complete settings file beside its three named files (signtool and the dlib x64 PE files, the
+     * metadata METADATA), with the lines given in place of or beside the defaults; a bare key drops its line.
+     */
     static Path settings(String... override) throws IOException {
         Path dir = TempDirs.create("packaging-signing");
         Map<String, String> lines = new java.util.LinkedHashMap<>();
         for (String file : List.of("signtool:signtool.exe", "dlib:Azure.CodeSigning.Dlib.dll", "metadata:metadata.json")) {
             String[] kv = file.split(":");
-            Files.writeString(dir.resolve(kv[1]), "a fixture\n");
+            Files.write(dir.resolve(kv[1]), kv[0].equals("metadata") ? METADATA.getBytes(StandardCharsets.UTF_8) : UNSIGNED);
             lines.put(kv[0], dir.resolve(kv[1]).toString());
         }
         lines.put("timestamp", "http://timestamp.acs.microsoft.com");
@@ -513,7 +523,7 @@ public class PackagingCheck {
             calls.add(command);
             if (exit != 0) return exit;
             try {
-                for (String file : command.subList(13, command.size())) Files.write(Path.of(file), SIGNED);
+                for (String file : command.subList(FIXED, command.size())) Files.write(Path.of(file), SIGNED);
             } catch (IOException e) {
                 throw new java.io.UncheckedIOException(e);
             }
@@ -618,7 +628,7 @@ public class PackagingCheck {
         List<String> want = Packaging.signCommand(read, List.of(image.resolve("CityBuilderSim.exe").toString(),
                 image.resolve("runtime").resolve("bin").resolve("javafx").resolve("glass.dll").toString()));
         check("with settings one signtool call signs the two unsigned, java.dll left as it is", exit == 0 && tool.calls.equals(List.of(want)), tool.calls.toString());
-        check("SHA-256 through the dlib and its metadata, with an RFC 3161 timestamp", want.subList(1, 13).equals(List.of("sign", "/v", "/fd", "SHA256",
+        check("SHA-256 through the dlib and its metadata, with an RFC 3161 timestamp", want.subList(1, FIXED).equals(List.of("sign", "/v", "/debug", "/fd", "SHA256",
                 "/tr", "http://timestamp.acs.microsoft.com", "/td", "SHA256", "/dlib", read.get("dlib"), "/dmdf", read.get("metadata"))), want.toString());
         out.setLength(0);
         exit = unsigned(s, image, out);
@@ -627,7 +637,7 @@ public class PackagingCheck {
         FakeSigntool batches = new FakeSigntool(0);
         exit = signed(s, many, batches, new StringBuilder());
         check("SIGN_BATCH + 1 unsigned files take two signtool calls, SIGN_BATCH and one", exit == 0 && batches.calls.size() == 2
-                && batches.calls.get(0).size() == 13 + Packaging.SIGN_BATCH && batches.calls.get(1).size() == 14, null);
+                && batches.calls.get(0).size() == FIXED + Packaging.SIGN_BATCH && batches.calls.get(1).size() == FIXED + 1, null);
         out.setLength(0);
         exit = signed(s, signImage(0), new FakeSigntool(1), out);
         check("a signtool that fails stops the build", exit == 1 && out.toString().contains("signtool failed (exit 1)"), out.toString());
@@ -641,6 +651,9 @@ public class PackagingCheck {
         check("a Windows path is read as written, and a dlib that is not there stops the build",
                 exit == 1 && out.toString().contains("C:\\Tools\\no-such\\Azure.CodeSigning.Dlib.dll, is not there"), out.toString());
         out.setLength(0);
+        exit = signed(settings("metadata=C:\\Tools\\bad\u0000name.json"), signImage(0), unused, out);
+        check("a value that is no path at all stops the build in a sentence, not a stack trace", exit == 1 && out.toString().contains("bad\u0000name.json, is not there"), out.toString());
+        out.setLength(0);
         exit = signed(settings("timestamp=timestamp.acs.microsoft.com"), signImage(0), unused, out);
         check("a timestamp that is not an http address stops the build", exit == 1 && out.toString().contains("not an http address"), out.toString());
         Path quoted = settings();
@@ -648,6 +661,36 @@ public class PackagingCheck {
         Files.writeString(quoted, Files.readString(quoted).replace("metadata=" + q, "metadata=\"" + q + "\""));
         List<String> problems = new ArrayList<>();
         check("a quoted path is read without its quotes", q.equals(Packaging.signing(quoted, problems).get("metadata")) && problems.isEmpty(), problems.toString());
+        // A dlib signtool cannot load sends it to the Windows certificate store, where one code-signing
+        // certificate would sign the game: each such dlib stops the build before signtool runs.
+        Map<String, byte[]> badDlibs = new java.util.LinkedHashMap<>();
+        badDlibs.put("a text file", "not a dll\n".getBytes(StandardCharsets.UTF_8));
+        badDlibs.put("a 32-bit DLL beside the x64 signtool", pe(false, 0, true));
+        byte[] program = pe(true, 0, true);
+        ByteBuffer.wrap(program).order(ByteOrder.LITTLE_ENDIAN).putShort(0x80 + 22, (short) 0x0022);
+        badDlibs.put("a program, not a DLL", program);
+        for (Map.Entry<String, byte[]> bad : badDlibs.entrySet()) {
+            Path s2 = settings();
+            Files.write(Path.of(Packaging.signing(s2, new ArrayList<>()).get("dlib")), bad.getValue());
+            FakeSigntool never = new FakeSigntool(0);
+            out.setLength(0);
+            exit = signed(s2, signImage(0), never, out);
+            check(bad.getKey() + " for the dlib stops the build, signtool never run", exit == 1 && never.calls.isEmpty()
+                    && out.toString().contains("is not a DLL for signtool's machine"), out.toString());
+        }
+        Path s3 = settings();
+        Files.writeString(Path.of(Packaging.signing(s3, new ArrayList<>()).get("signtool")), "not a program\n");
+        problems = new ArrayList<>();
+        Packaging.signing(s3, problems);
+        check("a signtool that is not a Windows program stops the build", names(problems, "signtool", "is not a Windows program"), problems.toString());
+        for (String field : Packaging.METADATA_FIELDS) {
+            Path s4 = settings();
+            Path json = Path.of(Packaging.signing(s4, new ArrayList<>()).get("metadata"));
+            Files.writeString(json, METADATA.replace("\"" + field + "\"", "\"Other\""));
+            problems = new ArrayList<>();
+            Packaging.signing(s4, problems);
+            check("metadata without \"" + field + "\" stops the build, naming it", names(problems, "gives no \"" + field + "\""), problems.toString());
+        }
     }
 
     static void deleteTree(Path root) throws IOException {

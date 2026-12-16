@@ -532,7 +532,10 @@ public final class Packaging {
      * path needs no escaping; "#" opens a comment line. Null when the file is not there, which is a
      * build before Jerus's Artifact Signing account exists. A file that is there but lacks a key, names
      * a file that is not there or a timestamp that is not an http address adds a problem: once the file
-     * exists, signing is configured, and a build that cannot sign stops.
+     * exists, signing is configured, and a build that cannot sign stops. So does a dlib that is not a
+     * DLL for signtool's own machine, or metadata without its three fields: signtool, its dlib not
+     * loaded, falls back to the Windows certificate store, and with one code-signing certificate there
+     * would sign the game with it (SIGN1, a real signtool and a text file for a dlib: it went to the store).
      */
     public static Map<String, String> signing(Path settings, List<String> problems) throws IOException {
         if (!Files.isRegularFile(settings)) return null;
@@ -548,15 +551,53 @@ public final class Packaging {
         for (String key : SIGNING_KEYS) {
             String v = out.get(key);
             if (v == null || v.isBlank()) problems.add(settings + " gives no " + key + ".");
-            else if (!key.equals("timestamp") && !Files.isRegularFile(Path.of(v))) problems.add(settings + "'s " + key + ", " + v + ", is not there.");
+            else if (!key.equals("timestamp") && !isFile(v)) problems.add(settings + "'s " + key + ", " + v + ", is not there.");
             else if (key.equals("timestamp") && !v.matches("https?://\\S+")) problems.add(settings + "'s timestamp, " + v + ", is not an http address.");
+        }
+        if (problems.isEmpty()) {
+            int[] tool = peHeader(Path.of(out.get("signtool"))), dlib = peHeader(Path.of(out.get("dlib")));
+            if (tool == null) problems.add(settings + "'s signtool, " + out.get("signtool") + ", is not a Windows program.");
+            else if (dlib == null || (dlib[1] & 0x2000) == 0 || dlib[0] != tool[0])
+                problems.add(settings + "'s dlib, " + out.get("dlib") + ", is not a DLL for signtool's machine: take the x64 dlib with the x64 signtool.");
+            String metadata = Files.readString(Path.of(out.get("metadata")), StandardCharsets.UTF_8);
+            for (String field : METADATA_FIELDS)
+                if (!Pattern.compile("\"" + field + "\"\\s*:\\s*\"[^\"]+\"").matcher(metadata).find())
+                    problems.add(settings + "'s metadata, " + out.get("metadata") + ", gives no \"" + field + "\".");
         }
         return out;
     }
 
-    /** The signtool command that signs these files through Artifact Signing, SHA-256 with an RFC 3161 timestamp. */
+    /** The fields Artifact Signing's metadata json must give; CorrelationId and ExcludeCredentials are its own business. */
+    public static final List<String> METADATA_FIELDS = List.of("Endpoint", "CodeSigningAccountName", "CertificateProfileName");
+
+    /** A PE file's COFF machine and characteristics, or null when the file is not one. */
+    public static int[] peHeader(Path file) throws IOException {
+        try (FileChannel ch = FileChannel.open(file)) {
+            long size = ch.size();
+            ByteBuffer dos = read(ch, 0, 64, size);
+            if (dos == null || dos.getShort(0) != 0x5A4D) return null;
+            ByteBuffer coff = read(ch, Integer.toUnsignedLong(dos.getInt(0x3C)), 24, size);
+            if (coff == null || coff.getInt(0) != 0x00004550) return null;
+            return new int[] {Short.toUnsignedInt(coff.getShort(4)), Short.toUnsignedInt(coff.getShort(22))};
+        }
+    }
+
+    /** True when the text names a file that is there; a text that is no path at all (a control character) is not. */
+    private static boolean isFile(String path) {
+        try {
+            return Files.isRegularFile(Path.of(path));
+        } catch (java.nio.file.InvalidPathException e) {
+            return false;
+        }
+    }
+
+    /**
+     * The signtool command that signs these files through Artifact Signing, SHA-256 with an RFC 3161
+     * timestamp: the switches of Microsoft's page, learn.microsoft.com/azure/artifact-signing/how-to-signing-integrations
+     * (read 2026-12-16), /debug among them, so a refused signing says why in the build's output.
+     */
     public static List<String> signCommand(Map<String, String> s, List<String> files) {
-        List<String> cmd = new ArrayList<>(List.of(s.get("signtool"), "sign", "/v", "/fd", "SHA256", "/tr", s.get("timestamp"), "/td", "SHA256",
+        List<String> cmd = new ArrayList<>(List.of(s.get("signtool"), "sign", "/v", "/debug", "/fd", "SHA256", "/tr", s.get("timestamp"), "/td", "SHA256",
                 "/dlib", s.get("dlib"), "/dmdf", s.get("metadata")));
         cmd.addAll(files);
         return cmd;

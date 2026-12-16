@@ -2,7 +2,7 @@
 
 Generated 2026-12-16 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**9,511 constants in 863 files.**
+**9,514 constants in 863 files.**
 
 ## model (3742 constants)
 
@@ -8277,7 +8277,7 @@ Generated 2026-12-16 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1033 | `ZoningScreen.PANEL_LADDER` | `PanelPieces.CARD_WIDE - 26` | A dial's ladder on a card in the panel (UX21): the panel card's width less its padding and edge, where the wide card's 520 runs past it. |
 | 1170 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (3272 constants)
+## harnesses (3274 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -11516,6 +11516,8 @@ Generated 2026-12-16 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 88 | `PackagingCheck.CREDITS` | `Packaging : : credit` | The jar's credits texts, as Build EXE.bat's java -cp reads them. |
 | 119 | `PackagingCheck.FIXTURE_ZIP` | `List.of("javafx-jmods-21/javafx.base.jmod", "javafx-jmods-21/javafx.graphics.jmod", "ja...` | The entries of a fixture input's zip: two jmods in the folder the real zip has, a text, and a jmod named to climb out. |
 | 464 | `PackagingCheck.SIGNED` | `pe(true, 2, true), UNSIGNED = pe(true, 0, true)` |  |
+| 467 | `PackagingCheck.FIXED` | `Packaging.signCommand(Map.of("signtool", "s", "timestamp", "t", "dlib", "d", "metadata"...` | The arguments of a signtool command before its files, signtool itself first, as Packaging.signCommand makes it. |
+| 490 | `PackagingCheck.METADATA` | `"{\n \"Endpoint\": \"https://eus.codesigning.azure.net\",\n \"CodeSigningAccountName\":...` | A fixture metadata json, its endpoint the public example of Microsoft's page, its account and profile no one's. |
 
 ### PanelPagesCheck.java ([map](map/PanelPagesCheck.md))
 
@@ -13026,7 +13028,7 @@ Generated 2026-12-16 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 102 | `ZoningViewCheck.ORDERS` | `{ { "House", "580" }, { "Convenience Store", "12" }, { "Diner", "2" }, { "Construction ...` | ZoningCheck's orders: a small city with homes, shops, diners and works. |
 | 108 | `ZoningViewCheck.CITY_KM2` | `80` | The ground the city is drawn to round the default world's founding site: ZoningCheck's land office's 80 km², forest and bare ground both. |
 
-## tools (87 constants)
+## tools (88 constants)
 
 ### ChipRender.java ([map](map/ChipRender.md))
 
@@ -13136,6 +13138,7 @@ Generated 2026-12-16 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 99 | `Packaging.README` | `"README.txt"` | The README written beside the archives. |
 | 105 | `Packaging.REAL` | `new Probes(Packaging : : runtimeStrings, Packaging : : fxVersion)` | The real probes: the runtime's java.base version constants, and the jar's OpenJFX build. |
 | 170 | `Packaging.DATA_NOTICES` | `Map.of("data/earth-2-ATTRIBUTION.txt", Credits.EARTH, "data/world-ATTRIBUTION.txt", Cre...` | The attribution files beside the data, each with the jar's copy it must equal (Build EXE.bat copies them). |
+| 571 | `Packaging.METADATA_FIELDS` | `List.of("Endpoint", "CodeSigningAccountName", "CertificateProfileName")` | The fields Artifact Signing's metadata json must give; CorrelationId and ExcludeCredentials are its own business. |
 
 ### ReliefRenders.java ([map](map/ReliefRenders.md))
 
