@@ -5250,14 +5250,18 @@ public final class SaveCompatibilityCheck {
         check("manual parcel purchase saves immediately without a month or a manual reconcile",
                 quiet(() -> purchase.prepareSaveForChecks(0, "purchased before next month").write().whole()));
         byte[] purchasedMap = Files.readAllBytes(files.mapFile(0));
+        CityMap purchasedRead = SaveFileCheck.readMapSidecar(purchase, purchasedMap);
         Game reopenedPurchase = new Game(files);
         quiet(() -> { reopenedPurchase.loadGameSave(0); return null; });
         check("immediate purchase save has the current purchase count and a sidecar accepted by the real reader",
-                SaveFileCheck.readMapSidecar(purchase, purchasedMap) != null && !Arrays.equals(oldMap, purchasedMap));
+                purchasedRead != null && !Arrays.equals(oldMap, purchasedMap));
+        CityMap reopenedPurchaseMap = quiet(() -> reopenedPurchase.getCityMap());
         check("immediate purchase save reopens with the exact dated journal and all current holdings",
                 reopenedPurchase.getLoadFailure() == null && reopenedPurchase.getCityLand().same(purchase.getCityLand())
                         && reopenedPurchase.getCityLand().purchases().size() == holdings + 1
-                        && quiet(() -> reopenedPurchase.getCityMap()).sameSources(expected));
+                        && reopenedPurchase.getMonth() == purchase.getMonth() && reopenedPurchase.getCash() == purchase.getCash()
+                        && purchasedRead != null && reopenedPurchaseMap.sameSources(purchasedRead)
+                        && olderMapRecordsKept(oldRead, reopenedPurchaseMap, purchase.getMonth()));
 
         // Measure only after the immediate-save assertions: a harness reconcile must not repair their premise.
         var reconcile = Game.class.getDeclaredMethod("reconcileMap");
@@ -5310,6 +5314,20 @@ public final class SaveCompatibilityCheck {
         check("Save As B reopens with its captured old dated journal and history after coalesced A writes first",
                 reopenedB.getLoadFailure() == null && historyDigest(reopenedB.getHistorySave()).equals(oldHistory)
                         && Arrays.equals(oldMap, restoredB));
+    }
+
+    private static boolean olderMapRecordsKept(CityMap before, CityMap after, int month) {
+        if (before == null || after == null) return false;
+        for (CityMap.District old : before.districts()) {
+            CityMap.District now = after.district(old.dx, old.dy);
+            if (now == null) return false;
+            for (int k = 0; k < old.logSize() && old.logMonth[k] < month; k++)
+                if (k >= now.logSize() || old.logMonth[k] != now.logMonth[k]
+                        || old.logType[k] != now.logType[k] || old.logChange[k] != now.logChange[k]) return false;
+            for (int k = 0; k < old.jN && old.jMonth[k] < month; k++)
+                if (k >= now.jN || old.jMonth[k] != now.jMonth[k] || old.jRec[k] != now.jRec[k]) return false;
+        }
+        return true;
     }
 
     private static GameFiles conversionSource(String label, byte[] save, byte[] history, byte[] map) throws IOException {

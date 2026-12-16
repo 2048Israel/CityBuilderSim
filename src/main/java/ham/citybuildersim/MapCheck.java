@@ -7060,6 +7060,8 @@ public class MapCheck {
         if (!result.whole()) return;
         byte[] savedMap = game.getCityMap().writeSidecar(savedMonth);
         Long savedStamp = game.liveSaveForChecks().getMapStamp();
+        DataSave published = new com.google.gson.Gson().fromJson(Files.readString(files.saveFile(10)), DataSave.class);
+        byte[] publishedMap = Files.readAllBytes(files.mapFile(10));
         double savedCash = game.getCash();
         int savedPurchases = game.getCityLand().purchases().size();
         Game loaded = new Game(files);
@@ -7072,7 +7074,8 @@ public class MapCheck {
         CityMap reopened = loaded.getCityMap();
         check("the reopened purchase map has the saved stamp and every exact source and dated journal",
                 savedStamp != null && savedStamp.longValue() == CityMap.stampIn(savedMap)
-                        && savedStamp.equals(loaded.liveSaveForChecks().getMapStamp())
+                        && savedStamp.equals(published.getMapStamp())
+                        && Arrays.equals(savedMap, publishedMap)
                         && Arrays.equals(savedMap, reopened.writeSidecar(savedMonth)));
         check("saving a new purchase preserves the independent map's older count and run records",
                 olderMapRecordsKept(prior, reopened, savedMonth));
