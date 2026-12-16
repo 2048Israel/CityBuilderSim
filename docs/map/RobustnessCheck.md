@@ -1,6 +1,6 @@
 # RobustnessCheck.java - 688 lines · 6 methods · 0 constants · harnesses
 
-`ham/citybuildersim/RobustnessCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/RobustnessCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > What the game does when something is already broken.
 > 
