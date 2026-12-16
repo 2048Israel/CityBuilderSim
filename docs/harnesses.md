@@ -34501,78 +34501,78 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L458 fixture: a second reform by a hundred goes through
   - L460 fixture: the advance after it is lent
   - L462 the window after the advance answers to the collateral it was lent under, not a hundredth of it
-- **L472 the playtest's window audit flags ten cents moved or lent past on both sides of a reform**
-  - L490 fixture: the reform by a hundred goes through
-- **L543 a sale's proceeds round in its own money's unit, up to the largest unit**
-  - L550 fixture: the bill, the dollar note and the dollar bond each raise money
-  - L554 fixture: a city-only reform by
-  - L568 a sum of more granules than a long holds rounds to itself, not to the long's end
-- **L585 another nation's drop moves no sum the city typed; one of the eight's does**
-  - L586 the eight's zeros are what a sum was typed against, no other money's
-  - L588 ...a drop of another nation's money alone touches none the city deals in
-  - L590 ...one of the eight's does, and the city's own
-  - L605 fixture: another nation's money dropped four zeros
-  - L606 ...and the money's epoch stayed, so a press drawn before it goes through
-  - L607 fixture: the yen dropped four zeros
-  - L608 ...and the epoch rose by one, so a press drawn in the old yen is refused
-- **L615 13. every money-moving call a screen makes takes its sum as a draft: one drawn before a reform moves nothing (REV-CUR1 delta 4)**
-  - L616 a draft's step keeps the older epoch of the two; a step from nothing takes its own; a step of nothing keeps the draft's
-  - L618 ...and a draft stepped down to nothing is none
-  - L667 fixture: the reform raised the money's epoch
-  - L668 current() refuses a sum drawn in the old money
-  - L669 ...passes one drawn now, and nothing, which is nothing in every money
-  - L670 ...and the inbox says the money was reformed
-  - L671 the fund's pay in and draw out of an old sum move nothing (
-  - L672 ...nor do its share, bond and loan orders go in
-  - L673 the vault buys and sells nothing for an old sum (
-  - L674 Borrow's issue of an old sum books nothing, and says why
-  - L675 ...nor of today's money for another sum than its ask was quoted for (REV-CUR1 delta 5, 7)
-  - L676 ...nor of a draft cleared to nothing under an ask of a thousand
-  - L677 fixture: the same ask with its own sum, drawn now, is booked
-  - L678 the funding quote struck before the reform issues nothing
-  - L679 ...and the pair (issue, then build or buy) runs neither
-  - L680 ...and none of it moved the cash, the fund, the debt, the reserves or the orders
-  - L681 fixture: a line the treasury can buy back
-  - L682 a buyback of an old face takes nothing back
-  - L683 fixture: the same line, its face asked in today's money, is bought back
-- **L706 14. the bank's offer, the overdraft and the call take the money of their press: one taken before a reform moves nothing (REV-CUR1 delta 6...**
-  - L751 fixture: the bank asks for capital and the treasury is short of it
-  - L752 the offer's Issue and accept on the bond, pressed before the reform, does nothing
-  - L753 ...nor on the bill
-  - L754 ...and the inbox says the money was reformed
-  - L755 the offer's Accept with the cash, pressed before the reform, buys nothing
-  - L756 ...and none of the three moved the cash, the debt or the bank, or took the offer
-  - L757 the overdraft, pressed before the reform, orders nothing (
-  - L758 fixture: a line callable now
-  - L759 Call it, pressed before the reform, pays nothing (
-  - L760 fixture: pressed in today's money, the offer's Issue and accept runs, on the bond
-  - L761 fixture: ...on the bill
-  - L762 fixture: ...with the cash
-  - L763 fixture: ...the overdraft orders
-  - L764 fixture: ...and the call pays (
-  - L925 every member of the money classes (
-  - L927 every pinned edge is a member of its money class, each pinned once (
-  - L929 every door of the
-  - L931 every method marked Gated is a pinned door, and nothing else pinned is marked (
-  - L962 fixture: the tree's class files are read (
-  - L964 every call from outside the money classes into them is pinned (
-  - L965 a bare form is called only by the classes its line names, never a screen unless named (
-  - L966 no class in ui/ but a bench calls a check, so none is a way round the list (
-  - L1018 each of the
-  - L1020 ...and the inbox says the money was reformed, in one notice for them all, a month on too
-  - L1021 the screens' checks and wrappers (current, inToday, inMoneyOf) count no gate, passed or refused: only a door does
-  - L1022 a funding quote for nothing, struck before a reform, runs no purchase and is counted refused; struck today, it runs
-  - L1023 the window's money print sees the bank's cash: the bank paying its window's interest moves it
-  - L1057 fixture: the money is what the window's print reads, the market's prices aside (
-  - L1060 fixture: the proof sees the city's cash written, by subtractCash through treasuryPays and by fundPayIn itself
-  - L1062 every read of the
-  - L1064 every door of the
-- **L1187 the twins' window: every month the playtest holds is flagged when they part**
-  - L1195 fixture: the same city in both units parts in no month
-  - L1198 twins parted by twice the billionth in the year's last month are flagged there, m
-  - L1202 ...and by one person in the date's month, there
-- **L1207 on the real world: how often, and every money under ten times its founding after a date**
-  - L1257 Historical: the Zimbabwe dollar's hyperinflation reforms it early, as Zimbabwe did (2006, 2008, 2009)
+- **L473 the playtest's window audit flags ten cents moved, written off or lent past on both sides of a reform**
+  - L491 fixture: the reform by a hundred goes through
+- **L562 a sale's proceeds round in its own money's unit, up to the largest unit**
+  - L569 fixture: the bill, the dollar note and the dollar bond each raise money
+  - L573 fixture: a city-only reform by
+  - L587 a sum of more granules than a long holds rounds to itself, not to the long's end
+- **L604 another nation's drop moves no sum the city typed; one of the eight's does**
+  - L605 the eight's zeros are what a sum was typed against, no other money's
+  - L607 ...a drop of another nation's money alone touches none the city deals in
+  - L609 ...one of the eight's does, and the city's own
+  - L624 fixture: another nation's money dropped four zeros
+  - L625 ...and the money's epoch stayed, so a press drawn before it goes through
+  - L626 fixture: the yen dropped four zeros
+  - L627 ...and the epoch rose by one, so a press drawn in the old yen is refused
+- **L634 13. every money-moving call a screen makes takes its sum as a draft: one drawn before a reform moves nothing (REV-CUR1 delta 4)**
+  - L635 a draft's step keeps the older epoch of the two; a step from nothing takes its own; a step of nothing keeps the draft's
+  - L637 ...and a draft stepped down to nothing is none
+  - L686 fixture: the reform raised the money's epoch
+  - L687 current() refuses a sum drawn in the old money
+  - L688 ...passes one drawn now, and nothing, which is nothing in every money
+  - L689 ...and the inbox says the money was reformed
+  - L690 the fund's pay in and draw out of an old sum move nothing (
+  - L691 ...nor do its share, bond and loan orders go in
+  - L692 the vault buys and sells nothing for an old sum (
+  - L693 Borrow's issue of an old sum books nothing, and says why
+  - L694 ...nor of today's money for another sum than its ask was quoted for (REV-CUR1 delta 5, 7)
+  - L695 ...nor of a draft cleared to nothing under an ask of a thousand
+  - L696 fixture: the same ask with its own sum, drawn now, is booked
+  - L697 the funding quote struck before the reform issues nothing
+  - L698 ...and the pair (issue, then build or buy) runs neither
+  - L699 ...and none of it moved the cash, the fund, the debt, the reserves or the orders
+  - L700 fixture: a line the treasury can buy back
+  - L701 a buyback of an old face takes nothing back
+  - L702 fixture: the same line, its face asked in today's money, is bought back
+- **L725 14. the bank's offer, the overdraft and the call take the money of their press: one taken before a reform moves nothing (REV-CUR1 delta 6...**
+  - L770 fixture: the bank asks for capital and the treasury is short of it
+  - L771 the offer's Issue and accept on the bond, pressed before the reform, does nothing
+  - L772 ...nor on the bill
+  - L773 ...and the inbox says the money was reformed
+  - L774 the offer's Accept with the cash, pressed before the reform, buys nothing
+  - L775 ...and none of the three moved the cash, the debt or the bank, or took the offer
+  - L776 the overdraft, pressed before the reform, orders nothing (
+  - L777 fixture: a line callable now
+  - L778 Call it, pressed before the reform, pays nothing (
+  - L779 fixture: pressed in today's money, the offer's Issue and accept runs, on the bond
+  - L780 fixture: ...on the bill
+  - L781 fixture: ...with the cash
+  - L782 fixture: ...the overdraft orders
+  - L783 fixture: ...and the call pays (
+  - L944 every member of the money classes (
+  - L946 every pinned edge is a member of its money class, each pinned once (
+  - L948 every door of the
+  - L950 every method marked Gated is a pinned door, and nothing else pinned is marked (
+  - L981 fixture: the tree's class files are read (
+  - L983 every call from outside the money classes into them is pinned (
+  - L984 a bare form is called only by the classes its line names, never a screen unless named (
+  - L985 no class in ui/ but a bench calls a check, so none is a way round the list (
+  - L1037 each of the
+  - L1039 ...and the inbox says the money was reformed, in one notice for them all, a month on too
+  - L1040 the screens' checks and wrappers (current, inToday, inMoneyOf) count no gate, passed or refused: only a door does
+  - L1041 a funding quote for nothing, struck before a reform, runs no purchase and is counted refused; struck today, it runs
+  - L1042 the window's money print sees the bank's cash: the bank paying its window's interest moves it
+  - L1076 fixture: the money is what the window's print reads, the market's prices aside (
+  - L1079 fixture: the proof sees the city's cash written, by subtractCash through treasuryPays and by fundPayIn itself
+  - L1081 every read of the
+  - L1083 every door of the
+- **L1206 the twins' window: every month the playtest holds is flagged when they part**
+  - L1214 fixture: the same city in both units parts in no month
+  - L1217 twins parted by twice the billionth in the year's last month are flagged there, m
+  - L1221 ...and by one person in the date's month, there
+- **L1226 on the real world: how often, and every money under ten times its founding after a date**
+  - L1276 Historical: the Zimbabwe dollar's hyperinflation reforms it early, as Zimbabwe did (2006, 2008, 2009)
 
 ## MoneySignCheck.java - 70 labelled assertions
 

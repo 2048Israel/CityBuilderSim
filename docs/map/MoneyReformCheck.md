@@ -1,4 +1,4 @@
-# MoneyReformCheck.java - 2,665 lines · 87 methods · 7 constants · harnesses
+# MoneyReformCheck.java - 2,684 lines · 88 methods · 7 constants · harnesses
 
 `ham/citybuildersim/MoneyReformCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
 
@@ -48,7 +48,7 @@
 >      Each door refuses a gesture, a draft or a quote a reform has gone from, and counts no gate passed; a funding quote for nothing
 >      too. Each read is proved by its code: no path from it writes a field the money's print reads (delta 10).
 
-**Uses:** [MoneyReform](MoneyReform.md) (53), [LongPlaytest](LongPlaytest.md) (44), [Game](Game.md) (30), [GapFunding](GapFunding.md) (28), [Nations](Nations.md) (19), [Borrowing](Borrowing.md) (17), [MoneyDraft](MoneyDraft.md) (14), [Auction](Auction.md) (13), [GameFiles](GameFiles.md) (10), [MoneyAudit](MoneyAudit.md) (10), [CityCalendar](CityCalendar.md) (8), [HistorySave](HistorySave.md) (7), [Inbox](Inbox.md) (7), [DebtMoneysCheck](DebtMoneysCheck.md) (7), [VaultView](VaultView.md) (5), [YearBook](YearBook.md) (5), [PriceLevel](PriceLevel.md) (5), [DebtQuote](DebtQuote.md) (4), [WorldData](WorldData.md) (4), [CentralBank](CentralBank.md) (3), [DebtManager](DebtManager.md) (3), [ForeignAccounts](ForeignAccounts.md) (2), [MoneyBench](MoneyBench.md) (2), [BorrowCheck](BorrowCheck.md) (2), [Debt](Debt.md) (2), [Buyback](Buyback.md) (2), [Bank](Bank.md) (2), [WorldMoneys](WorldMoneys.md) (2), [AuctionTally](AuctionTally.md) (1), [BondMarket](BondMarket.md) (1)... and 8 more
+**Uses:** [MoneyReform](MoneyReform.md) (53), [LongPlaytest](LongPlaytest.md) (47), [Game](Game.md) (30), [GapFunding](GapFunding.md) (28), [Nations](Nations.md) (19), [Borrowing](Borrowing.md) (17), [MoneyDraft](MoneyDraft.md) (14), [Auction](Auction.md) (13), [GameFiles](GameFiles.md) (10), [MoneyAudit](MoneyAudit.md) (10), [CityCalendar](CityCalendar.md) (8), [HistorySave](HistorySave.md) (7), [Inbox](Inbox.md) (7), [DebtMoneysCheck](DebtMoneysCheck.md) (7), [VaultView](VaultView.md) (5), [YearBook](YearBook.md) (5), [PriceLevel](PriceLevel.md) (5), [DebtQuote](DebtQuote.md) (4), [CentralBank](CentralBank.md) (4), [WorldData](WorldData.md) (4), [DebtManager](DebtManager.md) (3), [ForeignAccounts](ForeignAccounts.md) (2), [MoneyBench](MoneyBench.md) (2), [BorrowCheck](BorrowCheck.md) (2), [Debt](Debt.md) (2), [Buyback](Buyback.md) (2), [Bank](Bank.md) (2), [WorldMoneys](WorldMoneys.md) (2), [AuctionTally](AuctionTally.md) (1), [BondMarket](BondMarket.md) (1)... and 8 more
 
 **Used by (1):** [BorrowScreenCheck](BorrowScreenCheck.md)
 
@@ -63,21 +63,21 @@
 | 171 | · · 5. the real world |
 | 174 | · · 6. the save |
 | 188 | · · 7. a page says today's units |
-| 770 | · 15. the gate is the guarantee: every call into the money classes from outside them is pinned (REV-CUR1 delta 7 to 10,... |
-| 1263 | · 15's proof: what a method can write, read off the class files (REV-CUR1 delta 10, 2026-12-15) |
-| 2110 | · 15's list: every call from outside the money classes into them, by its target (REV-CUR1 delta 9, 10, 2026-12-15) |
+| 789 | · 15. the gate is the guarantee: every call into the money classes from outside them is pinned (REV-CUR1 delta 7 to 10,... |
+| 1282 | · 15's proof: what a method can write, read off the class files (REV-CUR1 delta 10, 2026-12-15) |
+| 2129 | · 15's list: every call from outside the money classes into them, by its target (REV-CUR1 delta 9, 10, 2026-12-15) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 779 | `MoneyReformCheck.OWNERS` | `List.of(Game.class, Borrowing.class, GapFunding.class, Bank.class, Exchange.c...` | The money classes, and their nested ones: the city, Borrow's and the funding quote's issues, the bank, the exchange, the order book, the fund, an investor. |
-| 1276 | `MoneyReformCheck.Flow.PRINT` | `"ham/citybuildersim/Game.moneyPrint:()[D"` | The window's money print: the fields it reads, on any path, are the money. |
-| 1282 | `MoneyReformCheck.Flow.PRICES` | `java.util.Set.of("ham/citybuildersim/Game.bankVolatility:()D", "ham/citybuild...` | The market's prices the print values the holdings at, and their inputs, not followed: a bond's model price, the bank's share mark and volatility, the policy rate, a debt's sum in the local money, the exchange rates. |
-| 1287 | `MoneyReformCheck.Flow.MONEY` | `1, FRESH = 2, FIELD = 4, MADE = 8, P = 4` | A value's marks: a money field's collection or array, made here, read off a field, a callback made here; its parameters' from bit P. |
-| 1289 | `MoneyReformCheck.Flow.LOW` | `0xffffffffL` | The marks' own half of a value; the half above is where it came from (Flow.originOf). |
-| 1291 | `MoneyReformCheck.Flow.MUTATE` | `java.util.regex.Pattern.compile("add\|addAll\|addFirst\|addLast\|offer\|offerFirst...` | The JDK's methods that write the collection, map, array or box they are called on (or, static, the one handed first; arraycopy's third). |
-| 2115 | `MoneyReformCheck.EDGES` | `""" = door: a door(Game.Gated): takes the gesture's epoch, a draft or a quote...` | Every pinned edge, grouped by why: "= kind: why", then a door's or a read's signatures, or a bare form's "signature : its callers". |
+| 798 | `MoneyReformCheck.OWNERS` | `List.of(Game.class, Borrowing.class, GapFunding.class, Bank.class, Exchange.c...` | The money classes, and their nested ones: the city, Borrow's and the funding quote's issues, the bank, the exchange, the order book, the fund, an investor. |
+| 1295 | `MoneyReformCheck.Flow.PRINT` | `"ham/citybuildersim/Game.moneyPrint:()[D"` | The window's money print: the fields it reads, on any path, are the money. |
+| 1301 | `MoneyReformCheck.Flow.PRICES` | `java.util.Set.of("ham/citybuildersim/Game.bankVolatility:()D", "ham/citybuild...` | The market's prices the print values the holdings at, and their inputs, not followed: a bond's model price, the bank's share mark and volatility, the policy rate, a debt's sum in the local money, the exchange rates. |
+| 1306 | `MoneyReformCheck.Flow.MONEY` | `1, FRESH = 2, FIELD = 4, MADE = 8, P = 4` | A value's marks: a money field's collection or array, made here, read off a field, a callback made here; its parameters' from bit P. |
+| 1308 | `MoneyReformCheck.Flow.LOW` | `0xffffffffL` | The marks' own half of a value; the half above is where it came from (Flow.originOf). |
+| 1310 | `MoneyReformCheck.Flow.MUTATE` | `java.util.regex.Pattern.compile("add\|addAll\|addFirst\|addLast\|offer\|offerFirst...` | The JDK's methods that write the collection, map, array or box they are called on (or, static, the one handed first; arraycopy's third). |
+| 2134 | `MoneyReformCheck.EDGES` | `""" = door: a door(Game.Gated): takes the gesture's epoch, a draft or a quote...` | Every pinned edge, grouped by why: "= kind: why", then a door's or a read's signatures, or a bare form's "signature : its callers". |
 
 ## Fields (state)
 
@@ -85,45 +85,45 @@
 |---:|---|---|
 | 68 | `static int fails` |  |
 | 69 | `static PrintStream out` |  |
-| 1299 | `String name, sup` |  |
-| 1300 | `final List<String> ifaces` |  |
-| 1301 | `final Map<String, Integer> fields` |  |
-| 1302 | `final Map<String, Meth> methods` |  |
-| 1303 | `Object[] pool` |  |
-| 1304 | `int[] tag` |  |
-| 1305 | `final List<int[]> bsm` |  |
-| 1309 | `Cls cls` |  |
-| 1310 | `String name, desc` |  |
-| 1311 | `int flags, maxStack, maxLocals` |  |
-| 1312 | `byte[] code` |  |
-| 1313 | `int[] handlers` |  |
-| 1315 | `int ret, mutates, runs` | The summary: what it returns (marks), the parameters it writes or runs, the fields it may keep a parameter in or return. |
-| 1316 | `final Map<String, Integer> keeps` |  |
-| 1317 | `final Set<String> retFields` |  |
-| 1318 | `String why` |  |
-| 1320 | `Set<String> reads` | Read off its code once: the fields it reads, the methods it calls, the callbacks it makes. |
-| 1321 | `Set<Meth> calls, made` |  |
-| 1325 | `final Map<String, Cls> classes` |  |
-| 1326 | `final Map<String, Set<String>> below` |  |
-| 1327 | `final Map<String, Boolean> functional` |  |
-| 1328 | `final Set<String> money` |  |
-| 1330 | `final Map<String, Set<Meth>> held` | The callbacks stored in a field, by the field, and each callback's types. |
-| 1331 | `final Map<Meth, Set<String>> ifaceOf` |  |
-| 1332 | `final Map<Meth, Set<Meth>> callers` |  |
-| 1333 | `final Map<String, Set<Meth>> users` |  |
-| 1334 | `final List<String> grown` |  |
-| 1484 | `boolean settling` | Set while settling: a call passes on no cause, so each method's cause is its own. |
-| 1640 | `final Map<String, Long> pending` | One run's stores of callbacks into fields, and the callbacks it runs off fields (by type, with the fields they came from): settled when the run ends. |
-| 1641 | `final Map<String, Long> runOff` |  |
-| 1644 | `final List<String> srcList` | The fields of the method being run that a value may have come from, each its bit above the marks (exact to 32 fields, shared past). |
-| 1645 | `final Map<String, Integer> srcAt` |  |
-| 1963 | `final Map<String, Set<String>> descendantsOf` |  |
+| 1318 | `String name, sup` |  |
+| 1319 | `final List<String> ifaces` |  |
+| 1320 | `final Map<String, Integer> fields` |  |
+| 1321 | `final Map<String, Meth> methods` |  |
+| 1322 | `Object[] pool` |  |
+| 1323 | `int[] tag` |  |
+| 1324 | `final List<int[]> bsm` |  |
+| 1328 | `Cls cls` |  |
+| 1329 | `String name, desc` |  |
+| 1330 | `int flags, maxStack, maxLocals` |  |
+| 1331 | `byte[] code` |  |
+| 1332 | `int[] handlers` |  |
+| 1334 | `int ret, mutates, runs` | The summary: what it returns (marks), the parameters it writes or runs, the fields it may keep a parameter in or return. |
+| 1335 | `final Map<String, Integer> keeps` |  |
+| 1336 | `final Set<String> retFields` |  |
+| 1337 | `String why` |  |
+| 1339 | `Set<String> reads` | Read off its code once: the fields it reads, the methods it calls, the callbacks it makes. |
+| 1340 | `Set<Meth> calls, made` |  |
+| 1344 | `final Map<String, Cls> classes` |  |
+| 1345 | `final Map<String, Set<String>> below` |  |
+| 1346 | `final Map<String, Boolean> functional` |  |
+| 1347 | `final Set<String> money` |  |
+| 1349 | `final Map<String, Set<Meth>> held` | The callbacks stored in a field, by the field, and each callback's types. |
+| 1350 | `final Map<Meth, Set<String>> ifaceOf` |  |
+| 1351 | `final Map<Meth, Set<Meth>> callers` |  |
+| 1352 | `final Map<String, Set<Meth>> users` |  |
+| 1353 | `final List<String> grown` |  |
+| 1503 | `boolean settling` | Set while settling: a call passes on no cause, so each method's cause is its own. |
+| 1659 | `final Map<String, Long> pending` | One run's stores of callbacks into fields, and the callbacks it runs off fields (by type, with the fields they came from): settled when the run ends. |
+| 1660 | `final Map<String, Long> runOff` |  |
+| 1663 | `final List<String> srcList` | The fields of the method being run that a value may have come from, each its bit above the marks (exact to 32 fields, shared past). |
+| 1664 | `final Map<String, Integer> srcAt` |  |
+| 1982 | `final Map<String, Set<String>> descendantsOf` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 66 | 2600 | **type** `public class MoneyReformCheck` | The moneys reforming themselves (CUR1, MoneyReform): the rule, the units and how often it fires on the real world, without a city. |
+| 66 | 2619 | **type** `public class MoneyReformCheck` | The moneys reforming themselves (CUR1, MoneyReform): the rule, the units and how often it fires on the real world, without a city. |
 | 71 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 76 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 82 | 130 | `public static void main(String[] args) throws Exception` |  |
@@ -134,95 +134,96 @@
 | 321 | 64 | `static void reformSites()` | The reform's own sites, each on a line of its own (REV-CUR1 delta 2: 1, 3, 6, 7 and 12), each red with its site alone taken out: a founded city reformed by a hundred, its treasury's advances, the smallest issue's floo... |
 | 391 | 28 | `static void playtestSites()` | The playtest's own founding-money sites, each through its function (REV-CUR1 delta 2, 12): a founded city reformed by a thousand, where its rate to the dollar stands under the old flat cent, so a cent left in today's ... |
 | 425 | 40 | `static void playtestWindow()` | The playtest's watch on the window across a reform (CUR1: the 80's seeds 3, 5, 11 and 13 at m1801). |
-| 471 | 47 | `static void playtestWindowCents()` | The playtest's window audit reads every cent in founding money, in the unit its figures were read in (REV-CUR1 delta 12, 2: a write-off of ten cents flagged before a reform by a hundred and passed after it). |
-| 520 | 4 | `static void cleanMonth(CentralBank cb, LongPlaytest.WindowWatch watch)` | A month's lines cleared and the watch reading the window afresh, as a turned month leaves them. |
-| 526 | 7 | `static boolean windowSays(Game g, String finding)` | Whether the playtest's audit of the bank's funding says this of the city now. |
-| 542 | 28 | `static void quotesInTheirOwnUnit()` | A sale's proceeds round in its own money's unit, at any unit permitted (REV-CUR1 delta 12, 1): the city's at the city's cent, a foreign sale's at its founding unit's, where the model keeps it whatever the city's reforms. |
-| 572 | 6 | `static void sameCash(String label, double now, double before)` | Two sums of cash agree to a millionth of a millionth of their size; the line prints what parts them. |
-| 584 | 29 | `static void foreignAlone()` | The twins' window (REV-CUR1 delta 3, D): made-up twin months, the reformed copy's money a hundredth from the date, parted by twice the billionth in one month at a time. |
-| 614 | 74 | `static void modelGates()` |  |
-| 690 | 14 | `static double offer(Game g, double share)` | The bank asking the treasury for capital, under its minimum and on its plan, with the treasury holding `share` of what it asks. |
-| 705 | 64 | `static void pressGates()` |  |
+| 472 | 58 | `static void playtestWindowCents()` | The playtest's window audit reads every cent in founding money, in the unit its figures were read in (REV-CUR1 delta 12, 2: a write-off of ten cents flagged before a reform by a hundred and passed after it). |
+| 532 | 5 | `static void writeOff(CentralBank cb, double x)` | Principal written down by this much with no repayment, the books cut as a lost loan cuts them (BankRulesCheck's write-off). |
+| 539 | 4 | `static void cleanMonth(CentralBank cb, LongPlaytest.WindowWatch watch)` | A month's lines cleared and the watch reading the window afresh, as a turned month leaves them. |
+| 545 | 7 | `static boolean windowSays(Game g, String finding)` | Whether the playtest's audit of the bank's funding says this of the city now. |
+| 561 | 28 | `static void quotesInTheirOwnUnit()` | A sale's proceeds round in its own money's unit, at any unit permitted (REV-CUR1 delta 12, 1): the city's at the city's cent, a foreign sale's at its founding unit's, where the model keeps it whatever the city's reforms. |
+| 591 | 6 | `static void sameCash(String label, double now, double before)` | Two sums of cash agree to a millionth of a millionth of their size; the line prints what parts them. |
+| 603 | 29 | `static void foreignAlone()` | The twins' window (REV-CUR1 delta 3, D): made-up twin months, the reformed copy's money a hundredth from the date, parted by twice the billionth in one month at a time. |
+| 633 | 74 | `static void modelGates()` |  |
+| 709 | 14 | `static double offer(Game g, double share)` | The bank asking the treasury for capital, under its minimum and on its plan, with the treasury holding `share` of what it asks. |
+| 724 | 64 | `static void pressGates()` |  |
 
-### 15. the gate is the guarantee: every call into the money classes from outside them is pinned (REV-CUR1 delta 7 to 10,... (lines 770-1262)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 783 | 4 | **type** `record Edge(String sig, String kind, String why, java.util.Set<String> callers)` | One pinned edge: its target's signature, a door, a read or a bare form, why, and for a bare form the classes that call it. |
-| 784 | 1 | `boolean door()` _(in MoneyReformCheck.Edge)_ |  |
-| 785 | 1 | `boolean bare()` _(in MoneyReformCheck.Edge)_ |  |
-| 789 | 21 | `static Map<String, Edge> edges(List<String> twice)` | EDGES as edges by signature: a "= kind: why" line heads each group; a door's or a read's lines hold signatures, a bare form's one each, "sig : callers". |
-| 816 | 21 | `static Map<String, java.lang.reflect.Member> members(List<String> shared)` | Every method, constructor and field of the owners and their nested classes, inherited public ones too, by its pin: the owner, the name and the full descriptor. |
-| 839 | 6 | `private static void pinOnce(Map<String, java.lang.reflect.Member> all, Map<String, String> whose, List<String> shared, String p...` | A member on its pin; a second member, by another owner, name or descriptor, on the same pin is named in `shared`. |
-| 850 | 12 | `static String pin(String owner, String name, String desc)` | A member's pin: its owner, its name and its full descriptor, the tree's types below the package and nested ones with their enclosing type, the JDK's qualified (Game.quote(Borrowing.Ask)DebtQuote, Bank.cash=double). |
-| 864 | 10 | `static String type(String d)` | One type of a descriptor, as a pin names it. |
-| 876 | 4 | `static String typeName(String internal)` | A class's name in a pin: the tree's below the package, sectors.Mining, Borrowing.Ask; the JDK's whole, java.util.List. |
-| 882 | 5 | `static String edgeSig(String ref)` | A call read off a class file, owner/name:descriptor (a field's owner/name=descriptor), by its pin. |
-| 889 | 6 | `static boolean owned(String path)` | Whether a class file's path (below the package) is one of the money classes or nested in one. |
-| 896 | 130 | `static void gateGuard() throws Exception` |  |
-| 1033 | 34 | `static void readsProved(Map<String, Edge> pinned, Map<String, java.lang.reflect.Member> members, List<java.lang.reflect.Method>...` | Every pinned read proved by its code, not tried (REV-CUR1 delta 10): no path from it, through any override, callee or callback it may run, writes a field the window's money print reads (Flow). |
-| 1069 | 3 | `static String pin(java.lang.reflect.Executable x)` | A method or a constructor by its pin, as EDGES names it. |
-| 1077 | 24 | `static Object[] staleArgs(java.lang.reflect.Method m, int stale, int now, Game g, GapFunding.Quote quote)` | Arguments for a door: its first int, the epoch, `stale` (else its draft's, or its quote's, struck before the reform); the rest plain, never read by a gate that refuses. |
-| 1103 | 5 | `static String descriptor(java.lang.reflect.Executable x)` | A method's or a constructor's descriptor, as a class file names it. |
-| 1109 | 8 | `static String descriptor(Class<?> c)` |  |
-| 1119 | 21 | `static java.util.Map<String, byte[]> classes(String dir, boolean deep) throws Exception` | The class files under `dir` by their path below it, listed in the classes' folder or their jar and read as loaded; `deep`, its packages' too. |
-| 1142 | 6 | `private static byte[] loaded(String resource) throws java.io.IOException` | A class file as the class loader finds it, the first on the class path: what runs, not what sits beside this check. |
-| 1149 | 5 | `private static boolean bench(String classFile)` |  |
-| 1156 | 29 | `static List<String> calls(byte[] classFile, boolean fields) throws java.io.IOException` | The methods a class file calls, owner.name:descriptor, read off its constant pool; with `fields`, the fields it reads or sets too, owner.name=descriptor. |
-| 1186 | 18 | `static void twinWindow()` |  |
-| 1206 | 56 | `static void realWorld() throws Exception` | Historical and three Random seeds over 300 years, the rule as Game.reformTheMoneys() runs it, counted. |
-
-### 15's proof: what a method can write, read off the class files (REV-CUR1 delta 10, 2026-12-15) (lines 1263-2109)
+### 15. the gate is the guarantee: every call into the money classes from outside them is pinned (REV-CUR1 delta 7 to 10,... (lines 789-1281)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1274 | 835 | **type** `static final class Flow` | What a method can write, read off the tree's class files: whether any path from it writes a field the window's money print reads. |
-| 1298 | 9 | **type** `static final class Cls` _(in MoneyReformCheck.Flow)_ |  |
-| 1308 | 16 | **type** `static final class Meth` _(in MoneyReformCheck.Flow)_ |  |
-| 1322 | 1 | `String id()` _(in MoneyReformCheck.Flow.Meth)_ |  |
-| 1336 | 21 | `Flow(Map<String, byte[]> files) throws java.io.IOException` _(in MoneyReformCheck.Flow)_ |  |
-| 1358 | 1 | `void addMoney(String f)` _(in MoneyReformCheck.Flow)_ |  |
-| 1360 | 4 | `void hold(String f, Collection<Meth> ts)` _(in MoneyReformCheck.Flow)_ |  |
-| 1366 | 3 | `boolean cursor(String f)` _(in MoneyReformCheck.Flow)_ | An iterator's own fields are its place in a walk, not money. |
-| 1371 | 13 | `boolean below(String c, String t)` _(in MoneyReformCheck.Flow)_ | Whether class `c` is `t` or below it in the tree. |
-| 1386 | 3 | `boolean carries(String desc)` _(in MoneyReformCheck.Flow)_ | Whether a value of this type can be or hold a callback: a functional interface, or a collection, array or Object. |
-| 1391 | 8 | `boolean holds(String desc)` _(in MoneyReformCheck.Flow)_ | Whether a field of this type holds values of its own: an array, the JDK's collections, maps and boxes, the tree's own collections. |
-| 1400 | 22 | `Set<String> supertypes(String c)` _(in MoneyReformCheck.Flow)_ |  |
-| 1424 | 3 | `boolean functional(String t)` _(in MoneyReformCheck.Flow)_ | An interface with one abstract method: a call on it runs a callback. |
-| 1429 | 21 | `static String abstractMethod(String t)` _(in MoneyReformCheck.Flow)_ | A functional interface's one abstract method, name:descriptor, or null. |
-| 1452 | 14 | `void moneyFrom(String root, Set<String> prices)` _(in MoneyReformCheck.Flow)_ | The fields `root` reads on any path, its callbacks' too: the money. |
-| 1468 | 4 | `static boolean harness(String path)` _(in MoneyReformCheck.Flow)_ | The harness's own code, which the game never runs: the checks, benches, probes and fixtures, the long playtest, the tools. |
-| 1474 | 8 | `static String paramType(Meth t, int i)` _(in MoneyReformCheck.Flow)_ | The declared type of a method's i-th argument, `this` first for an instance method; null for a primitive. |
-| 1487 | 11 | `void settle()` _(in MoneyReformCheck.Flow)_ | After the solve: each method's own writes in the settled state, then every caller of a writer, so no cycle of calls keeps a cause alive that has gone. |
-| 1500 | 19 | `void solve()` _(in MoneyReformCheck.Flow)_ | Every method's summary, to a fixed point: a method runs again when a callee's summary, the money or a field's callbacks it reads grow. |
-| 1520 | 5 | `Meth method(String id)` _(in MoneyReformCheck.Flow)_ |  |
-| 1527 | 10 | `String path(Meth m)` _(in MoneyReformCheck.Flow)_ | The chain from `m` to its first money write. |
-| 1541 | 37 | `void scan(Meth m)` _(in MoneyReformCheck.Flow)_ | Read off a method's code once: the fields it reads, the methods it calls, the callbacks it makes (lambdas, references, functional objects). |
-| 1579 | 1 | `void bad(Meth m, String why)` _(in MoneyReformCheck.Flow)_ |  |
-| 1581 | 4 | `void call(Meth m, Meth t)` _(in MoneyReformCheck.Flow)_ |  |
-| 1587 | 6 | `Set<String> sources(Meth m)` _(in MoneyReformCheck.Flow)_ | The fields a callback `m` runs off a field may have come from: those it reads, and those its callees return. |
-| 1595 | 4 | `void storeInto(Meth m, String f, long v, Set<String> src)` _(in MoneyReformCheck.Flow)_ | A value stored in field `f` (or in a collection read off it): the callbacks it may be are held there. |
-| 1601 | 1 | `static long param(int i)` _(in MoneyReformCheck.Flow)_ | A parameter's bit in a mark, none past the 27th. |
-| 1604 | 1 | `static int params(long v)` _(in MoneyReformCheck.Flow)_ | The parameters' bits of a mark, as a summary keeps them. |
-| 1607 | 25 | `long apply(Meth m, Meth t, long[] args, String[] types, Set<String> src)` _(in MoneyReformCheck.Flow)_ | One call's effect on `m`: the callee's writes, the parameters it writes, keeps or runs, what it returns. |
-| 1634 | 4 | `void runs(Meth m, long v, String type, Set<String> src)` _(in MoneyReformCheck.Flow)_ | `m` runs callback `v` of type `type`: one handed in is its caller's, one made here counts already, one read off a field may be any held in the fields it came from. |
-| 1647 | 4 | `long originOf(String f)` _(in MoneyReformCheck.Flow)_ |  |
-| 1653 | 5 | `List<String> fieldsOf(long v)` _(in MoneyReformCheck.Flow)_ | The fields a value may have come from. |
-| 1660 | 5 | `Set<Meth> heldFrom(long v)` _(in MoneyReformCheck.Flow)_ | The callbacks held in the fields a value may have come from. |
-| 1666 | 187 | `void run(Meth m)` _(in MoneyReformCheck.Flow)_ |  |
-| 1856 | 42 | `static int[] effect(int op)` _(in MoneyReformCheck.Flow)_ | Pops and pushes, in slots, of the instructions with no marks to carry. |
-| 1899 | 13 | `static void merge(long[][] inL, long[][] inS, int[] inSp, int at, long[] L, long[] S, int sp, Deque<Integer> work)` _(in MoneyReformCheck.Flow)_ |  |
-| 1916 | 12 | `Set<Meth> targets(int op, Cls in, int index)` _(in MoneyReformCheck.Flow)_ | A call's targets in the tree: the method it names, found up from its owner, and for a virtual call every override below it (a functional interface's call runs a callback: Flow.runs) |
-| 1930 | 11 | `Set<Meth> implementations(String owner, String name, String desc)` _(in MoneyReformCheck.Flow)_ | What a call to owner.name:desc may run in the tree: the method found up from the owner, and every override below it. |
-| 1943 | 5 | `Set<Meth> handle(Cls in, int index)` _(in MoneyReformCheck.Flow)_ | What a method handle runs: its method, and for a virtual one every override. |
-| 1949 | 13 | `Meth resolve(String owner, String name, String desc)` _(in MoneyReformCheck.Flow)_ |  |
-| 1965 | 12 | `Set<String> descendants(String c)` _(in MoneyReformCheck.Flow)_ |  |
-| 1979 | 12 | `String field(Cls in, int index)` _(in MoneyReformCheck.Flow)_ | A field reference as its declaring class names it, owner.name=desc, or null for the JDK's. |
-| 1993 | 5 | `static String[] ref(Cls in, int index)` _(in MoneyReformCheck.Flow)_ | A member reference's owner, name and descriptor. |
-| 2001 | 72 | `static Cls parse(byte[] b) throws java.io.IOException` _(in MoneyReformCheck.Flow)_ | ----- the class file ----- |
-| 2074 | 12 | `static List<String> params(String desc)` _(in MoneyReformCheck.Flow)_ |  |
-| 2087 | 1 | `static int size(String t)` _(in MoneyReformCheck.Flow)_ |  |
-| 2089 | 1 | `static int u2(byte[] b, int at)` _(in MoneyReformCheck.Flow)_ |  |
-| 2091 | 1 | `static int s4(byte[] b, int at)` _(in MoneyReformCheck.Flow)_ |  |
-| 2094 | 12 | `static int length(byte[] code, int pc)` _(in MoneyReformCheck.Flow)_ | An instruction's length in bytes. |
+| 802 | 4 | **type** `record Edge(String sig, String kind, String why, java.util.Set<String> callers)` | One pinned edge: its target's signature, a door, a read or a bare form, why, and for a bare form the classes that call it. |
+| 803 | 1 | `boolean door()` _(in MoneyReformCheck.Edge)_ |  |
+| 804 | 1 | `boolean bare()` _(in MoneyReformCheck.Edge)_ |  |
+| 808 | 21 | `static Map<String, Edge> edges(List<String> twice)` | EDGES as edges by signature: a "= kind: why" line heads each group; a door's or a read's lines hold signatures, a bare form's one each, "sig : callers". |
+| 835 | 21 | `static Map<String, java.lang.reflect.Member> members(List<String> shared)` | Every method, constructor and field of the owners and their nested classes, inherited public ones too, by its pin: the owner, the name and the full descriptor. |
+| 858 | 6 | `private static void pinOnce(Map<String, java.lang.reflect.Member> all, Map<String, String> whose, List<String> shared, String p...` | A member on its pin; a second member, by another owner, name or descriptor, on the same pin is named in `shared`. |
+| 869 | 12 | `static String pin(String owner, String name, String desc)` | A member's pin: its owner, its name and its full descriptor, the tree's types below the package and nested ones with their enclosing type, the JDK's qualified (Game.quote(Borrowing.Ask)DebtQuote, Bank.cash=double). |
+| 883 | 10 | `static String type(String d)` | One type of a descriptor, as a pin names it. |
+| 895 | 4 | `static String typeName(String internal)` | A class's name in a pin: the tree's below the package, sectors.Mining, Borrowing.Ask; the JDK's whole, java.util.List. |
+| 901 | 5 | `static String edgeSig(String ref)` | A call read off a class file, owner/name:descriptor (a field's owner/name=descriptor), by its pin. |
+| 908 | 6 | `static boolean owned(String path)` | Whether a class file's path (below the package) is one of the money classes or nested in one. |
+| 915 | 130 | `static void gateGuard() throws Exception` |  |
+| 1052 | 34 | `static void readsProved(Map<String, Edge> pinned, Map<String, java.lang.reflect.Member> members, List<java.lang.reflect.Method>...` | Every pinned read proved by its code, not tried (REV-CUR1 delta 10): no path from it, through any override, callee or callback it may run, writes a field the window's money print reads (Flow). |
+| 1088 | 3 | `static String pin(java.lang.reflect.Executable x)` | A method or a constructor by its pin, as EDGES names it. |
+| 1096 | 24 | `static Object[] staleArgs(java.lang.reflect.Method m, int stale, int now, Game g, GapFunding.Quote quote)` | Arguments for a door: its first int, the epoch, `stale` (else its draft's, or its quote's, struck before the reform); the rest plain, never read by a gate that refuses. |
+| 1122 | 5 | `static String descriptor(java.lang.reflect.Executable x)` | A method's or a constructor's descriptor, as a class file names it. |
+| 1128 | 8 | `static String descriptor(Class<?> c)` |  |
+| 1138 | 21 | `static java.util.Map<String, byte[]> classes(String dir, boolean deep) throws Exception` | The class files under `dir` by their path below it, listed in the classes' folder or their jar and read as loaded; `deep`, its packages' too. |
+| 1161 | 6 | `private static byte[] loaded(String resource) throws java.io.IOException` | A class file as the class loader finds it, the first on the class path: what runs, not what sits beside this check. |
+| 1168 | 5 | `private static boolean bench(String classFile)` |  |
+| 1175 | 29 | `static List<String> calls(byte[] classFile, boolean fields) throws java.io.IOException` | The methods a class file calls, owner.name:descriptor, read off its constant pool; with `fields`, the fields it reads or sets too, owner.name=descriptor. |
+| 1205 | 18 | `static void twinWindow()` |  |
+| 1225 | 56 | `static void realWorld() throws Exception` | Historical and three Random seeds over 300 years, the rule as Game.reformTheMoneys() runs it, counted. |
+
+### 15's proof: what a method can write, read off the class files (REV-CUR1 delta 10, 2026-12-15) (lines 1282-2128)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1293 | 835 | **type** `static final class Flow` | What a method can write, read off the tree's class files: whether any path from it writes a field the window's money print reads. |
+| 1317 | 9 | **type** `static final class Cls` _(in MoneyReformCheck.Flow)_ |  |
+| 1327 | 16 | **type** `static final class Meth` _(in MoneyReformCheck.Flow)_ |  |
+| 1341 | 1 | `String id()` _(in MoneyReformCheck.Flow.Meth)_ |  |
+| 1355 | 21 | `Flow(Map<String, byte[]> files) throws java.io.IOException` _(in MoneyReformCheck.Flow)_ |  |
+| 1377 | 1 | `void addMoney(String f)` _(in MoneyReformCheck.Flow)_ |  |
+| 1379 | 4 | `void hold(String f, Collection<Meth> ts)` _(in MoneyReformCheck.Flow)_ |  |
+| 1385 | 3 | `boolean cursor(String f)` _(in MoneyReformCheck.Flow)_ | An iterator's own fields are its place in a walk, not money. |
+| 1390 | 13 | `boolean below(String c, String t)` _(in MoneyReformCheck.Flow)_ | Whether class `c` is `t` or below it in the tree. |
+| 1405 | 3 | `boolean carries(String desc)` _(in MoneyReformCheck.Flow)_ | Whether a value of this type can be or hold a callback: a functional interface, or a collection, array or Object. |
+| 1410 | 8 | `boolean holds(String desc)` _(in MoneyReformCheck.Flow)_ | Whether a field of this type holds values of its own: an array, the JDK's collections, maps and boxes, the tree's own collections. |
+| 1419 | 22 | `Set<String> supertypes(String c)` _(in MoneyReformCheck.Flow)_ |  |
+| 1443 | 3 | `boolean functional(String t)` _(in MoneyReformCheck.Flow)_ | An interface with one abstract method: a call on it runs a callback. |
+| 1448 | 21 | `static String abstractMethod(String t)` _(in MoneyReformCheck.Flow)_ | A functional interface's one abstract method, name:descriptor, or null. |
+| 1471 | 14 | `void moneyFrom(String root, Set<String> prices)` _(in MoneyReformCheck.Flow)_ | The fields `root` reads on any path, its callbacks' too: the money. |
+| 1487 | 4 | `static boolean harness(String path)` _(in MoneyReformCheck.Flow)_ | The harness's own code, which the game never runs: the checks, benches, probes and fixtures, the long playtest, the tools. |
+| 1493 | 8 | `static String paramType(Meth t, int i)` _(in MoneyReformCheck.Flow)_ | The declared type of a method's i-th argument, `this` first for an instance method; null for a primitive. |
+| 1506 | 11 | `void settle()` _(in MoneyReformCheck.Flow)_ | After the solve: each method's own writes in the settled state, then every caller of a writer, so no cycle of calls keeps a cause alive that has gone. |
+| 1519 | 19 | `void solve()` _(in MoneyReformCheck.Flow)_ | Every method's summary, to a fixed point: a method runs again when a callee's summary, the money or a field's callbacks it reads grow. |
+| 1539 | 5 | `Meth method(String id)` _(in MoneyReformCheck.Flow)_ |  |
+| 1546 | 10 | `String path(Meth m)` _(in MoneyReformCheck.Flow)_ | The chain from `m` to its first money write. |
+| 1560 | 37 | `void scan(Meth m)` _(in MoneyReformCheck.Flow)_ | Read off a method's code once: the fields it reads, the methods it calls, the callbacks it makes (lambdas, references, functional objects). |
+| 1598 | 1 | `void bad(Meth m, String why)` _(in MoneyReformCheck.Flow)_ |  |
+| 1600 | 4 | `void call(Meth m, Meth t)` _(in MoneyReformCheck.Flow)_ |  |
+| 1606 | 6 | `Set<String> sources(Meth m)` _(in MoneyReformCheck.Flow)_ | The fields a callback `m` runs off a field may have come from: those it reads, and those its callees return. |
+| 1614 | 4 | `void storeInto(Meth m, String f, long v, Set<String> src)` _(in MoneyReformCheck.Flow)_ | A value stored in field `f` (or in a collection read off it): the callbacks it may be are held there. |
+| 1620 | 1 | `static long param(int i)` _(in MoneyReformCheck.Flow)_ | A parameter's bit in a mark, none past the 27th. |
+| 1623 | 1 | `static int params(long v)` _(in MoneyReformCheck.Flow)_ | The parameters' bits of a mark, as a summary keeps them. |
+| 1626 | 25 | `long apply(Meth m, Meth t, long[] args, String[] types, Set<String> src)` _(in MoneyReformCheck.Flow)_ | One call's effect on `m`: the callee's writes, the parameters it writes, keeps or runs, what it returns. |
+| 1653 | 4 | `void runs(Meth m, long v, String type, Set<String> src)` _(in MoneyReformCheck.Flow)_ | `m` runs callback `v` of type `type`: one handed in is its caller's, one made here counts already, one read off a field may be any held in the fields it came from. |
+| 1666 | 4 | `long originOf(String f)` _(in MoneyReformCheck.Flow)_ |  |
+| 1672 | 5 | `List<String> fieldsOf(long v)` _(in MoneyReformCheck.Flow)_ | The fields a value may have come from. |
+| 1679 | 5 | `Set<Meth> heldFrom(long v)` _(in MoneyReformCheck.Flow)_ | The callbacks held in the fields a value may have come from. |
+| 1685 | 187 | `void run(Meth m)` _(in MoneyReformCheck.Flow)_ |  |
+| 1875 | 42 | `static int[] effect(int op)` _(in MoneyReformCheck.Flow)_ | Pops and pushes, in slots, of the instructions with no marks to carry. |
+| 1918 | 13 | `static void merge(long[][] inL, long[][] inS, int[] inSp, int at, long[] L, long[] S, int sp, Deque<Integer> work)` _(in MoneyReformCheck.Flow)_ |  |
+| 1935 | 12 | `Set<Meth> targets(int op, Cls in, int index)` _(in MoneyReformCheck.Flow)_ | A call's targets in the tree: the method it names, found up from its owner, and for a virtual call every override below it (a functional interface's call runs a callback: Flow.runs) |
+| 1949 | 11 | `Set<Meth> implementations(String owner, String name, String desc)` _(in MoneyReformCheck.Flow)_ | What a call to owner.name:desc may run in the tree: the method found up from the owner, and every override below it. |
+| 1962 | 5 | `Set<Meth> handle(Cls in, int index)` _(in MoneyReformCheck.Flow)_ | What a method handle runs: its method, and for a virtual one every override. |
+| 1968 | 13 | `Meth resolve(String owner, String name, String desc)` _(in MoneyReformCheck.Flow)_ |  |
+| 1984 | 12 | `Set<String> descendants(String c)` _(in MoneyReformCheck.Flow)_ |  |
+| 1998 | 12 | `String field(Cls in, int index)` _(in MoneyReformCheck.Flow)_ | A field reference as its declaring class names it, owner.name=desc, or null for the JDK's. |
+| 2012 | 5 | `static String[] ref(Cls in, int index)` _(in MoneyReformCheck.Flow)_ | A member reference's owner, name and descriptor. |
+| 2020 | 72 | `static Cls parse(byte[] b) throws java.io.IOException` _(in MoneyReformCheck.Flow)_ | ----- the class file ----- |
+| 2093 | 12 | `static List<String> params(String desc)` _(in MoneyReformCheck.Flow)_ |  |
+| 2106 | 1 | `static int size(String t)` _(in MoneyReformCheck.Flow)_ |  |
+| 2108 | 1 | `static int u2(byte[] b, int at)` _(in MoneyReformCheck.Flow)_ |  |
+| 2110 | 1 | `static int s4(byte[] b, int at)` _(in MoneyReformCheck.Flow)_ |  |
+| 2113 | 12 | `static int length(byte[] code, int pc)` _(in MoneyReformCheck.Flow)_ | An instruction's length in bytes. |
 
