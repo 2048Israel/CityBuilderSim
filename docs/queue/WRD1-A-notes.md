@@ -23,8 +23,8 @@ record with a new scratch profile. These are 1280 × 720 counts.
 | --- | ---: | ---: |
 | Policy | 110 | 100 |
 | Policy at the bottom | 131 | 92 |
-| Policy › Wages | 141 | 119 |
-| Wages at 33% | 123 | 105 |
+| Policy › Wages | 141 | 117 |
+| Wages at 33% | 123 | 103 |
 | Wages at 66% | 110 | 87 |
 | Wages at the bottom | 113 | 84 |
 | Transfers, formerly Promises | 115 | 115 |
@@ -106,7 +106,7 @@ several labels, the method selects or draws them together.
 | Zones below land allocations, zone name, Land office | `ZoningView.shortfall`, `ZoningScreen.zonePage`, `open` | Desired area exceeds held area. The one-zone case names and opens that zone. Several open the land overview. |
 | Taxes, last month, Base rates, Profit, Sales, Wage, Property per year | `taxesTile`, `CityNeeds.taxRaised`, `taxesBooked`, `TaxPolicy.incomeRatesSplit` | The amount and four chart segments use the last books. One equal base rate or all three different entries use today's settings. Property is annual. |
 | Wages, minimum wage/month, minimum wage set/month, base pay, Minimum | `wagesTile`, `FloorView.of`, `LabourMarket.cashGoingRate`, `datesDiffer` | Always the set monthly amount and its share of unskilled base pay. If indexation will produce a different printed value, the separate amount and condition apply from next month. |
-| Below target range, May bind in surplus, May bind in shortage | `wagesTile`, `wageLine`, `FloorView.zoneOf`, `LabourMarket.marketTarget`, `wageStep` | The zones compare the legal minimum with unskilled market targets. Below 70% it is below the target range. From 70% through 100% it can bind in surplus or while wages rise in a shortage. Above 100% it can bind even against a shortage target. |
+| Below target range, Below 70%, May bind in surplus, May bind in shortage | `wagesTile`, `wageLine`, `FloorView.zoneOf`, `LabourMarket.marketTarget`, `wageStep` | The zones compare the legal minimum with unskilled market targets. Below 70% it is below the target range. From 70% through 100% it can bind in surplus or while wages rise in a shortage. Above 100% it can bind even against a shortage target. |
 | Wage bands near minimum with excess labour | `CityNeeds.pinnedBands`, `LabourMarket.isPinned`, `PopulationManager.surplusInBand` | Counts bands with excess workers and pay at most 2% above the higher of the market and statutory minima. Zero means no band meets both tests. |
 | Credit, minimum risk-based ratio, minimum leverage ratio, Actual, Total assets, Risk-weighted assets | `creditTile`, `Bank.leverageBinds`, `bindingMinimum`, `bindingRatio` | Compare the two equity requirements. Total assets times the leverage minimum must strictly exceed the capital requirement to lead. The displayed amount always uses the selected denominator. The other ratio has its own minimum. |
 | Failed bank, No operating branches, No risk-weighted assets, Leverage ratio unavailable | `creditTile`, `Bank.isInsolvent`, `getBranches`, `getWeightedBook`, `exposure` | Failure takes precedence. Otherwise absent branches or a zero denominator explain why a lending ratio may be unavailable. |
@@ -305,7 +305,7 @@ unless qualified.
 | Failure, suspension of lending, equity to reopen, one branch's capital | `Bank.status`, `isInsolvent`, `resolutionExitEquity`, `resolveIfFailed` | Failed bank. Reopening requires the larger of the buffered minimum and the branch floor. The status names the basis of the percentage. |
 | Under the minimum, limits on new lending, working capital and refinancing | `Bank.status`, `isUnderMinimum`, `Game.startOfMonthUpdate`, `BusinessDebtManager.setCapitalRule`, `capitalShortFor` | Below the minimum, new home mortgages and project loans stop. Working capital and refinancing can qualify. The leverage rule also stops insured rental mortgages. The risk-based rule exempts insured rentals. |
 | Minimum, consecutive months completed, no payouts, monthly loan growth limit or no capital restriction | `Bank.payoutStance`, `onCapitalPlan`, `adequateCapitalMonths`, `lendingGrowthLimit`, `status` | Back at or above minimum while on a plan. Twelve consecutive month ends are required. The growth limit follows current equity even during the plan. At the target on the selected measure the group limit ends. A zero risk denominator also removes the group limit. |
-| Rebuilding capital, monthly limit per business sector or household group, ratio and target | `Bank.growthLimitOn`, `groupLimitWords`, `BusinessDebtManager.rationedPrincipal`, `capitalRoom`, `HouseholdBalance.setCapitalRule` | Below either target outside a plan. The group limit may already be absent. When finite, it excludes bonds and can be exceeded by interest. Insured rental mortgages enter only under the leverage rule. |
+| Rebuilding capital, monthly limit per business sector or household group, ratio and target | `Bank.growthLimitOn`, `groupLimitWords`, `BusinessDebtManager.rationedPrincipal`, `capitalRoom`, `HouseholdBalance.setCapitalRule` | Below either target outside a plan. The group limit may already be absent. The limit excludes bonds. Working capital loans can exceed it, as can interest. Insured rental mortgages enter only under the leverage rule. |
 | Healthy capital, no risk-weighted assets or ratio against target, upper threshold for returning capital | `Bank.status`, `capitalStanceNow`, `bindingTarget`, `bindingTop` | At target the capital growth limit no longer applies. Returning capital requires exceeding both upper requirements and all branches’ initial capital. An empty book avoids division by zero. |
 | Profit, income and expenses, this month and last n months, required return | `scorecardCells`, `yearWords`, `Bank.overYear`, `getNetIncome`, `returnOnEquityOverYear`, `requiredReturn` | Current profit and accumulated net income use the available history. Annualised return is 12 times average monthly net income divided by average equity, zero for nonpositive equity. The comparison is the required return. |
 | Provisions, annualised share of loans and bonds, Lending | `scorecardCells`, `Bank.provisionRateOverYear` | Annualised average provisions divided by the average book. Zero without a positive book. The link opens Lending. |
@@ -484,13 +484,44 @@ previous assertions missed.
   regenerated and Stale found zero firm and 264 soft findings. The pick
   remains ALL 325. The orchestrator assigns the dry run after review.
   No new known failure was recorded.
-* The final pictures in `target/WRD1-A-pictures` pair `curpolicy` with
+* The first review pictures in `target/WRD1-A-pictures` pair `curpolicy` with
   `r2policy` and `base344` with `r2money`. The `-960` folders repeat the
   same views at 960 × 540. I checked the wage ranges, transfer labels,
   no-data state, debt figures, bank rate and the opening form there.
   Both opening pictures reproduce finding 28. Desk-chat has the paths.
-  The visible counts above and in the provisional ship file use these
-  1280 × 720 pairs.
+  The new wage counts below supersede that pair.
+
+## Second review of `0291933c2`
+
+Only the four returned findings changed. The line numbers here refer to
+`cfa274beb`.
+
+| Finding and visible words | States | Method and line | Check |
+| --- | --- | --- | --- |
+| 1 (6) · Working capital loans are exempt. Interest can exceed this limit. | Finite monthly growth cap during recovery or on a capital plan. With no cap, the existing uncapped message applies. | `Bank.groupLimitWords` 7603–08, `BusinessDebtManager.coverShortfall` 1670–78, 1715 and 1780. The bank uses borrowing room for the working capital line. The calculation with the growth cap measures what the old rule would have allowed. | `BankStanceCheck.lending` 232–36 requires the percentage and both exceptions with and without a plan. In `CreditCheck` 1749–58 a sector with zero growth room borrowed 10,101.0101 including fees on 10,000. The bank refused a 1,000 project loan. |
+| 2 (12) · Below 70% | The first range ends just below 70% of unskilled base pay. A high mark leaves less space. | `FloorView.zoneOf` 56–60, `PolicyScreen.wageLine` 4322–28, `LINE_NEVER` 4257, `Line.layoutChildren` 4221–26. The largest mark determines the scale, with another 12% above it. | `PolicyPreviewCheck` checks the threshold on either side. `PolicyPagesCheck.narrowZones` 1261–65 requires the first label to be drawn in full without a tooltip at five times base pay on a 480 px line. |
+| 3 (22) · Wider bands show larger amounts. Pensions use the current rate. Other costs are from last month. | Transfers › The money, including an empty chart. With positive amounts, the thinnest bands can share a minimum width. | `PromisesFlow.build` 265–69 passes the amounts to `Sankey.thickness` 534–35. `PolicyScreen.promisesMoney` 6768 puts width and timing in the visible label. | `PolicyPagesCheck.promisesFlow` 2608–09 requires the whole key on the page in the young town and the city of millions. |
+| 4 (24) · New lending stops until earnings restore enough capital or you resolve the bank here or in Bank. | Wait for my button, both before failure and while frozen. A return to sufficient equity can end the freeze. | `Game.startOfMonthUpdate` 16377–78 closes lending on failure. `Bank.resolveIfFailed` 2217–19 checks recovery. `FinancesScreen.RESCUE_LINES` 2437 and `rescueRows` 2457–58 pass the consequence to `Settings.row` 72–79. | `FinancesPanelCheck.doorsAndOrders` 1015–18 requires the warning and both recovery paths in the dock and Wide. |
+
+★ The first wage label took 94.25 px with 55 px available in the
+480 px test. The replacement takes 43.36 px. At 560 px the available
+width is 65 px. The old label went to a tooltip at both widths. The
+new one stayed visible at both. The threshold comes from
+`FloorView.NEVER_UNDER`.
+
+The paired Ravenna captures on main `60c11b625` are in `r3base` and
+`r3policy` under `target/WRD1-A-pictures`, with `-960` for 960 × 540.
+I checked `wages.png`, `transfer-key.png` and `resolution.png` at the
+smaller size and sent the paths to desk-chat. Only Wages and Wages
+at 33% changed in the opening counts. They now show 117 and 103 words.
+
+The box passed all twelve checks in the named run. They were
+`BankCheck`, `BankStanceCheck`, `CentralBankCheck`, `YoungBankCheck`,
+`CreditCheck`, `SupplierCreditCheck`, `FinancesPanelCheck`,
+`PolicyPagesCheck`, `PolicyPreviewCheck`, `PromisesFlowCheck`,
+`KeptCheck` and `DrawnEdgeCheck`. The final `--fast` passed with no
+firm Stale findings and 264 soft findings. The four fixes still pick
+ALL 325 through `Bank`. The provisional marker remains for review.
 
 ## For the manual
 
@@ -503,7 +534,8 @@ compare next month's pay with longer-term targets at fixed employment.
 Pay adjusts gradually, so the minimum can apply while wages rise.
 Transfers uses the current pension rate. The Policy total adds pension
 and EI shortfalls, subsidies, student grants and food assistance.
-The spending chart includes gross health and school costs.
+The spending chart includes gross health and school costs. Wider bands
+show larger amounts.
 
 The console counts outstanding debt issues. Total debt also includes
 any overdraft, central bank advances and accrued indexation. Finances
@@ -517,6 +549,9 @@ the next twelve months.
 Bank compares capital with both requirements. The gauge uses the one
 that requires more equity at the minimum. Below either minimum new
 home mortgages stop. Insured rental mortgages remain eligible under
-the risk-based rule. The leverage rule includes them. Resolution
+the risk-based rule. The leverage rule includes them. Working capital
+loans are exempt from the monthly growth cap. Under manual resolution,
+new lending stops until earnings restore sufficient capital or the
+player resolves the bank in Finances or Bank. Resolution
 transfers shares to the city's fund without compensation. A preferred
 share offer is a separate way to provide capital before failure.

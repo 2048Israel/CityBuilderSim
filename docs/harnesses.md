@@ -2,7 +2,7 @@
 
 Generated 2026-12-16 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**325 harness files, 41,598 labelled assertions.** AllChecks runs 325 of them.
+**325 harness files, 41,601 labelled assertions.** AllChecks runs 325 of them.
 
 ## Which harnesses read which class
 
@@ -2655,7 +2655,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L1560 new fields round-trip and a save with no fields reads the defaults
   - L1561 unpaid window interest and current/last flows round-trip, reset, scale and default on compatible saves
 
-## BankStanceCheck.java - 79 labelled assertions
+## BankStanceCheck.java - 80 labelled assertions
 
 > The bank's stance holds across its minimum: a capital plan begins at the first close under it and ends after a year of closes in a row at or over it (BKH1).
 > 
@@ -2707,57 +2707,58 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L214 ...and all of them off it
 - **L219 4. its lending does not read the plan: the live curve's, as a bank's with the same books and no plan**
   - L225 fixture:
-- **L241 5. the offer is main's size to the cent, and takes the bank to its target inside the rule's band**
-  - L244 fixture: an offer may be more than its least
-  - L249 fixture: it stands, on its plan
-  - L252 past the most it says so
-  - L253 ...and what is left to its own share issues
-  - L255 under its minimum the need is the city's figure
-  - L258 ...and over it on the plan, what it is short of the same target
-  - L261 over its target it asks for nothing, and still wants its plan's offer to stand
-  - L266 bought, its equity is its target
-  - L270 off the plan a bank between its minimum and its target asks for nothing
-- **L274 6. the saved plan resumes to the bit; an old record starts from its equity**
-  - L286 the record mid-plan restores every saved bit
-  - L293 played on, the restored plan ends on the same close, to the bit
-  - L299 an old record under its minimum starts a plan from its own equity
-  - L303 ...and one over it starts none
-  - L308 a new city's bank carries none of it
-  - L334 fixture: before the late desk loss the native bank is solvent and above target
-  - L340 fixture: the native exchange's hard mark writer booked the late loss
-  - L371 fixture: the native close is under the minimum, the bank solvent
-  - L378 fixture: the native close is between the minimum and the target
-  - L386 fixture: the native adequate close really finishes above target
-  - L403 native reads and the policy preview leave the plan, the month's lines, the offer and every pool as they were
-- **L416 7. a played city: the offer stands with the plan, and only distributions wait**
-  - L419 fixture: the bank stands, its common shares issued
-  - L422 fixture: off the plan it pays its owners
-  - L424 a late native loss is on the plan and posts its offer on that very close
-  - L426 ...after the dividend of a month that began off it, paid where main pays it
-  - L428 the offer is main's size of the need
-  - L433 over its target on the plan: the offer stands, asks for nothing, and pressed, stays
-  - L436 ...and nothing is paid to the owners
-  - L440 between its minimum and its target the same offer stands and asks for what it is short of the target
-  - L445 a close under again starts the year again, the same offer still there
-  - L450 native close
-  - L454 released, the next month pays its owners again
-  - L460 fixture: an offer to decline
-  - L465 declined,
-  - L470 a quarter on, at its target, there is nothing to ask for
-  - L476 the city buys the offer at its size
-  - L479 bought, past the quarter and over its minimum, it does not ask again on the plan
-  - L481 ...the preferred's dividend accruing, unpaid
-  - L483 ...and under its minimum again, it does
-  - L492 fixture: on its plan before the failure
-  - L496 a late failure is counted in its own month, and ends the plan and its offer
-  - L499 resolved the same month, it reads as it stands, not under its minimum
-  - L502 on the button it reads broken
-  - L504 ...and the press that resolves it is read at once, before any close
-  - L507 ...as is one that breaks it
-- **L529 8. the month's hot money raises the minimum, and that same close reads it**
-  - L552 fixture: raw equity is bounded between the native pre-arrival and final minimum
-  - L556 fixture: the native hot-money writer arrived and raised the minimum after the late desk loss
-  - L561 the close is on the plan and posts its offer, over the minimum before the arrival
+  - L234 the monthly limit exempts working capital and allows excess interest, capital plan
+- **L247 5. the offer is main's size to the cent, and takes the bank to its target inside the rule's band**
+  - L250 fixture: an offer may be more than its least
+  - L255 fixture: it stands, on its plan
+  - L258 past the most it says so
+  - L259 ...and what is left to its own share issues
+  - L261 under its minimum the need is the city's figure
+  - L264 ...and over it on the plan, what it is short of the same target
+  - L267 over its target it asks for nothing, and still wants its plan's offer to stand
+  - L272 bought, its equity is its target
+  - L276 off the plan a bank between its minimum and its target asks for nothing
+- **L280 6. the saved plan resumes to the bit; an old record starts from its equity**
+  - L292 the record mid-plan restores every saved bit
+  - L299 played on, the restored plan ends on the same close, to the bit
+  - L305 an old record under its minimum starts a plan from its own equity
+  - L309 ...and one over it starts none
+  - L314 a new city's bank carries none of it
+  - L340 fixture: before the late desk loss the native bank is solvent and above target
+  - L346 fixture: the native exchange's hard mark writer booked the late loss
+  - L377 fixture: the native close is under the minimum, the bank solvent
+  - L384 fixture: the native close is between the minimum and the target
+  - L392 fixture: the native adequate close really finishes above target
+  - L409 native reads and the policy preview leave the plan, the month's lines, the offer and every pool as they were
+- **L422 7. a played city: the offer stands with the plan, and only distributions wait**
+  - L425 fixture: the bank stands, its common shares issued
+  - L428 fixture: off the plan it pays its owners
+  - L430 a late native loss is on the plan and posts its offer on that very close
+  - L432 ...after the dividend of a month that began off it, paid where main pays it
+  - L434 the offer is main's size of the need
+  - L439 over its target on the plan: the offer stands, asks for nothing, and pressed, stays
+  - L442 ...and nothing is paid to the owners
+  - L446 between its minimum and its target the same offer stands and asks for what it is short of the target
+  - L451 a close under again starts the year again, the same offer still there
+  - L456 native close
+  - L460 released, the next month pays its owners again
+  - L466 fixture: an offer to decline
+  - L471 declined,
+  - L476 a quarter on, at its target, there is nothing to ask for
+  - L482 the city buys the offer at its size
+  - L485 bought, past the quarter and over its minimum, it does not ask again on the plan
+  - L487 ...the preferred's dividend accruing, unpaid
+  - L489 ...and under its minimum again, it does
+  - L498 fixture: on its plan before the failure
+  - L502 a late failure is counted in its own month, and ends the plan and its offer
+  - L505 resolved the same month, it reads as it stands, not under its minimum
+  - L508 on the button it reads broken
+  - L510 ...and the press that resolves it is read at once, before any close
+  - L513 ...as is one that breaks it
+- **L535 8. the month's hot money raises the minimum, and that same close reads it**
+  - L558 fixture: raw equity is bounded between the native pre-arrival and final minimum
+  - L562 fixture: the native hot-money writer arrived and raised the minimum after the late desk loss
+  - L567 the close is on the plan and posts its offer, over the minimum before the arrival
 
 ## BasketYearCheck.java - 109 labelled assertions
 
@@ -14438,7 +14439,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L469 ...and it is less than the buildings' posts would have cost at the same rates: the operators struck are paid no more, the watch added is paid
   - L471 ...by exactly the operators' wages less the watch's
 
-## FinancesPanelCheck.java - 253 labelled assertions
+## FinancesPanelCheck.java - 254 labelled assertions
 
 > Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is
 > the model's and the row's it stands over, every table adds up to its totals row, and what the fund made is what its
@@ -14581,150 +14582,151 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1008 the
   - L1011 the
   - L1012 ...and not on the page
-  - L1015 the open
-  - L1017 pressing the
-  - L1022 a second chip takes the first one's place,
-  - L1027 a page that is not the hub does not keep the hub's card docked
-  - L1029 ...and the hub's open card is back when it is opened again
-  - L1059 the position has one page
-  - L1061 ...and the walk lists it once
-  - L1062 its cards stand in the mockup's order, the debt service, who holds the paper, your rate
-  - L1065 its head is the cash, what is owed, the net and the debt against output
-  - L1066 each jump chip wears its icon
-  - L1068 fixture: the page is taller than its window at this size
-  - L1075 fixture: the
-  - L1076 the
-  - L1077 ...and the
-  - L1086 the screen sends \"
-  - L1089 a door that names \"
-  - L1090 ...and
-  - L1095 what the market expects the dial to do is not on the page, nor docked beside it
-  - L1096 laid wide it docks nothing, and the ten-year rate taken apart stands in the page's own column
-  - L1097 in the panel the ten-year rate taken apart is docked beside it
-  - L1099 the position
-- **L1126 15: fixture**
-  - L1127 fixture: the book has a line the auction takes something of, and several others
-  - L1138 the book has one page
-  - L1143 every line of the book has its card, once (
-  - L1153 every card says its line's name
-  - L1154 ...and what closing it at fair would book is the desk's figure for the line, drawn on the card
-  - L1155 no ticket stands before a card is pressed
-  - L1162 a card pressed opens its line's ticket
-  - L1163 ...on the book's one page, as it stood
-  - L1164 laid wide the ticket stands in the page's own column, and docks nothing
-  - L1166 in the panel the ticket is docked beside it:
-  - L1168 the book with its ticket open
-  - L1170 ...and its card is the one lit
-  - L1177 the ticket's figures are the line's: face, worth, carried
-  - L1179 the ticket's fair is the quote's gain at fair
-  - L1180 ...and the holders' asks are its gain at what they ask
-  - L1181 ...side by side on one ticket, fair first
-  - L1182 ...and says what each holder is paid
-  - L1184 ...and the price,
-  - L1193 fixture: the cash covers
-  - L1194 the ticket's \"
-  - L1197 ...and the cash against the cost says
-  - L1198 ...and the action is
-  - L1200 pressing the chip sets the face to what the cash pays
-  - L1201 ...and then the cash pays all of what the ticket asks, and the action is on
-  - L1209 fixture: the face box is emptied, all on offer asked for
-  - L1212 Buy back is pressed
-  - L1213 ...the treasury paid the quote's price
-  - L1214 ...and what the city owes fell by the face taken
-  - L1216 ...and the ticket
-  - L1227 a month lands on the ticket and it is open still
-  - L1228 its close box shuts it and docks nothing
-  - L1230 a door that opens a line (the hub's blocks, a table row, NEXT DUE) lands on the book with its ticket open
-  - L1232 the old Close it now page's name lands on the book with the ticket open
-  - L1234 Government's door, The book › Buy back, lands on the book
-  - L1241 the hub's block of a line opens the book on that line's ticket
-- **L1263 16: fixture**
-  - L1267 fixture: the fund was paid dividends or coupons in the month, so What it earns owes something
-  - L1274 fixture: it holds shares, several of them, and cash
-  - L1283 the fund has one page
-  - L1288 the page opens on a verdict
-  - L1290 the verdict is neutral: no green, amber or red, though the fund has made
-  - L1291 ...and says what went out and what came in, the model's figures
-  - L1297 the holdings are a treemap
-  - L1305 its blocks are the fund's holdings and its cash, a block each (
-  - L1317 each block is drawn for the model's worth
-  - L1318 each block's area is its worth's share of the pane, within a pixel each way
-  - L1319 ...and the blocks fill the pane
-  - L1323 no result is listed before words are typed or a chip pressed
-  - L1328 typing a holding's name lists the hits the Search tab found, in its order
-  - L1330 ...the holding among them
-  - L1331 a result opens its security's page
-  - L1333 ...and Back lands on the one page
-  - L1338 the Bonds chip lists the bonds the Search tab did
-  - L1341 a block opens its security's page
-  - L1343 the cash block is no door
-  - L1357 the month is a waterfall
-  - L1361 its steps are the fund's own counters for the month, each a step
-  - L1364 ...and foot to the month's change: what came in less what went out (
-  - L1368 laid wide the rules stand in the page's own column and dock nothing
-  - L1370 in the panel the rules are docked beside it:
-  - L1372 the switch has the two rules, A share of its worth first
-  - L1373 the model starts on A share of its worth, with the steps dial drawn
-  - L1374 ...and what it owes is the model's figure,
-  - L1378 pressing What it earns sets the model's rule
-  - L1380 fixture: What it earns owes something
-  - L1381 ...what it owes is the model's figure,
-  - L1384 ...and the steps dial is drawn only under A share of its worth
-  - L1385 ...the rules still docked
-  - L1388 pressing A share of its worth sets it back
-  - L1389 ...with its steps dial and what it owes, the model's figure,
-  - L1393 the worth's chart is given a mark for each of the bank's rescues (
-  - L1394 the city's fund
-- **L1399 16: the docked rules at the laptop's size, in the panel**
-  - L1406 fixture: the rules are docked and the console stands over the dock's column, at 1536 x 864
-  - L1407 fixture: the rules card is taller than the room above the console, so the dock has to scroll (
-  - L1409 the dock's window is the room, not the cards' own height: it ends above the console, with its gap between
-  - L1411 ...and is no taller than the room it has
-  - L1413 the docked rules card has every word whole at 1536 x 864: nothing cut, over other words or past the dock's side
-  - L1414 PAY IN, DRAW OUT's Pay in button is reachable: scrolled to, it lies inside the dock's window and above the console's top
-  - L1415 ...and its Draw out button
-  - L1419 the dock's scroll holds through a month's redraw: the pixel it stood at
-  - L1422 ...and goes back to the top when the page is docked again after another
-  - L1432 a door that names \"
-  - L1434 ...at its top
-  - L1435 ...with its rules open
-  - L1436 ...scrolled to the
-  - L1573 THE BANK'S LOANS is drawn
-  - L1574 the desk's room is the book's rule:
-  - L1575 the desk's share is the rule's,
-  - L1577 the rule's room is said,
-  - L1581 with no room the card says its rule buys no insured loans now
-  - L1602 the ticket says the free cash for an order,
-  - L1604 the ticket says an order is held to the free cash, not to the rule's room, so it can take the fund past its share of its worth (REV-LP4)
-- **L1610 17: fixture**
-  - L1614 fixture: the fund has no order for loans waiting, of a kind or of any
-  - L1621 fixture: the fund has free cash for orders, three of the ticket's steps (
-  - L1629 THE BANK'S LOANS stands on the one page, after
-  - L1630 ...and before the card of the kinds the fund has held, laid wide
-  - L1641 fixture: the bank offered insured loans and uninsured, the fund bought some of the first and none of the second, nothing was offered of cards, and the rule h...
-  - L1646 fits: the card with its figures, nothing past the page's side, cut, over other words or under the least type
-  - L1651 a block opens the loans' own page
-  - L1655 ...it has THE BANK'S LOANS in its right column, under the position card
-  - L1658 ...and Back lands on the one page
-  - L1664 fixture: the fund holds more of its worth in loans than the rule's share, so the rule has no room
-  - L1670 the bank's book is put back as it was: each kind's sale and holding the city's own
-  - L1680 the ticket's switch has the three kinds
-  - L1681 the ticket starts with nothing chosen: the figure is
-  - L1684 with nothing chosen the button says so, and pressing it places no order
-  - L1688 a step chip puts its step in the figure,
-  - L1689 ...and the button, with the Cards chip pressed, names the kind: Order
-  - L1694 pressing Order places the fund's order of cards by the amount the figure showed (
-  - L1696 ...and the fund's free cash fell by it
-  - L1698 ...the figure is back to nothing
-  - L1699 the card shows \"Your order for next month\" on the cards' row and on no other
-  - L1703 Cancel withdraws it: the order is
-  - L1705 ...and its cash is free again
-  - L1715 an order placed through the model,
-  - L1720 an order of any kind,
-  - L1726 with no free cash to order with the button holds, and pressing it places nothing
-  - L1727 ...it says the fund's free cash is
-  - L1730 a month played takes every order from the fund, of any kind and of each
-  - L1731 ...and from the card: no row has its order, no line is any kind's, no Cancel stands
+  - L1017 the manual option shows the lending freeze and both ways to reopen,
+  - L1019 the open
+  - L1021 pressing the
+  - L1026 a second chip takes the first one's place,
+  - L1031 a page that is not the hub does not keep the hub's card docked
+  - L1033 ...and the hub's open card is back when it is opened again
+  - L1063 the position has one page
+  - L1065 ...and the walk lists it once
+  - L1066 its cards stand in the mockup's order, the debt service, who holds the paper, your rate
+  - L1069 its head is the cash, what is owed, the net and the debt against output
+  - L1070 each jump chip wears its icon
+  - L1072 fixture: the page is taller than its window at this size
+  - L1079 fixture: the
+  - L1080 the
+  - L1081 ...and the
+  - L1090 the screen sends \"
+  - L1093 a door that names \"
+  - L1094 ...and
+  - L1099 what the market expects the dial to do is not on the page, nor docked beside it
+  - L1100 laid wide it docks nothing, and the ten-year rate taken apart stands in the page's own column
+  - L1101 in the panel the ten-year rate taken apart is docked beside it
+  - L1103 the position
+- **L1130 15: fixture**
+  - L1131 fixture: the book has a line the auction takes something of, and several others
+  - L1142 the book has one page
+  - L1147 every line of the book has its card, once (
+  - L1157 every card says its line's name
+  - L1158 ...and what closing it at fair would book is the desk's figure for the line, drawn on the card
+  - L1159 no ticket stands before a card is pressed
+  - L1166 a card pressed opens its line's ticket
+  - L1167 ...on the book's one page, as it stood
+  - L1168 laid wide the ticket stands in the page's own column, and docks nothing
+  - L1170 in the panel the ticket is docked beside it:
+  - L1172 the book with its ticket open
+  - L1174 ...and its card is the one lit
+  - L1181 the ticket's figures are the line's: face, worth, carried
+  - L1183 the ticket's fair is the quote's gain at fair
+  - L1184 ...and the holders' asks are its gain at what they ask
+  - L1185 ...side by side on one ticket, fair first
+  - L1186 ...and says what each holder is paid
+  - L1188 ...and the price,
+  - L1197 fixture: the cash covers
+  - L1198 the ticket's \"
+  - L1201 ...and the cash against the cost says
+  - L1202 ...and the action is
+  - L1204 pressing the chip sets the face to what the cash pays
+  - L1205 ...and then the cash pays all of what the ticket asks, and the action is on
+  - L1213 fixture: the face box is emptied, all on offer asked for
+  - L1216 Buy back is pressed
+  - L1217 ...the treasury paid the quote's price
+  - L1218 ...and what the city owes fell by the face taken
+  - L1220 ...and the ticket
+  - L1231 a month lands on the ticket and it is open still
+  - L1232 its close box shuts it and docks nothing
+  - L1234 a door that opens a line (the hub's blocks, a table row, NEXT DUE) lands on the book with its ticket open
+  - L1236 the old Close it now page's name lands on the book with the ticket open
+  - L1238 Government's door, The book › Buy back, lands on the book
+  - L1245 the hub's block of a line opens the book on that line's ticket
+- **L1267 16: fixture**
+  - L1271 fixture: the fund was paid dividends or coupons in the month, so What it earns owes something
+  - L1278 fixture: it holds shares, several of them, and cash
+  - L1287 the fund has one page
+  - L1292 the page opens on a verdict
+  - L1294 the verdict is neutral: no green, amber or red, though the fund has made
+  - L1295 ...and says what went out and what came in, the model's figures
+  - L1301 the holdings are a treemap
+  - L1309 its blocks are the fund's holdings and its cash, a block each (
+  - L1321 each block is drawn for the model's worth
+  - L1322 each block's area is its worth's share of the pane, within a pixel each way
+  - L1323 ...and the blocks fill the pane
+  - L1327 no result is listed before words are typed or a chip pressed
+  - L1332 typing a holding's name lists the hits the Search tab found, in its order
+  - L1334 ...the holding among them
+  - L1335 a result opens its security's page
+  - L1337 ...and Back lands on the one page
+  - L1342 the Bonds chip lists the bonds the Search tab did
+  - L1345 a block opens its security's page
+  - L1347 the cash block is no door
+  - L1361 the month is a waterfall
+  - L1365 its steps are the fund's own counters for the month, each a step
+  - L1368 ...and foot to the month's change: what came in less what went out (
+  - L1372 laid wide the rules stand in the page's own column and dock nothing
+  - L1374 in the panel the rules are docked beside it:
+  - L1376 the switch has the two rules, A share of its worth first
+  - L1377 the model starts on A share of its worth, with the steps dial drawn
+  - L1378 ...and what it owes is the model's figure,
+  - L1382 pressing What it earns sets the model's rule
+  - L1384 fixture: What it earns owes something
+  - L1385 ...what it owes is the model's figure,
+  - L1388 ...and the steps dial is drawn only under A share of its worth
+  - L1389 ...the rules still docked
+  - L1392 pressing A share of its worth sets it back
+  - L1393 ...with its steps dial and what it owes, the model's figure,
+  - L1397 the worth's chart is given a mark for each of the bank's rescues (
+  - L1398 the city's fund
+- **L1403 16: the docked rules at the laptop's size, in the panel**
+  - L1410 fixture: the rules are docked and the console stands over the dock's column, at 1536 x 864
+  - L1411 fixture: the rules card is taller than the room above the console, so the dock has to scroll (
+  - L1413 the dock's window is the room, not the cards' own height: it ends above the console, with its gap between
+  - L1415 ...and is no taller than the room it has
+  - L1417 the docked rules card has every word whole at 1536 x 864: nothing cut, over other words or past the dock's side
+  - L1418 PAY IN, DRAW OUT's Pay in button is reachable: scrolled to, it lies inside the dock's window and above the console's top
+  - L1419 ...and its Draw out button
+  - L1423 the dock's scroll holds through a month's redraw: the pixel it stood at
+  - L1426 ...and goes back to the top when the page is docked again after another
+  - L1436 a door that names \"
+  - L1438 ...at its top
+  - L1439 ...with its rules open
+  - L1440 ...scrolled to the
+  - L1577 THE BANK'S LOANS is drawn
+  - L1578 the desk's room is the book's rule:
+  - L1579 the desk's share is the rule's,
+  - L1581 the rule's room is said,
+  - L1585 with no room the card says its rule buys no insured loans now
+  - L1606 the ticket says the free cash for an order,
+  - L1608 the ticket says an order is held to the free cash, not to the rule's room, so it can take the fund past its share of its worth (REV-LP4)
+- **L1614 17: fixture**
+  - L1618 fixture: the fund has no order for loans waiting, of a kind or of any
+  - L1625 fixture: the fund has free cash for orders, three of the ticket's steps (
+  - L1633 THE BANK'S LOANS stands on the one page, after
+  - L1634 ...and before the card of the kinds the fund has held, laid wide
+  - L1645 fixture: the bank offered insured loans and uninsured, the fund bought some of the first and none of the second, nothing was offered of cards, and the rule h...
+  - L1650 fits: the card with its figures, nothing past the page's side, cut, over other words or under the least type
+  - L1655 a block opens the loans' own page
+  - L1659 ...it has THE BANK'S LOANS in its right column, under the position card
+  - L1662 ...and Back lands on the one page
+  - L1668 fixture: the fund holds more of its worth in loans than the rule's share, so the rule has no room
+  - L1674 the bank's book is put back as it was: each kind's sale and holding the city's own
+  - L1684 the ticket's switch has the three kinds
+  - L1685 the ticket starts with nothing chosen: the figure is
+  - L1688 with nothing chosen the button says so, and pressing it places no order
+  - L1692 a step chip puts its step in the figure,
+  - L1693 ...and the button, with the Cards chip pressed, names the kind: Order
+  - L1698 pressing Order places the fund's order of cards by the amount the figure showed (
+  - L1700 ...and the fund's free cash fell by it
+  - L1702 ...the figure is back to nothing
+  - L1703 the card shows \"Your order for next month\" on the cards' row and on no other
+  - L1707 Cancel withdraws it: the order is
+  - L1709 ...and its cash is free again
+  - L1719 an order placed through the model,
+  - L1724 an order of any kind,
+  - L1730 with no free cash to order with the button holds, and pressing it places nothing
+  - L1731 ...it says the fund's free cash is
+  - L1734 a month played takes every order from the fund, of any kind and of each
+  - L1735 ...and from the card: no row has its order, no line is any kind's, no Cancel stands
 
 ## FirstGoalCheck.java - 26 labelled assertions
 
@@ -38922,7 +38924,7 @@ _(no printed sections or labelled assertions found)_
   - L433 ...nor in the month after
   - L434 the find is told as a find, once, and no lever's opening is told
 
-## PolicyPagesCheck.java - 101 labelled assertions
+## PolicyPagesCheck.java - 102 labelled assertions
 
 > The Policy tab holds in the window: every door lands where the thing is, every page fits, and the hub says what the model holds and
 > no other (ui/PolicyScreen, ui/PolicyBench).
@@ -38971,74 +38973,75 @@ _(no printed sections or labelled assertions found)_
   - L829 fixture: History's chart shows months
   - L834 pressing \"
   - L1257 a line 560 px wide whose last zone is
-  - L1308 the old-door pages (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage) are Money > The currency alone (Zoning left for the Land office with UX21: n...
-  - L1314 the old Promises landing page opens Transfers
-  - L1316 an old Promises link keeps its destination
-  - L1318 open(Wages, The ladder) lands on the floor, whose line sends the ladder to Education's After school (UX20)
-  - L1321 open(Money, Bank rules) lands on Credit's page
-  - L1322 the names set on The dials are Money's policy rate, its reform and Money with no page; its currency page and Bank rules are Policy's
-  - L1329 open(Money,
-  - L1334 open(Money, The currency) lands on Policy's Money > The currency
-  - L1343 open(Zoning,
-  - L1345 ...and the office's strip puts it back on Buy ground
-  - L1457 fixture: the young city's five, laid two at a time at 590 px, each pair needs two rows: every name meets every other
-  - L1473 at
-  - L1475 ...a young city's five within a few dollars in every order:
-  - L1477 ...five far apart in every order: all in one row
-  - L1491 ...with the knob on the tick whose name is in its tooltip, in every order: the mouse over the tick reaches that name, the knob taking no mouse
-  - L1505 Credit's track: the bank and its target at one value, in either order, each drawn in a row of its own
-  - L1686 fixture: the city of millions has a bank with a book (a rule binds only against one)
-  - L1695 the leverage floor at its lowest and the capital minimum at its highest: capital binds (
-  - L1702 the other way, the leverage floor at its highest and the capital minimum at its lowest: leverage binds (
-  - L2136 positive band dragged to zero before release
-  - L2140 the band still has taxable pay after the redraw
-  - L2142 the same thumb still moves with no proposal
-  - L2145 release stages the zero rate
-  - L2149 Apply sets the band's rate
-  - L2153 drag back out of the zero group with the estimate closed
-  - L2155 release to restore the band
-  - L2157 original offset restored
-  - L2161 every band is visible in the open list
-  - L2163 closing the zero group keeps the restored band visible
-  - L2523 fixture: a positive EI promise stages without changing the current rate or the books
-  - L2526 fixture: the native Apply sets the model's default EI replacement and records the promise
-  - L2532 fixture: native insured job loss has a positive cheque at the town's wage
-  - L2539 fixture: closing insured posts causes eligible claimants through the native EI month
-  - L2541 fixture: today's native claim differs from the unchanged last-month books
-  - L2548 fixture: the young town has claimants (
-  - L2551 the EI dial says what its figure is: \"now\", the claimants as they stand at today's cheque (
-  - L2554 ...and the cover says last month's books, the EI paid (
-  - L2557 ...and the row says last month's books with the same figure
-  - L2571 the EI words fixture restores the native ring, dial and entire proposal without changing the books
-  - L2579 only native Apply decisions remain: the temporary promise and its restoration, with their native kind, month and labels
-  - L2668 fixture: food help is
-  - L2677 hungry with no food help: the hungry row's level is the alarm's (
-  - L2681 ...and its figure is the hunger the hub's row names (
-  - L2696 fixture: the shelf's price is back, food help is
-  - L2698 fed: the hungry row's level falls to the alarm's (0), from
-  - L2699 ...the order moved with it (
-  - L2721 fixture: the premiums were at $0 and named a zero (
-  - L2723 the premiums are a node of the drawn flow now, and no zero names them
-  - L2725 the head's raised() is
-  - L2773 fixture:
-  - L2874 Research is ONE page, Policy > Research: the three tabs are gone from the area's pages
-  - L2876 fixture: the young town is founded the default way: every discovery known, none in reach
-  - L2885 fixture: the 1900 town is founded the 1900 way, so problems are in reach (
-  - L3043 fixture: the 1900 town has nobody at research (
-  - L3044 the alarm is up on the 1900 town, and the hub's row with it
-  - L3050 CAUSED: a business grant is set where no school hosts the field (room
-  - L3059 CAUSED: a Business School stands (room for
-  - L3070 fixture: somebody is at work on a problem now (
-  - L3073 fixture: no find in medicine yet, so no lane for it
-  - L3075 fixture: the find stands (
-  - L3078 the medicine lane is drawn now
-  - L3081 ...and gone with it
-  - L3083 Research, the 1900 town
-  - L3103 fixture: the town has a zone (
-  - L3105 Taxes
-  - L3106 Taxes
-  - L3107 Transfers > Schools
-  - L3108 Zoning, a zone's page
+  - L1264 at the highest wage mark the first zone still shows its whole name on a 480 px line
+  - L1313 the old-door pages (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage) are Money > The currency alone (Zoning left for the Land office with UX21: n...
+  - L1319 the old Promises landing page opens Transfers
+  - L1321 an old Promises link keeps its destination
+  - L1323 open(Wages, The ladder) lands on the floor, whose line sends the ladder to Education's After school (UX20)
+  - L1326 open(Money, Bank rules) lands on Credit's page
+  - L1327 the names set on The dials are Money's policy rate, its reform and Money with no page; its currency page and Bank rules are Policy's
+  - L1334 open(Money,
+  - L1339 open(Money, The currency) lands on Policy's Money > The currency
+  - L1348 open(Zoning,
+  - L1350 ...and the office's strip puts it back on Buy ground
+  - L1462 fixture: the young city's five, laid two at a time at 590 px, each pair needs two rows: every name meets every other
+  - L1478 at
+  - L1480 ...a young city's five within a few dollars in every order:
+  - L1482 ...five far apart in every order: all in one row
+  - L1496 ...with the knob on the tick whose name is in its tooltip, in every order: the mouse over the tick reaches that name, the knob taking no mouse
+  - L1510 Credit's track: the bank and its target at one value, in either order, each drawn in a row of its own
+  - L1691 fixture: the city of millions has a bank with a book (a rule binds only against one)
+  - L1700 the leverage floor at its lowest and the capital minimum at its highest: capital binds (
+  - L1707 the other way, the leverage floor at its highest and the capital minimum at its lowest: leverage binds (
+  - L2141 positive band dragged to zero before release
+  - L2145 the band still has taxable pay after the redraw
+  - L2147 the same thumb still moves with no proposal
+  - L2150 release stages the zero rate
+  - L2154 Apply sets the band's rate
+  - L2158 drag back out of the zero group with the estimate closed
+  - L2160 release to restore the band
+  - L2162 original offset restored
+  - L2166 every band is visible in the open list
+  - L2168 closing the zero group keeps the restored band visible
+  - L2528 fixture: a positive EI promise stages without changing the current rate or the books
+  - L2531 fixture: the native Apply sets the model's default EI replacement and records the promise
+  - L2537 fixture: native insured job loss has a positive cheque at the town's wage
+  - L2544 fixture: closing insured posts causes eligible claimants through the native EI month
+  - L2546 fixture: today's native claim differs from the unchanged last-month books
+  - L2553 fixture: the young town has claimants (
+  - L2556 the EI dial says what its figure is: \"now\", the claimants as they stand at today's cheque (
+  - L2559 ...and the cover says last month's books, the EI paid (
+  - L2562 ...and the row says last month's books with the same figure
+  - L2576 the EI words fixture restores the native ring, dial and entire proposal without changing the books
+  - L2584 only native Apply decisions remain: the temporary promise and its restoration, with their native kind, month and labels
+  - L2675 fixture: food help is
+  - L2684 hungry with no food help: the hungry row's level is the alarm's (
+  - L2688 ...and its figure is the hunger the hub's row names (
+  - L2703 fixture: the shelf's price is back, food help is
+  - L2705 fed: the hungry row's level falls to the alarm's (0), from
+  - L2706 ...the order moved with it (
+  - L2728 fixture: the premiums were at $0 and named a zero (
+  - L2730 the premiums are a node of the drawn flow now, and no zero names them
+  - L2732 the head's raised() is
+  - L2780 fixture:
+  - L2881 Research is ONE page, Policy > Research: the three tabs are gone from the area's pages
+  - L2883 fixture: the young town is founded the default way: every discovery known, none in reach
+  - L2892 fixture: the 1900 town is founded the 1900 way, so problems are in reach (
+  - L3050 fixture: the 1900 town has nobody at research (
+  - L3051 the alarm is up on the 1900 town, and the hub's row with it
+  - L3057 CAUSED: a business grant is set where no school hosts the field (room
+  - L3066 CAUSED: a Business School stands (room for
+  - L3077 fixture: somebody is at work on a problem now (
+  - L3080 fixture: no find in medicine yet, so no lane for it
+  - L3082 fixture: the find stands (
+  - L3085 the medicine lane is drawn now
+  - L3088 ...and gone with it
+  - L3090 Research, the 1900 town
+  - L3110 fixture: the town has a zone (
+  - L3112 Taxes
+  - L3113 Taxes
+  - L3114 Transfers > Schools
+  - L3115 Zoning, a zone's page
 
 ## PolicyPreviewCheck.java - 257 labelled assertions
 
@@ -39245,87 +39248,87 @@ _(no printed sections or labelled assertions found)_
   - L1575 fixture: tied to the average wage, the floor set at the average wage, or at one and a half times it, holds the share at MAX_TIE_SHARE
   - L1579 the dial at the average and at one and a half averages hold the same floor, and read the same: the share (
   - L1586 ...and every row of the card reads the same at both (
-  - L1598 a minimum of 85% binds during a shortage while pay rises from 75% towards 110% of base pay
-  - L1600 the wage line uses FloorView's target zones, including the exact upper boundary in the middle zone (REV-WGB1)
-  - L1606 fixture: the two raw settings stand in other zones than the floor the month strikes, so a knob at the setting would be in the wrong zone
-  - L1608 the wage line's knob at both dials stands at the floor the month strikes (
-  - L1628 tied, on fixed figures: the month's top struck the floor at
-  - L1650 applied at the average and nothing staged, each floor figure names its date: THE FLOOR
-  - L1658 fixture: that job, paid half the average, is counted as paid the floor though it is paid neither the setting nor next month's floor
-  - L1660 ...and the words under the knob and the count's caption count exactly whom paidTotal() counts, those
-  - L1671 a floor a hair over the going rate and one a hair under it print the same money and share, and still name their dates: two zones;
-  - L1692 two floors that print the same money in the same zone but a different share name their dates, and two that print the same everywhere do not
-  - L1700 fixture: applied at the average, the floor in force reads the average today, and that job is paid under the floor the month strikes
-  - L1702 applied at the average and staged at one and a half averages, both settings strike the same floor next month (
-  - L1707 ...and the knob stands at that floor staged and unstaged (
-  - L1712 tied, played: the month struck the floor where the preview put it, at
-  - L1714 ...and the line under the floor says so
-  - L1730 ...every job's wage the step toward the month's own target at the previewed floor, so within HOLD_TOLERANCE of the preview, posts or none;
-- **L1739 8. the fund's withdrawal: next month's due, and a year on earning nothing**
-  - L1750 fixture: a fund of cash alone, three steps a month, its year-end dial at nothing, none of its cash idle
-  - L1757 at the withdrawal in force the preview's due is next month's
-  - L1770 a year on, earning nothing, is the value x (1 - rate)^12 - what twelve of its withdrawals leave
-  - L1774 fixture: the rule's rooms are a finite number
-  - L1783 fixture: a share order by hand waits and reserves some of the fund's cash
-  - L1785 paying in past the rooms creates idle cash
-  - L1786 fixture: the fund has active value beside its idle cash
-  - L1788 with idle cash the preview's due is the city's, and the model's on the idle cash it holds
-  - L1810 with idle cash, at each step of the dial the preview's due is the model's on it
-  - L1811 ...and a year on is the invested part x (1 - rate)^12 and the idle x (1 - the larger of rate and the 24th)^12, what twelve withdrawals leave
-- **L1818 5. after a load the take at the city's own policy is the saved month's**
-  - L1828 loaded, the take is the one struck before the save: profit, sales, wage and property
-  - L1831 ...the bank's next bill
-  - L1832 ...the contribution off the wage bill
-  - L1833 ...and the EI bill on the pool
-- **L1838 9. zoning's before and after: staged on a copy, applied, the preview is the model**
-  - L1843 fixture: the city's ground holds forest, and it has no zone and no law
-  - L1846 at the city's own zoning a sector's zone is nothing, and the tax moves by nothing
-  - L1854 the copy is detached: the city holds no zone and keeps no forest, and its decisions are untouched
-  - L1861 applied, the zone holds what the preview said, at the size it said
-  - L1864 ...what that ground would fetch at the going price, and the price given up selling it at the zone's
-  - L1867 ...the forest's three kinds, the wood kept and the wood that may be cut, and the ground free for anyone
-  - L1886 fixture: three diners stand in the zone, so the zone gives relief
-  - L1887 un-zoning previews the property tax rising by the relief, and applied it does
-- **L1913 10. the port dues: last month's tonnes at each kind's due, times the dial (FR4)**
-  - L1936 the berth stands at the default dial and each preview berth follows the model
-  - L1938 the port twin applied the dial 2
-  - L1939 fixture: the port carried tonnes
-  - L1940 carried tonnes pay dues at the positive dial
-  - L1941 fixture: the port struck a bulk quote
-  - L1947 fixture: the port twins have the same trade and crew quote
-  - L1949 at the city's own dial the dues previewed are the month's, to the bit: Freight's, the treasury's and the accounts'
-  - L1955 at the dial 2 the dues previewed are twice the month's, and the twin that ran the month at 2 paid them, to the cent
-  - L1957 the twin at 2 paid the previewed dues
-  - L1960 at the dial 0 they are none, and the budget falls by the month's dues
-  - L1962 at 2 the budget rises by them, the dues' move alone, and a set that moves no dial moves it by nothing
-  - L1967 a tonne's handling at the city's dial is the division's quote, to the bit; at 2 it is dearer by the kind's default due
-  - L1971 the twin billed at 2 quotes the preview's handling
-  - L1977 the copy's dial clamps as the city's: past the top is the top, below none is none, and the city's own dial stays where it was
-- **L1997 11. the lending rules (HO4): the preview's card and first home are the model's, and each rule moves them**
-  - L2006 fixture: the city is on the rules the card and the home loan were built on, and its card's price is under both caps
-  - L2011 at the rules in force the card's rate is the bank's, and the share its minimum asks is the arrears line's divisor at the default minimum
-  - L2014 ...the first home is bought with the smallest down payment, insured, at CMHC's premium over the default amortization, and the closing tax on top
-  - L2018 ...at the bank's insured posted rate, tested at the stress add-on over it, with the TDS room the two shares leave
-  - L2025 a cap under the card's price is the card's rate, and the share its minimum asks follows that rate; the home is unmoved
-  - L2028 a cap at the dial's top leaves the card's price as it is: the cap never raises a rate
-  - L2031 the minimum at the dial's top asks the larger of it and the month's interest plus CARD_MIN_PRINCIPAL, which is the top itself under the cap; the rate is unmoved
-  - L2034 ...and at the dial's floor it asks the interest plus CARD_MIN_PRINCIPAL, the other branch, under what the default minimum asks
-  - L2040 the stress add-on up one step moves the stress rate up by exactly that step and the loan the tests pass strictly down; the contract rate is unmoved
-  - L2043 ...with no add-on the stress rate is the contract rate and the loan the tests pass is strictly larger
-  - L2048 fixture: the GDS moved up is still under the TDS, so the GDS is the binding test in both
-  - L2050 GDS up (TDS above it) moves the loan the tests pass up in the ratio of the two shares, the stressed payment being the same
-  - L2055 fixture: the GDS dial reaches over the TDS, where the TDS binds instead
-  - L2057 GDS over the TDS no longer moves the loan: the TDS binds, at its ratio to the default GDS, and no TDS room is left
-  - L2061 fixture: the TDS dial reaches under the default GDS
-  - L2063 TDS set under the GDS: the loan now follows the TDS, at its ratio to the default GDS, strictly under the loan with the TDS above, and no TDS room is left
-  - L2068 fixture: the minimum down payment dial's top is the line under which a loan is insured, and the amortization dial holds SURCHARGE_PAST_MONTHS
-  - L2072 a minimum down payment of 20% is bought at 20% down, uninsured, with no premium, at the bank's uninsured rate (which is not the insured one), the closing tax...
-  - L2077 a minimum between the two is bought at the first step over it, still insured, at that step's lower premium
-  - L2082 an amortization of SURCHARGE_PAST_MONTHS has no surcharge on the premium: the model's, and the default's less AMORTIZATION_SURCHARGE
-  - L2085 ...and the loan the tests pass is strictly smaller over the shorter amortization
-  - L2087 the preview moved no rule of the city's, and wrote nothing to the decision log: it still reads what it read
-  - L2106 with the
-  - L2109 ...a home a millionth dearer is not passed, and a millionth cheaper is passed with room to spare
+  - L1599 a minimum of 85% binds during a shortage while pay rises from 75% towards 110% of base pay
+  - L1601 the wage line uses FloorView's target zones, including the exact upper boundary in the middle zone (REV-WGB1)
+  - L1607 fixture: the two raw settings stand in other zones than the floor the month strikes, so a knob at the setting would be in the wrong zone
+  - L1609 the wage line's knob at both dials stands at the floor the month strikes (
+  - L1629 tied, on fixed figures: the month's top struck the floor at
+  - L1651 applied at the average and nothing staged, each floor figure names its date: THE FLOOR
+  - L1659 fixture: that job, paid half the average, is counted as paid the floor though it is paid neither the setting nor next month's floor
+  - L1661 ...and the words under the knob and the count's caption count exactly whom paidTotal() counts, those
+  - L1672 a floor a hair over the going rate and one a hair under it print the same money and share, and still name their dates: two zones;
+  - L1693 two floors that print the same money in the same zone but a different share name their dates, and two that print the same everywhere do not
+  - L1701 fixture: applied at the average, the floor in force reads the average today, and that job is paid under the floor the month strikes
+  - L1703 applied at the average and staged at one and a half averages, both settings strike the same floor next month (
+  - L1708 ...and the knob stands at that floor staged and unstaged (
+  - L1713 tied, played: the month struck the floor where the preview put it, at
+  - L1715 ...and the line under the floor says so
+  - L1731 ...every job's wage the step toward the month's own target at the previewed floor, so within HOLD_TOLERANCE of the preview, posts or none;
+- **L1740 8. the fund's withdrawal: next month's due, and a year on earning nothing**
+  - L1751 fixture: a fund of cash alone, three steps a month, its year-end dial at nothing, none of its cash idle
+  - L1758 at the withdrawal in force the preview's due is next month's
+  - L1771 a year on, earning nothing, is the value x (1 - rate)^12 - what twelve of its withdrawals leave
+  - L1775 fixture: the rule's rooms are a finite number
+  - L1784 fixture: a share order by hand waits and reserves some of the fund's cash
+  - L1786 paying in past the rooms creates idle cash
+  - L1787 fixture: the fund has active value beside its idle cash
+  - L1789 with idle cash the preview's due is the city's, and the model's on the idle cash it holds
+  - L1811 with idle cash, at each step of the dial the preview's due is the model's on it
+  - L1812 ...and a year on is the invested part x (1 - rate)^12 and the idle x (1 - the larger of rate and the 24th)^12, what twelve withdrawals leave
+- **L1819 5. after a load the take at the city's own policy is the saved month's**
+  - L1829 loaded, the take is the one struck before the save: profit, sales, wage and property
+  - L1832 ...the bank's next bill
+  - L1833 ...the contribution off the wage bill
+  - L1834 ...and the EI bill on the pool
+- **L1839 9. zoning's before and after: staged on a copy, applied, the preview is the model**
+  - L1844 fixture: the city's ground holds forest, and it has no zone and no law
+  - L1847 at the city's own zoning a sector's zone is nothing, and the tax moves by nothing
+  - L1855 the copy is detached: the city holds no zone and keeps no forest, and its decisions are untouched
+  - L1862 applied, the zone holds what the preview said, at the size it said
+  - L1865 ...what that ground would fetch at the going price, and the price given up selling it at the zone's
+  - L1868 ...the forest's three kinds, the wood kept and the wood that may be cut, and the ground free for anyone
+  - L1887 fixture: three diners stand in the zone, so the zone gives relief
+  - L1888 un-zoning previews the property tax rising by the relief, and applied it does
+- **L1914 10. the port dues: last month's tonnes at each kind's due, times the dial (FR4)**
+  - L1937 the berth stands at the default dial and each preview berth follows the model
+  - L1939 the port twin applied the dial 2
+  - L1940 fixture: the port carried tonnes
+  - L1941 carried tonnes pay dues at the positive dial
+  - L1942 fixture: the port struck a bulk quote
+  - L1948 fixture: the port twins have the same trade and crew quote
+  - L1950 at the city's own dial the dues previewed are the month's, to the bit: Freight's, the treasury's and the accounts'
+  - L1956 at the dial 2 the dues previewed are twice the month's, and the twin that ran the month at 2 paid them, to the cent
+  - L1958 the twin at 2 paid the previewed dues
+  - L1961 at the dial 0 they are none, and the budget falls by the month's dues
+  - L1963 at 2 the budget rises by them, the dues' move alone, and a set that moves no dial moves it by nothing
+  - L1968 a tonne's handling at the city's dial is the division's quote, to the bit; at 2 it is dearer by the kind's default due
+  - L1972 the twin billed at 2 quotes the preview's handling
+  - L1978 the copy's dial clamps as the city's: past the top is the top, below none is none, and the city's own dial stays where it was
+- **L1998 11. the lending rules (HO4): the preview's card and first home are the model's, and each rule moves them**
+  - L2007 fixture: the city is on the rules the card and the home loan were built on, and its card's price is under both caps
+  - L2012 at the rules in force the card's rate is the bank's, and the share its minimum asks is the arrears line's divisor at the default minimum
+  - L2015 ...the first home is bought with the smallest down payment, insured, at CMHC's premium over the default amortization, and the closing tax on top
+  - L2019 ...at the bank's insured posted rate, tested at the stress add-on over it, with the TDS room the two shares leave
+  - L2026 a cap under the card's price is the card's rate, and the share its minimum asks follows that rate; the home is unmoved
+  - L2029 a cap at the dial's top leaves the card's price as it is: the cap never raises a rate
+  - L2032 the minimum at the dial's top asks the larger of it and the month's interest plus CARD_MIN_PRINCIPAL, which is the top itself under the cap; the rate is unmoved
+  - L2035 ...and at the dial's floor it asks the interest plus CARD_MIN_PRINCIPAL, the other branch, under what the default minimum asks
+  - L2041 the stress add-on up one step moves the stress rate up by exactly that step and the loan the tests pass strictly down; the contract rate is unmoved
+  - L2044 ...with no add-on the stress rate is the contract rate and the loan the tests pass is strictly larger
+  - L2049 fixture: the GDS moved up is still under the TDS, so the GDS is the binding test in both
+  - L2051 GDS up (TDS above it) moves the loan the tests pass up in the ratio of the two shares, the stressed payment being the same
+  - L2056 fixture: the GDS dial reaches over the TDS, where the TDS binds instead
+  - L2058 GDS over the TDS no longer moves the loan: the TDS binds, at its ratio to the default GDS, and no TDS room is left
+  - L2062 fixture: the TDS dial reaches under the default GDS
+  - L2064 TDS set under the GDS: the loan now follows the TDS, at its ratio to the default GDS, strictly under the loan with the TDS above, and no TDS room is left
+  - L2069 fixture: the minimum down payment dial's top is the line under which a loan is insured, and the amortization dial holds SURCHARGE_PAST_MONTHS
+  - L2073 a minimum down payment of 20% is bought at 20% down, uninsured, with no premium, at the bank's uninsured rate (which is not the insured one), the closing tax...
+  - L2078 a minimum between the two is bought at the first step over it, still insured, at that step's lower premium
+  - L2083 an amortization of SURCHARGE_PAST_MONTHS has no surcharge on the premium: the model's, and the default's less AMORTIZATION_SURCHARGE
+  - L2086 ...and the loan the tests pass is strictly smaller over the shorter amortization
+  - L2088 the preview moved no rule of the city's, and wrote nothing to the decision log: it still reads what it read
+  - L2107 with the
+  - L2110 ...a home a millionth dearer is not passed, and a millionth cheaper is passed with room to spare
 
 ## PopulationCheck.java - 193 labelled assertions
 
