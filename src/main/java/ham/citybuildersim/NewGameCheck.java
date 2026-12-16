@@ -1814,7 +1814,7 @@ public class NewGameCheck {
                 "FundScreen.query", "FundScreen.resultsFilter", "FundScreen.resultsQuery", "FundScreen.searchRows", "HistoryScreen.gdpLayers",
                 "HistoryScreen.historyLog", "HistoryScreen.historySeeded", "InfrastructureScreen.freightDivision", "LandScreen.detailsOpen", "HouseholdDebtPanel.adult",
                 "HouseholdDebtPanel.annual", "HouseholdDebtPanel.stage", "HouseholdDebtPanel.tier", "PeopleScreen.householdPerFamily", "PeopleScreen.yearView",
-                "PeopleScreen.coverView", "PeopleScreen.statementView", "PolicyScreen.promisesView", "AlertsScreen.order",
+                "PeopleScreen.matrixView", "PeopleScreen.statementView", "PolicyScreen.promisesView", "AlertsScreen.order",
                 "ServicesScreen.schoolingStage", "RankingsScreen.aroundYou", "RankingsScreen.atAge", "RankingsScreen.browseAll", "RankingsScreen.drawer",
                 "RankingsScreen.filter", "RankingsScreen.measure", "SectorScreen.freightDivision", "SectorScreen.showChange",
                 "SectorScreen.showShare", "SectorScreen.statementView", "TradeScreen.byBusiness", "PartnersPage.good", "PartnersPage.span", "TradeScreen.showRiver");

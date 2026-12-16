@@ -1,6 +1,6 @@
 # GameFiles.java - 1,389 lines · 115 methods · 15 constants · model
 
-`ham/citybuildersim/GameFiles.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GameFiles.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > Where the game keeps its files, and how it writes them.
 > 

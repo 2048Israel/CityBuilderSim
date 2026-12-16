@@ -391,6 +391,23 @@ own words, and it is the requirement.
   bank, bonds, the treasury and funds; `DataSave`, `HistorySave`, the load
   path, `SAVE_FORMAT`; threads and the UI-wide; BP1: a review costs 190k-260k
   tokens). The review line is a floor.
+- **Review rounds: one full review, then fixes only** (Jerus, 2026-12-15,
+  desk chat, on capping rounds with follow-up batches: "but then follow up
+  batches explode, into endless recurssion.. everywhere endless recursion even
+  now partially. then follow up have review upons review, and follow ups of
+  follow ups endlessly..."; on this rule: "Yes, send it"). Round 1 is the only
+  full review; its findings are the batch's complete list. Round 2 and later
+  check only that those findings were fixed properly and that the fixes did
+  not break the lines they touched: never a fresh hunt over the delta. A new
+  problem found after round 1 holds the batch only if a player would actually
+  lose a save or money, or the game would crash; "would actually" means a
+  player could plausibly reach it, not a setup no player has (SAVE1's
+  symlinked `XDG_DATA_HOME`). Anything else is dropped under "No batch adds
+  rows": no row, no Pending, no note asking for one, no follow-up batch. A
+  reviewer's brief for round 2 or later says so. WHY: every round reviewed
+  new code and every fix made new code, so a reviewer always found something:
+  SAVE1 reached 19 rounds, CUR1 11. With the list fixed at round 1 it only
+  shrinks, and the batch ends.
 - **The orchestrator answers what it safely can** (BP1, 2026-10-23: "dont most
   end up being rec?"): a session's question on the process, the code or its
   brief; a batch's recommended calls, taken and said in the notes; a Pending

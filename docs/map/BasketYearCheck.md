@@ -1,6 +1,6 @@
 # BasketYearCheck.java - 807 lines · 37 methods · 6 constants · harnesses
 
-`ham/citybuildersim/BasketYearCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BasketYearCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > The household's basket by year (R0e slice 1): the year's basket in a city founded the 1900 way, today's in every other. Not part of the game.
 > 
@@ -32,7 +32,7 @@
 
 **Uses:** [Consumption](Consumption.md) (60), [Good](Good.md) (44), [Game](Game.md) (22), [Founding](Founding.md) (7), [Forms1900Check](Forms1900Check.md) (7), [ArrivalMix](ArrivalMix.md) (7), [HomeFuel](HomeFuel.md) (6), [FittingCheck](FittingCheck.md) (3), [EquipmentCheck](EquipmentCheck.md) (2), [Household](Household.md) (2), [Retail](Retail.md) (2), [GameFiles](GameFiles.md) (2), [CityCalendar](CityCalendar.md) (1), [BuildingManager](BuildingManager.md) (1), [HouseholdBalance](HouseholdBalance.md) (1)
 
-**Used by (1):** [HomePowerCheck](HomePowerCheck.md)
+**Used by (2):** [HomePowerCheck](HomePowerCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Sections
 

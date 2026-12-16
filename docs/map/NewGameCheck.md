@@ -1,6 +1,6 @@
 # NewGameCheck.java - 1,948 lines · 38 methods · 10 constants · harnesses
 
-`ham/citybuildersim/NewGameCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/NewGameCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > Does "Start New Game" actually start a new game?
 > 

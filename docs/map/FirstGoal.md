@@ -1,6 +1,6 @@
 # FirstGoal.java - 168 lines · 17 methods · 3 constants · model
 
-`ham/citybuildersim/FirstGoal.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FirstGoal.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > The city's first goal (FG1, Jerus 2026-12-11): the next city region of the Rankings' Real world 2025 board to pass in
 > people, one step up at a time - "next to pass: Hobart at 60,001 people" - and, once the city has passed it, the one

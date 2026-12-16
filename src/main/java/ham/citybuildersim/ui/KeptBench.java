@@ -3507,7 +3507,8 @@ public final class KeptBench {
                 case "mirrorGround" -> n instanceof Region && !(n instanceof Pane) && n.getCursor() == javafx.scene.Cursor.HAND
                         && n.getOnMouseClicked() != null && style.startsWith("-fx-background-radius: 4;");
                 case "policyRow" -> n instanceof HBox && n.getOnMouseClicked() != null && !n.getProperties().containsKey(Pieces.RANK_KEY)
-                        && style.contains("-fx-padding: 4 6 4 6; -fx-background-radius: 6;") && style.contains("-fx-cursor: hand");
+                        && (n.getProperties().containsKey("policy.payer") || style.contains("-fx-padding: 4 6 4 6; -fx-background-radius: 6;"))
+                        && style.contains("-fx-cursor: hand");
                 default -> throw new IllegalArgumentException(kind);
             };
             if (it) found.add(n);
@@ -5827,13 +5828,23 @@ public final class KeptBench {
         return n[0];
     }
 
-    /** The cards of the page that are doors - a card's ground, a hand and a click: the hub's area cards, a tax's card on Taxes (KP2b); not the vitals strip's cells (Pieces.limitCell), which have no ground. */
-    public List<VBox> policyDoors() {
-        List<VBox> out = new ArrayList<>();
+    /** The clickable hub cards and tax rows whose hover style must survive the next draw. */
+    public List<Node> policyDoors() {
+        List<Node> out = new ArrayList<>();
         each(column, n -> {
             if (n instanceof VBox v && v.getOnMouseClicked() != null && v.getStyle().contains("-fx-cursor: hand") && v.getStyle().contains("-fx-background-radius: 8")) out.add(v);
+            if (n instanceof HBox && n.getOnMouseClicked() != null && n.getProperties().containsKey(PolicyScreen.TAX_ROW_OF)) out.add(n);
         });
         return out;
+    }
+
+    /** The payer's visible estimate and a held slider in page order (TXS2). */
+    public List<Node> estimateAndDial(String payer, Node held) {
+        List<Node> order = new ArrayList<>();
+        each(column, n -> {
+            if (n == held || payer.equals(n.getProperties().get("policy.estimate")) && n instanceof VBox v && !v.getChildren().isEmpty()) order.add(n);
+        });
+        return order;
     }
 
     /** What HOW STRICT's line says for a thumb at a place on the dial (KP2b): the words under the dial at that step, as the screen's own function makes them. */
@@ -5929,9 +5940,9 @@ public final class KeptBench {
 
     /** A door card of the page (policyDoors()) that has a label with these words, clicked as a press on it would: false if there is none. */
     public boolean policyDoorClick(String title) {
-        for (VBox door : policyDoors()) {
+        for (Node door : policyDoors()) {
             if (find(door, Label.class, l -> title.equals(l.getText())) != null && door.getOnMouseClicked() != null) {
-                door.getOnMouseClicked().handle(null);
+                FrameBench.click(door);
                 return true;
             }
         }
@@ -6656,21 +6667,21 @@ public final class KeptBench {
             s.revealOpened = false;
             s.detailsOpen.remove("statement");
             // UX20: the matrix on Left over, the open books on The flow, their camera at fit: the page as it opens.
-            s.coverView = false;
+            s.matrixView = PeopleScreen.LEFT_VIEW;
             s.statementView = false;
             s.booksCamera.fit();
             householdColumnWidth(0);
         });
     }
 
-    /** The matrix's two views, in the switch's order: Left over, Months of cover (UX20: they were One household and All of them before the matrix). */
+    /** The matrix's three views, in the switch's order: Left over, Net worth, Months of cover (UX20: they were One household and All of them before the matrix). */
     public static List<String> householdViews() {
-        return List.of(PeopleScreen.LEFT_VIEW, PeopleScreen.COVER_VIEW);
+        return List.of(PeopleScreen.LEFT_VIEW, PeopleScreen.WORTH_VIEW, PeopleScreen.COVER_VIEW);
     }
 
     /** The view picked, as the switch's chip would put it (the next draw shows it). */
     public void householdView(String view) {
-        ui.peopleScreen.coverView = PeopleScreen.COVER_VIEW.equals(view);
+        ui.peopleScreen.matrixView = view;
     }
 
     /**
@@ -6804,7 +6815,7 @@ public final class KeptBench {
        UX20 (H-A2): PEOPLE'S HEAD, ALARMS AND GROUPS; HOUSEHOLD MONEY'S MATRIX, ITS SWITCH, AND THE BOOKS OF A HOUSEHOLD OR A TIER
 
        What the redone pages hand back across a month, read as nodes: the head card, each alarm row and the six groups; the matrix's
-       cells, one object each; the switch of the matrix (Left over, Months of cover) and of the books (The flow, The statement), each chip
+       cells, one object each; the switch of the matrix (Left over, Net worth, Months of cover) and of the books (The flow, The statement), each chip
        a button the strip lights by its accent edge; and the open books' card, its SankeyPane and its camera. The hands set the screen's
        fields as a click on the chip or the cell would (the next draw shows them), the readers look at what the page drew.
        ===================================================================== */
@@ -6853,7 +6864,7 @@ public final class KeptBench {
         each(column, n -> {
             if (!(n instanceof javafx.scene.layout.GridPane grid)) return;
             each(grid, k -> {
-                if (k instanceof Labeled l && "every household".equals(l.getText())) found[0] = grid;
+                if (k instanceof Labeled l && "Every household".equals(l.getText())) found[0] = grid;
             });
         });
         return found[0];
@@ -6909,14 +6920,15 @@ public final class KeptBench {
         return out;
     }
 
-    /** The matrix's switch: Left over, Months of cover. */
+    /** The matrix's switch: Left over, Net worth, Months of cover. */
     public List<javafx.scene.control.Button> householdSwitch() {
-        return chips(PeopleScreen.LEFT_VIEW, PeopleScreen.COVER_VIEW);
+        return chips(PeopleScreen.LEFT_VIEW, PeopleScreen.WORTH_VIEW, PeopleScreen.COVER_VIEW);
     }
 
-    /** The words of the matrix's two views and of the books' two halves, as the page's chips say them. */
+    /** The words of the matrix's three views and of the books' two halves, as the page's chips say them. */
     public static String leftViewName() { return PeopleScreen.LEFT_VIEW; }
 
+    public static String worthViewName() { return PeopleScreen.WORTH_VIEW; }
     public static String coverViewName() { return PeopleScreen.COVER_VIEW; }
 
     public static String flowHalf() { return PeopleScreen.FLOW_HALF; }
@@ -6941,9 +6953,9 @@ public final class KeptBench {
         return found;
     }
 
-    /** Whether the matrix shows months of cover, as the screen holds it. */
-    public boolean householdCoverView() {
-        return ui.peopleScreen.coverView;
+    /** The selected view of the matrix, as the screen holds it. */
+    public String householdMatrixView() {
+        return ui.peopleScreen.matrixView;
     }
 
     /** Whether the open books show the statement half, as the screen holds it. */

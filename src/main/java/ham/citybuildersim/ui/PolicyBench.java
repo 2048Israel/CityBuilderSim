@@ -9,6 +9,7 @@ import java.util.List;
 
 import javafx.scene.Node;
 import javafx.scene.control.Labeled;
+import javafx.scene.control.Slider;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
@@ -214,17 +215,16 @@ public final class PolicyBench {
         return done[0];
     }
 
-    /** A chip of a strip docked beside the panel (Who pays' switch of the four taxes) pressed as its button is; false with none of those words. */
-    private boolean dockChip(String words) throws Exception {
+    /** A tab of either text strip on Taxes, including one in the dock. */
+    private boolean taxTab(String words) throws Exception {
         boolean[] done = {false};
-        act(() -> {
-            if (!frame.ui.frame.dock.showing()) return;
-            FrameBench.walk(frame.ui.frame.dock.box, n -> {
-                if (done[0] || !(n instanceof javafx.scene.control.Button k) || !(n.getParent() instanceof javafx.scene.layout.FlowPane) || !words.equals(k.getText())) return;
+        act(() -> walkPage(n -> {
+            if (!done[0] && n instanceof javafx.scene.control.Button button && words.equals(button.getText())
+                    && n.getParent().getProperties().containsKey("policy.tax.tabs")) {
                 done[0] = true;
-                k.fire();
-            });
-        });
+                button.fire();
+            }
+        }));
         return done[0];
     }
 
@@ -722,7 +722,7 @@ public final class PolicyBench {
     }
 
     /** A chip of a strip (Who pays' switch of the four taxes) pressed as its button is: it hears the action, not a click on the node, so press() does not find it. False with none of those words. */
-    public boolean pressChip(String words) throws Exception { return money.pageChip(words) || dockChip(words); }
+    public boolean pressChip(String words) throws Exception { return money.pageChip(words) || taxTab(words); }
 
     private Node tileNode(String area) {
         PolicyScreen.Tile want = null;
@@ -832,8 +832,11 @@ public final class PolicyBench {
     public record LeverView(String key, String name, double min, double max, double step, double current, String readMin, String readMax,
                             String readCurrent, double staged) { }
 
-    /** One of Who pays' rows as the page draws it: its icon's path, its name, what it is taxed on, its figure, its chip, and whether its own rate is open under it. */
-    public record RowView(String icon, String name, String base, String figure, String chip, boolean open) { }
+    /** A payer as drawn, including the reading on the inline dial and any struck-through rate. */
+    public record RowView(String name, String base, String figure, String rate, String previous, boolean open,
+                          String credit, boolean dial, boolean tick, boolean reset) {
+        public boolean refund() { return !credit.isEmpty(); }
+    }
 
     /** A payer's allocated text room against its longest unbroken word, measured in its actual font. */
     public record PayerNameRoom(String name, double room, double wordWidth) { }
@@ -934,13 +937,13 @@ public final class PolicyBench {
 
     /* ----- YOUR TAXES (TXS1): a row each for the four taxes, and the three together, as the page draws them ----- */
 
-    /** The last row's name among the rows of YOUR TAXES: the three income taxes together. */
+    /** The first row's name among the rows of YOUR TAXES: the three income taxes together. */
     public static final String TOGETHER = PolicyScreen.TOGETHER_ROW;
 
-    /** One row of YOUR TAXES: its tax ("together" for the last), the words under its name, the rate it reads, whether it is marked open, and whether its − and its + are on. */
+    /** One row of YOUR TAXES: its tax ("together" for the first), the words under its name, the rate it reads, whether it is marked open, and whether its − and its + are on. */
     public record TaxRowView(String tax, String words, String reading, boolean open, boolean downOn, boolean upOn) { }
 
-    /** The rows of YOUR TAXES as drawn, top to bottom: Profit, Sales, Wage, Property, then the three together. */
+    /** The rows of YOUR TAXES as drawn, top to bottom: All three, Profit, Sales, Wage, Property. */
     public List<TaxRowView> yourTaxes() throws Exception {
         return FollowBench.fx(() -> {
             List<TaxRowView> out = new ArrayList<>();
@@ -953,7 +956,9 @@ public final class PolicyBench {
                         if (Boolean.TRUE.equals(l.getProperties().get(PolicyScreen.TAX_ROW_WORDS))) said[0] = l.getText();
                         if (Boolean.TRUE.equals(l.getProperties().get(PolicyScreen.TAX_ROW_READING))) said[1] = l.getText();
                     }
-                    if (m instanceof javafx.scene.control.Button b && b.getProperties().get(PolicyScreen.TAX_ROW_STEP) instanceof Integer sign) on[sign < 0 ? 0 : 1] = !b.isDisabled();
+                    if (m instanceof javafx.scene.control.Slider s && s.getProperties().get("kept.reading") instanceof Labeled read) said[1] = read.getText();
+                    if (m instanceof javafx.scene.control.Button b && ("−".equals(b.getText()) || "+".equals(b.getText())))
+                        on["−".equals(b.getText()) ? 0 : 1] = !b.isDisabled();
                 });
                 out.add(new TaxRowView(tax, said[0], said[1], Boolean.TRUE.equals(row.getProperties().get(PolicyScreen.TAX_ROW_OPEN)), on[0], on[1]));
             });
@@ -961,7 +966,7 @@ public final class PolicyBench {
         });
     }
 
-    /** The row of this tax ("together" for the last) on the page, or null. */
+    /** The row of this tax ("together" for the first) on the page, or null. */
     private Node taxRowNode(String tax) {
         Node[] at = {null};
         walkPage(n -> {
@@ -977,7 +982,7 @@ public final class PolicyBench {
             if (row == null) throw new IllegalArgumentException("no row " + tax + " on the page");
             javafx.scene.control.Button[] at = {null};
             FrameBench.walk(row, m -> {
-                if (m instanceof javafx.scene.control.Button b && Integer.valueOf(sign < 0 ? -1 : 1).equals(b.getProperties().get(PolicyScreen.TAX_ROW_STEP))) at[0] = b;
+                if (m instanceof javafx.scene.control.Button b && (sign < 0 ? "−" : "+").equals(b.getText())) at[0] = b;
             });
             if (at[0] == null) throw new IllegalArgumentException("no " + (sign < 0 ? "−" : "+") + " on the " + tax + " row");
             at[0].fire();
@@ -1063,57 +1068,125 @@ public final class PolicyBench {
         });
     }
 
-    /** Who pays' rows, top to bottom: the payers, then the refunds (the rows whose chip says "refund"). */
+    /** The visible payers. Read the actual controls, including the bank's lack of one. */
     public List<RowView> payerRows() throws Exception {
         return FollowBench.fx(() -> {
             List<RowView> out = new ArrayList<>();
             walkPage(n -> {
-                // The path line is 40 high too (Frame.PATH_HEIGHT) and says four words and more: it is not a payer.
-                if (!(n instanceof HBox row) || row == frame.ui.frame.pathLine || row.getMinHeight() != 40 || !PagePictures.shown(row)) return;
-                List<String> said = labelsOf(row);
-                String[] icon = {null};
-                FrameBench.walk(row, m -> {
-                    if (icon[0] == null && m instanceof javafx.scene.shape.SVGPath path) icon[0] = path.getContent();
-                });
-                if (said.size() < 4) return;
-                Labeled[] fields = new Labeled[3];
+                if (!(n instanceof HBox row) || !row.getProperties().containsKey("policy.payer") || !PagePictures.shown(row)) return;
+                String[] text = {"", "", "", "", "", ""};
+                boolean[] parts = new boolean[3];
                 FrameBench.walk(row, child -> {
+                    if (child instanceof javafx.scene.control.Slider s && s.getProperties().get("kept.reading") instanceof Labeled reading) {
+                        parts[0] = true;
+                        text[3] = reading.getText();
+                        if (s.getParent() instanceof HBox line) for (Node tick : line.getChildren()) {
+                            if (!tick.isManaged() && tick.isMouseTransparent() && tick.getLayoutBounds().getHeight() > 0) {
+                                double at = s.getLayoutX() + Ladder.Marks.INSET
+                                        - s.getMin() / (s.getMax() - s.getMin()) * (s.getWidth() - 2 * Ladder.Marks.INSET);
+                                parts[1] = Math.abs(tick.getLayoutX() + tick.getLayoutBounds().getWidth() / 2 - at) < 2;
+                            }
+                        }
+                    }
+                    if (child instanceof javafx.scene.text.Text t && t.isStrikethrough()) text[4] = t.getText();
                     if (!(child instanceof Labeled label)) return;
-                    if (label.getProperties().get("policy.payer.name") instanceof String) fields[0] = label;
-                    if (Boolean.TRUE.equals(label.getProperties().get("policy.payer.amount"))) fields[1] = label;
-                    if (Boolean.TRUE.equals(label.getProperties().get("policy.payer.rate"))) fields[2] = label;
+                    if (label.getProperties().containsKey("policy.payer.name")) text[0] = label.getText();
+                    if (label.getProperties().containsKey("policy.payer.amount")) text[2] = label.getText();
+                    if (label.getText() != null && label.getText().contains("points")) text[1] = label.getText();
+                    if (label.getText() != null && label.getText().contains(" credit · ")) text[5] = label.getText();
+                    if ("Reset".equals(label.getText())) parts[2] = true;
                 });
-                if (fields[0] != null && fields[1] != null && fields[2] != null) {
-                    List<String> named = labelsOf(fields[0].getParent());
-                    out.add(new RowView(icon[0], fields[0].getText(), named.size() > 1 ? named.get(1) : "", fields[1].getText(), fields[2].getText(), said.contains("▾")));
-                    return;
-                }
-                boolean open = said.size() > 4 && "▾".equals(said.get(4));
-                out.add(new RowView(icon[0], said.get(0), said.get(1), said.get(2), said.get(3), open));
+                out.add(new RowView(text[0], text[1], text[2], text[3], text[4],
+                        Boolean.TRUE.equals(row.getProperties().get("policy.payer.open")),
+                        text[5], parts[0], parts[1], parts[2]));
             });
             return out;
         });
     }
 
-    /** The path of the icon beside these words: the first icon on the label itself (a chip's graphic) or in the nearest rows round it. */
-    public String iconBeside(String words) throws Exception {
+    /** The figures in the drawn before/after line, separate from the header's rates and the tray. */
+    public List<String> effectFigures(String label) throws Exception {
         return FollowBench.fx(() -> {
-            String[] at = {null};
+            List<String> out = new ArrayList<>();
             walkPage(n -> {
-                if (at[0] != null || !(n instanceof Labeled l) || !words.equals(l.getText()) || !PagePictures.shown(n)) return;
-                Node up = l;
-                for (int i = 0; i < 4 && up != null && at[0] == null; i++, up = up.getParent()) {
-                    String[] found = {null};
-                    FrameBench.walk(up, m -> {
-                        if (found[0] == null && m instanceof javafx.scene.shape.SVGPath path && PagePictures.shown(m)) found[0] = path.getContent();
-                    });
-                    at[0] = found[0];
+                if (n instanceof Labeled l && label.equals(l.getText()) && PagePictures.shown(l)
+                        && l.getParent() instanceof HBox left && left.getParent() instanceof HBox line
+                        && line.getChildren().size() == 2 && line.getChildren().get(1) instanceof HBox figures) {
+                    for (Node child : figures.getChildren()) if (child instanceof Labeled figure) out.add(figure.getText());
                 }
             });
-            return at[0];
+            return out;
         });
     }
 
+    /** The actual payer control, looked up again after its ledger group changes. */
+    private Slider payerDial(String key) {
+        Slider[] dial = {null};
+        walkPage(row -> {
+            if (key.equals(row.getProperties().get("policy.payer")) && PagePictures.shown(row)) {
+                FrameBench.walk(row, n -> { if (n instanceof Slider s) dial[0] = s; });
+            }
+        });
+        return dial[0];
+    }
+
+    public Slider payerDial(String key, boolean hold) throws Exception {
+        return FollowBench.fx(() -> {
+            Slider s = payerDial(key);
+            if (hold && s != null) {
+                javafx.event.Event.fireEvent(s, FrameBench.mouse(s, javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
+                s.setValue(s.getValue() + s.getBlockIncrement());
+            }
+            return s;
+        });
+    }
+
+    /** Move the same pressed slider, without sending a release or redrawing the page. */
+    public boolean dragHeld(String key, Slider original, double thumb) throws Exception {
+        return FollowBench.fx(() -> {
+            if (original == null || original != payerDial(key) || !Kept.held(original)) return false;
+            original.setValue(thumb);
+            return Math.abs(original.getValue() - thumb) < 1e-9;
+        });
+    }
+
+    public boolean releaseHeld(String key, Slider original, double thumb) throws Exception {
+        return FollowBench.fx(() -> {
+            boolean same = original != null && original == payerDial(key) && Kept.held(original)
+                    && Math.abs(original.getValue() - thumb) < 1e-9;
+            if (same) javafx.event.Event.fireEvent(original, FrameBench.mouse(original, javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
+            return same;
+        });
+    }
+
+    /** Press the actual Reset of this payer, even when several are set. */
+    public void resetPayer(String key) throws Exception {
+        act(() -> {
+            javafx.scene.control.Button[] reset = {null};
+            walkPage(row -> {
+                if (key.equals(row.getProperties().get("policy.payer"))) FrameBench.walk(row, n -> {
+                    if (n instanceof javafx.scene.control.Button b && "Reset".equals(b.getText())) reset[0] = b;
+                });
+            });
+            if (reset[0] == null) throw new IllegalArgumentException("no Reset for " + key);
+            reset[0].fire();
+        });
+    }
+
+    /** The actual window edges too. A row can fit its parent and still be outside the window. */
+    public boolean taxesInWindow() throws Exception {
+        return FollowBench.fx(() -> {
+            var f = frame.ui.frame;
+            List<Node> parts = new ArrayList<>(List.of(f.sheet));
+            if (f.dock.showing()) parts.add(f.dock.scroller);
+            for (Node n : parts) {
+                var bounds = n.localToScene(n.getLayoutBounds());
+                if (bounds.getMinX() < -1 || bounds.getMinY() < -1 || bounds.getMaxX() > n.getScene().getWidth() + 1
+                        || bounds.getMaxY() > n.getScene().getHeight() + 1) return false;
+            }
+            return true;
+        });
+    }
 
     /* ----- Wages and Credit (UX23): the lines and the sliders as the page draws them ----- */
 

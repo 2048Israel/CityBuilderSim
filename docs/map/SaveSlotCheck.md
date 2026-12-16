@@ -1,6 +1,6 @@
 # SaveSlotCheck.java - 2,426 lines · 65 methods · 4 constants · harnesses
 
-`ham/citybuildersim/SaveSlotCheck.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SaveSlotCheck.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > Verifies the slot system: ten saves plus an autosave, the version stamp, and
 > the labels the menu is drawn from.
@@ -57,7 +57,7 @@
 
 **Uses:** [GameFiles](GameFiles.md) (169), [Game](Game.md) (73), [SaveWriter](SaveWriter.md) (49), [LongPlaytest](LongPlaytest.md) (30), [Notice](Notice.md) (14), [SaveHeader](SaveHeader.md) (9), [ReplayCheck](ReplayCheck.md) (9), [GameVersion](GameVersion.md) (8), [HistorySave](HistorySave.md) (8), [DataSave](DataSave.md) (7), [SaveFileCheck](SaveFileCheck.md) (6), [Bridges](Bridges.md) (6), [TempDirs](TempDirs.md) (5), [SavedTimeline](SavedTimeline.md) (4), [HistoryInstallFailure](HistoryInstallFailure.md) (4), [TreasuryFund](TreasuryFund.md) (4), [AutoBuilder](AutoBuilder.md) (4), [Landmasses](Landmasses.md) (4), [Bank](Bank.md) (3), [Alerts](Alerts.md) (3), [Inbox](Inbox.md) (3), [BuildLog](BuildLog.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [ConstructionControl](ConstructionControl.md) (2), [BondMarket](BondMarket.md) (2), [Exchange](Exchange.md) (2), [Timing](Timing.md) (2), [SavePaths](SavePaths.md) (1), [SaveCopy](SaveCopy.md) (1), [BridgeWorks](BridgeWorks.md) (1)... and 4 more
 
-**Used by (1):** [ReplayCheck](ReplayCheck.md)
+**Used by (2):** [ReplayCheck](ReplayCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Sections
 
