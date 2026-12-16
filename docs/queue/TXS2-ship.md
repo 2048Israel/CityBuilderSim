@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — TXS2, Policy > Taxes, a cleaner page — 2026-12-15, ready, see docs/queue/TXS2-notes.md
 Each tax now has a slider and step buttons beside its monthly revenue.
