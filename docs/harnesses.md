@@ -2,7 +2,7 @@
 
 Generated 2026-12-16 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**326 harness files, 42,205 labelled assertions.** AllChecks runs 326 of them.
+**326 harness files, 42,218 labelled assertions.** AllChecks runs 326 of them.
 
 ## Which harnesses read which class
 
@@ -326,6 +326,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Materials](map/Materials.md) | InvestCheck |
 | [MedicalRows](map/MedicalRows.md) | CausesOfDeathCheck, DialysisCheck, MedicineCheck, ModernRowsCheck |
 | [MediumTermBond](map/MediumTermBond.md) | AuctionCheck, BankCheck, BondPremiumCheck, BuybackCheck, CapitalGainsCheck, CentralBankCheck, DeskCheck, LongPlaytest, RestructureCheck, TreasuryCheck |
+| [MenuGlobe](map/MenuGlobe.md) | **none** |
 | [Migration](map/Migration.md) | ArrivalMixCheck, CrimeCheck, EducationCheck, HealthCheck, LabourCheck, LongPlaytest, PanelPagesCheck, PopulationCheck, ReadPathCheck, SaveFileCheck, ScaleCheck, StaffingDrawCheck, Village1900Check, WantedPostsCheck |
 | [MiniMapFrame](map/MiniMapFrame.md) | MapCheck |
 | [Mining](map/Mining.md) | BuildCardCheck, BuildingDataCheck, CopperMiningCheck, DenominationCheck, ForestryCheck, GatewayCheck, GroundInputCheck, HaulageCheck, HomeRailCheck, IndustryViewCheck, InvestCheck, LandCheck, LandClassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, MiningCheck, OilCheck, PlanCheck, PowerDrawCheck, PriceLevelCheck, RailDepotCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, TradeCostCheck, TruckRouteCheck, WellCheck |
@@ -344,6 +345,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [NeedsBar](map/NeedsBar.md) | **none** |
 | [NeedsBench](map/NeedsBench.md) | NeedsBarCheck |
 | [NewUnit](map/NewUnit.md) | BuildMenuCheck, CarCheck, GapOrderCheck, HeldQuotesCheck, HomePowerCheck, InvestCheck, MapHooksCheck, NewUnitCheck, PowerPlanCheck, StaffingDrawCheck, WaterStaffCheck, YoungBankCheck |
+| [NightMap](map/NightMap.md) | **none** |
+| [NightPictures](map/NightPictures.md) | **none** |
 | [Notice](map/Notice.md) | AlertsCheck, AuctionCheck, AutoBuildCheck, BankCheck, CausesOfDeathCheck, ConstructionControlCheck, DenominationCheck, DiscoveryCheck, DrawnEdgeCheck, FB13Check, FirstHourCheck, FundCheck, GoldStandardCheck, InboxCheck, KeptCheck, LandmassCheck, LaunchNoteCheck, LongPlaytest, MoneyPagesCheck, PlaytestFixCheck, PrizeCheck, SaveCompatibilityCheck, SaveSlotCheck, SoundCheck, WaterStaffCheck |
 | [Observation](map/Observation.md) | AutoBuildCheck, BuildAdviceCheck, ConstructionControlCheck, FittingCheck, HealthCheck, HousingCheck, ObservationCheck, PriceLevelCheck, PrizeCheck, ScaleCheck |
 | [Offending](map/Offending.md) | **none** |
@@ -437,13 +440,14 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SaveConversions](map/SaveConversions.md) | ReplayCheck, SaveCompatibilityCheck |
 | [SaveCopy](map/SaveCopy.md) | SaveSlotCheck |
 | [SaveDump](map/SaveDump.md) | **none** |
-| [SaveHeader](map/SaveHeader.md) | ModernEngineeringCheck, ReloadCheck, ReplayCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck |
+| [SaveHeader](map/SaveHeader.md) | FirstHourCheck, ModernEngineeringCheck, ReloadCheck, ReplayCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck |
 | [SavePaths](map/SavePaths.md) | ReplayCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSlotCheck |
 | [SaveWriter](map/SaveWriter.md) | LicenceFeesCheck, ModernEngineeringCheck, ParkingCheck, PolicyPreviewCheck, PublicLicenceCheck, ReloadCheck, ReplayCheck, SaveCompatibilityCheck, SaveSlotCheck |
 | [SavedBackups](map/SavedBackups.md) | **none** |
 | [SavedCities](map/SavedCities.md) | HistoryCheck, KeptCheck, RankingsCheck |
 | [SavedGenerations](map/SavedGenerations.md) | ReplayCheck, SaveCompatibilityCheck, SaveFileCheck |
 | [SavedHistory](map/SavedHistory.md) | NewGameCheck, ReloadCheck, ReplayCheck, SaveCompatibilityCheck, SaveFileCheck |
+| [SavedPlaces](map/SavedPlaces.md) | **none** |
 | [SavedTimeline](map/SavedTimeline.md) | NewGameCheck, ReloadCheck, ReplayCheck, SaveCompatibilityCheck, SaveFileCheck, SaveSlotCheck |
 | [SchoolAttendance](map/SchoolAttendance.md) | SchoolAttendanceCheck |
 | [SchoolingLadder](map/SchoolingLadder.md) | BuildAdviceCheck, EducationCheck, PanelPagesCheck, SchoolingLadderCheck, SchoolingPageCheck |
@@ -14782,7 +14786,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L222 a copy with
   - L228 the held ladder follows the file it is given: the copies' are their own, and the real file's comes back with its very Figures
 
-## FirstHourCheck.java - 196 labelled assertions
+## FirstHourCheck.java - 206 labelled assertions
 
 > TOUR1's harness: the first hour's pages in the real window on scratch cities - the founding screen's quick start, the
 > opening policies' defaults button, the advice box's next step, and the tutorial: its offer at a founding, its eight
@@ -14937,73 +14941,83 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1786 ...they promise nothing of the tutorial, which a city founded through New city is still offered, and name what comes: the opening policies
   - L1788 ...the steps it promises are the tour's cards
   - L1791 ...and the start screen fits: nothing past the window, cut short or over other words
-  - L1797 an autosave in the folder, no city open: Continue, New city,
+  - L1797 an autosave in the folder, no city open: Continue, New city, Load a city,
   - L1800 ...
-  - L1808 a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then
-  - L1814 ...a press opens the founding page
-  - L1817 ...and the menu again leaves it: the next founding opens the opening policies, not the tour
-  - L1839 fixture: at
-  - L1842 ...and with the tutorial's row it fits: nothing past the window, cut short or over other words
-  - L1896 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
-  - L1902 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
-  - L1908 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
-  - L1910 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
-  - L1911 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
-  - L1916 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
-  - L1920 forecast factor 13.9 means an increase of 1,290%, without a second multiplier
-  - L1922 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
-- **L1929 7. the first hour's labels say it plainly, found by their ids**
-  - L1981 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
-  - L1982 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
-- **L2208 8. the input fence: a key held or a double-click begun before a change of screen acts on nothing after it**
-  - L2221 the table is whole: every change by every input is played or is no pair, with why (
-- **L2400 9. the fence reads the window: what a key or a click means, and what is down**
-  - L2413 fixture: Enter on the founding search for \"
-  - L2417 Enter held on the founding search: its repeats, Enter now Found's, found no city: the founding page stands, the repeats held back by the fence
-  - L2421 ...and a fresh Enter founds it, into the first card
-  - L2428 fixture: a press in the first card's ring, its button held, moves on to the second card
-  - L2431 a press of the other button while the first, pressed before the card changed, is still down is held back
-  - L2445 every point of the last ring's box, its middle, its line and its corners, lands in the tour's layer: on the layer, or on its shade at the corners
-  - L2456 a click on the last ring's line or in its corners, at the eight points off its middle, leaves the card and the clock as they were
-  - L2466 fixture: a click in the last card's ring ends the tour, and the rail's 1 opens its first page
-  - L2467 the last ring's release, sent to its layer out of the window, lets the window's press go before the pointer moves: the clock draws the months
-  - L2469 after the last ring's layer went in its own press, no button counts as down: the next fresh key, 2, opens the rail's second page
-  - L2478 fixture: a press whose release the window never hears, its button held, then the rail's 3 opens its third page
-  - L2479 ...and once the pointer moves with no button down, the next fresh key, 4, opens the rail's fourth page
-  - L2490 fixture:
-  - L2494 Esc held on
-  - L2499 fixture: Build opened wide
-  - L2502 Esc held on the wide sheet: it folds into the panel, and its repeats step nothing up: Build stands in the panel, the repeats held back
-- **L2515 10. the fence's two rules: a held key acts once, a second click only where the first landed**
-  - L2519 fixture: Build opened on its Education category, in the panel
-  - L2522 Esc held on Build's category: it steps up to Build's overview once, Build stands in the panel, the repeats held back
-  - L2528 fixture: a popover opens over Build
-  - L2531 Esc held on a popover: it closes, and its repeats close nothing behind it: Build stands in the panel, the repeats held back
-  - L2538 fixture: the console's knob on the ground, unfolded
-  - L2545 a double-click on the console's knob folds it once: its second click unfolds nothing and lands on nothing under it, held back
-  - L2552 fixture: the map's key out on the ground
-  - L2559 a double-click on the map key's head folds it once: its second click, on the map under it, held back
-  - L2565 fixture: a letter folded on the Letters tab
-  - L2571 a double-click on a letter's head unfolds it once: its second click, on the head drawn open, folds nothing, held back
-  - L2581 fixture: a block of an offer picked on the land office's map, Enter down while it is priced
-  - L2584 fixture: the price lands, the offer is read, and the buy box holds a quote Enter would act on
-  - L2586 Enter held through the land office's pricing: its repeats, once the quote is in, buy nothing and borrow nothing, held back
-  - L2596 the bench types the founding search a key at a time: the window hears
-  - L2604 fixture: Random spot pressed, Enter down while it measures
-  - L2606 fixture: the spot measured, Found ready
-  - L2608 Enter held through Random spot's measuring: its repeats, once Found is ready, found no city: the founding page stands, held back
-  - L2618 the bench sends a click as the scene does: Found the city clicked, its page gone with its release, the press goes to what the page
-  - L2625 fixture: the opening policies, \"+ more\" on show
-  - L2631 fixture: \"+ more\" clicked opens the rest of the sectors, a sector's chip now under the pointer
-  - L2634 a double-click on \"+ more\": its second click, on the sector's chip the first one showed, stages no subsidy, held back
-  - L2638 fixture: another sector's chip on show, not the one under \"+ more\"
-  - L2644 the bench sends a second button's press to the node the first press went to, as the scene does:
-  - L2654 fixture: the tour's first card, a point of its shade off the card and the ring
-  - L2658 presses on the tour's shade leave no filter on it: the window keeps none on a node once the button is up
-  - L2664 a press, its release and a second press in one turn: the window still counts the second down when the release's runLater has run
-  - L2666 the bench sends a release as the scene does: a node taken out and put back after its press does not get the gesture back, the release goes to what it hung from
-  - L2671 a press whose consuming layer goes in it is let go at its release, sent out of the window: no button counts as down after
-  - L2673 the window hidden with a button down, as closing it does, lets the press go and takes its release filters off the pressed node
+  - L1803 a generated city stays under Load a city and has no Earth pin
+  - L1808 one pin for the Earth city in both slots
+  - L1813 a separate picture lands beside the autosave
+  - L1815 the pin opens Play and the older save without loading a city
+  - L1817 the pin shows the latest save's night picture
+  - L1819 Back restores the globe
+  - L1826 a same-month overwrite rejects the waiting picture and invalidates the old pin
+  - L1832 a deleted save cannot regain a preview
+  - L1837 a save that cannot be read and no autosave: no new player's button, and no dead Continue on top: New city first, filled, with the focus, then Load a city and
+  - L1843 ...a press opens the founding page
+  - L1846 ...and the menu again leaves it: the next founding opens the opening policies, not the tour
+  - L1868 fixture: the pause box, Resume first, Quit to desktop last, and a film icon off the column
+  - L1871 the film starts recording and the stop square gives its size
+  - L1872 the square stops recording and gives the film back
+  - L1875 ...and with the tutorial's row it fits: nothing past the window, cut short or over other words
+  - L1929 the INFLATION tile's figure is FIRST_RATE, the months and a ~ until the basket is fixed
+  - L1935 the OUT OF WORK tile's line, the Jobs reading and the People page's note say CityNeeds.NO_WORKERS_FREE under the short line, and the page's note not above it
+  - L1941 the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (
+  - L1943 ...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (
+  - L1944 the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail
+  - L1949 the alert chip's four short names are the AlertRow constants, by kind (an amber of each cannot be caused on the bench: held through the chip's own rule)
+  - L1953 forecast factor 13.9 means an increase of 1,290%, without a second multiplier
+  - L1955 the government's two bands are GovernmentView.THIN_WORDS and HOARDING_WORDS, and the notice keys (saved) are still the bands' names
+- **L1962 7. the first hour's labels say it plainly, found by their ids**
+  - L2014 1366 x 720: the INFLATION figure is FIRST_RATE's or FIRST_RATE_NARROW's wording:
+  - L2015 ...and the strip's tiles, their figures whole, fit the row, no word cut or over another
+- **L2241 8. the input fence: a key held or a double-click begun before a change of screen acts on nothing after it**
+  - L2254 the table is whole: every change by every input is played or is no pair, with why (
+- **L2433 9. the fence reads the window: what a key or a click means, and what is down**
+  - L2446 fixture: Enter on the founding search for \"
+  - L2450 Enter held on the founding search: its repeats, Enter now Found's, found no city: the founding page stands, the repeats held back by the fence
+  - L2454 ...and a fresh Enter founds it, into the first card
+  - L2461 fixture: a press in the first card's ring, its button held, moves on to the second card
+  - L2464 a press of the other button while the first, pressed before the card changed, is still down is held back
+  - L2478 every point of the last ring's box, its middle, its line and its corners, lands in the tour's layer: on the layer, or on its shade at the corners
+  - L2489 a click on the last ring's line or in its corners, at the eight points off its middle, leaves the card and the clock as they were
+  - L2499 fixture: a click in the last card's ring ends the tour, and the rail's 1 opens its first page
+  - L2500 the last ring's release, sent to its layer out of the window, lets the window's press go before the pointer moves: the clock draws the months
+  - L2502 after the last ring's layer went in its own press, no button counts as down: the next fresh key, 2, opens the rail's second page
+  - L2511 fixture: a press whose release the window never hears, its button held, then the rail's 3 opens its third page
+  - L2512 ...and once the pointer moves with no button down, the next fresh key, 4, opens the rail's fourth page
+  - L2523 fixture:
+  - L2527 Esc held on
+  - L2532 fixture: Build opened wide
+  - L2535 Esc held on the wide sheet: it folds into the panel, and its repeats step nothing up: Build stands in the panel, the repeats held back
+- **L2548 10. the fence's two rules: a held key acts once, a second click only where the first landed**
+  - L2552 fixture: Build opened on its Education category, in the panel
+  - L2555 Esc held on Build's category: it steps up to Build's overview once, Build stands in the panel, the repeats held back
+  - L2561 fixture: a popover opens over Build
+  - L2564 Esc held on a popover: it closes, and its repeats close nothing behind it: Build stands in the panel, the repeats held back
+  - L2571 fixture: the console's knob on the ground, unfolded
+  - L2578 a double-click on the console's knob folds it once: its second click unfolds nothing and lands on nothing under it, held back
+  - L2585 fixture: the map's key out on the ground
+  - L2592 a double-click on the map key's head folds it once: its second click, on the map under it, held back
+  - L2598 fixture: a letter folded on the Letters tab
+  - L2604 a double-click on a letter's head unfolds it once: its second click, on the head drawn open, folds nothing, held back
+  - L2614 fixture: a block of an offer picked on the land office's map, Enter down while it is priced
+  - L2617 fixture: the price lands, the offer is read, and the buy box holds a quote Enter would act on
+  - L2619 Enter held through the land office's pricing: its repeats, once the quote is in, buy nothing and borrow nothing, held back
+  - L2629 the bench types the founding search a key at a time: the window hears
+  - L2637 fixture: Random spot pressed, Enter down while it measures
+  - L2639 fixture: the spot measured, Found ready
+  - L2641 Enter held through Random spot's measuring: its repeats, once Found is ready, found no city: the founding page stands, held back
+  - L2651 the bench sends a click as the scene does: Found the city clicked, its page gone with its release, the press goes to what the page
+  - L2658 fixture: the opening policies, \"+ more\" on show
+  - L2664 fixture: \"+ more\" clicked opens the rest of the sectors, a sector's chip now under the pointer
+  - L2667 a double-click on \"+ more\": its second click, on the sector's chip the first one showed, stages no subsidy, held back
+  - L2671 fixture: another sector's chip on show, not the one under \"+ more\"
+  - L2677 the bench sends a second button's press to the node the first press went to, as the scene does:
+  - L2687 fixture: the tour's first card, a point of its shade off the card and the ring
+  - L2691 presses on the tour's shade leave no filter on it: the window keeps none on a node once the button is up
+  - L2697 a press, its release and a second press in one turn: the window still counts the second down when the release's runLater has run
+  - L2699 the bench sends a release as the scene does: a node taken out and put back after its press does not get the gesture back, the release goes to what it hung from
+  - L2704 a press whose consuming layer goes in it is let go at its release, sent out of the window: no button counts as down after
+  - L2706 the window hidden with a button down, as closing it does, lets the press go and takes its release filters off the pressed node
 
 ## FitoutCheck.java - 75 labelled assertions
 
@@ -30614,7 +30628,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L698 ...and buys that, not nothing
   - L699 ...no firm of the issuer's industry past the limit
 
-## LaunchNoteCheck.java - 84 labelled assertions
+## LaunchNoteCheck.java - 85 labelled assertions
 
 > LN1's harness: the launch note and Send feedback, in the real window on scratch cities, with the
 > site faked by a loopback server.
@@ -30703,27 +30717,28 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L441 the post needs no module the exe lacks: it is HttpURLConnection's, in java.base
 - **L448 9. in a city: the main menu's Send feedback opens the box in the middle column**
   - L453 a city is open
-  - L455 the main menu over the city has Send feedback
-  - L456 Send feedback stands inside the window, over no other button and no word, beside the city's longest column
-  - L461 at 1536 x 864 Quit, the city's column's last button, stands inside the window over no button and no word: the version line clears it
-  - L464 at 1536 x 864 the version sits beside the column, whose gaps close no further than the column needs: under the mockups', at least the least
-  - L473 ...while at 1920 x 1080, with room, the column keeps the mockups' gap and Quit is clear
-  - L477 ...and back at 1536 x 864 it is placed as before: Quit clear of the version line
-  - L480 it fits beside Continue, Save, Record and Replay: nothing past the window, cut short or over other words
-  - L482 it opens the box, in the middle column
-  - L484 the box fits there
-  - L486 Back goes to the main menu
-  - L491 the confirmation starts on Cancel
-  - L493 Shift+Tab from Cancel stays in the confirmation, where Space can only act on its own buttons
-  - L496 Tab from the last confirmation button returns to Cancel
-  - L498 closing the confirmation returns keyboard focus to the button underneath
-  - L501 a technology letter with no destination offers no Deal with this button
-  - L503 a land purchase letter offers its Land office destination
-- **L514 10. a recorded city's input log keeps no key pressed in the box (REV-LN1)**
-  - L515 fixture: the city is recorded, its input log open
-  - L519 fixture: the keys reached the box
-  - L523 the menu's keys are logged, before the box and after it, pressed and released
-  - L525 no key pressed in the box is: none of its letters, pressed or released
+  - L455 the pause box goes to the main menu and keeps Quit to desktop inside the window
+  - L458 the globe has Send feedback
+  - L459 Send feedback stands inside the window, over no other button and no word, beside the city's longest column
+  - L464 at 1536 x 864 Quit, the city's column's last button, stands inside the window over no button and no word: the version line clears it
+  - L467 at 1536 x 864 the version sits below the column, whose gaps close no further than the column needs: under the mockups', at least the least
+  - L476 ...while at 1920 x 1080, with room, the column keeps the mockups' gap and Quit is clear
+  - L480 ...and back at 1536 x 864 it is placed as before: Quit clear of the version line
+  - L483 it fits in the footer beside Credits and the version: nothing past the window, cut short or over other words
+  - L485 it opens the box, in the middle column
+  - L487 the box fits there
+  - L489 Back goes to the main menu
+  - L494 the confirmation starts on Cancel
+  - L496 Shift+Tab from Cancel stays in the confirmation, where Space can only act on its own buttons
+  - L499 Tab from the last confirmation button returns to Cancel
+  - L501 closing the confirmation returns keyboard focus to the button underneath
+  - L504 a technology letter with no destination offers no Deal with this button
+  - L506 a land purchase letter offers its Land office destination
+- **L517 10. a recorded city's input log keeps no key pressed in the box (REV-LN1)**
+  - L518 fixture: the city is recorded, its input log open
+  - L522 fixture: the keys reached the box
+  - L526 the menu's keys are logged, before the box and after it, pressed and released
+  - L528 no key pressed in the box is: none of its letters, pressed or released
 
 ## LicenceFeesCheck.java - 46 labelled assertions
 
@@ -46229,7 +46244,7 @@ _(no printed sections or labelled assertions found)_
   - L7505 every sector's losing streak survives a load
   - L7512 every sector's operating-loss streak (AQ1, the one the bleed reads) survives a load
 
-## SaveSlotCheck.java - 263 labelled assertions
+## SaveSlotCheck.java - 265 labelled assertions
 
 > Verifies the slot system: ten saves plus an autosave, the version stamp, and
 > the labels the menu is drawn from.
@@ -46529,20 +46544,22 @@ _(no printed sections or labelled assertions found)_
   - L2063 with the obstacle gone, the next autosave writes
   - L2064 ...and the file holds it
 - **L2078 the autosave off the clock: the floor of real time**
-  - L2096 fixture: each of the
-  - L2097 with the clock still,
-  - L2098 ...each due month started its counter again, at
-  - L2103 one second short of the floor, the next due month writes nothing
-  - L2104 ...and its counter starts again
-  - L2109 one second past the floor, the next due month writes exactly one
-  - L2110 ...at its month
-  - L2111 ...named for it
-  - L2131 fixture: the five due months came inside one floor of real time
-  - L2133 on the real clock,
-  - L2136 ...the first due month's, month
-  - L2405 ...and its history ends at it
-  - L2415 ...two months on, its history ends at the city's
-  - L2416 ...with no month missing (
+  - L2103 fixture: each of the
+  - L2104 with the clock still,
+  - L2105 ...each due month started its counter again, at
+  - L2110 one second short of the floor, the next due month writes nothing
+  - L2111 ...and its counter starts again
+  - L2113 none of the five skipped autosaves took or released a picture
+  - L2118 one second past the floor, the next due month writes exactly one
+  - L2120 the only capture and release belong to the written autosave
+  - L2122 ...at its month
+  - L2123 ...named for it
+  - L2143 fixture: the five due months came inside one floor of real time
+  - L2145 on the real clock,
+  - L2148 ...the first due month's, month
+  - L2417 ...and its history ends at it
+  - L2427 ...two months on, its history ends at the city's
+  - L2428 ...with no month missing (
 
 ## ScaleCheck.java - 119 labelled assertions
 
