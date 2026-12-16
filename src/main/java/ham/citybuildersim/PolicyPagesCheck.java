@@ -623,7 +623,7 @@ public class PolicyPagesCheck {
                 Money.pct2(g.getBank().bindingMinimum()),
                 Money.money(PolicyPreview.promises(g).total()),
                 Money.people(ResearchView.overview(g).working())};
-        String[] from = {"the tax the city raised", "the minimum wage", "the binding minimum", "net transfers", "the researchers at work"};
+        String[] from = {"the tax the city raised", "the minimum wage", "the binding minimum", "pension and EI gaps plus assistance", "the researchers at work"};
         List<String> words = b.words();
         for (int i = 0; i < FIVE.size(); i++) {
             TileView t = tiles.get(i);
@@ -635,8 +635,8 @@ public class PolicyPagesCheck {
         String low = Formats.INSTANCE.pct(FloorView.NEVER_UNDER), high = Formats.INSTANCE.pct(FloorView.ALWAYS_OVER);
         check(state + ": the wage tile counts bands with surplus workers near minimum pay and explains all three ranges",
                 wages.contains(pinned + (pinned == 1 ? " wage band" : " wage bands") + " near minimum with excess labour")
-                        && wages.contains("<" + low + "\nBelow market min.") && wages.contains(low + "–" + high + "\nMay bind in surplus")
-                        && wages.contains(">" + high + "\nEven in shortage"), wages.toString());
+                        && wages.contains("<" + low + "\nBelow target\nrange") && wages.contains(low + "–" + high + "\nMay bind\nin surplus")
+                        && wages.contains(">" + high + "\nMay bind\nin shortage"), wages.toString());
     }
 
     /** Each tile's badge counts the needs that name its area, in the worst one's colour, and the page draws it. */
@@ -2417,8 +2417,16 @@ public class PolicyPagesCheck {
             check(at + ": its level is the alarm's line (" + expectedLevel(w.key()) + ")", w.level() == expectedLevel(w.key()), w.level() + " against " + expectedLevel(w.key()));
             check(at + ": its icon is " + ROW_ICONS.get(w.key()).substring(0, 12) + "... and its page is the promise's door (" + p.door() + ")",
                     ROW_ICONS.get(w.key()).equals(w.icon()) && p.door().equals(w.page()), w.icon() + " " + w.page());
-            check(at + ": its cost is PromisesFlow's promise (" + Money.money(p.amount()) + ") and says last month's books", w.cost() == p.amount()
-                    && said.contains(Money.money(p.amount())) && said.contains("last month's books"), said.toString());
+            String basis = PromisesFlow.SENIORS.equals(w.key()) ? "Current pension cost" : "last month's books";
+            check(at + ": its cost is " + Money.money(p.amount()) + " on the right basis (" + basis + ")", w.cost() == p.amount()
+                    && said.contains(Money.money(p.amount())) && said.contains(basis), said.toString());
+            if (PromisesFlow.HUNGRY.equals(w.key())) {
+                HouseholdBalance h = g.getHouseholdBalance();
+                String share = !h.isHungerMeasured() ? "No data" : h.getHungerRate() > 0 ? Pieces.smallShare(h.getHungerRate()) : "0%";
+                check(at + ": food coverage separates unmeasured residents from a measured zero",
+                        said.contains(share) && w.line().contains(CityNeeds.unmeasured(h))
+                                && (!h.isHungerMeasured() || said.contains("of residents measured lacked food")), said.toString());
+            }
             boolean dials = !w.dials().isEmpty();
             for (String[] d : w.dials()) dials &= said.contains(d[0]) && said.contains(d[1]);
             check(at + ": how they are doing (" + w.figure() + " " + w.says() + ") and the dial that keeps the promise, named with its value, are on its row",
@@ -2438,7 +2446,8 @@ public class PolicyPagesCheck {
         boolean bansVisible = true;
         BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
         for (String sector : Sectors.KEYS) if (credit.isBorrowingBlocked(sector)) {
-            String ban = sector + " for " + credit.getBlockedMonths(sector) + " ";
+            int months = credit.getBlockedMonths(sector);
+            String ban = sector + " for " + months + (months == 1 ? " more month" : " more months");
             bansVisible &= held.indexOf(ban) >= 0 && held.indexOf(ban) < protectionAt;
         }
         check(city + ": any actual borrowing-ban prefix and the protection fragment both stay visible on the same sector row",
@@ -2466,8 +2475,9 @@ public class PolicyPagesCheck {
         b.open("Transfers", "Transfers");
         TaxPolicy live = policy();
         List<String> words = b.words();
-        check(city + ": under the list, WHAT A PAYSLIP LOSES: the total (TaxPolicy.payslipShare, " + Money.pct2(live.payslipShare(null)) + ") and the four rates",
-                words.contains("WHAT A PAYSLIP LOSES") && words.contains(Money.pct2(live.payslipShare(null))) && words.contains(Money.pct2(live.getWageTaxRate()))
+        check(city + ": under the list, PAYROLL DEDUCTIONS: the total (TaxPolicy.payslipShare, " + Money.pct2(live.payslipShare(null)) + ") and the four rates",
+                words.contains("PAYROLL DEDUCTIONS") && words.contains("Base wage tax plus contributions and premiums, before wage band adjustments.")
+                        && words.contains(Money.pct2(live.payslipShare(null))) && words.contains(Money.pct2(live.getWageTaxRate()))
                         && words.contains(Money.pct2(live.getContributionRate())) && words.contains(Money.pct2(live.getEiPremiumRate()))
                         && words.contains(Money.pct2(live.getHealthPremiumRate())), words.toString());
         String[][] doors = {{"pension contribution", "Transfers/Pensions"}, {"EI premium", "Transfers/Out of work"}, {"health premium", "Transfers/Health"}, {"wage tax", "Taxes/Who pays"}};
@@ -2614,10 +2624,10 @@ public class PolicyPagesCheck {
         for (String pill : pills) oneLine &= lead >= 0 && words.subList(after, Math.min(words.size(), after + 3 * pills.size() + 3)).contains(pill);
         check(city + ": every zero (" + flow.zeros().size() + ") is named on ONE line under the flow, and has no node", named && oneLine, pills + " in " + words);
         if (flow.pastCost() > 0) {
-            check(city + ": the cost the sources raised past the promises (" + Money.money(flow.pastCost()) + ") is named", words.stream().anyMatch(w -> w.contains(Money.money(flow.pastCost())) && w.contains("past what")),
+            check(city + ": the cost the sources raised past the promises (" + Money.money(flow.pastCost()) + ") is named", words.stream().anyMatch(w -> w.startsWith("Excess revenue " + Money.money(flow.pastCost()) + " · ")),
                     words.toString());
         } else {
-            check(city + ": pastCost() is $0, and nothing says past what the promises cost", words.stream().noneMatch(w -> w.contains("past what")), words.toString());
+            check(city + ": pastCost() is $0, and no excess revenue appears", words.stream().noneMatch(w -> w.contains("Excess revenue")), words.toString());
         }
         // Each node's door opens its page, or Finances.
         for (String key : nodes) {
@@ -2713,7 +2723,7 @@ public class PolicyPagesCheck {
         check("the premiums are a node of the drawn flow now, and no zero names them", view != null && view.nodes().contains(PromisesFlow.PREMIUMS) && view.boxes().contains(PromisesFlow.PREMIUMS)
                 && flow.zeros().stream().noneMatch(z -> z.key().equals(PromisesFlow.PREMIUMS)) && words.stream().noneMatch(w -> w.startsWith("The premiums · ")), String.valueOf(view));
         check("the head's raised() is " + Money.money(flow.raised()) + " and what the premiums raised past the pensions (" + Money.money(flow.pastCost()) + ") is named under the flow",
-                flow.pastCost() > 0 && words.contains(Money.money(flow.raised())) && words.stream().anyMatch(w -> w.contains(Money.money(flow.pastCost())) && w.contains("past what")), words.toString());
+                flow.pastCost() > 0 && words.contains(Money.money(flow.raised())) && words.stream().anyMatch(w -> w.startsWith("Excess revenue " + Money.money(flow.pastCost()) + " · ")), words.toString());
         change(() -> {
             policy.setContributionRate(was);
             policy.setHealthPremiumRate(wasHealth);

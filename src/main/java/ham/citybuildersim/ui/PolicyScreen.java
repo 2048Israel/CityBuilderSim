@@ -585,8 +585,9 @@ final class PolicyScreen {
                 Palette.TEXT_HEAD, "The dials, on Bank: the rate line and the rule"));
         PolicyPreview.Promises p = PolicyPreview.promises(ui.game);
         out.add(new Cell("TRANSFERS", money(p.total()), p.pensionGap() > 0
-                        ? "Pension shortfall " + money(p.pensionGap()) : "Net transfers last month",
-                levelTone(needLevel(needs, CityNeeds.Kind.PENSIONS)), "Transfers · Pensions, EI, food, healthcare, schools and subsidies"));
+                        ? "Pension gap " + money(p.pensionGap()) : "Gaps and assistance",
+                levelTone(needLevel(needs, CityNeeds.Kind.PENSIONS)), "Transfers · Pension and EI shortfalls, subsidies, student grants and food assistance. "
+                        + "Pensions use the current rate. Other figures are from last month. Surpluses do not reduce this total."));
         return out;
     }
 
@@ -1712,7 +1713,7 @@ final class PolicyScreen {
     private String retirementShortfall() {
         HouseholdBalance balance = ui.game.getHouseholdBalance();
         int row = HouseholdAccounts.RETIRED;
-        if (balance.isGoingShort(row)) return "Retired households plan to buy less food than they want. Hunger increases illness.";
+        if (balance.isGoingShort(row)) return "Retired households plan less discretionary spending than they want.";
         double borrowed = balance.getBorrowed(row);
         return "Per retired household · Savings withdrawn " + moneyFull(balance.getDrawn(row))
                 + (borrowed > 0 ? " · Borrowed " + moneyFull(borrowed) : "");
@@ -1822,9 +1823,9 @@ final class PolicyScreen {
         return new Tile(WAGES, Icons.STAFF, WAGES, moneyFull(floor), dated ? "minimum wage set/month" : "minimum wage/month",
                 pct0(view.floorOverGoing()) + " of " + moneyFull(view.goingRate()) + " base pay" + binds,
                 pinned + (pinned == 1 ? " wage band" : " wage bands") + " near minimum with excess labour",
-                new Gauge(zones, FloorView.GAUGE_TOP, apartNames(ticks, FloorView.GAUGE_TOP), "<" + pct0(FloorView.NEVER_UNDER) + "\nBelow market min.",
-                        pct0(FloorView.NEVER_UNDER) + "–" + pct0(FloorView.ALWAYS_OVER) + "\nMay bind in surplus",
-                        ">" + pct0(FloorView.ALWAYS_OVER) + "\nEven in shortage"), 0, null);
+                new Gauge(zones, FloorView.GAUGE_TOP, apartNames(ticks, FloorView.GAUGE_TOP), "<" + pct0(FloorView.NEVER_UNDER) + "\nBelow target\nrange",
+                        pct0(FloorView.NEVER_UNDER) + "–" + pct0(FloorView.ALWAYS_OVER) + "\nMay bind\nin surplus",
+                        ">" + pct0(FloorView.ALWAYS_OVER) + "\nMay bind\nin shortage"), 0, null);
     }
 
     /** CREDIT: the minimum the rule that binds the bank asks, where the bank stands against it, and the rule's own range with the floor and the bank marked. */
@@ -1866,7 +1867,7 @@ final class PolicyScreen {
         for (Sector s : ui.game.getSectors().all()) if (ui.game.isAutoSubsidised(s)) protectedCount++;
         PromisesFlow flow = PromisesFlow.of(ui.game);
         String[] keys = {PromisesFlow.SENIORS, PromisesFlow.OUT_OF_WORK, PromisesFlow.HUNGRY, PromisesFlow.SICK, PromisesFlow.STUDENTS, PromisesFlow.SECTORS};
-        String[] names = {"Pensions", "EI", "Food", "Care", "Schools", "Subsidies"};
+        String[] names = {"Pensions", "EI", "Food assistance", "Health", "Schools", "Subsidies"};
         String[] colours = {Palette.MONEY_DARK, Palette.MONEY, Palette.MONEY_LIGHT, Palette.PEOPLE, Palette.PEOPLE_LIGHT, Palette.RAMP_REST};
         List<Segment> parts = new ArrayList<>();
         for (int i = 0; i < keys.length; i++) {
@@ -1874,10 +1875,10 @@ final class PolicyScreen {
             double amount = promise == null ? 0 : promise.amount();
             parts.add(new Segment(Math.max(0, amount), colours[i], false, null, null, names[i] + " · Gross spending\n" + money(amount), null));
         }
-        return new Tile(PROMISES, Icons.POPULATION, PROMISES, money(p.total()), "net transfers last month",
-                em.getPensionsPaid() > 0 ? "Contributions / pensions " + pct0(em.getPensionCoverage()) : "No pensions paid",
-                "Automatic subsidies · " + protectedCount + (protectedCount == 1 ? " sector" : " sectors"),
-                new Gauge(parts, 0, List.of(), "Pensions", "EI · Food · Care · Schools", "Subsidies"), 0, null);
+        return new Tile(PROMISES, Icons.POPULATION, PROMISES, money(p.total()), "pension and EI gaps plus subsidies, student grants and food assistance",
+                em.getPensionsPaid() > 0 ? "Contributions / current pensions " + pct0(em.getPensionCoverage()) : "No pension due at current rates",
+                "Automatic subsidies · " + protectedCount + (protectedCount == 1 ? " sector" : " sectors") + "\nGross spending by programme",
+                new Gauge(parts, 0, List.of(), "Pensions", "EI · Food assistance\nHealth · Schools", "Subsidies"), 0, null);
     }
 
     /** RESEARCH: the researchers at work, what was found, what is in reach, and the researchers by field as a bar. */
@@ -6531,12 +6532,13 @@ final class PolicyScreen {
         // The hungry: the people who ate less than a basket, at CityNeeds.food's level.
         Hunger hunger = hunger(g);
         String unmeasured = CityNeeds.unmeasured(bal);
-        boolean hungry = hunger.rate() > 0;
+        boolean measured = bal.isHungerMeasured(), hungry = hunger.rate() > 0;
         out.add(new Whom(PromisesFlow.HUNGRY, PromisesFlow.FOOD_DOOR, Icons.FOOD, CityNeeds.food(g).level(),
-                hungry ? smallShare(hunger.rate()) : "Nobody", "ate less than a basket",
-                hungry ? smallShare(hunger.pricedOut()) + " cannot afford one · " + smallShare(hunger.shortOfStock()) + " met empty shelves"
+                !measured ? "No data" : hungry ? smallShare(hunger.rate()) : "0%",
+                measured ? "of residents measured lacked food" : "No food purchases measured for current residents.",
+                hungry ? "Unaffordable " + smallShare(hunger.pricedOut()) + " · Supply shortage " + smallShare(hunger.shortOfStock())
                         + (unmeasured.isEmpty() ? "" : " · " + unmeasured) : unmeasured,
-                List.<String[]>of(new String[] {"food help", pct0(policy.getFoodAssistance())}), flow.promise(PromisesFlow.HUNGRY).amount()));
+                List.<String[]>of(new String[] {"Food assistance", pct0(policy.getFoodAssistance())}), flow.promise(PromisesFlow.HUNGRY).amount()));
 
         // The seniors: the pension against a basket, at the level the hub raises it at.
         int retired = HouseholdAccounts.RETIRED;
@@ -6544,10 +6546,10 @@ final class PolicyScreen {
         int pension = pensionLevel();
         out.add(new Whom(PromisesFlow.SENIORS, PromisesFlow.PENSIONS_DOOR, Icons.CANE, pension,
                 seniors ? people(em.getSeniors()) : "No",
-                !seniors ? "seniors live here yet" : none ? "seniors, no pension" : pension == 2 ? "seniors, going short"
-                        : pension == 1 ? "seniors, eating savings" : "seniors, covered",
-                g.getHouseholds().getRowHouseholds(retired) >= .5 ? "a pensioner household is left " + moneyFull(bal.getAfterFixed(retired))
-                        + " against a " + moneyFull(bal.getSubsistence(retired)) + " basket" : "no pensioner household yet",
+                !seniors ? "seniors" : none ? "seniors · No pension" : pension == 2 ? "seniors · Discretionary spending shortfall"
+                        : pension == 1 ? "seniors · Below basic costs" : "seniors",
+                g.getHouseholds().getRowHouseholds(retired) >= .5 ? "Per retired household · After fixed costs " + moneyFull(bal.getAfterFixed(retired))
+                        + " · Basic basket " + moneyFull(bal.getSubsistence(retired)) : "No retired households yet.",
                 List.of(new String[] {"pension", pct0(policy.getPensionReplacement())},
                         new String[] {"contribution", pct2(policy.getContributionRate())}),
                 flow.promise(PromisesFlow.SENIORS).amount()));
@@ -6568,7 +6570,7 @@ final class PolicyScreen {
         for (String sector : Sectors.KEYS) {
             if (credit.isBorrowingBlocked(sector)) {
                 String months = String.valueOf(credit.getBlockedMonths(sector));
-                shut.add(sector + " for " + months + (shut.isEmpty() ? " more month" + ("1".equals(months) ? "" : "s") : ""));
+                shut.add(sector + " for " + months + ("1".equals(months) ? " more month" : " more months"));
             }
         }
         int kept = 0, all = 0;
@@ -6598,9 +6600,9 @@ final class PolicyScreen {
         out.add(new Whom(PromisesFlow.STUDENTS, PromisesFlow.SCHOOLS_DOOR, Icons.SCHOOLHOUSE,
                 unaffordable > 0 ? 2 : needLevel(CityNeeds.Kind.BASIC_SCHOOLS, CityNeeds.Kind.HIGHER_SCHOOL),
                 enrolled >= .5 ? people(enrolled) : "Nobody", enrolled >= .5 ? "students enrolled" : "is enrolled yet",
-                unaffordable > 0 ? unaffordable + (unaffordable == 1 ? " course costs" : " courses cost") + " more than anybody can carry"
-                        : "the city pays " + pct0(schools.getTuitionSubsidy()) + " of tuition",
-                List.of(new String[] {"the city pays", pct0(schools.getTuitionSubsidy())}, new String[] {"price", times(policy.getTuitionScale())}),
+                unaffordable > 0 ? unaffordable + (unaffordable == 1 ? " course" : " courses") + " at or above the affordability limit. High tuition can prevent enrolment."
+                        : "Tuition waived " + pct0(schools.getTuitionSubsidy()),
+                List.of(new String[] {"Tuition waived", pct0(schools.getTuitionSubsidy())}, new String[] {"price", times(policy.getTuitionScale())}),
                 flow.promise(PromisesFlow.STUDENTS).amount()));
 
         out.sort(java.util.Comparator.comparingInt(Whom::level).reversed().thenComparing(java.util.Comparator.comparingDouble(Whom::cost).reversed()));
@@ -6667,7 +6669,7 @@ final class PolicyScreen {
         String tone = whomTone(w.level());
         VBox how = howTheyAre(w);
         Label cost = figure(money(w.cost()), Palette.SIZE_LEAD, Palette.TEXT_HEAD);
-        Label books = words("last month's books", Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
+        Label books = words(PromisesFlow.SENIORS.equals(w.key()) ? "Current pension cost" : "last month's books", Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
         books.setMinWidth(Region.USE_PREF_SIZE);
         VBox costed = Kept.column(0, cost, books);
         costed.setAlignment(Pos.TOP_RIGHT);
@@ -6692,7 +6694,7 @@ final class PolicyScreen {
         return row;
     }
 
-    /** WHAT A PAYSLIP LOSES (moved here from Taxes' old Wage page): the wage tax and the three premiums on one bar, each a door - the premiums to their dials. */
+    /** PAYROLL DEDUCTIONS (moved here from Taxes' old Wage page): the wage tax and the three premiums on one bar, each a door - the premiums to their dials. */
     VBox payslipCard(TaxPolicy live) {
         String[] names = {"wage tax", "pension contribution", "EI premium", "health premium"};
         double[] rates = {live.getWageTaxRate(), live.getContributionRate(), live.getEiPremiumRate(), live.getHealthPremiumRate()};
@@ -6705,9 +6707,9 @@ final class PolicyScreen {
             // A part under the least share is no stub: it is not drawn and its row says what it is.
             if (rates[i] > 0 && rates[i] >= MIN_BAR_SHARE * total) parts.add(new Segment(rates[i], colours[i], false, null, null, names[i] + "\n" + pct2(rates[i]), null));
         }
-        VBox card = card(cardHead(Icons.ofTax("wage"), Palette.MONEY, "WHAT A PAYSLIP LOSES", PAYSLIP_INFO,
+        VBox card = card(cardHead(Icons.ofTax("wage"), Palette.MONEY, "PAYROLL DEDUCTIONS", PAYSLIP_INFO,
                 figure(pct2(total), Palette.SIZE_LEAD, Palette.TEXT_HEAD)),
-                muted("of every wage, at the wage rate: the tax, and what each promise takes besides"));
+                muted("Base wage tax plus contributions and premiums, before wage band adjustments."));
         if (!parts.isEmpty()) card.getChildren().add(Kept.scope("bar", () -> segmentBar(parts, 0, List.of(), 0, 12)));
         for (int i = 0; i < names.length; i++) {
             final int at = i;
@@ -6726,8 +6728,8 @@ final class PolicyScreen {
     }
 
     /** The payslip card's (i). */
-    static final String PAYSLIP_INFO = "What a full payslip loses at the wage rate: the wage tax, and the pension contribution, the EI premium and the health "
-            + "premium - the premiums are the promises' own funding, charged on the same payroll. A line opens where its rate is set.";
+    static final String PAYSLIP_INFO = "The base wage tax excludes wage band adjustments. The other deductions are the pension contribution and the EI and health premiums. "
+            + "Select a row to open its settings.";
 
     /** THE MONEY: the six promises' last month as one flow, under the head it sums to and over the zeros it does not draw. */
     VBox promisesMoney() {
@@ -6736,13 +6738,13 @@ final class PolicyScreen {
         VBox box = Kept.column(Palette.GAP);
         PromisesFlow.Source treasury = flow.source(PromisesFlow.TREASURY);
         box.getChildren().add(Kept.scope("head", () -> statRow(
-                Kept.scope("total", () -> stat("MONTHLY TRANSFERS", money(flow.total()), Palette.TEXT_HEAD, "Gross spending on six programmes")),
+                Kept.scope("total", () -> stat("MONTHLY TRANSFERS", money(flow.total()), Palette.TEXT_HEAD, "Gross costs of six programmes")),
                 Kept.scope("treasury", () -> stat("OUT OF THE TREASURY", money(flow.treasuryShare()), Palette.TEXT_HEAD, treasury == null ? "" : treasury.words())),
-                Kept.scope("raised", () -> stat("RAISED FOR THEM", money(flow.raised()), Palette.TEXT_HEAD, "care's fees, tuition and the premiums")))));
+                Kept.scope("raised", () -> stat("RAISED FOR THEM", money(flow.raised()), Palette.TEXT_HEAD, "Health fees, tuition, contributions and premiums")))));
         Sankey sankey = flow.sankey();
         VBox card = card();
         if (sankey.empty()) {
-            card.getChildren().add(Kept.scope("empty", () -> muted("Nothing was paid out for any promise last month.")));
+            card.getChildren().add(Kept.scope("empty", () -> muted("The six programmes have no costs to show.")));
         } else {
             card.getChildren().add(Kept.scope("sankey", () -> SankeyPane.of(sankey, narrow ? SankeyPane.PANEL : SankeyPane.WIDE, 340, this::promiseDoor)));
         }
@@ -6760,19 +6762,18 @@ final class PolicyScreen {
         }
         box.getChildren().add(card);
         if (flow.pastCost() > 0) {
-            box.getChildren().add(Kept.scope("past", () -> words("The premiums, fees and tuition raised " + money(flow.pastCost())
-                    + " past what their promises cost: the treasury's revenue, outside the flow.", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+            box.getChildren().add(Kept.scope("past", () -> words("Excess revenue " + money(flow.pastCost())
+                    + " · Contributions, premiums, fees and tuition above programme costs go to the treasury. The chart excludes this revenue.", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
         }
-        box.getChildren().add(Kept.scope("foot", () -> noteLine("A band's width is its dollars, last month's.", MONEY_FLOW_INFO
-                + (flow.tuitionWaived() > 0 ? " The city waived " + money(flow.tuitionWaived()) + " more of tuition: forgone, not paid out, and outside the flow." : ""),
+        box.getChildren().add(Kept.scope("foot", () -> noteLine("Pensions use the current rate. Other costs are from last month.", MONEY_FLOW_INFO
+                + (flow.tuitionWaived() > 0 ? " Tuition waived " + money(flow.tuitionWaived()) + " · The chart excludes this loss of revenue." : ""),
                 narrow ? 470 : 1100)));
         return box;
     }
 
     /** The flow's (i). */
-    static final String MONEY_FLOW_INFO = "Left, where the money for each promise came from: the treasury's general revenue, care's fees, tuition and the premiums. "
-            + "Right, the six promises, each with whom it reached. A band is what that source paid that promise in the last month's books, "
-            + "the getters the six pages print; the six together are the head. A promise opens its page, the treasury opens Finances.";
+    static final String MONEY_FLOW_INFO = "Each band shows how much a source on the left funds a programme on the right. "
+            + "The six programme costs add up to gross monthly spending. Select a programme to open its page or the treasury to open Finances.";
 
     /** A promise or source's icon, for a zero's pill. */
     static String zeroIcon(String key) {
@@ -6847,15 +6848,15 @@ final class PolicyScreen {
         int retired = HouseholdAccounts.RETIRED;
         double left = bal.getAfterFixed(retired), basket = bal.getSubsistence(retired);
         if (bal.isGoingShort(retired)) {
-            return new Month("going short", "They are eating less than they need, and that is in the sick rate.", Palette.BAD_TEXT);
+            return new Month("Spending gap", "Planned discretionary spending falls short of what retired households want.", Palette.BAD_TEXT);
         }
         if (left < basket) {
             double drawn = bal.getDrawn(retired), borrowed = bal.getBorrowed(retired);
-            return new Month("eating out of savings", String.format("The pension does not cover the basket: they are eating out of savings "
-                    + "(%s drawn this month%s).", moneyFull(drawn), borrowed > 0 ? ", " + moneyFull(borrowed) + " borrowed" : ""),
-                    Palette.WARN);
+            return new Month("Below basic costs", "Income after fixed costs falls short of a basic basket. Savings withdrawn " + moneyFull(drawn)
+                    + (borrowed > 0 ? " · Borrowed " + moneyFull(borrowed) : ""), Palette.WARN);
         }
-        return new Month("covered", "The pension covers rent, bills and the basket.", Palette.GOOD);
+        return basket > 0 ? new Month("Covered", "Income after fixed costs covers a basic basket.", Palette.GOOD)
+                : new Month("No basket cost", "No basic basket cost is recorded.", Palette.GOOD);
     }
 
     void pensionPage(VBox page) {
