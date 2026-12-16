@@ -1591,15 +1591,16 @@ public class PolicyPreviewCheck {
         double binds = FloorView.NEVER_UNDER * tv.goingRate(), always = FloorView.ALWAYS_OVER * tv.goingRate();
         // REV-WGB1: the zone's names by FloorView's one boundary (zoneOf(): equality in the glut), not a boundary of the check's own.
         java.util.function.DoubleFunction<String> zoneAt = x -> switch (tv.zoneAt(x)) {
-            case NEVER -> "Never binds";
-            case GLUT -> "Binds only in a labour surplus";
+            case NEVER -> "Below market minimum";
+            case GLUT -> "Can bind in a labour surplus";
             case ALWAYS -> "Can bind even in a shortage";
         };
-        assertTrue("the wage line's zones are FloorView's: a floor exactly at the going rate binds in a glut, as FloorView.zoneOf(ALWAYS_OVER) says, a hair over it"
-                        + " binds when hands are short, a hair under where it starts to bind never binds (REV-WGB1: the line put the going rate itself in the last)",
-                FloorView.zoneOf(FloorView.ALWAYS_OVER) == FloorView.Zone.GLUT && "Binds only in a labour surplus".equals(PolicyBench.wageZone(tied, always))
+        assertTrue("a minimum of 85% binds during a shortage while pay rises from 75% towards 110% of base pay",
+                same(tm.wageStep(.75, 1.10, 0), .792) && same(tm.wageStep(.75, 1.10, .85), .85));
+        assertTrue("the wage line uses FloorView's target zones, including the exact upper boundary in the middle zone (REV-WGB1)",
+                FloorView.zoneOf(FloorView.ALWAYS_OVER) == FloorView.Zone.GLUT && "Can bind in a labour surplus".equals(PolicyBench.wageZone(tied, always))
                         && "Can bind even in a shortage".equals(PolicyBench.wageZone(tied, Math.nextUp(always)))
-                        && "Never binds".equals(PolicyBench.wageZone(tied, Math.nextDown(binds))) && "Binds only in a labour surplus".equals(PolicyBench.wageZone(tied, Math.nextUp(binds))));
+                        && "Below market minimum".equals(PolicyBench.wageZone(tied, Math.nextDown(binds))) && "Can bind in a labour surplus".equals(PolicyBench.wageZone(tied, Math.nextUp(binds))));
         out.printf("   tied: the knob at %.5f (%s) at both dials; the raw settings %.5f (%s) and %.5f (%s); the going rate %.5f%n", knobAt.at(), knobAt.zone(),
                 tv.staged(), zoneAt.apply(tv.staged()), tvMore.staged(), zoneAt.apply(tvMore.staged()), tv.goingRate());
         assertTrue("fixture: the two raw settings stand in other zones than the floor the month strikes, so a knob at the setting would be in the wrong zone",
@@ -1640,8 +1641,8 @@ public class PolicyPreviewCheck {
         PolicyBench.FloorFigures dated = PolicyBench.floorFigures(tied, tm.getMinimumWage());
         String setWords = Money.moneyFull(setNow.floor()), nextWords = Money.moneyFull(setNow.heldNow());
         String nextZone = switch (setNow.heldNowZone()) {
-            case NEVER -> "Never binds";
-            case GLUT -> "Binds only in a labour surplus";
+            case NEVER -> "Below market minimum";
+            case GLUT -> "Can bind in a labour surplus";
             case ALWAYS -> "Can bind even in a shortage";
         };
         out.printf("   tied, applied: %s | %s | %s | %s | %s | %s | %s; %s; that job counted %s%n", dated.floor(), dated.floorCaption(), dated.going(), dated.goingCaption(),

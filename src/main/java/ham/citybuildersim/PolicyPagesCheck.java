@@ -635,7 +635,7 @@ public class PolicyPagesCheck {
         String low = Formats.INSTANCE.pct(FloorView.NEVER_UNDER), high = Formats.INSTANCE.pct(FloorView.ALWAYS_OVER);
         check(state + ": the wage tile counts bands with surplus workers near minimum pay and explains all three ranges",
                 wages.contains(pinned + (pinned == 1 ? " wage band" : " wage bands") + " near minimum with excess labour")
-                        && wages.contains("<" + low + "\nNever binds") && wages.contains(low + "–" + high + "\nOnly in surplus")
+                        && wages.contains("<" + low + "\nBelow market min.") && wages.contains(low + "–" + high + "\nMay bind in surplus")
                         && wages.contains(">" + high + "\nEven in shortage"), wages.toString());
     }
 

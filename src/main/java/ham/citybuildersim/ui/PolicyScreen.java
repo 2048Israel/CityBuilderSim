@@ -1605,7 +1605,7 @@ final class PolicyScreen {
             out.add(new Need(Palette.BAD, Icons.EDUCATION, String.valueOf(unaffordable),
                     unaffordable == 1 ? "course at or above the affordability limit" : "courses at or above the affordability limit",
                     (unaffordable == 1 ? worst + " · " : "") + "Net tuition ≥ " + pct0(Education.MAX_BURDEN) + " of reference pay per month"
-                            + " · City share " + pct0(schools.getTuitionSubsidy()),
+                            + " · Tuition waived " + pct0(schools.getTuitionSubsidy()) + ". High tuition can prevent enrolment.",
                     PROMISES, "Schools · " + pct0(schools.getTuitionSubsidy()) + " subsidy", new Door(PROMISES, "Schools"), null, true));
         }
 
@@ -1663,10 +1663,13 @@ final class PolicyScreen {
                     "gold backing for M0 · Required " + pct0(ForeignAccounts.COVER_RATIO),
                     reserveTime(ui.game.getMonthsToFloor()), MONEY, "The currency", new Door(MONEY, CURRENCY_PAGE), null, under));
         } else if (fx.getRegime() == ForeignAccounts.Regime.PEG && fx.monthlyImports() > 0 && fx.importCover() < ForeignAccounts.THIN_COVER) {
+            boolean canada = fx.isCanadaGold();
+            String cover = plain(ForeignAccounts.VAULT_FLOOR) + (ForeignAccounts.VAULT_FLOOR == 1 ? " month" : " months");
             out.add(new Need(Palette.WARN, Icons.EXCHANGE, String.format("%.1f", fx.importCover()),
-                    "months of imports in reserves · Minimum " + plain(ForeignAccounts.VAULT_FLOOR)
-                            + (ForeignAccounts.VAULT_FLOOR == 1 ? " month" : " months"),
-                    "The peg can end below this limit. " + reserveTime(ui.game.getMonthsToFloor()), MONEY, "The currency", new Door(MONEY, CURRENCY_PAGE), null, false));
+                    "months of imports in reserves · " + (canada ? "Reference " : "Minimum ") + cover,
+                    canada ? "Canada's gold peg breaks if defending it would exhaust reserves. "
+                            + reserveTime(ui.game.getMonthsToFloor(), cover + " of imports")
+                            : "The peg can end below this limit. " + reserveTime(ui.game.getMonthsToFloor()), MONEY, "The currency", new Door(MONEY, CURRENCY_PAGE), null, false));
         }
 
         /* ------------------------------- the money itself ------------------------------- */
@@ -1747,9 +1750,13 @@ final class PolicyScreen {
     }
 
     private static String reserveTime(double months) {
+        return reserveTime(months, "the minimum");
+    }
+
+    private static String reserveTime(double months, String threshold) {
         if (Double.isInfinite(months)) return "No current reserve sales.";
-        if (months <= 0) return "Reserves are at or below the minimum.";
-        return "Time to minimum at current sales · " + (months < 1 ? "Under a month" : months >= 120 ? "At least 10 years"
+        if (months <= 0) return "Reserves are at or below " + threshold + ".";
+        return "Time to " + threshold + " at current sales · " + (months < 1 ? "Under a month" : months >= 120 ? "At least 10 years"
                 : String.format("%.0f month%s", months, Math.round(months) == 1 ? "" : "s"));
     }
     /** The tiles of THE LAWS, in the areas' order (pure: the probe reads them): each area's figures as the old area card read them, its badge the needs above that are about it. */
@@ -1802,11 +1809,7 @@ final class PolicyScreen {
         boolean dated = datesDiffer(view, view.floor(), view.heldNow());
         if (dated) zone = view.heldNowZone();
         String binds = zone == null ? "" : dated ? " · " + moneyFull(view.heldNow()) + FROM_NEXT_MONTH + " · " + zoneName(zone)
-                : switch (zone) {
-                    case NEVER -> " · Never binds";
-                    case GLUT -> " · Surplus only";
-                    case ALWAYS -> " · Even in shortage";
-                };
+                : " · " + zoneName(zone);
         List<Segment> zones = List.of(
                 new Segment(FloorView.NEVER_UNDER, Palette.CONTROL, false, null, null, ZONE_NEVER_WORDS, null),
                 new Segment(FloorView.ALWAYS_OVER - FloorView.NEVER_UNDER, Palette.HOVER, false, null, null, ZONE_GLUT_WORDS, null),
@@ -1819,8 +1822,8 @@ final class PolicyScreen {
         return new Tile(WAGES, Icons.STAFF, WAGES, moneyFull(floor), dated ? "minimum wage set/month" : "minimum wage/month",
                 pct0(view.floorOverGoing()) + " of " + moneyFull(view.goingRate()) + " base pay" + binds,
                 pinned + (pinned == 1 ? " wage band" : " wage bands") + " near minimum with excess labour",
-                new Gauge(zones, FloorView.GAUGE_TOP, apartNames(ticks, FloorView.GAUGE_TOP), "<" + pct0(FloorView.NEVER_UNDER) + "\nNever binds",
-                        pct0(FloorView.NEVER_UNDER) + "–" + pct0(FloorView.ALWAYS_OVER) + "\nOnly in surplus",
+                new Gauge(zones, FloorView.GAUGE_TOP, apartNames(ticks, FloorView.GAUGE_TOP), "<" + pct0(FloorView.NEVER_UNDER) + "\nBelow market min.",
+                        pct0(FloorView.NEVER_UNDER) + "–" + pct0(FloorView.ALWAYS_OVER) + "\nMay bind in surplus",
                         ">" + pct0(FloorView.ALWAYS_OVER) + "\nEven in shortage"), 0, null);
     }
 
@@ -1887,7 +1890,7 @@ final class PolicyScreen {
         }
         return new Tile(RESEARCH, Icons.FLASK, RESEARCH, people(ov.working()), "active researchers",
                 "Discoveries · Local " + ov.foundHere() + " · Abroad " + ov.fromAbroad() + " · Available projects · " + projectCounts(ov), null,
-                new Gauge(parts, 0, List.of(), ov.researchBill() > 0 ? "Public operating cost " + money(ov.researchBill()) : "No public operating costs",
+                new Gauge(parts, 0, List.of(), ov.researchBill() > 0 ? "Monthly public operating cost " + money(ov.researchBill()) : "No monthly public operating costs",
                         null, ov.fields().size() + " fields"), 0, null);
     }
 
@@ -2043,6 +2046,21 @@ final class PolicyScreen {
     /** How many of the latest decisions the hub lists. */
     static final int RECENT_DECISIONS = 3;
 
+    /** Read the recorded amount in its original currency, including decisions restored from a save. */
+    static String decisionWords(DecisionLog.Entry e) {
+        String label = e.label();
+        if (!DecisionLog.PROMISE.equals(e.kind())) return label;
+        String amount = "Wage floor to ", average = "Wage floor tied to the average wage at ";
+        if (label.startsWith(amount) && label.endsWith(" a month"))
+            return "Minimum wage set to " + label.substring(amount.length()) + " at founding prices";
+        if (label.startsWith(average)) return "Minimum wage target · " + label.substring(average.length()) + " of average pay";
+        return switch (label) {
+            case "Wage floor tied to prices" -> "Minimum wage · Price indexation";
+            case "Wage floor tied to nothing: a cash figure" -> "Minimum wage · Fixed cash amount";
+            default -> label;
+        };
+    }
+
     /** The sixth card: the latest three decisions of the policy kinds, each opening History at its month, and the door to every one. */
     VBox decisionsCard() {
         List<DecisionLog.Entry> recent = recentDecisions(RECENT_DECISIONS);
@@ -2055,7 +2073,7 @@ final class PolicyScreen {
             c.getChildren().add(Kept.scope("decision:" + i, () -> {
                 Label month = quiet(String.format("m%,d", e.month()));
                 month.setMinWidth(46);
-                Label what = words(e.label(), Palette.SIZE_LABEL + 1, Palette.TEXT_BODY);
+                Label what = words(decisionWords(e), Palette.SIZE_LABEL + 1, Palette.TEXT_BODY);
                 HBox.setHgrow(what, Priority.ALWAYS);
                 HBox row = Kept.row(6, month, what);
                 row.setAlignment(Pos.CENTER_LEFT);
@@ -3855,7 +3873,7 @@ final class PolicyScreen {
     /** P22, the floor's (i). */
     static final String FLOOR_INFO = "The monthly minimum wage applies to public and private jobs. "
             + "Expenses are for one adult living alone. Base pay is the unskilled wage when labour supply matches demand. A higher minimum can raise pay and increase unemployment. "
-            + "Wages adjust gradually, subject to the minimum each month.";
+            + "Wages adjust gradually. The minimum can still apply while wages rise towards a shortage target.";
 
     /** P23, three forms (WG1): a band pinned with people spare AND paid the floor itself - the binding minimum wage. */
     static final String PINNED_WORDS = "At least one skill level is oversupplied AND cannot get any cheaper, so "
@@ -3931,7 +3949,7 @@ final class PolicyScreen {
     static final String ZONE_NEVER_WORDS = "Below " + pct0(FloorView.NEVER_UNDER) + " of base pay, the market minimum is higher.";
 
     /** ...the second. */
-    static final String ZONE_GLUT_WORDS = "At " + pct0(FloorView.NEVER_UNDER) + "–" + pct0(FloorView.ALWAYS_OVER) + " of base pay, the minimum wage can affect pay when workers outnumber jobs.";
+    static final String ZONE_GLUT_WORDS = "At " + pct0(FloorView.NEVER_UNDER) + "–" + pct0(FloorView.ALWAYS_OVER) + " of base pay, the minimum wage can affect pay in a labour surplus or while wages adjust to a shortage.";
 
     /** ...the third. */
     static final String ZONE_ALWAYS_WORDS = "Above " + pct0(FloorView.ALWAYS_OVER) + " of base pay, the minimum wage can affect pay even during labour shortages.";
@@ -4235,7 +4253,7 @@ final class PolicyScreen {
        ===================================================================== */
 
     /** The three zones' names on the wage line, as the going-rate gauge named them. */
-    static final String LINE_NEVER = "Never binds", LINE_GLUT = "Binds only in a labour surplus", LINE_ALWAYS = "Can bind even in a shortage";
+    static final String LINE_NEVER = "Below market minimum", LINE_GLUT = "Can bind in a labour surplus", LINE_ALWAYS = "Can bind even in a shortage";
 
     void wagesPage(VBox page) {
         LabourMarket market = ui.game.getLabourMarket();
@@ -4561,8 +4579,11 @@ final class PolicyScreen {
             case AVERAGE_WAGE -> {
                 String s = "Target " + pct0(view.enteringShare()) + " of average pay"
                         + (view.averageWage() > 0 ? " · Average " + moneyFull(view.averageWage()) : " · Awaiting wage data");
-                if (view.floorOverAverage() > LabourMarket.MAX_TIE_SHARE || view.floorOverAverage() < LabourMarket.MIN_TIE_SHARE)
-                    s += " · Current share " + FORMAT.pct(view.floorOverAverage());
+                boolean above = view.floorOverAverage() > LabourMarket.MAX_TIE_SHARE;
+                boolean below = view.floorOverAverage() < LabourMarket.MIN_TIE_SHARE;
+                if (above || below) s += " · Current share " + FORMAT.pct(view.floorOverAverage());
+                if (above && market.getMinimumWage() > market.getMinSettable()) s += ". Switching can lower the minimum wage.";
+                if (below && market.getMinimumWage() < market.getMaxSettable()) s += ". Switching can raise the minimum wage.";
                 yield s;
             }
             case NOTHING -> "Fixed monthly amount " + moneyFull(view.floor()) + " · Inflation reduces purchasing power.";

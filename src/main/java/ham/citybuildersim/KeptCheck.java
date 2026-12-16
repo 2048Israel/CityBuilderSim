@@ -11949,7 +11949,7 @@ public class KeptCheck {
         check("the hub has a Research card: its title, the researchers at work (" + researchersWord(ov.working()) + "), what was found and is in reach, and the month's bill",
                 has(hubSig, label("Research")) && has(hubSig, label(Money.people(ov.working()))) && has(hubSig, label("active researchers"))
                         && has(hubSig, label(hubDiscoveries(ov)))
-                        && has(hubSig, label(ov.researchBill() > 0 ? "Public operating cost " + Money.money(ov.researchBill()) : "No public operating costs")));
+                        && has(hubSig, label(ov.researchBill() > 0 ? "Monthly public operating cost " + Money.money(ov.researchBill()) : "No monthly public operating costs")));
     }
 
     /** Section 99, the second part: the Research page's figures and field cards, and the hub's Research card, in the 1900 town (UX23: the Overview is the one Research page). */
@@ -11991,7 +11991,7 @@ public class KeptCheck {
         check("the hub's Research card: its title, " + Money.people(now.working()) + " at work, what was found and is in reach, and the month's bill",
                 has(hubSig, label("Research")) && has(hubSig, label(Money.people(now.working()))) && has(hubSig, label("active researchers"))
                         && has(hubSig, label(hubDiscoveries(now)))
-                        && has(hubSig, label(now.researchBill() > 0 ? "Public operating cost " + Money.money(now.researchBill()) : "No public operating costs")));
+                        && has(hubSig, label(now.researchBill() > 0 ? "Monthly public operating cost " + Money.money(now.researchBill()) : "No monthly public operating costs")));
         boolean clicked = fx(() -> bench.policyDoorClick("Research"));
         check("...a door: a press on the card opens the Research area on its one page (" + fx(bench::policyWhere) + ")", clicked && "Research/Research".equals(fx(bench::policyWhere)));
         nothingSet(bench, hub, "the Policy hub in the research town (its Research card)");
