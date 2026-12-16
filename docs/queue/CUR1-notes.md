@@ -426,6 +426,16 @@ Seven rounds each found an input path `Kept`'s tracking missed, so chasing them 
   - The cases stay. Beside them, ten founding cents in the unit of the day come off the principal with no repayment (`writeOff`: the books cut through `toSaveArray` and `restore`, as BankRulesCheck does). The drift reads ten cents lost, and the write-off flags at the audit and in the settle that reads it, before and after a reform by a hundred.
   - Red by mutation, each site alone (`target/mut14-*`). The audit's drift test reading gains only turns both sides' audit lines red. The settle's turns both sides' settle lines red. The lend-and-clear cases stay green under both, which was the gap. Delta 13's unscaled tolerance now turns four lines red after the reform (both gains and both losses).
   - Harness only, so the model and the 80 on 646686c05 stand. MoneyReformCheck green on the box (254 lines), Stale 0 firm.
+- **REV-CUR1 delta 14 (on 1f7d0820d): SHIP.**
+- **Main merged three times (WRD1-A1 0.9.341, TXS2 0.9.342, HHS2 0.9.343; the last 5a04d167c).**
+  - One source conflict: `BuildScreen.bestLandWords`. It takes main's words ("Buy land · ") with CUR1's price in today's units (`mr().shownUsd`), so it is an instance method again.
+  - FundingPageCheck's delta 7 section found that shortcut by its old words, and the pick's only new red was its two lines. It now looks for the new words (39d8217e9).
+  - TXS2's Taxes page is main's as it is. Every line CUR1 added to PolicyScreen, Ladder, KeptCheck and KeptBench is in the merge.
+  - DataSave keeps both sides' fields: CUR1's `moneysReform`, `moneyZeros` and `appliedFare`, and HHS2's `householdJournal`. Game saves and reads each.
+  - HHS2's new household money (the reopened journal, a cell's `allocation`) is scaled in `HouseholdAccounts` and `Household.redenominate`, the path the reform runs.
+  - The whole suite on the box (pick ALL, 325 harnesses): FundingPageCheck's two lines alone, mended. Then FundingPageCheck, KeptCheck, AuctionCheck and ShortSellingCheck green, and CopperRefiningCheck known red only (the last four are nightly-only, so named). Stale 0 firm.
+  - LongPlaytest's trace on 5a04d167c matches 646686c05's but for its runtime lines and clock stamps, so the merges move no trace and the 80 stands.
+  - Five display harness logs print Monocle's `BufferOverflowException` from `HeadlessScreen.uploadPixels` (AlertsCheck, BorrowScreenCheck, FundingPageCheck, MapWaitCheck, SoundCheck). All pass, so it is the headless screen's noise, not CUR1's.
 - **Probes** (`target/probe/`, never committed): Cur1Twin, Cur1Three (the four ways), Cur1Walk (the reflection walk), Cur1Fix (scale-and-bisect), Cur1Small (the town by an exact 16, month by month), Cur1Date and Cur1Date2 (a month in hooked turns), Cur1TwinsE (the twins' months on a kept save), Cur1ExGuard2 (ExchangeCheck CUR1's sweep, with and without the mend).
 
 ## For the manual
