@@ -2683,9 +2683,9 @@ public class FirstHourCheck {
         if (b.tourUp()) quietly(() -> { b.tourPress(b.offerUp() ? FirstHour.SKIP : FirstHour.SKIP_TOUR); return null; });
         b.menu();
         quietly(() -> { b.press("New city"); return null; });
-        boolean asked = b.hasButton("Replace it") && b.hasButton("Save it to " + GameFiles.slotLabel(1)) && b.hasButton("Cancel");
+        boolean asked = b.cardHas("Replace it") && b.cardHas("Save it to " + GameFiles.slotLabel(1)) && b.cardHas("Cancel");
         check("New city with a founded city open asks first, its autosave the only copy: Save it to Slot 1, Replace it, Cancel", asked);
-        if (asked) quietly(() -> { b.press("Replace it"); return null; });
+        if (asked) quietly(() -> { b.pressOnCard("Replace it"); return null; });
         b.until(WAIT_MS, () -> LIT.now(b));
     }
 

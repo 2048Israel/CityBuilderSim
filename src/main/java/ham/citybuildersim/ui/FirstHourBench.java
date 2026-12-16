@@ -1952,6 +1952,29 @@ public final class FirstHourBench {
         return hit[0];
     }
 
+    /** The card over the window (SVS1: Quit's question, the exit that could not save, "Keep <city>?"), its button with these words, or null. */
+    private Button onCard(String words) {
+        Node card = ui.replayDialog();
+        if (card == null) return null;
+        Button[] hit = new Button[1];
+        walk(card, n -> {
+            if (hit[0] == null && visible(n) && n instanceof Button b && words.equals(buttonWords(b))) hit[0] = b;
+        });
+        return hit[0];
+    }
+
+    /** Whether the card up over the window has a button with these words. */
+    public boolean cardHas(String words) throws Exception { return read(() -> onCard(words) != null); }
+
+    /** The card's button with these words pressed. */
+    public void pressOnCard(String words) throws Exception {
+        act(() -> {
+            Button b = onCard(words);
+            if (b == null) throw new IllegalStateException("no card button \"" + words + "\" on show");
+            b.fire();
+        });
+    }
+
     /** A button's words: its own, or the first label of its graphic (the main menu's buttons). */
     private static String buttonWords(Button b) {
         if (b.getText() != null && !b.getText().isEmpty()) return b.getText();

@@ -5279,18 +5279,22 @@ public final class SaveCompatibilityCheck {
         String oldHistory;
         long capturedStamp;
         try {
-            writer.submit(loadedA.prepareSaveForChecks(10, "older autosave A"), r -> completed.add(-10));
             saveAs = loadedA.prepareSaveForChecks(0, "captured Save As B");
             oldHistory = historyDigest(saveAs.history());
             capturedStamp = saveAs.data().getMapStamp();
             writer.submit(saveAs, r -> { completed.add(0); results.add(r); });
             quiet(() -> { loadedA.simulateMonths(1); return null; });
-            writer.submit(loadedA.prepareSaveForChecks(10, "newer autosave A"), r -> { completed.add(10); results.add(r); });
+            // (SVS1) The writer now keeps every job in order, so a newer A no longer jumps ahead of B inside it (it coalesced an
+            // older A away and wrote the newer first); a second writer stands in for whatever replaces B's source slot while B
+            // waits, which is what this fixture proves B safe from. The files see SAVE1's order: newer A, then B.
+            SaveWriter other = new SaveWriter();
+            other.submit(loadedA.prepareSaveForChecks(10, "newer autosave A"), r -> { completed.add(10); results.add(r); });
+            other.awaitIdle();
         } finally {
             writer.release();
             writer.awaitIdle();
         }
-        check("held writer coalesces newer A in front of the already captured Save As B",
+        check("newer A replaces the source slot while the already captured Save As B waits in the held writer; both land whole",
                 completed.equals(List.of(10, 0)) && results.size() == 2 && results.stream().allMatch(GameFiles.Result::whole)
                         && !Arrays.equals(oldMap, Files.readAllBytes(files.mapFile(10))));
         byte[] writtenB = Files.readAllBytes(files.mapFile(0));
@@ -5301,7 +5305,7 @@ public final class SaveCompatibilityCheck {
         Game reopenedB = new Game(files);
         quiet(() -> { reopenedB.loadGameSave(0); return null; });
         byte[] restoredB = quiet(() -> reopenedB.getCityMap().writeSidecar(reopenedB.getMonth()));
-        check("Save As B reopens with its captured old dated journal and history after coalesced A writes first",
+        check("Save As B reopens with its captured old dated journal and history after newer A writes first",
                 reopenedB.getLoadFailure() == null && historyDigest(reopenedB.getHistorySave()).equals(oldHistory)
                         && Arrays.equals(oldMap, restoredB));
     }

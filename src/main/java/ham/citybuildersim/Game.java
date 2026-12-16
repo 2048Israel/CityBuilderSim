@@ -1190,7 +1190,6 @@ public class Game {
         return saveForExit("on close");
     }
 
-    /** Both exits keep the skip's return point when its last month stopped part-way (UP6b). */
     /**
      * Before another city takes the window (SVS1, DS-SAVE findings 6 and 7): the city in play autosaved as Quit autosaves it,
      * so the autosave holds its latest month before the window asks whether to keep it. Null when nothing was written; a
@@ -1224,6 +1223,7 @@ public class Game {
         return keeper.saveGame(slot, KEPT_FROM_AUTOSAVE);
     }
 
+    /** Both exits keep the skip's return point when its last month stopped part-way (UP6b); every exit save returns its result (SVS1). */
     private GameFiles.Result saveForExit(String reason) {
         // (SVS1) The exit's own result, told to it by the writer, null when nothing was written: the caller decides whether to go.
         java.util.concurrent.atomic.AtomicReference<GameFiles.Result> landed = new java.util.concurrent.atomic.AtomicReference<>();

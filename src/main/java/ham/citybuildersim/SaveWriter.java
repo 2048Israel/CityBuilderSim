@@ -319,11 +319,12 @@ public final class SaveWriter {
     /**
      * For checks: the newest task still waiting for {@code target}, or null - the job a public autosave or Save just
      * submitted, read while the writer is held (SVS1: the queue is in order, so the newest is the last one asked for).
+     * {@code target} is the physical path GameFiles.saveFile gives; it is not resolved here, which would be a raw read
+     * outside SAVE1's boundary (OptionalReadGuard).
      */
     synchronized Task lastWaitingFor(Path target) {
-        Path wanted = SavePaths.canonical(target);
         Task last = null;
-        for (Waiting w : waiting) if (w.target.equals(wanted)) last = w.job;
+        for (Waiting w : waiting) if (w.target.equals(target)) last = w.job;
         return last;
     }
 
