@@ -1,4 +1,4 @@
-# Bank.java - 7,902 lines · 574 methods · 85 constants · model
+# Bank.java - 7,911 lines · 575 methods · 85 constants · model
 
 `ham/citybuildersim/Bank.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -117,11 +117,11 @@
 | 7376 | · when the lines do not add up (BI1, 2026-11-20) |
 | 7501 | · its rates, in a ladder |
 | 7554 | · in words |
-| 7626 | · what its book weighs |
-| 7669 | · its funding |
-| 7701 | · another branch |
-| 7715 | · how its equity moved |
-| 7784 | · its equity, in two parts |
+| 7635 | · what its book weighs |
+| 7678 | · its funding |
+| 7710 | · another branch |
+| 7724 | · how its equity moved |
+| 7793 | · its equity, in two parts |
 
 ## Enum constants
 
@@ -197,14 +197,14 @@
 | 7305 | `Bank.Sheet.PREFERRED` | The city's preferred at par (0.7.14): equity's third part, beside paid in and retained. |
 | 7306 | `Bank.Sheet.WHOLESALE_ABROAD` |  |
 | 7306 | `Bank.Sheet.WINDOW_INTEREST_DUE` |  |
-| 7629 | `Bank.Book.BUSINESSES` |  |
-| 7629 | `Bank.Book.CITY` |  |
-| 7629 | `Bank.Book.FAMILIES` |  |
-| 7629 | `Bank.Book.CARRY` |  |
-| 7629 | `Bank.Book.DESK` |  |
-| 7629 | `Bank.Book.MORTGAGES` |  |
-| 7629 | `Bank.Book.BONDS` |  |
-| 7629 | `Bank.Book.CONCENTRATION` |  |
+| 7638 | `Bank.Book.BUSINESSES` |  |
+| 7638 | `Bank.Book.CITY` |  |
+| 7638 | `Bank.Book.FAMILIES` |  |
+| 7638 | `Bank.Book.CARRY` |  |
+| 7638 | `Bank.Book.DESK` |  |
+| 7638 | `Bank.Book.MORTGAGES` |  |
+| 7638 | `Bank.Book.BONDS` |  |
+| 7638 | `Bank.Book.CONCENTRATION` |  |
 
 ## Constants
 
@@ -456,14 +456,14 @@
 | 7151 | `private int statementsFiled` |  |
 | 7431 | `private final double[][] sheetRing` | The sheet at the top of each of the last YEAR_MONTHS months - every line, then the loans and the interim financing by sector - filed at startMonth() before anything moves, so the oldest is the sheet exactly a year bef... |
 | 7432 | `private int sheetsFiled` |  |
-| 7828 | `private double paidInOpening, retainedOpening` | ITS EQUITY, IN TWO PARTS (0.7.13, round 2). |
-| 7829 | `private boolean splitKnown` |  |
+| 7837 | `private double paidInOpening, retainedOpening` | ITS EQUITY, IN TWO PARTS (0.7.13, round 2). |
+| 7838 | `private boolean splitKnown` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 73 | 7830 | **type** `public class Bank` | The city's commercial bank: every loan in it, and every default. |
+| 73 | 7839 | **type** `public class Bank` | The city's commercial bank: every loan in it, and every default. |
 | 76 | 1 | `public BankRules rules()` |  |
 | 80 | 1 | `public LargeExposures largeExposures()` |  |
 | 83 | 1 | `public CreditRules credit()` |  |
@@ -1217,64 +1217,65 @@
 | 7537 | 1 | `public double mortgageRunning()` _(in Bank.Ladder)_ | ...the first of those two: what running the bank adds to an insured mortgage (0.7.33; the Bank tab worked it out until then), so its money, this and mortgageCapital add up to mortgage. |
 | 7541 | 12 | `public Ladder ladder(double policyAnnual)` | The ladder at this policy rate. |
 
-### in words (lines 7554-7625)
+### in words (lines 7554-7634)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7569 | 32 | `public String status()` | THE BANK'S STATE IN ONE SENTENCE, with the figure that decides it: the first thing the Bank tab says. |
-| 7603 | 22 | `public String targetReason()` | Why its capital target is what it is, in words: the cap, its worst year, or the standard buffer and why. |
+| 7568 | 33 | `public String status()` | THE BANK'S STATE IN ONE SENTENCE, with the figure that decides it: the first thing the Bank tab says. |
+| 7603 | 7 | `private String groupLimitWords()` | BusinessDebtManager.capitalRoom and HouseholdBalance.setCapitalRule, separate from the bank's project limit. |
+| 7612 | 22 | `public String targetReason()` | Why its capital target is what it is, in words: the cap, its worst year, or the standard buffer and why. |
 
-### what its book weighs (lines 7626-7668)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 7629 | 1 | **type** `public enum Book` | The eight things on its books that capacity weighs: the four it lends on, the insured mortgages inside the businesses' (0.7.11), the desk's shares, and since 0.7.12 the businesses' bonds it holds and the weight the bo... |
-| 7637 | 1 | **type** `public record WeightRow(Book book, double face, double term, double risk, double weighted)` | One row of what the book weighs: its face; the share of it its remaining term counts for (maturityWeight(), on average over its loans - 1 where nothing runs off); its risk weight; and what it weighs, face x term x risk. |
-| 7646 | 17 | `public java.util.List<WeightRow> weightTable()` | Every row, the desk's shares included: the weighted column foots to getWeightedBook(). |
-| 7664 | 4 | `private static WeightRow weightRow(Book book, double face, double risk, double weighted)` |  |
-
-### its funding (lines 7669-7700)
+### what its book weighs (lines 7635-7677)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7672 | 1 | `public double getHouseholdDeposits()` | What the families have banked with it. |
-| 7674 | 1 | `public double getSectorDeposits()` | ...and what the businesses hold in credit. |
-| 7686 | 5 | `public void restoreDeposits(double household, double sector)` | The deposit book as the month last set it, put back by the load path (FW2, 2026-10-24; F-S1-1). |
-| 7693 | 1 | `public double getPaidInPerBranch()` | What its owners put up when a branch opens, in today's money: PAID_IN_PER_BRANCH, reformed, and struck at the expected price level since 0.7.42 (seedConstants()). |
-| 7696 | 1 | `public double localDeposits()` | The city's own savings with it: everything banked, less the world's - all of it gathered since 0.7.19 (depositsGathered()). |
-| 7699 | 1 | `public double fundingLimit()` | What its funding would carry: what it gathered, lent LEVERAGE times over - the second of capacity()'s two limits. |
+| 7638 | 1 | **type** `public enum Book` | The eight things on its books that capacity weighs: the four it lends on, the insured mortgages inside the businesses' (0.7.11), the desk's shares, and since 0.7.12 the businesses' bonds it holds and the weight the bo... |
+| 7646 | 1 | **type** `public record WeightRow(Book book, double face, double term, double risk, double weighted)` | One row of what the book weighs: its face; the share of it its remaining term counts for (maturityWeight(), on average over its loans - 1 where nothing runs off); its risk weight; and what it weighs, face x term x risk. |
+| 7655 | 17 | `public java.util.List<WeightRow> weightTable()` | Every row, the desk's shares included: the weighted column foots to getWeightedBook(). |
+| 7673 | 4 | `private static WeightRow weightRow(Book book, double face, double risk, double weighted)` |  |
 
-### another branch (lines 7701-7714)
+### its funding (lines 7678-7709)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7704 | 1 | `public double capacityAnotherBranchWouldAdd()` | The capacity one more branch would add: the capital it would open with, since 0.7.19 - it brings no deposits the bank does not already reach. |
-| 7707 | 1 | `public double runningCostPerBranch()` | What a branch cost to run last month on average: the payroll, the repairs and (since 0.7.19) the operating cost the branches past the charter paid, over the branches standing. |
-| 7710 | 4 | `public double feeCover()` | This month's fees against this month's running costs, over every branch: what each branch past the first is held to (0.7.19). |
+| 7681 | 1 | `public double getHouseholdDeposits()` | What the families have banked with it. |
+| 7683 | 1 | `public double getSectorDeposits()` | ...and what the businesses hold in credit. |
+| 7695 | 5 | `public void restoreDeposits(double household, double sector)` | The deposit book as the month last set it, put back by the load path (FW2, 2026-10-24; F-S1-1). |
+| 7702 | 1 | `public double getPaidInPerBranch()` | What its owners put up when a branch opens, in today's money: PAID_IN_PER_BRANCH, reformed, and struck at the expected price level since 0.7.42 (seedConstants()). |
+| 7705 | 1 | `public double localDeposits()` | The city's own savings with it: everything banked, less the world's - all of it gathered since 0.7.19 (depositsGathered()). |
+| 7708 | 1 | `public double fundingLimit()` | What its funding would carry: what it gathered, lent LEVERAGE times over - the second of capacity()'s two limits. |
 
-### how its equity moved (lines 7715-7783)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 7735 | 34 | **type** `public record EquityMovement(double opening, double kept, double fromShareholders, double fromCity, double ...` | HOW ITS EQUITY MOVED since the month opened, every cause named: what it kept (net income); capital put in by its shareholders at home and abroad, and by the city in a rescue; the founding settlement, the month the cit... |
-| 7741 | 6 | `public double residual()` _(in Bank.EquityMovement)_ | What none of the causes explains. |
-| 7749 | 8 | `public double scale()` _(in Bank.EquityMovement)_ | The size of the figures residual() is made of, each as a magnitude: what MoneyAudit.tolerance() reads it against (0.7.54). |
-| 7767 | 1 | `public boolean addsUp()` _(in Bank.EquityMovement)_ | True when the causes explain the month's change in equity within MoneyAudit.tolerance() of scale() - the rule of the sheet and its split (addsUp(), BI1) - and the page's "Something moved its equity without telling it"... |
-| 7776 | 7 | `public EquityMovement equityMovement()` | The month's movement, as it stands. |
-
-### its equity, in two parts (lines 7784-7902)
+### another branch (lines 7710-7723)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 7832 | 1 | `public boolean knowsEquitySplit()` | True when this bank has kept its equity in two parts since it was founded; false on a save from before 0.7.13's round 2. |
-| 7841 | 4 | `public double paidInThisMonth()` | What its owners and the city put in this month: its offerings at home and abroad, new shares, less shares bought back, and the city's capital in a resolution - and since 0.7.14, less the old owners' paid-in written of... |
-| 7858 | 6 | `public double retainedThisMonth()` | ...and everything else that moved its equity this month: its net income, less its dividend, the founding settlement, what its creditors absorbed (before 0.7.14), the treasury's buybacks, an older save's allowance - an... |
-| 7866 | 1 | `public double paidInCapital()` | Its paid-in capital as it stands. |
-| 7869 | 1 | `public double retainedEarnings()` | Its retained earnings as they stand - the Balance sheet page's, not getRetained()'s month's payout. |
-| 7872 | 3 | `public double equitySplitResidual()` | What the parts leave unexplained against equity() - paid in, retained and, since 0.7.14, the city's preferred: nothing when every cause is routed, and nothing when !knowsEquitySplit(). |
-| 7877 | 3 | `public double equitySplitSize()` | The size of what the split is read against: the magnitudes of its three parts and of equity, each carrying its own rounding into the sum; nothing when !knowsEquitySplit(). |
-| 7882 | 1 | `public boolean equitySplitAddsUp()` | True when the parts add up to equity within MoneyAudit.tolerance() of the split's size (see sheetAddsUp()); true when !knowsEquitySplit(), which the page has nothing to say of. |
-| 7885 | 1 | `public double paidInOpening()` | Its paid-in capital at the top of the month, for the save; nothing when !knowsEquitySplit(). |
-| 7888 | 1 | `public double retainedOpening()` | ...and its retained earnings. |
-| 7895 | 6 | `public void restoreEquitySplit(Double paidIn, Double retained)` | The load path: the two counters at the top of the saved month, after the month's lines are restored (restoreMonthLines()). |
+| 7713 | 1 | `public double capacityAnotherBranchWouldAdd()` | The capacity one more branch would add: the capital it would open with, since 0.7.19 - it brings no deposits the bank does not already reach. |
+| 7716 | 1 | `public double runningCostPerBranch()` | What a branch cost to run last month on average: the payroll, the repairs and (since 0.7.19) the operating cost the branches past the charter paid, over the branches standing. |
+| 7719 | 4 | `public double feeCover()` | This month's fees against this month's running costs, over every branch: what each branch past the first is held to (0.7.19). |
+
+### how its equity moved (lines 7724-7792)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7744 | 34 | **type** `public record EquityMovement(double opening, double kept, double fromShareholders, double fromCity, double ...` | HOW ITS EQUITY MOVED since the month opened, every cause named: what it kept (net income); capital put in by its shareholders at home and abroad, and by the city in a rescue; the founding settlement, the month the cit... |
+| 7750 | 6 | `public double residual()` _(in Bank.EquityMovement)_ | What none of the causes explains. |
+| 7758 | 8 | `public double scale()` _(in Bank.EquityMovement)_ | The size of the figures residual() is made of, each as a magnitude: what MoneyAudit.tolerance() reads it against (0.7.54). |
+| 7776 | 1 | `public boolean addsUp()` _(in Bank.EquityMovement)_ | True when the causes explain the month's change in equity within MoneyAudit.tolerance() of scale() - the rule of the sheet and its split (addsUp(), BI1) - and the page's "Something moved its equity without telling it"... |
+| 7785 | 7 | `public EquityMovement equityMovement()` | The month's movement, as it stands. |
+
+### its equity, in two parts (lines 7793-7911)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 7841 | 1 | `public boolean knowsEquitySplit()` | True when this bank has kept its equity in two parts since it was founded; false on a save from before 0.7.13's round 2. |
+| 7850 | 4 | `public double paidInThisMonth()` | What its owners and the city put in this month: its offerings at home and abroad, new shares, less shares bought back, and the city's capital in a resolution - and since 0.7.14, less the old owners' paid-in written of... |
+| 7867 | 6 | `public double retainedThisMonth()` | ...and everything else that moved its equity this month: its net income, less its dividend, the founding settlement, what its creditors absorbed (before 0.7.14), the treasury's buybacks, an older save's allowance - an... |
+| 7875 | 1 | `public double paidInCapital()` | Its paid-in capital as it stands. |
+| 7878 | 1 | `public double retainedEarnings()` | Its retained earnings as they stand - the Balance sheet page's, not getRetained()'s month's payout. |
+| 7881 | 3 | `public double equitySplitResidual()` | What the parts leave unexplained against equity() - paid in, retained and, since 0.7.14, the city's preferred: nothing when every cause is routed, and nothing when !knowsEquitySplit(). |
+| 7886 | 3 | `public double equitySplitSize()` | The size of what the split is read against: the magnitudes of its three parts and of equity, each carrying its own rounding into the sum; nothing when !knowsEquitySplit(). |
+| 7891 | 1 | `public boolean equitySplitAddsUp()` | True when the parts add up to equity within MoneyAudit.tolerance() of the split's size (see sheetAddsUp()); true when !knowsEquitySplit(), which the page has nothing to say of. |
+| 7894 | 1 | `public double paidInOpening()` | Its paid-in capital at the top of the month, for the save; nothing when !knowsEquitySplit(). |
+| 7897 | 1 | `public double retainedOpening()` | ...and its retained earnings. |
+| 7904 | 6 | `public void restoreEquitySplit(Double paidIn, Double retained)` | The load path: the two counters at the top of the saved month, after the month's lines are restored (restoreMonthLines()). |
 

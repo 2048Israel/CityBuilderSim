@@ -953,7 +953,7 @@ public class FundCheck {
         String terms = offer == null ? "" : String.join(" ", offer.getBody());
         check("the bank's letter asking for preferred, which promised warrants, is restated on the room the load left: none, and why: \""
                 + terms + "\"", offer != null && his.isPreferredOfferPending() && his.preferredOfferSize() > 0 && !terms.contains("with warrants on")
-                && terms.contains(String.format("already reach %.0f%%", Bank.WARRANT_MAX_SHARE * 100)));
+                && terms.contains(String.format("no warrants because existing warrants already cover the %.0f%% share limit", Bank.WARRANT_MAX_SHARE * 100)));
         // REV-FWR1 delta 3 1, 2: the same demand with the warrants bought back before the save, or the dial turned to What it earns.
         // Neither a count past the fifth nor the dial tells the load what the due was struck on; the line holds all the same.
         for (Game c : new Game[] { boughtBack, turned }) {

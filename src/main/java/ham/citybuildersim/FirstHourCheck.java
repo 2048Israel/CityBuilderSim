@@ -1951,9 +1951,15 @@ public class FirstHourCheck {
                 && !FirstHourBench.outOfWorkNote((CityNeeds.JOBLESS_SHORT + CityNeeds.JOBLESS_HIGH) / 2, 10, 0).contains(CityNeeds.NO_WORKERS_FREE),
                 FirstHourBench.outOfWorkNote(CityNeeds.JOBLESS_SHORT / 2, 10, 0));
         Game fresh = founded("labels-builders", 0);
-        check("the console's debt link is DEBTS and the count, or NO_DEBTS while the city owes none (" + FirstHourBench.bookWords(fresh) + ")",
-                fresh.getDebtManager().getDebt().isEmpty() && FirstHourBench.bookWords(fresh).equals(FirstHourBench.noDebts() + " ›"));
-        check("...and the console's OWED note is OWED_NOTE, the full pages keeping \"at face\" (" + FirstHourBench.owedNote(fresh) + ")", FirstHourBench.owedNote(fresh).equals(FirstHourBench.owedNote()));
+        check("the console counts debt issues, excluding any overdraft (" + FirstHourBench.bookWords(fresh) + ")",
+                fresh.getDebtManager().getDebt().isEmpty() && "Issues 0".equals(FirstHourBench.noDebts()) && FirstHourBench.bookWords(fresh).equals(FirstHourBench.noDebts() + " ›"));
+        double before = fresh.getCash();
+        fresh.setCashForTest(-50);
+        check("a 50,000 overdraft counts as debt but adds no issues to the console",
+                fresh.getDebtManager().getDebt().isEmpty() && fresh.cashShortfall() == 50
+                && fresh.getCityDebt() == 50 && "Issues 0 ›".equals(FirstHourBench.bookWords(fresh)));
+        fresh.setCashForTest(before);
+        check("...and the console's OWED note is OWED_NOTE (" + FirstHourBench.owedNote(fresh) + ")", "Total debt".equals(FirstHourBench.owedNote(fresh)) && FirstHourBench.owedNote(fresh).equals(FirstHourBench.owedNote()));
         check("the rollover in SAME_STRUCTURE is Rollover.LIKE_FOR_LIKE in the log's words, the chip (capitalised) and the console's tail",
                 Rollover.words(Rollover.Mode.SAME_STRUCTURE).equals(Rollover.LIKE_FOR_LIKE)
                 && FirstHourBench.rolloverChips().get(Rollover.Mode.SAME_STRUCTURE.ordinal()).equalsIgnoreCase(Rollover.LIKE_FOR_LIKE)
@@ -2010,7 +2016,7 @@ public class FirstHourCheck {
         List<String> line = workLine(g);
         check(at + ": ...the OUT OF WORK tile's line is the wide or the narrow of CityNeeds.NO_WORKERS_FREE / NONE_FREE, or JOBLESS_NORMAL (" + line + ")",
                 line.isEmpty() || showsAny(words, line), words.toString());
-        check(at + ": ...the console's debt link is NO_DEBTS while the city owes none: " + FirstHourBench.bookWords(g), console.contains(FirstHourBench.bookWords(g)), console.toString());
+        check(at + ": ...the console's debt link is NO_DEBTS with no issues outstanding: " + FirstHourBench.bookWords(g), console.contains(FirstHourBench.bookWords(g)), console.toString());
         check(at + ": ...and its rollover tail says Rollover.LIKE_FOR_LIKE: " + FirstHourBench.rollsWords(g), console.stream().anyMatch(w -> w.contains(FirstHourBench.rollsWords(g))), console.toString());
         if (console.contains("OWED")) check(at + ": ...the OWED figure's note is OWED_NOTE", console.contains(FirstHourBench.owedNote()), console.toString());
         else out.println("   " + at + ": the console's wing does not draw OWED by default: its note is held through the console's own reading builder (a)");
@@ -2047,7 +2053,7 @@ public class FirstHourCheck {
         check(at + ": a city in its second year says GROWTH_AT_24 under GDP, wide or narrow" + (roomy ? "" : ", or no line where the row has not the room for it (HeadlineRow)") + ": \"" + gdp + "\"",
                 List.of(FirstHourBench.growthAt24(), FirstHourBench.growthAt24Narrow()).contains(gdp) || !roomy && gdp.isEmpty(), words.toString());
         check(at + ": ...its console's debt link counts the paper: " + FirstHourBench.bookWords(g), !g.getDebtManager().getDebt().isEmpty() && console.contains(FirstHourBench.bookWords(g))
-                && FirstHourBench.bookWords(g).startsWith(FirstHourBench.debts()), console.toString());
+                && FirstHourBench.bookWords(g).equals(FirstHourBench.debts() + g.getDebtManager().getDebt().size() + " ›"), console.toString());
         List<String> line = workLine(g);
         check(at + ": ...and the OUT OF WORK tile's line is its constant (" + line + ")", line.isEmpty() || showsAny(words, line), words.toString());
         labelsFit(at, b);

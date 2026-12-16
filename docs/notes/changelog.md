@@ -18,6 +18,28 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.347 — SIGN1, a signed Windows build — 2026-12-16, ready, see docs/queue/SIGN1-notes.md
+JavaFX's DLLs now ship inside the game's runtime: Build EXE.bat links JavaFX
+from OpenJFX's pinned jmods, so nothing unpacks into .openjfx\cache at the
+first start (main's build wrote 55 DLLs there), and the window shows about a
+second sooner on the laptop. The image grows from 586.3 to 605.9 MB, the zip
+from 510.7 to 516.8 MB. The build signs every unsigned exe and dll with Azure
+Artifact Signing through signtool, its settings in a file outside the
+repository; without that file it prints one skipped line and goes on. A check
+after it lists every exe and dll without a signature and stops a build that
+should have signed them: 12 of 127 today, the launcher and JavaFX's own DLLs.
+
+### 0.9.346 — WRD1-A, plain words in Policy, Finances and Bank — 2026-12-16, ready, see docs/queue/WRD1-A-notes.md
+Policy names the minimum wage and explains the wage ranges and job
+counts. Transfers replaces Promises on the tab and its links.
+Finances separates issued debt from overdrafts and central bank
+advances. The console counts issues even when the city owes money
+without an outstanding bill or bond. Bank explains how capital limits
+lending, which loans count and what the city pays to reopen a failed
+bank. The first panels in the quick start went from 110 words to 100
+in Policy, 101 to 83 in Finances and 127 to 93 in Bank.
+Cost at the gate: on box: month 12.21 yardsticks (main 11.84, +3.1%), +2.1% at matched load (main scaled to 11.96, the yardstick 6.36 ms against 6.17), 77.7 ms (main 73.1, +6.3%), at 2651661 people, 25 sectors, 823 home-market rows; 311 harnesses, 30.4 s a harness (main 30.6, -0.5%), 9467 s summed, 2269 s wall. The model files supply labels and explanations. Monthly decisions, transactions, currency units and the save format are unchanged.
+
 ### 0.9.345 — SAVE1, cities carry forward from launch — 2026-12-16, ready, see docs/queue/SAVE1-notes.md
 Cities from launch carry forward through explicit converters, with originals kept before overwriting.
 Restoration validates the active catalogue before changing the city; repeated loads replace stacks.

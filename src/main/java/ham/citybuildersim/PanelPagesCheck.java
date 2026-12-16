@@ -83,7 +83,7 @@ import java.util.List;
  *      lands where it mends; "Nothing needs you here" is said only with no alarm; the six groups (who lives here, this month, why they come, homes and households,
  *      work, outside the families) each carry their icon and stand in that order with the care line last; the care line says the four rings Services says and
  *      its door opens Services > Health; "light the homes on the map" lights exactly the buildings with a housing recipe and its legend leads back; the EI line's door
- *      is Policy > Promises > Out of work; Wide's seven folds open today's cards (the seven figures, the three tables' links, the formula's chips, the pool's lines);
+ *      is Policy > Transfers > Out of work; Wide's seven folds open today's cards (the seven figures, the three tables' links, the formula's chips, the pool's lines);
  *      a full cemetery is an alarm in the ground's tone and the care line says death full. Kept from slice C1: no "Nobody feeds", the orphans' and the unhoused's
  *      tooltips, no shown word ends in an ellipsis, every shape's name fits two lines, "1 flatshare", the outside tiles' and the minimum wage's type, every rung
  *      of the skill ladder with its figures and chips on a line. Work's five tiles, the six largest household shapes as chips and the one door to every shape are the
@@ -2400,10 +2400,10 @@ public class PanelPagesCheck {
             b.open("people");
         }
 
-        // The EI line's door is the EI dial on Policy > Promises > Out of work.
+        // The EI line's door is the EI dial on Policy > Transfers > Out of work.
         b.open("people");
-        check("people: the EI dial's door opens Policy > Promises > Out of work", door("people", false, "the EI dial", () -> {
-            try { return b.policyAt()[0].contains("Policy") && "Promises".equals(b.policyAt()[1]) && "Out of work".equals(b.policyAt()[2]); } catch (Exception e) { throw new IllegalStateException(e); }
+        check("people: the EI dial's door opens Policy > Transfers > Out of work", door("people", false, "the EI dial", () -> {
+            try { return b.policyAt()[0].contains("Policy") && "Transfers".equals(b.policyAt()[1]) && "Out of work".equals(b.policyAt()[2]); } catch (Exception e) { throw new IllegalStateException(e); }
         }));
 
         // The words about the orphans are the same on Household money: the row it ranks them by.

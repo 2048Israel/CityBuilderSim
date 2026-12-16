@@ -369,8 +369,17 @@ public final class Credits {
 
     /** The archives the pins name, in their order ("archives=openjfx,runtime"). */
     public static List<String> archives(Properties pins) {
+        return list(pins, "archives");
+    }
+
+    /** The build's inputs the pins name ("inputs=jmods", SIGN1): fetched and checked as the archives are, never staged. */
+    public static List<String> inputs(Properties pins) {
+        return list(pins, "inputs");
+    }
+
+    private static List<String> list(Properties pins, String key) {
         List<String> out = new ArrayList<>();
-        for (String a : pins.getProperty("archives", "").split(",")) if (!a.isBlank()) out.add(a.trim());
+        for (String a : pins.getProperty(key, "").split(",")) if (!a.isBlank()) out.add(a.trim());
         return out;
     }
 
@@ -396,6 +405,13 @@ public final class Credits {
                 .append(pins.getProperty("runtime.version")).append(", cut down by its own jlink, unchanged otherwise, with this command:\n\n")
                 .append(jlink).append("\n\nand the JDK's NOTICE copied into it. jpackage, from the same JDK, then made "
                 + "CityBuilderSim.exe around that runtime and the game's jar.");
+        // SIGN1: the jmods linked into the runtime, so a reader can make the same folder; their source is OpenJFX's archive above.
+        for (String a : inputs(pins)) {
+            out.append("\n\n").append(pins.getProperty(a + ".file")).append(", whose jmods are the folder javafx-jmods above:\n")
+                    .append(pins.getProperty(a + ".what")).append(", version ").append(pins.getProperty(a + ".version")).append('\n')
+                    .append("from ").append(pins.getProperty(a + ".url")).append('\n')
+                    .append("SHA-256 ").append(pins.getProperty(a + ".sha256"));
+        }
         out.append("\n\nEach archive is the publisher's own, byte for byte; its SHA-256 above lets anyone check it "
                 + "against the publisher's copy.\n");
         return out.toString();
