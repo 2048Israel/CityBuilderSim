@@ -167,8 +167,8 @@ start screen, founding, Esc or menu work is included.
   spread fixture. The first shortening worked on Windows. On the box,
   all 120 permutations at 480 px still needed more than one row for
   $5, $14, $23, $32 and $41. “Expenses” and “Market min.” fit with
-  the existing 6 px gap, marks and tooltip requirements. The final
-  run on the box passed all 1,411 assertions including the new wage
+  the existing 6 px gap, marks and tooltip requirements. The box
+  run before TXS2 passed all 1,411 assertions including the new wage
   scale, counts and two legacy links.
 * `KeptCheck.researchSchoolsAndBooks` initially still looked for the
   old payroll label. After restating that label, the check found
@@ -196,6 +196,20 @@ start screen, founding, Esc or menu work is included.
   repeat on the laptop gave 0, 0, 0, 0, 0 differing pixels and exit 3
   with known failures only. No tolerance, warning, signature or fixture
   changed. No exception added.
+* Merge `66901302d` took TXS2 from `edaf3c716`. Its Taxes page,
+  extra slider and signature check in `KeptCheck.policyDialsKeep`
+  remain intact. The link to Schools now uses Transfers.
+  `--fast` had zero firm findings. `PolicyPagesCheck` passed all
+  1,533 assertions. `FirstHourCheck` and `PolicyPreviewCheck` passed.
+  `KeptCheck` ended with known failures only (exit 3).
+* Merge `f0232442e` took HHS2 from `21d034fe9`. The employment
+  insurance link on People still opens Out of work under Transfers.
+  `HouseholdAccounts.costOfLivingAlone` still adds rent per household,
+  purchases per person and fees per person. `--fast` had zero firm
+  findings and the box passed `PanelPagesCheck`, `MoneyWordsCheck`
+  and `PolicyPagesCheck`. Main's next change, `740920e7b`, only
+  amended the review rules. The pick is ALL because the five tab
+  references in `research.json` bring in the building templates.
 
 ## For the manual
 

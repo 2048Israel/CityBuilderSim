@@ -1,4 +1,4 @@
-# FloorView.java - 517 lines · 89 methods · 10 constants · model
+# FloorView.java - 511 lines · 89 methods · 10 constants · model
 
 `ham/citybuildersim/FloorView.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
@@ -15,7 +15,7 @@
 > A NUMBER THAT HAS NO MEANING IS NaN, NOT 0: a share of an average nobody is paid, a share of a going rate of nothing, an average pay of no workers.
 > The screen writes NaN as a dash (Formats), and a 0 would be read as a fact.
 
-**Uses:** [LabourMarket](LabourMarket.md) (17), [PolicyPreview](PolicyPreview.md) (11), [WageBand](WageBand.md) (8), [JobType](JobType.md) (5), [Formats](Formats.md) (2), [Game](Game.md) (2), [WorldMeasures](WorldMeasures.md) (2), [PopulationManager](PopulationManager.md) (1), [HouseholdAccounts](HouseholdAccounts.md) (1)
+**Uses:** [LabourMarket](LabourMarket.md) (15), [PolicyPreview](PolicyPreview.md) (11), [WageBand](WageBand.md) (8), [JobType](JobType.md) (5), [Formats](Formats.md) (2), [Game](Game.md) (2), [WorldMeasures](WorldMeasures.md) (2), [PopulationManager](PopulationManager.md) (1), [HouseholdAccounts](HouseholdAccounts.md) (1)
 
 **Used by (4):** [PolicyBench](PolicyBench.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md)
 
@@ -82,7 +82,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 24 | 494 | **type** `public final class FloorView` | What the Policy tab's minimum-wage page draws (WS1): the floor against the going rate and the unskilled wage, against the average wage and the world's nations, what a full-time floor job pays for, who is paid it or ne... |
+| 24 | 488 | **type** `public final class FloorView` | What the Policy tab's minimum-wage page draws (WS1): the floor against the going rate and the unskilled wage, against the average wage and the world's nations, what a full-time floor job pays for, who is paid it or ne... |
 | 48 | 1 | **type** `public enum Zone` | Where a floor sits against the going rate: it never binds, binds only while hands are plentiful, or binds always. |
 | 51 | 1 | **type** `public record Nation(String id, String name, double kaitz)` | A nation with a minimum-wage-to-average-wage figure in the world file (key "kaitz"). |
 | 54 | 1 | **type** `public record JobRow(JobType job, long posts, double filled, double wage, double targetNow, double targetSt...` | One job type's row: its posts and fill, its wage, its target at the floor in force and at the staged floor, whether the staged floor moves it. |
@@ -206,13 +206,13 @@
 | 456 | 1 | `public boolean joined()` | Whether diploma holders fill the unskilled posts: the lowest band filled as one market with the band above it (BandFill.joinedAbove()). |
 | 458 | 1 | `public double joinedWage()` | The wage the two bands share when they are one market (the unskilled wage); NaN when they are not. |
 
-### THE WORDS (lines 460-517)
+### THE WORDS (lines 460-511)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 468 | 5 | `public String holdsWords(DoubleFunction<String> money)` | Whom paidTotal() counts, exactly (REV-WGB1): the workers paid up to PINNED_TOLERANCE above the floor in force as set (PAID_LIMIT, paidUpTo()), not those paid the floor itself; or that nobody is, and what unskilled wor... |
-| 479 | 13 | `public String anywayWords(DoubleFunction<String> money)` | What today's group under a raised floor was doing without it (WGB1, REV-WGB1), one line: those whose wages pass it next month on their own (the same pay at either floor), and those it raises whose own targets are over... |
-| 497 | 6 | `public String tieWords(DoubleFunction<String> money)` | That the tie to the average wage strikes the staged floor at another figure next month (REV-WGB1): a floor staged at the average wage holds the share at MAX_TIE_SHARE, and the month sets the floor at that share of the... |
-| 505 | 5 | `public String joinedWords(DoubleFunction<String> money)` | That diploma holders fill the unskilled posts, so both bands pay the one wage; null when the bands are not one market. |
-| 512 | 5 | `public String readsHighWords()` | Why the gauge against the average wage reads high, when it does (the floor's share of it is over the middle band's top); null otherwise. |
+| 479 | 9 | `public String anywayWords(DoubleFunction<String> money)` | What today's group under a raised floor was doing without it (WGB1, REV-WGB1), one line: those whose wages pass it next month on their own (the same pay at either floor), and those it raises whose own targets are over... |
+| 493 | 5 | `public String tieWords(DoubleFunction<String> money)` | That the tie to the average wage strikes the staged floor at another figure next month (REV-WGB1): a floor staged at the average wage holds the share at MAX_TIE_SHARE, and the month sets the floor at that share of the... |
+| 500 | 5 | `public String joinedWords(DoubleFunction<String> money)` | That diploma holders fill the unskilled posts, so both bands pay the one wage; null when the bands are not one market. |
+| 507 | 4 | `public String readsHighWords()` | Job mix when the minimum-to-average ratio exceeds the shaded range. |
 
