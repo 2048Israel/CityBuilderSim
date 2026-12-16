@@ -296,9 +296,14 @@ public record DebtQuote(
         return auction != null && auction.shortSale();
     }
 
+    /** True if the quote has a face before issuance costs are considered. */
+    public boolean hasSale() {
+        return requested > 0 && faceValue > 0;
+    }
+
     /** True if the city is receiving nothing worth booking. */
     public boolean isEmpty() {
-        return requested <= 0 || faceValue <= 0 || !(cashReceived > 0);
+        return !hasSale() || !(cashReceived > 0);
     }
 
     /**
@@ -318,7 +323,7 @@ public record DebtQuote(
     public double[] schedule(double toLocal) {
         int months = auction != null && !auction.isEmpty() ? auction.ask().months()
                 : "Note".equals(instrument) ? duration : duration * 12;
-        if (months <= 0 || isEmpty()) return new double[0];
+        if (months <= 0 || !hasSale()) return new double[0];
         double[] flows = new double[months];
         switch (instrument) {
             case "Note" -> flows[months - 1] = faceValue;

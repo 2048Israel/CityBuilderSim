@@ -337,12 +337,12 @@ public final class Borrowing {
 
     /** True when a quote sells something. */
     public static boolean sells(DebtQuote quote) {
-        return quote != null && !quote.isEmpty() && quote.faceValue() > 0;
+        return quote != null && quote.hasSale();
     }
 
     /** True when a quote brings the treasury money: a sale that does not cover its own fixed cost raises nothing, and is not offered. */
     public static boolean raises(DebtQuote quote) {
-        return sells(quote) && quote.cashReceived() > 0;
+        return quote != null && !quote.isEmpty();
     }
 
     /**

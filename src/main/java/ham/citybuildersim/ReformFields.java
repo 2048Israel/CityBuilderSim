@@ -418,12 +418,12 @@ final class ReformFields {
         Map<String, Units> result = new LinkedHashMap<>();
         switch (type.getSimpleName()) {
             case "Game" -> {
-                // Material units, hours of work, tonnes, water rights, mortality and commute/head counts.
+                // Material units, hours of work, tonnes, water rights, mortality, and counts of people and shares.
                 names(result, Unit.UNCHANGED, "receiptMaterials constructionShedPoints salvageUsedThisMonth "
                         + "bankedClearedAtLoad preparationPointsBilled runWorksPointsBilled bitumenTonnes freshRights "
                         + "lastOrphanDeaths lastUnhousedDeaths lastAdultMortality monthlyMaterialImports "
                         + "carriedCarOwnership carriedCaptiveShare carriedOccupiedHomes "
-                        + "carriedRentWeight carriedStudioWeight carriedFamilyWeight");
+                        + "carriedRentWeight carriedStudioWeight carriedFamilyWeight warrantsCutAtLoad");
                 // Fill fractions, changes measured against the US dollar, and foreign land ledgers.
                 names(result, Unit.UNCHANGED, "researchFill worldRiskOffMoves landBoughtKm2 landBoughtUsd");
                 // Working values confined to an order, the load/rebuild, or the audit of an already closed press.

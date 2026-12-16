@@ -1184,7 +1184,8 @@ public class AlertsCheck {
                 case BUILDERS -> g.restoreConstructionShedding(month, 5);
                 case OVERTIME -> inbox.all().add(new Notice("overtime", "Overtime now costs more than it gains", List.of("It does."), month));
                 case AUTO_BUILD -> {
-                    ((List<String>) AlertsCheck.<List<String>>get(g.getAutoBuilder(), "held")).add("Power is held back by the budget.");
+                    AlertsCheck.<List<MoneyText>>get(g.getAutoBuilder(), "held")
+                            .add(MoneyText.text("Power is held back by the budget."));
                     inbox.all().add(new Notice("autobuild", "Automatic building is held back", List.of("Power."), month));
                 }
                 case TREASURY -> g.setCashForTest(-50);

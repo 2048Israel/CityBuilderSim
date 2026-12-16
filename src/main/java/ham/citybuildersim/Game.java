@@ -25659,6 +25659,9 @@ public class Game {
         bondMarket.redenominate(scale);
         // ...and the city's fund (0.7.14): its cash, its record and its orders.
         fund.redenominate(scale);
+        if (transferCutAtLoad != null) {
+            for (int i = 0; i < transferCutAtLoad.length; i++) transferCutAtLoad[i] *= scale;
+        }
         // ...and what the floor under the vault bought, this month and since the city began (UX22, REV-UX22 1).
         vaultFloor.redenominate(scale);
         // ...and the strategic reserve's book and its month's trades (0.7.85).
