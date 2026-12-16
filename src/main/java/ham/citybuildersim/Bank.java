@@ -7568,7 +7568,6 @@ public class Bank {
     public String status() {
         boolean onLeverage = leverageBinds();
         String measure = onLeverage ? "total assets" : "risk-weighted assets";
-        String mortgages = onLeverage ? " The limit includes insured mortgages." : " The limit excludes insured mortgages.";
         double ratio = onLeverage ? leverageRatio() : getWeightedBook() > 0 ? capitalRatio() : Double.NaN;
         return switch (payoutStance()) {
             case NO_BANK -> "There is no bank. Build a Commercial Bank to open a branch.";
@@ -7576,27 +7575,37 @@ public class Bank {
                     + "%.1f%% of %s and at least one branch's capital.", bindingMinimum() * RESOLUTION_EXIT_BUFFER * 100, measure);
             case UNDER_MINIMUM -> {
                 if (isUnderMinimum()) yield String.format("Under the minimum of %.1f%%, equity is %.1f%% of %s. "
-                        + "The bank limits new lending. Working capital and refinancing remain eligible.",
-                        bindingMinimum() * 100, ratio * 100, measure) + mortgages;
+                        + "The bank suspends new home mortgages and project loans. Working capital and refinancing remain eligible.",
+                        bindingMinimum() * 100, ratio * 100, measure)
+                        + (onLeverage ? " This suspension includes insured rental mortgages."
+                                      : " Insured rental mortgages remain eligible.");
                 String capital = Double.isNaN(ratio) ? "The bank has no " + measure + "."
                         : String.format("Equity is %.1f%% of %s.", ratio * 100, measure);
-                double limit = lendingGrowthLimit();
-                String growth = Double.isInfinite(limit) ? "Capital does not restrict loan growth."
-                        : String.format("Monthly loan growth limit per borrower · %.2f%%.", limit * 100) + mortgages;
                 yield String.format("%s Minimum · %.1f%%. Payouts require %d consecutive months at or above the minimum. "
-                        + "Months completed · %d. %s", capital, bindingMinimum() * 100, RESTORATION_MONTHS, adequateCapitalMonths, growth);
+                        + "Months completed · %d. %s", capital, bindingMinimum() * 100, RESTORATION_MONTHS, adequateCapitalMonths, groupLimitWords());
             }
-            case REBUILDING -> String.format("Rebuilding capital limits monthly loan growth to %.2f%% per borrower. "
-                    + "Equity is %.1f%% of %s against a %.1f%% target. Working capital and refinancing remain eligible.",
-                    lendingGrowthLimit() * 100, ratio * 100, measure, bindingTarget() * 100) + mortgages;
+            case REBUILDING -> String.format("Rebuilding capital. Equity is %.1f%% of %s against a %.1f%% target. "
+                    + "Working capital and refinancing remain eligible. %s",
+                    ratio * 100, measure, bindingTarget() * 100, groupLimitWords())
+                    + (ratio >= bindingTarget() ? " The bank is below its other capital target." : "");
             case PAYING, RETURNING -> Double.isNaN(ratio)
                     ? "Healthy capital position. The bank has no risk-weighted assets."
                     : String.format("Healthy capital position. Equity is %.1f%% of %s against a %.1f%% target. "
                             + "Capital does not restrict loan growth.%s", ratio * 100, measure, bindingTarget() * 100,
                             payoutStance() == Payout.RETURNING
-                                    ? String.format(" Upper threshold for returning capital · %.1f%%.", bindingTop() * 100)
+                                    ? String.format(" Upper threshold for this ratio · %.1f%%. Equity exceeds both upper capital requirements "
+                                    + "and the initial capital for all branches.", bindingTop() * 100)
                                     : "");
         };
+    }
+
+    /** BusinessDebtManager.capitalRoom and HouseholdBalance.setCapitalRule, separate from the bank's project limit. */
+    private String groupLimitWords() {
+        double growth = lendingGrowthLimit();
+        if (Double.isInfinite(growth)) return "No monthly loan growth limit applies by sector or household group.";
+        return String.format("Monthly loan growth limit per business sector or household group · %.2f%%. "
+                + "Interest can exceed this limit.", growth * 100)
+                + (leverageBinds() ? " The limit includes insured rental mortgages." : " The limit excludes insured rental mortgages.");
     }
 
     /** Why its capital target is what it is, in words: the cap, its worst year, or the standard buffer and why. */

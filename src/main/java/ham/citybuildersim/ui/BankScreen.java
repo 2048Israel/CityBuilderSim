@@ -1165,14 +1165,14 @@ final class BankScreen {
             // PT1: a founded city's bank stands before its first month opens it; nothing to build.
             act(out, "not open", Icons.BANK, Palette.TEXT_MUTED, NOT_OPEN, this::openOverview, () -> actionCard(Icons.BANK, Palette.TEXT_MUTED, NOT_OPEN,
                     "The bank seeks capital from shareholders when it opens.",
-                    "Until the bank opens, the central bank can fund loans at commercial rates. Once open, the bank can also fund loans with deposits.",
+                    "Until the bank opens, the central bank can supply funds without charging interest. Borrowers pay commercial rates. Once open, the bank can also fund loans with deposits.",
                     null));
         } else if (bank.getBranches() <= 0) {
             act(out, "no bank", Icons.BANK, Palette.BAD, NO_BANK, this::openOverview, () -> {
                 HBox build = doorPill("Build a Commercial Bank", Icons.BUILD, Palette.BUILDING,
                         () -> ui.buildScreen.openOnBuilding(BuildAdvice.SHOPS, "Commercial Bank"));
                 return actionCard(Icons.BANK, Palette.BAD, NO_BANK,
-                        "The central bank can fund loans at commercial rates.",
+                        "The central bank can supply funds without charging interest. Borrowers pay commercial rates.",
                         "Build a Commercial Bank to open a branch. Shareholders and depositors can help fund loans.", build);
             });
         }
@@ -1637,6 +1637,7 @@ final class BankScreen {
         for (CityNeeds.Need n : all) if (n.kind() == CityNeeds.Kind.BANK) need = n.level();
         String full = bank.isInsolvent() ? "failed"
                 : bank.getBranches() <= 0 ? (ui.game.getBankBranchesStanding() > 0 ? "Not open" : "No bank")
+                : bank.capacity() <= 0 ? "No capacity"
                 : String.format("%.0f%% used", bank.strain() * 100);
         return List.of(
                 new Cell("PROFIT", m(bank.getNetIncome()),
@@ -1808,7 +1809,7 @@ final class BankScreen {
     private static Rung stepInInfo(Rung r) {
         if (r.caption()) return r;
         String info = r.info(), tag = r.tag();
-        boolean long_ = tag != null && tag.length() > LADDER_TAG;
+        boolean long_ = tag != null && tag.length() > LADDER_TAG && !Palette.BAD.equals(r.tagColour());
         if (r.step() != null && (info == null || !info.toLowerCase().contains(r.step().split(" ")[0].toLowerCase()))) {
             info = r.step() + (info == null ? "" : ". " + info);
         }
@@ -1977,7 +1978,7 @@ final class BankScreen {
                         + "The short-term rate excludes term and expected loss premiums.")
                 .go(() -> open("Lending", CARRY)));
 
-        out.add(Rung.of(Icons.BUILD, Palette.BUILDING, "Insured mortgage (10 years)",
+        out.add(Rung.of(Icons.BUILD, Palette.BUILDING, "Insured rental mortgage (10 years)",
                         List.of(ghost(Math.max(0, l.mortgageTransfer()), Palette.BUILDING,
                                         "10-year funding\n" + ratePerYear(l.mortgageTransfer())),
                                 seg(Math.max(0, l.mortgageRunning()), Palette.BUILDING_LIGHT,
@@ -2043,8 +2044,8 @@ final class BankScreen {
                 .info(sentence + (shut ? String.format(" · Borrowing blocked for %d more months", credit.getBlockedMonths(name)) : "")
                         + ". Open Cash & debt for this sector.")
                 .go(() -> openSector(name, "Cash & debt"));
-        if (shut) r = r.tone(Palette.BAD).tag("Blocked " + credit.getBlockedMonths(name) + " mo", Palette.BAD);
-        else if (credit.defaultsAreNews(name)) r = r.tag("Default alert", Palette.BAD);
+        if (shut) r = r.tone(Palette.BAD).tag("Ban " + credit.getBlockedMonths(name) + " mo", Palette.BAD);
+        else if (credit.defaultsAreNews(name)) r = r.tag("Default", Palette.BAD);
         return r;
     }
 
@@ -2146,13 +2147,15 @@ final class BankScreen {
         fig.setWrapText(true);
         fig.setMinWidth(0);
         fig.setStyle(BuildScreen.figureAt(Palette.SIZE_HEADING + 1, p.tone()));
-        Label name = Kept.label(p.name());
+        String title = "Balance sheet".equals(p.name())
+                ? (ui.sectorScreen.statementView ? STATEMENT_JUMPS : PICTURE_JUMPS)[1] : p.name();
+        Label name = Kept.label(title);
         name.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
         VBox c = doorCard(() -> openPage(p.name()), Kept.row(Palette.GAP, iconSquare(p.icon(), Palette.MONEY, 24, 13), fig), name,
                 words(p.sub(), Palette.SIZE_CAPTION + 1, Palette.TEXT_LABEL),
                 spark ? spark(p.series(), 12, Palette.MONEY, 120, 28) : null);
         c.setSpacing(4);
-        Kept.tip(c, p.name() + ": " + p.blurb(), 300);
+        Kept.tip(c, title + " · " + p.blurb(), 300);
         return c;
     }
 
@@ -2519,16 +2522,16 @@ final class BankScreen {
             if (!(bid > 0) && !(ask > 0)) continue;
             if (orders.length() > 0) orders.append("\n");
             orders.append(Equity.COMPANIES[c]).append(" ·");
-            if (bid > 0) orders.append(String.format(" Buy %,.0f at %s", bid,
+            if (bid > 0) orders.append(String.format(" Total buy orders %,.0f shares · Best bid %s", bid,
                     unitPrice(exchange.bestBidOf(c, Exchange.DESK))));
-            if (ask > 0) orders.append(String.format("%s Sell %,.0f at %s", bid > 0 ? "," : "", ask,
+            if (ask > 0) orders.append(String.format("%s Total sell orders %,.0f shares · Best ask %s", bid > 0 ? " ·" : "", ask,
                     unitPrice(exchange.bestAskOf(c, Exchange.DESK))));
         }
         String said = "The bank trades company shares. It values each holding at the lower of the quote and estimated fair value. "
                 + "The limits compare holdings at fair value with equity. A zero ratio can also mean equity is zero or negative. "
                 + (orders.length() == 0
                         ? (exchange.isOpen() ? "The bank has no open orders." : "The trading desk is closed.")
-                        : "Open orders at the best bid and ask prices\n" + orders);
+                        : "Open orders\n" + orders);
         double reMark = bank.getMarkChange();
         if (bank.getTradingIncome() < 0 && reMark <= bank.getTradingIncome() / 2) {
             said += String.format("\nRevaluation loss %s · Total trading loss %s. Prices or fair values can fall. "

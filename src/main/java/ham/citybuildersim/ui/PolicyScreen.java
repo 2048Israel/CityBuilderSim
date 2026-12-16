@@ -1837,21 +1837,21 @@ final class PolicyScreen {
             line = bank.getBranches() == 0 ? "No operating branches" : "No risk-weighted assets";
         } else {
             String other = leverage
-                    ? (bank.getWeightedBook() > 0 ? "Capital ratio " + share1(bank.capitalRatio()) + " · Minimum " + share1(bank.capitalMinimum()) : "No risk-weighted assets")
-                    : (bank.exposure() > 0 ? "Leverage ratio " + share1(bank.leverageRatio()) + " · Minimum " + share1(bank.leverageMinimum()) : "No exposure");
-            line = "Actual " + share1(bank.bindingRatio()) + " · " + (leverage ? "Exposure " : "Risk-weighted assets ")
+                    ? (bank.getWeightedBook() > 0 ? "Risk-based ratio " + share1(bank.capitalRatio()) + " · Minimum " + share1(bank.capitalMinimum()) : "No risk-weighted assets")
+                    : (bank.exposure() > 0 ? "Leverage ratio " + share1(bank.leverageRatio()) + " · Minimum " + share1(bank.leverageMinimum()) : "Leverage ratio unavailable");
+            line = "Actual " + share1(bank.bindingRatio()) + " · " + (leverage ? "Total assets " : "Risk-weighted assets ")
                     + money(leverage ? bank.exposure() : bank.getWeightedBook()) + " · " + other;
         }
         List<Tick> ticks = new ArrayList<>();
         ticks.add(new Tick(bank.bindingMinimum() - dial.min, Palette.TEXT_HEAD, 3, "Min " + share1(bank.bindingMinimum()),
-                "Required " + (leverage ? "leverage" : "capital") + " ratio " + share1(bank.bindingMinimum())));
+                "Required " + (leverage ? "leverage" : "risk-based") + " ratio " + share1(bank.bindingMinimum())));
         if (lent && !bank.isInsolvent()) {
             ticks.add(new Tick(bank.bindingRatio() - dial.min, Palette.GOOD, 3, "Bank " + share1(bank.bindingRatio()),
-                    "Actual " + (leverage ? "leverage" : "capital") + " ratio " + share1(bank.bindingRatio())));
+                    "Actual " + (leverage ? "leverage" : "risk-based") + " ratio " + share1(bank.bindingRatio())));
         }
         List<Segment> track = List.of(new Segment(Math.max(0, bank.bindingMinimum() - dial.min), Palette.CONTROL, false, null, null,
                 "Below the required ratio", null));
-        return new Tile(CREDIT, Icons.SAFE, CREDIT, pct2(bank.bindingMinimum()), leverage ? "minimum leverage ratio" : "minimum capital ratio", line,
+        return new Tile(CREDIT, Icons.SAFE, CREDIT, pct2(bank.bindingMinimum()), leverage ? "minimum leverage ratio" : "minimum risk-based ratio", line,
                 null, new Gauge(track, dial.max - dial.min, apartNames(ticks, dial.max - dial.min), pct0(dial.min), null, pct0(dial.max)), 0, null);
     }
 

@@ -1507,10 +1507,13 @@ public class MoneyPagesCheck {
     static void booksLand(String form) throws Exception {
         for (String old : new String[] {"Profit", "Balance sheet", "Capital & owners"}) {
             boolean wide = !b.inPanel();
-            b.open("bank/Overview");
+            boolean sheet = "Balance sheet".equals(old);
+            String title = sheet ? MoneyBench.STATEMENT_JUMPS.get(1) : old;
+            b.open(sheet ? "bank/Overview/statement" : "bank/Overview");
             if (wide) b.wide();
-            check("the Overview's door \"" + old + "\" lands on Its books at its part" + form, b.pressDoor(old) && "bank/Its books".equals(b.bankAt())
-                    && b.partInView(MoneyBench.partOf(old)), b.bankAt() + " " + b.partInView(MoneyBench.partOf(old)));
+            check("the Overview's door \"" + title + "\" lands on Its books at its part" + form, b.pressDoor(title) && "bank/Its books".equals(b.bankAt())
+                    && b.partInView(MoneyBench.partOf(old)) && (!sheet || b.statementView() && MoneyBench.SHEET_PART.equals(b.partLit())),
+                    b.bankAt() + " " + b.partInView(MoneyBench.partOf(old)));
             b.open("bank/Its books");
             if (wide) b.wide();
         }
@@ -1724,7 +1727,10 @@ public class MoneyPagesCheck {
             for (String page : doors) {
                 b.open("bank/Overview");
                 if (wide) b.wide();
-                check("the door \"" + page + "\" opens its page" + form, b.pressDoor(page) && ("bank/" + MoneyBench.pageOf(page)).equals(b.bankAt()), b.bankAt());
+                boolean sheet = "Balance sheet".equals(page);
+                String title = sheet ? MoneyBench.PICTURE_JUMPS.get(1) : page;
+                check("the door \"" + title + "\" opens its page" + form, b.pressDoor(title) && ("bank/" + MoneyBench.pageOf(page)).equals(b.bankAt())
+                        && (!sheet || !b.statementView() && MoneyBench.SHEET_PART.equals(b.partLit()) && b.partInView(MoneyBench.SHEET_PART)), b.bankAt());
             }
             check("the six doors are the six pages behind it" + form, doors.size() == 6, doors.toString());
             b.open("bank/Overview");
