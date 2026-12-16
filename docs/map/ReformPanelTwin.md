@@ -1,6 +1,6 @@
 # ReformPanelTwin.java - 199 lines · 13 methods · 0 constants · model
 
-`ham/citybuildersim/ReformPanelTwin.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ReformPanelTwin.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > The money shown on bank, housing and schooling panels survives a currency reform.
 

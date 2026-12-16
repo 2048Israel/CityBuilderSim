@@ -1,6 +1,6 @@
 # ReformFields.java - 719 lines · 35 methods · 3 constants · model
 
-`ham/citybuildersim/ReformFields.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ReformFields.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > Reads denomination-sensitive fields from the live model for DenominationCheck.
 > Empty money slots get values so an omitted scaling operation can fail on its own.

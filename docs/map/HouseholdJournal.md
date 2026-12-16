@@ -22,7 +22,7 @@
 | 30 | 6 | `static Activity of(Household c)` _(in HouseholdJournal.Activity)_ |  |
 | 37 | 6 | `Activity scaled(double f)` _(in HouseholdJournal.Activity)_ |  |
 | 44 | 1 | `public boolean cutOff()` _(in HouseholdJournal.Activity)_ |  |
-| 45 | 3 | `public boolean planCapped(Household c)` _(in HouseholdJournal.Activity)_ |  |
+| 45 | 3 | `public boolean planCapped(Household c, double moneyUnit)` _(in HouseholdJournal.Activity)_ |  |
 | 51 | 15 | **type** `public record City(double contributionRate, double eiRate, double healthRate, double pensionPerSenior, doub...` | Effective rates on the wages struck, even if policy changes while the player is paused. |
 | 53 | 7 | `static City of(HouseholdAccounts hh)` _(in HouseholdJournal.City)_ |  |
 | 61 | 4 | `City scaled(double f)` _(in HouseholdJournal.City)_ |  |

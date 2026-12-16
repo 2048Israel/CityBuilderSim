@@ -1,6 +1,6 @@
 # Sankey.java - 576 lines · 52 methods · 3 constants · model
 
-`ham/citybuildersim/Sankey.java` - generated 2026-12-15 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Sankey.java` - generated 2026-12-16 by CodeMap; line numbers are as of that run.
 
 > A flow as data (UX24, docs/queue/UX24.md; study UX19, set C, mockups 18 and 19): nodes standing in
 > columns, the links between them each a figure the model keeps, and their layout to scale, which
@@ -28,7 +28,7 @@
 > <p>Pure: built from figures handed in; reads nothing and changes nothing. Records compare by value,
 > so a pane told the same Sankey twice paints nothing.
 
-**Used by (36):** [BankScreen](BankScreen.md), [BankSheetFlow](BankSheetFlow.md), [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [ChainPane](ChainPane.md), [ChainPaneCheck](ChainPaneCheck.md), [ChainView](ChainView.md), [GovernmentFlow](GovernmentFlow.md), [GovernmentScreen](GovernmentScreen.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdFlow](HouseholdFlow.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [MapBench](MapBench.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [OutsideCheck](OutsideCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [PolicyBench](PolicyBench.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyScreen](PolicyScreen.md), [PromisesFlow](PromisesFlow.md), [PromisesFlowCheck](PromisesFlowCheck.md), [ReformFlowTwin](ReformFlowTwin.md), [SankeyCheck](SankeyCheck.md), [SankeyPane](SankeyPane.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorStatements](SectorStatements.md), [SectorView](SectorView.md), [TradeFlow](TradeFlow.md), [TradeRiver](TradeRiver.md), [TradeScreen](TradeScreen.md)
+**Used by (37):** [BankScreen](BankScreen.md), [BankSheetFlow](BankSheetFlow.md), [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [ChainPane](ChainPane.md), [ChainPaneCheck](ChainPaneCheck.md), [ChainView](ChainView.md), [GovernmentFlow](GovernmentFlow.md), [GovernmentScreen](GovernmentScreen.md), [GroceryCheck](GroceryCheck.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdFlow](HouseholdFlow.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [MapBench](MapBench.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [OutsideCheck](OutsideCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [PolicyBench](PolicyBench.md), [PolicyPagesCheck](PolicyPagesCheck.md), [PolicyScreen](PolicyScreen.md), [PromisesFlow](PromisesFlow.md), [PromisesFlowCheck](PromisesFlowCheck.md), [ReformFlowTwin](ReformFlowTwin.md), [SankeyCheck](SankeyCheck.md), [SankeyPane](SankeyPane.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorPicture](SectorPicture.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [SectorStatements](SectorStatements.md), [SectorView](SectorView.md), [TradeFlow](TradeFlow.md), [TradeRiver](TradeRiver.md), [TradeScreen](TradeScreen.md)
 
 ## Sections
 
